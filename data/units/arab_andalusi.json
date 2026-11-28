@@ -1,0 +1,353 @@
+[
+  {
+    "id": "aa_city_militia",
+    "name": "City Militia",
+    "culture": "arab_andalusi",
+    "men": 160,
+    "attack": 5,
+    "defence": 6,
+    "armour": 3,
+    "morale": 6,
+    "missile": 0,
+    "charge": 3,
+    "upkeep": 75,
+    "cost": 250,
+    "turns": 1,
+    "tags": [
+      "infantry",
+      "spear",
+      "levy"
+    ],
+    "recruitFrom": [
+      "barracks",
+      1
+    ],
+    "description": "Townsmen and quarter-guards called on to defend walls and gates in time of danger. Poorly armoured but numerous in large cities.",
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "Unit type and role: model knowledge — needs verification. Stats, cost and upkeep are invented for game balance."
+    }
+  },
+  {
+    "id": "aa_frontier_volunteers",
+    "name": "Frontier Volunteers",
+    "culture": "arab_andalusi",
+    "men": 160,
+    "attack": 6,
+    "defence": 6,
+    "armour": 3,
+    "morale": 8,
+    "missile": 0,
+    "charge": 3,
+    "upkeep": 85,
+    "cost": 280,
+    "turns": 1,
+    "tags": [
+      "infantry",
+      "spear",
+      "levy"
+    ],
+    "recruitFrom": [
+      "barracks",
+      1
+    ],
+    "description": "Volunteers who served for religious merit in the fortified frontier posts (ribāṭ) and seasonal campaigns. Motivated but irregular in equipment.",
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "Unit type and role: model knowledge — needs verification. Stats, cost and upkeep are invented for game balance. [U] Scale and organisation of volunteer service around 1000 varied by region."
+    }
+  },
+  {
+    "id": "aa_spear_infantry",
+    "name": "Spear Infantry",
+    "culture": "arab_andalusi",
+    "men": 140,
+    "attack": 8,
+    "defence": 9,
+    "armour": 6,
+    "morale": 9,
+    "missile": 0,
+    "charge": 5,
+    "upkeep": 120,
+    "cost": 450,
+    "turns": 1,
+    "tags": [
+      "infantry",
+      "spear"
+    ],
+    "recruitFrom": [
+      "barracks",
+      2
+    ],
+    "description": "Paid foot soldiers with spear, shield and sword, drawn up in ranks to hold against cavalry. Infantry formed the solid centre of both Andalusi and Fatimid armies.",
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "Unit type and role: model knowledge — needs verification. Stats, cost and upkeep are invented for game balance."
+    }
+  },
+  {
+    "id": "aa_saqaliba_guard",
+    "name": "Ṣaqāliba Guard",
+    "culture": "arab_andalusi",
+    "men": 120,
+    "attack": 12,
+    "defence": 12,
+    "armour": 11,
+    "morale": 14,
+    "missile": 0,
+    "charge": 7,
+    "upkeep": 240,
+    "cost": 950,
+    "turns": 3,
+    "tags": [
+      "infantry",
+      "heavy",
+      "elite"
+    ],
+    "recruitFrom": [
+      "barracks",
+      4
+    ],
+    "description": "A palace corps at Córdoba recruited from people of mostly European origin brought as enslaved captives and trained in the ruler's service; many rose to high office. Well armoured and close to the court.",
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "Unit type and role: model knowledge — needs verification. Stats, cost and upkeep are invented for game balance. [U] Their role as a fighting corps declines with the fitna after 1009."
+    }
+  },
+  {
+    "id": "aa_archers",
+    "name": "Foot Archers",
+    "culture": "arab_andalusi",
+    "men": 140,
+    "attack": 5,
+    "defence": 4,
+    "armour": 4,
+    "morale": 8,
+    "missile": 10,
+    "charge": 2,
+    "upkeep": 105,
+    "cost": 420,
+    "turns": 1,
+    "tags": [
+      "infantry",
+      "missile"
+    ],
+    "recruitFrom": [
+      "archery",
+      1
+    ],
+    "description": "Archers with composite bows supporting the spear line. Used across the region in field battles and the defence of walls.",
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "Unit type and role: model knowledge — needs verification. Stats, cost and upkeep are invented for game balance."
+    }
+  },
+  {
+    "id": "aa_sudanese_archers",
+    "name": "Sudanese Archers",
+    "culture": "arab_andalusi",
+    "men": 120,
+    "attack": 6,
+    "defence": 6,
+    "armour": 6,
+    "morale": 11,
+    "missile": 13,
+    "charge": 2,
+    "upkeep": 155,
+    "cost": 620,
+    "turns": 2,
+    "tags": [
+      "infantry",
+      "missile",
+      "elite"
+    ],
+    "recruitFrom": [
+      "archery",
+      3
+    ],
+    "description": "A large standing corps of foot archers of East and West African origin in Fatimid service, many recruited through enslavement, who became a significant force in Cairo politics.",
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "Unit type and role: model knowledge — needs verification. Stats, cost and upkeep are invented for game balance. [U] Documented Fatimid corps per BRIEF 7.4; no source opened yet, so marked estimated. Mainly for the Fatimid faction."
+    }
+  },
+  {
+    "id": "aa_berber_light_cavalry",
+    "name": "Berber Light Cavalry",
+    "culture": "arab_andalusi",
+    "men": 70,
+    "attack": 7,
+    "defence": 5,
+    "armour": 3,
+    "morale": 8,
+    "missile": 0,
+    "charge": 8,
+    "upkeep": 170,
+    "cost": 620,
+    "turns": 1,
+    "tags": [
+      "cavalry",
+      "light"
+    ],
+    "recruitFrom": [
+      "stables",
+      1
+    ],
+    "description": "Horsemen from North African groups such as the Zanāta and Ṣanhāja, riding without heavy armour and fighting with javelins and spears in fast attacks and feigned retreats. Widely hired by Andalusi and Fatimid rulers.",
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "Unit type and role: model knowledge — needs verification. Stats, cost and upkeep are invented for game balance."
+    }
+  },
+  {
+    "id": "aa_camel_riders",
+    "name": "Camel Riders",
+    "culture": "arab_andalusi",
+    "men": 70,
+    "attack": 7,
+    "defence": 6,
+    "armour": 3,
+    "morale": 8,
+    "missile": 4,
+    "charge": 6,
+    "upkeep": 160,
+    "cost": 560,
+    "turns": 1,
+    "tags": [
+      "camel",
+      "cavalry",
+      "light"
+    ],
+    "recruitFrom": [
+      "stables",
+      1
+    ],
+    "description": "Troops mounted on camels for desert movement and supply escort, dismounting or fighting from the saddle with spear and bow. Horses dislike the smell of camels, which can unsettle enemy cavalry.",
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "Unit type and role: model knowledge — needs verification. Stats, cost and upkeep are invented for game balance."
+    }
+  },
+  {
+    "id": "aa_arab_lancers",
+    "name": "Arab Lancers",
+    "culture": "arab_andalusi",
+    "men": 70,
+    "attack": 9,
+    "defence": 7,
+    "armour": 6,
+    "morale": 10,
+    "missile": 0,
+    "charge": 10,
+    "upkeep": 200,
+    "cost": 740,
+    "turns": 1,
+    "tags": [
+      "cavalry"
+    ],
+    "recruitFrom": [
+      "stables",
+      2
+    ],
+    "description": "Medium horsemen with lance, sword and mail shirt, drawn from Arab lineages settled in the provinces and from paid regiments. They charge and skirmish alike.",
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "Unit type and role: model knowledge — needs verification. Stats, cost and upkeep are invented for game balance."
+    }
+  },
+  {
+    "id": "aa_ghulam_cavalry",
+    "name": "Ghulām Heavy Cavalry",
+    "culture": "arab_andalusi",
+    "men": 60,
+    "attack": 11,
+    "defence": 9,
+    "armour": 10,
+    "morale": 12,
+    "missile": 5,
+    "charge": 12,
+    "upkeep": 310,
+    "cost": 1200,
+    "turns": 2,
+    "tags": [
+      "cavalry",
+      "heavy"
+    ],
+    "recruitFrom": [
+      "stables",
+      3
+    ],
+    "description": "Armoured horsemen of servile origin (ghulām or mamlūk) trained from youth as professional soldiers and bound to their master. Skilled with lance, sword and bow.",
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "Unit type and role: model knowledge — needs verification. Stats, cost and upkeep are invented for game balance."
+    }
+  },
+  {
+    "id": "aa_naffatun",
+    "name": "Naffāṭūn Naphtha Troops",
+    "culture": "arab_andalusi",
+    "men": 80,
+    "attack": 5,
+    "defence": 4,
+    "armour": 3,
+    "morale": 9,
+    "missile": 12,
+    "charge": 2,
+    "upkeep": 140,
+    "cost": 650,
+    "turns": 1,
+    "tags": [
+      "infantry",
+      "missile"
+    ],
+    "recruitFrom": [
+      "siege_works",
+      1
+    ],
+    "description": "Specialists who hurled pots and arrows of burning naphtha at siege works, gates and ships. Dangerous to wooden defences and to themselves.",
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "Unit type and role: model knowledge — needs verification. Stats, cost and upkeep are invented for game balance. [U] Battlefield (as opposed to siege) use is uncertain; treated as short-range fire troops."
+    }
+  },
+  {
+    "id": "aa_manjaniq_crew",
+    "name": "Manjanīq Crew",
+    "culture": "arab_andalusi",
+    "men": 60,
+    "attack": 2,
+    "defence": 2,
+    "armour": 2,
+    "morale": 5,
+    "missile": 15,
+    "charge": 0,
+    "upkeep": 150,
+    "cost": 780,
+    "turns": 2,
+    "tags": [
+      "siege"
+    ],
+    "recruitFrom": [
+      "siege_works",
+      2
+    ],
+    "description": "Engineers working the manjanīq, a traction trebuchet hauled by teams of pullers, against walls and towers.",
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "Unit type and role: model knowledge — needs verification. Stats, cost and upkeep are invented for game balance."
+    }
+  }
+]

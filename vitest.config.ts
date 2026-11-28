@@ -7,7 +7,7 @@ export default defineConfig({
     coverage: {
       provider: 'v8',
       include: ['packages/sim/src/**/*.ts'],
-      exclude: ['**/*.test.ts', 'packages/sim/src/index.ts'],
+      exclude: ['**/*.test.ts', 'packages/sim/src/index.ts', 'packages/sim/src/testing/**'],
       thresholds: { lines: 80 },
       reporter: ['text-summary', 'text'],
     },

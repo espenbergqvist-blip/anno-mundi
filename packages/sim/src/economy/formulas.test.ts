@@ -1,0 +1,194 @@
+import { describe, expect, it } from 'vitest';
+import { rules, testGame, testWorld } from '../testing/fixtures.ts';
+import {
+  buildTurns,
+  corruptionBp,
+  effect,
+  farmYear,
+  garrisonUpkeepYear,
+  grownPopulation,
+  growthBpYear,
+  majorityReligion,
+  orderBreakdown,
+  perTurn,
+  revoltChanceBp,
+  riotChanceBp,
+  settlementIncomeYear,
+  squalorBp,
+  taxYear,
+  tradeLinks,
+} from './formulas.ts';
+
+describe('perTurn', () => {
+  it('splits a year exactly across turns, extra unit first', () => {
+    expect(perTurn(101, 2, 0) + perTurn(101, 2, 1)).toBe(101);
+    expect(perTurn(101, 2, 0)).toBe(51);
+    expect(perTurn(101, 2, 1)).toBe(50);
+    expect(perTurn(-7, 2, 0) + perTurn(-7, 2, 1)).toBe(-7);
+    expect(perTurn(99, 1, 5)).toBe(99);
+  });
+});
+
+describe('tax, farming, corruption', () => {
+  it('tax follows population × base × factor × modifiers (brief §5.4)', () => {
+    // 2000 pop × 0.1 coin = 200 at Normal; Low 60%, Very High 180%.
+    expect(taxYear(rules, 2000, 1, 0, false)).toBe(200);
+    expect(taxYear(rules, 2000, 0, 0, false)).toBe(120);
+    expect(taxYear(rules, 2000, 3, 0, false)).toBe(360);
+    expect(taxYear(rules, 2000, 1, 5000, false)).toBe(300);
+    expect(taxYear(rules, 2000, 1, 0, true)).toBe(120); // castles 60%
+  });
+
+  it('farming scales with farm effect', () => {
+    expect(farmYear(rules, 10000, 0)).toBe(0);
+    expect(farmYear(rules, 10000, 10000)).toBe(300);
+  });
+
+  it('corruption grows per step and is capped at 40%', () => {
+    expect(corruptionBp(rules, 0)).toBe(0);
+    expect(corruptionBp(rules, 2)).toBe(800);
+    expect(corruptionBp(rules, 50)).toBe(4000);
+    expect(corruptionBp(rules, undefined)).toBe(4000);
+  });
+});
+
+describe('settlement economy in the test world', () => {
+  const world = testWorld();
+  const game = testGame(world);
+
+  it('sums current-level building effects only', () => {
+    expect(effect(world, game.settlements['aa']!, 'portLevel')).toBe(1);
+    expect(effect(world, game.settlements['aa']!, 'taxBp')).toBe(400 + 500); // government L3 + market L1
+  });
+
+  it('land trade reaches within the step limit; sea trade needs ports at both ends', () => {
+    const fromA = tradeLinks(world, game.settlements, 'aa');
+    expect(fromA.map((l) => `${l.to}:${l.kind}`)).toEqual([
+      'bb:land',
+      'cc:land',
+      'dd:land',
+      'dd:sea',
+    ]);
+    const fromB = tradeLinks(world, game.settlements, 'bb');
+    expect(fromB.some((l) => l.kind === 'sea')).toBe(false);
+    // The partner's wine adds half its value to the base.
+    const toC = fromA.find((l) => l.to === 'cc')!;
+    const toB = fromA.find((l) => l.to === 'bb')!;
+    expect(toC.value).toBeGreaterThan(toB.value);
+  });
+
+  it('income is zero for independents and while rioting; corruption rises away from the capital', () => {
+    expect(settlementIncomeYear(world, game.settlements, 'cc').net).toBe(0);
+    const rioting = { ...game.settlements, aa: { ...game.settlements['aa']!, rioting: true } };
+    expect(settlementIncomeYear(world, rioting, 'aa').net).toBe(0);
+    expect(settlementIncomeYear(world, game.settlements, 'aa').corruption).toBe(0);
+    expect(settlementIncomeYear(world, game.settlements, 'bb').corruption).toBeGreaterThan(0);
+  });
+
+  it('free garrison slots cover the costliest units', () => {
+    const st = {
+      ...game.settlements['aa']!,
+      garrison: [
+        { unit: 'lw_levy', men: 150 },
+        { unit: 'lw_knights', men: 60 },
+      ],
+    };
+    // City: 1 free slot + core government L3 gives 2 more → all free.
+    expect(garrisonUpkeepYear(world, st)).toBe(0);
+    const bare = { ...st, buildings: {} };
+    expect(garrisonUpkeepYear(world, bare)).toBe(60); // knights free, levy paid
+  });
+});
+
+describe('growth and squalor', () => {
+  const world = testWorld();
+  const game = testGame(world);
+
+  it('squalor rises with population and falls with health', () => {
+    expect(squalorBp(rules, 12000, 0)).toBe(96);
+    expect(squalorBp(rules, 12000, 4000)).toBe(57);
+    expect(squalorBp(rules, 12000, 99999)).toBe(9); // health reduces at most 90%
+  });
+
+  it('growth is base + buildings + tax − squalor, halved below 80% order', () => {
+    const st = { ...game.settlements['bb']!, order: 10000 };
+    const g = growthBpYear(world, st);
+    expect(g).toBe(50 - squalorBp(rules, st.population, 0));
+    expect(growthBpYear(world, { ...st, order: 7000 })).toBe(Math.trunc(g / 2));
+    expect(growthBpYear(world, { ...st, taxRate: 3 })).toBeLessThan(g);
+  });
+
+  it('castles stop at their population cap and population never drops below 1', () => {
+    const castle = {
+      ...game.settlements['bb']!,
+      type: 'castle' as const,
+      tier: 1,
+      population: 600,
+      order: 10000,
+    };
+    expect(grownPopulation(world, castle, 2, 0)).toBe(600);
+    const dying = { ...game.settlements['bb']!, population: 1, taxRate: 3 as const, order: 10000 };
+    expect(grownPopulation(world, dying, 2, 0)).toBe(1);
+  });
+});
+
+describe('public order', () => {
+  const world = testWorld();
+  const game = testGame(world);
+
+  it('lists every term and clamps the total to 0–200%', () => {
+    const b = orderBreakdown(world, game.settlements, game.factions, 'bb');
+    expect(b.base).toBe(10000);
+    expect(b.distance).toBe(400); // one step from the capital
+    expect(b.faith).toBe(1500); // 100% ruler's faith
+    expect(b.culture).toBe(0);
+    expect(b.total).toBe(
+      Math.max(
+        0,
+        Math.min(
+          20000,
+          b.base +
+            b.garrison +
+            b.buildings +
+            b.faith +
+            b.tax -
+            b.squalor -
+            b.distance -
+            b.culture -
+            b.bankruptcy,
+        ),
+      ),
+    );
+  });
+
+  it('a different culture and faith lower order', () => {
+    const takenBy = { ...game.settlements, dd: { ...game.settlements['dd']!, owner: 'alpha' } };
+    const b = orderBreakdown(world, takenBy, game.factions, 'dd');
+    expect(b.culture).toBe(1500);
+    expect(b.faith).toBe(Math.trunc((1500 * (2 * 1500 - 10000)) / 10000));
+  });
+
+  it('tax rates shift order; bankruptcy costs order', () => {
+    const high = { ...game.settlements, bb: { ...game.settlements['bb']!, taxRate: 3 as const } };
+    expect(orderBreakdown(world, high, game.factions, 'bb').tax).toBe(-3000);
+    const broke = { ...game.factions, alpha: { ...game.factions['alpha']!, bankrupt: true } };
+    expect(orderBreakdown(world, game.settlements, broke, 'bb').bankruptcy).toBe(2000);
+  });
+
+  it('riot and revolt chances follow the thresholds (brief §5.5)', () => {
+    expect(riotChanceBp(rules, 8000)).toBe(0);
+    expect(riotChanceBp(rules, 6000)).toBe(0);
+    expect(riotChanceBp(rules, 3000)).toBe(3000);
+    expect(revoltChanceBp(rules, 3000)).toBe(0);
+    expect(revoltChanceBp(rules, 0)).toBe(6000);
+    expect(revoltChanceBp(rules, -99999)).toBe(10000);
+  });
+
+  it('majority religion and build turns', () => {
+    expect(majorityReligion({ judaism: 500, sunni_islam: 8000, latin_christianity: 1500 })).toBe(
+      'sunni_islam',
+    );
+    expect(buildTurns(3, 2)).toBe(6);
+    expect(buildTurns(0, 1)).toBe(1);
+  });
+});

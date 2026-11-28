@@ -1,0 +1,362 @@
+[
+  {
+    "id": "grain",
+    "name": "Grain",
+    "baseValue": 20,
+    "kind": "food",
+    "mineable": false,
+    "provenance": {
+      "status": "invented",
+      "sourceIds": [],
+      "note": "game value"
+    }
+  },
+  {
+    "id": "timber",
+    "name": "Timber",
+    "baseValue": 25,
+    "kind": "material",
+    "mineable": false,
+    "provenance": {
+      "status": "invented",
+      "sourceIds": [],
+      "note": "game value"
+    }
+  },
+  {
+    "id": "iron",
+    "name": "Iron",
+    "baseValue": 40,
+    "kind": "mineral",
+    "mineable": true,
+    "provenance": {
+      "status": "invented",
+      "sourceIds": [],
+      "note": "game value"
+    }
+  },
+  {
+    "id": "silver",
+    "name": "Silver",
+    "baseValue": 70,
+    "kind": "mineral",
+    "mineable": true,
+    "provenance": {
+      "status": "invented",
+      "sourceIds": [],
+      "note": "game value"
+    }
+  },
+  {
+    "id": "gold",
+    "name": "Gold",
+    "baseValue": 100,
+    "kind": "mineral",
+    "mineable": true,
+    "provenance": {
+      "status": "invented",
+      "sourceIds": [],
+      "note": "game value"
+    }
+  },
+  {
+    "id": "salt",
+    "name": "Salt",
+    "baseValue": 35,
+    "kind": "mineral",
+    "mineable": true,
+    "provenance": {
+      "status": "invented",
+      "sourceIds": [],
+      "note": "game value"
+    }
+  },
+  {
+    "id": "silk",
+    "name": "Silk",
+    "baseValue": 90,
+    "kind": "luxury",
+    "mineable": false,
+    "provenance": {
+      "status": "invented",
+      "sourceIds": [],
+      "note": "game value"
+    }
+  },
+  {
+    "id": "cotton",
+    "name": "Cotton",
+    "baseValue": 35,
+    "kind": "material",
+    "mineable": false,
+    "provenance": {
+      "status": "invented",
+      "sourceIds": [],
+      "note": "game value"
+    }
+  },
+  {
+    "id": "spices",
+    "name": "Spices",
+    "baseValue": 100,
+    "kind": "luxury",
+    "mineable": false,
+    "provenance": {
+      "status": "invented",
+      "sourceIds": [],
+      "note": "game value"
+    }
+  },
+  {
+    "id": "horses",
+    "name": "Horses",
+    "baseValue": 45,
+    "kind": "animal",
+    "mineable": false,
+    "provenance": {
+      "status": "invented",
+      "sourceIds": [],
+      "note": "game value"
+    }
+  },
+  {
+    "id": "ivory",
+    "name": "Ivory",
+    "baseValue": 80,
+    "kind": "luxury",
+    "mineable": false,
+    "provenance": {
+      "status": "invented",
+      "sourceIds": [],
+      "note": "game value"
+    }
+  },
+  {
+    "id": "furs",
+    "name": "Furs",
+    "baseValue": 60,
+    "kind": "luxury",
+    "mineable": false,
+    "provenance": {
+      "status": "invented",
+      "sourceIds": [],
+      "note": "game value"
+    }
+  },
+  {
+    "id": "amber",
+    "name": "Amber",
+    "baseValue": 55,
+    "kind": "luxury",
+    "mineable": false,
+    "provenance": {
+      "status": "invented",
+      "sourceIds": [],
+      "note": "game value"
+    }
+  },
+  {
+    "id": "wine",
+    "name": "Wine",
+    "baseValue": 40,
+    "kind": "food",
+    "mineable": false,
+    "provenance": {
+      "status": "invented",
+      "sourceIds": [],
+      "note": "game value"
+    }
+  },
+  {
+    "id": "olive_oil",
+    "name": "Olive oil",
+    "baseValue": 35,
+    "kind": "food",
+    "mineable": false,
+    "provenance": {
+      "status": "invented",
+      "sourceIds": [],
+      "note": "game value"
+    }
+  },
+  {
+    "id": "incense",
+    "name": "Incense",
+    "baseValue": 75,
+    "kind": "luxury",
+    "mineable": false,
+    "provenance": {
+      "status": "invented",
+      "sourceIds": [],
+      "note": "game value"
+    }
+  },
+  {
+    "id": "sugar",
+    "name": "Sugar",
+    "baseValue": 50,
+    "kind": "food",
+    "mineable": false,
+    "provenance": {
+      "status": "invented",
+      "sourceIds": [],
+      "note": "game value"
+    }
+  },
+  {
+    "id": "tea",
+    "name": "Tea",
+    "baseValue": 50,
+    "kind": "food",
+    "mineable": false,
+    "provenance": {
+      "status": "invented",
+      "sourceIds": [],
+      "note": "game value"
+    }
+  },
+  {
+    "id": "porcelain_clay",
+    "name": "Porcelain clay",
+    "baseValue": 45,
+    "kind": "material",
+    "mineable": true,
+    "provenance": {
+      "status": "invented",
+      "sourceIds": [],
+      "note": "game value"
+    }
+  },
+  {
+    "id": "pearls",
+    "name": "Pearls",
+    "baseValue": 80,
+    "kind": "luxury",
+    "mineable": false,
+    "provenance": {
+      "status": "invented",
+      "sourceIds": [],
+      "note": "game value"
+    }
+  },
+  {
+    "id": "cacao",
+    "name": "Cacao",
+    "baseValue": 50,
+    "kind": "food",
+    "mineable": false,
+    "provenance": {
+      "status": "invented",
+      "sourceIds": [],
+      "note": "game value"
+    }
+  },
+  {
+    "id": "obsidian",
+    "name": "Obsidian",
+    "baseValue": 30,
+    "kind": "mineral",
+    "mineable": true,
+    "provenance": {
+      "status": "invented",
+      "sourceIds": [],
+      "note": "game value"
+    }
+  },
+  {
+    "id": "jade",
+    "name": "Jade",
+    "baseValue": 70,
+    "kind": "luxury",
+    "mineable": true,
+    "provenance": {
+      "status": "invented",
+      "sourceIds": [],
+      "note": "game value"
+    }
+  },
+  {
+    "id": "copper",
+    "name": "Copper",
+    "baseValue": 40,
+    "kind": "mineral",
+    "mineable": true,
+    "provenance": {
+      "status": "invented",
+      "sourceIds": [],
+      "note": "game value"
+    }
+  },
+  {
+    "id": "tin",
+    "name": "Tin",
+    "baseValue": 45,
+    "kind": "mineral",
+    "mineable": true,
+    "provenance": {
+      "status": "invented",
+      "sourceIds": [],
+      "note": "game value"
+    }
+  },
+  {
+    "id": "dyes",
+    "name": "Dyes",
+    "baseValue": 55,
+    "kind": "luxury",
+    "mineable": false,
+    "provenance": {
+      "status": "invented",
+      "sourceIds": [],
+      "note": "game value"
+    }
+  },
+  {
+    "id": "fish",
+    "name": "Fish",
+    "baseValue": 20,
+    "kind": "food",
+    "mineable": false,
+    "provenance": {
+      "status": "invented",
+      "sourceIds": [],
+      "note": "game value"
+    }
+  },
+  {
+    "id": "wool",
+    "name": "Wool",
+    "baseValue": 30,
+    "kind": "material",
+    "mineable": false,
+    "provenance": {
+      "status": "invented",
+      "sourceIds": [],
+      "note": "game value"
+    }
+  },
+  {
+    "id": "papyrus_paper",
+    "name": "Paper",
+    "baseValue": 40,
+    "kind": "material",
+    "mineable": false,
+    "provenance": {
+      "status": "invented",
+      "sourceIds": [],
+      "note": "game value"
+    }
+  },
+  {
+    "id": "glass",
+    "name": "Glass",
+    "baseValue": 45,
+    "kind": "luxury",
+    "mineable": false,
+    "provenance": {
+      "status": "invented",
+      "sourceIds": [],
+      "note": "game value"
+    }
+  }
+]

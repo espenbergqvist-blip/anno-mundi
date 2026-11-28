@@ -1,0 +1,2020 @@
+[
+  {
+    "id": "core_government",
+    "name": "Seat of government",
+    "category": "government",
+    "levels": [
+      {
+        "level": 1,
+        "name": "Reeve's hall",
+        "minTier": 1,
+        "cost": 0,
+        "years": 1,
+        "effects": [
+          {
+            "kind": "orderBp",
+            "value": 300
+          },
+          {
+            "kind": "garrisonSlots",
+            "value": 1
+          },
+          {
+            "kind": "recruitSlots",
+            "value": 1
+          }
+        ]
+      },
+      {
+        "level": 2,
+        "name": "Town council house",
+        "minTier": 1,
+        "cost": 500,
+        "years": 2,
+        "effects": [
+          {
+            "kind": "orderBp",
+            "value": 500
+          },
+          {
+            "kind": "garrisonSlots",
+            "value": 1
+          },
+          {
+            "kind": "recruitSlots",
+            "value": 1
+          },
+          {
+            "kind": "taxBp",
+            "value": 200
+          }
+        ]
+      },
+      {
+        "level": 3,
+        "name": "Governor's residence",
+        "minTier": 2,
+        "cost": 1200,
+        "years": 3,
+        "effects": [
+          {
+            "kind": "orderBp",
+            "value": 700
+          },
+          {
+            "kind": "garrisonSlots",
+            "value": 2
+          },
+          {
+            "kind": "recruitSlots",
+            "value": 2
+          },
+          {
+            "kind": "taxBp",
+            "value": 400
+          }
+        ]
+      },
+      {
+        "level": 4,
+        "name": "Palace",
+        "minTier": 3,
+        "cost": 2800,
+        "years": 4,
+        "effects": [
+          {
+            "kind": "orderBp",
+            "value": 900
+          },
+          {
+            "kind": "garrisonSlots",
+            "value": 2
+          },
+          {
+            "kind": "recruitSlots",
+            "value": 2
+          },
+          {
+            "kind": "taxBp",
+            "value": 600
+          }
+        ]
+      },
+      {
+        "level": 5,
+        "name": "Great palace",
+        "minTier": 4,
+        "cost": 5500,
+        "years": 5,
+        "effects": [
+          {
+            "kind": "orderBp",
+            "value": 1100
+          },
+          {
+            "kind": "garrisonSlots",
+            "value": 3
+          },
+          {
+            "kind": "recruitSlots",
+            "value": 3
+          },
+          {
+            "kind": "taxBp",
+            "value": 800
+          }
+        ]
+      },
+      {
+        "level": 6,
+        "name": "Imperial court",
+        "minTier": 5,
+        "cost": 9000,
+        "years": 6,
+        "effects": [
+          {
+            "kind": "orderBp",
+            "value": 1300
+          },
+          {
+            "kind": "garrisonSlots",
+            "value": 3
+          },
+          {
+            "kind": "recruitSlots",
+            "value": 3
+          },
+          {
+            "kind": "taxBp",
+            "value": 1000
+          }
+        ]
+      }
+    ],
+    "cityOnly": false,
+    "castleOnly": false,
+    "coastal": false,
+    "requiresResource": [],
+    "requiresReligion": null,
+    "requiresCulture": null,
+    "nameByCulture": {},
+    "provenance": {
+      "status": "invented",
+      "sourceIds": [],
+      "note": "game structure; level n is built from tier n−1 and also needs the population for tier n (it unlocks that tier)"
+    }
+  },
+  {
+    "id": "walls",
+    "name": "Walls",
+    "category": "defence",
+    "levels": [
+      {
+        "level": 1,
+        "name": "Palisade",
+        "minTier": 1,
+        "cost": 300,
+        "years": 1,
+        "effects": [
+          {
+            "kind": "wallLevel",
+            "value": 1
+          },
+          {
+            "kind": "orderBp",
+            "value": 100
+          }
+        ]
+      },
+      {
+        "level": 2,
+        "name": "Timber wall",
+        "minTier": 2,
+        "cost": 700,
+        "years": 2,
+        "effects": [
+          {
+            "kind": "wallLevel",
+            "value": 2
+          },
+          {
+            "kind": "orderBp",
+            "value": 150
+          }
+        ]
+      },
+      {
+        "level": 3,
+        "name": "Stone wall",
+        "minTier": 3,
+        "cost": 1600,
+        "years": 3,
+        "effects": [
+          {
+            "kind": "wallLevel",
+            "value": 3
+          },
+          {
+            "kind": "orderBp",
+            "value": 200
+          }
+        ]
+      },
+      {
+        "level": 4,
+        "name": "Large stone wall",
+        "minTier": 4,
+        "cost": 3200,
+        "years": 4,
+        "effects": [
+          {
+            "kind": "wallLevel",
+            "value": 4
+          },
+          {
+            "kind": "orderBp",
+            "value": 250
+          }
+        ]
+      },
+      {
+        "level": 5,
+        "name": "Bastion fortifications",
+        "minTier": 5,
+        "cost": 6000,
+        "years": 5,
+        "effects": [
+          {
+            "kind": "wallLevel",
+            "value": 5
+          },
+          {
+            "kind": "orderBp",
+            "value": 300
+          }
+        ]
+      }
+    ],
+    "cityOnly": false,
+    "castleOnly": false,
+    "coastal": false,
+    "requiresResource": [],
+    "requiresReligion": null,
+    "requiresCulture": null,
+    "nameByCulture": {},
+    "provenance": {
+      "status": "invented",
+      "sourceIds": [],
+      "note": "game structure; Bastion fortifications will also need the gunpowder technology (Phase 7)"
+    }
+  },
+  {
+    "id": "farms",
+    "name": "Farmland",
+    "category": "economy",
+    "levels": [
+      {
+        "level": 1,
+        "name": "Field strips",
+        "minTier": 1,
+        "cost": 300,
+        "years": 1,
+        "effects": [
+          {
+            "kind": "farmBp",
+            "value": 2000
+          },
+          {
+            "kind": "growthBp",
+            "value": 25
+          }
+        ]
+      },
+      {
+        "level": 2,
+        "name": "Irrigated fields",
+        "minTier": 2,
+        "cost": 800,
+        "years": 2,
+        "effects": [
+          {
+            "kind": "farmBp",
+            "value": 4000
+          },
+          {
+            "kind": "growthBp",
+            "value": 50
+          }
+        ]
+      },
+      {
+        "level": 3,
+        "name": "Crop rotation",
+        "minTier": 3,
+        "cost": 1800,
+        "years": 3,
+        "effects": [
+          {
+            "kind": "farmBp",
+            "value": 6000
+          },
+          {
+            "kind": "growthBp",
+            "value": 75
+          }
+        ]
+      },
+      {
+        "level": 4,
+        "name": "Estate farms",
+        "minTier": 4,
+        "cost": 3500,
+        "years": 4,
+        "effects": [
+          {
+            "kind": "farmBp",
+            "value": 8000
+          },
+          {
+            "kind": "growthBp",
+            "value": 100
+          }
+        ]
+      }
+    ],
+    "cityOnly": false,
+    "castleOnly": false,
+    "coastal": false,
+    "requiresResource": [],
+    "requiresReligion": null,
+    "requiresCulture": null,
+    "nameByCulture": {},
+    "provenance": {
+      "status": "invented",
+      "sourceIds": [],
+      "note": "game structure and values; names original"
+    }
+  },
+  {
+    "id": "markets",
+    "name": "Markets",
+    "category": "economy",
+    "levels": [
+      {
+        "level": 1,
+        "name": "Market square",
+        "minTier": 2,
+        "cost": 400,
+        "years": 1,
+        "effects": [
+          {
+            "kind": "taxBp",
+            "value": 500
+          },
+          {
+            "kind": "tradeBp",
+            "value": 1000
+          }
+        ]
+      },
+      {
+        "level": 2,
+        "name": "Covered market",
+        "minTier": 3,
+        "cost": 1000,
+        "years": 2,
+        "effects": [
+          {
+            "kind": "taxBp",
+            "value": 1000
+          },
+          {
+            "kind": "tradeBp",
+            "value": 2000
+          }
+        ]
+      },
+      {
+        "level": 3,
+        "name": "Merchant quarter",
+        "minTier": 4,
+        "cost": 2400,
+        "years": 3,
+        "effects": [
+          {
+            "kind": "taxBp",
+            "value": 1500
+          },
+          {
+            "kind": "tradeBp",
+            "value": 3000
+          }
+        ]
+      },
+      {
+        "level": 4,
+        "name": "Great bazaar",
+        "minTier": 5,
+        "cost": 5000,
+        "years": 4,
+        "effects": [
+          {
+            "kind": "taxBp",
+            "value": 2000
+          },
+          {
+            "kind": "tradeBp",
+            "value": 4500
+          }
+        ]
+      }
+    ],
+    "cityOnly": false,
+    "castleOnly": false,
+    "coastal": false,
+    "requiresResource": [],
+    "requiresReligion": null,
+    "requiresCulture": null,
+    "nameByCulture": {},
+    "provenance": {
+      "status": "invented",
+      "sourceIds": [],
+      "note": "game structure and values; names original"
+    }
+  },
+  {
+    "id": "roads",
+    "name": "Roads",
+    "category": "economy",
+    "levels": [
+      {
+        "level": 1,
+        "name": "Cart tracks",
+        "minTier": 1,
+        "cost": 300,
+        "years": 1,
+        "effects": [
+          {
+            "kind": "roadLevel",
+            "value": 1
+          },
+          {
+            "kind": "tradeBp",
+            "value": 300
+          }
+        ]
+      },
+      {
+        "level": 2,
+        "name": "Paved road",
+        "minTier": 3,
+        "cost": 1200,
+        "years": 2,
+        "effects": [
+          {
+            "kind": "roadLevel",
+            "value": 2
+          },
+          {
+            "kind": "tradeBp",
+            "value": 700
+          }
+        ]
+      },
+      {
+        "level": 3,
+        "name": "Highway",
+        "minTier": 5,
+        "cost": 3000,
+        "years": 3,
+        "effects": [
+          {
+            "kind": "roadLevel",
+            "value": 3
+          },
+          {
+            "kind": "tradeBp",
+            "value": 1200
+          }
+        ]
+      }
+    ],
+    "cityOnly": false,
+    "castleOnly": false,
+    "coastal": false,
+    "requiresResource": [],
+    "requiresReligion": null,
+    "requiresCulture": null,
+    "nameByCulture": {},
+    "provenance": {
+      "status": "invented",
+      "sourceIds": [],
+      "note": "game structure and values; names original"
+    }
+  },
+  {
+    "id": "ports",
+    "name": "Harbour",
+    "category": "economy",
+    "levels": [
+      {
+        "level": 1,
+        "name": "Jetty",
+        "minTier": 1,
+        "cost": 400,
+        "years": 1,
+        "effects": [
+          {
+            "kind": "portLevel",
+            "value": 1
+          },
+          {
+            "kind": "tradeBp",
+            "value": 800
+          }
+        ]
+      },
+      {
+        "level": 2,
+        "name": "Harbour",
+        "minTier": 3,
+        "cost": 1400,
+        "years": 2,
+        "effects": [
+          {
+            "kind": "portLevel",
+            "value": 2
+          },
+          {
+            "kind": "tradeBp",
+            "value": 1800
+          }
+        ]
+      },
+      {
+        "level": 3,
+        "name": "Great port",
+        "minTier": 5,
+        "cost": 3800,
+        "years": 3,
+        "effects": [
+          {
+            "kind": "portLevel",
+            "value": 3
+          },
+          {
+            "kind": "tradeBp",
+            "value": 3000
+          }
+        ]
+      }
+    ],
+    "cityOnly": false,
+    "castleOnly": false,
+    "coastal": true,
+    "requiresResource": [],
+    "requiresReligion": null,
+    "requiresCulture": null,
+    "nameByCulture": {},
+    "provenance": {
+      "status": "invented",
+      "sourceIds": [],
+      "note": "game structure and values; names original"
+    }
+  },
+  {
+    "id": "mines",
+    "name": "Mines",
+    "category": "economy",
+    "levels": [
+      {
+        "level": 1,
+        "name": "Surface diggings",
+        "minTier": 2,
+        "cost": 600,
+        "years": 2,
+        "effects": [
+          {
+            "kind": "mineCoin",
+            "value": 150
+          }
+        ]
+      },
+      {
+        "level": 2,
+        "name": "Shaft mine",
+        "minTier": 3,
+        "cost": 1600,
+        "years": 3,
+        "effects": [
+          {
+            "kind": "mineCoin",
+            "value": 350
+          }
+        ]
+      },
+      {
+        "level": 3,
+        "name": "Mining works",
+        "minTier": 4,
+        "cost": 3400,
+        "years": 4,
+        "effects": [
+          {
+            "kind": "mineCoin",
+            "value": 650
+          }
+        ]
+      }
+    ],
+    "cityOnly": false,
+    "castleOnly": false,
+    "coastal": false,
+    "requiresResource": [
+      "iron",
+      "silver",
+      "gold",
+      "salt",
+      "copper",
+      "tin"
+    ],
+    "requiresReligion": null,
+    "requiresCulture": null,
+    "nameByCulture": {},
+    "provenance": {
+      "status": "invented",
+      "sourceIds": [],
+      "note": "game structure and values; names original"
+    }
+  },
+  {
+    "id": "health",
+    "name": "Water and health",
+    "category": "health",
+    "levels": [
+      {
+        "level": 1,
+        "name": "Public wells",
+        "minTier": 1,
+        "cost": 300,
+        "years": 1,
+        "effects": [
+          {
+            "kind": "healthBp",
+            "value": 1000
+          },
+          {
+            "kind": "growthBp",
+            "value": 25
+          }
+        ]
+      },
+      {
+        "level": 2,
+        "name": "Aqueduct",
+        "minTier": 3,
+        "cost": 1500,
+        "years": 3,
+        "effects": [
+          {
+            "kind": "healthBp",
+            "value": 2500
+          },
+          {
+            "kind": "growthBp",
+            "value": 50
+          }
+        ]
+      },
+      {
+        "level": 3,
+        "name": "Baths and drains",
+        "minTier": 4,
+        "cost": 3000,
+        "years": 3,
+        "effects": [
+          {
+            "kind": "healthBp",
+            "value": 4000
+          },
+          {
+            "kind": "growthBp",
+            "value": 75
+          },
+          {
+            "kind": "orderBp",
+            "value": 200
+          }
+        ]
+      }
+    ],
+    "cityOnly": false,
+    "castleOnly": false,
+    "coastal": false,
+    "requiresResource": [],
+    "requiresReligion": null,
+    "requiresCulture": null,
+    "nameByCulture": {},
+    "provenance": {
+      "status": "invented",
+      "sourceIds": [],
+      "note": "game structure and values; names original"
+    }
+  },
+  {
+    "id": "worship_latin",
+    "name": "Places of worship (latin christianity)",
+    "category": "religion",
+    "levels": [
+      {
+        "level": 1,
+        "name": "Chapel",
+        "minTier": 1,
+        "cost": 300,
+        "years": 1,
+        "effects": [
+          {
+            "kind": "orderBp",
+            "value": 300
+          },
+          {
+            "kind": "conversionBp",
+            "value": 100
+          }
+        ]
+      },
+      {
+        "level": 2,
+        "name": "Parish church",
+        "minTier": 2,
+        "cost": 900,
+        "years": 2,
+        "effects": [
+          {
+            "kind": "orderBp",
+            "value": 600
+          },
+          {
+            "kind": "conversionBp",
+            "value": 200
+          }
+        ]
+      },
+      {
+        "level": 3,
+        "name": "Cathedral",
+        "minTier": 4,
+        "cost": 2600,
+        "years": 4,
+        "effects": [
+          {
+            "kind": "orderBp",
+            "value": 1000
+          },
+          {
+            "kind": "conversionBp",
+            "value": 350
+          }
+        ]
+      }
+    ],
+    "cityOnly": false,
+    "castleOnly": false,
+    "coastal": false,
+    "requiresResource": [],
+    "requiresReligion": "latin_christianity",
+    "requiresCulture": null,
+    "nameByCulture": {},
+    "provenance": {
+      "status": "invented",
+      "sourceIds": [],
+      "note": "game structure; level names are generic descriptive terms"
+    }
+  },
+  {
+    "id": "worship_orthodox",
+    "name": "Places of worship (eastern orthodox)",
+    "category": "religion",
+    "levels": [
+      {
+        "level": 1,
+        "name": "Chapel",
+        "minTier": 1,
+        "cost": 300,
+        "years": 1,
+        "effects": [
+          {
+            "kind": "orderBp",
+            "value": 300
+          },
+          {
+            "kind": "conversionBp",
+            "value": 100
+          }
+        ]
+      },
+      {
+        "level": 2,
+        "name": "Church",
+        "minTier": 2,
+        "cost": 900,
+        "years": 2,
+        "effects": [
+          {
+            "kind": "orderBp",
+            "value": 600
+          },
+          {
+            "kind": "conversionBp",
+            "value": 200
+          }
+        ]
+      },
+      {
+        "level": 3,
+        "name": "Metropolitan cathedral",
+        "minTier": 4,
+        "cost": 2600,
+        "years": 4,
+        "effects": [
+          {
+            "kind": "orderBp",
+            "value": 1000
+          },
+          {
+            "kind": "conversionBp",
+            "value": 350
+          }
+        ]
+      }
+    ],
+    "cityOnly": false,
+    "castleOnly": false,
+    "coastal": false,
+    "requiresResource": [],
+    "requiresReligion": "eastern_orthodox",
+    "requiresCulture": null,
+    "nameByCulture": {},
+    "provenance": {
+      "status": "invented",
+      "sourceIds": [],
+      "note": "game structure; level names are generic descriptive terms"
+    }
+  },
+  {
+    "id": "worship_miaphysite",
+    "name": "Places of worship (miaphysite)",
+    "category": "religion",
+    "levels": [
+      {
+        "level": 1,
+        "name": "Chapel",
+        "minTier": 1,
+        "cost": 300,
+        "years": 1,
+        "effects": [
+          {
+            "kind": "orderBp",
+            "value": 300
+          },
+          {
+            "kind": "conversionBp",
+            "value": 100
+          }
+        ]
+      },
+      {
+        "level": 2,
+        "name": "Church",
+        "minTier": 2,
+        "cost": 900,
+        "years": 2,
+        "effects": [
+          {
+            "kind": "orderBp",
+            "value": 600
+          },
+          {
+            "kind": "conversionBp",
+            "value": 200
+          }
+        ]
+      },
+      {
+        "level": 3,
+        "name": "Cathedral",
+        "minTier": 4,
+        "cost": 2600,
+        "years": 4,
+        "effects": [
+          {
+            "kind": "orderBp",
+            "value": 1000
+          },
+          {
+            "kind": "conversionBp",
+            "value": 350
+          }
+        ]
+      }
+    ],
+    "cityOnly": false,
+    "castleOnly": false,
+    "coastal": false,
+    "requiresResource": [],
+    "requiresReligion": "miaphysite",
+    "requiresCulture": null,
+    "nameByCulture": {},
+    "provenance": {
+      "status": "invented",
+      "sourceIds": [],
+      "note": "game structure; level names are generic descriptive terms"
+    }
+  },
+  {
+    "id": "worship_church_of_the_east",
+    "name": "Places of worship (church of the east)",
+    "category": "religion",
+    "levels": [
+      {
+        "level": 1,
+        "name": "Chapel",
+        "minTier": 1,
+        "cost": 300,
+        "years": 1,
+        "effects": [
+          {
+            "kind": "orderBp",
+            "value": 300
+          },
+          {
+            "kind": "conversionBp",
+            "value": 100
+          }
+        ]
+      },
+      {
+        "level": 2,
+        "name": "Church",
+        "minTier": 2,
+        "cost": 900,
+        "years": 2,
+        "effects": [
+          {
+            "kind": "orderBp",
+            "value": 600
+          },
+          {
+            "kind": "conversionBp",
+            "value": 200
+          }
+        ]
+      },
+      {
+        "level": 3,
+        "name": "Metropolitan church",
+        "minTier": 4,
+        "cost": 2600,
+        "years": 4,
+        "effects": [
+          {
+            "kind": "orderBp",
+            "value": 1000
+          },
+          {
+            "kind": "conversionBp",
+            "value": 350
+          }
+        ]
+      }
+    ],
+    "cityOnly": false,
+    "castleOnly": false,
+    "coastal": false,
+    "requiresResource": [],
+    "requiresReligion": "church_of_the_east",
+    "requiresCulture": null,
+    "nameByCulture": {},
+    "provenance": {
+      "status": "invented",
+      "sourceIds": [],
+      "note": "game structure; level names are generic descriptive terms"
+    }
+  },
+  {
+    "id": "worship_sunni",
+    "name": "Places of worship (sunni islam)",
+    "category": "religion",
+    "levels": [
+      {
+        "level": 1,
+        "name": "Masjid",
+        "minTier": 1,
+        "cost": 300,
+        "years": 1,
+        "effects": [
+          {
+            "kind": "orderBp",
+            "value": 300
+          },
+          {
+            "kind": "conversionBp",
+            "value": 100
+          }
+        ]
+      },
+      {
+        "level": 2,
+        "name": "Congregational mosque",
+        "minTier": 2,
+        "cost": 900,
+        "years": 2,
+        "effects": [
+          {
+            "kind": "orderBp",
+            "value": 600
+          },
+          {
+            "kind": "conversionBp",
+            "value": 200
+          }
+        ]
+      },
+      {
+        "level": 3,
+        "name": "Great mosque",
+        "minTier": 4,
+        "cost": 2600,
+        "years": 4,
+        "effects": [
+          {
+            "kind": "orderBp",
+            "value": 1000
+          },
+          {
+            "kind": "conversionBp",
+            "value": 350
+          }
+        ]
+      }
+    ],
+    "cityOnly": false,
+    "castleOnly": false,
+    "coastal": false,
+    "requiresResource": [],
+    "requiresReligion": "sunni_islam",
+    "requiresCulture": null,
+    "nameByCulture": {},
+    "provenance": {
+      "status": "invented",
+      "sourceIds": [],
+      "note": "game structure; level names are generic descriptive terms"
+    }
+  },
+  {
+    "id": "worship_shia",
+    "name": "Places of worship (shia islam)",
+    "category": "religion",
+    "levels": [
+      {
+        "level": 1,
+        "name": "Masjid",
+        "minTier": 1,
+        "cost": 300,
+        "years": 1,
+        "effects": [
+          {
+            "kind": "orderBp",
+            "value": 300
+          },
+          {
+            "kind": "conversionBp",
+            "value": 100
+          }
+        ]
+      },
+      {
+        "level": 2,
+        "name": "Congregational mosque",
+        "minTier": 2,
+        "cost": 900,
+        "years": 2,
+        "effects": [
+          {
+            "kind": "orderBp",
+            "value": 600
+          },
+          {
+            "kind": "conversionBp",
+            "value": 200
+          }
+        ]
+      },
+      {
+        "level": 3,
+        "name": "Great mosque",
+        "minTier": 4,
+        "cost": 2600,
+        "years": 4,
+        "effects": [
+          {
+            "kind": "orderBp",
+            "value": 1000
+          },
+          {
+            "kind": "conversionBp",
+            "value": 350
+          }
+        ]
+      }
+    ],
+    "cityOnly": false,
+    "castleOnly": false,
+    "coastal": false,
+    "requiresResource": [],
+    "requiresReligion": "shia_islam",
+    "requiresCulture": null,
+    "nameByCulture": {},
+    "provenance": {
+      "status": "invented",
+      "sourceIds": [],
+      "note": "game structure; level names are generic descriptive terms"
+    }
+  },
+  {
+    "id": "worship_ibadi",
+    "name": "Places of worship (ibadi islam)",
+    "category": "religion",
+    "levels": [
+      {
+        "level": 1,
+        "name": "Masjid",
+        "minTier": 1,
+        "cost": 300,
+        "years": 1,
+        "effects": [
+          {
+            "kind": "orderBp",
+            "value": 300
+          },
+          {
+            "kind": "conversionBp",
+            "value": 100
+          }
+        ]
+      },
+      {
+        "level": 2,
+        "name": "Congregational mosque",
+        "minTier": 2,
+        "cost": 900,
+        "years": 2,
+        "effects": [
+          {
+            "kind": "orderBp",
+            "value": 600
+          },
+          {
+            "kind": "conversionBp",
+            "value": 200
+          }
+        ]
+      },
+      {
+        "level": 3,
+        "name": "Great mosque",
+        "minTier": 4,
+        "cost": 2600,
+        "years": 4,
+        "effects": [
+          {
+            "kind": "orderBp",
+            "value": 1000
+          },
+          {
+            "kind": "conversionBp",
+            "value": 350
+          }
+        ]
+      }
+    ],
+    "cityOnly": false,
+    "castleOnly": false,
+    "coastal": false,
+    "requiresResource": [],
+    "requiresReligion": "ibadi_islam",
+    "requiresCulture": null,
+    "nameByCulture": {},
+    "provenance": {
+      "status": "invented",
+      "sourceIds": [],
+      "note": "game structure; level names are generic descriptive terms"
+    }
+  },
+  {
+    "id": "worship_jewish",
+    "name": "Places of worship (judaism)",
+    "category": "religion",
+    "levels": [
+      {
+        "level": 1,
+        "name": "Prayer house",
+        "minTier": 1,
+        "cost": 300,
+        "years": 1,
+        "effects": [
+          {
+            "kind": "orderBp",
+            "value": 300
+          },
+          {
+            "kind": "conversionBp",
+            "value": 100
+          }
+        ]
+      },
+      {
+        "level": 2,
+        "name": "Synagogue",
+        "minTier": 2,
+        "cost": 900,
+        "years": 2,
+        "effects": [
+          {
+            "kind": "orderBp",
+            "value": 600
+          },
+          {
+            "kind": "conversionBp",
+            "value": 200
+          }
+        ]
+      },
+      {
+        "level": 3,
+        "name": "Great synagogue",
+        "minTier": 4,
+        "cost": 2600,
+        "years": 4,
+        "effects": [
+          {
+            "kind": "orderBp",
+            "value": 1000
+          },
+          {
+            "kind": "conversionBp",
+            "value": 350
+          }
+        ]
+      }
+    ],
+    "cityOnly": false,
+    "castleOnly": false,
+    "coastal": false,
+    "requiresResource": [],
+    "requiresReligion": "judaism",
+    "requiresCulture": null,
+    "nameByCulture": {},
+    "provenance": {
+      "status": "invented",
+      "sourceIds": [],
+      "note": "game structure; level names are generic descriptive terms"
+    }
+  },
+  {
+    "id": "worship_zoroastrian",
+    "name": "Places of worship (zoroastrianism)",
+    "category": "religion",
+    "levels": [
+      {
+        "level": 1,
+        "name": "Fire altar",
+        "minTier": 1,
+        "cost": 300,
+        "years": 1,
+        "effects": [
+          {
+            "kind": "orderBp",
+            "value": 300
+          },
+          {
+            "kind": "conversionBp",
+            "value": 100
+          }
+        ]
+      },
+      {
+        "level": 2,
+        "name": "Fire temple",
+        "minTier": 2,
+        "cost": 900,
+        "years": 2,
+        "effects": [
+          {
+            "kind": "orderBp",
+            "value": 600
+          },
+          {
+            "kind": "conversionBp",
+            "value": 200
+          }
+        ]
+      },
+      {
+        "level": 3,
+        "name": "Great fire temple",
+        "minTier": 4,
+        "cost": 2600,
+        "years": 4,
+        "effects": [
+          {
+            "kind": "orderBp",
+            "value": 1000
+          },
+          {
+            "kind": "conversionBp",
+            "value": 350
+          }
+        ]
+      }
+    ],
+    "cityOnly": false,
+    "castleOnly": false,
+    "coastal": false,
+    "requiresResource": [],
+    "requiresReligion": "zoroastrianism",
+    "requiresCulture": null,
+    "nameByCulture": {},
+    "provenance": {
+      "status": "invented",
+      "sourceIds": [],
+      "note": "game structure; level names are generic descriptive terms"
+    }
+  },
+  {
+    "id": "worship_norse",
+    "name": "Places of worship (norse traditional)",
+    "category": "religion",
+    "levels": [
+      {
+        "level": 1,
+        "name": "Shrine",
+        "minTier": 1,
+        "cost": 300,
+        "years": 1,
+        "effects": [
+          {
+            "kind": "orderBp",
+            "value": 300
+          },
+          {
+            "kind": "conversionBp",
+            "value": 100
+          }
+        ]
+      },
+      {
+        "level": 2,
+        "name": "Hall shrine",
+        "minTier": 2,
+        "cost": 900,
+        "years": 2,
+        "effects": [
+          {
+            "kind": "orderBp",
+            "value": 600
+          },
+          {
+            "kind": "conversionBp",
+            "value": 200
+          }
+        ]
+      },
+      {
+        "level": 3,
+        "name": "Great hall shrine",
+        "minTier": 4,
+        "cost": 2600,
+        "years": 4,
+        "effects": [
+          {
+            "kind": "orderBp",
+            "value": 1000
+          },
+          {
+            "kind": "conversionBp",
+            "value": 350
+          }
+        ]
+      }
+    ],
+    "cityOnly": false,
+    "castleOnly": false,
+    "coastal": false,
+    "requiresResource": [],
+    "requiresReligion": "norse_traditional",
+    "requiresCulture": null,
+    "nameByCulture": {},
+    "provenance": {
+      "status": "invented",
+      "sourceIds": [],
+      "note": "game structure; level names are generic descriptive terms"
+    }
+  },
+  {
+    "id": "worship_slavic_baltic",
+    "name": "Places of worship (slavic baltic traditions)",
+    "category": "religion",
+    "levels": [
+      {
+        "level": 1,
+        "name": "Shrine",
+        "minTier": 1,
+        "cost": 300,
+        "years": 1,
+        "effects": [
+          {
+            "kind": "orderBp",
+            "value": 300
+          },
+          {
+            "kind": "conversionBp",
+            "value": 100
+          }
+        ]
+      },
+      {
+        "level": 2,
+        "name": "Sanctuary",
+        "minTier": 2,
+        "cost": 900,
+        "years": 2,
+        "effects": [
+          {
+            "kind": "orderBp",
+            "value": 600
+          },
+          {
+            "kind": "conversionBp",
+            "value": 200
+          }
+        ]
+      },
+      {
+        "level": 3,
+        "name": "Great sanctuary",
+        "minTier": 4,
+        "cost": 2600,
+        "years": 4,
+        "effects": [
+          {
+            "kind": "orderBp",
+            "value": 1000
+          },
+          {
+            "kind": "conversionBp",
+            "value": 350
+          }
+        ]
+      }
+    ],
+    "cityOnly": false,
+    "castleOnly": false,
+    "coastal": false,
+    "requiresResource": [],
+    "requiresReligion": "slavic_baltic_traditions",
+    "requiresCulture": null,
+    "nameByCulture": {},
+    "provenance": {
+      "status": "invented",
+      "sourceIds": [],
+      "note": "game structure; level names are generic descriptive terms"
+    }
+  },
+  {
+    "id": "learning",
+    "name": "Learning",
+    "category": "learning",
+    "levels": [
+      {
+        "level": 1,
+        "name": "School",
+        "minTier": 2,
+        "cost": 600,
+        "years": 2,
+        "effects": [
+          {
+            "kind": "techDiffusionBp",
+            "value": 500
+          },
+          {
+            "kind": "orderBp",
+            "value": 100
+          }
+        ]
+      },
+      {
+        "level": 2,
+        "name": "College",
+        "minTier": 3,
+        "cost": 1500,
+        "years": 3,
+        "effects": [
+          {
+            "kind": "techDiffusionBp",
+            "value": 1000
+          },
+          {
+            "kind": "orderBp",
+            "value": 200
+          }
+        ]
+      },
+      {
+        "level": 3,
+        "name": "Great school",
+        "minTier": 5,
+        "cost": 4000,
+        "years": 4,
+        "effects": [
+          {
+            "kind": "techDiffusionBp",
+            "value": 2000
+          },
+          {
+            "kind": "orderBp",
+            "value": 300
+          }
+        ]
+      }
+    ],
+    "cityOnly": false,
+    "castleOnly": false,
+    "coastal": false,
+    "requiresResource": [],
+    "requiresReligion": null,
+    "requiresCulture": null,
+    "nameByCulture": {
+      "latin_west": "Monastic school",
+      "norse_gaelic": "Monastic school",
+      "slavic_carpathian": "Monastic school",
+      "byzantine_caucasus": "Didaskaleion",
+      "arab_andalusi": "Madrasa",
+      "persianate_turkic": "Madrasa"
+    },
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "culture names model knowledge — needs verification; madrasa as a formal institution spreads after 1000 [U]"
+    }
+  },
+  {
+    "id": "barracks",
+    "name": "Infantry barracks",
+    "category": "military",
+    "levels": [
+      {
+        "level": 1,
+        "name": "Muster field",
+        "minTier": 1,
+        "cost": 300,
+        "years": 1,
+        "effects": []
+      },
+      {
+        "level": 2,
+        "name": "Barracks",
+        "minTier": 2,
+        "cost": 800,
+        "years": 2,
+        "effects": []
+      },
+      {
+        "level": 3,
+        "name": "Garrison quarters",
+        "minTier": 3,
+        "cost": 1800,
+        "years": 3,
+        "effects": [
+          {
+            "kind": "garrisonSlots",
+            "value": 1
+          }
+        ]
+      },
+      {
+        "level": 4,
+        "name": "Armoury",
+        "minTier": 4,
+        "cost": 3200,
+        "years": 4,
+        "effects": [
+          {
+            "kind": "garrisonSlots",
+            "value": 1
+          }
+        ]
+      }
+    ],
+    "cityOnly": false,
+    "castleOnly": false,
+    "coastal": false,
+    "requiresResource": [],
+    "requiresReligion": null,
+    "requiresCulture": null,
+    "nameByCulture": {},
+    "provenance": {
+      "status": "invented",
+      "sourceIds": [],
+      "note": "game structure and values; names original"
+    }
+  },
+  {
+    "id": "archery",
+    "name": "Archery range",
+    "category": "military",
+    "levels": [
+      {
+        "level": 1,
+        "name": "Butts",
+        "minTier": 1,
+        "cost": 300,
+        "years": 1,
+        "effects": []
+      },
+      {
+        "level": 2,
+        "name": "Archery range",
+        "minTier": 2,
+        "cost": 800,
+        "years": 2,
+        "effects": []
+      },
+      {
+        "level": 3,
+        "name": "Bowyers’ quarter",
+        "minTier": 3,
+        "cost": 1800,
+        "years": 3,
+        "effects": []
+      },
+      {
+        "level": 4,
+        "name": "Master bowyers",
+        "minTier": 4,
+        "cost": 3200,
+        "years": 4,
+        "effects": []
+      }
+    ],
+    "cityOnly": false,
+    "castleOnly": false,
+    "coastal": false,
+    "requiresResource": [],
+    "requiresReligion": null,
+    "requiresCulture": null,
+    "nameByCulture": {},
+    "provenance": {
+      "status": "invented",
+      "sourceIds": [],
+      "note": "game structure and values; names original"
+    }
+  },
+  {
+    "id": "stables",
+    "name": "Stables",
+    "category": "military",
+    "levels": [
+      {
+        "level": 1,
+        "name": "Paddock",
+        "minTier": 1,
+        "cost": 400,
+        "years": 1,
+        "effects": []
+      },
+      {
+        "level": 2,
+        "name": "Stables",
+        "minTier": 2,
+        "cost": 1000,
+        "years": 2,
+        "effects": []
+      },
+      {
+        "level": 3,
+        "name": "Horse breeders",
+        "minTier": 3,
+        "cost": 2200,
+        "years": 3,
+        "effects": []
+      },
+      {
+        "level": 4,
+        "name": "Royal stud",
+        "minTier": 4,
+        "cost": 3800,
+        "years": 4,
+        "effects": []
+      }
+    ],
+    "cityOnly": false,
+    "castleOnly": false,
+    "coastal": false,
+    "requiresResource": [],
+    "requiresReligion": null,
+    "requiresCulture": null,
+    "nameByCulture": {},
+    "provenance": {
+      "status": "invented",
+      "sourceIds": [],
+      "note": "only for cultures with horses or camels (enforced in the simulation)"
+    }
+  },
+  {
+    "id": "siege_works",
+    "name": "Siege works",
+    "category": "military",
+    "levels": [
+      {
+        "level": 1,
+        "name": "Carpenters’ yard",
+        "minTier": 2,
+        "cost": 700,
+        "years": 2,
+        "effects": []
+      },
+      {
+        "level": 2,
+        "name": "Siege workshop",
+        "minTier": 3,
+        "cost": 1700,
+        "years": 3,
+        "effects": []
+      },
+      {
+        "level": 3,
+        "name": "Engineers’ guild",
+        "minTier": 4,
+        "cost": 3200,
+        "years": 4,
+        "effects": []
+      }
+    ],
+    "cityOnly": false,
+    "castleOnly": false,
+    "coastal": false,
+    "requiresResource": [],
+    "requiresReligion": null,
+    "requiresCulture": null,
+    "nameByCulture": {},
+    "provenance": {
+      "status": "invented",
+      "sourceIds": [],
+      "note": "game structure and values; names original"
+    }
+  },
+  {
+    "id": "elephant_stables",
+    "name": "Elephant stables",
+    "category": "military",
+    "levels": [
+      {
+        "level": 1,
+        "name": "Elephant pens",
+        "minTier": 3,
+        "cost": 2000,
+        "years": 3,
+        "effects": []
+      },
+      {
+        "level": 2,
+        "name": "Elephant stables",
+        "minTier": 4,
+        "cost": 4000,
+        "years": 4,
+        "effects": []
+      }
+    ],
+    "cityOnly": false,
+    "castleOnly": false,
+    "coastal": false,
+    "requiresResource": [],
+    "requiresReligion": null,
+    "requiresCulture": null,
+    "nameByCulture": {},
+    "provenance": {
+      "status": "invented",
+      "sourceIds": [],
+      "note": "only for cultures that historically fielded war elephants (enforced in the simulation)"
+    }
+  },
+  {
+    "id": "latin_cathedral_chapter",
+    "name": "Cathedral chapter",
+    "category": "unique",
+    "levels": [
+      {
+        "level": 1,
+        "name": "Cathedral chapter",
+        "minTier": 3,
+        "cost": 1500,
+        "years": 3,
+        "effects": [
+          {
+            "kind": "orderBp",
+            "value": 400
+          },
+          {
+            "kind": "techDiffusionBp",
+            "value": 500
+          }
+        ]
+      }
+    ],
+    "cityOnly": false,
+    "castleOnly": false,
+    "coastal": false,
+    "requiresResource": [],
+    "requiresReligion": null,
+    "requiresCulture": "latin_west",
+    "nameByCulture": {},
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "building type model knowledge — needs verification; effect invented"
+    }
+  },
+  {
+    "id": "norse_thing_site",
+    "name": "Thing site",
+    "category": "unique",
+    "levels": [
+      {
+        "level": 1,
+        "name": "Thing site",
+        "minTier": 1,
+        "cost": 500,
+        "years": 1,
+        "effects": [
+          {
+            "kind": "orderBp",
+            "value": 600
+          }
+        ]
+      }
+    ],
+    "cityOnly": false,
+    "castleOnly": false,
+    "coastal": false,
+    "requiresResource": [],
+    "requiresReligion": null,
+    "requiresCulture": "norse_gaelic",
+    "nameByCulture": {},
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "building type model knowledge — needs verification; effect invented"
+    }
+  },
+  {
+    "id": "slavic_gord_market",
+    "name": "Gord market",
+    "category": "unique",
+    "levels": [
+      {
+        "level": 1,
+        "name": "Gord market",
+        "minTier": 2,
+        "cost": 700,
+        "years": 2,
+        "effects": [
+          {
+            "kind": "tradeBp",
+            "value": 1500
+          },
+          {
+            "kind": "orderBp",
+            "value": 200
+          }
+        ]
+      }
+    ],
+    "cityOnly": false,
+    "castleOnly": false,
+    "coastal": false,
+    "requiresResource": [],
+    "requiresReligion": null,
+    "requiresCulture": "slavic_carpathian",
+    "nameByCulture": {},
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "building type model knowledge — needs verification; effect invented"
+    }
+  },
+  {
+    "id": "byzantine_imperial_workshop",
+    "name": "Imperial workshop",
+    "category": "unique",
+    "levels": [
+      {
+        "level": 1,
+        "name": "Imperial workshop",
+        "minTier": 4,
+        "cost": 3000,
+        "years": 3,
+        "effects": [
+          {
+            "kind": "tradeBp",
+            "value": 2500
+          },
+          {
+            "kind": "taxBp",
+            "value": 500
+          }
+        ]
+      }
+    ],
+    "cityOnly": false,
+    "castleOnly": false,
+    "coastal": false,
+    "requiresResource": [],
+    "requiresReligion": null,
+    "requiresCulture": "byzantine_caucasus",
+    "nameByCulture": {},
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "building type model knowledge — needs verification; effect invented"
+    }
+  },
+  {
+    "id": "andalusi_qaysariyya",
+    "name": "Qaysāriyya",
+    "category": "unique",
+    "levels": [
+      {
+        "level": 1,
+        "name": "Qaysāriyya",
+        "minTier": 3,
+        "cost": 1600,
+        "years": 2,
+        "effects": [
+          {
+            "kind": "tradeBp",
+            "value": 2000
+          }
+        ]
+      }
+    ],
+    "cityOnly": false,
+    "castleOnly": false,
+    "coastal": false,
+    "requiresResource": [],
+    "requiresReligion": null,
+    "requiresCulture": "arab_andalusi",
+    "nameByCulture": {},
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "building type model knowledge — needs verification; effect invented"
+    }
+  },
+  {
+    "id": "persianate_caravanserai",
+    "name": "Caravanserai",
+    "category": "unique",
+    "levels": [
+      {
+        "level": 1,
+        "name": "Caravanserai",
+        "minTier": 2,
+        "cost": 900,
+        "years": 2,
+        "effects": [
+          {
+            "kind": "tradeBp",
+            "value": 1500
+          },
+          {
+            "kind": "roadLevel",
+            "value": 1
+          }
+        ]
+      }
+    ],
+    "cityOnly": false,
+    "castleOnly": false,
+    "coastal": false,
+    "requiresResource": [],
+    "requiresReligion": null,
+    "requiresCulture": "persianate_turkic",
+    "nameByCulture": {},
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "building type model knowledge — needs verification; effect invented"
+    }
+  }
+]

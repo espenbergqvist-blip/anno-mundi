@@ -1,0 +1,290 @@
+[
+  {
+    "id": "latin_west",
+    "name": "Latin West",
+    "successionLaw": "primogeniture",
+    "comingOfAge": 14,
+    "castleName": "castle",
+    "learningBuildingName": "Monastic school",
+    "hasHorses": true,
+    "hasCamels": false,
+    "hasElephants": false,
+    "deepWater": false,
+    "uniqueBuilding": "latin_cathedral_chapter",
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "model knowledge — needs verification. Succession by eldest son became the norm only gradually [U]"
+    }
+  },
+  {
+    "id": "norse_gaelic",
+    "name": "Norse and Gaelic North",
+    "successionLaw": "elective",
+    "comingOfAge": 14,
+    "castleName": "borg",
+    "learningBuildingName": "Monastic school",
+    "hasHorses": true,
+    "hasCamels": false,
+    "hasElephants": false,
+    "deepWater": true,
+    "uniqueBuilding": "norse_thing_site",
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "model knowledge — needs verification. Kingship combined descent and acclamation; Gaelic tanistry [U]"
+    }
+  },
+  {
+    "id": "slavic_carpathian",
+    "name": "Slavic, Baltic and Carpathian",
+    "successionLaw": "seniority",
+    "comingOfAge": 15,
+    "castleName": "grad",
+    "learningBuildingName": "Monastic school",
+    "hasHorses": true,
+    "hasCamels": false,
+    "hasElephants": false,
+    "deepWater": false,
+    "uniqueBuilding": "slavic_gord_market",
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "model knowledge — needs verification. Rus’ rotational seniority systematised later than 1000 [U]"
+    }
+  },
+  {
+    "id": "byzantine_caucasus",
+    "name": "Byzantine Commonwealth and Caucasus",
+    "successionLaw": "designation",
+    "comingOfAge": 15,
+    "castleName": "kastron",
+    "learningBuildingName": "Didaskaleion",
+    "hasHorses": true,
+    "hasCamels": false,
+    "hasElephants": false,
+    "deepWater": false,
+    "uniqueBuilding": "byzantine_imperial_workshop",
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "model knowledge — needs verification. Co-emperors designated; dynastic prestige mattered"
+    }
+  },
+  {
+    "id": "arab_andalusi",
+    "name": "Arab and Andalusi",
+    "successionLaw": "designation",
+    "comingOfAge": 15,
+    "castleName": "qalʿa",
+    "learningBuildingName": "Madrasa",
+    "hasHorses": true,
+    "hasCamels": true,
+    "hasElephants": false,
+    "deepWater": false,
+    "uniqueBuilding": "andalusi_qaysariyya",
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "model knowledge — needs verification. Heir designation (walī al-ʿahd); the madrasa as an institution spreads later than 1000 [U]"
+    }
+  },
+  {
+    "id": "persianate_turkic",
+    "name": "Persianate and Turkic Islamic",
+    "successionLaw": "designation",
+    "comingOfAge": 15,
+    "castleName": "dizh",
+    "learningBuildingName": "Madrasa",
+    "hasHorses": true,
+    "hasCamels": true,
+    "hasElephants": true,
+    "deepWater": false,
+    "uniqueBuilding": "persianate_caravanserai",
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "model knowledge — needs verification. Ghaznavid war elephants documented; madrasa name anachronistic before c. 1050 [U]"
+    }
+  },
+  {
+    "id": "steppe",
+    "name": "Steppe nomads",
+    "successionLaw": "seniority",
+    "comingOfAge": 14,
+    "castleName": "ordu",
+    "learningBuildingName": "Teaching camp",
+    "hasHorses": true,
+    "hasCamels": true,
+    "hasElephants": false,
+    "deepWater": false,
+    "uniqueBuilding": null,
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "model knowledge — needs verification. Lateral succession within a ruling clan widely described; details vary [U]"
+    }
+  },
+  {
+    "id": "sahelian",
+    "name": "Sahelian West Africa",
+    "successionLaw": "seniority",
+    "comingOfAge": 16,
+    "castleName": "tata",
+    "learningBuildingName": "House of learning",
+    "hasHorses": true,
+    "hasCamels": true,
+    "hasElephants": false,
+    "deepWater": false,
+    "uniqueBuilding": null,
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "model knowledge — needs verification. [U] castle name is a placeholder pending research"
+    }
+  },
+  {
+    "id": "nile_horn",
+    "name": "Nile and Horn of Africa",
+    "successionLaw": "designation",
+    "comingOfAge": 15,
+    "castleName": "fortress",
+    "learningBuildingName": "Monastic school",
+    "hasHorses": true,
+    "hasCamels": true,
+    "hasElephants": false,
+    "deepWater": false,
+    "uniqueBuilding": null,
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "model knowledge — needs verification. Matrilineal succession reported for Nubian kingdoms in some sources [U]"
+    }
+  },
+  {
+    "id": "swahili_southern",
+    "name": "Swahili and Southern Africa",
+    "successionLaw": "elective",
+    "comingOfAge": 15,
+    "castleName": "fort",
+    "learningBuildingName": "House of learning",
+    "hasHorses": false,
+    "hasCamels": false,
+    "hasElephants": false,
+    "deepWater": true,
+    "uniqueBuilding": null,
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "model knowledge — needs verification. Little direct evidence for 1000 [U]"
+    }
+  },
+  {
+    "id": "south_asia",
+    "name": "South Asia",
+    "successionLaw": "designation",
+    "comingOfAge": 15,
+    "castleName": "durga",
+    "learningBuildingName": "Matha",
+    "hasHorses": true,
+    "hasCamels": false,
+    "hasElephants": true,
+    "deepWater": true,
+    "uniqueBuilding": null,
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "model knowledge — needs verification. Yuvarāja designation common"
+    }
+  },
+  {
+    "id": "east_asia",
+    "name": "East Asia",
+    "successionLaw": "designation",
+    "comingOfAge": 15,
+    "castleName": "cheng",
+    "learningBuildingName": "Academy",
+    "hasHorses": true,
+    "hasCamels": false,
+    "hasElephants": false,
+    "deepWater": false,
+    "uniqueBuilding": null,
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "model knowledge — needs verification. Crown princes designated in Song, Goryeo and Japan"
+    }
+  },
+  {
+    "id": "southeast_asia",
+    "name": "Southeast Asia",
+    "successionLaw": "designation",
+    "comingOfAge": 15,
+    "castleName": "kota",
+    "learningBuildingName": "Vihara",
+    "hasHorses": false,
+    "hasCamels": false,
+    "hasElephants": true,
+    "deepWater": true,
+    "uniqueBuilding": null,
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "model knowledge — needs verification. [U] successions often contested"
+    }
+  },
+  {
+    "id": "mesoamerica",
+    "name": "Mesoamerica",
+    "successionLaw": "elective",
+    "comingOfAge": 15,
+    "castleName": "fortified hill",
+    "learningBuildingName": "Calmecac",
+    "hasHorses": false,
+    "hasCamels": false,
+    "hasElephants": false,
+    "deepWater": false,
+    "uniqueBuilding": null,
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "model knowledge — needs verification. [U] evidence for Toltec and Chichen Itza rulership is thin"
+    }
+  },
+  {
+    "id": "andes",
+    "name": "Andes",
+    "successionLaw": "elective",
+    "comingOfAge": 15,
+    "castleName": "pukara",
+    "learningBuildingName": "House of learning",
+    "hasHorses": false,
+    "hasCamels": false,
+    "hasElephants": false,
+    "deepWater": false,
+    "uniqueBuilding": null,
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "model knowledge — needs verification. [U] Tiwanaku political organisation debated"
+    }
+  },
+  {
+    "id": "americas_oceania",
+    "name": "North America, Caribbean and Oceania",
+    "successionLaw": "elective",
+    "comingOfAge": 15,
+    "castleName": "palisade",
+    "learningBuildingName": "House of learning",
+    "hasHorses": false,
+    "hasCamels": false,
+    "hasElephants": false,
+    "deepWater": true,
+    "uniqueBuilding": null,
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "model knowledge — needs verification. [U] broad grouping for data purposes; sub-variants planned"
+    }
+  }
+]

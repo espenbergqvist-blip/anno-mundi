@@ -12,15 +12,29 @@ const settlement = {
   regionName: 'Tihama',
   type: 'city',
   tier: 2,
+  gamePopulation: 1200,
+  historicalPopulationEstimate: null,
   owner1000: 'independent',
   localPolityName: 'Ziyadids of Zabid',
+  culture: 'arab_andalusi',
+  religionShares: { sunni_islam: 9000, judaism: 1000 },
+  startingBuildings: [['core_government', 2]],
+  resources: ['incense'],
+  wallLevel: 0,
+  heartlandOf: [],
   isPort: false,
   onRiver: false,
   isCapital: true,
   greatCity: false,
   foundedYear: 820,
   provenance: est,
-  fieldProvenance: { owner1000: est, foundedYear: est, localNames: est },
+  fieldProvenance: {
+    gamePopulation: est,
+    owner1000: est,
+    foundedYear: est,
+    religionShares: est,
+    localNames: est,
+  },
 };
 
 describe('data schemas', () => {
@@ -30,6 +44,15 @@ describe('data schemas', () => {
 
   it('requires a local polity name for independent settlements', () => {
     expect(SettlementSchema.safeParse({ ...settlement, localPolityName: null }).success).toBe(
+      false,
+    );
+  });
+
+  it('requires religion shares to sum to 10000 and castles to stay within tier 5', () => {
+    expect(
+      SettlementSchema.safeParse({ ...settlement, religionShares: { sunni_islam: 9000 } }).success,
+    ).toBe(false);
+    expect(SettlementSchema.safeParse({ ...settlement, type: 'castle', tier: 6 }).success).toBe(
       false,
     );
   });

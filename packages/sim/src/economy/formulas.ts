@@ -1,0 +1,272 @@
+/**
+ * Economy, growth and public-order formulas (brief §5.4–5.5). All integer
+ * maths: multiply first, divide last with Math.trunc, products below 2^53.
+ * Yearly amounts are converted to per-turn amounts with perTurn().
+ */
+import type { EffectSchema } from '../data/schemas.ts';
+import type { z } from 'zod';
+import { sortedIds } from '../util/sortedIds.ts';
+import type { EconomyRules } from './rules.ts';
+import type { FactionState, GarrisonUnit, SettlementState } from './state.ts';
+import type { World } from './world.ts';
+
+type EffectKind = z.infer<typeof EffectSchema>['kind'];
+
+/** Sum of an effect over a settlement's buildings (each chain counts its current level only). */
+export function effect(world: World, st: SettlementState, kind: EffectKind): number {
+  let total = 0;
+  for (const chainId of sortedIds(st.buildings)) {
+    const level = st.buildings[chainId]!;
+    const lv = world.buildings[chainId]?.levels[level - 1];
+    if (!lv) continue;
+    for (const e of lv.effects) if (e.kind === kind) total += e.value;
+  }
+  return total;
+}
+
+/**
+ * Splits a yearly amount over the turns of a year without losing coin: the
+ * first (amount mod pacing) turns of the year get one extra unit.
+ */
+export function perTurn(yearly: number, pacing: number, turn: number): number {
+  const sign = yearly < 0 ? -1 : 1;
+  const abs = Math.abs(yearly);
+  const base = Math.trunc(abs / pacing);
+  const extra = turn % pacing < abs % pacing ? 1 : 0;
+  return sign * (base + extra);
+}
+
+/** Tax per year (brief §5.4): population × base rate × tax factor × modifiers. */
+export function taxYear(
+  rules: EconomyRules,
+  population: number,
+  taxRate: number,
+  taxBp: number,
+  isCastle: boolean,
+): number {
+  const factor = rules.taxFactorPct[taxRate] ?? 100;
+  const raw = Math.trunc(
+    (population * rules.baseTaxPerPopMilli * factor * (10000 + taxBp)) / (1000 * 100 * 10000),
+  );
+  return isCastle ? Math.trunc((raw * rules.castleTaxPct) / 100) : raw;
+}
+
+/** Farming surplus per year: population × farm coin rate × farm effect. */
+export function farmYear(rules: EconomyRules, population: number, farmBp: number): number {
+  return Math.trunc((population * rules.farmCoinPerPopMilli * farmBp) / (1000 * 10000));
+}
+
+/** Corruption share in basis points: grows per region step from the capital, capped. */
+export function corruptionBp(rules: EconomyRules, stepsFromCapital: number | undefined): number {
+  if (stepsFromCapital === undefined) return rules.corruptionCapBp;
+  return Math.min(rules.corruptionCapBp, stepsFromCapital * rules.corruptionPerStepBp);
+}
+
+export interface TradeLinkValue {
+  to: string;
+  kind: 'land' | 'sea';
+  value: number;
+}
+
+/** Active trade links of a settlement and the yearly value of each (before tradeBp and castle factor). */
+export function tradeLinks(
+  world: World,
+  settlements: Readonly<Record<string, SettlementState>>,
+  id: string,
+): TradeLinkValue[] {
+  const r = world.rules;
+  const st = settlements[id];
+  if (!st) return [];
+  const market = st.buildings['markets'] ?? 0;
+  const road = effect(world, st, 'roadLevel');
+  const port = effect(world, st, 'portLevel');
+  const out: TradeLinkValue[] = [];
+  for (const link of world.tradeLinks[id] ?? []) {
+    const other = settlements[link.to];
+    if (!other) continue;
+    const partnerResources = (world.settlements[link.to]?.resources ?? []).reduce(
+      (sum, res) => sum + (world.resources[res]?.baseValue ?? 0),
+      0,
+    );
+    const base = r.tradeBaseCoin + Math.trunc(partnerResources / 2);
+    const marketPct = 100 + market * r.marketTradePctPerLevel;
+    let value: number;
+    if (link.kind === 'land') {
+      const otherRoad = effect(world, other, 'roadLevel');
+      const reach = r.tradeLinkMaxSteps + Math.min(road, otherRoad);
+      const steps = world.steps[id]?.[link.to];
+      if (steps === undefined || steps > reach) continue;
+      const roadPct = 100 + Math.min(road, otherRoad) * r.roadTradePctPerLevel;
+      value = Math.trunc((base * marketPct * roadPct) / (100 * 100));
+    } else {
+      const otherPort = effect(world, other, 'portLevel');
+      if (port < 1 || otherPort < 1) continue;
+      const lengthPct = 100 + Math.trunc(link.seaTiles / r.seaTradeTilesPerBonusPct);
+      const portPct = 100 + Math.min(port, otherPort) * r.roadTradePctPerLevel;
+      value = Math.trunc((base * marketPct * lengthPct * portPct) / (100 * 100 * 100));
+    }
+    out.push({ to: link.to, kind: link.kind, value });
+  }
+  return out;
+}
+
+export interface IncomeBreakdown {
+  tax: number;
+  trade: number;
+  farming: number;
+  mining: number;
+  corruption: number;
+  /** tax + trade + farming + mining − corruption, per year. */
+  net: number;
+}
+
+/** Yearly income of one settlement for its owner (zero while rioting or independent). */
+export function settlementIncomeYear(
+  world: World,
+  settlements: Readonly<Record<string, SettlementState>>,
+  id: string,
+): IncomeBreakdown {
+  const zero = { tax: 0, trade: 0, farming: 0, mining: 0, corruption: 0, net: 0 };
+  const st = settlements[id];
+  if (!st || st.owner === 'independent' || st.rioting) return zero;
+  const r = world.rules;
+  const isCastle = st.type === 'castle';
+  const tax = taxYear(r, st.population, st.taxRate, effect(world, st, 'taxBp'), isCastle);
+  const linkSum = tradeLinks(world, settlements, id).reduce((sum, l) => sum + l.value, 0);
+  let trade = Math.trunc((linkSum * (10000 + effect(world, st, 'tradeBp'))) / 10000);
+  if (isCastle) trade = Math.trunc((trade * r.castleTradePct) / 100);
+  const farming = farmYear(r, st.population, effect(world, st, 'farmBp'));
+  const mining = effect(world, st, 'mineCoin');
+  const gross = tax + trade + farming + mining;
+  const capital = world.factions[st.owner]?.capital;
+  const steps =
+    capital && settlements[capital]?.owner === st.owner ? world.steps[capital]?.[id] : undefined;
+  const corruption = Math.trunc((gross * corruptionBp(r, steps)) / 10000);
+  return { tax, trade, farming, mining, corruption, net: gross - corruption };
+}
+
+/** Yearly upkeep of a garrison after free slots (free slots cover the costliest units first). */
+export function garrisonUpkeepYear(world: World, st: SettlementState): number {
+  const free =
+    (world.rules.freeGarrisonSlots[st.type === 'castle' ? 1 : 0] ?? 0) +
+    effect(world, st, 'garrisonSlots');
+  const costs = st.garrison.map((g) => world.units[g.unit]?.upkeep ?? 0).sort((a, b) => b - a);
+  return costs.slice(free).reduce((a, b) => a + b, 0);
+}
+
+/** Squalor in basis points of growth per year: rises with population, reduced by health buildings. */
+export function squalorBp(rules: EconomyRules, population: number, healthBp: number): number {
+  const reduced = 10000 - Math.min(healthBp, 9000);
+  return Math.trunc((population * rules.squalorPerThousandBp * reduced) / (1000 * 10000));
+}
+
+/** Growth per year in basis points of population (brief §5.4); halved when order is 60–79%. */
+export function growthBpYear(world: World, st: SettlementState): number {
+  const r = world.rules;
+  let g =
+    r.growthBaseBp +
+    effect(world, st, 'growthBp') +
+    (r.growthTaxBp[st.taxRate] ?? 0) -
+    squalorBp(r, st.population, effect(world, st, 'healthBp'));
+  const [normal = 8000] = r.orderThresholdsBp;
+  if (g > 0 && st.order < normal) g = Math.trunc(g / 2);
+  return g;
+}
+
+/** Population after one turn of growth, respecting the castle cap; never below 1. */
+export function grownPopulation(
+  world: World,
+  st: SettlementState,
+  pacing: number,
+  turn: number,
+): number {
+  const yearly = Math.trunc((st.population * growthBpYear(world, st)) / 10000);
+  let pop = st.population + perTurn(yearly, pacing, turn);
+  if (st.type === 'castle') pop = Math.min(pop, world.rules.castleTierPopCap[st.tier - 1] ?? pop);
+  return Math.max(1, pop);
+}
+
+export interface OrderBreakdown {
+  base: number;
+  garrison: number;
+  buildings: number;
+  faith: number;
+  squalor: number;
+  distance: number;
+  tax: number;
+  culture: number;
+  bankruptcy: number;
+  /** Clamped to 0–20000 basis points (0–200%). */
+  total: number;
+}
+
+/** Public order (brief §5.5) with every term, so the UI can explain it. */
+export function orderBreakdown(
+  world: World,
+  settlements: Readonly<Record<string, SettlementState>>,
+  factions: Readonly<Record<string, FactionState>>,
+  id: string,
+): OrderBreakdown {
+  const r = world.rules;
+  const st = settlements[id]!;
+  const staticS = world.settlements[id];
+  const owner = world.factions[st.owner];
+  const men = st.garrison.reduce((sum, g: GarrisonUnit) => sum + g.men, 0);
+  const garrison = Math.min(r.garrisonCapBp, men * r.garrisonPerManBp);
+  const buildings = effect(world, st, 'orderBp');
+  const rulerReligion = owner?.religion ?? majorityReligion(st.religion);
+  const share = st.religion[rulerReligion] ?? 0;
+  const faith = Math.trunc((r.faithMaxBp * (2 * share - 10000)) / 10000);
+  const squalor = squalorBp(r, st.population, effect(world, st, 'healthBp')) * r.squalorFactor;
+  let distance = 0;
+  let tax = 0;
+  let culture = 0;
+  let bankruptcy = 0;
+  if (owner) {
+    const capital = owner.capital;
+    const steps = settlements[capital]?.owner === st.owner ? world.steps[capital]?.[id] : undefined;
+    distance = (steps ?? 6) * r.distancePerStepBp;
+    tax = r.orderTaxBp[st.taxRate] ?? 0;
+    if (staticS && staticS.culture !== owner.culture) culture = r.cultureDifferenceBp;
+    if (factions[owner.id]?.bankrupt) bankruptcy = r.bankruptcyOrderBp;
+  }
+  const raw =
+    r.orderBaseBp + garrison + buildings + faith + tax - squalor - distance - culture - bankruptcy;
+  return {
+    base: r.orderBaseBp,
+    garrison,
+    buildings,
+    faith,
+    squalor,
+    distance,
+    tax,
+    culture,
+    bankruptcy,
+    total: Math.max(0, Math.min(20000, raw)),
+  };
+}
+
+export function majorityReligion(shares: Readonly<Record<string, number>>): string {
+  let best = '';
+  for (const id of sortedIds(shares)) if (best === '' || shares[id]! > shares[best]!) best = id;
+  return best;
+}
+
+/** Riot chance in basis points for an order value (0 at or above the riot threshold). */
+export function riotChanceBp(rules: EconomyRules, order: number): number {
+  const riotBelow = rules.orderThresholdsBp[1] ?? 6000;
+  if (order >= riotBelow) return 0;
+  return Math.min(10000, Math.trunc(((riotBelow - order) * rules.riotChancePerBp) / 100));
+}
+
+/** Revolt chance in basis points (0 at or above the revolt threshold). */
+export function revoltChanceBp(rules: EconomyRules, order: number): number {
+  const revoltBelow = rules.orderThresholdsBp[2] ?? 3000;
+  if (order >= revoltBelow) return 0;
+  return Math.min(10000, Math.trunc(((revoltBelow - order) * rules.revoltChancePerBp) / 100));
+}
+
+/** Build time in turns for a building level: years × pacing. */
+export function buildTurns(years: number, pacing: number): number {
+  return Math.max(1, years * pacing);
+}

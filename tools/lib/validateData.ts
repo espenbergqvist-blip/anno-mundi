@@ -1,7 +1,7 @@
 import { readdirSync, readFileSync, statSync } from 'node:fs';
 import { join, relative } from 'node:path';
 import { loadBakedMap } from './bakedMap.ts';
-import { DATA, DataError, ROOT, loadData, type GameData } from './loadData.ts';
+import { DATA, DataError, ROOT, balList, loadData, type GameData } from './loadData.ts';
 import { runMapChecks } from './mapChecks.ts';
 
 /** CLAUDE.md respectful-representation rule; attributed quotations go in locale text marked «quote». */
@@ -59,7 +59,100 @@ export function crossReferenceProblems(data: GameData): string[] {
         if (!sourceIds.has(src)) problems.push(`${s.id}: unknown source "${src}"`);
     }
   }
+  const cultureIds = new Set(data.cultures.map((c) => c.id));
+  const religionIds = new Set(data.religions.map((r) => r.id));
+  const resourceIds = new Set(data.resources.map((r) => r.id));
+  const chains = new Map(data.buildings.map((b) => [b.id, b]));
+  dupes(data.cultures.map((c) => c.id), 'culture');
+  dupes(data.religions.map((r) => r.id), 'religion');
+  dupes(data.resources.map((r) => r.id), 'resource');
+  dupes(data.buildings.map((b) => b.id), 'building chain');
+  dupes(data.units.map((u) => u.id), 'unit');
+  const cityMin = data.balance['settlement.cityTierMinPop'] ? balList(data.balance, 'settlement.cityTierMinPop') : null;
+  const castleCap = data.balance['settlement.castleTierPopCap'] ? balList(data.balance, 'settlement.castleTierPopCap') : null;
+
+  for (const s of data.settlements) {
+    const where = `${s.file}: ${s.id}`;
+    if (!cultureIds.has(s.culture)) problems.push(`${where} culture "${s.culture}" does not exist`);
+    for (const r of Object.keys(s.religionShares)) if (!religionIds.has(r)) problems.push(`${where} religion "${r}" does not exist`);
+    for (const r of s.resources) if (!resourceIds.has(r)) problems.push(`${where} resource "${r}" does not exist`);
+    for (const h of s.heartlandOf) if (!factionIds.has(h)) problems.push(`${where} heartlandOf "${h}" is not a faction`);
+    if (s.type === 'city' && cityMin && s.gamePopulation < cityMin[s.tier - 1]!) {
+      problems.push(`${where} population ${s.gamePopulation} is below the city tier ${s.tier} minimum ${cityMin[s.tier - 1]}`);
+    }
+    if (s.type === 'castle' && castleCap && s.gamePopulation > castleCap[s.tier - 1]!) {
+      problems.push(`${where} population ${s.gamePopulation} is above the castle tier ${s.tier} cap ${castleCap[s.tier - 1]}`);
+    }
+    let gov = 0;
+    let walls = 0;
+    const seen = new Set<string>();
+    for (const [cid, level] of s.startingBuildings) {
+      const c = chains.get(cid);
+      if (!c) {
+        problems.push(`${where} building chain "${cid}" does not exist`);
+        continue;
+      }
+      if (seen.has(cid)) problems.push(`${where} lists building chain "${cid}" twice`);
+      seen.add(cid);
+      const lv = c.levels[level - 1];
+      if (!lv) problems.push(`${where} ${cid} has no level ${level}`);
+      else if (lv.minTier > s.tier) problems.push(`${where} ${cid} level ${level} needs tier ${lv.minTier}`);
+      if (c.coastal && !s.isPort) problems.push(`${where} ${cid} needs a port`);
+      if (c.cityOnly && s.type !== 'city') problems.push(`${where} ${cid} is for cities only`);
+      if (c.castleOnly && s.type !== 'castle') problems.push(`${where} ${cid} is for castles only`);
+      if (c.requiresResource.length && !c.requiresResource.some((r) => s.resources.includes(r))) {
+        problems.push(`${where} ${cid} needs one of: ${c.requiresResource.join(', ')}`);
+      }
+      if (c.requiresReligion && !s.religionShares[c.requiresReligion]) problems.push(`${where} ${cid} needs ${c.requiresReligion} present`);
+      if (c.requiresCulture && c.requiresCulture !== s.culture) problems.push(`${where} ${cid} is unique to ${c.requiresCulture}`);
+      if (cid === 'core_government') gov = level;
+      if (cid === 'walls') walls = level;
+    }
+    if (gov !== s.tier) problems.push(`${where} core_government level ${gov} must equal tier ${s.tier}`);
+    if (walls !== s.wallLevel) problems.push(`${where} wallLevel ${s.wallLevel} must equal its walls building level ${walls}`);
+  }
+
+  for (const c of data.cultures) {
+    if (c.uniqueBuilding && !chains.has(c.uniqueBuilding)) problems.push(`culture ${c.id}: unique building "${c.uniqueBuilding}" does not exist`);
+  }
+  for (const r of data.religions) {
+    if (r.placeOfWorshipChain && !chains.has(r.placeOfWorshipChain)) problems.push(`religion ${r.id}: worship chain "${r.placeOfWorshipChain}" does not exist`);
+    if (r.authority && !factionIds.has(r.authority)) problems.push(`religion ${r.id}: authority "${r.authority}" is not a faction`);
+  }
+  for (const b of data.buildings) {
+    for (const r of b.requiresResource) if (!resourceIds.has(r)) problems.push(`building ${b.id}: resource "${r}" does not exist`);
+    if (b.requiresReligion && !religionIds.has(b.requiresReligion)) problems.push(`building ${b.id}: religion "${b.requiresReligion}" does not exist`);
+    if (b.requiresCulture && !cultureIds.has(b.requiresCulture)) problems.push(`building ${b.id}: culture "${b.requiresCulture}" does not exist`);
+    for (const k of Object.keys(b.nameByCulture)) if (!cultureIds.has(k)) problems.push(`building ${b.id}: nameByCulture "${k}" is not a culture`);
+  }
+  for (const u of data.units) {
+    if (!cultureIds.has(u.culture)) problems.push(`unit ${u.id}: culture "${u.culture}" does not exist`);
+    const c = chains.get(u.recruitFrom[0]);
+    if (!c) problems.push(`unit ${u.id}: recruits from unknown chain "${u.recruitFrom[0]}"`);
+    else if (!c.levels[u.recruitFrom[1] - 1]) problems.push(`unit ${u.id}: ${c.id} has no level ${u.recruitFrom[1]}`);
+    const culture = data.cultures.find((x) => x.id === u.culture);
+    if (culture && (u.tags.includes('cavalry') && !culture.hasHorses && !culture.hasCamels)) problems.push(`unit ${u.id}: cavalry for a culture without horses or camels`);
+    if (culture && u.tags.includes('elephant') && !culture.hasElephants) problems.push(`unit ${u.id}: elephants for a culture that did not field them`);
+  }
+  for (const sc of data.scenarios) {
+    const inScenario = new Set(sc.settlements);
+    for (const id of sc.settlements) if (!byId.has(id)) problems.push(`scenario ${sc.id}: settlement "${id}" does not exist`);
+    if (!sc.playableFactions.includes(sc.defaultFaction)) problems.push(`scenario ${sc.id}: default faction is not playable`);
+    const owners = new Set(sc.settlements.map((id) => byId.get(id)?.owner1000).filter((o): o is string => !!o && o !== 'independent'));
+    for (const f of sc.playableFactions) {
+      const held = sc.settlements.filter((id) => byId.get(id)?.owner1000 === f).length;
+      if (held < 2) problems.push(`scenario ${sc.id}: playable faction ${f} holds ${held} settlement(s); needs at least 2`);
+    }
+    for (const o of owners) if (sc.startingTreasury[o] === undefined) problems.push(`scenario ${sc.id}: no starting treasury for ${o}`);
+    for (const f of Object.keys(sc.startingTreasury)) if (!owners.has(f)) problems.push(`scenario ${sc.id}: treasury for ${f}, which holds nothing in the scenario`);
+    void inScenario;
+  }
+
   for (const f of data.factions) {
+    if (!cultureIds.has(f.culture)) problems.push(`faction ${f.id}: culture "${f.culture}" does not exist`);
+    if (!religionIds.has(f.religion)) problems.push(`faction ${f.id}: religion "${f.religion}" does not exist`);
+    for (const h of f.heartland) if (!byId.has(h)) problems.push(`faction ${f.id}: heartland "${h}" is not a settlement`);
+    for (const r of f.rivals) if (!factionIds.has(r)) problems.push(`faction ${f.id}: rival "${r}" is not a faction`);
     const cap = byId.get(f.capital);
     if (!cap) problems.push(`faction ${f.id}: capital "${f.capital}" is not a settlement`);
     else if (cap.owner1000 !== f.id)

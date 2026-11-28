@@ -1,34 +1,104 @@
 import type { Pacing } from './calendar.ts';
 import { rollWinterSeverity, validateSeverityWeights } from './climate.ts';
+import { orderBreakdown } from './economy/formulas.ts';
+import type { FactionState, GarrisonUnit, SettlementState } from './economy/state.ts';
+import type { World } from './economy/world.ts';
 import { seedRng } from './rng.ts';
 import { SAVE_VERSION, type GameState, type PlayerSlot } from './state.ts';
-import { compareIds } from './util/sortedIds.ts';
+import { sortedIds } from './util/sortedIds.ts';
 
 export interface NewGameConfig {
+  scenarioId: string;
   seed: number;
   pacing: Pacing;
   startYear: number;
-  players: PlayerSlot[];
   /** balance.json `climate.winterSeverityBp`. */
   winterSeverityBp: readonly number[];
-  /** Settlement id → starting owner (from data). */
-  owners: ReadonlyArray<{ id: string; owner: string }>;
+  players: PlayerSlot[];
+  /** Starting coin per faction (scenario file). */
+  startingTreasury: Readonly<Record<string, number>>;
 }
 
-export function newGame(config: NewGameConfig): GameState {
+/** The culture's cheapest infantry unit recruitable from barracks level 1, used for starting garrisons. */
+function basicInfantry(world: World, culture: string): string | null {
+  let best: string | null = null;
+  for (const id of sortedIds(world.units)) {
+    const u = world.units[id]!;
+    if (
+      u.culture !== culture ||
+      !u.tags.includes('infantry') ||
+      u.recruitFrom[0] !== 'barracks' ||
+      u.recruitFrom[1] !== 1
+    )
+      continue;
+    if (best === null || u.cost < world.units[best]!.cost) best = id;
+  }
+  return best;
+}
+
+/** Builds turn 0 of a scenario from static data: owners, populations, buildings, garrisons, treasuries. */
+export function newGame(world: World, config: NewGameConfig): GameState {
   if (config.players.length === 0) throw new Error('at least one player slot is required');
   const weightsProblem = validateSeverityWeights(config.winterSeverityBp);
   if (weightsProblem) throw new Error(`winterSeverityBp: ${weightsProblem}`);
   const [winterSeverity, rng] = rollWinterSeverity(seedRng(config.seed), config.winterSeverityBp);
-  const settlements: GameState['settlements'] = {};
-  const sorted = [...config.owners].sort((a, b) => compareIds(a.id, b.id));
-  for (const s of sorted) {
-    if (settlements[s.id]) throw new Error(`duplicate settlement ${s.id}`);
-    settlements[s.id] = { owner: s.owner };
+
+  const settlements: Record<string, SettlementState> = {};
+  for (const id of world.settlementIds) {
+    const s = world.settlements[id]!;
+    const buildings: Record<string, number> = {};
+    for (const [chain, level] of [...s.startingBuildings].sort((a, b) => (a[0] < b[0] ? -1 : 1)))
+      buildings[chain] = level;
+    const owner = s.owner1000;
+    const culture = world.factions[owner]?.culture ?? s.culture;
+    const levy = basicInfantry(world, culture);
+    const garrison: GarrisonUnit[] = [];
+    const count = world.rules.startGarrisonUnitsByTier[s.tier - 1] ?? 1;
+    if (levy)
+      for (let i = 0; i < count; i++) garrison.push({ unit: levy, men: world.units[levy]!.men });
+    const religion: Record<string, number> = {};
+    for (const r of sortedIds(s.religionShares)) religion[r] = s.religionShares[r]!;
+    settlements[id] = {
+      owner,
+      independentName: owner === 'independent' ? s.localPolityName : null,
+      type: s.type,
+      tier: s.tier,
+      population: s.gamePopulation,
+      taxRate: 1,
+      buildings,
+      buildQueue: [],
+      recruitQueue: [],
+      garrison,
+      religion,
+      order: 0,
+      rioting: false,
+    };
   }
+
+  const factions: Record<string, FactionState> = {};
+  const owners = new Set(
+    world.settlementIds.map((id) => settlements[id]!.owner).filter((o) => o !== 'independent'),
+  );
+  for (const f of [...owners].sort()) {
+    factions[f] = {
+      treasury: config.startingTreasury[f] ?? 0,
+      negativeTurns: 0,
+      bankrupt: false,
+      lastIncome: 0,
+      lastExpenses: 0,
+    };
+  }
+  for (const p of config.players) {
+    if (p.factionId !== null && !factions[p.factionId])
+      throw new Error(`player faction ${p.factionId} holds nothing in this scenario`);
+  }
+  for (const id of world.settlementIds)
+    settlements[id]!.order = orderBreakdown(world, settlements, factions, id).total;
+
   return {
     meta: {
       saveVersion: SAVE_VERSION,
+      scenarioId: config.scenarioId,
       seed: config.seed,
       pacing: config.pacing,
       startYear: config.startYear,
@@ -38,6 +108,7 @@ export function newGame(config: NewGameConfig): GameState {
     rules: { winterSeverityBp: [...config.winterSeverityBp] },
     rng,
     players: config.players.map((p) => ({ ...p })),
+    factions,
     settlements,
   };
 }

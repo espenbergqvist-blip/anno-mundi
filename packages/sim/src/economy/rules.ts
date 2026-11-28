@@ -1,0 +1,92 @@
+import type { Balance } from '../data/schemas.ts';
+import { sortedIds } from '../util/sortedIds.ts';
+
+/** Every economy, growth and order number, read from balance.json (brief §5.4–5.5). */
+export interface EconomyRules {
+  baseTaxPerPopMilli: number;
+  taxFactorPct: readonly number[];
+  castleTaxPct: number;
+  castleTradePct: number;
+  farmCoinPerPopMilli: number;
+  corruptionPerStepBp: number;
+  corruptionCapBp: number;
+  tradeBaseCoin: number;
+  tradeLinkMaxSteps: number;
+  marketTradePctPerLevel: number;
+  roadTradePctPerLevel: number;
+  seaTradeTilesPerBonusPct: number;
+  seaTradeMaxTiles: number;
+  freeGarrisonSlots: readonly number[];
+  bankruptcyTurns: number;
+  bankruptcyOrderBp: number;
+  growthBaseBp: number;
+  growthTaxBp: readonly number[];
+  squalorPerThousandBp: number;
+  orderBaseBp: number;
+  garrisonPerManBp: number;
+  garrisonCapBp: number;
+  orderTaxBp: readonly number[];
+  distancePerStepBp: number;
+  faithMaxBp: number;
+  cultureDifferenceBp: number;
+  squalorFactor: number;
+  orderThresholdsBp: readonly number[];
+  riotChancePerBp: number;
+  revoltChancePerBp: number;
+  revoltDefectBp: number;
+  cityTierMinPop: readonly number[];
+  castleTierPopCap: readonly number[];
+  buildQueueMax: number;
+  recruitQueueMax: number;
+  startGarrisonUnitsByTier: readonly number[];
+}
+
+const KEYS: Readonly<Record<keyof EconomyRules, string>> = {
+  baseTaxPerPopMilli: 'economy.baseTaxPerPopMilli',
+  taxFactorPct: 'economy.taxFactorPct',
+  castleTaxPct: 'economy.castleTaxPct',
+  castleTradePct: 'economy.castleTradePct',
+  farmCoinPerPopMilli: 'economy.farmCoinPerPopMilli',
+  corruptionPerStepBp: 'economy.corruptionPerStepBp',
+  corruptionCapBp: 'economy.corruptionCapBp',
+  tradeBaseCoin: 'economy.tradeBaseCoin',
+  tradeLinkMaxSteps: 'economy.tradeLinkMaxSteps',
+  marketTradePctPerLevel: 'economy.marketTradePctPerLevel',
+  roadTradePctPerLevel: 'economy.roadTradePctPerLevel',
+  seaTradeTilesPerBonusPct: 'economy.seaTradeTilesPerBonusPct',
+  seaTradeMaxTiles: 'economy.seaTradeMaxTiles',
+  freeGarrisonSlots: 'economy.freeGarrisonSlots',
+  bankruptcyTurns: 'economy.bankruptcyTurns',
+  bankruptcyOrderBp: 'economy.bankruptcyOrderBp',
+  growthBaseBp: 'growth.baseBp',
+  growthTaxBp: 'growth.taxBp',
+  squalorPerThousandBp: 'growth.squalorPerThousandBp',
+  orderBaseBp: 'order.baseBp',
+  garrisonPerManBp: 'order.garrisonPerManBp',
+  garrisonCapBp: 'order.garrisonCapBp',
+  orderTaxBp: 'order.taxBp',
+  distancePerStepBp: 'order.distancePerStepBp',
+  faithMaxBp: 'order.faithMaxBp',
+  cultureDifferenceBp: 'order.cultureDifferenceBp',
+  squalorFactor: 'order.squalorFactor',
+  orderThresholdsBp: 'order.thresholdsBp',
+  riotChancePerBp: 'order.riotChancePerBp',
+  revoltChancePerBp: 'order.revoltChancePerBp',
+  revoltDefectBp: 'order.revoltDefectBp',
+  cityTierMinPop: 'settlement.cityTierMinPop',
+  castleTierPopCap: 'settlement.castleTierPopCap',
+  buildQueueMax: 'construction.queueMax',
+  recruitQueueMax: 'recruitment.queueMax',
+  startGarrisonUnitsByTier: 'start.garrisonUnitsByTier',
+};
+
+export function economyRulesFrom(balance: Balance): EconomyRules {
+  const out: Record<string, number | readonly number[]> = {};
+  for (const field of sortedIds(KEYS)) {
+    const key = KEYS[field as keyof EconomyRules];
+    const entry = balance[key];
+    if (!entry) throw new Error(`balance.json is missing "${key}"`);
+    out[field] = entry.value;
+  }
+  return out as unknown as EconomyRules;
+}

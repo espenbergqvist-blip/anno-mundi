@@ -2,4 +2,11 @@ import type { Season } from './calendar.ts';
 
 export type GameEvent =
   | { type: 'TurnStarted'; turn: number; year: number; season: Season; winterSeverity: number }
-  | { type: 'CommandRejected'; commandType: string; reason: string };
+  | { type: 'CommandRejected'; commandType: string; reason: string }
+  | { type: 'FactionIncome'; factionId: string; income: number; expenses: number; treasury: number }
+  | { type: 'Riot'; settlementId: string; owner: string }
+  | { type: 'Revolt'; settlementId: string; from: string; to: string }
+  | { type: 'Bankruptcy'; factionId: string; desertedUnit: string | null }
+  | { type: 'BuildingCompleted'; settlementId: string; owner: string; chain: string; level: number }
+  | { type: 'TierUp'; settlementId: string; owner: string; tier: number }
+  | { type: 'UnitRecruited'; settlementId: string; owner: string; unit: string };

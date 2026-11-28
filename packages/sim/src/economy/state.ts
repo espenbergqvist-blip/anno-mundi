@@ -1,0 +1,54 @@
+/** Tax rate index: 0 Low, 1 Normal, 2 High, 3 Very High. */
+export type TaxRate = 0 | 1 | 2 | 3;
+
+export interface QueuedBuilding {
+  chain: string;
+  level: number;
+  turnsLeft: number;
+  /** Coin paid when queued (refunded in full if cancelled). */
+  cost: number;
+}
+
+export interface QueuedUnit {
+  unit: string;
+  turnsLeft: number;
+  cost: number;
+}
+
+export interface GarrisonUnit {
+  unit: string;
+  men: number;
+}
+
+export interface SettlementState {
+  /** Faction id or 'independent'. */
+  owner: string;
+  /** Shown as "Independent [name]" while independent. */
+  independentName: string | null;
+  type: 'city' | 'castle';
+  tier: number;
+  population: number;
+  taxRate: TaxRate;
+  /** Building chain id → current level. */
+  buildings: Record<string, number>;
+  buildQueue: QueuedBuilding[];
+  recruitQueue: QueuedUnit[];
+  garrison: GarrisonUnit[];
+  /** Religion shares in basis points (sum 10000). */
+  religion: Record<string, number>;
+  /** Public order computed at the last resolution, basis points (10000 = 100%). */
+  order: number;
+  /** True for the turn after a riot: no income and no construction. */
+  rioting: boolean;
+}
+
+export interface FactionState {
+  treasury: number;
+  /** Consecutive resolutions that ended with a negative treasury. */
+  negativeTurns: number;
+  /** Order penalty applies this turn (set by bankruptcy). */
+  bankrupt: boolean;
+  /** Last resolution's figures, for the UI and the turn summary. */
+  lastIncome: number;
+  lastExpenses: number;
+}
