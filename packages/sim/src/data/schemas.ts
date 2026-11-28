@@ -191,8 +191,8 @@ export const CharacterEffectsSchema = z
     governorOrderBp: z.number().int().min(-2000).max(2000).optional(),
     /** As governor: income of the governed settlement (bp of its income). */
     governorIncomeBp: z.number().int().min(-2000).max(2000).optional(),
-    /** As general: army morale in battle (bp). */
-    moraleBp: z.number().int().min(-2000).max(2000).optional(),
+    /** As general: morale points added to every unit of the army in battle. */
+    morale: z.number().int().min(-3).max(3).optional(),
   })
   .strict();
 export type CharacterEffects = z.infer<typeof CharacterEffectsSchema>;

@@ -137,11 +137,17 @@ export function settlementIncomeYear(
   if (isCastle) trade = Math.trunc((trade * r.castleTradePct) / 100);
   const farming = farmYear(r, st.population, effect(world, st, 'farmBp'));
   const mining = effect(world, st, 'mineCoin');
-  const gross = tax + trade + farming + mining;
+  const gov = st.governorBonus;
+  // A governor adds (or, with poor traits, removes) a share of gross income and cuts corruption.
+  const gross = Math.max(
+    0,
+    Math.trunc(((tax + trade + farming + mining) * (10000 + (gov?.incomeBp ?? 0))) / 10000),
+  );
   const capital = world.factions[st.owner]?.capital;
   const steps =
     capital && settlements[capital]?.owner === st.owner ? world.steps[capital]?.[id] : undefined;
-  const corruption = Math.trunc((gross * corruptionBp(r, steps)) / 10000);
+  const corrBp = Math.max(0, corruptionBp(r, steps) - (gov?.corruptionCutBp ?? 0));
+  const corruption = Math.trunc((gross * corrBp) / 10000);
   return { tax, trade, farming, mining, corruption, net: gross - corruption };
 }
 
@@ -197,6 +203,8 @@ export interface OrderBreakdown {
   culture: number;
   bankruptcy: number;
   conquest: number;
+  /** The governor's traits (Phase 4). */
+  governor: number;
   /** Clamped to 0–20000 basis points (0–200%). */
   total: number;
 }
@@ -236,11 +244,13 @@ export function orderBreakdown(
         (st.conquest.orderBp * st.conquest.turnsLeft) / Math.max(1, st.conquest.totalTurns),
       )
     : 0;
+  const governor = st.governorBonus?.orderBp ?? 0;
   const raw =
     r.orderBaseBp +
     garrison +
     buildings +
     faith +
+    governor +
     tax -
     squalor -
     distance -
@@ -258,6 +268,7 @@ export function orderBreakdown(
     culture,
     bankruptcy,
     conquest,
+    governor,
     total: Math.max(0, Math.min(20000, raw)),
   };
 }

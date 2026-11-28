@@ -26,7 +26,8 @@ export type LifeEvent =
       law: SuccessionLaw;
       disputed: boolean;
     }
-  | { type: 'FactionDestroyed'; faction: string };
+  | { type: 'FactionDestroyed'; faction: string }
+  | { type: 'CaptainNamed'; characterId: string; faction: string };
 
 export const ageOf = (c: CharacterState, year: number): number => year - c.birthYear;
 export const isAlive = (c: CharacterState): boolean => c.deathYear === null;
@@ -107,10 +108,17 @@ export interface LifeState {
 
 function newCharacter(
   life: LifeState,
-  fields: Omit<CharacterState, 'id' | 'traits' | 'retinue' | 'deathYear'>,
+  fields: Omit<CharacterState, 'id' | 'traits' | 'retinue' | 'deathYear' | 'adoptable'>,
 ): CharacterState {
   const id = `ch_${life.nextCharacterId++}`;
-  const c: CharacterState = { ...fields, id, deathYear: null, traits: {}, retinue: [] };
+  const c: CharacterState = {
+    ...fields,
+    id,
+    deathYear: null,
+    traits: {},
+    retinue: [],
+    adoptable: false,
+  };
   life.characters[id] = c;
   return c;
 }
@@ -196,6 +204,7 @@ function fromRecord(rec: CharacterRecord, lifespan: number): CharacterState {
     attrs: { ...rec.attributes },
     traits: {},
     retinue: [],
+    adoptable: false,
   };
 }
 

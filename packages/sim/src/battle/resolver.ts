@@ -23,6 +23,8 @@ export interface BattleSideInput {
   stance: Stance;
   /** Fighting on its own territory (+1 morale, brief §6). */
   homeSoil: boolean;
+  /** Morale points from the general's traits and retinue (Phase 4). */
+  moraleBonus?: number;
 }
 
 export interface Battlefield {
@@ -153,7 +155,12 @@ function fighters(side: BattleSideInput): Fighter[] {
       light: t.includes('light') || t.includes('levy'),
       elephant: t.includes('elephant'),
       camel: t.includes('camel'),
-      morale: b.unit.morale + side.command + (side.homeSoil ? 1 : 0) + Math.trunc(b.exp / 3),
+      morale:
+        b.unit.morale +
+        side.command +
+        (side.homeSoil ? 1 : 0) +
+        Math.trunc(b.exp / 3) +
+        (side.moraleBonus ?? 0),
     };
   });
 }

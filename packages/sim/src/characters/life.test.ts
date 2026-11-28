@@ -54,6 +54,7 @@ function person(p: Partial<CharacterState> & { id: string }): CharacterState {
     attrs: { command: 3, administration: 3, piety: 3, influence: 3, renown: 0 },
     traits: {},
     retinue: [],
+    adoptable: false,
     ...p,
   };
 }

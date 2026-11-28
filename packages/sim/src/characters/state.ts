@@ -30,6 +30,8 @@ export interface CharacterState {
   traits: Record<string, number>;
   /** Retinue member ids (at most 8). */
   retinue: string[];
+  /** A captain who has won a major battle and may be adopted into the family. */
+  adoptable: boolean;
 }
 
 /** A faction's ruler and heir (heir = designated or expected; recomputed every year). */

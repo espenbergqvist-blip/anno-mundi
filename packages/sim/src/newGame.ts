@@ -78,6 +78,9 @@ export function newGame(world: World, config: NewGameConfig): GameState {
       rioting: false,
       siege: null,
       conquest: null,
+      governor: null,
+      governorBonus: null,
+      builtThisYear: 0,
     };
   }
 

@@ -132,7 +132,7 @@
     "name": "Standard-Bearer",
     "slotKind": "military",
     "effects": {
-      "moraleBp": 300
+      "morale": 1
     },
     "gainedBy": [
       {

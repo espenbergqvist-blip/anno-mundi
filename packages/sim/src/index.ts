@@ -30,3 +30,4 @@ export * from './characters/rules.ts';
 export type * from './characters/state.ts';
 export * from './characters/traits.ts';
 export * from './characters/conditions.ts';
+export * from './characters/posts.ts';

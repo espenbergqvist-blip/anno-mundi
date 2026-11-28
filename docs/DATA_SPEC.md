@@ -336,7 +336,7 @@ Defined in `ARCHITECTURE.md` §13. Validated by a Zod schema on load; failure sh
 
 `data/traits/traits.json` and `data/traits/retinue.json` follow §11, with these Phase 4 details:
 
-- **Trait effects** are a closed list: `command`, `administration`, `piety`, `influence`, `renown` (attribute points), `lifespan` (years), `governorOrderBp`, `governorIncomeBp` and `moraleBp`.
+- **Trait effects** are a closed list: `command`, `administration`, `piety`, `influence`, `renown` (attribute points), `lifespan` (years), `governorOrderBp`, `governorIncomeBp` and `morale` (points added to every unit of a general's army).
 - **Trigger moments** (`when`): `yearly`, `governor` (yearly, for a settlement's governor) and `battle` (after a battle, for its general).
 - **Conditions** use the whitelisted language in `packages/sim/src/characters/conditions.ts`, whose variable list is the only vocabulary. `validate-data` parses every condition.
 - **Opposites:** gaining a trait first removes a level of an opposing trait.

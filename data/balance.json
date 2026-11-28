@@ -214,6 +214,14 @@
     "value": [6000, 700],
     "why": "Designation (brief §5.6): dispute chance = 60% minus 7% per point of the heir's Influence, clamped to 5–95%."
   },
+  "governor.incomeBpPerAdmin": {
+    "value": 150,
+    "why": "Each point of a governor's Administration adds 1.5% to the settlement's gross income (brief §5.4: governor traits matter; a capable governor at 8 adds 12%)."
+  },
+  "governor.corruptionCutBpPerAdmin": {
+    "value": 100,
+    "why": "Each point of a governor's Administration takes 1 percentage point off corruption (brief §5.4: corruption reduced by governor traits)."
+  },
   "army.maxUnits": { "value": 20, "why": "Units per army (brief §5.8)." },
   "army.movementPoints": {
     "value": [1200, 1800, 800],

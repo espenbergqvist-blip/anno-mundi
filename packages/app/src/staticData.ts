@@ -19,6 +19,7 @@ import {
   UnitFileSchema,
   armyRulesFrom,
   characterRulesFrom,
+  governorRulesFrom,
   battleRulesFrom,
   siegeRulesFrom,
   warRulesFrom,
@@ -160,5 +161,6 @@ export function buildGameWorld(map: WorldMap | null = null): World {
     characterRules: characterRulesFrom(balance),
     traits,
     retinue,
+    governor: governorRulesFrom(balance),
   });
 }

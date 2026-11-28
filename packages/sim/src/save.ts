@@ -94,6 +94,16 @@ export const GameStateSchema = z
             })
             .strict()
             .nullable(),
+          governor: z.string().nullable(),
+          governorBonus: z
+            .object({
+              incomeBp: z.number().int(),
+              orderBp: z.number().int(),
+              corruptionCutBp: z.number().int(),
+            })
+            .strict()
+            .nullable(),
+          builtThisYear: z.number().int().min(0),
         })
         .strict(),
     ),
@@ -114,6 +124,8 @@ export const GameStateSchema = z
               .strict(),
           ),
           captain: z.object({ command: z.number().int().min(0).max(10) }).strict(),
+          general: z.string().nullable(),
+          landed: z.boolean(),
           movement: z.number().int().min(0),
         })
         .strict(),
@@ -159,6 +171,7 @@ export const GameStateSchema = z
             .strict(),
           traits: z.record(z.string(), z.number().int().min(1).max(3)),
           retinue: z.array(z.string()).max(8),
+          adoptable: z.boolean(),
         })
         .strict(),
     ),
@@ -318,9 +331,20 @@ export const MIGRATIONS: Readonly<
       year,
       deriveRng(state['rng'] as RngState, 0x5ca1ab1e),
     );
+    const settlements = state['settlements'] as Record<string, Json>;
+    const armies = state['armies'] as Record<string, Json>;
     const migrated: Json = {
       ...state,
       meta: { ...meta, saveVersion: 5, nextCharacterId: people.nextCharacterId },
+      settlements: Object.fromEntries(
+        sortedIds(settlements).map((id) => [
+          id,
+          { ...settlements[id], governor: null, governorBonus: null, builtThisYear: 0 },
+        ]),
+      ),
+      armies: Object.fromEntries(
+        sortedIds(armies).map((id) => [id, { ...armies[id], general: null, landed: false }]),
+      ),
       characters: people.characters,
       courts: people.courts,
     };

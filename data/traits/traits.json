@@ -501,7 +501,7 @@
         "label": "Bold",
         "effects": {
           "command": 1,
-          "moraleBp": 300
+          "morale": 1
         }
       }
     ],
@@ -529,7 +529,7 @@
         "level": 1,
         "label": "Cautious",
         "effects": {
-          "moraleBp": 200
+          "morale": 1
         }
       }
     ],
@@ -698,7 +698,7 @@
         "label": "Veteran",
         "effects": {
           "command": 1,
-          "moraleBp": 200
+          "morale": 1
         }
       },
       {
@@ -706,7 +706,7 @@
         "label": "Old Campaigner",
         "effects": {
           "command": 2,
-          "moraleBp": 400
+          "morale": 2
         }
       }
     ],
@@ -735,7 +735,7 @@
         "label": "Shaken",
         "effects": {
           "command": -1,
-          "moraleBp": -300
+          "morale": -1
         }
       }
     ],
@@ -770,7 +770,7 @@
         "label": "Stalwart Defender",
         "effects": {
           "command": 1,
-          "moraleBp": 300
+          "morale": 1
         }
       }
     ],

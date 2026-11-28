@@ -44,6 +44,21 @@ export interface SettlementState {
   siege: { armyId: string; by: string; suppliesLeft: number; equipment: number } | null;
   /** Recent conquest: an order penalty fading over totalTurns (brief §5.9 Occupy/Sack). */
   conquest: { turnsLeft: number; totalTurns: number; orderBp: number } | null;
+  /** The character governing the settlement (Phase 4). */
+  governor: string | null;
+  /** The governor's effect, recomputed when assigned and every year. */
+  governorBonus: GovernorBonus | null;
+  /** Buildings completed since the last new year (for governor traits). */
+  builtThisYear: number;
+}
+
+export interface GovernorBonus {
+  /** Added to the settlement's gross income (bp). */
+  incomeBp: number;
+  /** Added to public order (bp). */
+  orderBp: number;
+  /** Taken off corruption (bp of income). */
+  corruptionCutBp: number;
 }
 
 export interface FactionState {

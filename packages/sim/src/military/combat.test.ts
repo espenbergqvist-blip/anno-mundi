@@ -25,6 +25,8 @@ function setup(armies: Partial<ArmyState>[], wars = [warKey('alpha', 'beta')]): 
       tile: T(100, 195),
       units: heavy(4),
       captain: { command: 1 },
+      general: null,
+      landed: false,
       movement: 1200,
       ...a,
     };

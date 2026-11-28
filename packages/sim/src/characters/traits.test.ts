@@ -61,6 +61,7 @@ function person(attrs: Partial<CharacterState['attrs']> = {}): CharacterState {
     attrs: { command: 5, administration: 5, piety: 5, influence: 5, renown: 0, ...attrs },
     traits: {},
     retinue: [],
+    adoptable: false,
   };
 }
 
@@ -165,7 +166,7 @@ describe('trait levels, opposites and effects', () => {
   });
 
   it('gaining a trait wears down its opposite first', () => {
-    let p = { ...person(), traits: { coward: 2 } };
+    let p: CharacterState = { ...person(), traits: { coward: 2 } };
     p = changeTrait(w, p, 'skilled_commander', 1).character;
     expect(p.traits).toEqual({ coward: 1 });
     p = changeTrait(w, p, 'skilled_commander', 1).character;

@@ -1,5 +1,7 @@
 import { dateOfTurn } from './calendar.ts';
 import { yearlyLife, type LifeState } from './characters/life.ts';
+import { afterBattle, applyPostCommand, isPostCommand, refreshPosts } from './characters/posts.ts';
+import { runTriggers } from './characters/traits.ts';
 import { rollWinterSeverity } from './climate.ts';
 import {
   type Command,
@@ -73,17 +75,30 @@ export function applyCommands(
       s = applyCommand(world, s, cmd);
       events.push({ type: 'WarDeclared', by: cmd.factionId, target: cmd.target });
     } else if (isCombatCommand(cmd)) {
+      const before = s.armies;
       const r = applyCombatCommand(world, world.siege, s, cmd);
       s = r.state;
+      const captured = r.events.find((e) => e.type === 'SettlementCaptured');
+      const how =
+        captured && captured.type === 'SettlementCaptured'
+          ? captured.sacked
+            ? 'sacked'
+            : 'occupied'
+          : null;
+      const extra: GameEvent[] = [];
       for (const e of r.events) {
         if (e.type === 'Battle') {
           const lostA = e.attackerUnits.reduce((t, u) => t + u.lost, 0);
           const lostD = e.defenderUnits.reduce((t, u) => t + u.lost, 0);
           s = recordWar(s, e.attacker, e.defender, lostA, lostD, null);
+          const after = afterBattle(world, s, e, how, before);
+          s = after.state;
+          extra.push(...after.events);
         } else if (e.type === 'SettlementCaptured') s = recordWar(s, e.to, e.from, 0, 0, e.from);
       }
-      events.push(...r.events);
-    } else s = applyCommand(world, s, cmd);
+      events.push(...r.events, ...extra);
+    } else if (isPostCommand(cmd)) s = applyPostCommand(world, s, cmd);
+    else s = applyCommand(world, s, cmd);
   }
   return { state: s, events, ended };
 }
@@ -298,6 +313,7 @@ export function resolveTurn(world: World, state: GameState, rngIn: RngState): Tu
     }
     st.buildQueue.shift();
     st.buildings[front.chain] = front.level;
+    st.builtThisYear += 1;
     events.push({
       type: 'BuildingCompleted',
       settlementId: id,
@@ -427,6 +443,8 @@ export function resolveTurn(world: World, state: GameState, rngIn: RngState): Tu
           { unit, men, exp: 0 },
         ],
         captain: { command: 1 },
+        general: null,
+        landed: false,
         movement: 0,
       };
       events.push({ type: 'IndependentBand', settlementId: id, armyId });
@@ -441,7 +459,11 @@ export function resolveTurn(world: World, state: GameState, rngIn: RngState): Tu
   }
   // Movement is restored for the next turn.
   for (const aid of sortedIds(armies))
-    armies[aid] = { ...armies[aid]!, movement: movementOf(world, armies[aid]!.units) };
+    armies[aid] = {
+      ...armies[aid]!,
+      movement: movementOf(world, armies[aid]!.units),
+      landed: false,
+    };
 
   // Order shown to players reflects the new state.
   for (const id of ids)
@@ -465,6 +487,29 @@ export function resolveTurn(world: World, state: GameState, rngIn: RngState): Tu
     const lived = yearlyLife(world, life, yearNext, rng);
     rng = lived.rng;
     events.push(...lived.events);
+    // Governors: yearly governor traits, then this year's building count starts again.
+    for (const id of ids) {
+      const st = life.settlements[id]!;
+      const gov = st.governor ? life.characters[st.governor] : undefined;
+      if (gov && gov.deathYear === null && gov.faction === st.owner) {
+        const owner = world.factions[st.owner];
+        const ob = orderBreakdown(world, life.settlements, life.factions, id);
+        const vars = {
+          age: yearNext - gov.birthYear,
+          'governor.order': st.order,
+          'governor.taxRate': st.taxRate,
+          'governor.rioting': st.rioting ? 1 : 0,
+          'governor.built': st.builtThisYear,
+          'governor.squalor': ob.squalor,
+          'governor.faithMatch': (st.religion[owner?.religion ?? ''] ?? 0) >= 5000 ? 1 : 0,
+        };
+        const res = runTriggers(world, gov, 'governor', vars, rng);
+        rng = res.rng;
+        life.characters[gov.id] = res.character;
+        events.push(...res.events);
+      }
+      st.builtThisYear = 0;
+    }
   }
   const [winterSeverity, rngAfter] = rollWinterSeverity(rng, state.rules.winterSeverityBp);
   const next: GameState = {
@@ -479,6 +524,7 @@ export function resolveTurn(world: World, state: GameState, rngIn: RngState): Tu
     characters: life.characters,
     courts: life.courts,
   };
+  const settled = yearNext > yearNow ? refreshPosts(world, next) : next;
   const date = dateOfTurn(nextTurn, pacing, state.meta.startYear);
   events.push({
     type: 'TurnStarted',
@@ -487,5 +533,5 @@ export function resolveTurn(world: World, state: GameState, rngIn: RngState): Tu
     season: date.season,
     winterSeverity,
   });
-  return { state: next, events, rng: rngAfter };
+  return { state: settled, events, rng: rngAfter };
 }
