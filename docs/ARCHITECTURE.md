@@ -1,0 +1,336 @@
+# Anno Mundi — Architecture
+
+Status: Phase 0 draft for owner approval · 28 November 2026
+
+The game is a static web app with two threads: the **main thread** draws the map and the panels, and a **Web Worker** owns the game state and runs the simulation and AI. The worker only changes state by applying `Command` objects in a pure, deterministic turn processor. Everything historical or tunable is JSON data checked by Zod schemas, and the map is baked offline into a compact binary file.
+
+---
+
+## 1. Plain-language summary for the owner
+
+Think of the game as three layers. The **data** layer is a library of facts and numbers (settlements, units, buildings, balance). The **simulation** layer is a rulebook: given the world and everyone's orders, it works out the next turn, always the same way for the same inputs. The **presentation** layer is the map and the windows you click. The rulebook never looks at the screen, which is why we can run thousands of AI-only games in tests without a browser, and why a saved game always reloads exactly.
+
+---
+
+## 2. Pinned toolchain
+
+Checked against the npm registry on 28 November 2026; each version is the newest at least 14 days old, except where noted.
+
+| Tool | Version | Notes |
+|---|---|---|
+| Node.js | 24 LTS | Vitest 5 needs Node ^22.12 or ^24 |
+| TypeScript | 6.0.3 | **Not 7.x:** typescript-eslint 8.72 supports TypeScript < 6.1 only. Revisit when typescript-eslint adds 7.x |
+| Vite | 8.3.8 | 8.4.0 is under 14 days old |
+| @vitejs/plugin-react | 6.3.0 | |
+| React / React DOM | 19.3.1 | Brief v2 allows current stable |
+| PixiJS | 8.23.0 | |
+| Comlink | 4.4.2 | |
+| Zod | 4.6.7 | |
+| idb | 8.0.4 | |
+| fflate | 0.8.3 | |
+| Vitest / @vitest/coverage-v8 | 5.1.0 | |
+| fast-check | 4.10.2 | |
+| @playwright/test | 1.65.1 | |
+| ESLint | 10.15.0 | |
+| typescript-eslint | 8.72.2 | |
+| Prettier | 3.10.1 | |
+| tsx | 4.23.15 | runs TypeScript tools in Node |
+| @turf/turf | 7.4.0 | tools only |
+| geotiff | 3.0.5 | tools only (ETOPO, Köppen rasters) |
+| shapefile / topojson-client | 0.6.6 / 3.1.0 | tools only; old but stable |
+
+`package-lock.json` is committed. Upgrades happen deliberately (once per phase at most), never by `npm update`.
+
+---
+
+## 3. Module map
+
+```mermaid
+graph TD
+  data["/data: JSON + baked map"] --> sim
+  data --> tools
+  tools["tools: bake + validate scripts"] --> data
+  sim["packages/sim<br/>pure rules"] --> ai["packages/ai<br/>decisions"]
+  sim --> app
+  ai --> app["packages/app<br/>worker + saves + wiring"]
+  app --> ui["packages/ui<br/>React panels"]
+  app --> render["packages/render<br/>PixiJS map"]
+  ui -.reads view models.-> app
+  render -.reads view models.-> app
+```
+
+Dependency rules, enforced by ESLint `import/no-restricted-paths` equivalents in config:
+
+| Package | May import | Must not import |
+|---|---|---|
+| `sim` | `data` types, its own modules | DOM, PixiJS, React, `ai`, `app`, `ui`, `render` |
+| `ai` | `sim` (read-only views and command constructors) | DOM, PixiJS, React, `app`, `ui`, `render` |
+| `render` | PixiJS, view-model types from `app` | `sim` internals, React |
+| `ui` | React, view-model types from `app` | `sim` internals, PixiJS |
+| `app` | everything above | — |
+| `tools` | Node APIs, geo libraries, `sim` schemas | browser APIs |
+
+---
+
+## 4. Threads and the worker boundary
+
+```mermaid
+graph LR
+  subgraph Main thread
+    R["render: PixiJS canvas"]
+    U["ui: React panels"]
+    VM[view-model cache]
+  end
+  subgraph Worker
+    S[GameState]
+    TP[turn processor]
+    AI[AI brains]
+    FOG[fog per faction]
+  end
+  U -- submitCommand --> TP
+  U -- endTurn --> TP
+  TP --> S
+  AI -- commands --> TP
+  S --> FOG
+  FOG -- viewFor faction --> VM
+  VM --> R
+  VM --> U
+```
+
+- The worker exposes one Comlink API: `newGame`, `load`, `save`, `submitCommand`, `previewCommand`, `endTurn`, `viewFor(factionId)`, `battlePreview`.
+- The main thread never holds the full `GameState`. It receives a **faction view**: only what that faction can see. This is what makes hot-seat hand-over safe.
+- Large arrays (tile visibility, ownership overlays) cross the boundary as transferable `ArrayBuffer`s, not as JSON.
+- Commands submitted during a player's turn are validated immediately (so the UI can reject an illegal move) and stored in the turn's command list; their effects apply in order as they are submitted, exactly as the processor would apply them.
+
+---
+
+## 5. Commands and the turn pipeline
+
+### 5.1 Commands
+A `Command` is a plain JSON object: `{ type, factionId, ...fields }`. Examples:
+
+```ts
+type Command =
+  | { type: 'MoveArmy'; factionId: string; armyId: string; path: TileId[] }
+  | { type: 'QueueBuilding'; factionId: string; settlementId: string; buildingId: string; level: number }
+  | { type: 'RecruitUnit'; factionId: string; settlementId: string; unitId: string }
+  | { type: 'SetTaxRate'; factionId: string; settlementId: string; rate: 'low' | 'normal' | 'high' | 'veryHigh' }
+  | { type: 'ProposeTreaty'; factionId: string; targetId: string; items: TreatyItem[] }
+  | { type: 'AgentAction'; factionId: string; agentId: string; action: AgentActionKind; targetId: string }
+  | { type: 'ResolveCapture'; factionId: string; settlementId: string; choice: 'occupy' | 'sack' }
+  | { type: 'EndTurn'; factionId: string };
+```
+
+Each command type has: a Zod schema, a `validate(state, cmd)` function returning a reason when illegal, and an `apply(state, cmd, rng)` function. Illegal commands are rejected and logged, never partially applied.
+
+### 5.2 End of turn
+
+```mermaid
+sequenceDiagram
+  participant P as Players
+  participant W as Worker
+  participant A as AI in faction-id order
+  participant G as Global resolution
+  P->>W: commands during turn
+  P->>W: EndTurn
+  loop each AI faction in id order
+    W->>A: faction view + work budget
+    A-->>W: commands
+    W->>W: validate + apply
+  end
+  W->>G: economy → growth → order → construction → recruitment → ageing → events → diffusion
+  G-->>W: events list
+  W-->>P: turn summary + new faction view
+```
+
+The global resolution order is fixed and listed in `packages/sim/turn/order.ts`; changing it is a save-format change.
+
+### 5.3 The pure processor
+```ts
+function processTurn(state: GameState, commands: Command[], rng: RngState):
+  { state: GameState; events: GameEvent[]; rng: RngState }
+```
+It never mutates its input. Internally it uses an immer-free "copy on write" approach: systems receive draft copies of only the slices they change. (Immer is not in the stack; plain structural copying is enough at this scale.)
+
+---
+
+## 6. State model and integer units
+
+`GameState` holds: `meta` (seed, pacing, turn, saveVersion), `rng`, `factions`, `settlements`, `regions` (static, referenced by id), `characters`, `armies`, `fleets`, `agents`, `diplomacy` (pairwise records keyed `a|b` with `a < b`), `religion` (per settlement shares), `events` (cooldowns, fired flags), `tech` (per faction known set).
+
+Entities live in `Record<Id, Entity>` objects, but every system iterates through `sortedIds(record)`, a helper that returns keys sorted once per turn and cached.
+
+| Quantity | Stored as | Example |
+|---|---|---|
+| Coin | integer coins | `1250` |
+| Population | integer game-population units | `6400` |
+| Percentages and shares | integer basis points (1/100 of 1%) | 37.5% → `3750` |
+| Multipliers | integer hundredths | ×1.7 → `170` |
+| Movement costs | integer hundredths of a movement point | 2.13 → `213` |
+| Probabilities | basis points, rolled as `rng.int(10000) < p` | 60% → `6000` |
+| Per-year rates | basis points per year; converted with `perTurn(rate, pacing)` integer division, remainder carried | growth |
+
+Rounding rule: always floor toward zero after multiplying, and do the division last (`(a * b) / 100` via `Math.trunc`). Products stay below 2^53, which the schema ranges guarantee.
+
+---
+
+## 7. Determinism strategy
+
+1. **One RNG in state.** xoshiro128** with four 32-bit words, implemented with `Math.imul` and `>>> 0`. Every random draw takes from `state.rng` in the order systems run.
+2. **Derived streams.** The battle preview and AI battle estimates must not consume the game RNG. They use `derive(state.rng, salt)`: splitmix32 over the four words plus a salt (battle id, sample index). Derivation does not advance the game RNG.
+3. **Bans enforced by lint.** `no-restricted-globals` (`Date`, `performance`, `setTimeout` in sim/ai), `no-restricted-properties` (`Math.random`, `Math.sin`, `Math.cos`, `Math.pow`, `Math.exp`, `Math.log`, `Math.sqrt`, `Math.atan2`), and `no-restricted-syntax` against `for…in` over records and `Object.keys(...).forEach` without `sortedIds`.
+4. **Baked tables.** Anything that would need trigonometry (row widths, distances on the sphere) is computed offline by the bake tools and stored as integers.
+5. **State hash.** FNV-1a 64-bit (two 32-bit halves) over a canonical serialisation (sorted keys, integers only). Shown in the debug overlay and in saves.
+6. **Tests.**
+   - *Golden run:* seed 1, scripted commands, 100 turns, hash compared with a stored value. Any change to the hash must be explained in the commit message.
+   - *Twin run:* two independent runs of the same seed must match turn by turn.
+   - *Injected delay:* one twin runs with an artificial busy-wait inside the AI; commands must be identical (proves no timing dependence).
+   - *Replay:* `replay(seed, log)` reproduces the saved state hash.
+
+---
+
+## 8. AI structure
+
+Each AI faction has a **brain** run once per turn:
+
+1. **Perceive:** build the faction view (fog-filtered) — the same function the UI uses.
+2. **Assess:** threat per settlement (enemy strength within 10 tiles vs. local defence), economy state, war weariness.
+3. **Plan:** diplomacy (accept/propose), war targets, army tasks (defend, attack, besiege, garrison), build and recruit lists by personality priority.
+4. **Act:** emit commands.
+
+A `Budget` object is passed down and decremented by every expensive operation:
+
+| Work unit | Default cap per faction per turn (regional / full world) |
+|---|---|
+| Pathfinding node expansions | 40,000 / 120,000 |
+| Targets scored | 200 / 600 |
+| Battle resolves | 64 / 160 |
+
+When a cap is hit, the brain switches to its **fallback rules** for the rest of the turn: hold positions, garrison threatened settlements, build the next item on the personality list, accept no new wars. Caps live in `balance.json` and are calibrated in Phase 3 and 6b so a typical faction takes about 40 ms (regional) or 150 ms (full world) on the reference laptop. Milliseconds are measured and reported by the harness only.
+
+**Battle estimates:** analytic strength ratio first (unit strength × terrain × stance × wall multiplier, all integer). If the estimated win chance is between 40% and 75%, run the real resolver up to 16 times on derived streams.
+
+**Independent controller:** one cheap brain for all Independent settlements and armies: defend, spawn by rule, never declare war.
+
+---
+
+## 9. Fog of war
+
+Visibility is a bitset per faction: 184,320 bits = 23 KB. Recomputed at the start of each faction's turn and after moves, from settlements, armies, fleets, agents (spies widen it) and map-information treaties. "Seen before" is a second bitset that keeps terrain and last-known ownership visible in grey. The AI and the UI both consume only `viewFor(faction)`.
+
+---
+
+## 10. Map data pipeline
+
+```mermaid
+graph LR
+  NE["Natural Earth 10m<br/>land, lakes, rivers, islands"] --> B
+  ET["NOAA ETOPO 2022<br/>elevation"] --> B
+  KG["Köppen-Geiger 2018<br/>climate"] --> B
+  ST["data/settlements/*.json"] --> B
+  OV["region_overrides.json<br/>region_polygons.geojson"] --> B
+  B["tools/bake-map + bake-regions"] --> T["data/map/tiles.bin"]
+  B --> M["data/map/tiles.meta.json"]
+  B --> RP[bake report]
+```
+
+Layers in `tiles.bin` (row-major, 256 × 720, gzip in the build):
+
+| Layer | Type | Content |
+|---|---|---|
+| terrain | u8 | 16 terrain classes |
+| climate | u8 | Köppen class id + hemisphere bit |
+| flags | u8 | river on east edge, river on south edge, river crossing, island-rule tile, forced land, coastal |
+| distLand | u8 | great-circle km to nearest land ÷ 10, capped 255 |
+| region | u16 | region id (0 = water) |
+
+`tiles.meta.json` holds `rowWidthPct[256]`, terrain and climate tables, the bake date and source versions.
+
+Rules from the brief (island rule, 400 km open ocean, region types, row widths) are implemented in the bake and checked by the bake report, which CI compares with the expectations in brief §10 Phase 1. The map spike in `/spike` already demonstrates them in Python; Phase 1 ports them to TypeScript tools.
+
+---
+
+## 11. Rendering
+
+- The world texture is split into **64 × 64-tile chunks** (12 × 4 = 48 chunks). Each chunk is drawn once into a PixiJS `RenderTexture` at the current level of detail and reused until the data changes (ownership overlay changes redraw only affected chunks).
+- **Levels of detail:** far (2 px per tile, flat colours), mid (6 px, terrain texture), near (16 px, terrain glyphs, grid, river edges).
+- **East–west wrap:** chunk sprites are positioned at `x mod worldWidth` and duplicated at ±worldWidth when the view straddles the seam.
+- **Overlays** (political, religion, trade routes, fog, movement range) are separate containers drawn from small typed arrays.
+- **Markers** (settlements, armies, agents) are pooled sprites with view culling; labels use bitmap text.
+- Target: 50 fps during pan on Iris Xe class graphics. If missed, drop the near LOD glyphs first.
+
+---
+
+## 12. UI
+
+React renders panels over the canvas. The UI reads from a small store of view models updated after each worker call and sends commands back through `app`. Every string comes from `locales/en.json`. Panels: top bar, settlement, army, character, family tree, diplomacy, religion, agents, turn summary, battle report, encyclopedia (Phase 8), settings. Keyboard shortcuts are registered centrally so the tutorial and the settings screen can list them.
+
+---
+
+## 13. Saves
+
+```ts
+interface SaveFile {
+  saveVersion: number;     // format version
+  gameVersion: string;     // git tag or commit
+  createdAtTurn: number;
+  seed: number;
+  pacing: 1 | 2;
+  stateHash: string;       // hash of state below
+  state: GameState;
+  recentLog: Command[];    // last 20 turns, for replay checks and bug reports
+}
+```
+
+- Stored in IndexedDB (`idb`) as gzip bytes (`fflate`), several named slots plus an autosave every turn.
+- Export and import as `anno-mundi-<faction>-<year>.json.gz`.
+- `migrations/` holds `vN → vN+1` functions. A test loads a fixture save of every previous version, migrates it, and checks the invariants.
+- Size target: under 1 MB gzipped after 50 turns of the regional slice.
+
+---
+
+## 14. Performance budgets
+
+| Budget | Target (reference laptop, Chrome) | Checked |
+|---|---|---|
+| Map pan | ≥ 50 fps average, no frame > 50 ms | Phase 1 onward, manual + Playwright trace |
+| UI click response | ≤ 100 ms | Phase 2 onward |
+| First load | < 8 s at 50 Mbit/s; JS < 3 MB gz; map data < 15 MB compressed | every build (size check in CI) |
+| AI turn, regional slice | < 3 s | Phase 2–3 |
+| AI turn, full world | < 10 s | Phase 6b |
+| Battle preview (200 resolves) | < 50 ms | Phase 3 |
+| Pathfinding | < 5 ms per path | Phase 3 |
+| Memory after 100 turns | < 1.5 GB | Phase 6b |
+
+---
+
+## 15. Testing and CI
+
+| Layer | Tool | Where |
+|---|---|---|
+| Unit and property tests | Vitest + fast-check | `packages/*/src/**/*.test.ts` |
+| Simulation tests (golden, twin, delay, replay) | Vitest in Node | `tests/sim/` |
+| Data validation | Zod via `npm run validate-data` | `tools/validate.ts` |
+| Browser smoke tests | Playwright | `tests/e2e/` |
+| Long runs (balance, diffusion, 200–350 turns) | Node script `npm run longrun` | nightly workflow |
+
+GitHub Actions workflows:
+- **ci.yml** (every push and pull request, < 15 min): install, lint, typecheck, validate-data, unit tests with coverage, golden/twin/delay tests on the regional slice, build, bundle-size check, Playwright smoke test, deploy to GitHub Pages from `main`.
+- **nightly.yml** (scheduled and manual): matrix of 20 seeds, one job each, running the long suite; uploads a report artifact.
+
+---
+
+## 16. Repository layout
+
+```
+/CLAUDE.md  /PROGRESS.md
+/docs/      BRIEF.md ARCHITECTURE.md DATA_SPEC.md HISTORY_NOTES.md RISKS.md
+            SETUP_GUIDE.md ASSET_LICENSES.md IDEAS.md PHASE0_REPORT.md PLAYTEST_PHASE_N.md
+/data/      balance.json sources.json factions/ settlements/ cultures/ religions/
+            units/ buildings/ traits/ events/ tech/ map/
+/locales/   en.json
+/packages/  sim/ ai/ render/ ui/ app/
+/tools/     bake-map.ts bake-regions.ts validate.ts provenance-report.ts longrun.ts
+/tests/     sim/ e2e/ fixtures/
+/spike/     the pre-Phase-0 map prototype (Python bake + HTML), kept for reference
+```

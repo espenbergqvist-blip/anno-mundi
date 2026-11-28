@@ -1,0 +1,667 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Anno Mundi — world map prototype</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Alegreya:wght@500;700&family=Alegreya+Sans:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+:root {
+  --surface: #f2f3f1;
+  --surface-2: #e4e7e3;
+  --ink: #1d2428;
+  --ink-soft: #4e5a60;
+  --rule: #c5ccc8;
+  --lapis: #24508f;
+  --lapis-ink: #ffffff;
+  --vermilion: #c2412d;
+  --ok: #2f7a4a;
+  --shadow: 0 6px 24px rgba(20, 30, 40, .18);
+  --serif: "Alegreya", Georgia, "Times New Roman", serif;
+  --sans: "Alegreya Sans", "Segoe UI", system-ui, sans-serif;
+  color-scheme: light;
+  box-sizing: border-box;
+  padding-top: env(safe-area-inset-top, 0px);
+  padding-bottom: env(safe-area-inset-bottom, 0px);
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --surface: #182126; --surface-2: #222e35; --ink: #e8ebe7; --ink-soft: #a9b5b8;
+    --rule: #34434b; --lapis: #8fb2e6; --lapis-ink: #0f1a24; --vermilion: #ef7a62; --ok: #7cc795;
+    --shadow: 0 6px 24px rgba(0, 0, 0, .45); color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --surface: #182126; --surface-2: #222e35; --ink: #e8ebe7; --ink-soft: #a9b5b8;
+  --rule: #34434b; --lapis: #8fb2e6; --lapis-ink: #0f1a24; --vermilion: #ef7a62; --ok: #7cc795;
+  --shadow: 0 6px 24px rgba(0, 0, 0, .45); color-scheme: dark;
+}
+*, *::before, *::after { box-sizing: inherit; }
+html { height: 100%; scroll-padding-top: env(safe-area-inset-top, 0px); }
+body { height: 100%; margin: 0; background: #1c3444; color: var(--ink); font: 16px/1.45 var(--sans); overflow: hidden; }
+#map { position: absolute; inset: 0; width: 100%; height: 100%; display: block; cursor: grab; touch-action: none; }
+#map.dragging { cursor: grabbing; }
+button, select, input { font: inherit; color: inherit; }
+button { cursor: pointer; }
+:focus-visible { outline: 2px solid var(--lapis); outline-offset: 2px; }
+
+.bar {
+  position: absolute; top: calc(env(safe-area-inset-top, 0px) + 12px); left: 12px; right: 12px;
+  display: flex; align-items: center; gap: 10px; flex-wrap: wrap; pointer-events: none;
+}
+.bar > * { pointer-events: auto; }
+.brand { background: var(--surface); border-radius: 10px; padding: 6px 14px 7px; box-shadow: var(--shadow); }
+.brand h1 { margin: 0; font: 700 1.25rem/1.1 var(--serif); letter-spacing: .01em; }
+.brand p { margin: 0; font-size: .8rem; color: var(--ink-soft); }
+.clock { display: flex; align-items: stretch; background: var(--surface); border-radius: 10px; box-shadow: var(--shadow); overflow: hidden; }
+.clock .when { padding: 6px 14px; display: flex; flex-direction: column; justify-content: center; min-width: 8.5rem; }
+.clock .year { font: 700 1.35rem/1 var(--serif); font-variant-numeric: oldstyle-nums; }
+.clock .season { font-size: .8rem; color: var(--ink-soft); }
+.end-turn { border: 0; background: var(--lapis); color: var(--lapis-ink); font-weight: 700; padding: 0 18px; }
+.end-turn:hover { filter: brightness(1.08); }
+.tools { display: flex; gap: 6px; background: var(--surface); border-radius: 10px; box-shadow: var(--shadow); padding: 5px; }
+.tools button { border: 1px solid transparent; background: transparent; border-radius: 7px; padding: 5px 10px; font-size: .92rem; }
+.tools button:hover { background: var(--surface-2); }
+.tools button[aria-pressed="true"] { background: var(--surface-2); border-color: var(--rule); }
+.spacer { flex: 1; }
+.hash { background: var(--surface); border-radius: 10px; box-shadow: var(--shadow); padding: 6px 12px; font-size: .82rem; color: var(--ink-soft); }
+.hash strong { color: var(--ink); font-variant-numeric: tabular-nums; letter-spacing: .03em; }
+
+.panel {
+  position: absolute; top: calc(env(safe-area-inset-top, 0px) + 74px); right: 12px; width: min(380px, calc(100% - 24px));
+  max-height: calc(100% - 74px - 150px - env(safe-area-inset-top, 0px) - env(safe-area-inset-bottom, 0px));
+  overflow-y: auto; background: var(--surface); border-radius: 12px; box-shadow: var(--shadow); padding: 16px 18px 18px;
+}
+.panel[hidden] { display: none; }
+.panel h2 { margin: 0 0 2px; font: 700 1.5rem/1.15 var(--serif); }
+.panel h3 { margin: 18px 0 6px; font: 700 1.02rem/1.2 var(--serif); }
+.panel .sub { margin: 0 0 12px; color: var(--ink-soft); font-size: .92rem; }
+.panel .close { position: absolute; top: 10px; right: 10px; border: 0; background: transparent; font-size: 1.3rem; line-height: 1; padding: 4px 8px; border-radius: 6px; color: var(--ink-soft); }
+.panel .close:hover { background: var(--surface-2); }
+dl.facts { display: grid; grid-template-columns: 7.5rem 1fr; gap: 4px 12px; margin: 0; font-size: .94rem; }
+dl.facts dt { color: var(--ink-soft); }
+dl.facts dd { margin: 0; }
+.prov { margin-top: 14px; border-left: 3px solid var(--rule); padding: 6px 0 6px 12px; font-size: .9rem; }
+.prov .status { font-weight: 700; }
+.prov .status.estimated { color: var(--vermilion); }
+.prov .status.documented { color: var(--ok); }
+.chip { display: inline-block; font-size: .78rem; padding: 1px 8px; border-radius: 999px; background: var(--surface-2); margin: 0 4px 4px 0; }
+.swatch { display: inline-block; width: .8em; height: .8em; border-radius: 50%; vertical-align: -.05em; margin-right: 6px; box-shadow: 0 0 0 1.5px var(--surface), 0 0 0 2.5px var(--rule); }
+table { border-collapse: collapse; width: 100%; font-size: .9rem; }
+th, td { text-align: left; padding: 4px 6px; border-bottom: 1px solid var(--rule); }
+th { font-weight: 500; color: var(--ink-soft); }
+td.num, th.num { text-align: right; font-variant-numeric: tabular-nums; }
+.pass { color: var(--ok); font-weight: 700; }
+.warn { color: var(--vermilion); font-weight: 700; }
+.panel p { margin: 6px 0; font-size: .93rem; }
+.panel label { display: block; margin: 10px 0 4px; font-size: .9rem; color: var(--ink-soft); }
+.panel select, .panel input { width: 100%; padding: 6px 8px; border: 1px solid var(--rule); border-radius: 7px; background: var(--surface-2); }
+.row { display: flex; gap: 8px; margin-top: 14px; }
+.btn { border: 1px solid var(--rule); background: var(--surface-2); border-radius: 8px; padding: 6px 12px; }
+.btn.primary { background: var(--lapis); color: var(--lapis-ink); border-color: transparent; font-weight: 700; }
+.legend { display: grid; grid-template-columns: repeat(2, 1fr); gap: 3px 12px; font-size: .86rem; margin-top: 4px; }
+.legend span::before { content: ""; display: inline-block; width: .9em; height: .9em; border-radius: 2px; margin-right: 6px; vertical-align: -.1em; background: var(--c); }
+
+.minimap {
+  position: absolute; left: 12px; bottom: calc(env(safe-area-inset-bottom, 0px) + 12px);
+  background: var(--surface); padding: 6px; border-radius: 10px; box-shadow: var(--shadow);
+}
+.minimap canvas { display: block; width: 252px; height: 90px; border-radius: 5px; cursor: pointer; }
+.hover {
+  position: absolute; left: 50%; transform: translateX(-50%); bottom: calc(env(safe-area-inset-bottom, 0px) + 14px);
+  background: var(--surface); border-radius: 999px; box-shadow: var(--shadow); padding: 6px 16px; font-size: .88rem;
+  white-space: nowrap; max-width: calc(100% - 300px); overflow: hidden; text-overflow: ellipsis;
+}
+.hover:empty { display: none; }
+.zoom { position: absolute; right: 12px; bottom: calc(env(safe-area-inset-bottom, 0px) + 12px); display: flex; flex-direction: column; background: var(--surface); border-radius: 10px; box-shadow: var(--shadow); overflow: hidden; }
+.zoom button { border: 0; background: transparent; width: 38px; height: 38px; font-size: 1.25rem; }
+.zoom button:hover { background: var(--surface-2); }
+.toast {
+  position: absolute; left: 50%; top: calc(env(safe-area-inset-top, 0px) + 80px); transform: translateX(-50%);
+  background: var(--surface); border-radius: 10px; box-shadow: var(--shadow); padding: 10px 18px; font-size: .95rem;
+  opacity: 0; transition: opacity .25s; pointer-events: none; max-width: calc(100% - 24px);
+}
+.toast.show { opacity: 1; }
+.loading { position: absolute; inset: 0; display: grid; place-items: center; color: #e8ebe7; font: 500 1.1rem var(--serif); }
+@media (max-width: 760px) {
+  .brand p { display: none; }
+  .hover { display: none; }
+  .minimap canvas { width: 168px; height: 60px; }
+  .panel { top: auto; bottom: calc(env(safe-area-inset-bottom, 0px) + 12px); max-height: 55%; }
+}
+@media (prefers-reduced-motion: reduce) { .toast { transition: none; } }
+</style>
+</head>
+<body>
+<canvas id="map" aria-label="World map, 1000 CE. Drag or use W A S D to pan, mouse wheel to zoom." role="img"></canvas>
+<div class="loading" id="loading">Drawing the world…</div>
+
+<div class="bar">
+  <div class="brand"><h1>Anno Mundi</h1><p>World map prototype · not the game yet</p></div>
+  <div class="clock">
+    <div class="when"><span class="year" id="year">1000 CE</span><span class="season" id="season">Turn 1</span></div>
+    <button class="end-turn" id="endTurn" title="End turn (E)">End turn</button>
+  </div>
+  <div class="tools" role="toolbar" aria-label="Game and map tools">
+    <button id="btnNew">New game</button>
+    <button id="btnSave">Save</button>
+    <button id="btnLoad">Load</button>
+    <button id="btnChecks" aria-pressed="false">Map checks</button>
+    <button id="btnLegend" aria-pressed="false">Legend</button>
+  </div>
+  <div class="spacer"></div>
+  <div class="hash" title="A fingerprint of the whole game state. Same seed and same moves always give the same fingerprint.">State <strong id="hash">—</strong></div>
+</div>
+
+<aside class="panel" id="panel" hidden aria-live="polite"></aside>
+
+<div class="minimap"><canvas id="mini" width="504" height="180" aria-label="Minimap; click to jump"></canvas></div>
+<div class="hover" id="hover"></div>
+<div class="zoom"><button id="zin" aria-label="Zoom in">+</button><button id="zout" aria-label="Zoom out">−</button></div>
+<div class="toast" id="toast" role="status"></div>
+
+<script id="mapdata" type="application/json">/*MAPDATA*/</script>
+<script>
+(() => {
+'use strict';
+const D = JSON.parse(document.getElementById('mapdata').textContent);
+const ROWS = D.rows, COLS = D.cols, PX = 6;
+const TN = D.terrain;
+const LABEL = {
+  open_ocean: 'Open ocean', sea: 'Inland or shallow sea', coastal: 'Coastal water', lake: 'Lake',
+  plains: 'Plains', grassland: 'Grassland', steppe: 'Steppe', desert: 'Desert', forest: 'Forest',
+  jungle: 'Jungle', hills: 'Hills', mountains: 'Mountains', impassable: 'Impassable mountains',
+  marsh: 'Marsh', tundra: 'Tundra', ice: 'Ice'
+};
+const COL = {
+  open_ocean: [27, 50, 66], sea: [38, 73, 89], coastal: [56, 98, 112], lake: [66, 114, 124],
+  plains: [172, 168, 106], grassland: [146, 164, 96], steppe: [192, 178, 122], desert: [225, 202, 150],
+  forest: [84, 112, 64], jungle: [52, 96, 56], hills: [152, 134, 94], mountains: [120, 104, 86],
+  impassable: [86, 74, 66], marsh: [102, 130, 104], tundra: [166, 170, 152], ice: [233, 239, 241]
+};
+const BASE_COST = { plains: 2, grassland: 2, steppe: 2, desert: 3, forest: 3, hills: 3, jungle: 4, marsh: 4, mountains: 5, tundra: 3 };
+
+// ---------- deterministic simulation core (no Date, no Math.random) ----------
+const SAVE_VERSION = 1;
+function splitmix32(a) {
+  return () => { a |= 0; a = (a + 0x9e3779b9) | 0; let t = a ^ (a >>> 16); t = Math.imul(t, 0x21f0aaad); t ^= t >>> 15; t = Math.imul(t, 0x735a2d97); return (t ^ (t >>> 15)) >>> 0; };
+}
+function rngFromSeed(seed) { const sm = splitmix32(seed >>> 0); return [sm(), sm(), sm(), sm()]; }
+function xoshiroNext(s) { // xoshiro128**, returns [value, newState]
+  const [a, b, c, d] = s;
+  const r = (Math.imul(((Math.imul(b, 5) << 7) | (Math.imul(b, 5) >>> 25)), 9)) >>> 0;
+  const t = (b << 9) >>> 0;
+  let c2 = (c ^ a) >>> 0, d2 = (d ^ b) >>> 0, b2 = (b ^ c2) >>> 0, a2 = (a ^ d2) >>> 0;
+  c2 = (c2 ^ t) >>> 0; d2 = ((d2 << 11) | (d2 >>> 21)) >>> 0;
+  return [r, [a2, b2, c2, d2]];
+}
+function newGame(seed, pacing) {
+  return { saveVersion: SAVE_VERSION, seed: seed >>> 0, pacing, turn: 0, rng: rngFromSeed(seed), log: [], harvests: [] };
+}
+const HARVEST = ['Poor', 'Lean', 'Fair', 'Good', 'Abundant'];
+function processTurn(state, commands) { // pure: (state, commands) -> {state, events}
+  let s = { ...state, rng: state.rng.slice(), log: state.log.slice(), harvests: state.harvests.slice() };
+  const events = [];
+  for (const cmd of commands) {
+    if (cmd.type !== 'EndTurn') continue;
+    const [v, ns] = xoshiroNext(s.rng); s.rng = ns;
+    const roll = v % 100;
+    const idx = roll < 10 ? 0 : roll < 30 ? 1 : roll < 70 ? 2 : roll < 92 ? 3 : 4;
+    s.harvests.push(idx); s.turn += 1; s.log.push(cmd);
+    events.push({ type: 'Harvest', roll, idx });
+  }
+  return { state: s, events };
+}
+function canonical(v) {
+  if (Array.isArray(v)) return '[' + v.map(canonical).join(',') + ']';
+  if (v && typeof v === 'object') return '{' + Object.keys(v).sort().map(k => JSON.stringify(k) + ':' + canonical(v[k])).join(',') + '}';
+  return JSON.stringify(v);
+}
+function stateHash(s) {
+  const str = canonical(s); let h = 0x811c9dc5;
+  for (let i = 0; i < str.length; i++) { h ^= str.charCodeAt(i); h = Math.imul(h, 0x01000193); }
+  return (h >>> 0).toString(16).padStart(8, '0');
+}
+function replay(s) {
+  let r = newGame(s.seed, s.pacing);
+  for (const c of s.log) r = processTurn(r, [c]).state;
+  return r;
+}
+const yearOf = s => 1000 + Math.floor(s.turn / s.pacing);
+const seasonOf = s => s.pacing === 2 ? (s.turn % 2 === 0 ? 'Summer' : 'Winter') : null;
+
+// ---------- UI state ----------
+let game = newGame(1000, 1);
+const $ = id => document.getElementById(id);
+const canvas = $('map'), ctx = canvas.getContext('2d');
+let W = 0, H = 0, DPR = 1;
+const cam = { x: 380, y: 100, s: 3 };
+let tiles, dist, base, mini, overlay = null;
+const view = { checks: false, legend: false };
+let hoverTile = null, selected = null, dirty = true;
+
+function toast(msg) { const t = $('toast'); t.textContent = msg; t.classList.add('show'); clearTimeout(toast._t); toast._t = setTimeout(() => t.classList.remove('show'), 2600); }
+function refreshClock() {
+  $('year').textContent = yearOf(game) + ' CE';
+  const se = seasonOf(game);
+  $('season').textContent = (se ? se + ' · ' : '') + 'Turn ' + (game.turn + 1) + ' · ' + (game.pacing === 1 ? '1 turn/year' : '2 turns/year');
+  $('hash').textContent = stateHash(game);
+}
+
+async function gunzipB64(b64) {
+  const bin = Uint8Array.from(atob(b64), c => c.charCodeAt(0));
+  const ds = new DecompressionStream('gzip');
+  const buf = await new Response(new Blob([bin]).stream().pipeThrough(ds)).arrayBuffer();
+  return new Uint8Array(buf);
+}
+const terrAt = (c, r) => TN[tiles[r * COLS + c] & 15];
+const riverAt = (c, r) => (tiles[r * COLS + c] >> 4) & 1;
+const islandAt = (c, r) => (tiles[r * COLS + c] >> 5) & 1;
+const forcedAt = (c, r) => (tiles[r * COLS + c] >> 6) & 1;
+const isWater = t => t === 'open_ocean' || t === 'sea' || t === 'coastal' || t === 'lake';
+
+function hash2(x, y) { let h = Math.imul(x, 374761393) + Math.imul(y, 668265263) | 0; h = Math.imul(h ^ (h >>> 13), 1274126177); return ((h ^ (h >>> 16)) >>> 0) / 4294967296; }
+
+function prerender() {
+  const w = COLS * PX, h = ROWS * PX;
+  base = document.createElement('canvas'); base.width = w; base.height = h;
+  const bctx = base.getContext('2d');
+  const img = bctx.createImageData(w, h); const p = img.data;
+  const deep = COL.open_ocean, shallow = [70, 118, 128];
+  for (let r = 0; r < ROWS; r++) for (let c = 0; c < COLS; c++) {
+    const t = terrAt(c, r), water = isWater(t);
+    const col = COL[t];
+    const up = r > 0 ? isWater(terrAt(c, r - 1)) : water, dn = r < ROWS - 1 ? isWater(terrAt(c, r + 1)) : water;
+    const lf = isWater(terrAt((c + COLS - 1) % COLS, r)), rt = isWater(terrAt((c + 1) % COLS, r));
+    for (let v = 0; v < PX; v++) for (let u = 0; u < PX; u++) {
+      const x = c * PX + u, y = r * PX + v, i = (y * w + x) * 4;
+      let R, G, B;
+      if (water && t !== 'lake') {
+        // bilinear distance-to-land for a smooth sea gradient
+        const fx = c + (u + .5) / PX - .5, fy = r + (v + .5) / PX - .5;
+        const c0 = Math.floor(fx), r0 = Math.max(0, Math.min(ROWS - 2, Math.floor(fy))), ax = fx - c0, ay = Math.max(0, Math.min(1, fy - r0));
+        const ca = (c0 + COLS) % COLS, cb = (c0 + 1) % COLS;
+        const d = (dist[r0 * COLS + ca] * (1 - ax) + dist[r0 * COLS + cb] * ax) * (1 - ay) + (dist[(r0 + 1) * COLS + ca] * (1 - ax) + dist[(r0 + 1) * COLS + cb] * ax) * ay;
+        const k = Math.min(1, Math.pow(d / 45, .6));
+        R = shallow[0] + (deep[0] - shallow[0]) * k; G = shallow[1] + (deep[1] - shallow[1]) * k; B = shallow[2] + (deep[2] - shallow[2]) * k;
+        const n = (hash2(x, y) - .5) * 4; R += n; G += n; B += n;
+      } else {
+        const n = (hash2(x, y) - .5) * (t === 'desert' ? 16 : 10);
+        R = col[0] + n; G = col[1] + n; B = col[2] + n;
+        let m = 1;
+        if (t === 'mountains' || t === 'impassable') {
+          if ((v === 1 && (u === 2 || u === 3))) m = t === 'impassable' ? 1.8 : 1.13;
+          if ((v === 2 && (u === 1 || u === 4)) || (v === 3 && (u === 0 || u === 5))) m = .87;
+        } else if (t === 'hills') {
+          if (v === 3 && (u === 2 || u === 3)) m = 1.07; if (v === 4 && (u === 1 || u === 4)) m = .92;
+        } else if (t === 'forest') {
+          if ((u === 1 && v === 1) || (u === 4 && v === 2) || (u === 2 && v === 4)) m = .88;
+        } else if (t === 'jungle') {
+          if ((u + v * 2) % 3 === 0) m = .9;
+        } else if (t === 'marsh') {
+          if (v % 3 === 1 && u > 0 && u < 5) m = .86;
+        }
+        R *= m; G *= m; B *= m;
+        if ((v === 0 && up) || (v === PX - 1 && dn) || (u === 0 && lf) || (u === PX - 1 && rt)) { R *= .74; G *= .74; B *= .74; }
+      }
+      p[i] = R; p[i + 1] = G; p[i + 2] = B; p[i + 3] = 255;
+    }
+  }
+  bctx.putImageData(img, 0, 0);
+  // minimap source: 1 px per tile
+  mini = document.createElement('canvas'); mini.width = COLS; mini.height = ROWS;
+  const m = mini.getContext('2d'); const mi = m.createImageData(COLS, ROWS);
+  for (let r = 0; r < ROWS; r++) for (let c = 0; c < COLS; c++) {
+    const t = terrAt(c, r), col = isWater(t) ? (dist[r * COLS + c] >= 40 ? COL.open_ocean : COL.sea) : COL[t], i = (r * COLS + c) * 4;
+    mi.data[i] = col[0]; mi.data[i + 1] = col[1]; mi.data[i + 2] = col[2]; mi.data[i + 3] = 255;
+  }
+  m.putImageData(mi, 0, 0);
+}
+
+function buildOverlay() {
+  const w = COLS * PX, h = ROWS * PX;
+  overlay = document.createElement('canvas'); overlay.width = w; overlay.height = h;
+  const o = overlay.getContext('2d');
+  // hatch open ocean
+  const pat = document.createElement('canvas'); pat.width = pat.height = 12;
+  const pc = pat.getContext('2d'); pc.strokeStyle = 'rgba(160,200,255,.35)'; pc.lineWidth = 1.4;
+  pc.beginPath(); pc.moveTo(0, 12); pc.lineTo(12, 0); pc.moveTo(-6, 6); pc.lineTo(6, -6); pc.moveTo(6, 18); pc.lineTo(18, 6); pc.stroke();
+  o.fillStyle = o.createPattern(pat, 'repeat');
+  for (let r = 0; r < ROWS; r++) for (let c = 0; c < COLS; c++) if (terrAt(c, r) === 'open_ocean') o.fillRect(c * PX, r * PX, PX, PX);
+  // island and forced tiles
+  o.lineWidth = 2;
+  for (let r = 0; r < ROWS; r++) for (let c = 0; c < COLS; c++) {
+    if (forcedAt(c, r)) { o.strokeStyle = '#ff6b4a'; o.strokeRect(c * PX + 1, r * PX + 1, PX - 2, PX - 2); }
+    else if (islandAt(c, r)) { o.strokeStyle = 'rgba(255,214,120,.95)'; o.strokeRect(c * PX + 1, r * PX + 1, PX - 2, PX - 2); }
+  }
+}
+
+// rivers as a Path2D in tile units
+const riverPath = new Path2D();
+for (const line of D.rivers) { riverPath.moveTo(line[0][0], line[0][1]); for (let i = 1; i < line.length; i++) riverPath.lineTo(line[i][0], line[i][1]); }
+
+function resize() {
+  DPR = Math.min(2, window.devicePixelRatio || 1);
+  const r = canvas.getBoundingClientRect(); W = r.width; H = r.height;
+  canvas.width = Math.round(W * DPR); canvas.height = Math.round(H * DPR);
+  clampCam(); dirty = true;
+}
+const minScale = () => Math.max(H / ROWS, 1.2);
+function clampCam() {
+  cam.s = Math.max(minScale(), Math.min(48, cam.s));
+  cam.x = ((cam.x % COLS) + COLS) % COLS;
+  const half = H / 2 / cam.s;
+  cam.y = ROWS <= half * 2 ? ROWS / 2 : Math.max(half, Math.min(ROWS - half, cam.y));
+}
+const toScreen = (wx, wy) => [(wx - cam.x) * cam.s + W / 2, (wy - cam.y) * cam.s + H / 2];
+const toWorld = (sx, sy) => [(sx - W / 2) / cam.s + cam.x, (sy - H / 2) / cam.s + cam.y];
+function copies() { // world-x offsets for horizontal wrap copies
+  const left = cam.x - W / 2 / cam.s, right = cam.x + W / 2 / cam.s, out = [];
+  for (let k = Math.floor(left / COLS); k <= Math.floor(right / COLS); k++) out.push(k * COLS);
+  return out;
+}
+
+function draw() {
+  if (!base) return;
+  ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
+  ctx.fillStyle = '#1b3343'; ctx.fillRect(0, 0, W, H);
+  ctx.imageSmoothingEnabled = cam.s < PX;
+  ctx.imageSmoothingQuality = 'medium';
+  const offs = copies();
+  for (const o of offs) {
+    const [x0, y0] = toScreen(o, 0);
+    ctx.drawImage(base, x0, y0, COLS * cam.s, ROWS * cam.s);
+    if (view.checks && overlay) ctx.drawImage(overlay, x0, y0, COLS * cam.s, ROWS * cam.s);
+  }
+  // grid at close zoom
+  if (cam.s >= 18) {
+    ctx.strokeStyle = 'rgba(0,0,0,.14)'; ctx.lineWidth = 1; ctx.beginPath();
+    const [wx0, wy0] = toWorld(0, 0), [wx1, wy1] = toWorld(W, H);
+    for (let c = Math.floor(wx0); c <= Math.ceil(wx1); c++) { const [sx] = toScreen(c, 0); ctx.moveTo(Math.round(sx) + .5, 0); ctx.lineTo(Math.round(sx) + .5, H); }
+    for (let r = Math.max(0, Math.floor(wy0)); r <= Math.min(ROWS, Math.ceil(wy1)); r++) { const [, sy] = toScreen(0, r); ctx.moveTo(0, Math.round(sy) + .5); ctx.lineTo(W, Math.round(sy) + .5); }
+    ctx.stroke();
+  }
+  // rivers
+  if (cam.s >= 2) {
+    for (const o of offs) {
+      const [x0, y0] = toScreen(o, 0);
+      ctx.setTransform(cam.s * DPR, 0, 0, cam.s * DPR, x0 * DPR, y0 * DPR);
+      ctx.strokeStyle = 'rgba(70,128,176,.9)'; ctx.lineWidth = Math.min(2.2, .45 + cam.s * .08) / cam.s; ctx.lineJoin = 'round';
+      ctx.stroke(riverPath);
+    }
+    ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
+  }
+  // hovered tile
+  if (hoverTile && cam.s >= 6) {
+    for (const o of offs) { const [sx, sy] = toScreen(hoverTile[0] + o, hoverTile[1]); ctx.strokeStyle = 'rgba(255,255,255,.85)'; ctx.lineWidth = 1.5; ctx.strokeRect(sx + .5, sy + .5, cam.s - 1, cam.s - 1); }
+  }
+  // settlements
+  const labels = cam.s >= 4.5;
+  ctx.textBaseline = 'middle';
+  for (const o of offs) for (const st of D.settlements) {
+    const [sx, sy] = toScreen(st.tile[0] + .5 + o, st.tile[1] + .5);
+    if (sx < -80 || sx > W + 80 || sy < -20 || sy > H + 20) continue;
+    const f = D.factions[st.owner] || D.factions.independent;
+    const rad = Math.max(3.5, Math.min(8, cam.s * .55)) + (st.capital ? 1 : 0);
+    ctx.beginPath(); ctx.arc(sx, sy, rad + 2, 0, Math.PI * 2); ctx.fillStyle = 'rgba(20,24,28,.85)'; ctx.fill();
+    ctx.beginPath(); ctx.arc(sx, sy, rad, 0, Math.PI * 2); ctx.fillStyle = f.color; ctx.fill();
+    if (st.great) { ctx.beginPath(); ctx.arc(sx, sy, rad + 4.5, 0, Math.PI * 2); ctx.strokeStyle = '#f1d27a'; ctx.lineWidth = 1.6; ctx.stroke(); }
+    if (st.capital) { ctx.beginPath(); ctx.arc(sx, sy, rad * .38, 0, Math.PI * 2); ctx.fillStyle = '#fff'; ctx.fill(); }
+    if (selected === st) { ctx.beginPath(); ctx.arc(sx, sy, rad + 8, 0, Math.PI * 2); ctx.strokeStyle = '#fff'; ctx.lineWidth = 2.2; ctx.stroke(); }
+    if (labels || (st.great && cam.s >= 3)) {
+      ctx.font = (st.capital ? '700 ' : '500 ') + '13px "Alegreya Sans", system-ui, sans-serif';
+      ctx.lineWidth = 3.5; ctx.strokeStyle = 'rgba(16,22,26,.85)'; ctx.lineJoin = 'round';
+      ctx.strokeText(st.name, sx + rad + 6, sy); ctx.fillStyle = '#f5f2ea'; ctx.fillText(st.name, sx + rad + 6, sy);
+    }
+  }
+  drawMini();
+}
+
+function drawMini() {
+  const mc = $('mini'), m = mc.getContext('2d');
+  m.imageSmoothingEnabled = true; m.drawImage(mini, 0, 0, mc.width, mc.height);
+  const sx = mc.width / COLS, sy = mc.height / ROWS;
+  for (const st of D.settlements) { m.fillStyle = (D.factions[st.owner] || D.factions.independent).color; m.fillRect(st.tile[0] * sx - 1.5, st.tile[1] * sy - 1.5, 3, 3); }
+  const vw = W / cam.s, vh = Math.min(ROWS, H / cam.s), x = (cam.x - vw / 2), y = cam.y - vh / 2;
+  m.strokeStyle = '#fff'; m.lineWidth = 2;
+  for (const o of [-COLS, 0, COLS]) m.strokeRect((x + o) * sx, y * sy, vw * sx, vh * sy);
+}
+
+function loop() { if (dirty) { dirty = false; draw(); } panStep(); requestAnimationFrame(loop); }
+
+// ---------- input ----------
+let drag = null;
+canvas.addEventListener('pointerdown', e => { drag = { x: e.clientX, y: e.clientY, cx: cam.x, cy: cam.y, moved: false }; canvas.setPointerCapture(e.pointerId); });
+canvas.addEventListener('pointermove', e => {
+  const rect = canvas.getBoundingClientRect();
+  if (drag) {
+    const dx = e.clientX - drag.x, dy = e.clientY - drag.y;
+    if (Math.abs(dx) + Math.abs(dy) > 4) { drag.moved = true; canvas.classList.add('dragging'); }
+    cam.x = drag.cx - dx / cam.s; cam.y = drag.cy - dy / cam.s; clampCam(); dirty = true;
+  }
+  const [wx, wy] = toWorld(e.clientX - rect.left, e.clientY - rect.top);
+  const c = ((Math.floor(wx) % COLS) + COLS) % COLS, r = Math.floor(wy);
+  if (r >= 0 && r < ROWS) { if (!hoverTile || hoverTile[0] !== c || hoverTile[1] !== r) { hoverTile = [c, r]; showHover(c, r); dirty = true; } }
+});
+canvas.addEventListener('pointerup', e => {
+  canvas.classList.remove('dragging');
+  if (drag && !drag.moved) {
+    const rect = canvas.getBoundingClientRect(); const mx = e.clientX - rect.left, my = e.clientY - rect.top;
+    let best = null, bd = 14;
+    for (const o of copies()) for (const st of D.settlements) {
+      const [sx, sy] = toScreen(st.tile[0] + .5 + o, st.tile[1] + .5); const d = Math.hypot(sx - mx, sy - my);
+      if (d < bd) { bd = d; best = st; }
+    }
+    if (best) openSettlement(best);
+  }
+  drag = null;
+});
+canvas.addEventListener('pointerleave', () => { hoverTile = null; $('hover').textContent = ''; dirty = true; });
+canvas.addEventListener('wheel', e => {
+  e.preventDefault();
+  const rect = canvas.getBoundingClientRect(); const mx = e.clientX - rect.left, my = e.clientY - rect.top;
+  zoomAt(mx, my, Math.exp(-e.deltaY * .0015));
+}, { passive: false });
+function zoomAt(mx, my, f) {
+  const [wx, wy] = toWorld(mx, my);
+  cam.s *= f; clampCam();
+  const [nx, ny] = toWorld(mx, my); cam.x += wx - nx; cam.y += wy - ny; clampCam(); dirty = true;
+}
+$('zin').onclick = () => zoomAt(W / 2, H / 2, 1.5);
+$('zout').onclick = () => zoomAt(W / 2, H / 2, 1 / 1.5);
+const keys = new Set();
+window.addEventListener('keydown', e => {
+  if (e.target.closest('input, select, textarea')) return;
+  const k = e.key.toLowerCase();
+  if (['w', 'a', 's', 'd', 'arrowup', 'arrowdown', 'arrowleft', 'arrowright'].includes(k)) { keys.add(k); e.preventDefault(); }
+  if (k === '+' || k === '=') zoomAt(W / 2, H / 2, 1.25);
+  if (k === '-' || k === '_') zoomAt(W / 2, H / 2, .8);
+  if (k === 'e' && !e.repeat) endTurn();
+  if (k === 'escape') closePanel();
+});
+window.addEventListener('keyup', e => keys.delete(e.key.toLowerCase()));
+let lastT = 0;
+function panStep() {
+  const now = performance.now(), dt = Math.min(50, now - (lastT || now)); lastT = now;
+  if (!keys.size) return;
+  const v = 700 * dt / 1000 / cam.s;
+  if (keys.has('w') || keys.has('arrowup')) cam.y -= v;
+  if (keys.has('s') || keys.has('arrowdown')) cam.y += v;
+  if (keys.has('a') || keys.has('arrowleft')) cam.x -= v;
+  if (keys.has('d') || keys.has('arrowright')) cam.x += v;
+  clampCam(); dirty = true;
+}
+const miniC = $('mini');
+function miniJump(e) { const r = miniC.getBoundingClientRect(); cam.x = (e.clientX - r.left) / r.width * COLS; cam.y = (e.clientY - r.top) / r.height * ROWS; clampCam(); dirty = true; }
+miniC.addEventListener('pointerdown', e => { miniJump(e); miniC.setPointerCapture(e.pointerId); miniC.onpointermove = miniJump; });
+miniC.addEventListener('pointerup', () => { miniC.onpointermove = null; });
+
+function latlon(c, r) {
+  const lat = 72 - (r + .5) * .5, lon = -180 + (c + .5) * .5;
+  return `${Math.abs(lat).toFixed(1)}°${lat >= 0 ? 'N' : 'S'} ${Math.abs(lon).toFixed(1)}°${lon >= 0 ? 'E' : 'W'}`;
+}
+function showHover(c, r) {
+  const t = terrAt(c, r), pct = D.rowWidthPct[r];
+  let s = latlon(c, r) + ' · ' + LABEL[t];
+  if (t === 'open_ocean') s += ' · deep-water fleets only';
+  else if (isWater(t)) s += ' · ' + (dist[r * COLS + c] * 10) + ' km from land';
+  else {
+    if (BASE_COST[t]) s += ` · east–west move ${(BASE_COST[t] * pct / 100).toFixed(2)} (base ${BASE_COST[t]}, tile ${pct}% wide)`;
+    if (t === 'impassable') s += ' · cannot be entered';
+    if (riverAt(c, r)) s += ' · river';
+    if (forcedAt(c, r)) s += ' · forced to land for a settlement';
+    else if (islandAt(c, r)) s += ' · kept by the island rule';
+  }
+  $('hover').textContent = s;
+}
+
+// ---------- panels ----------
+const panel = $('panel');
+function el(tag, props = {}, ...kids) { const n = document.createElement(tag); for (const [k, v] of Object.entries(props)) { if (k === 'class') n.className = v; else if (k === 'text') n.textContent = v; else n.setAttribute(k, v); } for (const k of kids) if (k != null) n.append(k); return n; }
+function openPanel(nodes, mode) {
+  panel.replaceChildren(el('button', { class: 'close', 'aria-label': 'Close panel', text: '×' }), ...nodes);
+  panel.querySelector('.close').onclick = closePanel; panel.hidden = false; panel.dataset.mode = mode;
+  $('btnChecks').setAttribute('aria-pressed', String(mode === 'checks'));
+  $('btnLegend').setAttribute('aria-pressed', String(mode === 'legend'));
+  if (view.checks !== (mode === 'checks')) { view.checks = mode === 'checks'; if (view.checks && !overlay) buildOverlay(); dirty = true; }
+}
+function closePanel() { panel.hidden = true; selected = null; view.checks = false; $('btnChecks').setAttribute('aria-pressed', 'false'); $('btnLegend').setAttribute('aria-pressed', 'false'); dirty = true; }
+
+function openSettlement(st) {
+  selected = st; dirty = true;
+  const f = D.factions[st.owner] || D.factions.independent;
+  const ownerLine = el('span', {}, el('span', { class: 'swatch', style: `background:${f.color}` }), st.owner === 'independent' ? 'Independent: ' + (st.polity || '') : f.name);
+  const facts = el('dl', { class: 'facts' });
+  const add = (k, v) => facts.append(el('dt', { text: k }), el('dd', {}, v));
+  add('Owner in 1000', ownerLine);
+  if (st.owner !== 'independent' && f.endonym) add('Endonym', f.endonym);
+  add('Local names', st.local.map(([l, n]) => n + ' (' + l + ')').join(', '));
+  add('Today', st.modern);
+  add('Culture', st.culture);
+  add('Main religion', st.religion);
+  add('Founded', st.founded ? String(st.founded) : 'Before 1000 / unknown');
+  add('Coordinates', `${st.lat.toFixed(2)}, ${st.lon.toFixed(2)}`);
+  add('Tile', `col ${st.tile[0]}, row ${st.tile[1]} · ${LABEL[st.terrain]}`);
+  const chips = el('p', {});
+  if (st.capital) chips.append(el('span', { class: 'chip', text: 'Capital' }));
+  if (st.great) chips.append(el('span', { class: 'chip', text: 'Great City (victory goal)' }));
+  if (st.landForced) chips.append(el('span', { class: 'chip', text: 'Tile forced to land' }));
+  if (/\[U\]/.test(st.note)) chips.append(el('span', { class: 'chip', text: 'Uncertain [U]' }));
+  const prov = el('div', { class: 'prov' },
+    el('div', {}, 'Provenance: ', el('span', { class: 'status ' + st.prov, text: st.prov })),
+    el('div', { text: st.note }));
+  openPanel([el('h2', { text: st.name }), el('p', { class: 'sub', text: st.modern }), chips, facts, prov], 'settlement');
+}
+
+function openChecks() {
+  const R = D.report;
+  const seaRows = Object.entries(R.seas).map(([name, [open, total]]) => {
+    const mustBeClear = !['South China Sea', 'Bay of Bengal'].includes(name);
+    const ok = !mustBeClear || open === 0;
+    return el('tr', {}, el('td', { text: name }), el('td', { class: 'num', text: String(open) }), el('td', { class: 'num', text: String(total) }),
+      el('td', { class: ok ? 'pass' : 'warn', text: mustBeClear ? (ok ? 'Pass' : 'Fail') : 'Core only' }));
+  });
+  const seaTable = el('table', {}, el('thead', {}, el('tr', {}, el('th', { text: 'Sea' }), el('th', { class: 'num', text: 'Open' }), el('th', { class: 'num', text: 'Water' }), el('th', { text: 'Check' }))), el('tbody', {}, ...seaRows));
+  const wRows = Object.entries(R.rowWidthPct).map(([k, v]) => el('tr', {}, el('td', { text: k === '0' ? 'Equator' : k }), el('td', { class: 'num', text: v + '%' }), el('td', { class: 'num', text: (2 * v / 100).toFixed(2) })));
+  const wTable = el('table', {}, el('thead', {}, el('tr', {}, el('th', { text: 'Latitude' }), el('th', { class: 'num', text: 'Tile width' }), el('th', { class: 'num', text: 'Plains E–W cost' }))), el('tbody', {}, ...wRows));
+  const forcedNames = R.settlementTilesForced.map(id => D.settlements.find(s => s.id === id).name).join(' and ');
+  const islandNames = R.settlementsOnIslandTiles.map(id => D.settlements.find(s => s.id === id).name).join(', ');
+  openPanel([
+    el('h2', { text: 'Map checks' }),
+    el('p', { class: 'sub', text: 'Results of the offline bake that turned Natural Earth data into 184,320 tiles. The overlay is now on: hatching marks open ocean, gold outlines mark island-rule tiles, red outlines mark tiles forced to land for a settlement.' }),
+    el('h3', { text: 'Island rule' }),
+    el('p', { text: `${R.islandTiles.toLocaleString('en')} small-island tiles were kept as land that a 35% coverage test would have erased. ${islandNames} sits on one. ${forcedNames} needed their tiles forced to land (coastal and island sites under 35% coverage).` }),
+    el('h3', { text: 'Open ocean' }),
+    el('p', { text: `Water at least ${R.openOceanKm} km from any land, measured on the globe, counts as open ocean. The 3-tile rule first proposed would have made ${R.v1ThreeTileRuleMedOpen[0]} of ${R.v1ThreeTileRuleMedOpen[1]} Mediterranean tiles open ocean, so the brief now uses the distance rule.` }),
+    seaTable,
+    el('h3', { text: 'Tile width and movement' }),
+    el('p', { text: 'Tiles shrink east–west toward the poles. East–west moves cost base × tile width, so a northern army covers the same real distance per turn as a tropical one.' }),
+    wTable,
+    el('h3', { text: 'Settlement spacing' }),
+    el('p', { class: R.spacingViolations.length ? 'warn' : 'pass', text: R.spacingViolations.length ? 'Settlements closer than 2 tiles: ' + R.spacingViolations.map(p => p.join('–')).join(', ') : `All ${D.settlements.length} anchor settlements are at least 2 tiles apart.` }),
+    el('h3', { text: 'What this prototype is not' }),
+    el('p', { text: 'Terrain here is approximated from Natural Earth physical-region polygons and latitude bands. Phase 1 replaces it with NOAA ETOPO elevation and Köppen-Geiger climate, and renders with PixiJS. All settlement data is model knowledge awaiting verification.' }),
+    el('p', { class: 'sub', text: 'Geographic data: Natural Earth (public domain).' })
+  ], 'checks');
+}
+
+function openLegend() {
+  const items = TN.map(t => el('span', { style: `--c: rgb(${COL[t].join(',')})`, text: LABEL[t] }));
+  const marks = el('dl', { class: 'facts' },
+    el('dt', { text: 'Dot colour' }), el('dd', { text: 'Owner in 1000 CE' }),
+    el('dt', { text: 'White centre' }), el('dd', { text: 'Faction capital' }),
+    el('dt', { text: 'Gold ring' }), el('dd', { text: 'Great City (long-campaign goal)' }),
+    el('dt', { text: 'Blue lines' }), el('dd', { text: 'Major rivers' }));
+  openPanel([el('h2', { text: 'Legend' }), el('div', { class: 'legend' }, ...items), el('h3', { text: 'Markers' }), marks,
+    el('h3', { text: 'Controls' }), el('p', { text: 'Drag or W A S D to pan; the map wraps around the Pacific. Mouse wheel or + and − to zoom. Click a settlement for its data and provenance. E ends the turn; Esc closes this panel.' })], 'legend');
+}
+
+function openNewGame() {
+  const seed = el('input', { type: 'number', min: '0', max: '4294967295', value: String(game.seed) });
+  const pacing = el('select', {}, el('option', { value: '1', text: '1 turn per year (500 turns, default)' }), el('option', { value: '2', text: '2 turns per year: Summer and Winter (1,000 turns)' }));
+  pacing.value = String(game.pacing);
+  const start = el('button', { class: 'btn primary', text: 'Start new game' });
+  start.onclick = () => { game = newGame(Number(seed.value) >>> 0, Number(pacing.value)); refreshClock(); closePanel(); toast(`New game · seed ${game.seed}`); };
+  openPanel([el('h2', { text: 'New game' }), el('p', { class: 'sub', text: 'The seed fixes every random roll. Two games with the same seed and the same moves stay identical, turn for turn.' }),
+    el('label', { text: 'Seed' }), seed, el('label', { text: 'Pacing' }), pacing, el('div', { class: 'row' }, start)], 'new');
+}
+
+function endTurn() {
+  const res = processTurn(game, [{ type: 'EndTurn' }]);
+  game = res.state; refreshClock();
+  const ev = res.events[0];
+  toast(`${yearOf(game)} CE${seasonOf(game) ? ', ' + seasonOf(game) : ''} begins · harvest ${HARVEST[ev.idx].toLowerCase()} (roll ${ev.roll})`);
+}
+$('endTurn').onclick = endTurn;
+$('btnNew').onclick = openNewGame;
+$('btnChecks').onclick = () => panel.hidden || panel.dataset.mode !== 'checks' ? openChecks() : closePanel();
+$('btnLegend').onclick = () => panel.hidden || panel.dataset.mode !== 'legend' ? openLegend() : closePanel();
+
+// ---------- saves: private db row when available, else this browser ----------
+let dbRef = null;
+(async () => {
+  try {
+    if (!window.claude || !window.claude.use) return;
+    const [db, user] = await Promise.all([window.claude.use('db'), window.claude.use('user')]);
+    const id = user && await user.id();
+    if (db && id) dbRef = db.collection('data/users/' + id).doc('save1');
+  } catch (e) { dbRef = null; }
+})();
+async function saveGame() {
+  const payload = { game: JSON.stringify(game), hash: stateHash(game) };
+  try {
+    if (dbRef) { await dbRef.set(payload); }
+    else localStorage.setItem('annoMundi.save1', JSON.stringify(payload));
+    toast(`Saved ${yearOf(game)} CE · state ${payload.hash}`);
+  } catch (e) { toast('Could not save: storage is unavailable in this view.'); }
+}
+async function loadGame() {
+  try {
+    let payload = null;
+    if (dbRef) { const snap = await dbRef.get(); payload = snap.exists ? snap.data() : null; }
+    else { const raw = localStorage.getItem('annoMundi.save1'); payload = raw ? JSON.parse(raw) : null; }
+    if (!payload) { toast('No save yet. Use Save first.'); return; }
+    const g = JSON.parse(payload.game);
+    if (g.saveVersion !== SAVE_VERSION) { toast('This save is from another version and cannot be loaded.'); return; }
+    const h = stateHash(g), rh = stateHash(replay(g));
+    game = g; refreshClock();
+    toast(h === payload.hash && h === rh ? `Loaded ${yearOf(game)} CE · state ${h} matches the save and a full replay` : `Loaded, but the state ${h} does not match the save (${payload.hash}) or replay (${rh})`);
+  } catch (e) { toast('Could not load: storage is unavailable in this view.'); }
+}
+$('btnSave').onclick = saveGame;
+$('btnLoad').onclick = loadGame;
+
+// ---------- boot ----------
+(async () => {
+  tiles = await gunzipB64(D.tiles); dist = await gunzipB64(D.dist);
+  resize(); cam.s = Math.max(minScale(), Math.min(4, W / 260)); cam.x = 395; cam.y = 92; clampCam();
+  prerender(); $('loading').remove(); refreshClock(); dirty = true; requestAnimationFrame(loop);
+  window.addEventListener('resize', resize);
+  if (document.fonts) document.fonts.ready.then(() => { dirty = true; });
+})();
+})();
+</script>
+</body>
+</html>

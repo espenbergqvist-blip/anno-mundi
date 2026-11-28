@@ -1,0 +1,295 @@
+# Anno Mundi — Data specification
+
+Status: Phase 0 draft for owner approval · 28 November 2026
+
+All game content lives in `/data` as JSON. Every file is checked by a Zod schema when you run `npm run validate-data`, and the build fails if any check fails. This document explains each kind of record in plain English and shows one example. Numbers follow the integer units in `ARCHITECTURE.md` §6: percentages in basis points (37.5% = 3750), multipliers in hundredths (×1.7 = 170).
+
+---
+
+## Shared building blocks
+
+**IDs** are lowercase slugs (`a–z`, `0–9`, `_`), unique within their kind and never renamed once used, because saves refer to them. Display names come from the record or from `locales/en.json`.
+
+**Provenance** appears on every historical record and on key fields:
+
+```json
+{ "status": "estimated", "sourceIds": [], "note": "model knowledge — needs verification" }
+```
+
+- `status`: `documented` (a named source the agent actually opened, or one the owner supplied), `estimated` (reasoned; the reasoning goes in `note`), or `invented` (a game necessity such as a unit's attack value).
+- `sourceIds`: ids from `data/sources.json`. Required and non-empty when `status` is `documented`.
+- `note`: free text. Must contain `[U]` when the item is uncertain or contested; the provenance report collects these.
+
+**Localised names** are a list: `[{ "lang": "ar", "name": "al-Qāhira", "script": "Latn" }]`. `lang` is an ISO 639 code (639-3 where 639-1 has none, e.g. `ang` Old English, `orv` Old East Slavic); `script` is ISO 15924 and optional. A name in its original script (`"القاهرة"`, `"Arab"`) may sit beside its romanisation.
+
+---
+
+## 1. `data/balance.json` — every tunable number
+
+Each entry: a value and a `why`. Grouped by system.
+
+```json
+{
+  "economy.taxFactor.high": { "value": 140, "why": "Multiplier ×1.4 for High tax (brief 5.4)." },
+  "map.openOceanKm": { "value": 400, "why": "Spike showed 400 km keeps all enclosed seas coastal (brief §4)." },
+  "ai.budget.fullWorld.pathNodes": { "value": 120000, "why": "Calibrated to ~150 ms per faction; recalibrate in Phase 6b." }
+}
+```
+
+Rules: keys are dotted paths; values are integers or integer arrays; every change after Phase 2 is logged in `PROGRESS.md` (old value, new value, reason).
+
+## 2. `data/sources.json` — bibliography
+
+```json
+{
+  "id": "ncmh3",
+  "author": "Timothy Reuter (ed.)",
+  "title": "The New Cambridge Medieval History, Volume 3: c.900–c.1024",
+  "year": 1999,
+  "publisher": "Cambridge University Press",
+  "url": null,
+  "accessed": null,
+  "consultedBy": "owner"
+}
+```
+
+`consultedBy` is `owner` (the owner has it), `agent-web` (the agent opened `url` on `accessed` date), or `listed` (a recommended reference nobody has checked yet; cannot back a `documented` status).
+
+## 3. `data/factions/*.json` — factions
+
+```json
+{
+  "id": "fatimids",
+  "name": "Fatimid Caliphate",
+  "endonyms": [{ "lang": "ar", "name": "al-Khilāfa al-Fāṭimiyya", "script": "Latn" }],
+  "tier": "playable",
+  "culture": "arab_andalusi",
+  "religion": "shia_islam",
+  "religionSubtype": "ismaili",
+  "ruler1000": "al_hakim",
+  "capital": "cairo",
+  "heartland": ["cairo", "alexandria", "damascus"],
+  "rivals": ["byzantium", "abbasid_authority"],
+  "personality": "devout",
+  "successionLaw": null,
+  "lineage": "patrilineal",
+  "femaleRulersAllowed": false,
+  "startingTech": ["paper", "astrolabe_improvements"],
+  "emblem": "emblems/fatimids.svg",
+  "color": "#2e8f4f",
+  "religiousAuthority": "fatimid_imamate",
+  "provenance": { "status": "estimated", "sourceIds": [], "note": "model knowledge — needs verification" }
+}
+```
+
+- `tier`: `playable`, `ai_major`, or `religious_authority` (non-playable seat such as the Papacy). Independent polities are not factions; see settlements.
+- `successionLaw`: `null` means "use the culture's law"; set it to override for one faction (proposed change, see `PHASE0_REPORT.md`).
+- `lineage`: `patrilineal`, `matrilineal`, or `bilateral` (proposed change).
+- Validation: capital and heartland settlements exist and are owned by this faction in 1000; at least 2 settlements for playable factions; rivals exist.
+
+## 4. `data/cultures/*.json` — culture groups
+
+```json
+{
+  "id": "sahelian",
+  "name": "Sahelian West Africa",
+  "successionLaw": "seniority",
+  "comingOfAge": 16,
+  "castleName": { "default": "tata" },
+  "learningBuildingName": "House of Learning",
+  "hasHorses": true,
+  "hasCamels": true,
+  "hasElephants": false,
+  "deepWater": false,
+  "uniqueBuilding": "sahel_caravan_market",
+  "unitRoster": "roster_sahelian",
+  "namePools": { "male": ["…"], "female": ["…"] },
+  "provenance": { "status": "estimated", "sourceIds": [], "note": "[U] castle name is a placeholder pending research" }
+}
+```
+
+`successionLaw` is one of `primogeniture`, `seniority`, `designation`, `elective`. `deepWater` true for Norse, Polynesian and Indian Ocean monsoon cultures.
+
+## 5. `data/religions/*.json`
+
+```json
+{
+  "id": "buddhism",
+  "name": "Buddhism",
+  "subtypes": ["theravada", "mahayana", "vajrayana"],
+  "clericName": "monk",
+  "placeOfWorshipChain": "chain_buddhist_worship",
+  "authority": null,
+  "minorityOnly": false,
+  "toleranceFlags": [],
+  "description": "locale:religion.buddhism.desc",
+  "provenance": { "status": "estimated", "sourceIds": [], "note": "model knowledge — needs verification" }
+}
+```
+
+`authority` names a religious-authority faction id where one exists. `minorityOnly` is true for Judaism, Zoroastrianism and Jainism in v1. Labels such as "pagan" are rejected by a word-list check in the validator.
+
+## 6. `data/settlements/<region>.json` — settlements
+
+One file per world region, a list of records with the fields from brief §7.3:
+
+```json
+{
+  "id": "anuradhapura",
+  "name": "Anuradhapura",
+  "localNames": [{ "lang": "si", "name": "Anurādhapura", "script": "Latn" }],
+  "modernName": "Anuradhapura, Sri Lanka",
+  "lat": 8.31, "lon": 80.40,
+  "regionName": "Rajarata",
+  "type": "city", "tier": 3,
+  "gamePopulation": 2400,
+  "historicalPopulationEstimate": null,
+  "owner1000": "chola",
+  "localPolityName": null,
+  "culture": "south_asia",
+  "religionShares": { "buddhism": 8000, "hinduism": 2000 },
+  "startingBuildings": [["core_government", 2], ["walls", 2], ["buddhist_worship", 3]],
+  "resources": ["pearls", "grain"],
+  "isPort": false, "onRiver": false, "wallLevel": 2,
+  "isCapital": false, "heartlandOf": ["sinhalese"], "greatCity": false,
+  "foundedYear": null,
+  "provenance": { "status": "estimated", "sourceIds": [], "note": "model knowledge — needs verification" },
+  "fieldProvenance": {
+    "owner1000": { "status": "estimated", "sourceIds": [], "note": "[U] Chola conquest of the north usually dated c. 993; v1 brief listed it as Sinhalese" },
+    "gamePopulation": { "status": "invented", "sourceIds": [], "note": "game scale" },
+    "religionShares": { "status": "estimated", "sourceIds": [], "note": "[U] proportions are illustrative" },
+    "foundedYear": { "status": "estimated", "sourceIds": [], "note": "ancient foundation; null used" },
+    "localNames": { "status": "estimated", "sourceIds": [], "note": "model knowledge — needs verification" }
+  }
+}
+```
+
+Derived at bake time (not written by hand): `tile`, `regionType`, `landForced`.
+
+Validation: unique id; land tile after the island rule; at least 2 tiles (Chebyshev, with wrap) from every other settlement; owner exists or is `independent` with `localPolityName`; religion shares sum to exactly 10000; `fieldProvenance` present for `gamePopulation`, `owner1000`, `foundedYear`, `religionShares`, `localNames`; tier within the city or castle range.
+
+**Adding a settlement:** add a record to the right regional file → `npm run bake-regions` → `npm run validate-data` → check the bake report for spacing and forced tiles.
+
+## 7. `data/map/` — baked map and region inputs
+
+- `tiles.bin`, `tiles.meta.json`: produced by `npm run bake-map`; never edited by hand. Layout in `ARCHITECTURE.md` §10.
+- `region_polygons.geojson`: hand-drawn polygons for cultural-land, uninhabited and wilderness regions. Properties: `id`, `name`, `type` (`cultural` | `uninhabited` | `wilderness`), `peoples` (for cultural lands, the names of the peoples), `settledBy` (event id that can settle an uninhabited region), `provenance`.
+- `region_overrides.json`: corrections to the flood fill, as `{ "tile": [col, row], "region": "id" }` or `{ "tile": [col, row], "force": "land" | "water" }`.
+
+```json
+{ "id": "aotearoa", "name": "Aotearoa", "type": "uninhabited", "settledBy": "evt_polynesian_aotearoa",
+  "provenance": { "status": "estimated", "sourceIds": [], "note": "[U] settlement c. 1250–1300 per current dating" } }
+```
+
+## 8. `data/resources.json`
+
+```json
+{ "id": "silk", "name": "Silk", "baseValue": 40, "kind": "luxury", "mineable": false,
+  "provenance": { "status": "invented", "sourceIds": [], "note": "game value" } }
+```
+
+Enslaved people are not a resource. Historical slave trading may appear only as context text in events and encyclopedia entries.
+
+## 9. `data/units/*.json` — units and rosters
+
+```json
+{
+  "id": "nubian_archers",
+  "name": "Nubian Archers",
+  "culture": "nile_horn",
+  "era": "early",
+  "men": 120,
+  "attack": 4, "defence": 3, "armour": 1, "morale": 7,
+  "missile": 9, "charge": 0,
+  "upkeep": 60, "cost": 320, "turns": 1,
+  "tags": ["infantry", "missile"],
+  "recruitFrom": ["missile", 1],
+  "requiresTech": [],
+  "description": "locale:unit.nubian_archers.desc",
+  "provenance": { "status": "estimated", "sourceIds": [], "note": "reputation of Nubian archery is well attested; stats invented" }
+}
+```
+
+A roster file lists unit ids per culture and era. Validation: 10–16 units per culture group, every playable faction reaches at least 10 recruitable units, no cavalry tags for cultures with `hasHorses: false`, gunpowder tags only with a gunpowder tech requirement.
+
+## 10. `data/buildings/*.json` — building chains
+
+```json
+{
+  "id": "chain_markets",
+  "name": "Markets",
+  "levels": [
+    { "level": 1, "name": "Market Square", "minTier": 2, "cost": 400, "turns": 2,
+      "requires": { "culture": null, "religion": null, "tech": [] },
+      "effects": [{ "kind": "tradeBp", "value": 1000 }, { "kind": "taxBp", "value": 500 }] },
+    { "level": 2, "name": "Covered Market", "minTier": 3, "cost": 900, "turns": 3,
+      "requires": {}, "effects": [{ "kind": "tradeBp", "value": 2000 }] }
+  ],
+  "cityOnly": false, "castleOnly": false, "coastal": false,
+  "provenance": { "status": "invented", "sourceIds": [], "note": "game structure" }
+}
+```
+
+Effect kinds are a closed list in the schema (`taxBp`, `tradeBp`, `growthBp`, `orderBp`, `squalorBp`, `recruitSlots`, `wallLevel`, `agentRecruit`, `conversionBp`, `techDiffusionBp`, `supplyTurns`, …). Culture-specific names use `nameByCulture: { "arab_andalusi": "Madrasa" }`.
+
+## 11. `data/traits/*.json` — traits and retinue
+
+```json
+{
+  "id": "shrewd_administrator",
+  "name": "Shrewd Administrator",
+  "levels": [
+    { "level": 1, "label": "Careful Steward", "effects": { "administration": 1 } },
+    { "level": 2, "label": "Shrewd Administrator", "effects": { "administration": 2 } }
+  ],
+  "opposes": ["spendthrift"],
+  "triggers": [
+    { "when": "governorEndTurn", "if": "settlement.incomeGrowthBp >= 500", "chanceBp": 800, "gain": 1 }
+  ],
+  "description": "locale:trait.shrewd_administrator.desc",
+  "provenance": { "status": "invented", "sourceIds": [], "note": "original trait" }
+}
+```
+
+Trigger conditions use a small whitelisted expression language parsed at validation time, never `eval`. Retinue records are similar, with `slotKind` and `gainedBy` (event ids).
+
+## 12. `data/events/*.json` — historical events
+
+```json
+{
+  "id": "evt_black_death_onset",
+  "kind": "historical_force",
+  "window": { "fromYear": 1346, "toYear": 1360 },
+  "chanceBpPerYear": 4000,
+  "conditions": ["tradeRouteExists('black_sea')"],
+  "effects": [{ "kind": "startPlague", "origin": "kaffa", "severityBp": 3000, "years": 5 }],
+  "text": "locale:event.black_death_onset",
+  "provenance": { "status": "estimated", "sourceIds": [], "note": "onset 1346–47 in the Black Sea region; spread mechanics invented" },
+  "historyNotesAnchor": "#black-death"
+}
+```
+
+`kind`: `fixed`, `historical_force` or `diffusion`. Chances are per year and converted by pacing. Effects are a closed list.
+
+## 13. `data/tech/*.json` — technologies
+
+```json
+{
+  "id": "counterweight_trebuchet",
+  "name": "Counterweight trebuchet",
+  "originRegion": "eastern_mediterranean",
+  "startYear": 1150,
+  "unlocks": ["unit:siege_counterweight", "equipment:counterweight"],
+  "provenance": { "status": "estimated", "sourceIds": [], "note": "[U] origin and date debated" }
+}
+```
+
+Each faction's `startingTech` carries its own provenance in the faction file.
+
+## 14. `locales/en.json` — player-facing text
+
+Flat keys: `"unit.nubian_archers.desc": "…"`. No player-facing string appears in TypeScript. A validator checks that every `locale:` reference resolves and that no banned term appears outside an attributed quotation.
+
+## 15. Saves
+
+Defined in `ARCHITECTURE.md` §13. Validated by a Zod schema on load; failure shows "This save could not be read" plus the reason, never a crash.
