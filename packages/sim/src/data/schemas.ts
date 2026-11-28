@@ -177,6 +177,91 @@ export const NamesSchema = z
 export type Names = z.infer<typeof NamesSchema>;
 export const NamesFileSchema = z.array(NamesSchema);
 
+/** What a trait level or retinue member changes (closed list). */
+export const CharacterEffectsSchema = z
+  .object({
+    command: z.number().int().min(-5).max(5).optional(),
+    administration: z.number().int().min(-5).max(5).optional(),
+    piety: z.number().int().min(-5).max(5).optional(),
+    influence: z.number().int().min(-5).max(5).optional(),
+    renown: z.number().int().min(-5).max(5).optional(),
+    /** Years added to (or taken from) the natural lifespan. */
+    lifespan: z.number().int().min(-20).max(20).optional(),
+    /** As governor: public order in the governed settlement (bp). */
+    governorOrderBp: z.number().int().min(-2000).max(2000).optional(),
+    /** As governor: income of the governed settlement (bp of its income). */
+    governorIncomeBp: z.number().int().min(-2000).max(2000).optional(),
+    /** As general: army morale in battle (bp). */
+    moraleBp: z.number().int().min(-2000).max(2000).optional(),
+  })
+  .strict();
+export type CharacterEffects = z.infer<typeof CharacterEffectsSchema>;
+
+/** When a trigger is checked: once a year, as a governor (yearly), or after a battle. */
+export const TriggerWhenSchema = z.enum(['yearly', 'governor', 'battle']);
+
+export const TraitSchema = z
+  .object({
+    id: IdSchema,
+    category: z.enum(['governance', 'military', 'faith', 'personal', 'health']),
+    levels: z
+      .array(
+        z
+          .object({
+            level: z.number().int().min(1).max(3),
+            label: z.string().min(1),
+            effects: CharacterEffectsSchema,
+          })
+          .strict(),
+      )
+      .min(1)
+      .max(3),
+    opposes: z.array(IdSchema),
+    triggers: z
+      .array(
+        z
+          .object({
+            when: TriggerWhenSchema,
+            /** A condition in the trigger language (characters/conditions.ts). */
+            if: z.string().min(1),
+            chanceBp: z.number().int().min(1).max(10000),
+            gain: z.union([z.literal(1), z.literal(-1)]),
+          })
+          .strict(),
+      )
+      .min(1),
+    /** Locale key of the description. */
+    description: z.string().regex(/^locale:trait\.[a-z0-9_]+\.desc$/),
+    provenance: ProvenanceSchema,
+  })
+  .strict();
+export type Trait = z.infer<typeof TraitSchema>;
+export const TraitFileSchema = z.array(TraitSchema);
+
+export const RetinueSchema = z
+  .object({
+    id: IdSchema,
+    name: z.string().min(1),
+    slotKind: z.enum(['household', 'counsel', 'military', 'faith', 'health']),
+    effects: CharacterEffectsSchema,
+    gainedBy: z
+      .array(
+        z
+          .object({
+            when: TriggerWhenSchema,
+            if: z.string().min(1),
+            chanceBp: z.number().int().min(1).max(10000),
+          })
+          .strict(),
+      )
+      .min(1),
+    description: z.string().regex(/^locale:retinue\.[a-z0-9_]+\.desc$/),
+    provenance: ProvenanceSchema,
+  })
+  .strict();
+export type Retinue = z.infer<typeof RetinueSchema>;
+export const RetinueFileSchema = z.array(RetinueSchema);
+
 export const BalanceEntrySchema = z
   .object({
     value: z.union([z.number().int(), z.array(z.number().int())]),

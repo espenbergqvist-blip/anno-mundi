@@ -9,6 +9,7 @@ import type { ArmyState, FactionState, PlayerSlot, SettlementState } from '../st
 import { nextInt, rollBp, type RngState } from '../rng.ts';
 import { sortedIds } from '../util/sortedIds.ts';
 import type { Attributes, CharacterState, Court } from './state.ts';
+import { effectiveLifespan, runTriggers, type TraitEvent } from './traits.ts';
 
 export type SuccessionLaw = 'primogeniture' | 'seniority' | 'designation' | 'elective';
 
@@ -645,16 +646,16 @@ export function yearlyLife(
   life: LifeState,
   year: number,
   rngIn: RngState,
-): { events: LifeEvent[]; rng: RngState } {
+): { events: (LifeEvent | TraitEvent)[]; rng: RngState } {
   let rng = rngIn;
-  const events: LifeEvent[] = [];
+  const events: (LifeEvent | TraitEvent)[] = [];
   const r = world.characterRules;
   const ids = () => sortedIds(life.characters);
 
   // 1. Natural deaths.
   for (const id of ids()) {
     const c = life.characters[id]!;
-    if (!isAlive(c) || ageOf(c, year) < c.lifespan) continue;
+    if (!isAlive(c) || ageOf(c, year) < effectiveLifespan(world, c)) continue;
     life.characters[id] = { ...c, deathYear: year };
     if (c.spouse && life.characters[c.spouse] && isAlive(life.characters[c.spouse]!))
       life.characters[c.spouse] = { ...life.characters[c.spouse]!, spouse: null };
@@ -729,6 +730,31 @@ export function yearlyLife(
       father: husband.id,
       mother: wife.id,
     });
+  }
+
+  // 3b. Yearly trait triggers and retinue offers for adults (brief §5.6).
+  const living = childrenIndex(life.characters);
+  for (const id of ids()) {
+    const c = life.characters[id]!;
+    if (!isAlive(c) || !life.factions[c.faction]) continue;
+    if (ageOf(c, year) < comingOfAge(world, c.faction)) continue;
+    const court = life.courts[c.faction];
+    const vars = {
+      age: ageOf(c, year),
+      female: c.female ? 1 : 0,
+      ruler: court?.ruler === id ? 1 : 0,
+      heir: court?.heir === id ? 1 : 0,
+      married: c.spouse ? 1 : 0,
+      children: (living.get(id) ?? []).filter(isAlive).length,
+      atWar: life.wars.some((w) => w.split('|').includes(c.faction)) ? 1 : 0,
+      settlements: sortedIds(life.settlements).filter(
+        (sid) => life.settlements[sid]!.owner === c.faction,
+      ).length,
+    };
+    const res = runTriggers(world, c, 'yearly', vars, rng);
+    rng = res.rng;
+    life.characters[id] = res.character;
+    events.push(...res.events);
   }
 
   // 4. Successions, and families for factions that have none.

@@ -6,6 +6,8 @@ import {
   BuildingFileSchema,
   CharacterFileSchema,
   NamesFileSchema,
+  RetinueFileSchema,
+  TraitFileSchema,
   CultureFileSchema,
   FactionFileSchema,
   ReligionFileSchema,
@@ -20,6 +22,8 @@ import {
   type BuildingChain,
   type CharacterRecord,
   type Names,
+  type Retinue,
+  type Trait,
   type Culture,
   type Faction,
   type Religion,
@@ -74,6 +78,8 @@ export interface GameData {
   scenarios: Scenario[];
   characters: CharacterRecord[];
   names: Names[];
+  traits: Trait[];
+  retinue: Retinue[];
 }
 
 export function loadData(): GameData {
@@ -107,6 +113,8 @@ export function loadData(): GameData {
       parseFile(f, CharacterFileSchema),
     ),
     names: jsonFilesIn(join(DATA, 'names')).flatMap((f) => parseFile(f, NamesFileSchema)),
+    traits: parseFile(join(DATA, 'traits', 'traits.json'), TraitFileSchema),
+    retinue: parseFile(join(DATA, 'traits', 'retinue.json'), RetinueFileSchema),
   };
 }
 

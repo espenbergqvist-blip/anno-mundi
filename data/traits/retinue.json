@@ -1,0 +1,320 @@
+[
+  {
+    "id": "scribe",
+    "name": "Court Scribe",
+    "slotKind": "counsel",
+    "effects": {
+      "administration": 1
+    },
+    "gainedBy": [
+      {
+        "when": "yearly",
+        "if": "administration >= 5",
+        "chanceBp": 300
+      }
+    ],
+    "description": "locale:retinue.scribe.desc",
+    "provenance": {
+      "status": "invented",
+      "sourceIds": [],
+      "note": "original retinue member written for this game"
+    }
+  },
+  {
+    "id": "chancellor",
+    "name": "Seasoned Chancellor",
+    "slotKind": "counsel",
+    "effects": {
+      "administration": 1,
+      "influence": 1
+    },
+    "gainedBy": [
+      {
+        "when": "yearly",
+        "if": "ruler == 1",
+        "chanceBp": 300
+      }
+    ],
+    "description": "locale:retinue.chancellor.desc",
+    "provenance": {
+      "status": "invented",
+      "sourceIds": [],
+      "note": "original retinue member written for this game"
+    }
+  },
+  {
+    "id": "physician",
+    "name": "Court Physician",
+    "slotKind": "health",
+    "effects": {
+      "lifespan": 4
+    },
+    "gainedBy": [
+      {
+        "when": "yearly",
+        "if": "age >= 40",
+        "chanceBp": 200
+      }
+    ],
+    "description": "locale:retinue.physician.desc",
+    "provenance": {
+      "status": "invented",
+      "sourceIds": [],
+      "note": "original retinue member written for this game"
+    }
+  },
+  {
+    "id": "astrologer",
+    "name": "Court Astrologer",
+    "slotKind": "counsel",
+    "effects": {
+      "influence": 1,
+      "piety": -1
+    },
+    "gainedBy": [
+      {
+        "when": "yearly",
+        "if": "ruler == 1",
+        "chanceBp": 200
+      }
+    ],
+    "description": "locale:retinue.astrologer.desc",
+    "provenance": {
+      "status": "invented",
+      "sourceIds": [],
+      "note": "original retinue member written for this game"
+    }
+  },
+  {
+    "id": "spiritual_adviser",
+    "name": "Spiritual Adviser",
+    "slotKind": "faith",
+    "effects": {
+      "piety": 1
+    },
+    "gainedBy": [
+      {
+        "when": "yearly",
+        "if": "piety >= 6",
+        "chanceBp": 300
+      }
+    ],
+    "description": "locale:retinue.spiritual_adviser.desc",
+    "provenance": {
+      "status": "invented",
+      "sourceIds": [],
+      "note": "original retinue member written for this game"
+    }
+  },
+  {
+    "id": "veteran_sergeant",
+    "name": "Veteran Sergeant",
+    "slotKind": "military",
+    "effects": {
+      "command": 1
+    },
+    "gainedBy": [
+      {
+        "when": "battle",
+        "if": "battle.won == 1",
+        "chanceBp": 1500
+      }
+    ],
+    "description": "locale:retinue.veteran_sergeant.desc",
+    "provenance": {
+      "status": "invented",
+      "sourceIds": [],
+      "note": "original retinue member written for this game"
+    }
+  },
+  {
+    "id": "standard_bearer",
+    "name": "Standard-Bearer",
+    "slotKind": "military",
+    "effects": {
+      "moraleBp": 300
+    },
+    "gainedBy": [
+      {
+        "when": "battle",
+        "if": "battle.won == 1 && battle.decisive == 1",
+        "chanceBp": 1000
+      }
+    ],
+    "description": "locale:retinue.standard_bearer.desc",
+    "provenance": {
+      "status": "invented",
+      "sourceIds": [],
+      "note": "original retinue member written for this game"
+    }
+  },
+  {
+    "id": "master_of_engines",
+    "name": "Master of Engines",
+    "slotKind": "military",
+    "effects": {
+      "command": 1
+    },
+    "gainedBy": [
+      {
+        "when": "battle",
+        "if": "battle.siege == 1",
+        "chanceBp": 1500
+      }
+    ],
+    "description": "locale:retinue.master_of_engines.desc",
+    "provenance": {
+      "status": "invented",
+      "sourceIds": [],
+      "note": "original retinue member written for this game"
+    }
+  },
+  {
+    "id": "master_of_horse",
+    "name": "Master of Horse",
+    "slotKind": "military",
+    "effects": {
+      "command": 1
+    },
+    "gainedBy": [
+      {
+        "when": "battle",
+        "if": "battle.cavalryPct >= 40",
+        "chanceBp": 1000
+      }
+    ],
+    "description": "locale:retinue.master_of_horse.desc",
+    "provenance": {
+      "status": "invented",
+      "sourceIds": [],
+      "note": "original retinue member written for this game"
+    }
+  },
+  {
+    "id": "sea_pilot",
+    "name": "Sea Pilot",
+    "slotKind": "military",
+    "effects": {
+      "command": 1
+    },
+    "gainedBy": [
+      {
+        "when": "battle",
+        "if": "battle.sea == 1",
+        "chanceBp": 2000
+      }
+    ],
+    "description": "locale:retinue.sea_pilot.desc",
+    "provenance": {
+      "status": "invented",
+      "sourceIds": [],
+      "note": "original retinue member written for this game"
+    }
+  },
+  {
+    "id": "court_poet",
+    "name": "Court Poet",
+    "slotKind": "household",
+    "effects": {
+      "renown": 1,
+      "influence": 1
+    },
+    "gainedBy": [
+      {
+        "when": "yearly",
+        "if": "renown >= 2",
+        "chanceBp": 300
+      }
+    ],
+    "description": "locale:retinue.court_poet.desc",
+    "provenance": {
+      "status": "invented",
+      "sourceIds": [],
+      "note": "original retinue member written for this game"
+    }
+  },
+  {
+    "id": "seasoned_envoy",
+    "name": "Seasoned Envoy",
+    "slotKind": "counsel",
+    "effects": {
+      "influence": 2
+    },
+    "gainedBy": [
+      {
+        "when": "yearly",
+        "if": "influence >= 6",
+        "chanceBp": 200
+      }
+    ],
+    "description": "locale:retinue.seasoned_envoy.desc",
+    "provenance": {
+      "status": "invented",
+      "sourceIds": [],
+      "note": "original retinue member written for this game"
+    }
+  },
+  {
+    "id": "tax_clerk",
+    "name": "Tax Clerk",
+    "slotKind": "household",
+    "effects": {
+      "governorIncomeBp": 300
+    },
+    "gainedBy": [
+      {
+        "when": "governor",
+        "if": "governor.taxRate >= 1",
+        "chanceBp": 500
+      }
+    ],
+    "description": "locale:retinue.tax_clerk.desc",
+    "provenance": {
+      "status": "invented",
+      "sourceIds": [],
+      "note": "original retinue member written for this game"
+    }
+  },
+  {
+    "id": "master_builder",
+    "name": "Master Builder",
+    "slotKind": "household",
+    "effects": {
+      "governorOrderBp": 200
+    },
+    "gainedBy": [
+      {
+        "when": "governor",
+        "if": "governor.built >= 1",
+        "chanceBp": 1000
+      }
+    ],
+    "description": "locale:retinue.master_builder.desc",
+    "provenance": {
+      "status": "invented",
+      "sourceIds": [],
+      "note": "original retinue member written for this game"
+    }
+  },
+  {
+    "id": "bodyguard",
+    "name": "Loyal Bodyguard",
+    "slotKind": "military",
+    "effects": {
+      "lifespan": 2
+    },
+    "gainedBy": [
+      {
+        "when": "yearly",
+        "if": "ruler == 1 && atWar == 1",
+        "chanceBp": 400
+      }
+    ],
+    "description": "locale:retinue.bodyguard.desc",
+    "provenance": {
+      "status": "invented",
+      "sourceIds": [],
+      "note": "original retinue member written for this game"
+    }
+  }
+]

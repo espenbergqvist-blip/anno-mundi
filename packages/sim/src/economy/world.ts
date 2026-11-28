@@ -4,10 +4,26 @@ import type {
   Culture,
   Faction,
   Names,
+  Retinue,
   Settlement,
+  Trait,
   Unit,
 } from '../data/schemas.ts';
 import { DEFAULT_CHARACTER_RULES, type CharacterRules } from '../characters/rules.ts';
+import { parseCondition, type Cond } from '../characters/conditions.ts';
+
+/** A trait with its trigger conditions parsed once. */
+export interface CompiledTrait extends Trait {
+  compiled: {
+    when: Trait['triggers'][number]['when'];
+    cond: Cond;
+    chanceBp: number;
+    gain: 1 | -1;
+  }[];
+}
+export interface CompiledRetinue extends Retinue {
+  compiled: { when: Retinue['gainedBy'][number]['when']; cond: Cond; chanceBp: number }[];
+}
 import type { BattleRules } from '../battle/resolver.ts';
 import type { SiegeRules } from '../military/combat.ts';
 import type { WarRules } from '../military/war.ts';
@@ -84,6 +100,8 @@ export interface World {
   /** Given names per culture group. */
   names: Readonly<Record<string, { male: readonly string[]; female: readonly string[] }>>;
   characterRules: CharacterRules;
+  traits: Readonly<Record<string, CompiledTrait>>;
+  retinue: Readonly<Record<string, CompiledRetinue>>;
 }
 
 export interface ArmyRules {
@@ -121,6 +139,8 @@ export interface WorldInput {
   startingCharacters?: readonly CharacterRecord[];
   names?: readonly Names[];
   characterRules?: CharacterRules;
+  traits?: readonly Trait[];
+  retinue?: readonly Retinue[];
 }
 
 /** Defaults matching balance.json, for worlds built without battle or siege rules (economy-only tests). */
@@ -284,5 +304,26 @@ export function buildWorld(input: WorldInput): World {
       return out;
     })(),
     characterRules: input.characterRules ?? DEFAULT_CHARACTER_RULES,
+    traits: byId(
+      (input.traits ?? []).map((t) => ({
+        ...t,
+        compiled: t.triggers.map((g) => ({
+          when: g.when,
+          cond: parseCondition(g.if),
+          chanceBp: g.chanceBp,
+          gain: g.gain,
+        })),
+      })),
+    ),
+    retinue: byId(
+      (input.retinue ?? []).map((r) => ({
+        ...r,
+        compiled: r.gainedBy.map((g) => ({
+          when: g.when,
+          cond: parseCondition(g.if),
+          chanceBp: g.chanceBp,
+        })),
+      })),
+    ),
   };
 }

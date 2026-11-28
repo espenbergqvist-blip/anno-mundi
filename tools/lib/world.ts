@@ -78,6 +78,8 @@ export function loadWorld(scenarioId = 'regional_slice'): { world: World; data: 
     startingCharacters: data.characters,
     names: data.names,
     characterRules: characterRulesFrom(data.balance),
+    traits: data.traits,
+    retinue: data.retinue,
   });
   return { world, data };
 }

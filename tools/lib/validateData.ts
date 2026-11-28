@@ -1,5 +1,6 @@
 import { readdirSync, readFileSync, statSync } from 'node:fs';
 import { join, relative } from 'node:path';
+import { parseCondition } from '@anno/sim';
 import { loadBakedMap } from './bakedMap.ts';
 import { DATA, DataError, ROOT, balList, loadData, type GameData } from './loadData.ts';
 import { runMapChecks } from './mapChecks.ts';
@@ -262,6 +263,44 @@ export function crossReferenceProblems(data: GameData): string[] {
   }
   for (const [f, n] of rulers)
     if (n > 1) problems.push(`faction ${f}: ${n} rulers in the character data`);
+  // Traits and retinue: conditions parse, opposing traits exist, descriptions are in the locale file.
+  const locale = JSON.parse(readFileSync(join(ROOT, 'locales', 'en.json'), 'utf8')) as Record<
+    string,
+    string
+  >;
+  dupes(
+    data.traits.map((t) => t.id),
+    'trait',
+  );
+  dupes(
+    data.retinue.map((r) => r.id),
+    'retinue',
+  );
+  const traitIds = new Set(data.traits.map((t) => t.id));
+  const conds: [string, string][] = [
+    ...data.traits.flatMap((t) =>
+      t.triggers.map((g) => [`trait ${t.id}`, g.if] as [string, string]),
+    ),
+    ...data.retinue.flatMap((r) =>
+      r.gainedBy.map((g) => [`retinue ${r.id}`, g.if] as [string, string]),
+    ),
+  ];
+  for (const [where, src] of conds) {
+    try {
+      parseCondition(src);
+    } catch (e) {
+      problems.push(`${where}: ${(e as Error).message}`);
+    }
+  }
+  for (const t of data.traits) {
+    for (const o of t.opposes)
+      if (!traitIds.has(o)) problems.push(`trait ${t.id}: opposes unknown trait "${o}"`);
+    t.levels.forEach((l, i) => {
+      if (l.level !== i + 1) problems.push(`trait ${t.id}: levels must be numbered 1, 2, 3`);
+    });
+  }
+  for (const key of [...data.traits, ...data.retinue].map((x) => x.description.slice(7)))
+    if (!locale[key]) problems.push(`locales/en.json: missing "${key}"`);
   const nameCultures = new Set(data.names.map((n) => n.culture));
   for (const sc of data.scenarios) {
     const owners = new Set(

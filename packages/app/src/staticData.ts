@@ -7,6 +7,8 @@ import {
   BuildingFileSchema,
   CharacterFileSchema,
   NamesFileSchema,
+  RetinueFileSchema,
+  TraitFileSchema,
   CultureFileSchema,
   FactionFileSchema,
   MapMetaSchema,
@@ -32,6 +34,8 @@ import metaJson from '../../../data/map/tiles.meta.json';
 import regionsJson from '../../../data/map/regions.json';
 import resourcesJson from '../../../data/resources.json';
 import scenarioJson from '../../../data/scenarios/regional_slice.json';
+import traitsJson from '../../../data/traits/traits.json';
+import retinueJson from '../../../data/traits/retinue.json';
 
 type Glob = Record<string, unknown>;
 const glob = {
@@ -83,6 +87,8 @@ export const startingCharacters = byId(
   files(glob.characters).flatMap((f) => CharacterFileSchema.parse(f)),
 );
 export const names = files(glob.names).flatMap((f) => NamesFileSchema.parse(f));
+export const traits = TraitFileSchema.parse(traitsJson);
+export const retinue = RetinueFileSchema.parse(retinueJson);
 export const resources = ResourceFileSchema.parse(resourcesJson);
 export const scenario = ScenarioSchema.parse(scenarioJson);
 export const balance = BalanceSchema.parse(balanceJson);
@@ -152,5 +158,7 @@ export function buildGameWorld(map: WorldMap | null = null): World {
     startingCharacters,
     names,
     characterRules: characterRulesFrom(balance),
+    traits,
+    retinue,
   });
 }

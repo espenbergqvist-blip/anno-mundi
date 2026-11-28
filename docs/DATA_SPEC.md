@@ -333,3 +333,12 @@ Defined in `ARCHITECTURE.md` §13. Validated by a Zod schema on load; failure sh
 - At game start each person gets a rolled lifespan. A faction with no records gets a generated family. A dynasty with fewer than `character.minStartingHeirs` possible heirs gets generated adult cousins.
 
 `data/names/*.json` — given names per culture group (`culture`, `male`, `female`; at least 5 each), used for people born or generated in play. Validation: every culture of a faction in a scenario has a list.
+
+`data/traits/traits.json` and `data/traits/retinue.json` follow §11, with these Phase 4 details:
+
+- **Trait effects** are a closed list: `command`, `administration`, `piety`, `influence`, `renown` (attribute points), `lifespan` (years), `governorOrderBp`, `governorIncomeBp` and `moraleBp`.
+- **Trigger moments** (`when`): `yearly`, `governor` (yearly, for a settlement's governor) and `battle` (after a battle, for its general).
+- **Conditions** use the whitelisted language in `packages/sim/src/characters/conditions.ts`, whose variable list is the only vocabulary. `validate-data` parses every condition.
+- **Opposites:** gaining a trait first removes a level of an opposing trait.
+- **Retinue:** at most one new retinue member per check, and at most 8 in all.
+- **Text:** descriptions are locale keys (`trait.<id>.desc`, `retinue.<id>.desc`) in `locales/en.json`.
