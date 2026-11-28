@@ -7,6 +7,11 @@ import {
   validateArmyCommand,
   type ArmyCommand,
 } from './military/armyCommands.ts';
+import {
+  COMBAT_COMMAND_SCHEMAS,
+  validateCombatCommand,
+  type CombatCommand,
+} from './military/combat.ts';
 import type { GameState } from './state.ts';
 
 const Id = z.string().min(1);
@@ -51,6 +56,7 @@ export const CommandSchema = z.discriminatedUnion('type', [
   RecruitUnitSchema,
   CancelRecruitSchema,
   ...ARMY_COMMAND_SCHEMAS,
+  ...COMBAT_COMMAND_SCHEMAS,
 ]);
 export type Command = z.infer<typeof CommandSchema>;
 
@@ -62,10 +68,16 @@ export function validateCommand(world: World, state: GameState, cmd: Command): s
       : `unknown player ${cmd.playerId}`;
   }
   if (isArmyCommand(cmd)) return validateArmyCommand(world, state, cmd);
+  if (isCombatCommand(cmd)) return validateCombatCommand(world, state, cmd);
   return validateEconomyCommand(world, state, cmd as EconomyCommand);
 }
 
-type EconomyCommand = Exclude<Command, ArmyCommand | { type: 'EndTurn' }>;
+type EconomyCommand = Exclude<Command, ArmyCommand | CombatCommand | { type: 'EndTurn' }>;
+
+const COMBAT_TYPES: ReadonlySet<string> = new Set(['AttackArmy', 'AttackSettlement', 'Sally']);
+export function isCombatCommand(cmd: Command): cmd is CombatCommand {
+  return COMBAT_TYPES.has(cmd.type);
+}
 
 const ARMY_TYPES: ReadonlySet<string> = new Set([
   'FormArmy',
@@ -115,7 +127,7 @@ function validateEconomyCommand(
 export function applyCommand(
   world: World,
   state: GameState,
-  cmd: Exclude<Command, { type: 'EndTurn' }>,
+  cmd: Exclude<Command, { type: 'EndTurn' } | CombatCommand>,
 ): GameState {
   if (isArmyCommand(cmd)) return applyArmyCommand(world, state, cmd);
   return applyEconomyCommand(world, state, cmd as EconomyCommand);

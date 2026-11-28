@@ -1,6 +1,7 @@
 import { z } from 'zod';
 import { CommandSchema, type Command } from './commands.ts';
 import { hashState } from './hash.ts';
+import { sortedIds } from './util/sortedIds.ts';
 import type { World } from './economy/world.ts';
 import { newGame } from './newGame.ts';
 import { SAVE_VERSION, type GameState } from './state.ts';
@@ -72,6 +73,23 @@ export const GameStateSchema = z
           religion: z.record(z.string(), z.number().int().min(0)),
           order: z.number().int().min(0).max(20000),
           rioting: z.boolean(),
+          siege: z
+            .object({
+              armyId: z.string(),
+              by: z.string(),
+              suppliesLeft: z.number().int().min(0),
+              equipment: z.number().int().min(0),
+            })
+            .strict()
+            .nullable(),
+          conquest: z
+            .object({
+              turnsLeft: z.number().int().min(1),
+              totalTurns: z.number().int().min(1),
+              orderBp: z.number().int().min(0),
+            })
+            .strict()
+            .nullable(),
         })
         .strict(),
     ),
@@ -97,6 +115,9 @@ export const GameStateSchema = z
         .strict(),
     ),
     wars: z.array(z.string().regex(/^[a-z0-9_]+\|[a-z0-9_]+$/)),
+    sackMemory: z.array(
+      z.object({ culture: z.string(), by: z.string(), untilYear: z.number().int() }).strict(),
+    ),
   })
   .strict();
 
@@ -204,7 +225,7 @@ export const MIGRATIONS: Readonly<
     };
     return { ...save, saveVersion: 3, state: migrated, stateHash: hashState(migrated) };
   },
-  /** v3 → v4: armies arrive. No armies or wars existed before. */
+  /** v3 → v4: armies, sieges and conquest arrive. None existed before. */
   3: (save) => {
     const state = save['state'] as Json;
     const meta = state['meta'] as Json;
@@ -217,6 +238,13 @@ export const MIGRATIONS: Readonly<
       },
       armies: (state['armies'] as Json | undefined) ?? {},
       wars: (state['wars'] as string[] | undefined) ?? [],
+      sackMemory: (state['sackMemory'] as unknown[] | undefined) ?? [],
+      settlements: (() => {
+        const old = state['settlements'] as Record<string, Json>;
+        const out: Record<string, Json> = {};
+        for (const id of sortedIds(old)) out[id] = { siege: null, conquest: null, ...old[id] };
+        return out;
+      })(),
     };
     return { ...save, saveVersion: 4, state: migrated, stateHash: hashState(migrated) };
   },

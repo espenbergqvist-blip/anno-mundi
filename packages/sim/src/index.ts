@@ -21,3 +21,5 @@ export * from './military/movement.ts';
 export * from './military/path.ts';
 export * from './military/armyCommands.ts';
 export type * from './military/state.ts';
+export * from './battle/resolver.ts';
+export * from './battle/preview.ts';

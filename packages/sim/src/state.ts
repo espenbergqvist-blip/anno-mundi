@@ -41,4 +41,6 @@ export interface GameState {
   armies: Record<string, ArmyState>;
   /** Pairs at war, as "a|b" with a < b, sorted. */
   wars: string[];
+  /** Sacks remembered by the victims' culture group until a year (brief §5.9; used by diplomacy in Phase 5). */
+  sackMemory: { culture: string; by: string; untilYear: number }[];
 }

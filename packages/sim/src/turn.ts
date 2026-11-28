@@ -1,6 +1,13 @@
 import { dateOfTurn } from './calendar.ts';
 import { rollWinterSeverity } from './climate.ts';
-import { type Command, CommandSchema, applyCommand, validateCommand } from './commands.ts';
+import {
+  type Command,
+  CommandSchema,
+  applyCommand,
+  isCombatCommand,
+  validateCommand,
+} from './commands.ts';
+import { applyCombatCommand, resolveSieges } from './military/combat.ts';
 import {
   garrisonUpkeepYear,
   grownPopulation,
@@ -54,7 +61,11 @@ export function applyCommands(
       continue;
     }
     if (cmd.type === 'EndTurn') ended.add(cmd.playerId);
-    else s = applyCommand(world, s, cmd);
+    else if (isCombatCommand(cmd)) {
+      const r = applyCombatCommand(world, world.siege, s, cmd);
+      s = r.state;
+      events.push(...r.events);
+    } else s = applyCommand(world, s, cmd);
   }
   return { state: s, events, ended };
 }
@@ -333,6 +344,19 @@ export function resolveTurn(world: World, state: GameState, rngIn: RngState): Tu
       if (units.length) armies[aid] = { ...a, units };
       else delete armies[aid];
     }
+  }
+  // Sieges: lift abandoned ones, build equipment, starve garrisons out of supplies (brief §5.9).
+  {
+    const sieged = resolveSieges(world, world.siege, { ...state, settlements, armies });
+    for (const sid of sortedIds(sieged.state.settlements))
+      settlements[sid] = sieged.state.settlements[sid]!;
+    events.push(...sieged.events);
+  }
+  // Conquest unrest fades.
+  for (const id of ids) {
+    const c = settlements[id]!.conquest;
+    if (c)
+      settlements[id]!.conquest = c.turnsLeft > 1 ? { ...c, turnsLeft: c.turnsLeft - 1 } : null;
   }
   // Movement is restored for the next turn.
   for (const aid of sortedIds(armies))

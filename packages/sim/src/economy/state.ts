@@ -40,6 +40,10 @@ export interface SettlementState {
   order: number;
   /** True for the turn after a riot: no income and no construction. */
   rioting: boolean;
+  /** Active siege by another faction's army (brief §5.9). */
+  siege: { armyId: string; by: string; suppliesLeft: number; equipment: number } | null;
+  /** Recent conquest: an order penalty fading over totalTurns (brief §5.9 Occupy/Sack). */
+  conquest: { turnsLeft: number; totalTurns: number; orderBp: number } | null;
 }
 
 export interface FactionState {

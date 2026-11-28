@@ -196,6 +196,7 @@ export interface OrderBreakdown {
   tax: number;
   culture: number;
   bankruptcy: number;
+  conquest: number;
   /** Clamped to 0–20000 basis points (0–200%). */
   total: number;
 }
@@ -230,8 +231,22 @@ export function orderBreakdown(
     if (staticS && staticS.culture !== owner.culture) culture = r.cultureDifferenceBp;
     if (factions[owner.id]?.bankrupt) bankruptcy = r.bankruptcyOrderBp;
   }
+  const conquest = st.conquest
+    ? Math.trunc(
+        (st.conquest.orderBp * st.conquest.turnsLeft) / Math.max(1, st.conquest.totalTurns),
+      )
+    : 0;
   const raw =
-    r.orderBaseBp + garrison + buildings + faith + tax - squalor - distance - culture - bankruptcy;
+    r.orderBaseBp +
+    garrison +
+    buildings +
+    faith +
+    tax -
+    squalor -
+    distance -
+    culture -
+    bankruptcy -
+    conquest;
   return {
     base: r.orderBaseBp,
     garrison,
@@ -242,6 +257,7 @@ export function orderBreakdown(
     tax,
     culture,
     bankruptcy,
+    conquest,
     total: Math.max(0, Math.min(20000, raw)),
   };
 }

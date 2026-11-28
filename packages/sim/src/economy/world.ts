@@ -1,4 +1,6 @@
 import type { BuildingChain, Culture, Faction, Settlement, Unit } from '../data/schemas.ts';
+import type { BattleRules } from '../battle/resolver.ts';
+import type { SiegeRules } from '../military/combat.ts';
 
 /** Map layers the rules need (from the baked map). Index = row × cols + col. */
 export interface WorldMap {
@@ -60,6 +62,8 @@ export interface World {
   settlementTile: Readonly<Record<string, number>>;
   /** Balance numbers for armies (brief §5.8). */
   army: ArmyRules;
+  battle: BattleRules;
+  siege: SiegeRules;
 }
 
 export interface ArmyRules {
@@ -89,7 +93,42 @@ export interface WorldInput {
   /** Settlement id → [col, row] (from tiles.meta.json). */
   settlementTiles?: Readonly<Record<string, readonly [number, number]>>;
   army?: ArmyRules;
+  battle?: BattleRules;
+  siege?: SiegeRules;
 }
+
+/** Defaults matching balance.json, for worlds built without battle or siege rules (economy-only tests). */
+export const DEFAULT_BATTLE_RULES: BattleRules = {
+  maxRounds: 12,
+  meleeDivisor: 8,
+  missileDivisor: 20,
+  chargeDivisor: 10,
+  randomPct: [80, 120],
+  matchupPct: [150, 150, 120, 70],
+  flankCapPct: 25,
+  forestCoverPct: 30,
+  riverAttackPct: 80,
+  stancePct: [115, 110, 100, 100, 90, 85, 90, 100],
+  routBasePct: 10,
+  pursuitPct: 10,
+  mountedDamagePct: 450,
+  mountedToughnessPct: 300,
+};
+export const DEFAULT_SIEGE_RULES: SiegeRules = {
+  wallPct: [100, 120, 140, 170, 200, 220],
+  wallFloorPct: 110,
+  equipmentPctPerPoint: 10,
+  equipmentPerTurn: [1, 2],
+  supplyYears: 2,
+  starvationBp: 1000,
+  occupyOrderBp: 1500,
+  sackOrderBp: 4000,
+  conquestYears: 5,
+  sackCoinPerPopMilli: 400,
+  sackPopulationBp: 2000,
+  sackMemoryYears: 20,
+  experiencePerWin: 1,
+};
 
 /** Defaults used by economy-only tests that build a world without army rules. */
 export const DEFAULT_ARMY_RULES: ArmyRules = {
@@ -189,5 +228,7 @@ export function buildWorld(input: WorldInput): World {
       return out;
     })(),
     army: input.army ?? DEFAULT_ARMY_RULES,
+    battle: input.battle ?? DEFAULT_BATTLE_RULES,
+    siege: input.siege ?? DEFAULT_SIEGE_RULES,
   };
 }

@@ -1,4 +1,5 @@
 import type { Season } from './calendar.ts';
+import type { CombatEvent } from './military/combat.ts';
 
 export type GameEvent =
   | { type: 'TurnStarted'; turn: number; year: number; season: Season; winterSeverity: number }
@@ -9,4 +10,5 @@ export type GameEvent =
   | { type: 'Bankruptcy'; factionId: string; desertedUnit: string | null }
   | { type: 'BuildingCompleted'; settlementId: string; owner: string; chain: string; level: number }
   | { type: 'TierUp'; settlementId: string; owner: string; tier: number }
-  | { type: 'UnitRecruited'; settlementId: string; owner: string; unit: string };
+  | { type: 'UnitRecruited'; settlementId: string; owner: string; unit: string }
+  | CombatEvent;

@@ -207,10 +207,8 @@ export function testMap(): WorldMap {
   flags[202 * MAP_COLS + 105] = (flags[202 * MAP_COLS + 105] ?? 0) | FLAG.riverEast;
   terrain[205 * MAP_COLS + 125] = TERRAIN_ID.lake;
   for (let r = 40; r <= 60; r++) for (let c = 0; c < MAP_COLS; c++) snowTier[r * MAP_COLS + c] = 0;
-  const rowWidthPct = Array.from({ length: MAP_ROWS }, (_, r) => {
-    const lat = 72 - (r + 0.5) * 0.25;
-    return Math.max(25, Math.round(100 * Math.cos((lat * Math.PI) / 180)));
-  });
+  // The real baked table (no trigonometry in sim, even in tests).
+  const rowWidthPct = (read('map/tiles.meta.json') as { rowWidthPct: number[] }).rowWidthPct;
   const region = new Uint16Array(MAP_TILES);
   // Regions: aa owns cols 95–104, bb 105–114, cc 116–124, dd 126–135, rows 190–210.
   const spans: [number, number, number][] = [

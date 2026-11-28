@@ -183,6 +183,120 @@
     "value": 40000,
     "why": "Work-unit cap per AI faction per turn: pathfinding node expansions (brief §5.15, ARCHITECTURE §8). Calibrate in Phase 3."
   },
+  "battle.maxRounds": { "value": 12, "why": "Rounds per battle (brief §6)." },
+  "battle.meleeDivisor": {
+    "value": 8,
+    "why": "Melee kills = men × attack × modifiers ÷ (divisor × (defence + armour + 2)). 14 left 100% of mirrored battles undecided after 12 rounds; 8 gives decisive results in about 75% (Phase 3 tuning)."
+  },
+  "battle.missileDivisor": {
+    "value": 20,
+    "why": "Missile kills = men × missile ÷ (divisor × (2 × armour + 2)), before cover and stance (Phase 3 tuning)."
+  },
+  "battle.chargeDivisor": {
+    "value": 10,
+    "why": "First-contact charge kills = men × charge ÷ (divisor × (defence + armour + 2)); halved against spears (brief §6)."
+  },
+  "battle.mountedDamagePct": {
+    "value": 450,
+    "why": "Mounted units deal this percent of the damage their men would on foot (horse and rider together); tuned so equal-cost cavalry beats archers and unsupported heavy foot but loses to massed spears (Phase 3 tuning)."
+  },
+  "battle.mountedToughnessPct": {
+    "value": 300,
+    "why": "Casualties inflicted on mounted units are divided by this percent (a horse and rider are harder to bring down than a man on foot) (Phase 3 tuning)."
+  },
+  "battle.randomPct": {
+    "value": [80, 120],
+    "why": "Each unit's damage in a round is scaled by a random percent in this range."
+  },
+  "battle.matchupPct": {
+    "value": [150, 150, 120, 70],
+    "why": "Spear vs cavalry, cavalry vs missile, heavy vs light infantry, mounted units in jungle/marsh/mountains (brief §6)."
+  },
+  "battle.flankCapPct": {
+    "value": 25,
+    "why": "Maximum flanking bonus for the side with more mobile units in open terrain (brief §6)."
+  },
+  "battle.forestCoverPct": {
+    "value": 30,
+    "why": "Missile damage reduction in forest and jungle (brief §6)."
+  },
+  "battle.riverAttackPct": {
+    "value": 80,
+    "why": "Attacker damage when attacking across a river (defender bonus, brief §6). Applied in Phase 3 when the battle tile is across a river edge."
+  },
+  "battle.stancePct": {
+    "value": [115, 110, 100, 100, 90, 85, 90, 100],
+    "why": "Damage dealt and taken (percent) for Aggressive, Balanced, Defensive and Hold Position, as [dealt, taken] pairs."
+  },
+  "battle.routBasePct": {
+    "value": 10,
+    "why": "A unit routs when it has lost this percent of its men plus 3% per morale point (morale 10 → 40%). 20 made battles last all 12 rounds (Phase 3 tuning)."
+  },
+  "battle.pursuitPct": {
+    "value": 10,
+    "why": "The winner's mounted survivors kill this percent of their men among routing enemies (brief §6 pursuit)."
+  },
+  "battle.previewResolves": {
+    "value": 200,
+    "why": "Player battle preview: number of resolves with derived seeds (brief §6)."
+  },
+  "battle.aiResolves": {
+    "value": 16,
+    "why": "AI: at most this many resolves for close calls (brief §5.15)."
+  },
+  "battle.aiCloseCallBp": {
+    "value": [4000, 7500],
+    "why": "AI runs real resolves only when its analytic estimate is between these win chances (brief §5.15)."
+  },
+  "siege.wallPct": {
+    "value": [100, 120, 140, 170, 200, 220],
+    "why": "Defender wall multiplier by wall level 0–5: none, Palisade ×1.2, Timber ×1.4, Stone ×1.7, Large Stone ×2.0, Bastion ×2.2 (brief §5.9)."
+  },
+  "siege.wallFloorPct": {
+    "value": 110,
+    "why": "Siege equipment cannot lower the wall multiplier below ×1.1 (brief §5.9)."
+  },
+  "siege.equipmentPctPerPoint": {
+    "value": 10,
+    "why": "Each siege equipment point lowers the wall multiplier by this many hundredths (brief §5.9)."
+  },
+  "siege.equipmentPerTurn": {
+    "value": [1, 2],
+    "why": "Equipment points a besieging army builds per turn: 1, or 2 with 8+ units or any siege unit (brief §5.9: by army size and culture)."
+  },
+  "siege.supplyYears": {
+    "value": 2,
+    "why": "Base supplies last this many years, converted to turns by pacing (brief §5.9: base 4 turns-equivalent at 2 turns per year)."
+  },
+  "siege.starvationBp": {
+    "value": 1000,
+    "why": "Once supplies run out, the garrison loses this share of its men each turn (brief §5.9: 10%)."
+  },
+  "capture.occupyOrderBp": {
+    "value": 1500,
+    "why": "Order penalty after occupying a settlement, fading over the conquest period (brief §5.9: small)."
+  },
+  "capture.sackOrderBp": { "value": 4000, "why": "Order penalty after sacking (brief §5.9: big)." },
+  "capture.conquestYears": {
+    "value": 5,
+    "why": "Years over which the conquest order penalty fades."
+  },
+  "capture.sackCoinPerPopMilli": {
+    "value": 400,
+    "why": "Coin gained per 1000 population when sacking (brief §5.9: large coin gain)."
+  },
+  "capture.sackPopulationBp": {
+    "value": 2000,
+    "why": "Population lost in a sack (brief §5.9: 20%)."
+  },
+  "capture.sackMemoryYears": {
+    "value": 20,
+    "why": "The victims' culture group remembers a sack in diplomacy for this many years (brief §5.9)."
+  },
+  "battle.experiencePerWin": {
+    "value": 1,
+    "why": "Experience chevrons gained by surviving units of the winning side (0–9)."
+  },
   "calendar.endYear": { "value": 1500, "why": "Campaign ends in 1500 CE (brief §1–2)." },
   "map.landCoveragePct": {
     "value": 35,

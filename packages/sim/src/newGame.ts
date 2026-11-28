@@ -72,6 +72,8 @@ export function newGame(world: World, config: NewGameConfig): GameState {
       religion,
       order: 0,
       rioting: false,
+      siege: null,
+      conquest: null,
     };
   }
 
@@ -113,5 +115,6 @@ export function newGame(world: World, config: NewGameConfig): GameState {
     settlements,
     armies: {},
     wars: [],
+    sackMemory: [],
   };
 }

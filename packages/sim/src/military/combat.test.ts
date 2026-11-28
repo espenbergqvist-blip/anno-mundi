@@ -1,0 +1,270 @@
+import { describe, expect, it } from 'vitest';
+import type { Command } from '../commands.ts';
+import { MAP_COLS } from '../data/mapFormat.ts';
+import { orderBreakdown } from '../economy/formulas.ts';
+import type { GameState } from '../state.ts';
+import { SETTLEMENT_ROW, testGame, testWorld } from '../testing/fixtures.ts';
+import { applyCommands, processTurn } from '../turn.ts';
+import { warKey } from './armyCommands.ts';
+import { wallPctOf } from './combat.ts';
+import type { ArmyState } from './state.ts';
+
+const world = testWorld();
+const T = (col: number, row = SETTLEMENT_ROW) => row * MAP_COLS + col;
+const heavy = (n: number) =>
+  Array.from({ length: n }, () => ({ unit: 'lw_spear', men: 120, exp: 0 }));
+
+function setup(armies: Partial<ArmyState>[], wars = [warKey('alpha', 'beta')]): GameState {
+  const s = testGame(world);
+  const out: Record<string, ArmyState> = {};
+  armies.forEach((a, i) => {
+    const id = a.id ?? `a${i}`;
+    out[id] = {
+      id,
+      owner: 'alpha',
+      tile: T(100, 195),
+      units: heavy(4),
+      captain: { command: 1 },
+      movement: 1200,
+      ...a,
+    };
+  });
+  return { ...s, armies: out, wars };
+}
+
+describe('field battles', () => {
+  it('a much stronger army wins, the loser retreats away, survivors gain experience, movement is spent', () => {
+    const s = setup([
+      { id: 'big', units: heavy(10) },
+      { id: 'small', owner: 'beta', tile: T(101, 195), units: heavy(1) },
+    ]);
+    const r = applyCommands(world, s, [
+      {
+        type: 'AttackArmy',
+        factionId: 'alpha',
+        armyId: 'big',
+        targetArmyId: 'small',
+        stance: 'aggressive',
+      },
+    ]);
+    const battle = r.events.find((e) => e.type === 'Battle');
+    expect(battle).toMatchObject({ winner: 'attacker', attacker: 'alpha', defender: 'beta' });
+    expect(r.state.armies['big']!.movement).toBe(0);
+    expect(r.state.armies['big']!.units[0]!.exp).toBe(1);
+    const small = r.state.armies['small'];
+    if (small) expect(small.tile).not.toBe(T(101, 195));
+    expect(r.state.rng).not.toEqual(s.rng);
+  });
+
+  it('cannot attack without a war, from afar, or without movement', () => {
+    const s = setup(
+      [
+        { id: 'mine' },
+        { id: 'theirs', owner: 'beta', tile: T(101, 195) },
+        { id: 'far', owner: 'beta', tile: T(110, 195) },
+        { id: 'tired', tile: T(102, 196), movement: 0 },
+      ],
+      [],
+    );
+    const cmds: Command[] = [
+      {
+        type: 'AttackArmy',
+        factionId: 'alpha',
+        armyId: 'mine',
+        targetArmyId: 'theirs',
+        stance: 'balanced',
+      },
+      {
+        type: 'AttackArmy',
+        factionId: 'alpha',
+        armyId: 'mine',
+        targetArmyId: 'far',
+        stance: 'balanced',
+      },
+      {
+        type: 'AttackArmy',
+        factionId: 'alpha',
+        armyId: 'tired',
+        targetArmyId: 'theirs',
+        stance: 'balanced',
+      },
+    ];
+    expect(applyCommands(world, s, cmds).events.map((e) => e.type)).toEqual([
+      'CommandRejected',
+      'CommandRejected',
+      'CommandRejected',
+    ]);
+  });
+
+  it('the same seed and commands give the same battle', () => {
+    const s = setup([
+      { id: 'x', units: heavy(4) },
+      { id: 'y', owner: 'beta', tile: T(101, 195), units: heavy(4) },
+    ]);
+    const cmd: Command = {
+      type: 'AttackArmy',
+      factionId: 'alpha',
+      armyId: 'x',
+      targetArmyId: 'y',
+      stance: 'balanced',
+    };
+    expect(applyCommands(world, s, [cmd]).state).toEqual(applyCommands(world, s, [cmd]).state);
+  });
+});
+
+describe('sieges and capture', () => {
+  // dd (beta's capital, col 130) gets walls; alpha's army stands next to it.
+  function walled(): GameState {
+    const s = setup([{ id: 'siege', tile: T(129), units: heavy(10) }]);
+    const dd = s.settlements['dd']!;
+    return {
+      ...s,
+      settlements: { ...s.settlements, dd: { ...dd, buildings: { ...dd.buildings, walls: 3 } } },
+    };
+  }
+
+  it('walls give the defender a multiplier that equipment lowers to a floor of ×1.1', () => {
+    const s = walled();
+    const dd = s.settlements['dd']!;
+    expect(wallPctOf(world, world.siege, dd)).toBe(170);
+    expect(
+      wallPctOf(world, world.siege, {
+        ...dd,
+        siege: { armyId: 'x', by: 'alpha', suppliesLeft: 1, equipment: 3 },
+      }),
+    ).toBe(140);
+    expect(
+      wallPctOf(world, world.siege, {
+        ...dd,
+        siege: { armyId: 'x', by: 'alpha', suppliesLeft: 1, equipment: 99 },
+      }),
+    ).toBe(110);
+    expect(wallPctOf(world, world.siege, s.settlements['bb']!)).toBe(100);
+  });
+
+  it('attacking a walled settlement without assaulting starts a siege; supplies run out on schedule, then the garrison starves', () => {
+    let s = walled();
+    s = applyCommands(world, s, [
+      {
+        type: 'AttackSettlement',
+        factionId: 'alpha',
+        armyId: 'siege',
+        settlementId: 'dd',
+        stance: 'balanced',
+        assault: false,
+        onCapture: 'occupy',
+      },
+    ]).state;
+    const siege = s.settlements['dd']!.siege!;
+    expect(siege).toMatchObject({ armyId: 'siege', by: 'alpha', equipment: 0 });
+    // 2 years × 2 turns + no farms = 4 turns of supplies.
+    expect(siege.suppliesLeft).toBe(4);
+    const men = () => s.settlements['dd']!.garrison.reduce((t, g) => t + g.men, 0);
+    const start = men();
+    let starvedAt = -1;
+    for (let t = 1; t <= 6 && starvedAt < 0; t++) {
+      const r = processTurn(world, s, [{ type: 'EndTurn', playerId: 'p1' }], s.rng);
+      s = r.state;
+      if (r.events.some((e) => e.type === 'Starvation')) starvedAt = t;
+    }
+    expect(starvedAt).toBe(5);
+    expect(men()).toBeLessThan(start);
+    expect(s.settlements['dd']!.siege!.equipment).toBeGreaterThanOrEqual(5);
+  });
+
+  it('a siege lifts when the besieging army leaves', () => {
+    let s = walled();
+    s = applyCommands(world, s, [
+      {
+        type: 'AttackSettlement',
+        factionId: 'alpha',
+        armyId: 'siege',
+        settlementId: 'dd',
+        stance: 'balanced',
+        assault: false,
+        onCapture: 'occupy',
+      },
+    ]).state;
+    s = { ...s, armies: { ...s.armies, siege: { ...s.armies['siege']!, tile: T(120, 195) } } };
+    const r = processTurn(world, s, [{ type: 'EndTurn', playerId: 'p1' }], s.rng);
+    expect(r.state.settlements['dd']!.siege).toBeNull();
+    expect(r.events.some((e) => e.type === 'SiegeLifted')).toBe(true);
+  });
+
+  it('a successful assault captures the settlement; Sack yields coin, costs 20% population and a big order penalty', () => {
+    let s = walled();
+    const dd = s.settlements['dd']!;
+    s = {
+      ...s,
+      settlements: { ...s.settlements, dd: { ...dd, garrison: [{ unit: 'aa_levy', men: 20 }] } },
+    };
+    const popBefore = s.settlements['dd']!.population;
+    const coinBefore = s.factions['alpha']!.treasury;
+    const r = applyCommands(world, s, [
+      {
+        type: 'AttackSettlement',
+        factionId: 'alpha',
+        armyId: 'siege',
+        settlementId: 'dd',
+        stance: 'aggressive',
+        assault: true,
+        onCapture: 'sack',
+      },
+    ]);
+    const after = r.state.settlements['dd']!;
+    expect(after.owner).toBe('alpha');
+    expect(after.population).toBe(popBefore - Math.trunc((popBefore * 2000) / 10000));
+    expect(r.state.factions['alpha']!.treasury).toBeGreaterThan(coinBefore);
+    expect(r.state.sackMemory).toEqual([
+      { culture: 'arab_andalusi', by: 'alpha', untilYear: 1020 },
+    ]);
+    expect(r.state.armies['siege']!.tile).toBe(T(130));
+    expect(orderBreakdown(world, r.state.settlements, r.state.factions, 'dd').conquest).toBe(4000);
+    expect(r.events.some((e) => e.type === 'SettlementCaptured' && e.sacked)).toBe(true);
+  });
+
+  it('Occupy keeps the population and has a smaller, fading order penalty', () => {
+    let s = setup([{ id: 'army', tile: T(119), units: heavy(10) }], [warKey('alpha', 'beta')]);
+    // cc is Independent and unwalled: attacked directly.
+    const r = applyCommands(world, s, [
+      {
+        type: 'AttackSettlement',
+        factionId: 'alpha',
+        armyId: 'army',
+        settlementId: 'cc',
+        stance: 'balanced',
+        assault: false,
+        onCapture: 'occupy',
+      },
+    ]);
+    s = r.state;
+    expect(s.settlements['cc']!.owner).toBe('alpha');
+    expect(s.settlements['cc']!.population).toBe(3000);
+    const first = orderBreakdown(world, s.settlements, s.factions, 'cc').conquest;
+    expect(first).toBe(1500);
+    s = processTurn(world, s, [{ type: 'EndTurn', playerId: 'p1' }], s.rng).state;
+    expect(orderBreakdown(world, s.settlements, s.factions, 'cc').conquest).toBeLessThan(first);
+  });
+
+  it('a garrison can sally against its besiegers', () => {
+    let s = walled();
+    s = applyCommands(world, s, [
+      {
+        type: 'AttackSettlement',
+        factionId: 'alpha',
+        armyId: 'siege',
+        settlementId: 'dd',
+        stance: 'balanced',
+        assault: false,
+        onCapture: 'occupy',
+      },
+    ]).state;
+    const r = applyCommands(world, s, [
+      { type: 'Sally', factionId: 'beta', settlementId: 'dd', stance: 'aggressive' },
+    ]);
+    expect(r.events.find((e) => e.type === 'Battle')).toMatchObject({
+      kind: 'sally',
+      attacker: 'beta',
+    });
+  });
+});
