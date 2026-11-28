@@ -5,6 +5,10 @@
  * as a rough stand-in for an older laptop (the GPU cannot be throttled), and
  * --60hz to cap frames at 60 per second like an ordinary display (headless
  * Chrome otherwise renders as fast as it can, which overloads the GPU queue).
+ * The 60 Hz numbers are the ones reported against brief §10.1. In uncapped mode
+ * with a slowed CPU, the browser's first key event in a fresh page can stall
+ * for about a second; that disappears with any earlier key press and never
+ * appears at 60 Hz, so it is a test-harness effect, not game code.
  */
 import { chromium } from '@playwright/test';
 import { preview } from 'vite';
@@ -39,7 +43,49 @@ if (throttle > 1) {
   const cdp = await page.context().newCDPSession(page);
   await cdp.send('Emulation.setCPUThrottlingRate', { rate: throttle });
 }
-// First load over an emulated 50 Mbit/s line with an empty cache (brief §10.1: under 8 s).
+await page.goto(`http://localhost:4174/${cap60 ? '?maxfps=60' : ''}`);
+await page.waitForFunction(() => Boolean((window as unknown as { __anno?: unknown }).__anno));
+const renderer = await page.evaluate(() => {
+  const gl = document.createElement('canvas').getContext('webgl');
+  const ext = gl?.getExtension('WEBGL_debug_renderer_info');
+  return ext && gl ? String(gl.getParameter(ext.UNMASKED_RENDERER_WEBGL)) : 'unknown';
+});
+
+type Anno = {
+  view: {
+    centerOn(c: number, r: number, p: number): void;
+    resetStats(): void;
+    getStats(): { avgFps: number; worstFrameMs: number; frames: number };
+  };
+};
+for (const [label, ppt] of [
+  ['mid zoom (10 px/tile)', 10],
+  ['near zoom (24 px/tile)', 24],
+] as const) {
+  await page.evaluate(
+    (p) => (window as unknown as { __anno: Anno }).__anno.view.centerOn(1120, 200, p),
+    ppt,
+  );
+  await page.waitForTimeout(1500);
+  await page.locator('canvas[aria-label="World map"]').focus();
+  await page.evaluate(() => (window as unknown as { __anno: Anno }).__anno.view.resetStats());
+  await page.keyboard.down('d');
+  await page.waitForTimeout(10_000);
+  await page.keyboard.up('d');
+  const s = await page.evaluate(() =>
+    (window as unknown as { __anno: Anno }).__anno.view.getStats(),
+  );
+  const pass = s.avgFps >= 50 && s.worstFrameMs <= 50;
+  results.push(
+    `${pass ? 'PASS' : 'FAIL'}  ${label}: ${s.avgFps} fps average, worst frame ${s.worstFrameMs} ms, ${s.frames} frames`,
+  );
+}
+console.log(
+  `GPU: ${renderer} · CPU throttle ×${throttle} · ${cap60 ? 'capped at 60 fps like a 60 Hz display' : 'uncapped frame rate'}`,
+);
+// Measured last: closing this second page tears down its WebGL context, which can
+// stall the main page if done right before a pan. First load over an emulated
+// 50 Mbit/s line with an empty cache (brief §10.1: under 8 s).
 {
   const loadPage = await browser.newPage({ viewport: { width: 1920, height: 1080 } });
   const net = await loadPage.context().newCDPSession(loadPage);
@@ -60,46 +106,6 @@ if (throttle > 1) {
   );
   await loadPage.close();
 }
-await page.goto(`http://localhost:4174/${cap60 ? '?maxfps=60' : ''}`);
-await page.waitForFunction(() => Boolean((window as unknown as { __anno?: unknown }).__anno));
-const renderer = await page.evaluate(() => {
-  const gl = document.createElement('canvas').getContext('webgl');
-  const ext = gl?.getExtension('WEBGL_debug_renderer_info');
-  return ext && gl ? String(gl.getParameter(ext.UNMASKED_RENDERER_WEBGL)) : 'unknown';
-});
-
-type Anno = {
-  view: {
-    centerOn(c: number, r: number, p: number): void;
-    resetStats(): void;
-    getStats(): { avgFps: number; worstFrameMs: number; frames: number };
-  };
-};
-for (const [label, ppt] of [
-  ['mid zoom (6 px/tile)', 6],
-  ['near zoom (20 px/tile)', 20],
-] as const) {
-  await page.evaluate(
-    (p) => (window as unknown as { __anno: Anno }).__anno.view.centerOn(560, 100, p),
-    ppt,
-  );
-  await page.waitForTimeout(1500);
-  await page.locator('canvas[aria-label="World map"]').focus();
-  await page.evaluate(() => (window as unknown as { __anno: Anno }).__anno.view.resetStats());
-  await page.keyboard.down('d');
-  await page.waitForTimeout(10_000);
-  await page.keyboard.up('d');
-  const s = await page.evaluate(() =>
-    (window as unknown as { __anno: Anno }).__anno.view.getStats(),
-  );
-  const pass = s.avgFps >= 50 && s.worstFrameMs <= 50;
-  results.push(
-    `${pass ? 'PASS' : 'FAIL'}  ${label}: ${s.avgFps} fps average, worst frame ${s.worstFrameMs} ms, ${s.frames} frames`,
-  );
-}
-console.log(
-  `GPU: ${renderer} · CPU throttle ×${throttle} · ${cap60 ? 'capped at 60 fps like a 60 Hz display' : 'uncapped frame rate'}`,
-);
 for (const r of results) console.log(r);
 if (consoleErrors.length) {
   console.log('FAIL  console errors:', consoleErrors.slice(0, 3).join(' / '));

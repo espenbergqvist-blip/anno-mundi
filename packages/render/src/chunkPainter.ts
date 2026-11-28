@@ -11,6 +11,17 @@ import {
 } from './palette.ts';
 import type { MapInput } from './types.ts';
 
+let scratch: HTMLCanvasElement | null = null;
+/** One reusable small canvas for the 1-pixel-per-tile base image (avoids a new canvas per chunk). */
+function scratchCanvas(w: number, h: number): HTMLCanvasElement {
+  scratch ??= document.createElement('canvas');
+  if (scratch.width !== w || scratch.height !== h) {
+    scratch.width = w;
+    scratch.height = h;
+  }
+  return scratch;
+}
+
 function colourOf(map: MapInput, i: number): readonly [number, number, number] {
   const key = map.terrainKeys[map.terrain[i]!] ?? 'plains';
   if (key === 'deep_ocean' || key === 'shallow_sea') {
@@ -40,9 +51,7 @@ export function paintChunk(map: MapInput, wx: number, cy: number, lod: Lod): HTM
 
   // Base colours: one pixel per tile, with slight per-tile variation away from
   // the far level so large areas are not flat; scaled up without smoothing.
-  const base = document.createElement('canvas');
-  base.width = cols;
-  base.height = rows;
+  const base = scratchCanvas(cols, rows);
   const bctx = base.getContext('2d');
   if (!bctx) throw new Error('2D canvas unavailable');
   const img = bctx.createImageData(cols, rows);

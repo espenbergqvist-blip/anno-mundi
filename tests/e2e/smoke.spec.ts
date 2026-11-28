@@ -119,14 +119,14 @@ test('save, reload the page, load: state hash matches', async ({ page }) => {
 test('panning across the 180° seam at every zoom level raises no errors', async ({ page }) => {
   const errors = collectErrors(page);
   await ready(page);
-  for (const ppt of [4.3, 8, 24]) {
+  for (const ppt of [2.2, 8, 24]) {
     await page.evaluate(
       (p) =>
         (
           window as unknown as {
             __anno: { view: { centerOn(c: number, r: number, p: number): void } };
           }
-        ).__anno.view.centerOn(700, 180, p),
+        ).__anno.view.centerOn(1400, 360, p),
       ppt,
     );
     await page.locator('canvas[aria-label="World map"]').focus();
@@ -141,7 +141,7 @@ test('panning across the 180° seam at every zoom level raises no errors', async
       ).__anno.view.getCamera().cx,
   );
   expect(cx).toBeGreaterThanOrEqual(0);
-  expect(cx).toBeLessThan(720);
+  expect(cx).toBeLessThan(1440);
   expect(errors).toEqual([]);
 });
 

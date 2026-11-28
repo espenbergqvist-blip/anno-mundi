@@ -56,12 +56,15 @@ export interface MapView {
 }
 
 const MAX_NEW_TEXTURES_PER_FRAME = 1;
-const NEAR_CACHE_LIMIT = 20;
+/** Texture cache caps per level (about 50 MB of mid and 64 MB of near textures). */
+const CACHE_LIMIT: Readonly<Record<Lod, number>> = { far: Infinity, mid: 88, near: 16 };
 const PAN_SPEED_PX = 700;
 const HIT_RADIUS_PX = 14;
 /** Extra tiles laid out beyond each screen edge so small pans need no relayout. */
 const LAYOUT_MARGIN_TILES = CHUNK;
 const LABEL_FONT = 'anno-labels';
+/** Zoom (pixels per tile) from which every city name is shown; capitals always are. */
+const LABEL_MIN_PPT = 9;
 
 /**
  * How the drawing works: everything on the map lives in one PixiJS render
@@ -112,14 +115,16 @@ export async function createMapView(host: HTMLElement, opts: MapViewOptions): Pr
   const textures = new Map<string, Texture>();
   /** Textures assigned to laid-out sprites; protected from eviction. */
   const inUse = new Set<Texture>();
-  const nearOrder: string[] = [];
+  /** Least-recently-used order per level; the far level is small and never evicted. */
+  const lruOrder: Record<Lod, string[]> = { far: [], mid: [], near: [] };
   const keyOf = (wx: number, cy: number, lod: Lod) => `${lod}:${wx}:${cy}`;
   function cached(wx: number, cy: number, lod: Lod): Texture | null {
     const k = keyOf(wx, cy, lod);
     const hit = textures.get(k);
-    if (hit && lod === 'near') {
-      nearOrder.splice(nearOrder.indexOf(k), 1);
-      nearOrder.push(k);
+    if (hit && lod !== 'far') {
+      const order = lruOrder[lod];
+      order.splice(order.indexOf(k), 1);
+      order.push(k);
     }
     return hit ?? null;
   }
@@ -127,31 +132,58 @@ export async function createMapView(host: HTMLElement, opts: MapViewOptions): Pr
     const k = keyOf(wx, cy, lod);
     const tex = Texture.from(paintChunk(map, wx, cy, lod));
     tex.source.scaleMode = lod === 'far' ? 'nearest' : 'linear';
+    // Upload to the GPU now (usually a quiet frame), not when it first comes on screen,
+    // otherwise several prepared chunks can upload in one frame and stall a pan.
+    app.renderer.texture.initSource(tex.source);
     textures.set(k, tex);
-    if (lod === 'near') {
-      nearOrder.push(k);
-      // Evict least-recently-used sharp textures, but never one that is on screen.
-      for (let i = 0; nearOrder.length > NEAR_CACHE_LIMIT && i < nearOrder.length;) {
-        const old = nearOrder[i]!;
-        const tex = textures.get(old);
-        if (tex && inUse.has(tex)) {
+    if (lod !== 'far') {
+      const order = lruOrder[lod];
+      order.push(k);
+      // Evict least-recently-used textures, but never one that is on screen.
+      for (let i = 0; order.length > CACHE_LIMIT[lod] && i < order.length;) {
+        const old = order[i]!;
+        const oldTex = textures.get(old);
+        if (oldTex && inUse.has(oldTex)) {
           i++;
           continue;
         }
-        nearOrder.splice(i, 1);
-        tex?.destroy(true);
+        order.splice(i, 1);
+        oldTex?.destroy(true);
         textures.delete(old);
       }
     }
     return tex;
   }
   // The far level is cheap: build it all up front so there is never a blank chunk.
-  const warmQueue: { wx: number; cy: number }[] = [];
-  for (let cy = 0; cy < Math.ceil(map.rows / CHUNK); cy++) {
-    for (let wx = 0; wx < Math.ceil(map.cols / CHUNK); wx++) {
-      create(wx, cy, 'far');
-      warmQueue.push({ wx, cy });
+  const chunkCols = Math.ceil(map.cols / CHUNK);
+  const chunkRows = Math.ceil(map.rows / CHUNK);
+  for (let cy = 0; cy < chunkRows; cy++) {
+    for (let wx = 0; wx < chunkCols; wx++) create(wx, cy, 'far');
+  }
+
+  /**
+   * Quiet-frame warm-up: builds the missing mid-detail chunk nearest the view
+   * (within about two screens), so pans rarely wait. Returns false when nothing
+   * nearby is missing.
+   */
+  function warmOne(): boolean {
+    if (lruOrder.mid.length >= CACHE_LIMIT.mid - 8) return false;
+    const cx = cam.cx / CHUNK;
+    const cyc = cam.cy / CHUNK;
+    const reach = (cam.screenW / cam.ppt / CHUNK) * 1.5 + 1;
+    let best: { wx: number; cy: number; d: number } | null = null;
+    for (let cy = 0; cy < chunkRows; cy++) {
+      for (let wx = 0; wx < chunkCols; wx++) {
+        if (textures.has(keyOf(wx, cy, 'mid'))) continue;
+        const dxRaw = Math.abs(wx + 0.5 - cx);
+        const dx = Math.min(dxRaw, chunkCols - dxRaw);
+        const d = Math.max(dx, Math.abs(cy + 0.5 - cyc));
+        if (d <= reach && (!best || d < best.d)) best = { wx, cy, d };
+      }
     }
+    if (!best) return false;
+    create(best.wx, best.cy, 'mid');
+    return true;
   }
 
   // ---- Layout: which chunks and marker copies exist, in group coordinates ----
@@ -243,6 +275,7 @@ export async function createMapView(host: HTMLElement, opts: MapViewOptions): Pr
       if (canvas) {
         tex = Texture.from(canvas);
         tex.source.scaleMode = 'nearest';
+        app.renderer.texture.initSource(tex.source);
       }
       snowTextures.set(key, tex);
     }
@@ -359,8 +392,8 @@ export async function createMapView(host: HTMLElement, opts: MapViewOptions): Pr
 
   function layoutMarkers(range: LayoutRange): void {
     placed.length = 0;
-    const showLabels = cam.ppt >= 5;
-    const sizeStep = Math.min(4, Math.floor(cam.ppt / 8));
+    const showLabels = cam.ppt >= LABEL_MIN_PPT;
+    const sizeStep = Math.min(4, Math.floor(cam.ppt / 16));
     let n = 0;
     for (const m of markers) {
       const x = m.col + 0.5;
@@ -526,6 +559,7 @@ export async function createMapView(host: HTMLElement, opts: MapViewOptions): Pr
   resizeObserver.observe(host);
 
   // ---- Frame loop and statistics (whole window since the last reset) ----
+  let warmPending = true;
   let frameCount = 0;
   let frameTotalMs = 0;
   let worstFrameMs = 0;
@@ -552,10 +586,9 @@ export async function createMapView(host: HTMLElement, opts: MapViewOptions): Pr
     if (cameraMoved || layoutDirty || texturesPending) {
       frame();
       cameraMoved = false;
-    } else if (warmQueue.length) {
-      // Quiet frame: prepare one mid-detail chunk so later pans never wait for it.
-      const next = warmQueue.shift()!;
-      if (!cached(next.wx, next.cy, 'mid')) create(next.wx, next.cy, 'mid');
+      warmPending = true;
+    } else if (warmPending) {
+      warmPending = warmOne();
     }
   });
 
@@ -584,13 +617,15 @@ export async function createMapView(host: HTMLElement, opts: MapViewOptions): Pr
       cameraMoved = true;
     },
     attachMinimap(c) {
+      if (c === minimap) return;
       if (minimap) {
         minimap.removeEventListener('pointerdown', minimapDown);
         minimap.removeEventListener('pointermove', minimapMove);
         minimap.removeEventListener('pointerup', minimapUp);
       }
       minimap = c;
-      minimapBase = c ? drawMinimapBase(map) : null;
+      // The world image is painted once and kept, however often the canvas is re-attached.
+      if (c && !minimapBase) minimapBase = drawMinimapBase(map);
       if (c) {
         c.addEventListener('pointerdown', minimapDown);
         c.addEventListener('pointermove', minimapMove);

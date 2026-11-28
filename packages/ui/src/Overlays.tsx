@@ -32,8 +32,8 @@ export function MinimapCanvas({ canvasRef }: { canvasRef: (c: HTMLCanvasElement 
   return (
     <canvas
       ref={canvasRef}
-      width={720}
-      height={256}
+      width={1440}
+      height={512}
       className={styles.minimap}
       aria-label="Minimap"
     />

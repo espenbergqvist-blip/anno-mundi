@@ -110,6 +110,6 @@ export const LOD_PX: Readonly<Record<Lod, number>> = { far: 1, mid: 6, near: 16 
 
 export function lodFor(ppt: number): Lod {
   if (ppt < 5) return 'far';
-  if (ppt < 12) return 'mid';
+  if (ppt < 16) return 'mid';
   return 'near';
 }

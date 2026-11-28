@@ -166,7 +166,7 @@ One file per world region, a list of records with the fields from brief §7.3. *
 
 Derived at bake time (not written by hand): `tile`, `regionType`, `landForced`.
 
-Validation: unique id; land tile after the island rule; at least 2 tiles (Chebyshev, with wrap) from every other settlement; owner exists or is `independent` with `localPolityName`; religion shares sum to exactly 10000; `fieldProvenance` present for `gamePopulation`, `owner1000`, `foundedYear`, `religionShares`, `localNames`; tier within the city or castle range.
+Validation: unique id; land tile after the island rule; at least 2 tiles (Chebyshev, with wrap; tiles are 0.25°, about 28 km) from every other settlement; owner exists or is `independent` with `localPolityName`; religion shares sum to exactly 10000; `fieldProvenance` present for `gamePopulation`, `owner1000`, `foundedYear`, `religionShares`, `localNames`; tier within the city or castle range.
 
 **Adding a settlement:** add a record to the right regional file → `npm run bake-regions` → `npm run validate-data` → check the bake report for spacing and forced tiles.
 

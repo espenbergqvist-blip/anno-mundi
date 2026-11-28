@@ -3,13 +3,13 @@
  * deterministic simulation, so floating point and trigonometry are fine here;
  * everything the game uses is stored as integers.
  */
-import { MAP_COLS, MAP_ROWS } from '@anno/sim';
+import { MAP_COLS, MAP_ROWS, TILE_DEG, TOP_LAT } from '@anno/sim';
 
-export const SS = 10; // samples per tile edge (0.05° sampling of 0.5° tiles)
+export const SS = 10; // samples per tile edge: 100 samples per tile (brief §4)
 export const SCOLS = MAP_COLS * SS;
 export const SROWS = MAP_ROWS * SS;
-const STEP = 0.5 / SS;
-const TOP = 72;
+const STEP = TILE_DEG / SS;
+const TOP = TOP_LAT;
 
 type Position = number[];
 type Ring = Position[];
@@ -31,7 +31,7 @@ function ringsOf(g: Geometry | null): Ring[] {
 
 /**
  * Even–odd scanline fill of polygon features into a sample bitmask
- * (1 byte per 0.05° sample, row-major from 72°N). Holes are handled by
+ * (1 byte per sample, row-major from the top of the map). Holes are handled by
  * even–odd parity; features in one layer must not overlap.
  */
 export function rasterise(features: readonly Feature[], into?: Uint8Array): Uint8Array {
@@ -80,12 +80,12 @@ export function tileCounts(mask: Uint8Array): Uint8Array {
 }
 
 export function tileCentre(col: number, row: number): { lat: number; lon: number } {
-  return { lat: TOP - (row + 0.5) * 0.5, lon: -180 + (col + 0.5) * 0.5 };
+  return { lat: TOP - (row + 0.5) * TILE_DEG, lon: -180 + (col + 0.5) * TILE_DEG };
 }
 
 export function tileOf(lat: number, lon: number): { col: number; row: number } {
-  const col = Math.floor((lon + 180) / 0.5);
-  return { col: ((col % MAP_COLS) + MAP_COLS) % MAP_COLS, row: Math.floor((TOP - lat) / 0.5) };
+  const col = Math.floor((lon + 180) / TILE_DEG);
+  return { col: ((col % MAP_COLS) + MAP_COLS) % MAP_COLS, row: Math.floor((TOP - lat) / TILE_DEG) };
 }
 
 export function unitVector(lat: number, lon: number): [number, number, number] {
@@ -160,7 +160,7 @@ export class KdTree {
 /** rowWidthPct[row] = round(100 × cos(latitude of row centre)), floored. */
 export function rowWidthTable(floorPct: number): number[] {
   return Array.from({ length: MAP_ROWS }, (_, r) => {
-    const lat = TOP - (r + 0.5) * 0.5;
+    const lat = TOP - (r + 0.5) * TILE_DEG;
     return Math.max(floorPct, Math.round(100 * Math.cos((lat * Math.PI) / 180)));
   });
 }

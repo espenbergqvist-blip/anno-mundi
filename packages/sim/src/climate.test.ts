@@ -11,10 +11,11 @@ import {
   validateSeverityWeights,
 } from './climate.ts';
 import { seedRng } from './rng.ts';
+import { TILES_PER_DEG, TOP_LAT } from './data/mapFormat.ts';
 
 const k = (code: string) => KOPPEN_CODES.indexOf(code as (typeof KOPPEN_CODES)[number]);
 /** Row whose centre is nearest the latitude. */
-const rowAt = (lat: number) => Math.floor((72 - lat) / 0.5);
+const rowAt = (lat: number) => Math.floor((TOP_LAT - lat) * TILES_PER_DEG);
 const WEIGHTS = [2000, 4500, 2500, 1000];
 
 describe('snow tiers', () => {

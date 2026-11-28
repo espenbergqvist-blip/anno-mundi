@@ -118,7 +118,7 @@ export function runMapChecks(
   add(
     'row-width-table',
     badRows.slice(0, 5),
-    `equator ${expected[143]}%, 45°N ${expected[53]}%, 60°N ${expected[23]}%`,
+    `equator ${expected[tileOf(0.1, 0).row]}%, 45°N ${expected[tileOf(45.1, 0).row]}%, 60°N ${expected[tileOf(60.1, 0).row]}%`,
   );
 
   const badTerrain = layers.terrain.findIndex((t) => t >= TERRAIN_KEYS.length);

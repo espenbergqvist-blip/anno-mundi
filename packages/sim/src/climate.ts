@@ -1,4 +1,5 @@
 import type { Season } from './calendar.ts';
+import { LAT_UNITS_PER_DEG, rowLatUnits } from './data/mapFormat.ts';
 import { nextInt, type RngState } from './rng.ts';
 
 /** Köppen-Geiger class codes by the climate byte stored in the map (Beck et al. 2018 numbering). */
@@ -46,12 +47,13 @@ const WATER = new Set(['deep_ocean', 'shallow_sea', 'coastal_water', 'lake']);
 /**
  * Snow tier of a land tile: it is snow-covered in its own winter when that
  * winter's severity is at least this tier. NO_SNOW means never.
- * Latitude is the row centre in quarter degrees (row 0 = 71.75°N), so no
+ * Latitude is the row centre in whole LAT_UNITS (see mapFormat), so no
  * trigonometry or fractions are needed.
  */
 export function snowTier(climate: number, terrainKey: string, row: number): number {
   if (WATER.has(terrainKey)) return NO_SNOW;
-  const lat4 = Math.abs(287 - 2 * row); // |latitude| × 4
+  const lat = Math.abs(rowLatUnits(row));
+  const deg = (d: number) => d * LAT_UNITS_PER_DEG;
   const code = KOPPEN_CODES[climate] ?? '';
   if (terrainKey === 'ice' || terrainKey === 'high_mountains' || code.startsWith('E')) return 0;
   // Cold continental climates: Scandinavia, Russia, Canada and similar.
@@ -60,28 +62,28 @@ export function snowTier(climate: number, terrainKey: string, row: number): numb
     // The map's mountain class covers much rugged Mediterranean country, so only
     // the Alps and ranges further north are white every winter; southern ranges
     // need a cold or harsh winter.
-    if (lat4 >= 46 * 4) return 0;
-    if (lat4 >= 42 * 4) return 2;
-    return lat4 >= 36 * 4 ? 3 : NO_SNOW;
+    if (lat >= deg(46)) return 0;
+    if (lat >= deg(42)) return 2;
+    return lat >= deg(36) ? 3 : NO_SNOW;
   }
   if (/^D[fw]a$/.test(code) || code === 'Dsb' || code === 'Cfc') return 1;
   if (code === 'Dsa') return 2;
   if (terrainKey === 'hills') {
-    if (lat4 >= 50 * 4) return 1;
-    if (lat4 >= 44 * 4) return 2;
-    if (lat4 >= 38 * 4) return 3;
+    if (lat >= deg(50)) return 1;
+    if (lat >= deg(44)) return 2;
+    if (lat >= deg(38)) return 3;
   }
-  if (code === 'BSk' || code === 'BWk') return lat4 >= 45 * 4 ? 1 : lat4 >= 40 * 4 ? 3 : NO_SNOW;
+  if (code === 'BSk' || code === 'BWk') return lat >= deg(45) ? 1 : lat >= deg(40) ? 3 : NO_SNOW;
   // Mediterranean (dry-summer) climates: snow only in harsh winters, and only in the north.
-  if (code.startsWith('Cs')) return lat4 >= 42 * 4 ? 3 : NO_SNOW;
+  if (code.startsWith('Cs')) return lat >= deg(42) ? 3 : NO_SNOW;
   // Other temperate climates: Britain, northern France, Japan, the northern USA in cold or harsh winters.
-  if (code.startsWith('C')) return lat4 >= 45 * 4 ? 2 : lat4 >= 35 * 4 ? 3 : NO_SNOW;
+  if (code.startsWith('C')) return lat >= deg(45) ? 2 : lat >= deg(35) ? 3 : NO_SNOW;
   return NO_SNOW;
 }
 
-/** Rows 0..143 are northern hemisphere (centre ≥ 0.25°N); 144.. southern. */
+/** True for rows whose centre lies north of the equator. */
 export function isNorthernRow(row: number): boolean {
-  return 287 - 2 * row > 0;
+  return rowLatUnits(row) > 0;
 }
 
 /**

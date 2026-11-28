@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import {
   decodeMap,
   encodeMap,
+  MAP_COLS,
   MAP_TILES,
   TERRAIN_ID,
   TERRAIN_KEYS,
@@ -26,9 +27,9 @@ describe('map format', () => {
   });
 
   it('wraps columns and indexes tiles row-major', () => {
-    expect(wrapCol(-1)).toBe(719);
-    expect(wrapCol(720)).toBe(0);
-    expect(tileIndex(5, 2)).toBe(1445);
+    expect(wrapCol(-1)).toBe(MAP_COLS - 1);
+    expect(wrapCol(MAP_COLS)).toBe(0);
+    expect(tileIndex(5, 2)).toBe(2 * MAP_COLS + 5);
     expect(TERRAIN_ID.ice).toBe(TERRAIN_KEYS.length - 1);
   });
 });

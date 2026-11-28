@@ -12,6 +12,9 @@ import { fromArrayBuffer, fromFile } from 'geotiff';
 import {
   FLAG,
   KOPPEN_CODES,
+  TILE_DEG,
+  TILES_PER_DEG,
+  TOP_LAT,
   MAP_COLS,
   MAP_ROWS,
   MAP_TILES,
@@ -214,8 +217,8 @@ async function main(): Promise<void> {
   ).getImage();
   const meanElev = new Int32Array(MAP_TILES);
   const relief = new Int32Array(MAP_TILES);
-  const CELLS = 30; // 1' cells per tile edge
-  const ROW_OFFSET = (90 - 72) * 60;
+  const CELLS = 60 / TILES_PER_DEG; // ETOPO 1' cells per tile edge
+  const ROW_OFFSET = (90 - TOP_LAT) * 60;
   const vals: number[] = [];
   const allVals: number[] = [];
   for (let row = 0; row < MAP_ROWS; row++) {
@@ -228,11 +231,11 @@ async function main(): Promise<void> {
       vals.length = 0;
       allVals.length = 0;
       for (let dy = 0; dy < CELLS; dy++) {
-        const sy = row * SS + Math.floor(dy / 3);
+        const sy = row * SS + Math.floor((dy * SS) / CELLS);
         for (let dx = 0; dx < CELLS; dx++) {
           const v = band[dy * 21600 + col * CELLS + dx]!;
           allVals.push(v);
-          if (landMask[sy * SCOLS + col * SS + Math.floor(dx / 3)]) vals.push(v);
+          if (landMask[sy * SCOLS + col * SS + Math.floor((dx * SS) / CELLS)]) vals.push(v);
         }
       }
       const use = land[i] && vals.length > 0 ? vals : allVals;
@@ -243,7 +246,7 @@ async function main(): Promise<void> {
     }
   }
 
-  // ---- 4. Climate (Köppen-Geiger, majority of 6×6 cells, nearest class on coasts) ----
+  // ---- 4. Climate (Köppen-Geiger, majority of the tile's cells, nearest class on coasts) ----
   log('reading Köppen-Geiger climate…');
   const zipped = unzipSync(readFileSync(join(CACHE, 'Beck_KG_V1.zip')), {
     filter: (f) => f.name === 'Beck_KG_V1_present_0p083.tif',
@@ -259,6 +262,7 @@ async function main(): Promise<void> {
   ).getImage();
   const kg = (await kgImage.readRasters())[0] as Uint8Array;
   const KW = 4320;
+  const KG_CELLS = 12 / TILES_PER_DEG; // Köppen 1/12° cells per tile edge
   const kgAt = (x: number, y: number) => kg[y * KW + (((x % KW) + KW) % KW)] ?? 0;
   const climate = new Uint8Array(MAP_TILES);
   for (let row = 0; row < MAP_ROWS; row++) {
@@ -266,10 +270,11 @@ async function main(): Promise<void> {
       const i = tileIndex(col, row);
       if (!land[i]) continue;
       const tally = new Array<number>(31).fill(0);
-      const y0 = 216 + row * 6;
-      for (let radius = 0; radius <= 18 && tally.every((t) => t === 0); radius += 3) {
-        for (let y = y0 - radius; y < y0 + 6 + radius; y++) {
-          for (let x = col * 6 - radius; x < col * 6 + 6 + radius; x++) tally[kgAt(x, y)]!++;
+      const y0 = (90 - TOP_LAT) * 12 + row * KG_CELLS;
+      for (let radius = 0; radius <= 9 && tally.every((t) => t === 0); radius += 1) {
+        for (let y = y0 - radius; y < y0 + KG_CELLS + radius; y++) {
+          for (let x = col * KG_CELLS - radius; x < col * KG_CELLS + KG_CELLS + radius; x++)
+            tally[kgAt(x, y)]!++;
         }
         tally[0] = 0;
       }
@@ -359,8 +364,8 @@ async function main(): Promise<void> {
       let prev: [number, number] | null = null;
       for (const p of line) {
         const cur: [number, number] = [
-          Math.round((p[0]! + 180) / 0.5),
-          Math.round((72 - p[1]!) / 0.5),
+          Math.round((p[0]! + 180) / TILE_DEG),
+          Math.round((TOP_LAT - p[1]!) / TILE_DEG),
         ];
         if (cur[1] < 1 || cur[1] > MAP_ROWS - 1) {
           prev = null;
@@ -413,8 +418,8 @@ async function main(): Promise<void> {
     format: 1,
     cols: MAP_COLS,
     rows: MAP_ROWS,
-    topLat: 72,
-    tileDeg: 0.5,
+    topLat: TOP_LAT,
+    tileDeg: TILE_DEG,
     layers: ['terrain:u8', 'climate:u8', 'flags:u8', 'distLand:u8 (tens of km)', 'region:u16le'],
     terrain: [...TERRAIN_KEYS],
     climate: KOPPEN_CODES.map((c) => (c === '' ? 'none' : c)),

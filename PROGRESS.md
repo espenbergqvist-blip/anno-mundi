@@ -21,7 +21,8 @@
 - Default pacing is now **6-month turns** (2 per year); 1 per year stays available.
 - Each turn shows a season banner, and snow fades in and out by hemisphere and season, with a random winter severity (mild, normal, cold, harsh) so Britain, France, Japan and the northern USA are white in some years.
 - Save format 2 with a migration from format 1 (fixture test).
-- Owner wants more map detail in crowded Europe and Asia later: parked in IDEAS.md, decide before Phase 6a.
+- Winters around the Mediterranean made gentler (Spain 10%, Italian peninsula 17%, western Turkey 15% of winters with snow).
+- **Map four times bigger:** 0.25° tiles, 1,440 × 512 (owner decision, overrides brief §4). All checks pass on the new bake; map download 0.27 MB.
 
 ## Next
 1. Done 2026-11-28: GitHub login, Pages switched on (source: GitHub Actions), first CI run green (tests 2m48s, deploy 9s); live at https://espenbergqvist-blip.github.io/anno-mundi/
@@ -36,13 +37,13 @@
 ## Phase 1 measurements (28 November 2026, owner's Mac, Playwright's Chromium build 1255, headless with the Apple M4 GPU)
 | Check (brief §10.1) | Target | Result |
 |---|---|---|
-| Pan, mid zoom, 10 s, 60 Hz cap | ≥ 50 fps, no frame > 50 ms | 56 fps, worst 22 ms |
-| Pan, near zoom, 10 s, 60 Hz cap | same | 56 fps, worst 24 ms |
-| Same with CPU slowed ×4 / ×6 | same | 56–57 fps, worst 23–30 ms (3 runs) |
-| Uncapped stress test, CPU ×4 | same | 401–553 fps, worst 27–35 ms (last 2 runs) |
-| First load at 50 Mbit/s, empty cache | < 8 s | 0.36–0.52 s |
+| Pan, mid zoom (10 px/tile), 10 s, 60 Hz cap, bigger map | ≥ 50 fps, no frame > 50 ms | 57 fps, worst 23–24 ms |
+| Pan, near zoom (24 px/tile), same | same | 56–57 fps, worst 22–23 ms |
+| Same with CPU slowed ×6 | same | 57 fps, worst 26–31 ms |
+| Unthrottled, uncapped | same | 470–500 fps, worst 19–45 ms |
+| First load at 50 Mbit/s, empty cache | < 8 s | 0.5 s |
 | JavaScript bundle (gzipped) | < 3 MB | 0.32 MB |
-| Map data (compressed) | < 15 MB | 0.10 MB |
+| Map data (compressed) | < 15 MB | 0.27 MB |
 | Unit + property + determinism tests | all pass | 64 pass; `sim` line coverage 99.6% |
 | Browser smoke tests | all pass | 7 pass |
 | Console errors during smoke tests | 0 | 0 |
@@ -68,12 +69,15 @@
 | 2026-11-28 | End turn on T, not Enter (owner) | Enter was easy to press by accident |
 | 2026-11-28 | Winter severity rolled every turn; snow by Köppen zone, terrain and latitude (owner) | Turns needed visible change; same zones will drive winter attrition in Phase 3 |
 | 2026-11-28 | Save format 2 | Adds winter severity and rules to the state; migration from format 1 |
+| 2026-11-28 | Grid 0.25° (1,440 × 512), overriding brief §4's 0.5° (owner) | More room in crowded Europe and Asia; Phase 3 AI and pathfinding budgets must be calibrated for 4× tiles |
+| 2026-11-28 | Speed reported at a 60 Hz frame cap | Real displays cap frames; uncapped headless runs overload the GPU queue and add a one-off first-key stall unrelated to game code |
 
 ## Balance changes log
 | Date | Key | Old | New | Reason |
 |---|---|---|---|---|
 | 2026-11-28 | map.impassableMinM | 5000 | 5300 | 5000 sealed off most of the inhabited Tibetan plateau (first bake) |
 | 2026-11-28 | climate.winterSeverityBp | — | [2000, 4500, 2500, 1000] | New: winter severity weights (owner request) |
+| 2026-11-28 | (snow rule in code, not balance) | — | — | Mediterranean mountains, lowlands and Anatolian plateau need colder winters (owner: too much snow) |
 
 ## Simplifications log (two-failed-attempts rule)
 None yet. (Pan performance took several measured iterations; each fixed a found cause, no feature was cut.)

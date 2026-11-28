@@ -1,11 +1,25 @@
 import { z } from 'zod';
 
-/** Grid constants (brief §4): 0.5° tiles from 72°N to 56°S, wrapping east–west. */
-export const MAP_COLS = 720;
-export const MAP_ROWS = 256;
+/**
+ * Grid constants: 0.25° tiles from 72°N to 56°S, wrapping east–west.
+ * Owner decision 28 Nov 2026 (brief §4 specified 0.5°). Everything else
+ * derives from TILES_PER_DEG, so the grid can change in one place.
+ */
+export const TILES_PER_DEG = 4;
+export const TOP_LAT = 72;
+export const BOTTOM_LAT = -56;
+export const TILE_DEG = 1 / TILES_PER_DEG;
+export const MAP_COLS = 360 * TILES_PER_DEG;
+export const MAP_ROWS = (TOP_LAT - BOTTOM_LAT) * TILES_PER_DEG;
 export const MAP_TILES = MAP_COLS * MAP_ROWS;
-export const TOP_LAT_TENTHS = 720; // 72.0°N
-export const TILE_DEG_TENTHS = 5; // 0.5°
+
+/** Integer latitude unit used by rules: 1 / LAT_UNITS_PER_DEG of a degree. */
+export const LAT_UNITS_PER_DEG = 2 * TILES_PER_DEG;
+
+/** Latitude of a row's centre in LAT_UNITS (positive north), as an exact integer. */
+export function rowLatUnits(row: number): number {
+  return 2 * TOP_LAT * TILES_PER_DEG - 2 * row - 1;
+}
 
 export const TERRAIN_KEYS = [
   'deep_ocean',
@@ -85,11 +99,12 @@ export function decodeMap(bytes: Uint8Array): MapLayers {
     region[i] =
       (bytes[MAP_TILES * 4 + i * 2] ?? 0) | ((bytes[MAP_TILES * 4 + i * 2 + 1] ?? 0) << 8);
   }
+  // Views into the decoded bytes (no copies): keeps load-time memory churn low.
   return {
-    terrain: bytes.slice(0, MAP_TILES),
-    climate: bytes.slice(MAP_TILES, MAP_TILES * 2),
-    flags: bytes.slice(MAP_TILES * 2, MAP_TILES * 3),
-    distLand: bytes.slice(MAP_TILES * 3, MAP_TILES * 4),
+    terrain: bytes.subarray(0, MAP_TILES),
+    climate: bytes.subarray(MAP_TILES, MAP_TILES * 2),
+    flags: bytes.subarray(MAP_TILES * 2, MAP_TILES * 3),
+    distLand: bytes.subarray(MAP_TILES * 3, MAP_TILES * 4),
     region,
   };
 }
@@ -99,8 +114,8 @@ export const MapMetaSchema = z
     format: z.literal(1),
     cols: z.literal(MAP_COLS),
     rows: z.literal(MAP_ROWS),
-    topLat: z.literal(72),
-    tileDeg: z.literal(0.5),
+    topLat: z.literal(TOP_LAT),
+    tileDeg: z.literal(TILE_DEG),
     layers: z.array(z.string()),
     terrain: z.array(z.string()),
     climate: z.array(z.string()),

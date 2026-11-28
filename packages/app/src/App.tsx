@@ -93,6 +93,11 @@ export function App({ map, worker }: { map: MapInput; worker: Comlink.Remote<Wor
     null,
   );
   const clearBanner = useCallback(() => setBanner(null), []);
+  // Stable callback: an inline one would re-attach (and repaint) the minimap on every render.
+  const attachMinimap = useCallback(
+    (c: HTMLCanvasElement | null) => viewRef.current?.attachMinimap(c),
+    [],
+  );
 
   const flash = useCallback((msg: string) => {
     setStatus(msg);
@@ -128,7 +133,7 @@ export function App({ map, worker }: { map: MapInput; worker: Comlink.Remote<Wor
     void createMapView(host, {
       map,
       onSelect: (id) => setSelected(id),
-      start: cp ? { col: cp.col, row: cp.row, ppt: 6 } : undefined,
+      start: cp ? { col: cp.col, row: cp.row, ppt: 10 } : undefined,
       maxFps: Number(new URLSearchParams(window.location.search).get('maxfps')) || 0,
     }).then((v) => {
       if (cancelled) {
@@ -316,7 +321,7 @@ export function App({ map, worker }: { map: MapInput; worker: Comlink.Remote<Wor
       )}
       {selectedView && <SettlementPanel s={selectedView} onClose={() => setSelected(null)} />}
       <Legend terrain={legendTerrain} openOceanColor={rgb(OPEN_OCEAN)} riverColor={RIVER} />
-      <MinimapCanvas canvasRef={(c) => viewRef.current?.attachMinimap(c)} />
+      <MinimapCanvas canvasRef={attachMinimap} />
       <HelpLine />
       <StatusLine message={status} />
       {banner && (
