@@ -47,8 +47,18 @@ export interface ArmyMarker {
 }
 
 /** What a click on the map hit. `button` 0 = left (select), 2 = right (order). */
+/** An agent on the map (Phase 4). */
+export interface AgentMarker {
+  id: string;
+  col: number;
+  row: number;
+  color: string;
+  kind: string;
+  spent: boolean;
+}
+
 export interface MapClick {
-  kind: 'army' | 'settlement' | 'tile';
+  kind: 'army' | 'settlement' | 'agent' | 'tile';
   id: string | null;
   col: number;
   row: number;

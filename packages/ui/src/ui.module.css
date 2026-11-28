@@ -721,3 +721,158 @@
 .line_peace {
   color: #2f4f7a;
 }
+
+/* ---- Characters, family tree, agents (Phase 4) ---- */
+.initial,
+.initialDead {
+  display: inline-block;
+  border-radius: 50%;
+  text-align: center;
+  color: #fff;
+  font-weight: bold;
+  border: 2px solid #fdf8ec;
+  box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.35);
+  flex: none;
+}
+.initialDead {
+  filter: grayscale(0.8);
+  opacity: 0.6;
+}
+.card {
+  border: 1px solid rgba(90, 60, 30, 0.3);
+  border-radius: 6px;
+  padding: 8px 10px;
+  background: rgba(255, 255, 255, 0.35);
+  font-size: 14px;
+  min-width: 0;
+}
+.cardHead {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+}
+.cardHead .tag {
+  margin-left: 6px;
+}
+.attrs {
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  gap: 4px;
+  margin: 8px 0;
+  text-align: center;
+}
+.attrs dt {
+  font-size: 11px;
+  opacity: 0.7;
+}
+.attrs dd {
+  margin: 0;
+  font-weight: bold;
+}
+.traitList {
+  list-style: none;
+  padding: 0;
+  margin: 4px 0;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+}
+.traitList li {
+  font-size: 12px;
+  padding: 1px 7px;
+  border-radius: 10px;
+  border: 1px solid rgba(90, 60, 30, 0.35);
+  cursor: help;
+}
+.trait_governance {
+  background: rgba(47, 79, 122, 0.12);
+}
+.trait_military {
+  background: rgba(122, 47, 34, 0.12);
+}
+.trait_faith {
+  background: rgba(154, 107, 18, 0.14);
+}
+.trait_health {
+  background: rgba(47, 107, 58, 0.12);
+}
+.dialogTree {
+  composes: dialog;
+  min-width: 0;
+  width: min(980px, calc(100vw - 32px));
+  max-width: none;
+  max-height: calc(100vh - 40px);
+  overflow-y: auto;
+  box-sizing: border-box;
+}
+.treeLayout {
+  display: grid;
+  grid-template-columns: 1fr 300px;
+  gap: 14px;
+  align-items: start;
+}
+@media (max-width: 760px) {
+  .treeLayout {
+    grid-template-columns: 1fr;
+  }
+}
+.tree {
+  min-width: 0;
+}
+.generation {
+  margin-bottom: 8px;
+}
+.genLabel {
+  font-size: 12px;
+  opacity: 0.65;
+  margin-bottom: 3px;
+}
+.genRow {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.person,
+.personOn {
+  font: inherit;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  width: 92px;
+  padding: 5px 3px;
+  border: 1px solid rgba(90, 60, 30, 0.25);
+  border-radius: 6px;
+  background: rgba(255, 255, 255, 0.4);
+  cursor: pointer;
+  color: var(--ink);
+}
+.personOn {
+  background: rgba(122, 47, 34, 0.14);
+  border-color: #7a2f22;
+}
+.personName {
+  font-size: 12px;
+  line-height: 1.15;
+  text-align: center;
+  overflow-wrap: anywhere;
+}
+.postRow {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  font-size: 13px;
+  margin: 6px 0;
+}
+.postRow select {
+  font: inherit;
+  font-size: 13px;
+  max-width: 200px;
+}
+.line_family,
+.line_succession {
+  color: #5a3d7a;
+}
+.line_agent {
+  color: #2f4f7a;
+}

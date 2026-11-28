@@ -1,0 +1,344 @@
+/**
+ * Phase 4 views for the worker: families, characters, agents and the fog of
+ * war. Pure functions of (world, state, player faction).
+ */
+import {
+  AGENT_ACTIONS,
+  AGENT_KINDS,
+  MAP_COLS,
+  agentCap,
+  agentChance,
+  dateOfTurn,
+  effectiveAttrs,
+  findPath,
+  isAlive,
+  isEligible,
+  lawOf,
+  postOf,
+  sortedIds,
+  validateCommand,
+  visibleTiles,
+  type AgentActionKind,
+  type AgentKind,
+  type CharacterState,
+  type Command,
+  type GameState,
+  type World,
+} from '@anno/sim';
+import { factionById, religionById, settlementById } from './staticData.ts';
+
+const colRow = (tile: number) => ({ col: tile % MAP_COLS, row: Math.floor(tile / MAP_COLS) });
+const yearOf = (s: GameState) => dateOfTurn(s.meta.turn, s.meta.pacing, s.meta.startYear).year;
+const factionName = (f: string) =>
+  f === 'independent' ? 'Independent' : (factionById.get(f)?.name ?? f);
+const colorOf = (f: string) => factionById.get(f)?.color ?? '#9a9a9a';
+
+export function characterView(world: World, s: GameState, c: CharacterState, me: string | null) {
+  const year = yearOf(s);
+  const court = s.courts[c.faction];
+  const post = postOf(s, c.id);
+  const law = lawOf(world, c.faction);
+  const kids = sortedIds(s.characters).filter(
+    (id) => s.characters[id]!.father === c.id || s.characters[id]!.mother === c.id,
+  );
+  const mine = c.faction === me;
+  return {
+    id: c.id,
+    name: c.name,
+    female: c.female,
+    faction: c.faction,
+    factionName: factionName(c.faction),
+    color: colorOf(c.faction),
+    age: (c.deathYear ?? year) - c.birthYear,
+    birthYear: c.birthYear,
+    deathYear: c.deathYear,
+    alive: isAlive(c),
+    attrs: effectiveAttrs(world, c),
+    traits: sortedIds(c.traits).map((id) => {
+      const t = world.traits[id];
+      const level = c.traits[id]!;
+      return {
+        id,
+        level,
+        label: t?.levels.find((l) => l.level === level)?.label ?? id,
+        category: t?.category ?? 'personal',
+      };
+    }),
+    retinue: c.retinue.map((id) => ({ id, name: world.retinue[id]?.name ?? id })),
+    post: post
+      ? post.kind === 'general'
+        ? { kind: 'general' as const, id: post.armyId, name: '' }
+        : {
+            kind: 'governor' as const,
+            id: post.settlementId,
+            name: settlementById.get(post.settlementId)?.name ?? post.settlementId,
+          }
+      : null,
+    isRuler: court?.ruler === c.id,
+    isHeir: court?.heir === c.id,
+    family: c.family,
+    ofDynasty: c.dynasty === c.faction,
+    generated: c.id.startsWith('ch_'),
+    spouseId: c.spouse,
+    fatherId: c.father,
+    motherId: c.mother,
+    childIds: kids,
+    adoptable: c.adoptable,
+    canDesignate:
+      mine &&
+      law === 'designation' &&
+      court?.ruler !== c.id &&
+      court?.heir !== c.id &&
+      isEligible(world, c, c.faction, law, year),
+    canAdopt: mine && c.adoptable && !c.family && isAlive(c),
+  };
+}
+export type CharacterView = ReturnType<typeof characterView>;
+
+/**
+ * The family of a faction as generations around the ruler: grandparents (−2)
+ * to great-grandchildren (+3), spouses beside their partners, plus captains.
+ */
+export function courtView(world: World, s: GameState, faction: string, me: string | null) {
+  const court = s.courts[faction];
+  if (!court?.ruler) return null;
+  const gen = new Map<string, number>();
+  const queue: string[] = [court.ruler];
+  gen.set(court.ruler, 0);
+  const children = new Map<string, string[]>();
+  for (const id of sortedIds(s.characters)) {
+    const c = s.characters[id]!;
+    for (const p of [c.father, c.mother]) if (p) children.set(p, [...(children.get(p) ?? []), id]);
+  }
+  while (queue.length) {
+    const id = queue.shift()!;
+    const g = gen.get(id)!;
+    const c = s.characters[id];
+    if (!c) continue;
+    const link = (other: string | null | undefined, d: number) => {
+      if (!other || gen.has(other) || !s.characters[other]) return;
+      const ng = g + d;
+      if (ng < -2 || ng > 3) return;
+      gen.set(other, ng);
+      queue.push(other);
+    };
+    link(c.father, -1);
+    link(c.mother, -1);
+    for (const k of children.get(id) ?? []) link(k, 1);
+    if (c.spouse && !gen.has(c.spouse) && s.characters[c.spouse]) gen.set(c.spouse, g);
+  }
+  const people = [...gen.entries()]
+    .sort((a, b) => a[1] - b[1] || (a[0] < b[0] ? -1 : 1))
+    .map(([id, g]) => ({ ...characterView(world, s, s.characters[id]!, me), gen: g }));
+  const captains = sortedIds(s.characters)
+    .map((id) => s.characters[id]!)
+    .filter((c) => c.faction === faction && !c.family && isAlive(c))
+    .map((c) => characterView(world, s, c, me));
+  return {
+    faction,
+    factionName: factionName(faction),
+    color: colorOf(faction),
+    law: lawOf(world, faction),
+    femaleRulers: world.factions[faction]?.femaleRulersAllowed ?? false,
+    rulerId: court.ruler,
+    heirId: court.heir,
+    people,
+    captains,
+  };
+}
+export type CourtView = NonNullable<ReturnType<typeof courtView>>;
+
+/** People of the player's faction free to take a post (adults, alive, not holding another post). */
+export function candidates(
+  world: World,
+  s: GameState,
+  faction: string,
+  kind: 'general' | 'governor',
+) {
+  const year = yearOf(s);
+  const coa = world.cultures[world.factions[faction]?.culture ?? '']?.comingOfAge ?? 16;
+  return sortedIds(s.characters)
+    .map((id) => s.characters[id]!)
+    .filter((c) => c.faction === faction && isAlive(c) && year - c.birthYear >= coa)
+    .filter((c) => {
+      const p = postOf(s, c.id);
+      return !p || (kind === 'governor' && p.kind === 'governor');
+    })
+    .map((c) => {
+      const a = effectiveAttrs(world, c);
+      return { id: c.id, name: c.name, command: a.command, administration: a.administration };
+    })
+    .sort((x, y) =>
+      kind === 'general' ? y.command - x.command : y.administration - x.administration,
+    );
+}
+
+export function agentKindName(world: World, faction: string, kind: AgentKind): string | null {
+  if (kind !== 'cleric') return null;
+  const religion = world.factions[faction]?.religion;
+  return religion ? (religionById.get(religion)?.clericName ?? null) : null;
+}
+
+/** Agent markers the player can see (own always; others only within sight). */
+export function agentMarkers(world: World, s: GameState, me: string | null) {
+  const vis = me ? visibleTiles(world, s, me) : null;
+  return sortedIds(s.agents)
+    .map((id) => s.agents[id]!)
+    .filter((a) => !vis || a.owner === me || vis[a.tile] === 1)
+    .map((a) => ({
+      id: a.id,
+      owner: a.owner,
+      kind: a.kind,
+      ...colRow(a.tile),
+      color: colorOf(a.owner),
+      mine: a.owner === me,
+      spent: a.movement <= 0,
+    }));
+}
+
+/** Everything within an agent's reach that it could act on, with the chance of each. */
+export function agentDetail(world: World, s: GameState, id: string, me: string | null) {
+  const a = s.agents[id];
+  if (!a) return null;
+  const mine = a.owner === me;
+  const cols = MAP_COLS;
+  const near = (t: number) => {
+    const dcRaw = Math.abs((t % cols) - (a.tile % cols));
+    return (
+      Math.max(
+        Math.min(dcRaw, cols - dcRaw),
+        Math.abs(Math.floor(t / cols) - Math.floor(a.tile / cols)),
+      ) <= 1
+    );
+  };
+  const options: {
+    action: AgentActionKind;
+    targetId: string;
+    targetName: string;
+    chain?: string;
+    chance: number | null;
+    cost: number;
+    reason: string | null;
+  }[] = [];
+  const add = (action: AgentActionKind, targetId: string, targetName: string, chain?: string) => {
+    const cmd = {
+      type: 'AgentAction' as const,
+      factionId: a.owner,
+      agentId: a.id,
+      action,
+      targetId,
+      ...(chain ? { chain } : {}),
+    };
+    const est = agentChance(world, s, cmd);
+    const reason = 'reason' in est ? est.reason : validateCommand(world, s, cmd);
+    options.push({
+      action,
+      targetId,
+      targetName,
+      ...(chain ? { chain } : {}),
+      chance: 'reason' in est ? null : est.chance,
+      cost: 'reason' in est ? 0 : est.cost,
+      reason: reason ?? null,
+    });
+  };
+  if (mine) {
+    const allowed = AGENT_ACTIONS[a.kind] as readonly AgentActionKind[];
+    for (const sid of sortedIds(world.settlementTile)) {
+      const st = s.settlements[sid];
+      if (!st || st.owner === a.owner || !near(world.settlementTile[sid]!)) continue;
+      const name = settlementById.get(sid)?.name ?? sid;
+      if (allowed.includes('bribeSettlement')) add('bribeSettlement', sid, name);
+      if (allowed.includes('infiltrate')) add('infiltrate', sid, name);
+      if (allowed.includes('sabotage'))
+        for (const chain of sortedIds(st.buildings))
+          if (chain !== 'core_government') add('sabotage', sid, name, chain);
+      if (allowed.includes('assassinate') && st.governor)
+        add('assassinate', st.governor, s.characters[st.governor]?.name ?? st.governor);
+    }
+    for (const aid of sortedIds(s.armies)) {
+      const army = s.armies[aid]!;
+      if (army.owner === a.owner || !near(army.tile)) continue;
+      if (allowed.includes('bribeArmy')) add('bribeArmy', aid, `${factionName(army.owner)}`);
+      if (allowed.includes('assassinate') && army.general)
+        add('assassinate', army.general, s.characters[army.general]?.name ?? army.general);
+    }
+    for (const gid of sortedIds(s.agents)) {
+      const other = s.agents[gid]!;
+      if (other.owner === a.owner || !near(other.tile)) continue;
+      if (allowed.includes('counter'))
+        add('counter', gid, `${factionName(other.owner)} ${other.kind}`);
+      if (allowed.includes('buyOut') && other.kind === 'merchant')
+        add('buyOut', gid, `${factionName(other.owner)} merchant`);
+    }
+  }
+  return {
+    id: a.id,
+    kind: a.kind,
+    clericName: agentKindName(world, a.owner, a.kind),
+    name: a.name,
+    owner: a.owner,
+    ownerName: factionName(a.owner),
+    ownerColor: colorOf(a.owner),
+    mine,
+    skill: a.skill,
+    movement: a.movement,
+    fullMovement: world.agents.movementPoints,
+    ...colRow(a.tile),
+    options,
+  };
+}
+export type AgentDetail = NonNullable<ReturnType<typeof agentDetail>>;
+
+/** A route for an agent: tiles and how many are reachable this turn. */
+export function planAgentRoute(
+  world: World,
+  s: GameState,
+  id: string,
+  col: number,
+  row: number,
+  me: string | null,
+) {
+  const a = s.agents[id];
+  if (!a || a.owner !== me) return null;
+  const goal = row * MAP_COLS + col;
+  if (goal === a.tile) return null;
+  const path = findPath(world, s, a.owner, a.tile, goal);
+  if (!path) return null;
+  let used = 0;
+  let reachable = 0;
+  for (const c of path.costs) {
+    if (used + c > a.movement) break;
+    used += c;
+    reachable++;
+  }
+  return { tiles: path.tiles.map(colRow), reachable, movePath: path.tiles };
+}
+
+/** Agents the player can recruit in a settlement, with the reason when not. */
+export function agentOptions(world: World, s: GameState, settlementId: string, me: string | null) {
+  const st = s.settlements[settlementId];
+  if (!me || !st || st.owner !== me) return [];
+  return AGENT_KINDS.map((kind) => {
+    const cmd: Command = { type: 'RecruitAgent', factionId: me, settlementId, kind };
+    const reason = validateCommand(world, s, cmd);
+    return {
+      kind,
+      clericName: agentKindName(world, me, kind),
+      cost: world.agents.costByKind[AGENT_KINDS.indexOf(kind)] ?? 0,
+      upkeep: world.agents.upkeepByKind[AGENT_KINDS.indexOf(kind)] ?? 0,
+      cap: agentCap(world, s, me),
+      ok: reason === null,
+      reason,
+    };
+  });
+}
+
+/** Armies the player may see: own always, others only within sight. */
+export function visibleArmyIds(world: World, s: GameState, me: string | null): Set<string> {
+  const vis = me ? visibleTiles(world, s, me) : null;
+  return new Set(
+    sortedIds(s.armies).filter(
+      (id) => !vis || s.armies[id]!.owner === me || vis[s.armies[id]!.tile] === 1,
+    ),
+  );
+}

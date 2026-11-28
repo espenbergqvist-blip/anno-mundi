@@ -12,7 +12,9 @@ import {
 } from '@anno/render';
 import { snowLevels, type Command, type GameEvent } from '@anno/sim';
 import {
+  AgentPanel,
   ArmyPanel,
+  FamilyTreeDialog,
   BattleDialog,
   BattleReport,
   DebugOverlay,
@@ -29,7 +31,10 @@ import {
   TurnBanner,
   TurnSummary,
   t,
+  type AgentActionView,
+  type AgentView,
   type ArmyActions,
+  type CourtView,
   type BattleChoice,
   type BattleDialogTarget,
   type BattleReportView,
@@ -54,6 +59,7 @@ import {
   settlementById,
   unitById,
 } from './staticData.ts';
+import { courtLines } from './court.ts';
 import { battleReport, militaryLines } from './military.ts';
 import type {
   ArmyDetail,
@@ -67,7 +73,7 @@ import type {
 const AUTOSAVE = 'autosave';
 const INDEPENDENT_COLOR = '#9a9a9a';
 
-type Dialog = 'save' | 'load' | 'new' | 'diplomacy' | null;
+type Dialog = 'save' | 'load' | 'new' | 'diplomacy' | 'family' | null;
 
 interface PendingBattle {
   order: BattleOrder;
@@ -252,6 +258,9 @@ export function App({ map, worker }: { map: MapInput; worker: Comlink.Remote<Wor
     reports: BattleReportView[];
   } | null>(null);
   const [armySel, setArmySel] = useState<string | null>(null);
+  const [agentSel, setAgentSel] = useState<string | null>(null);
+  const [agent, setAgent] = useState<AgentView | null>(null);
+  const [family, setFamily] = useState<{ court: CourtView; pick: string | null } | null>(null);
   const [army, setArmy] = useState<ArmyDetail | null>(null);
   const [battle, setBattle] = useState<PendingBattle | null>(null);
   const [report, setReport] = useState<BattleReportView | null>(null);
@@ -318,6 +327,7 @@ export function App({ map, worker }: { map: MapInput; worker: Comlink.Remote<Wor
         view: v,
         screenPositionOf: (id: string) => v.screenPositionOf(id),
         screenPositionOfArmy: (id: string) => v.screenPositionOfArmy(id),
+        screenPositionOfAgent: (id: string) => v.screenPositionOfAgent(id),
         screenPositionOfTile: (col: number, row: number) => v.screenPositionOfTile(col, row),
         centerOn: (id: string) => {
           const tile = mapMeta.settlements[id];
@@ -428,7 +438,10 @@ export function App({ map, worker }: { map: MapInput; worker: Comlink.Remote<Wor
       const reports: BattleReportView[] = [];
       setSummary({
         title: t('summary.title', { date: dateText(r.view) }),
-        lines: summaryLines(r.events, r.view.playerFactionId, reports),
+        lines: [
+          ...summaryLines(r.events, r.view.playerFactionId, reports),
+          ...courtLines(r.events, r.view.playerFactionId, r.labels),
+        ],
         reports,
       });
       await autosave(r.view);
@@ -460,10 +473,34 @@ export function App({ map, worker }: { map: MapInput; worker: Comlink.Remote<Wor
     void worker.armies().then((list) => {
       if (live) viewRef.current?.setArmies(list);
     });
+    void worker.agents().then((list) => {
+      if (live) viewRef.current?.setAgents(list);
+    });
+    void worker.fog().then((vis) => {
+      if (live) viewRef.current?.setFog(vis);
+    });
     return () => {
       live = false;
     };
   }, [game, mapReady, worker]);
+
+  // Details of the selected agent, refreshed after every change.
+  useEffect(() => {
+    let live = true;
+    viewRef.current?.setSelectedAgent(agentSel);
+    if (!agentSel || !game) {
+      setAgent(null);
+      return;
+    }
+    void worker.agentDetail(agentSel).then((d) => {
+      if (!live) return;
+      setAgent(d);
+      if (!d) setAgentSel(null);
+    });
+    return () => {
+      live = false;
+    };
+  }, [agentSel, game, worker]);
 
   // Details of the selected army, refreshed after every change; deselect when it is gone.
   useEffect(() => {
@@ -547,29 +584,42 @@ export function App({ map, worker }: { map: MapInput; worker: Comlink.Remote<Wor
     [worker, flash, orderFor, openBattle, send, me],
   );
 
+  const moveAgent = useCallback(
+    async (id: string, col: number, row: number) => {
+      const plan = await worker.planAgentRoute(id, col, row);
+      if (!plan || plan.movePath.length === 0) return;
+      await send({ type: 'MoveAgent', factionId: me ?? '', agentId: id, path: plan.movePath });
+      viewRef.current?.setPathPreview(null);
+    },
+    [worker, send, me],
+  );
+
   clickRef.current = (c: MapClick) => {
     if (dialog || battle) return;
     if (c.button === 2) {
-      if (army?.isMine && armySel) void orderArmy(armySel, c.col, c.row);
+      if (agent?.mine && agentSel) void moveAgent(agentSel, c.col, c.row);
+      else if (army?.isMine && armySel) void orderArmy(armySel, c.col, c.row);
       return;
     }
     if (c.button !== 0) return;
-    if (c.kind === 'army') {
-      setArmySel(c.id);
-      setSelected(null);
-    } else if (c.kind === 'settlement') {
-      setSelected(c.id);
-      setArmySel(null);
-    } else {
-      setSelected(null);
-      setArmySel(null);
-    }
+    setSelected(c.kind === 'settlement' ? c.id : null);
+    setArmySel(c.kind === 'army' ? c.id : null);
+    setAgentSel(c.kind === 'agent' ? c.id : null);
   };
 
   // Live route preview while an own army is selected.
   const hoverSeq = useRef(0);
   hoverRef.current = (tile) => {
     const seq = ++hoverSeq.current;
+    if (tile && agentSel && agent?.mine && agent.movement > 0) {
+      void worker.planAgentRoute(agentSel, tile.col, tile.row).then((plan) => {
+        if (seq !== hoverSeq.current) return;
+        viewRef.current?.setPathPreview(
+          plan ? { tiles: plan.tiles, reachable: plan.reachable, attack: false } : null,
+        );
+      });
+      return;
+    }
     if (!tile || !armySel || !army?.isMine || army.movement <= 0) {
       viewRef.current?.setPathPreview(null);
       return;
@@ -640,8 +690,73 @@ export function App({ map, worker }: { map: MapInput; worker: Comlink.Remote<Wor
           toSettlement: to,
         }).then((ev) => ev && flash(t('status.sailed', { name: nameOf(to) })));
       },
+      onGeneral: (characterId) =>
+        void (
+          armySel &&
+          send({ type: 'AssignGeneral', factionId: me ?? '', armyId: armySel, characterId })
+        ),
+      onShowCharacter: (id) => void openFamily(id),
     }),
     [armySel, me, send, flash],
+  );
+
+  async function openFamily(pick: string | null = null) {
+    const court = await worker.court();
+    if (!court) return;
+    setFamily({ court, pick });
+    setDialog('family');
+  }
+
+  const actAgent = useCallback(
+    async (o: AgentActionView) => {
+      if (!agentSel) return;
+      const events = await send({
+        type: 'AgentAction',
+        factionId: me ?? '',
+        agentId: agentSel,
+        action: o.action as 'bribeArmy',
+        targetId: o.targetId,
+        ...(o.chain ? { chain: o.chain } : {}),
+      });
+      const res = events?.find((e) => e.type === 'AgentResult');
+      if (res && res.type === 'AgentResult') {
+        const what = t(`agent.action.${o.action}`, {
+          target: o.targetName,
+          building: o.chain ?? '',
+        });
+        flash(
+          t(
+            res.success
+              ? 'agent.result.success'
+              : res.agentLost
+                ? 'agent.result.lost'
+                : 'agent.result.failure',
+            {
+              what,
+            },
+          ),
+        );
+      }
+    },
+    [agentSel, me, send, flash],
+  );
+
+  const designateHeir = useCallback(
+    async (id: string) => {
+      await send({ type: 'DesignateHeir', factionId: me ?? '', characterId: id });
+      const court = await worker.court();
+      if (court) setFamily({ court, pick: id });
+    },
+    [send, me, worker],
+  );
+
+  const adopt = useCallback(
+    async (id: string) => {
+      await send({ type: 'AdoptCharacter', factionId: me ?? '', characterId: id });
+      const court = await worker.court();
+      if (court) setFamily({ court, pick: id });
+    },
+    [send, me, worker],
   );
 
   const openDiplomacy = useCallback(async () => {
@@ -697,6 +812,16 @@ export function App({ map, worker }: { map: MapInput; worker: Comlink.Remote<Wor
             }
           });
         }),
+      onGovernor: (characterId) =>
+        void send({ type: 'AssignGovernor', factionId: me, settlementId: sid, characterId }),
+      onRecruitAgent: (kind) =>
+        void send({
+          type: 'RecruitAgent',
+          factionId: me,
+          settlementId: sid,
+          kind: kind as 'spy',
+        }).then((ev) => ev && flash(t('status.agentRecruited', { name: nameOf(sid) }))),
+      onShowCharacter: (id) => void openFamily(id),
       onSally: () => {
         void openBattle(
           { kind: 'sally', settlementId: sid },
@@ -821,6 +946,15 @@ export function App({ map, worker }: { map: MapInput; worker: Comlink.Remote<Wor
       ) {
         setPolitical((p) => !p);
       } else if (
+        (e.key === 'f' || e.key === 'F') &&
+        !e.metaKey &&
+        !e.ctrlKey &&
+        !e.altKey &&
+        !typing &&
+        me
+      ) {
+        void openFamily();
+      } else if (
         (e.key === 'g' || e.key === 'G') &&
         !e.metaKey &&
         !e.ctrlKey &&
@@ -887,6 +1021,7 @@ export function App({ map, worker }: { map: MapInput; worker: Comlink.Remote<Wor
           onNewGame={() => setDialog('new')}
           onExport={() => void doExport()}
           onDiplomacy={() => void openDiplomacy()}
+          onFamily={() => void openFamily()}
         />
       )}
       {selectedView && (
@@ -898,10 +1033,28 @@ export function App({ map, worker }: { map: MapInput; worker: Comlink.Remote<Wor
           onClose={() => setSelected(null)}
         />
       )}
+      {agent && !selectedView && !army && (
+        <AgentPanel
+          key={agent.id}
+          a={agent}
+          onAct={(o) => void actAgent(o)}
+          onClose={() => setAgentSel(null)}
+        />
+      )}
+      {family && dialog === 'family' && (
+        <FamilyTreeDialog
+          key={family.pick ?? family.court.rulerId}
+          court={family.court}
+          initial={family.pick}
+          onDesignate={(id) => void designateHeir(id)}
+          onAdopt={(id) => void adopt(id)}
+          onClose={() => setDialog(null)}
+        />
+      )}
       {army && !selectedView && (
         <ArmyPanel key={army.id} a={army} actions={armyActions} onClose={() => setArmySel(null)} />
       )}
-      {summary && !selectedView && !army && (
+      {summary && !selectedView && !army && !agent && (
         <TurnSummary
           title={summary.title}
           lines={summary.lines}

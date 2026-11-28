@@ -24,8 +24,11 @@ import {
   wallPctOf,
   warKey,
   yearsAtWar,
+  agentUpkeepYear,
   checkRecruit,
   dateOfTurn,
+  knownOwners,
+  visibleTiles,
   garrisonUpkeepYear,
   growthBpYear,
   hashState,
@@ -44,6 +47,16 @@ import {
   type GameState,
   type Pacing,
 } from '@anno/sim';
+import {
+  agentDetail,
+  agentMarkers,
+  agentOptions,
+  candidates,
+  characterView,
+  courtView,
+  planAgentRoute,
+  visibleArmyIds,
+} from './workerCourt.ts';
 import {
   balance,
   balanceArray,
@@ -105,9 +118,12 @@ function view(): WorkerGameView {
   const independentNames: Record<string, string | null> = {};
   const income: Record<string, number> = {};
   const expenses: Record<string, number> = {};
+  const me = playerFaction();
+  // With fog of war, the player sees the owners they believe in (last seen when out of sight).
+  const believed = me ? knownOwners(world, s, me) : null;
   for (const id of sortedIds(s.settlements)) {
     const st = s.settlements[id]!;
-    owners[id] = st.owner;
+    owners[id] = believed?.[id] ?? st.owner;
     independentNames[id] = st.independentName;
     if (st.owner === 'independent') continue;
     income[st.owner] =
@@ -117,6 +133,15 @@ function view(): WorkerGameView {
       (expenses[st.owner] ?? 0) +
       perTurn(garrisonUpkeepYear(world, st), s.meta.pacing, s.meta.turn);
   }
+  // Field armies and agents cost upkeep too.
+  for (const aid of sortedIds(s.armies)) {
+    const a = s.armies[aid]!;
+    const yearly = a.units.reduce((t, u) => t + (world.units[u.unit]?.upkeep ?? 0), 0);
+    expenses[a.owner] = (expenses[a.owner] ?? 0) + perTurn(yearly, s.meta.pacing, s.meta.turn);
+  }
+  for (const f of sortedIds(s.factions))
+    expenses[f] =
+      (expenses[f] ?? 0) + perTurn(agentUpkeepYear(world, s, f), s.meta.pacing, s.meta.turn);
   const factions: WorkerGameView['factions'] = {};
   for (const f of sortedIds(s.factions)) {
     factions[f] = {
@@ -248,6 +273,12 @@ function settlementDetail(id: string) {
       men: g.men,
     })),
     wallPct: wallPctOf(world, world.siege, st),
+    governor:
+      st.governor && s.characters[st.governor]
+        ? characterView(world, s, s.characters[st.governor]!, playerFaction())
+        : null,
+    governorCandidates: mine ? candidates(world, s, st.owner, 'governor') : [],
+    agentOptions: agentOptions(world, s, id, playerFaction()),
     siege: st.siege
       ? {
           by: st.siege.by,
@@ -297,17 +328,20 @@ function settlementAt(tile: number): string | null {
 
 function armyMarkers() {
   const s = game();
-  return sortedIds(s.armies).map((id) => {
-    const a = s.armies[id]!;
-    return {
-      id,
-      owner: a.owner,
-      ...colRow(a.tile),
-      color: colorOf(a.owner),
-      units: a.units.length,
-      spent: a.movement <= 0,
-    };
-  });
+  const seen = visibleArmyIds(world, s, playerFaction());
+  return sortedIds(s.armies)
+    .filter((id) => seen.has(id))
+    .map((id) => {
+      const a = s.armies[id]!;
+      return {
+        id,
+        owner: a.owner,
+        ...colRow(a.tile),
+        color: colorOf(a.owner),
+        units: a.units.length,
+        spent: a.movement <= 0,
+      };
+    });
 }
 
 function unitRows(units: readonly { unit: string; men: number; exp?: number }[]) {
@@ -366,6 +400,11 @@ function armyDetail(id: string) {
     canGarrison: mine && !!here && s.settlements[here]!.owner === me,
     sail,
     maxUnits: world.army.maxUnits,
+    general:
+      a.general && s.characters[a.general]
+        ? characterView(world, s, s.characters[a.general]!, me)
+        : null,
+    generalCandidates: mine ? candidates(world, s, a.owner, 'general') : [],
   };
 }
 
@@ -542,6 +581,35 @@ function diplomacy() {
     });
 }
 
+/** Names behind the ids in events, so the screen can write the turn summary. */
+export interface EventLabels {
+  characters: Record<string, string>;
+  traits: Record<string, string>;
+  retinue: Record<string, string>;
+}
+
+function labelsFor(events: readonly GameEvent[]): EventLabels {
+  const s = game();
+  const out: EventLabels = { characters: {}, traits: {}, retinue: {} };
+  const person = (id: string | null | undefined) => {
+    if (id && s.characters[id]) out.characters[id] = s.characters[id]!.name;
+  };
+  for (const e of events) {
+    const x = e as Record<string, unknown>;
+    for (const k of ['characterId', 'spouseId', 'father', 'mother', 'from', 'to'])
+      if (typeof x[k] === 'string') person(x[k] as string);
+    if (e.type === 'TraitChanged') {
+      const t = world.traits[e.trait];
+      const lvl = Math.max(1, e.level);
+      out.traits[`${e.trait}:${e.level}`] =
+        t?.levels.find((l) => l.level === lvl)?.label ?? e.trait;
+    }
+    if (e.type === 'RetinueJoined')
+      out.retinue[e.retinue] = world.retinue[e.retinue]?.name ?? e.retinue;
+  }
+  return out;
+}
+
 function migrationContext() {
   return { world, scenarioId: scenario.id, startingTreasury: scenario.startingTreasury };
 }
@@ -595,21 +663,45 @@ const api = {
   /** Applies one player command immediately (so the screen updates) and keeps it for the turn's log. */
   command(
     cmd: Command,
-  ): { ok: true; view: WorkerGameView; events: GameEvent[] } | { ok: false; reason: string } {
+  ):
+    | { ok: true; view: WorkerGameView; events: GameEvent[]; labels: EventLabels }
+    | { ok: false; reason: string } {
     const r = applyCommands(world, game(), [cmd]);
     const rejected = r.events.find((e) => e.type === 'CommandRejected');
     if (rejected && rejected.type === 'CommandRejected')
       return { ok: false, reason: rejected.reason };
     pending.push(cmd);
     current = r.state;
-    return { ok: true, view: view(), events: r.events };
+    return { ok: true, view: view(), events: r.events, labels: labelsFor(r.events) };
   },
   armies: armyMarkers,
   armyDetail,
+  court: (faction?: string) =>
+    courtView(world, game(), faction ?? playerFaction() ?? '', playerFaction()),
+  character: (id: string) => {
+    const c = game().characters[id];
+    return c ? characterView(world, game(), c, playerFaction()) : null;
+  },
+  agents: () => agentMarkers(world, game(), playerFaction()),
+  agentDetail: (id: string) => agentDetail(world, game(), id, playerFaction()),
+  planAgentRoute: (id: string, col: number, row: number) =>
+    planAgentRoute(world, game(), id, col, row, playerFaction()),
+  /** Tiles the player sees now (1 byte each), or null for an observer; transferred. */
+  fog(): Uint8Array | null {
+    const me = playerFaction();
+    if (!me) return null;
+    const vis = visibleTiles(world, game(), me);
+    return Comlink.transfer(vis, [vis.buffer as ArrayBuffer]);
+  },
   planRoute,
   battlePreview,
   diplomacy,
-  endTurn(): { view: WorkerGameView; events: GameEvent[]; aiWork: Record<string, number> } {
+  endTurn(): {
+    view: WorkerGameView;
+    events: GameEvent[];
+    aiWork: Record<string, number>;
+    labels: EventLabels;
+  } {
     if (!turnStart) throw new Error('no game running');
     const r = playTurn(
       world,
@@ -624,7 +716,7 @@ const api = {
     current = r.state;
     pending = [];
     log.push(r.log);
-    return { view: view(), events: r.events, aiWork: r.aiWork };
+    return { view: view(), events: r.events, aiWork: r.aiWork, labels: labelsFor(r.events) };
   },
   /**
    * Gzipped save bytes of the current state, including commands given this
