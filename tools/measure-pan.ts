@@ -1,0 +1,109 @@
+/**
+ * npm run measure-pan — builds nothing; serves dist/ and measures frame times
+ * during 10-second keyboard pans (brief §10.1: ≥ 50 fps average, no frame
+ * over 50 ms). Run `npm run build` first. Use --cpu-throttle 4 to slow the CPU
+ * as a rough stand-in for an older laptop (the GPU cannot be throttled), and
+ * --60hz to cap frames at 60 per second like an ordinary display (headless
+ * Chrome otherwise renders as fast as it can, which overloads the GPU queue).
+ */
+import { chromium } from '@playwright/test';
+import { preview } from 'vite';
+import { join } from 'node:path';
+import { ROOT } from './lib/loadData.ts';
+
+const throttleArg = process.argv.indexOf('--cpu-throttle');
+const throttle = throttleArg > 0 ? Number(process.argv[throttleArg + 1]) : 1;
+const headed = process.argv.includes('--headed');
+const cap60 = process.argv.includes('--60hz');
+
+const server = await preview({
+  configFile: join(ROOT, 'packages/app/vite.config.ts'),
+  preview: { port: 4174, strictPort: true },
+});
+const browser = await chromium.launch({
+  headless: !headed,
+  channel: headed ? undefined : 'chromium',
+  args: [
+    '--enable-gpu',
+    '--ignore-gpu-blocklist',
+    '--disable-frame-rate-limit',
+    '--disable-gpu-vsync',
+  ],
+});
+const results: string[] = [];
+const page = await browser.newPage({ viewport: { width: 1920, height: 1080 } });
+const consoleErrors: string[] = [];
+page.on('console', (m) => m.type() === 'error' && consoleErrors.push(m.text()));
+page.on('pageerror', (e) => consoleErrors.push(e.message));
+if (throttle > 1) {
+  const cdp = await page.context().newCDPSession(page);
+  await cdp.send('Emulation.setCPUThrottlingRate', { rate: throttle });
+}
+// First load over an emulated 50 Mbit/s line with an empty cache (brief §10.1: under 8 s).
+{
+  const loadPage = await browser.newPage({ viewport: { width: 1920, height: 1080 } });
+  const net = await loadPage.context().newCDPSession(loadPage);
+  await net.send('Network.enable');
+  await net.send('Network.setCacheDisabled', { cacheDisabled: true });
+  await net.send('Network.emulateNetworkConditions', {
+    offline: false,
+    latency: 40,
+    downloadThroughput: (50 * 1024 * 1024) / 8,
+    uploadThroughput: (10 * 1024 * 1024) / 8,
+  });
+  const t0 = Date.now();
+  await loadPage.goto('http://localhost:4174/');
+  await loadPage.waitForFunction(() => Boolean((window as unknown as { __anno?: unknown }).__anno));
+  const ms = Date.now() - t0;
+  results.push(
+    `${ms < 8000 ? 'PASS' : 'FAIL'}  first load at 50 Mbit/s, empty cache: ${(ms / 1000).toFixed(2)} s until the map is interactive`,
+  );
+  await loadPage.close();
+}
+await page.goto(`http://localhost:4174/${cap60 ? '?maxfps=60' : ''}`);
+await page.waitForFunction(() => Boolean((window as unknown as { __anno?: unknown }).__anno));
+const renderer = await page.evaluate(() => {
+  const gl = document.createElement('canvas').getContext('webgl');
+  const ext = gl?.getExtension('WEBGL_debug_renderer_info');
+  return ext && gl ? String(gl.getParameter(ext.UNMASKED_RENDERER_WEBGL)) : 'unknown';
+});
+
+type Anno = {
+  view: {
+    centerOn(c: number, r: number, p: number): void;
+    resetStats(): void;
+    getStats(): { avgFps: number; worstFrameMs: number; frames: number };
+  };
+};
+for (const [label, ppt] of [
+  ['mid zoom (6 px/tile)', 6],
+  ['near zoom (20 px/tile)', 20],
+] as const) {
+  await page.evaluate(
+    (p) => (window as unknown as { __anno: Anno }).__anno.view.centerOn(560, 100, p),
+    ppt,
+  );
+  await page.waitForTimeout(1500);
+  await page.locator('canvas[aria-label="World map"]').focus();
+  await page.evaluate(() => (window as unknown as { __anno: Anno }).__anno.view.resetStats());
+  await page.keyboard.down('d');
+  await page.waitForTimeout(10_000);
+  await page.keyboard.up('d');
+  const s = await page.evaluate(() =>
+    (window as unknown as { __anno: Anno }).__anno.view.getStats(),
+  );
+  const pass = s.avgFps >= 50 && s.worstFrameMs <= 50;
+  results.push(
+    `${pass ? 'PASS' : 'FAIL'}  ${label}: ${s.avgFps} fps average, worst frame ${s.worstFrameMs} ms, ${s.frames} frames`,
+  );
+}
+console.log(
+  `GPU: ${renderer} · CPU throttle ×${throttle} · ${cap60 ? 'capped at 60 fps like a 60 Hz display' : 'uncapped frame rate'}`,
+);
+for (const r of results) console.log(r);
+if (consoleErrors.length) {
+  console.log('FAIL  console errors:', consoleErrors.slice(0, 3).join(' / '));
+  process.exitCode = 1;
+}
+await browser.close();
+server.httpServer.close();

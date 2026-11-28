@@ -1,0 +1,187 @@
+import { useEffect, useRef, useState } from 'react';
+import { t } from './i18n.ts';
+import styles from './ui.module.css';
+import type { SaveSlotView } from './views.ts';
+
+function Modal({
+  title,
+  children,
+  onCancel,
+}: {
+  title: string;
+  children: React.ReactNode;
+  onCancel: () => void;
+}) {
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => e.key === 'Escape' && onCancel();
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, [onCancel]);
+  return (
+    <div
+      className={styles.backdrop}
+      onMouseDown={(e) => e.target === e.currentTarget && onCancel()}
+    >
+      <div className={styles.dialog} role="dialog" aria-modal="true" aria-label={title}>
+        <h2>{title}</h2>
+        {children}
+      </div>
+    </div>
+  );
+}
+
+export function SaveDialog({
+  defaultName,
+  onSave,
+  onCancel,
+}: {
+  defaultName: string;
+  onSave: (slot: string) => void;
+  onCancel: () => void;
+}) {
+  const [name, setName] = useState(defaultName);
+  const input = useRef<HTMLInputElement>(null);
+  useEffect(() => input.current?.select(), []);
+  const submit = () => name.trim() && onSave(name.trim());
+  return (
+    <Modal title={t('save.title')} onCancel={onCancel}>
+      <form
+        onSubmit={(e) => {
+          e.preventDefault();
+          submit();
+        }}
+      >
+        <label htmlFor="slot-name">{t('save.slotName')}</label>
+        <input
+          id="slot-name"
+          ref={input}
+          value={name}
+          maxLength={60}
+          onChange={(e) => setName(e.target.value)}
+          data-testid="save-name"
+        />
+        <div className={styles.dialogButtons}>
+          <button type="button" className={styles.button} onClick={onCancel}>
+            {t('dialog.cancel')}
+          </button>
+          <button type="submit" className={styles.primary} data-testid="save-confirm">
+            {t('save.confirm')}
+          </button>
+        </div>
+      </form>
+    </Modal>
+  );
+}
+
+export interface LoadDialogProps {
+  slots: SaveSlotView[];
+  onLoad: (slot: string) => void;
+  onDelete: (slot: string) => void;
+  onCancel: () => void;
+}
+
+export function LoadDialog({ slots, onLoad, onDelete, onCancel }: LoadDialogProps) {
+  const [confirming, setConfirming] = useState<string | null>(null);
+  return (
+    <Modal title={t('load.title')} onCancel={onCancel}>
+      {slots.length === 0 ? (
+        <p className={styles.note}>{t('load.empty')}</p>
+      ) : (
+        <ul className={styles.slotList}>
+          {slots.map((s) => (
+            <li key={s.slot}>
+              <span className={styles.slotName}>{s.slot}</span>
+              <span className={styles.slotMeta}>
+                {s.season ? `${t(`top.season.${s.season}`)} ` : ''}
+                {t('load.row', { year: s.year, turn: s.turn, hash: s.hash })}
+              </span>
+              {confirming === s.slot ? (
+                <button type="button" className={styles.danger} onClick={() => onDelete(s.slot)}>
+                  {t('load.deleteConfirm')}
+                </button>
+              ) : (
+                <button
+                  type="button"
+                  className={styles.button}
+                  onClick={() => setConfirming(s.slot)}
+                >
+                  {t('load.delete')}
+                </button>
+              )}
+              <button
+                type="button"
+                className={styles.primary}
+                onClick={() => onLoad(s.slot)}
+                data-testid={`load-${s.slot}`}
+              >
+                {t('load.confirm')}
+              </button>
+            </li>
+          ))}
+        </ul>
+      )}
+      <div className={styles.dialogButtons}>
+        <button type="button" className={styles.button} onClick={onCancel}>
+          {t('dialog.cancel')}
+        </button>
+      </div>
+    </Modal>
+  );
+}
+
+export function NewGameDialog({
+  defaultSeed,
+  onStart,
+  onCancel,
+}: {
+  defaultSeed: number;
+  onStart: (seed: number, pacing: 1 | 2) => void;
+  onCancel: () => void;
+}) {
+  const [seed, setSeed] = useState(String(defaultSeed));
+  const [pacing, setPacing] = useState<1 | 2>(1);
+  const valid = /^\d{1,9}$/.test(seed);
+  return (
+    <Modal title={t('newGame.title')} onCancel={onCancel}>
+      <form
+        onSubmit={(e) => {
+          e.preventDefault();
+          if (valid) onStart(Number(seed), pacing);
+        }}
+      >
+        <label htmlFor="seed">{t('newGame.seed')}</label>
+        <input
+          id="seed"
+          value={seed}
+          inputMode="numeric"
+          onChange={(e) => setSeed(e.target.value)}
+          data-testid="seed"
+        />
+        <label htmlFor="pacing">{t('newGame.pacing')}</label>
+        <select
+          id="pacing"
+          value={pacing}
+          onChange={(e) => setPacing(Number(e.target.value) as 1 | 2)}
+          data-testid="pacing"
+        >
+          <option value={1}>{t('top.pacing.1')}</option>
+          <option value={2}>{t('top.pacing.2')}</option>
+        </select>
+        <p className={styles.note}>{t('newGame.note')}</p>
+        <div className={styles.dialogButtons}>
+          <button type="button" className={styles.button} onClick={onCancel}>
+            {t('dialog.cancel')}
+          </button>
+          <button
+            type="submit"
+            className={styles.primary}
+            disabled={!valid}
+            data-testid="start-game"
+          >
+            {t('newGame.start')}
+          </button>
+        </div>
+      </form>
+    </Modal>
+  );
+}

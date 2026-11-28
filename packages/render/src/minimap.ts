@@ -1,0 +1,53 @@
+import { viewLeft, viewTop, type Camera, type WorldSize } from './camera.ts';
+import { paintChunk } from './chunkPainter.ts';
+import type { MapInput } from './types.ts';
+
+/** Whole-world image at one pixel per tile, reused for every minimap redraw. */
+export function drawMinimapBase(map: MapInput): HTMLCanvasElement {
+  const base = document.createElement('canvas');
+  base.width = map.cols;
+  base.height = map.rows;
+  const ctx = base.getContext('2d')!;
+  for (let cy = 0; cy * 64 < map.rows; cy++) {
+    for (let wx = 0; wx * 64 < map.cols; wx++)
+      ctx.drawImage(paintChunk(map, wx, cy, 'far'), wx * 64, cy * 64);
+  }
+  return base;
+}
+
+export function drawMinimapView(
+  canvas: HTMLCanvasElement,
+  base: HTMLCanvasElement,
+  cam: Camera,
+  world: WorldSize,
+): void {
+  const ctx = canvas.getContext('2d');
+  if (!ctx) return;
+  const sx = canvas.width / world.cols;
+  const sy = canvas.height / world.rows;
+  ctx.imageSmoothingEnabled = true;
+  ctx.drawImage(base, 0, 0, canvas.width, canvas.height);
+  const left = ((viewLeft(cam) % world.cols) + world.cols) % world.cols;
+  const w = Math.min(world.cols, cam.screenW / cam.ppt);
+  const h = cam.screenH / cam.ppt;
+  ctx.strokeStyle = '#ffe9a8';
+  ctx.lineWidth = 1.5;
+  for (const offset of [0, -world.cols]) {
+    ctx.strokeRect(
+      (left + offset) * sx + 0.75,
+      viewTop(cam) * sy + 0.75,
+      w * sx - 1.5,
+      h * sy - 1.5,
+    );
+  }
+}
+
+export function minimapToTile(
+  canvas: HTMLCanvasElement,
+  ox: number,
+  oy: number,
+  world: WorldSize,
+): { x: number; y: number } {
+  const r = canvas.getBoundingClientRect();
+  return { x: (ox / r.width) * world.cols, y: (oy / r.height) * world.rows };
+}

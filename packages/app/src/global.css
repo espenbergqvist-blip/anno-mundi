@@ -1,0 +1,36 @@
+:root {
+  --serif: Georgia, 'Iowan Old Style', 'Palatino Linotype', 'Times New Roman', serif;
+  --sans: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  --gold: #e3c35a;
+  --gold-dim: rgba(227, 195, 90, 0.45);
+  --ink: #2b2118;
+  --ink-light: #f3ead5;
+  --parchment: #f1e6cc;
+}
+html,
+body,
+#root {
+  margin: 0;
+  height: 100%;
+  overflow: hidden;
+  background: #10243f;
+}
+.app {
+  position: relative;
+  width: 100%;
+  height: 100%;
+}
+.mapHost {
+  position: absolute;
+  inset: 0;
+}
+.splash {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--ink-light);
+  font-family: var(--serif);
+  font-size: 20px;
+}

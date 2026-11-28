@@ -131,7 +131,7 @@ Rules: keys are dotted paths; values are integers or integer arrays; every chang
 
 ## 6. `data/settlements/<region>.json` — settlements
 
-One file per world region, a list of records with the fields from brief §7.3:
+One file per world region, a list of records with the fields from brief §7.3. **Phase 1 validates a subset** (identity, place, type, tier, owner, port/river/capital flags, founding year, provenance with `fieldProvenance` for `owner1000`, `foundedYear` and `localNames`); the economy fields below become required in Phase 2:
 
 ```json
 {
@@ -172,7 +172,8 @@ Validation: unique id; land tile after the island rule; at least 2 tiles (Chebys
 
 ## 7. `data/map/` — baked map and region inputs
 
-- `tiles.bin`, `tiles.meta.json`: produced by `npm run bake-map`; never edited by hand. Layout in `ARCHITECTURE.md` §10.
+- `tiles.bin.gz`, `tiles.meta.json`, `bake_report.md`/`.json`: produced by `npm run bake-map`; never edited by hand. Layout in `ARCHITECTURE.md` §10. `tiles.meta.json` also records each settlement's derived tile and `landForced` flag.
+- `named_seas.json`: boxes used by the bake report to count open-ocean tiles per sea; `mustHaveNoOpenOcean` seas fail the build if any appear.
 - `region_polygons.geojson`: hand-drawn polygons for cultural-land, uninhabited and wilderness regions. Properties: `id`, `name`, `type` (`cultural` | `uninhabited` | `wilderness`), `peoples` (for cultural lands, the names of the peoples), `settledBy` (event id that can settle an uninhabited region), `provenance`.
 - `region_overrides.json`: corrections to the flood fill, as `{ "tile": [col, row], "region": "id" }` or `{ "tile": [col, row], "force": "land" | "water" }`.
 

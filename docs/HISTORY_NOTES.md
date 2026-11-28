@@ -150,3 +150,27 @@ Only four laws exist in the rules. Where a polity's practice does not fit, the c
 ## 13. Spike findings relevant to history
 
 The map spike placed 67 anchor settlements. Barcelona and Kilwa needed their tiles forced to land; Tongatapu needed the island rule. No two anchors are closer than 2 tiles. These checks will rerun in the Phase 1 bake.
+
+## 14. Phase 1 decisions (28 November 2026)
+
+**Map: climate and terrain are present-day [U].** Terrain comes from the Beck et al. 2018 Köppen-Geiger map for 1980–2016, plus elevation (ETOPO 2022), Natural Earth wetlands and glaciers. Around 1000 CE the North Atlantic region was in the Medieval Climate Anomaly (warmer in places), the Sahara's southern edge and Sahel rainfall differed, and much of Europe was more wooded than any climate map shows. The climate → terrain table (in `tools/bake-map.ts`) is a game simplification, not a vegetation reconstruction: for example all oceanic temperate climate (Cfb, most of western Europe) is drawn as plains. Alternatives: hand-drawn forest overrides for well-documented medieval woodland (IDEAS.md candidate); a palaeo-vegetation dataset if an openly licensed one exists.
+
+**Map: Tibetan plateau.** A first threshold (mean elevation 5,000 m = impassable) sealed off most of the inhabited plateau. Raised to 5,300 m, leaving 44 impassable tiles along the Himalayan and Karakoram crests and the high Changtang. The rest of the plateau is passable mountain terrain.
+
+**Map: South China Sea.** The bake finds 125 open-ocean tiles in the middle of the South China Sea (the spike found 3). The Paracel and Spratly reefs are too small to register even at 0.05° sampling, so the sea's centre is more than 400 km from land as the bake sees it. Brief §10 does not require this sea to be free of open ocean. Historically, trade crossed it along coasts and seasonal routes, so the result is acceptable [U]. Revisit if the monsoon-route capability needs it.
+
+**Map: forced tiles.** Palermo and Kilwa needed their tiles forced to land; Tongatapu sits on an island-rule tile. Venice and Constantinople fall on ordinary land tiles. The full list is in `data/map/bake_report.md`.
+
+**Anchor settlements (50).** Taken from the spike's 67, chosen for a global spread rather than European density (Europe 15, Middle East 5, North Africa 3, sub-Saharan Africa 5, Central Asia 3, South Asia 4, East Asia 7, Southeast Asia 2, Americas 5, Oceania 1). Phase 2 adds the Mediterranean-slice settlements; Phase 6a reaches 250.
+
+**Corrections made to spike data:**
+- Local names that were not names were removed and explained instead of invented: Koumbi Saleh (medieval name not securely known), Chaco Canyon ("Pueblo Bonito" is a later Spanish name), Cahokia (original name unknown).
+- Factions without a known endonym (Cahokia, Chaco, Tiwanaku) now carry an empty endonym list with a `[U]` note. The validator requires that note.
+- Venice: named "Venice", not "Republic of Venice". In 1000 it was a duchy under the doge Pietro II Orseolo; "Republic" is later usage [U on the best English label].
+- Holy Roman Empire: endonym *Imperium Romanum*; "Holy" (*sacrum*) enters the title in the 12th century. The English name is kept for recognition.
+- Kara-Khanids: endonym given as *Āl-e Afrāsiyāb*, the form in Persian and Arabic sources, replacing a modern Uzbek form; the dynasty's own Turkic name is debated [U].
+- Bulgaria and Armenia endonym romanisations are flagged `[U]` for checking.
+
+**Settlement sizes** (tier 3–5) are game values (`invented`): 5 for a great city, 4 for a capital, 3 otherwise. Real sizing arrives with population in Phase 2.
+
+`npm run provenance-report` lists every `[U]` item (51 at the end of Phase 1); each traces to an entry above or in sections 2–11.

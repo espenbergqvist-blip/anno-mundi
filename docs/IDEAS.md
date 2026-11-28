@@ -9,3 +9,5 @@ Ideas that are out of scope for the current phase. Each needs owner approval bef
 | Tactical battle module behind the `BattleResolver` interface | Brief v1 | Explicitly not to be built now |
 | Translations | Brief v1 | Locale files make it possible later |
 | Historical coastline overrides (Zuiderzee, deltas) | 2026-11-28 | Cheap per-tile overrides once Phase 1 bake exists |
+| Medieval woodland overrides (e.g. forest belts of central Europe, the Ardennes, the Weald) | 2026-11-28 | Present-day climate draws western Europe as open plains; per-tile terrain overrides with provenance could restore documented woodland |
+| Optional Phase 2 hint: city labels that avoid overlapping | 2026-11-28 | At wide zoom a few labels touch (Cairo/Jerusalem); a simple collision pass would tidy this |

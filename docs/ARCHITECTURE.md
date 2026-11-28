@@ -35,9 +35,10 @@ Checked against the npm registry on 28 November 2026; each version is the newest
 | typescript-eslint | 8.72.2 | |
 | Prettier | 3.10.1 | |
 | tsx | 4.23.15 | runs TypeScript tools in Node |
-| @turf/turf | 7.4.0 | tools only |
 | geotiff | 3.0.5 | tools only (ETOPO, Köppen rasters) |
-| shapefile / topojson-client | 0.6.6 / 3.1.0 | tools only; old but stable |
+| shapefile / topojson-client | 0.6.6 / 3.1.0 | not installed: Phase 1 reads Natural Earth as GeoJSON |
+| @types/react, @types/react-dom, @types/node, @eslint/js | 19.3.0, 19.3.0, 24.19.2, 10.0.1 | type definitions and ESLint's base rules; companions of the stack above (added Phase 1) |
+| @turf/turf | — | not installed: the bake's own rasteriser and k-d tree were enough |
 
 `package-lock.json` is committed. Upgrades happen deliberately (once per phase at most), never by `npm update`.
 
@@ -234,7 +235,7 @@ graph LR
   B --> RP[bake report]
 ```
 
-Layers in `tiles.bin` (row-major, 256 × 720, gzip in the build):
+Layers in `tiles.bin` (row-major, 256 × 720). The file is committed gzipped as `data/map/tiles.bin.gz` (about 100 KB) and the browser gunzips it with `fflate`:
 
 | Layer | Type | Content |
 |---|---|---|
@@ -242,7 +243,7 @@ Layers in `tiles.bin` (row-major, 256 × 720, gzip in the build):
 | climate | u8 | Köppen class id + hemisphere bit |
 | flags | u8 | river on east edge, river on south edge, river crossing, island-rule tile, forced land, coastal |
 | distLand | u8 | great-circle km to nearest land ÷ 10, capped 255 |
-| region | u16 | region id (0 = water) |
+| region | u16 | region id (0 = water; all 0 until Phase 2 bakes regions) |
 
 `tiles.meta.json` holds `rowWidthPct[256]`, terrain and climate tables, the bake date and source versions.
 
@@ -334,3 +335,17 @@ GitHub Actions workflows:
 /tests/     sim/ e2e/ fixtures/
 /spike/     the pre-Phase-0 map prototype (Python bake + HTML), kept for reference
 ```
+
+---
+
+## 17. Phase 1 implementation notes (28 November 2026)
+
+What Phase 1 built differs from the plan above in these small ways:
+
+- **EndTurn carries a `playerId`, not a `factionId`.** Phase 1 has no faction choice, so the one player is an observer (`factionId: null`). `GameState.players` lists player slots. `processTurn` advances the calendar only when every slot has ended the turn, which is the hot-seat rule from day one.
+- **Phase 1 schemas are subsets.** Settlements and factions validate the identity, place, owner and provenance fields. Economy, culture, religion and succession fields become required when Phase 2 adds them (DATA_SPEC §3 and §6 unchanged as the target).
+- **Water terrain classes.** Terrain id 3 is `lake`, making 16 classes (brief §4 lists 15 plus lakes). Deep ocean, sea and coastal water are colours only; movement will use `distLand`.
+- **Rendering uses one PixiJS render group for the whole map.** Panning moves only the group (a GPU transform). Chunk sprites and markers are laid out again only when zoom changes or the view crosses into a new chunk. Labels are bitmap text from one atlas. Marker shapes are shared `GraphicsContext`s. This brought the worst pan frame from about 470 ms to under 35 ms (see PROGRESS.md).
+- **Levels of detail:** far = 1 texture pixel per tile (nearest-neighbour), mid = 6, near = 16. Mid textures are prepared in quiet frames after load; near textures are made on demand (at most 2 per frame) and cached up to 20, never evicting one on screen.
+- **Saves:** IndexedDB holds named slots plus `autosave` after every turn. Each save is the gzipped `SaveFile` JSON from §13 with `recentLog` as a list of per-turn command lists. Export and import of files are Phase 2.
+- **No AI and no fog of war yet.** The injected-delay AI determinism test arrives with the first AI (Phase 2 economy AI). The golden, twin, replay and property determinism tests run now.

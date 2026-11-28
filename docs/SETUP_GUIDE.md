@@ -137,3 +137,33 @@ https://YOUR-USERNAME.github.io/anno-mundi/
 - **To roll back to the end of a phase yourself**, ask Claude Code: `Roll back main to the tag phase-N and explain what will be lost.` It will show you before doing anything.
 - **Claude Code itself misbehaves:** run `claude doctor` in the terminal and paste the output to Claude.
 - **You are stuck for more than 15 minutes:** stop, write down what you did, and ask Claude. Nothing you do in this project is irreversible as long as the files are on GitHub.
+
+---
+
+## Part 6 — Running the game on your own computer (optional)
+
+You never need this to playtest (the website is enough), but it is handy for trying changes before they are pushed.
+
+1. In Terminal, inside the project folder (`cd ~/anno-mundi`), install the project's building blocks once:
+   ```
+   npm install
+   ```
+   You should see a line ending in `packages` and no red `ERR!` lines. (A few yellow `warn` lines are normal.)
+2. Start the game:
+   ```
+   npm run dev
+   ```
+   You should see `Local: http://localhost:5173/`. Open that address in Chrome. Press **Ctrl+C** in Terminal to stop.
+3. Run the automatic checks (the same ones GitHub runs on every push):
+   ```
+   npm test
+   npm run validate-data
+   ```
+   Each should end with a line saying everything passed.
+4. Measure map speed on your machine (needs `npx playwright install chromium` once, about 150 MB):
+   ```
+   npm run build
+   npm run measure-pan
+   ```
+   You should see two `PASS` lines with frames per second and the slowest frame.
+5. Rebuilding the map from the raw geodata (`npm run bake-map`) downloads about 550 MB the first time and takes about two minutes. Only needed when settlements or map rules change; Claude Code does this.

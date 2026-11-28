@@ -1,0 +1,547 @@
+import {
+  Application,
+  BitmapFont,
+  BitmapText,
+  Container,
+  Graphics,
+  GraphicsContext,
+  Sprite,
+  Texture,
+} from 'pixi.js';
+import {
+  CHUNK,
+  clampCamera,
+  lodFor,
+  panBy,
+  viewLeft,
+  viewTop,
+  visibleChunks,
+  zoomAt,
+  type Camera,
+  type Lod,
+} from './camera.ts';
+import { paintChunk } from './chunkPainter.ts';
+import { drawMinimapBase, drawMinimapView, minimapToTile } from './minimap.ts';
+import type { FrameStats, MapInput, Marker } from './types.ts';
+
+export interface MapViewOptions {
+  map: MapInput;
+  onSelect: (id: string | null) => void;
+  /** Initial camera centre in tiles. */
+  start?: { col: number; row: number; ppt: number } | undefined;
+  /** Frame-rate cap; used by measurements to emulate a 60 Hz display. 0 = the display's own rate. */
+  maxFps?: number | undefined;
+}
+
+export interface MapView {
+  setMarkers(markers: readonly Marker[]): void;
+  setSelected(id: string | null): void;
+  centerOn(col: number, row: number, ppt?: number): void;
+  attachMinimap(canvas: HTMLCanvasElement | null): void;
+  getStats(): FrameStats;
+  resetStats(): void;
+  /** Screen position (CSS px, relative to the host) of a marker's first visible copy. */
+  screenPositionOf(id: string): { x: number; y: number } | null;
+  getCamera(): Readonly<Camera>;
+  destroy(): void;
+}
+
+const MAX_NEW_TEXTURES_PER_FRAME = 1;
+const NEAR_CACHE_LIMIT = 20;
+const PAN_SPEED_PX = 700;
+const HIT_RADIUS_PX = 14;
+/** Extra tiles laid out beyond each screen edge so small pans need no relayout. */
+const LAYOUT_MARGIN_TILES = CHUNK;
+const LABEL_FONT = 'anno-labels';
+
+/**
+ * How the drawing works: everything on the map lives in one PixiJS render
+ * group whose position is the camera. Panning only moves that group (applied
+ * on the GPU), so chunk sprites and markers are laid out again only when the
+ * zoom changes or the view crosses into a new chunk.
+ */
+export async function createMapView(host: HTMLElement, opts: MapViewOptions): Promise<MapView> {
+  const { map } = opts;
+  const world = { cols: map.cols, rows: map.rows };
+  const app = new Application();
+  await app.init({
+    resizeTo: host,
+    background: '#10243f',
+    antialias: true,
+    preference: 'webgl',
+    autoDensity: true,
+    resolution: Math.min(2, window.devicePixelRatio || 1),
+  });
+  if (opts.maxFps) app.ticker.maxFPS = opts.maxFps;
+  host.appendChild(app.canvas);
+  app.canvas.style.display = 'block';
+  app.canvas.setAttribute('aria-label', 'World map');
+  app.canvas.tabIndex = 0;
+
+  const worldGroup = new Container({ isRenderGroup: true });
+  const tiles = new Container();
+  const markerLayer = new Container();
+  worldGroup.addChild(tiles, markerLayer);
+  app.stage.addChild(worldGroup);
+
+  let cam: Camera = clampCamera(
+    {
+      cx: (opts.start?.col ?? map.cols / 2) + 0.5,
+      cy: (opts.start?.row ?? map.rows / 2) + 0.5,
+      ppt: opts.start?.ppt ?? 6,
+      screenW: host.clientWidth,
+      screenH: host.clientHeight,
+    },
+    world,
+  );
+  let cameraMoved = true;
+  let layoutDirty = true;
+
+  // ---- Chunk textures, cached per level of detail ----
+  const textures = new Map<string, Texture>();
+  /** Textures assigned to laid-out sprites; protected from eviction. */
+  const inUse = new Set<Texture>();
+  const nearOrder: string[] = [];
+  const keyOf = (wx: number, cy: number, lod: Lod) => `${lod}:${wx}:${cy}`;
+  function cached(wx: number, cy: number, lod: Lod): Texture | null {
+    const k = keyOf(wx, cy, lod);
+    const hit = textures.get(k);
+    if (hit && lod === 'near') {
+      nearOrder.splice(nearOrder.indexOf(k), 1);
+      nearOrder.push(k);
+    }
+    return hit ?? null;
+  }
+  function create(wx: number, cy: number, lod: Lod): Texture {
+    const k = keyOf(wx, cy, lod);
+    const tex = Texture.from(paintChunk(map, wx, cy, lod));
+    tex.source.scaleMode = lod === 'far' ? 'nearest' : 'linear';
+    textures.set(k, tex);
+    if (lod === 'near') {
+      nearOrder.push(k);
+      // Evict least-recently-used sharp textures, but never one that is on screen.
+      for (let i = 0; nearOrder.length > NEAR_CACHE_LIMIT && i < nearOrder.length;) {
+        const old = nearOrder[i]!;
+        const tex = textures.get(old);
+        if (tex && inUse.has(tex)) {
+          i++;
+          continue;
+        }
+        nearOrder.splice(i, 1);
+        tex?.destroy(true);
+        textures.delete(old);
+      }
+    }
+    return tex;
+  }
+  // The far level is cheap: build it all up front so there is never a blank chunk.
+  const warmQueue: { wx: number; cy: number }[] = [];
+  for (let cy = 0; cy < Math.ceil(map.rows / CHUNK); cy++) {
+    for (let wx = 0; wx < Math.ceil(map.cols / CHUNK); wx++) {
+      create(wx, cy, 'far');
+      warmQueue.push({ wx, cy });
+    }
+  }
+
+  // ---- Layout: which chunks and marker copies exist, in group coordinates ----
+  // Group coordinates are pixels relative to tile x = originX (a whole number of world widths).
+  let originX = 0;
+  let layoutKey = '';
+  let texturesPending = false;
+  const spritePool: Sprite[] = [];
+
+  interface LayoutRange {
+    left: number;
+    right: number;
+    top: number;
+    bottom: number;
+  }
+
+  /** Chunk-aligned area to lay out: the view plus a margin, so small pans need no relayout. */
+  function layoutRange(): LayoutRange {
+    const margin = cam.ppt >= 12 ? CHUNK / 2 : LAYOUT_MARGIN_TILES;
+    const left = viewLeft(cam) - margin;
+    const right = viewLeft(cam) + cam.screenW / cam.ppt + margin;
+    const top = Math.max(0, viewTop(cam) - margin / 2);
+    const bottom = Math.min(map.rows, viewTop(cam) + cam.screenH / cam.ppt + margin / 2);
+    return {
+      left: Math.floor(left / CHUNK) * CHUNK,
+      right: Math.ceil(right / CHUNK) * CHUNK,
+      top: Math.floor(top / CHUNK) * CHUNK,
+      bottom: Math.min(map.rows, Math.ceil(bottom / CHUNK) * CHUNK),
+    };
+  }
+
+  function layoutTiles(range: LayoutRange): void {
+    const lod = lodFor(cam.ppt);
+    let budget = MAX_NEW_TEXTURES_PER_FRAME;
+    texturesPending = false;
+    const wide: Camera = {
+      ...cam,
+      cx: (range.left + range.right) / 2,
+      cy: (range.top + range.bottom) / 2,
+      screenW: (range.right - range.left) * cam.ppt,
+      screenH: (range.bottom - range.top) * cam.ppt - 1,
+    };
+    const chunks = visibleChunks(wide, world);
+    inUse.clear();
+    chunks.forEach((ch, n) => {
+      let tex = cached(ch.wx, ch.cy, lod);
+      if (!tex && budget > 0) {
+        tex = create(ch.wx, ch.cy, lod);
+        budget--;
+      }
+      if (!tex) {
+        texturesPending = true;
+        tex = cached(ch.wx, ch.cy, 'mid') ?? cached(ch.wx, ch.cy, 'far')!;
+      }
+      let sprite = spritePool[n];
+      if (!sprite) {
+        sprite = new Sprite();
+        spritePool.push(sprite);
+        tiles.addChild(sprite);
+      }
+      sprite.visible = true;
+      sprite.texture = tex;
+      inUse.add(tex);
+      const x0 = Math.round((ch.x - originX) * cam.ppt);
+      const y0 = Math.round(ch.cy * CHUNK * cam.ppt);
+      const rowsInChunk = Math.min(CHUNK, map.rows - ch.cy * CHUNK);
+      sprite.position.set(x0, y0);
+      sprite.width = Math.round((ch.x + ch.width - originX) * cam.ppt) - x0;
+      sprite.height = Math.round((ch.cy * CHUNK + rowsInChunk) * cam.ppt) - y0;
+    });
+    for (let n = chunks.length; n < spritePool.length; n++) spritePool[n]!.visible = false;
+  }
+
+  // ---- Markers ----
+  let markers: readonly Marker[] = [];
+  let selected: string | null = null;
+  interface MarkerSprite {
+    dot: Graphics;
+    label: BitmapText;
+    labelText: string;
+  }
+  const markerPool: MarkerSprite[] = [];
+  /** Group-space positions of laid-out marker copies, for hit testing. */
+  const placed: { id: string; gx: number; gy: number }[] = [];
+
+  BitmapFont.install({
+    name: LABEL_FONT,
+    style: {
+      fontFamily: 'Georgia, "Times New Roman", serif',
+      fontSize: 13,
+      fill: '#fdf8ec',
+      stroke: { color: '#1b1b1b', width: 3 },
+    },
+    resolution: 2,
+    chars: [
+      ['a', 'z'],
+      ['A', 'Z'],
+      ['0', '9'],
+      " .,-'’()ʻāēīōūăŏśṣḥĀŚŌươĐđạảấầẩẫậắằẳẵặẹẻẽếềểễệỉịọỏốồổỗộớờởỡợụủứừửữựỳỵỷỹéèêëáàâäíìîïóòôöúùûüçñ",
+    ],
+  });
+
+  // Marker shapes are built once per look and shared between markers.
+  const dotContexts = new Map<string, GraphicsContext>();
+  function dotContext(
+    color: string,
+    major: boolean,
+    isSel: boolean,
+    sizeStep: number,
+  ): GraphicsContext {
+    const key = `${color}|${major}|${isSel}|${sizeStep}`;
+    let ctx = dotContexts.get(key);
+    if (!ctx) {
+      const r = (major ? 6 : 4.5) + sizeStep;
+      ctx = new GraphicsContext()
+        .circle(0, 0, r + (isSel ? 4 : 0))
+        .fill({ color: isSel ? '#ffe9a8' : '#1b1b1b' })
+        .circle(0, 0, r)
+        .fill({ color })
+        .stroke({ color: '#fdf8ec', width: major ? 2 : 1.5 });
+      dotContexts.set(key, ctx);
+    }
+    return ctx;
+  }
+
+  function newMarkerSprite(): MarkerSprite {
+    const ms: MarkerSprite = {
+      dot: new Graphics(),
+      label: new BitmapText({ text: '', style: { fontFamily: LABEL_FONT, fontSize: 13 } }),
+      labelText: '',
+    };
+    ms.label.anchor.set(0.5, 0);
+    ms.dot.visible = false;
+    ms.label.visible = false;
+    markerPool.push(ms);
+    markerLayer.addChild(ms.dot, ms.label);
+    return ms;
+  }
+
+  function layoutMarkers(range: LayoutRange): void {
+    placed.length = 0;
+    const showLabels = cam.ppt >= 5;
+    const sizeStep = Math.min(4, Math.floor(cam.ppt / 8));
+    let n = 0;
+    for (const m of markers) {
+      const x = m.col + 0.5;
+      const first = x + Math.ceil((range.left - x) / map.cols) * map.cols;
+      for (let wx = first; wx < range.right; wx += map.cols) {
+        const ms = markerPool[n] ?? newMarkerSprite();
+        const isSel = m.id === selected;
+        const ctx = dotContext(m.color, m.major, isSel, sizeStep);
+        if (ms.dot.context !== ctx) ms.dot.context = ctx;
+        const gx = (wx - originX) * cam.ppt;
+        const gy = (m.row + 0.5) * cam.ppt;
+        ms.dot.position.set(gx, gy);
+        ms.dot.visible = true;
+        if (ms.labelText !== m.label) {
+          ms.label.text = m.label;
+          ms.labelText = m.label;
+        }
+        ms.label.position.set(gx, gy + (m.major ? 6 : 4.5) + sizeStep + 2);
+        ms.label.visible = showLabels || isSel || m.major;
+        ms.label.tint = isSel ? 0xffe9a8 : 0xffffff;
+        placed.push({ id: m.id, gx, gy });
+        n++;
+      }
+    }
+    for (let k = n; k < markerPool.length; k++) {
+      markerPool[k]!.dot.visible = false;
+      markerPool[k]!.label.visible = false;
+    }
+  }
+
+  function frame(): void {
+    const range = layoutRange();
+    const key = `${lodFor(cam.ppt)}|${cam.ppt}|${range.left}|${range.right}|${range.top}|${range.bottom}`;
+    if (layoutDirty || texturesPending || key !== layoutKey) {
+      originX = Math.floor(range.left / map.cols) * map.cols;
+      layoutTiles(range);
+      layoutMarkers(range);
+      layoutKey = key;
+      layoutDirty = false;
+    }
+    worldGroup.position.set(
+      Math.round(-(viewLeft(cam) - originX) * cam.ppt),
+      Math.round(-viewTop(cam) * cam.ppt),
+    );
+    if (minimap && minimapBase) drawMinimapView(minimap, minimapBase, cam, world);
+  }
+
+  function screenOf(p: { gx: number; gy: number }): { x: number; y: number } {
+    return { x: p.gx + worldGroup.position.x, y: p.gy + worldGroup.position.y };
+  }
+
+  function hitTest(x: number, y: number): string | null {
+    let best: string | null = null;
+    let bestD = HIT_RADIUS_PX * HIT_RADIUS_PX;
+    for (const p of placed) {
+      const s = screenOf(p);
+      const d = (s.x - x) ** 2 + (s.y - y) ** 2;
+      if (d <= bestD) {
+        bestD = d;
+        best = p.id;
+      }
+    }
+    return best;
+  }
+
+  // ---- Minimap ----
+  let minimap: HTMLCanvasElement | null = null;
+  let minimapBase: HTMLCanvasElement | null = null;
+  let minimapDrag = false;
+  const minimapMove = (e: PointerEvent) => {
+    if (!minimap || (!minimapDrag && e.type === 'pointermove')) return;
+    const t = minimapToTile(minimap, e.offsetX, e.offsetY, world);
+    cam = clampCamera({ ...cam, cx: t.x, cy: t.y }, world);
+    cameraMoved = true;
+  };
+  const minimapDown = (e: PointerEvent) => {
+    minimapDrag = true;
+    minimap?.setPointerCapture(e.pointerId);
+    minimapMove(e);
+  };
+  const minimapUp = () => {
+    minimapDrag = false;
+  };
+
+  // ---- Input ----
+  const canvas = app.canvas;
+  let dragging = false;
+  let dragMoved = 0;
+  let last = { x: 0, y: 0 };
+  const local = (e: PointerEvent | WheelEvent) => {
+    const r = canvas.getBoundingClientRect();
+    return { x: e.clientX - r.left, y: e.clientY - r.top };
+  };
+  const onDown = (e: PointerEvent) => {
+    dragging = true;
+    dragMoved = 0;
+    last = local(e);
+    canvas.setPointerCapture(e.pointerId);
+    canvas.focus();
+  };
+  const onMove = (e: PointerEvent) => {
+    const p = local(e);
+    if (dragging) {
+      dragMoved += Math.abs(p.x - last.x) + Math.abs(p.y - last.y);
+      cam = panBy(cam, p.x - last.x, p.y - last.y, world);
+      last = p;
+      cameraMoved = true;
+    } else {
+      canvas.style.cursor = hitTest(p.x, p.y) ? 'pointer' : 'grab';
+    }
+  };
+  const onUp = (e: PointerEvent) => {
+    if (!dragging) return;
+    dragging = false;
+    if (dragMoved < 5) {
+      const p = local(e);
+      opts.onSelect(hitTest(p.x, p.y));
+    }
+  };
+  const onWheel = (e: WheelEvent) => {
+    e.preventDefault();
+    const p = local(e);
+    cam = zoomAt(cam, Math.exp(-e.deltaY * 0.0015), p.x, p.y, world);
+    cameraMoved = true;
+  };
+  const keys = new Set<string>();
+  const typing = () => {
+    const el = document.activeElement;
+    return (
+      el instanceof HTMLInputElement ||
+      el instanceof HTMLTextAreaElement ||
+      el instanceof HTMLSelectElement
+    );
+  };
+  const onKeyDown = (e: KeyboardEvent) => {
+    if (typing() || e.metaKey || e.ctrlKey || e.altKey) return;
+    const k = e.key.toLowerCase();
+    if (['w', 'a', 's', 'd', 'arrowup', 'arrowdown', 'arrowleft', 'arrowright'].includes(k)) {
+      keys.add(k);
+      e.preventDefault();
+    } else if (k === '+' || k === '=') {
+      cam = zoomAt(cam, 1.25, cam.screenW / 2, cam.screenH / 2, world);
+      cameraMoved = true;
+    } else if (k === '-' || k === '_') {
+      cam = zoomAt(cam, 0.8, cam.screenW / 2, cam.screenH / 2, world);
+      cameraMoved = true;
+    }
+  };
+  const onKeyUp = (e: KeyboardEvent) => keys.delete(e.key.toLowerCase());
+  const onBlur = () => keys.clear();
+  canvas.addEventListener('pointerdown', onDown);
+  canvas.addEventListener('pointermove', onMove);
+  canvas.addEventListener('pointerup', onUp);
+  canvas.addEventListener('pointercancel', onUp);
+  canvas.addEventListener('wheel', onWheel, { passive: false });
+  window.addEventListener('keydown', onKeyDown);
+  window.addEventListener('keyup', onKeyUp);
+  window.addEventListener('blur', onBlur);
+  const resizeObserver = new ResizeObserver(() => {
+    cam = clampCamera({ ...cam, screenW: host.clientWidth, screenH: host.clientHeight }, world);
+    cameraMoved = true;
+  });
+  resizeObserver.observe(host);
+
+  // ---- Frame loop and statistics (whole window since the last reset) ----
+  let frameCount = 0;
+  let frameTotalMs = 0;
+  let worstFrameMs = 0;
+  let lastFrame = performance.now();
+  app.ticker.add((ticker) => {
+    const now = performance.now();
+    const dt = now - lastFrame;
+    lastFrame = now;
+    frameCount++;
+    frameTotalMs += dt;
+    if (dt > worstFrameMs) worstFrameMs = dt;
+    if (keys.size) {
+      const step = (PAN_SPEED_PX * ticker.deltaMS) / 1000;
+      let dx = 0;
+      let dy = 0;
+      if (keys.has('a') || keys.has('arrowleft')) dx += step;
+      if (keys.has('d') || keys.has('arrowright')) dx -= step;
+      if (keys.has('w') || keys.has('arrowup')) dy += step;
+      if (keys.has('s') || keys.has('arrowdown')) dy -= step;
+      cam = panBy(cam, dx, dy, world);
+      cameraMoved = true;
+    }
+    if (cameraMoved || layoutDirty || texturesPending) {
+      frame();
+      cameraMoved = false;
+    } else if (warmQueue.length) {
+      // Quiet frame: prepare one mid-detail chunk so later pans never wait for it.
+      const next = warmQueue.shift()!;
+      if (!cached(next.wx, next.cy, 'mid')) create(next.wx, next.cy, 'mid');
+    }
+  });
+
+  return {
+    setMarkers(list) {
+      markers = list;
+      while (markerPool.length < list.length * 3) newMarkerSprite();
+      layoutDirty = true;
+    },
+    setSelected(id) {
+      selected = id;
+      layoutDirty = true;
+    },
+    centerOn(col, row, ppt) {
+      cam = clampCamera({ ...cam, cx: col + 0.5, cy: row + 0.5, ppt: ppt ?? cam.ppt }, world);
+      cameraMoved = true;
+    },
+    attachMinimap(c) {
+      if (minimap) {
+        minimap.removeEventListener('pointerdown', minimapDown);
+        minimap.removeEventListener('pointermove', minimapMove);
+        minimap.removeEventListener('pointerup', minimapUp);
+      }
+      minimap = c;
+      minimapBase = c ? drawMinimapBase(map) : null;
+      if (c) {
+        c.addEventListener('pointerdown', minimapDown);
+        c.addEventListener('pointermove', minimapMove);
+        c.addEventListener('pointerup', minimapUp);
+      }
+      cameraMoved = true;
+    },
+    getStats() {
+      return {
+        avgFps: frameTotalMs > 0 ? Math.round((frameCount * 1000) / frameTotalMs) : 0,
+        worstFrameMs: Math.round(worstFrameMs),
+        frames: frameCount,
+      };
+    },
+    resetStats() {
+      frameCount = 0;
+      frameTotalMs = 0;
+      worstFrameMs = 0;
+      lastFrame = performance.now();
+    },
+    screenPositionOf(id) {
+      for (const p of placed) {
+        if (p.id !== id) continue;
+        const s = screenOf(p);
+        if (s.x >= 0 && s.x <= cam.screenW && s.y >= 0 && s.y <= cam.screenH) return s;
+      }
+      return null;
+    },
+    getCamera() {
+      return cam;
+    },
+    destroy() {
+      resizeObserver.disconnect();
+      window.removeEventListener('keydown', onKeyDown);
+      window.removeEventListener('keyup', onKeyUp);
+      window.removeEventListener('blur', onBlur);
+      app.destroy(true, { children: true });
+      for (const t of textures.values()) t.destroy(true);
+      for (const c of dotContexts.values()) c.destroy();
+    },
+  };
+}

@@ -1,0 +1,33 @@
+import { StrictMode } from 'react';
+import { createRoot } from 'react-dom/client';
+import * as Comlink from 'comlink';
+import { t } from '@anno/ui';
+import { App } from './App.tsx';
+import { loadMap } from './mapData.ts';
+import type { WorkerApi } from './worker.ts';
+import './global.css';
+
+const rootEl = document.getElementById('root')!;
+const root = createRoot(rootEl);
+root.render(<div className="splash">{t('app.loading')}</div>);
+
+const worker = Comlink.wrap<WorkerApi>(
+  new Worker(new URL('./worker.ts', import.meta.url), { type: 'module' }),
+);
+
+loadMap()
+  .then((map) =>
+    root.render(
+      <StrictMode>
+        <App map={map} worker={worker} />
+      </StrictMode>,
+    ),
+  )
+  .catch((e: unknown) => {
+    console.error(e);
+    root.render(
+      <div className="splash">
+        {t('app.loadFailed', { reason: e instanceof Error ? e.message : String(e) })}
+      </div>,
+    );
+  });
