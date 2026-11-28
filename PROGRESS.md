@@ -1,7 +1,7 @@
 # PROGRESS
 
 ## Current phase
-**Phase 2 — Settlements and economy (regional slice).** Built 28 November 2026; deployed; waiting for the owner's playtest (`docs/PLAYTEST_PHASE_2.md`) and "approved". Report: `docs/PHASE2_REPORT.md`. Phase 1 approved and tagged `phase-1`.
+**Phase 3 — Armies, battles and sieges.** Started 28 November 2026. Phase 2 approved by the owner on 28 November 2026 (after one change: snow is faint over the political map) and tagged `phase-2`; Phase 1 tagged `phase-1`.
 
 **Reference machine for playtests:** the owner's Mac, read with `system_profiler` on 28 November 2026: MacBook Air (Mac16,12), Apple M4, 10 CPU cores (4 performance + 6 efficiency), 10-core integrated GPU, 24 GB memory, built-in 2560 × 1664 Retina display. No separate graphics card. Git 2.50.1; Node v26.5.0 locally (CI uses Node 24 LTS per `.nvmrc`; every pinned package supports both).
 
@@ -27,8 +27,7 @@
 - **Phase 2:** slice of 76 settlements (103 worldwide), 46 factions, 16 cultures, 25 religions, 30 resources, 31 building chains, 68 units; region bake with neighbours, straits and sea lanes; economy, growth, public order, riots and revolts, construction, recruitment, bankruptcy; economic AI with work budgets; save format 3 with migrations; faction choice, city panel tabs, turn summary, political map, export/import; slice acceptance tests; long-run tool and 20-seed nightly.
 
 ## Next
-1. Owner: playtest Phase 2 with `docs/PLAYTEST_PHASE_2.md`, then "approved" → tag `phase-2`.
-2. Phase 3 — Armies, battles and sieges (also the second economy balance pass).
+1. Phase 3 — Armies, battles and sieges (also the second economy balance pass).
 
 ## Known issues
 - AI treasuries grow very large (one building slot per city; armies, the main cost, arrive in Phase 3).

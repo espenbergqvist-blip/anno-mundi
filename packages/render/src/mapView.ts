@@ -69,6 +69,8 @@ const HIT_RADIUS_PX = 14;
 /** Extra tiles laid out beyond each screen edge so small pans need no relayout. */
 const LAYOUT_MARGIN_TILES = CHUNK;
 const LABEL_FONT = 'anno-labels';
+/** Snow opacity while the political map is shown (owner feedback: snow hid the colours). */
+const POLITICAL_SNOW_ALPHA = 0.3;
 /** Zoom (pixels per tile) from which every city name is shown; capitals always are. */
 const LABEL_MIN_PPT = 9;
 
@@ -102,7 +104,10 @@ export async function createMapView(host: HTMLElement, opts: MapViewOptions): Pr
   // Two snow layers so a season change can cross-fade from the old snow to the new.
   const snowLayers = [new Container(), new Container()] as const;
   const politicalLayer = new Container();
-  worldGroup.addChild(tiles, politicalLayer, snowLayers[0], snowLayers[1], markerLayer);
+  // Both snow layers sit in one group so the political view can make snow faint.
+  const snowGroup = new Container();
+  snowGroup.addChild(snowLayers[0], snowLayers[1]);
+  worldGroup.addChild(tiles, politicalLayer, snowGroup, markerLayer);
   app.stage.addChild(worldGroup);
 
   let cam: Camera = clampCamera(
@@ -659,6 +664,8 @@ export async function createMapView(host: HTMLElement, opts: MapViewOptions): Pr
       for (const t of politicalTextures.values()) t?.destroy(true);
       politicalTextures.clear();
       politicalVersion++;
+      // Faint snow over the political view so owner colours stay readable.
+      snowGroup.alpha = colors ? POLITICAL_SNOW_ALPHA : 1;
       politicalRgba = colors
         ? colors.map((c) => {
             if (!c) return null;
