@@ -15,6 +15,7 @@ import {
   isEligible,
   lawOf,
   postOf,
+  sameLandMass,
   sortedIds,
   type AgentKind,
   type Command,
@@ -233,8 +234,10 @@ export function decideAgents(
     if (acted || !s.agents[aid]) continue;
     // 2. Otherwise go where the agent is useful.
     const goal = destination(world, s, faction, agent.kind, religion);
-    if (goal === null || goal === agent.tile) continue;
-    const path = findPath(world, s, faction, agent.tile, goal, settings.pathNodes);
+    if (goal === null || cheb(world, goal, agent.tile) <= 1) continue;
+    // No route can cross the sea: do not search for one.
+    if (!sameLandMass(world, agent.tile, goal)) continue;
+    const path = findPath(world, s, faction, agent.tile, goal, Math.trunc(settings.pathNodes / 4));
     if (path && path.tiles.length)
       issue({ type: 'MoveAgent', factionId: faction, agentId: aid, path: path.tiles });
   }
@@ -274,10 +277,7 @@ function destination(
       );
     return mixed.length ? world.settlementTile[mixed[0]!]! : null;
   }
-  // Spies, diplomats and assassins follow the first field army, staying beside it.
+  // Spies, diplomats and assassins follow the first field army (to its tile; they may share it).
   const army = sortedIds(s.armies).find((a) => s.armies[a]!.owner === faction);
-  if (!army) return null;
-  const t = s.armies[army]!.tile;
-  const cols = world.map!.cols;
-  return Math.floor(t / cols) * cols + (((t % cols) + 1) % cols);
+  return army ? s.armies[army]!.tile : null;
 }
