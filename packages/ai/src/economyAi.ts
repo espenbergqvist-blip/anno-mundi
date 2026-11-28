@@ -17,6 +17,7 @@ export interface AiSettings {
   orderLowerTaxBelowBp: number;
   orderRaiseTaxAboveBp: number;
   orderRecruitBelowBp: number;
+  buildQueueTarget: number;
 }
 
 /** Which priority slot a chain belongs to ('worship' for any place-of-worship chain, 'unique' for unique buildings). */
@@ -72,8 +73,8 @@ export function decideEconomy(
     }
 
     if (budget.exhausted) continue; // fallback rules: taxes only
-    // Building: one item when the queue is idle.
-    if (st.buildQueue.length === 0) {
+    // Building: one more item per turn while the queue is below its target length.
+    if (st.buildQueue.length < settings.buildQueueTarget) {
       const options: BuildCheck[] = [];
       for (const option of buildOptions(world, st, id, state.meta.pacing)) {
         if (!budget.spend()) break;

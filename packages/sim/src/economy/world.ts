@@ -101,10 +101,18 @@ export function buildWorld(input: WorldInput): World {
     }
     links[from] = list;
   }
+  // Sea lanes: each port keeps only its nearest few (ties broken by id).
+  const lanesOf: Record<string, TradeLink[]> = {};
   for (const [a, b, tiles] of input.seaLanes) {
     if (!links[a] || !links[b] || tiles > input.rules.seaTradeMaxTiles) continue;
-    links[a].push({ to: b, kind: 'sea', seaTiles: tiles });
-    links[b].push({ to: a, kind: 'sea', seaTiles: tiles });
+    (lanesOf[a] ??= []).push({ to: b, kind: 'sea', seaTiles: tiles });
+    (lanesOf[b] ??= []).push({ to: a, kind: 'sea', seaTiles: tiles });
+  }
+  for (const id of settlementIds) {
+    const nearest = (lanesOf[id] ?? [])
+      .sort((x, y) => x.seaTiles - y.seaTiles || compareIds(x.to, y.to))
+      .slice(0, input.rules.seaLanesPerPort);
+    links[id]!.push(...nearest);
   }
   for (const id of settlementIds) {
     links[id]!.sort((x, y) => compareIds(x.to, y.to) || compareIds(x.kind, y.kind));

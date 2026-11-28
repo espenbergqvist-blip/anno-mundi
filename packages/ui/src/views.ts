@@ -55,3 +55,101 @@ export interface StatsView {
   worstFrameMs: number;
   ppt: number;
 }
+
+export interface FactionSummaryView {
+  id: string;
+  name: string;
+  color: string;
+  treasury: number;
+  incomePerTurn: number;
+  expensesPerTurn: number;
+}
+
+export interface OrderView {
+  total: number;
+  /** Signed contributions in basis points, in display order. */
+  parts: { key: string; value: number }[];
+}
+
+export interface IncomeView {
+  tax: number;
+  trade: number;
+  farming: number;
+  mining: number;
+  corruption: number;
+  upkeep: number;
+  net: number;
+}
+
+export interface BuildOptionView {
+  chain: string;
+  name: string;
+  levelName: string;
+  level: number;
+  category: string;
+  ok: boolean;
+  cost: number;
+  turns: number;
+  reason: string | null;
+}
+
+export interface RecruitOptionView {
+  unit: string;
+  name: string;
+  men: number;
+  cost: number;
+  upkeep: number;
+  turns: number;
+  tags: string[];
+  ok: boolean;
+  reason: string | null;
+}
+
+export interface SettlementEconomyView {
+  id: string;
+  owner: string;
+  ownerName: string;
+  ownerColor: string;
+  independentName: string | null;
+  isMine: boolean;
+  type: 'city' | 'castle';
+  tier: number;
+  population: number;
+  growthBpYear: number;
+  taxRate: 0 | 1 | 2 | 3;
+  rioting: boolean;
+  order: OrderView;
+  /** Per turn. */
+  income: IncomeView;
+  religions: { id: string; name: string; bp: number }[];
+  buildings: { chain: string; name: string; level: number; levelName: string }[];
+  buildQueue: {
+    chain: string;
+    name: string;
+    level: number;
+    levelName: string;
+    turnsLeft: number;
+    cost: number;
+  }[];
+  buildOptions: BuildOptionView[];
+  garrison: { unit: string; name: string; men: number }[];
+  recruitQueue: { unit: string; name: string; turnsLeft: number; cost: number }[];
+  recruitOptions: RecruitOptionView[];
+}
+
+export interface PlayableFactionView {
+  id: string;
+  name: string;
+  endonym: string | null;
+  color: string;
+  capitalName: string;
+  settlements: number;
+  personality: string;
+  religionName: string;
+}
+
+export interface SummaryLineView {
+  kind: 'income' | 'building' | 'unit' | 'tier' | 'riot' | 'revolt' | 'bankruptcy';
+  text: string;
+  mine: boolean;
+}

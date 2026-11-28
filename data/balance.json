@@ -12,37 +12,122 @@
     "value": [600, 1500, 3000, 5000, 8000],
     "why": "Population cap for castle tiers 1–5: Palisade Fort, Stronghold, Castle, Fortress, Citadel (brief §5.2)."
   },
-  "economy.baseTaxPerPopMilli": { "value": 100, "why": "Coin per 1000 population per year at Normal tax before modifiers (pop 2000 → 200 coin/year). Tuned in Phase 2." },
-  "economy.taxFactorPct": { "value": [60, 100, 140, 180], "why": "Tax-rate factors Low, Normal, High, Very High (brief §5.4)." },
-  "economy.castleTaxPct": { "value": 60, "why": "Castles collect less tax than cities (brief §5.2)." },
-  "economy.castleTradePct": { "value": 50, "why": "Castles earn less trade than cities (brief §5.2)." },
-  "economy.farmCoinPerPopMilli": { "value": 30, "why": "Farming surplus coin per 1000 population per year at farmBp 10000." },
-  "economy.corruptionPerStepBp": { "value": 400, "why": "Corruption per region step from the faction capital (brief §5.4, changed to region steps)." },
-  "economy.corruptionCapBp": { "value": 4000, "why": "Corruption capped at 40% of income (brief §5.4)." },
-  "economy.tradeBaseCoin": { "value": 40, "why": "Base coin per year a trade link earns before market, road and resource modifiers." },
-  "economy.tradeLinkMaxSteps": { "value": 3, "why": "Land trade reaches settlements up to this many region steps away, plus one per road level (brief §5.4)." },
-  "economy.marketTradePctPerLevel": { "value": 25, "why": "Each market level raises a trade link's value by this percent." },
-  "economy.roadTradePctPerLevel": { "value": 20, "why": "Each level of the poorer road raises a land link's value by this percent." },
-  "economy.seaTradeTilesPerBonusPct": { "value": 20, "why": "Sea links earn +1% per this many tiles of sea route (longer routes pay more, brief §5.4)." },
-  "economy.seaTradeMaxTiles": { "value": 400, "why": "Ports trade with ports up to this sea-route length in tiles (0.25° tiles)." },
-  "economy.freeGarrisonSlots": { "value": [1, 2], "why": "Free unit upkeep slots for a city and a castle before building effects (brief §5.4)." },
-  "economy.bankruptcyTurns": { "value": 3, "why": "A negative treasury for this many consecutive turns triggers desertion (brief §5.4)." },
-  "economy.bankruptcyOrderBp": { "value": 2000, "why": "Order penalty in every settlement of a bankrupt faction for the turn of desertion." },
+  "economy.baseTaxPerPopMilli": {
+    "value": 70,
+    "why": "Coin per 1000 population per year at Normal tax before modifiers (pop 2000 → 140 coin/year). 100 let the largest empires build most chains within a few years (Phase 2 balance run)."
+  },
+  "economy.taxFactorPct": {
+    "value": [60, 100, 140, 180],
+    "why": "Tax-rate factors Low, Normal, High, Very High (brief §5.4)."
+  },
+  "economy.castleTaxPct": {
+    "value": 60,
+    "why": "Castles collect less tax than cities (brief §5.2)."
+  },
+  "economy.castleTradePct": {
+    "value": 50,
+    "why": "Castles earn less trade than cities (brief §5.2)."
+  },
+  "economy.farmCoinPerPopMilli": {
+    "value": 30,
+    "why": "Farming surplus coin per 1000 population per year at farmBp 10000."
+  },
+  "economy.corruptionPerStepBp": {
+    "value": 400,
+    "why": "Corruption per region step from the faction capital (brief §5.4, changed to region steps)."
+  },
+  "economy.corruptionCapBp": {
+    "value": 4000,
+    "why": "Corruption capped at 40% of income (brief §5.4)."
+  },
+  "economy.tradeBaseCoin": {
+    "value": 25,
+    "why": "Base coin per year a trade link earns before market, road and resource modifiers. 40 made trade exceed tax for most factions (Phase 2 balance run)."
+  },
+  "economy.tradeLinkMaxSteps": {
+    "value": 1,
+    "why": "Land trade reaches neighbouring regions, plus one step per level of the poorer road (brief §5.4). 3 gave about 24 links per settlement and trade four times tax (Phase 2 balance run)."
+  },
+  "economy.seaLanesPerPort": {
+    "value": 3,
+    "why": "Each port trades by sea with its nearest ports only (by route length); more made sea trade dominate income."
+  },
+  "economy.marketTradePctPerLevel": {
+    "value": 25,
+    "why": "Each market level raises a trade link's value by this percent."
+  },
+  "economy.roadTradePctPerLevel": {
+    "value": 20,
+    "why": "Each level of the poorer road raises a land link's value by this percent."
+  },
+  "economy.seaTradeTilesPerBonusPct": {
+    "value": 20,
+    "why": "Sea links earn +1% per this many tiles of sea route (longer routes pay more, brief §5.4)."
+  },
+  "economy.seaTradeMaxTiles": {
+    "value": 400,
+    "why": "Ports trade with ports up to this sea-route length in tiles (0.25° tiles)."
+  },
+  "economy.freeGarrisonSlots": {
+    "value": [1, 2],
+    "why": "Free unit upkeep slots for a city and a castle before building effects (brief §5.4)."
+  },
+  "economy.bankruptcyTurns": {
+    "value": 3,
+    "why": "A negative treasury for this many consecutive turns triggers desertion (brief §5.4)."
+  },
+  "economy.bankruptcyOrderBp": {
+    "value": 2000,
+    "why": "Order penalty in every settlement of a bankrupt faction for the turn of desertion."
+  },
   "growth.baseBp": { "value": 50, "why": "Base population growth 0.5% per year (brief §5.4)." },
-  "growth.taxBp": { "value": [50, 0, -50, -100], "why": "Growth change per year at Low, Normal, High, Very High tax." },
-  "growth.squalorPerThousandBp": { "value": 8, "why": "Squalor per 1000 population, basis points per year of growth lost (12000 pop → about 1%)." },
+  "growth.taxBp": {
+    "value": [50, 0, -50, -100],
+    "why": "Growth change per year at Low, Normal, High, Very High tax."
+  },
+  "growth.squalorPerThousandBp": {
+    "value": 15,
+    "why": "Squalor per 1000 population, basis points per year of growth lost and ×10 order lost (12000 pop → 1.8% growth, −18% order before health buildings)."
+  },
   "order.baseBp": { "value": 10000, "why": "Public order starts at 100% (brief §5.5)." },
-  "order.garrisonPerManBp": { "value": 6, "why": "Order per soldier in garrison, capped (brief §5.5)." },
+  "order.garrisonPerManBp": {
+    "value": 3,
+    "why": "Order per soldier in garrison, capped (brief §5.5). 6 put most settlements far above 100% (Phase 2 balance run)."
+  },
   "order.garrisonCapBp": { "value": 3000, "why": "Garrison order bonus cap (30%)." },
-  "order.taxBp": { "value": [1500, 0, -1500, -3000], "why": "Order change at Low, Normal, High, Very High tax." },
-  "order.distancePerStepBp": { "value": 400, "why": "Order lost per region step from the capital (brief §5.5)." },
-  "order.faithMaxBp": { "value": 1500, "why": "Order from the ruler's faith: +this at 100% share, −this at 0%, linear." },
-  "order.cultureDifferenceBp": { "value": 1500, "why": "Order lost when the settlement's culture differs from the owner's (brief §5.5)." },
+  "order.taxBp": {
+    "value": [1500, 0, -1500, -3000],
+    "why": "Order change at Low, Normal, High, Very High tax."
+  },
+  "order.distancePerStepBp": {
+    "value": 700,
+    "why": "Order lost per region step from the capital (brief §5.5). Raised from 400 so distant holdings need attention."
+  },
+  "order.faithMaxBp": {
+    "value": 1000,
+    "why": "Order from the ruler’s faith: +this at 100% share, −this at 0%, linear."
+  },
+  "order.cultureDifferenceBp": {
+    "value": 1500,
+    "why": "Order lost when the settlement's culture differs from the owner's (brief §5.5)."
+  },
   "order.squalorFactor": { "value": 10, "why": "Order lost per basis point of squalor." },
-  "order.thresholdsBp": { "value": [8000, 6000, 3000], "why": "Normal at 80%+, growth halved 60–79%, riots 30–59%, revolt below 30% (brief §5.5)." },
-  "order.riotChancePerBp": { "value": 100, "why": "Riot chance in hundredths of the order shortfall below 60% (order 30% → 30% riot chance)." },
-  "order.revoltChancePerBp": { "value": 200, "why": "Revolt chance in hundredths of the shortfall below 30% (order 0% → 60%)." },
-  "order.revoltDefectBp": { "value": 2500, "why": "Chance a revolting settlement defects to a bordering faction of its culture instead of going Independent (brief §5.5)." },
+  "order.thresholdsBp": {
+    "value": [8000, 6000, 3000],
+    "why": "Normal at 80%+, growth halved 60–79%, riots 30–59%, revolt below 30% (brief §5.5)."
+  },
+  "order.riotChancePerBp": {
+    "value": 100,
+    "why": "Riot chance in hundredths of the order shortfall below 60% (order 30% → 30% riot chance)."
+  },
+  "order.revoltChancePerBp": {
+    "value": 200,
+    "why": "Revolt chance in hundredths of the shortfall below 30% (order 0% → 60%)."
+  },
+  "order.revoltDefectBp": {
+    "value": 2500,
+    "why": "Chance a revolting settlement defects to a bordering faction of its culture instead of going Independent (brief §5.5)."
+  },
   "construction.queueMax": { "value": 6, "why": "Building queue length (brief §5.3)." },
   "recruitment.queueMax": { "value": 6, "why": "Recruitment queue length per settlement." },
   "start.garrisonUnitsByTier": {
@@ -50,16 +135,29 @@
     "why": "Starting garrison: this many of the settlement culture's basic infantry unit per tier 1–6, so settlements do not start in revolt. Game value."
   },
   "ai.budget.regional.targetsScored": {
-    "value": 200,
-    "why": "Work-unit cap per AI faction per turn: build or recruit options scored. Over the cap the faction falls back to simple rules (brief §5.15). Calibrate in Phase 3."
+    "value": 400,
+    "why": "Work-unit cap per AI faction per turn: build or recruit options scored. Over the cap the faction falls back to simple rules (brief §5.15). 200 was hit every turn by 7-settlement factions (about 220 options); calibrate again in Phase 3."
   },
   "ai.spendingPeaceBp": {
     "value": [6500, 2500, 1000],
     "why": "Share of the treasury an AI may spend this turn at peace on buildings, military and kept in reserve (brief §5.15)."
   },
-  "ai.orderLowerTaxBelowBp": { "value": 7000, "why": "AI lowers a settlement's tax when its order falls below this." },
-  "ai.orderRaiseTaxAboveBp": { "value": 11000, "why": "AI raises a settlement's tax when its order is above this." },
-  "ai.orderRecruitBelowBp": { "value": 7500, "why": "AI recruits garrison when order is below this and it can afford it (brief §5.15: hold order ≥ 70%)." },
+  "ai.buildQueueTarget": {
+    "value": 2,
+    "why": "AI keeps up to this many buildings queued per settlement when it can afford them."
+  },
+  "ai.orderLowerTaxBelowBp": {
+    "value": 7000,
+    "why": "AI lowers a settlement's tax when its order falls below this."
+  },
+  "ai.orderRaiseTaxAboveBp": {
+    "value": 11000,
+    "why": "AI raises a settlement's tax when its order is above this."
+  },
+  "ai.orderRecruitBelowBp": {
+    "value": 7500,
+    "why": "AI recruits garrison when order is below this and it can afford it (brief §5.15: hold order ≥ 70%)."
+  },
   "calendar.endYear": { "value": 1500, "why": "Campaign ends in 1500 CE (brief §1–2)." },
   "map.landCoveragePct": {
     "value": 35,

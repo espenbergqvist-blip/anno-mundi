@@ -13,15 +13,8 @@
     "upkeep": 75,
     "cost": 250,
     "turns": 1,
-    "tags": [
-      "infantry",
-      "spear",
-      "levy"
-    ],
-    "recruitFrom": [
-      "barracks",
-      1
-    ],
+    "tags": ["infantry", "spear", "levy"],
+    "recruitFrom": ["barracks", 1],
     "description": "Free farmers who owed service to king or earl, bringing spear, shield and whatever helmet they owned. They form shield walls but tire on long campaigns.",
     "provenance": {
       "status": "estimated",
@@ -43,14 +36,8 @@
     "upkeep": 120,
     "cost": 450,
     "turns": 1,
-    "tags": [
-      "infantry",
-      "spear"
-    ],
-    "recruitFrom": [
-      "barracks",
-      2
-    ],
+    "tags": ["infantry", "spear"],
+    "recruitFrom": ["barracks", 2],
     "description": "Better-off freeholders and their followers fighting in close order behind overlapping shields. The shield wall was the standard battle formation across the North Sea world.",
     "provenance": {
       "status": "estimated",
@@ -72,13 +59,8 @@
     "upkeep": 120,
     "cost": 430,
     "turns": 1,
-    "tags": [
-      "infantry"
-    ],
-    "recruitFrom": [
-      "ports",
-      1
-    ],
+    "tags": ["infantry"],
+    "recruitFrom": ["ports", 1],
     "description": "Rowers who doubled as fighting men, raised through ship-levy obligations along the coasts. Fast to gather near the sea and accustomed to landing and fighting at once.",
     "provenance": {
       "status": "estimated",
@@ -100,14 +82,8 @@
     "upkeep": 190,
     "cost": 750,
     "turns": 2,
-    "tags": [
-      "infantry",
-      "heavy"
-    ],
-    "recruitFrom": [
-      "barracks",
-      3
-    ],
+    "tags": ["infantry", "heavy"],
+    "recruitFrom": ["barracks", 3],
     "description": "Armoured foot soldiers wielding the long two-handed axe, able to strike over shields and through mail. They fight best supported by spearmen who cover them while they swing.",
     "provenance": {
       "status": "estimated",
@@ -129,15 +105,8 @@
     "upkeep": 220,
     "cost": 850,
     "turns": 2,
-    "tags": [
-      "infantry",
-      "heavy",
-      "elite"
-    ],
-    "recruitFrom": [
-      "barracks",
-      3
-    ],
+    "tags": ["infantry", "heavy", "elite"],
+    "recruitFrom": ["barracks", 3],
     "description": "Sworn retainers who lived in a ruler's hall, received gifts and maintenance and fought at his side. Well equipped and bound by personal loyalty, they rarely broke before their lord.",
     "provenance": {
       "status": "estimated",
@@ -159,15 +128,8 @@
     "upkeep": 245,
     "cost": 980,
     "turns": 3,
-    "tags": [
-      "infantry",
-      "heavy",
-      "elite"
-    ],
-    "recruitFrom": [
-      "barracks",
-      4
-    ],
+    "tags": ["infantry", "heavy", "elite"],
+    "recruitFrom": ["barracks", 4],
     "description": "Paid professional retainers of the Anglo-Danish kings and great earls, mailed and armed with sword, spear and axe. They formed the permanent core of royal armies in England.",
     "provenance": {
       "status": "estimated",
@@ -189,14 +151,8 @@
     "upkeep": 85,
     "cost": 340,
     "turns": 1,
-    "tags": [
-      "infantry",
-      "missile"
-    ],
-    "recruitFrom": [
-      "archery",
-      1
-    ],
+    "tags": ["infantry", "missile"],
+    "recruitFrom": ["archery", 1],
     "description": "Bowmen with wooden self bows, used in skirmishes, sea fights and at the opening of a battle. Archery is attested in Norse and Anglo-Saxon warfare though rarely in decisive numbers.",
     "provenance": {
       "status": "estimated",
@@ -218,15 +174,8 @@
     "upkeep": 80,
     "cost": 300,
     "turns": 1,
-    "tags": [
-      "infantry",
-      "missile",
-      "light"
-    ],
-    "recruitFrom": [
-      "archery",
-      1
-    ],
+    "tags": ["infantry", "missile", "light"],
+    "recruitFrom": ["archery", 1],
     "description": "Lightly equipped Irish and Scottish foot soldiers with javelins, darts and long knives. Quick over bog and hill, they raid, ambush and harass rather than stand in a line.",
     "provenance": {
       "status": "estimated",
@@ -248,14 +197,8 @@
     "upkeep": 150,
     "cost": 550,
     "turns": 1,
-    "tags": [
-      "cavalry",
-      "light"
-    ],
-    "recruitFrom": [
-      "stables",
-      1
-    ],
+    "tags": ["cavalry", "light"],
+    "recruitFrom": ["stables", 1],
     "description": "Riders on small, hardy horses throwing javelins or thrusting spears overarm, without stirrups in many cases. Used for raiding, scouting and pursuit.",
     "provenance": {
       "status": "estimated",
@@ -277,13 +220,8 @@
     "upkeep": 195,
     "cost": 720,
     "turns": 1,
-    "tags": [
-      "cavalry"
-    ],
-    "recruitFrom": [
-      "stables",
-      2
-    ],
+    "tags": ["cavalry"],
+    "recruitFrom": ["stables", 2],
     "description": "Household men who rode to campaign and sometimes fought mounted in pursuit or skirmish. Most Northern armies of the period dismounted for the main battle.",
     "provenance": {
       "status": "estimated",
@@ -305,13 +243,8 @@
     "upkeep": 120,
     "cost": 600,
     "turns": 2,
-    "tags": [
-      "siege"
-    ],
-    "recruitFrom": [
-      "siege_works",
-      1
-    ],
+    "tags": ["siege"],
+    "recruitFrom": ["siege_works", 1],
     "description": "Workmen who build rams, mantlets and simple stone-throwers to force gates and breach palisades. Northern siegecraft relied more on blockade and assault than on engines.",
     "provenance": {
       "status": "estimated",

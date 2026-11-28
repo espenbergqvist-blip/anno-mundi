@@ -29,16 +29,12 @@
       ["walls", 3],
       ["farms", 2]
     ],
-    "resources": [
-      "cotton"
-    ],
+    "resources": ["cotton"],
     "isPort": false,
     "onRiver": true,
     "wallLevel": 3,
     "isCapital": true,
-    "heartlandOf": [
-      "multan"
-    ],
+    "heartlandOf": ["multan"],
     "greatCity": false,
     "foundedYear": null,
     "provenance": {
@@ -110,17 +106,12 @@
       ["walls", 3],
       ["farms", 2]
     ],
-    "resources": [
-      "grain",
-      "cotton"
-    ],
+    "resources": ["grain", "cotton"],
     "isPort": false,
     "onRiver": true,
     "wallLevel": 3,
     "isCapital": true,
-    "heartlandOf": [
-      "pratiharas"
-    ],
+    "heartlandOf": ["pratiharas"],
     "greatCity": false,
     "foundedYear": null,
     "provenance": {
@@ -192,17 +183,12 @@
       ["walls", 2],
       ["farms", 2]
     ],
-    "resources": [
-      "grain",
-      "cotton"
-    ],
+    "resources": ["grain", "cotton"],
     "isPort": false,
     "onRiver": true,
     "wallLevel": 2,
     "isCapital": true,
-    "heartlandOf": [
-      "chola"
-    ],
+    "heartlandOf": ["chola"],
     "greatCity": true,
     "foundedYear": null,
     "provenance": {
@@ -273,10 +259,7 @@
       ["walls", 2],
       ["farms", 1]
     ],
-    "resources": [
-      "pearls",
-      "grain"
-    ],
+    "resources": ["pearls", "grain"],
     "isPort": false,
     "onRiver": false,
     "wallLevel": 2,

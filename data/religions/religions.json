@@ -30,12 +30,7 @@
   {
     "id": "miaphysite",
     "name": "Miaphysite Christianity",
-    "subtypes": [
-      "coptic",
-      "nubian",
-      "ethiopian",
-      "armenian"
-    ],
+    "subtypes": ["coptic", "nubian", "ethiopian", "armenian"],
     "clericName": "priest",
     "placeOfWorshipChain": "worship_miaphysite",
     "authority": null,
@@ -77,10 +72,7 @@
   {
     "id": "shia_islam",
     "name": "Shia Islam",
-    "subtypes": [
-      "ismaili",
-      "twelver"
-    ],
+    "subtypes": ["ismaili", "twelver"],
     "clericName": "imam",
     "placeOfWorshipChain": "worship_shia",
     "authority": null,
@@ -136,10 +128,7 @@
   {
     "id": "hinduism",
     "name": "Hinduism",
-    "subtypes": [
-      "shaiva",
-      "vaishnava"
-    ],
+    "subtypes": ["shaiva", "vaishnava"],
     "clericName": "priest",
     "placeOfWorshipChain": null,
     "authority": null,
@@ -167,11 +156,7 @@
   {
     "id": "buddhism",
     "name": "Buddhism",
-    "subtypes": [
-      "theravada",
-      "mahayana",
-      "vajrayana"
-    ],
+    "subtypes": ["theravada", "mahayana", "vajrayana"],
     "clericName": "monk",
     "placeOfWorshipChain": null,
     "authority": null,

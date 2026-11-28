@@ -15,6 +15,8 @@ export interface MapInput {
   noSnow: number;
   /** First southern-hemisphere row. */
   equatorRow: number;
+  /** Region index per tile (0 = water or unclaimed). */
+  region: Uint16Array;
 }
 
 export interface Marker {

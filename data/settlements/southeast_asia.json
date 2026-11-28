@@ -29,17 +29,12 @@
       ["walls", 2],
       ["farms", 2]
     ],
-    "resources": [
-      "grain",
-      "fish"
-    ],
+    "resources": ["grain", "fish"],
     "isPort": false,
     "onRiver": false,
     "wallLevel": 2,
     "isCapital": true,
-    "heartlandOf": [
-      "khmer"
-    ],
+    "heartlandOf": ["khmer"],
     "greatCity": true,
     "foundedYear": null,
     "provenance": {
@@ -109,16 +104,12 @@
       ["core_government", 4],
       ["farms", 2]
     ],
-    "resources": [
-      "spices"
-    ],
+    "resources": ["spices"],
     "isPort": true,
     "onRiver": true,
     "wallLevel": 0,
     "isCapital": true,
-    "heartlandOf": [
-      "srivijaya"
-    ],
+    "heartlandOf": ["srivijaya"],
     "greatCity": false,
     "foundedYear": null,
     "provenance": {

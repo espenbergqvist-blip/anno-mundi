@@ -15,5 +15,6 @@ export function aiSettingsFrom(balance: Balance): AiSettings {
     orderLowerTaxBelowBp: num('ai.orderLowerTaxBelowBp'),
     orderRaiseTaxAboveBp: num('ai.orderRaiseTaxAboveBp'),
     orderRecruitBelowBp: num('ai.orderRecruitBelowBp'),
+    buildQueueTarget: num('ai.buildQueueTarget'),
   };
 }

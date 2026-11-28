@@ -16,6 +16,7 @@ export interface EconomyRules {
   roadTradePctPerLevel: number;
   seaTradeTilesPerBonusPct: number;
   seaTradeMaxTiles: number;
+  seaLanesPerPort: number;
   freeGarrisonSlots: readonly number[];
   bankruptcyTurns: number;
   bankruptcyOrderBp: number;
@@ -55,6 +56,7 @@ const KEYS: Readonly<Record<keyof EconomyRules, string>> = {
   roadTradePctPerLevel: 'economy.roadTradePctPerLevel',
   seaTradeTilesPerBonusPct: 'economy.seaTradeTilesPerBonusPct',
   seaTradeMaxTiles: 'economy.seaTradeMaxTiles',
+  seaLanesPerPort: 'economy.seaLanesPerPort',
   freeGarrisonSlots: 'economy.freeGarrisonSlots',
   bankruptcyTurns: 'economy.bankruptcyTurns',
   bankruptcyOrderBp: 'economy.bankruptcyOrderBp',

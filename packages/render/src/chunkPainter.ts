@@ -123,6 +123,33 @@ export function paintChunk(map: MapInput, wx: number, cy: number, lod: Lod): HTM
   }
   ctx.stroke();
 
+  // Region borders: a thin line between two different claimed regions on land.
+  ctx.strokeStyle = 'rgba(60, 30, 20, 0.45)';
+  ctx.lineWidth = lod === 'near' ? 1.5 : 1;
+  ctx.setLineDash(lod === 'near' ? [4, 3] : []);
+  ctx.beginPath();
+  for (let r = 0; r < rows; r++) {
+    for (let c = 0; c < cols; c++) {
+      const i = idx(col0 + c, row0 + r);
+      const reg = map.region[i]!;
+      if (!reg) continue;
+      const e = map.region[idx(col0 + c + 1, row0 + r)]!;
+      if (e && e !== reg) {
+        ctx.moveTo((c + 1) * px, r * px);
+        ctx.lineTo((c + 1) * px, (r + 1) * px);
+      }
+      if (row0 + r + 1 < map.rows) {
+        const sReg = map.region[idx(col0 + c, row0 + r + 1)]!;
+        if (sReg && sReg !== reg) {
+          ctx.moveTo(c * px, (r + 1) * px);
+          ctx.lineTo((c + 1) * px, (r + 1) * px);
+        }
+      }
+    }
+  }
+  ctx.stroke();
+  ctx.setLineDash([]);
+
   // Rivers along tile edges, including edges owned by the neighbouring chunk.
   ctx.strokeStyle = RIVER;
   ctx.lineWidth = lod === 'near' ? 3 : 1.5;

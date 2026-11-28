@@ -31,12 +31,12 @@ describe('perTurn', () => {
 
 describe('tax, farming, corruption', () => {
   it('tax follows population × base × factor × modifiers (brief §5.4)', () => {
-    // 2000 pop × 0.1 coin = 200 at Normal; Low 60%, Very High 180%.
-    expect(taxYear(rules, 2000, 1, 0, false)).toBe(200);
-    expect(taxYear(rules, 2000, 0, 0, false)).toBe(120);
-    expect(taxYear(rules, 2000, 3, 0, false)).toBe(360);
-    expect(taxYear(rules, 2000, 1, 5000, false)).toBe(300);
-    expect(taxYear(rules, 2000, 1, 0, true)).toBe(120); // castles 60%
+    // 2000 pop × 0.07 coin = 140 at Normal; Low 60%, Very High 180%.
+    expect(taxYear(rules, 2000, 1, 0, false)).toBe(140);
+    expect(taxYear(rules, 2000, 0, 0, false)).toBe(84);
+    expect(taxYear(rules, 2000, 3, 0, false)).toBe(252);
+    expect(taxYear(rules, 2000, 1, 5000, false)).toBe(210);
+    expect(taxYear(rules, 2000, 1, 0, true)).toBe(84); // castles 60%
   });
 
   it('farming scales with farm effect', () => {
@@ -61,20 +61,20 @@ describe('settlement economy in the test world', () => {
     expect(effect(world, game.settlements['aa']!, 'taxBp')).toBe(400 + 500); // government L3 + market L1
   });
 
-  it('land trade reaches within the step limit; sea trade needs ports at both ends', () => {
+  it('land trade reaches neighbours, roads extend it; sea trade needs ports at both ends', () => {
     const fromA = tradeLinks(world, game.settlements, 'aa');
-    expect(fromA.map((l) => `${l.to}:${l.kind}`)).toEqual([
-      'bb:land',
-      'cc:land',
-      'dd:land',
-      'dd:sea',
-    ]);
+    expect(fromA.map((l) => `${l.to}:${l.kind}`)).toEqual(['bb:land', 'dd:sea']);
     const fromB = tradeLinks(world, game.settlements, 'bb');
     expect(fromB.some((l) => l.kind === 'sea')).toBe(false);
-    // The partner's wine adds half its value to the base.
-    const toC = fromA.find((l) => l.to === 'cc')!;
-    const toB = fromA.find((l) => l.to === 'bb')!;
-    expect(toC.value).toBeGreaterThan(toB.value);
+    // Roads at both ends add a step of reach: aa now also reaches cc, whose wine adds half its value.
+    const roads = { ...game.settlements } as typeof game.settlements;
+    for (const id of ['aa', 'cc'])
+      roads[id] = { ...roads[id]!, buildings: { ...roads[id]!.buildings, roads: 1 } };
+    const withRoads = tradeLinks(world, roads, 'aa');
+    expect(withRoads.map((l) => `${l.to}:${l.kind}`)).toEqual(['bb:land', 'cc:land', 'dd:sea']);
+    expect(withRoads.find((l) => l.to === 'cc')!.value).toBeGreaterThan(
+      withRoads.find((l) => l.to === 'bb')!.value,
+    );
   });
 
   it('income is zero for independents and while rioting; corruption rises away from the capital', () => {
@@ -105,9 +105,9 @@ describe('growth and squalor', () => {
   const game = testGame(world);
 
   it('squalor rises with population and falls with health', () => {
-    expect(squalorBp(rules, 12000, 0)).toBe(96);
-    expect(squalorBp(rules, 12000, 4000)).toBe(57);
-    expect(squalorBp(rules, 12000, 99999)).toBe(9); // health reduces at most 90%
+    expect(squalorBp(rules, 12000, 0)).toBe(180);
+    expect(squalorBp(rules, 12000, 4000)).toBe(108);
+    expect(squalorBp(rules, 12000, 99999)).toBe(18); // health reduces at most 90%
   });
 
   it('growth is base + buildings + tax − squalor, halved below 80% order', () => {
@@ -139,8 +139,8 @@ describe('public order', () => {
   it('lists every term and clamps the total to 0–200%', () => {
     const b = orderBreakdown(world, game.settlements, game.factions, 'bb');
     expect(b.base).toBe(10000);
-    expect(b.distance).toBe(400); // one step from the capital
-    expect(b.faith).toBe(1500); // 100% ruler's faith
+    expect(b.distance).toBe(700); // one step from the capital
+    expect(b.faith).toBe(1000); // 100% ruler's faith
     expect(b.culture).toBe(0);
     expect(b.total).toBe(
       Math.max(
@@ -165,7 +165,7 @@ describe('public order', () => {
     const takenBy = { ...game.settlements, dd: { ...game.settlements['dd']!, owner: 'alpha' } };
     const b = orderBreakdown(world, takenBy, game.factions, 'dd');
     expect(b.culture).toBe(1500);
-    expect(b.faith).toBe(Math.trunc((1500 * (2 * 1500 - 10000)) / 10000));
+    expect(b.faith).toBe(Math.trunc((1000 * (2 * 1500 - 10000)) / 10000));
   });
 
   it('tax rates shift order; bankruptcy costs order', () => {

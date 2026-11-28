@@ -30,6 +30,7 @@ export async function loadMap(): Promise<MapInput> {
     openOceanTens: Math.ceil(balanceNumber('map.openOceanKm') / 10),
     flagBits: { riverEast: FLAG.riverEast, riverSouth: FLAG.riverSouth, coastal: FLAG.coastal },
     snowTier: tiers,
+    region: layers.region,
     noSnow: NO_SNOW,
     equatorRow,
   };

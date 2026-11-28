@@ -23,16 +23,12 @@
       ["walls", 1],
       ["farms", 1]
     ],
-    "resources": [
-      "gold"
-    ],
+    "resources": ["gold"],
     "isPort": false,
     "onRiver": false,
     "wallLevel": 1,
     "isCapital": true,
-    "heartlandOf": [
-      "ghana"
-    ],
+    "heartlandOf": ["ghana"],
     "greatCity": false,
     "foundedYear": null,
     "provenance": {
@@ -103,16 +99,12 @@
       ["walls", 1],
       ["farms", 1]
     ],
-    "resources": [
-      "gold"
-    ],
+    "resources": ["gold"],
     "isPort": false,
     "onRiver": true,
     "wallLevel": 1,
     "isCapital": true,
-    "heartlandOf": [
-      "gao"
-    ],
+    "heartlandOf": ["gao"],
     "greatCity": false,
     "foundedYear": null,
     "provenance": {
@@ -183,17 +175,12 @@
       ["walls", 2],
       ["farms", 1]
     ],
-    "resources": [
-      "grain",
-      "ivory"
-    ],
+    "resources": ["grain", "ivory"],
     "isPort": false,
     "onRiver": true,
     "wallLevel": 2,
     "isCapital": true,
-    "heartlandOf": [
-      "makuria"
-    ],
+    "heartlandOf": ["makuria"],
     "greatCity": false,
     "foundedYear": null,
     "provenance": {
@@ -263,9 +250,7 @@
       ["core_government", 2],
       ["farms", 1]
     ],
-    "resources": [
-      "ivory"
-    ],
+    "resources": ["ivory"],
     "isPort": true,
     "onRiver": false,
     "wallLevel": 0,
@@ -339,9 +324,7 @@
       ["core_government", 2],
       ["farms", 1]
     ],
-    "resources": [
-      "ivory"
-    ],
+    "resources": ["ivory"],
     "isPort": true,
     "onRiver": false,
     "wallLevel": 0,

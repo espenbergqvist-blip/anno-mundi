@@ -13,15 +13,8 @@
     "upkeep": 75,
     "cost": 250,
     "turns": 1,
-    "tags": [
-      "infantry",
-      "spear",
-      "levy"
-    ],
-    "recruitFrom": [
-      "barracks",
-      1
-    ],
+    "tags": ["infantry", "spear", "levy"],
+    "recruitFrom": ["barracks", 1],
     "description": "Townsmen and quarter-guards called on to defend walls and gates in time of danger. Poorly armoured but numerous in large cities.",
     "provenance": {
       "status": "estimated",
@@ -43,15 +36,8 @@
     "upkeep": 85,
     "cost": 280,
     "turns": 1,
-    "tags": [
-      "infantry",
-      "spear",
-      "levy"
-    ],
-    "recruitFrom": [
-      "barracks",
-      1
-    ],
+    "tags": ["infantry", "spear", "levy"],
+    "recruitFrom": ["barracks", 1],
     "description": "Volunteers who served for religious merit in the fortified frontier posts (ribāṭ) and seasonal campaigns. Motivated but irregular in equipment.",
     "provenance": {
       "status": "estimated",
@@ -73,14 +59,8 @@
     "upkeep": 120,
     "cost": 450,
     "turns": 1,
-    "tags": [
-      "infantry",
-      "spear"
-    ],
-    "recruitFrom": [
-      "barracks",
-      2
-    ],
+    "tags": ["infantry", "spear"],
+    "recruitFrom": ["barracks", 2],
     "description": "Paid foot soldiers with spear, shield and sword, drawn up in ranks to hold against cavalry. Infantry formed the solid centre of both Andalusi and Fatimid armies.",
     "provenance": {
       "status": "estimated",
@@ -102,15 +82,8 @@
     "upkeep": 240,
     "cost": 950,
     "turns": 3,
-    "tags": [
-      "infantry",
-      "heavy",
-      "elite"
-    ],
-    "recruitFrom": [
-      "barracks",
-      4
-    ],
+    "tags": ["infantry", "heavy", "elite"],
+    "recruitFrom": ["barracks", 4],
     "description": "A palace corps at Córdoba recruited from people of mostly European origin brought as enslaved captives and trained in the ruler's service; many rose to high office. Well armoured and close to the court.",
     "provenance": {
       "status": "estimated",
@@ -132,14 +105,8 @@
     "upkeep": 105,
     "cost": 420,
     "turns": 1,
-    "tags": [
-      "infantry",
-      "missile"
-    ],
-    "recruitFrom": [
-      "archery",
-      1
-    ],
+    "tags": ["infantry", "missile"],
+    "recruitFrom": ["archery", 1],
     "description": "Archers with composite bows supporting the spear line. Used across the region in field battles and the defence of walls.",
     "provenance": {
       "status": "estimated",
@@ -161,15 +128,8 @@
     "upkeep": 155,
     "cost": 620,
     "turns": 2,
-    "tags": [
-      "infantry",
-      "missile",
-      "elite"
-    ],
-    "recruitFrom": [
-      "archery",
-      3
-    ],
+    "tags": ["infantry", "missile", "elite"],
+    "recruitFrom": ["archery", 3],
     "description": "A large standing corps of foot archers of East and West African origin in Fatimid service, many recruited through enslavement, who became a significant force in Cairo politics.",
     "provenance": {
       "status": "estimated",
@@ -191,14 +151,8 @@
     "upkeep": 170,
     "cost": 620,
     "turns": 1,
-    "tags": [
-      "cavalry",
-      "light"
-    ],
-    "recruitFrom": [
-      "stables",
-      1
-    ],
+    "tags": ["cavalry", "light"],
+    "recruitFrom": ["stables", 1],
     "description": "Horsemen from North African groups such as the Zanāta and Ṣanhāja, riding without heavy armour and fighting with javelins and spears in fast attacks and feigned retreats. Widely hired by Andalusi and Fatimid rulers.",
     "provenance": {
       "status": "estimated",
@@ -220,15 +174,8 @@
     "upkeep": 160,
     "cost": 560,
     "turns": 1,
-    "tags": [
-      "camel",
-      "cavalry",
-      "light"
-    ],
-    "recruitFrom": [
-      "stables",
-      1
-    ],
+    "tags": ["camel", "cavalry", "light"],
+    "recruitFrom": ["stables", 1],
     "description": "Troops mounted on camels for desert movement and supply escort, dismounting or fighting from the saddle with spear and bow. Horses dislike the smell of camels, which can unsettle enemy cavalry.",
     "provenance": {
       "status": "estimated",
@@ -250,13 +197,8 @@
     "upkeep": 200,
     "cost": 740,
     "turns": 1,
-    "tags": [
-      "cavalry"
-    ],
-    "recruitFrom": [
-      "stables",
-      2
-    ],
+    "tags": ["cavalry"],
+    "recruitFrom": ["stables", 2],
     "description": "Medium horsemen with lance, sword and mail shirt, drawn from Arab lineages settled in the provinces and from paid regiments. They charge and skirmish alike.",
     "provenance": {
       "status": "estimated",
@@ -278,14 +220,8 @@
     "upkeep": 310,
     "cost": 1200,
     "turns": 2,
-    "tags": [
-      "cavalry",
-      "heavy"
-    ],
-    "recruitFrom": [
-      "stables",
-      3
-    ],
+    "tags": ["cavalry", "heavy"],
+    "recruitFrom": ["stables", 3],
     "description": "Armoured horsemen of servile origin (ghulām or mamlūk) trained from youth as professional soldiers and bound to their master. Skilled with lance, sword and bow.",
     "provenance": {
       "status": "estimated",
@@ -307,14 +243,8 @@
     "upkeep": 140,
     "cost": 650,
     "turns": 1,
-    "tags": [
-      "infantry",
-      "missile"
-    ],
-    "recruitFrom": [
-      "siege_works",
-      1
-    ],
+    "tags": ["infantry", "missile"],
+    "recruitFrom": ["siege_works", 1],
     "description": "Specialists who hurled pots and arrows of burning naphtha at siege works, gates and ships. Dangerous to wooden defences and to themselves.",
     "provenance": {
       "status": "estimated",
@@ -336,13 +266,8 @@
     "upkeep": 150,
     "cost": 780,
     "turns": 2,
-    "tags": [
-      "siege"
-    ],
-    "recruitFrom": [
-      "siege_works",
-      2
-    ],
+    "tags": ["siege"],
+    "recruitFrom": ["siege_works", 2],
     "description": "Engineers working the manjanīq, a traction trebuchet hauled by teams of pullers, against walls and towers.",
     "provenance": {
       "status": "estimated",

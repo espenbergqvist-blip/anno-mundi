@@ -39,17 +39,12 @@
       ["walls", 4],
       ["farms", 2]
     ],
-    "resources": [
-      "grain",
-      "silk"
-    ],
+    "resources": ["grain", "silk"],
     "isPort": false,
     "onRiver": true,
     "wallLevel": 4,
     "isCapital": true,
-    "heartlandOf": [
-      "song"
-    ],
+    "heartlandOf": ["song"],
     "greatCity": true,
     "foundedYear": null,
     "provenance": {
@@ -120,17 +115,12 @@
       ["walls", 2],
       ["farms", 2]
     ],
-    "resources": [
-      "silk",
-      "tea"
-    ],
+    "resources": ["silk", "tea"],
     "isPort": true,
     "onRiver": true,
     "wallLevel": 2,
     "isCapital": false,
-    "heartlandOf": [
-      "song"
-    ],
+    "heartlandOf": ["song"],
     "greatCity": false,
     "foundedYear": null,
     "provenance": {
@@ -202,10 +192,7 @@
       ["walls", 2],
       ["farms", 2]
     ],
-    "resources": [
-      "spices",
-      "silk"
-    ],
+    "resources": ["spices", "silk"],
     "isPort": true,
     "onRiver": true,
     "wallLevel": 2,
@@ -282,17 +269,12 @@
       ["walls", 3],
       ["farms", 1]
     ],
-    "resources": [
-      "horses",
-      "furs"
-    ],
+    "resources": ["horses", "furs"],
     "isPort": false,
     "onRiver": false,
     "wallLevel": 3,
     "isCapital": true,
-    "heartlandOf": [
-      "liao"
-    ],
+    "heartlandOf": ["liao"],
     "greatCity": false,
     "foundedYear": 918,
     "provenance": {
@@ -368,17 +350,12 @@
       ["walls", 3],
       ["farms", 2]
     ],
-    "resources": [
-      "grain",
-      "porcelain_clay"
-    ],
+    "resources": ["grain", "porcelain_clay"],
     "isPort": false,
     "onRiver": false,
     "wallLevel": 3,
     "isCapital": true,
-    "heartlandOf": [
-      "goryeo"
-    ],
+    "heartlandOf": ["goryeo"],
     "greatCity": false,
     "foundedYear": null,
     "provenance": {
@@ -452,17 +429,12 @@
       ["core_government", 5],
       ["farms", 2]
     ],
-    "resources": [
-      "grain",
-      "silk"
-    ],
+    "resources": ["grain", "silk"],
     "isPort": false,
     "onRiver": false,
     "wallLevel": 0,
     "isCapital": true,
-    "heartlandOf": [
-      "japan"
-    ],
+    "heartlandOf": ["japan"],
     "greatCity": false,
     "foundedYear": 794,
     "provenance": {
@@ -533,16 +505,12 @@
       ["walls", 2],
       ["farms", 1]
     ],
-    "resources": [
-      "grain"
-    ],
+    "resources": ["grain"],
     "isPort": false,
     "onRiver": false,
     "wallLevel": 2,
     "isCapital": true,
-    "heartlandOf": [
-      "daicoviet"
-    ],
+    "heartlandOf": ["daicoviet"],
     "greatCity": false,
     "foundedYear": null,
     "provenance": {

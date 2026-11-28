@@ -30,10 +30,7 @@
       ["walls", 3],
       ["farms", 2]
     ],
-    "resources": [
-      "cotton",
-      "grain"
-    ],
+    "resources": ["cotton", "grain"],
     "isPort": false,
     "onRiver": true,
     "wallLevel": 3,
@@ -109,16 +106,12 @@
       ["walls", 3],
       ["farms", 2]
     ],
-    "resources": [
-      "horses"
-    ],
+    "resources": ["horses"],
     "isPort": false,
     "onRiver": false,
     "wallLevel": 3,
     "isCapital": true,
-    "heartlandOf": [
-      "ghaznavids"
-    ],
+    "heartlandOf": ["ghaznavids"],
     "greatCity": false,
     "foundedYear": null,
     "provenance": {
@@ -190,16 +183,12 @@
       ["walls", 3],
       ["farms", 2]
     ],
-    "resources": [
-      "horses"
-    ],
+    "resources": ["horses"],
     "isPort": false,
     "onRiver": false,
     "wallLevel": 3,
     "isCapital": true,
-    "heartlandOf": [
-      "karakhanids"
-    ],
+    "heartlandOf": ["karakhanids"],
     "greatCity": false,
     "foundedYear": null,
     "provenance": {

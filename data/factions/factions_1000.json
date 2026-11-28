@@ -14,12 +14,8 @@
     "religion": "miaphysite",
     "religionSubtype": "armenian",
     "capital": "ani",
-    "heartland": [
-      "ani"
-    ],
-    "rivals": [
-      "byzantium"
-    ],
+    "heartland": ["ani"],
+    "rivals": ["byzantium"],
     "personality": "defensive",
     "successionLaw": "primogeniture",
     "lineage": "patrilineal",
@@ -46,12 +42,8 @@
     "religion": "latin_christianity",
     "religionSubtype": null,
     "capital": "prague",
-    "heartland": [
-      "prague"
-    ],
-    "rivals": [
-      "poland"
-    ],
+    "heartland": ["prague"],
+    "rivals": ["poland"],
     "personality": "opportunist",
     "successionLaw": null,
     "lineage": "patrilineal",
@@ -78,14 +70,8 @@
     "religion": "eastern_orthodox",
     "religionSubtype": null,
     "capital": "ohrid",
-    "heartland": [
-      "ohrid",
-      "skopje",
-      "sredets"
-    ],
-    "rivals": [
-      "byzantium"
-    ],
+    "heartland": ["ohrid", "skopje", "sredets"],
+    "rivals": ["byzantium"],
     "personality": "opportunist",
     "successionLaw": null,
     "lineage": "patrilineal",
@@ -112,16 +98,8 @@
     "religion": "shia_islam",
     "religionSubtype": "twelver",
     "capital": "baghdad",
-    "heartland": [
-      "baghdad",
-      "shiraz",
-      "rayy",
-      "isfahan"
-    ],
-    "rivals": [
-      "fatimids",
-      "ghaznavids"
-    ],
+    "heartland": ["baghdad", "shiraz", "rayy", "isfahan"],
+    "rivals": ["fatimids", "ghaznavids"],
     "personality": "opportunist",
     "successionLaw": null,
     "lineage": "patrilineal",
@@ -148,16 +126,8 @@
     "religion": "eastern_orthodox",
     "religionSubtype": null,
     "capital": "constantinople",
-    "heartland": [
-      "constantinople",
-      "thessaloniki",
-      "nicaea",
-      "athens"
-    ],
-    "rivals": [
-      "bulgaria",
-      "fatimids"
-    ],
+    "heartland": ["constantinople", "thessaloniki", "nicaea", "athens"],
+    "rivals": ["bulgaria", "fatimids"],
     "personality": "expansionist",
     "successionLaw": null,
     "lineage": "bilateral",
@@ -178,9 +148,7 @@
     "religion": "north_american_traditions",
     "religionSubtype": null,
     "capital": "cahokia",
-    "heartland": [
-      "cahokia"
-    ],
+    "heartland": ["cahokia"],
     "rivals": [],
     "personality": "defensive",
     "successionLaw": null,
@@ -202,9 +170,7 @@
     "religion": "north_american_traditions",
     "religionSubtype": null,
     "capital": "chaco",
-    "heartland": [
-      "chaco"
-    ],
+    "heartland": ["chaco"],
     "rivals": [],
     "personality": "mercantile",
     "successionLaw": "elective",
@@ -232,12 +198,8 @@
     "religion": "mesoamerican_religion",
     "religionSubtype": null,
     "capital": "chichenitza",
-    "heartland": [
-      "chichenitza"
-    ],
-    "rivals": [
-      "toltec"
-    ],
+    "heartland": ["chichenitza"],
+    "rivals": ["toltec"],
     "personality": "mercantile",
     "successionLaw": null,
     "lineage": "patrilineal",
@@ -264,12 +226,8 @@
     "religion": "hinduism",
     "religionSubtype": "shaiva",
     "capital": "thanjavur",
-    "heartland": [
-      "thanjavur"
-    ],
-    "rivals": [
-      "srivijaya"
-    ],
+    "heartland": ["thanjavur"],
+    "rivals": ["srivijaya"],
     "personality": "expansionist",
     "successionLaw": null,
     "lineage": "patrilineal",
@@ -296,16 +254,8 @@
     "religion": "sunni_islam",
     "religionSubtype": null,
     "capital": "cordoba",
-    "heartland": [
-      "cordoba",
-      "seville",
-      "toledo"
-    ],
-    "rivals": [
-      "leon",
-      "pamplona",
-      "fatimids"
-    ],
+    "heartland": ["cordoba", "seville", "toledo"],
+    "rivals": ["leon", "pamplona", "fatimids"],
     "personality": "expansionist",
     "successionLaw": null,
     "lineage": "patrilineal",
@@ -332,12 +282,8 @@
     "religion": "buddhism",
     "religionSubtype": "mahayana",
     "capital": "hoalu",
-    "heartland": [
-      "hoalu"
-    ],
-    "rivals": [
-      "song"
-    ],
+    "heartland": ["hoalu"],
+    "rivals": ["song"],
     "personality": "defensive",
     "successionLaw": null,
     "lineage": "patrilineal",
@@ -364,14 +310,8 @@
     "religion": "latin_christianity",
     "religionSubtype": null,
     "capital": "hedeby",
-    "heartland": [
-      "hedeby",
-      "lund"
-    ],
-    "rivals": [
-      "england",
-      "sweden"
-    ],
+    "heartland": ["hedeby", "lund"],
+    "rivals": ["england", "sweden"],
     "personality": "expansionist",
     "successionLaw": null,
     "lineage": "patrilineal",
@@ -398,14 +338,8 @@
     "religion": "latin_christianity",
     "religionSubtype": null,
     "capital": "winchester",
-    "heartland": [
-      "winchester",
-      "london"
-    ],
-    "rivals": [
-      "denmark",
-      "normandy"
-    ],
+    "heartland": ["winchester", "london"],
+    "rivals": ["denmark", "normandy"],
     "personality": "defensive",
     "successionLaw": "elective",
     "lineage": "patrilineal",
@@ -432,14 +366,8 @@
     "religion": "shia_islam",
     "religionSubtype": "ismaili",
     "capital": "cairo",
-    "heartland": [
-      "cairo",
-      "alexandria"
-    ],
-    "rivals": [
-      "byzantium",
-      "buyids"
-    ],
+    "heartland": ["cairo", "alexandria"],
+    "rivals": ["byzantium", "buyids"],
     "personality": "devout",
     "successionLaw": null,
     "lineage": "patrilineal",
@@ -466,14 +394,8 @@
     "religion": "latin_christianity",
     "religionSubtype": null,
     "capital": "paris",
-    "heartland": [
-      "paris",
-      "orleans"
-    ],
-    "rivals": [
-      "hre",
-      "normandy"
-    ],
+    "heartland": ["paris", "orleans"],
+    "rivals": ["hre", "normandy"],
     "personality": "defensive",
     "successionLaw": null,
     "lineage": "patrilineal",
@@ -500,12 +422,8 @@
     "religion": "west_african_traditional",
     "religionSubtype": null,
     "capital": "gao",
-    "heartland": [
-      "gao"
-    ],
-    "rivals": [
-      "ghana"
-    ],
+    "heartland": ["gao"],
+    "rivals": ["ghana"],
     "personality": "mercantile",
     "successionLaw": null,
     "lineage": "patrilineal",
@@ -526,12 +444,8 @@
     "religion": "eastern_orthodox",
     "religionSubtype": null,
     "capital": "kutaisi",
-    "heartland": [
-      "kutaisi"
-    ],
-    "rivals": [
-      "byzantium"
-    ],
+    "heartland": ["kutaisi"],
+    "rivals": ["byzantium"],
     "personality": "expansionist",
     "successionLaw": "primogeniture",
     "lineage": "patrilineal",
@@ -558,12 +472,8 @@
     "religion": "west_african_traditional",
     "religionSubtype": null,
     "capital": "koumbisaleh",
-    "heartland": [
-      "koumbisaleh"
-    ],
-    "rivals": [
-      "gao"
-    ],
+    "heartland": ["koumbisaleh"],
+    "rivals": ["gao"],
     "personality": "mercantile",
     "successionLaw": null,
     "lineage": "matrilineal",
@@ -590,14 +500,8 @@
     "religion": "sunni_islam",
     "religionSubtype": null,
     "capital": "ghazni",
-    "heartland": [
-      "ghazni"
-    ],
-    "rivals": [
-      "karakhanids",
-      "buyids",
-      "multan"
-    ],
+    "heartland": ["ghazni"],
+    "rivals": ["karakhanids", "buyids", "multan"],
     "personality": "expansionist",
     "successionLaw": null,
     "lineage": "patrilineal",
@@ -629,12 +533,8 @@
     "religion": "buddhism",
     "religionSubtype": "mahayana",
     "capital": "kaegyong",
-    "heartland": [
-      "kaegyong"
-    ],
-    "rivals": [
-      "liao"
-    ],
+    "heartland": ["kaegyong"],
+    "rivals": ["liao"],
     "personality": "defensive",
     "successionLaw": null,
     "lineage": "patrilineal",
@@ -661,16 +561,8 @@
     "religion": "latin_christianity",
     "religionSubtype": null,
     "capital": "aachen",
-    "heartland": [
-      "aachen",
-      "cologne",
-      "magdeburg",
-      "regensburg"
-    ],
-    "rivals": [
-      "france",
-      "byzantium"
-    ],
+    "heartland": ["aachen", "cologne", "magdeburg", "regensburg"],
+    "rivals": ["france", "byzantium"],
     "personality": "expansionist",
     "successionLaw": "elective",
     "lineage": "patrilineal",
@@ -697,12 +589,8 @@
     "religion": "latin_christianity",
     "religionSubtype": null,
     "capital": "esztergom",
-    "heartland": [
-      "esztergom"
-    ],
-    "rivals": [
-      "bulgaria"
-    ],
+    "heartland": ["esztergom"],
+    "rivals": ["bulgaria"],
     "personality": "devout",
     "successionLaw": null,
     "lineage": "patrilineal",
@@ -734,9 +622,7 @@
     "religion": "shinto_buddhist",
     "religionSubtype": null,
     "capital": "heiankyo",
-    "heartland": [
-      "heiankyo"
-    ],
+    "heartland": ["heiankyo"],
     "rivals": [],
     "personality": "defensive",
     "successionLaw": null,
@@ -764,12 +650,8 @@
     "religion": "sunni_islam",
     "religionSubtype": null,
     "capital": "palermo",
-    "heartland": [
-      "palermo"
-    ],
-    "rivals": [
-      "byzantium"
-    ],
+    "heartland": ["palermo"],
+    "rivals": ["byzantium"],
     "personality": "opportunist",
     "successionLaw": null,
     "lineage": "patrilineal",
@@ -796,12 +678,8 @@
     "religion": "sunni_islam",
     "religionSubtype": null,
     "capital": "kashgar",
-    "heartland": [
-      "kashgar"
-    ],
-    "rivals": [
-      "ghaznavids"
-    ],
+    "heartland": ["kashgar"],
+    "rivals": ["ghaznavids"],
     "personality": "expansionist",
     "successionLaw": "seniority",
     "lineage": "patrilineal",
@@ -828,9 +706,7 @@
     "religion": "hinduism",
     "religionSubtype": "shaiva",
     "capital": "yasodharapura",
-    "heartland": [
-      "yasodharapura"
-    ],
+    "heartland": ["yasodharapura"],
     "rivals": [],
     "personality": "defensive",
     "successionLaw": null,
@@ -858,9 +734,7 @@
     "religion": "latin_christianity",
     "religionSubtype": null,
     "capital": "nidaros",
-    "heartland": [
-      "nidaros"
-    ],
+    "heartland": ["nidaros"],
     "rivals": [],
     "personality": "defensive",
     "successionLaw": null,
@@ -888,12 +762,8 @@
     "religion": "latin_christianity",
     "religionSubtype": null,
     "capital": "leon",
-    "heartland": [
-      "leon"
-    ],
-    "rivals": [
-      "cordoba"
-    ],
+    "heartland": ["leon"],
+    "rivals": ["cordoba"],
     "personality": "defensive",
     "successionLaw": null,
     "lineage": "patrilineal",
@@ -925,13 +795,8 @@
     "religion": "buddhism",
     "religionSubtype": "mahayana",
     "capital": "shangjing",
-    "heartland": [
-      "shangjing"
-    ],
-    "rivals": [
-      "song",
-      "goryeo"
-    ],
+    "heartland": ["shangjing"],
+    "rivals": ["song", "goryeo"],
     "personality": "expansionist",
     "successionLaw": "designation",
     "lineage": "patrilineal",
@@ -958,13 +823,8 @@
     "religion": "sunni_islam",
     "religionSubtype": null,
     "capital": "fez",
-    "heartland": [
-      "fez"
-    ],
-    "rivals": [
-      "zirids",
-      "fatimids"
-    ],
+    "heartland": ["fez"],
+    "rivals": ["zirids", "fatimids"],
     "personality": "opportunist",
     "successionLaw": null,
     "lineage": "patrilineal",
@@ -991,12 +851,8 @@
     "religion": "miaphysite",
     "religionSubtype": "nubian",
     "capital": "olddongola",
-    "heartland": [
-      "olddongola"
-    ],
-    "rivals": [
-      "fatimids"
-    ],
+    "heartland": ["olddongola"],
+    "rivals": ["fatimids"],
     "personality": "defensive",
     "successionLaw": null,
     "lineage": "matrilineal",
@@ -1023,12 +879,8 @@
     "religion": "shia_islam",
     "religionSubtype": "ismaili",
     "capital": "multan",
-    "heartland": [
-      "multan"
-    ],
-    "rivals": [
-      "ghaznavids"
-    ],
+    "heartland": ["multan"],
+    "rivals": ["ghaznavids"],
     "personality": "devout",
     "successionLaw": null,
     "lineage": "patrilineal",
@@ -1055,12 +907,8 @@
     "religion": "latin_christianity",
     "religionSubtype": null,
     "capital": "rouen",
-    "heartland": [
-      "rouen"
-    ],
-    "rivals": [
-      "england"
-    ],
+    "heartland": ["rouen"],
+    "rivals": ["england"],
     "personality": "opportunist",
     "successionLaw": null,
     "lineage": "patrilineal",
@@ -1087,12 +935,8 @@
     "religion": "latin_christianity",
     "religionSubtype": null,
     "capital": "pamplona",
-    "heartland": [
-      "pamplona"
-    ],
-    "rivals": [
-      "cordoba"
-    ],
+    "heartland": ["pamplona"],
+    "rivals": ["cordoba"],
     "personality": "defensive",
     "successionLaw": null,
     "lineage": "patrilineal",
@@ -1119,9 +963,7 @@
     "religion": "latin_christianity",
     "religionSubtype": null,
     "capital": "rome",
-    "heartland": [
-      "rome"
-    ],
+    "heartland": ["rome"],
     "rivals": [],
     "personality": "devout",
     "successionLaw": "elective",
@@ -1149,14 +991,8 @@
     "religion": "latin_christianity",
     "religionSubtype": null,
     "capital": "gniezno",
-    "heartland": [
-      "gniezno",
-      "krakow"
-    ],
-    "rivals": [
-      "bohemia",
-      "rus"
-    ],
+    "heartland": ["gniezno", "krakow"],
+    "rivals": ["bohemia", "rus"],
     "personality": "expansionist",
     "successionLaw": null,
     "lineage": "patrilineal",
@@ -1183,12 +1019,8 @@
     "religion": "hinduism",
     "religionSubtype": "vaishnava",
     "capital": "kannauj",
-    "heartland": [
-      "kannauj"
-    ],
-    "rivals": [
-      "ghaznavids"
-    ],
+    "heartland": ["kannauj"],
+    "rivals": ["ghaznavids"],
     "personality": "defensive",
     "successionLaw": null,
     "lineage": "patrilineal",
@@ -1215,13 +1047,8 @@
     "religion": "eastern_orthodox",
     "religionSubtype": null,
     "capital": "kyiv",
-    "heartland": [
-      "kyiv",
-      "novgorod"
-    ],
-    "rivals": [
-      "poland"
-    ],
+    "heartland": ["kyiv", "novgorod"],
+    "rivals": ["poland"],
     "personality": "expansionist",
     "successionLaw": null,
     "lineage": "patrilineal",
@@ -1253,13 +1080,8 @@
     "religion": "chinese_religion",
     "religionSubtype": null,
     "capital": "kaifeng",
-    "heartland": [
-      "kaifeng",
-      "hangzhou"
-    ],
-    "rivals": [
-      "liao"
-    ],
+    "heartland": ["kaifeng", "hangzhou"],
+    "rivals": ["liao"],
     "personality": "defensive",
     "successionLaw": null,
     "lineage": "patrilineal",
@@ -1286,12 +1108,8 @@
     "religion": "buddhism",
     "religionSubtype": "vajrayana",
     "capital": "palembang",
-    "heartland": [
-      "palembang"
-    ],
-    "rivals": [
-      "chola"
-    ],
+    "heartland": ["palembang"],
+    "rivals": ["chola"],
     "personality": "mercantile",
     "successionLaw": null,
     "lineage": "patrilineal",
@@ -1318,13 +1136,8 @@
     "religion": "norse_traditional",
     "religionSubtype": null,
     "capital": "sigtuna",
-    "heartland": [
-      "sigtuna",
-      "skara"
-    ],
-    "rivals": [
-      "denmark"
-    ],
+    "heartland": ["sigtuna", "skara"],
+    "rivals": ["denmark"],
     "personality": "defensive",
     "successionLaw": null,
     "lineage": "patrilineal",
@@ -1345,9 +1158,7 @@
     "religion": "andean_religion",
     "religionSubtype": null,
     "capital": "tiwanaku",
-    "heartland": [
-      "tiwanaku"
-    ],
+    "heartland": ["tiwanaku"],
     "rivals": [],
     "personality": "devout",
     "successionLaw": null,
@@ -1375,12 +1186,8 @@
     "religion": "mesoamerican_religion",
     "religionSubtype": null,
     "capital": "tollan",
-    "heartland": [
-      "tollan"
-    ],
-    "rivals": [
-      "chichen"
-    ],
+    "heartland": ["tollan"],
+    "rivals": ["chichen"],
     "personality": "expansionist",
     "successionLaw": null,
     "lineage": "patrilineal",
@@ -1407,9 +1214,7 @@
     "religion": "polynesian_oceanic",
     "religionSubtype": null,
     "capital": "tongatapu",
-    "heartland": [
-      "tongatapu"
-    ],
+    "heartland": ["tongatapu"],
     "rivals": [],
     "personality": "expansionist",
     "successionLaw": "primogeniture",
@@ -1437,12 +1242,8 @@
     "religion": "latin_christianity",
     "religionSubtype": null,
     "capital": "venice",
-    "heartland": [
-      "venice"
-    ],
-    "rivals": [
-      "kalbids"
-    ],
+    "heartland": ["venice"],
+    "rivals": ["kalbids"],
     "personality": "mercantile",
     "successionLaw": "elective",
     "lineage": "patrilineal",
@@ -1469,13 +1270,8 @@
     "religion": "shia_islam",
     "religionSubtype": "ismaili",
     "capital": "kairouan",
-    "heartland": [
-      "kairouan",
-      "mahdia"
-    ],
-    "rivals": [
-      "maghrawa"
-    ],
+    "heartland": ["kairouan", "mahdia"],
+    "rivals": ["maghrawa"],
     "personality": "opportunist",
     "successionLaw": null,
     "lineage": "patrilineal",

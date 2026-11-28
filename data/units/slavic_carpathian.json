@@ -13,15 +13,8 @@
     "upkeep": 75,
     "cost": 250,
     "turns": 1,
-    "tags": [
-      "infantry",
-      "spear",
-      "levy"
-    ],
-    "recruitFrom": [
-      "barracks",
-      1
-    ],
+    "tags": ["infantry", "spear", "levy"],
+    "recruitFrom": ["barracks", 1],
     "description": "Rural communities called out by their prince for defence, armed with spears, axes and large shields. Numerous but lightly protected.",
     "provenance": {
       "status": "estimated",
@@ -43,14 +36,8 @@
     "upkeep": 120,
     "cost": 450,
     "turns": 1,
-    "tags": [
-      "infantry",
-      "spear"
-    ],
-    "recruitFrom": [
-      "barracks",
-      2
-    ],
+    "tags": ["infantry", "spear"],
+    "recruitFrom": ["barracks", 2],
     "description": "Men who held and served the earth-and-timber strongholds (gords) that anchored princely power. Trained to hold ramparts and gates.",
     "provenance": {
       "status": "estimated",
@@ -72,13 +59,8 @@
     "upkeep": 120,
     "cost": 460,
     "turns": 1,
-    "tags": [
-      "infantry"
-    ],
-    "recruitFrom": [
-      "barracks",
-      2
-    ],
+    "tags": ["infantry"],
+    "recruitFrom": ["barracks", 2],
     "description": "Foot soldiers with long-hafted fighting axes and shields, hitting hard but less steady against cavalry than spearmen.",
     "provenance": {
       "status": "estimated",
@@ -100,15 +82,8 @@
     "upkeep": 210,
     "cost": 800,
     "turns": 2,
-    "tags": [
-      "infantry",
-      "heavy",
-      "elite"
-    ],
-    "recruitFrom": [
-      "barracks",
-      3
-    ],
+    "tags": ["infantry", "heavy", "elite"],
+    "recruitFrom": ["barracks", 3],
     "description": "Members of a prince's armed following fighting on foot in mail and helmet. The druzhina was maintained by the prince from tribute and trade revenue.",
     "provenance": {
       "status": "estimated",
@@ -130,14 +105,8 @@
     "upkeep": 105,
     "cost": 420,
     "turns": 1,
-    "tags": [
-      "infantry",
-      "missile"
-    ],
-    "recruitFrom": [
-      "archery",
-      1
-    ],
+    "tags": ["infantry", "missile"],
+    "recruitFrom": ["archery", 1],
     "description": "Foot archers with composite or self bows; recurved bows of steppe type are found in Rus' and Hungarian graves. They support spearmen at range.",
     "provenance": {
       "status": "estimated",
@@ -159,15 +128,8 @@
     "upkeep": 85,
     "cost": 320,
     "turns": 1,
-    "tags": [
-      "infantry",
-      "missile",
-      "light"
-    ],
-    "recruitFrom": [
-      "archery",
-      1
-    ],
+    "tags": ["infantry", "missile", "light"],
+    "recruitFrom": ["archery", 1],
     "description": "Light foot soldiers throwing javelins from woodland and marsh edges. Suited to ambush in forested country.",
     "provenance": {
       "status": "estimated",
@@ -189,14 +151,8 @@
     "upkeep": 170,
     "cost": 600,
     "turns": 1,
-    "tags": [
-      "cavalry",
-      "light"
-    ],
-    "recruitFrom": [
-      "stables",
-      1
-    ],
+    "tags": ["cavalry", "light"],
+    "recruitFrom": ["stables", 1],
     "description": "Mounted men with spear, javelins or bow drawn from lesser landholders and retainers. They scout, raid and chase broken enemies.",
     "provenance": {
       "status": "estimated",
@@ -218,15 +174,8 @@
     "upkeep": 195,
     "cost": 720,
     "turns": 2,
-    "tags": [
-      "cavalry",
-      "missile",
-      "light"
-    ],
-    "recruitFrom": [
-      "stables",
-      2
-    ],
+    "tags": ["cavalry", "missile", "light"],
+    "recruitFrom": ["stables", 2],
     "description": "Mounted archers of the Hungarian principality and kingdom, shooting composite bows from the saddle and avoiding close combat until the enemy is disordered. Mainly available to Hungary.",
     "provenance": {
       "status": "estimated",
@@ -248,14 +197,8 @@
     "upkeep": 280,
     "cost": 1050,
     "turns": 2,
-    "tags": [
-      "cavalry",
-      "heavy"
-    ],
-    "recruitFrom": [
-      "stables",
-      2
-    ],
+    "tags": ["cavalry", "heavy"],
+    "recruitFrom": ["stables", 2],
     "description": "Mailed retainers of a prince fighting on horseback with spear, sword and axe. They are the striking arm of Rus', Polish and Bohemian princes.",
     "provenance": {
       "status": "estimated",
@@ -277,15 +220,8 @@
     "upkeep": 320,
     "cost": 1250,
     "turns": 3,
-    "tags": [
-      "cavalry",
-      "heavy",
-      "elite"
-    ],
-    "recruitFrom": [
-      "stables",
-      3
-    ],
+    "tags": ["cavalry", "heavy", "elite"],
+    "recruitFrom": ["stables", 3],
     "description": "The best-armed horsemen around a king or grand prince, including foreign knights in royal service. In Hungary under István I they reflect the shift toward Western-style heavy cavalry.",
     "provenance": {
       "status": "estimated",
@@ -307,13 +243,8 @@
     "upkeep": 125,
     "cost": 620,
     "turns": 2,
-    "tags": [
-      "siege"
-    ],
-    "recruitFrom": [
-      "siege_works",
-      1
-    ],
+    "tags": ["siege"],
+    "recruitFrom": ["siege_works", 1],
     "description": "Crews working simple lever engines and rams against timber walls. Most sieges in the region were decided by blockade, fire and storm.",
     "provenance": {
       "status": "estimated",

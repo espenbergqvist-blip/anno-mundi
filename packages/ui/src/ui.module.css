@@ -401,3 +401,202 @@
     animation: none;
   }
 }
+.tabs {
+  display: flex;
+  gap: 4px;
+  margin: 4px 0 12px;
+  border-bottom: 1px solid rgba(90, 60, 30, 0.3);
+}
+.tab,
+.tabOn {
+  font: inherit;
+  font-size: 13px;
+  padding: 5px 10px;
+  border: 1px solid transparent;
+  border-bottom: none;
+  border-radius: 4px 4px 0 0;
+  background: none;
+  cursor: pointer;
+  color: var(--ink);
+}
+.tabOn {
+  border-color: rgba(90, 60, 30, 0.3);
+  background: rgba(255, 250, 235, 0.9);
+  font-weight: bold;
+  margin-bottom: -1px;
+}
+.sectionTitle {
+  font-size: 15px;
+  margin: 14px 0 6px;
+}
+.breakdown {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 13px;
+}
+.breakdown td {
+  padding: 2px 0;
+}
+.breakdown td:last-child {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+.total td {
+  border-top: 1px solid rgba(90, 60, 30, 0.35);
+  font-weight: bold;
+}
+.good {
+  color: #2f6b3a;
+}
+.warn {
+  color: #8a6a1f;
+}
+.bad {
+  color: #a3322b;
+}
+.alert {
+  background: #f6d9c9;
+  border: 1px solid #b5544a;
+  border-radius: 4px;
+  padding: 6px 8px;
+  font-size: 13px;
+}
+.taxRow {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+  font-size: 13px;
+  margin: 6px 0;
+}
+.chip,
+.chipOn {
+  font: inherit;
+  font-size: 12px;
+  padding: 3px 9px;
+  border-radius: 12px;
+  border: 1px solid rgba(90, 60, 30, 0.4);
+  background: rgba(255, 255, 255, 0.5);
+  cursor: pointer;
+  color: inherit;
+}
+.chipOn {
+  background: #7a2f22;
+  border-color: var(--gold);
+  color: #fff;
+}
+.shares {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 2px;
+  font-size: 13px;
+}
+.list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  font-size: 13px;
+}
+.list li {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 5px 0;
+  border-bottom: 1px solid rgba(90, 60, 30, 0.15);
+}
+.grow {
+  flex: 1;
+}
+.dim {
+  opacity: 0.55;
+}
+.smallButton {
+  font: inherit;
+  font-size: 12px;
+  padding: 3px 9px;
+  border-radius: 4px;
+  border: 1px solid rgba(90, 60, 30, 0.5);
+  background: rgba(255, 255, 255, 0.6);
+  cursor: pointer;
+  color: var(--ink);
+}
+.smallButton:disabled {
+  cursor: not-allowed;
+}
+.factionBox {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 14px;
+  margin-left: 16px;
+}
+.coin {
+  color: var(--gold);
+  font-variant-numeric: tabular-nums;
+}
+.summary {
+  composes: panel;
+  left: 12px;
+  top: 60px;
+  width: 360px;
+  max-height: calc(100vh - 260px);
+  overflow-y: auto;
+  padding: 12px 16px;
+  z-index: 6;
+}
+.summary h2 {
+  margin: 0 30px 8px 0;
+  font-size: 18px;
+}
+.summaryList {
+  margin: 0;
+  padding-left: 18px;
+  font-size: 13px;
+}
+.summaryList li {
+  margin: 3px 0;
+}
+.line_revolt,
+.line_riot,
+.line_bankruptcy {
+  color: #a3322b;
+}
+.line_tier {
+  color: #2f6b3a;
+}
+.factionList {
+  border: none;
+  padding: 0;
+  margin: 8px 0;
+  max-height: 340px;
+  overflow-y: auto;
+}
+.factionList legend {
+  font-weight: bold;
+  margin-bottom: 6px;
+}
+.factionRow,
+.factionOn {
+  display: flex !important;
+  align-items: flex-start;
+  gap: 8px;
+  padding: 6px;
+  margin: 0 !important;
+  border-radius: 4px;
+  cursor: pointer;
+  font-size: 14px;
+}
+.factionRow input,
+.factionOn input {
+  width: auto !important;
+  margin-top: 4px;
+}
+.factionOn {
+  background: rgba(122, 47, 34, 0.12);
+  outline: 1px solid rgba(122, 47, 34, 0.4);
+}
+.importLabel {
+  display: block;
+  margin-top: 12px;
+  font-size: 13px;
+}

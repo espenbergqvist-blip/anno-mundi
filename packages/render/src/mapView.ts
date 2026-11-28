@@ -24,6 +24,7 @@ import { paintChunk } from './chunkPainter.ts';
 import { drawMinimapBase, drawMinimapView, minimapToTile } from './minimap.ts';
 import {
   NO_SNOW_LEVELS,
+  paintPoliticalChunk,
   paintSnowChunk,
   paintSnowWorld,
   snowKey,
@@ -47,6 +48,11 @@ export interface MapView {
   attachMinimap(canvas: HTMLCanvasElement | null): void;
   /** Shows snow for the given levels, cross-fading from the previous ones. */
   setSnow(levels: SnowLevels): void;
+  /**
+   * Political view: a CSS colour per region index (null = no tint), or null to hide it.
+   * Call again whenever owners change.
+   */
+  setPolitical(regionColors: readonly (string | null)[] | null): void;
   getStats(): FrameStats;
   resetStats(): void;
   /** Screen position (CSS px, relative to the host) of a marker's first visible copy. */
@@ -95,7 +101,8 @@ export async function createMapView(host: HTMLElement, opts: MapViewOptions): Pr
   const markerLayer = new Container();
   // Two snow layers so a season change can cross-fade from the old snow to the new.
   const snowLayers = [new Container(), new Container()] as const;
-  worldGroup.addChild(tiles, snowLayers[0], snowLayers[1], markerLayer);
+  const politicalLayer = new Container();
+  worldGroup.addChild(tiles, politicalLayer, snowLayers[0], snowLayers[1], markerLayer);
   app.stage.addChild(worldGroup);
 
   let cam: Camera = clampCamera(
@@ -256,6 +263,7 @@ export async function createMapView(host: HTMLElement, opts: MapViewOptions): Pr
     });
     for (let n = chunks.length; n < spritePool.length; n++) spritePool[n]!.visible = false;
     layoutSnow(chunks);
+    layoutPolitical(chunks);
   }
 
   // ---- Snow ----
@@ -308,6 +316,51 @@ export async function createMapView(host: HTMLElement, opts: MapViewOptions): Pr
       }
       for (let k = n; k < pool.length; k++) pool[k]!.visible = false;
     }
+  }
+
+  // ---- Political tint ----
+  let politicalRgba: (readonly [number, number, number, number] | null)[] | null = null;
+  let politicalVersion = 0;
+  const politicalTextures = new Map<string, Texture | null>();
+  const politicalPool: Sprite[] = [];
+  function politicalTexture(wx: number, cy: number): Texture | null {
+    const key = `${politicalVersion}:${wx}:${cy}`;
+    if (!politicalTextures.has(key)) {
+      const canvas = politicalRgba ? paintPoliticalChunk(map, wx, cy, politicalRgba) : null;
+      let tex: Texture | null = null;
+      if (canvas) {
+        tex = Texture.from(canvas);
+        tex.source.scaleMode = 'nearest';
+        app.renderer.texture.initSource(tex.source);
+      }
+      politicalTextures.set(key, tex);
+    }
+    return politicalTextures.get(key) ?? null;
+  }
+  function layoutPolitical(chunks: ReturnType<typeof visibleChunks>): void {
+    let n = 0;
+    if (politicalRgba) {
+      for (const ch of chunks) {
+        const tex = politicalTexture(ch.wx, ch.cy);
+        if (!tex) continue;
+        let sprite = politicalPool[n];
+        if (!sprite) {
+          sprite = new Sprite();
+          politicalPool.push(sprite);
+          politicalLayer.addChild(sprite);
+        }
+        const x0 = Math.round((ch.x - originX) * cam.ppt);
+        const y0 = Math.round(ch.cy * CHUNK * cam.ppt);
+        const rowsInChunk = Math.min(CHUNK, map.rows - ch.cy * CHUNK);
+        sprite.texture = tex;
+        sprite.visible = true;
+        sprite.position.set(x0, y0);
+        sprite.width = Math.round((ch.x + ch.width - originX) * cam.ppt) - x0;
+        sprite.height = Math.round((ch.cy * CHUNK + rowsInChunk) * cam.ppt) - y0;
+        n++;
+      }
+    }
+    for (let k = n; k < politicalPool.length; k++) politicalPool[k]!.visible = false;
   }
 
   let minimapSnow: HTMLCanvasElement | null = null;
@@ -600,6 +653,19 @@ export async function createMapView(host: HTMLElement, opts: MapViewOptions): Pr
     },
     setSelected(id) {
       selected = id;
+      layoutDirty = true;
+    },
+    setPolitical(colors) {
+      for (const t of politicalTextures.values()) t?.destroy(true);
+      politicalTextures.clear();
+      politicalVersion++;
+      politicalRgba = colors
+        ? colors.map((c) => {
+            if (!c) return null;
+            const v = parseInt(c.slice(1), 16);
+            return [(v >> 16) & 255, (v >> 8) & 255, v & 255, 110] as const;
+          })
+        : null;
       layoutDirty = true;
     },
     setSnow(levels) {

@@ -27,16 +27,12 @@
       ["core_government", 2],
       ["farms", 1]
     ],
-    "resources": [
-      "fish"
-    ],
+    "resources": ["fish"],
     "isPort": true,
     "onRiver": false,
     "wallLevel": 0,
     "isCapital": true,
-    "heartlandOf": [
-      "tonga"
-    ],
+    "heartlandOf": ["tonga"],
     "greatCity": false,
     "foundedYear": null,
     "provenance": {

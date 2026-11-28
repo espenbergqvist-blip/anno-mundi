@@ -1,7 +1,15 @@
 export { TopBar, type TopBarProps } from './TopBar.tsx';
-export { SettlementPanel } from './SettlementPanel.tsx';
+export { SettlementPanel, type SettlementPanelProps } from './SettlementPanel.tsx';
 export { Legend, type LegendProps } from './Legend.tsx';
-export { SaveDialog, LoadDialog, NewGameDialog } from './Dialogs.tsx';
-export { StatusLine, HelpLine, DebugOverlay, MinimapCanvas, TurnBanner } from './Overlays.tsx';
+export { SaveDialog, LoadDialog, NewGameDialog, type NewGameDialogProps } from './Dialogs.tsx';
+export {
+  StatusLine,
+  HelpLine,
+  DebugOverlay,
+  MinimapCanvas,
+  TurnBanner,
+  TurnSummary,
+} from './Overlays.tsx';
+export type { EconomyActions } from './EconomyTabs.tsx';
 export { t } from './i18n.ts';
 export type * from './views.ts';

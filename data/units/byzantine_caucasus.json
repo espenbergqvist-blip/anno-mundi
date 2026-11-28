@@ -13,15 +13,8 @@
     "upkeep": 75,
     "cost": 250,
     "turns": 1,
-    "tags": [
-      "infantry",
-      "spear",
-      "levy"
-    ],
-    "recruitFrom": [
-      "barracks",
-      1
-    ],
+    "tags": ["infantry", "spear", "levy"],
+    "recruitFrom": ["barracks", 1],
     "description": "Soldiers raised from the provincial themes, holding military lands or paying for service. By 1000 many thematic troops were of uneven quality as professional units grew.",
     "provenance": {
       "status": "estimated",
@@ -43,14 +36,8 @@
     "upkeep": 130,
     "cost": 480,
     "turns": 1,
-    "tags": [
-      "infantry",
-      "spear"
-    ],
-    "recruitFrom": [
-      "barracks",
-      2
-    ],
+    "tags": ["infantry", "spear"],
+    "recruitFrom": ["barracks", 2],
     "description": "Heavy infantry named for their large shields, armed with spear and sword and trained to form a deep, steady line. The backbone of the field army's infantry in the 10th-century manuals.",
     "provenance": {
       "status": "estimated",
@@ -72,15 +59,8 @@
     "upkeep": 190,
     "cost": 760,
     "turns": 2,
-    "tags": [
-      "infantry",
-      "spear",
-      "heavy"
-    ],
-    "recruitFrom": [
-      "barracks",
-      3
-    ],
+    "tags": ["infantry", "spear", "heavy"],
+    "recruitFrom": ["barracks", 3],
     "description": "Picked infantry with the menavlon, a heavy thrusting spear, posted ahead of the line to receive cavalry charges. Described in the Praecepta militaria attributed to Nikephoros II.",
     "provenance": {
       "status": "estimated",
@@ -102,15 +82,8 @@
     "upkeep": 250,
     "cost": 1000,
     "turns": 3,
-    "tags": [
-      "infantry",
-      "heavy",
-      "elite"
-    ],
-    "recruitFrom": [
-      "barracks",
-      4
-    ],
+    "tags": ["infantry", "heavy", "elite"],
+    "recruitFrom": ["barracks", 4],
     "description": "The emperor's guard of Scandinavian and Rus' warriors, formed after the alliance with Vladimir of Kiev in 988. Armed with mail and long axes and renowned for loyalty to the reigning emperor.",
     "provenance": {
       "status": "estimated",
@@ -132,15 +105,8 @@
     "upkeep": 85,
     "cost": 320,
     "turns": 1,
-    "tags": [
-      "infantry",
-      "missile",
-      "light"
-    ],
-    "recruitFrom": [
-      "archery",
-      1
-    ],
+    "tags": ["infantry", "missile", "light"],
+    "recruitFrom": ["archery", 1],
     "description": "Light infantry with javelins and slings who screened the battle line and fought in rough terrain. The manuals pair them with archers behind the heavy infantry.",
     "provenance": {
       "status": "estimated",
@@ -162,14 +128,8 @@
     "upkeep": 115,
     "cost": 480,
     "turns": 1,
-    "tags": [
-      "infantry",
-      "missile"
-    ],
-    "recruitFrom": [
-      "archery",
-      2
-    ],
+    "tags": ["infantry", "missile"],
+    "recruitFrom": ["archery", 2],
     "description": "Foot archers with composite bows, deployed behind or among the skoutatoi to break enemy charges at range. The manuals prescribe them in large proportions.",
     "provenance": {
       "status": "estimated",
@@ -191,14 +151,8 @@
     "upkeep": 170,
     "cost": 600,
     "turns": 1,
-    "tags": [
-      "cavalry",
-      "light"
-    ],
-    "recruitFrom": [
-      "stables",
-      1
-    ],
+    "tags": ["cavalry", "light"],
+    "recruitFrom": ["stables", 1],
     "description": "Light cavalry used on the eastern frontier for raids, reconnaissance and harassing enemy columns. Named in 10th-century treatises on border warfare.",
     "provenance": {
       "status": "estimated",
@@ -220,14 +174,8 @@
     "upkeep": 270,
     "cost": 1000,
     "turns": 2,
-    "tags": [
-      "cavalry",
-      "heavy"
-    ],
-    "recruitFrom": [
-      "stables",
-      2
-    ],
+    "tags": ["cavalry", "heavy"],
+    "recruitFrom": ["stables", 2],
     "description": "Professional cavalry of the tagmata and themes, armoured in mail or lamellar and armed with lance, sword and bow. Flexible troops able to skirmish or charge.",
     "provenance": {
       "status": "estimated",
@@ -249,14 +197,8 @@
     "upkeep": 280,
     "cost": 1050,
     "turns": 2,
-    "tags": [
-      "cavalry",
-      "heavy"
-    ],
-    "recruitFrom": [
-      "stables",
-      2
-    ],
+    "tags": ["cavalry", "heavy"],
+    "recruitFrom": ["stables", 2],
     "description": "Mounted members of the Armenian lesser nobility (azat), serving their princes and, often, Byzantine commanders. Mailed lancers with strong family and regional loyalties.",
     "provenance": {
       "status": "estimated",
@@ -278,14 +220,8 @@
     "upkeep": 300,
     "cost": 1200,
     "turns": 2,
-    "tags": [
-      "cavalry",
-      "heavy"
-    ],
-    "recruitFrom": [
-      "stables",
-      3
-    ],
+    "tags": ["cavalry", "heavy"],
+    "recruitFrom": ["stables", 3],
     "description": "Mounted lesser nobility (aznauri) of the Georgian kingdoms, owing service to the king and great lords. Well-armed lancers who formed the main strength of Georgian armies.",
     "provenance": {
       "status": "estimated",
@@ -307,15 +243,8 @@
     "upkeep": 350,
     "cost": 1400,
     "turns": 3,
-    "tags": [
-      "cavalry",
-      "heavy",
-      "elite"
-    ],
-    "recruitFrom": [
-      "stables",
-      4
-    ],
+    "tags": ["cavalry", "heavy", "elite"],
+    "recruitFrom": ["stables", 4],
     "description": "Very heavily armoured horsemen, men and horses protected by lamellar, felt and mail, formed in a wedge with maces and swords. Revived as a shock force in the later 10th century.",
     "provenance": {
       "status": "estimated",
@@ -337,13 +266,8 @@
     "upkeep": 150,
     "cost": 750,
     "turns": 2,
-    "tags": [
-      "siege"
-    ],
-    "recruitFrom": [
-      "siege_works",
-      1
-    ],
+    "tags": ["siege"],
+    "recruitFrom": ["siege_works", 1],
     "description": "Engineers working lever-and-rope stone-throwers and rams, drawing on a long tradition of Roman siege manuals. Effective against walls but slow to deploy.",
     "provenance": {
       "status": "estimated",

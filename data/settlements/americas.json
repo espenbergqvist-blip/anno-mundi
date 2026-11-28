@@ -27,16 +27,12 @@
       ["core_government", 4],
       ["farms", 2]
     ],
-    "resources": [
-      "obsidian"
-    ],
+    "resources": ["obsidian"],
     "isPort": false,
     "onRiver": false,
     "wallLevel": 0,
     "isCapital": true,
-    "heartlandOf": [
-      "toltec"
-    ],
+    "heartlandOf": ["toltec"],
     "greatCity": false,
     "foundedYear": null,
     "provenance": {
@@ -105,17 +101,12 @@
       ["core_government", 3],
       ["farms", 1]
     ],
-    "resources": [
-      "salt",
-      "cotton"
-    ],
+    "resources": ["salt", "cotton"],
     "isPort": false,
     "onRiver": false,
     "wallLevel": 0,
     "isCapital": true,
-    "heartlandOf": [
-      "chichen"
-    ],
+    "heartlandOf": ["chichen"],
     "greatCity": false,
     "foundedYear": null,
     "provenance": {
@@ -183,9 +174,7 @@
     "onRiver": false,
     "wallLevel": 0,
     "isCapital": true,
-    "heartlandOf": [
-      "chaco"
-    ],
+    "heartlandOf": ["chaco"],
     "greatCity": false,
     "foundedYear": null,
     "provenance": {
@@ -248,16 +237,12 @@
       ["core_government", 2],
       ["farms", 1]
     ],
-    "resources": [
-      "grain"
-    ],
+    "resources": ["grain"],
     "isPort": false,
     "onRiver": true,
     "wallLevel": 0,
     "isCapital": true,
-    "heartlandOf": [
-      "cahokia"
-    ],
+    "heartlandOf": ["cahokia"],
     "greatCity": false,
     "foundedYear": null,
     "provenance": {
@@ -326,16 +311,12 @@
       ["core_government", 3],
       ["farms", 1]
     ],
-    "resources": [
-      "wool"
-    ],
+    "resources": ["wool"],
     "isPort": false,
     "onRiver": false,
     "wallLevel": 0,
     "isCapital": true,
-    "heartlandOf": [
-      "tiwanaku"
-    ],
+    "heartlandOf": ["tiwanaku"],
     "greatCity": false,
     "foundedYear": null,
     "provenance": {

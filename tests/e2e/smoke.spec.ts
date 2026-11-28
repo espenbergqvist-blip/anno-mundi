@@ -18,14 +18,18 @@ function collectErrors(page: Page): string[] {
   return errors;
 }
 
+/** Loads the page; the New game dialog opens first: start as the default faction (Byzantium). */
 async function ready(page: Page) {
   await page.goto('/');
   await expect(page.getByTestId('date')).toContainText('1000 CE');
   await page.waitForFunction(() => Boolean(window.__anno));
+  await page.getByTestId('start-game').click();
+  await expect(page.getByTestId('faction')).toContainText('Byzantine Empire');
 }
 
-async function newGame(page: Page, seed: number, pacing: 1 | 2) {
+async function newGame(page: Page, seed: number, pacing: 1 | 2, faction = 'byzantium') {
   await page.getByRole('button', { name: 'New game' }).click();
+  await page.getByTestId(`faction-${faction}`).check();
   await page.getByTestId('seed').fill(String(seed));
   await page.getByTestId('pacing').selectOption(String(pacing));
   await page.getByTestId('start-game').click();
@@ -46,6 +50,8 @@ async function endTurns(page: Page, n: number) {
 
 async function clickSettlement(page: Page, id: string) {
   await page.evaluate((sid) => window.__anno!.centerOn(sid), id);
+  // Let the map redraw at the new camera position before reading marker positions.
+  await page.waitForTimeout(400);
   const pos = await page
     .waitForFunction((sid) => window.__anno!.screenPositionOf(sid), id)
     .then((h) => h.jsonValue());
@@ -82,13 +88,14 @@ test('2 turns per year alternates seasons across 10 years', async ({ page }) => 
 test('clicking a settlement shows its data and provenance', async ({ page }) => {
   const errors = collectErrors(page);
   await ready(page);
-  for (const id of ['venice', 'tongatapu', 'cahokia']) {
+  for (const id of ['venice', 'cairo', 'aleppo']) {
     await clickSettlement(page, id);
     const panel = page.getByTestId('settlement-panel');
     await expect(panel).toBeVisible();
+    await panel.getByTestId('tab-overview-button').click();
     await expect(panel.getByTestId('provenance')).toContainText('Estimated');
   }
-  await expect(page.getByTestId('settlement-panel')).toContainText('Cahokia');
+  await expect(page.getByTestId('settlement-panel')).toContainText('Aleppo');
   expect(errors).toEqual([]);
 });
 
@@ -160,5 +167,47 @@ test('a new game uses 6-month turns; T ends the turn, Enter does not, and a seas
   await expect(page.getByTestId('date')).toHaveText('Winter 1000 CE');
   await expect(page.getByTestId('turn-banner')).toContainText('Winter 1000 CE');
   await expect(page.getByTestId('turn-banner')).toBeHidden({ timeout: 6000 });
+  expect(errors).toEqual([]);
+});
+
+test('the Byzantine player can set taxes, build and recruit, and income arrives each turn', async ({
+  page,
+}) => {
+  const errors = collectErrors(page);
+  await ready(page);
+  const treasury = async () =>
+    Number((await page.getByTestId('treasury').textContent())!.replace(/[^0-9]/g, ''));
+  const start = await treasury();
+  await clickSettlement(page, 'thessaloniki');
+  const panel = page.getByTestId('settlement-panel');
+  await expect(panel.getByTestId('tab-economy')).toBeVisible();
+  await panel.getByTestId('tax-2').click();
+  await expect(panel.getByTestId('tax-2')).toHaveAttribute('aria-pressed', 'true');
+  await panel.getByTestId('tab-buildings-button').click();
+  const buildButton = panel.locator('[data-testid^="build-"]:not([disabled])').first();
+  await buildButton.click();
+  await expect(panel.locator('[data-testid^="cancel-build-"]').first()).toBeVisible();
+  const afterBuild = await treasury();
+  expect(afterBuild).toBeLessThan(start);
+  await panel.getByTestId('tab-garrison-button').click();
+  const recruit = panel.locator('[data-testid^="recruit-"]:not([disabled])').first();
+  if (await recruit.count()) await recruit.click();
+  await page.keyboard.press('Escape');
+  await page.keyboard.press('t');
+  await expect(page.getByTestId('turn-summary')).toContainText('Treasury');
+  expect(await treasury()).toBeGreaterThan(0);
+  expect(errors).toEqual([]);
+});
+
+test('the political map can be toggled and a save can be exported', async ({ page }) => {
+  const errors = collectErrors(page);
+  await ready(page);
+  await page.keyboard.press('p');
+  await expect(page.getByTestId('political')).toHaveAttribute('aria-pressed', 'true');
+  const download = page.waitForEvent('download');
+  await page.getByTestId('export').click();
+  expect((await download).suggestedFilename()).toMatch(
+    /^anno-mundi-byzantium-1000-summer\.json\.gz$/,
+  );
   expect(errors).toEqual([]);
 });

@@ -66,3 +66,33 @@ export function paintSnowWorld(map: MapInput, l: SnowLevels): HTMLCanvasElement 
   ctx.putImageData(img, 0, 0);
   return canvas;
 }
+
+/** Paints the political tint for a chunk: each claimed tile in its owner's colour, or null if none. */
+export function paintPoliticalChunk(
+  map: MapInput,
+  wx: number,
+  cy: number,
+  regionRgba: readonly (readonly [number, number, number, number] | null)[],
+): HTMLCanvasElement | null {
+  const col0 = wx * CHUNK;
+  const row0 = cy * CHUNK;
+  const cols = Math.min(CHUNK, map.cols - col0);
+  const rows = Math.min(CHUNK, map.rows - row0);
+  const canvas = document.createElement('canvas');
+  canvas.width = cols;
+  canvas.height = rows;
+  const ctx = canvas.getContext('2d')!;
+  const img = ctx.createImageData(cols, rows);
+  let any = false;
+  for (let r = 0; r < rows; r++) {
+    for (let c = 0; c < cols; c++) {
+      const rgba = regionRgba[map.region[(row0 + r) * map.cols + col0 + c]!];
+      if (!rgba) continue;
+      img.data.set(rgba, (r * cols + c) * 4);
+      any = true;
+    }
+  }
+  if (!any) return null;
+  ctx.putImageData(img, 0, 0);
+  return canvas;
+}
