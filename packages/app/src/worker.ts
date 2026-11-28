@@ -1,7 +1,13 @@
 /// <reference lib="webworker" />
 import * as Comlink from 'comlink';
 import { gunzipSync, gzipSync, strFromU8, strToU8 } from 'fflate';
-import { aiSettingsFrom, factionStrength, militarySettingsFrom, playTurn } from '@anno/ai';
+import {
+  aiSettingsFrom,
+  courtSettingsFrom,
+  factionStrength,
+  militarySettingsFrom,
+  playTurn,
+} from '@anno/ai';
 import {
   FLAG,
   MAP_COLS,
@@ -71,6 +77,7 @@ export interface WorkerGameView {
 let world = buildGameWorld();
 const aiSettings = aiSettingsFrom(balance);
 const militarySettings = militarySettingsFrom(balance);
+const courtSettings = courtSettingsFrom(balance);
 const PREVIEW_RESOLVES = balanceNumber('battle.previewResolves');
 const INDEPENDENT_COLOR = '#9a9a9a';
 const PLAYER = 'p1';
@@ -611,6 +618,7 @@ const api = {
       aiSettings,
       undefined,
       militarySettings,
+      courtSettings,
     );
     turnStart = r.state;
     current = r.state;

@@ -27,7 +27,8 @@ export type LifeEvent =
       disputed: boolean;
     }
   | { type: 'FactionDestroyed'; faction: string }
-  | { type: 'CaptainNamed'; characterId: string; faction: string };
+  | { type: 'CaptainNamed'; characterId: string; faction: string }
+  | { type: 'RelativeFound'; characterId: string; faction: string };
 
 export const ageOf = (c: CharacterState, year: number): number => year - c.birthYear;
 export const isAlive = (c: CharacterState): boolean => c.deathYear === null;
@@ -803,6 +804,23 @@ export function yearlyLife(
       destroyFaction(world, life, f);
       events.push({ type: 'FactionDestroyed', faction: f });
     }
+  }
+
+  // 4b. A dynasty down to fewer than two possible heirs: a distant relative may come forward.
+  for (const f of sortedIds(life.courts)) {
+    const court = life.courts[f]!;
+    if (!court.ruler || world.factions[f]?.tier === 'religious_authority') continue;
+    const law = lawOf(world, f);
+    const heirs = sortedIds(life.characters).filter(
+      (id) => id !== court.ruler && isEligible(world, life.characters[id]!, f, law, year),
+    ).length;
+    if (heirs >= r.minStartingHeirs) continue;
+    const [found, rf] = rollBp(rng, r.distantRelativeBp);
+    rng = rf;
+    if (!found) continue;
+    const before = life.nextCharacterId;
+    rng = generateCousin(world, life, f, year, rng);
+    events.push({ type: 'RelativeFound', characterId: `ch_${before}`, faction: f });
   }
 
   // 5. The expected heir, for display and for designation.

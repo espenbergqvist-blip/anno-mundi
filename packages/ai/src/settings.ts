@@ -1,5 +1,6 @@
 import type { Balance } from '@anno/sim';
 import type { AiSettings } from './economyAi.ts';
+import type { CourtSettings } from './courtAi.ts';
 import type { MilitarySettings } from './militaryAi.ts';
 
 export function aiSettingsFrom(balance: Balance): AiSettings {
@@ -42,5 +43,18 @@ export function militarySettingsFrom(balance: Balance): MilitarySettings {
     pathNodes: v('ai.budget.regional.pathNodes') as number,
     aiResolves: v('battle.aiResolves') as number,
     aiCloseCallBp: v('battle.aiCloseCallBp') as number[],
+  };
+}
+
+export function courtSettingsFrom(balance: Balance): CourtSettings {
+  const num = (k: string): number => {
+    const v = balance[k]?.value;
+    if (typeof v !== 'number') throw new Error(`balance.json is missing ${k}`);
+    return v;
+  };
+  return {
+    agentMinChanceBp: num('ai.agentMinChanceBp'),
+    agentReserveYears: num('ai.agentReserveYears'),
+    pathNodes: num('ai.budget.regional.pathNodes'),
   };
 }

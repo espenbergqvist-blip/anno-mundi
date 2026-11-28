@@ -14,6 +14,8 @@ export interface CharacterRules {
   heirlessMarriageMaxAge: number;
   /** At the start, a dynasty with fewer possible heirs than this gets generated adult cousins. */
   minStartingHeirs: number;
+  /** Yearly chance (bp) that a distant relative comes forward while a ruler has no possible heir. */
+  distantRelativeBp: number;
   /** Yearly chance (bp) of a child for a married couple while the wife is fertile. */
   birthChanceBp: number;
   /** [first, last] fertile age for women. */
@@ -35,6 +37,7 @@ export const DEFAULT_CHARACTER_RULES: CharacterRules = {
   marriageMaxAge: 40,
   heirlessMarriageMaxAge: 70,
   minStartingHeirs: 2,
+  distantRelativeBp: 2500,
   birthChanceBp: 3000,
   fertileYears: [16, 42],
   birthChanceDropPerChildBp: 500,
@@ -56,6 +59,7 @@ export function characterRulesFrom(balance: Balance): CharacterRules {
     marriageMaxAge: v('character.marriageMaxAge') as number,
     heirlessMarriageMaxAge: v('character.heirlessMarriageMaxAge') as number,
     minStartingHeirs: v('character.minStartingHeirs') as number,
+    distantRelativeBp: v('character.distantRelativeBp') as number,
     birthChanceBp: v('character.birthChanceBp') as number,
     fertileYears: v('character.fertileYears') as number[],
     birthChanceDropPerChildBp: v('character.birthChanceDropPerChildBp') as number,

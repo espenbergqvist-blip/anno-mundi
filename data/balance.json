@@ -186,6 +186,10 @@
     "value": 70,
     "why": "A ruler with no heir still marries (a young spouse) up to this age; without it a fifth of dynasties died out within a century in long runs (60 still let France end in 1014)."
   },
+  "character.distantRelativeBp": {
+    "value": 2500,
+    "why": "Each year a dynasty has fewer than character.minStartingHeirs possible heirs, a distant relative may come forward (long runs: 2–3 of 25 dynasties, including large realms, ended within 50 years without it)."
+  },
   "character.minStartingHeirs": {
     "value": 2,
     "why": "At the start, a dynasty with fewer possible heirs gets generated adult cousins (relatives the sources do not record), so one unlucky death does not end a realm in the first years."
@@ -477,6 +481,14 @@
   "ai.spendingWarBp": {
     "value": [3000, 6000, 1000],
     "why": "At war: share of treasury for buildings, military and reserve (brief §5.15)."
+  },
+  "ai.agentMinChanceBp": {
+    "value": 4000,
+    "why": "The AI tries an agent action only at a 40% chance or better (60% blocked every action of a new agent in long runs)."
+  },
+  "ai.agentReserveYears": {
+    "value": 1,
+    "why": "The AI recruits an agent only if a year's income stays in the treasury afterwards."
   },
   "ai.warGarrisonExtra": {
     "value": 3,

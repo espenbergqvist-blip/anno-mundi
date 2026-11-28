@@ -5,7 +5,7 @@
  */
 import { mkdirSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { aiSettingsFrom, militarySettingsFrom, playTurn } from '@anno/ai';
+import { aiSettingsFrom, courtSettingsFrom, militarySettingsFrom, playTurn } from '@anno/ai';
 import { hashState, newGame, sortedIds, type GameState } from '@anno/sim';
 import { loadWorld } from './lib/world.ts';
 
@@ -22,6 +22,7 @@ const { world, data } = loadWorld();
 const scenario = data.scenarios.find((s) => s.id === 'regional_slice')!;
 const settings = aiSettingsFrom(data.balance);
 const military = militarySettingsFrom(data.balance);
+const court = courtSettingsFrom(data.balance);
 const winter = data.balance['climate.winterSeverityBp']!.value as number[];
 
 interface SeedResult {
@@ -35,6 +36,12 @@ interface SeedResult {
   buildingsCompleted: number;
   tierUps: number;
   battles: number;
+  successions: number;
+  dynastiesEnded: string[];
+  agentsRecruited: number;
+  agentActions: number;
+  agentSuccesses: number;
+  livingCharacters: number;
   captures: number;
   firstCaptureTurn: number | null;
   wars: number;
@@ -81,6 +88,12 @@ for (let seed = seedStart; seed < seedStart + seeds; seed++) {
     buildingsCompleted: 0,
     tierUps: 0,
     battles: 0,
+    successions: 0,
+    dynastiesEnded: [],
+    agentsRecruited: 0,
+    agentActions: 0,
+    agentSuccesses: 0,
+    livingCharacters: 0,
     captures: 0,
     firstCaptureTurn: null,
     wars: 0,
@@ -97,6 +110,7 @@ for (let seed = seedStart; seed < seedStart + seeds; seed++) {
       settings,
       undefined,
       military,
+      court,
     );
     r.worstTurnMs = Math.max(r.worstTurnMs, performance.now() - t0);
     for (const e of res.events) {
@@ -106,7 +120,13 @@ for (let seed = seedStart; seed < seedStart + seeds; seed++) {
       else if (e.type === 'BuildingCompleted') r.buildingsCompleted++;
       else if (e.type === 'TierUp') r.tierUps++;
       else if (e.type === 'Battle') r.battles++;
-      else if (e.type === 'WarDeclared') r.wars++;
+      else if (e.type === 'Succession') r.successions++;
+      else if (e.type === 'FactionDestroyed') r.dynastiesEnded.push(e.faction);
+      else if (e.type === 'AgentRecruited') r.agentsRecruited++;
+      else if (e.type === 'AgentResult') {
+        r.agentActions++;
+        if (e.success) r.agentSuccesses++;
+      } else if (e.type === 'WarDeclared') r.wars++;
       else if (e.type === 'SettlementCaptured') {
         r.captures++;
         if (r.firstCaptureTurn === null) r.firstCaptureTurn = t + 1;
@@ -120,10 +140,11 @@ for (let seed = seedStart; seed < seedStart + seeds; seed++) {
     r.settlementsHeld[s.settlements[id]!.owner] =
       (r.settlementsHeld[s.settlements[id]!.owner] ?? 0) + 1;
   for (const f of sortedIds(s.factions)) r.treasuries[f] = s.factions[f]!.treasury;
+  r.livingCharacters = Object.values(s.characters).filter((c) => c.deathYear === null).length;
   r.worstTurnMs = Math.round(r.worstTurnMs);
   results.push(r);
   console.log(
-    `seed ${seed}: ${turns} turns, worst turn ${r.worstTurnMs} ms, wars ${r.wars}, battles ${r.battles}, captures ${r.captures} (first turn ${r.firstCaptureTurn ?? '—'}), riots ${r.riots}, revolts ${r.revolts}, invariant failures ${r.invariantFailures.length}`,
+    `seed ${seed}: ${turns} turns, worst turn ${r.worstTurnMs} ms, wars ${r.wars}, battles ${r.battles}, captures ${r.captures} (first turn ${r.firstCaptureTurn ?? '—'}), riots ${r.riots}, revolts ${r.revolts}, invariant failures ${r.invariantFailures.length}; successions ${r.successions}, dynasties ended ${r.dynastiesEnded.join(' ') || 'none'}, living characters ${r.livingCharacters}, agents recruited ${r.agentsRecruited}, agent actions ${r.agentActions} (${r.agentSuccesses} succeeded)`,
   );
 }
 
