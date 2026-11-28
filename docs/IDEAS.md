@@ -14,3 +14,5 @@ Ideas that are out of scope for the current phase. Each needs owner approval bef
 | Amazigh (Berber) culture group for the Maghrawa, Zirids, Barghawata and others | 2026-11-28 | Phase 2 uses the Arab–Andalusi group as a stand-in; needs research and its own buildings and units |
 | Faction-specific unit rosters (e.g. Magyar horse archers for Hungary, Varangian Guard for Byzantium only) | 2026-11-28 | Phase 2 rosters are per culture group |
 | AI that queues builds more ambitiously / spends treasury | 2026-11-28 | Revisit with armies in Phase 3 |
+| Defence window when the AI attacks you (choose your stance as defender) | 2026-11-28 | Phase 3 resolves AI attacks during the AI turn; would need a pause in the turn pipeline |
+| Split / transfer units between armies in the field | 2026-11-28 | Phase 3 merges by marching; splitting goes through a garrison |

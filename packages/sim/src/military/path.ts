@@ -5,7 +5,15 @@
  */
 import type { World } from '../economy/world.ts';
 import type { GameState } from '../state.ts';
-import { IMPASSABLE, currentSnow, isHostile, occupancy, stepCost, tileOf } from './movement.ts';
+import {
+  IMPASSABLE,
+  currentSnow,
+  enterCost,
+  isHostile,
+  occupancy,
+  stepCost,
+  tileOf,
+} from './movement.ts';
 
 export interface PathResult {
   /** Tiles from the first step to the goal (start excluded). */
@@ -146,4 +154,49 @@ export function findPath(
   tiles.reverse();
   const costs = tiles.map((t, i) => g.get(t)! - g.get(i === 0 ? start : tiles[i - 1]!)!);
   return { tiles, costs, expanded };
+}
+
+const componentCache = new WeakMap<object, Int32Array>();
+
+/**
+ * Connected land masses: a label per tile (0 = water or impassable). Two tiles
+ * with different labels can never be joined by a land route, so callers can
+ * skip a hopeless search. Computed once per map and cached.
+ */
+export function landComponents(world: World): Int32Array {
+  const map = world.map!;
+  const hit = componentCache.get(map);
+  if (hit) return hit;
+  const n = map.cols * map.rows;
+  const label = new Int32Array(n);
+  const stack: number[] = [];
+  let next = 0;
+  for (let t0 = 0; t0 < n; t0++) {
+    if (label[t0] !== 0 || enterCost(world, t0) === IMPASSABLE) continue;
+    next++;
+    label[t0] = next;
+    stack.push(t0);
+    while (stack.length) {
+      const t = stack.pop()!;
+      const c = t % map.cols;
+      const r = Math.floor(t / map.cols);
+      for (let dr = -1; dr <= 1; dr++) {
+        if (r + dr < 0 || r + dr >= map.rows) continue;
+        for (let dc = -1; dc <= 1; dc++) {
+          const u = tileOf(map, c + dc, r + dr);
+          if (label[u] !== 0 || enterCost(world, u) === IMPASSABLE) continue;
+          label[u] = next;
+          stack.push(u);
+        }
+      }
+    }
+  }
+  componentCache.set(map, label);
+  return label;
+}
+
+/** False when no land route can exist between the two tiles. */
+export function sameLandMass(world: World, a: number, b: number): boolean {
+  const l = landComponents(world);
+  return l[a] !== 0 && l[a] === l[b];
 }

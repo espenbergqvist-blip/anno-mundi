@@ -13,7 +13,7 @@ import {
 import { applyCommands, processTurn } from '../turn.ts';
 import { moveArmy, movementOf, warKey } from './armyCommands.ts';
 import { IMPASSABLE, hostileZoc, stepCost } from './movement.ts';
-import { findPath } from './path.ts';
+import { findPath, landComponents, sameLandMass } from './path.ts';
 import type { ArmyState } from './state.ts';
 
 const world = testWorld();
@@ -286,5 +286,15 @@ describe('sea transport (simplified Phase 3 fleets)', () => {
     expect(tile).not.toBe(T(100));
     expect(Math.abs((tile % MAP_COLS) - 130)).toBeLessThanOrEqual(1);
     expect(sailed.armies['fleet']!.movement).toBe(0);
+  });
+});
+
+describe('land masses', () => {
+  it('labels connected land; water is 0; the AI can skip searches across water', () => {
+    const labels = landComponents(world);
+    expect(labels[T(125, 205)]).toBe(0); // the lake
+    expect(sameLandMass(world, T(100), T(130))).toBe(true); // through the mountain gap
+    expect(sameLandMass(world, T(100), T(125, 205))).toBe(false);
+    expect(landComponents(world)).toBe(labels); // cached
   });
 });
