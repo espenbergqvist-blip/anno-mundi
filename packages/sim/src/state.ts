@@ -1,12 +1,14 @@
 import type { Pacing } from './calendar.ts';
 import type { WinterSeverity } from './climate.ts';
 import type { FactionState, SettlementState } from './economy/state.ts';
+import type { ArmyState } from './military/state.ts';
 import type { RngState } from './rng.ts';
 
 export type { FactionState, SettlementState } from './economy/state.ts';
+export type { ArmyState, ArmyUnit } from './military/state.ts';
 
 /** Bump when the GameState shape changes; add a migration in save.ts. */
-export const SAVE_VERSION = 3;
+export const SAVE_VERSION = 4;
 
 export interface PlayerSlot {
   id: string;
@@ -24,6 +26,8 @@ export interface GameState {
     turn: number;
     /** Severity of the winter in whichever hemisphere is in winter this turn (rolled each turn). */
     winterSeverity: WinterSeverity;
+    /** Next number for army ids (army_1, army_2, …). */
+    nextArmyId: number;
   };
   /** Rule numbers copied from balance.json at game start, so a save replays with its own rules. */
   rules: {
@@ -34,4 +38,7 @@ export interface GameState {
   players: PlayerSlot[];
   factions: Record<string, FactionState>;
   settlements: Record<string, SettlementState>;
+  armies: Record<string, ArmyState>;
+  /** Pairs at war, as "a|b" with a < b, sorted. */
+  wars: string[];
 }

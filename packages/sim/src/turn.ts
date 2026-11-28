@@ -12,6 +12,10 @@ import {
   effect,
 } from './economy/formulas.ts';
 import type { FactionState, SettlementState } from './economy/state.ts';
+import { isNorthernRow, isSnowy } from './climate.ts';
+import { movementOf } from './military/armyCommands.ts';
+import { currentSnow } from './military/movement.ts';
+import type { ArmyState } from './military/state.ts';
 import type { World } from './economy/world.ts';
 import type { GameEvent } from './events.ts';
 import { nextInt, rollBp, type RngState } from './rng.ts';
@@ -70,7 +74,9 @@ export function processTurn(
   const applied = applyCommands(world, state, commands);
   const allEnded = state.players.every((p) => applied.ended.has(p.id));
   if (!allEnded) return { state: applied.state, events: applied.events, rng };
-  const resolved = resolveTurn(world, applied.state, rng);
+  // Commands may have drawn on the RNG (battles), so resolution continues from the applied state's RNG.
+  void rng;
+  const resolved = resolveTurn(world, applied.state, applied.state.rng);
   return {
     state: resolved.state,
     events: [...applied.events, ...resolved.events],
@@ -108,6 +114,9 @@ export function resolveTurn(world: World, state: GameState, rngIn: RngState): Tu
   const factions: Record<string, FactionState> = {};
   for (const id of sortedIds(state.factions)) factions[id] = { ...state.factions[id]! };
   const ids = sortedIds(settlements);
+  const armies: Record<string, ArmyState> = {};
+  for (const aid of sortedIds(state.armies))
+    armies[aid] = { ...state.armies[aid]!, units: [...state.armies[aid]!.units] };
 
   // 1. Public order, riots and revolts.
   for (const id of ids) {
@@ -175,6 +184,13 @@ export function resolveTurn(world: World, state: GameState, rngIn: RngState): Tu
     expenses[st.owner] =
       (expenses[st.owner] ?? 0) + perTurn(garrisonUpkeepYear(world, st), pacing, turn);
   }
+  // Armies in the field pay full upkeep (free slots apply to garrisons only).
+  for (const aid of sortedIds(armies)) {
+    const a = armies[aid]!;
+    if (a.owner === 'independent') continue;
+    const yearly = a.units.reduce((sum, u) => sum + (world.units[u.unit]?.upkeep ?? 0), 0);
+    expenses[a.owner] = (expenses[a.owner] ?? 0) + perTurn(yearly, pacing, turn);
+  }
   for (const f of sortedIds(factions)) {
     const fs = factions[f]!;
     fs.lastIncome = income[f] ?? 0;
@@ -205,9 +221,28 @@ export function resolveTurn(world: World, state: GameState, rngIn: RngState): Tu
         if (!worst || upkeep > worst.upkeep) worst = { settlement: id, index, upkeep };
       });
     }
+    let worstArmy: { army: string; index: number; upkeep: number } | null = null;
+    for (const aid of sortedIds(armies)) {
+      const a = armies[aid]!;
+      if (a.owner !== f) continue;
+      a.units.forEach((u, index) => {
+        const upkeep = world.units[u.unit]?.upkeep ?? 0;
+        if (!worstArmy || upkeep > worstArmy.upkeep) worstArmy = { army: aid, index, upkeep };
+      });
+    }
     const w = worst as { settlement: string; index: number; upkeep: number } | null;
-    const deserted = w ? settlements[w.settlement]!.garrison[w.index]!.unit : null;
-    if (w) settlements[w.settlement]!.garrison.splice(w.index, 1);
+    const wa = worstArmy as { army: string; index: number; upkeep: number } | null;
+    let deserted: string | null = null;
+    if (wa && (!w || wa.upkeep > w.upkeep)) {
+      const a = armies[wa.army]!;
+      deserted = a.units[wa.index]!.unit;
+      const units = a.units.filter((_, i) => i !== wa.index);
+      if (units.length) armies[wa.army] = { ...a, units };
+      else delete armies[wa.army];
+    } else if (w) {
+      deserted = settlements[w.settlement]!.garrison[w.index]!.unit;
+      settlements[w.settlement]!.garrison.splice(w.index, 1);
+    }
     events.push({ type: 'Bankruptcy', factionId: f, desertedUnit: deserted });
   }
 
@@ -265,6 +300,44 @@ export function resolveTurn(world: World, state: GameState, rngIn: RngState): Tu
     st.recruitQueue = remaining;
   }
 
+  // Attrition (brief §5.8): armies outside their own territory lose men on snow or in summer desert.
+  if (world.map) {
+    const map = world.map;
+    const snow = currentSnow(state);
+    const date = dateOfTurn(turn, pacing, state.meta.startYear);
+    const [normalBp = 300, harshBp = 500] = world.army.attritionBp;
+    for (const aid of sortedIds(armies)) {
+      const a = armies[aid]!;
+      const regionIdx = map.region[a.tile] ?? 0;
+      const regionOwner = regionIdx
+        ? settlements[map.regionSettlement[regionIdx] ?? '']?.owner
+        : undefined;
+      const inOwnSettlement = sortedIds(world.settlementTile).some(
+        (sid) => world.settlementTile[sid] === a.tile && settlements[sid]?.owner === a.owner,
+      );
+      if (regionOwner === a.owner || inOwnSettlement) continue;
+      const row = Math.floor(a.tile / map.cols);
+      const level = isNorthernRow(row) ? snow.north : snow.south;
+      const onSnow = isSnowy(map.snowTier[a.tile] ?? 255, level);
+      const climate = map.terrainKeys[map.terrain[a.tile]!] === 'desert';
+      const summerDesert =
+        climate &&
+        ((date.season === 'summer' && isNorthernRow(row)) ||
+          (date.season === 'winter' && !isNorthernRow(row)) ||
+          date.season === null);
+      if (!onSnow && !summerDesert) continue;
+      const bp = onSnow && state.meta.winterSeverity >= 2 ? harshBp : normalBp;
+      const units = a.units
+        .map((u) => ({ ...u, men: u.men - Math.max(1, Math.trunc((u.men * bp) / 10000)) }))
+        .filter((u) => u.men > 0);
+      if (units.length) armies[aid] = { ...a, units };
+      else delete armies[aid];
+    }
+  }
+  // Movement is restored for the next turn.
+  for (const aid of sortedIds(armies))
+    armies[aid] = { ...armies[aid]!, movement: movementOf(world, armies[aid]!.units) };
+
   // Order shown to players reflects the new state.
   for (const id of ids)
     settlements[id]!.order = orderBreakdown(world, settlements, factions, id).total;
@@ -278,6 +351,7 @@ export function resolveTurn(world: World, state: GameState, rngIn: RngState): Tu
     rng: rngAfter,
     settlements,
     factions,
+    armies,
   };
   const date = dateOfTurn(nextTurn, pacing, state.meta.startYear);
   events.push({

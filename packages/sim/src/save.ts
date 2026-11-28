@@ -18,6 +18,7 @@ export const GameStateSchema = z
         startYear: z.number().int(),
         turn: z.number().int().min(0),
         winterSeverity: z.union([z.literal(0), z.literal(1), z.literal(2), z.literal(3)]),
+        nextArmyId: z.number().int().min(1),
       })
       .strict(),
     rules: z.object({ winterSeverityBp: z.array(z.number().int().min(0)).length(4) }).strict(),
@@ -74,6 +75,28 @@ export const GameStateSchema = z
         })
         .strict(),
     ),
+    armies: z.record(
+      z.string(),
+      z
+        .object({
+          id: z.string(),
+          owner: z.string(),
+          tile: z.number().int().min(0),
+          units: z.array(
+            z
+              .object({
+                unit: z.string(),
+                men: z.number().int().min(0),
+                exp: z.number().int().min(0).max(9),
+              })
+              .strict(),
+          ),
+          captain: z.object({ command: z.number().int().min(0).max(10) }).strict(),
+          movement: z.number().int().min(0),
+        })
+        .strict(),
+    ),
+    wars: z.array(z.string().regex(/^[a-z0-9_]+\|[a-z0-9_]+$/)),
   })
   .strict();
 
@@ -181,6 +204,22 @@ export const MIGRATIONS: Readonly<
     };
     return { ...save, saveVersion: 3, state: migrated, stateHash: hashState(migrated) };
   },
+  /** v3 → v4: armies arrive. No armies or wars existed before. */
+  3: (save) => {
+    const state = save['state'] as Json;
+    const meta = state['meta'] as Json;
+    const migrated: Json = {
+      ...state,
+      meta: {
+        ...meta,
+        saveVersion: 4,
+        nextArmyId: (meta['nextArmyId'] as number | undefined) ?? 1,
+      },
+      armies: (state['armies'] as Json | undefined) ?? {},
+      wars: (state['wars'] as string[] | undefined) ?? [],
+    };
+    return { ...save, saveVersion: 4, state: migrated, stateHash: hashState(migrated) };
+  },
 };
 
 export type LoadResult =
@@ -227,7 +266,7 @@ export function readSave(raw: unknown, ctx?: MigrationContext): LoadResult {
       ok: true,
       hashMatches: true,
       migratedFrom: declared < SAVE_VERSION ? declared : null,
-      save: { ...parsed.data, state: state.data as GameState },
+      save: { ...parsed.data, state: state.data as unknown as GameState },
     };
   } catch (e) {
     return { ok: false, reason: e instanceof Error ? e.message : String(e) };

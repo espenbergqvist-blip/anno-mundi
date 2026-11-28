@@ -92,3 +92,21 @@ export function economyRulesFrom(balance: Balance): EconomyRules {
   }
   return out as unknown as EconomyRules;
 }
+
+import type { ArmyRules } from './world.ts';
+
+export function armyRulesFrom(balance: Balance): ArmyRules {
+  const get = (k: string) => {
+    const e = balance[k];
+    if (!e) throw new Error(`balance.json is missing "${k}"`);
+    return e.value;
+  };
+  return {
+    maxUnits: get('army.maxUnits') as number,
+    movementPoints: get('army.movementPoints') as number[],
+    terrainCost: get('army.terrainCost') as number[],
+    snowCostPct: get('army.snowCostPct') as number,
+    attritionBp: get('army.attritionBp') as number[],
+    captainCommand: get('army.captainCommand') as number[],
+  };
+}

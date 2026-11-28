@@ -1,7 +1,19 @@
 /** Builds the real scenario world in Node (tools, long runs, tests). */
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { buildWorld, economyRulesFrom, type World } from '@anno/sim';
+import {
+  FLAG,
+  MAP_COLS,
+  MAP_ROWS,
+  NO_SNOW,
+  armyRulesFrom,
+  buildWorld,
+  economyRulesFrom,
+  snowTier,
+  type World,
+  type WorldMap,
+} from '@anno/sim';
+import { loadBakedMap } from './bakedMap.ts';
 import { DATA, loadData, type GameData } from './loadData.ts';
 
 export function loadWorld(scenarioId = 'regional_slice'): { world: World; data: GameData } {
@@ -9,9 +21,34 @@ export function loadWorld(scenarioId = 'regional_slice'): { world: World; data: 
   const scenario = data.scenarios.find((s) => s.id === scenarioId);
   if (!scenario) throw new Error(`no scenario ${scenarioId}`);
   const regions = JSON.parse(readFileSync(join(DATA, 'map', 'regions.json'), 'utf8')) as {
+    regions: { region: number; settlement: string }[];
     adjacency: [string, string][];
     seaLanes: [string, string, number][];
   };
+  const { layers, meta } = loadBakedMap();
+  const tiers = new Uint8Array(layers.terrain.length).fill(NO_SNOW);
+  for (let row = 0; row < MAP_ROWS; row++)
+    for (let col = 0; col < MAP_COLS; col++) {
+      const i = row * MAP_COLS + col;
+      tiers[i] = snowTier(layers.climate[i]!, meta.terrain[layers.terrain[i]!] ?? '', row);
+    }
+  const regionSettlement: (string | null)[] = [null];
+  for (const r of regions.regions) regionSettlement[r.region] = r.settlement;
+  const map: WorldMap = {
+    cols: MAP_COLS,
+    rows: MAP_ROWS,
+    terrain: layers.terrain,
+    flags: layers.flags,
+    region: layers.region,
+    terrainKeys: meta.terrain,
+    rowWidthPct: meta.rowWidthPct,
+    snowTier: tiers,
+    regionSettlement,
+    riverEastFlag: FLAG.riverEast,
+    riverSouthFlag: FLAG.riverSouth,
+  };
+  const settlementTiles: Record<string, [number, number]> = {};
+  for (const [id, t] of Object.entries(meta.settlements)) settlementTiles[id] = [t.col, t.row];
   const world = buildWorld({
     rules: economyRulesFrom(data.balance),
     settlements: data.settlements,
@@ -23,6 +60,9 @@ export function loadWorld(scenarioId = 'regional_slice'): { world: World; data: 
     activeSettlements: scenario.settlements,
     adjacency: regions.adjacency,
     seaLanes: regions.seaLanes,
+    map,
+    settlementTiles,
+    army: armyRulesFrom(data.balance),
   });
   return { world, data };
 }

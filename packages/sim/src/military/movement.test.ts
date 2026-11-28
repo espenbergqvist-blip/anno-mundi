@@ -1,0 +1,250 @@
+import { describe, expect, it } from 'vitest';
+import type { Command } from '../commands.ts';
+import { MAP_COLS } from '../data/mapFormat.ts';
+import type { GameState } from '../state.ts';
+import {
+  EQUATOR_ROW,
+  ROW_45,
+  ROW_60,
+  SETTLEMENT_ROW,
+  testGame,
+  testWorld,
+} from '../testing/fixtures.ts';
+import { applyCommands, processTurn } from '../turn.ts';
+import { moveArmy, movementOf, warKey } from './armyCommands.ts';
+import { IMPASSABLE, hostileZoc, stepCost } from './movement.ts';
+import { findPath } from './path.ts';
+import type { ArmyState } from './state.ts';
+
+const world = testWorld();
+const T = (col: number, row = SETTLEMENT_ROW) => row * MAP_COLS + col;
+const noSnow = { north: -1, south: -1 };
+
+function withArmies(s: GameState, armies: Partial<ArmyState>[], wars: string[] = []): GameState {
+  const out: Record<string, ArmyState> = {};
+  armies.forEach((a, i) => {
+    const id = a.id ?? `a${i}`;
+    out[id] = {
+      id,
+      owner: 'alpha',
+      tile: T(100),
+      units: [{ unit: 'lw_levy', men: 150, exp: 0 }],
+      captain: { command: 1 },
+      movement: 1200,
+      ...a,
+    };
+  });
+  return { ...s, armies: out, wars };
+}
+
+describe('movement costs (brief §4 row width, §5.8 terrain)', () => {
+  it('east–west steps scale with latitude: 100% at the equator, about 71% at 45°, 50% at 60°', () => {
+    expect(stepCost(world, noSnow, 50, EQUATOR_ROW, 1, 0)).toBe(200);
+    expect(stepCost(world, noSnow, 50, ROW_45, 1, 0)).toBe(
+      Math.trunc((200 * world.map!.rowWidthPct[ROW_45]!) / 100),
+    );
+    expect(world.map!.rowWidthPct[ROW_45]).toBeGreaterThanOrEqual(70);
+    expect(world.map!.rowWidthPct[ROW_45]).toBeLessThanOrEqual(71);
+    expect(stepCost(world, noSnow, 50, ROW_60, 1, 0)).toBe(
+      Math.trunc((200 * world.map!.rowWidthPct[ROW_60]!) / 100),
+    );
+    expect(world.map!.rowWidthPct[ROW_60]).toBe(50);
+  });
+
+  it('north–south steps cost the full terrain cost; diagonals average the two', () => {
+    expect(stepCost(world, noSnow, 50, ROW_60, 0, 1)).toBe(200);
+    const w = world.map!.rowWidthPct[ROW_60 + 1]!;
+    expect(stepCost(world, noSnow, 50, ROW_60, 1, 1)).toBe(Math.trunc((200 * (100 + w)) / 200));
+  });
+
+  it('impassable peaks and water cannot be entered; snow costs 150%', () => {
+    expect(stepCost(world, noSnow, 114, 190, 1, 0)).toBe(IMPASSABLE);
+    expect(stepCost(world, noSnow, 124, 205, 1, 0)).toBe(IMPASSABLE); // lake
+    const plain = stepCost(world, noSnow, 10, 50, 0, 1);
+    expect(stepCost(world, { north: 3, south: -1 }, 10, 50, 0, 1)).toBe(
+      Math.trunc((plain * 150) / 100),
+    );
+  });
+
+  it('an army moves at its slowest unit: infantry 12, cavalry 18', () => {
+    expect(movementOf(world, [{ unit: 'lw_knights' }])).toBe(1800);
+    expect(movementOf(world, [{ unit: 'lw_knights' }, { unit: 'lw_levy' }])).toBe(1200);
+  });
+});
+
+describe('zones of control (brief §5.8, the four standard cases)', () => {
+  const base = testGame(world);
+
+  it('1. entering an enemy zone of control ends movement', () => {
+    const s = withArmies(
+      base,
+      [
+        { id: 'mine', tile: T(100, 195) },
+        { id: 'foe', owner: 'beta', tile: T(104, 195) },
+      ],
+      [warKey('alpha', 'beta')],
+    );
+    const path = [T(101, 195), T(102, 195), T(103, 194), T(104, 193), T(105, 193)];
+    const out = moveArmy(world, s, 'mine', path);
+    expect(out.stop).toBe('zoc');
+    expect(out.state.armies['mine']!.tile).toBe(T(103, 194));
+    expect(out.state.armies['mine']!.movement).toBe(0);
+  });
+
+  it('2. an army cannot slip between two enemy zones without stopping', () => {
+    const s = withArmies(
+      base,
+      [
+        { id: 'mine', tile: T(99, 196) },
+        { id: 'f1', owner: 'beta', tile: T(102, 195) },
+        { id: 'f2', owner: 'beta', tile: T(102, 197) },
+      ],
+      [warKey('alpha', 'beta')],
+    );
+    // (101,196) lies in both enemies' zones; the gap tile (102,196) cannot be reached without stopping first.
+    const out = moveArmy(world, s, 'mine', [
+      T(100, 196),
+      T(101, 196),
+      T(102, 196),
+      T(103, 196),
+      T(104, 196),
+    ]);
+    expect(out.stop).toBe('zoc');
+    expect(out.state.armies['mine']!.tile).toBe(T(101, 196));
+  });
+
+  it('3. moving onto an enemy army stops next to it as contact (an attack, not a pass)', () => {
+    const s = withArmies(
+      base,
+      [
+        { id: 'mine', tile: T(100, 196) },
+        { id: 'foe', owner: 'beta', tile: T(102, 196) },
+      ],
+      [warKey('alpha', 'beta')],
+    );
+    const out = moveArmy(world, s, 'mine', [T(101, 196), T(102, 196)]);
+    expect(out.stop).toBe('contact');
+    expect(out.contact).toEqual({ armyId: 'foe' });
+    expect(out.state.armies['mine']!.tile).toBe(T(101, 196));
+  });
+
+  it('4. armies of factions at peace exert no zone of control (they only block their own tile)', () => {
+    const s = withArmies(base, [
+      { id: 'mine', tile: T(100, 196) },
+      { id: 'neutral', owner: 'beta', tile: T(102, 195) },
+    ]);
+    const zoc = hostileZoc(world, s, 'alpha');
+    expect(zoc.has(T(102, 196))).toBe(false); // around beta's army: no zone (only the Independent town CC projects one)
+    const out = moveArmy(world, s, 'mine', [T(101, 196), T(102, 196), T(103, 196)]);
+    expect(out.stop).toBe('arrived');
+    expect(out.state.armies['mine']!.tile).toBe(T(103, 196));
+  });
+});
+
+describe('rivers, merging and garrisons', () => {
+  const base = testGame(world);
+
+  it('crossing a river ends movement on the far bank', () => {
+    const s = withArmies(base, [{ id: 'mine', tile: T(104, 202) }]);
+    const out = moveArmy(world, s, 'mine', [T(105, 202), T(106, 202), T(107, 202)]);
+    // The river runs along the east edge of tile 105: stepping 105 → 106 crosses it.
+    expect(out.stop).toBe('river');
+    expect(out.state.armies['mine']!.tile).toBe(T(106, 202));
+  });
+
+  it('runs out of movement after six plains steps for infantry', () => {
+    const s = withArmies(base, [{ id: 'mine', tile: T(100, 196) }]);
+    const path = [1, 2, 3, 4, 5, 6, 7].map((d) => T(100 + d, 196));
+    const out = moveArmy(world, s, 'mine', path);
+    expect(out.stop).toBe('movement');
+    expect(out.state.armies['mine']!.tile).toBe(T(106, 196));
+  });
+
+  it('forming an army from the garrison, moving it into another army, then garrisoning it', () => {
+    let s = testGame(world);
+    const garrisonBefore = s.settlements['aa']!.garrison.length;
+    s = applyCommands(world, s, [
+      { type: 'FormArmy', factionId: 'alpha', settlementId: 'aa', units: [0] },
+    ]).state;
+    expect(Object.keys(s.armies)).toEqual(['army_1']);
+    expect(s.settlements['aa']!.garrison.length).toBe(garrisonBefore - 1);
+    const moved = applyCommands(world, s, [
+      { type: 'MoveArmy', factionId: 'alpha', armyId: 'army_1', path: [T(101)] },
+    ]).state;
+    expect(moved.armies['army_1']!.tile).toBe(T(101));
+    const back = applyCommands(world, moved, [
+      { type: 'MoveArmy', factionId: 'alpha', armyId: 'army_1', path: [T(100)] },
+      { type: 'GarrisonArmy', factionId: 'alpha', armyId: 'army_1' },
+    ]).state;
+    expect(back.armies).toEqual({});
+    expect(back.settlements['aa']!.garrison.length).toBe(garrisonBefore);
+  });
+
+  it('rejects discontinuous paths, foreign armies and moves without movement', () => {
+    const s = withArmies(base, [
+      { id: 'mine', tile: T(100, 196) },
+      { id: 'tired', tile: T(90, 196), movement: 0 },
+    ]);
+    const bad: Command[] = [
+      { type: 'MoveArmy', factionId: 'alpha', armyId: 'mine', path: [T(103, 196)] },
+      { type: 'MoveArmy', factionId: 'beta', armyId: 'mine', path: [T(101, 196)] },
+      { type: 'MoveArmy', factionId: 'alpha', armyId: 'tired', path: [T(91, 196)] },
+    ];
+    expect(applyCommands(world, s, bad).events.map((e) => e.type)).toEqual([
+      'CommandRejected',
+      'CommandRejected',
+      'CommandRejected',
+    ]);
+  });
+});
+
+describe('pathfinding', () => {
+  const base = testGame(world);
+
+  it('goes around the mountain wall through its single gap and reports a cost per step', () => {
+    const s = withArmies(base, []);
+    const p = findPath(world, s, 'alpha', T(112, 195), T(118, 195))!;
+    expect(p).not.toBeNull();
+    expect(p.tiles).toContain(T(115, 200));
+    expect(p.tiles.at(-1)).toBe(T(118, 195));
+    expect(p.costs.every((c) => c > 0)).toBe(true);
+  });
+
+  it('respects the node budget and blocked goals', () => {
+    const s = withArmies(base, []);
+    expect(findPath(world, s, 'alpha', T(112, 195), T(118, 195), 5)).toBeNull();
+    expect(findPath(world, s, 'alpha', T(100), T(130))).toBeNull(); // dd belongs to beta, at peace
+    expect(
+      findPath(world, { ...s, wars: [warKey('alpha', 'beta')] }, 'alpha', T(100), T(130)),
+    ).not.toBeNull();
+  });
+});
+
+describe('upkeep and attrition at the end of turn', () => {
+  it('armies pay full upkeep and get their movement back', () => {
+    const s = withArmies(testGame(world), [{ id: 'mine', tile: T(101), movement: 0 }]);
+    const r = processTurn(world, s, [{ type: 'EndTurn', playerId: 'p1' }], s.rng);
+    expect(r.state.armies['mine']!.movement).toBe(1200);
+    const noArmy = processTurn(
+      world,
+      { ...s, armies: {} },
+      [{ type: 'EndTurn', playerId: 'p1' }],
+      s.rng,
+    );
+    expect(r.state.factions['alpha']!.lastExpenses).toBeGreaterThan(
+      noArmy.state.factions['alpha']!.lastExpenses,
+    );
+  });
+
+  it('armies on snow outside their own territory lose men in winter', () => {
+    // Turn 1 is Winter 1000 in 2-turn mode; tundra rows 40–60 snow at every severity.
+    let s = withArmies(testGame(world), [
+      { id: 'cold', tile: T(10, 50) },
+      { id: 'home', tile: T(100) },
+    ]);
+    s = { ...s, meta: { ...s.meta, turn: 1 } };
+    const r = processTurn(world, s, [{ type: 'EndTurn', playerId: 'p1' }], s.rng);
+    expect(r.state.armies['cold']!.units[0]!.men).toBeLessThan(150);
+    expect(r.state.armies['home']!.units[0]!.men).toBe(150);
+  });
+});

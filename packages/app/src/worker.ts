@@ -3,6 +3,9 @@ import * as Comlink from 'comlink';
 import { gunzipSync, gzipSync, strFromU8, strToU8 } from 'fflate';
 import { aiSettingsFrom, playTurn } from '@anno/ai';
 import {
+  FLAG,
+  MAP_COLS,
+  MAP_ROWS,
   applyCommands,
   buildOptions,
   checkRecruit,
@@ -30,6 +33,8 @@ import {
   buildGameWorld,
   buildingById,
   factionById,
+  mapMeta,
+  regionSettlement,
   religionById,
   scenario,
   settlementById,
@@ -51,7 +56,7 @@ export interface WorkerGameView {
   independentNames: Record<string, string | null>;
 }
 
-const world = buildGameWorld();
+let world = buildGameWorld();
 const aiSettings = aiSettingsFrom(balance);
 const PLAYER = 'p1';
 
@@ -251,6 +256,27 @@ function migrationContext() {
 }
 
 const api = {
+  /** Receives the decoded map from the main thread (sent once, before the first game). */
+  init(parts: {
+    terrain: Uint8Array;
+    flags: Uint8Array;
+    region: Uint16Array;
+    snowTier: Uint8Array;
+  }): void {
+    world = buildGameWorld({
+      cols: MAP_COLS,
+      rows: MAP_ROWS,
+      terrain: parts.terrain,
+      flags: parts.flags,
+      region: parts.region,
+      terrainKeys: mapMeta.terrain,
+      rowWidthPct: mapMeta.rowWidthPct,
+      snowTier: parts.snowTier,
+      regionSettlement,
+      riverEastFlag: FLAG.riverEast,
+      riverSouthFlag: FLAG.riverSouth,
+    });
+  },
   playableFactions(): { id: string; settlements: number }[] {
     return scenario.playableFactions.map((id) => ({
       id,

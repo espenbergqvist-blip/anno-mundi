@@ -1,5 +1,24 @@
 import type { BuildingChain, Culture, Faction, Settlement, Unit } from '../data/schemas.ts';
 
+/** Map layers the rules need (from the baked map). Index = row × cols + col. */
+export interface WorldMap {
+  cols: number;
+  rows: number;
+  terrain: Uint8Array;
+  flags: Uint8Array;
+  region: Uint16Array;
+  /** terrain id → key. */
+  terrainKeys: readonly string[];
+  /** Integer east–west width percent per row (brief §4). */
+  rowWidthPct: readonly number[];
+  /** Snow tier per tile (climate.ts), NO_SNOW = never. */
+  snowTier: Uint8Array;
+  /** Region index → settlement id (index 0 = none). */
+  regionSettlement: readonly (string | null)[];
+  riverEastFlag: number;
+  riverSouthFlag: number;
+}
+
 export interface ResourceInfo {
   id: string;
   baseValue: number;
@@ -35,6 +54,21 @@ export interface World {
   neighbours: Readonly<Record<string, readonly string[]>>;
   /** Potential trade partners per settlement (land within reach, or sea lanes between ports). */
   tradeLinks: Readonly<Record<string, readonly TradeLink[]>>;
+  /** The map, when the game needs movement (absent in economy-only tests). */
+  map: WorldMap | null;
+  /** Settlement id → tile index on the map. */
+  settlementTile: Readonly<Record<string, number>>;
+  /** Balance numbers for armies (brief §5.8). */
+  army: ArmyRules;
+}
+
+export interface ArmyRules {
+  maxUnits: number;
+  movementPoints: readonly number[];
+  terrainCost: readonly number[];
+  snowCostPct: number;
+  attritionBp: readonly number[];
+  captainCommand: readonly number[];
 }
 
 export interface WorldInput {
@@ -51,7 +85,21 @@ export interface WorldInput {
   adjacency: readonly (readonly [string, string])[];
   /** Port pairs connected by sea lanes, with route length in tiles. */
   seaLanes: readonly (readonly [string, string, number])[];
+  map?: WorldMap | null;
+  /** Settlement id → [col, row] (from tiles.meta.json). */
+  settlementTiles?: Readonly<Record<string, readonly [number, number]>>;
+  army?: ArmyRules;
 }
+
+/** Defaults used by economy-only tests that build a world without army rules. */
+export const DEFAULT_ARMY_RULES: ArmyRules = {
+  maxUnits: 20,
+  movementPoints: [1200, 1800, 800],
+  terrainCost: [200, 200, 200, 300, 300, 400, 300, 500, 400, 300, 600],
+  snowCostPct: 150,
+  attritionBp: [300, 500],
+  captainCommand: [1, 3],
+};
 
 function byId<T extends { id: string }>(list: readonly T[]): Record<string, T> {
   const out: Record<string, T> = {};
@@ -130,5 +178,16 @@ export function buildWorld(input: WorldInput): World {
     steps,
     neighbours: adj,
     tradeLinks: links,
+    map: input.map ?? null,
+    settlementTile: (() => {
+      const out: Record<string, number> = {};
+      const cols = input.map?.cols ?? 0;
+      for (const id of settlementIds) {
+        const t = input.settlementTiles?.[id];
+        if (t) out[id] = t[1] * cols + t[0];
+      }
+      return out;
+    })(),
+    army: input.army ?? DEFAULT_ARMY_RULES,
   };
 }

@@ -1,6 +1,12 @@
 import { z } from 'zod';
 import { checkBuild, checkRecruit } from './economy/eligibility.ts';
 import type { World } from './economy/world.ts';
+import {
+  ARMY_COMMAND_SCHEMAS,
+  applyArmyCommand,
+  validateArmyCommand,
+  type ArmyCommand,
+} from './military/armyCommands.ts';
 import type { GameState } from './state.ts';
 
 const Id = z.string().min(1);
@@ -44,6 +50,7 @@ export const CommandSchema = z.discriminatedUnion('type', [
   CancelBuildingSchema,
   RecruitUnitSchema,
   CancelRecruitSchema,
+  ...ARMY_COMMAND_SCHEMAS,
 ]);
 export type Command = z.infer<typeof CommandSchema>;
 
@@ -54,6 +61,28 @@ export function validateCommand(world: World, state: GameState, cmd: Command): s
       ? null
       : `unknown player ${cmd.playerId}`;
   }
+  if (isArmyCommand(cmd)) return validateArmyCommand(world, state, cmd);
+  return validateEconomyCommand(world, state, cmd as EconomyCommand);
+}
+
+type EconomyCommand = Exclude<Command, ArmyCommand | { type: 'EndTurn' }>;
+
+const ARMY_TYPES: ReadonlySet<string> = new Set([
+  'FormArmy',
+  'MoveArmy',
+  'GarrisonArmy',
+  'DisbandUnit',
+  'DeclareWar',
+]);
+function isArmyCommand(cmd: Command): cmd is ArmyCommand {
+  return ARMY_TYPES.has(cmd.type);
+}
+
+function validateEconomyCommand(
+  world: World,
+  state: GameState,
+  cmd: EconomyCommand,
+): string | null {
   const st = state.settlements[cmd.settlementId];
   if (!st) return `unknown settlement ${cmd.settlementId}`;
   if (st.owner !== cmd.factionId) return `${cmd.factionId} does not hold ${cmd.settlementId}`;
@@ -88,6 +117,11 @@ export function applyCommand(
   state: GameState,
   cmd: Exclude<Command, { type: 'EndTurn' }>,
 ): GameState {
+  if (isArmyCommand(cmd)) return applyArmyCommand(world, state, cmd);
+  return applyEconomyCommand(world, state, cmd as EconomyCommand);
+}
+
+function applyEconomyCommand(world: World, state: GameState, cmd: EconomyCommand): GameState {
   const st = state.settlements[cmd.settlementId]!;
   const faction = state.factions[cmd.factionId]!;
   const withChanges = (settlement: typeof st, treasuryDelta: number): GameState => ({

@@ -17,3 +17,7 @@ export * from './economy/world.ts';
 export * from './economy/formulas.ts';
 export * from './economy/eligibility.ts';
 export type * from './economy/state.ts';
+export * from './military/movement.ts';
+export * from './military/path.ts';
+export * from './military/armyCommands.ts';
+export type * from './military/state.ts';

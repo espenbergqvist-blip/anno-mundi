@@ -13,11 +13,13 @@ import {
   ScenarioSchema,
   SettlementFileSchema,
   UnitFileSchema,
+  armyRulesFrom,
   buildWorld,
   economyRulesFrom,
   type Faction,
   type Settlement,
   type World,
+  type WorldMap,
 } from '@anno/sim';
 import balanceJson from '../../../data/balance.json';
 import metaJson from '../../../data/map/tiles.meta.json';
@@ -99,8 +101,15 @@ export function balanceArray(key: string): number[] {
   return v;
 }
 
-/** The static world of the regional-slice scenario, for the simulation. */
-export function buildGameWorld(): World {
+/** Region index → settlement id, for the simulation's map. */
+export const regionSettlement: (string | null)[] = (() => {
+  const out: (string | null)[] = [null];
+  for (const r of regions.regions) out[r.region] = r.settlement;
+  return out;
+})();
+
+/** The static world of the regional-slice scenario, for the simulation (map optional for economy-only use). */
+export function buildGameWorld(map: WorldMap | null = null): World {
   return buildWorld({
     rules: economyRulesFrom(balance),
     settlements,
@@ -112,5 +121,10 @@ export function buildGameWorld(): World {
     activeSettlements: scenario.settlements,
     adjacency: regions.adjacency,
     seaLanes: regions.seaLanes,
+    map,
+    settlementTiles: Object.fromEntries(
+      Object.entries(mapMeta.settlements).map(([id, t]) => [id, [t.col, t.row] as const]),
+    ),
+    army: armyRulesFrom(balance),
   });
 }

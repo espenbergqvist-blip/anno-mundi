@@ -158,6 +158,31 @@
     "value": 7500,
     "why": "AI recruits garrison when order is below this and it can afford it (brief §5.15: hold order ≥ 70%)."
   },
+  "army.maxUnits": { "value": 20, "why": "Units per army (brief §5.8)." },
+  "army.movementPoints": {
+    "value": [1200, 1800, 800],
+    "why": "Movement per turn in hundredths: infantry 12, cavalry 18, siege 8; an army moves at its slowest unit (brief §5.8)."
+  },
+  "army.terrainCost": {
+    "value": [200, 200, 200, 300, 300, 400, 300, 500, 400, 300, 600],
+    "why": "Step cost in hundredths for plains, grassland, steppe, desert, forest, jungle, hills, mountains, marsh, tundra, ice (brief §5.8; tundra and ice added)."
+  },
+  "army.snowCostPct": {
+    "value": 150,
+    "why": "Seasonal multiplier: stepping onto a snow-covered tile costs this percent (brief §5.8 seasonal multipliers)."
+  },
+  "army.attritionBp": {
+    "value": [300, 500],
+    "why": "Attrition per turn outside own territory: on snow or in summer desert; 5% when the winter is cold or harsh (brief §5.8: 2–5%)."
+  },
+  "army.captainCommand": {
+    "value": [1, 3],
+    "why": "Auto-generated captains get Command in this range (rolled); named generals arrive in Phase 4."
+  },
+  "ai.budget.regional.pathNodes": {
+    "value": 40000,
+    "why": "Work-unit cap per AI faction per turn: pathfinding node expansions (brief §5.15, ARCHITECTURE §8). Calibrate in Phase 3."
+  },
   "calendar.endYear": { "value": 1500, "why": "Campaign ends in 1500 CE (brief §1–2)." },
   "map.landCoveragePct": {
     "value": 35,

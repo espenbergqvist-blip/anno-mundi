@@ -104,11 +104,14 @@ export function newGame(world: World, config: NewGameConfig): GameState {
       startYear: config.startYear,
       turn: 0,
       winterSeverity,
+      nextArmyId: 1,
     },
     rules: { winterSeverityBp: [...config.winterSeverityBp] },
     rng,
     players: config.players.map((p) => ({ ...p })),
     factions,
     settlements,
+    armies: {},
+    wars: [],
   };
 }

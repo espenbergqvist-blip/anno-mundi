@@ -2,6 +2,7 @@ import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import type { Command } from './commands.ts';
 import { makeSave, readSave, RECENT_LOG_TURNS, type MigrationContext } from './save.ts';
+import { SAVE_VERSION } from './state.ts';
 import { testGame, testWorld } from './testing/fixtures.ts';
 import { processTurn } from './turn.ts';
 
@@ -58,14 +59,14 @@ describe('saves', () => {
 });
 
 describe('save migrations', () => {
-  for (const version of [1, 2]) {
+  for (const version of [1, 2, 3]) {
     it(`upgrades the format ${version} fixture save to an observer game that keeps its calendar and plays on`, () => {
       const raw = fixture(version);
       const r = readSave(raw, ctx);
       expect(r.ok).toBe(true);
       if (!r.ok) return;
       expect(r.migratedFrom).toBe(version);
-      expect(r.save.saveVersion).toBe(3);
+      expect(r.save.saveVersion).toBe(SAVE_VERSION);
       expect(r.save.state.meta.turn).toBe(3);
       expect(r.save.state.meta.seed).toBe(5);
       expect(r.save.state.players).toEqual([{ id: 'p1', factionId: null }]);
