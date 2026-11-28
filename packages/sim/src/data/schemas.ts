@@ -131,6 +131,52 @@ export const FactionSchema = z
 export type Faction = z.infer<typeof FactionSchema>;
 export const FactionFileSchema = z.array(FactionSchema);
 
+const Attribute = z.number().int().min(0).max(10);
+
+/** A starting character (DATA_SPEC §17): a historical ruler, relative or commander of 1000. */
+export const CharacterRecordSchema = z
+  .object({
+    id: IdSchema,
+    faction: IdSchema,
+    name: z.string().min(1),
+    female: z.boolean(),
+    birthYear: z.number().int(),
+    /** Set for ancestors who died before the start, so the family tree reaches back. */
+    deathYear: z.number().int().nullable(),
+    father: IdSchema.nullable(),
+    mother: IdSchema.nullable(),
+    spouse: IdSchema.nullable(),
+    /** ruler: the head of the faction; family: a relative or spouse; captain: a commander outside the family. */
+    role: z.enum(['ruler', 'family', 'captain']),
+    /** The designated or expected heir at the start. */
+    heir: z.boolean(),
+    attributes: z
+      .object({
+        command: Attribute,
+        administration: Attribute,
+        piety: Attribute,
+        influence: Attribute,
+        renown: z.number().int().min(-5).max(5),
+      })
+      .strict(),
+    provenance: ProvenanceSchema,
+  })
+  .strict();
+export type CharacterRecord = z.infer<typeof CharacterRecordSchema>;
+export const CharacterFileSchema = z.array(CharacterRecordSchema);
+
+/** Given names per culture group, for characters born or generated in play. */
+export const NamesSchema = z
+  .object({
+    culture: IdSchema,
+    male: z.array(z.string().min(1)).min(5),
+    female: z.array(z.string().min(1)).min(5),
+    provenance: ProvenanceSchema,
+  })
+  .strict();
+export type Names = z.infer<typeof NamesSchema>;
+export const NamesFileSchema = z.array(NamesSchema);
+
 export const BalanceEntrySchema = z
   .object({
     value: z.union([z.number().int(), z.array(z.number().int())]),

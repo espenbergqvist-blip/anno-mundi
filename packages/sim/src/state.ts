@@ -1,15 +1,17 @@
 import type { Pacing } from './calendar.ts';
 import type { WinterSeverity } from './climate.ts';
 import type { FactionState, SettlementState } from './economy/state.ts';
+import type { CharacterState, Court } from './characters/state.ts';
 import type { ArmyState } from './military/state.ts';
 import type { WarRecord } from './military/war.ts';
 import type { RngState } from './rng.ts';
 
 export type { FactionState, SettlementState } from './economy/state.ts';
 export type { ArmyState, ArmyUnit } from './military/state.ts';
+export type { Attributes, CharacterState, Court } from './characters/state.ts';
 
 /** Bump when the GameState shape changes; add a migration in save.ts. */
-export const SAVE_VERSION = 4;
+export const SAVE_VERSION = 5;
 
 export interface PlayerSlot {
   id: string;
@@ -29,6 +31,8 @@ export interface GameState {
     winterSeverity: WinterSeverity;
     /** Next number for army ids (army_1, army_2, …). */
     nextArmyId: number;
+    /** Next number for generated character ids (ch_1, ch_2, …). */
+    nextCharacterId: number;
   };
   /** Rule numbers copied from balance.json at game start, so a save replays with its own rules. */
   rules: {
@@ -46,4 +50,8 @@ export interface GameState {
   warInfo: Record<string, WarRecord>;
   /** Sacks remembered by the victims' culture group until a year (brief §5.9; used by diplomacy in Phase 5). */
   sackMemory: { culture: string; by: string; untilYear: number }[];
+  /** Every character ever in play (the dead stay for the family tree). */
+  characters: Record<string, CharacterState>;
+  /** Ruler and heir per faction. */
+  courts: Record<string, Court>;
 }

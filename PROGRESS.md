@@ -111,6 +111,8 @@
 | 2026-11-28 | Save format 4 (armies, wars, sieges, conquest, sack memory) | Migration from 3 plus fixture test |
 | 2026-11-28 | Phase 4: fog of war added (owner) | Spies need hidden information; architecture §9 already planned it |
 | 2026-11-28 | Phase 4: family-tree window plus character cards (owner) | Owner chose the recommended view |
+| 2026-11-28 | Save format 5 (characters, courts) | Migration from 4 places the 1000 families into the save's year; fixture `save_v4.json` |
+| 2026-11-28 | Court circle: only the ruler's close family marries and has children | Long runs grew to 10,000 living characters; distant relatives still inherit |
 
 ## Balance changes log
 | Date | Key | Old | New | Reason |
@@ -133,6 +135,7 @@
 | 2026-11-28 | economy.unitUpkeepPct | — | 300 | Byzantium's income paid for ~150 units; now ~50 |
 | 2026-11-28 | ai.warGarrisonExtra / peaceGarrisonExtra | — | 3 / 1 | AI had no troops to form field armies from |
 | 2026-11-28 | ai.richTreasuryYears / richGarrisonBonus | — | 3 / 2 | AI realms hoarded 800,000+ coin |
+| 2026-11-28 | character.* | — | new | Phase 4 family life; birth 3500→3000 and drop 400→500 (families grew without limit); heirlessMarriageMaxAge 60→70 and minStartingHeirs 2 (dynasties ended too often) |
 
 ## Simplifications log (two-failed-attempts rule)
 None yet. (Pan performance took several measured iterations; each fixed a found cause, no feature was cut.)

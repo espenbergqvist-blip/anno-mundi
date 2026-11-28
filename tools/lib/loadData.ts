@@ -4,6 +4,8 @@ import type { z } from 'zod';
 import {
   BalanceSchema,
   BuildingFileSchema,
+  CharacterFileSchema,
+  NamesFileSchema,
   CultureFileSchema,
   FactionFileSchema,
   ReligionFileSchema,
@@ -16,6 +18,8 @@ import {
   SourcesFileSchema,
   type Balance,
   type BuildingChain,
+  type CharacterRecord,
+  type Names,
   type Culture,
   type Faction,
   type Religion,
@@ -68,6 +72,8 @@ export interface GameData {
   buildings: BuildingChain[];
   units: Unit[];
   scenarios: Scenario[];
+  characters: CharacterRecord[];
+  names: Names[];
 }
 
 export function loadData(): GameData {
@@ -97,6 +103,10 @@ export function loadData(): GameData {
     ),
     units: jsonFilesIn(join(DATA, 'units')).flatMap((f) => parseFile(f, UnitFileSchema)),
     scenarios: jsonFilesIn(join(DATA, 'scenarios')).map((f) => parseFile(f, ScenarioSchema)),
+    characters: jsonFilesIn(join(DATA, 'characters')).flatMap((f) =>
+      parseFile(f, CharacterFileSchema),
+    ),
+    names: jsonFilesIn(join(DATA, 'names')).flatMap((f) => parseFile(f, NamesFileSchema)),
   };
 }
 

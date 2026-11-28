@@ -1,0 +1,206 @@
+{
+  "saveVersion": 4,
+  "gameVersion": "phase3-fixture-v4",
+  "createdAtTurn": 3,
+  "seed": 5,
+  "pacing": 2,
+  "stateHash": "214e19c1210089b1",
+  "state": {
+    "meta": {
+      "saveVersion": 4,
+      "scenarioId": "test",
+      "seed": 5,
+      "pacing": 2,
+      "startYear": 1000,
+      "turn": 3,
+      "winterSeverity": 2,
+      "nextArmyId": 2
+    },
+    "rules": {
+      "winterSeverityBp": [2000, 4500, 2500, 1000]
+    },
+    "rng": [213255573, 2440856471, 3068232284, 965557247],
+    "players": [
+      {
+        "id": "p1",
+        "factionId": null
+      }
+    ],
+    "factions": {
+      "alpha": {
+        "treasury": 5660,
+        "negativeTurns": 0,
+        "bankrupt": false,
+        "lastIncome": 250,
+        "lastExpenses": 30
+      },
+      "beta": {
+        "treasury": 3492,
+        "negativeTurns": 0,
+        "bankrupt": false,
+        "lastIncome": 164,
+        "lastExpenses": 0
+      }
+    },
+    "settlements": {
+      "aa": {
+        "owner": "alpha",
+        "independentName": null,
+        "type": "city",
+        "tier": 3,
+        "population": 3002,
+        "taxRate": 1,
+        "buildings": {
+          "core_government": 3,
+          "markets": 1,
+          "ports": 1
+        },
+        "buildQueue": [],
+        "recruitQueue": [],
+        "garrison": [
+          {
+            "unit": "lw_levy",
+            "men": 150
+          }
+        ],
+        "religion": {
+          "latin_christianity": 10000
+        },
+        "order": 11350,
+        "rioting": false,
+        "siege": null,
+        "conquest": null
+      },
+      "bb": {
+        "owner": "alpha",
+        "independentName": null,
+        "type": "city",
+        "tier": 2,
+        "population": 1506,
+        "taxRate": 1,
+        "buildings": {
+          "core_government": 2
+        },
+        "buildQueue": [],
+        "recruitQueue": [],
+        "garrison": [
+          {
+            "unit": "lw_levy",
+            "men": 150
+          }
+        ],
+        "religion": {
+          "latin_christianity": 10000
+        },
+        "order": 10780,
+        "rioting": false,
+        "siege": null,
+        "conquest": null
+      },
+      "cc": {
+        "owner": "independent",
+        "independentName": "Free town of CC",
+        "type": "city",
+        "tier": 3,
+        "population": 3002,
+        "taxRate": 1,
+        "buildings": {
+          "core_government": 3
+        },
+        "buildQueue": [],
+        "recruitQueue": [],
+        "garrison": [
+          {
+            "unit": "lw_levy",
+            "men": 150
+          },
+          {
+            "unit": "lw_levy",
+            "men": 150
+          }
+        ],
+        "religion": {
+          "latin_christianity": 10000
+        },
+        "order": 11800,
+        "rioting": false,
+        "siege": null,
+        "conquest": null
+      },
+      "dd": {
+        "owner": "beta",
+        "independentName": null,
+        "type": "city",
+        "tier": 3,
+        "population": 3002,
+        "taxRate": 1,
+        "buildings": {
+          "core_government": 3,
+          "ports": 1
+        },
+        "buildQueue": [],
+        "recruitQueue": [],
+        "garrison": [
+          {
+            "unit": "aa_levy",
+            "men": 150
+          },
+          {
+            "unit": "aa_levy",
+            "men": 150
+          }
+        ],
+        "religion": {
+          "judaism": 500,
+          "latin_christianity": 1500,
+          "sunni_islam": 8000
+        },
+        "order": 11400,
+        "rioting": false,
+        "siege": null,
+        "conquest": null
+      }
+    },
+    "armies": {
+      "army_1": {
+        "id": "army_1",
+        "owner": "alpha",
+        "tile": 288100,
+        "units": [
+          {
+            "unit": "lw_levy",
+            "men": 150,
+            "exp": 0
+          }
+        ],
+        "captain": {
+          "command": 1
+        },
+        "movement": 1200
+      }
+    },
+    "wars": [],
+    "warInfo": {},
+    "sackMemory": []
+  },
+  "recentLog": [
+    [
+      {
+        "type": "EndTurn",
+        "playerId": "p1"
+      }
+    ],
+    [
+      {
+        "type": "EndTurn",
+        "playerId": "p1"
+      }
+    ],
+    [
+      {
+        "type": "EndTurn",
+        "playerId": "p1"
+      }
+    ]
+  ]
+}

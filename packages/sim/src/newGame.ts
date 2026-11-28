@@ -1,5 +1,6 @@
 import type { Pacing } from './calendar.ts';
 import { rollWinterSeverity, validateSeverityWeights } from './climate.ts';
+import { initialCharacters } from './characters/life.ts';
 import { orderBreakdown } from './economy/formulas.ts';
 import type { FactionState, GarrisonUnit, SettlementState } from './economy/state.ts';
 import type { World } from './economy/world.ts';
@@ -41,7 +42,10 @@ export function newGame(world: World, config: NewGameConfig): GameState {
   if (config.players.length === 0) throw new Error('at least one player slot is required');
   const weightsProblem = validateSeverityWeights(config.winterSeverityBp);
   if (weightsProblem) throw new Error(`winterSeverityBp: ${weightsProblem}`);
-  const [winterSeverity, rng] = rollWinterSeverity(seedRng(config.seed), config.winterSeverityBp);
+  const [winterSeverity, rngAfterWinter] = rollWinterSeverity(
+    seedRng(config.seed),
+    config.winterSeverityBp,
+  );
 
   const settlements: Record<string, SettlementState> = {};
   for (const id of world.settlementIds) {
@@ -96,6 +100,8 @@ export function newGame(world: World, config: NewGameConfig): GameState {
   }
   for (const id of world.settlementIds)
     settlements[id]!.order = orderBreakdown(world, settlements, factions, id).total;
+  const people = initialCharacters(world, sortedIds(factions), config.startYear, rngAfterWinter);
+  const rng = people.rng;
 
   return {
     meta: {
@@ -107,6 +113,7 @@ export function newGame(world: World, config: NewGameConfig): GameState {
       turn: 0,
       winterSeverity,
       nextArmyId: 1,
+      nextCharacterId: people.nextCharacterId,
     },
     rules: { winterSeverityBp: [...config.winterSeverityBp] },
     rng,
@@ -117,5 +124,7 @@ export function newGame(world: World, config: NewGameConfig): GameState {
     wars: [],
     warInfo: {},
     sackMemory: [],
+    characters: people.characters,
+    courts: people.courts,
   };
 }

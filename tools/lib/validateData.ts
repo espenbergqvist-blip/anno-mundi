@@ -222,6 +222,57 @@ export function crossReferenceProblems(data: GameData): string[] {
     if (!data.settlements.some((s) => s.owner1000 === f.id))
       problems.push(`faction ${f.id} owns no settlement`);
   }
+
+  // Characters (Phase 4): links exist, spouses match, one ruler per faction, the living are younger than 100.
+  dupes(
+    data.characters.map((c) => c.id),
+    'character',
+  );
+  const people = new Map(data.characters.map((c) => [c.id, c]));
+  const rulers = new Map<string, number>();
+  for (const c of data.characters) {
+    const where = `character ${c.id}`;
+    if (!factionIds.has(c.faction))
+      problems.push(`${where}: faction "${c.faction}" does not exist`);
+    for (const [field, ref] of [
+      ['father', c.father],
+      ['mother', c.mother],
+      ['spouse', c.spouse],
+    ] as const) {
+      if (ref === null) continue;
+      const other = people.get(ref);
+      if (!other) problems.push(`${where}: ${field} "${ref}" is not a character`);
+      else if (field === 'spouse' && other.spouse !== c.id)
+        problems.push(`${where}: spouse ${ref} does not name ${c.id} as spouse`);
+      else if (field === 'father' && other.female)
+        problems.push(`${where}: father ${ref} is female`);
+      else if (field === 'mother' && !other.female)
+        problems.push(`${where}: mother ${ref} is male`);
+      else if (field !== 'spouse' && other.birthYear >= c.birthYear - 12)
+        problems.push(`${where}: ${field} ${ref} is not old enough to be a parent`);
+    }
+    if (c.deathYear !== null && c.deathYear < c.birthYear)
+      problems.push(`${where}: dies before birth`);
+    if (c.deathYear === null && c.birthYear < 905)
+      problems.push(`${where}: alive at over 95 in 1000`);
+    if (c.role === 'ruler') {
+      rulers.set(c.faction, (rulers.get(c.faction) ?? 0) + 1);
+      if (c.deathYear !== null) problems.push(`${where}: a ruler cannot be dead at the start`);
+    }
+  }
+  for (const [f, n] of rulers)
+    if (n > 1) problems.push(`faction ${f}: ${n} rulers in the character data`);
+  const nameCultures = new Set(data.names.map((n) => n.culture));
+  for (const sc of data.scenarios) {
+    const owners = new Set(
+      sc.settlements.map((id) => byId.get(id)?.owner1000).filter((o) => o && o !== 'independent'),
+    );
+    for (const f of owners) {
+      const culture = data.factions.find((x) => x.id === f)?.culture;
+      if (culture && !nameCultures.has(culture))
+        problems.push(`scenario ${sc.id}: no given names for culture ${culture} (faction ${f})`);
+    }
+  }
   return problems;
 }
 

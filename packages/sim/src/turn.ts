@@ -1,4 +1,5 @@
 import { dateOfTurn } from './calendar.ts';
+import { yearlyLife, type LifeState } from './characters/life.ts';
 import { rollWinterSeverity } from './climate.ts';
 import {
   type Command,
@@ -446,16 +447,37 @@ export function resolveTurn(world: World, state: GameState, rngIn: RngState): Tu
   for (const id of ids)
     settlements[id]!.order = orderBreakdown(world, settlements, factions, id).total;
 
-  // 7. Calendar and winter.
+  // 7. Calendar; on a new calendar year, family life (ageing, deaths, marriages, births, succession).
   const nextTurn = turn + 1;
+  const yearNow = dateOfTurn(turn, pacing, state.meta.startYear).year;
+  const yearNext = dateOfTurn(nextTurn, pacing, state.meta.startYear).year;
+  const life: LifeState = {
+    characters: { ...state.characters },
+    courts: { ...state.courts },
+    factions,
+    settlements,
+    armies,
+    wars: [...state.wars],
+    players: state.players.map((p) => ({ ...p })),
+    nextCharacterId: state.meta.nextCharacterId,
+  };
+  if (yearNext > yearNow) {
+    const lived = yearlyLife(world, life, yearNext, rng);
+    rng = lived.rng;
+    events.push(...lived.events);
+  }
   const [winterSeverity, rngAfter] = rollWinterSeverity(rng, state.rules.winterSeverityBp);
   const next: GameState = {
     ...state,
-    meta: { ...state.meta, turn: nextTurn, winterSeverity },
+    meta: { ...state.meta, turn: nextTurn, winterSeverity, nextCharacterId: life.nextCharacterId },
     rng: rngAfter,
-    settlements,
-    factions,
-    armies,
+    settlements: life.settlements,
+    factions: life.factions,
+    armies: life.armies,
+    wars: life.wars,
+    players: life.players,
+    characters: life.characters,
+    courts: life.courts,
   };
   const date = dateOfTurn(nextTurn, pacing, state.meta.startYear);
   events.push({

@@ -166,6 +166,54 @@
     "value": 7500,
     "why": "AI recruits garrison when order is below this and it can afford it (brief §5.15: hold order ≥ 70%)."
   },
+  "character.lifespanBandsBp": {
+    "value": [1500, 2500, 4000, 2000],
+    "why": "Weights of the lifespan bands: death in childhood, as a young adult, in middle age, in old age (brief §5.6 lifespan roll; medieval elites often died young)."
+  },
+  "character.lifespanBandYears": {
+    "value": [1, 15, 16, 45, 46, 65, 66, 85],
+    "why": "Age range of each lifespan band, as [from, to] pairs."
+  },
+  "character.marriageChanceBp": {
+    "value": 4000,
+    "why": "Yearly chance that an unmarried adult of the ruling family marries (arranged matches came quickly)."
+  },
+  "character.marriageMaxAge": {
+    "value": 40,
+    "why": "No new marriages are arranged for family members older than this."
+  },
+  "character.heirlessMarriageMaxAge": {
+    "value": 70,
+    "why": "A ruler with no heir still marries (a young spouse) up to this age; without it a fifth of dynasties died out within a century in long runs (60 still let France end in 1014)."
+  },
+  "character.minStartingHeirs": {
+    "value": 2,
+    "why": "At the start, a dynasty with fewer possible heirs gets generated adult cousins (relatives the sources do not record), so one unlucky death does not end a realm in the first years."
+  },
+  "character.birthChanceBp": {
+    "value": 3000,
+    "why": "Yearly chance of a child for a married couple while the wife is of fertile age (long runs: 3500 made families grow without limit)."
+  },
+  "character.fertileYears": {
+    "value": [16, 42],
+    "why": "First and last fertile age for women."
+  },
+  "character.birthChanceDropPerChildBp": {
+    "value": 500,
+    "why": "Each child already born lowers the yearly birth chance, keeping families to about four children (long runs: 3500/400 gave six or seven)."
+  },
+  "character.inheritSpread": {
+    "value": 2,
+    "why": "Children's attributes are the parents' average plus or minus up to this many points."
+  },
+  "character.spouseAgeGap": {
+    "value": [8, 6],
+    "why": "A generated spouse is up to 8 years younger or 6 years older."
+  },
+  "character.designationDisputeBp": {
+    "value": [6000, 700],
+    "why": "Designation (brief §5.6): dispute chance = 60% minus 7% per point of the heir's Influence, clamped to 5–95%."
+  },
   "army.maxUnits": { "value": 20, "why": "Units per army (brief §5.8)." },
   "army.movementPoints": {
     "value": [1200, 1800, 800],

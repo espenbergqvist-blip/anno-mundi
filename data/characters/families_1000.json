@@ -1,0 +1,2252 @@
+[
+  {
+    "id": "romanos_ii",
+    "faction": "byzantium",
+    "name": "Romanos II",
+    "female": false,
+    "birthYear": 938,
+    "deathYear": 963,
+    "father": null,
+    "mother": null,
+    "spouse": null,
+    "role": "family",
+    "heir": false,
+    "attributes": {
+      "command": 3,
+      "administration": 3,
+      "piety": 4,
+      "influence": 5,
+      "renown": 0
+    },
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "emperor 959–963, father of Basil II and Constantine VIII; model knowledge — needs verification"
+    }
+  },
+  {
+    "id": "basil_ii",
+    "faction": "byzantium",
+    "name": "Basil II",
+    "female": false,
+    "birthYear": 958,
+    "deathYear": null,
+    "father": "romanos_ii",
+    "mother": null,
+    "spouse": null,
+    "role": "ruler",
+    "heir": false,
+    "attributes": {
+      "command": 9,
+      "administration": 8,
+      "piety": 6,
+      "influence": 7,
+      "renown": 1
+    },
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "emperor 976–1025; unmarried; model knowledge — needs verification"
+    }
+  },
+  {
+    "id": "constantine_viii",
+    "faction": "byzantium",
+    "name": "Constantine VIII",
+    "female": false,
+    "birthYear": 960,
+    "deathYear": null,
+    "father": "romanos_ii",
+    "mother": null,
+    "spouse": "helena_alypia",
+    "role": "family",
+    "heir": true,
+    "attributes": {
+      "command": 3,
+      "administration": 2,
+      "piety": 3,
+      "influence": 5,
+      "renown": 0
+    },
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "co-emperor, Basil's brother and eventual successor; model knowledge — needs verification"
+    }
+  },
+  {
+    "id": "helena_alypia",
+    "faction": "byzantium",
+    "name": "Helena",
+    "female": true,
+    "birthYear": 962,
+    "deathYear": null,
+    "father": null,
+    "mother": null,
+    "spouse": "constantine_viii",
+    "role": "family",
+    "heir": false,
+    "attributes": {
+      "command": 1,
+      "administration": 3,
+      "piety": 4,
+      "influence": 4,
+      "renown": 0
+    },
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "[U] birth year unknown; daughter of Alypios; model knowledge — needs verification"
+    }
+  },
+  {
+    "id": "eudokia_porphyrogenita",
+    "faction": "byzantium",
+    "name": "Eudokia",
+    "female": true,
+    "birthYear": 976,
+    "deathYear": null,
+    "father": "constantine_viii",
+    "mother": "helena_alypia",
+    "spouse": null,
+    "role": "family",
+    "heir": false,
+    "attributes": {
+      "command": 1,
+      "administration": 2,
+      "piety": 7,
+      "influence": 3,
+      "renown": 0
+    },
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "[U] eldest daughter, became a nun; birth year approximate; model knowledge — needs verification"
+    }
+  },
+  {
+    "id": "zoe_porphyrogenita",
+    "faction": "byzantium",
+    "name": "Zoe",
+    "female": true,
+    "birthYear": 978,
+    "deathYear": null,
+    "father": "constantine_viii",
+    "mother": "helena_alypia",
+    "spouse": null,
+    "role": "family",
+    "heir": false,
+    "attributes": {
+      "command": 2,
+      "administration": 3,
+      "piety": 3,
+      "influence": 6,
+      "renown": 0
+    },
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "later empress; model knowledge — needs verification"
+    }
+  },
+  {
+    "id": "theodora_porphyrogenita",
+    "faction": "byzantium",
+    "name": "Theodora",
+    "female": true,
+    "birthYear": 980,
+    "deathYear": null,
+    "father": "constantine_viii",
+    "mother": "helena_alypia",
+    "spouse": null,
+    "role": "family",
+    "heir": false,
+    "attributes": {
+      "command": 2,
+      "administration": 5,
+      "piety": 5,
+      "influence": 5,
+      "renown": 0
+    },
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "[U] later empress; birth year approximate; model knowledge — needs verification"
+    }
+  },
+  {
+    "id": "al_aziz",
+    "faction": "fatimids",
+    "name": "al-Aziz bi-llah",
+    "female": false,
+    "birthYear": 955,
+    "deathYear": 996,
+    "father": null,
+    "mother": null,
+    "spouse": null,
+    "role": "family",
+    "heir": false,
+    "attributes": {
+      "command": 5,
+      "administration": 6,
+      "piety": 6,
+      "influence": 6,
+      "renown": 1
+    },
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "caliph 975–996; model knowledge — needs verification"
+    }
+  },
+  {
+    "id": "al_hakim",
+    "faction": "fatimids",
+    "name": "al-Hakim bi-Amr Allah",
+    "female": false,
+    "birthYear": 985,
+    "deathYear": null,
+    "father": "al_aziz",
+    "mother": null,
+    "spouse": null,
+    "role": "ruler",
+    "heir": false,
+    "attributes": {
+      "command": 4,
+      "administration": 6,
+      "piety": 8,
+      "influence": 6,
+      "renown": -2
+    },
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "caliph 996–1021; model knowledge — needs verification"
+    }
+  },
+  {
+    "id": "sitt_al_mulk",
+    "faction": "fatimids",
+    "name": "Sitt al-Mulk",
+    "female": true,
+    "birthYear": 970,
+    "deathYear": null,
+    "father": "al_aziz",
+    "mother": null,
+    "spouse": null,
+    "role": "family",
+    "heir": false,
+    "attributes": {
+      "command": 2,
+      "administration": 8,
+      "piety": 5,
+      "influence": 8,
+      "renown": 1
+    },
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "influential half-sister of al-Hakim; regent after 1021; model knowledge — needs verification"
+    }
+  },
+  {
+    "id": "abd_al_rahim_ibn_ilyas",
+    "faction": "fatimids",
+    "name": "Abd al-Rahim ibn Ilyas",
+    "female": false,
+    "birthYear": 975,
+    "deathYear": null,
+    "father": null,
+    "mother": null,
+    "spouse": null,
+    "role": "family",
+    "heir": true,
+    "attributes": {
+      "command": 3,
+      "administration": 4,
+      "piety": 5,
+      "influence": 4,
+      "renown": 0
+    },
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "[U] Fatimid cousin, named heir by al-Hakim in 1013; birth year unknown; model knowledge — needs verification"
+    }
+  },
+  {
+    "id": "al_hakam_ii",
+    "faction": "cordoba",
+    "name": "al-Hakam II",
+    "female": false,
+    "birthYear": 915,
+    "deathYear": 976,
+    "father": null,
+    "mother": null,
+    "spouse": null,
+    "role": "family",
+    "heir": false,
+    "attributes": {
+      "command": 4,
+      "administration": 7,
+      "piety": 6,
+      "influence": 6,
+      "renown": 2
+    },
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "caliph 961–976; model knowledge — needs verification"
+    }
+  },
+  {
+    "id": "hisham_ii",
+    "faction": "cordoba",
+    "name": "Hisham II",
+    "female": false,
+    "birthYear": 965,
+    "deathYear": null,
+    "father": "al_hakam_ii",
+    "mother": null,
+    "spouse": null,
+    "role": "ruler",
+    "heir": false,
+    "attributes": {
+      "command": 1,
+      "administration": 2,
+      "piety": 5,
+      "influence": 1,
+      "renown": 0
+    },
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "caliph 976–1009, power held by the hajib al-Mansur; model knowledge — needs verification"
+    }
+  },
+  {
+    "id": "muhammad_al_mahdi",
+    "faction": "cordoba",
+    "name": "Muhammad ibn Hisham",
+    "female": false,
+    "birthYear": 976,
+    "deathYear": null,
+    "father": null,
+    "mother": null,
+    "spouse": null,
+    "role": "family",
+    "heir": true,
+    "attributes": {
+      "command": 3,
+      "administration": 3,
+      "piety": 3,
+      "influence": 5,
+      "renown": 0
+    },
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "[U] Umayyad cousin, later caliph Muhammad II; birth year approximate; model knowledge — needs verification"
+    }
+  },
+  {
+    "id": "sulayman_ibn_al_hakam",
+    "faction": "cordoba",
+    "name": "Sulayman ibn al-Hakam",
+    "female": false,
+    "birthYear": 965,
+    "deathYear": null,
+    "father": null,
+    "mother": null,
+    "spouse": null,
+    "role": "family",
+    "heir": false,
+    "attributes": {
+      "command": 4,
+      "administration": 3,
+      "piety": 3,
+      "influence": 4,
+      "renown": 0
+    },
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "[U] Umayyad cousin, later caliph Sulayman; birth year unknown; model knowledge — needs verification"
+    }
+  },
+  {
+    "id": "al_mansur",
+    "faction": "cordoba",
+    "name": "Muhammad ibn Abi Amir al-Mansur",
+    "female": false,
+    "birthYear": 938,
+    "deathYear": null,
+    "father": null,
+    "mother": null,
+    "spouse": null,
+    "role": "captain",
+    "heir": false,
+    "attributes": {
+      "command": 10,
+      "administration": 8,
+      "piety": 6,
+      "influence": 9,
+      "renown": -1
+    },
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "hajib and de facto ruler of al-Andalus 978–1002; a commander, not of the Umayyad family; model knowledge — needs verification"
+    }
+  },
+  {
+    "id": "otto_ii",
+    "faction": "hre",
+    "name": "Otto II",
+    "female": false,
+    "birthYear": 955,
+    "deathYear": 983,
+    "father": null,
+    "mother": null,
+    "spouse": null,
+    "role": "family",
+    "heir": false,
+    "attributes": {
+      "command": 5,
+      "administration": 5,
+      "piety": 5,
+      "influence": 6,
+      "renown": 0
+    },
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "emperor 973–983; model knowledge — needs verification"
+    }
+  },
+  {
+    "id": "otto_iii",
+    "faction": "hre",
+    "name": "Otto III",
+    "female": false,
+    "birthYear": 980,
+    "deathYear": null,
+    "father": "otto_ii",
+    "mother": null,
+    "spouse": null,
+    "role": "ruler",
+    "heir": false,
+    "attributes": {
+      "command": 5,
+      "administration": 6,
+      "piety": 8,
+      "influence": 7,
+      "renown": 2
+    },
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "emperor 996–1002; unmarried; model knowledge — needs verification"
+    }
+  },
+  {
+    "id": "sophia_gandersheim",
+    "faction": "hre",
+    "name": "Sophia",
+    "female": true,
+    "birthYear": 975,
+    "deathYear": null,
+    "father": "otto_ii",
+    "mother": null,
+    "spouse": null,
+    "role": "family",
+    "heir": false,
+    "attributes": {
+      "command": 1,
+      "administration": 6,
+      "piety": 7,
+      "influence": 6,
+      "renown": 0
+    },
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "abbess of Gandersheim; model knowledge — needs verification"
+    }
+  },
+  {
+    "id": "adelaide_quedlinburg",
+    "faction": "hre",
+    "name": "Adelaide",
+    "female": true,
+    "birthYear": 977,
+    "deathYear": null,
+    "father": "otto_ii",
+    "mother": null,
+    "spouse": null,
+    "role": "family",
+    "heir": false,
+    "attributes": {
+      "command": 1,
+      "administration": 6,
+      "piety": 8,
+      "influence": 6,
+      "renown": 0
+    },
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "abbess of Quedlinburg; model knowledge — needs verification"
+    }
+  },
+  {
+    "id": "henry_of_bavaria",
+    "faction": "hre",
+    "name": "Henry of Bavaria",
+    "female": false,
+    "birthYear": 973,
+    "deathYear": null,
+    "father": null,
+    "mother": null,
+    "spouse": "cunigunde_luxembourg",
+    "role": "family",
+    "heir": true,
+    "attributes": {
+      "command": 6,
+      "administration": 7,
+      "piety": 8,
+      "influence": 7,
+      "renown": 1
+    },
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "duke of Bavaria, Otto's cousin, elected king in 1002 (Henry II); model knowledge — needs verification"
+    }
+  },
+  {
+    "id": "cunigunde_luxembourg",
+    "faction": "hre",
+    "name": "Cunigunde",
+    "female": true,
+    "birthYear": 975,
+    "deathYear": null,
+    "father": null,
+    "mother": null,
+    "spouse": "henry_of_bavaria",
+    "role": "family",
+    "heir": false,
+    "attributes": {
+      "command": 1,
+      "administration": 5,
+      "piety": 8,
+      "influence": 5,
+      "renown": 1
+    },
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "[U] birth year approximate; model knowledge — needs verification"
+    }
+  },
+  {
+    "id": "pietro_ii_orseolo",
+    "faction": "venice",
+    "name": "Pietro II Orseolo",
+    "female": false,
+    "birthYear": 961,
+    "deathYear": null,
+    "father": null,
+    "mother": null,
+    "spouse": "maria_orseolo",
+    "role": "ruler",
+    "heir": false,
+    "attributes": {
+      "command": 6,
+      "administration": 8,
+      "piety": 5,
+      "influence": 7,
+      "renown": 2
+    },
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "doge 991–1009; model knowledge — needs verification"
+    }
+  },
+  {
+    "id": "maria_orseolo",
+    "faction": "venice",
+    "name": "Maria",
+    "female": true,
+    "birthYear": 965,
+    "deathYear": null,
+    "father": null,
+    "mother": null,
+    "spouse": "pietro_ii_orseolo",
+    "role": "family",
+    "heir": false,
+    "attributes": {
+      "command": 1,
+      "administration": 4,
+      "piety": 5,
+      "influence": 4,
+      "renown": 0
+    },
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "[U] identity of the doge's wife uncertain; model knowledge — needs verification"
+    }
+  },
+  {
+    "id": "giovanni_orseolo",
+    "faction": "venice",
+    "name": "Giovanni Orseolo",
+    "female": false,
+    "birthYear": 984,
+    "deathYear": null,
+    "father": "pietro_ii_orseolo",
+    "mother": "maria_orseolo",
+    "spouse": null,
+    "role": "family",
+    "heir": true,
+    "attributes": {
+      "command": 3,
+      "administration": 5,
+      "piety": 4,
+      "influence": 5,
+      "renown": 0
+    },
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "[U] co-doge from 1002; birth year approximate; model knowledge — needs verification"
+    }
+  },
+  {
+    "id": "orso_orseolo",
+    "faction": "venice",
+    "name": "Orso Orseolo",
+    "female": false,
+    "birthYear": 988,
+    "deathYear": null,
+    "father": "pietro_ii_orseolo",
+    "mother": "maria_orseolo",
+    "spouse": null,
+    "role": "family",
+    "heir": false,
+    "attributes": {
+      "command": 2,
+      "administration": 5,
+      "piety": 7,
+      "influence": 5,
+      "renown": 0
+    },
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "[U] later patriarch of Grado; birth year approximate; model knowledge — needs verification"
+    }
+  },
+  {
+    "id": "otto_orseolo",
+    "faction": "venice",
+    "name": "Otto Orseolo",
+    "female": false,
+    "birthYear": 992,
+    "deathYear": null,
+    "father": "pietro_ii_orseolo",
+    "mother": "maria_orseolo",
+    "spouse": null,
+    "role": "family",
+    "heir": false,
+    "attributes": {
+      "command": 3,
+      "administration": 5,
+      "piety": 4,
+      "influence": 5,
+      "renown": 0
+    },
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "later doge; model knowledge — needs verification"
+    }
+  },
+  {
+    "id": "samuel_of_bulgaria",
+    "faction": "bulgaria",
+    "name": "Samuel",
+    "female": false,
+    "birthYear": 958,
+    "deathYear": null,
+    "father": null,
+    "mother": null,
+    "spouse": "agatha_of_bulgaria",
+    "role": "ruler",
+    "heir": false,
+    "attributes": {
+      "command": 8,
+      "administration": 5,
+      "piety": 5,
+      "influence": 6,
+      "renown": 1
+    },
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "[U] tsar from c. 997; birth year approximate; model knowledge — needs verification"
+    }
+  },
+  {
+    "id": "agatha_of_bulgaria",
+    "faction": "bulgaria",
+    "name": "Agatha",
+    "female": true,
+    "birthYear": 960,
+    "deathYear": null,
+    "father": null,
+    "mother": null,
+    "spouse": "samuel_of_bulgaria",
+    "role": "family",
+    "heir": false,
+    "attributes": {
+      "command": 1,
+      "administration": 3,
+      "piety": 5,
+      "influence": 3,
+      "renown": 0
+    },
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "[U] origin and birth year debated; model knowledge — needs verification"
+    }
+  },
+  {
+    "id": "gavril_radomir",
+    "faction": "bulgaria",
+    "name": "Gavril Radomir",
+    "female": false,
+    "birthYear": 975,
+    "deathYear": null,
+    "father": "samuel_of_bulgaria",
+    "mother": "agatha_of_bulgaria",
+    "spouse": null,
+    "role": "family",
+    "heir": true,
+    "attributes": {
+      "command": 6,
+      "administration": 3,
+      "piety": 3,
+      "influence": 4,
+      "renown": 0
+    },
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "[U] tsar 1014–1015; birth year approximate; model knowledge — needs verification"
+    }
+  },
+  {
+    "id": "miroslava_of_bulgaria",
+    "faction": "bulgaria",
+    "name": "Miroslava",
+    "female": true,
+    "birthYear": 980,
+    "deathYear": null,
+    "father": "samuel_of_bulgaria",
+    "mother": "agatha_of_bulgaria",
+    "spouse": null,
+    "role": "family",
+    "heir": false,
+    "attributes": {
+      "command": 1,
+      "administration": 3,
+      "piety": 3,
+      "influence": 4,
+      "renown": 0
+    },
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "[U] birth year approximate; model knowledge — needs verification"
+    }
+  },
+  {
+    "id": "ivan_vladislav",
+    "faction": "bulgaria",
+    "name": "Ivan Vladislav",
+    "female": false,
+    "birthYear": 980,
+    "deathYear": null,
+    "father": null,
+    "mother": null,
+    "spouse": null,
+    "role": "family",
+    "heir": false,
+    "attributes": {
+      "command": 5,
+      "administration": 4,
+      "piety": 3,
+      "influence": 5,
+      "renown": -1
+    },
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "[U] Samuel's nephew, tsar 1015–1018; birth year approximate; model knowledge — needs verification"
+    }
+  },
+  {
+    "id": "vladimir_i",
+    "faction": "rus",
+    "name": "Volodimer Sviatoslavich",
+    "female": false,
+    "birthYear": 958,
+    "deathYear": null,
+    "father": null,
+    "mother": null,
+    "spouse": "anna_porphyrogenita",
+    "role": "ruler",
+    "heir": false,
+    "attributes": {
+      "command": 7,
+      "administration": 7,
+      "piety": 8,
+      "influence": 7,
+      "renown": 2
+    },
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "[U] prince of Kiev 980–1015; birth year approximate; model knowledge — needs verification"
+    }
+  },
+  {
+    "id": "anna_porphyrogenita",
+    "faction": "rus",
+    "name": "Anna",
+    "female": true,
+    "birthYear": 963,
+    "deathYear": null,
+    "father": null,
+    "mother": null,
+    "spouse": "vladimir_i",
+    "role": "family",
+    "heir": false,
+    "attributes": {
+      "command": 1,
+      "administration": 5,
+      "piety": 7,
+      "influence": 6,
+      "renown": 1
+    },
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "sister of Basil II; model knowledge — needs verification"
+    }
+  },
+  {
+    "id": "vysheslav",
+    "faction": "rus",
+    "name": "Vysheslav",
+    "female": false,
+    "birthYear": 977,
+    "deathYear": null,
+    "father": "vladimir_i",
+    "mother": null,
+    "spouse": null,
+    "role": "family",
+    "heir": false,
+    "attributes": {
+      "command": 4,
+      "administration": 4,
+      "piety": 4,
+      "influence": 4,
+      "renown": 0
+    },
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "[U] eldest son, prince of Novgorod; model knowledge — needs verification"
+    }
+  },
+  {
+    "id": "yaroslav_vladimirovich",
+    "faction": "rus",
+    "name": "Yaroslav",
+    "female": false,
+    "birthYear": 978,
+    "deathYear": null,
+    "father": "vladimir_i",
+    "mother": null,
+    "spouse": null,
+    "role": "family",
+    "heir": false,
+    "attributes": {
+      "command": 6,
+      "administration": 8,
+      "piety": 6,
+      "influence": 7,
+      "renown": 1
+    },
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "[U] later grand prince; birth year debated; model knowledge — needs verification"
+    }
+  },
+  {
+    "id": "iziaslav_of_polotsk",
+    "faction": "rus",
+    "name": "Iziaslav",
+    "female": false,
+    "birthYear": 979,
+    "deathYear": null,
+    "father": "vladimir_i",
+    "mother": null,
+    "spouse": null,
+    "role": "family",
+    "heir": false,
+    "attributes": {
+      "command": 3,
+      "administration": 4,
+      "piety": 6,
+      "influence": 4,
+      "renown": 0
+    },
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "[U] prince of Polotsk; model knowledge — needs verification"
+    }
+  },
+  {
+    "id": "sviatopolk",
+    "faction": "rus",
+    "name": "Sviatopolk",
+    "female": false,
+    "birthYear": 980,
+    "deathYear": null,
+    "father": "vladimir_i",
+    "mother": null,
+    "spouse": null,
+    "role": "family",
+    "heir": false,
+    "attributes": {
+      "command": 5,
+      "administration": 3,
+      "piety": 2,
+      "influence": 4,
+      "renown": -2
+    },
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "[U] paternity and birth year debated; model knowledge — needs verification"
+    }
+  },
+  {
+    "id": "mstislav_of_tmutarakan",
+    "faction": "rus",
+    "name": "Mstislav",
+    "female": false,
+    "birthYear": 983,
+    "deathYear": null,
+    "father": "vladimir_i",
+    "mother": null,
+    "spouse": null,
+    "role": "family",
+    "heir": false,
+    "attributes": {
+      "command": 8,
+      "administration": 4,
+      "piety": 4,
+      "influence": 5,
+      "renown": 1
+    },
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "[U] prince of Tmutarakan; birth year approximate; model knowledge — needs verification"
+    }
+  },
+  {
+    "id": "boris_vladimirovich",
+    "faction": "rus",
+    "name": "Boris",
+    "female": false,
+    "birthYear": 986,
+    "deathYear": null,
+    "father": "vladimir_i",
+    "mother": null,
+    "spouse": null,
+    "role": "family",
+    "heir": false,
+    "attributes": {
+      "command": 5,
+      "administration": 4,
+      "piety": 8,
+      "influence": 4,
+      "renown": 1
+    },
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "[U] birth year approximate; model knowledge — needs verification"
+    }
+  },
+  {
+    "id": "gleb_vladimirovich",
+    "faction": "rus",
+    "name": "Gleb",
+    "female": false,
+    "birthYear": 987,
+    "deathYear": null,
+    "father": "vladimir_i",
+    "mother": null,
+    "spouse": null,
+    "role": "family",
+    "heir": false,
+    "attributes": {
+      "command": 3,
+      "administration": 3,
+      "piety": 8,
+      "influence": 3,
+      "renown": 1
+    },
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "[U] birth year approximate; model knowledge — needs verification"
+    }
+  },
+  {
+    "id": "baha_al_dawla",
+    "faction": "buyids",
+    "name": "Baha al-Dawla",
+    "female": false,
+    "birthYear": 971,
+    "deathYear": null,
+    "father": null,
+    "mother": null,
+    "spouse": null,
+    "role": "ruler",
+    "heir": false,
+    "attributes": {
+      "command": 5,
+      "administration": 5,
+      "piety": 4,
+      "influence": 5,
+      "renown": 0
+    },
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "amir in Iraq and Fars 988–1012; model knowledge — needs verification"
+    }
+  },
+  {
+    "id": "sultan_al_dawla",
+    "faction": "buyids",
+    "name": "Sultan al-Dawla",
+    "female": false,
+    "birthYear": 993,
+    "deathYear": null,
+    "father": "baha_al_dawla",
+    "mother": null,
+    "spouse": null,
+    "role": "family",
+    "heir": true,
+    "attributes": {
+      "command": 4,
+      "administration": 4,
+      "piety": 4,
+      "influence": 4,
+      "renown": 0
+    },
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "succeeded in 1012; model knowledge — needs verification"
+    }
+  },
+  {
+    "id": "jalal_al_dawla",
+    "faction": "buyids",
+    "name": "Jalal al-Dawla",
+    "female": false,
+    "birthYear": 994,
+    "deathYear": null,
+    "father": "baha_al_dawla",
+    "mother": null,
+    "spouse": null,
+    "role": "family",
+    "heir": false,
+    "attributes": {
+      "command": 4,
+      "administration": 3,
+      "piety": 4,
+      "influence": 4,
+      "renown": 0
+    },
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "[U] birth year approximate; model knowledge — needs verification"
+    }
+  },
+  {
+    "id": "hugh_capet",
+    "faction": "france",
+    "name": "Hugh Capet",
+    "female": false,
+    "birthYear": 940,
+    "deathYear": 996,
+    "father": null,
+    "mother": null,
+    "spouse": null,
+    "role": "family",
+    "heir": false,
+    "attributes": {
+      "command": 5,
+      "administration": 6,
+      "piety": 6,
+      "influence": 7,
+      "renown": 1
+    },
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "[U] king 987–996; birth year approximate; model knowledge — needs verification"
+    }
+  },
+  {
+    "id": "robert_ii",
+    "faction": "france",
+    "name": "Robert II",
+    "female": false,
+    "birthYear": 972,
+    "deathYear": null,
+    "father": "hugh_capet",
+    "mother": null,
+    "spouse": "bertha_of_burgundy",
+    "role": "ruler",
+    "heir": false,
+    "attributes": {
+      "command": 3,
+      "administration": 5,
+      "piety": 9,
+      "influence": 5,
+      "renown": 1
+    },
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "king 996–1031; model knowledge — needs verification"
+    }
+  },
+  {
+    "id": "bertha_of_burgundy",
+    "faction": "france",
+    "name": "Bertha",
+    "female": true,
+    "birthYear": 964,
+    "deathYear": null,
+    "father": null,
+    "mother": null,
+    "spouse": "robert_ii",
+    "role": "family",
+    "heir": false,
+    "attributes": {
+      "command": 1,
+      "administration": 4,
+      "piety": 5,
+      "influence": 5,
+      "renown": 0
+    },
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "[U] marriage contested by the Church; birth year approximate; model knowledge — needs verification"
+    }
+  },
+  {
+    "id": "henry_of_burgundy",
+    "faction": "france",
+    "name": "Henry of Burgundy",
+    "female": false,
+    "birthYear": 946,
+    "deathYear": null,
+    "father": null,
+    "mother": null,
+    "spouse": null,
+    "role": "family",
+    "heir": false,
+    "attributes": {
+      "command": 4,
+      "administration": 5,
+      "piety": 5,
+      "influence": 5,
+      "renown": 0
+    },
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "[U] duke of Burgundy, Robert's uncle; died 1002; model knowledge — needs verification"
+    }
+  },
+  {
+    "id": "badis_ibn_al_mansur",
+    "faction": "zirids",
+    "name": "Badis ibn al-Mansur",
+    "female": false,
+    "birthYear": 984,
+    "deathYear": null,
+    "father": null,
+    "mother": null,
+    "spouse": null,
+    "role": "ruler",
+    "heir": false,
+    "attributes": {
+      "command": 6,
+      "administration": 5,
+      "piety": 5,
+      "influence": 5,
+      "renown": 0
+    },
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "amir 996–1016; model knowledge — needs verification"
+    }
+  },
+  {
+    "id": "hammad_ibn_buluggin",
+    "faction": "zirids",
+    "name": "Hammad ibn Buluggin",
+    "female": false,
+    "birthYear": 960,
+    "deathYear": null,
+    "father": null,
+    "mother": null,
+    "spouse": null,
+    "role": "family",
+    "heir": true,
+    "attributes": {
+      "command": 7,
+      "administration": 6,
+      "piety": 5,
+      "influence": 6,
+      "renown": 0
+    },
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "[U] Badis's great-uncle, founder of the Hammadids; birth year unknown; model knowledge — needs verification"
+    }
+  },
+  {
+    "id": "gagik_i",
+    "faction": "armenia",
+    "name": "Gagik I",
+    "female": false,
+    "birthYear": 960,
+    "deathYear": null,
+    "father": null,
+    "mother": null,
+    "spouse": null,
+    "role": "ruler",
+    "heir": false,
+    "attributes": {
+      "command": 5,
+      "administration": 7,
+      "piety": 7,
+      "influence": 6,
+      "renown": 2
+    },
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "[U] king 989–1020; birth year unknown; model knowledge — needs verification"
+    }
+  },
+  {
+    "id": "hovhannes_smbat",
+    "faction": "armenia",
+    "name": "Hovhannes-Smbat",
+    "female": false,
+    "birthYear": 985,
+    "deathYear": null,
+    "father": "gagik_i",
+    "mother": null,
+    "spouse": null,
+    "role": "family",
+    "heir": true,
+    "attributes": {
+      "command": 2,
+      "administration": 4,
+      "piety": 5,
+      "influence": 4,
+      "renown": 0
+    },
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "[U] birth year approximate; model knowledge — needs verification"
+    }
+  },
+  {
+    "id": "ashot_iv",
+    "faction": "armenia",
+    "name": "Ashot",
+    "female": false,
+    "birthYear": 990,
+    "deathYear": null,
+    "father": "gagik_i",
+    "mother": null,
+    "spouse": null,
+    "role": "family",
+    "heir": false,
+    "attributes": {
+      "command": 6,
+      "administration": 3,
+      "piety": 4,
+      "influence": 4,
+      "renown": 0
+    },
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "[U] later Ashot IV; birth year approximate; model knowledge — needs verification"
+    }
+  },
+  {
+    "id": "stephen_i",
+    "faction": "hungary",
+    "name": "István",
+    "female": false,
+    "birthYear": 975,
+    "deathYear": null,
+    "father": null,
+    "mother": null,
+    "spouse": "gisela_of_bavaria",
+    "role": "ruler",
+    "heir": false,
+    "attributes": {
+      "command": 6,
+      "administration": 8,
+      "piety": 9,
+      "influence": 7,
+      "renown": 1
+    },
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "[U] grand prince, crowned king c. 1000; birth year debated; model knowledge — needs verification"
+    }
+  },
+  {
+    "id": "gisela_of_bavaria",
+    "faction": "hungary",
+    "name": "Gisela",
+    "female": true,
+    "birthYear": 985,
+    "deathYear": null,
+    "father": null,
+    "mother": null,
+    "spouse": "stephen_i",
+    "role": "family",
+    "heir": false,
+    "attributes": {
+      "command": 1,
+      "administration": 5,
+      "piety": 8,
+      "influence": 5,
+      "renown": 1
+    },
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "[U] sister of Henry of Bavaria; birth year approximate; model knowledge — needs verification"
+    }
+  },
+  {
+    "id": "vazul",
+    "faction": "hungary",
+    "name": "Vazul",
+    "female": false,
+    "birthYear": 980,
+    "deathYear": null,
+    "father": null,
+    "mother": null,
+    "spouse": null,
+    "role": "family",
+    "heir": true,
+    "attributes": {
+      "command": 4,
+      "administration": 3,
+      "piety": 2,
+      "influence": 4,
+      "renown": 0
+    },
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "[U] Stephen's cousin; birth year unknown; model knowledge — needs verification"
+    }
+  },
+  {
+    "id": "ziri_ibn_atiyya",
+    "faction": "maghrawa",
+    "name": "Ziri ibn Atiyya",
+    "female": false,
+    "birthYear": 950,
+    "deathYear": null,
+    "father": null,
+    "mother": null,
+    "spouse": null,
+    "role": "ruler",
+    "heir": false,
+    "attributes": {
+      "command": 7,
+      "administration": 4,
+      "piety": 4,
+      "influence": 5,
+      "renown": 0
+    },
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "[U] Maghrawa leader in Fez, died 1001; birth year unknown; model knowledge — needs verification"
+    }
+  },
+  {
+    "id": "al_muizz_ibn_ziri",
+    "faction": "maghrawa",
+    "name": "al-Muizz ibn Ziri",
+    "female": false,
+    "birthYear": 975,
+    "deathYear": null,
+    "father": "ziri_ibn_atiyya",
+    "mother": null,
+    "spouse": null,
+    "role": "family",
+    "heir": true,
+    "attributes": {
+      "command": 5,
+      "administration": 4,
+      "piety": 4,
+      "influence": 4,
+      "renown": 0
+    },
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "[U] birth year unknown; model knowledge — needs verification"
+    }
+  },
+  {
+    "id": "boleslaw_i",
+    "faction": "poland",
+    "name": "Bolesław",
+    "female": false,
+    "birthYear": 967,
+    "deathYear": null,
+    "father": null,
+    "mother": null,
+    "spouse": "emnilda",
+    "role": "ruler",
+    "heir": false,
+    "attributes": {
+      "command": 8,
+      "administration": 7,
+      "piety": 6,
+      "influence": 7,
+      "renown": 1
+    },
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "duke 992–1025, king 1025; model knowledge — needs verification"
+    }
+  },
+  {
+    "id": "emnilda",
+    "faction": "poland",
+    "name": "Emnilda",
+    "female": true,
+    "birthYear": 970,
+    "deathYear": null,
+    "father": null,
+    "mother": null,
+    "spouse": "boleslaw_i",
+    "role": "family",
+    "heir": false,
+    "attributes": {
+      "command": 1,
+      "administration": 4,
+      "piety": 6,
+      "influence": 4,
+      "renown": 0
+    },
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "[U] birth year approximate; model knowledge — needs verification"
+    }
+  },
+  {
+    "id": "bezprym",
+    "faction": "poland",
+    "name": "Bezprym",
+    "female": false,
+    "birthYear": 986,
+    "deathYear": null,
+    "father": "boleslaw_i",
+    "mother": null,
+    "spouse": null,
+    "role": "family",
+    "heir": false,
+    "attributes": {
+      "command": 4,
+      "administration": 3,
+      "piety": 2,
+      "influence": 3,
+      "renown": -1
+    },
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "son of an earlier marriage; model knowledge — needs verification"
+    }
+  },
+  {
+    "id": "mieszko_ii",
+    "faction": "poland",
+    "name": "Mieszko",
+    "female": false,
+    "birthYear": 990,
+    "deathYear": null,
+    "father": "boleslaw_i",
+    "mother": "emnilda",
+    "spouse": null,
+    "role": "family",
+    "heir": true,
+    "attributes": {
+      "command": 5,
+      "administration": 5,
+      "piety": 5,
+      "influence": 5,
+      "renown": 0
+    },
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "later king Mieszko II; model knowledge — needs verification"
+    }
+  },
+  {
+    "id": "sweyn_forkbeard",
+    "faction": "denmark",
+    "name": "Sveinn Haraldsson",
+    "female": false,
+    "birthYear": 963,
+    "deathYear": null,
+    "father": null,
+    "mother": null,
+    "spouse": null,
+    "role": "ruler",
+    "heir": false,
+    "attributes": {
+      "command": 8,
+      "administration": 5,
+      "piety": 3,
+      "influence": 6,
+      "renown": -1
+    },
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "[U] king c. 986–1014; birth year approximate; model knowledge — needs verification"
+    }
+  },
+  {
+    "id": "harald_svendsen",
+    "faction": "denmark",
+    "name": "Haraldr Sveinsson",
+    "female": false,
+    "birthYear": 994,
+    "deathYear": null,
+    "father": "sweyn_forkbeard",
+    "mother": null,
+    "spouse": null,
+    "role": "family",
+    "heir": true,
+    "attributes": {
+      "command": 3,
+      "administration": 4,
+      "piety": 4,
+      "influence": 4,
+      "renown": 0
+    },
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "[U] later Harald II; birth year approximate; model knowledge — needs verification"
+    }
+  },
+  {
+    "id": "cnut",
+    "faction": "denmark",
+    "name": "Knútr Sveinsson",
+    "female": false,
+    "birthYear": 995,
+    "deathYear": null,
+    "father": "sweyn_forkbeard",
+    "mother": null,
+    "spouse": null,
+    "role": "family",
+    "heir": false,
+    "attributes": {
+      "command": 7,
+      "administration": 7,
+      "piety": 6,
+      "influence": 7,
+      "renown": 1
+    },
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "[U] later king of England, Denmark and Norway; birth year debated; model knowledge — needs verification"
+    }
+  },
+  {
+    "id": "bagrat_iii",
+    "faction": "georgia",
+    "name": "Bagrat III",
+    "female": false,
+    "birthYear": 960,
+    "deathYear": null,
+    "father": null,
+    "mother": null,
+    "spouse": null,
+    "role": "ruler",
+    "heir": false,
+    "attributes": {
+      "command": 7,
+      "administration": 7,
+      "piety": 6,
+      "influence": 6,
+      "renown": 1
+    },
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "[U] king of Abkhazia from 978, of a united Georgia from 1008; birth year approximate; model knowledge — needs verification"
+    }
+  },
+  {
+    "id": "giorgi_i",
+    "faction": "georgia",
+    "name": "Giorgi",
+    "female": false,
+    "birthYear": 998,
+    "deathYear": null,
+    "father": "bagrat_iii",
+    "mother": null,
+    "spouse": null,
+    "role": "family",
+    "heir": true,
+    "attributes": {
+      "command": 3,
+      "administration": 3,
+      "piety": 4,
+      "influence": 3,
+      "renown": 0
+    },
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "later Giorgi I; model knowledge — needs verification"
+    }
+  },
+  {
+    "id": "alfonso_v",
+    "faction": "leon",
+    "name": "Alfonso V",
+    "female": false,
+    "birthYear": 994,
+    "deathYear": null,
+    "father": "bermudo_ii",
+    "mother": "elvira_garcia",
+    "spouse": null,
+    "role": "ruler",
+    "heir": false,
+    "attributes": {
+      "command": 2,
+      "administration": 2,
+      "piety": 4,
+      "influence": 2,
+      "renown": 0
+    },
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "king from 999 as a child, under regency; model knowledge — needs verification"
+    }
+  },
+  {
+    "id": "bermudo_ii",
+    "faction": "leon",
+    "name": "Bermudo II",
+    "female": false,
+    "birthYear": 953,
+    "deathYear": 999,
+    "father": null,
+    "mother": null,
+    "spouse": "elvira_garcia",
+    "role": "family",
+    "heir": false,
+    "attributes": {
+      "command": 4,
+      "administration": 4,
+      "piety": 4,
+      "influence": 4,
+      "renown": 0
+    },
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "[U] king 982–999; birth year approximate; model knowledge — needs verification"
+    }
+  },
+  {
+    "id": "elvira_garcia",
+    "faction": "leon",
+    "name": "Elvira García",
+    "female": true,
+    "birthYear": 970,
+    "deathYear": null,
+    "father": null,
+    "mother": null,
+    "spouse": "bermudo_ii",
+    "role": "family",
+    "heir": false,
+    "attributes": {
+      "command": 2,
+      "administration": 6,
+      "piety": 5,
+      "influence": 7,
+      "renown": 0
+    },
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "[U] queen mother and regent; birth year approximate; model knowledge — needs verification"
+    }
+  },
+  {
+    "id": "teresa_of_leon",
+    "faction": "leon",
+    "name": "Teresa",
+    "female": true,
+    "birthYear": 995,
+    "deathYear": null,
+    "father": "bermudo_ii",
+    "mother": "elvira_garcia",
+    "spouse": null,
+    "role": "family",
+    "heir": false,
+    "attributes": {
+      "command": 1,
+      "administration": 3,
+      "piety": 5,
+      "influence": 3,
+      "renown": 0
+    },
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "[U] Alfonso's sister; birth year approximate; model knowledge — needs verification"
+    }
+  },
+  {
+    "id": "aethelred_ii",
+    "faction": "england",
+    "name": "Æthelred",
+    "female": false,
+    "birthYear": 966,
+    "deathYear": null,
+    "father": null,
+    "mother": null,
+    "spouse": "aelfgifu_of_york",
+    "role": "ruler",
+    "heir": false,
+    "attributes": {
+      "command": 3,
+      "administration": 5,
+      "piety": 5,
+      "influence": 4,
+      "renown": -1
+    },
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "[U] king 978–1016; birth year approximate; model knowledge — needs verification"
+    }
+  },
+  {
+    "id": "aelfgifu_of_york",
+    "faction": "england",
+    "name": "Ælfgifu",
+    "female": true,
+    "birthYear": 970,
+    "deathYear": null,
+    "father": null,
+    "mother": null,
+    "spouse": "aethelred_ii",
+    "role": "family",
+    "heir": false,
+    "attributes": {
+      "command": 1,
+      "administration": 4,
+      "piety": 5,
+      "influence": 4,
+      "renown": 0
+    },
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "[U] first wife, died c. 1002; birth year unknown; model knowledge — needs verification"
+    }
+  },
+  {
+    "id": "aethelstan_aetheling",
+    "faction": "england",
+    "name": "Æthelstan",
+    "female": false,
+    "birthYear": 986,
+    "deathYear": null,
+    "father": "aethelred_ii",
+    "mother": "aelfgifu_of_york",
+    "spouse": null,
+    "role": "family",
+    "heir": true,
+    "attributes": {
+      "command": 5,
+      "administration": 4,
+      "piety": 5,
+      "influence": 5,
+      "renown": 0
+    },
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "[U] eldest son, died 1014; birth year approximate; model knowledge — needs verification"
+    }
+  },
+  {
+    "id": "edmund_ironside",
+    "faction": "england",
+    "name": "Edmund",
+    "female": false,
+    "birthYear": 990,
+    "deathYear": null,
+    "father": "aethelred_ii",
+    "mother": "aelfgifu_of_york",
+    "spouse": null,
+    "role": "family",
+    "heir": false,
+    "attributes": {
+      "command": 8,
+      "administration": 4,
+      "piety": 4,
+      "influence": 6,
+      "renown": 1
+    },
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "[U] later king Edmund II; birth year approximate; model knowledge — needs verification"
+    }
+  },
+  {
+    "id": "eirikr_hakonarson",
+    "faction": "lade",
+    "name": "Eiríkr Hákonarson",
+    "female": false,
+    "birthYear": 964,
+    "deathYear": null,
+    "father": null,
+    "mother": null,
+    "spouse": null,
+    "role": "ruler",
+    "heir": false,
+    "attributes": {
+      "command": 8,
+      "administration": 5,
+      "piety": 3,
+      "influence": 6,
+      "renown": 0
+    },
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "[U] jarl of Lade, ruled Norway after the battle of Svolder in 1000; birth year approximate; model knowledge — needs verification"
+    }
+  },
+  {
+    "id": "sveinn_hakonarson",
+    "faction": "lade",
+    "name": "Sveinn Hákonarson",
+    "female": false,
+    "birthYear": 970,
+    "deathYear": null,
+    "father": null,
+    "mother": null,
+    "spouse": null,
+    "role": "family",
+    "heir": true,
+    "attributes": {
+      "command": 5,
+      "administration": 4,
+      "piety": 3,
+      "influence": 5,
+      "renown": 0
+    },
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "[U] Eiríkr's brother and co-ruler; birth year unknown; model knowledge — needs verification"
+    }
+  },
+  {
+    "id": "jafar_al_kalbi",
+    "faction": "kalbids",
+    "name": "Jafar ibn Yusuf",
+    "female": false,
+    "birthYear": 970,
+    "deathYear": null,
+    "father": null,
+    "mother": null,
+    "spouse": null,
+    "role": "ruler",
+    "heir": false,
+    "attributes": {
+      "command": 4,
+      "administration": 5,
+      "piety": 5,
+      "influence": 4,
+      "renown": -1
+    },
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "[U] emir of Sicily 998–1019; birth year unknown; model knowledge — needs verification"
+    }
+  },
+  {
+    "id": "ahmad_al_akhal",
+    "faction": "kalbids",
+    "name": "Ahmad al-Akhal",
+    "female": false,
+    "birthYear": 975,
+    "deathYear": null,
+    "father": null,
+    "mother": null,
+    "spouse": null,
+    "role": "family",
+    "heir": true,
+    "attributes": {
+      "command": 5,
+      "administration": 4,
+      "piety": 5,
+      "influence": 4,
+      "renown": 0
+    },
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "[U] Jafar's brother, emir 1019–1036; birth year unknown; model knowledge — needs verification"
+    }
+  },
+  {
+    "id": "sancho_iii",
+    "faction": "pamplona",
+    "name": "Sancho Garcés",
+    "female": false,
+    "birthYear": 992,
+    "deathYear": null,
+    "father": null,
+    "mother": "jimena_fernandez",
+    "spouse": null,
+    "role": "ruler",
+    "heir": false,
+    "attributes": {
+      "command": 4,
+      "administration": 5,
+      "piety": 5,
+      "influence": 4,
+      "renown": 0
+    },
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "[U] king from c. 1004 (his father García still reigned in 1000); birth year approximate; model knowledge — needs verification"
+    }
+  },
+  {
+    "id": "jimena_fernandez",
+    "faction": "pamplona",
+    "name": "Jimena Fernández",
+    "female": true,
+    "birthYear": 970,
+    "deathYear": null,
+    "father": null,
+    "mother": null,
+    "spouse": null,
+    "role": "family",
+    "heir": false,
+    "attributes": {
+      "command": 1,
+      "administration": 5,
+      "piety": 5,
+      "influence": 5,
+      "renown": 0
+    },
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "[U] queen mother; birth year unknown; model knowledge — needs verification"
+    }
+  },
+  {
+    "id": "boleslaus_iii",
+    "faction": "bohemia",
+    "name": "Boleslav III",
+    "female": false,
+    "birthYear": 965,
+    "deathYear": null,
+    "father": null,
+    "mother": null,
+    "spouse": null,
+    "role": "ruler",
+    "heir": false,
+    "attributes": {
+      "command": 4,
+      "administration": 3,
+      "piety": 3,
+      "influence": 3,
+      "renown": -2
+    },
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "[U] duke 999–1002; birth year approximate; model knowledge — needs verification"
+    }
+  },
+  {
+    "id": "jaromir_of_bohemia",
+    "faction": "bohemia",
+    "name": "Jaromír",
+    "female": false,
+    "birthYear": 975,
+    "deathYear": null,
+    "father": null,
+    "mother": null,
+    "spouse": null,
+    "role": "family",
+    "heir": true,
+    "attributes": {
+      "command": 4,
+      "administration": 4,
+      "piety": 4,
+      "influence": 4,
+      "renown": 0
+    },
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "[U] Boleslav's brother; birth year unknown; model knowledge — needs verification"
+    }
+  },
+  {
+    "id": "oldrich_of_bohemia",
+    "faction": "bohemia",
+    "name": "Oldřich",
+    "female": false,
+    "birthYear": 975,
+    "deathYear": null,
+    "father": null,
+    "mother": null,
+    "spouse": null,
+    "role": "family",
+    "heir": false,
+    "attributes": {
+      "command": 5,
+      "administration": 5,
+      "piety": 4,
+      "influence": 5,
+      "renown": 0
+    },
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "[U] Boleslav's brother; birth year unknown; model knowledge — needs verification"
+    }
+  },
+  {
+    "id": "sylvester_ii",
+    "faction": "papacy",
+    "name": "Sylvester II",
+    "female": false,
+    "birthYear": 946,
+    "deathYear": null,
+    "father": null,
+    "mother": null,
+    "spouse": null,
+    "role": "ruler",
+    "heir": false,
+    "attributes": {
+      "command": 2,
+      "administration": 7,
+      "piety": 8,
+      "influence": 8,
+      "renown": 2
+    },
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "[U] Gerbert of Aurillac, pope 999–1003; birth year approximate; model knowledge — needs verification"
+    }
+  },
+  {
+    "id": "richard_ii",
+    "faction": "normandy",
+    "name": "Richard II",
+    "female": false,
+    "birthYear": 963,
+    "deathYear": null,
+    "father": null,
+    "mother": null,
+    "spouse": "judith_of_brittany",
+    "role": "ruler",
+    "heir": false,
+    "attributes": {
+      "command": 6,
+      "administration": 7,
+      "piety": 7,
+      "influence": 6,
+      "renown": 1
+    },
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "[U] duke 996–1026; birth year approximate; model knowledge — needs verification"
+    }
+  },
+  {
+    "id": "judith_of_brittany",
+    "faction": "normandy",
+    "name": "Judith",
+    "female": true,
+    "birthYear": 982,
+    "deathYear": null,
+    "father": null,
+    "mother": null,
+    "spouse": "richard_ii",
+    "role": "family",
+    "heir": false,
+    "attributes": {
+      "command": 1,
+      "administration": 4,
+      "piety": 6,
+      "influence": 4,
+      "renown": 0
+    },
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "[U] married c. 1000; model knowledge — needs verification"
+    }
+  },
+  {
+    "id": "robert_of_rouen",
+    "faction": "normandy",
+    "name": "Robert",
+    "female": false,
+    "birthYear": 965,
+    "deathYear": null,
+    "father": null,
+    "mother": null,
+    "spouse": null,
+    "role": "family",
+    "heir": true,
+    "attributes": {
+      "command": 2,
+      "administration": 6,
+      "piety": 6,
+      "influence": 6,
+      "renown": 0
+    },
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "[U] Richard's brother, archbishop of Rouen; birth year approximate; model knowledge — needs verification"
+    }
+  },
+  {
+    "id": "olof_skotkonung",
+    "faction": "sweden",
+    "name": "Óláfr Eiríksson",
+    "female": false,
+    "birthYear": 980,
+    "deathYear": null,
+    "father": null,
+    "mother": null,
+    "spouse": "estrid_of_the_obotrites",
+    "role": "ruler",
+    "heir": false,
+    "attributes": {
+      "command": 5,
+      "administration": 5,
+      "piety": 6,
+      "influence": 5,
+      "renown": 0
+    },
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "[U] king c. 995–1022; birth year approximate; model knowledge — needs verification"
+    }
+  },
+  {
+    "id": "estrid_of_the_obotrites",
+    "faction": "sweden",
+    "name": "Estrid",
+    "female": true,
+    "birthYear": 980,
+    "deathYear": null,
+    "father": null,
+    "mother": null,
+    "spouse": "olof_skotkonung",
+    "role": "family",
+    "heir": false,
+    "attributes": {
+      "command": 1,
+      "administration": 4,
+      "piety": 5,
+      "influence": 4,
+      "renown": 0
+    },
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "[U] origin debated; model knowledge — needs verification"
+    }
+  }
+]

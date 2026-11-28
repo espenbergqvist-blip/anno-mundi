@@ -263,3 +263,18 @@ Status: Phase 2 data pass · 28 November 2026. All values are model knowledge (`
 - **Independent bands:** called "armed bands" in the interface, not bandits or rebels, because many were local lords, militias or displaced soldiers.
 - **Fleets:** Phase 3 has no ship units. Ports carry armies along the existing sea lanes in one turn. This is a game simplification, not a historical claim about medieval seafaring range.
 - **Captains:** unnamed, with Command 1–3 from data rules. Named commanders arrive with Phase 4's characters.
+
+## 18. Phase 4 families of 1000 (28 November 2026)
+
+All identities, dates and relationships below are model knowledge, marked *estimated* — needs verification. Attributes are game values.
+
+- **Byzantium:** Basil II, unmarried; heir his brother Constantine VIII (co-emperor), with Constantine's daughters Eudokia, Zoe and Theodora. Byzantium allows female rulers (Zoe and Theodora reigned). Law: designation (co-emperors were crowned in advance).
+- **Fatimids:** al-Hakim (aged 15 in 1000) with his half-sister Sitt al-Mulk. His son al-Zahir was born in 1005, after the start. The heir is the cousin Abd al-Rahim ibn Ilyas, whom al-Hakim named in 1013 [U birth year].
+- **Córdoba:** caliph Hisham II, childless, with real power held by the hajib al-Mansur, who is a *captain* (commander outside the family), not a dynast. The Umayyad cousins Muhammad (later al-Mahdi) and Sulayman are the family [U birth years].
+- **HRE:** Otto III, unmarried, with abbess sisters. The heir is the Bavarian cousin Henry, elected king in 1002. The HRE uses the elective law, overriding its culture's primogeniture.
+- **Venice:** doge Pietro II Orseolo and his sons. Election (overriding culture) reflects the ducal office. The doge's wife's identity is uncertain [U].
+- **Bulgaria:** Samuel with Gavril Radomir and his nephew Ivan Vladislav. Seniority by culture. Agatha's origin is debated [U].
+- **Rus':** Volodimer with Anna Porphyrogenita and seven sons by several mothers. Birth years and Sviatopolk's paternity are uncertain [U]. Seniority law, as the brief suggests.
+- **Others:** the Buyid, Zirid, Armenian, Hungarian, Maghrawa, Polish, Danish, Georgian, Leonese, English, Lade, Kalbid, Pamplonan, Bohemian, Norman and Swedish rulers of 1000 or the years around it, plus the papacy's Sylvester II. Several birth years are approximate [U]. For Pamplona, Sancho III is used although his father García may still have reigned in 1000 [U]. For Lade, Eiríkr Hákonarson is used, who ruled Norway after Svolder (September 1000).
+- **Generated relatives:** people the sources do not record (cousins for thin dynasties, and later births) have generated names from per-culture name lists and are not historical claims.
+- **Annulment rule:** an heirless ruler whose wife can no longer bear children may have the marriage annulled and remarry. This follows Robert II of France, who separated from Bertha of Burgundy c. 1001 and married Constance of Arles.

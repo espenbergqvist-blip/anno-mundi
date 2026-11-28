@@ -8,6 +8,7 @@ import {
   type Unit,
   type Culture,
 } from '../data/schemas.ts';
+import { characterRulesFrom } from '../characters/rules.ts';
 import { armyRulesFrom, economyRulesFrom, type EconomyRules } from '../economy/rules.ts';
 import { battleRulesFrom } from '../battle/resolver.ts';
 import { siegeRulesFrom } from '../military/combat.ts';
@@ -240,6 +241,21 @@ export function testMap(): WorldMap {
 
 let cachedMap: WorldMap | null = null;
 
+const testNames = [
+  {
+    culture: 'latin_west',
+    male: ['Odo', 'Hugh', 'Robert', 'Henry', 'Otto'],
+    female: ['Emma', 'Agnes', 'Bertha', 'Judith', 'Matilda'],
+    provenance: est,
+  },
+  {
+    culture: 'arab_andalusi',
+    male: ['Ali', 'Hasan', 'Yusuf', 'Ziri', 'Umar'],
+    female: ['Fatima', 'Aisha', 'Zaynab', 'Asma', 'Subh'],
+    provenance: est,
+  },
+];
+
 export function testWorld(withRules: EconomyRules = rules): World {
   return buildWorld({
     rules: withRules,
@@ -271,6 +287,8 @@ export function testWorld(withRules: EconomyRules = rules): World {
     siege: siegeRulesFrom(balance),
     war: warRulesFrom(balance),
     independent: { spawnChanceBp: 0, maxPerRegion: 1 },
+    names: testNames,
+    characterRules: characterRulesFrom(balance),
   });
 }
 
