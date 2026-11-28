@@ -46,6 +46,10 @@ export const DisbandUnitSchema = z
 export const DeclareWarSchema = z
   .object({ type: z.literal('DeclareWar'), factionId: Id, target: Id })
   .strict();
+/** Simplified sea transport (Phase 3): sail from an own port to another port along a sea lane. */
+export const SailArmySchema = z
+  .object({ type: z.literal('SailArmy'), factionId: Id, armyId: Id, toSettlement: Id })
+  .strict();
 
 export const ARMY_COMMAND_SCHEMAS = [
   FormArmySchema,
@@ -53,13 +57,15 @@ export const ARMY_COMMAND_SCHEMAS = [
   GarrisonArmySchema,
   DisbandUnitSchema,
   DeclareWarSchema,
+  SailArmySchema,
 ] as const;
 export type ArmyCommand =
   | z.infer<typeof FormArmySchema>
   | z.infer<typeof MoveArmySchema>
   | z.infer<typeof GarrisonArmySchema>
   | z.infer<typeof DisbandUnitSchema>
-  | z.infer<typeof DeclareWarSchema>;
+  | z.infer<typeof DeclareWarSchema>
+  | z.infer<typeof SailArmySchema>;
 
 export function warKey(a: string, b: string): string {
   return a < b ? `${a}|${b}` : `${b}|${a}`;
@@ -138,6 +144,24 @@ export function validateArmyCommand(
     }
     case 'DisbandUnit':
       return cmd.index < army.units.length ? null : 'no such unit';
+    case 'SailArmy': {
+      const from = settlementAtTile(world, army.tile);
+      if (!from || state.settlements[from]!.owner !== cmd.factionId)
+        return 'the army must be in one of your ports';
+      if (!world.settlements[from]?.isPort) return 'that settlement has no port';
+      if (army.movement < movementOf(world, army.units))
+        return 'sailing takes the whole turn: the army has already moved';
+      const lane = (world.seaLanes[from] ?? []).find((l) => l.to === cmd.toSettlement);
+      if (!lane) return 'no sea lane to that port';
+      if (lane.tiles > world.sailTilesPerTurn) return 'too far to sail in one turn';
+      const dest = state.settlements[cmd.toSettlement];
+      if (!dest) return 'unknown destination';
+      if (dest.owner !== cmd.factionId && !isHostile(state, cmd.factionId, dest.owner))
+        return 'you cannot land at a neutral port';
+      return landingTile(world, state, cmd.factionId, cmd.toSettlement) === null
+        ? 'no free place to land'
+        : null;
+    }
     case 'MoveArmy': {
       if (army.movement <= 0) return 'no movement left this turn';
       let prev = army.tile;
@@ -261,8 +285,39 @@ export function moveArmy(
   };
 }
 
+/** Where a sailing army comes ashore: inside an own port, or on a free land tile next to an enemy one. */
+export function landingTile(
+  world: World,
+  state: GameState,
+  faction: string,
+  port: string,
+): number | null {
+  const tile = world.settlementTile[port];
+  if (tile === undefined) return null;
+  const { armyAt } = occupancy(world, state);
+  if (state.settlements[port]!.owner === faction) return armyAt.has(tile) ? null : tile;
+  const map = world.map!;
+  const c = tile % map.cols;
+  const r = Math.floor(tile / map.cols);
+  for (let dr = -1; dr <= 1; dr++) {
+    for (let dc = -1; dc <= 1; dc++) {
+      if ((dr === 0 && dc === 0) || r + dr < 0 || r + dr >= map.rows) continue;
+      const t = (r + dr) * map.cols + ((((c + dc) % map.cols) + map.cols) % map.cols);
+      if (armyAt.has(t) || settlementAtTile(world, t)) continue;
+      if (stepCost(world, { north: -1, south: -1 }, c, r, dc, dr) === IMPASSABLE) continue;
+      return t;
+    }
+  }
+  return null;
+}
+
 export function applyArmyCommand(world: World, state: GameState, cmd: ArmyCommand): GameState {
   switch (cmd.type) {
+    case 'SailArmy': {
+      const army = state.armies[cmd.armyId]!;
+      const tile = landingTile(world, state, cmd.factionId, cmd.toSettlement)!;
+      return { ...state, armies: { ...state.armies, [army.id]: { ...army, tile, movement: 0 } } };
+    }
     case 'DeclareWar':
       return startWar(state, cmd.factionId, cmd.target);
     case 'FormArmy': {

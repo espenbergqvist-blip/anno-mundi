@@ -131,6 +131,7 @@ export function buildGameWorld(map: WorldMap | null = null): World {
     army: armyRulesFrom(balance),
     battle: battleRulesFrom(balance),
     siege: siegeRulesFrom(balance),
+    sailTilesPerTurn: balanceNumber('army.sailTilesPerTurn'),
     war: warRulesFrom(balance),
     independent: {
       spawnChanceBp: balanceNumber('independent.spawnChanceBp'),

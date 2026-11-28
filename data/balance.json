@@ -353,6 +353,7 @@
     "value": 1,
     "why": "Independent bands per region (brief §5.5: capped per region)."
   },
+  "army.sailTilesPerTurn": { "value": 120, "why": "An army can sail from one of its ports to another port up to this sea-route length in one turn (about 3,300 km at 0.25° tiles). Simplified Phase 3 sea transport; ship units, blockades and naval battles are deferred." },
   "calendar.endYear": { "value": 1500, "why": "Campaign ends in 1500 CE (brief §1–2)." },
   "map.landCoveragePct": {
     "value": 35,

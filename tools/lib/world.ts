@@ -68,6 +68,7 @@ export function loadWorld(scenarioId = 'regional_slice'): { world: World; data: 
     army: armyRulesFrom(data.balance),
     battle: battleRulesFrom(data.balance),
     siege: siegeRulesFrom(data.balance),
+    sailTilesPerTurn: data.balance['army.sailTilesPerTurn']!.value as number,
     war: warRulesFrom(data.balance),
     independent: {
       spawnChanceBp: data.balance['independent.spawnChanceBp']!.value as number,

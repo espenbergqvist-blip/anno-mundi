@@ -67,6 +67,9 @@ export interface World {
   siege: SiegeRules;
   war: WarRules;
   independent: { spawnChanceBp: number; maxPerRegion: number };
+  /** All sea lanes from each port (both directions), sorted by length then id. */
+  seaLanes: Readonly<Record<string, readonly { to: string; tiles: number }[]>>;
+  sailTilesPerTurn: number;
 }
 
 export interface ArmyRules {
@@ -100,6 +103,7 @@ export interface WorldInput {
   siege?: SiegeRules;
   war?: WarRules;
   independent?: { spawnChanceBp: number; maxPerRegion: number };
+  sailTilesPerTurn?: number;
 }
 
 /** Defaults matching balance.json, for worlds built without battle or siege rules (economy-only tests). */
@@ -237,5 +241,17 @@ export function buildWorld(input: WorldInput): World {
     siege: input.siege ?? DEFAULT_SIEGE_RULES,
     war: input.war ?? { peaceMinYears: 2, wearinessYears: 8, losingLossPct: 130 },
     independent: input.independent ?? { spawnChanceBp: 300, maxPerRegion: 1 },
+    seaLanes: (() => {
+      const out: Record<string, { to: string; tiles: number }[]> = {};
+      for (const [a, b, tiles] of input.seaLanes) {
+        if (!links[a] || !links[b]) continue;
+        (out[a] ??= []).push({ to: b, tiles });
+        (out[b] ??= []).push({ to: a, tiles });
+      }
+      for (const id of sortedIds(out))
+        out[id]!.sort((x, y) => x.tiles - y.tiles || compareIds(x.to, y.to));
+      return out;
+    })(),
+    sailTilesPerTurn: input.sailTilesPerTurn ?? 120,
   };
 }

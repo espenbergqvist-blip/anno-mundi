@@ -248,3 +248,43 @@ describe('upkeep and attrition at the end of turn', () => {
     expect(r.state.armies['home']!.units[0]!.men).toBe(150);
   });
 });
+
+describe('sea transport (simplified Phase 3 fleets)', () => {
+  it('an army in an own port sails to a hostile port and lands beside it; neutral ports and moved armies cannot', () => {
+    let s = testGame(world);
+    s = {
+      ...s,
+      armies: {
+        fleet: {
+          id: 'fleet',
+          owner: 'alpha',
+          tile: T(100),
+          units: [{ unit: 'lw_levy', men: 150, exp: 0 }],
+          captain: { command: 1 },
+          movement: 1200,
+        },
+      },
+    };
+    const peace = applyCommands(world, s, [
+      { type: 'SailArmy', factionId: 'alpha', armyId: 'fleet', toSettlement: 'dd' },
+    ]);
+    expect(peace.events[0]).toMatchObject({
+      type: 'CommandRejected',
+      reason: 'you cannot land at a neutral port',
+    });
+    const war = { ...s, wars: ['alpha|beta'] };
+    const moved = applyCommands(
+      world,
+      { ...war, armies: { fleet: { ...war.armies['fleet']!, movement: 600 } } },
+      [{ type: 'SailArmy', factionId: 'alpha', armyId: 'fleet', toSettlement: 'dd' }],
+    );
+    expect(moved.events[0]).toMatchObject({ type: 'CommandRejected' });
+    const sailed = applyCommands(world, war, [
+      { type: 'SailArmy', factionId: 'alpha', armyId: 'fleet', toSettlement: 'dd' },
+    ]).state;
+    const tile = sailed.armies['fleet']!.tile;
+    expect(tile).not.toBe(T(100));
+    expect(Math.abs((tile % MAP_COLS) - 130)).toBeLessThanOrEqual(1);
+    expect(sailed.armies['fleet']!.movement).toBe(0);
+  });
+});

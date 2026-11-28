@@ -313,7 +313,20 @@ export function decideMilitary(
         break;
       }
       const path = findPath(world, s, faction, army.tile, tile, settings.pathNodes);
-      if (!path) continue;
+      if (!path) {
+        // No land route: sail from the port the army stands in to the target port, if one is in range.
+        const here = sortedIds(world.settlementTile).find(
+          (x) => world.settlementTile[x] === army.tile,
+        );
+        if (here && s.settlements[here]!.owner === faction && world.settlements[t]?.isPort) {
+          const lane = (world.seaLanes[here] ?? []).find(
+            (l) => l.to === t && l.tiles <= world.sailTilesPerTurn,
+          );
+          if (lane && issue({ type: 'SailArmy', factionId: faction, armyId: aid, toSettlement: t }))
+            break;
+        }
+        continue;
+      }
       // Walk up to the tile next to the target (the move stops on contact anyway).
       const steps = path.tiles.slice(0, -1);
       if (steps.length > 0)

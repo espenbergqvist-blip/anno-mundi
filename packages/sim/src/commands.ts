@@ -93,6 +93,7 @@ export function isCombatCommand(cmd: Command): cmd is CombatCommand {
 }
 
 const ARMY_TYPES: ReadonlySet<string> = new Set([
+  'SailArmy',
   'FormArmy',
   'MoveArmy',
   'GarrisonArmy',
