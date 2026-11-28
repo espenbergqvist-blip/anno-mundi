@@ -40,21 +40,26 @@ describe('snow tiers', () => {
 
   it('uses absolute latitude, so the southern hemisphere mirrors the northern', () => {
     expect(snowTier(k('Cfb'), 'plains', rowAt(-46))).toBe(2); // southern New Zealand
-    expect(snowTier(k('Cfb'), 'mountains', rowAt(-44))).toBe(0);
+    expect(snowTier(k('Cfb'), 'mountains', rowAt(-47))).toBe(0);
     expect(isNorthernRow(rowAt(10))).toBe(true);
     expect(isNorthernRow(rowAt(-10))).toBe(false);
   });
 
   it('hills and cold steppe step down with latitude', () => {
-    expect(snowTier(k('Csa'), 'hills', rowAt(50))).toBe(1);
-    expect(snowTier(k('Csa'), 'hills', rowAt(41))).toBe(2);
-    expect(snowTier(k('Csa'), 'hills', rowAt(36))).toBe(3);
+    expect(snowTier(k('Csa'), 'hills', rowAt(51))).toBe(1);
+    expect(snowTier(k('Csa'), 'hills', rowAt(46))).toBe(2);
+    expect(snowTier(k('Csa'), 'hills', rowAt(40))).toBe(3);
     expect(snowTier(k('BSk'), 'steppe', rowAt(48))).toBe(1);
-    expect(snowTier(k('BSk'), 'steppe', rowAt(40))).toBe(2);
+    expect(snowTier(k('BSk'), 'steppe', rowAt(41))).toBe(3); // Anatolian plateau: harsh winters only
     expect(snowTier(k('BSk'), 'steppe', rowAt(30))).toBe(NO_SNOW);
-    expect(snowTier(k('Csa'), 'mountains', rowAt(46))).toBe(0); // Alps
-    expect(snowTier(k('Csa'), 'mountains', rowAt(38))).toBe(1); // Anatolia, Iberia
-    expect(snowTier(k('Csa'), 'mountains', rowAt(30))).toBe(2);
+    expect(snowTier(k('Csa'), 'mountains', rowAt(47))).toBe(0); // Alps
+    expect(snowTier(k('Csa'), 'mountains', rowAt(43))).toBe(2); // northern Apennines, Pyrenees
+    expect(snowTier(k('Csa'), 'mountains', rowAt(38))).toBe(3); // Anatolia, southern Iberia
+    expect(snowTier(k('Csa'), 'mountains', rowAt(30))).toBe(NO_SNOW);
+    expect(snowTier(k('Csa'), 'plains', rowAt(43))).toBe(3);
+    expect(snowTier(k('Csb'), 'plains', rowAt(40))).toBe(NO_SNOW); // central Iberia lowland
+    expect(snowTier(k('Dsa'), 'steppe', rowAt(39))).toBe(2);
+    expect(snowTier(k('Dsb'), 'steppe', rowAt(40))).toBe(1); // eastern Anatolia
     expect(snowTier(k('Aw'), 'mountains', rowAt(10))).toBe(NO_SNOW);
   });
 });

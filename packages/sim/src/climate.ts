@@ -55,22 +55,26 @@ export function snowTier(climate: number, terrainKey: string, row: number): numb
   const code = KOPPEN_CODES[climate] ?? '';
   if (terrainKey === 'ice' || terrainKey === 'high_mountains' || code.startsWith('E')) return 0;
   // Cold continental climates: Scandinavia, Russia, Canada and similar.
-  if (/^D.[bcd]$/.test(code)) return 0;
+  if (/^D[fw][bcd]$/.test(code) || code === 'Dsc' || code === 'Dsd') return 0;
   if (terrainKey === 'mountains') {
-    // The map's mountain class covers much rugged Mediterranean country, so
-    // only the northern ranges (Alps, Caucasus, Carpathians) are white every winter.
-    if (lat4 >= 42 * 4) return 0;
-    if (lat4 >= 35 * 4) return 1;
-    return lat4 >= 28 * 4 ? 2 : NO_SNOW;
+    // The map's mountain class covers much rugged Mediterranean country, so only
+    // the Alps and ranges further north are white every winter; southern ranges
+    // need a cold or harsh winter.
+    if (lat4 >= 46 * 4) return 0;
+    if (lat4 >= 42 * 4) return 2;
+    return lat4 >= 36 * 4 ? 3 : NO_SNOW;
   }
-  if (/^D.a$/.test(code) || code === 'Cfc') return 1;
+  if (/^D[fw]a$/.test(code) || code === 'Dsb' || code === 'Cfc') return 1;
+  if (code === 'Dsa') return 2;
   if (terrainKey === 'hills') {
-    if (lat4 >= 48 * 4) return 1;
-    if (lat4 >= 40 * 4) return 2;
-    if (lat4 >= 34 * 4) return 3;
+    if (lat4 >= 50 * 4) return 1;
+    if (lat4 >= 44 * 4) return 2;
+    if (lat4 >= 38 * 4) return 3;
   }
-  if (code === 'BSk' || code === 'BWk') return lat4 >= 45 * 4 ? 1 : lat4 >= 38 * 4 ? 2 : NO_SNOW;
-  // Temperate climates: Britain, northern France, Japan, the northern USA in cold or harsh winters.
+  if (code === 'BSk' || code === 'BWk') return lat4 >= 45 * 4 ? 1 : lat4 >= 40 * 4 ? 3 : NO_SNOW;
+  // Mediterranean (dry-summer) climates: snow only in harsh winters, and only in the north.
+  if (code.startsWith('Cs')) return lat4 >= 42 * 4 ? 3 : NO_SNOW;
+  // Other temperate climates: Britain, northern France, Japan, the northern USA in cold or harsh winters.
   if (code.startsWith('C')) return lat4 >= 45 * 4 ? 2 : lat4 >= 35 * 4 ? 3 : NO_SNOW;
   return NO_SNOW;
 }
