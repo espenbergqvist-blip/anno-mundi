@@ -18,6 +18,8 @@ export interface AiSettings {
   orderRaiseTaxAboveBp: number;
   orderRecruitBelowBp: number;
   buildQueueTarget: number;
+  /** At war: [buildings, military, reserve] shares (brief §5.15). */
+  spendingWarBp: readonly number[];
 }
 
 /** Which priority slot a chain belongs to ('worship' for any place-of-worship chain, 'unique' for unique buildings). */
@@ -45,7 +47,10 @@ export function decideEconomy(
   const fs = state.factions[factionId];
   if (!faction || !fs) return [];
   const commands: Command[] = [];
-  const [buildShare = 6500, militaryShare = 2500] = settings.spendingPeaceBp;
+  const atWar = state.wars.some((w) => w.split('|').includes(factionId));
+  const [buildShare = 6500, militaryShare = 2500] = atWar
+    ? settings.spendingWarBp
+    : settings.spendingPeaceBp;
   let buildMoney = Math.max(0, Math.trunc((fs.treasury * buildShare) / 10000));
   let militaryMoney = Math.max(0, Math.trunc((fs.treasury * militaryShare) / 10000));
   const priority = BUILD_PRIORITY[faction.personality];

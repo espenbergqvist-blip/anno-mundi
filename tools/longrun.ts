@@ -5,7 +5,7 @@
  */
 import { mkdirSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { aiSettingsFrom, playTurn } from '@anno/ai';
+import { aiSettingsFrom, militarySettingsFrom, playTurn } from '@anno/ai';
 import { hashState, newGame, sortedIds, type GameState } from '@anno/sim';
 import { loadWorld } from './lib/world.ts';
 
@@ -21,6 +21,7 @@ const outDir = arg('out', 'longrun-report');
 const { world, data } = loadWorld();
 const scenario = data.scenarios.find((s) => s.id === 'regional_slice')!;
 const settings = aiSettingsFrom(data.balance);
+const military = militarySettingsFrom(data.balance);
 const winter = data.balance['climate.winterSeverityBp']!.value as number[];
 
 interface SeedResult {
@@ -33,6 +34,10 @@ interface SeedResult {
   bankruptcies: number;
   buildingsCompleted: number;
   tierUps: number;
+  battles: number;
+  captures: number;
+  firstCaptureTurn: number | null;
+  wars: number;
   settlementsHeld: Record<string, number>;
   treasuries: Record<string, number>;
   invariantFailures: string[];
@@ -75,13 +80,24 @@ for (let seed = seedStart; seed < seedStart + seeds; seed++) {
     bankruptcies: 0,
     buildingsCompleted: 0,
     tierUps: 0,
+    battles: 0,
+    captures: 0,
+    firstCaptureTurn: null,
+    wars: 0,
     settlementsHeld: {},
     treasuries: {},
     invariantFailures: [],
   };
   for (let t = 0; t < turns; t++) {
     const t0 = performance.now();
-    const res = playTurn(world, s, [{ type: 'EndTurn', playerId: 'p1' }], settings);
+    const res = playTurn(
+      world,
+      s,
+      [{ type: 'EndTurn', playerId: 'p1' }],
+      settings,
+      undefined,
+      military,
+    );
     r.worstTurnMs = Math.max(r.worstTurnMs, performance.now() - t0);
     for (const e of res.events) {
       if (e.type === 'Revolt') r.revolts++;
@@ -89,6 +105,12 @@ for (let seed = seedStart; seed < seedStart + seeds; seed++) {
       else if (e.type === 'Bankruptcy') r.bankruptcies++;
       else if (e.type === 'BuildingCompleted') r.buildingsCompleted++;
       else if (e.type === 'TierUp') r.tierUps++;
+      else if (e.type === 'Battle') r.battles++;
+      else if (e.type === 'WarDeclared') r.wars++;
+      else if (e.type === 'SettlementCaptured') {
+        r.captures++;
+        if (r.firstCaptureTurn === null) r.firstCaptureTurn = t + 1;
+      }
     }
     s = res.state;
     if (t % 25 === 24) r.invariantFailures.push(...invariants(s).map((m) => `turn ${t + 1}: ${m}`));
@@ -101,7 +123,7 @@ for (let seed = seedStart; seed < seedStart + seeds; seed++) {
   r.worstTurnMs = Math.round(r.worstTurnMs);
   results.push(r);
   console.log(
-    `seed ${seed}: ${turns} turns, worst turn ${r.worstTurnMs} ms, revolts ${r.revolts}, riots ${r.riots}, invariant failures ${r.invariantFailures.length}`,
+    `seed ${seed}: ${turns} turns, worst turn ${r.worstTurnMs} ms, wars ${r.wars}, battles ${r.battles}, captures ${r.captures} (first turn ${r.firstCaptureTurn ?? '—'}), riots ${r.riots}, revolts ${r.revolts}, invariant failures ${r.invariantFailures.length}`,
   );
 }
 
@@ -111,11 +133,11 @@ writeFileSync(join(outDir, `${tag}.json`), JSON.stringify(results, null, 2) + '\
 const md = [
   `# Long-run report (${tag}, ${turns} turns each, regional slice, all AI)`,
   '',
-  '| Seed | Worst turn (ms) | Buildings | Tier-ups | Riots | Revolts | Bankruptcies | Invariant failures | Final hash |',
-  '|---|---|---|---|---|---|---|---|---|',
+  '| Seed | Worst turn (ms) | Buildings | Tier-ups | Riots | Revolts | Wars | Battles | Captures | First capture (turn) | Invariant failures | Final hash |',
+  '|---|---|---|---|---|---|---|---|---|---|---|---|',
   ...results.map(
     (r) =>
-      `| ${r.seed} | ${r.worstTurnMs} | ${r.buildingsCompleted} | ${r.tierUps} | ${r.riots} | ${r.revolts} | ${r.bankruptcies} | ${r.invariantFailures.length} | \`${r.finalHash}\` |`,
+      `| ${r.seed} | ${r.worstTurnMs} | ${r.buildingsCompleted} | ${r.tierUps} | ${r.riots} | ${r.revolts} | ${r.wars} | ${r.battles} | ${r.captures} | ${r.firstCaptureTurn ?? '—'} | ${r.invariantFailures.length} | \`${r.finalHash}\` |`,
   ),
   '',
 ].join('\n');

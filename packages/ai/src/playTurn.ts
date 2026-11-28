@@ -9,6 +9,7 @@ import {
 } from '@anno/sim';
 import { Budget } from './budget.ts';
 import { decideEconomy, type AiSettings } from './economyAi.ts';
+import { decideMilitary, type MilitarySettings } from './militaryAi.ts';
 
 export interface PlayTurnResult {
   state: GameState;
@@ -30,6 +31,7 @@ export function playTurn(
   playerCommands: readonly Command[],
   settings: AiSettings,
   onWork?: () => void,
+  military?: MilitarySettings,
 ): PlayTurnResult {
   const nonEnd = playerCommands.filter((c) => c.type !== 'EndTurn');
   const log: Command[] = [...nonEnd];
@@ -40,11 +42,20 @@ export function playTurn(
   const aiWork: Record<string, number> = {};
   for (const f of sortedIds(s.factions)) {
     if (humans.has(f)) continue;
+    if (f === 'independent') continue;
     const budget = new Budget(settings.targetsCap, onWork);
     const cmds = decideEconomy(world, s, f, settings, budget);
-    aiWork[f] = budget.spent;
     s = applyCommands(world, s, cmds).state;
     log.push(...cmds);
+    let work = budget.spent;
+    if (military && world.map) {
+      const resolves = new Budget(military.aiResolves * 8, onWork);
+      const mcmds = decideMilitary(world, s, f, military, { targets: budget, resolves });
+      s = applyCommands(world, s, mcmds).state;
+      log.push(...mcmds);
+      work = budget.spent + resolves.spent;
+    }
+    aiWork[f] = work;
   }
   for (const p of state.players) log.push({ type: 'EndTurn', playerId: p.id });
   const result = processTurn(world, state, log, state.rng);
