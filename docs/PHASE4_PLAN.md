@@ -31,9 +31,9 @@ Five kinds of agents are recruited from buildings, cost upkeep, are capped by th
 5. **Clerics** shift religion shares with the existing faith data. Religious authorities, standing and Sanctioned War stay in Phase 5.
 6. **Fleets** remain simplified (Phase 6b).
 
-## Questions for the owner
-1. **Fog of war?** Spies only matter if some things are hidden. Proposal: you see the land near your own cities, armies and agents. Elsewhere you see the map and who owned it when you last looked, but not enemy armies. This changes the feel of the game: today you see everything.
-2. **Rulers on screen:** a family-tree window opened from the top bar (with the ruler's portrait as a coloured initial, no artwork), plus a character card wherever a character appears (army panel, city panel). OK, or do you want something else?
+## Owner decisions (28 November 2026)
+1. **Fog of war: yes.** You see the land near your own cities, armies and agents. Elsewhere you see the terrain and last-known owners, but not enemy armies. Milestone 4f is in scope.
+2. **Family view: a family-tree window plus character cards,** as proposed (coloured initials, no artwork).
 
 ## Task list (milestones; each ends with tests green and a commit)
 - **4a Character core:**
@@ -62,7 +62,7 @@ Five kinds of agents are recruited from buildings, cost upkeep, are capped by th
   - the 5 types with their actions; formulas in `balance.json`, clamped to 5–95%;
   - the success preview uses the same formula as the roll;
   - tests: chances match the formula and the clamp.
-- **4f Fog of war** (if the owner agrees): per-faction visibility and seen-before bitsets; the screen and the AI read only `viewFor(faction)`; spies widen sight.
+- **4f Fog of war** (owner approved): per-faction visibility and seen-before bitsets; the screen and the AI read only `viewFor(faction)`; spies widen sight.
 - **4g Computer players:** AI families (marriages, designation), governors and generals assigned, agents recruited and used within work-unit budgets.
 - **4h Screens:**
   - family tree (3+ generations), character card, agent panel, agent action dialog with chances;

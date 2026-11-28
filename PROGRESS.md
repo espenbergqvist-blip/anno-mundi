@@ -109,6 +109,8 @@
 | 2026-11-28 | Fleets simplified to port-to-port sailing along sea lanes | Ship units, blockades and naval battles not needed for the conquest loop; owner to decide on a Phase 3b |
 | 2026-11-28 | Right-click orders the selected army | Left-click stays select; common in strategy games |
 | 2026-11-28 | Save format 4 (armies, wars, sieges, conquest, sack memory) | Migration from 3 plus fixture test |
+| 2026-11-28 | Phase 4: fog of war added (owner) | Spies need hidden information; architecture §9 already planned it |
+| 2026-11-28 | Phase 4: family-tree window plus character cards (owner) | Owner chose the recommended view |
 
 ## Balance changes log
 | Date | Key | Old | New | Reason |
