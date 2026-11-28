@@ -1,0 +1,127 @@
+/**
+ * npm run longrun -- --seeds 20 [--turns 200] [--seed-start 1] [--out longrun-report]
+ * Plays all-AI games on the regional slice and writes a JSON + Markdown report
+ * (brief §10.2). Each seed is independent, so CI runs one seed per job.
+ */
+import { mkdirSync, writeFileSync } from 'node:fs';
+import { join } from 'node:path';
+import { aiSettingsFrom, playTurn } from '@anno/ai';
+import { hashState, newGame, sortedIds, type GameState } from '@anno/sim';
+import { loadWorld } from './lib/world.ts';
+
+const arg = (name: string, fallback: number | string) => {
+  const i = process.argv.indexOf(`--${name}`);
+  return i > 0 ? process.argv[i + 1]! : String(fallback);
+};
+const seeds = Number(arg('seeds', 5));
+const turns = Number(arg('turns', 200));
+const seedStart = Number(arg('seed-start', 1));
+const outDir = arg('out', 'longrun-report');
+
+const { world, data } = loadWorld();
+const scenario = data.scenarios.find((s) => s.id === 'regional_slice')!;
+const settings = aiSettingsFrom(data.balance);
+const winter = data.balance['climate.winterSeverityBp']!.value as number[];
+
+interface SeedResult {
+  seed: number;
+  turns: number;
+  finalHash: string;
+  worstTurnMs: number;
+  revolts: number;
+  riots: number;
+  bankruptcies: number;
+  buildingsCompleted: number;
+  tierUps: number;
+  settlementsHeld: Record<string, number>;
+  treasuries: Record<string, number>;
+  invariantFailures: string[];
+}
+
+function invariants(s: GameState): string[] {
+  const out: string[] = [];
+  for (const id of sortedIds(s.settlements)) {
+    const st = s.settlements[id]!;
+    if (!(st.population > 0) || !Number.isSafeInteger(st.population))
+      out.push(`${id}: population ${st.population}`);
+    const sum = sortedIds(st.religion).reduce((a, r) => a + st.religion[r]!, 0);
+    if (sum !== 10000) out.push(`${id}: religion sums to ${sum}`);
+    if (st.owner !== 'independent' && !s.factions[st.owner])
+      out.push(`${id}: owner ${st.owner} has no faction state`);
+  }
+  for (const f of sortedIds(s.factions))
+    if (!Number.isSafeInteger(s.factions[f]!.treasury)) out.push(`${f}: treasury not an integer`);
+  return out;
+}
+
+const results: SeedResult[] = [];
+for (let seed = seedStart; seed < seedStart + seeds; seed++) {
+  let s = newGame(world, {
+    scenarioId: scenario.id,
+    seed,
+    pacing: 2,
+    startYear: 1000,
+    winterSeverityBp: winter,
+    players: [{ id: 'p1', factionId: null }],
+    startingTreasury: scenario.startingTreasury,
+  });
+  const r: SeedResult = {
+    seed,
+    turns,
+    finalHash: '',
+    worstTurnMs: 0,
+    revolts: 0,
+    riots: 0,
+    bankruptcies: 0,
+    buildingsCompleted: 0,
+    tierUps: 0,
+    settlementsHeld: {},
+    treasuries: {},
+    invariantFailures: [],
+  };
+  for (let t = 0; t < turns; t++) {
+    const t0 = performance.now();
+    const res = playTurn(world, s, [{ type: 'EndTurn', playerId: 'p1' }], settings);
+    r.worstTurnMs = Math.max(r.worstTurnMs, performance.now() - t0);
+    for (const e of res.events) {
+      if (e.type === 'Revolt') r.revolts++;
+      else if (e.type === 'Riot') r.riots++;
+      else if (e.type === 'Bankruptcy') r.bankruptcies++;
+      else if (e.type === 'BuildingCompleted') r.buildingsCompleted++;
+      else if (e.type === 'TierUp') r.tierUps++;
+    }
+    s = res.state;
+    if (t % 25 === 24) r.invariantFailures.push(...invariants(s).map((m) => `turn ${t + 1}: ${m}`));
+  }
+  r.finalHash = hashState(s);
+  for (const id of sortedIds(s.settlements))
+    r.settlementsHeld[s.settlements[id]!.owner] =
+      (r.settlementsHeld[s.settlements[id]!.owner] ?? 0) + 1;
+  for (const f of sortedIds(s.factions)) r.treasuries[f] = s.factions[f]!.treasury;
+  r.worstTurnMs = Math.round(r.worstTurnMs);
+  results.push(r);
+  console.log(
+    `seed ${seed}: ${turns} turns, worst turn ${r.worstTurnMs} ms, revolts ${r.revolts}, riots ${r.riots}, invariant failures ${r.invariantFailures.length}`,
+  );
+}
+
+mkdirSync(outDir, { recursive: true });
+const tag = `seeds-${seedStart}-${seedStart + seeds - 1}`;
+writeFileSync(join(outDir, `${tag}.json`), JSON.stringify(results, null, 2) + '\n');
+const md = [
+  `# Long-run report (${tag}, ${turns} turns each, regional slice, all AI)`,
+  '',
+  '| Seed | Worst turn (ms) | Buildings | Tier-ups | Riots | Revolts | Bankruptcies | Invariant failures | Final hash |',
+  '|---|---|---|---|---|---|---|---|---|',
+  ...results.map(
+    (r) =>
+      `| ${r.seed} | ${r.worstTurnMs} | ${r.buildingsCompleted} | ${r.tierUps} | ${r.riots} | ${r.revolts} | ${r.bankruptcies} | ${r.invariantFailures.length} | \`${r.finalHash}\` |`,
+  ),
+  '',
+].join('\n');
+writeFileSync(join(outDir, `${tag}.md`), md);
+const failed = results.some((r) => r.invariantFailures.length > 0);
+if (failed) {
+  console.error('Invariant failures found; see the report.');
+  process.exit(1);
+}

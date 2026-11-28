@@ -1,20 +1,152 @@
 import { z } from 'zod';
+import { checkBuild, checkRecruit } from './economy/eligibility.ts';
+import type { World } from './economy/world.ts';
 import type { GameState } from './state.ts';
 
-export const EndTurnSchema = z.object({
-  type: z.literal('EndTurn'),
-  playerId: z.string().min(1),
-});
+const Id = z.string().min(1);
 
-export const CommandSchema = z.discriminatedUnion('type', [EndTurnSchema]);
+export const EndTurnSchema = z.object({ type: z.literal('EndTurn'), playerId: Id }).strict();
+export const SetTaxRateSchema = z
+  .object({
+    type: z.literal('SetTaxRate'),
+    factionId: Id,
+    settlementId: Id,
+    rate: z.union([z.literal(0), z.literal(1), z.literal(2), z.literal(3)]),
+  })
+  .strict();
+export const QueueBuildingSchema = z
+  .object({ type: z.literal('QueueBuilding'), factionId: Id, settlementId: Id, chain: Id })
+  .strict();
+export const CancelBuildingSchema = z
+  .object({
+    type: z.literal('CancelBuilding'),
+    factionId: Id,
+    settlementId: Id,
+    index: z.number().int().min(0),
+  })
+  .strict();
+export const RecruitUnitSchema = z
+  .object({ type: z.literal('RecruitUnit'), factionId: Id, settlementId: Id, unit: Id })
+  .strict();
+export const CancelRecruitSchema = z
+  .object({
+    type: z.literal('CancelRecruit'),
+    factionId: Id,
+    settlementId: Id,
+    index: z.number().int().min(0),
+  })
+  .strict();
+
+export const CommandSchema = z.discriminatedUnion('type', [
+  EndTurnSchema,
+  SetTaxRateSchema,
+  QueueBuildingSchema,
+  CancelBuildingSchema,
+  RecruitUnitSchema,
+  CancelRecruitSchema,
+]);
 export type Command = z.infer<typeof CommandSchema>;
 
 /** Returns null when legal, otherwise a reason. */
-export function validateCommand(state: GameState, cmd: Command): string | null {
+export function validateCommand(world: World, state: GameState, cmd: Command): string | null {
+  if (cmd.type === 'EndTurn') {
+    return state.players.some((p) => p.id === cmd.playerId)
+      ? null
+      : `unknown player ${cmd.playerId}`;
+  }
+  const st = state.settlements[cmd.settlementId];
+  if (!st) return `unknown settlement ${cmd.settlementId}`;
+  if (st.owner !== cmd.factionId) return `${cmd.factionId} does not hold ${cmd.settlementId}`;
+  const faction = state.factions[cmd.factionId];
+  if (!faction) return `unknown faction ${cmd.factionId}`;
   switch (cmd.type) {
-    case 'EndTurn':
-      return state.players.some((p) => p.id === cmd.playerId)
-        ? null
-        : `unknown player ${cmd.playerId}`;
+    case 'SetTaxRate':
+      return null;
+    case 'QueueBuilding': {
+      const check = checkBuild(world, st, cmd.settlementId, cmd.chain, state.meta.pacing);
+      if (!check.ok) return check.reason;
+      return faction.treasury >= check.cost ? null : 'not enough coin';
+    }
+    case 'CancelBuilding':
+      return cmd.index < st.buildQueue.length ? null : 'no such queued building';
+    case 'RecruitUnit': {
+      const check = checkRecruit(world, st, cmd.unit);
+      if (!check.ok) return check.reason;
+      return faction.treasury >= check.unit.cost ? null : 'not enough coin';
+    }
+    case 'CancelRecruit':
+      return cmd.index < st.recruitQueue.length ? null : 'no such queued unit';
+  }
+}
+
+/**
+ * Applies one already-validated non-EndTurn command, returning a new state.
+ * Coin is paid when an item is queued and refunded in full when cancelled.
+ */
+export function applyCommand(
+  world: World,
+  state: GameState,
+  cmd: Exclude<Command, { type: 'EndTurn' }>,
+): GameState {
+  const st = state.settlements[cmd.settlementId]!;
+  const faction = state.factions[cmd.factionId]!;
+  const withChanges = (settlement: typeof st, treasuryDelta: number): GameState => ({
+    ...state,
+    settlements: { ...state.settlements, [cmd.settlementId]: settlement },
+    factions: {
+      ...state.factions,
+      [cmd.factionId]: { ...faction, treasury: faction.treasury + treasuryDelta },
+    },
+  });
+  switch (cmd.type) {
+    case 'SetTaxRate':
+      return withChanges({ ...st, taxRate: cmd.rate }, 0);
+    case 'QueueBuilding': {
+      const check = checkBuild(world, st, cmd.settlementId, cmd.chain, state.meta.pacing);
+      if (!check.ok) throw new Error(check.reason);
+      return withChanges(
+        {
+          ...st,
+          buildQueue: [
+            ...st.buildQueue,
+            { chain: check.chain, level: check.level, turnsLeft: check.turns, cost: check.cost },
+          ],
+        },
+        -check.cost,
+      );
+    }
+    case 'CancelBuilding': {
+      // Cancelling also removes later queued levels of the same chain (they depended on it).
+      const target = st.buildQueue[cmd.index]!;
+      const kept = st.buildQueue.filter(
+        (q, i) =>
+          i < cmd.index || (i > cmd.index && !(q.chain === target.chain && q.level > target.level)),
+      );
+      const removed = st.buildQueue.filter((q) => !kept.includes(q));
+      return withChanges(
+        { ...st, buildQueue: kept },
+        removed.reduce((sum, q) => sum + q.cost, 0),
+      );
+    }
+    case 'RecruitUnit': {
+      const unit = world.units[cmd.unit]!;
+      return withChanges(
+        {
+          ...st,
+          recruitQueue: [
+            ...st.recruitQueue,
+            { unit: unit.id, turnsLeft: unit.turns, cost: unit.cost },
+          ],
+        },
+        -unit.cost,
+      );
+    }
+    case 'CancelRecruit': {
+      const item = st.recruitQueue[cmd.index]!;
+      return withChanges(
+        { ...st, recruitQueue: st.recruitQueue.filter((_, i) => i !== cmd.index) },
+        item.cost,
+      );
+    }
   }
 }

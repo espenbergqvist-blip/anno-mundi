@@ -1,23 +1,23 @@
 import type { Pacing } from './calendar.ts';
 import type { WinterSeverity } from './climate.ts';
+import type { FactionState, SettlementState } from './economy/state.ts';
 import type { RngState } from './rng.ts';
 
+export type { FactionState, SettlementState } from './economy/state.ts';
+
 /** Bump when the GameState shape changes; add a migration in save.ts. */
-export const SAVE_VERSION = 2;
+export const SAVE_VERSION = 3;
 
 export interface PlayerSlot {
   id: string;
-  /** null = observer (Phase 1 has no faction selection yet). */
+  /** null = observer (no faction). */
   factionId: string | null;
-}
-
-export interface SettlementState {
-  owner: string;
 }
 
 export interface GameState {
   meta: {
     saveVersion: number;
+    scenarioId: string;
     seed: number;
     pacing: Pacing;
     startYear: number;
@@ -32,5 +32,6 @@ export interface GameState {
   };
   rng: RngState;
   players: PlayerSlot[];
+  factions: Record<string, FactionState>;
   settlements: Record<string, SettlementState>;
 }

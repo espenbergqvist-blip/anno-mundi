@@ -21,9 +21,11 @@
     "typecheck": "tsc --noEmit -p tsconfig.json",
     "validate-data": "tsx tools/validate.ts",
     "bake-map": "tsx tools/bake-map.ts",
+    "bake-regions": "tsx tools/bake-regions.ts",
     "check-map": "tsx tools/check-map.ts",
     "provenance-report": "tsx tools/provenance-report.ts",
-    "measure-pan": "tsx tools/measure-pan.ts"
+    "measure-pan": "tsx tools/measure-pan.ts",
+    "longrun": "tsx tools/longrun.ts"
   },
   "devDependencies": {
     "@eslint/js": "10.0.1",

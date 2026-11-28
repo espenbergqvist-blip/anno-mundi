@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { t } from './i18n.ts';
 import styles from './ui.module.css';
-import type { SaveSlotView } from './views.ts';
+import type { PlayableFactionView, SaveSlotView } from './views.ts';
 
 function Modal({
   title,
@@ -77,10 +77,11 @@ export interface LoadDialogProps {
   slots: SaveSlotView[];
   onLoad: (slot: string) => void;
   onDelete: (slot: string) => void;
+  onImport: (file: File) => void;
   onCancel: () => void;
 }
 
-export function LoadDialog({ slots, onLoad, onDelete, onCancel }: LoadDialogProps) {
+export function LoadDialog({ slots, onLoad, onDelete, onImport, onCancel }: LoadDialogProps) {
   const [confirming, setConfirming] = useState<string | null>(null);
   return (
     <Modal title={t('load.title')} onCancel={onCancel}>
@@ -120,6 +121,15 @@ export function LoadDialog({ slots, onLoad, onDelete, onCancel }: LoadDialogProp
           ))}
         </ul>
       )}
+      <label className={styles.importLabel}>
+        {t('load.import')}
+        <input
+          type="file"
+          accept=".gz,application/gzip"
+          onChange={(e) => e.target.files?.[0] && onImport(e.target.files[0])}
+          data-testid="import-file"
+        />
+      </label>
       <div className={styles.dialogButtons}>
         <button type="button" className={styles.button} onClick={onCancel}>
           {t('dialog.cancel')}
@@ -129,26 +139,73 @@ export function LoadDialog({ slots, onLoad, onDelete, onCancel }: LoadDialogProp
   );
 }
 
+export interface NewGameDialogProps {
+  defaultSeed: number;
+  factions: PlayableFactionView[];
+  defaultFaction: string;
+  onStart: (seed: number, pacing: 1 | 2, factionId: string | null) => void;
+  onCancel: () => void;
+}
+
 export function NewGameDialog({
   defaultSeed,
+  factions,
+  defaultFaction,
   onStart,
   onCancel,
-}: {
-  defaultSeed: number;
-  onStart: (seed: number, pacing: 1 | 2) => void;
-  onCancel: () => void;
-}) {
+}: NewGameDialogProps) {
   const [seed, setSeed] = useState(String(defaultSeed));
   const [pacing, setPacing] = useState<1 | 2>(2);
+  const [faction, setFaction] = useState<string>(defaultFaction);
   const valid = /^\d{1,9}$/.test(seed);
   return (
     <Modal title={t('newGame.title')} onCancel={onCancel}>
       <form
         onSubmit={(e) => {
           e.preventDefault();
-          if (valid) onStart(Number(seed), pacing);
+          if (valid) onStart(Number(seed), pacing, faction === '' ? null : faction);
         }}
       >
+        <p className={styles.note}>{t('newGame.note')}</p>
+        <fieldset className={styles.factionList} data-testid="faction-list">
+          <legend>{t('newGame.faction')}</legend>
+          {factions.map((f) => (
+            <label key={f.id} className={faction === f.id ? styles.factionOn : styles.factionRow}>
+              <input
+                type="radio"
+                name="faction"
+                value={f.id}
+                checked={faction === f.id}
+                onChange={() => setFaction(f.id)}
+                data-testid={`faction-${f.id}`}
+              />
+              <span className={styles.swatch} style={{ background: f.color }} />
+              <span>
+                <b>{f.name}</b> {f.endonym && <i>· {f.endonym}</i>}
+                <br />
+                <small>
+                  {t('newGame.factionInfo', {
+                    settlements: f.settlements,
+                    capital: f.capitalName,
+                    religion: f.religionName,
+                    personality: t(`personality.${f.personality}`),
+                  })}
+                </small>
+              </span>
+            </label>
+          ))}
+          <label className={faction === '' ? styles.factionOn : styles.factionRow}>
+            <input
+              type="radio"
+              name="faction"
+              value=""
+              checked={faction === ''}
+              onChange={() => setFaction('')}
+              data-testid="faction-observe"
+            />
+            <span>{t('newGame.observe')}</span>
+          </label>
+        </fieldset>
         <label htmlFor="seed">{t('newGame.seed')}</label>
         <input
           id="seed"
@@ -167,7 +224,6 @@ export function NewGameDialog({
           <option value={2}>{t('top.pacing.2')}</option>
           <option value={1}>{t('top.pacing.1')}</option>
         </select>
-        <p className={styles.note}>{t('newGame.note')}</p>
         <div className={styles.dialogButtons}>
           <button type="button" className={styles.button} onClick={onCancel}>
             {t('dialog.cancel')}

@@ -14,12 +14,28 @@
     "lon": 64.42,
     "regionName": "Transoxiana",
     "type": "city",
-    "tier": 3,
+    "tier": 4,
+    "gamePopulation": 9000,
+    "historicalPopulationEstimate": null,
     "owner1000": "karakhanids",
     "localPolityName": null,
+    "culture": "persianate_turkic",
+    "religionShares": {
+      "sunni_islam": 9000,
+      "zoroastrianism": 500,
+      "judaism": 500
+    },
+    "startingBuildings": [
+      ["core_government", 4],
+      ["walls", 3],
+      ["farms", 2]
+    ],
+    "resources": ["cotton", "grain"],
     "isPort": false,
     "onRiver": true,
+    "wallLevel": 3,
     "isCapital": false,
+    "heartlandOf": [],
     "greatCity": false,
     "foundedYear": null,
     "provenance": {
@@ -28,6 +44,11 @@
       "note": "model knowledge — needs verification. Taken by the Kara-Khanids in 999."
     },
     "fieldProvenance": {
+      "gamePopulation": {
+        "status": "invented",
+        "sourceIds": [],
+        "note": "game scale"
+      },
       "owner1000": {
         "status": "estimated",
         "sourceIds": [],
@@ -38,6 +59,11 @@
         "sourceIds": [],
         "note": "model knowledge — needs verification; ancient or unknown foundation, null used"
       },
+      "religionShares": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification; [U] proportions are illustrative"
+      },
       "localNames": {
         "status": "estimated",
         "sourceIds": [],
@@ -46,7 +72,7 @@
       "tier": {
         "status": "invented",
         "sourceIds": [],
-        "note": "game scale: 5 great city, 4 capital, 3 other"
+        "note": "game scale: tier follows gamePopulation (balance.json settlement.cityTierMinPop)"
       }
     }
   },
@@ -66,11 +92,26 @@
     "regionName": "Zabulistan",
     "type": "city",
     "tier": 4,
+    "gamePopulation": 6000,
+    "historicalPopulationEstimate": null,
     "owner1000": "ghaznavids",
     "localPolityName": null,
+    "culture": "persianate_turkic",
+    "religionShares": {
+      "sunni_islam": 9500,
+      "hinduism": 500
+    },
+    "startingBuildings": [
+      ["core_government", 4],
+      ["walls", 3],
+      ["farms", 2]
+    ],
+    "resources": ["horses"],
     "isPort": false,
     "onRiver": false,
+    "wallLevel": 3,
     "isCapital": true,
+    "heartlandOf": ["ghaznavids"],
     "greatCity": false,
     "foundedYear": null,
     "provenance": {
@@ -79,6 +120,11 @@
       "note": "model knowledge — needs verification."
     },
     "fieldProvenance": {
+      "gamePopulation": {
+        "status": "invented",
+        "sourceIds": [],
+        "note": "game scale"
+      },
       "owner1000": {
         "status": "estimated",
         "sourceIds": [],
@@ -89,6 +135,11 @@
         "sourceIds": [],
         "note": "model knowledge — needs verification; ancient or unknown foundation, null used"
       },
+      "religionShares": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification; [U] proportions are illustrative"
+      },
       "localNames": {
         "status": "estimated",
         "sourceIds": [],
@@ -97,7 +148,7 @@
       "tier": {
         "status": "invented",
         "sourceIds": [],
-        "note": "game scale: 5 great city, 4 capital, 3 other"
+        "note": "game scale: tier follows gamePopulation (balance.json settlement.cityTierMinPop)"
       }
     }
   },
@@ -117,19 +168,40 @@
     "regionName": "Tarim west",
     "type": "city",
     "tier": 4,
+    "gamePopulation": 6500,
+    "historicalPopulationEstimate": null,
     "owner1000": "karakhanids",
     "localPolityName": null,
+    "culture": "persianate_turkic",
+    "religionShares": {
+      "sunni_islam": 6000,
+      "buddhism": 3000,
+      "church_of_the_east": 1000
+    },
+    "startingBuildings": [
+      ["core_government", 4],
+      ["walls", 3],
+      ["farms", 2]
+    ],
+    "resources": ["horses"],
     "isPort": false,
     "onRiver": false,
+    "wallLevel": 3,
     "isCapital": true,
+    "heartlandOf": ["karakhanids"],
     "greatCity": false,
     "foundedYear": null,
     "provenance": {
       "status": "estimated",
       "sourceIds": [],
-      "note": "model knowledge — needs verification. [U] Kara-Khanid seats included Kashgar and Balasagun."
+      "note": "model knowledge — needs verification. [U] Kara-Khanid seats included Kashgar and Balasagun. [U] Buddhist and Christian communities persisted under early Kara-Khanid rule."
     },
     "fieldProvenance": {
+      "gamePopulation": {
+        "status": "invented",
+        "sourceIds": [],
+        "note": "game scale"
+      },
       "owner1000": {
         "status": "estimated",
         "sourceIds": [],
@@ -140,6 +212,11 @@
         "sourceIds": [],
         "note": "model knowledge — needs verification; ancient or unknown foundation, null used"
       },
+      "religionShares": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification; [U] proportions are illustrative"
+      },
       "localNames": {
         "status": "estimated",
         "sourceIds": [],
@@ -148,7 +225,7 @@
       "tier": {
         "status": "invented",
         "sourceIds": [],
-        "note": "game scale: 5 great city, 4 capital, 3 other"
+        "note": "game scale: tier follows gamePopulation (balance.json settlement.cityTierMinPop)"
       }
     }
   }

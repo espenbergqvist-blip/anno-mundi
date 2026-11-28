@@ -1,0 +1,122 @@
+import {
+  buildOptions,
+  checkRecruit,
+  sortedIds,
+  unitsOfCulture,
+  type BuildCheck,
+  type Command,
+  type GameState,
+  type World,
+} from '@anno/sim';
+import type { Budget } from './budget.ts';
+import { BUILD_PRIORITY, ORDER_FIXES } from './priorities.ts';
+
+export interface AiSettings {
+  targetsCap: number;
+  spendingPeaceBp: readonly number[];
+  orderLowerTaxBelowBp: number;
+  orderRaiseTaxAboveBp: number;
+  orderRecruitBelowBp: number;
+  buildQueueTarget: number;
+}
+
+/** Which priority slot a chain belongs to ('worship' for any place-of-worship chain, 'unique' for unique buildings). */
+function slotOf(world: World, chainId: string): string {
+  const c = world.buildings[chainId];
+  if (!c) return chainId;
+  if (c.category === 'religion') return 'worship';
+  if (c.category === 'unique') return 'unique';
+  return chainId;
+}
+
+/**
+ * Economy decisions for one AI faction (brief §5.15, peace spending):
+ * tax by order, one building per idle queue by personality priority,
+ * garrison recruitment where order is low. Pure and deterministic.
+ */
+export function decideEconomy(
+  world: World,
+  state: GameState,
+  factionId: string,
+  settings: AiSettings,
+  budget: Budget,
+): Command[] {
+  const faction = world.factions[factionId];
+  const fs = state.factions[factionId];
+  if (!faction || !fs) return [];
+  const commands: Command[] = [];
+  const [buildShare = 6500, militaryShare = 2500] = settings.spendingPeaceBp;
+  let buildMoney = Math.max(0, Math.trunc((fs.treasury * buildShare) / 10000));
+  let militaryMoney = Math.max(0, Math.trunc((fs.treasury * militaryShare) / 10000));
+  const priority = BUILD_PRIORITY[faction.personality];
+  const owned = sortedIds(state.settlements).filter(
+    (id) => state.settlements[id]!.owner === factionId,
+  );
+
+  for (const id of owned) {
+    const st = state.settlements[id]!;
+    // Tax: protect order first, then raise income where order is comfortable.
+    if (st.order < settings.orderLowerTaxBelowBp && st.taxRate > 0) {
+      commands.push({
+        type: 'SetTaxRate',
+        factionId,
+        settlementId: id,
+        rate: (st.taxRate - 1) as 0 | 1 | 2 | 3,
+      });
+    } else if (st.order > settings.orderRaiseTaxAboveBp && st.taxRate < 2) {
+      commands.push({
+        type: 'SetTaxRate',
+        factionId,
+        settlementId: id,
+        rate: (st.taxRate + 1) as 0 | 1 | 2 | 3,
+      });
+    }
+
+    if (budget.exhausted) continue; // fallback rules: taxes only
+    // Building: one more item per turn while the queue is below its target length.
+    if (st.buildQueue.length < settings.buildQueueTarget) {
+      const options: BuildCheck[] = [];
+      for (const option of buildOptions(world, st, id, state.meta.pacing)) {
+        if (!budget.spend()) break;
+        options.push(option);
+      }
+      const ok = options.filter(
+        (o): o is Extract<BuildCheck, { ok: true }> => o.ok && o.cost <= buildMoney,
+      );
+      const wantOrder = st.order < 8000;
+      const rank = (o: { chain: string }) => {
+        const slot = slotOf(world, o.chain);
+        if (slot === 'worship' && world.buildings[o.chain]?.requiresReligion !== faction.religion)
+          return 999;
+        const fix = wantOrder ? ORDER_FIXES.indexOf(slot) : -1;
+        if (fix >= 0) return fix - 100;
+        const p = priority.indexOf(slot);
+        return p < 0 ? 500 : p;
+      };
+      const best = ok
+        .filter((o) => rank(o) < 999)
+        .sort((a, b) => rank(a) - rank(b) || (a.chain < b.chain ? -1 : 1))[0];
+      if (best) {
+        commands.push({ type: 'QueueBuilding', factionId, settlementId: id, chain: best.chain });
+        buildMoney -= best.cost;
+      }
+    }
+
+    // Recruitment: garrison where order is low, cheapest available infantry.
+    if (st.order < settings.orderRecruitBelowBp && st.recruitQueue.length === 0 && budget.spend()) {
+      const choice = unitsOfCulture(world, faction.culture)
+        .filter(
+          (u) =>
+            u.tags.includes('infantry') &&
+            u.cost <= militaryMoney &&
+            checkRecruit(world, st, u.id).ok,
+        )
+        .sort((a, b) => a.cost - b.cost || (a.id < b.id ? -1 : 1))[0];
+      if (choice) {
+        commands.push({ type: 'RecruitUnit', factionId, settlementId: id, unit: choice.id });
+        militaryMoney -= choice.cost;
+      }
+    }
+  }
+  return commands;
+}

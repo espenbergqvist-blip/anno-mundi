@@ -1,6 +1,6 @@
-# Long headless simulations (brief §10.2). Runs nightly and can be started by
-# hand from the Actions tab. Phase 1 has no long runs yet; Phase 2 adds
-# `npm run longrun` and a matrix of seeds here.
+# Long headless simulations (brief §10.2): one seed per job, 200 all-AI turns
+# on the regional slice. Runs nightly and can be started by hand from the
+# Actions tab ("Run workflow"). Reports are uploaded as artifacts.
 name: Nightly long runs
 
 on:
@@ -15,6 +15,10 @@ jobs:
   longrun:
     runs-on: ubuntu-latest
     timeout-minutes: 60
+    strategy:
+      fail-fast: false
+      matrix:
+        seed: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20]
     steps:
       - uses: actions/checkout@v7
       - uses: actions/setup-node@v7
@@ -22,5 +26,11 @@ jobs:
           node-version-file: .nvmrc
           cache: npm
       - run: npm ci
-      - name: Determinism suite (placeholder until the long suite exists)
-        run: npx vitest run tests/sim
+      - name: Long run for seed ${{ matrix.seed }}
+        run: npm run longrun -- --seeds 1 --seed-start ${{ matrix.seed }} --turns 200
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: longrun-seed-${{ matrix.seed }}
+          path: longrun-report
+          retention-days: 30

@@ -1,0 +1,352 @@
+[
+  {
+    "id": "latin_christianity",
+    "name": "Latin Christianity",
+    "subtypes": [],
+    "clericName": "priest",
+    "placeOfWorshipChain": "worship_latin",
+    "authority": "papacy",
+    "minorityOnly": false,
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "model knowledge — needs verification"
+    }
+  },
+  {
+    "id": "eastern_orthodox",
+    "name": "Eastern Orthodox Christianity",
+    "subtypes": [],
+    "clericName": "priest",
+    "placeOfWorshipChain": "worship_orthodox",
+    "authority": null,
+    "minorityOnly": false,
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "model knowledge — needs verification. Ecumenical Patriarchate as authority planned for Phase 5"
+    }
+  },
+  {
+    "id": "miaphysite",
+    "name": "Miaphysite Christianity",
+    "subtypes": ["coptic", "nubian", "ethiopian", "armenian"],
+    "clericName": "priest",
+    "placeOfWorshipChain": "worship_miaphysite",
+    "authority": null,
+    "minorityOnly": false,
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "model knowledge — needs verification. Distinct churches grouped for game purposes; descriptions must note their separate traditions"
+    }
+  },
+  {
+    "id": "church_of_the_east",
+    "name": "Church of the East",
+    "subtypes": [],
+    "clericName": "priest",
+    "placeOfWorshipChain": "worship_church_of_the_east",
+    "authority": null,
+    "minorityOnly": false,
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "model knowledge — needs verification"
+    }
+  },
+  {
+    "id": "sunni_islam",
+    "name": "Sunni Islam",
+    "subtypes": [],
+    "clericName": "imam",
+    "placeOfWorshipChain": "worship_sunni",
+    "authority": null,
+    "minorityOnly": false,
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "model knowledge — needs verification. Abbasid Caliphate as authority planned for Phase 5"
+    }
+  },
+  {
+    "id": "shia_islam",
+    "name": "Shia Islam",
+    "subtypes": ["ismaili", "twelver"],
+    "clericName": "imam",
+    "placeOfWorshipChain": "worship_shia",
+    "authority": null,
+    "minorityOnly": false,
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "model knowledge — needs verification. Fatimid Imamate held by the Fatimid faction"
+    }
+  },
+  {
+    "id": "ibadi_islam",
+    "name": "Ibadi Islam",
+    "subtypes": [],
+    "clericName": "imam",
+    "placeOfWorshipChain": "worship_ibadi",
+    "authority": null,
+    "minorityOnly": false,
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "model knowledge — needs verification"
+    }
+  },
+  {
+    "id": "judaism",
+    "name": "Judaism",
+    "subtypes": [],
+    "clericName": "rabbi",
+    "placeOfWorshipChain": "worship_jewish",
+    "authority": null,
+    "minorityOnly": true,
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "model knowledge — needs verification. Minority only: no Jewish state in 1000"
+    }
+  },
+  {
+    "id": "zoroastrianism",
+    "name": "Zoroastrianism",
+    "subtypes": [],
+    "clericName": "mobed",
+    "placeOfWorshipChain": "worship_zoroastrian",
+    "authority": null,
+    "minorityOnly": true,
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "model knowledge — needs verification. Minority in 1000"
+    }
+  },
+  {
+    "id": "hinduism",
+    "name": "Hinduism",
+    "subtypes": ["shaiva", "vaishnava"],
+    "clericName": "priest",
+    "placeOfWorshipChain": null,
+    "authority": null,
+    "minorityOnly": false,
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "model knowledge — needs verification"
+    }
+  },
+  {
+    "id": "jainism",
+    "name": "Jainism",
+    "subtypes": [],
+    "clericName": "monk",
+    "placeOfWorshipChain": null,
+    "authority": null,
+    "minorityOnly": true,
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "model knowledge — needs verification"
+    }
+  },
+  {
+    "id": "buddhism",
+    "name": "Buddhism",
+    "subtypes": ["theravada", "mahayana", "vajrayana"],
+    "clericName": "monk",
+    "placeOfWorshipChain": null,
+    "authority": null,
+    "minorityOnly": false,
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "model knowledge — needs verification"
+    }
+  },
+  {
+    "id": "chinese_religion",
+    "name": "Chinese religion",
+    "subtypes": [],
+    "clericName": "priest",
+    "placeOfWorshipChain": null,
+    "authority": null,
+    "minorityOnly": false,
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "model knowledge — needs verification. Confucian, Daoist and folk practice described as plural"
+    }
+  },
+  {
+    "id": "shinto_buddhist",
+    "name": "Shinto–Buddhist practice",
+    "subtypes": [],
+    "clericName": "priest",
+    "placeOfWorshipChain": null,
+    "authority": null,
+    "minorityOnly": false,
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "model knowledge — needs verification"
+    }
+  },
+  {
+    "id": "tengri_steppe",
+    "name": "Tengri and steppe traditions",
+    "subtypes": [],
+    "clericName": "shaman",
+    "placeOfWorshipChain": null,
+    "authority": null,
+    "minorityOnly": false,
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "model knowledge — needs verification"
+    }
+  },
+  {
+    "id": "norse_traditional",
+    "name": "Norse traditional religion",
+    "subtypes": [],
+    "clericName": "goði",
+    "placeOfWorshipChain": "worship_norse",
+    "authority": null,
+    "minorityOnly": false,
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "model knowledge — needs verification. Declining by 1000 in Scandinavia [U on pace]"
+    }
+  },
+  {
+    "id": "slavic_baltic_traditions",
+    "name": "Slavic and Baltic traditions",
+    "subtypes": [],
+    "clericName": "priest",
+    "placeOfWorshipChain": "worship_slavic_baltic",
+    "authority": null,
+    "minorityOnly": false,
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "model knowledge — needs verification"
+    }
+  },
+  {
+    "id": "uralic_traditions",
+    "name": "Uralic traditions",
+    "subtypes": [],
+    "clericName": "shaman",
+    "placeOfWorshipChain": null,
+    "authority": null,
+    "minorityOnly": false,
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "model knowledge — needs verification"
+    }
+  },
+  {
+    "id": "west_african_traditional",
+    "name": "West African traditional religions",
+    "subtypes": [],
+    "clericName": "priest",
+    "placeOfWorshipChain": null,
+    "authority": null,
+    "minorityOnly": false,
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "model knowledge — needs verification"
+    }
+  },
+  {
+    "id": "bantu_traditions",
+    "name": "Bantu and Southern African traditions",
+    "subtypes": [],
+    "clericName": "priest",
+    "placeOfWorshipChain": null,
+    "authority": null,
+    "minorityOnly": false,
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "model knowledge — needs verification"
+    }
+  },
+  {
+    "id": "mesoamerican_religion",
+    "name": "Mesoamerican religion",
+    "subtypes": [],
+    "clericName": "priest",
+    "placeOfWorshipChain": null,
+    "authority": null,
+    "minorityOnly": false,
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "model knowledge — needs verification"
+    }
+  },
+  {
+    "id": "andean_religion",
+    "name": "Andean religion",
+    "subtypes": [],
+    "clericName": "priest",
+    "placeOfWorshipChain": null,
+    "authority": null,
+    "minorityOnly": false,
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "model knowledge — needs verification"
+    }
+  },
+  {
+    "id": "north_american_traditions",
+    "name": "North American traditions",
+    "subtypes": [],
+    "clericName": "priest",
+    "placeOfWorshipChain": null,
+    "authority": null,
+    "minorityOnly": false,
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "model knowledge — needs verification"
+    }
+  },
+  {
+    "id": "polynesian_oceanic",
+    "name": "Polynesian and Oceanic traditions",
+    "subtypes": [],
+    "clericName": "priest",
+    "placeOfWorshipChain": null,
+    "authority": null,
+    "minorityOnly": false,
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "model knowledge — needs verification"
+    }
+  },
+  {
+    "id": "aboriginal_traditions",
+    "name": "Australian Aboriginal traditions",
+    "subtypes": [],
+    "clericName": "elder",
+    "placeOfWorshipChain": null,
+    "authority": null,
+    "minorityOnly": false,
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "model knowledge — needs verification. Cultural lands only; not a playable mechanic"
+    }
+  }
+]

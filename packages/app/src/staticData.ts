@@ -1,37 +1,91 @@
-/** Static game data bundled into the app (validated at build time by validate-data). */
+/**
+ * Static game data bundled into the app and the worker (validated at build
+ * time by validate-data; parsed again here so a bad file fails loudly).
+ */
 import {
   BalanceSchema,
+  BuildingFileSchema,
+  CultureFileSchema,
   FactionFileSchema,
   MapMetaSchema,
+  ReligionFileSchema,
+  ResourceFileSchema,
+  ScenarioSchema,
   SettlementFileSchema,
+  UnitFileSchema,
+  buildWorld,
+  economyRulesFrom,
   type Faction,
   type Settlement,
+  type World,
 } from '@anno/sim';
 import balanceJson from '../../../data/balance.json';
 import metaJson from '../../../data/map/tiles.meta.json';
+import regionsJson from '../../../data/map/regions.json';
+import resourcesJson from '../../../data/resources.json';
+import scenarioJson from '../../../data/scenarios/regional_slice.json';
 
-const settlementFiles = import.meta.glob('../../../data/settlements/*.json', {
-  eager: true,
-  import: 'default',
-});
-const factionFiles = import.meta.glob('../../../data/factions/*.json', {
-  eager: true,
-  import: 'default',
-});
+type Glob = Record<string, unknown>;
+const glob = {
+  settlements: import.meta.glob('../../../data/settlements/*.json', {
+    eager: true,
+    import: 'default',
+  }) as Glob,
+  factions: import.meta.glob('../../../data/factions/*.json', {
+    eager: true,
+    import: 'default',
+  }) as Glob,
+  cultures: import.meta.glob('../../../data/cultures/*.json', {
+    eager: true,
+    import: 'default',
+  }) as Glob,
+  religions: import.meta.glob('../../../data/religions/*.json', {
+    eager: true,
+    import: 'default',
+  }) as Glob,
+  buildings: import.meta.glob('../../../data/buildings/*.json', {
+    eager: true,
+    import: 'default',
+  }) as Glob,
+  units: import.meta.glob('../../../data/units/*.json', { eager: true, import: 'default' }) as Glob,
+};
+const files = (g: Glob) =>
+  Object.keys(g)
+    .sort()
+    .map((k) => g[k]);
+const byId = <T extends { id: string }>(list: T[]) =>
+  list.sort((a, b) => (a.id < b.id ? -1 : a.id > b.id ? 1 : 0));
 
-export const settlements: Settlement[] = Object.keys(settlementFiles)
-  .sort()
-  .flatMap((k) => SettlementFileSchema.parse(settlementFiles[k]))
-  .sort((a, b) => (a.id < b.id ? -1 : a.id > b.id ? 1 : 0));
+export const settlements: Settlement[] = byId(
+  files(glob.settlements).flatMap((f) => SettlementFileSchema.parse(f)),
+);
+export const factions: Faction[] = byId(
+  files(glob.factions).flatMap((f) => FactionFileSchema.parse(f)),
+);
+export const cultures = byId(files(glob.cultures).flatMap((f) => CultureFileSchema.parse(f)));
+export const religions = byId(files(glob.religions).flatMap((f) => ReligionFileSchema.parse(f)));
+export const buildings = byId(files(glob.buildings).flatMap((f) => BuildingFileSchema.parse(f)));
+export const units = byId(files(glob.units).flatMap((f) => UnitFileSchema.parse(f)));
+export const resources = ResourceFileSchema.parse(resourcesJson);
+export const scenario = ScenarioSchema.parse(scenarioJson);
+export const balance = BalanceSchema.parse(balanceJson);
+export const mapMeta = MapMetaSchema.parse(metaJson);
 
-export const factions: Faction[] = Object.keys(factionFiles)
-  .sort()
-  .flatMap((k) => FactionFileSchema.parse(factionFiles[k]));
+interface RegionsFile {
+  regions: { region: number; settlement: string; name: string; tiles: number }[];
+  adjacency: [string, string][];
+  seaLanes: [string, string, number][];
+}
+export const regions = regionsJson as unknown as RegionsFile;
 
 export const factionById = new Map(factions.map((f) => [f.id, f]));
 export const settlementById = new Map(settlements.map((s) => [s.id, s]));
-export const balance = BalanceSchema.parse(balanceJson);
-export const mapMeta = MapMetaSchema.parse(metaJson);
+export const buildingById = new Map(buildings.map((b) => [b.id, b]));
+export const unitById = new Map(units.map((u) => [u.id, u]));
+export const cultureById = new Map(cultures.map((c) => [c.id, c]));
+export const religionById = new Map(religions.map((r) => [r.id, r]));
+/** Settlement id → region index in the baked region layer. */
+export const regionIndexOf = new Map(regions.regions.map((r) => [r.settlement, r.region]));
 
 export function balanceNumber(key: string): number {
   const v = balance[key]?.value;
@@ -43,4 +97,20 @@ export function balanceArray(key: string): number[] {
   const v = balance[key]?.value;
   if (!Array.isArray(v)) throw new Error(`balance.json is missing list ${key}`);
   return v;
+}
+
+/** The static world of the regional-slice scenario, for the simulation. */
+export function buildGameWorld(): World {
+  return buildWorld({
+    rules: economyRulesFrom(balance),
+    settlements,
+    buildings,
+    units,
+    resources,
+    cultures,
+    factions,
+    activeSettlements: scenario.settlements,
+    adjacency: regions.adjacency,
+    seaLanes: regions.seaLanes,
+  });
 }

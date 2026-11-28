@@ -20,11 +20,33 @@
     "regionName": "Filasṭīn",
     "type": "city",
     "tier": 3,
+    "gamePopulation": 5500,
+    "historicalPopulationEstimate": null,
     "owner1000": "fatimids",
     "localPolityName": null,
+    "culture": "arab_andalusi",
+    "religionShares": {
+      "sunni_islam": 4500,
+      "eastern_orthodox": 3000,
+      "judaism": 1500,
+      "miaphysite": 500,
+      "shia_islam": 500
+    },
+    "startingBuildings": [
+      ["core_government", 3],
+      ["walls", 3],
+      ["farms", 2],
+      ["markets", 1],
+      ["worship_sunni", 2],
+      ["worship_orthodox", 1],
+      ["worship_jewish", 1]
+    ],
+    "resources": ["olive_oil"],
     "isPort": false,
     "onRiver": false,
+    "wallLevel": 3,
     "isCapital": false,
+    "heartlandOf": [],
     "greatCity": false,
     "foundedYear": null,
     "provenance": {
@@ -33,6 +55,11 @@
       "note": "model knowledge — needs verification. Large Christian and Jewish communities."
     },
     "fieldProvenance": {
+      "gamePopulation": {
+        "status": "invented",
+        "sourceIds": [],
+        "note": "game scale"
+      },
       "owner1000": {
         "status": "estimated",
         "sourceIds": [],
@@ -43,6 +70,11 @@
         "sourceIds": [],
         "note": "model knowledge — needs verification; ancient or unknown foundation, null used"
       },
+      "religionShares": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification; [U] proportions are illustrative; [U] whether Muslims were a majority in 1000 is debated; large Melkite, other Christian and Jewish communities."
+      },
       "localNames": {
         "status": "estimated",
         "sourceIds": [],
@@ -51,7 +83,7 @@
       "tier": {
         "status": "invented",
         "sourceIds": [],
-        "note": "game scale: 5 great city, 4 capital, 3 other"
+        "note": "game scale: tier follows gamePopulation (balance.json settlement.cityTierMinPop)"
       }
     }
   },
@@ -71,11 +103,29 @@
     "regionName": "Hejaz",
     "type": "city",
     "tier": 3,
+    "gamePopulation": 3000,
+    "historicalPopulationEstimate": null,
     "owner1000": "independent",
     "localPolityName": "Sharifate of Mecca (Fatimid suzerainty)",
+    "culture": "arab_andalusi",
+    "religionShares": {
+      "sunni_islam": 8000,
+      "shia_islam": 2000
+    },
+    "startingBuildings": [
+      ["core_government", 3],
+      ["walls", 1],
+      ["farms", 2],
+      ["markets", 1],
+      ["worship_sunni", 2],
+      ["worship_shia", 1]
+    ],
+    "resources": [],
     "isPort": false,
     "onRiver": false,
+    "wallLevel": 1,
     "isCapital": false,
+    "heartlandOf": [],
     "greatCity": false,
     "foundedYear": null,
     "provenance": {
@@ -84,6 +134,11 @@
       "note": "model knowledge — needs verification. [U] Representation of Fatimid suzerainty."
     },
     "fieldProvenance": {
+      "gamePopulation": {
+        "status": "invented",
+        "sourceIds": [],
+        "note": "game scale"
+      },
       "owner1000": {
         "status": "estimated",
         "sourceIds": [],
@@ -94,6 +149,11 @@
         "sourceIds": [],
         "note": "model knowledge — needs verification; ancient or unknown foundation, null used"
       },
+      "religionShares": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification; [U] proportions are illustrative; [U] the Sharifs' Shia leanings are debated."
+      },
       "localNames": {
         "status": "estimated",
         "sourceIds": [],
@@ -102,7 +162,7 @@
       "tier": {
         "status": "invented",
         "sourceIds": [],
-        "note": "game scale: 5 great city, 4 capital, 3 other"
+        "note": "game scale: tier follows gamePopulation (balance.json settlement.cityTierMinPop)"
       }
     }
   },
@@ -121,12 +181,39 @@
     "lon": 44.37,
     "regionName": "Iraq",
     "type": "city",
-    "tier": 5,
+    "tier": 6,
+    "gamePopulation": 25000,
+    "historicalPopulationEstimate": null,
     "owner1000": "buyids",
     "localPolityName": null,
+    "culture": "arab_andalusi",
+    "religionShares": {
+      "sunni_islam": 5500,
+      "shia_islam": 2500,
+      "church_of_the_east": 1000,
+      "judaism": 1000
+    },
+    "startingBuildings": [
+      ["core_government", 6],
+      ["walls", 4],
+      ["farms", 3],
+      ["markets", 4],
+      ["roads", 2],
+      ["health", 2],
+      ["worship_sunni", 3],
+      ["worship_shia", 1],
+      ["worship_church_of_the_east", 1],
+      ["worship_jewish", 1],
+      ["andalusi_qaysariyya", 1],
+      ["learning", 3],
+      ["barracks", 2]
+    ],
+    "resources": ["grain", "papyrus_paper", "glass"],
     "isPort": false,
     "onRiver": true,
+    "wallLevel": 4,
     "isCapital": false,
+    "heartlandOf": ["buyids"],
     "greatCity": true,
     "foundedYear": 762,
     "provenance": {
@@ -135,6 +222,11 @@
       "note": "model knowledge — needs verification. Seat of the Abbasid caliph under Buyid control."
     },
     "fieldProvenance": {
+      "gamePopulation": {
+        "status": "invented",
+        "sourceIds": [],
+        "note": "game scale"
+      },
       "owner1000": {
         "status": "estimated",
         "sourceIds": [],
@@ -145,6 +237,11 @@
         "sourceIds": [],
         "note": "model knowledge — needs verification"
       },
+      "religionShares": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification; [U] proportions are illustrative; Church of the East patriarchate and a large Jewish community (exilarchate)."
+      },
       "localNames": {
         "status": "estimated",
         "sourceIds": [],
@@ -153,7 +250,7 @@
       "tier": {
         "status": "invented",
         "sourceIds": [],
-        "note": "game scale: 5 great city, 4 capital, 3 other"
+        "note": "game scale: tier follows gamePopulation (balance.json settlement.cityTierMinPop)"
       }
     }
   },
@@ -172,12 +269,36 @@
     "lon": 51.44,
     "regionName": "Jibal",
     "type": "city",
-    "tier": 3,
+    "tier": 5,
+    "gamePopulation": 12500,
+    "historicalPopulationEstimate": null,
     "owner1000": "buyids",
     "localPolityName": null,
+    "culture": "persianate_turkic",
+    "religionShares": {
+      "sunni_islam": 6000,
+      "shia_islam": 3000,
+      "zoroastrianism": 500,
+      "judaism": 500
+    },
+    "startingBuildings": [
+      ["core_government", 5],
+      ["walls", 3],
+      ["farms", 3],
+      ["markets", 3],
+      ["roads", 1],
+      ["health", 1],
+      ["worship_sunni", 3],
+      ["worship_shia", 1],
+      ["persianate_caravanserai", 1],
+      ["learning", 2]
+    ],
+    "resources": ["grain", "silk"],
     "isPort": false,
     "onRiver": false,
+    "wallLevel": 3,
     "isCapital": false,
+    "heartlandOf": ["buyids"],
     "greatCity": false,
     "foundedYear": null,
     "provenance": {
@@ -186,6 +307,11 @@
       "note": "model knowledge — needs verification. [U] Seat of a separate Buyid branch."
     },
     "fieldProvenance": {
+      "gamePopulation": {
+        "status": "invented",
+        "sourceIds": [],
+        "note": "game scale"
+      },
       "owner1000": {
         "status": "estimated",
         "sourceIds": [],
@@ -196,6 +322,11 @@
         "sourceIds": [],
         "note": "model knowledge — needs verification; ancient or unknown foundation, null used"
       },
+      "religionShares": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification; [U] proportions are illustrative"
+      },
       "localNames": {
         "status": "estimated",
         "sourceIds": [],
@@ -204,7 +335,7 @@
       "tier": {
         "status": "invented",
         "sourceIds": [],
-        "note": "game scale: 5 great city, 4 capital, 3 other"
+        "note": "game scale: tier follows gamePopulation (balance.json settlement.cityTierMinPop)"
       }
     }
   },
@@ -224,11 +355,30 @@
     "regionName": "Shirak",
     "type": "city",
     "tier": 4,
+    "gamePopulation": 7000,
+    "historicalPopulationEstimate": null,
     "owner1000": "armenia",
     "localPolityName": null,
+    "culture": "byzantine_caucasus",
+    "religionShares": {
+      "miaphysite": 9500,
+      "eastern_orthodox": 500
+    },
+    "startingBuildings": [
+      ["core_government", 4],
+      ["walls", 4],
+      ["farms", 2],
+      ["markets", 2],
+      ["roads", 1],
+      ["worship_miaphysite", 3],
+      ["barracks", 2]
+    ],
+    "resources": ["grain"],
     "isPort": false,
     "onRiver": true,
+    "wallLevel": 4,
     "isCapital": true,
+    "heartlandOf": ["armenia"],
     "greatCity": false,
     "foundedYear": null,
     "provenance": {
@@ -237,6 +387,11 @@
       "note": "model knowledge — needs verification. Gagik I."
     },
     "fieldProvenance": {
+      "gamePopulation": {
+        "status": "invented",
+        "sourceIds": [],
+        "note": "game scale"
+      },
       "owner1000": {
         "status": "estimated",
         "sourceIds": [],
@@ -247,6 +402,11 @@
         "sourceIds": [],
         "note": "model knowledge — needs verification; ancient or unknown foundation, null used"
       },
+      "religionShares": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification; [U] proportions are illustrative"
+      },
       "localNames": {
         "status": "estimated",
         "sourceIds": [],
@@ -255,7 +415,1092 @@
       "tier": {
         "status": "invented",
         "sourceIds": [],
-        "note": "game scale: 5 great city, 4 capital, 3 other"
+        "note": "game scale: tier follows gamePopulation (balance.json settlement.cityTierMinPop)"
+      }
+    }
+  },
+  {
+    "id": "nicaea",
+    "name": "Nicaea",
+    "localNames": [
+      {
+        "lang": "grc",
+        "name": "Níkaia",
+        "script": "Latn"
+      }
+    ],
+    "modernName": "İznik, Türkiye",
+    "lat": 40.43,
+    "lon": 29.72,
+    "regionName": "Bithynia",
+    "type": "city",
+    "tier": 4,
+    "gamePopulation": 6500,
+    "historicalPopulationEstimate": null,
+    "owner1000": "byzantium",
+    "localPolityName": null,
+    "culture": "byzantine_caucasus",
+    "religionShares": {
+      "eastern_orthodox": 10000
+    },
+    "startingBuildings": [
+      ["core_government", 4],
+      ["walls", 4],
+      ["farms", 2],
+      ["markets", 2],
+      ["roads", 1],
+      ["worship_orthodox", 3]
+    ],
+    "resources": ["wine", "grain"],
+    "isPort": false,
+    "onRiver": false,
+    "wallLevel": 4,
+    "isCapital": false,
+    "heartlandOf": ["byzantium"],
+    "greatCity": false,
+    "foundedYear": null,
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "model knowledge — needs verification"
+    },
+    "fieldProvenance": {
+      "gamePopulation": {
+        "status": "invented",
+        "sourceIds": [],
+        "note": "game scale"
+      },
+      "owner1000": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification"
+      },
+      "foundedYear": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification; ancient or unknown foundation, null used"
+      },
+      "religionShares": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification"
+      },
+      "localNames": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification"
+      },
+      "tier": {
+        "status": "invented",
+        "sourceIds": [],
+        "note": "game scale: tier follows gamePopulation (balance.json settlement.cityTierMinPop)"
+      }
+    }
+  },
+  {
+    "id": "antioch",
+    "name": "Antioch",
+    "localNames": [
+      {
+        "lang": "grc",
+        "name": "Antiókheia",
+        "script": "Latn"
+      },
+      {
+        "lang": "ar",
+        "name": "Anṭākiya",
+        "script": "Latn"
+      }
+    ],
+    "modernName": "Antakya, Türkiye",
+    "lat": 36.2,
+    "lon": 36.16,
+    "regionName": "Duchy of Antioch",
+    "type": "city",
+    "tier": 4,
+    "gamePopulation": 9000,
+    "historicalPopulationEstimate": null,
+    "owner1000": "byzantium",
+    "localPolityName": null,
+    "culture": "byzantine_caucasus",
+    "religionShares": {
+      "eastern_orthodox": 6000,
+      "miaphysite": 2500,
+      "sunni_islam": 1500
+    },
+    "startingBuildings": [
+      ["core_government", 4],
+      ["walls", 4],
+      ["farms", 2],
+      ["markets", 2],
+      ["roads", 1],
+      ["worship_orthodox", 3],
+      ["worship_miaphysite", 1],
+      ["worship_sunni", 1]
+    ],
+    "resources": ["silk", "olive_oil"],
+    "isPort": false,
+    "onRiver": true,
+    "wallLevel": 4,
+    "isCapital": false,
+    "heartlandOf": [],
+    "greatCity": false,
+    "foundedYear": -300,
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "model knowledge — needs verification. Byzantine since 969."
+    },
+    "fieldProvenance": {
+      "gamePopulation": {
+        "status": "invented",
+        "sourceIds": [],
+        "note": "game scale"
+      },
+      "owner1000": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification"
+      },
+      "foundedYear": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "founded c. 300 BCE by Seleukos I; model knowledge — needs verification"
+      },
+      "religionShares": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification; [U] proportions are illustrative"
+      },
+      "localNames": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification"
+      },
+      "tier": {
+        "status": "invented",
+        "sourceIds": [],
+        "note": "game scale: tier follows gamePopulation (balance.json settlement.cityTierMinPop)"
+      }
+    }
+  },
+  {
+    "id": "trebizond",
+    "name": "Trebizond",
+    "localNames": [
+      {
+        "lang": "grc",
+        "name": "Trapezoûs",
+        "script": "Latn"
+      }
+    ],
+    "modernName": "Trabzon, Türkiye",
+    "lat": 41.0,
+    "lon": 39.72,
+    "regionName": "Chaldia",
+    "type": "city",
+    "tier": 4,
+    "gamePopulation": 6000,
+    "historicalPopulationEstimate": null,
+    "owner1000": "byzantium",
+    "localPolityName": null,
+    "culture": "byzantine_caucasus",
+    "religionShares": {
+      "eastern_orthodox": 9500,
+      "miaphysite": 500
+    },
+    "startingBuildings": [
+      ["core_government", 4],
+      ["walls", 3],
+      ["farms", 2],
+      ["markets", 2],
+      ["roads", 1],
+      ["ports", 2],
+      ["mines", 1],
+      ["worship_orthodox", 3]
+    ],
+    "resources": ["timber", "silver"],
+    "isPort": true,
+    "onRiver": false,
+    "wallLevel": 3,
+    "isCapital": false,
+    "heartlandOf": [],
+    "greatCity": false,
+    "foundedYear": null,
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "model knowledge — needs verification. [U] silver as a resource reflects Pontic silver workings whose activity around 1000 is uncertain."
+    },
+    "fieldProvenance": {
+      "gamePopulation": {
+        "status": "invented",
+        "sourceIds": [],
+        "note": "game scale"
+      },
+      "owner1000": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification"
+      },
+      "foundedYear": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification; ancient or unknown foundation, null used"
+      },
+      "religionShares": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification; [U] proportions are illustrative"
+      },
+      "localNames": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification"
+      },
+      "tier": {
+        "status": "invented",
+        "sourceIds": [],
+        "note": "game scale: tier follows gamePopulation (balance.json settlement.cityTierMinPop)"
+      }
+    }
+  },
+  {
+    "id": "damascus",
+    "name": "Damascus",
+    "localNames": [
+      {
+        "lang": "ar",
+        "name": "Dimashq",
+        "script": "Latn"
+      }
+    ],
+    "modernName": "Damascus, Syria",
+    "lat": 33.51,
+    "lon": 36.29,
+    "regionName": "Bilād al-Shām",
+    "type": "city",
+    "tier": 5,
+    "gamePopulation": 12500,
+    "historicalPopulationEstimate": null,
+    "owner1000": "fatimids",
+    "localPolityName": null,
+    "culture": "arab_andalusi",
+    "religionShares": {
+      "sunni_islam": 7000,
+      "eastern_orthodox": 1500,
+      "judaism": 600,
+      "shia_islam": 500,
+      "miaphysite": 400
+    },
+    "startingBuildings": [
+      ["core_government", 5],
+      ["walls", 3],
+      ["farms", 3],
+      ["markets", 3],
+      ["roads", 1],
+      ["health", 1],
+      ["worship_sunni", 3],
+      ["worship_orthodox", 1],
+      ["andalusi_qaysariyya", 1],
+      ["learning", 2]
+    ],
+    "resources": ["silk", "glass"],
+    "isPort": false,
+    "onRiver": true,
+    "wallLevel": 3,
+    "isCapital": false,
+    "heartlandOf": [],
+    "greatCity": false,
+    "foundedYear": null,
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "model knowledge — needs verification"
+    },
+    "fieldProvenance": {
+      "gamePopulation": {
+        "status": "invented",
+        "sourceIds": [],
+        "note": "game scale"
+      },
+      "owner1000": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification; [U] Fatimid rule in Damascus was turbulent and contested in the 990s; Fatimid governors held it in 1000"
+      },
+      "foundedYear": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification; ancient or unknown foundation, null used"
+      },
+      "religionShares": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification; [U] proportions are illustrative"
+      },
+      "localNames": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification"
+      },
+      "tier": {
+        "status": "invented",
+        "sourceIds": [],
+        "note": "game scale: tier follows gamePopulation (balance.json settlement.cityTierMinPop)"
+      }
+    }
+  },
+  {
+    "id": "isfahan",
+    "name": "Isfahan",
+    "localNames": [
+      {
+        "lang": "fa",
+        "name": "Sepāhān",
+        "script": "Latn"
+      },
+      {
+        "lang": "ar",
+        "name": "Iṣbahān",
+        "script": "Latn"
+      }
+    ],
+    "modernName": "Isfahan, Iran",
+    "lat": 32.65,
+    "lon": 51.67,
+    "regionName": "Jibāl",
+    "type": "city",
+    "tier": 4,
+    "gamePopulation": 9000,
+    "historicalPopulationEstimate": null,
+    "owner1000": "buyids",
+    "localPolityName": null,
+    "culture": "persianate_turkic",
+    "religionShares": {
+      "sunni_islam": 7000,
+      "shia_islam": 1500,
+      "judaism": 1000,
+      "zoroastrianism": 500
+    },
+    "startingBuildings": [
+      ["core_government", 4],
+      ["walls", 3],
+      ["farms", 2],
+      ["markets", 2],
+      ["roads", 1],
+      ["worship_sunni", 3],
+      ["worship_shia", 1],
+      ["worship_jewish", 1],
+      ["persianate_caravanserai", 1],
+      ["learning", 1]
+    ],
+    "resources": ["grain", "cotton"],
+    "isPort": false,
+    "onRiver": true,
+    "wallLevel": 3,
+    "isCapital": false,
+    "heartlandOf": ["buyids"],
+    "greatCity": false,
+    "foundedYear": null,
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "model knowledge — needs verification"
+    },
+    "fieldProvenance": {
+      "gamePopulation": {
+        "status": "invented",
+        "sourceIds": [],
+        "note": "game scale"
+      },
+      "owner1000": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification; [U] under the Buyid branch of Rayy; passed to the Kakuyids about 1008"
+      },
+      "foundedYear": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification; ancient or unknown foundation, null used"
+      },
+      "religionShares": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification; [U] proportions are illustrative"
+      },
+      "localNames": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification"
+      },
+      "tier": {
+        "status": "invented",
+        "sourceIds": [],
+        "note": "game scale: tier follows gamePopulation (balance.json settlement.cityTierMinPop)"
+      }
+    }
+  },
+  {
+    "id": "shiraz",
+    "name": "Shiraz",
+    "localNames": [
+      {
+        "lang": "fa",
+        "name": "Shīrāz",
+        "script": "Latn"
+      }
+    ],
+    "modernName": "Shiraz, Iran",
+    "lat": 29.61,
+    "lon": 52.53,
+    "regionName": "Fārs",
+    "type": "city",
+    "tier": 4,
+    "gamePopulation": 9500,
+    "historicalPopulationEstimate": null,
+    "owner1000": "buyids",
+    "localPolityName": null,
+    "culture": "persianate_turkic",
+    "religionShares": {
+      "sunni_islam": 6500,
+      "shia_islam": 1500,
+      "zoroastrianism": 1500,
+      "judaism": 500
+    },
+    "startingBuildings": [
+      ["core_government", 4],
+      ["walls", 3],
+      ["farms", 2],
+      ["markets", 2],
+      ["roads", 1],
+      ["worship_sunni", 3],
+      ["worship_shia", 1],
+      ["worship_zoroastrian", 1],
+      ["persianate_caravanserai", 1],
+      ["learning", 1]
+    ],
+    "resources": ["wine", "cotton"],
+    "isPort": false,
+    "onRiver": false,
+    "wallLevel": 3,
+    "isCapital": false,
+    "heartlandOf": ["buyids"],
+    "greatCity": false,
+    "foundedYear": null,
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "model knowledge — needs verification. Seat of Bahaʾ al-Dawla's Fars branch."
+    },
+    "fieldProvenance": {
+      "gamePopulation": {
+        "status": "invented",
+        "sourceIds": [],
+        "note": "game scale"
+      },
+      "owner1000": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification"
+      },
+      "foundedYear": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "[U] early Islamic foundation, often dated 693; null used"
+      },
+      "religionShares": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification; [U] proportions are illustrative"
+      },
+      "localNames": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification"
+      },
+      "tier": {
+        "status": "invented",
+        "sourceIds": [],
+        "note": "game scale: tier follows gamePopulation (balance.json settlement.cityTierMinPop)"
+      }
+    }
+  },
+  {
+    "id": "basra",
+    "name": "Basra",
+    "localNames": [
+      {
+        "lang": "ar",
+        "name": "al-Baṣra",
+        "script": "Latn"
+      }
+    ],
+    "modernName": "Basra, Iraq",
+    "lat": 30.5,
+    "lon": 47.8,
+    "regionName": "Lower Iraq",
+    "type": "city",
+    "tier": 4,
+    "gamePopulation": 10000,
+    "historicalPopulationEstimate": null,
+    "owner1000": "buyids",
+    "localPolityName": null,
+    "culture": "arab_andalusi",
+    "religionShares": {
+      "sunni_islam": 6500,
+      "shia_islam": 2500,
+      "judaism": 500,
+      "church_of_the_east": 500
+    },
+    "startingBuildings": [
+      ["core_government", 4],
+      ["walls", 2],
+      ["farms", 2],
+      ["markets", 2],
+      ["roads", 1],
+      ["ports", 2],
+      ["worship_sunni", 3],
+      ["worship_shia", 1],
+      ["learning", 2]
+    ],
+    "resources": ["pearls", "spices"],
+    "isPort": true,
+    "onRiver": true,
+    "wallLevel": 2,
+    "isCapital": false,
+    "heartlandOf": [],
+    "greatCity": false,
+    "foundedYear": 636,
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "model knowledge — needs verification. [U] the medieval city lay south-west of modern Basra, near al-Zubayr; placed on the Shatt al-Arab for the port."
+    },
+    "fieldProvenance": {
+      "gamePopulation": {
+        "status": "invented",
+        "sourceIds": [],
+        "note": "game scale"
+      },
+      "owner1000": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification"
+      },
+      "foundedYear": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "garrison town founded c. 636; model knowledge — needs verification"
+      },
+      "religionShares": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification; [U] proportions are illustrative"
+      },
+      "localNames": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification"
+      },
+      "tier": {
+        "status": "invented",
+        "sourceIds": [],
+        "note": "game scale: tier follows gamePopulation (balance.json settlement.cityTierMinPop)"
+      }
+    }
+  },
+  {
+    "id": "aleppo",
+    "name": "Aleppo",
+    "localNames": [
+      {
+        "lang": "ar",
+        "name": "Ḥalab",
+        "script": "Latn"
+      }
+    ],
+    "modernName": "Aleppo, Syria",
+    "lat": 36.2,
+    "lon": 37.16,
+    "regionName": "Northern Syria",
+    "type": "city",
+    "tier": 4,
+    "gamePopulation": 8000,
+    "historicalPopulationEstimate": null,
+    "owner1000": "independent",
+    "localPolityName": "Emirate of Aleppo (Hamdanid, under Luʾluʾ)",
+    "culture": "arab_andalusi",
+    "religionShares": {
+      "sunni_islam": 5000,
+      "shia_islam": 2500,
+      "eastern_orthodox": 1500,
+      "miaphysite": 500,
+      "judaism": 500
+    },
+    "startingBuildings": [
+      ["core_government", 4],
+      ["walls", 4],
+      ["farms", 2],
+      ["markets", 2],
+      ["roads", 1],
+      ["worship_sunni", 3],
+      ["worship_shia", 1],
+      ["worship_orthodox", 1]
+    ],
+    "resources": ["cotton", "olive_oil"],
+    "isPort": false,
+    "onRiver": false,
+    "wallLevel": 4,
+    "isCapital": false,
+    "heartlandOf": [],
+    "greatCity": false,
+    "foundedYear": null,
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "model knowledge — needs verification"
+    },
+    "fieldProvenance": {
+      "gamePopulation": {
+        "status": "invented",
+        "sourceIds": [],
+        "note": "game scale"
+      },
+      "owner1000": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification; [U] the Hamdanid line ended 1002–1004 under the regent Luʾluʾ; under Byzantine protection (HISTORY_NOTES §3)"
+      },
+      "foundedYear": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification; ancient or unknown foundation, null used"
+      },
+      "religionShares": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification; [U] proportions are illustrative; [U] Shia Islam was strong in 10th–11th-century Aleppo."
+      },
+      "localNames": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification"
+      },
+      "tier": {
+        "status": "invented",
+        "sourceIds": [],
+        "note": "game scale: tier follows gamePopulation (balance.json settlement.cityTierMinPop)"
+      }
+    }
+  },
+  {
+    "id": "mosul",
+    "name": "Mosul",
+    "localNames": [
+      {
+        "lang": "ar",
+        "name": "al-Mawṣil",
+        "script": "Latn"
+      }
+    ],
+    "modernName": "Mosul, Iraq",
+    "lat": 36.34,
+    "lon": 43.13,
+    "regionName": "Jazīra",
+    "type": "city",
+    "tier": 4,
+    "gamePopulation": 7000,
+    "historicalPopulationEstimate": null,
+    "owner1000": "independent",
+    "localPolityName": "Uqaylid Emirate",
+    "culture": "arab_andalusi",
+    "religionShares": {
+      "sunni_islam": 5500,
+      "church_of_the_east": 2000,
+      "shia_islam": 1000,
+      "miaphysite": 1000,
+      "judaism": 500
+    },
+    "startingBuildings": [
+      ["core_government", 4],
+      ["walls", 3],
+      ["farms", 2],
+      ["markets", 2],
+      ["roads", 1],
+      ["worship_sunni", 3],
+      ["worship_church_of_the_east", 1],
+      ["worship_shia", 1],
+      ["worship_miaphysite", 1]
+    ],
+    "resources": ["grain", "cotton"],
+    "isPort": false,
+    "onRiver": true,
+    "wallLevel": 3,
+    "isCapital": false,
+    "heartlandOf": [],
+    "greatCity": false,
+    "foundedYear": null,
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "model knowledge — needs verification"
+    },
+    "fieldProvenance": {
+      "gamePopulation": {
+        "status": "invented",
+        "sourceIds": [],
+        "note": "game scale"
+      },
+      "owner1000": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification; [U] held by the Uqaylid emirs from the 990s under nominal Buyid and Abbasid recognition; alternative: Buyid"
+      },
+      "foundedYear": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification; ancient or unknown foundation, null used"
+      },
+      "religionShares": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification; [U] proportions are illustrative"
+      },
+      "localNames": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification"
+      },
+      "tier": {
+        "status": "invented",
+        "sourceIds": [],
+        "note": "game scale: tier follows gamePopulation (balance.json settlement.cityTierMinPop)"
+      }
+    }
+  },
+  {
+    "id": "tbilisi",
+    "name": "Tbilisi",
+    "localNames": [
+      {
+        "lang": "ka",
+        "name": "Tpilisi",
+        "script": "Latn"
+      },
+      {
+        "lang": "ar",
+        "name": "Tiflīs",
+        "script": "Latn"
+      }
+    ],
+    "modernName": "Tbilisi, Georgia",
+    "lat": 41.69,
+    "lon": 44.8,
+    "regionName": "Kartli",
+    "type": "city",
+    "tier": 3,
+    "gamePopulation": 5000,
+    "historicalPopulationEstimate": null,
+    "owner1000": "independent",
+    "localPolityName": "Emirate of Tiflis",
+    "culture": "byzantine_caucasus",
+    "religionShares": {
+      "eastern_orthodox": 5000,
+      "sunni_islam": 4000,
+      "miaphysite": 1000
+    },
+    "startingBuildings": [
+      ["core_government", 3],
+      ["walls", 3],
+      ["farms", 2],
+      ["markets", 1],
+      ["worship_orthodox", 2],
+      ["worship_sunni", 1],
+      ["worship_miaphysite", 1]
+    ],
+    "resources": ["wine"],
+    "isPort": false,
+    "onRiver": true,
+    "wallLevel": 3,
+    "isCapital": false,
+    "heartlandOf": [],
+    "greatCity": false,
+    "foundedYear": null,
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "model knowledge — needs verification. A Muslim emirate with a large Christian population (HISTORY_NOTES §3)."
+    },
+    "fieldProvenance": {
+      "gamePopulation": {
+        "status": "invented",
+        "sourceIds": [],
+        "note": "game scale"
+      },
+      "owner1000": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification"
+      },
+      "foundedYear": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "[U] traditionally founded in the 5th century; null used"
+      },
+      "religionShares": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification; [U] proportions are illustrative; [U] Muslim emirs over a largely Christian population."
+      },
+      "localNames": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification; [U] Old Georgian spelling needs checking"
+      },
+      "tier": {
+        "status": "invented",
+        "sourceIds": [],
+        "note": "game scale: tier follows gamePopulation (balance.json settlement.cityTierMinPop)"
+      }
+    }
+  },
+  {
+    "id": "kutaisi",
+    "name": "Kutaisi",
+    "localNames": [
+      {
+        "lang": "ka",
+        "name": "Kʻutʻatʻisi",
+        "script": "Latn"
+      }
+    ],
+    "modernName": "Kutaisi, Georgia",
+    "lat": 42.27,
+    "lon": 42.7,
+    "regionName": "Egrisi",
+    "type": "city",
+    "tier": 3,
+    "gamePopulation": 2500,
+    "historicalPopulationEstimate": null,
+    "owner1000": "georgia",
+    "localPolityName": null,
+    "culture": "byzantine_caucasus",
+    "religionShares": {
+      "eastern_orthodox": 10000
+    },
+    "startingBuildings": [
+      ["core_government", 3],
+      ["walls", 2],
+      ["farms", 2],
+      ["markets", 1],
+      ["worship_orthodox", 2],
+      ["barracks", 2]
+    ],
+    "resources": ["wine", "timber"],
+    "isPort": false,
+    "onRiver": true,
+    "wallLevel": 2,
+    "isCapital": true,
+    "heartlandOf": ["georgia"],
+    "greatCity": false,
+    "foundedYear": null,
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "model knowledge — needs verification. Seat of Bagrat III, king of Abkhazia and Kartli; unification of Georgia in 1008 is an event."
+    },
+    "fieldProvenance": {
+      "gamePopulation": {
+        "status": "invented",
+        "sourceIds": [],
+        "note": "game scale"
+      },
+      "owner1000": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification"
+      },
+      "foundedYear": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification; ancient or unknown foundation, null used"
+      },
+      "religionShares": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification"
+      },
+      "localNames": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification; [U] Old Georgian form needs checking"
+      },
+      "tier": {
+        "status": "invented",
+        "sourceIds": [],
+        "note": "game scale: tier follows gamePopulation (balance.json settlement.cityTierMinPop)"
+      }
+    }
+  },
+  {
+    "id": "medina",
+    "name": "Medina",
+    "localNames": [
+      {
+        "lang": "ar",
+        "name": "al-Madīna",
+        "script": "Latn"
+      }
+    ],
+    "modernName": "Medina, Saudi Arabia",
+    "lat": 24.47,
+    "lon": 39.61,
+    "regionName": "Ḥijāz",
+    "type": "city",
+    "tier": 3,
+    "gamePopulation": 2400,
+    "historicalPopulationEstimate": null,
+    "owner1000": "independent",
+    "localPolityName": "Emirate of Medina (Fatimid suzerainty)",
+    "culture": "arab_andalusi",
+    "religionShares": {
+      "sunni_islam": 7000,
+      "shia_islam": 3000
+    },
+    "startingBuildings": [
+      ["core_government", 3],
+      ["walls", 2],
+      ["farms", 2],
+      ["markets", 1],
+      ["worship_sunni", 2],
+      ["worship_shia", 1]
+    ],
+    "resources": [],
+    "isPort": false,
+    "onRiver": false,
+    "wallLevel": 2,
+    "isCapital": false,
+    "heartlandOf": [],
+    "greatCity": false,
+    "foundedYear": null,
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "model knowledge — needs verification"
+    },
+    "fieldProvenance": {
+      "gamePopulation": {
+        "status": "invented",
+        "sourceIds": [],
+        "note": "game scale"
+      },
+      "owner1000": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification; [U] local Husaynid emirs acknowledging the Fatimids, treated like Mecca (HISTORY_NOTES §3)"
+      },
+      "foundedYear": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification; ancient or unknown foundation, null used"
+      },
+      "religionShares": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification; [U] proportions are illustrative; [U] Husaynid emirs; Shia share illustrative."
+      },
+      "localNames": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification"
+      },
+      "tier": {
+        "status": "invented",
+        "sourceIds": [],
+        "note": "game scale: tier follows gamePopulation (balance.json settlement.cityTierMinPop)"
+      }
+    }
+  },
+  {
+    "id": "aden",
+    "name": "Aden",
+    "localNames": [
+      {
+        "lang": "ar",
+        "name": "ʿAdan",
+        "script": "Latn"
+      }
+    ],
+    "modernName": "Aden, Yemen",
+    "lat": 12.79,
+    "lon": 45.03,
+    "regionName": "Yemen",
+    "type": "city",
+    "tier": 3,
+    "gamePopulation": 2500,
+    "historicalPopulationEstimate": null,
+    "owner1000": "independent",
+    "localPolityName": "Port of Aden",
+    "culture": "arab_andalusi",
+    "religionShares": {
+      "sunni_islam": 8000,
+      "shia_islam": 1000,
+      "judaism": 1000
+    },
+    "startingBuildings": [
+      ["core_government", 3],
+      ["walls", 2],
+      ["farms", 2],
+      ["markets", 1],
+      ["ports", 2],
+      ["worship_sunni", 2],
+      ["worship_shia", 1],
+      ["worship_jewish", 1]
+    ],
+    "resources": ["incense", "spices"],
+    "isPort": true,
+    "onRiver": false,
+    "wallLevel": 2,
+    "isCapital": false,
+    "heartlandOf": [],
+    "greatCity": false,
+    "foundedYear": null,
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "model knowledge — needs verification"
+    },
+    "fieldProvenance": {
+      "gamePopulation": {
+        "status": "invented",
+        "sourceIds": [],
+        "note": "game scale"
+      },
+      "owner1000": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification; [U] Ziyadid authority from Zabid was weak around 1000; the governing family of Aden is uncertain (HISTORY_NOTES §3)"
+      },
+      "foundedYear": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification; ancient or unknown foundation, null used"
+      },
+      "religionShares": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification; [U] proportions are illustrative"
+      },
+      "localNames": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification"
+      },
+      "tier": {
+        "status": "invented",
+        "sourceIds": [],
+        "note": "game scale: tier follows gamePopulation (balance.json settlement.cityTierMinPop)"
       }
     }
   }

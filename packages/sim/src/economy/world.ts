@@ -1,0 +1,134 @@
+import type { BuildingChain, Culture, Faction, Settlement, Unit } from '../data/schemas.ts';
+
+export interface ResourceInfo {
+  id: string;
+  baseValue: number;
+}
+import { compareIds, sortedIds } from '../util/sortedIds.ts';
+import type { EconomyRules } from './rules.ts';
+
+/** A trade link from one settlement to another, with its route kind and sea length. */
+export interface TradeLink {
+  to: string;
+  kind: 'land' | 'sea';
+  /** Sea route length in tiles (0 for land). */
+  seaTiles: number;
+}
+
+/**
+ * Static facts the turn processor needs and the save does not carry: data
+ * records plus the baked region graph. Built once per game from /data; never
+ * mutated. Everything is keyed by id and iterated through sorted id lists.
+ */
+export interface World {
+  rules: EconomyRules;
+  settlements: Readonly<Record<string, Settlement>>;
+  settlementIds: readonly string[];
+  buildings: Readonly<Record<string, BuildingChain>>;
+  units: Readonly<Record<string, Unit>>;
+  resources: Readonly<Record<string, ResourceInfo>>;
+  cultures: Readonly<Record<string, Culture>>;
+  factions: Readonly<Record<string, Faction>>;
+  /** Region steps between settlements (BFS over the region graph); missing = unreachable. */
+  steps: Readonly<Record<string, Readonly<Record<string, number>>>>;
+  /** Neighbouring settlements (adjacent regions). */
+  neighbours: Readonly<Record<string, readonly string[]>>;
+  /** Potential trade partners per settlement (land within reach, or sea lanes between ports). */
+  tradeLinks: Readonly<Record<string, readonly TradeLink[]>>;
+}
+
+export interface WorldInput {
+  rules: EconomyRules;
+  settlements: readonly Settlement[];
+  buildings: readonly BuildingChain[];
+  units: readonly Unit[];
+  resources: readonly ResourceInfo[];
+  cultures: readonly Culture[];
+  factions: readonly Faction[];
+  /** Only these settlements take part (the scenario's list). */
+  activeSettlements: readonly string[];
+  /** Adjacent settlement pairs from the region bake. */
+  adjacency: readonly (readonly [string, string])[];
+  /** Port pairs connected by sea lanes, with route length in tiles. */
+  seaLanes: readonly (readonly [string, string, number])[];
+}
+
+function byId<T extends { id: string }>(list: readonly T[]): Record<string, T> {
+  const out: Record<string, T> = {};
+  for (const x of [...list].sort((a, b) => compareIds(a.id, b.id))) out[x.id] = x;
+  return out;
+}
+
+export function buildWorld(input: WorldInput): World {
+  const active = new Set(input.activeSettlements);
+  const settlements = byId(input.settlements.filter((s) => active.has(s.id)));
+  const settlementIds = sortedIds(settlements);
+  const adj: Record<string, string[]> = {};
+  for (const id of settlementIds) adj[id] = [];
+  for (const [a, b] of input.adjacency) {
+    if (!adj[a] || !adj[b] || a === b) continue;
+    if (!adj[a].includes(b)) adj[a].push(b);
+    if (!adj[b].includes(a)) adj[b].push(a);
+  }
+  for (const id of settlementIds) adj[id]!.sort(compareIds);
+
+  const steps: Record<string, Record<string, number>> = {};
+  for (const from of settlementIds) {
+    const dist: Record<string, number> = { [from]: 0 };
+    let frontier = [from];
+    for (let d = 1; frontier.length; d++) {
+      const next: string[] = [];
+      for (const f of frontier) {
+        for (const n of adj[f]!) {
+          if (dist[n] !== undefined) continue;
+          dist[n] = d;
+          next.push(n);
+        }
+      }
+      frontier = next.sort(compareIds);
+    }
+    steps[from] = dist;
+  }
+
+  const links: Record<string, TradeLink[]> = {};
+  const maxLand = input.rules.tradeLinkMaxSteps + 3; // reach grows with road level; filtered per turn
+  for (const from of settlementIds) {
+    const list: TradeLink[] = [];
+    for (const to of settlementIds) {
+      const d = steps[from]![to];
+      if (to !== from && d !== undefined && d <= maxLand)
+        list.push({ to, kind: 'land', seaTiles: 0 });
+    }
+    links[from] = list;
+  }
+  // Sea lanes: each port keeps only its nearest few (ties broken by id).
+  const lanesOf: Record<string, TradeLink[]> = {};
+  for (const [a, b, tiles] of input.seaLanes) {
+    if (!links[a] || !links[b] || tiles > input.rules.seaTradeMaxTiles) continue;
+    (lanesOf[a] ??= []).push({ to: b, kind: 'sea', seaTiles: tiles });
+    (lanesOf[b] ??= []).push({ to: a, kind: 'sea', seaTiles: tiles });
+  }
+  for (const id of settlementIds) {
+    const nearest = (lanesOf[id] ?? [])
+      .sort((x, y) => x.seaTiles - y.seaTiles || compareIds(x.to, y.to))
+      .slice(0, input.rules.seaLanesPerPort);
+    links[id]!.push(...nearest);
+  }
+  for (const id of settlementIds) {
+    links[id]!.sort((x, y) => compareIds(x.to, y.to) || compareIds(x.kind, y.kind));
+  }
+
+  return {
+    rules: input.rules,
+    settlements,
+    settlementIds,
+    buildings: byId(input.buildings),
+    units: byId(input.units),
+    resources: byId(input.resources),
+    cultures: byId(input.cultures),
+    factions: byId(input.factions),
+    steps,
+    neighbours: adj,
+    tradeLinks: links,
+  };
+}

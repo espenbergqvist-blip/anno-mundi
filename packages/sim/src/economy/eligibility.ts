@@ -1,0 +1,105 @@
+import type { Unit } from '../data/schemas.ts';
+import { sortedIds } from '../util/sortedIds.ts';
+import { buildTurns } from './formulas.ts';
+import type { SettlementState } from './state.ts';
+import type { World } from './world.ts';
+
+export type BuildCheck =
+  | { ok: true; chain: string; level: number; cost: number; turns: number }
+  | { ok: false; chain: string; level: number; reason: string };
+
+/** Chains whose top level needs a technology that does not exist before Phase 7. */
+const TECH_LOCKED: Readonly<Record<string, number>> = { walls: 5 };
+
+/**
+ * Whether the next level of a building chain can be queued in a settlement,
+ * counting levels already queued (brief §5.2–5.3).
+ */
+export function checkBuild(
+  world: World,
+  st: SettlementState,
+  settlementId: string,
+  chainId: string,
+  pacing: number,
+): BuildCheck {
+  const chain = world.buildings[chainId];
+  const queued = st.buildQueue.filter((q) => q.chain === chainId).length;
+  const level = (st.buildings[chainId] ?? 0) + queued + 1;
+  const fail = (reason: string): BuildCheck => ({ ok: false, chain: chainId, level, reason });
+  if (!chain) return fail('unknown building');
+  const lv = chain.levels[level - 1];
+  if (!lv) return fail('fully built');
+  const staticS = world.settlements[settlementId];
+  if (!staticS) return fail('unknown settlement');
+  const owner = world.factions[st.owner];
+  const culture = world.cultures[owner?.culture ?? staticS.culture];
+  if (TECH_LOCKED[chainId] !== undefined && level >= TECH_LOCKED[chainId]!)
+    return fail('needs a technology not yet available');
+  if (chain.cityOnly && st.type !== 'city') return fail('cities only');
+  if (chain.castleOnly && st.type !== 'castle') return fail('castles only');
+  if (chain.coastal && !staticS.isPort) return fail('needs a coast');
+  if (
+    chain.requiresResource.length &&
+    !chain.requiresResource.some((r) => staticS.resources.includes(r))
+  ) {
+    return fail('needs a mineral resource');
+  }
+  if (chain.requiresReligion && !st.religion[chain.requiresReligion])
+    return fail('that faith is not present');
+  if (chain.requiresCulture && chain.requiresCulture !== culture?.id)
+    return fail('belongs to another culture');
+  if (chainId === 'stables' && culture && !culture.hasHorses && !culture.hasCamels)
+    return fail('no horses or camels');
+  if (chainId === 'elephant_stables' && culture && !culture.hasElephants)
+    return fail('no war elephants');
+  if (chainId === 'core_government') {
+    // Level n unlocks tier n: it needs tier n−1 and the population for tier n.
+    if (st.tier < level - 1) return fail(`needs tier ${level - 1}`);
+    const r = world.rules;
+    const needed =
+      st.type === 'city'
+        ? (r.cityTierMinPop[level - 1] ?? Infinity)
+        : Math.trunc(((r.castleTierPopCap[level - 2] ?? 0) * 3) / 4);
+    if (st.population < needed) return fail(`needs ${needed} population`);
+    if (st.type === 'castle' && level > r.castleTierPopCap.length)
+      return fail('castles stop at tier 5');
+  } else if (lv.minTier > st.tier) {
+    return fail(`needs tier ${lv.minTier}`);
+  }
+  if (st.buildQueue.length >= world.rules.buildQueueMax) return fail('queue full');
+  return { ok: true, chain: chainId, level, cost: lv.cost, turns: buildTurns(lv.years, pacing) };
+}
+
+/** Every chain id with its build check, for the UI and the AI (sorted by id). */
+export function buildOptions(
+  world: World,
+  st: SettlementState,
+  settlementId: string,
+  pacing: number,
+): BuildCheck[] {
+  return sortedIds(world.buildings).map((c) => checkBuild(world, st, settlementId, c, pacing));
+}
+
+export type RecruitCheck = { ok: true; unit: Unit } | { ok: false; reason: string };
+
+/** Whether the owner can recruit a unit here: owner's culture roster and the settlement's buildings. */
+export function checkRecruit(world: World, st: SettlementState, unitId: string): RecruitCheck {
+  const unit = world.units[unitId];
+  if (!unit) return { ok: false, reason: 'unknown unit' };
+  const owner = world.factions[st.owner];
+  if (!owner) return { ok: false, reason: 'independent settlements do not recruit' };
+  if (unit.culture !== owner.culture) return { ok: false, reason: "not in this faction's roster" };
+  const [chain, minLevel] = unit.recruitFrom;
+  if ((st.buildings[chain] ?? 0) < minLevel)
+    return { ok: false, reason: `needs ${chain} level ${minLevel}` };
+  if (st.recruitQueue.length >= world.rules.recruitQueueMax)
+    return { ok: false, reason: 'queue full' };
+  return { ok: true, unit };
+}
+
+/** Units of a culture sorted by id. */
+export function unitsOfCulture(world: World, culture: string): Unit[] {
+  return sortedIds(world.units)
+    .map((id) => world.units[id]!)
+    .filter((u) => u.culture === culture);
+}

@@ -1,66 +1,227 @@
+import fc from 'fast-check';
 import { describe, expect, it } from 'vitest';
 import type { Command } from './commands.ts';
-import { newGame } from './newGame.ts';
-import { processTurn } from './turn.ts';
+import { hashState } from './hash.ts';
+import { testGame, testWorld } from './testing/fixtures.ts';
+import { applyCommands, processTurn } from './turn.ts';
+import type { GameState } from './state.ts';
 
-const base = () =>
-  newGame({
-    seed: 1,
-    pacing: 2,
-    startYear: 1000,
-    winterSeverityBp: [2000, 4500, 2500, 1000],
-    players: [{ id: 'p1', factionId: null }],
-    owners: [
-      { id: 'venice', owner: 'venice' },
-      { id: 'cairo', owner: 'fatimids' },
-    ],
-  });
+const world = testWorld();
+const end: Command = { type: 'EndTurn', playerId: 'p1' };
+const play = (s: GameState, cmds: Command[] = []) => processTurn(world, s, [...cmds, end], s.rng);
 
-describe('processTurn', () => {
-  it('advances the turn when every player ends it, without mutating input', () => {
-    const s = base();
-    const frozen = JSON.stringify(s);
-    const r = processTurn(s, [{ type: 'EndTurn', playerId: 'p1' }], s.rng);
-    expect(JSON.stringify(s)).toBe(frozen);
-    expect(r.state.meta.turn).toBe(1);
-    expect(r.events).toMatchObject([
-      { type: 'TurnStarted', turn: 1, year: 1000, season: 'winter' },
+describe('commands', () => {
+  it('queueing pays up front; cancelling refunds the item and the levels that depended on it', () => {
+    const s = testGame(world);
+    const q = applyCommands(world, s, [
+      { type: 'QueueBuilding', factionId: 'alpha', settlementId: 'aa', chain: 'farms' },
+      { type: 'QueueBuilding', factionId: 'alpha', settlementId: 'aa', chain: 'farms' },
+      { type: 'QueueBuilding', factionId: 'alpha', settlementId: 'aa', chain: 'roads' },
+    ]).state;
+    expect(q.factions['alpha']!.treasury).toBe(5000 - 300 - 800 - 300);
+    expect(q.settlements['aa']!.buildQueue.map((b) => `${b.chain}${b.level}`)).toEqual([
+      'farms1',
+      'farms2',
+      'roads1',
     ]);
-    expect(r.state.meta.winterSeverity).toBe(
-      (r.events[0] as { winterSeverity: number }).winterSeverity,
-    );
-    expect(r.rng).not.toEqual(s.rng);
+    const c = applyCommands(world, q, [
+      { type: 'CancelBuilding', factionId: 'alpha', settlementId: 'aa', index: 0 },
+    ]).state;
+    expect(c.settlements['aa']!.buildQueue.map((b) => `${b.chain}${b.level}`)).toEqual(['roads1']);
+    expect(c.factions['alpha']!.treasury).toBe(5000 - 300);
   });
 
-  it('waits until all players have ended the turn (hot-seat ready)', () => {
+  it('rejects commands for settlements the faction does not hold, unaffordable items and unknown players', () => {
+    const s = testGame(world);
+    const r = applyCommands(world, s, [
+      { type: 'SetTaxRate', factionId: 'alpha', settlementId: 'dd', rate: 3 },
+      { type: 'QueueBuilding', factionId: 'alpha', settlementId: 'zz', chain: 'farms' },
+      { type: 'EndTurn', playerId: 'nobody' },
+      { type: 'Teleport' } as unknown as Command,
+    ]);
+    expect(r.events.map((e) => e.type)).toEqual([
+      'CommandRejected',
+      'CommandRejected',
+      'CommandRejected',
+      'CommandRejected',
+    ]);
+    const poor = {
+      ...s,
+      factions: { ...s.factions, alpha: { ...s.factions['alpha']!, treasury: 10 } },
+    };
+    expect(
+      applyCommands(world, poor, [
+        { type: 'QueueBuilding', factionId: 'alpha', settlementId: 'aa', chain: 'farms' },
+      ]).events[0],
+    ).toMatchObject({ reason: 'not enough coin' });
+  });
+
+  it('recruitment pays, can be cancelled with a refund, and tax can be set', () => {
+    let s = testGame(world);
+    s = {
+      ...s,
+      settlements: {
+        ...s.settlements,
+        aa: {
+          ...s.settlements['aa']!,
+          buildings: { ...s.settlements['aa']!.buildings, barracks: 1 },
+        },
+      },
+    };
+    const r = applyCommands(world, s, [
+      { type: 'RecruitUnit', factionId: 'alpha', settlementId: 'aa', unit: 'lw_levy' },
+      { type: 'SetTaxRate', factionId: 'alpha', settlementId: 'aa', rate: 0 },
+    ]).state;
+    expect(r.settlements['aa']!.recruitQueue).toHaveLength(1);
+    expect(r.settlements['aa']!.taxRate).toBe(0);
+    expect(r.factions['alpha']!.treasury).toBe(4800);
+    const c = applyCommands(world, r, [
+      { type: 'CancelRecruit', factionId: 'alpha', settlementId: 'aa', index: 0 },
+    ]).state;
+    expect(c.factions['alpha']!.treasury).toBe(5000);
+  });
+});
+
+describe('end-of-turn resolution', () => {
+  it('waits for every player (hot-seat) and never mutates its input', () => {
     const s = {
-      ...base(),
+      ...testGame(world),
       players: [
-        { id: 'p1', factionId: null },
-        { id: 'p2', factionId: null },
+        { id: 'p1', factionId: 'alpha' },
+        { id: 'p2', factionId: 'beta' },
       ],
     };
-    const half = processTurn(s, [{ type: 'EndTurn', playerId: 'p1' }], s.rng);
-    expect(half.state).toBe(s);
-    const full = processTurn(
-      s,
-      [
-        { type: 'EndTurn', playerId: 'p1' },
-        { type: 'EndTurn', playerId: 'p2' },
-      ],
-      s.rng,
-    );
+    const frozen = JSON.stringify(s);
+    const half = processTurn(world, s, [end], s.rng);
+    expect(half.state.meta.turn).toBe(0);
+    const full = processTurn(world, s, [end, { type: 'EndTurn', playerId: 'p2' }], s.rng);
     expect(full.state.meta.turn).toBe(1);
+    expect(JSON.stringify(s)).toBe(frozen);
   });
 
-  it('rejects unknown players and malformed commands without applying them', () => {
-    const s = base();
-    const r = processTurn(
-      s,
-      [{ type: 'EndTurn', playerId: 'nobody' }, { type: 'Teleport' } as unknown as Command],
-      s.rng,
+  it('collects income into treasuries and reports it', () => {
+    const s = testGame(world);
+    const r = play(s);
+    const inc = r.events.find((e) => e.type === 'FactionIncome' && e.factionId === 'alpha');
+    expect(inc).toBeDefined();
+    expect(r.state.factions['alpha']!.treasury).toBe(
+      5000 + r.state.factions['alpha']!.lastIncome - r.state.factions['alpha']!.lastExpenses,
     );
-    expect(r.state).toBe(s);
-    expect(r.events.map((e) => e.type)).toEqual(['CommandRejected', 'CommandRejected']);
+    expect(r.state.factions['alpha']!.lastIncome).toBeGreaterThan(0);
+  });
+
+  it('completes buildings after their turns and raises the tier with a new seat of government', () => {
+    let s = testGame(world);
+    s = {
+      ...s,
+      settlements: { ...s.settlements, aa: { ...s.settlements['aa']!, population: 7000 } },
+    };
+    let r = play(s, [
+      { type: 'QueueBuilding', factionId: 'alpha', settlementId: 'aa', chain: 'core_government' },
+    ]);
+    for (let i = 1; i < 8; i++) r = play(r.state);
+    expect(r.state.settlements['aa']!.tier).toBe(4);
+    expect(r.state.settlements['aa']!.buildings['core_government']).toBe(4);
+  });
+
+  it('recruited units join the garrison', () => {
+    let s = testGame(world);
+    s = {
+      ...s,
+      settlements: {
+        ...s.settlements,
+        aa: {
+          ...s.settlements['aa']!,
+          buildings: { ...s.settlements['aa']!.buildings, barracks: 1 },
+        },
+      },
+    };
+    const before = s.settlements['aa']!.garrison.length;
+    const r = play(s, [
+      { type: 'RecruitUnit', factionId: 'alpha', settlementId: 'aa', unit: 'lw_levy' },
+    ]);
+    expect(r.state.settlements['aa']!.garrison.length).toBe(before + 1);
+    expect(r.events.some((e) => e.type === 'UnitRecruited')).toBe(true);
+  });
+
+  it('bankruptcy for 3 turns makes the costliest unit desert', () => {
+    let s = testGame(world);
+    s = {
+      ...s,
+      factions: { ...s.factions, alpha: { ...s.factions['alpha']!, treasury: -100000 } },
+      settlements: {
+        ...s.settlements,
+        bb: {
+          ...s.settlements['bb']!,
+          buildings: {},
+          garrison: [
+            { unit: 'lw_knights', men: 60 },
+            { unit: 'lw_levy', men: 150 },
+            { unit: 'lw_levy', men: 150 },
+          ],
+        },
+      },
+    };
+    let r = play(s);
+    r = play(r.state);
+    r = play(r.state);
+    expect(r.events.find((e) => e.type === 'Bankruptcy')).toMatchObject({
+      factionId: 'alpha',
+      desertedUnit: 'lw_knights',
+    });
+    expect(r.state.factions['alpha']!.bankrupt).toBe(true);
+  });
+
+  it('settlements in deep unrest revolt and become Independent with a name', () => {
+    let s = testGame(world);
+    // A foreign-faith, foreign-culture town far from a bankrupt owner's capital, Very High tax, no garrison.
+    s = {
+      ...s,
+      factions: { ...s.factions, beta: { ...s.factions['beta']!, treasury: -1000000 } },
+      settlements: {
+        ...s.settlements,
+        bb: {
+          ...s.settlements['bb']!,
+          owner: 'beta',
+          taxRate: 3,
+          garrison: [],
+          buildings: {},
+        },
+      },
+    };
+    let revolted = false;
+    let r = { state: s };
+    for (let i = 0; i < 20 && !revolted; i++) {
+      const next = play(
+        r.state,
+        [{ type: 'SetTaxRate', factionId: 'beta', settlementId: 'bb', rate: 3 }].filter(
+          () => r.state.settlements['bb']!.owner === 'beta',
+        ) as Command[],
+      );
+      revolted = next.events.some((e) => e.type === 'Revolt' && e.settlementId === 'bb');
+      r = next;
+    }
+    expect(revolted).toBe(true);
+    expect(r.state.settlements['bb']!.owner).not.toBe('beta');
+  });
+
+  it('keeps invariants for any seed over 20 turns (property)', () => {
+    fc.assert(
+      fc.property(fc.integer({ min: 0, max: 2 ** 31 }), (seed) => {
+        let s = testGame(world, seed);
+        for (let i = 0; i < 20; i++) s = play(s).state;
+        for (const st of Object.values(s.settlements)) {
+          expect(st.population).toBeGreaterThan(0);
+          expect(Number.isInteger(st.population)).toBe(true);
+          expect(Object.values(st.religion).reduce((a, b) => a + b, 0)).toBe(10000);
+          expect(st.order).toBeGreaterThanOrEqual(0);
+          expect(st.order).toBeLessThanOrEqual(20000);
+          expect(typeof st.owner).toBe('string');
+        }
+        for (const f of Object.values(s.factions)) expect(Number.isInteger(f.treasury)).toBe(true);
+        expect(() => hashState(s)).not.toThrow();
+      }),
+      { numRuns: 25 },
+    );
   });
 });

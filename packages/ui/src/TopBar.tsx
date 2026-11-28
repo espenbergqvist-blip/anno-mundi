@@ -1,17 +1,33 @@
 import { t } from './i18n.ts';
 import styles from './ui.module.css';
-import type { GameView } from './views.ts';
+import type { FactionSummaryView, GameView } from './views.ts';
 
 export interface TopBarProps {
   game: GameView;
+  faction: FactionSummaryView | null;
+  political: boolean;
+  onTogglePolitical: () => void;
   busy: boolean;
   onEndTurn: () => void;
   onSave: () => void;
   onLoad: () => void;
   onNewGame: () => void;
+  onExport: () => void;
 }
 
-export function TopBar({ game, busy, onEndTurn, onSave, onLoad, onNewGame }: TopBarProps) {
+export function TopBar({
+  game,
+  faction,
+  political,
+  onTogglePolitical,
+  busy,
+  onEndTurn,
+  onSave,
+  onLoad,
+  onNewGame,
+  onExport,
+}: TopBarProps) {
+  const net = faction ? faction.incomePerTurn - faction.expensesPerTurn : 0;
   const season = game.season ? `${t(`top.season.${game.season}`)} ` : '';
   return (
     <header className={styles.topBar} role="banner">
@@ -23,7 +39,32 @@ export function TopBar({ game, busy, onEndTurn, onSave, onLoad, onNewGame }: Top
       <span className={styles.turnNo} data-testid="turn">
         {t('top.turn', { turn: game.turn })} · {t(`top.pacing.${game.pacing}`)}
       </span>
+      <span className={styles.factionBox} data-testid="faction">
+        {faction ? (
+          <>
+            <span className={styles.swatch} style={{ background: faction.color }} />
+            <b>{faction.name}</b>
+            <span className={styles.coin} data-testid="treasury">
+              {t('top.treasury', { coin: faction.treasury.toLocaleString('en') })}
+            </span>
+            <small className={net < 0 ? styles.bad : styles.good}>
+              {t('top.perTurn', { sign: net >= 0 ? '+' : '', coin: net })}
+            </small>
+          </>
+        ) : (
+          <i>{t('top.observer')}</i>
+        )}
+      </span>
       <span className={styles.spacer} />
+      <button
+        type="button"
+        className={political ? styles.chipOn : styles.button}
+        aria-pressed={political}
+        onClick={onTogglePolitical}
+        data-testid="political"
+      >
+        {t('top.political')}
+      </button>
       <button type="button" className={styles.button} onClick={onNewGame}>
         {t('top.newGame')}
       </button>
@@ -32,6 +73,9 @@ export function TopBar({ game, busy, onEndTurn, onSave, onLoad, onNewGame }: Top
       </button>
       <button type="button" className={styles.button} onClick={onLoad}>
         {t('top.load')}
+      </button>
+      <button type="button" className={styles.button} onClick={onExport} data-testid="export">
+        {t('top.export')}
       </button>
       <button
         type="button"

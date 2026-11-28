@@ -3,14 +3,25 @@ import { join, relative } from 'node:path';
 import type { z } from 'zod';
 import {
   BalanceSchema,
+  BuildingFileSchema,
+  CultureFileSchema,
   FactionFileSchema,
+  ReligionFileSchema,
+  ResourceFileSchema,
+  ScenarioSchema,
+  UnitFileSchema,
   NamedSeasFileSchema,
   RegionOverridesFileSchema,
   SettlementFileSchema,
   SourcesFileSchema,
   type Balance,
+  type BuildingChain,
+  type Culture,
   type Faction,
+  type Religion,
+  type Scenario,
   type Settlement,
+  type Unit,
 } from '@anno/sim';
 
 export const ROOT = join(import.meta.dirname, '..', '..');
@@ -51,6 +62,12 @@ export interface GameData {
   sources: z.infer<typeof SourcesFileSchema>;
   namedSeas: z.infer<typeof NamedSeasFileSchema>;
   regionOverrides: z.infer<typeof RegionOverridesFileSchema>;
+  cultures: Culture[];
+  religions: Religion[];
+  resources: z.infer<typeof ResourceFileSchema>;
+  buildings: BuildingChain[];
+  units: Unit[];
+  scenarios: Scenario[];
 }
 
 export function loadData(): GameData {
@@ -70,7 +87,23 @@ export function loadData(): GameData {
       join(DATA, 'map', 'region_overrides.json'),
       RegionOverridesFileSchema,
     ),
+    cultures: jsonFilesIn(join(DATA, 'cultures')).flatMap((f) => parseFile(f, CultureFileSchema)),
+    religions: jsonFilesIn(join(DATA, 'religions')).flatMap((f) =>
+      parseFile(f, ReligionFileSchema),
+    ),
+    resources: parseFile(join(DATA, 'resources.json'), ResourceFileSchema),
+    buildings: jsonFilesIn(join(DATA, 'buildings')).flatMap((f) =>
+      parseFile(f, BuildingFileSchema),
+    ),
+    units: jsonFilesIn(join(DATA, 'units')).flatMap((f) => parseFile(f, UnitFileSchema)),
+    scenarios: jsonFilesIn(join(DATA, 'scenarios')).map((f) => parseFile(f, ScenarioSchema)),
   };
+}
+
+export function balList(balance: Balance, key: string): number[] {
+  const e = balance[key];
+  if (!e || !Array.isArray(e.value)) throw new DataError(`balance.json is missing list "${key}"`);
+  return e.value;
 }
 
 export function bal(balance: Balance, key: string): number {

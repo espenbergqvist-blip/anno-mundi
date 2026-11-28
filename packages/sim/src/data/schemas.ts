@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import { sortedIds } from '../util/sortedIds.ts';
 
 /** Lowercase slug; never renamed once used because saves refer to ids. */
 export const IdSchema = z.string().regex(/^[a-z0-9_]+$/, 'ids are lowercase a–z, 0–9 and _');
@@ -27,11 +28,17 @@ export const LocalNameSchema = z
   .strict();
 export type LocalName = z.infer<typeof LocalNameSchema>;
 
-/**
- * Phase 1 settlement record: identity, place, owner and provenance.
- * Economy fields from DATA_SPEC §6 (population, religion shares,
- * buildings, resources, culture) arrive with Phase 2.
- */
+/** Religion shares in basis points; must sum to exactly 10000. */
+export const ReligionSharesSchema = z
+  .record(IdSchema, z.number().int().min(1).max(10000))
+  .refine((r) => sortedIds(r).reduce((a, id) => a + (r[id] ?? 0), 0) === 10000, {
+    message: 'religion shares must sum to exactly 10000 basis points',
+  });
+
+/** City tiers 1–6 and castle tiers 1–5 (brief §5.2). Population thresholds live in balance.json. */
+export const SETTLEMENT_TIER_MAX = { city: 6, castle: 5 } as const;
+
+/** Settlement record (brief §7.3). `tile`, `regionType` and `landForced` are derived by the bake. */
 export const SettlementSchema = z
   .object({
     id: IdSchema,
@@ -42,19 +49,34 @@ export const SettlementSchema = z
     lon: z.number().min(-180).max(180),
     regionName: z.string().min(1),
     type: z.enum(['city', 'castle']),
-    tier: z.number().int().min(1).max(5),
+    tier: z.number().int().min(1).max(6),
+    gamePopulation: z.number().int().min(50).max(60000),
+    historicalPopulationEstimate: z
+      .object({ low: z.number().int().min(0), high: z.number().int().min(0) })
+      .strict()
+      .refine((h) => h.low <= h.high, { message: 'low must not exceed high' })
+      .nullable(),
     owner1000: z.union([IdSchema, z.literal('independent')]),
     localPolityName: z.string().min(1).nullable(),
+    culture: IdSchema,
+    religionShares: ReligionSharesSchema,
+    /** [buildingChainId, level] pairs. */
+    startingBuildings: z.array(z.tuple([IdSchema, z.number().int().min(1).max(6)])),
+    resources: z.array(IdSchema).max(3),
     isPort: z.boolean(),
     onRiver: z.boolean(),
+    wallLevel: z.number().int().min(0).max(5),
     isCapital: z.boolean(),
+    heartlandOf: z.array(IdSchema),
     greatCity: z.boolean(),
     foundedYear: z.number().int().nullable(),
     provenance: ProvenanceSchema,
     fieldProvenance: z
       .object({
+        gamePopulation: ProvenanceSchema,
         owner1000: ProvenanceSchema,
         foundedYear: ProvenanceSchema,
+        religionShares: ProvenanceSchema,
         localNames: ProvenanceSchema,
       })
       .catchall(ProvenanceSchema),
@@ -62,21 +84,43 @@ export const SettlementSchema = z
   .strict()
   .refine((s) => s.owner1000 !== 'independent' || s.localPolityName !== null, {
     message: 'independent settlements need a localPolityName',
-  });
+  })
+  .refine((s) => s.tier <= SETTLEMENT_TIER_MAX[s.type], { message: 'castles have tiers 1–5' });
 export type Settlement = z.infer<typeof SettlementSchema>;
 export const SettlementFileSchema = z.array(SettlementSchema);
 
-/**
- * Phase 1 faction record. Culture, religion, succession and the other
- * DATA_SPEC §3 fields become required in Phase 2 and later.
- */
+export const SuccessionLawSchema = z.enum([
+  'primogeniture',
+  'seniority',
+  'designation',
+  'elective',
+]);
+export const PersonalitySchema = z.enum([
+  'expansionist',
+  'defensive',
+  'mercantile',
+  'devout',
+  'opportunist',
+]);
+
+/** Faction record (DATA_SPEC §3). Characters, starting technology and emblems arrive in later phases. */
 export const FactionSchema = z
   .object({
     id: IdSchema,
     name: z.string().min(1),
     endonyms: z.array(LocalNameSchema),
     tier: z.enum(['playable', 'ai_major', 'religious_authority']),
+    culture: IdSchema,
+    religion: IdSchema,
+    religionSubtype: IdSchema.nullable(),
     capital: IdSchema,
+    heartland: z.array(IdSchema),
+    rivals: z.array(IdSchema),
+    personality: PersonalitySchema,
+    /** null = use the culture's law (proposed change C2). */
+    successionLaw: SuccessionLawSchema.nullable(),
+    lineage: z.enum(['patrilineal', 'matrilineal', 'bilateral']),
+    femaleRulersAllowed: z.boolean(),
     color: z.string().regex(/^#[0-9a-f]{6}$/),
     provenance: ProvenanceSchema,
   })
@@ -133,3 +177,173 @@ export const RegionOverrideSchema = z
   })
   .strict();
 export const RegionOverridesFileSchema = z.array(RegionOverrideSchema);
+
+export const CultureSchema = z
+  .object({
+    id: IdSchema,
+    name: z.string().min(1),
+    successionLaw: SuccessionLawSchema,
+    comingOfAge: z.number().int().min(12).max(21),
+    castleName: z.string().min(1),
+    learningBuildingName: z.string().min(1),
+    hasHorses: z.boolean(),
+    hasCamels: z.boolean(),
+    hasElephants: z.boolean(),
+    deepWater: z.boolean(),
+    /** Unique building chain id; null until the culture's content is written (Phase 6b for the full world). */
+    uniqueBuilding: IdSchema.nullable(),
+    provenance: ProvenanceSchema,
+  })
+  .strict();
+export type Culture = z.infer<typeof CultureSchema>;
+export const CultureFileSchema = z.array(CultureSchema);
+
+export const ReligionSchema = z
+  .object({
+    id: IdSchema,
+    name: z.string().min(1),
+    subtypes: z.array(IdSchema),
+    clericName: z.string().min(1),
+    /** Building chain for its places of worship, or null where the religion has none in the game yet. */
+    placeOfWorshipChain: IdSchema.nullable(),
+    authority: IdSchema.nullable(),
+    minorityOnly: z.boolean(),
+    provenance: ProvenanceSchema,
+  })
+  .strict();
+export type Religion = z.infer<typeof ReligionSchema>;
+export const ReligionFileSchema = z.array(ReligionSchema);
+
+export const ResourceSchema = z
+  .object({
+    id: IdSchema,
+    name: z.string().min(1),
+    baseValue: z.number().int().min(1).max(500),
+    kind: z.enum(['food', 'material', 'mineral', 'luxury', 'animal']),
+    mineable: z.boolean(),
+    provenance: ProvenanceSchema,
+  })
+  .strict();
+export const ResourceFileSchema = z.array(ResourceSchema);
+
+/** Closed list of building effects (DATA_SPEC §10). Values are integers in the stated unit. */
+export const EFFECT_KINDS = [
+  'taxBp', // tax income, basis points
+  'tradeBp', // trade income, basis points
+  'farmBp', // farming surplus, basis points
+  'growthBp', // population growth per year, basis points of population
+  'healthBp', // reduces squalor, basis points
+  'orderBp', // public order, basis points (10000 = 100%)
+  'conversionBp', // conversion pressure per year, basis points
+  'mineCoin', // coin per year from a mined resource
+  'roadLevel',
+  'portLevel',
+  'wallLevel',
+  'garrisonSlots', // free unit upkeep slots
+  'recruitSlots', // recruitment queue slots
+  'techDiffusionBp',
+] as const;
+export const EffectSchema = z
+  .object({ kind: z.enum(EFFECT_KINDS), value: z.number().int() })
+  .strict();
+
+export const BuildingLevelSchema = z
+  .object({
+    level: z.number().int().min(1).max(6),
+    name: z.string().min(1),
+    minTier: z.number().int().min(1).max(6),
+    cost: z.number().int().min(0),
+    /** Build time in years; converted to turns by pacing (rounded up). */
+    years: z.number().int().min(1).max(10),
+    effects: z.array(EffectSchema),
+  })
+  .strict();
+
+export const BuildingChainSchema = z
+  .object({
+    id: IdSchema,
+    name: z.string().min(1),
+    category: z.enum([
+      'government',
+      'defence',
+      'economy',
+      'health',
+      'religion',
+      'learning',
+      'military',
+      'unique',
+    ]),
+    levels: z.array(BuildingLevelSchema).min(1).max(6),
+    cityOnly: z.boolean(),
+    castleOnly: z.boolean(),
+    coastal: z.boolean(),
+    /** Needs one of these resources in the settlement (mines). */
+    requiresResource: z.array(IdSchema),
+    requiresReligion: IdSchema.nullable(),
+    requiresCulture: IdSchema.nullable(),
+    /** Culture-specific display names for the chain. */
+    nameByCulture: z.record(IdSchema, z.string().min(1)),
+    provenance: ProvenanceSchema,
+  })
+  .strict()
+  .refine((b) => b.levels.every((l, i) => l.level === i + 1), {
+    message: 'levels must be numbered 1, 2, 3…',
+  });
+export type BuildingChain = z.infer<typeof BuildingChainSchema>;
+export const BuildingFileSchema = z.array(BuildingChainSchema);
+
+export const UNIT_TAGS = [
+  'infantry',
+  'missile',
+  'cavalry',
+  'camel',
+  'elephant',
+  'siege',
+  'spear',
+  'heavy',
+  'light',
+  'elite',
+  'levy',
+  'naval',
+] as const;
+
+export const UnitSchema = z
+  .object({
+    id: IdSchema,
+    name: z.string().min(1),
+    culture: IdSchema,
+    men: z.number().int().min(10).max(400),
+    attack: z.number().int().min(0).max(20),
+    defence: z.number().int().min(0).max(20),
+    armour: z.number().int().min(0).max(20),
+    morale: z.number().int().min(1).max(20),
+    missile: z.number().int().min(0).max(20),
+    charge: z.number().int().min(0).max(20),
+    /** Coin per year. */
+    upkeep: z.number().int().min(0),
+    cost: z.number().int().min(0),
+    /** Recruitment time in turns at any pacing. */
+    turns: z.number().int().min(1).max(4),
+    tags: z.array(z.enum(UNIT_TAGS)).min(1),
+    /** [buildingChainId, minimum level]. */
+    recruitFrom: z.tuple([IdSchema, z.number().int().min(1).max(6)]),
+    description: z.string().min(20),
+    provenance: ProvenanceSchema,
+  })
+  .strict();
+export type Unit = z.infer<typeof UnitSchema>;
+export const UnitFileSchema = z.array(UnitSchema);
+
+/** A playable scenario: which settlements and factions take part and their starting state. */
+export const ScenarioSchema = z
+  .object({
+    id: IdSchema,
+    name: z.string().min(1),
+    settlements: z.array(IdSchema).min(2),
+    playableFactions: z.array(IdSchema).min(1),
+    defaultFaction: IdSchema,
+    startingTreasury: z.record(IdSchema, z.number().int().min(0)),
+    provenance: ProvenanceSchema,
+  })
+  .strict();
+export type Scenario = z.infer<typeof ScenarioSchema>;

@@ -1,7 +1,7 @@
 import { useEffect } from 'react';
 import { t } from './i18n.ts';
 import styles from './ui.module.css';
-import type { GameView, StatsView } from './views.ts';
+import type { GameView, StatsView, SummaryLineView } from './views.ts';
 
 export function StatusLine({ message }: { message: string | null }) {
   if (!message) return null;
@@ -59,5 +59,54 @@ export function TurnBanner({
       <div className={styles.bannerTitle}>{title}</div>
       <div className={styles.bannerSubtitle}>{subtitle}</div>
     </div>
+  );
+}
+
+/** Turn summary: what happened to the player, then notable events elsewhere. */
+export function TurnSummary({
+  title,
+  lines,
+  onClose,
+}: {
+  title: string;
+  lines: SummaryLineView[];
+  onClose: () => void;
+}) {
+  const mine = lines.filter((l) => l.mine);
+  const others = lines.filter((l) => !l.mine);
+  return (
+    <aside className={styles.summary} aria-label={title} data-testid="turn-summary">
+      <button
+        type="button"
+        className={styles.close}
+        onClick={onClose}
+        aria-label={t('summary.close')}
+      >
+        ×
+      </button>
+      <h2>{title}</h2>
+      {mine.length === 0 && others.length === 0 && (
+        <p className={styles.note}>{t('summary.none')}</p>
+      )}
+      <ul className={styles.summaryList}>
+        {mine.map((l, i) => (
+          <li key={i} className={styles[`line_${l.kind}`]}>
+            {l.text}
+          </li>
+        ))}
+      </ul>
+      {others.length > 0 && (
+        <>
+          <h3 className={styles.sectionTitle}>{t('summary.others')}</h3>
+          <ul className={styles.summaryList}>
+            {others.slice(0, 12).map((l, i) => (
+              <li key={i} className={styles[`line_${l.kind}`]}>
+                {l.text}
+              </li>
+            ))}
+          </ul>
+        </>
+      )}
+    </aside>
   );
 }

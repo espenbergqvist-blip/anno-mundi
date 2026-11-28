@@ -14,12 +14,40 @@
     "lon": 28.98,
     "regionName": "Thrace",
     "type": "city",
-    "tier": 5,
+    "tier": 6,
+    "gamePopulation": 30000,
+    "historicalPopulationEstimate": {
+      "low": 200000,
+      "high": 400000
+    },
     "owner1000": "byzantium",
     "localPolityName": null,
+    "culture": "byzantine_caucasus",
+    "religionShares": {
+      "eastern_orthodox": 9500,
+      "latin_christianity": 200,
+      "judaism": 200,
+      "sunni_islam": 100
+    },
+    "startingBuildings": [
+      ["core_government", 6],
+      ["walls", 5],
+      ["farms", 3],
+      ["markets", 4],
+      ["roads", 2],
+      ["ports", 3],
+      ["health", 2],
+      ["worship_orthodox", 3],
+      ["barracks", 3],
+      ["byzantine_imperial_workshop", 1],
+      ["learning", 3]
+    ],
+    "resources": ["silk", "fish"],
     "isPort": true,
     "onRiver": false,
+    "wallLevel": 5,
     "isCapital": true,
+    "heartlandOf": ["byzantium"],
     "greatCity": true,
     "foundedYear": 330,
     "provenance": {
@@ -28,6 +56,11 @@
       "note": "model knowledge — needs verification. Refounded as Constantinople in 330."
     },
     "fieldProvenance": {
+      "gamePopulation": {
+        "status": "invented",
+        "sourceIds": [],
+        "note": "game scale"
+      },
       "owner1000": {
         "status": "estimated",
         "sourceIds": [],
@@ -38,6 +71,11 @@
         "sourceIds": [],
         "note": "model knowledge — needs verification"
       },
+      "religionShares": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification; [U] proportions are illustrative"
+      },
       "localNames": {
         "status": "estimated",
         "sourceIds": [],
@@ -46,7 +84,12 @@
       "tier": {
         "status": "invented",
         "sourceIds": [],
-        "note": "game scale: 5 great city, 4 capital, 3 other"
+        "note": "game scale: tier follows gamePopulation (balance.json settlement.cityTierMinPop)"
+      },
+      "historicalPopulationEstimate": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "[U] modern estimates for c. 1000 vary widely; model knowledge — needs verification"
       }
     }
   },
@@ -65,12 +108,36 @@
     "lon": 12.5,
     "regionName": "Latium",
     "type": "city",
-    "tier": 5,
+    "tier": 4,
+    "gamePopulation": 7000,
+    "historicalPopulationEstimate": {
+      "low": 20000,
+      "high": 35000
+    },
     "owner1000": "papacy",
     "localPolityName": null,
+    "culture": "latin_west",
+    "religionShares": {
+      "latin_christianity": 9900,
+      "judaism": 100
+    },
+    "startingBuildings": [
+      ["core_government", 4],
+      ["walls", 3],
+      ["farms", 2],
+      ["markets", 2],
+      ["roads", 1],
+      ["worship_latin", 3],
+      ["barracks", 2],
+      ["latin_cathedral_chapter", 1],
+      ["learning", 2]
+    ],
+    "resources": ["wine", "grain"],
     "isPort": false,
     "onRiver": true,
+    "wallLevel": 3,
     "isCapital": true,
+    "heartlandOf": ["papacy"],
     "greatCity": true,
     "foundedYear": null,
     "provenance": {
@@ -79,6 +146,11 @@
       "note": "model knowledge — needs verification. Seat of the Papacy (non-playable authority)."
     },
     "fieldProvenance": {
+      "gamePopulation": {
+        "status": "invented",
+        "sourceIds": [],
+        "note": "game scale"
+      },
       "owner1000": {
         "status": "estimated",
         "sourceIds": [],
@@ -89,6 +161,11 @@
         "sourceIds": [],
         "note": "model knowledge — needs verification; ancient or unknown foundation, null used"
       },
+      "religionShares": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification; [U] proportions are illustrative"
+      },
       "localNames": {
         "status": "estimated",
         "sourceIds": [],
@@ -97,7 +174,12 @@
       "tier": {
         "status": "invented",
         "sourceIds": [],
-        "note": "game scale: 5 great city, 4 capital, 3 other"
+        "note": "game scale: tier follows gamePopulation (balance.json settlement.cityTierMinPop)"
+      },
+      "historicalPopulationEstimate": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "[U] model knowledge — needs verification"
       }
     }
   },
@@ -117,11 +199,32 @@
     "regionName": "Venetian Lagoon",
     "type": "city",
     "tier": 4,
+    "gamePopulation": 6500,
+    "historicalPopulationEstimate": null,
     "owner1000": "venice",
     "localPolityName": null,
+    "culture": "latin_west",
+    "religionShares": {
+      "latin_christianity": 9900,
+      "eastern_orthodox": 100
+    },
+    "startingBuildings": [
+      ["core_government", 4],
+      ["walls", 1],
+      ["farms", 2],
+      ["markets", 3],
+      ["roads", 1],
+      ["ports", 2],
+      ["mines", 1],
+      ["worship_latin", 3],
+      ["barracks", 1]
+    ],
+    "resources": ["salt", "glass", "fish"],
     "isPort": true,
     "onRiver": false,
+    "wallLevel": 1,
     "isCapital": true,
+    "heartlandOf": ["venice"],
     "greatCity": false,
     "foundedYear": null,
     "provenance": {
@@ -130,6 +233,11 @@
       "note": "model knowledge — needs verification. Lagoon city; tile may need forcing to land."
     },
     "fieldProvenance": {
+      "gamePopulation": {
+        "status": "invented",
+        "sourceIds": [],
+        "note": "game scale"
+      },
       "owner1000": {
         "status": "estimated",
         "sourceIds": [],
@@ -140,6 +248,11 @@
         "sourceIds": [],
         "note": "model knowledge — needs verification; ancient or unknown foundation, null used"
       },
+      "religionShares": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification; [U] proportions are illustrative"
+      },
       "localNames": {
         "status": "estimated",
         "sourceIds": [],
@@ -148,7 +261,7 @@
       "tier": {
         "status": "invented",
         "sourceIds": [],
-        "note": "game scale: 5 great city, 4 capital, 3 other"
+        "note": "game scale: tier follows gamePopulation (balance.json settlement.cityTierMinPop)"
       }
     }
   },
@@ -167,12 +280,38 @@
     "lon": 13.36,
     "regionName": "Sicily",
     "type": "city",
-    "tier": 4,
+    "tier": 5,
+    "gamePopulation": 15000,
+    "historicalPopulationEstimate": null,
     "owner1000": "kalbids",
     "localPolityName": null,
+    "culture": "arab_andalusi",
+    "religionShares": {
+      "sunni_islam": 7500,
+      "eastern_orthodox": 1800,
+      "judaism": 700
+    },
+    "startingBuildings": [
+      ["core_government", 5],
+      ["walls", 3],
+      ["farms", 3],
+      ["markets", 3],
+      ["roads", 1],
+      ["ports", 2],
+      ["health", 1],
+      ["worship_sunni", 3],
+      ["worship_orthodox", 1],
+      ["worship_jewish", 1],
+      ["barracks", 2],
+      ["andalusi_qaysariyya", 1],
+      ["learning", 1]
+    ],
+    "resources": ["grain", "sugar", "fish"],
     "isPort": true,
     "onRiver": false,
+    "wallLevel": 3,
     "isCapital": true,
+    "heartlandOf": ["kalbids"],
     "greatCity": false,
     "foundedYear": null,
     "provenance": {
@@ -181,6 +320,11 @@
       "note": "model knowledge — needs verification. Kalbid capital."
     },
     "fieldProvenance": {
+      "gamePopulation": {
+        "status": "invented",
+        "sourceIds": [],
+        "note": "game scale"
+      },
       "owner1000": {
         "status": "estimated",
         "sourceIds": [],
@@ -191,6 +335,11 @@
         "sourceIds": [],
         "note": "model knowledge — needs verification; ancient or unknown foundation, null used"
       },
+      "religionShares": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification; [U] proportions are illustrative; Greek-rite Christian and Jewish communities under Kalbid rule."
+      },
       "localNames": {
         "status": "estimated",
         "sourceIds": [],
@@ -199,7 +348,7 @@
       "tier": {
         "status": "invented",
         "sourceIds": [],
-        "note": "game scale: 5 great city, 4 capital, 3 other"
+        "note": "game scale: tier follows gamePopulation (balance.json settlement.cityTierMinPop)"
       }
     }
   },
@@ -218,12 +367,41 @@
     "lon": -4.78,
     "regionName": "al-Andalus",
     "type": "city",
-    "tier": 5,
+    "tier": 6,
+    "gamePopulation": 26000,
+    "historicalPopulationEstimate": {
+      "low": 100000,
+      "high": 450000
+    },
     "owner1000": "cordoba",
     "localPolityName": null,
+    "culture": "arab_andalusi",
+    "religionShares": {
+      "sunni_islam": 7500,
+      "latin_christianity": 1800,
+      "judaism": 700
+    },
+    "startingBuildings": [
+      ["core_government", 6],
+      ["walls", 4],
+      ["farms", 3],
+      ["markets", 4],
+      ["roads", 2],
+      ["health", 2],
+      ["worship_sunni", 3],
+      ["worship_latin", 1],
+      ["worship_jewish", 1],
+      ["barracks", 3],
+      ["andalusi_qaysariyya", 1],
+      ["learning", 3],
+      ["stables", 2]
+    ],
+    "resources": ["olive_oil", "silk", "horses"],
     "isPort": false,
     "onRiver": true,
+    "wallLevel": 4,
     "isCapital": true,
+    "heartlandOf": ["cordoba"],
     "greatCity": true,
     "foundedYear": null,
     "provenance": {
@@ -232,6 +410,11 @@
       "note": "model knowledge — needs verification. Real power with al-Mansur in 1000."
     },
     "fieldProvenance": {
+      "gamePopulation": {
+        "status": "invented",
+        "sourceIds": [],
+        "note": "game scale"
+      },
       "owner1000": {
         "status": "estimated",
         "sourceIds": [],
@@ -242,6 +425,11 @@
         "sourceIds": [],
         "note": "model knowledge — needs verification; ancient or unknown foundation, null used"
       },
+      "religionShares": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification; [U] proportions are illustrative; Mozarab Christian and Jewish communities; conversion levels by 1000 are debated."
+      },
       "localNames": {
         "status": "estimated",
         "sourceIds": [],
@@ -250,7 +438,12 @@
       "tier": {
         "status": "invented",
         "sourceIds": [],
-        "note": "game scale: 5 great city, 4 capital, 3 other"
+        "note": "game scale: tier follows gamePopulation (balance.json settlement.cityTierMinPop)"
+      },
+      "historicalPopulationEstimate": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "[U] estimates for the Umayyad capital vary very widely; model knowledge — needs verification"
       }
     }
   },
@@ -269,12 +462,30 @@
     "lon": -5.57,
     "regionName": "León",
     "type": "city",
-    "tier": 4,
+    "tier": 3,
+    "gamePopulation": 2500,
+    "historicalPopulationEstimate": null,
     "owner1000": "leon",
     "localPolityName": null,
+    "culture": "latin_west",
+    "religionShares": {
+      "latin_christianity": 9800,
+      "judaism": 200
+    },
+    "startingBuildings": [
+      ["core_government", 3],
+      ["walls", 3],
+      ["farms", 2],
+      ["markets", 1],
+      ["worship_latin", 2],
+      ["barracks", 2]
+    ],
+    "resources": ["grain", "horses"],
     "isPort": false,
     "onRiver": false,
+    "wallLevel": 3,
     "isCapital": true,
+    "heartlandOf": ["leon"],
     "greatCity": false,
     "foundedYear": null,
     "provenance": {
@@ -283,6 +494,11 @@
       "note": "model knowledge — needs verification. Alfonso V from 999."
     },
     "fieldProvenance": {
+      "gamePopulation": {
+        "status": "invented",
+        "sourceIds": [],
+        "note": "game scale"
+      },
       "owner1000": {
         "status": "estimated",
         "sourceIds": [],
@@ -293,6 +509,11 @@
         "sourceIds": [],
         "note": "model knowledge — needs verification; ancient or unknown foundation, null used"
       },
+      "religionShares": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification; [U] proportions are illustrative"
+      },
       "localNames": {
         "status": "estimated",
         "sourceIds": [],
@@ -301,7 +522,7 @@
       "tier": {
         "status": "invented",
         "sourceIds": [],
-        "note": "game scale: 5 great city, 4 capital, 3 other"
+        "note": "game scale: tier follows gamePopulation (balance.json settlement.cityTierMinPop)"
       }
     }
   },
@@ -320,12 +541,31 @@
     "lon": 2.35,
     "regionName": "Île-de-France",
     "type": "city",
-    "tier": 4,
+    "tier": 3,
+    "gamePopulation": 3000,
+    "historicalPopulationEstimate": null,
     "owner1000": "france",
     "localPolityName": null,
+    "culture": "latin_west",
+    "religionShares": {
+      "latin_christianity": 9900,
+      "judaism": 100
+    },
+    "startingBuildings": [
+      ["core_government", 3],
+      ["walls", 2],
+      ["farms", 2],
+      ["markets", 1],
+      ["worship_latin", 2],
+      ["barracks", 2],
+      ["latin_cathedral_chapter", 1]
+    ],
+    "resources": ["grain", "wine"],
     "isPort": false,
     "onRiver": true,
+    "wallLevel": 2,
     "isCapital": true,
+    "heartlandOf": ["france"],
     "greatCity": false,
     "foundedYear": null,
     "provenance": {
@@ -334,6 +574,11 @@
       "note": "model knowledge — needs verification. [U] Capetian court also used Orléans; capital status simplified."
     },
     "fieldProvenance": {
+      "gamePopulation": {
+        "status": "invented",
+        "sourceIds": [],
+        "note": "game scale"
+      },
       "owner1000": {
         "status": "estimated",
         "sourceIds": [],
@@ -344,6 +589,11 @@
         "sourceIds": [],
         "note": "model knowledge — needs verification; ancient or unknown foundation, null used"
       },
+      "religionShares": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification; [U] proportions are illustrative"
+      },
       "localNames": {
         "status": "estimated",
         "sourceIds": [],
@@ -352,7 +602,7 @@
       "tier": {
         "status": "invented",
         "sourceIds": [],
-        "note": "game scale: 5 great city, 4 capital, 3 other"
+        "note": "game scale: tier follows gamePopulation (balance.json settlement.cityTierMinPop)"
       }
     }
   },
@@ -371,12 +621,30 @@
     "lon": 6.08,
     "regionName": "Lotharingia",
     "type": "city",
-    "tier": 4,
+    "tier": 3,
+    "gamePopulation": 2200,
+    "historicalPopulationEstimate": null,
     "owner1000": "hre",
     "localPolityName": null,
+    "culture": "latin_west",
+    "religionShares": {
+      "latin_christianity": 10000
+    },
+    "startingBuildings": [
+      ["core_government", 3],
+      ["walls", 1],
+      ["farms", 2],
+      ["markets", 1],
+      ["worship_latin", 2],
+      ["barracks", 2],
+      ["latin_cathedral_chapter", 1]
+    ],
+    "resources": ["grain"],
     "isPort": false,
     "onRiver": false,
+    "wallLevel": 1,
     "isCapital": true,
+    "heartlandOf": ["hre"],
     "greatCity": false,
     "foundedYear": null,
     "provenance": {
@@ -385,6 +653,11 @@
       "note": "model knowledge — needs verification. [U] The court was itinerant; Aachen chosen for its imperial symbolism under Otto III."
     },
     "fieldProvenance": {
+      "gamePopulation": {
+        "status": "invented",
+        "sourceIds": [],
+        "note": "game scale"
+      },
       "owner1000": {
         "status": "estimated",
         "sourceIds": [],
@@ -395,6 +668,11 @@
         "sourceIds": [],
         "note": "model knowledge — needs verification; ancient or unknown foundation, null used"
       },
+      "religionShares": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification"
+      },
       "localNames": {
         "status": "estimated",
         "sourceIds": [],
@@ -403,7 +681,7 @@
       "tier": {
         "status": "invented",
         "sourceIds": [],
-        "note": "game scale: 5 great city, 4 capital, 3 other"
+        "note": "game scale: tier follows gamePopulation (balance.json settlement.cityTierMinPop)"
       }
     }
   },
@@ -422,12 +700,29 @@
     "lon": -1.31,
     "regionName": "Wessex",
     "type": "city",
-    "tier": 4,
+    "tier": 3,
+    "gamePopulation": 2600,
+    "historicalPopulationEstimate": null,
     "owner1000": "england",
     "localPolityName": null,
+    "culture": "latin_west",
+    "religionShares": {
+      "latin_christianity": 10000
+    },
+    "startingBuildings": [
+      ["core_government", 3],
+      ["walls", 2],
+      ["farms", 2],
+      ["markets", 1],
+      ["worship_latin", 2],
+      ["barracks", 2]
+    ],
+    "resources": ["wool", "grain"],
     "isPort": false,
     "onRiver": false,
+    "wallLevel": 2,
     "isCapital": true,
+    "heartlandOf": ["england"],
     "greatCity": false,
     "foundedYear": null,
     "provenance": {
@@ -436,6 +731,11 @@
       "note": "model knowledge — needs verification."
     },
     "fieldProvenance": {
+      "gamePopulation": {
+        "status": "invented",
+        "sourceIds": [],
+        "note": "game scale"
+      },
       "owner1000": {
         "status": "estimated",
         "sourceIds": [],
@@ -446,6 +746,11 @@
         "sourceIds": [],
         "note": "model knowledge — needs verification; ancient or unknown foundation, null used"
       },
+      "religionShares": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification"
+      },
       "localNames": {
         "status": "estimated",
         "sourceIds": [],
@@ -454,7 +759,7 @@
       "tier": {
         "status": "invented",
         "sourceIds": [],
-        "note": "game scale: 5 great city, 4 capital, 3 other"
+        "note": "game scale: tier follows gamePopulation (balance.json settlement.cityTierMinPop)"
       }
     }
   },
@@ -479,11 +784,31 @@
     "regionName": "Dublin and Fingal",
     "type": "city",
     "tier": 3,
+    "gamePopulation": 2200,
+    "historicalPopulationEstimate": null,
     "owner1000": "independent",
     "localPolityName": "Norse-Gaelic Kingdom of Dublin",
+    "culture": "norse_gaelic",
+    "religionShares": {
+      "latin_christianity": 8500,
+      "norse_traditional": 1500
+    },
+    "startingBuildings": [
+      ["core_government", 3],
+      ["walls", 2],
+      ["farms", 2],
+      ["markets", 1],
+      ["ports", 2],
+      ["worship_latin", 2],
+      ["worship_norse", 1],
+      ["norse_thing_site", 1]
+    ],
+    "resources": ["fish", "wool"],
     "isPort": true,
     "onRiver": true,
+    "wallLevel": 2,
     "isCapital": false,
+    "heartlandOf": [],
     "greatCity": false,
     "foundedYear": null,
     "provenance": {
@@ -492,6 +817,11 @@
       "note": "model knowledge — needs verification. [U] Under Brian Bórama's overlordship after the battle of Glenmama (999)."
     },
     "fieldProvenance": {
+      "gamePopulation": {
+        "status": "invented",
+        "sourceIds": [],
+        "note": "game scale"
+      },
       "owner1000": {
         "status": "estimated",
         "sourceIds": [],
@@ -502,6 +832,11 @@
         "sourceIds": [],
         "note": "model knowledge — needs verification; ancient or unknown foundation, null used"
       },
+      "religionShares": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification; [U] proportions are illustrative; [U] the Dublin Norse were largely Christian by 1000."
+      },
       "localNames": {
         "status": "estimated",
         "sourceIds": [],
@@ -510,7 +845,7 @@
       "tier": {
         "status": "invented",
         "sourceIds": [],
-        "note": "game scale: 5 great city, 4 capital, 3 other"
+        "note": "game scale: tier follows gamePopulation (balance.json settlement.cityTierMinPop)"
       }
     }
   },
@@ -529,12 +864,29 @@
     "lon": 9.57,
     "regionName": "Schleswig",
     "type": "city",
-    "tier": 3,
+    "tier": 2,
+    "gamePopulation": 1500,
+    "historicalPopulationEstimate": null,
     "owner1000": "denmark",
     "localPolityName": null,
+    "culture": "norse_gaelic",
+    "religionShares": {
+      "latin_christianity": 6000,
+      "norse_traditional": 4000
+    },
+    "startingBuildings": [
+      ["core_government", 2],
+      ["walls", 2],
+      ["farms", 1],
+      ["worship_latin", 2],
+      ["worship_norse", 1]
+    ],
+    "resources": ["furs", "fish"],
     "isPort": false,
     "onRiver": false,
+    "wallLevel": 2,
     "isCapital": false,
+    "heartlandOf": ["denmark"],
     "greatCity": false,
     "foundedYear": null,
     "provenance": {
@@ -543,6 +895,11 @@
       "note": "model knowledge — needs verification. Religion shares mixed with Norse traditional religion."
     },
     "fieldProvenance": {
+      "gamePopulation": {
+        "status": "invented",
+        "sourceIds": [],
+        "note": "game scale"
+      },
       "owner1000": {
         "status": "estimated",
         "sourceIds": [],
@@ -553,6 +910,11 @@
         "sourceIds": [],
         "note": "model knowledge — needs verification; ancient or unknown foundation, null used"
       },
+      "religionShares": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification; [U] proportions are illustrative; [U] Danish kings Christian since Harald Bluetooth; older practice persisted."
+      },
       "localNames": {
         "status": "estimated",
         "sourceIds": [],
@@ -561,7 +923,7 @@
       "tier": {
         "status": "invented",
         "sourceIds": [],
-        "note": "game scale: 5 great city, 4 capital, 3 other"
+        "note": "game scale: tier follows gamePopulation (balance.json settlement.cityTierMinPop)"
       }
     }
   },
@@ -580,12 +942,32 @@
     "lon": 17.6,
     "regionName": "Greater Poland",
     "type": "city",
-    "tier": 4,
+    "tier": 3,
+    "gamePopulation": 2200,
+    "historicalPopulationEstimate": null,
     "owner1000": "poland",
     "localPolityName": null,
+    "culture": "slavic_carpathian",
+    "religionShares": {
+      "latin_christianity": 7000,
+      "slavic_baltic_traditions": 3000
+    },
+    "startingBuildings": [
+      ["core_government", 3],
+      ["walls", 2],
+      ["farms", 2],
+      ["markets", 1],
+      ["worship_latin", 2],
+      ["worship_slavic_baltic", 1],
+      ["barracks", 2],
+      ["slavic_gord_market", 1]
+    ],
+    "resources": ["grain", "furs"],
     "isPort": false,
     "onRiver": false,
+    "wallLevel": 2,
     "isCapital": true,
+    "heartlandOf": ["poland"],
     "greatCity": false,
     "foundedYear": null,
     "provenance": {
@@ -594,6 +976,11 @@
       "note": "model knowledge — needs verification. Congress of Gniezno held in 1000."
     },
     "fieldProvenance": {
+      "gamePopulation": {
+        "status": "invented",
+        "sourceIds": [],
+        "note": "game scale"
+      },
       "owner1000": {
         "status": "estimated",
         "sourceIds": [],
@@ -604,6 +991,11 @@
         "sourceIds": [],
         "note": "model knowledge — needs verification; ancient or unknown foundation, null used"
       },
+      "religionShares": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification; [U] proportions are illustrative"
+      },
       "localNames": {
         "status": "estimated",
         "sourceIds": [],
@@ -612,7 +1004,7 @@
       "tier": {
         "status": "invented",
         "sourceIds": [],
-        "note": "game scale: 5 great city, 4 capital, 3 other"
+        "note": "game scale: tier follows gamePopulation (balance.json settlement.cityTierMinPop)"
       }
     }
   },
@@ -632,11 +1024,33 @@
     "regionName": "Middle Dnieper",
     "type": "city",
     "tier": 4,
+    "gamePopulation": 8000,
+    "historicalPopulationEstimate": null,
     "owner1000": "rus",
     "localPolityName": null,
+    "culture": "slavic_carpathian",
+    "religionShares": {
+      "eastern_orthodox": 7000,
+      "slavic_baltic_traditions": 2500,
+      "judaism": 500
+    },
+    "startingBuildings": [
+      ["core_government", 4],
+      ["walls", 3],
+      ["farms", 2],
+      ["markets", 2],
+      ["roads", 1],
+      ["worship_orthodox", 3],
+      ["worship_slavic_baltic", 1],
+      ["barracks", 2],
+      ["slavic_gord_market", 1]
+    ],
+    "resources": ["grain", "furs", "horses"],
     "isPort": false,
     "onRiver": true,
+    "wallLevel": 3,
     "isCapital": true,
+    "heartlandOf": ["rus"],
     "greatCity": false,
     "foundedYear": null,
     "provenance": {
@@ -645,6 +1059,11 @@
       "note": "model knowledge — needs verification. Local-name romanisation needs checking."
     },
     "fieldProvenance": {
+      "gamePopulation": {
+        "status": "invented",
+        "sourceIds": [],
+        "note": "game scale"
+      },
       "owner1000": {
         "status": "estimated",
         "sourceIds": [],
@@ -655,6 +1074,11 @@
         "sourceIds": [],
         "note": "model knowledge — needs verification; ancient or unknown foundation, null used"
       },
+      "religionShares": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification; [U] proportions are illustrative; [U] Jewish community attested in the 10th century; older Slavic practice persisted after the 988 baptism."
+      },
       "localNames": {
         "status": "estimated",
         "sourceIds": [],
@@ -663,7 +1087,7 @@
       "tier": {
         "status": "invented",
         "sourceIds": [],
-        "note": "game scale: 5 great city, 4 capital, 3 other"
+        "note": "game scale: tier follows gamePopulation (balance.json settlement.cityTierMinPop)"
       }
     }
   },
@@ -683,11 +1107,31 @@
     "regionName": "Ilmen lands",
     "type": "city",
     "tier": 3,
+    "gamePopulation": 4000,
+    "historicalPopulationEstimate": null,
     "owner1000": "rus",
     "localPolityName": null,
+    "culture": "slavic_carpathian",
+    "religionShares": {
+      "eastern_orthodox": 5000,
+      "slavic_baltic_traditions": 3500,
+      "uralic_traditions": 1500
+    },
+    "startingBuildings": [
+      ["core_government", 3],
+      ["walls", 2],
+      ["farms", 2],
+      ["markets", 1],
+      ["worship_orthodox", 2],
+      ["worship_slavic_baltic", 1],
+      ["slavic_gord_market", 1]
+    ],
+    "resources": ["furs", "timber"],
     "isPort": false,
     "onRiver": true,
+    "wallLevel": 2,
     "isCapital": false,
+    "heartlandOf": ["rus"],
     "greatCity": false,
     "foundedYear": null,
     "provenance": {
@@ -696,6 +1140,11 @@
       "note": "model knowledge — needs verification. Local-name romanisation needs checking."
     },
     "fieldProvenance": {
+      "gamePopulation": {
+        "status": "invented",
+        "sourceIds": [],
+        "note": "game scale"
+      },
       "owner1000": {
         "status": "estimated",
         "sourceIds": [],
@@ -706,6 +1155,11 @@
         "sourceIds": [],
         "note": "model knowledge — needs verification; ancient or unknown foundation, null used"
       },
+      "religionShares": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification; [U] proportions are illustrative; [U] Finnic neighbours' traditions included as uralic_traditions."
+      },
       "localNames": {
         "status": "estimated",
         "sourceIds": [],
@@ -714,7 +1168,7 @@
       "tier": {
         "status": "invented",
         "sourceIds": [],
-        "note": "game scale: 5 great city, 4 capital, 3 other"
+        "note": "game scale: tier follows gamePopulation (balance.json settlement.cityTierMinPop)"
       }
     }
   },
@@ -733,12 +1187,30 @@
     "lon": 20.8,
     "regionName": "Ohrid and Prespa",
     "type": "city",
-    "tier": 4,
+    "tier": 3,
+    "gamePopulation": 4000,
+    "historicalPopulationEstimate": null,
     "owner1000": "bulgaria",
     "localPolityName": null,
+    "culture": "slavic_carpathian",
+    "religionShares": {
+      "eastern_orthodox": 10000
+    },
+    "startingBuildings": [
+      ["core_government", 3],
+      ["walls", 3],
+      ["farms", 2],
+      ["markets", 1],
+      ["worship_orthodox", 2],
+      ["barracks", 2],
+      ["learning", 1]
+    ],
+    "resources": ["fish", "timber"],
     "isPort": false,
     "onRiver": false,
+    "wallLevel": 3,
     "isCapital": true,
+    "heartlandOf": ["bulgaria"],
     "greatCity": false,
     "foundedYear": null,
     "provenance": {
@@ -747,6 +1219,11 @@
       "note": "model knowledge — needs verification. [U] Samuel's seat alternated between Prespa and Ohrid."
     },
     "fieldProvenance": {
+      "gamePopulation": {
+        "status": "invented",
+        "sourceIds": [],
+        "note": "game scale"
+      },
       "owner1000": {
         "status": "estimated",
         "sourceIds": [],
@@ -757,6 +1234,11 @@
         "sourceIds": [],
         "note": "model knowledge — needs verification; ancient or unknown foundation, null used"
       },
+      "religionShares": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification"
+      },
       "localNames": {
         "status": "estimated",
         "sourceIds": [],
@@ -765,7 +1247,2751 @@
       "tier": {
         "status": "invented",
         "sourceIds": [],
-        "note": "game scale: 5 great city, 4 capital, 3 other"
+        "note": "game scale: tier follows gamePopulation (balance.json settlement.cityTierMinPop)"
+      }
+    }
+  },
+  {
+    "id": "thessaloniki",
+    "name": "Thessaloniki",
+    "localNames": [
+      {
+        "lang": "grc",
+        "name": "Thessaloníkē",
+        "script": "Latn"
+      }
+    ],
+    "modernName": "Thessaloniki, Greece",
+    "lat": 40.64,
+    "lon": 22.94,
+    "regionName": "Macedonia",
+    "type": "city",
+    "tier": 5,
+    "gamePopulation": 12000,
+    "historicalPopulationEstimate": null,
+    "owner1000": "byzantium",
+    "localPolityName": null,
+    "culture": "byzantine_caucasus",
+    "religionShares": {
+      "eastern_orthodox": 9700,
+      "judaism": 300
+    },
+    "startingBuildings": [
+      ["core_government", 5],
+      ["walls", 4],
+      ["farms", 3],
+      ["markets", 3],
+      ["roads", 1],
+      ["ports", 2],
+      ["health", 1],
+      ["worship_orthodox", 3],
+      ["learning", 1]
+    ],
+    "resources": ["grain", "fish"],
+    "isPort": true,
+    "onRiver": false,
+    "wallLevel": 4,
+    "isCapital": false,
+    "heartlandOf": ["byzantium"],
+    "greatCity": false,
+    "foundedYear": -315,
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "model knowledge — needs verification. Second city of the empire."
+    },
+    "fieldProvenance": {
+      "gamePopulation": {
+        "status": "invented",
+        "sourceIds": [],
+        "note": "game scale"
+      },
+      "owner1000": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification"
+      },
+      "foundedYear": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "founded c. 315 BCE by Kassandros; model knowledge — needs verification"
+      },
+      "religionShares": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification; [U] proportions are illustrative"
+      },
+      "localNames": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification"
+      },
+      "tier": {
+        "status": "invented",
+        "sourceIds": [],
+        "note": "game scale: tier follows gamePopulation (balance.json settlement.cityTierMinPop)"
+      }
+    }
+  },
+  {
+    "id": "athens",
+    "name": "Athens",
+    "localNames": [
+      {
+        "lang": "grc",
+        "name": "Athênai",
+        "script": "Latn"
+      }
+    ],
+    "modernName": "Athens, Greece",
+    "lat": 37.98,
+    "lon": 23.73,
+    "regionName": "Hellas",
+    "type": "city",
+    "tier": 3,
+    "gamePopulation": 3500,
+    "historicalPopulationEstimate": null,
+    "owner1000": "byzantium",
+    "localPolityName": null,
+    "culture": "byzantine_caucasus",
+    "religionShares": {
+      "eastern_orthodox": 10000
+    },
+    "startingBuildings": [
+      ["core_government", 3],
+      ["walls", 2],
+      ["farms", 2],
+      ["markets", 1],
+      ["worship_orthodox", 2]
+    ],
+    "resources": ["olive_oil", "wine"],
+    "isPort": false,
+    "onRiver": false,
+    "wallLevel": 2,
+    "isCapital": false,
+    "heartlandOf": ["byzantium"],
+    "greatCity": false,
+    "foundedYear": null,
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "model knowledge — needs verification. A modest provincial town in 1000."
+    },
+    "fieldProvenance": {
+      "gamePopulation": {
+        "status": "invented",
+        "sourceIds": [],
+        "note": "game scale"
+      },
+      "owner1000": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification"
+      },
+      "foundedYear": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification; ancient or unknown foundation, null used"
+      },
+      "religionShares": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification"
+      },
+      "localNames": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification"
+      },
+      "tier": {
+        "status": "invented",
+        "sourceIds": [],
+        "note": "game scale: tier follows gamePopulation (balance.json settlement.cityTierMinPop)"
+      }
+    }
+  },
+  {
+    "id": "bari",
+    "name": "Bari",
+    "localNames": [
+      {
+        "lang": "la",
+        "name": "Barium",
+        "script": "Latn"
+      },
+      {
+        "lang": "grc",
+        "name": "Bárion",
+        "script": "Latn"
+      }
+    ],
+    "modernName": "Bari, Italy",
+    "lat": 41.12,
+    "lon": 16.87,
+    "regionName": "Apulia",
+    "type": "city",
+    "tier": 3,
+    "gamePopulation": 5000,
+    "historicalPopulationEstimate": null,
+    "owner1000": "byzantium",
+    "localPolityName": null,
+    "culture": "latin_west",
+    "religionShares": {
+      "latin_christianity": 8000,
+      "eastern_orthodox": 1500,
+      "judaism": 500
+    },
+    "startingBuildings": [
+      ["core_government", 3],
+      ["walls", 3],
+      ["farms", 2],
+      ["markets", 1],
+      ["ports", 2],
+      ["worship_latin", 2],
+      ["worship_orthodox", 1]
+    ],
+    "resources": ["olive_oil", "wine"],
+    "isPort": true,
+    "onRiver": false,
+    "wallLevel": 3,
+    "isCapital": false,
+    "heartlandOf": [],
+    "greatCity": false,
+    "foundedYear": null,
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "model knowledge — needs verification. Seat of the Byzantine catepan of Italy; besieged by Muslim forces 1002–1003 and relieved by a Venetian fleet."
+    },
+    "fieldProvenance": {
+      "gamePopulation": {
+        "status": "invented",
+        "sourceIds": [],
+        "note": "game scale"
+      },
+      "owner1000": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification"
+      },
+      "foundedYear": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification; ancient or unknown foundation, null used"
+      },
+      "religionShares": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification; [U] proportions are illustrative"
+      },
+      "localNames": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification"
+      },
+      "tier": {
+        "status": "invented",
+        "sourceIds": [],
+        "note": "game scale: tier follows gamePopulation (balance.json settlement.cityTierMinPop)"
+      }
+    }
+  },
+  {
+    "id": "skopje",
+    "name": "Skopje",
+    "localNames": [
+      {
+        "lang": "grc",
+        "name": "Skopia",
+        "script": "Latn"
+      }
+    ],
+    "modernName": "Skopje, North Macedonia",
+    "lat": 42.0,
+    "lon": 21.43,
+    "regionName": "Upper Vardar",
+    "type": "city",
+    "tier": 3,
+    "gamePopulation": 2200,
+    "historicalPopulationEstimate": null,
+    "owner1000": "bulgaria",
+    "localPolityName": null,
+    "culture": "slavic_carpathian",
+    "religionShares": {
+      "eastern_orthodox": 10000
+    },
+    "startingBuildings": [
+      ["core_government", 3],
+      ["walls", 2],
+      ["farms", 2],
+      ["markets", 1],
+      ["worship_orthodox", 2]
+    ],
+    "resources": ["grain"],
+    "isPort": false,
+    "onRiver": true,
+    "wallLevel": 2,
+    "isCapital": false,
+    "heartlandOf": ["bulgaria"],
+    "greatCity": false,
+    "foundedYear": null,
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "model knowledge — needs verification"
+    },
+    "fieldProvenance": {
+      "gamePopulation": {
+        "status": "invented",
+        "sourceIds": [],
+        "note": "game scale"
+      },
+      "owner1000": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification; [U] held by Samuel until its surrender to Basil II, usually dated 1004"
+      },
+      "foundedYear": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification; ancient or unknown foundation, null used"
+      },
+      "religionShares": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification"
+      },
+      "localNames": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification; [U] period Slavonic form not checked; Greek form given"
+      },
+      "tier": {
+        "status": "invented",
+        "sourceIds": [],
+        "note": "game scale: tier follows gamePopulation (balance.json settlement.cityTierMinPop)"
+      }
+    }
+  },
+  {
+    "id": "sredets",
+    "name": "Sredets",
+    "localNames": [
+      {
+        "lang": "cu",
+        "name": "Srědĭcĭ",
+        "script": "Latn"
+      },
+      {
+        "lang": "grc",
+        "name": "Triáditza",
+        "script": "Latn"
+      }
+    ],
+    "modernName": "Sofia, Bulgaria",
+    "lat": 42.7,
+    "lon": 23.32,
+    "regionName": "Sredets plain",
+    "type": "city",
+    "tier": 3,
+    "gamePopulation": 3000,
+    "historicalPopulationEstimate": null,
+    "owner1000": "bulgaria",
+    "localPolityName": null,
+    "culture": "slavic_carpathian",
+    "religionShares": {
+      "eastern_orthodox": 10000
+    },
+    "startingBuildings": [
+      ["core_government", 3],
+      ["walls", 3],
+      ["farms", 2],
+      ["markets", 1],
+      ["worship_orthodox", 2]
+    ],
+    "resources": ["grain", "timber"],
+    "isPort": false,
+    "onRiver": false,
+    "wallLevel": 3,
+    "isCapital": false,
+    "heartlandOf": ["bulgaria"],
+    "greatCity": false,
+    "foundedYear": null,
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "model knowledge — needs verification. Basil II failed to take it in 986."
+    },
+    "fieldProvenance": {
+      "gamePopulation": {
+        "status": "invented",
+        "sourceIds": [],
+        "note": "game scale"
+      },
+      "owner1000": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification"
+      },
+      "foundedYear": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification; ancient or unknown foundation, null used"
+      },
+      "religionShares": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification"
+      },
+      "localNames": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification; [U] Slavonic romanisation needs checking"
+      },
+      "tier": {
+        "status": "invented",
+        "sourceIds": [],
+        "note": "game scale: tier follows gamePopulation (balance.json settlement.cityTierMinPop)"
+      }
+    }
+  },
+  {
+    "id": "dyrrachium",
+    "name": "Dyrrachium",
+    "localNames": [
+      {
+        "lang": "grc",
+        "name": "Dyrrhákhion",
+        "script": "Latn"
+      },
+      {
+        "lang": "la",
+        "name": "Dyrrachium",
+        "script": "Latn"
+      }
+    ],
+    "modernName": "Durrës, Albania",
+    "lat": 41.32,
+    "lon": 19.45,
+    "regionName": "Dyrrachion",
+    "type": "city",
+    "tier": 3,
+    "gamePopulation": 3500,
+    "historicalPopulationEstimate": null,
+    "owner1000": "bulgaria",
+    "localPolityName": null,
+    "culture": "byzantine_caucasus",
+    "religionShares": {
+      "eastern_orthodox": 10000
+    },
+    "startingBuildings": [
+      ["core_government", 3],
+      ["walls", 3],
+      ["farms", 2],
+      ["markets", 1],
+      ["ports", 2],
+      ["mines", 1],
+      ["worship_orthodox", 2]
+    ],
+    "resources": ["salt", "fish"],
+    "isPort": true,
+    "onRiver": false,
+    "wallLevel": 3,
+    "isCapital": false,
+    "heartlandOf": [],
+    "greatCity": false,
+    "foundedYear": -627,
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "model knowledge — needs verification"
+    },
+    "fieldProvenance": {
+      "gamePopulation": {
+        "status": "invented",
+        "sourceIds": [],
+        "note": "game scale"
+      },
+      "owner1000": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification; [U] held by Samuel's Bulgaria from about 997 until handed to Byzantium about 1005; alternative: Byzantine"
+      },
+      "foundedYear": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "Greek colony Epidamnos, traditionally 627 BCE; model knowledge — needs verification"
+      },
+      "religionShares": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification"
+      },
+      "localNames": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification"
+      },
+      "tier": {
+        "status": "invented",
+        "sourceIds": [],
+        "note": "game scale: tier follows gamePopulation (balance.json settlement.cityTierMinPop)"
+      }
+    }
+  },
+  {
+    "id": "zara",
+    "name": "Zara",
+    "localNames": [
+      {
+        "lang": "la",
+        "name": "Iadera",
+        "script": "Latn"
+      }
+    ],
+    "modernName": "Zadar, Croatia",
+    "lat": 44.12,
+    "lon": 15.23,
+    "regionName": "Dalmatia",
+    "type": "city",
+    "tier": 2,
+    "gamePopulation": 1800,
+    "historicalPopulationEstimate": null,
+    "owner1000": "venice",
+    "localPolityName": null,
+    "culture": "latin_west",
+    "religionShares": {
+      "latin_christianity": 10000
+    },
+    "startingBuildings": [
+      ["core_government", 2],
+      ["walls", 2],
+      ["farms", 1],
+      ["ports", 1],
+      ["worship_latin", 2]
+    ],
+    "resources": ["fish"],
+    "isPort": true,
+    "onRiver": false,
+    "wallLevel": 2,
+    "isCapital": false,
+    "heartlandOf": [],
+    "greatCity": false,
+    "foundedYear": null,
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "model knowledge — needs verification"
+    },
+    "fieldProvenance": {
+      "gamePopulation": {
+        "status": "invented",
+        "sourceIds": [],
+        "note": "game scale"
+      },
+      "owner1000": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification; [U] Dalmatian towns submitted to Doge Pietro II Orseolo during his expedition of 1000; Byzantine sovereignty continued in name and Venetian control was loose; alternatives: Independent Dalmatian town or Byzantine"
+      },
+      "foundedYear": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification; ancient or unknown foundation, null used"
+      },
+      "religionShares": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification"
+      },
+      "localNames": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification; [U] Latin form given; Croatian Zadar and Dalmatian Romance forms not checked"
+      },
+      "tier": {
+        "status": "invented",
+        "sourceIds": [],
+        "note": "game scale: tier follows gamePopulation (balance.json settlement.cityTierMinPop)"
+      }
+    }
+  },
+  {
+    "id": "toledo",
+    "name": "Toledo",
+    "localNames": [
+      {
+        "lang": "ar",
+        "name": "Ṭulayṭula",
+        "script": "Latn"
+      },
+      {
+        "lang": "la",
+        "name": "Toletum",
+        "script": "Latn"
+      }
+    ],
+    "modernName": "Toledo, Spain",
+    "lat": 39.86,
+    "lon": -4.02,
+    "regionName": "Middle March",
+    "type": "city",
+    "tier": 4,
+    "gamePopulation": 8000,
+    "historicalPopulationEstimate": null,
+    "owner1000": "cordoba",
+    "localPolityName": null,
+    "culture": "arab_andalusi",
+    "religionShares": {
+      "sunni_islam": 6000,
+      "latin_christianity": 3000,
+      "judaism": 1000
+    },
+    "startingBuildings": [
+      ["core_government", 4],
+      ["walls", 4],
+      ["farms", 2],
+      ["markets", 2],
+      ["roads", 1],
+      ["mines", 1],
+      ["worship_sunni", 3],
+      ["worship_latin", 1],
+      ["worship_jewish", 1],
+      ["learning", 1]
+    ],
+    "resources": ["iron", "wool"],
+    "isPort": false,
+    "onRiver": true,
+    "wallLevel": 4,
+    "isCapital": false,
+    "heartlandOf": ["cordoba"],
+    "greatCity": false,
+    "foundedYear": null,
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "model knowledge — needs verification. [U] iron as a resource: Toledo's arms manufacture is better documented later."
+    },
+    "fieldProvenance": {
+      "gamePopulation": {
+        "status": "invented",
+        "sourceIds": [],
+        "note": "game scale"
+      },
+      "owner1000": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification"
+      },
+      "foundedYear": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification; ancient or unknown foundation, null used"
+      },
+      "religionShares": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification; [U] proportions are illustrative"
+      },
+      "localNames": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification"
+      },
+      "tier": {
+        "status": "invented",
+        "sourceIds": [],
+        "note": "game scale: tier follows gamePopulation (balance.json settlement.cityTierMinPop)"
+      }
+    }
+  },
+  {
+    "id": "seville",
+    "name": "Seville",
+    "localNames": [
+      {
+        "lang": "ar",
+        "name": "Ishbīliya",
+        "script": "Latn"
+      }
+    ],
+    "modernName": "Seville, Spain",
+    "lat": 37.39,
+    "lon": -5.99,
+    "regionName": "Ishbīliya",
+    "type": "city",
+    "tier": 4,
+    "gamePopulation": 9000,
+    "historicalPopulationEstimate": null,
+    "owner1000": "cordoba",
+    "localPolityName": null,
+    "culture": "arab_andalusi",
+    "religionShares": {
+      "sunni_islam": 8000,
+      "latin_christianity": 1500,
+      "judaism": 500
+    },
+    "startingBuildings": [
+      ["core_government", 4],
+      ["walls", 3],
+      ["farms", 2],
+      ["markets", 2],
+      ["roads", 1],
+      ["worship_sunni", 3],
+      ["worship_latin", 1]
+    ],
+    "resources": ["olive_oil", "grain"],
+    "isPort": false,
+    "onRiver": true,
+    "wallLevel": 3,
+    "isCapital": false,
+    "heartlandOf": ["cordoba"],
+    "greatCity": false,
+    "foundedYear": null,
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "model knowledge — needs verification"
+    },
+    "fieldProvenance": {
+      "gamePopulation": {
+        "status": "invented",
+        "sourceIds": [],
+        "note": "game scale"
+      },
+      "owner1000": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification"
+      },
+      "foundedYear": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification; ancient or unknown foundation, null used"
+      },
+      "religionShares": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification; [U] proportions are illustrative"
+      },
+      "localNames": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification"
+      },
+      "tier": {
+        "status": "invented",
+        "sourceIds": [],
+        "note": "game scale: tier follows gamePopulation (balance.json settlement.cityTierMinPop)"
+      }
+    }
+  },
+  {
+    "id": "valencia",
+    "name": "Valencia",
+    "localNames": [
+      {
+        "lang": "ar",
+        "name": "Balansiya",
+        "script": "Latn"
+      }
+    ],
+    "modernName": "Valencia, Spain",
+    "lat": 39.47,
+    "lon": -0.38,
+    "regionName": "Sharq al-Andalus",
+    "type": "city",
+    "tier": 4,
+    "gamePopulation": 6500,
+    "historicalPopulationEstimate": null,
+    "owner1000": "cordoba",
+    "localPolityName": null,
+    "culture": "arab_andalusi",
+    "religionShares": {
+      "sunni_islam": 8500,
+      "latin_christianity": 1200,
+      "judaism": 300
+    },
+    "startingBuildings": [
+      ["core_government", 4],
+      ["walls", 2],
+      ["farms", 2],
+      ["markets", 2],
+      ["roads", 1],
+      ["ports", 2],
+      ["worship_sunni", 3],
+      ["worship_latin", 1]
+    ],
+    "resources": ["grain", "fish"],
+    "isPort": true,
+    "onRiver": false,
+    "wallLevel": 2,
+    "isCapital": false,
+    "heartlandOf": [],
+    "greatCity": false,
+    "foundedYear": -138,
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "model knowledge — needs verification"
+    },
+    "fieldProvenance": {
+      "gamePopulation": {
+        "status": "invented",
+        "sourceIds": [],
+        "note": "game scale"
+      },
+      "owner1000": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification"
+      },
+      "foundedYear": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "Roman Valentia, 138 BCE; model knowledge — needs verification"
+      },
+      "religionShares": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification; [U] proportions are illustrative"
+      },
+      "localNames": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification"
+      },
+      "tier": {
+        "status": "invented",
+        "sourceIds": [],
+        "note": "game scale: tier follows gamePopulation (balance.json settlement.cityTierMinPop)"
+      }
+    }
+  },
+  {
+    "id": "zaragoza",
+    "name": "Zaragoza",
+    "localNames": [
+      {
+        "lang": "ar",
+        "name": "Saraqusṭa",
+        "script": "Latn"
+      }
+    ],
+    "modernName": "Zaragoza, Spain",
+    "lat": 41.65,
+    "lon": -0.88,
+    "regionName": "Upper March",
+    "type": "city",
+    "tier": 4,
+    "gamePopulation": 7000,
+    "historicalPopulationEstimate": null,
+    "owner1000": "cordoba",
+    "localPolityName": null,
+    "culture": "arab_andalusi",
+    "religionShares": {
+      "sunni_islam": 7500,
+      "latin_christianity": 2000,
+      "judaism": 500
+    },
+    "startingBuildings": [
+      ["core_government", 4],
+      ["walls", 3],
+      ["farms", 2],
+      ["markets", 2],
+      ["roads", 1],
+      ["worship_sunni", 3],
+      ["worship_latin", 1]
+    ],
+    "resources": ["grain", "wool"],
+    "isPort": false,
+    "onRiver": true,
+    "wallLevel": 3,
+    "isCapital": false,
+    "heartlandOf": [],
+    "greatCity": false,
+    "foundedYear": null,
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "model knowledge — needs verification"
+    },
+    "fieldProvenance": {
+      "gamePopulation": {
+        "status": "invented",
+        "sourceIds": [],
+        "note": "game scale"
+      },
+      "owner1000": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification; [U] governed by the Tujibid family for Córdoba; they became an independent taifa only after 1010; alternative: Independent"
+      },
+      "foundedYear": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification; ancient or unknown foundation, null used"
+      },
+      "religionShares": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification; [U] proportions are illustrative"
+      },
+      "localNames": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification"
+      },
+      "tier": {
+        "status": "invented",
+        "sourceIds": [],
+        "note": "game scale: tier follows gamePopulation (balance.json settlement.cityTierMinPop)"
+      }
+    }
+  },
+  {
+    "id": "cologne",
+    "name": "Cologne",
+    "localNames": [
+      {
+        "lang": "la",
+        "name": "Colonia",
+        "script": "Latn"
+      }
+    ],
+    "modernName": "Köln, Germany",
+    "lat": 50.94,
+    "lon": 6.96,
+    "regionName": "Lower Lorraine",
+    "type": "city",
+    "tier": 3,
+    "gamePopulation": 4000,
+    "historicalPopulationEstimate": null,
+    "owner1000": "hre",
+    "localPolityName": null,
+    "culture": "latin_west",
+    "religionShares": {
+      "latin_christianity": 9800,
+      "judaism": 200
+    },
+    "startingBuildings": [
+      ["core_government", 3],
+      ["walls", 3],
+      ["farms", 2],
+      ["markets", 1],
+      ["worship_latin", 2],
+      ["latin_cathedral_chapter", 1]
+    ],
+    "resources": ["wine"],
+    "isPort": false,
+    "onRiver": true,
+    "wallLevel": 3,
+    "isCapital": false,
+    "heartlandOf": ["hre"],
+    "greatCity": false,
+    "foundedYear": 50,
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "model knowledge — needs verification"
+    },
+    "fieldProvenance": {
+      "gamePopulation": {
+        "status": "invented",
+        "sourceIds": [],
+        "note": "game scale"
+      },
+      "owner1000": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification"
+      },
+      "foundedYear": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "Roman colonia, 50 CE; model knowledge — needs verification"
+      },
+      "religionShares": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification; [U] proportions are illustrative"
+      },
+      "localNames": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification"
+      },
+      "tier": {
+        "status": "invented",
+        "sourceIds": [],
+        "note": "game scale: tier follows gamePopulation (balance.json settlement.cityTierMinPop)"
+      }
+    }
+  },
+  {
+    "id": "mainz",
+    "name": "Mainz",
+    "localNames": [
+      {
+        "lang": "la",
+        "name": "Moguntia",
+        "script": "Latn"
+      }
+    ],
+    "modernName": "Mainz, Germany",
+    "lat": 50.0,
+    "lon": 8.27,
+    "regionName": "Franconia",
+    "type": "city",
+    "tier": 3,
+    "gamePopulation": 3500,
+    "historicalPopulationEstimate": null,
+    "owner1000": "hre",
+    "localPolityName": null,
+    "culture": "latin_west",
+    "religionShares": {
+      "latin_christianity": 9700,
+      "judaism": 300
+    },
+    "startingBuildings": [
+      ["core_government", 3],
+      ["walls", 3],
+      ["farms", 2],
+      ["markets", 1],
+      ["worship_latin", 2],
+      ["latin_cathedral_chapter", 1]
+    ],
+    "resources": ["wine", "grain"],
+    "isPort": false,
+    "onRiver": true,
+    "wallLevel": 3,
+    "isCapital": false,
+    "heartlandOf": [],
+    "greatCity": false,
+    "foundedYear": null,
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "model knowledge — needs verification. Archbishop Willigis was the leading churchman of the Reich."
+    },
+    "fieldProvenance": {
+      "gamePopulation": {
+        "status": "invented",
+        "sourceIds": [],
+        "note": "game scale"
+      },
+      "owner1000": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification"
+      },
+      "foundedYear": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification; ancient or unknown foundation, null used"
+      },
+      "religionShares": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification; [U] proportions are illustrative"
+      },
+      "localNames": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification"
+      },
+      "tier": {
+        "status": "invented",
+        "sourceIds": [],
+        "note": "game scale: tier follows gamePopulation (balance.json settlement.cityTierMinPop)"
+      }
+    }
+  },
+  {
+    "id": "magdeburg",
+    "name": "Magdeburg",
+    "localNames": [
+      {
+        "lang": "goh",
+        "name": "Magadaburg",
+        "script": "Latn"
+      }
+    ],
+    "modernName": "Magdeburg, Germany",
+    "lat": 52.13,
+    "lon": 11.62,
+    "regionName": "Saxony",
+    "type": "city",
+    "tier": 3,
+    "gamePopulation": 2200,
+    "historicalPopulationEstimate": null,
+    "owner1000": "hre",
+    "localPolityName": null,
+    "culture": "latin_west",
+    "religionShares": {
+      "latin_christianity": 9800,
+      "judaism": 200
+    },
+    "startingBuildings": [
+      ["core_government", 3],
+      ["walls", 2],
+      ["farms", 2],
+      ["markets", 1],
+      ["mines", 1],
+      ["worship_latin", 2],
+      ["latin_cathedral_chapter", 1]
+    ],
+    "resources": ["grain", "salt"],
+    "isPort": false,
+    "onRiver": true,
+    "wallLevel": 2,
+    "isCapital": false,
+    "heartlandOf": ["hre"],
+    "greatCity": false,
+    "foundedYear": null,
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "model knowledge — needs verification. Archbishopric founded 968."
+    },
+    "fieldProvenance": {
+      "gamePopulation": {
+        "status": "invented",
+        "sourceIds": [],
+        "note": "game scale"
+      },
+      "owner1000": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification"
+      },
+      "foundedYear": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification; ancient or unknown foundation, null used"
+      },
+      "religionShares": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification; [U] proportions are illustrative"
+      },
+      "localNames": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification; [U] Old High German form as in Thietmar's Latin chronicle; spelling varies"
+      },
+      "tier": {
+        "status": "invented",
+        "sourceIds": [],
+        "note": "game scale: tier follows gamePopulation (balance.json settlement.cityTierMinPop)"
+      }
+    }
+  },
+  {
+    "id": "regensburg",
+    "name": "Regensburg",
+    "localNames": [
+      {
+        "lang": "la",
+        "name": "Ratisbona",
+        "script": "Latn"
+      },
+      {
+        "lang": "goh",
+        "name": "Reganesburg",
+        "script": "Latn"
+      }
+    ],
+    "modernName": "Regensburg, Germany",
+    "lat": 49.02,
+    "lon": 12.1,
+    "regionName": "Bavaria",
+    "type": "city",
+    "tier": 3,
+    "gamePopulation": 3500,
+    "historicalPopulationEstimate": null,
+    "owner1000": "hre",
+    "localPolityName": null,
+    "culture": "latin_west",
+    "religionShares": {
+      "latin_christianity": 9800,
+      "judaism": 200
+    },
+    "startingBuildings": [
+      ["core_government", 3],
+      ["walls", 3],
+      ["farms", 2],
+      ["markets", 1],
+      ["mines", 1],
+      ["worship_latin", 2]
+    ],
+    "resources": ["salt", "grain"],
+    "isPort": false,
+    "onRiver": true,
+    "wallLevel": 3,
+    "isCapital": false,
+    "heartlandOf": ["hre"],
+    "greatCity": false,
+    "foundedYear": 179,
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "model knowledge — needs verification"
+    },
+    "fieldProvenance": {
+      "gamePopulation": {
+        "status": "invented",
+        "sourceIds": [],
+        "note": "game scale"
+      },
+      "owner1000": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification"
+      },
+      "foundedYear": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "Roman fortress Castra Regina, 179 CE; model knowledge — needs verification"
+      },
+      "religionShares": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification; [U] proportions are illustrative"
+      },
+      "localNames": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification; [U] Old High German spelling varies"
+      },
+      "tier": {
+        "status": "invented",
+        "sourceIds": [],
+        "note": "game scale: tier follows gamePopulation (balance.json settlement.cityTierMinPop)"
+      }
+    }
+  },
+  {
+    "id": "pavia",
+    "name": "Pavia",
+    "localNames": [
+      {
+        "lang": "la",
+        "name": "Papia",
+        "script": "Latn"
+      }
+    ],
+    "modernName": "Pavia, Italy",
+    "lat": 45.19,
+    "lon": 9.16,
+    "regionName": "Lombardy",
+    "type": "city",
+    "tier": 3,
+    "gamePopulation": 4500,
+    "historicalPopulationEstimate": null,
+    "owner1000": "hre",
+    "localPolityName": null,
+    "culture": "latin_west",
+    "religionShares": {
+      "latin_christianity": 10000
+    },
+    "startingBuildings": [
+      ["core_government", 3],
+      ["walls", 3],
+      ["farms", 2],
+      ["markets", 1],
+      ["worship_latin", 2]
+    ],
+    "resources": ["grain"],
+    "isPort": false,
+    "onRiver": true,
+    "wallLevel": 3,
+    "isCapital": false,
+    "heartlandOf": [],
+    "greatCity": false,
+    "foundedYear": null,
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "model knowledge — needs verification. Seat of the Kingdom of Italy under Otto III."
+    },
+    "fieldProvenance": {
+      "gamePopulation": {
+        "status": "invented",
+        "sourceIds": [],
+        "note": "game scale"
+      },
+      "owner1000": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification"
+      },
+      "foundedYear": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification; ancient or unknown foundation, null used"
+      },
+      "religionShares": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification"
+      },
+      "localNames": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification"
+      },
+      "tier": {
+        "status": "invented",
+        "sourceIds": [],
+        "note": "game scale: tier follows gamePopulation (balance.json settlement.cityTierMinPop)"
+      }
+    }
+  },
+  {
+    "id": "polotsk",
+    "name": "Polotsk",
+    "localNames": [
+      {
+        "lang": "orv",
+        "name": "Polotĭskŭ",
+        "script": "Latn"
+      }
+    ],
+    "modernName": "Polatsk, Belarus",
+    "lat": 55.49,
+    "lon": 28.79,
+    "regionName": "Polotsk land",
+    "type": "city",
+    "tier": 2,
+    "gamePopulation": 1800,
+    "historicalPopulationEstimate": null,
+    "owner1000": "rus",
+    "localPolityName": null,
+    "culture": "slavic_carpathian",
+    "religionShares": {
+      "slavic_baltic_traditions": 6000,
+      "eastern_orthodox": 4000
+    },
+    "startingBuildings": [
+      ["core_government", 2],
+      ["walls", 2],
+      ["farms", 1],
+      ["worship_slavic_baltic", 2],
+      ["worship_orthodox", 1],
+      ["slavic_gord_market", 1]
+    ],
+    "resources": ["furs", "timber"],
+    "isPort": false,
+    "onRiver": true,
+    "wallLevel": 2,
+    "isCapital": false,
+    "heartlandOf": [],
+    "greatCity": false,
+    "foundedYear": null,
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "model knowledge — needs verification"
+    },
+    "fieldProvenance": {
+      "gamePopulation": {
+        "status": "invented",
+        "sourceIds": [],
+        "note": "game scale"
+      },
+      "owner1000": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification; [U] ruled by Iziaslav, son of Vladimir; later a separate principality"
+      },
+      "foundedYear": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification; ancient or unknown foundation, null used"
+      },
+      "religionShares": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification; [U] proportions are illustrative"
+      },
+      "localNames": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification; [U] romanisation needs checking"
+      },
+      "tier": {
+        "status": "invented",
+        "sourceIds": [],
+        "note": "game scale: tier follows gamePopulation (balance.json settlement.cityTierMinPop)"
+      }
+    }
+  },
+  {
+    "id": "smolensk",
+    "name": "Smolensk",
+    "localNames": [
+      {
+        "lang": "orv",
+        "name": "Smolĭnĭskŭ",
+        "script": "Latn"
+      }
+    ],
+    "modernName": "Smolensk, Russia",
+    "lat": 54.78,
+    "lon": 32.05,
+    "regionName": "Smolensk land",
+    "type": "city",
+    "tier": 3,
+    "gamePopulation": 2000,
+    "historicalPopulationEstimate": null,
+    "owner1000": "rus",
+    "localPolityName": null,
+    "culture": "slavic_carpathian",
+    "religionShares": {
+      "slavic_baltic_traditions": 6000,
+      "eastern_orthodox": 4000
+    },
+    "startingBuildings": [
+      ["core_government", 3],
+      ["walls", 2],
+      ["farms", 2],
+      ["markets", 1],
+      ["worship_slavic_baltic", 2],
+      ["worship_orthodox", 1]
+    ],
+    "resources": ["furs", "grain"],
+    "isPort": false,
+    "onRiver": true,
+    "wallLevel": 2,
+    "isCapital": false,
+    "heartlandOf": [],
+    "greatCity": false,
+    "foundedYear": null,
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "model knowledge — needs verification"
+    },
+    "fieldProvenance": {
+      "gamePopulation": {
+        "status": "invented",
+        "sourceIds": [],
+        "note": "game scale"
+      },
+      "owner1000": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification"
+      },
+      "foundedYear": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification; ancient or unknown foundation, null used"
+      },
+      "religionShares": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification; [U] proportions are illustrative"
+      },
+      "localNames": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification; [U] romanisation needs checking"
+      },
+      "tier": {
+        "status": "invented",
+        "sourceIds": [],
+        "note": "game scale: tier follows gamePopulation (balance.json settlement.cityTierMinPop)"
+      }
+    }
+  },
+  {
+    "id": "orleans",
+    "name": "Orléans",
+    "localNames": [
+      {
+        "lang": "la",
+        "name": "Aurelianis",
+        "script": "Latn"
+      }
+    ],
+    "modernName": "Orléans, France",
+    "lat": 47.9,
+    "lon": 1.9,
+    "regionName": "Orléanais",
+    "type": "city",
+    "tier": 3,
+    "gamePopulation": 2500,
+    "historicalPopulationEstimate": null,
+    "owner1000": "france",
+    "localPolityName": null,
+    "culture": "latin_west",
+    "religionShares": {
+      "latin_christianity": 9900,
+      "judaism": 100
+    },
+    "startingBuildings": [
+      ["core_government", 3],
+      ["walls", 2],
+      ["farms", 2],
+      ["markets", 1],
+      ["worship_latin", 2]
+    ],
+    "resources": ["grain", "wine"],
+    "isPort": false,
+    "onRiver": true,
+    "wallLevel": 2,
+    "isCapital": false,
+    "heartlandOf": ["france"],
+    "greatCity": false,
+    "foundedYear": null,
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "model knowledge — needs verification. Capetian royal city; the court moved between Paris and Orléans."
+    },
+    "fieldProvenance": {
+      "gamePopulation": {
+        "status": "invented",
+        "sourceIds": [],
+        "note": "game scale"
+      },
+      "owner1000": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification"
+      },
+      "foundedYear": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification; ancient or unknown foundation, null used"
+      },
+      "religionShares": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification; [U] proportions are illustrative"
+      },
+      "localNames": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification"
+      },
+      "tier": {
+        "status": "invented",
+        "sourceIds": [],
+        "note": "game scale: tier follows gamePopulation (balance.json settlement.cityTierMinPop)"
+      }
+    }
+  },
+  {
+    "id": "laon",
+    "name": "Laon",
+    "localNames": [
+      {
+        "lang": "la",
+        "name": "Laudunum",
+        "script": "Latn"
+      }
+    ],
+    "modernName": "Laon, France",
+    "lat": 49.56,
+    "lon": 3.62,
+    "regionName": "Laonnois",
+    "type": "city",
+    "tier": 2,
+    "gamePopulation": 1500,
+    "historicalPopulationEstimate": null,
+    "owner1000": "france",
+    "localPolityName": null,
+    "culture": "latin_west",
+    "religionShares": {
+      "latin_christianity": 10000
+    },
+    "startingBuildings": [
+      ["core_government", 2],
+      ["walls", 2],
+      ["farms", 1],
+      ["worship_latin", 2]
+    ],
+    "resources": ["wine", "grain"],
+    "isPort": false,
+    "onRiver": false,
+    "wallLevel": 2,
+    "isCapital": false,
+    "heartlandOf": [],
+    "greatCity": false,
+    "foundedYear": null,
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "model knowledge — needs verification"
+    },
+    "fieldProvenance": {
+      "gamePopulation": {
+        "status": "invented",
+        "sourceIds": [],
+        "note": "game scale"
+      },
+      "owner1000": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification; [U] royal city taken by Hugh Capet in 991; Bishop Adalbero's power there was considerable; alternative: leave out"
+      },
+      "foundedYear": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification; ancient or unknown foundation, null used"
+      },
+      "religionShares": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification"
+      },
+      "localNames": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification"
+      },
+      "tier": {
+        "status": "invented",
+        "sourceIds": [],
+        "note": "game scale: tier follows gamePopulation (balance.json settlement.cityTierMinPop)"
+      }
+    }
+  },
+  {
+    "id": "london",
+    "name": "London",
+    "localNames": [
+      {
+        "lang": "ang",
+        "name": "Lundenburh",
+        "script": "Latn"
+      },
+      {
+        "lang": "la",
+        "name": "Londinium",
+        "script": "Latn"
+      }
+    ],
+    "modernName": "London, United Kingdom",
+    "lat": 51.51,
+    "lon": -0.1,
+    "regionName": "Middlesex",
+    "type": "city",
+    "tier": 3,
+    "gamePopulation": 4500,
+    "historicalPopulationEstimate": null,
+    "owner1000": "england",
+    "localPolityName": null,
+    "culture": "latin_west",
+    "religionShares": {
+      "latin_christianity": 10000
+    },
+    "startingBuildings": [
+      ["core_government", 3],
+      ["walls", 3],
+      ["farms", 2],
+      ["markets", 1],
+      ["ports", 2],
+      ["worship_latin", 2]
+    ],
+    "resources": ["wool", "grain"],
+    "isPort": true,
+    "onRiver": true,
+    "wallLevel": 3,
+    "isCapital": false,
+    "heartlandOf": ["england"],
+    "greatCity": false,
+    "foundedYear": null,
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "model knowledge — needs verification. Largest town in England; Roman walls reused."
+    },
+    "fieldProvenance": {
+      "gamePopulation": {
+        "status": "invented",
+        "sourceIds": [],
+        "note": "game scale"
+      },
+      "owner1000": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification"
+      },
+      "foundedYear": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification; ancient or unknown foundation, null used"
+      },
+      "religionShares": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification"
+      },
+      "localNames": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification"
+      },
+      "tier": {
+        "status": "invented",
+        "sourceIds": [],
+        "note": "game scale: tier follows gamePopulation (balance.json settlement.cityTierMinPop)"
+      }
+    }
+  },
+  {
+    "id": "york",
+    "name": "York",
+    "localNames": [
+      {
+        "lang": "ang",
+        "name": "Eoforwīc",
+        "script": "Latn"
+      },
+      {
+        "lang": "non",
+        "name": "Jórvík",
+        "script": "Latn"
+      }
+    ],
+    "modernName": "York, United Kingdom",
+    "lat": 53.96,
+    "lon": -1.08,
+    "regionName": "Northumbria",
+    "type": "city",
+    "tier": 3,
+    "gamePopulation": 3500,
+    "historicalPopulationEstimate": null,
+    "owner1000": "england",
+    "localPolityName": null,
+    "culture": "latin_west",
+    "religionShares": {
+      "latin_christianity": 10000
+    },
+    "startingBuildings": [
+      ["core_government", 3],
+      ["walls", 2],
+      ["farms", 2],
+      ["markets", 1],
+      ["worship_latin", 2]
+    ],
+    "resources": ["wool", "grain"],
+    "isPort": false,
+    "onRiver": true,
+    "wallLevel": 2,
+    "isCapital": false,
+    "heartlandOf": [],
+    "greatCity": false,
+    "foundedYear": 71,
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "model knowledge — needs verification"
+    },
+    "fieldProvenance": {
+      "gamePopulation": {
+        "status": "invented",
+        "sourceIds": [],
+        "note": "game scale"
+      },
+      "owner1000": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification"
+      },
+      "foundedYear": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "Roman fortress Eboracum, 71 CE; model knowledge — needs verification"
+      },
+      "religionShares": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification"
+      },
+      "localNames": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification"
+      },
+      "tier": {
+        "status": "invented",
+        "sourceIds": [],
+        "note": "game scale: tier follows gamePopulation (balance.json settlement.cityTierMinPop)"
+      }
+    }
+  },
+  {
+    "id": "lund",
+    "name": "Lund",
+    "localNames": [
+      {
+        "lang": "non",
+        "name": "Lundr",
+        "script": "Latn"
+      }
+    ],
+    "modernName": "Lund, Sweden",
+    "lat": 55.7,
+    "lon": 13.19,
+    "regionName": "Scania",
+    "type": "city",
+    "tier": 2,
+    "gamePopulation": 1200,
+    "historicalPopulationEstimate": null,
+    "owner1000": "denmark",
+    "localPolityName": null,
+    "culture": "norse_gaelic",
+    "religionShares": {
+      "latin_christianity": 6000,
+      "norse_traditional": 4000
+    },
+    "startingBuildings": [
+      ["core_government", 2],
+      ["walls", 1],
+      ["farms", 1],
+      ["worship_latin", 2],
+      ["worship_norse", 1]
+    ],
+    "resources": ["grain", "fish"],
+    "isPort": false,
+    "onRiver": false,
+    "wallLevel": 1,
+    "isCapital": false,
+    "heartlandOf": ["denmark"],
+    "greatCity": false,
+    "foundedYear": 990,
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "model knowledge — needs verification"
+    },
+    "fieldProvenance": {
+      "gamePopulation": {
+        "status": "invented",
+        "sourceIds": [],
+        "note": "game scale"
+      },
+      "owner1000": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification"
+      },
+      "foundedYear": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "[U] founded about 990, probably by Sweyn Forkbeard; model knowledge — needs verification"
+      },
+      "religionShares": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification; [U] proportions are illustrative"
+      },
+      "localNames": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification"
+      },
+      "tier": {
+        "status": "invented",
+        "sourceIds": [],
+        "note": "game scale: tier follows gamePopulation (balance.json settlement.cityTierMinPop)"
+      }
+    }
+  },
+  {
+    "id": "santiago",
+    "name": "Santiago de Compostela",
+    "localNames": [
+      {
+        "lang": "la",
+        "name": "Compostella",
+        "script": "Latn"
+      }
+    ],
+    "modernName": "Santiago de Compostela, Spain",
+    "lat": 42.88,
+    "lon": -8.54,
+    "regionName": "Galicia",
+    "type": "city",
+    "tier": 2,
+    "gamePopulation": 1500,
+    "historicalPopulationEstimate": null,
+    "owner1000": "leon",
+    "localPolityName": null,
+    "culture": "latin_west",
+    "religionShares": {
+      "latin_christianity": 10000
+    },
+    "startingBuildings": [
+      ["core_government", 2],
+      ["walls", 1],
+      ["farms", 1],
+      ["worship_latin", 2]
+    ],
+    "resources": ["grain"],
+    "isPort": false,
+    "onRiver": false,
+    "wallLevel": 1,
+    "isCapital": false,
+    "heartlandOf": [],
+    "greatCity": false,
+    "foundedYear": null,
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "model knowledge — needs verification. Sacked by al-Mansur in 997; the shrine survived."
+    },
+    "fieldProvenance": {
+      "gamePopulation": {
+        "status": "invented",
+        "sourceIds": [],
+        "note": "game scale"
+      },
+      "owner1000": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification"
+      },
+      "foundedYear": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification; ancient or unknown foundation, null used"
+      },
+      "religionShares": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification"
+      },
+      "localNames": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification; [U] 'Compostella' is attested in Latin from the 11th century; earlier forms vary"
+      },
+      "tier": {
+        "status": "invented",
+        "sourceIds": [],
+        "note": "game scale: tier follows gamePopulation (balance.json settlement.cityTierMinPop)"
+      }
+    }
+  },
+  {
+    "id": "nidaros",
+    "name": "Nidaros",
+    "localNames": [
+      {
+        "lang": "non",
+        "name": "Niðarós",
+        "script": "Latn"
+      }
+    ],
+    "modernName": "Trondheim, Norway",
+    "lat": 63.43,
+    "lon": 10.4,
+    "regionName": "Trøndelag",
+    "type": "city",
+    "tier": 2,
+    "gamePopulation": 1000,
+    "historicalPopulationEstimate": null,
+    "owner1000": "lade",
+    "localPolityName": null,
+    "culture": "norse_gaelic",
+    "religionShares": {
+      "norse_traditional": 5500,
+      "latin_christianity": 4500
+    },
+    "startingBuildings": [
+      ["core_government", 2],
+      ["walls", 1],
+      ["farms", 1],
+      ["ports", 1],
+      ["worship_norse", 2],
+      ["worship_latin", 1],
+      ["barracks", 2],
+      ["norse_thing_site", 1]
+    ],
+    "resources": ["fish", "timber"],
+    "isPort": true,
+    "onRiver": true,
+    "wallLevel": 1,
+    "isCapital": true,
+    "heartlandOf": ["lade"],
+    "greatCity": false,
+    "foundedYear": 997,
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "model knowledge — needs verification"
+    },
+    "fieldProvenance": {
+      "gamePopulation": {
+        "status": "invented",
+        "sourceIds": [],
+        "note": "game scale"
+      },
+      "owner1000": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification; [U] after Svolder (1000) the Lade earls governed under Danish and Swedish overlordship"
+      },
+      "foundedYear": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "[U] traditionally founded by Olaf Tryggvason in 997; model knowledge — needs verification"
+      },
+      "religionShares": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification; [U] proportions are illustrative; [U] Olaf Tryggvason's forced conversions (995–1000) were not continued by the Lade earls."
+      },
+      "localNames": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification"
+      },
+      "tier": {
+        "status": "invented",
+        "sourceIds": [],
+        "note": "game scale: tier follows gamePopulation (balance.json settlement.cityTierMinPop)"
+      }
+    }
+  },
+  {
+    "id": "sigtuna",
+    "name": "Sigtuna",
+    "localNames": [
+      {
+        "lang": "non",
+        "name": "Sigtún",
+        "script": "Latn"
+      }
+    ],
+    "modernName": "Sigtuna, Sweden",
+    "lat": 59.62,
+    "lon": 17.72,
+    "regionName": "Uppland",
+    "type": "city",
+    "tier": 2,
+    "gamePopulation": 1200,
+    "historicalPopulationEstimate": null,
+    "owner1000": "sweden",
+    "localPolityName": null,
+    "culture": "norse_gaelic",
+    "religionShares": {
+      "norse_traditional": 6500,
+      "latin_christianity": 3500
+    },
+    "startingBuildings": [
+      ["core_government", 2],
+      ["walls", 1],
+      ["farms", 1],
+      ["ports", 1],
+      ["mines", 1],
+      ["worship_norse", 2],
+      ["worship_latin", 1],
+      ["barracks", 2]
+    ],
+    "resources": ["iron", "furs"],
+    "isPort": true,
+    "onRiver": false,
+    "wallLevel": 1,
+    "isCapital": true,
+    "heartlandOf": ["sweden"],
+    "greatCity": false,
+    "foundedYear": 980,
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "model knowledge — needs verification. Royal town; coins struck for Olof Skötkonung from about 995."
+    },
+    "fieldProvenance": {
+      "gamePopulation": {
+        "status": "invented",
+        "sourceIds": [],
+        "note": "game scale"
+      },
+      "owner1000": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification"
+      },
+      "foundedYear": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "[U] founded about 975–980; model knowledge — needs verification"
+      },
+      "religionShares": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification; [U] proportions are illustrative; [U] Olof Skötkonung's baptism is usually dated about 1008."
+      },
+      "localNames": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification"
+      },
+      "tier": {
+        "status": "invented",
+        "sourceIds": [],
+        "note": "game scale: tier follows gamePopulation (balance.json settlement.cityTierMinPop)"
+      }
+    }
+  },
+  {
+    "id": "skara",
+    "name": "Skara",
+    "localNames": [
+      {
+        "lang": "non",
+        "name": "Skarar",
+        "script": "Latn"
+      }
+    ],
+    "modernName": "Skara, Sweden",
+    "lat": 58.39,
+    "lon": 13.44,
+    "regionName": "Västergötland",
+    "type": "city",
+    "tier": 2,
+    "gamePopulation": 700,
+    "historicalPopulationEstimate": null,
+    "owner1000": "sweden",
+    "localPolityName": null,
+    "culture": "norse_gaelic",
+    "religionShares": {
+      "norse_traditional": 7000,
+      "latin_christianity": 3000
+    },
+    "startingBuildings": [
+      ["core_government", 2],
+      ["farms", 1],
+      ["worship_norse", 2],
+      ["worship_latin", 1],
+      ["norse_thing_site", 1]
+    ],
+    "resources": ["grain"],
+    "isPort": false,
+    "onRiver": false,
+    "wallLevel": 0,
+    "isCapital": false,
+    "heartlandOf": ["sweden"],
+    "greatCity": false,
+    "foundedYear": null,
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "model knowledge — needs verification"
+    },
+    "fieldProvenance": {
+      "gamePopulation": {
+        "status": "invented",
+        "sourceIds": [],
+        "note": "game scale"
+      },
+      "owner1000": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification; [U] the reach of the Svear king into Götaland around 1000 is uncertain"
+      },
+      "foundedYear": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification; ancient or unknown foundation, null used"
+      },
+      "religionShares": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification; [U] proportions are illustrative"
+      },
+      "localNames": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification; [U] Old Norse form needs checking"
+      },
+      "tier": {
+        "status": "invented",
+        "sourceIds": [],
+        "note": "game scale: tier follows gamePopulation (balance.json settlement.cityTierMinPop)"
+      }
+    }
+  },
+  {
+    "id": "esztergom",
+    "name": "Esztergom",
+    "localNames": [
+      {
+        "lang": "la",
+        "name": "Strigonium",
+        "script": "Latn"
+      }
+    ],
+    "modernName": "Esztergom, Hungary",
+    "lat": 47.79,
+    "lon": 18.74,
+    "regionName": "Pannonia",
+    "type": "city",
+    "tier": 3,
+    "gamePopulation": 2200,
+    "historicalPopulationEstimate": null,
+    "owner1000": "hungary",
+    "localPolityName": null,
+    "culture": "slavic_carpathian",
+    "religionShares": {
+      "latin_christianity": 6500,
+      "tengri_steppe": 2500,
+      "eastern_orthodox": 1000
+    },
+    "startingBuildings": [
+      ["core_government", 3],
+      ["walls", 2],
+      ["farms", 2],
+      ["markets", 1],
+      ["worship_latin", 2],
+      ["worship_orthodox", 1],
+      ["barracks", 2],
+      ["stables", 1]
+    ],
+    "resources": ["horses", "grain"],
+    "isPort": false,
+    "onRiver": true,
+    "wallLevel": 2,
+    "isCapital": true,
+    "heartlandOf": ["hungary"],
+    "greatCity": false,
+    "foundedYear": null,
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "model knowledge — needs verification. Stephen I's seat; crowned at game start (HISTORY_NOTES §2)."
+    },
+    "fieldProvenance": {
+      "gamePopulation": {
+        "status": "invented",
+        "sourceIds": [],
+        "note": "game scale"
+      },
+      "owner1000": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification"
+      },
+      "foundedYear": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification; ancient or unknown foundation, null used"
+      },
+      "religionShares": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification; [U] proportions are illustrative; [U] older Hungarian beliefs represented by tengri_steppe as the nearest category; Byzantine mission share included."
+      },
+      "localNames": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification; [U] the Old Hungarian form is not securely attested for 1000; Latin given"
+      },
+      "tier": {
+        "status": "invented",
+        "sourceIds": [],
+        "note": "game scale: tier follows gamePopulation (balance.json settlement.cityTierMinPop)"
+      }
+    }
+  },
+  {
+    "id": "krakow",
+    "name": "Kraków",
+    "localNames": [
+      {
+        "lang": "la",
+        "name": "Cracovia",
+        "script": "Latn"
+      }
+    ],
+    "modernName": "Kraków, Poland",
+    "lat": 50.06,
+    "lon": 19.94,
+    "regionName": "Lesser Poland",
+    "type": "city",
+    "tier": 3,
+    "gamePopulation": 2400,
+    "historicalPopulationEstimate": null,
+    "owner1000": "poland",
+    "localPolityName": null,
+    "culture": "slavic_carpathian",
+    "religionShares": {
+      "latin_christianity": 6000,
+      "slavic_baltic_traditions": 4000
+    },
+    "startingBuildings": [
+      ["core_government", 3],
+      ["walls", 2],
+      ["farms", 2],
+      ["markets", 1],
+      ["mines", 1],
+      ["worship_latin", 2],
+      ["worship_slavic_baltic", 1],
+      ["slavic_gord_market", 1]
+    ],
+    "resources": ["grain", "salt"],
+    "isPort": false,
+    "onRiver": true,
+    "wallLevel": 2,
+    "isCapital": false,
+    "heartlandOf": ["poland"],
+    "greatCity": false,
+    "foundedYear": null,
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "model knowledge — needs verification. Bishopric founded in 1000."
+    },
+    "fieldProvenance": {
+      "gamePopulation": {
+        "status": "invented",
+        "sourceIds": [],
+        "note": "game scale"
+      },
+      "owner1000": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification; [U] under Piast rule from the 990s; earlier Bohemian control"
+      },
+      "foundedYear": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification; ancient or unknown foundation, null used"
+      },
+      "religionShares": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification; [U] proportions are illustrative"
+      },
+      "localNames": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification"
+      },
+      "tier": {
+        "status": "invented",
+        "sourceIds": [],
+        "note": "game scale: tier follows gamePopulation (balance.json settlement.cityTierMinPop)"
+      }
+    }
+  },
+  {
+    "id": "prague",
+    "name": "Prague",
+    "localNames": [
+      {
+        "lang": "la",
+        "name": "Praga",
+        "script": "Latn"
+      }
+    ],
+    "modernName": "Praha, Czechia",
+    "lat": 50.09,
+    "lon": 14.42,
+    "regionName": "Bohemia",
+    "type": "city",
+    "tier": 3,
+    "gamePopulation": 3000,
+    "historicalPopulationEstimate": null,
+    "owner1000": "bohemia",
+    "localPolityName": null,
+    "culture": "slavic_carpathian",
+    "religionShares": {
+      "latin_christianity": 8500,
+      "slavic_baltic_traditions": 1000,
+      "judaism": 500
+    },
+    "startingBuildings": [
+      ["core_government", 3],
+      ["walls", 2],
+      ["farms", 2],
+      ["markets", 1],
+      ["worship_latin", 2],
+      ["worship_slavic_baltic", 1],
+      ["barracks", 2],
+      ["slavic_gord_market", 1]
+    ],
+    "resources": ["grain"],
+    "isPort": false,
+    "onRiver": true,
+    "wallLevel": 2,
+    "isCapital": true,
+    "heartlandOf": ["bohemia"],
+    "greatCity": false,
+    "foundedYear": null,
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "model knowledge — needs verification. [U] Boleslaus III ruled in 1000; deposed in 1002–1003."
+    },
+    "fieldProvenance": {
+      "gamePopulation": {
+        "status": "invented",
+        "sourceIds": [],
+        "note": "game scale"
+      },
+      "owner1000": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification"
+      },
+      "foundedYear": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification; ancient or unknown foundation, null used"
+      },
+      "religionShares": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification; [U] proportions are illustrative"
+      },
+      "localNames": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification"
+      },
+      "tier": {
+        "status": "invented",
+        "sourceIds": [],
+        "note": "game scale: tier follows gamePopulation (balance.json settlement.cityTierMinPop)"
+      }
+    }
+  },
+  {
+    "id": "rouen",
+    "name": "Rouen",
+    "localNames": [
+      {
+        "lang": "la",
+        "name": "Rotomagus",
+        "script": "Latn"
+      }
+    ],
+    "modernName": "Rouen, France",
+    "lat": 49.44,
+    "lon": 1.1,
+    "regionName": "Normandy",
+    "type": "city",
+    "tier": 3,
+    "gamePopulation": 3500,
+    "historicalPopulationEstimate": null,
+    "owner1000": "normandy",
+    "localPolityName": null,
+    "culture": "latin_west",
+    "religionShares": {
+      "latin_christianity": 9800,
+      "judaism": 200
+    },
+    "startingBuildings": [
+      ["core_government", 3],
+      ["walls", 2],
+      ["farms", 2],
+      ["markets", 1],
+      ["worship_latin", 2],
+      ["barracks", 2]
+    ],
+    "resources": ["grain", "fish"],
+    "isPort": false,
+    "onRiver": true,
+    "wallLevel": 2,
+    "isCapital": true,
+    "heartlandOf": ["normandy"],
+    "greatCity": false,
+    "foundedYear": null,
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "model knowledge — needs verification. Seat of Richard II, count (later duke) of the Normans."
+    },
+    "fieldProvenance": {
+      "gamePopulation": {
+        "status": "invented",
+        "sourceIds": [],
+        "note": "game scale"
+      },
+      "owner1000": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification"
+      },
+      "foundedYear": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification; ancient or unknown foundation, null used"
+      },
+      "religionShares": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification; [U] proportions are illustrative"
+      },
+      "localNames": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification"
+      },
+      "tier": {
+        "status": "invented",
+        "sourceIds": [],
+        "note": "game scale: tier follows gamePopulation (balance.json settlement.cityTierMinPop)"
+      }
+    }
+  },
+  {
+    "id": "pamplona",
+    "name": "Pamplona",
+    "localNames": [
+      {
+        "lang": "la",
+        "name": "Pampilona",
+        "script": "Latn"
+      },
+      {
+        "lang": "eu",
+        "name": "Iruñea",
+        "script": "Latn"
+      }
+    ],
+    "modernName": "Pamplona, Spain",
+    "lat": 42.82,
+    "lon": -1.64,
+    "regionName": "Navarre",
+    "type": "city",
+    "tier": 2,
+    "gamePopulation": 1500,
+    "historicalPopulationEstimate": null,
+    "owner1000": "pamplona",
+    "localPolityName": null,
+    "culture": "latin_west",
+    "religionShares": {
+      "latin_christianity": 10000
+    },
+    "startingBuildings": [
+      ["core_government", 2],
+      ["walls", 2],
+      ["farms", 1],
+      ["worship_latin", 2],
+      ["barracks", 2]
+    ],
+    "resources": ["timber", "wool"],
+    "isPort": false,
+    "onRiver": true,
+    "wallLevel": 2,
+    "isCapital": true,
+    "heartlandOf": ["pamplona"],
+    "greatCity": false,
+    "foundedYear": null,
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "model knowledge — needs verification"
+    },
+    "fieldProvenance": {
+      "gamePopulation": {
+        "status": "invented",
+        "sourceIds": [],
+        "note": "game scale"
+      },
+      "owner1000": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification; [U] García Sánchez II died in 1000 or 1004; Sancho III with a regency chosen (HISTORY_NOTES §2)"
+      },
+      "foundedYear": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification; ancient or unknown foundation, null used"
+      },
+      "religionShares": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification"
+      },
+      "localNames": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification; [U] the Basque form is attested later"
+      },
+      "tier": {
+        "status": "invented",
+        "sourceIds": [],
+        "note": "game scale: tier follows gamePopulation (balance.json settlement.cityTierMinPop)"
+      }
+    }
+  },
+  {
+    "id": "barcelona",
+    "name": "Barcelona",
+    "localNames": [
+      {
+        "lang": "la",
+        "name": "Barcinona",
+        "script": "Latn"
+      },
+      {
+        "lang": "ar",
+        "name": "Barshilūna",
+        "script": "Latn"
+      }
+    ],
+    "modernName": "Barcelona, Spain",
+    "lat": 41.38,
+    "lon": 2.18,
+    "regionName": "County of Barcelona",
+    "type": "city",
+    "tier": 3,
+    "gamePopulation": 3000,
+    "historicalPopulationEstimate": null,
+    "owner1000": "independent",
+    "localPolityName": "County of Barcelona",
+    "culture": "latin_west",
+    "religionShares": {
+      "latin_christianity": 9600,
+      "judaism": 400
+    },
+    "startingBuildings": [
+      ["core_government", 3],
+      ["walls", 3],
+      ["farms", 2],
+      ["markets", 1],
+      ["ports", 2],
+      ["worship_latin", 2]
+    ],
+    "resources": ["wine", "fish"],
+    "isPort": true,
+    "onRiver": false,
+    "wallLevel": 3,
+    "isCapital": false,
+    "heartlandOf": [],
+    "greatCity": false,
+    "foundedYear": null,
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "model knowledge — needs verification. Sacked by al-Mansur in 985; Count Ramon Borrell."
+    },
+    "fieldProvenance": {
+      "gamePopulation": {
+        "status": "invented",
+        "sourceIds": [],
+        "note": "game scale"
+      },
+      "owner1000": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification; [U] nominally under the Frankish crown; independent in practice; alternative: a separate AI faction"
+      },
+      "foundedYear": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification; ancient or unknown foundation, null used"
+      },
+      "religionShares": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification; [U] proportions are illustrative"
+      },
+      "localNames": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification"
+      },
+      "tier": {
+        "status": "invented",
+        "sourceIds": [],
+        "note": "game scale: tier follows gamePopulation (balance.json settlement.cityTierMinPop)"
+      }
+    }
+  },
+  {
+    "id": "naples",
+    "name": "Naples",
+    "localNames": [
+      {
+        "lang": "la",
+        "name": "Neapolis",
+        "script": "Latn"
+      },
+      {
+        "lang": "grc",
+        "name": "Neápolis",
+        "script": "Latn"
+      }
+    ],
+    "modernName": "Napoli, Italy",
+    "lat": 40.85,
+    "lon": 14.27,
+    "regionName": "Campania",
+    "type": "city",
+    "tier": 3,
+    "gamePopulation": 5000,
+    "historicalPopulationEstimate": null,
+    "owner1000": "independent",
+    "localPolityName": "Duchy of Naples",
+    "culture": "latin_west",
+    "religionShares": {
+      "latin_christianity": 9000,
+      "eastern_orthodox": 800,
+      "judaism": 200
+    },
+    "startingBuildings": [
+      ["core_government", 3],
+      ["walls", 3],
+      ["farms", 2],
+      ["markets", 1],
+      ["ports", 2],
+      ["worship_latin", 2],
+      ["worship_orthodox", 1]
+    ],
+    "resources": ["wine", "olive_oil"],
+    "isPort": true,
+    "onRiver": false,
+    "wallLevel": 3,
+    "isCapital": false,
+    "heartlandOf": [],
+    "greatCity": false,
+    "foundedYear": null,
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "model knowledge — needs verification"
+    },
+    "fieldProvenance": {
+      "gamePopulation": {
+        "status": "invented",
+        "sourceIds": [],
+        "note": "game scale"
+      },
+      "owner1000": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification; [U] a duchy under nominal Byzantine sovereignty, independent in practice"
+      },
+      "foundedYear": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification; ancient or unknown foundation, null used"
+      },
+      "religionShares": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification; [U] proportions are illustrative"
+      },
+      "localNames": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification"
+      },
+      "tier": {
+        "status": "invented",
+        "sourceIds": [],
+        "note": "game scale: tier follows gamePopulation (balance.json settlement.cityTierMinPop)"
       }
     }
   }

@@ -1,6 +1,8 @@
 import { z } from 'zod';
 import { CommandSchema, type Command } from './commands.ts';
 import { hashState } from './hash.ts';
+import type { World } from './economy/world.ts';
+import { newGame } from './newGame.ts';
 import { SAVE_VERSION, type GameState } from './state.ts';
 
 const U32 = z.number().int().min(0).max(0xffffffff);
@@ -10,6 +12,7 @@ export const GameStateSchema = z
     meta: z
       .object({
         saveVersion: z.number().int(),
+        scenarioId: z.string().min(1),
         seed: z.number().int(),
         pacing: z.union([z.literal(1), z.literal(2)]),
         startYear: z.number().int(),
@@ -22,7 +25,55 @@ export const GameStateSchema = z
     players: z
       .array(z.object({ id: z.string().min(1), factionId: z.string().nullable() }).strict())
       .min(1),
-    settlements: z.record(z.string(), z.object({ owner: z.string() }).strict()),
+    factions: z.record(
+      z.string(),
+      z
+        .object({
+          treasury: z.number().int(),
+          negativeTurns: z.number().int().min(0),
+          bankrupt: z.boolean(),
+          lastIncome: z.number().int(),
+          lastExpenses: z.number().int(),
+        })
+        .strict(),
+    ),
+    settlements: z.record(
+      z.string(),
+      z
+        .object({
+          owner: z.string(),
+          independentName: z.string().nullable(),
+          type: z.enum(['city', 'castle']),
+          tier: z.number().int().min(1).max(6),
+          population: z.number().int().min(1),
+          taxRate: z.union([z.literal(0), z.literal(1), z.literal(2), z.literal(3)]),
+          buildings: z.record(z.string(), z.number().int().min(1)),
+          buildQueue: z.array(
+            z
+              .object({
+                chain: z.string(),
+                level: z.number().int(),
+                turnsLeft: z.number().int().min(1),
+                cost: z.number().int().min(0),
+              })
+              .strict(),
+          ),
+          recruitQueue: z.array(
+            z
+              .object({
+                unit: z.string(),
+                turnsLeft: z.number().int().min(1),
+                cost: z.number().int().min(0),
+              })
+              .strict(),
+          ),
+          garrison: z.array(z.object({ unit: z.string(), men: z.number().int().min(0) }).strict()),
+          religion: z.record(z.string(), z.number().int().min(0)),
+          order: z.number().int().min(0).max(20000),
+          rioting: z.boolean(),
+        })
+        .strict(),
+    ),
   })
   .strict();
 
@@ -80,7 +131,16 @@ type Json = Record<string, unknown>;
  * Migrations: MIGRATIONS[n] turns a version-n save into version n+1 and
  * recomputes stateHash, because the state changes.
  */
-export const MIGRATIONS: Readonly<Record<number, (save: Json) => Json>> = {
+/** What a migration may need beyond the save itself: the static world of the current version. */
+export interface MigrationContext {
+  world: World;
+  scenarioId: string;
+  startingTreasury: Readonly<Record<string, number>>;
+}
+
+export const MIGRATIONS: Readonly<
+  Record<number, (save: Json, ctx: MigrationContext | undefined) => Json>
+> = {
   /** v1 → v2: adds meta.winterSeverity (a normal winter) and rules.winterSeverityBp. */
   1: (save) => {
     const state = save['state'] as Json;
@@ -92,6 +152,35 @@ export const MIGRATIONS: Readonly<Record<number, (save: Json) => Json>> = {
     };
     return { ...save, saveVersion: 2, state: migrated, stateHash: hashState(migrated) };
   },
+  /**
+   * v2 → v3: the economy arrives. A Phase 1 save had only owners; its game
+   * continues as an observer game whose settlements start from the
+   * scenario's 1000 values, keeping the old calendar, seed, RNG and winter.
+   */
+  2: (save, ctx) => {
+    if (!ctx) throw new Error('this older save needs the game data to be upgraded');
+    const old = save['state'] as Json;
+    const meta = old['meta'] as Json;
+    const fresh = newGame(ctx.world, {
+      scenarioId: ctx.scenarioId,
+      seed: meta['seed'] as number,
+      pacing: meta['pacing'] as 1 | 2,
+      startYear: meta['startYear'] as number,
+      winterSeverityBp: (old['rules'] as { winterSeverityBp: number[] }).winterSeverityBp,
+      players: old['players'] as GameState['players'],
+      startingTreasury: ctx.startingTreasury,
+    });
+    const migrated: GameState = {
+      ...fresh,
+      meta: {
+        ...fresh.meta,
+        turn: meta['turn'] as number,
+        winterSeverity: meta['winterSeverity'] as GameState['meta']['winterSeverity'],
+      },
+      rng: old['rng'] as GameState['rng'],
+    };
+    return { ...save, saveVersion: 3, state: migrated, stateHash: hashState(migrated) };
+  },
 };
 
 export type LoadResult =
@@ -99,7 +188,7 @@ export type LoadResult =
   | { ok: false; reason: string };
 
 /** Validates, migrates and hash-checks a parsed save. Never throws. */
-export function readSave(raw: unknown): LoadResult {
+export function readSave(raw: unknown, ctx?: MigrationContext): LoadResult {
   try {
     let obj = raw as Record<string, unknown>;
     if (typeof obj !== 'object' || obj === null) return { ok: false, reason: 'not a save file' };
@@ -118,7 +207,7 @@ export function readSave(raw: unknown): LoadResult {
     while (version < SAVE_VERSION) {
       const step = MIGRATIONS[version];
       if (!step) return { ok: false, reason: `no migration from format ${version}` };
-      obj = step(obj);
+      obj = step(obj, ctx);
       version = obj['saveVersion'] as number;
     }
     const parsed = SaveFileSchema.safeParse(obj);

@@ -11,3 +11,6 @@ Ideas that are out of scope for the current phase. Each needs owner approval bef
 | Historical coastline overrides (Zuiderzee, deltas) | 2026-11-28 | Cheap per-tile overrides once Phase 1 bake exists |
 | Medieval woodland overrides (e.g. forest belts of central Europe, the Ardennes, the Weald) | 2026-11-28 | Present-day climate draws western Europe as open plains; per-tile terrain overrides with provenance could restore documented woodland |
 | Optional Phase 2 hint: city labels that avoid overlapping | 2026-11-28 | At wide zoom a few labels touch (Cairo/Jerusalem); a simple collision pass would tidy this |
+| Amazigh (Berber) culture group for the Maghrawa, Zirids, Barghawata and others | 2026-11-28 | Phase 2 uses the Arab–Andalusi group as a stand-in; needs research and its own buildings and units |
+| Faction-specific unit rosters (e.g. Magyar horse archers for Hungary, Varangian Guard for Byzantium only) | 2026-11-28 | Phase 2 rosters are per culture group |
+| AI that queues builds more ambitiously / spends treasury | 2026-11-28 | Revisit with armies in Phase 3 |

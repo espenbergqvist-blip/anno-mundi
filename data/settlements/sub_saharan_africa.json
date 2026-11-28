@@ -8,12 +8,27 @@
     "lon": -7.97,
     "regionName": "Wagadu",
     "type": "city",
-    "tier": 4,
+    "tier": 3,
+    "gamePopulation": 4000,
+    "historicalPopulationEstimate": null,
     "owner1000": "ghana",
     "localPolityName": null,
+    "culture": "sahelian",
+    "religionShares": {
+      "west_african_traditional": 7000,
+      "sunni_islam": 3000
+    },
+    "startingBuildings": [
+      ["core_government", 3],
+      ["walls", 1],
+      ["farms", 1]
+    ],
+    "resources": ["gold"],
     "isPort": false,
     "onRiver": false,
+    "wallLevel": 1,
     "isCapital": true,
+    "heartlandOf": ["ghana"],
     "greatCity": false,
     "foundedYear": null,
     "provenance": {
@@ -22,6 +37,11 @@
       "note": "model knowledge — needs verification. [U] Identification of the capital with Koumbi Saleh is the usual one but debated."
     },
     "fieldProvenance": {
+      "gamePopulation": {
+        "status": "invented",
+        "sourceIds": [],
+        "note": "game scale"
+      },
       "owner1000": {
         "status": "estimated",
         "sourceIds": [],
@@ -32,6 +52,11 @@
         "sourceIds": [],
         "note": "model knowledge — needs verification; ancient or unknown foundation, null used"
       },
+      "religionShares": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification; [U] proportions are illustrative"
+      },
       "localNames": {
         "status": "estimated",
         "sourceIds": [],
@@ -40,7 +65,7 @@
       "tier": {
         "status": "invented",
         "sourceIds": [],
-        "note": "game scale: 5 great city, 4 capital, 3 other"
+        "note": "game scale: tier follows gamePopulation (balance.json settlement.cityTierMinPop)"
       }
     }
   },
@@ -59,12 +84,27 @@
     "lon": -0.04,
     "regionName": "Middle Niger",
     "type": "city",
-    "tier": 4,
+    "tier": 3,
+    "gamePopulation": 3000,
+    "historicalPopulationEstimate": null,
     "owner1000": "gao",
     "localPolityName": null,
+    "culture": "sahelian",
+    "religionShares": {
+      "west_african_traditional": 6000,
+      "sunni_islam": 4000
+    },
+    "startingBuildings": [
+      ["core_government", 3],
+      ["walls", 1],
+      ["farms", 1]
+    ],
+    "resources": ["gold"],
     "isPort": false,
     "onRiver": true,
+    "wallLevel": 1,
     "isCapital": true,
+    "heartlandOf": ["gao"],
     "greatCity": false,
     "foundedYear": null,
     "provenance": {
@@ -73,6 +113,11 @@
       "note": "model knowledge — needs verification. Ruler converted to Islam around this time [U]."
     },
     "fieldProvenance": {
+      "gamePopulation": {
+        "status": "invented",
+        "sourceIds": [],
+        "note": "game scale"
+      },
       "owner1000": {
         "status": "estimated",
         "sourceIds": [],
@@ -83,6 +128,11 @@
         "sourceIds": [],
         "note": "model knowledge — needs verification; ancient or unknown foundation, null used"
       },
+      "religionShares": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification; [U] proportions are illustrative"
+      },
       "localNames": {
         "status": "estimated",
         "sourceIds": [],
@@ -91,7 +141,7 @@
       "tier": {
         "status": "invented",
         "sourceIds": [],
-        "note": "game scale: 5 great city, 4 capital, 3 other"
+        "note": "game scale: tier follows gamePopulation (balance.json settlement.cityTierMinPop)"
       }
     }
   },
@@ -110,12 +160,27 @@
     "lon": 30.75,
     "regionName": "Makuria",
     "type": "city",
-    "tier": 4,
+    "tier": 3,
+    "gamePopulation": 3000,
+    "historicalPopulationEstimate": null,
     "owner1000": "makuria",
     "localPolityName": null,
+    "culture": "nile_horn",
+    "religionShares": {
+      "miaphysite": 9500,
+      "sunni_islam": 500
+    },
+    "startingBuildings": [
+      ["core_government", 3],
+      ["walls", 2],
+      ["farms", 1]
+    ],
+    "resources": ["grain", "ivory"],
     "isPort": false,
     "onRiver": true,
+    "wallLevel": 2,
     "isCapital": true,
+    "heartlandOf": ["makuria"],
     "greatCity": false,
     "foundedYear": null,
     "provenance": {
@@ -124,6 +189,11 @@
       "note": "model knowledge — needs verification. [U] Makurian church affiliation discussed in the literature."
     },
     "fieldProvenance": {
+      "gamePopulation": {
+        "status": "invented",
+        "sourceIds": [],
+        "note": "game scale"
+      },
       "owner1000": {
         "status": "estimated",
         "sourceIds": [],
@@ -134,6 +204,11 @@
         "sourceIds": [],
         "note": "model knowledge — needs verification; ancient or unknown foundation, null used"
       },
+      "religionShares": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification; [U] proportions are illustrative"
+      },
       "localNames": {
         "status": "estimated",
         "sourceIds": [],
@@ -142,7 +217,7 @@
       "tier": {
         "status": "invented",
         "sourceIds": [],
-        "note": "game scale: 5 great city, 4 capital, 3 other"
+        "note": "game scale: tier follows gamePopulation (balance.json settlement.cityTierMinPop)"
       }
     }
   },
@@ -161,20 +236,39 @@
     "lon": 39.51,
     "regionName": "Kilwa coast",
     "type": "city",
-    "tier": 3,
+    "tier": 2,
+    "gamePopulation": 600,
+    "historicalPopulationEstimate": null,
     "owner1000": "independent",
     "localPolityName": "Swahili city of Kilwa",
+    "culture": "swahili_southern",
+    "religionShares": {
+      "sunni_islam": 5000,
+      "bantu_traditions": 5000
+    },
+    "startingBuildings": [
+      ["core_government", 2],
+      ["farms", 1]
+    ],
+    "resources": ["ivory"],
     "isPort": true,
     "onRiver": false,
+    "wallLevel": 0,
     "isCapital": false,
+    "heartlandOf": [],
     "greatCity": false,
     "foundedYear": null,
     "provenance": {
       "status": "estimated",
       "sourceIds": [],
-      "note": "model knowledge — needs verification. [U] Traditional founding date debated; small island site."
+      "note": "model knowledge — needs verification. [U] Traditional founding date debated; small island site. [U] religion shares: the date of Islam's spread at Kilwa is debated."
     },
     "fieldProvenance": {
+      "gamePopulation": {
+        "status": "invented",
+        "sourceIds": [],
+        "note": "game scale"
+      },
       "owner1000": {
         "status": "estimated",
         "sourceIds": [],
@@ -185,6 +279,11 @@
         "sourceIds": [],
         "note": "model knowledge — needs verification; ancient or unknown foundation, null used"
       },
+      "religionShares": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification; [U] proportions are illustrative"
+      },
       "localNames": {
         "status": "estimated",
         "sourceIds": [],
@@ -193,7 +292,7 @@
       "tier": {
         "status": "invented",
         "sourceIds": [],
-        "note": "game scale: 5 great city, 4 capital, 3 other"
+        "note": "game scale: tier follows gamePopulation (balance.json settlement.cityTierMinPop)"
       }
     }
   },
@@ -212,20 +311,38 @@
     "lon": 45.32,
     "regionName": "Benadir coast",
     "type": "city",
-    "tier": 3,
+    "tier": 2,
+    "gamePopulation": 1500,
+    "historicalPopulationEstimate": null,
     "owner1000": "independent",
     "localPolityName": "City of Mogadishu",
+    "culture": "swahili_southern",
+    "religionShares": {
+      "sunni_islam": 10000
+    },
+    "startingBuildings": [
+      ["core_government", 2],
+      ["farms", 1]
+    ],
+    "resources": ["ivory"],
     "isPort": true,
     "onRiver": false,
+    "wallLevel": 0,
     "isCapital": false,
+    "heartlandOf": [],
     "greatCity": false,
     "foundedYear": null,
     "provenance": {
       "status": "estimated",
       "sourceIds": [],
-      "note": "model knowledge — needs verification. [U]"
+      "note": "model knowledge — needs verification. [U]. [U] culture: placed with the Swahili coast; alternative Nile and Horn."
     },
     "fieldProvenance": {
+      "gamePopulation": {
+        "status": "invented",
+        "sourceIds": [],
+        "note": "game scale"
+      },
       "owner1000": {
         "status": "estimated",
         "sourceIds": [],
@@ -236,6 +353,11 @@
         "sourceIds": [],
         "note": "model knowledge — needs verification; ancient or unknown foundation, null used"
       },
+      "religionShares": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification"
+      },
       "localNames": {
         "status": "estimated",
         "sourceIds": [],
@@ -244,7 +366,7 @@
       "tier": {
         "status": "invented",
         "sourceIds": [],
-        "note": "game scale: 5 great city, 4 capital, 3 other"
+        "note": "game scale: tier follows gamePopulation (balance.json settlement.cityTierMinPop)"
       }
     }
   }

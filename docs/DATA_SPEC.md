@@ -294,3 +294,11 @@ Flat keys: `"unit.nubian_archers.desc": "…"`. No player-facing string appears 
 ## 15. Saves
 
 Defined in `ARCHITECTURE.md` §13. Validated by a Zod schema on load; failure shows "This save could not be read" plus the reason, never a crash.
+
+## 16. Phase 2 additions
+
+- `data/scenarios/<id>.json` — a playable scenario: `settlements` (ids taking part), `playableFactions`, `defaultFaction`, `startingTreasury` (coin for every faction holding a settlement in it). Validation: every playable faction holds at least 2 of the scenario's settlements; every owner has a treasury.
+- `data/map/regions.json` — produced by `npm run bake-regions`: one region per settlement (`region` index used in the tile layer, `tiles`), `adjacency` (settlement pairs), `seaLanes` (port pairs with route length in tiles). Never edited by hand.
+- Settlements now require the full §6 record: `gamePopulation` must reach the city tier's minimum (`settlement.cityTierMinPop`) or stay within the castle cap; `startingBuildings` must include `core_government` at the settlement's tier, `walls` at `wallLevel`, and respect coast, resource, faith, culture and tier requirements.
+- Building chains (`data/buildings/*.json`) follow §10 with `years` (build time in years; turns = years × pacing) and a closed effect list in `packages/sim/src/data/schemas.ts`. Level *n* of `core_government` is built from tier *n*−1 and needs tier *n*'s population.
+- Units (`data/units/<culture>.json`) follow §9 with `recruitFrom: [chain, minLevel]`; rosters are per culture group in Phase 2.

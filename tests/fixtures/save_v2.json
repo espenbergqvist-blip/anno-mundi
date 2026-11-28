@@ -1,0 +1,56 @@
+{
+  "saveVersion": 2,
+  "gameVersion": "phase1-fixture-v2",
+  "createdAtTurn": 3,
+  "seed": 5,
+  "pacing": 1,
+  "stateHash": "d6a88ede5090b4a9",
+  "state": {
+    "meta": {
+      "saveVersion": 2,
+      "seed": 5,
+      "pacing": 1,
+      "startYear": 1000,
+      "turn": 3,
+      "winterSeverity": 1
+    },
+    "rng": [1478832577, 3186062026, 3537421946, 387527240],
+    "players": [
+      {
+        "id": "p1",
+        "factionId": null
+      }
+    ],
+    "settlements": {
+      "cairo": {
+        "owner": "fatimids"
+      },
+      "venice": {
+        "owner": "venice"
+      }
+    },
+    "rules": {
+      "winterSeverityBp": [2000, 4500, 2500, 1000]
+    }
+  },
+  "recentLog": [
+    [
+      {
+        "type": "EndTurn",
+        "playerId": "p1"
+      }
+    ],
+    [
+      {
+        "type": "EndTurn",
+        "playerId": "p1"
+      }
+    ],
+    [
+      {
+        "type": "EndTurn",
+        "playerId": "p1"
+      }
+    ]
+  ]
+}

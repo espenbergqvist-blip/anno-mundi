@@ -15,11 +15,26 @@
     "regionName": "Angkor plain",
     "type": "city",
     "tier": 5,
+    "gamePopulation": 18000,
+    "historicalPopulationEstimate": null,
     "owner1000": "khmer",
     "localPolityName": null,
+    "culture": "southeast_asia",
+    "religionShares": {
+      "hinduism": 6000,
+      "buddhism": 4000
+    },
+    "startingBuildings": [
+      ["core_government", 5],
+      ["walls", 2],
+      ["farms", 2]
+    ],
+    "resources": ["grain", "fish"],
     "isPort": false,
     "onRiver": false,
+    "wallLevel": 2,
     "isCapital": true,
+    "heartlandOf": ["khmer"],
     "greatCity": true,
     "foundedYear": null,
     "provenance": {
@@ -28,6 +43,11 @@
       "note": "model knowledge — needs verification. Hindu and Buddhist practice; Jayavarman V d. about 1001."
     },
     "fieldProvenance": {
+      "gamePopulation": {
+        "status": "invented",
+        "sourceIds": [],
+        "note": "game scale"
+      },
       "owner1000": {
         "status": "estimated",
         "sourceIds": [],
@@ -38,6 +58,11 @@
         "sourceIds": [],
         "note": "model knowledge — needs verification; ancient or unknown foundation, null used"
       },
+      "religionShares": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification; [U] proportions are illustrative"
+      },
       "localNames": {
         "status": "estimated",
         "sourceIds": [],
@@ -46,7 +71,7 @@
       "tier": {
         "status": "invented",
         "sourceIds": [],
-        "note": "game scale: 5 great city, 4 capital, 3 other"
+        "note": "game scale: tier follows gamePopulation (balance.json settlement.cityTierMinPop)"
       }
     }
   },
@@ -66,11 +91,25 @@
     "regionName": "Musi river",
     "type": "city",
     "tier": 4,
+    "gamePopulation": 7000,
+    "historicalPopulationEstimate": null,
     "owner1000": "srivijaya",
     "localPolityName": null,
+    "culture": "southeast_asia",
+    "religionShares": {
+      "buddhism": 8000,
+      "hinduism": 2000
+    },
+    "startingBuildings": [
+      ["core_government", 4],
+      ["farms", 2]
+    ],
+    "resources": ["spices"],
     "isPort": true,
     "onRiver": true,
+    "wallLevel": 0,
     "isCapital": true,
+    "heartlandOf": ["srivijaya"],
     "greatCity": false,
     "foundedYear": null,
     "provenance": {
@@ -79,6 +118,11 @@
       "note": "model knowledge — needs verification. [U] Centre of Srivijaya may have shifted to Jambi."
     },
     "fieldProvenance": {
+      "gamePopulation": {
+        "status": "invented",
+        "sourceIds": [],
+        "note": "game scale"
+      },
       "owner1000": {
         "status": "estimated",
         "sourceIds": [],
@@ -89,6 +133,11 @@
         "sourceIds": [],
         "note": "model knowledge — needs verification; ancient or unknown foundation, null used"
       },
+      "religionShares": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification; [U] proportions are illustrative"
+      },
       "localNames": {
         "status": "estimated",
         "sourceIds": [],
@@ -97,7 +146,7 @@
       "tier": {
         "status": "invented",
         "sourceIds": [],
-        "note": "game scale: 5 great city, 4 capital, 3 other"
+        "note": "game scale: tier follows gamePopulation (balance.json settlement.cityTierMinPop)"
       }
     }
   }

@@ -10,12 +10,49 @@
       }
     ],
     "tier": "ai_major",
+    "culture": "byzantine_caucasus",
+    "religion": "miaphysite",
+    "religionSubtype": "armenian",
     "capital": "ani",
+    "heartland": ["ani"],
+    "rivals": ["byzantium"],
+    "personality": "defensive",
+    "successionLaw": "primogeniture",
+    "lineage": "patrilineal",
+    "femaleRulersAllowed": false,
     "color": "#c46a3a",
     "provenance": {
       "status": "estimated",
       "sourceIds": [],
-      "note": "model knowledge — needs verification; [U] romanisation needs checking"
+      "note": "model knowledge — needs verification; [U] romanisation needs checking; [U] primogeniture override per HISTORY_NOTES §1 (Bagratid Armenia)"
+    }
+  },
+  {
+    "id": "bohemia",
+    "name": "Duchy of Bohemia",
+    "endonyms": [
+      {
+        "lang": "la",
+        "name": "Bohemia",
+        "script": "Latn"
+      }
+    ],
+    "tier": "ai_major",
+    "culture": "slavic_carpathian",
+    "religion": "latin_christianity",
+    "religionSubtype": null,
+    "capital": "prague",
+    "heartland": ["prague"],
+    "rivals": ["poland"],
+    "personality": "opportunist",
+    "successionLaw": null,
+    "lineage": "patrilineal",
+    "femaleRulersAllowed": false,
+    "color": "#8f8a3a",
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "model knowledge — needs verification; [U] Přemyslid duke Boleslaus III in 1000; Moravia under Polish rule at this date"
     }
   },
   {
@@ -29,12 +66,21 @@
       }
     ],
     "tier": "playable",
+    "culture": "slavic_carpathian",
+    "religion": "eastern_orthodox",
+    "religionSubtype": null,
     "capital": "ohrid",
+    "heartland": ["ohrid", "skopje", "sredets"],
+    "rivals": ["byzantium"],
+    "personality": "opportunist",
+    "successionLaw": null,
+    "lineage": "patrilineal",
+    "femaleRulersAllowed": false,
     "color": "#5c7d3a",
     "provenance": {
       "status": "estimated",
       "sourceIds": [],
-      "note": "model knowledge — needs verification; [U] period form and romanisation need checking"
+      "note": "model knowledge — needs verification; [U] period form and romanisation need checking; [U] culture: Slavic group chosen; alternative Byzantine Commonwealth"
     }
   },
   {
@@ -48,12 +94,21 @@
       }
     ],
     "tier": "playable",
+    "culture": "persianate_turkic",
+    "religion": "shia_islam",
+    "religionSubtype": "twelver",
     "capital": "baghdad",
+    "heartland": ["baghdad", "shiraz", "rayy", "isfahan"],
+    "rivals": ["fatimids", "ghaznavids"],
+    "personality": "opportunist",
+    "successionLaw": null,
+    "lineage": "patrilineal",
+    "femaleRulersAllowed": false,
     "color": "#4a6fa8",
     "provenance": {
       "status": "estimated",
       "sourceIds": [],
-      "note": "model knowledge — needs verification"
+      "note": "model knowledge — needs verification; [U] Buyid Shiʿism is usually described as Twelver by 1000, though earlier Zaydi leanings are discussed; Sayyida Shirin's regency in Rayy is a regency, not a reign"
     }
   },
   {
@@ -67,12 +122,21 @@
       }
     ],
     "tier": "playable",
+    "culture": "byzantine_caucasus",
+    "religion": "eastern_orthodox",
+    "religionSubtype": null,
     "capital": "constantinople",
+    "heartland": ["constantinople", "thessaloniki", "nicaea", "athens"],
+    "rivals": ["bulgaria", "fatimids"],
+    "personality": "expansionist",
+    "successionLaw": null,
+    "lineage": "bilateral",
+    "femaleRulersAllowed": true,
     "color": "#7b3f8f",
     "provenance": {
       "status": "estimated",
       "sourceIds": [],
-      "note": "model knowledge — needs verification"
+      "note": "model knowledge — needs verification; lineage bilateral: Macedonian dynastic legitimacy passed through porphyrogenite daughters (Zoe and Theodora reigned in 1042 and 1055)"
     }
   },
   {
@@ -80,12 +144,21 @@
     "name": "Early Cahokia",
     "endonyms": [],
     "tier": "ai_major",
+    "culture": "americas_oceania",
+    "religion": "north_american_traditions",
+    "religionSubtype": null,
     "capital": "cahokia",
+    "heartland": ["cahokia"],
+    "rivals": [],
+    "personality": "defensive",
+    "successionLaw": null,
+    "lineage": "bilateral",
+    "femaleRulersAllowed": false,
     "color": "#7a5a3a",
     "provenance": {
       "status": "estimated",
       "sourceIds": [],
-      "note": "model knowledge — needs verification; [U] no endonym is known for the Cahokia polity"
+      "note": "model knowledge — needs verification; [U] no endonym is known for the Cahokia polity; [U] descent rules unknown; bilateral used as a neutral placeholder"
     }
   },
   {
@@ -93,12 +166,21 @@
     "name": "Chaco network",
     "endonyms": [],
     "tier": "ai_major",
+    "culture": "americas_oceania",
+    "religion": "north_american_traditions",
+    "religionSubtype": null,
     "capital": "chaco",
+    "heartland": ["chaco"],
+    "rivals": [],
+    "personality": "mercantile",
+    "successionLaw": "elective",
+    "lineage": "bilateral",
+    "femaleRulersAllowed": false,
     "color": "#c87a5a",
     "provenance": {
       "status": "estimated",
       "sourceIds": [],
-      "note": "model knowledge — needs verification; [U] no endonym is known; represented as a regional network, not a state"
+      "note": "model knowledge — needs verification; [U] no endonym is known; represented as a regional network, not a state; [U] descent rules unknown; elective confederation per HISTORY_NOTES §1"
     }
   },
   {
@@ -112,12 +194,21 @@
       }
     ],
     "tier": "playable",
+    "culture": "mesoamerica",
+    "religion": "mesoamerican_religion",
+    "religionSubtype": null,
     "capital": "chichenitza",
+    "heartland": ["chichenitza"],
+    "rivals": ["toltec"],
+    "personality": "mercantile",
+    "successionLaw": null,
+    "lineage": "patrilineal",
+    "femaleRulersAllowed": false,
     "color": "#3a8a5a",
     "provenance": {
       "status": "estimated",
       "sourceIds": [],
-      "note": "model knowledge — needs verification"
+      "note": "model knowledge — needs verification; [U] rulership and descent at Chichen Itza are debated"
     }
   },
   {
@@ -131,7 +222,16 @@
       }
     ],
     "tier": "playable",
+    "culture": "south_asia",
+    "religion": "hinduism",
+    "religionSubtype": "shaiva",
     "capital": "thanjavur",
+    "heartland": ["thanjavur"],
+    "rivals": ["srivijaya"],
+    "personality": "expansionist",
+    "successionLaw": null,
+    "lineage": "patrilineal",
+    "femaleRulersAllowed": false,
     "color": "#c23b3b",
     "provenance": {
       "status": "estimated",
@@ -150,12 +250,21 @@
       }
     ],
     "tier": "playable",
+    "culture": "arab_andalusi",
+    "religion": "sunni_islam",
+    "religionSubtype": null,
     "capital": "cordoba",
+    "heartland": ["cordoba", "seville", "toledo"],
+    "rivals": ["leon", "pamplona", "fatimids"],
+    "personality": "expansionist",
+    "successionLaw": null,
+    "lineage": "patrilineal",
+    "femaleRulersAllowed": false,
     "color": "#3b8f5a",
     "provenance": {
       "status": "estimated",
       "sourceIds": [],
-      "note": "model knowledge — needs verification"
+      "note": "model knowledge — needs verification; real power with the chamberlain al-Mansur in 1000"
     }
   },
   {
@@ -169,12 +278,21 @@
       }
     ],
     "tier": "playable",
+    "culture": "east_asia",
+    "religion": "buddhism",
+    "religionSubtype": "mahayana",
     "capital": "hoalu",
+    "heartland": ["hoalu"],
+    "rivals": ["song"],
+    "personality": "defensive",
+    "successionLaw": null,
+    "lineage": "patrilineal",
+    "femaleRulersAllowed": false,
     "color": "#c8a03a",
     "provenance": {
       "status": "estimated",
       "sourceIds": [],
-      "note": "model knowledge — needs verification"
+      "note": "model knowledge — needs verification; [U] culture: East Asia chosen for the Sinitic court culture; alternative Southeast Asia"
     }
   },
   {
@@ -188,7 +306,16 @@
       }
     ],
     "tier": "playable",
+    "culture": "norse_gaelic",
+    "religion": "latin_christianity",
+    "religionSubtype": null,
     "capital": "hedeby",
+    "heartland": ["hedeby", "lund"],
+    "rivals": ["england", "sweden"],
+    "personality": "expansionist",
+    "successionLaw": null,
+    "lineage": "patrilineal",
+    "femaleRulersAllowed": false,
     "color": "#c95e7a",
     "provenance": {
       "status": "estimated",
@@ -207,12 +334,21 @@
       }
     ],
     "tier": "playable",
+    "culture": "latin_west",
+    "religion": "latin_christianity",
+    "religionSubtype": null,
     "capital": "winchester",
+    "heartland": ["winchester", "london"],
+    "rivals": ["denmark", "normandy"],
+    "personality": "defensive",
+    "successionLaw": "elective",
+    "lineage": "patrilineal",
+    "femaleRulersAllowed": false,
     "color": "#c0473b",
     "provenance": {
       "status": "estimated",
       "sourceIds": [],
-      "note": "model knowledge — needs verification"
+      "note": "model knowledge — needs verification; [U] elective override per HISTORY_NOTES §1 (the witan's choice among æthelings)"
     }
   },
   {
@@ -226,7 +362,16 @@
       }
     ],
     "tier": "playable",
+    "culture": "arab_andalusi",
+    "religion": "shia_islam",
+    "religionSubtype": "ismaili",
     "capital": "cairo",
+    "heartland": ["cairo", "alexandria"],
+    "rivals": ["byzantium", "buyids"],
+    "personality": "devout",
+    "successionLaw": null,
+    "lineage": "patrilineal",
+    "femaleRulersAllowed": false,
     "color": "#2e8f4f",
     "provenance": {
       "status": "estimated",
@@ -245,12 +390,21 @@
       }
     ],
     "tier": "playable",
+    "culture": "latin_west",
+    "religion": "latin_christianity",
+    "religionSubtype": null,
     "capital": "paris",
+    "heartland": ["paris", "orleans"],
+    "rivals": ["hre", "normandy"],
+    "personality": "defensive",
+    "successionLaw": null,
+    "lineage": "patrilineal",
+    "femaleRulersAllowed": false,
     "color": "#3c5fb8",
     "provenance": {
       "status": "estimated",
       "sourceIds": [],
-      "note": "model knowledge — needs verification"
+      "note": "model knowledge — needs verification; [U] the royal domain was small (Paris, Orléans and scattered rights)"
     }
   },
   {
@@ -264,12 +418,43 @@
       }
     ],
     "tier": "ai_major",
+    "culture": "sahelian",
+    "religion": "west_african_traditional",
+    "religionSubtype": null,
     "capital": "gao",
+    "heartland": ["gao"],
+    "rivals": ["ghana"],
+    "personality": "mercantile",
+    "successionLaw": null,
+    "lineage": "patrilineal",
+    "femaleRulersAllowed": false,
     "color": "#8a7a3a",
     "provenance": {
       "status": "estimated",
       "sourceIds": [],
-      "note": "model knowledge — needs verification; [U] Kawkaw is the form in Arabic sources"
+      "note": "model knowledge — needs verification; [U] Kawkaw is the form in Arabic sources; [U] the ruler's conversion to Islam is dated around 1000–1010; traditional religion used at start, alternative Sunni Islam"
+    }
+  },
+  {
+    "id": "georgia",
+    "name": "Kingdom of Abkhazia and Kartli",
+    "endonyms": [],
+    "tier": "ai_major",
+    "culture": "byzantine_caucasus",
+    "religion": "eastern_orthodox",
+    "religionSubtype": null,
+    "capital": "kutaisi",
+    "heartland": ["kutaisi"],
+    "rivals": ["byzantium"],
+    "personality": "expansionist",
+    "successionLaw": "primogeniture",
+    "lineage": "patrilineal",
+    "femaleRulersAllowed": false,
+    "color": "#a33a3a",
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "model knowledge — needs verification; [U] no period Georgian endonym checked, so none given; Bagrat III; unification of Georgia (1008) as an event; primogeniture per HISTORY_NOTES §1; rival Byzantium after Basil II's annexation of Tao (1000–1001)"
     }
   },
   {
@@ -283,12 +468,21 @@
       }
     ],
     "tier": "playable",
+    "culture": "sahelian",
+    "religion": "west_african_traditional",
+    "religionSubtype": null,
     "capital": "koumbisaleh",
+    "heartland": ["koumbisaleh"],
+    "rivals": ["gao"],
+    "personality": "mercantile",
+    "successionLaw": null,
+    "lineage": "matrilineal",
+    "femaleRulersAllowed": false,
     "color": "#c89a3a",
     "provenance": {
       "status": "estimated",
       "sourceIds": [],
-      "note": "model knowledge — needs verification"
+      "note": "model knowledge — needs verification; [U] matrilineal succession (sister's son) per al-Bakrī, HISTORY_NOTES §1"
     }
   },
   {
@@ -302,7 +496,16 @@
       }
     ],
     "tier": "playable",
+    "culture": "persianate_turkic",
+    "religion": "sunni_islam",
+    "religionSubtype": null,
     "capital": "ghazni",
+    "heartland": ["ghazni"],
+    "rivals": ["karakhanids", "buyids", "multan"],
+    "personality": "expansionist",
+    "successionLaw": null,
+    "lineage": "patrilineal",
+    "femaleRulersAllowed": false,
     "color": "#8f6a2e",
     "provenance": {
       "status": "estimated",
@@ -326,7 +529,16 @@
       }
     ],
     "tier": "playable",
+    "culture": "east_asia",
+    "religion": "buddhism",
+    "religionSubtype": "mahayana",
     "capital": "kaegyong",
+    "heartland": ["kaegyong"],
+    "rivals": ["liao"],
+    "personality": "defensive",
+    "successionLaw": null,
+    "lineage": "patrilineal",
+    "femaleRulersAllowed": false,
     "color": "#5a8fc8",
     "provenance": {
       "status": "estimated",
@@ -345,12 +557,49 @@
       }
     ],
     "tier": "playable",
+    "culture": "latin_west",
+    "religion": "latin_christianity",
+    "religionSubtype": null,
     "capital": "aachen",
+    "heartland": ["aachen", "cologne", "magdeburg", "regensburg"],
+    "rivals": ["france", "byzantium"],
+    "personality": "expansionist",
+    "successionLaw": "elective",
+    "lineage": "patrilineal",
+    "femaleRulersAllowed": false,
     "color": "#d9a03a",
     "provenance": {
       "status": "estimated",
       "sourceIds": [],
-      "note": "model knowledge — needs verification; [U] \"Holy\" (sacrum) is added to the title only in the 12th century; the English name is used for recognition"
+      "note": "model knowledge — needs verification; [U] \"Holy\" (sacrum) is added to the title only in the 12th century; the English name is used for recognition; elective override per HISTORY_NOTES §1; Theophanu (985–991) and Adelaide acted as regents, not rulers"
+    }
+  },
+  {
+    "id": "hungary",
+    "name": "Kingdom of Hungary",
+    "endonyms": [
+      {
+        "lang": "la",
+        "name": "Regnum Hungariae",
+        "script": "Latn"
+      }
+    ],
+    "tier": "ai_major",
+    "culture": "slavic_carpathian",
+    "religion": "latin_christianity",
+    "religionSubtype": null,
+    "capital": "esztergom",
+    "heartland": ["esztergom"],
+    "rivals": ["bulgaria"],
+    "personality": "devout",
+    "successionLaw": null,
+    "lineage": "patrilineal",
+    "femaleRulersAllowed": false,
+    "color": "#4f8a3c",
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "model knowledge — needs verification; [U] crowned at game start (HISTORY_NOTES §2); succession left to the culture default (seniority), though Stephen's line moved toward direct descent"
     }
   },
   {
@@ -369,12 +618,21 @@
       }
     ],
     "tier": "playable",
+    "culture": "east_asia",
+    "religion": "shinto_buddhist",
+    "religionSubtype": null,
     "capital": "heiankyo",
+    "heartland": ["heiankyo"],
+    "rivals": [],
+    "personality": "defensive",
+    "successionLaw": null,
+    "lineage": "patrilineal",
+    "femaleRulersAllowed": true,
     "color": "#d4553a",
     "provenance": {
       "status": "estimated",
       "sourceIds": [],
-      "note": "model knowledge — needs verification"
+      "note": "model knowledge — needs verification; female rulers allowed: reigning empresses in earlier centuries (none in 1000)"
     }
   },
   {
@@ -388,12 +646,21 @@
       }
     ],
     "tier": "ai_major",
+    "culture": "arab_andalusi",
+    "religion": "sunni_islam",
+    "religionSubtype": null,
     "capital": "palermo",
+    "heartland": ["palermo"],
+    "rivals": ["byzantium"],
+    "personality": "opportunist",
+    "successionLaw": null,
+    "lineage": "patrilineal",
+    "femaleRulersAllowed": false,
     "color": "#2f8f86",
     "provenance": {
       "status": "estimated",
       "sourceIds": [],
-      "note": "model knowledge — needs verification; [U] descriptive form"
+      "note": "model knowledge — needs verification; [U] descriptive form; [U] Kalbid emirs governed for the Fatimids; Sunni rule as in HISTORY_NOTES §2"
     }
   },
   {
@@ -407,12 +674,21 @@
       }
     ],
     "tier": "playable",
+    "culture": "persianate_turkic",
+    "religion": "sunni_islam",
+    "religionSubtype": null,
     "capital": "kashgar",
+    "heartland": ["kashgar"],
+    "rivals": ["ghaznavids"],
+    "personality": "expansionist",
+    "successionLaw": "seniority",
+    "lineage": "patrilineal",
+    "femaleRulersAllowed": false,
     "color": "#4aa3a3",
     "provenance": {
       "status": "estimated",
       "sourceIds": [],
-      "note": "model knowledge — needs verification; [U] the name used in Persian and Arabic sources; the dynasty's own Turkic name is debated"
+      "note": "model knowledge — needs verification; [U] the name used in Persian and Arabic sources; the dynasty's own Turkic name is debated; [U] seniority override per HISTORY_NOTES §1"
     }
   },
   {
@@ -426,12 +702,49 @@
       }
     ],
     "tier": "playable",
+    "culture": "southeast_asia",
+    "religion": "hinduism",
+    "religionSubtype": "shaiva",
     "capital": "yasodharapura",
+    "heartland": ["yasodharapura"],
+    "rivals": [],
+    "personality": "defensive",
+    "successionLaw": null,
+    "lineage": "bilateral",
+    "femaleRulersAllowed": false,
     "color": "#b8873a",
     "provenance": {
       "status": "estimated",
       "sourceIds": [],
-      "note": "model knowledge — needs verification"
+      "note": "model knowledge — needs verification; [U] lineage bilateral: Khmer royal claims drew on maternal as well as paternal descent"
+    }
+  },
+  {
+    "id": "lade",
+    "name": "Earldom of Lade",
+    "endonyms": [
+      {
+        "lang": "non",
+        "name": "Hlaðir",
+        "script": "Latn"
+      }
+    ],
+    "tier": "ai_major",
+    "culture": "norse_gaelic",
+    "religion": "latin_christianity",
+    "religionSubtype": null,
+    "capital": "nidaros",
+    "heartland": ["nidaros"],
+    "rivals": [],
+    "personality": "defensive",
+    "successionLaw": null,
+    "lineage": "patrilineal",
+    "femaleRulersAllowed": false,
+    "color": "#5a7a8f",
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "model knowledge — needs verification; [U] endonym is the place name of the earls' seat; under Danish and Swedish overlordship after Svolder; Earl Eiríkr was baptised but did not enforce conversion, so the faction is Latin Christian over a mixed population"
     }
   },
   {
@@ -445,12 +758,21 @@
       }
     ],
     "tier": "playable",
+    "culture": "latin_west",
+    "religion": "latin_christianity",
+    "religionSubtype": null,
     "capital": "leon",
+    "heartland": ["leon"],
+    "rivals": ["cordoba"],
+    "personality": "defensive",
+    "successionLaw": null,
+    "lineage": "patrilineal",
+    "femaleRulersAllowed": false,
     "color": "#8a5a9e",
     "provenance": {
       "status": "estimated",
       "sourceIds": [],
-      "note": "model knowledge — needs verification"
+      "note": "model knowledge — needs verification; Alfonso V from 999, a minor"
     }
   },
   {
@@ -469,12 +791,21 @@
       }
     ],
     "tier": "playable",
+    "culture": "steppe",
+    "religion": "buddhism",
+    "religionSubtype": "mahayana",
     "capital": "shangjing",
+    "heartland": ["shangjing"],
+    "rivals": ["song", "goryeo"],
+    "personality": "expansionist",
+    "successionLaw": "designation",
+    "lineage": "patrilineal",
+    "femaleRulersAllowed": false,
     "color": "#3a6a9e",
     "provenance": {
       "status": "estimated",
       "sourceIds": [],
-      "note": "model knowledge — needs verification"
+      "note": "model knowledge — needs verification; [U] designation override per HISTORY_NOTES §1; Empress Dowager Chengtian governed as regent 982–1009; court religion Buddhist with Khitan traditions"
     }
   },
   {
@@ -488,12 +819,21 @@
       }
     ],
     "tier": "ai_major",
+    "culture": "arab_andalusi",
+    "religion": "sunni_islam",
+    "religionSubtype": null,
     "capital": "fez",
+    "heartland": ["fez"],
+    "rivals": ["zirids", "fatimids"],
+    "personality": "opportunist",
+    "successionLaw": null,
+    "lineage": "patrilineal",
+    "femaleRulersAllowed": false,
     "color": "#9c7a4a",
     "provenance": {
       "status": "estimated",
       "sourceIds": [],
-      "note": "model knowledge — needs verification; [U] Berber form needs checking"
+      "note": "model knowledge — needs verification; [U] Berber form needs checking; [U] Zenata Amazigh; no Amazigh culture group yet, Arab and Andalusi used"
     }
   },
   {
@@ -507,12 +847,21 @@
       }
     ],
     "tier": "playable",
+    "culture": "nile_horn",
+    "religion": "miaphysite",
+    "religionSubtype": "nubian",
     "capital": "olddongola",
+    "heartland": ["olddongola"],
+    "rivals": ["fatimids"],
+    "personality": "defensive",
+    "successionLaw": null,
+    "lineage": "matrilineal",
+    "femaleRulersAllowed": false,
     "color": "#5a6ab8",
     "provenance": {
       "status": "estimated",
       "sourceIds": [],
-      "note": "model knowledge — needs verification; [U] Dotawo is attested mainly later"
+      "note": "model knowledge — needs verification; [U] Dotawo is attested mainly later; [U] matrilineal succession reported for Nubian kingdoms, HISTORY_NOTES §1"
     }
   },
   {
@@ -526,12 +875,77 @@
       }
     ],
     "tier": "ai_major",
+    "culture": "south_asia",
+    "religion": "shia_islam",
+    "religionSubtype": "ismaili",
     "capital": "multan",
+    "heartland": ["multan"],
+    "rivals": ["ghaznavids"],
+    "personality": "devout",
+    "successionLaw": null,
+    "lineage": "patrilineal",
+    "femaleRulersAllowed": false,
     "color": "#3a7f6a",
     "provenance": {
       "status": "estimated",
       "sourceIds": [],
       "note": "model knowledge — needs verification; [U] descriptive form"
+    }
+  },
+  {
+    "id": "normandy",
+    "name": "Normandy",
+    "endonyms": [
+      {
+        "lang": "la",
+        "name": "Normannia",
+        "script": "Latn"
+      }
+    ],
+    "tier": "ai_major",
+    "culture": "latin_west",
+    "religion": "latin_christianity",
+    "religionSubtype": null,
+    "capital": "rouen",
+    "heartland": ["rouen"],
+    "rivals": ["england"],
+    "personality": "opportunist",
+    "successionLaw": null,
+    "lineage": "patrilineal",
+    "femaleRulersAllowed": false,
+    "color": "#b85c2e",
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "model knowledge — needs verification; [U] Richard II styled count and later duke; the Latin form Normannia is attested in the 11th century; rival England after Æthelred's raid on the Cotentin about 1000"
+    }
+  },
+  {
+    "id": "pamplona",
+    "name": "Kingdom of Pamplona",
+    "endonyms": [
+      {
+        "lang": "la",
+        "name": "Regnum Pampilonense",
+        "script": "Latn"
+      }
+    ],
+    "tier": "ai_major",
+    "culture": "latin_west",
+    "religion": "latin_christianity",
+    "religionSubtype": null,
+    "capital": "pamplona",
+    "heartland": ["pamplona"],
+    "rivals": ["cordoba"],
+    "personality": "defensive",
+    "successionLaw": null,
+    "lineage": "patrilineal",
+    "femaleRulersAllowed": false,
+    "color": "#9e3a5a",
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "model knowledge — needs verification; [U] Sancho III as a minor under regency (HISTORY_NOTES §2); Latin form descriptive"
     }
   },
   {
@@ -545,12 +959,21 @@
       }
     ],
     "tier": "religious_authority",
+    "culture": "latin_west",
+    "religion": "latin_christianity",
+    "religionSubtype": null,
     "capital": "rome",
+    "heartland": ["rome"],
+    "rivals": [],
+    "personality": "devout",
+    "successionLaw": "elective",
+    "lineage": "patrilineal",
+    "femaleRulersAllowed": false,
     "color": "#e3c35a",
     "provenance": {
       "status": "estimated",
       "sourceIds": [],
-      "note": "model knowledge — needs verification"
+      "note": "model knowledge — needs verification; office filled by election; lineage not used"
     }
   },
   {
@@ -564,7 +987,16 @@
       }
     ],
     "tier": "ai_major",
+    "culture": "slavic_carpathian",
+    "religion": "latin_christianity",
+    "religionSubtype": null,
     "capital": "gniezno",
+    "heartland": ["gniezno", "krakow"],
+    "rivals": ["bohemia", "rus"],
+    "personality": "expansionist",
+    "successionLaw": null,
+    "lineage": "patrilineal",
+    "femaleRulersAllowed": false,
     "color": "#d46a6a",
     "provenance": {
       "status": "estimated",
@@ -583,7 +1015,16 @@
       }
     ],
     "tier": "ai_major",
+    "culture": "south_asia",
+    "religion": "hinduism",
+    "religionSubtype": "vaishnava",
     "capital": "kannauj",
+    "heartland": ["kannauj"],
+    "rivals": ["ghaznavids"],
+    "personality": "defensive",
+    "successionLaw": null,
+    "lineage": "patrilineal",
+    "femaleRulersAllowed": false,
     "color": "#b87a3a",
     "provenance": {
       "status": "estimated",
@@ -602,12 +1043,21 @@
       }
     ],
     "tier": "playable",
+    "culture": "slavic_carpathian",
+    "religion": "eastern_orthodox",
+    "religionSubtype": null,
     "capital": "kyiv",
+    "heartland": ["kyiv", "novgorod"],
+    "rivals": ["poland"],
+    "personality": "expansionist",
+    "successionLaw": null,
+    "lineage": "patrilineal",
+    "femaleRulersAllowed": false,
     "color": "#a85a2e",
     "provenance": {
       "status": "estimated",
       "sourceIds": [],
-      "note": "model knowledge — needs verification"
+      "note": "model knowledge — needs verification; Olga governed as regent (945–c. 960), not counted as a reigning precedent"
     }
   },
   {
@@ -626,12 +1076,21 @@
       }
     ],
     "tier": "playable",
+    "culture": "east_asia",
+    "religion": "chinese_religion",
+    "religionSubtype": null,
     "capital": "kaifeng",
+    "heartland": ["kaifeng", "hangzhou"],
+    "rivals": ["liao"],
+    "personality": "defensive",
+    "successionLaw": null,
+    "lineage": "patrilineal",
+    "femaleRulersAllowed": false,
     "color": "#c8423a",
     "provenance": {
       "status": "estimated",
       "sourceIds": [],
-      "note": "model knowledge — needs verification"
+      "note": "model knowledge — needs verification; [U] Wu Zetian (Tang) is a Chinese precedent for a female emperor but not followed in Song practice"
     }
   },
   {
@@ -645,12 +1104,49 @@
       }
     ],
     "tier": "playable",
+    "culture": "southeast_asia",
+    "religion": "buddhism",
+    "religionSubtype": "vajrayana",
     "capital": "palembang",
+    "heartland": ["palembang"],
+    "rivals": ["chola"],
+    "personality": "mercantile",
+    "successionLaw": null,
+    "lineage": "patrilineal",
+    "femaleRulersAllowed": false,
     "color": "#c86a8a",
     "provenance": {
       "status": "estimated",
       "sourceIds": [],
-      "note": "model knowledge — needs verification"
+      "note": "model knowledge — needs verification; [U] descent rules uncertain"
+    }
+  },
+  {
+    "id": "sweden",
+    "name": "Kingdom of the Swedes",
+    "endonyms": [
+      {
+        "lang": "non",
+        "name": "Svíþjóð",
+        "script": "Latn"
+      }
+    ],
+    "tier": "ai_major",
+    "culture": "norse_gaelic",
+    "religion": "norse_traditional",
+    "religionSubtype": null,
+    "capital": "sigtuna",
+    "heartland": ["sigtuna", "skara"],
+    "rivals": ["denmark"],
+    "personality": "defensive",
+    "successionLaw": null,
+    "lineage": "patrilineal",
+    "femaleRulersAllowed": false,
+    "color": "#3a7ab8",
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "model knowledge — needs verification; [U] Olof Skötkonung's baptism is usually dated about 1008, so traditional religion at start; extent beyond Svealand uncertain (HISTORY_NOTES §2)"
     }
   },
   {
@@ -658,12 +1154,21 @@
     "name": "Tiwanaku",
     "endonyms": [],
     "tier": "playable",
+    "culture": "andes",
+    "religion": "andean_religion",
+    "religionSubtype": null,
     "capital": "tiwanaku",
+    "heartland": ["tiwanaku"],
+    "rivals": [],
+    "personality": "devout",
+    "successionLaw": null,
+    "lineage": "bilateral",
+    "femaleRulersAllowed": false,
     "color": "#9e5a8a",
     "provenance": {
       "status": "estimated",
       "sourceIds": [],
-      "note": "model knowledge — needs verification; [U] the polity's own name is not known; \"Taypiqala\" is a later tradition"
+      "note": "model knowledge — needs verification; [U] the polity's own name is not known; \"Taypiqala\" is a later tradition; [U] political organisation debated; bilateral used as a neutral placeholder"
     }
   },
   {
@@ -677,12 +1182,21 @@
       }
     ],
     "tier": "playable",
+    "culture": "mesoamerica",
+    "religion": "mesoamerican_religion",
+    "religionSubtype": null,
     "capital": "tollan",
+    "heartland": ["tollan"],
+    "rivals": ["chichen"],
+    "personality": "expansionist",
+    "successionLaw": null,
+    "lineage": "patrilineal",
+    "femaleRulersAllowed": false,
     "color": "#a85a3a",
     "provenance": {
       "status": "estimated",
       "sourceIds": [],
-      "note": "model knowledge — needs verification"
+      "note": "model knowledge — needs verification; [U] descent rules uncertain"
     }
   },
   {
@@ -696,12 +1210,21 @@
       }
     ],
     "tier": "ai_major",
+    "culture": "americas_oceania",
+    "religion": "polynesian_oceanic",
+    "religionSubtype": null,
     "capital": "tongatapu",
+    "heartland": ["tongatapu"],
+    "rivals": [],
+    "personality": "expansionist",
+    "successionLaw": "primogeniture",
+    "lineage": "patrilineal",
+    "femaleRulersAllowed": false,
     "color": "#3a8ab8",
     "provenance": {
       "status": "estimated",
       "sourceIds": [],
-      "note": "model knowledge — needs verification"
+      "note": "model knowledge — needs verification; [U] primogeniture for Polynesian chiefdoms per HISTORY_NOTES §1"
     }
   },
   {
@@ -715,12 +1238,21 @@
       }
     ],
     "tier": "playable",
+    "culture": "latin_west",
+    "religion": "latin_christianity",
+    "religionSubtype": null,
     "capital": "venice",
+    "heartland": ["venice"],
+    "rivals": ["kalbids"],
+    "personality": "mercantile",
+    "successionLaw": "elective",
+    "lineage": "patrilineal",
+    "femaleRulersAllowed": false,
     "color": "#b8323a",
     "provenance": {
       "status": "estimated",
       "sourceIds": [],
-      "note": "model knowledge — needs verification; In 1000 Venice was a duchy under the doge Pietro II Orseolo; the \"Republic\" label is later usage"
+      "note": "model knowledge — needs verification; In 1000 Venice was a duchy under the doge Pietro II Orseolo; the \"Republic\" label is later usage; doges elected; [U] rivals: Muslim fleets from Sicily and Ifriqiya in the Adriatic (siege of Bari 1002–1003)"
     }
   },
   {
@@ -734,12 +1266,21 @@
       }
     ],
     "tier": "playable",
+    "culture": "arab_andalusi",
+    "religion": "shia_islam",
+    "religionSubtype": "ismaili",
     "capital": "kairouan",
+    "heartland": ["kairouan", "mahdia"],
+    "rivals": ["maghrawa"],
+    "personality": "opportunist",
+    "successionLaw": null,
+    "lineage": "patrilineal",
+    "femaleRulersAllowed": false,
     "color": "#6aa35a",
     "provenance": {
       "status": "estimated",
       "sourceIds": [],
-      "note": "model knowledge — needs verification"
+      "note": "model knowledge — needs verification; [U] Sanhaja Amazigh dynasty ruling as Fatimid (Ismaili) vassals over a Maliki Sunni population until the break of the 1040s; alternative Sunni"
     }
   }
 ]
