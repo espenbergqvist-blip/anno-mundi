@@ -1,7 +1,7 @@
 # PROGRESS
 
 ## Current phase
-**Phase 1 — The world on screen.** Approved by the owner on 28 November 2026, conditional on the playtest changes below (now done); tagged `phase-1`. Report: `docs/PHASE1_REPORT.md`. Next: Phase 2.
+**Phase 2 — Settlements and economy (regional slice).** Built 28 November 2026; deployed; waiting for the owner's playtest (`docs/PLAYTEST_PHASE_2.md`) and "approved". Report: `docs/PHASE2_REPORT.md`. Phase 1 approved and tagged `phase-1`.
 
 **Reference machine for playtests:** the owner's Mac, read with `system_profiler` on 28 November 2026: MacBook Air (Mac16,12), Apple M4, 10 CPU cores (4 performance + 6 efficiency), 10-core integrated GPU, 24 GB memory, built-in 2560 × 1664 Retina display. No separate graphics card. Git 2.50.1; Node v26.5.0 locally (CI uses Node 24 LTS per `.nvmrc`; every pinned package supports both).
 
@@ -24,11 +24,17 @@
 - Winters around the Mediterranean made gentler (Spain 10%, Italian peninsula 17%, western Turkey 15% of winters with snow).
 - **Map four times bigger:** 0.25° tiles, 1,440 × 512 (owner decision, overrides brief §4). All checks pass on the new bake; map download 0.27 MB.
 
+- **Phase 2:** slice of 76 settlements (103 worldwide), 46 factions, 16 cultures, 25 religions, 30 resources, 31 building chains, 68 units; region bake with neighbours, straits and sea lanes; economy, growth, public order, riots and revolts, construction, recruitment, bankruptcy; economic AI with work budgets; save format 3 with migrations; faction choice, city panel tabs, turn summary, political map, export/import; slice acceptance tests; long-run tool and 20-seed nightly.
+
 ## Next
-1. Done 2026-11-28: GitHub login, Pages switched on (source: GitHub Actions), first CI run green (tests 2m48s, deploy 9s); live at https://espenbergqvist-blip.github.io/anno-mundi/
-2. Phase 2 — Settlements and economy (regional slice).
+1. Owner: playtest Phase 2 with `docs/PLAYTEST_PHASE_2.md`, then "approved" → tag `phase-2`.
+2. Phase 3 — Armies, battles and sieges (also the second economy balance pass).
 
 ## Known issues
+- AI treasuries grow very large (one building slot per city; armies, the main cost, arrive in Phase 3).
+- The AI avoids riots by lowering taxes; unrest mainly affects players who overtax or hold distant, foreign-faith cities.
+- 142,408 remote land tiles worldwide are unclaimed until Phase 6a's cultural-land, uninhabited and wilderness regions.
+- Maghrawa and Zirids use the Arab–Andalusi culture (no Amazigh group yet); rosters are per culture group.
 - 7 moderate `npm audit` warnings, all in the lint tool's file-pattern matcher (`minimatch` under `typescript-eslint`); development-only, never shipped. Revisit at the next deliberate upgrade.
 - Performance measured on the owner's M4, not on an Iris Xe laptop; slower-machine numbers use CPU throttling only (the GPU cannot be throttled). See the report.
 - Terrain uses present-day climate; western Europe looks more open than in 1000 CE (HISTORY_NOTES §14).
@@ -44,8 +50,10 @@
 | First load at 50 Mbit/s, empty cache | < 8 s | 0.5 s |
 | JavaScript bundle (gzipped) | < 3 MB | 0.32 MB |
 | Map data (compressed) | < 15 MB | 0.27 MB |
-| Unit + property + determinism tests | all pass | 64 pass; `sim` line coverage 99.6% |
-| Browser smoke tests | all pass | 7 pass |
+| Unit + property + determinism tests | all pass | 107 pass; sim + ai line coverage 98% |
+| Browser smoke tests | all pass | 9 pass (3 repeated runs) |
+| Phase 2: AI turn, regional slice | < 3 s | 8 ms worst |
+| Phase 2: 50-turn save | < 1 MB gzipped | 6.3 KB |
 | Console errors during smoke tests | 0 | 0 |
 
 ## Decisions log
@@ -70,6 +78,9 @@
 | 2026-11-28 | Winter severity rolled every turn; snow by Köppen zone, terrain and latitude (owner) | Turns needed visible change; same zones will drive winter attrition in Phase 3 |
 | 2026-11-28 | Save format 2 | Adds winter severity and rules to the state; migration from format 1 |
 | 2026-11-28 | Grid 0.25° (1,440 × 512), overriding brief §4's 0.5° (owner) | More room in crowded Europe and Asia; Phase 3 AI and pathfinding budgets must be calibrated for 4× tiles |
+| 2026-11-28 | Phase 2 assumptions: brief's 10 factions; free trade until Phase 5; Byzantium pre-selected; game values for sizes and coin | Owner told at Phase 2 start; no objection |
+| 2026-11-28 | 76 slice settlements; 7 AI-only factions added (Hungary, Normandy, Pamplona, Lade, Swedes, Bohemia, Georgia) | Every playable faction holds ≥ 2; anchor cities have owners |
+| 2026-11-28 | Save format 3 (economy state); migrations from 1 and 2 rebuild an observer game from 1000 values | Old saves stay loadable |
 | 2026-11-28 | Speed reported at a 60 Hz frame cap | Real displays cap frames; uncapped headless runs overload the GPU queue and add a one-off first-key stall unrelated to game code |
 
 ## Balance changes log
@@ -78,6 +89,16 @@
 | 2026-11-28 | map.impassableMinM | 5000 | 5300 | 5000 sealed off most of the inhabited Tibetan plateau (first bake) |
 | 2026-11-28 | climate.winterSeverityBp | — | [2000, 4500, 2500, 1000] | New: winter severity weights (owner request) |
 | 2026-11-28 | (snow rule in code, not balance) | — | — | Mediterranean mountains, lowlands and Anatolian plateau need colder winters (owner: too much snow) |
+| 2026-11-28 | economy.tradeLinkMaxSteps | 3 | 1 | 24 links per settlement; trade 4× tax |
+| 2026-11-28 | economy.seaLanesPerPort | — | 3 | New: sea trade dominated income |
+| 2026-11-28 | economy.tradeBaseCoin | 40 | 25 | Trade still above tax |
+| 2026-11-28 | economy.baseTaxPerPopMilli | 100 | 70 | Largest empires built everything within a few years |
+| 2026-11-28 | order.garrisonPerManBp | 6 | 3 | Order far above 100% everywhere; no riots in 200 turns |
+| 2026-11-28 | order.faithMaxBp | 1500 | 1000 | Same |
+| 2026-11-28 | order.distancePerStepBp | 400 | 700 | Distant holdings should need attention |
+| 2026-11-28 | growth.squalorPerThousandBp | 8 | 15 | Big cities should feel squalor |
+| 2026-11-28 | all building orderBp effects | — | halved | Same as garrison change |
+| 2026-11-28 | ai.budget.regional.targetsScored | 200 | 400 | 7-settlement factions hit the cap every turn |
 
 ## Simplifications log (two-failed-attempts rule)
 None yet. (Pan performance took several measured iterations; each fixed a found cause, no feature was cut.)
