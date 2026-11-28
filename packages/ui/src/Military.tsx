@@ -1,0 +1,473 @@
+import { useState } from 'react';
+import { t } from './i18n.ts';
+import styles from './ui.module.css';
+import type {
+  ArmyActions,
+  ArmyView,
+  BattleChoice,
+  BattleDialogTarget,
+  BattlePreviewView,
+  BattleReportView,
+  DiplomacyRowView,
+  StanceView,
+  UnitRowView,
+} from './views.ts';
+
+const pct = (bp: number) => `${Math.round(bp / 100)}%`;
+
+function Swatch({ color }: { color: string }) {
+  return <span className={styles.swatch} style={{ background: color }} />;
+}
+
+function UnitList({
+  units,
+  onDisband,
+}: {
+  units: UnitRowView[];
+  onDisband?: ((i: number) => void) | undefined;
+}) {
+  return (
+    <ul className={styles.list}>
+      {units.map((u, i) => (
+        <li key={`${u.unit}${i}`}>
+          <span className={styles.grow}>
+            {u.name}
+            {u.exp > 0 && <small className={styles.exp}> {'★'.repeat(Math.min(3, u.exp))}</small>}
+          </span>
+          <small>{t('army.menOf', { men: u.men, full: u.fullMen })}</small>
+          {onDisband && (
+            <button
+              type="button"
+              className={styles.smallButton}
+              onClick={() => onDisband(i)}
+              title={t('army.disbandHint')}
+            >
+              {t('army.disband')}
+            </button>
+          )}
+        </li>
+      ))}
+    </ul>
+  );
+}
+
+/** Side panel for a selected army. */
+export function ArmyPanel({
+  a,
+  actions,
+  onClose,
+}: {
+  a: ArmyView;
+  actions: ArmyActions;
+  onClose: () => void;
+}) {
+  const movePct = Math.round((a.movement * 100) / Math.max(1, a.fullMovement));
+  return (
+    <aside className={styles.settlement} aria-label={t('army.title')} data-testid="army-panel">
+      <button
+        type="button"
+        className={styles.close}
+        onClick={onClose}
+        aria-label={t('settlement.close')}
+      >
+        ×
+      </button>
+      <h2>
+        <Swatch color={a.ownerColor} />
+        {t('army.titleOf', { owner: a.ownerName })}
+      </h2>
+      <p className={styles.subtitle}>
+        {t('army.summary', { units: a.units.length, max: a.maxUnits, men: a.men })}
+        {a.settlementName && <> · {t('army.inSettlement', { name: a.settlementName })}</>}
+      </p>
+      <dl className={styles.facts}>
+        <dt>{t('army.movement')}</dt>
+        <dd>
+          <span className={styles.meter}>
+            <span style={{ width: `${movePct}%` }} />
+          </span>{' '}
+          {movePct}%
+        </dd>
+        <dt>{t('army.captain')}</dt>
+        <dd>{t('army.command', { n: a.command })}</dd>
+      </dl>
+      {a.isMine && <p className={styles.note}>{t('army.howToMove')}</p>}
+      <h3 className={styles.sectionTitle}>{t('army.units')}</h3>
+      <UnitList units={a.units} onDisband={a.isMine ? actions.onDisband : undefined} />
+      {a.isMine && a.canGarrison && (
+        <p>
+          <button
+            type="button"
+            className={styles.smallButton}
+            onClick={actions.onGarrison}
+            data-testid="garrison-army"
+          >
+            {t('army.garrison')}
+          </button>
+        </p>
+      )}
+      {a.isMine && a.sail.length > 0 && (
+        <>
+          <h3 className={styles.sectionTitle}>{t('army.sail')}</h3>
+          <p className={styles.note}>{t('army.sailHint')}</p>
+          <ul className={styles.list}>
+            {a.sail.map((s) => (
+              <li key={s.to} className={s.ok ? '' : styles.dim}>
+                <span className={styles.grow}>
+                  {s.name} <small>· {s.ownerName}</small>
+                  {s.reason && (
+                    <>
+                      <br />
+                      <small>{s.reason}</small>
+                    </>
+                  )}
+                </span>
+                <button
+                  type="button"
+                  className={styles.smallButton}
+                  disabled={!s.ok}
+                  onClick={() => actions.onSail(s.to)}
+                >
+                  {t('army.sailTo')}
+                </button>
+              </li>
+            ))}
+          </ul>
+        </>
+      )}
+    </aside>
+  );
+}
+
+const STANCES: StanceView[] = ['aggressive', 'balanced', 'defensive', 'hold'];
+
+/** Pre-battle dialog: both sides, the ground, the odds, and the player's choices. */
+export function BattleDialog({
+  target,
+  p,
+  onFight,
+  onCancel,
+}: {
+  target: BattleDialogTarget;
+  p: BattlePreviewView;
+  onFight: (c: BattleChoice) => void;
+  onCancel: () => void;
+}) {
+  const [stance, setStance] = useState<StanceView>('balanced');
+  const [assault, setAssault] = useState(!p.walled);
+  const [onCapture, setCapture] = useState<'occupy' | 'sack'>('occupy');
+  const isTown = target.kind === 'settlement';
+  const besiegeOnly = isTown && p.walled && !assault;
+  const odds = p.odds.find((o) => o.stance === stance);
+  return (
+    <div className={styles.backdrop} role="dialog" aria-label={target.title}>
+      <div className={styles.dialogWide} data-testid="battle-dialog">
+        <h2>{target.title}</h2>
+        {p.reason && <p className={styles.bad}>{p.reason}</p>}
+        <div className={styles.sides}>
+          {[p.attacker, p.defender].map((side, i) => (
+            <section key={i}>
+              <h3 className={styles.sectionTitle}>
+                <Swatch color={side.color} />
+                {side.name} · {t(i === 0 ? 'battle.attacker' : 'battle.defender')}
+              </h3>
+              {side.units.length ? (
+                <UnitList units={side.units} />
+              ) : (
+                <p className={styles.note}>{t('battle.noDefenders')}</p>
+              )}
+            </section>
+          ))}
+        </div>
+        <p className={styles.note}>
+          {p.terrain && t('battle.ground', { terrain: t(`terrain.${p.terrain}`) })}
+          {p.river && <> · {t('battle.river')}</>}
+          {p.walled && <> · {t('battle.walls', { pct: p.wallPct })}</>}
+          {p.siege && (
+            <>
+              {' '}
+              ·{' '}
+              {t('battle.siegeState', {
+                supplies: p.siege.suppliesLeft,
+                equipment: p.siege.equipment,
+              })}
+            </>
+          )}
+        </p>
+        {isTown && p.walled && (
+          <fieldset className={styles.choice}>
+            <legend>{t('battle.how')}</legend>
+            <label>
+              <input type="radio" checked={!assault} onChange={() => setAssault(false)} />{' '}
+              {p.siege ? t('battle.keepSiege') : t('battle.besiege')}
+            </label>
+            <label>
+              <input type="radio" checked={assault} onChange={() => setAssault(true)} />{' '}
+              {t('battle.assault')}
+            </label>
+          </fieldset>
+        )}
+        {!besiegeOnly && p.battle && (
+          <fieldset className={styles.choice}>
+            <legend>{t('battle.stance')}</legend>
+            {STANCES.map((s) => {
+              const o = p.odds.find((x) => x.stance === s);
+              return (
+                <label key={s} title={t(`battle.stanceHint.${s}`)}>
+                  <input
+                    type="radio"
+                    name="stance"
+                    checked={stance === s}
+                    onChange={() => setStance(s)}
+                  />{' '}
+                  {t(`battle.stance.${s}`)}
+                  {o?.winBp !== null && o?.winBp !== undefined && (
+                    <small> · {t('battle.win', { pct: pct(o.winBp) })}</small>
+                  )}
+                </label>
+              );
+            })}
+          </fieldset>
+        )}
+        {isTown && (
+          <fieldset className={styles.choice}>
+            <legend>{t('battle.onCapture')}</legend>
+            <label title={t('battle.occupyHint')}>
+              <input
+                type="radio"
+                checked={onCapture === 'occupy'}
+                onChange={() => setCapture('occupy')}
+              />{' '}
+              {t('battle.occupy')}
+            </label>
+            <label title={t('battle.sackHint')}>
+              <input
+                type="radio"
+                checked={onCapture === 'sack'}
+                onChange={() => setCapture('sack')}
+              />{' '}
+              {t('battle.sack')}
+            </label>
+          </fieldset>
+        )}
+        {!besiegeOnly && odds && odds.winBp !== null && (
+          <p className={styles.odds} data-testid="battle-odds">
+            {t('battle.odds', {
+              pct: pct(odds.winBp),
+              mine: odds.attackerLoss,
+              theirs: odds.defenderLoss,
+            })}
+          </p>
+        )}
+        {!p.battle && !besiegeOnly && !p.reason && (
+          <p className={styles.odds}>{t('battle.undefended')}</p>
+        )}
+        <div className={styles.dialogButtons}>
+          <button type="button" className={styles.button} onClick={onCancel}>
+            {t('dialog.cancel')}
+          </button>
+          <button
+            type="button"
+            className={styles.primary}
+            disabled={p.reason !== null}
+            onClick={() => onFight({ stance, assault: isTown ? assault : true, onCapture })}
+            data-testid="battle-go"
+          >
+            {besiegeOnly
+              ? p.siege
+                ? t('battle.keepSiege')
+                : t('battle.besiege')
+              : target.kind === 'sally'
+                ? t('battle.sally')
+                : t('battle.attack')}
+          </button>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+/** Strength over the rounds of a battle, as two lines. */
+function StrengthChart({
+  data,
+  aColor,
+  dColor,
+}: {
+  data: { attacker: number; defender: number }[];
+  aColor: string;
+  dColor: string;
+}) {
+  const w = 300;
+  const h = 90;
+  const max = Math.max(1, ...data.map((d) => Math.max(d.attacker, d.defender)));
+  const pts = (k: 'attacker' | 'defender') =>
+    data
+      .map(
+        (d, i) =>
+          `${Math.round((i * w) / Math.max(1, data.length - 1))},${Math.round(h - (d[k] * h) / max)}`,
+      )
+      .join(' ');
+  return (
+    <svg
+      viewBox={`-4 -4 ${w + 8} ${h + 8}`}
+      className={styles.chart}
+      role="img"
+      aria-label={t('report.chart')}
+    >
+      <line x1={0} y1={h} x2={w} y2={h} stroke="rgba(90,60,30,0.4)" />
+      <polyline points={pts('attacker')} fill="none" stroke={aColor} strokeWidth={3} />
+      <polyline
+        points={pts('defender')}
+        fill="none"
+        stroke={dColor}
+        strokeWidth={3}
+        strokeDasharray="6 3"
+      />
+    </svg>
+  );
+}
+
+export function BattleReport({ r, onClose }: { r: BattleReportView; onClose: () => void }) {
+  return (
+    <div className={styles.backdrop} role="dialog" aria-label={r.title}>
+      <div className={styles.dialogWide} data-testid="battle-report">
+        <h2>{r.title}</h2>
+        {r.mineWon !== null && (
+          <p className={r.mineWon ? styles.good : styles.bad}>
+            {t(r.mineWon ? 'report.victory' : 'report.defeat')}
+          </p>
+        )}
+        {r.story.map((line, i) => (
+          <p key={i} className={styles.story}>
+            {line}
+          </p>
+        ))}
+        <div className={styles.sides}>
+          {[r.attacker, r.defender].map((side, i) => (
+            <section key={i}>
+              <h3 className={styles.sectionTitle}>
+                <Swatch color={side.color} />
+                {side.name}
+              </h3>
+              <table className={styles.casualties}>
+                <thead>
+                  <tr>
+                    <th>{t('report.unit')}</th>
+                    <th>{t('report.men')}</th>
+                    <th>{t('report.lost')}</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {side.units.map((u, k) => (
+                    <tr key={k}>
+                      <td>{u.name}</td>
+                      <td>{u.men}</td>
+                      <td>{u.lost}</td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </section>
+          ))}
+        </div>
+        {r.strength.length > 1 && (
+          <>
+            <h3 className={styles.sectionTitle}>{t('report.chart')}</h3>
+            <StrengthChart data={r.strength} aColor={r.attacker.color} dColor={r.defender.color} />
+            <p className={styles.note}>{t('report.chartLegend')}</p>
+          </>
+        )}
+        <div className={styles.dialogButtons}>
+          <button type="button" className={styles.primary} onClick={onClose}>
+            {t('report.close')}
+          </button>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+export function DiplomacyDialog({
+  rows,
+  onDeclareWar,
+  onProposePeace,
+  onClose,
+}: {
+  rows: DiplomacyRowView[];
+  onDeclareWar: (id: string) => void;
+  onProposePeace: (id: string) => void;
+  onClose: () => void;
+}) {
+  const [confirm, setConfirm] = useState<string | null>(null);
+  const sorted = [...rows].sort(
+    (a, b) => Number(b.atWar) - Number(a.atWar) || a.name.localeCompare(b.name),
+  );
+  return (
+    <div className={styles.backdrop} role="dialog" aria-label={t('diplomacy.title')}>
+      <div className={styles.dialogWide} data-testid="diplomacy">
+        <h2>{t('diplomacy.title')}</h2>
+        <p className={styles.note}>{t('diplomacy.intro')}</p>
+        <ul className={styles.slotList}>
+          {sorted.map((r) => (
+            <li key={r.id}>
+              <Swatch color={r.color} />
+              <span className={styles.grow}>
+                <b>{r.name}</b>{' '}
+                <small>
+                  · {t('diplomacy.settlements', { n: r.settlements })} ·{' '}
+                  {t('diplomacy.strength', { pct: r.strengthPct })}
+                </small>
+                <br />
+                <small className={r.atWar ? styles.bad : ''}>
+                  {r.atWar
+                    ? t('diplomacy.atWar', {
+                        years: r.years,
+                        mine: r.lost?.mine ?? 0,
+                        theirs: r.lost?.theirs ?? 0,
+                      })
+                    : t('diplomacy.atPeace')}
+                </small>
+              </span>
+              {r.atWar ? (
+                <button
+                  type="button"
+                  className={styles.smallButton}
+                  onClick={() => onProposePeace(r.id)}
+                  title={t(r.willAcceptPeace ? 'diplomacy.peaceLikely' : 'diplomacy.peaceUnlikely')}
+                >
+                  {t('diplomacy.proposePeace')}
+                </button>
+              ) : confirm === r.id ? (
+                <button
+                  type="button"
+                  className={styles.danger}
+                  onClick={() => {
+                    setConfirm(null);
+                    onDeclareWar(r.id);
+                  }}
+                  data-testid={`declare-confirm-${r.id}`}
+                >
+                  {t('diplomacy.confirmWar')}
+                </button>
+              ) : (
+                <button
+                  type="button"
+                  className={styles.smallButton}
+                  onClick={() => setConfirm(r.id)}
+                  data-testid={`declare-${r.id}`}
+                >
+                  {t('diplomacy.declareWar')}
+                </button>
+              )}
+            </li>
+          ))}
+        </ul>
+        <div className={styles.dialogButtons}>
+          <button type="button" className={styles.button} onClick={onClose}>
+            {t('dialog.close')}
+          </button>
+        </div>
+      </div>
+    </div>
+  );
+}

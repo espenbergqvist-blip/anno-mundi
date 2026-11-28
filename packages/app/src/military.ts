@@ -1,0 +1,174 @@
+/** Turns battle and war events into the words and tables the screen shows. */
+import { MAP_COLS, type BattleRecord, type GameEvent } from '@anno/sim';
+import { t, type BattleReportView, type SummaryLineView } from '@anno/ui';
+import { factionById, mapMeta, settlementById, unitById } from './staticData.ts';
+
+const INDEPENDENT_COLOR = '#9a9a9a';
+const nameOf = (id: string) => settlementById.get(id)?.name ?? id;
+const factionName = (id: string) =>
+  id === 'independent' ? t('settlement.independent') : (factionById.get(id)?.name ?? id);
+const colorOf = (id: string) => factionById.get(id)?.color ?? INDEPENDENT_COLOR;
+
+/** The nearest settlement to a tile, to name a battlefield. */
+export function placeName(tile: number): string {
+  const col = tile % MAP_COLS;
+  const row = Math.floor(tile / MAP_COLS);
+  let best = '';
+  let bestD = Infinity;
+  for (const [id, p] of Object.entries(mapMeta.settlements)) {
+    const dcRaw = Math.abs(p.col - col);
+    const d = Math.max(Math.min(dcRaw, MAP_COLS - dcRaw), Math.abs(p.row - row));
+    if (d < bestD) {
+      bestD = d;
+      best = id;
+    }
+  }
+  return best ? nameOf(best) : '?';
+}
+
+export function battleReport(e: BattleRecord, me: string | null): BattleReportView {
+  const place = e.settlement ? nameOf(e.settlement) : placeName(e.tile);
+  const attacker = factionName(e.attacker);
+  const defender = factionName(e.defender);
+  const winnerName = e.winner === 'attacker' ? attacker : defender;
+  const sideName = (s: 'attacker' | 'defender') =>
+    `${s === 'attacker' ? attacker : defender} ${t(`report.side.${s}`)}`;
+  const story: string[] = [t(`report.intro.${e.kind}`, { attacker, defender, place })];
+  // At most one sentence per kind of event, in the order they happened.
+  const seen = new Set<string>();
+  for (const ev of e.events) {
+    const key = `${ev.kind}|${ev.side}`;
+    if (seen.has(key) || seen.size >= 6) continue;
+    seen.add(key);
+    story.push(t(`report.ev.${ev.kind}`, { side: sideName(ev.side), round: ev.round }));
+  }
+  story.push(
+    t(e.decisive ? 'report.end.decisive' : 'report.end.close', {
+      rounds: e.rounds,
+      winner: winnerName,
+    }),
+  );
+  story.push(t(`report.out.${e.outcome}`, { place }));
+  const units = (list: BattleRecord['attackerUnits']) =>
+    list.map((u) => ({ name: unitById.get(u.unit)?.name ?? u.unit, men: u.men, lost: u.lost }));
+  const mineSide = e.attacker === me ? 'attacker' : e.defender === me ? 'defender' : null;
+  return {
+    title: t(
+      e.kind === 'assault'
+        ? 'report.titleSiege'
+        : e.kind === 'sally'
+          ? 'report.titleSally'
+          : 'report.title',
+      { place },
+    ),
+    story,
+    winnerSide: e.winner,
+    mineWon: mineSide ? mineSide === e.winner : null,
+    attacker: { name: attacker, color: colorOf(e.attacker), units: units(e.attackerUnits) },
+    defender: { name: defender, color: colorOf(e.defender), units: units(e.defenderUnits) },
+    strength: e.strength,
+  };
+}
+
+/**
+ * Summary lines for military events. Battle lines carry the index of their
+ * report in `reports`, which this function fills.
+ */
+export function militaryLines(
+  events: readonly GameEvent[],
+  me: string | null,
+  reports: BattleReportView[],
+): SummaryLineView[] {
+  const lines: SummaryLineView[] = [];
+  const involves = (...fs: string[]) => me !== null && fs.includes(me);
+  for (const e of events) {
+    switch (e.type) {
+      case 'Battle': {
+        reports.push(battleReport(e, me));
+        lines.push({
+          kind: 'battle',
+          mine: involves(e.attacker, e.defender),
+          reportIndex: reports.length - 1,
+          text: t('summary.battle', {
+            place: e.settlement ? nameOf(e.settlement) : placeName(e.tile),
+            attacker: factionName(e.attacker),
+            defender: factionName(e.defender),
+            winner: factionName(e.winner === 'attacker' ? e.attacker : e.defender),
+          }),
+        });
+        break;
+      }
+      case 'SettlementCaptured':
+        lines.push({
+          kind: 'capture',
+          mine: involves(e.from, e.to),
+          text: t(e.sacked ? 'summary.sack' : 'summary.capture', {
+            to: factionName(e.to),
+            from: factionName(e.from),
+            settlement: nameOf(e.settlementId),
+            coin: e.coin,
+          }),
+        });
+        break;
+      case 'WarDeclared':
+        lines.push({
+          kind: 'war',
+          mine: involves(e.by, e.target),
+          text: t('summary.war', { from: factionName(e.by), to: factionName(e.target) }),
+        });
+        break;
+      case 'PeaceMade':
+        lines.push({
+          kind: 'peace',
+          mine: involves(e.a, e.b),
+          text: t('summary.peace', { a: factionName(e.a), b: factionName(e.b) }),
+        });
+        break;
+      case 'PeaceRefused':
+        if (involves(e.by, e.target))
+          lines.push({
+            kind: 'peace',
+            mine: true,
+            text: t('summary.peaceRefused', {
+              to: factionName(e.by),
+              from: factionName(e.target),
+            }),
+          });
+        break;
+      case 'SiegeBegun':
+        lines.push({
+          kind: 'siege',
+          mine: involves(e.by, e.owner),
+          text: t('summary.siegeBegun', {
+            by: factionName(e.by),
+            settlement: nameOf(e.settlementId),
+          }),
+        });
+        break;
+      case 'SiegeLifted':
+        lines.push({
+          kind: 'siege',
+          mine: involves(e.by),
+          text: t('summary.siegeLifted', { settlement: nameOf(e.settlementId) }),
+        });
+        break;
+      case 'Starvation':
+        lines.push({
+          kind: 'starvation',
+          mine: involves(e.owner),
+          text: t('summary.starvation', { settlement: nameOf(e.settlementId), lost: e.lost }),
+        });
+        break;
+      case 'IndependentBand':
+        lines.push({
+          kind: 'band',
+          mine: false,
+          text: t('summary.band', { settlement: nameOf(e.settlementId) }),
+        });
+        break;
+      default:
+        break;
+    }
+  }
+  return lines;
+}

@@ -135,6 +135,117 @@ export interface SettlementEconomyView {
   garrison: { unit: string; name: string; men: number }[];
   recruitQueue: { unit: string; name: string; turnsLeft: number; cost: number }[];
   recruitOptions: RecruitOptionView[];
+  /** Phase 3: the siege of this settlement, if any. */
+  siege?: SiegeView | null;
+  wallPct?: number;
+}
+
+export interface SiegeView {
+  by: string;
+  byName: string;
+  suppliesLeft: number;
+  equipment: number;
+  /** The player's garrison can sally against the besiegers. */
+  canSally: boolean;
+}
+
+export interface UnitRowView {
+  unit: string;
+  name: string;
+  men: number;
+  fullMen: number;
+  exp: number;
+  tags: string[];
+}
+
+export interface ArmyView {
+  id: string;
+  owner: string;
+  ownerName: string;
+  ownerColor: string;
+  isMine: boolean;
+  units: UnitRowView[];
+  men: number;
+  movement: number;
+  fullMovement: number;
+  command: number;
+  settlement: string | null;
+  settlementName: string | null;
+  canGarrison: boolean;
+  sail: {
+    to: string;
+    name: string;
+    ownerName: string;
+    tiles: number;
+    ok: boolean;
+    reason: string | null;
+  }[];
+  maxUnits: number;
+}
+
+export interface ArmyActions {
+  onGarrison: () => void;
+  onDisband: (index: number) => void;
+  onSail: (to: string) => void;
+}
+
+export type StanceView = 'aggressive' | 'balanced' | 'defensive' | 'hold';
+
+export interface BattleSideView {
+  owner: string;
+  name: string;
+  color: string;
+  units: UnitRowView[];
+}
+
+export interface BattlePreviewView {
+  reason: string | null;
+  /** False when no fight happens (an empty settlement, or a siege without assault). */
+  battle: boolean;
+  attacker: BattleSideView;
+  defender: BattleSideView;
+  terrain: string | null;
+  river: boolean;
+  wallPct: number;
+  walled: boolean;
+  siege: { by: string; suppliesLeft: number; equipment: number } | null;
+  odds: { stance: StanceView; winBp: number | null; attackerLoss: number; defenderLoss: number }[];
+}
+
+/** What the pre-battle dialog is about. */
+export interface BattleDialogTarget {
+  kind: 'army' | 'settlement' | 'sally';
+  title: string;
+}
+
+export interface BattleChoice {
+  stance: StanceView;
+  /** Settlements only: storm the walls now (true) or besiege (false). */
+  assault: boolean;
+  onCapture: 'occupy' | 'sack';
+}
+
+export interface BattleReportView {
+  title: string;
+  /** Narrative sentences, already written from locale templates. */
+  story: string[];
+  winnerSide: 'attacker' | 'defender';
+  mineWon: boolean | null;
+  attacker: { name: string; color: string; units: { name: string; men: number; lost: number }[] };
+  defender: { name: string; color: string; units: { name: string; men: number; lost: number }[] };
+  strength: { attacker: number; defender: number }[];
+}
+
+export interface DiplomacyRowView {
+  id: string;
+  name: string;
+  color: string;
+  atWar: boolean;
+  years: number;
+  lost: { mine: number; theirs: number } | null;
+  settlements: number;
+  strengthPct: number;
+  willAcceptPeace: boolean;
 }
 
 export interface PlayableFactionView {
@@ -149,7 +260,23 @@ export interface PlayableFactionView {
 }
 
 export interface SummaryLineView {
-  kind: 'income' | 'building' | 'unit' | 'tier' | 'riot' | 'revolt' | 'bankruptcy';
+  kind:
+    | 'income'
+    | 'building'
+    | 'unit'
+    | 'tier'
+    | 'riot'
+    | 'revolt'
+    | 'bankruptcy'
+    | 'battle'
+    | 'capture'
+    | 'war'
+    | 'peace'
+    | 'siege'
+    | 'starvation'
+    | 'band';
+  /** Battle lines open their report when clicked. */
+  reportIndex?: number;
   text: string;
   mine: boolean;
 }

@@ -33,3 +33,32 @@ export interface FrameStats {
   worstFrameMs: number;
   frames: number;
 }
+
+/** An army banner on the map. */
+export interface ArmyMarker {
+  id: string;
+  col: number;
+  row: number;
+  color: string;
+  /** Number of units, shown on the banner. */
+  units: number;
+  /** True when the army has no movement left this turn (drawn faded). */
+  spent: boolean;
+}
+
+/** What a click on the map hit. `button` 0 = left (select), 2 = right (order). */
+export interface MapClick {
+  kind: 'army' | 'settlement' | 'tile';
+  id: string | null;
+  col: number;
+  row: number;
+  button: number;
+}
+
+/** A planned route: tiles in order; the first `reachable` are reachable this turn. */
+export interface PathPreview {
+  tiles: readonly { col: number; row: number }[];
+  reachable: number;
+  /** The route ends in an attack (drawn red at the end). */
+  attack: boolean;
+}

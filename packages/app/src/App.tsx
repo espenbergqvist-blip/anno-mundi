@@ -6,12 +6,17 @@ import {
   RIVER,
   TERRAIN_COLORS,
   rgb,
+  type MapClick,
   type MapInput,
   type MapView,
 } from '@anno/render';
 import { snowLevels, type Command, type GameEvent } from '@anno/sim';
 import {
+  ArmyPanel,
+  BattleDialog,
+  BattleReport,
   DebugOverlay,
+  DiplomacyDialog,
   HelpLine,
   Legend,
   LoadDialog,
@@ -24,6 +29,11 @@ import {
   TurnBanner,
   TurnSummary,
   t,
+  type ArmyActions,
+  type BattleChoice,
+  type BattleDialogTarget,
+  type BattleReportView,
+  type DiplomacyRowView,
   type EconomyActions,
   type FactionSummaryView,
   type PlayableFactionView,
@@ -44,12 +54,26 @@ import {
   settlementById,
   unitById,
 } from './staticData.ts';
-import type { SettlementDetail, WorkerApi, WorkerGameView } from './worker.ts';
+import { battleReport, militaryLines } from './military.ts';
+import type {
+  ArmyDetail,
+  BattleOrder,
+  BattlePreviewView,
+  SettlementDetail,
+  WorkerApi,
+  WorkerGameView,
+} from './worker.ts';
 
 const AUTOSAVE = 'autosave';
 const INDEPENDENT_COLOR = '#9a9a9a';
 
-type Dialog = 'save' | 'load' | 'new' | null;
+type Dialog = 'save' | 'load' | 'new' | 'diplomacy' | null;
+
+interface PendingBattle {
+  order: BattleOrder;
+  target: BattleDialogTarget;
+  preview: BattlePreviewView;
+}
 
 function ownerView(id: string) {
   const f = factionById.get(id);
@@ -89,8 +113,12 @@ const factionName = (id: string) =>
   id === 'independent' ? t('settlement.independent') : (factionById.get(id)?.name ?? id);
 
 /** Turns simulation events into summary lines, the player's own first. */
-function summaryLines(events: GameEvent[], me: string | null): SummaryLineView[] {
-  const lines: SummaryLineView[] = [];
+function summaryLines(
+  events: GameEvent[],
+  me: string | null,
+  reports: BattleReportView[],
+): SummaryLineView[] {
+  const lines: SummaryLineView[] = militaryLines(events, me, reports);
   for (const e of events) {
     switch (e.type) {
       case 'FactionIncome':
@@ -218,7 +246,16 @@ export function App({ map, worker }: { map: MapInput; worker: Comlink.Remote<Wor
   const [busy, setBusy] = useState(false);
   const [mapReady, setMapReady] = useState(false);
   const [political, setPolitical] = useState(false);
-  const [summary, setSummary] = useState<{ title: string; lines: SummaryLineView[] } | null>(null);
+  const [summary, setSummary] = useState<{
+    title: string;
+    lines: SummaryLineView[];
+    reports: BattleReportView[];
+  } | null>(null);
+  const [armySel, setArmySel] = useState<string | null>(null);
+  const [army, setArmy] = useState<ArmyDetail | null>(null);
+  const [battle, setBattle] = useState<PendingBattle | null>(null);
+  const [report, setReport] = useState<BattleReportView | null>(null);
+  const [diplomacyRows, setDiplomacyRows] = useState<DiplomacyRowView[]>([]);
   const [debug, setDebug] = useState(false);
   const [stats, setStats] = useState<StatsView>({ avgFps: 0, worstFrameMs: 0, ppt: 0 });
   const statusTimer = useRef<number | undefined>(undefined);
@@ -232,6 +269,8 @@ export function App({ map, worker }: { map: MapInput; worker: Comlink.Remote<Wor
     [],
   );
 
+  const clickRef = useRef<(c: MapClick) => void>(() => {});
+  const hoverRef = useRef<(tile: { col: number; row: number } | null) => void>(() => {});
   const flash = useCallback((msg: string) => {
     setStatus(msg);
     window.clearTimeout(statusTimer.current);
@@ -242,6 +281,7 @@ export function App({ map, worker }: { map: MapInput; worker: Comlink.Remote<Wor
     async (seed: number, pacing: 1 | 2, factionId: string | null) => {
       setGame(await worker.newGame(seed, pacing, factionId));
       setSelected(null);
+      setArmySel(null);
       setSummary(null);
       flash(t('status.newGame', { seed }));
       const cap = factionId
@@ -261,7 +301,8 @@ export function App({ map, worker }: { map: MapInput; worker: Comlink.Remote<Wor
     const cp = mapMeta.settlements['constantinople'];
     void createMapView(host, {
       map,
-      onSelect: (id) => setSelected(id),
+      onClick: (c) => clickRef.current(c),
+      onHover: (tile) => hoverRef.current(tile),
       start: cp ? { col: cp.col, row: cp.row, ppt: 10 } : undefined,
       maxFps: Number(new URLSearchParams(window.location.search).get('maxfps')) || 0,
     }).then((v) => {
@@ -276,6 +317,8 @@ export function App({ map, worker }: { map: MapInput; worker: Comlink.Remote<Wor
       (window as unknown as { __anno: unknown }).__anno = {
         view: v,
         screenPositionOf: (id: string) => v.screenPositionOf(id),
+        screenPositionOfArmy: (id: string) => v.screenPositionOfArmy(id),
+        screenPositionOfTile: (col: number, row: number) => v.screenPositionOfTile(col, row),
         centerOn: (id: string) => {
           const tile = mapMeta.settlements[id];
           if (tile) v.centerOn(tile.col, tile.row);
@@ -382,9 +425,11 @@ export function App({ map, worker }: { map: MapInput; worker: Comlink.Remote<Wor
       const r = await worker.endTurn();
       setGame(r.view);
       setBanner({ id: r.view.turn, ...turnBanner(r.view) });
+      const reports: BattleReportView[] = [];
       setSummary({
         title: t('summary.title', { date: dateText(r.view) }),
-        lines: summaryLines(r.events, r.view.playerFactionId),
+        lines: summaryLines(r.events, r.view.playerFactionId, reports),
+        reports,
       });
       await autosave(r.view);
     } finally {
@@ -393,12 +438,235 @@ export function App({ map, worker }: { map: MapInput; worker: Comlink.Remote<Wor
   }, [busy, game, worker, autosave]);
 
   const send = useCallback(
-    async (cmd: Command) => {
+    async (cmd: Command): Promise<GameEvent[] | null> => {
       const r = await worker.command(cmd);
-      if (r.ok) setGame(r.view);
-      else flash(r.reason);
+      if (r.ok) {
+        setGame(r.view);
+        return r.events;
+      }
+      flash(r.reason);
+      return null;
     },
     [worker, flash],
+  );
+
+  // ---- Armies (Phase 3) ----
+  const me = game?.playerFactionId ?? null;
+
+  // Army banners follow every change.
+  useEffect(() => {
+    if (!game || !mapReady) return;
+    let live = true;
+    void worker.armies().then((list) => {
+      if (live) viewRef.current?.setArmies(list);
+    });
+    return () => {
+      live = false;
+    };
+  }, [game, mapReady, worker]);
+
+  // Details of the selected army, refreshed after every change; deselect when it is gone.
+  useEffect(() => {
+    let live = true;
+    viewRef.current?.setSelectedArmy(armySel);
+    viewRef.current?.setPathPreview(null);
+    if (!armySel || !game) {
+      setArmy(null);
+      return;
+    }
+    void worker.armyDetail(armySel).then((d) => {
+      if (!live) return;
+      setArmy(d);
+      if (!d) setArmySel(null);
+    });
+    return () => {
+      live = false;
+    };
+  }, [armySel, game, worker]);
+
+  const openBattle = useCallback(
+    async (order: BattleOrder, title: string) => {
+      const preview = await worker.battlePreview(order);
+      if (!preview) return;
+      const kind = order.kind === 'army' ? 'army' : order.kind === 'sally' ? 'sally' : 'settlement';
+      setBattle({ order, target: { kind, title }, preview });
+    },
+    [worker],
+  );
+
+  const orderFor = useCallback(
+    (
+      armyId: string,
+      target: { kind: 'army' | 'settlement'; id: string; ownerName: string },
+    ): { order: BattleOrder; title: string } =>
+      target.kind === 'army'
+        ? {
+            order: { kind: 'army', armyId, targetArmyId: target.id },
+            title: t('battle.titleArmy', { owner: target.ownerName }),
+          }
+        : {
+            order: { kind: 'settlement', armyId, settlementId: target.id, assault: true },
+            title: t('battle.titleSettlement', { name: nameOf(target.id) }),
+          },
+    [],
+  );
+
+  /** Right-click with an army selected: march, merge, or attack. */
+  const orderArmy = useCallback(
+    async (armyId: string, col: number, row: number) => {
+      const plan = await worker.planRoute(armyId, col, row);
+      if (!plan) return;
+      if (plan.blocked === 'notAtWar') {
+        flash(t('battle.notAtWar', { owner: plan.target.ownerName }));
+        return;
+      }
+      if (plan.blocked === 'noRoute') {
+        flash(t('battle.noRoute'));
+        return;
+      }
+      if (plan.target && plan.adjacentNow) {
+        const o = orderFor(armyId, plan.target);
+        await openBattle(o.order, o.title);
+        return;
+      }
+      if (plan.movePath.length === 0) return;
+      const ok = await send({ type: 'MoveArmy', factionId: me ?? '', armyId, path: plan.movePath });
+      viewRef.current?.setPathPreview(null);
+      if (ok && plan.target) {
+        // Arrived next to the target with movement left: offer the attack straight away.
+        const again = await worker.planRoute(armyId, col, row);
+        if (again && again.blocked === null && again.adjacentNow && again.target) {
+          const detail = await worker.armyDetail(armyId);
+          if (detail && detail.movement > 0) {
+            const o = orderFor(armyId, again.target);
+            await openBattle(o.order, o.title);
+          }
+        }
+      }
+    },
+    [worker, flash, orderFor, openBattle, send, me],
+  );
+
+  clickRef.current = (c: MapClick) => {
+    if (dialog || battle) return;
+    if (c.button === 2) {
+      if (army?.isMine && armySel) void orderArmy(armySel, c.col, c.row);
+      return;
+    }
+    if (c.button !== 0) return;
+    if (c.kind === 'army') {
+      setArmySel(c.id);
+      setSelected(null);
+    } else if (c.kind === 'settlement') {
+      setSelected(c.id);
+      setArmySel(null);
+    } else {
+      setSelected(null);
+      setArmySel(null);
+    }
+  };
+
+  // Live route preview while an own army is selected.
+  const hoverSeq = useRef(0);
+  hoverRef.current = (tile) => {
+    const seq = ++hoverSeq.current;
+    if (!tile || !armySel || !army?.isMine || army.movement <= 0) {
+      viewRef.current?.setPathPreview(null);
+      return;
+    }
+    void worker.planRoute(armySel, tile.col, tile.row).then((plan) => {
+      if (seq !== hoverSeq.current) return;
+      viewRef.current?.setPathPreview(
+        plan && plan.blocked === null
+          ? { tiles: plan.tiles, reachable: plan.reachable, attack: plan.target !== null }
+          : null,
+      );
+    });
+  };
+
+  const fight = useCallback(
+    async (b: PendingBattle, c: BattleChoice) => {
+      setBattle(null);
+      const f = me ?? '';
+      const o = b.order;
+      const cmd: Command =
+        o.kind === 'army'
+          ? {
+              type: 'AttackArmy',
+              factionId: f,
+              armyId: o.armyId,
+              targetArmyId: o.targetArmyId,
+              stance: c.stance,
+            }
+          : o.kind === 'sally'
+            ? { type: 'Sally', factionId: f, settlementId: o.settlementId, stance: c.stance }
+            : {
+                type: 'AttackSettlement',
+                factionId: f,
+                armyId: o.armyId,
+                settlementId: o.settlementId,
+                stance: c.stance,
+                assault: c.assault,
+                onCapture: c.onCapture,
+              };
+      const events = await send(cmd);
+      if (!events) return;
+      const fought = events.find((e) => e.type === 'Battle');
+      if (fought && fought.type === 'Battle') setReport(battleReport(fought, me));
+      for (const e of events) {
+        if (e.type === 'SiegeBegun')
+          flash(t('status.siegeBegun', { name: nameOf(e.settlementId) }));
+        if (e.type === 'SettlementCaptured' && !fought)
+          flash(militaryLines([e], me, [])[0]?.text ?? '');
+      }
+    },
+    [me, send, flash],
+  );
+
+  const armyActions: ArmyActions = useMemo(
+    () => ({
+      onGarrison: () =>
+        void (armySel && send({ type: 'GarrisonArmy', factionId: me ?? '', armyId: armySel })),
+      onDisband: (index) =>
+        void (
+          armySel && send({ type: 'DisbandUnit', factionId: me ?? '', armyId: armySel, index })
+        ),
+      onSail: (to) => {
+        if (!armySel) return;
+        void send({
+          type: 'SailArmy',
+          factionId: me ?? '',
+          armyId: armySel,
+          toSettlement: to,
+        }).then((ev) => ev && flash(t('status.sailed', { name: nameOf(to) })));
+      },
+    }),
+    [armySel, me, send, flash],
+  );
+
+  const openDiplomacy = useCallback(async () => {
+    setDiplomacyRows(await worker.diplomacy());
+    setDialog('diplomacy');
+  }, [worker]);
+
+  const declareWar = useCallback(
+    async (target: string) => {
+      const ev = await send({ type: 'DeclareWar', factionId: me ?? '', target });
+      if (ev) flash(t('status.warDeclared', { name: factionName(target) }));
+      setDiplomacyRows(await worker.diplomacy());
+    },
+    [send, me, flash, worker],
+  );
+
+  const proposePeace = useCallback(
+    async (target: string) => {
+      const ev = await send({ type: 'ProposePeace', factionId: me ?? '', target });
+      if (ev?.some((e) => e.type === 'PeaceMade'))
+        flash(t('status.peaceMade', { name: factionName(target) }));
+      else if (ev) flash(t('status.peaceRefused', { name: factionName(target) }));
+      setDiplomacyRows(await worker.diplomacy());
+    },
+    [send, me, flash, worker],
   );
 
   const actions: EconomyActions = useMemo(() => {
@@ -414,8 +682,29 @@ export function App({ map, worker }: { map: MapInput; worker: Comlink.Remote<Wor
         void send({ type: 'RecruitUnit', factionId: me, settlementId: sid, unit }),
       onCancelRecruit: (index) =>
         void send({ type: 'CancelRecruit', factionId: me, settlementId: sid, index }),
+      onFormArmy: (units) =>
+        void send({ type: 'FormArmy', factionId: me, settlementId: sid, units }).then((ev) => {
+          if (!ev) return;
+          flash(t('army.formed', { settlement: nameOf(sid) }));
+          void worker.armies().then((list) => {
+            const tile = mapMeta.settlements[sid];
+            const formed = list.find(
+              (a) => a.owner === me && tile && a.col === tile.col && a.row === tile.row,
+            );
+            if (formed) {
+              setSelected(null);
+              setArmySel(formed.id);
+            }
+          });
+        }),
+      onSally: () => {
+        void openBattle(
+          { kind: 'sally', settlementId: sid },
+          t('battle.titleSally', { name: nameOf(sid) }),
+        );
+      },
     };
-  }, [game?.playerFactionId, selected, send]);
+  }, [game?.playerFactionId, selected, send, flash, worker, openBattle]);
 
   const openLoad = useCallback(async () => {
     setSlots(await listSaves());
@@ -451,6 +740,7 @@ export function App({ map, worker }: { map: MapInput; worker: Comlink.Remote<Wor
       }
       setGame(r.view);
       setSelected(null);
+      setArmySel(null);
       setSummary(null);
       flash(
         t(r.migratedFrom ? 'status.loadedMigrated' : 'status.loaded', {
@@ -530,13 +820,23 @@ export function App({ map, worker }: { map: MapInput; worker: Comlink.Remote<Wor
         !typing
       ) {
         setPolitical((p) => !p);
+      } else if (
+        (e.key === 'g' || e.key === 'G') &&
+        !e.metaKey &&
+        !e.ctrlKey &&
+        !e.altKey &&
+        !typing &&
+        me
+      ) {
+        void openDiplomacy();
       } else if (e.key === 'Escape') {
         setSelected(null);
+        setArmySel(null);
       }
     };
     window.addEventListener('keydown', onKey);
     return () => window.removeEventListener('keydown', onKey);
-  }, [dialog, endTurn]);
+  }, [dialog, endTurn, me, openDiplomacy]);
 
   useEffect(() => {
     if (!debug) return;
@@ -586,6 +886,7 @@ export function App({ map, worker }: { map: MapInput; worker: Comlink.Remote<Wor
           onLoad={() => void openLoad()}
           onNewGame={() => setDialog('new')}
           onExport={() => void doExport()}
+          onDiplomacy={() => void openDiplomacy()}
         />
       )}
       {selectedView && (
@@ -597,8 +898,33 @@ export function App({ map, worker }: { map: MapInput; worker: Comlink.Remote<Wor
           onClose={() => setSelected(null)}
         />
       )}
-      {summary && !selectedView && (
-        <TurnSummary title={summary.title} lines={summary.lines} onClose={() => setSummary(null)} />
+      {army && !selectedView && (
+        <ArmyPanel key={army.id} a={army} actions={armyActions} onClose={() => setArmySel(null)} />
+      )}
+      {summary && !selectedView && !army && (
+        <TurnSummary
+          title={summary.title}
+          lines={summary.lines}
+          onClose={() => setSummary(null)}
+          onOpenReport={(i) => setReport(summary.reports[i] ?? null)}
+        />
+      )}
+      {battle && (
+        <BattleDialog
+          target={battle.target}
+          p={battle.preview}
+          onFight={(c) => void fight(battle, c)}
+          onCancel={() => setBattle(null)}
+        />
+      )}
+      {report && <BattleReport r={report} onClose={() => setReport(null)} />}
+      {dialog === 'diplomacy' && (
+        <DiplomacyDialog
+          rows={diplomacyRows}
+          onDeclareWar={(id) => void declareWar(id)}
+          onProposePeace={(id) => void proposePeace(id)}
+          onClose={() => setDialog(null)}
+        />
       )}
       <Legend terrain={legendTerrain} openOceanColor={rgb(OPEN_OCEAN)} riverColor={RIVER} />
       <MinimapCanvas canvasRef={attachMinimap} />

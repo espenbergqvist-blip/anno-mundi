@@ -388,6 +388,90 @@ function record(
   };
 }
 
+/** Who fights whom, and where, if this (valid) combat command leads to a battle; null when it does not. */
+export function battleInputs(
+  world: World,
+  siege: SiegeRules,
+  state: GameState,
+  cmd: CombatCommand,
+): { attacker: BattleSideInput; defender: BattleSideInput; field: Battlefield } | null {
+  if (cmd.type === 'AttackArmy') {
+    const a = state.armies[cmd.armyId];
+    const d = state.armies[cmd.targetArmyId];
+    if (!a || !d) return null;
+    const relieved = sortedIds(state.settlements).find(
+      (sid) =>
+        state.settlements[sid]!.siege?.armyId === d.id && state.settlements[sid]!.owner === a.owner,
+    );
+    const garrison = relieved
+      ? state.settlements[relieved]!.garrison.map((g) => ({ unit: g.unit, men: g.men, exp: 0 }))
+      : [];
+    const aUnits = [...a.units, ...garrison];
+    const aMen = aUnits.reduce((t, u) => t + u.men, 0);
+    const dMen = d.units.reduce((t, u) => t + u.men, 0);
+    return {
+      attacker: sideOf(world, state, a.owner, aUnits, a.captain.command, cmd.stance, d.tile),
+      defender: sideOf(
+        world,
+        state,
+        d.owner,
+        d.units,
+        d.captain.command,
+        aiStance(aMen, dMen),
+        d.tile,
+      ),
+      field: battlefield(world, a.tile, d.tile, 100),
+    };
+  }
+  if (cmd.type === 'Sally') {
+    const st = state.settlements[cmd.settlementId];
+    const besieger = st?.siege ? state.armies[st.siege.armyId] : undefined;
+    const tile = world.settlementTile[cmd.settlementId];
+    if (!st || !besieger || tile === undefined) return null;
+    const gUnits = st.garrison.map((g) => ({ unit: g.unit, men: g.men, exp: 0 }));
+    return {
+      attacker: sideOf(world, state, st.owner, gUnits, 1, cmd.stance, besieger.tile),
+      defender: sideOf(
+        world,
+        state,
+        besieger.owner,
+        besieger.units,
+        besieger.captain.command,
+        aiStance(0, 1),
+        besieger.tile,
+      ),
+      field: battlefield(world, tile, besieger.tile, 100),
+    };
+  }
+  const army = state.armies[cmd.armyId];
+  const st = state.settlements[cmd.settlementId];
+  const tile = world.settlementTile[cmd.settlementId];
+  if (!army || !st || tile === undefined) return null;
+  const wallPct = wallPctOf(world, siege, st);
+  if (wallPct > 100 && !cmd.assault) return null;
+  const { armyAt } = occupancy(world, state);
+  const inside = armyAt.get(tile);
+  const insideArmy = inside ? state.armies[inside]! : null;
+  const gUnits = st.garrison.map((g) => ({ unit: g.unit, men: g.men, exp: 0 }));
+  const dUnits = [...gUnits, ...(insideArmy?.units ?? [])];
+  if (dUnits.length === 0) return null;
+  const aMen = army.units.reduce((t, u) => t + u.men, 0);
+  const dMen = dUnits.reduce((t, u) => t + u.men, 0);
+  return {
+    attacker: sideOf(world, state, army.owner, army.units, army.captain.command, cmd.stance, tile),
+    defender: sideOf(
+      world,
+      state,
+      st.owner,
+      dUnits,
+      insideArmy?.captain.command ?? 1,
+      aiStance(aMen, dMen),
+      tile,
+    ),
+    field: battlefield(world, army.tile, tile, wallPct),
+  };
+}
+
 export function applyCombatCommand(
   world: World,
   siege: SiegeRules,
@@ -407,16 +491,8 @@ export function applyCombatCommand(
       ? state.settlements[relieved]!.garrison.map((g) => ({ unit: g.unit, men: g.men, exp: 0 }))
       : [];
     const aUnits = [...a.units, ...garrison];
-    const aMen = aUnits.reduce((s, u) => s + u.men, 0);
-    const dMen = d.units.reduce((s, u) => s + u.men, 0);
-    const field = battlefield(world, a.tile, d.tile, 100);
-    const r = resolveBattle(
-      rules,
-      sideOf(world, state, a.owner, aUnits, a.captain.command, cmd.stance, d.tile),
-      sideOf(world, state, d.owner, d.units, d.captain.command, aiStance(aMen, dMen), d.tile),
-      field,
-      state.rng,
-    );
+    const inp = battleInputs(world, siege, state, cmd)!;
+    const r = resolveBattle(rules, inp.attacker, inp.defender, inp.field, state.rng);
     const aWon = r.winner === 'attacker';
     const aArmyUnits = applyLosses(
       a.units,
@@ -498,21 +574,8 @@ export function applyCombatCommand(
     const besieger = state.armies[st.siege!.armyId]!;
     const tile = world.settlementTile[cmd.settlementId]!;
     const gUnits = st.garrison.map((g) => ({ unit: g.unit, men: g.men, exp: 0 }));
-    const r = resolveBattle(
-      rules,
-      sideOf(world, state, st.owner, gUnits, 1, cmd.stance, besieger.tile),
-      sideOf(
-        world,
-        state,
-        besieger.owner,
-        besieger.units,
-        besieger.captain.command,
-        aiStance(0, 1),
-        besieger.tile,
-      ),
-      battlefield(world, tile, besieger.tile, 100),
-      state.rng,
-    );
+    const inp = battleInputs(world, siege, state, cmd)!;
+    const r = resolveBattle(rules, inp.attacker, inp.defender, inp.field, state.rng);
     const gWon = r.winner === 'attacker';
     const newG = applyLosses(gUnits, r.attackerLosses, 0).map((u) => ({
       unit: u.unit,
@@ -600,23 +663,8 @@ export function applyCombatCommand(
     const cap = capture(world, siege, s, cmd.settlementId, army.id, cmd.onCapture === 'sack');
     return { state: cap.state, events: cap.events };
   }
-  const aMen = army.units.reduce((t, u) => t + u.men, 0);
-  const dMen = dUnits.reduce((t, u) => t + u.men, 0);
-  const r = resolveBattle(
-    rules,
-    sideOf(world, s, army.owner, army.units, army.captain.command, cmd.stance, tile),
-    sideOf(
-      world,
-      s,
-      st.owner,
-      dUnits,
-      insideArmy?.captain.command ?? 1,
-      aiStance(aMen, dMen),
-      tile,
-    ),
-    battlefield(world, army.tile, tile, wallPct),
-    s.rng,
-  );
+  const inp = battleInputs(world, siege, s, cmd)!;
+  const r = resolveBattle(rules, inp.attacker, inp.defender, inp.field, s.rng);
   s = { ...s, rng: r.rng };
   const aWon = r.winner === 'attacker';
   const newA = applyLosses(army.units, r.attackerLosses, aWon ? siege.experiencePerWin : 0);
