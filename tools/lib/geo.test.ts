@@ -1,0 +1,105 @@
+import { describe, expect, it } from 'vitest';
+import { MAP_COLS } from '@anno/sim';
+import {
+  KdTree,
+  chordToKm,
+  rasterise,
+  rowWidthTable,
+  tileCounts,
+  tileOf,
+  unitVector,
+} from './geo.ts';
+
+const square = (w: number, s: number, e: number, n: number) => ({
+  properties: {},
+  geometry: {
+    type: 'Polygon',
+    coordinates: [
+      [
+        [w, s],
+        [e, s],
+        [e, n],
+        [w, n],
+        [w, s],
+      ],
+    ],
+  },
+});
+
+describe('rasterise', () => {
+  it('fills exactly the tiles a polygon covers', () => {
+    const counts = tileCounts(rasterise([square(0, 0, 1, 1)]));
+    const { col, row } = tileOf(0.25, 0.25);
+    expect(counts[row * MAP_COLS + col]).toBe(100);
+    expect(counts[row * MAP_COLS + col + 2]).toBe(0);
+    expect(counts.reduce((a, b) => a + b, 0)).toBe(400);
+  });
+
+  it('honours holes by even–odd parity', () => {
+    const donut = {
+      properties: {},
+      geometry: {
+        type: 'Polygon',
+        coordinates: [
+          [
+            [0, 0],
+            [2, 0],
+            [2, 2],
+            [0, 2],
+            [0, 0],
+          ],
+          [
+            [0.5, 0.5],
+            [1.5, 0.5],
+            [1.5, 1.5],
+            [0.5, 1.5],
+            [0.5, 0.5],
+          ],
+        ],
+      },
+    };
+    expect(tileCounts(rasterise([donut])).reduce((a, b) => a + b, 0)).toBe(1600 - 400);
+  });
+
+  it('measures a quarter-tile island as 25% coverage', () => {
+    const counts = tileCounts(rasterise([square(10, 10, 10.25, 10.25)]));
+    const { col, row } = tileOf(10.1, 10.1);
+    expect(counts[row * MAP_COLS + col]).toBe(25);
+  });
+});
+
+describe('distance and widths', () => {
+  it('k-d tree agrees with brute force', () => {
+    const pts: [number, number, number][] = [];
+    for (let lat = -50; lat <= 70; lat += 7)
+      for (let lon = -180; lon < 180; lon += 13) pts.push(unitVector(lat, lon));
+    const tree = new KdTree(pts);
+    for (const [lat, lon] of [
+      [0, 0],
+      [45, 179.9],
+      [-30, -179.9],
+      [65, 100],
+    ] as const) {
+      const q = unitVector(lat, lon);
+      const brute = Math.min(...pts.map((p) => Math.hypot(p[0] - q[0], p[1] - q[1], p[2] - q[2])));
+      expect(tree.nearestChord(q)).toBeCloseTo(brute, 12);
+    }
+  });
+
+  it('one degree of latitude is about 111 km', () => {
+    const a = unitVector(0, 0);
+    const b = unitVector(1, 0);
+    expect(chordToKm(Math.hypot(a[0] - b[0], a[1] - b[1], a[2] - b[2]))).toBeCloseTo(111.2, 0);
+  });
+
+  it('row widths match brief §4: 100% equator, 87% at 30°, 71% at 45°, 50% at 60°, floor 25', () => {
+    const t = rowWidthTable(25);
+    // row whose centre is 0.25° below the given latitude
+    const rowAt = (lat: number) => Math.floor((72 - lat) / 0.5);
+    expect(t[rowAt(0.1)]).toBe(100);
+    expect(t[rowAt(29.9)]).toBe(87);
+    expect(t[rowAt(44.9)]).toBe(71);
+    expect(t[rowAt(59.9)]).toBe(50);
+    expect(Math.min(...t)).toBeGreaterThanOrEqual(25);
+  });
+});

@@ -1,0 +1,245 @@
+[
+  {
+    "id": "tollan",
+    "name": "Tollan",
+    "localNames": [
+      {
+        "lang": "nah",
+        "name": "Tōllān",
+        "script": "Latn"
+      }
+    ],
+    "modernName": "Tula de Allende, Mexico",
+    "lat": 20.06,
+    "lon": -99.34,
+    "regionName": "Tula valley",
+    "type": "city",
+    "tier": 4,
+    "owner1000": "toltec",
+    "localPolityName": null,
+    "isPort": false,
+    "onRiver": false,
+    "isCapital": true,
+    "greatCity": false,
+    "foundedYear": null,
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "model knowledge — needs verification. [U] Extent of Toltec control."
+    },
+    "fieldProvenance": {
+      "owner1000": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification. [U] see note"
+      },
+      "foundedYear": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification; ancient or unknown foundation, null used"
+      },
+      "localNames": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification"
+      },
+      "tier": {
+        "status": "invented",
+        "sourceIds": [],
+        "note": "game scale: 5 great city, 4 capital, 3 other"
+      }
+    }
+  },
+  {
+    "id": "chichenitza",
+    "name": "Chichen Itza",
+    "localNames": [
+      {
+        "lang": "yua",
+        "name": "Chichʼen Itzaʼ",
+        "script": "Latn"
+      }
+    ],
+    "modernName": "Yucatán, Mexico",
+    "lat": 20.68,
+    "lon": -88.57,
+    "regionName": "Northern Yucatán",
+    "type": "city",
+    "tier": 4,
+    "owner1000": "chichen",
+    "localPolityName": null,
+    "isPort": false,
+    "onRiver": false,
+    "isCapital": true,
+    "greatCity": false,
+    "foundedYear": null,
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "model knowledge — needs verification."
+    },
+    "fieldProvenance": {
+      "owner1000": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification"
+      },
+      "foundedYear": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification; ancient or unknown foundation, null used"
+      },
+      "localNames": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification"
+      },
+      "tier": {
+        "status": "invented",
+        "sourceIds": [],
+        "note": "game scale: 5 great city, 4 capital, 3 other"
+      }
+    }
+  },
+  {
+    "id": "chaco",
+    "name": "Chaco Canyon",
+    "localNames": [],
+    "modernName": "New Mexico, USA",
+    "lat": 36.06,
+    "lon": -107.96,
+    "regionName": "San Juan Basin",
+    "type": "city",
+    "tier": 4,
+    "owner1000": "chaco",
+    "localPolityName": null,
+    "isPort": false,
+    "onRiver": false,
+    "isCapital": true,
+    "greatCity": false,
+    "foundedYear": null,
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "model knowledge — needs verification. A regional network rather than a state."
+    },
+    "fieldProvenance": {
+      "owner1000": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification"
+      },
+      "foundedYear": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification; ancient or unknown foundation, null used"
+      },
+      "localNames": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "[U] the Ancestral Puebloan name is not known; \"Pueblo Bonito\" is a later Spanish name for its great house"
+      },
+      "tier": {
+        "status": "invented",
+        "sourceIds": [],
+        "note": "game scale: 5 great city, 4 capital, 3 other"
+      }
+    }
+  },
+  {
+    "id": "cahokia",
+    "name": "Cahokia",
+    "localNames": [],
+    "modernName": "Illinois, USA",
+    "lat": 38.66,
+    "lon": -90.06,
+    "regionName": "American Bottom",
+    "type": "city",
+    "tier": 4,
+    "owner1000": "cahokia",
+    "localPolityName": null,
+    "isPort": false,
+    "onRiver": true,
+    "isCapital": true,
+    "greatCity": false,
+    "foundedYear": null,
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "model knowledge — needs verification. [U] Major growth came about 1050; the site's original name is unknown."
+    },
+    "fieldProvenance": {
+      "owner1000": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification. [U] see note"
+      },
+      "foundedYear": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification; ancient or unknown foundation, null used"
+      },
+      "localNames": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "[U] the original name is unknown; \"Cahokia\" comes from a later Illinois-speaking group"
+      },
+      "tier": {
+        "status": "invented",
+        "sourceIds": [],
+        "note": "game scale: 5 great city, 4 capital, 3 other"
+      }
+    }
+  },
+  {
+    "id": "tiwanaku",
+    "name": "Tiwanaku",
+    "localNames": [
+      {
+        "lang": "ay",
+        "name": "Tiwanaku",
+        "script": "Latn"
+      }
+    ],
+    "modernName": "La Paz Department, Bolivia",
+    "lat": -16.55,
+    "lon": -68.67,
+    "regionName": "Lake Titicaca basin",
+    "type": "city",
+    "tier": 4,
+    "owner1000": "tiwanaku",
+    "localPolityName": null,
+    "isPort": false,
+    "onRiver": false,
+    "isCapital": true,
+    "greatCity": false,
+    "foundedYear": null,
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "model knowledge — needs verification. Late, declining phase."
+    },
+    "fieldProvenance": {
+      "owner1000": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification"
+      },
+      "foundedYear": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification; ancient or unknown foundation, null used"
+      },
+      "localNames": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification"
+      },
+      "tier": {
+        "status": "invented",
+        "sourceIds": [],
+        "note": "game scale: 5 great city, 4 capital, 3 other"
+      }
+    }
+  }
+]

@@ -1,0 +1,10 @@
+node_modules
+dist
+coverage
+spike
+tools/.cache
+data/map/*.gz
+docs
+*.md
+package-lock.json
+data/map

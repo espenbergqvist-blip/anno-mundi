@@ -1,0 +1,155 @@
+[
+  {
+    "id": "fez",
+    "name": "Fez",
+    "localNames": [
+      {
+        "lang": "ar",
+        "name": "Fās",
+        "script": "Latn"
+      }
+    ],
+    "modernName": "Fez, Morocco",
+    "lat": 34.06,
+    "lon": -4.98,
+    "regionName": "Fez plain",
+    "type": "city",
+    "tier": 4,
+    "owner1000": "maghrawa",
+    "localPolityName": null,
+    "isPort": false,
+    "onRiver": false,
+    "isCapital": true,
+    "greatCity": false,
+    "foundedYear": null,
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "model knowledge — needs verification. [U] Contested; Maghrawa as clients of Córdoba around 1000."
+    },
+    "fieldProvenance": {
+      "owner1000": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification. [U] see note"
+      },
+      "foundedYear": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification; ancient or unknown foundation, null used"
+      },
+      "localNames": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification"
+      },
+      "tier": {
+        "status": "invented",
+        "sourceIds": [],
+        "note": "game scale: 5 great city, 4 capital, 3 other"
+      }
+    }
+  },
+  {
+    "id": "kairouan",
+    "name": "Kairouan",
+    "localNames": [
+      {
+        "lang": "ar",
+        "name": "al-Qayrawān",
+        "script": "Latn"
+      }
+    ],
+    "modernName": "Kairouan, Tunisia",
+    "lat": 35.68,
+    "lon": 10.1,
+    "regionName": "Ifriqiya",
+    "type": "city",
+    "tier": 4,
+    "owner1000": "zirids",
+    "localPolityName": null,
+    "isPort": false,
+    "onRiver": false,
+    "isCapital": true,
+    "greatCity": false,
+    "foundedYear": 670,
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "model knowledge — needs verification. Zirids ruled as Fatimid vassals (Overlordship)."
+    },
+    "fieldProvenance": {
+      "owner1000": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification"
+      },
+      "foundedYear": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification"
+      },
+      "localNames": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification"
+      },
+      "tier": {
+        "status": "invented",
+        "sourceIds": [],
+        "note": "game scale: 5 great city, 4 capital, 3 other"
+      }
+    }
+  },
+  {
+    "id": "cairo",
+    "name": "Cairo",
+    "localNames": [
+      {
+        "lang": "ar",
+        "name": "al-Qāhira",
+        "script": "Latn"
+      }
+    ],
+    "modernName": "Cairo, Egypt",
+    "lat": 30.05,
+    "lon": 31.25,
+    "regionName": "Lower Egypt",
+    "type": "city",
+    "tier": 5,
+    "owner1000": "fatimids",
+    "localPolityName": null,
+    "isPort": false,
+    "onRiver": true,
+    "isCapital": true,
+    "greatCity": true,
+    "foundedYear": 969,
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "model knowledge — needs verification. Founded 969 by the Fatimids."
+    },
+    "fieldProvenance": {
+      "owner1000": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification"
+      },
+      "foundedYear": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification"
+      },
+      "localNames": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification"
+      },
+      "tier": {
+        "status": "invented",
+        "sourceIds": [],
+        "note": "game scale: 5 great city, 4 capital, 3 other"
+      }
+    }
+  }
+]

@@ -1,0 +1,53 @@
+[
+  {
+    "id": "tongatapu",
+    "name": "Tongatapu",
+    "localNames": [
+      {
+        "lang": "to",
+        "name": "Tongatapu",
+        "script": "Latn"
+      }
+    ],
+    "modernName": "Tonga",
+    "lat": -21.18,
+    "lon": -175.1,
+    "regionName": "Tongatapu",
+    "type": "city",
+    "tier": 4,
+    "owner1000": "tonga",
+    "localPolityName": null,
+    "isPort": true,
+    "onRiver": false,
+    "isCapital": true,
+    "greatCity": false,
+    "foundedYear": null,
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "model knowledge — needs verification. [U] Traditional founding of the Tuʻi Tonga line about 950. Small island; tests the island rule."
+    },
+    "fieldProvenance": {
+      "owner1000": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification. [U] see note"
+      },
+      "foundedYear": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification; ancient or unknown foundation, null used"
+      },
+      "localNames": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification"
+      },
+      "tier": {
+        "status": "invented",
+        "sourceIds": [],
+        "note": "game scale: 5 great city, 4 capital, 3 other"
+      }
+    }
+  }
+]

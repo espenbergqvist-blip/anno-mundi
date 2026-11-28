@@ -1,0 +1,379 @@
+[
+  {
+    "id": "kaifeng",
+    "name": "Kaifeng",
+    "localNames": [
+      {
+        "lang": "zh",
+        "name": "Biànjīng",
+        "script": "Latn"
+      },
+      {
+        "lang": "zh",
+        "name": "Dōngjīng",
+        "script": "Latn"
+      },
+      {
+        "lang": "zh",
+        "name": "汴京",
+        "script": "Hani"
+      }
+    ],
+    "modernName": "Kaifeng, China",
+    "lat": 34.8,
+    "lon": 114.31,
+    "regionName": "Henan",
+    "type": "city",
+    "tier": 5,
+    "owner1000": "song",
+    "localPolityName": null,
+    "isPort": false,
+    "onRiver": true,
+    "isCapital": true,
+    "greatCity": true,
+    "foundedYear": null,
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "model knowledge — needs verification. Called Dongjing or Bianjing in the Song period."
+    },
+    "fieldProvenance": {
+      "owner1000": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification"
+      },
+      "foundedYear": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification; ancient or unknown foundation, null used"
+      },
+      "localNames": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification"
+      },
+      "tier": {
+        "status": "invented",
+        "sourceIds": [],
+        "note": "game scale: 5 great city, 4 capital, 3 other"
+      }
+    }
+  },
+  {
+    "id": "hangzhou",
+    "name": "Hangzhou",
+    "localNames": [
+      {
+        "lang": "zh",
+        "name": "Hángzhōu",
+        "script": "Latn"
+      }
+    ],
+    "modernName": "Hangzhou, China",
+    "lat": 30.27,
+    "lon": 120.16,
+    "regionName": "Liangzhe",
+    "type": "city",
+    "tier": 3,
+    "owner1000": "song",
+    "localPolityName": null,
+    "isPort": true,
+    "onRiver": true,
+    "isCapital": false,
+    "greatCity": false,
+    "foundedYear": null,
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "model knowledge — needs verification."
+    },
+    "fieldProvenance": {
+      "owner1000": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification"
+      },
+      "foundedYear": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification; ancient or unknown foundation, null used"
+      },
+      "localNames": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification"
+      },
+      "tier": {
+        "status": "invented",
+        "sourceIds": [],
+        "note": "game scale: 5 great city, 4 capital, 3 other"
+      }
+    }
+  },
+  {
+    "id": "guangzhou",
+    "name": "Guangzhou",
+    "localNames": [
+      {
+        "lang": "zh",
+        "name": "Guǎngzhōu",
+        "script": "Latn"
+      }
+    ],
+    "modernName": "Guangzhou, China",
+    "lat": 23.13,
+    "lon": 113.26,
+    "regionName": "Lingnan",
+    "type": "city",
+    "tier": 3,
+    "owner1000": "song",
+    "localPolityName": null,
+    "isPort": true,
+    "onRiver": true,
+    "isCapital": false,
+    "greatCity": false,
+    "foundedYear": null,
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "model knowledge — needs verification. Major maritime trade port."
+    },
+    "fieldProvenance": {
+      "owner1000": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification"
+      },
+      "foundedYear": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification; ancient or unknown foundation, null used"
+      },
+      "localNames": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification"
+      },
+      "tier": {
+        "status": "invented",
+        "sourceIds": [],
+        "note": "game scale: 5 great city, 4 capital, 3 other"
+      }
+    }
+  },
+  {
+    "id": "shangjing",
+    "name": "Shangjing",
+    "localNames": [
+      {
+        "lang": "zh",
+        "name": "Shàngjīng",
+        "script": "Latn"
+      }
+    ],
+    "modernName": "Balin Left Banner, China",
+    "lat": 43.96,
+    "lon": 119.38,
+    "regionName": "Upper Capital Circuit",
+    "type": "city",
+    "tier": 4,
+    "owner1000": "liao",
+    "localPolityName": null,
+    "isPort": false,
+    "onRiver": false,
+    "isCapital": true,
+    "greatCity": false,
+    "foundedYear": 918,
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "model knowledge — needs verification. Liao supreme capital."
+    },
+    "fieldProvenance": {
+      "owner1000": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification"
+      },
+      "foundedYear": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification"
+      },
+      "localNames": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification"
+      },
+      "tier": {
+        "status": "invented",
+        "sourceIds": [],
+        "note": "game scale: 5 great city, 4 capital, 3 other"
+      }
+    }
+  },
+  {
+    "id": "kaegyong",
+    "name": "Kaegyŏng",
+    "localNames": [
+      {
+        "lang": "ko",
+        "name": "Gaegyeong",
+        "script": "Latn"
+      },
+      {
+        "lang": "ko",
+        "name": "개경",
+        "script": "Hang"
+      }
+    ],
+    "modernName": "Kaesong, North Korea",
+    "lat": 37.97,
+    "lon": 126.55,
+    "regionName": "Kaegyŏng region",
+    "type": "city",
+    "tier": 4,
+    "owner1000": "goryeo",
+    "localPolityName": null,
+    "isPort": false,
+    "onRiver": false,
+    "isCapital": true,
+    "greatCity": false,
+    "foundedYear": null,
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "model knowledge — needs verification."
+    },
+    "fieldProvenance": {
+      "owner1000": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification"
+      },
+      "foundedYear": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification; ancient or unknown foundation, null used"
+      },
+      "localNames": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification"
+      },
+      "tier": {
+        "status": "invented",
+        "sourceIds": [],
+        "note": "game scale: 5 great city, 4 capital, 3 other"
+      }
+    }
+  },
+  {
+    "id": "heiankyo",
+    "name": "Heian-kyō",
+    "localNames": [
+      {
+        "lang": "ja",
+        "name": "Heian-kyō",
+        "script": "Latn"
+      },
+      {
+        "lang": "ja",
+        "name": "平安京",
+        "script": "Jpan"
+      }
+    ],
+    "modernName": "Kyoto, Japan",
+    "lat": 35.01,
+    "lon": 135.77,
+    "regionName": "Yamashiro",
+    "type": "city",
+    "tier": 4,
+    "owner1000": "japan",
+    "localPolityName": null,
+    "isPort": false,
+    "onRiver": false,
+    "isCapital": true,
+    "greatCity": false,
+    "foundedYear": 794,
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "model knowledge — needs verification."
+    },
+    "fieldProvenance": {
+      "owner1000": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification"
+      },
+      "foundedYear": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification"
+      },
+      "localNames": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification"
+      },
+      "tier": {
+        "status": "invented",
+        "sourceIds": [],
+        "note": "game scale: 5 great city, 4 capital, 3 other"
+      }
+    }
+  },
+  {
+    "id": "hoalu",
+    "name": "Hoa Lư",
+    "localNames": [
+      {
+        "lang": "vi",
+        "name": "Hoa Lư",
+        "script": "Latn"
+      }
+    ],
+    "modernName": "Ninh Bình, Vietnam",
+    "lat": 20.28,
+    "lon": 105.91,
+    "regionName": "Red River delta",
+    "type": "city",
+    "tier": 4,
+    "owner1000": "daicoviet",
+    "localPolityName": null,
+    "isPort": false,
+    "onRiver": false,
+    "isCapital": true,
+    "greatCity": false,
+    "foundedYear": null,
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "model knowledge — needs verification. Early Lê dynasty."
+    },
+    "fieldProvenance": {
+      "owner1000": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification"
+      },
+      "foundedYear": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification; ancient or unknown foundation, null used"
+      },
+      "localNames": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification"
+      },
+      "tier": {
+        "status": "invented",
+        "sourceIds": [],
+        "note": "game scale: 5 great city, 4 capital, 3 other"
+      }
+    }
+  }
+]

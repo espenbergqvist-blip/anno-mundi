@@ -1,0 +1,15 @@
+[
+  {
+    "id": "mediterranean",
+    "name": "Mediterranean Sea",
+    "boxes": [[30, 46, -5.6, 36.5]],
+    "exclude": [[40.5, 47, 26.5, 42]],
+    "mustHaveNoOpenOcean": true
+  },
+  { "id": "black_sea", "name": "Black Sea", "boxes": [[40.5, 47, 27, 42]], "exclude": [], "mustHaveNoOpenOcean": true },
+  { "id": "red_sea", "name": "Red Sea", "boxes": [[12.5, 30, 32, 44]], "exclude": [], "mustHaveNoOpenOcean": true },
+  { "id": "persian_gulf", "name": "Persian Gulf", "boxes": [[23.5, 30.5, 47.5, 57]], "exclude": [], "mustHaveNoOpenOcean": true },
+  { "id": "baltic", "name": "Baltic Sea", "boxes": [[53, 66, 9.5, 30.5]], "exclude": [], "mustHaveNoOpenOcean": true },
+  { "id": "south_china_sea", "name": "South China Sea", "boxes": [[3, 23, 105, 121]], "exclude": [], "mustHaveNoOpenOcean": false },
+  { "id": "bay_of_bengal", "name": "Bay of Bengal", "boxes": [[5, 22, 80, 95]], "exclude": [], "mustHaveNoOpenOcean": false }
+]

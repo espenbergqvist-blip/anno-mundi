@@ -1,0 +1,48 @@
+{
+  "calendar.startYear": { "value": 1000, "why": "Campaign starts in 1000 CE (brief §1–2)." },
+  "calendar.endYear": { "value": 1500, "why": "Campaign ends in 1500 CE (brief §1–2)." },
+  "map.landCoveragePct": {
+    "value": 35,
+    "why": "Island rule 1: a tile is land at 35% or more land coverage (brief §4)."
+  },
+  "map.openOceanKm": {
+    "value": 400,
+    "why": "Spike showed 400 km keeps every enclosed sea crossable without deep-water ships (brief §4)."
+  },
+  "map.rowWidthFloorPct": {
+    "value": 25,
+    "why": "Floor for the east–west tile-width table so polar rows stay usable (brief §4)."
+  },
+  "map.settlementMinSpacingTiles": {
+    "value": 2,
+    "why": "Settlements must be at least 2 tiles apart, Chebyshev with wrap (brief §7.2)."
+  },
+  "map.mountainsMinReliefM": {
+    "value": 900,
+    "why": "Tile elevation range (max − min) that makes a tile mountains; tuned by eye on the bake."
+  },
+  "map.hillsMinReliefM": {
+    "value": 450,
+    "why": "Tile elevation range that makes a tile hills; tuned by eye on the bake."
+  },
+  "map.plateauMountainsMinM": {
+    "value": 3500,
+    "why": "Mean elevation above which a tile counts as mountains even if flat (Tibetan and Andean plateaus)."
+  },
+  "map.impassableMinM": {
+    "value": 5300,
+    "why": "Mean elevation above which mountains become impassable high mountains. 5000 sealed off most of the inhabited Tibetan plateau; 5300 keeps only the highest Changtang and crests."
+  },
+  "map.impassableMinReliefM": {
+    "value": 3000,
+    "why": "Very rugged tiles above 4000 m mean are impassable too (Himalayan and Karakoram crests)."
+  },
+  "map.shallowSeaMinM": {
+    "value": -1500,
+    "why": "Water shallower than this mean depth is drawn as shallow sea; colour only, movement uses distance."
+  },
+  "map.riverMaxScalerank": {
+    "value": 6,
+    "why": "Natural Earth rivers with scalerank up to this value are baked as river edges."
+  }
+}

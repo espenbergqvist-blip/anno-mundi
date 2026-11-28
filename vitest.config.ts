@@ -1,0 +1,15 @@
+import { defineConfig } from 'vitest/config';
+
+export default defineConfig({
+  test: {
+    include: ['packages/*/src/**/*.test.ts', 'tests/sim/**/*.test.ts', 'tools/**/*.test.ts'],
+    environment: 'node',
+    coverage: {
+      provider: 'v8',
+      include: ['packages/sim/src/**/*.ts'],
+      exclude: ['**/*.test.ts', 'packages/sim/src/index.ts'],
+      thresholds: { lines: 80 },
+      reporter: ['text-summary', 'text'],
+    },
+  },
+});

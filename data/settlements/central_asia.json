@@ -1,0 +1,155 @@
+[
+  {
+    "id": "bukhara",
+    "name": "Bukhara",
+    "localNames": [
+      {
+        "lang": "fa",
+        "name": "Bukhārā",
+        "script": "Latn"
+      }
+    ],
+    "modernName": "Bukhara, Uzbekistan",
+    "lat": 39.77,
+    "lon": 64.42,
+    "regionName": "Transoxiana",
+    "type": "city",
+    "tier": 3,
+    "owner1000": "karakhanids",
+    "localPolityName": null,
+    "isPort": false,
+    "onRiver": true,
+    "isCapital": false,
+    "greatCity": false,
+    "foundedYear": null,
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "model knowledge — needs verification. Taken by the Kara-Khanids in 999."
+    },
+    "fieldProvenance": {
+      "owner1000": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification"
+      },
+      "foundedYear": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification; ancient or unknown foundation, null used"
+      },
+      "localNames": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification"
+      },
+      "tier": {
+        "status": "invented",
+        "sourceIds": [],
+        "note": "game scale: 5 great city, 4 capital, 3 other"
+      }
+    }
+  },
+  {
+    "id": "ghazni",
+    "name": "Ghazni",
+    "localNames": [
+      {
+        "lang": "fa",
+        "name": "Ghaznīn",
+        "script": "Latn"
+      }
+    ],
+    "modernName": "Ghazni, Afghanistan",
+    "lat": 33.55,
+    "lon": 68.42,
+    "regionName": "Zabulistan",
+    "type": "city",
+    "tier": 4,
+    "owner1000": "ghaznavids",
+    "localPolityName": null,
+    "isPort": false,
+    "onRiver": false,
+    "isCapital": true,
+    "greatCity": false,
+    "foundedYear": null,
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "model knowledge — needs verification."
+    },
+    "fieldProvenance": {
+      "owner1000": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification"
+      },
+      "foundedYear": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification; ancient or unknown foundation, null used"
+      },
+      "localNames": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification"
+      },
+      "tier": {
+        "status": "invented",
+        "sourceIds": [],
+        "note": "game scale: 5 great city, 4 capital, 3 other"
+      }
+    }
+  },
+  {
+    "id": "kashgar",
+    "name": "Kashgar",
+    "localNames": [
+      {
+        "lang": "xqa",
+        "name": "Qašγar",
+        "script": "Latn"
+      }
+    ],
+    "modernName": "Kashi, China",
+    "lat": 39.47,
+    "lon": 75.99,
+    "regionName": "Tarim west",
+    "type": "city",
+    "tier": 4,
+    "owner1000": "karakhanids",
+    "localPolityName": null,
+    "isPort": false,
+    "onRiver": false,
+    "isCapital": true,
+    "greatCity": false,
+    "foundedYear": null,
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "model knowledge — needs verification. [U] Kara-Khanid seats included Kashgar and Balasagun."
+    },
+    "fieldProvenance": {
+      "owner1000": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification. [U] see note"
+      },
+      "foundedYear": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification; ancient or unknown foundation, null used"
+      },
+      "localNames": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification"
+      },
+      "tier": {
+        "status": "invented",
+        "sourceIds": [],
+        "note": "game scale: 5 great city, 4 capital, 3 other"
+      }
+    }
+  }
+]

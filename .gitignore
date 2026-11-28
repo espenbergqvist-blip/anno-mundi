@@ -1,0 +1,9 @@
+node_modules/
+dist/
+coverage/
+tools/.cache/
+test-results/
+playwright-report/
+*.tsbuildinfo
+.DS_Store
+.vite/

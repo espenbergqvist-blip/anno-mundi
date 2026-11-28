@@ -1,0 +1,104 @@
+[
+  {
+    "id": "yasodharapura",
+    "name": "Yaśodharapura",
+    "localNames": [
+      {
+        "lang": "km",
+        "name": "Yaśodharapura",
+        "script": "Latn"
+      }
+    ],
+    "modernName": "Angkor, Cambodia",
+    "lat": 13.41,
+    "lon": 103.87,
+    "regionName": "Angkor plain",
+    "type": "city",
+    "tier": 5,
+    "owner1000": "khmer",
+    "localPolityName": null,
+    "isPort": false,
+    "onRiver": false,
+    "isCapital": true,
+    "greatCity": true,
+    "foundedYear": null,
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "model knowledge — needs verification. Hindu and Buddhist practice; Jayavarman V d. about 1001."
+    },
+    "fieldProvenance": {
+      "owner1000": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification"
+      },
+      "foundedYear": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification; ancient or unknown foundation, null used"
+      },
+      "localNames": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification"
+      },
+      "tier": {
+        "status": "invented",
+        "sourceIds": [],
+        "note": "game scale: 5 great city, 4 capital, 3 other"
+      }
+    }
+  },
+  {
+    "id": "palembang",
+    "name": "Palembang",
+    "localNames": [
+      {
+        "lang": "ms",
+        "name": "Palembang",
+        "script": "Latn"
+      }
+    ],
+    "modernName": "Palembang, Indonesia",
+    "lat": -2.99,
+    "lon": 104.76,
+    "regionName": "Musi river",
+    "type": "city",
+    "tier": 4,
+    "owner1000": "srivijaya",
+    "localPolityName": null,
+    "isPort": true,
+    "onRiver": true,
+    "isCapital": true,
+    "greatCity": false,
+    "foundedYear": null,
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "model knowledge — needs verification. [U] Centre of Srivijaya may have shifted to Jambi."
+    },
+    "fieldProvenance": {
+      "owner1000": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification. [U] see note"
+      },
+      "foundedYear": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification; ancient or unknown foundation, null used"
+      },
+      "localNames": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification"
+      },
+      "tier": {
+        "status": "invented",
+        "sourceIds": [],
+        "note": "game scale: 5 great city, 4 capital, 3 other"
+      }
+    }
+  }
+]

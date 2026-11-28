@@ -1,0 +1,745 @@
+[
+  {
+    "id": "armenia",
+    "name": "Bagratid Kingdom of Armenia",
+    "endonyms": [
+      {
+        "lang": "hy",
+        "name": "Bagratunyacʻ tʻagavorutʻyun",
+        "script": "Latn"
+      }
+    ],
+    "tier": "ai_major",
+    "capital": "ani",
+    "color": "#c46a3a",
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "model knowledge — needs verification; [U] romanisation needs checking"
+    }
+  },
+  {
+    "id": "bulgaria",
+    "name": "Bulgarian Tsardom",
+    "endonyms": [
+      {
+        "lang": "cu",
+        "name": "Blŭgarĭsko tsěsarĭstvo",
+        "script": "Latn"
+      }
+    ],
+    "tier": "playable",
+    "capital": "ohrid",
+    "color": "#5c7d3a",
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "model knowledge — needs verification; [U] period form and romanisation need checking"
+    }
+  },
+  {
+    "id": "buyids",
+    "name": "Buyid Emirates",
+    "endonyms": [
+      {
+        "lang": "fa",
+        "name": "Āl-e Būya",
+        "script": "Latn"
+      }
+    ],
+    "tier": "playable",
+    "capital": "baghdad",
+    "color": "#4a6fa8",
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "model knowledge — needs verification"
+    }
+  },
+  {
+    "id": "byzantium",
+    "name": "Byzantine Empire",
+    "endonyms": [
+      {
+        "lang": "grc",
+        "name": "Basileía tôn Rhōmaíōn",
+        "script": "Latn"
+      }
+    ],
+    "tier": "playable",
+    "capital": "constantinople",
+    "color": "#7b3f8f",
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "model knowledge — needs verification"
+    }
+  },
+  {
+    "id": "cahokia",
+    "name": "Early Cahokia",
+    "endonyms": [],
+    "tier": "ai_major",
+    "capital": "cahokia",
+    "color": "#7a5a3a",
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "model knowledge — needs verification; [U] no endonym is known for the Cahokia polity"
+    }
+  },
+  {
+    "id": "chaco",
+    "name": "Chaco network",
+    "endonyms": [],
+    "tier": "ai_major",
+    "capital": "chaco",
+    "color": "#c87a5a",
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "model knowledge — needs verification; [U] no endonym is known; represented as a regional network, not a state"
+    }
+  },
+  {
+    "id": "chichen",
+    "name": "Chichen Itza",
+    "endonyms": [
+      {
+        "lang": "yua",
+        "name": "Chichʼen Itzaʼ",
+        "script": "Latn"
+      }
+    ],
+    "tier": "playable",
+    "capital": "chichenitza",
+    "color": "#3a8a5a",
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "model knowledge — needs verification"
+    }
+  },
+  {
+    "id": "chola",
+    "name": "Chola Empire",
+    "endonyms": [
+      {
+        "lang": "ta",
+        "name": "Cōḻar",
+        "script": "Latn"
+      }
+    ],
+    "tier": "playable",
+    "capital": "thanjavur",
+    "color": "#c23b3b",
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "model knowledge — needs verification"
+    }
+  },
+  {
+    "id": "cordoba",
+    "name": "Umayyad Caliphate of Córdoba",
+    "endonyms": [
+      {
+        "lang": "ar",
+        "name": "al-Khilāfa al-Umawiyya fī al-Andalus",
+        "script": "Latn"
+      }
+    ],
+    "tier": "playable",
+    "capital": "cordoba",
+    "color": "#3b8f5a",
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "model knowledge — needs verification"
+    }
+  },
+  {
+    "id": "daicoviet",
+    "name": "Đại Cồ Việt",
+    "endonyms": [
+      {
+        "lang": "vi",
+        "name": "Đại Cồ Việt",
+        "script": "Latn"
+      }
+    ],
+    "tier": "playable",
+    "capital": "hoalu",
+    "color": "#c8a03a",
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "model knowledge — needs verification"
+    }
+  },
+  {
+    "id": "denmark",
+    "name": "Kingdom of Denmark",
+    "endonyms": [
+      {
+        "lang": "non",
+        "name": "Danmǫrk",
+        "script": "Latn"
+      }
+    ],
+    "tier": "playable",
+    "capital": "hedeby",
+    "color": "#c95e7a",
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "model knowledge — needs verification"
+    }
+  },
+  {
+    "id": "england",
+    "name": "Kingdom of England",
+    "endonyms": [
+      {
+        "lang": "ang",
+        "name": "Englaland",
+        "script": "Latn"
+      }
+    ],
+    "tier": "playable",
+    "capital": "winchester",
+    "color": "#c0473b",
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "model knowledge — needs verification"
+    }
+  },
+  {
+    "id": "fatimids",
+    "name": "Fatimid Caliphate",
+    "endonyms": [
+      {
+        "lang": "ar",
+        "name": "al-Khilāfa al-Fāṭimiyya",
+        "script": "Latn"
+      }
+    ],
+    "tier": "playable",
+    "capital": "cairo",
+    "color": "#2e8f4f",
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "model knowledge — needs verification"
+    }
+  },
+  {
+    "id": "france",
+    "name": "Kingdom of France",
+    "endonyms": [
+      {
+        "lang": "la",
+        "name": "Regnum Francorum",
+        "script": "Latn"
+      }
+    ],
+    "tier": "playable",
+    "capital": "paris",
+    "color": "#3c5fb8",
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "model knowledge — needs verification"
+    }
+  },
+  {
+    "id": "gao",
+    "name": "Kingdom of Gao",
+    "endonyms": [
+      {
+        "lang": "son",
+        "name": "Kawkaw",
+        "script": "Latn"
+      }
+    ],
+    "tier": "ai_major",
+    "capital": "gao",
+    "color": "#8a7a3a",
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "model knowledge — needs verification; [U] Kawkaw is the form in Arabic sources"
+    }
+  },
+  {
+    "id": "ghana",
+    "name": "Ghana Empire",
+    "endonyms": [
+      {
+        "lang": "snk",
+        "name": "Wagadu",
+        "script": "Latn"
+      }
+    ],
+    "tier": "playable",
+    "capital": "koumbisaleh",
+    "color": "#c89a3a",
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "model knowledge — needs verification"
+    }
+  },
+  {
+    "id": "ghaznavids",
+    "name": "Ghaznavid Empire",
+    "endonyms": [
+      {
+        "lang": "fa",
+        "name": "Ghaznaviyān",
+        "script": "Latn"
+      }
+    ],
+    "tier": "playable",
+    "capital": "ghazni",
+    "color": "#8f6a2e",
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "model knowledge — needs verification"
+    }
+  },
+  {
+    "id": "goryeo",
+    "name": "Goryeo",
+    "endonyms": [
+      {
+        "lang": "ko",
+        "name": "Goryeo",
+        "script": "Latn"
+      },
+      {
+        "lang": "ko",
+        "name": "고려",
+        "script": "Hang"
+      }
+    ],
+    "tier": "playable",
+    "capital": "kaegyong",
+    "color": "#5a8fc8",
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "model knowledge — needs verification"
+    }
+  },
+  {
+    "id": "hre",
+    "name": "Holy Roman Empire",
+    "endonyms": [
+      {
+        "lang": "la",
+        "name": "Imperium Romanum",
+        "script": "Latn"
+      }
+    ],
+    "tier": "playable",
+    "capital": "aachen",
+    "color": "#d9a03a",
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "model knowledge — needs verification; [U] \"Holy\" (sacrum) is added to the title only in the 12th century; the English name is used for recognition"
+    }
+  },
+  {
+    "id": "japan",
+    "name": "Japan (Heian court)",
+    "endonyms": [
+      {
+        "lang": "ja",
+        "name": "Nihon",
+        "script": "Latn"
+      },
+      {
+        "lang": "ja",
+        "name": "日本",
+        "script": "Jpan"
+      }
+    ],
+    "tier": "playable",
+    "capital": "heiankyo",
+    "color": "#d4553a",
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "model knowledge — needs verification"
+    }
+  },
+  {
+    "id": "kalbids",
+    "name": "Kalbid Emirate of Sicily",
+    "endonyms": [
+      {
+        "lang": "ar",
+        "name": "Banū Kalb fī Ṣiqilliya",
+        "script": "Latn"
+      }
+    ],
+    "tier": "ai_major",
+    "capital": "palermo",
+    "color": "#2f8f86",
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "model knowledge — needs verification; [U] descriptive form"
+    }
+  },
+  {
+    "id": "karakhanids",
+    "name": "Kara-Khanid Khanate",
+    "endonyms": [
+      {
+        "lang": "fa",
+        "name": "Āl-e Afrāsiyāb",
+        "script": "Latn"
+      }
+    ],
+    "tier": "playable",
+    "capital": "kashgar",
+    "color": "#4aa3a3",
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "model knowledge — needs verification; [U] the name used in Persian and Arabic sources; the dynasty's own Turkic name is debated"
+    }
+  },
+  {
+    "id": "khmer",
+    "name": "Khmer Empire",
+    "endonyms": [
+      {
+        "lang": "sa",
+        "name": "Kambujadeśa",
+        "script": "Latn"
+      }
+    ],
+    "tier": "playable",
+    "capital": "yasodharapura",
+    "color": "#b8873a",
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "model knowledge — needs verification"
+    }
+  },
+  {
+    "id": "leon",
+    "name": "Kingdom of León",
+    "endonyms": [
+      {
+        "lang": "la",
+        "name": "Regnum Legionense",
+        "script": "Latn"
+      }
+    ],
+    "tier": "playable",
+    "capital": "leon",
+    "color": "#8a5a9e",
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "model knowledge — needs verification"
+    }
+  },
+  {
+    "id": "liao",
+    "name": "Liao dynasty",
+    "endonyms": [
+      {
+        "lang": "zh",
+        "name": "遼",
+        "script": "Hani"
+      },
+      {
+        "lang": "zh",
+        "name": "Liáo",
+        "script": "Latn"
+      }
+    ],
+    "tier": "playable",
+    "capital": "shangjing",
+    "color": "#3a6a9e",
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "model knowledge — needs verification"
+    }
+  },
+  {
+    "id": "maghrawa",
+    "name": "Maghrawa",
+    "endonyms": [
+      {
+        "lang": "ber",
+        "name": "Imeghrawen",
+        "script": "Latn"
+      }
+    ],
+    "tier": "ai_major",
+    "capital": "fez",
+    "color": "#9c7a4a",
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "model knowledge — needs verification; [U] Berber form needs checking"
+    }
+  },
+  {
+    "id": "makuria",
+    "name": "Makuria",
+    "endonyms": [
+      {
+        "lang": "onw",
+        "name": "Dotawo",
+        "script": "Latn"
+      }
+    ],
+    "tier": "playable",
+    "capital": "olddongola",
+    "color": "#5a6ab8",
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "model knowledge — needs verification; [U] Dotawo is attested mainly later"
+    }
+  },
+  {
+    "id": "multan",
+    "name": "Ismaili Emirate of Multan",
+    "endonyms": [
+      {
+        "lang": "ar",
+        "name": "Imārat Multān",
+        "script": "Latn"
+      }
+    ],
+    "tier": "ai_major",
+    "capital": "multan",
+    "color": "#3a7f6a",
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "model knowledge — needs verification; [U] descriptive form"
+    }
+  },
+  {
+    "id": "papacy",
+    "name": "Papal States",
+    "endonyms": [
+      {
+        "lang": "la",
+        "name": "Patrimonium Sancti Petri",
+        "script": "Latn"
+      }
+    ],
+    "tier": "religious_authority",
+    "capital": "rome",
+    "color": "#e3c35a",
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "model knowledge — needs verification"
+    }
+  },
+  {
+    "id": "poland",
+    "name": "Duchy of Poland",
+    "endonyms": [
+      {
+        "lang": "la",
+        "name": "Polonia",
+        "script": "Latn"
+      }
+    ],
+    "tier": "ai_major",
+    "capital": "gniezno",
+    "color": "#d46a6a",
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "model knowledge — needs verification"
+    }
+  },
+  {
+    "id": "pratiharas",
+    "name": "Gurjara-Pratiharas",
+    "endonyms": [
+      {
+        "lang": "sa",
+        "name": "Gurjara-Pratīhāra",
+        "script": "Latn"
+      }
+    ],
+    "tier": "ai_major",
+    "capital": "kannauj",
+    "color": "#b87a3a",
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "model knowledge — needs verification"
+    }
+  },
+  {
+    "id": "rus",
+    "name": "Kievan Rus'",
+    "endonyms": [
+      {
+        "lang": "orv",
+        "name": "Rusĭ",
+        "script": "Latn"
+      }
+    ],
+    "tier": "playable",
+    "capital": "kyiv",
+    "color": "#a85a2e",
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "model knowledge — needs verification"
+    }
+  },
+  {
+    "id": "song",
+    "name": "Song dynasty",
+    "endonyms": [
+      {
+        "lang": "zh",
+        "name": "宋",
+        "script": "Hani"
+      },
+      {
+        "lang": "zh",
+        "name": "Sòng",
+        "script": "Latn"
+      }
+    ],
+    "tier": "playable",
+    "capital": "kaifeng",
+    "color": "#c8423a",
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "model knowledge — needs verification"
+    }
+  },
+  {
+    "id": "srivijaya",
+    "name": "Srivijaya",
+    "endonyms": [
+      {
+        "lang": "omy",
+        "name": "Śrīvijaya",
+        "script": "Latn"
+      }
+    ],
+    "tier": "playable",
+    "capital": "palembang",
+    "color": "#c86a8a",
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "model knowledge — needs verification"
+    }
+  },
+  {
+    "id": "tiwanaku",
+    "name": "Tiwanaku",
+    "endonyms": [],
+    "tier": "playable",
+    "capital": "tiwanaku",
+    "color": "#9e5a8a",
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "model knowledge — needs verification; [U] the polity's own name is not known; \"Taypiqala\" is a later tradition"
+    }
+  },
+  {
+    "id": "toltec",
+    "name": "Toltec polity of Tollan",
+    "endonyms": [
+      {
+        "lang": "nah",
+        "name": "Tōllān",
+        "script": "Latn"
+      }
+    ],
+    "tier": "playable",
+    "capital": "tollan",
+    "color": "#a85a3a",
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "model knowledge — needs verification"
+    }
+  },
+  {
+    "id": "tonga",
+    "name": "Tuʻi Tonga",
+    "endonyms": [
+      {
+        "lang": "to",
+        "name": "Tuʻi Tonga",
+        "script": "Latn"
+      }
+    ],
+    "tier": "ai_major",
+    "capital": "tongatapu",
+    "color": "#3a8ab8",
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "model knowledge — needs verification"
+    }
+  },
+  {
+    "id": "venice",
+    "name": "Venice",
+    "endonyms": [
+      {
+        "lang": "vec",
+        "name": "Venèsia",
+        "script": "Latn"
+      }
+    ],
+    "tier": "playable",
+    "capital": "venice",
+    "color": "#b8323a",
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "model knowledge — needs verification; In 1000 Venice was a duchy under the doge Pietro II Orseolo; the \"Republic\" label is later usage"
+    }
+  },
+  {
+    "id": "zirids",
+    "name": "Zirids of Ifriqiya",
+    "endonyms": [
+      {
+        "lang": "ar",
+        "name": "Banū Zīrī",
+        "script": "Latn"
+      }
+    ],
+    "tier": "playable",
+    "capital": "kairouan",
+    "color": "#6aa35a",
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "model knowledge — needs verification"
+    }
+  }
+]

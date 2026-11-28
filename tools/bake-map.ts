@@ -1,0 +1,548 @@
+/**
+ * npm run bake-map — turns open geodata into data/map/tiles.bin.gz,
+ * tiles.meta.json and a bake report. Run once after changing settlements,
+ * overrides or map balance numbers. Needs the source files in tools/.cache
+ * (downloaded automatically on first run, about 550 MB).
+ */
+import { createHash } from 'node:crypto';
+import { existsSync, mkdirSync, readFileSync, statSync, writeFileSync } from 'node:fs';
+import { join } from 'node:path';
+import { gzipSync, unzipSync } from 'fflate';
+import { fromArrayBuffer, fromFile } from 'geotiff';
+import {
+  FLAG,
+  MAP_COLS,
+  MAP_ROWS,
+  MAP_TILES,
+  TERRAIN_ID,
+  TERRAIN_KEYS,
+  encodeMap,
+  tileIndex,
+  wrapCol,
+  type MapLayers,
+  type MapMeta,
+  type TerrainKey,
+} from '@anno/sim';
+import {
+  KdTree,
+  SCOLS,
+  SS,
+  chordToKm,
+  rasterise,
+  rowWidthTable,
+  tileCentre,
+  tileCounts,
+  tileOf,
+  unitVector,
+  type Feature,
+} from './lib/geo.ts';
+import { DATA, ROOT, bal, loadData } from './lib/loadData.ts';
+import { runMapChecks } from './lib/mapChecks.ts';
+
+const CACHE = join(ROOT, 'tools', '.cache');
+const NE = 'https://raw.githubusercontent.com/nvkelso/natural-earth-vector/master/geojson/';
+const SOURCES = [
+  {
+    name: 'Natural Earth 1:10m land',
+    file: 'ne_10m_land.geojson',
+    url: NE + 'ne_10m_land.geojson',
+  },
+  {
+    name: 'Natural Earth 1:10m minor islands',
+    file: 'ne_10m_minor_islands.geojson',
+    url: NE + 'ne_10m_minor_islands.geojson',
+  },
+  {
+    name: 'Natural Earth 1:50m lakes',
+    file: 'ne_50m_lakes.geojson',
+    url: NE + 'ne_50m_lakes.geojson',
+  },
+  {
+    name: 'Natural Earth 1:50m rivers',
+    file: 'ne_50m_rivers_lake_centerlines.geojson',
+    url: NE + 'ne_50m_rivers_lake_centerlines.geojson',
+  },
+  {
+    name: 'Natural Earth 1:50m glaciated areas',
+    file: 'ne_50m_glaciated_areas.geojson',
+    url: NE + 'ne_50m_glaciated_areas.geojson',
+  },
+  {
+    name: 'Natural Earth 1:10m geography regions',
+    file: 'ne_10m_geography_regions_polys.geojson',
+    url: NE + 'ne_10m_geography_regions_polys.geojson',
+  },
+  {
+    name: 'NOAA ETOPO 2022 60 arc-second surface elevation',
+    file: 'ETOPO_2022_v1_60s_N90W180_surface.tif',
+    url: 'https://www.ngdc.noaa.gov/mgg/global/relief/ETOPO2022/data/60s/60s_surface_elev_gtif/ETOPO_2022_v1_60s_N90W180_surface.tif',
+  },
+  {
+    name: 'Beck et al. 2018 Köppen-Geiger V1 (CC BY 4.0)',
+    file: 'Beck_KG_V1.zip',
+    url: 'https://ndownloader.figshare.com/files/12407516',
+  },
+] as const;
+
+const log = (msg: string) => console.log(`[bake] ${msg}`);
+
+async function ensureSources(): Promise<void> {
+  mkdirSync(CACHE, { recursive: true });
+  for (const s of SOURCES) {
+    const path = join(CACHE, s.file);
+    if (existsSync(path)) continue;
+    log(`downloading ${s.name}…`);
+    const res = await fetch(s.url);
+    if (!res.ok) throw new Error(`download failed for ${s.url}: ${res.status}`);
+    writeFileSync(path, new Uint8Array(await res.arrayBuffer()));
+  }
+}
+
+function features(
+  file: string,
+  keep: (p: Record<string, unknown>) => boolean = () => true,
+): Feature[] {
+  const fc = JSON.parse(readFileSync(join(CACHE, file), 'utf8')) as { features: Feature[] };
+  return fc.features.filter((f) => keep(f.properties ?? {}));
+}
+
+/** 8-neighbour iteration with east–west wrap; rows clamp at the map edge. */
+function forNeighbours(i: number, fn: (j: number) => void): void {
+  const col = i % MAP_COLS;
+  const row = Math.floor(i / MAP_COLS);
+  for (let dr = -1; dr <= 1; dr++) {
+    const r = row + dr;
+    if (r < 0 || r >= MAP_ROWS) continue;
+    for (let dc = -1; dc <= 1; dc++) {
+      if (dr === 0 && dc === 0) continue;
+      fn(tileIndex(wrapCol(col + dc), r));
+    }
+  }
+}
+
+// Köppen-Geiger class (1..30) → base terrain for flat, temperate-relief land.
+const KOPPEN_CODES = [
+  '',
+  'Af',
+  'Am',
+  'Aw',
+  'BWh',
+  'BWk',
+  'BSh',
+  'BSk',
+  'Csa',
+  'Csb',
+  'Csc',
+  'Cwa',
+  'Cwb',
+  'Cwc',
+  'Cfa',
+  'Cfb',
+  'Cfc',
+  'Dsa',
+  'Dsb',
+  'Dsc',
+  'Dsd',
+  'Dwa',
+  'Dwb',
+  'Dwc',
+  'Dwd',
+  'Dfa',
+  'Dfb',
+  'Dfc',
+  'Dfd',
+  'ET',
+  'EF',
+];
+function climateTerrain(k: number): TerrainKey {
+  const code = KOPPEN_CODES[k] ?? '';
+  if (code === 'Af' || code === 'Am') return 'jungle';
+  if (code === 'Aw') return 'grassland';
+  if (code.startsWith('BW')) return 'desert';
+  if (code.startsWith('BS')) return 'steppe';
+  if (code === 'Cwb' || code === 'Cwc') return 'grassland';
+  if (code.startsWith('C')) return code === 'Cfc' ? 'forest' : 'plains';
+  if (code.startsWith('Ds')) return 'steppe';
+  if (code === 'Dfa' || code === 'Dwa') return 'plains';
+  if (code === 'Dwb') return 'grassland';
+  if (code.startsWith('D')) return 'forest';
+  if (code === 'ET') return 'tundra';
+  if (code === 'EF') return 'ice';
+  return 'plains';
+}
+
+async function main(): Promise<void> {
+  const started = Date.now();
+  const data = loadData();
+  const B = (k: string) => bal(data.balance, k);
+  await ensureSources();
+
+  // ---- 1. Rasterise vectors at 0.05° ----
+  log('rasterising land, islands, lakes, glaciers and wetlands at 0.05°…');
+  const landMask = rasterise(features('ne_10m_land.geojson'));
+  rasterise(features('ne_10m_minor_islands.geojson'), landMask);
+  const lakeMask = rasterise(features('ne_50m_lakes.geojson'));
+  for (let i = 0; i < landMask.length; i++) if (lakeMask[i]) landMask[i] = 0;
+  const landCount = tileCounts(landMask);
+  const lakeCount = tileCounts(lakeMask);
+  const iceCount = tileCounts(rasterise(features('ne_50m_glaciated_areas.geojson')));
+  const wetCount = tileCounts(
+    rasterise(
+      features('ne_10m_geography_regions_polys.geojson', (p) => p['FEATURECLA'] === 'Wetlands'),
+    ),
+  );
+
+  // ---- 2. Land classification and the island rule (brief §4) ----
+  const minCov = B('map.landCoveragePct');
+  const base = new Uint8Array(MAP_TILES);
+  for (let i = 0; i < MAP_TILES; i++) base[i] = landCount[i]! >= minCov ? 1 : 0;
+  const land = base.slice();
+  const flags = new Uint8Array(MAP_TILES);
+  const islandTiles: number[] = [];
+  for (let i = 0; i < MAP_TILES; i++) {
+    if (base[i] || landCount[i] === 0) continue;
+    let neighbour = false;
+    forNeighbours(i, (j) => {
+      if (base[j]) neighbour = true;
+    });
+    if (!neighbour) {
+      land[i] = 1;
+      flags[i]! |= FLAG.islandRule;
+      islandTiles.push(i);
+    }
+  }
+  const settlementTiles = new Map<number, string>();
+  for (const s of data.settlements) {
+    const { col, row } = tileOf(s.lat, s.lon);
+    settlementTiles.set(tileIndex(col, row), s.id);
+  }
+  const forced: { tile: number; why: string }[] = [];
+  for (const o of data.regionOverrides) {
+    const i = tileIndex(o.tile[0], o.tile[1]);
+    if (o.force === 'water' && settlementTiles.has(i)) {
+      throw new Error(`override forces settlement ${settlementTiles.get(i)} tile to water`);
+    }
+    if ((o.force === 'land') !== Boolean(land[i])) {
+      land[i] = o.force === 'land' ? 1 : 0;
+      if (o.force === 'land') {
+        flags[i]! |= FLAG.forcedLand;
+        forced.push({ tile: i, why: `override: ${o.why}` });
+      }
+    }
+  }
+  for (const [i, id] of [...settlementTiles].sort((a, b) => a[0] - b[0])) {
+    if (!land[i]) {
+      land[i] = 1;
+      flags[i]! |= FLAG.forcedLand;
+      forced.push({ tile: i, why: `settlement ${id}` });
+    }
+  }
+
+  // ---- 3. Elevation statistics from ETOPO (land cells only for land tiles) ----
+  log('reading ETOPO 2022 elevation…');
+  const etopo = await (
+    await fromFile(join(CACHE, 'ETOPO_2022_v1_60s_N90W180_surface.tif'))
+  ).getImage();
+  const meanElev = new Int32Array(MAP_TILES);
+  const relief = new Int32Array(MAP_TILES);
+  const CELLS = 30; // 1' cells per tile edge
+  const ROW_OFFSET = (90 - 72) * 60;
+  const vals: number[] = [];
+  const allVals: number[] = [];
+  for (let row = 0; row < MAP_ROWS; row++) {
+    const y0 = ROW_OFFSET + row * CELLS;
+    const band = (
+      await etopo.readRasters({ window: [0, y0, 21600, y0 + CELLS] })
+    )[0] as Float32Array;
+    for (let col = 0; col < MAP_COLS; col++) {
+      const i = tileIndex(col, row);
+      vals.length = 0;
+      allVals.length = 0;
+      for (let dy = 0; dy < CELLS; dy++) {
+        const sy = row * SS + Math.floor(dy / 3);
+        for (let dx = 0; dx < CELLS; dx++) {
+          const v = band[dy * 21600 + col * CELLS + dx]!;
+          allVals.push(v);
+          if (landMask[sy * SCOLS + col * SS + Math.floor(dx / 3)]) vals.push(v);
+        }
+      }
+      const use = land[i] && vals.length > 0 ? vals : allVals;
+      use.sort((a, b) => a - b);
+      meanElev[i] = Math.round(use.reduce((a, b) => a + b, 0) / use.length);
+      const p = (q: number) => use[Math.min(use.length - 1, Math.floor(q * use.length))]!;
+      relief[i] = Math.round(p(0.95) - p(0.05));
+    }
+  }
+
+  // ---- 4. Climate (Köppen-Geiger, majority of 6×6 cells, nearest class on coasts) ----
+  log('reading Köppen-Geiger climate…');
+  const zipped = unzipSync(readFileSync(join(CACHE, 'Beck_KG_V1.zip')), {
+    filter: (f) => f.name === 'Beck_KG_V1_present_0p083.tif',
+  });
+  const kgBytes = zipped['Beck_KG_V1_present_0p083.tif']!;
+  const kgImage = await (
+    await fromArrayBuffer(
+      kgBytes.buffer.slice(
+        kgBytes.byteOffset,
+        kgBytes.byteOffset + kgBytes.byteLength,
+      ) as ArrayBuffer,
+    )
+  ).getImage();
+  const kg = (await kgImage.readRasters())[0] as Uint8Array;
+  const KW = 4320;
+  const kgAt = (x: number, y: number) => kg[y * KW + (((x % KW) + KW) % KW)] ?? 0;
+  const climate = new Uint8Array(MAP_TILES);
+  for (let row = 0; row < MAP_ROWS; row++) {
+    for (let col = 0; col < MAP_COLS; col++) {
+      const i = tileIndex(col, row);
+      if (!land[i]) continue;
+      const tally = new Array<number>(31).fill(0);
+      const y0 = 216 + row * 6;
+      for (let radius = 0; radius <= 18 && tally.every((t) => t === 0); radius += 3) {
+        for (let y = y0 - radius; y < y0 + 6 + radius; y++) {
+          for (let x = col * 6 - radius; x < col * 6 + 6 + radius; x++) tally[kgAt(x, y)]!++;
+        }
+        tally[0] = 0;
+      }
+      let best = 0;
+      for (let k = 1; k <= 30; k++) if (tally[k]! > tally[best]!) best = k;
+      climate[i] = best;
+    }
+  }
+
+  // ---- 5. Terrain ----
+  const terrain = new Uint8Array(MAP_TILES);
+  const T = (k: TerrainKey) => TERRAIN_ID[k];
+  for (let i = 0; i < MAP_TILES; i++) {
+    if (land[i]) {
+      const m = meanElev[i]!;
+      const r = relief[i]!;
+      let t: TerrainKey;
+      if (iceCount[i]! >= 50 || climate[i] === 30) t = 'ice';
+      else if (m >= B('map.impassableMinM') || (m >= 4000 && r >= B('map.impassableMinReliefM')))
+        t = 'high_mountains';
+      else if (m >= B('map.plateauMountainsMinM') || r >= B('map.mountainsMinReliefM'))
+        t = 'mountains';
+      else if (wetCount[i]! >= 40) t = 'marsh';
+      else if (r >= B('map.hillsMinReliefM')) t = 'hills';
+      else t = climateTerrain(climate[i]!);
+      terrain[i] = T(t);
+      let coast = false;
+      forNeighbours(i, (j) => {
+        if (!land[j]) coast = true;
+      });
+      if (coast) flags[i]! |= FLAG.coastal;
+    } else {
+      const water = 100 - landCount[i]!;
+      let nearLand = false;
+      forNeighbours(i, (j) => {
+        if (land[j]) nearLand = true;
+      });
+      if (lakeCount[i]! * 2 >= water && lakeCount[i]! > 0) terrain[i] = T('lake');
+      else if (nearLand) terrain[i] = T('coastal_water');
+      else
+        terrain[i] = meanElev[i]! >= B('map.shallowSeaMinM') ? T('shallow_sea') : T('deep_ocean');
+    }
+  }
+
+  // ---- 6. Great-circle distance to land (k-d tree over unit vectors) ----
+  log('computing distance to land…');
+  const landPts: [number, number, number][] = [];
+  for (let i = 0; i < MAP_TILES; i++) {
+    if (land[i]) {
+      const { lat, lon } = tileCentre(i % MAP_COLS, Math.floor(i / MAP_COLS));
+      landPts.push(unitVector(lat, lon));
+    }
+  }
+  const tree = new KdTree(landPts);
+  const distLand = new Uint8Array(MAP_TILES);
+  for (let i = 0; i < MAP_TILES; i++) {
+    if (land[i]) continue;
+    const { lat, lon } = tileCentre(i % MAP_COLS, Math.floor(i / MAP_COLS));
+    distLand[i] = Math.min(
+      255,
+      Math.floor(chordToKm(tree.nearestChord(unitVector(lat, lon))) / 10),
+    );
+  }
+
+  // ---- 7. Rivers along tile edges (vertices snapped to tile corners) ----
+  log('tracing rivers along tile edges…');
+  const maxRank = B('map.riverMaxScalerank');
+  let riverEdges = 0;
+  const setEdge = (i: number, flag: number, other: number) => {
+    if (!land[i] && !land[other]) return;
+    if (!(flags[i]! & flag)) riverEdges++;
+    flags[i]! |= flag;
+  };
+  for (const f of features(
+    'ne_50m_rivers_lake_centerlines.geojson',
+    (p) => Number(p['scalerank'] ?? 99) <= maxRank,
+  )) {
+    const g = f.geometry;
+    if (!g) continue;
+    const lines =
+      g.type === 'LineString'
+        ? [g.coordinates as number[][]]
+        : g.type === 'MultiLineString'
+          ? (g.coordinates as number[][][])
+          : [];
+    for (const line of lines) {
+      let prev: [number, number] | null = null;
+      for (const p of line) {
+        const cur: [number, number] = [
+          Math.round((p[0]! + 180) / 0.5),
+          Math.round((72 - p[1]!) / 0.5),
+        ];
+        if (cur[1] < 1 || cur[1] > MAP_ROWS - 1) {
+          prev = null;
+          continue;
+        }
+        if (prev) {
+          let [ci, cj] = prev;
+          while (ci !== cur[0] || cj !== cur[1]) {
+            const di = cur[0] - ci;
+            const dj = cur[1] - cj;
+            if (Math.abs(di) >= Math.abs(dj)) {
+              const ni = ci + Math.sign(di);
+              // horizontal edge between tile rows cj-1 and cj, at tile column min(ci, ni)
+              const col = wrapCol(Math.min(ci, ni));
+              setEdge(tileIndex(col, cj - 1), FLAG.riverSouth, tileIndex(col, cj));
+              ci = ni;
+            } else {
+              const nj = cj + Math.sign(dj);
+              // vertical edge between tile columns ci-1 and ci, at tile row min(cj, nj)
+              const row = Math.min(cj, nj);
+              setEdge(tileIndex(wrapCol(ci - 1), row), FLAG.riverEast, tileIndex(wrapCol(ci), row));
+              cj = nj;
+            }
+          }
+        }
+        prev = cur;
+      }
+    }
+  }
+
+  // ---- 8. Write outputs ----
+  const layers: MapLayers = {
+    terrain,
+    climate,
+    flags,
+    distLand,
+    region: new Uint16Array(MAP_TILES),
+  };
+  const bin = encodeMap(layers);
+  const settlementsMeta: MapMeta['settlements'] = {};
+  for (const s of [...data.settlements].sort((a, b) => (a.id < b.id ? -1 : 1))) {
+    const { col, row } = tileOf(s.lat, s.lon);
+    settlementsMeta[s.id] = {
+      col,
+      row,
+      landForced: Boolean(flags[tileIndex(col, row)]! & FLAG.forcedLand),
+    };
+  }
+  const meta: MapMeta = {
+    format: 1,
+    cols: MAP_COLS,
+    rows: MAP_ROWS,
+    topLat: 72,
+    tileDeg: 0.5,
+    layers: ['terrain:u8', 'climate:u8', 'flags:u8', 'distLand:u8 (tens of km)', 'region:u16le'],
+    terrain: [...TERRAIN_KEYS],
+    climate: KOPPEN_CODES.map((c) => c || 'none'),
+    flags: { ...FLAG },
+    rowWidthPct: rowWidthTable(B('map.rowWidthFloorPct')),
+    settlements: settlementsMeta,
+    sources: SOURCES.map((s) => ({
+      name: s.name,
+      file: s.file,
+      bytes: statSync(join(CACHE, s.file)).size,
+    })),
+    bakedOn: new Date().toISOString().slice(0, 10),
+    sha: createHash('sha256').update(bin).digest('hex').slice(0, 16),
+  };
+  mkdirSync(join(DATA, 'map'), { recursive: true });
+  writeFileSync(join(DATA, 'map', 'tiles.bin.gz'), gzipSync(bin, { level: 9, mtime: 0 }));
+  writeFileSync(join(DATA, 'map', 'tiles.meta.json'), JSON.stringify(meta, null, 2) + '\n');
+
+  // ---- 9. Report ----
+  const { checks, seas } = runMapChecks(layers, meta, data);
+  const terrainCounts = Object.fromEntries(
+    TERRAIN_KEYS.map((k, id) => [k, terrain.filter((t) => t === id).length]),
+  );
+  const tileInfo = (i: number) => {
+    const col = i % MAP_COLS;
+    const row = Math.floor(i / MAP_COLS);
+    const c = tileCentre(col, row);
+    return { col, row, lat: c.lat, lon: c.lon };
+  };
+  const landTotal = land.reduce((a, b) => a + b, 0);
+  const report = {
+    bakedOn: meta.bakedOn,
+    sha: meta.sha,
+    landTiles: landTotal,
+    waterTiles: MAP_TILES - landTotal,
+    islandRuleTiles: islandTiles.length,
+    forcedLandTiles: forced.map((f) => ({ ...tileInfo(f.tile), why: f.why })),
+    settlementsOnIslandRuleTiles: data.settlements
+      .filter(
+        (s) =>
+          flags[tileIndex(tileOf(s.lat, s.lon).col, tileOf(s.lat, s.lon).row)]! & FLAG.islandRule,
+      )
+      .map((s) => s.id),
+    riverEdges,
+    terrainCounts,
+    seas,
+    checks,
+    islandRuleTileList: islandTiles.map(tileInfo),
+  };
+  writeFileSync(join(DATA, 'map', 'bake_report.json'), JSON.stringify(report, null, 2) + '\n');
+  const md = [
+    '# Map bake report',
+    '',
+    `Baked ${meta.bakedOn} · map sha \`${meta.sha}\` · generated by \`npm run bake-map\`; do not edit.`,
+    '',
+    '## Checks',
+    '',
+    '| Check | Result | Detail |',
+    '|---|---|---|',
+    ...checks.map((c) => `| ${c.id} | ${c.pass ? 'PASS' : '**FAIL**'} | ${c.detail} |`),
+    '',
+    '## Open ocean per named sea (≥ ' + B('map.openOceanKm') + ' km from land)',
+    '',
+    '| Sea | Water tiles | Open-ocean tiles | Must be zero |',
+    '|---|---|---|---|',
+    ...seas.map(
+      (s) =>
+        `| ${s.name} | ${s.waterTiles} | ${s.openOceanTiles} | ${s.mustHaveNoOpenOcean ? 'yes' : 'no'} |`,
+    ),
+    '',
+    '## Forced land tiles',
+    '',
+    `Island rule (isolated small islands): **${islandTiles.length} tiles** (full list in \`bake_report.json\`). Settlements on island-rule tiles: ${report.settlementsOnIslandRuleTiles.join(', ') || 'none'}.`,
+    '',
+    'Forced by a settlement or an override:',
+    '',
+    '| Tile (col, row) | Centre | Reason |',
+    '|---|---|---|',
+    ...report.forcedLandTiles.map(
+      (f) => `| ${f.col}, ${f.row} | ${f.lat.toFixed(2)}°, ${f.lon.toFixed(2)}° | ${f.why} |`,
+    ),
+    ...(report.forcedLandTiles.length ? [] : ['| — | — | none |']),
+    '',
+    '## Totals',
+    '',
+    `Land tiles ${landTotal} · water tiles ${MAP_TILES - landTotal} · river edges ${riverEdges}`,
+    '',
+    '| Terrain | Tiles |',
+    '|---|---|',
+    ...Object.entries(terrainCounts).map(([k, v]) => `| ${k} | ${v} |`),
+    '',
+  ].join('\n');
+  writeFileSync(join(DATA, 'map', 'bake_report.md'), md);
+  log(`done in ${Math.round((Date.now() - started) / 1000)} s`);
+  for (const c of checks) log(`${c.pass ? 'PASS' : 'FAIL'} ${c.id}: ${c.detail}`);
+  for (const s of seas) log(`sea ${s.name}: ${s.openOceanTiles} open-ocean of ${s.waterTiles}`);
+  if (checks.some((c) => !c.pass)) process.exit(1);
+}
+
+await main();

@@ -1,0 +1,772 @@
+[
+  {
+    "id": "constantinople",
+    "name": "Constantinople",
+    "localNames": [
+      {
+        "lang": "grc",
+        "name": "Kōnstantinoúpolis",
+        "script": "Latn"
+      }
+    ],
+    "modernName": "Istanbul, Türkiye",
+    "lat": 41.01,
+    "lon": 28.98,
+    "regionName": "Thrace",
+    "type": "city",
+    "tier": 5,
+    "owner1000": "byzantium",
+    "localPolityName": null,
+    "isPort": true,
+    "onRiver": false,
+    "isCapital": true,
+    "greatCity": true,
+    "foundedYear": 330,
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "model knowledge — needs verification. Refounded as Constantinople in 330."
+    },
+    "fieldProvenance": {
+      "owner1000": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification"
+      },
+      "foundedYear": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification"
+      },
+      "localNames": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification"
+      },
+      "tier": {
+        "status": "invented",
+        "sourceIds": [],
+        "note": "game scale: 5 great city, 4 capital, 3 other"
+      }
+    }
+  },
+  {
+    "id": "rome",
+    "name": "Rome",
+    "localNames": [
+      {
+        "lang": "la",
+        "name": "Roma",
+        "script": "Latn"
+      }
+    ],
+    "modernName": "Rome, Italy",
+    "lat": 41.9,
+    "lon": 12.5,
+    "regionName": "Latium",
+    "type": "city",
+    "tier": 5,
+    "owner1000": "papacy",
+    "localPolityName": null,
+    "isPort": false,
+    "onRiver": true,
+    "isCapital": true,
+    "greatCity": true,
+    "foundedYear": null,
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "model knowledge — needs verification. Seat of the Papacy (non-playable authority)."
+    },
+    "fieldProvenance": {
+      "owner1000": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification"
+      },
+      "foundedYear": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification; ancient or unknown foundation, null used"
+      },
+      "localNames": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification"
+      },
+      "tier": {
+        "status": "invented",
+        "sourceIds": [],
+        "note": "game scale: 5 great city, 4 capital, 3 other"
+      }
+    }
+  },
+  {
+    "id": "venice",
+    "name": "Venice",
+    "localNames": [
+      {
+        "lang": "vec",
+        "name": "Venèsia",
+        "script": "Latn"
+      }
+    ],
+    "modernName": "Venice, Italy",
+    "lat": 45.44,
+    "lon": 12.33,
+    "regionName": "Venetian Lagoon",
+    "type": "city",
+    "tier": 4,
+    "owner1000": "venice",
+    "localPolityName": null,
+    "isPort": true,
+    "onRiver": false,
+    "isCapital": true,
+    "greatCity": false,
+    "foundedYear": null,
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "model knowledge — needs verification. Lagoon city; tile may need forcing to land."
+    },
+    "fieldProvenance": {
+      "owner1000": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification"
+      },
+      "foundedYear": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification; ancient or unknown foundation, null used"
+      },
+      "localNames": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification"
+      },
+      "tier": {
+        "status": "invented",
+        "sourceIds": [],
+        "note": "game scale: 5 great city, 4 capital, 3 other"
+      }
+    }
+  },
+  {
+    "id": "palermo",
+    "name": "Palermo",
+    "localNames": [
+      {
+        "lang": "ar",
+        "name": "Balarm",
+        "script": "Latn"
+      }
+    ],
+    "modernName": "Palermo, Italy",
+    "lat": 38.12,
+    "lon": 13.36,
+    "regionName": "Sicily",
+    "type": "city",
+    "tier": 4,
+    "owner1000": "kalbids",
+    "localPolityName": null,
+    "isPort": true,
+    "onRiver": false,
+    "isCapital": true,
+    "greatCity": false,
+    "foundedYear": null,
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "model knowledge — needs verification. Kalbid capital."
+    },
+    "fieldProvenance": {
+      "owner1000": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification"
+      },
+      "foundedYear": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification; ancient or unknown foundation, null used"
+      },
+      "localNames": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification"
+      },
+      "tier": {
+        "status": "invented",
+        "sourceIds": [],
+        "note": "game scale: 5 great city, 4 capital, 3 other"
+      }
+    }
+  },
+  {
+    "id": "cordoba",
+    "name": "Córdoba",
+    "localNames": [
+      {
+        "lang": "ar",
+        "name": "Qurṭuba",
+        "script": "Latn"
+      }
+    ],
+    "modernName": "Córdoba, Spain",
+    "lat": 37.88,
+    "lon": -4.78,
+    "regionName": "al-Andalus",
+    "type": "city",
+    "tier": 5,
+    "owner1000": "cordoba",
+    "localPolityName": null,
+    "isPort": false,
+    "onRiver": true,
+    "isCapital": true,
+    "greatCity": true,
+    "foundedYear": null,
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "model knowledge — needs verification. Real power with al-Mansur in 1000."
+    },
+    "fieldProvenance": {
+      "owner1000": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification"
+      },
+      "foundedYear": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification; ancient or unknown foundation, null used"
+      },
+      "localNames": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification"
+      },
+      "tier": {
+        "status": "invented",
+        "sourceIds": [],
+        "note": "game scale: 5 great city, 4 capital, 3 other"
+      }
+    }
+  },
+  {
+    "id": "leon",
+    "name": "León",
+    "localNames": [
+      {
+        "lang": "la",
+        "name": "Legio",
+        "script": "Latn"
+      }
+    ],
+    "modernName": "León, Spain",
+    "lat": 42.6,
+    "lon": -5.57,
+    "regionName": "León",
+    "type": "city",
+    "tier": 4,
+    "owner1000": "leon",
+    "localPolityName": null,
+    "isPort": false,
+    "onRiver": false,
+    "isCapital": true,
+    "greatCity": false,
+    "foundedYear": null,
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "model knowledge — needs verification. Alfonso V from 999."
+    },
+    "fieldProvenance": {
+      "owner1000": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification"
+      },
+      "foundedYear": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification; ancient or unknown foundation, null used"
+      },
+      "localNames": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification"
+      },
+      "tier": {
+        "status": "invented",
+        "sourceIds": [],
+        "note": "game scale: 5 great city, 4 capital, 3 other"
+      }
+    }
+  },
+  {
+    "id": "paris",
+    "name": "Paris",
+    "localNames": [
+      {
+        "lang": "la",
+        "name": "Lutetia Parisiorum",
+        "script": "Latn"
+      }
+    ],
+    "modernName": "Paris, France",
+    "lat": 48.86,
+    "lon": 2.35,
+    "regionName": "Île-de-France",
+    "type": "city",
+    "tier": 4,
+    "owner1000": "france",
+    "localPolityName": null,
+    "isPort": false,
+    "onRiver": true,
+    "isCapital": true,
+    "greatCity": false,
+    "foundedYear": null,
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "model knowledge — needs verification. [U] Capetian court also used Orléans; capital status simplified."
+    },
+    "fieldProvenance": {
+      "owner1000": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification. [U] see note"
+      },
+      "foundedYear": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification; ancient or unknown foundation, null used"
+      },
+      "localNames": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification"
+      },
+      "tier": {
+        "status": "invented",
+        "sourceIds": [],
+        "note": "game scale: 5 great city, 4 capital, 3 other"
+      }
+    }
+  },
+  {
+    "id": "aachen",
+    "name": "Aachen",
+    "localNames": [
+      {
+        "lang": "la",
+        "name": "Aquisgranum",
+        "script": "Latn"
+      }
+    ],
+    "modernName": "Aachen, Germany",
+    "lat": 50.78,
+    "lon": 6.08,
+    "regionName": "Lotharingia",
+    "type": "city",
+    "tier": 4,
+    "owner1000": "hre",
+    "localPolityName": null,
+    "isPort": false,
+    "onRiver": false,
+    "isCapital": true,
+    "greatCity": false,
+    "foundedYear": null,
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "model knowledge — needs verification. [U] The court was itinerant; Aachen chosen for its imperial symbolism under Otto III."
+    },
+    "fieldProvenance": {
+      "owner1000": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification. [U] see note"
+      },
+      "foundedYear": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification; ancient or unknown foundation, null used"
+      },
+      "localNames": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification"
+      },
+      "tier": {
+        "status": "invented",
+        "sourceIds": [],
+        "note": "game scale: 5 great city, 4 capital, 3 other"
+      }
+    }
+  },
+  {
+    "id": "winchester",
+    "name": "Winchester",
+    "localNames": [
+      {
+        "lang": "ang",
+        "name": "Wintanceaster",
+        "script": "Latn"
+      }
+    ],
+    "modernName": "Winchester, UK",
+    "lat": 51.06,
+    "lon": -1.31,
+    "regionName": "Wessex",
+    "type": "city",
+    "tier": 4,
+    "owner1000": "england",
+    "localPolityName": null,
+    "isPort": false,
+    "onRiver": false,
+    "isCapital": true,
+    "greatCity": false,
+    "foundedYear": null,
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "model knowledge — needs verification."
+    },
+    "fieldProvenance": {
+      "owner1000": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification"
+      },
+      "foundedYear": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification; ancient or unknown foundation, null used"
+      },
+      "localNames": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification"
+      },
+      "tier": {
+        "status": "invented",
+        "sourceIds": [],
+        "note": "game scale: 5 great city, 4 capital, 3 other"
+      }
+    }
+  },
+  {
+    "id": "dublin",
+    "name": "Dublin",
+    "localNames": [
+      {
+        "lang": "ga",
+        "name": "Duibhlinn",
+        "script": "Latn"
+      },
+      {
+        "lang": "non",
+        "name": "Dyflin",
+        "script": "Latn"
+      }
+    ],
+    "modernName": "Dublin, Ireland",
+    "lat": 53.35,
+    "lon": -6.26,
+    "regionName": "Dublin and Fingal",
+    "type": "city",
+    "tier": 3,
+    "owner1000": "independent",
+    "localPolityName": "Norse-Gaelic Kingdom of Dublin",
+    "isPort": true,
+    "onRiver": true,
+    "isCapital": false,
+    "greatCity": false,
+    "foundedYear": null,
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "model knowledge — needs verification. [U] Under Brian Bórama's overlordship after the battle of Glenmama (999)."
+    },
+    "fieldProvenance": {
+      "owner1000": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification. [U] see note"
+      },
+      "foundedYear": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification; ancient or unknown foundation, null used"
+      },
+      "localNames": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification"
+      },
+      "tier": {
+        "status": "invented",
+        "sourceIds": [],
+        "note": "game scale: 5 great city, 4 capital, 3 other"
+      }
+    }
+  },
+  {
+    "id": "hedeby",
+    "name": "Hedeby",
+    "localNames": [
+      {
+        "lang": "non",
+        "name": "Heiðabýr",
+        "script": "Latn"
+      }
+    ],
+    "modernName": "near Schleswig, Germany",
+    "lat": 54.49,
+    "lon": 9.57,
+    "regionName": "Schleswig",
+    "type": "city",
+    "tier": 3,
+    "owner1000": "denmark",
+    "localPolityName": null,
+    "isPort": false,
+    "onRiver": false,
+    "isCapital": false,
+    "greatCity": false,
+    "foundedYear": null,
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "model knowledge — needs verification. Religion shares mixed with Norse traditional religion."
+    },
+    "fieldProvenance": {
+      "owner1000": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification"
+      },
+      "foundedYear": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification; ancient or unknown foundation, null used"
+      },
+      "localNames": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification"
+      },
+      "tier": {
+        "status": "invented",
+        "sourceIds": [],
+        "note": "game scale: 5 great city, 4 capital, 3 other"
+      }
+    }
+  },
+  {
+    "id": "gniezno",
+    "name": "Gniezno",
+    "localNames": [
+      {
+        "lang": "pl",
+        "name": "Gniezno",
+        "script": "Latn"
+      }
+    ],
+    "modernName": "Gniezno, Poland",
+    "lat": 52.53,
+    "lon": 17.6,
+    "regionName": "Greater Poland",
+    "type": "city",
+    "tier": 4,
+    "owner1000": "poland",
+    "localPolityName": null,
+    "isPort": false,
+    "onRiver": false,
+    "isCapital": true,
+    "greatCity": false,
+    "foundedYear": null,
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "model knowledge — needs verification. Congress of Gniezno held in 1000."
+    },
+    "fieldProvenance": {
+      "owner1000": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification"
+      },
+      "foundedYear": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification; ancient or unknown foundation, null used"
+      },
+      "localNames": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification"
+      },
+      "tier": {
+        "status": "invented",
+        "sourceIds": [],
+        "note": "game scale: 5 great city, 4 capital, 3 other"
+      }
+    }
+  },
+  {
+    "id": "kyiv",
+    "name": "Kyiv",
+    "localNames": [
+      {
+        "lang": "orv",
+        "name": "Kyjevŭ",
+        "script": "Latn"
+      }
+    ],
+    "modernName": "Kyiv, Ukraine",
+    "lat": 50.45,
+    "lon": 30.52,
+    "regionName": "Middle Dnieper",
+    "type": "city",
+    "tier": 4,
+    "owner1000": "rus",
+    "localPolityName": null,
+    "isPort": false,
+    "onRiver": true,
+    "isCapital": true,
+    "greatCity": false,
+    "foundedYear": null,
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "model knowledge — needs verification. Local-name romanisation needs checking."
+    },
+    "fieldProvenance": {
+      "owner1000": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification"
+      },
+      "foundedYear": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification; ancient or unknown foundation, null used"
+      },
+      "localNames": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification"
+      },
+      "tier": {
+        "status": "invented",
+        "sourceIds": [],
+        "note": "game scale: 5 great city, 4 capital, 3 other"
+      }
+    }
+  },
+  {
+    "id": "novgorod",
+    "name": "Novgorod",
+    "localNames": [
+      {
+        "lang": "orv",
+        "name": "Novŭgorodŭ",
+        "script": "Latn"
+      }
+    ],
+    "modernName": "Veliky Novgorod, Russia",
+    "lat": 58.52,
+    "lon": 31.27,
+    "regionName": "Ilmen lands",
+    "type": "city",
+    "tier": 3,
+    "owner1000": "rus",
+    "localPolityName": null,
+    "isPort": false,
+    "onRiver": true,
+    "isCapital": false,
+    "greatCity": false,
+    "foundedYear": null,
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "model knowledge — needs verification. Local-name romanisation needs checking."
+    },
+    "fieldProvenance": {
+      "owner1000": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification"
+      },
+      "foundedYear": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification; ancient or unknown foundation, null used"
+      },
+      "localNames": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification"
+      },
+      "tier": {
+        "status": "invented",
+        "sourceIds": [],
+        "note": "game scale: 5 great city, 4 capital, 3 other"
+      }
+    }
+  },
+  {
+    "id": "ohrid",
+    "name": "Ohrid",
+    "localNames": [
+      {
+        "lang": "cu",
+        "name": "Ohridŭ",
+        "script": "Latn"
+      }
+    ],
+    "modernName": "Ohrid, North Macedonia",
+    "lat": 41.12,
+    "lon": 20.8,
+    "regionName": "Ohrid and Prespa",
+    "type": "city",
+    "tier": 4,
+    "owner1000": "bulgaria",
+    "localPolityName": null,
+    "isPort": false,
+    "onRiver": false,
+    "isCapital": true,
+    "greatCity": false,
+    "foundedYear": null,
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "model knowledge — needs verification. [U] Samuel's seat alternated between Prespa and Ohrid."
+    },
+    "fieldProvenance": {
+      "owner1000": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification. [U] see note"
+      },
+      "foundedYear": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification; ancient or unknown foundation, null used"
+      },
+      "localNames": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification"
+      },
+      "tier": {
+        "status": "invented",
+        "sourceIds": [],
+        "note": "game scale: 5 great city, 4 capital, 3 other"
+      }
+    }
+  }
+]

@@ -1,0 +1,54 @@
+{
+  "name": "anno-mundi",
+  "private": true,
+  "type": "module",
+  "workspaces": [
+    "packages/*"
+  ],
+  "engines": {
+    "node": ">=24"
+  },
+  "scripts": {
+    "dev": "vite --config packages/app/vite.config.ts",
+    "build": "tsx tools/validate.ts && vite build --config packages/app/vite.config.ts && tsx tools/check-size.ts",
+    "preview": "vite preview --config packages/app/vite.config.ts",
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "coverage": "vitest run --coverage",
+    "e2e": "playwright test",
+    "lint": "eslint . && prettier --check .",
+    "format": "prettier --write .",
+    "typecheck": "tsc --noEmit -p tsconfig.json",
+    "validate-data": "tsx tools/validate.ts",
+    "bake-map": "tsx tools/bake-map.ts",
+    "check-map": "tsx tools/check-map.ts",
+    "provenance-report": "tsx tools/provenance-report.ts"
+  },
+  "devDependencies": {
+    "@eslint/js": "10.0.1",
+    "@playwright/test": "1.65.1",
+    "@types/node": "24.19.2",
+    "@types/react": "19.3.0",
+    "@types/react-dom": "19.3.0",
+    "@vitejs/plugin-react": "6.3.0",
+    "@vitest/coverage-v8": "5.1.0",
+    "eslint": "10.15.0",
+    "fast-check": "4.10.2",
+    "geotiff": "3.0.5",
+    "prettier": "3.10.1",
+    "tsx": "4.23.15",
+    "typescript": "6.0.3",
+    "typescript-eslint": "8.72.2",
+    "vite": "8.3.8",
+    "vitest": "5.1.0"
+  },
+  "dependencies": {
+    "comlink": "4.4.2",
+    "fflate": "0.8.3",
+    "idb": "8.0.4",
+    "pixi.js": "8.23.0",
+    "react": "19.3.1",
+    "react-dom": "19.3.1",
+    "zod": "4.6.7"
+  }
+}

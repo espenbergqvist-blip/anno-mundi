@@ -1,0 +1,262 @@
+[
+  {
+    "id": "jerusalem",
+    "name": "Jerusalem",
+    "localNames": [
+      {
+        "lang": "ar",
+        "name": "al-Quds",
+        "script": "Latn"
+      },
+      {
+        "lang": "he",
+        "name": "Yerushalayim",
+        "script": "Latn"
+      }
+    ],
+    "modernName": "Jerusalem",
+    "lat": 31.78,
+    "lon": 35.23,
+    "regionName": "Filasṭīn",
+    "type": "city",
+    "tier": 3,
+    "owner1000": "fatimids",
+    "localPolityName": null,
+    "isPort": false,
+    "onRiver": false,
+    "isCapital": false,
+    "greatCity": false,
+    "foundedYear": null,
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "model knowledge — needs verification. Large Christian and Jewish communities."
+    },
+    "fieldProvenance": {
+      "owner1000": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification"
+      },
+      "foundedYear": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification; ancient or unknown foundation, null used"
+      },
+      "localNames": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification"
+      },
+      "tier": {
+        "status": "invented",
+        "sourceIds": [],
+        "note": "game scale: 5 great city, 4 capital, 3 other"
+      }
+    }
+  },
+  {
+    "id": "mecca",
+    "name": "Mecca",
+    "localNames": [
+      {
+        "lang": "ar",
+        "name": "Makka",
+        "script": "Latn"
+      }
+    ],
+    "modernName": "Mecca, Saudi Arabia",
+    "lat": 21.42,
+    "lon": 39.83,
+    "regionName": "Hejaz",
+    "type": "city",
+    "tier": 3,
+    "owner1000": "independent",
+    "localPolityName": "Sharifate of Mecca (Fatimid suzerainty)",
+    "isPort": false,
+    "onRiver": false,
+    "isCapital": false,
+    "greatCity": false,
+    "foundedYear": null,
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "model knowledge — needs verification. [U] Representation of Fatimid suzerainty."
+    },
+    "fieldProvenance": {
+      "owner1000": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification. [U] see note"
+      },
+      "foundedYear": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification; ancient or unknown foundation, null used"
+      },
+      "localNames": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification"
+      },
+      "tier": {
+        "status": "invented",
+        "sourceIds": [],
+        "note": "game scale: 5 great city, 4 capital, 3 other"
+      }
+    }
+  },
+  {
+    "id": "baghdad",
+    "name": "Baghdad",
+    "localNames": [
+      {
+        "lang": "ar",
+        "name": "Baghdād",
+        "script": "Latn"
+      }
+    ],
+    "modernName": "Baghdad, Iraq",
+    "lat": 33.31,
+    "lon": 44.37,
+    "regionName": "Iraq",
+    "type": "city",
+    "tier": 5,
+    "owner1000": "buyids",
+    "localPolityName": null,
+    "isPort": false,
+    "onRiver": true,
+    "isCapital": false,
+    "greatCity": true,
+    "foundedYear": 762,
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "model knowledge — needs verification. Seat of the Abbasid caliph under Buyid control."
+    },
+    "fieldProvenance": {
+      "owner1000": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification"
+      },
+      "foundedYear": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification"
+      },
+      "localNames": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification"
+      },
+      "tier": {
+        "status": "invented",
+        "sourceIds": [],
+        "note": "game scale: 5 great city, 4 capital, 3 other"
+      }
+    }
+  },
+  {
+    "id": "rayy",
+    "name": "Rayy",
+    "localNames": [
+      {
+        "lang": "fa",
+        "name": "Rey",
+        "script": "Latn"
+      }
+    ],
+    "modernName": "Rey, Tehran, Iran",
+    "lat": 35.59,
+    "lon": 51.44,
+    "regionName": "Jibal",
+    "type": "city",
+    "tier": 3,
+    "owner1000": "buyids",
+    "localPolityName": null,
+    "isPort": false,
+    "onRiver": false,
+    "isCapital": false,
+    "greatCity": false,
+    "foundedYear": null,
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "model knowledge — needs verification. [U] Seat of a separate Buyid branch."
+    },
+    "fieldProvenance": {
+      "owner1000": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification. [U] see note"
+      },
+      "foundedYear": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification; ancient or unknown foundation, null used"
+      },
+      "localNames": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification"
+      },
+      "tier": {
+        "status": "invented",
+        "sourceIds": [],
+        "note": "game scale: 5 great city, 4 capital, 3 other"
+      }
+    }
+  },
+  {
+    "id": "ani",
+    "name": "Ani",
+    "localNames": [
+      {
+        "lang": "hy",
+        "name": "Ani",
+        "script": "Latn"
+      }
+    ],
+    "modernName": "near Ocaklı, Türkiye",
+    "lat": 40.51,
+    "lon": 43.57,
+    "regionName": "Shirak",
+    "type": "city",
+    "tier": 4,
+    "owner1000": "armenia",
+    "localPolityName": null,
+    "isPort": false,
+    "onRiver": true,
+    "isCapital": true,
+    "greatCity": false,
+    "foundedYear": null,
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "model knowledge — needs verification. Gagik I."
+    },
+    "fieldProvenance": {
+      "owner1000": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification"
+      },
+      "foundedYear": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification; ancient or unknown foundation, null used"
+      },
+      "localNames": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification"
+      },
+      "tier": {
+        "status": "invented",
+        "sourceIds": [],
+        "note": "game scale: 5 great city, 4 capital, 3 other"
+      }
+    }
+  }
+]

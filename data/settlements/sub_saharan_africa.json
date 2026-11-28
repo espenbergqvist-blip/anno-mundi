@@ -1,0 +1,251 @@
+[
+  {
+    "id": "koumbisaleh",
+    "name": "Koumbi Saleh",
+    "localNames": [],
+    "modernName": "southern Mauritania",
+    "lat": 15.76,
+    "lon": -7.97,
+    "regionName": "Wagadu",
+    "type": "city",
+    "tier": 4,
+    "owner1000": "ghana",
+    "localPolityName": null,
+    "isPort": false,
+    "onRiver": false,
+    "isCapital": true,
+    "greatCity": false,
+    "foundedYear": null,
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "model knowledge — needs verification. [U] Identification of the capital with Koumbi Saleh is the usual one but debated."
+    },
+    "fieldProvenance": {
+      "owner1000": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification. [U] see note"
+      },
+      "foundedYear": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification; ancient or unknown foundation, null used"
+      },
+      "localNames": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "[U] the medieval name of the site is not securely known; al-Bakrī describes a twin-town capital"
+      },
+      "tier": {
+        "status": "invented",
+        "sourceIds": [],
+        "note": "game scale: 5 great city, 4 capital, 3 other"
+      }
+    }
+  },
+  {
+    "id": "gao",
+    "name": "Gao",
+    "localNames": [
+      {
+        "lang": "son",
+        "name": "Kawkaw",
+        "script": "Latn"
+      }
+    ],
+    "modernName": "Gao, Mali",
+    "lat": 16.27,
+    "lon": -0.04,
+    "regionName": "Middle Niger",
+    "type": "city",
+    "tier": 4,
+    "owner1000": "gao",
+    "localPolityName": null,
+    "isPort": false,
+    "onRiver": true,
+    "isCapital": true,
+    "greatCity": false,
+    "foundedYear": null,
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "model knowledge — needs verification. Ruler converted to Islam around this time [U]."
+    },
+    "fieldProvenance": {
+      "owner1000": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification. [U] see note"
+      },
+      "foundedYear": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification; ancient or unknown foundation, null used"
+      },
+      "localNames": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification"
+      },
+      "tier": {
+        "status": "invented",
+        "sourceIds": [],
+        "note": "game scale: 5 great city, 4 capital, 3 other"
+      }
+    }
+  },
+  {
+    "id": "olddongola",
+    "name": "Old Dongola",
+    "localNames": [
+      {
+        "lang": "onw",
+        "name": "Tungul",
+        "script": "Latn"
+      }
+    ],
+    "modernName": "Old Dongola, Sudan",
+    "lat": 18.22,
+    "lon": 30.75,
+    "regionName": "Makuria",
+    "type": "city",
+    "tier": 4,
+    "owner1000": "makuria",
+    "localPolityName": null,
+    "isPort": false,
+    "onRiver": true,
+    "isCapital": true,
+    "greatCity": false,
+    "foundedYear": null,
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "model knowledge — needs verification. [U] Makurian church affiliation discussed in the literature."
+    },
+    "fieldProvenance": {
+      "owner1000": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification. [U] see note"
+      },
+      "foundedYear": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification; ancient or unknown foundation, null used"
+      },
+      "localNames": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification"
+      },
+      "tier": {
+        "status": "invented",
+        "sourceIds": [],
+        "note": "game scale: 5 great city, 4 capital, 3 other"
+      }
+    }
+  },
+  {
+    "id": "kilwa",
+    "name": "Kilwa",
+    "localNames": [
+      {
+        "lang": "sw",
+        "name": "Kilwa Kisiwani",
+        "script": "Latn"
+      }
+    ],
+    "modernName": "Kilwa Kisiwani, Tanzania",
+    "lat": -8.96,
+    "lon": 39.51,
+    "regionName": "Kilwa coast",
+    "type": "city",
+    "tier": 3,
+    "owner1000": "independent",
+    "localPolityName": "Swahili city of Kilwa",
+    "isPort": true,
+    "onRiver": false,
+    "isCapital": false,
+    "greatCity": false,
+    "foundedYear": null,
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "model knowledge — needs verification. [U] Traditional founding date debated; small island site."
+    },
+    "fieldProvenance": {
+      "owner1000": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification. [U] see note"
+      },
+      "foundedYear": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification; ancient or unknown foundation, null used"
+      },
+      "localNames": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification"
+      },
+      "tier": {
+        "status": "invented",
+        "sourceIds": [],
+        "note": "game scale: 5 great city, 4 capital, 3 other"
+      }
+    }
+  },
+  {
+    "id": "mogadishu",
+    "name": "Mogadishu",
+    "localNames": [
+      {
+        "lang": "so",
+        "name": "Muqdisho",
+        "script": "Latn"
+      }
+    ],
+    "modernName": "Mogadishu, Somalia",
+    "lat": 2.05,
+    "lon": 45.32,
+    "regionName": "Benadir coast",
+    "type": "city",
+    "tier": 3,
+    "owner1000": "independent",
+    "localPolityName": "City of Mogadishu",
+    "isPort": true,
+    "onRiver": false,
+    "isCapital": false,
+    "greatCity": false,
+    "foundedYear": null,
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "model knowledge — needs verification. [U]"
+    },
+    "fieldProvenance": {
+      "owner1000": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification. [U] see note"
+      },
+      "foundedYear": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification; ancient or unknown foundation, null used"
+      },
+      "localNames": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification"
+      },
+      "tier": {
+        "status": "invented",
+        "sourceIds": [],
+        "note": "game scale: 5 great city, 4 capital, 3 other"
+      }
+    }
+  }
+]
