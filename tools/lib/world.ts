@@ -8,6 +8,7 @@ import {
   NO_SNOW,
   armyRulesFrom,
   characterRulesFrom,
+  agentRulesFrom,
   governorRulesFrom,
   battleRulesFrom,
   siegeRulesFrom,
@@ -81,6 +82,7 @@ export function loadWorld(scenarioId = 'regional_slice'): { world: World; data: 
     characterRules: characterRulesFrom(data.balance),
     traits: data.traits,
     governor: governorRulesFrom(data.balance),
+    agents: agentRulesFrom(data.balance, data.agents),
     retinue: data.retinue,
   });
   return { world, data };

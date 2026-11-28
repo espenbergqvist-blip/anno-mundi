@@ -2,6 +2,7 @@ import type { Pacing } from './calendar.ts';
 import type { WinterSeverity } from './climate.ts';
 import type { FactionState, SettlementState } from './economy/state.ts';
 import type { CharacterState, Court } from './characters/state.ts';
+import type { AgentState } from './agents/agents.ts';
 import type { ArmyState } from './military/state.ts';
 import type { WarRecord } from './military/war.ts';
 import type { RngState } from './rng.ts';
@@ -33,6 +34,8 @@ export interface GameState {
     nextArmyId: number;
     /** Next number for generated character ids (ch_1, ch_2, …). */
     nextCharacterId: number;
+    /** Next number for agent ids (agent_1, …). */
+    nextAgentId: number;
   };
   /** Rule numbers copied from balance.json at game start, so a save replays with its own rules. */
   rules: {
@@ -54,4 +57,6 @@ export interface GameState {
   characters: Record<string, CharacterState>;
   /** Ruler and heir per faction. */
   courts: Record<string, Court>;
+  /** Agents on the map (brief §5.7). */
+  agents: Record<string, AgentState>;
 }

@@ -1,0 +1,43 @@
+[
+  {
+    "kind": "diplomat",
+    "recruitFrom": ["core_government", 2],
+    "provenance": {
+      "status": "invented",
+      "sourceIds": [],
+      "note": "game rule: envoys come from an established court"
+    }
+  },
+  {
+    "kind": "spy",
+    "recruitFrom": ["markets", 2],
+    "provenance": {
+      "status": "invented",
+      "sourceIds": [],
+      "note": "game rule: informers are found where traders gather"
+    }
+  },
+  {
+    "kind": "assassin",
+    "recruitFrom": ["core_government", 3],
+    "provenance": {
+      "status": "invented",
+      "sourceIds": [],
+      "note": "game rule: only a large court can hire such people"
+    }
+  },
+  {
+    "kind": "merchant",
+    "recruitFrom": ["markets", 1],
+    "provenance": { "status": "invented", "sourceIds": [], "note": "game rule" }
+  },
+  {
+    "kind": "cleric",
+    "recruitFrom": ["worship", 1],
+    "provenance": {
+      "status": "invented",
+      "sourceIds": [],
+      "note": "game rule: any place of worship of the faction's faith; the cleric's name comes from the religion data"
+    }
+  }
+]

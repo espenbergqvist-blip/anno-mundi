@@ -12,6 +12,7 @@ import type {
 import { DEFAULT_CHARACTER_RULES, type CharacterRules } from '../characters/rules.ts';
 import { parseCondition, type Cond } from '../characters/conditions.ts';
 import { DEFAULT_GOVERNOR_RULES, type GovernorRules } from '../characters/posts.ts';
+import { DEFAULT_AGENT_RULES, type AgentRules } from '../agents/agents.ts';
 
 /** A trait with its trigger conditions parsed once. */
 export interface CompiledTrait extends Trait {
@@ -104,6 +105,7 @@ export interface World {
   traits: Readonly<Record<string, CompiledTrait>>;
   retinue: Readonly<Record<string, CompiledRetinue>>;
   governor: GovernorRules;
+  agents: AgentRules;
 }
 
 export interface ArmyRules {
@@ -144,6 +146,7 @@ export interface WorldInput {
   traits?: readonly Trait[];
   retinue?: readonly Retinue[];
   governor?: GovernorRules;
+  agents?: AgentRules;
 }
 
 /** Defaults matching balance.json, for worlds built without battle or siege rules (economy-only tests). */
@@ -308,6 +311,7 @@ export function buildWorld(input: WorldInput): World {
     })(),
     characterRules: input.characterRules ?? DEFAULT_CHARACTER_RULES,
     governor: input.governor ?? DEFAULT_GOVERNOR_RULES,
+    agents: input.agents ?? DEFAULT_AGENT_RULES,
     traits: byId(
       (input.traits ?? []).map((t) => ({
         ...t,

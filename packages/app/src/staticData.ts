@@ -19,6 +19,8 @@ import {
   UnitFileSchema,
   armyRulesFrom,
   characterRulesFrom,
+  agentRulesFrom,
+  AgentRecruitFileSchema,
   governorRulesFrom,
   battleRulesFrom,
   siegeRulesFrom,
@@ -37,6 +39,7 @@ import resourcesJson from '../../../data/resources.json';
 import scenarioJson from '../../../data/scenarios/regional_slice.json';
 import traitsJson from '../../../data/traits/traits.json';
 import retinueJson from '../../../data/traits/retinue.json';
+import agentsJson from '../../../data/agents/agents.json';
 
 type Glob = Record<string, unknown>;
 const glob = {
@@ -90,6 +93,7 @@ export const startingCharacters = byId(
 export const names = files(glob.names).flatMap((f) => NamesFileSchema.parse(f));
 export const traits = TraitFileSchema.parse(traitsJson);
 export const retinue = RetinueFileSchema.parse(retinueJson);
+export const agentRecruit = AgentRecruitFileSchema.parse(agentsJson);
 export const resources = ResourceFileSchema.parse(resourcesJson);
 export const scenario = ScenarioSchema.parse(scenarioJson);
 export const balance = BalanceSchema.parse(balanceJson);
@@ -162,5 +166,6 @@ export function buildGameWorld(map: WorldMap | null = null): World {
     traits,
     retinue,
     governor: governorRulesFrom(balance),
+    agents: agentRulesFrom(balance, agentRecruit),
   });
 }

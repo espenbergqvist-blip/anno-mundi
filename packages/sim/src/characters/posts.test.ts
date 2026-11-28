@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest';
+import type { Command } from '../commands.ts';
 import { MAP_COLS } from '../data/mapFormat.ts';
 import { orderBreakdown, settlementIncomeYear } from '../economy/formulas.ts';
 import { warKey } from '../military/armyCommands.ts';
@@ -83,7 +84,7 @@ describe('governors', () => {
     const child = Object.values(s.characters).find(
       (c) => c.faction === 'alpha' && 1000 - c.birthYear < 14,
     );
-    const cmds = [
+    const cmds: Command[] = [
       {
         type: 'AssignGovernor',
         factionId: 'alpha',
@@ -94,15 +95,15 @@ describe('governors', () => {
       ...(child
         ? [
             {
-              type: 'AssignGovernor',
+              type: 'AssignGovernor' as const,
               factionId: 'alpha',
               settlementId: 'aa',
               characterId: child.id,
             },
           ]
         : []),
-    ] as const;
-    const r = applyCommands(world, s, [...cmds]);
+    ];
+    const r = applyCommands(world, s, cmds);
     expect(r.events.every((e) => e.type === 'CommandRejected')).toBe(true);
     expect(r.events).toHaveLength(cmds.length);
   });

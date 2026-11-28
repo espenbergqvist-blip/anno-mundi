@@ -24,6 +24,7 @@ export const GameStateSchema = z
         winterSeverity: z.union([z.literal(0), z.literal(1), z.literal(2), z.literal(3)]),
         nextArmyId: z.number().int().min(1),
         nextCharacterId: z.number().int().min(1),
+        nextAgentId: z.number().int().min(1),
       })
       .strict(),
     rules: z.object({ winterSeverityBp: z.array(z.number().int().min(0)).length(4) }).strict(),
@@ -104,6 +105,10 @@ export const GameStateSchema = z
             .strict()
             .nullable(),
           builtThisYear: z.number().int().min(0),
+          infiltrated: z
+            .object({ by: z.string(), untilTurn: z.number().int() })
+            .strict()
+            .nullable(),
         })
         .strict(),
     ),
@@ -178,6 +183,20 @@ export const GameStateSchema = z
     courts: z.record(
       z.string(),
       z.object({ ruler: z.string().nullable(), heir: z.string().nullable() }).strict(),
+    ),
+    agents: z.record(
+      z.string(),
+      z
+        .object({
+          id: z.string(),
+          owner: z.string(),
+          kind: z.enum(['diplomat', 'spy', 'assassin', 'merchant', 'cleric']),
+          name: z.string(),
+          skill: z.number().int().min(0).max(10),
+          tile: z.number().int().min(0),
+          movement: z.number().int().min(0),
+        })
+        .strict(),
     ),
   })
   .strict();
@@ -335,11 +354,18 @@ export const MIGRATIONS: Readonly<
     const armies = state['armies'] as Record<string, Json>;
     const migrated: Json = {
       ...state,
-      meta: { ...meta, saveVersion: 5, nextCharacterId: people.nextCharacterId },
+      meta: { ...meta, saveVersion: 5, nextCharacterId: people.nextCharacterId, nextAgentId: 1 },
+      agents: {},
       settlements: Object.fromEntries(
         sortedIds(settlements).map((id) => [
           id,
-          { ...settlements[id], governor: null, governorBonus: null, builtThisYear: 0 },
+          {
+            ...settlements[id],
+            governor: null,
+            governorBonus: null,
+            builtThisYear: 0,
+            infiltrated: null,
+          },
         ]),
       ),
       armies: Object.fromEntries(

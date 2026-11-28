@@ -81,6 +81,7 @@ export function newGame(world: World, config: NewGameConfig): GameState {
       governor: null,
       governorBonus: null,
       builtThisYear: 0,
+      infiltrated: null,
     };
   }
 
@@ -117,6 +118,7 @@ export function newGame(world: World, config: NewGameConfig): GameState {
       winterSeverity,
       nextArmyId: 1,
       nextCharacterId: people.nextCharacterId,
+      nextAgentId: 1,
     },
     rules: { winterSeverityBp: [...config.winterSeverityBp] },
     rng,
@@ -129,5 +131,6 @@ export function newGame(world: World, config: NewGameConfig): GameState {
     sackMemory: [],
     characters: people.characters,
     courts: people.courts,
+    agents: {},
   };
 }

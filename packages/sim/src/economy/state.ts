@@ -50,6 +50,8 @@ export interface SettlementState {
   governorBonus: GovernorBonus | null;
   /** Buildings completed since the last new year (for governor traits). */
   builtThisYear: number;
+  /** A spy's infiltration: the gates are open to that faction until the given turn. */
+  infiltrated: { by: string; untilTurn: number } | null;
 }
 
 export interface GovernorBonus {

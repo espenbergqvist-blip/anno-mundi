@@ -262,6 +262,17 @@ export const RetinueSchema = z
 export type Retinue = z.infer<typeof RetinueSchema>;
 export const RetinueFileSchema = z.array(RetinueSchema);
 
+/** Which building recruits each agent kind (DATA_SPEC §17). */
+export const AgentRecruitSchema = z
+  .object({
+    kind: z.enum(['diplomat', 'spy', 'assassin', 'merchant', 'cleric']),
+    /** [building chain, level]; 'worship' = the faction faith's place of worship. */
+    recruitFrom: z.tuple([IdSchema, z.number().int().min(1).max(6)]),
+    provenance: ProvenanceSchema,
+  })
+  .strict();
+export const AgentRecruitFileSchema = z.array(AgentRecruitSchema);
+
 export const BalanceEntrySchema = z
   .object({
     value: z.union([z.number().int(), z.array(z.number().int())]),

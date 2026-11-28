@@ -2,6 +2,12 @@ import { dateOfTurn } from './calendar.ts';
 import { yearlyLife, type LifeState } from './characters/life.ts';
 import { afterBattle, applyPostCommand, isPostCommand, refreshPosts } from './characters/posts.ts';
 import { runTriggers } from './characters/traits.ts';
+import {
+  agentUpkeepYear,
+  applyAgentCommand,
+  isAgentCommand,
+  resolveAgents,
+} from './agents/agents.ts';
 import { rollWinterSeverity } from './climate.ts';
 import {
   type Command,
@@ -98,7 +104,11 @@ export function applyCommands(
       }
       events.push(...r.events, ...extra);
     } else if (isPostCommand(cmd)) s = applyPostCommand(world, s, cmd);
-    else s = applyCommand(world, s, cmd);
+    else if (isAgentCommand(cmd)) {
+      const r = applyAgentCommand(world, s, cmd);
+      s = r.state;
+      events.push(...r.events);
+    } else s = applyCommand(world, s, cmd);
   }
   return { state: s, events, ended };
 }
@@ -138,8 +148,11 @@ export function processTurn(
  *   6. recruitment
  *   7. calendar, then the new turn's winter severity
  */
-export function resolveTurn(world: World, state: GameState, rngIn: RngState): TurnResult {
+export function resolveTurn(world: World, stateIn: GameState, rngIn: RngState): TurnResult {
   const events: GameEvent[] = [];
+  // Agents first: clerics move people to their faith, merchants earn, infiltrations expire.
+  const agentTurn = resolveAgents(world, stateIn);
+  let state = agentTurn.state;
   let rng = rngIn;
   const r = world.rules;
   const pacing = state.meta.pacing;
@@ -234,6 +247,10 @@ export function resolveTurn(world: World, state: GameState, rngIn: RngState): Tu
     if (a.owner === 'independent') continue;
     const yearly = a.units.reduce((sum, u) => sum + (world.units[u.unit]?.upkeep ?? 0), 0);
     expenses[a.owner] = (expenses[a.owner] ?? 0) + perTurn(yearly, pacing, turn);
+  }
+  for (const f of sortedIds(factions)) {
+    income[f] = (income[f] ?? 0) + (agentTurn.coin[f] ?? 0);
+    expenses[f] = (expenses[f] ?? 0) + perTurn(agentUpkeepYear(world, state, f), pacing, turn);
   }
   for (const f of sortedIds(factions)) {
     const fs = factions[f]!;

@@ -484,7 +484,9 @@ export function battleInputs(
   const st = state.settlements[cmd.settlementId];
   const tile = world.settlementTile[cmd.settlementId];
   if (!army || !st || tile === undefined) return null;
-  const wallPct = wallPctOf(world, siege, st);
+  // A successful infiltration opens the gates to the spy's faction: no wall bonus.
+  const open = st.infiltrated?.by === army.owner && st.infiltrated.untilTurn >= state.meta.turn;
+  const wallPct = open ? 100 : wallPctOf(world, siege, st);
   if (wallPct > 100 && !cmd.assault) return null;
   const { armyAt } = occupancy(world, state);
   const inside = armyAt.get(tile);
@@ -670,7 +672,9 @@ export function applyCombatCommand(
   const army = state.armies[cmd.armyId]!;
   const st = state.settlements[cmd.settlementId]!;
   const tile = world.settlementTile[cmd.settlementId]!;
-  const wallPct = wallPctOf(world, siege, st);
+  const gatesOpen =
+    st.infiltrated?.by === army.owner && st.infiltrated.untilTurn >= state.meta.turn;
+  const wallPct = gatesOpen ? 100 : wallPctOf(world, siege, st);
   const walled = wallPct > 100;
   if (walled && !cmd.assault) {
     if (st.siege)

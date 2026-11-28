@@ -1,6 +1,7 @@
 import type { Season } from './calendar.ts';
 import type { LifeEvent } from './characters/life.ts';
 import type { TraitEvent } from './characters/traits.ts';
+import type { AgentEvent } from './agents/agents.ts';
 import type { CombatEvent } from './military/combat.ts';
 
 export type GameEvent =
@@ -16,6 +17,7 @@ export type GameEvent =
   | CombatEvent
   | LifeEvent
   | TraitEvent
+  | AgentEvent
   | { type: 'WarDeclared'; by: string; target: string }
   | { type: 'PeaceMade'; a: string; b: string }
   | { type: 'PeaceRefused'; by: string; target: string }
