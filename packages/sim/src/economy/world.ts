@@ -219,7 +219,13 @@ export function buildWorld(input: WorldInput): World {
     settlements,
     settlementIds,
     buildings: byId(input.buildings),
-    units: byId(input.units),
+    units: byId(
+      input.units.map((u) => ({
+        ...u,
+        cost: Math.trunc((u.cost * input.rules.unitCostPct) / 100),
+        upkeep: Math.trunc((u.upkeep * input.rules.unitUpkeepPct) / 100),
+      })),
+    ),
     resources: byId(input.resources),
     cultures: byId(input.cultures),
     factions: byId(input.factions),

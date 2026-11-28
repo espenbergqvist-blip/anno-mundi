@@ -20,6 +20,12 @@ export interface AiSettings {
   buildQueueTarget: number;
   /** At war: [buildings, military, reserve] shares (brief §5.15). */
   spendingWarBp: readonly number[];
+  /** Units per settlement beyond its tier that the AI keeps at war and at peace. */
+  warGarrisonExtra: number;
+  peaceGarrisonExtra: number;
+  /** A treasury above this many years of income counts as rich: garrisons grow by `richGarrisonBonus`. */
+  richTreasuryYears: number;
+  richGarrisonBonus: number;
 }
 
 /** Which priority slot a chain belongs to ('worship' for any place-of-worship chain, 'unique' for unique buildings). */
@@ -54,6 +60,14 @@ export function decideEconomy(
   let buildMoney = Math.max(0, Math.trunc((fs.treasury * buildShare) / 10000));
   let militaryMoney = Math.max(0, Math.trunc((fs.treasury * militaryShare) / 10000));
   const priority = BUILD_PRIORITY[faction.personality];
+  // Yearly surplus from last turn's books; new units must leave it at zero or above.
+  const pacing = state.meta.pacing;
+  let margin = (fs.lastIncome - fs.lastExpenses) * pacing;
+  const rich =
+    fs.lastIncome > 0 && fs.treasury > fs.lastIncome * pacing * settings.richTreasuryYears;
+  const extra =
+    (atWar ? settings.warGarrisonExtra : settings.peaceGarrisonExtra) +
+    (rich ? settings.richGarrisonBonus : 0);
   const owned = sortedIds(state.settlements).filter(
     (id) => state.settlements[id]!.owner === factionId,
   );
@@ -107,19 +121,28 @@ export function decideEconomy(
       }
     }
 
-    // Recruitment: garrison where order is low, cheapest available infantry.
-    if (st.order < settings.orderRecruitBelowBp && st.recruitQueue.length === 0 && budget.spend()) {
+    // Recruitment: where order is low (cheapest infantry), and up to a standing
+    // force of tier + extra units (at war: the strongest affordable unit).
+    const target = st.tier + extra;
+    const lowOrder = st.order < settings.orderRecruitBelowBp;
+    const understrength = st.garrison.length + st.recruitQueue.length < target;
+    if ((lowOrder || understrength) && st.recruitQueue.length === 0 && budget.spend()) {
+      const strongest = atWar && !lowOrder;
       const choice = unitsOfCulture(world, faction.culture)
         .filter(
           (u) =>
-            u.tags.includes('infantry') &&
+            (strongest ? !u.tags.includes('siege') : u.tags.includes('infantry')) &&
             u.cost <= militaryMoney &&
+            u.upkeep <= margin &&
             checkRecruit(world, st, u.id).ok,
         )
-        .sort((a, b) => a.cost - b.cost || (a.id < b.id ? -1 : 1))[0];
+        .sort(
+          (a, b) => (strongest ? b.cost - a.cost : a.cost - b.cost) || (a.id < b.id ? -1 : 1),
+        )[0];
       if (choice) {
         commands.push({ type: 'RecruitUnit', factionId, settlementId: id, unit: choice.id });
         militaryMoney -= choice.cost;
+        margin -= choice.upkeep;
       }
     }
   }

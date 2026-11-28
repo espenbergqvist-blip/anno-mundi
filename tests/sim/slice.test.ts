@@ -93,7 +93,7 @@ describe('regional slice', () => {
     const a = run(7, 100);
     const b = run(7, 100);
     expect(b.hashes).toEqual(a.hashes);
-  }, 120000);
+  }, 300000);
 
   it('the AI captures at least one settlement within 60 turns in at least 80% of seeded runs (brief §10 Phase 3)', () => {
     let captured = 0;

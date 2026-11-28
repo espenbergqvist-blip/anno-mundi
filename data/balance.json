@@ -72,6 +72,14 @@
     "value": [1, 2],
     "why": "Free unit upkeep slots for a city and a castle before building effects (brief §5.4)."
   },
+  "economy.unitCostPct": {
+    "value": 200,
+    "why": "Phase 3 balance: every unit's recruitment cost ×2. At ×1 a large realm could raise a full army from one turn's income."
+  },
+  "economy.unitUpkeepPct": {
+    "value": 300,
+    "why": "Phase 3 balance: every unit's yearly upkeep ×3, so field armies are the main expense. At ×1 Byzantium's 15,000 coin a year paid for about 150 units; at ×3 about 50."
+  },
   "economy.bankruptcyTurns": {
     "value": 3,
     "why": "A negative treasury for this many consecutive turns triggers desertion (brief §5.4)."
@@ -336,6 +344,22 @@
   "ai.spendingWarBp": {
     "value": [3000, 6000, 1000],
     "why": "At war: share of treasury for buildings, military and reserve (brief §5.15)."
+  },
+  "ai.warGarrisonExtra": {
+    "value": 3,
+    "why": "At war the AI recruits until a settlement holds tier + 3 units, giving the military AI garrisons to form field armies from (3f)."
+  },
+  "ai.richTreasuryYears": {
+    "value": 3,
+    "why": "A treasury worth more than 3 years of income counts as rich (long runs showed AI realms hoarding 800,000+ coin)."
+  },
+  "ai.richGarrisonBonus": {
+    "value": 2,
+    "why": "Rich AI realms keep 2 more units per settlement, turning hoarded coin into armies."
+  },
+  "ai.peaceGarrisonExtra": {
+    "value": 1,
+    "why": "At peace the AI keeps tier + 1 units per settlement when it can afford them, so wars do not start against empty walls."
   },
   "ai.fieldArmyPerSettlements": {
     "value": 3,

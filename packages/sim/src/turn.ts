@@ -271,6 +271,11 @@ export function resolveTurn(world: World, state: GameState, rngIn: RngState): Tu
       deserted = settlements[w.settlement]!.garrison[w.index]!.unit;
       settlements[w.settlement]!.garrison.splice(w.index, 1);
     }
+    // A realm with no settlements and no troops has nothing left to lose: no bankruptcy.
+    if (deserted === null && !ids.some((id) => settlements[id]!.owner === f)) {
+      fs.bankrupt = false;
+      continue;
+    }
     events.push({ type: 'Bankruptcy', factionId: f, desertedUnit: deserted });
   }
 

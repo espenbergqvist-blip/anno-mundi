@@ -40,6 +40,9 @@ export interface EconomyRules {
   buildQueueMax: number;
   recruitQueueMax: number;
   startGarrisonUnitsByTier: readonly number[];
+  /** Scale on every unit's recruitment cost and yearly upkeep, in percent (Phase 3 balance). */
+  unitCostPct: number;
+  unitUpkeepPct: number;
 }
 
 const KEYS: Readonly<Record<keyof EconomyRules, string>> = {
@@ -58,6 +61,8 @@ const KEYS: Readonly<Record<keyof EconomyRules, string>> = {
   seaTradeMaxTiles: 'economy.seaTradeMaxTiles',
   seaLanesPerPort: 'economy.seaLanesPerPort',
   freeGarrisonSlots: 'economy.freeGarrisonSlots',
+  unitCostPct: 'economy.unitCostPct',
+  unitUpkeepPct: 'economy.unitUpkeepPct',
   bankruptcyTurns: 'economy.bankruptcyTurns',
   bankruptcyOrderBp: 'economy.bankruptcyOrderBp',
   growthBaseBp: 'growth.baseBp',

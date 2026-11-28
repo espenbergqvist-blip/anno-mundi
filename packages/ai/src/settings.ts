@@ -18,6 +18,10 @@ export function aiSettingsFrom(balance: Balance): AiSettings {
     orderRecruitBelowBp: num('ai.orderRecruitBelowBp'),
     buildQueueTarget: num('ai.buildQueueTarget'),
     spendingWarBp: balance['ai.spendingWarBp']!.value as number[],
+    warGarrisonExtra: num('ai.warGarrisonExtra'),
+    peaceGarrisonExtra: num('ai.peaceGarrisonExtra'),
+    richTreasuryYears: num('ai.richTreasuryYears'),
+    richGarrisonBonus: num('ai.richGarrisonBonus'),
   };
 }
 

@@ -1,18 +1,15 @@
 import { expect, test, type Page } from '@playwright/test';
 
-declare global {
-  interface Window {
-    __anno?: {
-      screenPositionOf: (id: string) => { x: number; y: number } | null;
-      screenPositionOfTile: (col: number, row: number) => { x: number; y: number };
-      centerOn: (id: string) => void;
-    };
-  }
+/** The test hooks the app exposes on window (see App.tsx). */
+interface AnnoHooks {
+  screenPositionOf: (id: string) => { x: number; y: number } | null;
+  screenPositionOfTile: (col: number, row: number) => { x: number; y: number };
+  centerOn: (id: string) => void;
 }
 
 async function start(page: Page, seed: number) {
   await page.goto('/');
-  await page.waitForFunction(() => Boolean(window.__anno));
+  await page.waitForFunction(() => Boolean((window as unknown as { __anno?: unknown }).__anno));
   await page.getByTestId('faction-byzantium').check();
   await page.getByTestId('seed').fill(String(seed));
   await page.getByTestId('pacing').selectOption('2');
@@ -21,10 +18,16 @@ async function start(page: Page, seed: number) {
 }
 
 async function settlementPos(page: Page, id: string) {
-  await page.evaluate((sid) => window.__anno!.centerOn(sid), id);
+  await page.evaluate(
+    (sid) => (window as unknown as { __anno: AnnoHooks }).__anno.centerOn(sid),
+    id,
+  );
   await page.waitForTimeout(400);
   return page
-    .waitForFunction((sid) => window.__anno!.screenPositionOf(sid), id)
+    .waitForFunction(
+      (sid) => (window as unknown as { __anno: AnnoHooks }).__anno.screenPositionOf(sid),
+      id,
+    )
     .then((h) => h.jsonValue());
 }
 
@@ -54,7 +57,9 @@ test('declare war, form an army, march, and storm a settlement', async ({ page }
   await expect(panel).toContainText('100%');
 
   // Right-click a tile to the west: the army moves and spends movement.
-  const west = await page.evaluate(() => window.__anno!.screenPositionOfTile(822, 120));
+  const west = await page.evaluate(() =>
+    (window as unknown as { __anno: AnnoHooks }).__anno.screenPositionOfTile(822, 120),
+  );
   await page.mouse.click(west.x, west.y, { button: 'right' });
   await expect(panel).not.toContainText('100%');
 

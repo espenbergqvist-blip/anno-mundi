@@ -8,7 +8,7 @@ import {
   type Unit,
   type Culture,
 } from '../data/schemas.ts';
-import { armyRulesFrom, economyRulesFrom } from '../economy/rules.ts';
+import { armyRulesFrom, economyRulesFrom, type EconomyRules } from '../economy/rules.ts';
 import { battleRulesFrom } from '../battle/resolver.ts';
 import { siegeRulesFrom } from '../military/combat.ts';
 import { warRulesFrom } from '../military/war.ts';
@@ -29,7 +29,8 @@ const read = (p: string) =>
   JSON.parse(readFileSync(new URL(`../../../../data/${p}`, import.meta.url), 'utf8'));
 export const balance = BalanceSchema.parse(read('balance.json'));
 export const buildings = BuildingFileSchema.parse(read('buildings/buildings.json'));
-export const rules = economyRulesFrom(balance);
+/** Unit prices as written in the unit data (×100%), so formula tests read the data's numbers directly. */
+export const rules = { ...economyRulesFrom(balance), unitCostPct: 100, unitUpkeepPct: 100 };
 export const WINTER = [2000, 4500, 2500, 1000];
 
 const est = { status: 'estimated' as const, sourceIds: [], note: 'test' };
@@ -239,9 +240,9 @@ export function testMap(): WorldMap {
 
 let cachedMap: WorldMap | null = null;
 
-export function testWorld(): World {
+export function testWorld(withRules: EconomyRules = rules): World {
   return buildWorld({
-    rules,
+    rules: withRules,
     settlements,
     buildings,
     units,
