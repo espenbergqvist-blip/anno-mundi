@@ -302,3 +302,43 @@ Defined in `ARCHITECTURE.md` §13. Validated by a Zod schema on load; failure sh
 - Settlements now require the full §6 record: `gamePopulation` must reach the city tier's minimum (`settlement.cityTierMinPop`) or stay within the castle cap; `startingBuildings` must include `core_government` at the settlement's tier, `walls` at `wallLevel`, and respect coast, resource, faith, culture and tier requirements.
 - Building chains (`data/buildings/*.json`) follow §10 with `years` (build time in years; turns = years × pacing) and a closed effect list in `packages/sim/src/data/schemas.ts`. Level *n* of `core_government` is built from tier *n*−1 and needs tier *n*'s population.
 - Units (`data/units/<culture>.json`) follow §9 with `recruitFrom: [chain, minLevel]`; rosters are per culture group in Phase 2.
+
+## 17. Phase 4 additions — characters
+
+`data/characters/*.json` — the people of 1000:
+
+```json
+{
+  "id": "basil_ii",
+  "faction": "byzantium",
+  "name": "Basil II",
+  "female": false,
+  "birthYear": 958,
+  "deathYear": null,
+  "father": "romanos_ii",
+  "mother": null,
+  "spouse": null,
+  "role": "ruler",
+  "heir": false,
+  "attributes": { "command": 9, "administration": 8, "piety": 6, "influence": 7, "renown": 1 },
+  "provenance": { "status": "estimated", "sourceIds": [], "note": "emperor 976–1025; unmarried; model knowledge — needs verification" }
+}
+```
+
+- `role`: `ruler` (one per faction), `family` (relative or spouse) or `captain` (a commander outside the family, such as al-Mansur in Córdoba).
+- `deathYear` is set only for ancestors who died before 1000, so family trees reach back.
+- A `family` record with a spouse, no parents and `heir: false` is treated as having married into the dynasty, so it cannot inherit.
+- Attributes are game values (0–10; Renown −5 to +5). Identities, dates and relationships are historical estimates; uncertain items carry `[U]`.
+- Validation: links exist; spouses name each other; a father is male and a mother female, each at least 12 years older than the child; no living person over 95 in 1000; one ruler per faction.
+- At game start each person gets a rolled lifespan. A faction with no records gets a generated family. A dynasty with fewer than `character.minStartingHeirs` possible heirs gets generated adult cousins.
+
+`data/names/*.json` — given names per culture group (`culture`, `male`, `female`; at least 5 each), used for people born or generated in play. Validation: every culture of a faction in a scenario has a list.
+
+`data/traits/traits.json` and `data/traits/retinue.json` follow §11, with these Phase 4 details:
+
+- **Trait effects** are a closed list: `command`, `administration`, `piety`, `influence`, `renown` (attribute points), `lifespan` (years), `governorOrderBp`, `governorIncomeBp` and `morale` (points added to every unit of a general's army).
+- **Trigger moments** (`when`): `yearly`, `governor` (yearly, for a settlement's governor) and `battle` (after a battle, for its general).
+- **Conditions** use the whitelisted language in `packages/sim/src/characters/conditions.ts`, whose variable list is the only vocabulary. `validate-data` parses every condition.
+- **Opposites:** gaining a trait first removes a level of an opposing trait.
+- **Retinue:** at most one new retinue member per check, and at most 8 in all.
+- **Text:** descriptions are locale keys (`trait.<id>.desc`, `retinue.<id>.desc`) in `locales/en.json`.

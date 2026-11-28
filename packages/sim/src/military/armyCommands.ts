@@ -316,7 +316,10 @@ export function applyArmyCommand(world: World, state: GameState, cmd: ArmyComman
     case 'SailArmy': {
       const army = state.armies[cmd.armyId]!;
       const tile = landingTile(world, state, cmd.factionId, cmd.toSettlement)!;
-      return { ...state, armies: { ...state.armies, [army.id]: { ...army, tile, movement: 0 } } };
+      return {
+        ...state,
+        armies: { ...state.armies, [army.id]: { ...army, tile, movement: 0, landed: true } },
+      };
     }
     case 'DeclareWar':
       return startWar(state, cmd.factionId, cmd.target);
@@ -347,6 +350,8 @@ export function applyArmyCommand(world: World, state: GameState, cmd: ArmyComman
         tile,
         units: moving,
         captain: { command },
+        general: null,
+        landed: false,
         movement: movementOf(world, moving),
       };
       return {

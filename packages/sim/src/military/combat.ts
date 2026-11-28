@@ -8,6 +8,7 @@ import type { Balance } from '../data/schemas.ts';
 import type { World } from '../economy/world.ts';
 import { effect } from '../economy/formulas.ts';
 import type { GameState, SettlementState } from '../state.ts';
+import { leadershipOf } from '../characters/posts.ts';
 import { sortedIds } from '../util/sortedIds.ts';
 import {
   resolveBattle,
@@ -156,7 +157,7 @@ function sideOf(
   state: GameState,
   owner: string,
   units: readonly ArmyUnit[],
-  command: number,
+  lead: { command: number; morale: number },
   stance: Stance,
   tile: number,
 ): BattleSideInput {
@@ -165,10 +166,30 @@ function sideOf(
     units: units
       .filter((u) => world.units[u.unit])
       .map((u) => ({ unit: world.units[u.unit]!, men: u.men, exp: u.exp })),
-    command,
+    command: lead.command,
+    moraleBonus: lead.morale,
     stance,
     homeSoil: regionOwnerAt(world, state, tile) === owner,
   };
+}
+
+/** A garrison fighting on its own is led by the settlement's governor, if it has one. */
+function garrisonLead(
+  world: World,
+  state: GameState,
+  st: SettlementState,
+): { command: number; morale: number } {
+  if (!st.governor) return { command: 1, morale: 0 };
+  return leadershipOf(world, state, {
+    id: '',
+    owner: st.owner,
+    tile: 0,
+    units: [],
+    captain: { command: 1 },
+    general: st.governor,
+    landed: false,
+    movement: 0,
+  });
 }
 
 /** The defender's stance chosen by rule (brief §6): defensive when outnumbered, otherwise balanced. */
@@ -410,13 +431,21 @@ export function battleInputs(
     const aMen = aUnits.reduce((t, u) => t + u.men, 0);
     const dMen = d.units.reduce((t, u) => t + u.men, 0);
     return {
-      attacker: sideOf(world, state, a.owner, aUnits, a.captain.command, cmd.stance, d.tile),
+      attacker: sideOf(
+        world,
+        state,
+        a.owner,
+        aUnits,
+        leadershipOf(world, state, a),
+        cmd.stance,
+        d.tile,
+      ),
       defender: sideOf(
         world,
         state,
         d.owner,
         d.units,
-        d.captain.command,
+        leadershipOf(world, state, d),
         aiStance(aMen, dMen),
         d.tile,
       ),
@@ -430,13 +459,21 @@ export function battleInputs(
     if (!st || !besieger || tile === undefined) return null;
     const gUnits = st.garrison.map((g) => ({ unit: g.unit, men: g.men, exp: 0 }));
     return {
-      attacker: sideOf(world, state, st.owner, gUnits, 1, cmd.stance, besieger.tile),
+      attacker: sideOf(
+        world,
+        state,
+        st.owner,
+        gUnits,
+        garrisonLead(world, state, st),
+        cmd.stance,
+        besieger.tile,
+      ),
       defender: sideOf(
         world,
         state,
         besieger.owner,
         besieger.units,
-        besieger.captain.command,
+        leadershipOf(world, state, besieger),
         aiStance(0, 1),
         besieger.tile,
       ),
@@ -447,7 +484,9 @@ export function battleInputs(
   const st = state.settlements[cmd.settlementId];
   const tile = world.settlementTile[cmd.settlementId];
   if (!army || !st || tile === undefined) return null;
-  const wallPct = wallPctOf(world, siege, st);
+  // A successful infiltration opens the gates to the spy's faction: no wall bonus.
+  const open = st.infiltrated?.by === army.owner && st.infiltrated.untilTurn >= state.meta.turn;
+  const wallPct = open ? 100 : wallPctOf(world, siege, st);
   if (wallPct > 100 && !cmd.assault) return null;
   const { armyAt } = occupancy(world, state);
   const inside = armyAt.get(tile);
@@ -458,13 +497,21 @@ export function battleInputs(
   const aMen = army.units.reduce((t, u) => t + u.men, 0);
   const dMen = dUnits.reduce((t, u) => t + u.men, 0);
   return {
-    attacker: sideOf(world, state, army.owner, army.units, army.captain.command, cmd.stance, tile),
+    attacker: sideOf(
+      world,
+      state,
+      army.owner,
+      army.units,
+      leadershipOf(world, state, army),
+      cmd.stance,
+      tile,
+    ),
     defender: sideOf(
       world,
       state,
       st.owner,
       dUnits,
-      insideArmy?.captain.command ?? 1,
+      insideArmy ? leadershipOf(world, state, insideArmy) : garrisonLead(world, state, st),
       aiStance(aMen, dMen),
       tile,
     ),
@@ -625,7 +672,9 @@ export function applyCombatCommand(
   const army = state.armies[cmd.armyId]!;
   const st = state.settlements[cmd.settlementId]!;
   const tile = world.settlementTile[cmd.settlementId]!;
-  const wallPct = wallPctOf(world, siege, st);
+  const gatesOpen =
+    st.infiltrated?.by === army.owner && st.infiltrated.untilTurn >= state.meta.turn;
+  const wallPct = gatesOpen ? 100 : wallPctOf(world, siege, st);
   const walled = wallPct > 100;
   if (walled && !cmd.assault) {
     if (st.siege)

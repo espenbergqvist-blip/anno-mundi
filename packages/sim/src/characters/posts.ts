@@ -1,0 +1,401 @@
+/**
+ * Generals, governors, heirs and adoption (brief §5.6): the commands that
+ * place characters, the effects of a governor on a settlement and of a
+ * general on a battle, and what a battle does to the generals who fought it.
+ */
+import { z } from 'zod';
+import { dateOfTurn } from '../calendar.ts';
+import type { Balance } from '../data/schemas.ts';
+import type { GovernorBonus } from '../economy/state.ts';
+import type { World } from '../economy/world.ts';
+import type { BattleRecord } from '../military/combat.ts';
+import type { RngState } from '../rng.ts';
+import type { ArmyState, GameState } from '../state.ts';
+import { sortedIds } from '../util/sortedIds.ts';
+import { ageOf, isAlive, isEligible, lawOf, type LifeEvent } from './life.ts';
+import type { CharacterState } from './state.ts';
+import { effectSum, effectiveAttrs, runTriggers, type TraitEvent } from './traits.ts';
+
+const Id = z.string().min(1);
+export const AssignGeneralSchema = z
+  .object({
+    type: z.literal('AssignGeneral'),
+    factionId: Id,
+    armyId: Id,
+    characterId: Id.nullable(),
+  })
+  .strict();
+export const AssignGovernorSchema = z
+  .object({
+    type: z.literal('AssignGovernor'),
+    factionId: Id,
+    settlementId: Id,
+    characterId: Id.nullable(),
+  })
+  .strict();
+export const DesignateHeirSchema = z
+  .object({ type: z.literal('DesignateHeir'), factionId: Id, characterId: Id })
+  .strict();
+export const AdoptCharacterSchema = z
+  .object({ type: z.literal('AdoptCharacter'), factionId: Id, characterId: Id })
+  .strict();
+export const POST_COMMAND_SCHEMAS = [
+  AssignGeneralSchema,
+  AssignGovernorSchema,
+  DesignateHeirSchema,
+  AdoptCharacterSchema,
+] as const;
+export type PostCommand =
+  | z.infer<typeof AssignGeneralSchema>
+  | z.infer<typeof AssignGovernorSchema>
+  | z.infer<typeof DesignateHeirSchema>
+  | z.infer<typeof AdoptCharacterSchema>;
+
+const POST_TYPES = new Set(['AssignGeneral', 'AssignGovernor', 'DesignateHeir', 'AdoptCharacter']);
+export function isPostCommand(cmd: { type: string }): cmd is PostCommand {
+  return POST_TYPES.has(cmd.type);
+}
+
+export interface GovernorRules {
+  incomeBpPerAdmin: number;
+  corruptionCutBpPerAdmin: number;
+}
+export function governorRulesFrom(balance: Balance): GovernorRules {
+  const v = (k: string) => {
+    const e = balance[k];
+    if (!e || typeof e.value !== 'number') throw new Error(`balance.json is missing ${k}`);
+    return e.value;
+  };
+  return {
+    incomeBpPerAdmin: v('governor.incomeBpPerAdmin'),
+    corruptionCutBpPerAdmin: v('governor.corruptionCutBpPerAdmin'),
+  };
+}
+
+export const DEFAULT_GOVERNOR_RULES: GovernorRules = {
+  incomeBpPerAdmin: 150,
+  corruptionCutBpPerAdmin: 100,
+};
+
+function yearOf(state: GameState): number {
+  return dateOfTurn(state.meta.turn, state.meta.pacing, state.meta.startYear).year;
+}
+
+function comingOfAge(world: World, faction: string): number {
+  return world.cultures[world.factions[faction]?.culture ?? '']?.comingOfAge ?? 16;
+}
+
+/** Where a character currently serves. */
+export function postOf(
+  state: GameState,
+  id: string,
+): { kind: 'general'; armyId: string } | { kind: 'governor'; settlementId: string } | null {
+  for (const aid of sortedIds(state.armies))
+    if (state.armies[aid]!.general === id) return { kind: 'general', armyId: aid };
+  for (const sid of sortedIds(state.settlements))
+    if (state.settlements[sid]!.governor === id) return { kind: 'governor', settlementId: sid };
+  return null;
+}
+
+/** A governor's effect on a settlement: Administration raises income and cuts corruption; traits add the rest. */
+export function governorBonusOf(world: World, c: CharacterState): GovernorBonus {
+  const a = effectiveAttrs(world, c);
+  return {
+    incomeBp:
+      a.administration * world.governor.incomeBpPerAdmin + effectSum(world, c, 'governorIncomeBp'),
+    orderBp: effectSum(world, c, 'governorOrderBp'),
+    corruptionCutBp: a.administration * world.governor.corruptionCutBpPerAdmin,
+  };
+}
+
+/** Battle command (0–3, like an unnamed captain's 1–3) and morale bonus of an army's leader. */
+export function leadershipOf(
+  world: World,
+  state: GameState,
+  army: ArmyState,
+): { command: number; morale: number } {
+  const g = army.general ? state.characters[army.general] : undefined;
+  if (!g || !isAlive(g)) return { command: army.captain.command, morale: 0 };
+  return {
+    command: Math.min(3, Math.trunc(effectiveAttrs(world, g).command / 3)),
+    morale: effectSum(world, g, 'morale'),
+  };
+}
+
+function canServe(
+  world: World,
+  state: GameState,
+  c: CharacterState | undefined,
+  faction: string,
+): string | null {
+  if (!c || !isAlive(c)) return 'no such living character';
+  if (c.faction !== faction) return 'that character serves another faction';
+  if (ageOf(c, yearOf(state)) < comingOfAge(world, faction)) return 'too young to serve';
+  return null;
+}
+
+export function validatePostCommand(
+  world: World,
+  state: GameState,
+  cmd: PostCommand,
+): string | null {
+  if (!state.factions[cmd.factionId]) return 'unknown faction';
+  const c = cmd.characterId ? state.characters[cmd.characterId] : undefined;
+  switch (cmd.type) {
+    case 'AssignGeneral': {
+      const army = state.armies[cmd.armyId];
+      if (!army || army.owner !== cmd.factionId) return 'not your army';
+      if (cmd.characterId === null) return null;
+      const why = canServe(world, state, c, cmd.factionId);
+      if (why) return why;
+      const post = postOf(state, cmd.characterId);
+      if (post?.kind === 'general' && post.armyId !== cmd.armyId)
+        return 'already leads another army';
+      return null;
+    }
+    case 'AssignGovernor': {
+      const st = state.settlements[cmd.settlementId];
+      if (!st || st.owner !== cmd.factionId) return 'not your settlement';
+      if (cmd.characterId === null) return null;
+      const why = canServe(world, state, c, cmd.factionId);
+      if (why) return why;
+      if (postOf(state, cmd.characterId)?.kind === 'general')
+        return 'leads an army; relieve them first';
+      return null;
+    }
+    case 'DesignateHeir': {
+      if (lawOf(world, cmd.factionId) !== 'designation')
+        return 'only realms with designated succession name their heir';
+      if (!c || cmd.characterId === state.courts[cmd.factionId]?.ruler)
+        return 'not a possible heir';
+      return isEligible(world, c, cmd.factionId, 'designation', yearOf(state))
+        ? null
+        : 'cannot inherit';
+    }
+    case 'AdoptCharacter': {
+      if (!c || !isAlive(c) || c.faction !== cmd.factionId) return 'no such living character';
+      if (c.family) return 'already of the family';
+      return c.adoptable ? null : 'only a captain who has won a major battle can be adopted';
+    }
+  }
+}
+
+export function applyPostCommand(world: World, state: GameState, cmd: PostCommand): GameState {
+  switch (cmd.type) {
+    case 'AssignGeneral':
+      return {
+        ...state,
+        armies: {
+          ...state.armies,
+          [cmd.armyId]: { ...state.armies[cmd.armyId]!, general: cmd.characterId },
+        },
+      };
+    case 'AssignGovernor': {
+      const settlements = { ...state.settlements };
+      // A governor holds one settlement at a time.
+      for (const sid of sortedIds(settlements))
+        if (cmd.characterId && settlements[sid]!.governor === cmd.characterId)
+          settlements[sid] = { ...settlements[sid]!, governor: null, governorBonus: null };
+      const c = cmd.characterId ? state.characters[cmd.characterId]! : null;
+      settlements[cmd.settlementId] = {
+        ...settlements[cmd.settlementId]!,
+        governor: cmd.characterId,
+        governorBonus: c ? governorBonusOf(world, c) : null,
+      };
+      return { ...state, settlements };
+    }
+    case 'DesignateHeir':
+      return {
+        ...state,
+        courts: {
+          ...state.courts,
+          [cmd.factionId]: { ...state.courts[cmd.factionId]!, heir: cmd.characterId },
+        },
+      };
+    case 'AdoptCharacter': {
+      const c = state.characters[cmd.characterId]!;
+      const ruler = state.courts[cmd.factionId]?.ruler ?? null;
+      const rulerC = ruler ? state.characters[ruler] : undefined;
+      return {
+        ...state,
+        characters: {
+          ...state.characters,
+          [c.id]: {
+            ...c,
+            family: true,
+            adoptable: false,
+            dynasty: cmd.factionId,
+            father: rulerC && !rulerC.female ? rulerC.id : c.father,
+            mother: rulerC?.female ? rulerC.id : c.mother,
+          },
+        },
+      };
+    }
+  }
+}
+
+/** Clears posts held by the dead or by another faction's people, and refreshes every governor's effect. */
+export function refreshPosts(world: World, state: GameState): GameState {
+  const settlements = { ...state.settlements };
+  for (const sid of sortedIds(settlements)) {
+    const st = settlements[sid]!;
+    if (!st.governor) continue;
+    const c = state.characters[st.governor];
+    settlements[sid] =
+      c && isAlive(c) && c.faction === st.owner
+        ? { ...st, governorBonus: governorBonusOf(world, c) }
+        : { ...st, governor: null, governorBonus: null };
+  }
+  const armies = { ...state.armies };
+  for (const aid of sortedIds(armies)) {
+    const a = armies[aid]!;
+    if (!a.general) continue;
+    const c = state.characters[a.general];
+    if (!c || !isAlive(c) || c.faction !== a.owner) armies[aid] = { ...a, general: null };
+  }
+  return { ...state, settlements, armies };
+}
+
+function sharePct(
+  world: World,
+  units: readonly { unit: string; men: number }[],
+  test: (tags: readonly string[]) => boolean,
+): number {
+  const all = units.reduce((t, u) => t + u.men, 0);
+  if (all === 0) return 0;
+  const hit = units
+    .filter((u) => test(world.units[u.unit]?.tags ?? []))
+    .reduce((t, u) => t + u.men, 0);
+  return Math.trunc((hit * 100) / all);
+}
+
+/**
+ * After a battle: each general's battle traits are checked; an unnamed
+ * captain who wins decisively becomes a named, adoptable captain; a general
+ * whose army is destroyed falls.
+ */
+export function afterBattle(
+  world: World,
+  stateIn: GameState,
+  record: BattleRecord,
+  sackedOrOccupied: 'sacked' | 'occupied' | null,
+  armiesBefore: Readonly<Record<string, ArmyState>>,
+): { state: GameState; events: (TraitEvent | LifeEvent)[] } {
+  let state = stateIn;
+  let rng: RngState = state.rng;
+  const events: (TraitEvent | LifeEvent)[] = [];
+  const year = yearOf(state);
+  const menA = record.attackerUnits.reduce((t, u) => t + u.men, 0);
+  const menD = record.defenderUnits.reduce((t, u) => t + u.men, 0);
+  const sides = [
+    {
+      armyId: record.attackerArmy,
+      attacker: true,
+      units: record.attackerUnits,
+      mine: menA,
+      theirs: menD,
+    },
+    {
+      armyId: record.defenderArmy,
+      attacker: false,
+      units: record.defenderUnits,
+      mine: menD,
+      theirs: menA,
+    },
+  ];
+  const characters = { ...state.characters };
+  const armies = { ...state.armies };
+  for (const side of sides) {
+    if (!side.armyId) continue;
+    const before = armiesBefore[side.armyId];
+    if (!before) continue;
+    const won = (record.winner === 'attacker') === side.attacker;
+    const after = armies[side.armyId];
+    let generalId = before.general;
+    if (generalId && !characters[generalId]) generalId = null;
+    // An army destroyed in battle loses its general (killed or lost in the rout).
+    if (!after && generalId) {
+      const g = characters[generalId]!;
+      if (isAlive(g)) {
+        characters[generalId] = { ...g, deathYear: year };
+        events.push({
+          type: 'CharacterDied',
+          characterId: generalId,
+          faction: g.faction,
+          age: ageOf(g, year),
+        });
+      }
+      continue;
+    }
+    if (!after) continue;
+    // A captain who wins a decisive battle is remembered by name, and may be adopted.
+    if (
+      !generalId &&
+      won &&
+      record.decisive &&
+      before.owner !== 'independent' &&
+      state.factions[before.owner]
+    ) {
+      const id = `ch_${state.meta.nextCharacterId}`;
+      const culture = world.factions[before.owner]?.culture ?? '';
+      const names = world.names[culture]?.male ?? ['Captain'];
+      const name = names[(state.meta.nextCharacterId * 7) % names.length]!;
+      characters[id] = {
+        id,
+        name,
+        faction: before.owner,
+        female: false,
+        birthYear: year - 30,
+        deathYear: null,
+        lifespan: 60,
+        father: null,
+        mother: null,
+        spouse: null,
+        dynasty: null,
+        family: false,
+        attrs: {
+          command: Math.min(10, before.captain.command * 3),
+          administration: 3,
+          piety: 3,
+          influence: 3,
+          renown: 1,
+        },
+        traits: {},
+        retinue: [],
+        adoptable: true,
+      };
+      state = {
+        ...state,
+        meta: { ...state.meta, nextCharacterId: state.meta.nextCharacterId + 1 },
+      };
+      armies[side.armyId] = { ...after, general: id };
+      events.push({ type: 'CaptainNamed', characterId: id, faction: before.owner });
+      generalId = id;
+    } else if (generalId && won && record.decisive && !characters[generalId]!.family) {
+      characters[generalId] = { ...characters[generalId]!, adoptable: true };
+    }
+    if (!generalId || !isAlive(characters[generalId]!)) continue;
+    const vars = {
+      'battle.won': won ? 1 : 0,
+      'battle.decisive': record.decisive ? 1 : 0,
+      'battle.attacker': side.attacker ? 1 : 0,
+      'battle.odds': Math.trunc((side.mine * 100) / Math.max(1, side.theirs)),
+      'battle.siege': record.kind === 'assault' || record.kind === 'sally' ? 1 : 0,
+      'battle.cavalryPct': sharePct(
+        world,
+        side.units,
+        (t) => t.includes('cavalry') || t.includes('camel'),
+      ),
+      'battle.missilePct': sharePct(world, side.units, (t) => t.includes('missile')),
+      'battle.sea': before.landed ? 1 : 0,
+      'battle.sacked': side.attacker && won && sackedOrOccupied === 'sacked' ? 1 : 0,
+      'battle.occupied': side.attacker && won && sackedOrOccupied === 'occupied' ? 1 : 0,
+      age: ageOf(characters[generalId]!, year),
+    };
+    const res = runTriggers(world, characters[generalId]!, 'battle', vars, rng);
+    rng = res.rng;
+    characters[generalId] = res.character;
+    events.push(...res.events);
+  }
+  return { state: { ...state, characters, armies, rng }, events };
+}

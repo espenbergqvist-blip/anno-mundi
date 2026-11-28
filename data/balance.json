@@ -166,6 +166,143 @@
     "value": 7500,
     "why": "AI recruits garrison when order is below this and it can afford it (brief §5.15: hold order ≥ 70%)."
   },
+  "character.lifespanBandsBp": {
+    "value": [1500, 2500, 4000, 2000],
+    "why": "Weights of the lifespan bands: death in childhood, as a young adult, in middle age, in old age (brief §5.6 lifespan roll; medieval elites often died young)."
+  },
+  "character.lifespanBandYears": {
+    "value": [1, 15, 16, 45, 46, 65, 66, 85],
+    "why": "Age range of each lifespan band, as [from, to] pairs."
+  },
+  "character.marriageChanceBp": {
+    "value": 4000,
+    "why": "Yearly chance that an unmarried adult of the ruling family marries (arranged matches came quickly)."
+  },
+  "character.marriageMaxAge": {
+    "value": 40,
+    "why": "No new marriages are arranged for family members older than this."
+  },
+  "character.heirlessMarriageMaxAge": {
+    "value": 70,
+    "why": "A ruler with no heir still marries (a young spouse) up to this age; without it a fifth of dynasties died out within a century in long runs (60 still let France end in 1014)."
+  },
+  "character.distantRelativeBp": {
+    "value": 2500,
+    "why": "Each year a dynasty has fewer than character.minStartingHeirs possible heirs, a distant relative may come forward (long runs: 2–3 of 25 dynasties, including large realms, ended within 50 years without it)."
+  },
+  "character.minStartingHeirs": {
+    "value": 2,
+    "why": "At the start, a dynasty with fewer possible heirs gets generated adult cousins (relatives the sources do not record), so one unlucky death does not end a realm in the first years."
+  },
+  "character.birthChanceBp": {
+    "value": 3000,
+    "why": "Yearly chance of a child for a married couple while the wife is of fertile age (long runs: 3500 made families grow without limit)."
+  },
+  "character.fertileYears": {
+    "value": [16, 42],
+    "why": "First and last fertile age for women."
+  },
+  "character.birthChanceDropPerChildBp": {
+    "value": 500,
+    "why": "Each child already born lowers the yearly birth chance, keeping families to about four children (long runs: 3500/400 gave six or seven)."
+  },
+  "character.inheritSpread": {
+    "value": 2,
+    "why": "Children's attributes are the parents' average plus or minus up to this many points."
+  },
+  "character.spouseAgeGap": {
+    "value": [8, 6],
+    "why": "A generated spouse is up to 8 years younger or 6 years older."
+  },
+  "character.designationDisputeBp": {
+    "value": [6000, 700],
+    "why": "Designation (brief §5.6): dispute chance = 60% minus 7% per point of the heir's Influence, clamped to 5–95%."
+  },
+  "governor.incomeBpPerAdmin": {
+    "value": 150,
+    "why": "Each point of a governor's Administration adds 1.5% to the settlement's gross income (brief §5.4: governor traits matter; a capable governor at 8 adds 12%)."
+  },
+  "governor.corruptionCutBpPerAdmin": {
+    "value": 100,
+    "why": "Each point of a governor's Administration takes 1 percentage point off corruption (brief §5.4: corruption reduced by governor traits)."
+  },
+  "agent.costByKind": {
+    "value": [400, 500, 700, 450, 350],
+    "why": "Recruitment cost of diplomat, spy, assassin, merchant, cleric (brief §5.7); comparable to a unit, so agents are a real choice."
+  },
+  "agent.upkeepByKind": {
+    "value": [120, 150, 200, 100, 90],
+    "why": "Yearly upkeep of diplomat, spy, assassin, merchant, cleric (brief §5.7: agents cost upkeep)."
+  },
+  "agent.startSkill": { "value": 2, "why": "Skill (0–10) of a newly recruited agent." },
+  "agent.movementPoints": {
+    "value": 1800,
+    "why": "Agents travel light: as fast as cavalry, and not stopped by zones of control."
+  },
+  "agent.capPerSettlements": {
+    "value": 3,
+    "why": "Agents of each kind per faction: 1 plus 1 for every 3 settlements (brief §5.7: capped by settlement count)."
+  },
+  "agent.skillGainBp": {
+    "value": 3000,
+    "why": "Chance that a successful action raises the agent's skill by 1."
+  },
+  "agent.deathOnFailBp": {
+    "value": [0, 2500, 5000, 2000, 0],
+    "why": "Chance that a failed action costs the agent's life (diplomat, spy, assassin, merchant, cleric); envoys and clerics are protected by custom."
+  },
+  "agent.bribeArmy": {
+    "value": [2000, 600, 80],
+    "why": "Bribe an army: chance = 20% + 6% per skill − 0.8% per 100 men, clamped 5–95%."
+  },
+  "agent.bribeArmyCostPerMan": {
+    "value": 4,
+    "why": "Coin paid per man when a bribe of an army is attempted."
+  },
+  "agent.bribeSettlement": {
+    "value": [1500, 600, 150],
+    "why": "Bribe a settlement: chance = 15% + 6% per skill − 1.5% per 100 garrison men, clamped 5–95%."
+  },
+  "agent.bribeSettlementCostPerPop": {
+    "value": 200,
+    "why": "Coin per 1000 population paid when a bribe of a settlement is attempted."
+  },
+  "agent.infiltrate": {
+    "value": [4000, 500, 500],
+    "why": "Infiltrate a settlement: chance = 40% + 5% per skill − 5% per wall level. Success reveals it and opens the gates for the spy's faction for 2 turns."
+  },
+  "agent.infiltrateTurns": {
+    "value": 2,
+    "why": "Turns an infiltration keeps the gates open to the spy's faction."
+  },
+  "agent.counter": {
+    "value": [3000, 500, 500],
+    "why": "Expose an enemy agent: chance = 30% + 5% per own skill − 5% per target skill; success removes it."
+  },
+  "agent.assassinate": {
+    "value": [2500, 600, 300],
+    "why": "Assassinate a general or governor: chance = 25% + 6% per skill − 3% per point of the target's (Command + Influence) / 2."
+  },
+  "agent.sabotage": {
+    "value": [3000, 500, 300],
+    "why": "Sabotage a building: chance = 30% + 5% per skill − 3% per wall level; success lowers the building by one level."
+  },
+  "agent.buyOut": {
+    "value": [3000, 500, 500],
+    "why": "Buy out a rival merchant: chance = 30% + 5% per own skill − 5% per target skill."
+  },
+  "agent.merchantIncomePct": {
+    "value": 60,
+    "why": "A merchant in a settlement with resources earns yearly (sum of resource values) × (5 + skill) × 60% ÷ 10 coin."
+  },
+  "agent.clericConversionBpPerSkill": {
+    "value": 20,
+    "why": "Each turn a cleric moves 0.2% per skill point of a settlement's people to its faith."
+  },
+  "fog.sightTiles": {
+    "value": [10, 8, 6, 12],
+    "why": "Sight radius in tiles of a settlement, an army, an agent and a spy (fog of war, owner decision for Phase 4). 10 tiles is about 2.5° — a few days' ride."
+  },
   "army.maxUnits": { "value": 20, "why": "Units per army (brief §5.8)." },
   "army.movementPoints": {
     "value": [1200, 1800, 800],
@@ -344,6 +481,14 @@
   "ai.spendingWarBp": {
     "value": [3000, 6000, 1000],
     "why": "At war: share of treasury for buildings, military and reserve (brief §5.15)."
+  },
+  "ai.agentMinChanceBp": {
+    "value": 4000,
+    "why": "The AI tries an agent action only at a 40% chance or better (60% blocked every action of a new agent in long runs)."
+  },
+  "ai.agentReserveYears": {
+    "value": 1,
+    "why": "The AI recruits an agent only if a year's income stays in the treasury afterwards."
   },
   "ai.warGarrisonExtra": {
     "value": 3,

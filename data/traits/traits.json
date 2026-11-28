@@ -1,0 +1,1666 @@
+[
+  {
+    "id": "able_steward",
+    "category": "governance",
+    "levels": [
+      {
+        "level": 1,
+        "label": "Careful Steward",
+        "effects": {
+          "administration": 1
+        }
+      },
+      {
+        "level": 2,
+        "label": "Able Steward",
+        "effects": {
+          "administration": 2,
+          "governorIncomeBp": 300
+        }
+      },
+      {
+        "level": 3,
+        "label": "Master of Revenues",
+        "effects": {
+          "administration": 3,
+          "governorIncomeBp": 600
+        }
+      }
+    ],
+    "opposes": ["spendthrift"],
+    "triggers": [
+      {
+        "when": "governor",
+        "if": "governor.order >= 8000 && governor.rioting == 0",
+        "chanceBp": 1500,
+        "gain": 1
+      }
+    ],
+    "description": "locale:trait.able_steward.desc",
+    "provenance": {
+      "status": "invented",
+      "sourceIds": [],
+      "note": "original trait written for this game"
+    }
+  },
+  {
+    "id": "spendthrift",
+    "category": "governance",
+    "levels": [
+      {
+        "level": 1,
+        "label": "Free-Handed",
+        "effects": {
+          "administration": -1,
+          "governorIncomeBp": -200
+        }
+      },
+      {
+        "level": 2,
+        "label": "Spendthrift",
+        "effects": {
+          "administration": -2,
+          "governorIncomeBp": -500
+        }
+      }
+    ],
+    "opposes": ["able_steward"],
+    "triggers": [
+      {
+        "when": "yearly",
+        "if": "administration <= 2",
+        "chanceBp": 300,
+        "gain": 1
+      }
+    ],
+    "description": "locale:trait.spendthrift.desc",
+    "provenance": {
+      "status": "invented",
+      "sourceIds": [],
+      "note": "original trait written for this game"
+    }
+  },
+  {
+    "id": "builder",
+    "category": "governance",
+    "levels": [
+      {
+        "level": 1,
+        "label": "Patron of Masons",
+        "effects": {
+          "administration": 1
+        }
+      },
+      {
+        "level": 2,
+        "label": "Builder",
+        "effects": {
+          "administration": 1,
+          "governorOrderBp": 200
+        }
+      },
+      {
+        "level": 3,
+        "label": "Great Builder",
+        "effects": {
+          "administration": 2,
+          "governorOrderBp": 400,
+          "renown": 1
+        }
+      }
+    ],
+    "opposes": [],
+    "triggers": [
+      {
+        "when": "governor",
+        "if": "governor.built >= 1",
+        "chanceBp": 2500,
+        "gain": 1
+      }
+    ],
+    "description": "locale:trait.builder.desc",
+    "provenance": {
+      "status": "invented",
+      "sourceIds": [],
+      "note": "original trait written for this game"
+    }
+  },
+  {
+    "id": "just_judge",
+    "category": "governance",
+    "levels": [
+      {
+        "level": 1,
+        "label": "Fair-Minded",
+        "effects": {
+          "governorOrderBp": 200
+        }
+      },
+      {
+        "level": 2,
+        "label": "Just Judge",
+        "effects": {
+          "governorOrderBp": 400,
+          "influence": 1
+        }
+      }
+    ],
+    "opposes": ["cruel"],
+    "triggers": [
+      {
+        "when": "governor",
+        "if": "governor.order >= 7000",
+        "chanceBp": 1000,
+        "gain": 1
+      }
+    ],
+    "description": "locale:trait.just_judge.desc",
+    "provenance": {
+      "status": "invented",
+      "sourceIds": [],
+      "note": "original trait written for this game"
+    }
+  },
+  {
+    "id": "cruel",
+    "category": "governance",
+    "levels": [
+      {
+        "level": 1,
+        "label": "Harsh",
+        "effects": {
+          "governorOrderBp": 100,
+          "renown": -1
+        }
+      },
+      {
+        "level": 2,
+        "label": "Cruel",
+        "effects": {
+          "renown": -2,
+          "influence": -1
+        }
+      },
+      {
+        "level": 3,
+        "label": "Terror of the Land",
+        "effects": {
+          "renown": -3,
+          "governorOrderBp": 300
+        }
+      }
+    ],
+    "opposes": ["merciful", "just_judge"],
+    "triggers": [
+      {
+        "when": "battle",
+        "if": "battle.sacked == 1",
+        "chanceBp": 4000,
+        "gain": 1
+      },
+      {
+        "when": "governor",
+        "if": "governor.rioting == 1",
+        "chanceBp": 1500,
+        "gain": 1
+      }
+    ],
+    "description": "locale:trait.cruel.desc",
+    "provenance": {
+      "status": "invented",
+      "sourceIds": [],
+      "note": "original trait written for this game"
+    }
+  },
+  {
+    "id": "merciful",
+    "category": "governance",
+    "levels": [
+      {
+        "level": 1,
+        "label": "Clement",
+        "effects": {
+          "renown": 1
+        }
+      },
+      {
+        "level": 2,
+        "label": "Merciful",
+        "effects": {
+          "renown": 2,
+          "governorOrderBp": 200
+        }
+      }
+    ],
+    "opposes": ["cruel"],
+    "triggers": [
+      {
+        "when": "battle",
+        "if": "battle.occupied == 1",
+        "chanceBp": 2500,
+        "gain": 1
+      }
+    ],
+    "description": "locale:trait.merciful.desc",
+    "provenance": {
+      "status": "invented",
+      "sourceIds": [],
+      "note": "original trait written for this game"
+    }
+  },
+  {
+    "id": "corrupt",
+    "category": "governance",
+    "levels": [
+      {
+        "level": 1,
+        "label": "Grasping",
+        "effects": {
+          "governorIncomeBp": -300
+        }
+      },
+      {
+        "level": 2,
+        "label": "Corrupt",
+        "effects": {
+          "governorIncomeBp": -600,
+          "influence": 1
+        }
+      }
+    ],
+    "opposes": ["incorruptible"],
+    "triggers": [
+      {
+        "when": "yearly",
+        "if": "administration <= 3 && settlements >= 5",
+        "chanceBp": 200,
+        "gain": 1
+      }
+    ],
+    "description": "locale:trait.corrupt.desc",
+    "provenance": {
+      "status": "invented",
+      "sourceIds": [],
+      "note": "original trait written for this game"
+    }
+  },
+  {
+    "id": "incorruptible",
+    "category": "governance",
+    "levels": [
+      {
+        "level": 1,
+        "label": "Honest",
+        "effects": {
+          "governorIncomeBp": 200
+        }
+      },
+      {
+        "level": 2,
+        "label": "Incorruptible",
+        "effects": {
+          "governorIncomeBp": 400,
+          "influence": 1
+        }
+      }
+    ],
+    "opposes": ["corrupt"],
+    "triggers": [
+      {
+        "when": "yearly",
+        "if": "piety >= 7",
+        "chanceBp": 300,
+        "gain": 1
+      }
+    ],
+    "description": "locale:trait.incorruptible.desc",
+    "provenance": {
+      "status": "invented",
+      "sourceIds": [],
+      "note": "original trait written for this game"
+    }
+  },
+  {
+    "id": "tax_gatherer",
+    "category": "governance",
+    "levels": [
+      {
+        "level": 1,
+        "label": "Tax Gatherer",
+        "effects": {
+          "governorIncomeBp": 400,
+          "governorOrderBp": -300
+        }
+      }
+    ],
+    "opposes": ["friend_of_the_poor"],
+    "triggers": [
+      {
+        "when": "governor",
+        "if": "governor.taxRate >= 2",
+        "chanceBp": 1500,
+        "gain": 1
+      },
+      {
+        "when": "governor",
+        "if": "governor.taxRate == 0",
+        "chanceBp": 1500,
+        "gain": -1
+      }
+    ],
+    "description": "locale:trait.tax_gatherer.desc",
+    "provenance": {
+      "status": "invented",
+      "sourceIds": [],
+      "note": "original trait written for this game"
+    }
+  },
+  {
+    "id": "friend_of_the_poor",
+    "category": "governance",
+    "levels": [
+      {
+        "level": 1,
+        "label": "Friend of the Poor",
+        "effects": {
+          "governorOrderBp": 300,
+          "governorIncomeBp": -200
+        }
+      }
+    ],
+    "opposes": ["tax_gatherer"],
+    "triggers": [
+      {
+        "when": "governor",
+        "if": "governor.taxRate == 0",
+        "chanceBp": 1500,
+        "gain": 1
+      }
+    ],
+    "description": "locale:trait.friend_of_the_poor.desc",
+    "provenance": {
+      "status": "invented",
+      "sourceIds": [],
+      "note": "original trait written for this game"
+    }
+  },
+  {
+    "id": "orderly",
+    "category": "governance",
+    "levels": [
+      {
+        "level": 1,
+        "label": "Keeper of Order",
+        "effects": {
+          "governorOrderBp": 200,
+          "administration": 1
+        }
+      }
+    ],
+    "opposes": [],
+    "triggers": [
+      {
+        "when": "governor",
+        "if": "governor.squalor >= 1500 && governor.rioting == 0",
+        "chanceBp": 800,
+        "gain": 1
+      }
+    ],
+    "description": "locale:trait.orderly.desc",
+    "provenance": {
+      "status": "invented",
+      "sourceIds": [],
+      "note": "original trait written for this game"
+    }
+  },
+  {
+    "id": "skilled_commander",
+    "category": "military",
+    "levels": [
+      {
+        "level": 1,
+        "label": "Promising Officer",
+        "effects": {
+          "command": 1
+        }
+      },
+      {
+        "level": 2,
+        "label": "Skilled Commander",
+        "effects": {
+          "command": 2
+        }
+      },
+      {
+        "level": 3,
+        "label": "Great Captain",
+        "effects": {
+          "command": 3,
+          "renown": 1
+        }
+      }
+    ],
+    "opposes": ["coward"],
+    "triggers": [
+      {
+        "when": "battle",
+        "if": "battle.won == 1 && battle.decisive == 1",
+        "chanceBp": 3000,
+        "gain": 1
+      }
+    ],
+    "description": "locale:trait.skilled_commander.desc",
+    "provenance": {
+      "status": "invented",
+      "sourceIds": [],
+      "note": "original trait written for this game"
+    }
+  },
+  {
+    "id": "coward",
+    "category": "military",
+    "levels": [
+      {
+        "level": 1,
+        "label": "Timid",
+        "effects": {
+          "command": -1
+        }
+      },
+      {
+        "level": 2,
+        "label": "Coward",
+        "effects": {
+          "command": -2,
+          "renown": -1
+        }
+      }
+    ],
+    "opposes": ["skilled_commander", "bold"],
+    "triggers": [
+      {
+        "when": "battle",
+        "if": "battle.won == 0 && battle.odds >= 120",
+        "chanceBp": 2500,
+        "gain": 1
+      }
+    ],
+    "description": "locale:trait.coward.desc",
+    "provenance": {
+      "status": "invented",
+      "sourceIds": [],
+      "note": "original trait written for this game"
+    }
+  },
+  {
+    "id": "bold",
+    "category": "military",
+    "levels": [
+      {
+        "level": 1,
+        "label": "Bold",
+        "effects": {
+          "command": 1,
+          "morale": 1
+        }
+      }
+    ],
+    "opposes": ["coward", "cautious"],
+    "triggers": [
+      {
+        "when": "battle",
+        "if": "battle.attacker == 1 && battle.odds < 100 && battle.won == 1",
+        "chanceBp": 3000,
+        "gain": 1
+      }
+    ],
+    "description": "locale:trait.bold.desc",
+    "provenance": {
+      "status": "invented",
+      "sourceIds": [],
+      "note": "original trait written for this game"
+    }
+  },
+  {
+    "id": "cautious",
+    "category": "military",
+    "levels": [
+      {
+        "level": 1,
+        "label": "Cautious",
+        "effects": {
+          "morale": 1
+        }
+      }
+    ],
+    "opposes": ["bold", "reckless"],
+    "triggers": [
+      {
+        "when": "battle",
+        "if": "battle.attacker == 0 && battle.won == 1",
+        "chanceBp": 1500,
+        "gain": 1
+      }
+    ],
+    "description": "locale:trait.cautious.desc",
+    "provenance": {
+      "status": "invented",
+      "sourceIds": [],
+      "note": "original trait written for this game"
+    }
+  },
+  {
+    "id": "siege_engineer",
+    "category": "military",
+    "levels": [
+      {
+        "level": 1,
+        "label": "Sapper",
+        "effects": {
+          "command": 1
+        }
+      },
+      {
+        "level": 2,
+        "label": "Siege Engineer",
+        "effects": {
+          "command": 2
+        }
+      }
+    ],
+    "opposes": [],
+    "triggers": [
+      {
+        "when": "battle",
+        "if": "battle.siege == 1 && battle.won == 1",
+        "chanceBp": 3000,
+        "gain": 1
+      }
+    ],
+    "description": "locale:trait.siege_engineer.desc",
+    "provenance": {
+      "status": "invented",
+      "sourceIds": [],
+      "note": "original trait written for this game"
+    }
+  },
+  {
+    "id": "horse_lord",
+    "category": "military",
+    "levels": [
+      {
+        "level": 1,
+        "label": "Horseman",
+        "effects": {
+          "command": 1
+        }
+      },
+      {
+        "level": 2,
+        "label": "Horse Lord",
+        "effects": {
+          "command": 2
+        }
+      }
+    ],
+    "opposes": [],
+    "triggers": [
+      {
+        "when": "battle",
+        "if": "battle.cavalryPct >= 40 && battle.won == 1",
+        "chanceBp": 2500,
+        "gain": 1
+      }
+    ],
+    "description": "locale:trait.horse_lord.desc",
+    "provenance": {
+      "status": "invented",
+      "sourceIds": [],
+      "note": "original trait written for this game"
+    }
+  },
+  {
+    "id": "sea_wolf",
+    "category": "military",
+    "levels": [
+      {
+        "level": 1,
+        "label": "Sea Raider",
+        "effects": {
+          "command": 1
+        }
+      },
+      {
+        "level": 2,
+        "label": "Sea Wolf",
+        "effects": {
+          "command": 2
+        }
+      }
+    ],
+    "opposes": [],
+    "triggers": [
+      {
+        "when": "battle",
+        "if": "battle.sea == 1 && battle.won == 1",
+        "chanceBp": 3000,
+        "gain": 1
+      }
+    ],
+    "description": "locale:trait.sea_wolf.desc",
+    "provenance": {
+      "status": "invented",
+      "sourceIds": [],
+      "note": "original trait written for this game"
+    }
+  },
+  {
+    "id": "master_of_bowmen",
+    "category": "military",
+    "levels": [
+      {
+        "level": 1,
+        "label": "Master of Bowmen",
+        "effects": {
+          "command": 1
+        }
+      }
+    ],
+    "opposes": [],
+    "triggers": [
+      {
+        "when": "battle",
+        "if": "battle.missilePct >= 40 && battle.won == 1",
+        "chanceBp": 2500,
+        "gain": 1
+      }
+    ],
+    "description": "locale:trait.master_of_bowmen.desc",
+    "provenance": {
+      "status": "invented",
+      "sourceIds": [],
+      "note": "original trait written for this game"
+    }
+  },
+  {
+    "id": "veteran",
+    "category": "military",
+    "levels": [
+      {
+        "level": 1,
+        "label": "Seasoned",
+        "effects": {
+          "command": 1
+        }
+      },
+      {
+        "level": 2,
+        "label": "Veteran",
+        "effects": {
+          "command": 1,
+          "morale": 1
+        }
+      },
+      {
+        "level": 3,
+        "label": "Old Campaigner",
+        "effects": {
+          "command": 2,
+          "morale": 2
+        }
+      }
+    ],
+    "opposes": [],
+    "triggers": [
+      {
+        "when": "battle",
+        "if": "battle.won >= 0",
+        "chanceBp": 1500,
+        "gain": 1
+      }
+    ],
+    "description": "locale:trait.veteran.desc",
+    "provenance": {
+      "status": "invented",
+      "sourceIds": [],
+      "note": "original trait written for this game"
+    }
+  },
+  {
+    "id": "shaken",
+    "category": "military",
+    "levels": [
+      {
+        "level": 1,
+        "label": "Shaken",
+        "effects": {
+          "command": -1,
+          "morale": -1
+        }
+      }
+    ],
+    "opposes": [],
+    "triggers": [
+      {
+        "when": "battle",
+        "if": "battle.won == 0 && battle.decisive == 1",
+        "chanceBp": 3000,
+        "gain": 1
+      },
+      {
+        "when": "battle",
+        "if": "battle.won == 1",
+        "chanceBp": 2000,
+        "gain": -1
+      }
+    ],
+    "description": "locale:trait.shaken.desc",
+    "provenance": {
+      "status": "invented",
+      "sourceIds": [],
+      "note": "original trait written for this game"
+    }
+  },
+  {
+    "id": "stalwart_defender",
+    "category": "military",
+    "levels": [
+      {
+        "level": 1,
+        "label": "Stalwart Defender",
+        "effects": {
+          "command": 1,
+          "morale": 1
+        }
+      }
+    ],
+    "opposes": [],
+    "triggers": [
+      {
+        "when": "battle",
+        "if": "battle.siege == 1 && battle.attacker == 0 && battle.won == 1",
+        "chanceBp": 3500,
+        "gain": 1
+      }
+    ],
+    "description": "locale:trait.stalwart_defender.desc",
+    "provenance": {
+      "status": "invented",
+      "sourceIds": [],
+      "note": "original trait written for this game"
+    }
+  },
+  {
+    "id": "hero",
+    "category": "military",
+    "levels": [
+      {
+        "level": 1,
+        "label": "Hero of the Realm",
+        "effects": {
+          "renown": 2,
+          "influence": 1
+        }
+      }
+    ],
+    "opposes": [],
+    "triggers": [
+      {
+        "when": "battle",
+        "if": "battle.won == 1 && battle.decisive == 1 && battle.odds < 80",
+        "chanceBp": 5000,
+        "gain": 1
+      }
+    ],
+    "description": "locale:trait.hero.desc",
+    "provenance": {
+      "status": "invented",
+      "sourceIds": [],
+      "note": "original trait written for this game"
+    }
+  },
+  {
+    "id": "reckless",
+    "category": "military",
+    "levels": [
+      {
+        "level": 1,
+        "label": "Reckless",
+        "effects": {
+          "command": 1,
+          "lifespan": -3
+        }
+      }
+    ],
+    "opposes": ["cautious"],
+    "triggers": [
+      {
+        "when": "battle",
+        "if": "battle.attacker == 1 && battle.odds < 70",
+        "chanceBp": 2000,
+        "gain": 1
+      }
+    ],
+    "description": "locale:trait.reckless.desc",
+    "provenance": {
+      "status": "invented",
+      "sourceIds": [],
+      "note": "original trait written for this game"
+    }
+  },
+  {
+    "id": "pious",
+    "category": "faith",
+    "levels": [
+      {
+        "level": 1,
+        "label": "Devout",
+        "effects": {
+          "piety": 1
+        }
+      },
+      {
+        "level": 2,
+        "label": "Pious",
+        "effects": {
+          "piety": 2,
+          "governorOrderBp": 100
+        }
+      },
+      {
+        "level": 3,
+        "label": "Saintly",
+        "effects": {
+          "piety": 3,
+          "governorOrderBp": 200,
+          "renown": 1
+        }
+      }
+    ],
+    "opposes": ["worldly"],
+    "triggers": [
+      {
+        "when": "yearly",
+        "if": "piety >= 6",
+        "chanceBp": 600,
+        "gain": 1
+      }
+    ],
+    "description": "locale:trait.pious.desc",
+    "provenance": {
+      "status": "invented",
+      "sourceIds": [],
+      "note": "original trait written for this game"
+    }
+  },
+  {
+    "id": "worldly",
+    "category": "faith",
+    "levels": [
+      {
+        "level": 1,
+        "label": "Worldly",
+        "effects": {
+          "piety": -1,
+          "influence": 1
+        }
+      }
+    ],
+    "opposes": ["pious"],
+    "triggers": [
+      {
+        "when": "yearly",
+        "if": "piety <= 3",
+        "chanceBp": 500,
+        "gain": 1
+      }
+    ],
+    "description": "locale:trait.worldly.desc",
+    "provenance": {
+      "status": "invented",
+      "sourceIds": [],
+      "note": "original trait written for this game"
+    }
+  },
+  {
+    "id": "learned",
+    "category": "faith",
+    "levels": [
+      {
+        "level": 1,
+        "label": "Well-Read",
+        "effects": {
+          "administration": 1
+        }
+      },
+      {
+        "level": 2,
+        "label": "Learned",
+        "effects": {
+          "administration": 1,
+          "influence": 1
+        }
+      },
+      {
+        "level": 3,
+        "label": "Scholar",
+        "effects": {
+          "administration": 2,
+          "influence": 1,
+          "piety": 1
+        }
+      }
+    ],
+    "opposes": [],
+    "triggers": [
+      {
+        "when": "yearly",
+        "if": "administration >= 6 && age <= 30",
+        "chanceBp": 500,
+        "gain": 1
+      }
+    ],
+    "description": "locale:trait.learned.desc",
+    "provenance": {
+      "status": "invented",
+      "sourceIds": [],
+      "note": "original trait written for this game"
+    }
+  },
+  {
+    "id": "patron_of_scholars",
+    "category": "faith",
+    "levels": [
+      {
+        "level": 1,
+        "label": "Patron of Scholars",
+        "effects": {
+          "influence": 1,
+          "renown": 1
+        }
+      }
+    ],
+    "opposes": [],
+    "triggers": [
+      {
+        "when": "governor",
+        "if": "governor.built >= 1 && administration >= 6",
+        "chanceBp": 1000,
+        "gain": 1
+      }
+    ],
+    "description": "locale:trait.patron_of_scholars.desc",
+    "provenance": {
+      "status": "invented",
+      "sourceIds": [],
+      "note": "original trait written for this game"
+    }
+  },
+  {
+    "id": "pilgrim",
+    "category": "faith",
+    "levels": [
+      {
+        "level": 1,
+        "label": "Pilgrim",
+        "effects": {
+          "piety": 2,
+          "renown": 1
+        }
+      }
+    ],
+    "opposes": [],
+    "triggers": [
+      {
+        "when": "yearly",
+        "if": "piety >= 7 && age >= 30",
+        "chanceBp": 200,
+        "gain": 1
+      }
+    ],
+    "description": "locale:trait.pilgrim.desc",
+    "provenance": {
+      "status": "invented",
+      "sourceIds": [],
+      "note": "original trait written for this game"
+    }
+  },
+  {
+    "id": "zealous",
+    "category": "faith",
+    "levels": [
+      {
+        "level": 1,
+        "label": "Zealous",
+        "effects": {
+          "piety": 1,
+          "governorOrderBp": -200
+        }
+      },
+      {
+        "level": 2,
+        "label": "Zealot",
+        "effects": {
+          "piety": 2,
+          "governorOrderBp": -400
+        }
+      }
+    ],
+    "opposes": ["tolerant"],
+    "triggers": [
+      {
+        "when": "governor",
+        "if": "governor.faithMatch == 0 && piety >= 6",
+        "chanceBp": 1000,
+        "gain": 1
+      }
+    ],
+    "description": "locale:trait.zealous.desc",
+    "provenance": {
+      "status": "invented",
+      "sourceIds": [],
+      "note": "original trait written for this game"
+    }
+  },
+  {
+    "id": "tolerant",
+    "category": "faith",
+    "levels": [
+      {
+        "level": 1,
+        "label": "Tolerant",
+        "effects": {
+          "governorOrderBp": 300,
+          "piety": -1
+        }
+      }
+    ],
+    "opposes": ["zealous"],
+    "triggers": [
+      {
+        "when": "governor",
+        "if": "governor.faithMatch == 0 && piety <= 5",
+        "chanceBp": 1500,
+        "gain": 1
+      }
+    ],
+    "description": "locale:trait.tolerant.desc",
+    "provenance": {
+      "status": "invented",
+      "sourceIds": [],
+      "note": "original trait written for this game"
+    }
+  },
+  {
+    "id": "eloquent",
+    "category": "personal",
+    "levels": [
+      {
+        "level": 1,
+        "label": "Well-Spoken",
+        "effects": {
+          "influence": 1
+        }
+      },
+      {
+        "level": 2,
+        "label": "Eloquent",
+        "effects": {
+          "influence": 2
+        }
+      }
+    ],
+    "opposes": ["tongue_tied"],
+    "triggers": [
+      {
+        "when": "yearly",
+        "if": "influence >= 6",
+        "chanceBp": 400,
+        "gain": 1
+      }
+    ],
+    "description": "locale:trait.eloquent.desc",
+    "provenance": {
+      "status": "invented",
+      "sourceIds": [],
+      "note": "original trait written for this game"
+    }
+  },
+  {
+    "id": "tongue_tied",
+    "category": "personal",
+    "levels": [
+      {
+        "level": 1,
+        "label": "Tongue-Tied",
+        "effects": {
+          "influence": -1
+        }
+      }
+    ],
+    "opposes": ["eloquent"],
+    "triggers": [
+      {
+        "when": "yearly",
+        "if": "influence <= 2",
+        "chanceBp": 400,
+        "gain": 1
+      }
+    ],
+    "description": "locale:trait.tongue_tied.desc",
+    "provenance": {
+      "status": "invented",
+      "sourceIds": [],
+      "note": "original trait written for this game"
+    }
+  },
+  {
+    "id": "shrewd",
+    "category": "personal",
+    "levels": [
+      {
+        "level": 1,
+        "label": "Shrewd",
+        "effects": {
+          "influence": 1,
+          "administration": 1
+        }
+      }
+    ],
+    "opposes": ["trusting"],
+    "triggers": [
+      {
+        "when": "yearly",
+        "if": "administration >= 5 && influence >= 5",
+        "chanceBp": 300,
+        "gain": 1
+      }
+    ],
+    "description": "locale:trait.shrewd.desc",
+    "provenance": {
+      "status": "invented",
+      "sourceIds": [],
+      "note": "original trait written for this game"
+    }
+  },
+  {
+    "id": "trusting",
+    "category": "personal",
+    "levels": [
+      {
+        "level": 1,
+        "label": "Trusting",
+        "effects": {
+          "influence": -1
+        }
+      }
+    ],
+    "opposes": ["shrewd"],
+    "triggers": [
+      {
+        "when": "yearly",
+        "if": "influence <= 3 && age <= 25",
+        "chanceBp": 300,
+        "gain": 1
+      }
+    ],
+    "description": "locale:trait.trusting.desc",
+    "provenance": {
+      "status": "invented",
+      "sourceIds": [],
+      "note": "original trait written for this game"
+    }
+  },
+  {
+    "id": "ambitious",
+    "category": "personal",
+    "levels": [
+      {
+        "level": 1,
+        "label": "Ambitious",
+        "effects": {
+          "influence": 1,
+          "governorOrderBp": -100
+        }
+      }
+    ],
+    "opposes": ["content"],
+    "triggers": [
+      {
+        "when": "yearly",
+        "if": "heir == 1",
+        "chanceBp": 400,
+        "gain": 1
+      }
+    ],
+    "description": "locale:trait.ambitious.desc",
+    "provenance": {
+      "status": "invented",
+      "sourceIds": [],
+      "note": "original trait written for this game"
+    }
+  },
+  {
+    "id": "content",
+    "category": "personal",
+    "levels": [
+      {
+        "level": 1,
+        "label": "Content",
+        "effects": {
+          "governorOrderBp": 100
+        }
+      }
+    ],
+    "opposes": ["ambitious"],
+    "triggers": [
+      {
+        "when": "yearly",
+        "if": "age >= 40 && ruler == 0",
+        "chanceBp": 300,
+        "gain": 1
+      }
+    ],
+    "description": "locale:trait.content.desc",
+    "provenance": {
+      "status": "invented",
+      "sourceIds": [],
+      "note": "original trait written for this game"
+    }
+  },
+  {
+    "id": "devoted_parent",
+    "category": "personal",
+    "levels": [
+      {
+        "level": 1,
+        "label": "Devoted Parent",
+        "effects": {
+          "influence": 1
+        }
+      }
+    ],
+    "opposes": [],
+    "triggers": [
+      {
+        "when": "yearly",
+        "if": "children >= 3",
+        "chanceBp": 800,
+        "gain": 1
+      }
+    ],
+    "description": "locale:trait.devoted_parent.desc",
+    "provenance": {
+      "status": "invented",
+      "sourceIds": [],
+      "note": "original trait written for this game"
+    }
+  },
+  {
+    "id": "huntsman",
+    "category": "personal",
+    "levels": [
+      {
+        "level": 1,
+        "label": "Huntsman",
+        "effects": {
+          "command": 1,
+          "lifespan": -2
+        }
+      }
+    ],
+    "opposes": [],
+    "triggers": [
+      {
+        "when": "yearly",
+        "if": "age <= 40",
+        "chanceBp": 300,
+        "gain": 1
+      }
+    ],
+    "description": "locale:trait.huntsman.desc",
+    "provenance": {
+      "status": "invented",
+      "sourceIds": [],
+      "note": "original trait written for this game"
+    }
+  },
+  {
+    "id": "generous",
+    "category": "personal",
+    "levels": [
+      {
+        "level": 1,
+        "label": "Generous",
+        "effects": {
+          "renown": 1,
+          "influence": 1,
+          "governorIncomeBp": -200
+        }
+      }
+    ],
+    "opposes": ["miserly"],
+    "triggers": [
+      {
+        "when": "yearly",
+        "if": "influence >= 5 && administration <= 5",
+        "chanceBp": 300,
+        "gain": 1
+      }
+    ],
+    "description": "locale:trait.generous.desc",
+    "provenance": {
+      "status": "invented",
+      "sourceIds": [],
+      "note": "original trait written for this game"
+    }
+  },
+  {
+    "id": "miserly",
+    "category": "personal",
+    "levels": [
+      {
+        "level": 1,
+        "label": "Miserly",
+        "effects": {
+          "governorIncomeBp": 200,
+          "renown": -1
+        }
+      }
+    ],
+    "opposes": ["generous"],
+    "triggers": [
+      {
+        "when": "yearly",
+        "if": "administration >= 6 && influence <= 4",
+        "chanceBp": 300,
+        "gain": 1
+      }
+    ],
+    "description": "locale:trait.miserly.desc",
+    "provenance": {
+      "status": "invented",
+      "sourceIds": [],
+      "note": "original trait written for this game"
+    }
+  },
+  {
+    "id": "suspicious",
+    "category": "personal",
+    "levels": [
+      {
+        "level": 1,
+        "label": "Suspicious",
+        "effects": {
+          "influence": -1,
+          "governorOrderBp": 100
+        }
+      }
+    ],
+    "opposes": [],
+    "triggers": [
+      {
+        "when": "yearly",
+        "if": "ruler == 1 && age >= 45",
+        "chanceBp": 200,
+        "gain": 1
+      }
+    ],
+    "description": "locale:trait.suspicious.desc",
+    "provenance": {
+      "status": "invented",
+      "sourceIds": [],
+      "note": "original trait written for this game"
+    }
+  },
+  {
+    "id": "melancholic",
+    "category": "personal",
+    "levels": [
+      {
+        "level": 1,
+        "label": "Melancholic",
+        "effects": {
+          "influence": -1,
+          "piety": 1
+        }
+      }
+    ],
+    "opposes": [],
+    "triggers": [
+      {
+        "when": "yearly",
+        "if": "married == 0 && age >= 30",
+        "chanceBp": 300,
+        "gain": 1
+      }
+    ],
+    "description": "locale:trait.melancholic.desc",
+    "provenance": {
+      "status": "invented",
+      "sourceIds": [],
+      "note": "original trait written for this game"
+    }
+  },
+  {
+    "id": "wise_elder",
+    "category": "personal",
+    "levels": [
+      {
+        "level": 1,
+        "label": "Wise Elder",
+        "effects": {
+          "administration": 1,
+          "influence": 1,
+          "command": -1
+        }
+      }
+    ],
+    "opposes": [],
+    "triggers": [
+      {
+        "when": "yearly",
+        "if": "age >= 60",
+        "chanceBp": 1000,
+        "gain": 1
+      }
+    ],
+    "description": "locale:trait.wise_elder.desc",
+    "provenance": {
+      "status": "invented",
+      "sourceIds": [],
+      "note": "original trait written for this game"
+    }
+  },
+  {
+    "id": "fond_of_wine",
+    "category": "health",
+    "levels": [
+      {
+        "level": 1,
+        "label": "Fond of Wine",
+        "effects": {
+          "administration": -1,
+          "lifespan": -2
+        }
+      },
+      {
+        "level": 2,
+        "label": "Drunkard",
+        "effects": {
+          "administration": -2,
+          "command": -1,
+          "lifespan": -5
+        }
+      }
+    ],
+    "opposes": ["temperate"],
+    "triggers": [
+      {
+        "when": "yearly",
+        "if": "age >= 20",
+        "chanceBp": 200,
+        "gain": 1
+      }
+    ],
+    "description": "locale:trait.fond_of_wine.desc",
+    "provenance": {
+      "status": "invented",
+      "sourceIds": [],
+      "note": "original trait written for this game"
+    }
+  },
+  {
+    "id": "temperate",
+    "category": "health",
+    "levels": [
+      {
+        "level": 1,
+        "label": "Temperate",
+        "effects": {
+          "piety": 1,
+          "lifespan": 3
+        }
+      }
+    ],
+    "opposes": ["fond_of_wine", "glutton"],
+    "triggers": [
+      {
+        "when": "yearly",
+        "if": "piety >= 6",
+        "chanceBp": 300,
+        "gain": 1
+      }
+    ],
+    "description": "locale:trait.temperate.desc",
+    "provenance": {
+      "status": "invented",
+      "sourceIds": [],
+      "note": "original trait written for this game"
+    }
+  },
+  {
+    "id": "glutton",
+    "category": "health",
+    "levels": [
+      {
+        "level": 1,
+        "label": "Glutton",
+        "effects": {
+          "command": -1,
+          "lifespan": -4
+        }
+      }
+    ],
+    "opposes": ["temperate"],
+    "triggers": [
+      {
+        "when": "yearly",
+        "if": "age >= 35",
+        "chanceBp": 200,
+        "gain": 1
+      }
+    ],
+    "description": "locale:trait.glutton.desc",
+    "provenance": {
+      "status": "invented",
+      "sourceIds": [],
+      "note": "original trait written for this game"
+    }
+  },
+  {
+    "id": "frail",
+    "category": "health",
+    "levels": [
+      {
+        "level": 1,
+        "label": "Frail",
+        "effects": {
+          "command": -1,
+          "lifespan": -5
+        }
+      },
+      {
+        "level": 2,
+        "label": "Sickly",
+        "effects": {
+          "command": -1,
+          "administration": -1,
+          "lifespan": -10
+        }
+      }
+    ],
+    "opposes": ["robust"],
+    "triggers": [
+      {
+        "when": "yearly",
+        "if": "age >= 0",
+        "chanceBp": 100,
+        "gain": 1
+      }
+    ],
+    "description": "locale:trait.frail.desc",
+    "provenance": {
+      "status": "invented",
+      "sourceIds": [],
+      "note": "original trait written for this game"
+    }
+  },
+  {
+    "id": "robust",
+    "category": "health",
+    "levels": [
+      {
+        "level": 1,
+        "label": "Robust",
+        "effects": {
+          "lifespan": 5
+        }
+      }
+    ],
+    "opposes": ["frail"],
+    "triggers": [
+      {
+        "when": "yearly",
+        "if": "age <= 20",
+        "chanceBp": 200,
+        "gain": 1
+      }
+    ],
+    "description": "locale:trait.robust.desc",
+    "provenance": {
+      "status": "invented",
+      "sourceIds": [],
+      "note": "original trait written for this game"
+    }
+  },
+  {
+    "id": "scarred",
+    "category": "health",
+    "levels": [
+      {
+        "level": 1,
+        "label": "Battle-Scarred",
+        "effects": {
+          "renown": 1,
+          "lifespan": -2
+        }
+      }
+    ],
+    "opposes": [],
+    "triggers": [
+      {
+        "when": "battle",
+        "if": "battle.won == 0",
+        "chanceBp": 1500,
+        "gain": 1
+      }
+    ],
+    "description": "locale:trait.scarred.desc",
+    "provenance": {
+      "status": "invented",
+      "sourceIds": [],
+      "note": "original trait written for this game"
+    }
+  }
+]

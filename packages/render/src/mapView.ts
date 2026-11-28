@@ -30,7 +30,15 @@ import {
   snowKey,
   type SnowLevels,
 } from './snow.ts';
-import type { ArmyMarker, FrameStats, MapClick, MapInput, Marker, PathPreview } from './types.ts';
+import type {
+  AgentMarker,
+  ArmyMarker,
+  FrameStats,
+  MapClick,
+  MapInput,
+  Marker,
+  PathPreview,
+} from './types.ts';
 
 export interface MapViewOptions {
   map: MapInput;
@@ -54,6 +62,13 @@ export interface MapView {
   setSelectedArmy(id: string | null): void;
   /** Draws a planned route, or clears it with null. */
   setPathPreview(path: PathPreview | null): void;
+  /** Agents on the map (Phase 4). */
+  setAgents(agents: readonly AgentMarker[]): void;
+  setSelectedAgent(id: string | null): void;
+  /** Fog of war: one byte per tile (1 = in sight), or null for no fog. */
+  setFog(visible: Uint8Array | null): void;
+  /** Screen position of an agent (tests). */
+  screenPositionOfAgent(id: string): { x: number; y: number } | null;
   centerOn(col: number, row: number, ppt?: number): void;
   attachMinimap(canvas: HTMLCanvasElement | null): void;
   /** Shows snow for the given levels, cross-fading from the previous ones. */
@@ -123,7 +138,18 @@ export async function createMapView(host: HTMLElement, opts: MapViewOptions): Pr
   snowGroup.addChild(snowLayers[0], snowLayers[1]);
   const pathLayer = new Graphics();
   const armyLayer = new Container();
-  worldGroup.addChild(tiles, politicalLayer, snowGroup, markerLayer, pathLayer, armyLayer);
+  const agentLayer = new Container();
+  const fogLayer = new Container();
+  worldGroup.addChild(
+    tiles,
+    politicalLayer,
+    snowGroup,
+    fogLayer,
+    markerLayer,
+    pathLayer,
+    armyLayer,
+    agentLayer,
+  );
   app.stage.addChild(worldGroup);
 
   let cam: Camera = clampCamera(
@@ -506,6 +532,8 @@ export async function createMapView(host: HTMLElement, opts: MapViewOptions): Pr
       layoutTiles(range);
       layoutMarkers(range);
       layoutArmies(range);
+      layoutAgents(range);
+      layoutFog(range);
       layoutPath(range);
       layoutKey = key;
       layoutDirty = false;
@@ -619,6 +647,97 @@ export async function createMapView(host: HTMLElement, opts: MapViewOptions): Pr
     }
   }
 
+  // ---- Agents ----
+  let agents: readonly AgentMarker[] = [];
+  let selectedAgent: string | null = null;
+  const agentPlaced: { id: string; gx: number; gy: number }[] = [];
+  const agentPool: Graphics[] = [];
+  const agentContexts = new Map<string, GraphicsContext>();
+  function agentContext(color: string, isSel: boolean, size: number): GraphicsContext {
+    const key = `${color}|${isSel}|${size}`;
+    let ctx = agentContexts.get(key);
+    if (!ctx) {
+      const h = size / 2;
+      ctx = new GraphicsContext();
+      if (isSel) ctx.circle(0, 0, h + 4).fill({ color: '#ffe9a8' });
+      // A small diamond: easy to tell apart from army banners and city dots.
+      ctx
+        .moveTo(0, -h)
+        .lineTo(h, 0)
+        .lineTo(0, h)
+        .lineTo(-h, 0)
+        .closePath()
+        .fill({ color })
+        .stroke({ color: '#fdf8ec', width: 1.5 });
+      agentContexts.set(key, ctx);
+    }
+    return ctx;
+  }
+  function layoutAgents(range: LayoutRange): void {
+    agentPlaced.length = 0;
+    const size = Math.max(8, Math.min(14, Math.round(cam.ppt * 0.6)));
+    let n = 0;
+    for (const a of agents) {
+      const x = a.col + 0.5;
+      const first = x + Math.ceil((range.left - x) / map.cols) * map.cols;
+      for (let wx = first; wx < range.right; wx += map.cols) {
+        let g = agentPool[n];
+        if (!g) {
+          g = new Graphics();
+          agentPool.push(g);
+          agentLayer.addChild(g);
+        }
+        const ctx = agentContext(a.color, a.id === selectedAgent, size);
+        if (g.context !== ctx) g.context = ctx;
+        const gx = (wx - originX) * cam.ppt + size * 0.7;
+        const gy = (a.row + 0.5) * cam.ppt + size * 0.7;
+        g.position.set(gx, gy);
+        g.alpha = a.spent && a.id !== selectedAgent ? 0.6 : 1;
+        g.visible = true;
+        agentPlaced.push({ id: a.id, gx, gy });
+        n++;
+      }
+    }
+    for (let k = n; k < agentPool.length; k++) agentPool[k]!.visible = false;
+  }
+  function agentHit(x: number, y: number): string | null {
+    let best: string | null = null;
+    let bestD = 10 * 10;
+    for (const p of agentPlaced) {
+      const s = screenOf(p);
+      const d = (s.x - x) ** 2 + (s.y - y) ** 2;
+      if (d <= bestD) {
+        bestD = d;
+        best = p.id;
+      }
+    }
+    return best;
+  }
+
+  // ---- Fog of war: one texel per tile, darkened where out of sight ----
+  let fogTexture: Texture | null = null;
+  const fogSprites: Sprite[] = [];
+  function layoutFog(range: LayoutRange): void {
+    let n = 0;
+    if (fogTexture) {
+      const firstK = Math.floor(range.left / map.cols);
+      for (let k = firstK; k * map.cols < range.right; k++) {
+        let sp = fogSprites[n];
+        if (!sp) {
+          sp = new Sprite();
+          fogSprites.push(sp);
+          fogLayer.addChild(sp);
+        }
+        sp.texture = fogTexture;
+        sp.position.set((k * map.cols - originX) * cam.ppt, 0);
+        sp.scale.set(cam.ppt);
+        sp.visible = true;
+        n++;
+      }
+    }
+    for (let k = n; k < fogSprites.length; k++) fogSprites[k]!.visible = false;
+  }
+
   // ---- Path preview ----
   let path: PathPreview | null = null;
   function layoutPath(range: LayoutRange): void {
@@ -726,7 +845,8 @@ export async function createMapView(host: HTMLElement, opts: MapViewOptions): Pr
       last = p;
       cameraMoved = true;
     } else {
-      canvas.style.cursor = armyHit(p.x, p.y) || hitTest(p.x, p.y) ? 'pointer' : 'grab';
+      canvas.style.cursor =
+        agentHit(p.x, p.y) || armyHit(p.x, p.y) || hitTest(p.x, p.y) ? 'pointer' : 'grab';
       if (opts.onHover) {
         const t = tileAt(p.x, p.y);
         const k = t ? t.row * map.cols + t.col : -1;
@@ -750,18 +870,21 @@ export async function createMapView(host: HTMLElement, opts: MapViewOptions): Pr
       const p = local(e);
       if (opts.onClick) {
         const t = tileAt(p.x, p.y);
-        const army = armyHit(p.x, p.y);
-        const town = army ? null : hitTest(p.x, p.y);
-        const target = army
-          ? armies.find((a) => a.id === army)
-          : town
-            ? markers.find((m) => m.id === town)
-            : null;
+        const agent = agentHit(p.x, p.y);
+        const army = agent ? null : armyHit(p.x, p.y);
+        const town = agent || army ? null : hitTest(p.x, p.y);
+        const target = agent
+          ? agents.find((a) => a.id === agent)
+          : army
+            ? armies.find((a) => a.id === army)
+            : town
+              ? markers.find((m) => m.id === town)
+              : null;
         const at = target ? { col: target.col, row: target.row } : t;
         if (at)
           opts.onClick({
-            kind: army ? 'army' : town ? 'settlement' : 'tile',
-            id: army ?? town,
+            kind: agent ? 'agent' : army ? 'army' : town ? 'settlement' : 'tile',
+            id: agent ?? army ?? town,
             col: at.col,
             row: at.row,
             button: e.button,
@@ -872,6 +995,38 @@ export async function createMapView(host: HTMLElement, opts: MapViewOptions): Pr
       path = p;
       layoutDirty = true;
     },
+    setAgents(list) {
+      agents = list;
+      layoutDirty = true;
+    },
+    setSelectedAgent(id) {
+      selectedAgent = id;
+      layoutDirty = true;
+    },
+    setFog(vis) {
+      fogTexture?.destroy(true);
+      fogTexture = null;
+      if (vis && vis.length === map.cols * map.rows) {
+        const c = document.createElement('canvas');
+        c.width = map.cols;
+        c.height = map.rows;
+        const ctx = c.getContext('2d')!;
+        const img = ctx.createImageData(map.cols, map.rows);
+        for (let i = 0; i < vis.length; i++) if (!vis[i]) img.data[i * 4 + 3] = 95;
+        ctx.putImageData(img, 0, 0);
+        fogTexture = Texture.from(c);
+        fogTexture.source.scaleMode = 'nearest';
+      }
+      layoutDirty = true;
+    },
+    screenPositionOfAgent(id) {
+      for (const p of agentPlaced) {
+        if (p.id !== id) continue;
+        const s = screenOf(p);
+        if (s.x >= 0 && s.x <= cam.screenW && s.y >= 0 && s.y <= cam.screenH) return s;
+      }
+      return null;
+    },
     setPolitical(colors) {
       for (const t of politicalTextures.values()) t?.destroy(true);
       politicalTextures.clear();
@@ -966,6 +1121,8 @@ export async function createMapView(host: HTMLElement, opts: MapViewOptions): Pr
       for (const t of textures.values()) t.destroy(true);
       for (const c of dotContexts.values()) c.destroy();
       for (const c of armyContexts.values()) c.destroy();
+      for (const c of agentContexts.values()) c.destroy();
+      fogTexture?.destroy(true);
       for (const t of snowTextures.values()) t?.destroy(true);
     },
   };

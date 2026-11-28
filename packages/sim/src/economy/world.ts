@@ -1,4 +1,32 @@
-import type { BuildingChain, Culture, Faction, Settlement, Unit } from '../data/schemas.ts';
+import type {
+  BuildingChain,
+  CharacterRecord,
+  Culture,
+  Faction,
+  Names,
+  Retinue,
+  Settlement,
+  Trait,
+  Unit,
+} from '../data/schemas.ts';
+import { DEFAULT_CHARACTER_RULES, type CharacterRules } from '../characters/rules.ts';
+import { parseCondition, type Cond } from '../characters/conditions.ts';
+import { DEFAULT_GOVERNOR_RULES, type GovernorRules } from '../characters/posts.ts';
+import { DEFAULT_AGENT_RULES, type AgentRules } from '../agents/agents.ts';
+import { DEFAULT_FOG_RULES, type FogRules } from '../fog.ts';
+
+/** A trait with its trigger conditions parsed once. */
+export interface CompiledTrait extends Trait {
+  compiled: {
+    when: Trait['triggers'][number]['when'];
+    cond: Cond;
+    chanceBp: number;
+    gain: 1 | -1;
+  }[];
+}
+export interface CompiledRetinue extends Retinue {
+  compiled: { when: Retinue['gainedBy'][number]['when']; cond: Cond; chanceBp: number }[];
+}
 import type { BattleRules } from '../battle/resolver.ts';
 import type { SiegeRules } from '../military/combat.ts';
 import type { WarRules } from '../military/war.ts';
@@ -70,6 +98,16 @@ export interface World {
   /** All sea lanes from each port (both directions), sorted by length then id. */
   seaLanes: Readonly<Record<string, readonly { to: string; tiles: number }[]>>;
   sailTilesPerTurn: number;
+  /** Starting characters of 1000 (data/characters). */
+  startingCharacters: readonly CharacterRecord[];
+  /** Given names per culture group. */
+  names: Readonly<Record<string, { male: readonly string[]; female: readonly string[] }>>;
+  characterRules: CharacterRules;
+  traits: Readonly<Record<string, CompiledTrait>>;
+  retinue: Readonly<Record<string, CompiledRetinue>>;
+  governor: GovernorRules;
+  agents: AgentRules;
+  fog: FogRules;
 }
 
 export interface ArmyRules {
@@ -104,6 +142,14 @@ export interface WorldInput {
   war?: WarRules;
   independent?: { spawnChanceBp: number; maxPerRegion: number };
   sailTilesPerTurn?: number;
+  startingCharacters?: readonly CharacterRecord[];
+  names?: readonly Names[];
+  characterRules?: CharacterRules;
+  traits?: readonly Trait[];
+  retinue?: readonly Retinue[];
+  governor?: GovernorRules;
+  agents?: AgentRules;
+  fog?: FogRules;
 }
 
 /** Defaults matching balance.json, for worlds built without battle or siege rules (economy-only tests). */
@@ -259,5 +305,37 @@ export function buildWorld(input: WorldInput): World {
       return out;
     })(),
     sailTilesPerTurn: input.sailTilesPerTurn ?? 120,
+    startingCharacters: input.startingCharacters ?? [],
+    names: (() => {
+      const out: Record<string, { male: readonly string[]; female: readonly string[] }> = {};
+      for (const n of [...(input.names ?? [])].sort((a, b) => (a.culture < b.culture ? -1 : 1)))
+        out[n.culture] = { male: n.male, female: n.female };
+      return out;
+    })(),
+    characterRules: input.characterRules ?? DEFAULT_CHARACTER_RULES,
+    governor: input.governor ?? DEFAULT_GOVERNOR_RULES,
+    agents: input.agents ?? DEFAULT_AGENT_RULES,
+    fog: input.fog ?? DEFAULT_FOG_RULES,
+    traits: byId(
+      (input.traits ?? []).map((t) => ({
+        ...t,
+        compiled: t.triggers.map((g) => ({
+          when: g.when,
+          cond: parseCondition(g.if),
+          chanceBp: g.chanceBp,
+          gain: g.gain,
+        })),
+      })),
+    ),
+    retinue: byId(
+      (input.retinue ?? []).map((r) => ({
+        ...r,
+        compiled: r.gainedBy.map((g) => ({
+          when: g.when,
+          cond: parseCondition(g.if),
+          chanceBp: g.chanceBp,
+        })),
+      })),
+    ),
   };
 }

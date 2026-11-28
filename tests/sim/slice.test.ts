@@ -5,7 +5,7 @@
  */
 import { gzipSync, strToU8 } from 'fflate';
 import { describe, expect, it } from 'vitest';
-import { aiSettingsFrom, militarySettingsFrom, playTurn } from '@anno/ai';
+import { aiSettingsFrom, courtSettingsFrom, militarySettingsFrom, playTurn } from '@anno/ai';
 import { hashState, makeSave, newGame, readSave, type Command, type GameState } from '@anno/sim';
 import { loadWorld } from '../../tools/lib/world.ts';
 
@@ -13,6 +13,7 @@ const { world, data } = loadWorld();
 const scenario = data.scenarios.find((s) => s.id === 'regional_slice')!;
 const settings = aiSettingsFrom(data.balance);
 const military = militarySettingsFrom(data.balance);
+const court = courtSettingsFrom(data.balance);
 const winter = data.balance['climate.winterSeverityBp']!.value as number[];
 
 function start(seed: number): GameState {
@@ -34,7 +35,15 @@ function run(seed: number, turns: number, onWork?: () => void) {
   let worstAiMs = 0;
   for (let i = 0; i < turns; i++) {
     const t0 = performance.now();
-    const r = playTurn(world, s, [{ type: 'EndTurn', playerId: 'p1' }], settings, onWork, military);
+    const r = playTurn(
+      world,
+      s,
+      [{ type: 'EndTurn', playerId: 'p1' }],
+      settings,
+      onWork,
+      military,
+      court,
+    );
     worstAiMs = Math.max(worstAiMs, performance.now() - t0);
     s = r.state;
     logs.push(r.log);
@@ -108,6 +117,7 @@ describe('regional slice', () => {
           settings,
           undefined,
           military,
+          court,
         );
         s = r.state;
         if (r.events.some((e) => e.type === 'SettlementCaptured')) {

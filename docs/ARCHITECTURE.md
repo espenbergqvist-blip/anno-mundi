@@ -376,3 +376,34 @@ What Phase 1 built differs from the plan above in these small ways:
 - **Military AI** (`ai/militaryAi.ts`) runs after each faction's economy AI and applies its commands to a working copy as it goes, so later choices see earlier battles exactly as the game will. Its war rolls use a stream derived from the game RNG and the faction. Budgets: target scoring, path nodes (`ai.budget.regional.pathNodes`) and battle resolves.
 - **Worker API** adds `armies`, `armyDetail`, `planRoute` (route preview, reachable steps, attack target), `battlePreview`, `diplomacy`; `command` now returns the events so the screen can open the battle report at once.
 - **Rendering:** army banners and the route preview are drawn in the same render group as markers; clicks report army, settlement or tile with the mouse button (right-click = order).
+
+## 20. Phase 4 implementation notes (28 November 2026)
+
+- **State (save format 5):**
+  - `characters` (everyone ever in play; the dead stay for the family tree) and `courts` (ruler and heir per faction).
+  - `agents`, and `intel` (per human player's faction: the last owner seen of each settlement).
+  - `meta.nextCharacterId` and `meta.nextAgentId`.
+  - Per settlement: `governor`, a cached `governorBonus`, `builtThisYear` and `infiltrated`.
+  - Per army: `general` and `landed`.
+  - Migration 4→5 places the 1000 families into the save's year using a derived RNG, so the save's own RNG is untouched. Fixture: `tests/fixtures/save_v4.json`.
+- **Family life** (`sim/characters/life.ts`) runs once per calendar year, at the turn that starts a new year, so pacing never changes lifespans. The steps, in order:
+  1. Natural deaths (lifespan plus health traits).
+  2. Annulment for heirless rulers.
+  3. Marriages (court circle only).
+  4. Births (lineage rule for the child's dynasty).
+  5. Yearly trait triggers.
+  6. Successions by the four laws.
+  7. Distant relatives for thin dynasties.
+  8. The expected heir.
+  
+  The **court circle** is the ruler and heir, the ruler's parents, children and siblings, the heir's children, and their spouses. It bounds family growth, while distant relatives can still inherit.
+- **Traits** (`characters/traits.ts`, `conditions.ts`): a whitelisted condition language parsed when the world is built (never `eval`). Triggers are checked at three moments: `yearly`, `governor` (yearly, with settlement variables) and `battle` (after each battle, for its generals). Effective attributes and lifespan add the trait and retinue effects.
+- **Posts** (`characters/posts.ts`): commands `AssignGeneral`, `AssignGovernor`, `DesignateHeir` and `AdoptCharacter`.
+  - A general's battle command is Command ÷ 3 (at most 3, like an unnamed captain's 1–3), and trait morale points add to every unit. A garrison fighting alone is led by its governor.
+  - A governor adds Administration × 1.5% to gross income and cuts corruption by Administration × 1 point; their traits add income and order (cached on the settlement, refreshed yearly).
+  - After a battle (`afterBattle`): an unnamed captain who wins decisively becomes a named, adoptable character, and a general whose army is destroyed falls.
+- **Agents** (`agents/agents.ts`): commands `RecruitAgent`, `MoveAgent` and `AgentAction`.
+  - Success chance = base + skill × perSkill − penalty × per, clamped to 5–95%. The one function `agentChance` serves the preview and the roll.
+  - End-of-turn effects (`resolveAgents`, run first in resolution): merchants earn from resources, clerics convert (shares stay exact), infiltrations expire, and movement resets. Agent upkeep is part of expenses.
+- **Fog of war** (`sim/fog.ts`): sight is computed on demand from settlements, armies and agents (radii in `balance.json`). `knownOwners` gives the believed political map. `updateIntel` runs after a human player's own orders and at the end of each turn. The worker sends the player only visible enemy armies and agents, believed owners, and a one-byte-per-tile visibility array that the renderer draws as one dimming texture.
+- **AI** (`ai/courtAi.ts`): court decisions (adoption, generals, governors) run before the military AI, and agent decisions run after it. All of it counts work units; route searches skip other land masses and use a quarter of the path budget.

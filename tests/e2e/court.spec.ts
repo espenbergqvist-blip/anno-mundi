@@ -1,0 +1,77 @@
+import { expect, test, type Page } from '@playwright/test';
+
+interface AnnoHooks {
+  screenPositionOf: (id: string) => { x: number; y: number } | null;
+  screenPositionOfAgent: (id: string) => { x: number; y: number } | null;
+  centerOn: (id: string) => void;
+}
+
+async function start(page: Page, seed: number) {
+  await page.goto('/');
+  await page.waitForFunction(() => Boolean((window as unknown as { __anno?: unknown }).__anno));
+  await page.getByTestId('faction-byzantium').check();
+  await page.getByTestId('seed').fill(String(seed));
+  await page.getByTestId('start-game').click();
+  await expect(page.getByTestId('status')).toContainText(`seed ${seed})`);
+}
+
+async function clickSettlement(page: Page, id: string) {
+  await page.evaluate(
+    (sid) => (window as unknown as { __anno: AnnoHooks }).__anno.centerOn(sid),
+    id,
+  );
+  await page.waitForTimeout(400);
+  const pos = await page
+    .waitForFunction(
+      (sid) => (window as unknown as { __anno: AnnoHooks }).__anno.screenPositionOf(sid),
+      id,
+    )
+    .then((h) => h.jsonValue());
+  await page.mouse.click(pos!.x, pos!.y);
+}
+
+test('the family tree, a governor, an agent and the turn summary', async ({ page }) => {
+  test.setTimeout(120_000);
+  const errors: string[] = [];
+  page.on('pageerror', (e) => errors.push(e.message));
+  page.on('console', (m) => {
+    if (m.type() === 'error') errors.push(m.text());
+  });
+  await start(page, 7);
+
+  // Family tree: Basil II rules, Constantine VIII is heir.
+  await page.getByTestId('family-button').click();
+  const tree = page.getByTestId('family-tree');
+  await expect(tree).toContainText('Basil II');
+  await expect(tree).toContainText('Constantine VIII');
+  await expect(page.getByTestId('character-basil_ii')).toContainText('Ruler');
+  await tree.getByRole('button', { name: 'Close' }).click();
+
+  // A governor for Constantinople.
+  await clickSettlement(page, 'constantinople');
+  await page.getByTestId('tab-economy-button').click();
+  const row = page.getByTestId('governor-row');
+  await row.locator('select').selectOption({ index: 1 });
+  await expect(row.locator('select')).not.toHaveValue('');
+
+  // A merchant from the garrison tab, selectable on the map.
+  await page.getByTestId('tab-garrison-button').click();
+  await page.getByTestId('recruit-agent-merchant').click();
+  await expect(page.getByTestId('status')).toContainText('new agent');
+  await page.waitForTimeout(500);
+  const pos = await page.evaluate(() =>
+    (window as unknown as { __anno: AnnoHooks }).__anno.screenPositionOfAgent('agent_1'),
+  );
+  expect(pos).not.toBeNull();
+  await page.keyboard.press('Escape');
+  await page.mouse.click(pos!.x, pos!.y);
+  await expect(page.getByTestId('agent-panel')).toContainText('Merchant');
+
+  // Two turns pass without errors.
+  for (let i = 0; i < 2; i++) {
+    const before = await page.getByTestId('turn').textContent();
+    await page.getByTestId('end-turn').click();
+    await expect(page.getByTestId('turn')).not.toHaveText(before ?? '');
+  }
+  expect(errors).toEqual([]);
+});

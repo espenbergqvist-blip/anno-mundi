@@ -12,6 +12,10 @@ export interface ArmyState {
   tile: number;
   units: ArmyUnit[];
   captain: { command: number };
+  /** The character leading the army (Phase 4); null = the unnamed captain. */
+  general: string | null;
+  /** Came ashore from the sea this turn (for sea-raiding traits). */
+  landed: boolean;
   /** Movement left this turn, hundredths of a point. */
   movement: number;
 }

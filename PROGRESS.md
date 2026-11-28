@@ -1,6 +1,8 @@
 # PROGRESS
 
 ## Current phase
+**Phase 4 — Characters and agents.** Started 28 November 2026 (plan: `docs/PHASE4_PLAN.md`); built, tested and deployed on 28 November 2026. **Waiting for the owner's playtest (`docs/PLAYTEST_PHASE_4.md`) and "approved".** Report: `docs/PHASE4_REPORT.md`.
+
 **Phase 3 — Armies, battles and sieges.** Started 28 November 2026; built, tested and deployed on 28 November 2026. **Approved by the owner on 28 November 2026 and tagged `phase-3`.** Phase 2 approved by the owner on 28 November 2026 (after one change: snow is faint over the political map) and tagged `phase-2`; Phase 1 tagged `phase-1`.
 
 **Reference machine for playtests:** the owner's Mac, read with `system_profiler` on 28 November 2026: MacBook Air (Mac16,12), Apple M4, 10 CPU cores (4 performance + 6 efficiency), 10-core integrated GPU, 24 GB memory, built-in 2560 × 1664 Retina display. No separate graphics card. Git 2.50.1; Node v26.5.0 locally (CI uses Node 24 LTS per `.nvmrc`; every pinned package supports both).
@@ -28,8 +30,11 @@
 
 - **Phase 3:** armies (form, march with right-click, route preview, merge, garrison, disband), movement with row-width scaling, snow, rivers, zones of control and attrition; A* pathfinding with work-unit caps and a land-mass check; 12-round integer battle resolver with 200-resolve preview and analytic AI estimate; sieges (starvation, siege works, walls, assault, sally, relief); Occupy or Sack with 20-year culture memory; light war and peace; Independent armed bands; simplified sea transport; military AI; economy balance pass (unit cost ×2, upkeep ×3, AI standing forces); save format 4; attack window, battle report, diplomacy window, army panel; e2e conquest test. Report: `docs/PHASE3_REPORT.md`.
 
+- **Phase 4:** 90 historical people of 1000 with attributes and reputational traits; yearly family life (lifespans, marriages, births, annulment), the four succession laws with disputes and elections, female rulers by data, dynasty death; 50 traits and 15 retinue members with a safe trigger language; generals and governors; adoption of proven captains; five agent kinds with one clamped chance formula; fog of war with player memory; AI court and agents; Family window, character cards, governor/general menus, agent panel; save format 5.
+
 ## Next
-1. Phase 4 — Characters and agents.
+1. Owner playtest of Phase 4, then "approved" and tag `phase-4`.
+2. Phase 5 — Diplomacy and religion.
 2. Full fleets (ships, blockades, naval battles): planned for Phase 6b (recommended default; the owner approved Phase 3 without choosing a Phase 3b).
 
 ## Known issues
@@ -37,6 +42,9 @@
 - Fleets are simplified: no ship units, blockades or naval battles (Phase 3 deviation, owner to decide).
 - Clear battle mismatches are near-certain (equal-cost spears beat cavalry 999/1000); mirror battles are 50/50.
 - No unit transfer between armies in the field (merge by marching; split via a garrison).
+- About 1–2 of 25 dynasties end per century in long runs (tunable: character.* in balance.json).
+- Marriages are automatic (no player choice yet); agents have skill but no traits; diplomats only bribe until Phase 5.
+- The AI reads garrison strength through the fog (its armies only attack what they can see).
 - The AI avoids riots by lowering taxes; unrest mainly affects players who overtax or hold distant, foreign-faith cities.
 - 142,408 remote land tiles worldwide are unclaimed until Phase 6a's cultural-land, uninhabited and wilderness regions.
 - Maghrawa and Zirids use the Arab–Andalusi culture (no Amazigh group yet); rosters are per culture group.
@@ -76,6 +84,16 @@
 | Tests | all pass | 150 unit/property/determinism (97% line coverage), 10 browser |
 | Long runs, 3 seeds × 200 turns | no invariant failures | 0 failures; 352–386 battles, 47–54 captures per run |
 
+## Phase 4 measurements (28 November 2026, owner's Mac)
+| Check | Target | Result |
+|---|---|---|
+| Pan, mid / near zoom, 60 Hz, CPU ×4, fog on | ≥ 50 fps, no frame > 50 ms | 57 / 56 fps, worst 34 / 25 ms |
+| First load / JS / map data | < 8 s / < 3 MB / < 15 MB | 0.54 s / 0.49 MB / 0.28 MB |
+| Worst full AI turn (200-turn runs) | < 3 s | 0.85–1.15 s |
+| Succession laws, family tree, trait triggers, agent chances | brief §10 | all pass (tests) |
+| Tests | all pass | 248 unit/property/determinism, 11 browser |
+| Long runs, 3 × 200 turns | no invariant failures | 0; ~100 successions, 760–800 living characters, 225–245 agents per run |
+
 ## Decisions log
 | Date | Decision | Reason |
 |---|---|---|
@@ -107,6 +125,10 @@
 | 2026-11-28 | Fleets simplified to port-to-port sailing along sea lanes | Ship units, blockades and naval battles not needed for the conquest loop; owner to decide on a Phase 3b |
 | 2026-11-28 | Right-click orders the selected army | Left-click stays select; common in strategy games |
 | 2026-11-28 | Save format 4 (armies, wars, sieges, conquest, sack memory) | Migration from 3 plus fixture test |
+| 2026-11-28 | Phase 4: fog of war added (owner) | Spies need hidden information; architecture §9 already planned it |
+| 2026-11-28 | Phase 4: family-tree window plus character cards (owner) | Owner chose the recommended view |
+| 2026-11-28 | Save format 5 (characters, courts) | Migration from 4 places the 1000 families into the save's year; fixture `save_v4.json` |
+| 2026-11-28 | Court circle: only the ruler's close family marries and has children | Long runs grew to 10,000 living characters; distant relatives still inherit |
 
 ## Balance changes log
 | Date | Key | Old | New | Reason |
@@ -129,6 +151,7 @@
 | 2026-11-28 | economy.unitUpkeepPct | — | 300 | Byzantium's income paid for ~150 units; now ~50 |
 | 2026-11-28 | ai.warGarrisonExtra / peaceGarrisonExtra | — | 3 / 1 | AI had no troops to form field armies from |
 | 2026-11-28 | ai.richTreasuryYears / richGarrisonBonus | — | 3 / 2 | AI realms hoarded 800,000+ coin |
+| 2026-11-28 | character.* | — | new | Phase 4 family life; birth 3500→3000 and drop 400→500 (families grew without limit); heirlessMarriageMaxAge 60→70 and minStartingHeirs 2 (dynasties ended too often) |
 
 ## Simplifications log (two-failed-attempts rule)
 None yet. (Pan performance took several measured iterations; each fixed a found cause, no feature was cut.)

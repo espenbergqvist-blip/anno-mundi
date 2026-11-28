@@ -5,6 +5,10 @@
 import {
   BalanceSchema,
   BuildingFileSchema,
+  CharacterFileSchema,
+  NamesFileSchema,
+  RetinueFileSchema,
+  TraitFileSchema,
   CultureFileSchema,
   FactionFileSchema,
   MapMetaSchema,
@@ -14,6 +18,11 @@ import {
   SettlementFileSchema,
   UnitFileSchema,
   armyRulesFrom,
+  characterRulesFrom,
+  agentRulesFrom,
+  fogRulesFrom,
+  AgentRecruitFileSchema,
+  governorRulesFrom,
   battleRulesFrom,
   siegeRulesFrom,
   warRulesFrom,
@@ -29,6 +38,9 @@ import metaJson from '../../../data/map/tiles.meta.json';
 import regionsJson from '../../../data/map/regions.json';
 import resourcesJson from '../../../data/resources.json';
 import scenarioJson from '../../../data/scenarios/regional_slice.json';
+import traitsJson from '../../../data/traits/traits.json';
+import retinueJson from '../../../data/traits/retinue.json';
+import agentsJson from '../../../data/agents/agents.json';
 
 type Glob = Record<string, unknown>;
 const glob = {
@@ -53,6 +65,11 @@ const glob = {
     import: 'default',
   }) as Glob,
   units: import.meta.glob('../../../data/units/*.json', { eager: true, import: 'default' }) as Glob,
+  characters: import.meta.glob('../../../data/characters/*.json', {
+    eager: true,
+    import: 'default',
+  }) as Glob,
+  names: import.meta.glob('../../../data/names/*.json', { eager: true, import: 'default' }) as Glob,
 };
 const files = (g: Glob) =>
   Object.keys(g)
@@ -71,6 +88,13 @@ export const cultures = byId(files(glob.cultures).flatMap((f) => CultureFileSche
 export const religions = byId(files(glob.religions).flatMap((f) => ReligionFileSchema.parse(f)));
 export const buildings = byId(files(glob.buildings).flatMap((f) => BuildingFileSchema.parse(f)));
 export const units = byId(files(glob.units).flatMap((f) => UnitFileSchema.parse(f)));
+export const startingCharacters = byId(
+  files(glob.characters).flatMap((f) => CharacterFileSchema.parse(f)),
+);
+export const names = files(glob.names).flatMap((f) => NamesFileSchema.parse(f));
+export const traits = TraitFileSchema.parse(traitsJson);
+export const retinue = RetinueFileSchema.parse(retinueJson);
+export const agentRecruit = AgentRecruitFileSchema.parse(agentsJson);
 export const resources = ResourceFileSchema.parse(resourcesJson);
 export const scenario = ScenarioSchema.parse(scenarioJson);
 export const balance = BalanceSchema.parse(balanceJson);
@@ -137,5 +161,13 @@ export function buildGameWorld(map: WorldMap | null = null): World {
       spawnChanceBp: balanceNumber('independent.spawnChanceBp'),
       maxPerRegion: balanceNumber('independent.maxPerRegion'),
     },
+    startingCharacters,
+    names,
+    characterRules: characterRulesFrom(balance),
+    traits,
+    retinue,
+    governor: governorRulesFrom(balance),
+    agents: agentRulesFrom(balance, agentRecruit),
+    fog: fogRulesFrom(balance),
   });
 }

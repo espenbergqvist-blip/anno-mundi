@@ -15,6 +15,8 @@ export interface TopBarProps {
   onExport: () => void;
   /** Phase 3: opens the diplomacy window (only with a faction). */
   onDiplomacy?: (() => void) | undefined;
+  /** Phase 4: opens the family tree. */
+  onFamily?: (() => void) | undefined;
 }
 
 export function TopBar({
@@ -29,6 +31,7 @@ export function TopBar({
   onNewGame,
   onExport,
   onDiplomacy,
+  onFamily,
 }: TopBarProps) {
   const net = faction ? faction.incomePerTurn - faction.expensesPerTurn : 0;
   const season = game.season ? `${t(`top.season.${game.season}`)} ` : '';
@@ -68,6 +71,17 @@ export function TopBar({
       >
         {t('top.political')}
       </button>
+      {faction && onFamily && (
+        <button
+          type="button"
+          className={styles.button}
+          onClick={onFamily}
+          title={t('top.familyHint')}
+          data-testid="family-button"
+        >
+          {t('top.family')}
+        </button>
+      )}
       {faction && onDiplomacy && (
         <button
           type="button"

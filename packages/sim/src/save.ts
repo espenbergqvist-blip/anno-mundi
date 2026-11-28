@@ -1,9 +1,12 @@
 import { z } from 'zod';
+import { dateOfTurn } from './calendar.ts';
+import { initialCharacters } from './characters/life.ts';
 import { CommandSchema, type Command } from './commands.ts';
 import { hashState } from './hash.ts';
 import { sortedIds } from './util/sortedIds.ts';
 import type { World } from './economy/world.ts';
 import { newGame } from './newGame.ts';
+import { deriveRng, type RngState } from './rng.ts';
 import { SAVE_VERSION, type GameState } from './state.ts';
 
 const U32 = z.number().int().min(0).max(0xffffffff);
@@ -20,6 +23,8 @@ export const GameStateSchema = z
         turn: z.number().int().min(0),
         winterSeverity: z.union([z.literal(0), z.literal(1), z.literal(2), z.literal(3)]),
         nextArmyId: z.number().int().min(1),
+        nextCharacterId: z.number().int().min(1),
+        nextAgentId: z.number().int().min(1),
       })
       .strict(),
     rules: z.object({ winterSeverityBp: z.array(z.number().int().min(0)).length(4) }).strict(),
@@ -90,6 +95,20 @@ export const GameStateSchema = z
             })
             .strict()
             .nullable(),
+          governor: z.string().nullable(),
+          governorBonus: z
+            .object({
+              incomeBp: z.number().int(),
+              orderBp: z.number().int(),
+              corruptionCutBp: z.number().int(),
+            })
+            .strict()
+            .nullable(),
+          builtThisYear: z.number().int().min(0),
+          infiltrated: z
+            .object({ by: z.string(), untilTurn: z.number().int() })
+            .strict()
+            .nullable(),
         })
         .strict(),
     ),
@@ -110,6 +129,8 @@ export const GameStateSchema = z
               .strict(),
           ),
           captain: z.object({ command: z.number().int().min(0).max(10) }).strict(),
+          general: z.string().nullable(),
+          landed: z.boolean(),
           movement: z.number().int().min(0),
         })
         .strict(),
@@ -127,6 +148,56 @@ export const GameStateSchema = z
     ),
     sackMemory: z.array(
       z.object({ culture: z.string(), by: z.string(), untilYear: z.number().int() }).strict(),
+    ),
+    characters: z.record(
+      z.string(),
+      z
+        .object({
+          id: z.string(),
+          name: z.string(),
+          faction: z.string(),
+          female: z.boolean(),
+          birthYear: z.number().int(),
+          deathYear: z.number().int().nullable(),
+          lifespan: z.number().int().min(0),
+          father: z.string().nullable(),
+          mother: z.string().nullable(),
+          spouse: z.string().nullable(),
+          dynasty: z.string().nullable(),
+          family: z.boolean(),
+          attrs: z
+            .object({
+              command: z.number().int().min(0).max(10),
+              administration: z.number().int().min(0).max(10),
+              piety: z.number().int().min(0).max(10),
+              influence: z.number().int().min(0).max(10),
+              renown: z.number().int().min(-5).max(5),
+            })
+            .strict(),
+          traits: z.record(z.string(), z.number().int().min(1).max(3)),
+          retinue: z.array(z.string()).max(8),
+          adoptable: z.boolean(),
+        })
+        .strict(),
+    ),
+    courts: z.record(
+      z.string(),
+      z.object({ ruler: z.string().nullable(), heir: z.string().nullable() }).strict(),
+    ),
+    intel: z.record(z.string(), z.record(z.string(), z.string())),
+    agents: z.record(
+      z.string(),
+      z
+        .object({
+          id: z.string(),
+          owner: z.string(),
+          kind: z.enum(['diplomat', 'spy', 'assassin', 'merchant', 'cleric']),
+          name: z.string(),
+          skill: z.number().int().min(0).max(10),
+          tile: z.number().int().min(0),
+          movement: z.number().int().min(0),
+        })
+        .strict(),
     ),
   })
   .strict();
@@ -258,6 +329,54 @@ export const MIGRATIONS: Readonly<
       })(),
     };
     return { ...save, saveVersion: 4, state: migrated, stateHash: hashState(migrated) };
+  },
+  /**
+   * v4 → v5: ruling families arrive. The starting families of 1000 are placed
+   * into the save's current year (ages follow their birth years); factions
+   * without data get a generated family. A derived random stream is used, so
+   * the save's own RNG is untouched.
+   */
+  4: (save, ctx) => {
+    if (!ctx) throw new Error('this older save needs the game data to be upgraded');
+    const state = save['state'] as Json;
+    const meta = state['meta'] as Json;
+    const year = dateOfTurn(
+      meta['turn'] as number,
+      meta['pacing'] as 1 | 2,
+      meta['startYear'] as number,
+    ).year;
+    const people = initialCharacters(
+      ctx.world,
+      sortedIds(state['factions'] as Json),
+      year,
+      deriveRng(state['rng'] as RngState, 0x5ca1ab1e),
+    );
+    const settlements = state['settlements'] as Record<string, Json>;
+    const armies = state['armies'] as Record<string, Json>;
+    const migrated: Json = {
+      ...state,
+      meta: { ...meta, saveVersion: 5, nextCharacterId: people.nextCharacterId, nextAgentId: 1 },
+      agents: {},
+      intel: {},
+      settlements: Object.fromEntries(
+        sortedIds(settlements).map((id) => [
+          id,
+          {
+            ...settlements[id],
+            governor: null,
+            governorBonus: null,
+            builtThisYear: 0,
+            infiltrated: null,
+          },
+        ]),
+      ),
+      armies: Object.fromEntries(
+        sortedIds(armies).map((id) => [id, { ...armies[id], general: null, landed: false }]),
+      ),
+      characters: people.characters,
+      courts: people.courts,
+    };
+    return { ...save, saveVersion: 5, state: migrated, stateHash: hashState(migrated) };
   },
 };
 

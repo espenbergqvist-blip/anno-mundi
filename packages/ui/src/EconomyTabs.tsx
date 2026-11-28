@@ -12,6 +12,10 @@ export interface EconomyActions {
   /** Phase 3: march the chosen garrison units out as a new army. */
   onFormArmy?: ((units: number[]) => void) | undefined;
   onSally?: (() => void) | undefined;
+  /** Phase 4. */
+  onGovernor?: ((characterId: string | null) => void) | undefined;
+  onRecruitAgent?: ((kind: string) => void) | undefined;
+  onShowCharacter?: ((id: string) => void) | undefined;
 }
 
 const pct = (bp: number) => (bp / 100).toFixed(bp % 100 === 0 ? 0 : 1);
@@ -37,12 +41,50 @@ function NotMine({ e }: { e: SettlementEconomyView }) {
   );
 }
 
+function GovernorRow({ e, actions }: { e: SettlementEconomyView; actions: EconomyActions }) {
+  if (!e.isMine && !e.governor) return null;
+  return (
+    <div className={styles.postRow} data-testid="governor-row">
+      <span>{t('governor.label')}:</span>
+      {e.isMine && actions.onGovernor && e.governorCandidates ? (
+        <select
+          value={e.governor?.id ?? ''}
+          onChange={(ev) => actions.onGovernor?.(ev.target.value || null)}
+          aria-label={t('governor.label')}
+        >
+          <option value="">{t('governor.none')}</option>
+          {e.governor && !e.governorCandidates.some((c) => c.id === e.governor!.id) && (
+            <option value={e.governor.id}>{e.governor.name}</option>
+          )}
+          {e.governorCandidates.map((c) => (
+            <option key={c.id} value={c.id}>
+              {t('governor.candidate', { name: c.name, n: c.administration })}
+            </option>
+          ))}
+        </select>
+      ) : (
+        <span>{e.governor?.name ?? t('governor.none')}</span>
+      )}
+      {e.governor && actions.onShowCharacter && (
+        <button
+          type="button"
+          className={styles.smallButton}
+          onClick={() => actions.onShowCharacter?.(e.governor!.id)}
+        >
+          {t('character.show')}
+        </button>
+      )}
+    </div>
+  );
+}
+
 export function EconomyTab({ e, actions }: { e: SettlementEconomyView; actions: EconomyActions }) {
   const orderClass =
     e.order.total >= 8000 ? styles.good : e.order.total >= 6000 ? styles.warn : styles.bad;
   return (
     <div data-testid="tab-economy">
       <NotMine e={e} />
+      <GovernorRow e={e} actions={actions} />
       {e.rioting && <p className={styles.alert}>{t('econ.rioting')}</p>}
       <dl className={styles.facts}>
         <dt>{t('econ.population')}</dt>
@@ -331,6 +373,34 @@ export function GarrisonTab({ e, actions }: { e: SettlementEconomyView; actions:
                   disabled={!o.ok}
                   onClick={() => actions.onRecruit(o.unit)}
                   data-testid={`recruit-${o.unit}`}
+                >
+                  {t('garrison.recruit')}
+                </button>
+              </li>
+            ))}
+          </ul>
+        </>
+      )}
+      {e.isMine && actions.onRecruitAgent && e.agentOptions && e.agentOptions.length > 0 && (
+        <>
+          <h3 className={styles.sectionTitle}>{t('agent.recruitTitle')}</h3>
+          <ul className={styles.list}>
+            {e.agentOptions.map((o) => (
+              <li key={o.kind} className={o.ok ? undefined : styles.dim}>
+                <span className={styles.grow}>
+                  {o.kind === 'cleric' && o.clericName ? o.clericName : t(`agent.kind.${o.kind}`)}
+                  <br />
+                  <small>
+                    {t('build.cost', { coin: o.cost })} · {t('garrison.upkeep', { coin: o.upkeep })}
+                    {o.reason ? ` · ${o.reason}` : ''}
+                  </small>
+                </span>
+                <button
+                  type="button"
+                  className={styles.smallButton}
+                  disabled={!o.ok}
+                  onClick={() => actions.onRecruitAgent?.(o.kind)}
+                  data-testid={`recruit-agent-${o.kind}`}
                 >
                   {t('garrison.recruit')}
                 </button>

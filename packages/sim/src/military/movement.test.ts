@@ -30,6 +30,8 @@ function withArmies(s: GameState, armies: Partial<ArmyState>[], wars: string[] =
       tile: T(100),
       units: [{ unit: 'lw_levy', men: 150, exp: 0 }],
       captain: { command: 1 },
+      general: null,
+      landed: false,
       movement: 1200,
       ...a,
     };
@@ -261,6 +263,8 @@ describe('sea transport (simplified Phase 3 fleets)', () => {
           tile: T(100),
           units: [{ unit: 'lw_levy', men: 150, exp: 0 }],
           captain: { command: 1 },
+          general: null,
+          landed: false,
           movement: 1200,
         },
       },

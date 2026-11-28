@@ -1,5 +1,6 @@
 import { readdirSync, readFileSync, statSync } from 'node:fs';
 import { join, relative } from 'node:path';
+import { parseCondition } from '@anno/sim';
 import { loadBakedMap } from './bakedMap.ts';
 import { DATA, DataError, ROOT, balList, loadData, type GameData } from './loadData.ts';
 import { runMapChecks } from './mapChecks.ts';
@@ -221,6 +222,101 @@ export function crossReferenceProblems(data: GameData): string[] {
       problems.push(`faction ${f.id}: capital ${f.capital} is owned by ${cap.owner1000}`);
     if (!data.settlements.some((s) => s.owner1000 === f.id))
       problems.push(`faction ${f.id} owns no settlement`);
+  }
+
+  // Characters (Phase 4): links exist, spouses match, one ruler per faction, the living are younger than 100.
+  dupes(
+    data.characters.map((c) => c.id),
+    'character',
+  );
+  const people = new Map(data.characters.map((c) => [c.id, c]));
+  const rulers = new Map<string, number>();
+  for (const c of data.characters) {
+    const where = `character ${c.id}`;
+    if (!factionIds.has(c.faction))
+      problems.push(`${where}: faction "${c.faction}" does not exist`);
+    for (const [field, ref] of [
+      ['father', c.father],
+      ['mother', c.mother],
+      ['spouse', c.spouse],
+    ] as const) {
+      if (ref === null) continue;
+      const other = people.get(ref);
+      if (!other) problems.push(`${where}: ${field} "${ref}" is not a character`);
+      else if (field === 'spouse' && other.spouse !== c.id)
+        problems.push(`${where}: spouse ${ref} does not name ${c.id} as spouse`);
+      else if (field === 'father' && other.female)
+        problems.push(`${where}: father ${ref} is female`);
+      else if (field === 'mother' && !other.female)
+        problems.push(`${where}: mother ${ref} is male`);
+      else if (field !== 'spouse' && other.birthYear >= c.birthYear - 12)
+        problems.push(`${where}: ${field} ${ref} is not old enough to be a parent`);
+    }
+    for (const tr of c.traits ?? []) {
+      const def = data.traits.find((x) => x.id === tr.id);
+      if (!def) problems.push(`${where}: unknown trait "${tr.id}"`);
+      else if (tr.level > def.levels.length)
+        problems.push(`${where}: trait ${tr.id} has only ${def.levels.length} level(s)`);
+    }
+    if (c.deathYear !== null && c.deathYear < c.birthYear)
+      problems.push(`${where}: dies before birth`);
+    if (c.deathYear === null && c.birthYear < 905)
+      problems.push(`${where}: alive at over 95 in 1000`);
+    if (c.role === 'ruler') {
+      rulers.set(c.faction, (rulers.get(c.faction) ?? 0) + 1);
+      if (c.deathYear !== null) problems.push(`${where}: a ruler cannot be dead at the start`);
+    }
+  }
+  for (const [f, n] of rulers)
+    if (n > 1) problems.push(`faction ${f}: ${n} rulers in the character data`);
+  // Traits and retinue: conditions parse, opposing traits exist, descriptions are in the locale file.
+  const locale = JSON.parse(readFileSync(join(ROOT, 'locales', 'en.json'), 'utf8')) as Record<
+    string,
+    string
+  >;
+  dupes(
+    data.traits.map((t) => t.id),
+    'trait',
+  );
+  dupes(
+    data.retinue.map((r) => r.id),
+    'retinue',
+  );
+  const traitIds = new Set(data.traits.map((t) => t.id));
+  const conds: [string, string][] = [
+    ...data.traits.flatMap((t) =>
+      t.triggers.map((g) => [`trait ${t.id}`, g.if] as [string, string]),
+    ),
+    ...data.retinue.flatMap((r) =>
+      r.gainedBy.map((g) => [`retinue ${r.id}`, g.if] as [string, string]),
+    ),
+  ];
+  for (const [where, src] of conds) {
+    try {
+      parseCondition(src);
+    } catch (e) {
+      problems.push(`${where}: ${(e as Error).message}`);
+    }
+  }
+  for (const t of data.traits) {
+    for (const o of t.opposes)
+      if (!traitIds.has(o)) problems.push(`trait ${t.id}: opposes unknown trait "${o}"`);
+    t.levels.forEach((l, i) => {
+      if (l.level !== i + 1) problems.push(`trait ${t.id}: levels must be numbered 1, 2, 3`);
+    });
+  }
+  for (const key of [...data.traits, ...data.retinue].map((x) => x.description.slice(7)))
+    if (!locale[key]) problems.push(`locales/en.json: missing "${key}"`);
+  const nameCultures = new Set(data.names.map((n) => n.culture));
+  for (const sc of data.scenarios) {
+    const owners = new Set(
+      sc.settlements.map((id) => byId.get(id)?.owner1000).filter((o) => o && o !== 'independent'),
+    );
+    for (const f of owners) {
+      const culture = data.factions.find((x) => x.id === f)?.culture;
+      if (culture && !nameCultures.has(culture))
+        problems.push(`scenario ${sc.id}: no given names for culture ${culture} (faction ${f})`);
+    }
   }
   return problems;
 }

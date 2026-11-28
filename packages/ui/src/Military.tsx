@@ -91,6 +91,37 @@ export function ArmyPanel({
         <dt>{t('army.captain')}</dt>
         <dd>{t('army.command', { n: a.command })}</dd>
       </dl>
+      <div className={styles.postRow} data-testid="army-general">
+        <span>{t('army.general')}:</span>
+        {a.isMine && actions.onGeneral && a.generalCandidates ? (
+          <select
+            value={a.general?.id ?? ''}
+            onChange={(e) => actions.onGeneral?.(e.target.value || null)}
+            aria-label={t('army.general')}
+          >
+            <option value="">{t('army.captainOnly', { n: a.command })}</option>
+            {a.general && <option value={a.general.id}>{a.general.name}</option>}
+            {a.generalCandidates
+              .filter((c) => c.id !== a.general?.id)
+              .map((c) => (
+                <option key={c.id} value={c.id}>
+                  {t('army.candidate', { name: c.name, n: c.command })}
+                </option>
+              ))}
+          </select>
+        ) : (
+          <span>{a.general?.name ?? t('army.captainOnly', { n: a.command })}</span>
+        )}
+        {a.general && actions.onShowCharacter && (
+          <button
+            type="button"
+            className={styles.smallButton}
+            onClick={() => actions.onShowCharacter?.(a.general!.id)}
+          >
+            {t('character.show')}
+          </button>
+        )}
+      </div>
       {a.isMine && <p className={styles.note}>{t('army.howToMove')}</p>}
       <h3 className={styles.sectionTitle}>{t('army.units')}</h3>
       <UnitList units={a.units} onDisband={a.isMine ? actions.onDisband : undefined} />

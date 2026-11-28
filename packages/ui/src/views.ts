@@ -138,6 +138,10 @@ export interface SettlementEconomyView {
   /** Phase 3: the siege of this settlement, if any. */
   siege?: SiegeView | null;
   wallPct?: number;
+  /** Phase 4. */
+  governor?: CharacterView | null;
+  governorCandidates?: CandidateView[];
+  agentOptions?: AgentOptionView[];
 }
 
 export interface SiegeView {
@@ -181,12 +185,16 @@ export interface ArmyView {
     reason: string | null;
   }[];
   maxUnits: number;
+  general?: CharacterView | null;
+  generalCandidates?: CandidateView[];
 }
 
 export interface ArmyActions {
   onGarrison: () => void;
   onDisband: (index: number) => void;
   onSail: (to: string) => void;
+  onGeneral?: ((characterId: string | null) => void) | undefined;
+  onShowCharacter?: ((id: string) => void) | undefined;
 }
 
 export type StanceView = 'aggressive' | 'balanced' | 'defensive' | 'hold';
@@ -274,9 +282,108 @@ export interface SummaryLineView {
     | 'peace'
     | 'siege'
     | 'starvation'
-    | 'band';
+    | 'band'
+    | 'family'
+    | 'succession'
+    | 'trait'
+    | 'agent';
   /** Battle lines open their report when clicked. */
   reportIndex?: number;
   text: string;
   mine: boolean;
+}
+
+// ---- Phase 4: characters and agents ----
+
+export interface AttributesView {
+  command: number;
+  administration: number;
+  piety: number;
+  influence: number;
+  renown: number;
+}
+
+export interface CharacterView {
+  id: string;
+  name: string;
+  female: boolean;
+  faction: string;
+  factionName: string;
+  color: string;
+  age: number;
+  birthYear: number;
+  deathYear: number | null;
+  alive: boolean;
+  attrs: AttributesView;
+  traits: { id: string; level: number; label: string; category: string }[];
+  retinue: { id: string; name: string }[];
+  post: { kind: 'general' | 'governor'; id: string; name: string } | null;
+  isRuler: boolean;
+  isHeir: boolean;
+  family: boolean;
+  ofDynasty: boolean;
+  /** Not a historical person: born or generated in play. */
+  generated: boolean;
+  spouseId: string | null;
+  fatherId: string | null;
+  motherId: string | null;
+  childIds: string[];
+  adoptable: boolean;
+  canDesignate: boolean;
+  canAdopt: boolean;
+}
+
+export interface CourtView {
+  faction: string;
+  factionName: string;
+  color: string;
+  law: 'primogeniture' | 'seniority' | 'designation' | 'elective';
+  femaleRulers: boolean;
+  rulerId: string;
+  heirId: string | null;
+  /** gen: generations from the ruler (−2 grandparents … +3). */
+  people: (CharacterView & { gen: number })[];
+  captains: CharacterView[];
+}
+
+export interface CandidateView {
+  id: string;
+  name: string;
+  command: number;
+  administration: number;
+}
+
+export interface AgentOptionView {
+  kind: 'diplomat' | 'spy' | 'assassin' | 'merchant' | 'cleric';
+  clericName: string | null;
+  cost: number;
+  upkeep: number;
+  cap: number;
+  ok: boolean;
+  reason: string | null;
+}
+
+export interface AgentActionView {
+  action: string;
+  targetId: string;
+  targetName: string;
+  chain?: string;
+  chance: number | null;
+  cost: number;
+  reason: string | null;
+}
+
+export interface AgentView {
+  id: string;
+  kind: 'diplomat' | 'spy' | 'assassin' | 'merchant' | 'cleric';
+  clericName: string | null;
+  name: string;
+  owner: string;
+  ownerName: string;
+  ownerColor: string;
+  mine: boolean;
+  skill: number;
+  movement: number;
+  fullMovement: number;
+  options: AgentActionView[];
 }

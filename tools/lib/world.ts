@@ -7,6 +7,10 @@ import {
   MAP_ROWS,
   NO_SNOW,
   armyRulesFrom,
+  characterRulesFrom,
+  agentRulesFrom,
+  fogRulesFrom,
+  governorRulesFrom,
   battleRulesFrom,
   siegeRulesFrom,
   warRulesFrom,
@@ -74,6 +78,14 @@ export function loadWorld(scenarioId = 'regional_slice'): { world: World; data: 
       spawnChanceBp: data.balance['independent.spawnChanceBp']!.value as number,
       maxPerRegion: data.balance['independent.maxPerRegion']!.value as number,
     },
+    startingCharacters: data.characters,
+    names: data.names,
+    characterRules: characterRulesFrom(data.balance),
+    traits: data.traits,
+    governor: governorRulesFrom(data.balance),
+    agents: agentRulesFrom(data.balance, data.agents),
+    fog: fogRulesFrom(data.balance),
+    retinue: data.retinue,
   });
   return { world, data };
 }

@@ -59,7 +59,7 @@ describe('saves', () => {
 });
 
 describe('save migrations', () => {
-  for (const version of [1, 2, 3]) {
+  for (const version of [1, 2, 3, 4]) {
     it(`upgrades the format ${version} fixture save to an observer game that keeps its calendar and plays on`, () => {
       const raw = fixture(version);
       const r = readSave(raw, ctx);
@@ -78,6 +78,13 @@ describe('save migrations', () => {
         r.save.state.rng,
       ).state;
       expect(next.meta.turn).toBe(4);
+      // Format 5: every faction has a court with a living ruler.
+      for (const f of Object.keys(r.save.state.factions).sort()) {
+        const ruler = r.save.state.courts[f]?.ruler;
+        expect(ruler, f).toBeTruthy();
+        expect(r.save.state.characters[ruler!]!.deathYear).toBeNull();
+      }
+      if (version === 4) expect(Object.keys(r.save.state.armies)).toEqual(['army_1']);
     });
   }
 
