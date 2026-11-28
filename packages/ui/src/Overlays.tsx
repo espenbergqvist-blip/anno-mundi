@@ -67,11 +67,28 @@ export function TurnSummary({
   title,
   lines,
   onClose,
+  onOpenReport,
 }: {
   title: string;
   lines: SummaryLineView[];
   onClose: () => void;
+  onOpenReport?: ((index: number) => void) | undefined;
 }) {
+  const body = (l: SummaryLineView) =>
+    l.reportIndex !== undefined && onOpenReport ? (
+      <>
+        {l.text}{' '}
+        <button
+          type="button"
+          className={styles.summaryLink}
+          onClick={() => onOpenReport(l.reportIndex!)}
+        >
+          {t('report.open')}
+        </button>
+      </>
+    ) : (
+      l.text
+    );
   const mine = lines.filter((l) => l.mine);
   const others = lines.filter((l) => !l.mine);
   return (
@@ -91,7 +108,7 @@ export function TurnSummary({
       <ul className={styles.summaryList}>
         {mine.map((l, i) => (
           <li key={i} className={styles[`line_${l.kind}`]}>
-            {l.text}
+            {body(l)}
           </li>
         ))}
       </ul>
@@ -101,7 +118,7 @@ export function TurnSummary({
           <ul className={styles.summaryList}>
             {others.slice(0, 12).map((l, i) => (
               <li key={i} className={styles[`line_${l.kind}`]}>
-                {l.text}
+                {body(l)}
               </li>
             ))}
           </ul>

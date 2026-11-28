@@ -1,5 +1,6 @@
 import type { Balance } from '@anno/sim';
 import type { AiSettings } from './economyAi.ts';
+import type { MilitarySettings } from './militaryAi.ts';
 
 export function aiSettingsFrom(balance: Balance): AiSettings {
   const num = (k: string): number => {
@@ -16,5 +17,30 @@ export function aiSettingsFrom(balance: Balance): AiSettings {
     orderRaiseTaxAboveBp: num('ai.orderRaiseTaxAboveBp'),
     orderRecruitBelowBp: num('ai.orderRecruitBelowBp'),
     buildQueueTarget: num('ai.buildQueueTarget'),
+    spendingWarBp: balance['ai.spendingWarBp']!.value as number[],
+    warGarrisonExtra: num('ai.warGarrisonExtra'),
+    peaceGarrisonExtra: num('ai.peaceGarrisonExtra'),
+    richTreasuryYears: num('ai.richTreasuryYears'),
+    richGarrisonBonus: num('ai.richGarrisonBonus'),
+  };
+}
+
+export function militarySettingsFrom(balance: Balance): MilitarySettings {
+  const v = (k: string) => {
+    const e = balance[k];
+    if (!e) throw new Error(`balance.json is missing ${k}`);
+    return e.value;
+  };
+  return {
+    warGraceYears: v('ai.warGraceYears') as number,
+    declareWarChanceBp: v('ai.declareWarChanceBp') as number[],
+    declareWarStrengthPct: v('ai.declareWarStrengthPct') as number,
+    maxWars: v('ai.maxWars') as number,
+    attackMinBp: v('ai.attackMinBp') as number,
+    assaultMaxWallPct: v('ai.assaultMaxWallPct') as number,
+    fieldArmyPerSettlements: v('ai.fieldArmyPerSettlements') as number,
+    pathNodes: v('ai.budget.regional.pathNodes') as number,
+    aiResolves: v('battle.aiResolves') as number,
+    aiCloseCallBp: v('battle.aiCloseCallBp') as number[],
   };
 }

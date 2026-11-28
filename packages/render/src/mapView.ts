@@ -30,11 +30,16 @@ import {
   snowKey,
   type SnowLevels,
 } from './snow.ts';
-import type { FrameStats, MapInput, Marker } from './types.ts';
+import type { ArmyMarker, FrameStats, MapClick, MapInput, Marker, PathPreview } from './types.ts';
 
 export interface MapViewOptions {
   map: MapInput;
-  onSelect: (id: string | null) => void;
+  /** Left click: the settlement id under the pointer, or null. Ignored when `onClick` is given. */
+  onSelect?: ((id: string | null) => void) | undefined;
+  /** Any click (left or right) with what it hit: army, settlement or plain tile. */
+  onClick?: ((click: MapClick) => void) | undefined;
+  /** The tile under the pointer changed (null when the pointer leaves the map). */
+  onHover?: ((tile: { col: number; row: number } | null) => void) | undefined;
   /** Initial camera centre in tiles. */
   start?: { col: number; row: number; ppt: number } | undefined;
   /** Frame-rate cap; used by measurements to emulate a 60 Hz display. 0 = the display's own rate. */
@@ -44,6 +49,11 @@ export interface MapViewOptions {
 export interface MapView {
   setMarkers(markers: readonly Marker[]): void;
   setSelected(id: string | null): void;
+  /** Army banners; call again whenever armies move or change. */
+  setArmies(armies: readonly ArmyMarker[]): void;
+  setSelectedArmy(id: string | null): void;
+  /** Draws a planned route, or clears it with null. */
+  setPathPreview(path: PathPreview | null): void;
   centerOn(col: number, row: number, ppt?: number): void;
   attachMinimap(canvas: HTMLCanvasElement | null): void;
   /** Shows snow for the given levels, cross-fading from the previous ones. */
@@ -57,6 +67,10 @@ export interface MapView {
   resetStats(): void;
   /** Screen position (CSS px, relative to the host) of a marker's first visible copy. */
   screenPositionOf(id: string): { x: number; y: number } | null;
+  /** Screen position of an army banner's first visible copy (tests and tutorials). */
+  screenPositionOfArmy(id: string): { x: number; y: number } | null;
+  /** Screen position of a tile's centre (nearest copy). */
+  screenPositionOfTile(col: number, row: number): { x: number; y: number };
   getCamera(): Readonly<Camera>;
   destroy(): void;
 }
@@ -107,7 +121,9 @@ export async function createMapView(host: HTMLElement, opts: MapViewOptions): Pr
   // Both snow layers sit in one group so the political view can make snow faint.
   const snowGroup = new Container();
   snowGroup.addChild(snowLayers[0], snowLayers[1]);
-  worldGroup.addChild(tiles, politicalLayer, snowGroup, markerLayer);
+  const pathLayer = new Graphics();
+  const armyLayer = new Container();
+  worldGroup.addChild(tiles, politicalLayer, snowGroup, markerLayer, pathLayer, armyLayer);
   app.stage.addChild(worldGroup);
 
   let cam: Camera = clampCamera(
@@ -489,6 +505,8 @@ export async function createMapView(host: HTMLElement, opts: MapViewOptions): Pr
       originX = Math.floor(range.left / map.cols) * map.cols;
       layoutTiles(range);
       layoutMarkers(range);
+      layoutArmies(range);
+      layoutPath(range);
       layoutKey = key;
       layoutDirty = false;
     }
@@ -507,6 +525,154 @@ export async function createMapView(host: HTMLElement, opts: MapViewOptions): Pr
     let best: string | null = null;
     let bestD = HIT_RADIUS_PX * HIT_RADIUS_PX;
     for (const p of placed) {
+      const s = screenOf(p);
+      const d = (s.x - x) ** 2 + (s.y - y) ** 2;
+      if (d <= bestD) {
+        bestD = d;
+        best = p.id;
+      }
+    }
+    return best;
+  }
+
+  // ---- Armies ----
+  let armies: readonly ArmyMarker[] = [];
+  let selectedArmy: string | null = null;
+  interface ArmySprite {
+    flag: Graphics;
+    count: BitmapText;
+    countText: string;
+  }
+  const armyPool: ArmySprite[] = [];
+  const armyPlaced: { id: string; gx: number; gy: number }[] = [];
+  const armyContexts = new Map<string, GraphicsContext>();
+  function armyContext(color: string, isSel: boolean, size: number): GraphicsContext {
+    const key = `${color}|${isSel}|${size}`;
+    let ctx = armyContexts.get(key);
+    if (!ctx) {
+      const h = size / 2;
+      ctx = new GraphicsContext();
+      if (isSel) ctx.rect(-h - 3, -h - 3, size + 6, size + 6).fill({ color: '#ffe9a8' });
+      // A square banner on a short pole.
+      ctx
+        .rect(-h, -h, size, size)
+        .fill({ color })
+        .stroke({ color: '#1b1b1b', width: 2 })
+        .moveTo(-h, h)
+        .lineTo(-h, h + size * 0.45)
+        .stroke({ color: '#1b1b1b', width: 2 });
+      armyContexts.set(key, ctx);
+    }
+    return ctx;
+  }
+  function newArmySprite(): ArmySprite {
+    const as: ArmySprite = {
+      flag: new Graphics(),
+      count: new BitmapText({ text: '', style: { fontFamily: LABEL_FONT, fontSize: 12 } }),
+      countText: '',
+    };
+    as.count.anchor.set(0.5, 0.5);
+    as.flag.visible = false;
+    as.count.visible = false;
+    armyPool.push(as);
+    armyLayer.addChild(as.flag, as.count);
+    return as;
+  }
+  const settlementTiles = new Set<string>();
+  function layoutArmies(range: LayoutRange): void {
+    armyPlaced.length = 0;
+    settlementTiles.clear();
+    for (const m of markers) settlementTiles.add(`${m.col},${m.row}`);
+    const size = Math.max(12, Math.min(22, Math.round(cam.ppt * 0.9)));
+    let n = 0;
+    for (const a of armies) {
+      // Armies standing in a settlement are drawn up-left of its dot so both stay clickable.
+      const inTown = settlementTiles.has(`${a.col},${a.row}`);
+      const ox = inTown ? -size * 0.8 : 0;
+      const oy = inTown ? -size * 0.8 : -size * 0.3;
+      const x = a.col + 0.5;
+      const first = x + Math.ceil((range.left - x) / map.cols) * map.cols;
+      for (let wx = first; wx < range.right; wx += map.cols) {
+        const as = armyPool[n] ?? newArmySprite();
+        const isSel = a.id === selectedArmy;
+        const ctx = armyContext(a.color, isSel, size);
+        if (as.flag.context !== ctx) as.flag.context = ctx;
+        const gx = (wx - originX) * cam.ppt + ox;
+        const gy = (a.row + 0.5) * cam.ppt + oy;
+        as.flag.position.set(gx, gy);
+        as.flag.alpha = a.spent && !isSel ? 0.6 : 1;
+        as.flag.visible = true;
+        const text = String(a.units);
+        if (as.countText !== text) {
+          as.count.text = text;
+          as.countText = text;
+        }
+        as.count.position.set(gx, gy);
+        as.count.visible = true;
+        armyPlaced.push({ id: a.id, gx, gy });
+        n++;
+      }
+    }
+    for (let k = n; k < armyPool.length; k++) {
+      armyPool[k]!.flag.visible = false;
+      armyPool[k]!.count.visible = false;
+    }
+  }
+
+  // ---- Path preview ----
+  let path: PathPreview | null = null;
+  function layoutPath(range: LayoutRange): void {
+    pathLayer.clear();
+    if (!path || path.tiles.length === 0) return;
+    // Unwrap across the date line so consecutive steps stay next to each other.
+    const xs: number[] = [];
+    let prev = path.tiles[0]!.col;
+    for (const t of path.tiles) {
+      let c = t.col;
+      while (c - prev > map.cols / 2) c -= map.cols;
+      while (prev - c > map.cols / 2) c += map.cols;
+      xs.push(c);
+      prev = c;
+    }
+    const minX = Math.min(...xs);
+    const maxX = Math.max(...xs);
+    const r = Math.max(2, Math.min(5, cam.ppt * 0.22));
+    const kFirst = Math.ceil((range.left - maxX - 1) / map.cols);
+    for (let k = kFirst; minX + k * map.cols < range.right; k++) {
+      const shift = k * map.cols - originX;
+      path.tiles.forEach((t, i) => {
+        const gx = (xs[i]! + 0.5 + shift) * cam.ppt;
+        const gy = (t.row + 0.5) * cam.ppt;
+        const last = i === path!.tiles.length - 1;
+        if (last && path!.attack) {
+          const s = r * 1.6;
+          pathLayer
+            .moveTo(gx - s, gy - s)
+            .lineTo(gx + s, gy + s)
+            .moveTo(gx + s, gy - s)
+            .lineTo(gx - s, gy + s)
+            .stroke({ color: '#d33b2c', width: 3 });
+        } else {
+          pathLayer
+            .circle(gx, gy, last ? r * 1.4 : r)
+            .fill(i < path!.reachable ? { color: '#fff3b0' } : { color: '#3a3a3a', alpha: 0.75 })
+            .stroke({ color: '#1b1b1b', width: 1.5 });
+        }
+      });
+    }
+  }
+
+  function tileAt(x: number, y: number): { col: number; row: number } | null {
+    const row = Math.floor(viewTop(cam) + y / cam.ppt);
+    if (row < 0 || row >= map.rows) return null;
+    const col = ((Math.floor(viewLeft(cam) + x / cam.ppt) % map.cols) + map.cols) % map.cols;
+    return { col, row };
+  }
+
+  function armyHit(x: number, y: number): string | null {
+    let best: string | null = null;
+    let bestD = HIT_RADIUS_PX * HIT_RADIUS_PX;
+    for (const p of armyPlaced) {
       const s = screenOf(p);
       const d = (s.x - x) ** 2 + (s.y - y) ** 2;
       if (d <= bestD) {
@@ -560,15 +726,47 @@ export async function createMapView(host: HTMLElement, opts: MapViewOptions): Pr
       last = p;
       cameraMoved = true;
     } else {
-      canvas.style.cursor = hitTest(p.x, p.y) ? 'pointer' : 'grab';
+      canvas.style.cursor = armyHit(p.x, p.y) || hitTest(p.x, p.y) ? 'pointer' : 'grab';
+      if (opts.onHover) {
+        const t = tileAt(p.x, p.y);
+        const k = t ? t.row * map.cols + t.col : -1;
+        if (k !== hoverKey) {
+          hoverKey = k;
+          opts.onHover(t);
+        }
+      }
     }
   };
+  let hoverKey = -1;
+  const onLeave = () => {
+    if (hoverKey !== -1 && opts.onHover) opts.onHover(null);
+    hoverKey = -1;
+  };
+  const onContext = (e: MouseEvent) => e.preventDefault();
   const onUp = (e: PointerEvent) => {
     if (!dragging) return;
     dragging = false;
     if (dragMoved < 5) {
       const p = local(e);
-      opts.onSelect(hitTest(p.x, p.y));
+      if (opts.onClick) {
+        const t = tileAt(p.x, p.y);
+        const army = armyHit(p.x, p.y);
+        const town = army ? null : hitTest(p.x, p.y);
+        const target = army
+          ? armies.find((a) => a.id === army)
+          : town
+            ? markers.find((m) => m.id === town)
+            : null;
+        const at = target ? { col: target.col, row: target.row } : t;
+        if (at)
+          opts.onClick({
+            kind: army ? 'army' : town ? 'settlement' : 'tile',
+            id: army ?? town,
+            col: at.col,
+            row: at.row,
+            button: e.button,
+          });
+      } else if (e.button === 0) opts.onSelect?.(hitTest(p.x, p.y));
     }
   };
   const onWheel = (e: WheelEvent) => {
@@ -606,6 +804,8 @@ export async function createMapView(host: HTMLElement, opts: MapViewOptions): Pr
   canvas.addEventListener('pointermove', onMove);
   canvas.addEventListener('pointerup', onUp);
   canvas.addEventListener('pointercancel', onUp);
+  canvas.addEventListener('pointerleave', onLeave);
+  canvas.addEventListener('contextmenu', onContext);
   canvas.addEventListener('wheel', onWheel, { passive: false });
   window.addEventListener('keydown', onKeyDown);
   window.addEventListener('keyup', onKeyUp);
@@ -658,6 +858,18 @@ export async function createMapView(host: HTMLElement, opts: MapViewOptions): Pr
     },
     setSelected(id) {
       selected = id;
+      layoutDirty = true;
+    },
+    setArmies(list) {
+      armies = list;
+      layoutDirty = true;
+    },
+    setSelectedArmy(id) {
+      selectedArmy = id;
+      layoutDirty = true;
+    },
+    setPathPreview(p) {
+      path = p;
       layoutDirty = true;
     },
     setPolitical(colors) {
@@ -727,6 +939,21 @@ export async function createMapView(host: HTMLElement, opts: MapViewOptions): Pr
       }
       return null;
     },
+    screenPositionOfArmy(id) {
+      for (const p of armyPlaced) {
+        if (p.id !== id) continue;
+        const s = screenOf(p);
+        if (s.x >= 0 && s.x <= cam.screenW && s.y >= 0 && s.y <= cam.screenH) return s;
+      }
+      return null;
+    },
+    screenPositionOfTile(col, row) {
+      let x = (col + 0.5 - viewLeft(cam)) * cam.ppt;
+      const span = map.cols * cam.ppt;
+      while (x < 0) x += span;
+      while (x > span) x -= span;
+      return { x, y: (row + 0.5 - viewTop(cam)) * cam.ppt };
+    },
     getCamera() {
       return cam;
     },
@@ -738,6 +965,7 @@ export async function createMapView(host: HTMLElement, opts: MapViewOptions): Pr
       app.destroy(true, { children: true });
       for (const t of textures.values()) t.destroy(true);
       for (const c of dotContexts.values()) c.destroy();
+      for (const c of armyContexts.values()) c.destroy();
       for (const t of snowTextures.values()) t?.destroy(true);
     },
   };

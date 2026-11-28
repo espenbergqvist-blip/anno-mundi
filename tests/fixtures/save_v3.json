@@ -1,0 +1,180 @@
+{
+  "saveVersion": 3,
+  "gameVersion": "phase2-fixture-v3",
+  "createdAtTurn": 3,
+  "seed": 5,
+  "pacing": 2,
+  "stateHash": "25bcf740f9944e70",
+  "state": {
+    "meta": {
+      "saveVersion": 3,
+      "scenarioId": "test",
+      "seed": 5,
+      "pacing": 2,
+      "startYear": 1000,
+      "turn": 3,
+      "winterSeverity": 2
+    },
+    "rules": {
+      "winterSeverityBp": [2000, 4500, 2500, 1000]
+    },
+    "rng": [213255573, 2440856471, 3068232284, 965557247],
+    "players": [
+      {
+        "id": "p1",
+        "factionId": null
+      }
+    ],
+    "factions": {
+      "alpha": {
+        "treasury": 5750,
+        "negativeTurns": 0,
+        "bankrupt": false,
+        "lastIncome": 250,
+        "lastExpenses": 0
+      },
+      "beta": {
+        "treasury": 3492,
+        "negativeTurns": 0,
+        "bankrupt": false,
+        "lastIncome": 164,
+        "lastExpenses": 0
+      }
+    },
+    "settlements": {
+      "aa": {
+        "owner": "alpha",
+        "independentName": null,
+        "type": "city",
+        "tier": 3,
+        "population": 3002,
+        "taxRate": 1,
+        "buildings": {
+          "core_government": 3,
+          "markets": 1,
+          "ports": 1
+        },
+        "buildQueue": [],
+        "recruitQueue": [],
+        "garrison": [
+          {
+            "unit": "lw_levy",
+            "men": 150
+          },
+          {
+            "unit": "lw_levy",
+            "men": 150
+          }
+        ],
+        "religion": {
+          "latin_christianity": 10000
+        },
+        "order": 11800,
+        "rioting": false
+      },
+      "bb": {
+        "owner": "alpha",
+        "independentName": null,
+        "type": "city",
+        "tier": 2,
+        "population": 1506,
+        "taxRate": 1,
+        "buildings": {
+          "core_government": 2
+        },
+        "buildQueue": [],
+        "recruitQueue": [],
+        "garrison": [
+          {
+            "unit": "lw_levy",
+            "men": 150
+          }
+        ],
+        "religion": {
+          "latin_christianity": 10000
+        },
+        "order": 10780,
+        "rioting": false
+      },
+      "cc": {
+        "owner": "independent",
+        "independentName": "Free town of CC",
+        "type": "city",
+        "tier": 3,
+        "population": 3002,
+        "taxRate": 1,
+        "buildings": {
+          "core_government": 3
+        },
+        "buildQueue": [],
+        "recruitQueue": [],
+        "garrison": [
+          {
+            "unit": "lw_levy",
+            "men": 150
+          },
+          {
+            "unit": "lw_levy",
+            "men": 150
+          }
+        ],
+        "religion": {
+          "latin_christianity": 10000
+        },
+        "order": 11800,
+        "rioting": false
+      },
+      "dd": {
+        "owner": "beta",
+        "independentName": null,
+        "type": "city",
+        "tier": 3,
+        "population": 3002,
+        "taxRate": 1,
+        "buildings": {
+          "core_government": 3,
+          "ports": 1
+        },
+        "buildQueue": [],
+        "recruitQueue": [],
+        "garrison": [
+          {
+            "unit": "aa_levy",
+            "men": 150
+          },
+          {
+            "unit": "aa_levy",
+            "men": 150
+          }
+        ],
+        "religion": {
+          "judaism": 500,
+          "latin_christianity": 1500,
+          "sunni_islam": 8000
+        },
+        "order": 11400,
+        "rioting": false
+      }
+    }
+  },
+  "recentLog": [
+    [
+      {
+        "type": "EndTurn",
+        "playerId": "p1"
+      }
+    ],
+    [
+      {
+        "type": "EndTurn",
+        "playerId": "p1"
+      }
+    ],
+    [
+      {
+        "type": "EndTurn",
+        "playerId": "p1"
+      }
+    ]
+  ]
+}

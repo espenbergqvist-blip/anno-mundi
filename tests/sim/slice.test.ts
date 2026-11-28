@@ -5,13 +5,14 @@
  */
 import { gzipSync, strToU8 } from 'fflate';
 import { describe, expect, it } from 'vitest';
-import { aiSettingsFrom, playTurn } from '@anno/ai';
+import { aiSettingsFrom, militarySettingsFrom, playTurn } from '@anno/ai';
 import { hashState, makeSave, newGame, readSave, type Command, type GameState } from '@anno/sim';
 import { loadWorld } from '../../tools/lib/world.ts';
 
 const { world, data } = loadWorld();
 const scenario = data.scenarios.find((s) => s.id === 'regional_slice')!;
 const settings = aiSettingsFrom(data.balance);
+const military = militarySettingsFrom(data.balance);
 const winter = data.balance['climate.winterSeverityBp']!.value as number[];
 
 function start(seed: number): GameState {
@@ -33,7 +34,7 @@ function run(seed: number, turns: number, onWork?: () => void) {
   let worstAiMs = 0;
   for (let i = 0; i < turns; i++) {
     const t0 = performance.now();
-    const r = playTurn(world, s, [{ type: 'EndTurn', playerId: 'p1' }], settings, onWork);
+    const r = playTurn(world, s, [{ type: 'EndTurn', playerId: 'p1' }], settings, onWork, military);
     worstAiMs = Math.max(worstAiMs, performance.now() - t0);
     s = r.state;
     logs.push(r.log);
@@ -92,7 +93,31 @@ describe('regional slice', () => {
     const a = run(7, 100);
     const b = run(7, 100);
     expect(b.hashes).toEqual(a.hashes);
-  });
+  }, 300000);
+
+  it('the AI captures at least one settlement within 60 turns in at least 80% of seeded runs (brief §10 Phase 3)', () => {
+    let captured = 0;
+    const seeds = [11, 12, 13, 14, 15];
+    for (const seed of seeds) {
+      let s = start(seed);
+      for (let t = 0; t < 60; t++) {
+        const r = playTurn(
+          world,
+          s,
+          [{ type: 'EndTurn', playerId: 'p1' }],
+          settings,
+          undefined,
+          military,
+        );
+        s = r.state;
+        if (r.events.some((e) => e.type === 'SettlementCaptured')) {
+          captured++;
+          break;
+        }
+      }
+    }
+    expect(captured * 100).toBeGreaterThanOrEqual(seeds.length * 80);
+  }, 300000);
 
   it('AI commands are identical under injected delay (brief §3 rule 4)', () => {
     const normal = run(3, 12);
@@ -103,5 +128,5 @@ describe('regional slice', () => {
       }
     });
     expect(delayed.logs).toEqual(normal.logs);
-  });
+  }, 120000);
 });

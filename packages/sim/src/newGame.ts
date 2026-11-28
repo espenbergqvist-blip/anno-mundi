@@ -20,7 +20,7 @@ export interface NewGameConfig {
 }
 
 /** The culture's cheapest infantry unit recruitable from barracks level 1, used for starting garrisons. */
-function basicInfantry(world: World, culture: string): string | null {
+export function basicInfantry(world: World, culture: string): string | null {
   let best: string | null = null;
   for (const id of sortedIds(world.units)) {
     const u = world.units[id]!;
@@ -72,6 +72,8 @@ export function newGame(world: World, config: NewGameConfig): GameState {
       religion,
       order: 0,
       rioting: false,
+      siege: null,
+      conquest: null,
     };
   }
 
@@ -104,11 +106,16 @@ export function newGame(world: World, config: NewGameConfig): GameState {
       startYear: config.startYear,
       turn: 0,
       winterSeverity,
+      nextArmyId: 1,
     },
     rules: { winterSeverityBp: [...config.winterSeverityBp] },
     rng,
     players: config.players.map((p) => ({ ...p })),
     factions,
     settlements,
+    armies: {},
+    wars: [],
+    warInfo: {},
+    sackMemory: [],
   };
 }

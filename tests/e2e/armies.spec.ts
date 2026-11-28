@@ -1,0 +1,87 @@
+import { expect, test, type Page } from '@playwright/test';
+
+/** The test hooks the app exposes on window (see App.tsx). */
+interface AnnoHooks {
+  screenPositionOf: (id: string) => { x: number; y: number } | null;
+  screenPositionOfTile: (col: number, row: number) => { x: number; y: number };
+  centerOn: (id: string) => void;
+}
+
+async function start(page: Page, seed: number) {
+  await page.goto('/');
+  await page.waitForFunction(() => Boolean((window as unknown as { __anno?: unknown }).__anno));
+  await page.getByTestId('faction-byzantium').check();
+  await page.getByTestId('seed').fill(String(seed));
+  await page.getByTestId('pacing').selectOption('2');
+  await page.getByTestId('start-game').click();
+  await expect(page.getByTestId('status')).toContainText(`seed ${seed})`);
+}
+
+async function settlementPos(page: Page, id: string) {
+  await page.evaluate(
+    (sid) => (window as unknown as { __anno: AnnoHooks }).__anno.centerOn(sid),
+    id,
+  );
+  await page.waitForTimeout(400);
+  return page
+    .waitForFunction(
+      (sid) => (window as unknown as { __anno: AnnoHooks }).__anno.screenPositionOf(sid),
+      id,
+    )
+    .then((h) => h.jsonValue());
+}
+
+test('declare war, form an army, march, and storm a settlement', async ({ page }) => {
+  test.setTimeout(120_000);
+  const errors: string[] = [];
+  page.on('pageerror', (e) => errors.push(e.message));
+  page.on('console', (m) => {
+    if (m.type() === 'error') errors.push(m.text());
+  });
+  await start(page, 42);
+
+  // War on Bulgaria through the Diplomacy window.
+  await page.getByTestId('diplomacy-button').click();
+  await page.getByTestId('declare-bulgaria').click();
+  await page.getByTestId('declare-confirm-bulgaria').click();
+  await expect(page.getByTestId('status')).toContainText('at war with Bulgarian Tsardom');
+  await page.getByRole('button', { name: 'Close' }).click();
+
+  // An army marches out of Constantinople.
+  const cp = await settlementPos(page, 'constantinople');
+  await page.mouse.click(cp!.x, cp!.y);
+  await page.getByTestId('tab-garrison-button').click();
+  await page.getByTestId('form-army').click();
+  const panel = page.getByTestId('army-panel');
+  await expect(panel).toBeVisible();
+  await expect(panel).toContainText('100%');
+
+  // Right-click a tile to the west: the army moves and spends movement.
+  const west = await page.evaluate(() =>
+    (window as unknown as { __anno: AnnoHooks }).__anno.screenPositionOfTile(822, 120),
+  );
+  await page.mouse.click(west.x, west.y, { button: 'right' });
+  await expect(panel).not.toContainText('100%');
+
+  // Keep marching on Sredets until the attack window opens.
+  const dialog = page.getByTestId('battle-dialog');
+  for (let turn = 0; turn < 8 && !(await dialog.isVisible()); turn++) {
+    const before = await page.getByTestId('turn').textContent();
+    await page.getByTestId('end-turn').click();
+    await expect(page.getByTestId('turn')).not.toHaveText(before ?? '');
+    const sp = await settlementPos(page, 'sredets');
+    await page.mouse.click(sp!.x, sp!.y, { button: 'right' });
+    await page.waitForTimeout(1500);
+  }
+  await expect(dialog).toBeVisible();
+  await expect(dialog).toContainText('Attack Sredets');
+  await page.getByText('Storm the walls now').click();
+  await expect(page.getByTestId('battle-odds')).toContainText('chance of victory');
+  await page.getByTestId('battle-go').click();
+
+  const report = page.getByTestId('battle-report');
+  await expect(report).toBeVisible();
+  await expect(report).toContainText('Sredets');
+  await report.getByRole('button', { name: 'Close' }).click();
+  expect(errors).toEqual([]);
+});

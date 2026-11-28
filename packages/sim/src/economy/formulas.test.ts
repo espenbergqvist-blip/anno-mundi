@@ -98,6 +98,13 @@ describe('settlement economy in the test world', () => {
     const bare = { ...st, buildings: {} };
     expect(garrisonUpkeepYear(world, bare)).toBe(60); // knights free, levy paid
   });
+
+  it('unit cost and upkeep scales from balance.json apply to every unit', () => {
+    const scaled = testWorld({ ...rules, unitCostPct: 200, unitUpkeepPct: 300 });
+    const base = world.units['lw_levy']!;
+    expect(scaled.units['lw_levy']!.cost).toBe(base.cost * 2);
+    expect(scaled.units['lw_levy']!.upkeep).toBe(base.upkeep * 3);
+  });
 });
 
 describe('growth and squalor', () => {

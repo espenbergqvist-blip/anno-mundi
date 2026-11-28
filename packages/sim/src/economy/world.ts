@@ -1,4 +1,26 @@
 import type { BuildingChain, Culture, Faction, Settlement, Unit } from '../data/schemas.ts';
+import type { BattleRules } from '../battle/resolver.ts';
+import type { SiegeRules } from '../military/combat.ts';
+import type { WarRules } from '../military/war.ts';
+
+/** Map layers the rules need (from the baked map). Index = row × cols + col. */
+export interface WorldMap {
+  cols: number;
+  rows: number;
+  terrain: Uint8Array;
+  flags: Uint8Array;
+  region: Uint16Array;
+  /** terrain id → key. */
+  terrainKeys: readonly string[];
+  /** Integer east–west width percent per row (brief §4). */
+  rowWidthPct: readonly number[];
+  /** Snow tier per tile (climate.ts), NO_SNOW = never. */
+  snowTier: Uint8Array;
+  /** Region index → settlement id (index 0 = none). */
+  regionSettlement: readonly (string | null)[];
+  riverEastFlag: number;
+  riverSouthFlag: number;
+}
 
 export interface ResourceInfo {
   id: string;
@@ -35,6 +57,28 @@ export interface World {
   neighbours: Readonly<Record<string, readonly string[]>>;
   /** Potential trade partners per settlement (land within reach, or sea lanes between ports). */
   tradeLinks: Readonly<Record<string, readonly TradeLink[]>>;
+  /** The map, when the game needs movement (absent in economy-only tests). */
+  map: WorldMap | null;
+  /** Settlement id → tile index on the map. */
+  settlementTile: Readonly<Record<string, number>>;
+  /** Balance numbers for armies (brief §5.8). */
+  army: ArmyRules;
+  battle: BattleRules;
+  siege: SiegeRules;
+  war: WarRules;
+  independent: { spawnChanceBp: number; maxPerRegion: number };
+  /** All sea lanes from each port (both directions), sorted by length then id. */
+  seaLanes: Readonly<Record<string, readonly { to: string; tiles: number }[]>>;
+  sailTilesPerTurn: number;
+}
+
+export interface ArmyRules {
+  maxUnits: number;
+  movementPoints: readonly number[];
+  terrainCost: readonly number[];
+  snowCostPct: number;
+  attritionBp: readonly number[];
+  captainCommand: readonly number[];
 }
 
 export interface WorldInput {
@@ -51,7 +95,59 @@ export interface WorldInput {
   adjacency: readonly (readonly [string, string])[];
   /** Port pairs connected by sea lanes, with route length in tiles. */
   seaLanes: readonly (readonly [string, string, number])[];
+  map?: WorldMap | null;
+  /** Settlement id → [col, row] (from tiles.meta.json). */
+  settlementTiles?: Readonly<Record<string, readonly [number, number]>>;
+  army?: ArmyRules;
+  battle?: BattleRules;
+  siege?: SiegeRules;
+  war?: WarRules;
+  independent?: { spawnChanceBp: number; maxPerRegion: number };
+  sailTilesPerTurn?: number;
 }
+
+/** Defaults matching balance.json, for worlds built without battle or siege rules (economy-only tests). */
+export const DEFAULT_BATTLE_RULES: BattleRules = {
+  maxRounds: 12,
+  meleeDivisor: 8,
+  missileDivisor: 20,
+  chargeDivisor: 10,
+  randomPct: [80, 120],
+  matchupPct: [150, 150, 120, 70],
+  flankCapPct: 25,
+  forestCoverPct: 30,
+  riverAttackPct: 80,
+  stancePct: [115, 110, 100, 100, 90, 85, 90, 100],
+  routBasePct: 10,
+  pursuitPct: 10,
+  mountedDamagePct: 450,
+  mountedToughnessPct: 300,
+};
+export const DEFAULT_SIEGE_RULES: SiegeRules = {
+  wallPct: [100, 120, 140, 170, 200, 220],
+  wallFloorPct: 110,
+  equipmentPctPerPoint: 10,
+  equipmentPerTurn: [1, 2],
+  supplyYears: 2,
+  starvationBp: 1000,
+  occupyOrderBp: 1500,
+  sackOrderBp: 4000,
+  conquestYears: 5,
+  sackCoinPerPopMilli: 400,
+  sackPopulationBp: 2000,
+  sackMemoryYears: 20,
+  experiencePerWin: 1,
+};
+
+/** Defaults used by economy-only tests that build a world without army rules. */
+export const DEFAULT_ARMY_RULES: ArmyRules = {
+  maxUnits: 20,
+  movementPoints: [1200, 1800, 800],
+  terrainCost: [200, 200, 200, 300, 300, 400, 300, 500, 400, 300, 600],
+  snowCostPct: 150,
+  attritionBp: [300, 500],
+  captainCommand: [1, 3],
+};
 
 function byId<T extends { id: string }>(list: readonly T[]): Record<string, T> {
   const out: Record<string, T> = {};
@@ -123,12 +219,45 @@ export function buildWorld(input: WorldInput): World {
     settlements,
     settlementIds,
     buildings: byId(input.buildings),
-    units: byId(input.units),
+    units: byId(
+      input.units.map((u) => ({
+        ...u,
+        cost: Math.trunc((u.cost * input.rules.unitCostPct) / 100),
+        upkeep: Math.trunc((u.upkeep * input.rules.unitUpkeepPct) / 100),
+      })),
+    ),
     resources: byId(input.resources),
     cultures: byId(input.cultures),
     factions: byId(input.factions),
     steps,
     neighbours: adj,
     tradeLinks: links,
+    map: input.map ?? null,
+    settlementTile: (() => {
+      const out: Record<string, number> = {};
+      const cols = input.map?.cols ?? 0;
+      for (const id of settlementIds) {
+        const t = input.settlementTiles?.[id];
+        if (t) out[id] = t[1] * cols + t[0];
+      }
+      return out;
+    })(),
+    army: input.army ?? DEFAULT_ARMY_RULES,
+    battle: input.battle ?? DEFAULT_BATTLE_RULES,
+    siege: input.siege ?? DEFAULT_SIEGE_RULES,
+    war: input.war ?? { peaceMinYears: 2, wearinessYears: 8, losingLossPct: 130 },
+    independent: input.independent ?? { spawnChanceBp: 300, maxPerRegion: 1 },
+    seaLanes: (() => {
+      const out: Record<string, { to: string; tiles: number }[]> = {};
+      for (const [a, b, tiles] of input.seaLanes) {
+        if (!links[a] || !links[b]) continue;
+        (out[a] ??= []).push({ to: b, tiles });
+        (out[b] ??= []).push({ to: a, tiles });
+      }
+      for (const id of sortedIds(out))
+        out[id]!.sort((x, y) => x.tiles - y.tiles || compareIds(x.to, y.to));
+      return out;
+    })(),
+    sailTilesPerTurn: input.sailTilesPerTurn ?? 120,
   };
 }

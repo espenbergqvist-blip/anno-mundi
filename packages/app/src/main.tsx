@@ -16,6 +16,15 @@ const worker = Comlink.wrap<WorkerApi>(
 );
 
 loadMap()
+  .then(async (map) => {
+    await worker.init({
+      terrain: map.terrain,
+      flags: map.flags,
+      region: map.region,
+      snowTier: map.snowTier,
+    });
+    return map;
+  })
   .then((map) =>
     root.render(
       <StrictMode>

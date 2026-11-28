@@ -13,6 +13,8 @@ export interface TopBarProps {
   onLoad: () => void;
   onNewGame: () => void;
   onExport: () => void;
+  /** Phase 3: opens the diplomacy window (only with a faction). */
+  onDiplomacy?: (() => void) | undefined;
 }
 
 export function TopBar({
@@ -26,6 +28,7 @@ export function TopBar({
   onLoad,
   onNewGame,
   onExport,
+  onDiplomacy,
 }: TopBarProps) {
   const net = faction ? faction.incomePerTurn - faction.expensesPerTurn : 0;
   const season = game.season ? `${t(`top.season.${game.season}`)} ` : '';
@@ -65,6 +68,17 @@ export function TopBar({
       >
         {t('top.political')}
       </button>
+      {faction && onDiplomacy && (
+        <button
+          type="button"
+          className={styles.button}
+          onClick={onDiplomacy}
+          title={t('top.diplomacyHint')}
+          data-testid="diplomacy-button"
+        >
+          {t('top.diplomacy')}
+        </button>
+      )}
       <button type="button" className={styles.button} onClick={onNewGame}>
         {t('top.newGame')}
       </button>

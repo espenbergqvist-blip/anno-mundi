@@ -1,0 +1,202 @@
+/**
+ * A* over the tile grid (8 neighbours, east–west wrap) with integer costs and
+ * an admissible heuristic. Every node expansion spends one work unit, so the
+ * AI's search is capped deterministically (brief §5.8, §5.15).
+ */
+import type { World } from '../economy/world.ts';
+import type { GameState } from '../state.ts';
+import {
+  IMPASSABLE,
+  currentSnow,
+  enterCost,
+  isHostile,
+  occupancy,
+  stepCost,
+  tileOf,
+} from './movement.ts';
+
+export interface PathResult {
+  /** Tiles from the first step to the goal (start excluded). */
+  tiles: number[];
+  /** Cost of each step, same length as tiles. */
+  costs: number[];
+  expanded: number;
+}
+
+class Heap {
+  private readonly a: [number, number][] = [];
+  push(item: [number, number]): void {
+    const a = this.a;
+    a.push(item);
+    let i = a.length - 1;
+    while (i > 0) {
+      const p = (i - 1) >> 1;
+      if (a[p]![0] < a[i]![0] || (a[p]![0] === a[i]![0] && a[p]![1] <= a[i]![1])) break;
+      [a[p], a[i]] = [a[i]!, a[p]!];
+      i = p;
+    }
+  }
+  pop(): [number, number] | undefined {
+    const a = this.a;
+    if (!a.length) return undefined;
+    const top = a[0]!;
+    const last = a.pop()!;
+    if (a.length) {
+      a[0] = last;
+      let i = 0;
+      for (;;) {
+        const l = 2 * i + 1;
+        const r = l + 1;
+        let m = i;
+        const lt = (x: number, y: number) =>
+          a[x]![0] < a[y]![0] || (a[x]![0] === a[y]![0] && a[x]![1] < a[y]![1]);
+        if (l < a.length && lt(l, m)) m = l;
+        if (r < a.length && lt(r, m)) m = r;
+        if (m === i) break;
+        [a[m], a[i]] = [a[i]!, a[m]!];
+        i = m;
+      }
+    }
+    return top;
+  }
+  get size(): number {
+    return this.a.length;
+  }
+}
+
+/**
+ * Finds the cheapest path for `faction` from `start` to `goal`. The goal may
+ * hold an enemy army or settlement (an attack) or a friendly settlement; all
+ * other armies and foreign settlements block. Returns null if unreachable or
+ * if the node budget runs out.
+ */
+export function findPath(
+  world: World,
+  state: GameState,
+  faction: string,
+  start: number,
+  goal: number,
+  maxExpansions = 400000,
+): PathResult | null {
+  const map = world.map;
+  if (!map || start === goal) return null;
+  const snow = currentSnow(state);
+  const { armyAt, settlementAt } = occupancy(world, state);
+  const cols = map.cols;
+  const gc = goal % cols;
+  const gr = Math.floor(goal / cols);
+  const minWidth = Math.min(...map.rowWidthPct);
+  const minCost = Math.min(...world.army.terrainCost);
+  const ew = Math.max(1, Math.trunc((minCost * minWidth) / 100));
+  const diag = Math.max(1, Math.trunc((minCost * (100 + minWidth)) / 200));
+  const h = (t: number) => {
+    const c = t % cols;
+    const r = Math.floor(t / cols);
+    const dxRaw = Math.abs(c - gc);
+    const dx = Math.min(dxRaw, cols - dxRaw);
+    const dy = Math.abs(r - gr);
+    const m = Math.min(dx, dy);
+    return diag * m + (dy > dx ? minCost : ew) * Math.abs(dx - dy);
+  };
+  const blocked = (t: number): boolean => {
+    if (t === goal) return false;
+    if (armyAt.has(t)) return true;
+    const sid = settlementAt.get(t);
+    if (sid !== undefined && state.settlements[sid]!.owner !== faction) return true;
+    return false;
+  };
+  const goalOk = (() => {
+    const a = armyAt.get(goal);
+    if (a !== undefined) return true; // own army (merge) or attack target
+    const sid = settlementAt.get(goal);
+    if (sid !== undefined) {
+      const owner = state.settlements[sid]!.owner;
+      return owner === faction || isHostile(state, faction, owner);
+    }
+    return true;
+  })();
+  if (!goalOk) return null;
+
+  const g = new Map<number, number>([[start, 0]]);
+  const parent = new Map<number, number>();
+  const heap = new Heap();
+  heap.push([h(start), start]);
+  let expanded = 0;
+  const closed = new Set<number>();
+  while (heap.size) {
+    const [, t] = heap.pop()!;
+    if (closed.has(t)) continue;
+    if (t === goal) break;
+    closed.add(t);
+    if (++expanded > maxExpansions) return null;
+    const c = t % cols;
+    const r = Math.floor(t / cols);
+    for (let dr = -1; dr <= 1; dr++) {
+      for (let dc = -1; dc <= 1; dc++) {
+        if (dr === 0 && dc === 0) continue;
+        if (r + dr < 0 || r + dr >= map.rows) continue;
+        const n = tileOf(map, c + dc, r + dr);
+        if (closed.has(n) || blocked(n)) continue;
+        const cost = stepCost(world, snow, c, r, dc, dr);
+        if (cost === IMPASSABLE) continue;
+        const ng = g.get(t)! + cost;
+        if (ng < (g.get(n) ?? Infinity)) {
+          g.set(n, ng);
+          parent.set(n, t);
+          heap.push([ng + h(n), n]);
+        }
+      }
+    }
+  }
+  if (!parent.has(goal)) return null;
+  const tiles: number[] = [];
+  for (let t = goal; t !== start; t = parent.get(t)!) tiles.push(t);
+  tiles.reverse();
+  const costs = tiles.map((t, i) => g.get(t)! - g.get(i === 0 ? start : tiles[i - 1]!)!);
+  return { tiles, costs, expanded };
+}
+
+const componentCache = new WeakMap<object, Int32Array>();
+
+/**
+ * Connected land masses: a label per tile (0 = water or impassable). Two tiles
+ * with different labels can never be joined by a land route, so callers can
+ * skip a hopeless search. Computed once per map and cached.
+ */
+export function landComponents(world: World): Int32Array {
+  const map = world.map!;
+  const hit = componentCache.get(map);
+  if (hit) return hit;
+  const n = map.cols * map.rows;
+  const label = new Int32Array(n);
+  const stack: number[] = [];
+  let next = 0;
+  for (let t0 = 0; t0 < n; t0++) {
+    if (label[t0] !== 0 || enterCost(world, t0) === IMPASSABLE) continue;
+    next++;
+    label[t0] = next;
+    stack.push(t0);
+    while (stack.length) {
+      const t = stack.pop()!;
+      const c = t % map.cols;
+      const r = Math.floor(t / map.cols);
+      for (let dr = -1; dr <= 1; dr++) {
+        if (r + dr < 0 || r + dr >= map.rows) continue;
+        for (let dc = -1; dc <= 1; dc++) {
+          const u = tileOf(map, c + dc, r + dr);
+          if (label[u] !== 0 || enterCost(world, u) === IMPASSABLE) continue;
+          label[u] = next;
+          stack.push(u);
+        }
+      }
+    }
+  }
+  componentCache.set(map, label);
+  return label;
+}
+
+/** False when no land route can exist between the two tiles. */
+export function sameLandMass(world: World, a: number, b: number): boolean {
+  const l = landComponents(world);
+  return l[a] !== 0 && l[a] === l[b];
+}

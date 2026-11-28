@@ -8,8 +8,20 @@ import {
   type Unit,
   type Culture,
 } from '../data/schemas.ts';
-import { economyRulesFrom } from '../economy/rules.ts';
-import { buildWorld, type World } from '../economy/world.ts';
+import { armyRulesFrom, economyRulesFrom, type EconomyRules } from '../economy/rules.ts';
+import { battleRulesFrom } from '../battle/resolver.ts';
+import { siegeRulesFrom } from '../military/combat.ts';
+import { warRulesFrom } from '../military/war.ts';
+import {
+  FLAG,
+  MAP_COLS,
+  MAP_ROWS,
+  MAP_TILES,
+  TERRAIN_ID,
+  TERRAIN_KEYS,
+} from '../data/mapFormat.ts';
+import { NO_SNOW } from '../climate.ts';
+import { buildWorld, type World, type WorldMap } from '../economy/world.ts';
 import { newGame } from '../newGame.ts';
 import type { GameState } from '../state.ts';
 
@@ -17,7 +29,8 @@ const read = (p: string) =>
   JSON.parse(readFileSync(new URL(`../../../../data/${p}`, import.meta.url), 'utf8'));
 export const balance = BalanceSchema.parse(read('balance.json'));
 export const buildings = BuildingFileSchema.parse(read('buildings/buildings.json'));
-export const rules = economyRulesFrom(balance);
+/** Unit prices as written in the unit data (×100%), so formula tests read the data's numbers directly. */
+export const rules = { ...economyRulesFrom(balance), unitCostPct: 100, unitUpkeepPct: 100 };
 export const WINTER = [2000, 4500, 2500, 1000];
 
 const est = { status: 'estimated' as const, sourceIds: [], note: 'test' };
@@ -181,9 +194,55 @@ export const units: Unit[] = [
   unit('aa_levy', 'arab_andalusi', 220, 70, 150, ['barracks', 1], ['infantry', 'levy']),
 ];
 
-export function testWorld(): World {
+/** Test map rows: 288 ≈ equator, 108 ≈ 45°N, 48 ≈ 60°N (0.25° tiles from 72°N). */
+export const EQUATOR_ROW = 288;
+export const ROW_45 = 107;
+export const ROW_60 = 47;
+/** Settlement tiles on row 200 (≈ 22°N): aa at col 100, bb 110, cc 120, dd 130. */
+export const SETTLEMENT_ROW = 200;
+
+/** A plain map: plains everywhere, a mountain wall at col 115 (rows 190–210, gap at row 200 removed), a river edge east of col 105 on row 202, a lake at col 125 row 205, tundra that snows at rows 40–60. */
+export function testMap(): WorldMap {
+  const terrain = new Uint8Array(MAP_TILES).fill(TERRAIN_ID.plains);
+  const flags = new Uint8Array(MAP_TILES);
+  const snowTier = new Uint8Array(MAP_TILES).fill(NO_SNOW);
+  for (let r = 190; r <= 210; r++)
+    if (r !== 200) terrain[r * MAP_COLS + 115] = TERRAIN_ID.high_mountains;
+  flags[202 * MAP_COLS + 105] = (flags[202 * MAP_COLS + 105] ?? 0) | FLAG.riverEast;
+  terrain[205 * MAP_COLS + 125] = TERRAIN_ID.lake;
+  for (let r = 40; r <= 60; r++) for (let c = 0; c < MAP_COLS; c++) snowTier[r * MAP_COLS + c] = 0;
+  // The real baked table (no trigonometry in sim, even in tests).
+  const rowWidthPct = (read('map/tiles.meta.json') as { rowWidthPct: number[] }).rowWidthPct;
+  const region = new Uint16Array(MAP_TILES);
+  // Regions: aa owns cols 95–104, bb 105–114, cc 116–124, dd 126–135, rows 190–210.
+  const spans: [number, number, number][] = [
+    [95, 104, 1],
+    [105, 114, 2],
+    [116, 124, 3],
+    [126, 135, 4],
+  ];
+  for (const [a, b, k] of spans)
+    for (let r = 190; r <= 210; r++) for (let c = a; c <= b; c++) region[r * MAP_COLS + c] = k;
+  return {
+    cols: MAP_COLS,
+    rows: MAP_ROWS,
+    terrain,
+    flags,
+    region,
+    terrainKeys: TERRAIN_KEYS,
+    rowWidthPct,
+    snowTier,
+    regionSettlement: [null, 'aa', 'bb', 'cc', 'dd'],
+    riverEastFlag: FLAG.riverEast,
+    riverSouthFlag: FLAG.riverSouth,
+  };
+}
+
+let cachedMap: WorldMap | null = null;
+
+export function testWorld(withRules: EconomyRules = rules): World {
   return buildWorld({
-    rules,
+    rules: withRules,
     settlements,
     buildings,
     units,
@@ -200,6 +259,18 @@ export function testWorld(): World {
       ['cc', 'dd'],
     ],
     seaLanes: [['aa', 'dd', 120]],
+    map: (cachedMap ??= testMap()),
+    settlementTiles: {
+      aa: [100, SETTLEMENT_ROW],
+      bb: [110, SETTLEMENT_ROW],
+      cc: [120, SETTLEMENT_ROW],
+      dd: [130, SETTLEMENT_ROW],
+    },
+    army: armyRulesFrom(balance),
+    battle: battleRulesFrom(balance),
+    siege: siegeRulesFrom(balance),
+    war: warRulesFrom(balance),
+    independent: { spawnChanceBp: 0, maxPerRegion: 1 },
   });
 }
 

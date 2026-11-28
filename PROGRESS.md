@@ -1,7 +1,7 @@
 # PROGRESS
 
 ## Current phase
-**Phase 3 — Armies, battles and sieges.** Started 28 November 2026. Phase 2 approved by the owner on 28 November 2026 (after one change: snow is faint over the political map) and tagged `phase-2`; Phase 1 tagged `phase-1`.
+**Phase 3 — Armies, battles and sieges.** Started 28 November 2026; built, tested and deployed on 28 November 2026. **Waiting for the owner's playtest (`docs/PLAYTEST_PHASE_3.md`) and "approved".** Phase 2 approved by the owner on 28 November 2026 (after one change: snow is faint over the political map) and tagged `phase-2`; Phase 1 tagged `phase-1`.
 
 **Reference machine for playtests:** the owner's Mac, read with `system_profiler` on 28 November 2026: MacBook Air (Mac16,12), Apple M4, 10 CPU cores (4 performance + 6 efficiency), 10-core integrated GPU, 24 GB memory, built-in 2560 × 1664 Retina display. No separate graphics card. Git 2.50.1; Node v26.5.0 locally (CI uses Node 24 LTS per `.nvmrc`; every pinned package supports both).
 
@@ -26,11 +26,18 @@
 
 - **Phase 2:** slice of 76 settlements (103 worldwide), 46 factions, 16 cultures, 25 religions, 30 resources, 31 building chains, 68 units; region bake with neighbours, straits and sea lanes; economy, growth, public order, riots and revolts, construction, recruitment, bankruptcy; economic AI with work budgets; save format 3 with migrations; faction choice, city panel tabs, turn summary, political map, export/import; slice acceptance tests; long-run tool and 20-seed nightly.
 
+- **Phase 3:** armies (form, march with right-click, route preview, merge, garrison, disband), movement with row-width scaling, snow, rivers, zones of control and attrition; A* pathfinding with work-unit caps and a land-mass check; 12-round integer battle resolver with 200-resolve preview and analytic AI estimate; sieges (starvation, siege works, walls, assault, sally, relief); Occupy or Sack with 20-year culture memory; light war and peace; Independent armed bands; simplified sea transport; military AI; economy balance pass (unit cost ×2, upkeep ×3, AI standing forces); save format 4; attack window, battle report, diplomacy window, army panel; e2e conquest test. Report: `docs/PHASE3_REPORT.md`.
+
 ## Next
-1. Phase 3 — Armies, battles and sieges (also the second economy balance pass).
+1. Owner playtest of Phase 3, then "approved" and tag `phase-3`.
+2. Owner decision: full fleets (ships, blockades, naval battles) as a short Phase 3b, or in Phase 6b.
+3. Phase 4 — Characters and agents.
 
 ## Known issues
-- AI treasuries grow very large (one building slot per city; armies, the main cost, arrive in Phase 3).
+- The three richest AI realms still pass 1 million coin by turn 200 (mid-sized realms are near balance); more spending sinks arrive with Phase 4 characters and Phase 5 payments.
+- Fleets are simplified: no ship units, blockades or naval battles (Phase 3 deviation, owner to decide).
+- Clear battle mismatches are near-certain (equal-cost spears beat cavalry 999/1000); mirror battles are 50/50.
+- No unit transfer between armies in the field (merge by marching; split via a garrison).
 - The AI avoids riots by lowering taxes; unrest mainly affects players who overtax or hold distant, foreign-faith cities.
 - 142,408 remote land tiles worldwide are unclaimed until Phase 6a's cultural-land, uninhabited and wilderness regions.
 - Maghrawa and Zirids use the Arab–Andalusi culture (no Amazigh group yet); rosters are per culture group.
@@ -54,6 +61,21 @@
 | Phase 2: AI turn, regional slice | < 3 s | 8 ms worst |
 | Phase 2: 50-turn save | < 1 MB gzipped | 6.3 KB |
 | Console errors during smoke tests | 0 | 0 |
+
+## Phase 3 measurements (28 November 2026, owner's Mac)
+| Check | Target | Result |
+|---|---|---|
+| Pan, mid / near zoom, 60 Hz cap, CPU ×4 | ≥ 50 fps, no frame > 50 ms | 57 fps, worst 21 / 20 ms |
+| First load, 50 Mbit/s | < 8 s | 0.53 s |
+| JavaScript / map data | < 3 MB / < 15 MB | 0.45 MB / 0.28 MB |
+| Mirror battles, 1,000 seeds | 40–60% | 50.2% |
+| Spears vs equal-cost cavalry | ≥ 60% | 99.9% |
+| 200-resolve preview | < 50 ms | 9 ms |
+| AI estimate agrees with preview | ≥ 85% | 92.6% |
+| AI captures within 60 turns | ≥ 80% of seeds | passes; first capture turn 13 in all long runs |
+| Worst full AI turn (25 realms, 200-turn runs) | < 3 s | 710 ms |
+| Tests | all pass | 150 unit/property/determinism (97% line coverage), 10 browser |
+| Long runs, 3 seeds × 200 turns | no invariant failures | 0 failures; 352–386 battles, 47–54 captures per run |
 
 ## Decisions log
 | Date | Decision | Reason |
@@ -82,6 +104,11 @@
 | 2026-11-28 | Save format 3 (economy state); migrations from 1 and 2 rebuild an observer game from 1000 values | Old saves stay loadable |
 | 2026-11-28 | Speed reported at a 60 Hz frame cap | Real displays cap frames; uncapped headless runs overload the GPU queue and add a one-off first-key stall unrelated to game code |
 
+| 2026-11-28 | Phase 3 assumptions: auto captains, light war/peace, pre-battle dialog, basic fleets | Told to the owner at Phase 3 start |
+| 2026-11-28 | Fleets simplified to port-to-port sailing along sea lanes | Ship units, blockades and naval battles not needed for the conquest loop; owner to decide on a Phase 3b |
+| 2026-11-28 | Right-click orders the selected army | Left-click stays select; common in strategy games |
+| 2026-11-28 | Save format 4 (armies, wars, sieges, conquest, sack memory) | Migration from 3 plus fixture test |
+
 ## Balance changes log
 | Date | Key | Old | New | Reason |
 |---|---|---|---|---|
@@ -98,6 +125,11 @@
 | 2026-11-28 | growth.squalorPerThousandBp | 8 | 15 | Big cities should feel squalor |
 | 2026-11-28 | all building orderBp effects | — | halved | Same as garrison change |
 | 2026-11-28 | ai.budget.regional.targetsScored | 200 | 400 | 7-settlement factions hit the cap every turn |
+| 2026-11-28 | army.*, battle.*, siege.*, capture.*, war.*, independent.*, ai (military) | — | new | Phase 3 rules; each entry has its reason in balance.json |
+| 2026-11-28 | economy.unitCostPct | — | 200 | A large realm raised a full army from one turn's income |
+| 2026-11-28 | economy.unitUpkeepPct | — | 300 | Byzantium's income paid for ~150 units; now ~50 |
+| 2026-11-28 | ai.warGarrisonExtra / peaceGarrisonExtra | — | 3 / 1 | AI had no troops to form field armies from |
+| 2026-11-28 | ai.richTreasuryYears / richGarrisonBonus | — | 3 / 2 | AI realms hoarded 800,000+ coin |
 
 ## Simplifications log (two-failed-attempts rule)
 None yet. (Pan performance took several measured iterations; each fixed a found cause, no feature was cut.)

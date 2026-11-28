@@ -321,6 +321,14 @@
 }
 .dialog .primary {
   color: #fff;
+  background: #7a2f22;
+}
+.dialog .primary:hover {
+  background: #93392a;
+}
+.dialog .primary:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
 }
 .slotList {
   list-style: none;
@@ -599,4 +607,117 @@
   display: block;
   margin-top: 12px;
   font-size: 13px;
+}
+
+/* ---- Armies, battles, diplomacy (Phase 3) ---- */
+.exp {
+  color: #9a6b12;
+}
+.meter {
+  display: inline-block;
+  width: 90px;
+  height: 8px;
+  border-radius: 4px;
+  background: rgba(90, 60, 30, 0.18);
+  vertical-align: middle;
+  overflow: hidden;
+}
+.meter span {
+  display: block;
+  height: 100%;
+  background: #4f7a3a;
+}
+.dialogWide {
+  composes: dialog;
+  min-width: 0;
+  width: min(640px, calc(100vw - 32px));
+  max-width: none;
+  max-height: calc(100vh - 40px);
+  overflow-y: auto;
+  box-sizing: border-box;
+}
+.sides {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 14px;
+}
+@media (max-width: 560px) {
+  .sides {
+    grid-template-columns: 1fr;
+  }
+}
+.choice {
+  border: 1px solid rgba(90, 60, 30, 0.3);
+  border-radius: 4px;
+  margin: 10px 0 0;
+  padding: 6px 10px 8px;
+}
+.choice legend {
+  font-weight: bold;
+  font-size: 14px;
+}
+.choice label {
+  display: inline-block !important;
+  margin: 4px 14px 0 0 !important;
+}
+.choice input {
+  width: auto !important;
+}
+.odds {
+  margin: 12px 0 0;
+  font-weight: bold;
+}
+.story {
+  margin: 4px 0;
+  font-size: 14px;
+}
+.chart {
+  width: 100%;
+  max-width: 320px;
+  height: auto;
+  display: block;
+}
+.casualties {
+  width: 100%;
+  font-size: 13px;
+  border-collapse: collapse;
+}
+.casualties th {
+  text-align: left;
+  font-weight: normal;
+  opacity: 0.7;
+}
+.casualties td,
+.casualties th {
+  padding: 2px 4px;
+  border-bottom: 1px solid rgba(90, 60, 30, 0.15);
+}
+.casualties td:nth-child(n + 2),
+.casualties th:nth-child(n + 2) {
+  text-align: right;
+}
+.siegeBox {
+  border: 1px solid #a3322b;
+  border-radius: 4px;
+  padding: 6px 10px;
+  margin: 8px 0;
+  background: rgba(163, 50, 43, 0.07);
+}
+.summaryLink {
+  border: none;
+  background: none;
+  padding: 0;
+  font: inherit;
+  color: #7a2f22;
+  text-decoration: underline;
+  cursor: pointer;
+}
+.line_battle,
+.line_war,
+.line_starvation {
+  color: #7a2f22;
+}
+.line_capture,
+.line_peace {
+  color: #2f4f7a;
 }

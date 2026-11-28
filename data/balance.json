@@ -72,6 +72,14 @@
     "value": [1, 2],
     "why": "Free unit upkeep slots for a city and a castle before building effects (brief §5.4)."
   },
+  "economy.unitCostPct": {
+    "value": 200,
+    "why": "Phase 3 balance: every unit's recruitment cost ×2. At ×1 a large realm could raise a full army from one turn's income."
+  },
+  "economy.unitUpkeepPct": {
+    "value": 300,
+    "why": "Phase 3 balance: every unit's yearly upkeep ×3, so field armies are the main expense. At ×1 Byzantium's 15,000 coin a year paid for about 150 units; at ×3 about 50."
+  },
   "economy.bankruptcyTurns": {
     "value": 3,
     "why": "A negative treasury for this many consecutive turns triggers desertion (brief §5.4)."
@@ -157,6 +165,221 @@
   "ai.orderRecruitBelowBp": {
     "value": 7500,
     "why": "AI recruits garrison when order is below this and it can afford it (brief §5.15: hold order ≥ 70%)."
+  },
+  "army.maxUnits": { "value": 20, "why": "Units per army (brief §5.8)." },
+  "army.movementPoints": {
+    "value": [1200, 1800, 800],
+    "why": "Movement per turn in hundredths: infantry 12, cavalry 18, siege 8; an army moves at its slowest unit (brief §5.8)."
+  },
+  "army.terrainCost": {
+    "value": [200, 200, 200, 300, 300, 400, 300, 500, 400, 300, 600],
+    "why": "Step cost in hundredths for plains, grassland, steppe, desert, forest, jungle, hills, mountains, marsh, tundra, ice (brief §5.8; tundra and ice added)."
+  },
+  "army.snowCostPct": {
+    "value": 150,
+    "why": "Seasonal multiplier: stepping onto a snow-covered tile costs this percent (brief §5.8 seasonal multipliers)."
+  },
+  "army.attritionBp": {
+    "value": [300, 500],
+    "why": "Attrition per turn outside own territory: on snow or in summer desert; 5% when the winter is cold or harsh (brief §5.8: 2–5%)."
+  },
+  "army.captainCommand": {
+    "value": [1, 3],
+    "why": "Auto-generated captains get Command in this range (rolled); named generals arrive in Phase 4."
+  },
+  "ai.budget.regional.pathNodes": {
+    "value": 40000,
+    "why": "Work-unit cap per AI faction per turn: pathfinding node expansions (brief §5.15, ARCHITECTURE §8). Calibrate in Phase 3."
+  },
+  "battle.maxRounds": { "value": 12, "why": "Rounds per battle (brief §6)." },
+  "battle.meleeDivisor": {
+    "value": 8,
+    "why": "Melee kills = men × attack × modifiers ÷ (divisor × (defence + armour + 2)). 14 left 100% of mirrored battles undecided after 12 rounds; 8 gives decisive results in about 75% (Phase 3 tuning)."
+  },
+  "battle.missileDivisor": {
+    "value": 20,
+    "why": "Missile kills = men × missile ÷ (divisor × (2 × armour + 2)), before cover and stance (Phase 3 tuning)."
+  },
+  "battle.chargeDivisor": {
+    "value": 10,
+    "why": "First-contact charge kills = men × charge ÷ (divisor × (defence + armour + 2)); halved against spears (brief §6)."
+  },
+  "battle.mountedDamagePct": {
+    "value": 450,
+    "why": "Mounted units deal this percent of the damage their men would on foot (horse and rider together); tuned so equal-cost cavalry beats archers and unsupported heavy foot but loses to massed spears (Phase 3 tuning)."
+  },
+  "battle.mountedToughnessPct": {
+    "value": 300,
+    "why": "Casualties inflicted on mounted units are divided by this percent (a horse and rider are harder to bring down than a man on foot) (Phase 3 tuning)."
+  },
+  "battle.randomPct": {
+    "value": [80, 120],
+    "why": "Each unit's damage in a round is scaled by a random percent in this range."
+  },
+  "battle.matchupPct": {
+    "value": [150, 150, 120, 70],
+    "why": "Spear vs cavalry, cavalry vs missile, heavy vs light infantry, mounted units in jungle/marsh/mountains (brief §6)."
+  },
+  "battle.flankCapPct": {
+    "value": 25,
+    "why": "Maximum flanking bonus for the side with more mobile units in open terrain (brief §6)."
+  },
+  "battle.forestCoverPct": {
+    "value": 30,
+    "why": "Missile damage reduction in forest and jungle (brief §6)."
+  },
+  "battle.riverAttackPct": {
+    "value": 80,
+    "why": "Attacker damage when attacking across a river (defender bonus, brief §6). Applied in Phase 3 when the battle tile is across a river edge."
+  },
+  "battle.stancePct": {
+    "value": [115, 110, 100, 100, 90, 85, 90, 100],
+    "why": "Damage dealt and taken (percent) for Aggressive, Balanced, Defensive and Hold Position, as [dealt, taken] pairs."
+  },
+  "battle.routBasePct": {
+    "value": 10,
+    "why": "A unit routs when it has lost this percent of its men plus 3% per morale point (morale 10 → 40%). 20 made battles last all 12 rounds (Phase 3 tuning)."
+  },
+  "battle.pursuitPct": {
+    "value": 10,
+    "why": "The winner's mounted survivors kill this percent of their men among routing enemies (brief §6 pursuit)."
+  },
+  "battle.previewResolves": {
+    "value": 200,
+    "why": "Player battle preview: number of resolves with derived seeds (brief §6)."
+  },
+  "battle.aiResolves": {
+    "value": 16,
+    "why": "AI: at most this many resolves for close calls (brief §5.15)."
+  },
+  "battle.aiCloseCallBp": {
+    "value": [4000, 7500],
+    "why": "AI runs real resolves only when its analytic estimate is between these win chances (brief §5.15)."
+  },
+  "siege.wallPct": {
+    "value": [100, 120, 140, 170, 200, 220],
+    "why": "Defender wall multiplier by wall level 0–5: none, Palisade ×1.2, Timber ×1.4, Stone ×1.7, Large Stone ×2.0, Bastion ×2.2 (brief §5.9)."
+  },
+  "siege.wallFloorPct": {
+    "value": 110,
+    "why": "Siege equipment cannot lower the wall multiplier below ×1.1 (brief §5.9)."
+  },
+  "siege.equipmentPctPerPoint": {
+    "value": 10,
+    "why": "Each siege equipment point lowers the wall multiplier by this many hundredths (brief §5.9)."
+  },
+  "siege.equipmentPerTurn": {
+    "value": [1, 2],
+    "why": "Equipment points a besieging army builds per turn: 1, or 2 with 8+ units or any siege unit (brief §5.9: by army size and culture)."
+  },
+  "siege.supplyYears": {
+    "value": 2,
+    "why": "Base supplies last this many years, converted to turns by pacing (brief §5.9: base 4 turns-equivalent at 2 turns per year)."
+  },
+  "siege.starvationBp": {
+    "value": 1000,
+    "why": "Once supplies run out, the garrison loses this share of its men each turn (brief §5.9: 10%)."
+  },
+  "capture.occupyOrderBp": {
+    "value": 1500,
+    "why": "Order penalty after occupying a settlement, fading over the conquest period (brief §5.9: small)."
+  },
+  "capture.sackOrderBp": { "value": 4000, "why": "Order penalty after sacking (brief §5.9: big)." },
+  "capture.conquestYears": {
+    "value": 5,
+    "why": "Years over which the conquest order penalty fades."
+  },
+  "capture.sackCoinPerPopMilli": {
+    "value": 400,
+    "why": "Coin gained per 1000 population when sacking (brief §5.9: large coin gain)."
+  },
+  "capture.sackPopulationBp": {
+    "value": 2000,
+    "why": "Population lost in a sack (brief §5.9: 20%)."
+  },
+  "capture.sackMemoryYears": {
+    "value": 20,
+    "why": "The victims' culture group remembers a sack in diplomacy for this many years (brief §5.9)."
+  },
+  "battle.experiencePerWin": {
+    "value": 1,
+    "why": "Experience chevrons gained by surviving units of the winning side (0–9)."
+  },
+  "war.peaceMinYears": {
+    "value": 2,
+    "why": "A war must last this many years before either side accepts peace (brief §5.15, light diplomacy until Phase 5)."
+  },
+  "war.wearinessYears": {
+    "value": 8,
+    "why": "After this many years at war a faction accepts peace even when not losing (brief §5.15: war weariness)."
+  },
+  "war.losingLossPct": {
+    "value": 130,
+    "why": "A side counts as losing when its men lost exceed the enemy's by this percent, or it has lost a settlement in the war."
+  },
+  "ai.warGraceYears": {
+    "value": 3,
+    "why": "AI factions do not declare wars during the first years of a campaign, so the opening is about building."
+  },
+  "ai.declareWarChanceBp": {
+    "value": [800, 400, 200, 100, 500],
+    "why": "Per-turn chance an AI faction that meets the strength test declares war, by personality: expansionist, opportunist, mercantile, devout, defensive (order matches personalities in data)."
+  },
+  "ai.declareWarStrengthPct": {
+    "value": 130,
+    "why": "Declare war only with at least this share of the target's strength near the front (brief §5.15: 1.3×)."
+  },
+  "ai.maxWars": {
+    "value": 2,
+    "why": "AI factions avoid being in more than this many wars (brief §5.15)."
+  },
+  "ai.attackMinBp": {
+    "value": 6000,
+    "why": "Field armies attack at an estimated win chance of at least 60% (brief §5.15)."
+  },
+  "ai.assaultMaxWallPct": {
+    "value": 130,
+    "why": "Assault walls only when the effective multiplier is at most ×1.3, otherwise besiege (brief §5.15)."
+  },
+  "ai.spendingWarBp": {
+    "value": [3000, 6000, 1000],
+    "why": "At war: share of treasury for buildings, military and reserve (brief §5.15)."
+  },
+  "ai.warGarrisonExtra": {
+    "value": 3,
+    "why": "At war the AI recruits until a settlement holds tier + 3 units, giving the military AI garrisons to form field armies from (3f)."
+  },
+  "ai.richTreasuryYears": {
+    "value": 3,
+    "why": "A treasury worth more than 3 years of income counts as rich (long runs showed AI realms hoarding 800,000+ coin)."
+  },
+  "ai.richGarrisonBonus": {
+    "value": 2,
+    "why": "Rich AI realms keep 2 more units per settlement, turning hoarded coin into armies."
+  },
+  "ai.peaceGarrisonExtra": {
+    "value": 1,
+    "why": "At peace the AI keeps tier + 1 units per settlement when it can afford them, so wars do not start against empty walls."
+  },
+  "ai.fieldArmyPerSettlements": {
+    "value": 3,
+    "why": "An AI faction at war keeps about one field army per this many settlements."
+  },
+  "ai.threatRadiusTiles": {
+    "value": 20,
+    "why": "Threat counts hostile armies within this many tiles (brief §5.15 says 10 at 0.5°; 20 at 0.25°)."
+  },
+  "independent.spawnChanceBp": {
+    "value": 300,
+    "why": "Per-turn chance an Independent band appears near a settlement whose order is below the riot threshold (brief §5.5)."
+  },
+  "independent.maxPerRegion": {
+    "value": 1,
+    "why": "Independent bands per region (brief §5.5: capped per region)."
+  },
+  "army.sailTilesPerTurn": {
+    "value": 120,
+    "why": "An army can sail from one of its ports to another port up to this sea-route length in one turn (about 3,300 km at 0.25° tiles). Simplified Phase 3 sea transport; ship units, blockades and naval battles are deferred."
   },
   "calendar.endYear": { "value": 1500, "why": "Campaign ends in 1500 CE (brief §1–2)." },
   "map.landCoveragePct": {

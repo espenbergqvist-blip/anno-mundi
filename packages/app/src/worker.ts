@@ -1,10 +1,23 @@
 /// <reference lib="webworker" />
 import * as Comlink from 'comlink';
 import { gunzipSync, gzipSync, strFromU8, strToU8 } from 'fflate';
-import { aiSettingsFrom, playTurn } from '@anno/ai';
+import { aiSettingsFrom, factionStrength, militarySettingsFrom, playTurn } from '@anno/ai';
 import {
+  FLAG,
+  MAP_COLS,
+  MAP_ROWS,
+  STANCES,
+  acceptsPeace,
   applyCommands,
+  battleInputs,
   buildOptions,
+  findPath,
+  isHostile,
+  movementOf,
+  previewBattle,
+  wallPctOf,
+  warKey,
+  yearsAtWar,
   checkRecruit,
   dateOfTurn,
   garrisonUpkeepYear,
@@ -18,8 +31,10 @@ import {
   settlementIncomeYear,
   sortedIds,
   unitsOfCulture,
+  type CombatCommand,
   type Command,
   type GameEvent,
+  type Stance,
   type GameState,
   type Pacing,
 } from '@anno/sim';
@@ -30,6 +45,8 @@ import {
   buildGameWorld,
   buildingById,
   factionById,
+  mapMeta,
+  regionSettlement,
   religionById,
   scenario,
   settlementById,
@@ -51,8 +68,11 @@ export interface WorkerGameView {
   independentNames: Record<string, string | null>;
 }
 
-const world = buildGameWorld();
+let world = buildGameWorld();
 const aiSettings = aiSettingsFrom(balance);
+const militarySettings = militarySettingsFrom(balance);
+const PREVIEW_RESOLVES = balanceNumber('battle.previewResolves');
+const INDEPENDENT_COLOR = '#9a9a9a';
 const PLAYER = 'p1';
 
 /** State at the start of the current turn, the player's commands so far, and the result of applying them. */
@@ -220,6 +240,16 @@ function settlementDetail(id: string) {
       name: unitById.get(g.unit)?.name ?? g.unit,
       men: g.men,
     })),
+    wallPct: wallPctOf(world, world.siege, st),
+    siege: st.siege
+      ? {
+          by: st.siege.by,
+          byName: factionById.get(st.siege.by)?.name ?? st.siege.by,
+          suppliesLeft: st.siege.suppliesLeft,
+          equipment: st.siege.equipment,
+          canSally: mine && st.garrison.length > 0,
+        }
+      : null,
     recruitQueue: st.recruitQueue.map((q) => ({
       unit: q.unit,
       name: unitById.get(q.unit)?.name ?? q.unit,
@@ -246,11 +276,291 @@ function settlementDetail(id: string) {
   };
 }
 
+// ---- Armies, battles and diplomacy (Phase 3) ----
+
+const colorOf = (f: string) => factionById.get(f)?.color ?? INDEPENDENT_COLOR;
+const nameOfFaction = (f: string) =>
+  f === 'independent' ? 'Independent' : (factionById.get(f)?.name ?? f);
+const colRow = (tile: number) => ({ col: tile % MAP_COLS, row: Math.floor(tile / MAP_COLS) });
+function settlementAt(tile: number): string | null {
+  for (const id of sortedIds(world.settlementTile))
+    if (world.settlementTile[id] === tile && game().settlements[id]) return id;
+  return null;
+}
+
+function armyMarkers() {
+  const s = game();
+  return sortedIds(s.armies).map((id) => {
+    const a = s.armies[id]!;
+    return {
+      id,
+      owner: a.owner,
+      ...colRow(a.tile),
+      color: colorOf(a.owner),
+      units: a.units.length,
+      spent: a.movement <= 0,
+    };
+  });
+}
+
+function unitRows(units: readonly { unit: string; men: number; exp?: number }[]) {
+  return units.map((u) => ({
+    unit: u.unit,
+    name: unitById.get(u.unit)?.name ?? u.unit,
+    men: u.men,
+    fullMen: unitById.get(u.unit)?.men ?? u.men,
+    exp: u.exp ?? 0,
+    tags: [...(unitById.get(u.unit)?.tags ?? [])],
+  }));
+}
+
+function armyDetail(id: string) {
+  const s = game();
+  const a = s.armies[id];
+  if (!a) return null;
+  const me = playerFaction();
+  const mine = a.owner === me;
+  const here = settlementAt(a.tile);
+  const full = movementOf(world, a.units);
+  const sail =
+    mine && here && s.settlements[here]!.owner === me && world.settlements[here]?.isPort
+      ? (world.seaLanes[here] ?? [])
+          .filter((l) => l.tiles <= world.sailTilesPerTurn && s.settlements[l.to])
+          .map((l) => {
+            const r = applyCommands(world, s, [
+              { type: 'SailArmy', factionId: a.owner, armyId: id, toSettlement: l.to },
+            ]);
+            const rej = r.events.find((e) => e.type === 'CommandRejected');
+            return {
+              to: l.to,
+              name: settlementById.get(l.to)?.name ?? l.to,
+              owner: s.settlements[l.to]!.owner,
+              ownerName: nameOfFaction(s.settlements[l.to]!.owner),
+              tiles: l.tiles,
+              ok: !rej,
+              reason: rej && rej.type === 'CommandRejected' ? rej.reason : null,
+            };
+          })
+      : [];
+  return {
+    id,
+    owner: a.owner,
+    ownerName: nameOfFaction(a.owner),
+    ownerColor: colorOf(a.owner),
+    isMine: mine,
+    ...colRow(a.tile),
+    units: unitRows(a.units),
+    men: a.units.reduce((t, u) => t + u.men, 0),
+    movement: a.movement,
+    fullMovement: full,
+    command: a.captain.command,
+    settlement: here,
+    settlementName: here ? (settlementById.get(here)?.name ?? here) : null,
+    canGarrison: mine && !!here && s.settlements[here]!.owner === me,
+    sail,
+    maxUnits: world.army.maxUnits,
+  };
+}
+
+/**
+ * Plans an order for the army towards a tile: a move, a merge, or a move that
+ * ends next to a target to attack. Never changes the game.
+ */
+function planRoute(armyId: string, col: number, row: number) {
+  const s = game();
+  const a = s.armies[armyId];
+  const me = playerFaction();
+  if (!a || a.owner !== me || !world.map) return null;
+  const goal = row * MAP_COLS + col;
+  if (goal === a.tile) return null;
+  const enemyArmy = sortedIds(s.armies).find(
+    (x) => s.armies[x]!.tile === goal && s.armies[x]!.owner !== me,
+  );
+  const town = settlementAt(goal);
+  const townOwner = town ? s.settlements[town]!.owner : null;
+  let target: { kind: 'army' | 'settlement'; id: string; owner: string } | null = null;
+  if (enemyArmy) target = { kind: 'army', id: enemyArmy, owner: s.armies[enemyArmy]!.owner };
+  else if (town && townOwner !== me) target = { kind: 'settlement', id: town, owner: townOwner! };
+  if (target && !isHostile(s, me, target.owner))
+    return {
+      blocked: 'notAtWar' as const,
+      target: { ...target, ownerName: nameOfFaction(target.owner) },
+    };
+  const path = findPath(world, s, me, a.tile, goal);
+  if (!path) return { blocked: 'noRoute' as const, target: null };
+  let used = 0;
+  let reachable = 0;
+  for (const c of path.costs) {
+    if (used + c > a.movement) break;
+    used += c;
+    reachable++;
+  }
+  const moveTiles = target ? path.tiles.slice(0, -1) : path.tiles;
+  return {
+    blocked: null,
+    tiles: path.tiles.map(colRow),
+    reachable,
+    movePath: moveTiles,
+    /** Adjacent already: the attack can be ordered right away. */
+    adjacentNow: target !== null && path.tiles.length === 1,
+    target: target ? { ...target, ownerName: nameOfFaction(target.owner) } : null,
+    /** Turns needed at full movement (1 = this turn). */
+    turns:
+      reachable >= path.tiles.length
+        ? 1
+        : 1 +
+          Math.ceil(
+            path.costs.slice(reachable).reduce((t, c) => t + c, 0) /
+              Math.max(1, movementOf(world, a.units)),
+          ),
+  };
+}
+
+type BattleOrder =
+  | { kind: 'army'; armyId: string; targetArmyId: string }
+  | { kind: 'settlement'; armyId: string; settlementId: string; assault: boolean }
+  | { kind: 'sally'; settlementId: string };
+
+function orderCommand(me: string, o: BattleOrder, stance: Stance): CombatCommand {
+  if (o.kind === 'army')
+    return {
+      type: 'AttackArmy',
+      factionId: me,
+      armyId: o.armyId,
+      targetArmyId: o.targetArmyId,
+      stance,
+    };
+  if (o.kind === 'sally')
+    return { type: 'Sally', factionId: me, settlementId: o.settlementId, stance };
+  return {
+    type: 'AttackSettlement',
+    factionId: me,
+    armyId: o.armyId,
+    settlementId: o.settlementId,
+    stance,
+    assault: o.assault,
+    onCapture: 'occupy',
+  };
+}
+
+/** Everything the pre-battle dialog shows: both sides, the ground, and the odds per stance. */
+function battlePreview(o: BattleOrder) {
+  const s = game();
+  const me = playerFaction();
+  if (!me) return null;
+  const st = o.kind === 'army' ? null : s.settlements[o.settlementId];
+  const wallPct = st ? wallPctOf(world, world.siege, st) : 100;
+  const base = orderCommand(me, o, 'balanced');
+  const check = applyCommands(world, s, [base]).events.find((e) => e.type === 'CommandRejected');
+  const reason = check && check.type === 'CommandRejected' ? check.reason : null;
+  const odds = STANCES.map((stance, i) => {
+    const cmd = orderCommand(me, o, stance);
+    const inp = reason ? null : battleInputs(world, world.siege, s, cmd);
+    if (!inp) return { stance, winBp: null, attackerLoss: 0, defenderLoss: 0 };
+    const p = previewBattle(
+      world.battle,
+      inp.attacker,
+      inp.defender,
+      inp.field,
+      s.rng,
+      (s.meta.turn * 31 + i + 1) >>> 0,
+      PREVIEW_RESOLVES,
+    );
+    return {
+      stance,
+      winBp: p.attackerWinBp,
+      attackerLoss: p.attackerLoss,
+      defenderLoss: p.defenderLoss,
+    };
+  });
+  const inp = reason ? null : battleInputs(world, world.siege, s, base);
+  const sideRows = (
+    side:
+      | { owner: string; units: readonly { unit: { id: string }; men: number; exp: number }[] }
+      | undefined,
+  ) => (side ? unitRows(side.units.map((u) => ({ unit: u.unit.id, men: u.men, exp: u.exp }))) : []);
+  const attackerOwner = inp?.attacker.owner ?? me;
+  const defenderOwner =
+    inp?.defender.owner ??
+    (o.kind === 'army' ? (s.armies[o.targetArmyId]?.owner ?? '') : (st?.owner ?? ''));
+  return {
+    reason,
+    battle: inp !== null,
+    attacker: {
+      owner: attackerOwner,
+      name: nameOfFaction(attackerOwner),
+      color: colorOf(attackerOwner),
+      units: sideRows(inp?.attacker),
+    },
+    defender: {
+      owner: defenderOwner,
+      name: nameOfFaction(defenderOwner),
+      color: colorOf(defenderOwner),
+      units: sideRows(inp?.defender),
+    },
+    terrain: inp?.field.terrain ?? null,
+    river: inp?.field.riverCrossing ?? false,
+    wallPct,
+    walled: wallPct > 100,
+    siege: st?.siege
+      ? { by: st.siege.by, suppliesLeft: st.siege.suppliesLeft, equipment: st.siege.equipment }
+      : null,
+    odds,
+  };
+}
+
+function diplomacy() {
+  const s = game();
+  const me = playerFaction();
+  if (!me) return [];
+  const mine = factionStrength(world, s, me);
+  return sortedIds(s.factions)
+    .filter((f) => f !== me && f !== 'independent')
+    .filter((f) => sortedIds(s.settlements).some((id) => s.settlements[id]!.owner === f))
+    .map((f) => {
+      const atWar = s.wars.includes(warKey(me, f));
+      const info = s.warInfo[warKey(me, f)];
+      return {
+        id: f,
+        name: nameOfFaction(f),
+        color: colorOf(f),
+        atWar,
+        years: atWar ? yearsAtWar(s, me, f) : 0,
+        lost: info ? { mine: info.lost[me] ?? 0, theirs: info.lost[f] ?? 0 } : null,
+        settlements: sortedIds(s.settlements).filter((id) => s.settlements[id]!.owner === f).length,
+        /** Their strength relative to yours, in percent. */
+        strengthPct: Math.round((factionStrength(world, s, f) * 100) / Math.max(1, mine)),
+        willAcceptPeace: atWar && acceptsPeace(world.war, s, f, me),
+      };
+    });
+}
+
 function migrationContext() {
   return { world, scenarioId: scenario.id, startingTreasury: scenario.startingTreasury };
 }
 
 const api = {
+  /** Receives the decoded map from the main thread (sent once, before the first game). */
+  init(parts: {
+    terrain: Uint8Array;
+    flags: Uint8Array;
+    region: Uint16Array;
+    snowTier: Uint8Array;
+  }): void {
+    world = buildGameWorld({
+      cols: MAP_COLS,
+      rows: MAP_ROWS,
+      terrain: parts.terrain,
+      flags: parts.flags,
+      region: parts.region,
+      terrainKeys: mapMeta.terrain,
+      rowWidthPct: mapMeta.rowWidthPct,
+      snowTier: parts.snowTier,
+      regionSettlement,
+      riverEastFlag: FLAG.riverEast,
+      riverSouthFlag: FLAG.riverSouth,
+    });
+  },
   playableFactions(): { id: string; settlements: number }[] {
     return scenario.playableFactions.map((id) => ({
       id,
@@ -276,15 +586,22 @@ const api = {
   view,
   settlementDetail,
   /** Applies one player command immediately (so the screen updates) and keeps it for the turn's log. */
-  command(cmd: Command): { ok: true; view: WorkerGameView } | { ok: false; reason: string } {
+  command(
+    cmd: Command,
+  ): { ok: true; view: WorkerGameView; events: GameEvent[] } | { ok: false; reason: string } {
     const r = applyCommands(world, game(), [cmd]);
     const rejected = r.events.find((e) => e.type === 'CommandRejected');
     if (rejected && rejected.type === 'CommandRejected')
       return { ok: false, reason: rejected.reason };
     pending.push(cmd);
     current = r.state;
-    return { ok: true, view: view() };
+    return { ok: true, view: view(), events: r.events };
   },
+  armies: armyMarkers,
+  armyDetail,
+  planRoute,
+  battlePreview,
+  diplomacy,
   endTurn(): { view: WorkerGameView; events: GameEvent[]; aiWork: Record<string, number> } {
     if (!turnStart) throw new Error('no game running');
     const r = playTurn(
@@ -292,6 +609,8 @@ const api = {
       turnStart,
       [...pending, { type: 'EndTurn', playerId: PLAYER }],
       aiSettings,
+      undefined,
+      militarySettings,
     );
     turnStart = r.state;
     current = r.state;
@@ -336,4 +655,9 @@ const api = {
 
 export type WorkerApi = typeof api;
 export type SettlementDetail = NonNullable<ReturnType<typeof settlementDetail>>;
+export type ArmyDetail = NonNullable<ReturnType<typeof armyDetail>>;
+export type RoutePlan = NonNullable<ReturnType<typeof planRoute>>;
+export type BattlePreviewView = NonNullable<ReturnType<typeof battlePreview>>;
+export type DiplomacyRow = ReturnType<typeof diplomacy>[number];
+export type { BattleOrder };
 Comlink.expose(api);

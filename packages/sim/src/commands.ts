@@ -1,6 +1,18 @@
 import { z } from 'zod';
 import { checkBuild, checkRecruit } from './economy/eligibility.ts';
 import type { World } from './economy/world.ts';
+import {
+  ARMY_COMMAND_SCHEMAS,
+  applyArmyCommand,
+  validateArmyCommand,
+  type ArmyCommand,
+} from './military/armyCommands.ts';
+import {
+  COMBAT_COMMAND_SCHEMAS,
+  validateCombatCommand,
+  type CombatCommand,
+} from './military/combat.ts';
+import { ProposePeaceSchema, type ProposePeace } from './military/war.ts';
 import type { GameState } from './state.ts';
 
 const Id = z.string().min(1);
@@ -44,6 +56,9 @@ export const CommandSchema = z.discriminatedUnion('type', [
   CancelBuildingSchema,
   RecruitUnitSchema,
   CancelRecruitSchema,
+  ...ARMY_COMMAND_SCHEMAS,
+  ...COMBAT_COMMAND_SCHEMAS,
+  ProposePeaceSchema,
 ]);
 export type Command = z.infer<typeof CommandSchema>;
 
@@ -54,6 +69,46 @@ export function validateCommand(world: World, state: GameState, cmd: Command): s
       ? null
       : `unknown player ${cmd.playerId}`;
   }
+  if (isArmyCommand(cmd)) return validateArmyCommand(world, state, cmd);
+  if (isCombatCommand(cmd)) return validateCombatCommand(world, state, cmd);
+  if (cmd.type === 'ProposePeace') {
+    if (!state.factions[cmd.factionId] || !state.factions[cmd.target]) return 'unknown faction';
+    const key =
+      cmd.factionId < cmd.target
+        ? `${cmd.factionId}|${cmd.target}`
+        : `${cmd.target}|${cmd.factionId}`;
+    return state.wars.includes(key) ? null : 'not at war';
+  }
+  return validateEconomyCommand(world, state, cmd as EconomyCommand);
+}
+
+type EconomyCommand = Exclude<
+  Command,
+  ArmyCommand | CombatCommand | ProposePeace | { type: 'EndTurn' }
+>;
+
+const COMBAT_TYPES: ReadonlySet<string> = new Set(['AttackArmy', 'AttackSettlement', 'Sally']);
+export function isCombatCommand(cmd: Command): cmd is CombatCommand {
+  return COMBAT_TYPES.has(cmd.type);
+}
+
+const ARMY_TYPES: ReadonlySet<string> = new Set([
+  'SailArmy',
+  'FormArmy',
+  'MoveArmy',
+  'GarrisonArmy',
+  'DisbandUnit',
+  'DeclareWar',
+]);
+function isArmyCommand(cmd: Command): cmd is ArmyCommand {
+  return ARMY_TYPES.has(cmd.type);
+}
+
+function validateEconomyCommand(
+  world: World,
+  state: GameState,
+  cmd: EconomyCommand,
+): string | null {
   const st = state.settlements[cmd.settlementId];
   if (!st) return `unknown settlement ${cmd.settlementId}`;
   if (st.owner !== cmd.factionId) return `${cmd.factionId} does not hold ${cmd.settlementId}`;
@@ -86,8 +141,13 @@ export function validateCommand(world: World, state: GameState, cmd: Command): s
 export function applyCommand(
   world: World,
   state: GameState,
-  cmd: Exclude<Command, { type: 'EndTurn' }>,
+  cmd: Exclude<Command, { type: 'EndTurn' } | CombatCommand | ProposePeace>,
 ): GameState {
+  if (isArmyCommand(cmd)) return applyArmyCommand(world, state, cmd);
+  return applyEconomyCommand(world, state, cmd as EconomyCommand);
+}
+
+function applyEconomyCommand(world: World, state: GameState, cmd: EconomyCommand): GameState {
   const st = state.settlements[cmd.settlementId]!;
   const faction = state.factions[cmd.factionId]!;
   const withChanges = (settlement: typeof st, treasuryDelta: number): GameState => ({

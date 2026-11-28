@@ -1,0 +1,362 @@
+/**
+ * Military decisions for one AI faction (brief §5.15). Deterministic: any
+ * randomness comes from a stream derived from the game RNG and the faction,
+ * never from the game RNG itself; effort is capped by work-unit budgets.
+ * Commands are applied to a working copy as they are chosen, so later
+ * decisions see earlier moves and battles exactly as the game will.
+ */
+import {
+  acceptsPeace,
+  applyCommands,
+  deriveRng,
+  estimateBattle,
+  findPath,
+  isHostile,
+  isLosing,
+  nextInt,
+  previewBattle,
+  sameLandMass,
+  sortedIds,
+  wallPctOf,
+  yearsAtWar,
+  type BattleSideInput,
+  type Command,
+  type GameState,
+  type World,
+} from '@anno/sim';
+import type { Budget } from './budget.ts';
+
+export interface MilitarySettings {
+  warGraceYears: number;
+  declareWarChanceBp: readonly number[];
+  declareWarStrengthPct: number;
+  maxWars: number;
+  attackMinBp: number;
+  assaultMaxWallPct: number;
+  fieldArmyPerSettlements: number;
+  pathNodes: number;
+  aiResolves: number;
+  aiCloseCallBp: readonly number[];
+}
+
+const PERSONALITY_ORDER = [
+  'expansionist',
+  'opportunist',
+  'mercantile',
+  'devout',
+  'defensive',
+] as const;
+
+function strengthOf(world: World, units: readonly { unit: string; men: number }[]): number {
+  let s = 0;
+  for (const u of units) {
+    const d = world.units[u.unit];
+    if (d) s += u.men * (d.attack + d.defence + d.armour + d.missile + 1);
+  }
+  return s;
+}
+
+/** Total military strength of a faction (garrisons and armies). */
+export function factionStrength(world: World, state: GameState, faction: string): number {
+  let s = 0;
+  for (const id of sortedIds(state.settlements))
+    if (state.settlements[id]!.owner === faction)
+      s += strengthOf(world, state.settlements[id]!.garrison);
+  for (const id of sortedIds(state.armies))
+    if (state.armies[id]!.owner === faction) s += strengthOf(world, state.armies[id]!.units);
+  return s;
+}
+
+function side(
+  world: World,
+  owner: string,
+  units: readonly { unit: string; men: number; exp?: number }[],
+): BattleSideInput {
+  return {
+    owner,
+    units: units
+      .filter((u) => world.units[u.unit])
+      .map((u) => ({ unit: world.units[u.unit]!, men: u.men, exp: u.exp ?? 0 })),
+    command: 1,
+    stance: 'balanced',
+    homeSoil: false,
+  };
+}
+
+function cheb(world: World, a: number, b: number): number {
+  const cols = world.map!.cols;
+  const dcRaw = Math.abs((a % cols) - (b % cols));
+  return Math.max(
+    Math.min(dcRaw, cols - dcRaw),
+    Math.abs(Math.floor(a / cols) - Math.floor(b / cols)),
+  );
+}
+
+/** Win chance: analytic estimate, refined with a few real resolves only for close calls (brief §5.15). */
+function winChance(
+  world: World,
+  s: GameState,
+  settings: MilitarySettings,
+  resolves: Budget,
+  a: BattleSideInput,
+  d: BattleSideInput,
+  wallPct: number,
+  salt: number,
+): number {
+  const field = { terrain: 'plains', riverCrossing: false, wallPct };
+  const est = estimateBattle(world.battle, a, d, field);
+  const [lo = 4000, hi = 7500] = settings.aiCloseCallBp;
+  if (est < lo || est > hi || !resolves.spend(settings.aiResolves)) return est;
+  return previewBattle(world.battle, a, d, field, s.rng, salt, settings.aiResolves).attackerWinBp;
+}
+
+export function decideMilitary(
+  world: World,
+  state: GameState,
+  faction: string,
+  settings: MilitarySettings,
+  budgets: { targets: Budget; resolves: Budget },
+): Command[] {
+  const fdata = world.factions[faction];
+  if (!fdata || !world.map || !state.factions[faction]) return [];
+  const out: Command[] = [];
+  let s = state;
+  const issue = (cmd: Command) => {
+    const r = applyCommands(world, s, [cmd]);
+    if (r.events.some((e) => e.type === 'CommandRejected')) return false;
+    s = r.state;
+    out.push(cmd);
+    return true;
+  };
+  const rng = deriveRng(
+    state.rng,
+    (state.meta.turn * 7919 + faction.length * 104729 + faction.charCodeAt(0)) >>> 0,
+  );
+  const years = Math.trunc(state.meta.turn / state.meta.pacing);
+  const myWars = s.wars
+    .filter((w) => w.split('|').includes(faction))
+    .map((w) => w.split('|').find((f) => f !== faction)!);
+
+  // 1. Peace when losing or weary (the receiver decides by rule).
+  for (const enemy of myWars) {
+    if (
+      isLosing(world.war, s, faction, enemy) ||
+      yearsAtWar(s, faction, enemy) >= world.war.wearinessYears
+    ) {
+      if (acceptsPeace(world.war, s, enemy, faction))
+        issue({ type: 'ProposePeace', factionId: faction, target: enemy });
+    }
+  }
+
+  // 2. War declaration on a weaker neighbour.
+  const owned = sortedIds(s.settlements).filter((id) => s.settlements[id]!.owner === faction);
+  const wars = s.wars.filter((w) => w.split('|').includes(faction)).length;
+  if (years >= settings.warGraceYears && wars < settings.maxWars && owned.length > 0) {
+    const chance = settings.declareWarChanceBp[PERSONALITY_ORDER.indexOf(fdata.personality)] ?? 0;
+    const [roll] = nextInt(rng, 10000);
+    if (roll < chance) {
+      const neighbours = new Set<string>();
+      for (const id of owned)
+        for (const n of world.neighbours[id] ?? []) {
+          const o = s.settlements[n]?.owner;
+          if (
+            o &&
+            o !== faction &&
+            o !== 'independent' &&
+            !s.wars.includes(o < faction ? `${o}|${faction}` : `${faction}|${o}`)
+          )
+            neighbours.add(o);
+        }
+      const mine = factionStrength(world, s, faction);
+      let best: { f: string; score: number } | null = null;
+      for (const f of [...neighbours].sort()) {
+        if (!budgets.targets.spend()) break;
+        const theirs = Math.max(1, factionStrength(world, s, f));
+        if (mine * 100 < theirs * settings.declareWarStrengthPct) continue;
+        const score = Math.trunc((mine * 100) / theirs);
+        if (!best || score > best.score) best = { f, score };
+      }
+      if (best) issue({ type: 'DeclareWar', factionId: faction, target: best.f });
+    }
+  }
+
+  // Hostile targets: settlements of enemies at war, plus Independent settlements for expansionist or opportunist factions after the grace years.
+  const aggressive = fdata.personality === 'expansionist' || fdata.personality === 'opportunist';
+  const targets = sortedIds(s.settlements).filter((id) => {
+    const o = s.settlements[id]!.owner;
+    if (o === faction) return false;
+    if (o === 'independent') return aggressive && years >= settings.warGraceYears;
+    return isHostile(s, faction, o);
+  });
+
+  // 3. Field armies: form one from the strongest garrison when there are targets and too few armies.
+  const armies = () => sortedIds(s.armies).filter((id) => s.armies[id]!.owner === faction);
+  if (targets.length > 0) {
+    const wanted = Math.max(1, Math.ceil(owned.length / settings.fieldArmyPerSettlements));
+    if (armies().length < wanted) {
+      const source = owned
+        .filter((id) => s.settlements[id]!.garrison.length >= 3 && !s.settlements[id]!.siege)
+        .sort(
+          (a, b) =>
+            s.settlements[b]!.garrison.length - s.settlements[a]!.garrison.length ||
+            (a < b ? -1 : 1),
+        )[0];
+      if (source) {
+        const g = s.settlements[source]!.garrison;
+        const take = Array.from({ length: g.length - 1 }, (_, i) => i + 1); // keep one unit at home
+        issue({ type: 'FormArmy', factionId: faction, settlementId: source, units: take });
+      }
+    }
+  }
+
+  // 4. Army actions.
+  for (const aid of armies()) {
+    const army = s.armies[aid];
+    if (!army || army.movement <= 0) continue;
+    const mySide = side(world, faction, army.units);
+    // Adjacent enemy armies: attack if favourable.
+    const adjacentFoe = sortedIds(s.armies).find((oid) => {
+      const o = s.armies[oid]!;
+      return (
+        o.owner !== faction &&
+        isHostile(s, faction, o.owner) &&
+        cheb(world, o.tile, army.tile) === 1
+      );
+    });
+    if (adjacentFoe) {
+      const foe = s.armies[adjacentFoe]!;
+      if (
+        winChance(
+          world,
+          s,
+          settings,
+          budgets.resolves,
+          mySide,
+          side(world, foe.owner, foe.units),
+          100,
+          aid.length,
+        ) >= settings.attackMinBp
+      ) {
+        issue({
+          type: 'AttackArmy',
+          factionId: faction,
+          armyId: aid,
+          targetArmyId: adjacentFoe,
+          stance: 'balanced',
+        });
+        continue;
+      }
+    }
+    if (targets.length === 0) continue;
+    // Nearest target by straight distance (cheap), then a real path.
+    const ranked = targets
+      .filter((t) => world.settlementTile[t] !== undefined)
+      .map((t) => ({ t, d: cheb(world, army.tile, world.settlementTile[t]!) }))
+      .sort((a, b) => a.d - b.d || (a.t < b.t ? -1 : 1))
+      .slice(0, 3);
+    for (const { t, d } of ranked) {
+      if (!budgets.targets.spend()) break;
+      const tile = world.settlementTile[t]!;
+      const st = s.settlements[t]!;
+      const defenders = [
+        ...st.garrison.map((g) => ({ unit: g.unit, men: g.men })),
+        ...sortedIds(s.armies)
+          .filter((x) => s.armies[x]!.tile === tile)
+          .flatMap((x) => s.armies[x]!.units),
+      ];
+      const wall = wallPctOf(world, world.siege, st);
+      const onCapture = fdata.personality === 'opportunist' && st.tier >= 3 ? 'sack' : 'occupy';
+      if (d === 1) {
+        const chance = defenders.length
+          ? winChance(
+              world,
+              s,
+              settings,
+              budgets.resolves,
+              mySide,
+              side(world, st.owner, defenders),
+              wall,
+              t.length,
+            )
+          : 10000;
+        if (wall <= 100) {
+          if (chance >= settings.attackMinBp)
+            issue({
+              type: 'AttackSettlement',
+              factionId: faction,
+              armyId: aid,
+              settlementId: t,
+              stance: 'balanced',
+              assault: true,
+              onCapture,
+            });
+        } else if (wall <= settings.assaultMaxWallPct && chance >= settings.attackMinBp) {
+          issue({
+            type: 'AttackSettlement',
+            factionId: faction,
+            armyId: aid,
+            settlementId: t,
+            stance: 'aggressive',
+            assault: true,
+            onCapture,
+          });
+        } else if (!st.siege) {
+          issue({
+            type: 'AttackSettlement',
+            factionId: faction,
+            armyId: aid,
+            settlementId: t,
+            stance: 'balanced',
+            assault: false,
+            onCapture,
+          });
+        }
+        break;
+      }
+      // Different land masses: no land route can exist, so skip the search and try to sail.
+      const path = sameLandMass(world, army.tile, tile)
+        ? findPath(world, s, faction, army.tile, tile, settings.pathNodes)
+        : null;
+      if (!path) {
+        // No land route: sail from the port the army stands in to the target port, if one is in range.
+        const here = sortedIds(world.settlementTile).find(
+          (x) => world.settlementTile[x] === army.tile,
+        );
+        if (here && s.settlements[here]!.owner === faction && world.settlements[t]?.isPort) {
+          const lane = (world.seaLanes[here] ?? []).find(
+            (l) => l.to === t && l.tiles <= world.sailTilesPerTurn,
+          );
+          if (lane && issue({ type: 'SailArmy', factionId: faction, armyId: aid, toSettlement: t }))
+            break;
+        }
+        continue;
+      }
+      // Walk up to the tile next to the target (the move stops on contact anyway).
+      const steps = path.tiles.slice(0, -1);
+      if (steps.length > 0)
+        issue({ type: 'MoveArmy', factionId: faction, armyId: aid, path: steps });
+      break;
+    }
+  }
+
+  // 5. Sally from besieged settlements when the garrison can win.
+  for (const id of owned) {
+    const st = s.settlements[id];
+    if (!st?.siege || st.owner !== faction) continue;
+    const besieger = s.armies[st.siege.armyId];
+    if (!besieger || st.garrison.length === 0) continue;
+    const chance = winChance(
+      world,
+      s,
+      settings,
+      budgets.resolves,
+      side(world, faction, st.garrison),
+      side(world, besieger.owner, besieger.units),
+      100,
+      id.length,
+    );
+    if (chance >= settings.attackMinBp)
+      issue({ type: 'Sally', factionId: faction, settlementId: id, stance: 'balanced' });
+  }
+  return out;
+}

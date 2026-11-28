@@ -255,3 +255,11 @@ Status: Phase 2 data pass · 28 November 2026. All values are model knowledge (`
 - Turkmen horse archers: large Oghuz migration into Khurāsān mostly after 1025 [U]. War elephants should be limited to Ghaznavid-held or India-linked provinces once faction rosters exist [U].
 
 **Regions (Phase 2).** Settled regions are a weighted flood fill from each settlement (terrain costs in `tools/lib/regions.ts`; reach about 2,000 km of plains travel), so neighbouring regions meet; impassable peaks block. 142,408 remote land tiles worldwide stay unclaimed until Phase 6a's cultural-land, uninhabited and wilderness polygons; the UI must not present them as empty or unclaimed lands of anyone (brief §4). Straits up to 4 water tiles (about 110 km) join regions (Bosporus, Messina, Otranto, Øresund).
+
+## 17. Phase 3 decisions (28 November 2026)
+
+- **Captured cities:** the player chooses Occupy or Sack. Sack takes coin, costs a fifth of the population and leaves a 20-year memory with the city's culture, which Phase 5 diplomacy can read. There is no extermination option and no execution of prisoners (project rule 12). The text stays sober: "sacked", "carried off … coin".
+- **Battle narrative:** original sentences written for this game, built from what happened in the resolver (volleys, charges, flanking, rout, pursuit). No text is taken from any commercial game.
+- **Independent bands:** called "armed bands" in the interface, not bandits or rebels, because many were local lords, militias or displaced soldiers.
+- **Fleets:** Phase 3 has no ship units. Ports carry armies along the existing sea lanes in one turn. This is a game simplification, not a historical claim about medieval seafaring range.
+- **Captains:** unnamed, with Command 1–3 from data rules. Named commanders arrive with Phase 4's characters.

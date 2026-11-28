@@ -172,6 +172,23 @@ describe('end-of-turn resolution', () => {
     expect(r.state.factions['alpha']!.bankrupt).toBe(true);
   });
 
+  it('a realm with no settlements and no troops is not reported bankrupt', () => {
+    let s = testGame(world);
+    const settlements = { ...s.settlements };
+    for (const id of Object.keys(settlements).sort())
+      if (settlements[id]!.owner === 'alpha')
+        settlements[id] = { ...settlements[id]!, owner: 'beta' };
+    s = {
+      ...s,
+      settlements,
+      factions: { ...s.factions, alpha: { ...s.factions['alpha']!, treasury: -5000 } },
+    };
+    let r = play(s);
+    for (let i = 0; i < 4; i++) r = play(r.state);
+    expect(r.events.some((e) => e.type === 'Bankruptcy' && e.factionId === 'alpha')).toBe(false);
+    expect(r.state.factions['alpha']!.bankrupt).toBe(false);
+  });
+
   it('settlements in deep unrest revolt and become Independent with a name', () => {
     let s = testGame(world);
     // A foreign-faith, foreign-culture town far from a bankrupt owner's capital, Very High tax, no garrison.

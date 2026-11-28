@@ -40,6 +40,9 @@ export interface EconomyRules {
   buildQueueMax: number;
   recruitQueueMax: number;
   startGarrisonUnitsByTier: readonly number[];
+  /** Scale on every unit's recruitment cost and yearly upkeep, in percent (Phase 3 balance). */
+  unitCostPct: number;
+  unitUpkeepPct: number;
 }
 
 const KEYS: Readonly<Record<keyof EconomyRules, string>> = {
@@ -58,6 +61,8 @@ const KEYS: Readonly<Record<keyof EconomyRules, string>> = {
   seaTradeMaxTiles: 'economy.seaTradeMaxTiles',
   seaLanesPerPort: 'economy.seaLanesPerPort',
   freeGarrisonSlots: 'economy.freeGarrisonSlots',
+  unitCostPct: 'economy.unitCostPct',
+  unitUpkeepPct: 'economy.unitUpkeepPct',
   bankruptcyTurns: 'economy.bankruptcyTurns',
   bankruptcyOrderBp: 'economy.bankruptcyOrderBp',
   growthBaseBp: 'growth.baseBp',
@@ -91,4 +96,22 @@ export function economyRulesFrom(balance: Balance): EconomyRules {
     out[field] = entry.value;
   }
   return out as unknown as EconomyRules;
+}
+
+import type { ArmyRules } from './world.ts';
+
+export function armyRulesFrom(balance: Balance): ArmyRules {
+  const get = (k: string) => {
+    const e = balance[k];
+    if (!e) throw new Error(`balance.json is missing "${k}"`);
+    return e.value;
+  };
+  return {
+    maxUnits: get('army.maxUnits') as number,
+    movementPoints: get('army.movementPoints') as number[],
+    terrainCost: get('army.terrainCost') as number[],
+    snowCostPct: get('army.snowCostPct') as number,
+    attritionBp: get('army.attritionBp') as number[],
+    captainCommand: get('army.captainCommand') as number[],
+  };
 }

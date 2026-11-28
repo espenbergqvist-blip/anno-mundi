@@ -1,0 +1,440 @@
+/**
+ * The deterministic battle resolver (brief §6). One function settles field
+ * battles, assaults and sallies for players, the AI and previews. Integer
+ * arithmetic only; randomness comes from the RNG passed in, so a preview can
+ * use derived streams without touching the game RNG.
+ */
+import type { Balance, Unit } from '../data/schemas.ts';
+import { nextInt, type RngState } from '../rng.ts';
+
+export type Stance = 'aggressive' | 'balanced' | 'defensive' | 'hold';
+export const STANCES: readonly Stance[] = ['aggressive', 'balanced', 'defensive', 'hold'];
+
+export interface BattleUnitInput {
+  unit: Unit;
+  men: number;
+  exp: number;
+}
+
+export interface BattleSideInput {
+  owner: string;
+  units: readonly BattleUnitInput[];
+  command: number;
+  stance: Stance;
+  /** Fighting on its own territory (+1 morale, brief §6). */
+  homeSoil: boolean;
+}
+
+export interface Battlefield {
+  /** Terrain key of the battle tile. */
+  terrain: string;
+  /** The attacker crosses a river to reach the defender. */
+  riverCrossing: boolean;
+  /** Defender wall multiplier in hundredths (100 = no walls). */
+  wallPct: number;
+}
+
+export interface BattleRules {
+  maxRounds: number;
+  meleeDivisor: number;
+  missileDivisor: number;
+  chargeDivisor: number;
+  randomPct: readonly number[];
+  matchupPct: readonly number[];
+  flankCapPct: number;
+  forestCoverPct: number;
+  riverAttackPct: number;
+  stancePct: readonly number[];
+  routBasePct: number;
+  pursuitPct: number;
+  mountedDamagePct: number;
+  mountedToughnessPct: number;
+}
+
+export function battleRulesFrom(balance: Balance): BattleRules {
+  const v = (k: string) => {
+    const e = balance[k];
+    if (!e) throw new Error(`balance.json is missing "${k}"`);
+    return e.value;
+  };
+  return {
+    maxRounds: v('battle.maxRounds') as number,
+    meleeDivisor: v('battle.meleeDivisor') as number,
+    missileDivisor: v('battle.missileDivisor') as number,
+    chargeDivisor: v('battle.chargeDivisor') as number,
+    randomPct: v('battle.randomPct') as number[],
+    matchupPct: v('battle.matchupPct') as number[],
+    flankCapPct: v('battle.flankCapPct') as number,
+    forestCoverPct: v('battle.forestCoverPct') as number,
+    riverAttackPct: v('battle.riverAttackPct') as number,
+    stancePct: v('battle.stancePct') as number[],
+    routBasePct: v('battle.routBasePct') as number,
+    pursuitPct: v('battle.pursuitPct') as number,
+    mountedDamagePct: v('battle.mountedDamagePct') as number,
+    mountedToughnessPct: v('battle.mountedToughnessPct') as number,
+  };
+}
+
+/** Events a narrative can be written from (original templates in the locale file). */
+export type BattleEventKind =
+  | 'volleys'
+  | 'charge'
+  | 'spearsHeld'
+  | 'elephantsScaredHorse'
+  | 'flanked'
+  | 'wallsHeld'
+  | 'riverHeld'
+  | 'rout'
+  | 'pursuit'
+  | 'stalemate';
+
+export interface BattleEvent {
+  kind: BattleEventKind;
+  side: 'attacker' | 'defender';
+  round: number;
+}
+
+export interface BattleResult {
+  winner: 'attacker' | 'defender';
+  rounds: number;
+  /** Men lost per unit, same order as the inputs. */
+  attackerLosses: number[];
+  defenderLosses: number[];
+  /** Units that ended routed (survivors retreat). */
+  attackerRouted: boolean[];
+  defenderRouted: boolean[];
+  /** Total remaining strength per round (for the report chart), round 0 = start. */
+  strength: { attacker: number; defender: number }[];
+  events: BattleEvent[];
+  decisive: boolean;
+  rng: RngState;
+}
+
+export interface BattleResolver {
+  resolve(
+    attacker: BattleSideInput,
+    defender: BattleSideInput,
+    field: Battlefield,
+    rng: RngState,
+  ): BattleResult;
+}
+
+interface Fighter {
+  u: Unit;
+  start: number;
+  men: number;
+  routed: boolean;
+  mounted: boolean;
+  missile: boolean;
+  spear: boolean;
+  heavy: boolean;
+  light: boolean;
+  elephant: boolean;
+  camel: boolean;
+  morale: number;
+}
+
+const ROUGH = new Set(['jungle', 'marsh', 'mountains', 'high_mountains']);
+const COVER = new Set(['forest', 'jungle']);
+const OPEN = new Set(['plains', 'grassland', 'steppe', 'desert', 'tundra']);
+
+function fighters(side: BattleSideInput): Fighter[] {
+  return side.units.map((b) => {
+    const t = b.unit.tags;
+    return {
+      u: b.unit,
+      start: b.men,
+      men: b.men,
+      routed: b.men <= 0,
+      mounted: t.includes('cavalry') || t.includes('camel') || t.includes('elephant'),
+      missile: b.unit.missile > 0 && t.includes('missile'),
+      spear: t.includes('spear'),
+      heavy: t.includes('heavy'),
+      light: t.includes('light') || t.includes('levy'),
+      elephant: t.includes('elephant'),
+      camel: t.includes('camel'),
+      morale: b.unit.morale + side.command + (side.homeSoil ? 1 : 0) + Math.trunc(b.exp / 3),
+    };
+  });
+}
+
+function stanceIndex(s: Stance): number {
+  return STANCES.indexOf(s);
+}
+
+function strengthOf(fs: readonly Fighter[]): number {
+  let total = 0;
+  for (const f of fs)
+    if (!f.routed) total += f.men * (f.u.attack + f.u.defence + f.u.armour + f.u.missile + 1);
+  return total;
+}
+
+function rand(rng: RngState, lo: number, hi: number): [number, RngState] {
+  const [v, next] = nextInt(rng, hi - lo + 1);
+  return [lo + v, next];
+}
+
+/** Picks the target: the first standing enemy in line order (melee front, then flanks, then missile, then the rest). */
+function target(enemies: readonly Fighter[], forMissile: boolean): Fighter | null {
+  let best: Fighter | null = null;
+  let bestRank = 99;
+  for (const e of enemies) {
+    if (e.routed) continue;
+    const rank = forMissile
+      ? e.mounted
+        ? 1
+        : e.missile
+          ? 2
+          : 0
+      : !e.mounted && !e.missile
+        ? 0
+        : e.mounted
+          ? 1
+          : 2;
+    if (rank < bestRank) {
+      best = e;
+      bestRank = rank;
+    }
+  }
+  return best;
+}
+
+/** Resolves one battle. Pure: the same inputs and RNG always give the same result. */
+export function resolveBattle(
+  rules: BattleRules,
+  attacker: BattleSideInput,
+  defender: BattleSideInput,
+  field: Battlefield,
+  rngIn: RngState,
+): BattleResult {
+  let rng = rngIn;
+  const A = fighters(attacker);
+  const D = fighters(defender);
+  const events: BattleEvent[] = [];
+  const strength = [{ attacker: strengthOf(A), defender: strengthOf(D) }];
+  const [lo = 80, hi = 120] = rules.randomPct;
+  const [spearVsCav = 150, cavVsMissile = 150, heavyVsLight = 120, roughMounted = 70] =
+    rules.matchupPct;
+  const rough = ROUGH.has(field.terrain);
+  const open = OPEN.has(field.terrain);
+  const cover = COVER.has(field.terrain) ? rules.forestCoverPct : 0;
+  const sp = (s: Stance, taken: boolean) =>
+    rules.stancePct[stanceIndex(s) * 2 + (taken ? 1 : 0)] ?? 100;
+
+  // Flanking (abstracted): more mobile units in open terrain gives a capped bonus; Hold Position halves the opponent's.
+  const mobile = (fs: Fighter[]) => fs.filter((f) => f.mounted && !f.elephant).length;
+  const total = (fs: Fighter[]) => Math.max(1, fs.length);
+  let flankA = 0;
+  let flankD = 0;
+  if (open) {
+    const diff =
+      Math.trunc((mobile(A) * 100) / total(A)) - Math.trunc((mobile(D) * 100) / total(D));
+    if (diff > 0) flankA = Math.min(rules.flankCapPct, Math.trunc(diff / 2));
+    if (diff < 0) flankD = Math.min(rules.flankCapPct, Math.trunc(-diff / 2));
+    if (defender.stance === 'hold') flankA = Math.trunc(flankA / 2);
+    if (attacker.stance === 'hold') flankD = Math.trunc(flankD / 2);
+    if (flankA > 0) events.push({ kind: 'flanked', side: 'attacker', round: 1 });
+    if (flankD > 0) events.push({ kind: 'flanked', side: 'defender', round: 1 });
+  }
+  // Elephants lower opposing cavalry morale.
+  if (A.some((f) => f.elephant)) for (const f of D) if (f.mounted && !f.elephant) f.morale -= 2;
+  if (D.some((f) => f.elephant)) for (const f of A) if (f.mounted && !f.elephant) f.morale -= 2;
+  if (A.some((f) => f.elephant) && D.some((f) => f.mounted && !f.elephant))
+    events.push({ kind: 'elephantsScaredHorse', side: 'attacker', round: 1 });
+  if (D.some((f) => f.elephant) && A.some((f) => f.mounted && !f.elephant))
+    events.push({ kind: 'elephantsScaredHorse', side: 'defender', round: 1 });
+
+  const kills = new Map<Fighter, number>();
+  const hit = (f: Fighter, n: number) => kills.set(f, (kills.get(f) ?? 0) + n);
+  let rounds = 0;
+  let missileKillsA = 0;
+  let missileKillsD = 0;
+
+  /** Damage multiplier (percent) for one side's attacks this round. */
+  const sideMult = (side: 'A' | 'D') => {
+    const me = side === 'A' ? attacker : defender;
+    const them = side === 'A' ? defender : attacker;
+    let pct = Math.trunc((sp(me.stance, false) * sp(them.stance, true)) / 100);
+    pct = Math.trunc((pct * (100 + (side === 'A' ? flankA : flankD))) / 100);
+    if (side === 'A' && field.riverCrossing) pct = Math.trunc((pct * rules.riverAttackPct) / 100);
+    if (side === 'A' && field.wallPct > 100) pct = Math.trunc((pct * 100) / field.wallPct);
+    return pct;
+  };
+
+  for (let round = 1; round <= rules.maxRounds; round++) {
+    rounds = round;
+    kills.clear();
+    for (const side of ['A', 'D'] as const) {
+      const mine = side === 'A' ? A : D;
+      const theirs = side === 'A' ? D : A;
+      const mult = sideMult(side);
+      for (const f of mine) {
+        if (f.routed || f.men <= 0) continue;
+        // Missile phase.
+        if (f.missile) {
+          const t = target(theirs, true);
+          if (t) {
+            let r: number;
+            [r, rng] = rand(rng, lo, hi);
+            let k = Math.trunc(
+              (f.men * f.u.missile * r * mult * (100 - cover)) /
+                (rules.missileDivisor * (2 * t.u.armour + 2) * 100 * 100 * 100),
+            );
+            // Horse archers in the open skirmish for 3 rounds instead of closing.
+            if (f.mounted && open && round <= 3) k = Math.trunc((k * 3) / 2);
+            hit(t, k);
+            if (side === 'A') missileKillsA += k;
+            else missileKillsD += k;
+          }
+          // Horse archers in the open avoid melee for 3 rounds; foot archers also fight in melee at half attack.
+          if (f.mounted && open && round <= 3) continue;
+        }
+        // Melee (and charge on the first round).
+        const t = target(theirs, false);
+        if (!t) continue;
+        let r: number;
+        [r, rng] = rand(rng, lo, hi);
+        let pct = mult;
+        if (f.spear && t.mounted) pct = Math.trunc((pct * spearVsCav) / 100);
+        if (f.mounted && t.missile && !t.mounted) pct = Math.trunc((pct * cavVsMissile) / 100);
+        if (f.heavy && !f.mounted && t.light && !t.mounted)
+          pct = Math.trunc((pct * heavyVsLight) / 100);
+        if (f.mounted && rough) pct = Math.trunc((pct * roughMounted) / 100);
+        if (f.camel && t.mounted && !t.elephant) pct = Math.trunc((pct * 120) / 100);
+        if (f.mounted) pct = Math.trunc((pct * rules.mountedDamagePct) / 100);
+        const guard = t.u.defence + t.u.armour + 2;
+        const attack =
+          f.missile && !f.mounted ? Math.max(1, Math.trunc(f.u.attack / 2)) : f.u.attack;
+        let k = Math.trunc((f.men * attack * r * pct) / (rules.meleeDivisor * guard * 100 * 100));
+        if (round === 1 && f.mounted && f.u.charge > 0) {
+          let charge = Math.trunc(
+            (f.men * f.u.charge * r * pct) / (rules.chargeDivisor * guard * 100 * 100),
+          );
+          if (t.spear) {
+            charge = Math.trunc(charge / 2);
+            events.push({
+              kind: 'spearsHeld',
+              side: side === 'A' ? 'defender' : 'attacker',
+              round,
+            });
+          } else
+            events.push({ kind: 'charge', side: side === 'A' ? 'attacker' : 'defender', round });
+          k += charge;
+        }
+        hit(t, k);
+      }
+    }
+    // Apply casualties simultaneously, then morale.
+    for (const [f, k] of kills) {
+      const taken = f.mounted ? Math.trunc((k * 100) / rules.mountedToughnessPct) : k;
+      f.men = Math.max(0, f.men - taken);
+    }
+    for (const fs of [A, D]) {
+      const sideLost =
+        100 -
+        Math.trunc(
+          (strengthOf(fs) * 100) /
+            Math.max(1, fs === A ? strength[0]!.attacker : strength[0]!.defender),
+        );
+      for (const f of fs) {
+        if (f.routed) continue;
+        if (f.men <= 0) {
+          f.routed = true;
+          continue;
+        }
+        const lostPct = 100 - Math.trunc((f.men * 100) / f.start);
+        const threshold = rules.routBasePct + 3 * f.morale - (sideLost >= 50 ? 10 : 0);
+        if (lostPct >= threshold) f.routed = true;
+      }
+    }
+    strength.push({ attacker: strengthOf(A), defender: strengthOf(D) });
+    const aUp = A.some((f) => !f.routed);
+    const dUp = D.some((f) => !f.routed);
+    if (!aUp || !dUp) break;
+  }
+
+  const aUp = A.some((f) => !f.routed);
+  const dUp = D.some((f) => !f.routed);
+  let winner: 'attacker' | 'defender';
+  let decisive = true;
+  if (aUp && !dUp) winner = 'attacker';
+  else if (dUp && !aUp) winner = 'defender';
+  else {
+    decisive = false;
+    // After the last round, or if both sides break together, the side keeping the larger share of its men
+    // wins narrowly; an exact tie is settled by a fair draw.
+    const kept = (fs: Fighter[]) => {
+      let start = 0;
+      let now = 0;
+      for (const f of fs) {
+        start += f.start;
+        now += f.men;
+      }
+      return Math.trunc((now * 100000) / Math.max(1, start));
+    };
+    const relA = kept(A);
+    const relD = kept(D);
+    if (relA !== relD) winner = relA > relD ? 'attacker' : 'defender';
+    else {
+      let coin: number;
+      [coin, rng] = nextInt(rng, 2);
+      winner = coin === 0 ? 'attacker' : 'defender';
+    }
+    events.push({ kind: 'stalemate', side: winner, round: rounds });
+  }
+  if (missileKillsA > 0 && missileKillsA * 3 > strength[0]!.defender / 40)
+    events.push({ kind: 'volleys', side: 'attacker', round: 1 });
+  if (missileKillsD > 0 && missileKillsD * 3 > strength[0]!.attacker / 40)
+    events.push({ kind: 'volleys', side: 'defender', round: 1 });
+  if (winner === 'defender' && field.wallPct > 100)
+    events.push({ kind: 'wallsHeld', side: 'defender', round: rounds });
+  if (winner === 'defender' && field.riverCrossing)
+    events.push({ kind: 'riverHeld', side: 'defender', round: rounds });
+  const losers = winner === 'attacker' ? D : A;
+  const winners = winner === 'attacker' ? A : D;
+  if (decisive)
+    events.push({
+      kind: 'rout',
+      side: winner === 'attacker' ? 'defender' : 'attacker',
+      round: rounds,
+    });
+  // Pursuit: the winner's mounted survivors cut down routing enemies.
+  let pursuitKills = 0;
+  for (const f of winners)
+    if (!f.routed && f.mounted) pursuitKills += Math.trunc((f.men * rules.pursuitPct) / 100);
+  if (pursuitKills > 0 && decisive) {
+    events.push({ kind: 'pursuit', side: winner, round: rounds });
+    for (const f of losers) {
+      if (pursuitKills <= 0) break;
+      const k = Math.min(f.men, pursuitKills);
+      f.men -= k;
+      pursuitKills -= k;
+    }
+  }
+  return {
+    winner,
+    rounds,
+    attackerLosses: A.map((f) => f.start - f.men),
+    defenderLosses: D.map((f) => f.start - f.men),
+    attackerRouted: A.map((f) => f.routed),
+    defenderRouted: D.map((f) => f.routed),
+    strength,
+    events: dedupe(events),
+    decisive,
+    rng,
+  };
+}
+
+function dedupe(events: BattleEvent[]): BattleEvent[] {
+  const seen = new Set<string>();
+  return events.filter((e) => {
+    const k = `${e.kind}:${e.side}`;
+    if (seen.has(k)) return false;
+    seen.add(k);
+    return true;
+  });
+}
+
+export function makeResolver(rules: BattleRules): BattleResolver {
+  return { resolve: (a, d, f, rng) => resolveBattle(rules, a, d, f, rng) };
+}

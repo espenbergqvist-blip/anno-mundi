@@ -1,3 +1,4 @@
+import { useState } from 'react';
 import { t } from './i18n.ts';
 import styles from './ui.module.css';
 import type { SettlementEconomyView } from './views.ts';
@@ -8,6 +9,9 @@ export interface EconomyActions {
   onCancelBuild: (index: number) => void;
   onRecruit: (unit: string) => void;
   onCancelRecruit: (index: number) => void;
+  /** Phase 3: march the chosen garrison units out as a new army. */
+  onFormArmy?: ((units: number[]) => void) | undefined;
+  onSally?: (() => void) | undefined;
 }
 
 const pct = (bp: number) => (bp / 100).toFixed(bp % 100 === 0 ? 0 : 1);
@@ -214,9 +218,37 @@ export function BuildingsTab({
 }
 
 export function GarrisonTab({ e, actions }: { e: SettlementEconomyView; actions: EconomyActions }) {
+  const [unticked, setUnticked] = useState<ReadonlySet<number>>(new Set());
+  const ticked = e.garrison.map((_, i) => i).filter((i) => !unticked.has(i));
+  const toggle = (i: number) =>
+    setUnticked((u) => {
+      const n = new Set(u);
+      if (n.has(i)) n.delete(i);
+      else n.add(i);
+      return n;
+    });
   return (
     <div data-testid="tab-garrison">
       <NotMine e={e} />
+      {e.siege && (
+        <div className={styles.siegeBox} data-testid="siege-box">
+          <b>{t('garrison.siege', { by: e.siege.byName })}</b>
+          <br />
+          <small>
+            {t('garrison.siegeInfo', {
+              supplies: e.siege.suppliesLeft,
+              equipment: e.siege.equipment,
+            })}
+          </small>
+          {e.siege.canSally && actions.onSally && (
+            <p>
+              <button type="button" className={styles.smallButton} onClick={actions.onSally}>
+                {t('garrison.sally')}
+              </button>
+            </p>
+          )}
+        </div>
+      )}
       <h3 className={styles.sectionTitle}>{t('garrison.units')}</h3>
       {e.garrison.length === 0 ? (
         <p className={styles.note}>{t('garrison.empty')}</p>
@@ -224,11 +256,37 @@ export function GarrisonTab({ e, actions }: { e: SettlementEconomyView; actions:
         <ul className={styles.list}>
           {e.garrison.map((g, i) => (
             <li key={`${g.unit}${i}`}>
+              {e.isMine && actions.onFormArmy && (
+                <input
+                  type="checkbox"
+                  checked={!unticked.has(i)}
+                  onChange={() => toggle(i)}
+                  aria-label={g.name}
+                />
+              )}
               <span className={styles.grow}>{g.name}</span>
               <small>{t('garrison.men', { men: g.men })}</small>
             </li>
           ))}
         </ul>
+      )}
+      {e.isMine && actions.onFormArmy && e.garrison.length > 0 && (
+        <p>
+          <button
+            type="button"
+            className={styles.smallButton}
+            disabled={ticked.length === 0}
+            onClick={() => {
+              actions.onFormArmy?.(ticked);
+              setUnticked(new Set());
+            }}
+            data-testid="form-army"
+          >
+            {t('garrison.formArmy')}
+          </button>
+          <br />
+          <small className={styles.note}>{t('garrison.formHint')}</small>
+        </p>
       )}
       {e.recruitQueue.length > 0 && (
         <>

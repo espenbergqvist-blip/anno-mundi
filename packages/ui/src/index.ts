@@ -13,3 +13,4 @@ export {
 export type { EconomyActions } from './EconomyTabs.tsx';
 export { t } from './i18n.ts';
 export type * from './views.ts';
+export { ArmyPanel, BattleDialog, BattleReport, DiplomacyDialog } from './Military.tsx';
