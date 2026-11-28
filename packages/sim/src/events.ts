@@ -11,4 +11,8 @@ export type GameEvent =
   | { type: 'BuildingCompleted'; settlementId: string; owner: string; chain: string; level: number }
   | { type: 'TierUp'; settlementId: string; owner: string; tier: number }
   | { type: 'UnitRecruited'; settlementId: string; owner: string; unit: string }
-  | CombatEvent;
+  | CombatEvent
+  | { type: 'WarDeclared'; by: string; target: string }
+  | { type: 'PeaceMade'; a: string; b: string }
+  | { type: 'PeaceRefused'; by: string; target: string }
+  | { type: 'IndependentBand'; settlementId: string; armyId: string };

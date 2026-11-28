@@ -14,6 +14,9 @@ import {
   SettlementFileSchema,
   UnitFileSchema,
   armyRulesFrom,
+  battleRulesFrom,
+  siegeRulesFrom,
+  warRulesFrom,
   buildWorld,
   economyRulesFrom,
   type Faction,
@@ -126,5 +129,12 @@ export function buildGameWorld(map: WorldMap | null = null): World {
       Object.entries(mapMeta.settlements).map(([id, t]) => [id, [t.col, t.row] as const]),
     ),
     army: armyRulesFrom(balance),
+    battle: battleRulesFrom(balance),
+    siege: siegeRulesFrom(balance),
+    war: warRulesFrom(balance),
+    independent: {
+      spawnChanceBp: balanceNumber('independent.spawnChanceBp'),
+      maxPerRegion: balanceNumber('independent.maxPerRegion'),
+    },
   });
 }

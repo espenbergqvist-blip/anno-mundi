@@ -1,6 +1,7 @@
 import type { BuildingChain, Culture, Faction, Settlement, Unit } from '../data/schemas.ts';
 import type { BattleRules } from '../battle/resolver.ts';
 import type { SiegeRules } from '../military/combat.ts';
+import type { WarRules } from '../military/war.ts';
 
 /** Map layers the rules need (from the baked map). Index = row × cols + col. */
 export interface WorldMap {
@@ -64,6 +65,8 @@ export interface World {
   army: ArmyRules;
   battle: BattleRules;
   siege: SiegeRules;
+  war: WarRules;
+  independent: { spawnChanceBp: number; maxPerRegion: number };
 }
 
 export interface ArmyRules {
@@ -95,6 +98,8 @@ export interface WorldInput {
   army?: ArmyRules;
   battle?: BattleRules;
   siege?: SiegeRules;
+  war?: WarRules;
+  independent?: { spawnChanceBp: number; maxPerRegion: number };
 }
 
 /** Defaults matching balance.json, for worlds built without battle or siege rules (economy-only tests). */
@@ -230,5 +235,7 @@ export function buildWorld(input: WorldInput): World {
     army: input.army ?? DEFAULT_ARMY_RULES,
     battle: input.battle ?? DEFAULT_BATTLE_RULES,
     siege: input.siege ?? DEFAULT_SIEGE_RULES,
+    war: input.war ?? { peaceMinYears: 2, wearinessYears: 8, losingLossPct: 130 },
+    independent: input.independent ?? { spawnChanceBp: 300, maxPerRegion: 1 },
   };
 }

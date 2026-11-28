@@ -2,6 +2,7 @@ import type { Pacing } from './calendar.ts';
 import type { WinterSeverity } from './climate.ts';
 import type { FactionState, SettlementState } from './economy/state.ts';
 import type { ArmyState } from './military/state.ts';
+import type { WarRecord } from './military/war.ts';
 import type { RngState } from './rng.ts';
 
 export type { FactionState, SettlementState } from './economy/state.ts';
@@ -41,6 +42,8 @@ export interface GameState {
   armies: Record<string, ArmyState>;
   /** Pairs at war, as "a|b" with a < b, sorted. */
   wars: string[];
+  /** Per war: when it began and what each side has lost. */
+  warInfo: Record<string, WarRecord>;
   /** Sacks remembered by the victims' culture group until a year (brief §5.9; used by diplomacy in Phase 5). */
   sackMemory: { culture: string; by: string; untilYear: number }[];
 }

@@ -115,6 +115,16 @@ export const GameStateSchema = z
         .strict(),
     ),
     wars: z.array(z.string().regex(/^[a-z0-9_]+\|[a-z0-9_]+$/)),
+    warInfo: z.record(
+      z.string(),
+      z
+        .object({
+          sinceTurn: z.number().int().min(0),
+          lost: z.record(z.string(), z.number().int().min(0)),
+          settlementsLost: z.record(z.string(), z.number().int().min(0)),
+        })
+        .strict(),
+    ),
     sackMemory: z.array(
       z.object({ culture: z.string(), by: z.string(), untilYear: z.number().int() }).strict(),
     ),
@@ -238,6 +248,7 @@ export const MIGRATIONS: Readonly<
       },
       armies: (state['armies'] as Json | undefined) ?? {},
       wars: (state['wars'] as string[] | undefined) ?? [],
+      warInfo: (state['warInfo'] as Json | undefined) ?? {},
       sackMemory: (state['sackMemory'] as unknown[] | undefined) ?? [],
       settlements: (() => {
         const old = state['settlements'] as Record<string, Json>;

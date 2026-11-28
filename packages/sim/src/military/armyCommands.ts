@@ -1,7 +1,8 @@
 import { z } from 'zod';
 import type { World } from '../economy/world.ts';
 import type { GameState } from '../state.ts';
-import { compareIds, sortedIds } from '../util/sortedIds.ts';
+import { sortedIds } from '../util/sortedIds.ts';
+import { startWar } from './war.ts';
 import {
   IMPASSABLE,
   crossesRiver,
@@ -263,10 +264,7 @@ export function moveArmy(
 export function applyArmyCommand(world: World, state: GameState, cmd: ArmyCommand): GameState {
   switch (cmd.type) {
     case 'DeclareWar':
-      return {
-        ...state,
-        wars: [...state.wars, warKey(cmd.factionId, cmd.target)].sort(compareIds),
-      };
+      return startWar(state, cmd.factionId, cmd.target);
     case 'FormArmy': {
       const st = state.settlements[cmd.settlementId]!;
       const tile = world.settlementTile[cmd.settlementId]!;

@@ -8,6 +8,8 @@ import {
   validateCommand,
 } from './commands.ts';
 import { applyCombatCommand, resolveSieges } from './military/combat.ts';
+import { acceptsPeace, endWar, recordWar } from './military/war.ts';
+import { basicInfantry } from './newGame.ts';
 import {
   garrisonUpkeepYear,
   grownPopulation,
@@ -61,9 +63,24 @@ export function applyCommands(
       continue;
     }
     if (cmd.type === 'EndTurn') ended.add(cmd.playerId);
-    else if (isCombatCommand(cmd)) {
+    else if (cmd.type === 'ProposePeace') {
+      if (acceptsPeace(world.war, s, cmd.target, cmd.factionId)) {
+        s = endWar(s, cmd.factionId, cmd.target);
+        events.push({ type: 'PeaceMade', a: cmd.factionId, b: cmd.target });
+      } else events.push({ type: 'PeaceRefused', by: cmd.target, target: cmd.factionId });
+    } else if (cmd.type === 'DeclareWar') {
+      s = applyCommand(world, s, cmd);
+      events.push({ type: 'WarDeclared', by: cmd.factionId, target: cmd.target });
+    } else if (isCombatCommand(cmd)) {
       const r = applyCombatCommand(world, world.siege, s, cmd);
       s = r.state;
+      for (const e of r.events) {
+        if (e.type === 'Battle') {
+          const lostA = e.attackerUnits.reduce((t, u) => t + u.lost, 0);
+          const lostD = e.defenderUnits.reduce((t, u) => t + u.lost, 0);
+          s = recordWar(s, e.attacker, e.defender, lostA, lostD, null);
+        } else if (e.type === 'SettlementCaptured') s = recordWar(s, e.to, e.from, 0, 0, e.from);
+      }
       events.push(...r.events);
     } else s = applyCommand(world, s, cmd);
   }
@@ -351,6 +368,64 @@ export function resolveTurn(world: World, state: GameState, rngIn: RngState): Tu
     for (const sid of sortedIds(sieged.state.settlements))
       settlements[sid] = sieged.state.settlements[sid]!;
     events.push(...sieged.events);
+  }
+  // Independent bands appear near restless settlements (brief §5.5), at most one per region.
+  if (world.map && world.independent.spawnChanceBp > 0) {
+    const map = world.map;
+    const riotBelow = r.orderThresholdsBp[1] ?? 6000;
+    let nextId = state.meta.nextArmyId;
+    for (const id of ids) {
+      const st = settlements[id]!;
+      const tile = world.settlementTile[id];
+      if (st.owner === 'independent' || st.order >= riotBelow || tile === undefined) continue;
+      const region = map.region[tile] ?? 0;
+      const present = sortedIds(armies).filter(
+        (aid) =>
+          armies[aid]!.owner === 'independent' && (map.region[armies[aid]!.tile] ?? 0) === region,
+      ).length;
+      if (present >= world.independent.maxPerRegion) continue;
+      const [spawn, rNext] = rollBp(rng, world.independent.spawnChanceBp);
+      rng = rNext;
+      if (!spawn) continue;
+      const unit =
+        basicInfantry(world, world.settlements[id]?.culture ?? '') ?? sortedIds(world.units)[0];
+      if (!unit) continue;
+      const taken = new Set(sortedIds(armies).map((aid) => armies[aid]!.tile));
+      const c = tile % map.cols;
+      const row = Math.floor(tile / map.cols);
+      let spot: number | null = null;
+      for (let dr = -1; dr <= 1 && spot === null; dr++) {
+        for (let dc = -1; dc <= 1 && spot === null; dc++) {
+          if ((dr === 0 && dc === 0) || row + dr < 0 || row + dr >= map.rows) continue;
+          const t = (row + dr) * map.cols + ((((c + dc) % map.cols) + map.cols) % map.cols);
+          const key = map.terrainKeys[map.terrain[t]!] ?? '';
+          if (
+            taken.has(t) ||
+            ['deep_ocean', 'shallow_sea', 'coastal_water', 'lake', 'high_mountains'].includes(key)
+          )
+            continue;
+          if (sortedIds(world.settlementTile).some((sid) => world.settlementTile[sid] === t))
+            continue;
+          spot = t;
+        }
+      }
+      if (spot === null) continue;
+      const armyId = `army_${nextId++}`;
+      const men = world.units[unit]!.men;
+      armies[armyId] = {
+        id: armyId,
+        owner: 'independent',
+        tile: spot,
+        units: [
+          { unit, men, exp: 0 },
+          { unit, men, exp: 0 },
+        ],
+        captain: { command: 1 },
+        movement: 0,
+      };
+      events.push({ type: 'IndependentBand', settlementId: id, armyId });
+    }
+    state = { ...state, meta: { ...state.meta, nextArmyId: nextId } };
   }
   // Conquest unrest fades.
   for (const id of ids) {

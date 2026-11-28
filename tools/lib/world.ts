@@ -7,6 +7,9 @@ import {
   MAP_ROWS,
   NO_SNOW,
   armyRulesFrom,
+  battleRulesFrom,
+  siegeRulesFrom,
+  warRulesFrom,
   buildWorld,
   economyRulesFrom,
   snowTier,
@@ -63,6 +66,13 @@ export function loadWorld(scenarioId = 'regional_slice'): { world: World; data: 
     map,
     settlementTiles,
     army: armyRulesFrom(data.balance),
+    battle: battleRulesFrom(data.balance),
+    siege: siegeRulesFrom(data.balance),
+    war: warRulesFrom(data.balance),
+    independent: {
+      spawnChanceBp: data.balance['independent.spawnChanceBp']!.value as number,
+      maxPerRegion: data.balance['independent.maxPerRegion']!.value as number,
+    },
   });
   return { world, data };
 }

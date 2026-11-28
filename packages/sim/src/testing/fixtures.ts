@@ -9,6 +9,9 @@ import {
   type Culture,
 } from '../data/schemas.ts';
 import { armyRulesFrom, economyRulesFrom } from '../economy/rules.ts';
+import { battleRulesFrom } from '../battle/resolver.ts';
+import { siegeRulesFrom } from '../military/combat.ts';
+import { warRulesFrom } from '../military/war.ts';
 import {
   FLAG,
   MAP_COLS,
@@ -263,6 +266,10 @@ export function testWorld(): World {
       dd: [130, SETTLEMENT_ROW],
     },
     army: armyRulesFrom(balance),
+    battle: battleRulesFrom(balance),
+    siege: siegeRulesFrom(balance),
+    war: warRulesFrom(balance),
+    independent: { spawnChanceBp: 0, maxPerRegion: 1 },
   });
 }
 

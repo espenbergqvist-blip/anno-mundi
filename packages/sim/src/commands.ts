@@ -12,6 +12,7 @@ import {
   validateCombatCommand,
   type CombatCommand,
 } from './military/combat.ts';
+import { ProposePeaceSchema, type ProposePeace } from './military/war.ts';
 import type { GameState } from './state.ts';
 
 const Id = z.string().min(1);
@@ -57,6 +58,7 @@ export const CommandSchema = z.discriminatedUnion('type', [
   CancelRecruitSchema,
   ...ARMY_COMMAND_SCHEMAS,
   ...COMBAT_COMMAND_SCHEMAS,
+  ProposePeaceSchema,
 ]);
 export type Command = z.infer<typeof CommandSchema>;
 
@@ -69,10 +71,21 @@ export function validateCommand(world: World, state: GameState, cmd: Command): s
   }
   if (isArmyCommand(cmd)) return validateArmyCommand(world, state, cmd);
   if (isCombatCommand(cmd)) return validateCombatCommand(world, state, cmd);
+  if (cmd.type === 'ProposePeace') {
+    if (!state.factions[cmd.factionId] || !state.factions[cmd.target]) return 'unknown faction';
+    const key =
+      cmd.factionId < cmd.target
+        ? `${cmd.factionId}|${cmd.target}`
+        : `${cmd.target}|${cmd.factionId}`;
+    return state.wars.includes(key) ? null : 'not at war';
+  }
   return validateEconomyCommand(world, state, cmd as EconomyCommand);
 }
 
-type EconomyCommand = Exclude<Command, ArmyCommand | CombatCommand | { type: 'EndTurn' }>;
+type EconomyCommand = Exclude<
+  Command,
+  ArmyCommand | CombatCommand | ProposePeace | { type: 'EndTurn' }
+>;
 
 const COMBAT_TYPES: ReadonlySet<string> = new Set(['AttackArmy', 'AttackSettlement', 'Sally']);
 export function isCombatCommand(cmd: Command): cmd is CombatCommand {
@@ -127,7 +140,7 @@ function validateEconomyCommand(
 export function applyCommand(
   world: World,
   state: GameState,
-  cmd: Exclude<Command, { type: 'EndTurn' } | CombatCommand>,
+  cmd: Exclude<Command, { type: 'EndTurn' } | CombatCommand | ProposePeace>,
 ): GameState {
   if (isArmyCommand(cmd)) return applyArmyCommand(world, state, cmd);
   return applyEconomyCommand(world, state, cmd as EconomyCommand);
