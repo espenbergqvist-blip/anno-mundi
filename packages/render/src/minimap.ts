@@ -18,6 +18,7 @@ export function drawMinimapBase(map: MapInput): HTMLCanvasElement {
 export function drawMinimapView(
   canvas: HTMLCanvasElement,
   base: HTMLCanvasElement,
+  snow: HTMLCanvasElement | null,
   cam: Camera,
   world: WorldSize,
 ): void {
@@ -27,6 +28,7 @@ export function drawMinimapView(
   const sy = canvas.height / world.rows;
   ctx.imageSmoothingEnabled = true;
   ctx.drawImage(base, 0, 0, canvas.width, canvas.height);
+  if (snow) ctx.drawImage(snow, 0, 0, canvas.width, canvas.height);
   const left = ((viewLeft(cam) % world.cols) + world.cols) % world.cols;
   const w = Math.min(world.cols, cam.screenW / cam.ppt);
   const h = cam.screenH / cam.ppt;

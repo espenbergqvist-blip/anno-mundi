@@ -10,13 +10,14 @@ import {
 } from '@anno/sim';
 
 /** Update only with an explanation in the commit message. */
-const GOLDEN_HASH_SEED1_100_TURNS = 'ef1e3180c398a8f2';
+const GOLDEN_HASH_SEED1_100_TURNS = 'd9cc67bf07243c38';
 
 function start(seed: number): GameState {
   return newGame({
     seed,
-    pacing: 1,
+    pacing: 2,
     startYear: 1000,
+    winterSeverityBp: [2000, 4500, 2500, 1000],
     players: [{ id: 'p1', factionId: null }],
     owners: [
       { id: 'constantinople', owner: 'byzantium' },
@@ -43,7 +44,7 @@ function run(
 }
 
 describe('determinism', () => {
-  it('golden run: seed 1, 100 turns', () => {
+  it('golden run: seed 1, 100 turns (2 per year)', () => {
     expect(hashState(run(1, 100).final)).toBe(GOLDEN_HASH_SEED1_100_TURNS);
   });
 

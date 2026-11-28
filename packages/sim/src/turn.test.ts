@@ -8,6 +8,7 @@ const base = () =>
     seed: 1,
     pacing: 2,
     startYear: 1000,
+    winterSeverityBp: [2000, 4500, 2500, 1000],
     players: [{ id: 'p1', factionId: null }],
     owners: [
       { id: 'venice', owner: 'venice' },
@@ -22,7 +23,13 @@ describe('processTurn', () => {
     const r = processTurn(s, [{ type: 'EndTurn', playerId: 'p1' }], s.rng);
     expect(JSON.stringify(s)).toBe(frozen);
     expect(r.state.meta.turn).toBe(1);
-    expect(r.events).toEqual([{ type: 'TurnStarted', turn: 1, year: 1000, season: 'winter' }]);
+    expect(r.events).toMatchObject([
+      { type: 'TurnStarted', turn: 1, year: 1000, season: 'winter' },
+    ]);
+    expect(r.state.meta.winterSeverity).toBe(
+      (r.events[0] as { winterSeverity: number }).winterSeverity,
+    );
+    expect(r.rng).not.toEqual(s.rng);
   });
 
   it('waits until all players have ended the turn (hot-seat ready)', () => {

@@ -1,4 +1,5 @@
 export * from './calendar.ts';
+export * from './climate.ts';
 export * from './commands.ts';
 export * from './events.ts';
 export * from './hash.ts';

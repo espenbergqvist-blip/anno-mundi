@@ -14,8 +14,10 @@ export const GameStateSchema = z
         pacing: z.union([z.literal(1), z.literal(2)]),
         startYear: z.number().int(),
         turn: z.number().int().min(0),
+        winterSeverity: z.union([z.literal(0), z.literal(1), z.literal(2), z.literal(3)]),
       })
       .strict(),
+    rules: z.object({ winterSeverityBp: z.array(z.number().int().min(0)).length(4) }).strict(),
     rng: z.tuple([U32, U32, U32, U32]),
     players: z
       .array(z.object({ id: z.string().min(1), factionId: z.string().nullable() }).strict())
@@ -69,16 +71,32 @@ export function makeSave(
   };
 }
 
+/** Default rules given to saves made before rules were stored in the state. */
+export const V1_DEFAULT_WINTER_WEIGHTS_BP = [2000, 4500, 2500, 1000];
+
+type Json = Record<string, unknown>;
+
 /**
- * Migrations: MIGRATIONS[n] turns a version-n save into version n+1.
- * Version 1 is the first format, so the table is empty.
+ * Migrations: MIGRATIONS[n] turns a version-n save into version n+1 and
+ * recomputes stateHash, because the state changes.
  */
-export const MIGRATIONS: Readonly<
-  Record<number, (save: Record<string, unknown>) => Record<string, unknown>>
-> = {};
+export const MIGRATIONS: Readonly<Record<number, (save: Json) => Json>> = {
+  /** v1 → v2: adds meta.winterSeverity (a normal winter) and rules.winterSeverityBp. */
+  1: (save) => {
+    const state = save['state'] as Json;
+    const meta = state['meta'] as Json;
+    const migrated: Json = {
+      ...state,
+      meta: { ...meta, saveVersion: 2, winterSeverity: 1 },
+      rules: { winterSeverityBp: [...V1_DEFAULT_WINTER_WEIGHTS_BP] },
+    };
+    return { ...save, saveVersion: 2, state: migrated, stateHash: hashState(migrated) };
+  },
+};
 
 export type LoadResult =
-  { ok: true; save: SaveFile; hashMatches: true } | { ok: false; reason: string };
+  | { ok: true; save: SaveFile; hashMatches: true; migratedFrom: number | null }
+  | { ok: false; reason: string };
 
 /** Validates, migrates and hash-checks a parsed save. Never throws. */
 export function readSave(raw: unknown): LoadResult {
@@ -88,6 +106,12 @@ export function readSave(raw: unknown): LoadResult {
     const declared = obj['saveVersion'];
     if (typeof declared !== 'number') return { ok: false, reason: 'missing saveVersion' };
     let version: number = declared;
+    if (version < SAVE_VERSION) {
+      // Check the old save's own fingerprint before migrating, so damage is never hidden by a migration.
+      const oldHash = typeof obj['stateHash'] === 'string' ? obj['stateHash'] : '';
+      if (hashState(obj['state']) !== oldHash)
+        return { ok: false, reason: 'state hash mismatch in the original save' };
+    }
     if (version > SAVE_VERSION) {
       return { ok: false, reason: `save is from a newer game version (format ${version})` };
     }
@@ -113,6 +137,7 @@ export function readSave(raw: unknown): LoadResult {
     return {
       ok: true,
       hashMatches: true,
+      migratedFrom: declared < SAVE_VERSION ? declared : null,
       save: { ...parsed.data, state: state.data as GameState },
     };
   } catch (e) {

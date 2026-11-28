@@ -144,3 +144,21 @@ test('panning across the 180° seam at every zoom level raises no errors', async
   expect(cx).toBeLessThan(720);
   expect(errors).toEqual([]);
 });
+
+test('a new game uses 6-month turns; T ends the turn, Enter does not, and a season banner appears', async ({
+  page,
+}) => {
+  const errors = collectErrors(page);
+  await ready(page);
+  await expect(page.getByTestId('turn')).toHaveText('Turn 0 · 2 turns per year');
+  await expect(page.getByTestId('date')).toHaveText('Summer 1000 CE');
+  await page.locator('canvas[aria-label="World map"]').focus();
+  await page.keyboard.press('Enter');
+  await page.waitForTimeout(400);
+  await expect(page.getByTestId('turn')).toHaveText('Turn 0 · 2 turns per year');
+  await page.keyboard.press('t');
+  await expect(page.getByTestId('date')).toHaveText('Winter 1000 CE');
+  await expect(page.getByTestId('turn-banner')).toContainText('Winter 1000 CE');
+  await expect(page.getByTestId('turn-banner')).toBeHidden({ timeout: 6000 });
+  expect(errors).toEqual([]);
+});

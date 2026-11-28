@@ -1,5 +1,5 @@
 import { gunzipSync } from 'fflate';
-import { decodeMap, FLAG, MAP_COLS, MAP_ROWS } from '@anno/sim';
+import { decodeMap, FLAG, isNorthernRow, MAP_COLS, MAP_ROWS, NO_SNOW, snowTier } from '@anno/sim';
 import type { MapInput } from '@anno/render';
 import tilesUrl from '../../../data/map/tiles.bin.gz?url';
 import { balanceNumber, mapMeta } from './staticData.ts';
@@ -11,6 +11,15 @@ export async function loadMap(): Promise<MapInput> {
   // Some servers decompress .gz transparently; only gunzip when the gzip magic number is present.
   if (bytes[0] === 0x1f && bytes[1] === 0x8b) bytes = gunzipSync(bytes);
   const layers = decodeMap(bytes);
+  const tiers = new Uint8Array(MAP_COLS * MAP_ROWS);
+  for (let row = 0; row < MAP_ROWS; row++) {
+    for (let col = 0; col < MAP_COLS; col++) {
+      const i = row * MAP_COLS + col;
+      tiers[i] = snowTier(layers.climate[i]!, mapMeta.terrain[layers.terrain[i]!] ?? '', row);
+    }
+  }
+  let equatorRow = 0;
+  while (isNorthernRow(equatorRow)) equatorRow++;
   return {
     cols: MAP_COLS,
     rows: MAP_ROWS,
@@ -20,5 +29,8 @@ export async function loadMap(): Promise<MapInput> {
     terrainKeys: mapMeta.terrain,
     openOceanTens: Math.ceil(balanceNumber('map.openOceanKm') / 10),
     flagBits: { riverEast: FLAG.riverEast, riverSouth: FLAG.riverSouth, coastal: FLAG.coastal },
+    snowTier: tiers,
+    noSnow: NO_SNOW,
+    equatorRow,
   };
 }

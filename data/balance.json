@@ -1,5 +1,9 @@
 {
   "calendar.startYear": { "value": 1000, "why": "Campaign starts in 1000 CE (brief §1–2)." },
+  "climate.winterSeverityBp": {
+    "value": [2000, 4500, 2500, 1000],
+    "why": "Chance in basis points of a mild, normal, cold or harsh winter each half-year. Cold or harsh (35%) brings snow to Britain, northern France and northern Japan; harsh (10%) reaches about 35° latitude. Owner request, 28 Nov 2026."
+  },
   "calendar.endYear": { "value": 1500, "why": "Campaign ends in 1500 CE (brief §1–2)." },
   "map.landCoveragePct": {
     "value": 35,

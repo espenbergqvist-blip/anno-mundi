@@ -1,0 +1,52 @@
+{
+  "saveVersion": 1,
+  "gameVersion": "phase1-fixture",
+  "createdAtTurn": 3,
+  "seed": 5,
+  "pacing": 1,
+  "stateHash": "7af84ff2308ca0a9",
+  "state": {
+    "meta": {
+      "saveVersion": 1,
+      "seed": 5,
+      "pacing": 1,
+      "startYear": 1000,
+      "turn": 3
+    },
+    "rng": [1478832577, 3186062026, 3537421946, 387527240],
+    "players": [
+      {
+        "id": "p1",
+        "factionId": null
+      }
+    ],
+    "settlements": {
+      "cairo": {
+        "owner": "fatimids"
+      },
+      "venice": {
+        "owner": "venice"
+      }
+    }
+  },
+  "recentLog": [
+    [
+      {
+        "type": "EndTurn",
+        "playerId": "p1"
+      }
+    ],
+    [
+      {
+        "type": "EndTurn",
+        "playerId": "p1"
+      }
+    ],
+    [
+      {
+        "type": "EndTurn",
+        "playerId": "p1"
+      }
+    ]
+  ]
+}

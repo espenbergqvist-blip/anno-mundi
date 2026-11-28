@@ -21,6 +21,7 @@ export interface WorkerGameView {
   pacing: Pacing;
   seed: number;
   stateHash: string;
+  winterSeverity: number;
   owners: Record<string, string>;
 }
 
@@ -39,6 +40,7 @@ function view(): WorkerGameView {
     pacing: state.meta.pacing,
     seed: state.meta.seed,
     stateHash: hashState(state),
+    winterSeverity: state.meta.winterSeverity,
     owners,
   };
 }
@@ -48,9 +50,17 @@ const api = {
     seed: number,
     pacing: Pacing,
     startYear: number,
+    winterSeverityBp: number[],
     owners: { id: string; owner: string }[],
   ): WorkerGameView {
-    state = newGame({ seed, pacing, startYear, owners, players: [{ id: 'p1', factionId: null }] });
+    state = newGame({
+      seed,
+      pacing,
+      startYear,
+      winterSeverityBp,
+      owners,
+      players: [{ id: 'p1', factionId: null }],
+    });
     log = [];
     return view();
   },
@@ -73,7 +83,9 @@ const api = {
   },
   load(
     bytes: Uint8Array,
-  ): { ok: true; view: WorkerGameView; savedHash: string } | { ok: false; reason: string } {
+  ):
+    | { ok: true; view: WorkerGameView; savedHash: string; migratedFrom: number | null }
+    | { ok: false; reason: string } {
     let raw: unknown;
     try {
       raw = JSON.parse(strFromU8(gunzipSync(bytes)));
@@ -84,7 +96,7 @@ const api = {
     if (!r.ok) return r;
     state = r.save.state;
     log = r.save.recentLog;
-    return { ok: true, view: view(), savedHash: r.save.stateHash };
+    return { ok: true, view: view(), savedHash: r.save.stateHash, migratedFrom: r.migratedFrom };
   },
 };
 

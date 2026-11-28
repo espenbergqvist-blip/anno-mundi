@@ -20,6 +20,7 @@ import {
   SettlementPanel,
   StatusLine,
   TopBar,
+  TurnBanner,
   t,
   type GameView,
   type SaveSlotView,
@@ -27,7 +28,15 @@ import {
   type StatsView,
 } from '@anno/ui';
 import { deleteSave, getSave, listSaves, putSave } from './saves.ts';
-import { balanceNumber, factionById, mapMeta, settlementById, settlements } from './staticData.ts';
+import { snowLevels } from '@anno/sim';
+import {
+  balanceArray,
+  balanceNumber,
+  factionById,
+  mapMeta,
+  settlementById,
+  settlements,
+} from './staticData.ts';
 import type { WorkerApi, WorkerGameView } from './worker.ts';
 
 const PLAYER_ID = 'p1';
@@ -55,6 +64,14 @@ function settlementView(id: string, owners: Record<string, string>): SettlementV
   };
 }
 
+function turnBanner(v: WorkerGameView): { title: string; subtitle: string } {
+  const title = v.season
+    ? `${t(`top.season.${v.season}`)} ${t('top.year', { year: v.year })}`
+    : t('top.year', { year: v.year });
+  const subtitle = v.season ? t(`banner.${v.season}.${v.winterSeverity}`) : t('banner.year');
+  return { title, subtitle };
+}
+
 function randomSeed(): number {
   return Math.floor(Math.random() * 1_000_000_000);
 }
@@ -68,9 +85,14 @@ export function App({ map, worker }: { map: MapInput; worker: Comlink.Remote<Wor
   const [slots, setSlots] = useState<SaveSlotView[]>([]);
   const [status, setStatus] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
+  const [mapReady, setMapReady] = useState(false);
   const [debug, setDebug] = useState(false);
   const [stats, setStats] = useState<StatsView>({ avgFps: 0, worstFrameMs: 0, ppt: 0 });
   const statusTimer = useRef<number | undefined>(undefined);
+  const [banner, setBanner] = useState<{ id: number; title: string; subtitle: string } | null>(
+    null,
+  );
+  const clearBanner = useCallback(() => setBanner(null), []);
 
   const flash = useCallback((msg: string) => {
     setStatus(msg);
@@ -81,7 +103,15 @@ export function App({ map, worker }: { map: MapInput; worker: Comlink.Remote<Wor
   const startGame = useCallback(
     async (seed: number, pacing: 1 | 2) => {
       const owners = settlements.map((s) => ({ id: s.id, owner: s.owner1000 }));
-      setGame(await worker.newGame(seed, pacing, balanceNumber('calendar.startYear'), owners));
+      setGame(
+        await worker.newGame(
+          seed,
+          pacing,
+          balanceNumber('calendar.startYear'),
+          balanceArray('climate.winterSeverityBp'),
+          owners,
+        ),
+      );
       setSelected(null);
       flash(t('status.newGame', { seed }));
     },
@@ -107,6 +137,7 @@ export function App({ map, worker }: { map: MapInput; worker: Comlink.Remote<Wor
       }
       view = v;
       viewRef.current = v;
+      setMapReady(true);
       v.setMarkers(
         settlements.map((s) => {
           const tile = mapMeta.settlements[s.id]!;
@@ -141,9 +172,14 @@ export function App({ map, worker }: { map: MapInput; worker: Comlink.Remote<Wor
     viewRef.current?.setSelected(selected);
   }, [selected]);
 
+  // Snow follows the season: the hemisphere in winter shows this turn's severity.
+  useEffect(() => {
+    if (game) viewRef.current?.setSnow(snowLevels(game.season, game.winterSeverity));
+  }, [game, mapReady]);
+
   // First game on page load.
   useEffect(() => {
-    void startGame(randomSeed(), 1);
+    void startGame(randomSeed(), 2);
   }, [startGame]);
 
   const endTurn = useCallback(async () => {
@@ -152,6 +188,7 @@ export function App({ map, worker }: { map: MapInput; worker: Comlink.Remote<Wor
     try {
       const r = await worker.endTurn(PLAYER_ID);
       setGame(r.view);
+      setBanner({ id: r.view.turn, ...turnBanner(r.view) });
       const bytes = await worker.save(__GAME_VERSION__);
       await putSave({
         slot: AUTOSAVE,
@@ -206,7 +243,13 @@ export function App({ map, worker }: { map: MapInput; worker: Comlink.Remote<Wor
       }
       setGame(r.view);
       setSelected(null);
-      flash(t('status.loaded', { slot, hash: r.view.stateHash }));
+      flash(
+        t(r.migratedFrom ? 'status.loadedMigrated' : 'status.loaded', {
+          slot,
+          hash: r.view.stateHash,
+          from: r.migratedFrom ?? 0,
+        }),
+      );
     },
     [worker, flash],
   );
@@ -223,7 +266,13 @@ export function App({ map, worker }: { map: MapInput; worker: Comlink.Remote<Wor
       if (e.key === 'F3' || e.key === '`') {
         e.preventDefault();
         setDebug((d) => !d);
-      } else if (e.key === 'Enter' && !(document.activeElement instanceof HTMLButtonElement)) {
+      } else if (
+        (e.key === 't' || e.key === 'T') &&
+        !e.metaKey &&
+        !e.ctrlKey &&
+        !e.altKey &&
+        !(document.activeElement instanceof HTMLInputElement)
+      ) {
         void endTurn();
       } else if (e.key === 'Escape') {
         setSelected(null);
@@ -270,6 +319,14 @@ export function App({ map, worker }: { map: MapInput; worker: Comlink.Remote<Wor
       <MinimapCanvas canvasRef={(c) => viewRef.current?.attachMinimap(c)} />
       <HelpLine />
       <StatusLine message={status} />
+      {banner && (
+        <TurnBanner
+          key={banner.id}
+          title={banner.title}
+          subtitle={banner.subtitle}
+          onDone={clearBanner}
+        />
+      )}
       {debug && gameView && <DebugOverlay game={gameView} stats={stats} />}
       {dialog === 'save' && gameView && (
         <SaveDialog

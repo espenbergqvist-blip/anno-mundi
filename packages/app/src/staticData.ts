@@ -38,3 +38,9 @@ export function balanceNumber(key: string): number {
   if (typeof v !== 'number') throw new Error(`balance.json is missing ${key}`);
   return v;
 }
+
+export function balanceArray(key: string): number[] {
+  const v = balance[key]?.value;
+  if (!Array.isArray(v)) throw new Error(`balance.json is missing list ${key}`);
+  return v;
+}

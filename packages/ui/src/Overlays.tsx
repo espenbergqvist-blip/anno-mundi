@@ -1,3 +1,4 @@
+import { useEffect } from 'react';
 import { t } from './i18n.ts';
 import styles from './ui.module.css';
 import type { GameView, StatsView } from './views.ts';
@@ -36,5 +37,27 @@ export function MinimapCanvas({ canvasRef }: { canvasRef: (c: HTMLCanvasElement 
       className={styles.minimap}
       aria-label="Minimap"
     />
+  );
+}
+
+/** Big season banner shown for a moment after each turn. */
+export function TurnBanner({
+  title,
+  subtitle,
+  onDone,
+}: {
+  title: string;
+  subtitle: string;
+  onDone: () => void;
+}) {
+  useEffect(() => {
+    const id = window.setTimeout(onDone, 3200);
+    return () => window.clearTimeout(id);
+  }, [onDone]);
+  return (
+    <div className={styles.banner} role="status" aria-live="polite" data-testid="turn-banner">
+      <div className={styles.bannerTitle}>{title}</div>
+      <div className={styles.bannerSubtitle}>{subtitle}</div>
+    </div>
   );
 }

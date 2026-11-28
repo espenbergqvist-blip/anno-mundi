@@ -11,6 +11,7 @@ import { gzipSync, unzipSync } from 'fflate';
 import { fromArrayBuffer, fromFile } from 'geotiff';
 import {
   FLAG,
+  KOPPEN_CODES,
   MAP_COLS,
   MAP_ROWS,
   MAP_TILES,
@@ -121,39 +122,7 @@ function forNeighbours(i: number, fn: (j: number) => void): void {
 }
 
 // Köppen-Geiger class (1..30) → base terrain for flat, temperate-relief land.
-const KOPPEN_CODES = [
-  '',
-  'Af',
-  'Am',
-  'Aw',
-  'BWh',
-  'BWk',
-  'BSh',
-  'BSk',
-  'Csa',
-  'Csb',
-  'Csc',
-  'Cwa',
-  'Cwb',
-  'Cwc',
-  'Cfa',
-  'Cfb',
-  'Cfc',
-  'Dsa',
-  'Dsb',
-  'Dsc',
-  'Dsd',
-  'Dwa',
-  'Dwb',
-  'Dwc',
-  'Dwd',
-  'Dfa',
-  'Dfb',
-  'Dfc',
-  'Dfd',
-  'ET',
-  'EF',
-];
+
 function climateTerrain(k: number): TerrainKey {
   const code = KOPPEN_CODES[k] ?? '';
   if (code === 'Af' || code === 'Am') return 'jungle';
@@ -448,7 +417,7 @@ async function main(): Promise<void> {
     tileDeg: 0.5,
     layers: ['terrain:u8', 'climate:u8', 'flags:u8', 'distLand:u8 (tens of km)', 'region:u16le'],
     terrain: [...TERRAIN_KEYS],
-    climate: KOPPEN_CODES.map((c) => c || 'none'),
+    climate: KOPPEN_CODES.map((c) => (c === '' ? 'none' : c)),
     flags: { ...FLAG },
     rowWidthPct: rowWidthTable(B('map.rowWidthFloorPct')),
     settlements: settlementsMeta,

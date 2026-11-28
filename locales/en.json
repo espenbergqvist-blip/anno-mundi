@@ -7,7 +7,7 @@
   "top.season.winter": "Winter",
   "top.turn": "Turn {turn}",
   "top.endTurn": "End turn",
-  "top.endTurnHint": "Advance to the next turn (Enter)",
+  "top.endTurnHint": "Advance to the next turn (T)",
   "top.save": "Save",
   "top.load": "Load",
   "top.newGame": "New game",
@@ -91,5 +91,15 @@
   "debug.hash": "State hash {hash}",
   "debug.seed": "Seed {seed}",
   "debug.zoom": "{ppt} px per tile",
-  "help.controls": "Drag or WASD to pan · wheel or +/− to zoom · click a city · Enter ends the turn"
+  "help.controls": "Drag or WASD to pan · wheel or +/− to zoom · click a city · T ends the turn",
+  "status.loadedMigrated": "Loaded “{slot}” (upgraded from an older save format {from}). State hash: {hash}.",
+  "banner.winter.0": "A mild winter. Snow keeps to the far north.",
+  "banner.winter.1": "Winter settles over the northern lands.",
+  "banner.winter.2": "A cold winter. Snow falls on Britain, Francia and the islands of Japan.",
+  "banner.winter.3": "A harsh winter grips the north, with snow far to the south of its usual reach.",
+  "banner.summer.0": "Summer in the north. A mild winter in the southern lands.",
+  "banner.summer.1": "Summer in the north. Winter in the southern lands.",
+  "banner.summer.2": "Summer in the north. A cold winter in the southern lands.",
+  "banner.summer.3": "Summer in the north. A harsh winter in the southern lands.",
+  "banner.year": "A new year begins."
 }

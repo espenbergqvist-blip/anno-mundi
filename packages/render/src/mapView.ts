@@ -22,6 +22,13 @@ import {
 } from './camera.ts';
 import { paintChunk } from './chunkPainter.ts';
 import { drawMinimapBase, drawMinimapView, minimapToTile } from './minimap.ts';
+import {
+  NO_SNOW_LEVELS,
+  paintSnowChunk,
+  paintSnowWorld,
+  snowKey,
+  type SnowLevels,
+} from './snow.ts';
 import type { FrameStats, MapInput, Marker } from './types.ts';
 
 export interface MapViewOptions {
@@ -38,6 +45,8 @@ export interface MapView {
   setSelected(id: string | null): void;
   centerOn(col: number, row: number, ppt?: number): void;
   attachMinimap(canvas: HTMLCanvasElement | null): void;
+  /** Shows snow for the given levels, cross-fading from the previous ones. */
+  setSnow(levels: SnowLevels): void;
   getStats(): FrameStats;
   resetStats(): void;
   /** Screen position (CSS px, relative to the host) of a marker's first visible copy. */
@@ -81,7 +90,9 @@ export async function createMapView(host: HTMLElement, opts: MapViewOptions): Pr
   const worldGroup = new Container({ isRenderGroup: true });
   const tiles = new Container();
   const markerLayer = new Container();
-  worldGroup.addChild(tiles, markerLayer);
+  // Two snow layers so a season change can cross-fade from the old snow to the new.
+  const snowLayers = [new Container(), new Container()] as const;
+  worldGroup.addChild(tiles, snowLayers[0], snowLayers[1], markerLayer);
   app.stage.addChild(worldGroup);
 
   let cam: Camera = clampCamera(
@@ -212,6 +223,72 @@ export async function createMapView(host: HTMLElement, opts: MapViewOptions): Pr
       sprite.height = Math.round((ch.cy * CHUNK + rowsInChunk) * cam.ppt) - y0;
     });
     for (let n = chunks.length; n < spritePool.length; n++) spritePool[n]!.visible = false;
+    layoutSnow(chunks);
+  }
+
+  // ---- Snow ----
+  const snowTextures = new Map<string, Texture | null>();
+  const snowPools: [Sprite[], Sprite[]] = [[], []];
+  const snowState: [SnowLevels, SnowLevels] = [NO_SNOW_LEVELS, NO_SNOW_LEVELS];
+  let snowCurrent: 0 | 1 = 0;
+  let snowFadeStart = -1;
+  const SNOW_FADE_MS = 1400;
+  let laidOutChunks: ReturnType<typeof visibleChunks> = [];
+
+  function snowTexture(wx: number, cy: number, l: SnowLevels): Texture | null {
+    const key = `${wx}:${cy}:${snowKey(l)}`;
+    if (!snowTextures.has(key)) {
+      const canvas = paintSnowChunk(map, wx, cy, l);
+      let tex: Texture | null = null;
+      if (canvas) {
+        tex = Texture.from(canvas);
+        tex.source.scaleMode = 'nearest';
+      }
+      snowTextures.set(key, tex);
+    }
+    return snowTextures.get(key) ?? null;
+  }
+
+  function layoutSnow(chunks: ReturnType<typeof visibleChunks>): void {
+    laidOutChunks = chunks;
+    for (const layer of [0, 1] as const) {
+      const pool = snowPools[layer];
+      let n = 0;
+      for (const ch of chunks) {
+        const tex = snowTexture(ch.wx, ch.cy, snowState[layer]);
+        if (!tex) continue;
+        let sprite = pool[n];
+        if (!sprite) {
+          sprite = new Sprite();
+          pool.push(sprite);
+          snowLayers[layer].addChild(sprite);
+        }
+        const x0 = Math.round((ch.x - originX) * cam.ppt);
+        const y0 = Math.round(ch.cy * CHUNK * cam.ppt);
+        const rowsInChunk = Math.min(CHUNK, map.rows - ch.cy * CHUNK);
+        sprite.texture = tex;
+        sprite.visible = true;
+        sprite.position.set(x0, y0);
+        sprite.width = Math.round((ch.x + ch.width - originX) * cam.ppt) - x0;
+        sprite.height = Math.round((ch.cy * CHUNK + rowsInChunk) * cam.ppt) - y0;
+        n++;
+      }
+      for (let k = n; k < pool.length; k++) pool[k]!.visible = false;
+    }
+  }
+
+  let minimapSnow: HTMLCanvasElement | null = null;
+  function updateMinimapSnow(): void {
+    const l = snowState[snowCurrent];
+    minimapSnow = l.north < 0 && l.south < 0 ? null : paintSnowWorld(map, l);
+  }
+
+  function stepSnowFade(now: number): void {
+    if (snowFadeStart < 0) return;
+    const t = Math.min(1, (now - snowFadeStart) / SNOW_FADE_MS);
+    snowLayers[snowCurrent].alpha = t;
+    snowLayers[snowCurrent === 0 ? 1 : 0].alpha = 1 - t;
+    if (t >= 1) snowFadeStart = -1;
   }
 
   // ---- Markers ----
@@ -328,7 +405,7 @@ export async function createMapView(host: HTMLElement, opts: MapViewOptions): Pr
       Math.round(-(viewLeft(cam) - originX) * cam.ppt),
       Math.round(-viewTop(cam) * cam.ppt),
     );
-    if (minimap && minimapBase) drawMinimapView(minimap, minimapBase, cam, world);
+    if (minimap && minimapBase) drawMinimapView(minimap, minimapBase, minimapSnow, cam, world);
   }
 
   function screenOf(p: { gx: number; gy: number }): { x: number; y: number } {
@@ -471,6 +548,7 @@ export async function createMapView(host: HTMLElement, opts: MapViewOptions): Pr
       cam = panBy(cam, dx, dy, world);
       cameraMoved = true;
     }
+    stepSnowFade(now);
     if (cameraMoved || layoutDirty || texturesPending) {
       frame();
       cameraMoved = false;
@@ -490,6 +568,16 @@ export async function createMapView(host: HTMLElement, opts: MapViewOptions): Pr
     setSelected(id) {
       selected = id;
       layoutDirty = true;
+    },
+    setSnow(levels) {
+      if (snowKey(levels) === snowKey(snowState[snowCurrent])) return;
+      snowCurrent = snowCurrent === 0 ? 1 : 0;
+      snowState[snowCurrent] = levels;
+      snowLayers[snowCurrent].alpha = 0;
+      snowFadeStart = performance.now();
+      layoutSnow(laidOutChunks);
+      updateMinimapSnow();
+      cameraMoved = true;
     },
     centerOn(col, row, ppt) {
       cam = clampCamera({ ...cam, cx: col + 0.5, cy: row + 0.5, ppt: ppt ?? cam.ppt }, world);
@@ -542,6 +630,7 @@ export async function createMapView(host: HTMLElement, opts: MapViewOptions): Pr
       app.destroy(true, { children: true });
       for (const t of textures.values()) t.destroy(true);
       for (const c of dotContexts.values()) c.destroy();
+      for (const t of snowTextures.values()) t?.destroy(true);
     },
   };
 }

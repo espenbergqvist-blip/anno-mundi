@@ -10,6 +10,11 @@ export interface MapInput {
   /** Water at or beyond this distLand value (tens of km) is open ocean. */
   openOceanTens: number;
   flagBits: { riverEast: number; riverSouth: number; coastal: number };
+  /** Per-tile snow tier from the simulation's climate rule; `noSnow` = never. */
+  snowTier: Uint8Array;
+  noSnow: number;
+  /** First southern-hemisphere row. */
+  equatorRow: number;
 }
 
 export interface Marker {

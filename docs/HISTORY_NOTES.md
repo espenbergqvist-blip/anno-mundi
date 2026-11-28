@@ -174,3 +174,5 @@ The map spike placed 67 anchor settlements. Barcelona and Kilwa needed their til
 **Settlement sizes** (tier 3–5) are game values (`invented`): 5 for a great city, 4 for a capital, 3 otherwise. Real sizing arrives with population in Phase 2.
 
 `npm run provenance-report` lists every `[U]` item (51 at the end of Phase 1); each traces to an entry above or in sections 2–11.
+
+**Winter and snow (owner request, 28 November 2026).** Each half-year the game rolls a winter severity: mild 20%, normal 45%, cold 25%, harsh 10% (`balance.json`). Snow cover is drawn from present-day Köppen zones, terrain and latitude (`packages/sim/src/climate.ts`), and the southern hemisphere gets its winter in the northern summer. This is a game abstraction, not a reconstruction of particular medieval winters. Documented severe winters (for example 1010–11, recorded across Europe and the Near East [U on extent]) could later become fixed events.

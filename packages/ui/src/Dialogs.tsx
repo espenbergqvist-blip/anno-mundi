@@ -139,7 +139,7 @@ export function NewGameDialog({
   onCancel: () => void;
 }) {
   const [seed, setSeed] = useState(String(defaultSeed));
-  const [pacing, setPacing] = useState<1 | 2>(1);
+  const [pacing, setPacing] = useState<1 | 2>(2);
   const valid = /^\d{1,9}$/.test(seed);
   return (
     <Modal title={t('newGame.title')} onCancel={onCancel}>
@@ -164,8 +164,8 @@ export function NewGameDialog({
           onChange={(e) => setPacing(Number(e.target.value) as 1 | 2)}
           data-testid="pacing"
         >
-          <option value={1}>{t('top.pacing.1')}</option>
           <option value={2}>{t('top.pacing.2')}</option>
+          <option value={1}>{t('top.pacing.1')}</option>
         </select>
         <p className={styles.note}>{t('newGame.note')}</p>
         <div className={styles.dialogButtons}>

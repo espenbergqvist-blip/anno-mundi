@@ -1,7 +1,7 @@
 # PROGRESS
 
 ## Current phase
-**Phase 1 — The world on screen.** Built 28 November 2026; waiting for the owner's playtest (`docs/PLAYTEST_PHASE_1.md`) and "approved". Report: `docs/PHASE1_REPORT.md`.
+**Phase 1 — The world on screen.** Approved by the owner on 28 November 2026, conditional on the playtest changes below (now done); tagged `phase-1`. Report: `docs/PHASE1_REPORT.md`. Next: Phase 2.
 
 **Reference machine for playtests:** the owner's Mac, read with `system_profiler` on 28 November 2026: MacBook Air (Mac16,12), Apple M4, 10 CPU cores (4 performance + 6 efficiency), 10-core integrated GPU, 24 GB memory, built-in 2560 × 1664 Retina display. No separate graphics card. Git 2.50.1; Node v26.5.0 locally (CI uses Node 24 LTS per `.nvmrc`; every pinned package supports both).
 
@@ -16,10 +16,16 @@
   - UI: top bar with date/season/turn, End Turn (button or Enter), settlement panel with per-field provenance badges, new game (seed, pacing), save/load to IndexedDB with autosave, debug overlay (F3).
   - CI workflow (lint, types, data, tests with coverage, build, size budget, browser smoke test, deploy to Pages) and nightly placeholder.
 
+## Playtest changes (owner, 28 November 2026)
+- End turn moved from Enter to **T** (Enter was too easy to hit by accident).
+- Default pacing is now **6-month turns** (2 per year); 1 per year stays available.
+- Each turn shows a season banner, and snow fades in and out by hemisphere and season, with a random winter severity (mild, normal, cold, harsh) so Britain, France, Japan and the northern USA are white in some years.
+- Save format 2 with a migration from format 1 (fixture test).
+- Owner wants more map detail in crowded Europe and Asia later: parked in IDEAS.md, decide before Phase 6a.
+
 ## Next
 1. Done 2026-11-28: GitHub login, Pages switched on (source: GitHub Actions), first CI run green (tests 2m48s, deploy 9s); live at https://espenbergqvist-blip.github.io/anno-mundi/
-2. Owner: playtest with `docs/PLAYTEST_PHASE_1.md`, then "approved" → tag `phase-1`.
-3. Phase 2 — Settlements and economy (regional slice).
+2. Phase 2 — Settlements and economy (regional slice).
 
 ## Known issues
 - 7 moderate `npm audit` warnings, all in the lint tool's file-pattern matcher (`minimatch` under `typescript-eslint`); development-only, never shipped. Revisit at the next deliberate upgrade.
@@ -37,8 +43,8 @@
 | First load at 50 Mbit/s, empty cache | < 8 s | 0.36–0.52 s |
 | JavaScript bundle (gzipped) | < 3 MB | 0.32 MB |
 | Map data (compressed) | < 15 MB | 0.10 MB |
-| Unit + property + determinism tests | all pass | 52 pass; `sim` line coverage 98% |
-| Browser smoke tests | all pass | 6 pass (3 repeated runs) |
+| Unit + property + determinism tests | all pass | 64 pass; `sim` line coverage 99.6% |
+| Browser smoke tests | all pass | 7 pass |
 | Console errors during smoke tests | 0 | 0 |
 
 ## Decisions log
@@ -58,11 +64,16 @@
 | 2026-11-28 | Map drawn as one PixiJS render group; labels as bitmap text | Brought worst pan frame from ~470 ms to < 35 ms |
 | 2026-11-28 | Added @types/react, @types/react-dom, @types/node, @eslint/js | Type definitions and ESLint base rules required by the approved stack |
 | 2026-11-28 | Did not install @turf/turf, shapefile, topojson-client | Not needed; fewer dependencies |
+| 2026-11-28 | Default pacing 2 turns per year (owner), overriding brief §5.1 | Owner prefers 6-month turns; campaigns are 1,000 turns, so long nightly tests take about twice as long |
+| 2026-11-28 | End turn on T, not Enter (owner) | Enter was easy to press by accident |
+| 2026-11-28 | Winter severity rolled every turn; snow by Köppen zone, terrain and latitude (owner) | Turns needed visible change; same zones will drive winter attrition in Phase 3 |
+| 2026-11-28 | Save format 2 | Adds winter severity and rules to the state; migration from format 1 |
 
 ## Balance changes log
 | Date | Key | Old | New | Reason |
 |---|---|---|---|---|
 | 2026-11-28 | map.impassableMinM | 5000 | 5300 | 5000 sealed off most of the inhabited Tibetan plateau (first bake) |
+| 2026-11-28 | climate.winterSeverityBp | — | [2000, 4500, 2500, 1000] | New: winter severity weights (owner request) |
 
 ## Simplifications log (two-failed-attempts rule)
 None yet. (Pan performance took several measured iterations; each fixed a found cause, no feature was cut.)
