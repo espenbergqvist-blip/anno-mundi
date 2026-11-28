@@ -150,6 +150,10 @@ export const CharacterRecordSchema = z
     role: z.enum(['ruler', 'family', 'captain']),
     /** The designated or expected heir at the start. */
     heir: z.boolean(),
+    /** Starting traits reflecting the person's reputation (estimated). */
+    traits: z
+      .array(z.object({ id: IdSchema, level: z.number().int().min(1).max(3) }).strict())
+      .optional(),
     attributes: z
       .object({
         command: Attribute,

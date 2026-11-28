@@ -252,6 +252,12 @@ export function crossReferenceProblems(data: GameData): string[] {
       else if (field !== 'spouse' && other.birthYear >= c.birthYear - 12)
         problems.push(`${where}: ${field} ${ref} is not old enough to be a parent`);
     }
+    for (const tr of c.traits ?? []) {
+      const def = data.traits.find((x) => x.id === tr.id);
+      if (!def) problems.push(`${where}: unknown trait "${tr.id}"`);
+      else if (tr.level > def.levels.length)
+        problems.push(`${where}: trait ${tr.id} has only ${def.levels.length} level(s)`);
+    }
     if (c.deathYear !== null && c.deathYear < c.birthYear)
       problems.push(`${where}: dies before birth`);
     if (c.deathYear === null && c.birthYear < 905)

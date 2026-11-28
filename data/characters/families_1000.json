@@ -46,8 +46,26 @@
     "provenance": {
       "status": "estimated",
       "sourceIds": [],
-      "note": "emperor 976–1025; unmarried; model knowledge — needs verification"
-    }
+      "note": "emperor 976–1025; unmarried; starting traits follow the traditional reputation; model knowledge — needs verification"
+    },
+    "traits": [
+      {
+        "id": "skilled_commander",
+        "level": 2
+      },
+      {
+        "id": "able_steward",
+        "level": 2
+      },
+      {
+        "id": "temperate",
+        "level": 1
+      },
+      {
+        "id": "suspicious",
+        "level": 1
+      }
+    ]
   },
   {
     "id": "constantine_viii",
@@ -71,8 +89,18 @@
     "provenance": {
       "status": "estimated",
       "sourceIds": [],
-      "note": "co-emperor, Basil's brother and eventual successor; model knowledge — needs verification"
-    }
+      "note": "co-emperor, Basil's brother and eventual successor; starting traits follow the traditional reputation; model knowledge — needs verification"
+    },
+    "traits": [
+      {
+        "id": "glutton",
+        "level": 1
+      },
+      {
+        "id": "huntsman",
+        "level": 1
+      }
+    ]
   },
   {
     "id": "helena_alypia",
@@ -146,8 +174,14 @@
     "provenance": {
       "status": "estimated",
       "sourceIds": [],
-      "note": "later empress; model knowledge — needs verification"
-    }
+      "note": "later empress; starting traits follow the traditional reputation; model knowledge — needs verification"
+    },
+    "traits": [
+      {
+        "id": "generous",
+        "level": 1
+      }
+    ]
   },
   {
     "id": "theodora_porphyrogenita",
@@ -221,8 +255,18 @@
     "provenance": {
       "status": "estimated",
       "sourceIds": [],
-      "note": "caliph 996–1021; model knowledge — needs verification"
-    }
+      "note": "caliph 996–1021; starting traits follow the traditional reputation; model knowledge — needs verification"
+    },
+    "traits": [
+      {
+        "id": "zealous",
+        "level": 1
+      },
+      {
+        "id": "suspicious",
+        "level": 1
+      }
+    ]
   },
   {
     "id": "sitt_al_mulk",
@@ -246,8 +290,14 @@
     "provenance": {
       "status": "estimated",
       "sourceIds": [],
-      "note": "influential half-sister of al-Hakim; regent after 1021; model knowledge — needs verification"
-    }
+      "note": "influential half-sister of al-Hakim; regent after 1021; starting traits follow the traditional reputation; model knowledge — needs verification"
+    },
+    "traits": [
+      {
+        "id": "shrewd",
+        "level": 1
+      }
+    ]
   },
   {
     "id": "abd_al_rahim_ibn_ilyas",
@@ -321,8 +371,18 @@
     "provenance": {
       "status": "estimated",
       "sourceIds": [],
-      "note": "caliph 976–1009, power held by the hajib al-Mansur; model knowledge — needs verification"
-    }
+      "note": "caliph 976–1009, power held by the hajib al-Mansur; starting traits follow the traditional reputation; model knowledge — needs verification"
+    },
+    "traits": [
+      {
+        "id": "pious",
+        "level": 1
+      },
+      {
+        "id": "trusting",
+        "level": 1
+      }
+    ]
   },
   {
     "id": "muhammad_al_mahdi",
@@ -396,8 +456,22 @@
     "provenance": {
       "status": "estimated",
       "sourceIds": [],
-      "note": "hajib and de facto ruler of al-Andalus 978–1002; a commander, not of the Umayyad family; model knowledge — needs verification"
-    }
+      "note": "hajib and de facto ruler of al-Andalus 978–1002; a commander, not of the Umayyad family; starting traits follow the traditional reputation; model knowledge — needs verification"
+    },
+    "traits": [
+      {
+        "id": "skilled_commander",
+        "level": 3
+      },
+      {
+        "id": "able_steward",
+        "level": 2
+      },
+      {
+        "id": "cruel",
+        "level": 1
+      }
+    ]
   },
   {
     "id": "otto_ii",
@@ -446,8 +520,18 @@
     "provenance": {
       "status": "estimated",
       "sourceIds": [],
-      "note": "emperor 996–1002; unmarried; model knowledge — needs verification"
-    }
+      "note": "emperor 996–1002; unmarried; starting traits follow the traditional reputation; model knowledge — needs verification"
+    },
+    "traits": [
+      {
+        "id": "pious",
+        "level": 2
+      },
+      {
+        "id": "learned",
+        "level": 2
+      }
+    ]
   },
   {
     "id": "sophia_gandersheim",
@@ -521,8 +605,18 @@
     "provenance": {
       "status": "estimated",
       "sourceIds": [],
-      "note": "duke of Bavaria, Otto's cousin, elected king in 1002 (Henry II); model knowledge — needs verification"
-    }
+      "note": "duke of Bavaria, Otto's cousin, elected king in 1002 (Henry II); starting traits follow the traditional reputation; model knowledge — needs verification"
+    },
+    "traits": [
+      {
+        "id": "pious",
+        "level": 2
+      },
+      {
+        "id": "just_judge",
+        "level": 1
+      }
+    ]
   },
   {
     "id": "cunigunde_luxembourg",
@@ -571,8 +665,18 @@
     "provenance": {
       "status": "estimated",
       "sourceIds": [],
-      "note": "doge 991–1009; model knowledge — needs verification"
-    }
+      "note": "doge 991–1009; starting traits follow the traditional reputation; model knowledge — needs verification"
+    },
+    "traits": [
+      {
+        "id": "able_steward",
+        "level": 2
+      },
+      {
+        "id": "sea_wolf",
+        "level": 1
+      }
+    ]
   },
   {
     "id": "maria_orseolo",
@@ -696,8 +800,18 @@
     "provenance": {
       "status": "estimated",
       "sourceIds": [],
-      "note": "[U] tsar from c. 997; birth year approximate; model knowledge — needs verification"
-    }
+      "note": "[U] tsar from c. 997; birth year approximate; starting traits follow the traditional reputation; model knowledge — needs verification"
+    },
+    "traits": [
+      {
+        "id": "skilled_commander",
+        "level": 2
+      },
+      {
+        "id": "stalwart_defender",
+        "level": 1
+      }
+    ]
   },
   {
     "id": "agatha_of_bulgaria",
@@ -821,8 +935,22 @@
     "provenance": {
       "status": "estimated",
       "sourceIds": [],
-      "note": "[U] prince of Kiev 980–1015; birth year approximate; model knowledge — needs verification"
-    }
+      "note": "[U] prince of Kiev 980–1015; birth year approximate; starting traits follow the traditional reputation; model knowledge — needs verification"
+    },
+    "traits": [
+      {
+        "id": "pious",
+        "level": 1
+      },
+      {
+        "id": "generous",
+        "level": 1
+      },
+      {
+        "id": "skilled_commander",
+        "level": 1
+      }
+    ]
   },
   {
     "id": "anna_porphyrogenita",
@@ -896,8 +1024,18 @@
     "provenance": {
       "status": "estimated",
       "sourceIds": [],
-      "note": "[U] later grand prince; birth year debated; model knowledge — needs verification"
-    }
+      "note": "[U] later grand prince; birth year debated; starting traits follow the traditional reputation; model knowledge — needs verification"
+    },
+    "traits": [
+      {
+        "id": "learned",
+        "level": 1
+      },
+      {
+        "id": "builder",
+        "level": 1
+      }
+    ]
   },
   {
     "id": "iziaslav_of_polotsk",
@@ -971,8 +1109,14 @@
     "provenance": {
       "status": "estimated",
       "sourceIds": [],
-      "note": "[U] prince of Tmutarakan; birth year approximate; model knowledge — needs verification"
-    }
+      "note": "[U] prince of Tmutarakan; birth year approximate; starting traits follow the traditional reputation; model knowledge — needs verification"
+    },
+    "traits": [
+      {
+        "id": "bold",
+        "level": 1
+      }
+    ]
   },
   {
     "id": "boris_vladimirovich",
@@ -1146,8 +1290,18 @@
     "provenance": {
       "status": "estimated",
       "sourceIds": [],
-      "note": "king 996–1031; model knowledge — needs verification"
-    }
+      "note": "king 996–1031; starting traits follow the traditional reputation; model knowledge — needs verification"
+    },
+    "traits": [
+      {
+        "id": "pious",
+        "level": 3
+      },
+      {
+        "id": "learned",
+        "level": 1
+      }
+    ]
   },
   {
     "id": "bertha_of_burgundy",
@@ -1271,8 +1425,14 @@
     "provenance": {
       "status": "estimated",
       "sourceIds": [],
-      "note": "[U] king 989–1020; birth year unknown; model knowledge — needs verification"
-    }
+      "note": "[U] king 989–1020; birth year unknown; starting traits follow the traditional reputation; model knowledge — needs verification"
+    },
+    "traits": [
+      {
+        "id": "builder",
+        "level": 2
+      }
+    ]
   },
   {
     "id": "hovhannes_smbat",
@@ -1346,8 +1506,18 @@
     "provenance": {
       "status": "estimated",
       "sourceIds": [],
-      "note": "[U] grand prince, crowned king c. 1000; birth year debated; model knowledge — needs verification"
-    }
+      "note": "[U] grand prince, crowned king c. 1000; birth year debated; starting traits follow the traditional reputation; model knowledge — needs verification"
+    },
+    "traits": [
+      {
+        "id": "pious",
+        "level": 2
+      },
+      {
+        "id": "builder",
+        "level": 1
+      }
+    ]
   },
   {
     "id": "gisela_of_bavaria",
@@ -1471,8 +1641,18 @@
     "provenance": {
       "status": "estimated",
       "sourceIds": [],
-      "note": "duke 992–1025, king 1025; model knowledge — needs verification"
-    }
+      "note": "duke 992–1025, king 1025; starting traits follow the traditional reputation; model knowledge — needs verification"
+    },
+    "traits": [
+      {
+        "id": "skilled_commander",
+        "level": 2
+      },
+      {
+        "id": "bold",
+        "level": 1
+      }
+    ]
   },
   {
     "id": "emnilda",
@@ -1571,8 +1751,18 @@
     "provenance": {
       "status": "estimated",
       "sourceIds": [],
-      "note": "[U] king c. 986–1014; birth year approximate; model knowledge — needs verification"
-    }
+      "note": "[U] king c. 986–1014; birth year approximate; starting traits follow the traditional reputation; model knowledge — needs verification"
+    },
+    "traits": [
+      {
+        "id": "sea_wolf",
+        "level": 2
+      },
+      {
+        "id": "bold",
+        "level": 1
+      }
+    ]
   },
   {
     "id": "harald_svendsen",
@@ -1621,8 +1811,14 @@
     "provenance": {
       "status": "estimated",
       "sourceIds": [],
-      "note": "[U] later king of England, Denmark and Norway; birth year debated; model knowledge — needs verification"
-    }
+      "note": "[U] later king of England, Denmark and Norway; birth year debated; starting traits follow the traditional reputation; model knowledge — needs verification"
+    },
+    "traits": [
+      {
+        "id": "shrewd",
+        "level": 1
+      }
+    ]
   },
   {
     "id": "bagrat_iii",
@@ -1646,8 +1842,14 @@
     "provenance": {
       "status": "estimated",
       "sourceIds": [],
-      "note": "[U] king of Abkhazia from 978, of a united Georgia from 1008; birth year approximate; model knowledge — needs verification"
-    }
+      "note": "[U] king of Abkhazia from 978, of a united Georgia from 1008; birth year approximate; starting traits follow the traditional reputation; model knowledge — needs verification"
+    },
+    "traits": [
+      {
+        "id": "builder",
+        "level": 1
+      }
+    ]
   },
   {
     "id": "giorgi_i",
@@ -1796,8 +1998,14 @@
     "provenance": {
       "status": "estimated",
       "sourceIds": [],
-      "note": "[U] king 978–1016; birth year approximate; model knowledge — needs verification"
-    }
+      "note": "[U] king 978–1016; birth year approximate; starting traits follow the traditional reputation; model knowledge — needs verification"
+    },
+    "traits": [
+      {
+        "id": "suspicious",
+        "level": 1
+      }
+    ]
   },
   {
     "id": "aelfgifu_of_york",
@@ -1871,8 +2079,18 @@
     "provenance": {
       "status": "estimated",
       "sourceIds": [],
-      "note": "[U] later king Edmund II; birth year approximate; model knowledge — needs verification"
-    }
+      "note": "[U] later king Edmund II; birth year approximate; starting traits follow the traditional reputation; model knowledge — needs verification"
+    },
+    "traits": [
+      {
+        "id": "bold",
+        "level": 1
+      },
+      {
+        "id": "skilled_commander",
+        "level": 1
+      }
+    ]
   },
   {
     "id": "eirikr_hakonarson",
@@ -1896,8 +2114,14 @@
     "provenance": {
       "status": "estimated",
       "sourceIds": [],
-      "note": "[U] jarl of Lade, ruled Norway after the battle of Svolder in 1000; birth year approximate; model knowledge — needs verification"
-    }
+      "note": "[U] jarl of Lade, ruled Norway after the battle of Svolder in 1000; birth year approximate; starting traits follow the traditional reputation; model knowledge — needs verification"
+    },
+    "traits": [
+      {
+        "id": "sea_wolf",
+        "level": 2
+      }
+    ]
   },
   {
     "id": "sveinn_hakonarson",
@@ -2121,8 +2345,14 @@
     "provenance": {
       "status": "estimated",
       "sourceIds": [],
-      "note": "[U] Gerbert of Aurillac, pope 999–1003; birth year approximate; model knowledge — needs verification"
-    }
+      "note": "[U] Gerbert of Aurillac, pope 999–1003; birth year approximate; starting traits follow the traditional reputation; model knowledge — needs verification"
+    },
+    "traits": [
+      {
+        "id": "learned",
+        "level": 3
+      }
+    ]
   },
   {
     "id": "richard_ii",

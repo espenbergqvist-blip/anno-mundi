@@ -203,7 +203,7 @@ function fromRecord(rec: CharacterRecord, lifespan: number): CharacterState {
     dynasty: rec.role === 'captain' || isMarriedIn(rec) ? null : rec.faction,
     family: rec.role !== 'captain',
     attrs: { ...rec.attributes },
-    traits: {},
+    traits: Object.fromEntries((rec.traits ?? []).map((t) => [t.id, t.level])),
     retinue: [],
     adoptable: false,
   };
