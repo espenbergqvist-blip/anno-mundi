@@ -1,6 +1,8 @@
 # PROGRESS
 
 ## Current phase
+**Phase 4 — Characters and agents.** Started 28 November 2026 (plan: `docs/PHASE4_PLAN.md`).
+
 **Phase 3 — Armies, battles and sieges.** Started 28 November 2026; built, tested and deployed on 28 November 2026. **Approved by the owner on 28 November 2026 and tagged `phase-3`.** Phase 2 approved by the owner on 28 November 2026 (after one change: snow is faint over the political map) and tagged `phase-2`; Phase 1 tagged `phase-1`.
 
 **Reference machine for playtests:** the owner's Mac, read with `system_profiler` on 28 November 2026: MacBook Air (Mac16,12), Apple M4, 10 CPU cores (4 performance + 6 efficiency), 10-core integrated GPU, 24 GB memory, built-in 2560 × 1664 Retina display. No separate graphics card. Git 2.50.1; Node v26.5.0 locally (CI uses Node 24 LTS per `.nvmrc`; every pinned package supports both).
