@@ -20,6 +20,7 @@ import {
   armyRulesFrom,
   characterRulesFrom,
   agentRulesFrom,
+  fogRulesFrom,
   AgentRecruitFileSchema,
   governorRulesFrom,
   battleRulesFrom,
@@ -167,5 +168,6 @@ export function buildGameWorld(map: WorldMap | null = null): World {
     retinue,
     governor: governorRulesFrom(balance),
     agents: agentRulesFrom(balance, agentRecruit),
+    fog: fogRulesFrom(balance),
   });
 }

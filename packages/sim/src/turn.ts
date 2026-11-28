@@ -2,6 +2,7 @@ import { dateOfTurn } from './calendar.ts';
 import { yearlyLife, type LifeState } from './characters/life.ts';
 import { afterBattle, applyPostCommand, isPostCommand, refreshPosts } from './characters/posts.ts';
 import { runTriggers } from './characters/traits.ts';
+import { updateIntel } from './fog.ts';
 import {
   agentUpkeepYear,
   applyAgentCommand,
@@ -110,7 +111,10 @@ export function applyCommands(
       events.push(...r.events);
     } else s = applyCommand(world, s, cmd);
   }
-  return { state: s, events, ended };
+  // A human player's own orders can reveal new ground; the AI's are recorded at the end of the turn.
+  const humans = new Set(state.players.map((p) => p.factionId));
+  const byHuman = commands.some((c) => 'factionId' in c && humans.has(c.factionId));
+  return { state: byHuman ? updateIntel(world, s) : s, events, ended };
 }
 
 /**
@@ -541,7 +545,7 @@ export function resolveTurn(world: World, stateIn: GameState, rngIn: RngState): 
     characters: life.characters,
     courts: life.courts,
   };
-  const settled = yearNext > yearNow ? refreshPosts(world, next) : next;
+  const settled = updateIntel(world, yearNext > yearNow ? refreshPosts(world, next) : next);
   const date = dateOfTurn(nextTurn, pacing, state.meta.startYear);
   events.push({
     type: 'TurnStarted',

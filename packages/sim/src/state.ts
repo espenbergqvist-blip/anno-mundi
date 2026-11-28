@@ -59,4 +59,6 @@ export interface GameState {
   courts: Record<string, Court>;
   /** Agents on the map (brief §5.7). */
   agents: Record<string, AgentState>;
+  /** Per human player's faction: the last owner seen of each settlement (fog of war memory). */
+  intel: Record<string, Record<string, string>>;
 }

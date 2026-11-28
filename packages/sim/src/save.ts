@@ -184,6 +184,7 @@ export const GameStateSchema = z
       z.string(),
       z.object({ ruler: z.string().nullable(), heir: z.string().nullable() }).strict(),
     ),
+    intel: z.record(z.string(), z.record(z.string(), z.string())),
     agents: z.record(
       z.string(),
       z
@@ -356,6 +357,7 @@ export const MIGRATIONS: Readonly<
       ...state,
       meta: { ...meta, saveVersion: 5, nextCharacterId: people.nextCharacterId, nextAgentId: 1 },
       agents: {},
+      intel: {},
       settlements: Object.fromEntries(
         sortedIds(settlements).map((id) => [
           id,

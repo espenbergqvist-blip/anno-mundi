@@ -132,5 +132,6 @@ export function newGame(world: World, config: NewGameConfig): GameState {
     characters: people.characters,
     courts: people.courts,
     agents: {},
+    intel: {},
   };
 }

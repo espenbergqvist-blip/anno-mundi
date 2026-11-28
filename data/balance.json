@@ -295,6 +295,10 @@
     "value": 20,
     "why": "Each turn a cleric moves 0.2% per skill point of a settlement's people to its faith."
   },
+  "fog.sightTiles": {
+    "value": [10, 8, 6, 12],
+    "why": "Sight radius in tiles of a settlement, an army, an agent and a spy (fog of war, owner decision for Phase 4). 10 tiles is about 2.5° — a few days' ride."
+  },
   "army.maxUnits": { "value": 20, "why": "Units per army (brief §5.8)." },
   "army.movementPoints": {
     "value": [1200, 1800, 800],
