@@ -1,7 +1,7 @@
 # PROGRESS
 
 ## Current phase
-**Phase 3 — Armies, battles and sieges.** Started 28 November 2026; built, tested and deployed on 28 November 2026. **Waiting for the owner's playtest (`docs/PLAYTEST_PHASE_3.md`) and "approved".** Phase 2 approved by the owner on 28 November 2026 (after one change: snow is faint over the political map) and tagged `phase-2`; Phase 1 tagged `phase-1`.
+**Phase 3 — Armies, battles and sieges.** Started 28 November 2026; built, tested and deployed on 28 November 2026. **Approved by the owner on 28 November 2026 and tagged `phase-3`.** Phase 2 approved by the owner on 28 November 2026 (after one change: snow is faint over the political map) and tagged `phase-2`; Phase 1 tagged `phase-1`.
 
 **Reference machine for playtests:** the owner's Mac, read with `system_profiler` on 28 November 2026: MacBook Air (Mac16,12), Apple M4, 10 CPU cores (4 performance + 6 efficiency), 10-core integrated GPU, 24 GB memory, built-in 2560 × 1664 Retina display. No separate graphics card. Git 2.50.1; Node v26.5.0 locally (CI uses Node 24 LTS per `.nvmrc`; every pinned package supports both).
 
@@ -29,9 +29,8 @@
 - **Phase 3:** armies (form, march with right-click, route preview, merge, garrison, disband), movement with row-width scaling, snow, rivers, zones of control and attrition; A* pathfinding with work-unit caps and a land-mass check; 12-round integer battle resolver with 200-resolve preview and analytic AI estimate; sieges (starvation, siege works, walls, assault, sally, relief); Occupy or Sack with 20-year culture memory; light war and peace; Independent armed bands; simplified sea transport; military AI; economy balance pass (unit cost ×2, upkeep ×3, AI standing forces); save format 4; attack window, battle report, diplomacy window, army panel; e2e conquest test. Report: `docs/PHASE3_REPORT.md`.
 
 ## Next
-1. Owner playtest of Phase 3, then "approved" and tag `phase-3`.
-2. Owner decision: full fleets (ships, blockades, naval battles) as a short Phase 3b, or in Phase 6b.
-3. Phase 4 — Characters and agents.
+1. Phase 4 — Characters and agents.
+2. Full fleets (ships, blockades, naval battles): planned for Phase 6b (recommended default; the owner approved Phase 3 without choosing a Phase 3b).
 
 ## Known issues
 - The three richest AI realms still pass 1 million coin by turn 200 (mid-sized realms are near balance); more spending sinks arrive with Phase 4 characters and Phase 5 payments.
