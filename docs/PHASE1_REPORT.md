@@ -1,6 +1,6 @@
 # Phase 1 report — The world on screen
 
-Date: 28 November 2026 · Status: **built and passing locally; waiting for GitHub login, first deployment, the owner's playtest and "approved"**
+Date: 28 November 2026 · Status: **deployed; waiting for the owner's playtest and "approved"**
 
 ## What was built
 
@@ -23,7 +23,7 @@ You can now open the game in a browser and see the whole inhabited world in 1000
 | At least 40 anchor settlements are clickable and show provenance | ✅ | 50 settlements; browser test clicks Venice, Tongatapu and Cahokia and checks the provenance section |
 | The year (and season in 2-turn mode) advances correctly across 10 years | ✅ | Unit tests plus browser tests: 1010 CE after 10 turns; Summer 1010 CE after 20 turns in 2-turn mode |
 | Save, reload the page, load: state hash matches | ✅ | Browser test saves at turn 7, reloads, loads, and compares the hash |
-| The site deploys automatically on push | ⏳ | Workflow written (`.github/workflows/ci.yml`); runs on the first push, which needs your GitHub login (below) |
+| The site deploys automatically on push | ✅ | First CI run on GitHub passed (tests 2m48s, deploy 9s); https://espenbergqvist-blip.github.io/anno-mundi/ loads with no console errors |
 
 ## Test results (local, 28 November 2026)
 
@@ -63,7 +63,6 @@ Follow `docs/PLAYTEST_PHASE_1.md` (about 20 minutes, 27 steps). The address will
 
 ## Known issues
 
-- Nothing has run on GitHub yet; it waits for your login.
 - Terrain comes from today's climate. Western Europe looks more open than in 1000 CE, when it was more wooded (`HISTORY_NOTES.md` §14; a fix is parked in `IDEAS.md`).
 - A few city names touch at wide zoom (Cairo and Jerusalem).
 - The South China Sea has 125 open-ocean tiles (the spike had 3), because its tiny reefs don't register at this scale. The brief doesn't require it to be zero.

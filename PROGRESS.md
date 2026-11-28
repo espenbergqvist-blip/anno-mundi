@@ -17,12 +17,11 @@
   - CI workflow (lint, types, data, tests with coverage, build, size budget, browser smoke test, deploy to Pages) and nightly placeholder.
 
 ## Next
-1. Owner: log in to GitHub on this Mac and switch on GitHub Pages (steps in the phase report), so the first push deploys.
+1. Done 2026-11-28: GitHub login, Pages switched on (source: GitHub Actions), first CI run green (tests 2m48s, deploy 9s); live at https://espenbergqvist-blip.github.io/anno-mundi/
 2. Owner: playtest with `docs/PLAYTEST_PHASE_1.md`, then "approved" → tag `phase-1`.
 3. Phase 2 — Settlements and economy (regional slice).
 
 ## Known issues
-- Not yet pushed: GitHub CLI is not logged in on this Mac, so CI and deployment have not run on GitHub yet. Everything passes locally.
 - 7 moderate `npm audit` warnings, all in the lint tool's file-pattern matcher (`minimatch` under `typescript-eslint`); development-only, never shipped. Revisit at the next deliberate upgrade.
 - Performance measured on the owner's M4, not on an Iris Xe laptop; slower-machine numbers use CPU throttling only (the GPU cannot be throttled). See the report.
 - Terrain uses present-day climate; western Europe looks more open than in 1000 CE (HISTORY_NOTES §14).
