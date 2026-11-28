@@ -49,6 +49,17 @@
     "value": [1, 1, 2, 2, 3, 4],
     "why": "Starting garrison: this many of the settlement culture's basic infantry unit per tier 1–6, so settlements do not start in revolt. Game value."
   },
+  "ai.budget.regional.targetsScored": {
+    "value": 200,
+    "why": "Work-unit cap per AI faction per turn: build or recruit options scored. Over the cap the faction falls back to simple rules (brief §5.15). Calibrate in Phase 3."
+  },
+  "ai.spendingPeaceBp": {
+    "value": [6500, 2500, 1000],
+    "why": "Share of the treasury an AI may spend this turn at peace on buildings, military and kept in reserve (brief §5.15)."
+  },
+  "ai.orderLowerTaxBelowBp": { "value": 7000, "why": "AI lowers a settlement's tax when its order falls below this." },
+  "ai.orderRaiseTaxAboveBp": { "value": 11000, "why": "AI raises a settlement's tax when its order is above this." },
+  "ai.orderRecruitBelowBp": { "value": 7500, "why": "AI recruits garrison when order is below this and it can afford it (brief §5.15: hold order ≥ 70%)." },
   "calendar.endYear": { "value": 1500, "why": "Campaign ends in 1500 CE (brief §1–2)." },
   "map.landCoveragePct": {
     "value": 35,

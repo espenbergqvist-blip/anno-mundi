@@ -1,0 +1,80 @@
+import type { Faction } from '@anno/sim';
+
+type Personality = Faction['personality'];
+
+/** Building priority lists per personality (most wanted first). Worship means the faction's own faith chain. */
+export const BUILD_PRIORITY: Readonly<Record<Personality, readonly string[]>> = {
+  mercantile: [
+    'markets',
+    'ports',
+    'roads',
+    'farms',
+    'core_government',
+    'unique',
+    'health',
+    'worship',
+    'mines',
+    'walls',
+    'learning',
+    'barracks',
+  ],
+  expansionist: [
+    'barracks',
+    'farms',
+    'core_government',
+    'walls',
+    'stables',
+    'archery',
+    'markets',
+    'roads',
+    'worship',
+    'unique',
+    'health',
+    'mines',
+  ],
+  defensive: [
+    'walls',
+    'core_government',
+    'barracks',
+    'farms',
+    'worship',
+    'archery',
+    'markets',
+    'health',
+    'unique',
+    'roads',
+    'mines',
+    'learning',
+  ],
+  devout: [
+    'worship',
+    'learning',
+    'core_government',
+    'farms',
+    'health',
+    'markets',
+    'unique',
+    'walls',
+    'roads',
+    'barracks',
+    'ports',
+    'mines',
+  ],
+  opportunist: [
+    'markets',
+    'farms',
+    'barracks',
+    'core_government',
+    'walls',
+    'roads',
+    'ports',
+    'worship',
+    'unique',
+    'stables',
+    'health',
+    'mines',
+  ],
+};
+
+/** Order emergencies: these come first when a settlement's order is low. */
+export const ORDER_FIXES: readonly string[] = ['worship', 'core_government', 'health'];

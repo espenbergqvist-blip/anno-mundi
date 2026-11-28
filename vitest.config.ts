@@ -6,7 +6,7 @@ export default defineConfig({
     environment: 'node',
     coverage: {
       provider: 'v8',
-      include: ['packages/sim/src/**/*.ts'],
+      include: ['packages/sim/src/**/*.ts', 'packages/ai/src/**/*.ts'],
       exclude: ['**/*.test.ts', 'packages/sim/src/index.ts', 'packages/sim/src/testing/**'],
       thresholds: { lines: 80 },
       reporter: ['text-summary', 'text'],
