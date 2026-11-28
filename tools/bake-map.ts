@@ -42,6 +42,7 @@ import {
 } from './lib/geo.ts';
 import { DATA, ROOT, bal, loadData } from './lib/loadData.ts';
 import { runMapChecks } from './lib/mapChecks.ts';
+import { runRegionBake } from './bake-regions.ts';
 
 const CACHE = join(ROOT, 'tools', '.cache');
 const NE = 'https://raw.githubusercontent.com/nvkelso/natural-earth-vector/master/geojson/';
@@ -517,6 +518,7 @@ async function main(): Promise<void> {
   for (const c of checks) log(`${c.pass ? 'PASS' : 'FAIL'} ${c.id}: ${c.detail}`);
   for (const s of seas) log(`sea ${s.name}: ${s.openOceanTiles} open-ocean of ${s.waterTiles}`);
   if (checks.some((c) => !c.pass)) process.exit(1);
+  runRegionBake();
 }
 
 await main();

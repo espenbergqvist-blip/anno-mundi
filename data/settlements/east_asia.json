@@ -24,12 +24,32 @@
     "lon": 114.31,
     "regionName": "Henan",
     "type": "city",
-    "tier": 5,
+    "tier": 6,
+    "gamePopulation": 40000,
+    "historicalPopulationEstimate": null,
     "owner1000": "song",
     "localPolityName": null,
+    "culture": "east_asia",
+    "religionShares": {
+      "chinese_religion": 7000,
+      "buddhism": 3000
+    },
+    "startingBuildings": [
+      ["core_government", 6],
+      ["walls", 4],
+      ["farms", 2]
+    ],
+    "resources": [
+      "grain",
+      "silk"
+    ],
     "isPort": false,
     "onRiver": true,
+    "wallLevel": 4,
     "isCapital": true,
+    "heartlandOf": [
+      "song"
+    ],
     "greatCity": true,
     "foundedYear": null,
     "provenance": {
@@ -38,6 +58,11 @@
       "note": "model knowledge — needs verification. Called Dongjing or Bianjing in the Song period."
     },
     "fieldProvenance": {
+      "gamePopulation": {
+        "status": "invented",
+        "sourceIds": [],
+        "note": "game scale"
+      },
       "owner1000": {
         "status": "estimated",
         "sourceIds": [],
@@ -48,6 +73,11 @@
         "sourceIds": [],
         "note": "model knowledge — needs verification; ancient or unknown foundation, null used"
       },
+      "religionShares": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification; [U] proportions are illustrative"
+      },
       "localNames": {
         "status": "estimated",
         "sourceIds": [],
@@ -56,7 +86,7 @@
       "tier": {
         "status": "invented",
         "sourceIds": [],
-        "note": "game scale: 5 great city, 4 capital, 3 other"
+        "note": "game scale: tier follows gamePopulation (balance.json settlement.cityTierMinPop)"
       }
     }
   },
@@ -75,12 +105,32 @@
     "lon": 120.16,
     "regionName": "Liangzhe",
     "type": "city",
-    "tier": 3,
+    "tier": 5,
+    "gamePopulation": 15000,
+    "historicalPopulationEstimate": null,
     "owner1000": "song",
     "localPolityName": null,
+    "culture": "east_asia",
+    "religionShares": {
+      "chinese_religion": 6000,
+      "buddhism": 4000
+    },
+    "startingBuildings": [
+      ["core_government", 5],
+      ["walls", 2],
+      ["farms", 2]
+    ],
+    "resources": [
+      "silk",
+      "tea"
+    ],
     "isPort": true,
     "onRiver": true,
+    "wallLevel": 2,
     "isCapital": false,
+    "heartlandOf": [
+      "song"
+    ],
     "greatCity": false,
     "foundedYear": null,
     "provenance": {
@@ -89,6 +139,11 @@
       "note": "model knowledge — needs verification."
     },
     "fieldProvenance": {
+      "gamePopulation": {
+        "status": "invented",
+        "sourceIds": [],
+        "note": "game scale"
+      },
       "owner1000": {
         "status": "estimated",
         "sourceIds": [],
@@ -99,6 +154,11 @@
         "sourceIds": [],
         "note": "model knowledge — needs verification; ancient or unknown foundation, null used"
       },
+      "religionShares": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification; [U] proportions are illustrative"
+      },
       "localNames": {
         "status": "estimated",
         "sourceIds": [],
@@ -107,7 +167,7 @@
       "tier": {
         "status": "invented",
         "sourceIds": [],
-        "note": "game scale: 5 great city, 4 capital, 3 other"
+        "note": "game scale: tier follows gamePopulation (balance.json settlement.cityTierMinPop)"
       }
     }
   },
@@ -126,20 +186,44 @@
     "lon": 113.26,
     "regionName": "Lingnan",
     "type": "city",
-    "tier": 3,
+    "tier": 5,
+    "gamePopulation": 14000,
+    "historicalPopulationEstimate": null,
     "owner1000": "song",
     "localPolityName": null,
+    "culture": "east_asia",
+    "religionShares": {
+      "chinese_religion": 6000,
+      "buddhism": 3000,
+      "sunni_islam": 1000
+    },
+    "startingBuildings": [
+      ["core_government", 5],
+      ["walls", 2],
+      ["farms", 2]
+    ],
+    "resources": [
+      "spices",
+      "silk"
+    ],
     "isPort": true,
     "onRiver": true,
+    "wallLevel": 2,
     "isCapital": false,
+    "heartlandOf": [],
     "greatCity": false,
     "foundedYear": null,
     "provenance": {
       "status": "estimated",
       "sourceIds": [],
-      "note": "model knowledge — needs verification. Major maritime trade port."
+      "note": "model knowledge — needs verification. Major maritime trade port. Muslim merchant community in the foreign quarter."
     },
     "fieldProvenance": {
+      "gamePopulation": {
+        "status": "invented",
+        "sourceIds": [],
+        "note": "game scale"
+      },
       "owner1000": {
         "status": "estimated",
         "sourceIds": [],
@@ -150,6 +234,11 @@
         "sourceIds": [],
         "note": "model knowledge — needs verification; ancient or unknown foundation, null used"
       },
+      "religionShares": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification; [U] proportions are illustrative"
+      },
       "localNames": {
         "status": "estimated",
         "sourceIds": [],
@@ -158,7 +247,7 @@
       "tier": {
         "status": "invented",
         "sourceIds": [],
-        "note": "game scale: 5 great city, 4 capital, 3 other"
+        "note": "game scale: tier follows gamePopulation (balance.json settlement.cityTierMinPop)"
       }
     }
   },
@@ -177,12 +266,33 @@
     "lon": 119.38,
     "regionName": "Upper Capital Circuit",
     "type": "city",
-    "tier": 4,
+    "tier": 3,
+    "gamePopulation": 5000,
+    "historicalPopulationEstimate": null,
     "owner1000": "liao",
     "localPolityName": null,
+    "culture": "steppe",
+    "religionShares": {
+      "tengri_steppe": 4000,
+      "buddhism": 4000,
+      "chinese_religion": 2000
+    },
+    "startingBuildings": [
+      ["core_government", 3],
+      ["walls", 3],
+      ["farms", 1]
+    ],
+    "resources": [
+      "horses",
+      "furs"
+    ],
     "isPort": false,
     "onRiver": false,
+    "wallLevel": 3,
     "isCapital": true,
+    "heartlandOf": [
+      "liao"
+    ],
     "greatCity": false,
     "foundedYear": 918,
     "provenance": {
@@ -191,6 +301,11 @@
       "note": "model knowledge — needs verification. Liao supreme capital."
     },
     "fieldProvenance": {
+      "gamePopulation": {
+        "status": "invented",
+        "sourceIds": [],
+        "note": "game scale"
+      },
       "owner1000": {
         "status": "estimated",
         "sourceIds": [],
@@ -201,6 +316,11 @@
         "sourceIds": [],
         "note": "model knowledge — needs verification"
       },
+      "religionShares": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification; [U] proportions are illustrative"
+      },
       "localNames": {
         "status": "estimated",
         "sourceIds": [],
@@ -209,7 +329,7 @@
       "tier": {
         "status": "invented",
         "sourceIds": [],
-        "note": "game scale: 5 great city, 4 capital, 3 other"
+        "note": "game scale: tier follows gamePopulation (balance.json settlement.cityTierMinPop)"
       }
     }
   },
@@ -234,11 +354,31 @@
     "regionName": "Kaegyŏng region",
     "type": "city",
     "tier": 4,
+    "gamePopulation": 8000,
+    "historicalPopulationEstimate": null,
     "owner1000": "goryeo",
     "localPolityName": null,
+    "culture": "east_asia",
+    "religionShares": {
+      "buddhism": 7000,
+      "chinese_religion": 3000
+    },
+    "startingBuildings": [
+      ["core_government", 4],
+      ["walls", 3],
+      ["farms", 2]
+    ],
+    "resources": [
+      "grain",
+      "porcelain_clay"
+    ],
     "isPort": false,
     "onRiver": false,
+    "wallLevel": 3,
     "isCapital": true,
+    "heartlandOf": [
+      "goryeo"
+    ],
     "greatCity": false,
     "foundedYear": null,
     "provenance": {
@@ -247,6 +387,11 @@
       "note": "model knowledge — needs verification."
     },
     "fieldProvenance": {
+      "gamePopulation": {
+        "status": "invented",
+        "sourceIds": [],
+        "note": "game scale"
+      },
       "owner1000": {
         "status": "estimated",
         "sourceIds": [],
@@ -257,6 +402,11 @@
         "sourceIds": [],
         "note": "model knowledge — needs verification; ancient or unknown foundation, null used"
       },
+      "religionShares": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification; [U] proportions are illustrative"
+      },
       "localNames": {
         "status": "estimated",
         "sourceIds": [],
@@ -265,7 +415,7 @@
       "tier": {
         "status": "invented",
         "sourceIds": [],
-        "note": "game scale: 5 great city, 4 capital, 3 other"
+        "note": "game scale: tier follows gamePopulation (balance.json settlement.cityTierMinPop)"
       }
     }
   },
@@ -289,12 +439,30 @@
     "lon": 135.77,
     "regionName": "Yamashiro",
     "type": "city",
-    "tier": 4,
+    "tier": 5,
+    "gamePopulation": 12000,
+    "historicalPopulationEstimate": null,
     "owner1000": "japan",
     "localPolityName": null,
+    "culture": "east_asia",
+    "religionShares": {
+      "shinto_buddhist": 10000
+    },
+    "startingBuildings": [
+      ["core_government", 5],
+      ["farms", 2]
+    ],
+    "resources": [
+      "grain",
+      "silk"
+    ],
     "isPort": false,
     "onRiver": false,
+    "wallLevel": 0,
     "isCapital": true,
+    "heartlandOf": [
+      "japan"
+    ],
     "greatCity": false,
     "foundedYear": 794,
     "provenance": {
@@ -303,12 +471,22 @@
       "note": "model knowledge — needs verification."
     },
     "fieldProvenance": {
+      "gamePopulation": {
+        "status": "invented",
+        "sourceIds": [],
+        "note": "game scale"
+      },
       "owner1000": {
         "status": "estimated",
         "sourceIds": [],
         "note": "model knowledge — needs verification"
       },
       "foundedYear": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification"
+      },
+      "religionShares": {
         "status": "estimated",
         "sourceIds": [],
         "note": "model knowledge — needs verification"
@@ -321,7 +499,7 @@
       "tier": {
         "status": "invented",
         "sourceIds": [],
-        "note": "game scale: 5 great city, 4 capital, 3 other"
+        "note": "game scale: tier follows gamePopulation (balance.json settlement.cityTierMinPop)"
       }
     }
   },
@@ -340,20 +518,44 @@
     "lon": 105.91,
     "regionName": "Red River delta",
     "type": "city",
-    "tier": 4,
+    "tier": 3,
+    "gamePopulation": 2500,
+    "historicalPopulationEstimate": null,
     "owner1000": "daicoviet",
     "localPolityName": null,
+    "culture": "east_asia",
+    "religionShares": {
+      "buddhism": 6000,
+      "chinese_religion": 4000
+    },
+    "startingBuildings": [
+      ["core_government", 3],
+      ["walls", 2],
+      ["farms", 1]
+    ],
+    "resources": [
+      "grain"
+    ],
     "isPort": false,
     "onRiver": false,
+    "wallLevel": 2,
     "isCapital": true,
+    "heartlandOf": [
+      "daicoviet"
+    ],
     "greatCity": false,
     "foundedYear": null,
     "provenance": {
       "status": "estimated",
       "sourceIds": [],
-      "note": "model knowledge — needs verification. Early Lê dynasty."
+      "note": "model knowledge — needs verification. Early Lê dynasty. [U] culture: Đại Cồ Việt placed in East Asia for its Sinitic court culture; alternative Southeast Asia."
     },
     "fieldProvenance": {
+      "gamePopulation": {
+        "status": "invented",
+        "sourceIds": [],
+        "note": "game scale"
+      },
       "owner1000": {
         "status": "estimated",
         "sourceIds": [],
@@ -364,6 +566,11 @@
         "sourceIds": [],
         "note": "model knowledge — needs verification; ancient or unknown foundation, null used"
       },
+      "religionShares": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification; [U] proportions are illustrative"
+      },
       "localNames": {
         "status": "estimated",
         "sourceIds": [],
@@ -372,7 +579,7 @@
       "tier": {
         "status": "invented",
         "sourceIds": [],
-        "note": "game scale: 5 great city, 4 capital, 3 other"
+        "note": "game scale: tier follows gamePopulation (balance.json settlement.cityTierMinPop)"
       }
     }
   }

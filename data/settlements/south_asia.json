@@ -15,19 +15,43 @@
     "regionName": "Multan",
     "type": "city",
     "tier": 4,
+    "gamePopulation": 7000,
+    "historicalPopulationEstimate": null,
     "owner1000": "multan",
     "localPolityName": null,
+    "culture": "south_asia",
+    "religionShares": {
+      "shia_islam": 6000,
+      "hinduism": 4000
+    },
+    "startingBuildings": [
+      ["core_government", 4],
+      ["walls", 3],
+      ["farms", 2]
+    ],
+    "resources": [
+      "cotton"
+    ],
     "isPort": false,
     "onRiver": true,
+    "wallLevel": 3,
     "isCapital": true,
+    "heartlandOf": [
+      "multan"
+    ],
     "greatCity": false,
     "foundedYear": null,
     "provenance": {
       "status": "estimated",
       "sourceIds": [],
-      "note": "model knowledge — needs verification. Ismaili emirate."
+      "note": "model knowledge — needs verification. Ismaili emirate. Ismaili rulers over a mostly Hindu population [U on proportions]."
     },
     "fieldProvenance": {
+      "gamePopulation": {
+        "status": "invented",
+        "sourceIds": [],
+        "note": "game scale"
+      },
       "owner1000": {
         "status": "estimated",
         "sourceIds": [],
@@ -38,6 +62,11 @@
         "sourceIds": [],
         "note": "model knowledge — needs verification; ancient or unknown foundation, null used"
       },
+      "religionShares": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification; [U] proportions are illustrative"
+      },
       "localNames": {
         "status": "estimated",
         "sourceIds": [],
@@ -46,7 +75,7 @@
       "tier": {
         "status": "invented",
         "sourceIds": [],
-        "note": "game scale: 5 great city, 4 capital, 3 other"
+        "note": "game scale: tier follows gamePopulation (balance.json settlement.cityTierMinPop)"
       }
     }
   },
@@ -66,11 +95,32 @@
     "regionName": "Antarvedi",
     "type": "city",
     "tier": 4,
+    "gamePopulation": 9000,
+    "historicalPopulationEstimate": null,
     "owner1000": "pratiharas",
     "localPolityName": null,
+    "culture": "south_asia",
+    "religionShares": {
+      "hinduism": 8000,
+      "buddhism": 1000,
+      "jainism": 1000
+    },
+    "startingBuildings": [
+      ["core_government", 4],
+      ["walls", 3],
+      ["farms", 2]
+    ],
+    "resources": [
+      "grain",
+      "cotton"
+    ],
     "isPort": false,
     "onRiver": true,
+    "wallLevel": 3,
     "isCapital": true,
+    "heartlandOf": [
+      "pratiharas"
+    ],
     "greatCity": false,
     "foundedYear": null,
     "provenance": {
@@ -79,6 +129,11 @@
       "note": "model knowledge — needs verification."
     },
     "fieldProvenance": {
+      "gamePopulation": {
+        "status": "invented",
+        "sourceIds": [],
+        "note": "game scale"
+      },
       "owner1000": {
         "status": "estimated",
         "sourceIds": [],
@@ -89,6 +144,11 @@
         "sourceIds": [],
         "note": "model knowledge — needs verification; ancient or unknown foundation, null used"
       },
+      "religionShares": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification; [U] proportions are illustrative"
+      },
       "localNames": {
         "status": "estimated",
         "sourceIds": [],
@@ -97,7 +157,7 @@
       "tier": {
         "status": "invented",
         "sourceIds": [],
-        "note": "game scale: 5 great city, 4 capital, 3 other"
+        "note": "game scale: tier follows gamePopulation (balance.json settlement.cityTierMinPop)"
       }
     }
   },
@@ -117,11 +177,32 @@
     "regionName": "Chola-nadu",
     "type": "city",
     "tier": 5,
+    "gamePopulation": 14000,
+    "historicalPopulationEstimate": null,
     "owner1000": "chola",
     "localPolityName": null,
+    "culture": "south_asia",
+    "religionShares": {
+      "hinduism": 9000,
+      "jainism": 500,
+      "buddhism": 500
+    },
+    "startingBuildings": [
+      ["core_government", 5],
+      ["walls", 2],
+      ["farms", 2]
+    ],
+    "resources": [
+      "grain",
+      "cotton"
+    ],
     "isPort": false,
     "onRiver": true,
+    "wallLevel": 2,
     "isCapital": true,
+    "heartlandOf": [
+      "chola"
+    ],
     "greatCity": true,
     "foundedYear": null,
     "provenance": {
@@ -130,6 +211,11 @@
       "note": "model knowledge — needs verification. Rajaraja I."
     },
     "fieldProvenance": {
+      "gamePopulation": {
+        "status": "invented",
+        "sourceIds": [],
+        "note": "game scale"
+      },
       "owner1000": {
         "status": "estimated",
         "sourceIds": [],
@@ -140,6 +226,11 @@
         "sourceIds": [],
         "note": "model knowledge — needs verification; ancient or unknown foundation, null used"
       },
+      "religionShares": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification; [U] proportions are illustrative"
+      },
       "localNames": {
         "status": "estimated",
         "sourceIds": [],
@@ -148,7 +239,7 @@
       "tier": {
         "status": "invented",
         "sourceIds": [],
-        "note": "game scale: 5 great city, 4 capital, 3 other"
+        "note": "game scale: tier follows gamePopulation (balance.json settlement.cityTierMinPop)"
       }
     }
   },
@@ -168,11 +259,29 @@
     "regionName": "Rajarata",
     "type": "city",
     "tier": 3,
+    "gamePopulation": 3000,
+    "historicalPopulationEstimate": null,
     "owner1000": "chola",
     "localPolityName": null,
+    "culture": "south_asia",
+    "religionShares": {
+      "buddhism": 8000,
+      "hinduism": 2000
+    },
+    "startingBuildings": [
+      ["core_government", 3],
+      ["walls", 2],
+      ["farms", 1]
+    ],
+    "resources": [
+      "pearls",
+      "grain"
+    ],
     "isPort": false,
     "onRiver": false,
+    "wallLevel": 2,
     "isCapital": false,
+    "heartlandOf": [],
     "greatCity": false,
     "foundedYear": null,
     "provenance": {
@@ -181,6 +290,11 @@
       "note": "model knowledge — needs verification. [U] Chola-held from about 993; v1 listed it as Sinhalese. Mahinda V held Rohana in the south."
     },
     "fieldProvenance": {
+      "gamePopulation": {
+        "status": "invented",
+        "sourceIds": [],
+        "note": "game scale"
+      },
       "owner1000": {
         "status": "estimated",
         "sourceIds": [],
@@ -191,6 +305,11 @@
         "sourceIds": [],
         "note": "model knowledge — needs verification; ancient or unknown foundation, null used"
       },
+      "religionShares": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification; [U] proportions are illustrative"
+      },
       "localNames": {
         "status": "estimated",
         "sourceIds": [],
@@ -199,7 +318,7 @@
       "tier": {
         "status": "invented",
         "sourceIds": [],
-        "note": "game scale: 5 great city, 4 capital, 3 other"
+        "note": "game scale: tier follows gamePopulation (balance.json settlement.cityTierMinPop)"
       }
     }
   }

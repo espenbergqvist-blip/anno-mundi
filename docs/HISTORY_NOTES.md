@@ -180,3 +180,78 @@ The map spike placed 67 anchor settlements. Barcelona and Kilwa needed their til
 **Snow tuning (owner feedback, 28 November 2026).** Turkey, Spain and Italy showed snow too often (a typical tile was white in 56–60% of winters in Italy, Turkey and Greece). Mediterranean mountains now need a cold or harsh winter, Mediterranean lowlands a harsh one (north of 42° only), and the dry Anatolian plateau a harsh one. Measured shares of winters with snow: Spain 10%, Italian peninsula 17%, western Turkey 15%, Greece 15%, Britain 45%, France 37%. Eastern Anatolia (the Erzurum highlands) still snows most winters, as it does in reality.
 
 **Finer grid (owner decision, 28 November 2026).** Tiles are now 0.25° (about 28 km). The rebake forced Venice (now inside its lagoon at this scale) and Kilwa to land; Tongatapu remains an island-rule tile; 1,586 island-rule tiles in all. Enclosed seas still have no open ocean. The South China Sea's open-ocean share fell from 13% to 6% (233 of 3,960 tiles) because more reefs register at the finer scale.
+
+## 15. Phase 2 settlements and factions (data pass)
+
+Status: Phase 2 data pass · 28 November 2026. All values are model knowledge (`estimated`, "needs verification"); no source was opened. Game populations, tiers, buildings and treasuries are `invented` game values.
+
+**Scope.** 53 settlements added (103 in all); the regional slice `data/scenarios/regional_slice.json` has 76. Seven factions added (all `ai_major`): Hungary, Normandy, Pamplona, Lade, the Swedes, Bohemia, Abkhazia–Kartli (`georgia`). Barcelona, Naples, Aleppo, Mosul, Tbilisi, Medina and Aden are Independent with local polity names. Tiers now follow `gamePopulation` (city thresholds in `balance.json`); the Phase 1 placeholder tiers are replaced. Religion shares are illustrative throughout.
+
+**Ownership in 1000**
+
+| Item | Choice | Alternatives considered |
+|---|---|---|
+| Zara (Zadar) [U] | Venice. Dalmatian towns submitted to Pietro II Orseolo in his expedition of 1000 | Independent Dalmatian town; Byzantine (sovereignty continued in name) |
+| Dyrrachium [U] | Bulgaria (held by Samuel from about 997 to about 1005) | Byzantine |
+| Skopje [U] | Bulgaria (surrendered to Basil II about 1004) | Byzantine |
+| Zaragoza [U] | Córdoba, under Tujibid governors (taifa only after 1010) | Independent |
+| Tripoli (Libya) [U] | Zirids | Direct Fatimid rule (about 1001); Banu Khazrun |
+| Damascus [U] | Fatimids; their rule was turbulent in the 990s | Local or contested control |
+| Laon [U] | France (royal city since 991) | Leave out; Bishop Adalbero as local power |
+| Mosul [U] | Independent, Uqaylid emirate | Buyid |
+| Aleppo [U] | Independent, Hamdanid emirate under the regent Luʾluʾ (as §3) | Byzantine protectorate as a vassal link |
+| Medina [U] | Independent, Husaynid emirs under Fatimid suzerainty (as Mecca) | Fatimid |
+| Aden [U] | Independent "Port of Aden"; Ziyadid authority weak, local rulers uncertain | Ziyadid faction |
+| Sijilmasa [U] | Maghrawa (Banu Khazrun) as Umayyad clients | Independent |
+| Barcelona [U] | Independent County of Barcelona | AI faction; French vassal |
+| Naples [U] | Independent Duchy of Naples (nominally Byzantine) | Byzantine |
+| Polotsk [U] | Rus (Iziaslav, son of Vladimir) | Separate principality |
+| Kraków [U] | Poland | Bohemian (earlier 10th century) |
+| Isfahan [U] | Buyids (Rayy branch; Kakuyids from about 1008) | Kakuyid/Independent |
+| Skara [U] | Swedes, second settlement as §2 | Independent Götaland |
+| Nidaros [U] | Lade, under Danish and Swedish overlordship (as §2) | Independent |
+| Pamplona [U] | Sancho III under regency (as §2) | García II alive until 1004 |
+| Prague [U] | Bohemia (Boleslaus III, deposed 1002–1003) | Independent duchy |
+
+**Factions**
+
+| Item | Choice | Alternatives considered |
+|---|---|---|
+| Buyid subtype [U] | Shia Islam, Twelver | Zaydi leanings of the early Buyids |
+| Zirid religion [U] | Shia Islam, Ismaili (official allegiance to the Fatimids until the 1040s) over a Maliki Sunni population | Sunni Islam |
+| Bulgaria culture [U] | Slavic, Baltic and Carpathian | Byzantine Commonwealth |
+| Đại Cồ Việt culture [U] | East Asia (Sinitic court culture) | Southeast Asia |
+| Maghrawa and Zirids culture [U] | Arab and Andalusi (no Amazigh culture group yet) | A new Amazigh culture group (IDEAS candidate) |
+| Lade religion [U] | Latin Christian (Earl Eiríkr baptised, did not enforce conversion) | Norse traditional |
+| Swedes religion [U] | Norse traditional (Olof baptised about 1008) | Latin Christian |
+| Gao religion [U] | West African traditional at start (conversion about 1000–1010) | Sunni Islam |
+| Hungary succession [U] | Culture default (seniority) | Primogeniture (Stephen's line) |
+| Georgia endonym [U] | None given; period Georgian form not checked | A modern Georgian form |
+| Lade endonym [U] | *Hlaðir* (the earls' seat) | None |
+| Normandy endonym [U] | *Normannia* (attested 11th century) | None |
+| Lineage: Byzantium | Bilateral; legitimacy passed through porphyrogenite daughters | Patrilineal |
+| Lineage: Khmer [U] | Bilateral | Patrilineal |
+| Lineage: Cahokia, Chaco, Tiwanaku [U] | Bilateral as neutral placeholder; descent rules unknown | Matrilineal |
+| Female rulers | Byzantium and Japan only (reigning precedent). Regents (Olga, Theophanu, Chengtian, Sayyida Shirin) not counted | Count regencies as precedent |
+| Rivals [U] | Game hints, e.g. Venice–Kalbids (siege of Bari 1002–1003), Normandy–England (Æthelred's raid about 1000), Georgia–Byzantium (Tao, 1000–1001) | — |
+
+**Settlement details**
+
+- **Religion shares [U]:** every mixed share is illustrative. Notable choices: Cairo and Alexandria with large Coptic shares (pace of conversion debated); Jerusalem with Muslims below half (majority debated); Córdoba 75% Muslim; Aleppo with a strong Shia share; Tbilisi Christian-majority under Muslim emirs; Novgorod with Finnic traditions as `uralic_traditions`; Esztergom with older Hungarian beliefs as `tengri_steppe` (nearest category, imperfect); Kilwa and Mogadishu shares uncertain.
+- **Resources [U]:** Trebizond silver (Pontic workings, activity around 1000 uncertain); Toledo iron (arms manufacture better documented later); Aswan gold (Wadi al-ʿAllaqi); Chichen Itza salt (control argued, not settled). Sijilmasa has gold and salt as traded goods, without mines.
+- **Local names [U]:** Skopje (Greek form only), Sredets, Polotsk, Smolensk (Slavonic romanisations), Magdeburg and Regensburg (Old High German spellings vary), Zara (Latin only), Esztergom (Latin only), Santiago (*Compostella* attested from the 11th century), Skara, Kutaisi and Tbilisi (Old Georgian spelling), Pamplona (Basque form attested later).
+- **Places [U]:** Basra placed on the Shatt al-Arab for its port; the medieval city lay to the south-west near al-Zubayr. Nidaros (997), Sigtuna (about 980), Lund (about 990) founding years are traditional.
+- **Historical population estimates [U]:** only Constantinople (200,000–400,000), Rome (20,000–35,000) and Córdoba (100,000–450,000); all others null.
+- **Forced land tiles** after the rebake: Venice, Zara, Dyrrachium, Athens, Mahdia, Aden, Kilwa (coastal sites whose 0.25° tile is mostly sea). Palermo no longer needs forcing.
+
+## 16. Phase 2 unit rosters (data pass)
+
+68 units for the six cultures of the regional slice (`data/units/`). Unit types and roles are model knowledge — needs verification; stats, costs and upkeep are invented. Uncertain items:
+- Latin household cavalry: the couched lance was only partly adopted by 1000; charge set below later knights [U]. Crossbow use around 1000 debated [U]. Organised urban militias are attested mainly from the later 11th century [U]. Traction trebuchets in the Latin West and Slavic lands by 1000 [U].
+- Housecarls attested from Cnut's reign (c. 1016); lock to 1016+ once era rules exist [U]. The Norse ship levy (leiðangr) is known from later law codes [U]. Gaelic kern and horsemen: equipment reconstructed; stirrup use uncertain [U].
+- Magyar horse archers should become Hungary-only once faction rosters exist; Western-style heavy cavalry in Hungary and Poland c. 1000 [U].
+- Varangian Guard: 988 founding follows common accounts; early size and organisation [U]. Trapezitai: a 10th-century frontier term; still a distinct unit c. 1000? [U]. Kataphraktoi less attested after c. 1000 [U]. Romanisations azat (Armenian) and aznauri (Georgian) to check [U].
+- Ṣaqāliba guard declines with the fitna after 1009 [U]. Sudanese archers: a Fatimid corps per the brief, no source opened [U]. Ribāṭ volunteers' scale varied [U]. Naphtha troops (naffāṭūn) in open battle rather than sieges [U].
+- Turkmen horse archers: large Oghuz migration into Khurāsān mostly after 1025 [U]. War elephants should be limited to Ghaznavid-held or India-linked provinces once faction rosters exist [U].
+
+**Regions (Phase 2).** Settled regions are a weighted flood fill from each settlement (terrain costs in `tools/lib/regions.ts`; reach about 2,000 km of plains travel), so neighbouring regions meet; impassable peaks block. 142,408 remote land tiles worldwide stay unclaimed until Phase 6a's cultural-land, uninhabited and wilderness polygons; the UI must not present them as empty or unclaimed lands of anyone (brief §4). Straits up to 4 water tiles (about 110 km) join regions (Bosporus, Messina, Otranto, Øresund).

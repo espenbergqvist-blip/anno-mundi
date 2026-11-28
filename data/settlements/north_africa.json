@@ -15,11 +15,37 @@
     "regionName": "Fez plain",
     "type": "city",
     "tier": 4,
+    "gamePopulation": 7000,
+    "historicalPopulationEstimate": null,
     "owner1000": "maghrawa",
     "localPolityName": null,
+    "culture": "arab_andalusi",
+    "religionShares": {
+      "sunni_islam": 9000,
+      "judaism": 1000
+    },
+    "startingBuildings": [
+      ["core_government", 4],
+      ["walls", 3],
+      ["farms", 2],
+      ["markets", 2],
+      ["roads", 1],
+      ["worship_sunni", 3],
+      ["worship_jewish", 1],
+      ["barracks", 2],
+      ["learning", 1]
+    ],
+    "resources": [
+      "grain",
+      "olive_oil"
+    ],
     "isPort": false,
     "onRiver": false,
+    "wallLevel": 3,
     "isCapital": true,
+    "heartlandOf": [
+      "maghrawa"
+    ],
     "greatCity": false,
     "foundedYear": null,
     "provenance": {
@@ -28,6 +54,11 @@
       "note": "model knowledge — needs verification. [U] Contested; Maghrawa as clients of Córdoba around 1000."
     },
     "fieldProvenance": {
+      "gamePopulation": {
+        "status": "invented",
+        "sourceIds": [],
+        "note": "game scale"
+      },
       "owner1000": {
         "status": "estimated",
         "sourceIds": [],
@@ -38,6 +69,11 @@
         "sourceIds": [],
         "note": "model knowledge — needs verification; ancient or unknown foundation, null used"
       },
+      "religionShares": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification; [U] proportions are illustrative"
+      },
       "localNames": {
         "status": "estimated",
         "sourceIds": [],
@@ -46,7 +82,7 @@
       "tier": {
         "status": "invented",
         "sourceIds": [],
-        "note": "game scale: 5 great city, 4 capital, 3 other"
+        "note": "game scale: tier follows gamePopulation (balance.json settlement.cityTierMinPop)"
       }
     }
   },
@@ -65,12 +101,42 @@
     "lon": 10.1,
     "regionName": "Ifriqiya",
     "type": "city",
-    "tier": 4,
+    "tier": 5,
+    "gamePopulation": 12000,
+    "historicalPopulationEstimate": null,
     "owner1000": "zirids",
     "localPolityName": null,
+    "culture": "arab_andalusi",
+    "religionShares": {
+      "sunni_islam": 9200,
+      "judaism": 700,
+      "shia_islam": 100
+    },
+    "startingBuildings": [
+      ["core_government", 5],
+      ["walls", 3],
+      ["farms", 3],
+      ["markets", 3],
+      ["roads", 1],
+      ["health", 1],
+      ["worship_sunni", 3],
+      ["worship_jewish", 1],
+      ["barracks", 2],
+      ["learning", 2],
+      ["stables", 1]
+    ],
+    "resources": [
+      "olive_oil",
+      "grain",
+      "horses"
+    ],
     "isPort": false,
     "onRiver": false,
+    "wallLevel": 3,
     "isCapital": true,
+    "heartlandOf": [
+      "zirids"
+    ],
     "greatCity": false,
     "foundedYear": 670,
     "provenance": {
@@ -79,6 +145,11 @@
       "note": "model knowledge — needs verification. Zirids ruled as Fatimid vassals (Overlordship)."
     },
     "fieldProvenance": {
+      "gamePopulation": {
+        "status": "invented",
+        "sourceIds": [],
+        "note": "game scale"
+      },
       "owner1000": {
         "status": "estimated",
         "sourceIds": [],
@@ -89,6 +160,11 @@
         "sourceIds": [],
         "note": "model knowledge — needs verification"
       },
+      "religionShares": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification; [U] proportions are illustrative"
+      },
       "localNames": {
         "status": "estimated",
         "sourceIds": [],
@@ -97,7 +173,7 @@
       "tier": {
         "status": "invented",
         "sourceIds": [],
-        "note": "game scale: 5 great city, 4 capital, 3 other"
+        "note": "game scale: tier follows gamePopulation (balance.json settlement.cityTierMinPop)"
       }
     }
   },
@@ -116,12 +192,46 @@
     "lon": 31.25,
     "regionName": "Lower Egypt",
     "type": "city",
-    "tier": 5,
+    "tier": 6,
+    "gamePopulation": 26000,
+    "historicalPopulationEstimate": null,
     "owner1000": "fatimids",
     "localPolityName": null,
+    "culture": "arab_andalusi",
+    "religionShares": {
+      "sunni_islam": 5500,
+      "miaphysite": 2500,
+      "shia_islam": 1000,
+      "judaism": 700,
+      "eastern_orthodox": 300
+    },
+    "startingBuildings": [
+      ["core_government", 6],
+      ["walls", 4],
+      ["farms", 3],
+      ["markets", 4],
+      ["roads", 2],
+      ["health", 2],
+      ["worship_sunni", 3],
+      ["worship_miaphysite", 1],
+      ["worship_shia", 1],
+      ["worship_jewish", 1],
+      ["barracks", 3],
+      ["andalusi_qaysariyya", 1],
+      ["learning", 3]
+    ],
+    "resources": [
+      "grain",
+      "papyrus_paper",
+      "sugar"
+    ],
     "isPort": false,
     "onRiver": true,
+    "wallLevel": 4,
     "isCapital": true,
+    "heartlandOf": [
+      "fatimids"
+    ],
     "greatCity": true,
     "foundedYear": 969,
     "provenance": {
@@ -130,6 +240,11 @@
       "note": "model knowledge — needs verification. Founded 969 by the Fatimids."
     },
     "fieldProvenance": {
+      "gamePopulation": {
+        "status": "invented",
+        "sourceIds": [],
+        "note": "game scale"
+      },
       "owner1000": {
         "status": "estimated",
         "sourceIds": [],
@@ -140,6 +255,11 @@
         "sourceIds": [],
         "note": "model knowledge — needs verification"
       },
+      "religionShares": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification; [U] proportions are illustrative; [U] the pace of Egypt's conversion to Islam is debated; Coptic Christians remained numerous; Ismaili rulers over a largely Sunni Muslim population."
+      },
       "localNames": {
         "status": "estimated",
         "sourceIds": [],
@@ -148,7 +268,518 @@
       "tier": {
         "status": "invented",
         "sourceIds": [],
-        "note": "game scale: 5 great city, 4 capital, 3 other"
+        "note": "game scale: tier follows gamePopulation (balance.json settlement.cityTierMinPop)"
+      }
+    }
+  },
+  {
+    "id": "alexandria",
+    "name": "Alexandria",
+    "localNames": [
+      {
+        "lang": "ar",
+        "name": "al-Iskandariyya",
+        "script": "Latn"
+      }
+    ],
+    "modernName": "Alexandria, Egypt",
+    "lat": 31.2,
+    "lon": 29.92,
+    "regionName": "Lower Egypt",
+    "type": "city",
+    "tier": 5,
+    "gamePopulation": 14000,
+    "historicalPopulationEstimate": null,
+    "owner1000": "fatimids",
+    "localPolityName": null,
+    "culture": "arab_andalusi",
+    "religionShares": {
+      "sunni_islam": 5000,
+      "miaphysite": 3000,
+      "judaism": 900,
+      "eastern_orthodox": 800,
+      "shia_islam": 300
+    },
+    "startingBuildings": [
+      ["core_government", 5],
+      ["walls", 4],
+      ["farms", 3],
+      ["markets", 3],
+      ["roads", 1],
+      ["ports", 3],
+      ["health", 1],
+      ["worship_sunni", 3],
+      ["worship_miaphysite", 1],
+      ["worship_jewish", 1],
+      ["worship_orthodox", 1],
+      ["andalusi_qaysariyya", 1],
+      ["learning", 2]
+    ],
+    "resources": [
+      "glass",
+      "papyrus_paper"
+    ],
+    "isPort": true,
+    "onRiver": false,
+    "wallLevel": 4,
+    "isCapital": false,
+    "heartlandOf": [
+      "fatimids"
+    ],
+    "greatCity": false,
+    "foundedYear": -331,
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "model knowledge — needs verification"
+    },
+    "fieldProvenance": {
+      "gamePopulation": {
+        "status": "invented",
+        "sourceIds": [],
+        "note": "game scale"
+      },
+      "owner1000": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification"
+      },
+      "foundedYear": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "founded 331 BCE by Alexander; model knowledge — needs verification"
+      },
+      "religionShares": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification; [U] proportions are illustrative"
+      },
+      "localNames": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification"
+      },
+      "tier": {
+        "status": "invented",
+        "sourceIds": [],
+        "note": "game scale: tier follows gamePopulation (balance.json settlement.cityTierMinPop)"
+      }
+    }
+  },
+  {
+    "id": "aswan",
+    "name": "Aswan",
+    "localNames": [
+      {
+        "lang": "ar",
+        "name": "Uswān",
+        "script": "Latn"
+      }
+    ],
+    "modernName": "Aswan, Egypt",
+    "lat": 24.09,
+    "lon": 32.9,
+    "regionName": "Upper Egypt",
+    "type": "city",
+    "tier": 3,
+    "gamePopulation": 3000,
+    "historicalPopulationEstimate": null,
+    "owner1000": "fatimids",
+    "localPolityName": null,
+    "culture": "arab_andalusi",
+    "religionShares": {
+      "sunni_islam": 7000,
+      "miaphysite": 3000
+    },
+    "startingBuildings": [
+      ["core_government", 3],
+      ["walls", 2],
+      ["farms", 2],
+      ["markets", 1],
+      ["mines", 1],
+      ["worship_sunni", 2],
+      ["worship_miaphysite", 1]
+    ],
+    "resources": [
+      "gold",
+      "grain"
+    ],
+    "isPort": false,
+    "onRiver": true,
+    "wallLevel": 2,
+    "isCapital": false,
+    "heartlandOf": [],
+    "greatCity": false,
+    "foundedYear": null,
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "model knowledge — needs verification. [U] Gold from the Wadi al-ʿAllaqi workings to the south-east; the Banu Kanz border emirs held real power locally."
+    },
+    "fieldProvenance": {
+      "gamePopulation": {
+        "status": "invented",
+        "sourceIds": [],
+        "note": "game scale"
+      },
+      "owner1000": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification"
+      },
+      "foundedYear": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification; ancient or unknown foundation, null used"
+      },
+      "religionShares": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification; [U] proportions are illustrative"
+      },
+      "localNames": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification"
+      },
+      "tier": {
+        "status": "invented",
+        "sourceIds": [],
+        "note": "game scale: tier follows gamePopulation (balance.json settlement.cityTierMinPop)"
+      }
+    }
+  },
+  {
+    "id": "mahdia",
+    "name": "Mahdia",
+    "localNames": [
+      {
+        "lang": "ar",
+        "name": "al-Mahdiyya",
+        "script": "Latn"
+      }
+    ],
+    "modernName": "Mahdia, Tunisia",
+    "lat": 35.5,
+    "lon": 11.06,
+    "regionName": "Sāḥil",
+    "type": "city",
+    "tier": 4,
+    "gamePopulation": 6000,
+    "historicalPopulationEstimate": null,
+    "owner1000": "zirids",
+    "localPolityName": null,
+    "culture": "arab_andalusi",
+    "religionShares": {
+      "sunni_islam": 9000,
+      "shia_islam": 500,
+      "judaism": 500
+    },
+    "startingBuildings": [
+      ["core_government", 4],
+      ["walls", 4],
+      ["farms", 2],
+      ["markets", 2],
+      ["roads", 1],
+      ["ports", 2],
+      ["worship_sunni", 3]
+    ],
+    "resources": [
+      "olive_oil",
+      "fish"
+    ],
+    "isPort": true,
+    "onRiver": false,
+    "wallLevel": 4,
+    "isCapital": false,
+    "heartlandOf": [
+      "zirids"
+    ],
+    "greatCity": false,
+    "foundedYear": 916,
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "model knowledge — needs verification. Fortified Fatimid foundation."
+    },
+    "fieldProvenance": {
+      "gamePopulation": {
+        "status": "invented",
+        "sourceIds": [],
+        "note": "game scale"
+      },
+      "owner1000": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification"
+      },
+      "foundedYear": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "begun 916, inaugurated 921; model knowledge — needs verification"
+      },
+      "religionShares": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification; [U] proportions are illustrative"
+      },
+      "localNames": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification"
+      },
+      "tier": {
+        "status": "invented",
+        "sourceIds": [],
+        "note": "game scale: tier follows gamePopulation (balance.json settlement.cityTierMinPop)"
+      }
+    }
+  },
+  {
+    "id": "tunis",
+    "name": "Tunis",
+    "localNames": [
+      {
+        "lang": "ar",
+        "name": "Tūnis",
+        "script": "Latn"
+      }
+    ],
+    "modernName": "Tunis, Tunisia",
+    "lat": 36.8,
+    "lon": 10.17,
+    "regionName": "Ifrīqiya",
+    "type": "city",
+    "tier": 4,
+    "gamePopulation": 6000,
+    "historicalPopulationEstimate": null,
+    "owner1000": "zirids",
+    "localPolityName": null,
+    "culture": "arab_andalusi",
+    "religionShares": {
+      "sunni_islam": 9500,
+      "judaism": 500
+    },
+    "startingBuildings": [
+      ["core_government", 4],
+      ["walls", 3],
+      ["farms", 2],
+      ["markets", 2],
+      ["roads", 1],
+      ["ports", 2],
+      ["worship_sunni", 3]
+    ],
+    "resources": [
+      "olive_oil",
+      "fish"
+    ],
+    "isPort": true,
+    "onRiver": false,
+    "wallLevel": 3,
+    "isCapital": false,
+    "heartlandOf": [],
+    "greatCity": false,
+    "foundedYear": null,
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "model knowledge — needs verification"
+    },
+    "fieldProvenance": {
+      "gamePopulation": {
+        "status": "invented",
+        "sourceIds": [],
+        "note": "game scale"
+      },
+      "owner1000": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification"
+      },
+      "foundedYear": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification; ancient or unknown foundation, null used"
+      },
+      "religionShares": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification; [U] proportions are illustrative"
+      },
+      "localNames": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification"
+      },
+      "tier": {
+        "status": "invented",
+        "sourceIds": [],
+        "note": "game scale: tier follows gamePopulation (balance.json settlement.cityTierMinPop)"
+      }
+    }
+  },
+  {
+    "id": "tripoli",
+    "name": "Tripoli",
+    "localNames": [
+      {
+        "lang": "ar",
+        "name": "Ṭarābulus",
+        "script": "Latn"
+      }
+    ],
+    "modernName": "Tripoli, Libya",
+    "lat": 32.89,
+    "lon": 13.19,
+    "regionName": "Tripolitania",
+    "type": "city",
+    "tier": 3,
+    "gamePopulation": 4000,
+    "historicalPopulationEstimate": null,
+    "owner1000": "zirids",
+    "localPolityName": null,
+    "culture": "arab_andalusi",
+    "religionShares": {
+      "sunni_islam": 8500,
+      "ibadi_islam": 1000,
+      "judaism": 500
+    },
+    "startingBuildings": [
+      ["core_government", 3],
+      ["walls", 3],
+      ["farms", 2],
+      ["markets", 1],
+      ["ports", 2],
+      ["worship_sunni", 2],
+      ["worship_ibadi", 1]
+    ],
+    "resources": [
+      "olive_oil"
+    ],
+    "isPort": true,
+    "onRiver": false,
+    "wallLevel": 3,
+    "isCapital": false,
+    "heartlandOf": [],
+    "greatCity": false,
+    "foundedYear": null,
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "model knowledge — needs verification"
+    },
+    "fieldProvenance": {
+      "gamePopulation": {
+        "status": "invented",
+        "sourceIds": [],
+        "note": "game scale"
+      },
+      "owner1000": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification; [U] Tripolitania passed between Zirid, direct Fatimid and local (Banu Khazrun) control around 1000–1001; Zirid chosen"
+      },
+      "foundedYear": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification; ancient or unknown foundation, null used"
+      },
+      "religionShares": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification; [U] proportions are illustrative; Ibadi communities of the Jabal Nafusa nearby."
+      },
+      "localNames": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification"
+      },
+      "tier": {
+        "status": "invented",
+        "sourceIds": [],
+        "note": "game scale: tier follows gamePopulation (balance.json settlement.cityTierMinPop)"
+      }
+    }
+  },
+  {
+    "id": "sijilmasa",
+    "name": "Sijilmasa",
+    "localNames": [
+      {
+        "lang": "ar",
+        "name": "Sijilmāsa",
+        "script": "Latn"
+      }
+    ],
+    "modernName": "near Rissani, Morocco",
+    "lat": 31.28,
+    "lon": -4.27,
+    "regionName": "Tāfīlālt",
+    "type": "city",
+    "tier": 3,
+    "gamePopulation": 4000,
+    "historicalPopulationEstimate": null,
+    "owner1000": "maghrawa",
+    "localPolityName": null,
+    "culture": "arab_andalusi",
+    "religionShares": {
+      "sunni_islam": 9000,
+      "judaism": 1000
+    },
+    "startingBuildings": [
+      ["core_government", 3],
+      ["walls", 2],
+      ["farms", 2],
+      ["markets", 1],
+      ["worship_sunni", 2],
+      ["worship_jewish", 1]
+    ],
+    "resources": [
+      "gold",
+      "salt"
+    ],
+    "isPort": false,
+    "onRiver": true,
+    "wallLevel": 2,
+    "isCapital": false,
+    "heartlandOf": [],
+    "greatCity": false,
+    "foundedYear": 757,
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "model knowledge — needs verification. Northern terminus of the Saharan gold trade; gold and salt are traded here, not mined."
+    },
+    "fieldProvenance": {
+      "gamePopulation": {
+        "status": "invented",
+        "sourceIds": [],
+        "note": "game scale"
+      },
+      "owner1000": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification; [U] the Maghrawa (Banu Khazrun) took Sijilmasa in the 970s as Umayyad clients; alternative: Independent"
+      },
+      "foundedYear": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "[U] traditionally 757; model knowledge — needs verification"
+      },
+      "religionShares": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification; [U] proportions are illustrative"
+      },
+      "localNames": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification"
+      },
+      "tier": {
+        "status": "invented",
+        "sourceIds": [],
+        "note": "game scale: tier follows gamePopulation (balance.json settlement.cityTierMinPop)"
       }
     }
   }

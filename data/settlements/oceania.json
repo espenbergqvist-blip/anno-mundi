@@ -14,12 +14,29 @@
     "lon": -175.1,
     "regionName": "Tongatapu",
     "type": "city",
-    "tier": 4,
+    "tier": 2,
+    "gamePopulation": 1200,
+    "historicalPopulationEstimate": null,
     "owner1000": "tonga",
     "localPolityName": null,
+    "culture": "americas_oceania",
+    "religionShares": {
+      "polynesian_oceanic": 10000
+    },
+    "startingBuildings": [
+      ["core_government", 2],
+      ["farms", 1]
+    ],
+    "resources": [
+      "fish"
+    ],
     "isPort": true,
     "onRiver": false,
+    "wallLevel": 0,
     "isCapital": true,
+    "heartlandOf": [
+      "tonga"
+    ],
     "greatCity": false,
     "foundedYear": null,
     "provenance": {
@@ -28,6 +45,11 @@
       "note": "model knowledge — needs verification. [U] Traditional founding of the Tuʻi Tonga line about 950. Small island; tests the island rule."
     },
     "fieldProvenance": {
+      "gamePopulation": {
+        "status": "invented",
+        "sourceIds": [],
+        "note": "game scale"
+      },
       "owner1000": {
         "status": "estimated",
         "sourceIds": [],
@@ -38,6 +60,11 @@
         "sourceIds": [],
         "note": "model knowledge — needs verification; ancient or unknown foundation, null used"
       },
+      "religionShares": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification"
+      },
       "localNames": {
         "status": "estimated",
         "sourceIds": [],
@@ -46,7 +73,7 @@
       "tier": {
         "status": "invented",
         "sourceIds": [],
-        "note": "game scale: 5 great city, 4 capital, 3 other"
+        "note": "game scale: tier follows gamePopulation (balance.json settlement.cityTierMinPop)"
       }
     }
   }

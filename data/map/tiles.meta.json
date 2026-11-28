@@ -590,9 +590,29 @@
       "row": 84,
       "landForced": false
     },
+    "aden": {
+      "col": 900,
+      "row": 236,
+      "landForced": true
+    },
+    "aleppo": {
+      "col": 868,
+      "row": 143,
+      "landForced": false
+    },
+    "alexandria": {
+      "col": 839,
+      "row": 163,
+      "landForced": false
+    },
     "ani": {
       "col": 894,
       "row": 125,
+      "landForced": false
+    },
+    "antioch": {
+      "col": 864,
+      "row": 143,
       "landForced": false
     },
     "anuradhapura": {
@@ -600,9 +620,34 @@
       "row": 254,
       "landForced": false
     },
+    "aswan": {
+      "col": 851,
+      "row": 191,
+      "landForced": false
+    },
+    "athens": {
+      "col": 814,
+      "row": 136,
+      "landForced": true
+    },
     "baghdad": {
       "col": 897,
       "row": 154,
+      "landForced": false
+    },
+    "barcelona": {
+      "col": 728,
+      "row": 122,
+      "landForced": false
+    },
+    "bari": {
+      "col": 787,
+      "row": 123,
+      "landForced": false
+    },
+    "basra": {
+      "col": 911,
+      "row": 166,
       "landForced": false
     },
     "bukhara": {
@@ -630,6 +675,11 @@
       "row": 205,
       "landForced": false
     },
+    "cologne": {
+      "col": 747,
+      "row": 84,
+      "landForced": false
+    },
     "constantinople": {
       "col": 835,
       "row": 123,
@@ -640,9 +690,24 @@
       "row": 136,
       "landForced": false
     },
+    "damascus": {
+      "col": 865,
+      "row": 153,
+      "landForced": false
+    },
     "dublin": {
       "col": 694,
       "row": 74,
+      "landForced": false
+    },
+    "dyrrachium": {
+      "col": 797,
+      "row": 122,
+      "landForced": true
+    },
+    "esztergom": {
+      "col": 794,
+      "row": 96,
       "landForced": false
     },
     "fez": {
@@ -690,6 +755,11 @@
       "row": 206,
       "landForced": false
     },
+    "isfahan": {
+      "col": 926,
+      "row": 157,
+      "landForced": false
+    },
     "jerusalem": {
       "col": 860,
       "row": 160,
@@ -730,9 +800,24 @@
       "row": 224,
       "landForced": false
     },
+    "krakow": {
+      "col": 799,
+      "row": 87,
+      "landForced": false
+    },
+    "kutaisi": {
+      "col": 890,
+      "row": 118,
+      "landForced": false
+    },
     "kyiv": {
       "col": 842,
       "row": 86,
+      "landForced": false
+    },
+    "laon": {
+      "col": 734,
+      "row": 89,
       "landForced": false
     },
     "leon": {
@@ -740,9 +825,39 @@
       "row": 117,
       "landForced": false
     },
+    "london": {
+      "col": 719,
+      "row": 81,
+      "landForced": false
+    },
+    "lund": {
+      "col": 772,
+      "row": 65,
+      "landForced": false
+    },
+    "magdeburg": {
+      "col": 766,
+      "row": 79,
+      "landForced": false
+    },
+    "mahdia": {
+      "col": 764,
+      "row": 146,
+      "landForced": true
+    },
+    "mainz": {
+      "col": 753,
+      "row": 88,
+      "landForced": false
+    },
     "mecca": {
       "col": 879,
       "row": 202,
+      "landForced": false
+    },
+    "medina": {
+      "col": 878,
+      "row": 190,
       "landForced": false
     },
     "mogadishu": {
@@ -750,9 +865,29 @@
       "row": 279,
       "landForced": false
     },
+    "mosul": {
+      "col": 892,
+      "row": 142,
+      "landForced": false
+    },
     "multan": {
       "col": 1005,
       "row": 167,
+      "landForced": false
+    },
+    "naples": {
+      "col": 777,
+      "row": 124,
+      "landForced": false
+    },
+    "nicaea": {
+      "col": 838,
+      "row": 126,
+      "landForced": false
+    },
+    "nidaros": {
+      "col": 761,
+      "row": 34,
       "landForced": false
     },
     "novgorod": {
@@ -770,6 +905,11 @@
       "row": 215,
       "landForced": false
     },
+    "orleans": {
+      "col": 727,
+      "row": 96,
+      "landForced": false
+    },
     "palembang": {
       "col": 1139,
       "row": 299,
@@ -780,9 +920,29 @@
       "row": 135,
       "landForced": false
     },
+    "pamplona": {
+      "col": 713,
+      "row": 116,
+      "landForced": false
+    },
     "paris": {
       "col": 729,
       "row": 92,
+      "landForced": false
+    },
+    "pavia": {
+      "col": 756,
+      "row": 107,
+      "landForced": false
+    },
+    "polotsk": {
+      "col": 835,
+      "row": 66,
+      "landForced": false
+    },
+    "prague": {
+      "col": 777,
+      "row": 87,
       "landForced": false
     },
     "rayy": {
@@ -790,9 +950,29 @@
       "row": 145,
       "landForced": false
     },
+    "regensburg": {
+      "col": 768,
+      "row": 91,
+      "landForced": false
+    },
     "rome": {
       "col": 770,
       "row": 120,
+      "landForced": false
+    },
+    "rouen": {
+      "col": 724,
+      "row": 90,
+      "landForced": false
+    },
+    "santiago": {
+      "col": 685,
+      "row": 116,
+      "landForced": false
+    },
+    "seville": {
+      "col": 696,
+      "row": 138,
       "landForced": false
     },
     "shangjing": {
@@ -800,14 +980,64 @@
       "row": 112,
       "landForced": false
     },
+    "shiraz": {
+      "col": 930,
+      "row": 169,
+      "landForced": false
+    },
+    "sigtuna": {
+      "col": 790,
+      "row": 49,
+      "landForced": false
+    },
+    "sijilmasa": {
+      "col": 702,
+      "row": 162,
+      "landForced": false
+    },
+    "skara": {
+      "col": 773,
+      "row": 54,
+      "landForced": false
+    },
+    "skopje": {
+      "col": 805,
+      "row": 120,
+      "landForced": false
+    },
+    "smolensk": {
+      "col": 848,
+      "row": 68,
+      "landForced": false
+    },
+    "sredets": {
+      "col": 813,
+      "row": 117,
+      "landForced": false
+    },
+    "tbilisi": {
+      "col": 899,
+      "row": 121,
+      "landForced": false
+    },
     "thanjavur": {
       "col": 1036,
       "row": 244,
       "landForced": false
     },
+    "thessaloniki": {
+      "col": 811,
+      "row": 125,
+      "landForced": false
+    },
     "tiwanaku": {
       "col": 445,
       "row": 354,
+      "landForced": false
+    },
+    "toledo": {
+      "col": 703,
+      "row": 128,
       "landForced": false
     },
     "tollan": {
@@ -818,6 +1048,26 @@
     "tongatapu": {
       "col": 19,
       "row": 372,
+      "landForced": false
+    },
+    "trebizond": {
+      "col": 878,
+      "row": 124,
+      "landForced": false
+    },
+    "tripoli": {
+      "col": 772,
+      "row": 156,
+      "landForced": false
+    },
+    "tunis": {
+      "col": 760,
+      "row": 140,
+      "landForced": false
+    },
+    "valencia": {
+      "col": 718,
+      "row": 130,
       "landForced": false
     },
     "venice": {
@@ -833,6 +1083,21 @@
     "yasodharapura": {
       "col": 1135,
       "row": 234,
+      "landForced": false
+    },
+    "york": {
+      "col": 715,
+      "row": 72,
+      "landForced": false
+    },
+    "zara": {
+      "col": 780,
+      "row": 111,
+      "landForced": true
+    },
+    "zaragoza": {
+      "col": 716,
+      "row": 121,
       "landForced": false
     }
   },
@@ -879,5 +1144,5 @@
     }
   ],
   "bakedOn": "2026-11-28",
-  "sha": "ab0c1e54ce436f0a"
+  "sha": "eb74f0abe16e3267"
 }

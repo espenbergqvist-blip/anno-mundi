@@ -15,11 +15,28 @@
     "regionName": "Tula valley",
     "type": "city",
     "tier": 4,
+    "gamePopulation": 6500,
+    "historicalPopulationEstimate": null,
     "owner1000": "toltec",
     "localPolityName": null,
+    "culture": "mesoamerica",
+    "religionShares": {
+      "mesoamerican_religion": 10000
+    },
+    "startingBuildings": [
+      ["core_government", 4],
+      ["farms", 2]
+    ],
+    "resources": [
+      "obsidian"
+    ],
     "isPort": false,
     "onRiver": false,
+    "wallLevel": 0,
     "isCapital": true,
+    "heartlandOf": [
+      "toltec"
+    ],
     "greatCity": false,
     "foundedYear": null,
     "provenance": {
@@ -28,6 +45,11 @@
       "note": "model knowledge — needs verification. [U] Extent of Toltec control."
     },
     "fieldProvenance": {
+      "gamePopulation": {
+        "status": "invented",
+        "sourceIds": [],
+        "note": "game scale"
+      },
       "owner1000": {
         "status": "estimated",
         "sourceIds": [],
@@ -38,6 +60,11 @@
         "sourceIds": [],
         "note": "model knowledge — needs verification; ancient or unknown foundation, null used"
       },
+      "religionShares": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification"
+      },
       "localNames": {
         "status": "estimated",
         "sourceIds": [],
@@ -46,7 +73,7 @@
       "tier": {
         "status": "invented",
         "sourceIds": [],
-        "note": "game scale: 5 great city, 4 capital, 3 other"
+        "note": "game scale: tier follows gamePopulation (balance.json settlement.cityTierMinPop)"
       }
     }
   },
@@ -65,20 +92,43 @@
     "lon": -88.57,
     "regionName": "Northern Yucatán",
     "type": "city",
-    "tier": 4,
+    "tier": 3,
+    "gamePopulation": 4000,
+    "historicalPopulationEstimate": null,
     "owner1000": "chichen",
     "localPolityName": null,
+    "culture": "mesoamerica",
+    "religionShares": {
+      "mesoamerican_religion": 10000
+    },
+    "startingBuildings": [
+      ["core_government", 3],
+      ["farms", 1]
+    ],
+    "resources": [
+      "salt",
+      "cotton"
+    ],
     "isPort": false,
     "onRiver": false,
+    "wallLevel": 0,
     "isCapital": true,
+    "heartlandOf": [
+      "chichen"
+    ],
     "greatCity": false,
     "foundedYear": null,
     "provenance": {
       "status": "estimated",
       "sourceIds": [],
-      "note": "model knowledge — needs verification."
+      "note": "model knowledge — needs verification. [U] salt as a resource: Chichen's control of northern Yucatán salt is argued, not settled."
     },
     "fieldProvenance": {
+      "gamePopulation": {
+        "status": "invented",
+        "sourceIds": [],
+        "note": "game scale"
+      },
       "owner1000": {
         "status": "estimated",
         "sourceIds": [],
@@ -89,6 +139,11 @@
         "sourceIds": [],
         "note": "model knowledge — needs verification; ancient or unknown foundation, null used"
       },
+      "religionShares": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification"
+      },
       "localNames": {
         "status": "estimated",
         "sourceIds": [],
@@ -97,7 +152,7 @@
       "tier": {
         "status": "invented",
         "sourceIds": [],
-        "note": "game scale: 5 great city, 4 capital, 3 other"
+        "note": "game scale: tier follows gamePopulation (balance.json settlement.cityTierMinPop)"
       }
     }
   },
@@ -110,12 +165,27 @@
     "lon": -107.96,
     "regionName": "San Juan Basin",
     "type": "city",
-    "tier": 4,
+    "tier": 2,
+    "gamePopulation": 400,
+    "historicalPopulationEstimate": null,
     "owner1000": "chaco",
     "localPolityName": null,
+    "culture": "americas_oceania",
+    "religionShares": {
+      "north_american_traditions": 10000
+    },
+    "startingBuildings": [
+      ["core_government", 2],
+      ["farms", 1]
+    ],
+    "resources": [],
     "isPort": false,
     "onRiver": false,
+    "wallLevel": 0,
     "isCapital": true,
+    "heartlandOf": [
+      "chaco"
+    ],
     "greatCity": false,
     "foundedYear": null,
     "provenance": {
@@ -124,6 +194,11 @@
       "note": "model knowledge — needs verification. A regional network rather than a state."
     },
     "fieldProvenance": {
+      "gamePopulation": {
+        "status": "invented",
+        "sourceIds": [],
+        "note": "game scale"
+      },
       "owner1000": {
         "status": "estimated",
         "sourceIds": [],
@@ -134,6 +209,11 @@
         "sourceIds": [],
         "note": "model knowledge — needs verification; ancient or unknown foundation, null used"
       },
+      "religionShares": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification"
+      },
       "localNames": {
         "status": "estimated",
         "sourceIds": [],
@@ -142,7 +222,7 @@
       "tier": {
         "status": "invented",
         "sourceIds": [],
-        "note": "game scale: 5 great city, 4 capital, 3 other"
+        "note": "game scale: tier follows gamePopulation (balance.json settlement.cityTierMinPop)"
       }
     }
   },
@@ -155,12 +235,29 @@
     "lon": -90.06,
     "regionName": "American Bottom",
     "type": "city",
-    "tier": 4,
+    "tier": 2,
+    "gamePopulation": 1000,
+    "historicalPopulationEstimate": null,
     "owner1000": "cahokia",
     "localPolityName": null,
+    "culture": "americas_oceania",
+    "religionShares": {
+      "north_american_traditions": 10000
+    },
+    "startingBuildings": [
+      ["core_government", 2],
+      ["farms", 1]
+    ],
+    "resources": [
+      "grain"
+    ],
     "isPort": false,
     "onRiver": true,
+    "wallLevel": 0,
     "isCapital": true,
+    "heartlandOf": [
+      "cahokia"
+    ],
     "greatCity": false,
     "foundedYear": null,
     "provenance": {
@@ -169,6 +266,11 @@
       "note": "model knowledge — needs verification. [U] Major growth came about 1050; the site's original name is unknown."
     },
     "fieldProvenance": {
+      "gamePopulation": {
+        "status": "invented",
+        "sourceIds": [],
+        "note": "game scale"
+      },
       "owner1000": {
         "status": "estimated",
         "sourceIds": [],
@@ -179,6 +281,11 @@
         "sourceIds": [],
         "note": "model knowledge — needs verification; ancient or unknown foundation, null used"
       },
+      "religionShares": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification"
+      },
       "localNames": {
         "status": "estimated",
         "sourceIds": [],
@@ -187,7 +294,7 @@
       "tier": {
         "status": "invented",
         "sourceIds": [],
-        "note": "game scale: 5 great city, 4 capital, 3 other"
+        "note": "game scale: tier follows gamePopulation (balance.json settlement.cityTierMinPop)"
       }
     }
   },
@@ -206,12 +313,29 @@
     "lon": -68.67,
     "regionName": "Lake Titicaca basin",
     "type": "city",
-    "tier": 4,
+    "tier": 3,
+    "gamePopulation": 4000,
+    "historicalPopulationEstimate": null,
     "owner1000": "tiwanaku",
     "localPolityName": null,
+    "culture": "andes",
+    "religionShares": {
+      "andean_religion": 10000
+    },
+    "startingBuildings": [
+      ["core_government", 3],
+      ["farms", 1]
+    ],
+    "resources": [
+      "wool"
+    ],
     "isPort": false,
     "onRiver": false,
+    "wallLevel": 0,
     "isCapital": true,
+    "heartlandOf": [
+      "tiwanaku"
+    ],
     "greatCity": false,
     "foundedYear": null,
     "provenance": {
@@ -220,6 +344,11 @@
       "note": "model knowledge — needs verification. Late, declining phase."
     },
     "fieldProvenance": {
+      "gamePopulation": {
+        "status": "invented",
+        "sourceIds": [],
+        "note": "game scale"
+      },
       "owner1000": {
         "status": "estimated",
         "sourceIds": [],
@@ -230,6 +359,11 @@
         "sourceIds": [],
         "note": "model knowledge — needs verification; ancient or unknown foundation, null used"
       },
+      "religionShares": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification"
+      },
       "localNames": {
         "status": "estimated",
         "sourceIds": [],
@@ -238,7 +372,7 @@
       "tier": {
         "status": "invented",
         "sourceIds": [],
-        "note": "game scale: 5 great city, 4 capital, 3 other"
+        "note": "game scale: tier follows gamePopulation (balance.json settlement.cityTierMinPop)"
       }
     }
   }

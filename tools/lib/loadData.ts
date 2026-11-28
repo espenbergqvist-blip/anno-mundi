@@ -88,9 +88,13 @@ export function loadData(): GameData {
       RegionOverridesFileSchema,
     ),
     cultures: jsonFilesIn(join(DATA, 'cultures')).flatMap((f) => parseFile(f, CultureFileSchema)),
-    religions: jsonFilesIn(join(DATA, 'religions')).flatMap((f) => parseFile(f, ReligionFileSchema)),
+    religions: jsonFilesIn(join(DATA, 'religions')).flatMap((f) =>
+      parseFile(f, ReligionFileSchema),
+    ),
     resources: parseFile(join(DATA, 'resources.json'), ResourceFileSchema),
-    buildings: jsonFilesIn(join(DATA, 'buildings')).flatMap((f) => parseFile(f, BuildingFileSchema)),
+    buildings: jsonFilesIn(join(DATA, 'buildings')).flatMap((f) =>
+      parseFile(f, BuildingFileSchema),
+    ),
     units: jsonFilesIn(join(DATA, 'units')).flatMap((f) => parseFile(f, UnitFileSchema)),
     scenarios: jsonFilesIn(join(DATA, 'scenarios')).map((f) => parseFile(f, ScenarioSchema)),
   };

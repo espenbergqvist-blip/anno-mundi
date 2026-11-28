@@ -1,8 +1,8 @@
 {
   "bakedOn": "2026-11-28",
-  "sha": "ab0c1e54ce436f0a",
-  "landTiles": 234038,
-  "waterTiles": 503242,
+  "sha": "054cef0839a5b749",
+  "landTiles": 234043,
+  "waterTiles": 503237,
   "islandRuleTiles": 1586,
   "forcedLandTiles": [
     {
@@ -11,6 +11,41 @@
       "lat": 45.375,
       "lon": 12.375,
       "why": "settlement venice"
+    },
+    {
+      "col": 780,
+      "row": 111,
+      "lat": 44.125,
+      "lon": 15.125,
+      "why": "settlement zara"
+    },
+    {
+      "col": 797,
+      "row": 122,
+      "lat": 41.375,
+      "lon": 19.375,
+      "why": "settlement dyrrachium"
+    },
+    {
+      "col": 814,
+      "row": 136,
+      "lat": 37.875,
+      "lon": 23.625,
+      "why": "settlement athens"
+    },
+    {
+      "col": 764,
+      "row": 146,
+      "lat": 35.375,
+      "lon": 11.125,
+      "why": "settlement mahdia"
+    },
+    {
+      "col": 900,
+      "row": 236,
+      "lat": 12.875,
+      "lon": 45.125,
+      "why": "settlement aden"
     },
     {
       "col": 878,
@@ -26,13 +61,13 @@
   "riverEdges": 14189,
   "terrainCounts": {
     "deep_ocean": 428594,
-    "shallow_sea": 49554,
-    "coastal_water": 23811,
+    "shallow_sea": 49548,
+    "coastal_water": 23812,
     "lake": 1283,
-    "plains": 20913,
+    "plains": 20916,
     "grassland": 22103,
-    "steppe": 24800,
-    "desert": 38614,
+    "steppe": 24801,
+    "desert": 38615,
     "forest": 54983,
     "jungle": 13401,
     "hills": 28626,
@@ -46,7 +81,7 @@
     {
       "id": "mediterranean",
       "name": "Mediterranean Sea",
-      "waterTiles": 4078,
+      "waterTiles": 4074,
       "openOceanTiles": 0,
       "mustHaveNoOpenOcean": true
     },
@@ -97,7 +132,7 @@
     {
       "id": "bake-is-current",
       "pass": true,
-      "detail": "50 settlements in data and bake"
+      "detail": "103 settlements in data and bake"
     },
     {
       "id": "settlements-on-land",
