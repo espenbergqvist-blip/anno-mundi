@@ -662,6 +662,26 @@
     "value": 1,
     "why": "The AI recruits an agent only if a year's income stays in the treasury afterwards."
   },
+  "ai.dealsPerTurn": {
+    "value": 2,
+    "why": "At most 2 deals proposed by an AI realm per turn (keeps diplomacy readable and cheap)."
+  },
+  "ai.allianceAttitude": {
+    "value": 50,
+    "why": "An AI realm seeks an alliance with a realm it regards at +50 or better (brief §5.10 attitude)."
+  },
+  "ai.marriageChanceBp": {
+    "value": 1500,
+    "why": "Each turn an AI realm looks for a marriage with another house of its faith with this chance (owner decision: marriages as diplomacy)."
+  },
+  "ai.vassalStrengthPct": {
+    "value": 300,
+    "why": "An AI realm demands overlordship of an enemy it outmatches three to one."
+  },
+  "ai.humanOfferChanceBp": {
+    "value": 2500,
+    "why": "AI offers to a human player are rationed: a 25% chance when it has one, and one open offer at a time."
+  },
   "ai.warGarrisonExtra": {
     "value": 3,
     "why": "At war the AI recruits until a settlement holds tier + 3 units, giving the military AI garrisons to form field armies from (3f)."

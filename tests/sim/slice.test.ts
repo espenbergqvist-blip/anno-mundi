@@ -5,7 +5,13 @@
  */
 import { gzipSync, strToU8 } from 'fflate';
 import { describe, expect, it } from 'vitest';
-import { aiSettingsFrom, courtSettingsFrom, militarySettingsFrom, playTurn } from '@anno/ai';
+import {
+  aiSettingsFrom,
+  courtSettingsFrom,
+  diplomacySettingsFrom,
+  militarySettingsFrom,
+  playTurn,
+} from '@anno/ai';
 import { hashState, makeSave, newGame, readSave, type Command, type GameState } from '@anno/sim';
 import { loadWorld } from '../../tools/lib/world.ts';
 
@@ -14,6 +20,7 @@ const scenario = data.scenarios.find((s) => s.id === 'regional_slice')!;
 const settings = aiSettingsFrom(data.balance);
 const military = militarySettingsFrom(data.balance);
 const court = courtSettingsFrom(data.balance);
+const diplomacy = diplomacySettingsFrom(data.balance);
 const winter = data.balance['climate.winterSeverityBp']!.value as number[];
 
 function start(seed: number): GameState {
@@ -43,6 +50,7 @@ function run(seed: number, turns: number, onWork?: () => void) {
       onWork,
       military,
       court,
+      diplomacy,
     );
     worstAiMs = Math.max(worstAiMs, performance.now() - t0);
     s = r.state;
@@ -118,6 +126,7 @@ describe('regional slice', () => {
           undefined,
           military,
           court,
+          diplomacy,
         );
         s = r.state;
         if (r.events.some((e) => e.type === 'SettlementCaptured')) {

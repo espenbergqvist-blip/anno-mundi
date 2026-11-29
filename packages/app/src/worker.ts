@@ -4,6 +4,7 @@ import { gunzipSync, gzipSync, strFromU8, strToU8 } from 'fflate';
 import {
   aiSettingsFrom,
   courtSettingsFrom,
+  diplomacySettingsFrom,
   factionStrength,
   militarySettingsFrom,
   playTurn,
@@ -92,6 +93,7 @@ let world = buildGameWorld();
 const aiSettings = aiSettingsFrom(balance);
 const militarySettings = militarySettingsFrom(balance);
 const courtSettings = courtSettingsFrom(balance);
+const diplomacySettings = diplomacySettingsFrom(balance);
 const PREVIEW_RESOLVES = balanceNumber('battle.previewResolves');
 const INDEPENDENT_COLOR = '#9a9a9a';
 const PLAYER = 'p1';
@@ -757,6 +759,7 @@ const api = {
       undefined,
       militarySettings,
       courtSettings,
+      diplomacySettings,
     );
     turnStart = r.state;
     current = r.state;

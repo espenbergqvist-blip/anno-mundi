@@ -1,0 +1,174 @@
+/**
+ * AI diplomacy (brief §5.10, §5.15): an AI realm seeks trade, alliances and
+ * marriages with realms it likes, demands overlordship of much weaker foes,
+ * and joins Sanctioned Wars of its faith. It only proposes deals the other
+ * side would accept (the same value function the receiver uses), except to
+ * human players, who receive occasional offers to answer. Deterministic;
+ * effort counted in work units.
+ */
+import {
+  attitude,
+  chooseTarget,
+  dateOfTurn,
+  deriveRng,
+  effectiveAttrs,
+  isHuman,
+  itemProblem,
+  nextInt,
+  relationOf,
+  sortedIds,
+  stanceOf,
+  valueDeal,
+  type Command,
+  type DealItem,
+  type GameState,
+  type World,
+} from '@anno/sim';
+import type { Budget } from './budget.ts';
+
+export interface DiplomacySettings {
+  dealsPerTurn: number;
+  allianceAttitude: number;
+  marriageChanceBp: number;
+  vassalStrengthPct: number;
+  humanOfferChanceBp: number;
+}
+
+function strength(world: World, s: GameState, f: string): number {
+  let total = 1;
+  for (const id of sortedIds(s.settlements))
+    if (s.settlements[id]!.owner === f) for (const g of s.settlements[id]!.garrison) total += g.men;
+  for (const id of sortedIds(s.armies))
+    if (s.armies[id]!.owner === f) for (const u of s.armies[id]!.units) total += u.men;
+  return total;
+}
+
+export function decideDiplomacy(
+  world: World,
+  state: GameState,
+  faction: string,
+  settings: DiplomacySettings,
+  budget: Budget,
+): Command[] {
+  const fdata = world.factions[faction];
+  if (!fdata || !state.factions[faction]) return [];
+  const out: Command[] = [];
+  let rng = deriveRng(
+    state.rng,
+    (state.meta.turn * 6151 + faction.length * 31 + faction.charCodeAt(0)) >>> 0,
+  );
+  const roll = (bp: number) => {
+    const [n, r] = nextInt(rng, 10000);
+    rng = r;
+    return n < bp;
+  };
+  const year = dateOfTurn(state.meta.turn, state.meta.pacing, state.meta.startYear).year;
+  let deals = 0;
+  const offer = (target: string, items: DealItem[]) => {
+    if (deals >= settings.dealsPerTurn || !budget.spend()) return;
+    if (items.some((i) => itemProblem(world, state, faction, target, i) !== null)) return;
+    if (isHuman(state, target)) {
+      if (!roll(settings.humanOfferChanceBp)) return;
+      if (state.offers.some((o) => o.from === faction && o.to === target)) return;
+    } else if (!valueDeal(world, state, faction, target, items).accepts) return;
+    out.push({ type: 'ProposeDeal', factionId: faction, target, items });
+    deals++;
+  };
+
+  // Realms that matter: neighbours by land, and every realm we have relations with.
+  const owned = sortedIds(state.settlements).filter(
+    (id) => state.settlements[id]!.owner === faction,
+  );
+  const near = new Set<string>();
+  for (const id of owned)
+    for (const n of world.neighbours[id] ?? []) {
+      const o = state.settlements[n]?.owner;
+      if (o && o !== faction && o !== 'independent' && state.factions[o]) near.add(o);
+    }
+  const others = [...near].sort();
+
+  for (const o of others) {
+    if (deals >= settings.dealsPerTurn) break;
+    const stance = stanceOf(state, faction, o);
+    if (stance === 'war') {
+      // Demand overlordship of a much weaker enemy.
+      if (
+        strength(world, state, faction) * 100 >=
+        strength(world, state, o) * settings.vassalStrengthPct
+      )
+        offer(o, [{ kind: 'overlordship', overlord: faction }]);
+      continue;
+    }
+    const r = relationOf(state, faction, o);
+    const att = attitude(world, state, faction, o).total;
+    if (!r.tradeRights) offer(o, [{ kind: 'tradeRights' }]);
+    if (att >= settings.allianceAttitude && r.stance !== 'alliance' && r.stance !== 'overlordship')
+      offer(o, [{ kind: 'alliance' }]);
+  }
+
+  // Marriage across houses of the same faith.
+  if (deals < settings.dealsPerTurn && roll(settings.marriageChanceBp)) {
+    const coa = world.cultures[fdata.culture]?.comingOfAge ?? 16;
+    const single = (f: string, female: boolean) =>
+      sortedIds(state.characters)
+        .map((id) => state.characters[id]!)
+        .find(
+          (c) =>
+            c.faction === f &&
+            c.family &&
+            c.dynasty === f &&
+            c.female === female &&
+            !c.spouse &&
+            c.deathYear === null &&
+            year - c.birthYear >= coa &&
+            year - c.birthYear <= 35,
+        );
+    const groom = single(faction, false);
+    if (groom) {
+      for (const o of sortedIds(state.factions)) {
+        if (o === faction || world.factions[o]?.religion !== fdata.religion) continue;
+        if (stanceOf(state, faction, o) === 'war') continue;
+        const bride = single(o, true);
+        if (!bride) continue;
+        offer(o, [{ kind: 'marriage', a: groom.id, b: bride.id }]);
+        break;
+      }
+    }
+  }
+
+  // Sanctioned Wars: devout and expansionist realms answer calls of their faith.
+  const wars = state.wars.filter((w) => w.split('|').includes(faction)).length;
+  for (const w of state.sanctionedWars) {
+    if (wars >= 2 || !budget.spend()) break;
+    if (w.religion !== fdata.religion || w.joiners.includes(faction) || w.left.includes(faction))
+      continue;
+    if (w.targetOwner === faction) continue;
+    if (fdata.personality !== 'devout' && fdata.personality !== 'expansionist') continue;
+    const tile = world.settlementTile[w.target];
+    const close = owned.some((id) => (world.neighbours[id] ?? []).includes(w.target));
+    if (tile === undefined || !close) continue;
+    out.push({ type: 'JoinSanctionedWar', factionId: faction, warId: w.id });
+    break;
+  }
+
+  // A very pious ruler of a faith without an authority may call one himself.
+  const ruler = state.courts[faction]?.ruler
+    ? state.characters[state.courts[faction]!.ruler!]
+    : undefined;
+  const hasAuthority = world.authorities.some((a) => a.religion === fdata.religion);
+  if (
+    !hasAuthority &&
+    ruler &&
+    fdata.personality === 'devout' &&
+    effectiveAttrs(world, ruler).piety >= world.religion.rulerPietyToCall &&
+    !state.sanctionedWars.some((w) => w.religion === fdata.religion) &&
+    wars < 2 &&
+    budget.spend() &&
+    roll(world.religion.sanctionedChanceBp)
+  ) {
+    const target = chooseTarget(world, state, fdata.religion);
+    if (target && state.settlements[target]?.owner !== faction)
+      out.push({ type: 'DeclareSanctionedWar', factionId: faction, settlementId: target });
+  }
+  return out;
+}
