@@ -1,8 +1,8 @@
 {
   "bakedOn": "2026-11-29",
-  "sha": "85c1e4fb355bacfe",
-  "landTiles": 234062,
-  "waterTiles": 503218,
+  "sha": "d43cb5f2a720c02a",
+  "landTiles": 234055,
+  "waterTiles": 503225,
   "islandRuleTiles": 1586,
   "forcedLandTiles": [
     {
@@ -199,15 +199,15 @@
   "terrainCounts": {
     "deep_ocean": 428586,
     "shallow_sea": 49537,
-    "coastal_water": 23814,
+    "coastal_water": 23821,
     "lake": 1281,
-    "plains": 20918,
+    "plains": 20912,
     "grassland": 22106,
     "steppe": 24803,
     "desert": 38618,
     "forest": 54984,
     "jungle": 13406,
-    "hills": 28626,
+    "hills": 28625,
     "mountains": 18554,
     "high_mountains": 205,
     "marsh": 551,
@@ -218,14 +218,14 @@
     {
       "id": "mediterranean",
       "name": "Mediterranean Sea",
-      "waterTiles": 4072,
+      "waterTiles": 4078,
       "openOceanTiles": 0,
       "mustHaveNoOpenOcean": true
     },
     {
       "id": "black_sea",
       "name": "Black Sea",
-      "waterTiles": 797,
+      "waterTiles": 798,
       "openOceanTiles": 0,
       "mustHaveNoOpenOcean": true
     },

@@ -105,6 +105,7 @@ export function loadWorld(scenarioId = 'regional_slice'): { world: World; data: 
     startingTreaties: data.treaties,
     authorities: data.authorities,
     stories: data.stories,
+    startingFleets: data.startingFleets,
     retinue: data.retinue,
   });
   return { world, data };

@@ -12,6 +12,7 @@ import { seedRng } from './rng.ts';
 import { SAVE_VERSION, type GameState, type PlayerSlot } from './state.ts';
 import { sortedIds } from './util/sortedIds.ts';
 import { inContact } from './diplomacy/reach.ts';
+import { launchShip } from './military/fleets.ts';
 
 export interface NewGameConfig {
   scenarioId: string;
@@ -147,7 +148,17 @@ export function newGame(world: World, config: NewGameConfig): GameState {
     story: { fired: {}, pending: [] },
     fleets: {},
   };
-  return placeRoyals(world, startingDiplomacy(world, start), config.startYear);
+  let placed = placeRoyals(world, startingDiplomacy(world, start), config.startYear);
+  // Fleets of 1000 (Phase 6b), in the harbours of ports the realm holds.
+  for (const f of world.startingFleets) {
+    if (placed.settlements[f.port]?.owner !== f.faction) continue;
+    for (const ship of f.ships) placed = launchShip(world, placed, f.port, ship);
+  }
+  // Fleets of 1000 are ready to sail on the first turn.
+  const fleets: GameState['fleets'] = {};
+  for (const id of sortedIds(placed.fleets))
+    fleets[id] = { ...placed.fleets[id]!, movement: world.army.fleetMovement };
+  return { ...placed, fleets };
 }
 
 /**

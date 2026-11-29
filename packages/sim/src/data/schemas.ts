@@ -692,3 +692,15 @@ export const ScenarioSchema = z
   })
   .strict();
 export type Scenario = z.infer<typeof ScenarioSchema>;
+
+/** Fleets of 1000 (Phase 6b): placed in the port's harbour when the realm holds the port. */
+export const StartingFleetSchema = z
+  .object({
+    faction: IdSchema,
+    port: IdSchema,
+    ships: z.array(IdSchema).min(1).max(20),
+    provenance: ProvenanceSchema,
+  })
+  .strict();
+export type StartingFleet = z.infer<typeof StartingFleetSchema>;
+export const StartingFleetFileSchema = z.array(StartingFleetSchema);

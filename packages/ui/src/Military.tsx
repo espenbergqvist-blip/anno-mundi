@@ -4,6 +4,7 @@ import { UnitIcon } from './UnitIcon.tsx';
 import styles from './ui.module.css';
 import type {
   ArmyActions,
+  FleetView,
   ArmyView,
   BattleChoice,
   BattleDialogTarget,
@@ -138,6 +139,28 @@ export function ArmyPanel({
             {t('army.garrison')}
           </button>
         </p>
+      )}
+      {a.isMine && (actions.embarkFleets?.length ?? 0) > 0 && (
+        <>
+          <h3 className={styles.sectionTitle}>{t('fleet.board')}</h3>
+          <ul className={styles.list}>
+            {actions.embarkFleets!.map((f) => (
+              <li key={f.id}>
+                <span className={styles.grow}>
+                  {t('fleet.boardRow', { ships: f.ships, capacity: f.capacity })}
+                </span>
+                <button
+                  type="button"
+                  className={styles.smallButton}
+                  onClick={() => actions.onEmbark?.(f.id)}
+                  data-testid={`embark-${f.id}`}
+                >
+                  {t('fleet.boardButton')}
+                </button>
+              </li>
+            ))}
+          </ul>
+        </>
       )}
       {a.isMine && a.sail.length > 0 && (
         <>
@@ -518,5 +541,52 @@ export function DiplomacyDialog({
         </div>
       </div>
     </div>
+  );
+}
+
+export function FleetPanel({ f, onClose }: { f: FleetView; onClose: () => void }) {
+  return (
+    <aside className={styles.settlement} aria-label={t('fleet.title')} data-testid="fleet-panel">
+      <button
+        type="button"
+        className={styles.close}
+        onClick={onClose}
+        aria-label={t('settlement.close')}
+      >
+        ×
+      </button>
+      <h2>{t('fleet.titleOf', { owner: f.ownerName })}</h2>
+      <p className={styles.subtitle}>
+        {t('fleet.summary', { ships: f.ships.length, capacity: f.capacity })}
+        {f.inPort && <> · {t('fleet.inPort', { name: f.inPort })}</>}
+      </p>
+      <dl className={styles.facts}>
+        <dt>{t('army.movement')}</dt>
+        <dd>
+          {f.movement} / {f.fullMovement}
+        </dd>
+        <dt>{t('fleet.carrying')}</dt>
+        <dd>
+          {f.carrying
+            ? t('fleet.carryingArmy', { units: f.carrying.units, men: f.carrying.men })
+            : t('fleet.empty')}
+        </dd>
+        <dt>{t('fleet.ocean')}</dt>
+        <dd>{f.deepWater ? t('fleet.deepYes') : t('fleet.deepNo')}</dd>
+      </dl>
+      <ul className={styles.list}>
+        {f.ships.map((sh, i) => (
+          <li key={i}>
+            <UnitIcon tags={sh.tags} />
+            <span className={styles.grow}>
+              {sh.name} <small>· {t('fleet.crew', { men: sh.men, full: sh.fullMen })}</small>
+            </span>
+          </li>
+        ))}
+      </ul>
+      {f.isMine && (
+        <p className={styles.note}>{t(f.carrying ? 'fleet.hintCarrying' : 'fleet.hint')}</p>
+      )}
+    </aside>
   );
 }

@@ -390,6 +390,21 @@ export function crossReferenceProblems(data: GameData): string[] {
   for (const f of data.factions.filter((x) => x.tier === 'playable'))
     if (!data.buildings.some((b) => b.requiresFaction === f.id))
       problems.push(`faction ${f.id}: no realm landmark`);
+  // Fleets of 1000: the faction holds the port, the port has a harbour, the ships are its culture's.
+  for (const f of data.startingFleets) {
+    const where = `starting fleet ${f.faction}/${f.port}`;
+    const port = byId.get(f.port);
+    if (!factionIds.has(f.faction)) problems.push(`${where}: unknown faction`);
+    if (!port) problems.push(`${where}: unknown port`);
+    else if (port.owner1000 !== f.faction)
+      problems.push(`${where}: the port is not the faction's in 1000`);
+    const culture = data.factions.find((x) => x.id === f.faction)?.culture;
+    for (const sh of f.ships) {
+      const u = data.units.find((x) => x.id === sh);
+      if (!u || !u.tags.includes('naval')) problems.push(`${where}: "${sh}" is not a ship`);
+      else if (u.culture !== culture) problems.push(`${where}: "${sh}" belongs to another culture`);
+    }
+  }
   // Equal depth (brief §7.1): every playable faction has at least 2 events of its own.
   for (const f of data.factions.filter((x) => x.tier === 'playable')) {
     const n = data.stories.filter((e) => e.faction === f.id).length;

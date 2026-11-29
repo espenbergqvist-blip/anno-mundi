@@ -20,3 +20,4 @@ export { UnitIcon, unitKind } from './UnitIcon.tsx';
 export { DiplomacyWindow, ME, resolveDealItems } from './Diplomacy.tsx';
 export type * from './Diplomacy.tsx';
 export { StoryDialog, type StoryView } from './Story.tsx';
+export { FleetPanel } from './Military.tsx';

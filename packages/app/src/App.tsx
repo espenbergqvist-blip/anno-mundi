@@ -27,6 +27,8 @@ import {
   RegionLabel,
   StoryDialog,
   type StoryView,
+  FleetPanel,
+  type FleetView,
   NewGameDialog,
   SaveDialog,
   SettlementPanel,
@@ -292,6 +294,11 @@ export function App({ map, worker }: { map: MapInput; worker: Comlink.Remote<Wor
   const [dealPrev, setDealPrev] = useState<DealPreviewView | null>(null);
   const [offers, setOffers] = useState<OfferView[]>([]);
   const [stories, setStories] = useState<StoryView[]>([]);
+  const [fleetSel, setFleetSel] = useState<string | null>(null);
+  const [fleet, setFleet] = useState<FleetView | null>(null);
+  const [embarkFleets, setEmbarkFleets] = useState<
+    { id: string; ships: number; capacity: number }[]
+  >([]);
   const [storyLater, setStoryLater] = useState<string[]>([]);
   const [sanctioned, setSanctioned] = useState<SanctionedView | null>(null);
   const [debug, setDebug] = useState(false);
@@ -438,6 +445,25 @@ export function App({ map, worker }: { map: MapInput; worker: Comlink.Remote<Wor
     }
     void startGame(randomSeed(), 2, scenario.defaultFaction);
   }, [startGame]);
+
+  // The selected fleet, and fleets the selected army could board (Phase 6b).
+  useEffect(() => {
+    if (!game || !fleetSel) {
+      setFleet(null);
+      return;
+    }
+    void worker.fleetDetail(fleetSel).then((f) => {
+      setFleet(f);
+      if (!f) setFleetSel(null);
+    });
+  }, [game, fleetSel, worker]);
+  useEffect(() => {
+    if (!game || !armySel) {
+      setEmbarkFleets([]);
+      return;
+    }
+    void worker.embarkOptions(armySel).then(setEmbarkFleets);
+  }, [game, armySel, worker]);
 
   // Realm events waiting for a choice (Phase 6b), refreshed after every change.
   useEffect(() => {
@@ -634,6 +660,20 @@ export function App({ map, worker }: { map: MapInput; worker: Comlink.Remote<Wor
     [worker, flash, orderFor, openBattle, send, me],
   );
 
+  /** Right-click with a fleet selected: sail, attack an adjacent enemy fleet, or land the army. */
+  const orderFleet = useCallback(
+    async (fleetId: string, col: number, row: number) => {
+      const o = await worker.fleetOrder(fleetId, col, row);
+      if (o.kind === 'none') {
+        flash(t(o.reason === 'notAtWar' ? 'battle.notAtWar' : `fleet.${o.reason}`, { owner: '' }));
+        return;
+      }
+      await send(o.command);
+      viewRef.current?.setPathPreview(null);
+    },
+    [worker, send, flash],
+  );
+
   const moveAgent = useCallback(
     async (id: string, col: number, row: number) => {
       const plan = await worker.planAgentRoute(id, col, row);
@@ -649,11 +689,14 @@ export function App({ map, worker }: { map: MapInput; worker: Comlink.Remote<Wor
     if (c.button === 2) {
       if (agent?.mine && agentSel) void moveAgent(agentSel, c.col, c.row);
       else if (army?.isMine && armySel) void orderArmy(armySel, c.col, c.row);
+      else if (fleet?.isMine && fleetSel) void orderFleet(fleetSel, c.col, c.row);
       return;
     }
     if (c.button !== 0) return;
+    const isFleet = c.kind === 'army' && !!c.id?.startsWith('fleet_');
     setSelected(c.kind === 'settlement' ? c.id : null);
-    setArmySel(c.kind === 'army' ? c.id : null);
+    setArmySel(c.kind === 'army' && !isFleet ? c.id : null);
+    setFleetSel(isFleet ? c.id : null);
     setAgentSel(c.kind === 'agent' ? c.id : null);
   };
 
@@ -679,6 +722,15 @@ export function App({ map, worker }: { map: MapInput; worker: Comlink.Remote<Wor
         if (seq !== hoverSeq.current) return;
         viewRef.current?.setPathPreview(
           plan ? { tiles: plan.tiles, reachable: plan.reachable, attack: false } : null,
+        );
+      });
+      return;
+    }
+    if (tile && fleetSel && fleet?.isMine && fleet.movement > 0) {
+      void worker.fleetOrder(fleetSel, tile.col, tile.row).then((o) => {
+        if (seq !== hoverSeq.current) return;
+        viewRef.current?.setPathPreview(
+          o.kind === 'move' ? { tiles: o.tiles, reachable: o.reachable, attack: false } : null,
         );
       });
       return;
@@ -745,6 +797,14 @@ export function App({ map, worker }: { map: MapInput; worker: Comlink.Remote<Wor
     () => ({
       onGarrison: () =>
         void (armySel && send({ type: 'GarrisonArmy', factionId: me ?? '', armyId: armySel })),
+      embarkFleets,
+      onEmbark: (fleetId: string) =>
+        void (
+          armySel &&
+          send({ type: 'EmbarkArmy', factionId: me ?? '', armyId: armySel, fleetId }).then(() =>
+            setArmySel(null),
+          )
+        ),
       onDisband: (index) =>
         void (
           armySel && send({ type: 'DisbandUnit', factionId: me ?? '', armyId: armySel, index })
@@ -1206,6 +1266,7 @@ export function App({ map, worker }: { map: MapInput; worker: Comlink.Remote<Wor
       {army && !selectedView && (
         <ArmyPanel key={army.id} a={army} actions={armyActions} onClose={() => setArmySel(null)} />
       )}
+      {fleet && !army && <FleetPanel key={fleet.id} f={fleet} onClose={() => setFleetSel(null)} />}
       {story && !dialog && !battle && (
         <StoryDialog
           story={story}

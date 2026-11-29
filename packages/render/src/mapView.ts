@@ -581,9 +581,34 @@ export async function createMapView(host: HTMLElement, opts: MapViewOptions): Pr
     isSel: boolean,
     size: number,
     royal = false,
+    fleet = false,
   ): GraphicsContext {
-    const key = `${color}|${isSel}|${size}|${royal}`;
+    const key = `${color}|${isSel}|${size}|${royal}|${fleet}`;
     let ctx = armyContexts.get(key);
+    if (!ctx && fleet) {
+      // A fleet: a hull with a mast and a sail in the owner's colour.
+      const h = size / 2;
+      ctx = new GraphicsContext();
+      if (isSel) ctx.rect(-h - 3, -h - 3, size + 6, size + 6).fill({ color: '#ffe9a8' });
+      ctx
+        .moveTo(-h, h * 0.25)
+        .lineTo(h, h * 0.25)
+        .lineTo(h * 0.65, h)
+        .lineTo(-h * 0.65, h)
+        .closePath()
+        .fill({ color: '#6b4a2b' })
+        .stroke({ color: '#1b1b1b', width: 1.5 })
+        .moveTo(0, h * 0.25)
+        .lineTo(0, -h)
+        .stroke({ color: '#1b1b1b', width: 1.5 })
+        .moveTo(0, -h)
+        .lineTo(h * 0.8, h * 0.05)
+        .lineTo(0, h * 0.05)
+        .closePath()
+        .fill({ color })
+        .stroke({ color: '#1b1b1b', width: 1 });
+      armyContexts.set(key, ctx);
+    }
     if (!ctx) {
       const h = size / 2;
       ctx = new GraphicsContext();
@@ -643,7 +668,7 @@ export async function createMapView(host: HTMLElement, opts: MapViewOptions): Pr
       for (let wx = first; wx < range.right; wx += map.cols) {
         const as = armyPool[n] ?? newArmySprite();
         const isSel = a.id === selectedArmy;
-        const ctx = armyContext(a.color, isSel, size, a.royal ?? false);
+        const ctx = armyContext(a.color, isSel, size, a.royal ?? false, a.fleet ?? false);
         if (as.flag.context !== ctx) as.flag.context = ctx;
         const gx = (wx - originX) * cam.ppt + ox;
         const gy = (a.row + 0.5) * cam.ppt + oy;

@@ -103,6 +103,36 @@ export function militaryLines(
         });
         break;
       }
+      case 'SeaBattle':
+        if (involves(e.attacker, e.defender))
+          lines.push({
+            kind: 'battle',
+            mine: true,
+            text: t('summary.seaBattle', {
+              attacker: factionName(e.attacker),
+              defender: factionName(e.defender),
+              winner: factionName(e.winner),
+            }),
+          });
+        break;
+      case 'FleetDestroyed':
+        if (involves(e.owner))
+          lines.push({
+            kind: 'battle',
+            mine: true,
+            text: t(e.armyLost ? 'summary.fleetLostArmy' : 'summary.fleetLost', {
+              owner: factionName(e.owner),
+            }),
+          });
+        break;
+      case 'PortBlockaded':
+        if (involves(e.owner))
+          lines.push({
+            kind: 'battle',
+            mine: true,
+            text: t('summary.blockade', { name: nameOf(e.settlementId) }),
+          });
+        break;
       case 'SettlementCaptured':
         lines.push({
           kind: 'capture',
