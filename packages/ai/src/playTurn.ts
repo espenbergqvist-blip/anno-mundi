@@ -68,7 +68,6 @@ export function playTurn(
       const mcmds = decideMilitary(world, s, f, military, { targets: budget, resolves });
       s = applyCommands(world, s, mcmds).state;
       log.push(...mcmds);
-      work = budget.spent + resolves.spent;
       const fcmds = decideFleets(world, s, f, military, budget);
       s = applyCommands(world, s, fcmds).state;
       log.push(...fcmds);
