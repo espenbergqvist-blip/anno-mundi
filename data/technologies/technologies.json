@@ -193,7 +193,7 @@
       "sourceIds": [],
       "note": "recipes in the Wujing Zongyao (1044); in use c. 1000 [U]; model knowledge — needs verification"
     },
-    "spreadPct": 30
+    "spreadPct": 2
   },
   {
     "id": "fire_lance",
@@ -213,7 +213,7 @@
       "sourceIds": [],
       "note": "first described c. 1132 at the siege of De'an; model knowledge — needs verification"
     },
-    "spreadPct": 35
+    "spreadPct": 3
   },
   {
     "id": "cannon",
@@ -233,7 +233,7 @@
       "sourceIds": [],
       "note": "earliest surviving Chinese guns c. 1288; model knowledge — needs verification"
     },
-    "spreadPct": 40
+    "spreadPct": 6
   },
   {
     "id": "hand_cannon",
@@ -253,7 +253,7 @@
       "sourceIds": [],
       "note": "hand guns in China c. 1300; in Europe by the 1380s; model knowledge — needs verification"
     },
-    "spreadPct": 40
+    "spreadPct": 6
   },
   {
     "id": "counterweight_trebuchet",
