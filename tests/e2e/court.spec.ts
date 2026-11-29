@@ -56,10 +56,14 @@ test('the family tree, a governor, an agent and the turn summary', async ({ page
   // A merchant from the garrison tab, selectable on the map.
   await page.getByTestId('recruit-agent-merchant').click();
   await expect(page.getByTestId('status')).toContainText('new agent');
-  await page.waitForTimeout(500);
-  const pos = await page.evaluate(() =>
-    (window as unknown as { __anno: AnnoHooks }).__anno.screenPositionOfAgent('agent_1'),
-  );
+  // Wait until the new agent is drawn (slower machines take longer than a fixed pause).
+  const pos = await page
+    .waitForFunction(
+      () => (window as unknown as { __anno: AnnoHooks }).__anno.screenPositionOfAgent('agent_1'),
+      undefined,
+      { timeout: 15_000 },
+    )
+    .then((h) => h.jsonValue());
   expect(pos).not.toBeNull();
   await page.keyboard.press('Escape');
   await page.mouse.click(pos!.x, pos!.y);
