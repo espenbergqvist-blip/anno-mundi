@@ -1,0 +1,180 @@
+[
+  {
+    "id": "pugam",
+    "name": "Bagan",
+    "endonyms": [
+      {
+        "lang": "my",
+        "name": "Pugaṃ",
+        "script": "Latn"
+      },
+      {
+        "lang": "my",
+        "name": "Arimaddanapura",
+        "script": "Latn"
+      }
+    ],
+    "tier": "ai_major",
+    "culture": "mainland_sea",
+    "religion": "buddhism",
+    "religionSubtype": "mahayana",
+    "capital": "bagan",
+    "heartland": ["bagan", "kyaukse"],
+    "rivals": ["ramannadesa"],
+    "personality": "expansionist",
+    "successionLaw": null,
+    "lineage": "patrilineal",
+    "femaleRulersAllowed": false,
+    "color": "#9a3a5a",
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "model knowledge — needs verification; [U] Bagan before Anawrahta (r. 1044–77); early kings known only from later chronicles; [U] Mahayana and Ari practice before the Theravada reforms; shown as a realm of the dry zone"
+    }
+  },
+  {
+    "id": "haripunjaya",
+    "name": "Haripuñjaya",
+    "endonyms": [
+      {
+        "lang": "mnw",
+        "name": "Haripuñjaya",
+        "script": "Latn"
+      }
+    ],
+    "tier": "ai_major",
+    "culture": "mainland_sea",
+    "religion": "buddhism",
+    "religionSubtype": "theravada",
+    "capital": "lamphun",
+    "heartland": ["lamphun", "khelang"],
+    "rivals": ["khmer"],
+    "personality": "devout",
+    "successionLaw": null,
+    "lineage": "bilateral",
+    "femaleRulersAllowed": true,
+    "color": "#4aa08a",
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "model knowledge — needs verification; [U] Mon kingdom of the north; chronicle tradition names a founding queen, Cāmadevī; dates uncertain"
+    }
+  },
+  {
+    "id": "ramannadesa",
+    "name": "Rāmaññadesa (Thaton)",
+    "endonyms": [
+      {
+        "lang": "mnw",
+        "name": "Rāmaññadesa",
+        "script": "Latn"
+      },
+      {
+        "lang": "mnw",
+        "name": "Sudhammavatī",
+        "script": "Latn"
+      }
+    ],
+    "tier": "ai_major",
+    "culture": "mainland_sea",
+    "religion": "buddhism",
+    "religionSubtype": "theravada",
+    "capital": "thaton",
+    "heartland": ["thaton", "pegu"],
+    "rivals": ["pugam"],
+    "personality": "mercantile",
+    "successionLaw": null,
+    "lineage": "patrilineal",
+    "femaleRulersAllowed": false,
+    "color": "#6a7ad0",
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "model knowledge — needs verification; [U] historicity of a unified Thaton kingdom c. 1000 is doubted; Mon polities of lower Burma shown as one realm"
+    }
+  },
+  {
+    "id": "butuan_rajahnate",
+    "name": "Butuan",
+    "endonyms": [
+      {
+        "lang": "btw",
+        "name": "Butuan",
+        "script": "Latn"
+      }
+    ],
+    "tier": "ai_major",
+    "culture": "malay_javanese",
+    "religion": "polynesian_oceanic",
+    "religionSubtype": null,
+    "capital": "butuan",
+    "heartland": ["butuan", "himologan"],
+    "rivals": [],
+    "personality": "mercantile",
+    "successionLaw": null,
+    "lineage": "bilateral",
+    "femaleRulersAllowed": false,
+    "color": "#3a9ac8",
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "model knowledge — needs verification; sent a mission to the Song court in 1001; [U] extent beyond the Agusan mouth; local traditions folded into the nearest religion category"
+    }
+  },
+  {
+    "id": "tundun",
+    "name": "Tondo",
+    "endonyms": [
+      {
+        "lang": "tl",
+        "name": "Tundun",
+        "script": "Latn"
+      }
+    ],
+    "tier": "ai_major",
+    "culture": "malay_javanese",
+    "religion": "polynesian_oceanic",
+    "religionSubtype": null,
+    "capital": "tondo",
+    "heartland": ["tondo", "pailah"],
+    "rivals": [],
+    "personality": "mercantile",
+    "successionLaw": null,
+    "lineage": "bilateral",
+    "femaleRulersAllowed": false,
+    "color": "#8ac83a",
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "model knowledge — needs verification; [U] Tondo and Pailah are named in the Laguna Copperplate (c. 900); extent c. 1000 uncertain; local traditions folded into the nearest religion category"
+    }
+  },
+  {
+    "id": "jurchen",
+    "name": "Jurchen chiefdoms",
+    "endonyms": [
+      {
+        "lang": "juc",
+        "name": "Jušen",
+        "script": "Latn"
+      }
+    ],
+    "tier": "ai_major",
+    "culture": "mongolic",
+    "religion": "tengri_steppe",
+    "religionSubtype": null,
+    "capital": "ashihe",
+    "heartland": ["ashihe", "hurka"],
+    "rivals": ["liao"],
+    "personality": "opportunist",
+    "successionLaw": null,
+    "lineage": "patrilineal",
+    "femaleRulersAllowed": false,
+    "color": "#2a6a4a",
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "model knowledge — needs verification; [U] the Jurchen were not unified in 1000 (the Wanyan unified them about 1100); loose chiefdoms beyond Liao control shown as one realm; [U] regional culture (Phase 9) is an approximation for a Tungusic people"
+    }
+  }
+]

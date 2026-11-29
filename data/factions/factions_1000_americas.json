@@ -1,0 +1,136 @@
+[
+  {
+    "id": "chimor",
+    "name": "Chimor",
+    "endonyms": [],
+    "tier": "ai_major",
+    "culture": "andes",
+    "religion": "andean_religion",
+    "religionSubtype": null,
+    "capital": "chanchan",
+    "heartland": ["chanchan", "viru"],
+    "rivals": ["sican"],
+    "personality": "expansionist",
+    "successionLaw": null,
+    "lineage": "patrilineal",
+    "femaleRulersAllowed": false,
+    "color": "#2a4a8a",
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "model knowledge — needs verification; early Chimor of the Moche valley (dynasty of Taycanamo in later tradition). [U] the Quingnam/Mochica name of the realm is not securely recorded; [U] date of the dynasty's founding (c. 900–1000) and lineage rules"
+    }
+  },
+  {
+    "id": "muisca",
+    "name": "Muisca of Bacatá",
+    "endonyms": [
+      {
+        "lang": "chb",
+        "name": "Muysca",
+        "script": "Latn"
+      }
+    ],
+    "tier": "ai_major",
+    "culture": "andes",
+    "religion": "andean_religion",
+    "religionSubtype": null,
+    "capital": "bacata",
+    "heartland": ["bacata", "hunza", "sugamuxi"],
+    "rivals": [],
+    "personality": "mercantile",
+    "successionLaw": null,
+    "lineage": "matrilineal",
+    "femaleRulersAllowed": false,
+    "color": "#e07ab0",
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "model knowledge — needs verification. [U] the Muisca confederations (zipa of Bacatá, zaque of Hunza) are documented for the 15th–16th centuries; around 1000 the Early Muisca chiefdoms were smaller and their union is a game simplification. Succession through the sister's son is recorded at contact"
+    }
+  },
+  {
+    "id": "zapotec",
+    "name": "Zapotec lordships",
+    "endonyms": [
+      {
+        "lang": "zap",
+        "name": "Bènizàa",
+        "script": "Latn"
+      }
+    ],
+    "tier": "ai_major",
+    "culture": "central_mexican",
+    "religion": "mesoamerican_religion",
+    "religionSubtype": null,
+    "capital": "zaachila",
+    "heartland": ["zaachila", "mitla"],
+    "rivals": ["tilantongo"],
+    "personality": "defensive",
+    "successionLaw": null,
+    "lineage": "bilateral",
+    "femaleRulersAllowed": false,
+    "color": "#6a2a4a",
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "model knowledge — needs verification. [U] after Monte Albán declined the valley was divided among lordships; Zaachila's primacy dates from c. 1100 or later; endonym form varies by Zapotec variety"
+    }
+  },
+  {
+    "id": "tui_manua",
+    "name": "Tui Manuʻa",
+    "endonyms": [
+      {
+        "lang": "sm",
+        "name": "Tui Manuʻa",
+        "script": "Latn"
+      }
+    ],
+    "tier": "ai_major",
+    "culture": "polynesian",
+    "religion": "polynesian_oceanic",
+    "religionSubtype": null,
+    "capital": "manua",
+    "heartland": ["manua", "tutuila"],
+    "rivals": ["tonga"],
+    "personality": "devout",
+    "successionLaw": null,
+    "lineage": "patrilineal",
+    "femaleRulersAllowed": false,
+    "color": "#9a2a6a",
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "model knowledge — needs verification. [U] Samoan oral tradition names the Tui Manuʻa as the senior title; its reach over Tutuila around 1000 is a game simplification"
+    }
+  },
+  {
+    "id": "viti",
+    "name": "Chiefdoms of Viti Levu",
+    "endonyms": [
+      {
+        "lang": "fj",
+        "name": "Viti",
+        "script": "Latn"
+      }
+    ],
+    "tier": "ai_major",
+    "culture": "polynesian",
+    "religion": "polynesian_oceanic",
+    "religionSubtype": null,
+    "capital": "rewa",
+    "heartland": ["rewa", "vuda", "macuata"],
+    "rivals": ["tonga"],
+    "personality": "opportunist",
+    "successionLaw": null,
+    "lineage": "patrilineal",
+    "femaleRulersAllowed": false,
+    "color": "#4a3a1a",
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "model knowledge — needs verification. [U] no single Fijian polity is documented around 1000; a league of chiefdoms is a game simplification; Fijian is a Melanesian-Polynesian bridge culture, polynesian used as nearest regional culture"
+    }
+  }
+]

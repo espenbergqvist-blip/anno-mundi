@@ -1,0 +1,767 @@
+[
+  {
+    "id": "frankish",
+    "name": "Frankish",
+    "successionLaw": "primogeniture",
+    "comingOfAge": 14,
+    "castleName": "château",
+    "learningBuildingName": "Cathedral school",
+    "hasHorses": true,
+    "hasCamels": false,
+    "hasElephants": false,
+    "deepWater": false,
+    "uniqueBuilding": "frankish_royal_abbey",
+    "group": "latin_west",
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "Phase 9 regional culture; model knowledge — needs verification. [U] succession law, castle and school names are simplifications"
+    }
+  },
+  {
+    "id": "german",
+    "name": "German",
+    "successionLaw": "primogeniture",
+    "comingOfAge": 14,
+    "castleName": "Burg",
+    "learningBuildingName": "Cathedral school",
+    "hasHorses": true,
+    "hasCamels": false,
+    "hasElephants": false,
+    "deepWater": false,
+    "uniqueBuilding": "german_pfalz",
+    "group": "latin_west",
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "Phase 9 regional culture; model knowledge — needs verification. [U] succession law, castle and school names are simplifications"
+    }
+  },
+  {
+    "id": "italian",
+    "name": "Italian",
+    "successionLaw": "primogeniture",
+    "comingOfAge": 14,
+    "castleName": "rocca",
+    "learningBuildingName": "Studium",
+    "hasHorses": true,
+    "hasCamels": false,
+    "hasElephants": false,
+    "deepWater": false,
+    "uniqueBuilding": "italian_merchant_loggia",
+    "group": "latin_west",
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "Phase 9 regional culture; model knowledge — needs verification. [U] succession law, castle and school names are simplifications"
+    }
+  },
+  {
+    "id": "iberian",
+    "name": "Iberian Christian",
+    "successionLaw": "primogeniture",
+    "comingOfAge": 14,
+    "castleName": "castillo",
+    "learningBuildingName": "Monastic scriptorium",
+    "hasHorses": true,
+    "hasCamels": false,
+    "hasElephants": false,
+    "deepWater": false,
+    "uniqueBuilding": "iberian_repopulation_charter",
+    "group": "latin_west",
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "Phase 9 regional culture; model knowledge — needs verification. [U] succession law, castle and school names are simplifications"
+    }
+  },
+  {
+    "id": "english",
+    "name": "English",
+    "successionLaw": "elective",
+    "comingOfAge": 15,
+    "castleName": "burh",
+    "learningBuildingName": "Minster school",
+    "hasHorses": true,
+    "hasCamels": false,
+    "hasElephants": false,
+    "deepWater": false,
+    "uniqueBuilding": "english_burh",
+    "group": "latin_west",
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "Phase 9 regional culture; model knowledge — needs verification. [U] succession law, castle and school names are simplifications"
+    }
+  },
+  {
+    "id": "norse",
+    "name": "Norse",
+    "successionLaw": "elective",
+    "comingOfAge": 15,
+    "castleName": "borg",
+    "learningBuildingName": "Skalds' hall",
+    "hasHorses": true,
+    "hasCamels": false,
+    "hasElephants": false,
+    "deepWater": true,
+    "uniqueBuilding": "norse_naust",
+    "group": "norse_gaelic",
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "Phase 9 regional culture; model knowledge — needs verification. [U] succession law, castle and school names are simplifications"
+    }
+  },
+  {
+    "id": "gaelic",
+    "name": "Gaelic",
+    "successionLaw": "elective",
+    "comingOfAge": 15,
+    "castleName": "dún",
+    "learningBuildingName": "Monastic school",
+    "hasHorses": true,
+    "hasCamels": false,
+    "hasElephants": false,
+    "deepWater": false,
+    "uniqueBuilding": "gaelic_bardic_school",
+    "group": "norse_gaelic",
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "Phase 9 regional culture; model knowledge — needs verification. [U] succession law, castle and school names are simplifications"
+    }
+  },
+  {
+    "id": "west_slavic",
+    "name": "West Slavic",
+    "successionLaw": "seniority",
+    "comingOfAge": 15,
+    "castleName": "gród",
+    "learningBuildingName": "Cathedral school",
+    "hasHorses": true,
+    "hasCamels": false,
+    "hasElephants": false,
+    "deepWater": false,
+    "uniqueBuilding": "west_slavic_ducal_palatium",
+    "group": "slavic_carpathian",
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "Phase 9 regional culture; model knowledge — needs verification. [U] succession law, castle and school names are simplifications"
+    }
+  },
+  {
+    "id": "east_slavic",
+    "name": "East Slavic",
+    "successionLaw": "seniority",
+    "comingOfAge": 15,
+    "castleName": "detinets",
+    "learningBuildingName": "Monastery school",
+    "hasHorses": true,
+    "hasCamels": false,
+    "hasElephants": false,
+    "deepWater": false,
+    "uniqueBuilding": "east_slavic_veche_square",
+    "group": "slavic_carpathian",
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "Phase 9 regional culture; model knowledge — needs verification. [U] succession law, castle and school names are simplifications"
+    }
+  },
+  {
+    "id": "south_slavic",
+    "name": "South Slavic",
+    "successionLaw": "seniority",
+    "comingOfAge": 15,
+    "castleName": "grad",
+    "learningBuildingName": "Monastery school",
+    "hasHorses": true,
+    "hasCamels": false,
+    "hasElephants": false,
+    "deepWater": false,
+    "uniqueBuilding": "south_slavic_glagolitic_school",
+    "group": "slavic_carpathian",
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "Phase 9 regional culture; model knowledge — needs verification. [U] succession law, castle and school names are simplifications"
+    }
+  },
+  {
+    "id": "magyar",
+    "name": "Magyar",
+    "successionLaw": "seniority",
+    "comingOfAge": 15,
+    "castleName": "vár",
+    "learningBuildingName": "Benedictine school",
+    "hasHorses": true,
+    "hasCamels": false,
+    "hasElephants": false,
+    "deepWater": false,
+    "uniqueBuilding": "magyar_ispan_castle",
+    "group": "slavic_carpathian",
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "Phase 9 regional culture; model knowledge — needs verification. [U] succession law, castle and school names are simplifications"
+    }
+  },
+  {
+    "id": "greek",
+    "name": "Greek",
+    "successionLaw": "designation",
+    "comingOfAge": 16,
+    "castleName": "kastron",
+    "learningBuildingName": "Didaskaleion",
+    "hasHorses": true,
+    "hasCamels": false,
+    "hasElephants": false,
+    "deepWater": false,
+    "uniqueBuilding": "greek_theme_fortress",
+    "group": "byzantine_caucasus",
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "Phase 9 regional culture; model knowledge — needs verification. [U] succession law, castle and school names are simplifications"
+    }
+  },
+  {
+    "id": "caucasian",
+    "name": "Caucasian",
+    "successionLaw": "designation",
+    "comingOfAge": 15,
+    "castleName": "berd",
+    "learningBuildingName": "Monastic academy",
+    "hasHorses": true,
+    "hasCamels": false,
+    "hasElephants": false,
+    "deepWater": false,
+    "uniqueBuilding": "caucasian_monastic_academy",
+    "group": "byzantine_caucasus",
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "Phase 9 regional culture; model knowledge — needs verification. [U] succession law, castle and school names are simplifications"
+    }
+  },
+  {
+    "id": "andalusi",
+    "name": "Andalusi",
+    "successionLaw": "designation",
+    "comingOfAge": 15,
+    "castleName": "qaṣaba",
+    "learningBuildingName": "Mosque school",
+    "hasHorses": true,
+    "hasCamels": true,
+    "hasElephants": false,
+    "deepWater": false,
+    "uniqueBuilding": "andalusi_munya",
+    "protectedMinorities": true,
+    "group": "arab_andalusi",
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "Phase 9 regional culture; model knowledge — needs verification. [U] succession law, castle and school names are simplifications"
+    }
+  },
+  {
+    "id": "berber",
+    "name": "Berber",
+    "successionLaw": "designation",
+    "comingOfAge": 15,
+    "castleName": "qaṣba",
+    "learningBuildingName": "Ribāṭ school",
+    "hasHorses": true,
+    "hasCamels": true,
+    "hasElephants": false,
+    "deepWater": false,
+    "uniqueBuilding": "berber_agadir",
+    "protectedMinorities": true,
+    "group": "arab_andalusi",
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "Phase 9 regional culture; model knowledge — needs verification. [U] succession law, castle and school names are simplifications"
+    }
+  },
+  {
+    "id": "arab",
+    "name": "Arab",
+    "successionLaw": "designation",
+    "comingOfAge": 15,
+    "castleName": "qalʿa",
+    "learningBuildingName": "Mosque school",
+    "hasHorses": true,
+    "hasCamels": true,
+    "hasElephants": false,
+    "deepWater": false,
+    "uniqueBuilding": "arab_bimaristan",
+    "protectedMinorities": true,
+    "group": "arab_andalusi",
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "Phase 9 regional culture; model knowledge — needs verification. [U] succession law, castle and school names are simplifications"
+    }
+  },
+  {
+    "id": "persian",
+    "name": "Persian",
+    "successionLaw": "designation",
+    "comingOfAge": 15,
+    "castleName": "dez",
+    "learningBuildingName": "Dār al-ʿilm",
+    "hasHorses": true,
+    "hasCamels": true,
+    "hasElephants": false,
+    "deepWater": false,
+    "uniqueBuilding": "persian_qanat",
+    "protectedMinorities": true,
+    "group": "persianate_turkic",
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "Phase 9 regional culture; model knowledge — needs verification. [U] succession law, castle and school names are simplifications"
+    }
+  },
+  {
+    "id": "turko_persian",
+    "name": "Turko-Persian",
+    "successionLaw": "designation",
+    "comingOfAge": 15,
+    "castleName": "qalʿa",
+    "learningBuildingName": "Madrasa",
+    "hasHorses": true,
+    "hasCamels": true,
+    "hasElephants": true,
+    "deepWater": false,
+    "uniqueBuilding": "turko_persian_palace_guard",
+    "protectedMinorities": true,
+    "group": "persianate_turkic",
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "Phase 9 regional culture; model knowledge — needs verification. [U] succession law, castle and school names are simplifications"
+    }
+  },
+  {
+    "id": "turkic_steppe",
+    "name": "Turkic Steppe",
+    "successionLaw": "seniority",
+    "comingOfAge": 15,
+    "castleName": "ordu",
+    "learningBuildingName": "Bards' gathering",
+    "hasHorses": true,
+    "hasCamels": true,
+    "hasElephants": false,
+    "deepWater": false,
+    "uniqueBuilding": "turkic_steppe_seasonal_pastures",
+    "group": "steppe",
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "Phase 9 regional culture; model knowledge — needs verification. [U] succession law, castle and school names are simplifications"
+    }
+  },
+  {
+    "id": "mongolic",
+    "name": "Mongolic",
+    "successionLaw": "seniority",
+    "comingOfAge": 15,
+    "castleName": "ordo",
+    "learningBuildingName": "Chancellery school",
+    "hasHorses": true,
+    "hasCamels": true,
+    "hasElephants": false,
+    "deepWater": false,
+    "uniqueBuilding": "mongolic_dual_chancellery",
+    "group": "steppe",
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "Phase 9 regional culture; model knowledge — needs verification. [U] succession law, castle and school names are simplifications"
+    }
+  },
+  {
+    "id": "mande",
+    "name": "Mande",
+    "successionLaw": "seniority",
+    "comingOfAge": 15,
+    "castleName": "tata",
+    "learningBuildingName": "Griots' house",
+    "hasHorses": true,
+    "hasCamels": true,
+    "hasElephants": false,
+    "deepWater": false,
+    "uniqueBuilding": "mande_gold_market",
+    "group": "sahelian",
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "Phase 9 regional culture; model knowledge — needs verification. [U] succession law, castle and school names are simplifications"
+    }
+  },
+  {
+    "id": "central_sudanic",
+    "name": "Central Sudanic",
+    "successionLaw": "seniority",
+    "comingOfAge": 15,
+    "castleName": "birni",
+    "learningBuildingName": "Qurʾān school",
+    "hasHorses": true,
+    "hasCamels": true,
+    "hasElephants": false,
+    "deepWater": false,
+    "uniqueBuilding": "central_sudanic_birni_walls",
+    "group": "sahelian",
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "Phase 9 regional culture; model knowledge — needs verification. [U] succession law, castle and school names are simplifications"
+    }
+  },
+  {
+    "id": "nubian",
+    "name": "Nubian",
+    "successionLaw": "designation",
+    "comingOfAge": 15,
+    "castleName": "qaṣr",
+    "learningBuildingName": "Monastic school",
+    "hasHorses": true,
+    "hasCamels": true,
+    "hasElephants": false,
+    "deepWater": false,
+    "uniqueBuilding": "nubian_saqiya_fields",
+    "group": "nile_horn",
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "Phase 9 regional culture; model knowledge — needs verification. [U] succession law, castle and school names are simplifications"
+    }
+  },
+  {
+    "id": "ethiopian",
+    "name": "Ethiopian",
+    "successionLaw": "designation",
+    "comingOfAge": 15,
+    "castleName": "amba",
+    "learningBuildingName": "Church school",
+    "hasHorses": true,
+    "hasCamels": true,
+    "hasElephants": false,
+    "deepWater": false,
+    "uniqueBuilding": "ethiopian_amba_stronghold",
+    "group": "nile_horn",
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "Phase 9 regional culture; model knowledge — needs verification. [U] succession law, castle and school names are simplifications"
+    }
+  },
+  {
+    "id": "swahili",
+    "name": "Swahili",
+    "successionLaw": "elective",
+    "comingOfAge": 15,
+    "castleName": "gereza",
+    "learningBuildingName": "Mosque school",
+    "hasHorses": false,
+    "hasCamels": false,
+    "hasElephants": false,
+    "deepWater": true,
+    "uniqueBuilding": "swahili_dhow_harbour",
+    "group": "swahili_southern",
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "Phase 9 regional culture; model knowledge — needs verification. [U] succession law, castle and school names are simplifications"
+    }
+  },
+  {
+    "id": "southern_bantu",
+    "name": "Southern Bantu",
+    "successionLaw": "elective",
+    "comingOfAge": 15,
+    "castleName": "stone enclosure",
+    "learningBuildingName": "Elders' court",
+    "hasHorses": false,
+    "hasCamels": false,
+    "hasElephants": false,
+    "deepWater": false,
+    "uniqueBuilding": "southern_bantu_hill_enclosure",
+    "group": "swahili_southern",
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "Phase 9 regional culture; model knowledge — needs verification. [U] succession law, castle and school names are simplifications"
+    }
+  },
+  {
+    "id": "north_indian",
+    "name": "North Indian",
+    "successionLaw": "designation",
+    "comingOfAge": 16,
+    "castleName": "durg",
+    "learningBuildingName": "Gurukula",
+    "hasHorses": true,
+    "hasCamels": false,
+    "hasElephants": true,
+    "deepWater": false,
+    "uniqueBuilding": "north_indian_stepwell",
+    "group": "south_asia",
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "Phase 9 regional culture; model knowledge — needs verification. [U] succession law, castle and school names are simplifications"
+    }
+  },
+  {
+    "id": "dravidian",
+    "name": "Dravidian",
+    "successionLaw": "designation",
+    "comingOfAge": 16,
+    "castleName": "kōṭṭai",
+    "learningBuildingName": "Ghaṭikā",
+    "hasHorses": true,
+    "hasCamels": false,
+    "hasElephants": true,
+    "deepWater": true,
+    "uniqueBuilding": "dravidian_merchant_guild_hall",
+    "group": "south_asia",
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "Phase 9 regional culture; model knowledge — needs verification. [U] succession law, castle and school names are simplifications"
+    }
+  },
+  {
+    "id": "chinese",
+    "name": "Chinese",
+    "successionLaw": "primogeniture",
+    "comingOfAge": 15,
+    "castleName": "chéng",
+    "learningBuildingName": "Academy (shūyuàn)",
+    "hasHorses": true,
+    "hasCamels": false,
+    "hasElephants": false,
+    "deepWater": false,
+    "uniqueBuilding": "chinese_examination_hall",
+    "group": "east_asia",
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "Phase 9 regional culture; model knowledge — needs verification. [U] succession law, castle and school names are simplifications"
+    }
+  },
+  {
+    "id": "japanese",
+    "name": "Japanese",
+    "successionLaw": "designation",
+    "comingOfAge": 15,
+    "castleName": "yakata",
+    "learningBuildingName": "Temple school",
+    "hasHorses": true,
+    "hasCamels": false,
+    "hasElephants": false,
+    "deepWater": false,
+    "uniqueBuilding": "japanese_shoen_estate",
+    "group": "east_asia",
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "Phase 9 regional culture; model knowledge — needs verification. [U] succession law, castle and school names are simplifications"
+    }
+  },
+  {
+    "id": "korean",
+    "name": "Korean",
+    "successionLaw": "primogeniture",
+    "comingOfAge": 15,
+    "castleName": "sanseong",
+    "learningBuildingName": "Hyanggyo academy",
+    "hasHorses": true,
+    "hasCamels": false,
+    "hasElephants": false,
+    "deepWater": false,
+    "uniqueBuilding": "korean_celadon_kiln",
+    "group": "east_asia",
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "Phase 9 regional culture; model knowledge — needs verification. [U] succession law, castle and school names are simplifications"
+    }
+  },
+  {
+    "id": "tibetan",
+    "name": "Tibetan",
+    "successionLaw": "designation",
+    "comingOfAge": 15,
+    "castleName": "dzong",
+    "learningBuildingName": "Monastic college",
+    "hasHorses": true,
+    "hasCamels": false,
+    "hasElephants": false,
+    "deepWater": false,
+    "uniqueBuilding": "tibetan_gompa",
+    "group": "east_asia",
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "Phase 9 regional culture; model knowledge — needs verification. [U] succession law, castle and school names are simplifications"
+    }
+  },
+  {
+    "id": "mainland_sea",
+    "name": "Mainland Southeast Asian",
+    "successionLaw": "designation",
+    "comingOfAge": 15,
+    "castleName": "fortified city",
+    "learningBuildingName": "Monastery school",
+    "hasHorses": true,
+    "hasCamels": false,
+    "hasElephants": true,
+    "deepWater": false,
+    "uniqueBuilding": "mainland_sea_temple_mountain",
+    "group": "southeast_asia",
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "Phase 9 regional culture; model knowledge — needs verification. [U] succession law, castle and school names are simplifications"
+    }
+  },
+  {
+    "id": "vietic",
+    "name": "Vietic",
+    "successionLaw": "designation",
+    "comingOfAge": 15,
+    "castleName": "thành",
+    "learningBuildingName": "Buddhist school",
+    "hasHorses": true,
+    "hasCamels": false,
+    "hasElephants": true,
+    "deepWater": false,
+    "uniqueBuilding": "vietic_dyke_works",
+    "group": "southeast_asia",
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "Phase 9 regional culture; model knowledge — needs verification. [U] succession law, castle and school names are simplifications"
+    }
+  },
+  {
+    "id": "malay_javanese",
+    "name": "Malay-Javanese",
+    "successionLaw": "designation",
+    "comingOfAge": 15,
+    "castleName": "kraton",
+    "learningBuildingName": "Buddhist school",
+    "hasHorses": false,
+    "hasCamels": false,
+    "hasElephants": true,
+    "deepWater": true,
+    "uniqueBuilding": "malay_javanese_entrepot",
+    "group": "southeast_asia",
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "Phase 9 regional culture; model knowledge — needs verification. [U] succession law, castle and school names are simplifications"
+    }
+  },
+  {
+    "id": "maya",
+    "name": "Maya",
+    "successionLaw": "elective",
+    "comingOfAge": 15,
+    "castleName": "fortified site",
+    "learningBuildingName": "Scribal school",
+    "hasHorses": false,
+    "hasCamels": false,
+    "hasElephants": false,
+    "deepWater": false,
+    "uniqueBuilding": "maya_sacbe",
+    "group": "mesoamerica",
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "Phase 9 regional culture; model knowledge — needs verification. [U] succession law, castle and school names are simplifications"
+    }
+  },
+  {
+    "id": "central_mexican",
+    "name": "Central Mexican",
+    "successionLaw": "elective",
+    "comingOfAge": 15,
+    "castleName": "tecpan",
+    "learningBuildingName": "Calmecac",
+    "hasHorses": false,
+    "hasCamels": false,
+    "hasElephants": false,
+    "deepWater": false,
+    "uniqueBuilding": "central_mexican_artisans_quarter",
+    "group": "mesoamerica",
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "Phase 9 regional culture; model knowledge — needs verification. [U] succession law, castle and school names are simplifications"
+    }
+  },
+  {
+    "id": "north_american",
+    "name": "North American",
+    "successionLaw": "elective",
+    "comingOfAge": 15,
+    "castleName": "palisaded town",
+    "learningBuildingName": "Elders' lodge",
+    "hasHorses": false,
+    "hasCamels": false,
+    "hasElephants": false,
+    "deepWater": false,
+    "uniqueBuilding": "north_american_great_house",
+    "group": "americas_oceania",
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "Phase 9 regional culture; model knowledge — needs verification. [U] succession law, castle and school names are simplifications"
+    }
+  },
+  {
+    "id": "caribbean_amazonian",
+    "name": "Caribbean and Amazonian",
+    "successionLaw": "elective",
+    "comingOfAge": 15,
+    "castleName": "palisaded village",
+    "learningBuildingName": "Elders' house",
+    "hasHorses": false,
+    "hasCamels": false,
+    "hasElephants": false,
+    "deepWater": false,
+    "uniqueBuilding": "caribbean_amazonian_dark_earth",
+    "group": "americas_oceania",
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "Phase 9 regional culture; model knowledge — needs verification. [U] succession law, castle and school names are simplifications"
+    }
+  },
+  {
+    "id": "polynesian",
+    "name": "Polynesian",
+    "successionLaw": "elective",
+    "comingOfAge": 15,
+    "castleName": "pā",
+    "learningBuildingName": "House of learning (whare wānanga)",
+    "hasHorses": false,
+    "hasCamels": false,
+    "hasElephants": false,
+    "deepWater": true,
+    "uniqueBuilding": "polynesian_marae",
+    "group": "americas_oceania",
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "Phase 9 regional culture; model knowledge — needs verification. [U] succession law, castle and school names are simplifications"
+    }
+  }
+]

@@ -19,7 +19,7 @@
     "historicalPopulationEstimate": null,
     "owner1000": "tonga",
     "localPolityName": null,
-    "culture": "americas_oceania",
+    "culture": "polynesian",
     "religionShares": {
       "polynesian_oceanic": 10000
     },
@@ -94,7 +94,7 @@
     "historicalPopulationEstimate": null,
     "owner1000": "independent",
     "localPolityName": "Samoan chiefdoms",
-    "culture": "americas_oceania",
+    "culture": "polynesian",
     "religionShares": {
       "polynesian_oceanic": 10000
     },
@@ -167,9 +167,9 @@
     "tier": 1,
     "gamePopulation": 450,
     "historicalPopulationEstimate": null,
-    "owner1000": "independent",
-    "localPolityName": "Fijian chiefdoms",
-    "culture": "americas_oceania",
+    "owner1000": "viti",
+    "localPolityName": null,
+    "culture": "polynesian",
     "religionShares": {
       "polynesian_oceanic": 10000
     },
@@ -182,8 +182,8 @@
     "isPort": true,
     "onRiver": true,
     "wallLevel": 0,
-    "isCapital": false,
-    "heartlandOf": [],
+    "isCapital": true,
+    "heartlandOf": ["viti"],
     "greatCity": false,
     "foundedYear": null,
     "provenance": {
@@ -200,7 +200,7 @@
       "owner1000": {
         "status": "estimated",
         "sourceIds": [],
-        "note": "model knowledge — needs verification"
+        "note": "model knowledge — needs verification. [U] Phase 9: made capital of the new realm viti"
       },
       "foundedYear": {
         "status": "estimated",
@@ -244,7 +244,7 @@
     "historicalPopulationEstimate": null,
     "owner1000": "independent",
     "localPolityName": "Society Islands chiefdoms",
-    "culture": "americas_oceania",
+    "culture": "polynesian",
     "religionShares": {
       "polynesian_oceanic": 10000
     },
@@ -319,7 +319,7 @@
     "historicalPopulationEstimate": null,
     "owner1000": "independent",
     "localPolityName": "Hawaiian chiefdoms",
-    "culture": "americas_oceania",
+    "culture": "polynesian",
     "religionShares": {
       "polynesian_oceanic": 10000
     },
@@ -394,7 +394,7 @@
     "historicalPopulationEstimate": null,
     "owner1000": "independent",
     "localPolityName": "Marquesan chiefdoms",
-    "culture": "americas_oceania",
+    "culture": "polynesian",
     "religionShares": {
       "polynesian_oceanic": 10000
     },
@@ -469,7 +469,7 @@
     "historicalPopulationEstimate": null,
     "owner1000": "independent",
     "localPolityName": "Micronesian chiefdoms of Pohnpei",
-    "culture": "americas_oceania",
+    "culture": "polynesian",
     "religionShares": {
       "polynesian_oceanic": 10000
     },
@@ -489,7 +489,7 @@
     "provenance": {
       "status": "estimated",
       "sourceIds": [],
-      "note": "model knowledge — needs verification. Village settlement standing for a thinly peopled land (owner decision, Phase 6a); Nan Madol's megalithic building starts c. 1180; Micronesian traditions folded into the Oceanic category [U]"
+      "note": "model knowledge — needs verification. Village settlement standing for a thinly peopled land (owner decision, Phase 6a); Nan Madol's megalithic building starts c. 1180; Micronesian traditions folded into the Oceanic category [U]. [U] Phase 9: Micronesian/Island Melanesian; polynesian used as the nearest regional culture"
     },
     "fieldProvenance": {
       "gamePopulation": {
@@ -544,7 +544,7 @@
     "historicalPopulationEstimate": null,
     "owner1000": "independent",
     "localPolityName": "Chamorro communities",
-    "culture": "americas_oceania",
+    "culture": "polynesian",
     "religionShares": {
       "polynesian_oceanic": 10000
     },
@@ -564,7 +564,7 @@
     "provenance": {
       "status": "estimated",
       "sourceIds": [],
-      "note": "model knowledge — needs verification. Village settlement standing for a thinly peopled land (owner decision, Phase 6a); Chamorro villages; the latte-stone period begins c. 900"
+      "note": "model knowledge — needs verification. Village settlement standing for a thinly peopled land (owner decision, Phase 6a); Chamorro villages; the latte-stone period begins c. 900. [U] Phase 9: Micronesian/Island Melanesian; polynesian used as the nearest regional culture"
     },
     "fieldProvenance": {
       "gamePopulation": {
@@ -619,7 +619,7 @@
     "historicalPopulationEstimate": null,
     "owner1000": "independent",
     "localPolityName": "Motu communities",
-    "culture": "americas_oceania",
+    "culture": "polynesian",
     "religionShares": {
       "polynesian_oceanic": 10000
     },
@@ -639,7 +639,7 @@
     "provenance": {
       "status": "estimated",
       "sourceIds": [],
-      "note": "model knowledge — needs verification. Village settlement standing for a thinly peopled land (owner decision, Phase 6a); coastal trading peoples of the hiri voyages [U on dating]"
+      "note": "model knowledge — needs verification. Village settlement standing for a thinly peopled land (owner decision, Phase 6a); coastal trading peoples of the hiri voyages [U on dating]. [U] Phase 9: Micronesian/Island Melanesian; polynesian used as the nearest regional culture"
     },
     "fieldProvenance": {
       "gamePopulation": {
@@ -713,7 +713,7 @@
     "provenance": {
       "status": "estimated",
       "sourceIds": [],
-      "note": "model knowledge — needs verification. Village settlement standing for a thinly peopled land (owner decision, Phase 6a); farming in the highlands for thousands of years (Kuk)"
+      "note": "model knowledge — needs verification. Village settlement standing for a thinly peopled land (owner decision, Phase 6a); farming in the highlands for thousands of years (Kuk). [U] no regional culture fits; culture group kept (Phase 9)"
     },
     "fieldProvenance": {
       "gamePopulation": {
@@ -768,7 +768,7 @@
     "historicalPopulationEstimate": null,
     "owner1000": "independent",
     "localPolityName": "Kanak chiefdoms",
-    "culture": "americas_oceania",
+    "culture": "polynesian",
     "religionShares": {
       "polynesian_oceanic": 10000
     },
@@ -788,7 +788,7 @@
     "provenance": {
       "status": "estimated",
       "sourceIds": [],
-      "note": "model knowledge — needs verification. Village settlement standing for a thinly peopled land (owner decision, Phase 6a); Kanak chiefdoms"
+      "note": "model knowledge — needs verification. Village settlement standing for a thinly peopled land (owner decision, Phase 6a); Kanak chiefdoms. [U] Phase 9: Micronesian/Island Melanesian; polynesian used as the nearest regional culture"
     },
     "fieldProvenance": {
       "gamePopulation": {
@@ -862,7 +862,7 @@
     "provenance": {
       "status": "estimated",
       "sourceIds": [],
-      "note": "model knowledge — needs verification. Village settlement standing for a thinly peopled land (owner decision, Phase 6a); Aboriginal nation; inhabited for more than 50,000 years; shown as a village so the land can be played (owner decision), which is a game simplification of many nations and Countries; stone eel-trap and village system, thousands of years old"
+      "note": "model knowledge — needs verification. Village settlement standing for a thinly peopled land (owner decision, Phase 6a); Aboriginal nation; inhabited for more than 50,000 years; shown as a village so the land can be played (owner decision), which is a game simplification of many nations and Countries; stone eel-trap and village system, thousands of years old. [U] no regional culture fits; culture group kept (Phase 9)"
     },
     "fieldProvenance": {
       "gamePopulation": {
@@ -937,7 +937,7 @@
     "provenance": {
       "status": "estimated",
       "sourceIds": [],
-      "note": "model knowledge — needs verification. Village settlement standing for a thinly peopled land (owner decision, Phase 6a); Aboriginal nation; inhabited for more than 50,000 years; shown as a village so the land can be played (owner decision), which is a game simplification of many nations and Countries; one of the largest rock-art concentrations in the world"
+      "note": "model knowledge — needs verification. Village settlement standing for a thinly peopled land (owner decision, Phase 6a); Aboriginal nation; inhabited for more than 50,000 years; shown as a village so the land can be played (owner decision), which is a game simplification of many nations and Countries; one of the largest rock-art concentrations in the world. [U] no regional culture fits; culture group kept (Phase 9)"
     },
     "fieldProvenance": {
       "gamePopulation": {
@@ -1011,7 +1011,7 @@
     "provenance": {
       "status": "estimated",
       "sourceIds": [],
-      "note": "model knowledge — needs verification. Village settlement standing for a thinly peopled land (owner decision, Phase 6a); Aboriginal nation; inhabited for more than 50,000 years; shown as a village so the land can be played (owner decision), which is a game simplification of many nations and Countries; Aṉangu Country of the Western Desert"
+      "note": "model knowledge — needs verification. Village settlement standing for a thinly peopled land (owner decision, Phase 6a); Aboriginal nation; inhabited for more than 50,000 years; shown as a village so the land can be played (owner decision), which is a game simplification of many nations and Countries; Aṉangu Country of the Western Desert. [U] no regional culture fits; culture group kept (Phase 9)"
     },
     "fieldProvenance": {
       "gamePopulation": {
@@ -1085,7 +1085,7 @@
     "provenance": {
       "status": "estimated",
       "sourceIds": [],
-      "note": "model knowledge — needs verification. Village settlement standing for a thinly peopled land (owner decision, Phase 6a); Aboriginal nation; inhabited for more than 50,000 years; shown as a village so the land can be played (owner decision), which is a game simplification of many nations and Countries; Arrernte Country of the MacDonnell Ranges"
+      "note": "model knowledge — needs verification. Village settlement standing for a thinly peopled land (owner decision, Phase 6a); Aboriginal nation; inhabited for more than 50,000 years; shown as a village so the land can be played (owner decision), which is a game simplification of many nations and Countries; Arrernte Country of the MacDonnell Ranges. [U] no regional culture fits; culture group kept (Phase 9)"
     },
     "fieldProvenance": {
       "gamePopulation": {
@@ -1160,7 +1160,7 @@
     "provenance": {
       "status": "estimated",
       "sourceIds": [],
-      "note": "model knowledge — needs verification. Village settlement standing for a thinly peopled land (owner decision, Phase 6a); Aboriginal nation; inhabited for more than 50,000 years; shown as a village so the land can be played (owner decision), which is a game simplification of many nations and Countries; harbour Country of the Gadigal"
+      "note": "model knowledge — needs verification. Village settlement standing for a thinly peopled land (owner decision, Phase 6a); Aboriginal nation; inhabited for more than 50,000 years; shown as a village so the land can be played (owner decision), which is a game simplification of many nations and Countries; harbour Country of the Gadigal. [U] no regional culture fits; culture group kept (Phase 9)"
     },
     "fieldProvenance": {
       "gamePopulation": {
@@ -1235,7 +1235,7 @@
     "provenance": {
       "status": "estimated",
       "sourceIds": [],
-      "note": "model knowledge — needs verification. Village settlement standing for a thinly peopled land (owner decision, Phase 6a); Aboriginal nation; inhabited for more than 50,000 years; shown as a village so the land can be played (owner decision), which is a game simplification of many nations and Countries; river Country of the Turrbal and Yuggera"
+      "note": "model knowledge — needs verification. Village settlement standing for a thinly peopled land (owner decision, Phase 6a); Aboriginal nation; inhabited for more than 50,000 years; shown as a village so the land can be played (owner decision), which is a game simplification of many nations and Countries; river Country of the Turrbal and Yuggera. [U] no regional culture fits; culture group kept (Phase 9)"
     },
     "fieldProvenance": {
       "gamePopulation": {
@@ -1310,7 +1310,7 @@
     "provenance": {
       "status": "estimated",
       "sourceIds": [],
-      "note": "model knowledge — needs verification. Village settlement standing for a thinly peopled land (owner decision, Phase 6a); Aboriginal nation; inhabited for more than 50,000 years; shown as a village so the land can be played (owner decision), which is a game simplification of many nations and Countries; Country of the Kaurna on the Adelaide plains"
+      "note": "model knowledge — needs verification. Village settlement standing for a thinly peopled land (owner decision, Phase 6a); Aboriginal nation; inhabited for more than 50,000 years; shown as a village so the land can be played (owner decision), which is a game simplification of many nations and Countries; Country of the Kaurna on the Adelaide plains. [U] no regional culture fits; culture group kept (Phase 9)"
     },
     "fieldProvenance": {
       "gamePopulation": {
@@ -1385,7 +1385,7 @@
     "provenance": {
       "status": "estimated",
       "sourceIds": [],
-      "note": "model knowledge — needs verification. Village settlement standing for a thinly peopled land (owner decision, Phase 6a); Aboriginal nation; inhabited for more than 50,000 years; shown as a village so the land can be played (owner decision), which is a game simplification of many nations and Countries; Country of the Whadjuk Noongar on the Derbarl Yerrigan (Swan River)"
+      "note": "model knowledge — needs verification. Village settlement standing for a thinly peopled land (owner decision, Phase 6a); Aboriginal nation; inhabited for more than 50,000 years; shown as a village so the land can be played (owner decision), which is a game simplification of many nations and Countries; Country of the Whadjuk Noongar on the Derbarl Yerrigan (Swan River). [U] no regional culture fits; culture group kept (Phase 9)"
     },
     "fieldProvenance": {
       "gamePopulation": {
@@ -1460,7 +1460,7 @@
     "provenance": {
       "status": "estimated",
       "sourceIds": [],
-      "note": "model knowledge — needs verification. Village settlement standing for a thinly peopled land (owner decision, Phase 6a); Aboriginal nation; inhabited for more than 50,000 years; shown as a village so the land can be played (owner decision), which is a game simplification of many nations and Countries; lutruwita (Tasmania); nipaluna is the palawa kani name for the Hobart area"
+      "note": "model knowledge — needs verification. Village settlement standing for a thinly peopled land (owner decision, Phase 6a); Aboriginal nation; inhabited for more than 50,000 years; shown as a village so the land can be played (owner decision), which is a game simplification of many nations and Countries; lutruwita (Tasmania); nipaluna is the palawa kani name for the Hobart area. [U] no regional culture fits; culture group kept (Phase 9)"
     },
     "fieldProvenance": {
       "gamePopulation": {
@@ -1535,7 +1535,7 @@
     "provenance": {
       "status": "estimated",
       "sourceIds": [],
-      "note": "model knowledge — needs verification. Village settlement standing for a thinly peopled land (owner decision, Phase 6a); Aboriginal nation; inhabited for more than 50,000 years; shown as a village so the land can be played (owner decision), which is a game simplification of many nations and Countries; Yolŋu Country of north-east Arnhem Land; Macassan trepang voyages come later"
+      "note": "model knowledge — needs verification. Village settlement standing for a thinly peopled land (owner decision, Phase 6a); Aboriginal nation; inhabited for more than 50,000 years; shown as a village so the land can be played (owner decision), which is a game simplification of many nations and Countries; Yolŋu Country of north-east Arnhem Land; Macassan trepang voyages come later. [U] no regional culture fits; culture group kept (Phase 9)"
     },
     "fieldProvenance": {
       "gamePopulation": {
@@ -1610,7 +1610,7 @@
     "provenance": {
       "status": "estimated",
       "sourceIds": [],
-      "note": "model knowledge — needs verification. Village settlement standing for a thinly peopled land (owner decision, Phase 6a); Aboriginal nation; inhabited for more than 50,000 years; shown as a village so the land can be played (owner decision), which is a game simplification of many nations and Countries; Wik Country of western Cape York"
+      "note": "model knowledge — needs verification. Village settlement standing for a thinly peopled land (owner decision, Phase 6a); Aboriginal nation; inhabited for more than 50,000 years; shown as a village so the land can be played (owner decision), which is a game simplification of many nations and Countries; Wik Country of western Cape York. [U] no regional culture fits; culture group kept (Phase 9)"
     },
     "fieldProvenance": {
       "gamePopulation": {
@@ -1684,7 +1684,7 @@
     "provenance": {
       "status": "estimated",
       "sourceIds": [],
-      "note": "model knowledge — needs verification. Village settlement standing for a thinly peopled land (owner decision, Phase 6a); Aboriginal nation; inhabited for more than 50,000 years; shown as a village so the land can be played (owner decision), which is a game simplification of many nations and Countries; Willandra Lakes, where some of the oldest human burials in Australia were found"
+      "note": "model knowledge — needs verification. Village settlement standing for a thinly peopled land (owner decision, Phase 6a); Aboriginal nation; inhabited for more than 50,000 years; shown as a village so the land can be played (owner decision), which is a game simplification of many nations and Countries; Willandra Lakes, where some of the oldest human burials in Australia were found. [U] no regional culture fits; culture group kept (Phase 9)"
     },
     "fieldProvenance": {
       "gamePopulation": {
@@ -1759,7 +1759,7 @@
     "provenance": {
       "status": "estimated",
       "sourceIds": [],
-      "note": "model knowledge — needs verification. Village settlement standing for a thinly peopled land (owner decision, Phase 6a); Aboriginal nation; inhabited for more than 50,000 years; shown as a village so the land can be played (owner decision), which is a game simplification of many nations and Countries; Country of the Wanjina and Gwion rock art"
+      "note": "model knowledge — needs verification. Village settlement standing for a thinly peopled land (owner decision, Phase 6a); Aboriginal nation; inhabited for more than 50,000 years; shown as a village so the land can be played (owner decision), which is a game simplification of many nations and Countries; Country of the Wanjina and Gwion rock art. [U] no regional culture fits; culture group kept (Phase 9)"
     },
     "fieldProvenance": {
       "gamePopulation": {
@@ -1814,7 +1814,7 @@
     "historicalPopulationEstimate": null,
     "owner1000": "independent",
     "localPolityName": "Communities of Malaita",
-    "culture": "americas_oceania",
+    "culture": "polynesian",
     "religionShares": {
       "polynesian_oceanic": 10000
     },
@@ -1834,7 +1834,7 @@
     "provenance": {
       "status": "estimated",
       "sourceIds": [],
-      "note": "model knowledge — needs verification. Village settlement standing for a thinly peopled land (owner decision, Phase 6a); shell-money making islands of the Solomons"
+      "note": "model knowledge — needs verification. Village settlement standing for a thinly peopled land (owner decision, Phase 6a); shell-money making islands of the Solomons. [U] Phase 9: Micronesian/Island Melanesian; polynesian used as the nearest regional culture"
     },
     "fieldProvenance": {
       "gamePopulation": {
@@ -1889,7 +1889,7 @@
     "historicalPopulationEstimate": null,
     "owner1000": "independent",
     "localPolityName": "Communities of Buka and Bougainville",
-    "culture": "americas_oceania",
+    "culture": "polynesian",
     "religionShares": {
       "polynesian_oceanic": 10000
     },
@@ -1909,7 +1909,7 @@
     "provenance": {
       "status": "estimated",
       "sourceIds": [],
-      "note": "model knowledge — needs verification. Village settlement standing for a thinly peopled land (owner decision, Phase 6a); [U] island communities of the northern Solomons"
+      "note": "model knowledge — needs verification. Village settlement standing for a thinly peopled land (owner decision, Phase 6a); [U] island communities of the northern Solomons. [U] Phase 9: Micronesian/Island Melanesian; polynesian used as the nearest regional culture"
     },
     "fieldProvenance": {
       "gamePopulation": {
@@ -1964,7 +1964,7 @@
     "historicalPopulationEstimate": null,
     "owner1000": "independent",
     "localPolityName": "Uninhabited (settled c. 1250–1300)",
-    "culture": "americas_oceania",
+    "culture": "polynesian",
     "religionShares": {
       "polynesian_oceanic": 10000
     },
@@ -2040,7 +2040,7 @@
     "historicalPopulationEstimate": null,
     "owner1000": "independent",
     "localPolityName": "Uninhabited (settled c. 1150–1200)",
-    "culture": "americas_oceania",
+    "culture": "polynesian",
     "religionShares": {
       "polynesian_oceanic": 10000
     },
@@ -2095,5 +2095,2368 @@
       }
     },
     "dormant": true
+  },
+  {
+    "id": "tahiti",
+    "name": "Tahiti",
+    "localNames": [
+      {
+        "lang": "ty",
+        "name": "Tahiti",
+        "script": "Latn"
+      }
+    ],
+    "modernName": "Papeete, French Polynesia",
+    "lat": -17.6,
+    "lon": -149.45,
+    "regionName": "Society Islands",
+    "type": "city",
+    "tier": 1,
+    "gamePopulation": 200,
+    "historicalPopulationEstimate": null,
+    "owner1000": "independent",
+    "localPolityName": "Tahitian chiefdoms",
+    "culture": "polynesian",
+    "religionShares": {
+      "polynesian_oceanic": 10000
+    },
+    "startingBuildings": [
+      ["core_government", 1],
+      ["farms", 1],
+      ["worship_polynesian", 1],
+      ["ports", 1]
+    ],
+    "resources": ["fish", "pearls"],
+    "isPort": true,
+    "onRiver": false,
+    "wallLevel": 0,
+    "isCapital": false,
+    "heartlandOf": [],
+    "greatCity": false,
+    "foundedYear": null,
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "Phase 9 addition; model knowledge — needs verification. [U] East Polynesian settlement chronology (c. 900–1000) is debated"
+    },
+    "fieldProvenance": {
+      "gamePopulation": {
+        "status": "invented",
+        "sourceIds": [],
+        "note": "game scale"
+      },
+      "owner1000": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification"
+      },
+      "foundedYear": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification; ancient or unknown foundation, null used"
+      },
+      "religionShares": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification"
+      },
+      "localNames": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification; [U] period form uncertain"
+      },
+      "tier": {
+        "status": "invented",
+        "sourceIds": [],
+        "note": "game scale: tier follows gamePopulation (balance.json settlement.cityTierMinPop)"
+      }
+    }
+  },
+  {
+    "id": "rarotonga",
+    "name": "Rarotonga",
+    "localNames": [
+      {
+        "lang": "rar",
+        "name": "Rarotonga",
+        "script": "Latn"
+      }
+    ],
+    "modernName": "Avarua, Cook Islands",
+    "lat": -21.23,
+    "lon": -159.78,
+    "regionName": "Cook Islands",
+    "type": "city",
+    "tier": 1,
+    "gamePopulation": 150,
+    "historicalPopulationEstimate": null,
+    "owner1000": "independent",
+    "localPolityName": "Rarotongan chiefdoms",
+    "culture": "polynesian",
+    "religionShares": {
+      "polynesian_oceanic": 10000
+    },
+    "startingBuildings": [
+      ["core_government", 1],
+      ["farms", 1],
+      ["worship_polynesian", 1],
+      ["ports", 1]
+    ],
+    "resources": ["fish"],
+    "isPort": true,
+    "onRiver": false,
+    "wallLevel": 0,
+    "isCapital": false,
+    "heartlandOf": [],
+    "greatCity": false,
+    "foundedYear": null,
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "Phase 9 addition; model knowledge — needs verification. [U] settlement perhaps c. 1000–1100"
+    },
+    "fieldProvenance": {
+      "gamePopulation": {
+        "status": "invented",
+        "sourceIds": [],
+        "note": "game scale"
+      },
+      "owner1000": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification"
+      },
+      "foundedYear": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification; ancient or unknown foundation, null used"
+      },
+      "religionShares": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification"
+      },
+      "localNames": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification; [U] period form uncertain"
+      },
+      "tier": {
+        "status": "invented",
+        "sourceIds": [],
+        "note": "game scale: tier follows gamePopulation (balance.json settlement.cityTierMinPop)"
+      }
+    }
+  },
+  {
+    "id": "mangareva",
+    "name": "Mangareva",
+    "localNames": [
+      {
+        "lang": "mrv",
+        "name": "Mangareva",
+        "script": "Latn"
+      }
+    ],
+    "modernName": "Rikitea, French Polynesia",
+    "lat": -23.12,
+    "lon": -134.97,
+    "regionName": "Gambier Islands",
+    "type": "city",
+    "tier": 1,
+    "gamePopulation": 150,
+    "historicalPopulationEstimate": null,
+    "owner1000": "independent",
+    "localPolityName": "Mangarevan chiefdoms",
+    "culture": "polynesian",
+    "religionShares": {
+      "polynesian_oceanic": 10000
+    },
+    "startingBuildings": [
+      ["core_government", 1],
+      ["farms", 1],
+      ["worship_polynesian", 1],
+      ["ports", 1]
+    ],
+    "resources": ["fish", "pearls"],
+    "isPort": true,
+    "onRiver": false,
+    "wallLevel": 0,
+    "isCapital": false,
+    "heartlandOf": [],
+    "greatCity": false,
+    "foundedYear": null,
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "Phase 9 addition; model knowledge — needs verification. [U] settlement perhaps c. 1000–1100"
+    },
+    "fieldProvenance": {
+      "gamePopulation": {
+        "status": "invented",
+        "sourceIds": [],
+        "note": "game scale"
+      },
+      "owner1000": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification"
+      },
+      "foundedYear": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification; ancient or unknown foundation, null used"
+      },
+      "religionShares": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification"
+      },
+      "localNames": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification; [U] period form uncertain"
+      },
+      "tier": {
+        "status": "invented",
+        "sourceIds": [],
+        "note": "game scale: tier follows gamePopulation (balance.json settlement.cityTierMinPop)"
+      }
+    }
+  },
+  {
+    "id": "tutuila",
+    "name": "Tutuila",
+    "localNames": [
+      {
+        "lang": "sm",
+        "name": "Tutuila",
+        "script": "Latn"
+      }
+    ],
+    "modernName": "Pago Pago, American Samoa",
+    "lat": -14.3,
+    "lon": -170.7,
+    "regionName": "Samoa",
+    "type": "city",
+    "tier": 1,
+    "gamePopulation": 300,
+    "historicalPopulationEstimate": null,
+    "owner1000": "tui_manua",
+    "localPolityName": null,
+    "culture": "polynesian",
+    "religionShares": {
+      "polynesian_oceanic": 10000
+    },
+    "startingBuildings": [
+      ["core_government", 1],
+      ["farms", 1],
+      ["worship_polynesian", 1],
+      ["ports", 1]
+    ],
+    "resources": ["fish", "timber"],
+    "isPort": true,
+    "onRiver": false,
+    "wallLevel": 0,
+    "isCapital": false,
+    "heartlandOf": [],
+    "greatCity": false,
+    "foundedYear": null,
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "Phase 9 addition; model knowledge — needs verification. [U] tie to Manuʻa from oral tradition"
+    },
+    "fieldProvenance": {
+      "gamePopulation": {
+        "status": "invented",
+        "sourceIds": [],
+        "note": "game scale"
+      },
+      "owner1000": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification. [U] see note"
+      },
+      "foundedYear": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification; ancient or unknown foundation, null used"
+      },
+      "religionShares": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification"
+      },
+      "localNames": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification; [U] period form uncertain"
+      },
+      "tier": {
+        "status": "invented",
+        "sourceIds": [],
+        "note": "game scale: tier follows gamePopulation (balance.json settlement.cityTierMinPop)"
+      }
+    }
+  },
+  {
+    "id": "savaii",
+    "name": "Savaiʻi",
+    "localNames": [
+      {
+        "lang": "sm",
+        "name": "Savaiʻi",
+        "script": "Latn"
+      }
+    ],
+    "modernName": "Salelologa, Samoa",
+    "lat": -13.6,
+    "lon": -172.4,
+    "regionName": "Samoa",
+    "type": "city",
+    "tier": 1,
+    "gamePopulation": 300,
+    "historicalPopulationEstimate": null,
+    "owner1000": "independent",
+    "localPolityName": "Samoan chiefdoms of Savaiʻi",
+    "culture": "polynesian",
+    "religionShares": {
+      "polynesian_oceanic": 10000
+    },
+    "startingBuildings": [
+      ["core_government", 1],
+      ["farms", 1],
+      ["worship_polynesian", 1],
+      ["ports", 1]
+    ],
+    "resources": ["fish", "timber"],
+    "isPort": true,
+    "onRiver": false,
+    "wallLevel": 0,
+    "isCapital": false,
+    "heartlandOf": [],
+    "greatCity": false,
+    "foundedYear": null,
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "Phase 9 addition; model knowledge — needs verification"
+    },
+    "fieldProvenance": {
+      "gamePopulation": {
+        "status": "invented",
+        "sourceIds": [],
+        "note": "game scale"
+      },
+      "owner1000": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification"
+      },
+      "foundedYear": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification; ancient or unknown foundation, null used"
+      },
+      "religionShares": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification"
+      },
+      "localNames": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification; [U] period form uncertain"
+      },
+      "tier": {
+        "status": "invented",
+        "sourceIds": [],
+        "note": "game scale: tier follows gamePopulation (balance.json settlement.cityTierMinPop)"
+      }
+    }
+  },
+  {
+    "id": "manua",
+    "name": "Manuʻa",
+    "localNames": [
+      {
+        "lang": "sm",
+        "name": "Manuʻa",
+        "script": "Latn"
+      }
+    ],
+    "modernName": "Taʻū, American Samoa",
+    "lat": -14.23,
+    "lon": -169.47,
+    "regionName": "Samoa",
+    "type": "city",
+    "tier": 2,
+    "gamePopulation": 450,
+    "historicalPopulationEstimate": null,
+    "owner1000": "tui_manua",
+    "localPolityName": null,
+    "culture": "polynesian",
+    "religionShares": {
+      "polynesian_oceanic": 10000
+    },
+    "startingBuildings": [
+      ["core_government", 2],
+      ["farms", 1],
+      ["worship_polynesian", 1],
+      ["ports", 1]
+    ],
+    "resources": ["fish"],
+    "isPort": true,
+    "onRiver": false,
+    "wallLevel": 0,
+    "isCapital": true,
+    "heartlandOf": ["tui_manua"],
+    "greatCity": false,
+    "foundedYear": null,
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "Phase 9 addition; model knowledge — needs verification. [U] the Tui Manuʻa title is traditionally the oldest in Samoa; its date is unknown"
+    },
+    "fieldProvenance": {
+      "gamePopulation": {
+        "status": "invented",
+        "sourceIds": [],
+        "note": "game scale"
+      },
+      "owner1000": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification. [U] see note"
+      },
+      "foundedYear": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification; ancient or unknown foundation, null used"
+      },
+      "religionShares": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification"
+      },
+      "localNames": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification; [U] period form uncertain"
+      },
+      "tier": {
+        "status": "invented",
+        "sourceIds": [],
+        "note": "game scale: tier follows gamePopulation (balance.json settlement.cityTierMinPop)"
+      }
+    }
+  },
+  {
+    "id": "uvea",
+    "name": "ʻUvea",
+    "localNames": [
+      {
+        "lang": "wls",
+        "name": "ʻUvea",
+        "script": "Latn"
+      }
+    ],
+    "modernName": "Mata-Utu, Wallis and Futuna",
+    "lat": -13.28,
+    "lon": -176.2,
+    "regionName": "Wallis",
+    "type": "city",
+    "tier": 1,
+    "gamePopulation": 150,
+    "historicalPopulationEstimate": null,
+    "owner1000": "independent",
+    "localPolityName": "Chiefdoms of ʻUvea",
+    "culture": "polynesian",
+    "religionShares": {
+      "polynesian_oceanic": 10000
+    },
+    "startingBuildings": [
+      ["core_government", 1],
+      ["farms", 1],
+      ["worship_polynesian", 1],
+      ["ports", 1]
+    ],
+    "resources": ["fish"],
+    "isPort": true,
+    "onRiver": false,
+    "wallLevel": 0,
+    "isCapital": false,
+    "heartlandOf": [],
+    "greatCity": false,
+    "foundedYear": null,
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "Phase 9 addition; model knowledge — needs verification. [U] Tongan influence later"
+    },
+    "fieldProvenance": {
+      "gamePopulation": {
+        "status": "invented",
+        "sourceIds": [],
+        "note": "game scale"
+      },
+      "owner1000": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification"
+      },
+      "foundedYear": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification; ancient or unknown foundation, null used"
+      },
+      "religionShares": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification"
+      },
+      "localNames": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification; [U] period form uncertain"
+      },
+      "tier": {
+        "status": "invented",
+        "sourceIds": [],
+        "note": "game scale: tier follows gamePopulation (balance.json settlement.cityTierMinPop)"
+      }
+    }
+  },
+  {
+    "id": "vavau",
+    "name": "Vavaʻu",
+    "localNames": [
+      {
+        "lang": "to",
+        "name": "Vavaʻu",
+        "script": "Latn"
+      }
+    ],
+    "modernName": "Neiafu, Tonga",
+    "lat": -18.65,
+    "lon": -173.98,
+    "regionName": "Tonga",
+    "type": "city",
+    "tier": 1,
+    "gamePopulation": 300,
+    "historicalPopulationEstimate": null,
+    "owner1000": "tonga",
+    "localPolityName": null,
+    "culture": "polynesian",
+    "religionShares": {
+      "polynesian_oceanic": 10000
+    },
+    "startingBuildings": [
+      ["core_government", 1],
+      ["farms", 1],
+      ["worship_polynesian", 1],
+      ["ports", 1]
+    ],
+    "resources": ["fish"],
+    "isPort": true,
+    "onRiver": false,
+    "wallLevel": 0,
+    "isCapital": false,
+    "heartlandOf": [],
+    "greatCity": false,
+    "foundedYear": null,
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "Phase 9 addition; model knowledge — needs verification. [U] extent of Tuʻi Tonga authority c. 1000"
+    },
+    "fieldProvenance": {
+      "gamePopulation": {
+        "status": "invented",
+        "sourceIds": [],
+        "note": "game scale"
+      },
+      "owner1000": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification. [U] see note"
+      },
+      "foundedYear": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification; ancient or unknown foundation, null used"
+      },
+      "religionShares": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification"
+      },
+      "localNames": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification; [U] period form uncertain"
+      },
+      "tier": {
+        "status": "invented",
+        "sourceIds": [],
+        "note": "game scale: tier follows gamePopulation (balance.json settlement.cityTierMinPop)"
+      }
+    }
+  },
+  {
+    "id": "haapai",
+    "name": "Haʻapai",
+    "localNames": [
+      {
+        "lang": "to",
+        "name": "Haʻapai",
+        "script": "Latn"
+      }
+    ],
+    "modernName": "Pangai, Tonga",
+    "lat": -19.8,
+    "lon": -174.35,
+    "regionName": "Tonga",
+    "type": "city",
+    "tier": 1,
+    "gamePopulation": 200,
+    "historicalPopulationEstimate": null,
+    "owner1000": "tonga",
+    "localPolityName": null,
+    "culture": "polynesian",
+    "religionShares": {
+      "polynesian_oceanic": 10000
+    },
+    "startingBuildings": [
+      ["core_government", 1],
+      ["farms", 1],
+      ["worship_polynesian", 1],
+      ["ports", 1]
+    ],
+    "resources": ["fish"],
+    "isPort": true,
+    "onRiver": false,
+    "wallLevel": 0,
+    "isCapital": false,
+    "heartlandOf": [],
+    "greatCity": false,
+    "foundedYear": null,
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "Phase 9 addition; model knowledge — needs verification. [U] extent of Tuʻi Tonga authority c. 1000"
+    },
+    "fieldProvenance": {
+      "gamePopulation": {
+        "status": "invented",
+        "sourceIds": [],
+        "note": "game scale"
+      },
+      "owner1000": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification. [U] see note"
+      },
+      "foundedYear": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification; ancient or unknown foundation, null used"
+      },
+      "religionShares": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification"
+      },
+      "localNames": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification; [U] period form uncertain"
+      },
+      "tier": {
+        "status": "invented",
+        "sourceIds": [],
+        "note": "game scale: tier follows gamePopulation (balance.json settlement.cityTierMinPop)"
+      }
+    }
+  },
+  {
+    "id": "futuna",
+    "name": "Futuna",
+    "localNames": [
+      {
+        "lang": "fud",
+        "name": "Futuna",
+        "script": "Latn"
+      }
+    ],
+    "modernName": "Leava, Wallis and Futuna",
+    "lat": -14.28,
+    "lon": -178.15,
+    "regionName": "Futuna",
+    "type": "city",
+    "tier": 1,
+    "gamePopulation": 150,
+    "historicalPopulationEstimate": null,
+    "owner1000": "independent",
+    "localPolityName": "Chiefdoms of Futuna",
+    "culture": "polynesian",
+    "religionShares": {
+      "polynesian_oceanic": 10000
+    },
+    "startingBuildings": [
+      ["core_government", 1],
+      ["farms", 1],
+      ["worship_polynesian", 1],
+      ["ports", 1]
+    ],
+    "resources": ["fish"],
+    "isPort": true,
+    "onRiver": false,
+    "wallLevel": 0,
+    "isCapital": false,
+    "heartlandOf": [],
+    "greatCity": false,
+    "foundedYear": null,
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "Phase 9 addition; model knowledge — needs verification"
+    },
+    "fieldProvenance": {
+      "gamePopulation": {
+        "status": "invented",
+        "sourceIds": [],
+        "note": "game scale"
+      },
+      "owner1000": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification"
+      },
+      "foundedYear": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification; ancient or unknown foundation, null used"
+      },
+      "religionShares": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification"
+      },
+      "localNames": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification; [U] period form uncertain"
+      },
+      "tier": {
+        "status": "invented",
+        "sourceIds": [],
+        "note": "game scale: tier follows gamePopulation (balance.json settlement.cityTierMinPop)"
+      }
+    }
+  },
+  {
+    "id": "niue",
+    "name": "Niue",
+    "localNames": [
+      {
+        "lang": "niu",
+        "name": "Niuē",
+        "script": "Latn"
+      }
+    ],
+    "modernName": "Alofi, Niue",
+    "lat": -19.05,
+    "lon": -169.87,
+    "regionName": "Niue",
+    "type": "city",
+    "tier": 1,
+    "gamePopulation": 150,
+    "historicalPopulationEstimate": null,
+    "owner1000": "independent",
+    "localPolityName": "Niuean communities",
+    "culture": "polynesian",
+    "religionShares": {
+      "polynesian_oceanic": 10000
+    },
+    "startingBuildings": [
+      ["core_government", 1],
+      ["farms", 1],
+      ["worship_polynesian", 1],
+      ["ports", 1]
+    ],
+    "resources": ["fish"],
+    "isPort": true,
+    "onRiver": false,
+    "wallLevel": 0,
+    "isCapital": false,
+    "heartlandOf": [],
+    "greatCity": false,
+    "foundedYear": null,
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "Phase 9 addition; model knowledge — needs verification. [U] settlement date debated"
+    },
+    "fieldProvenance": {
+      "gamePopulation": {
+        "status": "invented",
+        "sourceIds": [],
+        "note": "game scale"
+      },
+      "owner1000": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification"
+      },
+      "foundedYear": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification; ancient or unknown foundation, null used"
+      },
+      "religionShares": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification"
+      },
+      "localNames": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification; [U] period form uncertain"
+      },
+      "tier": {
+        "status": "invented",
+        "sourceIds": [],
+        "note": "game scale: tier follows gamePopulation (balance.json settlement.cityTierMinPop)"
+      }
+    }
+  },
+  {
+    "id": "oahu",
+    "name": "Oʻahu",
+    "localNames": [
+      {
+        "lang": "haw",
+        "name": "Oʻahu",
+        "script": "Latn"
+      }
+    ],
+    "modernName": "Kailua, Hawaiʻi, USA",
+    "lat": 21.45,
+    "lon": -157.95,
+    "regionName": "Hawaiian Islands",
+    "type": "city",
+    "tier": 1,
+    "gamePopulation": 150,
+    "historicalPopulationEstimate": null,
+    "owner1000": "independent",
+    "localPolityName": "Hawaiian communities of Oʻahu",
+    "culture": "polynesian",
+    "religionShares": {
+      "polynesian_oceanic": 10000
+    },
+    "startingBuildings": [
+      ["core_government", 1],
+      ["farms", 1],
+      ["worship_polynesian", 1],
+      ["ports", 1]
+    ],
+    "resources": ["fish", "grain"],
+    "isPort": true,
+    "onRiver": false,
+    "wallLevel": 0,
+    "isCapital": false,
+    "heartlandOf": [],
+    "greatCity": false,
+    "foundedYear": null,
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "Phase 9 addition; model knowledge — needs verification. [U] Hawaiian settlement perhaps c. 940–1130"
+    },
+    "fieldProvenance": {
+      "gamePopulation": {
+        "status": "invented",
+        "sourceIds": [],
+        "note": "game scale"
+      },
+      "owner1000": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification"
+      },
+      "foundedYear": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification; ancient or unknown foundation, null used"
+      },
+      "religionShares": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification"
+      },
+      "localNames": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification; [U] period form uncertain"
+      },
+      "tier": {
+        "status": "invented",
+        "sourceIds": [],
+        "note": "game scale: tier follows gamePopulation (balance.json settlement.cityTierMinPop)"
+      }
+    }
+  },
+  {
+    "id": "hana",
+    "name": "Hāna",
+    "localNames": [
+      {
+        "lang": "haw",
+        "name": "Hāna",
+        "script": "Latn"
+      }
+    ],
+    "modernName": "Hāna, Maui, Hawaiʻi, USA",
+    "lat": 20.75,
+    "lon": -156.05,
+    "regionName": "Hawaiian Islands",
+    "type": "city",
+    "tier": 1,
+    "gamePopulation": 150,
+    "historicalPopulationEstimate": null,
+    "owner1000": "independent",
+    "localPolityName": "Hawaiian communities of Maui",
+    "culture": "polynesian",
+    "religionShares": {
+      "polynesian_oceanic": 10000
+    },
+    "startingBuildings": [
+      ["core_government", 1],
+      ["farms", 1],
+      ["worship_polynesian", 1],
+      ["ports", 1]
+    ],
+    "resources": ["fish"],
+    "isPort": true,
+    "onRiver": false,
+    "wallLevel": 0,
+    "isCapital": false,
+    "heartlandOf": [],
+    "greatCity": false,
+    "foundedYear": null,
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "Phase 9 addition; model knowledge — needs verification. [U] Hawaiian settlement perhaps c. 940–1130"
+    },
+    "fieldProvenance": {
+      "gamePopulation": {
+        "status": "invented",
+        "sourceIds": [],
+        "note": "game scale"
+      },
+      "owner1000": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification"
+      },
+      "foundedYear": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification; ancient or unknown foundation, null used"
+      },
+      "religionShares": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification"
+      },
+      "localNames": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification; [U] period form uncertain"
+      },
+      "tier": {
+        "status": "invented",
+        "sourceIds": [],
+        "note": "game scale: tier follows gamePopulation (balance.json settlement.cityTierMinPop)"
+      }
+    }
+  },
+  {
+    "id": "wailua",
+    "name": "Wailua",
+    "localNames": [
+      {
+        "lang": "haw",
+        "name": "Wailua",
+        "script": "Latn"
+      }
+    ],
+    "modernName": "Wailua, Kauaʻi, Hawaiʻi, USA",
+    "lat": 22.05,
+    "lon": -159.4,
+    "regionName": "Hawaiian Islands",
+    "type": "city",
+    "tier": 1,
+    "gamePopulation": 150,
+    "historicalPopulationEstimate": null,
+    "owner1000": "independent",
+    "localPolityName": "Hawaiian communities of Kauaʻi",
+    "culture": "polynesian",
+    "religionShares": {
+      "polynesian_oceanic": 10000
+    },
+    "startingBuildings": [
+      ["core_government", 1],
+      ["farms", 1],
+      ["worship_polynesian", 1],
+      ["ports", 1]
+    ],
+    "resources": ["fish"],
+    "isPort": true,
+    "onRiver": true,
+    "wallLevel": 0,
+    "isCapital": false,
+    "heartlandOf": [],
+    "greatCity": false,
+    "foundedYear": null,
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "Phase 9 addition; model knowledge — needs verification. [U] Hawaiian settlement perhaps c. 940–1130"
+    },
+    "fieldProvenance": {
+      "gamePopulation": {
+        "status": "invented",
+        "sourceIds": [],
+        "note": "game scale"
+      },
+      "owner1000": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification"
+      },
+      "foundedYear": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification; ancient or unknown foundation, null used"
+      },
+      "religionShares": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification"
+      },
+      "localNames": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification; [U] period form uncertain"
+      },
+      "tier": {
+        "status": "invented",
+        "sourceIds": [],
+        "note": "game scale: tier follows gamePopulation (balance.json settlement.cityTierMinPop)"
+      }
+    }
+  },
+  {
+    "id": "lakeba",
+    "name": "Lakeba",
+    "localNames": [
+      {
+        "lang": "fj",
+        "name": "Lakeba",
+        "script": "Latn"
+      }
+    ],
+    "modernName": "Tubou, Lau Islands, Fiji",
+    "lat": -18.2,
+    "lon": -178.8,
+    "regionName": "Lau Islands",
+    "type": "city",
+    "tier": 1,
+    "gamePopulation": 200,
+    "historicalPopulationEstimate": null,
+    "owner1000": "independent",
+    "localPolityName": "Chiefdoms of Lau",
+    "culture": "polynesian",
+    "religionShares": {
+      "polynesian_oceanic": 10000
+    },
+    "startingBuildings": [
+      ["core_government", 1],
+      ["farms", 1],
+      ["worship_polynesian", 1],
+      ["ports", 1]
+    ],
+    "resources": ["fish"],
+    "isPort": true,
+    "onRiver": false,
+    "wallLevel": 0,
+    "isCapital": false,
+    "heartlandOf": [],
+    "greatCity": false,
+    "foundedYear": null,
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "Phase 9 addition; model knowledge — needs verification"
+    },
+    "fieldProvenance": {
+      "gamePopulation": {
+        "status": "invented",
+        "sourceIds": [],
+        "note": "game scale"
+      },
+      "owner1000": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification"
+      },
+      "foundedYear": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification; ancient or unknown foundation, null used"
+      },
+      "religionShares": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification"
+      },
+      "localNames": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification; [U] period form uncertain"
+      },
+      "tier": {
+        "status": "invented",
+        "sourceIds": [],
+        "note": "game scale: tier follows gamePopulation (balance.json settlement.cityTierMinPop)"
+      }
+    }
+  },
+  {
+    "id": "vuda",
+    "name": "Vuda",
+    "localNames": [
+      {
+        "lang": "fj",
+        "name": "Vuda",
+        "script": "Latn"
+      }
+    ],
+    "modernName": "Lautoka, Viti Levu, Fiji",
+    "lat": -17.65,
+    "lon": 177.6,
+    "regionName": "Viti Levu",
+    "type": "city",
+    "tier": 1,
+    "gamePopulation": 300,
+    "historicalPopulationEstimate": null,
+    "owner1000": "viti",
+    "localPolityName": null,
+    "culture": "polynesian",
+    "religionShares": {
+      "polynesian_oceanic": 10000
+    },
+    "startingBuildings": [
+      ["core_government", 1],
+      ["farms", 1],
+      ["worship_polynesian", 1],
+      ["ports", 1]
+    ],
+    "resources": ["fish", "timber"],
+    "isPort": true,
+    "onRiver": false,
+    "wallLevel": 0,
+    "isCapital": false,
+    "heartlandOf": ["viti"],
+    "greatCity": false,
+    "foundedYear": null,
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "Phase 9 addition; model knowledge — needs verification. [U] traditional landing place of Fijian origin stories; ties to Rewa in 1000 unknown"
+    },
+    "fieldProvenance": {
+      "gamePopulation": {
+        "status": "invented",
+        "sourceIds": [],
+        "note": "game scale"
+      },
+      "owner1000": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification. [U] see note"
+      },
+      "foundedYear": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification; ancient or unknown foundation, null used"
+      },
+      "religionShares": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification"
+      },
+      "localNames": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification; [U] period form uncertain"
+      },
+      "tier": {
+        "status": "invented",
+        "sourceIds": [],
+        "note": "game scale: tier follows gamePopulation (balance.json settlement.cityTierMinPop)"
+      }
+    }
+  },
+  {
+    "id": "macuata",
+    "name": "Macuata",
+    "localNames": [
+      {
+        "lang": "fj",
+        "name": "Macuata",
+        "script": "Latn"
+      }
+    ],
+    "modernName": "Labasa, Vanua Levu, Fiji",
+    "lat": -16.43,
+    "lon": 179.38,
+    "regionName": "Vanua Levu",
+    "type": "city",
+    "tier": 1,
+    "gamePopulation": 300,
+    "historicalPopulationEstimate": null,
+    "owner1000": "viti",
+    "localPolityName": null,
+    "culture": "polynesian",
+    "religionShares": {
+      "polynesian_oceanic": 10000
+    },
+    "startingBuildings": [
+      ["core_government", 1],
+      ["farms", 1],
+      ["worship_polynesian", 1],
+      ["ports", 1]
+    ],
+    "resources": ["fish", "timber"],
+    "isPort": true,
+    "onRiver": false,
+    "wallLevel": 0,
+    "isCapital": false,
+    "heartlandOf": [],
+    "greatCity": false,
+    "foundedYear": null,
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "Phase 9 addition; model knowledge — needs verification. [U] ties to Rewa in 1000 unknown"
+    },
+    "fieldProvenance": {
+      "gamePopulation": {
+        "status": "invented",
+        "sourceIds": [],
+        "note": "game scale"
+      },
+      "owner1000": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification. [U] see note"
+      },
+      "foundedYear": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification; ancient or unknown foundation, null used"
+      },
+      "religionShares": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification"
+      },
+      "localNames": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification; [U] period form uncertain"
+      },
+      "tier": {
+        "status": "invented",
+        "sourceIds": [],
+        "note": "game scale: tier follows gamePopulation (balance.json settlement.cityTierMinPop)"
+      }
+    }
+  },
+  {
+    "id": "kosrae",
+    "name": "Kosrae",
+    "localNames": [
+      {
+        "lang": "kos",
+        "name": "Kosrae",
+        "script": "Latn"
+      }
+    ],
+    "modernName": "Lelu, Kosrae, Micronesia",
+    "lat": 5.33,
+    "lon": 163.0,
+    "regionName": "Caroline Islands",
+    "type": "city",
+    "tier": 1,
+    "gamePopulation": 150,
+    "historicalPopulationEstimate": null,
+    "owner1000": "independent",
+    "localPolityName": "Chiefdoms of Kosrae",
+    "culture": "polynesian",
+    "religionShares": {
+      "polynesian_oceanic": 10000
+    },
+    "startingBuildings": [
+      ["core_government", 1],
+      ["farms", 1],
+      ["worship_polynesian", 1],
+      ["ports", 1]
+    ],
+    "resources": ["fish"],
+    "isPort": true,
+    "onRiver": false,
+    "wallLevel": 0,
+    "isCapital": false,
+    "heartlandOf": [],
+    "greatCity": false,
+    "foundedYear": null,
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "Phase 9 addition; model knowledge — needs verification. [U] Micronesian, polynesian used as nearest regional culture; Leluh paramountcy from c. 1250"
+    },
+    "fieldProvenance": {
+      "gamePopulation": {
+        "status": "invented",
+        "sourceIds": [],
+        "note": "game scale"
+      },
+      "owner1000": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification"
+      },
+      "foundedYear": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification; ancient or unknown foundation, null used"
+      },
+      "religionShares": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification"
+      },
+      "localNames": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification; [U] period form uncertain"
+      },
+      "tier": {
+        "status": "invented",
+        "sourceIds": [],
+        "note": "game scale: tier follows gamePopulation (balance.json settlement.cityTierMinPop)"
+      }
+    }
+  },
+  {
+    "id": "yap",
+    "name": "Waqab",
+    "localNames": [
+      {
+        "lang": "yap",
+        "name": "Waqab",
+        "script": "Latn"
+      }
+    ],
+    "modernName": "Colonia, Yap, Micronesia",
+    "lat": 9.53,
+    "lon": 138.12,
+    "regionName": "Caroline Islands",
+    "type": "city",
+    "tier": 1,
+    "gamePopulation": 150,
+    "historicalPopulationEstimate": null,
+    "owner1000": "independent",
+    "localPolityName": "Yapese villages",
+    "culture": "polynesian",
+    "religionShares": {
+      "polynesian_oceanic": 10000
+    },
+    "startingBuildings": [
+      ["core_government", 1],
+      ["farms", 1],
+      ["worship_polynesian", 1],
+      ["ports", 1]
+    ],
+    "resources": ["fish"],
+    "isPort": true,
+    "onRiver": false,
+    "wallLevel": 0,
+    "isCapital": false,
+    "heartlandOf": [],
+    "greatCity": false,
+    "foundedYear": null,
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "Phase 9 addition; model knowledge — needs verification. [U] Micronesian, polynesian used as nearest regional culture"
+    },
+    "fieldProvenance": {
+      "gamePopulation": {
+        "status": "invented",
+        "sourceIds": [],
+        "note": "game scale"
+      },
+      "owner1000": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification"
+      },
+      "foundedYear": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification; ancient or unknown foundation, null used"
+      },
+      "religionShares": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification"
+      },
+      "localNames": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification; [U] period form uncertain"
+      },
+      "tier": {
+        "status": "invented",
+        "sourceIds": [],
+        "note": "game scale: tier follows gamePopulation (balance.json settlement.cityTierMinPop)"
+      }
+    }
+  },
+  {
+    "id": "belau",
+    "name": "Belau",
+    "localNames": [
+      {
+        "lang": "pau",
+        "name": "Belau",
+        "script": "Latn"
+      }
+    ],
+    "modernName": "Babeldaob, Palau",
+    "lat": 7.5,
+    "lon": 134.6,
+    "regionName": "Palau",
+    "type": "city",
+    "tier": 1,
+    "gamePopulation": 200,
+    "historicalPopulationEstimate": null,
+    "owner1000": "independent",
+    "localPolityName": "Palauan village federations",
+    "culture": "polynesian",
+    "religionShares": {
+      "polynesian_oceanic": 10000
+    },
+    "startingBuildings": [
+      ["core_government", 1],
+      ["farms", 1],
+      ["worship_polynesian", 1],
+      ["ports", 1]
+    ],
+    "resources": ["fish"],
+    "isPort": true,
+    "onRiver": false,
+    "wallLevel": 0,
+    "isCapital": false,
+    "heartlandOf": [],
+    "greatCity": false,
+    "foundedYear": null,
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "Phase 9 addition; model knowledge — needs verification. [U] Micronesian, polynesian used as nearest regional culture; terraced hill villages c. 1000"
+    },
+    "fieldProvenance": {
+      "gamePopulation": {
+        "status": "invented",
+        "sourceIds": [],
+        "note": "game scale"
+      },
+      "owner1000": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification"
+      },
+      "foundedYear": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification; ancient or unknown foundation, null used"
+      },
+      "religionShares": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification"
+      },
+      "localNames": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification; [U] period form uncertain"
+      },
+      "tier": {
+        "status": "invented",
+        "sourceIds": [],
+        "note": "game scale: tier follows gamePopulation (balance.json settlement.cityTierMinPop)"
+      }
+    }
+  },
+  {
+    "id": "saipan",
+    "name": "Saipan",
+    "localNames": [
+      {
+        "lang": "ch",
+        "name": "Saipan",
+        "script": "Latn"
+      }
+    ],
+    "modernName": "Saipan, Northern Mariana Islands",
+    "lat": 15.18,
+    "lon": 145.75,
+    "regionName": "Mariana Islands",
+    "type": "city",
+    "tier": 1,
+    "gamePopulation": 150,
+    "historicalPopulationEstimate": null,
+    "owner1000": "independent",
+    "localPolityName": "Chamorro communities of Saipan",
+    "culture": "polynesian",
+    "religionShares": {
+      "polynesian_oceanic": 10000
+    },
+    "startingBuildings": [
+      ["core_government", 1],
+      ["farms", 1],
+      ["worship_polynesian", 1],
+      ["ports", 1]
+    ],
+    "resources": ["fish"],
+    "isPort": true,
+    "onRiver": false,
+    "wallLevel": 0,
+    "isCapital": false,
+    "heartlandOf": [],
+    "greatCity": false,
+    "foundedYear": null,
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "Phase 9 addition; model knowledge — needs verification. [U] Chamorro culture; polynesian used as nearest regional culture"
+    },
+    "fieldProvenance": {
+      "gamePopulation": {
+        "status": "invented",
+        "sourceIds": [],
+        "note": "game scale"
+      },
+      "owner1000": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification"
+      },
+      "foundedYear": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification; ancient or unknown foundation, null used"
+      },
+      "religionShares": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification"
+      },
+      "localNames": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification; [U] period form uncertain"
+      },
+      "tier": {
+        "status": "invented",
+        "sourceIds": [],
+        "note": "game scale: tier follows gamePopulation (balance.json settlement.cityTierMinPop)"
+      }
+    }
+  },
+  {
+    "id": "efate",
+    "name": "Efate",
+    "localNames": [],
+    "modernName": "Port Vila, Vanuatu",
+    "lat": -17.7,
+    "lon": 168.35,
+    "regionName": "Vanuatu",
+    "type": "city",
+    "tier": 1,
+    "gamePopulation": 200,
+    "historicalPopulationEstimate": null,
+    "owner1000": "independent",
+    "localPolityName": "Chiefdoms of Efate",
+    "culture": "polynesian",
+    "religionShares": {
+      "polynesian_oceanic": 10000
+    },
+    "startingBuildings": [
+      ["core_government", 1],
+      ["farms", 1],
+      ["worship_polynesian", 1],
+      ["ports", 1]
+    ],
+    "resources": ["fish"],
+    "isPort": true,
+    "onRiver": false,
+    "wallLevel": 0,
+    "isCapital": false,
+    "heartlandOf": [],
+    "greatCity": false,
+    "foundedYear": null,
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "Phase 9 addition; model knowledge — needs verification. [U] Island Melanesia; polynesian used as nearest regional culture"
+    },
+    "fieldProvenance": {
+      "gamePopulation": {
+        "status": "invented",
+        "sourceIds": [],
+        "note": "game scale"
+      },
+      "owner1000": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification"
+      },
+      "foundedYear": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification; ancient or unknown foundation, null used"
+      },
+      "religionShares": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification"
+      },
+      "localNames": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification; [U] no local name of the period is recorded"
+      },
+      "tier": {
+        "status": "invented",
+        "sourceIds": [],
+        "note": "game scale: tier follows gamePopulation (balance.json settlement.cityTierMinPop)"
+      }
+    }
+  },
+  {
+    "id": "santo",
+    "name": "Espiritu Santo",
+    "localNames": [],
+    "modernName": "Luganville, Vanuatu",
+    "lat": -15.4,
+    "lon": 166.95,
+    "regionName": "Vanuatu",
+    "type": "city",
+    "tier": 1,
+    "gamePopulation": 150,
+    "historicalPopulationEstimate": null,
+    "owner1000": "independent",
+    "localPolityName": "Communities of Santo",
+    "culture": "polynesian",
+    "religionShares": {
+      "polynesian_oceanic": 10000
+    },
+    "startingBuildings": [
+      ["core_government", 1],
+      ["farms", 1],
+      ["worship_polynesian", 1],
+      ["ports", 1]
+    ],
+    "resources": ["fish", "timber"],
+    "isPort": true,
+    "onRiver": false,
+    "wallLevel": 0,
+    "isCapital": false,
+    "heartlandOf": [],
+    "greatCity": false,
+    "foundedYear": null,
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "Phase 9 addition; model knowledge — needs verification. [U] Island Melanesia; polynesian used as nearest regional culture"
+    },
+    "fieldProvenance": {
+      "gamePopulation": {
+        "status": "invented",
+        "sourceIds": [],
+        "note": "game scale"
+      },
+      "owner1000": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification"
+      },
+      "foundedYear": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification; ancient or unknown foundation, null used"
+      },
+      "religionShares": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification"
+      },
+      "localNames": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification; [U] no local name of the period is recorded"
+      },
+      "tier": {
+        "status": "invented",
+        "sourceIds": [],
+        "note": "game scale: tier follows gamePopulation (balance.json settlement.cityTierMinPop)"
+      }
+    }
+  },
+  {
+    "id": "guadalcanal",
+    "name": "Guadalcanal",
+    "localNames": [],
+    "modernName": "Honiara, Solomon Islands",
+    "lat": -9.55,
+    "lon": 160.1,
+    "regionName": "Solomon Islands",
+    "type": "city",
+    "tier": 1,
+    "gamePopulation": 150,
+    "historicalPopulationEstimate": null,
+    "owner1000": "independent",
+    "localPolityName": "Communities of Guadalcanal",
+    "culture": "polynesian",
+    "religionShares": {
+      "polynesian_oceanic": 10000
+    },
+    "startingBuildings": [
+      ["core_government", 1],
+      ["farms", 1],
+      ["worship_polynesian", 1],
+      ["ports", 1]
+    ],
+    "resources": ["fish"],
+    "isPort": true,
+    "onRiver": false,
+    "wallLevel": 0,
+    "isCapital": false,
+    "heartlandOf": [],
+    "greatCity": false,
+    "foundedYear": null,
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "Phase 9 addition; model knowledge — needs verification. [U] Island Melanesia; polynesian used as nearest regional culture"
+    },
+    "fieldProvenance": {
+      "gamePopulation": {
+        "status": "invented",
+        "sourceIds": [],
+        "note": "game scale"
+      },
+      "owner1000": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification"
+      },
+      "foundedYear": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification; ancient or unknown foundation, null used"
+      },
+      "religionShares": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification"
+      },
+      "localNames": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification; [U] no local name of the period is recorded"
+      },
+      "tier": {
+        "status": "invented",
+        "sourceIds": [],
+        "note": "game scale: tier follows gamePopulation (balance.json settlement.cityTierMinPop)"
+      }
+    }
+  },
+  {
+    "id": "talasea",
+    "name": "Talasea",
+    "localNames": [],
+    "modernName": "Willaumez Peninsula, New Britain, Papua New Guinea",
+    "lat": -5.5,
+    "lon": 150.1,
+    "regionName": "New Britain",
+    "type": "city",
+    "tier": 1,
+    "gamePopulation": 200,
+    "historicalPopulationEstimate": null,
+    "owner1000": "independent",
+    "localPolityName": "Communities of the Willaumez Peninsula",
+    "culture": "polynesian",
+    "religionShares": {
+      "polynesian_oceanic": 10000
+    },
+    "startingBuildings": [
+      ["core_government", 1],
+      ["farms", 1],
+      ["worship_polynesian", 1],
+      ["ports", 1]
+    ],
+    "resources": ["obsidian", "fish"],
+    "isPort": true,
+    "onRiver": false,
+    "wallLevel": 0,
+    "isCapital": false,
+    "heartlandOf": [],
+    "greatCity": false,
+    "foundedYear": null,
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "Phase 9 addition; model knowledge — needs verification. [U] Island Melanesia; polynesian used as nearest regional culture; long-traded obsidian source"
+    },
+    "fieldProvenance": {
+      "gamePopulation": {
+        "status": "invented",
+        "sourceIds": [],
+        "note": "game scale"
+      },
+      "owner1000": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification"
+      },
+      "foundedYear": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification; ancient or unknown foundation, null used"
+      },
+      "religionShares": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification"
+      },
+      "localNames": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification; [U] no local name of the period is recorded"
+      },
+      "tier": {
+        "status": "invented",
+        "sourceIds": [],
+        "note": "game scale: tier follows gamePopulation (balance.json settlement.cityTierMinPop)"
+      }
+    }
+  },
+  {
+    "id": "kavieng",
+    "name": "New Ireland",
+    "localNames": [],
+    "modernName": "Kavieng, Papua New Guinea",
+    "lat": -2.6,
+    "lon": 150.8,
+    "regionName": "New Ireland",
+    "type": "city",
+    "tier": 1,
+    "gamePopulation": 150,
+    "historicalPopulationEstimate": null,
+    "owner1000": "independent",
+    "localPolityName": "Communities of New Ireland",
+    "culture": "polynesian",
+    "religionShares": {
+      "polynesian_oceanic": 10000
+    },
+    "startingBuildings": [
+      ["core_government", 1],
+      ["farms", 1],
+      ["worship_polynesian", 1],
+      ["ports", 1]
+    ],
+    "resources": ["fish"],
+    "isPort": true,
+    "onRiver": false,
+    "wallLevel": 0,
+    "isCapital": false,
+    "heartlandOf": [],
+    "greatCity": false,
+    "foundedYear": null,
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "Phase 9 addition; model knowledge — needs verification. [U] Island Melanesia; polynesian used as nearest regional culture"
+    },
+    "fieldProvenance": {
+      "gamePopulation": {
+        "status": "invented",
+        "sourceIds": [],
+        "note": "game scale"
+      },
+      "owner1000": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification"
+      },
+      "foundedYear": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification; ancient or unknown foundation, null used"
+      },
+      "religionShares": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification"
+      },
+      "localNames": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification; [U] no local name of the period is recorded"
+      },
+      "tier": {
+        "status": "invented",
+        "sourceIds": [],
+        "note": "game scale: tier follows gamePopulation (balance.json settlement.cityTierMinPop)"
+      }
+    }
+  },
+  {
+    "id": "sepik",
+    "name": "Sepik coast",
+    "localNames": [],
+    "modernName": "Wewak, Papua New Guinea",
+    "lat": -3.6,
+    "lon": 143.6,
+    "regionName": "Sepik",
+    "type": "city",
+    "tier": 1,
+    "gamePopulation": 150,
+    "historicalPopulationEstimate": null,
+    "owner1000": "independent",
+    "localPolityName": "Communities of the Sepik coast",
+    "culture": "americas_oceania",
+    "religionShares": {
+      "polynesian_oceanic": 10000
+    },
+    "startingBuildings": [
+      ["core_government", 1],
+      ["farms", 1],
+      ["worship_polynesian", 1],
+      ["ports", 1]
+    ],
+    "resources": ["fish"],
+    "isPort": true,
+    "onRiver": false,
+    "wallLevel": 0,
+    "isCapital": false,
+    "heartlandOf": [],
+    "greatCity": false,
+    "foundedYear": null,
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "Phase 9 addition; model knowledge — needs verification. [U] mainly non-Austronesian; no regional culture fits, culture group kept"
+    },
+    "fieldProvenance": {
+      "gamePopulation": {
+        "status": "invented",
+        "sourceIds": [],
+        "note": "game scale"
+      },
+      "owner1000": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification"
+      },
+      "foundedYear": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification; ancient or unknown foundation, null used"
+      },
+      "religionShares": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification"
+      },
+      "localNames": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification; [U] no local name of the period is recorded"
+      },
+      "tier": {
+        "status": "invented",
+        "sourceIds": [],
+        "note": "game scale: tier follows gamePopulation (balance.json settlement.cityTierMinPop)"
+      }
+    }
+  },
+  {
+    "id": "goroka",
+    "name": "Asaro valley",
+    "localNames": [],
+    "modernName": "Goroka, Papua New Guinea",
+    "lat": -6.08,
+    "lon": 145.38,
+    "regionName": "Eastern Highlands",
+    "type": "city",
+    "tier": 1,
+    "gamePopulation": 200,
+    "historicalPopulationEstimate": null,
+    "owner1000": "independent",
+    "localPolityName": "Highland communities of the Asaro",
+    "culture": "americas_oceania",
+    "religionShares": {
+      "polynesian_oceanic": 10000
+    },
+    "startingBuildings": [
+      ["core_government", 1],
+      ["farms", 1],
+      ["worship_polynesian", 1]
+    ],
+    "resources": ["grain"],
+    "isPort": false,
+    "onRiver": true,
+    "wallLevel": 0,
+    "isCapital": false,
+    "heartlandOf": [],
+    "greatCity": false,
+    "foundedYear": null,
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "Phase 9 addition; model knowledge — needs verification. [U] Papuan highlands; no regional culture fits, culture group kept"
+    },
+    "fieldProvenance": {
+      "gamePopulation": {
+        "status": "invented",
+        "sourceIds": [],
+        "note": "game scale"
+      },
+      "owner1000": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification"
+      },
+      "foundedYear": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification; ancient or unknown foundation, null used"
+      },
+      "religionShares": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification"
+      },
+      "localNames": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification; [U] no local name of the period is recorded"
+      },
+      "tier": {
+        "status": "invented",
+        "sourceIds": [],
+        "note": "game scale: tier follows gamePopulation (balance.json settlement.cityTierMinPop)"
+      }
+    }
+  },
+  {
+    "id": "narrm",
+    "name": "Narrm",
+    "localNames": [],
+    "modernName": "Melbourne, Victoria, Australia",
+    "lat": -37.81,
+    "lon": 144.96,
+    "regionName": "Port Phillip",
+    "type": "city",
+    "tier": 1,
+    "gamePopulation": 200,
+    "historicalPopulationEstimate": null,
+    "owner1000": "independent",
+    "localPolityName": "Peoples of the Kulin nation",
+    "culture": "americas_oceania",
+    "religionShares": {
+      "aboriginal_traditions": 10000
+    },
+    "startingBuildings": [
+      ["core_government", 1],
+      ["farms", 1],
+      ["worship_aboriginal", 1],
+      ["ports", 1]
+    ],
+    "resources": ["fish"],
+    "isPort": true,
+    "onRiver": true,
+    "wallLevel": 0,
+    "isCapital": false,
+    "heartlandOf": [],
+    "greatCity": false,
+    "foundedYear": null,
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "Phase 9 addition; model knowledge — needs verification. [U] no regional culture fits Aboriginal Australia, culture group kept"
+    },
+    "fieldProvenance": {
+      "gamePopulation": {
+        "status": "invented",
+        "sourceIds": [],
+        "note": "game scale"
+      },
+      "owner1000": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification"
+      },
+      "foundedYear": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification; ancient or unknown foundation, null used"
+      },
+      "religionShares": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification"
+      },
+      "localNames": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification; [U] no local name of the period is recorded"
+      },
+      "tier": {
+        "status": "invented",
+        "sourceIds": [],
+        "note": "game scale: tier follows gamePopulation (balance.json settlement.cityTierMinPop)"
+      }
+    }
+  },
+  {
+    "id": "brewarrina",
+    "name": "Baiame’s Ngunnhu",
+    "localNames": [],
+    "modernName": "Brewarrina, New South Wales, Australia",
+    "lat": -29.96,
+    "lon": 146.86,
+    "regionName": "Barwon River",
+    "type": "city",
+    "tier": 1,
+    "gamePopulation": 200,
+    "historicalPopulationEstimate": null,
+    "owner1000": "independent",
+    "localPolityName": "Ngemba and neighbouring peoples",
+    "culture": "americas_oceania",
+    "religionShares": {
+      "aboriginal_traditions": 10000
+    },
+    "startingBuildings": [
+      ["core_government", 1],
+      ["farms", 1],
+      ["worship_aboriginal", 1]
+    ],
+    "resources": ["fish"],
+    "isPort": false,
+    "onRiver": true,
+    "wallLevel": 0,
+    "isCapital": false,
+    "heartlandOf": [],
+    "greatCity": false,
+    "foundedYear": null,
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "Phase 9 addition; model knowledge — needs verification. [U] fish traps of uncertain age; no regional culture fits, culture group kept"
+    },
+    "fieldProvenance": {
+      "gamePopulation": {
+        "status": "invented",
+        "sourceIds": [],
+        "note": "game scale"
+      },
+      "owner1000": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification"
+      },
+      "foundedYear": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification; ancient or unknown foundation, null used"
+      },
+      "religionShares": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification"
+      },
+      "localNames": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification; [U] no local name of the period is recorded"
+      },
+      "tier": {
+        "status": "invented",
+        "sourceIds": [],
+        "note": "game scale: tier follows gamePopulation (balance.json settlement.cityTierMinPop)"
+      }
+    }
+  },
+  {
+    "id": "gunbalanya",
+    "name": "Gunbalanya",
+    "localNames": [],
+    "modernName": "Gunbalanya, Northern Territory, Australia",
+    "lat": -12.3,
+    "lon": 133.05,
+    "regionName": "Arnhem Land",
+    "type": "city",
+    "tier": 1,
+    "gamePopulation": 200,
+    "historicalPopulationEstimate": null,
+    "owner1000": "independent",
+    "localPolityName": "Kunwinjku peoples",
+    "culture": "americas_oceania",
+    "religionShares": {
+      "aboriginal_traditions": 10000
+    },
+    "startingBuildings": [
+      ["core_government", 1],
+      ["farms", 1],
+      ["worship_aboriginal", 1]
+    ],
+    "resources": ["fish"],
+    "isPort": false,
+    "onRiver": true,
+    "wallLevel": 0,
+    "isCapital": false,
+    "heartlandOf": [],
+    "greatCity": false,
+    "foundedYear": null,
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "Phase 9 addition; model knowledge — needs verification. [U] no regional culture fits, culture group kept"
+    },
+    "fieldProvenance": {
+      "gamePopulation": {
+        "status": "invented",
+        "sourceIds": [],
+        "note": "game scale"
+      },
+      "owner1000": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification"
+      },
+      "foundedYear": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification; ancient or unknown foundation, null used"
+      },
+      "religionShares": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification"
+      },
+      "localNames": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification; [U] no local name of the period is recorded"
+      },
+      "tier": {
+        "status": "invented",
+        "sourceIds": [],
+        "note": "game scale: tier follows gamePopulation (balance.json settlement.cityTierMinPop)"
+      }
+    }
+  },
+  {
+    "id": "ngarrindjeri",
+    "name": "Kurangk",
+    "localNames": [],
+    "modernName": "Coorong, South Australia, Australia",
+    "lat": -35.6,
+    "lon": 139.3,
+    "regionName": "Lower Murray",
+    "type": "city",
+    "tier": 1,
+    "gamePopulation": 200,
+    "historicalPopulationEstimate": null,
+    "owner1000": "independent",
+    "localPolityName": "Ngarrindjeri nation",
+    "culture": "americas_oceania",
+    "religionShares": {
+      "aboriginal_traditions": 10000
+    },
+    "startingBuildings": [
+      ["core_government", 1],
+      ["farms", 1],
+      ["worship_aboriginal", 1],
+      ["ports", 1]
+    ],
+    "resources": ["fish"],
+    "isPort": true,
+    "onRiver": true,
+    "wallLevel": 0,
+    "isCapital": false,
+    "heartlandOf": [],
+    "greatCity": false,
+    "foundedYear": null,
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "Phase 9 addition; model knowledge — needs verification. [U] Ngarrindjeri name for the Coorong; no regional culture fits, culture group kept"
+    },
+    "fieldProvenance": {
+      "gamePopulation": {
+        "status": "invented",
+        "sourceIds": [],
+        "note": "game scale"
+      },
+      "owner1000": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification"
+      },
+      "foundedYear": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification; ancient or unknown foundation, null used"
+      },
+      "religionShares": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification"
+      },
+      "localNames": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification; [U] no local name of the period is recorded"
+      },
+      "tier": {
+        "status": "invented",
+        "sourceIds": [],
+        "note": "game scale: tier follows gamePopulation (balance.json settlement.cityTierMinPop)"
+      }
+    }
   }
 ]

@@ -1,0 +1,756 @@
+[
+  {
+    "id": "andalusi_munya",
+    "name": "Munya",
+    "category": "unique",
+    "levels": [
+      {
+        "level": 1,
+        "name": "Munya",
+        "minTier": 2,
+        "cost": 800,
+        "years": 2,
+        "effects": [
+          {
+            "kind": "farmBp",
+            "value": 1500
+          },
+          {
+            "kind": "healthBp",
+            "value": 300
+          }
+        ]
+      },
+      {
+        "level": 2,
+        "name": "Garden estates",
+        "minTier": 3,
+        "cost": 1800,
+        "years": 3,
+        "effects": [
+          {
+            "kind": "farmBp",
+            "value": 3000
+          },
+          {
+            "kind": "healthBp",
+            "value": 500
+          },
+          {
+            "kind": "orderBp",
+            "value": 100
+          }
+        ]
+      }
+    ],
+    "cityOnly": false,
+    "castleOnly": false,
+    "coastal": false,
+    "requiresResource": [],
+    "requiresReligion": null,
+    "requiresCulture": "andalusi",
+    "nameByCulture": {},
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "suburban garden estates of Córdoba and other Andalusi cities; building type model knowledge — needs verification; effects invented"
+    }
+  },
+  {
+    "id": "berber_agadir",
+    "name": "Agadir",
+    "category": "unique",
+    "levels": [
+      {
+        "level": 1,
+        "name": "Agadir",
+        "minTier": 2,
+        "cost": 800,
+        "years": 2,
+        "effects": [
+          {
+            "kind": "farmBp",
+            "value": 1000
+          },
+          {
+            "kind": "garrisonSlots",
+            "value": 1
+          }
+        ]
+      },
+      {
+        "level": 2,
+        "name": "Great agadir",
+        "minTier": 3,
+        "cost": 1700,
+        "years": 3,
+        "effects": [
+          {
+            "kind": "farmBp",
+            "value": 2000
+          },
+          {
+            "kind": "garrisonSlots",
+            "value": 1
+          },
+          {
+            "kind": "orderBp",
+            "value": 200
+          }
+        ]
+      }
+    ],
+    "cityOnly": false,
+    "castleOnly": false,
+    "coastal": false,
+    "requiresResource": [],
+    "requiresReligion": null,
+    "requiresCulture": "berber",
+    "nameByCulture": {},
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "fortified communal granaries of the Maghrib uplands; building type model knowledge — needs verification; effects invented"
+    }
+  },
+  {
+    "id": "arab_bimaristan",
+    "name": "Bīmāristān",
+    "category": "unique",
+    "levels": [
+      {
+        "level": 1,
+        "name": "Bīmāristān",
+        "minTier": 2,
+        "cost": 900,
+        "years": 2,
+        "effects": [
+          {
+            "kind": "healthBp",
+            "value": 800
+          },
+          {
+            "kind": "growthBp",
+            "value": 25
+          }
+        ]
+      },
+      {
+        "level": 2,
+        "name": "Teaching bīmāristān",
+        "minTier": 3,
+        "cost": 2000,
+        "years": 3,
+        "effects": [
+          {
+            "kind": "healthBp",
+            "value": 1500
+          },
+          {
+            "kind": "growthBp",
+            "value": 50
+          },
+          {
+            "kind": "techDiffusionBp",
+            "value": 300
+          }
+        ]
+      }
+    ],
+    "cityOnly": false,
+    "castleOnly": false,
+    "coastal": false,
+    "requiresResource": [],
+    "requiresReligion": null,
+    "requiresCulture": "arab",
+    "nameByCulture": {},
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "endowed hospitals of the Islamic cities; building type model knowledge — needs verification; effects invented"
+    }
+  },
+  {
+    "id": "persian_qanat",
+    "name": "Qanāt",
+    "category": "unique",
+    "levels": [
+      {
+        "level": 1,
+        "name": "Qanāt",
+        "minTier": 2,
+        "cost": 800,
+        "years": 2,
+        "effects": [
+          {
+            "kind": "farmBp",
+            "value": 1500
+          },
+          {
+            "kind": "growthBp",
+            "value": 25
+          }
+        ]
+      },
+      {
+        "level": 2,
+        "name": "Qanāt network",
+        "minTier": 3,
+        "cost": 1800,
+        "years": 3,
+        "effects": [
+          {
+            "kind": "farmBp",
+            "value": 3000
+          },
+          {
+            "kind": "growthBp",
+            "value": 50
+          }
+        ]
+      },
+      {
+        "level": 3,
+        "name": "Great qanāt system",
+        "minTier": 4,
+        "cost": 3200,
+        "years": 4,
+        "effects": [
+          {
+            "kind": "farmBp",
+            "value": 4500
+          },
+          {
+            "kind": "growthBp",
+            "value": 75
+          },
+          {
+            "kind": "orderBp",
+            "value": 100
+          }
+        ]
+      }
+    ],
+    "cityOnly": false,
+    "castleOnly": false,
+    "coastal": false,
+    "requiresResource": [],
+    "requiresReligion": null,
+    "requiresCulture": "persian",
+    "nameByCulture": {},
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "underground irrigation channels of the Iranian plateau; building type model knowledge — needs verification; effects invented"
+    }
+  },
+  {
+    "id": "turko_persian_palace_guard",
+    "name": "Palace guard quarters",
+    "category": "unique",
+    "levels": [
+      {
+        "level": 1,
+        "name": "Guard barracks",
+        "minTier": 2,
+        "cost": 900,
+        "years": 2,
+        "effects": [
+          {
+            "kind": "recruitSlots",
+            "value": 1
+          },
+          {
+            "kind": "orderBp",
+            "value": 200
+          }
+        ]
+      },
+      {
+        "level": 2,
+        "name": "Palace guard quarters",
+        "minTier": 3,
+        "cost": 2000,
+        "years": 3,
+        "effects": [
+          {
+            "kind": "recruitSlots",
+            "value": 1
+          },
+          {
+            "kind": "garrisonSlots",
+            "value": 1
+          },
+          {
+            "kind": "orderBp",
+            "value": 300
+          }
+        ]
+      }
+    ],
+    "cityOnly": false,
+    "castleOnly": false,
+    "coastal": false,
+    "requiresResource": [],
+    "requiresReligion": null,
+    "requiresCulture": "turko_persian",
+    "nameByCulture": {},
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "quarters of the sultan's standing guard regiments; building type model knowledge — needs verification; effects invented"
+    }
+  },
+  {
+    "id": "turkic_steppe_seasonal_pastures",
+    "name": "Seasonal pastures",
+    "category": "unique",
+    "levels": [
+      {
+        "level": 1,
+        "name": "Winter quarters",
+        "minTier": 2,
+        "cost": 700,
+        "years": 1,
+        "effects": [
+          {
+            "kind": "farmBp",
+            "value": 1000
+          },
+          {
+            "kind": "growthBp",
+            "value": 25
+          },
+          {
+            "kind": "orderBp",
+            "value": 100
+          }
+        ]
+      },
+      {
+        "level": 2,
+        "name": "Summer and winter pastures",
+        "minTier": 3,
+        "cost": 1600,
+        "years": 2,
+        "effects": [
+          {
+            "kind": "farmBp",
+            "value": 2000
+          },
+          {
+            "kind": "growthBp",
+            "value": 50
+          },
+          {
+            "kind": "orderBp",
+            "value": 200
+          },
+          {
+            "kind": "recruitSlots",
+            "value": 1
+          }
+        ]
+      }
+    ],
+    "cityOnly": false,
+    "castleOnly": false,
+    "coastal": false,
+    "requiresResource": [],
+    "requiresReligion": null,
+    "requiresCulture": "turkic_steppe",
+    "nameByCulture": {},
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "the yearly round between summer and winter grazing grounds; building type model knowledge — needs verification; effects invented"
+    }
+  },
+  {
+    "id": "mongolic_dual_chancellery",
+    "name": "Dual chancellery",
+    "category": "unique",
+    "levels": [
+      {
+        "level": 1,
+        "name": "Dual chancellery",
+        "minTier": 2,
+        "cost": 900,
+        "years": 2,
+        "effects": [
+          {
+            "kind": "orderBp",
+            "value": 300
+          },
+          {
+            "kind": "taxBp",
+            "value": 300
+          }
+        ]
+      },
+      {
+        "level": 2,
+        "name": "Northern and Southern courts",
+        "minTier": 3,
+        "cost": 2000,
+        "years": 3,
+        "effects": [
+          {
+            "kind": "orderBp",
+            "value": 400
+          },
+          {
+            "kind": "taxBp",
+            "value": 600
+          },
+          {
+            "kind": "techDiffusionBp",
+            "value": 200
+          }
+        ]
+      }
+    ],
+    "cityOnly": false,
+    "castleOnly": false,
+    "coastal": false,
+    "requiresResource": [],
+    "requiresReligion": null,
+    "requiresCulture": "mongolic",
+    "nameByCulture": {},
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "the Khitan Liao split of government into a Northern administration for herders and a Southern one for farmers; building type model knowledge — needs verification; effects invented"
+    }
+  },
+  {
+    "id": "mande_gold_market",
+    "name": "Gold market",
+    "category": "unique",
+    "levels": [
+      {
+        "level": 1,
+        "name": "Gold market",
+        "minTier": 2,
+        "cost": 900,
+        "years": 2,
+        "effects": [
+          {
+            "kind": "tradeBp",
+            "value": 1500
+          },
+          {
+            "kind": "taxBp",
+            "value": 300
+          }
+        ]
+      },
+      {
+        "level": 2,
+        "name": "Gold-dust exchange",
+        "minTier": 3,
+        "cost": 2000,
+        "years": 3,
+        "effects": [
+          {
+            "kind": "tradeBp",
+            "value": 2500
+          },
+          {
+            "kind": "taxBp",
+            "value": 500
+          }
+        ]
+      }
+    ],
+    "cityOnly": false,
+    "castleOnly": false,
+    "coastal": false,
+    "requiresResource": [],
+    "requiresReligion": null,
+    "requiresCulture": "mande",
+    "nameByCulture": {},
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "markets where gold from Bambuk and Bure was traded for salt and cloth; building type model knowledge — needs verification; effects invented"
+    }
+  },
+  {
+    "id": "central_sudanic_birni_walls",
+    "name": "Birni walls",
+    "category": "unique",
+    "levels": [
+      {
+        "level": 1,
+        "name": "Earthen ramparts",
+        "minTier": 2,
+        "cost": 800,
+        "years": 2,
+        "effects": [
+          {
+            "kind": "orderBp",
+            "value": 150
+          },
+          {
+            "kind": "garrisonSlots",
+            "value": 1
+          }
+        ]
+      },
+      {
+        "level": 2,
+        "name": "Walled birni",
+        "minTier": 3,
+        "cost": 1800,
+        "years": 3,
+        "effects": [
+          {
+            "kind": "wallLevel",
+            "value": 1
+          },
+          {
+            "kind": "orderBp",
+            "value": 250
+          },
+          {
+            "kind": "garrisonSlots",
+            "value": 1
+          }
+        ]
+      }
+    ],
+    "cityOnly": false,
+    "castleOnly": false,
+    "coastal": false,
+    "requiresResource": [],
+    "requiresReligion": null,
+    "requiresCulture": "central_sudanic",
+    "nameByCulture": {},
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "the great earthen-walled capitals of Kanem–Bornu and the Hausa towns; building type model knowledge — needs verification; effects invented"
+    }
+  },
+  {
+    "id": "nubian_saqiya_fields",
+    "name": "Sāqiya fields",
+    "category": "unique",
+    "levels": [
+      {
+        "level": 1,
+        "name": "Sāqiya fields",
+        "minTier": 2,
+        "cost": 800,
+        "years": 2,
+        "effects": [
+          {
+            "kind": "farmBp",
+            "value": 1500
+          },
+          {
+            "kind": "growthBp",
+            "value": 25
+          }
+        ]
+      },
+      {
+        "level": 2,
+        "name": "Sāqiya-watered estates",
+        "minTier": 3,
+        "cost": 1800,
+        "years": 3,
+        "effects": [
+          {
+            "kind": "farmBp",
+            "value": 3000
+          },
+          {
+            "kind": "growthBp",
+            "value": 50
+          }
+        ]
+      }
+    ],
+    "cityOnly": false,
+    "castleOnly": false,
+    "coastal": false,
+    "requiresResource": [],
+    "requiresReligion": null,
+    "requiresCulture": "nubian",
+    "nameByCulture": {},
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "ox-driven water wheels that irrigated the Nile banks in Nubia; building type model knowledge — needs verification; effects invented"
+    }
+  },
+  {
+    "id": "ethiopian_amba_stronghold",
+    "name": "Amba stronghold",
+    "category": "unique",
+    "levels": [
+      {
+        "level": 1,
+        "name": "Amba stronghold",
+        "minTier": 2,
+        "cost": 900,
+        "years": 2,
+        "effects": [
+          {
+            "kind": "garrisonSlots",
+            "value": 1
+          },
+          {
+            "kind": "orderBp",
+            "value": 200
+          }
+        ]
+      },
+      {
+        "level": 2,
+        "name": "Royal amba",
+        "minTier": 3,
+        "cost": 2000,
+        "years": 3,
+        "effects": [
+          {
+            "kind": "wallLevel",
+            "value": 1
+          },
+          {
+            "kind": "garrisonSlots",
+            "value": 1
+          },
+          {
+            "kind": "orderBp",
+            "value": 300
+          }
+        ]
+      }
+    ],
+    "cityOnly": false,
+    "castleOnly": false,
+    "coastal": false,
+    "requiresResource": [],
+    "requiresReligion": null,
+    "requiresCulture": "ethiopian",
+    "nameByCulture": {},
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "flat-topped mountain fortresses of the Ethiopian highlands; building type model knowledge — needs verification; effects invented"
+    }
+  },
+  {
+    "id": "swahili_dhow_harbour",
+    "name": "Dhow harbour",
+    "category": "unique",
+    "levels": [
+      {
+        "level": 1,
+        "name": "Dhow anchorage",
+        "minTier": 2,
+        "cost": 800,
+        "years": 2,
+        "effects": [
+          {
+            "kind": "tradeBp",
+            "value": 1200
+          },
+          {
+            "kind": "taxBp",
+            "value": 200
+          }
+        ]
+      },
+      {
+        "level": 2,
+        "name": "Monsoon harbour",
+        "minTier": 3,
+        "cost": 1800,
+        "years": 3,
+        "effects": [
+          {
+            "kind": "tradeBp",
+            "value": 2200
+          },
+          {
+            "kind": "taxBp",
+            "value": 400
+          }
+        ]
+      }
+    ],
+    "cityOnly": false,
+    "castleOnly": false,
+    "coastal": true,
+    "requiresResource": [],
+    "requiresReligion": null,
+    "requiresCulture": "swahili",
+    "nameByCulture": {},
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "sheltered harbours of the Swahili coast for monsoon shipping; building type model knowledge — needs verification; effects invented"
+    }
+  },
+  {
+    "id": "southern_bantu_hill_enclosure",
+    "name": "Hill enclosure",
+    "category": "unique",
+    "levels": [
+      {
+        "level": 1,
+        "name": "Hill enclosure",
+        "minTier": 2,
+        "cost": 800,
+        "years": 2,
+        "effects": [
+          {
+            "kind": "orderBp",
+            "value": 200
+          },
+          {
+            "kind": "taxBp",
+            "value": 300
+          }
+        ]
+      },
+      {
+        "level": 2,
+        "name": "Great stone enclosure",
+        "minTier": 3,
+        "cost": 1800,
+        "years": 3,
+        "effects": [
+          {
+            "kind": "orderBp",
+            "value": 300
+          },
+          {
+            "kind": "taxBp",
+            "value": 500
+          },
+          {
+            "kind": "tradeBp",
+            "value": 1000
+          }
+        ]
+      }
+    ],
+    "cityOnly": false,
+    "castleOnly": false,
+    "coastal": false,
+    "requiresResource": [],
+    "requiresReligion": null,
+    "requiresCulture": "southern_bantu",
+    "nameByCulture": {},
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "dry-stone walled hill courts of Mapungubwe and Great Zimbabwe type; building type model knowledge — needs verification; effects invented"
+    }
+  }
+]

@@ -1,0 +1,745 @@
+[
+  {
+    "id": "frankish_royal_abbey",
+    "name": "Royal abbey",
+    "category": "unique",
+    "levels": [
+      {
+        "level": 1,
+        "name": "Abbey",
+        "minTier": 2,
+        "cost": 800,
+        "years": 2,
+        "effects": [
+          {
+            "kind": "orderBp",
+            "value": 200
+          },
+          {
+            "kind": "conversionBp",
+            "value": 200
+          }
+        ]
+      },
+      {
+        "level": 2,
+        "name": "Royal abbey",
+        "minTier": 3,
+        "cost": 1600,
+        "years": 3,
+        "effects": [
+          {
+            "kind": "orderBp",
+            "value": 300
+          },
+          {
+            "kind": "conversionBp",
+            "value": 300
+          },
+          {
+            "kind": "techDiffusionBp",
+            "value": 300
+          }
+        ]
+      }
+    ],
+    "cityOnly": false,
+    "castleOnly": false,
+    "coastal": false,
+    "requiresResource": [],
+    "requiresReligion": null,
+    "requiresCulture": "frankish",
+    "nameByCulture": {},
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "building type: abbeys under royal or princely patronage; model knowledge — needs verification; effects invented for game balance"
+    }
+  },
+  {
+    "id": "german_pfalz",
+    "name": "Pfalz",
+    "category": "unique",
+    "levels": [
+      {
+        "level": 1,
+        "name": "Königshof",
+        "minTier": 2,
+        "cost": 900,
+        "years": 2,
+        "effects": [
+          {
+            "kind": "taxBp",
+            "value": 500
+          },
+          {
+            "kind": "orderBp",
+            "value": 100
+          }
+        ]
+      },
+      {
+        "level": 2,
+        "name": "Pfalz",
+        "minTier": 3,
+        "cost": 1800,
+        "years": 3,
+        "effects": [
+          {
+            "kind": "taxBp",
+            "value": 800
+          },
+          {
+            "kind": "orderBp",
+            "value": 200
+          },
+          {
+            "kind": "garrisonSlots",
+            "value": 1
+          }
+        ]
+      }
+    ],
+    "cityOnly": false,
+    "castleOnly": false,
+    "coastal": false,
+    "requiresResource": [],
+    "requiresReligion": null,
+    "requiresCulture": "german",
+    "nameByCulture": {},
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "building type: royal estates and palaces of the itinerant court; model knowledge — needs verification; effects invented for game balance"
+    }
+  },
+  {
+    "id": "italian_merchant_loggia",
+    "name": "Merchant loggia",
+    "category": "unique",
+    "levels": [
+      {
+        "level": 1,
+        "name": "Loggia dei mercanti",
+        "minTier": 2,
+        "cost": 900,
+        "years": 2,
+        "effects": [
+          {
+            "kind": "tradeBp",
+            "value": 1200
+          }
+        ]
+      },
+      {
+        "level": 2,
+        "name": "Fondaco",
+        "minTier": 3,
+        "cost": 1800,
+        "years": 2,
+        "effects": [
+          {
+            "kind": "tradeBp",
+            "value": 2000
+          },
+          {
+            "kind": "taxBp",
+            "value": 300
+          }
+        ]
+      },
+      {
+        "level": 3,
+        "name": "Banco",
+        "minTier": 4,
+        "requiresTech": "double_entry",
+        "cost": 3000,
+        "years": 3,
+        "effects": [
+          {
+            "kind": "tradeBp",
+            "value": 2800
+          },
+          {
+            "kind": "taxBp",
+            "value": 600
+          }
+        ]
+      }
+    ],
+    "cityOnly": false,
+    "castleOnly": false,
+    "coastal": false,
+    "requiresResource": [],
+    "requiresReligion": null,
+    "requiresCulture": "italian",
+    "nameByCulture": {},
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "building type: merchant loggias, warehouses and banking houses of the Italian communes; model knowledge — needs verification; effects invented for game balance"
+    }
+  },
+  {
+    "id": "iberian_repopulation_charter",
+    "name": "Repopulation charter",
+    "category": "unique",
+    "levels": [
+      {
+        "level": 1,
+        "name": "Carta puebla",
+        "minTier": 1,
+        "cost": 500,
+        "years": 1,
+        "effects": [
+          {
+            "kind": "growthBp",
+            "value": 50
+          },
+          {
+            "kind": "orderBp",
+            "value": 100
+          }
+        ]
+      },
+      {
+        "level": 2,
+        "name": "Fuero",
+        "minTier": 2,
+        "cost": 1100,
+        "years": 2,
+        "effects": [
+          {
+            "kind": "growthBp",
+            "value": 75
+          },
+          {
+            "kind": "orderBp",
+            "value": 200
+          },
+          {
+            "kind": "taxBp",
+            "value": 300
+          }
+        ]
+      }
+    ],
+    "cityOnly": false,
+    "castleOnly": false,
+    "coastal": false,
+    "requiresResource": [],
+    "requiresReligion": null,
+    "requiresCulture": "iberian",
+    "nameByCulture": {},
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "building type: settlement charters (cartas pueblas, fueros) of the Iberian frontier; model knowledge — needs verification; effects invented for game balance"
+    }
+  },
+  {
+    "id": "english_burh",
+    "name": "Burh",
+    "category": "unique",
+    "levels": [
+      {
+        "level": 1,
+        "name": "Burh",
+        "minTier": 1,
+        "cost": 600,
+        "years": 1,
+        "effects": [
+          {
+            "kind": "orderBp",
+            "value": 200
+          },
+          {
+            "kind": "garrisonSlots",
+            "value": 1
+          }
+        ]
+      },
+      {
+        "level": 2,
+        "name": "Chartered borough",
+        "minTier": 2,
+        "cost": 1300,
+        "years": 2,
+        "effects": [
+          {
+            "kind": "orderBp",
+            "value": 200
+          },
+          {
+            "kind": "garrisonSlots",
+            "value": 1
+          },
+          {
+            "kind": "taxBp",
+            "value": 500
+          },
+          {
+            "kind": "tradeBp",
+            "value": 500
+          }
+        ]
+      }
+    ],
+    "cityOnly": false,
+    "castleOnly": false,
+    "coastal": false,
+    "requiresResource": [],
+    "requiresReligion": null,
+    "requiresCulture": "english",
+    "nameByCulture": {},
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "building type: fortified burhs and later chartered boroughs; model knowledge — needs verification; effects invented for game balance"
+    }
+  },
+  {
+    "id": "norse_naust",
+    "name": "Naust",
+    "category": "unique",
+    "levels": [
+      {
+        "level": 1,
+        "name": "Naust",
+        "minTier": 1,
+        "cost": 500,
+        "years": 1,
+        "effects": [
+          {
+            "kind": "tradeBp",
+            "value": 600
+          },
+          {
+            "kind": "recruitSlots",
+            "value": 1
+          }
+        ]
+      },
+      {
+        "level": 2,
+        "name": "Ship-levy boathouse",
+        "minTier": 2,
+        "cost": 1100,
+        "years": 2,
+        "effects": [
+          {
+            "kind": "tradeBp",
+            "value": 1000
+          },
+          {
+            "kind": "recruitSlots",
+            "value": 1
+          },
+          {
+            "kind": "garrisonSlots",
+            "value": 1
+          }
+        ]
+      }
+    ],
+    "cityOnly": false,
+    "castleOnly": false,
+    "coastal": true,
+    "requiresResource": [],
+    "requiresReligion": null,
+    "requiresCulture": "norse",
+    "nameByCulture": {},
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "building type: boathouses (naust) and ship-levy districts; model knowledge — needs verification; effects invented for game balance"
+    }
+  },
+  {
+    "id": "gaelic_bardic_school",
+    "name": "Bardic school",
+    "category": "unique",
+    "levels": [
+      {
+        "level": 1,
+        "name": "Bardic school",
+        "minTier": 2,
+        "cost": 700,
+        "years": 2,
+        "effects": [
+          {
+            "kind": "orderBp",
+            "value": 200
+          },
+          {
+            "kind": "techDiffusionBp",
+            "value": 300
+          }
+        ]
+      },
+      {
+        "level": 2,
+        "name": "Seat of a learned family",
+        "minTier": 3,
+        "cost": 1400,
+        "years": 3,
+        "effects": [
+          {
+            "kind": "orderBp",
+            "value": 300
+          },
+          {
+            "kind": "techDiffusionBp",
+            "value": 500
+          }
+        ]
+      }
+    ],
+    "cityOnly": false,
+    "castleOnly": false,
+    "coastal": false,
+    "requiresResource": [],
+    "requiresReligion": null,
+    "requiresCulture": "gaelic",
+    "nameByCulture": {},
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "building type: bardic schools kept by hereditary learned families; model knowledge — needs verification; effects invented for game balance"
+    }
+  },
+  {
+    "id": "west_slavic_ducal_palatium",
+    "name": "Ducal palatium",
+    "category": "unique",
+    "levels": [
+      {
+        "level": 1,
+        "name": "Castellany stronghold",
+        "minTier": 2,
+        "cost": 800,
+        "years": 2,
+        "effects": [
+          {
+            "kind": "orderBp",
+            "value": 200
+          },
+          {
+            "kind": "taxBp",
+            "value": 300
+          }
+        ]
+      },
+      {
+        "level": 2,
+        "name": "Ducal palatium",
+        "minTier": 3,
+        "cost": 1600,
+        "years": 3,
+        "effects": [
+          {
+            "kind": "orderBp",
+            "value": 300
+          },
+          {
+            "kind": "taxBp",
+            "value": 600
+          },
+          {
+            "kind": "garrisonSlots",
+            "value": 1
+          }
+        ]
+      }
+    ],
+    "cityOnly": false,
+    "castleOnly": false,
+    "coastal": false,
+    "requiresResource": [],
+    "requiresReligion": null,
+    "requiresCulture": "west_slavic",
+    "nameByCulture": {},
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "building type: castellany strongholds and stone palatia of the Piast and Přemyslid rulers; model knowledge — needs verification; effects invented for game balance"
+    }
+  },
+  {
+    "id": "east_slavic_veche_square",
+    "name": "Veche square",
+    "category": "unique",
+    "levels": [
+      {
+        "level": 1,
+        "name": "Veche square",
+        "minTier": 2,
+        "cost": 700,
+        "years": 2,
+        "effects": [
+          {
+            "kind": "orderBp",
+            "value": 300
+          }
+        ]
+      },
+      {
+        "level": 2,
+        "name": "Veche and market court",
+        "minTier": 3,
+        "cost": 1500,
+        "years": 2,
+        "effects": [
+          {
+            "kind": "orderBp",
+            "value": 300
+          },
+          {
+            "kind": "tradeBp",
+            "value": 1500
+          }
+        ]
+      }
+    ],
+    "cityOnly": false,
+    "castleOnly": false,
+    "coastal": false,
+    "requiresResource": [],
+    "requiresReligion": null,
+    "requiresCulture": "east_slavic",
+    "nameByCulture": {},
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "building type: town assembly places (veche) beside the market; model knowledge — needs verification; effects invented for game balance"
+    }
+  },
+  {
+    "id": "south_slavic_glagolitic_school",
+    "name": "Glagolitic school",
+    "category": "unique",
+    "levels": [
+      {
+        "level": 1,
+        "name": "Glagolitic scriptorium",
+        "minTier": 2,
+        "cost": 700,
+        "years": 2,
+        "effects": [
+          {
+            "kind": "techDiffusionBp",
+            "value": 400
+          },
+          {
+            "kind": "conversionBp",
+            "value": 200
+          }
+        ]
+      },
+      {
+        "level": 2,
+        "name": "Glagolitic school",
+        "minTier": 3,
+        "cost": 1400,
+        "years": 3,
+        "effects": [
+          {
+            "kind": "techDiffusionBp",
+            "value": 700
+          },
+          {
+            "kind": "conversionBp",
+            "value": 300
+          },
+          {
+            "kind": "orderBp",
+            "value": 100
+          }
+        ]
+      }
+    ],
+    "cityOnly": false,
+    "castleOnly": false,
+    "coastal": false,
+    "requiresResource": [],
+    "requiresReligion": null,
+    "requiresCulture": "south_slavic",
+    "nameByCulture": {},
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "building type: schools and scriptoria using the Glagolitic script and Church Slavonic; model knowledge — needs verification; effects invented for game balance"
+    }
+  },
+  {
+    "id": "magyar_ispan_castle",
+    "name": "Ispán's castle",
+    "category": "unique",
+    "levels": [
+      {
+        "level": 1,
+        "name": "Earthwork castle",
+        "minTier": 1,
+        "cost": 600,
+        "years": 1,
+        "effects": [
+          {
+            "kind": "orderBp",
+            "value": 200
+          },
+          {
+            "kind": "garrisonSlots",
+            "value": 1
+          }
+        ]
+      },
+      {
+        "level": 2,
+        "name": "County castle",
+        "minTier": 2,
+        "cost": 1300,
+        "years": 2,
+        "effects": [
+          {
+            "kind": "orderBp",
+            "value": 300
+          },
+          {
+            "kind": "garrisonSlots",
+            "value": 2
+          },
+          {
+            "kind": "taxBp",
+            "value": 300
+          }
+        ]
+      }
+    ],
+    "cityOnly": false,
+    "castleOnly": false,
+    "coastal": false,
+    "requiresResource": [],
+    "requiresReligion": null,
+    "requiresCulture": "magyar",
+    "nameByCulture": {},
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "building type: royal county castles (ispánság seats); model knowledge — needs verification; effects invented for game balance"
+    }
+  },
+  {
+    "id": "greek_theme_fortress",
+    "name": "Theme fortress",
+    "category": "unique",
+    "levels": [
+      {
+        "level": 1,
+        "name": "Kastron",
+        "minTier": 2,
+        "cost": 900,
+        "years": 2,
+        "effects": [
+          {
+            "kind": "orderBp",
+            "value": 200
+          },
+          {
+            "kind": "garrisonSlots",
+            "value": 1
+          }
+        ]
+      },
+      {
+        "level": 2,
+        "name": "Theme headquarters",
+        "minTier": 3,
+        "cost": 1800,
+        "years": 3,
+        "effects": [
+          {
+            "kind": "orderBp",
+            "value": 300
+          },
+          {
+            "kind": "garrisonSlots",
+            "value": 2
+          },
+          {
+            "kind": "recruitSlots",
+            "value": 1
+          }
+        ]
+      }
+    ],
+    "cityOnly": false,
+    "castleOnly": false,
+    "coastal": false,
+    "requiresResource": [],
+    "requiresReligion": null,
+    "requiresCulture": "greek",
+    "nameByCulture": {},
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "building type: fortified towns (kastra) serving as provincial military headquarters; model knowledge — needs verification; effects invented for game balance"
+    }
+  },
+  {
+    "id": "caucasian_monastic_academy",
+    "name": "Monastic academy",
+    "category": "unique",
+    "levels": [
+      {
+        "level": 1,
+        "name": "Monastic school",
+        "minTier": 2,
+        "cost": 800,
+        "years": 2,
+        "effects": [
+          {
+            "kind": "techDiffusionBp",
+            "value": 400
+          },
+          {
+            "kind": "orderBp",
+            "value": 100
+          }
+        ]
+      },
+      {
+        "level": 2,
+        "name": "Monastic academy",
+        "minTier": 3,
+        "cost": 1800,
+        "years": 3,
+        "effects": [
+          {
+            "kind": "techDiffusionBp",
+            "value": 800
+          },
+          {
+            "kind": "orderBp",
+            "value": 200
+          },
+          {
+            "kind": "conversionBp",
+            "value": 200
+          }
+        ]
+      }
+    ],
+    "cityOnly": false,
+    "castleOnly": false,
+    "coastal": false,
+    "requiresResource": [],
+    "requiresReligion": null,
+    "requiresCulture": "caucasian",
+    "nameByCulture": {},
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "building type: monastic academies such as Gelati and Tatev; model knowledge — needs verification; effects invented for game balance"
+    }
+  }
+]

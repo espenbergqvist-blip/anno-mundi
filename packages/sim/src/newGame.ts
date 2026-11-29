@@ -51,6 +51,53 @@ export function basicInfantry(world: World, culture: string): string | null {
 }
 
 /** Builds turn 0 of a scenario from static data: owners, populations, buildings, garrisons, treasuries. */
+/**
+ * A settlement as it stood in 1000: owner, buildings, garrison of its culture's basic infantry and
+ * faiths from data. Used by newGame and by the save migration that adds new settlements (Phase 9).
+ */
+export function initialSettlement(
+  world: World,
+  id: string,
+  ownerOverride?: string,
+): SettlementState {
+  const s = world.settlements[id]!;
+  const buildings: Record<string, number> = {};
+  for (const [chain, level] of [...s.startingBuildings].sort((a, b) => (a[0] < b[0] ? -1 : 1)))
+    buildings[chain] = level;
+  const owner = ownerOverride ?? s.owner1000;
+  const culture = world.factions[owner]?.culture ?? s.culture;
+  const levy = basicInfantry(world, culture);
+  const garrison: GarrisonUnit[] = [];
+  const count = world.rules.startGarrisonUnitsByTier[s.tier - 1] ?? 1;
+  // Dormant (uninhabited) settlements have no garrison until they are settled (Phase 7).
+  if (levy && !s.dormant)
+    for (let i = 0; i < count; i++) garrison.push({ unit: levy, men: world.units[levy]!.men });
+  const religion: Record<string, number> = {};
+  for (const r of sortedIds(s.religionShares)) religion[r] = s.religionShares[r]!;
+  return {
+    owner,
+    independentName: owner === 'independent' ? (s.localPolityName ?? s.name) : null,
+    type: s.type,
+    tier: s.tier,
+    population: s.gamePopulation,
+    taxRate: 1,
+    buildings,
+    buildQueue: [],
+    recruitQueue: [],
+    garrison,
+    religion,
+    order: 0,
+    rioting: false,
+    siege: null,
+    conquest: null,
+    governor: null,
+    governorBonus: null,
+    builtThisYear: 0,
+    infiltrated: null,
+    ...(s.dormant ? { dormant: true } : {}),
+  };
+}
+
 export function newGame(world: World, config: NewGameConfig): GameState {
   if (config.players.length === 0) throw new Error('at least one player slot is required');
   const weightsProblem = validateSeverityWeights(config.winterSeverityBp);
@@ -61,44 +108,7 @@ export function newGame(world: World, config: NewGameConfig): GameState {
   );
 
   const settlements: Record<string, SettlementState> = {};
-  for (const id of world.settlementIds) {
-    const s = world.settlements[id]!;
-    const buildings: Record<string, number> = {};
-    for (const [chain, level] of [...s.startingBuildings].sort((a, b) => (a[0] < b[0] ? -1 : 1)))
-      buildings[chain] = level;
-    const owner = s.owner1000;
-    const culture = world.factions[owner]?.culture ?? s.culture;
-    const levy = basicInfantry(world, culture);
-    const garrison: GarrisonUnit[] = [];
-    const count = world.rules.startGarrisonUnitsByTier[s.tier - 1] ?? 1;
-    // Dormant (uninhabited) settlements have no garrison until they are settled (Phase 7).
-    if (levy && !s.dormant)
-      for (let i = 0; i < count; i++) garrison.push({ unit: levy, men: world.units[levy]!.men });
-    const religion: Record<string, number> = {};
-    for (const r of sortedIds(s.religionShares)) religion[r] = s.religionShares[r]!;
-    settlements[id] = {
-      owner,
-      independentName: owner === 'independent' ? s.localPolityName : null,
-      type: s.type,
-      tier: s.tier,
-      population: s.gamePopulation,
-      taxRate: 1,
-      buildings,
-      buildQueue: [],
-      recruitQueue: [],
-      garrison,
-      religion,
-      order: 0,
-      rioting: false,
-      siege: null,
-      conquest: null,
-      governor: null,
-      governorBonus: null,
-      builtThisYear: 0,
-      infiltrated: null,
-      ...(s.dormant ? { dormant: true } : {}),
-    };
-  }
+  for (const id of world.settlementIds) settlements[id] = initialSettlement(world, id);
 
   const factions: Record<string, FactionState> = {};
   const owners = new Set(

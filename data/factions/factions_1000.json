@@ -10,7 +10,7 @@
       }
     ],
     "tier": "ai_major",
-    "culture": "byzantine_caucasus",
+    "culture": "caucasian",
     "religion": "miaphysite",
     "religionSubtype": "armenian",
     "capital": "ani",
@@ -38,7 +38,7 @@
       }
     ],
     "tier": "ai_major",
-    "culture": "slavic_carpathian",
+    "culture": "west_slavic",
     "religion": "latin_christianity",
     "religionSubtype": null,
     "capital": "prague",
@@ -66,7 +66,7 @@
       }
     ],
     "tier": "playable",
-    "culture": "slavic_carpathian",
+    "culture": "south_slavic",
     "religion": "eastern_orthodox",
     "religionSubtype": null,
     "capital": "ohrid",
@@ -94,7 +94,7 @@
       }
     ],
     "tier": "playable",
-    "culture": "persianate_turkic",
+    "culture": "persian",
     "religion": "shia_islam",
     "religionSubtype": "twelver",
     "capital": "baghdad",
@@ -122,7 +122,7 @@
       }
     ],
     "tier": "playable",
-    "culture": "byzantine_caucasus",
+    "culture": "greek",
     "religion": "eastern_orthodox",
     "religionSubtype": null,
     "capital": "constantinople",
@@ -144,7 +144,7 @@
     "name": "Early Cahokia",
     "endonyms": [],
     "tier": "ai_major",
-    "culture": "americas_oceania",
+    "culture": "north_american",
     "religion": "north_american_traditions",
     "religionSubtype": null,
     "capital": "cahokia",
@@ -166,7 +166,7 @@
     "name": "Chaco network",
     "endonyms": [],
     "tier": "ai_major",
-    "culture": "americas_oceania",
+    "culture": "north_american",
     "religion": "north_american_traditions",
     "religionSubtype": null,
     "capital": "chaco",
@@ -194,7 +194,7 @@
       }
     ],
     "tier": "playable",
-    "culture": "mesoamerica",
+    "culture": "maya",
     "religion": "mesoamerican_religion",
     "religionSubtype": null,
     "capital": "chichenitza",
@@ -222,7 +222,7 @@
       }
     ],
     "tier": "playable",
-    "culture": "south_asia",
+    "culture": "dravidian",
     "religion": "hinduism",
     "religionSubtype": "shaiva",
     "capital": "thanjavur",
@@ -250,7 +250,7 @@
       }
     ],
     "tier": "playable",
-    "culture": "arab_andalusi",
+    "culture": "andalusi",
     "religion": "sunni_islam",
     "religionSubtype": null,
     "capital": "cordoba",
@@ -278,7 +278,7 @@
       }
     ],
     "tier": "playable",
-    "culture": "east_asia",
+    "culture": "vietic",
     "religion": "buddhism",
     "religionSubtype": "mahayana",
     "capital": "hoalu",
@@ -306,7 +306,7 @@
       }
     ],
     "tier": "playable",
-    "culture": "norse_gaelic",
+    "culture": "norse",
     "religion": "latin_christianity",
     "religionSubtype": null,
     "capital": "hedeby",
@@ -334,7 +334,7 @@
       }
     ],
     "tier": "playable",
-    "culture": "latin_west",
+    "culture": "english",
     "religion": "latin_christianity",
     "religionSubtype": null,
     "capital": "winchester",
@@ -362,7 +362,7 @@
       }
     ],
     "tier": "playable",
-    "culture": "arab_andalusi",
+    "culture": "arab",
     "religion": "shia_islam",
     "religionSubtype": "ismaili",
     "capital": "cairo",
@@ -390,7 +390,7 @@
       }
     ],
     "tier": "playable",
-    "culture": "latin_west",
+    "culture": "frankish",
     "religion": "latin_christianity",
     "religionSubtype": null,
     "capital": "paris",
@@ -418,7 +418,7 @@
       }
     ],
     "tier": "ai_major",
-    "culture": "sahelian",
+    "culture": "central_sudanic",
     "religion": "west_african_traditional",
     "religionSubtype": null,
     "capital": "gao",
@@ -432,7 +432,7 @@
     "provenance": {
       "status": "estimated",
       "sourceIds": [],
-      "note": "model knowledge — needs verification; [U] Kawkaw is the form in Arabic sources; [U] the ruler's conversion to Islam is dated around 1000–1010; traditional religion used at start, alternative Sunni Islam"
+      "note": "model knowledge — needs verification; [U] Kawkaw is the form in Arabic sources; [U] the ruler's conversion to Islam is dated around 1000–1010; traditional religion used at start, alternative Sunni Islam; [U] regional culture (Phase 9) is an approximation"
     }
   },
   {
@@ -440,7 +440,7 @@
     "name": "Kingdom of Abkhazia and Kartli",
     "endonyms": [],
     "tier": "playable",
-    "culture": "byzantine_caucasus",
+    "culture": "caucasian",
     "religion": "eastern_orthodox",
     "religionSubtype": null,
     "capital": "kutaisi",
@@ -468,7 +468,7 @@
       }
     ],
     "tier": "playable",
-    "culture": "sahelian",
+    "culture": "mande",
     "religion": "west_african_traditional",
     "religionSubtype": null,
     "capital": "koumbisaleh",
@@ -496,7 +496,7 @@
       }
     ],
     "tier": "playable",
-    "culture": "persianate_turkic",
+    "culture": "turko_persian",
     "religion": "sunni_islam",
     "religionSubtype": null,
     "capital": "ghazni",
@@ -529,7 +529,7 @@
       }
     ],
     "tier": "playable",
-    "culture": "east_asia",
+    "culture": "korean",
     "religion": "buddhism",
     "religionSubtype": "mahayana",
     "capital": "kaegyong",
@@ -557,7 +557,7 @@
       }
     ],
     "tier": "playable",
-    "culture": "latin_west",
+    "culture": "german",
     "religion": "latin_christianity",
     "religionSubtype": null,
     "capital": "aachen",
@@ -585,7 +585,7 @@
       }
     ],
     "tier": "playable",
-    "culture": "slavic_carpathian",
+    "culture": "magyar",
     "religion": "latin_christianity",
     "religionSubtype": null,
     "capital": "esztergom",
@@ -618,7 +618,7 @@
       }
     ],
     "tier": "playable",
-    "culture": "east_asia",
+    "culture": "japanese",
     "religion": "shinto_buddhist",
     "religionSubtype": null,
     "capital": "heiankyo",
@@ -646,7 +646,7 @@
       }
     ],
     "tier": "ai_major",
-    "culture": "arab_andalusi",
+    "culture": "arab",
     "religion": "sunni_islam",
     "religionSubtype": null,
     "capital": "palermo",
@@ -674,7 +674,7 @@
       }
     ],
     "tier": "playable",
-    "culture": "persianate_turkic",
+    "culture": "turko_persian",
     "religion": "sunni_islam",
     "religionSubtype": null,
     "capital": "kashgar",
@@ -702,7 +702,7 @@
       }
     ],
     "tier": "playable",
-    "culture": "southeast_asia",
+    "culture": "mainland_sea",
     "religion": "hinduism",
     "religionSubtype": "shaiva",
     "capital": "yasodharapura",
@@ -730,7 +730,7 @@
       }
     ],
     "tier": "ai_major",
-    "culture": "norse_gaelic",
+    "culture": "norse",
     "religion": "latin_christianity",
     "religionSubtype": null,
     "capital": "nidaros",
@@ -758,7 +758,7 @@
       }
     ],
     "tier": "playable",
-    "culture": "latin_west",
+    "culture": "iberian",
     "religion": "latin_christianity",
     "religionSubtype": null,
     "capital": "leon",
@@ -791,7 +791,7 @@
       }
     ],
     "tier": "playable",
-    "culture": "steppe",
+    "culture": "mongolic",
     "religion": "buddhism",
     "religionSubtype": "mahayana",
     "capital": "shangjing",
@@ -819,7 +819,7 @@
       }
     ],
     "tier": "ai_major",
-    "culture": "arab_andalusi",
+    "culture": "berber",
     "religion": "sunni_islam",
     "religionSubtype": null,
     "capital": "fez",
@@ -847,7 +847,7 @@
       }
     ],
     "tier": "playable",
-    "culture": "nile_horn",
+    "culture": "nubian",
     "religion": "miaphysite",
     "religionSubtype": "nubian",
     "capital": "olddongola",
@@ -875,7 +875,7 @@
       }
     ],
     "tier": "ai_major",
-    "culture": "south_asia",
+    "culture": "north_indian",
     "religion": "shia_islam",
     "religionSubtype": "ismaili",
     "capital": "multan",
@@ -889,7 +889,7 @@
     "provenance": {
       "status": "estimated",
       "sourceIds": [],
-      "note": "model knowledge — needs verification; [U] descriptive form"
+      "note": "model knowledge — needs verification; [U] descriptive form; [U] regional culture (Phase 9) is an approximation"
     }
   },
   {
@@ -903,7 +903,7 @@
       }
     ],
     "tier": "ai_major",
-    "culture": "latin_west",
+    "culture": "frankish",
     "religion": "latin_christianity",
     "religionSubtype": null,
     "capital": "rouen",
@@ -931,7 +931,7 @@
       }
     ],
     "tier": "ai_major",
-    "culture": "latin_west",
+    "culture": "iberian",
     "religion": "latin_christianity",
     "religionSubtype": null,
     "capital": "pamplona",
@@ -959,7 +959,7 @@
       }
     ],
     "tier": "religious_authority",
-    "culture": "latin_west",
+    "culture": "italian",
     "religion": "latin_christianity",
     "religionSubtype": null,
     "capital": "rome",
@@ -987,7 +987,7 @@
       }
     ],
     "tier": "ai_major",
-    "culture": "slavic_carpathian",
+    "culture": "west_slavic",
     "religion": "latin_christianity",
     "religionSubtype": null,
     "capital": "gniezno",
@@ -1015,7 +1015,7 @@
       }
     ],
     "tier": "ai_major",
-    "culture": "south_asia",
+    "culture": "north_indian",
     "religion": "hinduism",
     "religionSubtype": "vaishnava",
     "capital": "kannauj",
@@ -1043,7 +1043,7 @@
       }
     ],
     "tier": "playable",
-    "culture": "slavic_carpathian",
+    "culture": "east_slavic",
     "religion": "eastern_orthodox",
     "religionSubtype": null,
     "capital": "kyiv",
@@ -1076,7 +1076,7 @@
       }
     ],
     "tier": "playable",
-    "culture": "east_asia",
+    "culture": "chinese",
     "religion": "chinese_religion",
     "religionSubtype": null,
     "capital": "kaifeng",
@@ -1104,7 +1104,7 @@
       }
     ],
     "tier": "playable",
-    "culture": "southeast_asia",
+    "culture": "malay_javanese",
     "religion": "buddhism",
     "religionSubtype": "vajrayana",
     "capital": "palembang",
@@ -1132,7 +1132,7 @@
       }
     ],
     "tier": "ai_major",
-    "culture": "norse_gaelic",
+    "culture": "norse",
     "religion": "norse_traditional",
     "religionSubtype": null,
     "capital": "sigtuna",
@@ -1182,7 +1182,7 @@
       }
     ],
     "tier": "playable",
-    "culture": "mesoamerica",
+    "culture": "central_mexican",
     "religion": "mesoamerican_religion",
     "religionSubtype": null,
     "capital": "tollan",
@@ -1210,7 +1210,7 @@
       }
     ],
     "tier": "ai_major",
-    "culture": "americas_oceania",
+    "culture": "polynesian",
     "religion": "polynesian_oceanic",
     "religionSubtype": null,
     "capital": "tongatapu",
@@ -1238,7 +1238,7 @@
       }
     ],
     "tier": "playable",
-    "culture": "latin_west",
+    "culture": "italian",
     "religion": "latin_christianity",
     "religionSubtype": null,
     "capital": "venice",
@@ -1266,7 +1266,7 @@
       }
     ],
     "tier": "playable",
-    "culture": "arab_andalusi",
+    "culture": "berber",
     "religion": "shia_islam",
     "religionSubtype": "ismaili",
     "capital": "kairouan",
@@ -1294,7 +1294,7 @@
       }
     ],
     "tier": "playable",
-    "culture": "sahelian",
+    "culture": "central_sudanic",
     "religion": "west_african_traditional",
     "religionSubtype": null,
     "capital": "njimi",
@@ -1322,7 +1322,7 @@
       }
     ],
     "tier": "playable",
-    "culture": "south_asia",
+    "culture": "dravidian",
     "religion": "hinduism",
     "religionSubtype": "shaiva",
     "capital": "manyakheta",
@@ -1350,7 +1350,7 @@
       }
     ],
     "tier": "playable",
-    "culture": "south_asia",
+    "culture": "north_indian",
     "religion": "buddhism",
     "religionSubtype": "mahayana",
     "capital": "mudgagiri",
@@ -1378,7 +1378,7 @@
       }
     ],
     "tier": "ai_major",
-    "culture": "norse_gaelic",
+    "culture": "gaelic",
     "religion": "latin_christianity",
     "religionSubtype": null,
     "capital": "scone",
@@ -1406,7 +1406,7 @@
       }
     ],
     "tier": "ai_major",
-    "culture": "norse_gaelic",
+    "culture": "gaelic",
     "religion": "latin_christianity",
     "religionSubtype": null,
     "capital": "cashel",
@@ -1434,7 +1434,7 @@
       }
     ],
     "tier": "ai_major",
-    "culture": "latin_west",
+    "culture": "iberian",
     "religion": "latin_christianity",
     "religionSubtype": null,
     "capital": "barcelona",
@@ -1462,7 +1462,7 @@
       }
     ],
     "tier": "ai_major",
-    "culture": "slavic_carpathian",
+    "culture": "south_slavic",
     "religion": "latin_christianity",
     "religionSubtype": null,
     "capital": "knin",
@@ -1490,7 +1490,7 @@
       }
     ],
     "tier": "ai_major",
-    "culture": "steppe",
+    "culture": "turkic_steppe",
     "religion": "sunni_islam",
     "religionSubtype": null,
     "capital": "bolghar",
@@ -1518,7 +1518,7 @@
       }
     ],
     "tier": "ai_major",
-    "culture": "steppe",
+    "culture": "turkic_steppe",
     "religion": "tengri_steppe",
     "religionSubtype": null,
     "capital": "pecheneg_camps",
@@ -1546,7 +1546,7 @@
       }
     ],
     "tier": "ai_major",
-    "culture": "persianate_turkic",
+    "culture": "persian",
     "religion": "sunni_islam",
     "religionSubtype": null,
     "capital": "mayyafariqin",
@@ -1560,7 +1560,7 @@
     "provenance": {
       "status": "estimated",
       "sourceIds": [],
-      "note": "model knowledge — needs verification; Kurdish dynasty; Mumahhid al-Dawla in 1000"
+      "note": "model knowledge — needs verification; Kurdish dynasty; Mumahhid al-Dawla in 1000; [U] regional culture (Phase 9) is an approximation"
     }
   },
   {
@@ -1574,7 +1574,7 @@
       }
     ],
     "tier": "ai_major",
-    "culture": "arab_andalusi",
+    "culture": "arab",
     "religion": "shia_islam",
     "religionSubtype": "twelver",
     "capital": "mosul",
@@ -1602,7 +1602,7 @@
       }
     ],
     "tier": "ai_major",
-    "culture": "persianate_turkic",
+    "culture": "persian",
     "religion": "sunni_islam",
     "religionSubtype": null,
     "capital": "gurganj",
@@ -1630,7 +1630,7 @@
       }
     ],
     "tier": "ai_major",
-    "culture": "arab_andalusi",
+    "culture": "arab",
     "religion": "shia_islam",
     "religionSubtype": "ismaili",
     "capital": "alahsa",
@@ -1658,7 +1658,7 @@
       }
     ],
     "tier": "ai_major",
-    "culture": "sahelian",
+    "culture": "mande",
     "religion": "west_african_traditional",
     "religionSubtype": null,
     "capital": "takrur",
@@ -1672,7 +1672,7 @@
     "provenance": {
       "status": "estimated",
       "sourceIds": [],
-      "note": "model knowledge — needs verification; [U] the ruler War Jabi converts to Islam c. 1030"
+      "note": "model knowledge — needs verification; [U] the ruler War Jabi converts to Islam c. 1030; [U] regional culture (Phase 9) is an approximation"
     }
   },
   {
@@ -1686,7 +1686,7 @@
       }
     ],
     "tier": "ai_major",
-    "culture": "nile_horn",
+    "culture": "nubian",
     "religion": "miaphysite",
     "religionSubtype": "nubian",
     "capital": "soba",
@@ -1708,7 +1708,7 @@
     "name": "Ethiopian highland kingdom",
     "endonyms": [],
     "tier": "ai_major",
-    "culture": "nile_horn",
+    "culture": "ethiopian",
     "religion": "miaphysite",
     "religionSubtype": "ethiopian",
     "capital": "kubar",
@@ -1736,7 +1736,7 @@
       }
     ],
     "tier": "ai_major",
-    "culture": "steppe",
+    "culture": "turkic_steppe",
     "religion": "tengri_steppe",
     "religionSubtype": null,
     "capital": "yangikent",
@@ -1764,7 +1764,7 @@
       }
     ],
     "tier": "ai_major",
-    "culture": "steppe",
+    "culture": "turkic_steppe",
     "religion": "buddhism",
     "religionSubtype": "mahayana",
     "capital": "qocho",
@@ -1778,7 +1778,7 @@
     "provenance": {
       "status": "estimated",
       "sourceIds": [],
-      "note": "model knowledge — needs verification; Buddhist and Manichaean Uyghur kingdom of the Turfan basin; Manichaean presence folded into Buddhism here as a simplification [U]"
+      "note": "model knowledge — needs verification; Buddhist and Manichaean Uyghur kingdom of the Turfan basin; Manichaean presence folded into Buddhism here as a simplification [U]; [U] regional culture (Phase 9) is an approximation"
     }
   },
   {
@@ -1792,7 +1792,7 @@
       }
     ],
     "tier": "ai_major",
-    "culture": "east_asia",
+    "culture": "tibetan",
     "religion": "buddhism",
     "religionSubtype": "mahayana",
     "capital": "xiazhou",
@@ -1806,7 +1806,7 @@
     "provenance": {
       "status": "estimated",
       "sourceIds": [],
-      "note": "model knowledge — needs verification; [U] Western Xia proclaimed only in 1038; in 1000 a semi-independent power on the Ordos; Song recognised Li Jiqian over Xia, Yin and nearby prefectures in 997; Lingzhou fell to him in 1002"
+      "note": "model knowledge — needs verification; [U] Western Xia proclaimed only in 1038; in 1000 a semi-independent power on the Ordos; Song recognised Li Jiqian over Xia, Yin and nearby prefectures in 997; Lingzhou fell to him in 1002; [U] regional culture (Phase 9) is an approximation"
     }
   },
   {
@@ -1820,7 +1820,7 @@
       }
     ],
     "tier": "ai_major",
-    "culture": "south_asia",
+    "culture": "north_indian",
     "religion": "hinduism",
     "religionSubtype": "shaiva",
     "capital": "dhara",
@@ -1848,7 +1848,7 @@
       }
     ],
     "tier": "ai_major",
-    "culture": "south_asia",
+    "culture": "north_indian",
     "religion": "hinduism",
     "religionSubtype": "shaiva",
     "capital": "anahilapataka",
@@ -1876,7 +1876,7 @@
       }
     ],
     "tier": "ai_major",
-    "culture": "south_asia",
+    "culture": "north_indian",
     "religion": "hinduism",
     "religionSubtype": "shaiva",
     "capital": "khajuraho",
@@ -1904,7 +1904,7 @@
       }
     ],
     "tier": "ai_major",
-    "culture": "south_asia",
+    "culture": "north_indian",
     "religion": "hinduism",
     "religionSubtype": "shaiva",
     "capital": "waihind",
@@ -1932,7 +1932,7 @@
       }
     ],
     "tier": "ai_major",
-    "culture": "south_asia",
+    "culture": "north_indian",
     "religion": "hinduism",
     "religionSubtype": "shaiva",
     "capital": "srinagar",
@@ -1960,7 +1960,7 @@
       }
     ],
     "tier": "ai_major",
-    "culture": "south_asia",
+    "culture": "dravidian",
     "religion": "buddhism",
     "religionSubtype": "theravada",
     "capital": "rohana",
@@ -1974,7 +1974,7 @@
     "provenance": {
       "status": "estimated",
       "sourceIds": [],
-      "note": "model knowledge — needs verification; [U] Mahinda V, driven to Rohana by the Chola conquest of the north c. 993; seat uncertain"
+      "note": "model knowledge — needs verification; [U] Mahinda V, driven to Rohana by the Chola conquest of the north c. 993; seat uncertain; [U] regional culture (Phase 9) is an approximation"
     }
   },
   {
@@ -1992,7 +1992,7 @@
       }
     ],
     "tier": "ai_major",
-    "culture": "east_asia",
+    "culture": "chinese",
     "religion": "buddhism",
     "religionSubtype": "mahayana",
     "capital": "dali",
@@ -2006,7 +2006,7 @@
     "provenance": {
       "status": "estimated",
       "sourceIds": [],
-      "note": "model knowledge — needs verification; Duan dynasty; several kings abdicated to become monks"
+      "note": "model knowledge — needs verification; Duan dynasty; several kings abdicated to become monks; [U] regional culture (Phase 9) is an approximation"
     }
   },
   {
@@ -2020,7 +2020,7 @@
       }
     ],
     "tier": "ai_major",
-    "culture": "southeast_asia",
+    "culture": "malay_javanese",
     "religion": "hinduism",
     "religionSubtype": "shaiva",
     "capital": "vijaya",
@@ -2034,7 +2034,7 @@
     "provenance": {
       "status": "estimated",
       "sourceIds": [],
-      "note": "model knowledge — needs verification; capital moving south to Vijaya about 1000 after Đại Cồ Việt's sack of Indrapura (982)"
+      "note": "model knowledge — needs verification; capital moving south to Vijaya about 1000 after Đại Cồ Việt's sack of Indrapura (982); [U] regional culture (Phase 9) is an approximation"
     }
   },
   {
@@ -2048,7 +2048,7 @@
       }
     ],
     "tier": "ai_major",
-    "culture": "southeast_asia",
+    "culture": "malay_javanese",
     "religion": "hinduism",
     "religionSubtype": "shaiva",
     "capital": "watugaluh",
@@ -2098,7 +2098,7 @@
       }
     ],
     "tier": "ai_major",
-    "culture": "mesoamerica",
+    "culture": "central_mexican",
     "religion": "mesoamerican_religion",
     "religionSubtype": null,
     "capital": "tilantongo",
@@ -2112,7 +2112,7 @@
     "provenance": {
       "status": "estimated",
       "sourceIds": [],
-      "note": "model knowledge — needs verification; Mixtec codices record ruling queens; Lord Eight Deer is born in 1063"
+      "note": "model knowledge — needs verification; Mixtec codices record ruling queens; Lord Eight Deer is born in 1063; [U] regional culture (Phase 9) is an approximation"
     }
   },
   {
@@ -2126,7 +2126,7 @@
       }
     ],
     "tier": "emergent",
-    "culture": "persianate_turkic",
+    "culture": "turko_persian",
     "religion": "sunni_islam",
     "religionSubtype": null,
     "capital": "merv",
@@ -2154,7 +2154,7 @@
       }
     ],
     "tier": "emergent",
-    "culture": "arab_andalusi",
+    "culture": "berber",
     "religion": "sunni_islam",
     "religionSubtype": null,
     "capital": "sijilmasa",
@@ -2182,7 +2182,7 @@
       }
     ],
     "tier": "emergent",
-    "culture": "latin_west",
+    "culture": "frankish",
     "religion": "latin_christianity",
     "religionSubtype": null,
     "capital": "bari",
@@ -2210,7 +2210,7 @@
       }
     ],
     "tier": "emergent",
-    "culture": "steppe",
+    "culture": "mongolic",
     "religion": "tengri_steppe",
     "religionSubtype": null,
     "capital": "otuken",
@@ -2238,7 +2238,7 @@
       }
     ],
     "tier": "emergent",
-    "culture": "steppe",
+    "culture": "turkic_steppe",
     "religion": "tengri_steppe",
     "religionSubtype": null,
     "capital": "bolghar",
@@ -2252,7 +2252,7 @@
     "provenance": {
       "status": "estimated",
       "sourceIds": [],
-      "note": "emergent power (Phase 7): arises during play under conditions in data/events/world_events.json; successor khanate of Jochi; model knowledge — needs verification"
+      "note": "emergent power (Phase 7): arises during play under conditions in data/events/world_events.json; successor khanate of Jochi; model knowledge — needs verification; [U] regional culture (Phase 9) is an approximation"
     }
   },
   {
@@ -2266,7 +2266,7 @@
       }
     ],
     "tier": "emergent",
-    "culture": "persianate_turkic",
+    "culture": "turko_persian",
     "religion": "tengri_steppe",
     "religionSubtype": null,
     "capital": "tabriz",
@@ -2294,7 +2294,7 @@
       }
     ],
     "tier": "emergent",
-    "culture": "steppe",
+    "culture": "mongolic",
     "religion": "tengri_steppe",
     "religionSubtype": null,
     "capital": "samarkand",
@@ -2322,7 +2322,7 @@
       }
     ],
     "tier": "emergent",
-    "culture": "east_asia",
+    "culture": "mongolic",
     "religion": "buddhism",
     "religionSubtype": "mahayana",
     "capital": "yanjing",
@@ -2336,7 +2336,7 @@
     "provenance": {
       "status": "estimated",
       "sourceIds": [],
-      "note": "emergent power (Phase 7): arises during play under conditions in data/events/world_events.json; successor state in China; model knowledge — needs verification"
+      "note": "emergent power (Phase 7): arises during play under conditions in data/events/world_events.json; successor state in China; model knowledge — needs verification; [U] regional culture (Phase 9) is an approximation"
     }
   },
   {
@@ -2350,7 +2350,7 @@
       }
     ],
     "tier": "emergent",
-    "culture": "sahelian",
+    "culture": "mande",
     "religion": "sunni_islam",
     "religionSubtype": null,
     "capital": "jenne",
@@ -2378,7 +2378,7 @@
       }
     ],
     "tier": "emergent",
-    "culture": "persianate_turkic",
+    "culture": "turko_persian",
     "religion": "sunni_islam",
     "religionSubtype": null,
     "capital": "nicaea",
@@ -2406,7 +2406,7 @@
       }
     ],
     "tier": "emergent",
-    "culture": "persianate_turkic",
+    "culture": "turko_persian",
     "religion": "sunni_islam",
     "religionSubtype": null,
     "capital": "samarkand",

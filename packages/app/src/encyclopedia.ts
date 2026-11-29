@@ -66,8 +66,18 @@ function cultureEntries(): EncyclopediaEntryView[] {
     .map((c) => ({
       id: c.id,
       name: c.name,
-      subtitle: t('ency.cultureSubtitle'),
+      subtitle: c.group
+        ? t('ency.cultureOfGroup', { group: cultureName(c.group) })
+        : t('ency.cultureGroup'),
       facts: [
+        ...(c.group
+          ? []
+          : [
+              {
+                label: t('ency.groupMembers'),
+                value: list(cultures.filter((x) => x.group === c.id).map((x) => x.name)),
+              },
+            ]),
         { label: t('ency.succession'), value: t(`ency.law.${c.successionLaw}`) },
         { label: t('ency.comingOfAge'), value: String(c.comingOfAge) },
         { label: t('ency.horses'), value: yes(c.hasHorses) },

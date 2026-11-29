@@ -190,11 +190,32 @@
   ],
   "settlementsOnIslandRuleTiles": [
     "lucayo",
+    "miyako",
+    "penghu",
     "tongatapu",
     "taputapuatea",
     "pohnpei",
     "anakena",
-    "male"
+    "rarotonga",
+    "mangareva",
+    "tutuila",
+    "manua",
+    "uvea",
+    "vavau",
+    "haapai",
+    "futuna",
+    "niue",
+    "lakeba",
+    "kosrae",
+    "yap",
+    "belau",
+    "saipan",
+    "kavieng",
+    "male",
+    "rameswaram",
+    "banda",
+    "dahlak",
+    "kisimani_mafia"
   ],
   "riverEdges": 14189,
   "terrainCounts": {
@@ -270,7 +291,7 @@
     {
       "id": "bake-is-current",
       "pass": true,
-      "detail": "358 settlements in data and bake"
+      "detail": "1516 settlements in data and bake"
     },
     {
       "id": "settlements-on-land",

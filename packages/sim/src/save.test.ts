@@ -3,6 +3,7 @@ import { describe, expect, it } from 'vitest';
 import type { Command } from './commands.ts';
 import { makeSave, readSave, RECENT_LOG_TURNS, type MigrationContext } from './save.ts';
 import { SAVE_VERSION } from './state.ts';
+import { hashState } from './hash.ts';
 import { testGame, testWorld } from './testing/fixtures.ts';
 import { processTurn } from './turn.ts';
 
@@ -59,7 +60,29 @@ describe('saves', () => {
 });
 
 describe('save migrations', () => {
-  for (const version of [1, 2, 3, 4, 5, 6, 7, 8, 9]) {
+  it('format 10 → 11 (Phase 9): settlements new to the world are added as in 1000', () => {
+    const raw = fixture(10) as {
+      state: { settlements: Record<string, unknown>; factions: Record<string, unknown> };
+    };
+    const { cc, dd, ...rest } = raw.state.settlements;
+    void cc;
+    void dd;
+    const { beta, ...otherFactions } = raw.state.factions;
+    void beta;
+    // A save from before cc and dd existed, in which beta (dd's realm of 1000) is gone.
+    const older = { ...raw, state: { ...raw.state, settlements: rest, factions: otherFactions } };
+    (older as unknown as { stateHash: string }).stateHash = hashState(older.state as never);
+    const r = readSave(older, ctx);
+    expect(r.ok).toBe(true);
+    if (!r.ok) return;
+    expect(Object.keys(r.save.state.settlements).sort()).toEqual(['aa', 'bb', 'cc', 'dd']);
+    expect(r.save.state.settlements['cc']!.owner).toBe('independent');
+    // dd's realm is not in the game: it starts independent under its own name.
+    expect(r.save.state.settlements['dd']!.owner).toBe('independent');
+    expect(r.save.state.settlements['dd']!.garrison.length).toBeGreaterThan(0);
+  });
+
+  for (const version of [1, 2, 3, 4, 5, 6, 7, 8, 9, 10]) {
     it(`upgrades the format ${version} fixture save to an observer game that keeps its calendar and plays on`, () => {
       const raw = fixture(version);
       const r = readSave(raw, ctx);

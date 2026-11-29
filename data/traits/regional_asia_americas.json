@@ -1,0 +1,1553 @@
+[
+  {
+    "id": "north_indian_clan_honour",
+    "category": "military",
+    "levels": [
+      {
+        "level": 1,
+        "label": "Bound by Clan Honour",
+        "effects": {
+          "command": 1
+        }
+      },
+      {
+        "level": 2,
+        "label": "Pride of the Clan",
+        "effects": {
+          "command": 1,
+          "morale": 1,
+          "renown": 1
+        }
+      }
+    ],
+    "opposes": [],
+    "triggers": [
+      {
+        "when": "battle",
+        "if": "battle.won == 1 && battle.cavalryPct >= 30",
+        "chanceBp": 1500,
+        "gain": 1
+      }
+    ],
+    "cultures": ["north_indian"],
+    "description": "locale:trait.north_indian_clan_honour.desc",
+    "provenance": {
+      "status": "invented",
+      "sourceIds": [],
+      "note": "original trait written for this game (Phase 9 regional culture); flavour drawn from model knowledge of the culture — needs verification"
+    }
+  },
+  {
+    "id": "north_indian_agrahara_donor",
+    "category": "governance",
+    "levels": [
+      {
+        "level": 1,
+        "label": "Granter of Village Lands",
+        "effects": {
+          "administration": 1
+        }
+      },
+      {
+        "level": 2,
+        "label": "Founder of Learned Villages",
+        "effects": {
+          "administration": 1,
+          "governorOrderBp": 200
+        }
+      }
+    ],
+    "opposes": [],
+    "triggers": [
+      {
+        "when": "governor",
+        "if": "governor.order >= 6000",
+        "chanceBp": 800,
+        "gain": 1
+      }
+    ],
+    "cultures": ["north_indian"],
+    "description": "locale:trait.north_indian_agrahara_donor.desc",
+    "provenance": {
+      "status": "invented",
+      "sourceIds": [],
+      "note": "original trait written for this game (Phase 9 regional culture); flavour drawn from model knowledge of the culture — needs verification"
+    }
+  },
+  {
+    "id": "north_indian_sanskrit_patron",
+    "category": "personal",
+    "levels": [
+      {
+        "level": 1,
+        "label": "Patron of Court Poets",
+        "effects": {
+          "influence": 1
+        }
+      },
+      {
+        "level": 2,
+        "label": "Praised in Sanskrit Verse",
+        "effects": {
+          "influence": 1,
+          "renown": 1
+        }
+      }
+    ],
+    "opposes": [],
+    "triggers": [
+      {
+        "when": "yearly",
+        "if": "influence >= 4",
+        "chanceBp": 300,
+        "gain": 1
+      }
+    ],
+    "cultures": ["north_indian"],
+    "description": "locale:trait.north_indian_sanskrit_patron.desc",
+    "provenance": {
+      "status": "invented",
+      "sourceIds": [],
+      "note": "original trait written for this game (Phase 9 regional culture); flavour drawn from model knowledge of the culture — needs verification"
+    }
+  },
+  {
+    "id": "dravidian_temple_endower",
+    "category": "faith",
+    "levels": [
+      {
+        "level": 1,
+        "label": "Endower of Temples",
+        "effects": {
+          "piety": 1
+        }
+      },
+      {
+        "level": 2,
+        "label": "Raiser of Great Towers",
+        "effects": {
+          "piety": 2,
+          "governorOrderBp": 100
+        }
+      }
+    ],
+    "opposes": [],
+    "triggers": [
+      {
+        "when": "governor",
+        "if": "governor.built >= 1",
+        "chanceBp": 800,
+        "gain": 1
+      }
+    ],
+    "cultures": ["dravidian"],
+    "description": "locale:trait.dravidian_temple_endower.desc",
+    "provenance": {
+      "status": "invented",
+      "sourceIds": [],
+      "note": "original trait written for this game (Phase 9 regional culture); flavour drawn from model knowledge of the culture — needs verification"
+    }
+  },
+  {
+    "id": "dravidian_overseas_commander",
+    "category": "military",
+    "levels": [
+      {
+        "level": 1,
+        "label": "Crosser of the Sea",
+        "effects": {
+          "command": 1
+        }
+      },
+      {
+        "level": 2,
+        "label": "Victor beyond the Sea",
+        "effects": {
+          "command": 1,
+          "morale": 1
+        }
+      }
+    ],
+    "opposes": [],
+    "triggers": [
+      {
+        "when": "battle",
+        "if": "battle.sea == 1 && battle.won == 1",
+        "chanceBp": 2500,
+        "gain": 1
+      }
+    ],
+    "cultures": ["dravidian"],
+    "description": "locale:trait.dravidian_overseas_commander.desc",
+    "provenance": {
+      "status": "invented",
+      "sourceIds": [],
+      "note": "original trait written for this game (Phase 9 regional culture); flavour drawn from model knowledge of the culture — needs verification"
+    }
+  },
+  {
+    "id": "dravidian_assembly_friend",
+    "category": "governance",
+    "levels": [
+      {
+        "level": 1,
+        "label": "Friend of the Village Assemblies",
+        "effects": {
+          "administration": 1
+        }
+      },
+      {
+        "level": 2,
+        "label": "Keeper of Assembly Charters",
+        "effects": {
+          "administration": 1,
+          "governorIncomeBp": 400
+        }
+      }
+    ],
+    "opposes": [],
+    "triggers": [
+      {
+        "when": "governor",
+        "if": "governor.order >= 7000",
+        "chanceBp": 800,
+        "gain": 1
+      }
+    ],
+    "cultures": ["dravidian"],
+    "description": "locale:trait.dravidian_assembly_friend.desc",
+    "provenance": {
+      "status": "invented",
+      "sourceIds": [],
+      "note": "original trait written for this game (Phase 9 regional culture); flavour drawn from model knowledge of the culture — needs verification"
+    }
+  },
+  {
+    "id": "chinese_upright_magistrate",
+    "category": "governance",
+    "levels": [
+      {
+        "level": 1,
+        "label": "Incorruptible Magistrate",
+        "effects": {
+          "administration": 1
+        }
+      },
+      {
+        "level": 2,
+        "label": "Clear as Water",
+        "effects": {
+          "administration": 1,
+          "governorOrderBp": 200
+        }
+      }
+    ],
+    "opposes": [],
+    "triggers": [
+      {
+        "when": "governor",
+        "if": "governor.order >= 7000",
+        "chanceBp": 800,
+        "gain": 1
+      }
+    ],
+    "cultures": ["chinese"],
+    "description": "locale:trait.chinese_upright_magistrate.desc",
+    "provenance": {
+      "status": "invented",
+      "sourceIds": [],
+      "note": "original trait written for this game (Phase 9 regional culture); flavour drawn from model knowledge of the culture — needs verification"
+    }
+  },
+  {
+    "id": "chinese_connoisseur",
+    "category": "personal",
+    "levels": [
+      {
+        "level": 1,
+        "label": "Connoisseur of Tea and Ink",
+        "effects": {
+          "influence": 1
+        }
+      },
+      {
+        "level": 2,
+        "label": "Arbiter of Refinement",
+        "effects": {
+          "influence": 1,
+          "renown": 1
+        }
+      }
+    ],
+    "opposes": [],
+    "triggers": [
+      {
+        "when": "yearly",
+        "if": "age >= 30",
+        "chanceBp": 300,
+        "gain": 1
+      }
+    ],
+    "cultures": ["chinese"],
+    "description": "locale:trait.chinese_connoisseur.desc",
+    "provenance": {
+      "status": "invented",
+      "sourceIds": [],
+      "note": "original trait written for this game (Phase 9 regional culture); flavour drawn from model knowledge of the culture — needs verification"
+    }
+  },
+  {
+    "id": "chinese_frontier_commissioner",
+    "category": "military",
+    "levels": [
+      {
+        "level": 1,
+        "label": "Frontier Commissioner",
+        "effects": {
+          "command": 1
+        }
+      },
+      {
+        "level": 2,
+        "label": "Defender of the Passes",
+        "effects": {
+          "command": 1,
+          "morale": 1
+        }
+      }
+    ],
+    "opposes": [],
+    "triggers": [
+      {
+        "when": "battle",
+        "if": "battle.won == 1 && battle.attacker == 0",
+        "chanceBp": 1500,
+        "gain": 1
+      }
+    ],
+    "cultures": ["chinese"],
+    "description": "locale:trait.chinese_frontier_commissioner.desc",
+    "provenance": {
+      "status": "invented",
+      "sourceIds": [],
+      "note": "original trait written for this game (Phase 9 regional culture); flavour drawn from model knowledge of the culture — needs verification"
+    }
+  },
+  {
+    "id": "japanese_bow_and_horse",
+    "category": "military",
+    "levels": [
+      {
+        "level": 1,
+        "label": "Archer of the Saddle",
+        "effects": {
+          "command": 1
+        }
+      },
+      {
+        "level": 2,
+        "label": "Famed Mounted Archer",
+        "effects": {
+          "command": 1,
+          "morale": 1
+        }
+      }
+    ],
+    "opposes": [],
+    "triggers": [
+      {
+        "when": "battle",
+        "if": "battle.won == 1 && battle.cavalryPct >= 30",
+        "chanceBp": 1500,
+        "gain": 1
+      }
+    ],
+    "cultures": ["japanese"],
+    "description": "locale:trait.japanese_bow_and_horse.desc",
+    "provenance": {
+      "status": "invented",
+      "sourceIds": [],
+      "note": "original trait written for this game (Phase 9 regional culture); flavour drawn from model knowledge of the culture — needs verification"
+    }
+  },
+  {
+    "id": "japanese_waka_poet",
+    "category": "personal",
+    "levels": [
+      {
+        "level": 1,
+        "label": "Composer of Waka",
+        "effects": {
+          "influence": 1
+        }
+      },
+      {
+        "level": 2,
+        "label": "Poet of the Anthologies",
+        "effects": {
+          "influence": 1,
+          "renown": 1
+        }
+      }
+    ],
+    "opposes": [],
+    "triggers": [
+      {
+        "when": "yearly",
+        "if": "influence >= 4",
+        "chanceBp": 300,
+        "gain": 1
+      }
+    ],
+    "cultures": ["japanese"],
+    "description": "locale:trait.japanese_waka_poet.desc",
+    "provenance": {
+      "status": "invented",
+      "sourceIds": [],
+      "note": "original trait written for this game (Phase 9 regional culture); flavour drawn from model knowledge of the culture — needs verification"
+    }
+  },
+  {
+    "id": "japanese_sutra_sponsor",
+    "category": "faith",
+    "levels": [
+      {
+        "level": 1,
+        "label": "Patron of the Mountain Temples",
+        "effects": {
+          "piety": 1
+        }
+      },
+      {
+        "level": 2,
+        "label": "Sponsor of Sutra Copying",
+        "effects": {
+          "piety": 2
+        }
+      }
+    ],
+    "opposes": [],
+    "triggers": [
+      {
+        "when": "yearly",
+        "if": "piety >= 5",
+        "chanceBp": 500,
+        "gain": 1
+      }
+    ],
+    "cultures": ["japanese"],
+    "description": "locale:trait.japanese_sutra_sponsor.desc",
+    "provenance": {
+      "status": "invented",
+      "sourceIds": [],
+      "note": "original trait written for this game (Phase 9 regional culture); flavour drawn from model knowledge of the culture — needs verification"
+    }
+  },
+  {
+    "id": "korean_gwageo_graduate",
+    "category": "governance",
+    "levels": [
+      {
+        "level": 1,
+        "label": "Graduate of the State Examination",
+        "effects": {
+          "administration": 1
+        }
+      },
+      {
+        "level": 2,
+        "label": "Minister of the Royal Secretariat",
+        "effects": {
+          "administration": 1,
+          "governorIncomeBp": 300
+        }
+      }
+    ],
+    "opposes": [],
+    "triggers": [
+      {
+        "when": "governor",
+        "if": "governor.order >= 6000",
+        "chanceBp": 800,
+        "gain": 1
+      }
+    ],
+    "cultures": ["korean"],
+    "description": "locale:trait.korean_gwageo_graduate.desc",
+    "provenance": {
+      "status": "invented",
+      "sourceIds": [],
+      "note": "original trait written for this game (Phase 9 regional culture); flavour drawn from model knowledge of the culture — needs verification"
+    }
+  },
+  {
+    "id": "korean_mountain_fortress",
+    "category": "military",
+    "levels": [
+      {
+        "level": 1,
+        "label": "Holder of Mountain Fortresses",
+        "effects": {
+          "command": 1
+        }
+      },
+      {
+        "level": 2,
+        "label": "Unyielding Defender",
+        "effects": {
+          "command": 1,
+          "morale": 1
+        }
+      }
+    ],
+    "opposes": [],
+    "triggers": [
+      {
+        "when": "battle",
+        "if": "battle.won == 1 && battle.siege == 1",
+        "chanceBp": 1500,
+        "gain": 1
+      }
+    ],
+    "cultures": ["korean"],
+    "description": "locale:trait.korean_mountain_fortress.desc",
+    "provenance": {
+      "status": "invented",
+      "sourceIds": [],
+      "note": "original trait written for this game (Phase 9 regional culture); flavour drawn from model knowledge of the culture — needs verification"
+    }
+  },
+  {
+    "id": "korean_sutra_blocks",
+    "category": "faith",
+    "levels": [
+      {
+        "level": 1,
+        "label": "Patron of the Sutra Blocks",
+        "effects": {
+          "piety": 1
+        }
+      },
+      {
+        "level": 2,
+        "label": "Guardian of the Dharma",
+        "effects": {
+          "piety": 2,
+          "governorOrderBp": 100
+        }
+      }
+    ],
+    "opposes": [],
+    "triggers": [
+      {
+        "when": "yearly",
+        "if": "piety >= 5",
+        "chanceBp": 500,
+        "gain": 1
+      }
+    ],
+    "cultures": ["korean"],
+    "description": "locale:trait.korean_sutra_blocks.desc",
+    "provenance": {
+      "status": "invented",
+      "sourceIds": [],
+      "note": "original trait written for this game (Phase 9 regional culture); flavour drawn from model knowledge of the culture — needs verification"
+    }
+  },
+  {
+    "id": "tibetan_lineage_patron",
+    "category": "faith",
+    "levels": [
+      {
+        "level": 1,
+        "label": "Patron of a Teaching Lineage",
+        "effects": {
+          "piety": 1
+        }
+      },
+      {
+        "level": 2,
+        "label": "Donor of Monasteries",
+        "effects": {
+          "piety": 1,
+          "influence": 1
+        }
+      }
+    ],
+    "opposes": [],
+    "triggers": [
+      {
+        "when": "yearly",
+        "if": "ruler == 1 && piety >= 4",
+        "chanceBp": 500,
+        "gain": 1
+      }
+    ],
+    "cultures": ["tibetan"],
+    "description": "locale:trait.tibetan_lineage_patron.desc",
+    "provenance": {
+      "status": "invented",
+      "sourceIds": [],
+      "note": "original trait written for this game (Phase 9 regional culture); flavour drawn from model knowledge of the culture — needs verification"
+    }
+  },
+  {
+    "id": "tibetan_highland_rider",
+    "category": "military",
+    "levels": [
+      {
+        "level": 1,
+        "label": "Rider of the High Plateau",
+        "effects": {
+          "command": 1
+        }
+      },
+      {
+        "level": 2,
+        "label": "Lord of the Highland Horsemen",
+        "effects": {
+          "command": 1,
+          "morale": 1
+        }
+      }
+    ],
+    "opposes": [],
+    "triggers": [
+      {
+        "when": "battle",
+        "if": "battle.won == 1 && battle.cavalryPct >= 30",
+        "chanceBp": 1500,
+        "gain": 1
+      }
+    ],
+    "cultures": ["tibetan"],
+    "description": "locale:trait.tibetan_highland_rider.desc",
+    "provenance": {
+      "status": "invented",
+      "sourceIds": [],
+      "note": "original trait written for this game (Phase 9 regional culture); flavour drawn from model knowledge of the culture — needs verification"
+    }
+  },
+  {
+    "id": "tibetan_valley_mediator",
+    "category": "personal",
+    "levels": [
+      {
+        "level": 1,
+        "label": "Mediator between Clans",
+        "effects": {
+          "influence": 1
+        }
+      },
+      {
+        "level": 2,
+        "label": "Peacemaker of the Valleys",
+        "effects": {
+          "influence": 2
+        }
+      }
+    ],
+    "opposes": [],
+    "triggers": [
+      {
+        "when": "yearly",
+        "if": "atWar == 0 && influence >= 4",
+        "chanceBp": 400,
+        "gain": 1
+      }
+    ],
+    "cultures": ["tibetan"],
+    "description": "locale:trait.tibetan_valley_mediator.desc",
+    "provenance": {
+      "status": "invented",
+      "sourceIds": [],
+      "note": "original trait written for this game (Phase 9 regional culture); flavour drawn from model knowledge of the culture — needs verification"
+    }
+  },
+  {
+    "id": "mainland_sea_temple_mountain_builder",
+    "category": "faith",
+    "levels": [
+      {
+        "level": 1,
+        "label": "Builder of Sanctuaries",
+        "effects": {
+          "piety": 1
+        }
+      },
+      {
+        "level": 2,
+        "label": "Raiser of a Temple Mountain",
+        "effects": {
+          "piety": 1,
+          "renown": 1
+        }
+      }
+    ],
+    "opposes": [],
+    "triggers": [
+      {
+        "when": "governor",
+        "if": "governor.built >= 1",
+        "chanceBp": 800,
+        "gain": 1
+      }
+    ],
+    "cultures": ["mainland_sea"],
+    "description": "locale:trait.mainland_sea_temple_mountain_builder.desc",
+    "provenance": {
+      "status": "invented",
+      "sourceIds": [],
+      "note": "original trait written for this game (Phase 9 regional culture); flavour drawn from model knowledge of the culture — needs verification"
+    }
+  },
+  {
+    "id": "mainland_sea_dhamma_king",
+    "category": "governance",
+    "levels": [
+      {
+        "level": 1,
+        "label": "Righteous King",
+        "effects": {
+          "administration": 1
+        }
+      },
+      {
+        "level": 2,
+        "label": "Upholder of the Dhamma",
+        "effects": {
+          "administration": 1,
+          "governorOrderBp": 200
+        }
+      }
+    ],
+    "opposes": [],
+    "triggers": [
+      {
+        "when": "governor",
+        "if": "governor.faithMatch == 1 && governor.order >= 6000",
+        "chanceBp": 800,
+        "gain": 1
+      }
+    ],
+    "cultures": ["mainland_sea"],
+    "description": "locale:trait.mainland_sea_dhamma_king.desc",
+    "provenance": {
+      "status": "invented",
+      "sourceIds": [],
+      "note": "original trait written for this game (Phase 9 regional culture); flavour drawn from model knowledge of the culture — needs verification"
+    }
+  },
+  {
+    "id": "mainland_sea_elephant_duellist",
+    "category": "military",
+    "levels": [
+      {
+        "level": 1,
+        "label": "Fighter on Elephant-back",
+        "effects": {
+          "command": 1
+        }
+      },
+      {
+        "level": 2,
+        "label": "Victor of the Elephant Duel",
+        "effects": {
+          "command": 1,
+          "renown": 1
+        }
+      }
+    ],
+    "opposes": [],
+    "triggers": [
+      {
+        "when": "battle",
+        "if": "battle.won == 1 && battle.decisive == 1",
+        "chanceBp": 1000,
+        "gain": 1
+      }
+    ],
+    "cultures": ["mainland_sea"],
+    "description": "locale:trait.mainland_sea_elephant_duellist.desc",
+    "provenance": {
+      "status": "invented",
+      "sourceIds": [],
+      "note": "original trait written for this game (Phase 9 regional culture); flavour drawn from model knowledge of the culture — needs verification"
+    }
+  },
+  {
+    "id": "vietic_southern_defender",
+    "category": "military",
+    "levels": [
+      {
+        "level": 1,
+        "label": "Defender of the Southern Realm",
+        "effects": {
+          "command": 1
+        }
+      },
+      {
+        "level": 2,
+        "label": "Breaker of Invasions",
+        "effects": {
+          "command": 1,
+          "morale": 1
+        }
+      }
+    ],
+    "opposes": [],
+    "triggers": [
+      {
+        "when": "battle",
+        "if": "battle.won == 1 && battle.attacker == 0",
+        "chanceBp": 1500,
+        "gain": 1
+      }
+    ],
+    "cultures": ["vietic"],
+    "description": "locale:trait.vietic_southern_defender.desc",
+    "provenance": {
+      "status": "invented",
+      "sourceIds": [],
+      "note": "original trait written for this game (Phase 9 regional culture); flavour drawn from model knowledge of the culture — needs verification"
+    }
+  },
+  {
+    "id": "vietic_dyke_warden",
+    "category": "governance",
+    "levels": [
+      {
+        "level": 1,
+        "label": "Warden of the Dykes",
+        "effects": {
+          "administration": 1
+        }
+      },
+      {
+        "level": 2,
+        "label": "Tamer of the Red River",
+        "effects": {
+          "administration": 1,
+          "governorIncomeBp": 400
+        }
+      }
+    ],
+    "opposes": [],
+    "triggers": [
+      {
+        "when": "governor",
+        "if": "governor.built >= 1",
+        "chanceBp": 800,
+        "gain": 1
+      }
+    ],
+    "cultures": ["vietic"],
+    "description": "locale:trait.vietic_dyke_warden.desc",
+    "provenance": {
+      "status": "invented",
+      "sourceIds": [],
+      "note": "original trait written for this game (Phase 9 regional culture); flavour drawn from model knowledge of the culture — needs verification"
+    }
+  },
+  {
+    "id": "vietic_literatus",
+    "category": "personal",
+    "levels": [
+      {
+        "level": 1,
+        "label": "Writer in Classical Script",
+        "effects": {
+          "influence": 1
+        }
+      },
+      {
+        "level": 2,
+        "label": "Author of Proclamations",
+        "effects": {
+          "influence": 1,
+          "renown": 1
+        }
+      }
+    ],
+    "opposes": [],
+    "triggers": [
+      {
+        "when": "yearly",
+        "if": "influence >= 4",
+        "chanceBp": 300,
+        "gain": 1
+      }
+    ],
+    "cultures": ["vietic"],
+    "description": "locale:trait.vietic_literatus.desc",
+    "provenance": {
+      "status": "invented",
+      "sourceIds": [],
+      "note": "original trait written for this game (Phase 9 regional culture); flavour drawn from model knowledge of the culture — needs verification"
+    }
+  },
+  {
+    "id": "malay_javanese_harbour_lord",
+    "category": "governance",
+    "levels": [
+      {
+        "level": 1,
+        "label": "Keeper of the Harbour",
+        "effects": {
+          "administration": 1
+        }
+      },
+      {
+        "level": 2,
+        "label": "Lord of the Emporium",
+        "effects": {
+          "administration": 1,
+          "governorIncomeBp": 500
+        }
+      }
+    ],
+    "opposes": [],
+    "triggers": [
+      {
+        "when": "governor",
+        "if": "governor.order >= 6000",
+        "chanceBp": 800,
+        "gain": 1
+      }
+    ],
+    "cultures": ["malay_javanese"],
+    "description": "locale:trait.malay_javanese_harbour_lord.desc",
+    "provenance": {
+      "status": "invented",
+      "sourceIds": [],
+      "note": "original trait written for this game (Phase 9 regional culture); flavour drawn from model knowledge of the culture — needs verification"
+    }
+  },
+  {
+    "id": "malay_javanese_kakawin_patron",
+    "category": "personal",
+    "levels": [
+      {
+        "level": 1,
+        "label": "Patron of Court Poets",
+        "effects": {
+          "influence": 1
+        }
+      },
+      {
+        "level": 2,
+        "label": "Hero of the Court Poems",
+        "effects": {
+          "influence": 1,
+          "renown": 1
+        }
+      }
+    ],
+    "opposes": [],
+    "triggers": [
+      {
+        "when": "yearly",
+        "if": "influence >= 4",
+        "chanceBp": 300,
+        "gain": 1
+      }
+    ],
+    "cultures": ["malay_javanese"],
+    "description": "locale:trait.malay_javanese_kakawin_patron.desc",
+    "provenance": {
+      "status": "invented",
+      "sourceIds": [],
+      "note": "original trait written for this game (Phase 9 regional culture); flavour drawn from model knowledge of the culture — needs verification"
+    }
+  },
+  {
+    "id": "malay_javanese_oath_bound",
+    "category": "military",
+    "levels": [
+      {
+        "level": 1,
+        "label": "Bound by Oath to the King",
+        "effects": {
+          "command": 1
+        }
+      },
+      {
+        "level": 2,
+        "label": "Keeper of a Great Oath",
+        "effects": {
+          "command": 1,
+          "morale": 1
+        }
+      }
+    ],
+    "opposes": [],
+    "triggers": [
+      {
+        "when": "battle",
+        "if": "battle.won == 1",
+        "chanceBp": 1500,
+        "gain": 1
+      }
+    ],
+    "cultures": ["malay_javanese"],
+    "description": "locale:trait.malay_javanese_oath_bound.desc",
+    "provenance": {
+      "status": "invented",
+      "sourceIds": [],
+      "note": "original trait written for this game (Phase 9 regional culture); flavour drawn from model knowledge of the culture — needs verification"
+    }
+  },
+  {
+    "id": "maya_nacom",
+    "category": "military",
+    "levels": [
+      {
+        "level": 1,
+        "label": "War Captain",
+        "effects": {
+          "command": 1
+        }
+      },
+      {
+        "level": 2,
+        "label": "Elected War Leader",
+        "effects": {
+          "command": 1,
+          "morale": 1
+        }
+      }
+    ],
+    "opposes": [],
+    "triggers": [
+      {
+        "when": "battle",
+        "if": "battle.won == 1 && battle.attacker == 1",
+        "chanceBp": 1500,
+        "gain": 1
+      }
+    ],
+    "cultures": ["maya"],
+    "description": "locale:trait.maya_nacom.desc",
+    "provenance": {
+      "status": "invented",
+      "sourceIds": [],
+      "note": "original trait written for this game (Phase 9 regional culture); flavour drawn from model knowledge of the culture — needs verification"
+    }
+  },
+  {
+    "id": "maya_league_councillor",
+    "category": "governance",
+    "levels": [
+      {
+        "level": 1,
+        "label": "Member of the Joint Council",
+        "effects": {
+          "influence": 1
+        }
+      },
+      {
+        "level": 2,
+        "label": "Arbiter among the Lords",
+        "effects": {
+          "influence": 1,
+          "administration": 1
+        }
+      }
+    ],
+    "opposes": [],
+    "triggers": [
+      {
+        "when": "yearly",
+        "if": "ruler == 1 && atWar == 0",
+        "chanceBp": 400,
+        "gain": 1
+      }
+    ],
+    "cultures": ["maya"],
+    "description": "locale:trait.maya_league_councillor.desc",
+    "provenance": {
+      "status": "invented",
+      "sourceIds": [],
+      "note": "original trait written for this game (Phase 9 regional culture); flavour drawn from model knowledge of the culture — needs verification"
+    }
+  },
+  {
+    "id": "maya_codex_reader",
+    "category": "personal",
+    "levels": [
+      {
+        "level": 1,
+        "label": "Learned in the Painted Books",
+        "effects": {
+          "influence": 1
+        }
+      },
+      {
+        "level": 2,
+        "label": "Master of the Codices",
+        "effects": {
+          "influence": 1,
+          "renown": 1
+        }
+      }
+    ],
+    "opposes": [],
+    "triggers": [
+      {
+        "when": "yearly",
+        "if": "age >= 25",
+        "chanceBp": 300,
+        "gain": 1
+      }
+    ],
+    "cultures": ["maya"],
+    "description": "locale:trait.maya_codex_reader.desc",
+    "provenance": {
+      "status": "invented",
+      "sourceIds": [],
+      "note": "original trait written for this game (Phase 9 regional culture); flavour drawn from model knowledge of the culture — needs verification"
+    }
+  },
+  {
+    "id": "central_mexican_flower_war_veteran",
+    "category": "military",
+    "levels": [
+      {
+        "level": 1,
+        "label": "Veteran of Ritual Wars",
+        "effects": {
+          "command": 1
+        }
+      },
+      {
+        "level": 2,
+        "label": "Famed Captor",
+        "effects": {
+          "command": 1,
+          "renown": 1
+        }
+      }
+    ],
+    "opposes": [],
+    "triggers": [
+      {
+        "when": "battle",
+        "if": "battle.won == 1 && battle.decisive == 1",
+        "chanceBp": 1000,
+        "gain": 1
+      }
+    ],
+    "cultures": ["central_mexican"],
+    "description": "locale:trait.central_mexican_flower_war_veteran.desc",
+    "provenance": {
+      "status": "invented",
+      "sourceIds": [],
+      "note": "original trait written for this game (Phase 9 regional culture); flavour drawn from model knowledge of the culture — needs verification"
+    }
+  },
+  {
+    "id": "central_mexican_merchant_patron",
+    "category": "governance",
+    "levels": [
+      {
+        "level": 1,
+        "label": "Friend of the Long-Distance Merchants",
+        "effects": {
+          "administration": 1
+        }
+      },
+      {
+        "level": 2,
+        "label": "Patron of the Merchant Guilds",
+        "effects": {
+          "administration": 1,
+          "governorIncomeBp": 400
+        }
+      }
+    ],
+    "opposes": [],
+    "triggers": [
+      {
+        "when": "governor",
+        "if": "governor.built >= 1",
+        "chanceBp": 800,
+        "gain": 1
+      }
+    ],
+    "cultures": ["central_mexican"],
+    "description": "locale:trait.central_mexican_merchant_patron.desc",
+    "provenance": {
+      "status": "invented",
+      "sourceIds": [],
+      "note": "original trait written for this game (Phase 9 regional culture); flavour drawn from model knowledge of the culture — needs verification"
+    }
+  },
+  {
+    "id": "central_mexican_speaker_of_fine_words",
+    "category": "personal",
+    "levels": [
+      {
+        "level": 1,
+        "label": "Speaker of Fine Words",
+        "effects": {
+          "influence": 1
+        }
+      },
+      {
+        "level": 2,
+        "label": "Wise in Flower and Song",
+        "effects": {
+          "influence": 1,
+          "renown": 1
+        }
+      }
+    ],
+    "opposes": [],
+    "triggers": [
+      {
+        "when": "yearly",
+        "if": "influence >= 4",
+        "chanceBp": 300,
+        "gain": 1
+      }
+    ],
+    "cultures": ["central_mexican"],
+    "description": "locale:trait.central_mexican_speaker_of_fine_words.desc",
+    "provenance": {
+      "status": "invented",
+      "sourceIds": [],
+      "note": "original trait written for this game (Phase 9 regional culture); flavour drawn from model knowledge of the culture — needs verification"
+    }
+  },
+  {
+    "id": "north_american_council_speaker",
+    "category": "governance",
+    "levels": [
+      {
+        "level": 1,
+        "label": "Speaker at Council",
+        "effects": {
+          "influence": 1
+        }
+      },
+      {
+        "level": 2,
+        "label": "Keeper of the Peace",
+        "effects": {
+          "influence": 1,
+          "administration": 1
+        }
+      }
+    ],
+    "opposes": [],
+    "triggers": [
+      {
+        "when": "yearly",
+        "if": "ruler == 1 && atWar == 0",
+        "chanceBp": 400,
+        "gain": 1
+      }
+    ],
+    "cultures": ["north_american"],
+    "description": "locale:trait.north_american_council_speaker.desc",
+    "provenance": {
+      "status": "invented",
+      "sourceIds": [],
+      "note": "original trait written for this game (Phase 9 regional culture); flavour drawn from model knowledge of the culture — needs verification"
+    }
+  },
+  {
+    "id": "north_american_sun_watcher",
+    "category": "faith",
+    "levels": [
+      {
+        "level": 1,
+        "label": "Watcher of the Sun Posts",
+        "effects": {
+          "piety": 1
+        }
+      },
+      {
+        "level": 2,
+        "label": "Keeper of the Solar Calendar",
+        "effects": {
+          "piety": 2
+        }
+      }
+    ],
+    "opposes": [],
+    "triggers": [
+      {
+        "when": "yearly",
+        "if": "piety >= 5",
+        "chanceBp": 500,
+        "gain": 1
+      }
+    ],
+    "cultures": ["north_american"],
+    "description": "locale:trait.north_american_sun_watcher.desc",
+    "provenance": {
+      "status": "invented",
+      "sourceIds": [],
+      "note": "original trait written for this game (Phase 9 regional culture); flavour drawn from model knowledge of the culture — needs verification"
+    }
+  },
+  {
+    "id": "north_american_distant_trails",
+    "category": "personal",
+    "levels": [
+      {
+        "level": 1,
+        "label": "Traveller on Distant Trails",
+        "effects": {
+          "renown": 1
+        }
+      },
+      {
+        "level": 2,
+        "label": "Bringer of Shell and Copper",
+        "effects": {
+          "renown": 1,
+          "influence": 1
+        }
+      }
+    ],
+    "opposes": [],
+    "triggers": [
+      {
+        "when": "yearly",
+        "if": "age >= 25",
+        "chanceBp": 300,
+        "gain": 1
+      }
+    ],
+    "cultures": ["north_american"],
+    "description": "locale:trait.north_american_distant_trails.desc",
+    "provenance": {
+      "status": "invented",
+      "sourceIds": [],
+      "note": "original trait written for this game (Phase 9 regional culture); flavour drawn from model knowledge of the culture — needs verification"
+    }
+  },
+  {
+    "id": "caribbean_amazonian_areito_singer",
+    "category": "personal",
+    "levels": [
+      {
+        "level": 1,
+        "label": "Singer of the Areíto",
+        "effects": {
+          "influence": 1
+        }
+      },
+      {
+        "level": 2,
+        "label": "Keeper of the Ancestral Songs",
+        "effects": {
+          "influence": 1,
+          "renown": 1
+        }
+      }
+    ],
+    "opposes": [],
+    "triggers": [
+      {
+        "when": "yearly",
+        "if": "influence >= 4",
+        "chanceBp": 300,
+        "gain": 1
+      }
+    ],
+    "cultures": ["caribbean_amazonian"],
+    "description": "locale:trait.caribbean_amazonian_areito_singer.desc",
+    "provenance": {
+      "status": "invented",
+      "sourceIds": [],
+      "note": "original trait written for this game (Phase 9 regional culture); flavour drawn from model knowledge of the culture — needs verification"
+    }
+  },
+  {
+    "id": "caribbean_amazonian_zemi_keeper",
+    "category": "faith",
+    "levels": [
+      {
+        "level": 1,
+        "label": "Keeper of the Zemís",
+        "effects": {
+          "piety": 1
+        }
+      },
+      {
+        "level": 2,
+        "label": "Speaker with the Ancestors",
+        "effects": {
+          "piety": 2
+        }
+      }
+    ],
+    "opposes": [],
+    "triggers": [
+      {
+        "when": "yearly",
+        "if": "piety >= 5",
+        "chanceBp": 500,
+        "gain": 1
+      }
+    ],
+    "cultures": ["caribbean_amazonian"],
+    "description": "locale:trait.caribbean_amazonian_zemi_keeper.desc",
+    "provenance": {
+      "status": "invented",
+      "sourceIds": [],
+      "note": "original trait written for this game (Phase 9 regional culture); flavour drawn from model knowledge of the culture — needs verification"
+    }
+  },
+  {
+    "id": "caribbean_amazonian_canoe_captain",
+    "category": "military",
+    "levels": [
+      {
+        "level": 1,
+        "label": "Canoe Captain",
+        "effects": {
+          "command": 1
+        }
+      },
+      {
+        "level": 2,
+        "label": "Master of the Island Passages",
+        "effects": {
+          "command": 1,
+          "morale": 1
+        }
+      }
+    ],
+    "opposes": [],
+    "triggers": [
+      {
+        "when": "battle",
+        "if": "battle.sea == 1 && battle.won == 1",
+        "chanceBp": 2500,
+        "gain": 1
+      }
+    ],
+    "cultures": ["caribbean_amazonian"],
+    "description": "locale:trait.caribbean_amazonian_canoe_captain.desc",
+    "provenance": {
+      "status": "invented",
+      "sourceIds": [],
+      "note": "original trait written for this game (Phase 9 regional culture); flavour drawn from model knowledge of the culture — needs verification"
+    }
+  },
+  {
+    "id": "polynesian_great_mana",
+    "category": "personal",
+    "levels": [
+      {
+        "level": 1,
+        "label": "Possessed of Mana",
+        "effects": {
+          "renown": 1
+        }
+      },
+      {
+        "level": 2,
+        "label": "Great in Mana",
+        "effects": {
+          "renown": 1,
+          "influence": 1
+        }
+      }
+    ],
+    "opposes": [],
+    "triggers": [
+      {
+        "when": "yearly",
+        "if": "ruler == 1",
+        "chanceBp": 400,
+        "gain": 1
+      }
+    ],
+    "cultures": ["polynesian"],
+    "description": "locale:trait.polynesian_great_mana.desc",
+    "provenance": {
+      "status": "invented",
+      "sourceIds": [],
+      "note": "original trait written for this game (Phase 9 regional culture); flavour drawn from model knowledge of the culture — needs verification"
+    }
+  },
+  {
+    "id": "polynesian_genealogist",
+    "category": "governance",
+    "levels": [
+      {
+        "level": 1,
+        "label": "Reciter of Genealogies",
+        "effects": {
+          "influence": 1
+        }
+      },
+      {
+        "level": 2,
+        "label": "Keeper of the Sacred Lines",
+        "effects": {
+          "influence": 1,
+          "administration": 1
+        }
+      }
+    ],
+    "opposes": [],
+    "triggers": [
+      {
+        "when": "yearly",
+        "if": "age >= 30",
+        "chanceBp": 300,
+        "gain": 1
+      }
+    ],
+    "cultures": ["polynesian"],
+    "description": "locale:trait.polynesian_genealogist.desc",
+    "provenance": {
+      "status": "invented",
+      "sourceIds": [],
+      "note": "original trait written for this game (Phase 9 regional culture); flavour drawn from model knowledge of the culture — needs verification"
+    }
+  },
+  {
+    "id": "polynesian_fleet_chief",
+    "category": "military",
+    "levels": [
+      {
+        "level": 1,
+        "label": "Leader of War Canoes",
+        "effects": {
+          "command": 1
+        }
+      },
+      {
+        "level": 2,
+        "label": "Chief of the Fleet",
+        "effects": {
+          "command": 1,
+          "morale": 1
+        }
+      }
+    ],
+    "opposes": [],
+    "triggers": [
+      {
+        "when": "battle",
+        "if": "battle.sea == 1 && battle.won == 1",
+        "chanceBp": 2500,
+        "gain": 1
+      }
+    ],
+    "cultures": ["polynesian"],
+    "description": "locale:trait.polynesian_fleet_chief.desc",
+    "provenance": {
+      "status": "invented",
+      "sourceIds": [],
+      "note": "original trait written for this game (Phase 9 regional culture); flavour drawn from model knowledge of the culture — needs verification"
+    }
+  }
+]

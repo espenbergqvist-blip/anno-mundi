@@ -590,6 +590,16 @@
       "row": 84,
       "landForced": false
     },
+    "aarhus": {
+      "col": 760,
+      "row": 63,
+      "landForced": false
+    },
+    "abakan": {
+      "col": 1085,
+      "row": 73,
+      "landForced": false
+    },
     "abalessa": {
       "col": 739,
       "row": 196,
@@ -600,19 +610,129 @@
       "row": 75,
       "landForced": false
     },
+    "abhaneri": {
+      "col": 1026,
+      "row": 179,
+      "landForced": false
+    },
+    "abwab": {
+      "col": 855,
+      "row": 218,
+      "landForced": false
+    },
+    "achalapura": {
+      "col": 1030,
+      "row": 202,
+      "landForced": false
+    },
+    "acre": {
+      "col": 860,
+      "row": 156,
+      "landForced": false
+    },
+    "acutuba": {
+      "col": 478,
+      "row": 300,
+      "landForced": false
+    },
+    "adana": {
+      "col": 861,
+      "row": 140,
+      "landForced": false
+    },
     "aden": {
       "col": 900,
       "row": 236,
       "landForced": true
+    },
+    "adrianople": {
+      "col": 826,
+      "row": 121,
+      "landForced": false
+    },
+    "aghata": {
+      "col": 1014,
+      "row": 189,
+      "landForced": false
     },
     "aghmat": {
       "col": 688,
       "row": 162,
       "landForced": false
     },
+    "agrigento": {
+      "col": 774,
+      "row": 138,
+      "landForced": false
+    },
+    "ahichchhatra": {
+      "col": 1036,
+      "row": 174,
+      "landForced": false
+    },
+    "ahvaz": {
+      "col": 914,
+      "row": 162,
+      "landForced": false
+    },
+    "aiaru": {
+      "col": 1156,
+      "row": 235,
+      "landForced": false
+    },
+    "aichau": {
+      "col": 1143,
+      "row": 208,
+      "landForced": false
+    },
+    "ailech": {
+      "col": 690,
+      "row": 68,
+      "landForced": false
+    },
     "aisinaipi": {
       "col": 273,
       "row": 91,
+      "landForced": false
+    },
+    "ajdabiya": {
+      "col": 800,
+      "row": 164,
+      "landForced": false
+    },
+    "ajodhan": {
+      "col": 1013,
+      "row": 166,
+      "landForced": false
+    },
+    "akhlat": {
+      "col": 890,
+      "row": 132,
+      "landForced": false
+    },
+    "akhmim": {
+      "col": 847,
+      "row": 181,
+      "landForced": false
+    },
+    "akhsikath": {
+      "col": 1005,
+      "row": 124,
+      "landForced": false
+    },
+    "aki": {
+      "col": 1250,
+      "row": 150,
+      "landForced": false
+    },
+    "akita": {
+      "col": 1280,
+      "row": 129,
+      "landForced": false
+    },
+    "aksu": {
+      "col": 1041,
+      "row": 123,
       "landForced": false
     },
     "aksum": {
@@ -625,6 +745,16 @@
       "row": 186,
       "landForced": false
     },
+    "alampur": {
+      "col": 1032,
+      "row": 224,
+      "landForced": false
+    },
+    "albi": {
+      "col": 728,
+      "row": 112,
+      "landForced": false
+    },
     "aleppo": {
       "col": 868,
       "row": 143,
@@ -635,9 +765,84 @@
       "row": 163,
       "landForced": false
     },
+    "algeciras": {
+      "col": 698,
+      "row": 143,
+      "landForced": false
+    },
+    "algiers": {
+      "col": 732,
+      "row": 141,
+      "landForced": false
+    },
+    "algoa": {
+      "col": 822,
+      "row": 423,
+      "landForced": false
+    },
+    "almeria": {
+      "col": 710,
+      "row": 140,
+      "landForced": false
+    },
+    "alrekstad": {
+      "col": 741,
+      "row": 46,
+      "landForced": false
+    },
+    "amami": {
+      "col": 1237,
+      "row": 174,
+      "landForced": false
+    },
+    "amaravati": {
+      "col": 1041,
+      "row": 221,
+      "landForced": false
+    },
+    "amarkantak": {
+      "col": 1047,
+      "row": 197,
+      "landForced": false
+    },
+    "amaseia": {
+      "col": 863,
+      "row": 125,
+      "landForced": false
+    },
+    "ambon": {
+      "col": 1232,
+      "row": 302,
+      "landForced": false
+    },
     "amid": {
       "col": 880,
       "row": 136,
+      "landForced": false
+    },
+    "amiens": {
+      "col": 729,
+      "row": 88,
+      "landForced": false
+    },
+    "amisos": {
+      "col": 865,
+      "row": 123,
+      "landForced": false
+    },
+    "amol": {
+      "col": 929,
+      "row": 142,
+      "landForced": false
+    },
+    "amul_oxus": {
+      "col": 974,
+      "row": 132,
+      "landForced": false
+    },
+    "amuntai": {
+      "col": 1181,
+      "row": 297,
       "landForced": false
     },
     "anadyr": {
@@ -653,6 +858,56 @@
     "anakena": {
       "col": 282,
       "row": 396,
+      "landForced": false
+    },
+    "anar": {
+      "col": 828,
+      "row": 12,
+      "landForced": false
+    },
+    "anbar": {
+      "col": 983,
+      "row": 143,
+      "landForced": false
+    },
+    "anbar_iraq": {
+      "col": 894,
+      "row": 154,
+      "landForced": false
+    },
+    "anbuk": {
+      "col": 1222,
+      "row": 129,
+      "landForced": false
+    },
+    "ancona": {
+      "col": 773,
+      "row": 113,
+      "landForced": false
+    },
+    "ancyra": {
+      "col": 851,
+      "row": 128,
+      "landForced": false
+    },
+    "andarab": {
+      "col": 997,
+      "row": 145,
+      "landForced": false
+    },
+    "andong": {
+      "col": 1234,
+      "row": 141,
+      "landForced": false
+    },
+    "angers": {
+      "col": 717,
+      "row": 98,
+      "landForced": false
+    },
+    "anhua": {
+      "col": 1151,
+      "row": 144,
       "landForced": false
     },
     "ani": {
@@ -675,9 +930,99 @@
       "row": 63,
       "landForced": false
     },
+    "aquileia": {
+      "col": 773,
+      "row": 104,
+      "landForced": false
+    },
+    "arbil": {
+      "col": 896,
+      "row": 143,
+      "landForced": false
+    },
+    "ardabil": {
+      "col": 913,
+      "row": 135,
+      "landForced": false
+    },
+    "arish": {
+      "col": 855,
+      "row": 163,
+      "landForced": false
+    },
+    "arkona": {
+      "col": 773,
+      "row": 69,
+      "landForced": false
+    },
+    "arles": {
+      "col": 738,
+      "row": 113,
+      "landForced": false
+    },
+    "armabil": {
+      "col": 985,
+      "row": 183,
+      "landForced": false
+    },
+    "armagh": {
+      "col": 693,
+      "row": 70,
+      "landForced": false
+    },
+    "aror": {
+      "col": 995,
+      "row": 177,
+      "landForced": false
+    },
+    "arrajan": {
+      "col": 921,
+      "row": 165,
+      "landForced": false
+    },
+    "arras": {
+      "col": 731,
+      "row": 86,
+      "landForced": false
+    },
+    "arthuna": {
+      "col": 1016,
+      "row": 194,
+      "landForced": false
+    },
+    "aru": {
+      "col": 1114,
+      "row": 273,
+      "landForced": false
+    },
+    "ascalon": {
+      "col": 858,
+      "row": 161,
+      "landForced": false
+    },
     "ashihe": {
       "col": 1227,
       "row": 105,
+      "landForced": false
+    },
+    "ashir": {
+      "col": 732,
+      "row": 144,
+      "landForced": false
+    },
+    "ashmunayn": {
+      "col": 843,
+      "row": 176,
+      "landForced": false
+    },
+    "asirgarh": {
+      "col": 1025,
+      "row": 202,
+      "landForced": false
+    },
+    "astarabad": {
+      "col": 937,
+      "row": 140,
       "landForced": false
     },
     "aswan": {
@@ -685,10 +1030,35 @@
       "row": 191,
       "landForced": false
     },
+    "asyut": {
+      "col": 844,
+      "row": 179,
+      "landForced": false
+    },
+    "atacama": {
+      "col": 447,
+      "row": 379,
+      "landForced": false
+    },
     "athens": {
       "col": 814,
       "row": 136,
       "landForced": true
+    },
+    "attaleia": {
+      "col": 842,
+      "row": 140,
+      "landForced": false
+    },
+    "auch": {
+      "col": 722,
+      "row": 113,
+      "landForced": false
+    },
+    "augsburg": {
+      "col": 763,
+      "row": 94,
+      "landForced": false
     },
     "aurukun": {
       "col": 1286,
@@ -700,14 +1070,79 @@
       "row": 75,
       "landForced": false
     },
+    "avranches": {
+      "col": 714,
+      "row": 93,
+      "landForced": false
+    },
+    "awa_shikoku": {
+      "col": 1258,
+      "row": 151,
+      "landForced": false
+    },
+    "awal": {
+      "col": 922,
+      "row": 183,
+      "landForced": false
+    },
     "awdaghust": {
       "col": 678,
       "row": 218,
       "landForced": false
     },
+    "awjila": {
+      "col": 805,
+      "row": 171,
+      "landForced": false
+    },
+    "aydhab": {
+      "col": 865,
+      "row": 198,
+      "landForced": false
+    },
+    "ayla": {
+      "col": 860,
+      "row": 169,
+      "landForced": false
+    },
+    "ayodhya": {
+      "col": 1048,
+      "row": 180,
+      "landForced": false
+    },
+    "azemmour": {
+      "col": 686,
+      "row": 155,
+      "landForced": false
+    },
+    "aztalan": {
+      "col": 364,
+      "row": 115,
+      "landForced": false
+    },
     "bacata": {
       "col": 423,
       "row": 269,
+      "landForced": false
+    },
+    "badajoz": {
+      "col": 692,
+      "row": 132,
+      "landForced": false
+    },
+    "badakhshan": {
+      "col": 1003,
+      "row": 140,
+      "landForced": false
+    },
+    "badami": {
+      "col": 1022,
+      "row": 224,
+      "landForced": false
+    },
+    "badi": {
+      "col": 873,
+      "row": 215,
       "landForced": false
     },
     "bagan": {
@@ -720,9 +1155,34 @@
       "row": 154,
       "landForced": false
     },
+    "bahariya": {
+      "col": 835,
+      "row": 174,
+      "landForced": false
+    },
+    "bahnasa": {
+      "col": 842,
+      "row": 173,
+      "landForced": false
+    },
+    "baima": {
+      "col": 1178,
+      "row": 145,
+      "landForced": false
+    },
+    "baku": {
+      "col": 919,
+      "row": 126,
+      "landForced": false
+    },
     "balasagun": {
       "col": 1021,
       "row": 117,
+      "landForced": false
+    },
+    "baling": {
+      "col": 1172,
+      "row": 170,
       "landForced": false
     },
     "balkh": {
@@ -730,14 +1190,89 @@
       "row": 140,
       "landForced": false
     },
+    "bam": {
+      "col": 953,
+      "row": 171,
+      "landForced": false
+    },
+    "bambuk": {
+      "col": 674,
+      "row": 234,
+      "landForced": false
+    },
+    "bamiyan": {
+      "col": 991,
+      "row": 148,
+      "landForced": false
+    },
     "banavasi": {
       "col": 1020,
       "row": 229,
       "landForced": false
     },
+    "banda": {
+      "col": 1239,
+      "row": 306,
+      "landForced": false
+    },
+    "bandhogarh": {
+      "col": 1044,
+      "row": 193,
+      "landForced": false
+    },
+    "bani": {
+      "col": 417,
+      "row": 204,
+      "landForced": false
+    },
+    "bannu": {
+      "col": 1002,
+      "row": 156,
+      "landForced": false
+    },
+    "bantaeng": {
+      "col": 1199,
+      "row": 310,
+      "landForced": false
+    },
+    "banten": {
+      "col": 1144,
+      "row": 312,
+      "landForced": false
+    },
+    "baozhou": {
+      "col": 1182,
+      "row": 132,
+      "landForced": false
+    },
+    "baphnom": {
+      "col": 1141,
+      "row": 243,
+      "landForced": false
+    },
+    "bar": {
+      "col": 796,
+      "row": 119,
+      "landForced": false
+    },
+    "baran": {
+      "col": 1031,
+      "row": 174,
+      "landForced": false
+    },
+    "barawa": {
+      "col": 896,
+      "row": 282,
+      "landForced": false
+    },
     "barcelona": {
       "col": 728,
       "row": 122,
+      "landForced": false
+    },
+    "barda": {
+      "col": 908,
+      "row": 126,
       "landForced": false
     },
     "bardai": {
@@ -750,9 +1285,24 @@
       "row": 123,
       "landForced": false
     },
+    "barkur": {
+      "col": 1019,
+      "row": 234,
+      "landForced": false
+    },
     "barqa": {
       "col": 803,
       "row": 158,
+      "landForced": false
+    },
+    "barskhan": {
+      "col": 1030,
+      "row": 119,
+      "landForced": false
+    },
+    "barsur": {
+      "col": 1045,
+      "row": 211,
       "landForced": false
     },
     "barus": {
@@ -760,14 +1310,69 @@
       "row": 280,
       "landForced": true
     },
+    "basel": {
+      "col": 750,
+      "row": 97,
+      "landForced": false
+    },
     "basra": {
       "col": 911,
       "row": 166,
       "landForced": false
     },
+    "basra_maghrib": {
+      "col": 696,
+      "row": 149,
+      "landForced": false
+    },
     "batangrande": {
       "col": 401,
       "row": 313,
+      "landForced": false
+    },
+    "bath": {
+      "col": 710,
+      "row": 82,
+      "landForced": false
+    },
+    "battambang": {
+      "col": 1132,
+      "row": 235,
+      "landForced": false
+    },
+    "baud": {
+      "col": 1057,
+      "row": 204,
+      "landForced": false
+    },
+    "bautzen": {
+      "col": 777,
+      "row": 83,
+      "landForced": false
+    },
+    "bawating": {
+      "col": 382,
+      "row": 102,
+      "landForced": false
+    },
+    "bayana": {
+      "col": 1029,
+      "row": 180,
+      "landForced": false
+    },
+    "bayeux": {
+      "col": 717,
+      "row": 90,
+      "landForced": false
+    },
+    "bayhaq": {
+      "col": 950,
+      "row": 143,
+      "landForced": false
+    },
+    "baylaqan": {
+      "col": 909,
+      "row": 128,
       "landForced": false
     },
     "bedulu": {
@@ -780,9 +1385,89 @@
       "row": 255,
       "landForced": false
     },
+    "beirut": {
+      "col": 862,
+      "row": 152,
+      "landForced": false
+    },
+    "beja": {
+      "col": 756,
+      "row": 141,
+      "landForced": false
+    },
+    "belau": {
+      "col": 1258,
+      "row": 258,
+      "landForced": false
+    },
+    "belgorod_dniester": {
+      "col": 841,
+      "row": 103,
+      "landForced": false
+    },
+    "belgrade": {
+      "col": 801,
+      "row": 108,
+      "landForced": false
+    },
+    "beloozero": {
+      "col": 871,
+      "row": 48,
+      "landForced": false
+    },
+    "benevento": {
+      "col": 779,
+      "row": 123,
+      "landForced": false
+    },
+    "bengkulu": {
+      "col": 1129,
+      "row": 303,
+      "landForced": false
+    },
+    "benin_city": {
+      "col": 742,
+      "row": 262,
+      "landForced": false
+    },
+    "berbera": {
+      "col": 900,
+      "row": 246,
+      "landForced": false
+    },
+    "bergota": {
+      "col": 1161,
+      "row": 316,
+      "landForced": false
+    },
+    "berkri": {
+      "col": 895,
+      "row": 131,
+      "landForced": false
+    },
+    "berroia": {
+      "col": 808,
+      "row": 125,
+      "landForced": false
+    },
+    "beruas": {
+      "col": 1123,
+      "row": 270,
+      "landForced": false
+    },
+    "besancon": {
+      "col": 744,
+      "row": 99,
+      "landForced": false
+    },
     "beshbaliq": {
       "col": 1076,
       "row": 111,
+      "landForced": false
+    },
+    "bhadreshvar": {
+      "col": 999,
+      "row": 196,
       "landForced": false
     },
     "bharuch": {
@@ -790,9 +1475,109 @@
       "row": 201,
       "landForced": false
     },
+    "bhatiya": {
+      "col": 1019,
+      "row": 167,
+      "landForced": false
+    },
+    "bhatkal": {
+      "col": 1018,
+      "row": 232,
+      "landForced": false
+    },
+    "bhera": {
+      "col": 1011,
+      "row": 158,
+      "landForced": false
+    },
+    "bhinmal": {
+      "col": 1009,
+      "row": 188,
+      "landForced": false
+    },
+    "bhubaneswar": {
+      "col": 1063,
+      "row": 206,
+      "landForced": false
+    },
+    "bihar": {
+      "col": 807,
+      "row": 99,
+      "landForced": false
+    },
     "bilar": {
       "col": 921,
       "row": 68,
+      "landForced": false
+    },
+    "bima": {
+      "col": 1194,
+      "row": 321,
+      "landForced": false
+    },
+    "binkath": {
+      "col": 996,
+      "row": 122,
+      "landForced": false
+    },
+    "bintan": {
+      "col": 1137,
+      "row": 283,
+      "landForced": false
+    },
+    "biram": {
+      "col": 758,
+      "row": 238,
+      "landForced": false
+    },
+    "birsay": {
+      "col": 707,
+      "row": 51,
+      "landForced": false
+    },
+    "biskra": {
+      "col": 742,
+      "row": 148,
+      "landForced": false
+    },
+    "bitlis": {
+      "col": 888,
+      "row": 134,
+      "landForced": false
+    },
+    "bitola": {
+      "col": 805,
+      "row": 123,
+      "landForced": false
+    },
+    "bizen": {
+      "col": 1255,
+      "row": 149,
+      "landForced": false
+    },
+    "bizerte": {
+      "col": 758,
+      "row": 139,
+      "landForced": false
+    },
+    "bjarkoy": {
+      "col": 785,
+      "row": 12,
+      "landForced": false
+    },
+    "blambangan": {
+      "col": 1177,
+      "row": 320,
+      "landForced": false
+    },
+    "bodhan": {
+      "col": 1031,
+      "row": 213,
+      "landForced": false
+    },
+    "bodhgaya": {
+      "col": 1059,
+      "row": 189,
       "landForced": false
     },
     "bolghar": {
@@ -800,14 +1585,84 @@
       "row": 68,
       "landForced": false
     },
+    "bologna": {
+      "col": 765,
+      "row": 110,
+      "landForced": false
+    },
     "boorloo": {
       "col": 1183,
       "row": 415,
       "landForced": false
     },
+    "bordeaux": {
+      "col": 717,
+      "row": 108,
+      "landForced": false
+    },
+    "bosra": {
+      "col": 865,
+      "row": 157,
+      "landForced": false
+    },
+    "bouar": {
+      "col": 782,
+      "row": 264,
+      "landForced": false
+    },
+    "bourges": {
+      "col": 729,
+      "row": 99,
+      "landForced": false
+    },
+    "bozhou": {
+      "col": 1147,
+      "row": 177,
+      "landForced": false
+    },
+    "braga": {
+      "col": 686,
+      "row": 121,
+      "landForced": false
+    },
+    "brandberg": {
+      "col": 778,
+      "row": 372,
+      "landForced": false
+    },
+    "brandenburg": {
+      "col": 770,
+      "row": 78,
+      "landForced": false
+    },
+    "bratislava": {
+      "col": 788,
+      "row": 95,
+      "landForced": false
+    },
     "brattahlid": {
       "col": 538,
       "row": 43,
+      "landForced": false
+    },
+    "bremen": {
+      "col": 755,
+      "row": 75,
+      "landForced": false
+    },
+    "brescia": {
+      "col": 760,
+      "row": 105,
+      "landForced": false
+    },
+    "brewarrina": {
+      "col": 1307,
+      "row": 407,
+      "landForced": false
+    },
+    "bruges": {
+      "col": 732,
+      "row": 83,
       "landForced": false
     },
     "budj_bim": {
@@ -825,9 +1680,59 @@
       "row": 128,
       "landForced": false
     },
+    "buna": {
+      "col": 751,
+      "row": 140,
+      "landForced": false
+    },
+    "bungo": {
+      "col": 1246,
+      "row": 155,
+      "landForced": false
+    },
+    "bunjikat": {
+      "col": 995,
+      "row": 128,
+      "landForced": false
+    },
+    "bura": {
+      "col": 731,
+      "row": 232,
+      "landForced": false
+    },
+    "bure": {
+      "col": 683,
+      "row": 242,
+      "landForced": false
+    },
+    "burgos": {
+      "col": 705,
+      "row": 118,
+      "landForced": false
+    },
+    "bust": {
+      "col": 977,
+      "row": 161,
+      "landForced": false
+    },
     "butuan": {
       "col": 1222,
       "row": 252,
+      "landForced": false
+    },
+    "caboloan": {
+      "col": 1201,
+      "row": 223,
+      "landForced": false
+    },
+    "caesarea_cappadocia": {
+      "col": 861,
+      "row": 133,
+      "landForced": false
+    },
+    "cagliari": {
+      "col": 756,
+      "row": 130,
       "landForced": false
     },
     "cahokia": {
@@ -835,9 +1740,49 @@
       "row": 133,
       "landForced": false
     },
+    "cahors": {
+      "col": 725,
+      "row": 110,
+      "landForced": false
+    },
     "cairo": {
       "col": 845,
       "row": 167,
+      "landForced": false
+    },
+    "caizhou": {
+      "col": 1177,
+      "row": 156,
+      "landForced": false
+    },
+    "cangzhou": {
+      "col": 1187,
+      "row": 134,
+      "landForced": false
+    },
+    "canterbury": {
+      "col": 724,
+      "row": 82,
+      "landForced": false
+    },
+    "caozhou": {
+      "col": 1181,
+      "row": 147,
+      "landForced": false
+    },
+    "carcassonne": {
+      "col": 729,
+      "row": 115,
+      "landForced": false
+    },
+    "carlisle": {
+      "col": 708,
+      "row": 68,
+      "landForced": false
+    },
+    "casarabe": {
+      "col": 462,
+      "row": 348,
       "landForced": false
     },
     "cashel": {
@@ -845,9 +1790,29 @@
       "row": 77,
       "landForced": false
     },
+    "catanzaro": {
+      "col": 786,
+      "row": 132,
+      "landForced": false
+    },
+    "cebu": {
+      "col": 1215,
+      "row": 246,
+      "landForced": false
+    },
     "celilo": {
       "col": 236,
       "row": 105,
+      "landForced": false
+    },
+    "cempoala": {
+      "col": 334,
+      "row": 210,
+      "landForced": false
+    },
+    "ceuta": {
+      "col": 698,
+      "row": 145,
       "landForced": false
     },
     "chaco": {
@@ -855,15 +1820,65 @@
       "row": 143,
       "landForced": false
     },
+    "chaghaniyan": {
+      "col": 991,
+      "row": 134,
+      "landForced": false
+    },
     "chaiya": {
       "col": 1116,
       "row": 250,
+      "landForced": false
+    },
+    "chamba": {
+      "col": 1024,
+      "row": 157,
+      "landForced": false
+    },
+    "chamdo": {
+      "col": 1108,
+      "row": 163,
+      "landForced": false
+    },
+    "champoton": {
+      "col": 357,
+      "row": 210,
+      "landForced": false
+    },
+    "chancay": {
+      "col": 411,
+      "row": 334,
       "landForced": false
     },
     "chanchan": {
       "col": 403,
       "row": 320,
       "landForced": true
+    },
+    "chanda": {
+      "col": 1037,
+      "row": 208,
+      "landForced": false
+    },
+    "chandax": {
+      "col": 820,
+      "row": 146,
+      "landForced": false
+    },
+    "chanderi": {
+      "col": 1032,
+      "row": 189,
+      "landForced": false
+    },
+    "chandradvipa": {
+      "col": 1081,
+      "row": 197,
+      "landForced": false
+    },
+    "chandravati": {
+      "col": 1011,
+      "row": 190,
+      "landForced": false
     },
     "changan": {
       "col": 1155,
@@ -875,9 +1890,49 @@
       "row": 175,
       "landForced": false
     },
+    "changzhou": {
+      "col": 1199,
+      "row": 160,
+      "landForced": false
+    },
+    "chaozhou": {
+      "col": 1186,
+      "row": 193,
+      "landForced": false
+    },
+    "chartres": {
+      "col": 725,
+      "row": 94,
+      "landForced": false
+    },
+    "chattagrama": {
+      "col": 1087,
+      "row": 198,
+      "landForced": false
+    },
+    "chaul": {
+      "col": 1011,
+      "row": 213,
+      "landForced": false
+    },
     "chengdu": {
       "col": 1136,
       "row": 165,
+      "landForced": false
+    },
+    "chenzhou": {
+      "col": 1179,
+      "row": 153,
+      "landForced": false
+    },
+    "chenzhou_hunan": {
+      "col": 1172,
+      "row": 184,
+      "landForced": false
+    },
+    "cheongju": {
+      "col": 1229,
+      "row": 141,
       "landForced": false
     },
     "cherdyn": {
@@ -885,9 +1940,84 @@
       "row": 46,
       "landForced": false
     },
+    "chernihiv": {
+      "col": 845,
+      "row": 82,
+      "landForced": false
+    },
+    "cherson": {
+      "col": 854,
+      "row": 109,
+      "landForced": false
+    },
+    "chester": {
+      "col": 708,
+      "row": 75,
+      "landForced": false
+    },
+    "chiangrung": {
+      "col": 1123,
+      "row": 200,
+      "landForced": false
+    },
+    "chibuene": {
+      "col": 861,
+      "row": 376,
+      "landForced": false
+    },
     "chichenitza": {
       "col": 365,
       "row": 205,
+      "landForced": false
+    },
+    "chidambaram": {
+      "col": 1038,
+      "row": 242,
+      "landForced": false
+    },
+    "chimney_rock": {
+      "col": 290,
+      "row": 139,
+      "landForced": false
+    },
+    "chincha": {
+      "col": 415,
+      "row": 341,
+      "landForced": false
+    },
+    "chira": {
+      "col": 1043,
+      "row": 139,
+      "landForced": false
+    },
+    "chitradurga": {
+      "col": 1025,
+      "row": 231,
+      "landForced": false
+    },
+    "chittor": {
+      "col": 1018,
+      "row": 188,
+      "landForced": false
+    },
+    "cholula": {
+      "col": 326,
+      "row": 211,
+      "landForced": false
+    },
+    "chucuito": {
+      "col": 440,
+      "row": 351,
+      "landForced": false
+    },
+    "chuncheon": {
+      "col": 1230,
+      "row": 136,
+      "landForced": false
+    },
+    "chungju": {
+      "col": 1231,
+      "row": 140,
       "landForced": false
     },
     "chupat": {
@@ -895,9 +2025,74 @@
       "row": 461,
       "landForced": false
     },
+    "chuzhou": {
+      "col": 1199,
+      "row": 174,
+      "landForced": false
+    },
+    "chuzhou_huai": {
+      "col": 1196,
+      "row": 154,
+      "landForced": false
+    },
+    "cizhou": {
+      "col": 1177,
+      "row": 142,
+      "landForced": false
+    },
+    "clermont": {
+      "col": 732,
+      "row": 104,
+      "landForced": false
+    },
+    "cluny": {
+      "col": 738,
+      "row": 102,
+      "landForced": false
+    },
+    "coba": {
+      "col": 369,
+      "row": 206,
+      "landForced": false
+    },
+    "cochabamba": {
+      "col": 455,
+      "row": 357,
+      "landForced": false
+    },
+    "cochasqui": {
+      "col": 406,
+      "row": 287,
+      "landForced": false
+    },
+    "coimbra": {
+      "col": 686,
+      "row": 127,
+      "landForced": false
+    },
+    "coixtlahuaca": {
+      "col": 330,
+      "row": 217,
+      "landForced": false
+    },
+    "coles_creek": {
+      "col": 354,
+      "row": 162,
+      "landForced": false
+    },
     "cologne": {
       "col": 747,
       "row": 84,
+      "landForced": false
+    },
+    "colui": {
+      "col": 1155,
+      "row": 227,
+      "landForced": false
+    },
+    "constance": {
+      "col": 756,
+      "row": 97,
       "landForced": false
     },
     "constantine": {
@@ -915,9 +2110,39 @@
       "row": 136,
       "landForced": false
     },
+    "corfu": {
+      "col": 799,
+      "row": 129,
+      "landForced": false
+    },
+    "corinth": {
+      "col": 811,
+      "row": 136,
+      "landForced": false
+    },
+    "cork": {
+      "col": 686,
+      "row": 80,
+      "landForced": false
+    },
+    "cozumel": {
+      "col": 372,
+      "row": 206,
+      "landForced": false
+    },
+    "cruachain": {
+      "col": 686,
+      "row": 72,
+      "landForced": false
+    },
     "crystal_river": {
       "col": 389,
       "row": 172,
+      "landForced": false
+    },
+    "csanad": {
+      "col": 802,
+      "row": 103,
       "landForced": false
     },
     "cubanacan": {
@@ -925,9 +2150,59 @@
       "row": 198,
       "landForced": false
     },
+    "cuk_son": {
+      "col": 276,
+      "row": 159,
+      "landForced": false
+    },
+    "culhuacan": {
+      "col": 323,
+      "row": 210,
+      "landForced": false
+    },
+    "dabaka": {
+      "col": 1091,
+      "row": 184,
+      "landForced": false
+    },
+    "dabhol": {
+      "col": 1012,
+      "row": 217,
+      "landForced": false
+    },
+    "daboya": {
+      "col": 714,
+      "row": 249,
+      "landForced": false
+    },
+    "dagon": {
+      "col": 1104,
+      "row": 220,
+      "landForced": false
+    },
+    "dahlak": {
+      "col": 880,
+      "row": 224,
+      "landForced": false
+    },
     "daila": {
       "col": 1143,
       "row": 203,
+      "landForced": false
+    },
+    "daima": {
+      "col": 777,
+      "row": 239,
+      "landForced": false
+    },
+    "daizhou": {
+      "col": 1171,
+      "row": 131,
+      "landForced": false
+    },
+    "dakhla": {
+      "col": 836,
+      "row": 186,
       "landForced": false
     },
     "dali": {
@@ -940,14 +2215,64 @@
       "row": 153,
       "landForced": false
     },
+    "damghan": {
+      "col": 937,
+      "row": 143,
+      "landForced": false
+    },
     "damietta": {
       "col": 847,
       "row": 162,
       "landForced": true
     },
+    "daming": {
+      "col": 1180,
+      "row": 142,
+      "landForced": false
+    },
+    "danzhou": {
+      "col": 1158,
+      "row": 209,
+      "landForced": false
+    },
+    "dara": {
+      "col": 696,
+      "row": 166,
+      "landForced": false
+    },
+    "darbhanga": {
+      "col": 1063,
+      "row": 183,
+      "landForced": false
+    },
+    "darna": {
+      "col": 810,
+      "row": 157,
+      "landForced": false
+    },
+    "dartsedo": {
+      "col": 1127,
+      "row": 167,
+      "landForced": false
+    },
+    "dashapura": {
+      "col": 1020,
+      "row": 191,
+      "landForced": false
+    },
+    "daugmale": {
+      "col": 817,
+      "row": 60,
+      "landForced": false
+    },
     "daura": {
       "col": 753,
       "row": 235,
+      "landForced": false
+    },
+    "dax": {
+      "col": 715,
+      "row": 113,
       "landForced": false
     },
     "dazaifu": {
@@ -960,14 +2285,139 @@
       "row": 189,
       "landForced": false
     },
+    "debre_damo": {
+      "col": 877,
+      "row": 230,
+      "landForced": false
+    },
+    "deganwy": {
+      "col": 704,
+      "row": 75,
+      "landForced": false
+    },
+    "dembeni": {
+      "col": 900,
+      "row": 339,
+      "landForced": false
+    },
+    "dengzhou": {
+      "col": 1203,
+      "row": 137,
+      "landForced": false
+    },
+    "denia": {
+      "col": 719,
+      "row": 132,
+      "landForced": false
+    },
+    "deoghar": {
+      "col": 1066,
+      "row": 190,
+      "landForced": false
+    },
+    "deungju": {
+      "col": 1230,
+      "row": 132,
+      "landForced": false
+    },
+    "devinuwara": {
+      "col": 1042,
+      "row": 263,
+      "landForced": false
+    },
+    "dewa": {
+      "col": 1279,
+      "row": 132,
+      "landForced": false
+    },
     "dhara": {
       "col": 1021,
       "row": 197,
       "landForced": false
     },
+    "dharapuram": {
+      "col": 1030,
+      "row": 245,
+      "landForced": false
+    },
+    "dharmasraya": {
+      "col": 1125,
+      "row": 292,
+      "landForced": false
+    },
+    "dhillika": {
+      "col": 1028,
+      "row": 173,
+      "landForced": false
+    },
+    "dia": {
+      "col": 699,
+      "row": 230,
+      "landForced": false
+    },
+    "diaguita": {
+      "col": 435,
+      "row": 407,
+      "landForced": false
+    },
+    "dialy": {
+      "col": 1146,
+      "row": 218,
+      "landForced": false
+    },
+    "diara": {
+      "col": 681,
+      "row": 227,
+      "landForced": false
+    },
+    "dighavapi": {
+      "col": 1047,
+      "row": 258,
+      "landForced": false
+    },
+    "dijon": {
+      "col": 740,
+      "row": 98,
+      "landForced": false
+    },
+    "dinavar": {
+      "col": 909,
+      "row": 149,
+      "landForced": false
+    },
+    "dinefwr": {
+      "col": 704,
+      "row": 80,
+      "landForced": false
+    },
     "dongjing": {
       "col": 1212,
       "row": 122,
+      "landForced": false
+    },
+    "dongsheng": {
+      "col": 1164,
+      "row": 126,
+      "landForced": false
+    },
+    "dorostolon": {
+      "col": 829,
+      "row": 111,
+      "landForced": false
+    },
+    "dorylaeum": {
+      "col": 842,
+      "row": 128,
+      "landForced": false
+    },
+    "downpatrick": {
+      "col": 697,
+      "row": 70,
+      "landForced": false
+    },
+    "duanzhou": {
+      "col": 1169,
+      "row": 195,
       "landForced": false
     },
     "dublin": {
@@ -980,14 +2430,139 @@
       "row": 127,
       "landForced": false
     },
+    "durham": {
+      "col": 713,
+      "row": 68,
+      "landForced": false
+    },
+    "dvin": {
+      "col": 898,
+      "row": 128,
+      "landForced": false
+    },
+    "dwarka": {
+      "col": 996,
+      "row": 199,
+      "landForced": false
+    },
     "dyrrachium": {
       "col": 797,
       "row": 122,
       "landForced": true
     },
+    "dzibilchaltun": {
+      "col": 361,
+      "row": 203,
+      "landForced": false
+    },
+    "echigo": {
+      "col": 1272,
+      "row": 139,
+      "landForced": false
+    },
+    "echizen": {
+      "col": 1264,
+      "row": 144,
+      "landForced": false
+    },
+    "edessa": {
+      "col": 875,
+      "row": 139,
+      "landForced": false
+    },
+    "edinburgh": {
+      "col": 707,
+      "row": 64,
+      "landForced": false
+    },
+    "efate": {
+      "col": 1393,
+      "row": 358,
+      "landForced": false
+    },
+    "el_cano": {
+      "col": 397,
+      "row": 254,
+      "landForced": false
+    },
+    "elapura": {
+      "col": 1020,
+      "row": 207,
+      "landForced": false
+    },
+    "elne": {
+      "col": 731,
+      "row": 117,
+      "landForced": false
+    },
+    "enderta": {
+      "col": 877,
+      "row": 234,
+      "landForced": false
+    },
+    "enna": {
+      "col": 777,
+      "row": 137,
+      "landForced": false
+    },
+    "ennedi": {
+      "col": 808,
+      "row": 220,
+      "landForced": false
+    },
+    "erfurt": {
+      "col": 764,
+      "row": 84,
+      "landForced": false
+    },
+    "ergune": {
+      "col": 1197,
+      "row": 87,
+      "landForced": false
+    },
+    "erzya": {
+      "col": 900,
+      "row": 71,
+      "landForced": false
+    },
     "esztergom": {
       "col": 794,
       "row": 96,
+      "landForced": false
+    },
+    "etchu": {
+      "col": 1268,
+      "row": 141,
+      "landForced": false
+    },
+    "etowah": {
+      "col": 380,
+      "row": 151,
+      "landForced": false
+    },
+    "exeter": {
+      "col": 705,
+      "row": 85,
+      "landForced": false
+    },
+    "ezhimala": {
+      "col": 1020,
+      "row": 239,
+      "landForced": false
+    },
+    "ezhou": {
+      "col": 1177,
+      "row": 165,
+      "landForced": false
+    },
+    "farah": {
+      "col": 968,
+      "row": 158,
+      "landForced": false
+    },
+    "farama": {
+      "col": 850,
+      "row": 164,
       "landForced": false
     },
     "faras": {
@@ -995,9 +2570,79 @@
       "row": 199,
       "landForced": false
     },
+    "fasa": {
+      "col": 934,
+      "row": 172,
+      "landForced": false
+    },
+    "fatagar": {
+      "col": 879,
+      "row": 252,
+      "landForced": false
+    },
+    "fayd": {
+      "col": 890,
+      "row": 179,
+      "landForced": false
+    },
+    "fayyum": {
+      "col": 843,
+      "row": 170,
+      "landForced": false
+    },
+    "fengxiang": {
+      "col": 1149,
+      "row": 149,
+      "landForced": false
+    },
+    "fengzhou": {
+      "col": 1166,
+      "row": 124,
+      "landForced": false
+    },
+    "ferns": {
+      "col": 694,
+      "row": 77,
+      "landForced": false
+    },
+    "feti": {
+      "col": 782,
+      "row": 338,
+      "landForced": false
+    },
     "fez": {
       "col": 700,
       "row": 151,
+      "landForced": false
+    },
+    "figuig": {
+      "col": 715,
+      "row": 159,
+      "landForced": false
+    },
+    "florence": {
+      "col": 765,
+      "row": 112,
+      "landForced": false
+    },
+    "forres": {
+      "col": 705,
+      "row": 57,
+      "landForced": false
+    },
+    "fort_ancient": {
+      "col": 386,
+      "row": 131,
+      "landForced": false
+    },
+    "fulda": {
+      "col": 758,
+      "row": 85,
+      "landForced": false
+    },
+    "futuna": {
+      "col": 7,
+      "row": 345,
       "landForced": false
     },
     "fuzhou": {
@@ -1005,9 +2650,39 @@
       "row": 183,
       "landForced": false
     },
+    "gabes": {
+      "col": 760,
+      "row": 152,
+      "landForced": false
+    },
+    "gaeta": {
+      "col": 774,
+      "row": 122,
+      "landForced": false
+    },
+    "gafsa": {
+      "col": 755,
+      "row": 150,
+      "landForced": false
+    },
+    "galuh": {
+      "col": 1153,
+      "row": 317,
+      "landForced": false
+    },
+    "gangjin": {
+      "col": 1227,
+      "row": 149,
+      "landForced": false
+    },
     "ganja": {
       "col": 905,
       "row": 125,
+      "landForced": false
+    },
+    "ganjam": {
+      "col": 1059,
+      "row": 210,
       "landForced": false
     },
     "ganzhou": {
@@ -1020,9 +2695,34 @@
       "row": 222,
       "landForced": false
     },
+    "gardiz": {
+      "col": 996,
+      "row": 153,
+      "landForced": false
+    },
+    "gasabo": {
+      "col": 841,
+      "row": 295,
+      "landForced": false
+    },
     "gauda": {
       "col": 1072,
       "row": 188,
+      "landForced": false
+    },
+    "gdansk": {
+      "col": 794,
+      "row": 70,
+      "landForced": false
+    },
+    "geneva": {
+      "col": 744,
+      "row": 103,
+      "landForced": false
+    },
+    "genoa": {
+      "col": 755,
+      "row": 110,
       "landForced": false
     },
     "gespeg": {
@@ -1035,9 +2735,44 @@
       "row": 167,
       "landForced": false
     },
+    "ghat": {
+      "col": 760,
+      "row": 188,
+      "landForced": false
+    },
+    "ghazali": {
+      "col": 848,
+      "row": 214,
+      "landForced": false
+    },
     "ghazni": {
       "col": 993,
       "row": 153,
+      "landForced": false
+    },
+    "ghent": {
+      "col": 734,
+      "row": 83,
+      "landForced": false
+    },
+    "ghiyaru": {
+      "col": 670,
+      "row": 228,
+      "landForced": false
+    },
+    "ghogha": {
+      "col": 1008,
+      "row": 201,
+      "landForced": false
+    },
+    "gilgit": {
+      "col": 1017,
+      "row": 144,
+      "landForced": false
+    },
+    "gimhae": {
+      "col": 1235,
+      "row": 147,
       "landForced": false
     },
     "girona": {
@@ -1045,9 +2780,44 @@
       "row": 120,
       "landForced": false
     },
+    "giske": {
+      "col": 744,
+      "row": 38,
+      "landForced": false
+    },
+    "glogow": {
+      "col": 784,
+      "row": 81,
+      "landForced": false
+    },
+    "gloucester": {
+      "col": 711,
+      "row": 80,
+      "landForced": false
+    },
     "gniezno": {
       "col": 790,
       "row": 77,
+      "landForced": false
+    },
+    "gobir": {
+      "col": 742,
+      "row": 230,
+      "landForced": false
+    },
+    "godhra": {
+      "col": 1014,
+      "row": 196,
+      "landForced": false
+    },
+    "gokanna": {
+      "col": 1044,
+      "row": 253,
+      "landForced": false
+    },
+    "gopakapattana": {
+      "col": 1015,
+      "row": 226,
       "landForced": false
     },
     "gorgan": {
@@ -1055,9 +2825,59 @@
       "row": 139,
       "landForced": false
     },
+    "goroka": {
+      "col": 1301,
+      "row": 312,
+      "landForced": false
+    },
+    "goslar": {
+      "col": 761,
+      "row": 80,
+      "landForced": false
+    },
+    "govan": {
+      "col": 702,
+      "row": 64,
+      "landForced": false
+    },
+    "granada": {
+      "col": 705,
+      "row": 139,
+      "landForced": false
+    },
+    "great_kivas": {
+      "col": 284,
+      "row": 147,
+      "landForced": false
+    },
+    "great_zimbabwe": {
+      "col": 843,
+      "row": 369,
+      "landForced": false
+    },
+    "grenoble": {
+      "col": 742,
+      "row": 107,
+      "landForced": false
+    },
+    "guadalcanal": {
+      "col": 1360,
+      "row": 326,
+      "landForced": false
+    },
+    "guaira": {
+      "col": 499,
+      "row": 388,
+      "landForced": false
+    },
     "guanabara": {
       "col": 547,
       "row": 379,
+      "landForced": false
+    },
+    "guangyuan": {
+      "col": 1145,
+      "row": 197,
       "landForced": false
     },
     "guangzhou": {
@@ -1065,9 +2885,39 @@
       "row": 195,
       "landForced": false
     },
+    "guapondelig": {
+      "col": 404,
+      "row": 299,
+      "landForced": false
+    },
+    "guayabo": {
+      "col": 385,
+      "row": 248,
+      "landForced": false
+    },
+    "guazhou": {
+      "col": 1103,
+      "row": 125,
+      "landForced": false
+    },
+    "guihua": {
+      "col": 1180,
+      "row": 125,
+      "landForced": false
+    },
     "guilin": {
       "col": 1161,
       "row": 186,
+      "landForced": false
+    },
+    "gunbalanya": {
+      "col": 1252,
+      "row": 337,
+      "landForced": false
+    },
+    "guozhou": {
+      "col": 1144,
+      "row": 164,
       "landForced": false
     },
     "gurganj": {
@@ -1075,9 +2925,39 @@
       "row": 118,
       "landForced": false
     },
+    "gwalior": {
+      "col": 1032,
+      "row": 183,
+      "landForced": false
+    },
+    "gyegu": {
+      "col": 1108,
+      "row": 156,
+      "landForced": false
+    },
     "gyeongju": {
       "col": 1236,
       "row": 144,
+      "landForced": false
+    },
+    "gyor": {
+      "col": 790,
+      "row": 97,
+      "landForced": false
+    },
+    "gyulafehervar": {
+      "col": 814,
+      "row": 103,
+      "landForced": false
+    },
+    "haapai": {
+      "col": 22,
+      "row": 367,
+      "landForced": false
+    },
+    "haeju": {
+      "col": 1222,
+      "row": 135,
       "landForced": false
     },
     "hagatna": {
@@ -1085,9 +2965,54 @@
       "row": 234,
       "landForced": true
     },
+    "haida_gwaii": {
+      "col": 191,
+      "row": 75,
+      "landForced": false
+    },
+    "haidong": {
+      "col": 1147,
+      "row": 204,
+      "landForced": false
+    },
+    "hajr_yamama": {
+      "col": 906,
+      "row": 189,
+      "landForced": false
+    },
+    "halha": {
+      "col": 1194,
+      "row": 97,
+      "landForced": false
+    },
+    "halin": {
+      "col": 1103,
+      "row": 198,
+      "landForced": false
+    },
+    "hama": {
+      "col": 867,
+      "row": 147,
+      "landForced": false
+    },
     "hamadan": {
       "col": 914,
       "row": 148,
+      "landForced": false
+    },
+    "hamar": {
+      "col": 764,
+      "row": 44,
+      "landForced": false
+    },
+    "hamasien": {
+      "col": 875,
+      "row": 226,
+      "landForced": false
+    },
+    "hamburg": {
+      "col": 760,
+      "row": 73,
       "landForced": false
     },
     "hame": {
@@ -1095,9 +3020,54 @@
       "row": 44,
       "landForced": false
     },
+    "hamhung": {
+      "col": 1230,
+      "row": 128,
+      "landForced": false
+    },
+    "hami": {
+      "col": 1094,
+      "row": 116,
+      "landForced": false
+    },
+    "hana": {
+      "col": 95,
+      "row": 205,
+      "landForced": false
+    },
+    "hanamkonda": {
+      "col": 1038,
+      "row": 215,
+      "landForced": false
+    },
     "hangzhou": {
       "col": 1200,
       "row": 166,
+      "landForced": false
+    },
+    "hansi": {
+      "col": 1023,
+      "row": 171,
+      "landForced": false
+    },
+    "harima": {
+      "col": 1258,
+      "row": 148,
+      "landForced": false
+    },
+    "harlaa": {
+      "col": 887,
+      "row": 250,
+      "landForced": false
+    },
+    "hayq": {
+      "col": 878,
+      "row": 242,
+      "landForced": false
+    },
+    "hazarasp": {
+      "col": 964,
+      "row": 123,
       "landForced": false
     },
     "hedeby": {
@@ -1105,14 +3075,99 @@
       "row": 70,
       "landForced": false
     },
+    "hefei": {
+      "col": 1189,
+      "row": 160,
+      "landForced": false
+    },
     "heiankyo": {
       "col": 1263,
       "row": 147,
       "landForced": false
     },
+    "hejian": {
+      "col": 1184,
+      "row": 134,
+      "landForced": false
+    },
+    "hemavati": {
+      "col": 1028,
+      "row": 231,
+      "landForced": false
+    },
+    "hengzhou": {
+      "col": 1170,
+      "row": 180,
+      "landForced": false
+    },
+    "hepu": {
+      "col": 1156,
+      "row": 201,
+      "landForced": false
+    },
     "herat": {
       "col": 968,
       "row": 150,
+      "landForced": false
+    },
+    "hertenrits": {
+      "col": 495,
+      "row": 264,
+      "landForced": false
+    },
+    "hezhong": {
+      "col": 1161,
+      "row": 148,
+      "landForced": false
+    },
+    "hezhou": {
+      "col": 1132,
+      "row": 145,
+      "landForced": false
+    },
+    "higo": {
+      "col": 1242,
+      "row": 156,
+      "landForced": false
+    },
+    "higuey": {
+      "col": 445,
+      "row": 213,
+      "landForced": false
+    },
+    "hildesheim": {
+      "col": 759,
+      "row": 79,
+      "landForced": false
+    },
+    "himologan": {
+      "col": 1218,
+      "row": 254,
+      "landForced": false
+    },
+    "hims": {
+      "col": 866,
+      "row": 149,
+      "landForced": false
+    },
+    "hisn_kayfa": {
+      "col": 885,
+      "row": 137,
+      "landForced": false
+    },
+    "hit": {
+      "col": 891,
+      "row": 153,
+      "landForced": false
+    },
+    "hitachi": {
+      "col": 1281,
+      "row": 143,
+      "landForced": false
+    },
+    "hizen": {
+      "col": 1240,
+      "row": 154,
       "landForced": false
     },
     "hoalu": {
@@ -1130,9 +3185,39 @@
       "row": 423,
       "landForced": false
     },
+    "hongju": {
+      "col": 1226,
+      "row": 141,
+      "landForced": false
+    },
     "hongzhou": {
       "col": 1183,
       "row": 173,
+      "landForced": false
+    },
+    "honnavar": {
+      "col": 1017,
+      "row": 230,
+      "landForced": false
+    },
+    "hormuz_old": {
+      "col": 948,
+      "row": 179,
+      "landForced": false
+    },
+    "huanglong": {
+      "col": 1220,
+      "row": 110,
+      "landForced": false
+    },
+    "huangzhou": {
+      "col": 1179,
+      "row": 166,
+      "landForced": false
+    },
+    "huanzhou": {
+      "col": 1149,
+      "row": 141,
       "landForced": false
     },
     "huapalcalco": {
@@ -1140,9 +3225,99 @@
       "row": 207,
       "landForced": false
     },
+    "huesca": {
+      "col": 718,
+      "row": 119,
+      "landForced": false
+    },
+    "huichin": {
+      "col": 230,
+      "row": 136,
+      "landForced": false
+    },
+    "huichuan": {
+      "col": 1129,
+      "row": 181,
+      "landForced": false
+    },
+    "huizhou": {
+      "col": 1177,
+      "row": 195,
+      "landForced": false
+    },
+    "hujunggaluh": {
+      "col": 1170,
+      "row": 316,
+      "landForced": false
+    },
+    "hulwan": {
+      "col": 903,
+      "row": 150,
+      "landForced": false
+    },
+    "hunza": {
+      "col": 426,
+      "row": 265,
+      "landForced": false
+    },
+    "hurka": {
+      "col": 1237,
+      "row": 110,
+      "landForced": false
+    },
+    "huzhou": {
+      "col": 1200,
+      "row": 164,
+      "landForced": false
+    },
+    "hyrax_hill": {
+      "col": 864,
+      "row": 289,
+      "landForced": false
+    },
+    "hyuga": {
+      "col": 1245,
+      "row": 159,
+      "landForced": false
+    },
+    "ibalon": {
+      "col": 1214,
+      "row": 235,
+      "landForced": false
+    },
+    "iconium": {
+      "col": 849,
+      "row": 136,
+      "landForced": false
+    },
+    "idar": {
+      "col": 1012,
+      "row": 192,
+      "landForced": false
+    },
+    "idfu": {
+      "col": 851,
+      "row": 188,
+      "landForced": false
+    },
+    "idhaj": {
+      "col": 919,
+      "row": 160,
+      "landForced": false
+    },
+    "ifat": {
+      "col": 879,
+      "row": 247,
+      "landForced": false
+    },
     "ife": {
       "col": 738,
       "row": 258,
+      "landForced": false
+    },
+    "ifkan": {
+      "col": 720,
+      "row": 146,
       "landForced": false
     },
     "iglulik": {
@@ -1150,14 +3325,69 @@
       "row": 10,
       "landForced": true
     },
+    "ijebu": {
+      "col": 735,
+      "row": 260,
+      "landForced": false
+    },
+    "inaba": {
+      "col": 1256,
+      "row": 146,
+      "landForced": false
+    },
+    "indragiri": {
+      "col": 1130,
+      "row": 289,
+      "landForced": false
+    },
     "indrapura": {
       "col": 1152,
       "row": 226,
       "landForced": false
     },
+    "ingombe_ilede": {
+      "col": 834,
+      "row": 353,
+      "landForced": false
+    },
+    "ioannina": {
+      "col": 803,
+      "row": 129,
+      "landForced": false
+    },
+    "iona": {
+      "col": 695,
+      "row": 62,
+      "landForced": false
+    },
+    "irodo": {
+      "col": 918,
+      "row": 338,
+      "landForced": false
+    },
+    "irongirong": {
+      "col": 1210,
+      "row": 245,
+      "landForced": false
+    },
+    "isanapura": {
+      "col": 1140,
+      "row": 236,
+      "landForced": false
+    },
+    "isawa": {
+      "col": 1284,
+      "row": 131,
+      "landForced": false
+    },
     "isfahan": {
       "col": 926,
       "row": 157,
+      "landForced": false
+    },
+    "isfijab": {
+      "col": 999,
+      "row": 118,
       "landForced": false
     },
     "ishikari": {
@@ -1170,9 +3400,104 @@
       "row": 201,
       "landForced": true
     },
+    "isna": {
+      "col": 850,
+      "row": 186,
+      "landForced": false
+    },
+    "itil": {
+      "col": 912,
+      "row": 102,
+      "landForced": false
+    },
+    "iwami": {
+      "col": 1248,
+      "row": 148,
+      "landForced": false
+    },
+    "iyo": {
+      "col": 1251,
+      "row": 152,
+      "landForced": false
+    },
+    "izumo": {
+      "col": 1252,
+      "row": 146,
+      "landForced": false
+    },
+    "jaca": {
+      "col": 717,
+      "row": 117,
+      "landForced": false
+    },
+    "jadu": {
+      "col": 768,
+      "row": 160,
+      "landForced": false
+    },
+    "jaen": {
+      "col": 704,
+      "row": 136,
+      "landForced": false
+    },
+    "jaffna": {
+      "col": 1040,
+      "row": 249,
+      "landForced": false
+    },
+    "jajpur": {
+      "col": 1065,
+      "row": 204,
+      "landForced": false
+    },
+    "jalandhar": {
+      "col": 1022,
+      "row": 162,
+      "landForced": false
+    },
+    "jalor": {
+      "col": 1010,
+      "row": 186,
+      "landForced": false
+    },
     "jambi": {
       "col": 1134,
       "row": 293,
+      "landForced": false
+    },
+    "janad": {
+      "col": 896,
+      "row": 233,
+      "landForced": false
+    },
+    "jand": {
+      "col": 981,
+      "row": 112,
+      "landForced": false
+    },
+    "jarma": {
+      "col": 772,
+      "row": 181,
+      "landForced": false
+    },
+    "jazirat_ibn_umar": {
+      "col": 888,
+      "row": 138,
+      "landForced": false
+    },
+    "jebel_marra": {
+      "col": 817,
+      "row": 236,
+      "landForced": false
+    },
+    "jeddah": {
+      "col": 876,
+      "row": 202,
+      "landForced": false
+    },
+    "jelling": {
+      "col": 757,
+      "row": 64,
       "landForced": false
     },
     "jenne": {
@@ -1180,9 +3505,29 @@
       "row": 232,
       "landForced": false
     },
+    "jeonju": {
+      "col": 1228,
+      "row": 144,
+      "landForced": false
+    },
+    "jerba": {
+      "col": 763,
+      "row": 152,
+      "landForced": false
+    },
+    "jersika": {
+      "col": 824,
+      "row": 63,
+      "landForced": false
+    },
     "jerusalem": {
       "col": 860,
       "row": 160,
+      "landForced": false
+    },
+    "jianchang": {
+      "col": 1129,
+      "row": 176,
       "landForced": false
     },
     "jiangling": {
@@ -1195,6 +3540,51 @@
       "row": 159,
       "landForced": false
     },
+    "jiangzhou": {
+      "col": 1183,
+      "row": 169,
+      "landForced": false
+    },
+    "jianzhou": {
+      "col": 1193,
+      "row": 179,
+      "landForced": false
+    },
+    "jiazhou": {
+      "col": 1135,
+      "row": 169,
+      "landForced": false
+    },
+    "jinhua": {
+      "col": 1198,
+      "row": 171,
+      "landForced": false
+    },
+    "jinju": {
+      "col": 1232,
+      "row": 147,
+      "landForced": false
+    },
+    "jinzhou": {
+      "col": 1204,
+      "row": 123,
+      "landForced": false
+    },
+    "jizhou": {
+      "col": 1182,
+      "row": 137,
+      "landForced": false
+    },
+    "julfar": {
+      "col": 944,
+      "row": 185,
+      "landForced": false
+    },
+    "junnar": {
+      "col": 1015,
+      "row": 211,
+      "landForced": false
+    },
     "kabul": {
       "col": 996,
       "row": 149,
@@ -1205,14 +3595,39 @@
       "row": 136,
       "landForced": false
     },
+    "kaga": {
+      "col": 1265,
+      "row": 142,
+      "landForced": false
+    },
+    "kai": {
+      "col": 1274,
+      "row": 145,
+      "landForced": false
+    },
     "kaifeng": {
       "col": 1177,
       "row": 148,
       "landForced": false
     },
+    "kairi": {
+      "col": 474,
+      "row": 246,
+      "landForced": false
+    },
     "kairouan": {
       "col": 760,
       "row": 145,
+      "landForced": false
+    },
+    "kaizhou": {
+      "col": 1216,
+      "row": 126,
+      "landForced": false
+    },
+    "kalambo": {
+      "col": 845,
+      "row": 322,
       "landForced": false
     },
     "kalinganagara": {
@@ -1225,9 +3640,24 @@
       "row": 188,
       "landForced": false
     },
+    "kalpi": {
+      "col": 1038,
+      "row": 183,
+      "landForced": false
+    },
+    "kalundu": {
+      "col": 826,
+      "row": 356,
+      "landForced": false
+    },
     "kalyani": {
       "col": 1027,
       "row": 216,
+      "landForced": false
+    },
+    "kampot": {
+      "col": 1136,
+      "row": 245,
       "landForced": false
     },
     "kanaky": {
@@ -1240,9 +3670,44 @@
       "row": 236,
       "landForced": false
     },
+    "kandabil": {
+      "col": 989,
+      "row": 173,
+      "landForced": false
+    },
+    "kandahar": {
+      "col": 982,
+      "row": 161,
+      "landForced": false
+    },
+    "kangaba": {
+      "col": 686,
+      "row": 240,
+      "landForced": false
+    },
+    "kangra": {
+      "col": 1025,
+      "row": 159,
+      "landForced": false
+    },
     "kannauj": {
       "col": 1039,
       "row": 179,
+      "landForced": false
+    },
+    "kano": {
+      "col": 754,
+      "row": 240,
+      "landForced": false
+    },
+    "kapan": {
+      "col": 905,
+      "row": 131,
+      "landForced": false
+    },
+    "kapilavastu": {
+      "col": 1052,
+      "row": 177,
       "landForced": false
     },
     "kapuas": {
@@ -1250,19 +3715,79 @@
       "row": 288,
       "landForced": false
     },
+    "karad": {
+      "col": 1016,
+      "row": 218,
+      "landForced": false
+    },
+    "karashahr": {
+      "col": 1066,
+      "row": 119,
+      "landForced": false
+    },
     "karjala": {
       "col": 840,
       "row": 43,
       "landForced": true
+    },
+    "karmina": {
+      "col": 981,
+      "row": 127,
+      "landForced": false
+    },
+    "karnasuvarna": {
+      "col": 1072,
+      "row": 191,
+      "landForced": false
+    },
+    "kars": {
+      "col": 892,
+      "row": 125,
+      "landForced": false
+    },
+    "kartikeyapura": {
+      "col": 1038,
+      "row": 168,
+      "landForced": false
+    },
+    "karur": {
+      "col": 1032,
+      "row": 244,
+      "landForced": false
+    },
+    "kashan": {
+      "col": 925,
+      "row": 152,
+      "landForced": false
     },
     "kashgar": {
       "col": 1023,
       "row": 130,
       "landForced": false
     },
+    "kasteelberg": {
+      "col": 791,
+      "row": 419,
+      "landForced": false
+    },
+    "kastoria": {
+      "col": 805,
+      "row": 125,
+      "landForced": false
+    },
     "kath": {
       "col": 963,
       "row": 121,
+      "landForced": false
+    },
+    "katsina": {
+      "col": 750,
+      "row": 236,
+      "landForced": false
+    },
+    "katuruka": {
+      "col": 846,
+      "row": 293,
       "landForced": false
     },
     "kaup": {
@@ -1275,9 +3800,44 @@
       "row": 238,
       "landForced": false
     },
+    "kavalan": {
+      "col": 1206,
+      "row": 189,
+      "landForced": false
+    },
+    "kavieng": {
+      "col": 1323,
+      "row": 298,
+      "landForced": false
+    },
     "kawar_bilma": {
       "col": 771,
       "row": 213,
+      "landForced": false
+    },
+    "kayal": {
+      "col": 1032,
+      "row": 253,
+      "landForced": false
+    },
+    "kayalik": {
+      "col": 1039,
+      "row": 107,
+      "landForced": false
+    },
+    "kazerun": {
+      "col": 926,
+      "row": 169,
+      "landForced": false
+    },
+    "kazusa": {
+      "col": 1280,
+      "row": 146,
+      "landForced": false
+    },
+    "kech": {
+      "col": 972,
+      "row": 184,
       "landForced": false
     },
     "kedah": {
@@ -1285,9 +3845,49 @@
       "row": 265,
       "landForced": false
     },
+    "kelaniya": {
+      "col": 1039,
+      "row": 260,
+      "landForced": false
+    },
+    "kelantan": {
+      "col": 1129,
+      "row": 263,
+      "landForced": false
+    },
+    "kells": {
+      "col": 692,
+      "row": 73,
+      "landForced": false
+    },
     "kemijkath": {
       "col": 1096,
       "row": 81,
+      "landForced": false
+    },
+    "keriya": {
+      "col": 1046,
+      "row": 140,
+      "landForced": false
+    },
+    "kerma": {
+      "col": 841,
+      "row": 209,
+      "landForced": false
+    },
+    "kerman": {
+      "col": 948,
+      "row": 166,
+      "landForced": false
+    },
+    "kernave": {
+      "col": 819,
+      "row": 68,
+      "landForced": false
+    },
+    "kesh": {
+      "col": 987,
+      "row": 131,
       "landForced": false
     },
     "khajuraho": {
@@ -1295,9 +3895,64 @@
       "row": 188,
       "landForced": false
     },
+    "kharga": {
+      "col": 842,
+      "row": 186,
+      "landForced": false
+    },
+    "khaybar": {
+      "col": 877,
+      "row": 185,
+      "landForced": false
+    },
+    "khelang": {
+      "col": 1118,
+      "row": 214,
+      "landForced": false
+    },
+    "kherlen": {
+      "col": 1162,
+      "row": 98,
+      "landForced": false
+    },
+    "khiching": {
+      "col": 1063,
+      "row": 200,
+      "landForced": false
+    },
     "khotan": {
       "col": 1039,
       "row": 139,
+      "landForced": false
+    },
+    "khoy": {
+      "col": 899,
+      "row": 133,
+      "landForced": false
+    },
+    "khujand": {
+      "col": 998,
+      "row": 126,
+      "landForced": false
+    },
+    "khulm": {
+      "col": 990,
+      "row": 141,
+      "landForced": false
+    },
+    "kibiro": {
+      "col": 844,
+      "row": 281,
+      "landForced": false
+    },
+    "kii": {
+      "col": 1260,
+      "row": 151,
+      "landForced": false
+    },
+    "kildare": {
+      "col": 692,
+      "row": 75,
       "landForced": false
     },
     "killke": {
@@ -1320,14 +3975,104 @@
       "row": 86,
       "landForced": false
     },
+    "kinabatangan": {
+      "col": 1192,
+      "row": 265,
+      "landForced": false
+    },
+    "kipchak_camps": {
+      "col": 986,
+      "row": 82,
+      "landForced": false
+    },
+    "kiradu": {
+      "col": 1004,
+      "row": 185,
+      "landForced": false
+    },
+    "kisimani_mafia": {
+      "col": 879,
+      "row": 318,
+      "landForced": false
+    },
     "knin": {
       "col": 784,
       "row": 111,
       "landForced": false
     },
+    "kohker": {
+      "col": 1138,
+      "row": 232,
+      "landForced": false
+    },
+    "kolar": {
+      "col": 1032,
+      "row": 235,
+      "landForced": false
+    },
+    "kolhapur": {
+      "col": 1016,
+      "row": 221,
+      "landForced": false
+    },
+    "kollam": {
+      "col": 1026,
+      "row": 252,
+      "landForced": false
+    },
+    "kollipaka": {
+      "col": 1035,
+      "row": 217,
+      "landForced": false
+    },
+    "kolobrzeg": {
+      "col": 782,
+      "row": 71,
+      "landForced": false
+    },
+    "kontum": {
+      "col": 1152,
+      "row": 230,
+      "landForced": false
+    },
+    "korchev": {
+      "col": 865,
+      "row": 106,
+      "landForced": false
+    },
+    "kosrae": {
+      "col": 1372,
+      "row": 266,
+      "landForced": false
+    },
+    "kotakapur": {
+      "col": 1143,
+      "row": 297,
+      "landForced": false
+    },
+    "kottar": {
+      "col": 1029,
+      "row": 255,
+      "landForced": false
+    },
     "koumbisaleh": {
       "col": 688,
       "row": 224,
+      "landForced": false
+    },
+    "kousseri": {
+      "col": 780,
+      "row": 239,
+      "landForced": false
+    },
+    "kovai": {
+      "col": 1027,
+      "row": 244,
+      "landForced": false
+    },
+    "kozuke": {
+      "col": 1276,
+      "row": 142,
       "landForced": false
     },
     "krakow": {
@@ -1340,9 +4085,49 @@
       "row": 239,
       "landForced": false
     },
+    "kucha": {
+      "col": 1051,
+      "row": 121,
+      "landForced": false
+    },
+    "kuelap": {
+      "col": 408,
+      "row": 313,
+      "landForced": false
+    },
+    "kufa": {
+      "col": 897,
+      "row": 159,
+      "landForced": false
+    },
     "kuhikugu": {
       "col": 507,
       "row": 338,
+      "landForced": false
+    },
+    "kuizhou": {
+      "col": 1158,
+      "row": 163,
+      "landForced": false
+    },
+    "kukiya": {
+      "col": 723,
+      "row": 226,
+      "landForced": false
+    },
+    "kullu": {
+      "col": 1028,
+      "row": 160,
+      "landForced": false
+    },
+    "kursk": {
+      "col": 864,
+      "row": 81,
+      "landForced": false
+    },
+    "kurta": {
+      "col": 850,
+      "row": 195,
       "landForced": false
     },
     "kurykan": {
@@ -1350,9 +4135,34 @@
       "row": 78,
       "landForced": false
     },
+    "kushinagar": {
+      "col": 1055,
+      "row": 181,
+      "landForced": false
+    },
+    "kusima": {
+      "col": 1098,
+      "row": 220,
+      "landForced": false
+    },
+    "kutai": {
+      "col": 1187,
+      "row": 289,
+      "landForced": false
+    },
     "kutaisi": {
       "col": 890,
       "row": 118,
+      "landForced": false
+    },
+    "kyaukse": {
+      "col": 1104,
+      "row": 201,
+      "landForced": false
+    },
+    "kyirong": {
+      "col": 1061,
+      "row": 172,
       "landForced": false
     },
     "kyiv": {
@@ -1360,9 +4170,34 @@
       "row": 86,
       "landForced": false
     },
+    "ladoga": {
+      "col": 849,
+      "row": 48,
+      "landForced": false
+    },
+    "lahijan": {
+      "col": 920,
+      "row": 139,
+      "landForced": false
+    },
     "lahore": {
       "col": 1017,
       "row": 161,
+      "landForced": false
+    },
+    "laizhou": {
+      "col": 1199,
+      "row": 139,
+      "landForced": false
+    },
+    "lakeba": {
+      "col": 4,
+      "row": 360,
+      "landForced": false
+    },
+    "lakkundi": {
+      "col": 1022,
+      "row": 226,
       "landForced": false
     },
     "lalitpur": {
@@ -1370,9 +4205,24 @@
       "row": 177,
       "landForced": false
     },
+    "lallo": {
+      "col": 1206,
+      "row": 215,
+      "landForced": false
+    },
+    "lalmai": {
+      "col": 1084,
+      "row": 194,
+      "landForced": false
+    },
     "lamanai": {
       "col": 365,
       "row": 217,
+      "landForced": false
+    },
+    "lamghan": {
+      "col": 1000,
+      "row": 149,
       "landForced": false
     },
     "lamphun": {
@@ -1380,9 +4230,74 @@
       "row": 213,
       "landForced": false
     },
+    "lamuri": {
+      "col": 1101,
+      "row": 265,
+      "landForced": false
+    },
+    "langchau": {
+      "col": 1147,
+      "row": 200,
+      "landForced": false
+    },
+    "langkasuka": {
+      "col": 1125,
+      "row": 260,
+      "landForced": false
+    },
+    "langzhou": {
+      "col": 1143,
+      "row": 161,
+      "landForced": false
+    },
+    "lanzhou": {
+      "col": 1135,
+      "row": 143,
+      "landForced": false
+    },
+    "laodicea_syria": {
+      "col": 863,
+      "row": 145,
+      "landForced": false
+    },
     "laon": {
       "col": 734,
       "row": 89,
+      "landForced": false
+    },
+    "laribus": {
+      "col": 755,
+      "row": 143,
+      "landForced": false
+    },
+    "larino": {
+      "col": 779,
+      "row": 120,
+      "landForced": false
+    },
+    "larissa": {
+      "col": 809,
+      "row": 129,
+      "landForced": false
+    },
+    "lausanne": {
+      "col": 746,
+      "row": 101,
+      "landForced": false
+    },
+    "le_mans": {
+      "col": 720,
+      "row": 96,
+      "landForced": false
+    },
+    "leifsbudir": {
+      "col": 497,
+      "row": 82,
+      "landForced": false
+    },
+    "leizhou": {
+      "col": 1160,
+      "row": 204,
       "landForced": false
     },
     "lena": {
@@ -1395,9 +4310,19 @@
       "row": 117,
       "landForced": false
     },
+    "leopards_kopje": {
+      "col": 833,
+      "row": 368,
+      "landForced": false
+    },
     "lhasa": {
       "col": 1084,
       "row": 169,
+      "landForced": false
+    },
+    "lhatse": {
+      "col": 1070,
+      "row": 171,
       "landForced": false
     },
     "liangzhou": {
@@ -1405,14 +4330,99 @@
       "row": 136,
       "landForced": false
     },
+    "liege": {
+      "col": 742,
+      "row": 85,
+      "landForced": false
+    },
+    "lijiang": {
+      "col": 1120,
+      "row": 180,
+      "landForced": false
+    },
     "limerick": {
       "col": 685,
       "row": 77,
       "landForced": false
     },
+    "limoges": {
+      "col": 725,
+      "row": 104,
+      "landForced": false
+    },
+    "linchuan": {
+      "col": 1185,
+      "row": 176,
+      "landForced": false
+    },
+    "lincoln": {
+      "col": 717,
+      "row": 75,
+      "landForced": false
+    },
+    "linfen": {
+      "col": 1166,
+      "row": 143,
+      "landForced": false
+    },
     "lingapura": {
       "col": 1143,
       "row": 228,
+      "landForced": false
+    },
+    "lingzhou": {
+      "col": 1145,
+      "row": 135,
+      "landForced": false
+    },
+    "linyi": {
+      "col": 1193,
+      "row": 147,
+      "landForced": false
+    },
+    "linzhou": {
+      "col": 1161,
+      "row": 132,
+      "landForced": false
+    },
+    "lisbon": {
+      "col": 683,
+      "row": 133,
+      "landForced": false
+    },
+    "liuzhou": {
+      "col": 1157,
+      "row": 190,
+      "landForced": false
+    },
+    "lizhou": {
+      "col": 1143,
+      "row": 158,
+      "landForced": false
+    },
+    "llanbadarn": {
+      "col": 703,
+      "row": 78,
+      "landForced": false
+    },
+    "lleida": {
+      "col": 722,
+      "row": 121,
+      "landForced": false
+    },
+    "lodurva": {
+      "col": 1003,
+      "row": 180,
+      "landForced": false
+    },
+    "lohara": {
+      "col": 1016,
+      "row": 152,
+      "landForced": false
+    },
+    "lombok": {
+      "col": 1185,
+      "row": 322,
       "landForced": false
     },
     "london": {
@@ -1425,14 +4435,39 @@
       "row": 228,
       "landForced": false
     },
+    "lori": {
+      "col": 898,
+      "row": 124,
+      "landForced": false
+    },
+    "loropeni": {
+      "col": 705,
+      "row": 246,
+      "landForced": false
+    },
     "lucayo": {
       "col": 419,
       "row": 195,
       "landForced": false
     },
+    "lugo": {
+      "col": 689,
+      "row": 115,
+      "landForced": false
+    },
+    "luling": {
+      "col": 1179,
+      "row": 179,
+      "landForced": false
+    },
     "lund": {
       "col": 772,
       "row": 65,
+      "landForced": false
+    },
+    "luodian": {
+      "col": 1143,
+      "row": 183,
       "landForced": false
     },
     "luoyang": {
@@ -1443,6 +4478,41 @@
     "luwu": {
       "col": 1200,
       "row": 300,
+      "landForced": false
+    },
+    "luzhou": {
+      "col": 1141,
+      "row": 172,
+      "landForced": false
+    },
+    "lyon": {
+      "col": 739,
+      "row": 104,
+      "landForced": false
+    },
+    "maarrat_al_numan": {
+      "col": 866,
+      "row": 145,
+      "landForced": false
+    },
+    "machilipatnam": {
+      "col": 1044,
+      "row": 223,
+      "landForced": false
+    },
+    "macon_plateau": {
+      "col": 385,
+      "row": 156,
+      "landForced": false
+    },
+    "macuata": {
+      "col": 1437,
+      "row": 353,
+      "landForced": false
+    },
+    "madrid": {
+      "col": 705,
+      "row": 126,
       "landForced": false
     },
     "madurai": {
@@ -1460,6 +4530,21 @@
       "row": 210,
       "landForced": false
     },
+    "maguana": {
+      "col": 435,
+      "row": 212,
+      "landForced": false
+    },
+    "maguindanao": {
+      "col": 1217,
+      "row": 259,
+      "landForced": false
+    },
+    "mahalla": {
+      "col": 844,
+      "row": 164,
+      "landForced": false
+    },
     "mahdia": {
       "col": 764,
       "row": 146,
@@ -1470,14 +4555,39 @@
       "row": 342,
       "landForced": false
     },
+    "mahiyangana": {
+      "col": 1044,
+      "row": 258,
+      "landForced": false
+    },
+    "mahjam": {
+      "col": 893,
+      "row": 227,
+      "landForced": false
+    },
+    "mahoba": {
+      "col": 1039,
+      "row": 186,
+      "landForced": false
+    },
     "mahodayapuram": {
       "col": 1024,
       "row": 247,
       "landForced": true
     },
+    "mai": {
+      "col": 1204,
+      "row": 234,
+      "landForced": false
+    },
     "mainz": {
       "col": 753,
       "row": 88,
+      "landForced": false
+    },
+    "malaga": {
+      "col": 702,
+      "row": 140,
       "landForced": false
     },
     "malaita": {
@@ -1490,6 +4600,16 @@
       "row": 271,
       "landForced": false
     },
+    "malindi": {
+      "col": 880,
+      "row": 300,
+      "landForced": false
+    },
+    "mamallapuram": {
+      "col": 1040,
+      "row": 237,
+      "landForced": false
+    },
     "manan": {
       "col": 785,
       "row": 227,
@@ -1499,6 +4619,26 @@
       "col": 883,
       "row": 297,
       "landForced": true
+    },
+    "mandesh": {
+      "col": 979,
+      "row": 150,
+      "landForced": false
+    },
+    "mandore": {
+      "col": 1012,
+      "row": 182,
+      "landForced": false
+    },
+    "mangalore": {
+      "col": 1019,
+      "row": 236,
+      "landForced": false
+    },
+    "mangareva": {
+      "col": 180,
+      "row": 380,
+      "landForced": false
     },
     "mansura": {
       "col": 995,
@@ -1510,9 +4650,24 @@
       "row": 291,
       "landForced": false
     },
+    "mantai": {
+      "col": 1040,
+      "row": 252,
+      "landForced": false
+    },
+    "manua": {
+      "col": 42,
+      "row": 344,
+      "landForced": false
+    },
     "manyakheta": {
       "col": 1028,
       "row": 219,
+      "landForced": false
+    },
+    "mapela": {
+      "col": 837,
+      "row": 372,
       "landForced": false
     },
     "mapu": {
@@ -1525,9 +4680,49 @@
       "row": 376,
       "landForced": false
     },
+    "maragha": {
+      "col": 904,
+      "row": 138,
+      "landForced": false
+    },
     "marajo": {
       "col": 521,
       "row": 291,
+      "landForced": false
+    },
+    "marandet": {
+      "col": 750,
+      "row": 222,
+      "landForced": false
+    },
+    "mari": {
+      "col": 912,
+      "row": 61,
+      "landForced": false
+    },
+    "mariana": {
+      "col": 757,
+      "row": 117,
+      "landForced": false
+    },
+    "marseille": {
+      "col": 741,
+      "row": 114,
+      "landForced": false
+    },
+    "massa": {
+      "col": 681,
+      "row": 168,
+      "landForced": false
+    },
+    "massawa": {
+      "col": 877,
+      "row": 225,
+      "landForced": false
+    },
+    "mataram": {
+      "col": 1161,
+      "row": 319,
       "landForced": false
     },
     "mathura": {
@@ -1535,9 +4730,34 @@
       "row": 178,
       "landForced": false
     },
+    "matlapaneng": {
+      "col": 814,
+      "row": 367,
+      "landForced": false
+    },
+    "mayapura": {
+      "col": 1032,
+      "row": 168,
+      "landForced": false
+    },
+    "maydh": {
+      "col": 908,
+      "row": 244,
+      "landForced": false
+    },
+    "mayurqa": {
+      "col": 730,
+      "row": 129,
+      "landForced": false
+    },
     "mayyafariqin": {
       "col": 884,
       "row": 135,
+      "landForced": false
+    },
+    "mbanza_kongo": {
+      "col": 776,
+      "row": 313,
       "landForced": false
     },
     "meanjin": {
@@ -1550,9 +4770,64 @@
       "row": 202,
       "landForced": false
     },
+    "mecklenburg": {
+      "col": 765,
+      "row": 72,
+      "landForced": false
+    },
     "medina": {
       "col": 878,
       "row": 190,
+      "landForced": false
+    },
+    "medinaceli": {
+      "col": 710,
+      "row": 123,
+      "landForced": false
+    },
+    "meishan": {
+      "col": 1135,
+      "row": 167,
+      "landForced": false
+    },
+    "meissen": {
+      "col": 773,
+      "row": 83,
+      "landForced": false
+    },
+    "meknes": {
+      "col": 697,
+      "row": 152,
+      "landForced": false
+    },
+    "melilla": {
+      "col": 708,
+      "row": 147,
+      "landForced": false
+    },
+    "melitene": {
+      "col": 873,
+      "row": 134,
+      "landForced": false
+    },
+    "melk": {
+      "col": 781,
+      "row": 95,
+      "landForced": false
+    },
+    "mema": {
+      "col": 698,
+      "row": 226,
+      "landForced": false
+    },
+    "merca": {
+      "col": 899,
+      "row": 280,
+      "landForced": false
+    },
+    "merseburg": {
+      "col": 767,
+      "row": 82,
       "landForced": false
     },
     "merv": {
@@ -1560,9 +4835,49 @@
       "row": 137,
       "landForced": false
     },
+    "messina": {
+      "col": 782,
+      "row": 135,
+      "landForced": false
+    },
+    "metz": {
+      "col": 744,
+      "row": 91,
+      "landForced": false
+    },
+    "middle_amur": {
+      "col": 1260,
+      "row": 94,
+      "landForced": false
+    },
+    "mikawa": {
+      "col": 1269,
+      "row": 148,
+      "landForced": false
+    },
+    "milan": {
+      "col": 756,
+      "row": 105,
+      "landForced": false
+    },
+    "miliana": {
+      "col": 728,
+      "row": 142,
+      "landForced": false
+    },
     "mimbres": {
       "col": 287,
       "row": 156,
+      "landForced": false
+    },
+    "minahasa": {
+      "col": 1219,
+      "row": 282,
+      "landForced": false
+    },
+    "minangkabau": {
+      "col": 1122,
+      "row": 289,
       "landForced": false
     },
     "mingzhou": {
@@ -1570,9 +4885,54 @@
       "row": 168,
       "landForced": false
     },
+    "minuf": {
+      "col": 843,
+      "row": 166,
+      "landForced": false
+    },
+    "misrata": {
+      "col": 780,
+      "row": 158,
+      "landForced": false
+    },
+    "mitchell": {
+      "col": 327,
+      "row": 113,
+      "landForced": false
+    },
+    "mitla": {
+      "col": 335,
+      "row": 220,
+      "landForced": false
+    },
+    "miyako": {
+      "col": 1221,
+      "row": 188,
+      "landForced": false
+    },
+    "mizhou": {
+      "col": 1197,
+      "row": 144,
+      "landForced": false
+    },
+    "modena": {
+      "col": 763,
+      "row": 109,
+      "landForced": false
+    },
     "mogadishu": {
       "col": 901,
       "row": 279,
+      "landForced": false
+    },
+    "mombasa": {
+      "col": 878,
+      "row": 304,
+      "landForced": false
+    },
+    "monemvasia": {
+      "col": 811,
+      "row": 141,
       "landForced": false
     },
     "mosul": {
@@ -1585,9 +4945,59 @@
       "row": 325,
       "landForced": false
     },
+    "mound_key": {
+      "col": 392,
+      "row": 182,
+      "landForced": false
+    },
+    "moundville": {
+      "col": 369,
+      "row": 156,
+      "landForced": false
+    },
+    "moya": {
+      "col": 853,
+      "row": 234,
+      "landForced": false
+    },
+    "moyoro": {
+      "col": 1297,
+      "row": 112,
+      "landForced": false
+    },
     "mparntwe": {
       "col": 1255,
       "row": 382,
+      "landForced": false
+    },
+    "msila": {
+      "col": 738,
+      "row": 145,
+      "landForced": false
+    },
+    "mtambwe": {
+      "col": 879,
+      "row": 308,
+      "landForced": false
+    },
+    "muangsema": {
+      "col": 1127,
+      "row": 228,
+      "landForced": false
+    },
+    "muangsua": {
+      "col": 1128,
+      "row": 208,
+      "landForced": false
+    },
+    "muaratakus": {
+      "col": 1122,
+      "row": 286,
+      "landForced": false
+    },
+    "mubende": {
+      "col": 845,
+      "row": 285,
       "landForced": false
     },
     "mudgagiri": {
@@ -1605,9 +5015,49 @@
       "row": 422,
       "landForced": false
     },
+    "murcia": {
+      "col": 715,
+      "row": 136,
+      "landForced": false
+    },
+    "murom": {
+      "col": 888,
+      "row": 65,
+      "landForced": false
+    },
     "murujuga": {
       "col": 1187,
       "row": 370,
+      "landForced": false
+    },
+    "musashi": {
+      "col": 1277,
+      "row": 145,
+      "landForced": false
+    },
+    "muscat": {
+      "col": 954,
+      "row": 193,
+      "landForced": false
+    },
+    "muttama": {
+      "col": 1110,
+      "row": 222,
+      "landForced": false
+    },
+    "myeongju": {
+      "col": 1235,
+      "row": 137,
+      "landForced": false
+    },
+    "mylapore": {
+      "col": 1040,
+      "row": 235,
+      "landForced": false
+    },
+    "nadol": {
+      "col": 1013,
+      "row": 186,
       "landForced": false
     },
     "nagapattinam": {
@@ -1615,9 +5065,79 @@
       "row": 244,
       "landForced": false
     },
+    "nagato": {
+      "col": 1243,
+      "row": 151,
+      "landForced": false
+    },
+    "nahavand": {
+      "col": 913,
+      "row": 151,
+      "landForced": false
+    },
+    "najera": {
+      "col": 709,
+      "row": 118,
+      "landForced": false
+    },
+    "najran": {
+      "col": 896,
+      "row": 218,
+      "landForced": false
+    },
+    "naju": {
+      "col": 1226,
+      "row": 147,
+      "landForced": false
+    },
+    "nakhchivan": {
+      "col": 901,
+      "row": 131,
+      "landForced": false
+    },
     "nakhon": {
       "col": 1119,
       "row": 254,
+      "landForced": false
+    },
+    "nakhonpathom": {
+      "col": 1120,
+      "row": 232,
+      "landForced": false
+    },
+    "nakur": {
+      "col": 704,
+      "row": 147,
+      "landForced": false
+    },
+    "nalanda": {
+      "col": 1061,
+      "row": 187,
+      "landForced": false
+    },
+    "nalut": {
+      "col": 763,
+      "row": 160,
+      "landForced": false
+    },
+    "nandana": {
+      "col": 1013,
+      "row": 157,
+      "landForced": false
+    },
+    "nanded": {
+      "col": 1029,
+      "row": 211,
+      "landForced": false
+    },
+    "nandivardhana": {
+      "col": 1037,
+      "row": 202,
+      "landForced": false
+    },
+    "nantes": {
+      "col": 713,
+      "row": 99,
       "landForced": false
     },
     "naples": {
@@ -1630,9 +5150,94 @@
       "row": 149,
       "landForced": false
     },
+    "narbonne": {
+      "col": 732,
+      "row": 115,
+      "landForced": false
+    },
+    "narragansett": {
+      "col": 434,
+      "row": 121,
+      "landForced": false
+    },
+    "narrm": {
+      "col": 1299,
+      "row": 439,
+      "landForced": false
+    },
+    "narttamalai": {
+      "col": 1035,
+      "row": 246,
+      "landForced": false
+    },
+    "narwar": {
+      "col": 1031,
+      "row": 185,
+      "landForced": false
+    },
+    "nasa": {
+      "col": 952,
+      "row": 136,
+      "landForced": false
+    },
+    "nasaf": {
+      "col": 983,
+      "row": 132,
+      "landForced": false
+    },
+    "nashik": {
+      "col": 1015,
+      "row": 208,
+      "landForced": false
+    },
+    "navsari": {
+      "col": 1011,
+      "row": 204,
+      "landForced": false
+    },
+    "ndop": {
+      "col": 761,
+      "row": 264,
+      "landForced": false
+    },
+    "nellore": {
+      "col": 1039,
+      "row": 230,
+      "landForced": false
+    },
+    "nen_river": {
+      "col": 1215,
+      "row": 98,
+      "landForced": false
+    },
+    "ngarrindjeri": {
+      "col": 1277,
+      "row": 430,
+      "landForced": false
+    },
+    "niani": {
+      "col": 686,
+      "row": 242,
+      "landForced": false
+    },
     "nicaea": {
       "col": 838,
       "row": 126,
+      "landForced": false
+    },
+    "nice": {
+      "col": 748,
+      "row": 113,
+      "landForced": false
+    },
+    "nicomedia": {
+      "col": 839,
+      "row": 124,
+      "landForced": false
+    },
+    "nicoya": {
+      "col": 378,
+      "row": 247,
       "landForced": false
     },
     "nidaros": {
@@ -1645,14 +5250,59 @@
       "row": 459,
       "landForced": false
     },
+    "nirun": {
+      "col": 993,
+      "row": 186,
+      "landForced": false
+    },
+    "nis": {
+      "col": 807,
+      "row": 114,
+      "landForced": false
+    },
     "nishapur": {
       "col": 955,
       "row": 143,
       "landForced": false
     },
+    "nisibin": {
+      "col": 884,
+      "row": 139,
+      "landForced": false
+    },
+    "nitra": {
+      "col": 792,
+      "row": 94,
+      "landForced": false
+    },
+    "niue": {
+      "col": 40,
+      "row": 364,
+      "landForced": false
+    },
+    "nizwa": {
+      "col": 950,
+      "row": 196,
+      "landForced": false
+    },
     "njimi": {
       "col": 781,
       "row": 231,
+      "landForced": false
+    },
+    "nkope": {
+      "col": 859,
+      "row": 344,
+      "landForced": false
+    },
+    "norwich": {
+      "col": 725,
+      "row": 77,
+      "landForced": false
+    },
+    "nottingham": {
+      "col": 715,
+      "row": 76,
       "landForced": false
     },
     "novgorod": {
@@ -1665,6 +5315,11 @@
       "row": 263,
       "landForced": false
     },
+    "ntshekane": {
+      "col": 840,
+      "row": 403,
+      "landForced": false
+    },
     "ntusi": {
       "col": 844,
       "row": 288,
@@ -1675,9 +5330,29 @@
       "row": 323,
       "landForced": false
     },
+    "nul_lamta": {
+      "col": 679,
+      "row": 172,
+      "landForced": false
+    },
+    "oahu": {
+      "col": 88,
+      "row": 202,
+      "landForced": false
+    },
+    "odense": {
+      "col": 761,
+      "row": 66,
+      "landForced": false
+    },
     "ohrid": {
       "col": 803,
       "row": 123,
+      "landForced": false
+    },
+    "okanda": {
+      "col": 766,
+      "row": 288,
       "landForced": false
     },
     "okhotsk_coast": {
@@ -1690,9 +5365,29 @@
       "row": 215,
       "landForced": false
     },
+    "olomouc": {
+      "col": 789,
+      "row": 89,
+      "landForced": false
+    },
+    "omkareshwar": {
+      "col": 1024,
+      "row": 199,
+      "landForced": false
+    },
     "omo": {
       "col": 436,
       "row": 356,
+      "landForced": false
+    },
+    "onon": {
+      "col": 1161,
+      "row": 93,
+      "landForced": false
+    },
+    "oran": {
+      "col": 717,
+      "row": 145,
       "landForced": false
     },
     "orleans": {
@@ -1700,9 +5395,69 @@
       "row": 96,
       "landForced": false
     },
+    "osh": {
+      "col": 1011,
+      "row": 125,
+      "landForced": false
+    },
+    "oshima": {
+      "col": 1283,
+      "row": 120,
+      "landForced": false
+    },
+    "osumi": {
+      "col": 1243,
+      "row": 161,
+      "landForced": false
+    },
+    "otranto": {
+      "col": 793,
+      "row": 127,
+      "landForced": false
+    },
+    "otrar": {
+      "col": 993,
+      "row": 116,
+      "landForced": false
+    },
     "otuken": {
       "col": 1130,
       "row": 98,
+      "landForced": false
+    },
+    "oujda": {
+      "col": 712,
+      "row": 149,
+      "landForced": false
+    },
+    "oviedo": {
+      "col": 696,
+      "row": 114,
+      "landForced": false
+    },
+    "owari": {
+      "col": 1267,
+      "row": 147,
+      "landForced": false
+    },
+    "owasco": {
+      "col": 413,
+      "row": 116,
+      "landForced": false
+    },
+    "owo": {
+      "col": 742,
+      "row": 259,
+      "landForced": false
+    },
+    "oxford": {
+      "col": 714,
+      "row": 81,
+      "landForced": false
+    },
+    "oyo_ile": {
+      "col": 737,
+      "row": 252,
       "landForced": false
     },
     "ozette": {
@@ -1710,10 +5465,35 @@
       "row": 95,
       "landForced": false
     },
+    "pacatnamu": {
+      "col": 401,
+      "row": 317,
+      "landForced": false
+    },
     "pachacamac": {
       "col": 412,
       "row": 337,
       "landForced": true
+    },
+    "padua": {
+      "col": 767,
+      "row": 106,
+      "landForced": false
+    },
+    "pahang": {
+      "col": 1133,
+      "row": 274,
+      "landForced": false
+    },
+    "pailah": {
+      "col": 1205,
+      "row": 231,
+      "landForced": false
+    },
+    "pakuan": {
+      "col": 1147,
+      "row": 314,
+      "landForced": false
     },
     "palembang": {
       "col": 1139,
@@ -1730,9 +5510,59 @@
       "row": 116,
       "landForced": false
     },
+    "panai": {
+      "col": 1119,
+      "row": 282,
+      "landForced": false
+    },
+    "pandharpur": {
+      "col": 1021,
+      "row": 217,
+      "landForced": false
+    },
+    "panduranga": {
+      "col": 1155,
+      "row": 241,
+      "landForced": false
+    },
+    "panjgur": {
+      "col": 976,
+      "row": 180,
+      "landForced": false
+    },
+    "panthalayini": {
+      "col": 1023,
+      "row": 242,
+      "landForced": false
+    },
     "paris": {
       "col": 729,
       "row": 92,
+      "landForced": false
+    },
+    "parma": {
+      "col": 761,
+      "row": 108,
+      "landForced": false
+    },
+    "parwan": {
+      "col": 997,
+      "row": 147,
+      "landForced": false
+    },
+    "passau": {
+      "col": 773,
+      "row": 93,
+      "landForced": false
+    },
+    "pataliputra": {
+      "col": 1060,
+      "row": 185,
+      "landForced": false
+    },
+    "patras": {
+      "col": 806,
+      "row": 135,
       "landForced": false
     },
     "pavia": {
@@ -1740,14 +5570,89 @@
       "row": 107,
       "landForced": false
     },
+    "paykand": {
+      "col": 975,
+      "row": 130,
+      "landForced": false
+    },
+    "pecheneg_bug": {
+      "col": 844,
+      "row": 96,
+      "landForced": false
+    },
     "pecheneg_camps": {
       "col": 860,
       "row": 97,
       "landForced": true
     },
+    "pecheneg_don": {
+      "col": 873,
+      "row": 93,
+      "landForced": false
+    },
+    "pecs": {
+      "col": 792,
+      "row": 103,
+      "landForced": false
+    },
+    "peel": {
+      "col": 701,
+      "row": 71,
+      "landForced": false
+    },
+    "pegu": {
+      "col": 1105,
+      "row": 218,
+      "landForced": false
+    },
+    "penghu": {
+      "col": 1198,
+      "row": 193,
+      "landForced": false
+    },
+    "pereiaslav": {
+      "col": 845,
+      "row": 87,
+      "landForced": false
+    },
+    "peremyshl": {
+      "col": 811,
+      "row": 88,
+      "landForced": false
+    },
+    "peshawar": {
+      "col": 1006,
+      "row": 151,
+      "landForced": false
+    },
+    "phalaborwa": {
+      "col": 844,
+      "row": 383,
+      "landForced": false
+    },
+    "phanomrung": {
+      "col": 1131,
+      "row": 229,
+      "landForced": false
+    },
+    "philippopolis": {
+      "col": 819,
+      "row": 119,
+      "landForced": false
+    },
     "phimai": {
       "col": 1129,
       "row": 227,
+      "landForced": false
+    },
+    "phongchau": {
+      "col": 1141,
+      "row": 202,
+      "landForced": false
+    },
+    "phrae": {
+      "col": 1120,
+      "row": 215,
       "landForced": false
     },
     "pikunda": {
@@ -1755,9 +5660,59 @@
       "row": 285,
       "landForced": false
     },
+    "pingliang": {
+      "col": 1146,
+      "row": 145,
+      "landForced": false
+    },
+    "pingzhou": {
+      "col": 1195,
+      "row": 128,
+      "landForced": false
+    },
+    "pisa": {
+      "col": 761,
+      "row": 113,
+      "landForced": false
+    },
+    "pishan": {
+      "col": 1033,
+      "row": 137,
+      "landForced": false
+    },
+    "pithapuram": {
+      "col": 1049,
+      "row": 219,
+      "landForced": false
+    },
+    "plock": {
+      "col": 798,
+      "row": 77,
+      "landForced": false
+    },
+    "plum_bayou": {
+      "col": 351,
+      "row": 149,
+      "landForced": false
+    },
+    "plzen": {
+      "col": 773,
+      "row": 89,
+      "landForced": false
+    },
     "pohnpei": {
       "col": 1353,
       "row": 260,
+      "landForced": false
+    },
+    "poitiers": {
+      "col": 721,
+      "row": 101,
+      "landForced": false
+    },
+    "polonnaruwa": {
+      "col": 1044,
+      "row": 256,
       "landForced": false
     },
     "polotsk": {
@@ -1770,9 +5725,164 @@
       "row": 268,
       "landForced": false
     },
+    "porto": {
+      "col": 685,
+      "row": 123,
+      "landForced": false
+    },
+    "potenza": {
+      "col": 783,
+      "row": 125,
+      "landForced": false
+    },
+    "poti": {
+      "col": 887,
+      "row": 119,
+      "landForced": false
+    },
+    "poznan": {
+      "col": 787,
+      "row": 78,
+      "landForced": false
+    },
+    "pragjyotishpura": {
+      "col": 1087,
+      "row": 183,
+      "landForced": false
+    },
     "prague": {
       "col": 777,
       "row": 87,
+      "landForced": false
+    },
+    "pratishthana": {
+      "col": 1021,
+      "row": 210,
+      "landForced": false
+    },
+    "prayaga": {
+      "col": 1047,
+      "row": 186,
+      "landForced": false
+    },
+    "preahvihear": {
+      "col": 1138,
+      "row": 230,
+      "landForced": false
+    },
+    "preslav": {
+      "col": 827,
+      "row": 115,
+      "landForced": false
+    },
+    "primorye": {
+      "col": 1247,
+      "row": 112,
+      "landForced": false
+    },
+    "prusa": {
+      "col": 836,
+      "row": 127,
+      "landForced": false
+    },
+    "pskov": {
+      "col": 833,
+      "row": 56,
+      "landForced": false
+    },
+    "puducherry": {
+      "col": 1038,
+      "row": 240,
+      "landForced": false
+    },
+    "punaka": {
+      "col": 1015,
+      "row": 213,
+      "landForced": false
+    },
+    "pundravardhana": {
+      "col": 1077,
+      "row": 188,
+      "landForced": false
+    },
+    "purang": {
+      "col": 1044,
+      "row": 166,
+      "landForced": false
+    },
+    "puri": {
+      "col": 1063,
+      "row": 208,
+      "landForced": false
+    },
+    "purnia": {
+      "col": 1069,
+      "row": 184,
+      "landForced": false
+    },
+    "pushkar": {
+      "col": 1018,
+      "row": 182,
+      "landForced": false
+    },
+    "pyay": {
+      "col": 1100,
+      "row": 212,
+      "landForced": false
+    },
+    "qabala": {
+      "col": 911,
+      "row": 124,
+      "landForced": false
+    },
+    "qain": {
+      "col": 956,
+      "row": 153,
+      "landForced": false
+    },
+    "qasr_ibrim": {
+      "col": 848,
+      "row": 197,
+      "landForced": false
+    },
+    "qatif": {
+      "col": 919,
+      "row": 182,
+      "landForced": false
+    },
+    "qazvin": {
+      "col": 920,
+      "row": 142,
+      "landForced": false
+    },
+    "qianzhou": {
+      "col": 1179,
+      "row": 184,
+      "landForced": false
+    },
+    "qingtang": {
+      "col": 1127,
+      "row": 141,
+      "landForced": false
+    },
+    "qingzhou": {
+      "col": 1193,
+      "row": 141,
+      "landForced": false
+    },
+    "qinzhou": {
+      "col": 1142,
+      "row": 149,
+      "landForced": false
+    },
+    "qiongzhou": {
+      "col": 1161,
+      "row": 208,
+      "landForced": false
+    },
+    "qizhou": {
+      "col": 1188,
+      "row": 141,
       "landForced": false
     },
     "qocho": {
@@ -1780,14 +5890,114 @@
       "row": 116,
       "landForced": false
     },
+    "qom": {
+      "col": 923,
+      "row": 149,
+      "landForced": false
+    },
     "quanzhou": {
       "col": 1194,
       "row": 188,
       "landForced": false
     },
+    "quba": {
+      "col": 1008,
+      "row": 125,
+      "landForced": false
+    },
+    "qulzum": {
+      "col": 850,
+      "row": 168,
+      "landForced": false
+    },
     "qus": {
       "col": 851,
       "row": 184,
+      "landForced": false
+    },
+    "qusdar": {
+      "col": 986,
+      "row": 176,
+      "landForced": false
+    },
+    "quzhou": {
+      "col": 1195,
+      "row": 172,
+      "landForced": false
+    },
+    "ragusa": {
+      "col": 792,
+      "row": 117,
+      "landForced": false
+    },
+    "rahba": {
+      "col": 881,
+      "row": 148,
+      "landForced": false
+    },
+    "raichur": {
+      "col": 1029,
+      "row": 223,
+      "landForced": false
+    },
+    "rajahmundry": {
+      "col": 1047,
+      "row": 220,
+      "landForced": false
+    },
+    "rajapuri": {
+      "col": 1017,
+      "row": 154,
+      "landForced": false
+    },
+    "rajim": {
+      "col": 1047,
+      "row": 204,
+      "landForced": false
+    },
+    "rameswaram": {
+      "col": 1037,
+      "row": 250,
+      "landForced": false
+    },
+    "ranthambhore": {
+      "col": 1025,
+      "row": 183,
+      "landForced": false
+    },
+    "raozhou": {
+      "col": 1186,
+      "row": 172,
+      "landForced": false
+    },
+    "raqqa": {
+      "col": 876,
+      "row": 144,
+      "landForced": false
+    },
+    "rarotonga": {
+      "col": 80,
+      "row": 372,
+      "landForced": false
+    },
+    "ras": {
+      "col": 802,
+      "row": 115,
+      "landForced": false
+    },
+    "ratnapura": {
+      "col": 1041,
+      "row": 261,
+      "landForced": false
+    },
+    "ratzeburg": {
+      "col": 763,
+      "row": 73,
+      "landForced": false
+    },
+    "ravenna": {
+      "col": 768,
+      "row": 110,
       "landForced": false
     },
     "rayy": {
@@ -1800,14 +6010,34 @@
       "row": 91,
       "landForced": false
     },
+    "reims": {
+      "col": 736,
+      "row": 90,
+      "landForced": false
+    },
+    "rennes": {
+      "col": 713,
+      "row": 95,
+      "landForced": false
+    },
     "rewa": {
       "col": 1434,
       "row": 360,
       "landForced": true
     },
+    "ribe": {
+      "col": 755,
+      "row": 66,
+      "landForced": false
+    },
     "rohana": {
       "col": 1045,
       "row": 262,
+      "landForced": false
+    },
+    "rohtas": {
+      "col": 1055,
+      "row": 189,
       "landForced": false
     },
     "rome": {
@@ -1815,9 +6045,84 @@
       "row": 120,
       "landForced": false
     },
+    "rosetta": {
+      "col": 841,
+      "row": 162,
+      "landForced": false
+    },
+    "roskilde": {
+      "col": 768,
+      "row": 65,
+      "landForced": false
+    },
+    "rossano": {
+      "col": 786,
+      "row": 129,
+      "landForced": false
+    },
+    "rostov": {
+      "col": 877,
+      "row": 59,
+      "landForced": false
+    },
     "rouen": {
       "col": 724,
       "row": 90,
+      "landForced": false
+    },
+    "rustaq": {
+      "col": 949,
+      "row": 194,
+      "landForced": false
+    },
+    "rutog": {
+      "col": 1038,
+      "row": 154,
+      "landForced": false
+    },
+    "ruzhou": {
+      "col": 1171,
+      "row": 151,
+      "landForced": false
+    },
+    "saada": {
+      "col": 895,
+      "row": 220,
+      "landForced": false
+    },
+    "sado": {
+      "col": 1273,
+      "row": 135,
+      "landForced": false
+    },
+    "safi": {
+      "col": 683,
+      "row": 158,
+      "landForced": false
+    },
+    "sai": {
+      "col": 841,
+      "row": 205,
+      "landForced": false
+    },
+    "saintes": {
+      "col": 717,
+      "row": 105,
+      "landForced": false
+    },
+    "saipan": {
+      "col": 1303,
+      "row": 227,
+      "landForced": false
+    },
+    "sale": {
+      "col": 693,
+      "row": 152,
+      "landForced": false
+    },
+    "salem": {
+      "col": 1032,
+      "row": 241,
       "landForced": false
     },
     "salerno": {
@@ -1825,9 +6130,49 @@
       "row": 125,
       "landForced": false
     },
+    "salin": {
+      "col": 1098,
+      "row": 205,
+      "landForced": false
+    },
+    "salzburg": {
+      "col": 772,
+      "row": 96,
+      "landForced": false
+    },
     "samarkand": {
       "col": 987,
       "row": 129,
+      "landForced": false
+    },
+    "samarra": {
+      "col": 895,
+      "row": 151,
+      "landForced": false
+    },
+    "sambas": {
+      "col": 1157,
+      "row": 282,
+      "landForced": false
+    },
+    "sambor": {
+      "col": 1143,
+      "row": 236,
+      "landForced": false
+    },
+    "samye": {
+      "col": 1086,
+      "row": 170,
+      "landForced": false
+    },
+    "sanaa": {
+      "col": 896,
+      "row": 226,
+      "landForced": false
+    },
+    "sandomierz": {
+      "col": 807,
+      "row": 85,
       "landForced": false
     },
     "sanga": {
@@ -1835,9 +6180,79 @@
       "row": 322,
       "landForced": false
     },
+    "sangju": {
+      "col": 1232,
+      "row": 142,
+      "landForced": false
+    },
+    "sanjan": {
+      "col": 1011,
+      "row": 207,
+      "landForced": false
+    },
+    "santa_rita": {
+      "col": 366,
+      "row": 214,
+      "landForced": false
+    },
     "santiago": {
       "col": 685,
       "row": 116,
+      "landForced": false
+    },
+    "santo": {
+      "col": 1387,
+      "row": 349,
+      "landForced": false
+    },
+    "santubong": {
+      "col": 1161,
+      "row": 281,
+      "landForced": false
+    },
+    "saptagram": {
+      "col": 1073,
+      "row": 196,
+      "landForced": false
+    },
+    "sarakhs": {
+      "col": 964,
+      "row": 141,
+      "landForced": false
+    },
+    "sari": {
+      "col": 932,
+      "row": 141,
+      "landForced": false
+    },
+    "sarkel": {
+      "col": 888,
+      "row": 97,
+      "landForced": false
+    },
+    "sathingphra": {
+      "col": 1121,
+      "row": 258,
+      "landForced": false
+    },
+    "satsuma": {
+      "col": 1241,
+      "row": 160,
+      "landForced": false
+    },
+    "saundatti": {
+      "col": 1020,
+      "row": 224,
+      "landForced": false
+    },
+    "savaii": {
+      "col": 30,
+      "row": 342,
+      "landForced": false
+    },
+    "sawran": {
+      "col": 994,
+      "row": 114,
       "landForced": false
     },
     "scone": {
@@ -1845,14 +6260,74 @@
       "row": 62,
       "landForced": false
     },
+    "sebasteia": {
+      "col": 868,
+      "row": 129,
+      "landForced": false
+    },
+    "sehwan": {
+      "col": 991,
+      "row": 182,
+      "landForced": false
+    },
+    "sekota": {
+      "col": 876,
+      "row": 237,
+      "landForced": false
+    },
+    "senj": {
+      "col": 779,
+      "row": 108,
+      "landForced": false
+    },
+    "sens": {
+      "col": 733,
+      "row": 95,
+      "landForced": false
+    },
     "seogyeong": {
       "col": 1223,
       "row": 131,
       "landForced": false
     },
+    "sepik": {
+      "col": 1294,
+      "row": 302,
+      "landForced": false
+    },
+    "serres": {
+      "col": 814,
+      "row": 123,
+      "landForced": false
+    },
+    "setif": {
+      "col": 741,
+      "row": 143,
+      "landForced": false
+    },
+    "seungju": {
+      "col": 1229,
+      "row": 148,
+      "landForced": false
+    },
     "seville": {
       "col": 696,
       "row": 138,
+      "landForced": false
+    },
+    "sfax": {
+      "col": 762,
+      "row": 149,
+      "landForced": false
+    },
+    "shahrazur": {
+      "col": 903,
+      "row": 147,
+      "landForced": false
+    },
+    "shakambhari": {
+      "col": 1020,
+      "row": 180,
       "landForced": false
     },
     "shamakhi": {
@@ -1865,9 +6340,69 @@
       "row": 187,
       "landForced": false
     },
+    "shangdang": {
+      "col": 1172,
+      "row": 143,
+      "landForced": false
+    },
     "shangjing": {
       "col": 1197,
       "row": 112,
+      "landForced": false
+    },
+    "shangrao": {
+      "col": 1191,
+      "row": 174,
+      "landForced": false
+    },
+    "shanzhou": {
+      "col": 1164,
+      "row": 148,
+      "landForced": false
+    },
+    "shaozhou": {
+      "col": 1174,
+      "row": 188,
+      "landForced": false
+    },
+    "shenzhou": {
+      "col": 1213,
+      "row": 120,
+      "landForced": false
+    },
+    "shewa": {
+      "col": 879,
+      "row": 249,
+      "landForced": false
+    },
+    "shey": {
+      "col": 1030,
+      "row": 151,
+      "landForced": false
+    },
+    "shezhou": {
+      "col": 1193,
+      "row": 168,
+      "landForced": false
+    },
+    "shicheng": {
+      "col": 1135,
+      "row": 186,
+      "landForced": false
+    },
+    "shihr": {
+      "col": 918,
+      "row": 228,
+      "landForced": false
+    },
+    "shimotsuke": {
+      "col": 1278,
+      "row": 142,
+      "landForced": false
+    },
+    "shinano": {
+      "col": 1271,
+      "row": 143,
       "landForced": false
     },
     "shiraz": {
@@ -1880,6 +6415,46 @@
       "row": 187,
       "landForced": false
     },
+    "shorkot": {
+      "col": 1008,
+      "row": 164,
+      "landForced": false
+    },
+    "shouzhou": {
+      "col": 1187,
+      "row": 157,
+      "landForced": false
+    },
+    "shravanabelagola": {
+      "col": 1025,
+      "row": 236,
+      "landForced": false
+    },
+    "shravasti": {
+      "col": 1048,
+      "row": 177,
+      "landForced": false
+    },
+    "shuburqan": {
+      "col": 983,
+      "row": 141,
+      "landForced": false
+    },
+    "shuixi": {
+      "col": 1142,
+      "row": 179,
+      "landForced": false
+    },
+    "shuozhou": {
+      "col": 1169,
+      "row": 130,
+      "landForced": false
+    },
+    "sialkot": {
+      "col": 1018,
+      "row": 158,
+      "landForced": false
+    },
     "sigtuna": {
       "col": 790,
       "row": 49,
@@ -1890,9 +6465,79 @@
       "row": 162,
       "landForced": false
     },
+    "silla": {
+      "col": 668,
+      "row": 226,
+      "landForced": false
+    },
+    "silves": {
+      "col": 686,
+      "row": 139,
+      "landForced": false
+    },
+    "sima": {
+      "col": 897,
+      "row": 336,
+      "landForced": false
+    },
+    "simhachalam": {
+      "col": 1053,
+      "row": 216,
+      "landForced": false
+    },
+    "sinjar": {
+      "col": 887,
+      "row": 142,
+      "landForced": false
+    },
+    "sinope": {
+      "col": 860,
+      "row": 120,
+      "landForced": false
+    },
+    "siraf": {
+      "col": 929,
+      "row": 177,
+      "landForced": false
+    },
+    "siraya": {
+      "col": 1201,
+      "row": 196,
+      "landForced": false
+    },
+    "sirjan": {
+      "col": 942,
+      "row": 170,
+      "landForced": false
+    },
+    "sirpur": {
+      "col": 1048,
+      "row": 202,
+      "landForced": false
+    },
+    "sisak": {
+      "col": 785,
+      "row": 106,
+      "landForced": false
+    },
+    "sithep": {
+      "col": 1124,
+      "row": 226,
+      "landForced": false
+    },
     "siwa": {
       "col": 822,
       "row": 171,
+      "landForced": false
+    },
+    "sizhou": {
+      "col": 1194,
+      "row": 156,
+      "landForced": false
+    },
+    "sizhou_gz": {
+      "col": 1151,
+      "row": 173,
       "landForced": false
     },
     "skara": {
@@ -1908,6 +6553,11 @@
     "smolensk": {
       "col": 848,
       "row": 68,
+      "landForced": false
+    },
+    "smyrna": {
+      "col": 828,
+      "row": 134,
       "landForced": false
     },
     "snaketown": {
@@ -1930,9 +6580,39 @@
       "row": 190,
       "landForced": false
     },
+    "somapura": {
+      "col": 1075,
+      "row": 187,
+      "landForced": false
+    },
     "somnath": {
       "col": 1001,
       "row": 204,
+      "landForced": false
+    },
+    "songzhou": {
+      "col": 1182,
+      "row": 150,
+      "landForced": false
+    },
+    "sosevur": {
+      "col": 1022,
+      "row": 235,
+      "landForced": false
+    },
+    "sosso": {
+      "col": 690,
+      "row": 234,
+      "landForced": false
+    },
+    "sousse": {
+      "col": 762,
+      "row": 144,
+      "landForced": false
+    },
+    "speyer": {
+      "col": 753,
+      "row": 90,
       "landForced": false
     },
     "spiro": {
@@ -1940,9 +6620,24 @@
       "row": 146,
       "landForced": false
     },
+    "split": {
+      "col": 785,
+      "row": 113,
+      "landForced": false
+    },
+    "spoleto": {
+      "col": 770,
+      "row": 117,
+      "landForced": false
+    },
     "sredets": {
       "col": 813,
       "row": 117,
+      "landForced": false
+    },
+    "srihatta": {
+      "col": 1087,
+      "row": 188,
       "landForced": false
     },
     "srinagar": {
@@ -1950,9 +6645,109 @@
       "row": 151,
       "landForced": false
     },
+    "srisailam": {
+      "col": 1035,
+      "row": 223,
+      "landForced": false
+    },
+    "srivilliputhur": {
+      "col": 1030,
+      "row": 249,
+      "landForced": false
+    },
+    "st_andrews": {
+      "col": 708,
+      "row": 62,
+      "landForced": false
+    },
+    "st_davids": {
+      "col": 699,
+      "row": 80,
+      "landForced": false
+    },
+    "stambhatirtha": {
+      "col": 1010,
+      "row": 198,
+      "landForced": false
+    },
+    "starigard": {
+      "col": 763,
+      "row": 70,
+      "landForced": false
+    },
     "sthanaka": {
       "col": 1011,
       "row": 211,
+      "landForced": false
+    },
+    "strasbourg": {
+      "col": 751,
+      "row": 93,
+      "landForced": false
+    },
+    "suakin": {
+      "col": 869,
+      "row": 211,
+      "landForced": false
+    },
+    "sugamuxi": {
+      "col": 428,
+      "row": 265,
+      "landForced": false
+    },
+    "suizhou": {
+      "col": 1142,
+      "row": 165,
+      "landForced": false
+    },
+    "sulu": {
+      "col": 1204,
+      "row": 264,
+      "landForced": false
+    },
+    "sumenep": {
+      "col": 1175,
+      "row": 316,
+      "landForced": false
+    },
+    "suo": {
+      "col": 1246,
+      "row": 151,
+      "landForced": false
+    },
+    "surigao": {
+      "col": 1222,
+      "row": 250,
+      "landForced": false
+    },
+    "surt": {
+      "col": 786,
+      "row": 163,
+      "landForced": false
+    },
+    "suruga": {
+      "col": 1273,
+      "row": 148,
+      "landForced": false
+    },
+    "susuya": {
+      "col": 1291,
+      "row": 101,
+      "landForced": false
+    },
+    "suzhou": {
+      "col": 1202,
+      "row": 162,
+      "landForced": false
+    },
+    "suzhou_hexi": {
+      "col": 1114,
+      "row": 129,
+      "landForced": false
+    },
+    "syracuse": {
+      "col": 780,
+      "row": 139,
       "landForced": false
     },
     "syuxtun": {
@@ -1970,9 +6765,24 @@
       "row": 135,
       "landForced": false
     },
+    "tacarigua": {
+      "col": 448,
+      "row": 247,
+      "landForced": false
+    },
+    "tadla": {
+      "col": 694,
+      "row": 157,
+      "landForced": false
+    },
     "tadmekka": {
       "col": 725,
       "row": 212,
+      "landForced": false
+    },
+    "tagadur": {
+      "col": 1032,
+      "row": 239,
       "landForced": false
     },
     "tagajo": {
@@ -1980,14 +6790,54 @@
       "row": 134,
       "landForced": false
     },
+    "tagara": {
+      "col": 1024,
+      "row": 214,
+      "landForced": false
+    },
+    "tagaung": {
+      "col": 1104,
+      "row": 194,
+      "landForced": false
+    },
     "tahert": {
       "col": 725,
       "row": 146,
       "landForced": false
     },
+    "tahiti": {
+      "col": 122,
+      "row": 358,
+      "landForced": false
+    },
+    "taif": {
+      "col": 881,
+      "row": 202,
+      "landForced": false
+    },
     "taiyuan": {
       "col": 1170,
       "row": 136,
+      "landForced": false
+    },
+    "taizhou": {
+      "col": 1204,
+      "row": 172,
+      "landForced": false
+    },
+    "tajima": {
+      "col": 1258,
+      "row": 146,
+      "landForced": false
+    },
+    "tajin": {
+      "col": 330,
+      "row": 206,
+      "landForced": false
+    },
+    "taka": {
+      "col": 865,
+      "row": 226,
       "landForced": false
     },
     "takedda": {
@@ -2000,9 +6850,79 @@
       "row": 221,
       "landForced": false
     },
+    "takuapa": {
+      "col": 1113,
+      "row": 252,
+      "landForced": false
+    },
+    "talakad": {
+      "col": 1028,
+      "row": 239,
+      "landForced": false
+    },
+    "talaky": {
+      "col": 907,
+      "row": 388,
+      "landForced": false
+    },
+    "talasea": {
+      "col": 1320,
+      "row": 310,
+      "landForced": false
+    },
+    "taluqan": {
+      "col": 998,
+      "row": 141,
+      "landForced": false
+    },
+    "tamentit": {
+      "col": 719,
+      "row": 176,
+      "landForced": false
+    },
     "tamesna": {
       "col": 690,
       "row": 153,
+      "landForced": false
+    },
+    "tamna": {
+      "col": 1226,
+      "row": 154,
+      "landForced": false
+    },
+    "tamralipti": {
+      "col": 1071,
+      "row": 198,
+      "landForced": false
+    },
+    "tamuin": {
+      "col": 324,
+      "row": 200,
+      "landForced": false
+    },
+    "tana_qirqos": {
+      "col": 870,
+      "row": 239,
+      "landForced": false
+    },
+    "tangier": {
+      "col": 696,
+      "row": 145,
+      "landForced": false
+    },
+    "tango": {
+      "col": 1260,
+      "row": 145,
+      "landForced": false
+    },
+    "tanjungpura": {
+      "col": 1160,
+      "row": 295,
+      "landForced": false
+    },
+    "taozhou": {
+      "col": 1134,
+      "row": 149,
       "landForced": false
     },
     "tapajos": {
@@ -2015,9 +6935,24 @@
       "row": 355,
       "landForced": false
     },
+    "taranto": {
+      "col": 789,
+      "row": 126,
+      "landForced": false
+    },
+    "taraz": {
+      "col": 1005,
+      "row": 116,
+      "landForced": false
+    },
     "tarbatu": {
       "col": 826,
       "row": 54,
+      "landForced": false
+    },
+    "tarim": {
+      "col": 916,
+      "row": 223,
       "landForced": false
     },
     "tarntanya": {
@@ -2025,9 +6960,64 @@
       "row": 427,
       "landForced": false
     },
+    "tarsus": {
+      "col": 859,
+      "row": 140,
+      "landForced": false
+    },
+    "tarudant": {
+      "col": 684,
+      "row": 166,
+      "landForced": false
+    },
+    "tashkurgan": {
+      "col": 1020,
+      "row": 136,
+      "landForced": false
+    },
+    "tayma": {
+      "col": 874,
+      "row": 177,
+      "landForced": false
+    },
+    "taza": {
+      "col": 703,
+      "row": 151,
+      "landForced": false
+    },
     "tbilisi": {
       "col": 899,
       "row": 121,
+      "landForced": false
+    },
+    "tebessa": {
+      "col": 752,
+      "row": 146,
+      "landForced": false
+    },
+    "telavi": {
+      "col": 901,
+      "row": 120,
+      "landForced": false
+    },
+    "tenes": {
+      "col": 725,
+      "row": 142,
+      "landForced": false
+    },
+    "tengyue": {
+      "col": 1114,
+      "row": 187,
+      "landForced": false
+    },
+    "teotenango": {
+      "col": 321,
+      "row": 211,
+      "landForced": false
+    },
+    "terengganu": {
+      "col": 1132,
+      "row": 266,
       "landForced": false
     },
     "ternate": {
@@ -2035,9 +7025,24 @@
       "row": 284,
       "landForced": true
     },
+    "teyuna": {
+      "col": 424,
+      "row": 243,
+      "landForced": false
+    },
     "tezpur": {
       "col": 1091,
       "row": 181,
+      "landForced": false
+    },
+    "thandwe": {
+      "col": 1097,
+      "row": 214,
+      "landForced": false
+    },
+    "thanesar": {
+      "col": 1027,
+      "row": 168,
       "landForced": false
     },
     "thanjavur": {
@@ -2045,9 +7050,24 @@
       "row": 244,
       "landForced": false
     },
+    "tharros": {
+      "col": 754,
+      "row": 128,
+      "landForced": false
+    },
     "thaton": {
       "col": 1109,
       "row": 220,
+      "landForced": false
+    },
+    "thebes": {
+      "col": 813,
+      "row": 134,
+      "landForced": false
+    },
+    "theodosiopolis": {
+      "col": 885,
+      "row": 128,
       "landForced": false
     },
     "thessaloniki": {
@@ -2060,9 +7080,29 @@
       "row": 30,
       "landForced": false
     },
+    "thiruvalla": {
+      "col": 1026,
+      "row": 250,
+      "landForced": false
+    },
     "tholing": {
       "col": 1039,
       "row": 162,
+      "landForced": false
+    },
+    "thrissur": {
+      "col": 1024,
+      "row": 245,
+      "landForced": false
+    },
+    "thurso": {
+      "col": 705,
+      "row": 53,
+      "landForced": false
+    },
+    "tiberias": {
+      "col": 862,
+      "row": 156,
       "landForced": false
     },
     "tibes": {
@@ -2085,6 +7125,41 @@
       "row": 327,
       "landForced": false
     },
+    "tinganes": {
+      "col": 692,
+      "row": 39,
+      "landForced": false
+    },
+    "tingzhou": {
+      "col": 1185,
+      "row": 184,
+      "landForced": false
+    },
+    "tiraqqa": {
+      "col": 710,
+      "row": 223,
+      "landForced": false
+    },
+    "tirmidh": {
+      "col": 989,
+      "row": 139,
+      "landForced": false
+    },
+    "tirunelveli": {
+      "col": 1030,
+      "row": 253,
+      "landForced": false
+    },
+    "tirupati": {
+      "col": 1037,
+      "row": 233,
+      "landForced": false
+    },
+    "tiruvannamalai": {
+      "col": 1036,
+      "row": 239,
+      "landForced": false
+    },
     "tiwanaku": {
       "col": 445,
       "row": 354,
@@ -2093,6 +7168,21 @@
     "tlemcen": {
       "col": 714,
       "row": 148,
+      "landForced": false
+    },
+    "toba": {
+      "col": 1115,
+      "row": 277,
+      "landForced": false
+    },
+    "tobna": {
+      "col": 741,
+      "row": 146,
+      "landForced": false
+    },
+    "tokachi": {
+      "col": 1292,
+      "row": 116,
       "landForced": false
     },
     "toledo": {
@@ -2115,9 +7205,89 @@
       "row": 372,
       "landForced": false
     },
+    "tonghai": {
+      "col": 1131,
+      "row": 191,
+      "landForced": false
+    },
+    "tongoni": {
+      "col": 876,
+      "row": 308,
+      "landForced": false
+    },
+    "tongzhou": {
+      "col": 1203,
+      "row": 160,
+      "landForced": false
+    },
+    "tonsberg": {
+      "col": 761,
+      "row": 50,
+      "landForced": false
+    },
+    "torres": {
+      "col": 753,
+      "row": 124,
+      "landForced": false
+    },
+    "tortosa": {
+      "col": 722,
+      "row": 124,
+      "landForced": false
+    },
+    "tosa": {
+      "col": 1254,
+      "row": 153,
+      "landForced": false
+    },
+    "totomi": {
+      "col": 1271,
+      "row": 149,
+      "landForced": false
+    },
+    "toulouse": {
+      "col": 725,
+      "row": 113,
+      "landForced": false
+    },
+    "tournai": {
+      "col": 733,
+      "row": 85,
+      "landForced": false
+    },
+    "tours": {
+      "col": 722,
+      "row": 98,
+      "landForced": false
+    },
+    "toutswe": {
+      "col": 828,
+      "row": 377,
+      "landForced": false
+    },
+    "tozeur": {
+      "col": 752,
+      "row": 152,
+      "landForced": false
+    },
+    "trani": {
+      "col": 785,
+      "row": 123,
+      "landForced": false
+    },
     "trebizond": {
       "col": 878,
       "row": 124,
+      "landForced": false
+    },
+    "trento": {
+      "col": 764,
+      "row": 103,
+      "landForced": false
+    },
+    "trier": {
+      "col": 746,
+      "row": 89,
       "landForced": false
     },
     "tripoli": {
@@ -2125,9 +7295,24 @@
       "row": 156,
       "landForced": false
     },
+    "tripoli_sham": {
+      "col": 863,
+      "row": 150,
+      "landForced": false
+    },
     "tripuri": {
       "col": 1039,
       "row": 195,
+      "landForced": false
+    },
+    "troyes": {
+      "col": 736,
+      "row": 94,
+      "landForced": false
+    },
+    "truso": {
+      "col": 797,
+      "row": 71,
       "landForced": false
     },
     "tskhumi": {
@@ -2140,6 +7325,31 @@
       "row": 363,
       "landForced": false
     },
+    "tsushima": {
+      "col": 1237,
+      "row": 150,
+      "landForced": false
+    },
+    "tuban": {
+      "col": 1168,
+      "row": 315,
+      "landForced": false
+    },
+    "tulangbawang": {
+      "col": 1141,
+      "row": 305,
+      "landForced": false
+    },
+    "tumen": {
+      "col": 1238,
+      "row": 116,
+      "landForced": false
+    },
+    "tummana": {
+      "col": 1049,
+      "row": 197,
+      "landForced": false
+    },
     "tunis": {
       "col": 760,
       "row": 140,
@@ -2148,6 +7358,41 @@
     "tura": {
       "col": 1120,
       "row": 30,
+      "landForced": false
+    },
+    "turin": {
+      "col": 750,
+      "row": 107,
+      "landForced": false
+    },
+    "turku": {
+      "col": 809,
+      "row": 46,
+      "landForced": false
+    },
+    "turov": {
+      "col": 830,
+      "row": 79,
+      "landForced": false
+    },
+    "tus": {
+      "col": 958,
+      "row": 141,
+      "landForced": false
+    },
+    "tustar": {
+      "col": 915,
+      "row": 159,
+      "landForced": false
+    },
+    "tutuila": {
+      "col": 37,
+      "row": 345,
+      "landForced": false
+    },
+    "tuyenquang": {
+      "col": 1140,
+      "row": 200,
       "landForced": false
     },
     "tyr": {
@@ -2160,9 +7405,39 @@
       "row": 154,
       "landForced": true
     },
+    "uch": {
+      "col": 1004,
+      "row": 171,
+      "landForced": false
+    },
+    "udegram": {
+      "col": 1009,
+      "row": 148,
+      "landForced": false
+    },
+    "udgir": {
+      "col": 1028,
+      "row": 214,
+      "landForced": false
+    },
+    "udmurt": {
+      "col": 932,
+      "row": 60,
+      "landForced": false
+    },
+    "uiju": {
+      "col": 1218,
+      "row": 127,
+      "landForced": false
+    },
     "ujjain": {
       "col": 1023,
       "row": 195,
+      "landForced": false
+    },
+    "ulik": {
+      "col": 1150,
+      "row": 222,
       "landForced": false
     },
     "uluru": {
@@ -2170,15 +7445,40 @@
       "row": 389,
       "landForced": false
     },
+    "unguja_ukuu": {
+      "col": 877,
+      "row": 313,
+      "landForced": false
+    },
+    "ungwana": {
+      "col": 881,
+      "row": 297,
+      "landForced": false
+    },
     "upolu": {
       "col": 33,
       "row": 343,
+      "landForced": false
+    },
+    "uraiyur": {
+      "col": 1034,
+      "row": 244,
       "landForced": false
     },
     "urasoe": {
       "col": 1230,
       "row": 183,
       "landForced": true
+    },
+    "urgell": {
+      "col": 725,
+      "row": 118,
+      "landForced": false
+    },
+    "urmia": {
+      "col": 900,
+      "row": 137,
+      "landForced": false
     },
     "ushuaia": {
       "col": 446,
@@ -2190,9 +7490,29 @@
       "row": 2,
       "landForced": true
     },
+    "utrecht": {
+      "col": 740,
+      "row": 79,
+      "landForced": false
+    },
+    "uvea": {
+      "col": 15,
+      "row": 341,
+      "landForced": false
+    },
     "uxmal": {
       "col": 360,
       "row": 206,
+      "landForced": false
+    },
+    "uzgend": {
+      "col": 1013,
+      "row": 124,
+      "landForced": false
+    },
+    "vadnagar": {
+      "col": 1010,
+      "row": 192,
       "landForced": false
     },
     "valencia": {
@@ -2200,14 +7520,79 @@
       "row": 130,
       "landForced": false
     },
+    "vamanasthali": {
+      "col": 1001,
+      "row": 201,
+      "landForced": false
+    },
+    "van": {
+      "col": 893,
+      "row": 134,
+      "landForced": false
+    },
+    "vannes": {
+      "col": 708,
+      "row": 97,
+      "landForced": false
+    },
     "varanasi": {
       "col": 1052,
       "row": 186,
       "landForced": false
     },
+    "varbola": {
+      "col": 818,
+      "row": 51,
+      "landForced": false
+    },
+    "vardhamana": {
+      "col": 1071,
+      "row": 195,
+      "landForced": false
+    },
     "varjjat": {
       "col": 838,
       "row": 7,
+      "landForced": false
+    },
+    "varna": {
+      "col": 831,
+      "row": 115,
+      "landForced": false
+    },
+    "vasteras": {
+      "col": 786,
+      "row": 49,
+      "landForced": false
+    },
+    "vatapadraka": {
+      "col": 1012,
+      "row": 198,
+      "landForced": false
+    },
+    "vatsagulma": {
+      "col": 1028,
+      "row": 207,
+      "landForced": false
+    },
+    "vavau": {
+      "col": 24,
+      "row": 362,
+      "landForced": false
+    },
+    "vedaranyam": {
+      "col": 1039,
+      "row": 246,
+      "landForced": false
+    },
+    "vellore": {
+      "col": 1036,
+      "row": 236,
+      "landForced": false
+    },
+    "vemulavada": {
+      "col": 1035,
+      "row": 214,
       "landForced": false
     },
     "vengi": {
@@ -2220,14 +7605,59 @@
       "row": 106,
       "landForced": true
     },
+    "verdun": {
+      "col": 741,
+      "row": 91,
+      "landForced": false
+    },
+    "verona": {
+      "col": 763,
+      "row": 106,
+      "landForced": false
+    },
     "vesali": {
       "col": 1092,
       "row": 205,
       "landForced": false
     },
+    "vestribyggd": {
+      "col": 517,
+      "row": 30,
+      "landForced": false
+    },
+    "veszprem": {
+      "col": 791,
+      "row": 99,
+      "landForced": false
+    },
+    "vic": {
+      "col": 729,
+      "row": 120,
+      "landForced": false
+    },
+    "vidin": {
+      "col": 811,
+      "row": 112,
+      "landForced": false
+    },
+    "vidisha": {
+      "col": 1031,
+      "row": 193,
+      "landForced": false
+    },
+    "vigan": {
+      "col": 1201,
+      "row": 217,
+      "landForced": false
+    },
     "vijaya": {
       "col": 1156,
       "row": 232,
+      "landForced": false
+    },
+    "vijayapura": {
+      "col": 1022,
+      "row": 220,
       "landForced": false
     },
     "vikramapura": {
@@ -2240,6 +7670,56 @@
       "row": 186,
       "landForced": false
     },
+    "viru": {
+      "col": 405,
+      "row": 322,
+      "landForced": false
+    },
+    "visby": {
+      "col": 793,
+      "row": 57,
+      "landForced": false
+    },
+    "vizhinjam": {
+      "col": 1028,
+      "row": 253,
+      "landForced": false
+    },
+    "vlaardingen": {
+      "col": 737,
+      "row": 80,
+      "landForced": false
+    },
+    "volodymyr": {
+      "col": 817,
+      "row": 84,
+      "landForced": false
+    },
+    "vuda": {
+      "col": 1430,
+      "row": 358,
+      "landForced": false
+    },
+    "vyatichi": {
+      "col": 870,
+      "row": 71,
+      "landForced": false
+    },
+    "waddan": {
+      "col": 784,
+      "row": 171,
+      "landForced": false
+    },
+    "wadhwan": {
+      "col": 1006,
+      "row": 197,
+      "landForced": false
+    },
+    "wadi_natrun": {
+      "col": 841,
+      "row": 166,
+      "landForced": false
+    },
     "wahgi": {
       "col": 1297,
       "row": 311,
@@ -2248,6 +7728,11 @@
     "waihind": {
       "col": 1009,
       "row": 151,
+      "landForced": false
+    },
+    "wailua": {
+      "col": 82,
+      "row": 199,
       "landForced": false
     },
     "waipio": {
@@ -2260,6 +7745,11 @@
       "row": 454,
       "landForced": false
     },
+    "walata": {
+      "col": 691,
+      "row": 218,
+      "landForced": false
+    },
     "wargla": {
       "col": 741,
       "row": 160,
@@ -2270,9 +7760,39 @@
       "row": 423,
       "landForced": false
     },
+    "wasit": {
+      "col": 905,
+      "row": 159,
+      "landForced": false
+    },
+    "wassu": {
+      "col": 660,
+      "row": 233,
+      "landForced": false
+    },
+    "waterford": {
+      "col": 691,
+      "row": 78,
+      "landForced": false
+    },
     "watugaluh": {
       "col": 1169,
       "row": 318,
+      "landForced": false
+    },
+    "weichu": {
+      "col": 1126,
+      "row": 187,
+      "landForced": false
+    },
+    "wenzhou": {
+      "col": 1202,
+      "row": 176,
+      "landForced": false
+    },
+    "wiangchan": {
+      "col": 1130,
+      "row": 216,
       "landForced": false
     },
     "winchester": {
@@ -2280,9 +7800,109 @@
       "row": 83,
       "landForced": false
     },
+    "wolin": {
+      "col": 778,
+      "row": 72,
+      "landForced": false
+    },
+    "wroclaw": {
+      "col": 788,
+      "row": 83,
+      "landForced": false
+    },
+    "wuguo": {
+      "col": 1238,
+      "row": 102,
+      "landForced": false
+    },
+    "wuling": {
+      "col": 1166,
+      "row": 171,
+      "landForced": false
+    },
+    "wurzburg": {
+      "col": 759,
+      "row": 88,
+      "landForced": false
+    },
+    "wuzhou": {
+      "col": 1165,
+      "row": 194,
+      "landForced": false
+    },
+    "xaragua": {
+      "col": 429,
+      "row": 214,
+      "landForced": false
+    },
+    "xaymaca": {
+      "col": 410,
+      "row": 215,
+      "landForced": false
+    },
+    "xiangzhou": {
+      "col": 1168,
+      "row": 159,
+      "landForced": false
+    },
+    "xianzhou": {
+      "col": 1207,
+      "row": 121,
+      "landForced": false
+    },
+    "xiaqiu": {
+      "col": 1187,
+      "row": 145,
+      "landForced": false
+    },
     "xiazhou": {
       "col": 1155,
       "row": 136,
+      "landForced": false
+    },
+    "xinghua": {
+      "col": 1196,
+      "row": 186,
+      "landForced": false
+    },
+    "xingyuan": {
+      "col": 1148,
+      "row": 155,
+      "landForced": false
+    },
+    "xingzhou": {
+      "col": 1178,
+      "row": 139,
+      "landForced": false
+    },
+    "xinzhou": {
+      "col": 1170,
+      "row": 134,
+      "landForced": false
+    },
+    "xiongzhou": {
+      "col": 1184,
+      "row": 132,
+      "landForced": false
+    },
+    "xiuzhou": {
+      "col": 1203,
+      "row": 165,
+      "landForced": false
+    },
+    "xuanzhou": {
+      "col": 1195,
+      "row": 164,
+      "landForced": false
+    },
+    "xuzhou": {
+      "col": 1188,
+      "row": 150,
+      "landForced": false
+    },
+    "yalu_jurchen": {
+      "col": 1224,
+      "row": 123,
       "landForced": false
     },
     "yamal": {
@@ -2290,9 +7910,24 @@
       "row": 18,
       "landForced": false
     },
+    "yanbu": {
+      "col": 872,
+      "row": 191,
+      "landForced": false
+    },
+    "yandao": {
+      "col": 1132,
+      "row": 168,
+      "landForced": false
+    },
     "yangikent": {
       "col": 969,
       "row": 105,
+      "landForced": false
+    },
+    "yangju": {
+      "col": 1228,
+      "row": 138,
       "landForced": false
     },
     "yangzhou": {
@@ -2305,6 +7940,21 @@
       "row": 128,
       "landForced": false
     },
+    "yanzhou": {
+      "col": 1157,
+      "row": 141,
+      "landForced": false
+    },
+    "yap": {
+      "col": 1272,
+      "row": 249,
+      "landForced": false
+    },
+    "yarkand": {
+      "col": 1028,
+      "row": 134,
+      "landForced": false
+    },
     "yasodharapura": {
       "col": 1135,
       "row": 234,
@@ -2313,6 +7963,31 @@
     "yayatinagara": {
       "col": 1055,
       "row": 204,
+      "landForced": false
+    },
+    "yazd": {
+      "col": 937,
+      "row": 160,
+      "landForced": false
+    },
+    "yazhou": {
+      "col": 1158,
+      "row": 214,
+      "landForced": false
+    },
+    "yellow_jacket": {
+      "col": 285,
+      "row": 137,
+      "landForced": false
+    },
+    "yingzhou": {
+      "col": 1172,
+      "row": 129,
+      "landForced": false
+    },
+    "yinsheng": {
+      "col": 1123,
+      "row": 190,
       "landForced": false
     },
     "yinzhou": {
@@ -2325,9 +8000,49 @@
       "row": 337,
       "landForced": false
     },
+    "yizhou": {
+      "col": 1154,
+      "row": 190,
+      "landForced": false
+    },
+    "yizhou_liao": {
+      "col": 1182,
+      "row": 130,
+      "landForced": false
+    },
+    "yongchang": {
+      "col": 1116,
+      "row": 187,
+      "landForced": false
+    },
+    "yongzhou": {
+      "col": 1153,
+      "row": 196,
+      "landForced": false
+    },
+    "yongzhou_liao": {
+      "col": 1200,
+      "row": 114,
+      "landForced": false
+    },
+    "yonok": {
+      "col": 1120,
+      "row": 206,
+      "landForced": false
+    },
     "york": {
       "col": 715,
       "row": 72,
+      "landForced": false
+    },
+    "yuanling": {
+      "col": 1161,
+      "row": 174,
+      "landForced": false
+    },
+    "yuezhou": {
+      "col": 1202,
+      "row": 168,
       "landForced": false
     },
     "yugra": {
@@ -2340,6 +8055,16 @@
       "row": 127,
       "landForced": false
     },
+    "yuyang": {
+      "col": 1189,
+      "row": 127,
+      "landForced": false
+    },
+    "yuzhou": {
+      "col": 1146,
+      "row": 169,
+      "landForced": false
+    },
     "zaachila": {
       "col": 333,
       "row": 220,
@@ -2348,6 +8073,31 @@
     "zabid": {
       "col": 893,
       "row": 231,
+      "landForced": false
+    },
+    "zacapu": {
+      "col": 312,
+      "row": 208,
+      "landForced": false
+    },
+    "zaculeu": {
+      "col": 354,
+      "row": 226,
+      "landForced": false
+    },
+    "zafar": {
+      "col": 936,
+      "row": 219,
+      "landForced": false
+    },
+    "zanjan": {
+      "col": 913,
+      "row": 141,
+      "landForced": false
+    },
+    "zankor": {
+      "col": 838,
+      "row": 229,
       "landForced": false
     },
     "zara": {
@@ -2360,9 +8110,24 @@
       "row": 121,
       "landForced": false
     },
+    "zaranj": {
+      "col": 967,
+      "row": 164,
+      "landForced": false
+    },
     "zawila": {
       "col": 780,
       "row": 183,
+      "landForced": false
+    },
+    "zaysan_camps": {
+      "col": 1056,
+      "row": 96,
+      "landForced": false
+    },
+    "zazzau": {
+      "col": 750,
+      "row": 246,
       "landForced": false
     },
     "zeila": {
@@ -2370,9 +8135,34 @@
       "row": 242,
       "landForced": false
     },
+    "zenu": {
+      "col": 419,
+      "row": 253,
+      "landForced": false
+    },
+    "zhangzhou": {
+      "col": 1190,
+      "row": 189,
+      "landForced": false
+    },
     "zhending": {
       "col": 1178,
       "row": 135,
+      "landForced": false
+    },
+    "zhengzhou": {
+      "col": 1174,
+      "row": 149,
+      "landForced": false
+    },
+    "zhongjing_xi": {
+      "col": 1196,
+      "row": 121,
+      "landForced": false
+    },
+    "zizhou": {
+      "col": 1140,
+      "row": 163,
       "landForced": false
     }
   },
@@ -2419,5 +8209,5 @@
     }
   ],
   "bakedOn": "2026-11-29",
-  "sha": "ecf3b0d311206079"
+  "sha": "8d04546bfd3a5ac4"
 }

@@ -5,7 +5,7 @@ import { CommandSchema, type Command } from './commands.ts';
 import { hashState } from './hash.ts';
 import { sortedIds } from './util/sortedIds.ts';
 import type { World } from './economy/world.ts';
-import { newGame } from './newGame.ts';
+import { initialSettlement, newGame } from './newGame.ts';
 import { startingTechs } from './tech/tech.ts';
 import { deriveRng, type RngState } from './rng.ts';
 import { DealItemSchema } from './diplomacy/deals.ts';
@@ -539,6 +539,31 @@ export const MIGRATIONS: Readonly<
     return { ...save, saveVersion: 6, state: migrated, stateHash: hashState(migrated) };
   },
   /** v9 → v10 (Phase 8): hot-seat saves record whose turn it is; older saves start with player 1. */
+  /**
+   * v10 → v11 (Phase 9, the bigger world): settlements added to the world since the save are
+   * placed as they stood in 1000. Those whose realm of 1000 is not in the game are independent.
+   */
+  10: (save, ctx) => {
+    const state = save['state'] as Json;
+    const meta = state['meta'] as Json;
+    let settlements = state['settlements'] as Record<string, Json>;
+    const factions = state['factions'] as Record<string, Json>;
+    if (ctx && meta['scenarioId'] === ctx.scenarioId) {
+      const added: Record<string, Json> = {};
+      for (const id of ctx.world.settlementIds) {
+        if (settlements[id]) continue;
+        const owner = ctx.world.settlements[id]!.owner1000;
+        added[id] = initialSettlement(
+          ctx.world,
+          id,
+          owner !== 'independent' && factions[owner] ? owner : 'independent',
+        ) as unknown as Json;
+      }
+      settlements = { ...settlements, ...added };
+    }
+    const migrated: Json = { ...state, settlements, meta: { ...meta, saveVersion: 11 } };
+    return { ...save, saveVersion: 11, state: migrated, stateHash: hashState(migrated) };
+  },
   9: (save) => {
     const state = save['state'] as Json;
     const meta = state['meta'] as Json;

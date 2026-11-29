@@ -133,7 +133,9 @@ export function crossReferenceProblems(data: GameData): string[] {
       }
       if (c.requiresReligion && !s.religionShares[c.requiresReligion])
         problems.push(`${where} ${cid} needs ${c.requiresReligion} present`);
-      if (c.requiresCulture && c.requiresCulture !== s.culture)
+      // Phase 9: a building of a culture group is open to every regional culture in the group.
+      const sGroup = data.cultures.find((x) => x.id === s.culture)?.group ?? s.culture;
+      if (c.requiresCulture && c.requiresCulture !== s.culture && c.requiresCulture !== sGroup)
         problems.push(`${where} ${cid} is unique to ${c.requiresCulture}`);
       if (cid === 'core_government') gov = level;
       if (cid === 'walls') walls = level;
