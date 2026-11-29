@@ -1210,3 +1210,44 @@
   opacity: 1;
   font-weight: bold;
 }
+
+/* Realm events (Phase 6b) */
+.storyText {
+  font-family: var(--serif);
+  line-height: 1.45;
+  margin: 0 0 12px;
+}
+.storyChoices {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.storyChoice {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 2px;
+  text-align: left;
+  padding: 8px 10px;
+  border: 1px solid var(--gold-dim);
+  border-radius: 4px;
+  background: rgba(255, 255, 255, 0.04);
+  color: inherit;
+  cursor: pointer;
+}
+.storyChoice:hover,
+.storyChoice:focus-visible {
+  border-color: var(--gold, #c9a227);
+  background: rgba(255, 255, 255, 0.09);
+}
+.storyChoice small {
+  opacity: 0.8;
+}
+.linkButton {
+  background: none;
+  border: none;
+  padding: 0;
+  color: inherit;
+  text-decoration: underline;
+  cursor: pointer;
+}

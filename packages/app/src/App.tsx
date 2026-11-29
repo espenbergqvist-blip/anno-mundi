@@ -25,6 +25,8 @@ import {
   LoadDialog,
   MinimapCanvas,
   RegionLabel,
+  StoryDialog,
+  type StoryView,
   NewGameDialog,
   SaveDialog,
   SettlementPanel,
@@ -289,6 +291,8 @@ export function App({ map, worker }: { map: MapInput; worker: Comlink.Remote<Wor
   const [dealOpts, setDealOpts] = useState<DealOptionsView | null>(null);
   const [dealPrev, setDealPrev] = useState<DealPreviewView | null>(null);
   const [offers, setOffers] = useState<OfferView[]>([]);
+  const [stories, setStories] = useState<StoryView[]>([]);
+  const [storyLater, setStoryLater] = useState<string[]>([]);
   const [sanctioned, setSanctioned] = useState<SanctionedView | null>(null);
   const [debug, setDebug] = useState(false);
   const [stats, setStats] = useState<StatsView>({ avgFps: 0, worstFrameMs: 0, ppt: 0 });
@@ -434,6 +438,13 @@ export function App({ map, worker }: { map: MapInput; worker: Comlink.Remote<Wor
     }
     void startGame(randomSeed(), 2, scenario.defaultFaction);
   }, [startGame]);
+
+  // Realm events waiting for a choice (Phase 6b), refreshed after every change.
+  useEffect(() => {
+    if (!game) return;
+    void worker.stories().then(setStories);
+  }, [game, worker]);
+  const story = stories.find((x) => !storyLater.includes(x.key)) ?? null;
 
   // Details of the selected settlement, refreshed after every change.
   useEffect(() => {
@@ -1194,6 +1205,15 @@ export function App({ map, worker }: { map: MapInput; worker: Comlink.Remote<Wor
       )}
       {army && !selectedView && (
         <ArmyPanel key={army.id} a={army} actions={armyActions} onClose={() => setArmySel(null)} />
+      )}
+      {story && !dialog && !battle && !summary && (
+        <StoryDialog
+          story={story}
+          onChoose={(choice) =>
+            void send({ type: 'ChooseEvent', factionId: me ?? '', key: story.key, choice })
+          }
+          onLater={() => setStoryLater((l) => [...l, story.key])}
+        />
       )}
       {summary && !selectedView && !army && !agent && (
         <TurnSummary

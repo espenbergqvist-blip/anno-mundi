@@ -59,6 +59,7 @@ import {
   describeItem,
   faithView,
   offersView,
+  storiesView,
   relationsView,
   sanctionedView,
 } from './workerDiplomacy.ts';
@@ -810,6 +811,9 @@ const api = {
   faith: (id: string) => faithView(world, game(), id),
   sanctioned: () => sanctionedView(world, game(), playerFaction()),
   describeItems: (items: DealItem[]) => items.map((i) => describeItem(game(), i)),
+  /** Realm events waiting for the player's choice (Phase 6b), with each choice's effects. */
+  stories: () => storiesView(world, game(), playerFaction()),
+
   court: (faction?: string) =>
     courtView(world, game(), faction ?? playerFaction() ?? '', playerFaction()),
   character: (id: string) => {

@@ -20,6 +20,7 @@ import {
   type GameState,
   type World,
   inContact,
+  type StoryEffect,
 } from '@anno/sim';
 import { factionById, religionById, settlementById } from './staticData.ts';
 
@@ -247,4 +248,78 @@ export function sanctionedView(world: World, s: GameState, me: string | null) {
       };
   }
   return { wars, declare, myFaith: myFaith ? (religionById.get(myFaith)?.name ?? myFaith) : null };
+}
+
+/** Pending realm events for the player, ready for the event window (Phase 6b). */
+export function storiesView(world: World, s: GameState, me: string | null) {
+  if (!me) return [];
+  const capital = world.factions[me]?.capital ?? '';
+  const place = (p: string) => townName(p === 'capital' ? capital : p);
+  const describe = (e: StoryEffect): { key: string; params: Record<string, string | number> } => {
+    switch (e.kind) {
+      case 'treasury':
+        return {
+          key: e.value >= 0 ? 'story.fx.coinGain' : 'story.fx.coinLoss',
+          params: { n: Math.abs(e.value) },
+        };
+      case 'reputation':
+        return { key: 'story.fx.reputation', params: { n: e.value } };
+      case 'standing':
+        return { key: 'story.fx.standing', params: { n: e.value } };
+      case 'trait':
+        return {
+          key: `${e.gain > 0 ? 'story.fx.traitGain' : 'story.fx.traitLoss'}.${e.who}`,
+          params: { trait: world.traits[e.trait]?.levels[0]?.label ?? e.trait },
+        };
+      case 'population':
+        return { key: 'story.fx.population', params: { place: place(e.settlement), n: e.pct } };
+      case 'buildingLevel':
+        return {
+          key: 'story.fx.building',
+          params: {
+            place: place(e.settlement),
+            building: world.buildings[e.chain]?.name ?? e.chain,
+          },
+        };
+      case 'units':
+        return {
+          key: 'story.fx.units',
+          params: {
+            count: e.count,
+            unit: world.units[e.unit]?.name ?? e.unit,
+            place: place(e.settlement),
+          },
+        };
+      case 'faith':
+        return {
+          key: 'story.fx.faith',
+          params: {
+            place: place(e.settlement),
+            religion: religionById.get(e.religion)?.name ?? e.religion,
+            n: Math.trunc(e.bp / 100),
+          },
+        };
+      case 'grievance':
+        return { key: 'story.fx.grievance', params: { faction: factionName(e.faction) } };
+    }
+  };
+  return (s.story?.pending ?? [])
+    .filter((p) => p.faction === me)
+    .flatMap((p) => {
+      const ev = world.stories[p.event];
+      if (!ev) return [];
+      return [
+        {
+          key: p.key,
+          title: ev.title,
+          text: ev.text,
+          turnsLeft: Math.max(0, p.expiresTurn - s.meta.turn),
+          choices: ev.choices.map((c) => ({
+            id: c.id,
+            label: c.label,
+            effects: c.effects.map(describe),
+          })),
+        },
+      ];
+    });
 }
