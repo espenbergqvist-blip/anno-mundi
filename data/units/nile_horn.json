@@ -1,0 +1,140 @@
+[
+  {
+    "id": "nh_levy_spearmen",
+    "name": "Levy Spearmen",
+    "culture": "nile_horn",
+    "men": 160,
+    "attack": 5,
+    "defence": 6,
+    "armour": 3,
+    "morale": 6,
+    "missile": 0,
+    "charge": 3,
+    "upkeep": 75,
+    "cost": 250,
+    "turns": 1,
+    "tags": ["infantry", "spear", "levy"],
+    "recruitFrom": ["barracks", 1],
+    "description": "Farmers of the river valley or the highlands called out with spear and shield.",
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "Generic culture-group roster (Phase 6a; full rosters in Phase 6b). Unit type and role: model knowledge — needs verification. Stats, cost and upkeep are invented for game balance."
+    }
+  },
+  {
+    "id": "nh_archers",
+    "name": "Nubian Archers",
+    "culture": "nile_horn",
+    "men": 120,
+    "attack": 6,
+    "defence": 6,
+    "armour": 6,
+    "morale": 11,
+    "missile": 13,
+    "charge": 2,
+    "upkeep": 140,
+    "cost": 560,
+    "turns": 2,
+    "tags": ["infantry", "missile"],
+    "recruitFrom": ["archery", 2],
+    "description": "Bowmen of the middle Nile, famed since antiquity for the accuracy of their archery.",
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "Generic culture-group roster (Phase 6a; full rosters in Phase 6b). Unit type and role: model knowledge — needs verification. Stats, cost and upkeep are invented for game balance."
+    }
+  },
+  {
+    "id": "nh_shield_spearmen",
+    "name": "Shield Spearmen",
+    "culture": "nile_horn",
+    "men": 140,
+    "attack": 8,
+    "defence": 9,
+    "armour": 6,
+    "morale": 9,
+    "missile": 0,
+    "charge": 5,
+    "upkeep": 120,
+    "cost": 450,
+    "turns": 1,
+    "tags": ["infantry", "spear"],
+    "recruitFrom": ["barracks", 2],
+    "description": "Trained spearmen with large hide shields, the steady centre of the line.",
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "Generic culture-group roster (Phase 6a; full rosters in Phase 6b). Unit type and role: model knowledge — needs verification. Stats, cost and upkeep are invented for game balance."
+    }
+  },
+  {
+    "id": "nh_camel_riders",
+    "name": "Camel Riders",
+    "culture": "nile_horn",
+    "men": 70,
+    "attack": 7,
+    "defence": 6,
+    "armour": 3,
+    "morale": 8,
+    "missile": 4,
+    "charge": 6,
+    "upkeep": 160,
+    "cost": 560,
+    "turns": 1,
+    "tags": ["camel", "cavalry", "light"],
+    "recruitFrom": ["stables", 1],
+    "description": "Riders from the desert and the Red Sea hills, fast and hardy in dry country.",
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "Generic culture-group roster (Phase 6a; full rosters in Phase 6b). Unit type and role: model knowledge — needs verification. Stats, cost and upkeep are invented for game balance."
+    }
+  },
+  {
+    "id": "nh_mounted_lancers",
+    "name": "Mounted Lancers",
+    "culture": "nile_horn",
+    "men": 70,
+    "attack": 9,
+    "defence": 7,
+    "armour": 6,
+    "morale": 10,
+    "missile": 0,
+    "charge": 10,
+    "upkeep": 200,
+    "cost": 740,
+    "turns": 1,
+    "tags": ["cavalry"],
+    "recruitFrom": ["stables", 2],
+    "description": "The horsemen of the nobility with lance and sword.",
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "Generic culture-group roster (Phase 6a; full rosters in Phase 6b). Unit type and role: model knowledge — needs verification. Stats, cost and upkeep are invented for game balance."
+    }
+  },
+  {
+    "id": "nh_royal_guard",
+    "name": "Royal Guard Horsemen",
+    "culture": "nile_horn",
+    "men": 40,
+    "attack": 12,
+    "defence": 12,
+    "armour": 13,
+    "morale": 14,
+    "missile": 0,
+    "charge": 12,
+    "upkeep": 200,
+    "cost": 0,
+    "turns": 1,
+    "tags": ["cavalry", "heavy", "elite", "bodyguard"],
+    "recruitFrom": ["core_government", 6],
+    "description": "The king's household riders, who stay at the king's side in battle.",
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "Generic culture-group roster (Phase 6a; full rosters in Phase 6b). Unit type and role: model knowledge — needs verification. Stats, cost and upkeep are invented for game balance."
+    }
+  }
+]

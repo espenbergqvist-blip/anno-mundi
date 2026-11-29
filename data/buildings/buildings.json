@@ -2009,5 +2009,985 @@
       "sourceIds": [],
       "note": "building type model knowledge — needs verification; effect invented"
     }
+  },
+  {
+    "id": "worship_hindu",
+    "name": "Places of worship (Hinduism)",
+    "category": "religion",
+    "levels": [
+      {
+        "level": 1,
+        "name": "Shrine",
+        "minTier": 1,
+        "cost": 300,
+        "years": 1,
+        "effects": [
+          {
+            "kind": "orderBp",
+            "value": 150
+          },
+          {
+            "kind": "conversionBp",
+            "value": 100
+          }
+        ]
+      },
+      {
+        "level": 2,
+        "name": "Temple",
+        "minTier": 2,
+        "cost": 900,
+        "years": 2,
+        "effects": [
+          {
+            "kind": "orderBp",
+            "value": 300
+          },
+          {
+            "kind": "conversionBp",
+            "value": 200
+          }
+        ]
+      },
+      {
+        "level": 3,
+        "name": "Great temple",
+        "minTier": 4,
+        "cost": 2600,
+        "years": 4,
+        "effects": [
+          {
+            "kind": "orderBp",
+            "value": 500
+          },
+          {
+            "kind": "conversionBp",
+            "value": 350
+          }
+        ]
+      }
+    ],
+    "cityOnly": false,
+    "castleOnly": false,
+    "coastal": false,
+    "requiresResource": [],
+    "requiresReligion": "hinduism",
+    "requiresCulture": null,
+    "nameByCulture": {},
+    "provenance": {
+      "status": "invented",
+      "sourceIds": [],
+      "note": "game structure; level names are generic descriptive terms"
+    }
+  },
+  {
+    "id": "worship_jain",
+    "name": "Places of worship (Jainism)",
+    "category": "religion",
+    "levels": [
+      {
+        "level": 1,
+        "name": "Shrine",
+        "minTier": 1,
+        "cost": 300,
+        "years": 1,
+        "effects": [
+          {
+            "kind": "orderBp",
+            "value": 150
+          },
+          {
+            "kind": "conversionBp",
+            "value": 100
+          }
+        ]
+      },
+      {
+        "level": 2,
+        "name": "Temple",
+        "minTier": 2,
+        "cost": 900,
+        "years": 2,
+        "effects": [
+          {
+            "kind": "orderBp",
+            "value": 300
+          },
+          {
+            "kind": "conversionBp",
+            "value": 200
+          }
+        ]
+      },
+      {
+        "level": 3,
+        "name": "Great temple",
+        "minTier": 4,
+        "cost": 2600,
+        "years": 4,
+        "effects": [
+          {
+            "kind": "orderBp",
+            "value": 500
+          },
+          {
+            "kind": "conversionBp",
+            "value": 350
+          }
+        ]
+      }
+    ],
+    "cityOnly": false,
+    "castleOnly": false,
+    "coastal": false,
+    "requiresResource": [],
+    "requiresReligion": "jainism",
+    "requiresCulture": null,
+    "nameByCulture": {},
+    "provenance": {
+      "status": "invented",
+      "sourceIds": [],
+      "note": "game structure; level names are generic descriptive terms"
+    }
+  },
+  {
+    "id": "worship_buddhist",
+    "name": "Places of worship (Buddhism)",
+    "category": "religion",
+    "levels": [
+      {
+        "level": 1,
+        "name": "Shrine",
+        "minTier": 1,
+        "cost": 300,
+        "years": 1,
+        "effects": [
+          {
+            "kind": "orderBp",
+            "value": 150
+          },
+          {
+            "kind": "conversionBp",
+            "value": 100
+          }
+        ]
+      },
+      {
+        "level": 2,
+        "name": "Monastery",
+        "minTier": 2,
+        "cost": 900,
+        "years": 2,
+        "effects": [
+          {
+            "kind": "orderBp",
+            "value": 300
+          },
+          {
+            "kind": "conversionBp",
+            "value": 200
+          }
+        ]
+      },
+      {
+        "level": 3,
+        "name": "Great monastery",
+        "minTier": 4,
+        "cost": 2600,
+        "years": 4,
+        "effects": [
+          {
+            "kind": "orderBp",
+            "value": 500
+          },
+          {
+            "kind": "conversionBp",
+            "value": 350
+          }
+        ]
+      }
+    ],
+    "cityOnly": false,
+    "castleOnly": false,
+    "coastal": false,
+    "requiresResource": [],
+    "requiresReligion": "buddhism",
+    "requiresCulture": null,
+    "nameByCulture": {},
+    "provenance": {
+      "status": "invented",
+      "sourceIds": [],
+      "note": "game structure; level names are generic descriptive terms"
+    }
+  },
+  {
+    "id": "worship_chinese",
+    "name": "Places of worship (Chinese religion)",
+    "category": "religion",
+    "levels": [
+      {
+        "level": 1,
+        "name": "Local shrine",
+        "minTier": 1,
+        "cost": 300,
+        "years": 1,
+        "effects": [
+          {
+            "kind": "orderBp",
+            "value": 150
+          },
+          {
+            "kind": "conversionBp",
+            "value": 100
+          }
+        ]
+      },
+      {
+        "level": 2,
+        "name": "Temple",
+        "minTier": 2,
+        "cost": 900,
+        "years": 2,
+        "effects": [
+          {
+            "kind": "orderBp",
+            "value": 300
+          },
+          {
+            "kind": "conversionBp",
+            "value": 200
+          }
+        ]
+      },
+      {
+        "level": 3,
+        "name": "Great temple",
+        "minTier": 4,
+        "cost": 2600,
+        "years": 4,
+        "effects": [
+          {
+            "kind": "orderBp",
+            "value": 500
+          },
+          {
+            "kind": "conversionBp",
+            "value": 350
+          }
+        ]
+      }
+    ],
+    "cityOnly": false,
+    "castleOnly": false,
+    "coastal": false,
+    "requiresResource": [],
+    "requiresReligion": "chinese_religion",
+    "requiresCulture": null,
+    "nameByCulture": {},
+    "provenance": {
+      "status": "invented",
+      "sourceIds": [],
+      "note": "game structure; level names are generic descriptive terms"
+    }
+  },
+  {
+    "id": "worship_shinto_buddhist",
+    "name": "Places of worship (Shinto–Buddhist practice)",
+    "category": "religion",
+    "levels": [
+      {
+        "level": 1,
+        "name": "Shrine",
+        "minTier": 1,
+        "cost": 300,
+        "years": 1,
+        "effects": [
+          {
+            "kind": "orderBp",
+            "value": 150
+          },
+          {
+            "kind": "conversionBp",
+            "value": 100
+          }
+        ]
+      },
+      {
+        "level": 2,
+        "name": "Shrine-temple",
+        "minTier": 2,
+        "cost": 900,
+        "years": 2,
+        "effects": [
+          {
+            "kind": "orderBp",
+            "value": 300
+          },
+          {
+            "kind": "conversionBp",
+            "value": 200
+          }
+        ]
+      },
+      {
+        "level": 3,
+        "name": "Great shrine-temple",
+        "minTier": 4,
+        "cost": 2600,
+        "years": 4,
+        "effects": [
+          {
+            "kind": "orderBp",
+            "value": 500
+          },
+          {
+            "kind": "conversionBp",
+            "value": 350
+          }
+        ]
+      }
+    ],
+    "cityOnly": false,
+    "castleOnly": false,
+    "coastal": false,
+    "requiresResource": [],
+    "requiresReligion": "shinto_buddhist",
+    "requiresCulture": null,
+    "nameByCulture": {},
+    "provenance": {
+      "status": "invented",
+      "sourceIds": [],
+      "note": "game structure; level names are generic descriptive terms"
+    }
+  },
+  {
+    "id": "worship_steppe",
+    "name": "Places of worship (Tengri and steppe traditions)",
+    "category": "religion",
+    "levels": [
+      {
+        "level": 1,
+        "name": "Sacred cairn",
+        "minTier": 1,
+        "cost": 300,
+        "years": 1,
+        "effects": [
+          {
+            "kind": "orderBp",
+            "value": 150
+          },
+          {
+            "kind": "conversionBp",
+            "value": 100
+          }
+        ]
+      },
+      {
+        "level": 2,
+        "name": "Sacred site",
+        "minTier": 2,
+        "cost": 900,
+        "years": 2,
+        "effects": [
+          {
+            "kind": "orderBp",
+            "value": 300
+          },
+          {
+            "kind": "conversionBp",
+            "value": 200
+          }
+        ]
+      },
+      {
+        "level": 3,
+        "name": "Great sacred site",
+        "minTier": 4,
+        "cost": 2600,
+        "years": 4,
+        "effects": [
+          {
+            "kind": "orderBp",
+            "value": 500
+          },
+          {
+            "kind": "conversionBp",
+            "value": 350
+          }
+        ]
+      }
+    ],
+    "cityOnly": false,
+    "castleOnly": false,
+    "coastal": false,
+    "requiresResource": [],
+    "requiresReligion": "tengri_steppe",
+    "requiresCulture": null,
+    "nameByCulture": {},
+    "provenance": {
+      "status": "invented",
+      "sourceIds": [],
+      "note": "game structure; level names are generic descriptive terms"
+    }
+  },
+  {
+    "id": "worship_uralic",
+    "name": "Places of worship (Uralic traditions)",
+    "category": "religion",
+    "levels": [
+      {
+        "level": 1,
+        "name": "Sacred grove",
+        "minTier": 1,
+        "cost": 300,
+        "years": 1,
+        "effects": [
+          {
+            "kind": "orderBp",
+            "value": 150
+          },
+          {
+            "kind": "conversionBp",
+            "value": 100
+          }
+        ]
+      },
+      {
+        "level": 2,
+        "name": "Sacred site",
+        "minTier": 2,
+        "cost": 900,
+        "years": 2,
+        "effects": [
+          {
+            "kind": "orderBp",
+            "value": 300
+          },
+          {
+            "kind": "conversionBp",
+            "value": 200
+          }
+        ]
+      },
+      {
+        "level": 3,
+        "name": "Great sacred site",
+        "minTier": 4,
+        "cost": 2600,
+        "years": 4,
+        "effects": [
+          {
+            "kind": "orderBp",
+            "value": 500
+          },
+          {
+            "kind": "conversionBp",
+            "value": 350
+          }
+        ]
+      }
+    ],
+    "cityOnly": false,
+    "castleOnly": false,
+    "coastal": false,
+    "requiresResource": [],
+    "requiresReligion": "uralic_traditions",
+    "requiresCulture": null,
+    "nameByCulture": {},
+    "provenance": {
+      "status": "invented",
+      "sourceIds": [],
+      "note": "game structure; level names are generic descriptive terms"
+    }
+  },
+  {
+    "id": "worship_west_african",
+    "name": "Places of worship (West African traditional religions)",
+    "category": "religion",
+    "levels": [
+      {
+        "level": 1,
+        "name": "Shrine",
+        "minTier": 1,
+        "cost": 300,
+        "years": 1,
+        "effects": [
+          {
+            "kind": "orderBp",
+            "value": 150
+          },
+          {
+            "kind": "conversionBp",
+            "value": 100
+          }
+        ]
+      },
+      {
+        "level": 2,
+        "name": "Shrine house",
+        "minTier": 2,
+        "cost": 900,
+        "years": 2,
+        "effects": [
+          {
+            "kind": "orderBp",
+            "value": 300
+          },
+          {
+            "kind": "conversionBp",
+            "value": 200
+          }
+        ]
+      },
+      {
+        "level": 3,
+        "name": "Great shrine",
+        "minTier": 4,
+        "cost": 2600,
+        "years": 4,
+        "effects": [
+          {
+            "kind": "orderBp",
+            "value": 500
+          },
+          {
+            "kind": "conversionBp",
+            "value": 350
+          }
+        ]
+      }
+    ],
+    "cityOnly": false,
+    "castleOnly": false,
+    "coastal": false,
+    "requiresResource": [],
+    "requiresReligion": "west_african_traditional",
+    "requiresCulture": null,
+    "nameByCulture": {},
+    "provenance": {
+      "status": "invented",
+      "sourceIds": [],
+      "note": "game structure; level names are generic descriptive terms"
+    }
+  },
+  {
+    "id": "worship_bantu",
+    "name": "Places of worship (Bantu and Southern African traditions)",
+    "category": "religion",
+    "levels": [
+      {
+        "level": 1,
+        "name": "Shrine",
+        "minTier": 1,
+        "cost": 300,
+        "years": 1,
+        "effects": [
+          {
+            "kind": "orderBp",
+            "value": 150
+          },
+          {
+            "kind": "conversionBp",
+            "value": 100
+          }
+        ]
+      },
+      {
+        "level": 2,
+        "name": "Shrine enclosure",
+        "minTier": 2,
+        "cost": 900,
+        "years": 2,
+        "effects": [
+          {
+            "kind": "orderBp",
+            "value": 300
+          },
+          {
+            "kind": "conversionBp",
+            "value": 200
+          }
+        ]
+      },
+      {
+        "level": 3,
+        "name": "Great shrine",
+        "minTier": 4,
+        "cost": 2600,
+        "years": 4,
+        "effects": [
+          {
+            "kind": "orderBp",
+            "value": 500
+          },
+          {
+            "kind": "conversionBp",
+            "value": 350
+          }
+        ]
+      }
+    ],
+    "cityOnly": false,
+    "castleOnly": false,
+    "coastal": false,
+    "requiresResource": [],
+    "requiresReligion": "bantu_traditions",
+    "requiresCulture": null,
+    "nameByCulture": {},
+    "provenance": {
+      "status": "invented",
+      "sourceIds": [],
+      "note": "game structure; level names are generic descriptive terms"
+    }
+  },
+  {
+    "id": "worship_mesoamerican",
+    "name": "Places of worship (Mesoamerican religion)",
+    "category": "religion",
+    "levels": [
+      {
+        "level": 1,
+        "name": "Shrine",
+        "minTier": 1,
+        "cost": 300,
+        "years": 1,
+        "effects": [
+          {
+            "kind": "orderBp",
+            "value": 150
+          },
+          {
+            "kind": "conversionBp",
+            "value": 100
+          }
+        ]
+      },
+      {
+        "level": 2,
+        "name": "Temple platform",
+        "minTier": 2,
+        "cost": 900,
+        "years": 2,
+        "effects": [
+          {
+            "kind": "orderBp",
+            "value": 300
+          },
+          {
+            "kind": "conversionBp",
+            "value": 200
+          }
+        ]
+      },
+      {
+        "level": 3,
+        "name": "Great temple pyramid",
+        "minTier": 4,
+        "cost": 2600,
+        "years": 4,
+        "effects": [
+          {
+            "kind": "orderBp",
+            "value": 500
+          },
+          {
+            "kind": "conversionBp",
+            "value": 350
+          }
+        ]
+      }
+    ],
+    "cityOnly": false,
+    "castleOnly": false,
+    "coastal": false,
+    "requiresResource": [],
+    "requiresReligion": "mesoamerican_religion",
+    "requiresCulture": null,
+    "nameByCulture": {},
+    "provenance": {
+      "status": "invented",
+      "sourceIds": [],
+      "note": "game structure; level names are generic descriptive terms"
+    }
+  },
+  {
+    "id": "worship_andean",
+    "name": "Places of worship (Andean religion)",
+    "category": "religion",
+    "levels": [
+      {
+        "level": 1,
+        "name": "Huaca shrine",
+        "minTier": 1,
+        "cost": 300,
+        "years": 1,
+        "effects": [
+          {
+            "kind": "orderBp",
+            "value": 150
+          },
+          {
+            "kind": "conversionBp",
+            "value": 100
+          }
+        ]
+      },
+      {
+        "level": 2,
+        "name": "Temple",
+        "minTier": 2,
+        "cost": 900,
+        "years": 2,
+        "effects": [
+          {
+            "kind": "orderBp",
+            "value": 300
+          },
+          {
+            "kind": "conversionBp",
+            "value": 200
+          }
+        ]
+      },
+      {
+        "level": 3,
+        "name": "Great temple platform",
+        "minTier": 4,
+        "cost": 2600,
+        "years": 4,
+        "effects": [
+          {
+            "kind": "orderBp",
+            "value": 500
+          },
+          {
+            "kind": "conversionBp",
+            "value": 350
+          }
+        ]
+      }
+    ],
+    "cityOnly": false,
+    "castleOnly": false,
+    "coastal": false,
+    "requiresResource": [],
+    "requiresReligion": "andean_religion",
+    "requiresCulture": null,
+    "nameByCulture": {},
+    "provenance": {
+      "status": "invented",
+      "sourceIds": [],
+      "note": "game structure; level names are generic descriptive terms"
+    }
+  },
+  {
+    "id": "worship_north_american",
+    "name": "Places of worship (North American traditions)",
+    "category": "religion",
+    "levels": [
+      {
+        "level": 1,
+        "name": "Shrine",
+        "minTier": 1,
+        "cost": 300,
+        "years": 1,
+        "effects": [
+          {
+            "kind": "orderBp",
+            "value": 150
+          },
+          {
+            "kind": "conversionBp",
+            "value": 100
+          }
+        ]
+      },
+      {
+        "level": 2,
+        "name": "Ceremonial house",
+        "minTier": 2,
+        "cost": 900,
+        "years": 2,
+        "effects": [
+          {
+            "kind": "orderBp",
+            "value": 300
+          },
+          {
+            "kind": "conversionBp",
+            "value": 200
+          }
+        ]
+      },
+      {
+        "level": 3,
+        "name": "Great ceremonial centre",
+        "minTier": 4,
+        "cost": 2600,
+        "years": 4,
+        "effects": [
+          {
+            "kind": "orderBp",
+            "value": 500
+          },
+          {
+            "kind": "conversionBp",
+            "value": 350
+          }
+        ]
+      }
+    ],
+    "cityOnly": false,
+    "castleOnly": false,
+    "coastal": false,
+    "requiresResource": [],
+    "requiresReligion": "north_american_traditions",
+    "requiresCulture": null,
+    "nameByCulture": {},
+    "provenance": {
+      "status": "invented",
+      "sourceIds": [],
+      "note": "game structure; level names are generic descriptive terms"
+    }
+  },
+  {
+    "id": "worship_polynesian",
+    "name": "Places of worship (Polynesian and Oceanic traditions)",
+    "category": "religion",
+    "levels": [
+      {
+        "level": 1,
+        "name": "Shrine",
+        "minTier": 1,
+        "cost": 300,
+        "years": 1,
+        "effects": [
+          {
+            "kind": "orderBp",
+            "value": 150
+          },
+          {
+            "kind": "conversionBp",
+            "value": 100
+          }
+        ]
+      },
+      {
+        "level": 2,
+        "name": "Marae",
+        "minTier": 2,
+        "cost": 900,
+        "years": 2,
+        "effects": [
+          {
+            "kind": "orderBp",
+            "value": 300
+          },
+          {
+            "kind": "conversionBp",
+            "value": 200
+          }
+        ]
+      },
+      {
+        "level": 3,
+        "name": "Great marae",
+        "minTier": 4,
+        "cost": 2600,
+        "years": 4,
+        "effects": [
+          {
+            "kind": "orderBp",
+            "value": 500
+          },
+          {
+            "kind": "conversionBp",
+            "value": 350
+          }
+        ]
+      }
+    ],
+    "cityOnly": false,
+    "castleOnly": false,
+    "coastal": false,
+    "requiresResource": [],
+    "requiresReligion": "polynesian_oceanic",
+    "requiresCulture": null,
+    "nameByCulture": {},
+    "provenance": {
+      "status": "invented",
+      "sourceIds": [],
+      "note": "game structure; level names are generic descriptive terms"
+    }
+  },
+  {
+    "id": "worship_aboriginal",
+    "name": "Places of worship (Australian Aboriginal traditions)",
+    "category": "religion",
+    "levels": [
+      {
+        "level": 1,
+        "name": "Sacred site",
+        "minTier": 1,
+        "cost": 300,
+        "years": 1,
+        "effects": [
+          {
+            "kind": "orderBp",
+            "value": 150
+          },
+          {
+            "kind": "conversionBp",
+            "value": 100
+          }
+        ]
+      },
+      {
+        "level": 2,
+        "name": "Ceremonial ground",
+        "minTier": 2,
+        "cost": 900,
+        "years": 2,
+        "effects": [
+          {
+            "kind": "orderBp",
+            "value": 300
+          },
+          {
+            "kind": "conversionBp",
+            "value": 200
+          }
+        ]
+      },
+      {
+        "level": 3,
+        "name": "Great ceremonial ground",
+        "minTier": 4,
+        "cost": 2600,
+        "years": 4,
+        "effects": [
+          {
+            "kind": "orderBp",
+            "value": 500
+          },
+          {
+            "kind": "conversionBp",
+            "value": 350
+          }
+        ]
+      }
+    ],
+    "cityOnly": false,
+    "castleOnly": false,
+    "coastal": false,
+    "requiresResource": [],
+    "requiresReligion": "aboriginal_traditions",
+    "requiresCulture": null,
+    "nameByCulture": {},
+    "provenance": {
+      "status": "invented",
+      "sourceIds": [],
+      "note": "game structure; level names are generic descriptive terms"
+    }
   }
 ]

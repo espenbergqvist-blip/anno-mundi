@@ -272,5 +272,372 @@
       "sourceIds": [],
       "note": "Persian, Daylamite and Turkic elite names of the Buyid and early Seljuk periods; model knowledge — needs verification"
     }
+  },
+  {
+    "culture": "steppe",
+    "male": [
+      "Arslan",
+      "Tughril",
+      "Chaghri",
+      "Böri",
+      "Qutlugh",
+      "Bilge",
+      "Alp",
+      "Bars",
+      "Qara",
+      "Toghan",
+      "Kül",
+      "Tash",
+      "Ilchi",
+      "Yinal",
+      "Sökmen",
+      "Ertash"
+    ],
+    "female": [
+      "Altun",
+      "Terken",
+      "Tümen",
+      "Kümüsh",
+      "Aybike",
+      "Saruq",
+      "Qutlugh",
+      "Bilge",
+      "Toghla",
+      "Saray"
+    ],
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "Turkic given names and name elements of the 10th–11th-century steppe (Oghuz, Kipchak, Karakhanid); model knowledge — needs verification"
+    }
+  },
+  {
+    "culture": "sahelian",
+    "male": [
+      "Manin",
+      "Basi",
+      "Dunama",
+      "Hummay",
+      "Arku",
+      "Ayuma",
+      "Bulu",
+      "Salmama",
+      "Kossoi",
+      "Mari",
+      "Bakari",
+      "Sumanguru",
+      "Kankan",
+      "Diara"
+    ],
+    "female": [
+      "Sogolon",
+      "Sassouma",
+      "Nana",
+      "Kadidia",
+      "Djeneba",
+      "Fanta",
+      "Hawa",
+      "Koumba",
+      "Bintou",
+      "Aïssata"
+    ],
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "Soninke, Kanuri, Songhai and Mande names; several are known only from later king lists and oral tradition; model knowledge — needs verification"
+    }
+  },
+  {
+    "culture": "nile_horn",
+    "male": [
+      "Georgios",
+      "Zacharias",
+      "Kyriakos",
+      "Merkurios",
+      "Raphael",
+      "Moses",
+      "Salomon",
+      "Petros",
+      "Iesou",
+      "Dil Naʾod",
+      "Gabra Masqal",
+      "Takla",
+      "Yemrehana",
+      "Lalibala",
+      "Degna"
+    ],
+    "female": [
+      "Maria",
+      "Martha",
+      "Anna",
+      "Mariam",
+      "Eleni",
+      "Masqal Kebra",
+      "Sophia",
+      "Theodora",
+      "Kyria",
+      "Gudit"
+    ],
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "Christian Nubian (Makurian king lists) and Ethiopian (Geʿez) names; model knowledge — needs verification"
+    }
+  },
+  {
+    "culture": "swahili_southern",
+    "male": [
+      "Ali",
+      "Hasan",
+      "Sulayman",
+      "Dawud",
+      "Muhammad",
+      "Mwinyi",
+      "Mutota",
+      "Nyatsimba",
+      "Tendai",
+      "Mwamba",
+      "Tafara",
+      "Chirisamhuru"
+    ],
+    "female": [
+      "Fatuma",
+      "Mwana",
+      "Mwanaisha",
+      "Zainabu",
+      "Rehema",
+      "Amina",
+      "Nehanda",
+      "Chipo",
+      "Rudo",
+      "Tsitsi"
+    ],
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "Swahili coast names (the Kilwa chronicle's sultans) and Shona names; several attested only later; model knowledge — needs verification"
+    }
+  },
+  {
+    "culture": "south_asia",
+    "male": [
+      "Rajaraja",
+      "Rajendra",
+      "Bhoja",
+      "Jayapala",
+      "Anandapala",
+      "Mahipala",
+      "Vakpati",
+      "Sindhuraja",
+      "Kirtivarman",
+      "Ganda",
+      "Vidyadhara",
+      "Satyashraya",
+      "Vikramaditya",
+      "Someshvara",
+      "Devapala",
+      "Govinda",
+      "Mahendra"
+    ],
+    "female": [
+      "Lokamahadevi",
+      "Kundavai",
+      "Sembiyan Mahadevi",
+      "Vanavan Mahadevi",
+      "Didda",
+      "Somaladevi",
+      "Lakshmi",
+      "Padmavati",
+      "Chandralekha",
+      "Rudrama",
+      "Kalyani"
+    ],
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "Indian royal names of c. 950–1100 from inscriptions (Chola, Paramara, Chandela, Chalukya, Pala, Kashmir); model knowledge — needs verification"
+    }
+  },
+  {
+    "culture": "east_asia",
+    "male": [
+      "Heng",
+      "Zhen",
+      "Kou",
+      "Qiang",
+      "Ming",
+      "Bao",
+      "Hui",
+      "Longxu",
+      "Abaoji",
+      "Gamchan",
+      "Chi",
+      "Song",
+      "Michinaga",
+      "Yorimichi",
+      "Kintō",
+      "Sanesuke"
+    ],
+    "female": [
+      "E",
+      "Chuo",
+      "Qingyun",
+      "Yu",
+      "Lan",
+      "Shu",
+      "Hua",
+      "Shōshi",
+      "Teishi",
+      "Kenshi",
+      "Ishi"
+    ],
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "Chinese, Khitan, Korean and Japanese given names of c. 950–1050 (Song, Liao, Goryeo and Heian courts); model knowledge — needs verification"
+    }
+  },
+  {
+    "culture": "southeast_asia",
+    "male": [
+      "Jayavarman",
+      "Suryavarman",
+      "Udayadityavarman",
+      "Rajendravarman",
+      "Harshavarman",
+      "Airlangga",
+      "Dharmawangsa",
+      "Anawrahta",
+      "Kyanzittha",
+      "Sawlu",
+      "Hoàn",
+      "Công Uẩn",
+      "Indravarman",
+      "Harivarman",
+      "Culamanivarman"
+    ],
+    "female": [
+      "Indradevi",
+      "Jayarajadevi",
+      "Mahendradatta",
+      "Pwa Saw",
+      "Panchakalyani",
+      "Thambula",
+      "Kambujalakshmi",
+      "Viralakshmi",
+      "Saw Mon Hla",
+      "Sri Devi"
+    ],
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "Khmer, Cham, Javanese, Balinese, Bagan, Đại Việt and Srivijayan royal names from inscriptions and chronicles; model knowledge — needs verification"
+    }
+  },
+  {
+    "culture": "mesoamerica",
+    "male": [
+      "Topiltzin",
+      "Huemac",
+      "Mixcoatl",
+      "Ihuitimal",
+      "Matlacxochitl",
+      "Kʼinich",
+      "Kʼakʼ",
+      "Chak",
+      "Itzam",
+      "Eight Deer",
+      "Four Jaguar",
+      "Twelve Motion",
+      "Nine Wind",
+      "Ah Mekat"
+    ],
+    "female": [
+      "Xochitl",
+      "Xiuhtzin",
+      "Six Monkey",
+      "Thirteen Serpent",
+      "Ix Chak",
+      "Ix Kʼabel",
+      "Ix Sak",
+      "Ix Ukʼ",
+      "Three Flint",
+      "Nine Grass"
+    ],
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "Nahua (Toltec traditions), Maya and Mixtec calendrical names; many are from later codices and traditions; model knowledge — needs verification"
+    }
+  },
+  {
+    "culture": "andes",
+    "male": [
+      "Naymlap",
+      "Cium",
+      "Taycanamo",
+      "Guacricaur",
+      "Ñancen Pinco",
+      "Amaru",
+      "Huaman",
+      "Kusi",
+      "Rumi",
+      "Wayra",
+      "Puma",
+      "Mallku",
+      "Kuntur",
+      "Waskar"
+    ],
+    "female": [
+      "Ceterni",
+      "Kusi",
+      "Killa",
+      "Sisa",
+      "Chaska",
+      "Urpi",
+      "Asiri",
+      "Wayta",
+      "Kantu",
+      "Saywa"
+    ],
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "North-coast legendary names (Lambayeque, Chimú) and Quechua and Aymara names; most are attested only after 1500; model knowledge — needs verification"
+    }
+  },
+  {
+    "culture": "americas_oceania",
+    "male": [
+      "ʻAhoʻeitu",
+      "Momo",
+      "Tuitātui",
+      "Talatama",
+      "Māweke",
+      "Pāʻao",
+      "Guarionex",
+      "Caonabo",
+      "Agüeybaná",
+      "Mayobanex",
+      "Guacanagarí",
+      "Tama"
+    ],
+    "female": [
+      "Anacaona",
+      "Higuamota",
+      "Yuisa",
+      "Onaney",
+      "Fusipala",
+      "Sinaitakala",
+      "Keakealani",
+      "Kalani",
+      "Lele",
+      "Lupe"
+    ],
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "Polynesian (Tongan and Hawaiian traditions) and Taíno names; North American and Aboriginal personal names of the period are not recorded, so the list draws on these; model knowledge — needs verification"
+    }
   }
 ]

@@ -1,0 +1,140 @@
+[
+  {
+    "id": "st_camp_spearmen",
+    "name": "Camp Spearmen",
+    "culture": "steppe",
+    "men": 160,
+    "attack": 5,
+    "defence": 6,
+    "armour": 3,
+    "morale": 6,
+    "missile": 0,
+    "charge": 3,
+    "upkeep": 75,
+    "cost": 250,
+    "turns": 1,
+    "tags": ["infantry", "spear", "levy"],
+    "recruitFrom": ["barracks", 1],
+    "description": "Herders and dependants of the camp fighting on foot with spear and hide shield. Steppe armies relied on horsemen; these guard the camp and the baggage.",
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "Generic culture-group roster (Phase 6a; full rosters in Phase 6b). Unit type and role: model knowledge — needs verification. Stats, cost and upkeep are invented for game balance."
+    }
+  },
+  {
+    "id": "st_foot_archers",
+    "name": "Dismounted Archers",
+    "culture": "steppe",
+    "men": 140,
+    "attack": 4,
+    "defence": 3,
+    "armour": 2,
+    "morale": 5,
+    "missile": 8,
+    "charge": 1,
+    "upkeep": 80,
+    "cost": 300,
+    "turns": 1,
+    "tags": ["infantry", "missile", "levy"],
+    "recruitFrom": ["archery", 1],
+    "description": "Riders without horses to spare, shooting the composite bow on foot. Useful behind a wagon line.",
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "Generic culture-group roster (Phase 6a; full rosters in Phase 6b). Unit type and role: model knowledge — needs verification. Stats, cost and upkeep are invented for game balance."
+    }
+  },
+  {
+    "id": "st_horse_archers",
+    "name": "Steppe Horse Archers",
+    "culture": "steppe",
+    "men": 70,
+    "attack": 5,
+    "defence": 5,
+    "armour": 3,
+    "morale": 9,
+    "missile": 9,
+    "charge": 5,
+    "upkeep": 185,
+    "cost": 680,
+    "turns": 2,
+    "tags": ["cavalry", "missile", "light"],
+    "recruitFrom": ["stables", 1],
+    "description": "The core of every steppe host: riders with the composite bow and several remounts each, who shoot, wheel away and return.",
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "Generic culture-group roster (Phase 6a; full rosters in Phase 6b). Unit type and role: model knowledge — needs verification. Stats, cost and upkeep are invented for game balance."
+    }
+  },
+  {
+    "id": "st_mounted_lancers",
+    "name": "Mounted Lancers",
+    "culture": "steppe",
+    "men": 70,
+    "attack": 9,
+    "defence": 7,
+    "armour": 6,
+    "morale": 10,
+    "missile": 0,
+    "charge": 10,
+    "upkeep": 200,
+    "cost": 740,
+    "turns": 1,
+    "tags": ["cavalry"],
+    "recruitFrom": ["stables", 2],
+    "description": "Better-equipped clan warriors with lance, bow and a little armour, ready to charge a shaken enemy.",
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "Generic culture-group roster (Phase 6a; full rosters in Phase 6b). Unit type and role: model knowledge — needs verification. Stats, cost and upkeep are invented for game balance."
+    }
+  },
+  {
+    "id": "st_armoured_retinue",
+    "name": "Armoured Retinue Horsemen",
+    "culture": "steppe",
+    "men": 60,
+    "attack": 11,
+    "defence": 9,
+    "armour": 10,
+    "morale": 12,
+    "missile": 0,
+    "charge": 10,
+    "upkeep": 270,
+    "cost": 1000,
+    "turns": 2,
+    "tags": ["cavalry", "heavy"],
+    "recruitFrom": ["stables", 3],
+    "description": "The ruler's sworn companions in lamellar armour on armoured horses, the decisive charge of the battle.",
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "Generic culture-group roster (Phase 6a; full rosters in Phase 6b). Unit type and role: model knowledge — needs verification. Stats, cost and upkeep are invented for game balance."
+    }
+  },
+  {
+    "id": "st_ruler_retinue",
+    "name": "Ruler's Mounted Retinue",
+    "culture": "steppe",
+    "men": 40,
+    "attack": 12,
+    "defence": 12,
+    "armour": 13,
+    "morale": 14,
+    "missile": 0,
+    "charge": 12,
+    "upkeep": 200,
+    "cost": 0,
+    "turns": 1,
+    "tags": ["cavalry", "heavy", "elite", "bodyguard"],
+    "recruitFrom": ["core_government", 6],
+    "description": "The ruler's personal companions, who ride and fight at the ruler's side.",
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "Generic culture-group roster (Phase 6a; full rosters in Phase 6b). Unit type and role: model knowledge — needs verification. Stats, cost and upkeep are invented for game balance."
+    }
+  }
+]

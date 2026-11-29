@@ -1,0 +1,140 @@
+[
+  {
+    "id": "sw_town_militia",
+    "name": "Town Militia",
+    "culture": "swahili_southern",
+    "men": 160,
+    "attack": 5,
+    "defence": 6,
+    "armour": 3,
+    "morale": 6,
+    "missile": 0,
+    "charge": 3,
+    "upkeep": 75,
+    "cost": 250,
+    "turns": 1,
+    "tags": ["infantry", "spear", "levy"],
+    "recruitFrom": ["barracks", 1],
+    "description": "Townsmen and dependants called to defend their town with spear and shield.",
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "Generic culture-group roster (Phase 6a; full rosters in Phase 6b). Unit type and role: model knowledge — needs verification. Stats, cost and upkeep are invented for game balance."
+    }
+  },
+  {
+    "id": "sw_shield_spearmen",
+    "name": "Shield Spearmen",
+    "culture": "swahili_southern",
+    "men": 140,
+    "attack": 8,
+    "defence": 9,
+    "armour": 6,
+    "morale": 9,
+    "missile": 0,
+    "charge": 5,
+    "upkeep": 120,
+    "cost": 450,
+    "turns": 1,
+    "tags": ["infantry", "spear"],
+    "recruitFrom": ["barracks", 2],
+    "description": "Experienced fighters with spear and large hide shield.",
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "Generic culture-group roster (Phase 6a; full rosters in Phase 6b). Unit type and role: model knowledge — needs verification. Stats, cost and upkeep are invented for game balance."
+    }
+  },
+  {
+    "id": "sw_bowmen",
+    "name": "Bowmen",
+    "culture": "swahili_southern",
+    "men": 140,
+    "attack": 4,
+    "defence": 3,
+    "armour": 2,
+    "morale": 5,
+    "missile": 8,
+    "charge": 1,
+    "upkeep": 80,
+    "cost": 300,
+    "turns": 1,
+    "tags": ["infantry", "missile", "levy"],
+    "recruitFrom": ["archery", 1],
+    "description": "Archers with simple bows, who open the fight.",
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "Generic culture-group roster (Phase 6a; full rosters in Phase 6b). Unit type and role: model knowledge — needs verification. Stats, cost and upkeep are invented for game balance."
+    }
+  },
+  {
+    "id": "sw_javelin_throwers",
+    "name": "Javelin Throwers",
+    "culture": "swahili_southern",
+    "men": 120,
+    "attack": 5,
+    "defence": 4,
+    "armour": 2,
+    "morale": 6,
+    "missile": 7,
+    "charge": 3,
+    "upkeep": 85,
+    "cost": 320,
+    "turns": 1,
+    "tags": ["infantry", "missile", "light"],
+    "recruitFrom": ["archery", 1],
+    "description": "Light infantry with throwing spears, quick on broken ground.",
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "Generic culture-group roster (Phase 6a; full rosters in Phase 6b). Unit type and role: model knowledge — needs verification. Stats, cost and upkeep are invented for game balance."
+    }
+  },
+  {
+    "id": "sw_armoured_retainers",
+    "name": "Armoured Retainers",
+    "culture": "swahili_southern",
+    "men": 120,
+    "attack": 12,
+    "defence": 11,
+    "armour": 10,
+    "morale": 13,
+    "missile": 0,
+    "charge": 7,
+    "upkeep": 220,
+    "cost": 850,
+    "turns": 2,
+    "tags": ["infantry", "heavy", "elite"],
+    "recruitFrom": ["barracks", 3],
+    "description": "The household fighters of a ruler or merchant house, with better weapons and some armour.",
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "Generic culture-group roster (Phase 6a; full rosters in Phase 6b). Unit type and role: model knowledge — needs verification. Stats, cost and upkeep are invented for game balance."
+    }
+  },
+  {
+    "id": "sw_ruler_guard",
+    "name": "Ruler's Guard",
+    "culture": "swahili_southern",
+    "men": 60,
+    "attack": 13,
+    "defence": 13,
+    "armour": 11,
+    "morale": 15,
+    "missile": 0,
+    "charge": 8,
+    "upkeep": 200,
+    "cost": 0,
+    "turns": 1,
+    "tags": ["infantry", "heavy", "elite", "bodyguard"],
+    "recruitFrom": ["core_government", 6],
+    "description": "The ruler's own picked fighters, who guard the ruler on foot.",
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "Generic culture-group roster (Phase 6a; full rosters in Phase 6b). Unit type and role: model knowledge — needs verification. Stats, cost and upkeep are invented for game balance."
+    }
+  }
+]

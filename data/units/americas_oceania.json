@@ -1,0 +1,140 @@
+[
+  {
+    "id": "ao_warriors",
+    "name": "Warriors",
+    "culture": "americas_oceania",
+    "men": 160,
+    "attack": 5,
+    "defence": 6,
+    "armour": 3,
+    "morale": 6,
+    "missile": 0,
+    "charge": 3,
+    "upkeep": 75,
+    "cost": 250,
+    "turns": 1,
+    "tags": ["infantry", "spear", "levy"],
+    "recruitFrom": ["barracks", 1],
+    "description": "Men of the community who take up spear, club and shield in time of war.",
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "Generic culture-group roster (Phase 6a; full rosters in Phase 6b). Unit type and role: model knowledge — needs verification. Stats, cost and upkeep are invented for game balance."
+    }
+  },
+  {
+    "id": "ao_bowmen",
+    "name": "Bowmen",
+    "culture": "americas_oceania",
+    "men": 140,
+    "attack": 4,
+    "defence": 3,
+    "armour": 2,
+    "morale": 5,
+    "missile": 8,
+    "charge": 1,
+    "upkeep": 80,
+    "cost": 300,
+    "turns": 1,
+    "tags": ["infantry", "missile", "levy"],
+    "recruitFrom": ["archery", 1],
+    "description": "Warriors with bows, or with slings where bows were not used.",
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "Generic culture-group roster (Phase 6a; full rosters in Phase 6b). Unit type and role: model knowledge — needs verification. Stats, cost and upkeep are invented for game balance."
+    }
+  },
+  {
+    "id": "ao_dart_throwers",
+    "name": "Spear-thrower Skirmishers",
+    "culture": "americas_oceania",
+    "men": 120,
+    "attack": 5,
+    "defence": 4,
+    "armour": 2,
+    "morale": 6,
+    "missile": 7,
+    "charge": 3,
+    "upkeep": 85,
+    "cost": 320,
+    "turns": 1,
+    "tags": ["infantry", "missile", "light"],
+    "recruitFrom": ["archery", 1],
+    "description": "Light warriors with throwing spears or spear-throwers.",
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "Generic culture-group roster (Phase 6a; full rosters in Phase 6b). Unit type and role: model knowledge — needs verification. Stats, cost and upkeep are invented for game balance."
+    }
+  },
+  {
+    "id": "ao_experienced_warriors",
+    "name": "Experienced Warriors",
+    "culture": "americas_oceania",
+    "men": 140,
+    "attack": 8,
+    "defence": 9,
+    "armour": 6,
+    "morale": 9,
+    "missile": 0,
+    "charge": 5,
+    "upkeep": 120,
+    "cost": 450,
+    "turns": 1,
+    "tags": ["infantry"],
+    "recruitFrom": ["barracks", 2],
+    "description": "Proven fighters with heavy clubs and spears.",
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "Generic culture-group roster (Phase 6a; full rosters in Phase 6b). Unit type and role: model knowledge — needs verification. Stats, cost and upkeep are invented for game balance."
+    }
+  },
+  {
+    "id": "ao_champions",
+    "name": "Champions",
+    "culture": "americas_oceania",
+    "men": 120,
+    "attack": 12,
+    "defence": 11,
+    "armour": 10,
+    "morale": 13,
+    "missile": 0,
+    "charge": 7,
+    "upkeep": 220,
+    "cost": 850,
+    "turns": 2,
+    "tags": ["infantry", "heavy", "elite"],
+    "recruitFrom": ["barracks", 3],
+    "description": "The most renowned fighters, who lead the charge.",
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "Generic culture-group roster (Phase 6a; full rosters in Phase 6b). Unit type and role: model knowledge — needs verification. Stats, cost and upkeep are invented for game balance."
+    }
+  },
+  {
+    "id": "ao_leader_guard",
+    "name": "Leader's Guard",
+    "culture": "americas_oceania",
+    "men": 60,
+    "attack": 13,
+    "defence": 13,
+    "armour": 11,
+    "morale": 15,
+    "missile": 0,
+    "charge": 8,
+    "upkeep": 200,
+    "cost": 0,
+    "turns": 1,
+    "tags": ["infantry", "heavy", "elite", "bodyguard"],
+    "recruitFrom": ["core_government", 6],
+    "description": "The leader's close companions, who fight at the leader's side.",
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "Generic culture-group roster (Phase 6a; full rosters in Phase 6b). Unit type and role: model knowledge — needs verification. Stats, cost and upkeep are invented for game balance."
+    }
+  }
+]
