@@ -152,6 +152,7 @@ export interface NewGameDialogProps {
     pacing: 1 | 2,
     factionId: string | null,
     difficulty: 'easy' | 'normal' | 'hard' | 'very_hard',
+    campaign: 'short' | 'long',
   ) => void;
   onCancel: () => void;
 }
@@ -170,13 +171,15 @@ export function NewGameDialog({
   const [pacing, setPacing] = useState<1 | 2>(2);
   const [faction, setFaction] = useState<string>(defaultFaction);
   const [difficulty, setDifficulty] = useState<'easy' | 'normal' | 'hard' | 'very_hard'>('normal');
+  const [campaign, setCampaign] = useState<'short' | 'long'>('long');
   const valid = /^\d{1,9}$/.test(seed);
   return (
     <Modal title={t('newGame.title')} onCancel={onCancel}>
       <form
         onSubmit={(e) => {
           e.preventDefault();
-          if (valid) onStart(Number(seed), pacing, faction === '' ? null : faction, difficulty);
+          if (valid)
+            onStart(Number(seed), pacing, faction === '' ? null : faction, difficulty, campaign);
         }}
       >
         <p className={styles.note}>{t('newGame.note')}</p>
@@ -236,6 +239,17 @@ export function NewGameDialog({
             <span>{t('newGame.observe')}</span>
           </label>
         </fieldset>
+        <label htmlFor="campaign">{t('newGame.campaign')}</label>
+        <select
+          id="campaign"
+          value={campaign}
+          onChange={(e) => setCampaign(e.target.value as 'short' | 'long')}
+          data-testid="campaign"
+        >
+          <option value="long">{t('campaign.long')}</option>
+          <option value="short">{t('campaign.short')}</option>
+        </select>
+        <p className={styles.note}>{t(`campaign.${campaign}.note`)}</p>
         <label htmlFor="difficulty">{t('newGame.difficulty')}</label>
         <select
           id="difficulty"

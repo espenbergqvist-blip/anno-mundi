@@ -56,6 +56,7 @@ import { destroyLandless } from './factionEnd.ts';
 import { applyChooseEvent, resolveStories } from './events/story.ts';
 import { refreshTechBonus, yearlyTech } from './tech/tech.ts';
 import { resolveWorldEvents } from './events/world.ts';
+import { checkOutcome } from './victory.ts';
 import { applyFleetCommand, fleetUpkeep, isFleetCommand, launchShip } from './military/fleets.ts';
 import type { GameEvent } from './events.ts';
 import { nextInt, rollBp, type RngState } from './rng.ts';
@@ -712,7 +713,15 @@ export function resolveTurn(world: World, stateIn: GameState, rngIn: RngState): 
   // Owner request (Phase 6a): realms left without a settlement are destroyed.
   const landless = destroyLandless(world, worldTurn.state);
   events.push(...landless.events);
-  const settled = updateIntel(world, { ...landless.state, rng: worldTurn.rng });
+  // Victory, defeat and the campaign's end (Phase 7).
+  const outcome = checkOutcome(
+    world,
+    landless.state,
+    // Every realm destroyed this turn: its dynasty ended, or it lost its last settlement.
+    events.flatMap((e) => (e.type === 'FactionDestroyed' ? [e.faction] : [])),
+  );
+  events.push(...outcome.events);
+  const settled = updateIntel(world, { ...outcome.state, rng: worldTurn.rng });
   const date = dateOfTurn(nextTurn, pacing, state.meta.startYear);
   events.push({
     type: 'TurnStarted',

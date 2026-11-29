@@ -18,6 +18,7 @@ export type { Attributes, CharacterState, Court } from './characters/state.ts';
 import type { StoryState } from './events/story.ts';
 import type { FleetState } from './military/fleets.ts';
 import type { HistoryState } from './events/world.ts';
+import type { Campaign, Outcome } from './victory.ts';
 
 export const DIFFICULTIES = ['easy', 'normal', 'hard', 'very_hard'] as const;
 export type Difficulty = (typeof DIFFICULTIES)[number];
@@ -50,6 +51,12 @@ export interface GameState {
     nextDealId: number;
     /** Next number for fleet ids (fleet_1, …; Phase 6b). */
     nextFleetId: number;
+    /** Campaign chosen at New game (Phase 7; Long by default). */
+    campaign?: Campaign;
+    /** Factions led by humans at the start (to recognise a defeat after the slot turns observer). */
+    humanFactions?: string[];
+    /** Victory, defeat or the campaign's end, once reached. */
+    outcome?: Outcome;
   };
   /** Rule numbers copied from balance.json at game start, so a save replays with its own rules. */
   rules: {

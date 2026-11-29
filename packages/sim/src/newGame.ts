@@ -14,6 +14,7 @@ import { sortedIds } from './util/sortedIds.ts';
 import { inContact } from './diplomacy/reach.ts';
 import { launchShip } from './military/fleets.ts';
 import { refreshTechBonus, startingTechs } from './tech/tech.ts';
+import type { Campaign } from './victory.ts';
 
 export interface NewGameConfig {
   scenarioId: string;
@@ -25,6 +26,8 @@ export interface NewGameConfig {
   players: PlayerSlot[];
   /** Starting coin per faction (scenario file). */
   startingTreasury: Readonly<Record<string, number>>;
+  /** Campaign (Phase 7): Short (to 1250) or Long (to 1500, default). */
+  campaign?: Campaign;
   /** Difficulty (Phase 7): computer income bonus and aggression; default Normal. */
   difficulty?: { level: Difficulty; aiIncomePct: number; aiAggressionPct: number };
 }
@@ -132,6 +135,8 @@ export function newGame(world: World, config: NewGameConfig): GameState {
       nextAgentId: 1,
       nextDealId: 1,
       nextFleetId: 1,
+      campaign: config.campaign ?? 'long',
+      humanFactions: config.players.flatMap((p) => (p.factionId ? [p.factionId] : [])),
     },
     rules: {
       winterSeverityBp: [...config.winterSeverityBp],

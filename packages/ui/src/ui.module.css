@@ -1316,3 +1316,13 @@
     opacity: 1;
   }
 }
+
+.goalChip {
+  margin-left: 12px;
+  padding: 2px 8px;
+  border: 1px solid var(--gold-dim);
+  border-radius: 10px;
+  font-size: 12px;
+  cursor: help;
+  white-space: nowrap;
+}

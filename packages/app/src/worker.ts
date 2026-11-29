@@ -54,6 +54,10 @@ import {
   inContact,
   DIFFICULTIES,
   type Difficulty,
+  goalProgress,
+  ranking,
+  type Campaign,
+  type Outcome,
 } from '@anno/sim';
 import {
   dealOptions,
@@ -109,6 +113,10 @@ export interface WorkerGameView {
   besieged: string[];
   /** Not yet settled (Phase 7): hidden on the map. */
   dormant: string[];
+  /** The player's campaign goal and progress (Phase 7). */
+  goal: ReturnType<typeof goalProgress> | null;
+  /** Victory, defeat or the campaign's end, once reached; with the final ranking. */
+  outcome: (Outcome & { ranking: { faction: string; name: string; score: number }[] }) | null;
 }
 
 let world = buildGameWorld();
@@ -198,6 +206,13 @@ function view(): WorkerGameView {
     independentNames,
     besieged,
     dormant: sortedIds(s.settlements).filter((id) => s.settlements[id]!.dormant),
+    goal: me ? goalProgress(world, s, me) : null,
+    outcome: s.meta.outcome
+      ? {
+          ...s.meta.outcome,
+          ranking: ranking(s).map((r) => ({ ...r, name: nameOfFaction(r.faction) })),
+        }
+      : null,
   };
 }
 
@@ -799,9 +814,11 @@ const api = {
     pacing: Pacing,
     factionId: string | null,
     difficulty: Difficulty = 'normal',
+    campaign: Campaign = 'long',
   ): WorkerGameView {
     const level = Math.max(0, DIFFICULTIES.indexOf(difficulty));
     turnStart = newGame(world, {
+      campaign,
       difficulty: {
         level: DIFFICULTIES[level]!,
         aiIncomePct: balanceArray('difficulty.aiIncomePct')[level] ?? 0,

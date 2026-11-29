@@ -53,6 +53,18 @@ export const GameStateSchema = z
         nextAgentId: z.number().int().min(1),
         nextDealId: z.number().int().min(1),
         nextFleetId: z.number().int().min(1),
+        campaign: z.enum(['short', 'long']).optional(),
+        humanFactions: z.array(z.string()).optional(),
+        outcome: z
+          .object({
+            kind: z.enum(['victory', 'defeat', 'ended']),
+            faction: z.string().nullable(),
+            turn: z.number().int(),
+            year: z.number().int(),
+            reason: z.string(),
+          })
+          .strict()
+          .optional(),
       })
       .strict(),
     rules: z

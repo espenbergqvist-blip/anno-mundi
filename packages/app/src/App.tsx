@@ -33,6 +33,7 @@ import {
   type NoticeView,
   TechWindow,
   type TechView,
+  EndScreen,
   NewGameDialog,
   SaveDialog,
   SettlementPanel,
@@ -303,6 +304,7 @@ export function App({ map, worker }: { map: MapInput; worker: Comlink.Remote<Wor
   const [offers, setOffers] = useState<OfferView[]>([]);
   const [stories, setStories] = useState<StoryView[]>([]);
   const [techs, setTechs] = useState<TechView | null>(null);
+  const [endSeen, setEndSeen] = useState(false);
   const [fleetSel, setFleetSel] = useState<string | null>(null);
   const [fleet, setFleet] = useState<FleetView | null>(null);
   const [embarkFleets, setEmbarkFleets] = useState<
@@ -337,8 +339,10 @@ export function App({ map, worker }: { map: MapInput; worker: Comlink.Remote<Wor
       pacing: 1 | 2,
       factionId: string | null,
       difficulty: 'easy' | 'normal' | 'hard' | 'very_hard' = 'normal',
+      campaign: 'short' | 'long' = 'long',
     ) => {
-      setGame(await worker.newGame(seed, pacing, factionId, difficulty));
+      setGame(await worker.newGame(seed, pacing, factionId, difficulty, campaign));
+      setEndSeen(false);
       setSelected(null);
       setArmySel(null);
       setSummary(null);
@@ -1297,6 +1301,7 @@ export function App({ map, worker }: { map: MapInput; worker: Comlink.Remote<Wor
       {game && (
         <TopBar
           game={game}
+          goal={game?.goal ?? null}
           faction={factionSummary}
           political={political}
           onTogglePolitical={() => setPolitical((p) => !p)}
@@ -1343,6 +1348,17 @@ export function App({ map, worker }: { map: MapInput; worker: Comlink.Remote<Wor
         <ArmyPanel key={army.id} a={army} actions={armyActions} onClose={() => setArmySel(null)} />
       )}
       {fleet && !army && <FleetPanel key={fleet.id} f={fleet} onClose={() => setFleetSel(null)} />}
+      {game?.outcome && !endSeen && (
+        <EndScreen
+          outcome={game.outcome}
+          me={game.playerFactionId}
+          onContinue={() => setEndSeen(true)}
+          onNewGame={() => {
+            setEndSeen(true);
+            setDialog('new');
+          }}
+        />
+      )}
       {notices.length > 0 && <Notices items={notices} onClose={() => setNotices([])} />}
       {story && !dialog && !battle && (
         <StoryDialog
@@ -1429,9 +1445,9 @@ export function App({ map, worker }: { map: MapInput; worker: Comlink.Remote<Wor
           defaultSeed={randomSeed()}
           factions={playableFactions}
           defaultFaction={game?.playerFactionId ?? scenario.defaultFaction}
-          onStart={(seed, pacing, factionId, difficulty) => {
+          onStart={(seed, pacing, factionId, difficulty, campaign) => {
             setDialog(null);
-            void startGame(seed, pacing, factionId, difficulty);
+            void startGame(seed, pacing, factionId, difficulty, campaign);
           }}
           onCancel={() => setDialog(null)}
         />
