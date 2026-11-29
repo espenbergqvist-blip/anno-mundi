@@ -19,6 +19,11 @@ test('the world scenario opens by default, plays a turn, and the slice can be ch
   await expect(page.getByText('15% more income')).toBeVisible();
   await page.getByTestId('start-game').click();
   await expect(page.getByTestId('faction')).toContainText('Chola');
+  // Phase 7: the Technology window lists the era and every technology.
+  await page.getByTestId('tech-button').click();
+  await expect(page.getByTestId('tech')).toContainText('Early era');
+  await expect(page.getByTestId('tech')).toContainText('Water-powered mill');
+  await page.getByTestId('tech').getByRole('button', { name: 'Close' }).click();
   const before = await page.getByTestId('turn').textContent();
   await page.getByTestId('end-turn').click();
   await expect(page.getByTestId('turn')).not.toHaveText(before ?? '', { timeout: 60_000 });

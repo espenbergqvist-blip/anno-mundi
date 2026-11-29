@@ -31,6 +31,8 @@ import {
   type FleetView,
   Notices,
   type NoticeView,
+  TechWindow,
+  type TechView,
   NewGameDialog,
   SaveDialog,
   SettlementPanel,
@@ -89,7 +91,7 @@ import type {
 const AUTOSAVE = 'autosave';
 const INDEPENDENT_COLOR = '#9a9a9a';
 
-type Dialog = 'save' | 'load' | 'new' | 'diplomacy' | 'family' | null;
+type Dialog = 'save' | 'load' | 'new' | 'diplomacy' | 'family' | 'tech' | null;
 
 interface PendingBattle {
   order: BattleOrder;
@@ -299,6 +301,7 @@ export function App({ map, worker }: { map: MapInput; worker: Comlink.Remote<Wor
   const [dealPrev, setDealPrev] = useState<DealPreviewView | null>(null);
   const [offers, setOffers] = useState<OfferView[]>([]);
   const [stories, setStories] = useState<StoryView[]>([]);
+  const [techs, setTechs] = useState<TechView | null>(null);
   const [fleetSel, setFleetSel] = useState<string | null>(null);
   const [fleet, setFleet] = useState<FleetView | null>(null);
   const [embarkFleets, setEmbarkFleets] = useState<
@@ -884,6 +887,11 @@ export function App({ map, worker }: { map: MapInput; worker: Comlink.Remote<Wor
     [armySel, me, send, flash],
   );
 
+  const openTech = useCallback(async () => {
+    setTechs(await worker.tech());
+    setDialog('tech');
+  }, [worker]);
+
   async function openFamily(pick: string | null = null) {
     const court = await worker.court();
     if (!court) return;
@@ -1230,6 +1238,15 @@ export function App({ map, worker }: { map: MapInput; worker: Comlink.Remote<Wor
         me
       ) {
         void openDiplomacy();
+      } else if (
+        (e.key === 'k' || e.key === 'K') &&
+        !e.metaKey &&
+        !e.ctrlKey &&
+        !e.altKey &&
+        !typing &&
+        me
+      ) {
+        void openTech();
       } else if (e.key === 'Escape') {
         setSelected(null);
         setArmySel(null);
@@ -1237,7 +1254,7 @@ export function App({ map, worker }: { map: MapInput; worker: Comlink.Remote<Wor
     };
     window.addEventListener('keydown', onKey);
     return () => window.removeEventListener('keydown', onKey);
-  }, [dialog, endTurn, me, openDiplomacy]);
+  }, [dialog, endTurn, me, openDiplomacy, openTech]);
 
   useEffect(() => {
     if (!debug) return;
@@ -1289,6 +1306,7 @@ export function App({ map, worker }: { map: MapInput; worker: Comlink.Remote<Wor
           onExport={() => void doExport()}
           onDiplomacy={() => void openDiplomacy()}
           onFamily={() => void openFamily()}
+          onTech={() => void openTech()}
         />
       )}
       {selectedView && (
@@ -1375,6 +1393,7 @@ export function App({ map, worker }: { map: MapInput; worker: Comlink.Remote<Wor
         />
       )}
       {debug && game && <DebugOverlay game={game} stats={stats} />}
+      {dialog === 'tech' && techs && <TechWindow v={techs} onClose={() => setDialog(null)} />}
       {dialog === 'save' && game && (
         <SaveDialog
           defaultName={`${game.year}${game.season ? '-' + game.season : ''}`}

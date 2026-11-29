@@ -65,7 +65,7 @@ import {
   relationsView,
   sanctionedView,
 } from './workerDiplomacy.ts';
-import { embarkOptions, fleetDetail, fleetMarkers, fleetOrder } from './workerFleets.ts';
+import { embarkOptions, fleetDetail, fleetMarkers, fleetOrder, techView } from './workerFleets.ts';
 import {
   agentDetail,
   agentMarkers,
@@ -838,6 +838,15 @@ const api = {
   fleetOrder: (id: string, col: number, row: number) =>
     fleetOrder(world, game(), id, col, row, MAP_COLS),
   embarkOptions: (armyId: string) => embarkOptions(world, game(), armyId),
+  tech: () => {
+    const s = game();
+    return techView(
+      world,
+      s,
+      playerFaction(),
+      dateOfTurn(s.meta.turn, s.meta.pacing, s.meta.startYear).year,
+    );
+  },
   armyDetail,
   relations: () => relationsView(world, game(), playerFaction()),
   dealOptions: (target: string) => dealOptions(world, game(), playerFaction(), target),

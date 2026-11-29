@@ -17,6 +17,7 @@ export interface TopBarProps {
   onDiplomacy?: (() => void) | undefined;
   /** Phase 4: opens the family tree. */
   onFamily?: (() => void) | undefined;
+  onTech?: (() => void) | undefined;
 }
 
 export function TopBar({
@@ -32,6 +33,7 @@ export function TopBar({
   onExport,
   onDiplomacy,
   onFamily,
+  onTech,
 }: TopBarProps) {
   const net = faction ? faction.incomePerTurn - faction.expensesPerTurn : 0;
   const season = game.season ? `${t(`top.season.${game.season}`)} ` : '';
@@ -80,6 +82,17 @@ export function TopBar({
           data-testid="family-button"
         >
           {t('top.family')}
+        </button>
+      )}
+      {faction && onTech && (
+        <button
+          type="button"
+          className={styles.button}
+          onClick={onTech}
+          title={t('top.techHint')}
+          data-testid="tech-button"
+        >
+          {t('top.tech')}
         </button>
       )}
       {faction && onDiplomacy && (
