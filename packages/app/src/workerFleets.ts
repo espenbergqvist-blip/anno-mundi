@@ -4,6 +4,8 @@
  */
 import {
   canSailDeep,
+  diffusionChance,
+  eraOf,
   chebyshev,
   findSeaPath,
   fleetCapacity,
@@ -151,4 +153,32 @@ export function embarkOptions(world: World, s: GameState, armyId: string) {
       ships: s.fleets[id]!.ships.length,
       capacity: fleetCapacity(world, s.fleets[id]!),
     }));
+}
+
+/** The Technology window (Phase 7): era, what the realm knows, and what it may pick up next. */
+export function techView(world: World, s: GameState, me: string | null, year: number) {
+  if (!me) return null;
+  const held = new Set(s.factions[me]?.techs ?? []);
+  const rows = sortedIds(world.technologies).map((id) => {
+    const t = world.technologies[id]!;
+    const chance = held.has(id) ? null : diffusionChance(world, s, me, id);
+    const holders = sortedIds(s.factions).filter((f) =>
+      (s.factions[f]!.techs ?? []).includes(id),
+    ).length;
+    return {
+      id,
+      name: t.name,
+      era: t.era,
+      description: t.description,
+      held: held.has(id),
+      known: holders > 0,
+      chancePct: chance ? Math.round(chance.bp / 100) : 0,
+      partners: chance?.partners ?? 0,
+      border: chance?.border ?? false,
+      war: chance?.war ?? false,
+      inventedHere: t.origins.some((o) => o.culture === world.factions[me]?.culture),
+      inventionYear: t.origins.find((o) => o.culture === world.factions[me]?.culture)?.year ?? null,
+    };
+  });
+  return { era: eraOf(world, s, me, year), year, rows };
 }

@@ -7,6 +7,7 @@ import type {
   ReligiousAuthority,
   StoryEvent,
   StartingFleet,
+  Technology,
   Retinue,
   Settlement,
   Treaty,
@@ -21,6 +22,8 @@ import { DEFAULT_FOG_RULES, type FogRules } from '../fog.ts';
 import { DEFAULT_DIPLOMACY_RULES, type DiplomacyRules } from '../diplomacy/deals.ts';
 import { DEFAULT_ATTITUDE_RULES, type AttitudeRules } from '../diplomacy/attitude.ts';
 import { DEFAULT_RELIGION_RULES, type ReligionRules } from '../religion/religion.ts';
+import { DEFAULT_TECH_RULES, type TechRules } from '../tech/tech.ts';
+import type { WorldEventDef } from '../events/world.ts';
 
 /** A trait with its trigger conditions parsed once. */
 export interface CompiledTrait extends Trait {
@@ -138,6 +141,11 @@ export interface World {
   stories: Readonly<Record<string, StoryEvent>>;
   /** Fleets of 1000 (data/fleets). */
   startingFleets: readonly StartingFleet[];
+  /** Technologies by id (Phase 7). */
+  technologies: Readonly<Record<string, Technology>>;
+  tech: TechRules;
+  /** Historical world events (Phase 7). */
+  worldEvents: Readonly<Record<string, WorldEventDef>>;
   religion: ReligionRules;
 }
 
@@ -191,6 +199,9 @@ export interface WorldInput {
   authorities?: readonly ReligiousAuthority[];
   stories?: readonly StoryEvent[];
   startingFleets?: readonly StartingFleet[];
+  technologies?: readonly Technology[];
+  tech?: TechRules;
+  worldEvents?: readonly WorldEventDef[];
   religion?: ReligionRules;
 }
 
@@ -377,6 +388,9 @@ export function buildWorld(input: WorldInput): World {
     authorities: input.authorities ?? [],
     stories: byId(input.stories ?? []),
     startingFleets: input.startingFleets ?? [],
+    technologies: byId(input.technologies ?? []),
+    tech: input.tech ?? DEFAULT_TECH_RULES,
+    worldEvents: byId(input.worldEvents ?? []),
     religion: input.religion ?? DEFAULT_RELIGION_RULES,
     traits: byId(
       (input.traits ?? []).map((t) => ({
@@ -403,7 +417,12 @@ export function buildWorld(input: WorldInput): World {
 }
 
 /** May this faction cross open ocean? Deep-water cultures start with the skill (brief §5.8). */
-export function canSailDeep(world: World, faction: string): boolean {
+export function canSailDeep(
+  world: World,
+  faction: string,
+  state?: { factions: Readonly<Record<string, { techs?: readonly string[] }>> },
+): boolean {
+  if (state?.factions[faction]?.techs?.includes('ocean_navigation')) return true;
   const culture = world.factions[faction]?.culture;
   return culture ? (world.cultures[culture]?.deepWater ?? false) : false;
 }

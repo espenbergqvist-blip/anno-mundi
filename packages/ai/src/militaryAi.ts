@@ -165,7 +165,12 @@ export function decideMilitary(
   const owned = sortedIds(s.settlements).filter((id) => s.settlements[id]!.owner === faction);
   const wars = s.wars.filter((w) => w.split('|').includes(faction)).length;
   if (years >= settings.warGraceYears && wars < settings.maxWars && owned.length > 0) {
-    const chance = settings.declareWarChanceBp[PERSONALITY_ORDER.indexOf(fdata.personality)] ?? 0;
+    // Difficulty (Phase 7): aggression scales how readily computer realms declare war.
+    const chance = Math.trunc(
+      ((settings.declareWarChanceBp[PERSONALITY_ORDER.indexOf(fdata.personality)] ?? 0) *
+        (s.rules.aiAggressionPct ?? 100)) /
+        100,
+    );
     const [roll] = nextInt(rng, 10000);
     if (roll < chance) {
       const neighbours = new Set<string>();
@@ -198,7 +203,7 @@ export function decideMilitary(
   const aggressive = fdata.personality === 'expansionist' || fdata.personality === 'opportunist';
   const targets = sortedIds(s.settlements).filter((id) => {
     const o = s.settlements[id]!.owner;
-    if (o === faction) return false;
+    if (o === faction || s.settlements[id]!.dormant) return false;
     if (o === 'independent') return aggressive && years >= settings.warGraceYears;
     return isHostile(s, faction, o);
   });
@@ -351,7 +356,7 @@ export function decideMilitary(
             (l) =>
               l.to === t &&
               l.tiles <= world.sailTilesPerTurn &&
-              (!l.deep || canSailDeep(world, faction)),
+              (!l.deep || canSailDeep(world, faction, s)),
           );
           if (lane && issue({ type: 'SailArmy', factionId: faction, armyId: aid, toSettlement: t }))
             break;

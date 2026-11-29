@@ -420,8 +420,8 @@
     "why": "An AI offer to a player stays open for 2 turns."
   },
   "diplomacy.attitudeModifiers": {
-    "value": [20, 10, 4, 20, 10, 25, 15, 10, 5, 10, 30, 40, 15, 10, 5, 10],
-    "why": "Attitude modifiers in order: shared religion, shared culture, border friction per neighbouring pair, its cap, a much stronger other, alliance, overlordship, peace, trade rights, per marriage, marriage cap, at war, recent war, recent-war years, reputation divisor, standing divisor (brief §5.10)."
+    "value": [20, 10, 4, 20, 10, 25, 15, 10, 5, 10, 30, 40, 15, 10, 5, 10, 15, 15],
+    "why": "Attitude modifiers in order: shared religion, shared culture, border friction per neighbouring pair, its cap, a much stronger other, alliance, overlordship, peace, trade rights, per marriage, marriage cap, at war, recent war, recent-war years, reputation divisor, standing divisor (brief §5.10). Phase 7 adds two: the Schism of 1054 between Latin and Orthodox realms (−15), and the goodwill of Indian Ocean realms toward a treasure-fleet power (+15)."
   },
   "religion.worshipPerLevelBp": {
     "value": 40,
@@ -830,5 +830,41 @@
   "ai.shipsPerRealm": {
     "value": 4,
     "why": "A computer realm at war keeps up to this many ships (transports first, then warships), enough to carry an army and blockade a port without draining the treasury."
+  },
+  "difficulty.aiIncomePct": {
+    "value": [0, 0, 15, 30],
+    "why": "Extra income for computer realms at Easy, Normal, Hard and Very hard (brief §5.15: +0%, +15%, +30%; Easy adds none)."
+  },
+  "difficulty.aiAggressionPct": {
+    "value": [70, 100, 115, 130],
+    "why": "How readily computer realms declare war and demand vassalage at Easy, Normal, Hard and Very hard, percent of normal (brief §5.15 'diplomatic aggression')."
+  },
+  "tech.baseBp": {
+    "value": 50,
+    "why": "Chance per year (bp) that a realm picks up a technology held anywhere, before contacts (brief §5.13 base)."
+  },
+  "tech.perPartnerBp": {
+    "value": 300,
+    "why": "Brief §5.13: +3% per trading partner who has the technology."
+  },
+  "tech.borderBp": {
+    "value": 500,
+    "why": "Brief §5.13: +5% if a neighbouring realm has it."
+  },
+  "tech.warBp": {
+    "value": 300,
+    "why": "War contact with a holder adds this chance (brief §5.13)."
+  },
+  "tech.learningPerLevelBp": {
+    "value": 100,
+    "why": "Each school (learning building) level in the realm adds this chance (brief §5.13 learning bonus)."
+  },
+  "tech.learningCapBp": {
+    "value": 600,
+    "why": "The learning bonus is capped so large realms do not absorb everything at once."
+  },
+  "tech.eraTechs": {
+    "value": 2,
+    "why": "A realm enters an era once its year has come and it holds this many of that era's technologies (brief §5.13: year and technologies)."
   }
 }

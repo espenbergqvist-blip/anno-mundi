@@ -1,6 +1,6 @@
 import { t } from './i18n.ts';
 import styles from './ui.module.css';
-import type { FactionSummaryView, GameView } from './views.ts';
+import type { FactionSummaryView, GameView, GoalView } from './views.ts';
 
 export interface TopBarProps {
   game: GameView;
@@ -17,6 +17,9 @@ export interface TopBarProps {
   onDiplomacy?: (() => void) | undefined;
   /** Phase 4: opens the family tree. */
   onFamily?: (() => void) | undefined;
+  onTech?: (() => void) | undefined;
+  /** Campaign goal and progress (Phase 7). */
+  goal?: GoalView | null | undefined;
 }
 
 export function TopBar({
@@ -32,6 +35,8 @@ export function TopBar({
   onExport,
   onDiplomacy,
   onFamily,
+  onTech,
+  goal,
 }: TopBarProps) {
   const net = faction ? faction.incomePerTurn - faction.expensesPerTurn : 0;
   const season = game.season ? `${t(`top.season.${game.season}`)} ` : '';
@@ -45,6 +50,28 @@ export function TopBar({
       <span className={styles.turnNo} data-testid="turn">
         {t('top.turn', { turn: game.turn })} · {t(`top.pacing.${game.pacing}`)}
       </span>
+      {goal && (
+        <span
+          className={styles.goalChip}
+          data-testid="goal"
+          title={t(`goal.${goal.campaign}.detail`, {
+            settlements: goal.settlements,
+            need: goal.settlementsNeeded,
+            heart: goal.heartlandHeld,
+            heartNeed: goal.heartlandNeeded,
+            rivals: goal.rivalsEliminated,
+            rivalsNeed: goal.rivalsNeeded,
+            great: goal.greatCities,
+            year: goal.endYear,
+          })}
+        >
+          {t('goal.chip', {
+            n: goal.settlements,
+            need: goal.settlementsNeeded,
+            year: goal.endYear,
+          })}
+        </span>
+      )}
       <span className={styles.factionBox} data-testid="faction">
         {faction ? (
           <>
@@ -80,6 +107,17 @@ export function TopBar({
           data-testid="family-button"
         >
           {t('top.family')}
+        </button>
+      )}
+      {faction && onTech && (
+        <button
+          type="button"
+          className={styles.button}
+          onClick={onTech}
+          title={t('top.techHint')}
+          data-testid="tech-button"
+        >
+          {t('top.tech')}
         </button>
       )}
       {faction && onDiplomacy && (

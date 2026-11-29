@@ -1,13 +1,22 @@
 /** Turns family, trait and agent events into turn-summary lines (Phase 4). */
 import type { GameEvent } from '@anno/sim';
 import { t, type SummaryLineView } from '@anno/ui';
-import { authorities, factionById, stories } from './staticData.ts';
+import {
+  authorities,
+  factionById,
+  settlementById,
+  stories,
+  technologies,
+  worldEvents,
+} from './staticData.ts';
 import type { EventLabels } from './worker.ts';
 
 const factionName = (id: string) =>
   id === 'independent' ? t('settlement.independent') : (factionById.get(id)?.name ?? id);
 
 const storyById = new Map(stories.map((x) => [x.id, x]));
+const worldEventById = new Map(worldEvents.map((x) => [x.id, x]));
+const techById = new Map(technologies.map((x) => [x.id, x]));
 
 export function courtLines(
   events: readonly GameEvent[],
@@ -59,6 +68,39 @@ export function courtLines(
             faction: factionName(e.faction),
           }),
         });
+        break;
+      case 'WorldEvent': {
+        const ev = worldEventById.get(e.event);
+        lines.push({
+          kind: 'succession',
+          mine: false,
+          text: t(e.faction ? 'summary.worldEventIn' : 'summary.worldEvent', {
+            title: ev?.title ?? e.event,
+            text: ev?.text ?? '',
+            faction: e.faction ? factionName(e.faction) : '',
+          }),
+        });
+        break;
+      }
+      case 'PlagueSpread':
+        if (e.owner === me)
+          lines.push({
+            kind: 'succession',
+            mine: true,
+            text: t('summary.plague', {
+              name: settlementById.get(e.settlementId)?.name ?? e.settlementId,
+            }),
+          });
+        break;
+      case 'TechAcquired':
+        if (e.faction === me)
+          lines.push({
+            kind: 'succession',
+            mine: true,
+            text: t(e.how === 'invented' ? 'summary.techInvented' : 'summary.techSpread', {
+              tech: techById.get(e.tech)?.name ?? e.tech,
+            }),
+          });
         break;
       case 'StoryOffered':
         if (e.faction === me) {

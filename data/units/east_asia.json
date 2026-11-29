@@ -222,13 +222,13 @@
     "turns": 1,
     "tags": ["infantry", "missile", "light"],
     "recruitFrom": ["archery", 1],
-    "fromYear": 1130,
     "description": "Soldiers with bamboo or paper tubes of gunpowder that spit flame at close range.",
     "provenance": {
       "status": "estimated",
       "sourceIds": [],
       "note": "Roster completion (Phase 6b). Unit type and role: model knowledge — needs verification. Stats, cost and upkeep are invented for game balance."
-    }
+    },
+    "requiresTech": "fire_lance"
   },
   {
     "id": "ea_handgunners",
@@ -246,13 +246,13 @@
     "turns": 2,
     "tags": ["infantry", "missile"],
     "recruitFrom": ["archery", 3],
-    "fromYear": 1290,
     "description": "Soldiers with small metal hand cannon.",
     "provenance": {
       "status": "estimated",
       "sourceIds": [],
       "note": "Roster completion (Phase 6b). Unit type and role: model knowledge — needs verification. Stats, cost and upkeep are invented for game balance."
-    }
+    },
+    "requiresTech": "hand_cannon"
   },
   {
     "id": "ea_war_junk",
@@ -318,14 +318,14 @@
     "turns": 2,
     "tags": ["naval"],
     "recruitFrom": ["ports", 2],
-    "fromYear": 1130,
     "capacity": 3,
     "description": "Treadmill-driven paddle warship with gunpowder weapons.",
     "provenance": {
       "status": "estimated",
       "sourceIds": [],
       "note": "Ship type (Phase 6b fleets): model knowledge — needs verification. Stats, capacity and costs are invented for game balance."
-    }
+    },
+    "requiresTech": "gunpowder_bombs"
   },
   {
     "id": "ea_palace_guard",

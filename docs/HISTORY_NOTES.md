@@ -383,3 +383,31 @@ Everything added in Phase 6a is **estimated (model knowledge — needs verificat
 - **Fleets of 1000:** ship numbers are an abstraction. Byzantium, Venice, the Fatimids, Córdoba, Denmark, the Chola, Srivijaya, the Song, the Kalbids, the Zirids, Japan, Goryeo and Tonga start with small fleets.
 - **Straits opened for fleets:** the Bosphorus, the Dardanelles and Gibraltar are narrower than a 0.25° tile, so three region overrides make them sailable. The geography is not changed in any other way.
 - **Diplomatic reach (owner request):** a game rule, not a historical claim about who knew whom. Long-distance contact through merchants and pilgrims existed beyond it, for example Venice with Egypt, or Song China with the Indian Ocean.
+
+## 22. Phase 7: technologies, world events and campaigns (29 November 2026)
+
+- **Technologies of 1000 and their origins:** these follow general knowledge and are marked estimated. Uncertain items, marked [U]:
+  - Byzantine paper use c. 1000;
+  - the European horse collar by 1000;
+  - the navigational compass's date (c. 1090–1120);
+  - the Mediterranean origin of the counterweight trebuchet;
+  - madrasa networks (from 1065) and universities (from the 12th century) merged into one technology;
+  - early chinampas.
+- **Spread rates are a game choice:** gunpowder weapons, printing and regional crops spread more slowly, as knowledge that was guarded or local. Historically, gunpowder weapons reached the Islamic world by the mid-13th century and Europe by the early 14th.
+- **Emergent powers:** each rises only where the brief's preconditions hold (weak neighbours), within a window around its historical date. Their sites are the nearest settlements in the data:
+  - **Seljuks:** Merv.
+  - **Almoravids:** Awdaghust or Sijilmasa.
+  - **Norman Italy:** Salerno or Bari.
+  - **Mongols:** the Orkhon steppe.
+  - **Mali:** Jenne-jeno [U]; the old capital Niani is unlocated and not in the data.
+  - **The Ottoman-style beylik:** Nicaea.
+  - **Timurids:** Samarkand.
+
+  None is scripted to succeed.
+- **The Mongol split:** modelled by bands (China to the Yuan, Central Asia to the Chagatai, the steppe north of the Caspian to the Golden Horde, Iran to the Ilkhanate). The real divisions were more complex.
+- **The Black Death:** it starts at a Black Sea port (Trebizond stands in for Caffa, which is not in the data) and spreads along trade links and neighbours. A city suffers for about three years and is then immune for a generation. The losses are an abstraction of the very high mortality (perhaps a third to a half in many places).
+- **Atlantic contact:**
+  - It needs Ocean Navigation and an Atlantic port, and is never scheduled for 1492.
+  - The epidemics in the Americas are shown as a sharp fall in population, soberly; historical mortality was catastrophic and spread over generations.
+  - The Norse voyage west around 1000 is a culture event with no lasting settlement, matching L'Anse aux Meadows.
+- **Polynesian settlement:** Rapa Nui (window 1150–1200) and Aotearoa (window 1250–1300) are settled at Anakena and Te Pokohiwi (Wairau Bar). Both dates are debated.

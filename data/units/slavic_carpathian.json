@@ -268,13 +268,13 @@
     "turns": 1,
     "tags": ["infantry", "missile"],
     "recruitFrom": ["archery", 2],
-    "fromYear": 1200,
     "description": "Burghers of the growing towns armed with crossbows.",
     "provenance": {
       "status": "estimated",
       "sourceIds": [],
       "note": "Roster completion (Phase 6b). Unit type and role: model knowledge — needs verification. Stats, cost and upkeep are invented for game balance."
-    }
+    },
+    "requiresTech": "crossbow_improvements"
   },
   {
     "id": "sc_river_boats",

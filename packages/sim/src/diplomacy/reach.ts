@@ -44,7 +44,7 @@ function reachedBy(world: World, state: GameState, faction: string): Set<string>
   if (hit) return hit;
   const out = new Set<string>();
   const r = world.diplomacy;
-  const deep = canSailDeep(world, faction);
+  const deep = canSailDeep(world, faction, state);
   const ownerOf = (sid: string) => state.settlements[sid]?.owner;
   for (const sid of sortedIds(state.settlements)) {
     const st = state.settlements[sid]!;

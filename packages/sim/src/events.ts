@@ -1,6 +1,9 @@
 import type { Season } from './calendar.ts';
 import type { LifeEvent } from './characters/life.ts';
 import type { StoryEventLog } from './events/story.ts';
+import type { TechEvent } from './tech/tech.ts';
+import type { WorldEventLog } from './events/world.ts';
+import type { VictoryEvent } from './victory.ts';
 import type { TraitEvent } from './characters/traits.ts';
 import type { AgentEvent } from './agents/agents.ts';
 import type { DiplomacyEvent } from './diplomacy/upkeep.ts';
@@ -25,6 +28,9 @@ export type GameEvent =
   | CombatEvent
   | LifeEvent
   | StoryEventLog
+  | TechEvent
+  | WorldEventLog
+  | VictoryEvent
   | TraitEvent
   | AgentEvent
   | DiplomacyEvent

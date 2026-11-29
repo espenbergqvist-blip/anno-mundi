@@ -190,6 +190,7 @@ function validateEconomyCommand(
         cmd.chain,
         state.meta.pacing,
         state.settlements,
+        state.factions[st.owner]?.techs ?? [],
       );
       if (!check.ok) return check.reason;
       return faction.treasury >= check.cost ? null : 'not enough coin';
@@ -202,6 +203,7 @@ function validateEconomyCommand(
         st,
         cmd.unit,
         dateOfTurn(state.meta.turn, state.meta.pacing, state.meta.startYear).year,
+        state.factions[st.owner]?.techs ?? [],
       );
       if (!check.ok) return check.reason;
       return faction.treasury >= recruitCost(world, state, cmd.factionId, check.unit.cost)
@@ -248,6 +250,7 @@ function applyEconomyCommand(world: World, state: GameState, cmd: EconomyCommand
         cmd.chain,
         state.meta.pacing,
         state.settlements,
+        state.factions[st.owner]?.techs ?? [],
       );
       if (!check.ok) throw new Error(check.reason);
       return withChanges(

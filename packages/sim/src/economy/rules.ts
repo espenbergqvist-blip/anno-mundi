@@ -1,3 +1,4 @@
+import { TECH_KEYS, type TechRules } from '../tech/tech.ts';
 import type { Balance } from '../data/schemas.ts';
 import { sortedIds } from '../util/sortedIds.ts';
 
@@ -116,4 +117,15 @@ export function armyRulesFrom(balance: Balance): ArmyRules {
     attritionBp: get('army.attritionBp') as number[],
     captainCommand: get('army.captainCommand') as number[],
   };
+}
+
+/** Technology diffusion rules from balance.json (`tech.*`, Phase 7). */
+export function techRulesFrom(balance: Balance): TechRules {
+  const out: Partial<Record<keyof TechRules, number>> = {};
+  for (const k of TECH_KEYS) {
+    const v = balance[`tech.${k}`]?.value;
+    if (typeof v !== 'number') throw new Error(`balance.json is missing tech.${k}`);
+    out[k] = v;
+  }
+  return out as TechRules;
 }

@@ -269,13 +269,13 @@
     "turns": 2,
     "tags": ["infantry", "missile"],
     "recruitFrom": ["archery", 3],
-    "fromYear": 1380,
     "description": "Infantry with early hand cannon, slow to reload but frightening to men and horses.",
     "provenance": {
       "status": "estimated",
       "sourceIds": [],
       "note": "Roster completion (Phase 6b). Unit type and role: model knowledge — needs verification. Stats, cost and upkeep are invented for game balance."
-    }
+    },
+    "requiresTech": "hand_cannon"
   },
   {
     "id": "lw_plate_men_at_arms",
@@ -293,13 +293,13 @@
     "turns": 2,
     "tags": ["infantry", "heavy", "elite"],
     "recruitFrom": ["barracks", 4],
-    "fromYear": 1400,
     "description": "Fighting men in full plate armour, dismounted or mounted as needed.",
     "provenance": {
       "status": "estimated",
       "sourceIds": [],
       "note": "Roster completion (Phase 6b). Unit type and role: model knowledge — needs verification. Stats, cost and upkeep are invented for game balance."
-    }
+    },
+    "requiresTech": "plate_armour"
   },
   {
     "id": "lw_cog",

@@ -252,7 +252,8 @@
             "kind": "orderBp",
             "value": 150
           }
-        ]
+        ],
+        "requiresTech": "cannon"
       }
     ],
     "cityOnly": false,
@@ -1743,7 +1744,8 @@
         "minTier": 3,
         "cost": 1700,
         "years": 3,
-        "effects": []
+        "effects": [],
+        "requiresTech": "counterweight_trebuchet"
       },
       {
         "level": 3,

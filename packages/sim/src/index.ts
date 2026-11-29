@@ -40,5 +40,8 @@ export * from './diplomacy/upkeep.ts';
 export * from './diplomacy/reach.ts';
 export * from './events/story.ts';
 export * from './military/fleets.ts';
+export * from './tech/tech.ts';
+export * from './events/world.ts';
+export * from './victory.ts';
 export * from './religion/religion.ts';
 export type * from './religion/state.ts';

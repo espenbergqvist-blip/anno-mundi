@@ -8,9 +8,6 @@ export type BuildCheck =
   | { ok: true; chain: string; level: number; cost: number; turns: number }
   | { ok: false; chain: string; level: number; reason: string };
 
-/** Chains whose top level needs a technology that does not exist before Phase 7. */
-const TECH_LOCKED: Readonly<Record<string, number>> = { walls: 5 };
-
 /**
  * Whether the next level of a building chain can be queued in a settlement,
  * counting levels already queued (brief §5.2–5.3).
@@ -23,6 +20,8 @@ export function checkBuild(
   pacing: number,
   /** Every settlement, for once-per-realm landmarks. */
   allSettlements?: Readonly<Record<string, SettlementState>>,
+  /** The owner's technologies (Phase 7); levels that need one are closed without it. */
+  techs?: readonly string[],
 ): BuildCheck {
   const chain = world.buildings[chainId];
   const queued = st.buildQueue.filter((q) => q.chain === chainId).length;
@@ -35,8 +34,8 @@ export function checkBuild(
   if (!staticS) return fail('unknown settlement');
   const owner = world.factions[st.owner];
   const culture = world.cultures[owner?.culture ?? staticS.culture];
-  if (TECH_LOCKED[chainId] !== undefined && level >= TECH_LOCKED[chainId]!)
-    return fail('needs a technology not yet available');
+  if (lv.requiresTech && !(techs ?? []).includes(lv.requiresTech))
+    return fail(`needs ${world.technologies[lv.requiresTech]?.name ?? lv.requiresTech}`);
   if (chain.cityOnly && st.type !== 'city') return fail('cities only');
   if (chain.castleOnly && st.type !== 'castle') return fail('castles only');
   if (chain.coastal && !staticS.isPort) return fail('needs a coast');
@@ -91,6 +90,7 @@ export function buildOptions(
   settlementId: string,
   pacing: number,
   allSettlements?: Readonly<Record<string, SettlementState>>,
+  techs?: readonly string[],
 ): BuildCheck[] {
   // Owner request (Phase 6b): a city away from water never lists harbour buildings.
   const port = world.settlements[settlementId]?.isPort ?? false;
@@ -104,7 +104,7 @@ export function buildOptions(
         if (b.requiresFaction && b.requiresFaction !== st.owner) return false;
         return !b.requiresCulture || b.requiresCulture === culture;
       })
-      .map((c) => checkBuild(world, st, settlementId, c, pacing, allSettlements))
+      .map((c) => checkBuild(world, st, settlementId, c, pacing, allSettlements, techs))
   );
 }
 
@@ -117,11 +117,18 @@ export function checkRecruit(
   unitId: string,
   /** Current year: later-era units need it to have arrived (`fromYear`). */
   year?: number,
+  /** The owner's technologies (Phase 7). */
+  techs?: readonly string[],
 ): RecruitCheck {
   const unit = world.units[unitId];
   if (!unit) return { ok: false, reason: 'unknown unit' };
   if (unit.fromYear !== undefined && year !== undefined && year < unit.fromYear)
     return { ok: false, reason: `available from ${unit.fromYear}` };
+  if (unit.requiresTech && techs !== undefined && !techs.includes(unit.requiresTech))
+    return {
+      ok: false,
+      reason: `needs ${world.technologies[unit.requiresTech]?.name ?? unit.requiresTech}`,
+    };
   const owner = world.factions[st.owner];
   if (!owner) return { ok: false, reason: 'independent settlements do not recruit' };
   if (unit.culture !== owner.culture) return { ok: false, reason: "not in this faction's roster" };

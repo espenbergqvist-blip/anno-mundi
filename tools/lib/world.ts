@@ -22,6 +22,7 @@ import {
   snowTier,
   type World,
   type WorldMap,
+  techRulesFrom,
 } from '@anno/sim';
 import { loadBakedMap } from './bakedMap.ts';
 import { DATA, loadData, type GameData } from './loadData.ts';
@@ -106,6 +107,9 @@ export function loadWorld(scenarioId = 'regional_slice'): { world: World; data: 
     authorities: data.authorities,
     stories: data.stories,
     startingFleets: data.startingFleets,
+    technologies: data.technologies,
+    worldEvents: data.worldEvents as never,
+    tech: techRulesFrom(data.balance),
     retinue: data.retinue,
   });
   return { world, data };

@@ -54,6 +54,10 @@ export interface SettlementState {
   infiltrated: { by: string; untilTurn: number } | null;
   /** A hostile fleet lies off the harbour: no sea trade this turn (Phase 6b). */
   blockaded?: boolean;
+  /** Not yet settled (Aotearoa, Rapa Nui at the start; Phase 7): no people, no garrison, cannot be attacked. */
+  dormant?: boolean;
+  /** Effects of the owner's technologies (Phase 7), recomputed at the end of each turn. */
+  techBonus?: Record<string, number>;
 }
 
 export interface GovernorBonus {
@@ -76,4 +80,6 @@ export interface FactionState {
   lastExpenses: number;
   /** Standing with the religious authority of the faction's faith, −100 … +100 (brief §5.11, Phase 5). */
   standing?: number;
+  /** Technologies held (Phase 7; brief §5.13), sorted. */
+  techs?: string[];
 }

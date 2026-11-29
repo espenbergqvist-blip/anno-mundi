@@ -162,7 +162,7 @@ export function validateArmyCommand(
         return 'sailing takes the whole turn: the army has already moved';
       const lane = (world.seaLanes[from] ?? []).find((l) => l.to === cmd.toSettlement);
       if (!lane) return 'no sea lane to that port';
-      if (lane.deep && !canSailDeep(world, cmd.factionId))
+      if (lane.deep && !canSailDeep(world, cmd.factionId, state))
         return 'that route crosses open ocean: your people lack deep-water skill';
       if (lane.tiles > world.sailTilesPerTurn) return 'too far to sail in one turn';
       const dest = state.settlements[cmd.toSettlement];

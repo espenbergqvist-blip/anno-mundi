@@ -9,10 +9,12 @@ import { orderBreakdown } from './economy/formulas.ts';
 import type { FactionState, GarrisonUnit, SettlementState } from './economy/state.ts';
 import type { World } from './economy/world.ts';
 import { seedRng } from './rng.ts';
-import { SAVE_VERSION, type GameState, type PlayerSlot } from './state.ts';
+import { SAVE_VERSION, type Difficulty, type GameState, type PlayerSlot } from './state.ts';
 import { sortedIds } from './util/sortedIds.ts';
 import { inContact } from './diplomacy/reach.ts';
 import { launchShip } from './military/fleets.ts';
+import { refreshTechBonus, startingTechs } from './tech/tech.ts';
+import type { Campaign } from './victory.ts';
 
 export interface NewGameConfig {
   scenarioId: string;
@@ -24,6 +26,10 @@ export interface NewGameConfig {
   players: PlayerSlot[];
   /** Starting coin per faction (scenario file). */
   startingTreasury: Readonly<Record<string, number>>;
+  /** Campaign (Phase 7): Short (to 1250) or Long (to 1500, default). */
+  campaign?: Campaign;
+  /** Difficulty (Phase 7): computer income bonus and aggression; default Normal. */
+  difficulty?: { level: Difficulty; aiIncomePct: number; aiAggressionPct: number };
 }
 
 /** The culture's cheapest infantry unit recruitable from barracks level 1, used for starting garrisons. */
@@ -64,7 +70,8 @@ export function newGame(world: World, config: NewGameConfig): GameState {
     const levy = basicInfantry(world, culture);
     const garrison: GarrisonUnit[] = [];
     const count = world.rules.startGarrisonUnitsByTier[s.tier - 1] ?? 1;
-    if (levy)
+    // Dormant (uninhabited) settlements have no garrison until they are settled (Phase 7).
+    if (levy && !s.dormant)
       for (let i = 0; i < count; i++) garrison.push({ unit: levy, men: world.units[levy]!.men });
     const religion: Record<string, number> = {};
     for (const r of sortedIds(s.religionShares)) religion[r] = s.religionShares[r]!;
@@ -88,6 +95,7 @@ export function newGame(world: World, config: NewGameConfig): GameState {
       governorBonus: null,
       builtThisYear: 0,
       infiltrated: null,
+      ...(s.dormant ? { dormant: true } : {}),
     };
   }
 
@@ -127,8 +135,15 @@ export function newGame(world: World, config: NewGameConfig): GameState {
       nextAgentId: 1,
       nextDealId: 1,
       nextFleetId: 1,
+      campaign: config.campaign ?? 'long',
+      humanFactions: config.players.flatMap((p) => (p.factionId ? [p.factionId] : [])),
     },
-    rules: { winterSeverityBp: [...config.winterSeverityBp] },
+    rules: {
+      winterSeverityBp: [...config.winterSeverityBp],
+      difficulty: config.difficulty?.level ?? 'normal',
+      aiIncomePct: config.difficulty?.aiIncomePct ?? 0,
+      aiAggressionPct: config.difficulty?.aiAggressionPct ?? 100,
+    },
     rng,
     players: config.players.map((p) => ({ ...p })),
     factions,
@@ -147,6 +162,7 @@ export function newGame(world: World, config: NewGameConfig): GameState {
     sanctionedWars: [],
     story: { fired: {}, pending: [] },
     fleets: {},
+    history: { flags: [], plague: {} },
   };
   let placed = placeRoyals(world, startingDiplomacy(world, start), config.startYear);
   // Fleets of 1000 (Phase 6b), in the harbours of ports the realm holds.
@@ -154,6 +170,11 @@ export function newGame(world: World, config: NewGameConfig): GameState {
     if (placed.settlements[f.port]?.owner !== f.faction) continue;
     for (const ship of f.ships) placed = launchShip(world, placed, f.port, ship);
   }
+  // Technologies of 1000 (Phase 7): what each culture group knew, with their settlement effects.
+  const withTech: GameState['factions'] = {};
+  for (const f of sortedIds(placed.factions))
+    withTech[f] = { ...placed.factions[f]!, techs: startingTechs(world, f) };
+  placed = refreshTechBonus(world, { ...placed, factions: withTech });
   // Fleets of 1000 are ready to sail on the first turn.
   const fleets: GameState['fleets'] = {};
   for (const id of sortedIds(placed.fleets))

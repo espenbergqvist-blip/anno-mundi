@@ -2114,5 +2114,313 @@
       "sourceIds": [],
       "note": "model knowledge — needs verification; Mixtec codices record ruling queens; Lord Eight Deer is born in 1063"
     }
+  },
+  {
+    "id": "seljuks",
+    "name": "Great Seljuk Sultanate",
+    "endonyms": [
+      {
+        "lang": "fa",
+        "name": "Saljūqiyān",
+        "script": "Latn"
+      }
+    ],
+    "tier": "emergent",
+    "culture": "persianate_turkic",
+    "religion": "sunni_islam",
+    "religionSubtype": null,
+    "capital": "merv",
+    "heartland": ["merv"],
+    "rivals": [],
+    "personality": "expansionist",
+    "successionLaw": "seniority",
+    "lineage": "patrilineal",
+    "femaleRulersAllowed": false,
+    "color": "#2f6f4f",
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "emergent power (Phase 7): arises during play under conditions in data/events/world_events.json; Oghuz Turks under the Seljuk clan; victory at Dandanaqan 1040; model knowledge — needs verification"
+    }
+  },
+  {
+    "id": "almoravids",
+    "name": "Almoravids",
+    "endonyms": [
+      {
+        "lang": "ar",
+        "name": "al-Murābiṭūn",
+        "script": "Latn"
+      }
+    ],
+    "tier": "emergent",
+    "culture": "arab_andalusi",
+    "religion": "sunni_islam",
+    "religionSubtype": null,
+    "capital": "sijilmasa",
+    "heartland": ["sijilmasa"],
+    "rivals": [],
+    "personality": "devout",
+    "successionLaw": "designation",
+    "lineage": "patrilineal",
+    "femaleRulersAllowed": false,
+    "color": "#a8742a",
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "emergent power (Phase 7): arises during play under conditions in data/events/world_events.json; reformist Sanhaja movement from the western Sahara (1040s); model knowledge — needs verification"
+    }
+  },
+  {
+    "id": "hauteville",
+    "name": "Norman Italy (Hauteville)",
+    "endonyms": [
+      {
+        "lang": "la",
+        "name": "Altavilla",
+        "script": "Latn"
+      }
+    ],
+    "tier": "emergent",
+    "culture": "latin_west",
+    "religion": "latin_christianity",
+    "religionSubtype": null,
+    "capital": "bari",
+    "heartland": ["bari"],
+    "rivals": [],
+    "personality": "expansionist",
+    "successionLaw": "primogeniture",
+    "lineage": "patrilineal",
+    "femaleRulersAllowed": false,
+    "color": "#c8a050",
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "emergent power (Phase 7): arises during play under conditions in data/events/world_events.json; Norman adventurers in southern Italy from the 1030s; model knowledge — needs verification"
+    }
+  },
+  {
+    "id": "mongols",
+    "name": "Mongol Empire",
+    "endonyms": [
+      {
+        "lang": "xng",
+        "name": "Yeke Mongγol Ulus",
+        "script": "Latn"
+      }
+    ],
+    "tier": "emergent",
+    "culture": "steppe",
+    "religion": "tengri_steppe",
+    "religionSubtype": null,
+    "capital": "otuken",
+    "heartland": ["otuken"],
+    "rivals": [],
+    "personality": "expansionist",
+    "successionLaw": "elective",
+    "lineage": "patrilineal",
+    "femaleRulersAllowed": false,
+    "color": "#5a5a8a",
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "emergent power (Phase 7): arises during play under conditions in data/events/world_events.json; rise of the Mongols from 1206; elective succession at a kurultai; model knowledge — needs verification"
+    }
+  },
+  {
+    "id": "golden_horde",
+    "name": "Golden Horde",
+    "endonyms": [
+      {
+        "lang": "xng",
+        "name": "Ulus of Jochi",
+        "script": "Latn"
+      }
+    ],
+    "tier": "emergent",
+    "culture": "steppe",
+    "religion": "tengri_steppe",
+    "religionSubtype": null,
+    "capital": "bolghar",
+    "heartland": ["bolghar"],
+    "rivals": [],
+    "personality": "expansionist",
+    "successionLaw": "seniority",
+    "lineage": "patrilineal",
+    "femaleRulersAllowed": false,
+    "color": "#c8a83a",
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "emergent power (Phase 7): arises during play under conditions in data/events/world_events.json; successor khanate of Jochi; model knowledge — needs verification"
+    }
+  },
+  {
+    "id": "ilkhanate",
+    "name": "Ilkhanate",
+    "endonyms": [
+      {
+        "lang": "fa",
+        "name": "Īlkhānān",
+        "script": "Latn"
+      }
+    ],
+    "tier": "emergent",
+    "culture": "persianate_turkic",
+    "religion": "tengri_steppe",
+    "religionSubtype": null,
+    "capital": "tabriz",
+    "heartland": ["tabriz"],
+    "rivals": [],
+    "personality": "expansionist",
+    "successionLaw": "seniority",
+    "lineage": "patrilineal",
+    "femaleRulersAllowed": false,
+    "color": "#7a3a5a",
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "emergent power (Phase 7): arises during play under conditions in data/events/world_events.json; successor khanate in Iran; model knowledge — needs verification"
+    }
+  },
+  {
+    "id": "chagatai",
+    "name": "Chagatai Khanate",
+    "endonyms": [
+      {
+        "lang": "xng",
+        "name": "Ulus of Chagatai",
+        "script": "Latn"
+      }
+    ],
+    "tier": "emergent",
+    "culture": "steppe",
+    "religion": "tengri_steppe",
+    "religionSubtype": null,
+    "capital": "samarkand",
+    "heartland": ["samarkand"],
+    "rivals": [],
+    "personality": "opportunist",
+    "successionLaw": "seniority",
+    "lineage": "patrilineal",
+    "femaleRulersAllowed": false,
+    "color": "#8a8a3a",
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "emergent power (Phase 7): arises during play under conditions in data/events/world_events.json; successor khanate in Central Asia; model knowledge — needs verification"
+    }
+  },
+  {
+    "id": "yuan",
+    "name": "Yuan",
+    "endonyms": [
+      {
+        "lang": "zh",
+        "name": "Yuán",
+        "script": "Latn"
+      }
+    ],
+    "tier": "emergent",
+    "culture": "east_asia",
+    "religion": "buddhism",
+    "religionSubtype": "mahayana",
+    "capital": "yanjing",
+    "heartland": ["yanjing"],
+    "rivals": [],
+    "personality": "expansionist",
+    "successionLaw": "designation",
+    "lineage": "patrilineal",
+    "femaleRulersAllowed": false,
+    "color": "#4a4a6a",
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "emergent power (Phase 7): arises during play under conditions in data/events/world_events.json; successor state in China; model knowledge — needs verification"
+    }
+  },
+  {
+    "id": "mali",
+    "name": "Mali Empire",
+    "endonyms": [
+      {
+        "lang": "man",
+        "name": "Manden",
+        "script": "Latn"
+      }
+    ],
+    "tier": "emergent",
+    "culture": "sahelian",
+    "religion": "sunni_islam",
+    "religionSubtype": null,
+    "capital": "jenne",
+    "heartland": ["jenne"],
+    "rivals": [],
+    "personality": "mercantile",
+    "successionLaw": "seniority",
+    "lineage": "patrilineal",
+    "femaleRulersAllowed": false,
+    "color": "#c87a2a",
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "emergent power (Phase 7): arises during play under conditions in data/events/world_events.json; Mande kingdom of the Upper Niger from c. 1230; capital site debated [U], Jenne-jeno used as the nearest settlement; model knowledge — needs verification"
+    }
+  },
+  {
+    "id": "ottomans",
+    "name": "Ottoman beylik",
+    "endonyms": [
+      {
+        "lang": "ota",
+        "name": "Osmanlı",
+        "script": "Latn"
+      }
+    ],
+    "tier": "emergent",
+    "culture": "persianate_turkic",
+    "religion": "sunni_islam",
+    "religionSubtype": null,
+    "capital": "nicaea",
+    "heartland": ["nicaea"],
+    "rivals": [],
+    "personality": "expansionist",
+    "successionLaw": "designation",
+    "lineage": "patrilineal",
+    "femaleRulersAllowed": false,
+    "color": "#9a2a2a",
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "emergent power (Phase 7): arises during play under conditions in data/events/world_events.json; Turkic frontier principality in Anatolia from c. 1300; model knowledge — needs verification"
+    }
+  },
+  {
+    "id": "timurids",
+    "name": "Timurid Empire",
+    "endonyms": [
+      {
+        "lang": "fa",
+        "name": "Gūrkāniyān",
+        "script": "Latn"
+      }
+    ],
+    "tier": "emergent",
+    "culture": "persianate_turkic",
+    "religion": "sunni_islam",
+    "religionSubtype": null,
+    "capital": "samarkand",
+    "heartland": ["samarkand"],
+    "rivals": [],
+    "personality": "expansionist",
+    "successionLaw": "designation",
+    "lineage": "patrilineal",
+    "femaleRulersAllowed": false,
+    "color": "#2a6a8a",
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "emergent power (Phase 7): arises during play under conditions in data/events/world_events.json; Timur's conquests from c. 1370; model knowledge — needs verification"
+    }
   }
 ]

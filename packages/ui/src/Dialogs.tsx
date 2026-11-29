@@ -147,7 +147,13 @@ export interface NewGameDialogProps {
   defaultSeed: number;
   factions: PlayableFactionView[];
   defaultFaction: string;
-  onStart: (seed: number, pacing: 1 | 2, factionId: string | null) => void;
+  onStart: (
+    seed: number,
+    pacing: 1 | 2,
+    factionId: string | null,
+    difficulty: 'easy' | 'normal' | 'hard' | 'very_hard',
+    campaign: 'short' | 'long',
+  ) => void;
   onCancel: () => void;
 }
 
@@ -164,13 +170,16 @@ export function NewGameDialog({
   const [seed, setSeed] = useState(String(defaultSeed));
   const [pacing, setPacing] = useState<1 | 2>(2);
   const [faction, setFaction] = useState<string>(defaultFaction);
+  const [difficulty, setDifficulty] = useState<'easy' | 'normal' | 'hard' | 'very_hard'>('normal');
+  const [campaign, setCampaign] = useState<'short' | 'long'>('long');
   const valid = /^\d{1,9}$/.test(seed);
   return (
     <Modal title={t('newGame.title')} onCancel={onCancel}>
       <form
         onSubmit={(e) => {
           e.preventDefault();
-          if (valid) onStart(Number(seed), pacing, faction === '' ? null : faction);
+          if (valid)
+            onStart(Number(seed), pacing, faction === '' ? null : faction, difficulty, campaign);
         }}
       >
         <p className={styles.note}>{t('newGame.note')}</p>
@@ -230,6 +239,31 @@ export function NewGameDialog({
             <span>{t('newGame.observe')}</span>
           </label>
         </fieldset>
+        <label htmlFor="campaign">{t('newGame.campaign')}</label>
+        <select
+          id="campaign"
+          value={campaign}
+          onChange={(e) => setCampaign(e.target.value as 'short' | 'long')}
+          data-testid="campaign"
+        >
+          <option value="long">{t('campaign.long')}</option>
+          <option value="short">{t('campaign.short')}</option>
+        </select>
+        <p className={styles.note}>{t(`campaign.${campaign}.note`)}</p>
+        <label htmlFor="difficulty">{t('newGame.difficulty')}</label>
+        <select
+          id="difficulty"
+          value={difficulty}
+          onChange={(e) => setDifficulty(e.target.value as typeof difficulty)}
+          data-testid="difficulty"
+        >
+          {(['easy', 'normal', 'hard', 'very_hard'] as const).map((d) => (
+            <option key={d} value={d}>
+              {t(`difficulty.${d}`)}
+            </option>
+          ))}
+        </select>
+        <p className={styles.note}>{t(`difficulty.${difficulty}.note`)}</p>
         <label htmlFor="seed">{t('newGame.seed')}</label>
         <input
           id="seed"

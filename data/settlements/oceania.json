@@ -1943,5 +1943,157 @@
         "note": "game scale: tier follows gamePopulation (balance.json settlement.cityTierMinPop)"
       }
     }
+  },
+  {
+    "id": "wairau",
+    "name": "Te Pokohiwi",
+    "localNames": [
+      {
+        "lang": "mi",
+        "name": "Te Pokohiwi o Kupe",
+        "script": "Latn"
+      }
+    ],
+    "modernName": "Wairau Bar, Marlborough, Aotearoa New Zealand",
+    "lat": -41.5,
+    "lon": 174.07,
+    "regionName": "Aotearoa",
+    "type": "city",
+    "tier": 1,
+    "gamePopulation": 50,
+    "historicalPopulationEstimate": null,
+    "owner1000": "independent",
+    "localPolityName": "Uninhabited (settled c. 1250–1300)",
+    "culture": "americas_oceania",
+    "religionShares": {
+      "polynesian_oceanic": 10000
+    },
+    "startingBuildings": [
+      ["core_government", 1],
+      ["farms", 1],
+      ["ports", 1]
+    ],
+    "resources": ["fish"],
+    "isPort": true,
+    "onRiver": false,
+    "wallLevel": 0,
+    "isCapital": false,
+    "heartlandOf": [],
+    "greatCity": false,
+    "foundedYear": null,
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "model knowledge — needs verification. one of the earliest known settlement sites in Aotearoa; uninhabited in 1000 and settled later by an event (Phase 7) [U] dating debated"
+    },
+    "fieldProvenance": {
+      "gamePopulation": {
+        "status": "invented",
+        "sourceIds": [],
+        "note": "game scale"
+      },
+      "owner1000": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification"
+      },
+      "foundedYear": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification; ancient or unknown foundation, null used"
+      },
+      "religionShares": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification; [U] proportions are illustrative"
+      },
+      "localNames": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification"
+      },
+      "tier": {
+        "status": "invented",
+        "sourceIds": [],
+        "note": "game scale: tier follows gamePopulation (balance.json settlement.cityTierMinPop)"
+      }
+    },
+    "dormant": true
+  },
+  {
+    "id": "anakena",
+    "name": "Anakena",
+    "localNames": [
+      {
+        "lang": "rap",
+        "name": "ʻAnakena",
+        "script": "Latn"
+      }
+    ],
+    "modernName": "Anakena, Rapa Nui",
+    "lat": -27.07,
+    "lon": -109.32,
+    "regionName": "Rapa Nui",
+    "type": "city",
+    "tier": 1,
+    "gamePopulation": 50,
+    "historicalPopulationEstimate": null,
+    "owner1000": "independent",
+    "localPolityName": "Uninhabited (settled c. 1150–1200)",
+    "culture": "americas_oceania",
+    "religionShares": {
+      "polynesian_oceanic": 10000
+    },
+    "startingBuildings": [
+      ["core_government", 1],
+      ["farms", 1],
+      ["ports", 1]
+    ],
+    "resources": ["fish"],
+    "isPort": true,
+    "onRiver": false,
+    "wallLevel": 0,
+    "isCapital": false,
+    "heartlandOf": [],
+    "greatCity": false,
+    "foundedYear": null,
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "model knowledge — needs verification. traditional landing place of the first settlers; uninhabited in 1000 and settled later by an event (Phase 7) [U] dating debated"
+    },
+    "fieldProvenance": {
+      "gamePopulation": {
+        "status": "invented",
+        "sourceIds": [],
+        "note": "game scale"
+      },
+      "owner1000": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification"
+      },
+      "foundedYear": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification; ancient or unknown foundation, null used"
+      },
+      "religionShares": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification; [U] proportions are illustrative"
+      },
+      "localNames": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification"
+      },
+      "tier": {
+        "status": "invented",
+        "sourceIds": [],
+        "note": "game scale: tier follows gamePopulation (balance.json settlement.cityTierMinPop)"
+      }
+    },
+    "dormant": true
   }
 ]

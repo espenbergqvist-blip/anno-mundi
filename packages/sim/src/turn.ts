@@ -54,6 +54,9 @@ import type { ArmyState } from './military/state.ts';
 import type { World } from './economy/world.ts';
 import { destroyLandless } from './factionEnd.ts';
 import { applyChooseEvent, resolveStories } from './events/story.ts';
+import { refreshTechBonus, yearlyTech } from './tech/tech.ts';
+import { resolveWorldEvents } from './events/world.ts';
+import { checkOutcome } from './victory.ts';
 import { applyFleetCommand, fleetUpkeep, isFleetCommand, launchShip } from './military/fleets.ts';
 import type { GameEvent } from './events.ts';
 import { nextInt, rollBp, type RngState } from './rng.ts';
@@ -352,6 +355,12 @@ export function resolveTurn(world: World, stateIn: GameState, rngIn: RngState): 
     expenses[st.owner] =
       (expenses[st.owner] ?? 0) + perTurn(garrisonUpkeepYear(world, st), pacing, turn);
   }
+  // Difficulty (Phase 7): computer realms earn a bonus on their income.
+  const humans = new Set(state.players.map((p) => p.factionId));
+  const bonus = state.rules.aiIncomePct ?? 0;
+  if (bonus > 0)
+    for (const f of sortedIds(income))
+      if (!humans.has(f)) income[f] = income[f]! + Math.trunc((income[f]! * bonus) / 100);
   // Armies in the field pay full upkeep (free slots apply to garrisons only).
   for (const aid of sortedIds(armies)) {
     const a = armies[aid]!;
@@ -685,13 +694,34 @@ export function resolveTurn(world: World, stateIn: GameState, rngIn: RngState): 
   }
   const holy = resolveSanctionedWars(world, after, newYear, rngAfter);
   events.push(...holy.events);
+  // Technology (Phase 7): inventions and diffusion once a year; effects follow owners every turn.
+  let techState = holy.state;
+  let techRng = holy.rng;
+  if (newYear) {
+    const tech = yearlyTech(world, techState, yearNext, techRng);
+    techState = tech.state;
+    techRng = tech.rng;
+    events.push(...tech.events);
+  }
+  techState = refreshTechBonus(world, techState);
   // Realm events with choices (Phase 6b).
-  const stories = resolveStories(world, holy.state, holy.rng);
+  const stories = resolveStories(world, techState, techRng);
   events.push(...stories.events);
+  // Historical world events and the plague's course (Phase 7).
+  const worldTurn = resolveWorldEvents(world, stories.state, stories.rng);
+  events.push(...worldTurn.events);
   // Owner request (Phase 6a): realms left without a settlement are destroyed.
-  const landless = destroyLandless(world, stories.state);
+  const landless = destroyLandless(world, worldTurn.state);
   events.push(...landless.events);
-  const settled = updateIntel(world, { ...landless.state, rng: stories.rng });
+  // Victory, defeat and the campaign's end (Phase 7).
+  const outcome = checkOutcome(
+    world,
+    landless.state,
+    // Every realm destroyed this turn: its dynasty ended, or it lost its last settlement.
+    events.flatMap((e) => (e.type === 'FactionDestroyed' ? [e.faction] : [])),
+  );
+  events.push(...outcome.events);
+  const settled = updateIntel(world, { ...outcome.state, rng: worldTurn.rng });
   const date = dateOfTurn(nextTurn, pacing, state.meta.startYear);
   events.push({
     type: 'TurnStarted',
@@ -700,5 +730,5 @@ export function resolveTurn(world: World, stateIn: GameState, rngIn: RngState): 
     season: date.season,
     winterSeverity,
   });
-  return { state: settled, events, rng: stories.rng };
+  return { state: settled, events, rng: worldTurn.rng };
 }

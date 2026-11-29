@@ -6,6 +6,8 @@ export {
   StatusLine,
   HelpLine,
   RegionLabel,
+  Notices,
+  type NoticeView,
   DebugOverlay,
   MinimapCanvas,
   TurnBanner,
@@ -21,3 +23,5 @@ export { DiplomacyWindow, ME, resolveDealItems } from './Diplomacy.tsx';
 export type * from './Diplomacy.tsx';
 export { StoryDialog, type StoryView } from './Story.tsx';
 export { FleetPanel } from './Military.tsx';
+export { TechWindow, type TechView } from './Tech.tsx';
+export { EndScreen } from './EndScreen.tsx';

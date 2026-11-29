@@ -444,3 +444,26 @@ export interface FleetView {
   }[];
   carrying: { id: string; units: number; men: number } | null;
 }
+
+/** Campaign goal progress (Phase 7). */
+export interface GoalView {
+  campaign: 'short' | 'long';
+  endYear: number;
+  settlements: number;
+  settlementsNeeded: number;
+  heartlandHeld: number;
+  heartlandNeeded: number;
+  rivalsEliminated: number;
+  rivalsNeeded: number;
+  greatCities: number;
+  greatCitiesNeeded: number;
+}
+
+/** Victory, defeat or the campaign's end (Phase 7). */
+export interface OutcomeView {
+  kind: 'victory' | 'defeat' | 'ended';
+  faction: string | null;
+  year: number;
+  reason: string;
+  ranking: { faction: string; name: string; score: number }[];
+}

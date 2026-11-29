@@ -6,6 +6,7 @@ import { hashState } from './hash.ts';
 import { sortedIds } from './util/sortedIds.ts';
 import type { World } from './economy/world.ts';
 import { newGame } from './newGame.ts';
+import { startingTechs } from './tech/tech.ts';
 import { deriveRng, type RngState } from './rng.ts';
 import { DealItemSchema } from './diplomacy/deals.ts';
 import { emptyRelation } from './diplomacy/relations.ts';
@@ -52,9 +53,28 @@ export const GameStateSchema = z
         nextAgentId: z.number().int().min(1),
         nextDealId: z.number().int().min(1),
         nextFleetId: z.number().int().min(1),
+        campaign: z.enum(['short', 'long']).optional(),
+        humanFactions: z.array(z.string()).optional(),
+        outcome: z
+          .object({
+            kind: z.enum(['victory', 'defeat', 'ended']),
+            faction: z.string().nullable(),
+            turn: z.number().int(),
+            year: z.number().int(),
+            reason: z.string(),
+          })
+          .strict()
+          .optional(),
       })
       .strict(),
-    rules: z.object({ winterSeverityBp: z.array(z.number().int().min(0)).length(4) }).strict(),
+    rules: z
+      .object({
+        winterSeverityBp: z.array(z.number().int().min(0)).length(4),
+        difficulty: z.enum(['easy', 'normal', 'hard', 'very_hard']),
+        aiIncomePct: z.number().int().min(0).max(100),
+        aiAggressionPct: z.number().int().min(10).max(300),
+      })
+      .strict(),
     rng: z.tuple([U32, U32, U32, U32]),
     players: z
       .array(z.object({ id: z.string().min(1), factionId: z.string().nullable() }).strict())
@@ -69,6 +89,7 @@ export const GameStateSchema = z
           lastIncome: z.number().int(),
           lastExpenses: z.number().int(),
           standing: z.number().int().min(-100).max(100).optional(),
+          techs: z.array(z.string()).optional(),
         })
         .strict(),
     ),
@@ -138,6 +159,8 @@ export const GameStateSchema = z
             .strict()
             .nullable(),
           blockaded: z.boolean().optional(),
+          techBonus: z.record(z.string(), z.number().int()).optional(),
+          dormant: z.boolean().optional(),
         })
         .strict(),
     ),
@@ -259,6 +282,15 @@ export const GameStateSchema = z
               expiresTurn: z.number().int(),
             })
             .strict(),
+        ),
+      })
+      .strict(),
+    history: z
+      .object({
+        flags: z.array(z.string()),
+        plague: z.record(
+          z.string(),
+          z.object({ untilTurn: z.number().int(), immuneUntilTurn: z.number().int() }).strict(),
         ),
       })
       .strict(),
@@ -503,6 +535,26 @@ export const MIGRATIONS: Readonly<
       sanctionedWars: [],
     };
     return { ...save, saveVersion: 6, state: migrated, stateHash: hashState(migrated) };
+  },
+  /** v8 → v9 (Phase 7): difficulty (older games play on at Normal) and the technologies of 1000. */
+  8: (save, ctx) => {
+    const state = save['state'] as Json;
+    const meta = state['meta'] as Json;
+    const rules = state['rules'] as Json;
+    const factions = state['factions'] as Record<string, Json>;
+    const withTechs: Record<string, Json> = {};
+    for (const f of sortedIds(factions))
+      withTechs[f] = ctx
+        ? { ...factions[f], techs: startingTechs(ctx.world, f) }
+        : { ...factions[f] };
+    const migrated: Json = {
+      ...state,
+      history: { flags: [], plague: {} },
+      factions: withTechs,
+      meta: { ...meta, saveVersion: 9 },
+      rules: { ...rules, difficulty: 'normal', aiIncomePct: 0, aiAggressionPct: 100 },
+    };
+    return { ...save, saveVersion: 9, state: migrated, stateHash: hashState(migrated) };
   },
   /** v7 → v8: fleets (Phase 6b) start empty; no harbour is blockaded. */
   7: (save) => {

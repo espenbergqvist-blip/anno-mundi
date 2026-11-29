@@ -312,6 +312,7 @@ export function validateCombatCommand(
   const st = state.settlements[cmd.settlementId];
   const tile = settlementTileOf(world, cmd.settlementId);
   if (!st || tile === undefined) return 'unknown settlement';
+  if (st.dormant) return 'no one lives there yet';
   if (!isHostile(state, army.owner, st.owner)) return 'you are not at war with that faction';
   if (!areAdjacent(world, army.tile, tile)) return 'the settlement is not next to your army';
   if (st.siege && st.siege.armyId !== cmd.armyId) return 'another army is already besieging it';

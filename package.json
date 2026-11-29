@@ -25,7 +25,8 @@
     "check-map": "tsx tools/check-map.ts",
     "provenance-report": "tsx tools/provenance-report.ts",
     "measure-pan": "tsx tools/measure-pan.ts",
-    "longrun": "tsx tools/longrun.ts"
+    "longrun": "tsx tools/longrun.ts",
+    "phase7-check": "tsx tools/phase7-check.ts"
   },
   "devDependencies": {
     "@eslint/js": "10.0.1",

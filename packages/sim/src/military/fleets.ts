@@ -165,7 +165,7 @@ export function findSeaPath(
 ): { tiles: number[]; costs: number[] } | null {
   const map = world.map;
   if (!map || start === goal || !isSea(world, goal)) return null;
-  const deep = canSailDeep(world, faction);
+  const deep = canSailDeep(world, faction, state);
   const others = fleetAt(state);
   const cols = map.cols;
   const gc = goal % cols;
@@ -239,7 +239,7 @@ export function validateFleetCommand(
       for (const t of cmd.path) {
         if (chebyshev(world, prev, t) !== 1) return 'the route is not continuous';
         if (!isSea(world, t)) return 'fleets sail only on the sea';
-        if (!canSailDeep(world, f.owner) && isOpenOcean(world, t))
+        if (!canSailDeep(world, f.owner, state) && isOpenOcean(world, t))
           return 'that route crosses open ocean: your people lack deep-water skill';
         prev = t;
       }

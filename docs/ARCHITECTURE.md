@@ -506,3 +506,33 @@ What Phase 1 built differs from the plan above in these small ways:
 - **Fleet AI (`ai/fleetAi.ts`):** a realm at war keeps up to `ai.shipsPerRealm` ships, transports first. A fleet attacks an adjacent enemy fleet when it has at least 130% of its strength; otherwise it sails to blockade the nearest enemy harbour, with one route search per fleet from the shared budget.
 - **Save format 8:** v6→v7 adds `story`, and v7→v8 adds `fleets` and `meta.nextFleetId`. There are fixtures `save_v6.json` and `save_v7.json`.
 - **Long runs** now report realm events, sea battles, blockades, fleets, the highest realm's average AI work as % of its calibrated budget, and memory.
+
+## 24. Phase 7 implementation notes (29 November 2026)
+
+- **Difficulty (owner request):**
+  - `state.rules` holds `difficulty`, `aiIncomePct` and `aiAggressionPct`, so a save keeps its own difficulty.
+  - Computer realms add `aiIncomePct` to their income. War-declaration chances and vassal demands scale by `aiAggressionPct`.
+  - The balance lists are `difficulty.aiIncomePct` and `difficulty.aiAggressionPct` (Easy, Normal, Hard, Very hard).
+- **Sieges and captures on the map (owner request):**
+  - `Marker.besieged` draws a red disc, crossed swords and an expanding ripple. `Marker.flash` makes a ring in the new owner's colour fade over 6 s.
+  - Both are drawn in `alertLayer` and animated only while some are shown.
+  - The App compares owners between views to find captures and shows `Notices` for the player's losses, gains and new sieges.
+  - `WorkerGameView.besieged` lists only sieges the player can see.
+- **Technology (`tech/tech.ts`):**
+  - `FactionState.techs` and the cached `SettlementState.techBonus` feed `effect()`, which now adds technology effects.
+  - `yearlyTech` (once a year) runs inventions from `origins`, then diffusion. `diffusionChance` adds base, partners, border, war and learning, but only with some contact with a holder (diplomatic reach counts), and is scaled by the technology's `spreadPct`.
+  - `techContext` is computed once per realm per year.
+  - `eraOf` needs the year and `tech.eraTechs` technologies of the era.
+  - Units and building levels may have `requiresTech`. `canSailDeep(world, faction, state)` also counts Ocean Navigation.
+- **World events (`events/world.ts`):**
+  - `data/events/world_events.json` holds kind and params. `resolveWorldEvents` runs each turn after realm events; `fireWorldEvent` skips the roll for the test harness.
+  - `state.history` keeps flags (fired events, `schism`, `treasureFleets:<faction>`, the founders of emergent realms) and the plague.
+  - Emergent factions (tier `emergent`) take a site, a garrison, a treasury, technologies (their culture's plus the land's), a family (`generateFamily`) and wars.
+  - The Mongol split happens when the founder's successor has Influence below 7 and the empire holds 8 or more settlements. Its lands divide by longitude and latitude bands.
+  - Dormant settlements (`dormant`) have no garrison and cannot be attacked, and are hidden; they wake on the Polynesian events. The bake leaves an uninhabited polygon that holds a settlement to it.
+- **Victory (`victory.ts`):**
+  - `meta.campaign`, `meta.humanFactions` and `meta.outcome`.
+  - `checkOutcome` runs at the end of `resolveTurn`, after the destruction of realms, and records the outcome once.
+  - `scoreOf` and `ranking` produce the final score. The UI has a goal chip and `EndScreen`.
+- **Save format 9:** difficulty, campaign, outcome, `history`, `techs` and `techBonus`, and `dormant`. Saves from format 8 gain their technologies of 1000 and continue at Normal.
+- **Long runs:** `--pacing 1`, plus the gunpowder year, the largest realm's share and playable survival at turn 100. `npm run phase7-check <dir>` checks the brief's criteria over the nightly artifacts. The nightly `phase7` job runs 20 whole-world runs (5 of them to 1360).

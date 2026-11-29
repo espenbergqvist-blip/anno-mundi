@@ -29,6 +29,11 @@ import {
   type StoryView,
   FleetPanel,
   type FleetView,
+  Notices,
+  type NoticeView,
+  TechWindow,
+  type TechView,
+  EndScreen,
   NewGameDialog,
   SaveDialog,
   SettlementPanel,
@@ -66,6 +71,7 @@ import {
   mapMeta,
   regionIndexOf,
   regionInfo,
+  regionSettlement,
   regions,
   religionById,
   scenario,
@@ -87,7 +93,7 @@ import type {
 const AUTOSAVE = 'autosave';
 const INDEPENDENT_COLOR = '#9a9a9a';
 
-type Dialog = 'save' | 'load' | 'new' | 'diplomacy' | 'family' | null;
+type Dialog = 'save' | 'load' | 'new' | 'diplomacy' | 'family' | 'tech' | null;
 
 interface PendingBattle {
   order: BattleOrder;
@@ -250,6 +256,9 @@ function switchScenario(id: string, opts: { resume?: string } = {}): void {
   window.location.search = q.toString();
 }
 
+const nameOfFaction = (f: string) =>
+  f === 'independent' ? t('faction.independent') : (factionById.get(f)?.name ?? f);
+
 const playableFactions: PlayableFactionView[] = scenario.playableFactions.map((id) => {
   const f = factionById.get(id)!;
   return {
@@ -294,6 +303,8 @@ export function App({ map, worker }: { map: MapInput; worker: Comlink.Remote<Wor
   const [dealPrev, setDealPrev] = useState<DealPreviewView | null>(null);
   const [offers, setOffers] = useState<OfferView[]>([]);
   const [stories, setStories] = useState<StoryView[]>([]);
+  const [techs, setTechs] = useState<TechView | null>(null);
+  const [endSeen, setEndSeen] = useState(false);
   const [fleetSel, setFleetSel] = useState<string | null>(null);
   const [fleet, setFleet] = useState<FleetView | null>(null);
   const [embarkFleets, setEmbarkFleets] = useState<
@@ -323,8 +334,15 @@ export function App({ map, worker }: { map: MapInput; worker: Comlink.Remote<Wor
   }, []);
 
   const startGame = useCallback(
-    async (seed: number, pacing: 1 | 2, factionId: string | null) => {
-      setGame(await worker.newGame(seed, pacing, factionId));
+    async (
+      seed: number,
+      pacing: 1 | 2,
+      factionId: string | null,
+      difficulty: 'easy' | 'normal' | 'hard' | 'very_hard' = 'normal',
+      campaign: 'short' | 'long' = 'long',
+    ) => {
+      setGame(await worker.newGame(seed, pacing, factionId, difficulty, campaign));
+      setEndSeen(false);
       setSelected(null);
       setArmySel(null);
       setSummary(null);
@@ -365,6 +383,7 @@ export function App({ map, worker }: { map: MapInput; worker: Comlink.Remote<Wor
         screenPositionOfArmy: (id: string) => v.screenPositionOfArmy(id),
         screenPositionOfAgent: (id: string) => v.screenPositionOfAgent(id),
         screenPositionOfTile: (col: number, row: number) => v.screenPositionOfTile(col, row),
+        alerts: () => v.alerts(),
         centerOn: (id: string) => {
           const tile = mapMeta.settlements[id];
           if (tile) v.centerOn(tile.col, tile.row);
@@ -380,13 +399,57 @@ export function App({ map, worker }: { map: MapInput; worker: Comlink.Remote<Wor
 
   // Markers follow current owners; only the scenario's settlements take part.
   const ownersKey = game ? scenario.settlements.map((id) => game.owners[id]).join() : '';
+  const besiegedKey = game ? `${game.besieged.join()}|${game.dormant.join()}` : '';
+  // Owner request (Phase 7): sieges and captures must be obvious. Owners are compared turn to turn:
+  // a city that changed hands flashes in its new owner's colour, and the player is told plainly.
+  const prevOwners = useRef<{ seed: number; owners: Record<string, string> } | null>(null);
+  const prevBesieged = useRef<string[]>([]);
+  const [flashes, setFlashes] = useState<Record<string, string>>({});
+  const [notices, setNotices] = useState<NoticeView[]>([]);
+  useEffect(() => {
+    if (!game) return;
+    const prev = prevOwners.current;
+    const fresh: Record<string, string> = {};
+    const news: NoticeView[] = [];
+    const me = game.playerFactionId;
+    if (prev && prev.seed === game.seed) {
+      for (const id of scenario.settlements) {
+        const was = prev.owners[id];
+        const now = game.owners[id];
+        if (!was || !now || was === now) continue;
+        fresh[id] = factionById.get(now)?.color ?? INDEPENDENT_COLOR;
+        const name = settlementById.get(id)?.name ?? id;
+        if (was === me)
+          news.push({ kind: 'lost', text: t('notice.lost', { name, by: nameOfFaction(now) }) });
+        else if (now === me) news.push({ kind: 'won', text: t('notice.won', { name }) });
+      }
+      for (const id of game.besieged)
+        if (game.owners[id] === me && !prevBesieged.current.includes(id))
+          news.push({
+            kind: 'siege',
+            text: t('notice.besieged', { name: settlementById.get(id)?.name ?? id }),
+          });
+    }
+    prevOwners.current = { seed: game.seed, owners: { ...game.owners } };
+    prevBesieged.current = [...game.besieged];
+    if (Object.keys(fresh).length) setFlashes(fresh);
+    if (news.length) setNotices(news);
+  }, [ownersKey, besiegedKey, game]);
+  // Notices clear themselves after a while (the map rings stay as long as the siege lasts).
+  useEffect(() => {
+    if (!notices.length) return;
+    const id = window.setTimeout(() => setNotices([]), 12000);
+    return () => window.clearTimeout(id);
+  }, [notices]);
   useEffect(() => {
     if (!game || !mapReady) return;
+    const besieged = new Set(game.besieged);
+    const dormant = new Set(game.dormant);
     viewRef.current?.setMarkers(
       scenario.settlements.flatMap((id) => {
         const s = settlementById.get(id);
         const tile = mapMeta.settlements[id];
-        if (!s || !tile) return [];
+        if (!s || !tile || dormant.has(id)) return [];
         const owner = game.owners[id] ?? s.owner1000;
         return [
           {
@@ -396,11 +459,13 @@ export function App({ map, worker }: { map: MapInput; worker: Comlink.Remote<Wor
             label: s.name,
             color: factionById.get(owner)?.color ?? INDEPENDENT_COLOR,
             major: s.isCapital || s.greatCity,
+            besieged: besieged.has(id),
+            ...(flashes[id] ? { flash: flashes[id] } : {}),
           },
         ];
       }),
     );
-  }, [ownersKey, mapReady]);
+  }, [ownersKey, besiegedKey, flashes, mapReady]);
 
   // Political tint by region owner.
   useEffect(() => {
@@ -828,6 +893,11 @@ export function App({ map, worker }: { map: MapInput; worker: Comlink.Remote<Wor
     [armySel, me, send, flash],
   );
 
+  const openTech = useCallback(async () => {
+    setTechs(await worker.tech());
+    setDialog('tech');
+  }, [worker]);
+
   async function openFamily(pick: string | null = null) {
     const court = await worker.court();
     if (!court) return;
@@ -1174,6 +1244,15 @@ export function App({ map, worker }: { map: MapInput; worker: Comlink.Remote<Wor
         me
       ) {
         void openDiplomacy();
+      } else if (
+        (e.key === 'k' || e.key === 'K') &&
+        !e.metaKey &&
+        !e.ctrlKey &&
+        !e.altKey &&
+        !typing &&
+        me
+      ) {
+        void openTech();
       } else if (e.key === 'Escape') {
         setSelected(null);
         setArmySel(null);
@@ -1181,7 +1260,7 @@ export function App({ map, worker }: { map: MapInput; worker: Comlink.Remote<Wor
     };
     window.addEventListener('keydown', onKey);
     return () => window.removeEventListener('keydown', onKey);
-  }, [dialog, endTurn, me, openDiplomacy]);
+  }, [dialog, endTurn, me, openDiplomacy, openTech]);
 
   useEffect(() => {
     if (!debug) return;
@@ -1222,6 +1301,7 @@ export function App({ map, worker }: { map: MapInput; worker: Comlink.Remote<Wor
       {game && (
         <TopBar
           game={game}
+          goal={game?.goal ?? null}
           faction={factionSummary}
           political={political}
           onTogglePolitical={() => setPolitical((p) => !p)}
@@ -1233,6 +1313,7 @@ export function App({ map, worker }: { map: MapInput; worker: Comlink.Remote<Wor
           onExport={() => void doExport()}
           onDiplomacy={() => void openDiplomacy()}
           onFamily={() => void openFamily()}
+          onTech={() => void openTech()}
         />
       )}
       {selectedView && (
@@ -1267,6 +1348,18 @@ export function App({ map, worker }: { map: MapInput; worker: Comlink.Remote<Wor
         <ArmyPanel key={army.id} a={army} actions={armyActions} onClose={() => setArmySel(null)} />
       )}
       {fleet && !army && <FleetPanel key={fleet.id} f={fleet} onClose={() => setFleetSel(null)} />}
+      {game?.outcome && !endSeen && (
+        <EndScreen
+          outcome={game.outcome}
+          me={game.playerFactionId}
+          onContinue={() => setEndSeen(true)}
+          onNewGame={() => {
+            setEndSeen(true);
+            setDialog('new');
+          }}
+        />
+      )}
+      {notices.length > 0 && <Notices items={notices} onClose={() => setNotices([])} />}
       {story && !dialog && !battle && (
         <StoryDialog
           story={story}
@@ -1306,7 +1399,16 @@ export function App({ map, worker }: { map: MapInput; worker: Comlink.Remote<Wor
       )}
       <Legend terrain={legendTerrain} openOceanColor={rgb(OPEN_OCEAN)} riverColor={RIVER} />
       <MinimapCanvas canvasRef={attachMinimap} />
-      <RegionLabel region={hoverRegion ? (regionInfo[hoverRegion] ?? null) : null} />
+      <RegionLabel
+        region={
+          hoverRegion
+            ? // An island whose settlement is still dormant reads as uninhabited (Phase 7).
+              game?.dormant.includes(regionSettlement[hoverRegion] ?? '')
+              ? { name: regionInfo[hoverRegion]?.name ?? '', type: 'uninhabited' }
+              : (regionInfo[hoverRegion] ?? null)
+            : null
+        }
+      />
       <HelpLine />
       <StatusLine message={status} />
       {banner && (
@@ -1318,6 +1420,7 @@ export function App({ map, worker }: { map: MapInput; worker: Comlink.Remote<Wor
         />
       )}
       {debug && game && <DebugOverlay game={game} stats={stats} />}
+      {dialog === 'tech' && techs && <TechWindow v={techs} onClose={() => setDialog(null)} />}
       {dialog === 'save' && game && (
         <SaveDialog
           defaultName={`${game.year}${game.season ? '-' + game.season : ''}`}
@@ -1342,9 +1445,9 @@ export function App({ map, worker }: { map: MapInput; worker: Comlink.Remote<Wor
           defaultSeed={randomSeed()}
           factions={playableFactions}
           defaultFaction={game?.playerFactionId ?? scenario.defaultFaction}
-          onStart={(seed, pacing, factionId) => {
+          onStart={(seed, pacing, factionId, difficulty, campaign) => {
             setDialog(null);
-            void startGame(seed, pacing, factionId);
+            void startGame(seed, pacing, factionId, difficulty, campaign);
           }}
           onCancel={() => setDialog(null)}
         />

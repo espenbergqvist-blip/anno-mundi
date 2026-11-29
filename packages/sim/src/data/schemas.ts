@@ -70,6 +70,8 @@ export const SettlementSchema = z
     heartlandOf: z.array(IdSchema),
     greatCity: z.boolean(),
     foundedYear: z.number().int().nullable(),
+    /** Uninhabited at the start; settled later by an event (Phase 7: Aotearoa, Rapa Nui). */
+    dormant: z.boolean().optional(),
     provenance: ProvenanceSchema,
     fieldProvenance: z
       .object({
@@ -109,7 +111,8 @@ export const FactionSchema = z
     id: IdSchema,
     name: z.string().min(1),
     endonyms: z.array(LocalNameSchema),
-    tier: z.enum(['playable', 'ai_major', 'religious_authority']),
+    /** `emergent`: a historical power with no land in 1000 that may arise during play (Phase 7). */
+    tier: z.enum(['playable', 'ai_major', 'religious_authority', 'emergent']),
     culture: IdSchema,
     religion: IdSchema,
     religionSubtype: IdSchema.nullable(),
@@ -589,6 +592,8 @@ export const BuildingLevelSchema = z
     level: z.number().int().min(1).max(6),
     name: z.string().min(1),
     minTier: z.number().int().min(1).max(6),
+    /** Needs this technology (Phase 7). */
+    requiresTech: z.string().optional(),
     cost: z.number().int().min(0),
     /** Build time in years; converted to turns by pacing (rounded up). */
     years: z.number().int().min(1).max(10),
@@ -670,6 +675,8 @@ export const UnitSchema = z
     recruitFrom: z.tuple([IdSchema, z.number().int().min(1).max(6)]),
     /** Later-era units: recruitable from this year (Phase 6b; Phase 7 technology replaces it). */
     fromYear: z.number().int().optional(),
+    /** Needs this technology (Phase 7). */
+    requiresTech: IdSchema.optional(),
     /** Ships (tag `naval`): how many army units the ship carries. */
     capacity: z.number().int().min(0).max(10).optional(),
     description: z.string().min(20),
@@ -693,6 +700,34 @@ export const ScenarioSchema = z
   .strict();
 export type Scenario = z.infer<typeof ScenarioSchema>;
 
+/** A technology (Phase 7; brief §5.13): it spreads by contact; there is no research tree. */
+export const TechnologySchema = z
+  .object({
+    id: IdSchema,
+    name: z.string().min(1),
+    era: z.enum(['early', 'high', 'late', 'gunpowder']),
+    /** Culture groups that have it in 1000. */
+    holders1000: z.array(IdSchema),
+    /** Inventions after 1000: these cultures gain it in that year. */
+    origins: z.array(z.object({ culture: IdSchema, year: z.number().int() }).strict()),
+    /** Settlement effects for every holder (same kinds as building effects), plus `deepWater`. */
+    effects: z.array(
+      z.object({ kind: z.enum([...EFFECT_KINDS, 'deepWater']), value: z.number().int() }).strict(),
+    ),
+    description: z.string().min(20),
+    /** Granted by a world event (e.g. new crops after Atlantic contact), then spreads. */
+    byEvent: z.boolean().optional(),
+    /** Spread rate in percent of normal (guarded military knowledge spreads slowly). */
+    spreadPct: z.number().int().min(1).max(200).optional(),
+    provenance: ProvenanceSchema,
+  })
+  .strict()
+  .refine((t) => t.holders1000.length > 0 || t.origins.length > 0 || t.byEvent === true, {
+    message: 'a technology needs holders in 1000, an origin, or an event that grants it',
+  });
+export type Technology = z.infer<typeof TechnologySchema>;
+export const TechnologyFileSchema = z.array(TechnologySchema);
+
 /** Fleets of 1000 (Phase 6b): placed in the port's harbour when the realm holds the port. */
 export const StartingFleetSchema = z
   .object({
@@ -704,3 +739,28 @@ export const StartingFleetSchema = z
   .strict();
 export type StartingFleet = z.infer<typeof StartingFleetSchema>;
 export const StartingFleetFileSchema = z.array(StartingFleetSchema);
+
+/** Historical world events (Phase 7; brief §5.12). Kind-specific `params`; see events/world.ts. */
+export const WorldEventSchema = z
+  .object({
+    id: IdSchema,
+    kind: z.enum([
+      'spawn',
+      'schism',
+      'littleIceAge',
+      'blackDeath',
+      'treasureFleets',
+      'atlanticContact',
+      'polynesian',
+      'mongolSplit',
+    ]),
+    title: z.string().min(3),
+    text: z.string().min(40),
+    yearFrom: z.number().int(),
+    yearTo: z.number().int(),
+    chancePerYearBp: z.number().int().min(1).max(10000),
+    params: z.record(z.string(), z.unknown()),
+    provenance: ProvenanceSchema,
+  })
+  .strict();
+export const WorldEventFileSchema = z.array(WorldEventSchema);

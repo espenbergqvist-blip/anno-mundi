@@ -22,6 +22,8 @@ import {
   RegionPolygonsFileSchema,
   StoryEventFileSchema,
   StartingFleetFileSchema,
+  TechnologyFileSchema,
+  WorldEventFileSchema,
   SettlementFileSchema,
   SourcesFileSchema,
   type Balance,
@@ -92,6 +94,8 @@ export interface GameData {
   authorities: z.infer<typeof ReligiousAuthorityFileSchema>;
   stories: z.infer<typeof StoryEventFileSchema>;
   startingFleets: z.infer<typeof StartingFleetFileSchema>;
+  technologies: z.infer<typeof TechnologyFileSchema>;
+  worldEvents: z.infer<typeof WorldEventFileSchema>;
 }
 
 export function loadData(): GameData {
@@ -135,7 +139,13 @@ export function loadData(): GameData {
     retinue: parseFile(join(DATA, 'traits', 'retinue.json'), RetinueFileSchema),
     agents: parseFile(join(DATA, 'agents', 'agents.json'), AgentRecruitFileSchema),
     treaties: jsonFilesIn(join(DATA, 'diplomacy')).flatMap((f) => parseFile(f, TreatyFileSchema)),
-    stories: jsonFilesIn(join(DATA, 'events')).flatMap((f) => parseFile(f, StoryEventFileSchema)),
+    stories: jsonFilesIn(join(DATA, 'events'))
+      .filter((f) => !f.endsWith('world_events.json'))
+      .flatMap((f) => parseFile(f, StoryEventFileSchema)),
+    worldEvents: parseFile(join(DATA, 'events', 'world_events.json'), WorldEventFileSchema),
+    technologies: jsonFilesIn(join(DATA, 'technologies')).flatMap((f) =>
+      parseFile(f, TechnologyFileSchema),
+    ),
     startingFleets: jsonFilesIn(join(DATA, 'fleets')).flatMap((f) =>
       parseFile(f, StartingFleetFileSchema),
     ),

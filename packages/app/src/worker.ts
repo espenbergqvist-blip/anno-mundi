@@ -52,6 +52,12 @@ import {
   type GameState,
   type Pacing,
   inContact,
+  DIFFICULTIES,
+  type Difficulty,
+  goalProgress,
+  ranking,
+  type Campaign,
+  type Outcome,
 } from '@anno/sim';
 import {
   dealOptions,
@@ -63,7 +69,7 @@ import {
   relationsView,
   sanctionedView,
 } from './workerDiplomacy.ts';
-import { embarkOptions, fleetDetail, fleetMarkers, fleetOrder } from './workerFleets.ts';
+import { embarkOptions, fleetDetail, fleetMarkers, fleetOrder, techView } from './workerFleets.ts';
 import {
   agentDetail,
   agentMarkers,
@@ -103,6 +109,14 @@ export interface WorkerGameView {
   factions: Record<string, { treasury: number; incomePerTurn: number; expensesPerTurn: number }>;
   owners: Record<string, string>;
   independentNames: Record<string, string | null>;
+  /** Settlements under siege that the player can see (owner request, Phase 7: shown on the map). */
+  besieged: string[];
+  /** Not yet settled (Phase 7): hidden on the map. */
+  dormant: string[];
+  /** The player's campaign goal and progress (Phase 7). */
+  goal: ReturnType<typeof goalProgress> | null;
+  /** Victory, defeat or the campaign's end, once reached; with the final ranking. */
+  outcome: (Outcome & { ranking: { faction: string; name: string; score: number }[] }) | null;
 }
 
 let world = buildGameWorld();
@@ -140,10 +154,15 @@ function view(): WorkerGameView {
   const me = playerFaction();
   // With fog of war, the player sees the owners they believe in (last seen when out of sight).
   const believed = me ? knownOwners(world, s, me) : null;
+  const seen = me ? visibleTiles(world, s, me) : null;
+  const besieged: string[] = [];
   for (const id of sortedIds(s.settlements)) {
     const st = s.settlements[id]!;
     owners[id] = believed?.[id] ?? st.owner;
     independentNames[id] = st.independentName;
+    const tile = world.settlementTile[id];
+    if (st.siege && (!seen || st.owner === me || (tile !== undefined && seen[tile] === 1)))
+      besieged.push(id);
     if (st.owner === 'independent') continue;
     income[st.owner] =
       (income[st.owner] ?? 0) +
@@ -185,6 +204,15 @@ function view(): WorkerGameView {
     factions,
     owners,
     independentNames,
+    besieged,
+    dormant: sortedIds(s.settlements).filter((id) => s.settlements[id]!.dormant),
+    goal: me ? goalProgress(world, s, me) : null,
+    outcome: s.meta.outcome
+      ? {
+          ...s.meta.outcome,
+          ranking: ranking(s).map((r) => ({ ...r, name: nameOfFaction(r.faction) })),
+        }
+      : null,
   };
 }
 
@@ -285,7 +313,7 @@ function settlementDetail(id: string) {
       cost: q.cost,
     })),
     buildOptions: mine
-      ? buildOptions(world, st, id, pacing, s.settlements)
+      ? buildOptions(world, st, id, pacing, s.settlements, s.factions[st.owner]?.techs ?? [])
           .filter(
             (o) =>
               o.ok ||
@@ -348,6 +376,7 @@ function settlementDetail(id: string) {
             st,
             u.id,
             dateOfTurn(s.meta.turn, s.meta.pacing, s.meta.startYear).year,
+            s.factions[st.owner]?.techs ?? [],
           );
           const affordable = s.factions[st.owner]!.treasury >= u.cost;
           return {
@@ -780,8 +809,21 @@ const api = {
         .length,
     }));
   },
-  newGame(seed: number, pacing: Pacing, factionId: string | null): WorkerGameView {
+  newGame(
+    seed: number,
+    pacing: Pacing,
+    factionId: string | null,
+    difficulty: Difficulty = 'normal',
+    campaign: Campaign = 'long',
+  ): WorkerGameView {
+    const level = Math.max(0, DIFFICULTIES.indexOf(difficulty));
     turnStart = newGame(world, {
+      campaign,
+      difficulty: {
+        level: DIFFICULTIES[level]!,
+        aiIncomePct: balanceArray('difficulty.aiIncomePct')[level] ?? 0,
+        aiAggressionPct: balanceArray('difficulty.aiAggressionPct')[level] ?? 100,
+      },
       scenarioId: scenario.id,
       seed,
       pacing,
@@ -816,6 +858,15 @@ const api = {
   fleetOrder: (id: string, col: number, row: number) =>
     fleetOrder(world, game(), id, col, row, MAP_COLS),
   embarkOptions: (armyId: string) => embarkOptions(world, game(), armyId),
+  tech: () => {
+    const s = game();
+    return techView(
+      world,
+      s,
+      playerFaction(),
+      dateOfTurn(s.meta.turn, s.meta.pacing, s.meta.startYear).year,
+    );
+  },
   armyDetail,
   relations: () => relationsView(world, game(), playerFaction()),
   dealOptions: (target: string) => dealOptions(world, game(), playerFaction(), target),

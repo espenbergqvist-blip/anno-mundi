@@ -291,13 +291,13 @@
     "turns": 2,
     "tags": ["cavalry", "heavy"],
     "recruitFrom": ["stables", 3],
-    "fromYear": 1050,
     "description": "Norman and Frankish knights hired by the emperors from the later 11th century.",
     "provenance": {
       "status": "estimated",
       "sourceIds": [],
       "note": "Roster completion (Phase 6b). Unit type and role: model knowledge — needs verification. Stats, cost and upkeep are invented for game balance."
-    }
+    },
+    "requiresTech": "shock_cavalry"
   },
   {
     "id": "bc_dromon",

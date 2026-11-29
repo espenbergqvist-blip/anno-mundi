@@ -94,7 +94,8 @@ export function decideDiplomacy(
     if (stance === 'war') {
       // Demand overlordship of a much weaker enemy.
       if (
-        strength(world, state, faction) * 100 >=
+        // Difficulty (Phase 7): more aggressive realms demand vassalage from closer rivals.
+        strength(world, state, faction) * (state.rules.aiAggressionPct ?? 100) >=
         strength(world, state, o) * settings.vassalStrengthPct
       )
         offer(o, [{ kind: 'overlordship', overlord: faction }]);

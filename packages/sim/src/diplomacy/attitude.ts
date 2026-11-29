@@ -26,6 +26,10 @@ export interface AttitudeRules {
   reputationDiv: number;
   /** Divisor turning the other's religious standing into attitude (shared faith only). */
   standingDiv: number;
+  /** After the Schism of 1054: Latin and Orthodox realms think less of each other (Phase 7). */
+  schism: number;
+  /** Goodwill of Indian Ocean realms toward a treasure-fleet power (Phase 7). */
+  treasureFleet: number;
 }
 
 export const DEFAULT_ATTITUDE_RULES: AttitudeRules = {
@@ -45,6 +49,8 @@ export const DEFAULT_ATTITUDE_RULES: AttitudeRules = {
   recentWarYears: 10,
   reputationDiv: 5,
   standingDiv: 10,
+  schism: 15,
+  treasureFleet: 15,
 };
 
 export const ATTITUDE_KEYS = [
@@ -64,6 +70,8 @@ export const ATTITUDE_KEYS = [
   'recentWarYears',
   'reputationDiv',
   'standingDiv',
+  'schism',
+  'treasureFleet',
 ] as const;
 
 export function attitudeRulesFrom(values: readonly number[]): AttitudeRules {
@@ -85,6 +93,15 @@ function strength(world: World, s: GameState, f: string): number {
 }
 
 /** How `of` feels about `toward`, with the reasons. */
+const TREASURE_CULTURES = [
+  'south_asia',
+  'southeast_asia',
+  'swahili_southern',
+  'persianate_turkic',
+  'arab_andalusi',
+  'nile_horn',
+];
+
 export function attitude(
   world: World,
   s: GameState,
@@ -124,6 +141,14 @@ export function attitude(
   }
   add('marriages', Math.min(a.marriageCap, r.marriages * a.marriagePer));
   add('grievance', -(r.grievance[of] ?? 0));
+  // World events (Phase 7): the Schism of 1054; the goodwill of treasure-fleet diplomacy.
+  const flags = s.history?.flags ?? [];
+  if (fa && fb && flags.includes('schism')) {
+    const pair = [fa.religion, fb.religion].sort().join('|');
+    if (pair === 'eastern_orthodox|latin_christianity') add('schism', -a.schism);
+  }
+  if (flags.includes(`treasureFleets:${toward}`) && fa && TREASURE_CULTURES.includes(fa.culture))
+    add('treasureFleet', a.treasureFleet);
   if (fa && fb && fa.religion === fb.religion)
     add('standing', Math.trunc((s.factions[toward]?.standing ?? 0) / a.standingDiv));
   const total = Math.max(
