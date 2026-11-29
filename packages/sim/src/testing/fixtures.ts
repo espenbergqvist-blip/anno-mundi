@@ -193,6 +193,8 @@ export const units: Unit[] = [
   unit('lw_spear', 'latin_west', 400, 120, 120, ['barracks', 2], ['infantry', 'spear']),
   unit('lw_knights', 'latin_west', 1000, 300, 60, ['stables', 2], ['cavalry', 'heavy']),
   unit('aa_levy', 'arab_andalusi', 220, 70, 150, ['barracks', 1], ['infantry', 'levy']),
+  { ...unit('lw_ship', 'latin_west', 500, 100, 80, ['ports', 1], ['naval']), capacity: 3 },
+  { ...unit('aa_ship', 'arab_andalusi', 500, 100, 80, ['ports', 1], ['naval']), capacity: 3 },
 ];
 
 /** Test map rows: 288 ≈ equator, 108 ≈ 45°N, 48 ≈ 60°N (0.25° tiles from 72°N). */
@@ -202,7 +204,7 @@ export const ROW_60 = 47;
 /** Settlement tiles on row 200 (≈ 22°N): aa at col 100, bb 110, cc 120, dd 130. */
 export const SETTLEMENT_ROW = 200;
 
-/** A plain map: plains everywhere, a mountain wall at col 115 (rows 190–210, gap at row 200 removed), a river edge east of col 105 on row 202, a lake at col 125 row 205, tundra that snows at rows 40–60. */
+/** A plain map: plains everywhere, a mountain wall at col 115 (rows 190–210, gap at row 200 removed), a river edge east of col 105 on row 202, a lake at col 125 row 205, harbour water at (98, 203) and (132, 203), tundra that snows at rows 40–60. */
 export function testMap(): WorldMap {
   const terrain = new Uint8Array(MAP_TILES).fill(TERRAIN_ID.plains);
   const flags = new Uint8Array(MAP_TILES);
@@ -211,6 +213,9 @@ export function testMap(): WorldMap {
     if (r !== 200) terrain[r * MAP_COLS + 115] = TERRAIN_ID.high_mountains;
   flags[202 * MAP_COLS + 105] = (flags[202 * MAP_COLS + 105] ?? 0) | FLAG.riverEast;
   terrain[205 * MAP_COLS + 125] = TERRAIN_ID.lake;
+  // Little harbours beside the ports aa (100, 200) and dd (130, 200) for fleets (Phase 6b).
+  terrain[203 * MAP_COLS + 98] = TERRAIN_ID.coastal_water;
+  terrain[203 * MAP_COLS + 132] = TERRAIN_ID.coastal_water;
   for (let r = 40; r <= 60; r++) for (let c = 0; c < MAP_COLS; c++) snowTier[r * MAP_COLS + c] = 0;
   // The real baked table (no trigonometry in sim, even in tests).
   const rowWidthPct = (read('map/tiles.meta.json') as { rowWidthPct: number[] }).rowWidthPct;

@@ -822,5 +822,13 @@
   "diplomacy.reachKmPerMarket": {
     "value": 100,
     "why": "Development extends reach: each market level of the settlement adds this distance (merchants carry news and envoys)."
+  },
+  "army.fleetMovement": {
+    "value": 4000,
+    "why": "Fleets sail about 40 sea tiles (≈1,100 km) per turn: a step costs 100, a diagonal 141. Ships outpace armies, as in the brief's §5.8 fleets."
+  },
+  "ai.shipsPerRealm": {
+    "value": 4,
+    "why": "A computer realm at war keeps up to this many ships (transports first, then warships), enough to carry an army and blockade a port without draining the treasury."
   }
 }

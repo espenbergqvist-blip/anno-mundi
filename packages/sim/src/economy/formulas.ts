@@ -106,6 +106,8 @@ export function tradeLinks(
     } else {
       const otherPort = effect(world, other, 'portLevel');
       if (port < 1 || otherPort < 1) continue;
+      // A blockaded harbour has no sea trade (Phase 6b fleets).
+      if (st.blockaded || other.blockaded) continue;
       const lengthPct = 100 + Math.trunc(link.seaTiles / r.seaTradeTilesPerBonusPct);
       const portPct = 100 + Math.min(port, otherPort) * r.roadTradePctPerLevel;
       value = Math.trunc((base * marketPct * lengthPct * portPct) / (100 * 100 * 100));

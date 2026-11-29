@@ -230,6 +230,30 @@
     }
   },
   {
+    "id": "sh_war_canoes",
+    "name": "River War Canoes",
+    "culture": "sahelian",
+    "men": 50,
+    "attack": 6,
+    "defence": 5,
+    "armour": 2,
+    "morale": 7,
+    "missile": 5,
+    "charge": 4,
+    "upkeep": 90,
+    "cost": 450,
+    "turns": 1,
+    "tags": ["naval"],
+    "recruitFrom": ["ports", 1],
+    "capacity": 2,
+    "description": "Long canoes paddled by river peoples, carrying archers.",
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "Ship type (Phase 6b fleets): model knowledge — needs verification. Stats, capacity and costs are invented for game balance."
+    }
+  },
+  {
     "id": "sh_royal_horse_guard",
     "name": "Royal Horse Guard",
     "culture": "sahelian",

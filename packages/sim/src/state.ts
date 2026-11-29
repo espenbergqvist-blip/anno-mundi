@@ -16,8 +16,9 @@ export type { Attributes, CharacterState, Court } from './characters/state.ts';
 
 /** Bump when the GameState shape changes; add a migration in save.ts. */
 import type { StoryState } from './events/story.ts';
+import type { FleetState } from './military/fleets.ts';
 
-export const SAVE_VERSION = 7;
+export const SAVE_VERSION = 8;
 
 export interface PlayerSlot {
   id: string;
@@ -43,6 +44,8 @@ export interface GameState {
     nextAgentId: number;
     /** Next number for offer and sanctioned-war ids. */
     nextDealId: number;
+    /** Next number for fleet ids (fleet_1, …; Phase 6b). */
+    nextFleetId: number;
   };
   /** Rule numbers copied from balance.json at game start, so a save replays with its own rules. */
   rules: {
@@ -77,4 +80,6 @@ export interface GameState {
   sanctionedWars: SanctionedWar[];
   /** Realm events: which have fired, and choices waiting for human players (Phase 6b). */
   story: StoryState;
+  /** Fleets at sea or in harbour (Phase 6b). */
+  fleets: Record<string, FleetState>;
 }

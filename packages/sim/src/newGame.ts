@@ -125,6 +125,7 @@ export function newGame(world: World, config: NewGameConfig): GameState {
       nextCharacterId: people.nextCharacterId,
       nextAgentId: 1,
       nextDealId: 1,
+      nextFleetId: 1,
     },
     rules: { winterSeverityBp: [...config.winterSeverityBp] },
     rng,
@@ -144,6 +145,7 @@ export function newGame(world: World, config: NewGameConfig): GameState {
     offers: [],
     sanctionedWars: [],
     story: { fired: {}, pending: [] },
+    fleets: {},
   };
   return placeRoyals(world, startingDiplomacy(world, start), config.startYear);
 }

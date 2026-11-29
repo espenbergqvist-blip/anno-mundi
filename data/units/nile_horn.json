@@ -231,6 +231,54 @@
     }
   },
   {
+    "id": "nh_river_boats",
+    "name": "Nile Boats",
+    "culture": "nile_horn",
+    "men": 50,
+    "attack": 6,
+    "defence": 5,
+    "armour": 2,
+    "morale": 7,
+    "missile": 5,
+    "charge": 4,
+    "upkeep": 90,
+    "cost": 450,
+    "turns": 1,
+    "tags": ["naval"],
+    "recruitFrom": ["ports", 1],
+    "capacity": 2,
+    "description": "River boats of the middle Nile.",
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "Ship type (Phase 6b fleets): model knowledge — needs verification. Stats, capacity and costs are invented for game balance."
+    }
+  },
+  {
+    "id": "nh_red_sea_dhow",
+    "name": "Red Sea Dhow",
+    "culture": "nile_horn",
+    "men": 60,
+    "attack": 3,
+    "defence": 5,
+    "armour": 3,
+    "morale": 6,
+    "missile": 0,
+    "charge": 1,
+    "upkeep": 110,
+    "cost": 600,
+    "turns": 1,
+    "tags": ["naval"],
+    "recruitFrom": ["ports", 1],
+    "capacity": 4,
+    "description": "Sailing ship of the Red Sea ports.",
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "Ship type (Phase 6b fleets): model knowledge — needs verification. Stats, capacity and costs are invented for game balance."
+    }
+  },
+  {
     "id": "nh_royal_guard",
     "name": "Royal Guard Horsemen",
     "culture": "nile_horn",

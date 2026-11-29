@@ -277,6 +277,54 @@
     }
   },
   {
+    "id": "sc_river_boats",
+    "name": "River Boats",
+    "culture": "slavic_carpathian",
+    "men": 50,
+    "attack": 6,
+    "defence": 5,
+    "armour": 2,
+    "morale": 7,
+    "missile": 5,
+    "charge": 4,
+    "upkeep": 90,
+    "cost": 450,
+    "turns": 1,
+    "tags": ["naval"],
+    "recruitFrom": ["ports", 1],
+    "capacity": 2,
+    "description": "Dugout-based boats of the river routes, carried past rapids.",
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "Ship type (Phase 6b fleets): model knowledge — needs verification. Stats, capacity and costs are invented for game balance."
+    }
+  },
+  {
+    "id": "sc_sea_lodya",
+    "name": "Sea-Going Lodya",
+    "culture": "slavic_carpathian",
+    "men": 80,
+    "attack": 9,
+    "defence": 8,
+    "armour": 6,
+    "morale": 9,
+    "missile": 6,
+    "charge": 6,
+    "upkeep": 180,
+    "cost": 900,
+    "turns": 2,
+    "tags": ["naval"],
+    "recruitFrom": ["ports", 1],
+    "capacity": 2,
+    "description": "Larger boats with raised sides for the Black Sea and the Baltic.",
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "Ship type (Phase 6b fleets): model knowledge — needs verification. Stats, capacity and costs are invented for game balance."
+    }
+  },
+  {
     "id": "sc_princely_guard",
     "name": "Prince's Guard",
     "culture": "slavic_carpathian",

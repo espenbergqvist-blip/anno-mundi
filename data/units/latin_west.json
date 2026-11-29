@@ -302,6 +302,54 @@
     }
   },
   {
+    "id": "lw_cog",
+    "name": "Cog",
+    "culture": "latin_west",
+    "men": 60,
+    "attack": 3,
+    "defence": 5,
+    "armour": 3,
+    "morale": 6,
+    "missile": 0,
+    "charge": 1,
+    "upkeep": 110,
+    "cost": 600,
+    "turns": 1,
+    "tags": ["naval"],
+    "recruitFrom": ["ports", 1],
+    "capacity": 4,
+    "description": "Broad-bellied sailing ship of the northern seas, slow but roomy.",
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "Ship type (Phase 6b fleets): model knowledge — needs verification. Stats, capacity and costs are invented for game balance."
+    }
+  },
+  {
+    "id": "lw_war_galley",
+    "name": "War Galley",
+    "culture": "latin_west",
+    "men": 100,
+    "attack": 12,
+    "defence": 10,
+    "armour": 9,
+    "morale": 11,
+    "missile": 10,
+    "charge": 7,
+    "upkeep": 260,
+    "cost": 1400,
+    "turns": 2,
+    "tags": ["naval"],
+    "recruitFrom": ["ports", 2],
+    "capacity": 3,
+    "description": "Oared galley with a fighting deck and crossbowmen, the warship of the Mediterranean.",
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "Ship type (Phase 6b fleets): model knowledge — needs verification. Stats, capacity and costs are invented for game balance."
+    }
+  },
+  {
     "id": "lw_household_knights",
     "name": "Household Knights",
     "culture": "latin_west",

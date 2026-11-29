@@ -12,7 +12,7 @@ import {
   militarySettingsFrom,
   playTurn,
 } from '@anno/ai';
-import { hashState, newGame, sortedIds, type GameState } from '@anno/sim';
+import { hashState, isSea, newGame, sortedIds, type GameState } from '@anno/sim';
 import { loadWorld } from './lib/world.ts';
 
 const arg = (name: string, fallback: number | string) => {
@@ -48,6 +48,9 @@ interface SeedResult {
   dynastiesEnded: string[];
   realmsConquered: string[];
   stories: number;
+  seaBattles: number;
+  blockades: number;
+  fleetsAtEnd: number;
   agentsRecruited: number;
   agentActions: number;
   agentSuccesses: number;
@@ -76,6 +79,16 @@ function invariants(s: GameState): string[] {
   }
   for (const f of sortedIds(s.factions))
     if (!Number.isSafeInteger(s.factions[f]!.treasury)) out.push(`${f}: treasury not an integer`);
+  // Fleets (Phase 6b): always on the sea, owned by a living realm, with ships aboard.
+  const seen = new Set<number>();
+  for (const id of sortedIds(s.fleets)) {
+    const fl = s.fleets[id]!;
+    if (world.map && !isSea(world, fl.tile)) out.push(`${id}: fleet on land`);
+    if (!s.factions[fl.owner]) out.push(`${id}: owner ${fl.owner} has no faction state`);
+    if (!fl.ships.length) out.push(`${id}: fleet with no ships`);
+    if (seen.has(fl.tile)) out.push(`${id}: two fleets on one tile`);
+    seen.add(fl.tile);
+  }
   return out;
 }
 
@@ -105,6 +118,9 @@ for (let seed = seedStart; seed < seedStart + seeds; seed++) {
     dynastiesEnded: [],
     realmsConquered: [],
     stories: 0,
+    seaBattles: 0,
+    blockades: 0,
+    fleetsAtEnd: 0,
     agentsRecruited: 0,
     agentActions: 0,
     agentSuccesses: 0,
@@ -141,6 +157,8 @@ for (let seed = seedStart; seed < seedStart + seeds; seed++) {
       else if (e.type === 'Battle') r.battles++;
       else if (e.type === 'Succession') r.successions++;
       else if (e.type === 'StoryResolved') r.stories++;
+      else if (e.type === 'SeaBattle') r.seaBattles++;
+      else if (e.type === 'PortBlockaded') r.blockades++;
       else if (e.type === 'FactionDestroyed')
         (e.reason === 'landless' ? r.realmsConquered : r.dynastiesEnded).push(e.faction);
       else if (e.type === 'AgentRecruited') r.agentsRecruited++;
@@ -164,11 +182,12 @@ for (let seed = seedStart; seed < seedStart + seeds; seed++) {
       (r.settlementsHeld[s.settlements[id]!.owner] ?? 0) + 1;
   for (const f of sortedIds(s.factions)) r.treasuries[f] = s.factions[f]!.treasury;
   r.alliances = Object.values(s.relations).filter((x) => x.stance === 'alliance').length;
+  r.fleetsAtEnd = Object.keys(s.fleets).length;
   r.livingCharacters = Object.values(s.characters).filter((c) => c.deathYear === null).length;
   r.worstTurnMs = Math.round(r.worstTurnMs);
   results.push(r);
   console.log(
-    `seed ${seed}: ${turns} turns, worst turn ${r.worstTurnMs} ms, wars ${r.wars}, battles ${r.battles}, captures ${r.captures} (first turn ${r.firstCaptureTurn ?? '—'}), riots ${r.riots}, revolts ${r.revolts}, invariant failures ${r.invariantFailures.length}; successions ${r.successions}, dynasties ended ${r.dynastiesEnded.join(' ') || 'none'}, realms conquered ${r.realmsConquered.join(' ') || 'none'}, living characters ${r.livingCharacters}, agents recruited ${r.agentsRecruited}, agent actions ${r.agentActions} (${r.agentSuccesses} succeeded), deals ${r.deals}, sanctioned wars ${r.sanctionedWars}, realm events ${r.stories}, alliances at end ${r.alliances}`,
+    `seed ${seed}: ${turns} turns, worst turn ${r.worstTurnMs} ms, wars ${r.wars}, battles ${r.battles}, captures ${r.captures} (first turn ${r.firstCaptureTurn ?? '—'}), riots ${r.riots}, revolts ${r.revolts}, invariant failures ${r.invariantFailures.length}; successions ${r.successions}, dynasties ended ${r.dynastiesEnded.join(' ') || 'none'}, realms conquered ${r.realmsConquered.join(' ') || 'none'}, living characters ${r.livingCharacters}, agents recruited ${r.agentsRecruited}, agent actions ${r.agentActions} (${r.agentSuccesses} succeeded), deals ${r.deals}, sanctioned wars ${r.sanctionedWars}, realm events ${r.stories}, sea battles ${r.seaBattles}, blockades ${r.blockades}, fleets at end ${r.fleetsAtEnd}, alliances at end ${r.alliances}`,
   );
 }
 

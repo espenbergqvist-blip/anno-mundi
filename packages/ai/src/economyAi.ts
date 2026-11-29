@@ -9,6 +9,7 @@ import {
   type World,
   dateOfTurn,
 } from '@anno/sim';
+import { shipToBuild } from './fleetAi.ts';
 import type { Budget } from './budget.ts';
 import { BUILD_PRIORITY, ORDER_FIXES } from './priorities.ts';
 
@@ -27,6 +28,8 @@ export interface AiSettings {
   /** A treasury above this many years of income counts as rich: garrisons grow by `richGarrisonBonus`. */
   richTreasuryYears: number;
   richGarrisonBonus: number;
+  /** Ships a realm at war keeps (Phase 6b fleets); 0 = none. */
+  shipsPerRealm?: number;
 }
 
 /** Which priority slot a chain belongs to ('worship' for any place-of-worship chain, 'unique' for unique buildings). */
@@ -132,7 +135,9 @@ export function decideEconomy(
       const choice = unitsOfCulture(world, faction.culture)
         .filter(
           (u) =>
-            (strongest ? !u.tags.includes('siege') : u.tags.includes('infantry')) &&
+            (strongest
+              ? !u.tags.includes('siege') && !u.tags.includes('naval')
+              : u.tags.includes('infantry')) &&
             u.cost <= militaryMoney &&
             u.upkeep <= margin &&
             checkRecruit(
@@ -152,5 +157,17 @@ export function decideEconomy(
       }
     }
   }
+  // Fleets (Phase 6b): at war, keep a few ships, built one at a time.
+  const yearNow = dateOfTurn(state.meta.turn, state.meta.pacing, state.meta.startYear).year;
+  const ship = settings.shipsPerRealm
+    ? shipToBuild(world, state, factionId, settings.shipsPerRealm, militaryMoney, yearNow)
+    : null;
+  if (ship && budget.spend())
+    commands.push({
+      type: 'RecruitUnit',
+      factionId,
+      settlementId: ship.settlementId,
+      unit: ship.unit,
+    });
   return commands;
 }

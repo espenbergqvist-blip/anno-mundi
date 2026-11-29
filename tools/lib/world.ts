@@ -60,6 +60,8 @@ export function loadWorld(scenarioId = 'regional_slice'): { world: World; data: 
     snowTier: tiers,
     regionSettlement,
     regionType,
+    distLand: layers.distLand,
+    openOceanTens: Math.ceil((data.balance['map.openOceanKm']!.value as number) / 10),
     riverEastFlag: FLAG.riverEast,
     riverSouthFlag: FLAG.riverSouth,
   };

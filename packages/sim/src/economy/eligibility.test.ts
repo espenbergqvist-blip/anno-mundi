@@ -95,6 +95,7 @@ describe('recruitment eligibility', () => {
     expect(unitsOfCulture(world, 'latin_west').map((u) => u.id)).toEqual([
       'lw_knights',
       'lw_levy',
+      'lw_ship',
       'lw_spear',
     ]);
   });

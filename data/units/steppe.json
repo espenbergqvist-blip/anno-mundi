@@ -231,6 +231,30 @@
     }
   },
   {
+    "id": "st_river_boats",
+    "name": "River Boats",
+    "culture": "steppe",
+    "men": 50,
+    "attack": 6,
+    "defence": 5,
+    "armour": 2,
+    "morale": 7,
+    "missile": 5,
+    "charge": 4,
+    "upkeep": 90,
+    "cost": 450,
+    "turns": 1,
+    "tags": ["naval"],
+    "recruitFrom": ["ports", 1],
+    "capacity": 2,
+    "description": "Boats gathered on the great rivers to ferry the host.",
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "Ship type (Phase 6b fleets): model knowledge — needs verification. Stats, capacity and costs are invented for game balance."
+    }
+  },
+  {
     "id": "st_ruler_retinue",
     "name": "Ruler's Mounted Retinue",
     "culture": "steppe",

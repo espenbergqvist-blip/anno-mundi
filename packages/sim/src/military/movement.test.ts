@@ -344,6 +344,16 @@ describe('sea transport (simplified Phase 3 fleets)', () => {
           movement: 1200,
         },
       },
+      fleets: {
+        fl: {
+          id: 'fl',
+          owner: 'alpha',
+          tile: T(98, 203),
+          ships: [{ unit: 'lw_ship', men: 80 }],
+          movement: 4000,
+          carrying: null,
+        },
+      },
     };
     const peace = applyCommands(world, s, [
       { type: 'SailArmy', factionId: 'alpha', armyId: 'fleet', toSettlement: 'dd' },
@@ -383,6 +393,16 @@ describe('ocean navigation (brief §5.8)', () => {
   });
   const fleet = (s: GameState): GameState => ({
     ...s,
+    fleets: {
+      fl: {
+        id: 'fl',
+        owner: 'alpha',
+        tile: T(98, 203),
+        ships: [{ unit: 'lw_ship', men: 80 }],
+        movement: 4000,
+        carrying: null,
+      },
+    },
     wars: ['alpha|beta'],
     armies: {
       fleet: {

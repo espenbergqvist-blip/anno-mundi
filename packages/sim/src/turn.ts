@@ -54,6 +54,7 @@ import type { ArmyState } from './military/state.ts';
 import type { World } from './economy/world.ts';
 import { destroyLandless } from './factionEnd.ts';
 import { applyChooseEvent, resolveStories } from './events/story.ts';
+import { applyFleetCommand, fleetUpkeep, isFleetCommand, launchShip } from './military/fleets.ts';
 import type { GameEvent } from './events.ts';
 import { nextInt, rollBp, type RngState } from './rng.ts';
 import type { GameState } from './state.ts';
@@ -141,6 +142,10 @@ export function applyCommands(
         s = applyDeal(world, s, o.from, o.to, o.items);
         events.push({ type: 'DealAccepted', from: o.from, to: o.to, items: o.items.length });
       } else events.push({ type: 'DealRefused', from: o.from, to: o.to });
+    } else if (isFleetCommand(cmd)) {
+      const r = applyFleetCommand(world, s, cmd);
+      s = r.state;
+      events.push(...r.events);
     } else if (cmd.type === 'ChooseEvent') {
       const r = applyChooseEvent(world, s, cmd);
       s = r.state;
@@ -451,6 +456,8 @@ export function resolveTurn(world: World, stateIn: GameState, rngIn: RngState): 
   }
 
   // 6. Recruitment: as many queue items progress as the settlement has recruitment slots.
+  // Ships are launched into the harbour's fleet after the settlements are settled (Phase 6b).
+  const launched: [string, string][] = [];
   for (const id of ids) {
     const st = settlements[id]!;
     if (st.owner === 'independent' || st.recruitQueue.length === 0) continue;
@@ -467,7 +474,8 @@ export function resolveTurn(world: World, stateIn: GameState, rngIn: RngState): 
         continue;
       }
       const unit = world.units[item.unit];
-      if (unit) st.garrison.push({ unit: unit.id, men: unit.men });
+      if (unit?.tags.includes('naval')) launched.push([id, unit.id]);
+      else if (unit) st.garrison.push({ unit: unit.id, men: unit.men });
       events.push({ type: 'UnitRecruited', settlementId: id, owner: st.owner, unit: item.unit });
     }
     st.recruitQueue = remaining;
@@ -662,6 +670,11 @@ export function resolveTurn(world: World, stateIn: GameState, rngIn: RngState): 
   // Diplomacy and religion (brief §5.10–5.11): every turn, and on each new year.
   const newYear = yearNext > yearNow;
   let after: GameState = newYear ? refreshPosts(world, next) : next;
+  // Fleets (Phase 6b): new ships put to sea, fleets regain movement, harbours are blockaded.
+  for (const [sid, unit] of launched) after = launchShip(world, after, sid, unit);
+  const fleetTurn = fleetUpkeep(world, after);
+  after = fleetTurn.state;
+  events.push(...fleetTurn.events);
   const turnly = turnlyDiplomacy(after);
   after = turnly.state;
   events.push(...turnly.events);

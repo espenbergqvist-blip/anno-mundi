@@ -1,0 +1,499 @@
+/**
+ * Full fleets (owner decision, Phase 6b; brief §5.8): ships built in harbours form fleets that
+ * sail on water tiles, carry one army, blockade enemy ports (cutting their sea trade) and fight
+ * sea battles resolved like land battles. Open-ocean tiles need a deep-water culture.
+ */
+import { z } from 'zod';
+import { resolveBattle, type BattleSideInput } from '../battle/resolver.ts';
+import { canSailDeep, type World } from '../economy/world.ts';
+import type { GameEvent } from '../events.ts';
+import type { GameState } from '../state.ts';
+import { sortedIds } from '../util/sortedIds.ts';
+import { isHostile, occupancy, tileOf } from './movement.ts';
+import type { ArmyState } from './state.ts';
+
+export interface FleetShip {
+  unit: string;
+  /** Crew left (the unit's `men` when new). */
+  men: number;
+}
+
+export interface FleetState {
+  id: string;
+  owner: string;
+  /** A water tile. */
+  tile: number;
+  ships: FleetShip[];
+  /** Movement left this turn (hundredths). */
+  movement: number;
+  /** The army aboard, if any (it is off the map while carried). */
+  carrying: ArmyState | null;
+  /** The rest of a multi-turn voyage. */
+  plan?: number[];
+}
+
+const Id = z.string().min(1);
+export const MoveFleetSchema = z
+  .object({
+    type: z.literal('MoveFleet'),
+    factionId: Id,
+    fleetId: Id,
+    path: z.array(z.number().int().min(0)).min(1),
+  })
+  .strict();
+export const AttackFleetSchema = z
+  .object({ type: z.literal('AttackFleet'), factionId: Id, fleetId: Id, targetFleetId: Id })
+  .strict();
+export const EmbarkArmySchema = z
+  .object({ type: z.literal('EmbarkArmy'), factionId: Id, armyId: Id, fleetId: Id })
+  .strict();
+export const DisembarkArmySchema = z
+  .object({
+    type: z.literal('DisembarkArmy'),
+    factionId: Id,
+    fleetId: Id,
+    tile: z.number().int().min(0),
+  })
+  .strict();
+export const FLEET_COMMAND_SCHEMAS = [
+  MoveFleetSchema,
+  AttackFleetSchema,
+  EmbarkArmySchema,
+  DisembarkArmySchema,
+] as const;
+export type FleetCommand =
+  | z.infer<typeof MoveFleetSchema>
+  | z.infer<typeof AttackFleetSchema>
+  | z.infer<typeof EmbarkArmySchema>
+  | z.infer<typeof DisembarkArmySchema>;
+const FLEET_TYPES: ReadonlySet<string> = new Set([
+  'MoveFleet',
+  'AttackFleet',
+  'EmbarkArmy',
+  'DisembarkArmy',
+]);
+export function isFleetCommand(cmd: { type: string }): cmd is FleetCommand {
+  return FLEET_TYPES.has(cmd.type);
+}
+
+// ---------------------------------------------------------------------------------------------
+// Water geometry
+
+const isWaterKey = (k: string) =>
+  k === 'deep_ocean' || k === 'shallow_sea' || k === 'coastal_water';
+
+/** A sailable tile (sea, not lake). */
+export function isSea(world: World, tile: number): boolean {
+  const map = world.map!;
+  return isWaterKey(map.terrainKeys[map.terrain[tile] ?? 0] ?? '');
+}
+
+/** Open ocean (brief §4): sailable only with deep-water skill. Old maps without distances have none. */
+export function isOpenOcean(world: World, tile: number): boolean {
+  const map = world.map!;
+  return !!map.distLand && (map.distLand[tile] ?? 0) >= (map.openOceanTens ?? 255);
+}
+
+export function chebyshev(world: World, a: number, b: number): number {
+  const cols = world.map!.cols;
+  const dcRaw = Math.abs((a % cols) - (b % cols));
+  const dc = Math.min(dcRaw, cols - dcRaw);
+  return Math.max(dc, Math.abs(Math.floor(a / cols) - Math.floor(b / cols)));
+}
+
+const harbourCache = new WeakMap<object, Map<string, number | null>>();
+/** The sea tile where a port's ships lie: the nearest sea tile within 3 tiles (ties: lowest index). */
+export function harbourTile(world: World, settlementId: string): number | null {
+  const byWorld = harbourCache.get(world.settlementTile) ?? new Map<string, number | null>();
+  harbourCache.set(world.settlementTile, byWorld);
+  if (byWorld.has(settlementId)) return byWorld.get(settlementId)!;
+  const map = world.map;
+  const t = world.settlementTile[settlementId];
+  let best: number | null = null;
+  if (map && t !== undefined && world.settlements[settlementId]?.isPort) {
+    const c = t % map.cols;
+    const r = Math.floor(t / map.cols);
+    let bestD = 99;
+    for (let dr = -3; dr <= 3; dr++)
+      for (let dc = -3; dc <= 3; dc++) {
+        if (r + dr < 0 || r + dr >= map.rows) continue;
+        const n = tileOf(map, c + dc, r + dr);
+        if (!isSea(world, n)) continue;
+        const d = Math.max(Math.abs(dr), Math.abs(dc));
+        if (d < bestD || (d === bestD && best !== null && n < best)) {
+          bestD = d;
+          best = n;
+        }
+      }
+  }
+  byWorld.set(settlementId, best);
+  return best;
+}
+
+/** Cost of one sea step: 100 straight, 141 diagonal. */
+function seaStep(world: World, a: number, b: number): number {
+  const cols = world.map!.cols;
+  return a % cols !== b % cols && Math.floor(a / cols) !== Math.floor(b / cols) ? 141 : 100;
+}
+
+export function fleetCapacity(world: World, f: FleetState): number {
+  return f.ships.reduce((n, s) => n + (world.units[s.unit]?.capacity ?? 0), 0);
+}
+
+export function fleetMovementOf(world: World): number {
+  return world.army.fleetMovement;
+}
+
+/** Fleets by tile (for blocking and contact). */
+function fleetAt(state: GameState): Map<number, string> {
+  const m = new Map<number, string>();
+  for (const id of sortedIds(state.fleets)) m.set(state.fleets[id]!.tile, id);
+  return m;
+}
+
+/**
+ * Cheapest sea route for a fleet (A*, deterministic). Other realms' fleets block; open ocean only
+ * with deep-water skill. Returns tiles from the first step to the goal, or null.
+ */
+export function findSeaPath(
+  world: World,
+  state: GameState,
+  faction: string,
+  start: number,
+  goal: number,
+  maxExpansions = 60000,
+): { tiles: number[]; costs: number[] } | null {
+  const map = world.map;
+  if (!map || start === goal || !isSea(world, goal)) return null;
+  const deep = canSailDeep(world, faction);
+  const others = fleetAt(state);
+  const cols = map.cols;
+  const gc = goal % cols;
+  const gr = Math.floor(goal / cols);
+  const h = (t: number) => {
+    const dcRaw = Math.abs((t % cols) - gc);
+    const dx = Math.min(dcRaw, cols - dcRaw);
+    const dy = Math.abs(Math.floor(t / cols) - gr);
+    return 100 * Math.max(dx, dy) + 41 * Math.min(dx, dy);
+  };
+  const g = new Map<number, number>([[start, 0]]);
+  const parent = new Map<number, number>();
+  const open: [number, number][] = [[h(start), start]];
+  const closed = new Set<number>();
+  let expanded = 0;
+  while (open.length) {
+    // Small open lists: a sorted array keeps this simple and deterministic.
+    let bi = 0;
+    for (let i = 1; i < open.length; i++)
+      if (
+        open[i]![0] < open[bi]![0] ||
+        (open[i]![0] === open[bi]![0] && open[i]![1] < open[bi]![1])
+      )
+        bi = i;
+    const [, t] = open.splice(bi, 1)[0]!;
+    if (closed.has(t)) continue;
+    if (t === goal) break;
+    closed.add(t);
+    if (++expanded > maxExpansions) return null;
+    const c = t % cols;
+    const r = Math.floor(t / cols);
+    for (let dr = -1; dr <= 1; dr++)
+      for (let dc = -1; dc <= 1; dc++) {
+        if ((dr === 0 && dc === 0) || r + dr < 0 || r + dr >= map.rows) continue;
+        const n = tileOf(map, c + dc, r + dr);
+        if (closed.has(n) || !isSea(world, n)) continue;
+        if (!deep && isOpenOcean(world, n)) continue;
+        const o = others.get(n);
+        if (o !== undefined && state.fleets[o]!.owner !== faction && n !== goal) continue;
+        const ng = g.get(t)! + seaStep(world, t, n);
+        if (ng < (g.get(n) ?? Infinity)) {
+          g.set(n, ng);
+          parent.set(n, t);
+          open.push([ng + h(n), n]);
+        }
+      }
+  }
+  if (!parent.has(goal)) return null;
+  const tiles: number[] = [];
+  for (let t = goal; t !== start; t = parent.get(t)!) tiles.push(t);
+  tiles.reverse();
+  const costs = tiles.map((t, i) => seaStep(world, i === 0 ? start : tiles[i - 1]!, t));
+  return { tiles, costs };
+}
+
+// ---------------------------------------------------------------------------------------------
+// Commands
+
+export function validateFleetCommand(
+  world: World,
+  state: GameState,
+  cmd: FleetCommand,
+): string | null {
+  if (!world.map) return 'no map loaded';
+  const f = state.fleets[cmd.fleetId];
+  if (!f) return 'unknown fleet';
+  if (f.owner !== cmd.factionId) return 'not your fleet';
+  switch (cmd.type) {
+    case 'MoveFleet': {
+      let prev = f.tile;
+      for (const t of cmd.path) {
+        if (chebyshev(world, prev, t) !== 1) return 'the route is not continuous';
+        if (!isSea(world, t)) return 'fleets sail only on the sea';
+        if (!canSailDeep(world, f.owner) && isOpenOcean(world, t))
+          return 'that route crosses open ocean: your people lack deep-water skill';
+        prev = t;
+      }
+      return null;
+    }
+    case 'AttackFleet': {
+      const target = state.fleets[cmd.targetFleetId];
+      if (!target) return 'unknown target fleet';
+      if (!isHostile(state, f.owner, target.owner)) return 'you are not at war with them';
+      if (chebyshev(world, f.tile, target.tile) > 1) return 'the enemy fleet is too far';
+      if (f.movement <= 0) return 'the fleet has no movement left';
+      return null;
+    }
+    case 'EmbarkArmy': {
+      const a = state.armies[cmd.armyId];
+      if (!a || a.owner !== cmd.factionId) return 'not your army';
+      if (f.carrying) return 'the fleet already carries an army';
+      if (fleetCapacity(world, f) < a.units.length)
+        return `the fleet can carry ${fleetCapacity(world, f)} units; the army has ${a.units.length}`;
+      const inPort = sortedIds(world.settlementTile).some(
+        (sid) => world.settlementTile[sid] === a.tile && harbourTile(world, sid) === f.tile,
+      );
+      if (!inPort && chebyshev(world, a.tile, f.tile) > 1)
+        return 'the army must be beside the fleet or in its port';
+      if (a.movement <= 0) return 'the army has no movement left';
+      return null;
+    }
+    case 'DisembarkArmy': {
+      if (!f.carrying) return 'the fleet carries no army';
+      if (chebyshev(world, f.tile, cmd.tile) > 1) return 'land beside the fleet';
+      if (isSea(world, cmd.tile)) return 'that is water';
+      const { armyAt, settlementAt } = occupancy(world, state);
+      if (armyAt.has(cmd.tile)) return 'that place is occupied';
+      const sid = settlementAt.get(cmd.tile);
+      if (sid !== undefined && state.settlements[sid]!.owner !== cmd.factionId)
+        return 'attack the settlement after landing beside it';
+      return null;
+    }
+  }
+}
+
+export function applyFleetCommand(
+  world: World,
+  state: GameState,
+  cmd: FleetCommand,
+): { state: GameState; events: GameEvent[] } {
+  const f = state.fleets[cmd.fleetId]!;
+  const fleets = { ...state.fleets };
+  switch (cmd.type) {
+    case 'MoveFleet': {
+      const others = fleetAt(state);
+      let tile = f.tile;
+      let movement = f.movement;
+      let taken = 0;
+      for (const t of cmd.path) {
+        const o = others.get(t);
+        if (o !== undefined && o !== f.id) break;
+        const cost = seaStep(world, tile, t);
+        if (cost > movement) break;
+        movement -= cost;
+        tile = t;
+        taken++;
+      }
+      const rest = cmd.path.slice(taken);
+      const moved: FleetState = { ...f, tile, movement };
+      if (rest.length && movement < 141) moved.plan = rest;
+      else delete moved.plan;
+      fleets[f.id] = moved;
+      return { state: { ...state, fleets }, events: [] };
+    }
+    case 'EmbarkArmy': {
+      const armies = { ...state.armies };
+      const a = armies[cmd.armyId]!;
+      delete armies[cmd.armyId];
+      const aboard: ArmyState = { ...a, movement: 0 };
+      delete aboard.plan;
+      fleets[f.id] = { ...f, carrying: aboard };
+      return {
+        state: { ...state, armies, fleets },
+        events: [{ type: 'ArmyEmbarked', armyId: a.id, fleetId: f.id, owner: f.owner }],
+      };
+    }
+    case 'DisembarkArmy': {
+      const a = f.carrying!;
+      fleets[f.id] = { ...f, carrying: null };
+      return {
+        state: {
+          ...state,
+          fleets,
+          armies: { ...state.armies, [a.id]: { ...a, tile: cmd.tile, movement: 0, landed: true } },
+        },
+        events: [{ type: 'ArmyLanded', armyId: a.id, fleetId: f.id, owner: f.owner }],
+      };
+    }
+    case 'AttackFleet':
+      return seaBattle(world, state, f.id, cmd.targetFleetId);
+  }
+}
+
+/** A sea battle: ships fight as units; losses sink ships; a destroyed fleet loses its army. */
+export function seaBattle(
+  world: World,
+  state: GameState,
+  attackerId: string,
+  defenderId: string,
+): { state: GameState; events: GameEvent[] } {
+  const a = state.fleets[attackerId]!;
+  const d = state.fleets[defenderId]!;
+  const side = (fl: FleetState): BattleSideInput => ({
+    owner: fl.owner,
+    units: fl.ships.flatMap((s) => {
+      const unit = world.units[s.unit];
+      return unit ? [{ unit, men: s.men, exp: 0 }] : [];
+    }),
+    command: 2,
+    stance: 'balanced',
+    homeSoil: false,
+  });
+  const r = resolveBattle(
+    world.battle,
+    side(a),
+    side(d),
+    { terrain: 'plains', riverCrossing: false, wallPct: 100 },
+    state.rng,
+  );
+  const after = (fl: FleetState, losses: number[]): FleetState | null => {
+    const ships = fl.ships
+      .map((s, i) => ({ ...s, men: s.men - (losses[i] ?? 0) }))
+      // A ship that lost most of its crew is sunk or taken.
+      .filter((s) => s.men * 4 > (world.units[s.unit]?.men ?? 1));
+    return ships.length ? { ...fl, ships } : null;
+  };
+  const na = after(a, r.attackerLosses);
+  const nd = after(d, r.defenderLosses);
+  const fleets = { ...state.fleets };
+  const events: GameEvent[] = [];
+  for (const [id, fl, old] of [
+    [attackerId, na, a],
+    [defenderId, nd, d],
+  ] as const) {
+    if (fl) fleets[id] = id === attackerId ? { ...fl, movement: 0 } : fl;
+    else {
+      delete fleets[id];
+      events.push({
+        type: 'FleetDestroyed',
+        fleetId: id,
+        owner: old.owner,
+        armyLost: old.carrying?.id ?? null,
+      });
+    }
+  }
+  events.unshift({
+    type: 'SeaBattle',
+    attacker: a.owner,
+    defender: d.owner,
+    winner: r.winner === 'attacker' ? a.owner : d.owner,
+  });
+  return { state: { ...state, fleets, rng: r.rng }, events };
+}
+
+// ---------------------------------------------------------------------------------------------
+// Turn upkeep
+
+/** A newly built ship joins the realm's fleet lying in that harbour, or forms a new fleet there. */
+export function launchShip(
+  world: World,
+  state: GameState,
+  settlementId: string,
+  unitId: string,
+): GameState {
+  const unit = world.units[unitId];
+  const owner = state.settlements[settlementId]?.owner;
+  const tile = harbourTile(world, settlementId);
+  if (!unit || !owner || tile === null) return state;
+  const here = sortedIds(state.fleets).find(
+    (id) => state.fleets[id]!.tile === tile && state.fleets[id]!.owner === owner,
+  );
+  if (here) {
+    const f = state.fleets[here]!;
+    return {
+      ...state,
+      fleets: {
+        ...state.fleets,
+        [here]: { ...f, ships: [...f.ships, { unit: unitId, men: unit.men }] },
+      },
+    };
+  }
+  const blocked = sortedIds(state.fleets).some((id) => state.fleets[id]!.tile === tile);
+  if (blocked) return state;
+  const id = `fleet_${state.meta.nextFleetId}`;
+  return {
+    ...state,
+    meta: { ...state.meta, nextFleetId: state.meta.nextFleetId + 1 },
+    fleets: {
+      ...state.fleets,
+      [id]: {
+        id,
+        owner,
+        tile,
+        ships: [{ unit: unitId, men: unit.men }],
+        movement: 0,
+        carrying: null,
+      },
+    },
+  };
+}
+
+/**
+ * End of turn: fleets regain movement and follow standing voyages; ports with a hostile fleet
+ * within 2 tiles of their harbour are blockaded until the next turn (no sea trade).
+ */
+export function fleetUpkeep(
+  world: World,
+  state: GameState,
+): { state: GameState; events: GameEvent[] } {
+  if (!world.map) return { state, events: [] };
+  const full = fleetMovementOf(world);
+  const fleets: GameState['fleets'] = {};
+  for (const id of sortedIds(state.fleets)) {
+    const f = state.fleets[id]!;
+    if (!state.factions[f.owner]) continue; // the realm is gone: its ships scatter
+    fleets[id] = { ...f, movement: full };
+  }
+  let s: GameState = { ...state, fleets };
+  // Standing voyages continue.
+  for (const id of sortedIds(s.fleets)) {
+    const f = s.fleets[id]!;
+    if (!f.plan?.length) continue;
+    const r = applyFleetCommand(world, s, {
+      type: 'MoveFleet',
+      factionId: f.owner,
+      fleetId: id,
+      path: f.plan,
+    });
+    s = r.state;
+  }
+  const events: GameEvent[] = [];
+  const settlements = { ...s.settlements };
+  for (const sid of sortedIds(settlements)) {
+    const st = settlements[sid]!;
+    const h = harbourTile(world, sid);
+    const blockaded =
+      h !== null &&
+      sortedIds(s.fleets).some(
+        (id) =>
+          isHostile(s, st.owner, s.fleets[id]!.owner) &&
+          chebyshev(world, s.fleets[id]!.tile, h) <= 2,
+      );
+    if (blockaded !== Boolean(st.blockaded)) {
+      settlements[sid] = { ...st, blockaded };
+      if (blockaded) events.push({ type: 'PortBlockaded', settlementId: sid, owner: st.owner });
+    }
+  }
+  return { state: { ...s, settlements }, events };
+}
+
+export const EMPTY_FLEETS: Record<string, FleetState> = {};

@@ -670,6 +670,8 @@ export const UnitSchema = z
     recruitFrom: z.tuple([IdSchema, z.number().int().min(1).max(6)]),
     /** Later-era units: recruitable from this year (Phase 6b; Phase 7 technology replaces it). */
     fromYear: z.number().int().optional(),
+    /** Ships (tag `naval`): how many army units the ship carries. */
+    capacity: z.number().int().min(0).max(10).optional(),
     description: z.string().min(20),
     provenance: ProvenanceSchema,
   })

@@ -11,6 +11,29 @@ import { DealItemSchema } from './diplomacy/deals.ts';
 import { emptyRelation } from './diplomacy/relations.ts';
 import { SAVE_VERSION, type GameState } from './state.ts';
 
+const ArmySaveSchema = z
+  .object({
+    id: z.string(),
+    owner: z.string(),
+    tile: z.number().int().min(0),
+    units: z.array(
+      z
+        .object({
+          unit: z.string(),
+          men: z.number().int().min(0),
+          exp: z.number().int().min(0).max(9),
+          guardOf: z.string().optional(),
+        })
+        .strict(),
+    ),
+    captain: z.object({ command: z.number().int().min(0).max(10) }).strict(),
+    general: z.string().nullable(),
+    landed: z.boolean(),
+    plan: z.array(z.number().int().min(0)).max(2000).optional(),
+    movement: z.number().int().min(0),
+  })
+  .strict();
+
 const U32 = z.number().int().min(0).max(0xffffffff);
 
 export const GameStateSchema = z
@@ -28,6 +51,7 @@ export const GameStateSchema = z
         nextCharacterId: z.number().int().min(1),
         nextAgentId: z.number().int().min(1),
         nextDealId: z.number().int().min(1),
+        nextFleetId: z.number().int().min(1),
       })
       .strict(),
     rules: z.object({ winterSeverityBp: z.array(z.number().int().min(0)).length(4) }).strict(),
@@ -113,34 +137,11 @@ export const GameStateSchema = z
             .object({ by: z.string(), untilTurn: z.number().int() })
             .strict()
             .nullable(),
+          blockaded: z.boolean().optional(),
         })
         .strict(),
     ),
-    armies: z.record(
-      z.string(),
-      z
-        .object({
-          id: z.string(),
-          owner: z.string(),
-          tile: z.number().int().min(0),
-          units: z.array(
-            z
-              .object({
-                unit: z.string(),
-                men: z.number().int().min(0),
-                exp: z.number().int().min(0).max(9),
-                guardOf: z.string().optional(),
-              })
-              .strict(),
-          ),
-          captain: z.object({ command: z.number().int().min(0).max(10) }).strict(),
-          general: z.string().nullable(),
-          landed: z.boolean(),
-          plan: z.array(z.number().int().min(0)).max(2000).optional(),
-          movement: z.number().int().min(0),
-        })
-        .strict(),
-    ),
+    armies: z.record(z.string(), ArmySaveSchema),
     wars: z.array(z.string().regex(/^[a-z0-9_]+\|[a-z0-9_]+$/)),
     warInfo: z.record(
       z.string(),
@@ -261,6 +262,20 @@ export const GameStateSchema = z
         ),
       })
       .strict(),
+    fleets: z.record(
+      z.string(),
+      z
+        .object({
+          id: z.string(),
+          owner: z.string(),
+          tile: z.number().int().min(0),
+          ships: z.array(z.object({ unit: z.string(), men: z.number().int().min(0) }).strict()),
+          movement: z.number().int().min(0),
+          carrying: ArmySaveSchema.nullable(),
+          plan: z.array(z.number().int().min(0)).max(2000).optional(),
+        })
+        .strict(),
+    ),
     agents: z.record(
       z.string(),
       z
@@ -488,6 +503,17 @@ export const MIGRATIONS: Readonly<
       sanctionedWars: [],
     };
     return { ...save, saveVersion: 6, state: migrated, stateHash: hashState(migrated) };
+  },
+  /** v7 → v8: fleets (Phase 6b) start empty; no harbour is blockaded. */
+  7: (save) => {
+    const state = save['state'] as Json;
+    const meta = state['meta'] as Json;
+    const migrated: Json = {
+      ...state,
+      meta: { ...meta, saveVersion: 8, nextFleetId: 1 },
+      fleets: {},
+    };
+    return { ...save, saveVersion: 8, state: migrated, stateHash: hashState(migrated) };
   },
   /** v6 → v7: realm events (Phase 6b) start with none fired and none pending. */
   6: (save) => {

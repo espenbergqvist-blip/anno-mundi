@@ -52,6 +52,10 @@ export interface WorldMap {
   snowTier: Uint8Array;
   /** Region index → settlement id (index 0 = none). */
   regionSettlement: readonly (string | null)[];
+  /** Distance to land per tile in tens of km (open ocean for fleets, Phase 6b); absent in old fixtures. */
+  distLand?: Uint8Array;
+  /** Water at or beyond this distance is open ocean. */
+  openOceanTens?: number;
   /** Region index → 'settled' | 'uninhabited' | 'wilderness' (brief §4); absent in old fixtures. */
   regionType?: readonly string[];
   riverEastFlag: number;
@@ -141,6 +145,8 @@ export interface ArmyRules {
   snowCostPct: number;
   /** Extra movement to cross a river, unless the region's city has the top road level. */
   riverCrossingCost: number;
+  /** Fleet movement per turn (hundredths; a sea step costs 100, a diagonal 141). */
+  fleetMovement: number;
   attritionBp: readonly number[];
   captainCommand: readonly number[];
 }
@@ -225,6 +231,7 @@ export const DEFAULT_ARMY_RULES: ArmyRules = {
   terrainCost: [200, 200, 200, 300, 300, 400, 300, 500, 400, 300, 600],
   snowCostPct: 150,
   riverCrossingCost: 600,
+  fleetMovement: 4000,
   attritionBp: [300, 500],
   captainCommand: [1, 3],
 };

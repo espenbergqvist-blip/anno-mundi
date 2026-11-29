@@ -95,15 +95,17 @@ export function buildOptions(
   // Owner request (Phase 6b): a city away from water never lists harbour buildings.
   const port = world.settlements[settlementId]?.isPort ?? false;
   const culture = world.factions[st.owner]?.culture;
-  return sortedIds(world.buildings)
-    .filter((c) => port || !world.buildings[c]!.coastal)
-    // Other cultures' unique buildings and other realms' landmarks are not listed (Phase 6b).
-    .filter((c) => {
-      const b = world.buildings[c]!;
-      if (b.requiresFaction && b.requiresFaction !== st.owner) return false;
-      return !b.requiresCulture || b.requiresCulture === culture;
-    })
-    .map((c) => checkBuild(world, st, settlementId, c, pacing, allSettlements));
+  return (
+    sortedIds(world.buildings)
+      .filter((c) => port || !world.buildings[c]!.coastal)
+      // Other cultures' unique buildings and other realms' landmarks are not listed (Phase 6b).
+      .filter((c) => {
+        const b = world.buildings[c]!;
+        if (b.requiresFaction && b.requiresFaction !== st.owner) return false;
+        return !b.requiresCulture || b.requiresCulture === culture;
+      })
+      .map((c) => checkBuild(world, st, settlementId, c, pacing, allSettlements))
+  );
 }
 
 export type RecruitCheck = { ok: true; unit: Unit } | { ok: false; reason: string };

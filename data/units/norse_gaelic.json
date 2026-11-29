@@ -277,6 +277,54 @@
     }
   },
   {
+    "id": "ng_longship",
+    "name": "Longship",
+    "culture": "norse_gaelic",
+    "men": 80,
+    "attack": 9,
+    "defence": 8,
+    "armour": 6,
+    "morale": 9,
+    "missile": 6,
+    "charge": 6,
+    "upkeep": 180,
+    "cost": 900,
+    "turns": 2,
+    "tags": ["naval"],
+    "recruitFrom": ["ports", 1],
+    "capacity": 2,
+    "description": "Fast oared warship with a shallow draught that can be beached anywhere.",
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "Ship type (Phase 6b fleets): model knowledge — needs verification. Stats, capacity and costs are invented for game balance."
+    }
+  },
+  {
+    "id": "ng_knarr",
+    "name": "Knarr",
+    "culture": "norse_gaelic",
+    "men": 60,
+    "attack": 3,
+    "defence": 5,
+    "armour": 3,
+    "morale": 6,
+    "missile": 0,
+    "charge": 1,
+    "upkeep": 110,
+    "cost": 600,
+    "turns": 1,
+    "tags": ["naval"],
+    "recruitFrom": ["ports", 1],
+    "capacity": 4,
+    "description": "Deep-hulled cargo ship that carries settlers and goods across open water.",
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "Ship type (Phase 6b fleets): model knowledge — needs verification. Stats, capacity and costs are invented for game balance."
+    }
+  },
+  {
     "id": "ng_household_guard",
     "name": "Household Guard",
     "culture": "norse_gaelic",

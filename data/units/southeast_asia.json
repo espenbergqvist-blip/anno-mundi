@@ -232,6 +232,54 @@
     }
   },
   {
+    "id": "se_war_boat",
+    "name": "War Boat",
+    "culture": "southeast_asia",
+    "men": 80,
+    "attack": 9,
+    "defence": 8,
+    "armour": 6,
+    "morale": 9,
+    "missile": 6,
+    "charge": 6,
+    "upkeep": 180,
+    "cost": 900,
+    "turns": 2,
+    "tags": ["naval"],
+    "recruitFrom": ["ports", 1],
+    "capacity": 2,
+    "description": "Long oared war boat of the rivers and straits.",
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "Ship type (Phase 6b fleets): model knowledge — needs verification. Stats, capacity and costs are invented for game balance."
+    }
+  },
+  {
+    "id": "se_jong",
+    "name": "Jong",
+    "culture": "southeast_asia",
+    "men": 60,
+    "attack": 3,
+    "defence": 5,
+    "armour": 3,
+    "morale": 6,
+    "missile": 0,
+    "charge": 1,
+    "upkeep": 110,
+    "cost": 600,
+    "turns": 1,
+    "tags": ["naval"],
+    "recruitFrom": ["ports", 1],
+    "capacity": 4,
+    "description": "Large ocean-going trading ship of the archipelago.",
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "Ship type (Phase 6b fleets): model knowledge — needs verification. Stats, capacity and costs are invented for game balance."
+    }
+  },
+  {
     "id": "se_royal_guard",
     "name": "Royal Guard",
     "culture": "southeast_asia",

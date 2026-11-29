@@ -752,6 +752,8 @@ const api = {
     flags: Uint8Array;
     region: Uint16Array;
     snowTier: Uint8Array;
+    distLand?: Uint8Array;
+    openOceanTens?: number;
   }): void {
     world = buildGameWorld({
       cols: MAP_COLS,
@@ -764,6 +766,8 @@ const api = {
       snowTier: parts.snowTier,
       regionSettlement,
       regionType: regionTypes,
+      ...(parts.distLand ? { distLand: parts.distLand } : {}),
+      ...(parts.openOceanTens ? { openOceanTens: parts.openOceanTens } : {}),
       riverEastFlag: FLAG.riverEast,
       riverSouthFlag: FLAG.riverSouth,
     });

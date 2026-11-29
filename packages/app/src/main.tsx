@@ -22,6 +22,8 @@ loadMap()
       flags: map.flags,
       region: map.region,
       snowTier: map.snowTier,
+      distLand: map.distLand,
+      openOceanTens: map.openOceanTens,
     });
     return map;
   })

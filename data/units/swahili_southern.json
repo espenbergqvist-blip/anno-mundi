@@ -231,6 +231,54 @@
     }
   },
   {
+    "id": "sw_mtepe",
+    "name": "Mtepe",
+    "culture": "swahili_southern",
+    "men": 60,
+    "attack": 3,
+    "defence": 5,
+    "armour": 3,
+    "morale": 6,
+    "missile": 0,
+    "charge": 1,
+    "upkeep": 110,
+    "cost": 600,
+    "turns": 1,
+    "tags": ["naval"],
+    "recruitFrom": ["ports", 1],
+    "capacity": 4,
+    "description": "Sewn sailing ship of the Swahili coast.",
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "Ship type (Phase 6b fleets): model knowledge — needs verification. Stats, capacity and costs are invented for game balance."
+    }
+  },
+  {
+    "id": "sw_war_dhow",
+    "name": "War Dhow",
+    "culture": "swahili_southern",
+    "men": 80,
+    "attack": 9,
+    "defence": 8,
+    "armour": 6,
+    "morale": 9,
+    "missile": 6,
+    "charge": 6,
+    "upkeep": 180,
+    "cost": 900,
+    "turns": 2,
+    "tags": ["naval"],
+    "recruitFrom": ["ports", 1],
+    "capacity": 2,
+    "description": "Dhow crewed by archers and spearmen.",
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "Ship type (Phase 6b fleets): model knowledge — needs verification. Stats, capacity and costs are invented for game balance."
+    }
+  },
+  {
     "id": "sw_ruler_guard",
     "name": "Ruler's Guard",
     "culture": "swahili_southern",

@@ -52,6 +52,8 @@ export interface SettlementState {
   builtThisYear: number;
   /** A spy's infiltration: the gates are open to that faction until the given turn. */
   infiltrated: { by: string; untilTurn: number } | null;
+  /** A hostile fleet lies off the harbour: no sea trade this turn (Phase 6b). */
+  blockaded?: boolean;
 }
 
 export interface GovernorBonus {

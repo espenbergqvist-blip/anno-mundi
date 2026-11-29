@@ -17,6 +17,11 @@ export type GameEvent =
   | { type: 'BuildingCompleted'; settlementId: string; owner: string; chain: string; level: number }
   | { type: 'TierUp'; settlementId: string; owner: string; tier: number }
   | { type: 'UnitRecruited'; settlementId: string; owner: string; unit: string }
+  | { type: 'ArmyEmbarked'; armyId: string; fleetId: string; owner: string }
+  | { type: 'ArmyLanded'; armyId: string; fleetId: string; owner: string }
+  | { type: 'SeaBattle'; attacker: string; defender: string; winner: string }
+  | { type: 'FleetDestroyed'; fleetId: string; owner: string; armyLost: string | null }
+  | { type: 'PortBlockaded'; settlementId: string; owner: string }
   | CombatEvent
   | LifeEvent
   | StoryEventLog

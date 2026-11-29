@@ -232,6 +232,30 @@
     }
   },
   {
+    "id": "me_war_canoes",
+    "name": "War Canoes",
+    "culture": "mesoamerica",
+    "men": 50,
+    "attack": 6,
+    "defence": 5,
+    "armour": 2,
+    "morale": 7,
+    "missile": 5,
+    "charge": 4,
+    "upkeep": 90,
+    "cost": 450,
+    "turns": 1,
+    "tags": ["naval"],
+    "recruitFrom": ["ports", 1],
+    "capacity": 2,
+    "description": "Great dugout canoes that carry warriors along the coasts and lakes.",
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "Ship type (Phase 6b fleets): model knowledge — needs verification. Stats, capacity and costs are invented for game balance."
+    }
+  },
+  {
     "id": "me_ruler_guard",
     "name": "Ruler's Guard Warriors",
     "culture": "mesoamerica",
