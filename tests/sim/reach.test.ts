@@ -3,7 +3,7 @@ import { contactsOf, inContact, newGame } from '@anno/sim';
 import { loadWorld } from '../../tools/lib/world.ts';
 
 /** Owner request (Phase 6b): diplomacy reaches only realms within range, growing with development. */
-describe('diplomatic reach on the whole world', () => {
+describe('diplomatic reach on the whole world', { timeout: 60_000 }, () => {
   const { world, data } = loadWorld('world_1000');
   const sc = data.scenarios.find((s) => s.id === 'world_1000')!;
   const s = newGame(world, {

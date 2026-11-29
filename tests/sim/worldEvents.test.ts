@@ -11,7 +11,8 @@ import {
 import { loadWorld } from '../../tools/lib/world.ts';
 
 /** Brief §10 Phase 7: every listed world event can fire in a test harness and its effects apply. */
-describe('world events (Phase 7, brief §5.12)', () => {
+// Phase 9: each test runs on the whole world (1,516 settlements); CI measures coverage, several times slower.
+describe('world events (Phase 7, brief §5.12)', { timeout: 60_000 }, () => {
   const { world, data } = loadWorld('world_1000');
   const sc = data.scenarios.find((s) => s.id === 'world_1000')!;
   const base = newGame(world, {
