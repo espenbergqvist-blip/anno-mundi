@@ -147,6 +147,10 @@ export interface NewGameDialogProps {
   defaultSeed: number;
   factions: PlayableFactionView[];
   defaultFaction: string;
+  /** Settings (Phase 8): the pacing preselected. */
+  defaultPacing?: 1 | 2;
+  /** Phase 8: starts the guided tutorial. */
+  onTutorial?: () => void;
   onStart: (
     seed: number,
     pacing: 1 | 2,
@@ -166,11 +170,13 @@ export function NewGameDialog({
   defaultSeed,
   factions,
   defaultFaction,
+  defaultPacing,
+  onTutorial,
   onStart,
   onCancel,
 }: NewGameDialogProps) {
   const [seed, setSeed] = useState(String(defaultSeed));
-  const [pacing, setPacing] = useState<1 | 2>(2);
+  const [pacing, setPacing] = useState<1 | 2>(defaultPacing ?? 2);
   const [faction, setFaction] = useState<string>(defaultFaction);
   const [difficulty, setDifficulty] = useState<'easy' | 'normal' | 'hard' | 'very_hard'>('normal');
   const [campaign, setCampaign] = useState<'short' | 'long'>('long');
@@ -200,6 +206,18 @@ export function NewGameDialog({
         }}
       >
         <p className={styles.note}>{t('newGame.note')}</p>
+        {onTutorial && (
+          <p>
+            <button
+              type="button"
+              className={styles.button}
+              onClick={onTutorial}
+              data-testid="start-tutorial"
+            >
+              {t('tutorial.start')}
+            </button>
+          </p>
+        )}
         {scenarios && scenarios.length > 1 && (
           <>
             <label htmlFor="scenario">{t('newGame.scenario')}</label>
@@ -355,6 +373,102 @@ export function NewGameDialog({
           </button>
         </div>
       </form>
+    </Modal>
+  );
+}
+
+export interface SettingsView {
+  scrollPct: 50 | 100 | 200;
+  uiPct: 90 | 100 | 115 | 130;
+  colourBlind: boolean;
+  pacing: 1 | 2;
+}
+
+/** Settings (Phase 8): kept in this browser; changes apply at once. */
+export function SettingsDialog({
+  value,
+  onChange,
+  onClose,
+  onCredits,
+}: {
+  value: SettingsView;
+  onChange: (v: SettingsView) => void;
+  onClose: () => void;
+  onCredits?: () => void;
+}) {
+  return (
+    <Modal title={t('settings.title')} onCancel={onClose}>
+      <div className={styles.settingsGrid} data-testid="settings">
+        <label htmlFor="set-scroll">{t('settings.scroll')}</label>
+        <select
+          id="set-scroll"
+          value={value.scrollPct}
+          onChange={(e) =>
+            onChange({ ...value, scrollPct: Number(e.target.value) as SettingsView['scrollPct'] })
+          }
+          data-testid="set-scroll"
+        >
+          <option value={50}>{t('settings.slow')}</option>
+          <option value={100}>{t('settings.normal')}</option>
+          <option value={200}>{t('settings.fast')}</option>
+        </select>
+        <label htmlFor="set-ui">{t('settings.ui')}</label>
+        <select
+          id="set-ui"
+          value={value.uiPct}
+          onChange={(e) =>
+            onChange({ ...value, uiPct: Number(e.target.value) as SettingsView['uiPct'] })
+          }
+          data-testid="set-ui"
+        >
+          {[90, 100, 115, 130].map((p) => (
+            <option key={p} value={p}>
+              {p}%
+            </option>
+          ))}
+        </select>
+        <label htmlFor="set-cb">{t('settings.colourBlind')}</label>
+        <select
+          id="set-cb"
+          value={value.colourBlind ? 'on' : 'off'}
+          onChange={(e) => onChange({ ...value, colourBlind: e.target.value === 'on' })}
+          data-testid="set-cb"
+        >
+          <option value="off">{t('settings.off')}</option>
+          <option value="on">{t('settings.on')}</option>
+        </select>
+        <label htmlFor="set-pacing">{t('settings.pacing')}</label>
+        <select
+          id="set-pacing"
+          value={value.pacing}
+          onChange={(e) => onChange({ ...value, pacing: e.target.value === '1' ? 1 : 2 })}
+          data-testid="set-pacing"
+        >
+          <option value={2}>{t('top.pacing.2')}</option>
+          <option value={1}>{t('top.pacing.1')}</option>
+        </select>
+      </div>
+      <p className={styles.note}>{t('settings.note')}</p>
+      <div className={styles.dialogButtons}>
+        {onCredits && (
+          <button
+            type="button"
+            className={styles.button}
+            onClick={onCredits}
+            data-testid="credits-button"
+          >
+            {t('credits.open')}
+          </button>
+        )}
+        <button
+          type="button"
+          className={styles.primary}
+          onClick={onClose}
+          data-testid="settings-done"
+        >
+          {t('settings.done')}
+        </button>
+      </div>
     </Modal>
   );
 }

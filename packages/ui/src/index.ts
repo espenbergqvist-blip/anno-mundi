@@ -1,7 +1,14 @@
 export { TopBar, type TopBarProps } from './TopBar.tsx';
-export { SettlementPanel, type SettlementPanelProps } from './SettlementPanel.tsx';
+export { SettlementPanel, effectText, type SettlementPanelProps } from './SettlementPanel.tsx';
 export { Legend, type LegendProps } from './Legend.tsx';
-export { SaveDialog, LoadDialog, NewGameDialog, type NewGameDialogProps } from './Dialogs.tsx';
+export {
+  SaveDialog,
+  LoadDialog,
+  NewGameDialog,
+  SettingsDialog,
+  type NewGameDialogProps,
+  type SettingsView,
+} from './Dialogs.tsx';
 export {
   StatusLine,
   HelpLine,
@@ -9,6 +16,11 @@ export {
   Notices,
   type NoticeView,
   Handover,
+  ShortcutsOverlay,
+  CreditsWindow,
+  TutorialCard,
+  type TutorialView,
+  type CreditRowView,
   DebugOverlay,
   MinimapCanvas,
   TurnBanner,
@@ -16,6 +28,7 @@ export {
 } from './Overlays.tsx';
 export type { EconomyActions } from './EconomyTabs.tsx';
 export { t } from './i18n.ts';
+export { Encyclopedia } from './Encyclopedia.tsx';
 export type * from './views.ts';
 export { ArmyPanel, BattleDialog, BattleReport, DiplomacyDialog } from './Military.tsx';
 export { AgentPanel, CharacterCard, FamilyTreeDialog, Initial, agentKindLabel } from './Court.tsx';

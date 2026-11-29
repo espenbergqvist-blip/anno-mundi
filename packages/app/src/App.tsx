@@ -34,6 +34,11 @@ import {
   TechWindow,
   type TechView,
   EndScreen,
+  Encyclopedia,
+  SettingsDialog,
+  ShortcutsOverlay,
+  CreditsWindow,
+  TutorialCard,
   Handover,
   NewGameDialog,
   SaveDialog,
@@ -66,6 +71,20 @@ import {
   type SummaryLineView,
 } from '@anno/ui';
 import { deleteSave, getSave, listSaves, putSave } from './saves.ts';
+import { encyclopedia } from './encyclopedia.ts';
+import {
+  TUTORIAL_FACTION,
+  TUTORIAL_SCENARIO,
+  TUTORIAL_SEED,
+  TUTORIAL_START,
+  tutorialSignal,
+  tutorialView,
+  type TutorialSignal,
+  type TutorialState,
+} from './tutorial.ts';
+import { DATA_CREDITS, RUNTIME_CREDITS, TOOL_CREDITS } from './credits.ts';
+import { loadSettings, saveSettings, type Settings } from './settings.ts';
+import { setColourBlind } from './colors.ts';
 import {
   buildingById,
   factionById,
@@ -91,11 +110,22 @@ import type {
   WorkerApi,
   WorkerGameView,
 } from './worker.ts';
+import { factionColor } from './colors.ts';
 
 const AUTOSAVE = 'autosave';
-const INDEPENDENT_COLOR = '#9a9a9a';
 
-type Dialog = 'save' | 'load' | 'new' | 'diplomacy' | 'family' | 'tech' | null;
+type Dialog =
+  | 'save'
+  | 'load'
+  | 'new'
+  | 'diplomacy'
+  | 'family'
+  | 'tech'
+  | 'encyclopedia'
+  | 'settings'
+  | 'keys'
+  | 'credits'
+  | null;
 
 interface PendingBattle {
   order: BattleOrder;
@@ -105,7 +135,7 @@ interface PendingBattle {
 
 function ownerView(id: string) {
   const f = factionById.get(id);
-  return f ? { id: f.id, name: f.name, color: f.color } : null;
+  return f ? { id: f.id, name: f.name, color: factionColor(f.id) } : null;
 }
 
 function settlementView(id: string, owners: Record<string, string>): SettlementView | null {
@@ -282,6 +312,22 @@ export function App({ map, worker }: { map: MapInput; worker: Comlink.Remote<Wor
   const [selected, setSelected] = useState<string | null>(null);
   const [econ, setEcon] = useState<SettlementDetail | null>(null);
   const [dialog, setDialog] = useState<Dialog>('new');
+  const [settings, setSettingsState] = useState<Settings>(() => {
+    const s = loadSettings();
+    setColourBlind(s.colourBlind);
+    return s;
+  });
+  // Tutorial (Phase 8): progress through the first 5 turns; display only.
+  const [tutorial, setTutorial] = useState<TutorialState | null>(null);
+  const turnRef = useRef(0);
+  const tutorialHit = useCallback((sig: TutorialSignal) => {
+    setTutorial((tu) => (tu ? tutorialSignal(tu, turnRef.current, sig) : tu));
+  }, []);
+  const changeSettings = useCallback((next: Settings) => {
+    saveSettings(next);
+    setColourBlind(next.colourBlind);
+    setSettingsState(next);
+  }, []);
   const [slots, setSlots] = useState<SaveSlotView[]>([]);
   const [status, setStatus] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
@@ -430,7 +476,7 @@ export function App({ map, worker }: { map: MapInput; worker: Comlink.Remote<Wor
         const was = prev.owners[id];
         const now = game.owners[id];
         if (!was || !now || was === now) continue;
-        fresh[id] = factionById.get(now)?.color ?? INDEPENDENT_COLOR;
+        fresh[id] = factionColor(now);
         const name = settlementById.get(id)?.name ?? id;
         if (was === me)
           news.push({ kind: 'lost', text: t('notice.lost', { name, by: nameOfFaction(now) }) });
@@ -470,7 +516,7 @@ export function App({ map, worker }: { map: MapInput; worker: Comlink.Remote<Wor
             col: tile.col,
             row: tile.row,
             label: s.name,
-            color: factionById.get(owner)?.color ?? INDEPENDENT_COLOR,
+            color: factionColor(owner),
             major: s.isCapital || s.greatCity,
             besieged: besieged.has(id),
             ...(flashes[id] ? { flash: flashes[id] } : {}),
@@ -492,7 +538,7 @@ export function App({ map, worker }: { map: MapInput; worker: Comlink.Remote<Wor
       const idx = regionIndexOf.get(id);
       if (!idx) continue;
       const owner = game.owners[id] ?? 'independent';
-      colors[idx] = factionById.get(owner)?.color ?? INDEPENDENT_COLOR;
+      colors[idx] = factionColor(owner);
     }
     viewRef.current?.setPolitical(colors);
   }, [ownersKey, political, mapReady]);
@@ -510,6 +556,14 @@ export function App({ map, worker }: { map: MapInput; worker: Comlink.Remote<Wor
   // save that brought us here from the other scenario.
   useEffect(() => {
     const params = new URLSearchParams(window.location.search);
+    if (params.get('tutorial') !== null) {
+      history.replaceState(null, '', `?scenario=${scenario.id}`);
+      void startGame(TUTORIAL_SEED, 2, TUTORIAL_FACTION).then(() => {
+        setDialog(null);
+        setTutorial(TUTORIAL_START);
+      });
+      return;
+    }
     const resume = params.get('resume');
     if (resume !== null) {
       void (async () => {
@@ -634,16 +688,39 @@ export function App({ map, worker }: { map: MapInput; worker: Comlink.Remote<Wor
       const r = await worker.command(cmd);
       if (r.ok) {
         setGame(r.view);
+        tutorialHit({ kind: 'command', type: cmd.type });
         return r.events;
       }
       flash(r.reason);
       return null;
     },
-    [worker, flash],
+    [worker, flash, tutorialHit],
   );
 
   // ---- Armies (Phase 3) ----
   const me = game?.playerFactionId ?? null;
+
+  useEffect(() => {
+    turnRef.current = game?.turn ?? 0;
+  }, [game]);
+  useEffect(() => {
+    if (selected) tutorialHit({ kind: 'select' });
+  }, [selected, tutorialHit]);
+  useEffect(() => {
+    if (dialog) tutorialHit({ kind: 'dialog', id: dialog });
+  }, [dialog, tutorialHit]);
+
+  // Settings (Phase 8): applied at once; the worker redraws markers in the chosen palette.
+  useEffect(() => {
+    document.documentElement.style.setProperty('--ui-scale', String(settings.uiPct / 100));
+    viewRef.current?.setScrollSpeed(settings.scrollPct);
+  }, [settings.uiPct, settings.scrollPct, mapReady]);
+  const hasGame = game !== null;
+  useEffect(() => {
+    void worker.setColourBlind(settings.colourBlind).then(async () => {
+      if (hasGame) setGame(await worker.view());
+    });
+  }, [settings.colourBlind, worker, hasGame]);
 
   // Army banners follow every change.
   useEffect(() => {
@@ -1279,7 +1356,14 @@ export function App({ map, worker }: { map: MapInput; worker: Comlink.Remote<Wor
   // Keyboard: T ends the turn, P toggles the political map, F3 toggles debug, Esc closes the panel.
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
-      if (dialog) return;
+      if (dialog) {
+        // Information windows close with Escape (and the shortcut list with H again).
+        if (e.key === 'Escape' && (dialog === 'keys' || dialog === 'encyclopedia')) setDialog(null);
+        else if (e.key === 'Escape' && dialog === 'credits') setDialog('settings');
+        else if (dialog === 'keys' && (e.key === 'h' || e.key === 'H' || e.key === '?'))
+          setDialog(null);
+        return;
+      }
       const typing =
         document.activeElement instanceof HTMLInputElement ||
         document.activeElement instanceof HTMLSelectElement;
@@ -1329,6 +1413,22 @@ export function App({ map, worker }: { map: MapInput; worker: Comlink.Remote<Wor
         me
       ) {
         void openTech();
+      } else if (
+        (e.key === 'e' || e.key === 'E') &&
+        !e.metaKey &&
+        !e.ctrlKey &&
+        !e.altKey &&
+        !typing
+      ) {
+        setDialog('encyclopedia');
+      } else if (
+        (e.key === 'h' || e.key === 'H' || e.key === '?') &&
+        !e.metaKey &&
+        !e.ctrlKey &&
+        !e.altKey &&
+        !typing
+      ) {
+        setDialog('keys');
       } else if (e.key === 'Escape') {
         setSelected(null);
         setArmySel(null);
@@ -1364,7 +1464,7 @@ export function App({ map, worker }: { map: MapInput; worker: Comlink.Remote<Wor
     return {
       id,
       name: f.name,
-      color: f.color,
+      color: factionColor(id),
       treasury: fs.treasury,
       incomePerTurn: fs.incomePerTurn,
       expensesPerTurn: fs.expensesPerTurn,
@@ -1390,6 +1490,8 @@ export function App({ map, worker }: { map: MapInput; worker: Comlink.Remote<Wor
           onDiplomacy={() => void openDiplomacy()}
           onFamily={() => void openFamily()}
           onTech={() => void openTech()}
+          onEncyclopedia={() => setDialog('encyclopedia')}
+          onSettings={() => setDialog('settings')}
         />
       )}
       {selectedView && (
@@ -1508,6 +1610,34 @@ export function App({ map, worker }: { map: MapInput; worker: Comlink.Remote<Wor
       )}
       {debug && game && <DebugOverlay game={game} stats={stats} />}
       {dialog === 'tech' && techs && <TechWindow v={techs} onClose={() => setDialog(null)} />}
+      {tutorial && !tutorial.hidden && game && !handover && (
+        <TutorialCard
+          v={tutorialView(tutorial, game.turn)}
+          onHide={() => setTutorial({ ...tutorial, hidden: true })}
+          onFinish={() => setTutorial(null)}
+        />
+      )}
+      {dialog === 'keys' && <ShortcutsOverlay onClose={() => setDialog(null)} />}
+      {dialog === 'credits' && (
+        <CreditsWindow
+          data={DATA_CREDITS}
+          runtime={RUNTIME_CREDITS}
+          tools={TOOL_CREDITS}
+          version={__GAME_VERSION__}
+          onClose={() => setDialog('settings')}
+        />
+      )}
+      {dialog === 'settings' && (
+        <SettingsDialog
+          value={settings}
+          onChange={changeSettings}
+          onClose={() => setDialog(null)}
+          onCredits={() => setDialog('credits')}
+        />
+      )}
+      {dialog === 'encyclopedia' && (
+        <Encyclopedia sections={encyclopedia()} onClose={() => setDialog(null)} />
+      )}
       {dialog === 'save' && game && (
         <SaveDialog
           defaultName={`${game.year}${game.season ? '-' + game.season : ''}`}
@@ -1532,8 +1662,20 @@ export function App({ map, worker }: { map: MapInput; worker: Comlink.Remote<Wor
           defaultSeed={randomSeed()}
           factions={playableFactions}
           defaultFaction={game?.playerFactionId ?? scenario.defaultFaction}
+          defaultPacing={settings.pacing}
+          onTutorial={() => {
+            if (scenario.id !== TUTORIAL_SCENARIO) {
+              window.location.search = `scenario=${TUTORIAL_SCENARIO}&tutorial=1`;
+              return;
+            }
+            setDialog(null);
+            void startGame(TUTORIAL_SEED, 2, TUTORIAL_FACTION).then(() =>
+              setTutorial(TUTORIAL_START),
+            );
+          }}
           onStart={(seed, pacing, factionId, difficulty, campaign, others) => {
             setDialog(null);
+            setTutorial(null);
             void startGame(seed, pacing, factionId, difficulty, campaign, others);
           }}
           onCancel={() => setDialog(null)}

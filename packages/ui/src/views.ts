@@ -467,3 +467,22 @@ export interface OutcomeView {
   reason: string;
   ranking: { faction: string; name: string; score: number }[];
 }
+
+/** Encyclopedia (Phase 8): generated from the data files. */
+export interface EncyclopediaEntryView {
+  id: string;
+  name: string;
+  subtitle: string;
+  facts: { label: string; value: string }[];
+  text?: string;
+  /** Colour swatch (realms). */
+  color?: string;
+  provenance: { status: 'documented' | 'estimated' | 'invented'; note: string; sources: string[] };
+}
+export interface EncyclopediaSectionView {
+  id: string;
+  title: string;
+  /** Shown above the entries (e.g. how sources are used). */
+  note?: string;
+  entries: EncyclopediaEntryView[];
+}

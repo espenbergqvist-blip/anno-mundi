@@ -1,0 +1,123 @@
+/**
+ * Credits and licences (Phase 8; brief §10). Every dataset in docs/ASSET_LICENSES.md that the
+ * game uses, and every software dependency in package.json, with its licence. A test checks
+ * that no dependency is missing and that each licence matches the installed package.
+ */
+export interface CreditRow {
+  name: string;
+  by: string;
+  licence: string;
+  use: string;
+  url?: string;
+}
+
+/** Map and climate data used in the map bake. */
+export const DATA_CREDITS: CreditRow[] = [
+  {
+    name: 'Natural Earth',
+    by: 'Natural Earth (naturalearthdata.com)',
+    licence: 'Public domain',
+    use: 'Coastlines, islands, lakes, rivers, glaciers and wetlands of the world map',
+    url: 'https://www.naturalearthdata.com',
+  },
+  {
+    name: 'ETOPO 2022 Global Relief Model (60 arc-second)',
+    by: 'NOAA National Centers for Environmental Information',
+    licence: 'US federal government data, no use restrictions',
+    use: 'Elevation, hills, mountains and sea depth',
+    url: 'https://www.ncei.noaa.gov/products/etopo-global-relief-model',
+  },
+  {
+    name: 'Present and future Köppen-Geiger climate classification maps at 1-km resolution',
+    by: 'Beck, H. E., Zimmermann, N. E., McVicar, T. R., Vergopolan, N., Berg, A. and Wood, E. F. (2018), Scientific Data 5, 180214',
+    licence: 'CC BY 4.0',
+    use: 'Climate zones of the map: deserts, steppe, forest, tundra and the rest',
+    url: 'https://www.gloh2o.org/koppen/',
+  },
+];
+
+/** Libraries bundled into the game. Their full licence texts are in licenses.txt. */
+export const RUNTIME_CREDITS: CreditRow[] = [
+  {
+    name: 'React and React DOM',
+    by: 'Meta Platforms, Inc. and affiliates',
+    licence: 'MIT',
+    use: 'Windows and panels',
+  },
+  { name: 'PixiJS', by: 'PixiJS Team', licence: 'MIT', use: 'Drawing the map' },
+  { name: 'Zod', by: 'Colin McDonnell', licence: 'MIT', use: 'Checking data and saves' },
+  {
+    name: 'Comlink',
+    by: 'Surma (Google)',
+    licence: 'Apache-2.0',
+    use: 'Running the game rules in the background',
+  },
+  { name: 'fflate', by: 'Arjun Barrett', licence: 'MIT', use: 'Compressing saves and the map' },
+  { name: 'idb', by: 'Jake Archibald', licence: 'ISC', use: 'Keeping saves in the browser' },
+];
+
+/** Tools used to build and test the game (not shipped in it). */
+export const TOOL_CREDITS: CreditRow[] = [
+  { name: 'TypeScript', by: 'Microsoft', licence: 'Apache-2.0', use: 'Programming language' },
+  {
+    name: 'Vite and @vitejs/plugin-react',
+    by: 'Evan You and Vite contributors',
+    licence: 'MIT',
+    use: 'Building the site',
+  },
+  {
+    name: 'Vitest and @vitest/coverage-v8',
+    by: 'Anthony Fu and Vitest contributors',
+    licence: 'MIT',
+    use: 'Tests',
+  },
+  { name: 'Playwright', by: 'Microsoft', licence: 'Apache-2.0', use: 'Browser tests' },
+  { name: 'fast-check', by: 'Nicolas Dubien', licence: 'MIT', use: 'Property tests' },
+  {
+    name: 'ESLint, @eslint/js and typescript-eslint',
+    by: 'OpenJS Foundation and contributors',
+    licence: 'MIT',
+    use: 'Code checks',
+  },
+  { name: 'Prettier', by: 'James Long and contributors', licence: 'MIT', use: 'Code formatting' },
+  { name: 'tsx', by: 'Hiroki Osame', licence: 'MIT', use: 'Running build tools' },
+  {
+    name: 'geotiff.js',
+    by: 'Fabian Schindler and contributors',
+    licence: 'MIT',
+    use: 'Reading elevation and climate rasters in the map bake',
+  },
+  {
+    name: 'DefinitelyTyped (@types/node, @types/react, @types/react-dom)',
+    by: 'DefinitelyTyped contributors',
+    licence: 'MIT',
+    use: 'Type definitions',
+  },
+];
+
+/** npm package name → the credit row that covers it (checked by the test). */
+export const PACKAGE_CREDIT: Record<string, string> = {
+  react: 'React and React DOM',
+  'react-dom': 'React and React DOM',
+  'pixi.js': 'PixiJS',
+  zod: 'Zod',
+  comlink: 'Comlink',
+  fflate: 'fflate',
+  idb: 'idb',
+  typescript: 'TypeScript',
+  vite: 'Vite and @vitejs/plugin-react',
+  '@vitejs/plugin-react': 'Vite and @vitejs/plugin-react',
+  vitest: 'Vitest and @vitest/coverage-v8',
+  '@vitest/coverage-v8': 'Vitest and @vitest/coverage-v8',
+  '@playwright/test': 'Playwright',
+  'fast-check': 'fast-check',
+  eslint: 'ESLint, @eslint/js and typescript-eslint',
+  '@eslint/js': 'ESLint, @eslint/js and typescript-eslint',
+  'typescript-eslint': 'ESLint, @eslint/js and typescript-eslint',
+  prettier: 'Prettier',
+  tsx: 'tsx',
+  geotiff: 'geotiff.js',
+  '@types/node': 'DefinitelyTyped (@types/node, @types/react, @types/react-dom)',
+  '@types/react': 'DefinitelyTyped (@types/node, @types/react, @types/react-dom)',
+  '@types/react-dom': 'DefinitelyTyped (@types/node, @types/react, @types/react-dom)',
+};

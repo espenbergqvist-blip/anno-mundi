@@ -23,10 +23,11 @@ import {
   type StoryEffect,
 } from '@anno/sim';
 import { factionById, religionById, settlementById } from './staticData.ts';
+import { factionColor } from './colors.ts';
 
 const factionName = (f: string) =>
   f === 'independent' ? 'Independent' : (factionById.get(f)?.name ?? f);
-const colorOf = (f: string) => factionById.get(f)?.color ?? '#9a9a9a';
+const colorOf = (f: string) => factionColor(f);
 const townName = (id: string) => settlementById.get(id)?.name ?? id;
 const yearOf = (s: GameState) => dateOfTurn(s.meta.turn, s.meta.pacing, s.meta.startYear).year;
 
