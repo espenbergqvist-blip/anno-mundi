@@ -1,7 +1,7 @@
 # PROGRESS
 
 ## Current phase
-**Phase 6b — Depth, fleets and performance.** Started 29 November 2026 (plan: `docs/PHASE6B_PLAN.md`).
+**Phase 6b — Depth, fleets and performance.** Started 29 November 2026 (plan: `docs/PHASE6B_PLAN.md`); built and tested on 29 November 2026. **Waiting for the owner's playtest and "approved".** Report: `docs/PHASE6B_REPORT.md`.
 
 **Phase 6a — World data (full world).** Built, tested and deployed on 29 November 2026, with owner requests (landless realms destroyed; river crossings cost movement, quick at Highways). **Approved by the owner on 29 November 2026 and tagged `phase-6a`.** Report: `docs/PHASE6A_REPORT.md`.
 
@@ -42,13 +42,13 @@
 
 - **Phase 6a:** the whole world — 356 settlements (273 towns and cities, 83 conquerable villages by owner decision), 76 factions (33 playable), region types (settled, uninhabited, wilderness with attrition) covering every land tile, deep-water sea lanes, names for all 16 cultures, 10 generic rosters, places of worship for every faith, rulers of 1000 for the new playable realms, world_1000 as the default scenario with a scenario choice, provenance report with per-region distribution. Owner requests: realms without settlements are destroyed; river crossings cost extra movement instead of ending it (quick at Highways), with river-aware route planning and route colours.
 
+- **Phase 6b:** ports for every city by the water and none inland (owner); diplomacy within reach that grows with roads, markets and harbours (owner); 66 realm events with choices; 48 culture and 99 realm traits; every culture at 10+ units with era years; unique buildings for all 16 cultures and a landmark per playable realm; full fleets (ships, sailing, carrying armies, blockades, sea battles, fleet AI, fleets of 1000, straits opened); AI budget and memory measured; save format 8.
+
 ## Next
-1. Phase 6b (plan: `docs/PHASE6B_PLAN.md`).
-2. Full fleets (ships, blockades, naval battles): planned for Phase 6b (recommended default; the owner approved Phase 3 without choosing a Phase 3b).
+1. Owner playtest of Phase 6b, then Phase 7 (history in motion).
 
 ## Known issues
 - The three richest AI realms still pass 1 million coin by turn 200 (mid-sized realms are near balance); more spending sinks arrive with Phase 4 characters and Phase 5 payments.
-- Fleets are simplified: no ship units, blockades or naval battles (Phase 3 deviation, owner to decide).
 - Clear battle mismatches are near-certain (equal-cost spears beat cavalry 999/1000); mirror battles are 50/50.
 - No unit transfer between armies in the field (merge by marching; split via a garrison).
 - About 1–2 of 25 dynasties end per century in long runs (tunable: character.* in balance.json).
@@ -147,6 +147,7 @@
 | 2026-11-29 | River crossings cost `army.riverCrossingCost` (600) extra movement instead of ending movement; free where the region city on either bank has Highways (top roads); an army with full movement can always take one step (owner; changes brief §5.8) | Owner report: armies stuck at rivers and unable to turn back |
 
 ## Balance changes log
+- 2026-11-29 (Phase 6b): `diplomacy.reachKm` 800, `reachKmPerRoad` 200, `reachKmPerMarket` 100, `reachSeaTiles` 60; `army.fleetMovement` 4000; `ai.shipsPerRealm` 4.
 - 2026-11-29 (Phase 6a): `army.riverCrossingCost` 600 (rivers slow armies, quick at Highways); `ai.pathHeuristicPct` 150 (weighted A* for computer route searches; player previews exact).
 | Date | Key | Old | New | Reason |
 |---|---|---|---|---|

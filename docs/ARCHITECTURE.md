@@ -471,3 +471,38 @@ What Phase 1 built differs from the plan above in these small ways:
   - `findPath` costs and the worker's route turns use `moveStepCost`, so planning and preview match `moveArmy` exactly.
 - **Computer route searches:** `findPath(..., heuristicPct)`. The AI passes `ai.pathHeuristicPct` (150), and its distance estimate uses the cheapest row width within 40 rows of start and goal. This is weighted A*: deterministic and much faster, with routes occasionally slightly longer. Player previews use 100, the exact search with the whole-map width.
 - **Provenance report:** `npm run provenance-report` writes `docs/PROVENANCE_REPORT.md` with status counts, settlements per region against brief §7.2 (villages counted apart), and every [U] item grouped by file.
+
+## 23. Phase 6b implementation notes (29 November 2026)
+
+- **Ports and reach (owner requests):**
+  - `regions.json.ports` lists every settlement next to sea or a large lake, plus the data's river ports. Loaders mark them `isPort`.
+  - `buildOptions` hides harbour buildings inland, and other cultures' and realms' unique buildings.
+  - `SailArmy` needs a built harbour and a carrying fleet.
+  - `diplomacy/reach.ts`: `inContact(world, state, a, b)` holds for any of these:
+    - **distance:** settlements within `reachKm` plus `reachKmPerRoad` per road level and `reachKmPerMarket` per market level, measured with `distanceKm` (an integer octile distance scaled by row width);
+    - **sea:** sea lanes within `reachSeaTiles × (1 + harbour level)`, with deep lanes only for deep-water cultures;
+    - **relations:** war, a treaty, a marriage, or a shared faith with an authority.
+
+    Contact is cached per `state.settlements` object. It gates deals, declarations of war, computer diplomacy, starting trade rights and the Diplomacy window.
+- **Realm events (`events/story.ts`):**
+  - `data/events/*.json` uses the brief §5.12 format, with a closed list of conditions and effects.
+  - `resolveStories` runs each turn after Sanctioned Wars. The chance per turn is the yearly chance divided by the pacing, and a certain event stays certain.
+  - A human realm gets `state.story.pending`, answered with `ChooseEvent`. An unanswered event expires after 2 turns and takes the first choice.
+  - A computer realm takes the highest `ai` weight, the first on ties.
+  - The UI shows a floating card that never blocks the map.
+- **Traits:** `cultures` and `factions` limit who can gain a trait (`traitAllowed`). Trait data comes from every file in `data/traits/` except `retinue.json`.
+- **Units and buildings:**
+  - `Unit.fromYear` gates later units until Phase 7 technology, and `Unit.capacity` is a ship's carrying space.
+  - `BuildingChain.requiresFaction` marks a realm landmark, built once in the realm (`checkBuild` with `allSettlements`).
+- **Fleets (`military/fleets.ts`):**
+  - `state.fleets` holds `FleetState`: tile, ships, movement, `carrying` (the army aboard is off the map) and `plan`.
+  - `harbourTile` is the nearest sea tile within 3 tiles of the port. `findSeaPath` is a deterministic A* over sea tiles, open ocean only for deep-water cultures, with other realms' fleets blocking.
+  - Commands: `MoveFleet`, `AttackFleet` (the battle resolver with ships as units; a ship left with under a quarter of its crew is lost), `EmbarkArmy` and `DisembarkArmy`.
+  - Recruited ships go to `launchShip`, not the garrison.
+  - `fleetUpkeep` (end of turn) restores movement, continues voyages and sets `SettlementState.blockaded` when a hostile fleet lies within 2 tiles of the harbour. A blockaded harbour has no sea trade.
+  - Fleets of 1000 come from `data/fleets/`.
+  - `WorldMap` gained `distLand` and `openOceanTens`.
+  - Three straits narrower than a tile are opened by region overrides: the Bosphorus, the Dardanelles and Gibraltar.
+- **Fleet AI (`ai/fleetAi.ts`):** a realm at war keeps up to `ai.shipsPerRealm` ships, transports first. A fleet attacks an adjacent enemy fleet when it has at least 130% of its strength; otherwise it sails to blockade the nearest enemy harbour, with one route search per fleet from the shared budget.
+- **Save format 8:** v6→v7 adds `story`, and v7→v8 adds `fleets` and `meta.nextFleetId`. There are fixtures `save_v6.json` and `save_v7.json`.
+- **Long runs** now report realm events, sea battles, blockades, fleets, the highest realm's average AI work as % of its calibrated budget, and memory.
