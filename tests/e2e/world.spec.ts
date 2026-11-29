@@ -11,14 +11,15 @@ test('the world scenario opens by default, plays a turn, and the slice can be ch
   });
   page.on('pageerror', (e) => errors.push(e.message));
   await page.goto('/');
-  await expect(page.getByTestId('date')).toContainText('1000 CE');
+  // Phase 9: the whole world (1,516 settlements) takes a few seconds to load on a slow CI machine.
+  await expect(page.getByTestId('date')).toContainText('1000 CE', { timeout: 30_000 });
   await expect(page.getByTestId('scenario-select')).toHaveValue('world_1000');
   await page.getByTestId('faction-chola').check();
   // Phase 7: difficulty is chosen in the New game window.
   await page.getByTestId('difficulty').selectOption('hard');
   await expect(page.getByText('15% more income')).toBeVisible();
   await page.getByTestId('start-game').click();
-  await expect(page.getByTestId('faction')).toContainText('Chola');
+  await expect(page.getByTestId('faction')).toContainText('Chola', { timeout: 30_000 });
   // Phase 7: the Technology window lists the era and every technology.
   await page.getByTestId('tech-button').click();
   await expect(page.getByTestId('tech')).toContainText('Early era');
