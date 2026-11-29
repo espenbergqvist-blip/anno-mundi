@@ -42,3 +42,43 @@ jobs:
           name: longrun-${{ matrix.scenario }}-seed-${{ matrix.seed }}
           path: longrun-report
           retention-days: 30
+  # Phase 7 (brief §10): 20 whole-world runs of 200 years at one turn per year, and 5 runs to 1360
+  # for gunpowder; then one job checks the balance criteria over all of them.
+  phase7:
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    strategy:
+      fail-fast: false
+      matrix:
+        seed: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20]
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      - run: npm ci
+      - name: World, 1 turn per year, seed ${{ matrix.seed }}
+        run: npm run longrun -- --scenario world_1000 --pacing 1 --seeds 1 --seed-start ${{ matrix.seed }} --turns ${{ matrix.seed <= 5 && 360 || 200 }}
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: phase7-seed-${{ matrix.seed }}
+          path: longrun-report
+          retention-days: 30
+  phase7-check:
+    needs: phase7
+    if: always()
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      - run: npm ci
+      - uses: actions/download-artifact@v7
+        with:
+          pattern: phase7-seed-*
+          path: phase7-reports
+      - run: npm run phase7-check -- phase7-reports

@@ -24,6 +24,20 @@ const turns = Number(arg('turns', 200));
 const seedStart = Number(arg('seed-start', 1));
 const outDir = arg('out', 'longrun-report');
 const scenarioId = arg('scenario', 'regional_slice');
+const pacing = Number(arg('pacing', 2)) as 1 | 2;
+/** Brief §10 Phase 7: gunpowder counts as reaching the Mediterranean when a realm holding one of these has it. */
+const MEDITERRANEAN = [
+  'constantinople',
+  'alexandria',
+  'venice',
+  'palermo',
+  'tunis',
+  'barcelona',
+  'rome',
+  'thessaloniki',
+  'cairo',
+  'naples',
+];
 
 const { world, data } = loadWorld(scenarioId);
 const scenario = data.scenarios.find((s) => s.id === scenarioId)!;
@@ -56,6 +70,13 @@ interface SeedResult {
   maxAvgBudgetRealm: string;
   /** Process memory (resident set) at the end of the run, MB (brief §10 Phase 6b: under 1.5 GB). */
   memoryMb: number;
+  /** Year a Mediterranean realm first held gunpowder (null: not by the end). */
+  gunpowderMedYear: number | null;
+  /** Largest share of all settlements any realm held at the end, percent. */
+  maxSharePct: number;
+  maxShareRealm: string;
+  /** Share of the starting playable realms alive at turn 100, percent (null if the run is shorter). */
+  playableAliveAt100Pct: number | null;
   agentsRecruited: number;
   agentActions: number;
   agentSuccesses: number;
@@ -102,7 +123,7 @@ for (let seed = seedStart; seed < seedStart + seeds; seed++) {
   let s = newGame(world, {
     scenarioId: scenario.id,
     seed,
-    pacing: 2,
+    pacing,
     startYear: 1000,
     winterSeverityBp: winter,
     players: [{ id: 'p1', factionId: null }],
@@ -129,6 +150,10 @@ for (let seed = seedStart; seed < seedStart + seeds; seed++) {
     maxAvgBudgetPct: 0,
     maxAvgBudgetRealm: '',
     memoryMb: 0,
+    gunpowderMedYear: null,
+    maxSharePct: 0,
+    maxShareRealm: '',
+    playableAliveAt100Pct: null,
     agentsRecruited: 0,
     agentActions: 0,
     agentSuccesses: 0,
@@ -159,6 +184,19 @@ for (let seed = seedStart; seed < seedStart + seeds; seed++) {
       diplomacy,
     );
     r.worstTurnMs = Math.max(r.worstTurnMs, performance.now() - t0);
+    if (r.gunpowderMedYear === null) {
+      const st = res.state;
+      const hit = MEDITERRANEAN.some((sid) => {
+        const o = st.settlements[sid]?.owner;
+        return !!o && (st.factions[o]?.techs ?? []).includes('gunpowder_bombs');
+      });
+      if (hit) r.gunpowderMedYear = st.meta.startYear + Math.floor(st.meta.turn / st.meta.pacing);
+    }
+    if (t + 1 === 100) {
+      const playable = scenario.playableFactions;
+      const alive = playable.filter((f) => !!res.state.factions[f]).length;
+      r.playableAliveAt100Pct = Math.round((alive * 100) / playable.length);
+    }
     for (const f of sortedIds(res.aiWork)) {
       workSum[f] = (workSum[f] ?? 0) + res.aiWork[f]!;
       workTurns[f] = (workTurns[f] ?? 0) + 1;
@@ -199,6 +237,21 @@ for (let seed = seedStart; seed < seedStart + seeds; seed++) {
   r.alliances = Object.values(s.relations).filter((x) => x.stance === 'alliance').length;
   r.fleetsAtEnd = Object.keys(s.fleets).length;
   r.memoryMb = Math.round(process.memoryUsage().rss / 1048576);
+  {
+    const total = sortedIds(s.settlements).filter((id) => !s.settlements[id]!.dormant).length;
+    const count: Record<string, number> = {};
+    for (const id of sortedIds(s.settlements)) {
+      const o = s.settlements[id]!.owner;
+      if (o !== 'independent') count[o] = (count[o] ?? 0) + 1;
+    }
+    for (const f of sortedIds(count)) {
+      const pct = Math.round((count[f]! * 100) / Math.max(1, total));
+      if (pct > r.maxSharePct) {
+        r.maxSharePct = pct;
+        r.maxShareRealm = f;
+      }
+    }
+  }
   for (const f of sortedIds(workSum)) {
     const pct = Math.round((workSum[f]! * 100) / (workTurns[f]! * calibrated));
     if (pct > r.maxAvgBudgetPct) {
@@ -210,7 +263,7 @@ for (let seed = seedStart; seed < seedStart + seeds; seed++) {
   r.worstTurnMs = Math.round(r.worstTurnMs);
   results.push(r);
   console.log(
-    `seed ${seed}: ${turns} turns, worst turn ${r.worstTurnMs} ms, wars ${r.wars}, battles ${r.battles}, captures ${r.captures} (first turn ${r.firstCaptureTurn ?? '—'}), riots ${r.riots}, revolts ${r.revolts}, invariant failures ${r.invariantFailures.length}; successions ${r.successions}, dynasties ended ${r.dynastiesEnded.join(' ') || 'none'}, realms conquered ${r.realmsConquered.join(' ') || 'none'}, living characters ${r.livingCharacters}, agents recruited ${r.agentsRecruited}, agent actions ${r.agentActions} (${r.agentSuccesses} succeeded), deals ${r.deals}, sanctioned wars ${r.sanctionedWars}, realm events ${r.stories}, sea battles ${r.seaBattles}, blockades ${r.blockades}, fleets at end ${r.fleetsAtEnd}, AI budget (highest realm average) ${r.maxAvgBudgetPct}% (${r.maxAvgBudgetRealm}), memory ${r.memoryMb} MB, alliances at end ${r.alliances}`,
+    `seed ${seed}: ${turns} turns, worst turn ${r.worstTurnMs} ms, wars ${r.wars}, battles ${r.battles}, captures ${r.captures} (first turn ${r.firstCaptureTurn ?? '—'}), riots ${r.riots}, revolts ${r.revolts}, invariant failures ${r.invariantFailures.length}; successions ${r.successions}, dynasties ended ${r.dynastiesEnded.join(' ') || 'none'}, realms conquered ${r.realmsConquered.join(' ') || 'none'}, living characters ${r.livingCharacters}, agents recruited ${r.agentsRecruited}, agent actions ${r.agentActions} (${r.agentSuccesses} succeeded), deals ${r.deals}, sanctioned wars ${r.sanctionedWars}, realm events ${r.stories}, sea battles ${r.seaBattles}, blockades ${r.blockades}, fleets at end ${r.fleetsAtEnd}, AI budget (highest realm average) ${r.maxAvgBudgetPct}% (${r.maxAvgBudgetRealm}), memory ${r.memoryMb} MB, gunpowder in the Mediterranean ${r.gunpowderMedYear ?? 'not yet'}, largest realm ${r.maxSharePct}% (${r.maxShareRealm}), playable alive at turn 100 ${r.playableAliveAt100Pct ?? '—'}%, alliances at end ${r.alliances}`,
   );
 }
 
