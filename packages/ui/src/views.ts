@@ -130,6 +130,10 @@ export interface SettlementEconomyView {
     levelName: string;
     category?: string;
     effects?: { kind: string; value: number }[];
+    /** Coin returned if the top level is torn down (Phase 8). */
+    demolishRefund?: number;
+    /** Why it cannot be torn down, or null. */
+    demolishBlocked?: string | null;
   }[];
   buildQueue: {
     chain: string;

@@ -31,6 +31,46 @@ describe('commands', () => {
     expect(c.factions['alpha']!.treasury).toBe(5000 - 300);
   });
 
+  it('tears down the top level of a building for a fifth of its cost (owner request, Phase 8)', () => {
+    const s = testGame(world);
+    const marketCost = world.buildings['markets']!.levels[0]!.cost;
+    const r = applyCommands(world, s, [
+      { type: 'DemolishBuilding', factionId: 'alpha', settlementId: 'aa', chain: 'markets' },
+    ]);
+    expect(r.events.map((e) => e.type)).not.toContain('CommandRejected');
+    expect(r.state.settlements['aa']!.buildings['markets']).toBeUndefined();
+    expect(r.state.factions['alpha']!.treasury).toBe(5000 + Math.trunc(marketCost / 5));
+    // The seat of government, unbuilt chains, other realms' cities and queued upgrades are refused.
+    const refused = applyCommands(world, s, [
+      {
+        type: 'DemolishBuilding',
+        factionId: 'alpha',
+        settlementId: 'aa',
+        chain: 'core_government',
+      },
+      { type: 'DemolishBuilding', factionId: 'alpha', settlementId: 'aa', chain: 'farms' },
+      {
+        type: 'DemolishBuilding',
+        factionId: 'alpha',
+        settlementId: 'dd',
+        chain: 'core_government',
+      },
+      { type: 'QueueBuilding', factionId: 'alpha', settlementId: 'aa', chain: 'ports' },
+      { type: 'DemolishBuilding', factionId: 'alpha', settlementId: 'aa', chain: 'ports' },
+    ]);
+    expect(
+      refused.events
+        .filter((e) => e.type === 'CommandRejected')
+        .map((e) => e.type === 'CommandRejected' && e.reason),
+    ).toEqual([
+      'the seat of government cannot be torn down',
+      'not built here',
+      'alpha does not hold dd',
+      'cancel its queued upgrade first',
+    ]);
+    expect(refused.state.settlements['aa']!.buildings['ports']).toBe(1);
+  });
+
   it('rejects commands for settlements the faction does not hold, unaffordable items and unknown players', () => {
     const s = testGame(world);
     const r = applyCommands(world, s, [

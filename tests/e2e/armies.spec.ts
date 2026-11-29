@@ -142,3 +142,35 @@ test('a besieged city shows a siege ring on the map (owner request, Phase 7)', a
   await page.screenshot({ path: 'test-results/siege-ring.png' });
   expect(errors).toEqual([]);
 });
+
+/** Owner request (Phase 8): a building can be torn down from the city panel, after a confirmation. */
+test('a building can be torn down for some salvage', async ({ page }) => {
+  const errors: string[] = [];
+  page.on('pageerror', (e) => errors.push(e.message));
+  await start(page, 42);
+  const cp = await settlementPos(page, 'constantinople');
+  await page.mouse.click(cp!.x, cp!.y);
+  const panel = page.getByTestId('settlement-panel');
+  await expect(panel).toBeVisible();
+  const coin = async () =>
+    Number(
+      ((await page.getByTestId('faction').textContent()) ?? '')
+        .match(/([\d,]+) coin/)![1]!
+        .replace(/,/g, ''),
+    );
+  const before = await coin();
+  const tile = panel
+    .locator('[data-testid^="built-"]:not([data-testid="built-core_government"])')
+    .first();
+  const id = (await tile.getAttribute('data-testid'))!;
+  await tile.click();
+  await expect(page.getByTestId('demolish-confirm')).toContainText('salvage returns');
+  await page.mouse.move(5, 500);
+  await page.screenshot({ path: 'test-results/demolish.png' });
+  await page.getByTestId('demolish-no').click();
+  await expect(page.getByTestId('demolish-confirm')).toHaveCount(0);
+  await panel.getByTestId(id).click();
+  await page.getByTestId('demolish-yes').click();
+  await expect.poll(coin).toBeGreaterThan(before);
+  expect(errors).toEqual([]);
+});

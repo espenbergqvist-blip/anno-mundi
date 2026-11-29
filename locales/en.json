@@ -1123,5 +1123,11 @@
   "tutorial.finishedTitle": "Tutorial complete",
   "tutorial.finished": "You know the basics. Keep playing this game, or start a new one with any realm. Press H for every key, and E for the encyclopedia.",
   "tutorial.close": "Close",
-  "top.exportHint": "Export the game to a file"
+  "top.exportHint": "Export the game to a file",
+  "city.clickDemolish": "click to tear down",
+  "city.demolishBlocked": "cannot be torn down: {reason}",
+  "city.demolishAsk": "Tear down {name}? It is gone for good; salvage returns {refund} coin.",
+  "city.demolishAskLevel": "Tear down {name}? The building drops one level; salvage returns {refund} coin.",
+  "city.demolishYes": "Tear down",
+  "city.demolishNo": "Keep"
 }
