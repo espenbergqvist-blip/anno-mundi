@@ -420,7 +420,7 @@
   {
     "id": "gaelic_welsh_bowmen",
     "name": "Welsh Bowmen",
-    "culture": "gaelic",
+    "culture": "brythonic",
     "men": 140,
     "attack": 5,
     "defence": 4,
@@ -437,7 +437,7 @@
     "provenance": {
       "status": "estimated",
       "sourceIds": [],
-      "note": "Unit type and role: model knowledge — needs verification. Stats, cost and upkeep are invented for game balance."
+      "note": "Unit type and role: model knowledge — needs verification. Stats, cost and upkeep are invented for game balance.; moved to the Brythonic culture in the Phase 9 follow-ups (it is a Welsh unit)"
     }
   },
   {
@@ -834,6 +834,30 @@
       "status": "estimated",
       "sourceIds": [],
       "note": "Unit type and role: model knowledge — needs verification. Stats, cost and upkeep are invented for game balance."
+    }
+  },
+  {
+    "id": "gaelic_hobelars",
+    "name": "Hobelars",
+    "culture": "gaelic",
+    "men": 60,
+    "attack": 6,
+    "defence": 5,
+    "armour": 4,
+    "morale": 8,
+    "missile": 0,
+    "charge": 5,
+    "upkeep": 140,
+    "cost": 520,
+    "turns": 1,
+    "tags": ["cavalry", "light"],
+    "recruitFrom": ["stables", 1],
+    "fromYear": 1250,
+    "description": "Lightly armoured Irish horsemen on small hobby horses, used for scouting, raiding and holding difficult country; later copied by English and Scottish armies.",
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "Unit type: model knowledge — needs verification; [U] hobelars are recorded from the later 13th century. Stats, cost and upkeep are invented for game balance."
     }
   }
 ]

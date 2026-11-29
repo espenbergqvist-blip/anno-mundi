@@ -468,3 +468,25 @@ Two settlements must be at least two map tiles apart. These places were dropped 
 - **Southern Bantu:** male names follow later royal lists; female names are long-established Shona and Sotho–Tswana names.
 - **Thinly recorded names:** some women's names for the Turkic steppe, Nubian, Mande, Ethiopian, Korean, Maya, Taíno and Nahuatl cultures follow recorded patterns rather than recorded people.
 - **Legendary figures:** some names (Saṃyogitā, Miaoshan, Chamadevi, Nāfanua, Hina, Itiba, the queens of Daura) come from tradition.
+
+### Phase 9 follow-ups (owner request): six more regional cultures
+Six peoples who borrowed a neighbour's culture now have their own. The list "Cultures: nearest fits" above is superseded for them.
+
+| Culture | Group | Settlements | Realms |
+|---|---|---|---|
+| Finnic | Slavic-Carpathian | 12 Finnic, Volga-Finnic and Permian places | — |
+| Baltic | Slavic-Carpathian | 5 Prussian, Curonian, Lithuanian and Latgalian places | — |
+| Brythonic | Norse-Gaelic | 8 Welsh, Cumbric and Breton places | Gwynedd, Deheubarth, Strathclyde |
+| Kurdish | Persianate-Turkic | 14 places | Marwanids, Shaddadids, Hasanwayhids, Rawwadids |
+| Songhai | Sahelian | Gao, Kukiya, Bura | Gao |
+| Yoruba | Sahelian | Ife, Owo, Ijebu, Ọ̀yọ́-Ilé | Ife |
+
+These choices are marked `[U]`:
+- **Kurdish follows the ruling dynasty**, not the townspeople, in Amid, Mayyafariqin, Ganja, Nakhchivan, Barda and Baylaqan. Their populations were mostly Arab, Armenian, Syriac or Persian.
+- **The Rawwadid realm is Kurdish; its towns stay Persian.**
+- **Unchanged:**
+  - Rostov and Beloozero stay East Slavic (Rus towns among the Merya and Veps).
+  - Rennes and Nantes stay Frankish.
+  - The Ob-Ugric places stay Turkic Steppe.
+  - No Sámi names are included.
+- **Units moved:** the Welsh bowmen moved from Gaelic to Brythonic, and the Sorko river warriors from Central Sudanic to Songhai. Gaelic gained Hobelars, from 1250.

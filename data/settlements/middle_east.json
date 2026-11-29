@@ -1529,7 +1529,7 @@
     "historicalPopulationEstimate": null,
     "owner1000": "marwanids",
     "localPolityName": null,
-    "culture": "persian",
+    "culture": "kurdish",
     "religionShares": {
       "sunni_islam": 5500,
       "miaphysite": 3000,
@@ -1586,6 +1586,11 @@
         "status": "invented",
         "sourceIds": [],
         "note": "game scale: tier follows gamePopulation (balance.json settlement.cityTierMinPop)"
+      },
+      "culture": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification; [U] regional culture: mixed Kurdish, Arab, Armenian and Syriac town; Marwanid capital"
       }
     }
   },
@@ -1614,7 +1619,7 @@
     "historicalPopulationEstimate": null,
     "owner1000": "marwanids",
     "localPolityName": null,
-    "culture": "persian",
+    "culture": "kurdish",
     "religionShares": {
       "sunni_islam": 5000,
       "miaphysite": 3500,
@@ -1671,6 +1676,11 @@
         "status": "invented",
         "sourceIds": [],
         "note": "game scale: tier follows gamePopulation (balance.json settlement.cityTierMinPop)"
+      },
+      "culture": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification; [U] regional culture: mostly Arab, Armenian and Syriac townspeople under the Kurdish Marwanids; kurdish follows the dynasty"
       }
     }
   },
@@ -1778,7 +1788,7 @@
     "historicalPopulationEstimate": null,
     "owner1000": "shaddadids",
     "localPolityName": null,
-    "culture": "persian",
+    "culture": "kurdish",
     "religionShares": {
       "sunni_islam": 7000,
       "miaphysite": 3000
@@ -1833,6 +1843,11 @@
         "status": "invented",
         "sourceIds": [],
         "note": "game scale: tier follows gamePopulation (balance.json settlement.cityTierMinPop)"
+      },
+      "culture": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification; [U] regional culture: Persian- and Armenian-speaking townspeople under the Kurdish Shaddadids; kurdish follows the dynasty"
       }
     }
   },
@@ -4508,7 +4523,7 @@
     "historicalPopulationEstimate": null,
     "owner1000": "shaddadids",
     "localPolityName": null,
-    "culture": "persian",
+    "culture": "kurdish",
     "religionShares": {
       "sunni_islam": 6000,
       "miaphysite": 4000
@@ -4563,6 +4578,11 @@
         "status": "invented",
         "sourceIds": [],
         "note": "game scale: tier follows gamePopulation (balance.json settlement.cityTierMinPop)"
+      },
+      "culture": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification; [U] regional culture: mixed Armenian and Persian population under the Kurdish Shaddadids; kurdish follows the dynasty"
       }
     }
   },
@@ -4591,7 +4611,7 @@
     "historicalPopulationEstimate": null,
     "owner1000": "shaddadids",
     "localPolityName": null,
-    "culture": "persian",
+    "culture": "kurdish",
     "religionShares": {
       "sunni_islam": 6000,
       "miaphysite": 4000
@@ -4647,6 +4667,11 @@
         "status": "invented",
         "sourceIds": [],
         "note": "game scale: tier follows gamePopulation (balance.json settlement.cityTierMinPop)"
+      },
+      "culture": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification; [U] regional culture: Caucasian Albanian, Armenian and Persian population under the Kurdish Shaddadids; kurdish follows the dynasty"
       }
     }
   },
@@ -4675,7 +4700,7 @@
     "historicalPopulationEstimate": null,
     "owner1000": "shaddadids",
     "localPolityName": null,
-    "culture": "persian",
+    "culture": "kurdish",
     "religionShares": {
       "sunni_islam": 6000,
       "miaphysite": 4000
@@ -4729,6 +4754,11 @@
         "status": "invented",
         "sourceIds": [],
         "note": "game scale: tier follows gamePopulation (balance.json settlement.cityTierMinPop)"
+      },
+      "culture": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification; [U] regional culture: mixed population under the Kurdish Shaddadids; kurdish follows the dynasty"
       }
     }
   },
@@ -6398,7 +6428,7 @@
     "historicalPopulationEstimate": null,
     "owner1000": "marwanids",
     "localPolityName": null,
-    "culture": "persian",
+    "culture": "kurdish",
     "religionShares": {
       "sunni_islam": 5500,
       "miaphysite": 2500,
@@ -6484,7 +6514,7 @@
     "historicalPopulationEstimate": null,
     "owner1000": "marwanids",
     "localPolityName": null,
-    "culture": "persian",
+    "culture": "kurdish",
     "religionShares": {
       "sunni_islam": 6000,
       "miaphysite": 4000
@@ -6569,7 +6599,7 @@
     "historicalPopulationEstimate": null,
     "owner1000": "marwanids",
     "localPolityName": null,
-    "culture": "persian",
+    "culture": "kurdish",
     "religionShares": {
       "sunni_islam": 6000,
       "miaphysite": 4000
@@ -6893,7 +6923,7 @@
     "historicalPopulationEstimate": null,
     "owner1000": "independent",
     "localPolityName": "Hadhbānī Kurdish amirs of Irbil",
-    "culture": "persian",
+    "culture": "kurdish",
     "religionShares": {
       "sunni_islam": 5500,
       "miaphysite": 2500,
@@ -6975,7 +7005,7 @@
     "historicalPopulationEstimate": null,
     "owner1000": "hasanwayhids",
     "localPolityName": null,
-    "culture": "persian",
+    "culture": "kurdish",
     "religionShares": {
       "sunni_islam": 7000,
       "shia_islam": 1500,
@@ -7055,7 +7085,7 @@
     "historicalPopulationEstimate": null,
     "owner1000": "independent",
     "localPolityName": "ʿAnnāzid amirs of Ḥulwān",
-    "culture": "persian",
+    "culture": "kurdish",
     "religionShares": {
       "sunni_islam": 7000,
       "shia_islam": 1500,
@@ -7134,7 +7164,7 @@
     "historicalPopulationEstimate": null,
     "owner1000": "hasanwayhids",
     "localPolityName": null,
-    "culture": "persian",
+    "culture": "kurdish",
     "religionShares": {
       "sunni_islam": 7000,
       "shia_islam": 1500,
@@ -7215,7 +7245,7 @@
     "historicalPopulationEstimate": null,
     "owner1000": "hasanwayhids",
     "localPolityName": null,
-    "culture": "persian",
+    "culture": "kurdish",
     "religionShares": {
       "sunni_islam": 7000,
       "shia_islam": 1500,

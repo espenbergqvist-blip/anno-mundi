@@ -763,5 +763,120 @@
       "sourceIds": [],
       "note": "Phase 9 regional culture; model knowledge — needs verification. [U] succession law, castle and school names are simplifications"
     }
+  },
+  {
+    "id": "finnic",
+    "name": "Finnic",
+    "successionLaw": "elective",
+    "comingOfAge": 15,
+    "castleName": "linna",
+    "learningBuildingName": "Rune-singers' house",
+    "hasHorses": true,
+    "hasCamels": false,
+    "hasElephants": false,
+    "deepWater": false,
+    "uniqueBuilding": "finnic_fur_market",
+    "group": "slavic_carpathian",
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "Followups regional culture (owner request); model knowledge — needs verification. [U] succession law, castle and school names are simplifications; covers Finns, Karelians, Estonians, Livonians, Sámi, Volga-Finnic (Mordvin, Mari) and Permian (Komi, Udmurt) peoples in one culture; [U] elective stands for choice of leaders by local assemblies and elders"
+    }
+  },
+  {
+    "id": "baltic",
+    "name": "Baltic",
+    "successionLaw": "seniority",
+    "comingOfAge": 15,
+    "castleName": "pilis",
+    "learningBuildingName": "Vaidilos' house",
+    "hasHorses": true,
+    "hasCamels": false,
+    "hasElephants": false,
+    "deepWater": false,
+    "uniqueBuilding": "baltic_amber_workshop",
+    "group": "slavic_carpathian",
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "Followups regional culture (owner request); model knowledge — needs verification. [U] succession law, castle and school names are simplifications; covers Prussians, Curonians, Semigallians, Latgalians, Yotvingians and Lithuanians; [U] the vaidilos (priests) are known from later sources"
+    }
+  },
+  {
+    "id": "brythonic",
+    "name": "Brythonic",
+    "successionLaw": "designation",
+    "comingOfAge": 14,
+    "castleName": "caer",
+    "learningBuildingName": "Clas school",
+    "hasHorses": true,
+    "hasCamels": false,
+    "hasElephants": false,
+    "deepWater": false,
+    "uniqueBuilding": "brythonic_llys",
+    "group": "norse_gaelic",
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "Followups regional culture (owner request); model knowledge — needs verification. [U] succession law, castle and school names are simplifications; covers the Welsh, the Cumbric speakers of Strathclyde and the Bretons; [U] designation stands for the edling, the heir named by the king; land was shared among sons; coming of age 14 follows the Welsh law texts"
+    }
+  },
+  {
+    "id": "kurdish",
+    "name": "Kurdish",
+    "successionLaw": "seniority",
+    "comingOfAge": 15,
+    "castleName": "qela",
+    "learningBuildingName": "Hujra",
+    "hasHorses": true,
+    "hasCamels": false,
+    "hasElephants": false,
+    "deepWater": false,
+    "uniqueBuilding": "kurdish_zozan_pastures",
+    "protectedMinorities": true,
+    "group": "persianate_turkic",
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "Followups regional culture (owner request); model knowledge — needs verification. [U] succession law, castle and school names are simplifications; Kurdish dynasties (Marwanids, Hasanwayhids, Shaddadids, ʿAnnazids) ruled mixed Kurdish, Arab, Armenian, Syriac and Persian populations; [U] seniority reflects frequent succession among brothers; [U] the hujra mosque school is best known from later centuries"
+    }
+  },
+  {
+    "id": "songhai",
+    "name": "Songhai",
+    "successionLaw": "seniority",
+    "comingOfAge": 15,
+    "castleName": "koyra",
+    "learningBuildingName": "Alfa school",
+    "hasHorses": true,
+    "hasCamels": true,
+    "hasElephants": false,
+    "deepWater": false,
+    "uniqueBuilding": "songhai_river_harbour",
+    "group": "sahelian",
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "Followups regional culture (owner request); model knowledge — needs verification. [U] succession law, castle and school names are simplifications; the Songhai of the middle Niger (Gao, Kukiya, Dendi); [U] koyra means town; used here for the fortified seat"
+    }
+  },
+  {
+    "id": "yoruba",
+    "name": "Yoruba",
+    "successionLaw": "elective",
+    "comingOfAge": 15,
+    "castleName": "odi",
+    "learningBuildingName": "Babaláwo's house",
+    "hasHorses": true,
+    "hasCamels": false,
+    "hasElephants": false,
+    "deepWater": false,
+    "uniqueBuilding": "yoruba_bead_workshop",
+    "group": "sahelian",
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "Followups regional culture (owner request); model knowledge — needs verification. [U] succession law, castle and school names are simplifications; Yoruba city-kingdoms (Ifẹ̀, Ọ̀yọ́, Ọ̀wọ̀, Ìjẹ̀bú); elective stands for kingmakers choosing among the royal houses; [U] horses were kept mainly in the savanna north (Ọ̀yọ́), few in the forest towns"
+    }
   }
 ]

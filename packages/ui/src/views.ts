@@ -328,6 +328,10 @@ export interface SummaryLineView {
   reportIndex?: number;
   text: string;
   mine: boolean;
+  /** Realms the line concerns (for the "Elsewhere" filter). */
+  realms?: string[];
+  /** News that matters everywhere (world events): always shown under "Near me". */
+  global?: boolean;
 }
 
 // ---- Phase 4: characters and agents ----

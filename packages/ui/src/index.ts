@@ -19,6 +19,7 @@ export {
   ShortcutsOverlay,
   CreditsWindow,
   TutorialCard,
+  IdleSettlements,
   type TutorialView,
   type CreditRowView,
   DebugOverlay,

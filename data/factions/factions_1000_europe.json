@@ -175,7 +175,7 @@
       }
     ],
     "tier": "ai_major",
-    "culture": "gaelic",
+    "culture": "brythonic",
     "religion": "latin_christianity",
     "religionSubtype": null,
     "capital": "aberffraw",
@@ -189,7 +189,7 @@
     "provenance": {
       "status": "estimated",
       "sourceIds": [],
-      "note": "model knowledge — needs verification; Cynan ap Hywel ruled c. 999–1003 [U]; Welsh (Brittonic) placed in the Gaelic regional culture"
+      "note": "model knowledge — needs verification; Cynan ap Hywel ruled c. 999–1003 [U]; Welsh (Brittonic) culture"
     }
   },
   {
@@ -203,7 +203,7 @@
       }
     ],
     "tier": "ai_major",
-    "culture": "gaelic",
+    "culture": "brythonic",
     "religion": "latin_christianity",
     "religionSubtype": null,
     "capital": "dinefwr",
@@ -217,7 +217,7 @@
     "provenance": {
       "status": "estimated",
       "sourceIds": [],
-      "note": "model knowledge — needs verification; after Maredudd ab Owain (d. 999) the kingship was contested [U]; Welsh placed in the Gaelic regional culture"
+      "note": "model knowledge — needs verification; after Maredudd ab Owain (d. 999) the kingship was contested [U]; Welsh (Brittonic) culture"
     }
   },
   {
@@ -269,7 +269,7 @@
       }
     ],
     "tier": "ai_major",
-    "culture": "gaelic",
+    "culture": "brythonic",
     "religion": "latin_christianity",
     "religionSubtype": null,
     "capital": "govan",
