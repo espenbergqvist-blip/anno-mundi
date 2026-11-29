@@ -339,3 +339,74 @@ export function CreditsWindow({
     </div>
   );
 }
+
+export interface TutorialView {
+  turn: number;
+  total: number;
+  finished: boolean;
+  steps: { id: string; done: boolean }[];
+}
+
+/** The tutorial card (Phase 8): this turn's steps, ticked off as the player does them. */
+export function TutorialCard({
+  v,
+  onHide,
+  onFinish,
+}: {
+  v: TutorialView;
+  onHide: () => void;
+  onFinish: () => void;
+}) {
+  const allDone = v.steps.every((s) => s.done);
+  return (
+    <aside className={styles.tutorialCard} aria-label={t('tutorial.title')} data-testid="tutorial">
+      <h3>
+        {v.finished
+          ? t('tutorial.finishedTitle')
+          : t('tutorial.turnOf', { n: v.turn + 1, total: v.total })}
+      </h3>
+      {v.finished ? (
+        <p>{t('tutorial.finished')}</p>
+      ) : (
+        <>
+          <p>{t(`tutorial.intro.${v.turn}`)}</p>
+          <ul className={styles.tutorialSteps}>
+            {v.steps.map((s) => (
+              <li
+                key={s.id}
+                className={s.done ? styles.tutorialDone : ''}
+                data-testid={`tut-${s.id}`}
+              >
+                <span aria-hidden="true">{s.done ? '✓' : '○'}</span> {t(`tutorial.step.${s.id}`)}
+              </li>
+            ))}
+            <li className={allDone ? styles.tutorialNext : ''}>
+              <span aria-hidden="true">→</span> {t('tutorial.endTurn')}
+            </li>
+          </ul>
+        </>
+      )}
+      <div className={styles.dialogButtons}>
+        {v.finished ? (
+          <button
+            type="button"
+            className={styles.primary}
+            onClick={onFinish}
+            data-testid="tut-finish"
+          >
+            {t('tutorial.close')}
+          </button>
+        ) : (
+          <button
+            type="button"
+            className={styles.smallButton}
+            onClick={onHide}
+            data-testid="tut-hide"
+          >
+            {t('tutorial.hide')}
+          </button>
+        )}
+      </div>
+    </aside>
+  );
+}

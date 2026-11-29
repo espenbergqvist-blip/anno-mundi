@@ -26,6 +26,28 @@ export interface TopBarProps {
   goal?: GoalView | null | undefined;
 }
 
+/** Small line icons for the compact top-bar buttons (original drawings, 16×16). */
+const ICON: Record<string, string> = {
+  save: 'M3 2h8l2 2v10H3z M5 2v4h6V2 M5 10h6v4H5z',
+  load: 'M1 4h5l1 2h8v8H1z',
+  export: 'M8 2v8 M5 7l3 3 3-3 M2 12v2h12v-2',
+  settings:
+    'M8 5.5a2.5 2.5 0 1 0 0 5a2.5 2.5 0 1 0 0-5z M8 1v2 M8 13v2 M1 8h2 M13 8h2 M3 3l1.5 1.5 M11.5 11.5L13 13 M3 13l1.5-1.5 M11.5 4.5L13 3',
+};
+function Icon({ name }: { name: string }) {
+  return (
+    <svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true">
+      <path
+        d={ICON[name]}
+        fill="none"
+        stroke="currentColor"
+        strokeWidth="1.4"
+        strokeLinejoin="round"
+      />
+    </svg>
+  );
+}
+
 export function TopBar({
   game,
   faction,
@@ -165,24 +187,45 @@ export function TopBar({
       {onSettings && (
         <button
           type="button"
-          className={styles.button}
+          className={styles.iconButton}
           onClick={onSettings}
+          aria-label={t('top.settings')}
+          title={t('top.settings')}
           data-testid="settings-button"
         >
-          {t('top.settings')}
+          <Icon name="settings" />
         </button>
       )}
       <button type="button" className={styles.button} onClick={onNewGame}>
         {t('top.newGame')}
       </button>
-      <button type="button" className={styles.button} onClick={onSave}>
-        {t('top.save')}
+      <button
+        type="button"
+        className={styles.iconButton}
+        onClick={onSave}
+        aria-label={t('top.save')}
+        title={t('top.save')}
+      >
+        <Icon name="save" />
       </button>
-      <button type="button" className={styles.button} onClick={onLoad}>
-        {t('top.load')}
+      <button
+        type="button"
+        className={styles.iconButton}
+        onClick={onLoad}
+        aria-label={t('top.load')}
+        title={t('top.load')}
+      >
+        <Icon name="load" />
       </button>
-      <button type="button" className={styles.button} onClick={onExport} data-testid="export">
-        {t('top.export')}
+      <button
+        type="button"
+        className={styles.iconButton}
+        onClick={onExport}
+        aria-label={t('top.export')}
+        title={t('top.exportHint')}
+        data-testid="export"
+      >
+        <Icon name="export" />
       </button>
       <button
         type="button"

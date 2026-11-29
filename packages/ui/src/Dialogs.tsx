@@ -149,6 +149,8 @@ export interface NewGameDialogProps {
   defaultFaction: string;
   /** Settings (Phase 8): the pacing preselected. */
   defaultPacing?: 1 | 2;
+  /** Phase 8: starts the guided tutorial. */
+  onTutorial?: () => void;
   onStart: (
     seed: number,
     pacing: 1 | 2,
@@ -169,6 +171,7 @@ export function NewGameDialog({
   factions,
   defaultFaction,
   defaultPacing,
+  onTutorial,
   onStart,
   onCancel,
 }: NewGameDialogProps) {
@@ -203,6 +206,18 @@ export function NewGameDialog({
         }}
       >
         <p className={styles.note}>{t('newGame.note')}</p>
+        {onTutorial && (
+          <p>
+            <button
+              type="button"
+              className={styles.button}
+              onClick={onTutorial}
+              data-testid="start-tutorial"
+            >
+              {t('tutorial.start')}
+            </button>
+          </p>
+        )}
         {scenarios && scenarios.length > 1 && (
           <>
             <label htmlFor="scenario">{t('newGame.scenario')}</label>

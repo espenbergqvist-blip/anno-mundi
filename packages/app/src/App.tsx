@@ -38,6 +38,7 @@ import {
   SettingsDialog,
   ShortcutsOverlay,
   CreditsWindow,
+  TutorialCard,
   Handover,
   NewGameDialog,
   SaveDialog,
@@ -71,6 +72,16 @@ import {
 } from '@anno/ui';
 import { deleteSave, getSave, listSaves, putSave } from './saves.ts';
 import { encyclopedia } from './encyclopedia.ts';
+import {
+  TUTORIAL_FACTION,
+  TUTORIAL_SCENARIO,
+  TUTORIAL_SEED,
+  TUTORIAL_START,
+  tutorialSignal,
+  tutorialView,
+  type TutorialSignal,
+  type TutorialState,
+} from './tutorial.ts';
 import { DATA_CREDITS, RUNTIME_CREDITS, TOOL_CREDITS } from './credits.ts';
 import { loadSettings, saveSettings, type Settings } from './settings.ts';
 import { setColourBlind } from './colors.ts';
@@ -306,6 +317,12 @@ export function App({ map, worker }: { map: MapInput; worker: Comlink.Remote<Wor
     setColourBlind(s.colourBlind);
     return s;
   });
+  // Tutorial (Phase 8): progress through the first 5 turns; display only.
+  const [tutorial, setTutorial] = useState<TutorialState | null>(null);
+  const turnRef = useRef(0);
+  const tutorialHit = useCallback((sig: TutorialSignal) => {
+    setTutorial((tu) => (tu ? tutorialSignal(tu, turnRef.current, sig) : tu));
+  }, []);
   const changeSettings = useCallback((next: Settings) => {
     saveSettings(next);
     setColourBlind(next.colourBlind);
@@ -539,6 +556,14 @@ export function App({ map, worker }: { map: MapInput; worker: Comlink.Remote<Wor
   // save that brought us here from the other scenario.
   useEffect(() => {
     const params = new URLSearchParams(window.location.search);
+    if (params.get('tutorial') !== null) {
+      history.replaceState(null, '', `?scenario=${scenario.id}`);
+      void startGame(TUTORIAL_SEED, 2, TUTORIAL_FACTION).then(() => {
+        setDialog(null);
+        setTutorial(TUTORIAL_START);
+      });
+      return;
+    }
     const resume = params.get('resume');
     if (resume !== null) {
       void (async () => {
@@ -663,16 +688,27 @@ export function App({ map, worker }: { map: MapInput; worker: Comlink.Remote<Wor
       const r = await worker.command(cmd);
       if (r.ok) {
         setGame(r.view);
+        tutorialHit({ kind: 'command', type: cmd.type });
         return r.events;
       }
       flash(r.reason);
       return null;
     },
-    [worker, flash],
+    [worker, flash, tutorialHit],
   );
 
   // ---- Armies (Phase 3) ----
   const me = game?.playerFactionId ?? null;
+
+  useEffect(() => {
+    turnRef.current = game?.turn ?? 0;
+  }, [game]);
+  useEffect(() => {
+    if (selected) tutorialHit({ kind: 'select' });
+  }, [selected, tutorialHit]);
+  useEffect(() => {
+    if (dialog) tutorialHit({ kind: 'dialog', id: dialog });
+  }, [dialog, tutorialHit]);
 
   // Settings (Phase 8): applied at once; the worker redraws markers in the chosen palette.
   useEffect(() => {
@@ -1574,6 +1610,13 @@ export function App({ map, worker }: { map: MapInput; worker: Comlink.Remote<Wor
       )}
       {debug && game && <DebugOverlay game={game} stats={stats} />}
       {dialog === 'tech' && techs && <TechWindow v={techs} onClose={() => setDialog(null)} />}
+      {tutorial && !tutorial.hidden && game && !handover && (
+        <TutorialCard
+          v={tutorialView(tutorial, game.turn)}
+          onHide={() => setTutorial({ ...tutorial, hidden: true })}
+          onFinish={() => setTutorial(null)}
+        />
+      )}
       {dialog === 'keys' && <ShortcutsOverlay onClose={() => setDialog(null)} />}
       {dialog === 'credits' && (
         <CreditsWindow
@@ -1620,8 +1663,19 @@ export function App({ map, worker }: { map: MapInput; worker: Comlink.Remote<Wor
           factions={playableFactions}
           defaultFaction={game?.playerFactionId ?? scenario.defaultFaction}
           defaultPacing={settings.pacing}
+          onTutorial={() => {
+            if (scenario.id !== TUTORIAL_SCENARIO) {
+              window.location.search = `scenario=${TUTORIAL_SCENARIO}&tutorial=1`;
+              return;
+            }
+            setDialog(null);
+            void startGame(TUTORIAL_SEED, 2, TUTORIAL_FACTION).then(() =>
+              setTutorial(TUTORIAL_START),
+            );
+          }}
           onStart={(seed, pacing, factionId, difficulty, campaign, others) => {
             setDialog(null);
+            setTutorial(null);
             void startGame(seed, pacing, factionId, difficulty, campaign, others);
           }}
           onCancel={() => setDialog(null)}

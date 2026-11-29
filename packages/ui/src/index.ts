@@ -18,6 +18,8 @@ export {
   Handover,
   ShortcutsOverlay,
   CreditsWindow,
+  TutorialCard,
+  type TutorialView,
   type CreditRowView,
   DebugOverlay,
   MinimapCanvas,
