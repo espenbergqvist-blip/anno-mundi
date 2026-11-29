@@ -33,6 +33,27 @@ describe('fog of war', () => {
     expect(v2[T(133, 190)]).toBe(0);
   });
 
+  it('a fleet lifts the fog around it at sea (owner request, Phase 8)', () => {
+    const s = testGame(world);
+    const far = T(130, 203);
+    expect(visibleTiles(world, s, 'alpha')[far]).toBe(0);
+    const sailed = {
+      ...s,
+      fleets: {
+        f: {
+          id: 'f',
+          owner: 'alpha',
+          tile: T(125, 203),
+          ships: [{ unit: 'lw_ship', men: 80 }],
+          movement: 0,
+          carrying: null,
+        },
+      },
+    };
+    expect(visibleTiles(world, sailed, 'alpha')[far]).toBe(1);
+    expect(visibleTiles(world, sailed, 'beta')[T(125, 190)]).toBe(0); // another realm's fleet
+  });
+
   it('sight wraps across the date line', () => {
     const s = testGame(world);
     const edge = {

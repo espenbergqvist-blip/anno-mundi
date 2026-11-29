@@ -324,8 +324,8 @@
     "why": "Each turn a cleric moves 0.2% per skill point of a settlement's people to its faith."
   },
   "fog.sightTiles": {
-    "value": [10, 8, 6, 12],
-    "why": "Sight radius in tiles of a settlement, an army, an agent and a spy (fog of war, owner decision for Phase 4). 10 tiles is about 2.5° — a few days' ride."
+    "value": [10, 8, 6, 12, 10],
+    "why": "Sight radius in tiles of a settlement, an army, an agent, a spy and a fleet (fog of war, owner decision for Phase 4; fleets added at the owner's request in Phase 8). 10 tiles is about 2.5° — a few days' ride; a fleet sees as far as a settlement because the sea is open and lookouts see far."
   },
   "diplomacy.acceptThreshold": {
     "value": 0,

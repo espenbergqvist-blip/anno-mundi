@@ -1,6 +1,6 @@
 /**
  * Fog of war (ARCHITECTURE §9, owner decision for Phase 4). What a faction
- * sees is computed on demand from its settlements, armies and agents (spies
+ * sees is computed on demand from its settlements, armies, fleets and agents (spies
  * see farther; an infiltrated settlement is revealed). Terrain is always
  * known. Players also remember the last owner they saw of every settlement
  * (`state.intel`), which is all the memory the fog needs.
@@ -12,10 +12,10 @@ import { sortedIds } from './util/sortedIds.ts';
 import { sharesMap } from './diplomacy/relations.ts';
 
 export interface FogRules {
-  /** Sight radius in tiles: [settlement, army, agent, spy]. */
+  /** Sight radius in tiles: [settlement, army, agent, spy, fleet]. */
   sight: readonly number[];
 }
-export const DEFAULT_FOG_RULES: FogRules = { sight: [10, 8, 6, 12] };
+export const DEFAULT_FOG_RULES: FogRules = { sight: [10, 8, 6, 12, 10] };
 
 export function fogRulesFrom(balance: Balance): FogRules {
   const e = balance['fog.sightTiles'];
@@ -28,7 +28,7 @@ export function visibleTiles(world: World, state: GameState, faction: string): U
   const map = world.map;
   if (!map) return new Uint8Array(0);
   const vis = new Uint8Array(map.cols * map.rows);
-  const [town = 10, army = 8, agentR = 6, spyR = 12] = world.fog.sight;
+  const [town = 10, army = 8, agentR = 6, spyR = 12, fleetR = 10] = world.fog.sight;
   const stamp = (tile: number, r: number) => {
     const c0 = tile % map.cols;
     const r0 = Math.floor(tile / map.cols);
@@ -55,6 +55,12 @@ export function visibleTiles(world: World, state: GameState, faction: string): U
   for (const id of sortedIds(state.armies)) {
     const a = state.armies[id]!;
     if (sees(a.owner)) stamp(a.tile, army);
+  }
+  // Fleets lift the fog at sea too (owner request, Phase 8).
+  const fleets = state.fleets ?? {};
+  for (const id of sortedIds(fleets)) {
+    const f = fleets[id]!;
+    if (sees(f.owner)) stamp(f.tile, fleetR);
   }
   for (const id of sortedIds(state.agents)) {
     const a = state.agents[id]!;
