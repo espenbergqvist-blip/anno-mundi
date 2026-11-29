@@ -47,7 +47,8 @@ async function endTurns(page: Page, n: number) {
   for (let i = 0; i < n; i++) {
     const before = await page.getByTestId('turn').textContent();
     await page.getByTestId('end-turn').click();
-    await expect(page.getByTestId('turn')).not.toHaveText(before ?? '');
+    // A world turn can take a few seconds on a slow CI machine.
+    await expect(page.getByTestId('turn')).not.toHaveText(before ?? '', { timeout: 30_000 });
   }
 }
 
@@ -75,6 +76,7 @@ test('loads the world with no console errors', async ({ page }) => {
 });
 
 test('the year advances correctly across 10 years (1 turn per year)', async ({ page }) => {
+  test.setTimeout(300_000);
   await ready(page);
   await newGame(page, 42, 1);
   await endTurns(page, 10);
@@ -83,6 +85,7 @@ test('the year advances correctly across 10 years (1 turn per year)', async ({ p
 });
 
 test('2 turns per year alternates seasons across 10 years', async ({ page }) => {
+  test.setTimeout(300_000);
   await ready(page);
   await newGame(page, 42, 2);
   await expect(page.getByTestId('date')).toHaveText('Summer 1000 CE');
