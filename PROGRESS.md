@@ -1,6 +1,8 @@
 # PROGRESS
 
 ## Current phase
+**Phase 6a — World data (full world).** Started 29 November 2026 (plan: `docs/PHASE6A_PLAN.md`).
+
 **Phase 5 — Diplomacy and religion.** Started 29 November 2026 (plan: `docs/PHASE5_PLAN.md`); built, tested and deployed on 29 November 2026, with owner requests (multi-turn march orders coloured by turn; one-page city panel; construction and training rows; hover cards naming every building and unit with its function). **Approved by the owner on 29 November 2026 and tagged `phase-5`.** Report: `docs/PHASE5_REPORT.md`.
 
 **Phase 4 — Characters and agents.** Started 28 November 2026 (plan: `docs/PHASE4_PLAN.md`); built, tested and deployed on 28 November 2026; owner playtest changes (troop icons, royals in the field with guards, leader quality in battle) on 29 November 2026. **Approved by the owner on 29 November 2026 and tagged `phase-4`.** Report: `docs/PHASE4_REPORT.md`.
@@ -131,6 +133,7 @@
 | 2026-11-28 | Phase 4: fog of war added (owner) | Spies need hidden information; architecture §9 already planned it |
 | 2026-11-28 | Phase 4: family-tree window plus character cards (owner) | Owner chose the recommended view |
 | 2026-11-29 | Phase 5: marriages as diplomacy; Sanctioned War named neutrally with each faith's term in descriptions (owner) | Owner chose the recommended options |
+| 2026-11-29 | Phase 6a: full world by default; no closed cultural lands — Aboriginal and thinly peopled lands become small conquerable village settlements (owner; changes brief §4 and §10 Phase 6a) | Owner decision; respectful naming kept; truly empty land stays wilderness and Aotearoa/Rapa Nui uninhabited for historical accuracy |
 | 2026-11-29 | Save format 6 (relations, reputation, offers, Sanctioned Wars, standing, army plans) | Migration 5→6 plus fixture `save_v5.json` |
 | 2026-11-29 | Multi-turn march orders; one-page city panel (owner) | Owner requests during Phase 5; provenance kept as a hover to satisfy brief §10 Phase 1 |
 | 2026-11-29 | Royals take the field with a guard; leader Command adds 4% damage per point; troop icons (owner) | Phase 4 playtest request; any adult family member (women included) may lead, by the owner's wish |
