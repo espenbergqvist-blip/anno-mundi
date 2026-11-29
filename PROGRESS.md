@@ -1,6 +1,8 @@
 # PROGRESS
 
 ## Current phase
+**Phase 9 — A bigger world.** Started 29 November 2026 at the owner's request (plan: `docs/PHASE9_PLAN.md`); built, tested and deployed on 29 November 2026. Owner decisions: settlements by historical density, about 32 cultures (41 delivered), about 40 more realms, turn limit 20 s. **Waiting for the owner's playtest and "approved".** Report: `docs/PHASE9_REPORT.md`.
+
 **Phase 8 — Hot-seat and polish.** Started 29 November 2026 (plan: `docs/PHASE8_PLAN.md`); built, tested and deployed on 29 November 2026, with owner requests (fleets lift the fog; right-click a fleet to board; impossible buildings hidden; tear down buildings). **Approved by the owner on 29 November 2026 and tagged `phase-8`.** Report: `docs/PHASE8_REPORT.md`. Phase 8 is the last phase in the brief.
 
 **Phase 7 — History in motion.** Built, tested and deployed on 29 November 2026, with owner requests (difficulty; sieges and captures on the map; joint sieges). **Approved by the owner on 29 November 2026 and tagged `phase-7`.** Report: `docs/PHASE7_REPORT.md`.
@@ -52,8 +54,10 @@
 
 - **Phase 8:** hot-seat for 2–8 players with an opaque hand-over screen and save format 10; encyclopedia generated from data; 5-turn tutorial; settings (scroll speed, interface size, colour-blind-safe palette, default pacing) kept in the browser; keyboard shortcut list; credits and licences with full licence texts and a completeness test. Owner requests: fleet sight, right-click boarding, impossible buildings hidden, tear down buildings (20% salvage; not the seat of government).
 
+- **Phase 9:** 1,516 settlements (from 358) by historical density; 41 cultures (16 groups, 40 regional) with names, 120 traits, 40 unique buildings and 106 units; 51 new realms (127 hold land in 1000); save format 11; map and scenarios re-baked; label decluttering; sortedIds cache.
+
 ## Next
-1. All brief phases are done. Further work: small changes from the owner's playtest notes and `docs/IDEAS.md`, one at a time, each tested and deployed.
+1. Owner playtest of Phase 9 (`docs/PLAYTEST_PHASE_9.md`), then tag `phase-9`.
 
 ## Known issues
 - The three richest AI realms still pass 1 million coin by turn 200 (mid-sized realms are near balance); more spending sinks arrive with Phase 4 characters and Phase 5 payments.
