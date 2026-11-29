@@ -67,6 +67,11 @@ Date: 29 November 2026 · Status: **built and tested; deployed once merged; wait
   - **Queues:** queued buildings and units fill with green as they progress; click one to cancel it.
   - The Overview tab is gone. Its local names and sources moved into a small **ⓘ** hover in the title (see deviations).
 
+## Playtest changes (owner, 29 November 2026)
+
+- **Construction you can see:** buildings under construction (hammer mark) and units in training get their own green-edged rows, with the turns left and green progress.
+- **Hover cards:** hovering any building, unit or agent icon shows its name and what it does: the building's role and its level's effects in words, the unit's kind and role, the agent's job, plus cost and time.
+
 ## Brief §10 Phase 5 acceptance
 
 | Criterion | Result | Evidence |

@@ -2,7 +2,8 @@
  * Small original icons for buildings, agents and city size (owner request:
  * a one-page city panel built from icons). Simple line drawings, 16×16.
  */
-import type { ReactElement } from 'react';
+import { useState, type ReactElement, type ReactNode } from 'react';
+import type React from 'react';
 import styles from './ui.module.css';
 
 const S = {
@@ -208,6 +209,8 @@ export function Tile({
   title,
   onClick,
   testId,
+  info,
+  corner,
 }: {
   icon: ReactElement;
   badge?: string | number;
@@ -218,6 +221,10 @@ export function Tile({
   title: string;
   onClick?: (() => void) | undefined;
   testId?: string;
+  /** Shown in a card on hover or focus: what the thing is and does (owner request). */
+  info?: ReactNode;
+  /** A small mark in the top-left corner (e.g. a hammer for construction). */
+  corner?: string;
 }) {
   const cls = [
     styles.tile,
@@ -235,22 +242,61 @@ export function Tile({
       )}
       <span className={styles.tileIcon}>{icon}</span>
       {badge !== undefined && <span className={styles.tileBadge}>{badge}</span>}
+      {corner && <span className={styles.tileCorner}>{corner}</span>}
     </>
   );
+  // The card is placed on the screen (fixed), under the tile and kept inside the window, so the
+  // panel's scrolling never cuts it off.
+  const [at, setAt] = useState<{ left: number; top: number } | null>(null);
+  const show = (el: HTMLElement) => {
+    const r = el.getBoundingClientRect();
+    const width = 240;
+    const left = Math.max(
+      8,
+      Math.min(window.innerWidth - width - 8, r.left + r.width / 2 - width / 2),
+    );
+    const below = r.bottom + 4;
+    setAt({ left, top: below + 180 > window.innerHeight ? Math.max(8, r.top - 184) : below });
+  };
+  const hover = info
+    ? {
+        onMouseEnter: (ev: React.MouseEvent<HTMLElement>) => show(ev.currentTarget),
+        onMouseLeave: () => setAt(null),
+        onFocus: (ev: React.FocusEvent<HTMLElement>) => show(ev.currentTarget),
+        onBlur: () => setAt(null),
+      }
+    : {};
+  const card =
+    info && at ? (
+      <span className={styles.tileCard} role="tooltip" style={{ left: at.left, top: at.top }}>
+        {info}
+      </span>
+    ) : null;
   return onClick ? (
-    <button
-      type="button"
-      className={cls}
-      title={title}
-      aria-label={title}
-      onClick={onClick}
-      data-testid={testId}
-    >
-      {body}
-    </button>
+    <span className={styles.tileWrap} {...hover}>
+      <button
+        type="button"
+        className={cls}
+        title={info ? undefined : title}
+        aria-label={title}
+        onClick={onClick}
+        data-testid={testId}
+      >
+        {body}
+      </button>
+      {card}
+    </span>
   ) : (
-    <span className={cls} title={title} data-testid={testId}>
-      {body}
+    <span className={styles.tileWrap} tabIndex={0} {...hover}>
+      <span
+        className={cls}
+        title={info ? undefined : title}
+        aria-label={title}
+        data-testid={testId}
+      >
+        {body}
+      </span>
+      {card}
     </span>
   );
 }

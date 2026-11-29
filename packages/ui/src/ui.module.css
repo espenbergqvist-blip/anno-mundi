@@ -1145,3 +1145,57 @@
   font-weight: normal;
   min-width: 260px;
 }
+
+.tileWrap {
+  position: relative;
+  display: block;
+  outline: none;
+}
+.tileWrap > .tile {
+  width: 100%;
+}
+.tileCard {
+  display: block;
+  position: fixed;
+  z-index: 60;
+  width: 240px;
+  box-sizing: border-box;
+  padding: 7px 9px;
+  background: var(--parchment);
+  border: 1px solid var(--gold-dim);
+  border-radius: 6px;
+  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.35);
+  font-size: 12px;
+  line-height: 1.35;
+  text-align: left;
+  color: var(--ink);
+  pointer-events: none;
+}
+.tileCard b {
+  display: block;
+  font-size: 13px;
+}
+.tileCard ul {
+  margin: 3px 0 0;
+  padding-left: 15px;
+}
+.tileCorner {
+  position: absolute;
+  left: 1px;
+  top: 0;
+  font-size: 10px;
+  line-height: 1;
+}
+.buildRow {
+  border: 1px dashed #4a8f4a;
+  border-radius: 5px;
+  padding: 4px;
+  background: rgba(70, 160, 70, 0.08);
+  margin: 2px 0 6px;
+}
+.buildRow .gridTitle {
+  margin: 0 0 3px;
+  color: #2f6b3a;
+  opacity: 1;
+  font-weight: bold;
+}
