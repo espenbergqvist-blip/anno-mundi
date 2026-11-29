@@ -15,6 +15,7 @@ import {
   ReligionFileSchema,
   ResourceFileSchema,
   ScenarioSchema,
+  SourcesFileSchema,
   StoryEventFileSchema,
   StartingFleetFileSchema,
   TechnologyFileSchema,
@@ -47,6 +48,7 @@ import balanceJson from '../../../data/balance.json';
 import metaJson from '../../../data/map/tiles.meta.json';
 import regionsJson from '../../../data/map/regions.json';
 import resourcesJson from '../../../data/resources.json';
+import sourcesJson from '../../../data/sources.json';
 import regionalSliceJson from '../../../data/scenarios/regional_slice.json';
 import worldJson from '../../../data/scenarios/world_1000.json';
 import retinueJson from '../../../data/traits/retinue.json';
@@ -146,6 +148,8 @@ export const startingFleets = files(glob.fleets).flatMap((f) => StartingFleetFil
 /** Technologies (Phase 7). */
 export const technologies = files(glob.technologies).flatMap((f) => TechnologyFileSchema.parse(f));
 export const resources = ResourceFileSchema.parse(resourcesJson);
+/** Published sources the data cites (`sourceIds`); listed in the encyclopedia. */
+export const sources = SourcesFileSchema.parse(sourcesJson);
 /** The scenarios offered in the New game window (Phase 6a: the whole world is the default). */
 export const scenarios = [ScenarioSchema.parse(worldJson), ScenarioSchema.parse(regionalSliceJson)];
 export const DEFAULT_SCENARIO = 'world_1000';

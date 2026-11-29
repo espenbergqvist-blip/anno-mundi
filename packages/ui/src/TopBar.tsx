@@ -18,6 +18,8 @@ export interface TopBarProps {
   /** Phase 4: opens the family tree. */
   onFamily?: (() => void) | undefined;
   onTech?: (() => void) | undefined;
+  /** Phase 8: the encyclopedia (also in observer mode). */
+  onEncyclopedia?: (() => void) | undefined;
   /** Campaign goal and progress (Phase 7). */
   goal?: GoalView | null | undefined;
 }
@@ -36,6 +38,7 @@ export function TopBar({
   onDiplomacy,
   onFamily,
   onTech,
+  onEncyclopedia,
   goal,
 }: TopBarProps) {
   const net = faction ? faction.incomePerTurn - faction.expensesPerTurn : 0;
@@ -129,6 +132,17 @@ export function TopBar({
           data-testid="diplomacy-button"
         >
           {t('top.diplomacy')}
+        </button>
+      )}
+      {onEncyclopedia && (
+        <button
+          type="button"
+          className={styles.button}
+          onClick={onEncyclopedia}
+          title={t('top.encyclopediaHint')}
+          data-testid="encyclopedia-button"
+        >
+          {t('top.encyclopedia')}
         </button>
       )}
       <button type="button" className={styles.button} onClick={onNewGame}>

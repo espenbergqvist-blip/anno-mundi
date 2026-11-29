@@ -508,7 +508,7 @@ function progressOf(turnsLeft: number, total: number | undefined, active: boolea
 }
 
 /** Effect of a building level in plain words. */
-function effectText(kind: string, value: number): string {
+export function effectText(kind: string, value: number): string {
   const p = (bp: number) =>
     bp % 100 === 0 ? String(bp / 100) : (bp / 100).toFixed(2).replace(/0+$/, '');
   return t(`effect.${kind}`, { pct: p(value), n: value });

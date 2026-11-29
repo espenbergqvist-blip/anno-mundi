@@ -34,6 +34,7 @@ import {
   TechWindow,
   type TechView,
   EndScreen,
+  Encyclopedia,
   Handover,
   NewGameDialog,
   SaveDialog,
@@ -66,6 +67,7 @@ import {
   type SummaryLineView,
 } from '@anno/ui';
 import { deleteSave, getSave, listSaves, putSave } from './saves.ts';
+import { encyclopedia } from './encyclopedia.ts';
 import {
   buildingById,
   factionById,
@@ -95,7 +97,7 @@ import type {
 const AUTOSAVE = 'autosave';
 const INDEPENDENT_COLOR = '#9a9a9a';
 
-type Dialog = 'save' | 'load' | 'new' | 'diplomacy' | 'family' | 'tech' | null;
+type Dialog = 'save' | 'load' | 'new' | 'diplomacy' | 'family' | 'tech' | 'encyclopedia' | null;
 
 interface PendingBattle {
   order: BattleOrder;
@@ -1329,6 +1331,14 @@ export function App({ map, worker }: { map: MapInput; worker: Comlink.Remote<Wor
         me
       ) {
         void openTech();
+      } else if (
+        (e.key === 'e' || e.key === 'E') &&
+        !e.metaKey &&
+        !e.ctrlKey &&
+        !e.altKey &&
+        !typing
+      ) {
+        setDialog((d) => (d === 'encyclopedia' ? null : d === null ? 'encyclopedia' : d));
       } else if (e.key === 'Escape') {
         setSelected(null);
         setArmySel(null);
@@ -1390,6 +1400,7 @@ export function App({ map, worker }: { map: MapInput; worker: Comlink.Remote<Wor
           onDiplomacy={() => void openDiplomacy()}
           onFamily={() => void openFamily()}
           onTech={() => void openTech()}
+          onEncyclopedia={() => setDialog('encyclopedia')}
         />
       )}
       {selectedView && (
@@ -1508,6 +1519,9 @@ export function App({ map, worker }: { map: MapInput; worker: Comlink.Remote<Wor
       )}
       {debug && game && <DebugOverlay game={game} stats={stats} />}
       {dialog === 'tech' && techs && <TechWindow v={techs} onClose={() => setDialog(null)} />}
+      {dialog === 'encyclopedia' && (
+        <Encyclopedia sections={encyclopedia()} onClose={() => setDialog(null)} />
+      )}
       {dialog === 'save' && game && (
         <SaveDialog
           defaultName={`${game.year}${game.season ? '-' + game.season : ''}`}
