@@ -7,7 +7,7 @@ import { createHash } from 'node:crypto';
 import { writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { gzipSync } from 'fflate';
-import { encodeMap, MapMetaSchema } from '@anno/sim';
+import { encodeMap, MapMetaSchema, MAP_ROWS, tileIndex, WATER_TERRAINS, wrapCol } from '@anno/sim';
 import { loadBakedMap } from './lib/bakedMap.ts';
 import { DATA, bal, loadData } from './lib/loadData.ts';
 import {
@@ -28,6 +28,19 @@ export function runRegionBake(): void {
       if (!t) throw new Error(`${s.id} is not in the baked map; run npm run bake-map`);
       return { id: s.id, col: t.col, row: t.row, isPort: s.isPort, regionName: s.regionName };
     });
+  // Owner request (Phase 6b): every city next to water (sea or large lake) may build a port, as
+  // may historical river ports flagged in the data. They all get sea lanes.
+  const nextToWater = (col: number, row: number) => {
+    for (let dr = -1; dr <= 1; dr++)
+      for (let dc = -1; dc <= 1; dc++) {
+        const r = row + dr;
+        if (r < 0 || r >= MAP_ROWS) continue;
+        if (WATER_TERRAINS.has(layers.terrain[tileIndex(wrapCol(col + dc), r)]!)) return true;
+      }
+    return false;
+  };
+  for (const s of settlements) s.isPort = s.isPort || nextToWater(s.col, s.row);
+  const ports = settlements.filter((s) => s.isPort).map((s) => s.id);
   const specials: SpecialRegionInput[] = data.regionPolygons.features.map((f) => ({
     id: f.properties.id,
     name: f.properties.name,
@@ -80,6 +93,7 @@ export function runRegionBake(): void {
       },
       unclaimedLandTiles: result.unclaimedLand,
       regions,
+      ports,
       adjacency: result.adjacency,
       seaLanes: result.seaLanes,
     }) + '\n',

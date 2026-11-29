@@ -86,8 +86,12 @@ const files = (g: Glob) =>
 const byId = <T extends { id: string }>(list: T[]) =>
   list.sort((a, b) => (a.id < b.id ? -1 : a.id > b.id ? 1 : 0));
 
+/** Every city next to water may have a port (from the region bake; owner request, Phase 6b). */
+const portIds = new Set((regionsJson as unknown as { ports: string[] }).ports);
 export const settlements: Settlement[] = byId(
-  files(glob.settlements).flatMap((f) => SettlementFileSchema.parse(f)),
+  files(glob.settlements)
+    .flatMap((f) => SettlementFileSchema.parse(f))
+    .map((x) => (portIds.has(x.id) && !x.isPort ? { ...x, isPort: true } : x)),
 );
 export const factions: Faction[] = byId(
   files(glob.factions).flatMap((f) => FactionFileSchema.parse(f)),

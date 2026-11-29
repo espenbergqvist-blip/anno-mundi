@@ -248,7 +248,8 @@
     },
     "startingBuildings": [
       ["core_government", 2],
-      ["farms", 1]
+      ["farms", 1],
+      ["ports", 1]
     ],
     "resources": ["ivory"],
     "isPort": true,
@@ -322,7 +323,8 @@
     },
     "startingBuildings": [
       ["core_government", 2],
-      ["farms", 1]
+      ["farms", 1],
+      ["ports", 1]
     ],
     "resources": ["ivory"],
     "isPort": true,

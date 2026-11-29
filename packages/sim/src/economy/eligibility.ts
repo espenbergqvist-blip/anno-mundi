@@ -77,7 +77,11 @@ export function buildOptions(
   settlementId: string,
   pacing: number,
 ): BuildCheck[] {
-  return sortedIds(world.buildings).map((c) => checkBuild(world, st, settlementId, c, pacing));
+  // Owner request (Phase 6b): a city away from water never lists harbour buildings.
+  const port = world.settlements[settlementId]?.isPort ?? false;
+  return sortedIds(world.buildings)
+    .filter((c) => port || !world.buildings[c]!.coastal)
+    .map((c) => checkBuild(world, st, settlementId, c, pacing));
 }
 
 export type RecruitCheck = { ok: true; unit: Unit } | { ok: false; reason: string };

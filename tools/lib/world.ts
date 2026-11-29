@@ -32,6 +32,7 @@ export function loadWorld(scenarioId = 'regional_slice'): { world: World; data: 
   if (!scenario) throw new Error(`no scenario ${scenarioId}`);
   const regions = JSON.parse(readFileSync(join(DATA, 'map', 'regions.json'), 'utf8')) as {
     regions: { region: number; type: string; settlement: string | null }[];
+    ports: string[];
     adjacency: [string, string][];
     seaLanes: [string, string, number][];
   };
@@ -66,7 +67,10 @@ export function loadWorld(scenarioId = 'regional_slice'): { world: World; data: 
   for (const [id, t] of Object.entries(meta.settlements)) settlementTiles[id] = [t.col, t.row];
   const world = buildWorld({
     rules: economyRulesFrom(data.balance),
-    settlements: data.settlements,
+    // Every city next to water may have a port (region bake; owner request, Phase 6b).
+    settlements: data.settlements.map((x) =>
+      regions.ports.includes(x.id) && !x.isPort ? { ...x, isPort: true } : x,
+    ),
     buildings: data.buildings,
     units: data.units,
     resources: data.resources,

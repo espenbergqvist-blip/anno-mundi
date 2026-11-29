@@ -1978,7 +1978,8 @@
     },
     "startingBuildings": [
       ["core_government", 1],
-      ["farms", 1]
+      ["farms", 1],
+      ["ports", 1]
     ],
     "resources": ["fish", "furs"],
     "isPort": true,
@@ -2052,7 +2053,8 @@
     },
     "startingBuildings": [
       ["core_government", 1],
-      ["farms", 1]
+      ["farms", 1],
+      ["ports", 1]
     ],
     "resources": ["fish", "furs"],
     "isPort": true,
@@ -2126,7 +2128,8 @@
     },
     "startingBuildings": [
       ["core_government", 1],
-      ["farms", 1]
+      ["farms", 1],
+      ["ports", 1]
     ],
     "resources": ["furs", "fish"],
     "isPort": true,

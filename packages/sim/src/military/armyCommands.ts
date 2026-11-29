@@ -150,6 +150,8 @@ export function validateArmyCommand(
       if (!from || state.settlements[from]!.owner !== cmd.factionId)
         return 'the army must be in one of your ports';
       if (!world.settlements[from]?.isPort) return 'that settlement has no port';
+      if ((state.settlements[from]!.buildings['ports'] ?? 0) < 1)
+        return 'build a harbour here first: armies sail from a port';
       if (army.movement < movementOf(world, army.units))
         return 'sailing takes the whole turn: the army has already moved';
       const lane = (world.seaLanes[from] ?? []).find((l) => l.to === cmd.toSettlement);

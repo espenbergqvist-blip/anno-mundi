@@ -415,6 +415,20 @@ describe('ocean navigation (brief §5.8)', () => {
     expect(ok.state.armies['fleet']!.tile).not.toBe(T(100));
   });
 
+  it('armies sail only from a city with a built harbour', () => {
+    const seafaring = deepWorld(true);
+    const s = fleet(testGame(seafaring));
+    const noHarbour = {
+      ...s,
+      settlements: {
+        ...s.settlements,
+        aa: { ...s.settlements['aa']!, buildings: { ...s.settlements['aa']!.buildings, ports: 0 } },
+      },
+    };
+    const r = applyCommands(seafaring, noHarbour, [sail]);
+    expect(JSON.stringify(r.events[0])).toContain('harbour');
+  });
+
   it('sea trade over a deep lane needs a deep-water culture on one side', () => {
     const base = deepWorld(false);
     const links = (w: typeof base) => ({

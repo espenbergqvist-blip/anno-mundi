@@ -92,3 +92,16 @@ describe('recruitment eligibility', () => {
     ]);
   });
 });
+
+describe('harbours (owner request, Phase 6b)', () => {
+  const world = testWorld();
+  const s = testGame(world);
+  it('a city away from water never lists harbour buildings; a port city does', () => {
+    const inland = Object.keys(world.settlements).find((id) => !world.settlements[id]!.isPort)!;
+    const port = Object.keys(world.settlements).find((id) => world.settlements[id]!.isPort)!;
+    const chains = (id: string) =>
+      buildOptions(world, s.settlements[id]!, id, 2).map((c) => c.chain);
+    expect(chains(inland)).not.toContain('ports');
+    expect(chains(port)).toContain('ports');
+  });
+});
