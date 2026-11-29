@@ -270,3 +270,65 @@ describe('sieges and capture', () => {
     });
   });
 });
+
+describe('joint sieges (owner request, Phase 7)', () => {
+  function twoArmies(): GameState {
+    const s = setup([
+      { id: 'first', tile: T(129), units: heavy(4) },
+      { id: 'second', tile: T(129, SETTLEMENT_ROW + 1), units: heavy(4) },
+    ]);
+    const dd = s.settlements['dd']!;
+    return {
+      ...s,
+      settlements: { ...s.settlements, dd: { ...dd, buildings: { ...dd.buildings, walls: 3 } } },
+    };
+  }
+  const besiege = (armyId: string): Command => ({
+    type: 'AttackSettlement',
+    factionId: 'alpha',
+    armyId,
+    settlementId: 'dd',
+    stance: 'balanced',
+    assault: false,
+    onCapture: 'occupy',
+  });
+
+  it('a second army joins a siege under way', () => {
+    const s = applyCommands(world, twoArmies(), [besiege('first'), besiege('second')]);
+    expect(s.events.find((e) => e.type === 'CommandRejected')).toBeUndefined();
+    expect(s.state.settlements['dd']!.siege).toMatchObject({ armyId: 'first', joined: ['second'] });
+    expect(s.events).toContainEqual({
+      type: 'SiegeJoined',
+      settlementId: 'dd',
+      by: 'alpha',
+      armyId: 'second',
+    });
+  });
+
+  it('storming the walls brings every besieging army into the battle', async () => {
+    const { battleInputs } = await import('./combat.ts');
+    const joined = applyCommands(world, twoArmies(), [besiege('first'), besiege('second')]).state;
+    const storm = {
+      type: 'AttackSettlement' as const,
+      factionId: 'alpha',
+      armyId: 'first',
+      settlementId: 'dd',
+      stance: 'balanced' as const,
+      assault: true,
+      onCapture: 'occupy' as const,
+    };
+    const together = battleInputs(world, world.siege, joined, storm)!;
+    const alone = battleInputs(world, world.siege, twoArmies(), storm)!;
+    expect(together.attacker.units.length).toBe(8);
+    expect(alone.attacker.units.length).toBe(4);
+  });
+
+  it('if the leading army leaves, the joined army keeps the siege going', () => {
+    let s = applyCommands(world, twoArmies(), [besiege('first'), besiege('second')]).state;
+    const armies = { ...s.armies };
+    delete armies['first'];
+    s = { ...s, armies };
+    const r = processTurn(world, s, [{ type: 'EndTurn', playerId: 'p1' }], s.rng);
+    expect(r.state.settlements['dd']!.siege?.armyId).toBe('second');
+  });
+});

@@ -180,6 +180,16 @@ export function militaryLines(
           }),
         });
         break;
+      case 'SiegeJoined':
+        lines.push({
+          kind: 'siege',
+          mine: involves(e.by),
+          text: t('summary.siegeJoined', {
+            by: factionName(e.by),
+            settlement: nameOf(e.settlementId),
+          }),
+        });
+        break;
       case 'SiegeLifted':
         lines.push({
           kind: 'siege',

@@ -14,6 +14,11 @@ Date: 29 November 2026 · Status: **built and tested; deployed once merged; wait
   - **Capture:** a city that changes hands flashes in its new owner's colour for a few seconds.
   - **Notices:** a notice at the top tells you plainly when one of your cities comes under siege, falls ("… has fallen to …"), or when you take one.
 
+- **Joint sieges:**
+  - A second army (yours, or an ally's at war with the defender) can **join a siege** already under way.
+  - When any besieging army **storms the walls**, every besieging army beside the city attacks together. The battle preview shows the combined force, and losses are shared among them.
+  - If the leading army leaves or falls, a joined army keeps the siege going.
+
 ### Technology and eras (brief §5.13)
 - **24 technologies,** with what each culture knew in 1000 (with provenance) and later inventions in their homelands:
   - **Military:** gunpowder bombs, the fire lance, cannon, hand cannon, the counterweight trebuchet, plate armour, improved crossbows, shock cavalry.
@@ -58,9 +63,10 @@ Date: 29 November 2026 · Status: **built and tested; deployed once merged; wait
 
 ## Test results
 
-- **Unit, property and determinism tests:** 343 pass.
+- **Unit, property and determinism tests:** 346 pass.
   - New tests: technology (starting knowledge, inventions, diffusion and its reasons, eras, unit gates, Ocean Navigation), the world-event harness, victory and score, difficulty, the format 8 save upgrade.
 - **Browser tests:** 16 pass, adding the Technology window, the difficulty choice, and siege rings on the map.
+- **New tests for joint sieges:** a second army joins a siege; storming brings every besieging army into the battle; a joined army takes over when the leader leaves.
 - **Data checks pass,** with new checks for technologies, world events and emergent powers.
 - **Long runs:** 360 years of the whole world at 1 turn per year, with no invariant failures.
 
@@ -79,7 +85,7 @@ Date: 29 November 2026 · Status: **built and tested; deployed once merged; wait
 
 ## Deviations, and why
 
-- **Your requests:** difficulty and the siege visuals.
+- **Your requests:** difficulty, the siege visuals, and joint sieges.
 - **Technology spread needs contact,** and guarded military technologies spread at a small fraction of the normal rate. Without this, gunpowder crossed Eurasia in 25 years. The brief's formula is kept for everything else.
 - **Two dormant settlements** (Anakena, Te Pokohiwi) let the islands be settled by event.
 - **East Asian tribute missions,** deferred from Phase 6b, are still not built. The treasure fleets cover the Ming-era diplomacy.

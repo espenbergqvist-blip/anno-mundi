@@ -41,7 +41,14 @@ export interface SettlementState {
   /** True for the turn after a riot: no income and no construction. */
   rioting: boolean;
   /** Active siege by another faction's army (brief §5.9). */
-  siege: { armyId: string; by: string; suppliesLeft: number; equipment: number } | null;
+  siege: {
+    armyId: string;
+    by: string;
+    suppliesLeft: number;
+    equipment: number;
+    /** Further armies that joined the siege (owner request, Phase 7); they storm the walls together. */
+    joined?: string[];
+  } | null;
   /** Recent conquest: an order penalty fading over totalTurns (brief §5.9 Occupy/Sack). */
   conquest: { turnsLeft: number; totalTurns: number; orderBp: number } | null;
   /** The character governing the settlement (Phase 4). */
