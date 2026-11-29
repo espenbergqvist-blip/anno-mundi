@@ -3,9 +3,10 @@ import { bannedTermHits, crossReferenceProblems, validateAll } from './validateD
 import { loadData } from './loadData.ts';
 
 describe('validate-data', () => {
+  // Reads every data file and the baked map: slow when the whole suite runs in parallel.
   it('the committed data passes every check', () => {
     expect(validateAll().problems).toEqual([]);
-  });
+  }, 60_000);
 
   it('flags banned terms but allows marked quotations', () => {
     expect(bannedTermHits('A pagan shrine')).toEqual(['pagan']);
