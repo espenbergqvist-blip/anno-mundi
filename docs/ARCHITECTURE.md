@@ -518,6 +518,8 @@ What Phase 1 built differs from the plan above in these small ways:
   - Both are drawn in `alertLayer` and animated only while some are shown.
   - The App compares owners between views to find captures and shows `Notices` for the player's losses, gains and new sieges.
   - `WorkerGameView.besieged` lists only sieges the player can see.
+- **Joint sieges (owner request):** `siege.joined` lists further besieging armies. `stormingArmies` (the commander first, then the siege's armies of the same side still beside the walls) feeds `battleInputs` and the split of losses. In `resolveSieges`, armies that left drop out, and a joined army takes over a leaderless siege.
+- **Agents' routes:** `findPath(…, rivers = false)` ignores river costs, borders and armies, and accepts any goal.
 - **Technology (`tech/tech.ts`):**
   - `FactionState.techs` and the cached `SettlementState.techBonus` feed `effect()`, which now adds technology effects.
   - `yearlyTech` (once a year) runs inventions from `origins`, then diffusion. `diffusionChance` adds base, partners, border, war and learning, but only with some contact with a holder (diplomatic reach counts), and is scaled by the technology's `spreadPct`.

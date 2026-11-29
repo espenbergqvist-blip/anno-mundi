@@ -11,6 +11,7 @@ import type { GameState, SettlementState } from '../state.ts';
 import { leadershipOf } from '../characters/posts.ts';
 import { activeSanctionedWarAgainst } from '../religion/religion.ts';
 import { sortedIds } from '../util/sortedIds.ts';
+import { alliesOf } from '../diplomacy/relations.ts';
 import {
   resolveBattle,
   type BattleEvent,
@@ -129,6 +130,7 @@ export interface BattleRecord {
 export type CombatEvent =
   | BattleRecord
   | { type: 'SiegeBegun'; settlementId: string; by: string; owner: string }
+  | { type: 'SiegeJoined'; settlementId: string; by: string; armyId: string }
   | { type: 'SiegeLifted'; settlementId: string; by: string }
   | { type: 'Starvation'; settlementId: string; owner: string; lost: number }
   | {
@@ -315,7 +317,14 @@ export function validateCombatCommand(
   if (st.dormant) return 'no one lives there yet';
   if (!isHostile(state, army.owner, st.owner)) return 'you are not at war with that faction';
   if (!areAdjacent(world, army.tile, tile)) return 'the settlement is not next to your army';
-  if (st.siege && st.siege.armyId !== cmd.armyId) return 'another army is already besieging it';
+  // Owner request (Phase 7): an army of the besieging side may join a siege under way.
+  if (
+    st.siege &&
+    st.siege.armyId !== cmd.armyId &&
+    st.siege.by !== army.owner &&
+    !alliesOf(state, army.owner).includes(st.siege.by)
+  )
+    return 'another realm is already besieging it';
   return null;
 }
 
@@ -425,6 +434,36 @@ function record(
 }
 
 /** Who fights whom, and where, if this (valid) combat command leads to a battle; null when it does not. */
+
+/**
+ * Owner request (Phase 7): the armies besieging a settlement that storm it together with the
+ * commanding army — the siege's leader and joined armies, still beside the walls, of the same
+ * side (the commander's realm or its allies at war with the defender). The commander comes first.
+ */
+export function stormingArmies(
+  world: World,
+  state: GameState,
+  settlementId: string,
+  commanderId: string,
+): ArmyState[] {
+  const st = state.settlements[settlementId];
+  const tile = world.settlementTile[settlementId];
+  const commander = state.armies[commanderId];
+  if (!st || tile === undefined || !commander) return commander ? [commander] : [];
+  const ids = st.siege ? [st.siege.armyId, ...(st.siege.joined ?? [])] : [];
+  const others = ids
+    .filter((id) => id !== commanderId)
+    .map((id) => state.armies[id])
+    .filter(
+      (a): a is ArmyState =>
+        !!a &&
+        areAdjacent(world, a.tile, tile) &&
+        isHostile(state, a.owner, st.owner) &&
+        (a.owner === commander.owner || alliesOf(state, commander.owner).includes(a.owner)),
+    );
+  return [commander, ...others];
+}
+
 export function battleInputs(
   world: World,
   siege: SiegeRules,
@@ -509,14 +548,17 @@ export function battleInputs(
   const gUnits = st.garrison.map((g) => ({ unit: g.unit, men: g.men, exp: 0 }));
   const dUnits = [...gUnits, ...(insideArmy?.units ?? [])];
   if (dUnits.length === 0) return null;
-  const aMen = army.units.reduce((t, u) => t + u.men, 0);
+  // Every besieging army beside the walls storms together (owner request, Phase 7).
+  const together = stormingArmies(world, state, cmd.settlementId, army.id);
+  const aUnits = together.flatMap((a) => a.units);
+  const aMen = aUnits.reduce((t, u) => t + u.men, 0);
   const dMen = dUnits.reduce((t, u) => t + u.men, 0);
   return {
     attacker: sideOf(
       world,
       state,
       army.owner,
-      army.units,
+      aUnits,
       leadershipOf(world, state, army),
       cmd.stance,
       tile,
@@ -692,11 +734,34 @@ export function applyCombatCommand(
   const wallPct = gatesOpen ? 100 : wallPctOf(world, siege, st);
   const walled = wallPct > 100;
   if (walled && !cmd.assault) {
-    if (st.siege)
+    if (st.siege) {
+      // Join the siege under way (owner request, Phase 7).
+      const joined =
+        st.siege.armyId === army.id || (st.siege.joined ?? []).includes(army.id)
+          ? (st.siege.joined ?? [])
+          : [...(st.siege.joined ?? []), army.id];
       return {
-        state: { ...state, armies: { ...state.armies, [army.id]: { ...army, movement: 0 } } },
-        events: [],
+        state: {
+          ...state,
+          settlements: {
+            ...state.settlements,
+            [cmd.settlementId]: { ...st, siege: { ...st.siege, joined } },
+          },
+          armies: { ...state.armies, [army.id]: { ...army, movement: 0 } },
+        },
+        events:
+          joined.length > (st.siege.joined ?? []).length
+            ? [
+                {
+                  type: 'SiegeJoined',
+                  settlementId: cmd.settlementId,
+                  by: army.owner,
+                  armyId: army.id,
+                },
+              ]
+            : [],
       };
+    }
     const pacing = state.meta.pacing;
     const supplies =
       siege.supplyYears * pacing + Math.trunc(((st.buildings['farms'] ?? 0) * pacing) / 2);
@@ -731,7 +796,25 @@ export function applyCombatCommand(
   const r = resolveBattle(rules, inp.attacker, inp.defender, inp.field, s.rng);
   s = { ...s, rng: r.rng };
   const aWon = r.winner === 'attacker';
-  const newA = applyLosses(army.units, r.attackerLosses, aWon ? siege.experiencePerWin : 0);
+  // Losses fall on each storming army in turn (the commander's units come first).
+  const together = stormingArmies(world, state, cmd.settlementId, army.id);
+  let offset = 0;
+  const lossesOf = (a: ArmyState) => {
+    const part = r.attackerLosses.slice(offset, offset + a.units.length);
+    offset += a.units.length;
+    return part;
+  };
+  const newA = applyLosses(army.units, lossesOf(army), aWon ? siege.experiencePerWin : 0);
+  for (const other of together.slice(1)) {
+    const left = applyLosses(other.units, lossesOf(other), aWon ? siege.experiencePerWin : 0);
+    if (!left.length) delete s.armies[other.id];
+    else if (aWon) s.armies[other.id] = { ...other, units: left, movement: 0 };
+    else {
+      const spot = retreatTile(world, s, { ...other, units: left }, tile);
+      if (spot === null) delete s.armies[other.id];
+      else s.armies[other.id] = { ...other, units: left, tile: spot, movement: 0 };
+    }
+  }
   const gLoss = r.defenderLosses.slice(0, gUnits.length);
   const iLoss = r.defenderLosses.slice(gUnits.length);
   const newG = applyLosses(gUnits, gLoss, 0).map((u) => ({ unit: u.unit, men: u.men }));
@@ -819,24 +902,54 @@ export function resolveSieges(world: World, siege: SiegeRules, state: GameState)
   for (const sid of sortedIds(state.settlements)) {
     const st = s.settlements[sid]!;
     if (!st.siege) continue;
-    const army = s.armies[st.siege.armyId];
     const tile = world.settlementTile[sid];
+    // Joined armies that left or fell drop out; if the leader is gone, the first joined army leads.
+    const still = (id: string) => {
+      const a = s.armies[id];
+      return (
+        !!a &&
+        tile !== undefined &&
+        areAdjacent(world, a.tile, tile) &&
+        isHostile(s, a.owner, st.owner)
+      );
+    };
+    const joined = (st.siege.joined ?? []).filter(still);
+    if (!still(st.siege.armyId) && joined.length) {
+      const [lead, ...rest] = joined;
+      s = {
+        ...s,
+        settlements: {
+          ...s.settlements,
+          [sid]: {
+            ...st,
+            siege: { ...st.siege, armyId: lead!, by: s.armies[lead!]!.owner, joined: rest },
+          },
+        },
+      };
+    } else if (joined.length !== (st.siege.joined ?? []).length)
+      s = {
+        ...s,
+        settlements: { ...s.settlements, [sid]: { ...st, siege: { ...st.siege, joined } } },
+      };
+    const cur = s.settlements[sid]!.siege!;
+    const army = s.armies[cur.armyId];
     if (
       !army ||
       tile === undefined ||
       !areAdjacent(world, army.tile, tile) ||
-      army.owner !== st.siege.by ||
+      army.owner !== cur.by ||
       !isHostile(s, army.owner, st.owner)
     ) {
       s = { ...s, settlements: { ...s.settlements, [sid]: { ...st, siege: null } } };
-      events.push({ type: 'SiegeLifted', settlementId: sid, by: st.siege.by });
+      events.push({ type: 'SiegeLifted', settlementId: sid, by: cur.by });
       continue;
     }
-    const big =
-      army.units.length >= 8 || army.units.some((u) => world.units[u.unit]?.tags.includes('siege'));
-    const equipment = st.siege.equipment + (siege.equipmentPerTurn[big ? 1 : 0] ?? 1);
+    const force = [army, ...(cur.joined ?? []).map((id) => s.armies[id]!).filter(Boolean)];
+    const units = force.flatMap((a) => a.units);
+    const big = units.length >= 8 || units.some((u) => world.units[u.unit]?.tags.includes('siege'));
+    const equipment = cur.equipment + (siege.equipmentPerTurn[big ? 1 : 0] ?? 1);
     let garrison = st.garrison;
-    let suppliesLeft = st.siege.suppliesLeft;
+    let suppliesLeft = cur.suppliesLeft;
     if (suppliesLeft > 0) suppliesLeft--;
     else {
       let lost = 0;
@@ -853,7 +966,7 @@ export function resolveSieges(world: World, siege: SiegeRules, state: GameState)
       ...s,
       settlements: {
         ...s.settlements,
-        [sid]: { ...st, garrison, siege: { ...st.siege, equipment, suppliesLeft } },
+        [sid]: { ...st, garrison, siege: { ...cur, equipment, suppliesLeft } },
       },
     };
   }

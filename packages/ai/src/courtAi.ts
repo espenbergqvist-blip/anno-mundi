@@ -249,6 +249,7 @@ export function decideAgents(
       goal,
       Math.trunc(settings.pathNodes / 4),
       settings.pathHeuristicPct,
+      false,
     );
     if (path && path.tiles.length)
       issue({ type: 'MoveAgent', factionId: faction, agentId: aid, path: path.tiles });

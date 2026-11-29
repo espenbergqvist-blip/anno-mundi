@@ -386,6 +386,7 @@
   "end.ranking": "Final ranking (settlements, people, treasury, technologies, standing, buildings)",
   "end.yourRank": "Your realm: rank {rank}, score {score}.",
   "end.continue": "Keep playing",
+  "summary.siegeJoined": "Another army of {by} joins the siege of {settlement}; storming the walls now brings them all.",
   "story.later": "If you do not decide within {n} turn(s), the first answer is taken.",
   "story.decideLater": "Decide later",
   "story.fx.nothing": "nothing changes",

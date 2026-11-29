@@ -308,7 +308,7 @@ export function planAgentRoute(
   if (!a || a.owner !== me) return null;
   const goal = row * MAP_COLS + col;
   if (goal === a.tile) return null;
-  const path = findPath(world, s, a.owner, a.tile, goal);
+  const path = findPath(world, s, a.owner, a.tile, goal, undefined, 100, false);
   if (!path) return null;
   let used = 0;
   let reachable = 0;

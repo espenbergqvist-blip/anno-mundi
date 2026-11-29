@@ -133,6 +133,7 @@ export const GameStateSchema = z
               by: z.string(),
               suppliesLeft: z.number().int().min(0),
               equipment: z.number().int().min(0),
+              joined: z.array(z.string()).optional(),
             })
             .strict()
             .nullable(),
