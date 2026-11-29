@@ -397,7 +397,7 @@ function settlementDetail(id: string) {
       st.governor && s.characters[st.governor]
         ? characterView(world, s, s.characters[st.governor]!, playerFaction())
         : null,
-    governorCandidates: mine ? candidates(world, s, st.owner, 'governor') : [],
+    governorCandidates: mine ? candidates(world, s, st.owner, 'governor', id) : [],
     agentOptions: agentOptions(world, s, id, playerFaction()),
     faithPressure: faithView(world, s, id)?.pressure ?? [],
     siege: st.siege

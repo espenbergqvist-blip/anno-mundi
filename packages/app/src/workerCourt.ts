@@ -161,6 +161,8 @@ export function candidates(
   s: GameState,
   faction: string,
   kind: 'general' | 'governor',
+  /** For a governor: the settlement being chosen for (its current governor stays listed). */
+  settlementId?: string,
 ) {
   const year = yearOf(s);
   const coa = world.cultures[world.factions[faction]?.culture ?? '']?.comingOfAge ?? 16;
@@ -168,8 +170,12 @@ export function candidates(
     .map((id) => s.characters[id]!)
     .filter((c) => c.faction === faction && isAlive(c) && year - c.birthYear >= coa)
     .filter((c) => {
+      // Owner request: only people who are free; nobody already governing elsewhere or leading
+      // an army. A settlement's own governor stays in its list.
       const p = postOf(s, c.id);
-      return !p || (kind === 'governor' && p.kind === 'governor');
+      return (
+        !p || (kind === 'governor' && p.kind === 'governor' && p.settlementId === settlementId)
+      );
     })
     .map((c) => {
       const a = effectiveAttrs(world, c);
