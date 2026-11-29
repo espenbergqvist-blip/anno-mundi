@@ -20,8 +20,7 @@ import {
   buildOptions,
   findPath,
   currentSnow,
-  stepCost,
-  riverStops,
+  moveStepCost,
   isHostile,
   movementOf,
   previewBattle,
@@ -460,25 +459,20 @@ function armyDetail(id: string) {
  * ends next to a target to attack. Never changes the game.
  */
 /** Which turn the army reaches each step of a route: 1 = this turn (owner request: coloured by turn). */
-/** The turn in which each step is reached; a step across an unbridged river ends that turn. */
-function turnsAlong(
-  costs: readonly number[],
-  left0: number,
-  full: number,
-  rivers: readonly boolean[] = [],
-): number[] {
+/** The turn in which each step is reached (river crossings are part of each step's cost). */
+function turnsAlong(costs: readonly number[], left0: number, full: number): number[] {
   let left = left0;
   let turn = 1;
   const out: number[] = [];
-  costs.forEach((c, i) => {
-    if (c > left) {
+  for (const c of costs) {
+    // A dearer step waits for next turn, unless the army still has its full movement.
+    if (c > left && left < full) {
       turn++;
       left = full;
     }
-    left -= Math.min(c, left);
+    left = Math.max(0, left - c);
     out.push(turn);
-    if (rivers[i]) left = 0;
-  });
+  }
   return out;
 }
 
@@ -492,7 +486,6 @@ function planOf(a: {
   if (!a.plan?.length || !world.map) return null;
   const snow = currentSnow(game());
   const costs: number[] = [];
-  const rivers: boolean[] = [];
   let prev = a.tile;
   for (const t of a.plan) {
     const c = prev % MAP_COLS;
@@ -501,14 +494,13 @@ function planOf(a: {
     if (dc > 1) dc = -1;
     if (dc < -1) dc = 1;
     const dr = Math.floor(t / MAP_COLS) - r;
-    costs.push(stepCost(world, snow, c, r, dc, dr));
-    rivers.push(riverStops(world, c, r, dc, dr));
+    costs.push(moveStepCost(world, game(), snow, c, r, dc, dr));
     prev = t;
   }
   // The order continues at the start of next turn with full movement.
   return {
     tiles: a.plan.map(colRow),
-    stepTurns: turnsAlong(costs, 0, movementOf(world, a.units), rivers),
+    stepTurns: turnsAlong(costs, 0, movementOf(world, a.units)),
   };
 }
 
@@ -534,7 +526,7 @@ function planRoute(armyId: string, col: number, row: number) {
     };
   const path = findPath(world, s, me, a.tile, goal);
   if (!path) return { blocked: 'noRoute' as const, target: null };
-  const stepTurns = turnsAlong(path.costs, a.movement, movementOf(world, a.units), path.rivers);
+  const stepTurns = turnsAlong(path.costs, a.movement, movementOf(world, a.units));
   const reachable = stepTurns.filter((t) => t === 1).length;
   const moveTiles = target ? path.tiles.slice(0, -1) : path.tiles;
   return {

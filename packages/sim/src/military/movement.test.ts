@@ -147,37 +147,62 @@ describe('zones of control (brief §5.8, the four standard cases)', () => {
 describe('rivers, merging and garrisons', () => {
   const base = testGame(world);
 
-  it('crossing a river ends movement on the far bank', () => {
+  it('crossing a river costs extra movement but does not stop the army (owner request)', () => {
     const s = withArmies(base, [{ id: 'mine', tile: T(104, 202) }]);
-    const out = moveArmy(world, s, 'mine', [T(105, 202), T(106, 202), T(107, 202)]);
-    // The river runs along the east edge of tile 105: stepping 105 → 106 crosses it.
-    expect(out.stop).toBe('river');
-    expect(out.state.armies['mine']!.tile).toBe(T(106, 202));
+    // The river runs along the east edge of tile 105: 105 → 106 costs 200 + 600.
+    const out = moveArmy(world, s, 'mine', [T(105, 202), T(106, 202), T(107, 202), T(108, 202)]);
+    expect(out.stop).toBe('movement');
+    expect(out.state.armies['mine']!.tile).toBe(T(107, 202));
+    expect(out.state.armies['mine']!.plan).toEqual([T(108, 202)]);
   });
 
-  // A river along the east edge of column 101 (rows 190–210), next to settlement aa at (100, 200).
+  it('an army that cannot pay the crossing waits on the near bank, then crosses next turn', () => {
+    const s = withArmies(base, [{ id: 'mine', tile: T(104, 202), movement: 300 }]);
+    const out = moveArmy(world, s, 'mine', [T(105, 202), T(106, 202)]);
+    expect(out.state.armies['mine']!.tile).toBe(T(105, 202));
+    expect(out.state.armies['mine']!.plan).toEqual([T(106, 202)]);
+    const next = {
+      ...out.state,
+      armies: { ...out.state.armies, mine: { ...out.state.armies['mine']!, movement: 1200 } },
+    };
+    expect(moveArmy(world, next, 'mine', [T(106, 202)]).state.armies['mine']!.tile).toBe(
+      T(106, 202),
+    );
+  });
+
+  // A river along the east edge of column 101 (rows 190–210), inside settlement aa's region.
   const riverWorld = (() => {
     const flags = new Uint8Array(world.map!.flags);
     for (let r = 190; r <= 210; r++) flags[T(101, r)] = flags[T(101, r)]! | FLAG.riverEast;
     return { ...world, map: { ...world.map!, flags } };
   })();
+  const withRoads = (s: GameState, level: number): GameState => ({
+    ...s,
+    settlements: {
+      ...s.settlements,
+      aa: {
+        ...s.settlements['aa']!,
+        buildings: { ...s.settlements['aa']!.buildings, roads: level },
+      },
+    },
+  });
+  const path6 = [102, 103, 104, 105, 106, 107].map((c) => T(c, 194));
 
-  it('a river next to a settlement has a bridge: crossing there does not end movement', () => {
-    const s = withArmies(testGame(riverWorld), [{ id: 'mine', tile: T(101, 201) }]);
-    const out = moveArmy(riverWorld, s, 'mine', [T(102, 201), T(103, 201)]);
-    expect(out.stop).toBe('arrived');
-    expect(out.state.armies['mine']!.tile).toBe(T(103, 201));
-    const far = withArmies(testGame(riverWorld), [{ id: 'mine', tile: T(101, 194) }]);
-    expect(moveArmy(riverWorld, far, 'mine', [T(102, 194), T(103, 194)]).stop).toBe('river');
+  it("the region city's highest roads (Highway) make river crossings quick; lower roads do not", () => {
+    const start = withArmies(testGame(riverWorld), [{ id: 'mine', tile: T(101, 194) }]);
+    const quick = moveArmy(riverWorld, withRoads(start, 3), 'mine', path6);
+    expect(quick.state.armies['mine']!.tile).toBe(T(107, 194));
+    const slow = moveArmy(riverWorld, withRoads(start, 2), 'mine', path6);
+    expect(slow.state.armies['mine']!.tile).toBe(T(104, 194));
   });
 
-  it('the route planner uses the bridge and reports where a river ends the turn', () => {
+  it("the route planner counts the crossing in each step's cost", () => {
     const s = withArmies(testGame(riverWorld), []);
-    const p = findPath(riverWorld, s, 'alpha', T(101, 198), T(102, 198))!;
-    expect(p.tiles).toContain(T(101, 199));
-    expect(p.rivers.every((x) => !x)).toBe(true);
     const q = findPath(riverWorld, s, 'alpha', T(101, 192), T(103, 192))!;
     expect(q.rivers.filter(Boolean)).toHaveLength(1);
+    expect(Math.max(...q.costs)).toBeGreaterThan(world.army.riverCrossingCost);
+    const r = findPath(riverWorld, withRoads(s, 3), 'alpha', T(101, 192), T(103, 192))!;
+    expect(r.rivers.some(Boolean)).toBe(false);
   });
 
   it('runs out of movement after six plains steps for infantry', () => {

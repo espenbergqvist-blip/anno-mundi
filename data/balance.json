@@ -799,8 +799,12 @@
     "value": 6,
     "why": "Natural Earth rivers with scalerank up to this value are baked as river edges."
   },
-  "army.riverPathCost": {
+  "army.riverCrossingCost": {
     "value": 600,
-    "why": "Route planning only: an unbridged river crossing ends the turn (brief §5.8), so the planner counts it as about half a turn of infantry movement and avoids needless crossings; bridges at settlements cost nothing extra."
+    "why": "Crossing a river costs this much extra movement (half a turn for infantry), unless the region's city has the highest roads (Highway), which give a quick crossing. Owner request (Phase 6a): rivers are slow, not a dead stop; brief §5.8's 'ford or bridge' exception is the top road level."
+  },
+  "ai.pathHeuristicPct": {
+    "value": 150,
+    "why": "Computer route searches weight the distance estimate by this percent (weighted A*): much faster around river crossings at the cost of routes that are occasionally a little longer. Player route previews use the exact search (100). Deterministic."
   }
 }

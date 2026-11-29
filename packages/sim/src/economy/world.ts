@@ -136,8 +136,8 @@ export interface ArmyRules {
   movementPoints: readonly number[];
   terrainCost: readonly number[];
   snowCostPct: number;
-  /** Extra planning cost of an unbridged river crossing (route planning only). */
-  riverPathCost: number;
+  /** Extra movement to cross a river, unless the region's city has the top road level. */
+  riverCrossingCost: number;
   attritionBp: readonly number[];
   captainCommand: readonly number[];
 }
@@ -220,7 +220,7 @@ export const DEFAULT_ARMY_RULES: ArmyRules = {
   movementPoints: [1200, 1800, 800],
   terrainCost: [200, 200, 200, 300, 300, 400, 300, 500, 400, 300, 600],
   snowCostPct: 150,
-  riverPathCost: 600,
+  riverCrossingCost: 600,
   attritionBp: [300, 500],
   captainCommand: [1, 3],
 };

@@ -38,7 +38,7 @@
 
 - **Phase 5:** treaties and stances with the 1000 treaties from data; deals with 12 item kinds, attitude with reasons, threshold acceptance with a live preview, offers to players; reputation and grievances; vassal tribute; allies called; closed borders without access; trade needs trade rights; shared maps; religion (yearly conversion, standing with four authorities, protected minorities); Sanctioned Wars; AI diplomacy; Diplomacy window and deal builder; save format 6. Owner requests: multi-turn march orders with a route coloured by turn; one-page city panel with icon grids and green progress.
 
-- **Phase 6a:** the whole world — 356 settlements (273 towns and cities, 83 conquerable villages by owner decision), 76 factions (33 playable), region types (settled, uninhabited, wilderness with attrition) covering every land tile, deep-water sea lanes, names for all 16 cultures, 10 generic rosters, places of worship for every faith, rulers of 1000 for the new playable realms, world_1000 as the default scenario with a scenario choice, provenance report with per-region distribution. Owner requests: realms without settlements are destroyed; bridges at settlements, river-aware route planning and route colours.
+- **Phase 6a:** the whole world — 356 settlements (273 towns and cities, 83 conquerable villages by owner decision), 76 factions (33 playable), region types (settled, uninhabited, wilderness with attrition) covering every land tile, deep-water sea lanes, names for all 16 cultures, 10 generic rosters, places of worship for every faith, rulers of 1000 for the new playable realms, world_1000 as the default scenario with a scenario choice, provenance report with per-region distribution. Owner requests: realms without settlements are destroyed; river crossings cost extra movement instead of ending it (quick at Highways), with river-aware route planning and route colours.
 
 ## Next
 1. Owner playtest of Phase 6a and the provenance review.
@@ -141,9 +141,10 @@
 | 2026-11-28 | Save format 5 (characters, courts) | Migration from 4 places the 1000 families into the save's year; fixture `save_v4.json` |
 | 2026-11-28 | Court circle: only the ruler's close family marries and has children | Long runs grew to 10,000 living characters; distant relatives still inherit |
 | 2026-11-29 | Realms with no settlement are destroyed at the end of a turn (religious authorities exempt) | Owner request during Phase 6a |
-| 2026-11-29 | Settlements act as bridges: a river crossing next to a settlement does not end movement (brief §5.8 "ford or bridge") | Owner report: armies stuck at rivers |
+| 2026-11-29 | River crossings cost `army.riverCrossingCost` (600) extra movement instead of ending movement; free where the region city on either bank has Highways (top roads); an army with full movement can always take one step (owner; changes brief §5.8) | Owner report: armies stuck at rivers and unable to turn back |
 
 ## Balance changes log
+- 2026-11-29 (Phase 6a): `army.riverCrossingCost` 600 (rivers slow armies, quick at Highways); `ai.pathHeuristicPct` 150 (weighted A* for computer route searches; player previews exact).
 | Date | Key | Old | New | Reason |
 |---|---|---|---|---|
 | 2026-11-28 | map.impassableMinM | 5000 | 5300 | 5000 sealed off most of the inhabited Tibetan plateau (first bake) |

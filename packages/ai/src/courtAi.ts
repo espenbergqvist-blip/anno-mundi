@@ -31,6 +31,8 @@ export interface CourtSettings {
   /** Treasury kept in hand after recruiting an agent, in years of income. */
   agentReserveYears: number;
   pathNodes: number;
+  /** Weighted A* for computer searches (`ai.pathHeuristicPct`); default 100 (exact). */
+  pathHeuristicPct?: number;
 }
 
 function yearOf(state: GameState): number {
@@ -239,7 +241,15 @@ export function decideAgents(
     // No route can cross the sea: do not search for one.
     if (!sameLandMass(world, agent.tile, goal)) continue;
     if (!regionRouteOpen(world, s, faction, agent.tile, goal)) continue;
-    const path = findPath(world, s, faction, agent.tile, goal, Math.trunc(settings.pathNodes / 4));
+    const path = findPath(
+      world,
+      s,
+      faction,
+      agent.tile,
+      goal,
+      Math.trunc(settings.pathNodes / 4),
+      settings.pathHeuristicPct,
+    );
     if (path && path.tiles.length)
       issue({ type: 'MoveAgent', factionId: faction, agentId: aid, path: path.tiles });
   }

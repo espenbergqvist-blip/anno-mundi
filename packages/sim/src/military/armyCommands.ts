@@ -5,7 +5,7 @@ import { sortedIds } from '../util/sortedIds.ts';
 import { startWar } from './war.ts';
 import {
   IMPASSABLE,
-  riverStops,
+  moveStepCost,
   currentSnow,
   hostileZoc,
   isHostile,
@@ -180,7 +180,7 @@ export function validateArmyCommand(
 export interface MoveOutcome {
   state: GameState;
   /** Why the army stopped. */
-  stop: 'arrived' | 'movement' | 'zoc' | 'river' | 'blocked' | 'contact' | 'merged';
+  stop: 'arrived' | 'movement' | 'zoc' | 'blocked' | 'contact' | 'merged';
   /** Enemy army or settlement the army is now next to and was heading for. */
   contact: { armyId?: string; settlementId?: string } | null;
 }
@@ -213,6 +213,7 @@ export function moveArmy(
   const { armyAt, settlementAt } = occupancy(world, state);
   let tile = army.tile;
   let movement = army.movement;
+  const full = movementOf(world, army.units);
   let stop: MoveOutcome['stop'] = 'arrived';
   let contact: MoveOutcome['contact'] = null;
   let mergeInto: string | null = null;
@@ -234,7 +235,7 @@ export function moveArmy(
         i === path.length - 1 &&
         o.units.length + army.units.length <= world.army.maxUnits
       ) {
-        const cost = stepCost(world, snow, c, r, dc, dr);
+        const cost = moveStepCost(world, state, snow, c, r, dc, dr);
         if (cost !== IMPASSABLE && cost <= movement) {
           mergeInto = other;
           stop = 'merged';
@@ -251,7 +252,7 @@ export function moveArmy(
       if (stop === 'contact') contact = { settlementId: sid };
       break;
     }
-    const cost = stepCost(world, snow, c, r, dc, dr);
+    const cost = moveStepCost(world, state, snow, c, r, dc, dr);
     if (cost === IMPASSABLE) {
       stop = 'blocked';
       break;
@@ -261,19 +262,15 @@ export function moveArmy(
       stop = 'blocked';
       break;
     }
-    if (cost > movement) {
+    // A step dearer than the remaining movement waits for next turn; an army with its full
+    // movement may always take one step (a slow river crossing never strands it).
+    if (cost > movement && movement < full) {
       stop = 'movement';
       break;
     }
-    const river = riverStops(world, c, r, dc, dr);
     tile = next;
-    movement -= cost;
+    movement = Math.max(0, movement - cost);
     taken = i + 1;
-    if (river) {
-      movement = 0;
-      stop = i === path.length - 1 ? 'arrived' : 'river';
-      break;
-    }
     if (zoc.has(next) && i < path.length - 1) {
       // Entering an enemy zone ends movement, unless the next step attacks that enemy (brief §5.8).
       const after = path[i + 1]!;
@@ -305,10 +302,10 @@ export function moveArmy(
     delete armies[armyId];
     return { state: { ...state, armies }, stop, contact: null };
   }
-  // Out of movement (or stopped by a river) with road left: the army keeps the rest as its order
+  // Out of movement with road left: the army keeps the rest as its order
   // and carries on at the start of the next turn (owner request). Anything else ends the order.
   const rest = path.slice(taken);
-  const keep = (stop === 'movement' || stop === 'river') && rest.length > 0;
+  const keep = stop === 'movement' && rest.length > 0;
   const moved: ArmyState = { ...army, tile, movement };
   if (keep) moved.plan = rest;
   else delete moved.plan;
