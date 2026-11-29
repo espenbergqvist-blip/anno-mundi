@@ -34,6 +34,9 @@ jobs:
         run: npm run validate-data
       - name: Unit, property and determinism tests (with coverage)
         run: npm run coverage
+        env:
+          # Coverage instrumentation slows code several times; timing tests widen their limits.
+          COVERAGE_RUN: '1'
       - name: Build and size budget
         run: npm run build
       - name: Install browser for smoke test
