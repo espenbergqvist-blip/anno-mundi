@@ -499,6 +499,42 @@ export async function createMapView(host: HTMLElement, opts: MapViewOptions): Pr
     return ms;
   }
 
+  // Phase 9 (denser world): names that would overlap a more important name are hidden until the
+  // player zooms in. A spatial hash of 64-pixel cells keeps this linear in the visible names.
+  const wanted: { ms: MarkerSprite; prio: number; order: number }[] = [];
+  const LABEL_CELL = 64;
+  function placeLabels(list: typeof wanted): void {
+    list.sort((a, b) => b.prio - a.prio || a.order - b.order);
+    const cells = new Map<number, { x0: number; y0: number; x1: number; y1: number }[]>();
+    const key = (cx: number, cy: number) => cx * 100003 + cy;
+    for (const w of list) {
+      const l = w.ms.label;
+      const half = l.width / 2 + 2;
+      const box = { x0: l.x - half, y0: l.y - 1, x1: l.x + half, y1: l.y + l.height + 1 };
+      const cx0 = Math.floor(box.x0 / LABEL_CELL);
+      const cx1 = Math.floor(box.x1 / LABEL_CELL);
+      const cy0 = Math.floor(box.y0 / LABEL_CELL);
+      const cy1 = Math.floor(box.y1 / LABEL_CELL);
+      let free = true;
+      for (let cx = cx0; cx <= cx1 && free; cx++)
+        for (let cy = cy0; cy <= cy1 && free; cy++)
+          for (const o of cells.get(key(cx, cy)) ?? [])
+            if (box.x0 < o.x1 && box.x1 > o.x0 && box.y0 < o.y1 && box.y1 > o.y0) {
+              free = false;
+              break;
+            }
+      if (!free) continue;
+      l.visible = true;
+      for (let cx = cx0; cx <= cx1; cx++)
+        for (let cy = cy0; cy <= cy1; cy++) {
+          const k = key(cx, cy);
+          const arr = cells.get(k);
+          if (arr) arr.push(box);
+          else cells.set(k, [box]);
+        }
+    }
+  }
+
   function layoutMarkers(range: LayoutRange): void {
     placed.length = 0;
     const showLabels = cam.ppt >= LABEL_MIN_PPT;
@@ -521,12 +557,20 @@ export async function createMapView(host: HTMLElement, opts: MapViewOptions): Pr
           ms.labelText = m.label;
         }
         ms.label.position.set(gx, gy + (m.major ? 6 : 4.5) + sizeStep + 2);
-        ms.label.visible = showLabels || isSel || m.major;
+        ms.label.visible = false;
         ms.label.tint = isSel ? 0xffe9a8 : 0xffffff;
+        if (showLabels || isSel || m.major)
+          wanted.push({
+            ms,
+            prio: (isSel ? 1000 : 0) + (m.major ? 100 : 0) + (m.rank ?? 0),
+            order: n,
+          });
         placed.push({ id: m.id, gx, gy });
         n++;
       }
     }
+    placeLabels(wanted);
+    wanted.length = 0;
     for (let k = n; k < markerPool.length; k++) {
       markerPool[k]!.dot.visible = false;
       markerPool[k]!.label.visible = false;

@@ -13,6 +13,7 @@ import { rollBp, type RngState } from '../rng.ts';
 import type { GameState } from '../state.ts';
 import { sortedIds } from '../util/sortedIds.ts';
 import { effectiveAttrs } from '../characters/traits.ts';
+import { namesOf } from '../culture.ts';
 
 export const AGENT_KINDS = ['diplomat', 'spy', 'assassin', 'merchant', 'cleric'] as const;
 export type AgentKind = (typeof AGENT_KINDS)[number];
@@ -380,7 +381,7 @@ export type AgentEvent =
     };
 
 function agentName(world: World, state: GameState, owner: string, n: number): string {
-  const names = world.names[world.factions[owner]?.culture ?? '']?.male ?? ['Agent'];
+  const names = namesOf(world, world.factions[owner]?.culture ?? '')?.male ?? ['Agent'];
   return names[(n * 11 + state.meta.turn) % names.length]!;
 }
 

@@ -19,7 +19,7 @@
     "historicalPopulationEstimate": null,
     "owner1000": "karakhanids",
     "localPolityName": null,
-    "culture": "persianate_turkic",
+    "culture": "persian",
     "religionShares": {
       "sunni_islam": 9000,
       "zoroastrianism": 500,
@@ -96,7 +96,7 @@
     "historicalPopulationEstimate": null,
     "owner1000": "ghaznavids",
     "localPolityName": null,
-    "culture": "persianate_turkic",
+    "culture": "turko_persian",
     "religionShares": {
       "sunni_islam": 9500,
       "hinduism": 500
@@ -172,7 +172,7 @@
     "historicalPopulationEstimate": null,
     "owner1000": "karakhanids",
     "localPolityName": null,
-    "culture": "persianate_turkic",
+    "culture": "turko_persian",
     "religionShares": {
       "sunni_islam": 6000,
       "buddhism": 3000,
@@ -252,7 +252,7 @@
     },
     "owner1000": "karakhanids",
     "localPolityName": null,
-    "culture": "persianate_turkic",
+    "culture": "persian",
     "religionShares": {
       "sunni_islam": 8500,
       "church_of_the_east": 800,
@@ -337,7 +337,7 @@
     "historicalPopulationEstimate": null,
     "owner1000": "karakhanids",
     "localPolityName": null,
-    "culture": "steppe",
+    "culture": "turkic_steppe",
     "religionShares": {
       "sunni_islam": 7000,
       "church_of_the_east": 1000,
@@ -421,7 +421,7 @@
     "historicalPopulationEstimate": null,
     "owner1000": "qocho",
     "localPolityName": null,
-    "culture": "steppe",
+    "culture": "turkic_steppe",
     "religionShares": {
       "buddhism": 7500,
       "church_of_the_east": 1500,
@@ -500,7 +500,7 @@
     "historicalPopulationEstimate": null,
     "owner1000": "qocho",
     "localPolityName": null,
-    "culture": "steppe",
+    "culture": "turkic_steppe",
     "religionShares": {
       "buddhism": 7000,
       "church_of_the_east": 1500,
@@ -581,9 +581,9 @@
     "tier": 4,
     "gamePopulation": 10000,
     "historicalPopulationEstimate": null,
-    "owner1000": "independent",
-    "localPolityName": "Buddhist Kingdom of Khotan",
-    "culture": "steppe",
+    "owner1000": "khotan",
+    "localPolityName": null,
+    "culture": "turkic_steppe",
     "religionShares": {
       "buddhism": 9500,
       "sunni_islam": 500
@@ -599,8 +599,8 @@
     "isPort": false,
     "onRiver": true,
     "wallLevel": 3,
-    "isCapital": false,
-    "heartlandOf": [],
+    "isCapital": true,
+    "heartlandOf": ["khotan"],
     "greatCity": false,
     "foundedYear": null,
     "provenance": {
@@ -617,7 +617,7 @@
       "owner1000": {
         "status": "estimated",
         "sourceIds": [],
-        "note": "model knowledge — needs verification"
+        "note": "model knowledge — needs verification; Phase 9: the local polity became a playable-world realm [U]"
       },
       "foundedYear": {
         "status": "estimated",
@@ -661,7 +661,7 @@
     "historicalPopulationEstimate": null,
     "owner1000": "mamunids",
     "localPolityName": null,
-    "culture": "persianate_turkic",
+    "culture": "persian",
     "religionShares": {
       "sunni_islam": 9000,
       "zoroastrianism": 500,
@@ -740,7 +740,7 @@
     "historicalPopulationEstimate": null,
     "owner1000": "mamunids",
     "localPolityName": null,
-    "culture": "persianate_turkic",
+    "culture": "persian",
     "religionShares": {
       "sunni_islam": 9000,
       "zoroastrianism": 1000
@@ -823,7 +823,7 @@
     "historicalPopulationEstimate": null,
     "owner1000": "oghuz",
     "localPolityName": null,
-    "culture": "steppe",
+    "culture": "turkic_steppe",
     "religionShares": {
       "tengri_steppe": 7500,
       "sunni_islam": 2500
@@ -900,7 +900,7 @@
     "historicalPopulationEstimate": null,
     "owner1000": "ghaznavids",
     "localPolityName": null,
-    "culture": "persianate_turkic",
+    "culture": "persian",
     "religionShares": {
       "sunni_islam": 7500,
       "hinduism": 2000,
@@ -979,7 +979,7 @@
     "historicalPopulationEstimate": null,
     "owner1000": "ghaznavids",
     "localPolityName": null,
-    "culture": "persianate_turkic",
+    "culture": "persian",
     "religionShares": {
       "sunni_islam": 9000,
       "buddhism": 500,
@@ -1058,7 +1058,7 @@
     "historicalPopulationEstimate": null,
     "owner1000": "ghaznavids",
     "localPolityName": null,
-    "culture": "persianate_turkic",
+    "culture": "persian",
     "religionShares": {
       "sunni_islam": 9000,
       "church_of_the_east": 500,
@@ -1135,9 +1135,9 @@
     "tier": 1,
     "gamePopulation": 600,
     "historicalPopulationEstimate": null,
-    "owner1000": "independent",
-    "localPolityName": "Kimek–Kipchak confederation",
-    "culture": "steppe",
+    "owner1000": "kimeks",
+    "localPolityName": null,
+    "culture": "turkic_steppe",
     "religionShares": {
       "tengri_steppe": 10000
     },
@@ -1149,8 +1149,8 @@
     "isPort": false,
     "onRiver": true,
     "wallLevel": 0,
-    "isCapital": false,
-    "heartlandOf": [],
+    "isCapital": true,
+    "heartlandOf": ["kimeks"],
     "greatCity": false,
     "foundedYear": null,
     "provenance": {
@@ -1167,7 +1167,7 @@
       "owner1000": {
         "status": "estimated",
         "sourceIds": [],
-        "note": "model knowledge — needs verification"
+        "note": "model knowledge — needs verification; Phase 9: the local polity became a playable-world realm [U]"
       },
       "foundedYear": {
         "status": "estimated",
@@ -1211,7 +1211,7 @@
     "historicalPopulationEstimate": null,
     "owner1000": "independent",
     "localPolityName": "Yenisei Kyrgyz",
-    "culture": "steppe",
+    "culture": "turkic_steppe",
     "religionShares": {
       "tengri_steppe": 10000
     },
@@ -1290,7 +1290,7 @@
     "historicalPopulationEstimate": null,
     "owner1000": "independent",
     "localPolityName": "Kingdom of Guge",
-    "culture": "east_asia",
+    "culture": "tibetan",
     "religionShares": {
       "buddhism": 10000
     },
@@ -1369,7 +1369,7 @@
     "historicalPopulationEstimate": null,
     "owner1000": "independent",
     "localPolityName": "Clan lordships of Ü",
-    "culture": "east_asia",
+    "culture": "tibetan",
     "religionShares": {
       "buddhism": 10000
     },
@@ -1449,7 +1449,7 @@
     "historicalPopulationEstimate": null,
     "owner1000": "independent",
     "localPolityName": "Guiyi Circuit (Cao family)",
-    "culture": "east_asia",
+    "culture": "chinese",
     "religionShares": {
       "buddhism": 8500,
       "chinese_religion": 1000,
@@ -1528,7 +1528,7 @@
     "historicalPopulationEstimate": null,
     "owner1000": "independent",
     "localPolityName": "Khanty and Mansi communities",
-    "culture": "steppe",
+    "culture": "turkic_steppe",
     "religionShares": {
       "uralic_traditions": 10000
     },
@@ -1602,7 +1602,7 @@
     "historicalPopulationEstimate": null,
     "owner1000": "independent",
     "localPolityName": "Samoyedic (Nenets) reindeer communities",
-    "culture": "steppe",
+    "culture": "turkic_steppe",
     "religionShares": {
       "uralic_traditions": 10000
     },
@@ -1676,7 +1676,7 @@
     "historicalPopulationEstimate": null,
     "owner1000": "independent",
     "localPolityName": "Tungusic (Evenki) communities",
-    "culture": "steppe",
+    "culture": "mongolic",
     "religionShares": {
       "tengri_steppe": 10000
     },
@@ -1750,7 +1750,7 @@
     "historicalPopulationEstimate": null,
     "owner1000": "independent",
     "localPolityName": "Tungusic communities of the Lena",
-    "culture": "steppe",
+    "culture": "mongolic",
     "religionShares": {
       "tengri_steppe": 10000
     },
@@ -1824,7 +1824,7 @@
     "historicalPopulationEstimate": null,
     "owner1000": "independent",
     "localPolityName": "Kurykan communities of the Baikal",
-    "culture": "steppe",
+    "culture": "turkic_steppe",
     "religionShares": {
       "tengri_steppe": 10000
     },
@@ -1898,7 +1898,7 @@
     "historicalPopulationEstimate": null,
     "owner1000": "independent",
     "localPolityName": "Zubu peoples of the Orkhon",
-    "culture": "steppe",
+    "culture": "mongolic",
     "religionShares": {
       "tengri_steppe": 10000
     },
@@ -1972,7 +1972,7 @@
     "historicalPopulationEstimate": null,
     "owner1000": "independent",
     "localPolityName": "Okhotsk coast communities",
-    "culture": "steppe",
+    "culture": "mongolic",
     "religionShares": {
       "tengri_steppe": 10000
     },
@@ -2047,7 +2047,7 @@
     "historicalPopulationEstimate": null,
     "owner1000": "independent",
     "localPolityName": "Itelmen communities",
-    "culture": "steppe",
+    "culture": "mongolic",
     "religionShares": {
       "tengri_steppe": 10000
     },
@@ -2122,7 +2122,7 @@
     "historicalPopulationEstimate": null,
     "owner1000": "independent",
     "localPolityName": "Chukchi and Eskimo communities",
-    "culture": "steppe",
+    "culture": "mongolic",
     "religionShares": {
       "tengri_steppe": 10000
     },
@@ -2169,6 +2169,4275 @@
         "status": "estimated",
         "sourceIds": [],
         "note": "model knowledge — needs verification; [U] period form uncertain"
+      },
+      "tier": {
+        "status": "invented",
+        "sourceIds": [],
+        "note": "game scale: tier follows gamePopulation (balance.json settlement.cityTierMinPop)"
+      }
+    }
+  },
+  {
+    "id": "paykand",
+    "name": "Paykand",
+    "localNames": [
+      {
+        "lang": "fa",
+        "name": "Pāykand",
+        "script": "Latn"
+      }
+    ],
+    "modernName": "Paykend ruins near Qorakoʻl, Uzbekistan",
+    "lat": 39.28,
+    "lon": 63.98,
+    "regionName": "Bukhara oasis",
+    "type": "city",
+    "tier": 2,
+    "gamePopulation": 1200,
+    "historicalPopulationEstimate": null,
+    "owner1000": "karakhanids",
+    "localPolityName": null,
+    "culture": "persian",
+    "religionShares": {
+      "sunni_islam": 9000,
+      "zoroastrianism": 500,
+      "church_of_the_east": 500
+    },
+    "startingBuildings": [
+      ["core_government", 2],
+      ["walls", 1],
+      ["farms", 1],
+      ["worship_sunni", 1]
+    ],
+    "resources": ["cotton"],
+    "isPort": false,
+    "onRiver": true,
+    "wallLevel": 1,
+    "isCapital": false,
+    "heartlandOf": [],
+    "greatCity": false,
+    "foundedYear": null,
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "model knowledge — needs verification. Phase 9 addition. Old merchant town of the Bukhara oasis, past its peak by 1000"
+    },
+    "fieldProvenance": {
+      "gamePopulation": {
+        "status": "invented",
+        "sourceIds": [],
+        "note": "game scale"
+      },
+      "owner1000": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification"
+      },
+      "foundedYear": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification; ancient or unknown foundation, null used"
+      },
+      "religionShares": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification; [U] proportions are illustrative"
+      },
+      "localNames": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification"
+      },
+      "tier": {
+        "status": "invented",
+        "sourceIds": [],
+        "note": "game scale: tier follows gamePopulation (balance.json settlement.cityTierMinPop)"
+      }
+    }
+  },
+  {
+    "id": "karmina",
+    "name": "Karmina",
+    "localNames": [
+      {
+        "lang": "fa",
+        "name": "Karmīna",
+        "script": "Latn"
+      }
+    ],
+    "modernName": "Karmana, Uzbekistan",
+    "lat": 40.14,
+    "lon": 65.36,
+    "regionName": "Zarafshan valley",
+    "type": "city",
+    "tier": 2,
+    "gamePopulation": 1200,
+    "historicalPopulationEstimate": null,
+    "owner1000": "karakhanids",
+    "localPolityName": null,
+    "culture": "persian",
+    "religionShares": {
+      "sunni_islam": 9000,
+      "zoroastrianism": 500,
+      "church_of_the_east": 500
+    },
+    "startingBuildings": [
+      ["core_government", 2],
+      ["walls", 1],
+      ["farms", 1],
+      ["worship_sunni", 1]
+    ],
+    "resources": ["grain"],
+    "isPort": false,
+    "onRiver": true,
+    "wallLevel": 1,
+    "isCapital": false,
+    "heartlandOf": [],
+    "greatCity": false,
+    "foundedYear": null,
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "model knowledge — needs verification. Phase 9 addition. Town on the Zarafshan between Bukhara and Samarkand"
+    },
+    "fieldProvenance": {
+      "gamePopulation": {
+        "status": "invented",
+        "sourceIds": [],
+        "note": "game scale"
+      },
+      "owner1000": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification"
+      },
+      "foundedYear": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification; ancient or unknown foundation, null used"
+      },
+      "religionShares": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification; [U] proportions are illustrative"
+      },
+      "localNames": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification"
+      },
+      "tier": {
+        "status": "invented",
+        "sourceIds": [],
+        "note": "game scale: tier follows gamePopulation (balance.json settlement.cityTierMinPop)"
+      }
+    }
+  },
+  {
+    "id": "kesh",
+    "name": "Kesh",
+    "localNames": [
+      {
+        "lang": "fa",
+        "name": "Kish",
+        "script": "Latn"
+      }
+    ],
+    "modernName": "Shahrisabz, Uzbekistan",
+    "lat": 39.06,
+    "lon": 66.83,
+    "regionName": "Kashka Darya",
+    "type": "city",
+    "tier": 2,
+    "gamePopulation": 1200,
+    "historicalPopulationEstimate": null,
+    "owner1000": "karakhanids",
+    "localPolityName": null,
+    "culture": "persian",
+    "religionShares": {
+      "sunni_islam": 9000,
+      "zoroastrianism": 500,
+      "church_of_the_east": 500
+    },
+    "startingBuildings": [
+      ["core_government", 2],
+      ["walls", 1],
+      ["farms", 1],
+      ["worship_sunni", 1]
+    ],
+    "resources": ["grain", "wool"],
+    "isPort": false,
+    "onRiver": false,
+    "wallLevel": 1,
+    "isCapital": false,
+    "heartlandOf": [],
+    "greatCity": false,
+    "foundedYear": null,
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "model knowledge — needs verification. Phase 9 addition. Old Sogdian town of the Kashka Darya valley"
+    },
+    "fieldProvenance": {
+      "gamePopulation": {
+        "status": "invented",
+        "sourceIds": [],
+        "note": "game scale"
+      },
+      "owner1000": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification"
+      },
+      "foundedYear": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification; ancient or unknown foundation, null used"
+      },
+      "religionShares": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification; [U] proportions are illustrative"
+      },
+      "localNames": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification"
+      },
+      "tier": {
+        "status": "invented",
+        "sourceIds": [],
+        "note": "game scale: tier follows gamePopulation (balance.json settlement.cityTierMinPop)"
+      }
+    }
+  },
+  {
+    "id": "nasaf",
+    "name": "Nasaf",
+    "localNames": [
+      {
+        "lang": "fa",
+        "name": "Nasaf",
+        "script": "Latn"
+      }
+    ],
+    "modernName": "Qarshi, Uzbekistan",
+    "lat": 38.86,
+    "lon": 65.79,
+    "regionName": "Kashka Darya",
+    "type": "city",
+    "tier": 3,
+    "gamePopulation": 3500,
+    "historicalPopulationEstimate": null,
+    "owner1000": "karakhanids",
+    "localPolityName": null,
+    "culture": "persian",
+    "religionShares": {
+      "sunni_islam": 9000,
+      "zoroastrianism": 500,
+      "church_of_the_east": 500
+    },
+    "startingBuildings": [
+      ["core_government", 3],
+      ["walls", 2],
+      ["farms", 2],
+      ["worship_sunni", 1],
+      ["markets", 1]
+    ],
+    "resources": ["cotton", "grain"],
+    "isPort": false,
+    "onRiver": true,
+    "wallLevel": 2,
+    "isCapital": false,
+    "heartlandOf": [],
+    "greatCity": false,
+    "foundedYear": null,
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "model knowledge — needs verification. Phase 9 addition. Caravan town on the road from Bukhara to the Oxus crossings"
+    },
+    "fieldProvenance": {
+      "gamePopulation": {
+        "status": "invented",
+        "sourceIds": [],
+        "note": "game scale"
+      },
+      "owner1000": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification"
+      },
+      "foundedYear": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification; ancient or unknown foundation, null used"
+      },
+      "religionShares": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification; [U] proportions are illustrative"
+      },
+      "localNames": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification"
+      },
+      "tier": {
+        "status": "invented",
+        "sourceIds": [],
+        "note": "game scale: tier follows gamePopulation (balance.json settlement.cityTierMinPop)"
+      }
+    }
+  },
+  {
+    "id": "bunjikat",
+    "name": "Bunjikat",
+    "localNames": [
+      {
+        "lang": "fa",
+        "name": "Bunjikat",
+        "script": "Latn"
+      }
+    ],
+    "modernName": "Shahristan near Istaravshan, Tajikistan",
+    "lat": 39.77,
+    "lon": 68.82,
+    "regionName": "Ushrusana",
+    "type": "city",
+    "tier": 2,
+    "gamePopulation": 1200,
+    "historicalPopulationEstimate": null,
+    "owner1000": "karakhanids",
+    "localPolityName": null,
+    "culture": "persian",
+    "religionShares": {
+      "sunni_islam": 9000,
+      "zoroastrianism": 500,
+      "church_of_the_east": 500
+    },
+    "startingBuildings": [
+      ["core_government", 2],
+      ["walls", 1],
+      ["farms", 1],
+      ["worship_sunni", 1]
+    ],
+    "resources": ["iron", "grain"],
+    "isPort": false,
+    "onRiver": false,
+    "wallLevel": 1,
+    "isCapital": false,
+    "heartlandOf": [],
+    "greatCity": false,
+    "foundedYear": null,
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "model knowledge — needs verification. Phase 9 addition. Seat of the old princes of Ushrusana [U]"
+    },
+    "fieldProvenance": {
+      "gamePopulation": {
+        "status": "invented",
+        "sourceIds": [],
+        "note": "game scale"
+      },
+      "owner1000": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification"
+      },
+      "foundedYear": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification; ancient or unknown foundation, null used"
+      },
+      "religionShares": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification; [U] proportions are illustrative"
+      },
+      "localNames": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification"
+      },
+      "tier": {
+        "status": "invented",
+        "sourceIds": [],
+        "note": "game scale: tier follows gamePopulation (balance.json settlement.cityTierMinPop)"
+      }
+    }
+  },
+  {
+    "id": "khujand",
+    "name": "Khujand",
+    "localNames": [
+      {
+        "lang": "fa",
+        "name": "Khujand",
+        "script": "Latn"
+      }
+    ],
+    "modernName": "Khujand, Tajikistan",
+    "lat": 40.28,
+    "lon": 69.62,
+    "regionName": "Upper Syr Darya",
+    "type": "city",
+    "tier": 3,
+    "gamePopulation": 3500,
+    "historicalPopulationEstimate": null,
+    "owner1000": "karakhanids",
+    "localPolityName": null,
+    "culture": "persian",
+    "religionShares": {
+      "sunni_islam": 9000,
+      "zoroastrianism": 500,
+      "church_of_the_east": 500
+    },
+    "startingBuildings": [
+      ["core_government", 3],
+      ["walls", 2],
+      ["farms", 2],
+      ["worship_sunni", 1],
+      ["markets", 1]
+    ],
+    "resources": ["grain", "cotton"],
+    "isPort": false,
+    "onRiver": true,
+    "wallLevel": 2,
+    "isCapital": false,
+    "heartlandOf": [],
+    "greatCity": false,
+    "foundedYear": null,
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "model knowledge — needs verification. Phase 9 addition. Walled town at the mouth of the Ferghana valley"
+    },
+    "fieldProvenance": {
+      "gamePopulation": {
+        "status": "invented",
+        "sourceIds": [],
+        "note": "game scale"
+      },
+      "owner1000": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification"
+      },
+      "foundedYear": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification; ancient or unknown foundation, null used"
+      },
+      "religionShares": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification; [U] proportions are illustrative"
+      },
+      "localNames": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification"
+      },
+      "tier": {
+        "status": "invented",
+        "sourceIds": [],
+        "note": "game scale: tier follows gamePopulation (balance.json settlement.cityTierMinPop)"
+      }
+    }
+  },
+  {
+    "id": "tirmidh",
+    "name": "Tirmidh",
+    "localNames": [
+      {
+        "lang": "fa",
+        "name": "Tirmiz",
+        "script": "Latn"
+      }
+    ],
+    "modernName": "Termez, Uzbekistan",
+    "lat": 37.22,
+    "lon": 67.28,
+    "regionName": "Oxus crossings",
+    "type": "city",
+    "tier": 3,
+    "gamePopulation": 3500,
+    "historicalPopulationEstimate": null,
+    "owner1000": "karakhanids",
+    "localPolityName": null,
+    "culture": "persian",
+    "religionShares": {
+      "sunni_islam": 9000,
+      "zoroastrianism": 500,
+      "church_of_the_east": 500
+    },
+    "startingBuildings": [
+      ["core_government", 3],
+      ["walls", 2],
+      ["farms", 2],
+      ["worship_sunni", 1],
+      ["markets", 1]
+    ],
+    "resources": ["grain"],
+    "isPort": false,
+    "onRiver": true,
+    "wallLevel": 2,
+    "isCapital": false,
+    "heartlandOf": [],
+    "greatCity": false,
+    "foundedYear": null,
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "model knowledge — needs verification. Phase 9 addition. Fortified Oxus crossing; [U] whether held by the Kara-Khanids or the Ghaznavids in 1000"
+    },
+    "fieldProvenance": {
+      "gamePopulation": {
+        "status": "invented",
+        "sourceIds": [],
+        "note": "game scale"
+      },
+      "owner1000": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification"
+      },
+      "foundedYear": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification; ancient or unknown foundation, null used"
+      },
+      "religionShares": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification; [U] proportions are illustrative"
+      },
+      "localNames": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification"
+      },
+      "tier": {
+        "status": "invented",
+        "sourceIds": [],
+        "note": "game scale: tier follows gamePopulation (balance.json settlement.cityTierMinPop)"
+      }
+    }
+  },
+  {
+    "id": "chaghaniyan",
+    "name": "Chaghaniyan",
+    "localNames": [
+      {
+        "lang": "fa",
+        "name": "Čaghāniyān",
+        "script": "Latn"
+      }
+    ],
+    "modernName": "Denov district, Uzbekistan",
+    "lat": 38.27,
+    "lon": 67.89,
+    "regionName": "Chaghaniyan",
+    "type": "city",
+    "tier": 2,
+    "gamePopulation": 1200,
+    "historicalPopulationEstimate": null,
+    "owner1000": "independent",
+    "localPolityName": "Muhtajid amirs of Chaghaniyan",
+    "culture": "persian",
+    "religionShares": {
+      "sunni_islam": 9000,
+      "zoroastrianism": 500,
+      "church_of_the_east": 500
+    },
+    "startingBuildings": [
+      ["core_government", 2],
+      ["walls", 1],
+      ["farms", 1],
+      ["worship_sunni", 1]
+    ],
+    "resources": ["horses", "grain"],
+    "isPort": false,
+    "onRiver": true,
+    "wallLevel": 1,
+    "isCapital": false,
+    "heartlandOf": [],
+    "greatCity": false,
+    "foundedYear": null,
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "model knowledge — needs verification. Phase 9 addition. [U] local amirs between the Kara-Khanids and Ghaznavids"
+    },
+    "fieldProvenance": {
+      "gamePopulation": {
+        "status": "invented",
+        "sourceIds": [],
+        "note": "game scale"
+      },
+      "owner1000": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification"
+      },
+      "foundedYear": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification; ancient or unknown foundation, null used"
+      },
+      "religionShares": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification; [U] proportions are illustrative"
+      },
+      "localNames": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification"
+      },
+      "tier": {
+        "status": "invented",
+        "sourceIds": [],
+        "note": "game scale: tier follows gamePopulation (balance.json settlement.cityTierMinPop)"
+      }
+    }
+  },
+  {
+    "id": "binkath",
+    "name": "Binkath",
+    "localNames": [
+      {
+        "lang": "fa",
+        "name": "Binkath",
+        "script": "Latn"
+      }
+    ],
+    "modernName": "Tashkent, Uzbekistan",
+    "lat": 41.31,
+    "lon": 69.24,
+    "regionName": "Chach",
+    "type": "city",
+    "tier": 3,
+    "gamePopulation": 3500,
+    "historicalPopulationEstimate": null,
+    "owner1000": "karakhanids",
+    "localPolityName": null,
+    "culture": "persian",
+    "religionShares": {
+      "sunni_islam": 9000,
+      "zoroastrianism": 500,
+      "church_of_the_east": 500
+    },
+    "startingBuildings": [
+      ["core_government", 3],
+      ["walls", 2],
+      ["farms", 2],
+      ["worship_sunni", 1],
+      ["markets", 1]
+    ],
+    "resources": ["silver", "grain"],
+    "isPort": false,
+    "onRiver": true,
+    "wallLevel": 2,
+    "isCapital": false,
+    "heartlandOf": [],
+    "greatCity": false,
+    "foundedYear": null,
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "model knowledge — needs verification. Phase 9 addition. Chief town of Chach; silver of the nearby Ilaq mines"
+    },
+    "fieldProvenance": {
+      "gamePopulation": {
+        "status": "invented",
+        "sourceIds": [],
+        "note": "game scale"
+      },
+      "owner1000": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification"
+      },
+      "foundedYear": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification; ancient or unknown foundation, null used"
+      },
+      "religionShares": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification; [U] proportions are illustrative"
+      },
+      "localNames": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification"
+      },
+      "tier": {
+        "status": "invented",
+        "sourceIds": [],
+        "note": "game scale: tier follows gamePopulation (balance.json settlement.cityTierMinPop)"
+      }
+    }
+  },
+  {
+    "id": "isfijab",
+    "name": "Isfijab",
+    "localNames": [
+      {
+        "lang": "fa",
+        "name": "Isfījāb",
+        "script": "Latn"
+      }
+    ],
+    "modernName": "Sayram, Kazakhstan",
+    "lat": 42.3,
+    "lon": 69.77,
+    "regionName": "Isfijab",
+    "type": "city",
+    "tier": 3,
+    "gamePopulation": 3500,
+    "historicalPopulationEstimate": null,
+    "owner1000": "karakhanids",
+    "localPolityName": null,
+    "culture": "turko_persian",
+    "religionShares": {
+      "sunni_islam": 6000,
+      "tengri_steppe": 2000,
+      "church_of_the_east": 1000,
+      "buddhism": 1000
+    },
+    "startingBuildings": [
+      ["core_government", 3],
+      ["walls", 2],
+      ["farms", 2],
+      ["worship_sunni", 1],
+      ["markets", 1]
+    ],
+    "resources": ["horses", "grain"],
+    "isPort": false,
+    "onRiver": true,
+    "wallLevel": 2,
+    "isCapital": false,
+    "heartlandOf": [],
+    "greatCity": false,
+    "foundedYear": null,
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "model knowledge — needs verification. Phase 9 addition. Frontier town facing the steppe"
+    },
+    "fieldProvenance": {
+      "gamePopulation": {
+        "status": "invented",
+        "sourceIds": [],
+        "note": "game scale"
+      },
+      "owner1000": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification"
+      },
+      "foundedYear": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification; ancient or unknown foundation, null used"
+      },
+      "religionShares": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification; [U] proportions are illustrative"
+      },
+      "localNames": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification"
+      },
+      "tier": {
+        "status": "invented",
+        "sourceIds": [],
+        "note": "game scale: tier follows gamePopulation (balance.json settlement.cityTierMinPop)"
+      }
+    }
+  },
+  {
+    "id": "otrar",
+    "name": "Farab",
+    "localNames": [
+      {
+        "lang": "fa",
+        "name": "Fārāb",
+        "script": "Latn"
+      }
+    ],
+    "modernName": "Otrar ruins, Kazakhstan",
+    "lat": 42.85,
+    "lon": 68.3,
+    "regionName": "Middle Syr Darya",
+    "type": "city",
+    "tier": 2,
+    "gamePopulation": 1200,
+    "historicalPopulationEstimate": null,
+    "owner1000": "karakhanids",
+    "localPolityName": null,
+    "culture": "turko_persian",
+    "religionShares": {
+      "sunni_islam": 6000,
+      "tengri_steppe": 2000,
+      "church_of_the_east": 1000,
+      "buddhism": 1000
+    },
+    "startingBuildings": [
+      ["core_government", 2],
+      ["walls", 1],
+      ["farms", 1],
+      ["worship_sunni", 1]
+    ],
+    "resources": ["grain", "cotton"],
+    "isPort": false,
+    "onRiver": true,
+    "wallLevel": 1,
+    "isCapital": false,
+    "heartlandOf": [],
+    "greatCity": false,
+    "foundedYear": null,
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "model knowledge — needs verification. Phase 9 addition. Oasis town at the Arys and Syr Darya confluence, later called Otrar [U]"
+    },
+    "fieldProvenance": {
+      "gamePopulation": {
+        "status": "invented",
+        "sourceIds": [],
+        "note": "game scale"
+      },
+      "owner1000": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification"
+      },
+      "foundedYear": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification; ancient or unknown foundation, null used"
+      },
+      "religionShares": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification; [U] proportions are illustrative"
+      },
+      "localNames": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification"
+      },
+      "tier": {
+        "status": "invented",
+        "sourceIds": [],
+        "note": "game scale: tier follows gamePopulation (balance.json settlement.cityTierMinPop)"
+      }
+    }
+  },
+  {
+    "id": "taraz",
+    "name": "Taraz",
+    "localNames": [
+      {
+        "lang": "fa",
+        "name": "Ṭarāz",
+        "script": "Latn"
+      }
+    ],
+    "modernName": "Taraz, Kazakhstan",
+    "lat": 42.9,
+    "lon": 71.37,
+    "regionName": "Talas valley",
+    "type": "city",
+    "tier": 3,
+    "gamePopulation": 3500,
+    "historicalPopulationEstimate": null,
+    "owner1000": "karakhanids",
+    "localPolityName": null,
+    "culture": "turkic_steppe",
+    "religionShares": {
+      "sunni_islam": 6000,
+      "tengri_steppe": 2000,
+      "church_of_the_east": 1000,
+      "buddhism": 1000
+    },
+    "startingBuildings": [
+      ["core_government", 3],
+      ["walls", 2],
+      ["farms", 2],
+      ["worship_sunni", 1],
+      ["markets", 1]
+    ],
+    "resources": ["horses", "silver"],
+    "isPort": false,
+    "onRiver": true,
+    "wallLevel": 2,
+    "isCapital": false,
+    "heartlandOf": [],
+    "greatCity": false,
+    "foundedYear": null,
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "model knowledge — needs verification. Phase 9 addition. Trading town of the Talas valley"
+    },
+    "fieldProvenance": {
+      "gamePopulation": {
+        "status": "invented",
+        "sourceIds": [],
+        "note": "game scale"
+      },
+      "owner1000": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification"
+      },
+      "foundedYear": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification; ancient or unknown foundation, null used"
+      },
+      "religionShares": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification; [U] proportions are illustrative"
+      },
+      "localNames": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification"
+      },
+      "tier": {
+        "status": "invented",
+        "sourceIds": [],
+        "note": "game scale: tier follows gamePopulation (balance.json settlement.cityTierMinPop)"
+      }
+    }
+  },
+  {
+    "id": "akhsikath",
+    "name": "Akhsikath",
+    "localNames": [
+      {
+        "lang": "fa",
+        "name": "Akhsīkath",
+        "script": "Latn"
+      }
+    ],
+    "modernName": "Akhsikent ruins near Namangan, Uzbekistan",
+    "lat": 40.95,
+    "lon": 71.46,
+    "regionName": "Ferghana",
+    "type": "city",
+    "tier": 3,
+    "gamePopulation": 3500,
+    "historicalPopulationEstimate": null,
+    "owner1000": "karakhanids",
+    "localPolityName": null,
+    "culture": "persian",
+    "religionShares": {
+      "sunni_islam": 9000,
+      "zoroastrianism": 500,
+      "church_of_the_east": 500
+    },
+    "startingBuildings": [
+      ["core_government", 3],
+      ["walls", 2],
+      ["farms", 2],
+      ["worship_sunni", 1],
+      ["markets", 1]
+    ],
+    "resources": ["grain", "silver"],
+    "isPort": false,
+    "onRiver": true,
+    "wallLevel": 2,
+    "isCapital": false,
+    "heartlandOf": [],
+    "greatCity": false,
+    "foundedYear": null,
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "model knowledge — needs verification. Phase 9 addition. Capital town of Ferghana on the Syr Darya"
+    },
+    "fieldProvenance": {
+      "gamePopulation": {
+        "status": "invented",
+        "sourceIds": [],
+        "note": "game scale"
+      },
+      "owner1000": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification"
+      },
+      "foundedYear": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification; ancient or unknown foundation, null used"
+      },
+      "religionShares": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification; [U] proportions are illustrative"
+      },
+      "localNames": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification"
+      },
+      "tier": {
+        "status": "invented",
+        "sourceIds": [],
+        "note": "game scale: tier follows gamePopulation (balance.json settlement.cityTierMinPop)"
+      }
+    }
+  },
+  {
+    "id": "uzgend",
+    "name": "Özkent",
+    "localNames": [
+      {
+        "lang": "fa",
+        "name": "Ūzkand",
+        "script": "Latn"
+      }
+    ],
+    "modernName": "Özgön, Kyrgyzstan",
+    "lat": 40.77,
+    "lon": 73.3,
+    "regionName": "Eastern Ferghana",
+    "type": "city",
+    "tier": 2,
+    "gamePopulation": 1200,
+    "historicalPopulationEstimate": null,
+    "owner1000": "karakhanids",
+    "localPolityName": null,
+    "culture": "turkic_steppe",
+    "religionShares": {
+      "sunni_islam": 6000,
+      "tengri_steppe": 2000,
+      "church_of_the_east": 1000,
+      "buddhism": 1000
+    },
+    "startingBuildings": [
+      ["core_government", 2],
+      ["walls", 1],
+      ["farms", 1],
+      ["worship_sunni", 1]
+    ],
+    "resources": ["horses"],
+    "isPort": false,
+    "onRiver": true,
+    "wallLevel": 1,
+    "isCapital": false,
+    "heartlandOf": [],
+    "greatCity": false,
+    "foundedYear": null,
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "model knowledge — needs verification. Phase 9 addition. Kara-Khanid seat in eastern Ferghana"
+    },
+    "fieldProvenance": {
+      "gamePopulation": {
+        "status": "invented",
+        "sourceIds": [],
+        "note": "game scale"
+      },
+      "owner1000": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification"
+      },
+      "foundedYear": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification; ancient or unknown foundation, null used"
+      },
+      "religionShares": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification; [U] proportions are illustrative"
+      },
+      "localNames": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification"
+      },
+      "tier": {
+        "status": "invented",
+        "sourceIds": [],
+        "note": "game scale: tier follows gamePopulation (balance.json settlement.cityTierMinPop)"
+      }
+    }
+  },
+  {
+    "id": "osh",
+    "name": "Osh",
+    "localNames": [
+      {
+        "lang": "fa",
+        "name": "Ūsh",
+        "script": "Latn"
+      }
+    ],
+    "modernName": "Osh, Kyrgyzstan",
+    "lat": 40.53,
+    "lon": 72.8,
+    "regionName": "Eastern Ferghana",
+    "type": "city",
+    "tier": 2,
+    "gamePopulation": 1200,
+    "historicalPopulationEstimate": null,
+    "owner1000": "karakhanids",
+    "localPolityName": null,
+    "culture": "persian",
+    "religionShares": {
+      "sunni_islam": 9000,
+      "zoroastrianism": 500,
+      "church_of_the_east": 500
+    },
+    "startingBuildings": [
+      ["core_government", 2],
+      ["walls", 1],
+      ["farms", 1],
+      ["worship_sunni", 1]
+    ],
+    "resources": ["grain"],
+    "isPort": false,
+    "onRiver": false,
+    "wallLevel": 1,
+    "isCapital": false,
+    "heartlandOf": [],
+    "greatCity": false,
+    "foundedYear": null,
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "model knowledge — needs verification. Phase 9 addition. Town beneath the Sulayman mountain"
+    },
+    "fieldProvenance": {
+      "gamePopulation": {
+        "status": "invented",
+        "sourceIds": [],
+        "note": "game scale"
+      },
+      "owner1000": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification"
+      },
+      "foundedYear": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification; ancient or unknown foundation, null used"
+      },
+      "religionShares": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification; [U] proportions are illustrative"
+      },
+      "localNames": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification"
+      },
+      "tier": {
+        "status": "invented",
+        "sourceIds": [],
+        "note": "game scale: tier follows gamePopulation (balance.json settlement.cityTierMinPop)"
+      }
+    }
+  },
+  {
+    "id": "quba",
+    "name": "Quba",
+    "localNames": [
+      {
+        "lang": "fa",
+        "name": "Qubā",
+        "script": "Latn"
+      }
+    ],
+    "modernName": "Kuva, Uzbekistan",
+    "lat": 40.52,
+    "lon": 72.07,
+    "regionName": "Ferghana",
+    "type": "city",
+    "tier": 2,
+    "gamePopulation": 1200,
+    "historicalPopulationEstimate": null,
+    "owner1000": "karakhanids",
+    "localPolityName": null,
+    "culture": "persian",
+    "religionShares": {
+      "sunni_islam": 9000,
+      "zoroastrianism": 500,
+      "church_of_the_east": 500
+    },
+    "startingBuildings": [
+      ["core_government", 2],
+      ["walls", 1],
+      ["farms", 1],
+      ["worship_sunni", 1]
+    ],
+    "resources": ["cotton"],
+    "isPort": false,
+    "onRiver": true,
+    "wallLevel": 1,
+    "isCapital": false,
+    "heartlandOf": [],
+    "greatCity": false,
+    "foundedYear": null,
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "model knowledge — needs verification. Phase 9 addition. Ferghana town with a Buddhist past"
+    },
+    "fieldProvenance": {
+      "gamePopulation": {
+        "status": "invented",
+        "sourceIds": [],
+        "note": "game scale"
+      },
+      "owner1000": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification"
+      },
+      "foundedYear": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification; ancient or unknown foundation, null used"
+      },
+      "religionShares": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification; [U] proportions are illustrative"
+      },
+      "localNames": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification"
+      },
+      "tier": {
+        "status": "invented",
+        "sourceIds": [],
+        "note": "game scale: tier follows gamePopulation (balance.json settlement.cityTierMinPop)"
+      }
+    }
+  },
+  {
+    "id": "barskhan",
+    "name": "Barskhan",
+    "localNames": [
+      {
+        "lang": "otk",
+        "name": "Barsxan",
+        "script": "Latn"
+      }
+    ],
+    "modernName": "south shore of Issyk-Kul, Kyrgyzstan",
+    "lat": 42.15,
+    "lon": 77.6,
+    "regionName": "Issyk-Kul",
+    "type": "city",
+    "tier": 1,
+    "gamePopulation": 300,
+    "historicalPopulationEstimate": null,
+    "owner1000": "karakhanids",
+    "localPolityName": null,
+    "culture": "turkic_steppe",
+    "religionShares": {
+      "sunni_islam": 6000,
+      "tengri_steppe": 2000,
+      "church_of_the_east": 1000,
+      "buddhism": 1000
+    },
+    "startingBuildings": [
+      ["core_government", 1],
+      ["farms", 1],
+      ["worship_sunni", 1]
+    ],
+    "resources": ["horses"],
+    "isPort": false,
+    "onRiver": true,
+    "wallLevel": 0,
+    "isCapital": false,
+    "heartlandOf": [],
+    "greatCity": false,
+    "foundedYear": null,
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "model knowledge — needs verification. Phase 9 addition. Small town on the Issyk-Kul road [U] location approximate"
+    },
+    "fieldProvenance": {
+      "gamePopulation": {
+        "status": "invented",
+        "sourceIds": [],
+        "note": "game scale"
+      },
+      "owner1000": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification"
+      },
+      "foundedYear": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification; ancient or unknown foundation, null used"
+      },
+      "religionShares": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification; [U] proportions are illustrative"
+      },
+      "localNames": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification"
+      },
+      "tier": {
+        "status": "invented",
+        "sourceIds": [],
+        "note": "game scale: tier follows gamePopulation (balance.json settlement.cityTierMinPop)"
+      }
+    }
+  },
+  {
+    "id": "kayalik",
+    "name": "Qayalïq",
+    "localNames": [
+      {
+        "lang": "otk",
+        "name": "Qayalïq",
+        "script": "Latn"
+      }
+    ],
+    "modernName": "Koylyk, Kazakhstan",
+    "lat": 45.12,
+    "lon": 79.97,
+    "regionName": "Ili steppe",
+    "type": "city",
+    "tier": 1,
+    "gamePopulation": 300,
+    "historicalPopulationEstimate": null,
+    "owner1000": "karakhanids",
+    "localPolityName": null,
+    "culture": "turkic_steppe",
+    "religionShares": {
+      "sunni_islam": 6000,
+      "tengri_steppe": 2000,
+      "church_of_the_east": 1000,
+      "buddhism": 1000
+    },
+    "startingBuildings": [
+      ["core_government", 1],
+      ["farms", 1],
+      ["worship_sunni", 1]
+    ],
+    "resources": ["horses"],
+    "isPort": false,
+    "onRiver": false,
+    "wallLevel": 0,
+    "isCapital": false,
+    "heartlandOf": [],
+    "greatCity": false,
+    "foundedYear": null,
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "model knowledge — needs verification. Phase 9 addition. Karluk town north of the Ili [U] owner in 1000"
+    },
+    "fieldProvenance": {
+      "gamePopulation": {
+        "status": "invented",
+        "sourceIds": [],
+        "note": "game scale"
+      },
+      "owner1000": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification; [U] owner in 1000"
+      },
+      "foundedYear": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification; ancient or unknown foundation, null used"
+      },
+      "religionShares": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification; [U] proportions are illustrative"
+      },
+      "localNames": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification"
+      },
+      "tier": {
+        "status": "invented",
+        "sourceIds": [],
+        "note": "game scale: tier follows gamePopulation (balance.json settlement.cityTierMinPop)"
+      }
+    }
+  },
+  {
+    "id": "sawran",
+    "name": "Sawran",
+    "localNames": [
+      {
+        "lang": "fa",
+        "name": "Ṣabrān",
+        "script": "Latn"
+      }
+    ],
+    "modernName": "Sauran ruins, Kazakhstan",
+    "lat": 43.37,
+    "lon": 68.63,
+    "regionName": "Lower Syr Darya frontier",
+    "type": "castle",
+    "tier": 2,
+    "gamePopulation": 1000,
+    "historicalPopulationEstimate": null,
+    "owner1000": "karakhanids",
+    "localPolityName": null,
+    "culture": "turko_persian",
+    "religionShares": {
+      "sunni_islam": 6000,
+      "tengri_steppe": 2000,
+      "church_of_the_east": 1000,
+      "buddhism": 1000
+    },
+    "startingBuildings": [
+      ["core_government", 2],
+      ["walls", 2],
+      ["farms", 1],
+      ["worship_sunni", 1]
+    ],
+    "resources": ["horses"],
+    "isPort": false,
+    "onRiver": false,
+    "wallLevel": 2,
+    "isCapital": false,
+    "heartlandOf": [],
+    "greatCity": false,
+    "foundedYear": null,
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "model knowledge — needs verification. Phase 9 addition. Walled frontier post against the Oghuz [U]"
+    },
+    "fieldProvenance": {
+      "gamePopulation": {
+        "status": "invented",
+        "sourceIds": [],
+        "note": "game scale"
+      },
+      "owner1000": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification"
+      },
+      "foundedYear": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification; ancient or unknown foundation, null used"
+      },
+      "religionShares": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification; [U] proportions are illustrative"
+      },
+      "localNames": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification"
+      },
+      "tier": {
+        "status": "invented",
+        "sourceIds": [],
+        "note": "game scale: tier follows gamePopulation (balance.json settlement.cityTierMinPop)"
+      }
+    }
+  },
+  {
+    "id": "jand",
+    "name": "Jand",
+    "localNames": [
+      {
+        "lang": "fa",
+        "name": "Jand",
+        "script": "Latn"
+      }
+    ],
+    "modernName": "Jankent area, Kazakhstan",
+    "lat": 44.0,
+    "lon": 65.3,
+    "regionName": "Lower Syr Darya",
+    "type": "city",
+    "tier": 2,
+    "gamePopulation": 1200,
+    "historicalPopulationEstimate": null,
+    "owner1000": "oghuz",
+    "localPolityName": null,
+    "culture": "turkic_steppe",
+    "religionShares": {
+      "tengri_steppe": 8000,
+      "sunni_islam": 2000
+    },
+    "startingBuildings": [
+      ["core_government", 2],
+      ["walls", 1],
+      ["farms", 1],
+      ["worship_steppe", 1]
+    ],
+    "resources": ["horses", "fish"],
+    "isPort": false,
+    "onRiver": true,
+    "wallLevel": 1,
+    "isCapital": false,
+    "heartlandOf": [],
+    "greatCity": false,
+    "foundedYear": null,
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "model knowledge — needs verification. Phase 9 addition. Oghuz town on the lower Syr Darya [U] location approximate"
+    },
+    "fieldProvenance": {
+      "gamePopulation": {
+        "status": "invented",
+        "sourceIds": [],
+        "note": "game scale"
+      },
+      "owner1000": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification"
+      },
+      "foundedYear": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification; ancient or unknown foundation, null used"
+      },
+      "religionShares": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification; [U] proportions are illustrative"
+      },
+      "localNames": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification"
+      },
+      "tier": {
+        "status": "invented",
+        "sourceIds": [],
+        "note": "game scale: tier follows gamePopulation (balance.json settlement.cityTierMinPop)"
+      }
+    }
+  },
+  {
+    "id": "hazarasp",
+    "name": "Hazarasp",
+    "localNames": [
+      {
+        "lang": "fa",
+        "name": "Hazārasp",
+        "script": "Latn"
+      }
+    ],
+    "modernName": "Hazorasp, Uzbekistan",
+    "lat": 41.2,
+    "lon": 61.07,
+    "regionName": "Khwarazm",
+    "type": "city",
+    "tier": 2,
+    "gamePopulation": 1200,
+    "historicalPopulationEstimate": null,
+    "owner1000": "mamunids",
+    "localPolityName": null,
+    "culture": "persian",
+    "religionShares": {
+      "sunni_islam": 9000,
+      "zoroastrianism": 1000
+    },
+    "startingBuildings": [
+      ["core_government", 2],
+      ["walls", 1],
+      ["farms", 1],
+      ["worship_sunni", 1]
+    ],
+    "resources": ["cotton", "grain"],
+    "isPort": false,
+    "onRiver": true,
+    "wallLevel": 1,
+    "isCapital": false,
+    "heartlandOf": [],
+    "greatCity": false,
+    "foundedYear": null,
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "model knowledge — needs verification. Phase 9 addition. Fortified Khwarazmian town on the Oxus"
+    },
+    "fieldProvenance": {
+      "gamePopulation": {
+        "status": "invented",
+        "sourceIds": [],
+        "note": "game scale"
+      },
+      "owner1000": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification"
+      },
+      "foundedYear": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification; ancient or unknown foundation, null used"
+      },
+      "religionShares": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification; [U] proportions are illustrative"
+      },
+      "localNames": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification"
+      },
+      "tier": {
+        "status": "invented",
+        "sourceIds": [],
+        "note": "game scale: tier follows gamePopulation (balance.json settlement.cityTierMinPop)"
+      }
+    }
+  },
+  {
+    "id": "amul_oxus",
+    "name": "Amul",
+    "localNames": [
+      {
+        "lang": "fa",
+        "name": "Āmul",
+        "script": "Latn"
+      }
+    ],
+    "modernName": "Türkmenabat, Turkmenistan",
+    "lat": 38.98,
+    "lon": 63.57,
+    "regionName": "Oxus crossings",
+    "type": "city",
+    "tier": 2,
+    "gamePopulation": 1200,
+    "historicalPopulationEstimate": null,
+    "owner1000": "ghaznavids",
+    "localPolityName": null,
+    "culture": "persian",
+    "religionShares": {
+      "sunni_islam": 9000,
+      "zoroastrianism": 500,
+      "church_of_the_east": 500
+    },
+    "startingBuildings": [
+      ["core_government", 2],
+      ["walls", 1],
+      ["farms", 1],
+      ["worship_sunni", 1]
+    ],
+    "resources": ["grain"],
+    "isPort": false,
+    "onRiver": true,
+    "wallLevel": 1,
+    "isCapital": false,
+    "heartlandOf": [],
+    "greatCity": false,
+    "foundedYear": null,
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "model knowledge — needs verification. Phase 9 addition. Oxus crossing town on the Merv–Bukhara road; distinct from Amul in Tabaristan [U] owner"
+    },
+    "fieldProvenance": {
+      "gamePopulation": {
+        "status": "invented",
+        "sourceIds": [],
+        "note": "game scale"
+      },
+      "owner1000": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification; [U] owner in 1000"
+      },
+      "foundedYear": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification; ancient or unknown foundation, null used"
+      },
+      "religionShares": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification; [U] proportions are illustrative"
+      },
+      "localNames": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification"
+      },
+      "tier": {
+        "status": "invented",
+        "sourceIds": [],
+        "note": "game scale: tier follows gamePopulation (balance.json settlement.cityTierMinPop)"
+      }
+    }
+  },
+  {
+    "id": "bust",
+    "name": "Bust",
+    "localNames": [
+      {
+        "lang": "fa",
+        "name": "Bust",
+        "script": "Latn"
+      }
+    ],
+    "modernName": "Lashkari Bazar near Lashkar Gah, Afghanistan",
+    "lat": 31.56,
+    "lon": 64.36,
+    "regionName": "Zamindawar",
+    "type": "city",
+    "tier": 3,
+    "gamePopulation": 3500,
+    "historicalPopulationEstimate": null,
+    "owner1000": "ghaznavids",
+    "localPolityName": null,
+    "culture": "persian",
+    "religionShares": {
+      "sunni_islam": 9000,
+      "buddhism": 500,
+      "hinduism": 500
+    },
+    "startingBuildings": [
+      ["core_government", 3],
+      ["walls", 2],
+      ["farms", 2],
+      ["worship_sunni", 1],
+      ["markets", 1]
+    ],
+    "resources": ["grain"],
+    "isPort": false,
+    "onRiver": true,
+    "wallLevel": 2,
+    "isCapital": false,
+    "heartlandOf": [],
+    "greatCity": false,
+    "foundedYear": null,
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "model knowledge — needs verification. Phase 9 addition. Winter seat on the Helmand"
+    },
+    "fieldProvenance": {
+      "gamePopulation": {
+        "status": "invented",
+        "sourceIds": [],
+        "note": "game scale"
+      },
+      "owner1000": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification"
+      },
+      "foundedYear": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification; ancient or unknown foundation, null used"
+      },
+      "religionShares": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification; [U] proportions are illustrative"
+      },
+      "localNames": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification"
+      },
+      "tier": {
+        "status": "invented",
+        "sourceIds": [],
+        "note": "game scale: tier follows gamePopulation (balance.json settlement.cityTierMinPop)"
+      }
+    }
+  },
+  {
+    "id": "kandahar",
+    "name": "Panjway",
+    "localNames": [
+      {
+        "lang": "fa",
+        "name": "Panjwāy",
+        "script": "Latn"
+      }
+    ],
+    "modernName": "Panjwayi near Kandahar, Afghanistan",
+    "lat": 31.62,
+    "lon": 65.71,
+    "regionName": "Arachosia",
+    "type": "city",
+    "tier": 2,
+    "gamePopulation": 1200,
+    "historicalPopulationEstimate": null,
+    "owner1000": "ghaznavids",
+    "localPolityName": null,
+    "culture": "persian",
+    "religionShares": {
+      "sunni_islam": 9000,
+      "buddhism": 500,
+      "hinduism": 500
+    },
+    "startingBuildings": [
+      ["core_government", 2],
+      ["walls", 1],
+      ["farms", 1],
+      ["worship_sunni", 1]
+    ],
+    "resources": ["grain"],
+    "isPort": false,
+    "onRiver": false,
+    "wallLevel": 1,
+    "isCapital": false,
+    "heartlandOf": [],
+    "greatCity": false,
+    "foundedYear": null,
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "model knowledge — needs verification. Phase 9 addition. Town of Arachosia [U] name of the main town in 1000"
+    },
+    "fieldProvenance": {
+      "gamePopulation": {
+        "status": "invented",
+        "sourceIds": [],
+        "note": "game scale"
+      },
+      "owner1000": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification"
+      },
+      "foundedYear": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification; ancient or unknown foundation, null used"
+      },
+      "religionShares": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification; [U] proportions are illustrative"
+      },
+      "localNames": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification"
+      },
+      "tier": {
+        "status": "invented",
+        "sourceIds": [],
+        "note": "game scale: tier follows gamePopulation (balance.json settlement.cityTierMinPop)"
+      }
+    }
+  },
+  {
+    "id": "gardiz",
+    "name": "Gardiz",
+    "localNames": [
+      {
+        "lang": "fa",
+        "name": "Gardīz",
+        "script": "Latn"
+      }
+    ],
+    "modernName": "Gardez, Afghanistan",
+    "lat": 33.6,
+    "lon": 69.22,
+    "regionName": "Paktia",
+    "type": "castle",
+    "tier": 2,
+    "gamePopulation": 1000,
+    "historicalPopulationEstimate": null,
+    "owner1000": "ghaznavids",
+    "localPolityName": null,
+    "culture": "turko_persian",
+    "religionShares": {
+      "sunni_islam": 9000,
+      "buddhism": 500,
+      "hinduism": 500
+    },
+    "startingBuildings": [
+      ["core_government", 2],
+      ["walls", 2],
+      ["farms", 1],
+      ["worship_sunni", 1]
+    ],
+    "resources": ["horses"],
+    "isPort": false,
+    "onRiver": false,
+    "wallLevel": 2,
+    "isCapital": false,
+    "heartlandOf": [],
+    "greatCity": false,
+    "foundedYear": null,
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "model knowledge — needs verification. Phase 9 addition. Mountain fortress east of Ghazni"
+    },
+    "fieldProvenance": {
+      "gamePopulation": {
+        "status": "invented",
+        "sourceIds": [],
+        "note": "game scale"
+      },
+      "owner1000": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification"
+      },
+      "foundedYear": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification; ancient or unknown foundation, null used"
+      },
+      "religionShares": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification; [U] proportions are illustrative"
+      },
+      "localNames": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification"
+      },
+      "tier": {
+        "status": "invented",
+        "sourceIds": [],
+        "note": "game scale: tier follows gamePopulation (balance.json settlement.cityTierMinPop)"
+      }
+    }
+  },
+  {
+    "id": "bamiyan",
+    "name": "Bamiyan",
+    "localNames": [
+      {
+        "lang": "fa",
+        "name": "Bāmiyān",
+        "script": "Latn"
+      }
+    ],
+    "modernName": "Bamyan, Afghanistan",
+    "lat": 34.82,
+    "lon": 67.83,
+    "regionName": "Bamiyan",
+    "type": "city",
+    "tier": 2,
+    "gamePopulation": 1200,
+    "historicalPopulationEstimate": null,
+    "owner1000": "ghaznavids",
+    "localPolityName": null,
+    "culture": "persian",
+    "religionShares": {
+      "sunni_islam": 9000,
+      "buddhism": 500,
+      "hinduism": 500
+    },
+    "startingBuildings": [
+      ["core_government", 2],
+      ["walls", 1],
+      ["farms", 1],
+      ["worship_sunni", 1]
+    ],
+    "resources": ["grain"],
+    "isPort": false,
+    "onRiver": false,
+    "wallLevel": 1,
+    "isCapital": false,
+    "heartlandOf": [],
+    "greatCity": false,
+    "foundedYear": null,
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "model knowledge — needs verification. Phase 9 addition. Valley town below the great Buddha statues; local Shansabani rule [U]"
+    },
+    "fieldProvenance": {
+      "gamePopulation": {
+        "status": "invented",
+        "sourceIds": [],
+        "note": "game scale"
+      },
+      "owner1000": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification"
+      },
+      "foundedYear": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification; ancient or unknown foundation, null used"
+      },
+      "religionShares": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification; [U] proportions are illustrative"
+      },
+      "localNames": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification"
+      },
+      "tier": {
+        "status": "invented",
+        "sourceIds": [],
+        "note": "game scale: tier follows gamePopulation (balance.json settlement.cityTierMinPop)"
+      }
+    }
+  },
+  {
+    "id": "parwan",
+    "name": "Parwan",
+    "localNames": [
+      {
+        "lang": "fa",
+        "name": "Parwān",
+        "script": "Latn"
+      }
+    ],
+    "modernName": "Jabal Saraj, Afghanistan",
+    "lat": 35.12,
+    "lon": 69.25,
+    "regionName": "Kohistan",
+    "type": "city",
+    "tier": 1,
+    "gamePopulation": 300,
+    "historicalPopulationEstimate": null,
+    "owner1000": "ghaznavids",
+    "localPolityName": null,
+    "culture": "persian",
+    "religionShares": {
+      "sunni_islam": 9000,
+      "buddhism": 500,
+      "hinduism": 500
+    },
+    "startingBuildings": [
+      ["core_government", 1],
+      ["farms", 1],
+      ["worship_sunni", 1]
+    ],
+    "resources": ["silver"],
+    "isPort": false,
+    "onRiver": false,
+    "wallLevel": 0,
+    "isCapital": false,
+    "heartlandOf": [],
+    "greatCity": false,
+    "foundedYear": null,
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "model knowledge — needs verification. Phase 9 addition. Town at the foot of the Hindu Kush passes"
+    },
+    "fieldProvenance": {
+      "gamePopulation": {
+        "status": "invented",
+        "sourceIds": [],
+        "note": "game scale"
+      },
+      "owner1000": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification"
+      },
+      "foundedYear": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification; ancient or unknown foundation, null used"
+      },
+      "religionShares": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification; [U] proportions are illustrative"
+      },
+      "localNames": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification"
+      },
+      "tier": {
+        "status": "invented",
+        "sourceIds": [],
+        "note": "game scale: tier follows gamePopulation (balance.json settlement.cityTierMinPop)"
+      }
+    }
+  },
+  {
+    "id": "lamghan",
+    "name": "Lamghan",
+    "localNames": [
+      {
+        "lang": "fa",
+        "name": "Lamghān",
+        "script": "Latn"
+      }
+    ],
+    "modernName": "Laghman, Afghanistan",
+    "lat": 34.65,
+    "lon": 70.21,
+    "regionName": "Lamghan",
+    "type": "city",
+    "tier": 2,
+    "gamePopulation": 1200,
+    "historicalPopulationEstimate": null,
+    "owner1000": "ghaznavids",
+    "localPolityName": null,
+    "culture": "persian",
+    "religionShares": {
+      "sunni_islam": 7500,
+      "hinduism": 2000,
+      "buddhism": 500
+    },
+    "startingBuildings": [
+      ["core_government", 2],
+      ["walls", 1],
+      ["farms", 1],
+      ["worship_sunni", 1]
+    ],
+    "resources": ["grain"],
+    "isPort": false,
+    "onRiver": true,
+    "wallLevel": 1,
+    "isCapital": false,
+    "heartlandOf": [],
+    "greatCity": false,
+    "foundedYear": null,
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "model knowledge — needs verification. Phase 9 addition. Taken from the Hindu Shahis in the 980s"
+    },
+    "fieldProvenance": {
+      "gamePopulation": {
+        "status": "invented",
+        "sourceIds": [],
+        "note": "game scale"
+      },
+      "owner1000": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification"
+      },
+      "foundedYear": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification; ancient or unknown foundation, null used"
+      },
+      "religionShares": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification; [U] proportions are illustrative"
+      },
+      "localNames": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification"
+      },
+      "tier": {
+        "status": "invented",
+        "sourceIds": [],
+        "note": "game scale: tier follows gamePopulation (balance.json settlement.cityTierMinPop)"
+      }
+    }
+  },
+  {
+    "id": "andarab",
+    "name": "Andarab",
+    "localNames": [
+      {
+        "lang": "fa",
+        "name": "Andarāb",
+        "script": "Latn"
+      }
+    ],
+    "modernName": "Andarab, Afghanistan",
+    "lat": 35.65,
+    "lon": 69.3,
+    "regionName": "Andarab",
+    "type": "city",
+    "tier": 1,
+    "gamePopulation": 300,
+    "historicalPopulationEstimate": null,
+    "owner1000": "ghaznavids",
+    "localPolityName": null,
+    "culture": "persian",
+    "religionShares": {
+      "sunni_islam": 9000,
+      "buddhism": 500,
+      "hinduism": 500
+    },
+    "startingBuildings": [
+      ["core_government", 1],
+      ["farms", 1],
+      ["worship_sunni", 1]
+    ],
+    "resources": ["silver"],
+    "isPort": false,
+    "onRiver": true,
+    "wallLevel": 0,
+    "isCapital": false,
+    "heartlandOf": [],
+    "greatCity": false,
+    "foundedYear": null,
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "model knowledge — needs verification. Phase 9 addition. Silver-mining town north of the Hindu Kush"
+    },
+    "fieldProvenance": {
+      "gamePopulation": {
+        "status": "invented",
+        "sourceIds": [],
+        "note": "game scale"
+      },
+      "owner1000": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification"
+      },
+      "foundedYear": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification; ancient or unknown foundation, null used"
+      },
+      "religionShares": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification; [U] proportions are illustrative"
+      },
+      "localNames": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification"
+      },
+      "tier": {
+        "status": "invented",
+        "sourceIds": [],
+        "note": "game scale: tier follows gamePopulation (balance.json settlement.cityTierMinPop)"
+      }
+    }
+  },
+  {
+    "id": "taluqan",
+    "name": "Taluqan",
+    "localNames": [
+      {
+        "lang": "fa",
+        "name": "Ṭāluqān",
+        "script": "Latn"
+      }
+    ],
+    "modernName": "Taloqan, Afghanistan",
+    "lat": 36.73,
+    "lon": 69.53,
+    "regionName": "Tukharistan",
+    "type": "city",
+    "tier": 2,
+    "gamePopulation": 1200,
+    "historicalPopulationEstimate": null,
+    "owner1000": "ghaznavids",
+    "localPolityName": null,
+    "culture": "persian",
+    "religionShares": {
+      "sunni_islam": 9000,
+      "buddhism": 500,
+      "hinduism": 500
+    },
+    "startingBuildings": [
+      ["core_government", 2],
+      ["walls", 1],
+      ["farms", 1],
+      ["worship_sunni", 1]
+    ],
+    "resources": ["grain", "horses"],
+    "isPort": false,
+    "onRiver": true,
+    "wallLevel": 1,
+    "isCapital": false,
+    "heartlandOf": [],
+    "greatCity": false,
+    "foundedYear": null,
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "model knowledge — needs verification. Phase 9 addition. Town of eastern Tukharistan"
+    },
+    "fieldProvenance": {
+      "gamePopulation": {
+        "status": "invented",
+        "sourceIds": [],
+        "note": "game scale"
+      },
+      "owner1000": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification"
+      },
+      "foundedYear": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification; ancient or unknown foundation, null used"
+      },
+      "religionShares": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification; [U] proportions are illustrative"
+      },
+      "localNames": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification"
+      },
+      "tier": {
+        "status": "invented",
+        "sourceIds": [],
+        "note": "game scale: tier follows gamePopulation (balance.json settlement.cityTierMinPop)"
+      }
+    }
+  },
+  {
+    "id": "badakhshan",
+    "name": "Jurm",
+    "localNames": [
+      {
+        "lang": "fa",
+        "name": "Jurm",
+        "script": "Latn"
+      }
+    ],
+    "modernName": "Jurm near Fayzabad, Afghanistan",
+    "lat": 36.87,
+    "lon": 70.83,
+    "regionName": "Badakhshan",
+    "type": "city",
+    "tier": 1,
+    "gamePopulation": 300,
+    "historicalPopulationEstimate": null,
+    "owner1000": "ghaznavids",
+    "localPolityName": null,
+    "culture": "persian",
+    "religionShares": {
+      "sunni_islam": 9000,
+      "buddhism": 500,
+      "hinduism": 500
+    },
+    "startingBuildings": [
+      ["core_government", 1],
+      ["farms", 1],
+      ["worship_sunni", 1]
+    ],
+    "resources": ["gold", "silver"],
+    "isPort": false,
+    "onRiver": true,
+    "wallLevel": 0,
+    "isCapital": false,
+    "heartlandOf": [],
+    "greatCity": false,
+    "foundedYear": null,
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "model knowledge — needs verification. Phase 9 addition. Seat of Badakhshan, famed for lapis lazuli and rubies [U] overlord"
+    },
+    "fieldProvenance": {
+      "gamePopulation": {
+        "status": "invented",
+        "sourceIds": [],
+        "note": "game scale"
+      },
+      "owner1000": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification"
+      },
+      "foundedYear": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification; ancient or unknown foundation, null used"
+      },
+      "religionShares": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification; [U] proportions are illustrative"
+      },
+      "localNames": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification"
+      },
+      "tier": {
+        "status": "invented",
+        "sourceIds": [],
+        "note": "game scale: tier follows gamePopulation (balance.json settlement.cityTierMinPop)"
+      }
+    }
+  },
+  {
+    "id": "khulm",
+    "name": "Khulm",
+    "localNames": [
+      {
+        "lang": "fa",
+        "name": "Khulm",
+        "script": "Latn"
+      }
+    ],
+    "modernName": "Tashkurgan (Khulm), Afghanistan",
+    "lat": 36.7,
+    "lon": 67.7,
+    "regionName": "Tukharistan",
+    "type": "city",
+    "tier": 2,
+    "gamePopulation": 1200,
+    "historicalPopulationEstimate": null,
+    "owner1000": "ghaznavids",
+    "localPolityName": null,
+    "culture": "persian",
+    "religionShares": {
+      "sunni_islam": 9000,
+      "buddhism": 500,
+      "hinduism": 500
+    },
+    "startingBuildings": [
+      ["core_government", 2],
+      ["walls", 1],
+      ["farms", 1],
+      ["worship_sunni", 1]
+    ],
+    "resources": ["grain"],
+    "isPort": false,
+    "onRiver": false,
+    "wallLevel": 1,
+    "isCapital": false,
+    "heartlandOf": [],
+    "greatCity": false,
+    "foundedYear": null,
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "model knowledge — needs verification. Phase 9 addition. Caravan town east of Balkh"
+    },
+    "fieldProvenance": {
+      "gamePopulation": {
+        "status": "invented",
+        "sourceIds": [],
+        "note": "game scale"
+      },
+      "owner1000": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification"
+      },
+      "foundedYear": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification; ancient or unknown foundation, null used"
+      },
+      "religionShares": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification; [U] proportions are illustrative"
+      },
+      "localNames": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification"
+      },
+      "tier": {
+        "status": "invented",
+        "sourceIds": [],
+        "note": "game scale: tier follows gamePopulation (balance.json settlement.cityTierMinPop)"
+      }
+    }
+  },
+  {
+    "id": "shuburqan",
+    "name": "Shuburqan",
+    "localNames": [
+      {
+        "lang": "fa",
+        "name": "Shuburqān",
+        "script": "Latn"
+      }
+    ],
+    "modernName": "Sheberghan, Afghanistan",
+    "lat": 36.67,
+    "lon": 65.75,
+    "regionName": "Guzgan",
+    "type": "city",
+    "tier": 2,
+    "gamePopulation": 1200,
+    "historicalPopulationEstimate": null,
+    "owner1000": "independent",
+    "localPolityName": "Farighunid amirs of Guzgan",
+    "culture": "persian",
+    "religionShares": {
+      "sunni_islam": 9000,
+      "buddhism": 500,
+      "hinduism": 500
+    },
+    "startingBuildings": [
+      ["core_government", 2],
+      ["walls", 1],
+      ["farms", 1],
+      ["worship_sunni", 1]
+    ],
+    "resources": ["grain", "wool"],
+    "isPort": false,
+    "onRiver": false,
+    "wallLevel": 1,
+    "isCapital": false,
+    "heartlandOf": [],
+    "greatCity": false,
+    "foundedYear": null,
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "model knowledge — needs verification. Phase 9 addition. Farighunid amirs, vassals of the Ghaznavids until 1010 [U]"
+    },
+    "fieldProvenance": {
+      "gamePopulation": {
+        "status": "invented",
+        "sourceIds": [],
+        "note": "game scale"
+      },
+      "owner1000": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification"
+      },
+      "foundedYear": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification; ancient or unknown foundation, null used"
+      },
+      "religionShares": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification; [U] proportions are illustrative"
+      },
+      "localNames": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification"
+      },
+      "tier": {
+        "status": "invented",
+        "sourceIds": [],
+        "note": "game scale: tier follows gamePopulation (balance.json settlement.cityTierMinPop)"
+      }
+    }
+  },
+  {
+    "id": "anbar",
+    "name": "Anbar",
+    "localNames": [
+      {
+        "lang": "fa",
+        "name": "Anbār",
+        "script": "Latn"
+      }
+    ],
+    "modernName": "Sar-e Pol, Afghanistan",
+    "lat": 36.2,
+    "lon": 65.9,
+    "regionName": "Guzgan",
+    "type": "city",
+    "tier": 1,
+    "gamePopulation": 300,
+    "historicalPopulationEstimate": null,
+    "owner1000": "independent",
+    "localPolityName": "Farighunid amirs of Guzgan",
+    "culture": "persian",
+    "religionShares": {
+      "sunni_islam": 9000,
+      "buddhism": 500,
+      "hinduism": 500
+    },
+    "startingBuildings": [
+      ["core_government", 1],
+      ["farms", 1],
+      ["worship_sunni", 1]
+    ],
+    "resources": ["wool"],
+    "isPort": false,
+    "onRiver": true,
+    "wallLevel": 0,
+    "isCapital": false,
+    "heartlandOf": [],
+    "greatCity": false,
+    "foundedYear": null,
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "model knowledge — needs verification. Phase 9 addition. Farighunid seat [U] location approximate"
+    },
+    "fieldProvenance": {
+      "gamePopulation": {
+        "status": "invented",
+        "sourceIds": [],
+        "note": "game scale"
+      },
+      "owner1000": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification"
+      },
+      "foundedYear": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification; ancient or unknown foundation, null used"
+      },
+      "religionShares": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification; [U] proportions are illustrative"
+      },
+      "localNames": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification"
+      },
+      "tier": {
+        "status": "invented",
+        "sourceIds": [],
+        "note": "game scale: tier follows gamePopulation (balance.json settlement.cityTierMinPop)"
+      }
+    }
+  },
+  {
+    "id": "mandesh",
+    "name": "Mandesh",
+    "localNames": [
+      {
+        "lang": "fa",
+        "name": "Mandesh",
+        "script": "Latn"
+      }
+    ],
+    "modernName": "Ghor highlands, Afghanistan",
+    "lat": 34.4,
+    "lon": 64.9,
+    "regionName": "Ghur",
+    "type": "castle",
+    "tier": 1,
+    "gamePopulation": 400,
+    "historicalPopulationEstimate": null,
+    "owner1000": "independent",
+    "localPolityName": "Shansabani chiefs of Ghur",
+    "culture": "persian",
+    "religionShares": {
+      "sunni_islam": 7000,
+      "buddhism": 1500,
+      "hinduism": 1500
+    },
+    "startingBuildings": [
+      ["core_government", 1],
+      ["walls", 1],
+      ["farms", 1],
+      ["worship_sunni", 1]
+    ],
+    "resources": ["iron"],
+    "isPort": false,
+    "onRiver": false,
+    "wallLevel": 1,
+    "isCapital": false,
+    "heartlandOf": [],
+    "greatCity": false,
+    "foundedYear": null,
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "model knowledge — needs verification. Phase 9 addition. Mountain stronghold of the Shansabani chiefs [U] location approximate"
+    },
+    "fieldProvenance": {
+      "gamePopulation": {
+        "status": "invented",
+        "sourceIds": [],
+        "note": "game scale"
+      },
+      "owner1000": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification"
+      },
+      "foundedYear": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification; ancient or unknown foundation, null used"
+      },
+      "religionShares": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification; [U] proportions are illustrative"
+      },
+      "localNames": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification"
+      },
+      "tier": {
+        "status": "invented",
+        "sourceIds": [],
+        "note": "game scale: tier follows gamePopulation (balance.json settlement.cityTierMinPop)"
+      }
+    }
+  },
+  {
+    "id": "farah",
+    "name": "Farah",
+    "localNames": [
+      {
+        "lang": "fa",
+        "name": "Farāh",
+        "script": "Latn"
+      }
+    ],
+    "modernName": "Farah, Afghanistan",
+    "lat": 32.37,
+    "lon": 62.11,
+    "regionName": "Sistan north",
+    "type": "city",
+    "tier": 2,
+    "gamePopulation": 1200,
+    "historicalPopulationEstimate": null,
+    "owner1000": "independent",
+    "localPolityName": "Saffarid amirate of Sistan",
+    "culture": "persian",
+    "religionShares": {
+      "sunni_islam": 9000,
+      "zoroastrianism": 500,
+      "church_of_the_east": 500
+    },
+    "startingBuildings": [
+      ["core_government", 2],
+      ["walls", 1],
+      ["farms", 1],
+      ["worship_sunni", 1]
+    ],
+    "resources": ["grain"],
+    "isPort": false,
+    "onRiver": true,
+    "wallLevel": 1,
+    "isCapital": false,
+    "heartlandOf": [],
+    "greatCity": false,
+    "foundedYear": null,
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "model knowledge — needs verification. Phase 9 addition. Under Khalaf ibn Ahmad of Sistan until 1003 [U]"
+    },
+    "fieldProvenance": {
+      "gamePopulation": {
+        "status": "invented",
+        "sourceIds": [],
+        "note": "game scale"
+      },
+      "owner1000": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification"
+      },
+      "foundedYear": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification; ancient or unknown foundation, null used"
+      },
+      "religionShares": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification; [U] proportions are illustrative"
+      },
+      "localNames": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification"
+      },
+      "tier": {
+        "status": "invented",
+        "sourceIds": [],
+        "note": "game scale: tier follows gamePopulation (balance.json settlement.cityTierMinPop)"
+      }
+    }
+  },
+  {
+    "id": "zaranj",
+    "name": "Zaranj",
+    "localNames": [
+      {
+        "lang": "fa",
+        "name": "Zarang",
+        "script": "Latn"
+      }
+    ],
+    "modernName": "Zaranj, Afghanistan",
+    "lat": 31.0,
+    "lon": 61.86,
+    "regionName": "Sistan",
+    "type": "city",
+    "tier": 3,
+    "gamePopulation": 3500,
+    "historicalPopulationEstimate": null,
+    "owner1000": "independent",
+    "localPolityName": "Saffarid amirate of Sistan",
+    "culture": "persian",
+    "religionShares": {
+      "sunni_islam": 9000,
+      "zoroastrianism": 500,
+      "church_of_the_east": 500
+    },
+    "startingBuildings": [
+      ["core_government", 3],
+      ["walls", 2],
+      ["farms", 2],
+      ["worship_sunni", 1],
+      ["markets", 1]
+    ],
+    "resources": ["grain"],
+    "isPort": false,
+    "onRiver": true,
+    "wallLevel": 2,
+    "isCapital": false,
+    "heartlandOf": [],
+    "greatCity": false,
+    "foundedYear": null,
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "model knowledge — needs verification. Phase 9 addition. Capital of Sistan under the last Saffarid, Khalaf ibn Ahmad"
+    },
+    "fieldProvenance": {
+      "gamePopulation": {
+        "status": "invented",
+        "sourceIds": [],
+        "note": "game scale"
+      },
+      "owner1000": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification"
+      },
+      "foundedYear": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification; ancient or unknown foundation, null used"
+      },
+      "religionShares": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification; [U] proportions are illustrative"
+      },
+      "localNames": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification"
+      },
+      "tier": {
+        "status": "invented",
+        "sourceIds": [],
+        "note": "game scale: tier follows gamePopulation (balance.json settlement.cityTierMinPop)"
+      }
+    }
+  },
+  {
+    "id": "karashahr",
+    "name": "Karashahr",
+    "localNames": [
+      {
+        "lang": "oui",
+        "name": "Solmï",
+        "script": "Latn"
+      }
+    ],
+    "modernName": "Yanqi, Xinjiang, China",
+    "lat": 42.06,
+    "lon": 86.57,
+    "regionName": "Tarim north",
+    "type": "city",
+    "tier": 2,
+    "gamePopulation": 1200,
+    "historicalPopulationEstimate": null,
+    "owner1000": "qocho",
+    "localPolityName": null,
+    "culture": "turkic_steppe",
+    "religionShares": {
+      "buddhism": 8000,
+      "church_of_the_east": 1000,
+      "tengri_steppe": 1000
+    },
+    "startingBuildings": [
+      ["core_government", 2],
+      ["walls", 1],
+      ["farms", 1],
+      ["worship_buddhist", 1]
+    ],
+    "resources": ["horses"],
+    "isPort": false,
+    "onRiver": true,
+    "wallLevel": 1,
+    "isCapital": false,
+    "heartlandOf": [],
+    "greatCity": false,
+    "foundedYear": null,
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "model knowledge — needs verification. Phase 9 addition. Old Agnean city under the Uyghurs of Qocho [U]"
+    },
+    "fieldProvenance": {
+      "gamePopulation": {
+        "status": "invented",
+        "sourceIds": [],
+        "note": "game scale"
+      },
+      "owner1000": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification"
+      },
+      "foundedYear": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification; ancient or unknown foundation, null used"
+      },
+      "religionShares": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification; [U] proportions are illustrative"
+      },
+      "localNames": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification"
+      },
+      "tier": {
+        "status": "invented",
+        "sourceIds": [],
+        "note": "game scale: tier follows gamePopulation (balance.json settlement.cityTierMinPop)"
+      }
+    }
+  },
+  {
+    "id": "kucha",
+    "name": "Kucha",
+    "localNames": [
+      {
+        "lang": "oui",
+        "name": "Küsän",
+        "script": "Latn"
+      }
+    ],
+    "modernName": "Kuqa, Xinjiang, China",
+    "lat": 41.72,
+    "lon": 82.96,
+    "regionName": "Tarim north",
+    "type": "city",
+    "tier": 3,
+    "gamePopulation": 3500,
+    "historicalPopulationEstimate": null,
+    "owner1000": "qocho",
+    "localPolityName": null,
+    "culture": "turkic_steppe",
+    "religionShares": {
+      "buddhism": 8000,
+      "church_of_the_east": 1000,
+      "tengri_steppe": 1000
+    },
+    "startingBuildings": [
+      ["core_government", 3],
+      ["walls", 2],
+      ["farms", 2],
+      ["worship_buddhist", 1],
+      ["markets", 1]
+    ],
+    "resources": ["cotton", "copper"],
+    "isPort": false,
+    "onRiver": true,
+    "wallLevel": 2,
+    "isCapital": false,
+    "heartlandOf": [],
+    "greatCity": false,
+    "foundedYear": null,
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "model knowledge — needs verification. Phase 9 addition. Buddhist oasis city of the northern Tarim [U] owner"
+    },
+    "fieldProvenance": {
+      "gamePopulation": {
+        "status": "invented",
+        "sourceIds": [],
+        "note": "game scale"
+      },
+      "owner1000": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification; [U] owner in 1000"
+      },
+      "foundedYear": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification; ancient or unknown foundation, null used"
+      },
+      "religionShares": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification; [U] proportions are illustrative"
+      },
+      "localNames": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification"
+      },
+      "tier": {
+        "status": "invented",
+        "sourceIds": [],
+        "note": "game scale: tier follows gamePopulation (balance.json settlement.cityTierMinPop)"
+      }
+    }
+  },
+  {
+    "id": "aksu",
+    "name": "Aksu",
+    "localNames": [
+      {
+        "lang": "oui",
+        "name": "Aqsu",
+        "script": "Latn"
+      }
+    ],
+    "modernName": "Aksu, Xinjiang, China",
+    "lat": 41.17,
+    "lon": 80.26,
+    "regionName": "Tarim northwest",
+    "type": "city",
+    "tier": 2,
+    "gamePopulation": 1200,
+    "historicalPopulationEstimate": null,
+    "owner1000": "qocho",
+    "localPolityName": null,
+    "culture": "turkic_steppe",
+    "religionShares": {
+      "buddhism": 8000,
+      "church_of_the_east": 1000,
+      "tengri_steppe": 1000
+    },
+    "startingBuildings": [
+      ["core_government", 2],
+      ["walls", 1],
+      ["farms", 1],
+      ["worship_buddhist", 1]
+    ],
+    "resources": ["cotton"],
+    "isPort": false,
+    "onRiver": true,
+    "wallLevel": 1,
+    "isCapital": false,
+    "heartlandOf": [],
+    "greatCity": false,
+    "foundedYear": null,
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "model knowledge — needs verification. Phase 9 addition. Oasis on the Kara-Khanid frontier [U] owner"
+    },
+    "fieldProvenance": {
+      "gamePopulation": {
+        "status": "invented",
+        "sourceIds": [],
+        "note": "game scale"
+      },
+      "owner1000": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification; [U] owner in 1000"
+      },
+      "foundedYear": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification; ancient or unknown foundation, null used"
+      },
+      "religionShares": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification; [U] proportions are illustrative"
+      },
+      "localNames": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification"
+      },
+      "tier": {
+        "status": "invented",
+        "sourceIds": [],
+        "note": "game scale: tier follows gamePopulation (balance.json settlement.cityTierMinPop)"
+      }
+    }
+  },
+  {
+    "id": "hami",
+    "name": "Qumul",
+    "localNames": [
+      {
+        "lang": "oui",
+        "name": "Qamïl",
+        "script": "Latn"
+      }
+    ],
+    "modernName": "Hami, Xinjiang, China",
+    "lat": 42.82,
+    "lon": 93.51,
+    "regionName": "Hami",
+    "type": "city",
+    "tier": 2,
+    "gamePopulation": 1200,
+    "historicalPopulationEstimate": null,
+    "owner1000": "qocho",
+    "localPolityName": null,
+    "culture": "turkic_steppe",
+    "religionShares": {
+      "buddhism": 8000,
+      "church_of_the_east": 1000,
+      "tengri_steppe": 1000
+    },
+    "startingBuildings": [
+      ["core_government", 2],
+      ["walls", 1],
+      ["farms", 1],
+      ["worship_buddhist", 1]
+    ],
+    "resources": ["grain", "wine"],
+    "isPort": false,
+    "onRiver": false,
+    "wallLevel": 1,
+    "isCapital": false,
+    "heartlandOf": [],
+    "greatCity": false,
+    "foundedYear": null,
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "model knowledge — needs verification. Phase 9 addition. Gateway oasis between Gansu and Turfan [U] owner"
+    },
+    "fieldProvenance": {
+      "gamePopulation": {
+        "status": "invented",
+        "sourceIds": [],
+        "note": "game scale"
+      },
+      "owner1000": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification; [U] owner in 1000"
+      },
+      "foundedYear": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification; ancient or unknown foundation, null used"
+      },
+      "religionShares": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification; [U] proportions are illustrative"
+      },
+      "localNames": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification"
+      },
+      "tier": {
+        "status": "invented",
+        "sourceIds": [],
+        "note": "game scale: tier follows gamePopulation (balance.json settlement.cityTierMinPop)"
+      }
+    }
+  },
+  {
+    "id": "yarkand",
+    "name": "Yarkand",
+    "localNames": [
+      {
+        "lang": "kho",
+        "name": "Yārkand",
+        "script": "Latn"
+      }
+    ],
+    "modernName": "Yarkant, Xinjiang, China",
+    "lat": 38.42,
+    "lon": 77.24,
+    "regionName": "Tarim southwest",
+    "type": "city",
+    "tier": 2,
+    "gamePopulation": 1200,
+    "historicalPopulationEstimate": null,
+    "owner1000": "khotan",
+    "localPolityName": null,
+    "culture": "turkic_steppe",
+    "religionShares": {
+      "buddhism": 9500,
+      "sunni_islam": 500
+    },
+    "startingBuildings": [
+      ["core_government", 2],
+      ["walls", 1],
+      ["farms", 1],
+      ["worship_buddhist", 1]
+    ],
+    "resources": ["grain", "jade"],
+    "isPort": false,
+    "onRiver": true,
+    "wallLevel": 1,
+    "isCapital": false,
+    "heartlandOf": [],
+    "greatCity": false,
+    "foundedYear": null,
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "model knowledge — needs verification. Phase 9 addition. Contested between Khotan and the Kara-Khanids [U] owner in 1000"
+    },
+    "fieldProvenance": {
+      "gamePopulation": {
+        "status": "invented",
+        "sourceIds": [],
+        "note": "game scale"
+      },
+      "owner1000": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification; [U] owner in 1000"
+      },
+      "foundedYear": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification; ancient or unknown foundation, null used"
+      },
+      "religionShares": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification; [U] proportions are illustrative"
+      },
+      "localNames": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification"
+      },
+      "tier": {
+        "status": "invented",
+        "sourceIds": [],
+        "note": "game scale: tier follows gamePopulation (balance.json settlement.cityTierMinPop)"
+      }
+    }
+  },
+  {
+    "id": "keriya",
+    "name": "Keriya",
+    "localNames": [
+      {
+        "lang": "kho",
+        "name": "Phema",
+        "script": "Latn"
+      }
+    ],
+    "modernName": "Yutian, Xinjiang, China",
+    "lat": 36.86,
+    "lon": 81.67,
+    "regionName": "Khotan east",
+    "type": "city",
+    "tier": 1,
+    "gamePopulation": 300,
+    "historicalPopulationEstimate": null,
+    "owner1000": "khotan",
+    "localPolityName": null,
+    "culture": "turkic_steppe",
+    "religionShares": {
+      "buddhism": 9500,
+      "sunni_islam": 500
+    },
+    "startingBuildings": [
+      ["core_government", 1],
+      ["farms", 1],
+      ["worship_buddhist", 1]
+    ],
+    "resources": ["jade"],
+    "isPort": false,
+    "onRiver": true,
+    "wallLevel": 0,
+    "isCapital": false,
+    "heartlandOf": ["khotan"],
+    "greatCity": false,
+    "foundedYear": null,
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "model knowledge — needs verification. Phase 9 addition. Small oasis east of Khotan [U] identification of Phema"
+    },
+    "fieldProvenance": {
+      "gamePopulation": {
+        "status": "invented",
+        "sourceIds": [],
+        "note": "game scale"
+      },
+      "owner1000": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification"
+      },
+      "foundedYear": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification; ancient or unknown foundation, null used"
+      },
+      "religionShares": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification; [U] proportions are illustrative"
+      },
+      "localNames": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification"
+      },
+      "tier": {
+        "status": "invented",
+        "sourceIds": [],
+        "note": "game scale: tier follows gamePopulation (balance.json settlement.cityTierMinPop)"
+      }
+    }
+  },
+  {
+    "id": "chira",
+    "name": "Chira",
+    "localNames": [
+      {
+        "lang": "kho",
+        "name": "Cira",
+        "script": "Latn"
+      }
+    ],
+    "modernName": "Qira, Xinjiang, China",
+    "lat": 37.02,
+    "lon": 80.8,
+    "regionName": "Khotan east",
+    "type": "city",
+    "tier": 1,
+    "gamePopulation": 300,
+    "historicalPopulationEstimate": null,
+    "owner1000": "khotan",
+    "localPolityName": null,
+    "culture": "turkic_steppe",
+    "religionShares": {
+      "buddhism": 9500,
+      "sunni_islam": 500
+    },
+    "startingBuildings": [
+      ["core_government", 1],
+      ["farms", 1],
+      ["worship_buddhist", 1]
+    ],
+    "resources": ["grain"],
+    "isPort": false,
+    "onRiver": true,
+    "wallLevel": 0,
+    "isCapital": false,
+    "heartlandOf": ["khotan"],
+    "greatCity": false,
+    "foundedYear": null,
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "model knowledge — needs verification. Phase 9 addition. Oasis town of the Khotan kingdom"
+    },
+    "fieldProvenance": {
+      "gamePopulation": {
+        "status": "invented",
+        "sourceIds": [],
+        "note": "game scale"
+      },
+      "owner1000": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification"
+      },
+      "foundedYear": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification; ancient or unknown foundation, null used"
+      },
+      "religionShares": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification; [U] proportions are illustrative"
+      },
+      "localNames": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification"
+      },
+      "tier": {
+        "status": "invented",
+        "sourceIds": [],
+        "note": "game scale: tier follows gamePopulation (balance.json settlement.cityTierMinPop)"
+      }
+    }
+  },
+  {
+    "id": "pishan",
+    "name": "Guma",
+    "localNames": [
+      {
+        "lang": "kho",
+        "name": "Gūmā",
+        "script": "Latn"
+      }
+    ],
+    "modernName": "Pishan, Xinjiang, China",
+    "lat": 37.62,
+    "lon": 78.28,
+    "regionName": "Khotan west",
+    "type": "city",
+    "tier": 1,
+    "gamePopulation": 300,
+    "historicalPopulationEstimate": null,
+    "owner1000": "khotan",
+    "localPolityName": null,
+    "culture": "turkic_steppe",
+    "religionShares": {
+      "buddhism": 9500,
+      "sunni_islam": 500
+    },
+    "startingBuildings": [
+      ["core_government", 1],
+      ["farms", 1],
+      ["worship_buddhist", 1]
+    ],
+    "resources": ["jade"],
+    "isPort": false,
+    "onRiver": true,
+    "wallLevel": 0,
+    "isCapital": false,
+    "heartlandOf": [],
+    "greatCity": false,
+    "foundedYear": null,
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "model knowledge — needs verification. Phase 9 addition. Western oasis of the Khotan kingdom"
+    },
+    "fieldProvenance": {
+      "gamePopulation": {
+        "status": "invented",
+        "sourceIds": [],
+        "note": "game scale"
+      },
+      "owner1000": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification"
+      },
+      "foundedYear": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification; ancient or unknown foundation, null used"
+      },
+      "religionShares": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification; [U] proportions are illustrative"
+      },
+      "localNames": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification"
+      },
+      "tier": {
+        "status": "invented",
+        "sourceIds": [],
+        "note": "game scale: tier follows gamePopulation (balance.json settlement.cityTierMinPop)"
+      }
+    }
+  },
+  {
+    "id": "tashkurgan",
+    "name": "Tashkurgan",
+    "localNames": [
+      {
+        "lang": "fa",
+        "name": "Sarīkūl",
+        "script": "Latn"
+      }
+    ],
+    "modernName": "Taxkorgan, Xinjiang, China",
+    "lat": 37.77,
+    "lon": 75.23,
+    "regionName": "Sarikol",
+    "type": "castle",
+    "tier": 1,
+    "gamePopulation": 400,
+    "historicalPopulationEstimate": null,
+    "owner1000": "karakhanids",
+    "localPolityName": null,
+    "culture": "turkic_steppe",
+    "religionShares": {
+      "buddhism": 9500,
+      "sunni_islam": 500
+    },
+    "startingBuildings": [
+      ["core_government", 1],
+      ["walls", 1],
+      ["farms", 1],
+      ["worship_buddhist", 1]
+    ],
+    "resources": ["horses"],
+    "isPort": false,
+    "onRiver": false,
+    "wallLevel": 1,
+    "isCapital": false,
+    "heartlandOf": [],
+    "greatCity": false,
+    "foundedYear": null,
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "model knowledge — needs verification. Phase 9 addition. Stone fort on the Pamir road [U] owner"
+    },
+    "fieldProvenance": {
+      "gamePopulation": {
+        "status": "invented",
+        "sourceIds": [],
+        "note": "game scale"
+      },
+      "owner1000": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification; [U] owner in 1000"
+      },
+      "foundedYear": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification; ancient or unknown foundation, null used"
+      },
+      "religionShares": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification; [U] proportions are illustrative"
+      },
+      "localNames": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification"
+      },
+      "tier": {
+        "status": "invented",
+        "sourceIds": [],
+        "note": "game scale: tier follows gamePopulation (balance.json settlement.cityTierMinPop)"
+      }
+    }
+  },
+  {
+    "id": "purang",
+    "name": "Purang",
+    "localNames": [
+      {
+        "lang": "bo",
+        "name": "Spu hreng",
+        "script": "Latn"
+      }
+    ],
+    "modernName": "Burang (Taklakot), Tibet, China",
+    "lat": 30.3,
+    "lon": 81.18,
+    "regionName": "Ngari",
+    "type": "castle",
+    "tier": 1,
+    "gamePopulation": 400,
+    "historicalPopulationEstimate": null,
+    "owner1000": "independent",
+    "localPolityName": "Kingdom of Guge",
+    "culture": "tibetan",
+    "religionShares": {
+      "buddhism": 10000
+    },
+    "startingBuildings": [
+      ["core_government", 1],
+      ["walls", 1],
+      ["farms", 1],
+      ["worship_buddhist", 1]
+    ],
+    "resources": ["wool", "salt"],
+    "isPort": false,
+    "onRiver": false,
+    "wallLevel": 1,
+    "isCapital": false,
+    "heartlandOf": [],
+    "greatCity": false,
+    "foundedYear": null,
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "model knowledge — needs verification. Phase 9 addition. Part of the realm of Yeshe-Ö and his brother [U]"
+    },
+    "fieldProvenance": {
+      "gamePopulation": {
+        "status": "invented",
+        "sourceIds": [],
+        "note": "game scale"
+      },
+      "owner1000": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification"
+      },
+      "foundedYear": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification; ancient or unknown foundation, null used"
+      },
+      "religionShares": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification; [U] proportions are illustrative"
+      },
+      "localNames": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification"
+      },
+      "tier": {
+        "status": "invented",
+        "sourceIds": [],
+        "note": "game scale: tier follows gamePopulation (balance.json settlement.cityTierMinPop)"
+      }
+    }
+  },
+  {
+    "id": "rutog",
+    "name": "Rutog",
+    "localNames": [
+      {
+        "lang": "bo",
+        "name": "Ru thog",
+        "script": "Latn"
+      }
+    ],
+    "modernName": "Rutog, Tibet, China",
+    "lat": 33.4,
+    "lon": 79.7,
+    "regionName": "Ngari",
+    "type": "castle",
+    "tier": 1,
+    "gamePopulation": 400,
+    "historicalPopulationEstimate": null,
+    "owner1000": "independent",
+    "localPolityName": "Kingdom of Guge",
+    "culture": "tibetan",
+    "religionShares": {
+      "buddhism": 10000
+    },
+    "startingBuildings": [
+      ["core_government", 1],
+      ["walls", 1],
+      ["farms", 1],
+      ["worship_buddhist", 1]
+    ],
+    "resources": ["wool", "salt"],
+    "isPort": false,
+    "onRiver": false,
+    "wallLevel": 1,
+    "isCapital": false,
+    "heartlandOf": [],
+    "greatCity": false,
+    "foundedYear": null,
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "model knowledge — needs verification. Phase 9 addition. Fort on the Ladakh road [U] owner"
+    },
+    "fieldProvenance": {
+      "gamePopulation": {
+        "status": "invented",
+        "sourceIds": [],
+        "note": "game scale"
+      },
+      "owner1000": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification; [U] owner in 1000"
+      },
+      "foundedYear": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification; ancient or unknown foundation, null used"
+      },
+      "religionShares": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification; [U] proportions are illustrative"
+      },
+      "localNames": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification"
+      },
+      "tier": {
+        "status": "invented",
+        "sourceIds": [],
+        "note": "game scale: tier follows gamePopulation (balance.json settlement.cityTierMinPop)"
+      }
+    }
+  },
+  {
+    "id": "shey",
+    "name": "Shey",
+    "localNames": [
+      {
+        "lang": "bo",
+        "name": "Shel",
+        "script": "Latn"
+      }
+    ],
+    "modernName": "Shey, Ladakh, India",
+    "lat": 34.07,
+    "lon": 77.64,
+    "regionName": "Maryul",
+    "type": "castle",
+    "tier": 1,
+    "gamePopulation": 400,
+    "historicalPopulationEstimate": null,
+    "owner1000": "independent",
+    "localPolityName": "Kingdom of Maryul",
+    "culture": "tibetan",
+    "religionShares": {
+      "buddhism": 10000
+    },
+    "startingBuildings": [
+      ["core_government", 1],
+      ["walls", 1],
+      ["farms", 1],
+      ["worship_buddhist", 1]
+    ],
+    "resources": ["wool"],
+    "isPort": false,
+    "onRiver": true,
+    "wallLevel": 1,
+    "isCapital": false,
+    "heartlandOf": [],
+    "greatCity": false,
+    "foundedYear": null,
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "model knowledge — needs verification. Phase 9 addition. Seat of the kings of Maryul (Ladakh) [U]"
+    },
+    "fieldProvenance": {
+      "gamePopulation": {
+        "status": "invented",
+        "sourceIds": [],
+        "note": "game scale"
+      },
+      "owner1000": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification"
+      },
+      "foundedYear": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification; ancient or unknown foundation, null used"
+      },
+      "religionShares": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification; [U] proportions are illustrative"
+      },
+      "localNames": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification"
+      },
+      "tier": {
+        "status": "invented",
+        "sourceIds": [],
+        "note": "game scale: tier follows gamePopulation (balance.json settlement.cityTierMinPop)"
+      }
+    }
+  },
+  {
+    "id": "lhatse",
+    "name": "Lhatse",
+    "localNames": [
+      {
+        "lang": "bo",
+        "name": "Lha rtse",
+        "script": "Latn"
+      }
+    ],
+    "modernName": "Lhatse, Tibet, China",
+    "lat": 29.08,
+    "lon": 87.63,
+    "regionName": "Tsang",
+    "type": "city",
+    "tier": 1,
+    "gamePopulation": 300,
+    "historicalPopulationEstimate": null,
+    "owner1000": "independent",
+    "localPolityName": "Clan lordships of Tsang",
+    "culture": "tibetan",
+    "religionShares": {
+      "buddhism": 10000
+    },
+    "startingBuildings": [
+      ["core_government", 1],
+      ["farms", 1],
+      ["worship_buddhist", 1]
+    ],
+    "resources": ["wool", "salt"],
+    "isPort": false,
+    "onRiver": true,
+    "wallLevel": 0,
+    "isCapital": false,
+    "heartlandOf": [],
+    "greatCity": false,
+    "foundedYear": null,
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "model knowledge — needs verification. Phase 9 addition. Tsang valley seat [U]"
+    },
+    "fieldProvenance": {
+      "gamePopulation": {
+        "status": "invented",
+        "sourceIds": [],
+        "note": "game scale"
+      },
+      "owner1000": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification"
+      },
+      "foundedYear": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification; ancient or unknown foundation, null used"
+      },
+      "religionShares": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification; [U] proportions are illustrative"
+      },
+      "localNames": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification"
+      },
+      "tier": {
+        "status": "invented",
+        "sourceIds": [],
+        "note": "game scale: tier follows gamePopulation (balance.json settlement.cityTierMinPop)"
+      }
+    }
+  },
+  {
+    "id": "kyirong",
+    "name": "Kyirong",
+    "localNames": [
+      {
+        "lang": "bo",
+        "name": "Skyid grong",
+        "script": "Latn"
+      }
+    ],
+    "modernName": "Gyirong, Tibet, China",
+    "lat": 28.86,
+    "lon": 85.3,
+    "regionName": "Mangyul",
+    "type": "city",
+    "tier": 1,
+    "gamePopulation": 300,
+    "historicalPopulationEstimate": null,
+    "owner1000": "independent",
+    "localPolityName": "Clan lordships of Tsang",
+    "culture": "tibetan",
+    "religionShares": {
+      "buddhism": 10000
+    },
+    "startingBuildings": [
+      ["core_government", 1],
+      ["farms", 1],
+      ["worship_buddhist", 1]
+    ],
+    "resources": ["wool"],
+    "isPort": false,
+    "onRiver": false,
+    "wallLevel": 0,
+    "isCapital": false,
+    "heartlandOf": [],
+    "greatCity": false,
+    "foundedYear": null,
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "model knowledge — needs verification. Phase 9 addition. Trade route between Nepal and Tibet [U]"
+    },
+    "fieldProvenance": {
+      "gamePopulation": {
+        "status": "invented",
+        "sourceIds": [],
+        "note": "game scale"
+      },
+      "owner1000": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification"
+      },
+      "foundedYear": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification; ancient or unknown foundation, null used"
+      },
+      "religionShares": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification; [U] proportions are illustrative"
+      },
+      "localNames": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification"
+      },
+      "tier": {
+        "status": "invented",
+        "sourceIds": [],
+        "note": "game scale: tier follows gamePopulation (balance.json settlement.cityTierMinPop)"
+      }
+    }
+  },
+  {
+    "id": "samye",
+    "name": "Samye",
+    "localNames": [
+      {
+        "lang": "bo",
+        "name": "Bsam yas",
+        "script": "Latn"
+      }
+    ],
+    "modernName": "Samye, Tibet, China",
+    "lat": 29.33,
+    "lon": 91.5,
+    "regionName": "Ü",
+    "type": "city",
+    "tier": 1,
+    "gamePopulation": 300,
+    "historicalPopulationEstimate": null,
+    "owner1000": "independent",
+    "localPolityName": "Clan lordships of Ü",
+    "culture": "tibetan",
+    "religionShares": {
+      "buddhism": 10000
+    },
+    "startingBuildings": [
+      ["core_government", 1],
+      ["farms", 1],
+      ["worship_buddhist", 1]
+    ],
+    "resources": ["wool"],
+    "isPort": false,
+    "onRiver": true,
+    "wallLevel": 0,
+    "isCapital": false,
+    "heartlandOf": [],
+    "greatCity": false,
+    "foundedYear": null,
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "model knowledge — needs verification. Phase 9 addition. The first Tibetan monastery, at the start of the Buddhist revival"
+    },
+    "fieldProvenance": {
+      "gamePopulation": {
+        "status": "invented",
+        "sourceIds": [],
+        "note": "game scale"
+      },
+      "owner1000": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification"
+      },
+      "foundedYear": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification; ancient or unknown foundation, null used"
+      },
+      "religionShares": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification; [U] proportions are illustrative"
+      },
+      "localNames": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification"
+      },
+      "tier": {
+        "status": "invented",
+        "sourceIds": [],
+        "note": "game scale: tier follows gamePopulation (balance.json settlement.cityTierMinPop)"
+      }
+    }
+  },
+  {
+    "id": "kipchak_camps",
+    "name": "Kipchak camps",
+    "localNames": [
+      {
+        "lang": "otk",
+        "name": "Qïpčaq",
+        "script": "Latn"
+      }
+    ],
+    "modernName": "Tobol steppe, Kazakhstan",
+    "lat": 51.5,
+    "lon": 66.5,
+    "regionName": "Tobol steppe",
+    "type": "castle",
+    "tier": 1,
+    "gamePopulation": 400,
+    "historicalPopulationEstimate": null,
+    "owner1000": "kimeks",
+    "localPolityName": null,
+    "culture": "turkic_steppe",
+    "religionShares": {
+      "tengri_steppe": 10000
+    },
+    "startingBuildings": [
+      ["core_government", 1],
+      ["walls", 1],
+      ["farms", 1],
+      ["worship_steppe", 1]
+    ],
+    "resources": ["horses", "furs"],
+    "isPort": false,
+    "onRiver": true,
+    "wallLevel": 1,
+    "isCapital": false,
+    "heartlandOf": [],
+    "greatCity": false,
+    "foundedYear": null,
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "model knowledge — needs verification. Phase 9 addition. Pastures of the Kipchaks, the western part of the Kimek confederation [U] location descriptive"
+    },
+    "fieldProvenance": {
+      "gamePopulation": {
+        "status": "invented",
+        "sourceIds": [],
+        "note": "game scale"
+      },
+      "owner1000": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification"
+      },
+      "foundedYear": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification; ancient or unknown foundation, null used"
+      },
+      "religionShares": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification; [U] proportions are illustrative"
+      },
+      "localNames": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification"
+      },
+      "tier": {
+        "status": "invented",
+        "sourceIds": [],
+        "note": "game scale: tier follows gamePopulation (balance.json settlement.cityTierMinPop)"
+      }
+    }
+  },
+  {
+    "id": "zaysan_camps",
+    "name": "Zaysan camps",
+    "localNames": [
+      {
+        "lang": "otk",
+        "name": "Zaysan",
+        "script": "Latn"
+      }
+    ],
+    "modernName": "Lake Zaysan, Kazakhstan",
+    "lat": 47.9,
+    "lon": 84.0,
+    "regionName": "Upper Irtysh",
+    "type": "castle",
+    "tier": 1,
+    "gamePopulation": 400,
+    "historicalPopulationEstimate": null,
+    "owner1000": "kimeks",
+    "localPolityName": null,
+    "culture": "turkic_steppe",
+    "religionShares": {
+      "tengri_steppe": 10000
+    },
+    "startingBuildings": [
+      ["core_government", 1],
+      ["walls", 1],
+      ["farms", 1],
+      ["worship_steppe", 1]
+    ],
+    "resources": ["horses"],
+    "isPort": false,
+    "onRiver": true,
+    "wallLevel": 1,
+    "isCapital": false,
+    "heartlandOf": ["kimeks"],
+    "greatCity": false,
+    "foundedYear": null,
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "model knowledge — needs verification. Phase 9 addition. Kimek pastures on the upper Irtysh [U] location descriptive"
+    },
+    "fieldProvenance": {
+      "gamePopulation": {
+        "status": "invented",
+        "sourceIds": [],
+        "note": "game scale"
+      },
+      "owner1000": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification"
+      },
+      "foundedYear": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification; ancient or unknown foundation, null used"
+      },
+      "religionShares": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification; [U] proportions are illustrative"
+      },
+      "localNames": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification"
+      },
+      "tier": {
+        "status": "invented",
+        "sourceIds": [],
+        "note": "game scale: tier follows gamePopulation (balance.json settlement.cityTierMinPop)"
+      }
+    }
+  },
+  {
+    "id": "abakan",
+    "name": "Abakan",
+    "localNames": [
+      {
+        "lang": "otk",
+        "name": "Qïrqïz",
+        "script": "Latn"
+      }
+    ],
+    "modernName": "Minusinsk basin, Russia",
+    "lat": 53.7,
+    "lon": 91.4,
+    "regionName": "Minusinsk basin",
+    "type": "city",
+    "tier": 1,
+    "gamePopulation": 300,
+    "historicalPopulationEstimate": null,
+    "owner1000": "independent",
+    "localPolityName": "Yenisei Kyrgyz",
+    "culture": "turkic_steppe",
+    "religionShares": {
+      "tengri_steppe": 10000
+    },
+    "startingBuildings": [
+      ["core_government", 1],
+      ["farms", 1],
+      ["worship_steppe", 1]
+    ],
+    "resources": ["furs", "iron"],
+    "isPort": false,
+    "onRiver": true,
+    "wallLevel": 0,
+    "isCapital": false,
+    "heartlandOf": [],
+    "greatCity": false,
+    "foundedYear": null,
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "model knowledge — needs verification. Phase 9 addition. Heartland of the Yenisei Kyrgyz [U] location descriptive"
+    },
+    "fieldProvenance": {
+      "gamePopulation": {
+        "status": "invented",
+        "sourceIds": [],
+        "note": "game scale"
+      },
+      "owner1000": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification"
+      },
+      "foundedYear": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification; ancient or unknown foundation, null used"
+      },
+      "religionShares": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification; [U] proportions are illustrative"
+      },
+      "localNames": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification"
       },
       "tier": {
         "status": "invented",

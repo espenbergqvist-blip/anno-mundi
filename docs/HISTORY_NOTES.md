@@ -411,3 +411,60 @@ Everything added in Phase 6a is **estimated (model knowledge — needs verificat
   - The epidemics in the Americas are shown as a sharp fall in population, soberly; historical mortality was catastrophic and spread over generations.
   - The Norse voyage west around 1000 is a culture event with no lasting settlement, matching L'Anse aux Meadows.
 - **Polynesian settlement:** Rapa Nui (window 1150–1200) and Aotearoa (window 1250–1300) are settled at Anakena and Te Pokohiwi (Wairau Bar). Both dates are debated.
+
+## 23. Phase 9: the bigger world (29 November 2026)
+Every record added in Phase 9 is `estimated` ("model knowledge — needs verification"); no source was opened. The choices below are marked `[U]` in the data and are the ones most worth checking.
+
+### Cultures: nearest fits where no regional culture exists
+- **Uralic and Baltic peoples:**
+  - Finnic, Sámi, Volga-Finnic and Permian places use `east_slavic`.
+  - Prussian, Curonian, Lithuanian and Latgalian places use `west_slavic`.
+- **Celtic Britain and Brittany:** Welsh, Cumbric and Breton towns use `gaelic`.
+- **Kurdish dynasties' towns** (the Marwanids, Hasanwayhids and Shaddadids) use `persian`.
+- **Khotan** uses `turkic_steppe`, although Khotanese is an Iranian language.
+- **Northeast Asia:** Jurchen, Amur, Nivkh and Okhotsk-culture places use `mongolic` as a stand-in for Tungusic and Paleo-Siberian peoples. Ainu (Satsumon) and Ryukyuan villages use `japanese`.
+- **West Africa:**
+  - Gao and Kukiya (Songhai) use `central_sudanic`.
+  - Ife (Yoruba) uses `central_sudanic`.
+  - Takrur uses `mande`.
+- **Southern Africa:** Khoe and San sites use `southern_bantu`.
+- **The Pacific:** Micronesia and island Melanesia use `polynesian`. Australia and the New Guinea highlands keep the group culture `americas_oceania`.
+- **Mesoamerica:** Oaxaca (the Zapotec and Mixtec towns) uses `central_mexican`.
+
+### Religions: nearest fits
+- **No religion entry exists for these peoples:** the Beja, Darfur and Daju, Kordofan, the Khoe and San, the Malagasy and Rift Valley herders. They use the nearest African grouping.
+- **Barghawata:** their own revealed faith is represented by Sunni Islam as a placeholder.
+- **Southeast Asia:** Yi, Zhuang, Tai, Batak and island peoples use the nearest available category.
+- **Damot was left out,** rather than give it a religion that misrepresents it.
+
+### Realms of 1000 that are simplifications
+- **Jurchen chiefdoms:** made one realm, though they were not unified in 1000.
+- **Thaton (Rāmaññadesa):** a unified kingdom around 1000 is doubted.
+- **Shewa:** known only from a later chronicle; its seat is unlocated.
+- **Muisca:** the confederations are documented for the 15th–16th centuries.
+- **Zaachila:** its primacy dates from after 1100.
+- **Viti (Fiji):** a game simplification.
+- **Hamdanids at Aleppo:** the line ended in 1002–04 under the regent Luʾluʾ.
+- **Burgundy:** Rudolf III's court moved around; Lausanne is the capital chosen here.
+
+### Owners of 1000 worth checking
+- Provence and Basel are given to Burgundy; Moravia to Poland; Split to Venice (the expedition of 1000).
+- Ras and Bar are independent, though both were under Samuel of Bulgaria.
+- The Kucha, Aksu and Hami oases are given to Qocho; Yarkand to Khotan; Chittor to the Paramaras; Prayaga and Ayodhya to the Pratiharas.
+- Chola control of northern Sri Lanka, Kolar and Nellore is assumed.
+- Hims, Hama and Maʿarra are given to Aleppo.
+- Theodosiopolis is Byzantine.
+- Oman: the imamate holds the interior; Sohar, Muscat and Julfar are independent.
+- Lingzhou is Song-held; it fell to the Tangut in 1002.
+
+### Places included although their peak came later
+Moundville, Aztalan, Etowah, Chimney Rock (built about 1076), Cempoala, Great Zimbabwe (early phase), Kibiro, Ingombe Ilede, Ọ̀yọ́-Ilé and Malindi. Also the Hawaiian, Rarotongan and Mangarevan villages, which follow the short East Polynesian chronology. Leifsbúðir was a short-lived Norse camp.
+
+### Places dropped
+Two settlements must be at least two map tiles apart. These places were dropped because of that rule: Lucca, Vienne, Worms, Capua, Montecassino, Amalfi, Reggio Calabria, Nîmes, Avignon and St Gallen.
+
+### Names
+- **North America:** personal names of the period are unrecorded. Names from descendant languages are used.
+- **Southern Bantu:** male names follow later royal lists; female names are long-established Shona and Sotho–Tswana names.
+- **Thinly recorded names:** some women's names for the Turkic steppe, Nubian, Mande, Ethiopian, Korean, Maya, Taíno and Nahuatl cultures follow recorded patterns rather than recorded people.
+- **Legendary figures:** some names (Saṃyogitā, Miaoshan, Chamadevi, Nāfanua, Hina, Itiba, the queens of Daura) come from tradition.

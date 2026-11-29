@@ -62,6 +62,7 @@ import type { GameEvent } from './events.ts';
 import { nextInt, rollBp, type RngState } from './rng.ts';
 import type { GameState } from './state.ts';
 import { compareIds, sortedIds } from './util/sortedIds.ts';
+import { cultureKinship } from './culture.ts';
 
 export interface TurnResult {
   state: GameState;
@@ -304,7 +305,7 @@ export function resolveTurn(world: World, stateIn: GameState, rngIn: RngState): 
           (o, i, all) =>
             o !== 'independent' &&
             o !== from &&
-            world.factions[o]?.culture === culture &&
+            cultureKinship(world, world.factions[o]?.culture ?? '', culture ?? '') > 0 &&
             all.indexOf(o) === i,
         )
         .sort(compareIds);

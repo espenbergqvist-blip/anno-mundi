@@ -10,6 +10,7 @@ import { nextInt, rollBp, type RngState } from '../rng.ts';
 import { sortedIds } from '../util/sortedIds.ts';
 import type { Attributes, CharacterState, Court } from './state.ts';
 import { effectiveLifespan, runTriggers, type TraitEvent } from './traits.ts';
+import { namesOf } from '../culture.ts';
 
 export type SuccessionLaw = 'primogeniture' | 'seniority' | 'designation' | 'elective';
 
@@ -77,7 +78,7 @@ function pickName(
   rng: RngState,
 ): [string, RngState] {
   const culture = world.factions[faction]?.culture ?? '';
-  const names = world.names[culture] ?? world.names[sortedIds(world.names)[0] ?? ''];
+  const names = namesOf(world, culture) ?? world.names[sortedIds(world.names)[0] ?? ''];
   const list = (female ? names?.female : names?.male) ?? ['Unnamed'];
   const [i, s] = nextInt(rng, list.length);
   return [list[i]!, s];

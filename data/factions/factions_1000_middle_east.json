@@ -1,0 +1,330 @@
+[
+  {
+    "id": "hamdanids",
+    "name": "Emirate of Aleppo (Hamdanid)",
+    "endonyms": [
+      {
+        "lang": "ar",
+        "name": "al-Dawla al-Ḥamdāniyya",
+        "script": "Latn"
+      }
+    ],
+    "tier": "ai_major",
+    "culture": "arab",
+    "religion": "shia_islam",
+    "religionSubtype": "twelver",
+    "capital": "aleppo",
+    "heartland": ["aleppo", "hims", "hama", "maarrat_al_numan"],
+    "rivals": ["fatimids", "byzantium"],
+    "personality": "opportunist",
+    "successionLaw": null,
+    "lineage": "patrilineal",
+    "femaleRulersAllowed": false,
+    "color": "#b04a7a",
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "model knowledge — needs verification. Phase 9 realm. Hamdanid line of Aleppo, ruled in 1000 by the regent Luʾluʾ for Abu'l-Faḍāʾil, under Byzantine and Fatimid pressure; [U] the line ended 1002–1004 and Luʾluʾ took power"
+    }
+  },
+  {
+    "id": "shaddadids",
+    "name": "Shaddadid Emirate of Arran",
+    "endonyms": [
+      {
+        "lang": "ar",
+        "name": "Banū Shaddād",
+        "script": "Latn"
+      },
+      {
+        "lang": "fa",
+        "name": "Shaddādiyān",
+        "script": "Latn"
+      }
+    ],
+    "tier": "ai_major",
+    "culture": "persian",
+    "religion": "sunni_islam",
+    "religionSubtype": null,
+    "capital": "ganja",
+    "heartland": ["ganja", "nakhchivan", "barda", "baylaqan"],
+    "rivals": ["armenia", "shirvanshahs", "georgia"],
+    "personality": "expansionist",
+    "successionLaw": null,
+    "lineage": "patrilineal",
+    "femaleRulersAllowed": false,
+    "color": "#6a4a2a",
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "model knowledge — needs verification. Phase 9 realm. Kurdish dynasty ruling Ganja and Arran; [U] no Kurdish culture in the data, persian used; [U] extent in 1000"
+    }
+  },
+  {
+    "id": "rawwadids",
+    "name": "Rawwadid Emirate of Azerbaijan",
+    "endonyms": [
+      {
+        "lang": "ar",
+        "name": "Banū Rawwād",
+        "script": "Latn"
+      },
+      {
+        "lang": "fa",
+        "name": "Ravvādiyān",
+        "script": "Latn"
+      }
+    ],
+    "tier": "ai_major",
+    "culture": "persian",
+    "religion": "sunni_islam",
+    "religionSubtype": null,
+    "capital": "tabriz",
+    "heartland": ["tabriz", "ardabil", "maragha", "urmia", "khoy"],
+    "rivals": ["shaddadids", "buyids"],
+    "personality": "defensive",
+    "successionLaw": null,
+    "lineage": "patrilineal",
+    "femaleRulersAllowed": false,
+    "color": "#8a3a6a",
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "model knowledge — needs verification. Phase 9 realm. Kurdicised dynasty of Arab origin ruling Tabrīz and Āzarbāyjān; [U] no Kurdish culture in the data, persian used; [U] extent in 1000"
+    }
+  },
+  {
+    "id": "shirvanshahs",
+    "name": "Shirvanshahs",
+    "endonyms": [
+      {
+        "lang": "fa",
+        "name": "Shirvānshāhān",
+        "script": "Latn"
+      }
+    ],
+    "tier": "ai_major",
+    "culture": "persian",
+    "religion": "sunni_islam",
+    "religionSubtype": null,
+    "capital": "shamakhi",
+    "heartland": ["shamakhi", "baku", "qabala"],
+    "rivals": ["shaddadids"],
+    "personality": "mercantile",
+    "successionLaw": null,
+    "lineage": "patrilineal",
+    "femaleRulersAllowed": false,
+    "color": "#2a7a9a",
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "model knowledge — needs verification. Phase 9 realm. Yazidid Shirvanshahs, of Arab origin and Persianised, ruling Shirvan from Shamākhī; [U] extent in 1000"
+    }
+  },
+  {
+    "id": "ziyarids",
+    "name": "Ziyarid Emirate of Gurgan and Tabaristan",
+    "endonyms": [
+      {
+        "lang": "fa",
+        "name": "Āl-e Ziyār",
+        "script": "Latn"
+      }
+    ],
+    "tier": "ai_major",
+    "culture": "persian",
+    "religion": "sunni_islam",
+    "religionSubtype": null,
+    "capital": "gorgan",
+    "heartland": ["gorgan", "sari", "amol", "astarabad", "damghan"],
+    "rivals": ["buyids"],
+    "personality": "defensive",
+    "successionLaw": null,
+    "lineage": "patrilineal",
+    "femaleRulersAllowed": false,
+    "color": "#6a9a2a",
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "model knowledge — needs verification. Phase 9 realm. Qābūs ibn Wushmgīr regained Gurgān and Ṭabaristān in 998; [U] religion of the dynasty (Sunni or Zaydī leanings) debated"
+    }
+  },
+  {
+    "id": "ziyadids",
+    "name": "Ziyadid Emirate of Zabid",
+    "endonyms": [
+      {
+        "lang": "ar",
+        "name": "Banū Ziyād",
+        "script": "Latn"
+      }
+    ],
+    "tier": "ai_major",
+    "culture": "arab",
+    "religion": "sunni_islam",
+    "religionSubtype": null,
+    "capital": "zabid",
+    "heartland": ["zabid", "mahjam", "janad"],
+    "rivals": ["fatimids"],
+    "personality": "mercantile",
+    "successionLaw": null,
+    "lineage": "patrilineal",
+    "femaleRulersAllowed": false,
+    "color": "#c06a6a",
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "model knowledge — needs verification. Phase 9 realm. Tihāma emirate nominally loyal to the ʿAbbāsids; by 1000 power lay with slave regents such as al-Ḥusayn ibn Salāma; [U] extent in 1000"
+    }
+  },
+  {
+    "id": "oman_imamate",
+    "name": "Ibadi Imamate of Oman",
+    "endonyms": [
+      {
+        "lang": "ar",
+        "name": "Imāmat ʿUmān",
+        "script": "Latn"
+      }
+    ],
+    "tier": "ai_major",
+    "culture": "arab",
+    "religion": "ibadi_islam",
+    "religionSubtype": null,
+    "capital": "nizwa",
+    "heartland": ["nizwa", "rustaq"],
+    "rivals": ["buyids", "qarmatians"],
+    "personality": "devout",
+    "successionLaw": null,
+    "lineage": "patrilineal",
+    "femaleRulersAllowed": false,
+    "color": "#5a3a7a",
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "model knowledge — needs verification. Phase 9 realm. Ibāḍī imams of the interior around Nizwā while the Buyids held influence on the coast; [U] the imamate was weak and intermittent around 1000"
+    }
+  },
+  {
+    "id": "hasanwayhids",
+    "name": "Hasanwayhid Emirate",
+    "endonyms": [
+      {
+        "lang": "ar",
+        "name": "Banū Ḥasanawayh",
+        "script": "Latn"
+      }
+    ],
+    "tier": "ai_major",
+    "culture": "persian",
+    "religion": "sunni_islam",
+    "religionSubtype": null,
+    "capital": "dinavar",
+    "heartland": ["shahrazur", "dinavar", "nahavand"],
+    "rivals": ["buyids"],
+    "personality": "defensive",
+    "successionLaw": null,
+    "lineage": "patrilineal",
+    "femaleRulersAllowed": false,
+    "color": "#9ab03a",
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "model knowledge — needs verification. Phase 9 realm. Kurdish emirate of Badr ibn Ḥasanawayh in the Zagros around Dīnawar; [U] no Kurdish culture in the data, persian used; [U] extent in 1000"
+    }
+  },
+  {
+    "id": "vaspurakan",
+    "name": "Kingdom of Vaspurakan",
+    "endonyms": [
+      {
+        "lang": "hy",
+        "name": "Vaspurakani tʻagavorutʻyun",
+        "script": "Latn"
+      }
+    ],
+    "tier": "ai_major",
+    "culture": "caucasian",
+    "religion": "miaphysite",
+    "religionSubtype": "armenian",
+    "capital": "van",
+    "heartland": ["van", "berkri"],
+    "rivals": ["marwanids"],
+    "personality": "defensive",
+    "successionLaw": null,
+    "lineage": "patrilineal",
+    "femaleRulersAllowed": false,
+    "color": "#c87aa0",
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "model knowledge — needs verification. Phase 9 realm. Artsruni kingdom around Lake Van, ceded to Byzantium in 1021; [U] romanisation needs checking"
+    }
+  },
+  {
+    "id": "banu_ifran",
+    "name": "Banu Ifran",
+    "endonyms": [
+      {
+        "lang": "ar",
+        "name": "Banū Yafran",
+        "script": "Latn"
+      },
+      {
+        "lang": "ber",
+        "name": "Ayt Ifren",
+        "script": "Latn"
+      }
+    ],
+    "tier": "ai_major",
+    "culture": "berber",
+    "religion": "sunni_islam",
+    "religionSubtype": null,
+    "capital": "tlemcen",
+    "heartland": ["tlemcen", "ifkan", "sale"],
+    "rivals": ["maghrawa", "zirids"],
+    "personality": "expansionist",
+    "successionLaw": null,
+    "lineage": "patrilineal",
+    "femaleRulersAllowed": false,
+    "color": "#3a4a8a",
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "model knowledge — needs verification. Phase 9 realm. Zanāta confederation of Tlemcen and the western Maghrib; [U] earlier Ṣufrī Khārijite leanings; [U] extent in 1000"
+    }
+  },
+  {
+    "id": "barghawata",
+    "name": "Barghawata",
+    "endonyms": [
+      {
+        "lang": "ar",
+        "name": "Barghawāṭa",
+        "script": "Latn"
+      },
+      {
+        "lang": "ber",
+        "name": "Imesmuden n Tamesna",
+        "script": "Latn"
+      }
+    ],
+    "tier": "ai_major",
+    "culture": "berber",
+    "religion": "sunni_islam",
+    "religionSubtype": null,
+    "capital": "tamesna",
+    "heartland": ["tamesna", "azemmour"],
+    "rivals": ["maghrawa", "banu_ifran"],
+    "personality": "devout",
+    "successionLaw": null,
+    "lineage": "patrilineal",
+    "femaleRulersAllowed": false,
+    "color": "#d08a5a",
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "model knowledge — needs verification. Phase 9 realm. Maṣmūda confederation of the Tāmasnā plain; they followed their own revealed faith (after Ṣāliḥ ibn Ṭarīf), which has no record in data/religions; sunni_islam is a placeholder [U]; [U] Berber endonym is a reconstruction"
+    }
+  }
+]

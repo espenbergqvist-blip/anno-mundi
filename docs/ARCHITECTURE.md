@@ -545,3 +545,15 @@ What Phase 1 built differs from the plan above in these small ways:
 - **Settings:** `packages/app/src/settings.ts` (localStorage, guarded). Interface size sets `--ui-scale`; every child of `.app` except the map host uses CSS `zoom`. The top bar reports its height as `--topbar-h` so panels sit below it when it wraps. Scroll speed goes to `MapView.setScrollSpeed`. The colour-blind palette lives in `colors.ts` (`factionColor`), used by both threads; the worker is told with `setColourBlind`. Display only, never in the game state.
 - **Tutorial:** `packages/app/src/tutorial.ts` (steps per turn, ticked by signals for orders sent, selection and windows opened). Started from New game; on another scenario the page reloads with `?scenario=regional_slice&tutorial=1`.
 - **Credits:** `packages/app/src/credits.ts`; a Vite plugin builds `licenses.txt` from the LICENSE files of the runtime dependencies. `credits.test.ts` fails if a dependency is missing or its licence differs from the installed package.
+
+## 26. Phase 9 implementation notes (29 November 2026)
+- **Culture groups:** `packages/sim/src/culture.ts` holds `groupOf`, `inCulture`, `cultureKinship` and `namesOf`.
+  - Every check that used to compare culture ids now goes through these functions: rosters, starting garrisons, bodyguards, unique buildings, names, traits, story events, technologies, world events and fleet AI.
+  - Kinship: the same culture counts fully for attitude, and the same group counts half. Culture difference in public order follows the same rule.
+- **Save format 11:** migration 10 → 11 adds settlements that are in the world but not in the save, using `initialSettlement` (factored out of `newGame`). A settlement whose realm of 1000 is not in the saved game starts independent.
+- **Performance:**
+  - `sortedIds` remembers the sorted keys of each record object. It reuses them only when the keys are exactly the same, in the same order, so results are unchanged and deterministic.
+  - The turn time limit is 20 s (owner decision).
+  - Long runs report the live heap after a forced garbage collection (`node --expose-gc`) and the compressed save size.
+- **Map labels:** names are placed in priority order: selected, then capitals and great cities, then by tier. A name that would overlap an already placed name is hidden; a spatial hash of 64-pixel cells keeps this linear.
+- **Scenarios:** `world_1000` lists all 1,516 settlements. `regional_slice` (252) adds every settlement within 150 km of one of its original 76, inside their bounding box.

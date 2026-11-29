@@ -14,6 +14,7 @@ import { rollBp, type RngState } from '../rng.ts';
 import type { GameState } from '../state.ts';
 import { sortedIds } from '../util/sortedIds.ts';
 import { contactsOf } from '../diplomacy/reach.ts';
+import { inCulture } from '../culture.ts';
 
 export interface TechRules {
   baseBp: number;
@@ -70,7 +71,7 @@ export function hasTech(state: GameState, faction: string, tech: string): boolea
 export function startingTechs(world: World, faction: string): string[] {
   const culture = world.factions[faction]?.culture ?? '';
   return sortedIds(world.technologies).filter((id) =>
-    world.technologies[id]!.holders1000.includes(culture),
+    world.technologies[id]!.holders1000.some((c) => inCulture(world, culture, c)),
   );
 }
 
@@ -178,7 +179,8 @@ export function yearlyTech(
     for (const f of sortedIds(factions)) {
       if ((factions[f]!.techs ?? []).includes(t)) continue;
       const culture = world.factions[f]?.culture ?? '';
-      if (tech.origins.some((o) => o.culture === culture && o.year <= year)) gain(f, t, 'invented');
+      if (tech.origins.some((o) => inCulture(world, culture, o.culture) && o.year <= year))
+        gain(f, t, 'invented');
     }
   }
   // Diffusion, judged on the state at the start of the year (deterministic order).

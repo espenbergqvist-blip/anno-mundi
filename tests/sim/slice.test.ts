@@ -63,9 +63,10 @@ function run(seed: number, turns: number, onWork?: () => void) {
 describe('regional slice', () => {
   const fifty = run(1, 50);
 
-  it('has about 70 settlements and 10 playable factions; each settled region has one settlement', () => {
-    expect(scenario.settlements.length).toBeGreaterThanOrEqual(60);
-    expect(scenario.settlements.length).toBeLessThanOrEqual(90);
+  // Phase 9 (owner request): the world has about 4× the settlements; the slice about 3×.
+  it('has about 250 settlements and 10 playable factions; each settled region has one settlement', () => {
+    expect(scenario.settlements.length).toBeGreaterThanOrEqual(200);
+    expect(scenario.settlements.length).toBeLessThanOrEqual(320);
     expect(scenario.playableFactions).toHaveLength(10);
     expect(new Set(scenario.settlements).size).toBe(scenario.settlements.length);
   });

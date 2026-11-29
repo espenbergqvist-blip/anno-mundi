@@ -12,7 +12,8 @@ import {
   militarySettingsFrom,
   playTurn,
 } from '@anno/ai';
-import { hashState, isSea, newGame, sortedIds, type GameState } from '@anno/sim';
+import { hashState, isSea, makeSave, newGame, sortedIds, type GameState } from '@anno/sim';
+import { gzipSync, strToU8 } from 'fflate';
 import { loadWorld } from './lib/world.ts';
 
 const arg = (name: string, fallback: number | string) => {
@@ -70,6 +71,10 @@ interface SeedResult {
   maxAvgBudgetRealm: string;
   /** Process memory (resident set) at the end of the run, MB (brief §10 Phase 6b: under 1.5 GB). */
   memoryMb: number;
+  /** Live heap after a full garbage collection (needs node --expose-gc), MB: what the game really retains. */
+  liveHeapMb: number | null;
+  /** Compressed size of a save of the final state (without the command log), KB. */
+  saveKb: number;
   /** Year a Mediterranean realm first held gunpowder (null: not by the end). */
   gunpowderMedYear: number | null;
   /** Largest share of all settlements any realm held at the end, percent. */
@@ -150,6 +155,8 @@ for (let seed = seedStart; seed < seedStart + seeds; seed++) {
     maxAvgBudgetPct: 0,
     maxAvgBudgetRealm: '',
     memoryMb: 0,
+    liveHeapMb: null,
+    saveKb: 0,
     gunpowderMedYear: null,
     maxSharePct: 0,
     maxShareRealm: '',
@@ -237,6 +244,14 @@ for (let seed = seedStart; seed < seedStart + seeds; seed++) {
   r.alliances = Object.values(s.relations).filter((x) => x.stance === 'alliance').length;
   r.fleetsAtEnd = Object.keys(s.fleets).length;
   r.memoryMb = Math.round(process.memoryUsage().rss / 1048576);
+  r.saveKb = Math.round(
+    gzipSync(strToU8(JSON.stringify(makeSave(s, [], 'longrun'))), { level: 6 }).length / 1024,
+  );
+  const gc = (globalThis as { gc?: () => void }).gc;
+  if (gc) {
+    gc();
+    r.liveHeapMb = Math.round(process.memoryUsage().heapUsed / 1048576);
+  }
   {
     const total = sortedIds(s.settlements).filter((id) => !s.settlements[id]!.dormant).length;
     const count: Record<string, number> = {};
@@ -263,7 +278,7 @@ for (let seed = seedStart; seed < seedStart + seeds; seed++) {
   r.worstTurnMs = Math.round(r.worstTurnMs);
   results.push(r);
   console.log(
-    `seed ${seed}: ${turns} turns, worst turn ${r.worstTurnMs} ms, wars ${r.wars}, battles ${r.battles}, captures ${r.captures} (first turn ${r.firstCaptureTurn ?? '—'}), riots ${r.riots}, revolts ${r.revolts}, invariant failures ${r.invariantFailures.length}; successions ${r.successions}, dynasties ended ${r.dynastiesEnded.join(' ') || 'none'}, realms conquered ${r.realmsConquered.join(' ') || 'none'}, living characters ${r.livingCharacters}, agents recruited ${r.agentsRecruited}, agent actions ${r.agentActions} (${r.agentSuccesses} succeeded), deals ${r.deals}, sanctioned wars ${r.sanctionedWars}, realm events ${r.stories}, sea battles ${r.seaBattles}, blockades ${r.blockades}, fleets at end ${r.fleetsAtEnd}, AI budget (highest realm average) ${r.maxAvgBudgetPct}% (${r.maxAvgBudgetRealm}), memory ${r.memoryMb} MB, gunpowder in the Mediterranean ${r.gunpowderMedYear ?? 'not yet'}, largest realm ${r.maxSharePct}% (${r.maxShareRealm}), playable alive at turn 100 ${r.playableAliveAt100Pct ?? '—'}%, alliances at end ${r.alliances}`,
+    `seed ${seed}: ${turns} turns, worst turn ${r.worstTurnMs} ms, wars ${r.wars}, battles ${r.battles}, captures ${r.captures} (first turn ${r.firstCaptureTurn ?? '—'}), riots ${r.riots}, revolts ${r.revolts}, invariant failures ${r.invariantFailures.length}; successions ${r.successions}, dynasties ended ${r.dynastiesEnded.join(' ') || 'none'}, realms conquered ${r.realmsConquered.join(' ') || 'none'}, living characters ${r.livingCharacters}, agents recruited ${r.agentsRecruited}, agent actions ${r.agentActions} (${r.agentSuccesses} succeeded), deals ${r.deals}, sanctioned wars ${r.sanctionedWars}, realm events ${r.stories}, sea battles ${r.seaBattles}, blockades ${r.blockades}, fleets at end ${r.fleetsAtEnd}, AI budget (highest realm average) ${r.maxAvgBudgetPct}% (${r.maxAvgBudgetRealm}), memory ${r.memoryMb} MB (live heap ${r.liveHeapMb ?? '—'} MB), save ${r.saveKb} KB, gunpowder in the Mediterranean ${r.gunpowderMedYear ?? 'not yet'}, largest realm ${r.maxSharePct}% (${r.maxShareRealm}), playable alive at turn 100 ${r.playableAliveAt100Pct ?? '—'}%, alliances at end ${r.alliances}`,
   );
 }
 

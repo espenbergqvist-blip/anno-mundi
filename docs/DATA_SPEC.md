@@ -420,3 +420,16 @@ Defined in `ARCHITECTURE.md` §13. Validated by a Zod schema on load; failure sh
   - `tech.*` (diffusion);
   - `difficulty.aiIncomePct` and `difficulty.aiAggressionPct`;
   - two new attitude modifiers (`schism`, `treasureFleet`) at the end of `diplomacy.attitudeModifiers`.
+
+## 22. Phase 9 additions — the bigger world
+- **Culture groups:** `Culture.group` (optional). A regional culture names its group, which is one of the 16 cultures of Phases 1–8 (`data/cultures/cultures.json`). A group has no `group` itself.
+  - Units, names, traits, story events, technologies (`holders1000`, `origins`) and buildings with `requiresCulture` that are defined for a group apply to every culture in it.
+  - Regional cultures live in `data/cultures/regional.json`.
+- **Regional content files:** `data/{names,traits,buildings,units}/regional_<cluster>.json`. Every regional culture has:
+  - its own names;
+  - 3 or more traits;
+  - its unique building (the id in `uniqueBuilding`);
+  - 2 or more units of its own; with its group's roster it has at least 10.
+- **New realms of 1000:** `data/factions/factions_1000_<region>.json`, all tier `ai_major`.
+- **Settlements:** the 10 regional files hold 1,516 settlements. Two settlements must be at least 2 tiles apart. `npx tsx tools/check-places.ts [file]` checks land, spacing and ports before a bake.
+- **Balance:** `construction.demolishRefundPct` (Phase 8, the owner's tear-down request) and the fleet value in `fog.sightTiles`.

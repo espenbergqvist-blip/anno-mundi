@@ -1,0 +1,163 @@
+[
+  {
+    "id": "ife",
+    "name": "Kingdom of Ifẹ̀",
+    "endonyms": [
+      {
+        "lang": "yo",
+        "name": "Ifẹ̀",
+        "script": "Latn"
+      }
+    ],
+    "tier": "ai_major",
+    "culture": "central_sudanic",
+    "religion": "west_african_traditional",
+    "religionSubtype": null,
+    "capital": "ife",
+    "heartland": ["ife", "owo"],
+    "rivals": [],
+    "personality": "mercantile",
+    "successionLaw": null,
+    "lineage": "patrilineal",
+    "femaleRulersAllowed": true,
+    "color": "#8a3a6a",
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "model knowledge — needs verification; [U] early Ifẹ̀ city-kingdom; the reach of its rule around 1000 is unknown; Yoruba tradition remembers a female Ọọ̀ni (Luwo), so female rulers are allowed"
+    }
+  },
+  {
+    "id": "daura",
+    "name": "Daura",
+    "endonyms": [
+      {
+        "lang": "ha",
+        "name": "Daura",
+        "script": "Latn"
+      }
+    ],
+    "tier": "ai_major",
+    "culture": "central_sudanic",
+    "religion": "west_african_traditional",
+    "religionSubtype": null,
+    "capital": "daura",
+    "heartland": ["daura", "katsina"],
+    "rivals": [],
+    "personality": "defensive",
+    "successionLaw": null,
+    "lineage": "matrilineal",
+    "femaleRulersAllowed": true,
+    "color": "#3a8a8a",
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "model knowledge — needs verification; [U] weakly documented; Hausa tradition lists a line of queens at Daura before the Bayajidda story; matrilineal succession is an interpretation of that tradition"
+    }
+  },
+  {
+    "id": "shewa",
+    "name": "Sultanate of Shewa",
+    "endonyms": [],
+    "tier": "ai_major",
+    "culture": "ethiopian",
+    "religion": "sunni_islam",
+    "religionSubtype": null,
+    "capital": "shewa",
+    "heartland": ["shewa", "ifat", "fatagar"],
+    "rivals": ["ethiopia"],
+    "personality": "mercantile",
+    "successionLaw": null,
+    "lineage": "patrilineal",
+    "femaleRulersAllowed": false,
+    "color": "#6a3a9a",
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "model knowledge — needs verification; [U] weakly documented Makhzumi sultanate known from a later chronicle; no endonym of the period is attested"
+    }
+  },
+  {
+    "id": "mogadishu",
+    "name": "Mogadishu",
+    "endonyms": [
+      {
+        "lang": "so",
+        "name": "Muqdisho",
+        "script": "Latn"
+      },
+      {
+        "lang": "ar",
+        "name": "Maqdishū",
+        "script": "Latn"
+      }
+    ],
+    "tier": "ai_major",
+    "culture": "swahili",
+    "religion": "sunni_islam",
+    "religionSubtype": null,
+    "capital": "mogadishu",
+    "heartland": ["mogadishu", "merca", "barawa"],
+    "rivals": ["kilwa"],
+    "personality": "mercantile",
+    "successionLaw": null,
+    "lineage": "patrilineal",
+    "femaleRulersAllowed": false,
+    "color": "#3a6a9a",
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "model knowledge — needs verification; [U] the Benadir towns around 1000 were probably ruled by councils of clans; a single realm is a game simplification"
+    }
+  },
+  {
+    "id": "kilwa",
+    "name": "Kilwa",
+    "endonyms": [
+      {
+        "lang": "sw",
+        "name": "Kilwa Kisiwani",
+        "script": "Latn"
+      }
+    ],
+    "tier": "ai_major",
+    "culture": "swahili",
+    "religion": "sunni_islam",
+    "religionSubtype": null,
+    "capital": "kilwa",
+    "heartland": ["kilwa", "kisimani_mafia"],
+    "rivals": ["mogadishu"],
+    "personality": "mercantile",
+    "successionLaw": null,
+    "lineage": "patrilineal",
+    "femaleRulersAllowed": false,
+    "color": "#b04a4a",
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "model knowledge — needs verification; [U] the Shirazi dynasty of Kilwa is traditionally dated to the late 10th or the 11th century; Islam was still a minority faith on the coast, but the ruling house is shown as Muslim"
+    }
+  },
+  {
+    "id": "mapungubwe",
+    "name": "Mapungubwe",
+    "endonyms": [],
+    "tier": "ai_major",
+    "culture": "southern_bantu",
+    "religion": "bantu_traditions",
+    "religionSubtype": null,
+    "capital": "mapungubwe",
+    "heartland": ["mapungubwe", "mapela"],
+    "rivals": [],
+    "personality": "mercantile",
+    "successionLaw": null,
+    "lineage": "patrilineal",
+    "femaleRulersAllowed": false,
+    "color": "#c8b040",
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "model knowledge — needs verification; [U] around 1000 the capital stood at K2 (Bambandyanalo) before moving to Mapungubwe hill; no endonym of the period is known; patrilineal succession is assumed"
+    }
+  }
+]

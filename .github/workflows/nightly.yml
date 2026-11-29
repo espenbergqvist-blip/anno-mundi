@@ -14,7 +14,8 @@ permissions:
 jobs:
   longrun:
     runs-on: ubuntu-latest
-    timeout-minutes: 60
+    # Phase 9: the world has about 4× the settlements; whole-world runs take longer.
+    timeout-minutes: 180
     strategy:
       fail-fast: false
       matrix:
@@ -46,7 +47,7 @@ jobs:
   # for gunpowder; then one job checks the balance criteria over all of them.
   phase7:
     runs-on: ubuntu-latest
-    timeout-minutes: 120
+    timeout-minutes: 300
     strategy:
       fail-fast: false
       matrix:

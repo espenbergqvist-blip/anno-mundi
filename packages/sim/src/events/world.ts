@@ -18,6 +18,7 @@ import { rollBp, type RngState } from '../rng.ts';
 import type { GameState } from '../state.ts';
 import { startingTechs } from '../tech/tech.ts';
 import { sortedIds } from '../util/sortedIds.ts';
+import { inCulture } from '../culture.ts';
 
 export interface WorldEventDef {
   id: string;
@@ -109,7 +110,7 @@ export function worldEventEligible(world: World, s: GameState, def: WorldEventDe
 function treasurePower(world: World, s: GameState, def: WorldEventDef): string | null {
   const ports = list(def.params, 'ports');
   for (const f of sortedIds(s.factions)) {
-    if (world.factions[f]?.culture !== 'east_asia') continue;
+    if (!inCulture(world, world.factions[f]?.culture ?? '', 'east_asia')) continue;
     if (held(s, f).length < num(def.params, 'minSettlements', 10)) continue;
     if (ports.some((p) => s.settlements[p]?.owner === f)) return f;
   }
@@ -264,7 +265,9 @@ export function fireWorldEvent(
     case 'treasureFleets': {
       const f =
         treasurePower(world, s, def) ??
-        sortedIds(s.factions).find((x) => world.factions[x]?.culture === 'east_asia');
+        sortedIds(s.factions).find((x) =>
+          inCulture(world, world.factions[x]?.culture ?? '', 'east_asia'),
+        );
       if (!f) break;
       const port =
         list(p, 'ports').find((x) => s.settlements[x]?.owner === f) ?? list(p, 'ports')[0]!;
@@ -309,7 +312,7 @@ export function fireWorldEvent(
       const voyagers = sortedIds(s.factions).find(
         (f) =>
           world.factions[f]?.religion === 'polynesian_oceanic' &&
-          world.factions[f]?.culture === 'americas_oceania',
+          inCulture(world, world.factions[f]?.culture ?? '', 'americas_oceania'),
       );
       const unit = list(p, 'units')[0];
       s = {

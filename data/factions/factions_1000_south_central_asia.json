@@ -1,0 +1,254 @@
+[
+  {
+    "id": "kalachuris",
+    "name": "Kalachuris of Tripuri",
+    "endonyms": [
+      {
+        "lang": "sa",
+        "name": "Kalacuri",
+        "script": "Latn"
+      }
+    ],
+    "tier": "ai_major",
+    "culture": "north_indian",
+    "religion": "hinduism",
+    "religionSubtype": "shaiva",
+    "capital": "tripuri",
+    "heartland": ["tripuri", "amarkantak", "tummana"],
+    "rivals": ["paramaras", "chandelas", "chalukyas"],
+    "personality": "expansionist",
+    "successionLaw": null,
+    "lineage": "patrilineal",
+    "femaleRulersAllowed": false,
+    "color": "#5a2d0c",
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "model knowledge — needs verification; Phase 9 realm. Kalachuri (Haihaya) kings of Dahala ruling from Tripuri near the Narmada; a branch held southern Kosala from Tummana [U]"
+    }
+  },
+  {
+    "id": "eastern_chalukyas",
+    "name": "Eastern Chalukyas of Vengi",
+    "endonyms": [
+      {
+        "lang": "sa",
+        "name": "Vēṅgī Cālukya",
+        "script": "Latn"
+      }
+    ],
+    "tier": "ai_major",
+    "culture": "dravidian",
+    "religion": "hinduism",
+    "religionSubtype": "shaiva",
+    "capital": "vengi",
+    "heartland": ["vengi", "rajahmundry", "amaravati"],
+    "rivals": ["chalukyas"],
+    "personality": "defensive",
+    "successionLaw": null,
+    "lineage": "patrilineal",
+    "femaleRulersAllowed": false,
+    "color": "#f08c1e",
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "model knowledge — needs verification; Phase 9 realm. Kingdom of the Godavari–Krishna delta; restored c. 999–1000 under Shaktivarman I with Chola help after a long interregnum [U]"
+    }
+  },
+  {
+    "id": "somavamshis",
+    "name": "Somavamshi Kingdom",
+    "endonyms": [
+      {
+        "lang": "sa",
+        "name": "Somavaṃśī",
+        "script": "Latn"
+      }
+    ],
+    "tier": "ai_major",
+    "culture": "north_indian",
+    "religion": "hinduism",
+    "religionSubtype": "shaiva",
+    "capital": "yayatinagara",
+    "heartland": ["yayatinagara", "sirpur", "bhubaneswar"],
+    "rivals": ["kalachuris", "eastern_gangas"],
+    "personality": "devout",
+    "successionLaw": null,
+    "lineage": "patrilineal",
+    "femaleRulersAllowed": false,
+    "color": "#e6e04a",
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "model knowledge — needs verification; Phase 9 realm. Kings of southern Kosala who extended rule over coastal Utkala around 1000 [U] date of the move to the coast"
+    }
+  },
+  {
+    "id": "kamarupa",
+    "name": "Kingdom of Kamarupa",
+    "endonyms": [
+      {
+        "lang": "sa",
+        "name": "Kāmarūpa",
+        "script": "Latn"
+      }
+    ],
+    "tier": "ai_major",
+    "culture": "north_indian",
+    "religion": "hinduism",
+    "religionSubtype": "shaiva",
+    "capital": "tezpur",
+    "heartland": ["tezpur", "pragjyotishpura"],
+    "rivals": ["pala"],
+    "personality": "defensive",
+    "successionLaw": null,
+    "lineage": "patrilineal",
+    "femaleRulersAllowed": false,
+    "color": "#1fae8a",
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "model knowledge — needs verification; Phase 9 realm. Pala dynasty of Kamarupa (distinct from the Palas of Bengal), ruling from Haruppeshvara [U] king in 1000"
+    }
+  },
+  {
+    "id": "cheras",
+    "name": "Chera Perumals of Mahodayapuram",
+    "endonyms": [
+      {
+        "lang": "ml",
+        "name": "Cēramān Perumāḷ",
+        "script": "Latn"
+      }
+    ],
+    "tier": "ai_major",
+    "culture": "dravidian",
+    "religion": "hinduism",
+    "religionSubtype": "vaishnava",
+    "capital": "mahodayapuram",
+    "heartland": ["mahodayapuram", "kollam", "thrissur"],
+    "rivals": ["chola"],
+    "personality": "mercantile",
+    "successionLaw": null,
+    "lineage": "patrilineal",
+    "femaleRulersAllowed": false,
+    "color": "#14457a",
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "model knowledge — needs verification; Phase 9 realm. Kings of Kerala at Mahodayapuram, overlords of Venad and other chiefdoms, soon at war with the Cholas [U] succession: some historians argue it was already matrilineal; Vaishnava subtype is a simplification"
+    }
+  },
+  {
+    "id": "habbarids",
+    "name": "Habbarid Emirate of Sindh",
+    "endonyms": [
+      {
+        "lang": "ar",
+        "name": "Banū Habbār",
+        "script": "Latn"
+      }
+    ],
+    "tier": "ai_major",
+    "culture": "north_indian",
+    "religion": "sunni_islam",
+    "religionSubtype": null,
+    "capital": "mansura",
+    "heartland": ["mansura", "debal", "nirun"],
+    "rivals": ["multan", "ghaznavids"],
+    "personality": "mercantile",
+    "successionLaw": null,
+    "lineage": "patrilineal",
+    "femaleRulersAllowed": false,
+    "color": "#a6c23a",
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "model knowledge — needs verification; Phase 9 realm. Arab amirs of al-Mansura ruling lower Sindh; ended by Mahmud of Ghazni c. 1025 [U]"
+    }
+  },
+  {
+    "id": "khotan",
+    "name": "Kingdom of Khotan",
+    "endonyms": [
+      {
+        "lang": "kho",
+        "name": "Hvatana",
+        "script": "Latn"
+      }
+    ],
+    "tier": "ai_major",
+    "culture": "turkic_steppe",
+    "religion": "buddhism",
+    "religionSubtype": "mahayana",
+    "capital": "khotan",
+    "heartland": ["khotan", "chira", "keriya"],
+    "rivals": ["karakhanids"],
+    "personality": "devout",
+    "successionLaw": null,
+    "lineage": "patrilineal",
+    "femaleRulersAllowed": false,
+    "color": "#c9b3e0",
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "model knowledge — needs verification; Phase 9 realm. Saka Buddhist kingdom of the southern Tarim, fighting the Kara-Khanids and conquered by them c. 1006 [U] regional culture is an approximation (Khotanese is an Iranian language)"
+    }
+  },
+  {
+    "id": "kimeks",
+    "name": "Kimek Confederation",
+    "endonyms": [
+      {
+        "lang": "otk",
+        "name": "Kimäk",
+        "script": "Latn"
+      }
+    ],
+    "tier": "ai_major",
+    "culture": "turkic_steppe",
+    "religion": "tengri_steppe",
+    "religionSubtype": null,
+    "capital": "kimek_camps",
+    "heartland": ["kimek_camps", "zaysan_camps"],
+    "rivals": ["oghuz"],
+    "personality": "opportunist",
+    "successionLaw": null,
+    "lineage": "patrilineal",
+    "femaleRulersAllowed": false,
+    "color": "#4d5d2a",
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "model knowledge — needs verification; Phase 9 realm. Turkic confederation of the Irtysh steppe, including the Kipchaks [U] endonym form"
+    }
+  },
+  {
+    "id": "eastern_gangas",
+    "name": "Eastern Gangas of Kalinga",
+    "endonyms": [
+      {
+        "lang": "sa",
+        "name": "Gāṅga",
+        "script": "Latn"
+      }
+    ],
+    "tier": "ai_major",
+    "culture": "north_indian",
+    "religion": "hinduism",
+    "religionSubtype": "shaiva",
+    "capital": "kalinganagara",
+    "heartland": ["kalinganagara", "simhachalam"],
+    "rivals": ["somavamshis", "eastern_chalukyas"],
+    "personality": "defensive",
+    "successionLaw": null,
+    "lineage": "patrilineal",
+    "femaleRulersAllowed": false,
+    "color": "#e0479e",
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "model knowledge — needs verification; Phase 9 realm. Kings of Kalinga ruling from Kalinganagara (Mukhalingam) [U] regional culture: Kalinga lay between Odia and Telugu speech"
+    }
+  }
+]

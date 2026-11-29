@@ -1,0 +1,1438 @@
+[
+  {
+    "id": "frankish_tournament_champion",
+    "category": "military",
+    "levels": [
+      {
+        "level": 1,
+        "label": "Tourneyer",
+        "effects": {
+          "command": 1
+        }
+      },
+      {
+        "level": 2,
+        "label": "Champion of the Lists",
+        "effects": {
+          "command": 1,
+          "morale": 1,
+          "renown": 1
+        }
+      }
+    ],
+    "opposes": [],
+    "triggers": [
+      {
+        "when": "battle",
+        "if": "battle.won == 1 && battle.cavalryPct >= 30",
+        "chanceBp": 1500,
+        "gain": 1
+      }
+    ],
+    "cultures": ["frankish"],
+    "description": "locale:trait.frankish_tournament_champion.desc",
+    "provenance": {
+      "status": "invented",
+      "sourceIds": [],
+      "note": "original trait written for this game (Phase 9); flavour drawn from model knowledge — needs verification"
+    }
+  },
+  {
+    "id": "frankish_feudal_suzerain",
+    "category": "governance",
+    "levels": [
+      {
+        "level": 1,
+        "label": "Receiver of Homage",
+        "effects": {
+          "administration": 1
+        }
+      },
+      {
+        "level": 2,
+        "label": "Lord of Many Vassals",
+        "effects": {
+          "administration": 1,
+          "governorOrderBp": 200
+        }
+      }
+    ],
+    "opposes": [],
+    "triggers": [
+      {
+        "when": "governor",
+        "if": "governor.order >= 7000",
+        "chanceBp": 800,
+        "gain": 1
+      }
+    ],
+    "cultures": ["frankish"],
+    "description": "locale:trait.frankish_feudal_suzerain.desc",
+    "provenance": {
+      "status": "invented",
+      "sourceIds": [],
+      "note": "original trait written for this game (Phase 9); flavour drawn from model knowledge — needs verification"
+    }
+  },
+  {
+    "id": "frankish_crusading_vow",
+    "category": "faith",
+    "levels": [
+      {
+        "level": 1,
+        "label": "Has Taken the Cross",
+        "effects": {
+          "piety": 1
+        }
+      },
+      {
+        "level": 2,
+        "label": "Armed Pilgrim",
+        "effects": {
+          "piety": 1,
+          "renown": 1
+        }
+      }
+    ],
+    "opposes": [],
+    "triggers": [
+      {
+        "when": "yearly",
+        "if": "piety >= 5",
+        "chanceBp": 500,
+        "gain": 1
+      }
+    ],
+    "cultures": ["frankish"],
+    "description": "locale:trait.frankish_crusading_vow.desc",
+    "provenance": {
+      "status": "invented",
+      "sourceIds": [],
+      "note": "original trait written for this game (Phase 9); flavour drawn from model knowledge — needs verification"
+    }
+  },
+  {
+    "id": "german_royal_progress",
+    "category": "governance",
+    "levels": [
+      {
+        "level": 1,
+        "label": "Itinerant Lord",
+        "effects": {
+          "administration": 1
+        }
+      },
+      {
+        "level": 2,
+        "label": "Keeper of the Royal Road",
+        "effects": {
+          "administration": 1,
+          "governorIncomeBp": 300
+        }
+      }
+    ],
+    "opposes": [],
+    "triggers": [
+      {
+        "when": "governor",
+        "if": "governor.built >= 1",
+        "chanceBp": 800,
+        "gain": 1
+      }
+    ],
+    "cultures": ["german"],
+    "description": "locale:trait.german_royal_progress.desc",
+    "provenance": {
+      "status": "invented",
+      "sourceIds": [],
+      "note": "original trait written for this game (Phase 9); flavour drawn from model knowledge — needs verification"
+    }
+  },
+  {
+    "id": "german_marcher_lord",
+    "category": "military",
+    "levels": [
+      {
+        "level": 1,
+        "label": "Lord of a March",
+        "effects": {
+          "command": 1
+        }
+      },
+      {
+        "level": 2,
+        "label": "Warden of the Frontier March",
+        "effects": {
+          "command": 1,
+          "morale": 1
+        }
+      }
+    ],
+    "opposes": [],
+    "triggers": [
+      {
+        "when": "battle",
+        "if": "battle.won == 1 && battle.attacker == 1",
+        "chanceBp": 1500,
+        "gain": 1
+      }
+    ],
+    "cultures": ["german"],
+    "description": "locale:trait.german_marcher_lord.desc",
+    "provenance": {
+      "status": "invented",
+      "sourceIds": [],
+      "note": "original trait written for this game (Phase 9); flavour drawn from model knowledge — needs verification"
+    }
+  },
+  {
+    "id": "german_church_ally",
+    "category": "faith",
+    "levels": [
+      {
+        "level": 1,
+        "label": "Friend of the Bishops",
+        "effects": {
+          "piety": 1
+        }
+      },
+      {
+        "level": 2,
+        "label": "Pillar of the Imperial Church",
+        "effects": {
+          "piety": 1,
+          "influence": 1
+        }
+      }
+    ],
+    "opposes": [],
+    "triggers": [
+      {
+        "when": "yearly",
+        "if": "piety >= 5",
+        "chanceBp": 500,
+        "gain": 1
+      }
+    ],
+    "cultures": ["german"],
+    "description": "locale:trait.german_church_ally.desc",
+    "provenance": {
+      "status": "invented",
+      "sourceIds": [],
+      "note": "original trait written for this game (Phase 9); flavour drawn from model knowledge — needs verification"
+    }
+  },
+  {
+    "id": "italian_merchant_patrician",
+    "category": "governance",
+    "levels": [
+      {
+        "level": 1,
+        "label": "Reads the Ledgers",
+        "effects": {
+          "administration": 1
+        }
+      },
+      {
+        "level": 2,
+        "label": "Merchant Patrician",
+        "effects": {
+          "administration": 1,
+          "governorIncomeBp": 500
+        }
+      }
+    ],
+    "opposes": [],
+    "triggers": [
+      {
+        "when": "governor",
+        "if": "governor.order >= 6000",
+        "chanceBp": 800,
+        "gain": 1
+      }
+    ],
+    "cultures": ["italian"],
+    "description": "locale:trait.italian_merchant_patrician.desc",
+    "provenance": {
+      "status": "invented",
+      "sourceIds": [],
+      "note": "original trait written for this game (Phase 9); flavour drawn from model knowledge — needs verification"
+    }
+  },
+  {
+    "id": "italian_civic_orator",
+    "category": "personal",
+    "levels": [
+      {
+        "level": 1,
+        "label": "Speaker in the Commune",
+        "effects": {
+          "influence": 1
+        }
+      },
+      {
+        "level": 2,
+        "label": "Voice of the Commune",
+        "effects": {
+          "influence": 2
+        }
+      }
+    ],
+    "opposes": [],
+    "triggers": [
+      {
+        "when": "yearly",
+        "if": "influence >= 5",
+        "chanceBp": 500,
+        "gain": 1
+      }
+    ],
+    "cultures": ["italian"],
+    "description": "locale:trait.italian_civic_orator.desc",
+    "provenance": {
+      "status": "invented",
+      "sourceIds": [],
+      "note": "original trait written for this game (Phase 9); flavour drawn from model knowledge — needs verification"
+    }
+  },
+  {
+    "id": "italian_hired_captain",
+    "category": "military",
+    "levels": [
+      {
+        "level": 1,
+        "label": "Captain for Hire",
+        "effects": {
+          "command": 1
+        }
+      },
+      {
+        "level": 2,
+        "label": "Famed Condottiere",
+        "effects": {
+          "command": 2
+        }
+      }
+    ],
+    "opposes": [],
+    "triggers": [
+      {
+        "when": "battle",
+        "if": "battle.won == 1 && battle.odds <= 120",
+        "chanceBp": 1500,
+        "gain": 1
+      }
+    ],
+    "cultures": ["italian"],
+    "description": "locale:trait.italian_hired_captain.desc",
+    "provenance": {
+      "status": "invented",
+      "sourceIds": [],
+      "note": "original trait written for this game (Phase 9); flavour drawn from model knowledge — needs verification"
+    }
+  },
+  {
+    "id": "iberian_frontier_rider",
+    "category": "military",
+    "levels": [
+      {
+        "level": 1,
+        "label": "Frontier Rider",
+        "effects": {
+          "command": 1
+        }
+      },
+      {
+        "level": 2,
+        "label": "Leader of the Frontier Hosts",
+        "effects": {
+          "command": 1,
+          "morale": 1
+        }
+      }
+    ],
+    "opposes": [],
+    "triggers": [
+      {
+        "when": "battle",
+        "if": "battle.won == 1 && battle.attacker == 1",
+        "chanceBp": 1500,
+        "gain": 1
+      }
+    ],
+    "cultures": ["iberian"],
+    "description": "locale:trait.iberian_frontier_rider.desc",
+    "provenance": {
+      "status": "invented",
+      "sourceIds": [],
+      "note": "original trait written for this game (Phase 9); flavour drawn from model knowledge — needs verification"
+    }
+  },
+  {
+    "id": "iberian_settler_lord",
+    "category": "governance",
+    "levels": [
+      {
+        "level": 1,
+        "label": "Grantor of Fueros",
+        "effects": {
+          "administration": 1
+        }
+      },
+      {
+        "level": 2,
+        "label": "Repopulator of the Land",
+        "effects": {
+          "administration": 1,
+          "governorOrderBp": 150
+        }
+      }
+    ],
+    "opposes": [],
+    "triggers": [
+      {
+        "when": "governor",
+        "if": "governor.built >= 1",
+        "chanceBp": 800,
+        "gain": 1
+      }
+    ],
+    "cultures": ["iberian"],
+    "description": "locale:trait.iberian_settler_lord.desc",
+    "provenance": {
+      "status": "invented",
+      "sourceIds": [],
+      "note": "original trait written for this game (Phase 9); flavour drawn from model knowledge — needs verification"
+    }
+  },
+  {
+    "id": "iberian_pilgrim_patron",
+    "category": "faith",
+    "levels": [
+      {
+        "level": 1,
+        "label": "Friend of Pilgrims",
+        "effects": {
+          "piety": 1
+        }
+      },
+      {
+        "level": 2,
+        "label": "Patron of the Pilgrim Road",
+        "effects": {
+          "piety": 2
+        }
+      }
+    ],
+    "opposes": [],
+    "triggers": [
+      {
+        "when": "yearly",
+        "if": "piety >= 5",
+        "chanceBp": 500,
+        "gain": 1
+      }
+    ],
+    "cultures": ["iberian"],
+    "description": "locale:trait.iberian_pilgrim_patron.desc",
+    "provenance": {
+      "status": "invented",
+      "sourceIds": [],
+      "note": "original trait written for this game (Phase 9); flavour drawn from model knowledge — needs verification"
+    }
+  },
+  {
+    "id": "english_shire_keeper",
+    "category": "governance",
+    "levels": [
+      {
+        "level": 1,
+        "label": "Keeper of the Shire",
+        "effects": {
+          "administration": 1
+        }
+      },
+      {
+        "level": 2,
+        "label": "Sheriff of Good Repute",
+        "effects": {
+          "administration": 1,
+          "governorIncomeBp": 300
+        }
+      }
+    ],
+    "opposes": [],
+    "triggers": [
+      {
+        "when": "governor",
+        "if": "governor.order >= 6000",
+        "chanceBp": 800,
+        "gain": 1
+      }
+    ],
+    "cultures": ["english"],
+    "description": "locale:trait.english_shire_keeper.desc",
+    "provenance": {
+      "status": "invented",
+      "sourceIds": [],
+      "note": "original trait written for this game (Phase 9); flavour drawn from model knowledge — needs verification"
+    }
+  },
+  {
+    "id": "english_line_holder",
+    "category": "military",
+    "levels": [
+      {
+        "level": 1,
+        "label": "Stands in the Line",
+        "effects": {
+          "command": 1
+        }
+      },
+      {
+        "level": 2,
+        "label": "Lord of the Shield-Line",
+        "effects": {
+          "command": 1,
+          "morale": 1
+        }
+      }
+    ],
+    "opposes": [],
+    "triggers": [
+      {
+        "when": "battle",
+        "if": "battle.won == 1",
+        "chanceBp": 1500,
+        "gain": 1
+      }
+    ],
+    "cultures": ["english"],
+    "description": "locale:trait.english_line_holder.desc",
+    "provenance": {
+      "status": "invented",
+      "sourceIds": [],
+      "note": "original trait written for this game (Phase 9); flavour drawn from model knowledge — needs verification"
+    }
+  },
+  {
+    "id": "english_royal_counsellor",
+    "category": "personal",
+    "levels": [
+      {
+        "level": 1,
+        "label": "Sits in Council",
+        "effects": {
+          "influence": 1
+        }
+      },
+      {
+        "level": 2,
+        "label": "Trusted Counsellor of the Realm",
+        "effects": {
+          "influence": 2
+        }
+      }
+    ],
+    "opposes": [],
+    "triggers": [
+      {
+        "when": "yearly",
+        "if": "influence >= 5",
+        "chanceBp": 500,
+        "gain": 1
+      }
+    ],
+    "cultures": ["english"],
+    "description": "locale:trait.english_royal_counsellor.desc",
+    "provenance": {
+      "status": "invented",
+      "sourceIds": [],
+      "note": "original trait written for this game (Phase 9); flavour drawn from model knowledge — needs verification"
+    }
+  },
+  {
+    "id": "norse_skald_friend",
+    "category": "personal",
+    "levels": [
+      {
+        "level": 1,
+        "label": "Friend of Skalds",
+        "effects": {
+          "renown": 1
+        }
+      },
+      {
+        "level": 2,
+        "label": "Praised in Skaldic Verse",
+        "effects": {
+          "renown": 1,
+          "influence": 1
+        }
+      }
+    ],
+    "opposes": [],
+    "triggers": [
+      {
+        "when": "yearly",
+        "if": "renown >= 1",
+        "chanceBp": 400,
+        "gain": 1
+      }
+    ],
+    "cultures": ["norse"],
+    "description": "locale:trait.norse_skald_friend.desc",
+    "provenance": {
+      "status": "invented",
+      "sourceIds": [],
+      "note": "original trait written for this game (Phase 9); flavour drawn from model knowledge — needs verification"
+    }
+  },
+  {
+    "id": "norse_levy_fleet_leader",
+    "category": "military",
+    "levels": [
+      {
+        "level": 1,
+        "label": "Steersman of the Levy Fleet",
+        "effects": {
+          "command": 1
+        }
+      },
+      {
+        "level": 2,
+        "label": "Admiral of the Leiðangr",
+        "effects": {
+          "command": 2
+        }
+      }
+    ],
+    "opposes": [],
+    "triggers": [
+      {
+        "when": "battle",
+        "if": "battle.sea == 1 && battle.won == 1",
+        "chanceBp": 2500,
+        "gain": 1
+      }
+    ],
+    "cultures": ["norse"],
+    "description": "locale:trait.norse_levy_fleet_leader.desc",
+    "provenance": {
+      "status": "invented",
+      "sourceIds": [],
+      "note": "original trait written for this game (Phase 9); flavour drawn from model knowledge — needs verification"
+    }
+  },
+  {
+    "id": "norse_church_builder",
+    "category": "faith",
+    "levels": [
+      {
+        "level": 1,
+        "label": "Builder of Stave Churches",
+        "effects": {
+          "piety": 1
+        }
+      },
+      {
+        "level": 2,
+        "label": "Founder of Bishoprics",
+        "effects": {
+          "piety": 2
+        }
+      }
+    ],
+    "opposes": [],
+    "triggers": [
+      {
+        "when": "yearly",
+        "if": "piety >= 5",
+        "chanceBp": 500,
+        "gain": 1
+      }
+    ],
+    "cultures": ["norse"],
+    "description": "locale:trait.norse_church_builder.desc",
+    "provenance": {
+      "status": "invented",
+      "sourceIds": [],
+      "note": "original trait written for this game (Phase 9); flavour drawn from model knowledge — needs verification"
+    }
+  },
+  {
+    "id": "gaelic_cattle_raider",
+    "category": "military",
+    "levels": [
+      {
+        "level": 1,
+        "label": "Leader of Raids",
+        "effects": {
+          "command": 1
+        }
+      },
+      {
+        "level": 2,
+        "label": "Famed Taker of Herds",
+        "effects": {
+          "command": 1,
+          "renown": 1
+        }
+      }
+    ],
+    "opposes": [],
+    "triggers": [
+      {
+        "when": "battle",
+        "if": "battle.won == 1 && battle.attacker == 1",
+        "chanceBp": 1500,
+        "gain": 1
+      }
+    ],
+    "cultures": ["gaelic"],
+    "description": "locale:trait.gaelic_cattle_raider.desc",
+    "provenance": {
+      "status": "invented",
+      "sourceIds": [],
+      "note": "original trait written for this game (Phase 9); flavour drawn from model knowledge — needs verification"
+    }
+  },
+  {
+    "id": "gaelic_old_law_keeper",
+    "category": "governance",
+    "levels": [
+      {
+        "level": 1,
+        "label": "Heeds the Brehons",
+        "effects": {
+          "administration": 1
+        }
+      },
+      {
+        "level": 2,
+        "label": "Keeper of the Old Law",
+        "effects": {
+          "administration": 1,
+          "governorOrderBp": 200
+        }
+      }
+    ],
+    "opposes": [],
+    "triggers": [
+      {
+        "when": "governor",
+        "if": "governor.order >= 7000",
+        "chanceBp": 800,
+        "gain": 1
+      }
+    ],
+    "cultures": ["gaelic"],
+    "description": "locale:trait.gaelic_old_law_keeper.desc",
+    "provenance": {
+      "status": "invented",
+      "sourceIds": [],
+      "note": "original trait written for this game (Phase 9); flavour drawn from model knowledge — needs verification"
+    }
+  },
+  {
+    "id": "gaelic_poet_host",
+    "category": "personal",
+    "levels": [
+      {
+        "level": 1,
+        "label": "Host of Poets",
+        "effects": {
+          "influence": 1
+        }
+      },
+      {
+        "level": 2,
+        "label": "Praised by the Learned Poets",
+        "effects": {
+          "influence": 1,
+          "renown": 1
+        }
+      }
+    ],
+    "opposes": [],
+    "triggers": [
+      {
+        "when": "yearly",
+        "if": "influence >= 4",
+        "chanceBp": 300,
+        "gain": 1
+      }
+    ],
+    "cultures": ["gaelic"],
+    "description": "locale:trait.gaelic_poet_host.desc",
+    "provenance": {
+      "status": "invented",
+      "sourceIds": [],
+      "note": "original trait written for this game (Phase 9); flavour drawn from model knowledge — needs verification"
+    }
+  },
+  {
+    "id": "west_slavic_castellan",
+    "category": "governance",
+    "levels": [
+      {
+        "level": 1,
+        "label": "Castellan",
+        "effects": {
+          "administration": 1
+        }
+      },
+      {
+        "level": 2,
+        "label": "Builder of Castellanies",
+        "effects": {
+          "administration": 1,
+          "governorOrderBp": 150
+        }
+      }
+    ],
+    "opposes": [],
+    "triggers": [
+      {
+        "when": "governor",
+        "if": "governor.built >= 1",
+        "chanceBp": 800,
+        "gain": 1
+      }
+    ],
+    "cultures": ["west_slavic"],
+    "description": "locale:trait.west_slavic_castellan.desc",
+    "provenance": {
+      "status": "invented",
+      "sourceIds": [],
+      "note": "original trait written for this game (Phase 9); flavour drawn from model knowledge — needs verification"
+    }
+  },
+  {
+    "id": "west_slavic_assembly_leader",
+    "category": "personal",
+    "levels": [
+      {
+        "level": 1,
+        "label": "Heard at the Assembly",
+        "effects": {
+          "influence": 1
+        }
+      },
+      {
+        "level": 2,
+        "label": "Leader of the Assembly",
+        "effects": {
+          "influence": 2
+        }
+      }
+    ],
+    "opposes": [],
+    "triggers": [
+      {
+        "when": "yearly",
+        "if": "ruler == 1 && influence >= 4",
+        "chanceBp": 500,
+        "gain": 1
+      }
+    ],
+    "cultures": ["west_slavic"],
+    "description": "locale:trait.west_slavic_assembly_leader.desc",
+    "provenance": {
+      "status": "invented",
+      "sourceIds": [],
+      "note": "original trait written for this game (Phase 9); flavour drawn from model knowledge — needs verification"
+    }
+  },
+  {
+    "id": "west_slavic_wagon_captain",
+    "category": "military",
+    "levels": [
+      {
+        "level": 1,
+        "label": "Captain of Wagons",
+        "effects": {
+          "command": 1
+        }
+      },
+      {
+        "level": 2,
+        "label": "Master of the Wagon Fort",
+        "effects": {
+          "command": 1,
+          "morale": 1
+        }
+      }
+    ],
+    "opposes": [],
+    "triggers": [
+      {
+        "when": "battle",
+        "if": "battle.won == 1 && battle.missilePct >= 30",
+        "chanceBp": 1500,
+        "gain": 1
+      }
+    ],
+    "cultures": ["west_slavic"],
+    "description": "locale:trait.west_slavic_wagon_captain.desc",
+    "provenance": {
+      "status": "invented",
+      "sourceIds": [],
+      "note": "original trait written for this game (Phase 9); flavour drawn from model knowledge — needs verification"
+    }
+  },
+  {
+    "id": "east_slavic_town_assembly_friend",
+    "category": "governance",
+    "levels": [
+      {
+        "level": 1,
+        "label": "Heeds the Veche",
+        "effects": {
+          "administration": 1
+        }
+      },
+      {
+        "level": 2,
+        "label": "Beloved of the Townsfolk",
+        "effects": {
+          "administration": 1,
+          "governorOrderBp": 200
+        }
+      }
+    ],
+    "opposes": [],
+    "triggers": [
+      {
+        "when": "governor",
+        "if": "governor.order >= 7000",
+        "chanceBp": 800,
+        "gain": 1
+      }
+    ],
+    "cultures": ["east_slavic"],
+    "description": "locale:trait.east_slavic_town_assembly_friend.desc",
+    "provenance": {
+      "status": "invented",
+      "sourceIds": [],
+      "note": "original trait written for this game (Phase 9); flavour drawn from model knowledge — needs verification"
+    }
+  },
+  {
+    "id": "east_slavic_steppe_warden",
+    "category": "military",
+    "levels": [
+      {
+        "level": 1,
+        "label": "Watcher of the Steppe",
+        "effects": {
+          "command": 1
+        }
+      },
+      {
+        "level": 2,
+        "label": "Warden of the Steppe Frontier",
+        "effects": {
+          "command": 1,
+          "morale": 1
+        }
+      }
+    ],
+    "opposes": [],
+    "triggers": [
+      {
+        "when": "battle",
+        "if": "battle.won == 1 && battle.cavalryPct >= 30",
+        "chanceBp": 1500,
+        "gain": 1
+      }
+    ],
+    "cultures": ["east_slavic"],
+    "description": "locale:trait.east_slavic_steppe_warden.desc",
+    "provenance": {
+      "status": "invented",
+      "sourceIds": [],
+      "note": "original trait written for this game (Phase 9); flavour drawn from model knowledge — needs verification"
+    }
+  },
+  {
+    "id": "east_slavic_stone_church_builder",
+    "category": "faith",
+    "levels": [
+      {
+        "level": 1,
+        "label": "Builder of Stone Churches",
+        "effects": {
+          "piety": 1
+        }
+      },
+      {
+        "level": 2,
+        "label": "Raiser of Cathedrals",
+        "effects": {
+          "piety": 2,
+          "governorOrderBp": 100
+        }
+      }
+    ],
+    "opposes": [],
+    "triggers": [
+      {
+        "when": "yearly",
+        "if": "piety >= 5",
+        "chanceBp": 500,
+        "gain": 1
+      }
+    ],
+    "cultures": ["east_slavic"],
+    "description": "locale:trait.east_slavic_stone_church_builder.desc",
+    "provenance": {
+      "status": "invented",
+      "sourceIds": [],
+      "note": "original trait written for this game (Phase 9); flavour drawn from model knowledge — needs verification"
+    }
+  },
+  {
+    "id": "south_slavic_monastery_founder",
+    "category": "faith",
+    "levels": [
+      {
+        "level": 1,
+        "label": "Ktitor",
+        "effects": {
+          "piety": 1
+        }
+      },
+      {
+        "level": 2,
+        "label": "Founder of Monasteries",
+        "effects": {
+          "piety": 2,
+          "governorOrderBp": 100
+        }
+      }
+    ],
+    "opposes": [],
+    "triggers": [
+      {
+        "when": "yearly",
+        "if": "piety >= 5",
+        "chanceBp": 500,
+        "gain": 1
+      }
+    ],
+    "cultures": ["south_slavic"],
+    "description": "locale:trait.south_slavic_monastery_founder.desc",
+    "provenance": {
+      "status": "invented",
+      "sourceIds": [],
+      "note": "original trait written for this game (Phase 9); flavour drawn from model knowledge — needs verification"
+    }
+  },
+  {
+    "id": "south_slavic_mine_lord",
+    "category": "governance",
+    "levels": [
+      {
+        "level": 1,
+        "label": "Lord of Mines",
+        "effects": {
+          "administration": 1
+        }
+      },
+      {
+        "level": 2,
+        "label": "Master of the Silver Mines",
+        "effects": {
+          "administration": 1,
+          "governorIncomeBp": 400
+        }
+      }
+    ],
+    "opposes": [],
+    "triggers": [
+      {
+        "when": "governor",
+        "if": "governor.order >= 6000",
+        "chanceBp": 800,
+        "gain": 1
+      }
+    ],
+    "cultures": ["south_slavic"],
+    "description": "locale:trait.south_slavic_mine_lord.desc",
+    "provenance": {
+      "status": "invented",
+      "sourceIds": [],
+      "note": "original trait written for this game (Phase 9); flavour drawn from model knowledge — needs verification"
+    }
+  },
+  {
+    "id": "south_slavic_pass_captain",
+    "category": "military",
+    "levels": [
+      {
+        "level": 1,
+        "label": "Mountain Fighter",
+        "effects": {
+          "command": 1
+        }
+      },
+      {
+        "level": 2,
+        "label": "Captain of the Passes",
+        "effects": {
+          "command": 1,
+          "morale": 1
+        }
+      }
+    ],
+    "opposes": [],
+    "triggers": [
+      {
+        "when": "battle",
+        "if": "battle.won == 1 && battle.odds <= 120",
+        "chanceBp": 1500,
+        "gain": 1
+      }
+    ],
+    "cultures": ["south_slavic"],
+    "description": "locale:trait.south_slavic_pass_captain.desc",
+    "provenance": {
+      "status": "invented",
+      "sourceIds": [],
+      "note": "original trait written for this game (Phase 9); flavour drawn from model knowledge — needs verification"
+    }
+  },
+  {
+    "id": "magyar_county_ispan",
+    "category": "governance",
+    "levels": [
+      {
+        "level": 1,
+        "label": "Ispán of a County",
+        "effects": {
+          "administration": 1
+        }
+      },
+      {
+        "level": 2,
+        "label": "Ispán of Many Counties",
+        "effects": {
+          "administration": 1,
+          "governorIncomeBp": 300
+        }
+      }
+    ],
+    "opposes": [],
+    "triggers": [
+      {
+        "when": "governor",
+        "if": "governor.order >= 6000",
+        "chanceBp": 800,
+        "gain": 1
+      }
+    ],
+    "cultures": ["magyar"],
+    "description": "locale:trait.magyar_county_ispan.desc",
+    "provenance": {
+      "status": "invented",
+      "sourceIds": [],
+      "note": "original trait written for this game (Phase 9); flavour drawn from model knowledge — needs verification"
+    }
+  },
+  {
+    "id": "magyar_plains_rider",
+    "category": "military",
+    "levels": [
+      {
+        "level": 1,
+        "label": "Rider of the Plain",
+        "effects": {
+          "command": 1
+        }
+      },
+      {
+        "level": 2,
+        "label": "Master of Mounted Archery",
+        "effects": {
+          "command": 1,
+          "morale": 1
+        }
+      }
+    ],
+    "opposes": [],
+    "triggers": [
+      {
+        "when": "battle",
+        "if": "battle.won == 1 && battle.cavalryPct >= 50",
+        "chanceBp": 1500,
+        "gain": 1
+      }
+    ],
+    "cultures": ["magyar"],
+    "description": "locale:trait.magyar_plains_rider.desc",
+    "provenance": {
+      "status": "invented",
+      "sourceIds": [],
+      "note": "original trait written for this game (Phase 9); flavour drawn from model knowledge — needs verification"
+    }
+  },
+  {
+    "id": "magyar_apostolic_devotion",
+    "category": "faith",
+    "levels": [
+      {
+        "level": 1,
+        "label": "Follower of the Holy King",
+        "effects": {
+          "piety": 1
+        }
+      },
+      {
+        "level": 2,
+        "label": "Patron of the Kingdom's Saints",
+        "effects": {
+          "piety": 2
+        }
+      }
+    ],
+    "opposes": [],
+    "triggers": [
+      {
+        "when": "yearly",
+        "if": "piety >= 5",
+        "chanceBp": 500,
+        "gain": 1
+      }
+    ],
+    "cultures": ["magyar"],
+    "description": "locale:trait.magyar_apostolic_devotion.desc",
+    "provenance": {
+      "status": "invented",
+      "sourceIds": [],
+      "note": "original trait written for this game (Phase 9); flavour drawn from model knowledge — needs verification"
+    }
+  },
+  {
+    "id": "greek_rhetor",
+    "category": "personal",
+    "levels": [
+      {
+        "level": 1,
+        "label": "Trained in Rhetoric",
+        "effects": {
+          "influence": 1
+        }
+      },
+      {
+        "level": 2,
+        "label": "Master of the Encomium",
+        "effects": {
+          "influence": 1,
+          "renown": 1
+        }
+      }
+    ],
+    "opposes": [],
+    "triggers": [
+      {
+        "when": "yearly",
+        "if": "influence >= 4",
+        "chanceBp": 300,
+        "gain": 1
+      }
+    ],
+    "cultures": ["greek"],
+    "description": "locale:trait.greek_rhetor.desc",
+    "provenance": {
+      "status": "invented",
+      "sourceIds": [],
+      "note": "original trait written for this game (Phase 9); flavour drawn from model knowledge — needs verification"
+    }
+  },
+  {
+    "id": "greek_theme_officer",
+    "category": "governance",
+    "levels": [
+      {
+        "level": 1,
+        "label": "Officer of the Theme",
+        "effects": {
+          "administration": 1
+        }
+      },
+      {
+        "level": 2,
+        "label": "Strategos of the Theme",
+        "effects": {
+          "administration": 1,
+          "governorOrderBp": 200
+        }
+      }
+    ],
+    "opposes": [],
+    "triggers": [
+      {
+        "when": "governor",
+        "if": "governor.order >= 7000",
+        "chanceBp": 800,
+        "gain": 1
+      }
+    ],
+    "cultures": ["greek"],
+    "description": "locale:trait.greek_theme_officer.desc",
+    "provenance": {
+      "status": "invented",
+      "sourceIds": [],
+      "note": "original trait written for this game (Phase 9); flavour drawn from model knowledge — needs verification"
+    }
+  },
+  {
+    "id": "greek_border_fighter",
+    "category": "military",
+    "levels": [
+      {
+        "level": 1,
+        "label": "Border Fighter",
+        "effects": {
+          "command": 1
+        }
+      },
+      {
+        "level": 2,
+        "label": "Akritas of the Frontier",
+        "effects": {
+          "command": 1,
+          "morale": 1
+        }
+      }
+    ],
+    "opposes": [],
+    "triggers": [
+      {
+        "when": "battle",
+        "if": "battle.won == 1 && battle.attacker == 1",
+        "chanceBp": 1500,
+        "gain": 1
+      }
+    ],
+    "cultures": ["greek"],
+    "description": "locale:trait.greek_border_fighter.desc",
+    "provenance": {
+      "status": "invented",
+      "sourceIds": [],
+      "note": "original trait written for this game (Phase 9); flavour drawn from model knowledge — needs verification"
+    }
+  },
+  {
+    "id": "caucasian_mountain_lord",
+    "category": "military",
+    "levels": [
+      {
+        "level": 1,
+        "label": "Lord of the Heights",
+        "effects": {
+          "command": 1
+        }
+      },
+      {
+        "level": 2,
+        "label": "Holder of Mountain Fortresses",
+        "effects": {
+          "command": 1,
+          "morale": 1
+        }
+      }
+    ],
+    "opposes": [],
+    "triggers": [
+      {
+        "when": "battle",
+        "if": "battle.won == 1 && battle.odds <= 120",
+        "chanceBp": 1500,
+        "gain": 1
+      }
+    ],
+    "cultures": ["caucasian"],
+    "description": "locale:trait.caucasian_mountain_lord.desc",
+    "provenance": {
+      "status": "invented",
+      "sourceIds": [],
+      "note": "original trait written for this game (Phase 9); flavour drawn from model knowledge — needs verification"
+    }
+  },
+  {
+    "id": "caucasian_scriptorium_patron",
+    "category": "faith",
+    "levels": [
+      {
+        "level": 1,
+        "label": "Patron of Scribes",
+        "effects": {
+          "piety": 1
+        }
+      },
+      {
+        "level": 2,
+        "label": "Benefactor of Monastic Learning",
+        "effects": {
+          "piety": 1,
+          "influence": 1
+        }
+      }
+    ],
+    "opposes": [],
+    "triggers": [
+      {
+        "when": "yearly",
+        "if": "piety >= 5",
+        "chanceBp": 500,
+        "gain": 1
+      }
+    ],
+    "cultures": ["caucasian"],
+    "description": "locale:trait.caucasian_scriptorium_patron.desc",
+    "provenance": {
+      "status": "invented",
+      "sourceIds": [],
+      "note": "original trait written for this game (Phase 9); flavour drawn from model knowledge — needs verification"
+    }
+  },
+  {
+    "id": "caucasian_caravan_host",
+    "category": "governance",
+    "levels": [
+      {
+        "level": 1,
+        "label": "Host of Caravans",
+        "effects": {
+          "administration": 1
+        }
+      },
+      {
+        "level": 2,
+        "label": "Lord of the Trade Roads",
+        "effects": {
+          "administration": 1,
+          "governorIncomeBp": 400
+        }
+      }
+    ],
+    "opposes": [],
+    "triggers": [
+      {
+        "when": "governor",
+        "if": "governor.built >= 1",
+        "chanceBp": 800,
+        "gain": 1
+      }
+    ],
+    "cultures": ["caucasian"],
+    "description": "locale:trait.caucasian_caravan_host.desc",
+    "provenance": {
+      "status": "invented",
+      "sourceIds": [],
+      "note": "original trait written for this game (Phase 9); flavour drawn from model knowledge — needs verification"
+    }
+  }
+]

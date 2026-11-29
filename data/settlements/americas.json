@@ -19,7 +19,7 @@
     "historicalPopulationEstimate": null,
     "owner1000": "toltec",
     "localPolityName": null,
-    "culture": "mesoamerica",
+    "culture": "central_mexican",
     "religionShares": {
       "mesoamerican_religion": 10000
     },
@@ -93,7 +93,7 @@
     "historicalPopulationEstimate": null,
     "owner1000": "chichen",
     "localPolityName": null,
-    "culture": "mesoamerica",
+    "culture": "maya",
     "religionShares": {
       "mesoamerican_religion": 10000
     },
@@ -161,7 +161,7 @@
     "historicalPopulationEstimate": null,
     "owner1000": "chaco",
     "localPolityName": null,
-    "culture": "americas_oceania",
+    "culture": "north_american",
     "religionShares": {
       "north_american_traditions": 10000
     },
@@ -229,7 +229,7 @@
     "historicalPopulationEstimate": null,
     "owner1000": "cahokia",
     "localPolityName": null,
-    "culture": "americas_oceania",
+    "culture": "north_american",
     "religionShares": {
       "north_american_traditions": 10000
     },
@@ -377,7 +377,7 @@
     "historicalPopulationEstimate": null,
     "owner1000": "tilantongo",
     "localPolityName": null,
-    "culture": "mesoamerica",
+    "culture": "central_mexican",
     "religionShares": {
       "mesoamerican_religion": 10000
     },
@@ -398,7 +398,7 @@
     "provenance": {
       "status": "estimated",
       "sourceIds": [],
-      "note": "model knowledge — needs verification. Mixtec kingdom recorded in the codices; Lord Eight Deer Jaguar Claw born here 1063"
+      "note": "model knowledge — needs verification. Mixtec kingdom recorded in the codices; Lord Eight Deer Jaguar Claw born here 1063. [U] Phase 9: Oaxaca (Otomanguean) mapped to central_mexican as the nearest regional culture"
     },
     "fieldProvenance": {
       "gamePopulation": {
@@ -451,9 +451,9 @@
     "tier": 2,
     "gamePopulation": 2500,
     "historicalPopulationEstimate": null,
-    "owner1000": "independent",
-    "localPolityName": "Zapotec lordships of the valley",
-    "culture": "mesoamerica",
+    "owner1000": "zapotec",
+    "localPolityName": null,
+    "culture": "central_mexican",
     "religionShares": {
       "mesoamerican_religion": 10000
     },
@@ -467,14 +467,14 @@
     "isPort": false,
     "onRiver": false,
     "wallLevel": 1,
-    "isCapital": false,
-    "heartlandOf": [],
+    "isCapital": true,
+    "heartlandOf": ["zapotec"],
     "greatCity": false,
     "foundedYear": null,
     "provenance": {
       "status": "estimated",
       "sourceIds": [],
-      "note": "model knowledge — needs verification. [U] Monte Albán had declined; the Zapotec valley was divided among lordships"
+      "note": "model knowledge — needs verification. [U] Monte Albán had declined; the Zapotec valley was divided among lordships. [U] Phase 9: Oaxaca (Otomanguean) mapped to central_mexican as the nearest regional culture"
     },
     "fieldProvenance": {
       "gamePopulation": {
@@ -485,7 +485,7 @@
       "owner1000": {
         "status": "estimated",
         "sourceIds": [],
-        "note": "model knowledge — needs verification; [U] control in 1000 uncertain"
+        "note": "model knowledge — needs verification. [U] Phase 9: made capital of the new realm zapotec"
       },
       "foundedYear": {
         "status": "estimated",
@@ -529,7 +529,7 @@
     "historicalPopulationEstimate": null,
     "owner1000": "toltec",
     "localPolityName": null,
-    "culture": "mesoamerica",
+    "culture": "central_mexican",
     "religionShares": {
       "mesoamerican_religion": 10000
     },
@@ -605,7 +605,7 @@
     "historicalPopulationEstimate": null,
     "owner1000": "chichen",
     "localPolityName": null,
-    "culture": "mesoamerica",
+    "culture": "maya",
     "religionShares": {
       "mesoamerican_religion": 10000
     },
@@ -680,7 +680,7 @@
     "historicalPopulationEstimate": null,
     "owner1000": "independent",
     "localPolityName": "Puuc lords of Uxmal",
-    "culture": "mesoamerica",
+    "culture": "maya",
     "religionShares": {
       "mesoamerican_religion": 10000
     },
@@ -756,7 +756,7 @@
     "historicalPopulationEstimate": null,
     "owner1000": "independent",
     "localPolityName": "Maya town of Lamanai",
-    "culture": "mesoamerica",
+    "culture": "maya",
     "religionShares": {
       "mesoamerican_religion": 10000
     },
@@ -983,8 +983,8 @@
     "tier": 2,
     "gamePopulation": 2000,
     "historicalPopulationEstimate": null,
-    "owner1000": "independent",
-    "localPolityName": "Early Chimor",
+    "owner1000": "chimor",
+    "localPolityName": null,
     "culture": "andes",
     "religionShares": {
       "andean_religion": 10000
@@ -1000,8 +1000,8 @@
     "isPort": true,
     "onRiver": false,
     "wallLevel": 1,
-    "isCapital": false,
-    "heartlandOf": [],
+    "isCapital": true,
+    "heartlandOf": ["chimor"],
     "greatCity": false,
     "foundedYear": null,
     "provenance": {
@@ -1018,7 +1018,7 @@
       "owner1000": {
         "status": "estimated",
         "sourceIds": [],
-        "note": "model knowledge — needs verification; [U] control in 1000 uncertain"
+        "note": "model knowledge — needs verification. [U] Phase 9: made capital of the new realm chimor"
       },
       "foundedYear": {
         "status": "estimated",
@@ -1137,8 +1137,8 @@
     "tier": 1,
     "gamePopulation": 450,
     "historicalPopulationEstimate": null,
-    "owner1000": "independent",
-    "localPolityName": "Muisca chiefdoms",
+    "owner1000": "muisca",
+    "localPolityName": null,
     "culture": "andes",
     "religionShares": {
       "andean_religion": 10000
@@ -1151,8 +1151,8 @@
     "isPort": false,
     "onRiver": false,
     "wallLevel": 0,
-    "isCapital": false,
-    "heartlandOf": [],
+    "isCapital": true,
+    "heartlandOf": ["muisca"],
     "greatCity": false,
     "foundedYear": null,
     "provenance": {
@@ -1169,7 +1169,7 @@
       "owner1000": {
         "status": "estimated",
         "sourceIds": [],
-        "note": "model knowledge — needs verification"
+        "note": "model knowledge — needs verification. [U] Phase 9: made capital of the new realm muisca"
       },
       "foundedYear": {
         "status": "estimated",
@@ -1213,7 +1213,7 @@
     "historicalPopulationEstimate": null,
     "owner1000": "independent",
     "localPolityName": "Taíno chiefdom of Maguá",
-    "culture": "americas_oceania",
+    "culture": "caribbean_amazonian",
     "religionShares": {
       "north_american_traditions": 10000
     },
@@ -1288,7 +1288,7 @@
     "historicalPopulationEstimate": null,
     "owner1000": "independent",
     "localPolityName": "Norse Greenland settlements",
-    "culture": "norse_gaelic",
+    "culture": "norse",
     "religionShares": {
       "latin_christianity": 7000,
       "norse_traditional": 3000
@@ -1364,7 +1364,7 @@
     "historicalPopulationEstimate": null,
     "owner1000": "independent",
     "localPolityName": "Dorset communities",
-    "culture": "americas_oceania",
+    "culture": "north_american",
     "religionShares": {
       "north_american_traditions": 10000
     },
@@ -1439,7 +1439,7 @@
     "historicalPopulationEstimate": null,
     "owner1000": "independent",
     "localPolityName": "Thule (Birnirk) communities",
-    "culture": "americas_oceania",
+    "culture": "north_american",
     "religionShares": {
       "north_american_traditions": 10000
     },
@@ -1514,7 +1514,7 @@
     "historicalPopulationEstimate": null,
     "owner1000": "independent",
     "localPolityName": "Dene communities",
-    "culture": "americas_oceania",
+    "culture": "north_american",
     "religionShares": {
       "north_american_traditions": 10000
     },
@@ -1589,7 +1589,7 @@
     "historicalPopulationEstimate": null,
     "owner1000": "independent",
     "localPolityName": "Makah (Qʷidiččaʔa·tx̌) communities",
-    "culture": "americas_oceania",
+    "culture": "north_american",
     "religionShares": {
       "north_american_traditions": 10000
     },
@@ -1664,7 +1664,7 @@
     "historicalPopulationEstimate": null,
     "owner1000": "independent",
     "localPolityName": "Plateau peoples of the Columbia",
-    "culture": "americas_oceania",
+    "culture": "north_american",
     "religionShares": {
       "north_american_traditions": 10000
     },
@@ -1738,7 +1738,7 @@
     "historicalPopulationEstimate": null,
     "owner1000": "independent",
     "localPolityName": "Chumash communities",
-    "culture": "americas_oceania",
+    "culture": "north_american",
     "religionShares": {
       "north_american_traditions": 10000
     },
@@ -1813,7 +1813,7 @@
     "historicalPopulationEstimate": null,
     "owner1000": "independent",
     "localPolityName": "Blackfoot (Niitsitapi) peoples",
-    "culture": "americas_oceania",
+    "culture": "north_american",
     "religionShares": {
       "north_american_traditions": 10000
     },
@@ -1887,7 +1887,7 @@
     "historicalPopulationEstimate": null,
     "owner1000": "independent",
     "localPolityName": "Mi'kmaq communities",
-    "culture": "americas_oceania",
+    "culture": "north_american",
     "religionShares": {
       "north_american_traditions": 10000
     },
@@ -1962,7 +1962,7 @@
     "historicalPopulationEstimate": null,
     "owner1000": "independent",
     "localPolityName": "Gulf coast communities",
-    "culture": "americas_oceania",
+    "culture": "north_american",
     "religionShares": {
       "north_american_traditions": 10000
     },
@@ -2037,7 +2037,7 @@
     "historicalPopulationEstimate": null,
     "owner1000": "independent",
     "localPolityName": "Hohokam communities",
-    "culture": "americas_oceania",
+    "culture": "north_american",
     "religionShares": {
       "north_american_traditions": 10000
     },
@@ -2111,7 +2111,7 @@
     "historicalPopulationEstimate": null,
     "owner1000": "independent",
     "localPolityName": "Mimbres Mogollon communities",
-    "culture": "americas_oceania",
+    "culture": "north_american",
     "religionShares": {
       "north_american_traditions": 10000
     },
@@ -2185,7 +2185,7 @@
     "historicalPopulationEstimate": null,
     "owner1000": "independent",
     "localPolityName": "Caddoan communities",
-    "culture": "americas_oceania",
+    "culture": "north_american",
     "religionShares": {
       "north_american_traditions": 10000
     },
@@ -2333,7 +2333,7 @@
     "historicalPopulationEstimate": null,
     "owner1000": "independent",
     "localPolityName": "Communities of Borikén",
-    "culture": "americas_oceania",
+    "culture": "caribbean_amazonian",
     "religionShares": {
       "north_american_traditions": 10000
     },
@@ -2408,7 +2408,7 @@
     "historicalPopulationEstimate": null,
     "owner1000": "independent",
     "localPolityName": "Marajoara chiefdoms",
-    "culture": "americas_oceania",
+    "culture": "caribbean_amazonian",
     "religionShares": {
       "south_american_lowland_traditions": 10000
     },
@@ -2483,7 +2483,7 @@
     "historicalPopulationEstimate": null,
     "owner1000": "independent",
     "localPolityName": "Tapajó communities",
-    "culture": "americas_oceania",
+    "culture": "caribbean_amazonian",
     "religionShares": {
       "south_american_lowland_traditions": 10000
     },
@@ -2558,7 +2558,7 @@
     "historicalPopulationEstimate": null,
     "owner1000": "independent",
     "localPolityName": "Upper Xingu communities",
-    "culture": "americas_oceania",
+    "culture": "caribbean_amazonian",
     "religionShares": {
       "south_american_lowland_traditions": 10000
     },
@@ -2632,7 +2632,7 @@
     "historicalPopulationEstimate": null,
     "owner1000": "independent",
     "localPolityName": "Atlantic coast communities",
-    "culture": "americas_oceania",
+    "culture": "caribbean_amazonian",
     "religionShares": {
       "south_american_lowland_traditions": 10000
     },
@@ -2707,7 +2707,7 @@
     "historicalPopulationEstimate": null,
     "owner1000": "independent",
     "localPolityName": "Mapuche ancestral communities",
-    "culture": "americas_oceania",
+    "culture": "caribbean_amazonian",
     "religionShares": {
       "south_american_lowland_traditions": 10000
     },
@@ -2781,7 +2781,7 @@
     "historicalPopulationEstimate": null,
     "owner1000": "independent",
     "localPolityName": "Tehuelche (Aónikenk) communities",
-    "culture": "americas_oceania",
+    "culture": "caribbean_amazonian",
     "religionShares": {
       "south_american_lowland_traditions": 10000
     },
@@ -2856,7 +2856,7 @@
     "historicalPopulationEstimate": null,
     "owner1000": "independent",
     "localPolityName": "Yámana communities",
-    "culture": "americas_oceania",
+    "culture": "caribbean_amazonian",
     "religionShares": {
       "south_american_lowland_traditions": 10000
     },
@@ -3000,7 +3000,7 @@
     "historicalPopulationEstimate": null,
     "owner1000": "independent",
     "localPolityName": "Communities of Cuba",
-    "culture": "americas_oceania",
+    "culture": "caribbean_amazonian",
     "religionShares": {
       "north_american_traditions": 10000
     },
@@ -3075,7 +3075,7 @@
     "historicalPopulationEstimate": null,
     "owner1000": "independent",
     "localPolityName": "Lucayan communities",
-    "culture": "americas_oceania",
+    "culture": "caribbean_amazonian",
     "religionShares": {
       "north_american_traditions": 10000
     },
@@ -3122,6 +3122,4622 @@
         "status": "estimated",
         "sourceIds": [],
         "note": "model knowledge — needs verification; [U] period form uncertain"
+      },
+      "tier": {
+        "status": "invented",
+        "sourceIds": [],
+        "note": "game scale: tier follows gamePopulation (balance.json settlement.cityTierMinPop)"
+      }
+    }
+  },
+  {
+    "id": "plum_bayou",
+    "name": "Plum Bayou",
+    "localNames": [],
+    "modernName": "Toltec Mounds, Arkansas, USA",
+    "lat": 34.65,
+    "lon": -92.07,
+    "regionName": "Arkansas valley",
+    "type": "city",
+    "tier": 1,
+    "gamePopulation": 300,
+    "historicalPopulationEstimate": null,
+    "owner1000": "independent",
+    "localPolityName": "Plum Bayou communities",
+    "culture": "north_american",
+    "religionShares": {
+      "north_american_traditions": 10000
+    },
+    "startingBuildings": [
+      ["core_government", 1],
+      ["farms", 1],
+      ["worship_north_american", 1]
+    ],
+    "resources": ["grain"],
+    "isPort": false,
+    "onRiver": true,
+    "wallLevel": 0,
+    "isCapital": false,
+    "heartlandOf": [],
+    "greatCity": false,
+    "foundedYear": null,
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "Phase 9 addition; model knowledge — needs verification. [U] the mound centre was in decline by c. 1050"
+    },
+    "fieldProvenance": {
+      "gamePopulation": {
+        "status": "invented",
+        "sourceIds": [],
+        "note": "game scale"
+      },
+      "owner1000": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification"
+      },
+      "foundedYear": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification; ancient or unknown foundation, null used"
+      },
+      "religionShares": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification"
+      },
+      "localNames": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification; [U] no local name of the period is recorded"
+      },
+      "tier": {
+        "status": "invented",
+        "sourceIds": [],
+        "note": "game scale: tier follows gamePopulation (balance.json settlement.cityTierMinPop)"
+      }
+    }
+  },
+  {
+    "id": "aztalan",
+    "name": "Aztalan",
+    "localNames": [],
+    "modernName": "Aztalan, Wisconsin, USA",
+    "lat": 43.07,
+    "lon": -88.86,
+    "regionName": "Rock River",
+    "type": "city",
+    "tier": 1,
+    "gamePopulation": 200,
+    "historicalPopulationEstimate": null,
+    "owner1000": "independent",
+    "localPolityName": "Late Woodland communities of the Rock River",
+    "culture": "north_american",
+    "religionShares": {
+      "north_american_traditions": 10000
+    },
+    "startingBuildings": [
+      ["core_government", 1],
+      ["farms", 1],
+      ["worship_north_american", 1]
+    ],
+    "resources": ["grain", "furs"],
+    "isPort": false,
+    "onRiver": true,
+    "wallLevel": 0,
+    "isCapital": false,
+    "heartlandOf": [],
+    "greatCity": false,
+    "foundedYear": null,
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "Phase 9 addition; model knowledge — needs verification. [U] the palisaded Mississippian town dates from c. 1050–1100; Late Woodland village before"
+    },
+    "fieldProvenance": {
+      "gamePopulation": {
+        "status": "invented",
+        "sourceIds": [],
+        "note": "game scale"
+      },
+      "owner1000": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification"
+      },
+      "foundedYear": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification; ancient or unknown foundation, null used"
+      },
+      "religionShares": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification"
+      },
+      "localNames": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification; [U] no local name of the period is recorded"
+      },
+      "tier": {
+        "status": "invented",
+        "sourceIds": [],
+        "note": "game scale: tier follows gamePopulation (balance.json settlement.cityTierMinPop)"
+      }
+    }
+  },
+  {
+    "id": "moundville",
+    "name": "Black Warrior",
+    "localNames": [],
+    "modernName": "Moundville, Alabama, USA",
+    "lat": 33.0,
+    "lon": -87.63,
+    "regionName": "Black Warrior valley",
+    "type": "city",
+    "tier": 1,
+    "gamePopulation": 200,
+    "historicalPopulationEstimate": null,
+    "owner1000": "independent",
+    "localPolityName": "West Jefferson communities",
+    "culture": "north_american",
+    "religionShares": {
+      "north_american_traditions": 10000
+    },
+    "startingBuildings": [
+      ["core_government", 1],
+      ["farms", 1],
+      ["worship_north_american", 1]
+    ],
+    "resources": ["grain"],
+    "isPort": false,
+    "onRiver": true,
+    "wallLevel": 0,
+    "isCapital": false,
+    "heartlandOf": [],
+    "greatCity": false,
+    "foundedYear": null,
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "Phase 9 addition; model knowledge — needs verification. [U] mound building at Moundville began c. 1120; farming villages c. 1000"
+    },
+    "fieldProvenance": {
+      "gamePopulation": {
+        "status": "invented",
+        "sourceIds": [],
+        "note": "game scale"
+      },
+      "owner1000": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification"
+      },
+      "foundedYear": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification; ancient or unknown foundation, null used"
+      },
+      "religionShares": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification"
+      },
+      "localNames": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification; [U] no local name of the period is recorded"
+      },
+      "tier": {
+        "status": "invented",
+        "sourceIds": [],
+        "note": "game scale: tier follows gamePopulation (balance.json settlement.cityTierMinPop)"
+      }
+    }
+  },
+  {
+    "id": "etowah",
+    "name": "Etowah",
+    "localNames": [],
+    "modernName": "Cartersville, Georgia, USA",
+    "lat": 34.13,
+    "lon": -84.81,
+    "regionName": "Etowah valley",
+    "type": "city",
+    "tier": 1,
+    "gamePopulation": 200,
+    "historicalPopulationEstimate": null,
+    "owner1000": "independent",
+    "localPolityName": "Early Mississippian communities of the Etowah",
+    "culture": "north_american",
+    "religionShares": {
+      "north_american_traditions": 10000
+    },
+    "startingBuildings": [
+      ["core_government", 1],
+      ["farms", 1],
+      ["worship_north_american", 1]
+    ],
+    "resources": ["grain"],
+    "isPort": false,
+    "onRiver": true,
+    "wallLevel": 0,
+    "isCapital": false,
+    "heartlandOf": [],
+    "greatCity": false,
+    "foundedYear": null,
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "Phase 9 addition; model knowledge — needs verification. [U] occupation c. 1000, platform mounds later"
+    },
+    "fieldProvenance": {
+      "gamePopulation": {
+        "status": "invented",
+        "sourceIds": [],
+        "note": "game scale"
+      },
+      "owner1000": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification"
+      },
+      "foundedYear": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification; ancient or unknown foundation, null used"
+      },
+      "religionShares": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification"
+      },
+      "localNames": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification; [U] no local name of the period is recorded"
+      },
+      "tier": {
+        "status": "invented",
+        "sourceIds": [],
+        "note": "game scale: tier follows gamePopulation (balance.json settlement.cityTierMinPop)"
+      }
+    }
+  },
+  {
+    "id": "macon_plateau",
+    "name": "Macon Plateau",
+    "localNames": [],
+    "modernName": "Ocmulgee Mounds, Macon, Georgia, USA",
+    "lat": 32.84,
+    "lon": -83.61,
+    "regionName": "Ocmulgee valley",
+    "type": "city",
+    "tier": 2,
+    "gamePopulation": 400,
+    "historicalPopulationEstimate": null,
+    "owner1000": "independent",
+    "localPolityName": "Early Mississippian town on the Ocmulgee",
+    "culture": "north_american",
+    "religionShares": {
+      "north_american_traditions": 10000
+    },
+    "startingBuildings": [
+      ["core_government", 2],
+      ["farms", 1],
+      ["worship_north_american", 1]
+    ],
+    "resources": ["grain"],
+    "isPort": false,
+    "onRiver": true,
+    "wallLevel": 0,
+    "isCapital": false,
+    "heartlandOf": [],
+    "greatCity": false,
+    "foundedYear": null,
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "Phase 9 addition; model knowledge — needs verification. [U] occupied c. 900–1100"
+    },
+    "fieldProvenance": {
+      "gamePopulation": {
+        "status": "invented",
+        "sourceIds": [],
+        "note": "game scale"
+      },
+      "owner1000": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification"
+      },
+      "foundedYear": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification; ancient or unknown foundation, null used"
+      },
+      "religionShares": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification"
+      },
+      "localNames": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification; [U] no local name of the period is recorded"
+      },
+      "tier": {
+        "status": "invented",
+        "sourceIds": [],
+        "note": "game scale: tier follows gamePopulation (balance.json settlement.cityTierMinPop)"
+      }
+    }
+  },
+  {
+    "id": "coles_creek",
+    "name": "Mazique",
+    "localNames": [],
+    "modernName": "Natchez, Mississippi, USA",
+    "lat": 31.5,
+    "lon": -91.3,
+    "regionName": "Lower Mississippi",
+    "type": "city",
+    "tier": 1,
+    "gamePopulation": 300,
+    "historicalPopulationEstimate": null,
+    "owner1000": "independent",
+    "localPolityName": "Coles Creek communities",
+    "culture": "north_american",
+    "religionShares": {
+      "north_american_traditions": 10000
+    },
+    "startingBuildings": [
+      ["core_government", 1],
+      ["farms", 1],
+      ["worship_north_american", 1]
+    ],
+    "resources": ["grain", "fish"],
+    "isPort": false,
+    "onRiver": true,
+    "wallLevel": 0,
+    "isCapital": false,
+    "heartlandOf": [],
+    "greatCity": false,
+    "foundedYear": null,
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "Phase 9 addition; model knowledge — needs verification. [U] Coles Creek culture c. 700–1200"
+    },
+    "fieldProvenance": {
+      "gamePopulation": {
+        "status": "invented",
+        "sourceIds": [],
+        "note": "game scale"
+      },
+      "owner1000": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification"
+      },
+      "foundedYear": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification; ancient or unknown foundation, null used"
+      },
+      "religionShares": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification"
+      },
+      "localNames": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification; [U] no local name of the period is recorded"
+      },
+      "tier": {
+        "status": "invented",
+        "sourceIds": [],
+        "note": "game scale: tier follows gamePopulation (balance.json settlement.cityTierMinPop)"
+      }
+    }
+  },
+  {
+    "id": "fort_ancient",
+    "name": "Serpent Mound",
+    "localNames": [],
+    "modernName": "Peebles, Ohio, USA",
+    "lat": 39.03,
+    "lon": -83.43,
+    "regionName": "Ohio valley",
+    "type": "city",
+    "tier": 1,
+    "gamePopulation": 200,
+    "historicalPopulationEstimate": null,
+    "owner1000": "independent",
+    "localPolityName": "Fort Ancient communities",
+    "culture": "north_american",
+    "religionShares": {
+      "north_american_traditions": 10000
+    },
+    "startingBuildings": [
+      ["core_government", 1],
+      ["farms", 1],
+      ["worship_north_american", 1]
+    ],
+    "resources": ["grain"],
+    "isPort": false,
+    "onRiver": false,
+    "wallLevel": 0,
+    "isCapital": false,
+    "heartlandOf": [],
+    "greatCity": false,
+    "foundedYear": null,
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "Phase 9 addition; model knowledge — needs verification. [U] the effigy mound has been dated both to c. 300 BCE and c. 1070 CE"
+    },
+    "fieldProvenance": {
+      "gamePopulation": {
+        "status": "invented",
+        "sourceIds": [],
+        "note": "game scale"
+      },
+      "owner1000": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification"
+      },
+      "foundedYear": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification; ancient or unknown foundation, null used"
+      },
+      "religionShares": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification"
+      },
+      "localNames": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification; [U] no local name of the period is recorded"
+      },
+      "tier": {
+        "status": "invented",
+        "sourceIds": [],
+        "note": "game scale: tier follows gamePopulation (balance.json settlement.cityTierMinPop)"
+      }
+    }
+  },
+  {
+    "id": "owasco",
+    "name": "Owasco",
+    "localNames": [],
+    "modernName": "Auburn, New York, USA",
+    "lat": 42.9,
+    "lon": -76.55,
+    "regionName": "Finger Lakes",
+    "type": "city",
+    "tier": 1,
+    "gamePopulation": 200,
+    "historicalPopulationEstimate": null,
+    "owner1000": "independent",
+    "localPolityName": "Owasco villages (ancestral Haudenosaunee)",
+    "culture": "north_american",
+    "religionShares": {
+      "north_american_traditions": 10000
+    },
+    "startingBuildings": [
+      ["core_government", 1],
+      ["farms", 1],
+      ["worship_north_american", 1]
+    ],
+    "resources": ["grain", "furs"],
+    "isPort": false,
+    "onRiver": false,
+    "wallLevel": 0,
+    "isCapital": false,
+    "heartlandOf": [],
+    "greatCity": false,
+    "foundedYear": null,
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "Phase 9 addition; model knowledge — needs verification. [U] Owasco culture c. 900–1300"
+    },
+    "fieldProvenance": {
+      "gamePopulation": {
+        "status": "invented",
+        "sourceIds": [],
+        "note": "game scale"
+      },
+      "owner1000": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification"
+      },
+      "foundedYear": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification; ancient or unknown foundation, null used"
+      },
+      "religionShares": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification"
+      },
+      "localNames": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification; [U] no local name of the period is recorded"
+      },
+      "tier": {
+        "status": "invented",
+        "sourceIds": [],
+        "note": "game scale: tier follows gamePopulation (balance.json settlement.cityTierMinPop)"
+      }
+    }
+  },
+  {
+    "id": "mitchell",
+    "name": "Mitchell",
+    "localNames": [],
+    "modernName": "Mitchell, South Dakota, USA",
+    "lat": 43.73,
+    "lon": -98.03,
+    "regionName": "Middle Missouri",
+    "type": "city",
+    "tier": 1,
+    "gamePopulation": 200,
+    "historicalPopulationEstimate": null,
+    "owner1000": "independent",
+    "localPolityName": "Initial Middle Missouri villages",
+    "culture": "north_american",
+    "religionShares": {
+      "north_american_traditions": 10000
+    },
+    "startingBuildings": [
+      ["core_government", 1],
+      ["farms", 1],
+      ["worship_north_american", 1]
+    ],
+    "resources": ["grain", "furs"],
+    "isPort": false,
+    "onRiver": true,
+    "wallLevel": 0,
+    "isCapital": false,
+    "heartlandOf": [],
+    "greatCity": false,
+    "foundedYear": null,
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "Phase 9 addition; model knowledge — needs verification. [U] village occupied c. 1000–1100"
+    },
+    "fieldProvenance": {
+      "gamePopulation": {
+        "status": "invented",
+        "sourceIds": [],
+        "note": "game scale"
+      },
+      "owner1000": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification"
+      },
+      "foundedYear": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification; ancient or unknown foundation, null used"
+      },
+      "religionShares": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification"
+      },
+      "localNames": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification; [U] no local name of the period is recorded"
+      },
+      "tier": {
+        "status": "invented",
+        "sourceIds": [],
+        "note": "game scale: tier follows gamePopulation (balance.json settlement.cityTierMinPop)"
+      }
+    }
+  },
+  {
+    "id": "mound_key",
+    "name": "Mound Key",
+    "localNames": [],
+    "modernName": "Estero Bay, Florida, USA",
+    "lat": 26.42,
+    "lon": -81.86,
+    "regionName": "Southwest Florida",
+    "type": "city",
+    "tier": 1,
+    "gamePopulation": 300,
+    "historicalPopulationEstimate": null,
+    "owner1000": "independent",
+    "localPolityName": "Calusa (ancestral) communities",
+    "culture": "north_american",
+    "religionShares": {
+      "north_american_traditions": 10000
+    },
+    "startingBuildings": [
+      ["core_government", 1],
+      ["farms", 1],
+      ["worship_north_american", 1],
+      ["ports", 1]
+    ],
+    "resources": ["fish"],
+    "isPort": true,
+    "onRiver": false,
+    "wallLevel": 0,
+    "isCapital": false,
+    "heartlandOf": [],
+    "greatCity": false,
+    "foundedYear": null,
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "Phase 9 addition; model knowledge — needs verification. [U] the Calusa paramountcy is documented later"
+    },
+    "fieldProvenance": {
+      "gamePopulation": {
+        "status": "invented",
+        "sourceIds": [],
+        "note": "game scale"
+      },
+      "owner1000": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification"
+      },
+      "foundedYear": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification; ancient or unknown foundation, null used"
+      },
+      "religionShares": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification"
+      },
+      "localNames": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification; [U] no local name of the period is recorded"
+      },
+      "tier": {
+        "status": "invented",
+        "sourceIds": [],
+        "note": "game scale: tier follows gamePopulation (balance.json settlement.cityTierMinPop)"
+      }
+    }
+  },
+  {
+    "id": "chimney_rock",
+    "name": "Chimney Rock",
+    "localNames": [],
+    "modernName": "Chimney Rock, Colorado, USA",
+    "lat": 37.19,
+    "lon": -107.31,
+    "regionName": "San Juan basin",
+    "type": "city",
+    "tier": 1,
+    "gamePopulation": 200,
+    "historicalPopulationEstimate": null,
+    "owner1000": "chaco",
+    "localPolityName": null,
+    "culture": "north_american",
+    "religionShares": {
+      "north_american_traditions": 10000
+    },
+    "startingBuildings": [
+      ["core_government", 1],
+      ["farms", 1],
+      ["worship_north_american", 1]
+    ],
+    "resources": ["timber"],
+    "isPort": false,
+    "onRiver": true,
+    "wallLevel": 0,
+    "isCapital": false,
+    "heartlandOf": [],
+    "greatCity": false,
+    "foundedYear": null,
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "Phase 9 addition; model knowledge — needs verification. [U] the great house was built c. 1076–1093; Chaco outlier"
+    },
+    "fieldProvenance": {
+      "gamePopulation": {
+        "status": "invented",
+        "sourceIds": [],
+        "note": "game scale"
+      },
+      "owner1000": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification. [U] see note"
+      },
+      "foundedYear": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification; ancient or unknown foundation, null used"
+      },
+      "religionShares": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification"
+      },
+      "localNames": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification; [U] no local name of the period is recorded"
+      },
+      "tier": {
+        "status": "invented",
+        "sourceIds": [],
+        "note": "game scale: tier follows gamePopulation (balance.json settlement.cityTierMinPop)"
+      }
+    }
+  },
+  {
+    "id": "great_kivas",
+    "name": "Village of the Great Kivas",
+    "localNames": [],
+    "modernName": "Zuni, New Mexico, USA",
+    "lat": 35.03,
+    "lon": -108.77,
+    "regionName": "Zuni valley",
+    "type": "city",
+    "tier": 1,
+    "gamePopulation": 200,
+    "historicalPopulationEstimate": null,
+    "owner1000": "chaco",
+    "localPolityName": null,
+    "culture": "north_american",
+    "religionShares": {
+      "north_american_traditions": 10000
+    },
+    "startingBuildings": [
+      ["core_government", 1],
+      ["farms", 1],
+      ["worship_north_american", 1]
+    ],
+    "resources": ["grain"],
+    "isPort": false,
+    "onRiver": false,
+    "wallLevel": 0,
+    "isCapital": false,
+    "heartlandOf": [],
+    "greatCity": false,
+    "foundedYear": null,
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "Phase 9 addition; model knowledge — needs verification. [U] Chaco-style outlier great house; degree of Chacoan control unknown"
+    },
+    "fieldProvenance": {
+      "gamePopulation": {
+        "status": "invented",
+        "sourceIds": [],
+        "note": "game scale"
+      },
+      "owner1000": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification. [U] see note"
+      },
+      "foundedYear": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification; ancient or unknown foundation, null used"
+      },
+      "religionShares": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification"
+      },
+      "localNames": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification; [U] no local name of the period is recorded"
+      },
+      "tier": {
+        "status": "invented",
+        "sourceIds": [],
+        "note": "game scale: tier follows gamePopulation (balance.json settlement.cityTierMinPop)"
+      }
+    }
+  },
+  {
+    "id": "yellow_jacket",
+    "name": "Yellow Jacket",
+    "localNames": [],
+    "modernName": "Yellow Jacket, Colorado, USA",
+    "lat": 37.53,
+    "lon": -108.73,
+    "regionName": "Mesa Verde region",
+    "type": "city",
+    "tier": 2,
+    "gamePopulation": 400,
+    "historicalPopulationEstimate": null,
+    "owner1000": "independent",
+    "localPolityName": "Ancestral Puebloan villages of the Montezuma valley",
+    "culture": "north_american",
+    "religionShares": {
+      "north_american_traditions": 10000
+    },
+    "startingBuildings": [
+      ["core_government", 2],
+      ["farms", 1],
+      ["worship_north_american", 1]
+    ],
+    "resources": ["grain"],
+    "isPort": false,
+    "onRiver": false,
+    "wallLevel": 0,
+    "isCapital": false,
+    "heartlandOf": [],
+    "greatCity": false,
+    "foundedYear": null,
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "Phase 9 addition; model knowledge — needs verification. [U] large village from c. 1000"
+    },
+    "fieldProvenance": {
+      "gamePopulation": {
+        "status": "invented",
+        "sourceIds": [],
+        "note": "game scale"
+      },
+      "owner1000": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification"
+      },
+      "foundedYear": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification; ancient or unknown foundation, null used"
+      },
+      "religionShares": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification"
+      },
+      "localNames": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification; [U] no local name of the period is recorded"
+      },
+      "tier": {
+        "status": "invented",
+        "sourceIds": [],
+        "note": "game scale: tier follows gamePopulation (balance.json settlement.cityTierMinPop)"
+      }
+    }
+  },
+  {
+    "id": "cuk_son",
+    "name": "Cuk Ṣon",
+    "localNames": [
+      {
+        "lang": "ood",
+        "name": "Cuk Ṣon",
+        "script": "Latn"
+      }
+    ],
+    "modernName": "Tucson, Arizona, USA",
+    "lat": 32.25,
+    "lon": -110.98,
+    "regionName": "Tucson basin",
+    "type": "city",
+    "tier": 1,
+    "gamePopulation": 200,
+    "historicalPopulationEstimate": null,
+    "owner1000": "independent",
+    "localPolityName": "Hohokam communities of the Tucson basin",
+    "culture": "north_american",
+    "religionShares": {
+      "north_american_traditions": 10000
+    },
+    "startingBuildings": [
+      ["core_government", 1],
+      ["farms", 1],
+      ["worship_north_american", 1]
+    ],
+    "resources": ["cotton"],
+    "isPort": false,
+    "onRiver": true,
+    "wallLevel": 0,
+    "isCapital": false,
+    "heartlandOf": [],
+    "greatCity": false,
+    "foundedYear": null,
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "Phase 9 addition; model knowledge — needs verification. [U] Tohono Oʼodham name of later date"
+    },
+    "fieldProvenance": {
+      "gamePopulation": {
+        "status": "invented",
+        "sourceIds": [],
+        "note": "game scale"
+      },
+      "owner1000": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification"
+      },
+      "foundedYear": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification; ancient or unknown foundation, null used"
+      },
+      "religionShares": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification"
+      },
+      "localNames": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification; [U] period form uncertain"
+      },
+      "tier": {
+        "status": "invented",
+        "sourceIds": [],
+        "note": "game scale: tier follows gamePopulation (balance.json settlement.cityTierMinPop)"
+      }
+    }
+  },
+  {
+    "id": "huichin",
+    "name": "Huichin",
+    "localNames": [
+      {
+        "lang": "cst",
+        "name": "Huichin",
+        "script": "Latn"
+      }
+    ],
+    "modernName": "Emeryville, California, USA",
+    "lat": 37.84,
+    "lon": -122.28,
+    "regionName": "San Francisco Bay",
+    "type": "city",
+    "tier": 1,
+    "gamePopulation": 200,
+    "historicalPopulationEstimate": null,
+    "owner1000": "independent",
+    "localPolityName": "Ohlone (Chochenyo) communities",
+    "culture": "north_american",
+    "religionShares": {
+      "north_american_traditions": 10000
+    },
+    "startingBuildings": [
+      ["core_government", 1],
+      ["farms", 1],
+      ["worship_north_american", 1],
+      ["ports", 1]
+    ],
+    "resources": ["fish"],
+    "isPort": true,
+    "onRiver": false,
+    "wallLevel": 0,
+    "isCapital": false,
+    "heartlandOf": [],
+    "greatCity": false,
+    "foundedYear": null,
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "Phase 9 addition; model knowledge — needs verification. [U] name recorded in the colonial period"
+    },
+    "fieldProvenance": {
+      "gamePopulation": {
+        "status": "invented",
+        "sourceIds": [],
+        "note": "game scale"
+      },
+      "owner1000": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification"
+      },
+      "foundedYear": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification; ancient or unknown foundation, null used"
+      },
+      "religionShares": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification"
+      },
+      "localNames": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification; [U] period form uncertain"
+      },
+      "tier": {
+        "status": "invented",
+        "sourceIds": [],
+        "note": "game scale: tier follows gamePopulation (balance.json settlement.cityTierMinPop)"
+      }
+    }
+  },
+  {
+    "id": "haida_gwaii",
+    "name": "Haida Gwaii",
+    "localNames": [
+      {
+        "lang": "hai",
+        "name": "Haida Gwaii",
+        "script": "Latn"
+      }
+    ],
+    "modernName": "Skidegate, British Columbia, Canada",
+    "lat": 53.25,
+    "lon": -132.05,
+    "regionName": "Haida Gwaii",
+    "type": "city",
+    "tier": 1,
+    "gamePopulation": 200,
+    "historicalPopulationEstimate": null,
+    "owner1000": "independent",
+    "localPolityName": "Haida communities",
+    "culture": "north_american",
+    "religionShares": {
+      "north_american_traditions": 10000
+    },
+    "startingBuildings": [
+      ["core_government", 1],
+      ["farms", 1],
+      ["worship_north_american", 1],
+      ["ports", 1]
+    ],
+    "resources": ["fish", "timber"],
+    "isPort": true,
+    "onRiver": false,
+    "wallLevel": 0,
+    "isCapital": false,
+    "heartlandOf": [],
+    "greatCity": false,
+    "foundedYear": null,
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "Phase 9 addition; model knowledge — needs verification"
+    },
+    "fieldProvenance": {
+      "gamePopulation": {
+        "status": "invented",
+        "sourceIds": [],
+        "note": "game scale"
+      },
+      "owner1000": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification"
+      },
+      "foundedYear": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification; ancient or unknown foundation, null used"
+      },
+      "religionShares": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification"
+      },
+      "localNames": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification; [U] period form uncertain"
+      },
+      "tier": {
+        "status": "invented",
+        "sourceIds": [],
+        "note": "game scale: tier follows gamePopulation (balance.json settlement.cityTierMinPop)"
+      }
+    }
+  },
+  {
+    "id": "bawating",
+    "name": "Bawating",
+    "localNames": [
+      {
+        "lang": "oj",
+        "name": "Baawiting",
+        "script": "Latn"
+      }
+    ],
+    "modernName": "Sault Ste. Marie, Ontario, Canada",
+    "lat": 46.5,
+    "lon": -84.35,
+    "regionName": "Upper Great Lakes",
+    "type": "city",
+    "tier": 1,
+    "gamePopulation": 200,
+    "historicalPopulationEstimate": null,
+    "owner1000": "independent",
+    "localPolityName": "Anishinaabe (ancestral) fishing communities",
+    "culture": "north_american",
+    "religionShares": {
+      "north_american_traditions": 10000
+    },
+    "startingBuildings": [
+      ["core_government", 1],
+      ["farms", 1],
+      ["worship_north_american", 1],
+      ["ports", 1]
+    ],
+    "resources": ["fish", "furs"],
+    "isPort": true,
+    "onRiver": true,
+    "wallLevel": 0,
+    "isCapital": false,
+    "heartlandOf": [],
+    "greatCity": false,
+    "foundedYear": null,
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "Phase 9 addition; model knowledge — needs verification. [U] period form of the name"
+    },
+    "fieldProvenance": {
+      "gamePopulation": {
+        "status": "invented",
+        "sourceIds": [],
+        "note": "game scale"
+      },
+      "owner1000": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification"
+      },
+      "foundedYear": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification; ancient or unknown foundation, null used"
+      },
+      "religionShares": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification"
+      },
+      "localNames": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification; [U] period form uncertain"
+      },
+      "tier": {
+        "status": "invented",
+        "sourceIds": [],
+        "note": "game scale: tier follows gamePopulation (balance.json settlement.cityTierMinPop)"
+      }
+    }
+  },
+  {
+    "id": "narragansett",
+    "name": "Narragansett Bay",
+    "localNames": [],
+    "modernName": "Narragansett Bay, Rhode Island, USA",
+    "lat": 41.6,
+    "lon": -71.45,
+    "regionName": "Southern New England",
+    "type": "city",
+    "tier": 1,
+    "gamePopulation": 200,
+    "historicalPopulationEstimate": null,
+    "owner1000": "independent",
+    "localPolityName": "Algonquian communities of Narragansett Bay",
+    "culture": "north_american",
+    "religionShares": {
+      "north_american_traditions": 10000
+    },
+    "startingBuildings": [
+      ["core_government", 1],
+      ["farms", 1],
+      ["worship_north_american", 1],
+      ["ports", 1]
+    ],
+    "resources": ["fish", "grain"],
+    "isPort": true,
+    "onRiver": false,
+    "wallLevel": 0,
+    "isCapital": false,
+    "heartlandOf": [],
+    "greatCity": false,
+    "foundedYear": null,
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "Phase 9 addition; model knowledge — needs verification. [U] maize farming spreading c. 1000"
+    },
+    "fieldProvenance": {
+      "gamePopulation": {
+        "status": "invented",
+        "sourceIds": [],
+        "note": "game scale"
+      },
+      "owner1000": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification"
+      },
+      "foundedYear": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification; ancient or unknown foundation, null used"
+      },
+      "religionShares": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification"
+      },
+      "localNames": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification; [U] no local name of the period is recorded"
+      },
+      "tier": {
+        "status": "invented",
+        "sourceIds": [],
+        "note": "game scale: tier follows gamePopulation (balance.json settlement.cityTierMinPop)"
+      }
+    }
+  },
+  {
+    "id": "leifsbudir",
+    "name": "Leifsbúðir",
+    "localNames": [
+      {
+        "lang": "non",
+        "name": "Leifsbúðir",
+        "script": "Latn"
+      }
+    ],
+    "modernName": "L'Anse aux Meadows, Newfoundland, Canada",
+    "lat": 51.5,
+    "lon": -55.75,
+    "regionName": "Vínland",
+    "type": "city",
+    "tier": 1,
+    "gamePopulation": 50,
+    "historicalPopulationEstimate": null,
+    "owner1000": "independent",
+    "localPolityName": "Norse Greenlanders (Vínland camp)",
+    "culture": "norse",
+    "religionShares": {
+      "latin_christianity": 7000,
+      "norse_traditional": 3000
+    },
+    "startingBuildings": [
+      ["core_government", 1],
+      ["farms", 1],
+      ["worship_latin", 1],
+      ["ports", 1]
+    ],
+    "resources": ["timber"],
+    "isPort": true,
+    "onRiver": false,
+    "wallLevel": 0,
+    "isCapital": false,
+    "heartlandOf": [],
+    "greatCity": false,
+    "foundedYear": null,
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "Phase 9 addition; model knowledge — needs verification. [U] short-lived Norse camp of c. 1000–1020; identification with Leifsbúðir of the sagas is uncertain"
+    },
+    "fieldProvenance": {
+      "gamePopulation": {
+        "status": "invented",
+        "sourceIds": [],
+        "note": "game scale"
+      },
+      "owner1000": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification"
+      },
+      "foundedYear": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification; ancient or unknown foundation, null used"
+      },
+      "religionShares": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification; [U] proportions are illustrative"
+      },
+      "localNames": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification; [U] period form uncertain"
+      },
+      "tier": {
+        "status": "invented",
+        "sourceIds": [],
+        "note": "game scale: tier follows gamePopulation (balance.json settlement.cityTierMinPop)"
+      }
+    }
+  },
+  {
+    "id": "vestribyggd",
+    "name": "Vestribyggð",
+    "localNames": [
+      {
+        "lang": "non",
+        "name": "Vestribyggð",
+        "script": "Latn"
+      }
+    ],
+    "modernName": "Nuuk fjord, Greenland",
+    "lat": 64.3,
+    "lon": -50.6,
+    "regionName": "Greenland",
+    "type": "city",
+    "tier": 1,
+    "gamePopulation": 150,
+    "historicalPopulationEstimate": null,
+    "owner1000": "independent",
+    "localPolityName": "Norse Greenland settlements",
+    "culture": "norse",
+    "religionShares": {
+      "latin_christianity": 7000,
+      "norse_traditional": 3000
+    },
+    "startingBuildings": [
+      ["core_government", 1],
+      ["farms", 1],
+      ["worship_latin", 1],
+      ["ports", 1]
+    ],
+    "resources": ["furs", "fish"],
+    "isPort": true,
+    "onRiver": false,
+    "wallLevel": 0,
+    "isCapital": false,
+    "heartlandOf": [],
+    "greatCity": false,
+    "foundedYear": null,
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "Phase 9 addition; model knowledge — needs verification. [U] Western Settlement founded c. 985–1000"
+    },
+    "fieldProvenance": {
+      "gamePopulation": {
+        "status": "invented",
+        "sourceIds": [],
+        "note": "game scale"
+      },
+      "owner1000": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification"
+      },
+      "foundedYear": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification; ancient or unknown foundation, null used"
+      },
+      "religionShares": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification; [U] proportions are illustrative"
+      },
+      "localNames": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification; [U] period form uncertain"
+      },
+      "tier": {
+        "status": "invented",
+        "sourceIds": [],
+        "note": "game scale: tier follows gamePopulation (balance.json settlement.cityTierMinPop)"
+      }
+    }
+  },
+  {
+    "id": "culhuacan",
+    "name": "Culhuacán",
+    "localNames": [
+      {
+        "lang": "nah",
+        "name": "Cōlhuahcān",
+        "script": "Latn"
+      }
+    ],
+    "modernName": "Culhuacán, Mexico City, Mexico",
+    "lat": 19.33,
+    "lon": -99.12,
+    "regionName": "Valley of Mexico",
+    "type": "city",
+    "tier": 2,
+    "gamePopulation": 1500,
+    "historicalPopulationEstimate": null,
+    "owner1000": "toltec",
+    "localPolityName": null,
+    "culture": "central_mexican",
+    "religionShares": {
+      "mesoamerican_religion": 10000
+    },
+    "startingBuildings": [
+      ["core_government", 2],
+      ["walls", 1],
+      ["farms", 1],
+      ["worship_mesoamerican", 1]
+    ],
+    "resources": ["grain", "obsidian"],
+    "isPort": false,
+    "onRiver": false,
+    "wallLevel": 1,
+    "isCapital": false,
+    "heartlandOf": [],
+    "greatCity": false,
+    "foundedYear": null,
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "Phase 9 addition; model knowledge — needs verification. [U] Culhua lords claimed Toltec descent; degree of Toltec control unknown"
+    },
+    "fieldProvenance": {
+      "gamePopulation": {
+        "status": "invented",
+        "sourceIds": [],
+        "note": "game scale"
+      },
+      "owner1000": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification. [U] see note"
+      },
+      "foundedYear": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification; ancient or unknown foundation, null used"
+      },
+      "religionShares": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification"
+      },
+      "localNames": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification; [U] period form uncertain"
+      },
+      "tier": {
+        "status": "invented",
+        "sourceIds": [],
+        "note": "game scale: tier follows gamePopulation (balance.json settlement.cityTierMinPop)"
+      }
+    }
+  },
+  {
+    "id": "cholula",
+    "name": "Cholula",
+    "localNames": [
+      {
+        "lang": "nah",
+        "name": "Chollōllān",
+        "script": "Latn"
+      }
+    ],
+    "modernName": "Cholula, Puebla, Mexico",
+    "lat": 19.06,
+    "lon": -98.3,
+    "regionName": "Puebla valley",
+    "type": "city",
+    "tier": 3,
+    "gamePopulation": 3500,
+    "historicalPopulationEstimate": null,
+    "owner1000": "independent",
+    "localPolityName": "Olmeca-Xicalanca lords of Cholula",
+    "culture": "central_mexican",
+    "religionShares": {
+      "mesoamerican_religion": 10000
+    },
+    "startingBuildings": [
+      ["core_government", 3],
+      ["walls", 1],
+      ["farms", 1],
+      ["worship_mesoamerican", 1],
+      ["markets", 1]
+    ],
+    "resources": ["grain", "dyes"],
+    "isPort": false,
+    "onRiver": false,
+    "wallLevel": 1,
+    "isCapital": false,
+    "heartlandOf": [],
+    "greatCity": false,
+    "foundedYear": null,
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "Phase 9 addition; model knowledge — needs verification. [U] population and rulers uncertain"
+    },
+    "fieldProvenance": {
+      "gamePopulation": {
+        "status": "invented",
+        "sourceIds": [],
+        "note": "game scale"
+      },
+      "owner1000": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification"
+      },
+      "foundedYear": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification; ancient or unknown foundation, null used"
+      },
+      "religionShares": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification"
+      },
+      "localNames": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification; [U] period form uncertain"
+      },
+      "tier": {
+        "status": "invented",
+        "sourceIds": [],
+        "note": "game scale: tier follows gamePopulation (balance.json settlement.cityTierMinPop)"
+      }
+    }
+  },
+  {
+    "id": "teotenango",
+    "name": "Teotenango",
+    "localNames": [
+      {
+        "lang": "nah",
+        "name": "Teōtenānco",
+        "script": "Latn"
+      }
+    ],
+    "modernName": "Tenango del Valle, Mexico",
+    "lat": 19.1,
+    "lon": -99.6,
+    "regionName": "Toluca valley",
+    "type": "city",
+    "tier": 2,
+    "gamePopulation": 800,
+    "historicalPopulationEstimate": null,
+    "owner1000": "independent",
+    "localPolityName": "Matlatzinca lordship of Teotenango",
+    "culture": "central_mexican",
+    "religionShares": {
+      "mesoamerican_religion": 10000
+    },
+    "startingBuildings": [
+      ["core_government", 2],
+      ["walls", 1],
+      ["farms", 1],
+      ["worship_mesoamerican", 1]
+    ],
+    "resources": ["grain"],
+    "isPort": false,
+    "onRiver": false,
+    "wallLevel": 1,
+    "isCapital": false,
+    "heartlandOf": [],
+    "greatCity": false,
+    "foundedYear": null,
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "Phase 9 addition; model knowledge — needs verification. [U]"
+    },
+    "fieldProvenance": {
+      "gamePopulation": {
+        "status": "invented",
+        "sourceIds": [],
+        "note": "game scale"
+      },
+      "owner1000": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification"
+      },
+      "foundedYear": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification; ancient or unknown foundation, null used"
+      },
+      "religionShares": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification"
+      },
+      "localNames": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification; [U] period form uncertain"
+      },
+      "tier": {
+        "status": "invented",
+        "sourceIds": [],
+        "note": "game scale: tier follows gamePopulation (balance.json settlement.cityTierMinPop)"
+      }
+    }
+  },
+  {
+    "id": "tajin",
+    "name": "El Tajín",
+    "localNames": [],
+    "modernName": "Papantla, Veracruz, Mexico",
+    "lat": 20.45,
+    "lon": -97.38,
+    "regionName": "Totonacapan",
+    "type": "city",
+    "tier": 2,
+    "gamePopulation": 1200,
+    "historicalPopulationEstimate": null,
+    "owner1000": "independent",
+    "localPolityName": "Lords of El Tajín",
+    "culture": "central_mexican",
+    "religionShares": {
+      "mesoamerican_religion": 10000
+    },
+    "startingBuildings": [
+      ["core_government", 2],
+      ["walls", 1],
+      ["farms", 1],
+      ["worship_mesoamerican", 1]
+    ],
+    "resources": ["cacao", "cotton"],
+    "isPort": false,
+    "onRiver": false,
+    "wallLevel": 1,
+    "isCapital": false,
+    "heartlandOf": [],
+    "greatCity": false,
+    "foundedYear": null,
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "Phase 9 addition; model knowledge — needs verification. [U] the city declined c. 1000–1100"
+    },
+    "fieldProvenance": {
+      "gamePopulation": {
+        "status": "invented",
+        "sourceIds": [],
+        "note": "game scale"
+      },
+      "owner1000": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification"
+      },
+      "foundedYear": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification; ancient or unknown foundation, null used"
+      },
+      "religionShares": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification"
+      },
+      "localNames": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification; [U] no local name of the period is recorded"
+      },
+      "tier": {
+        "status": "invented",
+        "sourceIds": [],
+        "note": "game scale: tier follows gamePopulation (balance.json settlement.cityTierMinPop)"
+      }
+    }
+  },
+  {
+    "id": "tamuin",
+    "name": "Tamuín",
+    "localNames": [],
+    "modernName": "Tamuín, San Luis Potosí, Mexico",
+    "lat": 22.0,
+    "lon": -98.77,
+    "regionName": "Huasteca",
+    "type": "city",
+    "tier": 2,
+    "gamePopulation": 600,
+    "historicalPopulationEstimate": null,
+    "owner1000": "independent",
+    "localPolityName": "Huastec (Teenek) lordships",
+    "culture": "central_mexican",
+    "religionShares": {
+      "mesoamerican_religion": 10000
+    },
+    "startingBuildings": [
+      ["core_government", 2],
+      ["walls", 1],
+      ["farms", 1],
+      ["worship_mesoamerican", 1]
+    ],
+    "resources": ["cotton"],
+    "isPort": false,
+    "onRiver": true,
+    "wallLevel": 1,
+    "isCapital": false,
+    "heartlandOf": [],
+    "greatCity": false,
+    "foundedYear": null,
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "Phase 9 addition; model knowledge — needs verification. [U]"
+    },
+    "fieldProvenance": {
+      "gamePopulation": {
+        "status": "invented",
+        "sourceIds": [],
+        "note": "game scale"
+      },
+      "owner1000": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification"
+      },
+      "foundedYear": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification; ancient or unknown foundation, null used"
+      },
+      "religionShares": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification"
+      },
+      "localNames": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification; [U] no local name of the period is recorded"
+      },
+      "tier": {
+        "status": "invented",
+        "sourceIds": [],
+        "note": "game scale: tier follows gamePopulation (balance.json settlement.cityTierMinPop)"
+      }
+    }
+  },
+  {
+    "id": "cempoala",
+    "name": "Cempoala",
+    "localNames": [
+      {
+        "lang": "nah",
+        "name": "Cempōhuallān",
+        "script": "Latn"
+      }
+    ],
+    "modernName": "Zempoala, Veracruz, Mexico",
+    "lat": 19.45,
+    "lon": -96.4,
+    "regionName": "Gulf coast",
+    "type": "city",
+    "tier": 2,
+    "gamePopulation": 600,
+    "historicalPopulationEstimate": null,
+    "owner1000": "independent",
+    "localPolityName": "Totonac lordship of Cempoala",
+    "culture": "central_mexican",
+    "religionShares": {
+      "mesoamerican_religion": 10000
+    },
+    "startingBuildings": [
+      ["core_government", 2],
+      ["walls", 1],
+      ["farms", 1],
+      ["worship_mesoamerican", 1],
+      ["ports", 1]
+    ],
+    "resources": ["cotton", "fish"],
+    "isPort": true,
+    "onRiver": false,
+    "wallLevel": 1,
+    "isCapital": false,
+    "heartlandOf": [],
+    "greatCity": false,
+    "foundedYear": null,
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "Phase 9 addition; model knowledge — needs verification. [U] the town grew mainly after c. 1200"
+    },
+    "fieldProvenance": {
+      "gamePopulation": {
+        "status": "invented",
+        "sourceIds": [],
+        "note": "game scale"
+      },
+      "owner1000": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification"
+      },
+      "foundedYear": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification; ancient or unknown foundation, null used"
+      },
+      "religionShares": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification"
+      },
+      "localNames": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification; [U] period form uncertain"
+      },
+      "tier": {
+        "status": "invented",
+        "sourceIds": [],
+        "note": "game scale: tier follows gamePopulation (balance.json settlement.cityTierMinPop)"
+      }
+    }
+  },
+  {
+    "id": "zacapu",
+    "name": "Zacapu",
+    "localNames": [],
+    "modernName": "Zacapu, Michoacán, Mexico",
+    "lat": 19.82,
+    "lon": -101.79,
+    "regionName": "Michoacán",
+    "type": "city",
+    "tier": 2,
+    "gamePopulation": 900,
+    "historicalPopulationEstimate": null,
+    "owner1000": "independent",
+    "localPolityName": "Malpaís communities of Zacapu (ancestral Purépecha)",
+    "culture": "central_mexican",
+    "religionShares": {
+      "mesoamerican_religion": 10000
+    },
+    "startingBuildings": [
+      ["core_government", 2],
+      ["walls", 1],
+      ["farms", 1],
+      ["worship_mesoamerican", 1]
+    ],
+    "resources": ["obsidian"],
+    "isPort": false,
+    "onRiver": false,
+    "wallLevel": 1,
+    "isCapital": false,
+    "heartlandOf": [],
+    "greatCity": false,
+    "foundedYear": null,
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "Phase 9 addition; model knowledge — needs verification. [U] Purépecha ancestry of the Malpaís towns is debated"
+    },
+    "fieldProvenance": {
+      "gamePopulation": {
+        "status": "invented",
+        "sourceIds": [],
+        "note": "game scale"
+      },
+      "owner1000": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification"
+      },
+      "foundedYear": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification; ancient or unknown foundation, null used"
+      },
+      "religionShares": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification"
+      },
+      "localNames": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification; [U] no local name of the period is recorded"
+      },
+      "tier": {
+        "status": "invented",
+        "sourceIds": [],
+        "note": "game scale: tier follows gamePopulation (balance.json settlement.cityTierMinPop)"
+      }
+    }
+  },
+  {
+    "id": "mitla",
+    "name": "Mitla",
+    "localNames": [
+      {
+        "lang": "zap",
+        "name": "Lyobaa",
+        "script": "Latn"
+      }
+    ],
+    "modernName": "San Pablo Villa de Mitla, Oaxaca, Mexico",
+    "lat": 16.92,
+    "lon": -96.25,
+    "regionName": "Valley of Oaxaca",
+    "type": "city",
+    "tier": 2,
+    "gamePopulation": 1200,
+    "historicalPopulationEstimate": null,
+    "owner1000": "zapotec",
+    "localPolityName": null,
+    "culture": "central_mexican",
+    "religionShares": {
+      "mesoamerican_religion": 10000
+    },
+    "startingBuildings": [
+      ["core_government", 2],
+      ["walls", 1],
+      ["farms", 1],
+      ["worship_mesoamerican", 1]
+    ],
+    "resources": ["dyes"],
+    "isPort": false,
+    "onRiver": false,
+    "wallLevel": 1,
+    "isCapital": false,
+    "heartlandOf": ["zapotec"],
+    "greatCity": false,
+    "foundedYear": null,
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "Phase 9 addition; model knowledge — needs verification. [U] Oaxaca culture: Zapotec is Otomanguean; central_mexican used as the nearest regional culture"
+    },
+    "fieldProvenance": {
+      "gamePopulation": {
+        "status": "invented",
+        "sourceIds": [],
+        "note": "game scale"
+      },
+      "owner1000": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification. [U] see note"
+      },
+      "foundedYear": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification; ancient or unknown foundation, null used"
+      },
+      "religionShares": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification"
+      },
+      "localNames": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification; [U] period form uncertain"
+      },
+      "tier": {
+        "status": "invented",
+        "sourceIds": [],
+        "note": "game scale: tier follows gamePopulation (balance.json settlement.cityTierMinPop)"
+      }
+    }
+  },
+  {
+    "id": "coixtlahuaca",
+    "name": "Coixtlahuaca",
+    "localNames": [
+      {
+        "lang": "nah",
+        "name": "Coixtlāhuacan",
+        "script": "Latn"
+      }
+    ],
+    "modernName": "Coixtlahuaca, Oaxaca, Mexico",
+    "lat": 17.72,
+    "lon": -97.3,
+    "regionName": "Mixteca Alta",
+    "type": "city",
+    "tier": 2,
+    "gamePopulation": 800,
+    "historicalPopulationEstimate": null,
+    "owner1000": "independent",
+    "localPolityName": "Chocho-Popoloca lordship of Coixtlahuaca",
+    "culture": "central_mexican",
+    "religionShares": {
+      "mesoamerican_religion": 10000
+    },
+    "startingBuildings": [
+      ["core_government", 2],
+      ["walls", 1],
+      ["farms", 1],
+      ["worship_mesoamerican", 1]
+    ],
+    "resources": ["dyes"],
+    "isPort": false,
+    "onRiver": false,
+    "wallLevel": 1,
+    "isCapital": false,
+    "heartlandOf": [],
+    "greatCity": false,
+    "foundedYear": null,
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "Phase 9 addition; model knowledge — needs verification. [U] Oaxaca culture mapped to central_mexican"
+    },
+    "fieldProvenance": {
+      "gamePopulation": {
+        "status": "invented",
+        "sourceIds": [],
+        "note": "game scale"
+      },
+      "owner1000": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification"
+      },
+      "foundedYear": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification; ancient or unknown foundation, null used"
+      },
+      "religionShares": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification"
+      },
+      "localNames": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification; [U] period form uncertain"
+      },
+      "tier": {
+        "status": "invented",
+        "sourceIds": [],
+        "note": "game scale: tier follows gamePopulation (balance.json settlement.cityTierMinPop)"
+      }
+    }
+  },
+  {
+    "id": "coba",
+    "name": "Cobá",
+    "localNames": [],
+    "modernName": "Cobá, Quintana Roo, Mexico",
+    "lat": 20.49,
+    "lon": -87.73,
+    "regionName": "Northern Yucatán",
+    "type": "city",
+    "tier": 2,
+    "gamePopulation": 1500,
+    "historicalPopulationEstimate": null,
+    "owner1000": "independent",
+    "localPolityName": "Maya lords of Cobá",
+    "culture": "maya",
+    "religionShares": {
+      "mesoamerican_religion": 10000
+    },
+    "startingBuildings": [
+      ["core_government", 2],
+      ["walls", 1],
+      ["farms", 1],
+      ["worship_mesoamerican", 1]
+    ],
+    "resources": ["salt", "cotton"],
+    "isPort": false,
+    "onRiver": false,
+    "wallLevel": 1,
+    "isCapital": false,
+    "heartlandOf": [],
+    "greatCity": false,
+    "foundedYear": null,
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "Phase 9 addition; model knowledge — needs verification. [U] Cobá was in decline as Chichen Itza rose"
+    },
+    "fieldProvenance": {
+      "gamePopulation": {
+        "status": "invented",
+        "sourceIds": [],
+        "note": "game scale"
+      },
+      "owner1000": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification"
+      },
+      "foundedYear": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification; ancient or unknown foundation, null used"
+      },
+      "religionShares": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification"
+      },
+      "localNames": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification; [U] no local name of the period is recorded"
+      },
+      "tier": {
+        "status": "invented",
+        "sourceIds": [],
+        "note": "game scale: tier follows gamePopulation (balance.json settlement.cityTierMinPop)"
+      }
+    }
+  },
+  {
+    "id": "champoton",
+    "name": "Champotón",
+    "localNames": [
+      {
+        "lang": "yua",
+        "name": "Chakanputun",
+        "script": "Latn"
+      }
+    ],
+    "modernName": "Champotón, Campeche, Mexico",
+    "lat": 19.35,
+    "lon": -90.72,
+    "regionName": "Campeche coast",
+    "type": "city",
+    "tier": 2,
+    "gamePopulation": 600,
+    "historicalPopulationEstimate": null,
+    "owner1000": "chichen",
+    "localPolityName": null,
+    "culture": "maya",
+    "religionShares": {
+      "mesoamerican_religion": 10000
+    },
+    "startingBuildings": [
+      ["core_government", 2],
+      ["walls", 1],
+      ["farms", 1],
+      ["worship_mesoamerican", 1],
+      ["ports", 1]
+    ],
+    "resources": ["fish", "salt"],
+    "isPort": true,
+    "onRiver": true,
+    "wallLevel": 1,
+    "isCapital": false,
+    "heartlandOf": [],
+    "greatCity": false,
+    "foundedYear": null,
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "Phase 9 addition; model knowledge — needs verification. [U] Itza association from Maya chronicles; control by Chichen Itza uncertain"
+    },
+    "fieldProvenance": {
+      "gamePopulation": {
+        "status": "invented",
+        "sourceIds": [],
+        "note": "game scale"
+      },
+      "owner1000": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification. [U] see note"
+      },
+      "foundedYear": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification; ancient or unknown foundation, null used"
+      },
+      "religionShares": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification"
+      },
+      "localNames": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification; [U] period form uncertain"
+      },
+      "tier": {
+        "status": "invented",
+        "sourceIds": [],
+        "note": "game scale: tier follows gamePopulation (balance.json settlement.cityTierMinPop)"
+      }
+    }
+  },
+  {
+    "id": "dzibilchaltun",
+    "name": "Dzibilchaltún",
+    "localNames": [
+      {
+        "lang": "yua",
+        "name": "Dzibilchaltún",
+        "script": "Latn"
+      }
+    ],
+    "modernName": "Mérida, Yucatán, Mexico",
+    "lat": 21.09,
+    "lon": -89.6,
+    "regionName": "Northern Yucatán",
+    "type": "city",
+    "tier": 2,
+    "gamePopulation": 500,
+    "historicalPopulationEstimate": null,
+    "owner1000": "independent",
+    "localPolityName": "Maya town of Dzibilchaltún",
+    "culture": "maya",
+    "religionShares": {
+      "mesoamerican_religion": 10000
+    },
+    "startingBuildings": [
+      ["core_government", 2],
+      ["walls", 1],
+      ["farms", 1],
+      ["worship_mesoamerican", 1]
+    ],
+    "resources": ["salt"],
+    "isPort": false,
+    "onRiver": false,
+    "wallLevel": 1,
+    "isCapital": false,
+    "heartlandOf": [],
+    "greatCity": false,
+    "foundedYear": null,
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "Phase 9 addition; model knowledge — needs verification. [U]"
+    },
+    "fieldProvenance": {
+      "gamePopulation": {
+        "status": "invented",
+        "sourceIds": [],
+        "note": "game scale"
+      },
+      "owner1000": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification"
+      },
+      "foundedYear": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification; ancient or unknown foundation, null used"
+      },
+      "religionShares": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification"
+      },
+      "localNames": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification; [U] period form uncertain"
+      },
+      "tier": {
+        "status": "invented",
+        "sourceIds": [],
+        "note": "game scale: tier follows gamePopulation (balance.json settlement.cityTierMinPop)"
+      }
+    }
+  },
+  {
+    "id": "cozumel",
+    "name": "Cozumel",
+    "localNames": [
+      {
+        "lang": "yua",
+        "name": "Kuʼsaamil",
+        "script": "Latn"
+      }
+    ],
+    "modernName": "San Miguel de Cozumel, Mexico",
+    "lat": 20.45,
+    "lon": -86.95,
+    "regionName": "Caribbean coast of Yucatán",
+    "type": "city",
+    "tier": 1,
+    "gamePopulation": 300,
+    "historicalPopulationEstimate": null,
+    "owner1000": "independent",
+    "localPolityName": "Maya shrine island of Cozumel",
+    "culture": "maya",
+    "religionShares": {
+      "mesoamerican_religion": 10000
+    },
+    "startingBuildings": [
+      ["core_government", 1],
+      ["farms", 1],
+      ["worship_mesoamerican", 1],
+      ["ports", 1]
+    ],
+    "resources": ["fish"],
+    "isPort": true,
+    "onRiver": false,
+    "wallLevel": 0,
+    "isCapital": false,
+    "heartlandOf": [],
+    "greatCity": false,
+    "foundedYear": null,
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "Phase 9 addition; model knowledge — needs verification. [U] period form of the name"
+    },
+    "fieldProvenance": {
+      "gamePopulation": {
+        "status": "invented",
+        "sourceIds": [],
+        "note": "game scale"
+      },
+      "owner1000": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification"
+      },
+      "foundedYear": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification; ancient or unknown foundation, null used"
+      },
+      "religionShares": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification"
+      },
+      "localNames": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification; [U] period form uncertain"
+      },
+      "tier": {
+        "status": "invented",
+        "sourceIds": [],
+        "note": "game scale: tier follows gamePopulation (balance.json settlement.cityTierMinPop)"
+      }
+    }
+  },
+  {
+    "id": "santa_rita",
+    "name": "Chactemal",
+    "localNames": [
+      {
+        "lang": "yua",
+        "name": "Chaktemal",
+        "script": "Latn"
+      }
+    ],
+    "modernName": "Santa Rita Corozal, Belize",
+    "lat": 18.4,
+    "lon": -88.4,
+    "regionName": "Chetumal Bay",
+    "type": "city",
+    "tier": 2,
+    "gamePopulation": 400,
+    "historicalPopulationEstimate": null,
+    "owner1000": "independent",
+    "localPolityName": "Maya lordship of Chactemal",
+    "culture": "maya",
+    "religionShares": {
+      "mesoamerican_religion": 10000
+    },
+    "startingBuildings": [
+      ["core_government", 2],
+      ["walls", 1],
+      ["farms", 1],
+      ["worship_mesoamerican", 1],
+      ["ports", 1]
+    ],
+    "resources": ["cacao", "fish"],
+    "isPort": true,
+    "onRiver": false,
+    "wallLevel": 1,
+    "isCapital": false,
+    "heartlandOf": [],
+    "greatCity": false,
+    "foundedYear": null,
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "Phase 9 addition; model knowledge — needs verification. [U] identification of Santa Rita with Chactemal"
+    },
+    "fieldProvenance": {
+      "gamePopulation": {
+        "status": "invented",
+        "sourceIds": [],
+        "note": "game scale"
+      },
+      "owner1000": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification"
+      },
+      "foundedYear": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification; ancient or unknown foundation, null used"
+      },
+      "religionShares": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification"
+      },
+      "localNames": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification; [U] period form uncertain"
+      },
+      "tier": {
+        "status": "invented",
+        "sourceIds": [],
+        "note": "game scale: tier follows gamePopulation (balance.json settlement.cityTierMinPop)"
+      }
+    }
+  },
+  {
+    "id": "zaculeu",
+    "name": "Zaculeu",
+    "localNames": [
+      {
+        "lang": "mam",
+        "name": "Saqulew",
+        "script": "Latn"
+      }
+    ],
+    "modernName": "Huehuetenango, Guatemala",
+    "lat": 15.33,
+    "lon": -91.5,
+    "regionName": "Western Guatemalan highlands",
+    "type": "city",
+    "tier": 2,
+    "gamePopulation": 600,
+    "historicalPopulationEstimate": null,
+    "owner1000": "independent",
+    "localPolityName": "Mam lordship of Zaculeu",
+    "culture": "maya",
+    "religionShares": {
+      "mesoamerican_religion": 10000
+    },
+    "startingBuildings": [
+      ["core_government", 2],
+      ["walls", 1],
+      ["farms", 1],
+      ["worship_mesoamerican", 1]
+    ],
+    "resources": ["jade"],
+    "isPort": false,
+    "onRiver": false,
+    "wallLevel": 1,
+    "isCapital": false,
+    "heartlandOf": [],
+    "greatCity": false,
+    "foundedYear": null,
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "Phase 9 addition; model knowledge — needs verification. [U]"
+    },
+    "fieldProvenance": {
+      "gamePopulation": {
+        "status": "invented",
+        "sourceIds": [],
+        "note": "game scale"
+      },
+      "owner1000": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification"
+      },
+      "foundedYear": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification; ancient or unknown foundation, null used"
+      },
+      "religionShares": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification"
+      },
+      "localNames": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification; [U] period form uncertain"
+      },
+      "tier": {
+        "status": "invented",
+        "sourceIds": [],
+        "note": "game scale: tier follows gamePopulation (balance.json settlement.cityTierMinPop)"
+      }
+    }
+  },
+  {
+    "id": "nicoya",
+    "name": "Nicoya",
+    "localNames": [],
+    "modernName": "Nicoya, Costa Rica",
+    "lat": 10.15,
+    "lon": -85.45,
+    "regionName": "Greater Nicoya",
+    "type": "city",
+    "tier": 1,
+    "gamePopulation": 300,
+    "historicalPopulationEstimate": null,
+    "owner1000": "independent",
+    "localPolityName": "Chorotega communities of Nicoya",
+    "culture": "central_mexican",
+    "religionShares": {
+      "mesoamerican_religion": 10000
+    },
+    "startingBuildings": [
+      ["core_government", 1],
+      ["farms", 1],
+      ["worship_mesoamerican", 1],
+      ["ports", 1]
+    ],
+    "resources": ["fish", "dyes"],
+    "isPort": true,
+    "onRiver": false,
+    "wallLevel": 0,
+    "isCapital": false,
+    "heartlandOf": [],
+    "greatCity": false,
+    "foundedYear": null,
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "Phase 9 addition; model knowledge — needs verification. [U] Chorotega migration c. 800; Otomanguean, central_mexican used"
+    },
+    "fieldProvenance": {
+      "gamePopulation": {
+        "status": "invented",
+        "sourceIds": [],
+        "note": "game scale"
+      },
+      "owner1000": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification"
+      },
+      "foundedYear": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification; ancient or unknown foundation, null used"
+      },
+      "religionShares": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification"
+      },
+      "localNames": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification; [U] no local name of the period is recorded"
+      },
+      "tier": {
+        "status": "invented",
+        "sourceIds": [],
+        "note": "game scale: tier follows gamePopulation (balance.json settlement.cityTierMinPop)"
+      }
+    }
+  },
+  {
+    "id": "el_cano",
+    "name": "El Caño",
+    "localNames": [],
+    "modernName": "Natá, Coclé, Panama",
+    "lat": 8.4,
+    "lon": -80.53,
+    "regionName": "Gran Coclé",
+    "type": "city",
+    "tier": 1,
+    "gamePopulation": 300,
+    "historicalPopulationEstimate": null,
+    "owner1000": "independent",
+    "localPolityName": "Gran Coclé chiefdoms",
+    "culture": "caribbean_amazonian",
+    "religionShares": {
+      "south_american_lowland_traditions": 10000
+    },
+    "startingBuildings": [
+      ["core_government", 1],
+      ["farms", 1],
+      ["worship_south_american_lowland", 1],
+      ["ports", 1]
+    ],
+    "resources": ["gold"],
+    "isPort": true,
+    "onRiver": true,
+    "wallLevel": 0,
+    "isCapital": false,
+    "heartlandOf": [],
+    "greatCity": false,
+    "foundedYear": null,
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "Phase 9 addition; model knowledge — needs verification. [U] burial centre c. 700–1000"
+    },
+    "fieldProvenance": {
+      "gamePopulation": {
+        "status": "invented",
+        "sourceIds": [],
+        "note": "game scale"
+      },
+      "owner1000": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification"
+      },
+      "foundedYear": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification; ancient or unknown foundation, null used"
+      },
+      "religionShares": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification"
+      },
+      "localNames": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification; [U] no local name of the period is recorded"
+      },
+      "tier": {
+        "status": "invented",
+        "sourceIds": [],
+        "note": "game scale: tier follows gamePopulation (balance.json settlement.cityTierMinPop)"
+      }
+    }
+  },
+  {
+    "id": "guayabo",
+    "name": "Guayabo",
+    "localNames": [],
+    "modernName": "Turrialba, Costa Rica",
+    "lat": 9.97,
+    "lon": -83.69,
+    "regionName": "Central Costa Rica",
+    "type": "city",
+    "tier": 1,
+    "gamePopulation": 300,
+    "historicalPopulationEstimate": null,
+    "owner1000": "independent",
+    "localPolityName": "Chiefdom of Guayabo",
+    "culture": "caribbean_amazonian",
+    "religionShares": {
+      "south_american_lowland_traditions": 10000
+    },
+    "startingBuildings": [
+      ["core_government", 1],
+      ["farms", 1],
+      ["worship_south_american_lowland", 1]
+    ],
+    "resources": ["gold"],
+    "isPort": false,
+    "onRiver": false,
+    "wallLevel": 0,
+    "isCapital": false,
+    "heartlandOf": [],
+    "greatCity": false,
+    "foundedYear": null,
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "Phase 9 addition; model knowledge — needs verification. [U] peak c. 800–1200"
+    },
+    "fieldProvenance": {
+      "gamePopulation": {
+        "status": "invented",
+        "sourceIds": [],
+        "note": "game scale"
+      },
+      "owner1000": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification"
+      },
+      "foundedYear": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification; ancient or unknown foundation, null used"
+      },
+      "religionShares": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification"
+      },
+      "localNames": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification; [U] no local name of the period is recorded"
+      },
+      "tier": {
+        "status": "invented",
+        "sourceIds": [],
+        "note": "game scale: tier follows gamePopulation (balance.json settlement.cityTierMinPop)"
+      }
+    }
+  },
+  {
+    "id": "xaragua",
+    "name": "Xaraguá",
+    "localNames": [
+      {
+        "lang": "tnq",
+        "name": "Xaraguá",
+        "script": "Latn"
+      }
+    ],
+    "modernName": "Léogâne, Haiti",
+    "lat": 18.5,
+    "lon": -72.6,
+    "regionName": "Hispaniola",
+    "type": "city",
+    "tier": 1,
+    "gamePopulation": 300,
+    "historicalPopulationEstimate": null,
+    "owner1000": "independent",
+    "localPolityName": "Taíno chiefdom of Xaraguá",
+    "culture": "caribbean_amazonian",
+    "religionShares": {
+      "north_american_traditions": 10000
+    },
+    "startingBuildings": [
+      ["core_government", 1],
+      ["farms", 1],
+      ["worship_north_american", 1],
+      ["ports", 1]
+    ],
+    "resources": ["fish", "cotton"],
+    "isPort": true,
+    "onRiver": false,
+    "wallLevel": 0,
+    "isCapital": false,
+    "heartlandOf": [],
+    "greatCity": false,
+    "foundedYear": null,
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "Phase 9 addition; model knowledge — needs verification. [U] the cacicazgos are recorded in 1492; their form around 1000 is unknown"
+    },
+    "fieldProvenance": {
+      "gamePopulation": {
+        "status": "invented",
+        "sourceIds": [],
+        "note": "game scale"
+      },
+      "owner1000": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification"
+      },
+      "foundedYear": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification; ancient or unknown foundation, null used"
+      },
+      "religionShares": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification"
+      },
+      "localNames": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification; [U] period form uncertain"
+      },
+      "tier": {
+        "status": "invented",
+        "sourceIds": [],
+        "note": "game scale: tier follows gamePopulation (balance.json settlement.cityTierMinPop)"
+      }
+    }
+  },
+  {
+    "id": "higuey",
+    "name": "Higüey",
+    "localNames": [
+      {
+        "lang": "tnq",
+        "name": "Higüey",
+        "script": "Latn"
+      }
+    ],
+    "modernName": "Higüey, Dominican Republic",
+    "lat": 18.6,
+    "lon": -68.7,
+    "regionName": "Hispaniola",
+    "type": "city",
+    "tier": 1,
+    "gamePopulation": 300,
+    "historicalPopulationEstimate": null,
+    "owner1000": "independent",
+    "localPolityName": "Taíno chiefdom of Higüey",
+    "culture": "caribbean_amazonian",
+    "religionShares": {
+      "north_american_traditions": 10000
+    },
+    "startingBuildings": [
+      ["core_government", 1],
+      ["farms", 1],
+      ["worship_north_american", 1],
+      ["ports", 1]
+    ],
+    "resources": ["fish"],
+    "isPort": true,
+    "onRiver": false,
+    "wallLevel": 0,
+    "isCapital": false,
+    "heartlandOf": [],
+    "greatCity": false,
+    "foundedYear": null,
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "Phase 9 addition; model knowledge — needs verification. [U] the cacicazgos are recorded in 1492"
+    },
+    "fieldProvenance": {
+      "gamePopulation": {
+        "status": "invented",
+        "sourceIds": [],
+        "note": "game scale"
+      },
+      "owner1000": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification"
+      },
+      "foundedYear": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification; ancient or unknown foundation, null used"
+      },
+      "religionShares": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification"
+      },
+      "localNames": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification; [U] period form uncertain"
+      },
+      "tier": {
+        "status": "invented",
+        "sourceIds": [],
+        "note": "game scale: tier follows gamePopulation (balance.json settlement.cityTierMinPop)"
+      }
+    }
+  },
+  {
+    "id": "maguana",
+    "name": "Maguana",
+    "localNames": [
+      {
+        "lang": "tnq",
+        "name": "Maguana",
+        "script": "Latn"
+      }
+    ],
+    "modernName": "San Juan de la Maguana, Dominican Republic",
+    "lat": 18.8,
+    "lon": -71.2,
+    "regionName": "Hispaniola",
+    "type": "city",
+    "tier": 1,
+    "gamePopulation": 300,
+    "historicalPopulationEstimate": null,
+    "owner1000": "independent",
+    "localPolityName": "Taíno chiefdom of Maguana",
+    "culture": "caribbean_amazonian",
+    "religionShares": {
+      "north_american_traditions": 10000
+    },
+    "startingBuildings": [
+      ["core_government", 1],
+      ["farms", 1],
+      ["worship_north_american", 1]
+    ],
+    "resources": ["gold", "grain"],
+    "isPort": false,
+    "onRiver": true,
+    "wallLevel": 0,
+    "isCapital": false,
+    "heartlandOf": [],
+    "greatCity": false,
+    "foundedYear": null,
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "Phase 9 addition; model knowledge — needs verification. [U] the cacicazgos are recorded in 1492"
+    },
+    "fieldProvenance": {
+      "gamePopulation": {
+        "status": "invented",
+        "sourceIds": [],
+        "note": "game scale"
+      },
+      "owner1000": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification"
+      },
+      "foundedYear": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification; ancient or unknown foundation, null used"
+      },
+      "religionShares": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification"
+      },
+      "localNames": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification; [U] period form uncertain"
+      },
+      "tier": {
+        "status": "invented",
+        "sourceIds": [],
+        "note": "game scale: tier follows gamePopulation (balance.json settlement.cityTierMinPop)"
+      }
+    }
+  },
+  {
+    "id": "xaymaca",
+    "name": "Xaymaca",
+    "localNames": [
+      {
+        "lang": "tnq",
+        "name": "Xaymaca",
+        "script": "Latn"
+      }
+    ],
+    "modernName": "Saint Ann, Jamaica",
+    "lat": 18.25,
+    "lon": -77.3,
+    "regionName": "Jamaica",
+    "type": "city",
+    "tier": 1,
+    "gamePopulation": 200,
+    "historicalPopulationEstimate": null,
+    "owner1000": "independent",
+    "localPolityName": "Communities of Xaymaca",
+    "culture": "caribbean_amazonian",
+    "religionShares": {
+      "north_american_traditions": 10000
+    },
+    "startingBuildings": [
+      ["core_government", 1],
+      ["farms", 1],
+      ["worship_north_american", 1],
+      ["ports", 1]
+    ],
+    "resources": ["fish"],
+    "isPort": true,
+    "onRiver": false,
+    "wallLevel": 0,
+    "isCapital": false,
+    "heartlandOf": [],
+    "greatCity": false,
+    "foundedYear": null,
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "Phase 9 addition; model knowledge — needs verification. [U] Ostionoid settlement of Jamaica c. 600–900"
+    },
+    "fieldProvenance": {
+      "gamePopulation": {
+        "status": "invented",
+        "sourceIds": [],
+        "note": "game scale"
+      },
+      "owner1000": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification"
+      },
+      "foundedYear": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification; ancient or unknown foundation, null used"
+      },
+      "religionShares": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification"
+      },
+      "localNames": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification; [U] period form uncertain"
+      },
+      "tier": {
+        "status": "invented",
+        "sourceIds": [],
+        "note": "game scale: tier follows gamePopulation (balance.json settlement.cityTierMinPop)"
+      }
+    }
+  },
+  {
+    "id": "bani",
+    "name": "Baní",
+    "localNames": [],
+    "modernName": "Banes, Cuba",
+    "lat": 20.9,
+    "lon": -75.75,
+    "regionName": "Eastern Cuba",
+    "type": "city",
+    "tier": 1,
+    "gamePopulation": 200,
+    "historicalPopulationEstimate": null,
+    "owner1000": "independent",
+    "localPolityName": "Communities of eastern Cuba",
+    "culture": "caribbean_amazonian",
+    "religionShares": {
+      "north_american_traditions": 10000
+    },
+    "startingBuildings": [
+      ["core_government", 1],
+      ["farms", 1],
+      ["worship_north_american", 1],
+      ["ports", 1]
+    ],
+    "resources": ["fish"],
+    "isPort": true,
+    "onRiver": false,
+    "wallLevel": 0,
+    "isCapital": false,
+    "heartlandOf": [],
+    "greatCity": false,
+    "foundedYear": null,
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "Phase 9 addition; model knowledge — needs verification. [U]"
+    },
+    "fieldProvenance": {
+      "gamePopulation": {
+        "status": "invented",
+        "sourceIds": [],
+        "note": "game scale"
+      },
+      "owner1000": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification"
+      },
+      "foundedYear": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification; ancient or unknown foundation, null used"
+      },
+      "religionShares": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification"
+      },
+      "localNames": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification; [U] no local name of the period is recorded"
+      },
+      "tier": {
+        "status": "invented",
+        "sourceIds": [],
+        "note": "game scale: tier follows gamePopulation (balance.json settlement.cityTierMinPop)"
+      }
+    }
+  },
+  {
+    "id": "kairi",
+    "name": "Kairi",
+    "localNames": [],
+    "modernName": "Trinidad",
+    "lat": 10.45,
+    "lon": -61.3,
+    "regionName": "Trinidad",
+    "type": "city",
+    "tier": 1,
+    "gamePopulation": 200,
+    "historicalPopulationEstimate": null,
+    "owner1000": "independent",
+    "localPolityName": "Arawakan communities of Trinidad",
+    "culture": "caribbean_amazonian",
+    "religionShares": {
+      "south_american_lowland_traditions": 10000
+    },
+    "startingBuildings": [
+      ["core_government", 1],
+      ["farms", 1],
+      ["worship_south_american_lowland", 1],
+      ["ports", 1]
+    ],
+    "resources": ["fish"],
+    "isPort": true,
+    "onRiver": false,
+    "wallLevel": 0,
+    "isCapital": false,
+    "heartlandOf": [],
+    "greatCity": false,
+    "foundedYear": null,
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "Phase 9 addition; model knowledge — needs verification. [U] name recorded later"
+    },
+    "fieldProvenance": {
+      "gamePopulation": {
+        "status": "invented",
+        "sourceIds": [],
+        "note": "game scale"
+      },
+      "owner1000": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification"
+      },
+      "foundedYear": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification; ancient or unknown foundation, null used"
+      },
+      "religionShares": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification"
+      },
+      "localNames": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification; [U] no local name of the period is recorded"
+      },
+      "tier": {
+        "status": "invented",
+        "sourceIds": [],
+        "note": "game scale: tier follows gamePopulation (balance.json settlement.cityTierMinPop)"
+      }
+    }
+  },
+  {
+    "id": "hunza",
+    "name": "Hunza",
+    "localNames": [
+      {
+        "lang": "chb",
+        "name": "Hunza",
+        "script": "Latn"
+      }
+    ],
+    "modernName": "Tunja, Colombia",
+    "lat": 5.53,
+    "lon": -73.36,
+    "regionName": "Altiplano Cundiboyacense",
+    "type": "city",
+    "tier": 2,
+    "gamePopulation": 450,
+    "historicalPopulationEstimate": null,
+    "owner1000": "muisca",
+    "localPolityName": null,
+    "culture": "andes",
+    "religionShares": {
+      "andean_religion": 10000
+    },
+    "startingBuildings": [
+      ["core_government", 2],
+      ["walls", 1],
+      ["farms", 1],
+      ["worship_andean", 1]
+    ],
+    "resources": ["salt", "gold"],
+    "isPort": false,
+    "onRiver": false,
+    "wallLevel": 1,
+    "isCapital": false,
+    "heartlandOf": [],
+    "greatCity": false,
+    "foundedYear": null,
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "Phase 9 addition; model knowledge — needs verification. [U] seat of the zaque; Muisca polities around 1000 are weakly documented"
+    },
+    "fieldProvenance": {
+      "gamePopulation": {
+        "status": "invented",
+        "sourceIds": [],
+        "note": "game scale"
+      },
+      "owner1000": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification. [U] see note"
+      },
+      "foundedYear": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification; ancient or unknown foundation, null used"
+      },
+      "religionShares": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification"
+      },
+      "localNames": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification; [U] period form uncertain"
+      },
+      "tier": {
+        "status": "invented",
+        "sourceIds": [],
+        "note": "game scale: tier follows gamePopulation (balance.json settlement.cityTierMinPop)"
+      }
+    }
+  },
+  {
+    "id": "sugamuxi",
+    "name": "Sugamuxi",
+    "localNames": [
+      {
+        "lang": "chb",
+        "name": "Sugamuxi",
+        "script": "Latn"
+      }
+    ],
+    "modernName": "Sogamoso, Colombia",
+    "lat": 5.72,
+    "lon": -72.88,
+    "regionName": "Altiplano Cundiboyacense",
+    "type": "city",
+    "tier": 1,
+    "gamePopulation": 300,
+    "historicalPopulationEstimate": null,
+    "owner1000": "muisca",
+    "localPolityName": null,
+    "culture": "andes",
+    "religionShares": {
+      "andean_religion": 10000
+    },
+    "startingBuildings": [
+      ["core_government", 1],
+      ["farms", 1],
+      ["worship_andean", 1]
+    ],
+    "resources": ["dyes"],
+    "isPort": false,
+    "onRiver": false,
+    "wallLevel": 0,
+    "isCapital": false,
+    "heartlandOf": [],
+    "greatCity": false,
+    "foundedYear": null,
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "Phase 9 addition; model knowledge — needs verification. [U] Muisca sun temple; political ties around 1000 unknown"
+    },
+    "fieldProvenance": {
+      "gamePopulation": {
+        "status": "invented",
+        "sourceIds": [],
+        "note": "game scale"
+      },
+      "owner1000": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification. [U] see note"
+      },
+      "foundedYear": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification; ancient or unknown foundation, null used"
+      },
+      "religionShares": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification"
+      },
+      "localNames": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification; [U] period form uncertain"
+      },
+      "tier": {
+        "status": "invented",
+        "sourceIds": [],
+        "note": "game scale: tier follows gamePopulation (balance.json settlement.cityTierMinPop)"
+      }
+    }
+  },
+  {
+    "id": "teyuna",
+    "name": "Teyuna",
+    "localNames": [
+      {
+        "lang": "kog",
+        "name": "Teyuna",
+        "script": "Latn"
+      }
+    ],
+    "modernName": "Ciudad Perdida, Colombia",
+    "lat": 11.04,
+    "lon": -73.93,
+    "regionName": "Sierra Nevada de Santa Marta",
+    "type": "city",
+    "tier": 1,
+    "gamePopulation": 300,
+    "historicalPopulationEstimate": null,
+    "owner1000": "independent",
+    "localPolityName": "Tairona chiefdoms",
+    "culture": "andes",
+    "religionShares": {
+      "andean_religion": 10000
+    },
+    "startingBuildings": [
+      ["core_government", 1],
+      ["farms", 1],
+      ["worship_andean", 1]
+    ],
+    "resources": ["gold"],
+    "isPort": false,
+    "onRiver": false,
+    "wallLevel": 0,
+    "isCapital": false,
+    "heartlandOf": [],
+    "greatCity": false,
+    "foundedYear": null,
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "Phase 9 addition; model knowledge — needs verification. [U] founded c. 800; Tairona political organisation is weakly documented"
+    },
+    "fieldProvenance": {
+      "gamePopulation": {
+        "status": "invented",
+        "sourceIds": [],
+        "note": "game scale"
+      },
+      "owner1000": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification"
+      },
+      "foundedYear": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification; ancient or unknown foundation, null used"
+      },
+      "religionShares": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification"
+      },
+      "localNames": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification; [U] period form uncertain"
+      },
+      "tier": {
+        "status": "invented",
+        "sourceIds": [],
+        "note": "game scale: tier follows gamePopulation (balance.json settlement.cityTierMinPop)"
+      }
+    }
+  },
+  {
+    "id": "zenu",
+    "name": "Zenú",
+    "localNames": [],
+    "modernName": "San Marcos, Sucre, Colombia",
+    "lat": 8.65,
+    "lon": -75.13,
+    "regionName": "Sinú and San Jorge lowlands",
+    "type": "city",
+    "tier": 1,
+    "gamePopulation": 300,
+    "historicalPopulationEstimate": null,
+    "owner1000": "independent",
+    "localPolityName": "Zenú chiefdoms",
+    "culture": "caribbean_amazonian",
+    "religionShares": {
+      "south_american_lowland_traditions": 10000
+    },
+    "startingBuildings": [
+      ["core_government", 1],
+      ["farms", 1],
+      ["worship_south_american_lowland", 1]
+    ],
+    "resources": ["gold", "fish"],
+    "isPort": false,
+    "onRiver": true,
+    "wallLevel": 0,
+    "isCapital": false,
+    "heartlandOf": [],
+    "greatCity": false,
+    "foundedYear": null,
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "Phase 9 addition; model knowledge — needs verification. [U] the raised-field system was in decline by c. 1000"
+    },
+    "fieldProvenance": {
+      "gamePopulation": {
+        "status": "invented",
+        "sourceIds": [],
+        "note": "game scale"
+      },
+      "owner1000": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification"
+      },
+      "foundedYear": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification; ancient or unknown foundation, null used"
+      },
+      "religionShares": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification"
+      },
+      "localNames": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification; [U] no local name of the period is recorded"
+      },
+      "tier": {
+        "status": "invented",
+        "sourceIds": [],
+        "note": "game scale: tier follows gamePopulation (balance.json settlement.cityTierMinPop)"
+      }
+    }
+  },
+  {
+    "id": "tacarigua",
+    "name": "Tacarigua",
+    "localNames": [],
+    "modernName": "Lake Valencia, Venezuela",
+    "lat": 10.2,
+    "lon": -67.8,
+    "regionName": "Lake Valencia basin",
+    "type": "city",
+    "tier": 1,
+    "gamePopulation": 300,
+    "historicalPopulationEstimate": null,
+    "owner1000": "independent",
+    "localPolityName": "Valencioid communities of Lake Valencia",
+    "culture": "caribbean_amazonian",
+    "religionShares": {
+      "south_american_lowland_traditions": 10000
+    },
+    "startingBuildings": [
+      ["core_government", 1],
+      ["farms", 1],
+      ["worship_south_american_lowland", 1]
+    ],
+    "resources": ["fish", "grain"],
+    "isPort": false,
+    "onRiver": false,
+    "wallLevel": 0,
+    "isCapital": false,
+    "heartlandOf": [],
+    "greatCity": false,
+    "foundedYear": null,
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "Phase 9 addition; model knowledge — needs verification. [U]"
+    },
+    "fieldProvenance": {
+      "gamePopulation": {
+        "status": "invented",
+        "sourceIds": [],
+        "note": "game scale"
+      },
+      "owner1000": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification"
+      },
+      "foundedYear": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification; ancient or unknown foundation, null used"
+      },
+      "religionShares": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification"
+      },
+      "localNames": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification; [U] no local name of the period is recorded"
+      },
+      "tier": {
+        "status": "invented",
+        "sourceIds": [],
+        "note": "game scale: tier follows gamePopulation (balance.json settlement.cityTierMinPop)"
+      }
+    }
+  },
+  {
+    "id": "cochasqui",
+    "name": "Cochasquí",
+    "localNames": [],
+    "modernName": "Cochasquí, Pichincha, Ecuador",
+    "lat": 0.05,
+    "lon": -78.3,
+    "regionName": "Northern Ecuadorian highlands",
+    "type": "city",
+    "tier": 2,
+    "gamePopulation": 400,
+    "historicalPopulationEstimate": null,
+    "owner1000": "independent",
+    "localPolityName": "Caranqui lordships",
+    "culture": "andes",
+    "religionShares": {
+      "andean_religion": 10000
+    },
+    "startingBuildings": [
+      ["core_government", 2],
+      ["walls", 1],
+      ["farms", 1],
+      ["worship_andean", 1]
+    ],
+    "resources": ["grain"],
+    "isPort": false,
+    "onRiver": false,
+    "wallLevel": 1,
+    "isCapital": false,
+    "heartlandOf": [],
+    "greatCity": false,
+    "foundedYear": null,
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "Phase 9 addition; model knowledge — needs verification. [U] mound building from c. 950"
+    },
+    "fieldProvenance": {
+      "gamePopulation": {
+        "status": "invented",
+        "sourceIds": [],
+        "note": "game scale"
+      },
+      "owner1000": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification"
+      },
+      "foundedYear": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification; ancient or unknown foundation, null used"
+      },
+      "religionShares": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification"
+      },
+      "localNames": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification; [U] no local name of the period is recorded"
+      },
+      "tier": {
+        "status": "invented",
+        "sourceIds": [],
+        "note": "game scale: tier follows gamePopulation (balance.json settlement.cityTierMinPop)"
+      }
+    }
+  },
+  {
+    "id": "guapondelig",
+    "name": "Guapondélig",
+    "localNames": [],
+    "modernName": "Cuenca, Ecuador",
+    "lat": -2.9,
+    "lon": -79.0,
+    "regionName": "Cañar highlands",
+    "type": "city",
+    "tier": 1,
+    "gamePopulation": 300,
+    "historicalPopulationEstimate": null,
+    "owner1000": "independent",
+    "localPolityName": "Cañari lordships",
+    "culture": "andes",
+    "religionShares": {
+      "andean_religion": 10000
+    },
+    "startingBuildings": [
+      ["core_government", 1],
+      ["farms", 1],
+      ["worship_andean", 1]
+    ],
+    "resources": ["gold"],
+    "isPort": false,
+    "onRiver": true,
+    "wallLevel": 0,
+    "isCapital": false,
+    "heartlandOf": [],
+    "greatCity": false,
+    "foundedYear": null,
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "Phase 9 addition; model knowledge — needs verification. [U] Cañari name of the site later called Tumipampa"
+    },
+    "fieldProvenance": {
+      "gamePopulation": {
+        "status": "invented",
+        "sourceIds": [],
+        "note": "game scale"
+      },
+      "owner1000": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification"
+      },
+      "foundedYear": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification; ancient or unknown foundation, null used"
+      },
+      "religionShares": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification"
+      },
+      "localNames": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification; [U] no local name of the period is recorded"
+      },
+      "tier": {
+        "status": "invented",
+        "sourceIds": [],
+        "note": "game scale: tier follows gamePopulation (balance.json settlement.cityTierMinPop)"
+      }
+    }
+  },
+  {
+    "id": "viru",
+    "name": "Virú",
+    "localNames": [],
+    "modernName": "Virú, La Libertad, Peru",
+    "lat": -8.5,
+    "lon": -78.65,
+    "regionName": "Virú valley",
+    "type": "city",
+    "tier": 2,
+    "gamePopulation": 400,
+    "historicalPopulationEstimate": null,
+    "owner1000": "chimor",
+    "localPolityName": null,
+    "culture": "andes",
+    "religionShares": {
+      "andean_religion": 10000
+    },
+    "startingBuildings": [
+      ["core_government", 2],
+      ["walls", 1],
+      ["farms", 1],
+      ["worship_andean", 1],
+      ["ports", 1]
+    ],
+    "resources": ["cotton", "fish"],
+    "isPort": true,
+    "onRiver": true,
+    "wallLevel": 1,
+    "isCapital": false,
+    "heartlandOf": ["chimor"],
+    "greatCity": false,
+    "foundedYear": null,
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "Phase 9 addition; model knowledge — needs verification. [U] Chimor expanded beyond the Moche valley only gradually; ownership in 1000 uncertain"
+    },
+    "fieldProvenance": {
+      "gamePopulation": {
+        "status": "invented",
+        "sourceIds": [],
+        "note": "game scale"
+      },
+      "owner1000": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification. [U] see note"
+      },
+      "foundedYear": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification; ancient or unknown foundation, null used"
+      },
+      "religionShares": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification"
+      },
+      "localNames": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification; [U] no local name of the period is recorded"
+      },
+      "tier": {
+        "status": "invented",
+        "sourceIds": [],
+        "note": "game scale: tier follows gamePopulation (balance.json settlement.cityTierMinPop)"
+      }
+    }
+  },
+  {
+    "id": "pacatnamu",
+    "name": "Pacatnamú",
+    "localNames": [],
+    "modernName": "Jequetepeque, La Libertad, Peru",
+    "lat": -7.42,
+    "lon": -79.57,
+    "regionName": "Jequetepeque valley",
+    "type": "city",
+    "tier": 2,
+    "gamePopulation": 800,
+    "historicalPopulationEstimate": null,
+    "owner1000": "sican",
+    "localPolityName": null,
+    "culture": "andes",
+    "religionShares": {
+      "andean_religion": 10000
+    },
+    "startingBuildings": [
+      ["core_government", 2],
+      ["walls", 1],
+      ["farms", 1],
+      ["worship_andean", 1],
+      ["ports", 1]
+    ],
+    "resources": ["cotton", "fish"],
+    "isPort": true,
+    "onRiver": true,
+    "wallLevel": 1,
+    "isCapital": false,
+    "heartlandOf": [],
+    "greatCity": false,
+    "foundedYear": null,
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "Phase 9 addition; model knowledge — needs verification. [U] Lambayeque-style centre; Sicán control uncertain"
+    },
+    "fieldProvenance": {
+      "gamePopulation": {
+        "status": "invented",
+        "sourceIds": [],
+        "note": "game scale"
+      },
+      "owner1000": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification. [U] see note"
+      },
+      "foundedYear": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification; ancient or unknown foundation, null used"
+      },
+      "religionShares": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification"
+      },
+      "localNames": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification; [U] no local name of the period is recorded"
+      },
+      "tier": {
+        "status": "invented",
+        "sourceIds": [],
+        "note": "game scale: tier follows gamePopulation (balance.json settlement.cityTierMinPop)"
+      }
+    }
+  },
+  {
+    "id": "kuelap",
+    "name": "Kuélap",
+    "localNames": [],
+    "modernName": "Kuélap, Amazonas, Peru",
+    "lat": -6.42,
+    "lon": -77.92,
+    "regionName": "Chachapoyas",
+    "type": "city",
+    "tier": 2,
+    "gamePopulation": 800,
+    "historicalPopulationEstimate": null,
+    "owner1000": "independent",
+    "localPolityName": "Chachapoya communities",
+    "culture": "andes",
+    "religionShares": {
+      "andean_religion": 10000
+    },
+    "startingBuildings": [
+      ["core_government", 2],
+      ["walls", 2],
+      ["farms", 1],
+      ["worship_andean", 1]
+    ],
+    "resources": ["grain"],
+    "isPort": false,
+    "onRiver": false,
+    "wallLevel": 2,
+    "isCapital": false,
+    "heartlandOf": [],
+    "greatCity": false,
+    "foundedYear": null,
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "Phase 9 addition; model knowledge — needs verification. [U] walls 15–20 m, used as wallLevel 2"
+    },
+    "fieldProvenance": {
+      "gamePopulation": {
+        "status": "invented",
+        "sourceIds": [],
+        "note": "game scale"
+      },
+      "owner1000": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification"
+      },
+      "foundedYear": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification; ancient or unknown foundation, null used"
+      },
+      "religionShares": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification"
+      },
+      "localNames": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification; [U] no local name of the period is recorded"
+      },
+      "tier": {
+        "status": "invented",
+        "sourceIds": [],
+        "note": "game scale: tier follows gamePopulation (balance.json settlement.cityTierMinPop)"
+      }
+    }
+  },
+  {
+    "id": "chancay",
+    "name": "Chancay",
+    "localNames": [],
+    "modernName": "Chancay, Lima, Peru",
+    "lat": -11.5,
+    "lon": -77.1,
+    "regionName": "Chancay valley",
+    "type": "city",
+    "tier": 2,
+    "gamePopulation": 600,
+    "historicalPopulationEstimate": null,
+    "owner1000": "independent",
+    "localPolityName": "Chancay lordships",
+    "culture": "andes",
+    "religionShares": {
+      "andean_religion": 10000
+    },
+    "startingBuildings": [
+      ["core_government", 2],
+      ["walls", 1],
+      ["farms", 1],
+      ["worship_andean", 1],
+      ["ports", 1]
+    ],
+    "resources": ["cotton", "fish"],
+    "isPort": true,
+    "onRiver": true,
+    "wallLevel": 1,
+    "isCapital": false,
+    "heartlandOf": [],
+    "greatCity": false,
+    "foundedYear": null,
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "Phase 9 addition; model knowledge — needs verification. [U] Chancay culture begins c. 1000"
+    },
+    "fieldProvenance": {
+      "gamePopulation": {
+        "status": "invented",
+        "sourceIds": [],
+        "note": "game scale"
+      },
+      "owner1000": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification"
+      },
+      "foundedYear": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification; ancient or unknown foundation, null used"
+      },
+      "religionShares": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification"
+      },
+      "localNames": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification; [U] no local name of the period is recorded"
+      },
+      "tier": {
+        "status": "invented",
+        "sourceIds": [],
+        "note": "game scale: tier follows gamePopulation (balance.json settlement.cityTierMinPop)"
+      }
+    }
+  },
+  {
+    "id": "chincha",
+    "name": "Chincha",
+    "localNames": [],
+    "modernName": "Chincha Alta, Ica, Peru",
+    "lat": -13.45,
+    "lon": -76.13,
+    "regionName": "Chincha valley",
+    "type": "city",
+    "tier": 2,
+    "gamePopulation": 900,
+    "historicalPopulationEstimate": null,
+    "owner1000": "independent",
+    "localPolityName": "Chincha lordship",
+    "culture": "andes",
+    "religionShares": {
+      "andean_religion": 10000
+    },
+    "startingBuildings": [
+      ["core_government", 2],
+      ["walls", 1],
+      ["farms", 1],
+      ["worship_andean", 1],
+      ["ports", 1]
+    ],
+    "resources": ["fish", "cotton"],
+    "isPort": true,
+    "onRiver": true,
+    "wallLevel": 1,
+    "isCapital": false,
+    "heartlandOf": [],
+    "greatCity": false,
+    "foundedYear": null,
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "Phase 9 addition; model knowledge — needs verification. [U]"
+    },
+    "fieldProvenance": {
+      "gamePopulation": {
+        "status": "invented",
+        "sourceIds": [],
+        "note": "game scale"
+      },
+      "owner1000": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification"
+      },
+      "foundedYear": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification; ancient or unknown foundation, null used"
+      },
+      "religionShares": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification"
+      },
+      "localNames": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification; [U] no local name of the period is recorded"
+      },
+      "tier": {
+        "status": "invented",
+        "sourceIds": [],
+        "note": "game scale: tier follows gamePopulation (balance.json settlement.cityTierMinPop)"
+      }
+    }
+  },
+  {
+    "id": "chucuito",
+    "name": "Chucuito",
+    "localNames": [],
+    "modernName": "Chucuito, Puno, Peru",
+    "lat": -15.9,
+    "lon": -69.9,
+    "regionName": "Lake Titicaca",
+    "type": "city",
+    "tier": 2,
+    "gamePopulation": 600,
+    "historicalPopulationEstimate": null,
+    "owner1000": "tiwanaku",
+    "localPolityName": null,
+    "culture": "andes",
+    "religionShares": {
+      "andean_religion": 10000
+    },
+    "startingBuildings": [
+      ["core_government", 2],
+      ["walls", 1],
+      ["farms", 1],
+      ["worship_andean", 1]
+    ],
+    "resources": ["wool"],
+    "isPort": false,
+    "onRiver": false,
+    "wallLevel": 1,
+    "isCapital": false,
+    "heartlandOf": [],
+    "greatCity": false,
+    "foundedYear": null,
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "Phase 9 addition; model knowledge — needs verification. [U] Tiwanaku control of the western lake shore uncertain"
+    },
+    "fieldProvenance": {
+      "gamePopulation": {
+        "status": "invented",
+        "sourceIds": [],
+        "note": "game scale"
+      },
+      "owner1000": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification. [U] see note"
+      },
+      "foundedYear": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification; ancient or unknown foundation, null used"
+      },
+      "religionShares": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification"
+      },
+      "localNames": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification; [U] no local name of the period is recorded"
+      },
+      "tier": {
+        "status": "invented",
+        "sourceIds": [],
+        "note": "game scale: tier follows gamePopulation (balance.json settlement.cityTierMinPop)"
+      }
+    }
+  },
+  {
+    "id": "cochabamba",
+    "name": "Cochabamba",
+    "localNames": [
+      {
+        "lang": "qu",
+        "name": "Quchapampa",
+        "script": "Latn"
+      }
+    ],
+    "modernName": "Cochabamba, Bolivia",
+    "lat": -17.4,
+    "lon": -66.15,
+    "regionName": "Cochabamba valley",
+    "type": "city",
+    "tier": 2,
+    "gamePopulation": 600,
+    "historicalPopulationEstimate": null,
+    "owner1000": "tiwanaku",
+    "localPolityName": null,
+    "culture": "andes",
+    "religionShares": {
+      "andean_religion": 10000
+    },
+    "startingBuildings": [
+      ["core_government", 2],
+      ["walls", 1],
+      ["farms", 1],
+      ["worship_andean", 1]
+    ],
+    "resources": ["grain"],
+    "isPort": false,
+    "onRiver": false,
+    "wallLevel": 1,
+    "isCapital": false,
+    "heartlandOf": [],
+    "greatCity": false,
+    "foundedYear": null,
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "Phase 9 addition; model knowledge — needs verification. [U] Tiwanaku farming colonies; Quechua name of later date"
+    },
+    "fieldProvenance": {
+      "gamePopulation": {
+        "status": "invented",
+        "sourceIds": [],
+        "note": "game scale"
+      },
+      "owner1000": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification. [U] see note"
+      },
+      "foundedYear": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification; ancient or unknown foundation, null used"
+      },
+      "religionShares": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification"
+      },
+      "localNames": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification; [U] period form uncertain"
+      },
+      "tier": {
+        "status": "invented",
+        "sourceIds": [],
+        "note": "game scale: tier follows gamePopulation (balance.json settlement.cityTierMinPop)"
+      }
+    }
+  },
+  {
+    "id": "atacama",
+    "name": "Atacama",
+    "localNames": [],
+    "modernName": "San Pedro de Atacama, Chile",
+    "lat": -22.9,
+    "lon": -68.2,
+    "regionName": "Atacama oases",
+    "type": "city",
+    "tier": 1,
+    "gamePopulation": 200,
+    "historicalPopulationEstimate": null,
+    "owner1000": "independent",
+    "localPolityName": "Atacameño (Likan Antai) communities",
+    "culture": "andes",
+    "religionShares": {
+      "andean_religion": 10000
+    },
+    "startingBuildings": [
+      ["core_government", 1],
+      ["farms", 1],
+      ["worship_andean", 1]
+    ],
+    "resources": ["copper"],
+    "isPort": false,
+    "onRiver": false,
+    "wallLevel": 0,
+    "isCapital": false,
+    "heartlandOf": [],
+    "greatCity": false,
+    "foundedYear": null,
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "Phase 9 addition; model knowledge — needs verification. [U] Tiwanaku-influenced oasis communities"
+    },
+    "fieldProvenance": {
+      "gamePopulation": {
+        "status": "invented",
+        "sourceIds": [],
+        "note": "game scale"
+      },
+      "owner1000": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification"
+      },
+      "foundedYear": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification; ancient or unknown foundation, null used"
+      },
+      "religionShares": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification"
+      },
+      "localNames": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification; [U] no local name of the period is recorded"
+      },
+      "tier": {
+        "status": "invented",
+        "sourceIds": [],
+        "note": "game scale: tier follows gamePopulation (balance.json settlement.cityTierMinPop)"
+      }
+    }
+  },
+  {
+    "id": "diaguita",
+    "name": "Coquimbo",
+    "localNames": [],
+    "modernName": "La Serena, Chile",
+    "lat": -29.9,
+    "lon": -71.2,
+    "regionName": "Elqui valley",
+    "type": "city",
+    "tier": 1,
+    "gamePopulation": 200,
+    "historicalPopulationEstimate": null,
+    "owner1000": "independent",
+    "localPolityName": "Ánimas and Diaguita communities",
+    "culture": "andes",
+    "religionShares": {
+      "andean_religion": 10000
+    },
+    "startingBuildings": [
+      ["core_government", 1],
+      ["farms", 1],
+      ["worship_andean", 1],
+      ["ports", 1]
+    ],
+    "resources": ["copper", "fish"],
+    "isPort": true,
+    "onRiver": true,
+    "wallLevel": 0,
+    "isCapital": false,
+    "heartlandOf": [],
+    "greatCity": false,
+    "foundedYear": null,
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "Phase 9 addition; model knowledge — needs verification. [U] Diaguita culture emerges c. 1000"
+    },
+    "fieldProvenance": {
+      "gamePopulation": {
+        "status": "invented",
+        "sourceIds": [],
+        "note": "game scale"
+      },
+      "owner1000": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification"
+      },
+      "foundedYear": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification; ancient or unknown foundation, null used"
+      },
+      "religionShares": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification"
+      },
+      "localNames": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification; [U] no local name of the period is recorded"
+      },
+      "tier": {
+        "status": "invented",
+        "sourceIds": [],
+        "note": "game scale: tier follows gamePopulation (balance.json settlement.cityTierMinPop)"
+      }
+    }
+  },
+  {
+    "id": "acutuba",
+    "name": "Açutuba",
+    "localNames": [],
+    "modernName": "Iranduba, Amazonas, Brazil",
+    "lat": -3.1,
+    "lon": -60.4,
+    "regionName": "Central Amazon",
+    "type": "city",
+    "tier": 1,
+    "gamePopulation": 300,
+    "historicalPopulationEstimate": null,
+    "owner1000": "independent",
+    "localPolityName": "Paredão-phase communities of the central Amazon",
+    "culture": "caribbean_amazonian",
+    "religionShares": {
+      "south_american_lowland_traditions": 10000
+    },
+    "startingBuildings": [
+      ["core_government", 1],
+      ["farms", 1],
+      ["worship_south_american_lowland", 1]
+    ],
+    "resources": ["fish"],
+    "isPort": false,
+    "onRiver": true,
+    "wallLevel": 0,
+    "isCapital": false,
+    "heartlandOf": [],
+    "greatCity": false,
+    "foundedYear": null,
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "Phase 9 addition; model knowledge — needs verification. [U] Paredão phase c. 700–1200"
+    },
+    "fieldProvenance": {
+      "gamePopulation": {
+        "status": "invented",
+        "sourceIds": [],
+        "note": "game scale"
+      },
+      "owner1000": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification"
+      },
+      "foundedYear": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification; ancient or unknown foundation, null used"
+      },
+      "religionShares": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification"
+      },
+      "localNames": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification; [U] no local name of the period is recorded"
+      },
+      "tier": {
+        "status": "invented",
+        "sourceIds": [],
+        "note": "game scale: tier follows gamePopulation (balance.json settlement.cityTierMinPop)"
+      }
+    }
+  },
+  {
+    "id": "casarabe",
+    "name": "Casarabe",
+    "localNames": [],
+    "modernName": "Llanos de Mojos, Beni, Bolivia",
+    "lat": -15.0,
+    "lon": -64.4,
+    "regionName": "Llanos de Mojos",
+    "type": "city",
+    "tier": 2,
+    "gamePopulation": 600,
+    "historicalPopulationEstimate": null,
+    "owner1000": "independent",
+    "localPolityName": "Casarabe-culture towns of the Llanos de Mojos",
+    "culture": "caribbean_amazonian",
+    "religionShares": {
+      "south_american_lowland_traditions": 10000
+    },
+    "startingBuildings": [
+      ["core_government", 2],
+      ["farms", 1],
+      ["worship_south_american_lowland", 1]
+    ],
+    "resources": ["fish", "grain"],
+    "isPort": false,
+    "onRiver": true,
+    "wallLevel": 0,
+    "isCapital": false,
+    "heartlandOf": [],
+    "greatCity": false,
+    "foundedYear": null,
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "Phase 9 addition; model knowledge — needs verification. [U] low-density urban sites of c. 500–1400"
+    },
+    "fieldProvenance": {
+      "gamePopulation": {
+        "status": "invented",
+        "sourceIds": [],
+        "note": "game scale"
+      },
+      "owner1000": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification"
+      },
+      "foundedYear": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification; ancient or unknown foundation, null used"
+      },
+      "religionShares": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification"
+      },
+      "localNames": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification; [U] no local name of the period is recorded"
+      },
+      "tier": {
+        "status": "invented",
+        "sourceIds": [],
+        "note": "game scale: tier follows gamePopulation (balance.json settlement.cityTierMinPop)"
+      }
+    }
+  },
+  {
+    "id": "hertenrits",
+    "name": "Hertenrits",
+    "localNames": [],
+    "modernName": "Coronie, Suriname",
+    "lat": 5.85,
+    "lon": -56.1,
+    "regionName": "Guiana coast",
+    "type": "city",
+    "tier": 1,
+    "gamePopulation": 200,
+    "historicalPopulationEstimate": null,
+    "owner1000": "independent",
+    "localPolityName": "Arauquinoid communities of the Guiana coast",
+    "culture": "caribbean_amazonian",
+    "religionShares": {
+      "south_american_lowland_traditions": 10000
+    },
+    "startingBuildings": [
+      ["core_government", 1],
+      ["farms", 1],
+      ["worship_south_american_lowland", 1],
+      ["ports", 1]
+    ],
+    "resources": ["fish"],
+    "isPort": true,
+    "onRiver": false,
+    "wallLevel": 0,
+    "isCapital": false,
+    "heartlandOf": [],
+    "greatCity": false,
+    "foundedYear": null,
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "Phase 9 addition; model knowledge — needs verification. [U] raised-field mound site of c. 700–1200"
+    },
+    "fieldProvenance": {
+      "gamePopulation": {
+        "status": "invented",
+        "sourceIds": [],
+        "note": "game scale"
+      },
+      "owner1000": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification"
+      },
+      "foundedYear": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification; ancient or unknown foundation, null used"
+      },
+      "religionShares": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification"
+      },
+      "localNames": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification; [U] no local name of the period is recorded"
+      },
+      "tier": {
+        "status": "invented",
+        "sourceIds": [],
+        "note": "game scale: tier follows gamePopulation (balance.json settlement.cityTierMinPop)"
+      }
+    }
+  },
+  {
+    "id": "guaira",
+    "name": "Guairá",
+    "localNames": [],
+    "modernName": "Upper Paraná, Paraguay/Brazil",
+    "lat": -25.0,
+    "lon": -55.1,
+    "regionName": "Upper Paraná",
+    "type": "city",
+    "tier": 1,
+    "gamePopulation": 200,
+    "historicalPopulationEstimate": null,
+    "owner1000": "independent",
+    "localPolityName": "Guaraní villages",
+    "culture": "caribbean_amazonian",
+    "religionShares": {
+      "south_american_lowland_traditions": 10000
+    },
+    "startingBuildings": [
+      ["core_government", 1],
+      ["farms", 1],
+      ["worship_south_american_lowland", 1]
+    ],
+    "resources": ["grain"],
+    "isPort": false,
+    "onRiver": true,
+    "wallLevel": 0,
+    "isCapital": false,
+    "heartlandOf": [],
+    "greatCity": false,
+    "foundedYear": null,
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "Phase 9 addition; model knowledge — needs verification. [U] Guaraní expansion along the Paraná"
+    },
+    "fieldProvenance": {
+      "gamePopulation": {
+        "status": "invented",
+        "sourceIds": [],
+        "note": "game scale"
+      },
+      "owner1000": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification"
+      },
+      "foundedYear": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification; ancient or unknown foundation, null used"
+      },
+      "religionShares": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification"
+      },
+      "localNames": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification; [U] no local name of the period is recorded"
       },
       "tier": {
         "status": "invented",

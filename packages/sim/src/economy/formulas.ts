@@ -9,6 +9,7 @@ import { sortedIds } from '../util/sortedIds.ts';
 import type { EconomyRules } from './rules.ts';
 import type { FactionState, GarrisonUnit, SettlementState } from './state.ts';
 import { canSailDeep, type World } from './world.ts';
+import { cultureKinship } from '../culture.ts';
 
 type EffectKind = z.infer<typeof EffectSchema>['kind'];
 
@@ -259,7 +260,12 @@ export function orderBreakdown(
     const steps = settlements[capital]?.owner === st.owner ? world.steps[capital]?.[id] : undefined;
     distance = (steps ?? 6) * r.distancePerStepBp;
     tax = r.orderTaxBp[st.taxRate] ?? 0;
-    if (staticS && staticS.culture !== owner.culture) culture = r.cultureDifferenceBp;
+    // Phase 9: a culture of the same group counts half as foreign.
+    if (staticS) {
+      const kin = cultureKinship(world, staticS.culture, owner.culture);
+      culture =
+        kin === 2 ? 0 : kin === 1 ? Math.trunc(r.cultureDifferenceBp / 2) : r.cultureDifferenceBp;
+    }
     if (factions[owner.id]?.bankrupt) bankruptcy = r.bankruptcyOrderBp;
   }
   const conquest = st.conquest

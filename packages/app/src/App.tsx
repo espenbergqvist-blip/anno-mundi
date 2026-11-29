@@ -518,6 +518,7 @@ export function App({ map, worker }: { map: MapInput; worker: Comlink.Remote<Wor
             label: s.name,
             color: factionColor(owner),
             major: s.isCapital || s.greatCity,
+            rank: s.tier,
             besieged: besieged.has(id),
             ...(flashes[id] ? { flash: flashes[id] } : {}),
           },

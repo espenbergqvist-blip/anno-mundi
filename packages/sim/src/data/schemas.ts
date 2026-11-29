@@ -530,6 +530,8 @@ export const CultureSchema = z
     deepWater: z.boolean(),
     /** Unique building chain id; null until the culture's content is written (Phase 6b for the full world). */
     uniqueBuilding: IdSchema.nullable(),
+    /** Phase 9: the culture group (one of the 16 original cultures) this regional culture belongs to. */
+    group: IdSchema.optional(),
     /** Protected-minority custom (e.g. dhimmi status): halves the order cost of other faiths (brief §5.11). */
     protectedMinorities: z.boolean().optional(),
     provenance: ProvenanceSchema,

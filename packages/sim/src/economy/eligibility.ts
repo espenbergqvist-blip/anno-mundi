@@ -3,6 +3,7 @@ import { sortedIds } from '../util/sortedIds.ts';
 import { buildTurns } from './formulas.ts';
 import type { SettlementState } from './state.ts';
 import type { World } from './world.ts';
+import { groupOf, inCulture } from '../culture.ts';
 
 export type BuildCheck =
   | { ok: true; chain: string; level: number; cost: number; turns: number }
@@ -47,7 +48,7 @@ export function checkBuild(
   }
   if (chain.requiresReligion && !st.religion[chain.requiresReligion])
     return fail('that faith is not present');
-  if (chain.requiresCulture && chain.requiresCulture !== culture?.id)
+  if (chain.requiresCulture && !inCulture(world, culture?.id ?? '', chain.requiresCulture))
     return fail('belongs to another culture');
   if (chain.requiresFaction) {
     if (chain.requiresFaction !== st.owner) return fail('a landmark of another realm');
@@ -104,7 +105,7 @@ export function buildOptions(
       .filter((c) => {
         const b = world.buildings[c]!;
         if (b.requiresFaction && b.requiresFaction !== st.owner) return false;
-        return !b.requiresCulture || b.requiresCulture === culture;
+        return !b.requiresCulture || inCulture(world, culture ?? '', b.requiresCulture);
       })
       // Owner request (Phase 8): never list what this settlement can never build: mines without
       // a mineral resource, elephant pens without war elephants, stables without horses or camels.
@@ -146,7 +147,8 @@ export function checkRecruit(
     };
   const owner = world.factions[st.owner];
   if (!owner) return { ok: false, reason: 'independent settlements do not recruit' };
-  if (unit.culture !== owner.culture) return { ok: false, reason: "not in this faction's roster" };
+  if (!inCulture(world, owner.culture, unit.culture))
+    return { ok: false, reason: "not in this faction's roster" };
   if (unit.tags.includes('bodyguard')) return { ok: false, reason: 'comes only with a leader' };
   const [chain, minLevel] = unit.recruitFrom;
   if ((st.buildings[chain] ?? 0) < minLevel)
@@ -160,14 +162,15 @@ export function checkRecruit(
 export function unitsOfCulture(world: World, culture: string): Unit[] {
   return sortedIds(world.units)
     .map((id) => world.units[id]!)
-    .filter((u) => u.culture === culture && !u.tags.includes('bodyguard'));
+    .filter((u) => inCulture(world, culture, u.culture) && !u.tags.includes('bodyguard'));
 }
 
 /** The culture's guard unit for a leader who takes the field, if it has one. */
 export function bodyguardUnit(world: World, culture: string): string | null {
-  return (
+  // The culture's own guard first, then its group's.
+  const guard = (c: string) =>
     sortedIds(world.units).find(
-      (id) => world.units[id]!.culture === culture && world.units[id]!.tags.includes('bodyguard'),
-    ) ?? null
-  );
+      (id) => world.units[id]!.culture === c && world.units[id]!.tags.includes('bodyguard'),
+    );
+  return guard(culture) ?? guard(groupOf(world, culture)) ?? null;
 }

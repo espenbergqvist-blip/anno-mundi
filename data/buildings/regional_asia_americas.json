@@ -1,0 +1,748 @@
+[
+  {
+    "id": "north_indian_stepwell",
+    "name": "Stepwell",
+    "category": "unique",
+    "levels": [
+      {
+        "level": 1,
+        "name": "Stepwell",
+        "minTier": 1,
+        "cost": 700,
+        "years": 2,
+        "effects": [
+          {
+            "kind": "farmBp",
+            "value": 600
+          },
+          {
+            "kind": "healthBp",
+            "value": 300
+          }
+        ]
+      },
+      {
+        "level": 2,
+        "name": "Royal stepwell",
+        "minTier": 3,
+        "cost": 1400,
+        "years": 3,
+        "effects": [
+          {
+            "kind": "healthBp",
+            "value": 500
+          },
+          {
+            "kind": "growthBp",
+            "value": 200
+          },
+          {
+            "kind": "orderBp",
+            "value": 200
+          }
+        ]
+      }
+    ],
+    "cityOnly": false,
+    "castleOnly": false,
+    "coastal": false,
+    "requiresResource": [],
+    "requiresReligion": null,
+    "requiresCulture": "north_indian",
+    "nameByCulture": {},
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "stepped wells (vāv, bāvaḍī) of western and northern India, often royal or queenly foundations; building type model knowledge — needs verification; effects invented"
+    }
+  },
+  {
+    "id": "dravidian_merchant_guild_hall",
+    "name": "Merchant guild hall",
+    "category": "unique",
+    "levels": [
+      {
+        "level": 1,
+        "name": "Guild hall",
+        "minTier": 2,
+        "cost": 900,
+        "years": 2,
+        "effects": [
+          {
+            "kind": "tradeBp",
+            "value": 1000
+          }
+        ]
+      },
+      {
+        "level": 2,
+        "name": "Hall of the great guild",
+        "minTier": 3,
+        "cost": 1600,
+        "years": 3,
+        "effects": [
+          {
+            "kind": "tradeBp",
+            "value": 1800
+          },
+          {
+            "kind": "taxBp",
+            "value": 300
+          }
+        ]
+      }
+    ],
+    "cityOnly": false,
+    "castleOnly": false,
+    "coastal": false,
+    "requiresResource": [],
+    "requiresReligion": null,
+    "requiresCulture": "dravidian",
+    "nameByCulture": {},
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "south Indian merchant guilds such as the Ainnūṟṟuvar and Maṇigrāmam, with halls and charters; building type model knowledge — needs verification; effects invented"
+    }
+  },
+  {
+    "id": "chinese_examination_hall",
+    "name": "Examination hall",
+    "category": "unique",
+    "levels": [
+      {
+        "level": 1,
+        "name": "Prefectural school",
+        "minTier": 2,
+        "cost": 900,
+        "years": 2,
+        "effects": [
+          {
+            "kind": "techDiffusionBp",
+            "value": 300
+          },
+          {
+            "kind": "orderBp",
+            "value": 200
+          }
+        ]
+      },
+      {
+        "level": 2,
+        "name": "Examination compound",
+        "minTier": 3,
+        "cost": 1500,
+        "years": 3,
+        "effects": [
+          {
+            "kind": "techDiffusionBp",
+            "value": 500
+          },
+          {
+            "kind": "orderBp",
+            "value": 300
+          },
+          {
+            "kind": "taxBp",
+            "value": 300
+          }
+        ]
+      }
+    ],
+    "cityOnly": false,
+    "castleOnly": false,
+    "coastal": false,
+    "requiresResource": [],
+    "requiresReligion": null,
+    "requiresCulture": "chinese",
+    "nameByCulture": {},
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "state schools and examination compounds of the Song and Ming civil service; building type model knowledge — needs verification; effects invented"
+    }
+  },
+  {
+    "id": "japanese_shoen_estate",
+    "name": "Shōen estate",
+    "category": "unique",
+    "levels": [
+      {
+        "level": 1,
+        "name": "Shōen",
+        "minTier": 1,
+        "cost": 700,
+        "years": 2,
+        "effects": [
+          {
+            "kind": "farmBp",
+            "value": 800
+          }
+        ]
+      },
+      {
+        "level": 2,
+        "name": "Great shōen",
+        "minTier": 2,
+        "cost": 1300,
+        "years": 2,
+        "effects": [
+          {
+            "kind": "farmBp",
+            "value": 1200
+          },
+          {
+            "kind": "garrisonSlots",
+            "value": 1
+          }
+        ]
+      }
+    ],
+    "cityOnly": false,
+    "castleOnly": false,
+    "coastal": false,
+    "requiresResource": [],
+    "requiresReligion": null,
+    "requiresCulture": "japanese",
+    "nameByCulture": {},
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "private landed estates held by court nobles, temples and warrior stewards; building type model knowledge — needs verification; effects invented"
+    }
+  },
+  {
+    "id": "korean_celadon_kiln",
+    "name": "Celadon kiln",
+    "category": "unique",
+    "levels": [
+      {
+        "level": 1,
+        "name": "Celadon kiln",
+        "minTier": 2,
+        "cost": 900,
+        "years": 2,
+        "effects": [
+          {
+            "kind": "tradeBp",
+            "value": 1000
+          }
+        ]
+      },
+      {
+        "level": 2,
+        "name": "Royal celadon kilns",
+        "minTier": 3,
+        "cost": 1500,
+        "years": 3,
+        "effects": [
+          {
+            "kind": "tradeBp",
+            "value": 1500
+          },
+          {
+            "kind": "taxBp",
+            "value": 300
+          }
+        ]
+      }
+    ],
+    "cityOnly": false,
+    "castleOnly": false,
+    "coastal": false,
+    "requiresResource": [],
+    "requiresReligion": null,
+    "requiresCulture": "korean",
+    "nameByCulture": {},
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "Goryeo celadon kilns of the south-west coast, famed for jade-green glaze and inlaid decoration; building type model knowledge — needs verification; effects invented"
+    }
+  },
+  {
+    "id": "tibetan_gompa",
+    "name": "Gompa",
+    "category": "unique",
+    "levels": [
+      {
+        "level": 1,
+        "name": "Gompa",
+        "minTier": 1,
+        "cost": 800,
+        "years": 2,
+        "effects": [
+          {
+            "kind": "conversionBp",
+            "value": 150
+          },
+          {
+            "kind": "orderBp",
+            "value": 200
+          }
+        ]
+      },
+      {
+        "level": 2,
+        "name": "Great monastery",
+        "minTier": 3,
+        "cost": 1500,
+        "years": 3,
+        "effects": [
+          {
+            "kind": "conversionBp",
+            "value": 200
+          },
+          {
+            "kind": "orderBp",
+            "value": 300
+          },
+          {
+            "kind": "techDiffusionBp",
+            "value": 200
+          }
+        ]
+      }
+    ],
+    "cityOnly": false,
+    "castleOnly": false,
+    "coastal": false,
+    "requiresResource": [],
+    "requiresReligion": null,
+    "requiresCulture": "tibetan",
+    "nameByCulture": {},
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "monasteries that were centres of learning, landholding and local authority; building type model knowledge — needs verification; effects invented"
+    }
+  },
+  {
+    "id": "mainland_sea_temple_mountain",
+    "name": "Temple mountain",
+    "category": "unique",
+    "levels": [
+      {
+        "level": 1,
+        "name": "Temple mountain",
+        "minTier": 2,
+        "cost": 1000,
+        "years": 3,
+        "effects": [
+          {
+            "kind": "orderBp",
+            "value": 300
+          },
+          {
+            "kind": "conversionBp",
+            "value": 100
+          }
+        ]
+      },
+      {
+        "level": 2,
+        "name": "Great temple mountain",
+        "minTier": 4,
+        "cost": 2000,
+        "years": 4,
+        "effects": [
+          {
+            "kind": "orderBp",
+            "value": 500
+          },
+          {
+            "kind": "conversionBp",
+            "value": 150
+          },
+          {
+            "kind": "growthBp",
+            "value": 100
+          }
+        ]
+      }
+    ],
+    "cityOnly": false,
+    "castleOnly": false,
+    "coastal": false,
+    "requiresResource": [],
+    "requiresReligion": null,
+    "requiresCulture": "mainland_sea",
+    "nameByCulture": {},
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "stepped stone sanctuaries representing the world mountain, as at Angkor and Bagan; building type model knowledge — needs verification; effects invented"
+    }
+  },
+  {
+    "id": "vietic_dyke_works",
+    "name": "Dyke works",
+    "category": "unique",
+    "levels": [
+      {
+        "level": 1,
+        "name": "River dykes",
+        "minTier": 1,
+        "cost": 800,
+        "years": 2,
+        "effects": [
+          {
+            "kind": "farmBp",
+            "value": 800
+          },
+          {
+            "kind": "healthBp",
+            "value": 200
+          }
+        ]
+      },
+      {
+        "level": 2,
+        "name": "Royal dyke system",
+        "minTier": 3,
+        "cost": 1500,
+        "years": 3,
+        "effects": [
+          {
+            "kind": "farmBp",
+            "value": 1200
+          },
+          {
+            "kind": "growthBp",
+            "value": 200
+          }
+        ]
+      }
+    ],
+    "cityOnly": false,
+    "castleOnly": false,
+    "coastal": false,
+    "requiresResource": [],
+    "requiresReligion": null,
+    "requiresCulture": "vietic",
+    "nameByCulture": {},
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "the Red River dykes, organised by the Lý and Trần courts from the eleventh century; building type model knowledge — needs verification; effects invented"
+    }
+  },
+  {
+    "id": "malay_javanese_entrepot",
+    "name": "Entrepôt",
+    "category": "unique",
+    "levels": [
+      {
+        "level": 1,
+        "name": "Entrepôt",
+        "minTier": 2,
+        "cost": 900,
+        "years": 2,
+        "effects": [
+          {
+            "kind": "tradeBp",
+            "value": 1500
+          }
+        ]
+      },
+      {
+        "level": 2,
+        "name": "Great emporium",
+        "minTier": 3,
+        "cost": 1600,
+        "years": 3,
+        "effects": [
+          {
+            "kind": "tradeBp",
+            "value": 2000
+          },
+          {
+            "kind": "taxBp",
+            "value": 300
+          }
+        ]
+      }
+    ],
+    "cityOnly": false,
+    "castleOnly": false,
+    "coastal": true,
+    "requiresResource": [],
+    "requiresReligion": null,
+    "requiresCulture": "malay_javanese",
+    "nameByCulture": {},
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "port-polities of the straits such as Srivijaya and Melaka, living from transit trade; building type model knowledge — needs verification; effects invented"
+    }
+  },
+  {
+    "id": "maya_sacbe",
+    "name": "Sakbe causeway",
+    "category": "unique",
+    "levels": [
+      {
+        "level": 1,
+        "name": "Sakbe",
+        "minTier": 1,
+        "cost": 700,
+        "years": 2,
+        "effects": [
+          {
+            "kind": "tradeBp",
+            "value": 700
+          },
+          {
+            "kind": "orderBp",
+            "value": 100
+          }
+        ]
+      },
+      {
+        "level": 2,
+        "name": "Great white road",
+        "minTier": 3,
+        "cost": 1300,
+        "years": 3,
+        "effects": [
+          {
+            "kind": "tradeBp",
+            "value": 1000
+          },
+          {
+            "kind": "orderBp",
+            "value": 200
+          }
+        ]
+      }
+    ],
+    "cityOnly": false,
+    "castleOnly": false,
+    "coastal": false,
+    "requiresResource": [],
+    "requiresReligion": null,
+    "requiresCulture": "maya",
+    "nameByCulture": {},
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "raised plastered causeways (sakbe, sacbé) linking Maya cities and their districts; building type model knowledge — needs verification; effects invented"
+    }
+  },
+  {
+    "id": "central_mexican_artisans_quarter",
+    "name": "Artisans' quarter",
+    "category": "unique",
+    "levels": [
+      {
+        "level": 1,
+        "name": "Artisans' quarter",
+        "minTier": 2,
+        "cost": 900,
+        "years": 2,
+        "effects": [
+          {
+            "kind": "taxBp",
+            "value": 500
+          },
+          {
+            "kind": "tradeBp",
+            "value": 700
+          }
+        ]
+      },
+      {
+        "level": 2,
+        "name": "Ward of master craftsmen",
+        "minTier": 3,
+        "cost": 1500,
+        "years": 3,
+        "effects": [
+          {
+            "kind": "taxBp",
+            "value": 800
+          },
+          {
+            "kind": "tradeBp",
+            "value": 1000
+          }
+        ]
+      }
+    ],
+    "cityOnly": false,
+    "castleOnly": false,
+    "coastal": false,
+    "requiresResource": [],
+    "requiresReligion": null,
+    "requiresCulture": "central_mexican",
+    "nameByCulture": {},
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "wards of featherworkers, goldsmiths and lapidaries in central Mexican cities; building type model knowledge — needs verification; effects invented"
+    }
+  },
+  {
+    "id": "north_american_great_house",
+    "name": "Great house",
+    "category": "unique",
+    "levels": [
+      {
+        "level": 1,
+        "name": "Great house",
+        "minTier": 1,
+        "cost": 700,
+        "years": 2,
+        "effects": [
+          {
+            "kind": "orderBp",
+            "value": 300
+          },
+          {
+            "kind": "farmBp",
+            "value": 600
+          }
+        ]
+      },
+      {
+        "level": 2,
+        "name": "Great house and great kiva",
+        "minTier": 2,
+        "cost": 1300,
+        "years": 3,
+        "effects": [
+          {
+            "kind": "orderBp",
+            "value": 400
+          },
+          {
+            "kind": "farmBp",
+            "value": 800
+          },
+          {
+            "kind": "conversionBp",
+            "value": 100
+          }
+        ]
+      }
+    ],
+    "cityOnly": false,
+    "castleOnly": false,
+    "coastal": false,
+    "requiresResource": [],
+    "requiresReligion": null,
+    "requiresCulture": "north_american",
+    "nameByCulture": {},
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "multi-storey great houses and great kivas of Chaco Canyon and related communities; building type model knowledge — needs verification; effects invented"
+    }
+  },
+  {
+    "id": "caribbean_amazonian_dark_earth",
+    "name": "Dark-earth fields",
+    "category": "unique",
+    "levels": [
+      {
+        "level": 1,
+        "name": "Conuco mounds",
+        "minTier": 1,
+        "cost": 600,
+        "years": 1,
+        "effects": [
+          {
+            "kind": "farmBp",
+            "value": 600
+          }
+        ]
+      },
+      {
+        "level": 2,
+        "name": "Dark-earth fields",
+        "minTier": 2,
+        "cost": 1100,
+        "years": 3,
+        "effects": [
+          {
+            "kind": "farmBp",
+            "value": 1200
+          },
+          {
+            "kind": "growthBp",
+            "value": 200
+          }
+        ]
+      }
+    ],
+    "cityOnly": false,
+    "castleOnly": false,
+    "coastal": false,
+    "requiresResource": [],
+    "requiresReligion": null,
+    "requiresCulture": "caribbean_amazonian",
+    "nameByCulture": {},
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "heaped conuco fields of the Antilles and anthropogenic dark earths of Amazonia; building type model knowledge — needs verification; effects invented"
+    }
+  },
+  {
+    "id": "polynesian_marae",
+    "name": "Marae",
+    "category": "unique",
+    "levels": [
+      {
+        "level": 1,
+        "name": "Marae",
+        "minTier": 1,
+        "cost": 700,
+        "years": 1,
+        "effects": [
+          {
+            "kind": "orderBp",
+            "value": 300
+          },
+          {
+            "kind": "conversionBp",
+            "value": 100
+          }
+        ]
+      },
+      {
+        "level": 2,
+        "name": "Great marae",
+        "minTier": 2,
+        "cost": 1300,
+        "years": 2,
+        "effects": [
+          {
+            "kind": "orderBp",
+            "value": 400
+          },
+          {
+            "kind": "conversionBp",
+            "value": 150
+          },
+          {
+            "kind": "growthBp",
+            "value": 100
+          }
+        ]
+      }
+    ],
+    "cityOnly": false,
+    "castleOnly": false,
+    "coastal": false,
+    "requiresResource": [],
+    "requiresReligion": null,
+    "requiresCulture": "polynesian",
+    "nameByCulture": {},
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "open ceremonial courts with stone platforms (marae, heiau, malaʻe) across Polynesia; building type model knowledge — needs verification; effects invented"
+    }
+  }
+]

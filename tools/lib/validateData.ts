@@ -133,7 +133,9 @@ export function crossReferenceProblems(data: GameData): string[] {
       }
       if (c.requiresReligion && !s.religionShares[c.requiresReligion])
         problems.push(`${where} ${cid} needs ${c.requiresReligion} present`);
-      if (c.requiresCulture && c.requiresCulture !== s.culture)
+      // Phase 9: a building of a culture group is open to every regional culture in the group.
+      const sGroup = data.cultures.find((x) => x.id === s.culture)?.group ?? s.culture;
+      if (c.requiresCulture && c.requiresCulture !== s.culture && c.requiresCulture !== sGroup)
         problems.push(`${where} ${cid} is unique to ${c.requiresCulture}`);
       if (cid === 'core_government') gov = level;
       if (cid === 'walls') walls = level;
@@ -146,6 +148,14 @@ export function crossReferenceProblems(data: GameData): string[] {
       );
   }
 
+  // Culture groups (Phase 9): a regional culture's group exists and is itself a group.
+  const groupOf = (id: string) => data.cultures.find((x) => x.id === id)?.group ?? id;
+  for (const c of data.cultures) {
+    if (!c.group) continue;
+    const g = data.cultures.find((x) => x.id === c.group);
+    if (!g) problems.push(`culture ${c.id}: group "${c.group}" does not exist`);
+    else if (g.group) problems.push(`culture ${c.id}: group "${c.group}" is itself in a group`);
+  }
   for (const c of data.cultures) {
     if (c.uniqueBuilding && !chains.has(c.uniqueBuilding))
       problems.push(`culture ${c.id}: unique building "${c.uniqueBuilding}" does not exist`);
@@ -384,8 +394,14 @@ export function crossReferenceProblems(data: GameData): string[] {
     if (b.requiresFaction && !factionIds.has(b.requiresFaction))
       problems.push(`building ${b.id}: unknown faction "${b.requiresFaction}"`);
   for (const c of data.cultures) {
-    const n = data.units.filter((u) => u.culture === c.id && !u.tags.includes('bodyguard')).length;
+    const recruitable = (id: string) =>
+      data.units.filter((u) => u.culture === id && !u.tags.includes('bodyguard')).length;
+    const own = recruitable(c.id);
+    const n = c.group ? own + recruitable(c.group) : own;
     if (n < 10) problems.push(`culture ${c.id}: ${n} recruitable units; needs at least 10`);
+    // Phase 9 (owner request): a regional culture has 2+ units of its own on top of its group's.
+    if (c.group && own < 2)
+      problems.push(`culture ${c.id}: ${own} unique unit(s); a regional culture needs at least 2`);
     if (!c.uniqueBuilding) problems.push(`culture ${c.id}: no unique building`);
   }
   for (const f of data.factions.filter((x) => x.tier === 'playable'))
@@ -403,7 +419,8 @@ export function crossReferenceProblems(data: GameData): string[] {
     for (const sh of f.ships) {
       const u = data.units.find((x) => x.id === sh);
       if (!u || !u.tags.includes('naval')) problems.push(`${where}: "${sh}" is not a ship`);
-      else if (u.culture !== culture) problems.push(`${where}: "${sh}" belongs to another culture`);
+      else if (u.culture !== culture && u.culture !== groupOf(culture ?? ''))
+        problems.push(`${where}: "${sh}" belongs to another culture`);
     }
   }
   // Technologies (Phase 7): cultures exist; every unit and building level that needs one names a real one.

@@ -1,0 +1,449 @@
+[
+  {
+    "id": "burgundy",
+    "name": "Kingdom of Burgundy",
+    "endonyms": [
+      {
+        "lang": "la",
+        "name": "Regnum Burgundiae",
+        "script": "Latn"
+      },
+      {
+        "lang": "frp",
+        "name": "Rèyômo de Borgogne",
+        "script": "Latn"
+      }
+    ],
+    "tier": "ai_major",
+    "culture": "frankish",
+    "religion": "latin_christianity",
+    "religionSubtype": null,
+    "capital": "lausanne",
+    "heartland": ["lausanne", "besancon", "geneva", "lyon"],
+    "rivals": ["hre", "france"],
+    "personality": "defensive",
+    "successionLaw": null,
+    "lineage": "patrilineal",
+    "femaleRulersAllowed": false,
+    "color": "#8a4a6a",
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "model knowledge — needs verification; Kingdom of Burgundy (later called Arles) under Rudolf III (r. 993–1032); [U] capital: the court moved around Lake Geneva; Provence held by counts under the crown"
+    }
+  },
+  {
+    "id": "aquitaine",
+    "name": "Duchy of Aquitaine",
+    "endonyms": [
+      {
+        "lang": "oc",
+        "name": "Ducat d'Aquitània",
+        "script": "Latn"
+      },
+      {
+        "lang": "la",
+        "name": "Ducatus Aquitaniae",
+        "script": "Latn"
+      }
+    ],
+    "tier": "ai_major",
+    "culture": "frankish",
+    "religion": "latin_christianity",
+    "religionSubtype": null,
+    "capital": "poitiers",
+    "heartland": ["poitiers", "limoges", "saintes"],
+    "rivals": ["toulouse_county", "gascony"],
+    "personality": "opportunist",
+    "successionLaw": null,
+    "lineage": "patrilineal",
+    "femaleRulersAllowed": true,
+    "color": "#4a9a8a",
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "model knowledge — needs verification; William V of Aquitaine, count of Poitou (r. 990–1030); nominal vassal of the French crown"
+    }
+  },
+  {
+    "id": "gascony",
+    "name": "Duchy of Gascony",
+    "endonyms": [
+      {
+        "lang": "oc",
+        "name": "Ducat de Gasconha",
+        "script": "Latn"
+      },
+      {
+        "lang": "la",
+        "name": "Ducatus Vasconiae",
+        "script": "Latn"
+      }
+    ],
+    "tier": "ai_major",
+    "culture": "frankish",
+    "religion": "latin_christianity",
+    "religionSubtype": null,
+    "capital": "bordeaux",
+    "heartland": ["bordeaux", "auch", "dax"],
+    "rivals": ["aquitaine", "pamplona"],
+    "personality": "defensive",
+    "successionLaw": null,
+    "lineage": "patrilineal",
+    "femaleRulersAllowed": false,
+    "color": "#9a8a5a",
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "model knowledge — needs verification; Duke William Sánchez (d. c. 997) and his son Bernard William; [U] ducal residence; Bordeaux held by the dukes since c. 977"
+    }
+  },
+  {
+    "id": "toulouse_county",
+    "name": "County of Toulouse",
+    "endonyms": [
+      {
+        "lang": "oc",
+        "name": "Comtat de Tolosa",
+        "script": "Latn"
+      },
+      {
+        "lang": "la",
+        "name": "Comitatus Tolosanus",
+        "script": "Latn"
+      }
+    ],
+    "tier": "ai_major",
+    "culture": "frankish",
+    "religion": "latin_christianity",
+    "religionSubtype": null,
+    "capital": "toulouse",
+    "heartland": ["toulouse", "albi", "cahors"],
+    "rivals": ["aquitaine", "barcelona"],
+    "personality": "opportunist",
+    "successionLaw": null,
+    "lineage": "patrilineal",
+    "femaleRulersAllowed": true,
+    "color": "#e07a3a",
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "model knowledge — needs verification; Count William III Taillefer (r. c. 978–1037); [U] extent of authority over Rouergue and Narbonne"
+    }
+  },
+  {
+    "id": "flanders",
+    "name": "County of Flanders",
+    "endonyms": [
+      {
+        "lang": "nl",
+        "name": "Graafschap Vlaanderen",
+        "script": "Latn"
+      },
+      {
+        "lang": "la",
+        "name": "Comitatus Flandriae",
+        "script": "Latn"
+      }
+    ],
+    "tier": "ai_major",
+    "culture": "frankish",
+    "religion": "latin_christianity",
+    "religionSubtype": null,
+    "capital": "bruges",
+    "heartland": ["bruges", "arras", "ghent"],
+    "rivals": ["normandy", "hre"],
+    "personality": "mercantile",
+    "successionLaw": null,
+    "lineage": "patrilineal",
+    "femaleRulersAllowed": false,
+    "color": "#404040",
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "model knowledge — needs verification; Count Baldwin IV (r. 988–1035); [U] Flemish speakers placed in the Frankish regional culture"
+    }
+  },
+  {
+    "id": "gwynedd",
+    "name": "Kingdom of Gwynedd",
+    "endonyms": [
+      {
+        "lang": "cy",
+        "name": "Teyrnas Gwynedd",
+        "script": "Latn"
+      }
+    ],
+    "tier": "ai_major",
+    "culture": "gaelic",
+    "religion": "latin_christianity",
+    "religionSubtype": null,
+    "capital": "aberffraw",
+    "heartland": ["aberffraw", "deganwy"],
+    "rivals": ["deheubarth", "england"],
+    "personality": "opportunist",
+    "successionLaw": null,
+    "lineage": "patrilineal",
+    "femaleRulersAllowed": false,
+    "color": "#2e7d32",
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "model knowledge — needs verification; Cynan ap Hywel ruled c. 999–1003 [U]; Welsh (Brittonic) placed in the Gaelic regional culture"
+    }
+  },
+  {
+    "id": "deheubarth",
+    "name": "Kingdom of Deheubarth",
+    "endonyms": [
+      {
+        "lang": "cy",
+        "name": "Deheubarth",
+        "script": "Latn"
+      }
+    ],
+    "tier": "ai_major",
+    "culture": "gaelic",
+    "religion": "latin_christianity",
+    "religionSubtype": null,
+    "capital": "dinefwr",
+    "heartland": ["dinefwr", "llanbadarn", "st_davids"],
+    "rivals": ["gwynedd", "england"],
+    "personality": "defensive",
+    "successionLaw": null,
+    "lineage": "patrilineal",
+    "femaleRulersAllowed": false,
+    "color": "#c8c03a",
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "model knowledge — needs verification; after Maredudd ab Owain (d. 999) the kingship was contested [U]; Welsh placed in the Gaelic regional culture"
+    }
+  },
+  {
+    "id": "leinster",
+    "name": "Kingdom of Leinster",
+    "endonyms": [
+      {
+        "lang": "sga",
+        "name": "Laigin",
+        "script": "Latn"
+      },
+      {
+        "lang": "ga",
+        "name": "Laighin",
+        "script": "Latn"
+      }
+    ],
+    "tier": "ai_major",
+    "culture": "gaelic",
+    "religion": "latin_christianity",
+    "religionSubtype": null,
+    "capital": "kildare",
+    "heartland": ["kildare", "ferns"],
+    "rivals": ["munster"],
+    "personality": "opportunist",
+    "successionLaw": null,
+    "lineage": "patrilineal",
+    "femaleRulersAllowed": false,
+    "color": "#7a9ad0",
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "model knowledge — needs verification; Máel Mórda mac Murchada, king from 999, allied with Dublin against Brian Bórama; [U] royal seat"
+    }
+  },
+  {
+    "id": "strathclyde",
+    "name": "Kingdom of Strathclyde",
+    "endonyms": [
+      {
+        "lang": "cy",
+        "name": "Ystrad Clud",
+        "script": "Latn"
+      },
+      {
+        "lang": "xcb",
+        "name": "Cumbria",
+        "script": "Latn"
+      }
+    ],
+    "tier": "ai_major",
+    "culture": "gaelic",
+    "religion": "latin_christianity",
+    "religionSubtype": null,
+    "capital": "govan",
+    "heartland": ["govan", "carlisle"],
+    "rivals": ["alba", "england"],
+    "personality": "defensive",
+    "successionLaw": null,
+    "lineage": "patrilineal",
+    "femaleRulersAllowed": false,
+    "color": "#6a4a8a",
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "model knowledge — needs verification; Brittonic kingdom of the Cumbrians, last kings in the early 11th century; [U] extent towards Carlisle"
+    }
+  },
+  {
+    "id": "orkney",
+    "name": "Earldom of Orkney",
+    "endonyms": [
+      {
+        "lang": "non",
+        "name": "Orkneyjar",
+        "script": "Latn"
+      }
+    ],
+    "tier": "ai_major",
+    "culture": "norse",
+    "religion": "latin_christianity",
+    "religionSubtype": null,
+    "capital": "birsay",
+    "heartland": ["birsay", "thurso"],
+    "rivals": ["alba"],
+    "personality": "expansionist",
+    "successionLaw": null,
+    "lineage": "patrilineal",
+    "femaleRulersAllowed": false,
+    "color": "#b06a90",
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "model knowledge — needs verification; Earl Sigurd Hlodvirsson (the Stout), d. 1014 at Clontarf; Norse earldom under nominal Norwegian overlordship"
+    }
+  },
+  {
+    "id": "sardinia",
+    "name": "Judicate of Sardinia",
+    "endonyms": [
+      {
+        "lang": "sc",
+        "name": "Sardigna",
+        "script": "Latn"
+      },
+      {
+        "lang": "la",
+        "name": "Iudicatus Sardiniae",
+        "script": "Latn"
+      }
+    ],
+    "tier": "ai_major",
+    "culture": "italian",
+    "religion": "latin_christianity",
+    "religionSubtype": null,
+    "capital": "cagliari",
+    "heartland": ["cagliari", "tharros", "torres"],
+    "rivals": ["kalbids"],
+    "personality": "defensive",
+    "successionLaw": null,
+    "lineage": "patrilineal",
+    "femaleRulersAllowed": true,
+    "color": "#6a8a2a",
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "model knowledge — needs verification; [U] Sardinia c. 1000 was governed by local iudices, probably a single one at Cagliari before the four judicates appear"
+    }
+  },
+  {
+    "id": "benevento_principality",
+    "name": "Principality of Benevento",
+    "endonyms": [
+      {
+        "lang": "la",
+        "name": "Principatus Beneventanus",
+        "script": "Latn"
+      },
+      {
+        "lang": "it",
+        "name": "Principato di Benevento",
+        "script": "Latn"
+      }
+    ],
+    "tier": "ai_major",
+    "culture": "italian",
+    "religion": "latin_christianity",
+    "religionSubtype": null,
+    "capital": "benevento",
+    "heartland": ["benevento", "larino"],
+    "rivals": ["salerno_principality", "byzantium"],
+    "personality": "defensive",
+    "successionLaw": null,
+    "lineage": "patrilineal",
+    "femaleRulersAllowed": false,
+    "color": "#8a6a2a",
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "model knowledge — needs verification; Lombard principality under Pandulf II (r. 981–1014)"
+    }
+  },
+  {
+    "id": "salerno_principality",
+    "name": "Principality of Salerno",
+    "endonyms": [
+      {
+        "lang": "la",
+        "name": "Principatus Salernitanus",
+        "script": "Latn"
+      },
+      {
+        "lang": "it",
+        "name": "Principato di Salerno",
+        "script": "Latn"
+      }
+    ],
+    "tier": "ai_major",
+    "culture": "italian",
+    "religion": "latin_christianity",
+    "religionSubtype": null,
+    "capital": "salerno",
+    "heartland": ["salerno", "potenza"],
+    "rivals": ["benevento_principality", "byzantium"],
+    "personality": "mercantile",
+    "successionLaw": null,
+    "lineage": "patrilineal",
+    "femaleRulersAllowed": false,
+    "color": "#5ab0c0",
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "model knowledge — needs verification; Lombard principality under Guaimar III (r. 999–1027); [U] extent into Lucania"
+    }
+  },
+  {
+    "id": "obotrites",
+    "name": "Obotrite principality",
+    "endonyms": [
+      {
+        "lang": "pox",
+        "name": "Bodrici",
+        "script": "Latn"
+      },
+      {
+        "lang": "la",
+        "name": "Abodriti",
+        "script": "Latn"
+      }
+    ],
+    "tier": "ai_major",
+    "culture": "west_slavic",
+    "religion": "slavic_baltic_traditions",
+    "religionSubtype": null,
+    "capital": "mecklenburg",
+    "heartland": ["mecklenburg", "ratzeburg", "starigard"],
+    "rivals": ["hre", "denmark"],
+    "personality": "opportunist",
+    "successionLaw": null,
+    "lineage": "patrilineal",
+    "femaleRulersAllowed": false,
+    "color": "#3ab0a0",
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "model knowledge — needs verification; Nakonid princes of the Obotrites (Mstivoj, d. c. 995, then Mstislav); [U] endonym form"
+    }
+  }
+]
