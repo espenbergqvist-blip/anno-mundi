@@ -105,6 +105,8 @@ export interface WorkerGameView {
   factions: Record<string, { treasury: number; incomePerTurn: number; expensesPerTurn: number }>;
   owners: Record<string, string>;
   independentNames: Record<string, string | null>;
+  /** Settlements under siege that the player can see (owner request, Phase 7: shown on the map). */
+  besieged: string[];
 }
 
 let world = buildGameWorld();
@@ -142,10 +144,15 @@ function view(): WorkerGameView {
   const me = playerFaction();
   // With fog of war, the player sees the owners they believe in (last seen when out of sight).
   const believed = me ? knownOwners(world, s, me) : null;
+  const seen = me ? visibleTiles(world, s, me) : null;
+  const besieged: string[] = [];
   for (const id of sortedIds(s.settlements)) {
     const st = s.settlements[id]!;
     owners[id] = believed?.[id] ?? st.owner;
     independentNames[id] = st.independentName;
+    const tile = world.settlementTile[id];
+    if (st.siege && (!seen || st.owner === me || (tile !== undefined && seen[tile] === 1)))
+      besieged.push(id);
     if (st.owner === 'independent') continue;
     income[st.owner] =
       (income[st.owner] ?? 0) +
@@ -187,6 +194,7 @@ function view(): WorkerGameView {
     factions,
     owners,
     independentNames,
+    besieged,
   };
 }
 

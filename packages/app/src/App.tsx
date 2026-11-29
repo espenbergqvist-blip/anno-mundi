@@ -29,6 +29,8 @@ import {
   type StoryView,
   FleetPanel,
   type FleetView,
+  Notices,
+  type NoticeView,
   NewGameDialog,
   SaveDialog,
   SettlementPanel,
@@ -250,6 +252,9 @@ function switchScenario(id: string, opts: { resume?: string } = {}): void {
   window.location.search = q.toString();
 }
 
+const nameOfFaction = (f: string) =>
+  f === 'independent' ? t('faction.independent') : (factionById.get(f)?.name ?? f);
+
 const playableFactions: PlayableFactionView[] = scenario.playableFactions.map((id) => {
   const f = factionById.get(id)!;
   return {
@@ -370,6 +375,7 @@ export function App({ map, worker }: { map: MapInput; worker: Comlink.Remote<Wor
         screenPositionOfArmy: (id: string) => v.screenPositionOfArmy(id),
         screenPositionOfAgent: (id: string) => v.screenPositionOfAgent(id),
         screenPositionOfTile: (col: number, row: number) => v.screenPositionOfTile(col, row),
+        alerts: () => v.alerts(),
         centerOn: (id: string) => {
           const tile = mapMeta.settlements[id];
           if (tile) v.centerOn(tile.col, tile.row);
@@ -385,8 +391,51 @@ export function App({ map, worker }: { map: MapInput; worker: Comlink.Remote<Wor
 
   // Markers follow current owners; only the scenario's settlements take part.
   const ownersKey = game ? scenario.settlements.map((id) => game.owners[id]).join() : '';
+  const besiegedKey = game ? game.besieged.join() : '';
+  // Owner request (Phase 7): sieges and captures must be obvious. Owners are compared turn to turn:
+  // a city that changed hands flashes in its new owner's colour, and the player is told plainly.
+  const prevOwners = useRef<{ seed: number; owners: Record<string, string> } | null>(null);
+  const prevBesieged = useRef<string[]>([]);
+  const [flashes, setFlashes] = useState<Record<string, string>>({});
+  const [notices, setNotices] = useState<NoticeView[]>([]);
+  useEffect(() => {
+    if (!game) return;
+    const prev = prevOwners.current;
+    const fresh: Record<string, string> = {};
+    const news: NoticeView[] = [];
+    const me = game.playerFactionId;
+    if (prev && prev.seed === game.seed) {
+      for (const id of scenario.settlements) {
+        const was = prev.owners[id];
+        const now = game.owners[id];
+        if (!was || !now || was === now) continue;
+        fresh[id] = factionById.get(now)?.color ?? INDEPENDENT_COLOR;
+        const name = settlementById.get(id)?.name ?? id;
+        if (was === me)
+          news.push({ kind: 'lost', text: t('notice.lost', { name, by: nameOfFaction(now) }) });
+        else if (now === me) news.push({ kind: 'won', text: t('notice.won', { name }) });
+      }
+      for (const id of game.besieged)
+        if (game.owners[id] === me && !prevBesieged.current.includes(id))
+          news.push({
+            kind: 'siege',
+            text: t('notice.besieged', { name: settlementById.get(id)?.name ?? id }),
+          });
+    }
+    prevOwners.current = { seed: game.seed, owners: { ...game.owners } };
+    prevBesieged.current = [...game.besieged];
+    if (Object.keys(fresh).length) setFlashes(fresh);
+    if (news.length) setNotices(news);
+  }, [ownersKey, besiegedKey, game]);
+  // Notices clear themselves after a while (the map rings stay as long as the siege lasts).
+  useEffect(() => {
+    if (!notices.length) return;
+    const id = window.setTimeout(() => setNotices([]), 12000);
+    return () => window.clearTimeout(id);
+  }, [notices]);
   useEffect(() => {
     if (!game || !mapReady) return;
+    const besieged = new Set(game.besieged);
     viewRef.current?.setMarkers(
       scenario.settlements.flatMap((id) => {
         const s = settlementById.get(id);
@@ -401,11 +450,13 @@ export function App({ map, worker }: { map: MapInput; worker: Comlink.Remote<Wor
             label: s.name,
             color: factionById.get(owner)?.color ?? INDEPENDENT_COLOR,
             major: s.isCapital || s.greatCity,
+            besieged: besieged.has(id),
+            ...(flashes[id] ? { flash: flashes[id] } : {}),
           },
         ];
       }),
     );
-  }, [ownersKey, mapReady]);
+  }, [ownersKey, besiegedKey, flashes, mapReady]);
 
   // Political tint by region owner.
   useEffect(() => {
@@ -1272,6 +1323,7 @@ export function App({ map, worker }: { map: MapInput; worker: Comlink.Remote<Wor
         <ArmyPanel key={army.id} a={army} actions={armyActions} onClose={() => setArmySel(null)} />
       )}
       {fleet && !army && <FleetPanel key={fleet.id} f={fleet} onClose={() => setFleetSel(null)} />}
+      {notices.length > 0 && <Notices items={notices} onClose={() => setNotices([])} />}
       {story && !dialog && !battle && (
         <StoryDialog
           story={story}

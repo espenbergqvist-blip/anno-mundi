@@ -1271,3 +1271,48 @@
   text-decoration: underline;
   cursor: pointer;
 }
+
+/* Siege and capture notices (owner request, Phase 7) */
+.notices {
+  position: absolute;
+  top: 58px;
+  left: 50%;
+  transform: translateX(-50%);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  z-index: 21;
+  pointer-events: auto;
+}
+.notice {
+  padding: 6px 14px;
+  border-radius: 4px;
+  font-family: var(--serif);
+  font-size: 15px;
+  color: #fff;
+  box-shadow: 0 3px 12px rgba(0, 0, 0, 0.5);
+  animation: noticeIn 0.4s ease-out;
+}
+.notice_lost {
+  background: #8f1d14;
+  border: 1px solid #e0321f;
+}
+.notice_siege {
+  background: #7a4a12;
+  border: 1px solid #e0a020;
+}
+.notice_won {
+  background: #2d5a1e;
+  border: 1px solid #c9a227;
+}
+@keyframes noticeIn {
+  from {
+    transform: translateY(-12px);
+    opacity: 0;
+  }
+  to {
+    transform: none;
+    opacity: 1;
+  }
+}

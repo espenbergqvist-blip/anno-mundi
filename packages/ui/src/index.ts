@@ -6,6 +6,8 @@ export {
   StatusLine,
   HelpLine,
   RegionLabel,
+  Notices,
+  type NoticeView,
   DebugOverlay,
   MinimapCanvas,
   TurnBanner,

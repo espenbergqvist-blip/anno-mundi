@@ -5,6 +5,7 @@ interface AnnoHooks {
   screenPositionOf: (id: string) => { x: number; y: number } | null;
   screenPositionOfTile: (col: number, row: number) => { x: number; y: number };
   centerOn: (id: string) => void;
+  alerts: () => { siege: string[]; flash: string[] };
 }
 
 async function start(page: Page, seed: number) {
@@ -82,5 +83,62 @@ test('at war with Bulgaria: form an army, march, and storm a settlement', async 
   await expect(report).toBeVisible();
   await expect(report).toContainText('Sredets');
   await report.getByRole('button', { name: 'Close' }).click();
+  expect(errors).toEqual([]);
+});
+
+test('a besieged city shows a siege ring on the map (owner request, Phase 7)', async ({ page }) => {
+  test.setTimeout(120_000);
+  const errors: string[] = [];
+  page.on('pageerror', (e) => errors.push(e.message));
+  page.on('console', (m) => {
+    if (m.type() === 'error') errors.push(m.text());
+  });
+  await start(page, 42);
+
+  // Byzantium starts at war with Bulgaria (Basil II's war, from the 1000 treaty data).
+  await page.getByTestId('diplomacy-button').click();
+  await page.getByTestId('realm-bulgaria').click();
+  await expect(page.getByTestId('realm-panel')).toContainText('War');
+  await page.getByRole('button', { name: 'Close' }).click();
+
+  // An army marches out of Constantinople.
+  const cp = await settlementPos(page, 'constantinople');
+  await page.mouse.click(cp!.x, cp!.y);
+  await page.getByTestId('pick-all').click();
+  await page.getByTestId('form-army').click();
+  const panel = page.getByTestId('army-panel');
+  await expect(panel).toBeVisible();
+  await expect(panel).toContainText('100%');
+
+  // Right-click a tile to the west: the army moves and spends movement.
+  const west = await page.evaluate(() =>
+    (window as unknown as { __anno: AnnoHooks }).__anno.screenPositionOfTile(822, 120),
+  );
+  await page.mouse.click(west.x, west.y, { button: 'right' });
+  await expect(panel).not.toContainText('100%');
+
+  // Keep marching on Sredets until the attack window opens.
+  const dialog = page.getByTestId('battle-dialog');
+  for (let turn = 0; turn < 8 && !(await dialog.isVisible()); turn++) {
+    const before = await page.getByTestId('turn').textContent();
+    await page.getByTestId('end-turn').click();
+    await expect(page.getByTestId('turn')).not.toHaveText(before ?? '');
+    const sp = await settlementPos(page, 'sredets');
+    await page.mouse.click(sp!.x, sp!.y, { button: 'right' });
+    await page.waitForTimeout(1500);
+  }
+  await expect(dialog).toBeVisible();
+  await expect(dialog).toContainText('Attack Sredets');
+  await page.getByText('Besiege (starve them out)').first().click();
+  await page.getByTestId('battle-go').click();
+  await expect
+    .poll(() =>
+      page.evaluate(() => (window as unknown as { __anno: AnnoHooks }).__anno.alerts().siege),
+    )
+    .toContain('sredets');
+  await page.keyboard.press('Escape');
+  await settlementPos(page, 'sredets');
+  await page.waitForTimeout(300);
+  await page.screenshot({ path: 'test-results/siege-ring.png' });
   expect(errors).toEqual([]);
 });

@@ -144,3 +144,24 @@ export function TurnSummary({
     </aside>
   );
 }
+
+/** Plain notices for sieges and captures (owner request, Phase 7). */
+export interface NoticeView {
+  kind: 'lost' | 'won' | 'siege';
+  text: string;
+}
+
+export function Notices({ items, onClose }: { items: NoticeView[]; onClose: () => void }) {
+  return (
+    <div className={styles.notices} role="alert" data-testid="notices">
+      {items.map((n, i) => (
+        <div key={i} className={`${styles.notice} ${styles[`notice_${n.kind}`] ?? ''}`}>
+          {n.text}
+        </div>
+      ))}
+      <button type="button" className={styles.linkButton} onClick={onClose}>
+        {t('notice.dismiss')}
+      </button>
+    </div>
+  );
+}

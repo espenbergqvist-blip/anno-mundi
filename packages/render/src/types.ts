@@ -26,6 +26,10 @@ export interface Marker {
   label: string;
   color: string;
   major: boolean;
+  /** Under siege: a pulsing red ring and a siege-tower mark (owner request, Phase 7). */
+  besieged?: boolean;
+  /** Just changed hands: a ring flashes in this colour (the new owner's) for a few seconds. */
+  flash?: string;
 }
 
 export interface FrameStats {

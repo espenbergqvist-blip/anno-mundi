@@ -86,6 +86,8 @@ export interface MapView {
   screenPositionOfArmy(id: string): { x: number; y: number } | null;
   /** Screen position of a tile's centre (nearest copy). */
   screenPositionOfTile(col: number, row: number): { x: number; y: number };
+  /** Cities currently drawn with a siege ring or a capture flash (for tests). */
+  alerts(): { siege: string[]; flash: string[] };
   getCamera(): Readonly<Camera>;
   destroy(): void;
 }
@@ -142,11 +144,14 @@ export async function createMapView(host: HTMLElement, opts: MapViewOptions): Pr
   const armyLayer = new Container();
   const agentLayer = new Container();
   const fogLayer = new Container();
+  /** Sieges and fresh captures, drawn over the city dots and animated (owner request, Phase 7). */
+  const alertLayer = new Container();
   worldGroup.addChild(
     tiles,
     politicalLayer,
     snowGroup,
     fogLayer,
+    alertLayer,
     markerLayer,
     pathLayer,
     armyLayer,
@@ -524,6 +529,117 @@ export async function createMapView(host: HTMLElement, opts: MapViewOptions): Pr
       markerPool[k]!.dot.visible = false;
       markerPool[k]!.label.visible = false;
     }
+    layoutAlerts(range, sizeStep);
+  }
+
+  // ---- Sieges and captures (owner request, Phase 7) ----
+  interface AlertSprite {
+    g: Graphics;
+    kind: 'siege' | 'ripple' | 'flash';
+  }
+  const alertPool: AlertSprite[] = [];
+  const flashStart = new Map<string, number>();
+  const FLASH_MS = 6000;
+  /** A besieged city: a translucent red disc and crossed swords above it. */
+  function siegeContext(r: number): GraphicsContext {
+    const ctx = new GraphicsContext();
+    ctx
+      .circle(0, 0, r)
+      .fill({ color: '#e0321f', alpha: 0.35 })
+      .stroke({ color: '#ff4a2e', width: 3 });
+    // Crossed swords above the city.
+    const y = -r - 9;
+    const L = 9;
+    for (const sgn of [-1, 1]) {
+      ctx
+        .moveTo(-L * sgn, y - L)
+        .lineTo(L * sgn, y + L)
+        .stroke({ color: '#1b1b1b', width: 5 })
+        .moveTo(-L * sgn, y - L)
+        .lineTo(L * sgn, y + L)
+        .stroke({ color: '#f4f0e6', width: 2.5 })
+        .moveTo(L * sgn * 0.45, y + L * 0.2)
+        .lineTo(L * sgn * 0.05, y + L * 0.65)
+        .stroke({ color: '#c9a227', width: 3 });
+    }
+    return ctx;
+  }
+  /** The expanding ring of a siege (animated). */
+  function rippleContext(r: number): GraphicsContext {
+    return new GraphicsContext().circle(0, 0, r).stroke({ color: '#ff4a2e', width: 3 });
+  }
+  const siegeContexts = new Map<string, GraphicsContext>();
+  function layoutAlerts(range: LayoutRange, sizeStep: number): void {
+    let n = 0;
+    const now = performance.now();
+    for (const m of markers) {
+      const flashing = m.flash !== undefined && now - (flashStart.get(m.id) ?? now) < FLASH_MS;
+      if (!m.besieged && !flashing) continue;
+      const x = m.col + 0.5;
+      const first = x + Math.ceil((range.left - x) / map.cols) * map.cols;
+      // Never smaller than 12 px, so a siege is visible even far out.
+      const r = Math.max(12, (m.major ? 6 : 4.5) + sizeStep + 7);
+      for (let wx = first; wx < range.right; wx += map.cols) {
+        const gx = (wx - originX) * cam.ppt;
+        const gy = (m.row + 0.5) * cam.ppt;
+        const kinds: AlertSprite['kind'][] = [];
+        if (m.besieged) kinds.push('siege', 'ripple');
+        if (flashing) kinds.push('flash');
+        for (const kind of kinds) {
+          let a = alertPool[n];
+          if (!a) {
+            a = { g: new Graphics(), kind };
+            alertPool.push(a);
+            alertLayer.addChild(a.g);
+          }
+          a.kind = kind;
+          a.g.scale.set(1);
+          a.g.alpha = 1;
+          if (kind === 'flash') {
+            a.g
+              .clear()
+              .circle(0, 0, r + 2)
+              .stroke({ color: m.flash!, width: 5 });
+            a.g.label = m.id;
+          } else {
+            const key = `${kind}|${r}`;
+            let ctx = siegeContexts.get(key);
+            if (!ctx) {
+              ctx = kind === 'siege' ? siegeContext(r) : rippleContext(r);
+              siegeContexts.set(key, ctx);
+            }
+            a.g.context = ctx;
+          }
+          a.g.position.set(gx, gy);
+          a.g.visible = true;
+          n++;
+        }
+      }
+    }
+    for (let k = n; k < alertPool.length; k++) alertPool[k]!.g.visible = false;
+    alertsActive = n > 0;
+  }
+  let alertsActive = false;
+  /** Siege ripples expand and fade on a loop; capture flashes blink and fade out. */
+  function animateAlerts(now: number): void {
+    if (!alertsActive) return;
+    const phase = (now % 1400) / 1400;
+    let expired = false;
+    for (const a of alertPool) {
+      if (!a.g.visible) continue;
+      if (a.kind === 'ripple') {
+        a.g.scale.set(1 + phase * 1.2);
+        a.g.alpha = 1 - phase;
+      } else if (a.kind === 'siege') {
+        a.g.alpha = 0.8 + 0.2 * Math.sin(now / 200);
+      } else {
+        const t = (now - (flashStart.get(a.g.label) ?? now)) / FLASH_MS;
+        if (t >= 1) expired = true;
+        a.g.alpha = Math.max(0, 1 - t) * (0.5 + 0.5 * Math.abs(Math.sin(now / 160)));
+        a.g.scale.set(1 + t * 0.8);
+      }
+    }
+    if (expired) layoutDirty = true;
   }
 
   function frame(): void {
@@ -1026,6 +1142,7 @@ export async function createMapView(host: HTMLElement, opts: MapViewOptions): Pr
       cameraMoved = true;
     }
     stepSnowFade(now);
+    animateAlerts(now);
     if (cameraMoved || layoutDirty || texturesPending) {
       frame();
       cameraMoved = false;
@@ -1037,6 +1154,10 @@ export async function createMapView(host: HTMLElement, opts: MapViewOptions): Pr
 
   return {
     setMarkers(list) {
+      const now = performance.now();
+      for (const m of list) if (m.flash && !flashStart.has(m.id)) flashStart.set(m.id, now);
+      for (const id of [...flashStart.keys()])
+        if (!list.some((m) => m.id === id && m.flash)) flashStart.delete(id);
       markers = list;
       while (markerPool.length < list.length * 3) newMarkerSprite();
       layoutDirty = true;
@@ -1163,6 +1284,15 @@ export async function createMapView(host: HTMLElement, opts: MapViewOptions): Pr
         if (s.x >= 0 && s.x <= cam.screenW && s.y >= 0 && s.y <= cam.screenH) return s;
       }
       return null;
+    },
+    alerts() {
+      const now = performance.now();
+      return {
+        siege: markers.filter((m) => m.besieged).map((m) => m.id),
+        flash: markers
+          .filter((m) => m.flash && now - (flashStart.get(m.id) ?? now) < FLASH_MS)
+          .map((m) => m.id),
+      };
     },
     screenPositionOfTile(col, row) {
       let x = (col + 0.5 - viewLeft(cam)) * cam.ppt;
