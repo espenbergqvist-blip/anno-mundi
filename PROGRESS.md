@@ -1,7 +1,9 @@
 # PROGRESS
 
 ## Current phase
-**Phase 6a — World data (full world).** Started 29 November 2026 (plan: `docs/PHASE6A_PLAN.md`); built and tested on 29 November 2026, with owner requests (landless realms destroyed; river crossing fixes). **Waiting for the owner's playtest, provenance review and "approved".** Report: `docs/PHASE6A_REPORT.md`.
+**Phase 6b — Depth, fleets and performance.** Started 29 November 2026 (plan: `docs/PHASE6B_PLAN.md`).
+
+**Phase 6a — World data (full world).** Built, tested and deployed on 29 November 2026, with owner requests (landless realms destroyed; river crossings cost movement, quick at Highways). **Approved by the owner on 29 November 2026 and tagged `phase-6a`.** Report: `docs/PHASE6A_REPORT.md`.
 
 **Phase 5 — Diplomacy and religion.** Started 29 November 2026 (plan: `docs/PHASE5_PLAN.md`); built, tested and deployed on 29 November 2026, with owner requests (multi-turn march orders coloured by turn; one-page city panel; construction and training rows; hover cards naming every building and unit with its function). **Approved by the owner on 29 November 2026 and tagged `phase-5`.** Report: `docs/PHASE5_REPORT.md`.
 
@@ -41,7 +43,7 @@
 - **Phase 6a:** the whole world — 356 settlements (273 towns and cities, 83 conquerable villages by owner decision), 76 factions (33 playable), region types (settled, uninhabited, wilderness with attrition) covering every land tile, deep-water sea lanes, names for all 16 cultures, 10 generic rosters, places of worship for every faith, rulers of 1000 for the new playable realms, world_1000 as the default scenario with a scenario choice, provenance report with per-region distribution. Owner requests: realms without settlements are destroyed; river crossings cost extra movement instead of ending it (quick at Highways), with river-aware route planning and route colours.
 
 ## Next
-1. Owner playtest of Phase 6a and the provenance review.
+1. Phase 6b (plan: `docs/PHASE6B_PLAN.md`).
 2. Full fleets (ships, blockades, naval battles): planned for Phase 6b (recommended default; the owner approved Phase 3 without choosing a Phase 3b).
 
 ## Known issues
@@ -140,6 +142,7 @@
 | 2026-11-29 | Royals take the field with a guard; leader Command adds 4% damage per point; troop icons (owner) | Phase 4 playtest request; any adult family member (women included) may lead, by the owner's wish |
 | 2026-11-28 | Save format 5 (characters, courts) | Migration from 4 places the 1000 families into the save's year; fixture `save_v4.json` |
 | 2026-11-28 | Court circle: only the ruler's close family marries and has children | Long runs grew to 10,000 living characters; distant relatives still inherit |
+| 2026-11-29 | Phase 6b: full fleets now; events with 2–3 choices; traits per culture and per realm; ports for every city next to water; diplomacy limited by reach that grows with development (owner) | Owner decisions at the start of Phase 6b |
 | 2026-11-29 | Realms with no settlement are destroyed at the end of a turn (religious authorities exempt) | Owner request during Phase 6a |
 | 2026-11-29 | River crossings cost `army.riverCrossingCost` (600) extra movement instead of ending movement; free where the region city on either bank has Highways (top roads); an army with full movement can always take one step (owner; changes brief §5.8) | Owner report: armies stuck at rivers and unable to turn back |
 
