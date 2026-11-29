@@ -56,8 +56,14 @@
 
 - **Phase 9:** 1,516 settlements (from 358) by historical density; 41 cultures (16 groups, 40 regional) with names, 120 traits, 40 unique buildings and 106 units; 51 new realms (127 hold land in 1000); save format 11; map and scenarios re-baked; label decluttering; sortedIds cache.
 
+- **Phase 9 follow-ups (owner requests, 29 November 2026):**
+  - six more regional cultures (Finnic, Baltic, Brythonic, Kurdish, Songhai, Yoruba), making 47;
+  - gunpowder and its successors start with Song China only, not the whole East Asian group: in three 360-year world games gunpowder reached the Mediterranean in 1263, 1284 and 1296 (before: about 1107);
+  - a filter for the turn summary's Elsewhere (Near me, Wars, Rulers, All);
+  - an Idle settlements list (top bar and the I key).
+
 ## Next
-1. Small follow-ups from the owner's notes and `docs/IDEAS.md`, one at a time (candidates: own cultures for Finnic/Baltic, Welsh/Breton, Kurdish, Songhai and Yoruba peoples; slower gunpowder spread; a filter for the turn summary's "Elsewhere" section).
+1. Small follow-ups from the owner's notes and `docs/IDEAS.md`, one at a time.
 
 ## Known issues
 - The three richest AI realms still pass 1 million coin by turn 200 (mid-sized realms are near balance); more spending sinks arrive with Phase 4 characters and Phase 5 payments.
