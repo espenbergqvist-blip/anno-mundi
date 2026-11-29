@@ -39,6 +39,8 @@ export interface EconomyRules {
   cityTierMinPop: readonly number[];
   castleTierPopCap: readonly number[];
   buildQueueMax: number;
+  /** Share of a level's cost returned when it is torn down (Phase 8). */
+  demolishRefundPct: number;
   recruitQueueMax: number;
   startGarrisonUnitsByTier: readonly number[];
   /** Scale on every unit's recruitment cost and yearly upkeep, in percent (Phase 3 balance). */
@@ -84,6 +86,7 @@ const KEYS: Readonly<Record<keyof EconomyRules, string>> = {
   cityTierMinPop: 'settlement.cityTierMinPop',
   castleTierPopCap: 'settlement.castleTierPopCap',
   buildQueueMax: 'construction.queueMax',
+  demolishRefundPct: 'construction.demolishRefundPct',
   recruitQueueMax: 'recruitment.queueMax',
   startGarrisonUnitsByTier: 'start.garrisonUnitsByTier',
 };

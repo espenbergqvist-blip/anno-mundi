@@ -70,6 +70,10 @@ export const CancelBuildingSchema = z
     index: z.number().int().min(0),
   })
   .strict();
+/** Tears down the top level of a building (owner request, Phase 8). */
+export const DemolishBuildingSchema = z
+  .object({ type: z.literal('DemolishBuilding'), factionId: Id, settlementId: Id, chain: Id })
+  .strict();
 export const RecruitUnitSchema = z
   .object({ type: z.literal('RecruitUnit'), factionId: Id, settlementId: Id, unit: Id })
   .strict();
@@ -87,6 +91,7 @@ export const CommandSchema = z.discriminatedUnion('type', [
   SetTaxRateSchema,
   QueueBuildingSchema,
   CancelBuildingSchema,
+  DemolishBuildingSchema,
   RecruitUnitSchema,
   CancelRecruitSchema,
   ...ARMY_COMMAND_SCHEMAS,
@@ -108,6 +113,22 @@ export function recruitCost(world: World, state: GameState, faction: string, bas
     (w) => w.joiners.includes(faction) && w.endsTurn >= state.meta.turn,
   );
   return joined ? Math.trunc((base * (100 - world.religion.joinRecruitPct)) / 100) : base;
+}
+
+/**
+ * Whether the top level of a building can be torn down (owner request, Phase 8): the city's
+ * government (its size) cannot, nor a building with an upgrade queued (cancel that first).
+ */
+export function demolishCheck(
+  world: World,
+  st: GameState['settlements'][string],
+  chain: string,
+): string | null {
+  if (!world.buildings[chain]) return 'unknown building';
+  if ((st.buildings[chain] ?? 0) < 1) return 'not built here';
+  if (chain === 'core_government') return 'the seat of government cannot be torn down';
+  if (st.buildQueue.some((q) => q.chain === chain)) return 'cancel its queued upgrade first';
+  return null;
 }
 
 /** Returns null when legal, otherwise a reason. */
@@ -197,6 +218,8 @@ function validateEconomyCommand(
     }
     case 'CancelBuilding':
       return cmd.index < st.buildQueue.length ? null : 'no such queued building';
+    case 'DemolishBuilding':
+      return demolishCheck(world, st, cmd.chain);
     case 'RecruitUnit': {
       const check = checkRecruit(
         world,
@@ -275,6 +298,17 @@ function applyEconomyCommand(world: World, state: GameState, cmd: EconomyCommand
       return withChanges(
         { ...st, buildQueue: kept },
         removed.reduce((sum, q) => sum + q.cost, 0),
+      );
+    }
+    case 'DemolishBuilding': {
+      const level = st.buildings[cmd.chain]!;
+      const cost = world.buildings[cmd.chain]?.levels[level - 1]?.cost ?? 0;
+      const buildings = { ...st.buildings };
+      if (level <= 1) delete buildings[cmd.chain];
+      else buildings[cmd.chain] = level - 1;
+      return withChanges(
+        { ...st, buildings },
+        Math.trunc((cost * world.rules.demolishRefundPct) / 100),
       );
     }
     case 'RecruitUnit': {

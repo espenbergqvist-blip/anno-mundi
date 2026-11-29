@@ -64,7 +64,9 @@ export interface SettlementPanelProps {
  */
 export function SettlementPanel({ s, econ: e, actions, onClose }: SettlementPanelProps) {
   const [picked, setPicked] = useState<ReadonlySet<number>>(new Set());
+  const [demolishChain, setDemolish] = useState<string | null>(null);
   const mine = !!e?.isMine;
+  const demolishing = e?.buildings.find((b) => b.chain === demolishChain) ?? null;
   const owner = e
     ? e.independentName
       ? t('settlement.independentNamed', { name: e.independentName })
@@ -279,6 +281,35 @@ export function SettlementPanel({ s, econ: e, actions, onClose }: SettlementPane
           )}
 
           <h3 className={styles.sectionTitle}>{t('city.buildings')}</h3>
+          {demolishing && (
+            <div className={styles.demolishBar} role="group" data-testid="demolish-confirm">
+              <span>
+                {t(demolishing.level > 1 ? 'city.demolishAskLevel' : 'city.demolishAsk', {
+                  name: demolishing.levelName,
+                  refund: demolishing.demolishRefund ?? 0,
+                })}
+              </span>
+              <button
+                type="button"
+                className={styles.demolishYes}
+                onClick={() => {
+                  actions.onDemolish?.(demolishing.chain);
+                  setDemolish(null);
+                }}
+                data-testid="demolish-yes"
+              >
+                {t('city.demolishYes')}
+              </button>
+              <button
+                type="button"
+                className={styles.smallButton}
+                onClick={() => setDemolish(null)}
+                data-testid="demolish-no"
+              >
+                {t('city.demolishNo')}
+              </button>
+            </div>
+          )}
           <div className={styles.grid} data-testid="buildings-grid">
             {e.buildings.map((b) => (
               <Tile
@@ -294,8 +325,21 @@ export function SettlementPanel({ s, econ: e, actions, onClose }: SettlementPane
                     category={b.category}
                     level={b.level}
                     effects={b.effects}
+                    extra={
+                      mine && actions.onDemolish
+                        ? b.demolishBlocked
+                          ? t('city.demolishBlocked', { reason: b.demolishBlocked })
+                          : t('city.clickDemolish')
+                        : undefined
+                    }
                   />
                 }
+                onClick={
+                  mine && actions.onDemolish && !b.demolishBlocked
+                    ? () => setDemolish(b.chain)
+                    : undefined
+                }
+                testId={`built-${b.chain}`}
               />
             ))}
           </div>

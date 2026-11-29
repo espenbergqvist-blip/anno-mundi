@@ -16,6 +16,10 @@ Date: 29 November 2026 · Status: **built, tested and deployed; waiting for the 
   - Stables for cultures with neither horses nor camels.
   - Buildings blocked by something that can change (size, faith, technology) stay listed with the reason.
 
+- **Tear down buildings:** click a building in your city's panel. A red bar asks "Tear down …?", says what happens (it drops one level, or is gone for good at level 1) and how much salvage you get back (20% of that level's cost), with **Tear down** and **Keep**.
+  - The seat of government (the city's size) cannot be torn down.
+  - A building with an upgrade in the queue must have the upgrade cancelled first; the hover card says why.
+
 ### Hot-seat (2–8 players on one computer)
 - **New game:** choose how many players share the computer and each player's realm.
 - **Turns:** players take turns in order; after the last one, the computer realms move and the turn resolves.
@@ -63,8 +67,8 @@ One list of every key and mouse action.
 | Playwright smoke test passes: load, pick a faction, end 3 turns, save, load | ✅ | `smoke.spec.ts`: new game as Byzantium, 7 turns, save, reload the page, load; the state hash matches |
 
 ## Test results
-- **Unit, property and determinism tests:** 363 pass. New tests cover the encyclopedia, credits, tutorial steps, fleet sight, impossible buildings, and the format 9 save upgrade.
-- **Browser tests:** 22 pass. New tests cover hot-seat (3 players, 20 turns), the encyclopedia, settings and their memory, shortcuts and credits, the tutorial, and boarding a fleet by right-click.
+- **Unit, property and determinism tests:** 364 pass. New tests cover the encyclopedia, credits, tutorial steps, fleet sight, impossible buildings, tearing down, and the format 9 save upgrade.
+- **Browser tests:** 23 pass. New tests cover hot-seat (3 players, 20 turns), the encyclopedia, settings and their memory, shortcuts and credits, the tutorial, and boarding a fleet by right-click, and tearing down a building.
 - **Data checks pass.** Coverage of the game rules stays above 80%.
 - **On GitHub:** two timing checks had limits too tight for GitHub's slower machine (a 20-turn browser test and an AI-time check measured with coverage on), so I widened them. The game's own speed target (3 s for a computer turn on the regional map) is unchanged and is met at 0.4 s here.
 
@@ -79,11 +83,11 @@ One list of every key and mouse action.
 - **Unchanged from earlier phases:** the richest computer realms grow very rich in long games, and the computer never lands armies on open shores.
 
 ## Deviations, and why
-- **Your requests:** fleet sight, right-click boarding, and hiding impossible buildings.
+- **Your requests:** fleet sight, right-click boarding, hiding impossible buildings, and tearing down buildings.
 - **Top-bar icons:** Save, Load, Export and Settings are icons, so the new buttons fit without pushing End turn to a second row.
 - **Save format 10,** with an upgrade from format 9 and a fixture test.
 - **Data:**
-  - `fog.sightTiles` gained a fleet value (with its reason).
+  - `fog.sightTiles` gained a fleet value, and `construction.demolishRefundPct` (20%) is new, each with its reason.
   - Nothing was deleted or bulk-rewritten.
 - **Dependencies:** none added.
 

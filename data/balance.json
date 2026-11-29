@@ -155,6 +155,10 @@
     "value": 6,
     "why": "Building queue length (brief §5.3)."
   },
+  "construction.demolishRefundPct": {
+    "value": 20,
+    "why": "Tearing down a building level (owner request, Phase 8) returns this share of that level's cost as salvaged materials: enough to be worth it, far too little to profit from building and demolishing."
+  },
   "recruitment.queueMax": {
     "value": 6,
     "why": "Recruitment queue length per settlement."

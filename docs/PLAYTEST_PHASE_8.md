@@ -32,7 +32,8 @@ About 40 minutes. Open the game link from the phase report (reload with Cmd+Shif
 16. Press **H** (or **?**): a list of every key and mouse action. **Esc** closes it.
 17. In Settings, click **Credits and licences**: the map and climate data (Natural Earth, NOAA ETOPO 2022, the Köppen-Geiger maps of Beck et al. 2018, CC BY 4.0), the software in the game, and the build tools. The link opens the full licence texts.
 
-## E. Your requests during the phase (5 min)
+## E. Your requests during the phase (7 min)
 18. Sail a fleet into the dark: the fog lifts around it.
 19. Select an army and right-click one of your own fleets: the army marches to the shore beside it and boards.
 20. Open a city far from minerals (or one ruled by a culture without war elephants): **Mines** and **Elephant pens** are not offered.
+21. Click a building in one of your cities (not the government building). A red bar asks whether to tear it down and shows the salvage. **Keep** closes it; **Tear down** removes one level and adds the salvage to your coin.

@@ -8,6 +8,8 @@ export interface EconomyActions {
   onTax: (rate: 0 | 1 | 2 | 3) => void;
   onBuild: (chain: string) => void;
   onCancelBuild: (index: number) => void;
+  /** Phase 8 (owner request): tear down the top level of a building. */
+  onDemolish?: ((chain: string) => void) | undefined;
   onRecruit: (unit: string) => void;
   onCancelRecruit: (index: number) => void;
   /** Phase 3: march the chosen garrison units out as a new army. */

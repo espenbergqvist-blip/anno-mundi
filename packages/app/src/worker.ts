@@ -10,6 +10,7 @@ import {
   playTurn,
 } from '@anno/ai';
 import {
+  demolishCheck,
   FLAG,
   MAP_COLS,
   MAP_ROWS,
@@ -319,6 +320,13 @@ function settlementDetail(id: string) {
       level: st.buildings[c]!,
       levelName: levelName(c, st.buildings[c]!),
       effects: effectsOf(c, st.buildings[c]!),
+      // Tear-down (owner request, Phase 8): the refund, or why it cannot be torn down.
+      demolishRefund: Math.trunc(
+        ((world.buildings[c]?.levels[st.buildings[c]! - 1]?.cost ?? 0) *
+          world.rules.demolishRefundPct) /
+          100,
+      ),
+      demolishBlocked: demolishCheck(world, st, c),
     })),
     buildQueue: st.buildQueue.map((q) => ({
       chain: q.chain,

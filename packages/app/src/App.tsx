@@ -1210,6 +1210,8 @@ export function App({ map, worker }: { map: MapInput; worker: Comlink.Remote<Wor
         void send({ type: 'QueueBuilding', factionId: me, settlementId: sid, chain }),
       onCancelBuild: (index) =>
         void send({ type: 'CancelBuilding', factionId: me, settlementId: sid, index }),
+      onDemolish: (chain) =>
+        void send({ type: 'DemolishBuilding', factionId: me, settlementId: sid, chain }),
       onRecruit: (unit) =>
         void send({ type: 'RecruitUnit', factionId: me, settlementId: sid, unit }),
       onCancelRecruit: (index) =>
