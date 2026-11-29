@@ -184,6 +184,14 @@ function view(): WorkerGameView {
   };
 }
 
+/** What a building level does, for the hover card (owner request). */
+function effectsOf(chain: string, level: number): { kind: string; value: number }[] {
+  return (buildingById.get(chain)?.levels[level - 1]?.effects ?? []).map((e) => ({
+    kind: e.kind,
+    value: e.value,
+  }));
+}
+
 const ORDER_PART_SIGNS: readonly [string, 1 | -1][] = [
   ['base', 1],
   ['garrison', 1],
@@ -256,6 +264,7 @@ function settlementDetail(id: string) {
       name: chainName(c),
       level: st.buildings[c]!,
       levelName: levelName(c, st.buildings[c]!),
+      effects: effectsOf(c, st.buildings[c]!),
     })),
     buildQueue: st.buildQueue.map((q) => ({
       chain: q.chain,
@@ -268,6 +277,7 @@ function settlementDetail(id: string) {
         (buildingById.get(q.chain)?.levels[q.level - 1]?.years ?? 1) * pacing,
       ),
       category: buildingById.get(q.chain)?.category ?? 'economy',
+      effects: effectsOf(q.chain, q.level),
       cost: q.cost,
     })),
     buildOptions: mine
@@ -285,6 +295,7 @@ function settlementDetail(id: string) {
             levelName: levelName(o.chain, o.level),
             level: o.level,
             category: buildingById.get(o.chain)?.category ?? 'economy',
+            effects: effectsOf(o.chain, o.level),
             ok: o.ok && s.factions[st.owner]!.treasury >= o.cost,
             cost: o.ok ? o.cost : (buildingById.get(o.chain)?.levels[o.level - 1]?.cost ?? 0),
             turns: o.ok ? o.turns : 0,

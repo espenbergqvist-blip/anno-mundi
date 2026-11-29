@@ -1,8 +1,15 @@
 import { useState, type ReactNode } from 'react';
-import { AgentIcon, BuildingIcon, CrownIcon, SizeIcon, Tile } from './BuildingIcon.tsx';
+import {
+  AgentIcon,
+  BuildingIcon,
+  CrownIcon,
+  SizeIcon,
+  Tile,
+  buildingKey,
+} from './BuildingIcon.tsx';
 import type { EconomyActions } from './EconomyTabs.tsx';
 import { t } from './i18n.ts';
-import { UnitIcon } from './UnitIcon.tsx';
+import { UnitIcon, unitKind } from './UnitIcon.tsx';
 import styles from './ui.module.css';
 import type { SettlementEconomyView, SettlementView } from './views.ts';
 
@@ -278,24 +285,50 @@ export function SettlementPanel({ s, econ: e, actions, onClose }: SettlementPane
                 key={b.chain}
                 icon={<BuildingIcon chain={b.chain} category={b.category} />}
                 badge={b.level}
-                title={`${b.levelName} (${b.name}, ${t('city.level', { n: b.level })})`}
-              />
-            ))}
-            {e.buildQueue.map((q, i) => (
-              <Tile
-                key={`q${i}`}
-                icon={<BuildingIcon chain={q.chain} category={q.category} />}
-                badge={q.level}
-                progress={progressOf(q.turnsLeft, q.totalTurns)}
-                title={
-                  t('city.building', { name: q.levelName, left: q.turnsLeft }) +
-                  (mine ? ` — ${t('city.clickCancel')}` : '')
+                title={`${b.levelName} (${b.name})`}
+                info={
+                  <BuildingInfo
+                    name={b.levelName}
+                    chain={b.chain}
+                    chainName={b.name}
+                    category={b.category}
+                    level={b.level}
+                    effects={b.effects}
+                  />
                 }
-                onClick={mine ? () => actions.onCancelBuild(i) : undefined}
-                testId={`queued-build-${i}`}
               />
             ))}
           </div>
+          {e.buildQueue.length > 0 && (
+            <div className={styles.buildRow} data-testid="construction-row">
+              <h4 className={styles.gridTitle}>{t('city.underConstruction')}</h4>
+              <div className={styles.grid}>
+                {e.buildQueue.map((q, i) => (
+                  <Tile
+                    key={`q${i}`}
+                    icon={<BuildingIcon chain={q.chain} category={q.category} />}
+                    badge={t('city.turnsShort', { n: q.turnsLeft })}
+                    corner="🔨"
+                    progress={progressOf(q.turnsLeft, q.totalTurns, i === 0)}
+                    title={t('city.building', { name: q.levelName, left: q.turnsLeft })}
+                    info={
+                      <BuildingInfo
+                        name={q.levelName}
+                        chain={q.chain}
+                        chainName={q.name}
+                        category={q.category}
+                        level={q.level}
+                        effects={q.effects}
+                        extra={`${t('city.building', { name: q.levelName, left: q.turnsLeft })}${i > 0 ? ` ${t('city.waiting')}` : ''}${mine ? ` — ${t('city.clickCancel')}` : ''}`}
+                      />
+                    }
+                    onClick={mine ? () => actions.onCancelBuild(i) : undefined}
+                    testId={`queued-build-${i}`}
+                  />
+                ))}
+              </div>
+            </div>
+          )}
           {mine && e.buildOptions.length > 0 && (
             <>
               <h4 className={styles.gridTitle}>{t('city.build')}</h4>
@@ -306,7 +339,18 @@ export function SettlementPanel({ s, econ: e, actions, onClose }: SettlementPane
                     icon={<BuildingIcon chain={o.chain} category={o.category} />}
                     badge={o.level}
                     dim={!o.ok}
-                    title={`${o.levelName} — ${t('build.cost', { coin: o.cost })}${o.ok ? ` · ${t('build.turns', { turns: o.turns })}` : ''}${o.reason ? ` · ${o.reason}` : ''}`}
+                    title={o.levelName}
+                    info={
+                      <BuildingInfo
+                        name={o.levelName}
+                        chain={o.chain}
+                        chainName={o.name}
+                        category={o.category}
+                        level={o.level}
+                        effects={o.effects}
+                        extra={`${t('build.cost', { coin: o.cost })}${o.ok ? ` · ${t('build.turns', { turns: o.turns })} — ${t('city.clickBuild')}` : ''}${o.reason ? ` · ${o.reason}` : ''}`}
+                      />
+                    }
                     onClick={o.ok ? () => actions.onBuild(o.chain) : undefined}
                     testId={`build-${o.chain}`}
                   />
@@ -326,25 +370,45 @@ export function SettlementPanel({ s, econ: e, actions, onClose }: SettlementPane
                 icon={<UnitIcon tags={g.tags ?? []} size={18} />}
                 badge={g.men}
                 selected={picked.has(i)}
-                title={`${g.name} — ${t('garrison.men', { men: g.men })}${mine && actions.onFormArmy ? ` — ${t('city.clickPick')}` : ''}`}
+                title={g.name}
+                info={
+                  <UnitInfo
+                    name={g.name}
+                    tags={g.tags ?? []}
+                    extra={`${t('garrison.men', { men: g.men })}${mine && actions.onFormArmy ? ` — ${t('city.clickPick')}` : ''}`}
+                  />
+                }
                 onClick={mine && actions.onFormArmy ? () => toggle(i) : undefined}
                 testId={`garrison-${i}`}
               />
             ))}
-            {e.recruitQueue.map((q, i) => (
-              <Tile
-                key={`r${i}`}
-                icon={<UnitIcon tags={q.tags ?? []} size={18} />}
-                progress={progressOf(q.turnsLeft, q.totalTurns)}
-                title={
-                  t('city.recruiting', { name: q.name, left: q.turnsLeft }) +
-                  (mine ? ` — ${t('city.clickCancel')}` : '')
-                }
-                onClick={mine ? () => actions.onCancelRecruit(i) : undefined}
-                testId={`queued-unit-${i}`}
-              />
-            ))}
           </div>
+          {e.recruitQueue.length > 0 && (
+            <div className={styles.buildRow} data-testid="training-row">
+              <h4 className={styles.gridTitle}>{t('city.inTraining')}</h4>
+              <div className={styles.grid}>
+                {e.recruitQueue.map((q, i) => (
+                  <Tile
+                    key={`r${i}`}
+                    icon={<UnitIcon tags={q.tags ?? []} size={18} />}
+                    badge={t('city.turnsShort', { n: q.turnsLeft })}
+                    corner="⚒"
+                    progress={progressOf(q.turnsLeft, q.totalTurns, true)}
+                    title={q.name}
+                    info={
+                      <UnitInfo
+                        name={q.name}
+                        tags={q.tags ?? []}
+                        extra={`${t('city.recruiting', { name: q.name, left: q.turnsLeft })}${mine ? ` — ${t('city.clickCancel')}` : ''}`}
+                      />
+                    }
+                    onClick={mine ? () => actions.onCancelRecruit(i) : undefined}
+                    testId={`queued-unit-${i}`}
+                  />
+                ))}
+              </div>
+            </div>
+          )}
           {mine && actions.onFormArmy && e.garrison.length > 0 && (
             <p className={styles.gridActions}>
               <button
@@ -378,7 +442,14 @@ export function SettlementPanel({ s, econ: e, actions, onClose }: SettlementPane
                     key={o.unit}
                     icon={<UnitIcon tags={o.tags} size={18} />}
                     dim={!o.ok}
-                    title={`${o.name} (${t('garrison.men', { men: o.men })}) — ${t('build.cost', { coin: o.cost })} · ${t('garrison.upkeep', { coin: o.upkeep })}${o.reason ? ` · ${o.reason}` : ''}`}
+                    title={o.name}
+                    info={
+                      <UnitInfo
+                        name={o.name}
+                        tags={o.tags}
+                        extra={`${t('garrison.men', { men: o.men })} · ${t('build.cost', { coin: o.cost })} · ${t('garrison.upkeep', { coin: o.upkeep })} · ${t('build.turns', { turns: o.turns })}${o.reason ? ` · ${o.reason}` : ` — ${t('city.clickRecruit')}`}`}
+                      />
+                    }
                     onClick={o.ok ? () => actions.onRecruit(o.unit) : undefined}
                     testId={`recruit-${o.unit}`}
                   />
@@ -398,7 +469,19 @@ export function SettlementPanel({ s, econ: e, actions, onClose }: SettlementPane
                       key={o.kind}
                       icon={<AgentIcon kind={o.kind} />}
                       dim={!o.ok}
-                      title={`${name} — ${t('build.cost', { coin: o.cost })} · ${t('garrison.upkeep', { coin: o.upkeep })}${o.reason ? ` · ${o.reason}` : ''}`}
+                      title={name}
+                      info={
+                        <>
+                          <b>{name}</b>
+                          {t(`agent.about.${o.kind}`)}
+                          <br />
+                          <small>
+                            {t('build.cost', { coin: o.cost })} ·{' '}
+                            {t('garrison.upkeep', { coin: o.upkeep })}
+                            {o.reason ? ` · ${o.reason}` : ''}
+                          </small>
+                        </>
+                      }
                       onClick={o.ok ? () => actions.onRecruitAgent?.(o.kind) : undefined}
                       testId={`recruit-agent-${o.kind}`}
                     />
@@ -413,8 +496,82 @@ export function SettlementPanel({ s, econ: e, actions, onClose }: SettlementPane
   );
 }
 
-/** Share done of a build or recruitment: 2 turns into a 3-turn build is 2/3… shown as the part finished. */
-function progressOf(turnsLeft: number, total: number | undefined): number {
+/**
+ * Share of a build or recruitment already done, shown as green fill. Items
+ * waiting behind the first in the queue show a thin sliver so they still read
+ * as "under construction".
+ */
+function progressOf(turnsLeft: number, total: number | undefined, active: boolean): number {
   const all = Math.max(1, total ?? turnsLeft);
-  return Math.max(0, Math.min(1, (all - turnsLeft) / all));
+  const done = Math.max(0, Math.min(1, (all - turnsLeft) / all));
+  return active ? Math.max(0.08, done) : 0.04;
+}
+
+/** Effect of a building level in plain words. */
+function effectText(kind: string, value: number): string {
+  const p = (bp: number) =>
+    bp % 100 === 0 ? String(bp / 100) : (bp / 100).toFixed(2).replace(/0+$/, '');
+  return t(`effect.${kind}`, { pct: p(value), n: value });
+}
+
+/** Hover card for a building: what it is and what it does (owner request). */
+function BuildingInfo({
+  name,
+  chain,
+  chainName,
+  category,
+  level,
+  effects,
+  extra,
+}: {
+  name: string;
+  chain: string;
+  chainName: string;
+  category?: string | undefined;
+  level: number;
+  effects?: { kind: string; value: number }[] | undefined;
+  extra?: string;
+}) {
+  return (
+    <>
+      <b>{name}</b>
+      <small>
+        {chainName} · {t('city.level', { n: level })}
+      </small>
+      <br />
+      {t(`building.role.${buildingKey(chain, category)}`)}
+      {effects && effects.length > 0 && (
+        <ul>
+          {effects.map((e) => (
+            <li key={e.kind}>{effectText(e.kind, e.value)}</li>
+          ))}
+        </ul>
+      )}
+      {extra && <small>{extra}</small>}
+    </>
+  );
+}
+
+/** Hover card for a unit. */
+function UnitInfo({
+  name,
+  tags,
+  extra,
+}: {
+  name: string;
+  tags: readonly string[];
+  extra?: string;
+}) {
+  return (
+    <>
+      <b>{name}</b>
+      {t(`unitKind.${unitKind(tags)}`)} — {t(`unitRole.${unitKind(tags)}`)}
+      {extra && (
+        <>
+          <br />
+          <small>{extra}</small>
+        </>
+      )}
+    </>
+  );
 }

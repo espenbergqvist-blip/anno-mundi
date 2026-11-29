@@ -1,7 +1,7 @@
 # PROGRESS
 
 ## Current phase
-**Phase 5 — Diplomacy and religion.** Started 29 November 2026 (plan: `docs/PHASE5_PLAN.md`); built, tested and deployed on 29 November 2026, with owner requests (multi-turn march orders coloured by turn; one-page city panel). **Waiting for the owner's playtest (`docs/PLAYTEST_PHASE_5.md`) and "approved".** Report: `docs/PHASE5_REPORT.md`.
+**Phase 5 — Diplomacy and religion.** Started 29 November 2026 (plan: `docs/PHASE5_PLAN.md`); built, tested and deployed on 29 November 2026, with owner requests (multi-turn march orders coloured by turn; one-page city panel; construction and training rows; hover cards naming every building and unit with its function). **Approved by the owner on 29 November 2026 and tagged `phase-5`.** Report: `docs/PHASE5_REPORT.md`.
 
 **Phase 4 — Characters and agents.** Started 28 November 2026 (plan: `docs/PHASE4_PLAN.md`); built, tested and deployed on 28 November 2026; owner playtest changes (troop icons, royals in the field with guards, leader quality in battle) on 29 November 2026. **Approved by the owner on 29 November 2026 and tagged `phase-4`.** Report: `docs/PHASE4_REPORT.md`.
 
@@ -37,8 +37,7 @@
 - **Phase 5:** treaties and stances with the 1000 treaties from data; deals with 12 item kinds, attitude with reasons, threshold acceptance with a live preview, offers to players; reputation and grievances; vassal tribute; allies called; closed borders without access; trade needs trade rights; shared maps; religion (yearly conversion, standing with four authorities, protected minorities); Sanctioned Wars; AI diplomacy; Diplomacy window and deal builder; save format 6. Owner requests: multi-turn march orders with a route coloured by turn; one-page city panel with icon grids and green progress.
 
 ## Next
-1. Owner playtest of Phase 5, then "approved" and tag `phase-5`.
-2. Phase 6a — World data (full world).
+1. Phase 6a — World data (full world).
 2. Full fleets (ships, blockades, naval battles): planned for Phase 6b (recommended default; the owner approved Phase 3 without choosing a Phase 3b).
 
 ## Known issues

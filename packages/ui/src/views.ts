@@ -91,6 +91,7 @@ export interface BuildOptionView {
   cost: number;
   turns: number;
   reason: string | null;
+  effects?: { kind: string; value: number }[];
 }
 
 export interface RecruitOptionView {
@@ -122,7 +123,14 @@ export interface SettlementEconomyView {
   /** Per turn. */
   income: IncomeView;
   religions: { id: string; name: string; bp: number }[];
-  buildings: { chain: string; name: string; level: number; levelName: string; category?: string }[];
+  buildings: {
+    chain: string;
+    name: string;
+    level: number;
+    levelName: string;
+    category?: string;
+    effects?: { kind: string; value: number }[];
+  }[];
   buildQueue: {
     chain: string;
     name: string;
@@ -131,6 +139,7 @@ export interface SettlementEconomyView {
     turnsLeft: number;
     totalTurns?: number;
     category?: string;
+    effects?: { kind: string; value: number }[];
     cost: number;
   }[];
   buildOptions: BuildOptionView[];
