@@ -3159,5 +3159,47 @@
       "sourceIds": [],
       "note": "Tiwanaku caravan trade; model knowledge — needs verification; event text is original"
     }
+  },
+  {
+    "id": "norse_vinland",
+    "faction": null,
+    "cultures": ["norse_gaelic"],
+    "title": "A voyage west",
+    "text": "Sailors from Greenland tell of wooded lands beyond the western ocean, with timber and grapes but also wary inhabitants. A captain asks for a ship and crew to go and see.",
+    "yearFrom": 1000,
+    "yearTo": 1030,
+    "chancePerYearBp": 800,
+    "once": true,
+    "conditions": [],
+    "choices": [
+      {
+        "id": "sail",
+        "label": "Fund the voyage",
+        "effects": [
+          {
+            "kind": "treasury",
+            "value": -400
+          },
+          {
+            "kind": "trait",
+            "who": "ruler",
+            "trait": "ng_wave_rider",
+            "gain": 1
+          }
+        ],
+        "ai": 40
+      },
+      {
+        "id": "stay",
+        "label": "Keep the ship at home",
+        "effects": [],
+        "ai": 60
+      }
+    ],
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "brief §5.12: the Vinland voyages around 1000 (L'Anse aux Meadows); a short-lived voyage with no lasting settlement; event text is original; model knowledge — needs verification"
+    }
   }
 ]
