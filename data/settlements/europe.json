@@ -4813,7 +4813,8 @@
     },
     "startingBuildings": [
       ["core_government", 1],
-      ["farms", 1]
+      ["farms", 1],
+      ["ports", 1]
     ],
     "resources": ["fish", "wool"],
     "isPort": true,

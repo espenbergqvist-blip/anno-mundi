@@ -1,1 +1,58 @@
-[]
+[
+  {
+    "tile": [
+      836,
+      123
+    ],
+    "force": "water",
+    "why": "Bosphorus (beside Constantinople, on the Asian shore): the strait is narrower than a tile; opened so fleets can pass between the Black Sea and the Sea of Marmara (Phase 6b fleets)"
+  },
+  {
+    "tile": [
+      825,
+      126
+    ],
+    "force": "water",
+    "why": "Dardanelles: the strait is narrower than a tile; opened so fleets can pass between the Sea of Marmara and the Aegean (Phase 6b fleets)"
+  },
+  {
+    "tile": [
+      826,
+      126
+    ],
+    "force": "water",
+    "why": "Dardanelles: the strait is narrower than a tile; opened so fleets can pass between the Sea of Marmara and the Aegean (Phase 6b fleets)"
+  },
+  {
+    "tile": [
+      827,
+      126
+    ],
+    "force": "water",
+    "why": "Dardanelles: the strait is narrower than a tile; opened so fleets can pass between the Sea of Marmara and the Aegean (Phase 6b fleets)"
+  },
+  {
+    "tile": [
+      828,
+      126
+    ],
+    "force": "water",
+    "why": "Dardanelles: the strait is narrower than a tile; opened so fleets can pass between the Sea of Marmara and the Aegean (Phase 6b fleets)"
+  },
+  {
+    "tile": [
+      829,
+      126
+    ],
+    "force": "water",
+    "why": "Dardanelles: the strait is narrower than a tile; opened so fleets can pass between the Sea of Marmara and the Aegean (Phase 6b fleets)"
+  },
+  {
+    "tile": [
+      698,
+      144
+    ],
+    "force": "water",
+    "why": "Strait of Gibraltar: opened so fleets can pass between the Mediterranean and the Atlantic (Phase 6b fleets)"
+  }
+]

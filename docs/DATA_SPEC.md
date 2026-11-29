@@ -379,3 +379,19 @@ Defined in `ARCHITECTURE.md` §13. Validated by a Zod schema on load; failure sh
 - **Validation changes:**
   - A scenario settlement needs a neighbouring region or a sea lane.
   - Region overrides accept tiles up to 1439 × 511.
+
+## 20. Phase 6b additions — depth and fleets
+
+- **`data/events/*.json` (realm events):**
+  - Fields: `id`, `faction` (or `null` with `cultures`), `title`, `text` (original, at least 40 characters), `yearFrom`, `yearTo`, `chancePerYearBp`, `once`, `conditions[]`, 2–3 `choices[]` (`id`, `label`, `effects[]`, `ai` weight 0–100), and `provenance`.
+  - Conditions: `holds`, `notHolds`, `atWar`, `atPeace`, `atWarWith`, `treasuryAtLeast`, `settlementsAtLeast`, `rulerAttrAtLeast`, `building`.
+  - Effects: `treasury`, `reputation`, `standing`, `trait` (ruler or heir, gain ±1), `population` (%), `buildingLevel`, `units`, `faith` (basis points), `grievance`.
+  - A place is `capital` or a settlement id.
+  - Validation: every reference exists, and every playable faction has at least 2 events.
+- **Traits:** `cultures` and `factions` limit who may gain a trait.
+  - Files: `data/traits/culture_traits.json` (3 per culture group) and `data/traits/realm_traits.json` (3 per playable realm).
+  - Descriptions live in `locales/en.json` under `trait.<id>.desc`.
+- **Units:** an optional `fromYear` (a later unit) and `capacity` (a ship's carrying space, for units tagged `naval`). Every culture has at least 10 recruitable units (validated).
+- **Buildings:** an optional `requiresFaction` marks a realm landmark. Every culture has a unique building, and every playable faction has a landmark (validated).
+- **`data/fleets/*.json`:** each entry has `faction`, `port`, `ships[]` (the culture's ship ids) and `provenance`. The port must be the faction's in 1000.
+- **`data/map/regions.json`:** `ports` lists settlements that may build harbours. Region overrides now accept force-water tiles for straits.

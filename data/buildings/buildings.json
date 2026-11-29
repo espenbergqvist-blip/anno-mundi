@@ -3059,5 +3059,1582 @@
       "sourceIds": [],
       "note": "game structure; level names are generic descriptive terms"
     }
+  },
+  {
+    "id": "steppe_ordu",
+    "name": "Great ordu",
+    "category": "unique",
+    "levels": [
+      {
+        "level": 1,
+        "name": "Royal camp",
+        "minTier": 2,
+        "cost": 900,
+        "years": 1,
+        "effects": [
+          {
+            "kind": "recruitSlots",
+            "value": 1
+          },
+          {
+            "kind": "orderBp",
+            "value": 200
+          }
+        ]
+      }
+    ],
+    "cityOnly": false,
+    "castleOnly": false,
+    "coastal": false,
+    "requiresResource": [],
+    "requiresReligion": null,
+    "requiresCulture": "steppe",
+    "nameByCulture": {},
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "the mobile royal camp of steppe rulers; building type model knowledge — needs verification; effects invented"
+    }
+  },
+  {
+    "id": "sahelian_market_town",
+    "name": "Merchants' town",
+    "category": "unique",
+    "levels": [
+      {
+        "level": 1,
+        "name": "Merchants' town",
+        "minTier": 2,
+        "cost": 900,
+        "years": 2,
+        "effects": [
+          {
+            "kind": "tradeBp",
+            "value": 1500
+          },
+          {
+            "kind": "taxBp",
+            "value": 300
+          }
+        ]
+      }
+    ],
+    "cityOnly": false,
+    "castleOnly": false,
+    "coastal": false,
+    "requiresResource": [],
+    "requiresReligion": null,
+    "requiresCulture": "sahelian",
+    "nameByCulture": {},
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "separate traders' quarters beside royal towns; building type model knowledge — needs verification; effects invented"
+    }
+  },
+  {
+    "id": "nile_rock_church",
+    "name": "Rock-hewn church",
+    "category": "unique",
+    "levels": [
+      {
+        "level": 1,
+        "name": "Rock-hewn church",
+        "minTier": 2,
+        "cost": 1000,
+        "years": 2,
+        "effects": [
+          {
+            "kind": "orderBp",
+            "value": 300
+          },
+          {
+            "kind": "conversionBp",
+            "value": 150
+          }
+        ]
+      }
+    ],
+    "cityOnly": false,
+    "castleOnly": false,
+    "coastal": false,
+    "requiresResource": [],
+    "requiresReligion": null,
+    "requiresCulture": "nile_horn",
+    "nameByCulture": {},
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "rock-cut churches of the Ethiopian highlands and Nubian monasteries; building type model knowledge — needs verification; effects invented"
+    }
+  },
+  {
+    "id": "swahili_stone_town",
+    "name": "Coral-stone town",
+    "category": "unique",
+    "levels": [
+      {
+        "level": 1,
+        "name": "Coral-stone town",
+        "minTier": 2,
+        "cost": 900,
+        "years": 2,
+        "effects": [
+          {
+            "kind": "tradeBp",
+            "value": 1500
+          },
+          {
+            "kind": "healthBp",
+            "value": 200
+          }
+        ]
+      }
+    ],
+    "cityOnly": false,
+    "castleOnly": false,
+    "coastal": false,
+    "requiresResource": [],
+    "requiresReligion": null,
+    "requiresCulture": "swahili_southern",
+    "nameByCulture": {},
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "Swahili stone towns and Zimbabwe-type enclosures; building type model knowledge — needs verification; effects invented"
+    }
+  },
+  {
+    "id": "south_asia_temple_tank",
+    "name": "Temple tank",
+    "category": "unique",
+    "levels": [
+      {
+        "level": 1,
+        "name": "Temple tank",
+        "minTier": 2,
+        "cost": 900,
+        "years": 2,
+        "effects": [
+          {
+            "kind": "farmBp",
+            "value": 800
+          },
+          {
+            "kind": "healthBp",
+            "value": 300
+          }
+        ]
+      }
+    ],
+    "cityOnly": false,
+    "castleOnly": false,
+    "coastal": false,
+    "requiresResource": [],
+    "requiresReligion": null,
+    "requiresCulture": "south_asia",
+    "nameByCulture": {},
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "stepped tanks and reservoirs beside temples; building type model knowledge — needs verification; effects invented"
+    }
+  },
+  {
+    "id": "east_asia_granary",
+    "name": "Ever-normal granary",
+    "category": "unique",
+    "levels": [
+      {
+        "level": 1,
+        "name": "Ever-normal granary",
+        "minTier": 2,
+        "cost": 900,
+        "years": 2,
+        "effects": [
+          {
+            "kind": "growthBp",
+            "value": 300
+          },
+          {
+            "kind": "orderBp",
+            "value": 200
+          }
+        ]
+      }
+    ],
+    "cityOnly": false,
+    "castleOnly": false,
+    "coastal": false,
+    "requiresResource": [],
+    "requiresReligion": null,
+    "requiresCulture": "east_asia",
+    "nameByCulture": {},
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "state granaries that bought cheap and sold dear to steady prices; building type model knowledge — needs verification; effects invented"
+    }
+  },
+  {
+    "id": "southeast_asia_baray",
+    "name": "Baray",
+    "category": "unique",
+    "levels": [
+      {
+        "level": 1,
+        "name": "Baray",
+        "minTier": 3,
+        "cost": 1400,
+        "years": 3,
+        "effects": [
+          {
+            "kind": "farmBp",
+            "value": 1500
+          },
+          {
+            "kind": "growthBp",
+            "value": 300
+          }
+        ]
+      }
+    ],
+    "cityOnly": false,
+    "castleOnly": false,
+    "coastal": false,
+    "requiresResource": [],
+    "requiresReligion": null,
+    "requiresCulture": "southeast_asia",
+    "nameByCulture": {},
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "great reservoirs of the Khmer and others; building type model knowledge — needs verification; effects invented"
+    }
+  },
+  {
+    "id": "mesoamerica_ballcourt",
+    "name": "Ballcourt",
+    "category": "unique",
+    "levels": [
+      {
+        "level": 1,
+        "name": "Ballcourt",
+        "minTier": 2,
+        "cost": 800,
+        "years": 1,
+        "effects": [
+          {
+            "kind": "orderBp",
+            "value": 300
+          },
+          {
+            "kind": "growthBp",
+            "value": 100
+          }
+        ]
+      }
+    ],
+    "cityOnly": false,
+    "castleOnly": false,
+    "coastal": false,
+    "requiresResource": [],
+    "requiresReligion": null,
+    "requiresCulture": "mesoamerica",
+    "nameByCulture": {},
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "the ritual ballgame courts of Mesoamerican cities; building type model knowledge — needs verification; effects invented"
+    }
+  },
+  {
+    "id": "andes_terraces",
+    "name": "Highland terraces",
+    "category": "unique",
+    "levels": [
+      {
+        "level": 1,
+        "name": "Highland terraces",
+        "minTier": 1,
+        "cost": 800,
+        "years": 2,
+        "effects": [
+          {
+            "kind": "farmBp",
+            "value": 1200
+          }
+        ]
+      }
+    ],
+    "cityOnly": false,
+    "castleOnly": false,
+    "coastal": false,
+    "requiresResource": [],
+    "requiresReligion": null,
+    "requiresCulture": "andes",
+    "nameByCulture": {},
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "agricultural terraces and raised fields; building type model knowledge — needs verification; effects invented"
+    }
+  },
+  {
+    "id": "oceania_ceremonial_mound",
+    "name": "Ceremonial mound",
+    "category": "unique",
+    "levels": [
+      {
+        "level": 1,
+        "name": "Ceremonial mound",
+        "minTier": 1,
+        "cost": 700,
+        "years": 2,
+        "effects": [
+          {
+            "kind": "orderBp",
+            "value": 300
+          },
+          {
+            "kind": "conversionBp",
+            "value": 100
+          }
+        ]
+      }
+    ],
+    "cityOnly": false,
+    "castleOnly": false,
+    "coastal": false,
+    "requiresResource": [],
+    "requiresReligion": null,
+    "requiresCulture": "americas_oceania",
+    "nameByCulture": {},
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "platform mounds, marae and ceremonial grounds; building type model knowledge — needs verification; effects invented"
+    }
+  },
+  {
+    "id": "landmark_england",
+    "name": "Royal abbey",
+    "category": "unique",
+    "levels": [
+      {
+        "level": 1,
+        "name": "Royal abbey",
+        "minTier": 3,
+        "cost": 3000,
+        "years": 4,
+        "effects": [
+          {
+            "kind": "orderBp",
+            "value": 300
+          },
+          {
+            "kind": "conversionBp",
+            "value": 100
+          }
+        ]
+      }
+    ],
+    "cityOnly": false,
+    "castleOnly": false,
+    "coastal": false,
+    "requiresResource": [],
+    "requiresReligion": null,
+    "requiresCulture": null,
+    "nameByCulture": {},
+    "requiresFaction": "england",
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "Westminster-style royal abbeys [U] dates differ from 1000 for some; building type model knowledge — needs verification; effects invented"
+    }
+  },
+  {
+    "id": "landmark_france",
+    "name": "Royal abbey of Saint-Denis",
+    "category": "unique",
+    "levels": [
+      {
+        "level": 1,
+        "name": "Royal abbey of Saint-Denis",
+        "minTier": 3,
+        "cost": 3000,
+        "years": 4,
+        "effects": [
+          {
+            "kind": "orderBp",
+            "value": 300
+          },
+          {
+            "kind": "techDiffusionBp",
+            "value": 200
+          }
+        ]
+      }
+    ],
+    "cityOnly": false,
+    "castleOnly": false,
+    "coastal": false,
+    "requiresResource": [],
+    "requiresReligion": null,
+    "requiresCulture": null,
+    "nameByCulture": {},
+    "requiresFaction": "france",
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "Saint-Denis, burial church of the kings [U] dates differ from 1000 for some; building type model knowledge — needs verification; effects invented"
+    }
+  },
+  {
+    "id": "landmark_hre",
+    "name": "Imperial cathedral",
+    "category": "unique",
+    "levels": [
+      {
+        "level": 1,
+        "name": "Imperial cathedral",
+        "minTier": 3,
+        "cost": 3000,
+        "years": 4,
+        "effects": [
+          {
+            "kind": "orderBp",
+            "value": 400
+          },
+          {
+            "kind": "conversionBp",
+            "value": 150
+          }
+        ]
+      }
+    ],
+    "cityOnly": false,
+    "castleOnly": false,
+    "coastal": false,
+    "requiresResource": [],
+    "requiresReligion": null,
+    "requiresCulture": null,
+    "nameByCulture": {},
+    "requiresFaction": "hre",
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "Speyer and the imperial cathedrals [U] dates differ from 1000 for some; building type model knowledge — needs verification; effects invented"
+    }
+  },
+  {
+    "id": "landmark_denmark",
+    "name": "Royal ring fortress",
+    "category": "unique",
+    "levels": [
+      {
+        "level": 1,
+        "name": "Royal ring fortress",
+        "minTier": 3,
+        "cost": 3000,
+        "years": 4,
+        "effects": [
+          {
+            "kind": "wallLevel",
+            "value": 1
+          },
+          {
+            "kind": "garrisonSlots",
+            "value": 2
+          }
+        ]
+      }
+    ],
+    "cityOnly": false,
+    "castleOnly": false,
+    "coastal": false,
+    "requiresResource": [],
+    "requiresReligion": null,
+    "requiresCulture": null,
+    "nameByCulture": {},
+    "requiresFaction": "denmark",
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "Trelleborg-type ring fortresses (c. 980) [U] dates differ from 1000 for some; building type model knowledge — needs verification; effects invented"
+    }
+  },
+  {
+    "id": "landmark_venice",
+    "name": "Arsenal",
+    "category": "unique",
+    "levels": [
+      {
+        "level": 1,
+        "name": "Arsenal",
+        "minTier": 3,
+        "cost": 3000,
+        "years": 4,
+        "effects": [
+          {
+            "kind": "portLevel",
+            "value": 1
+          },
+          {
+            "kind": "tradeBp",
+            "value": 1500
+          }
+        ]
+      }
+    ],
+    "cityOnly": false,
+    "castleOnly": false,
+    "coastal": false,
+    "requiresResource": [],
+    "requiresReligion": null,
+    "requiresCulture": null,
+    "nameByCulture": {},
+    "requiresFaction": "venice",
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "the Venetian Arsenal (from 1104) [U] dates differ from 1000 for some; building type model knowledge — needs verification; effects invented"
+    }
+  },
+  {
+    "id": "landmark_byzantium",
+    "name": "Great palace workshops",
+    "category": "unique",
+    "levels": [
+      {
+        "level": 1,
+        "name": "Great palace workshops",
+        "minTier": 3,
+        "cost": 3000,
+        "years": 4,
+        "effects": [
+          {
+            "kind": "tradeBp",
+            "value": 1500
+          },
+          {
+            "kind": "taxBp",
+            "value": 300
+          }
+        ]
+      }
+    ],
+    "cityOnly": false,
+    "castleOnly": false,
+    "coastal": false,
+    "requiresResource": [],
+    "requiresReligion": null,
+    "requiresCulture": null,
+    "nameByCulture": {},
+    "requiresFaction": "byzantium",
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "imperial palace and silk workshops [U] dates differ from 1000 for some; building type model knowledge — needs verification; effects invented"
+    }
+  },
+  {
+    "id": "landmark_bulgaria",
+    "name": "Patriarchal church of Ohrid",
+    "category": "unique",
+    "levels": [
+      {
+        "level": 1,
+        "name": "Patriarchal church of Ohrid",
+        "minTier": 3,
+        "cost": 3000,
+        "years": 4,
+        "effects": [
+          {
+            "kind": "orderBp",
+            "value": 300
+          },
+          {
+            "kind": "conversionBp",
+            "value": 200
+          }
+        ]
+      }
+    ],
+    "cityOnly": false,
+    "castleOnly": false,
+    "coastal": false,
+    "requiresResource": [],
+    "requiresReligion": null,
+    "requiresCulture": null,
+    "nameByCulture": {},
+    "requiresFaction": "bulgaria",
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "Saint Sophia of Ohrid [U] dates differ from 1000 for some; building type model knowledge — needs verification; effects invented"
+    }
+  },
+  {
+    "id": "landmark_rus",
+    "name": "Church of the Tithes",
+    "category": "unique",
+    "levels": [
+      {
+        "level": 1,
+        "name": "Church of the Tithes",
+        "minTier": 3,
+        "cost": 3000,
+        "years": 4,
+        "effects": [
+          {
+            "kind": "orderBp",
+            "value": 300
+          },
+          {
+            "kind": "conversionBp",
+            "value": 200
+          }
+        ]
+      }
+    ],
+    "cityOnly": false,
+    "castleOnly": false,
+    "coastal": false,
+    "requiresResource": [],
+    "requiresReligion": null,
+    "requiresCulture": null,
+    "nameByCulture": {},
+    "requiresFaction": "rus",
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "Kyiv's Church of the Tithes (996) [U] dates differ from 1000 for some; building type model knowledge — needs verification; effects invented"
+    }
+  },
+  {
+    "id": "landmark_hungary",
+    "name": "Coronation basilica",
+    "category": "unique",
+    "levels": [
+      {
+        "level": 1,
+        "name": "Coronation basilica",
+        "minTier": 3,
+        "cost": 3000,
+        "years": 4,
+        "effects": [
+          {
+            "kind": "orderBp",
+            "value": 400
+          },
+          {
+            "kind": "conversionBp",
+            "value": 150
+          }
+        ]
+      }
+    ],
+    "cityOnly": false,
+    "castleOnly": false,
+    "coastal": false,
+    "requiresResource": [],
+    "requiresReligion": null,
+    "requiresCulture": null,
+    "nameByCulture": {},
+    "requiresFaction": "hungary",
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "the basilica of Székesfehérvár [U] dates differ from 1000 for some; building type model knowledge — needs verification; effects invented"
+    }
+  },
+  {
+    "id": "landmark_georgia",
+    "name": "Bagrati cathedral",
+    "category": "unique",
+    "levels": [
+      {
+        "level": 1,
+        "name": "Bagrati cathedral",
+        "minTier": 3,
+        "cost": 3000,
+        "years": 4,
+        "effects": [
+          {
+            "kind": "orderBp",
+            "value": 400
+          },
+          {
+            "kind": "conversionBp",
+            "value": 150
+          }
+        ]
+      }
+    ],
+    "cityOnly": false,
+    "castleOnly": false,
+    "coastal": false,
+    "requiresResource": [],
+    "requiresReligion": null,
+    "requiresCulture": null,
+    "nameByCulture": {},
+    "requiresFaction": "georgia",
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "Bagrati cathedral, Kutaisi (1003) [U] dates differ from 1000 for some; building type model knowledge — needs verification; effects invented"
+    }
+  },
+  {
+    "id": "landmark_leon",
+    "name": "Royal pantheon",
+    "category": "unique",
+    "levels": [
+      {
+        "level": 1,
+        "name": "Royal pantheon",
+        "minTier": 3,
+        "cost": 3000,
+        "years": 4,
+        "effects": [
+          {
+            "kind": "orderBp",
+            "value": 300
+          },
+          {
+            "kind": "conversionBp",
+            "value": 100
+          }
+        ]
+      }
+    ],
+    "cityOnly": false,
+    "castleOnly": false,
+    "coastal": false,
+    "requiresResource": [],
+    "requiresReligion": null,
+    "requiresCulture": null,
+    "nameByCulture": {},
+    "requiresFaction": "leon",
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "the royal pantheon of San Isidoro [U] dates differ from 1000 for some; building type model knowledge — needs verification; effects invented"
+    }
+  },
+  {
+    "id": "landmark_cordoba",
+    "name": "Great mosque extension",
+    "category": "unique",
+    "levels": [
+      {
+        "level": 1,
+        "name": "Great mosque extension",
+        "minTier": 3,
+        "cost": 3000,
+        "years": 4,
+        "effects": [
+          {
+            "kind": "orderBp",
+            "value": 400
+          },
+          {
+            "kind": "conversionBp",
+            "value": 200
+          }
+        ]
+      }
+    ],
+    "cityOnly": false,
+    "castleOnly": false,
+    "coastal": false,
+    "requiresResource": [],
+    "requiresReligion": null,
+    "requiresCulture": null,
+    "nameByCulture": {},
+    "requiresFaction": "cordoba",
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "the Great Mosque of Córdoba [U] dates differ from 1000 for some; building type model knowledge — needs verification; effects invented"
+    }
+  },
+  {
+    "id": "landmark_fatimids",
+    "name": "House of Knowledge",
+    "category": "unique",
+    "levels": [
+      {
+        "level": 1,
+        "name": "House of Knowledge",
+        "minTier": 3,
+        "cost": 3000,
+        "years": 4,
+        "effects": [
+          {
+            "kind": "techDiffusionBp",
+            "value": 400
+          },
+          {
+            "kind": "orderBp",
+            "value": 200
+          }
+        ]
+      }
+    ],
+    "cityOnly": false,
+    "castleOnly": false,
+    "coastal": false,
+    "requiresResource": [],
+    "requiresReligion": null,
+    "requiresCulture": null,
+    "nameByCulture": {},
+    "requiresFaction": "fatimids",
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "Dar al-Ilm, Cairo (1005) [U] dates differ from 1000 for some; building type model knowledge — needs verification; effects invented"
+    }
+  },
+  {
+    "id": "landmark_zirids",
+    "name": "Great mosque of Kairouan",
+    "category": "unique",
+    "levels": [
+      {
+        "level": 1,
+        "name": "Great mosque of Kairouan",
+        "minTier": 3,
+        "cost": 3000,
+        "years": 4,
+        "effects": [
+          {
+            "kind": "orderBp",
+            "value": 400
+          },
+          {
+            "kind": "conversionBp",
+            "value": 150
+          }
+        ]
+      }
+    ],
+    "cityOnly": false,
+    "castleOnly": false,
+    "coastal": false,
+    "requiresResource": [],
+    "requiresReligion": null,
+    "requiresCulture": null,
+    "nameByCulture": {},
+    "requiresFaction": "zirids",
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "the Great Mosque of Kairouan [U] dates differ from 1000 for some; building type model knowledge — needs verification; effects invented"
+    }
+  },
+  {
+    "id": "landmark_buyids",
+    "name": "Bimaristan",
+    "category": "unique",
+    "levels": [
+      {
+        "level": 1,
+        "name": "Bimaristan",
+        "minTier": 3,
+        "cost": 3000,
+        "years": 4,
+        "effects": [
+          {
+            "kind": "healthBp",
+            "value": 500
+          },
+          {
+            "kind": "growthBp",
+            "value": 200
+          }
+        ]
+      }
+    ],
+    "cityOnly": false,
+    "castleOnly": false,
+    "coastal": false,
+    "requiresResource": [],
+    "requiresReligion": null,
+    "requiresCulture": null,
+    "nameByCulture": {},
+    "requiresFaction": "buyids",
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "the Adudi hospital of Baghdad (981) [U] dates differ from 1000 for some; building type model knowledge — needs verification; effects invented"
+    }
+  },
+  {
+    "id": "landmark_ghaznavids",
+    "name": "Victory tower",
+    "category": "unique",
+    "levels": [
+      {
+        "level": 1,
+        "name": "Victory tower",
+        "minTier": 3,
+        "cost": 3000,
+        "years": 4,
+        "effects": [
+          {
+            "kind": "orderBp",
+            "value": 300
+          },
+          {
+            "kind": "taxBp",
+            "value": 300
+          }
+        ]
+      }
+    ],
+    "cityOnly": false,
+    "castleOnly": false,
+    "coastal": false,
+    "requiresResource": [],
+    "requiresReligion": null,
+    "requiresCulture": null,
+    "nameByCulture": {},
+    "requiresFaction": "ghaznavids",
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "the minarets of Ghazni [U] dates differ from 1000 for some; building type model knowledge — needs verification; effects invented"
+    }
+  },
+  {
+    "id": "landmark_karakhanids",
+    "name": "Great minaret",
+    "category": "unique",
+    "levels": [
+      {
+        "level": 1,
+        "name": "Great minaret",
+        "minTier": 3,
+        "cost": 3000,
+        "years": 4,
+        "effects": [
+          {
+            "kind": "orderBp",
+            "value": 300
+          },
+          {
+            "kind": "tradeBp",
+            "value": 800
+          }
+        ]
+      }
+    ],
+    "cityOnly": false,
+    "castleOnly": false,
+    "coastal": false,
+    "requiresResource": [],
+    "requiresReligion": null,
+    "requiresCulture": null,
+    "nameByCulture": {},
+    "requiresFaction": "karakhanids",
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "the Kalyan minaret of Bukhara (1127) [U] dates differ from 1000 for some; building type model knowledge — needs verification; effects invented"
+    }
+  },
+  {
+    "id": "landmark_chola",
+    "name": "Great temple of Thanjavur",
+    "category": "unique",
+    "levels": [
+      {
+        "level": 1,
+        "name": "Great temple of Thanjavur",
+        "minTier": 3,
+        "cost": 3000,
+        "years": 4,
+        "effects": [
+          {
+            "kind": "orderBp",
+            "value": 500
+          },
+          {
+            "kind": "conversionBp",
+            "value": 200
+          }
+        ]
+      }
+    ],
+    "cityOnly": false,
+    "castleOnly": false,
+    "coastal": false,
+    "requiresResource": [],
+    "requiresReligion": null,
+    "requiresCulture": null,
+    "nameByCulture": {},
+    "requiresFaction": "chola",
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "Brihadisvara temple (1010) [U] dates differ from 1000 for some; building type model knowledge — needs verification; effects invented"
+    }
+  },
+  {
+    "id": "landmark_chalukyas",
+    "name": "Temple complex",
+    "category": "unique",
+    "levels": [
+      {
+        "level": 1,
+        "name": "Temple complex",
+        "minTier": 3,
+        "cost": 3000,
+        "years": 4,
+        "effects": [
+          {
+            "kind": "orderBp",
+            "value": 400
+          },
+          {
+            "kind": "taxBp",
+            "value": 300
+          }
+        ]
+      }
+    ],
+    "cityOnly": false,
+    "castleOnly": false,
+    "coastal": false,
+    "requiresResource": [],
+    "requiresReligion": null,
+    "requiresCulture": null,
+    "nameByCulture": {},
+    "requiresFaction": "chalukyas",
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "Chalukyan temple architecture [U] dates differ from 1000 for some; building type model knowledge — needs verification; effects invented"
+    }
+  },
+  {
+    "id": "landmark_pala",
+    "name": "Great monastery",
+    "category": "unique",
+    "levels": [
+      {
+        "level": 1,
+        "name": "Great monastery",
+        "minTier": 3,
+        "cost": 3000,
+        "years": 4,
+        "effects": [
+          {
+            "kind": "techDiffusionBp",
+            "value": 400
+          },
+          {
+            "kind": "conversionBp",
+            "value": 200
+          }
+        ]
+      }
+    ],
+    "cityOnly": false,
+    "castleOnly": false,
+    "coastal": false,
+    "requiresResource": [],
+    "requiresReligion": null,
+    "requiresCulture": null,
+    "nameByCulture": {},
+    "requiresFaction": "pala",
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "Vikramashila and Somapura mahaviharas [U] dates differ from 1000 for some; building type model knowledge — needs verification; effects invented"
+    }
+  },
+  {
+    "id": "landmark_song",
+    "name": "Imperial academy",
+    "category": "unique",
+    "levels": [
+      {
+        "level": 1,
+        "name": "Imperial academy",
+        "minTier": 3,
+        "cost": 3000,
+        "years": 4,
+        "effects": [
+          {
+            "kind": "techDiffusionBp",
+            "value": 400
+          },
+          {
+            "kind": "taxBp",
+            "value": 300
+          }
+        ]
+      }
+    ],
+    "cityOnly": false,
+    "castleOnly": false,
+    "coastal": false,
+    "requiresResource": [],
+    "requiresReligion": null,
+    "requiresCulture": null,
+    "nameByCulture": {},
+    "requiresFaction": "song",
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "the Taixue and academies [U] dates differ from 1000 for some; building type model knowledge — needs verification; effects invented"
+    }
+  },
+  {
+    "id": "landmark_liao",
+    "name": "Wooden pagoda",
+    "category": "unique",
+    "levels": [
+      {
+        "level": 1,
+        "name": "Wooden pagoda",
+        "minTier": 3,
+        "cost": 3000,
+        "years": 4,
+        "effects": [
+          {
+            "kind": "orderBp",
+            "value": 300
+          },
+          {
+            "kind": "conversionBp",
+            "value": 150
+          }
+        ]
+      }
+    ],
+    "cityOnly": false,
+    "castleOnly": false,
+    "coastal": false,
+    "requiresResource": [],
+    "requiresReligion": null,
+    "requiresCulture": null,
+    "nameByCulture": {},
+    "requiresFaction": "liao",
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "the Yingxian wooden pagoda (1056) [U] dates differ from 1000 for some; building type model knowledge — needs verification; effects invented"
+    }
+  },
+  {
+    "id": "landmark_goryeo",
+    "name": "Tripitaka hall",
+    "category": "unique",
+    "levels": [
+      {
+        "level": 1,
+        "name": "Tripitaka hall",
+        "minTier": 3,
+        "cost": 3000,
+        "years": 4,
+        "effects": [
+          {
+            "kind": "orderBp",
+            "value": 300
+          },
+          {
+            "kind": "techDiffusionBp",
+            "value": 300
+          }
+        ]
+      }
+    ],
+    "cityOnly": false,
+    "castleOnly": false,
+    "coastal": false,
+    "requiresResource": [],
+    "requiresReligion": null,
+    "requiresCulture": null,
+    "nameByCulture": {},
+    "requiresFaction": "goryeo",
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "the hall housing the Tripitaka Koreana [U] dates differ from 1000 for some; building type model knowledge — needs verification; effects invented"
+    }
+  },
+  {
+    "id": "landmark_japan",
+    "name": "Phoenix Hall",
+    "category": "unique",
+    "levels": [
+      {
+        "level": 1,
+        "name": "Phoenix Hall",
+        "minTier": 3,
+        "cost": 3000,
+        "years": 4,
+        "effects": [
+          {
+            "kind": "orderBp",
+            "value": 400
+          },
+          {
+            "kind": "growthBp",
+            "value": 100
+          }
+        ]
+      }
+    ],
+    "cityOnly": false,
+    "castleOnly": false,
+    "coastal": false,
+    "requiresResource": [],
+    "requiresReligion": null,
+    "requiresCulture": null,
+    "nameByCulture": {},
+    "requiresFaction": "japan",
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "Byōdō-in (1053) [U] dates differ from 1000 for some; building type model knowledge — needs verification; effects invented"
+    }
+  },
+  {
+    "id": "landmark_daicoviet",
+    "name": "Temple of Literature",
+    "category": "unique",
+    "levels": [
+      {
+        "level": 1,
+        "name": "Temple of Literature",
+        "minTier": 3,
+        "cost": 3000,
+        "years": 4,
+        "effects": [
+          {
+            "kind": "techDiffusionBp",
+            "value": 400
+          },
+          {
+            "kind": "orderBp",
+            "value": 200
+          }
+        ]
+      }
+    ],
+    "cityOnly": false,
+    "castleOnly": false,
+    "coastal": false,
+    "requiresResource": [],
+    "requiresReligion": null,
+    "requiresCulture": null,
+    "nameByCulture": {},
+    "requiresFaction": "daicoviet",
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "Văn Miếu (1070) [U] dates differ from 1000 for some; building type model knowledge — needs verification; effects invented"
+    }
+  },
+  {
+    "id": "landmark_khmer",
+    "name": "Temple mountain",
+    "category": "unique",
+    "levels": [
+      {
+        "level": 1,
+        "name": "Temple mountain",
+        "minTier": 3,
+        "cost": 3000,
+        "years": 4,
+        "effects": [
+          {
+            "kind": "orderBp",
+            "value": 500
+          },
+          {
+            "kind": "conversionBp",
+            "value": 200
+          }
+        ]
+      }
+    ],
+    "cityOnly": false,
+    "castleOnly": false,
+    "coastal": false,
+    "requiresResource": [],
+    "requiresReligion": null,
+    "requiresCulture": null,
+    "nameByCulture": {},
+    "requiresFaction": "khmer",
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "Ta Keo and Baphuon temple mountains [U] dates differ from 1000 for some; building type model knowledge — needs verification; effects invented"
+    }
+  },
+  {
+    "id": "landmark_srivijaya",
+    "name": "Great vihara",
+    "category": "unique",
+    "levels": [
+      {
+        "level": 1,
+        "name": "Great vihara",
+        "minTier": 3,
+        "cost": 3000,
+        "years": 4,
+        "effects": [
+          {
+            "kind": "tradeBp",
+            "value": 1000
+          },
+          {
+            "kind": "conversionBp",
+            "value": 150
+          }
+        ]
+      }
+    ],
+    "cityOnly": false,
+    "castleOnly": false,
+    "coastal": false,
+    "requiresResource": [],
+    "requiresReligion": null,
+    "requiresCulture": null,
+    "nameByCulture": {},
+    "requiresFaction": "srivijaya",
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "Muaro Jambi and Srivijayan foundations [U] dates differ from 1000 for some; building type model knowledge — needs verification; effects invented"
+    }
+  },
+  {
+    "id": "landmark_ghana",
+    "name": "Royal enclosure",
+    "category": "unique",
+    "levels": [
+      {
+        "level": 1,
+        "name": "Royal enclosure",
+        "minTier": 3,
+        "cost": 3000,
+        "years": 4,
+        "effects": [
+          {
+            "kind": "orderBp",
+            "value": 300
+          },
+          {
+            "kind": "taxBp",
+            "value": 400
+          }
+        ]
+      }
+    ],
+    "cityOnly": false,
+    "castleOnly": false,
+    "coastal": false,
+    "requiresResource": [],
+    "requiresReligion": null,
+    "requiresCulture": null,
+    "nameByCulture": {},
+    "requiresFaction": "ghana",
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "the royal town of Ghana described by al-Bakri [U] dates differ from 1000 for some; building type model knowledge — needs verification; effects invented"
+    }
+  },
+  {
+    "id": "landmark_kanem",
+    "name": "Royal palace of red brick",
+    "category": "unique",
+    "levels": [
+      {
+        "level": 1,
+        "name": "Royal palace of red brick",
+        "minTier": 3,
+        "cost": 3000,
+        "years": 4,
+        "effects": [
+          {
+            "kind": "orderBp",
+            "value": 300
+          },
+          {
+            "kind": "garrisonSlots",
+            "value": 2
+          }
+        ]
+      }
+    ],
+    "cityOnly": false,
+    "castleOnly": false,
+    "coastal": false,
+    "requiresResource": [],
+    "requiresReligion": null,
+    "requiresCulture": null,
+    "nameByCulture": {},
+    "requiresFaction": "kanem",
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "brick palaces of Kanem (later) [U] dates differ from 1000 for some; building type model knowledge — needs verification; effects invented"
+    }
+  },
+  {
+    "id": "landmark_makuria",
+    "name": "Throne hall of Dongola",
+    "category": "unique",
+    "levels": [
+      {
+        "level": 1,
+        "name": "Throne hall of Dongola",
+        "minTier": 3,
+        "cost": 3000,
+        "years": 4,
+        "effects": [
+          {
+            "kind": "orderBp",
+            "value": 400
+          },
+          {
+            "kind": "wallLevel",
+            "value": 1
+          }
+        ]
+      }
+    ],
+    "cityOnly": false,
+    "castleOnly": false,
+    "coastal": false,
+    "requiresResource": [],
+    "requiresReligion": null,
+    "requiresCulture": null,
+    "nameByCulture": {},
+    "requiresFaction": "makuria",
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "the throne hall of Old Dongola [U] dates differ from 1000 for some; building type model knowledge — needs verification; effects invented"
+    }
+  },
+  {
+    "id": "landmark_toltec",
+    "name": "Pyramid of the Morning Star",
+    "category": "unique",
+    "levels": [
+      {
+        "level": 1,
+        "name": "Pyramid of the Morning Star",
+        "minTier": 3,
+        "cost": 3000,
+        "years": 4,
+        "effects": [
+          {
+            "kind": "orderBp",
+            "value": 400
+          },
+          {
+            "kind": "conversionBp",
+            "value": 150
+          }
+        ]
+      }
+    ],
+    "cityOnly": false,
+    "castleOnly": false,
+    "coastal": false,
+    "requiresResource": [],
+    "requiresReligion": null,
+    "requiresCulture": null,
+    "nameByCulture": {},
+    "requiresFaction": "toltec",
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "Pyramid B at Tula [U] dates differ from 1000 for some; building type model knowledge — needs verification; effects invented"
+    }
+  },
+  {
+    "id": "landmark_chichen",
+    "name": "Temple of Kukulcan",
+    "category": "unique",
+    "levels": [
+      {
+        "level": 1,
+        "name": "Temple of Kukulcan",
+        "minTier": 3,
+        "cost": 3000,
+        "years": 4,
+        "effects": [
+          {
+            "kind": "orderBp",
+            "value": 400
+          },
+          {
+            "kind": "conversionBp",
+            "value": 150
+          }
+        ]
+      }
+    ],
+    "cityOnly": false,
+    "castleOnly": false,
+    "coastal": false,
+    "requiresResource": [],
+    "requiresReligion": null,
+    "requiresCulture": null,
+    "nameByCulture": {},
+    "requiresFaction": "chichen",
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "El Castillo, Chichen Itza [U] dates differ from 1000 for some; building type model knowledge — needs verification; effects invented"
+    }
+  },
+  {
+    "id": "landmark_tiwanaku",
+    "name": "Akapana platform",
+    "category": "unique",
+    "levels": [
+      {
+        "level": 1,
+        "name": "Akapana platform",
+        "minTier": 3,
+        "cost": 3000,
+        "years": 4,
+        "effects": [
+          {
+            "kind": "orderBp",
+            "value": 400
+          },
+          {
+            "kind": "farmBp",
+            "value": 600
+          }
+        ]
+      }
+    ],
+    "cityOnly": false,
+    "castleOnly": false,
+    "coastal": false,
+    "requiresResource": [],
+    "requiresReligion": null,
+    "requiresCulture": null,
+    "nameByCulture": {},
+    "requiresFaction": "tiwanaku",
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "the Akapana and Kalasasaya [U] dates differ from 1000 for some; building type model knowledge — needs verification; effects invented"
+    }
   }
 ]

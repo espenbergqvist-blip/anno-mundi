@@ -7,7 +7,9 @@ import {
   type Command,
   type GameState,
   type World,
+  dateOfTurn,
 } from '@anno/sim';
+import { shipToBuild } from './fleetAi.ts';
 import type { Budget } from './budget.ts';
 import { BUILD_PRIORITY, ORDER_FIXES } from './priorities.ts';
 
@@ -26,6 +28,8 @@ export interface AiSettings {
   /** A treasury above this many years of income counts as rich: garrisons grow by `richGarrisonBonus`. */
   richTreasuryYears: number;
   richGarrisonBonus: number;
+  /** Ships a realm at war keeps (Phase 6b fleets); 0 = none. */
+  shipsPerRealm?: number;
 }
 
 /** Which priority slot a chain belongs to ('worship' for any place-of-worship chain, 'unique' for unique buildings). */
@@ -95,7 +99,7 @@ export function decideEconomy(
     // Building: one more item per turn while the queue is below its target length.
     if (st.buildQueue.length < settings.buildQueueTarget) {
       const options: BuildCheck[] = [];
-      for (const option of buildOptions(world, st, id, state.meta.pacing)) {
+      for (const option of buildOptions(world, st, id, state.meta.pacing, state.settlements)) {
         if (!budget.spend()) break;
         options.push(option);
       }
@@ -131,10 +135,17 @@ export function decideEconomy(
       const choice = unitsOfCulture(world, faction.culture)
         .filter(
           (u) =>
-            (strongest ? !u.tags.includes('siege') : u.tags.includes('infantry')) &&
+            (strongest
+              ? !u.tags.includes('siege') && !u.tags.includes('naval')
+              : u.tags.includes('infantry')) &&
             u.cost <= militaryMoney &&
             u.upkeep <= margin &&
-            checkRecruit(world, st, u.id).ok,
+            checkRecruit(
+              world,
+              st,
+              u.id,
+              dateOfTurn(state.meta.turn, state.meta.pacing, state.meta.startYear).year,
+            ).ok,
         )
         .sort(
           (a, b) => (strongest ? b.cost - a.cost : a.cost - b.cost) || (a.id < b.id ? -1 : 1),
@@ -146,5 +157,17 @@ export function decideEconomy(
       }
     }
   }
+  // Fleets (Phase 6b): at war, keep a few ships, built one at a time.
+  const yearNow = dateOfTurn(state.meta.turn, state.meta.pacing, state.meta.startYear).year;
+  const ship = settings.shipsPerRealm
+    ? shipToBuild(world, state, factionId, settings.shipsPerRealm, militaryMoney, yearNow)
+    : null;
+  if (ship && budget.spend())
+    commands.push({
+      type: 'RecruitUnit',
+      factionId,
+      settlementId: ship.settlementId,
+      unit: ship.unit,
+    });
   return commands;
 }

@@ -1,0 +1,234 @@
+import { describe, expect, it } from 'vitest';
+import { MAP_COLS, TERRAIN_ID } from '../data/mapFormat.ts';
+import type { GameState } from '../state.ts';
+import { testGame, testWorld } from '../testing/fixtures.ts';
+import { applyCommands, processTurn } from '../turn.ts';
+import { tradeLinks } from '../economy/formulas.ts';
+import { findSeaPath, fleetUpkeep, harbourTile, launchShip } from './fleets.ts';
+
+const T = (c: number, r: number) => r * MAP_COLS + c;
+
+/** The test map with a channel of sea along row 203 from col 96 to col 134. */
+function seaWorld() {
+  const w = testWorld();
+  const terrain = new Uint8Array(w.map!.terrain);
+  for (let c = 96; c <= 134; c++) terrain[T(c, 203)] = TERRAIN_ID.coastal_water;
+  return { ...w, map: { ...w.map!, terrain } };
+}
+const ship = (unit = 'lw_ship', men = 80) => ({ unit, men });
+const withFleets = (s: GameState, fleets: GameState['fleets'], wars: string[] = []): GameState => ({
+  ...s,
+  fleets,
+  wars,
+});
+
+describe('fleets (Phase 6b)', () => {
+  const world = seaWorld();
+
+  it('ships built in a harbour form a fleet there, and later ships join it', () => {
+    const s = testGame(world);
+    const h = harbourTile(world, 'aa');
+    expect(h).not.toBeNull();
+    const one = launchShip(world, s, 'aa', 'lw_ship');
+    const id = Object.keys(one.fleets)[0]!;
+    expect(one.fleets[id]).toMatchObject({ owner: 'alpha', tile: h, ships: [ship()] });
+    const two = launchShip(world, one, 'aa', 'lw_ship');
+    expect(two.fleets[id]!.ships).toHaveLength(2);
+    expect(Object.keys(two.fleets)).toHaveLength(1);
+  });
+
+  it('a fleet sails along a sea route and keeps the rest as its voyage', () => {
+    const s = withFleets(testGame(world), {
+      f: {
+        id: 'f',
+        owner: 'alpha',
+        tile: T(98, 203),
+        ships: [ship()],
+        movement: 500,
+        carrying: null,
+      },
+    });
+    const route = findSeaPath(world, s, 'alpha', T(98, 203), T(130, 203))!;
+    expect(route.tiles.at(-1)).toBe(T(130, 203));
+    const r = applyCommands(world, s, [
+      { type: 'MoveFleet', factionId: 'alpha', fleetId: 'f', path: route.tiles },
+    ]);
+    expect(r.state.fleets['f']!.tile).toBe(T(103, 203));
+    expect(r.state.fleets['f']!.plan?.at(-1)).toBe(T(130, 203));
+    const land = applyCommands(world, s, [
+      { type: 'MoveFleet', factionId: 'alpha', fleetId: 'f', path: [T(98, 202)] },
+    ]);
+    expect(land.events[0]).toMatchObject({ type: 'CommandRejected' });
+  });
+
+  it('an army embarks in port, the fleet carries it, and it lands beside the fleet', () => {
+    let s = withFleets(testGame(world), {
+      f: {
+        id: 'f',
+        owner: 'alpha',
+        tile: T(99, 203),
+        ships: [ship()],
+        movement: 4000,
+        carrying: null,
+      },
+    });
+    s = {
+      ...s,
+      armies: {
+        a: {
+          id: 'a',
+          owner: 'alpha',
+          tile: T(99, 202),
+          units: [{ unit: 'lw_levy', men: 150, exp: 0 }],
+          captain: { command: 1 },
+          general: null,
+          landed: false,
+          movement: 1200,
+        },
+      },
+    };
+    const on = applyCommands(world, s, [
+      { type: 'EmbarkArmy', factionId: 'alpha', armyId: 'a', fleetId: 'f' },
+    ]).state;
+    expect(on.armies['a']).toBeUndefined();
+    expect(on.fleets['f']!.carrying?.id).toBe('a');
+    const off = applyCommands(world, on, [
+      { type: 'DisembarkArmy', factionId: 'alpha', fleetId: 'f', tile: T(100, 204) },
+    ]).state;
+    expect(off.armies['a']).toMatchObject({ tile: T(100, 204), movement: 0, landed: true });
+    expect(off.fleets['f']!.carrying).toBeNull();
+  });
+
+  it('too small a fleet cannot take the army', () => {
+    const s = withFleets(testGame(world), {
+      f: {
+        id: 'f',
+        owner: 'alpha',
+        tile: T(99, 203),
+        ships: [ship()],
+        movement: 4000,
+        carrying: null,
+      },
+    });
+    const big = {
+      ...s,
+      armies: {
+        a: {
+          id: 'a',
+          owner: 'alpha',
+          tile: T(99, 202),
+          units: Array.from({ length: 5 }, () => ({ unit: 'lw_levy', men: 150, exp: 0 })),
+          captain: { command: 1 },
+          general: null,
+          landed: false,
+          movement: 1200,
+        },
+      },
+    };
+    const r = applyCommands(world, big, [
+      { type: 'EmbarkArmy', factionId: 'alpha', armyId: 'a', fleetId: 'f' },
+    ]);
+    expect(r.events[0]).toMatchObject({ type: 'CommandRejected' });
+  });
+
+  it('a hostile fleet off a harbour blockades it and cuts its sea trade', () => {
+    const base = testGame(world);
+    const h = harbourTile(world, 'dd')!;
+    const s = withFleets(
+      base,
+      { f: { id: 'f', owner: 'alpha', tile: h, ships: [ship()], movement: 0, carrying: null } },
+      ['alpha|beta'],
+    );
+    const r = fleetUpkeep(world, s);
+    expect(r.state.settlements['dd']!.blockaded).toBe(true);
+    expect(r.events).toContainEqual({ type: 'PortBlockaded', settlementId: 'dd', owner: 'beta' });
+    const seaLinks = (st: GameState) =>
+      tradeLinks(world, st.settlements, 'dd').filter((l) => l.kind === 'sea').length;
+    const open = {
+      ...base,
+      settlements: {
+        ...base.settlements,
+        aa: {
+          ...base.settlements['aa']!,
+          buildings: { ...base.settlements['aa']!.buildings, ports: 1 },
+        },
+        dd: {
+          ...base.settlements['dd']!,
+          buildings: { ...base.settlements['dd']!.buildings, ports: 1 },
+        },
+      },
+    };
+    const shut = {
+      ...open,
+      settlements: { ...open.settlements, dd: { ...open.settlements['dd']!, blockaded: true } },
+    };
+    expect(seaLinks(shut)).toBeLessThanOrEqual(seaLinks(open));
+    expect(seaLinks(shut)).toBe(0);
+  });
+
+  it('a sea battle sinks ships, and a destroyed fleet loses the army aboard', () => {
+    const army = {
+      id: 'a',
+      owner: 'beta',
+      tile: 0,
+      units: [{ unit: 'aa_levy', men: 150, exp: 0 }],
+      captain: { command: 1 },
+      general: null,
+      landed: false,
+      movement: 0,
+    };
+    const s = withFleets(
+      testGame(world),
+      {
+        big: {
+          id: 'big',
+          owner: 'alpha',
+          tile: T(110, 203),
+          ships: Array.from({ length: 6 }, () => ship()),
+          movement: 4000,
+          carrying: null,
+        },
+        small: {
+          id: 'small',
+          owner: 'beta',
+          tile: T(111, 203),
+          ships: [ship('aa_ship', 30)],
+          movement: 4000,
+          carrying: army,
+        },
+      },
+      ['alpha|beta'],
+    );
+    const r = applyCommands(world, s, [
+      { type: 'AttackFleet', factionId: 'alpha', fleetId: 'big', targetFleetId: 'small' },
+    ]);
+    expect(r.events.find((e) => e.type === 'SeaBattle')).toMatchObject({ winner: 'alpha' });
+    expect(r.state.fleets['small']).toBeUndefined();
+    expect(r.events).toContainEqual({
+      type: 'FleetDestroyed',
+      fleetId: 'small',
+      owner: 'beta',
+      armyLost: 'a',
+    });
+  });
+
+  it('a recruited ship puts to sea at the end of the turn', () => {
+    const s0 = testGame(world);
+    const s = {
+      ...s0,
+      settlements: {
+        ...s0.settlements,
+        aa: {
+          ...s0.settlements['aa']!,
+          buildings: { ...s0.settlements['aa']!.buildings, ports: 1 },
+          recruitQueue: [{ unit: 'lw_ship', turnsLeft: 1, cost: 500 }],
+        },
+      },
+    };
+    const r = processTurn(world, s, [{ type: 'EndTurn', playerId: 'p1' }], s.rng);
+    const fleets = Object.values(r.state.fleets);
+    expect(fleets).toHaveLength(1);
+    expect(fleets[0]).toMatchObject({ owner: 'alpha', ships: [ship()] });
+    expect(r.state.settlements['aa']!.garrison.some((g) => g.unit === 'lw_ship')).toBe(false);
+  });
+});

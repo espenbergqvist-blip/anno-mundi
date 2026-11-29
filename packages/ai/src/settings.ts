@@ -24,6 +24,7 @@ export function aiSettingsFrom(balance: Balance): AiSettings {
     peaceGarrisonExtra: num('ai.peaceGarrisonExtra'),
     richTreasuryYears: num('ai.richTreasuryYears'),
     richGarrisonBonus: num('ai.richGarrisonBonus'),
+    shipsPerRealm: num('ai.shipsPerRealm'),
   };
 }
 

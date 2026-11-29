@@ -12,6 +12,7 @@ import { decideEconomy, type AiSettings } from './economyAi.ts';
 import { decideMilitary, type MilitarySettings } from './militaryAi.ts';
 import { decideAgents, decideCourt, type CourtSettings } from './courtAi.ts';
 import { decideDiplomacy, type DiplomacySettings } from './diplomacyAi.ts';
+import { decideFleets } from './fleetAi.ts';
 
 export interface PlayTurnResult {
   state: GameState;
@@ -67,6 +68,9 @@ export function playTurn(
       const mcmds = decideMilitary(world, s, f, military, { targets: budget, resolves });
       s = applyCommands(world, s, mcmds).state;
       log.push(...mcmds);
+      const fcmds = decideFleets(world, s, f, military, budget);
+      s = applyCommands(world, s, fcmds).state;
+      log.push(...fcmds);
       work = budget.spent + resolves.spent;
     }
     if (court && world.map) {

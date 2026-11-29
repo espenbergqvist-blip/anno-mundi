@@ -325,6 +325,91 @@ export function crossReferenceProblems(data: GameData): string[] {
     if (a.holder && !factionIds.has(a.holder))
       problems.push(`authority ${a.id}: unknown holder "${a.holder}"`);
   }
+  // Realm events (Phase 6b): every reference exists; each playable faction has at least 2.
+  const unitIds = new Set(data.units.map((u) => u.id));
+  dupes(
+    data.stories.map((e) => e.id),
+    'event',
+  );
+  for (const e of data.stories) {
+    const where = `event ${e.id}`;
+    if (e.faction && !factionIds.has(e.faction))
+      problems.push(`${where}: unknown faction "${e.faction}"`);
+    for (const c of e.cultures ?? [])
+      if (!cultureIds.has(c)) problems.push(`${where}: unknown culture "${c}"`);
+    const place = (p: string) => p === 'capital' || byId.has(p);
+    for (const c of e.conditions) {
+      if ('settlement' in c && !place(c.settlement))
+        problems.push(`${where}: unknown settlement "${c.settlement}"`);
+      if ('faction' in c && !factionIds.has(c.faction))
+        problems.push(`${where}: unknown faction "${c.faction}"`);
+      if ('chain' in c && !chains.has(c.chain))
+        problems.push(`${where}: unknown building "${c.chain}"`);
+    }
+    for (const ch of e.choices)
+      for (const fx of ch.effects) {
+        if ('settlement' in fx && !place(fx.settlement))
+          problems.push(`${where}: unknown settlement "${fx.settlement}"`);
+        if (fx.kind === 'trait' && !traitIds.has(fx.trait))
+          problems.push(`${where}: unknown trait "${fx.trait}"`);
+        if (fx.kind === 'units' && !unitIds.has(fx.unit))
+          problems.push(`${where}: unknown unit "${fx.unit}"`);
+        if (fx.kind === 'buildingLevel' && !chains.has(fx.chain))
+          problems.push(`${where}: unknown building "${fx.chain}"`);
+        if (fx.kind === 'faith' && !religionIds.has(fx.religion))
+          problems.push(`${where}: unknown religion "${fx.religion}"`);
+        if (fx.kind === 'grievance' && !factionIds.has(fx.faction))
+          problems.push(`${where}: unknown faction "${fx.faction}"`);
+      }
+  }
+  // Culture and realm traits (Phase 6b, owner decision): references exist; 3+ per culture and per playable realm.
+  for (const t of data.traits) {
+    for (const c of t.cultures ?? [])
+      if (!cultureIds.has(c)) problems.push(`trait ${t.id}: unknown culture "${c}"`);
+    for (const f of t.factions ?? [])
+      if (!factionIds.has(f)) problems.push(`trait ${t.id}: unknown faction "${f}"`);
+  }
+  for (const c of data.cultures) {
+    const n = data.traits.filter((t) => t.cultures?.includes(c.id)).length;
+    if (n < 3) problems.push(`culture ${c.id}: ${n} culture trait(s); needs at least 3`);
+  }
+  for (const f of data.factions.filter((x) => x.tier === 'playable')) {
+    const n = data.traits.filter((t) => t.factions?.includes(f.id)).length;
+    if (n < 3) problems.push(`faction ${f.id}: ${n} realm trait(s); equal depth needs at least 3`);
+  }
+  // Rosters and buildings (Phase 6b): 10+ recruitable units and a unique building per culture;
+  // a landmark per playable realm; landmark owners exist.
+  for (const b of data.buildings)
+    if (b.requiresFaction && !factionIds.has(b.requiresFaction))
+      problems.push(`building ${b.id}: unknown faction "${b.requiresFaction}"`);
+  for (const c of data.cultures) {
+    const n = data.units.filter((u) => u.culture === c.id && !u.tags.includes('bodyguard')).length;
+    if (n < 10) problems.push(`culture ${c.id}: ${n} recruitable units; needs at least 10`);
+    if (!c.uniqueBuilding) problems.push(`culture ${c.id}: no unique building`);
+  }
+  for (const f of data.factions.filter((x) => x.tier === 'playable'))
+    if (!data.buildings.some((b) => b.requiresFaction === f.id))
+      problems.push(`faction ${f.id}: no realm landmark`);
+  // Fleets of 1000: the faction holds the port, the port has a harbour, the ships are its culture's.
+  for (const f of data.startingFleets) {
+    const where = `starting fleet ${f.faction}/${f.port}`;
+    const port = byId.get(f.port);
+    if (!factionIds.has(f.faction)) problems.push(`${where}: unknown faction`);
+    if (!port) problems.push(`${where}: unknown port`);
+    else if (port.owner1000 !== f.faction)
+      problems.push(`${where}: the port is not the faction's in 1000`);
+    const culture = data.factions.find((x) => x.id === f.faction)?.culture;
+    for (const sh of f.ships) {
+      const u = data.units.find((x) => x.id === sh);
+      if (!u || !u.tags.includes('naval')) problems.push(`${where}: "${sh}" is not a ship`);
+      else if (u.culture !== culture) problems.push(`${where}: "${sh}" belongs to another culture`);
+    }
+  }
+  // Equal depth (brief §7.1): every playable faction has at least 2 events of its own.
+  for (const f of data.factions.filter((x) => x.tier === 'playable')) {
+    const n = data.stories.filter((e) => e.faction === f.id).length;
+    if (n < 2) problems.push(`faction ${f.id}: ${n} realm event(s); equal depth needs at least 2`);
+  }
   const nameCultures = new Set(data.names.map((n) => n.culture));
   for (const sc of data.scenarios) {
     const owners = new Set(

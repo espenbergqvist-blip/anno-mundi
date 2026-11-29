@@ -64,6 +64,18 @@ export function effectiveLifespan(world: World, c: CharacterState): number {
   return Math.max(1, c.lifespan + effectSum(world, c, 'lifespan'));
 }
 
+/** May this character gain the trait? Culture and realm traits are limited to their own (Phase 6b). */
+export function traitAllowed(
+  world: World,
+  t: { cultures?: readonly string[] | undefined; factions?: readonly string[] | undefined },
+  c: CharacterState,
+): boolean {
+  if (t.factions && !t.factions.includes(c.faction)) return false;
+  const culture = world.factions[c.faction]?.culture ?? '';
+  if (t.cultures && !t.cultures.includes(culture)) return false;
+  return true;
+}
+
 /** Gains (+1) or loses (−1) a level of a trait. Gaining a trait first wears down an opposing one. */
 export function changeTrait(
   world: World,
@@ -112,8 +124,10 @@ export function runTriggers(
   const events: TraitEvent[] = [];
   const own = (): Record<string, number> => ({ ...vars, ...effectiveAttrs(world, ch) });
   for (const id of sortedIds(world.traits)) {
+    const allowed = traitAllowed(world, world.traits[id]!, ch);
     for (const trig of world.traits[id]!.compiled) {
       if (trig.when !== when) continue;
+      if (trig.gain > 0 && !allowed) continue;
       if (!evalCondition(trig.cond, own())) continue;
       const [hit, r] = rollBp(rng, trig.chanceBp);
       rng = r;

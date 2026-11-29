@@ -102,7 +102,8 @@
     },
     "startingBuildings": [
       ["core_government", 4],
-      ["farms", 2]
+      ["farms", 2],
+      ["ports", 2]
     ],
     "resources": ["spices"],
     "isPort": true,

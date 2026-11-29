@@ -152,6 +152,9 @@ export function DiplomacyWindow({
             ` · ${t('diplomacy.standing', { name: view.authority.name, n: view.authority.standing })}`}
           {view.overlord && ` · ${t('diplomacy.myOverlord', { name: view.overlord })}`}
         </p>
+        <p className={styles.note} data-testid="reach-note">
+          {t('diplomacy.reach')}
+        </p>
         {offers.length > 0 && (
           <section className={styles.offerBox} data-testid="offers">
             <h3 className={styles.sectionTitle}>{t('diplomacy.offers')}</h3>

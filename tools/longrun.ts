@@ -12,7 +12,7 @@ import {
   militarySettingsFrom,
   playTurn,
 } from '@anno/ai';
-import { hashState, newGame, sortedIds, type GameState } from '@anno/sim';
+import { hashState, isSea, newGame, sortedIds, type GameState } from '@anno/sim';
 import { loadWorld } from './lib/world.ts';
 
 const arg = (name: string, fallback: number | string) => {
@@ -47,6 +47,15 @@ interface SeedResult {
   successions: number;
   dynastiesEnded: string[];
   realmsConquered: string[];
+  stories: number;
+  seaBattles: number;
+  blockades: number;
+  fleetsAtEnd: number;
+  /** Brief §10 Phase 6b: average AI work per realm per turn, as % of the calibrated budget (the highest realm). */
+  maxAvgBudgetPct: number;
+  maxAvgBudgetRealm: string;
+  /** Process memory (resident set) at the end of the run, MB (brief §10 Phase 6b: under 1.5 GB). */
+  memoryMb: number;
   agentsRecruited: number;
   agentActions: number;
   agentSuccesses: number;
@@ -75,6 +84,16 @@ function invariants(s: GameState): string[] {
   }
   for (const f of sortedIds(s.factions))
     if (!Number.isSafeInteger(s.factions[f]!.treasury)) out.push(`${f}: treasury not an integer`);
+  // Fleets (Phase 6b): always on the sea, owned by a living realm, with ships aboard.
+  const seen = new Set<number>();
+  for (const id of sortedIds(s.fleets)) {
+    const fl = s.fleets[id]!;
+    if (world.map && !isSea(world, fl.tile)) out.push(`${id}: fleet on land`);
+    if (!s.factions[fl.owner]) out.push(`${id}: owner ${fl.owner} has no faction state`);
+    if (!fl.ships.length) out.push(`${id}: fleet with no ships`);
+    if (seen.has(fl.tile)) out.push(`${id}: two fleets on one tile`);
+    seen.add(fl.tile);
+  }
   return out;
 }
 
@@ -103,6 +122,13 @@ for (let seed = seedStart; seed < seedStart + seeds; seed++) {
     successions: 0,
     dynastiesEnded: [],
     realmsConquered: [],
+    stories: 0,
+    seaBattles: 0,
+    blockades: 0,
+    fleetsAtEnd: 0,
+    maxAvgBudgetPct: 0,
+    maxAvgBudgetRealm: '',
+    memoryMb: 0,
     agentsRecruited: 0,
     agentActions: 0,
     agentSuccesses: 0,
@@ -117,6 +143,9 @@ for (let seed = seedStart; seed < seedStart + seeds; seed++) {
     treasuries: {},
     invariantFailures: [],
   };
+  const workSum: Record<string, number> = {};
+  const workTurns: Record<string, number> = {};
+  const calibrated = settings.targetsCap + military.aiResolves * 8;
   for (let t = 0; t < turns; t++) {
     const t0 = performance.now();
     const res = playTurn(
@@ -130,6 +159,10 @@ for (let seed = seedStart; seed < seedStart + seeds; seed++) {
       diplomacy,
     );
     r.worstTurnMs = Math.max(r.worstTurnMs, performance.now() - t0);
+    for (const f of sortedIds(res.aiWork)) {
+      workSum[f] = (workSum[f] ?? 0) + res.aiWork[f]!;
+      workTurns[f] = (workTurns[f] ?? 0) + 1;
+    }
     for (const e of res.events) {
       if (e.type === 'Revolt') r.revolts++;
       else if (e.type === 'Riot') r.riots++;
@@ -138,6 +171,9 @@ for (let seed = seedStart; seed < seedStart + seeds; seed++) {
       else if (e.type === 'TierUp') r.tierUps++;
       else if (e.type === 'Battle') r.battles++;
       else if (e.type === 'Succession') r.successions++;
+      else if (e.type === 'StoryResolved') r.stories++;
+      else if (e.type === 'SeaBattle') r.seaBattles++;
+      else if (e.type === 'PortBlockaded') r.blockades++;
       else if (e.type === 'FactionDestroyed')
         (e.reason === 'landless' ? r.realmsConquered : r.dynastiesEnded).push(e.faction);
       else if (e.type === 'AgentRecruited') r.agentsRecruited++;
@@ -161,11 +197,20 @@ for (let seed = seedStart; seed < seedStart + seeds; seed++) {
       (r.settlementsHeld[s.settlements[id]!.owner] ?? 0) + 1;
   for (const f of sortedIds(s.factions)) r.treasuries[f] = s.factions[f]!.treasury;
   r.alliances = Object.values(s.relations).filter((x) => x.stance === 'alliance').length;
+  r.fleetsAtEnd = Object.keys(s.fleets).length;
+  r.memoryMb = Math.round(process.memoryUsage().rss / 1048576);
+  for (const f of sortedIds(workSum)) {
+    const pct = Math.round((workSum[f]! * 100) / (workTurns[f]! * calibrated));
+    if (pct > r.maxAvgBudgetPct) {
+      r.maxAvgBudgetPct = pct;
+      r.maxAvgBudgetRealm = f;
+    }
+  }
   r.livingCharacters = Object.values(s.characters).filter((c) => c.deathYear === null).length;
   r.worstTurnMs = Math.round(r.worstTurnMs);
   results.push(r);
   console.log(
-    `seed ${seed}: ${turns} turns, worst turn ${r.worstTurnMs} ms, wars ${r.wars}, battles ${r.battles}, captures ${r.captures} (first turn ${r.firstCaptureTurn ?? '—'}), riots ${r.riots}, revolts ${r.revolts}, invariant failures ${r.invariantFailures.length}; successions ${r.successions}, dynasties ended ${r.dynastiesEnded.join(' ') || 'none'}, realms conquered ${r.realmsConquered.join(' ') || 'none'}, living characters ${r.livingCharacters}, agents recruited ${r.agentsRecruited}, agent actions ${r.agentActions} (${r.agentSuccesses} succeeded), deals ${r.deals}, sanctioned wars ${r.sanctionedWars}, alliances at end ${r.alliances}`,
+    `seed ${seed}: ${turns} turns, worst turn ${r.worstTurnMs} ms, wars ${r.wars}, battles ${r.battles}, captures ${r.captures} (first turn ${r.firstCaptureTurn ?? '—'}), riots ${r.riots}, revolts ${r.revolts}, invariant failures ${r.invariantFailures.length}; successions ${r.successions}, dynasties ended ${r.dynastiesEnded.join(' ') || 'none'}, realms conquered ${r.realmsConquered.join(' ') || 'none'}, living characters ${r.livingCharacters}, agents recruited ${r.agentsRecruited}, agent actions ${r.agentActions} (${r.agentSuccesses} succeeded), deals ${r.deals}, sanctioned wars ${r.sanctionedWars}, realm events ${r.stories}, sea battles ${r.seaBattles}, blockades ${r.blockades}, fleets at end ${r.fleetsAtEnd}, AI budget (highest realm average) ${r.maxAvgBudgetPct}% (${r.maxAvgBudgetRealm}), memory ${r.memoryMb} MB, alliances at end ${r.alliances}`,
   );
 }
 

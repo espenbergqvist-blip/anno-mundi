@@ -253,6 +253,78 @@
     }
   },
   {
+    "id": "ng_galloglass",
+    "name": "Galloglass",
+    "culture": "norse_gaelic",
+    "men": 120,
+    "attack": 12,
+    "defence": 11,
+    "armour": 10,
+    "morale": 13,
+    "missile": 0,
+    "charge": 7,
+    "upkeep": 220,
+    "cost": 850,
+    "turns": 2,
+    "tags": ["infantry", "heavy", "elite"],
+    "recruitFrom": ["barracks", 3],
+    "fromYear": 1290,
+    "description": "Armoured Hebridean warriors with long axes, hired by Gaelic lords from the 13th century.",
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "Roster completion (Phase 6b). Unit type and role: model knowledge — needs verification. Stats, cost and upkeep are invented for game balance."
+    }
+  },
+  {
+    "id": "ng_longship",
+    "name": "Longship",
+    "culture": "norse_gaelic",
+    "men": 80,
+    "attack": 9,
+    "defence": 8,
+    "armour": 6,
+    "morale": 9,
+    "missile": 6,
+    "charge": 6,
+    "upkeep": 180,
+    "cost": 900,
+    "turns": 2,
+    "tags": ["naval"],
+    "recruitFrom": ["ports", 1],
+    "capacity": 2,
+    "description": "Fast oared warship with a shallow draught that can be beached anywhere.",
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "Ship type (Phase 6b fleets): model knowledge — needs verification. Stats, capacity and costs are invented for game balance."
+    }
+  },
+  {
+    "id": "ng_knarr",
+    "name": "Knarr",
+    "culture": "norse_gaelic",
+    "men": 60,
+    "attack": 3,
+    "defence": 5,
+    "armour": 3,
+    "morale": 6,
+    "missile": 0,
+    "charge": 1,
+    "upkeep": 110,
+    "cost": 600,
+    "turns": 1,
+    "tags": ["naval"],
+    "recruitFrom": ["ports", 1],
+    "capacity": 4,
+    "description": "Deep-hulled cargo ship that carries settlers and goods across open water.",
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "Ship type (Phase 6b fleets): model knowledge — needs verification. Stats, capacity and costs are invented for game balance."
+    }
+  },
+  {
     "id": "ng_household_guard",
     "name": "Household Guard",
     "culture": "norse_gaelic",

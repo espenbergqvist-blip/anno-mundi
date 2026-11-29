@@ -1,0 +1,3626 @@
+[
+  {
+    "id": "en_witan_counsel",
+    "category": "governance",
+    "levels": [
+      {
+        "level": 1,
+        "label": "Heeds the Witan",
+        "effects": {
+          "administration": 1
+        }
+      },
+      {
+        "level": 2,
+        "label": "Wise in Council",
+        "effects": {
+          "administration": 1,
+          "influence": 1
+        }
+      }
+    ],
+    "opposes": [],
+    "triggers": [
+      {
+        "when": "yearly",
+        "if": "ruler == 1 && administration >= 5",
+        "chanceBp": 600,
+        "gain": 1
+      }
+    ],
+    "factions": ["england"],
+    "description": "locale:trait.en_witan_counsel.desc",
+    "provenance": {
+      "status": "invented",
+      "sourceIds": [],
+      "note": "original trait written for this game (Phase 6b); flavour drawn from model knowledge of the culture — needs verification"
+    }
+  },
+  {
+    "id": "en_shire_reeve",
+    "category": "governance",
+    "levels": [
+      {
+        "level": 1,
+        "label": "Good Reeve",
+        "effects": {
+          "administration": 1
+        }
+      },
+      {
+        "level": 2,
+        "label": "Keeper of the Shires",
+        "effects": {
+          "governorOrderBp": 200,
+          "administration": 1
+        }
+      }
+    ],
+    "opposes": [],
+    "triggers": [
+      {
+        "when": "governor",
+        "if": "governor.order >= 7000",
+        "chanceBp": 800,
+        "gain": 1
+      }
+    ],
+    "factions": ["england"],
+    "description": "locale:trait.en_shire_reeve.desc",
+    "provenance": {
+      "status": "invented",
+      "sourceIds": [],
+      "note": "original trait written for this game (Phase 6b); flavour drawn from model knowledge of the culture — needs verification"
+    }
+  },
+  {
+    "id": "en_fyrd_leader",
+    "category": "military",
+    "levels": [
+      {
+        "level": 1,
+        "label": "Leader of the Fyrd",
+        "effects": {
+          "command": 1
+        }
+      },
+      {
+        "level": 2,
+        "label": "Defender of the Shires",
+        "effects": {
+          "command": 1,
+          "morale": 1
+        }
+      }
+    ],
+    "opposes": [],
+    "triggers": [
+      {
+        "when": "battle",
+        "if": "battle.won == 1 && battle.attacker == 0",
+        "chanceBp": 1500,
+        "gain": 1
+      }
+    ],
+    "factions": ["england"],
+    "description": "locale:trait.en_fyrd_leader.desc",
+    "provenance": {
+      "status": "invented",
+      "sourceIds": [],
+      "note": "original trait written for this game (Phase 6b); flavour drawn from model knowledge of the culture — needs verification"
+    }
+  },
+  {
+    "id": "fr_anointed",
+    "category": "faith",
+    "levels": [
+      {
+        "level": 1,
+        "label": "Anointed at Reims",
+        "effects": {
+          "piety": 1
+        }
+      },
+      {
+        "level": 2,
+        "label": "Most Christian King",
+        "effects": {
+          "piety": 1,
+          "influence": 1
+        }
+      }
+    ],
+    "opposes": [],
+    "triggers": [
+      {
+        "when": "yearly",
+        "if": "ruler == 1 && piety >= 4",
+        "chanceBp": 600,
+        "gain": 1
+      }
+    ],
+    "factions": ["france"],
+    "description": "locale:trait.fr_anointed.desc",
+    "provenance": {
+      "status": "invented",
+      "sourceIds": [],
+      "note": "original trait written for this game (Phase 6b); flavour drawn from model knowledge of the culture — needs verification"
+    }
+  },
+  {
+    "id": "fr_domain_keeper",
+    "category": "governance",
+    "levels": [
+      {
+        "level": 1,
+        "label": "Keeper of the Domain",
+        "effects": {
+          "administration": 1
+        }
+      },
+      {
+        "level": 2,
+        "label": "Master of the Royal Domain",
+        "effects": {
+          "administration": 1,
+          "governorIncomeBp": 300
+        }
+      }
+    ],
+    "opposes": [],
+    "triggers": [
+      {
+        "when": "governor",
+        "if": "governor.built >= 1",
+        "chanceBp": 800,
+        "gain": 1
+      }
+    ],
+    "factions": ["france"],
+    "description": "locale:trait.fr_domain_keeper.desc",
+    "provenance": {
+      "status": "invented",
+      "sourceIds": [],
+      "note": "original trait written for this game (Phase 6b); flavour drawn from model knowledge of the culture — needs verification"
+    }
+  },
+  {
+    "id": "fr_vassal_tamer",
+    "category": "personal",
+    "levels": [
+      {
+        "level": 1,
+        "label": "Handler of Vassals",
+        "effects": {
+          "influence": 1
+        }
+      },
+      {
+        "level": 2,
+        "label": "Tamer of Barons",
+        "effects": {
+          "influence": 2
+        }
+      }
+    ],
+    "opposes": [],
+    "triggers": [
+      {
+        "when": "yearly",
+        "if": "ruler == 1 && influence >= 5",
+        "chanceBp": 400,
+        "gain": 1
+      }
+    ],
+    "factions": ["france"],
+    "description": "locale:trait.fr_vassal_tamer.desc",
+    "provenance": {
+      "status": "invented",
+      "sourceIds": [],
+      "note": "original trait written for this game (Phase 6b); flavour drawn from model knowledge of the culture — needs verification"
+    }
+  },
+  {
+    "id": "hre_imperial_dignity",
+    "category": "personal",
+    "levels": [
+      {
+        "level": 1,
+        "label": "Bearer of the Imperial Dignity",
+        "effects": {
+          "influence": 1
+        }
+      },
+      {
+        "level": 2,
+        "label": "Heir of Charlemagne",
+        "effects": {
+          "influence": 1,
+          "renown": 1
+        }
+      }
+    ],
+    "opposes": [],
+    "triggers": [
+      {
+        "when": "yearly",
+        "if": "ruler == 1 && influence >= 4",
+        "chanceBp": 400,
+        "gain": 1
+      }
+    ],
+    "factions": ["hre"],
+    "description": "locale:trait.hre_imperial_dignity.desc",
+    "provenance": {
+      "status": "invented",
+      "sourceIds": [],
+      "note": "original trait written for this game (Phase 6b); flavour drawn from model knowledge of the culture — needs verification"
+    }
+  },
+  {
+    "id": "hre_church_protector",
+    "category": "faith",
+    "levels": [
+      {
+        "level": 1,
+        "label": "Protector of the Church",
+        "effects": {
+          "piety": 1
+        }
+      },
+      {
+        "level": 2,
+        "label": "Advocate of Rome",
+        "effects": {
+          "piety": 2
+        }
+      }
+    ],
+    "opposes": [],
+    "triggers": [
+      {
+        "when": "yearly",
+        "if": "piety >= 6",
+        "chanceBp": 500,
+        "gain": 1
+      }
+    ],
+    "factions": ["hre"],
+    "description": "locale:trait.hre_church_protector.desc",
+    "provenance": {
+      "status": "invented",
+      "sourceIds": [],
+      "note": "original trait written for this game (Phase 6b); flavour drawn from model knowledge of the culture — needs verification"
+    }
+  },
+  {
+    "id": "hre_itinerant",
+    "category": "governance",
+    "levels": [
+      {
+        "level": 1,
+        "label": "Itinerant Ruler",
+        "effects": {
+          "administration": 1
+        }
+      },
+      {
+        "level": 2,
+        "label": "Ever on the Road",
+        "effects": {
+          "administration": 1,
+          "governorOrderBp": 100
+        }
+      }
+    ],
+    "opposes": [],
+    "triggers": [
+      {
+        "when": "yearly",
+        "if": "ruler == 1 && age >= 25",
+        "chanceBp": 400,
+        "gain": 1
+      }
+    ],
+    "factions": ["hre"],
+    "description": "locale:trait.hre_itinerant.desc",
+    "provenance": {
+      "status": "invented",
+      "sourceIds": [],
+      "note": "original trait written for this game (Phase 6b); flavour drawn from model knowledge of the culture — needs verification"
+    }
+  },
+  {
+    "id": "dk_sea_king",
+    "category": "military",
+    "levels": [
+      {
+        "level": 1,
+        "label": "Sea-Lord",
+        "effects": {
+          "command": 1
+        }
+      },
+      {
+        "level": 2,
+        "label": "King of the North Sea",
+        "effects": {
+          "command": 2
+        }
+      }
+    ],
+    "opposes": [],
+    "triggers": [
+      {
+        "when": "battle",
+        "if": "battle.sea == 1 && battle.won == 1",
+        "chanceBp": 2500,
+        "gain": 1
+      }
+    ],
+    "factions": ["denmark"],
+    "description": "locale:trait.dk_sea_king.desc",
+    "provenance": {
+      "status": "invented",
+      "sourceIds": [],
+      "note": "original trait written for this game (Phase 6b); flavour drawn from model knowledge of the culture — needs verification"
+    }
+  },
+  {
+    "id": "dk_danevirke",
+    "category": "governance",
+    "levels": [
+      {
+        "level": 1,
+        "label": "Keeper of the Danevirke",
+        "effects": {
+          "administration": 1
+        }
+      },
+      {
+        "level": 2,
+        "label": "Warden of the Border",
+        "effects": {
+          "governorOrderBp": 200
+        }
+      }
+    ],
+    "opposes": [],
+    "triggers": [
+      {
+        "when": "governor",
+        "if": "governor.order >= 6000",
+        "chanceBp": 800,
+        "gain": 1
+      }
+    ],
+    "factions": ["denmark"],
+    "description": "locale:trait.dk_danevirke.desc",
+    "provenance": {
+      "status": "invented",
+      "sourceIds": [],
+      "note": "original trait written for this game (Phase 6b); flavour drawn from model knowledge of the culture — needs verification"
+    }
+  },
+  {
+    "id": "dk_baptised_king",
+    "category": "faith",
+    "levels": [
+      {
+        "level": 1,
+        "label": "Baptised King",
+        "effects": {
+          "piety": 1
+        }
+      },
+      {
+        "level": 2,
+        "label": "Builder of Churches in the North",
+        "effects": {
+          "piety": 1,
+          "influence": 1
+        }
+      }
+    ],
+    "opposes": [],
+    "triggers": [
+      {
+        "when": "yearly",
+        "if": "piety >= 4",
+        "chanceBp": 400,
+        "gain": 1
+      }
+    ],
+    "factions": ["denmark"],
+    "description": "locale:trait.dk_baptised_king.desc",
+    "provenance": {
+      "status": "invented",
+      "sourceIds": [],
+      "note": "original trait written for this game (Phase 6b); flavour drawn from model knowledge of the culture — needs verification"
+    }
+  },
+  {
+    "id": "ve_doge",
+    "category": "governance",
+    "levels": [
+      {
+        "level": 1,
+        "label": "Elected Doge",
+        "effects": {
+          "administration": 1
+        }
+      },
+      {
+        "level": 2,
+        "label": "Doge of Renown",
+        "effects": {
+          "administration": 1,
+          "influence": 1
+        }
+      }
+    ],
+    "opposes": [],
+    "triggers": [
+      {
+        "when": "yearly",
+        "if": "ruler == 1 && administration >= 5",
+        "chanceBp": 600,
+        "gain": 1
+      }
+    ],
+    "factions": ["venice"],
+    "description": "locale:trait.ve_doge.desc",
+    "provenance": {
+      "status": "invented",
+      "sourceIds": [],
+      "note": "original trait written for this game (Phase 6b); flavour drawn from model knowledge of the culture — needs verification"
+    }
+  },
+  {
+    "id": "ve_merchant",
+    "category": "governance",
+    "levels": [
+      {
+        "level": 1,
+        "label": "Shrewd Merchant",
+        "effects": {
+          "governorIncomeBp": 300
+        }
+      },
+      {
+        "level": 2,
+        "label": "Master of the Levant Trade",
+        "effects": {
+          "governorIncomeBp": 600,
+          "administration": 1
+        }
+      }
+    ],
+    "opposes": [],
+    "triggers": [
+      {
+        "when": "governor",
+        "if": "governor.built >= 1",
+        "chanceBp": 800,
+        "gain": 1
+      }
+    ],
+    "factions": ["venice"],
+    "description": "locale:trait.ve_merchant.desc",
+    "provenance": {
+      "status": "invented",
+      "sourceIds": [],
+      "note": "original trait written for this game (Phase 6b); flavour drawn from model knowledge of the culture — needs verification"
+    }
+  },
+  {
+    "id": "ve_admiral",
+    "category": "military",
+    "levels": [
+      {
+        "level": 1,
+        "label": "Captain of Galleys",
+        "effects": {
+          "command": 1
+        }
+      },
+      {
+        "level": 2,
+        "label": "Admiral of the Republic",
+        "effects": {
+          "command": 2
+        }
+      }
+    ],
+    "opposes": [],
+    "triggers": [
+      {
+        "when": "battle",
+        "if": "battle.sea == 1 && battle.won == 1",
+        "chanceBp": 2500,
+        "gain": 1
+      }
+    ],
+    "factions": ["venice"],
+    "description": "locale:trait.ve_admiral.desc",
+    "provenance": {
+      "status": "invented",
+      "sourceIds": [],
+      "note": "original trait written for this game (Phase 6b); flavour drawn from model knowledge of the culture — needs verification"
+    }
+  },
+  {
+    "id": "by_porphyrogennetos",
+    "category": "personal",
+    "levels": [
+      {
+        "level": 1,
+        "label": "Born in the Purple",
+        "effects": {
+          "influence": 1
+        }
+      },
+      {
+        "level": 2,
+        "label": "Purple-Born Majesty",
+        "effects": {
+          "influence": 1,
+          "renown": 1
+        }
+      }
+    ],
+    "opposes": [],
+    "triggers": [
+      {
+        "when": "yearly",
+        "if": "ruler == 1 || heir == 1",
+        "chanceBp": 300,
+        "gain": 1
+      }
+    ],
+    "factions": ["byzantium"],
+    "description": "locale:trait.by_porphyrogennetos.desc",
+    "provenance": {
+      "status": "invented",
+      "sourceIds": [],
+      "note": "original trait written for this game (Phase 6b); flavour drawn from model knowledge of the culture — needs verification"
+    }
+  },
+  {
+    "id": "by_strategos",
+    "category": "military",
+    "levels": [
+      {
+        "level": 1,
+        "label": "Thematic Commander",
+        "effects": {
+          "command": 1
+        }
+      },
+      {
+        "level": 2,
+        "label": "Strategos of Renown",
+        "effects": {
+          "command": 2
+        }
+      }
+    ],
+    "opposes": [],
+    "triggers": [
+      {
+        "when": "battle",
+        "if": "battle.won == 1",
+        "chanceBp": 1500,
+        "gain": 1
+      }
+    ],
+    "factions": ["byzantium"],
+    "description": "locale:trait.by_strategos.desc",
+    "provenance": {
+      "status": "invented",
+      "sourceIds": [],
+      "note": "original trait written for this game (Phase 6b); flavour drawn from model knowledge of the culture — needs verification"
+    }
+  },
+  {
+    "id": "by_logothete",
+    "category": "governance",
+    "levels": [
+      {
+        "level": 1,
+        "label": "Able Logothete",
+        "effects": {
+          "administration": 1
+        }
+      },
+      {
+        "level": 2,
+        "label": "Master of the Treasury",
+        "effects": {
+          "administration": 1,
+          "governorIncomeBp": 400
+        }
+      }
+    ],
+    "opposes": [],
+    "triggers": [
+      {
+        "when": "governor",
+        "if": "governor.order >= 6000",
+        "chanceBp": 800,
+        "gain": 1
+      }
+    ],
+    "factions": ["byzantium"],
+    "description": "locale:trait.by_logothete.desc",
+    "provenance": {
+      "status": "invented",
+      "sourceIds": [],
+      "note": "original trait written for this game (Phase 6b); flavour drawn from model knowledge of the culture — needs verification"
+    }
+  },
+  {
+    "id": "bg_tsar_heir",
+    "category": "personal",
+    "levels": [
+      {
+        "level": 1,
+        "label": "Heir of Simeon",
+        "effects": {
+          "influence": 1
+        }
+      },
+      {
+        "level": 2,
+        "label": "Tsar of the Bulgarians",
+        "effects": {
+          "influence": 1,
+          "renown": 1
+        }
+      }
+    ],
+    "opposes": [],
+    "triggers": [
+      {
+        "when": "yearly",
+        "if": "ruler == 1 && influence >= 4",
+        "chanceBp": 400,
+        "gain": 1
+      }
+    ],
+    "factions": ["bulgaria"],
+    "description": "locale:trait.bg_tsar_heir.desc",
+    "provenance": {
+      "status": "invented",
+      "sourceIds": [],
+      "note": "original trait written for this game (Phase 6b); flavour drawn from model knowledge of the culture — needs verification"
+    }
+  },
+  {
+    "id": "bg_mountain_fighter",
+    "category": "military",
+    "levels": [
+      {
+        "level": 1,
+        "label": "Fighter in the Mountains",
+        "effects": {
+          "command": 1
+        }
+      },
+      {
+        "level": 2,
+        "label": "Master of the Passes",
+        "effects": {
+          "command": 1,
+          "morale": 1
+        }
+      }
+    ],
+    "opposes": [],
+    "triggers": [
+      {
+        "when": "battle",
+        "if": "battle.won == 1 && battle.attacker == 0",
+        "chanceBp": 1500,
+        "gain": 1
+      }
+    ],
+    "factions": ["bulgaria"],
+    "description": "locale:trait.bg_mountain_fighter.desc",
+    "provenance": {
+      "status": "invented",
+      "sourceIds": [],
+      "note": "original trait written for this game (Phase 6b); flavour drawn from model knowledge of the culture — needs verification"
+    }
+  },
+  {
+    "id": "bg_slavonic_letters",
+    "category": "faith",
+    "levels": [
+      {
+        "level": 1,
+        "label": "Patron of Slavonic Letters",
+        "effects": {
+          "piety": 1
+        }
+      },
+      {
+        "level": 2,
+        "label": "Glory of Ohrid",
+        "effects": {
+          "piety": 1,
+          "influence": 1
+        }
+      }
+    ],
+    "opposes": [],
+    "triggers": [
+      {
+        "when": "yearly",
+        "if": "piety >= 5",
+        "chanceBp": 400,
+        "gain": 1
+      }
+    ],
+    "factions": ["bulgaria"],
+    "description": "locale:trait.bg_slavonic_letters.desc",
+    "provenance": {
+      "status": "invented",
+      "sourceIds": [],
+      "note": "original trait written for this game (Phase 6b); flavour drawn from model knowledge of the culture — needs verification"
+    }
+  },
+  {
+    "id": "rus_grand_prince",
+    "category": "personal",
+    "levels": [
+      {
+        "level": 1,
+        "label": "Grand Prince",
+        "effects": {
+          "influence": 1
+        }
+      },
+      {
+        "level": 2,
+        "label": "Prince of All Rus'",
+        "effects": {
+          "influence": 2
+        }
+      }
+    ],
+    "opposes": [],
+    "triggers": [
+      {
+        "when": "yearly",
+        "if": "ruler == 1 && influence >= 5",
+        "chanceBp": 400,
+        "gain": 1
+      }
+    ],
+    "factions": ["rus"],
+    "description": "locale:trait.rus_grand_prince.desc",
+    "provenance": {
+      "status": "invented",
+      "sourceIds": [],
+      "note": "original trait written for this game (Phase 6b); flavour drawn from model knowledge of the culture — needs verification"
+    }
+  },
+  {
+    "id": "rus_steppe_warden",
+    "category": "military",
+    "levels": [
+      {
+        "level": 1,
+        "label": "Warden of the Steppe",
+        "effects": {
+          "command": 1
+        }
+      },
+      {
+        "level": 2,
+        "label": "Bane of the Raiders",
+        "effects": {
+          "command": 1,
+          "morale": 1
+        }
+      }
+    ],
+    "opposes": [],
+    "triggers": [
+      {
+        "when": "battle",
+        "if": "battle.won == 1",
+        "chanceBp": 1500,
+        "gain": 1
+      }
+    ],
+    "factions": ["rus"],
+    "description": "locale:trait.rus_steppe_warden.desc",
+    "provenance": {
+      "status": "invented",
+      "sourceIds": [],
+      "note": "original trait written for this game (Phase 6b); flavour drawn from model knowledge of the culture — needs verification"
+    }
+  },
+  {
+    "id": "rus_baptiser",
+    "category": "faith",
+    "levels": [
+      {
+        "level": 1,
+        "label": "Baptiser of the People",
+        "effects": {
+          "piety": 1
+        }
+      },
+      {
+        "level": 2,
+        "label": "Equal-to-the-Apostles",
+        "effects": {
+          "piety": 2
+        }
+      }
+    ],
+    "opposes": [],
+    "triggers": [
+      {
+        "when": "yearly",
+        "if": "piety >= 6",
+        "chanceBp": 300,
+        "gain": 1
+      }
+    ],
+    "factions": ["rus"],
+    "description": "locale:trait.rus_baptiser.desc",
+    "provenance": {
+      "status": "invented",
+      "sourceIds": [],
+      "note": "original trait written for this game (Phase 6b); flavour drawn from model knowledge of the culture — needs verification"
+    }
+  },
+  {
+    "id": "hu_apostolic",
+    "category": "faith",
+    "levels": [
+      {
+        "level": 1,
+        "label": "Apostolic King",
+        "effects": {
+          "piety": 1
+        }
+      },
+      {
+        "level": 2,
+        "label": "Holy King",
+        "effects": {
+          "piety": 2
+        }
+      }
+    ],
+    "opposes": [],
+    "triggers": [
+      {
+        "when": "yearly",
+        "if": "ruler == 1 && piety >= 6",
+        "chanceBp": 400,
+        "gain": 1
+      }
+    ],
+    "factions": ["hungary"],
+    "description": "locale:trait.hu_apostolic.desc",
+    "provenance": {
+      "status": "invented",
+      "sourceIds": [],
+      "note": "original trait written for this game (Phase 6b); flavour drawn from model knowledge of the culture — needs verification"
+    }
+  },
+  {
+    "id": "hu_arpad_blood",
+    "category": "personal",
+    "levels": [
+      {
+        "level": 1,
+        "label": "Of Árpád's Blood",
+        "effects": {
+          "renown": 1
+        }
+      },
+      {
+        "level": 2,
+        "label": "Heir of Árpád",
+        "effects": {
+          "renown": 1,
+          "influence": 1
+        }
+      }
+    ],
+    "opposes": [],
+    "triggers": [
+      {
+        "when": "yearly",
+        "if": "ruler == 1 || heir == 1",
+        "chanceBp": 300,
+        "gain": 1
+      }
+    ],
+    "factions": ["hungary"],
+    "description": "locale:trait.hu_arpad_blood.desc",
+    "provenance": {
+      "status": "invented",
+      "sourceIds": [],
+      "note": "original trait written for this game (Phase 6b); flavour drawn from model knowledge of the culture — needs verification"
+    }
+  },
+  {
+    "id": "hu_county_founder",
+    "category": "governance",
+    "levels": [
+      {
+        "level": 1,
+        "label": "Founder of Counties",
+        "effects": {
+          "administration": 1
+        }
+      },
+      {
+        "level": 2,
+        "label": "Organiser of the Kingdom",
+        "effects": {
+          "administration": 1,
+          "governorOrderBp": 150
+        }
+      }
+    ],
+    "opposes": [],
+    "triggers": [
+      {
+        "when": "governor",
+        "if": "governor.built >= 1",
+        "chanceBp": 800,
+        "gain": 1
+      }
+    ],
+    "factions": ["hungary"],
+    "description": "locale:trait.hu_county_founder.desc",
+    "provenance": {
+      "status": "invented",
+      "sourceIds": [],
+      "note": "original trait written for this game (Phase 6b); flavour drawn from model knowledge of the culture — needs verification"
+    }
+  },
+  {
+    "id": "ge_bagratid",
+    "category": "personal",
+    "levels": [
+      {
+        "level": 1,
+        "label": "Of the Bagratid House",
+        "effects": {
+          "influence": 1
+        }
+      },
+      {
+        "level": 2,
+        "label": "Bagratid of Renown",
+        "effects": {
+          "influence": 1,
+          "renown": 1
+        }
+      }
+    ],
+    "opposes": [],
+    "triggers": [
+      {
+        "when": "yearly",
+        "if": "ruler == 1 || heir == 1",
+        "chanceBp": 300,
+        "gain": 1
+      }
+    ],
+    "factions": ["georgia"],
+    "description": "locale:trait.ge_bagratid.desc",
+    "provenance": {
+      "status": "invented",
+      "sourceIds": [],
+      "note": "original trait written for this game (Phase 6b); flavour drawn from model knowledge of the culture — needs verification"
+    }
+  },
+  {
+    "id": "ge_unifier",
+    "category": "governance",
+    "levels": [
+      {
+        "level": 1,
+        "label": "Gatherer of Lands",
+        "effects": {
+          "administration": 1
+        }
+      },
+      {
+        "level": 2,
+        "label": "Unifier of Georgia",
+        "effects": {
+          "administration": 2
+        }
+      }
+    ],
+    "opposes": [],
+    "triggers": [
+      {
+        "when": "yearly",
+        "if": "ruler == 1 && settlements >= 3",
+        "chanceBp": 600,
+        "gain": 1
+      }
+    ],
+    "factions": ["georgia"],
+    "description": "locale:trait.ge_unifier.desc",
+    "provenance": {
+      "status": "invented",
+      "sourceIds": [],
+      "note": "original trait written for this game (Phase 6b); flavour drawn from model knowledge of the culture — needs verification"
+    }
+  },
+  {
+    "id": "ge_mountain_warrior",
+    "category": "military",
+    "levels": [
+      {
+        "level": 1,
+        "label": "Mountain Warrior",
+        "effects": {
+          "command": 1
+        }
+      },
+      {
+        "level": 2,
+        "label": "Lion of the Caucasus",
+        "effects": {
+          "command": 1,
+          "morale": 1
+        }
+      }
+    ],
+    "opposes": [],
+    "triggers": [
+      {
+        "when": "battle",
+        "if": "battle.won == 1",
+        "chanceBp": 1500,
+        "gain": 1
+      }
+    ],
+    "factions": ["georgia"],
+    "description": "locale:trait.ge_mountain_warrior.desc",
+    "provenance": {
+      "status": "invented",
+      "sourceIds": [],
+      "note": "original trait written for this game (Phase 6b); flavour drawn from model knowledge of the culture — needs verification"
+    }
+  },
+  {
+    "id": "le_imperator",
+    "category": "personal",
+    "levels": [
+      {
+        "level": 1,
+        "label": "Emperor of Spain",
+        "effects": {
+          "influence": 1
+        }
+      },
+      {
+        "level": 2,
+        "label": "Imperator of León",
+        "effects": {
+          "influence": 1,
+          "renown": 1
+        }
+      }
+    ],
+    "opposes": [],
+    "triggers": [
+      {
+        "when": "yearly",
+        "if": "ruler == 1 && influence >= 5",
+        "chanceBp": 300,
+        "gain": 1
+      }
+    ],
+    "factions": ["leon"],
+    "description": "locale:trait.le_imperator.desc",
+    "provenance": {
+      "status": "invented",
+      "sourceIds": [],
+      "note": "original trait written for this game (Phase 6b); flavour drawn from model knowledge of the culture — needs verification"
+    }
+  },
+  {
+    "id": "le_repopulator",
+    "category": "governance",
+    "levels": [
+      {
+        "level": 1,
+        "label": "Resettler of the Frontier",
+        "effects": {
+          "administration": 1
+        }
+      },
+      {
+        "level": 2,
+        "label": "Great Repopulator",
+        "effects": {
+          "governorOrderBp": 200,
+          "administration": 1
+        }
+      }
+    ],
+    "opposes": [],
+    "triggers": [
+      {
+        "when": "governor",
+        "if": "governor.built >= 1",
+        "chanceBp": 800,
+        "gain": 1
+      }
+    ],
+    "factions": ["leon"],
+    "description": "locale:trait.le_repopulator.desc",
+    "provenance": {
+      "status": "invented",
+      "sourceIds": [],
+      "note": "original trait written for this game (Phase 6b); flavour drawn from model knowledge of the culture — needs verification"
+    }
+  },
+  {
+    "id": "le_saint_james",
+    "category": "faith",
+    "levels": [
+      {
+        "level": 1,
+        "label": "Devoted to Saint James",
+        "effects": {
+          "piety": 1
+        }
+      },
+      {
+        "level": 2,
+        "label": "Protector of Compostela",
+        "effects": {
+          "piety": 2
+        }
+      }
+    ],
+    "opposes": [],
+    "triggers": [
+      {
+        "when": "yearly",
+        "if": "piety >= 5",
+        "chanceBp": 500,
+        "gain": 1
+      }
+    ],
+    "factions": ["leon"],
+    "description": "locale:trait.le_saint_james.desc",
+    "provenance": {
+      "status": "invented",
+      "sourceIds": [],
+      "note": "original trait written for this game (Phase 6b); flavour drawn from model knowledge of the culture — needs verification"
+    }
+  },
+  {
+    "id": "co_caliph_dignity",
+    "category": "personal",
+    "levels": [
+      {
+        "level": 1,
+        "label": "Of Umayyad Blood",
+        "effects": {
+          "influence": 1
+        }
+      },
+      {
+        "level": 2,
+        "label": "Commander of the Faithful in al-Andalus",
+        "effects": {
+          "influence": 1,
+          "renown": 1
+        }
+      }
+    ],
+    "opposes": [],
+    "triggers": [
+      {
+        "when": "yearly",
+        "if": "ruler == 1 || heir == 1",
+        "chanceBp": 300,
+        "gain": 1
+      }
+    ],
+    "factions": ["cordoba"],
+    "description": "locale:trait.co_caliph_dignity.desc",
+    "provenance": {
+      "status": "invented",
+      "sourceIds": [],
+      "note": "original trait written for this game (Phase 6b); flavour drawn from model knowledge of the culture — needs verification"
+    }
+  },
+  {
+    "id": "co_hajib",
+    "category": "governance",
+    "levels": [
+      {
+        "level": 1,
+        "label": "Able Chamberlain",
+        "effects": {
+          "administration": 1
+        }
+      },
+      {
+        "level": 2,
+        "label": "All-Powerful Hajib",
+        "effects": {
+          "administration": 2,
+          "influence": 1
+        }
+      }
+    ],
+    "opposes": [],
+    "triggers": [
+      {
+        "when": "yearly",
+        "if": "ruler == 1 && administration >= 6",
+        "chanceBp": 400,
+        "gain": 1
+      }
+    ],
+    "factions": ["cordoba"],
+    "description": "locale:trait.co_hajib.desc",
+    "provenance": {
+      "status": "invented",
+      "sourceIds": [],
+      "note": "original trait written for this game (Phase 6b); flavour drawn from model knowledge of the culture — needs verification"
+    }
+  },
+  {
+    "id": "co_summer_raider",
+    "category": "military",
+    "levels": [
+      {
+        "level": 1,
+        "label": "Leader of Summer Raids",
+        "effects": {
+          "command": 1
+        }
+      },
+      {
+        "level": 2,
+        "label": "Scourge of the North",
+        "effects": {
+          "command": 2
+        }
+      }
+    ],
+    "opposes": [],
+    "triggers": [
+      {
+        "when": "battle",
+        "if": "battle.won == 1 && battle.attacker == 1",
+        "chanceBp": 1500,
+        "gain": 1
+      }
+    ],
+    "factions": ["cordoba"],
+    "description": "locale:trait.co_summer_raider.desc",
+    "provenance": {
+      "status": "invented",
+      "sourceIds": [],
+      "note": "original trait written for this game (Phase 6b); flavour drawn from model knowledge of the culture — needs verification"
+    }
+  },
+  {
+    "id": "fa_imam",
+    "category": "faith",
+    "levels": [
+      {
+        "level": 1,
+        "label": "Ismaili Imam",
+        "effects": {
+          "piety": 1
+        }
+      },
+      {
+        "level": 2,
+        "label": "Imam of the Age",
+        "effects": {
+          "piety": 2,
+          "influence": 1
+        }
+      }
+    ],
+    "opposes": [],
+    "triggers": [
+      {
+        "when": "yearly",
+        "if": "ruler == 1 && piety >= 4",
+        "chanceBp": 400,
+        "gain": 1
+      }
+    ],
+    "factions": ["fatimids"],
+    "description": "locale:trait.fa_imam.desc",
+    "provenance": {
+      "status": "invented",
+      "sourceIds": [],
+      "note": "original trait written for this game (Phase 6b); flavour drawn from model knowledge of the culture — needs verification"
+    }
+  },
+  {
+    "id": "fa_dai",
+    "category": "faith",
+    "levels": [
+      {
+        "level": 1,
+        "label": "Trained Missionary",
+        "effects": {
+          "influence": 1
+        }
+      },
+      {
+        "level": 2,
+        "label": "Chief Missionary",
+        "effects": {
+          "influence": 1,
+          "piety": 1
+        }
+      }
+    ],
+    "opposes": [],
+    "triggers": [
+      {
+        "when": "yearly",
+        "if": "piety >= 5",
+        "chanceBp": 400,
+        "gain": 1
+      }
+    ],
+    "factions": ["fatimids"],
+    "description": "locale:trait.fa_dai.desc",
+    "provenance": {
+      "status": "invented",
+      "sourceIds": [],
+      "note": "original trait written for this game (Phase 6b); flavour drawn from model knowledge of the culture — needs verification"
+    }
+  },
+  {
+    "id": "fa_nile_steward",
+    "category": "governance",
+    "levels": [
+      {
+        "level": 1,
+        "label": "Steward of the Nile",
+        "effects": {
+          "administration": 1
+        }
+      },
+      {
+        "level": 2,
+        "label": "Master of the Granaries",
+        "effects": {
+          "administration": 1,
+          "governorIncomeBp": 400
+        }
+      }
+    ],
+    "opposes": [],
+    "triggers": [
+      {
+        "when": "governor",
+        "if": "governor.order >= 6000",
+        "chanceBp": 800,
+        "gain": 1
+      }
+    ],
+    "factions": ["fatimids"],
+    "description": "locale:trait.fa_nile_steward.desc",
+    "provenance": {
+      "status": "invented",
+      "sourceIds": [],
+      "note": "original trait written for this game (Phase 6b); flavour drawn from model knowledge of the culture — needs verification"
+    }
+  },
+  {
+    "id": "zi_sanhaja_chief",
+    "category": "military",
+    "levels": [
+      {
+        "level": 1,
+        "label": "Sanhaja Chief",
+        "effects": {
+          "command": 1
+        }
+      },
+      {
+        "level": 2,
+        "label": "Lion of the Sanhaja",
+        "effects": {
+          "command": 1,
+          "morale": 1
+        }
+      }
+    ],
+    "opposes": [],
+    "triggers": [
+      {
+        "when": "battle",
+        "if": "battle.won == 1",
+        "chanceBp": 1500,
+        "gain": 1
+      }
+    ],
+    "factions": ["zirids"],
+    "description": "locale:trait.zi_sanhaja_chief.desc",
+    "provenance": {
+      "status": "invented",
+      "sourceIds": [],
+      "note": "original trait written for this game (Phase 6b); flavour drawn from model knowledge of the culture — needs verification"
+    }
+  },
+  {
+    "id": "zi_ifriqiya_lord",
+    "category": "governance",
+    "levels": [
+      {
+        "level": 1,
+        "label": "Lord of Ifriqiya",
+        "effects": {
+          "administration": 1
+        }
+      },
+      {
+        "level": 2,
+        "label": "Prince of Kairouan",
+        "effects": {
+          "administration": 1,
+          "governorIncomeBp": 300
+        }
+      }
+    ],
+    "opposes": [],
+    "triggers": [
+      {
+        "when": "governor",
+        "if": "governor.built >= 1",
+        "chanceBp": 800,
+        "gain": 1
+      }
+    ],
+    "factions": ["zirids"],
+    "description": "locale:trait.zi_ifriqiya_lord.desc",
+    "provenance": {
+      "status": "invented",
+      "sourceIds": [],
+      "note": "original trait written for this game (Phase 6b); flavour drawn from model knowledge of the culture — needs verification"
+    }
+  },
+  {
+    "id": "zi_sunni_sympathy",
+    "category": "faith",
+    "levels": [
+      {
+        "level": 1,
+        "label": "Friend of the Maliki Scholars",
+        "effects": {
+          "piety": 1
+        }
+      },
+      {
+        "level": 2,
+        "label": "Champion of the Sunna",
+        "effects": {
+          "piety": 1,
+          "influence": 1
+        }
+      }
+    ],
+    "opposes": [],
+    "triggers": [
+      {
+        "when": "yearly",
+        "if": "piety >= 5",
+        "chanceBp": 300,
+        "gain": 1
+      }
+    ],
+    "factions": ["zirids"],
+    "description": "locale:trait.zi_sunni_sympathy.desc",
+    "provenance": {
+      "status": "invented",
+      "sourceIds": [],
+      "note": "original trait written for this game (Phase 6b); flavour drawn from model knowledge of the culture — needs verification"
+    }
+  },
+  {
+    "id": "bu_amir_al_umara",
+    "category": "personal",
+    "levels": [
+      {
+        "level": 1,
+        "label": "Commander of Commanders",
+        "effects": {
+          "influence": 1
+        }
+      },
+      {
+        "level": 2,
+        "label": "Shahanshah",
+        "effects": {
+          "influence": 2
+        }
+      }
+    ],
+    "opposes": [],
+    "triggers": [
+      {
+        "when": "yearly",
+        "if": "ruler == 1 && influence >= 5",
+        "chanceBp": 400,
+        "gain": 1
+      }
+    ],
+    "factions": ["buyids"],
+    "description": "locale:trait.bu_amir_al_umara.desc",
+    "provenance": {
+      "status": "invented",
+      "sourceIds": [],
+      "note": "original trait written for this game (Phase 6b); flavour drawn from model knowledge of the culture — needs verification"
+    }
+  },
+  {
+    "id": "bu_daylami",
+    "category": "military",
+    "levels": [
+      {
+        "level": 1,
+        "label": "Daylami Warrior",
+        "effects": {
+          "command": 1
+        }
+      },
+      {
+        "level": 2,
+        "label": "Pride of Daylam",
+        "effects": {
+          "command": 1,
+          "morale": 1
+        }
+      }
+    ],
+    "opposes": [],
+    "triggers": [
+      {
+        "when": "battle",
+        "if": "battle.won == 1",
+        "chanceBp": 1500,
+        "gain": 1
+      }
+    ],
+    "factions": ["buyids"],
+    "description": "locale:trait.bu_daylami.desc",
+    "provenance": {
+      "status": "invented",
+      "sourceIds": [],
+      "note": "original trait written for this game (Phase 6b); flavour drawn from model knowledge of the culture — needs verification"
+    }
+  },
+  {
+    "id": "bu_patron_of_science",
+    "category": "personal",
+    "levels": [
+      {
+        "level": 1,
+        "label": "Patron of Scholars",
+        "effects": {
+          "administration": 1
+        }
+      },
+      {
+        "level": 2,
+        "label": "Friend of Philosophers",
+        "effects": {
+          "administration": 1,
+          "renown": 1
+        }
+      }
+    ],
+    "opposes": [],
+    "triggers": [
+      {
+        "when": "yearly",
+        "if": "administration >= 5",
+        "chanceBp": 300,
+        "gain": 1
+      }
+    ],
+    "factions": ["buyids"],
+    "description": "locale:trait.bu_patron_of_science.desc",
+    "provenance": {
+      "status": "invented",
+      "sourceIds": [],
+      "note": "original trait written for this game (Phase 6b); flavour drawn from model knowledge of the culture — needs verification"
+    }
+  },
+  {
+    "id": "gh_idol_breaker",
+    "category": "military",
+    "levels": [
+      {
+        "level": 1,
+        "label": "Raider of India",
+        "effects": {
+          "command": 1
+        }
+      },
+      {
+        "level": 2,
+        "label": "Conqueror of the Passes",
+        "effects": {
+          "command": 2,
+          "renown": 1
+        }
+      }
+    ],
+    "opposes": [],
+    "triggers": [
+      {
+        "when": "battle",
+        "if": "battle.won == 1 && battle.attacker == 1",
+        "chanceBp": 1500,
+        "gain": 1
+      }
+    ],
+    "factions": ["ghaznavids"],
+    "description": "locale:trait.gh_idol_breaker.desc",
+    "provenance": {
+      "status": "invented",
+      "sourceIds": [],
+      "note": "original trait written for this game (Phase 6b); flavour drawn from model knowledge of the culture — needs verification"
+    }
+  },
+  {
+    "id": "gh_sultan",
+    "category": "personal",
+    "levels": [
+      {
+        "level": 1,
+        "label": "Sultan",
+        "effects": {
+          "influence": 1
+        }
+      },
+      {
+        "level": 2,
+        "label": "Right Hand of the Caliph",
+        "effects": {
+          "influence": 1,
+          "renown": 1
+        }
+      }
+    ],
+    "opposes": [],
+    "triggers": [
+      {
+        "when": "yearly",
+        "if": "ruler == 1 && influence >= 5",
+        "chanceBp": 300,
+        "gain": 1
+      }
+    ],
+    "factions": ["ghaznavids"],
+    "description": "locale:trait.gh_sultan.desc",
+    "provenance": {
+      "status": "invented",
+      "sourceIds": [],
+      "note": "original trait written for this game (Phase 6b); flavour drawn from model knowledge of the culture — needs verification"
+    }
+  },
+  {
+    "id": "gh_court_of_poets",
+    "category": "personal",
+    "levels": [
+      {
+        "level": 1,
+        "label": "Gatherer of Poets",
+        "effects": {
+          "influence": 1
+        }
+      },
+      {
+        "level": 2,
+        "label": "Patron of the Shahnameh",
+        "effects": {
+          "renown": 1,
+          "influence": 1
+        }
+      }
+    ],
+    "opposes": [],
+    "triggers": [
+      {
+        "when": "yearly",
+        "if": "influence >= 5",
+        "chanceBp": 300,
+        "gain": 1
+      }
+    ],
+    "factions": ["ghaznavids"],
+    "description": "locale:trait.gh_court_of_poets.desc",
+    "provenance": {
+      "status": "invented",
+      "sourceIds": [],
+      "note": "original trait written for this game (Phase 6b); flavour drawn from model knowledge of the culture — needs verification"
+    }
+  },
+  {
+    "id": "kk_ilig",
+    "category": "personal",
+    "levels": [
+      {
+        "level": 1,
+        "label": "Ilig of the Khanate",
+        "effects": {
+          "influence": 1
+        }
+      },
+      {
+        "level": 2,
+        "label": "Great Khan",
+        "effects": {
+          "influence": 2
+        }
+      }
+    ],
+    "opposes": [],
+    "triggers": [
+      {
+        "when": "yearly",
+        "if": "ruler == 1 && influence >= 4",
+        "chanceBp": 400,
+        "gain": 1
+      }
+    ],
+    "factions": ["karakhanids"],
+    "description": "locale:trait.kk_ilig.desc",
+    "provenance": {
+      "status": "invented",
+      "sourceIds": [],
+      "note": "original trait written for this game (Phase 6b); flavour drawn from model knowledge of the culture — needs verification"
+    }
+  },
+  {
+    "id": "kk_convert_warrior",
+    "category": "faith",
+    "levels": [
+      {
+        "level": 1,
+        "label": "Warrior of the Faith",
+        "effects": {
+          "piety": 1
+        }
+      },
+      {
+        "level": 2,
+        "label": "Ghazi Khan",
+        "effects": {
+          "piety": 1,
+          "command": 1
+        }
+      }
+    ],
+    "opposes": [],
+    "triggers": [
+      {
+        "when": "battle",
+        "if": "battle.won == 1",
+        "chanceBp": 1000,
+        "gain": 1
+      }
+    ],
+    "factions": ["karakhanids"],
+    "description": "locale:trait.kk_convert_warrior.desc",
+    "provenance": {
+      "status": "invented",
+      "sourceIds": [],
+      "note": "original trait written for this game (Phase 6b); flavour drawn from model knowledge of the culture — needs verification"
+    }
+  },
+  {
+    "id": "kk_silk_road",
+    "category": "governance",
+    "levels": [
+      {
+        "level": 1,
+        "label": "Guardian of the Silk Road",
+        "effects": {
+          "administration": 1
+        }
+      },
+      {
+        "level": 2,
+        "label": "Lord of Caravans",
+        "effects": {
+          "governorIncomeBp": 400
+        }
+      }
+    ],
+    "opposes": [],
+    "triggers": [
+      {
+        "when": "governor",
+        "if": "governor.order >= 6000",
+        "chanceBp": 800,
+        "gain": 1
+      }
+    ],
+    "factions": ["karakhanids"],
+    "description": "locale:trait.kk_silk_road.desc",
+    "provenance": {
+      "status": "invented",
+      "sourceIds": [],
+      "note": "original trait written for this game (Phase 6b); flavour drawn from model knowledge of the culture — needs verification"
+    }
+  },
+  {
+    "id": "ch_rajakesari",
+    "category": "personal",
+    "levels": [
+      {
+        "level": 1,
+        "label": "Rajakesari",
+        "effects": {
+          "renown": 1
+        }
+      },
+      {
+        "level": 2,
+        "label": "Lion among Kings",
+        "effects": {
+          "renown": 1,
+          "influence": 1
+        }
+      }
+    ],
+    "opposes": [],
+    "triggers": [
+      {
+        "when": "yearly",
+        "if": "ruler == 1 && renown >= 0",
+        "chanceBp": 300,
+        "gain": 1
+      }
+    ],
+    "factions": ["chola"],
+    "description": "locale:trait.ch_rajakesari.desc",
+    "provenance": {
+      "status": "invented",
+      "sourceIds": [],
+      "note": "original trait written for this game (Phase 6b); flavour drawn from model knowledge of the culture — needs verification"
+    }
+  },
+  {
+    "id": "ch_temple_builder",
+    "category": "faith",
+    "levels": [
+      {
+        "level": 1,
+        "label": "Builder of Temples",
+        "effects": {
+          "piety": 1
+        }
+      },
+      {
+        "level": 2,
+        "label": "Builder of the Great Temple",
+        "effects": {
+          "piety": 2
+        }
+      }
+    ],
+    "opposes": [],
+    "triggers": [
+      {
+        "when": "yearly",
+        "if": "piety >= 5",
+        "chanceBp": 500,
+        "gain": 1
+      }
+    ],
+    "factions": ["chola"],
+    "description": "locale:trait.ch_temple_builder.desc",
+    "provenance": {
+      "status": "invented",
+      "sourceIds": [],
+      "note": "original trait written for this game (Phase 6b); flavour drawn from model knowledge of the culture — needs verification"
+    }
+  },
+  {
+    "id": "ch_sea_conqueror",
+    "category": "military",
+    "levels": [
+      {
+        "level": 1,
+        "label": "Conqueror across the Sea",
+        "effects": {
+          "command": 1
+        }
+      },
+      {
+        "level": 2,
+        "label": "Lord of the Eastern Seas",
+        "effects": {
+          "command": 2
+        }
+      }
+    ],
+    "opposes": [],
+    "triggers": [
+      {
+        "when": "battle",
+        "if": "battle.sea == 1 && battle.won == 1",
+        "chanceBp": 2500,
+        "gain": 1
+      }
+    ],
+    "factions": ["chola"],
+    "description": "locale:trait.ch_sea_conqueror.desc",
+    "provenance": {
+      "status": "invented",
+      "sourceIds": [],
+      "note": "original trait written for this game (Phase 6b); flavour drawn from model knowledge of the culture — needs verification"
+    }
+  },
+  {
+    "id": "cl_satyashraya",
+    "category": "personal",
+    "levels": [
+      {
+        "level": 1,
+        "label": "Refuge of Truth",
+        "effects": {
+          "influence": 1
+        }
+      },
+      {
+        "level": 2,
+        "label": "Lord of the Deccan",
+        "effects": {
+          "influence": 1,
+          "renown": 1
+        }
+      }
+    ],
+    "opposes": [],
+    "triggers": [
+      {
+        "when": "yearly",
+        "if": "ruler == 1 && influence >= 4",
+        "chanceBp": 300,
+        "gain": 1
+      }
+    ],
+    "factions": ["chalukyas"],
+    "description": "locale:trait.cl_satyashraya.desc",
+    "provenance": {
+      "status": "invented",
+      "sourceIds": [],
+      "note": "original trait written for this game (Phase 6b); flavour drawn from model knowledge of the culture — needs verification"
+    }
+  },
+  {
+    "id": "cl_deccan_warrior",
+    "category": "military",
+    "levels": [
+      {
+        "level": 1,
+        "label": "Warrior of the Deccan",
+        "effects": {
+          "command": 1
+        }
+      },
+      {
+        "level": 2,
+        "label": "Shield of Karnataka",
+        "effects": {
+          "command": 1,
+          "morale": 1
+        }
+      }
+    ],
+    "opposes": [],
+    "triggers": [
+      {
+        "when": "battle",
+        "if": "battle.won == 1",
+        "chanceBp": 1500,
+        "gain": 1
+      }
+    ],
+    "factions": ["chalukyas"],
+    "description": "locale:trait.cl_deccan_warrior.desc",
+    "provenance": {
+      "status": "invented",
+      "sourceIds": [],
+      "note": "original trait written for this game (Phase 6b); flavour drawn from model knowledge of the culture — needs verification"
+    }
+  },
+  {
+    "id": "cl_jain_friend",
+    "category": "faith",
+    "levels": [
+      {
+        "level": 1,
+        "label": "Friend of the Jains",
+        "effects": {
+          "administration": 1
+        }
+      },
+      {
+        "level": 2,
+        "label": "Protector of All Faiths",
+        "effects": {
+          "administration": 1,
+          "governorOrderBp": 150
+        }
+      }
+    ],
+    "opposes": [],
+    "triggers": [
+      {
+        "when": "governor",
+        "if": "governor.faithMatch == 0",
+        "chanceBp": 800,
+        "gain": 1
+      }
+    ],
+    "factions": ["chalukyas"],
+    "description": "locale:trait.cl_jain_friend.desc",
+    "provenance": {
+      "status": "invented",
+      "sourceIds": [],
+      "note": "original trait written for this game (Phase 6b); flavour drawn from model knowledge of the culture — needs verification"
+    }
+  },
+  {
+    "id": "pa_dharma_protector",
+    "category": "faith",
+    "levels": [
+      {
+        "level": 1,
+        "label": "Protector of the Dharma",
+        "effects": {
+          "piety": 1
+        }
+      },
+      {
+        "level": 2,
+        "label": "Great Patron of the Sangha",
+        "effects": {
+          "piety": 2
+        }
+      }
+    ],
+    "opposes": [],
+    "triggers": [
+      {
+        "when": "yearly",
+        "if": "piety >= 5",
+        "chanceBp": 500,
+        "gain": 1
+      }
+    ],
+    "factions": ["pala"],
+    "description": "locale:trait.pa_dharma_protector.desc",
+    "provenance": {
+      "status": "invented",
+      "sourceIds": [],
+      "note": "original trait written for this game (Phase 6b); flavour drawn from model knowledge of the culture — needs verification"
+    }
+  },
+  {
+    "id": "pa_restorer",
+    "category": "governance",
+    "levels": [
+      {
+        "level": 1,
+        "label": "Restorer of the Realm",
+        "effects": {
+          "administration": 1
+        }
+      },
+      {
+        "level": 2,
+        "label": "Second Founder",
+        "effects": {
+          "administration": 2
+        }
+      }
+    ],
+    "opposes": [],
+    "triggers": [
+      {
+        "when": "yearly",
+        "if": "ruler == 1 && settlements >= 3",
+        "chanceBp": 400,
+        "gain": 1
+      }
+    ],
+    "factions": ["pala"],
+    "description": "locale:trait.pa_restorer.desc",
+    "provenance": {
+      "status": "invented",
+      "sourceIds": [],
+      "note": "original trait written for this game (Phase 6b); flavour drawn from model knowledge of the culture — needs verification"
+    }
+  },
+  {
+    "id": "pa_monastery_patron",
+    "category": "personal",
+    "levels": [
+      {
+        "level": 1,
+        "label": "Patron of Universities",
+        "effects": {
+          "influence": 1
+        }
+      },
+      {
+        "level": 2,
+        "label": "Glory of Vikramashila",
+        "effects": {
+          "influence": 1,
+          "renown": 1
+        }
+      }
+    ],
+    "opposes": [],
+    "triggers": [
+      {
+        "when": "yearly",
+        "if": "influence >= 4",
+        "chanceBp": 300,
+        "gain": 1
+      }
+    ],
+    "factions": ["pala"],
+    "description": "locale:trait.pa_monastery_patron.desc",
+    "provenance": {
+      "status": "invented",
+      "sourceIds": [],
+      "note": "original trait written for this game (Phase 6b); flavour drawn from model knowledge of the culture — needs verification"
+    }
+  },
+  {
+    "id": "so_scholar_emperor",
+    "category": "governance",
+    "levels": [
+      {
+        "level": 1,
+        "label": "Learned Ruler",
+        "effects": {
+          "administration": 1
+        }
+      },
+      {
+        "level": 2,
+        "label": "Sage Emperor",
+        "effects": {
+          "administration": 2
+        }
+      }
+    ],
+    "opposes": [],
+    "triggers": [
+      {
+        "when": "yearly",
+        "if": "ruler == 1 && administration >= 5",
+        "chanceBp": 400,
+        "gain": 1
+      }
+    ],
+    "factions": ["song"],
+    "description": "locale:trait.so_scholar_emperor.desc",
+    "provenance": {
+      "status": "invented",
+      "sourceIds": [],
+      "note": "original trait written for this game (Phase 6b); flavour drawn from model knowledge of the culture — needs verification"
+    }
+  },
+  {
+    "id": "so_examiner",
+    "category": "governance",
+    "levels": [
+      {
+        "level": 1,
+        "label": "Examination Graduate",
+        "effects": {
+          "administration": 1
+        }
+      },
+      {
+        "level": 2,
+        "label": "Top Graduate",
+        "effects": {
+          "administration": 1,
+          "governorIncomeBp": 300
+        }
+      }
+    ],
+    "opposes": [],
+    "triggers": [
+      {
+        "when": "governor",
+        "if": "governor.order >= 7000",
+        "chanceBp": 800,
+        "gain": 1
+      }
+    ],
+    "factions": ["song"],
+    "description": "locale:trait.so_examiner.desc",
+    "provenance": {
+      "status": "invented",
+      "sourceIds": [],
+      "note": "original trait written for this game (Phase 6b); flavour drawn from model knowledge of the culture — needs verification"
+    }
+  },
+  {
+    "id": "so_frontier_general",
+    "category": "military",
+    "levels": [
+      {
+        "level": 1,
+        "label": "Frontier General",
+        "effects": {
+          "command": 1
+        }
+      },
+      {
+        "level": 2,
+        "label": "Guardian of the North",
+        "effects": {
+          "command": 1,
+          "morale": 1
+        }
+      }
+    ],
+    "opposes": [],
+    "triggers": [
+      {
+        "when": "battle",
+        "if": "battle.won == 1 && battle.attacker == 0",
+        "chanceBp": 1500,
+        "gain": 1
+      }
+    ],
+    "factions": ["song"],
+    "description": "locale:trait.so_frontier_general.desc",
+    "provenance": {
+      "status": "invented",
+      "sourceIds": [],
+      "note": "original trait written for this game (Phase 6b); flavour drawn from model knowledge of the culture — needs verification"
+    }
+  },
+  {
+    "id": "li_ordo",
+    "category": "military",
+    "levels": [
+      {
+        "level": 1,
+        "label": "Lord of the Ordo",
+        "effects": {
+          "command": 1
+        }
+      },
+      {
+        "level": 2,
+        "label": "Master of the Camp Armies",
+        "effects": {
+          "command": 2
+        }
+      }
+    ],
+    "opposes": [],
+    "triggers": [
+      {
+        "when": "battle",
+        "if": "battle.won == 1 && battle.cavalryPct >= 40",
+        "chanceBp": 1500,
+        "gain": 1
+      }
+    ],
+    "factions": ["liao"],
+    "description": "locale:trait.li_ordo.desc",
+    "provenance": {
+      "status": "invented",
+      "sourceIds": [],
+      "note": "original trait written for this game (Phase 6b); flavour drawn from model knowledge of the culture — needs verification"
+    }
+  },
+  {
+    "id": "li_dual_ruler",
+    "category": "governance",
+    "levels": [
+      {
+        "level": 1,
+        "label": "Ruler of Two Peoples",
+        "effects": {
+          "administration": 1
+        }
+      },
+      {
+        "level": 2,
+        "label": "Master of the Two Chancelleries",
+        "effects": {
+          "administration": 1,
+          "governorOrderBp": 200
+        }
+      }
+    ],
+    "opposes": [],
+    "triggers": [
+      {
+        "when": "governor",
+        "if": "governor.faithMatch == 0",
+        "chanceBp": 800,
+        "gain": 1
+      }
+    ],
+    "factions": ["liao"],
+    "description": "locale:trait.li_dual_ruler.desc",
+    "provenance": {
+      "status": "invented",
+      "sourceIds": [],
+      "note": "original trait written for this game (Phase 6b); flavour drawn from model knowledge of the culture — needs verification"
+    }
+  },
+  {
+    "id": "li_seasonal_camps",
+    "category": "personal",
+    "levels": [
+      {
+        "level": 1,
+        "label": "Keeper of the Seasonal Camps",
+        "effects": {
+          "renown": 1
+        }
+      },
+      {
+        "level": 2,
+        "label": "Lord of the Four Seasons",
+        "effects": {
+          "renown": 1,
+          "lifespan": 2
+        }
+      }
+    ],
+    "opposes": [],
+    "triggers": [
+      {
+        "when": "yearly",
+        "if": "ruler == 1 && age >= 20",
+        "chanceBp": 300,
+        "gain": 1
+      }
+    ],
+    "factions": ["liao"],
+    "description": "locale:trait.li_seasonal_camps.desc",
+    "provenance": {
+      "status": "invented",
+      "sourceIds": [],
+      "note": "original trait written for this game (Phase 6b); flavour drawn from model knowledge of the culture — needs verification"
+    }
+  },
+  {
+    "id": "go_buddhist_king",
+    "category": "faith",
+    "levels": [
+      {
+        "level": 1,
+        "label": "Buddhist King",
+        "effects": {
+          "piety": 1
+        }
+      },
+      {
+        "level": 2,
+        "label": "Protector of the Dharma",
+        "effects": {
+          "piety": 2
+        }
+      }
+    ],
+    "opposes": [],
+    "triggers": [
+      {
+        "when": "yearly",
+        "if": "piety >= 5",
+        "chanceBp": 500,
+        "gain": 1
+      }
+    ],
+    "factions": ["goryeo"],
+    "description": "locale:trait.go_buddhist_king.desc",
+    "provenance": {
+      "status": "invented",
+      "sourceIds": [],
+      "note": "original trait written for this game (Phase 6b); flavour drawn from model knowledge of the culture — needs verification"
+    }
+  },
+  {
+    "id": "go_fortress_line",
+    "category": "military",
+    "levels": [
+      {
+        "level": 1,
+        "label": "Builder of the Northern Wall",
+        "effects": {
+          "command": 1
+        }
+      },
+      {
+        "level": 2,
+        "label": "Defender of the North",
+        "effects": {
+          "command": 1,
+          "morale": 1
+        }
+      }
+    ],
+    "opposes": [],
+    "triggers": [
+      {
+        "when": "battle",
+        "if": "battle.won == 1 && battle.attacker == 0",
+        "chanceBp": 1500,
+        "gain": 1
+      }
+    ],
+    "factions": ["goryeo"],
+    "description": "locale:trait.go_fortress_line.desc",
+    "provenance": {
+      "status": "invented",
+      "sourceIds": [],
+      "note": "original trait written for this game (Phase 6b); flavour drawn from model knowledge of the culture — needs verification"
+    }
+  },
+  {
+    "id": "go_civil_examiner",
+    "category": "governance",
+    "levels": [
+      {
+        "level": 1,
+        "label": "Promoter of Examinations",
+        "effects": {
+          "administration": 1
+        }
+      },
+      {
+        "level": 2,
+        "label": "Confucian Statesman",
+        "effects": {
+          "administration": 2
+        }
+      }
+    ],
+    "opposes": [],
+    "triggers": [
+      {
+        "when": "governor",
+        "if": "governor.order >= 6500",
+        "chanceBp": 800,
+        "gain": 1
+      }
+    ],
+    "factions": ["goryeo"],
+    "description": "locale:trait.go_civil_examiner.desc",
+    "provenance": {
+      "status": "invented",
+      "sourceIds": [],
+      "note": "original trait written for this game (Phase 6b); flavour drawn from model knowledge of the culture — needs verification"
+    }
+  },
+  {
+    "id": "ja_tenno",
+    "category": "faith",
+    "levels": [
+      {
+        "level": 1,
+        "label": "Heavenly Sovereign",
+        "effects": {
+          "piety": 1
+        }
+      },
+      {
+        "level": 2,
+        "label": "Descendant of the Sun",
+        "effects": {
+          "piety": 1,
+          "influence": 1
+        }
+      }
+    ],
+    "opposes": [],
+    "triggers": [
+      {
+        "when": "yearly",
+        "if": "ruler == 1",
+        "chanceBp": 300,
+        "gain": 1
+      }
+    ],
+    "factions": ["japan"],
+    "description": "locale:trait.ja_tenno.desc",
+    "provenance": {
+      "status": "invented",
+      "sourceIds": [],
+      "note": "original trait written for this game (Phase 6b); flavour drawn from model knowledge of the culture — needs verification"
+    }
+  },
+  {
+    "id": "ja_courtly_poet",
+    "category": "personal",
+    "levels": [
+      {
+        "level": 1,
+        "label": "Courtly Poet",
+        "effects": {
+          "influence": 1
+        }
+      },
+      {
+        "level": 2,
+        "label": "Master of Waka",
+        "effects": {
+          "influence": 1,
+          "renown": 1
+        }
+      }
+    ],
+    "opposes": [],
+    "triggers": [
+      {
+        "when": "yearly",
+        "if": "influence >= 4",
+        "chanceBp": 300,
+        "gain": 1
+      }
+    ],
+    "factions": ["japan"],
+    "description": "locale:trait.ja_courtly_poet.desc",
+    "provenance": {
+      "status": "invented",
+      "sourceIds": [],
+      "note": "original trait written for this game (Phase 6b); flavour drawn from model knowledge of the culture — needs verification"
+    }
+  },
+  {
+    "id": "ja_mounted_archer",
+    "category": "military",
+    "levels": [
+      {
+        "level": 1,
+        "label": "Mounted Archer",
+        "effects": {
+          "command": 1
+        }
+      },
+      {
+        "level": 2,
+        "label": "Bow and Horse Warrior",
+        "effects": {
+          "command": 1,
+          "morale": 1
+        }
+      }
+    ],
+    "opposes": [],
+    "triggers": [
+      {
+        "when": "battle",
+        "if": "battle.won == 1 && battle.missilePct >= 20",
+        "chanceBp": 1500,
+        "gain": 1
+      }
+    ],
+    "factions": ["japan"],
+    "description": "locale:trait.ja_mounted_archer.desc",
+    "provenance": {
+      "status": "invented",
+      "sourceIds": [],
+      "note": "original trait written for this game (Phase 6b); flavour drawn from model knowledge of the culture — needs verification"
+    }
+  },
+  {
+    "id": "dv_independence",
+    "category": "personal",
+    "levels": [
+      {
+        "level": 1,
+        "label": "Defender of Independence",
+        "effects": {
+          "renown": 1
+        }
+      },
+      {
+        "level": 2,
+        "label": "Victor over the North",
+        "effects": {
+          "renown": 1,
+          "influence": 1
+        }
+      }
+    ],
+    "opposes": [],
+    "triggers": [
+      {
+        "when": "battle",
+        "if": "battle.won == 1 && battle.attacker == 0",
+        "chanceBp": 1200,
+        "gain": 1
+      }
+    ],
+    "factions": ["daicoviet"],
+    "description": "locale:trait.dv_independence.desc",
+    "provenance": {
+      "status": "invented",
+      "sourceIds": [],
+      "note": "original trait written for this game (Phase 6b); flavour drawn from model knowledge of the culture — needs verification"
+    }
+  },
+  {
+    "id": "dv_river_general",
+    "category": "military",
+    "levels": [
+      {
+        "level": 1,
+        "label": "River General",
+        "effects": {
+          "command": 1
+        }
+      },
+      {
+        "level": 2,
+        "label": "Master of the Delta",
+        "effects": {
+          "command": 2
+        }
+      }
+    ],
+    "opposes": [],
+    "triggers": [
+      {
+        "when": "battle",
+        "if": "battle.won == 1",
+        "chanceBp": 1500,
+        "gain": 1
+      }
+    ],
+    "factions": ["daicoviet"],
+    "description": "locale:trait.dv_river_general.desc",
+    "provenance": {
+      "status": "invented",
+      "sourceIds": [],
+      "note": "original trait written for this game (Phase 6b); flavour drawn from model knowledge of the culture — needs verification"
+    }
+  },
+  {
+    "id": "dv_temple_patron",
+    "category": "faith",
+    "levels": [
+      {
+        "level": 1,
+        "label": "Patron of Pagodas",
+        "effects": {
+          "piety": 1
+        }
+      },
+      {
+        "level": 2,
+        "label": "Friend of the Monks",
+        "effects": {
+          "piety": 2
+        }
+      }
+    ],
+    "opposes": [],
+    "triggers": [
+      {
+        "when": "yearly",
+        "if": "piety >= 5",
+        "chanceBp": 500,
+        "gain": 1
+      }
+    ],
+    "factions": ["daicoviet"],
+    "description": "locale:trait.dv_temple_patron.desc",
+    "provenance": {
+      "status": "invented",
+      "sourceIds": [],
+      "note": "original trait written for this game (Phase 6b); flavour drawn from model knowledge of the culture — needs verification"
+    }
+  },
+  {
+    "id": "kh_chakravartin",
+    "category": "personal",
+    "levels": [
+      {
+        "level": 1,
+        "label": "Universal Monarch",
+        "effects": {
+          "influence": 1
+        }
+      },
+      {
+        "level": 2,
+        "label": "Chakravartin",
+        "effects": {
+          "influence": 1,
+          "renown": 1
+        }
+      }
+    ],
+    "opposes": [],
+    "triggers": [
+      {
+        "when": "yearly",
+        "if": "ruler == 1 && influence >= 5",
+        "chanceBp": 300,
+        "gain": 1
+      }
+    ],
+    "factions": ["khmer"],
+    "description": "locale:trait.kh_chakravartin.desc",
+    "provenance": {
+      "status": "invented",
+      "sourceIds": [],
+      "note": "original trait written for this game (Phase 6b); flavour drawn from model knowledge of the culture — needs verification"
+    }
+  },
+  {
+    "id": "kh_temple_mountain",
+    "category": "faith",
+    "levels": [
+      {
+        "level": 1,
+        "label": "Builder of a Temple Mountain",
+        "effects": {
+          "piety": 1
+        }
+      },
+      {
+        "level": 2,
+        "label": "Lord of the Temple Mountain",
+        "effects": {
+          "piety": 2
+        }
+      }
+    ],
+    "opposes": [],
+    "triggers": [
+      {
+        "when": "yearly",
+        "if": "piety >= 5",
+        "chanceBp": 500,
+        "gain": 1
+      }
+    ],
+    "factions": ["khmer"],
+    "description": "locale:trait.kh_temple_mountain.desc",
+    "provenance": {
+      "status": "invented",
+      "sourceIds": [],
+      "note": "original trait written for this game (Phase 6b); flavour drawn from model knowledge of the culture — needs verification"
+    }
+  },
+  {
+    "id": "kh_baray_builder",
+    "category": "governance",
+    "levels": [
+      {
+        "level": 1,
+        "label": "Digger of Reservoirs",
+        "effects": {
+          "administration": 1
+        }
+      },
+      {
+        "level": 2,
+        "label": "Master of the Baray",
+        "effects": {
+          "administration": 1,
+          "governorIncomeBp": 400
+        }
+      }
+    ],
+    "opposes": [],
+    "triggers": [
+      {
+        "when": "governor",
+        "if": "governor.built >= 1",
+        "chanceBp": 800,
+        "gain": 1
+      }
+    ],
+    "factions": ["khmer"],
+    "description": "locale:trait.kh_baray_builder.desc",
+    "provenance": {
+      "status": "invented",
+      "sourceIds": [],
+      "note": "original trait written for this game (Phase 6b); flavour drawn from model knowledge of the culture — needs verification"
+    }
+  },
+  {
+    "id": "sv_maharaja",
+    "category": "personal",
+    "levels": [
+      {
+        "level": 1,
+        "label": "Maharaja of the Isles",
+        "effects": {
+          "influence": 1
+        }
+      },
+      {
+        "level": 2,
+        "label": "Lord of the Mountains and Seas",
+        "effects": {
+          "influence": 2
+        }
+      }
+    ],
+    "opposes": [],
+    "triggers": [
+      {
+        "when": "yearly",
+        "if": "ruler == 1 && influence >= 4",
+        "chanceBp": 300,
+        "gain": 1
+      }
+    ],
+    "factions": ["srivijaya"],
+    "description": "locale:trait.sv_maharaja.desc",
+    "provenance": {
+      "status": "invented",
+      "sourceIds": [],
+      "note": "original trait written for this game (Phase 6b); flavour drawn from model knowledge of the culture — needs verification"
+    }
+  },
+  {
+    "id": "sv_strait_warden",
+    "category": "governance",
+    "levels": [
+      {
+        "level": 1,
+        "label": "Warden of the Strait",
+        "effects": {
+          "administration": 1
+        }
+      },
+      {
+        "level": 2,
+        "label": "Master of the Ports",
+        "effects": {
+          "governorIncomeBp": 500
+        }
+      }
+    ],
+    "opposes": [],
+    "triggers": [
+      {
+        "when": "governor",
+        "if": "governor.order >= 6000",
+        "chanceBp": 800,
+        "gain": 1
+      }
+    ],
+    "factions": ["srivijaya"],
+    "description": "locale:trait.sv_strait_warden.desc",
+    "provenance": {
+      "status": "invented",
+      "sourceIds": [],
+      "note": "original trait written for this game (Phase 6b); flavour drawn from model knowledge of the culture — needs verification"
+    }
+  },
+  {
+    "id": "sv_vajrayana",
+    "category": "faith",
+    "levels": [
+      {
+        "level": 1,
+        "label": "Vajrayana Adept",
+        "effects": {
+          "piety": 1
+        }
+      },
+      {
+        "level": 2,
+        "label": "Great Patron of Teachers",
+        "effects": {
+          "piety": 2
+        }
+      }
+    ],
+    "opposes": [],
+    "triggers": [
+      {
+        "when": "yearly",
+        "if": "piety >= 5",
+        "chanceBp": 500,
+        "gain": 1
+      }
+    ],
+    "factions": ["srivijaya"],
+    "description": "locale:trait.sv_vajrayana.desc",
+    "provenance": {
+      "status": "invented",
+      "sourceIds": [],
+      "note": "original trait written for this game (Phase 6b); flavour drawn from model knowledge of the culture — needs verification"
+    }
+  },
+  {
+    "id": "gn_tunka",
+    "category": "personal",
+    "levels": [
+      {
+        "level": 1,
+        "label": "Tunka of Wagadu",
+        "effects": {
+          "influence": 1
+        }
+      },
+      {
+        "level": 2,
+        "label": "Lord of Gold",
+        "effects": {
+          "influence": 1,
+          "renown": 1
+        }
+      }
+    ],
+    "opposes": [],
+    "triggers": [
+      {
+        "when": "yearly",
+        "if": "ruler == 1 && influence >= 4",
+        "chanceBp": 300,
+        "gain": 1
+      }
+    ],
+    "factions": ["ghana"],
+    "description": "locale:trait.gn_tunka.desc",
+    "provenance": {
+      "status": "invented",
+      "sourceIds": [],
+      "note": "original trait written for this game (Phase 6b); flavour drawn from model knowledge of the culture — needs verification"
+    }
+  },
+  {
+    "id": "gn_sacred_grove",
+    "category": "faith",
+    "levels": [
+      {
+        "level": 1,
+        "label": "Keeper of the Sacred Groves",
+        "effects": {
+          "piety": 1
+        }
+      },
+      {
+        "level": 2,
+        "label": "Guardian of the Ancestors",
+        "effects": {
+          "piety": 2
+        }
+      }
+    ],
+    "opposes": [],
+    "triggers": [
+      {
+        "when": "yearly",
+        "if": "piety >= 5",
+        "chanceBp": 500,
+        "gain": 1
+      }
+    ],
+    "factions": ["ghana"],
+    "description": "locale:trait.gn_sacred_grove.desc",
+    "provenance": {
+      "status": "invented",
+      "sourceIds": [],
+      "note": "original trait written for this game (Phase 6b); flavour drawn from model knowledge of the culture — needs verification"
+    }
+  },
+  {
+    "id": "gn_gold_monopoly",
+    "category": "governance",
+    "levels": [
+      {
+        "level": 1,
+        "label": "Keeper of the Nuggets",
+        "effects": {
+          "administration": 1
+        }
+      },
+      {
+        "level": 2,
+        "label": "Master of the Gold Monopoly",
+        "effects": {
+          "governorIncomeBp": 500
+        }
+      }
+    ],
+    "opposes": [],
+    "triggers": [
+      {
+        "when": "governor",
+        "if": "governor.order >= 6000",
+        "chanceBp": 800,
+        "gain": 1
+      }
+    ],
+    "factions": ["ghana"],
+    "description": "locale:trait.gn_gold_monopoly.desc",
+    "provenance": {
+      "status": "invented",
+      "sourceIds": [],
+      "note": "original trait written for this game (Phase 6b); flavour drawn from model knowledge of the culture — needs verification"
+    }
+  },
+  {
+    "id": "ka_mai",
+    "category": "personal",
+    "levels": [
+      {
+        "level": 1,
+        "label": "Mai of Kanem",
+        "effects": {
+          "influence": 1
+        }
+      },
+      {
+        "level": 2,
+        "label": "Sacred King",
+        "effects": {
+          "influence": 1,
+          "piety": 1
+        }
+      }
+    ],
+    "opposes": [],
+    "triggers": [
+      {
+        "when": "yearly",
+        "if": "ruler == 1 && influence >= 4",
+        "chanceBp": 300,
+        "gain": 1
+      }
+    ],
+    "factions": ["kanem"],
+    "description": "locale:trait.ka_mai.desc",
+    "provenance": {
+      "status": "invented",
+      "sourceIds": [],
+      "note": "original trait written for this game (Phase 6b); flavour drawn from model knowledge of the culture — needs verification"
+    }
+  },
+  {
+    "id": "ka_saharan_routes",
+    "category": "governance",
+    "levels": [
+      {
+        "level": 1,
+        "label": "Master of the Saharan Roads",
+        "effects": {
+          "administration": 1
+        }
+      },
+      {
+        "level": 2,
+        "label": "Lord of the Fezzan Road",
+        "effects": {
+          "governorIncomeBp": 400
+        }
+      }
+    ],
+    "opposes": [],
+    "triggers": [
+      {
+        "when": "governor",
+        "if": "governor.order >= 6000",
+        "chanceBp": 800,
+        "gain": 1
+      }
+    ],
+    "factions": ["kanem"],
+    "description": "locale:trait.ka_saharan_routes.desc",
+    "provenance": {
+      "status": "invented",
+      "sourceIds": [],
+      "note": "original trait written for this game (Phase 6b); flavour drawn from model knowledge of the culture — needs verification"
+    }
+  },
+  {
+    "id": "ka_lake_horseman",
+    "category": "military",
+    "levels": [
+      {
+        "level": 1,
+        "label": "Horseman of the Lake",
+        "effects": {
+          "command": 1
+        }
+      },
+      {
+        "level": 2,
+        "label": "Leader of Armoured Riders",
+        "effects": {
+          "command": 1,
+          "morale": 1
+        }
+      }
+    ],
+    "opposes": [],
+    "triggers": [
+      {
+        "when": "battle",
+        "if": "battle.won == 1 && battle.cavalryPct >= 30",
+        "chanceBp": 1500,
+        "gain": 1
+      }
+    ],
+    "factions": ["kanem"],
+    "description": "locale:trait.ka_lake_horseman.desc",
+    "provenance": {
+      "status": "invented",
+      "sourceIds": [],
+      "note": "original trait written for this game (Phase 6b); flavour drawn from model knowledge of the culture — needs verification"
+    }
+  },
+  {
+    "id": "mk_king_priest",
+    "category": "faith",
+    "levels": [
+      {
+        "level": 1,
+        "label": "Priest-King",
+        "effects": {
+          "piety": 1
+        }
+      },
+      {
+        "level": 2,
+        "label": "Holy King of Dotawo",
+        "effects": {
+          "piety": 2
+        }
+      }
+    ],
+    "opposes": [],
+    "triggers": [
+      {
+        "when": "yearly",
+        "if": "ruler == 1 && piety >= 4",
+        "chanceBp": 400,
+        "gain": 1
+      }
+    ],
+    "factions": ["makuria"],
+    "description": "locale:trait.mk_king_priest.desc",
+    "provenance": {
+      "status": "invented",
+      "sourceIds": [],
+      "note": "original trait written for this game (Phase 6b); flavour drawn from model knowledge of the culture — needs verification"
+    }
+  },
+  {
+    "id": "mk_bowmen_of_nubia",
+    "category": "military",
+    "levels": [
+      {
+        "level": 1,
+        "label": "Leader of Bowmen",
+        "effects": {
+          "command": 1
+        }
+      },
+      {
+        "level": 2,
+        "label": "Pupil-Smiter",
+        "effects": {
+          "command": 1,
+          "morale": 1
+        }
+      }
+    ],
+    "opposes": [],
+    "triggers": [
+      {
+        "when": "battle",
+        "if": "battle.won == 1 && battle.missilePct >= 30",
+        "chanceBp": 1500,
+        "gain": 1
+      }
+    ],
+    "factions": ["makuria"],
+    "description": "locale:trait.mk_bowmen_of_nubia.desc",
+    "provenance": {
+      "status": "invented",
+      "sourceIds": [],
+      "note": "original trait written for this game (Phase 6b); flavour drawn from model knowledge of the culture — needs verification"
+    }
+  },
+  {
+    "id": "mk_bakt_keeper",
+    "category": "governance",
+    "levels": [
+      {
+        "level": 1,
+        "label": "Keeper of the Bakt",
+        "effects": {
+          "administration": 1
+        }
+      },
+      {
+        "level": 2,
+        "label": "Wise Neighbour of Egypt",
+        "effects": {
+          "influence": 1,
+          "administration": 1
+        }
+      }
+    ],
+    "opposes": [],
+    "triggers": [
+      {
+        "when": "yearly",
+        "if": "ruler == 1 && atWar == 0",
+        "chanceBp": 300,
+        "gain": 1
+      }
+    ],
+    "factions": ["makuria"],
+    "description": "locale:trait.mk_bakt_keeper.desc",
+    "provenance": {
+      "status": "invented",
+      "sourceIds": [],
+      "note": "original trait written for this game (Phase 6b); flavour drawn from model knowledge of the culture — needs verification"
+    }
+  },
+  {
+    "id": "to_feathered_serpent",
+    "category": "faith",
+    "levels": [
+      {
+        "level": 1,
+        "label": "Servant of the Feathered Serpent",
+        "effects": {
+          "piety": 1
+        }
+      },
+      {
+        "level": 2,
+        "label": "Priest-King of Tollan",
+        "effects": {
+          "piety": 2
+        }
+      }
+    ],
+    "opposes": [],
+    "triggers": [
+      {
+        "when": "yearly",
+        "if": "piety >= 5",
+        "chanceBp": 500,
+        "gain": 1
+      }
+    ],
+    "factions": ["toltec"],
+    "description": "locale:trait.to_feathered_serpent.desc",
+    "provenance": {
+      "status": "invented",
+      "sourceIds": [],
+      "note": "original trait written for this game (Phase 6b); flavour drawn from model knowledge of the culture — needs verification"
+    }
+  },
+  {
+    "id": "to_tollan_artisan",
+    "category": "governance",
+    "levels": [
+      {
+        "level": 1,
+        "label": "Patron of Artisans",
+        "effects": {
+          "administration": 1
+        }
+      },
+      {
+        "level": 2,
+        "label": "Lord of Master Craftsmen",
+        "effects": {
+          "governorIncomeBp": 400
+        }
+      }
+    ],
+    "opposes": [],
+    "triggers": [
+      {
+        "when": "governor",
+        "if": "governor.built >= 1",
+        "chanceBp": 800,
+        "gain": 1
+      }
+    ],
+    "factions": ["toltec"],
+    "description": "locale:trait.to_tollan_artisan.desc",
+    "provenance": {
+      "status": "invented",
+      "sourceIds": [],
+      "note": "original trait written for this game (Phase 6b); flavour drawn from model knowledge of the culture — needs verification"
+    }
+  },
+  {
+    "id": "to_eagle_jaguar",
+    "category": "military",
+    "levels": [
+      {
+        "level": 1,
+        "label": "Eagle Warrior",
+        "effects": {
+          "command": 1
+        }
+      },
+      {
+        "level": 2,
+        "label": "Jaguar Commander",
+        "effects": {
+          "command": 1,
+          "morale": 1
+        }
+      }
+    ],
+    "opposes": [],
+    "triggers": [
+      {
+        "when": "battle",
+        "if": "battle.won == 1",
+        "chanceBp": 1500,
+        "gain": 1
+      }
+    ],
+    "factions": ["toltec"],
+    "description": "locale:trait.to_eagle_jaguar.desc",
+    "provenance": {
+      "status": "invented",
+      "sourceIds": [],
+      "note": "original trait written for this game (Phase 6b); flavour drawn from model knowledge of the culture — needs verification"
+    }
+  },
+  {
+    "id": "ci_itza_lord",
+    "category": "personal",
+    "levels": [
+      {
+        "level": 1,
+        "label": "Lord of the Itza",
+        "effects": {
+          "influence": 1
+        }
+      },
+      {
+        "level": 2,
+        "label": "Ruler of the Well City",
+        "effects": {
+          "influence": 1,
+          "renown": 1
+        }
+      }
+    ],
+    "opposes": [],
+    "triggers": [
+      {
+        "when": "yearly",
+        "if": "ruler == 1 && influence >= 4",
+        "chanceBp": 300,
+        "gain": 1
+      }
+    ],
+    "factions": ["chichen"],
+    "description": "locale:trait.ci_itza_lord.desc",
+    "provenance": {
+      "status": "invented",
+      "sourceIds": [],
+      "note": "original trait written for this game (Phase 6b); flavour drawn from model knowledge of the culture — needs verification"
+    }
+  },
+  {
+    "id": "ci_cenote_priest",
+    "category": "faith",
+    "levels": [
+      {
+        "level": 1,
+        "label": "Priest of the Sacred Well",
+        "effects": {
+          "piety": 1
+        }
+      },
+      {
+        "level": 2,
+        "label": "Speaker at the Cenote",
+        "effects": {
+          "piety": 2
+        }
+      }
+    ],
+    "opposes": [],
+    "triggers": [
+      {
+        "when": "yearly",
+        "if": "piety >= 5",
+        "chanceBp": 500,
+        "gain": 1
+      }
+    ],
+    "factions": ["chichen"],
+    "description": "locale:trait.ci_cenote_priest.desc",
+    "provenance": {
+      "status": "invented",
+      "sourceIds": [],
+      "note": "original trait written for this game (Phase 6b); flavour drawn from model knowledge of the culture — needs verification"
+    }
+  },
+  {
+    "id": "ci_coastal_trader",
+    "category": "governance",
+    "levels": [
+      {
+        "level": 1,
+        "label": "Coastal Trader",
+        "effects": {
+          "administration": 1
+        }
+      },
+      {
+        "level": 2,
+        "label": "Master of the Canoe Trade",
+        "effects": {
+          "governorIncomeBp": 400
+        }
+      }
+    ],
+    "opposes": [],
+    "triggers": [
+      {
+        "when": "governor",
+        "if": "governor.order >= 6000",
+        "chanceBp": 800,
+        "gain": 1
+      }
+    ],
+    "factions": ["chichen"],
+    "description": "locale:trait.ci_coastal_trader.desc",
+    "provenance": {
+      "status": "invented",
+      "sourceIds": [],
+      "note": "original trait written for this game (Phase 6b); flavour drawn from model knowledge of the culture — needs verification"
+    }
+  },
+  {
+    "id": "ti_gateway_lord",
+    "category": "faith",
+    "levels": [
+      {
+        "level": 1,
+        "label": "Lord of the Gateway",
+        "effects": {
+          "piety": 1
+        }
+      },
+      {
+        "level": 2,
+        "label": "Keeper of the Sun Gate",
+        "effects": {
+          "piety": 2
+        }
+      }
+    ],
+    "opposes": [],
+    "triggers": [
+      {
+        "when": "yearly",
+        "if": "piety >= 5",
+        "chanceBp": 500,
+        "gain": 1
+      }
+    ],
+    "factions": ["tiwanaku"],
+    "description": "locale:trait.ti_gateway_lord.desc",
+    "provenance": {
+      "status": "invented",
+      "sourceIds": [],
+      "note": "original trait written for this game (Phase 6b); flavour drawn from model knowledge of the culture — needs verification"
+    }
+  },
+  {
+    "id": "ti_altiplano_herder",
+    "category": "personal",
+    "levels": [
+      {
+        "level": 1,
+        "label": "Lord of Llamas",
+        "effects": {
+          "administration": 1
+        }
+      },
+      {
+        "level": 2,
+        "label": "Master of the Caravans",
+        "effects": {
+          "administration": 1,
+          "influence": 1
+        }
+      }
+    ],
+    "opposes": [],
+    "triggers": [
+      {
+        "when": "yearly",
+        "if": "ruler == 1",
+        "chanceBp": 300,
+        "gain": 1
+      }
+    ],
+    "factions": ["tiwanaku"],
+    "description": "locale:trait.ti_altiplano_herder.desc",
+    "provenance": {
+      "status": "invented",
+      "sourceIds": [],
+      "note": "original trait written for this game (Phase 6b); flavour drawn from model knowledge of the culture — needs verification"
+    }
+  },
+  {
+    "id": "ti_raised_field",
+    "category": "governance",
+    "levels": [
+      {
+        "level": 1,
+        "label": "Keeper of the Fields",
+        "effects": {
+          "administration": 1
+        }
+      },
+      {
+        "level": 2,
+        "label": "Master of the Lake Fields",
+        "effects": {
+          "governorIncomeBp": 400
+        }
+      }
+    ],
+    "opposes": [],
+    "triggers": [
+      {
+        "when": "governor",
+        "if": "governor.built >= 1",
+        "chanceBp": 800,
+        "gain": 1
+      }
+    ],
+    "factions": ["tiwanaku"],
+    "description": "locale:trait.ti_raised_field.desc",
+    "provenance": {
+      "status": "invented",
+      "sourceIds": [],
+      "note": "original trait written for this game (Phase 6b); flavour drawn from model knowledge of the culture — needs verification"
+    }
+  }
+]

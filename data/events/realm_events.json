@@ -1,0 +1,3163 @@
+[
+  {
+    "id": "england_danegeld",
+    "faction": "england",
+    "title": "The Danish fleets return",
+    "text": "Danish crews are raiding the coasts again and demand silver to leave. The witan is divided: pay the tribute and buy time, or call out the shire levies and fight on every shore.",
+    "yearFrom": 1000,
+    "yearTo": 1016,
+    "chancePerYearBp": 1200,
+    "once": true,
+    "conditions": [
+      {
+        "kind": "atPeace"
+      }
+    ],
+    "choices": [
+      {
+        "id": "pay",
+        "label": "Pay the tribute",
+        "effects": [
+          {
+            "kind": "treasury",
+            "value": -1500
+          },
+          {
+            "kind": "reputation",
+            "value": -3
+          }
+        ],
+        "ai": 70
+      },
+      {
+        "id": "fight",
+        "label": "Call out the fyrd",
+        "effects": [
+          {
+            "kind": "units",
+            "settlement": "capital",
+            "unit": "lw_levy_spearmen",
+            "count": 2
+          },
+          {
+            "kind": "treasury",
+            "value": -300
+          },
+          {
+            "kind": "trait",
+            "who": "ruler",
+            "trait": "bold",
+            "gain": 1
+          }
+        ],
+        "ai": 30
+      }
+    ],
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "Danegeld payments under Æthelred II (991–1012); model knowledge — needs verification; event text is original"
+    }
+  },
+  {
+    "id": "england_shire_courts",
+    "faction": "england",
+    "title": "The shire courts",
+    "text": "Royal reeves report that the shire and hundred courts meet irregularly and justice depends on local magnates. A firmer hand could raise order and revenue, at the cost of goodwill among the thegns.",
+    "yearFrom": 1000,
+    "yearTo": 1100,
+    "chancePerYearBp": 800,
+    "once": true,
+    "conditions": [],
+    "choices": [
+      {
+        "id": "reform",
+        "label": "Send royal reeves to every shire",
+        "effects": [
+          {
+            "kind": "treasury",
+            "value": -600
+          },
+          {
+            "kind": "trait",
+            "who": "ruler",
+            "trait": "just_judge",
+            "gain": 1
+          },
+          {
+            "kind": "reputation",
+            "value": 3
+          }
+        ],
+        "ai": 60
+      },
+      {
+        "id": "leave",
+        "label": "Leave the shires to their lords",
+        "effects": [
+          {
+            "kind": "treasury",
+            "value": 300
+          }
+        ],
+        "ai": 40
+      }
+    ],
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "late Anglo-Saxon shire and hundred courts; model knowledge — needs verification; event text is original"
+    }
+  },
+  {
+    "id": "france_peace_of_god",
+    "faction": "france",
+    "title": "The Peace of God",
+    "text": "Bishops in the south summon great assemblies where knights swear on relics to spare churches, clergy and the poor. Supporting the movement pleases the Church but restrains your vassals' private wars.",
+    "yearFrom": 1000,
+    "yearTo": 1050,
+    "chancePerYearBp": 1200,
+    "once": true,
+    "conditions": [],
+    "choices": [
+      {
+        "id": "support",
+        "label": "Support the councils",
+        "effects": [
+          {
+            "kind": "standing",
+            "value": 10
+          },
+          {
+            "kind": "reputation",
+            "value": 5
+          },
+          {
+            "kind": "treasury",
+            "value": -400
+          }
+        ],
+        "ai": 70
+      },
+      {
+        "id": "distance",
+        "label": "Keep the crown apart",
+        "effects": [
+          {
+            "kind": "treasury",
+            "value": 200
+          },
+          {
+            "kind": "standing",
+            "value": -5
+          }
+        ],
+        "ai": 30
+      }
+    ],
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "Peace of God councils (from 989); model knowledge — needs verification; event text is original"
+    }
+  },
+  {
+    "id": "france_fairs",
+    "faction": "france",
+    "title": "A new fair",
+    "text": "Merchants ask for royal protection for a seasonal fair on the roads near your capital. Granting the charter means tolls for the treasury and traffic on the roads.",
+    "yearFrom": 1000,
+    "yearTo": 1200,
+    "chancePerYearBp": 900,
+    "once": true,
+    "conditions": [],
+    "choices": [
+      {
+        "id": "grant",
+        "label": "Grant the charter",
+        "effects": [
+          {
+            "kind": "buildingLevel",
+            "settlement": "capital",
+            "chain": "markets"
+          },
+          {
+            "kind": "treasury",
+            "value": -300
+          }
+        ],
+        "ai": 75
+      },
+      {
+        "id": "refuse",
+        "label": "Refuse; the lords will object",
+        "effects": [
+          {
+            "kind": "reputation",
+            "value": -2
+          }
+        ],
+        "ai": 25
+      }
+    ],
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "growth of regional fairs in Capetian France; model knowledge — needs verification; event text is original"
+    }
+  },
+  {
+    "id": "hre_italian_journey",
+    "faction": "hre",
+    "title": "The journey to Rome",
+    "text": "The emperor's presence is demanded south of the Alps: Roman nobles quarrel, the pope asks for protection and the Lombard cities expect confirmation of their rights. The expedition is costly and long.",
+    "yearFrom": 1000,
+    "yearTo": 1050,
+    "chancePerYearBp": 1200,
+    "once": true,
+    "conditions": [],
+    "choices": [
+      {
+        "id": "go",
+        "label": "Cross the Alps with the court",
+        "effects": [
+          {
+            "kind": "treasury",
+            "value": -1500
+          },
+          {
+            "kind": "standing",
+            "value": 12
+          },
+          {
+            "kind": "trait",
+            "who": "ruler",
+            "trait": "pilgrim",
+            "gain": 1
+          }
+        ],
+        "ai": 60
+      },
+      {
+        "id": "stay",
+        "label": "Rule from Germany this year",
+        "effects": [
+          {
+            "kind": "treasury",
+            "value": 400
+          },
+          {
+            "kind": "standing",
+            "value": -6
+          }
+        ],
+        "ai": 40
+      }
+    ],
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "imperial Italian expeditions (Otto III, Henry II); model knowledge — needs verification; event text is original"
+    }
+  },
+  {
+    "id": "hre_bishop_counts",
+    "faction": "hre",
+    "title": "Bishops as counts",
+    "text": "Your counsellors propose granting counties to loyal bishops, who cannot found rival dynasties and whose sees revert to the crown. The nobility watch suspiciously.",
+    "yearFrom": 1000,
+    "yearTo": 1076,
+    "chancePerYearBp": 1200,
+    "once": true,
+    "conditions": [],
+    "choices": [
+      {
+        "id": "grant",
+        "label": "Grant counties to the bishops",
+        "effects": [
+          {
+            "kind": "standing",
+            "value": 8
+          },
+          {
+            "kind": "treasury",
+            "value": 500
+          },
+          {
+            "kind": "reputation",
+            "value": -2
+          }
+        ],
+        "ai": 65
+      },
+      {
+        "id": "nobles",
+        "label": "Keep counties with the nobility",
+        "effects": [
+          {
+            "kind": "reputation",
+            "value": 3
+          }
+        ],
+        "ai": 35
+      }
+    ],
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "the imperial church system (Reichskirchensystem); model knowledge — needs verification; event text is original"
+    }
+  },
+  {
+    "id": "denmark_england_raid",
+    "faction": "denmark",
+    "title": "Silver from England",
+    "text": "Your jarls urge a great expedition across the North Sea, where the English king pays well to be left in peace. A successful voyage fills the treasury and binds the warriors to you.",
+    "yearFrom": 1000,
+    "yearTo": 1016,
+    "chancePerYearBp": 1200,
+    "once": true,
+    "conditions": [],
+    "choices": [
+      {
+        "id": "sail",
+        "label": "Lead the fleet west",
+        "effects": [
+          {
+            "kind": "treasury",
+            "value": 1800
+          },
+          {
+            "kind": "trait",
+            "who": "ruler",
+            "trait": "sea_wolf",
+            "gain": 1
+          },
+          {
+            "kind": "reputation",
+            "value": -5
+          }
+        ],
+        "ai": 70
+      },
+      {
+        "id": "home",
+        "label": "Keep the warriors at home",
+        "effects": [
+          {
+            "kind": "units",
+            "settlement": "capital",
+            "unit": "ng_freeholder_levy",
+            "count": 2
+          }
+        ],
+        "ai": 30
+      }
+    ],
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "Sweyn Forkbeard's English campaigns (1003–1013); model knowledge — needs verification; event text is original"
+    }
+  },
+  {
+    "id": "denmark_churches",
+    "faction": "denmark",
+    "title": "Missionaries from Bremen",
+    "text": "Priests sent by the archbishop of Hamburg-Bremen ask leave to build churches in your towns. Some chieftains still keep the old sacrifices and resent the new faith.",
+    "yearFrom": 1000,
+    "yearTo": 1100,
+    "chancePerYearBp": 1200,
+    "once": true,
+    "conditions": [],
+    "choices": [
+      {
+        "id": "welcome",
+        "label": "Welcome the missionaries",
+        "effects": [
+          {
+            "kind": "faith",
+            "settlement": "capital",
+            "religion": "latin_christianity",
+            "bp": 1500
+          },
+          {
+            "kind": "standing",
+            "value": 8
+          },
+          {
+            "kind": "grievance",
+            "faction": "sweden",
+            "value": 5
+          }
+        ],
+        "ai": 65
+      },
+      {
+        "id": "slow",
+        "label": "Let each chieftain decide",
+        "effects": [
+          {
+            "kind": "reputation",
+            "value": 2
+          }
+        ],
+        "ai": 35
+      }
+    ],
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "Christianisation of Denmark; model knowledge — needs verification; event text is original"
+    }
+  },
+  {
+    "id": "venice_dalmatia",
+    "faction": "venice",
+    "title": "The Dalmatian expedition",
+    "text": "Narentine pirates harass Venetian ships and the Dalmatian towns ask the doge for protection. A fleet in the Adriatic would make Venice lord of the coast.",
+    "yearFrom": 1000,
+    "yearTo": 1010,
+    "chancePerYearBp": 1200,
+    "once": true,
+    "conditions": [],
+    "choices": [
+      {
+        "id": "sail",
+        "label": "Send the fleet to Dalmatia",
+        "effects": [
+          {
+            "kind": "treasury",
+            "value": -800
+          },
+          {
+            "kind": "reputation",
+            "value": 4
+          },
+          {
+            "kind": "trait",
+            "who": "ruler",
+            "trait": "sea_wolf",
+            "gain": 1
+          },
+          {
+            "kind": "grievance",
+            "faction": "croatia",
+            "value": 15
+          }
+        ],
+        "ai": 70
+      },
+      {
+        "id": "trade",
+        "label": "Keep to trade",
+        "effects": [
+          {
+            "kind": "treasury",
+            "value": 400
+          }
+        ],
+        "ai": 30
+      }
+    ],
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "Pietro II Orseolo's Dalmatian expedition of 1000; model knowledge — needs verification; event text is original"
+    }
+  },
+  {
+    "id": "venice_chrysobull",
+    "faction": "venice",
+    "title": "Privileges in Constantinople",
+    "text": "Byzantine officials offer lower customs in the capital in return for Venetian ships carrying imperial troops when needed.",
+    "yearFrom": 1000,
+    "yearTo": 1100,
+    "chancePerYearBp": 900,
+    "once": true,
+    "conditions": [],
+    "choices": [
+      {
+        "id": "accept",
+        "label": "Accept the bargain",
+        "effects": [
+          {
+            "kind": "treasury",
+            "value": 1200
+          },
+          {
+            "kind": "reputation",
+            "value": 2
+          }
+        ],
+        "ai": 80
+      },
+      {
+        "id": "refuse",
+        "label": "Keep Venice free of obligations",
+        "effects": [
+          {
+            "kind": "reputation",
+            "value": 2
+          }
+        ],
+        "ai": 20
+      }
+    ],
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "Byzantine chrysobulls for Venice (992, 1082); model knowledge — needs verification; event text is original"
+    }
+  },
+  {
+    "id": "byz_bulgar_campaign",
+    "faction": "byzantium",
+    "title": "A year in the Balkans",
+    "text": "The emperor proposes to campaign in Bulgaria through the winter instead of returning to the capital, taking fortress after fortress. The army is weary but the enemy is pressed.",
+    "yearFrom": 1000,
+    "yearTo": 1018,
+    "chancePerYearBp": 1200,
+    "once": true,
+    "conditions": [
+      {
+        "kind": "atWarWith",
+        "faction": "bulgaria"
+      }
+    ],
+    "choices": [
+      {
+        "id": "campaign",
+        "label": "Campaign without pause",
+        "effects": [
+          {
+            "kind": "trait",
+            "who": "ruler",
+            "trait": "veteran",
+            "gain": 1
+          },
+          {
+            "kind": "treasury",
+            "value": -800
+          },
+          {
+            "kind": "units",
+            "settlement": "capital",
+            "unit": "bc_skoutatoi",
+            "count": 2
+          }
+        ],
+        "ai": 70
+      },
+      {
+        "id": "rest",
+        "label": "Winter in Constantinople",
+        "effects": [
+          {
+            "kind": "treasury",
+            "value": 300
+          }
+        ],
+        "ai": 30
+      }
+    ],
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "Basil II's Bulgarian campaigns; model knowledge — needs verification; event text is original"
+    }
+  },
+  {
+    "id": "byz_allelengyon",
+    "faction": "byzantium",
+    "title": "The great landowners",
+    "text": "Provincial magnates are buying up the land of poor soldiers and peasants. A law making the rich pay the taxes of their poorer neighbours would protect the themes but anger the powerful.",
+    "yearFrom": 1000,
+    "yearTo": 1028,
+    "chancePerYearBp": 1200,
+    "once": true,
+    "conditions": [],
+    "choices": [
+      {
+        "id": "law",
+        "label": "Make the powerful pay",
+        "effects": [
+          {
+            "kind": "treasury",
+            "value": 900
+          },
+          {
+            "kind": "trait",
+            "who": "ruler",
+            "trait": "just_judge",
+            "gain": 1
+          },
+          {
+            "kind": "reputation",
+            "value": -3
+          }
+        ],
+        "ai": 55
+      },
+      {
+        "id": "relent",
+        "label": "Spare the magnates",
+        "effects": [
+          {
+            "kind": "reputation",
+            "value": 3
+          },
+          {
+            "kind": "treasury",
+            "value": -200
+          }
+        ],
+        "ai": 45
+      }
+    ],
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "the allelengyon tax of Basil II; model knowledge — needs verification; event text is original"
+    }
+  },
+  {
+    "id": "bulgaria_mountain_forts",
+    "faction": "bulgaria",
+    "title": "Fortify the passes",
+    "text": "Your generals advise holding the mountain passes with walls and ditches rather than meeting the Roman army in the open field.",
+    "yearFrom": 1000,
+    "yearTo": 1018,
+    "chancePerYearBp": 1200,
+    "once": true,
+    "conditions": [],
+    "choices": [
+      {
+        "id": "fortify",
+        "label": "Build walls in the passes",
+        "effects": [
+          {
+            "kind": "buildingLevel",
+            "settlement": "capital",
+            "chain": "walls"
+          },
+          {
+            "kind": "treasury",
+            "value": -700
+          }
+        ],
+        "ai": 70
+      },
+      {
+        "id": "field",
+        "label": "Gather a field army",
+        "effects": [
+          {
+            "kind": "units",
+            "settlement": "capital",
+            "unit": "sc_levy_spearmen",
+            "count": 3
+          }
+        ],
+        "ai": 30
+      }
+    ],
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "Bulgarian defence of the Kleidion pass (1014); model knowledge — needs verification; event text is original"
+    }
+  },
+  {
+    "id": "bulgaria_patriarch",
+    "faction": "bulgaria",
+    "title": "The Bulgarian church",
+    "text": "The archbishop of Ohrid asks for gifts to the churches of the realm, whose clergy preach in Slavonic and keep the people loyal.",
+    "yearFrom": 1000,
+    "yearTo": 1050,
+    "chancePerYearBp": 1200,
+    "once": true,
+    "conditions": [],
+    "choices": [
+      {
+        "id": "endow",
+        "label": "Endow the churches",
+        "effects": [
+          {
+            "kind": "treasury",
+            "value": -500
+          },
+          {
+            "kind": "standing",
+            "value": 8
+          },
+          {
+            "kind": "buildingLevel",
+            "settlement": "capital",
+            "chain": "worship_orthodox"
+          }
+        ],
+        "ai": 70
+      },
+      {
+        "id": "save",
+        "label": "The treasury cannot spare it",
+        "effects": [
+          {
+            "kind": "standing",
+            "value": -4
+          }
+        ],
+        "ai": 30
+      }
+    ],
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "archbishopric of Ohrid and Slavonic liturgy; model knowledge — needs verification; event text is original"
+    }
+  },
+  {
+    "id": "rus_pecheneg_walls",
+    "faction": "rus",
+    "title": "The serpent walls",
+    "text": "Pecheneg riders raid the southern frontier each summer. Your counsellors propose new forts and earthen walls on the steppe edge, garrisoned by men from the north.",
+    "yearFrom": 1000,
+    "yearTo": 1036,
+    "chancePerYearBp": 1200,
+    "once": true,
+    "conditions": [],
+    "choices": [
+      {
+        "id": "build",
+        "label": "Build the frontier forts",
+        "effects": [
+          {
+            "kind": "buildingLevel",
+            "settlement": "capital",
+            "chain": "walls"
+          },
+          {
+            "kind": "treasury",
+            "value": -800
+          }
+        ],
+        "ai": 70
+      },
+      {
+        "id": "pay",
+        "label": "Buy peace from the khans",
+        "effects": [
+          {
+            "kind": "treasury",
+            "value": -500
+          },
+          {
+            "kind": "reputation",
+            "value": -1
+          }
+        ],
+        "ai": 30
+      }
+    ],
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "Vladimir's fortified lines south of Kyiv; model knowledge — needs verification; event text is original"
+    }
+  },
+  {
+    "id": "rus_novgorod",
+    "faction": "rus",
+    "title": "Tribute from Novgorod",
+    "text": "Your son in Novgorod is slow to send the yearly tribute and the townsmen grumble about Kyiv's demands.",
+    "yearFrom": 1000,
+    "yearTo": 1050,
+    "chancePerYearBp": 1200,
+    "once": true,
+    "conditions": [
+      {
+        "kind": "holds",
+        "settlement": "novgorod"
+      }
+    ],
+    "choices": [
+      {
+        "id": "demand",
+        "label": "Demand the full tribute",
+        "effects": [
+          {
+            "kind": "treasury",
+            "value": 800
+          },
+          {
+            "kind": "reputation",
+            "value": -2
+          }
+        ],
+        "ai": 50
+      },
+      {
+        "id": "ease",
+        "label": "Let Novgorod keep more",
+        "effects": [
+          {
+            "kind": "reputation",
+            "value": 3
+          },
+          {
+            "kind": "treasury",
+            "value": -200
+          }
+        ],
+        "ai": 50
+      }
+    ],
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "Yaroslav refused Novgorod's tribute in 1014; model knowledge — needs verification; event text is original"
+    }
+  },
+  {
+    "id": "hungary_crown",
+    "faction": "hungary",
+    "title": "A crown from Rome",
+    "text": "Envoys return from the pope with a crown and blessing for your ruler. Accepting a coronation makes Hungary a Christian kingdom, though some lords keep to the old ways.",
+    "yearFrom": 1000,
+    "yearTo": 1010,
+    "chancePerYearBp": 1200,
+    "once": true,
+    "conditions": [],
+    "choices": [
+      {
+        "id": "crown",
+        "label": "Be crowned king",
+        "effects": [
+          {
+            "kind": "standing",
+            "value": 15
+          },
+          {
+            "kind": "reputation",
+            "value": 5
+          },
+          {
+            "kind": "faith",
+            "settlement": "capital",
+            "religion": "latin_christianity",
+            "bp": 1500
+          }
+        ],
+        "ai": 80
+      },
+      {
+        "id": "wait",
+        "label": "Delay the ceremony",
+        "effects": [
+          {
+            "kind": "reputation",
+            "value": -2
+          }
+        ],
+        "ai": 20
+      }
+    ],
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "[U] Stephen's coronation (1000 or 1001); model knowledge — needs verification; event text is original"
+    }
+  },
+  {
+    "id": "hungary_koppany",
+    "faction": "hungary",
+    "title": "The old lords",
+    "text": "A powerful kinsman claims the right to rule by the old custom of seniority and gathers followers who keep the old faith.",
+    "yearFrom": 1000,
+    "yearTo": 1040,
+    "chancePerYearBp": 1200,
+    "once": true,
+    "conditions": [],
+    "choices": [
+      {
+        "id": "crush",
+        "label": "Raise an army against him",
+        "effects": [
+          {
+            "kind": "units",
+            "settlement": "capital",
+            "unit": "sc_magyar_horse_archers",
+            "count": 2
+          },
+          {
+            "kind": "treasury",
+            "value": -500
+          },
+          {
+            "kind": "trait",
+            "who": "ruler",
+            "trait": "cruel",
+            "gain": 1
+          }
+        ],
+        "ai": 50
+      },
+      {
+        "id": "reconcile",
+        "label": "Grant him lands",
+        "effects": [
+          {
+            "kind": "treasury",
+            "value": -400
+          },
+          {
+            "kind": "trait",
+            "who": "ruler",
+            "trait": "merciful",
+            "gain": 1
+          }
+        ],
+        "ai": 50
+      }
+    ],
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "rebellions of Koppány (997) and Ajtony (c. 1008); model knowledge — needs verification; event text is original"
+    }
+  },
+  {
+    "id": "georgia_unification",
+    "faction": "georgia",
+    "title": "The inheritance of Kartli",
+    "text": "The death of an elder kinsman leaves the eastern lands of Kartli without a lord. Claiming them unites the Georgian realms, but the nobles of the east demand rewards.",
+    "yearFrom": 1000,
+    "yearTo": 1030,
+    "chancePerYearBp": 1200,
+    "once": true,
+    "conditions": [],
+    "choices": [
+      {
+        "id": "claim",
+        "label": "Claim the inheritance",
+        "effects": [
+          {
+            "kind": "treasury",
+            "value": -600
+          },
+          {
+            "kind": "reputation",
+            "value": 4
+          },
+          {
+            "kind": "trait",
+            "who": "ruler",
+            "trait": "ambitious",
+            "gain": 1
+          }
+        ],
+        "ai": 70
+      },
+      {
+        "id": "wait",
+        "label": "Leave it to the nobles",
+        "effects": [
+          {
+            "kind": "treasury",
+            "value": 200
+          }
+        ],
+        "ai": 30
+      }
+    ],
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "Bagrat III became king of a united Georgia in 1008; model knowledge — needs verification; event text is original"
+    }
+  },
+  {
+    "id": "georgia_cathedral",
+    "faction": "georgia",
+    "title": "A great cathedral",
+    "text": "Master builders propose a great domed cathedral that would proclaim the new kingdom's faith and wealth.",
+    "yearFrom": 1000,
+    "yearTo": 1100,
+    "chancePerYearBp": 800,
+    "once": true,
+    "conditions": [],
+    "choices": [
+      {
+        "id": "build",
+        "label": "Commission the cathedral",
+        "effects": [
+          {
+            "kind": "treasury",
+            "value": -1200
+          },
+          {
+            "kind": "standing",
+            "value": 10
+          },
+          {
+            "kind": "buildingLevel",
+            "settlement": "capital",
+            "chain": "worship_orthodox"
+          }
+        ],
+        "ai": 70
+      },
+      {
+        "id": "later",
+        "label": "Not now",
+        "effects": [],
+        "ai": 30
+      }
+    ],
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "Bagrati cathedral in Kutaisi (completed 1003); model knowledge — needs verification; event text is original"
+    }
+  },
+  {
+    "id": "leon_fueros",
+    "faction": "leon",
+    "title": "Charters for the settlers",
+    "text": "Settlers will come to the empty frontier only if they receive charters with privileges and low dues.",
+    "yearFrom": 1000,
+    "yearTo": 1100,
+    "chancePerYearBp": 1200,
+    "once": true,
+    "conditions": [],
+    "choices": [
+      {
+        "id": "grant",
+        "label": "Grant the fueros",
+        "effects": [
+          {
+            "kind": "population",
+            "settlement": "capital",
+            "pct": 8
+          },
+          {
+            "kind": "treasury",
+            "value": -400
+          }
+        ],
+        "ai": 70
+      },
+      {
+        "id": "refuse",
+        "label": "Keep the old dues",
+        "effects": [
+          {
+            "kind": "treasury",
+            "value": 300
+          }
+        ],
+        "ai": 30
+      }
+    ],
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "the fuero of León (1017); model knowledge — needs verification; event text is original"
+    }
+  },
+  {
+    "id": "leon_santiago",
+    "faction": "leon",
+    "title": "Pilgrims to Santiago",
+    "text": "Pilgrims from beyond the Pyrenees are travelling to the shrine of Saint James in growing numbers. Roads and hospices would bring piety and coin.",
+    "yearFrom": 1000,
+    "yearTo": 1150,
+    "chancePerYearBp": 1200,
+    "once": true,
+    "conditions": [
+      {
+        "kind": "holds",
+        "settlement": "santiago"
+      }
+    ],
+    "choices": [
+      {
+        "id": "build",
+        "label": "Build roads and hospices",
+        "effects": [
+          {
+            "kind": "buildingLevel",
+            "settlement": "santiago",
+            "chain": "roads"
+          },
+          {
+            "kind": "standing",
+            "value": 8
+          },
+          {
+            "kind": "treasury",
+            "value": -500
+          }
+        ],
+        "ai": 70
+      },
+      {
+        "id": "ignore",
+        "label": "Leave it to the monks",
+        "effects": [],
+        "ai": 30
+      }
+    ],
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "the pilgrimage road to Santiago; model knowledge — needs verification; event text is original"
+    }
+  },
+  {
+    "id": "cordoba_almanzor",
+    "faction": "cordoba",
+    "title": "The chamberlain's summer campaign",
+    "text": "The all-powerful chamberlain proposes another summer expedition against the Christian north, bringing booty and glory to his name, if not to the caliph's.",
+    "yearFrom": 1000,
+    "yearTo": 1009,
+    "chancePerYearBp": 1200,
+    "once": true,
+    "conditions": [],
+    "choices": [
+      {
+        "id": "campaign",
+        "label": "Send the summer campaign",
+        "effects": [
+          {
+            "kind": "treasury",
+            "value": 1200
+          },
+          {
+            "kind": "units",
+            "settlement": "capital",
+            "unit": "aa_berber_light_cavalry",
+            "count": 2
+          },
+          {
+            "kind": "grievance",
+            "faction": "leon",
+            "value": 15
+          }
+        ],
+        "ai": 70
+      },
+      {
+        "id": "peace",
+        "label": "Keep the frontier quiet",
+        "effects": [
+          {
+            "kind": "reputation",
+            "value": 3
+          }
+        ],
+        "ai": 30
+      }
+    ],
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "al-Mansur's campaigns (d. 1002); model knowledge — needs verification; event text is original"
+    }
+  },
+  {
+    "id": "cordoba_library",
+    "faction": "cordoba",
+    "title": "The great library",
+    "text": "Scholars ask the caliph to buy books from Baghdad and Cairo for the palace library and to fund copyists.",
+    "yearFrom": 1000,
+    "yearTo": 1100,
+    "chancePerYearBp": 800,
+    "once": true,
+    "conditions": [],
+    "choices": [
+      {
+        "id": "buy",
+        "label": "Fund the library",
+        "effects": [
+          {
+            "kind": "treasury",
+            "value": -800
+          },
+          {
+            "kind": "buildingLevel",
+            "settlement": "capital",
+            "chain": "learning"
+          },
+          {
+            "kind": "trait",
+            "who": "ruler",
+            "trait": "patron_of_scholars",
+            "gain": 1
+          }
+        ],
+        "ai": 65
+      },
+      {
+        "id": "thrift",
+        "label": "The treasury has other needs",
+        "effects": [
+          {
+            "kind": "treasury",
+            "value": 100
+          }
+        ],
+        "ai": 35
+      }
+    ],
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "the Umayyad library of al-Hakam II; model knowledge — needs verification; event text is original"
+    }
+  },
+  {
+    "id": "fatimid_dar_al_ilm",
+    "faction": "fatimids",
+    "title": "The House of Knowledge",
+    "text": "The caliph is urged to found a house of learning in Cairo, open to scholars of all branches and stocked from the palace libraries.",
+    "yearFrom": 1000,
+    "yearTo": 1030,
+    "chancePerYearBp": 1200,
+    "once": true,
+    "conditions": [],
+    "choices": [
+      {
+        "id": "found",
+        "label": "Found the house of learning",
+        "effects": [
+          {
+            "kind": "treasury",
+            "value": -900
+          },
+          {
+            "kind": "buildingLevel",
+            "settlement": "capital",
+            "chain": "learning"
+          },
+          {
+            "kind": "trait",
+            "who": "ruler",
+            "trait": "patron_of_scholars",
+            "gain": 1
+          }
+        ],
+        "ai": 70
+      },
+      {
+        "id": "no",
+        "label": "Not this year",
+        "effects": [],
+        "ai": 30
+      }
+    ],
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "Dar al-Ilm founded in 1005; model knowledge — needs verification; event text is original"
+    }
+  },
+  {
+    "id": "fatimid_nile",
+    "faction": "fatimids",
+    "title": "A low Nile",
+    "text": "The Nile flood falls short and grain prices rise in Fustat and Cairo. The people look to the caliph.",
+    "yearFrom": 1000,
+    "yearTo": 1200,
+    "chancePerYearBp": 600,
+    "once": true,
+    "conditions": [],
+    "choices": [
+      {
+        "id": "grain",
+        "label": "Open the state granaries",
+        "effects": [
+          {
+            "kind": "treasury",
+            "value": -1000
+          },
+          {
+            "kind": "reputation",
+            "value": 4
+          },
+          {
+            "kind": "trait",
+            "who": "ruler",
+            "trait": "friend_of_the_poor",
+            "gain": 1
+          }
+        ],
+        "ai": 60
+      },
+      {
+        "id": "prices",
+        "label": "Fix prices and punish hoarders",
+        "effects": [
+          {
+            "kind": "reputation",
+            "value": -2
+          },
+          {
+            "kind": "population",
+            "settlement": "capital",
+            "pct": -3
+          }
+        ],
+        "ai": 40
+      }
+    ],
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "Nile shortfalls and famine (e.g. 1007, 1065–72); model knowledge — needs verification; event text is original"
+    }
+  },
+  {
+    "id": "zirid_allegiance",
+    "faction": "zirids",
+    "title": "Allegiance to Cairo",
+    "text": "Sunni scholars in Kairouan urge the emir to stop naming the Fatimid caliph in the Friday prayer. Breaking with Cairo would please the city but anger the caliph.",
+    "yearFrom": 1000,
+    "yearTo": 1060,
+    "chancePerYearBp": 500,
+    "once": true,
+    "conditions": [],
+    "choices": [
+      {
+        "id": "break",
+        "label": "Name the Abbasid caliph instead",
+        "effects": [
+          {
+            "kind": "faith",
+            "settlement": "capital",
+            "religion": "sunni_islam",
+            "bp": 1000
+          },
+          {
+            "kind": "grievance",
+            "faction": "fatimids",
+            "value": 30
+          },
+          {
+            "kind": "reputation",
+            "value": 2
+          }
+        ],
+        "ai": 40
+      },
+      {
+        "id": "stay",
+        "label": "Keep faith with Cairo",
+        "effects": [
+          {
+            "kind": "standing",
+            "value": 5
+          }
+        ],
+        "ai": 60
+      }
+    ],
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "Zirid break with the Fatimids (1040s); model knowledge — needs verification; event text is original"
+    }
+  },
+  {
+    "id": "zirid_kairouan_markets",
+    "faction": "zirids",
+    "title": "The markets of Kairouan",
+    "text": "Merchants of Kairouan ask for new market halls and protection for caravans to the south.",
+    "yearFrom": 1000,
+    "yearTo": 1100,
+    "chancePerYearBp": 800,
+    "once": true,
+    "conditions": [],
+    "choices": [
+      {
+        "id": "build",
+        "label": "Build the market halls",
+        "effects": [
+          {
+            "kind": "buildingLevel",
+            "settlement": "capital",
+            "chain": "markets"
+          },
+          {
+            "kind": "treasury",
+            "value": -500
+          }
+        ],
+        "ai": 75
+      },
+      {
+        "id": "no",
+        "label": "Refuse",
+        "effects": [],
+        "ai": 25
+      }
+    ],
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "Kairouan's trade before the Hilali invasions; model knowledge — needs verification; event text is original"
+    }
+  },
+  {
+    "id": "buyid_quarrel",
+    "faction": "buyids",
+    "title": "Brothers at odds",
+    "text": "A Buyid kinsman in the Jibal disputes your authority and seeks allies among the Daylami officers.",
+    "yearFrom": 1000,
+    "yearTo": 1055,
+    "chancePerYearBp": 1200,
+    "once": true,
+    "conditions": [],
+    "choices": [
+      {
+        "id": "pay",
+        "label": "Buy the officers' loyalty",
+        "effects": [
+          {
+            "kind": "treasury",
+            "value": -900
+          }
+        ],
+        "ai": 60
+      },
+      {
+        "id": "fight",
+        "label": "March against him",
+        "effects": [
+          {
+            "kind": "units",
+            "settlement": "capital",
+            "unit": "pt_daylami_infantry",
+            "count": 2
+          },
+          {
+            "kind": "trait",
+            "who": "ruler",
+            "trait": "suspicious",
+            "gain": 1
+          }
+        ],
+        "ai": 40
+      }
+    ],
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "rivalries among the Buyid branches; model knowledge — needs verification; event text is original"
+    }
+  },
+  {
+    "id": "buyid_ashura",
+    "faction": "buyids",
+    "title": "Ashura in Baghdad",
+    "text": "Shia mourners plan public processions for Ashura in Baghdad; Sunni quarters threaten riots.",
+    "yearFrom": 1000,
+    "yearTo": 1055,
+    "chancePerYearBp": 1200,
+    "once": true,
+    "conditions": [],
+    "choices": [
+      {
+        "id": "protect",
+        "label": "Protect the processions",
+        "effects": [
+          {
+            "kind": "standing",
+            "value": 5
+          },
+          {
+            "kind": "population",
+            "settlement": "capital",
+            "pct": -2
+          }
+        ],
+        "ai": 50
+      },
+      {
+        "id": "ban",
+        "label": "Ban the processions this year",
+        "effects": [
+          {
+            "kind": "reputation",
+            "value": -2
+          }
+        ],
+        "ai": 50
+      }
+    ],
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "Shia–Sunni clashes in Buyid Baghdad; model knowledge — needs verification; event text is original"
+    }
+  },
+  {
+    "id": "ghaz_india",
+    "faction": "ghaznavids",
+    "title": "The road to India",
+    "text": "Scouts report rich temple treasuries beyond the Indus. Mahmud's commanders urge a winter campaign across the passes.",
+    "yearFrom": 1000,
+    "yearTo": 1030,
+    "chancePerYearBp": 1200,
+    "once": true,
+    "conditions": [],
+    "choices": [
+      {
+        "id": "raid",
+        "label": "Lead the campaign",
+        "effects": [
+          {
+            "kind": "treasury",
+            "value": 2000
+          },
+          {
+            "kind": "trait",
+            "who": "ruler",
+            "trait": "skilled_commander",
+            "gain": 1
+          },
+          {
+            "kind": "reputation",
+            "value": -6
+          }
+        ],
+        "ai": 70
+      },
+      {
+        "id": "hold",
+        "label": "Consolidate Khurasan",
+        "effects": [
+          {
+            "kind": "reputation",
+            "value": 2
+          }
+        ],
+        "ai": 30
+      }
+    ],
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "Mahmud's Indian campaigns (1001–1027); model knowledge — needs verification; event text is original"
+    }
+  },
+  {
+    "id": "ghaz_poets",
+    "faction": "ghaznavids",
+    "title": "Poets at court",
+    "text": "The court attracts poets and scholars; one offers to complete an epic of the old kings of Iran for the sultan.",
+    "yearFrom": 1000,
+    "yearTo": 1040,
+    "chancePerYearBp": 900,
+    "once": true,
+    "conditions": [],
+    "choices": [
+      {
+        "id": "patron",
+        "label": "Become their patron",
+        "effects": [
+          {
+            "kind": "treasury",
+            "value": -600
+          },
+          {
+            "kind": "trait",
+            "who": "ruler",
+            "trait": "patron_of_scholars",
+            "gain": 1
+          },
+          {
+            "kind": "reputation",
+            "value": 3
+          }
+        ],
+        "ai": 60
+      },
+      {
+        "id": "no",
+        "label": "Pay them little",
+        "effects": [
+          {
+            "kind": "treasury",
+            "value": 100
+          }
+        ],
+        "ai": 40
+      }
+    ],
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "Ferdowsi's Shahnameh (completed 1010); model knowledge — needs verification; event text is original"
+    }
+  },
+  {
+    "id": "kk_conversion",
+    "faction": "karakhanids",
+    "title": "The faith of the steppe",
+    "text": "Many of the Turkic clans under your banner still keep the old steppe customs. Scholars from Bukhara offer to teach the faith among them.",
+    "yearFrom": 1000,
+    "yearTo": 1100,
+    "chancePerYearBp": 1200,
+    "once": true,
+    "conditions": [],
+    "choices": [
+      {
+        "id": "teach",
+        "label": "Send the scholars",
+        "effects": [
+          {
+            "kind": "faith",
+            "settlement": "capital",
+            "religion": "sunni_islam",
+            "bp": 1200
+          },
+          {
+            "kind": "standing",
+            "value": 5
+          }
+        ],
+        "ai": 65
+      },
+      {
+        "id": "custom",
+        "label": "Let the clans keep their ways",
+        "effects": [
+          {
+            "kind": "reputation",
+            "value": 2
+          }
+        ],
+        "ai": 35
+      }
+    ],
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "Islamisation of the Kara-Khanid Turks; model knowledge — needs verification; event text is original"
+    }
+  },
+  {
+    "id": "kk_khotan",
+    "faction": "karakhanids",
+    "title": "The war with Khotan",
+    "text": "The Buddhist kingdom of Khotan resists your armies in the south. Holy warriors volunteer to join the campaign.",
+    "yearFrom": 1000,
+    "yearTo": 1010,
+    "chancePerYearBp": 1200,
+    "once": true,
+    "conditions": [],
+    "choices": [
+      {
+        "id": "war",
+        "label": "Accept the volunteers",
+        "effects": [
+          {
+            "kind": "units",
+            "settlement": "capital",
+            "unit": "pt_town_spearmen",
+            "count": 2
+          },
+          {
+            "kind": "standing",
+            "value": 5
+          }
+        ],
+        "ai": 70
+      },
+      {
+        "id": "wait",
+        "label": "Wait for a better season",
+        "effects": [],
+        "ai": 30
+      }
+    ],
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "Kara-Khanid conquest of Khotan (c. 1006); model knowledge — needs verification; event text is original"
+    }
+  },
+  {
+    "id": "chola_temple",
+    "faction": "chola",
+    "title": "The great temple",
+    "text": "Architects propose a temple to Shiva greater than any in the land, with a tower that would dominate the city of Thanjavur.",
+    "yearFrom": 1000,
+    "yearTo": 1015,
+    "chancePerYearBp": 1200,
+    "once": true,
+    "conditions": [],
+    "choices": [
+      {
+        "id": "build",
+        "label": "Commission the temple",
+        "effects": [
+          {
+            "kind": "treasury",
+            "value": -1500
+          },
+          {
+            "kind": "buildingLevel",
+            "settlement": "capital",
+            "chain": "worship_hindu"
+          },
+          {
+            "kind": "trait",
+            "who": "ruler",
+            "trait": "builder",
+            "gain": 1
+          }
+        ],
+        "ai": 75
+      },
+      {
+        "id": "later",
+        "label": "Wait for richer years",
+        "effects": [],
+        "ai": 25
+      }
+    ],
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "Brihadisvara temple (completed 1010); model knowledge — needs verification; event text is original"
+    }
+  },
+  {
+    "id": "chola_navy",
+    "faction": "chola",
+    "title": "Across the sea",
+    "text": "Captains of the Coromandel ports propose a naval expedition against the islands and the ports of the east.",
+    "yearFrom": 1000,
+    "yearTo": 1030,
+    "chancePerYearBp": 1200,
+    "once": true,
+    "conditions": [],
+    "choices": [
+      {
+        "id": "sail",
+        "label": "Launch the expedition",
+        "effects": [
+          {
+            "kind": "treasury",
+            "value": -1000
+          },
+          {
+            "kind": "trait",
+            "who": "ruler",
+            "trait": "sea_wolf",
+            "gain": 1
+          },
+          {
+            "kind": "grievance",
+            "faction": "srivijaya",
+            "value": 20
+          }
+        ],
+        "ai": 60
+      },
+      {
+        "id": "trade",
+        "label": "Send merchants instead",
+        "effects": [
+          {
+            "kind": "treasury",
+            "value": 500
+          }
+        ],
+        "ai": 40
+      }
+    ],
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "Chola naval campaigns (Sri Lanka, Maldives; Srivijaya 1025); model knowledge — needs verification; event text is original"
+    }
+  },
+  {
+    "id": "chalukya_chola_war",
+    "faction": "chalukyas",
+    "title": "The Chola invasion",
+    "text": "Chola armies have crossed the river into your lands, burning villages. Your generals ask whether to meet them in the field or hold the forts.",
+    "yearFrom": 1000,
+    "yearTo": 1020,
+    "chancePerYearBp": 1200,
+    "once": true,
+    "conditions": [],
+    "choices": [
+      {
+        "id": "field",
+        "label": "Meet them in battle",
+        "effects": [
+          {
+            "kind": "units",
+            "settlement": "capital",
+            "unit": "sa_sword_infantry",
+            "count": 2
+          },
+          {
+            "kind": "trait",
+            "who": "ruler",
+            "trait": "bold",
+            "gain": 1
+          }
+        ],
+        "ai": 50
+      },
+      {
+        "id": "forts",
+        "label": "Hold the forts and wait",
+        "effects": [
+          {
+            "kind": "buildingLevel",
+            "settlement": "capital",
+            "chain": "walls"
+          },
+          {
+            "kind": "treasury",
+            "value": -500
+          }
+        ],
+        "ai": 50
+      }
+    ],
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "Chola invasion of 1003–1007; model knowledge — needs verification; event text is original"
+    }
+  },
+  {
+    "id": "chalukya_jain",
+    "faction": "chalukyas",
+    "title": "Jain patrons",
+    "text": "Wealthy Jain merchants offer to build a temple and a rest house for travellers if the king grants them land.",
+    "yearFrom": 1000,
+    "yearTo": 1100,
+    "chancePerYearBp": 800,
+    "once": true,
+    "conditions": [],
+    "choices": [
+      {
+        "id": "grant",
+        "label": "Grant the land",
+        "effects": [
+          {
+            "kind": "faith",
+            "settlement": "capital",
+            "religion": "jainism",
+            "bp": 800
+          },
+          {
+            "kind": "treasury",
+            "value": 400
+          }
+        ],
+        "ai": 65
+      },
+      {
+        "id": "refuse",
+        "label": "Refuse",
+        "effects": [],
+        "ai": 35
+      }
+    ],
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "Jain patronage under the Chalukyas; model knowledge — needs verification; event text is original"
+    }
+  },
+  {
+    "id": "pala_vikramashila",
+    "faction": "pala",
+    "title": "Scholars of Vikramashila",
+    "text": "The abbot of Vikramashila asks for grants to support teachers who are sought as far as Tibet.",
+    "yearFrom": 1000,
+    "yearTo": 1060,
+    "chancePerYearBp": 1200,
+    "once": true,
+    "conditions": [],
+    "choices": [
+      {
+        "id": "endow",
+        "label": "Endow the monastery",
+        "effects": [
+          {
+            "kind": "treasury",
+            "value": -700
+          },
+          {
+            "kind": "trait",
+            "who": "ruler",
+            "trait": "patron_of_scholars",
+            "gain": 1
+          },
+          {
+            "kind": "reputation",
+            "value": 3
+          }
+        ],
+        "ai": 70
+      },
+      {
+        "id": "no",
+        "label": "The treasury is empty",
+        "effects": [],
+        "ai": 30
+      }
+    ],
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "Vikramashila; Atisha went to Tibet in 1040; model knowledge — needs verification; event text is original"
+    }
+  },
+  {
+    "id": "pala_restoration",
+    "faction": "pala",
+    "title": "The old lands of Bengal",
+    "text": "Mahipala's commanders propose recovering the lands lost to rivals in the north of Bengal.",
+    "yearFrom": 1000,
+    "yearTo": 1030,
+    "chancePerYearBp": 1200,
+    "once": true,
+    "conditions": [],
+    "choices": [
+      {
+        "id": "war",
+        "label": "Campaign to recover them",
+        "effects": [
+          {
+            "kind": "units",
+            "settlement": "capital",
+            "unit": "sa_village_levy",
+            "count": 3
+          },
+          {
+            "kind": "trait",
+            "who": "ruler",
+            "trait": "ambitious",
+            "gain": 1
+          }
+        ],
+        "ai": 60
+      },
+      {
+        "id": "peace",
+        "label": "Rebuild at home",
+        "effects": [
+          {
+            "kind": "buildingLevel",
+            "settlement": "capital",
+            "chain": "farms"
+          }
+        ],
+        "ai": 40
+      }
+    ],
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "Mahipala I's restoration of Pala power; model knowledge — needs verification; event text is original"
+    }
+  },
+  {
+    "id": "song_examination",
+    "faction": "song",
+    "title": "The examinations",
+    "text": "Ministers propose more candidates for the civil service examinations, opening office to talent rather than birth.",
+    "yearFrom": 1000,
+    "yearTo": 1100,
+    "chancePerYearBp": 1200,
+    "once": true,
+    "conditions": [],
+    "choices": [
+      {
+        "id": "expand",
+        "label": "Expand the examinations",
+        "effects": [
+          {
+            "kind": "treasury",
+            "value": -600
+          },
+          {
+            "kind": "buildingLevel",
+            "settlement": "capital",
+            "chain": "learning"
+          },
+          {
+            "kind": "trait",
+            "who": "ruler",
+            "trait": "able_steward",
+            "gain": 1
+          }
+        ],
+        "ai": 70
+      },
+      {
+        "id": "keep",
+        "label": "Keep the old quotas",
+        "effects": [],
+        "ai": 30
+      }
+    ],
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "expansion of the Song examination system; model knowledge — needs verification; event text is original"
+    }
+  },
+  {
+    "id": "song_liao_peace",
+    "faction": "song",
+    "title": "A peace with the north",
+    "text": "Envoys suggest paying the Liao a yearly sum of silver and silk in return for peace on the northern frontier.",
+    "yearFrom": 1000,
+    "yearTo": 1010,
+    "chancePerYearBp": 1200,
+    "once": true,
+    "conditions": [
+      {
+        "kind": "atWarWith",
+        "faction": "liao"
+      }
+    ],
+    "choices": [
+      {
+        "id": "pay",
+        "label": "Agree to pay",
+        "effects": [
+          {
+            "kind": "treasury",
+            "value": -1200
+          },
+          {
+            "kind": "reputation",
+            "value": 2
+          }
+        ],
+        "ai": 60
+      },
+      {
+        "id": "war",
+        "label": "Refuse and fight on",
+        "effects": [
+          {
+            "kind": "units",
+            "settlement": "capital",
+            "unit": "ea_crossbowmen",
+            "count": 2
+          }
+        ],
+        "ai": 40
+      }
+    ],
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "the Chanyuan treaty (1005); model knowledge — needs verification; event text is original"
+    }
+  },
+  {
+    "id": "liao_dual",
+    "faction": "liao",
+    "title": "Two administrations",
+    "text": "Advisers propose separate administrations for the steppe peoples and the farming Chinese, each under its own law.",
+    "yearFrom": 1000,
+    "yearTo": 1100,
+    "chancePerYearBp": 1200,
+    "once": true,
+    "conditions": [],
+    "choices": [
+      {
+        "id": "dual",
+        "label": "Keep the dual system",
+        "effects": [
+          {
+            "kind": "trait",
+            "who": "ruler",
+            "trait": "able_steward",
+            "gain": 1
+          },
+          {
+            "kind": "treasury",
+            "value": 400
+          }
+        ],
+        "ai": 70
+      },
+      {
+        "id": "one",
+        "label": "Impose one law",
+        "effects": [
+          {
+            "kind": "reputation",
+            "value": -3
+          }
+        ],
+        "ai": 30
+      }
+    ],
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "the Liao Northern and Southern Chancelleries; model knowledge — needs verification; event text is original"
+    }
+  },
+  {
+    "id": "liao_south",
+    "faction": "liao",
+    "title": "The southern campaign",
+    "text": "The empress dowager proposes a great raid south of the frontier to force the Song to terms.",
+    "yearFrom": 1000,
+    "yearTo": 1005,
+    "chancePerYearBp": 1200,
+    "once": true,
+    "conditions": [
+      {
+        "kind": "atWarWith",
+        "faction": "song"
+      }
+    ],
+    "choices": [
+      {
+        "id": "raid",
+        "label": "Ride south",
+        "effects": [
+          {
+            "kind": "treasury",
+            "value": 1000
+          },
+          {
+            "kind": "units",
+            "settlement": "capital",
+            "unit": "st_horse_archers",
+            "count": 2
+          }
+        ],
+        "ai": 70
+      },
+      {
+        "id": "wait",
+        "label": "Wait",
+        "effects": [],
+        "ai": 30
+      }
+    ],
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "Liao campaign of 1004 leading to Chanyuan; model knowledge — needs verification; event text is original"
+    }
+  },
+  {
+    "id": "goryeo_tripitaka",
+    "faction": "goryeo",
+    "title": "Carving the scriptures",
+    "text": "Monks propose carving the whole Buddhist canon on woodblocks as a prayer for the protection of the realm.",
+    "yearFrom": 1000,
+    "yearTo": 1100,
+    "chancePerYearBp": 1200,
+    "once": true,
+    "conditions": [],
+    "choices": [
+      {
+        "id": "carve",
+        "label": "Fund the carving",
+        "effects": [
+          {
+            "kind": "treasury",
+            "value": -1000
+          },
+          {
+            "kind": "buildingLevel",
+            "settlement": "capital",
+            "chain": "worship_buddhist"
+          },
+          {
+            "kind": "reputation",
+            "value": 3
+          }
+        ],
+        "ai": 70
+      },
+      {
+        "id": "no",
+        "label": "Not now",
+        "effects": [],
+        "ai": 30
+      }
+    ],
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "first Tripitaka Koreana (begun 1011); model knowledge — needs verification; event text is original"
+    }
+  },
+  {
+    "id": "goryeo_khitan",
+    "faction": "goryeo",
+    "title": "The Khitan threat",
+    "text": "Khitan armies gather beyond the Yalu. Generals propose a line of fortresses in the north.",
+    "yearFrom": 1000,
+    "yearTo": 1020,
+    "chancePerYearBp": 1200,
+    "once": true,
+    "conditions": [],
+    "choices": [
+      {
+        "id": "walls",
+        "label": "Build the northern forts",
+        "effects": [
+          {
+            "kind": "buildingLevel",
+            "settlement": "capital",
+            "chain": "walls"
+          },
+          {
+            "kind": "treasury",
+            "value": -800
+          }
+        ],
+        "ai": 70
+      },
+      {
+        "id": "envoys",
+        "label": "Send envoys and gifts",
+        "effects": [
+          {
+            "kind": "treasury",
+            "value": -400
+          }
+        ],
+        "ai": 30
+      }
+    ],
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "Goryeo–Khitan wars (993, 1010, 1018); model knowledge — needs verification; event text is original"
+    }
+  },
+  {
+    "id": "japan_regency",
+    "faction": "japan",
+    "title": "The Fujiwara regents",
+    "text": "The great minister wishes to marry another daughter to the imperial house and govern through his grandsons.",
+    "yearFrom": 1000,
+    "yearTo": 1070,
+    "chancePerYearBp": 1200,
+    "once": true,
+    "conditions": [],
+    "choices": [
+      {
+        "id": "agree",
+        "label": "Agree to the marriage",
+        "effects": [
+          {
+            "kind": "reputation",
+            "value": 2
+          },
+          {
+            "kind": "treasury",
+            "value": 300
+          },
+          {
+            "kind": "trait",
+            "who": "ruler",
+            "trait": "trusting",
+            "gain": 1
+          }
+        ],
+        "ai": 60
+      },
+      {
+        "id": "resist",
+        "label": "Assert the emperor's will",
+        "effects": [
+          {
+            "kind": "trait",
+            "who": "ruler",
+            "trait": "ambitious",
+            "gain": 1
+          },
+          {
+            "kind": "reputation",
+            "value": -2
+          }
+        ],
+        "ai": 40
+      }
+    ],
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "Fujiwara regency politics (Michinaga); model knowledge — needs verification; event text is original"
+    }
+  },
+  {
+    "id": "japan_tale",
+    "faction": "japan",
+    "title": "A tale at court",
+    "text": "A lady-in-waiting is writing a long tale of court life that everyone at the palace is reading.",
+    "yearFrom": 1000,
+    "yearTo": 1030,
+    "chancePerYearBp": 900,
+    "once": true,
+    "conditions": [],
+    "choices": [
+      {
+        "id": "patron",
+        "label": "Become her patron",
+        "effects": [
+          {
+            "kind": "treasury",
+            "value": -200
+          },
+          {
+            "kind": "trait",
+            "who": "ruler",
+            "trait": "patron_of_scholars",
+            "gain": 1
+          },
+          {
+            "kind": "reputation",
+            "value": 2
+          }
+        ],
+        "ai": 70
+      },
+      {
+        "id": "ignore",
+        "label": "Ignore it",
+        "effects": [],
+        "ai": 30
+      }
+    ],
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "The Tale of Genji (c. 1008); model knowledge — needs verification; event text is original"
+    }
+  },
+  {
+    "id": "dcv_capital",
+    "faction": "daicoviet",
+    "title": "A new capital",
+    "text": "Advisers argue that the narrow valley of Hoa Lư cannot hold a growing state and urge moving the court to the old citadel on the Red River.",
+    "yearFrom": 1000,
+    "yearTo": 1020,
+    "chancePerYearBp": 1200,
+    "once": true,
+    "conditions": [
+      {
+        "kind": "holds",
+        "settlement": "daila"
+      }
+    ],
+    "choices": [
+      {
+        "id": "move",
+        "label": "Build the new capital",
+        "effects": [
+          {
+            "kind": "treasury",
+            "value": -1000
+          },
+          {
+            "kind": "buildingLevel",
+            "settlement": "daila",
+            "chain": "markets"
+          },
+          {
+            "kind": "population",
+            "settlement": "daila",
+            "pct": 10
+          }
+        ],
+        "ai": 60
+      },
+      {
+        "id": "stay",
+        "label": "Stay in Hoa Lư",
+        "effects": [],
+        "ai": 40
+      }
+    ],
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "move to Thăng Long (1010); model knowledge — needs verification; event text is original"
+    }
+  },
+  {
+    "id": "dcv_champa",
+    "faction": "daicoviet",
+    "title": "The southern frontier",
+    "text": "Cham raiders cross the southern border. Commanders ask for a punitive campaign.",
+    "yearFrom": 1000,
+    "yearTo": 1100,
+    "chancePerYearBp": 1200,
+    "once": true,
+    "conditions": [],
+    "choices": [
+      {
+        "id": "war",
+        "label": "Punish the raiders",
+        "effects": [
+          {
+            "kind": "units",
+            "settlement": "capital",
+            "unit": "ea_conscript_spearmen",
+            "count": 2
+          },
+          {
+            "kind": "grievance",
+            "faction": "champa",
+            "value": 20
+          }
+        ],
+        "ai": 60
+      },
+      {
+        "id": "envoys",
+        "label": "Send envoys",
+        "effects": [
+          {
+            "kind": "reputation",
+            "value": 2
+          }
+        ],
+        "ai": 40
+      }
+    ],
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "Đại Việt–Champa wars; model knowledge — needs verification; event text is original"
+    }
+  },
+  {
+    "id": "khmer_baray",
+    "faction": "khmer",
+    "title": "The great reservoir",
+    "text": "Engineers propose a new reservoir to water the rice fields around the capital through the dry season.",
+    "yearFrom": 1000,
+    "yearTo": 1100,
+    "chancePerYearBp": 1200,
+    "once": true,
+    "conditions": [],
+    "choices": [
+      {
+        "id": "build",
+        "label": "Dig the baray",
+        "effects": [
+          {
+            "kind": "treasury",
+            "value": -1200
+          },
+          {
+            "kind": "buildingLevel",
+            "settlement": "capital",
+            "chain": "farms"
+          },
+          {
+            "kind": "population",
+            "settlement": "capital",
+            "pct": 6
+          }
+        ],
+        "ai": 75
+      },
+      {
+        "id": "later",
+        "label": "Later",
+        "effects": [],
+        "ai": 25
+      }
+    ],
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "the Western Baray (11th century); model knowledge — needs verification; event text is original"
+    }
+  },
+  {
+    "id": "khmer_succession",
+    "faction": "khmer",
+    "title": "A contested throne",
+    "text": "Rival princes claim the throne and gather followers in the provinces.",
+    "yearFrom": 1000,
+    "yearTo": 1011,
+    "chancePerYearBp": 1200,
+    "once": true,
+    "conditions": [],
+    "choices": [
+      {
+        "id": "arms",
+        "label": "Call the army",
+        "effects": [
+          {
+            "kind": "units",
+            "settlement": "capital",
+            "unit": "se_village_levy",
+            "count": 3
+          },
+          {
+            "kind": "trait",
+            "who": "ruler",
+            "trait": "cruel",
+            "gain": 1
+          }
+        ],
+        "ai": 50
+      },
+      {
+        "id": "oath",
+        "label": "Demand oaths of loyalty from officials",
+        "effects": [
+          {
+            "kind": "treasury",
+            "value": -400
+          },
+          {
+            "kind": "trait",
+            "who": "ruler",
+            "trait": "shrewd",
+            "gain": 1
+          }
+        ],
+        "ai": 50
+      }
+    ],
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "succession war (1002–1010) won by Suryavarman I; the oath inscription of 1011; model knowledge — needs verification; event text is original"
+    }
+  },
+  {
+    "id": "srivijaya_strait",
+    "faction": "srivijaya",
+    "title": "Control of the strait",
+    "text": "Ships try to slip past your ports without paying dues. Captains ask for more patrols in the strait.",
+    "yearFrom": 1000,
+    "yearTo": 1100,
+    "chancePerYearBp": 1200,
+    "once": true,
+    "conditions": [],
+    "choices": [
+      {
+        "id": "patrol",
+        "label": "Increase the patrols",
+        "effects": [
+          {
+            "kind": "treasury",
+            "value": 800
+          },
+          {
+            "kind": "units",
+            "settlement": "capital",
+            "unit": "se_spear_guards",
+            "count": 1
+          }
+        ],
+        "ai": 70
+      },
+      {
+        "id": "lenient",
+        "label": "Lower the dues to attract trade",
+        "effects": [
+          {
+            "kind": "reputation",
+            "value": 3
+          }
+        ],
+        "ai": 30
+      }
+    ],
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "Srivijayan control of the Malacca strait; model knowledge — needs verification; event text is original"
+    }
+  },
+  {
+    "id": "srivijaya_monks",
+    "faction": "srivijaya",
+    "title": "Pilgrims and teachers",
+    "text": "Buddhist teachers from India and pilgrims from Tibet study in your capital and ask for patronage.",
+    "yearFrom": 1000,
+    "yearTo": 1100,
+    "chancePerYearBp": 800,
+    "once": true,
+    "conditions": [],
+    "choices": [
+      {
+        "id": "patron",
+        "label": "Support them",
+        "effects": [
+          {
+            "kind": "treasury",
+            "value": -500
+          },
+          {
+            "kind": "reputation",
+            "value": 3
+          },
+          {
+            "kind": "buildingLevel",
+            "settlement": "capital",
+            "chain": "worship_buddhist"
+          }
+        ],
+        "ai": 70
+      },
+      {
+        "id": "no",
+        "label": "Decline",
+        "effects": [],
+        "ai": 30
+      }
+    ],
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "Atisha studied in Srivijaya (c. 1012–1024); model knowledge — needs verification; event text is original"
+    }
+  },
+  {
+    "id": "ghana_gold",
+    "faction": "ghana",
+    "title": "Gold from the south",
+    "text": "Traders report that the goldfields beyond the river produce more than ever. Your officials propose a higher tax on gold leaving the kingdom.",
+    "yearFrom": 1000,
+    "yearTo": 1076,
+    "chancePerYearBp": 1200,
+    "once": true,
+    "conditions": [],
+    "choices": [
+      {
+        "id": "tax",
+        "label": "Raise the gold tax",
+        "effects": [
+          {
+            "kind": "treasury",
+            "value": 1200
+          },
+          {
+            "kind": "reputation",
+            "value": -2
+          }
+        ],
+        "ai": 60
+      },
+      {
+        "id": "trade",
+        "label": "Keep the tax low to draw traders",
+        "effects": [
+          {
+            "kind": "buildingLevel",
+            "settlement": "capital",
+            "chain": "markets"
+          }
+        ],
+        "ai": 40
+      }
+    ],
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "al-Bakri on Ghana's gold trade (1068); model knowledge — needs verification; event text is original"
+    }
+  },
+  {
+    "id": "ghana_muslim_town",
+    "faction": "ghana",
+    "title": "The merchants' town",
+    "text": "Muslim merchants living in their own quarter ask to build a new mosque.",
+    "yearFrom": 1000,
+    "yearTo": 1100,
+    "chancePerYearBp": 800,
+    "once": true,
+    "conditions": [],
+    "choices": [
+      {
+        "id": "allow",
+        "label": "Allow the mosque",
+        "effects": [
+          {
+            "kind": "faith",
+            "settlement": "capital",
+            "religion": "sunni_islam",
+            "bp": 800
+          },
+          {
+            "kind": "treasury",
+            "value": 300
+          }
+        ],
+        "ai": 70
+      },
+      {
+        "id": "refuse",
+        "label": "Refuse",
+        "effects": [],
+        "ai": 30
+      }
+    ],
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "twin towns of Koumbi Saleh; model knowledge — needs verification; event text is original"
+    }
+  },
+  {
+    "id": "kanem_horses",
+    "faction": "kanem",
+    "title": "Horses from the north",
+    "text": "Traders from the Fezzan offer fine horses in exchange for captives and ivory. Your cavalry would grow stronger.",
+    "yearFrom": 1000,
+    "yearTo": 1100,
+    "chancePerYearBp": 1200,
+    "once": true,
+    "conditions": [],
+    "choices": [
+      {
+        "id": "buy",
+        "label": "Buy the horses with ivory",
+        "effects": [
+          {
+            "kind": "units",
+            "settlement": "capital",
+            "unit": "sh_mounted_spearmen",
+            "count": 2
+          },
+          {
+            "kind": "treasury",
+            "value": -500
+          }
+        ],
+        "ai": 60
+      },
+      {
+        "id": "no",
+        "label": "Refuse",
+        "effects": [],
+        "ai": 40
+      }
+    ],
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "Kanem–Fezzan trade; model knowledge — needs verification; event text is original"
+    }
+  },
+  {
+    "id": "kanem_islam",
+    "faction": "kanem",
+    "title": "Scholars at court",
+    "text": "A scholar from the north offers to teach the king to read the Qur'an.",
+    "yearFrom": 1050,
+    "yearTo": 1150,
+    "chancePerYearBp": 1200,
+    "once": true,
+    "conditions": [],
+    "choices": [
+      {
+        "id": "accept",
+        "label": "Accept the teacher",
+        "effects": [
+          {
+            "kind": "faith",
+            "settlement": "capital",
+            "religion": "sunni_islam",
+            "bp": 1200
+          },
+          {
+            "kind": "reputation",
+            "value": 3
+          }
+        ],
+        "ai": 60
+      },
+      {
+        "id": "decline",
+        "label": "Keep to the old ways",
+        "effects": [],
+        "ai": 40
+      }
+    ],
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "[U] conversion of Kanem's rulers (Hummay, c. 1085); model knowledge — needs verification; event text is original"
+    }
+  },
+  {
+    "id": "makuria_bakt",
+    "faction": "makuria",
+    "title": "The bakt with Egypt",
+    "text": "Envoys from Cairo come to renew the old treaty of exchange: slaves from Nubia for grain and cloth from Egypt.",
+    "yearFrom": 1000,
+    "yearTo": 1200,
+    "chancePerYearBp": 1200,
+    "once": true,
+    "conditions": [],
+    "choices": [
+      {
+        "id": "renew",
+        "label": "Renew the treaty",
+        "effects": [
+          {
+            "kind": "treasury",
+            "value": 500
+          },
+          {
+            "kind": "reputation",
+            "value": 2
+          }
+        ],
+        "ai": 70
+      },
+      {
+        "id": "refuse",
+        "label": "Refuse the terms",
+        "effects": [
+          {
+            "kind": "grievance",
+            "faction": "fatimids",
+            "value": 10
+          }
+        ],
+        "ai": 30
+      }
+    ],
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "the baqt treaty (7th–13th centuries); model knowledge — needs verification; event text is original"
+    }
+  },
+  {
+    "id": "makuria_cathedral",
+    "faction": "makuria",
+    "title": "Paintings for the cathedral",
+    "text": "The bishop asks for painters to decorate the cathedral with images of saints and kings.",
+    "yearFrom": 1000,
+    "yearTo": 1100,
+    "chancePerYearBp": 800,
+    "once": true,
+    "conditions": [],
+    "choices": [
+      {
+        "id": "fund",
+        "label": "Fund the paintings",
+        "effects": [
+          {
+            "kind": "treasury",
+            "value": -500
+          },
+          {
+            "kind": "standing",
+            "value": 5
+          },
+          {
+            "kind": "buildingLevel",
+            "settlement": "capital",
+            "chain": "worship_miaphysite"
+          }
+        ],
+        "ai": 70
+      },
+      {
+        "id": "no",
+        "label": "Decline",
+        "effects": [],
+        "ai": 30
+      }
+    ],
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "wall paintings of Faras and Old Dongola; model knowledge — needs verification; event text is original"
+    }
+  },
+  {
+    "id": "toltec_obsidian",
+    "faction": "toltec",
+    "title": "Obsidian workshops",
+    "text": "Craftsmen ask for protection of the obsidian quarries and workshops that supply tools and weapons.",
+    "yearFrom": 1000,
+    "yearTo": 1150,
+    "chancePerYearBp": 1200,
+    "once": true,
+    "conditions": [],
+    "choices": [
+      {
+        "id": "protect",
+        "label": "Protect the workshops",
+        "effects": [
+          {
+            "kind": "treasury",
+            "value": 600
+          },
+          {
+            "kind": "units",
+            "settlement": "capital",
+            "unit": "me_warrior_levy",
+            "count": 1
+          }
+        ],
+        "ai": 70
+      },
+      {
+        "id": "no",
+        "label": "Leave them",
+        "effects": [],
+        "ai": 30
+      }
+    ],
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "Tula's obsidian industry; model knowledge — needs verification; event text is original"
+    }
+  },
+  {
+    "id": "toltec_warriors",
+    "faction": "toltec",
+    "title": "The warrior orders",
+    "text": "Leaders of the warrior societies ask for a greater place in the city's ceremonies.",
+    "yearFrom": 1000,
+    "yearTo": 1150,
+    "chancePerYearBp": 1200,
+    "once": true,
+    "conditions": [],
+    "choices": [
+      {
+        "id": "honour",
+        "label": "Honour the orders",
+        "effects": [
+          {
+            "kind": "units",
+            "settlement": "capital",
+            "unit": "me_warrior_order",
+            "count": 1
+          },
+          {
+            "kind": "reputation",
+            "value": 2
+          }
+        ],
+        "ai": 60
+      },
+      {
+        "id": "priests",
+        "label": "Favour the priests",
+        "effects": [
+          {
+            "kind": "standing",
+            "value": 5
+          }
+        ],
+        "ai": 40
+      }
+    ],
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "[U] warrior imagery at Tula; model knowledge — needs verification; event text is original"
+    }
+  },
+  {
+    "id": "chichen_cenote",
+    "faction": "chichen",
+    "title": "Offerings at the cenote",
+    "text": "Pilgrims from distant lands bring offerings to the sacred well.",
+    "yearFrom": 1000,
+    "yearTo": 1150,
+    "chancePerYearBp": 1200,
+    "once": true,
+    "conditions": [],
+    "choices": [
+      {
+        "id": "welcome",
+        "label": "Welcome the pilgrims",
+        "effects": [
+          {
+            "kind": "treasury",
+            "value": 500
+          },
+          {
+            "kind": "reputation",
+            "value": 2
+          }
+        ],
+        "ai": 70
+      },
+      {
+        "id": "restrict",
+        "label": "Restrict access",
+        "effects": [],
+        "ai": 30
+      }
+    ],
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "the Sacred Cenote of Chichen Itza; model knowledge — needs verification; event text is original"
+    }
+  },
+  {
+    "id": "chichen_council",
+    "faction": "chichen",
+    "title": "The ruling council",
+    "text": "Lineage heads propose that the city be ruled by a council rather than a single lord.",
+    "yearFrom": 1000,
+    "yearTo": 1150,
+    "chancePerYearBp": 1200,
+    "once": true,
+    "conditions": [],
+    "choices": [
+      {
+        "id": "council",
+        "label": "Accept the council",
+        "effects": [
+          {
+            "kind": "reputation",
+            "value": 3
+          },
+          {
+            "kind": "trait",
+            "who": "ruler",
+            "trait": "content",
+            "gain": 1
+          }
+        ],
+        "ai": 50
+      },
+      {
+        "id": "lord",
+        "label": "Keep rule in one house",
+        "effects": [
+          {
+            "kind": "trait",
+            "who": "ruler",
+            "trait": "ambitious",
+            "gain": 1
+          }
+        ],
+        "ai": 50
+      }
+    ],
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "[U] debated multepal joint rule; model knowledge — needs verification; event text is original"
+    }
+  },
+  {
+    "id": "tiwanaku_drought",
+    "faction": "tiwanaku",
+    "title": "A long drought",
+    "text": "Rains fail on the high plateau and the raised fields dry out.",
+    "yearFrom": 1000,
+    "yearTo": 1100,
+    "chancePerYearBp": 1200,
+    "once": true,
+    "conditions": [],
+    "choices": [
+      {
+        "id": "stores",
+        "label": "Open the stores",
+        "effects": [
+          {
+            "kind": "treasury",
+            "value": -600
+          },
+          {
+            "kind": "population",
+            "settlement": "capital",
+            "pct": -2
+          }
+        ],
+        "ai": 60
+      },
+      {
+        "id": "rites",
+        "label": "Hold great rites",
+        "effects": [
+          {
+            "kind": "standing",
+            "value": 5
+          },
+          {
+            "kind": "population",
+            "settlement": "capital",
+            "pct": -5
+          }
+        ],
+        "ai": 40
+      }
+    ],
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "[U] drought and Tiwanaku's decline (c. 1000–1100); model knowledge — needs verification; event text is original"
+    }
+  },
+  {
+    "id": "tiwanaku_llamas",
+    "faction": "tiwanaku",
+    "title": "Llama caravans",
+    "text": "Caravan leaders propose new routes to the coast and the eastern valleys.",
+    "yearFrom": 1000,
+    "yearTo": 1100,
+    "chancePerYearBp": 1200,
+    "once": true,
+    "conditions": [],
+    "choices": [
+      {
+        "id": "roads",
+        "label": "Support the caravans",
+        "effects": [
+          {
+            "kind": "buildingLevel",
+            "settlement": "capital",
+            "chain": "roads"
+          },
+          {
+            "kind": "treasury",
+            "value": -400
+          }
+        ],
+        "ai": 70
+      },
+      {
+        "id": "no",
+        "label": "Decline",
+        "effects": [],
+        "ai": 30
+      }
+    ],
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "Tiwanaku caravan trade; model knowledge — needs verification; event text is original"
+    }
+  }
+]

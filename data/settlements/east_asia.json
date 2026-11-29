@@ -113,7 +113,8 @@
     "startingBuildings": [
       ["core_government", 5],
       ["walls", 2],
-      ["farms", 2]
+      ["farms", 2],
+      ["ports", 2]
     ],
     "resources": ["silk", "tea"],
     "isPort": true,
@@ -190,7 +191,8 @@
     "startingBuildings": [
       ["core_government", 5],
       ["walls", 2],
-      ["farms", 2]
+      ["farms", 2],
+      ["ports", 2]
     ],
     "resources": ["spices", "silk"],
     "isPort": true,

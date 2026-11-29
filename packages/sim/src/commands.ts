@@ -1,4 +1,12 @@
 import { z } from 'zod';
+import { dateOfTurn } from './calendar.ts';
+import { ChooseEventSchema, validateChooseEvent, type ChooseEvent } from './events/story.ts';
+import {
+  FLEET_COMMAND_SCHEMAS,
+  isFleetCommand,
+  validateFleetCommand,
+  type FleetCommand,
+} from './military/fleets.ts';
 import { checkBuild, checkRecruit } from './economy/eligibility.ts';
 import type { World } from './economy/world.ts';
 import {
@@ -89,6 +97,8 @@ export const CommandSchema = z.discriminatedUnion('type', [
   ProposeDealSchema,
   AnswerOfferSchema,
   ...RELIGION_COMMAND_SCHEMAS,
+  ChooseEventSchema,
+  ...FLEET_COMMAND_SCHEMAS,
 ]);
 export type Command = z.infer<typeof CommandSchema>;
 
@@ -114,6 +124,8 @@ export function validateCommand(world: World, state: GameState, cmd: Command): s
   if (cmd.type === 'ProposeDeal' || cmd.type === 'AnswerOffer')
     return validateDealCommand(world, state, cmd);
   if (isReligionCommand(cmd)) return validateReligionCommand(world, state, cmd);
+  if (cmd.type === 'ChooseEvent') return validateChooseEvent(world, state, cmd);
+  if (isFleetCommand(cmd)) return validateFleetCommand(world, state, cmd);
   if (cmd.type === 'ProposePeace') {
     if (!state.factions[cmd.factionId] || !state.factions[cmd.target]) return 'unknown faction';
     const key =
@@ -135,6 +147,8 @@ type EconomyCommand = Exclude<
   | ProposeDeal
   | AnswerOffer
   | ReligionCommand
+  | ChooseEvent
+  | FleetCommand
   | { type: 'EndTurn' }
 >;
 
@@ -169,14 +183,26 @@ function validateEconomyCommand(
     case 'SetTaxRate':
       return null;
     case 'QueueBuilding': {
-      const check = checkBuild(world, st, cmd.settlementId, cmd.chain, state.meta.pacing);
+      const check = checkBuild(
+        world,
+        st,
+        cmd.settlementId,
+        cmd.chain,
+        state.meta.pacing,
+        state.settlements,
+      );
       if (!check.ok) return check.reason;
       return faction.treasury >= check.cost ? null : 'not enough coin';
     }
     case 'CancelBuilding':
       return cmd.index < st.buildQueue.length ? null : 'no such queued building';
     case 'RecruitUnit': {
-      const check = checkRecruit(world, st, cmd.unit);
+      const check = checkRecruit(
+        world,
+        st,
+        cmd.unit,
+        dateOfTurn(state.meta.turn, state.meta.pacing, state.meta.startYear).year,
+      );
       if (!check.ok) return check.reason;
       return faction.treasury >= recruitCost(world, state, cmd.factionId, check.unit.cost)
         ? null
@@ -215,7 +241,14 @@ function applyEconomyCommand(world: World, state: GameState, cmd: EconomyCommand
     case 'SetTaxRate':
       return withChanges({ ...st, taxRate: cmd.rate }, 0);
     case 'QueueBuilding': {
-      const check = checkBuild(world, st, cmd.settlementId, cmd.chain, state.meta.pacing);
+      const check = checkBuild(
+        world,
+        st,
+        cmd.settlementId,
+        cmd.chain,
+        state.meta.pacing,
+        state.settlements,
+      );
       if (!check.ok) throw new Error(check.reason);
       return withChanges(
         {

@@ -213,6 +213,9 @@ export interface ArmyActions {
   onGarrison: () => void;
   onDisband: (index: number) => void;
   onSail: (to: string) => void;
+  /** Board a fleet lying alongside or in this port (Phase 6b). */
+  onEmbark?: ((fleetId: string) => void) | undefined;
+  embarkFleets?: { id: string; ships: number; capacity: number }[] | undefined;
   onGeneral?: ((characterId: string | null) => void) | undefined;
   onShowCharacter?: ((id: string) => void) | undefined;
 }
@@ -418,4 +421,26 @@ export interface AgentView {
   movement: number;
   fullMovement: number;
   options: AgentActionView[];
+}
+
+/** The fleet panel (Phase 6b). */
+export interface FleetView {
+  id: string;
+  owner: string;
+  ownerName: string;
+  isMine: boolean;
+  movement: number;
+  fullMovement: number;
+  capacity: number;
+  deepWater: boolean;
+  inPort: string | null;
+  ships: {
+    unit: string;
+    name: string;
+    men: number;
+    fullMen: number;
+    capacity: number;
+    tags: string[];
+  }[];
+  carrying: { id: string; units: number; men: number } | null;
 }

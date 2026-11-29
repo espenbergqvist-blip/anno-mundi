@@ -67,7 +67,14 @@ describe('building eligibility', () => {
     expect(
       checkBuild(world, { ...aa, population: 6500 }, 'aa', 'core_government', 2),
     ).toMatchObject({ ok: true, level: 4 });
-    expect(buildOptions(world, aa, 'aa', 2).length).toBe(Object.keys(world.buildings).length);
+    // Listed: every building except other cultures' and realms' unique ones (and harbours inland).
+    const listed = buildOptions(world, aa, 'aa', 2).map((c) => c.chain);
+    expect(listed).toContain('farms');
+    for (const c of listed) {
+      const b = world.buildings[c]!;
+      expect(!b.requiresCulture || b.requiresCulture === 'latin_west').toBe(true);
+      expect(!b.requiresFaction || b.requiresFaction === 'alpha').toBe(true);
+    }
   });
 });
 
@@ -88,7 +95,55 @@ describe('recruitment eligibility', () => {
     expect(unitsOfCulture(world, 'latin_west').map((u) => u.id)).toEqual([
       'lw_knights',
       'lw_levy',
+      'lw_ship',
       'lw_spear',
     ]);
+  });
+});
+
+describe('harbours (owner request, Phase 6b)', () => {
+  const world = testWorld();
+  const s = testGame(world);
+  it('a city away from water never lists harbour buildings; a port city does', () => {
+    const inland = Object.keys(world.settlements).find((id) => !world.settlements[id]!.isPort)!;
+    const port = Object.keys(world.settlements).find((id) => world.settlements[id]!.isPort)!;
+    const chains = (id: string) =>
+      buildOptions(world, s.settlements[id]!, id, 2).map((c) => c.chain);
+    expect(chains(inland)).not.toContain('ports');
+    expect(chains(port)).toContain('ports');
+  });
+});
+
+describe('realm landmarks (Phase 6b)', () => {
+  it('only the owning realm may build a landmark, and only once in the realm', () => {
+    const base = testWorld();
+    const lm = {
+      ...base.buildings['landmark_byzantium']!,
+      id: 'landmark_alpha',
+      requiresFaction: 'alpha',
+    };
+    lm.levels = lm.levels.map((l) => ({ ...l, minTier: 1 }));
+    const world = { ...base, buildings: { ...base.buildings, landmark_alpha: lm } };
+    const s = testGame(world);
+    const own = Object.keys(s.settlements).filter((id) => s.settlements[id]!.owner === 'alpha');
+    const [a, b] = own;
+    expect(checkBuild(world, s.settlements[a!]!, a!, 'landmark_alpha', 2, s.settlements).ok).toBe(
+      true,
+    );
+    const built = {
+      ...s.settlements,
+      [a!]: {
+        ...s.settlements[a!]!,
+        buildings: { ...s.settlements[a!]!.buildings, landmark_alpha: 1 },
+      },
+    };
+    if (b)
+      expect(checkBuild(world, built[b]!, b, 'landmark_alpha', 2, built)).toMatchObject({
+        ok: false,
+      });
+    const beta = Object.keys(s.settlements).find((id) => s.settlements[id]!.owner === 'beta')!;
+    expect(
+      buildOptions(world, s.settlements[beta]!, beta, 2, s.settlements).map((c) => c.chain),
+    ).not.toContain('landmark_alpha');
   });
 });

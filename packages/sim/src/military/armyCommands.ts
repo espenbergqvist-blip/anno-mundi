@@ -1,5 +1,7 @@
 import { z } from 'zod';
 import { canSailDeep, type World } from '../economy/world.ts';
+import { inContact } from '../diplomacy/reach.ts';
+import { fleetCapacity, harbourTile } from './fleets.ts';
 import type { GameState } from '../state.ts';
 import { sortedIds } from '../util/sortedIds.ts';
 import { startWar } from './war.ts';
@@ -111,6 +113,8 @@ export function validateArmyCommand(
   if (cmd.type === 'DeclareWar') {
     if (!state.factions[cmd.factionId] || !state.factions[cmd.target]) return 'unknown faction';
     if (cmd.factionId === cmd.target) return 'cannot declare war on yourself';
+    if (!inContact(world, state, cmd.factionId, cmd.target))
+      return 'you have no contact with that realm';
     return state.wars.includes(warKey(cmd.factionId, cmd.target)) ? 'already at war' : null;
   }
   if (cmd.type === 'FormArmy') {
@@ -150,6 +154,10 @@ export function validateArmyCommand(
       if (!from || state.settlements[from]!.owner !== cmd.factionId)
         return 'the army must be in one of your ports';
       if (!world.settlements[from]?.isPort) return 'that settlement has no port';
+      if ((state.settlements[from]!.buildings['ports'] ?? 0) < 1)
+        return 'build a harbour here first: armies sail from a port';
+      if (!carrierFor(world, state, cmd.factionId, from, army.units.length))
+        return 'no fleet in this harbour can carry the army: build ships first';
       if (army.movement < movementOf(world, army.units))
         return 'sailing takes the whole turn: the army has already moved';
       const lane = (world.seaLanes[from] ?? []).find((l) => l.to === cmd.toSettlement);
@@ -347,11 +355,23 @@ export function applyArmyCommand(world: World, state: GameState, cmd: ArmyComman
     case 'SailArmy': {
       const army = state.armies[cmd.armyId]!;
       const tile = landingTile(world, state, cmd.factionId, cmd.toSettlement)!;
+      // The carrying fleet sails along and lies in the destination harbour (Phase 6b).
+      const from = settlementAtTile(world, army.tile)!;
+      const fleetId = carrierFor(world, state, cmd.factionId, from, army.units.length)!;
+      const dest = harbourTile(world, cmd.toSettlement);
+      const fleet = state.fleets[fleetId]!;
+      const fleetFree =
+        dest !== null &&
+        !sortedIds(state.fleets).some((id) => id !== fleetId && state.fleets[id]!.tile === dest);
       return {
         ...state,
         armies: {
           ...state.armies,
           [army.id]: { ...army, tile, movement: 0, landed: true, plan: undefined },
+        },
+        fleets: {
+          ...state.fleets,
+          [fleetId]: { ...fleet, tile: fleetFree ? dest : fleet.tile, movement: 0 },
         },
       };
     }
@@ -432,4 +452,22 @@ export function applyArmyCommand(world: World, state: GameState, cmd: ArmyComman
       return { ...state, armies };
     }
   }
+}
+
+/** An own fleet lying in this port's harbour that can carry `units` army units, if any. */
+export function carrierFor(
+  world: World,
+  state: GameState,
+  faction: string,
+  port: string,
+  units: number,
+): string | null {
+  const h = harbourTile(world, port);
+  if (h === null) return null;
+  return (
+    sortedIds(state.fleets).find((id) => {
+      const f = state.fleets[id]!;
+      return f.owner === faction && f.tile === h && !f.carrying && fleetCapacity(world, f) >= units;
+    }) ?? null
+  );
 }

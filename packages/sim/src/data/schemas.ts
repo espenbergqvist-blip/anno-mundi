@@ -234,6 +234,10 @@ export const TraitSchema = z
           .strict(),
       )
       .min(1),
+    /** Only characters of these culture groups can gain it (Phase 6b culture traits). */
+    cultures: z.array(IdSchema).optional(),
+    /** Only characters of these realms can gain it (Phase 6b realm traits). */
+    factions: z.array(IdSchema).optional(),
     /** Locale key of the description. */
     description: z.string().regex(/^locale:trait\.[a-z0-9_]+\.desc$/),
     provenance: ProvenanceSchema,
@@ -312,6 +316,123 @@ export const ReligiousAuthoritySchema = z
   .strict();
 export type ReligiousAuthority = z.infer<typeof ReligiousAuthoritySchema>;
 export const ReligiousAuthorityFileSchema = z.array(ReligiousAuthoritySchema);
+
+/** Where an event effect or condition applies: the realm's capital, or a named settlement. */
+const StoryPlace = z.union([z.literal('capital'), IdSchema]);
+
+/** Conditions an event needs (all must hold; closed list, brief §5.12). */
+export const StoryConditionSchema = z.discriminatedUnion('kind', [
+  z.object({ kind: z.literal('holds'), settlement: IdSchema }).strict(),
+  z.object({ kind: z.literal('notHolds'), settlement: IdSchema }).strict(),
+  z.object({ kind: z.literal('atWar') }).strict(),
+  z.object({ kind: z.literal('atPeace') }).strict(),
+  z.object({ kind: z.literal('atWarWith'), faction: IdSchema }).strict(),
+  z.object({ kind: z.literal('treasuryAtLeast'), value: z.number().int() }).strict(),
+  z.object({ kind: z.literal('settlementsAtLeast'), value: z.number().int().min(1) }).strict(),
+  z
+    .object({
+      kind: z.literal('rulerAttrAtLeast'),
+      attr: z.enum(['command', 'administration', 'piety', 'influence', 'renown']),
+      value: z.number().int(),
+    })
+    .strict(),
+  z
+    .object({
+      kind: z.literal('building'),
+      settlement: StoryPlace,
+      chain: IdSchema,
+      level: z.number().int().min(1),
+    })
+    .strict(),
+]);
+export type StoryCondition = z.infer<typeof StoryConditionSchema>;
+
+/** What a choice does (closed list). */
+export const StoryEffectSchema = z.discriminatedUnion('kind', [
+  z.object({ kind: z.literal('treasury'), value: z.number().int() }).strict(),
+  z.object({ kind: z.literal('reputation'), value: z.number().int().min(-50).max(50) }).strict(),
+  z.object({ kind: z.literal('standing'), value: z.number().int().min(-50).max(50) }).strict(),
+  z
+    .object({
+      kind: z.literal('trait'),
+      who: z.enum(['ruler', 'heir']),
+      trait: IdSchema,
+      gain: z.union([z.literal(1), z.literal(-1)]),
+    })
+    .strict(),
+  z
+    .object({
+      kind: z.literal('population'),
+      settlement: StoryPlace,
+      pct: z.number().int().min(-50).max(50),
+    })
+    .strict(),
+  z.object({ kind: z.literal('buildingLevel'), settlement: StoryPlace, chain: IdSchema }).strict(),
+  z
+    .object({
+      kind: z.literal('units'),
+      settlement: StoryPlace,
+      unit: IdSchema,
+      count: z.number().int().min(1).max(4),
+    })
+    .strict(),
+  z
+    .object({
+      kind: z.literal('faith'),
+      settlement: StoryPlace,
+      religion: IdSchema,
+      bp: z.number().int().min(-3000).max(3000),
+    })
+    .strict(),
+  z
+    .object({
+      kind: z.literal('grievance'),
+      faction: IdSchema,
+      value: z.number().int().min(1).max(50),
+    })
+    .strict(),
+]);
+export type StoryEffect = z.infer<typeof StoryEffectSchema>;
+
+/**
+ * A realm event (Phase 6b; brief §5.12 format): fires for one faction (or every faction of the
+ * listed cultures) in a year window with a chance per year scaled by pacing, offers 2–3 choices.
+ * The computer picks the choice with the highest `ai` weight (first on ties).
+ */
+export const StoryEventSchema = z
+  .object({
+    id: IdSchema,
+    faction: IdSchema.nullable(),
+    cultures: z.array(IdSchema).optional(),
+    title: z.string().min(3),
+    text: z.string().min(40),
+    yearFrom: z.number().int(),
+    yearTo: z.number().int(),
+    chancePerYearBp: z.number().int().min(1).max(10000),
+    once: z.boolean(),
+    conditions: z.array(StoryConditionSchema),
+    choices: z
+      .array(
+        z
+          .object({
+            id: IdSchema,
+            label: z.string().min(2),
+            effects: z.array(StoryEffectSchema),
+            ai: z.number().int().min(0).max(100),
+          })
+          .strict(),
+      )
+      .min(2)
+      .max(3),
+    provenance: ProvenanceSchema,
+  })
+  .strict()
+  .refine((e) => e.faction !== null || (e.cultures?.length ?? 0) > 0, {
+    message: 'an event needs a faction or cultures',
+  })
+  .refine((e) => e.yearFrom <= e.yearTo, { message: 'yearFrom must not exceed yearTo' });
+export type StoryEvent = z.infer<typeof StoryEventSchema>;
+export const StoryEventFileSchema = z.array(StoryEventSchema);
 
 export const BalanceEntrySchema = z
   .object({
@@ -497,6 +618,8 @@ export const BuildingChainSchema = z
     requiresResource: z.array(IdSchema),
     requiresReligion: IdSchema.nullable(),
     requiresCulture: IdSchema.nullable(),
+    /** A realm landmark (Phase 6b): only this faction may build it, at most once in the realm. */
+    requiresFaction: IdSchema.optional(),
     /** Culture-specific display names for the chain. */
     nameByCulture: z.record(IdSchema, z.string().min(1)),
     provenance: ProvenanceSchema,
@@ -545,6 +668,10 @@ export const UnitSchema = z
     tags: z.array(z.enum(UNIT_TAGS)).min(1),
     /** [buildingChainId, minimum level]. */
     recruitFrom: z.tuple([IdSchema, z.number().int().min(1).max(6)]),
+    /** Later-era units: recruitable from this year (Phase 6b; Phase 7 technology replaces it). */
+    fromYear: z.number().int().optional(),
+    /** Ships (tag `naval`): how many army units the ship carries. */
+    capacity: z.number().int().min(0).max(10).optional(),
     description: z.string().min(20),
     provenance: ProvenanceSchema,
   })
@@ -565,3 +692,15 @@ export const ScenarioSchema = z
   })
   .strict();
 export type Scenario = z.infer<typeof ScenarioSchema>;
+
+/** Fleets of 1000 (Phase 6b): placed in the port's harbour when the realm holds the port. */
+export const StartingFleetSchema = z
+  .object({
+    faction: IdSchema,
+    port: IdSchema,
+    ships: z.array(IdSchema).min(1).max(20),
+    provenance: ProvenanceSchema,
+  })
+  .strict();
+export type StartingFleet = z.infer<typeof StartingFleetSchema>;
+export const StartingFleetFileSchema = z.array(StartingFleetSchema);

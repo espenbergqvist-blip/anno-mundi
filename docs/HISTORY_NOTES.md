@@ -358,3 +358,28 @@ Everything added in Phase 6a is **estimated (model knowledge — needs verificat
   - **Peace:** Song–Đại Cồ Việt, and Ghaznavid–Kara-Khanid [U].
 - **A new faith, South American lowland traditions:** not in the brief's list. It is added so that Amazonian, Atlantic-coast and Patagonian peoples are not folded into Andean or North American categories.
 - **Deep-water skill (§5.8):** the cultures that start with it are Norse–Gaelic, Swahili and Southern African, South Asian, Southeast Asian, and Americas–Oceania (Polynesian voyaging). Other realms reach ocean routes later through Ocean Navigation (Phase 7).
+
+## 21. Phase 6b: realm events, traits, rosters, landmarks and fleets (29 November 2026)
+
+- **Realm events (66):** each is anchored in a known episode, but the text, choices and numbers are invented for play. They never force a political outcome. Uncertain ones are marked [U]:
+  - **Hungary:** Stephen's coronation date (1000 or 1001).
+  - **Kanem:** the conversion of its rulers (traditionally Hummay, c. 1085).
+  - **Toltecs:** the warrior orders' prominence, which rests on imagery at Tula.
+  - **Chichen Itza:** joint rule (multepal), which is debated.
+  - **Tiwanaku:** drought and decline, whose dating is debated.
+- **Culture and realm traits (147):** all are original names and wording, chosen as cultural flavour, not as claims about any person. Titles such as "Born in the Purple" or "Rajakesari" are honorific forms in common use; each trait's provenance is "invented".
+- **New units:**
+  - **Era units** carry a year until Phase 7's technology. The years are approximate:
+    - longbowmen from about 1330;
+    - handgunners from 1380 in the Latin West, and early handgunners from 1290 in East Asia;
+    - plate men-at-arms from about 1400;
+    - galloglass from about 1290;
+    - Mamluk cavalry from about 1250;
+    - Song fire lances from about 1130, and paddle warships from about 1130;
+    - obsidian-edged clubs in Mesoamerica [U] from about 1200.
+  - **Sahelian poisoned arrows:** attested only later. The roster text now says so.
+- **Landmarks:** each realm's landmark is named after a well-known monument. Several were built after 1000 and appear as projects to build:
+  - Byōdō-in (1053), Văn Miếu (1070), the Venetian Arsenal (1104), the Kalyan minaret (1127), Kanem's brick palaces (later), and the Yingxian pagoda (1056).
+- **Fleets of 1000:** ship numbers are an abstraction. Byzantium, Venice, the Fatimids, Córdoba, Denmark, the Chola, Srivijaya, the Song, the Kalbids, the Zirids, Japan, Goryeo and Tonga start with small fleets.
+- **Straits opened for fleets:** the Bosphorus, the Dardanelles and Gibraltar are narrower than a 0.25° tile, so three region overrides make them sailable. The geography is not changed in any other way.
+- **Diplomatic reach (owner request):** a game rule, not a historical claim about who knew whom. Long-distance contact through merchants and pilgrims existed beyond it, for example Venice with Egypt, or Song China with the Indian Ocean.

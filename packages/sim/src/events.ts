@@ -1,5 +1,6 @@
 import type { Season } from './calendar.ts';
 import type { LifeEvent } from './characters/life.ts';
+import type { StoryEventLog } from './events/story.ts';
 import type { TraitEvent } from './characters/traits.ts';
 import type { AgentEvent } from './agents/agents.ts';
 import type { DiplomacyEvent } from './diplomacy/upkeep.ts';
@@ -16,8 +17,14 @@ export type GameEvent =
   | { type: 'BuildingCompleted'; settlementId: string; owner: string; chain: string; level: number }
   | { type: 'TierUp'; settlementId: string; owner: string; tier: number }
   | { type: 'UnitRecruited'; settlementId: string; owner: string; unit: string }
+  | { type: 'ArmyEmbarked'; armyId: string; fleetId: string; owner: string }
+  | { type: 'ArmyLanded'; armyId: string; fleetId: string; owner: string }
+  | { type: 'SeaBattle'; attacker: string; defender: string; winner: string }
+  | { type: 'FleetDestroyed'; fleetId: string; owner: string; armyLost: string | null }
+  | { type: 'PortBlockaded'; settlementId: string; owner: string }
   | CombatEvent
   | LifeEvent
+  | StoryEventLog
   | TraitEvent
   | AgentEvent
   | DiplomacyEvent

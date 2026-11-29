@@ -51,6 +51,7 @@ import {
   type Stance,
   type GameState,
   type Pacing,
+  inContact,
 } from '@anno/sim';
 import {
   dealOptions,
@@ -58,9 +59,11 @@ import {
   describeItem,
   faithView,
   offersView,
+  storiesView,
   relationsView,
   sanctionedView,
 } from './workerDiplomacy.ts';
+import { embarkOptions, fleetDetail, fleetMarkers, fleetOrder } from './workerFleets.ts';
 import {
   agentDetail,
   agentMarkers,
@@ -282,7 +285,7 @@ function settlementDetail(id: string) {
       cost: q.cost,
     })),
     buildOptions: mine
-      ? buildOptions(world, st, id, pacing)
+      ? buildOptions(world, st, id, pacing, s.settlements)
           .filter(
             (o) =>
               o.ok ||
@@ -340,7 +343,12 @@ function settlementDetail(id: string) {
     })),
     recruitOptions: mine
       ? roster.map((u) => {
-          const check = checkRecruit(world, st, u.id);
+          const check = checkRecruit(
+            world,
+            st,
+            u.id,
+            dateOfTurn(s.meta.turn, s.meta.pacing, s.meta.startYear).year,
+          );
           const affordable = s.factions[st.owner]!.treasury >= u.cost;
           return {
             unit: u.id,
@@ -679,25 +687,30 @@ function diplomacy() {
   const me = playerFaction();
   if (!me) return [];
   const mine = factionStrength(world, s, me);
-  return sortedIds(s.factions)
-    .filter((f) => f !== me && f !== 'independent')
-    .filter((f) => sortedIds(s.settlements).some((id) => s.settlements[id]!.owner === f))
-    .map((f) => {
-      const atWar = s.wars.includes(warKey(me, f));
-      const info = s.warInfo[warKey(me, f)];
-      return {
-        id: f,
-        name: nameOfFaction(f),
-        color: colorOf(f),
-        atWar,
-        years: atWar ? yearsAtWar(s, me, f) : 0,
-        lost: info ? { mine: info.lost[me] ?? 0, theirs: info.lost[f] ?? 0 } : null,
-        settlements: sortedIds(s.settlements).filter((id) => s.settlements[id]!.owner === f).length,
-        /** Their strength relative to yours, in percent. */
-        strengthPct: Math.round((factionStrength(world, s, f) * 100) / Math.max(1, mine)),
-        willAcceptPeace: atWar && acceptsPeace(world.war, s, f, me),
-      };
-    });
+  return (
+    sortedIds(s.factions)
+      .filter((f) => f !== me && f !== 'independent')
+      .filter((f) => sortedIds(s.settlements).some((id) => s.settlements[id]!.owner === f))
+      // Owner request (Phase 6b): only realms within diplomatic reach are listed.
+      .filter((f) => inContact(world, s, me, f))
+      .map((f) => {
+        const atWar = s.wars.includes(warKey(me, f));
+        const info = s.warInfo[warKey(me, f)];
+        return {
+          id: f,
+          name: nameOfFaction(f),
+          color: colorOf(f),
+          atWar,
+          years: atWar ? yearsAtWar(s, me, f) : 0,
+          lost: info ? { mine: info.lost[me] ?? 0, theirs: info.lost[f] ?? 0 } : null,
+          settlements: sortedIds(s.settlements).filter((id) => s.settlements[id]!.owner === f)
+            .length,
+          /** Their strength relative to yours, in percent. */
+          strengthPct: Math.round((factionStrength(world, s, f) * 100) / Math.max(1, mine)),
+          willAcceptPeace: atWar && acceptsPeace(world.war, s, f, me),
+        };
+      })
+  );
 }
 
 /** Names behind the ids in events, so the screen can write the turn summary. */
@@ -740,6 +753,8 @@ const api = {
     flags: Uint8Array;
     region: Uint16Array;
     snowTier: Uint8Array;
+    distLand?: Uint8Array;
+    openOceanTens?: number;
   }): void {
     world = buildGameWorld({
       cols: MAP_COLS,
@@ -752,6 +767,8 @@ const api = {
       snowTier: parts.snowTier,
       regionSettlement,
       regionType: regionTypes,
+      ...(parts.distLand ? { distLand: parts.distLand } : {}),
+      ...(parts.openOceanTens ? { openOceanTens: parts.openOceanTens } : {}),
       riverEastFlag: FLAG.riverEast,
       riverSouthFlag: FLAG.riverSouth,
     });
@@ -794,7 +811,11 @@ const api = {
     current = r.state;
     return { ok: true, view: view(), events: r.events, labels: labelsFor(r.events) };
   },
-  armies: armyMarkers,
+  armies: () => [...armyMarkers(), ...fleetMarkers(world, game(), playerFaction(), MAP_COLS)],
+  fleetDetail: (id: string) => fleetDetail(world, game(), id, playerFaction(), MAP_COLS),
+  fleetOrder: (id: string, col: number, row: number) =>
+    fleetOrder(world, game(), id, col, row, MAP_COLS),
+  embarkOptions: (armyId: string) => embarkOptions(world, game(), armyId),
   armyDetail,
   relations: () => relationsView(world, game(), playerFaction()),
   dealOptions: (target: string) => dealOptions(world, game(), playerFaction(), target),
@@ -804,6 +825,9 @@ const api = {
   faith: (id: string) => faithView(world, game(), id),
   sanctioned: () => sanctionedView(world, game(), playerFaction()),
   describeItems: (items: DealItem[]) => items.map((i) => describeItem(game(), i)),
+  /** Realm events waiting for the player's choice (Phase 6b), with each choice's effects. */
+  stories: () => storiesView(world, game(), playerFaction()),
+
   court: (faction?: string) =>
     courtView(world, game(), faction ?? playerFaction() ?? '', playerFaction()),
   character: (id: string) => {

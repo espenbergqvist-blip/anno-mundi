@@ -276,6 +276,78 @@
     }
   },
   {
+    "id": "bc_latin_mercenaries",
+    "name": "Latin Mercenary Knights",
+    "culture": "byzantine_caucasus",
+    "men": 60,
+    "attack": 11,
+    "defence": 9,
+    "armour": 10,
+    "morale": 12,
+    "missile": 0,
+    "charge": 10,
+    "upkeep": 270,
+    "cost": 1000,
+    "turns": 2,
+    "tags": ["cavalry", "heavy"],
+    "recruitFrom": ["stables", 3],
+    "fromYear": 1050,
+    "description": "Norman and Frankish knights hired by the emperors from the later 11th century.",
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "Roster completion (Phase 6b). Unit type and role: model knowledge — needs verification. Stats, cost and upkeep are invented for game balance."
+    }
+  },
+  {
+    "id": "bc_dromon",
+    "name": "Dromon",
+    "culture": "byzantine_caucasus",
+    "men": 100,
+    "attack": 12,
+    "defence": 10,
+    "armour": 9,
+    "morale": 11,
+    "missile": 10,
+    "charge": 7,
+    "upkeep": 260,
+    "cost": 1400,
+    "turns": 2,
+    "tags": ["naval"],
+    "recruitFrom": ["ports", 2],
+    "capacity": 3,
+    "description": "Two-banked war galley armed with siphons of Greek fire.",
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "Ship type (Phase 6b fleets): model knowledge — needs verification. Stats, capacity and costs are invented for game balance."
+    }
+  },
+  {
+    "id": "bc_chelandion",
+    "name": "Chelandion",
+    "culture": "byzantine_caucasus",
+    "men": 60,
+    "attack": 3,
+    "defence": 5,
+    "armour": 3,
+    "morale": 6,
+    "missile": 0,
+    "charge": 1,
+    "upkeep": 110,
+    "cost": 600,
+    "turns": 1,
+    "tags": ["naval"],
+    "recruitFrom": ["ports", 1],
+    "capacity": 4,
+    "description": "Transport galley for horses and troops.",
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "Ship type (Phase 6b fleets): model knowledge — needs verification. Stats, capacity and costs are invented for game balance."
+    }
+  },
+  {
     "id": "bc_household_guard",
     "name": "Imperial Household Guard",
     "culture": "byzantine_caucasus",

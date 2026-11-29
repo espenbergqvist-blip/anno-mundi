@@ -1,0 +1,132 @@
+[
+  {
+    "faction": "byzantium",
+    "port": "constantinople",
+    "ships": ["bc_dromon", "bc_dromon", "bc_chelandion"],
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "the imperial fleet based at Constantinople; model knowledge — needs verification; ship numbers are a game abstraction"
+    }
+  },
+  {
+    "faction": "venice",
+    "port": "venice",
+    "ships": ["lw_war_galley", "lw_war_galley", "lw_cog"],
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "the Venetian fleet of the Dalmatian expedition (1000); model knowledge — needs verification; ship numbers are a game abstraction"
+    }
+  },
+  {
+    "faction": "fatimids",
+    "port": "alexandria",
+    "ships": ["aa_shini", "aa_shini", "aa_qarib"],
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "the Fatimid fleet in Egypt's ports; model knowledge — needs verification; ship numbers are a game abstraction"
+    }
+  },
+  {
+    "faction": "cordoba",
+    "port": "seville",
+    "ships": ["aa_shini", "aa_qarib"],
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "the Umayyad fleet based in al-Andalus; model knowledge — needs verification; ship numbers are a game abstraction"
+    }
+  },
+  {
+    "faction": "denmark",
+    "port": "lund",
+    "ships": ["ng_longship", "ng_longship", "ng_knarr"],
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "Danish longship fleets of Sweyn Forkbeard; model knowledge — needs verification; ship numbers are a game abstraction"
+    }
+  },
+  {
+    "faction": "chola",
+    "port": "nagapattinam",
+    "ships": ["sa_war_ship", "sa_war_ship", "sa_transport"],
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "the Chola fleet of the Coromandel coast; model knowledge — needs verification; ship numbers are a game abstraction"
+    }
+  },
+  {
+    "faction": "srivijaya",
+    "port": "palembang",
+    "ships": ["se_war_boat", "se_war_boat", "se_jong"],
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "Srivijaya's fleet controlling the strait; model knowledge — needs verification; ship numbers are a game abstraction"
+    }
+  },
+  {
+    "faction": "song",
+    "port": "mingzhou",
+    "ships": ["ea_war_junk", "ea_transport_junk"],
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "Song coastal fleets; model knowledge — needs verification; ship numbers are a game abstraction"
+    }
+  },
+  {
+    "faction": "kalbids",
+    "port": "palermo",
+    "ships": ["aa_shini", "aa_qarib"],
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "the Sicilian Muslim fleet; model knowledge — needs verification; ship numbers are a game abstraction"
+    }
+  },
+  {
+    "faction": "zirids",
+    "port": "mahdia",
+    "ships": ["aa_shini", "aa_qarib"],
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "the fleet of Mahdia; model knowledge — needs verification; ship numbers are a game abstraction"
+    }
+  },
+  {
+    "faction": "japan",
+    "port": "dazaifu",
+    "ships": ["ea_transport_junk"],
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "Kyushu coastal shipping; model knowledge — needs verification; ship numbers are a game abstraction"
+    }
+  },
+  {
+    "faction": "goryeo",
+    "port": "kaegyong",
+    "ships": ["ea_war_junk"],
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "Goryeo coastal fleet; model knowledge — needs verification; ship numbers are a game abstraction"
+    }
+  },
+  {
+    "faction": "tonga",
+    "port": "tongatapu",
+    "ships": ["ao_double_canoe", "ao_war_canoe"],
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "Tongan voyaging canoes; model knowledge — needs verification; ship numbers are a game abstraction"
+    }
+  }
+]

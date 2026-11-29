@@ -5,6 +5,8 @@ import type {
   Faction,
   Names,
   ReligiousAuthority,
+  StoryEvent,
+  StartingFleet,
   Retinue,
   Settlement,
   Treaty,
@@ -51,6 +53,10 @@ export interface WorldMap {
   snowTier: Uint8Array;
   /** Region index → settlement id (index 0 = none). */
   regionSettlement: readonly (string | null)[];
+  /** Distance to land per tile in tens of km (open ocean for fleets, Phase 6b); absent in old fixtures. */
+  distLand?: Uint8Array;
+  /** Water at or beyond this distance is open ocean. */
+  openOceanTens?: number;
   /** Region index → 'settled' | 'uninhabited' | 'wilderness' (brief §4); absent in old fixtures. */
   regionType?: readonly string[];
   riverEastFlag: number;
@@ -128,6 +134,10 @@ export interface World {
   attitude: AttitudeRules;
   startingTreaties: readonly Treaty[];
   authorities: readonly ReligiousAuthority[];
+  /** Realm events by id (data/events, Phase 6b). */
+  stories: Readonly<Record<string, StoryEvent>>;
+  /** Fleets of 1000 (data/fleets). */
+  startingFleets: readonly StartingFleet[];
   religion: ReligionRules;
 }
 
@@ -138,6 +148,8 @@ export interface ArmyRules {
   snowCostPct: number;
   /** Extra movement to cross a river, unless the region's city has the top road level. */
   riverCrossingCost: number;
+  /** Fleet movement per turn (hundredths; a sea step costs 100, a diagonal 141). */
+  fleetMovement: number;
   attritionBp: readonly number[];
   captainCommand: readonly number[];
 }
@@ -177,6 +189,8 @@ export interface WorldInput {
   attitude?: AttitudeRules;
   startingTreaties?: readonly Treaty[];
   authorities?: readonly ReligiousAuthority[];
+  stories?: readonly StoryEvent[];
+  startingFleets?: readonly StartingFleet[];
   religion?: ReligionRules;
 }
 
@@ -221,6 +235,7 @@ export const DEFAULT_ARMY_RULES: ArmyRules = {
   terrainCost: [200, 200, 200, 300, 300, 400, 300, 500, 400, 300, 600],
   snowCostPct: 150,
   riverCrossingCost: 600,
+  fleetMovement: 4000,
   attritionBp: [300, 500],
   captainCommand: [1, 3],
 };
@@ -360,6 +375,8 @@ export function buildWorld(input: WorldInput): World {
     attitude: input.attitude ?? DEFAULT_ATTITUDE_RULES,
     startingTreaties: input.startingTreaties ?? [],
     authorities: input.authorities ?? [],
+    stories: byId(input.stories ?? []),
+    startingFleets: input.startingFleets ?? [],
     religion: input.religion ?? DEFAULT_RELIGION_RULES,
     traits: byId(
       (input.traits ?? []).map((t) => ({

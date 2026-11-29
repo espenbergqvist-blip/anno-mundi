@@ -2564,11 +2564,10 @@
     },
     "startingBuildings": [
       ["core_government", 1],
-      ["farms", 1],
-      ["ports", 1]
+      ["farms", 1]
     ],
     "resources": ["fish"],
-    "isPort": true,
+    "isPort": false,
     "onRiver": false,
     "wallLevel": 0,
     "isCapital": false,

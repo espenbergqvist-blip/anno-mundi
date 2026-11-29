@@ -46,6 +46,8 @@ export interface ArmyMarker {
   spent: boolean;
   /** Led by a member of the ruling family (a small crown on the banner). */
   royal?: boolean;
+  /** A fleet (Phase 6b): drawn as a ship; `units` counts ships. */
+  fleet?: boolean;
 }
 
 /** What a click on the map hit. `button` 0 = left (select), 2 = right (order). */

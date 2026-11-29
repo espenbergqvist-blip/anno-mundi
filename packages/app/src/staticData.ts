@@ -15,6 +15,8 @@ import {
   ReligionFileSchema,
   ResourceFileSchema,
   ScenarioSchema,
+  StoryEventFileSchema,
+  StartingFleetFileSchema,
   SettlementFileSchema,
   UnitFileSchema,
   armyRulesFrom,
@@ -44,7 +46,6 @@ import regionsJson from '../../../data/map/regions.json';
 import resourcesJson from '../../../data/resources.json';
 import regionalSliceJson from '../../../data/scenarios/regional_slice.json';
 import worldJson from '../../../data/scenarios/world_1000.json';
-import traitsJson from '../../../data/traits/traits.json';
 import retinueJson from '../../../data/traits/retinue.json';
 import agentsJson from '../../../data/agents/agents.json';
 import treatiesJson from '../../../data/diplomacy/treaties_1000.json';
@@ -78,6 +79,14 @@ const glob = {
     import: 'default',
   }) as Glob,
   names: import.meta.glob('../../../data/names/*.json', { eager: true, import: 'default' }) as Glob,
+  events: import.meta.glob('../../../data/events/*.json', {
+    eager: true,
+    import: 'default',
+  }) as Glob,
+  fleets: import.meta.glob('../../../data/fleets/*.json', {
+    eager: true,
+    import: 'default',
+  }) as Glob,
 };
 const files = (g: Glob) =>
   Object.keys(g)
@@ -86,8 +95,12 @@ const files = (g: Glob) =>
 const byId = <T extends { id: string }>(list: T[]) =>
   list.sort((a, b) => (a.id < b.id ? -1 : a.id > b.id ? 1 : 0));
 
+/** Every city next to water may have a port (from the region bake; owner request, Phase 6b). */
+const portIds = new Set((regionsJson as unknown as { ports: string[] }).ports);
 export const settlements: Settlement[] = byId(
-  files(glob.settlements).flatMap((f) => SettlementFileSchema.parse(f)),
+  files(glob.settlements)
+    .flatMap((f) => SettlementFileSchema.parse(f))
+    .map((x) => (portIds.has(x.id) && !x.isPort ? { ...x, isPort: true } : x)),
 );
 export const factions: Faction[] = byId(
   files(glob.factions).flatMap((f) => FactionFileSchema.parse(f)),
@@ -100,11 +113,23 @@ export const startingCharacters = byId(
   files(glob.characters).flatMap((f) => CharacterFileSchema.parse(f)),
 );
 export const names = files(glob.names).flatMap((f) => NamesFileSchema.parse(f));
-export const traits = TraitFileSchema.parse(traitsJson);
+const traitFiles = import.meta.glob('../../../data/traits/*.json', {
+  eager: true,
+  import: 'default',
+}) as Record<string, unknown>;
+/** Every trait file (general, culture and realm traits); retinue.json is separate. */
+export const traits = Object.keys(traitFiles)
+  .sort()
+  .filter((k) => !k.endsWith('retinue.json'))
+  .flatMap((k) => TraitFileSchema.parse(traitFiles[k]));
 export const retinue = RetinueFileSchema.parse(retinueJson);
 export const agentRecruit = AgentRecruitFileSchema.parse(agentsJson);
 export const treaties = TreatyFileSchema.parse(treatiesJson);
 export const authorities = ReligiousAuthorityFileSchema.parse(authoritiesJson);
+/** Realm events (Phase 6b). */
+export const stories = files(glob.events).flatMap((f) => StoryEventFileSchema.parse(f));
+/** Fleets of 1000 (Phase 6b). */
+export const startingFleets = files(glob.fleets).flatMap((f) => StartingFleetFileSchema.parse(f));
 export const resources = ResourceFileSchema.parse(resourcesJson);
 /** The scenarios offered in the New game window (Phase 6a: the whole world is the default). */
 export const scenarios = [ScenarioSchema.parse(worldJson), ScenarioSchema.parse(regionalSliceJson)];
@@ -213,5 +238,7 @@ export function buildGameWorld(map: WorldMap | null = null): World {
     religion: religionRulesFrom(balance),
     startingTreaties: treaties,
     authorities,
+    stories,
+    startingFleets,
   });
 }

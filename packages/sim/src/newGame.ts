@@ -11,6 +11,8 @@ import type { World } from './economy/world.ts';
 import { seedRng } from './rng.ts';
 import { SAVE_VERSION, type GameState, type PlayerSlot } from './state.ts';
 import { sortedIds } from './util/sortedIds.ts';
+import { inContact } from './diplomacy/reach.ts';
+import { launchShip } from './military/fleets.ts';
 
 export interface NewGameConfig {
   scenarioId: string;
@@ -124,6 +126,7 @@ export function newGame(world: World, config: NewGameConfig): GameState {
       nextCharacterId: people.nextCharacterId,
       nextAgentId: 1,
       nextDealId: 1,
+      nextFleetId: 1,
     },
     rules: { winterSeverityBp: [...config.winterSeverityBp] },
     rng,
@@ -142,13 +145,25 @@ export function newGame(world: World, config: NewGameConfig): GameState {
     reputation: {},
     offers: [],
     sanctionedWars: [],
+    story: { fired: {}, pending: [] },
+    fleets: {},
   };
-  return placeRoyals(world, startingDiplomacy(world, start), config.startYear);
+  let placed = placeRoyals(world, startingDiplomacy(world, start), config.startYear);
+  // Fleets of 1000 (Phase 6b), in the harbours of ports the realm holds.
+  for (const f of world.startingFleets) {
+    if (placed.settlements[f.port]?.owner !== f.faction) continue;
+    for (const ship of f.ships) placed = launchShip(world, placed, f.port, ship);
+  }
+  // Fleets of 1000 are ready to sail on the first turn.
+  const fleets: GameState['fleets'] = {};
+  for (const id of sortedIds(placed.fleets))
+    fleets[id] = { ...placed.fleets[id]!, movement: world.army.fleetMovement };
+  return { ...placed, fleets };
 }
 
 /**
  * Treaties and wars of 1000 from data (brief §5.10); every other pair of
- * realms trades freely, as before treaties existed (trade rights).
+ * realms in contact (diplomatic reach) trades freely, as before treaties existed.
  */
 export function startingDiplomacy(world: World, s0: GameState): GameState {
   let s = s0;
@@ -172,6 +187,8 @@ export function startingDiplomacy(world: World, s0: GameState): GameState {
     for (let j = i + 1; j < ids.length; j++) {
       const key = pairKey(ids[i]!, ids[j]!);
       if (s.wars.includes(key)) continue;
+      // Owner request (Phase 6b): only realms in contact start with trade rights.
+      if (!inContact(world, s, ids[i]!, ids[j]!)) continue;
       s = withRelation(s, ids[i]!, ids[j]!, (r) => ({ ...r, tradeRights: true }));
     }
   const factions = { ...s.factions };

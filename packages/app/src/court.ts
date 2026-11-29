@@ -1,11 +1,13 @@
 /** Turns family, trait and agent events into turn-summary lines (Phase 4). */
 import type { GameEvent } from '@anno/sim';
 import { t, type SummaryLineView } from '@anno/ui';
-import { authorities, factionById } from './staticData.ts';
+import { authorities, factionById, stories } from './staticData.ts';
 import type { EventLabels } from './worker.ts';
 
 const factionName = (id: string) =>
   id === 'independent' ? t('settlement.independent') : (factionById.get(id)?.name ?? id);
+
+const storyById = new Map(stories.map((x) => [x.id, x]));
 
 export function courtLines(
   events: readonly GameEvent[],
@@ -58,6 +60,31 @@ export function courtLines(
           }),
         });
         break;
+      case 'StoryOffered':
+        if (e.faction === me) {
+          const ev = storyById.get(e.event);
+          lines.push({
+            kind: 'succession',
+            mine: true,
+            text: t('summary.storyOffered', { title: ev?.title ?? e.event }),
+          });
+        }
+        break;
+      case 'StoryResolved': {
+        // Only your own events that settled by default (your choices you already saw).
+        if (e.faction !== me || !e.byDefault) break;
+        const ev = storyById.get(e.event);
+        lines.push({
+          kind: 'succession',
+          mine: e.faction === me,
+          text: t('summary.storyResolved', {
+            faction: factionName(e.faction),
+            title: ev?.title ?? e.event,
+            choice: ev?.choices.find((c) => c.id === e.choice)?.label ?? e.choice,
+          }),
+        });
+        break;
+      }
       case 'FactionDestroyed':
         lines.push({
           kind: 'succession',

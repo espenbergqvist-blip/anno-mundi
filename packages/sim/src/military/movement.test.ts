@@ -344,6 +344,16 @@ describe('sea transport (simplified Phase 3 fleets)', () => {
           movement: 1200,
         },
       },
+      fleets: {
+        fl: {
+          id: 'fl',
+          owner: 'alpha',
+          tile: T(98, 203),
+          ships: [{ unit: 'lw_ship', men: 80 }],
+          movement: 4000,
+          carrying: null,
+        },
+      },
     };
     const peace = applyCommands(world, s, [
       { type: 'SailArmy', factionId: 'alpha', armyId: 'fleet', toSettlement: 'dd' },
@@ -383,6 +393,16 @@ describe('ocean navigation (brief §5.8)', () => {
   });
   const fleet = (s: GameState): GameState => ({
     ...s,
+    fleets: {
+      fl: {
+        id: 'fl',
+        owner: 'alpha',
+        tile: T(98, 203),
+        ships: [{ unit: 'lw_ship', men: 80 }],
+        movement: 4000,
+        carrying: null,
+      },
+    },
     wars: ['alpha|beta'],
     armies: {
       fleet: {
@@ -413,6 +433,20 @@ describe('ocean navigation (brief §5.8)', () => {
     const ok = applyCommands(seafaring, fleet(testGame(seafaring)), [sail]);
     expect(ok.events.find((e) => e.type === 'CommandRejected')).toBeUndefined();
     expect(ok.state.armies['fleet']!.tile).not.toBe(T(100));
+  });
+
+  it('armies sail only from a city with a built harbour', () => {
+    const seafaring = deepWorld(true);
+    const s = fleet(testGame(seafaring));
+    const noHarbour = {
+      ...s,
+      settlements: {
+        ...s.settlements,
+        aa: { ...s.settlements['aa']!, buildings: { ...s.settlements['aa']!.buildings, ports: 0 } },
+      },
+    };
+    const r = applyCommands(seafaring, noHarbour, [sail]);
+    expect(JSON.stringify(r.events[0])).toContain('harbour');
   });
 
   it('sea trade over a deep lane needs a deep-water culture on one side', () => {
