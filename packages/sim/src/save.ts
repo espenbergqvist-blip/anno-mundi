@@ -245,6 +245,22 @@ export const GameStateSchema = z
         })
         .strict(),
     ),
+    story: z
+      .object({
+        fired: z.record(z.string(), z.array(z.string())),
+        pending: z.array(
+          z
+            .object({
+              key: z.string(),
+              event: z.string(),
+              faction: z.string(),
+              turn: z.number().int(),
+              expiresTurn: z.number().int(),
+            })
+            .strict(),
+        ),
+      })
+      .strict(),
     agents: z.record(
       z.string(),
       z
@@ -472,6 +488,17 @@ export const MIGRATIONS: Readonly<
       sanctionedWars: [],
     };
     return { ...save, saveVersion: 6, state: migrated, stateHash: hashState(migrated) };
+  },
+  /** v6 → v7: realm events (Phase 6b) start with none fired and none pending. */
+  6: (save) => {
+    const state = save['state'] as Json;
+    const meta = state['meta'] as Json;
+    const migrated: Json = {
+      ...state,
+      meta: { ...meta, saveVersion: 7 },
+      story: { fired: {}, pending: [] },
+    };
+    return { ...save, saveVersion: 7, state: migrated, stateHash: hashState(migrated) };
   },
 };
 

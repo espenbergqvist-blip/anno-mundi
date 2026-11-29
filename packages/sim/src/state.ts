@@ -15,7 +15,9 @@ export type { ArmyState, ArmyUnit } from './military/state.ts';
 export type { Attributes, CharacterState, Court } from './characters/state.ts';
 
 /** Bump when the GameState shape changes; add a migration in save.ts. */
-export const SAVE_VERSION = 6;
+import type { StoryState } from './events/story.ts';
+
+export const SAVE_VERSION = 7;
 
 export interface PlayerSlot {
   id: string;
@@ -73,4 +75,6 @@ export interface GameState {
   /** Deals waiting for a human player's answer. */
   offers: DealOffer[];
   sanctionedWars: SanctionedWar[];
+  /** Realm events: which have fired, and choices waiting for human players (Phase 6b). */
+  story: StoryState;
 }

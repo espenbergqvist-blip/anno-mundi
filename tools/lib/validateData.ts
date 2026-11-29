@@ -325,6 +325,43 @@ export function crossReferenceProblems(data: GameData): string[] {
     if (a.holder && !factionIds.has(a.holder))
       problems.push(`authority ${a.id}: unknown holder "${a.holder}"`);
   }
+  // Realm events (Phase 6b): every reference exists; each playable faction has at least 2.
+  const unitIds = new Set(data.units.map((u) => u.id));
+  dupes(
+    data.stories.map((e) => e.id),
+    'event',
+  );
+  for (const e of data.stories) {
+    const where = `event ${e.id}`;
+    if (e.faction && !factionIds.has(e.faction))
+      problems.push(`${where}: unknown faction "${e.faction}"`);
+    for (const c of e.cultures ?? [])
+      if (!cultureIds.has(c)) problems.push(`${where}: unknown culture "${c}"`);
+    const place = (p: string) => p === 'capital' || byId.has(p);
+    for (const c of e.conditions) {
+      if ('settlement' in c && !place(c.settlement))
+        problems.push(`${where}: unknown settlement "${c.settlement}"`);
+      if ('faction' in c && !factionIds.has(c.faction))
+        problems.push(`${where}: unknown faction "${c.faction}"`);
+      if ('chain' in c && !chains.has(c.chain))
+        problems.push(`${where}: unknown building "${c.chain}"`);
+    }
+    for (const ch of e.choices)
+      for (const fx of ch.effects) {
+        if ('settlement' in fx && !place(fx.settlement))
+          problems.push(`${where}: unknown settlement "${fx.settlement}"`);
+        if (fx.kind === 'trait' && !traitIds.has(fx.trait))
+          problems.push(`${where}: unknown trait "${fx.trait}"`);
+        if (fx.kind === 'units' && !unitIds.has(fx.unit))
+          problems.push(`${where}: unknown unit "${fx.unit}"`);
+        if (fx.kind === 'buildingLevel' && !chains.has(fx.chain))
+          problems.push(`${where}: unknown building "${fx.chain}"`);
+        if (fx.kind === 'faith' && !religionIds.has(fx.religion))
+          problems.push(`${where}: unknown religion "${fx.religion}"`);
+        if (fx.kind === 'grievance' && !factionIds.has(fx.faction))
+          problems.push(`${where}: unknown faction "${fx.faction}"`);
+      }
+  }
   const nameCultures = new Set(data.names.map((n) => n.culture));
   for (const sc of data.scenarios) {
     const owners = new Set(

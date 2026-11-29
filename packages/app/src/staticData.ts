@@ -15,6 +15,7 @@ import {
   ReligionFileSchema,
   ResourceFileSchema,
   ScenarioSchema,
+  StoryEventFileSchema,
   SettlementFileSchema,
   UnitFileSchema,
   armyRulesFrom,
@@ -78,6 +79,10 @@ const glob = {
     import: 'default',
   }) as Glob,
   names: import.meta.glob('../../../data/names/*.json', { eager: true, import: 'default' }) as Glob,
+  events: import.meta.glob('../../../data/events/*.json', {
+    eager: true,
+    import: 'default',
+  }) as Glob,
 };
 const files = (g: Glob) =>
   Object.keys(g)
@@ -109,6 +114,8 @@ export const retinue = RetinueFileSchema.parse(retinueJson);
 export const agentRecruit = AgentRecruitFileSchema.parse(agentsJson);
 export const treaties = TreatyFileSchema.parse(treatiesJson);
 export const authorities = ReligiousAuthorityFileSchema.parse(authoritiesJson);
+/** Realm events (Phase 6b). */
+export const stories = files(glob.events).flatMap((f) => StoryEventFileSchema.parse(f));
 export const resources = ResourceFileSchema.parse(resourcesJson);
 /** The scenarios offered in the New game window (Phase 6a: the whole world is the default). */
 export const scenarios = [ScenarioSchema.parse(worldJson), ScenarioSchema.parse(regionalSliceJson)];
@@ -217,5 +224,6 @@ export function buildGameWorld(map: WorldMap | null = null): World {
     religion: religionRulesFrom(balance),
     startingTreaties: treaties,
     authorities,
+    stories,
   });
 }

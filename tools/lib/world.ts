@@ -102,6 +102,7 @@ export function loadWorld(scenarioId = 'regional_slice'): { world: World; data: 
     religion: religionRulesFrom(data.balance),
     startingTreaties: data.treaties,
     authorities: data.authorities,
+    stories: data.stories,
     retinue: data.retinue,
   });
   return { world, data };

@@ -53,6 +53,7 @@ import { currentSnow } from './military/movement.ts';
 import type { ArmyState } from './military/state.ts';
 import type { World } from './economy/world.ts';
 import { destroyLandless } from './factionEnd.ts';
+import { applyChooseEvent, resolveStories } from './events/story.ts';
 import type { GameEvent } from './events.ts';
 import { nextInt, rollBp, type RngState } from './rng.ts';
 import type { GameState } from './state.ts';
@@ -140,6 +141,10 @@ export function applyCommands(
         s = applyDeal(world, s, o.from, o.to, o.items);
         events.push({ type: 'DealAccepted', from: o.from, to: o.to, items: o.items.length });
       } else events.push({ type: 'DealRefused', from: o.from, to: o.to });
+    } else if (cmd.type === 'ChooseEvent') {
+      const r = applyChooseEvent(world, s, cmd);
+      s = r.state;
+      events.push(...r.events);
     } else if (isReligionCommand(cmd)) {
       const r = applyReligionCommand(world, s, cmd);
       s = r.state;
@@ -667,10 +672,13 @@ export function resolveTurn(world: World, stateIn: GameState, rngIn: RngState): 
   }
   const holy = resolveSanctionedWars(world, after, newYear, rngAfter);
   events.push(...holy.events);
+  // Realm events with choices (Phase 6b).
+  const stories = resolveStories(world, holy.state, holy.rng);
+  events.push(...stories.events);
   // Owner request (Phase 6a): realms left without a settlement are destroyed.
-  const landless = destroyLandless(world, holy.state);
+  const landless = destroyLandless(world, stories.state);
   events.push(...landless.events);
-  const settled = updateIntel(world, { ...landless.state, rng: holy.rng });
+  const settled = updateIntel(world, { ...landless.state, rng: stories.rng });
   const date = dateOfTurn(nextTurn, pacing, state.meta.startYear);
   events.push({
     type: 'TurnStarted',
@@ -679,5 +687,5 @@ export function resolveTurn(world: World, stateIn: GameState, rngIn: RngState): 
     season: date.season,
     winterSeverity,
   });
-  return { state: settled, events, rng: holy.rng };
+  return { state: settled, events, rng: stories.rng };
 }

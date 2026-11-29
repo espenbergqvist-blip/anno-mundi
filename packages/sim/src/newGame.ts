@@ -143,6 +143,7 @@ export function newGame(world: World, config: NewGameConfig): GameState {
     reputation: {},
     offers: [],
     sanctionedWars: [],
+    story: { fired: {}, pending: [] },
   };
   return placeRoyals(world, startingDiplomacy(world, start), config.startYear);
 }

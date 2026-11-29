@@ -20,6 +20,7 @@ import {
   NamedSeasFileSchema,
   RegionOverridesFileSchema,
   RegionPolygonsFileSchema,
+  StoryEventFileSchema,
   SettlementFileSchema,
   SourcesFileSchema,
   type Balance,
@@ -88,6 +89,7 @@ export interface GameData {
   agents: z.infer<typeof AgentRecruitFileSchema>;
   treaties: z.infer<typeof TreatyFileSchema>;
   authorities: z.infer<typeof ReligiousAuthorityFileSchema>;
+  stories: z.infer<typeof StoryEventFileSchema>;
 }
 
 export function loadData(): GameData {
@@ -129,6 +131,7 @@ export function loadData(): GameData {
     retinue: parseFile(join(DATA, 'traits', 'retinue.json'), RetinueFileSchema),
     agents: parseFile(join(DATA, 'agents', 'agents.json'), AgentRecruitFileSchema),
     treaties: jsonFilesIn(join(DATA, 'diplomacy')).flatMap((f) => parseFile(f, TreatyFileSchema)),
+    stories: jsonFilesIn(join(DATA, 'events')).flatMap((f) => parseFile(f, StoryEventFileSchema)),
     authorities: parseFile(
       join(DATA, 'authorities', 'authorities.json'),
       ReligiousAuthorityFileSchema,

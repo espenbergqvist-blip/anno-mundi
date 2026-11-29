@@ -5,6 +5,7 @@ import type {
   Faction,
   Names,
   ReligiousAuthority,
+  StoryEvent,
   Retinue,
   Settlement,
   Treaty,
@@ -128,6 +129,8 @@ export interface World {
   attitude: AttitudeRules;
   startingTreaties: readonly Treaty[];
   authorities: readonly ReligiousAuthority[];
+  /** Realm events by id (data/events, Phase 6b). */
+  stories: Readonly<Record<string, StoryEvent>>;
   religion: ReligionRules;
 }
 
@@ -177,6 +180,7 @@ export interface WorldInput {
   attitude?: AttitudeRules;
   startingTreaties?: readonly Treaty[];
   authorities?: readonly ReligiousAuthority[];
+  stories?: readonly StoryEvent[];
   religion?: ReligionRules;
 }
 
@@ -360,6 +364,7 @@ export function buildWorld(input: WorldInput): World {
     attitude: input.attitude ?? DEFAULT_ATTITUDE_RULES,
     startingTreaties: input.startingTreaties ?? [],
     authorities: input.authorities ?? [],
+    stories: byId(input.stories ?? []),
     religion: input.religion ?? DEFAULT_RELIGION_RULES,
     traits: byId(
       (input.traits ?? []).map((t) => ({
