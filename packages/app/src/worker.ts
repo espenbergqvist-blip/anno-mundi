@@ -69,7 +69,14 @@ import {
   relationsView,
   sanctionedView,
 } from './workerDiplomacy.ts';
-import { embarkOptions, fleetDetail, fleetMarkers, fleetOrder, techView } from './workerFleets.ts';
+import {
+  boardPlan,
+  embarkOptions,
+  fleetDetail,
+  fleetMarkers,
+  fleetOrder,
+  techView,
+} from './workerFleets.ts';
 import {
   agentDetail,
   agentMarkers,
@@ -204,7 +211,7 @@ function view(): WorkerGameView {
     season: d.season,
     pacing: s.meta.pacing,
     seed: s.meta.seed,
-    stateHash: hashState(s),
+    stateHash: hashState({ ...s, meta: { ...s.meta, activePlayer: active } }),
     winterSeverity: s.meta.winterSeverity,
     playerFactionId: playerFaction(),
     hotseat: {
@@ -876,6 +883,8 @@ const api = {
   fleetOrder: (id: string, col: number, row: number) =>
     fleetOrder(world, game(), id, col, row, MAP_COLS),
   embarkOptions: (armyId: string) => embarkOptions(world, game(), armyId),
+  boardPlan: (armyId: string, col: number, row: number) =>
+    boardPlan(world, game(), armyId, row * MAP_COLS + col, playerFaction(), MAP_COLS),
   tech: () => {
     const s = game();
     return techView(

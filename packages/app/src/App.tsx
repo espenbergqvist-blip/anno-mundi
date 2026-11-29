@@ -603,12 +603,14 @@ export function App({ map, worker }: { map: MapInput; worker: Comlink.Remote<Wor
           reports,
         };
       };
-      // Clear every panel so nothing of the previous player's view remains.
-      setSelected(null);
-      setArmySel(null);
-      setFleetSel(null);
-      setAgentSel(null);
-      setDialog(null);
+      // Hot-seat: clear every panel so nothing of the previous player's view remains.
+      if (r.handover) {
+        setSelected(null);
+        setArmySel(null);
+        setFleetSel(null);
+        setAgentSel(null);
+        setDialog(null);
+      }
       setGame(r.view);
       if (resolved) setBanner({ id: r.view.turn, ...turnBanner(r.view) });
       if (r.handover) {
@@ -728,6 +730,37 @@ export function App({ map, worker }: { map: MapInput; worker: Comlink.Remote<Wor
   /** Right-click with an army selected: march, merge, or attack. */
   const orderArmy = useCallback(
     async (armyId: string, col: number, row: number) => {
+      // Right-click on one's own fleet: board it, marching to the shore beside it first if needed.
+      const board = await worker.boardPlan(armyId, col, row);
+      if (board) {
+        if (board.kind === 'blocked') {
+          flash(t(`fleet.board.${board.reason}`));
+          return;
+        }
+        if (board.movePath.length > 0) {
+          const moved = await send({
+            type: 'MoveArmy',
+            factionId: me ?? '',
+            armyId,
+            path: board.movePath,
+          });
+          viewRef.current?.setPathPreview(null);
+          if (!moved) return;
+          const again = await worker.boardPlan(armyId, col, row);
+          const detail = await worker.armyDetail(armyId);
+          if (
+            again?.kind !== 'board' ||
+            again.movePath.length > 0 ||
+            !detail ||
+            detail.movement <= 0
+          ) {
+            flash(t('fleet.board.later'));
+            return;
+          }
+        }
+        await send({ type: 'EmbarkArmy', factionId: me ?? '', armyId, fleetId: board.fleetId });
+        return;
+      }
       const plan = await worker.planRoute(armyId, col, row);
       if (!plan) return;
       if (plan.blocked === 'notAtWar') {
@@ -840,7 +873,14 @@ export function App({ map, worker }: { map: MapInput; worker: Comlink.Remote<Wor
       showPlan();
       return;
     }
-    void worker.planRoute(armySel, tile.col, tile.row).then((plan) => {
+    void worker.planRoute(armySel, tile.col, tile.row).then(async (first) => {
+      let plan = first;
+      // Hovering one's own fleet: preview the march to the shore beside it.
+      if (!plan || plan.blocked !== null) {
+        const board = await worker.boardPlan(armySel, tile.col, tile.row);
+        if (board?.kind === 'board' && board.shore)
+          plan = await worker.planRoute(armySel, board.shore.col, board.shore.row);
+      }
       if (seq !== hoverSeq.current) return;
       viewRef.current?.setPathPreview(
         plan && plan.blocked === null

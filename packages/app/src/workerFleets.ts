@@ -7,6 +7,7 @@ import {
   diffusionChance,
   eraOf,
   chebyshev,
+  findPath,
   findSeaPath,
   fleetCapacity,
   harbourTile,
@@ -153,6 +154,73 @@ export function embarkOptions(world: World, s: GameState, armyId: string) {
       ships: s.fleets[id]!.ships.length,
       capacity: fleetCapacity(world, s.fleets[id]!),
     }));
+}
+
+/**
+ * Right-click on one's own fleet with an army selected (owner request, Phase 8): board it now if
+ * the army is beside it or in its port; otherwise march to the nearest shore tile beside the fleet
+ * (or its port), then board if movement is left.
+ */
+export function boardPlan(
+  world: World,
+  s: GameState,
+  armyId: string,
+  goal: number,
+  me: string | null,
+  cols: number,
+):
+  | {
+      kind: 'board';
+      fleetId: string;
+      movePath: number[];
+      shore: { col: number; row: number } | null;
+    }
+  | { kind: 'blocked'; reason: 'full' | 'small' | 'noRoute' }
+  | null {
+  const a = s.armies[armyId];
+  if (!a || !me || a.owner !== me || !world.map) return null;
+  const fleetId = sortedIds(s.fleets).find(
+    (id) => s.fleets[id]!.tile === goal && s.fleets[id]!.owner === me,
+  );
+  if (!fleetId) return null;
+  const f = s.fleets[fleetId]!;
+  if (f.carrying) return { kind: 'blocked', reason: 'full' };
+  if (fleetCapacity(world, f) < a.units.length) return { kind: 'blocked', reason: 'small' };
+  if (embarkOptions(world, s, armyId).some((o) => o.id === fleetId))
+    return { kind: 'board', fleetId, movePath: [], shore: null };
+  // Shore tiles beside the fleet, and the port whose harbour it lies in.
+  const rows = world.map.rows;
+  const goals: number[] = [];
+  const c0 = f.tile % cols;
+  const r0 = Math.floor(f.tile / cols);
+  for (let dr = -1; dr <= 1; dr++)
+    for (let dc = -1; dc <= 1; dc++) {
+      const row = r0 + dr;
+      if (row < 0 || row >= rows || (dr === 0 && dc === 0)) continue;
+      const tile = row * cols + ((((c0 + dc) % cols) + cols) % cols);
+      if (!isSea(world, tile)) goals.push(tile);
+    }
+  for (const sid of sortedIds(world.settlementTile))
+    if (s.settlements[sid]?.owner === me && harbourTile(world, sid) === f.tile)
+      goals.push(world.settlementTile[sid]!);
+  let best: { cost: number; tiles: number[] } | null = null;
+  for (const g of goals) {
+    if (g === a.tile) return { kind: 'board', fleetId, movePath: [], shore: null };
+    const occupied = sortedIds(s.armies).some((x) => x !== armyId && s.armies[x]!.tile === g);
+    if (occupied) continue;
+    const p = findPath(world, s, me, a.tile, g);
+    if (!p) continue;
+    const cost = p.costs.reduce((x, y) => x + y, 0);
+    if (!best || cost < best.cost) best = { cost, tiles: p.tiles };
+  }
+  if (!best) return { kind: 'blocked', reason: 'noRoute' };
+  const end = best.tiles.at(-1)!;
+  return {
+    kind: 'board',
+    fleetId,
+    movePath: best.tiles,
+    shore: { col: end % cols, row: Math.floor(end / cols) },
+  };
 }
 
 /** The Technology window (Phase 7): era, what the realm knows, and what it may pick up next. */
