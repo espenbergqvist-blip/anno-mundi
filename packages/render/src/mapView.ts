@@ -78,6 +78,8 @@ export interface MapView {
    * Call again whenever owners change.
    */
   setPolitical(regionColors: readonly (string | null)[] | null): void;
+  /** Keyboard pan speed in percent of normal (Phase 8 settings). */
+  setScrollSpeed(pct: number): void;
   getStats(): FrameStats;
   resetStats(): void;
   /** Screen position (CSS px, relative to the host) of a marker's first visible copy. */
@@ -1108,6 +1110,7 @@ export async function createMapView(host: HTMLElement, opts: MapViewOptions): Pr
   canvas.addEventListener('pointerleave', onLeave);
   canvas.addEventListener('contextmenu', onContext);
   canvas.addEventListener('wheel', onWheel, { passive: false });
+  let scrollPct = 100;
   window.addEventListener('keydown', onKeyDown);
   window.addEventListener('keyup', onKeyUp);
   window.addEventListener('blur', onBlur);
@@ -1131,7 +1134,7 @@ export async function createMapView(host: HTMLElement, opts: MapViewOptions): Pr
     frameTotalMs += dt;
     if (dt > worstFrameMs) worstFrameMs = dt;
     if (keys.size) {
-      const step = (PAN_SPEED_PX * ticker.deltaMS) / 1000;
+      const step = (PAN_SPEED_PX * scrollPct * ticker.deltaMS) / 100000;
       let dx = 0;
       let dy = 0;
       if (keys.has('a') || keys.has('arrowleft')) dx += step;
@@ -1209,6 +1212,9 @@ export async function createMapView(host: HTMLElement, opts: MapViewOptions): Pr
         if (s.x >= 0 && s.x <= cam.screenW && s.y >= 0 && s.y <= cam.screenH) return s;
       }
       return null;
+    },
+    setScrollSpeed(pct) {
+      scrollPct = Math.max(10, Math.min(400, pct));
     },
     setPolitical(colors) {
       for (const t of politicalTextures.values()) t?.destroy(true);

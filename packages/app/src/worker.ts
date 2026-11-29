@@ -102,6 +102,7 @@ import {
   settlementById,
   unitById,
 } from './staticData.ts';
+import { factionColor, INDEPENDENT_COLOR, setColourBlind } from './colors.ts';
 
 /** Game-wide view sent to the screen after every change. */
 export interface WorkerGameView {
@@ -137,7 +138,6 @@ const militarySettings = militarySettingsFrom(balance);
 const courtSettings = courtSettingsFrom(balance);
 const diplomacySettings = diplomacySettingsFrom(balance);
 const PREVIEW_RESOLVES = balanceNumber('battle.previewResolves');
-const INDEPENDENT_COLOR = '#9a9a9a';
 /** Hot-seat (Phase 8): the index of the human whose turn it is, in `players`. */
 let active = 0;
 
@@ -419,7 +419,7 @@ function settlementDetail(id: string) {
 
 // ---- Armies, battles and diplomacy (Phase 3) ----
 
-const colorOf = (f: string) => factionById.get(f)?.color ?? INDEPENDENT_COLOR;
+const colorOf = (f: string) => factionColor(f);
 const nameOfFaction = (f: string) =>
   f === 'independent' ? 'Independent' : (factionById.get(f)?.name ?? f);
 const colRow = (tile: number) => ({ col: tile % MAP_COLS, row: Math.floor(tile / MAP_COLS) });
@@ -922,6 +922,10 @@ const api = {
     if (!me) return null;
     const vis = visibleTiles(world, game(), me);
     return Comlink.transfer(vis, [vis.buffer as ArrayBuffer]);
+  },
+  /** Settings (Phase 8): the colour-blind-safe realm palette for markers and views. */
+  setColourBlind(on: boolean): void {
+    setColourBlind(on);
   },
   planRoute,
   battlePreview,

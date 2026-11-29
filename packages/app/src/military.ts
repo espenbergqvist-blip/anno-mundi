@@ -2,12 +2,12 @@
 import { MAP_COLS, type BattleRecord, type GameEvent } from '@anno/sim';
 import { t, type BattleReportView, type SummaryLineView } from '@anno/ui';
 import { factionById, mapMeta, settlementById, unitById } from './staticData.ts';
+import { factionColor } from './colors.ts';
 
-const INDEPENDENT_COLOR = '#9a9a9a';
 const nameOf = (id: string) => settlementById.get(id)?.name ?? id;
 const factionName = (id: string) =>
   id === 'independent' ? t('settlement.independent') : (factionById.get(id)?.name ?? id);
-const colorOf = (id: string) => factionById.get(id)?.color ?? INDEPENDENT_COLOR;
+const colorOf = (id: string) => factionColor(id);
 
 /** The nearest settlement to a tile, to name a battlefield. */
 export function placeName(tile: number): string {

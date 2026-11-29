@@ -35,6 +35,7 @@ import {
   type TechView,
   EndScreen,
   Encyclopedia,
+  SettingsDialog,
   Handover,
   NewGameDialog,
   SaveDialog,
@@ -68,6 +69,8 @@ import {
 } from '@anno/ui';
 import { deleteSave, getSave, listSaves, putSave } from './saves.ts';
 import { encyclopedia } from './encyclopedia.ts';
+import { loadSettings, saveSettings, type Settings } from './settings.ts';
+import { setColourBlind } from './colors.ts';
 import {
   buildingById,
   factionById,
@@ -93,11 +96,12 @@ import type {
   WorkerApi,
   WorkerGameView,
 } from './worker.ts';
+import { factionColor } from './colors.ts';
 
 const AUTOSAVE = 'autosave';
-const INDEPENDENT_COLOR = '#9a9a9a';
 
-type Dialog = 'save' | 'load' | 'new' | 'diplomacy' | 'family' | 'tech' | 'encyclopedia' | null;
+type Dialog =
+  'save' | 'load' | 'new' | 'diplomacy' | 'family' | 'tech' | 'encyclopedia' | 'settings' | null;
 
 interface PendingBattle {
   order: BattleOrder;
@@ -107,7 +111,7 @@ interface PendingBattle {
 
 function ownerView(id: string) {
   const f = factionById.get(id);
-  return f ? { id: f.id, name: f.name, color: f.color } : null;
+  return f ? { id: f.id, name: f.name, color: factionColor(f.id) } : null;
 }
 
 function settlementView(id: string, owners: Record<string, string>): SettlementView | null {
@@ -284,6 +288,16 @@ export function App({ map, worker }: { map: MapInput; worker: Comlink.Remote<Wor
   const [selected, setSelected] = useState<string | null>(null);
   const [econ, setEcon] = useState<SettlementDetail | null>(null);
   const [dialog, setDialog] = useState<Dialog>('new');
+  const [settings, setSettingsState] = useState<Settings>(() => {
+    const s = loadSettings();
+    setColourBlind(s.colourBlind);
+    return s;
+  });
+  const changeSettings = useCallback((next: Settings) => {
+    saveSettings(next);
+    setColourBlind(next.colourBlind);
+    setSettingsState(next);
+  }, []);
   const [slots, setSlots] = useState<SaveSlotView[]>([]);
   const [status, setStatus] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
@@ -432,7 +446,7 @@ export function App({ map, worker }: { map: MapInput; worker: Comlink.Remote<Wor
         const was = prev.owners[id];
         const now = game.owners[id];
         if (!was || !now || was === now) continue;
-        fresh[id] = factionById.get(now)?.color ?? INDEPENDENT_COLOR;
+        fresh[id] = factionColor(now);
         const name = settlementById.get(id)?.name ?? id;
         if (was === me)
           news.push({ kind: 'lost', text: t('notice.lost', { name, by: nameOfFaction(now) }) });
@@ -472,7 +486,7 @@ export function App({ map, worker }: { map: MapInput; worker: Comlink.Remote<Wor
             col: tile.col,
             row: tile.row,
             label: s.name,
-            color: factionById.get(owner)?.color ?? INDEPENDENT_COLOR,
+            color: factionColor(owner),
             major: s.isCapital || s.greatCity,
             besieged: besieged.has(id),
             ...(flashes[id] ? { flash: flashes[id] } : {}),
@@ -494,7 +508,7 @@ export function App({ map, worker }: { map: MapInput; worker: Comlink.Remote<Wor
       const idx = regionIndexOf.get(id);
       if (!idx) continue;
       const owner = game.owners[id] ?? 'independent';
-      colors[idx] = factionById.get(owner)?.color ?? INDEPENDENT_COLOR;
+      colors[idx] = factionColor(owner);
     }
     viewRef.current?.setPolitical(colors);
   }, [ownersKey, political, mapReady]);
@@ -646,6 +660,18 @@ export function App({ map, worker }: { map: MapInput; worker: Comlink.Remote<Wor
 
   // ---- Armies (Phase 3) ----
   const me = game?.playerFactionId ?? null;
+
+  // Settings (Phase 8): applied at once; the worker redraws markers in the chosen palette.
+  useEffect(() => {
+    document.documentElement.style.setProperty('--ui-scale', String(settings.uiPct / 100));
+    viewRef.current?.setScrollSpeed(settings.scrollPct);
+  }, [settings.uiPct, settings.scrollPct, mapReady]);
+  const hasGame = game !== null;
+  useEffect(() => {
+    void worker.setColourBlind(settings.colourBlind).then(async () => {
+      if (hasGame) setGame(await worker.view());
+    });
+  }, [settings.colourBlind, worker, hasGame]);
 
   // Army banners follow every change.
   useEffect(() => {
@@ -1374,7 +1400,7 @@ export function App({ map, worker }: { map: MapInput; worker: Comlink.Remote<Wor
     return {
       id,
       name: f.name,
-      color: f.color,
+      color: factionColor(id),
       treasury: fs.treasury,
       incomePerTurn: fs.incomePerTurn,
       expensesPerTurn: fs.expensesPerTurn,
@@ -1401,6 +1427,7 @@ export function App({ map, worker }: { map: MapInput; worker: Comlink.Remote<Wor
           onFamily={() => void openFamily()}
           onTech={() => void openTech()}
           onEncyclopedia={() => setDialog('encyclopedia')}
+          onSettings={() => setDialog('settings')}
         />
       )}
       {selectedView && (
@@ -1519,6 +1546,13 @@ export function App({ map, worker }: { map: MapInput; worker: Comlink.Remote<Wor
       )}
       {debug && game && <DebugOverlay game={game} stats={stats} />}
       {dialog === 'tech' && techs && <TechWindow v={techs} onClose={() => setDialog(null)} />}
+      {dialog === 'settings' && (
+        <SettingsDialog
+          value={settings}
+          onChange={changeSettings}
+          onClose={() => setDialog(null)}
+        />
+      )}
       {dialog === 'encyclopedia' && (
         <Encyclopedia sections={encyclopedia()} onClose={() => setDialog(null)} />
       )}
@@ -1546,6 +1580,7 @@ export function App({ map, worker }: { map: MapInput; worker: Comlink.Remote<Wor
           defaultSeed={randomSeed()}
           factions={playableFactions}
           defaultFaction={game?.playerFactionId ?? scenario.defaultFaction}
+          defaultPacing={settings.pacing}
           onStart={(seed, pacing, factionId, difficulty, campaign, others) => {
             setDialog(null);
             void startGame(seed, pacing, factionId, difficulty, campaign, others);

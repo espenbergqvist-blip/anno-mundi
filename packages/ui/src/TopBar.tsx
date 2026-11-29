@@ -1,3 +1,4 @@
+import { useEffect, useRef } from 'react';
 import { t } from './i18n.ts';
 import styles from './ui.module.css';
 import type { FactionSummaryView, GameView, GoalView } from './views.ts';
@@ -20,6 +21,7 @@ export interface TopBarProps {
   onTech?: (() => void) | undefined;
   /** Phase 8: the encyclopedia (also in observer mode). */
   onEncyclopedia?: (() => void) | undefined;
+  onSettings?: (() => void) | undefined;
   /** Campaign goal and progress (Phase 7). */
   goal?: GoalView | null | undefined;
 }
@@ -39,12 +41,27 @@ export function TopBar({
   onFamily,
   onTech,
   onEncyclopedia,
+  onSettings,
   goal,
 }: TopBarProps) {
   const net = faction ? faction.incomePerTurn - faction.expensesPerTurn : 0;
+  // Panels sit below the bar, which may wrap onto two rows at large interface sizes.
+  const bar = useRef<HTMLElement>(null);
+  useEffect(() => {
+    const el = bar.current;
+    if (!el || typeof ResizeObserver === 'undefined') return;
+    const ro = new ResizeObserver(() => {
+      const scale =
+        Number(getComputedStyle(document.documentElement).getPropertyValue('--ui-scale')) || 1;
+      const h = Math.round(el.getBoundingClientRect().height / scale);
+      document.documentElement.style.setProperty('--topbar-h', `${h}px`);
+    });
+    ro.observe(el);
+    return () => ro.disconnect();
+  }, []);
   const season = game.season ? `${t(`top.season.${game.season}`)} ` : '';
   return (
-    <header className={styles.topBar} role="banner">
+    <header className={styles.topBar} role="banner" ref={bar}>
       <span className={styles.title}>{t('app.title')}</span>
       <span className={styles.date} data-testid="date">
         {season}
@@ -143,6 +160,16 @@ export function TopBar({
           data-testid="encyclopedia-button"
         >
           {t('top.encyclopedia')}
+        </button>
+      )}
+      {onSettings && (
+        <button
+          type="button"
+          className={styles.button}
+          onClick={onSettings}
+          data-testid="settings-button"
+        >
+          {t('top.settings')}
         </button>
       )}
       <button type="button" className={styles.button} onClick={onNewGame}>

@@ -1056,5 +1056,18 @@
   "ency.consulted": "Consulted",
   "ency.consultedBy.owner": "supplied by the owner",
   "ency.consultedBy.agent-web": "opened online during development",
-  "ency.consultedBy.listed": "listed for verification"
+  "ency.consultedBy.listed": "listed for verification",
+  "top.settings": "Settings",
+  "settings.title": "Settings",
+  "settings.scroll": "Scroll speed (keys)",
+  "settings.slow": "Slow",
+  "settings.normal": "Normal",
+  "settings.fast": "Fast",
+  "settings.ui": "Interface size",
+  "settings.colourBlind": "Colour-blind-safe realm colours",
+  "settings.on": "On",
+  "settings.off": "Off",
+  "settings.pacing": "Default pacing for new games",
+  "settings.note": "Settings are kept in this browser only and apply at once. They are not stored in saves.",
+  "settings.done": "Done"
 }

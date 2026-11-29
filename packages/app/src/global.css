@@ -34,3 +34,8 @@ body,
   font-family: var(--serif);
   font-size: 20px;
 }
+
+/* Interface size (Phase 8 settings): every panel and window scales; the map does not. */
+.app > :not(.mapHost) {
+  zoom: var(--ui-scale, 1);
+}

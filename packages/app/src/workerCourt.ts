@@ -26,12 +26,13 @@ import {
   type World,
 } from '@anno/sim';
 import { factionById, religionById, settlementById } from './staticData.ts';
+import { factionColor } from './colors.ts';
 
 const colRow = (tile: number) => ({ col: tile % MAP_COLS, row: Math.floor(tile / MAP_COLS) });
 const yearOf = (s: GameState) => dateOfTurn(s.meta.turn, s.meta.pacing, s.meta.startYear).year;
 const factionName = (f: string) =>
   f === 'independent' ? 'Independent' : (factionById.get(f)?.name ?? f);
-const colorOf = (f: string) => factionById.get(f)?.color ?? '#9a9a9a';
+const colorOf = (f: string) => factionColor(f);
 
 export function characterView(world: World, s: GameState, c: CharacterState, me: string | null) {
   const year = yearOf(s);

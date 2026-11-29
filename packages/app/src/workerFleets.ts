@@ -20,6 +20,7 @@ import {
   type World,
 } from '@anno/sim';
 import { factionById, settlementById, unitById } from './staticData.ts';
+import { factionColor } from './colors.ts';
 
 const nameOfFaction = (f: string) => factionById.get(f)?.name ?? f;
 
@@ -34,7 +35,7 @@ export function fleetMarkers(world: World, s: GameState, me: string | null, cols
         owner: f.owner,
         col: f.tile % cols,
         row: Math.floor(f.tile / cols),
-        color: factionById.get(f.owner)?.color ?? '#9a9a9a',
+        color: factionColor(f.owner),
         units: f.ships.length,
         spent: f.movement <= 0,
         fleet: true,

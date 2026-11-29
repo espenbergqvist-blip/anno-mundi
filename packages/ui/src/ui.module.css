@@ -2,8 +2,11 @@
   position: absolute;
   top: 0;
   left: 0;
-  right: 0;
+  /* Full width at any interface size (the bar is zoomed by the setting). */
+  width: calc(100vw / var(--ui-scale, 1));
+  box-sizing: border-box;
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   gap: 12px;
   padding: 8px 14px;
@@ -72,7 +75,7 @@
 }
 .settlement {
   composes: panel;
-  top: 60px;
+  top: calc(var(--topbar-h, 52px) + 8px);
   right: 12px;
   width: 360px;
   max-height: calc(100vh - 80px);
@@ -270,7 +273,7 @@
 }
 .debug {
   position: absolute;
-  top: 60px;
+  top: calc(var(--topbar-h, 52px) + 8px);
   left: 12px;
   background: rgba(0, 0, 0, 0.75);
   color: #9fe29f;
@@ -556,7 +559,7 @@
 .summary {
   composes: panel;
   left: 12px;
-  top: 60px;
+  top: calc(var(--topbar-h, 52px) + 8px);
   width: 360px;
   max-height: calc(100vh - 260px);
   overflow-y: auto;
@@ -985,7 +988,7 @@
 /* ---- One-page city panel (owner request) ---- */
 .city {
   composes: panel;
-  top: 60px;
+  top: calc(var(--topbar-h, 52px) + 8px);
   right: 12px;
   width: 380px;
   max-height: calc(100vh - 80px);
@@ -1214,7 +1217,7 @@
 /* Realm events (Phase 6b): a floating card, so the map and End turn stay usable. */
 .storyCard {
   position: absolute;
-  top: 64px;
+  top: calc(var(--topbar-h, 52px) + 12px);
   left: 50%;
   transform: translateX(-50%);
   width: min(480px, calc(100vw - 32px));
@@ -1275,7 +1278,7 @@
 /* Siege and capture notices (owner request, Phase 7) */
 .notices {
   position: absolute;
-  top: 58px;
+  top: calc(var(--topbar-h, 52px) + 6px);
   left: 50%;
   transform: translateX(-50%);
   display: flex;
@@ -1439,4 +1442,12 @@
 }
 .encyFacts dd {
   margin: 0;
+}
+
+/* Settings (Phase 8). */
+.settingsGrid {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 8px 12px;
+  align-items: center;
 }

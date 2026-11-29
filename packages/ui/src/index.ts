@@ -1,7 +1,14 @@
 export { TopBar, type TopBarProps } from './TopBar.tsx';
 export { SettlementPanel, effectText, type SettlementPanelProps } from './SettlementPanel.tsx';
 export { Legend, type LegendProps } from './Legend.tsx';
-export { SaveDialog, LoadDialog, NewGameDialog, type NewGameDialogProps } from './Dialogs.tsx';
+export {
+  SaveDialog,
+  LoadDialog,
+  NewGameDialog,
+  SettingsDialog,
+  type NewGameDialogProps,
+  type SettingsView,
+} from './Dialogs.tsx';
 export {
   StatusLine,
   HelpLine,
