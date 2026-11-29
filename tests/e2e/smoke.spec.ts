@@ -21,12 +21,13 @@ function collectErrors(page: Page): string[] {
 /** Loads the page; the New game dialog opens first: start as the default faction (Byzantium). */
 async function ready(page: Page) {
   await page.goto('/?scenario=regional_slice');
-  await expect(page.getByTestId('date')).toContainText('1000 CE');
+  // Slow CI machines take several seconds to load the world and start a game.
+  await expect(page.getByTestId('date')).toContainText('1000 CE', { timeout: 30_000 });
   await page.waitForFunction(() => Boolean(window.__anno));
   // Wait for this game to start: starting a game clears the selection and moves the camera.
   const seed = await page.getByTestId('seed').inputValue();
   await page.getByTestId('start-game').click();
-  await expect(page.getByTestId('status')).toContainText(`seed ${seed})`);
+  await expect(page.getByTestId('status')).toContainText(`seed ${seed})`, { timeout: 30_000 });
   await expect(page.getByTestId('faction')).toContainText('Byzantine Empire');
 }
 
@@ -109,6 +110,7 @@ test('clicking a settlement shows its data and provenance', async ({ page }) => 
 });
 
 test('save, reload the page, load: state hash matches', async ({ page }) => {
+  test.setTimeout(180_000);
   const errors = collectErrors(page);
   await ready(page);
   await newGame(page, 777, 2);

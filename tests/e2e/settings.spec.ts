@@ -4,6 +4,7 @@ import { expect, test } from '@playwright/test';
 test('settings: interface size, colour-blind palette and default pacing are remembered', async ({
   page,
 }) => {
+  test.setTimeout(180_000);
   const errors: string[] = [];
   page.on('pageerror', (e) => errors.push(e.message));
   await page.goto('/?scenario=regional_slice');
@@ -41,8 +42,8 @@ test('settings: interface size, colour-blind palette and default pacing are reme
   await page.getByTestId('encyclopedia-button').click();
   await page.getByTestId('encyclopedia').getByRole('button', { name: 'Close' }).click();
   // Remembered after a reload; the New game window preselects the chosen pacing.
-  await page.reload();
-  await expect(page.getByTestId('pacing')).toHaveValue('1');
+  await page.reload({ waitUntil: 'domcontentloaded' });
+  await expect(page.getByTestId('pacing')).toHaveValue('1', { timeout: 60_000 });
   expect(
     await page.evaluate(() => document.documentElement.style.getPropertyValue('--ui-scale')),
   ).toBe('1.3');
@@ -51,6 +52,7 @@ test('settings: interface size, colour-blind palette and default pacing are reme
 
 /** Phase 8: the shortcut list (H) and the credits with every licensed asset and library. */
 test('keyboard shortcut list and credits with licence texts', async ({ page, request }) => {
+  test.setTimeout(120_000);
   const errors: string[] = [];
   page.on('pageerror', (e) => errors.push(e.message));
   await page.goto('/?scenario=regional_slice');

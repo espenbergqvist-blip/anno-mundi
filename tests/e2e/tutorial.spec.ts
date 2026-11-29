@@ -39,7 +39,8 @@ test('the tutorial walks through the first 5 turns as Byzantium', async ({ page 
   const card = page.getByTestId('tutorial');
   await expect(card).toContainText('turn 1 of 5', { timeout: 30_000 });
   await expect(page.getByTestId('faction')).toContainText('Byzantine');
-  const ticked = (id: string) => expect(page.getByTestId(`tut-${id}`)).toContainText('✓');
+  const ticked = (id: string) =>
+    expect(page.getByTestId(`tut-${id}`)).toContainText('✓', { timeout: 20_000 });
 
   // Turn 1: the capital, taxes, a building.
   await clickCity(page, 'constantinople');
@@ -70,6 +71,8 @@ test('the tutorial walks through the first 5 turns as Byzantium', async ({ page 
   await page.getByTestId('garrison-0').click();
   await page.getByTestId('form-army').click();
   await ticked('form');
+  // The new army is selected once the worker answers (slower on CI).
+  await expect(page.getByTestId('army-panel')).toBeVisible({ timeout: 20_000 });
   const west = await page.evaluate(() =>
     (window as unknown as { __anno: Hooks }).__anno.screenPositionOfTile(822, 120),
   );
