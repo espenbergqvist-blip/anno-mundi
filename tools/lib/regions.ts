@@ -70,6 +70,13 @@ export interface RegionBakeInput {
   seaMaxTiles: number;
 }
 
+/** [port, port, route length in tiles] plus a trailing 1 for a deep-water (open-ocean) lane. */
+export type SeaLane = [string, string, number] | [string, string, number, 1];
+/** A deep-water lane is kept beside a coastal one only if it is at least this much shorter. */
+export const DEEP_SHORTER_PCT = 20;
+/** A port reaches the sea through coastal water up to this many tiles away. */
+export const PORT_REACH = 3;
+
 export interface RegionBakeResult {
   region: Uint16Array;
   /** Index k describes region k (index 0 is unused). */
@@ -77,7 +84,7 @@ export interface RegionBakeResult {
   regionTiles: number[];
   unclaimedLand: number;
   adjacency: [string, string][];
-  seaLanes: [string, string, number][];
+  seaLanes: SeaLane[];
 }
 
 /** Even–odd test of a point against polygon rings in [lon, lat]. */
@@ -342,24 +349,29 @@ export function bakeRegions(input: RegionBakeInput): RegionBakeResult {
     .map(([a, b]) => [idOf(a), idOf(b)] as [string, string])
     .sort((x, y) => (x[0] < y[0] ? -1 : x[0] > y[0] ? 1 : x[1] < y[1] ? -1 : x[1] > y[1] ? 1 : 0));
 
-  // 3. Sea lanes between ports: BFS over navigable water (not open ocean) from each port's coast.
-  const navigable = (i: number) =>
-    isWater(i) &&
-    layers.distLand[i]! < input.openOceanTens &&
-    TERRAIN_KEYS[layers.terrain[i]!] !== 'lake';
+  // 3. Sea lanes between ports. Coastal lanes avoid open ocean; a deep-water lane (brief §5.8) is
+  //    added where crossing open ocean is the only route or clearly shorter (DEEP_SHORTER_PCT).
+  const sea = (i: number) => isWater(i) && TERRAIN_KEYS[layers.terrain[i]!] !== 'lake';
+  const coastal = (i: number) => sea(i) && layers.distLand[i]! < input.openOceanTens;
   const ports = input.settlements.map((s, k) => ({ ...s, k })).filter((s) => s.isPort);
   const portStarts = ports.map((p) => {
-    const t = tileIndex(p.col, p.row);
-    const starts = [t, ...neighbours4(t)].flatMap((x) => [x, ...neighbours4(x)]).filter(navigable);
+    // Coastal water within PORT_REACH tiles (Chebyshev) of the port's tile: fjords and river ports.
+    const starts: number[] = [];
+    for (let dr = -PORT_REACH; dr <= PORT_REACH; dr++)
+      for (let dc = -PORT_REACH; dc <= PORT_REACH; dc++) {
+        const row = p.row + dr;
+        if (row < 0 || row >= MAP_ROWS) continue;
+        const x = tileIndex(wrapCol(p.col + dc), row);
+        if (coastal(x)) starts.push(x);
+      }
     return [...new Set(starts)].sort((a, b) => a - b);
   });
   const portAtWater = new Map<number, number[]>();
   portStarts.forEach((starts, pi) => {
     for (const w of starts) portAtWater.set(w, [...(portAtWater.get(w) ?? []), pi]);
   });
-  const seaLanes: [string, string, number][] = [];
   const dist = new Int32Array(MAP_TILES);
-  ports.forEach((p, pi) => {
+  const lanesFrom = (pi: number, ok: (i: number) => boolean): Map<number, number> => {
     dist.fill(-1);
     let wave = portStarts[pi]!;
     for (const w of wave) dist[w] = 0;
@@ -370,15 +382,26 @@ export function bakeRegions(input: RegionBakeInput): RegionBakeResult {
         for (const other of portAtWater.get(w) ?? [])
           if (other > pi && !found.has(other)) found.set(other, d);
         for (const nb of neighbours4(w)) {
-          if (dist[nb] !== -1 || !navigable(nb)) continue;
+          if (dist[nb] !== -1 || !ok(nb)) continue;
           dist[nb] = d + 1;
           next.push(nb);
         }
       }
       wave = next;
     }
-    for (const [other, d] of [...found].sort((a, b) => a[0] - b[0]))
-      seaLanes.push([p.id, ports[other]!.id, d]);
+    return found;
+  };
+  const seaLanes: SeaLane[] = [];
+  ports.forEach((p, pi) => {
+    const near = lanesFrom(pi, coastal);
+    const far = lanesFrom(pi, sea);
+    for (const other of [...new Set([...near.keys(), ...far.keys()])].sort((a, b) => a - b)) {
+      const dc = near.get(other);
+      const dd = far.get(other);
+      if (dc !== undefined) seaLanes.push([p.id, ports[other]!.id, dc]);
+      if (dd !== undefined && (dc === undefined || dd * 100 < dc * (100 - DEEP_SHORTER_PCT)))
+        seaLanes.push([p.id, ports[other]!.id, dd, 1]);
+    }
   });
 
   return { region, info, regionTiles, unclaimedLand, adjacency, seaLanes };

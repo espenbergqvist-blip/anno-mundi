@@ -353,3 +353,29 @@ Defined in `ARCHITECTURE.md` §13. Validated by a Zod schema on load; failure sh
 - **Cultures:** a culture may set `protectedMinorities: true`, a protected-minority custom such as dhimmi status. It halves the order cost of other faiths.
 - **Deal items:** `peace`, `ceasefire`, `alliance`, `tradeRights`, `access` (grantor), `mapInfo`, `payment` (from, amount, years; 0 = once), `overlordship` (overlord), `marriage` (one person from each house), `settlement` (from, settlementId), `joinWar` (who, against) and `breakAlliance` (who, with). The schema is in `packages/sim/src/diplomacy/deals.ts`.
 - **Balance:** `diplomacy.*` holds deal values, thresholds, reputation costs, tribute and ceasefire length. `diplomacy.attitudeModifiers` is an ordered list. `religion.*` holds conversion, standing and Sanctioned War numbers.
+
+## 19. Phase 6a additions — the whole world
+
+- **`data/map/region_polygons.geojson`:** a FeatureCollection with `keepClearTiles` and Polygon or MultiPolygon features in [lon, lat]. Each feature's properties are:
+  - `id`
+  - `name`
+  - `type`: `uninhabited`, `wilderness` or `cultural` (unused after the owner decision)
+  - `why`
+  - optionally `terrain`, a list of terrain keys it may take
+
+  Earlier features win where they overlap. After editing the file, run `npm run bake-regions`.
+- **`data/map/regions.json`:**
+  - Each region has a `type`; special regions have `settlement: null`, an `id` and a `name`.
+  - `seaLanes` entries are `[a, b, tiles]`, or `[a, b, tiles, 1]` for a deep-water lane.
+  - `rules` holds `islandCost`, `straitTiles` and `acrossWildernessTiles`.
+- **Village settlements (owner decision):** a tier-1 Independent city of 150–450 people, with only `core_government`.
+  - Its `provenance.note` begins "Village settlement standing for a thinly peopled land". The provenance report counts villages apart from the brief's §7.2 targets.
+  - Name a village after a real place or people, describe it respectfully, and say what it stands for.
+- **Scenario `world_1000`:** every settlement and every faction.
+  - Starting treasuries of factions in the regional slice are unchanged.
+  - Every other faction starts with 500 + 150 × tier² per settlement held, capped at 8,000.
+  - Playable factions need at least 2 settlements (validated).
+- **New faith `south_american_lowland_traditions`,** with the chain `worship_south_american_lowland`.
+- **Validation changes:**
+  - A scenario settlement needs a neighbouring region or a sea lane.
+  - Region overrides accept tiles up to 1439 × 511.

@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import type { Command } from '../commands.ts';
-import { MAP_COLS } from '../data/mapFormat.ts';
+import { FLAG, MAP_COLS } from '../data/mapFormat.ts';
 import type { GameState } from '../state.ts';
 import {
   EQUATOR_ROW,
@@ -11,6 +11,7 @@ import {
   testWorld,
 } from '../testing/fixtures.ts';
 import { applyCommands, processTurn } from '../turn.ts';
+import { tradeLinks } from '../economy/formulas.ts';
 import { moveArmy, movementOf, warKey } from './armyCommands.ts';
 import { IMPASSABLE, hostileZoc, stepCost } from './movement.ts';
 import { findPath, landComponents, sameLandMass } from './path.ts';
@@ -152,6 +153,31 @@ describe('rivers, merging and garrisons', () => {
     // The river runs along the east edge of tile 105: stepping 105 → 106 crosses it.
     expect(out.stop).toBe('river');
     expect(out.state.armies['mine']!.tile).toBe(T(106, 202));
+  });
+
+  // A river along the east edge of column 101 (rows 190–210), next to settlement aa at (100, 200).
+  const riverWorld = (() => {
+    const flags = new Uint8Array(world.map!.flags);
+    for (let r = 190; r <= 210; r++) flags[T(101, r)] = flags[T(101, r)]! | FLAG.riverEast;
+    return { ...world, map: { ...world.map!, flags } };
+  })();
+
+  it('a river next to a settlement has a bridge: crossing there does not end movement', () => {
+    const s = withArmies(testGame(riverWorld), [{ id: 'mine', tile: T(101, 201) }]);
+    const out = moveArmy(riverWorld, s, 'mine', [T(102, 201), T(103, 201)]);
+    expect(out.stop).toBe('arrived');
+    expect(out.state.armies['mine']!.tile).toBe(T(103, 201));
+    const far = withArmies(testGame(riverWorld), [{ id: 'mine', tile: T(101, 194) }]);
+    expect(moveArmy(riverWorld, far, 'mine', [T(102, 194), T(103, 194)]).stop).toBe('river');
+  });
+
+  it('the route planner uses the bridge and reports where a river ends the turn', () => {
+    const s = withArmies(testGame(riverWorld), []);
+    const p = findPath(riverWorld, s, 'alpha', T(101, 198), T(102, 198))!;
+    expect(p.tiles).toContain(T(101, 199));
+    expect(p.rivers.every((x) => !x)).toBe(true);
+    const q = findPath(riverWorld, s, 'alpha', T(101, 192), T(103, 192))!;
+    expect(q.rivers.filter(Boolean)).toHaveLength(1);
   });
 
   it('runs out of movement after six plains steps for infantry', () => {
@@ -315,6 +341,67 @@ describe('sea transport (simplified Phase 3 fleets)', () => {
     expect(tile).not.toBe(T(100));
     expect(Math.abs((tile % MAP_COLS) - 130)).toBeLessThanOrEqual(1);
     expect(sailed.armies['fleet']!.movement).toBe(0);
+  });
+});
+
+describe('ocean navigation (brief §5.8)', () => {
+  const deepWorld = (deepCulture: boolean) => ({
+    ...world,
+    seaLanes: {
+      aa: [{ to: 'dd', tiles: 120, deep: true }],
+      dd: [{ to: 'aa', tiles: 120, deep: true }],
+    },
+    cultures: {
+      ...world.cultures,
+      latin_west: { ...world.cultures['latin_west']!, deepWater: deepCulture },
+    },
+  });
+  const fleet = (s: GameState): GameState => ({
+    ...s,
+    wars: ['alpha|beta'],
+    armies: {
+      fleet: {
+        id: 'fleet',
+        owner: 'alpha',
+        tile: T(100),
+        units: [{ unit: 'lw_levy', men: 150, exp: 0 }],
+        captain: { command: 1 },
+        general: null,
+        landed: false,
+        movement: 1200,
+      },
+    },
+  });
+  const sail: Command = {
+    type: 'SailArmy',
+    factionId: 'alpha',
+    armyId: 'fleet',
+    toSettlement: 'dd',
+  };
+
+  it('a lane across open ocean needs a deep-water culture', () => {
+    const coastal = deepWorld(false);
+    const r = applyCommands(coastal, fleet(testGame(coastal)), [sail]);
+    expect(r.events[0]).toMatchObject({ type: 'CommandRejected' });
+    expect(JSON.stringify(r.events[0])).toContain('open ocean');
+    const seafaring = deepWorld(true);
+    const ok = applyCommands(seafaring, fleet(testGame(seafaring)), [sail]);
+    expect(ok.events.find((e) => e.type === 'CommandRejected')).toBeUndefined();
+    expect(ok.state.armies['fleet']!.tile).not.toBe(T(100));
+  });
+
+  it('sea trade over a deep lane needs a deep-water culture on one side', () => {
+    const base = deepWorld(false);
+    const links = (w: typeof base) => ({
+      ...w,
+      tradeLinks: {
+        ...w.tradeLinks,
+        aa: [{ to: 'dd', kind: 'sea' as const, seaTiles: 120, deep: true }],
+      },
+    });
+    const s = testGame(base);
+    expect(tradeLinks(links(base), s.settlements, 'aa')).toHaveLength(0);
+    expect(tradeLinks(links(deepWorld(true)), s.settlements, 'aa')).toHaveLength(1);
   });
 });
 

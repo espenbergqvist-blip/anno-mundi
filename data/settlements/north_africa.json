@@ -744,5 +744,1202 @@
         "note": "game scale: tier follows gamePopulation (balance.json settlement.cityTierMinPop)"
       }
     }
+  },
+  {
+    "id": "tamesna",
+    "name": "Tamesna",
+    "localNames": [
+      {
+        "lang": "ber",
+        "name": "Tamesna",
+        "script": "Latn"
+      }
+    ],
+    "modernName": "near Casablanca, Morocco",
+    "lat": 33.55,
+    "lon": -7.4,
+    "regionName": "Tamesna",
+    "type": "castle",
+    "tier": 2,
+    "gamePopulation": 1400,
+    "historicalPopulationEstimate": null,
+    "owner1000": "independent",
+    "localPolityName": "Barghawata confederation",
+    "culture": "arab_andalusi",
+    "religionShares": {
+      "sunni_islam": 9500,
+      "judaism": 500
+    },
+    "startingBuildings": [
+      ["core_government", 2],
+      ["walls", 1],
+      ["farms", 1],
+      ["worship_sunni", 1],
+      ["ports", 1]
+    ],
+    "resources": ["grain"],
+    "isPort": true,
+    "onRiver": false,
+    "wallLevel": 1,
+    "isCapital": false,
+    "heartlandOf": [],
+    "greatCity": false,
+    "foundedYear": null,
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "model knowledge — needs verification. [U] the Barghawata followed their own prophetic faith (a Berber Qurʾān under Salih ibn Tarif's line), which the game has no category for; shown under Sunni Islam as the nearest category, see HISTORY_NOTES"
+    },
+    "fieldProvenance": {
+      "gamePopulation": {
+        "status": "invented",
+        "sourceIds": [],
+        "note": "game scale"
+      },
+      "owner1000": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification"
+      },
+      "foundedYear": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification; ancient or unknown foundation, null used"
+      },
+      "religionShares": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification; [U] proportions are illustrative"
+      },
+      "localNames": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification; [U] period form uncertain"
+      },
+      "tier": {
+        "status": "invented",
+        "sourceIds": [],
+        "note": "game scale: tier follows gamePopulation (balance.json settlement.cityTierMinPop)"
+      }
+    }
+  },
+  {
+    "id": "aghmat",
+    "name": "Aghmat",
+    "localNames": [
+      {
+        "lang": "ber",
+        "name": "Aɣmat",
+        "script": "Latn"
+      },
+      {
+        "lang": "ar",
+        "name": "Aghmāt",
+        "script": "Latn"
+      }
+    ],
+    "modernName": "Aghmat, Morocco",
+    "lat": 31.42,
+    "lon": -7.8,
+    "regionName": "Haouz",
+    "type": "city",
+    "tier": 3,
+    "gamePopulation": 6000,
+    "historicalPopulationEstimate": null,
+    "owner1000": "independent",
+    "localPolityName": "Aghmat (Maghrawa client lords)",
+    "culture": "arab_andalusi",
+    "religionShares": {
+      "sunni_islam": 9000,
+      "judaism": 1000
+    },
+    "startingBuildings": [
+      ["core_government", 3],
+      ["walls", 2],
+      ["farms", 2],
+      ["worship_sunni", 1],
+      ["markets", 1]
+    ],
+    "resources": ["grain"],
+    "isPort": false,
+    "onRiver": false,
+    "wallLevel": 2,
+    "isCapital": false,
+    "heartlandOf": [],
+    "greatCity": false,
+    "foundedYear": null,
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "model knowledge — needs verification. chief town of the Haouz before Marrakesh (founded c. 1070)"
+    },
+    "fieldProvenance": {
+      "gamePopulation": {
+        "status": "invented",
+        "sourceIds": [],
+        "note": "game scale"
+      },
+      "owner1000": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification; [U] control in 1000 uncertain"
+      },
+      "foundedYear": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification; ancient or unknown foundation, null used"
+      },
+      "religionShares": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification; [U] proportions are illustrative"
+      },
+      "localNames": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification"
+      },
+      "tier": {
+        "status": "invented",
+        "sourceIds": [],
+        "note": "game scale: tier follows gamePopulation (balance.json settlement.cityTierMinPop)"
+      }
+    }
+  },
+  {
+    "id": "tlemcen",
+    "name": "Tlemcen",
+    "localNames": [
+      {
+        "lang": "ar",
+        "name": "Tilimsān",
+        "script": "Latn"
+      },
+      {
+        "lang": "ber",
+        "name": "Tlemsen",
+        "script": "Latn"
+      }
+    ],
+    "modernName": "Tlemcen, Algeria",
+    "lat": 34.88,
+    "lon": -1.31,
+    "regionName": "Tlemcen",
+    "type": "city",
+    "tier": 3,
+    "gamePopulation": 8000,
+    "historicalPopulationEstimate": null,
+    "owner1000": "independent",
+    "localPolityName": "Banu Ifran of Tlemcen",
+    "culture": "arab_andalusi",
+    "religionShares": {
+      "sunni_islam": 8500,
+      "ibadi_islam": 500,
+      "judaism": 1000
+    },
+    "startingBuildings": [
+      ["core_government", 3],
+      ["walls", 2],
+      ["farms", 2],
+      ["worship_sunni", 1],
+      ["markets", 1]
+    ],
+    "resources": ["olive_oil"],
+    "isPort": false,
+    "onRiver": false,
+    "wallLevel": 2,
+    "isCapital": false,
+    "heartlandOf": [],
+    "greatCity": false,
+    "foundedYear": null,
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "model knowledge — needs verification. [U] Banu Ifran and Maghrawa contested the central Maghreb"
+    },
+    "fieldProvenance": {
+      "gamePopulation": {
+        "status": "invented",
+        "sourceIds": [],
+        "note": "game scale"
+      },
+      "owner1000": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification; [U] control in 1000 uncertain"
+      },
+      "foundedYear": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification; ancient or unknown foundation, null used"
+      },
+      "religionShares": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification; [U] proportions are illustrative"
+      },
+      "localNames": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification"
+      },
+      "tier": {
+        "status": "invented",
+        "sourceIds": [],
+        "note": "game scale: tier follows gamePopulation (balance.json settlement.cityTierMinPop)"
+      }
+    }
+  },
+  {
+    "id": "tahert",
+    "name": "Tahert",
+    "localNames": [
+      {
+        "lang": "ar",
+        "name": "Tāhart",
+        "script": "Latn"
+      },
+      {
+        "lang": "ber",
+        "name": "Tihert",
+        "script": "Latn"
+      }
+    ],
+    "modernName": "Tiaret, Algeria",
+    "lat": 35.37,
+    "lon": 1.32,
+    "regionName": "Central Maghreb",
+    "type": "city",
+    "tier": 2,
+    "gamePopulation": 2500,
+    "historicalPopulationEstimate": null,
+    "owner1000": "zirids",
+    "localPolityName": null,
+    "culture": "arab_andalusi",
+    "religionShares": {
+      "sunni_islam": 7000,
+      "ibadi_islam": 2500,
+      "judaism": 500
+    },
+    "startingBuildings": [
+      ["core_government", 2],
+      ["walls", 1],
+      ["farms", 1],
+      ["worship_sunni", 1]
+    ],
+    "resources": ["horses"],
+    "isPort": false,
+    "onRiver": false,
+    "wallLevel": 1,
+    "isCapital": false,
+    "heartlandOf": ["zirids"],
+    "greatCity": false,
+    "foundedYear": null,
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "model knowledge — needs verification. former Rustamid Ibadi capital, now a Zirid frontier town"
+    },
+    "fieldProvenance": {
+      "gamePopulation": {
+        "status": "invented",
+        "sourceIds": [],
+        "note": "game scale"
+      },
+      "owner1000": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification"
+      },
+      "foundedYear": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification; ancient or unknown foundation, null used"
+      },
+      "religionShares": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification; [U] proportions are illustrative"
+      },
+      "localNames": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification"
+      },
+      "tier": {
+        "status": "invented",
+        "sourceIds": [],
+        "note": "game scale: tier follows gamePopulation (balance.json settlement.cityTierMinPop)"
+      }
+    }
+  },
+  {
+    "id": "constantine",
+    "name": "Constantine",
+    "localNames": [
+      {
+        "lang": "ar",
+        "name": "Qusanṭīna",
+        "script": "Latn"
+      }
+    ],
+    "modernName": "Constantine, Algeria",
+    "lat": 36.37,
+    "lon": 6.61,
+    "regionName": "Eastern Maghreb",
+    "type": "city",
+    "tier": 3,
+    "gamePopulation": 8000,
+    "historicalPopulationEstimate": null,
+    "owner1000": "zirids",
+    "localPolityName": null,
+    "culture": "arab_andalusi",
+    "religionShares": {
+      "sunni_islam": 8500,
+      "shia_islam": 500,
+      "judaism": 1000
+    },
+    "startingBuildings": [
+      ["core_government", 3],
+      ["walls", 3],
+      ["farms", 2],
+      ["worship_sunni", 1],
+      ["markets", 1]
+    ],
+    "resources": ["grain"],
+    "isPort": false,
+    "onRiver": false,
+    "wallLevel": 3,
+    "isCapital": false,
+    "heartlandOf": ["zirids"],
+    "greatCity": false,
+    "foundedYear": null,
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "model knowledge — needs verification"
+    },
+    "fieldProvenance": {
+      "gamePopulation": {
+        "status": "invented",
+        "sourceIds": [],
+        "note": "game scale"
+      },
+      "owner1000": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification"
+      },
+      "foundedYear": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification; ancient or unknown foundation, null used"
+      },
+      "religionShares": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification; [U] proportions are illustrative"
+      },
+      "localNames": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification"
+      },
+      "tier": {
+        "status": "invented",
+        "sourceIds": [],
+        "note": "game scale: tier follows gamePopulation (balance.json settlement.cityTierMinPop)"
+      }
+    }
+  },
+  {
+    "id": "barqa",
+    "name": "Barqa",
+    "localNames": [
+      {
+        "lang": "ar",
+        "name": "Barqa",
+        "script": "Latn"
+      }
+    ],
+    "modernName": "Al Marj, Libya",
+    "lat": 32.5,
+    "lon": 20.83,
+    "regionName": "Cyrenaica",
+    "type": "city",
+    "tier": 2,
+    "gamePopulation": 2500,
+    "historicalPopulationEstimate": null,
+    "owner1000": "fatimids",
+    "localPolityName": null,
+    "culture": "arab_andalusi",
+    "religionShares": {
+      "sunni_islam": 8500,
+      "shia_islam": 500,
+      "judaism": 1000
+    },
+    "startingBuildings": [
+      ["core_government", 2],
+      ["walls", 1],
+      ["farms", 1],
+      ["worship_sunni", 1]
+    ],
+    "resources": ["horses"],
+    "isPort": false,
+    "onRiver": false,
+    "wallLevel": 1,
+    "isCapital": false,
+    "heartlandOf": [],
+    "greatCity": false,
+    "foundedYear": null,
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "model knowledge — needs verification. [U] Fatimid control of Cyrenaica was loose"
+    },
+    "fieldProvenance": {
+      "gamePopulation": {
+        "status": "invented",
+        "sourceIds": [],
+        "note": "game scale"
+      },
+      "owner1000": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification; [U] control in 1000 uncertain"
+      },
+      "foundedYear": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification; ancient or unknown foundation, null used"
+      },
+      "religionShares": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification; [U] proportions are illustrative"
+      },
+      "localNames": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification"
+      },
+      "tier": {
+        "status": "invented",
+        "sourceIds": [],
+        "note": "game scale: tier follows gamePopulation (balance.json settlement.cityTierMinPop)"
+      }
+    }
+  },
+  {
+    "id": "damietta",
+    "name": "Damietta",
+    "localNames": [
+      {
+        "lang": "ar",
+        "name": "Dimyāṭ",
+        "script": "Latn"
+      },
+      {
+        "lang": "cop",
+        "name": "Tamiati",
+        "script": "Latn"
+      }
+    ],
+    "modernName": "Damietta, Egypt",
+    "lat": 31.42,
+    "lon": 31.81,
+    "regionName": "Delta",
+    "type": "city",
+    "tier": 4,
+    "gamePopulation": 12000,
+    "historicalPopulationEstimate": null,
+    "owner1000": "fatimids",
+    "localPolityName": null,
+    "culture": "arab_andalusi",
+    "religionShares": {
+      "sunni_islam": 6000,
+      "shia_islam": 500,
+      "miaphysite": 3000,
+      "judaism": 500
+    },
+    "startingBuildings": [
+      ["core_government", 4],
+      ["walls", 3],
+      ["farms", 3],
+      ["worship_sunni", 2],
+      ["ports", 2],
+      ["markets", 1]
+    ],
+    "resources": ["cotton", "fish"],
+    "isPort": true,
+    "onRiver": true,
+    "wallLevel": 3,
+    "isCapital": false,
+    "heartlandOf": ["fatimids"],
+    "greatCity": false,
+    "foundedYear": null,
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "model knowledge — needs verification. textile and port city of the eastern Delta, near Tinnis"
+    },
+    "fieldProvenance": {
+      "gamePopulation": {
+        "status": "invented",
+        "sourceIds": [],
+        "note": "game scale"
+      },
+      "owner1000": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification"
+      },
+      "foundedYear": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification; ancient or unknown foundation, null used"
+      },
+      "religionShares": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification; [U] proportions are illustrative"
+      },
+      "localNames": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification"
+      },
+      "tier": {
+        "status": "invented",
+        "sourceIds": [],
+        "note": "game scale: tier follows gamePopulation (balance.json settlement.cityTierMinPop)"
+      }
+    }
+  },
+  {
+    "id": "qus",
+    "name": "Qus",
+    "localNames": [
+      {
+        "lang": "ar",
+        "name": "Qūṣ",
+        "script": "Latn"
+      },
+      {
+        "lang": "cop",
+        "name": "Kos",
+        "script": "Latn"
+      }
+    ],
+    "modernName": "Qus, Egypt",
+    "lat": 25.91,
+    "lon": 32.76,
+    "regionName": "Upper Egypt",
+    "type": "city",
+    "tier": 3,
+    "gamePopulation": 7000,
+    "historicalPopulationEstimate": null,
+    "owner1000": "fatimids",
+    "localPolityName": null,
+    "culture": "arab_andalusi",
+    "religionShares": {
+      "sunni_islam": 5500,
+      "miaphysite": 4000,
+      "judaism": 500
+    },
+    "startingBuildings": [
+      ["core_government", 3],
+      ["walls", 2],
+      ["farms", 2],
+      ["worship_sunni", 1],
+      ["markets", 1]
+    ],
+    "resources": ["grain"],
+    "isPort": false,
+    "onRiver": true,
+    "wallLevel": 2,
+    "isCapital": false,
+    "heartlandOf": ["fatimids"],
+    "greatCity": false,
+    "foundedYear": null,
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "model knowledge — needs verification. chief town of Upper Egypt on the route to the Red Sea"
+    },
+    "fieldProvenance": {
+      "gamePopulation": {
+        "status": "invented",
+        "sourceIds": [],
+        "note": "game scale"
+      },
+      "owner1000": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification"
+      },
+      "foundedYear": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification; ancient or unknown foundation, null used"
+      },
+      "religionShares": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification; [U] proportions are illustrative"
+      },
+      "localNames": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification"
+      },
+      "tier": {
+        "status": "invented",
+        "sourceIds": [],
+        "note": "game scale: tier follows gamePopulation (balance.json settlement.cityTierMinPop)"
+      }
+    }
+  },
+  {
+    "id": "ghadames",
+    "name": "Ghadames",
+    "localNames": [
+      {
+        "lang": "ber",
+        "name": "Ghadames",
+        "script": "Latn"
+      },
+      {
+        "lang": "ar",
+        "name": "Ghadāmis",
+        "script": "Latn"
+      }
+    ],
+    "modernName": "Ghadames, Libya",
+    "lat": 30.13,
+    "lon": 9.5,
+    "regionName": "Ghadames",
+    "type": "city",
+    "tier": 2,
+    "gamePopulation": 1200,
+    "historicalPopulationEstimate": null,
+    "owner1000": "independent",
+    "localPolityName": "Ghadames oasis",
+    "culture": "arab_andalusi",
+    "religionShares": {
+      "ibadi_islam": 8000,
+      "sunni_islam": 2000
+    },
+    "startingBuildings": [
+      ["core_government", 2],
+      ["walls", 1],
+      ["farms", 1],
+      ["worship_ibadi", 1]
+    ],
+    "resources": ["salt"],
+    "isPort": false,
+    "onRiver": false,
+    "wallLevel": 1,
+    "isCapital": false,
+    "heartlandOf": [],
+    "greatCity": false,
+    "foundedYear": null,
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "model knowledge — needs verification. Saharan caravan oasis"
+    },
+    "fieldProvenance": {
+      "gamePopulation": {
+        "status": "invented",
+        "sourceIds": [],
+        "note": "game scale"
+      },
+      "owner1000": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification"
+      },
+      "foundedYear": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification; ancient or unknown foundation, null used"
+      },
+      "religionShares": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification; [U] proportions are illustrative"
+      },
+      "localNames": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification"
+      },
+      "tier": {
+        "status": "invented",
+        "sourceIds": [],
+        "note": "game scale: tier follows gamePopulation (balance.json settlement.cityTierMinPop)"
+      }
+    }
+  },
+  {
+    "id": "wargla",
+    "name": "Wargla",
+    "localNames": [
+      {
+        "lang": "ber",
+        "name": "Wargren",
+        "script": "Latn"
+      },
+      {
+        "lang": "ar",
+        "name": "Wārjalān",
+        "script": "Latn"
+      }
+    ],
+    "modernName": "Ouargla, Algeria",
+    "lat": 31.95,
+    "lon": 5.33,
+    "regionName": "Wargla",
+    "type": "city",
+    "tier": 2,
+    "gamePopulation": 2000,
+    "historicalPopulationEstimate": null,
+    "owner1000": "independent",
+    "localPolityName": "Ibadi oasis of Wargla",
+    "culture": "arab_andalusi",
+    "religionShares": {
+      "ibadi_islam": 9000,
+      "sunni_islam": 1000
+    },
+    "startingBuildings": [
+      ["core_government", 2],
+      ["walls", 1],
+      ["farms", 1],
+      ["worship_ibadi", 1]
+    ],
+    "resources": ["salt"],
+    "isPort": false,
+    "onRiver": false,
+    "wallLevel": 1,
+    "isCapital": false,
+    "heartlandOf": [],
+    "greatCity": false,
+    "foundedYear": null,
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "model knowledge — needs verification. Ibadi refuge after the fall of Tahert (909); trans-Saharan trade"
+    },
+    "fieldProvenance": {
+      "gamePopulation": {
+        "status": "invented",
+        "sourceIds": [],
+        "note": "game scale"
+      },
+      "owner1000": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification"
+      },
+      "foundedYear": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification; ancient or unknown foundation, null used"
+      },
+      "religionShares": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification; [U] proportions are illustrative"
+      },
+      "localNames": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification"
+      },
+      "tier": {
+        "status": "invented",
+        "sourceIds": [],
+        "note": "game scale: tier follows gamePopulation (balance.json settlement.cityTierMinPop)"
+      }
+    }
+  },
+  {
+    "id": "zawila",
+    "name": "Zawila",
+    "localNames": [
+      {
+        "lang": "ar",
+        "name": "Zawīla",
+        "script": "Latn"
+      }
+    ],
+    "modernName": "Zuwayla, Fezzan, Libya",
+    "lat": 26.17,
+    "lon": 15.12,
+    "regionName": "Fezzan",
+    "type": "city",
+    "tier": 2,
+    "gamePopulation": 1500,
+    "historicalPopulationEstimate": null,
+    "owner1000": "independent",
+    "localPolityName": "Banu Khattab of Zawila",
+    "culture": "arab_andalusi",
+    "religionShares": {
+      "ibadi_islam": 8000,
+      "west_african_traditional": 2000
+    },
+    "startingBuildings": [
+      ["core_government", 2],
+      ["walls", 1],
+      ["farms", 1],
+      ["worship_ibadi", 1]
+    ],
+    "resources": ["salt"],
+    "isPort": false,
+    "onRiver": false,
+    "wallLevel": 1,
+    "isCapital": false,
+    "heartlandOf": [],
+    "greatCity": false,
+    "foundedYear": null,
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "model knowledge — needs verification. Ibadi Berber lords of the Fezzan on the road to Kanem"
+    },
+    "fieldProvenance": {
+      "gamePopulation": {
+        "status": "invented",
+        "sourceIds": [],
+        "note": "game scale"
+      },
+      "owner1000": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification"
+      },
+      "foundedYear": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification; ancient or unknown foundation, null used"
+      },
+      "religionShares": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification; [U] proportions are illustrative"
+      },
+      "localNames": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification"
+      },
+      "tier": {
+        "status": "invented",
+        "sourceIds": [],
+        "note": "game scale: tier follows gamePopulation (balance.json settlement.cityTierMinPop)"
+      }
+    }
+  },
+  {
+    "id": "siwa",
+    "name": "Siwa",
+    "localNames": [
+      {
+        "lang": "ber",
+        "name": "Isiwan",
+        "script": "Latn"
+      },
+      {
+        "lang": "ar",
+        "name": "Sīwa",
+        "script": "Latn"
+      }
+    ],
+    "modernName": "Siwa Oasis, Egypt",
+    "lat": 29.2,
+    "lon": 25.52,
+    "regionName": "Siwa",
+    "type": "city",
+    "tier": 1,
+    "gamePopulation": 200,
+    "historicalPopulationEstimate": null,
+    "owner1000": "independent",
+    "localPolityName": "Siwa oasis",
+    "culture": "arab_andalusi",
+    "religionShares": {
+      "sunni_islam": 10000
+    },
+    "startingBuildings": [
+      ["core_government", 1],
+      ["farms", 1]
+    ],
+    "resources": ["salt"],
+    "isPort": false,
+    "onRiver": false,
+    "wallLevel": 0,
+    "isCapital": false,
+    "heartlandOf": [],
+    "greatCity": false,
+    "foundedYear": null,
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "model knowledge — needs verification. Village settlement standing for a thinly peopled land (owner decision, Phase 6a); Berber-speaking oasis in the Western Desert"
+    },
+    "fieldProvenance": {
+      "gamePopulation": {
+        "status": "invented",
+        "sourceIds": [],
+        "note": "game scale"
+      },
+      "owner1000": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification"
+      },
+      "foundedYear": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification; ancient or unknown foundation, null used"
+      },
+      "religionShares": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification; [U] proportions are illustrative"
+      },
+      "localNames": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification; [U] period form uncertain"
+      },
+      "tier": {
+        "status": "invented",
+        "sourceIds": [],
+        "note": "game scale: tier follows gamePopulation (balance.json settlement.cityTierMinPop)"
+      }
+    }
+  },
+  {
+    "id": "abalessa",
+    "name": "Abalessa",
+    "localNames": [
+      {
+        "lang": "taq",
+        "name": "Abalessa",
+        "script": "Latn"
+      }
+    ],
+    "modernName": "Abalessa, Ahaggar, Algeria",
+    "lat": 22.9,
+    "lon": 4.85,
+    "regionName": "Ahaggar",
+    "type": "city",
+    "tier": 1,
+    "gamePopulation": 200,
+    "historicalPopulationEstimate": null,
+    "owner1000": "independent",
+    "localPolityName": "Kel Ahaggar communities",
+    "culture": "arab_andalusi",
+    "religionShares": {
+      "sunni_islam": 10000
+    },
+    "startingBuildings": [
+      ["core_government", 1],
+      ["farms", 1]
+    ],
+    "resources": ["salt"],
+    "isPort": false,
+    "onRiver": false,
+    "wallLevel": 0,
+    "isCapital": false,
+    "heartlandOf": [],
+    "greatCity": false,
+    "foundedYear": null,
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "model knowledge — needs verification. Village settlement standing for a thinly peopled land (owner decision, Phase 6a); [U] Tuareg ancestors of the Ahaggar mountains, near the tomb of Tin Hinan; Islam was spreading slowly here and older beliefs persisted"
+    },
+    "fieldProvenance": {
+      "gamePopulation": {
+        "status": "invented",
+        "sourceIds": [],
+        "note": "game scale"
+      },
+      "owner1000": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification"
+      },
+      "foundedYear": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification; ancient or unknown foundation, null used"
+      },
+      "religionShares": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification; [U] proportions are illustrative"
+      },
+      "localNames": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification; [U] period form uncertain"
+      },
+      "tier": {
+        "status": "invented",
+        "sourceIds": [],
+        "note": "game scale: tier follows gamePopulation (balance.json settlement.cityTierMinPop)"
+      }
+    }
+  },
+  {
+    "id": "bardai",
+    "name": "Bardaï",
+    "localNames": [
+      {
+        "lang": "tuq",
+        "name": "Bardai",
+        "script": "Latn"
+      }
+    ],
+    "modernName": "Bardaï, Tibesti, Chad",
+    "lat": 21.35,
+    "lon": 17.0,
+    "regionName": "Tibesti",
+    "type": "city",
+    "tier": 1,
+    "gamePopulation": 200,
+    "historicalPopulationEstimate": null,
+    "owner1000": "independent",
+    "localPolityName": "Teda (Toubou) communities",
+    "culture": "sahelian",
+    "religionShares": {
+      "west_african_traditional": 10000
+    },
+    "startingBuildings": [
+      ["core_government", 1],
+      ["farms", 1]
+    ],
+    "resources": ["salt"],
+    "isPort": false,
+    "onRiver": false,
+    "wallLevel": 0,
+    "isCapital": false,
+    "heartlandOf": [],
+    "greatCity": false,
+    "foundedYear": null,
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "model knowledge — needs verification. Village settlement standing for a thinly peopled land (owner decision, Phase 6a); [U] Teda herders of the Tibesti mountains"
+    },
+    "fieldProvenance": {
+      "gamePopulation": {
+        "status": "invented",
+        "sourceIds": [],
+        "note": "game scale"
+      },
+      "owner1000": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification"
+      },
+      "foundedYear": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification; ancient or unknown foundation, null used"
+      },
+      "religionShares": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification; [U] proportions are illustrative"
+      },
+      "localNames": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification; [U] period form uncertain"
+      },
+      "tier": {
+        "status": "invented",
+        "sourceIds": [],
+        "note": "game scale: tier follows gamePopulation (balance.json settlement.cityTierMinPop)"
+      }
+    }
+  },
+  {
+    "id": "takedda",
+    "name": "Takedda",
+    "localNames": [
+      {
+        "lang": "ber",
+        "name": "Takedda",
+        "script": "Latn"
+      }
+    ],
+    "modernName": "Azelik, Aïr, Niger",
+    "lat": 17.45,
+    "lon": 6.65,
+    "regionName": "Aïr",
+    "type": "city",
+    "tier": 1,
+    "gamePopulation": 200,
+    "historicalPopulationEstimate": null,
+    "owner1000": "independent",
+    "localPolityName": "Communities of the Aïr",
+    "culture": "sahelian",
+    "religionShares": {
+      "west_african_traditional": 10000
+    },
+    "startingBuildings": [
+      ["core_government", 1],
+      ["farms", 1]
+    ],
+    "resources": ["copper"],
+    "isPort": false,
+    "onRiver": false,
+    "wallLevel": 0,
+    "isCapital": false,
+    "heartlandOf": [],
+    "greatCity": false,
+    "foundedYear": null,
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "model knowledge — needs verification. Village settlement standing for a thinly peopled land (owner decision, Phase 6a); [U] copper-working town of the Aïr (Azelik); dating of its rise uncertain"
+    },
+    "fieldProvenance": {
+      "gamePopulation": {
+        "status": "invented",
+        "sourceIds": [],
+        "note": "game scale"
+      },
+      "owner1000": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification"
+      },
+      "foundedYear": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification; ancient or unknown foundation, null used"
+      },
+      "religionShares": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification; [U] proportions are illustrative"
+      },
+      "localNames": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification; [U] period form uncertain"
+      },
+      "tier": {
+        "status": "invented",
+        "sourceIds": [],
+        "note": "game scale: tier follows gamePopulation (balance.json settlement.cityTierMinPop)"
+      }
+    }
   }
 ]

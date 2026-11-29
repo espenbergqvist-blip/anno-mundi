@@ -112,5 +112,127 @@
       "sourceIds": [],
       "note": "[U] al-Mansur's campaigns against León, including the sack of Santiago (997); model knowledge — needs verification"
     }
+  },
+  {
+    "a": "song",
+    "b": "liao",
+    "stance": "war",
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "the Song–Liao war, ended by the Chanyuan treaty of 1005 (a later event); model knowledge — needs verification"
+    }
+  },
+  {
+    "a": "liao",
+    "b": "goryeo",
+    "stance": "overlordship",
+    "overlord": "liao",
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "[U] Goryeo accepted Liao investiture after the war of 993–94; represented as overlordship, though it was closer to a tributary relation; model knowledge — needs verification"
+    }
+  },
+  {
+    "a": "liao",
+    "b": "tangut",
+    "stance": "overlordship",
+    "overlord": "liao",
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "[U] Li Jiqian was invested by the Liao as King of Xia (990) and married a Liao princess; model knowledge — needs verification"
+    }
+  },
+  {
+    "a": "song",
+    "b": "tangut",
+    "stance": "war",
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "Li Jiqian's war with the Song; he took Lingzhou in 1002; model knowledge — needs verification"
+    }
+  },
+  {
+    "a": "song",
+    "b": "daicoviet",
+    "stance": "peace",
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "the Song recognised Lê Hoàn after his victory of 981; tribute missions followed; model knowledge — needs verification"
+    }
+  },
+  {
+    "a": "ghaznavids",
+    "b": "hindu_shahis",
+    "stance": "war",
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "Mahmud's campaigns against Jayapala; the battle of Peshawar in 1001; model knowledge — needs verification"
+    }
+  },
+  {
+    "a": "ghaznavids",
+    "b": "karakhanids",
+    "stance": "peace",
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "[U] the two powers divided the Samanid lands in 999 along the Amu Darya; war came in 1006; model knowledge — needs verification"
+    }
+  },
+  {
+    "a": "chola",
+    "b": "chalukyas",
+    "stance": "war",
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "[U] the long Chola–Chalukya wars; Rajaraja's invasion of 1003; model knowledge — needs verification"
+    }
+  },
+  {
+    "a": "chola",
+    "b": "sinhala",
+    "stance": "war",
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "the Chola held northern Sri Lanka from c. 993; Mahinda V resisted from Rohana; model knowledge — needs verification"
+    }
+  },
+  {
+    "a": "rus",
+    "b": "pechenegs",
+    "stance": "war",
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "constant Pecheneg raids on Rus' in Vladimir's reign; model knowledge — needs verification"
+    }
+  },
+  {
+    "a": "fatimids",
+    "b": "qarmatians",
+    "stance": "war",
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "[U] lasting hostility between the Fatimids and the Qarmatians of Bahrayn; model knowledge — needs verification"
+    }
+  },
+  {
+    "a": "daicoviet",
+    "b": "champa",
+    "stance": "war",
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "[U] hostility after the sack of Indrapura (982); model knowledge — needs verification"
+    }
   }
 ]

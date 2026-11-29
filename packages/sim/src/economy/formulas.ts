@@ -8,7 +8,7 @@ import type { z } from 'zod';
 import { sortedIds } from '../util/sortedIds.ts';
 import type { EconomyRules } from './rules.ts';
 import type { FactionState, GarrisonUnit, SettlementState } from './state.ts';
-import type { World } from './world.ts';
+import { canSailDeep, type World } from './world.ts';
 
 type EffectKind = z.infer<typeof EffectSchema>['kind'];
 
@@ -87,6 +87,8 @@ export function tradeLinks(
     const other = settlements[link.to];
     if (!other) continue;
     if (canTrade && !canTrade(st.owner, other.owner)) continue;
+    // Ocean routes need a deep-water culture on at least one side (brief §5.8).
+    if (link.deep && !canSailDeep(world, st.owner) && !canSailDeep(world, other.owner)) continue;
     const partnerResources = (world.settlements[link.to]?.resources ?? []).reduce(
       (sum, res) => sum + (world.resources[res]?.baseValue ?? 0),
       0,

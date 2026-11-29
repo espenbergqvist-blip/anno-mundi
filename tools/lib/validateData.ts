@@ -390,6 +390,7 @@ export function validateAll(): ValidationResult {
     const regionsFile = JSON.parse(readFileSync(join(DATA, 'map', 'regions.json'), 'utf8')) as {
       regions: { settlement: string | null; type: string; name: string; tiles: number }[];
       adjacency: [string, string][];
+      seaLanes: [string, string, number, number?][];
     };
     const baked = regionsFile.regions.flatMap((r) => (r.settlement ? [r.settlement] : [])).sort();
     const wanted = data.settlements.map((s) => s.id).sort();
@@ -398,9 +399,14 @@ export function validateAll(): ValidationResult {
     for (const r of regionsFile.regions)
       if (r.tiles < 1) problems.push(`region ${r.settlement ?? r.name} has no land tiles`);
     const active = new Set(data.scenarios.flatMap((sc) => sc.settlements));
-    const linked = new Set(regionsFile.adjacency.flat());
+    // Islands count as linked by a sea lane (coastal or deep-water).
+    const linked = new Set([
+      ...regionsFile.adjacency.flat(),
+      ...regionsFile.seaLanes.flatMap(([a, b]) => [a, b]),
+    ]);
     for (const id of active)
-      if (!linked.has(id)) problems.push(`scenario settlement ${id} has no neighbouring region`);
+      if (!linked.has(id))
+        problems.push(`scenario settlement ${id} has no neighbouring region or sea lane`);
     summary.push(
       `${regionsFile.regions.filter((r) => r.type === 'settled').length} settled and ${regionsFile.regions.filter((r) => r.type !== 'settled').length} other regions, ${regionsFile.adjacency.length} neighbour pairs`,
     );

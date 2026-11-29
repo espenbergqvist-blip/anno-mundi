@@ -52,6 +52,7 @@ import { movementOf } from './military/armyCommands.ts';
 import { currentSnow } from './military/movement.ts';
 import type { ArmyState } from './military/state.ts';
 import type { World } from './economy/world.ts';
+import { destroyLandless } from './factionEnd.ts';
 import type { GameEvent } from './events.ts';
 import { nextInt, rollBp, type RngState } from './rng.ts';
 import type { GameState } from './state.ts';
@@ -666,7 +667,10 @@ export function resolveTurn(world: World, stateIn: GameState, rngIn: RngState): 
   }
   const holy = resolveSanctionedWars(world, after, newYear, rngAfter);
   events.push(...holy.events);
-  const settled = updateIntel(world, { ...holy.state, rng: holy.rng });
+  // Owner request (Phase 6a): realms left without a settlement are destroyed.
+  const landless = destroyLandless(world, holy.state);
+  events.push(...landless.events);
+  const settled = updateIntel(world, { ...landless.state, rng: holy.rng });
   const date = dateOfTurn(nextTurn, pacing, state.meta.startYear);
   events.push({
     type: 'TurnStarted',

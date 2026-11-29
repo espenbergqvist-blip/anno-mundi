@@ -2478,5 +2478,1067 @@
       "sourceIds": [],
       "note": "[U] origin debated; model knowledge — needs verification"
     }
+  },
+  {
+    "id": "song_zhenzong",
+    "faction": "song",
+    "name": "Zhao Heng",
+    "female": false,
+    "birthYear": 968,
+    "deathYear": null,
+    "father": null,
+    "mother": null,
+    "spouse": "song_empress_guo",
+    "role": "ruler",
+    "heir": false,
+    "attributes": {
+      "command": 3,
+      "administration": 6,
+      "piety": 6,
+      "influence": 6,
+      "renown": 1
+    },
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "Emperor Zhenzong (r. 997–1022); model knowledge — needs verification"
+    },
+    "traits": [
+      {
+        "id": "pious",
+        "level": 1
+      }
+    ]
+  },
+  {
+    "id": "song_empress_guo",
+    "faction": "song",
+    "name": "Guo",
+    "female": true,
+    "birthYear": 976,
+    "deathYear": null,
+    "father": null,
+    "mother": null,
+    "spouse": "song_zhenzong",
+    "role": "family",
+    "heir": false,
+    "attributes": {
+      "command": 1,
+      "administration": 5,
+      "piety": 6,
+      "influence": 5,
+      "renown": 0
+    },
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "[U] Empress Guo (d. 1007); birth year approximate; model knowledge — needs verification"
+    }
+  },
+  {
+    "id": "song_zhao_yuanyan",
+    "faction": "song",
+    "name": "Zhao Yuanyan",
+    "female": false,
+    "birthYear": 986,
+    "deathYear": null,
+    "father": null,
+    "mother": null,
+    "spouse": null,
+    "role": "family",
+    "heir": true,
+    "attributes": {
+      "command": 3,
+      "administration": 4,
+      "piety": 3,
+      "influence": 4,
+      "renown": 0
+    },
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "[U] the emperor's youngest brother, shown as heir until a son is born (Renzong was born 1010); model knowledge — needs verification"
+    }
+  },
+  {
+    "id": "liao_shengzong",
+    "faction": "liao",
+    "name": "Longxu",
+    "female": false,
+    "birthYear": 972,
+    "deathYear": null,
+    "father": null,
+    "mother": null,
+    "spouse": null,
+    "role": "ruler",
+    "heir": false,
+    "attributes": {
+      "command": 7,
+      "administration": 6,
+      "piety": 5,
+      "influence": 6,
+      "renown": 1
+    },
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "Yelü Longxu, Emperor Shengzong (r. 982–1031); model knowledge — needs verification"
+    },
+    "traits": [
+      {
+        "id": "horse_lord",
+        "level": 1
+      }
+    ]
+  },
+  {
+    "id": "liao_xiao_chuo",
+    "faction": "liao",
+    "name": "Chuo",
+    "female": true,
+    "birthYear": 953,
+    "deathYear": null,
+    "father": null,
+    "mother": null,
+    "spouse": null,
+    "role": "family",
+    "heir": false,
+    "attributes": {
+      "command": 7,
+      "administration": 8,
+      "piety": 4,
+      "influence": 8,
+      "renown": 2
+    },
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "Xiao Chuo (Xiao Yanyan), empress dowager and regent until 1009, who led armies against the Song; model knowledge — needs verification"
+    },
+    "traits": [
+      {
+        "id": "shrewd",
+        "level": 1
+      },
+      {
+        "id": "skilled_commander",
+        "level": 1
+      }
+    ]
+  },
+  {
+    "id": "liao_longqing",
+    "faction": "liao",
+    "name": "Longqing",
+    "female": false,
+    "birthYear": 973,
+    "deathYear": null,
+    "father": null,
+    "mother": null,
+    "spouse": null,
+    "role": "family",
+    "heir": true,
+    "attributes": {
+      "command": 5,
+      "administration": 4,
+      "piety": 3,
+      "influence": 4,
+      "renown": 0
+    },
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "[U] Yelü Longqing, the emperor's brother; heir shown by designation; model knowledge — needs verification"
+    }
+  },
+  {
+    "id": "goryeo_mokjong",
+    "faction": "goryeo",
+    "name": "Song",
+    "female": false,
+    "birthYear": 980,
+    "deathYear": null,
+    "father": null,
+    "mother": null,
+    "spouse": null,
+    "role": "ruler",
+    "heir": false,
+    "attributes": {
+      "command": 2,
+      "administration": 3,
+      "piety": 4,
+      "influence": 3,
+      "renown": 0
+    },
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "Wang Song, King Mokjong (r. 997–1009); model knowledge — needs verification"
+    }
+  },
+  {
+    "id": "goryeo_cheonchu",
+    "faction": "goryeo",
+    "name": "Cheonchu",
+    "female": true,
+    "birthYear": 964,
+    "deathYear": null,
+    "father": null,
+    "mother": null,
+    "spouse": null,
+    "role": "family",
+    "heir": false,
+    "attributes": {
+      "command": 3,
+      "administration": 6,
+      "piety": 3,
+      "influence": 7,
+      "renown": 1
+    },
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "Queen Dowager Cheonchu, regent for her son [U] birth year; model knowledge — needs verification"
+    },
+    "traits": [
+      {
+        "id": "ambitious",
+        "level": 1
+      }
+    ]
+  },
+  {
+    "id": "goryeo_wang_sun",
+    "faction": "goryeo",
+    "name": "Sun",
+    "female": false,
+    "birthYear": 992,
+    "deathYear": null,
+    "father": null,
+    "mother": null,
+    "spouse": null,
+    "role": "family",
+    "heir": true,
+    "attributes": {
+      "command": 4,
+      "administration": 6,
+      "piety": 6,
+      "influence": 4,
+      "renown": 0
+    },
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "Wang Sun, later King Hyeonjong (r. 1009–31), the king's cousin; model knowledge — needs verification"
+    }
+  },
+  {
+    "id": "japan_ichijo",
+    "faction": "japan",
+    "name": "Kanehito",
+    "female": false,
+    "birthYear": 980,
+    "deathYear": null,
+    "father": null,
+    "mother": null,
+    "spouse": "japan_shoshi",
+    "role": "ruler",
+    "heir": false,
+    "attributes": {
+      "command": 2,
+      "administration": 4,
+      "piety": 6,
+      "influence": 4,
+      "renown": 1
+    },
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "Emperor Ichijō (r. 986–1011); personal name Kanehito; model knowledge — needs verification"
+    },
+    "traits": [
+      {
+        "id": "learned",
+        "level": 1
+      }
+    ]
+  },
+  {
+    "id": "japan_shoshi",
+    "faction": "japan",
+    "name": "Shōshi",
+    "female": true,
+    "birthYear": 988,
+    "deathYear": null,
+    "father": null,
+    "mother": null,
+    "spouse": "japan_ichijo",
+    "role": "family",
+    "heir": false,
+    "attributes": {
+      "command": 1,
+      "administration": 5,
+      "piety": 6,
+      "influence": 6,
+      "renown": 0
+    },
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "Fujiwara no Shōshi, Michinaga's daughter, empress from 1000; Murasaki Shikibu served her court; model knowledge — needs verification"
+    },
+    "traits": [
+      {
+        "id": "patron_of_scholars",
+        "level": 1
+      }
+    ]
+  },
+  {
+    "id": "japan_okisada",
+    "faction": "japan",
+    "name": "Okisada",
+    "female": false,
+    "birthYear": 976,
+    "deathYear": null,
+    "father": null,
+    "mother": null,
+    "spouse": null,
+    "role": "family",
+    "heir": true,
+    "attributes": {
+      "command": 2,
+      "administration": 3,
+      "piety": 4,
+      "influence": 3,
+      "renown": 0
+    },
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "Crown Prince Okisada, later Emperor Sanjō, the emperor's cousin; model knowledge — needs verification"
+    }
+  },
+  {
+    "id": "japan_michinaga",
+    "faction": "japan",
+    "name": "Michinaga",
+    "female": false,
+    "birthYear": 966,
+    "deathYear": null,
+    "father": null,
+    "mother": null,
+    "spouse": null,
+    "role": "family",
+    "heir": false,
+    "attributes": {
+      "command": 3,
+      "administration": 8,
+      "piety": 4,
+      "influence": 9,
+      "renown": 2
+    },
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "Fujiwara no Michinaga, the dominant minister; shown as a court relative by marriage [U representation]; model knowledge — needs verification"
+    },
+    "traits": [
+      {
+        "id": "shrewd",
+        "level": 1
+      },
+      {
+        "id": "ambitious",
+        "level": 1
+      }
+    ]
+  },
+  {
+    "id": "dcv_le_hoan",
+    "faction": "daicoviet",
+    "name": "Lê Hoàn",
+    "female": false,
+    "birthYear": 941,
+    "deathYear": null,
+    "father": null,
+    "mother": null,
+    "spouse": null,
+    "role": "ruler",
+    "heir": false,
+    "attributes": {
+      "command": 8,
+      "administration": 6,
+      "piety": 5,
+      "influence": 6,
+      "renown": 2
+    },
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "Lê Đại Hành (r. 980–1005), who defeated the Song in 981 and sacked the Cham capital in 982; model knowledge — needs verification"
+    },
+    "traits": [
+      {
+        "id": "skilled_commander",
+        "level": 2
+      },
+      {
+        "id": "veteran",
+        "level": 1
+      }
+    ]
+  },
+  {
+    "id": "dcv_long_viet",
+    "faction": "daicoviet",
+    "name": "Lê Long Việt",
+    "female": false,
+    "birthYear": 983,
+    "deathYear": null,
+    "father": "dcv_le_hoan",
+    "mother": null,
+    "spouse": null,
+    "role": "family",
+    "heir": true,
+    "attributes": {
+      "command": 3,
+      "administration": 4,
+      "piety": 4,
+      "influence": 3,
+      "renown": 0
+    },
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "[U] crown prince; reigned three days in 1005; model knowledge — needs verification"
+    }
+  },
+  {
+    "id": "dcv_long_dinh",
+    "faction": "daicoviet",
+    "name": "Lê Long Đĩnh",
+    "female": false,
+    "birthYear": 986,
+    "deathYear": null,
+    "father": "dcv_le_hoan",
+    "mother": null,
+    "spouse": null,
+    "role": "family",
+    "heir": false,
+    "attributes": {
+      "command": 4,
+      "administration": 2,
+      "piety": 1,
+      "influence": 3,
+      "renown": 0
+    },
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "later Lê Ngọa Triều (r. 1005–09); model knowledge — needs verification"
+    },
+    "traits": [
+      {
+        "id": "cruel",
+        "level": 1
+      }
+    ]
+  },
+  {
+    "id": "khmer_jayavarman_v",
+    "faction": "khmer",
+    "name": "Jayavarman",
+    "female": false,
+    "birthYear": 958,
+    "deathYear": null,
+    "father": null,
+    "mother": null,
+    "spouse": null,
+    "role": "ruler",
+    "heir": false,
+    "attributes": {
+      "command": 3,
+      "administration": 6,
+      "piety": 7,
+      "influence": 5,
+      "renown": 1
+    },
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "[U] Jayavarman V (r. 968–c. 1001), who came to the throne as a child; birth year estimated; model knowledge — needs verification"
+    },
+    "traits": [
+      {
+        "id": "patron_of_scholars",
+        "level": 1
+      },
+      {
+        "id": "pious",
+        "level": 1
+      }
+    ]
+  },
+  {
+    "id": "khmer_udayadityavarman",
+    "faction": "khmer",
+    "name": "Udayadityavarman",
+    "female": false,
+    "birthYear": 975,
+    "deathYear": null,
+    "father": null,
+    "mother": null,
+    "spouse": null,
+    "role": "family",
+    "heir": true,
+    "attributes": {
+      "command": 4,
+      "administration": 3,
+      "piety": 4,
+      "influence": 4,
+      "renown": 0
+    },
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "[U] Udayadityavarman I, briefly king c. 1001–02; his relation to Jayavarman V is debated; model knowledge — needs verification"
+    }
+  },
+  {
+    "id": "sri_culamanivarman",
+    "faction": "srivijaya",
+    "name": "Culamanivarman",
+    "female": false,
+    "birthYear": 950,
+    "deathYear": null,
+    "father": null,
+    "mother": null,
+    "spouse": null,
+    "role": "ruler",
+    "heir": false,
+    "attributes": {
+      "command": 3,
+      "administration": 6,
+      "piety": 7,
+      "influence": 6,
+      "renown": 1
+    },
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "[U] Sri Culamanivarmadeva (fl. 1003–08), who endowed the vihara at Nagapattinam; birth year estimated; model knowledge — needs verification"
+    },
+    "traits": [
+      {
+        "id": "pious",
+        "level": 1
+      }
+    ]
+  },
+  {
+    "id": "sri_maravijaya",
+    "faction": "srivijaya",
+    "name": "Maravijayottungavarman",
+    "female": false,
+    "birthYear": 975,
+    "deathYear": null,
+    "father": "sri_culamanivarman",
+    "mother": null,
+    "spouse": null,
+    "role": "family",
+    "heir": true,
+    "attributes": {
+      "command": 4,
+      "administration": 5,
+      "piety": 6,
+      "influence": 5,
+      "renown": 0
+    },
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "[U] his son and successor (fl. 1008); model knowledge — needs verification"
+    }
+  },
+  {
+    "id": "chola_rajaraja",
+    "faction": "chola",
+    "name": "Rajaraja",
+    "female": false,
+    "birthYear": 947,
+    "deathYear": null,
+    "father": null,
+    "mother": null,
+    "spouse": "chola_lokamahadevi",
+    "role": "ruler",
+    "heir": false,
+    "attributes": {
+      "command": 8,
+      "administration": 8,
+      "piety": 7,
+      "influence": 7,
+      "renown": 2
+    },
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "Rajaraja I (r. 985–1014), builder of the Brihadisvara temple; birth year estimated [U]; model knowledge — needs verification"
+    },
+    "traits": [
+      {
+        "id": "skilled_commander",
+        "level": 2
+      },
+      {
+        "id": "builder",
+        "level": 2
+      }
+    ]
+  },
+  {
+    "id": "chola_lokamahadevi",
+    "faction": "chola",
+    "name": "Lokamahadevi",
+    "female": true,
+    "birthYear": 955,
+    "deathYear": null,
+    "father": null,
+    "mother": null,
+    "spouse": "chola_rajaraja",
+    "role": "family",
+    "heir": false,
+    "attributes": {
+      "command": 1,
+      "administration": 5,
+      "piety": 7,
+      "influence": 5,
+      "renown": 0
+    },
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "[U] chief queen (Dantisaktivitanki); birth year estimated; model knowledge — needs verification"
+    },
+    "traits": [
+      {
+        "id": "pious",
+        "level": 1
+      }
+    ]
+  },
+  {
+    "id": "chola_rajendra",
+    "faction": "chola",
+    "name": "Rajendra",
+    "female": false,
+    "birthYear": 971,
+    "deathYear": null,
+    "father": "chola_rajaraja",
+    "mother": null,
+    "spouse": null,
+    "role": "family",
+    "heir": true,
+    "attributes": {
+      "command": 8,
+      "administration": 7,
+      "piety": 6,
+      "influence": 6,
+      "renown": 1
+    },
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "later Rajendra I (r. 1014–44); mother debated [U]; model knowledge — needs verification"
+    },
+    "traits": [
+      {
+        "id": "sea_wolf",
+        "level": 1
+      },
+      {
+        "id": "bold",
+        "level": 1
+      }
+    ]
+  },
+  {
+    "id": "chola_kundavai",
+    "faction": "chola",
+    "name": "Kundavai",
+    "female": true,
+    "birthYear": 945,
+    "deathYear": null,
+    "father": null,
+    "mother": null,
+    "spouse": null,
+    "role": "family",
+    "heir": false,
+    "attributes": {
+      "command": 1,
+      "administration": 6,
+      "piety": 8,
+      "influence": 7,
+      "renown": 1
+    },
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "Rajaraja's elder sister, a great temple patron [U] birth year; model knowledge — needs verification"
+    },
+    "traits": [
+      {
+        "id": "pious",
+        "level": 2
+      },
+      {
+        "id": "patron_of_scholars",
+        "level": 1
+      }
+    ]
+  },
+  {
+    "id": "chalukya_satyashraya",
+    "faction": "chalukyas",
+    "name": "Satyashraya",
+    "female": false,
+    "birthYear": 955,
+    "deathYear": null,
+    "father": null,
+    "mother": null,
+    "spouse": null,
+    "role": "ruler",
+    "heir": false,
+    "attributes": {
+      "command": 6,
+      "administration": 5,
+      "piety": 5,
+      "influence": 5,
+      "renown": 1
+    },
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "[U] Satyashraya (r. 997–1008), who fought the Chola invasion of 1003; birth year estimated; model knowledge — needs verification"
+    },
+    "traits": [
+      {
+        "id": "bold",
+        "level": 1
+      }
+    ]
+  },
+  {
+    "id": "chalukya_vikramaditya",
+    "faction": "chalukyas",
+    "name": "Vikramaditya",
+    "female": false,
+    "birthYear": 980,
+    "deathYear": null,
+    "father": null,
+    "mother": null,
+    "spouse": null,
+    "role": "family",
+    "heir": true,
+    "attributes": {
+      "command": 4,
+      "administration": 4,
+      "piety": 4,
+      "influence": 4,
+      "renown": 0
+    },
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "Vikramaditya V (r. 1008–15), the king's nephew [U]; model knowledge — needs verification"
+    }
+  },
+  {
+    "id": "pala_mahipala",
+    "faction": "pala",
+    "name": "Mahipala",
+    "female": false,
+    "birthYear": 960,
+    "deathYear": null,
+    "father": null,
+    "mother": null,
+    "spouse": null,
+    "role": "ruler",
+    "heir": false,
+    "attributes": {
+      "command": 6,
+      "administration": 6,
+      "piety": 7,
+      "influence": 5,
+      "renown": 1
+    },
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "[U] Mahipala I (r. c. 988–1038), restorer of Pala power; birth year estimated; model knowledge — needs verification"
+    },
+    "traits": [
+      {
+        "id": "pious",
+        "level": 1
+      }
+    ]
+  },
+  {
+    "id": "pala_nayapala",
+    "faction": "pala",
+    "name": "Nayapala",
+    "female": false,
+    "birthYear": 990,
+    "deathYear": null,
+    "father": "pala_mahipala",
+    "mother": null,
+    "spouse": null,
+    "role": "family",
+    "heir": true,
+    "attributes": {
+      "command": 4,
+      "administration": 4,
+      "piety": 6,
+      "influence": 4,
+      "renown": 0
+    },
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "[U] later king (r. c. 1038–55); model knowledge — needs verification"
+    }
+  },
+  {
+    "id": "ghaz_mahmud",
+    "faction": "ghaznavids",
+    "name": "Mahmud",
+    "female": false,
+    "birthYear": 971,
+    "deathYear": null,
+    "father": null,
+    "mother": null,
+    "spouse": null,
+    "role": "ruler",
+    "heir": false,
+    "attributes": {
+      "command": 9,
+      "administration": 7,
+      "piety": 6,
+      "influence": 7,
+      "renown": 2
+    },
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "Mahmud of Ghazni (r. 998–1030); model knowledge — needs verification"
+    },
+    "traits": [
+      {
+        "id": "skilled_commander",
+        "level": 2
+      },
+      {
+        "id": "ambitious",
+        "level": 1
+      }
+    ]
+  },
+  {
+    "id": "ghaz_muhammad",
+    "faction": "ghaznavids",
+    "name": "Muhammad",
+    "female": false,
+    "birthYear": 997,
+    "deathYear": null,
+    "father": "ghaz_mahmud",
+    "mother": null,
+    "spouse": null,
+    "role": "family",
+    "heir": true,
+    "attributes": {
+      "command": 2,
+      "administration": 3,
+      "piety": 4,
+      "influence": 3,
+      "renown": 0
+    },
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "designated by Mahmud as his successor (1030) [U] as heir in 1000; model knowledge — needs verification"
+    }
+  },
+  {
+    "id": "ghaz_masud",
+    "faction": "ghaznavids",
+    "name": "Masʿud",
+    "female": false,
+    "birthYear": 998,
+    "deathYear": null,
+    "father": "ghaz_mahmud",
+    "mother": null,
+    "spouse": null,
+    "role": "family",
+    "heir": false,
+    "attributes": {
+      "command": 5,
+      "administration": 3,
+      "piety": 3,
+      "influence": 4,
+      "renown": 0
+    },
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "later Masʿud I (r. 1030–40); model knowledge — needs verification"
+    },
+    "traits": [
+      {
+        "id": "robust",
+        "level": 1
+      }
+    ]
+  },
+  {
+    "id": "ghaz_nasr",
+    "faction": "ghaznavids",
+    "name": "Nasr",
+    "female": false,
+    "birthYear": 975,
+    "deathYear": null,
+    "father": null,
+    "mother": null,
+    "spouse": null,
+    "role": "family",
+    "heir": false,
+    "attributes": {
+      "command": 6,
+      "administration": 5,
+      "piety": 4,
+      "influence": 4,
+      "renown": 0
+    },
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "Mahmud's brother, governor of Khurasan [U]; model knowledge — needs verification"
+    }
+  },
+  {
+    "id": "kk_ahmad",
+    "faction": "karakhanids",
+    "name": "Ahmad",
+    "female": false,
+    "birthYear": 960,
+    "deathYear": null,
+    "father": null,
+    "mother": null,
+    "spouse": null,
+    "role": "ruler",
+    "heir": false,
+    "attributes": {
+      "command": 6,
+      "administration": 5,
+      "piety": 5,
+      "influence": 5,
+      "renown": 1
+    },
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "[U] Ahmad ibn Ali (Toghan Khan), the senior khan at Kashgar c. 1000; Kara-Khanid titles and seniority are debated; model knowledge — needs verification"
+    }
+  },
+  {
+    "id": "kk_nasr",
+    "faction": "karakhanids",
+    "name": "Nasr",
+    "female": false,
+    "birthYear": 965,
+    "deathYear": null,
+    "father": null,
+    "mother": null,
+    "spouse": null,
+    "role": "family",
+    "heir": true,
+    "attributes": {
+      "command": 8,
+      "administration": 5,
+      "piety": 5,
+      "influence": 6,
+      "renown": 1
+    },
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "[U] Nasr ibn Ali (Arslan Ilig), conqueror of Bukhara in 999; next in seniority; model knowledge — needs verification"
+    },
+    "traits": [
+      {
+        "id": "skilled_commander",
+        "level": 1
+      },
+      {
+        "id": "horse_lord",
+        "level": 1
+      }
+    ]
+  },
+  {
+    "id": "makuria_raphael",
+    "faction": "makuria",
+    "name": "Raphael",
+    "female": false,
+    "birthYear": 960,
+    "deathYear": null,
+    "father": null,
+    "mother": null,
+    "spouse": null,
+    "role": "ruler",
+    "heir": false,
+    "attributes": {
+      "command": 4,
+      "administration": 5,
+      "piety": 7,
+      "influence": 5,
+      "renown": 1
+    },
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "[U] King Raphael, attested c. 1002 for building in Dongola; reign dates uncertain; model knowledge — needs verification"
+    },
+    "traits": [
+      {
+        "id": "pious",
+        "level": 1
+      }
+    ]
+  },
+  {
+    "id": "makuria_georgios",
+    "faction": "makuria",
+    "name": "Georgios",
+    "female": false,
+    "birthYear": 985,
+    "deathYear": null,
+    "father": null,
+    "mother": null,
+    "spouse": null,
+    "role": "family",
+    "heir": true,
+    "attributes": {
+      "command": 3,
+      "administration": 4,
+      "piety": 5,
+      "influence": 4,
+      "renown": 0
+    },
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "[U] heir by matrilineal succession (a sister's son); name generated from the Makurian king list; model knowledge — needs verification"
+    }
   }
 ]

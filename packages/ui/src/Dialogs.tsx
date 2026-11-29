@@ -140,6 +140,10 @@ export function LoadDialog({ slots, onLoad, onDelete, onImport, onCancel }: Load
 }
 
 export interface NewGameDialogProps {
+  /** Scenarios to choose from; choosing another one reloads the page into it. */
+  scenarios?: { id: string; name: string }[];
+  scenarioId?: string;
+  onScenario?: (id: string) => void;
   defaultSeed: number;
   factions: PlayableFactionView[];
   defaultFaction: string;
@@ -148,6 +152,9 @@ export interface NewGameDialogProps {
 }
 
 export function NewGameDialog({
+  scenarios,
+  scenarioId,
+  onScenario,
   defaultSeed,
   factions,
   defaultFaction,
@@ -167,6 +174,23 @@ export function NewGameDialog({
         }}
       >
         <p className={styles.note}>{t('newGame.note')}</p>
+        {scenarios && scenarios.length > 1 && (
+          <>
+            <label htmlFor="scenario">{t('newGame.scenario')}</label>
+            <select
+              id="scenario"
+              value={scenarioId}
+              onChange={(e) => onScenario?.(e.target.value)}
+              data-testid="scenario-select"
+            >
+              {scenarios.map((sc) => (
+                <option key={sc.id} value={sc.id}>
+                  {sc.name}
+                </option>
+              ))}
+            </select>
+          </>
+        )}
         <fieldset className={styles.factionList} data-testid="faction-list">
           <legend>{t('newGame.faction')}</legend>
           {factions.map((f) => (

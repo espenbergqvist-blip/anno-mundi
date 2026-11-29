@@ -306,3 +306,55 @@ All entries are model knowledge, marked *estimated* — needs verification.
 - **Sanctioned War wording (owner decision):** "Sanctioned War" on buttons and in summaries; the description uses the faith's own term, for example "a call to arms by the Pope" or "a call to jihad by the caliph". Text stays factual and does not cast any side as good or evil.
 - **Protected minorities:** Arab–Andalusi and Persianate cultures carry the protected-minority custom (dhimmi status), which halves the order cost of other faiths. This is a simplification of a varied practice.
 - **Marriages across houses:** the bride joins her husband's court and keeps her own house, a common but not universal practice.
+
+## 20. Phase 6a: the whole world of 1000 (29 November 2026)
+
+Everything added in Phase 6a is **estimated (model knowledge — needs verification)** unless it says otherwise. `npm run provenance-report` writes the full list of [U] items to `docs/PROVENANCE_REPORT.md`; the entries below cover them by kind, then name the individual cases that need a decision.
+
+### 20.1 Kinds of uncertainty that apply to many records
+- **Religion shares (every settlement):** the proportions are illustrative. They show who was present and roughly who dominated, never census figures. *Alternative:* a sourced figure per city where scholarship gives one.
+- **Game population and tier:** these are game scale, not history (marked invented). Historical ranges are given only for a few great cities, and those ranges are wide.
+- **Unknown foundation dates:** shown as null rather than guessed.
+- **Local names:** the period form of many names is uncertain, especially for peoples who did not write, or whose names are recorded only later. Village names use place or people names in current use by those peoples where known (for example Uluṟu, Warrane, Tıdeè, Gespe'g).
+- **Owners in 1000:** marked [U] wherever control was contested or nominal, for example Kabul, Lahore, Madurai, Varanasi, Mathura, Lavo, Chaiya, Cyrenaica, Oman and Zabid.
+- **Culture groups as game approximations:** Uralic, Siberian, Tibetan, Bai and Austronesian peoples are placed in the nearest of the 16 culture groups. Siberian traditions use "Tengri and steppe traditions". Taiwanese, Philippine, Bornean and Sumatran indigenous religions use "Polynesian and Oceanic traditions" (the Austronesian family). *Alternative:* add culture groups and faiths in Phase 6b.
+
+### 20.2 Owner decision: villages instead of closed cultural lands
+- The brief (§4) called for "cultural lands" that cannot be captured. The owner chose small, poor, conquerable villages instead.
+- **Where:** Aboriginal Australia (13 nations shown), Siberia, the Arctic, the Americas outside the states, Pacific islands, Saharan oases and the Kalahari.
+- **What it represents:** each village is named after a real place or people, and its description says it stands for many communities.
+- **Why it is flagged:** this is a game simplification, and the village notes say so. Aboriginal nations are described as inhabited for more than 50,000 years, with no "empty land" wording.
+- **Uninhabited:** Aotearoa and Rapa Nui stay uninhabited at the start (settlement c. 1250–1300 and c. 1150–1200, both debated).
+- **Wilderness:** the deep Sahara, the Rubʿ al-Khālī, the Taklamakan, the Dasht-e Kavīr and Dasht-e Lūt, the Namib, the Atacama, and the Greenland, Arctic and Patagonian ice. Wilderness never covers land within 1° of a settlement, so oases keep their surroundings.
+
+### 20.3 Individual decisions
+- **Barghawata (Tamesna):** they followed their own prophetic faith, with a Berber Qurʾān under the line of Salih ibn Tarif. The game has no category for it, so Tamesna is shown under Sunni Islam as the nearest one. *Alternative:* a minor heterodox faith in Phase 6b.
+- **Kanem:** neither Njimi nor Manan has been located. Both are placed by convention in Kanem, north-east of Lake Chad.
+- **Ethiopian highland kingdom:**
+  - Its capital Kubar is unlocated and placed in Lasta.
+  - The start of the Zagwe dynasty is dated from the 900s to 1137.
+  - No endonym of the state in 1000 is attested, so none is given.
+- **Pechenegs:** a mobile confederation with no capital. Winter camps on the lower Dnieper stand for its seat.
+- **Kimek–Kipchak and the Yenisei Kyrgyz:** their seats (Imakiya, Kemijkath) are unlocated, and the extent of their power is uncertain.
+- **Tangut polity:** Song recognised Li Jiqian over Xia, Yin and nearby prefectures in 997. Lingzhou fell to him in 1002, so it is not his at the start. Western Xia was proclaimed only in 1038.
+- **Liao overlordship of Goryeo and the Tanguts:** shown as overlordship. Goryeo's relation (after 994) was closer to tributary investiture.
+- **Pala capital:** the royal camp at Mudgagiri (Munger), not Pataliputra.
+- **Sinhalese kingdom:** its seat in Rohana is uncertain; Mahagama (Tissamaharama) was chosen.
+- **Bagan:** the brief's "Pagan [U]". The early kings before Anawrahta are known only from later chronicles. The current romanisation, Bagan, is used.
+- **Thaton:** a kingdom here c. 1000 is doubted by historians. It is kept and flagged.
+- **Haripunjaya, Tambralinga, Yayatinagara (Somavamshis):** chronicle dates and sites are uncertain.
+- **Medang:** its capital in eastern Java (Watugaluh) is uncertain. The collapse (pralaya) is dated 1006 or 1016.
+- **Cahokia, Chan Chan, Kuhikugu, Mapungubwe (K2), Ife, Nri, Begho, Ntusi:** their great growth is mostly after 1000. They start small, or as the predecessor settlement.
+- **Hawaiʻi:** the date of Polynesian settlement is debated (c. 900–1100). Waipiʻo is a village.
+- **Huapalcalco (Toltec):** linked to the Toltecs in tradition. The extent of Toltec rule is uncertain.
+- **Hungary's second settlement, Székesfehérvár:** its foundation c. 972 is debated.
+- **Rulers of 1000 for the playable factions:**
+  - Given by name where well known: Zhenzong, Shengzong and the regent Xiao Chuo, Mokjong and Cheonchu, Ichijō and Shōshi with Fujiwara no Michinaga, Lê Hoàn, Jayavarman V, Culamanivarman, Rajaraja I, Satyashraya, Mahipala I, Mahmud of Ghazni, Ahmad and Nasr ibn Ali, and Raphael of Makuria.
+  - Birth years are mostly estimates.
+  - Ghana, Kanem, Tiwanaku, Toltec and Chichen Itza rulers of 1000 are not recorded, so generated rulers are used.
+  - Kara-Khanid seniority among the khans is debated.
+- **Starting treaties added:**
+  - **Wars:** Song–Liao (ended 1005), Song–Tangut, Ghaznavid–Hindu Shahi, Chola–Chalukya [U], Chola–Sinhala, Rus'–Pecheneg, Fatimid–Qarmatian [U] and Đại Cồ Việt–Champa [U].
+  - **Peace:** Song–Đại Cồ Việt, and Ghaznavid–Kara-Khanid [U].
+- **A new faith, South American lowland traditions:** not in the brief's list. It is added so that Amazonian, Atlantic-coast and Patagonian peoples are not folded into Andean or North American categories.
+- **Deep-water skill (§5.8):** the cultures that start with it are Norse–Gaelic, Swahili and Southern African, South Asian, Southeast Asian, and Americas–Oceania (Polynesian voyaging). Other realms reach ocean routes later through Ocean Navigation (Phase 7).

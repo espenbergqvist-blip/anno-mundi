@@ -123,3 +123,31 @@ describe('region types (brief §4)', () => {
     expect(s.region[tileIndex(136, 300)]).toBe(2);
   });
 });
+
+describe('deep-water lanes (brief §5.8)', () => {
+  it('ports separated only by open ocean get a lane marked deep', () => {
+    const terrain = new Uint8Array(MAP_TILES).fill(TERRAIN_ID.deep_ocean);
+    const distLand = new Uint8Array(MAP_TILES).fill(90); // 900 km: open ocean everywhere…
+    for (const c of [20, 80]) {
+      terrain[tileIndex(c, 200)] = TERRAIN_ID.plains;
+      for (let dc = -3; dc <= 3; dc++)
+        for (let dr = -3; dr <= 3; dr++) distLand[tileIndex(c + dc, 200 + dr)] = 5; // …except near the islands
+    }
+    const r = bakeRegions({
+      layers: {
+        terrain,
+        climate: new Uint8Array(MAP_TILES),
+        flags: new Uint8Array(MAP_TILES),
+        distLand,
+        region: new Uint16Array(MAP_TILES),
+      },
+      settlements: [
+        { id: 'p', col: 20, row: 200, isPort: true },
+        { id: 'q', col: 80, row: 200, isPort: true },
+      ],
+      openOceanTens: 40,
+      seaMaxTiles: 400,
+    });
+    expect(r.seaLanes).toEqual([['p', 'q', expect.any(Number), 1]]);
+  });
+});

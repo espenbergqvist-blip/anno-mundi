@@ -2989,5 +2989,75 @@
       "sourceIds": [],
       "note": "game structure; level names are generic descriptive terms"
     }
+  },
+  {
+    "id": "worship_south_american_lowland",
+    "name": "Places of worship (South American lowland traditions)",
+    "category": "religion",
+    "levels": [
+      {
+        "level": 1,
+        "name": "Shrine",
+        "minTier": 1,
+        "cost": 300,
+        "years": 1,
+        "effects": [
+          {
+            "kind": "orderBp",
+            "value": 150
+          },
+          {
+            "kind": "conversionBp",
+            "value": 100
+          }
+        ]
+      },
+      {
+        "level": 2,
+        "name": "Ceremonial house",
+        "minTier": 2,
+        "cost": 900,
+        "years": 2,
+        "effects": [
+          {
+            "kind": "orderBp",
+            "value": 300
+          },
+          {
+            "kind": "conversionBp",
+            "value": 200
+          }
+        ]
+      },
+      {
+        "level": 3,
+        "name": "Great ceremonial plaza",
+        "minTier": 4,
+        "cost": 2600,
+        "years": 4,
+        "effects": [
+          {
+            "kind": "orderBp",
+            "value": 500
+          },
+          {
+            "kind": "conversionBp",
+            "value": 350
+          }
+        ]
+      }
+    ],
+    "cityOnly": false,
+    "castleOnly": false,
+    "coastal": false,
+    "requiresResource": [],
+    "requiresReligion": "south_american_lowland_traditions",
+    "requiresCulture": null,
+    "nameByCulture": {},
+    "provenance": {
+      "status": "invented",
+      "sourceIds": [],
+      "note": "game structure; level names are generic descriptive terms"
+    }
   }
 ]

@@ -435,3 +435,34 @@ What Phase 1 built differs from the plan above in these small ways:
   - Sanctioned Wars are called by authorities (yearly chance when a lawful target exists) or by a ruler with Piety ≥ 7 where the faith has no authority. Joiners gain +1 morale against the target's owner and 20% cheaper recruits; turning back costs men and standing. Taking the target ends the war with coin and Piety; otherwise it runs out.
 - **Order of end-of-turn resolution:** after the calendar and family life: ceasefires/offers → (new year: payments, tribute, reputation, grievances → conversion → standing) → Sanctioned Wars (RNG) → fog memory.
 - **AI** (`ai/diplomacyAi.ts`) runs first in each faction's turn: trade, alliances, marriages, overlordship demands, joining Sanctioned Wars, and calls by devout rulers. It only proposes what the receiver accepts, except rationed offers to humans. The military AI keeps its treaties when choosing wars.
+
+## 22. Phase 6a implementation notes (29 November 2026)
+
+- **Region bake (`tools/lib/regions.ts`):**
+  - Polygons in `data/map/region_polygons.geojson` reserve uninhabited and wilderness land first. A `terrain` filter can limit a polygon to some terrains, and wilderness keeps `keepClearTiles` away from every settlement.
+  - Settled regions then flood-fill the rest of their land mass with no cost cap.
+  - Islands without a settlement join the nearest settled region across a little water (`ISLAND_COST`). Anything still left becomes one "Remote islands" wilderness region.
+  - Only impassable peaks stay region 0.
+  - `regions.json` entries carry `type`. Special regions have `settlement: null` and an `id`.
+  - Two settled regions touching the same wilderness are neighbours when their settlements are within 40 tiles.
+- **Region types in play:**
+  - `WorldMap.regionType[index]` is optional, so old fixtures still work.
+  - Wilderness always applies the harsh attrition rate to armies standing in it.
+  - The map shows the hovered region's name, with a note for wilderness and uninhabited land.
+- **Ocean navigation (brief §5.8):**
+  - The bake emits coastal lanes, which avoid open ocean. It adds a deep-water lane `[a, b, tiles, 1]` where open ocean is the only route or at least 20% shorter.
+  - `World.seaLanes[...].deep` and `TradeLink.deep` carry the flag. `canSailDeep(world, faction)` reads the culture's `deepWater`.
+  - `SailArmy` rejects deep lanes for other realms, and the AI filters them out.
+  - A deep trade link needs a deep-water culture on at least one side.
+  - Coastal and deep sea links are chosen separately (`seaLanesPerPort` each), so ocean routes never crowd out coastal partners.
+  - Ports reach the sea through coastal water up to 3 tiles away (`PORT_REACH`), which covers fjords and river ports.
+- **Scenarios:**
+  - `data/scenarios/world_1000.json` (every settlement, 33 playable realms) is the default.
+  - The page reads `?scenario=` in both the main thread and the worker; changing scenario in the New game window reloads the page.
+  - A save from the other scenario is parked in IndexedDB (`__scenario_switch`), and the page reloads into that scenario with `?resume=` and loads it there.
+  - `npm run longrun -- --scenario world_1000` runs the long suite on the world.
+- **Realms without land (owner request):**
+  - `destroyLandless` runs at the end of `resolveTurn`. A faction holding no settlement (religious authorities excepted) is removed.
+  - Its armies and agents disband. Its court, relations, wars, war records, offers and Sanctioned War memberships end.
+  - A human player who led it becomes an observer. The event is `FactionDestroyed` with `reason: 'landless'`.
+- **Provenance report:** `npm run provenance-report` writes `docs/PROVENANCE_REPORT.md` with status counts, settlements per region against brief §7.2 (villages counted apart), and every [U] item grouped by file.

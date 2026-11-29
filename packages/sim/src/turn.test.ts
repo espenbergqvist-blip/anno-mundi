@@ -172,7 +172,7 @@ describe('end-of-turn resolution', () => {
     expect(r.state.factions['alpha']!.bankrupt).toBe(true);
   });
 
-  it('a realm with no settlements and no troops is not reported bankrupt', () => {
+  it('a realm with no settlements is destroyed, not reported bankrupt (owner request, Phase 6a)', () => {
     let s = testGame(world);
     const settlements = { ...s.settlements };
     for (const id of Object.keys(settlements).sort())
@@ -183,10 +183,14 @@ describe('end-of-turn resolution', () => {
       settlements,
       factions: { ...s.factions, alpha: { ...s.factions['alpha']!, treasury: -5000 } },
     };
-    let r = play(s);
-    for (let i = 0; i < 4; i++) r = play(r.state);
+    const r = play(s);
     expect(r.events.some((e) => e.type === 'Bankruptcy' && e.factionId === 'alpha')).toBe(false);
-    expect(r.state.factions['alpha']!.bankrupt).toBe(false);
+    expect(r.events).toContainEqual({
+      type: 'FactionDestroyed',
+      faction: 'alpha',
+      reason: 'landless',
+    });
+    expect(r.state.factions['alpha']).toBeUndefined();
   });
 
   it('settlements in deep unrest revolt and become Independent with a name', () => {

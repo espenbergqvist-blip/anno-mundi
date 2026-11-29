@@ -1,6 +1,6 @@
 /**
- * npm run longrun -- --seeds 20 [--turns 200] [--seed-start 1] [--out longrun-report]
- * Plays all-AI games on the regional slice and writes a JSON + Markdown report
+ * npm run longrun -- --seeds 20 [--turns 200] [--seed-start 1] [--out longrun-report] [--scenario world_1000]
+ * Plays all-AI games on a scenario (default: the regional slice) and writes a JSON + Markdown report
  * (brief §10.2). Each seed is independent, so CI runs one seed per job.
  */
 import { mkdirSync, writeFileSync } from 'node:fs';
@@ -23,9 +23,10 @@ const seeds = Number(arg('seeds', 5));
 const turns = Number(arg('turns', 200));
 const seedStart = Number(arg('seed-start', 1));
 const outDir = arg('out', 'longrun-report');
+const scenarioId = arg('scenario', 'regional_slice');
 
-const { world, data } = loadWorld();
-const scenario = data.scenarios.find((s) => s.id === 'regional_slice')!;
+const { world, data } = loadWorld(scenarioId);
+const scenario = data.scenarios.find((s) => s.id === scenarioId)!;
 const settings = aiSettingsFrom(data.balance);
 const military = militarySettingsFrom(data.balance);
 const court = courtSettingsFrom(data.balance);

@@ -42,7 +42,8 @@ import balanceJson from '../../../data/balance.json';
 import metaJson from '../../../data/map/tiles.meta.json';
 import regionsJson from '../../../data/map/regions.json';
 import resourcesJson from '../../../data/resources.json';
-import scenarioJson from '../../../data/scenarios/regional_slice.json';
+import regionalSliceJson from '../../../data/scenarios/regional_slice.json';
+import worldJson from '../../../data/scenarios/world_1000.json';
 import traitsJson from '../../../data/traits/traits.json';
 import retinueJson from '../../../data/traits/retinue.json';
 import agentsJson from '../../../data/agents/agents.json';
@@ -105,7 +106,19 @@ export const agentRecruit = AgentRecruitFileSchema.parse(agentsJson);
 export const treaties = TreatyFileSchema.parse(treatiesJson);
 export const authorities = ReligiousAuthorityFileSchema.parse(authoritiesJson);
 export const resources = ResourceFileSchema.parse(resourcesJson);
-export const scenario = ScenarioSchema.parse(scenarioJson);
+/** The scenarios offered in the New game window (Phase 6a: the whole world is the default). */
+export const scenarios = [ScenarioSchema.parse(worldJson), ScenarioSchema.parse(regionalSliceJson)];
+export const DEFAULT_SCENARIO = 'world_1000';
+/**
+ * The scenario of this page, from the `?scenario=` address parameter (the main thread and the
+ * worker both read it); switching scenario reloads the page.
+ */
+export const scenario = (() => {
+  const wanted = new URLSearchParams(globalThis.location?.search ?? '').get('scenario');
+  return (
+    scenarios.find((x) => x.id === wanted) ?? scenarios.find((x) => x.id === DEFAULT_SCENARIO)!
+  );
+})();
 export const balance = BalanceSchema.parse(balanceJson);
 export const mapMeta = MapMetaSchema.parse(metaJson);
 
@@ -161,7 +174,7 @@ export const regionSettlement: (string | null)[] = (() => {
   return out;
 })();
 
-/** The static world of the regional-slice scenario, for the simulation (map optional for economy-only use). */
+/** The static world of the chosen scenario, for the simulation (map optional for economy-only use). */
 export function buildGameWorld(map: WorldMap | null = null): World {
   return buildWorld({
     rules: economyRulesFrom(balance),

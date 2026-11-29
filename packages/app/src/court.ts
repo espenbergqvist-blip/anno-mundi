@@ -62,7 +62,9 @@ export function courtLines(
         lines.push({
           kind: 'succession',
           mine: e.faction === me,
-          text: t('summary.destroyed', { faction: factionName(e.faction) }),
+          text: t(e.reason === 'landless' ? 'summary.destroyedLandless' : 'summary.destroyed', {
+            faction: factionName(e.faction),
+          }),
         });
         break;
       case 'TraitChanged':

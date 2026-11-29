@@ -20,7 +20,7 @@ function collectErrors(page: Page): string[] {
 
 /** Loads the page; the New game dialog opens first: start as the default faction (Byzantium). */
 async function ready(page: Page) {
-  await page.goto('/');
+  await page.goto('/?scenario=regional_slice');
   await expect(page.getByTestId('date')).toContainText('1000 CE');
   await page.waitForFunction(() => Boolean(window.__anno));
   await page.getByTestId('start-game').click();

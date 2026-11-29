@@ -26,7 +26,7 @@ export type LifeEvent =
       law: SuccessionLaw;
       disputed: boolean;
     }
-  | { type: 'FactionDestroyed'; faction: string }
+  | { type: 'FactionDestroyed'; faction: string; reason?: 'landless' }
   | { type: 'CaptainNamed'; characterId: string; faction: string }
   | { type: 'RelativeFound'; characterId: string; faction: string };
 

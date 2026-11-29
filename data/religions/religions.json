@@ -348,5 +348,19 @@
       "sourceIds": [],
       "note": "model knowledge — needs verification. Cultural lands only; not a playable mechanic"
     }
+  },
+  {
+    "id": "south_american_lowland_traditions",
+    "name": "South American lowland traditions",
+    "subtypes": [],
+    "clericName": "shaman",
+    "placeOfWorshipChain": "worship_south_american_lowland",
+    "authority": null,
+    "minorityOnly": false,
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "added in Phase 6a (not in the brief's list) so that Amazonian, Atlantic-coast and Patagonian peoples are not folded into Andean or North American categories; model knowledge — needs verification"
+    }
   }
 ]

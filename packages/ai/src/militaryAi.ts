@@ -22,6 +22,7 @@ import {
   wallPctOf,
   yearsAtWar,
   type BattleSideInput,
+  canSailDeep,
   type Command,
   type GameState,
   type World,
@@ -337,7 +338,10 @@ export function decideMilitary(
         );
         if (here && s.settlements[here]!.owner === faction && world.settlements[t]?.isPort) {
           const lane = (world.seaLanes[here] ?? []).find(
-            (l) => l.to === t && l.tiles <= world.sailTilesPerTurn,
+            (l) =>
+              l.to === t &&
+              l.tiles <= world.sailTilesPerTurn &&
+              (!l.deep || canSailDeep(world, faction)),
           );
           if (lane && issue({ type: 'SailArmy', factionId: faction, armyId: aid, toSettlement: t }))
             break;

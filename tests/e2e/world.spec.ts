@@ -1,0 +1,29 @@
+import { expect, test } from '@playwright/test';
+
+/** Phase 6a: the whole world is the default scenario; the regional slice stays selectable. */
+test('the world scenario opens by default, plays a turn, and the slice can be chosen', async ({
+  page,
+}) => {
+  test.setTimeout(120_000);
+  const errors: string[] = [];
+  page.on('console', (m) => {
+    if (m.type() === 'error') errors.push(m.text());
+  });
+  page.on('pageerror', (e) => errors.push(e.message));
+  await page.goto('/');
+  await expect(page.getByTestId('date')).toContainText('1000 CE');
+  await expect(page.getByTestId('scenario-select')).toHaveValue('world_1000');
+  await page.getByTestId('faction-chola').check();
+  await page.getByTestId('start-game').click();
+  await expect(page.getByTestId('faction')).toContainText('Chola');
+  const before = await page.getByTestId('turn').textContent();
+  await page.getByTestId('end-turn').click();
+  await expect(page.getByTestId('turn')).not.toHaveText(before ?? '', { timeout: 60_000 });
+
+  await page.getByRole('button', { name: 'New game' }).click();
+  await page.getByTestId('scenario-select').selectOption('regional_slice');
+  await page.waitForURL(/scenario=regional_slice/);
+  await expect(page.getByTestId('scenario-select')).toHaveValue('regional_slice');
+  await expect(page.getByTestId('faction-chola')).toHaveCount(0);
+  expect(errors).toEqual([]);
+});

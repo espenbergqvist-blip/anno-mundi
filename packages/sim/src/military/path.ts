@@ -12,6 +12,7 @@ import {
   enterCost,
   isHostile,
   occupancy,
+  riverStops,
   stepCost,
   tileOf,
 } from './movement.ts';
@@ -21,6 +22,8 @@ export interface PathResult {
   tiles: number[];
   /** Cost of each step, same length as tiles. */
   costs: number[];
+  /** True where the step crosses an unbridged river, which ends that turn's movement. */
+  rivers: boolean[];
   expanded: number;
 }
 
@@ -155,7 +158,9 @@ export function findPath(
         if (closed.has(n) || blocked(n)) continue;
         const cost = stepCost(world, snow, c, r, dc, dr);
         if (cost === IMPASSABLE) continue;
-        const ng = g.get(t)! + cost;
+        // An unbridged river ends the turn: plan around needless crossings (brief §5.8).
+        const extra = riverStops(world, c, r, dc, dr) ? world.army.riverPathCost : 0;
+        const ng = g.get(t)! + cost + extra;
         if (ng < (g.get(n) ?? Infinity)) {
           g.set(n, ng);
           parent.set(n, t);
@@ -168,8 +173,21 @@ export function findPath(
   const tiles: number[] = [];
   for (let t = goal; t !== start; t = parent.get(t)!) tiles.push(t);
   tiles.reverse();
-  const costs = tiles.map((t, i) => g.get(t)! - g.get(i === 0 ? start : tiles[i - 1]!)!);
-  return { tiles, costs, expanded };
+  // Real movement cost of each step, and whether it crosses an unbridged river (ends the turn).
+  const costs: number[] = [];
+  const rivers: boolean[] = [];
+  let prev = start;
+  for (const t of tiles) {
+    const c = prev % cols;
+    const r = Math.floor(prev / cols);
+    const dcRaw = (t % cols) - c;
+    const dc = dcRaw > 1 ? -1 : dcRaw < -1 ? 1 : dcRaw;
+    const dr = Math.floor(t / cols) - r;
+    costs.push(stepCost(world, snow, c, r, dc, dr));
+    rivers.push(riverStops(world, c, r, dc, dr));
+    prev = t;
+  }
+  return { tiles, costs, rivers, expanded };
 }
 
 const componentCache = new WeakMap<object, Int32Array>();

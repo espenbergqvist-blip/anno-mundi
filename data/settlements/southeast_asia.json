@@ -149,5 +149,1869 @@
         "note": "game scale: tier follows gamePopulation (balance.json settlement.cityTierMinPop)"
       }
     }
+  },
+  {
+    "id": "lopburi",
+    "name": "Lavo",
+    "localNames": [
+      {
+        "lang": "km",
+        "name": "Lavo",
+        "script": "Latn"
+      },
+      {
+        "lang": "th",
+        "name": "Lopburi",
+        "script": "Latn"
+      }
+    ],
+    "modernName": "Lopburi, Thailand",
+    "lat": 14.8,
+    "lon": 100.62,
+    "regionName": "Lavo",
+    "type": "city",
+    "tier": 3,
+    "gamePopulation": 6000,
+    "historicalPopulationEstimate": null,
+    "owner1000": "khmer",
+    "localPolityName": null,
+    "culture": "southeast_asia",
+    "religionShares": {
+      "buddhism": 6000,
+      "hinduism": 4000
+    },
+    "startingBuildings": [
+      ["core_government", 3],
+      ["walls", 2],
+      ["farms", 2],
+      ["worship_buddhist", 1],
+      ["markets", 1]
+    ],
+    "resources": ["grain"],
+    "isPort": false,
+    "onRiver": true,
+    "wallLevel": 2,
+    "isCapital": false,
+    "heartlandOf": [],
+    "greatCity": false,
+    "foundedYear": null,
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "model knowledge — needs verification. Mon city drawn into the Khmer orbit c. 1000; [U] date of Khmer control"
+    },
+    "fieldProvenance": {
+      "gamePopulation": {
+        "status": "invented",
+        "sourceIds": [],
+        "note": "game scale"
+      },
+      "owner1000": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification; [U] control in 1000 uncertain"
+      },
+      "foundedYear": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification; ancient or unknown foundation, null used"
+      },
+      "religionShares": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification; [U] proportions are illustrative"
+      },
+      "localNames": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification"
+      },
+      "tier": {
+        "status": "invented",
+        "sourceIds": [],
+        "note": "game scale: tier follows gamePopulation (balance.json settlement.cityTierMinPop)"
+      }
+    }
+  },
+  {
+    "id": "phimai",
+    "name": "Vimayapura",
+    "localNames": [
+      {
+        "lang": "km",
+        "name": "Vimāyapura",
+        "script": "Latn"
+      }
+    ],
+    "modernName": "Phimai, Thailand",
+    "lat": 15.22,
+    "lon": 102.49,
+    "regionName": "Khorat",
+    "type": "city",
+    "tier": 3,
+    "gamePopulation": 5000,
+    "historicalPopulationEstimate": null,
+    "owner1000": "khmer",
+    "localPolityName": null,
+    "culture": "southeast_asia",
+    "religionShares": {
+      "buddhism": 5500,
+      "hinduism": 4500
+    },
+    "startingBuildings": [
+      ["core_government", 3],
+      ["walls", 2],
+      ["farms", 2],
+      ["worship_buddhist", 1],
+      ["markets", 1]
+    ],
+    "resources": ["salt"],
+    "isPort": false,
+    "onRiver": true,
+    "wallLevel": 2,
+    "isCapital": false,
+    "heartlandOf": ["khmer"],
+    "greatCity": false,
+    "foundedYear": null,
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "model knowledge — needs verification. Khmer city of the Khorat plateau"
+    },
+    "fieldProvenance": {
+      "gamePopulation": {
+        "status": "invented",
+        "sourceIds": [],
+        "note": "game scale"
+      },
+      "owner1000": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification"
+      },
+      "foundedYear": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification; ancient or unknown foundation, null used"
+      },
+      "religionShares": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification; [U] proportions are illustrative"
+      },
+      "localNames": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification"
+      },
+      "tier": {
+        "status": "invented",
+        "sourceIds": [],
+        "note": "game scale: tier follows gamePopulation (balance.json settlement.cityTierMinPop)"
+      }
+    }
+  },
+  {
+    "id": "lingapura",
+    "name": "Lingapura",
+    "localNames": [
+      {
+        "lang": "km",
+        "name": "Liṅgapura",
+        "script": "Latn"
+      }
+    ],
+    "modernName": "Wat Phu, Champasak, Laos",
+    "lat": 14.85,
+    "lon": 105.82,
+    "regionName": "Champasak",
+    "type": "city",
+    "tier": 2,
+    "gamePopulation": 2500,
+    "historicalPopulationEstimate": null,
+    "owner1000": "khmer",
+    "localPolityName": null,
+    "culture": "southeast_asia",
+    "religionShares": {
+      "hinduism": 8500,
+      "buddhism": 1500
+    },
+    "startingBuildings": [
+      ["core_government", 2],
+      ["walls", 1],
+      ["farms", 1],
+      ["worship_hindu", 1]
+    ],
+    "resources": ["grain"],
+    "isPort": false,
+    "onRiver": true,
+    "wallLevel": 1,
+    "isCapital": false,
+    "heartlandOf": ["khmer"],
+    "greatCity": false,
+    "foundedYear": null,
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "model knowledge — needs verification. mountain sanctuary of Wat Phu on the Mekong"
+    },
+    "fieldProvenance": {
+      "gamePopulation": {
+        "status": "invented",
+        "sourceIds": [],
+        "note": "game scale"
+      },
+      "owner1000": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification"
+      },
+      "foundedYear": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification; ancient or unknown foundation, null used"
+      },
+      "religionShares": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification; [U] proportions are illustrative"
+      },
+      "localNames": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification"
+      },
+      "tier": {
+        "status": "invented",
+        "sourceIds": [],
+        "note": "game scale: tier follows gamePopulation (balance.json settlement.cityTierMinPop)"
+      }
+    }
+  },
+  {
+    "id": "kedah",
+    "name": "Kedah",
+    "localNames": [
+      {
+        "lang": "ms",
+        "name": "Kadaram",
+        "script": "Latn"
+      },
+      {
+        "lang": "ta",
+        "name": "Kaṭāram",
+        "script": "Latn"
+      }
+    ],
+    "modernName": "Bujang Valley, Kedah, Malaysia",
+    "lat": 5.73,
+    "lon": 100.42,
+    "regionName": "Kedah",
+    "type": "city",
+    "tier": 3,
+    "gamePopulation": 6000,
+    "historicalPopulationEstimate": null,
+    "owner1000": "srivijaya",
+    "localPolityName": null,
+    "culture": "southeast_asia",
+    "religionShares": {
+      "buddhism": 7000,
+      "hinduism": 3000
+    },
+    "startingBuildings": [
+      ["core_government", 3],
+      ["walls", 2],
+      ["farms", 2],
+      ["worship_buddhist", 1],
+      ["ports", 1],
+      ["markets", 1]
+    ],
+    "resources": ["tin"],
+    "isPort": true,
+    "onRiver": false,
+    "wallLevel": 2,
+    "isCapital": false,
+    "heartlandOf": ["srivijaya"],
+    "greatCity": false,
+    "foundedYear": null,
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "model knowledge — needs verification. Srivijayan port on the Strait of Malacca, raided by the Chola in 1025"
+    },
+    "fieldProvenance": {
+      "gamePopulation": {
+        "status": "invented",
+        "sourceIds": [],
+        "note": "game scale"
+      },
+      "owner1000": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification"
+      },
+      "foundedYear": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification; ancient or unknown foundation, null used"
+      },
+      "religionShares": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification; [U] proportions are illustrative"
+      },
+      "localNames": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification"
+      },
+      "tier": {
+        "status": "invented",
+        "sourceIds": [],
+        "note": "game scale: tier follows gamePopulation (balance.json settlement.cityTierMinPop)"
+      }
+    }
+  },
+  {
+    "id": "jambi",
+    "name": "Malayu",
+    "localNames": [
+      {
+        "lang": "ms",
+        "name": "Melayu",
+        "script": "Latn"
+      }
+    ],
+    "modernName": "Muaro Jambi, Sumatra, Indonesia",
+    "lat": -1.48,
+    "lon": 103.67,
+    "regionName": "Jambi",
+    "type": "city",
+    "tier": 3,
+    "gamePopulation": 7000,
+    "historicalPopulationEstimate": null,
+    "owner1000": "srivijaya",
+    "localPolityName": null,
+    "culture": "southeast_asia",
+    "religionShares": {
+      "buddhism": 8500,
+      "hinduism": 1500
+    },
+    "startingBuildings": [
+      ["core_government", 3],
+      ["walls", 2],
+      ["farms", 2],
+      ["worship_buddhist", 1],
+      ["ports", 1],
+      ["markets", 1]
+    ],
+    "resources": ["pearls", "spices"],
+    "isPort": true,
+    "onRiver": true,
+    "wallLevel": 2,
+    "isCapital": false,
+    "heartlandOf": ["srivijaya"],
+    "greatCity": false,
+    "foundedYear": null,
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "model knowledge — needs verification. temple complex of Muaro Jambi; Malayu, part of Srivijaya [U on its role c. 1000]"
+    },
+    "fieldProvenance": {
+      "gamePopulation": {
+        "status": "invented",
+        "sourceIds": [],
+        "note": "game scale"
+      },
+      "owner1000": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification"
+      },
+      "foundedYear": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification; ancient or unknown foundation, null used"
+      },
+      "religionShares": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification; [U] proportions are illustrative"
+      },
+      "localNames": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification"
+      },
+      "tier": {
+        "status": "invented",
+        "sourceIds": [],
+        "note": "game scale: tier follows gamePopulation (balance.json settlement.cityTierMinPop)"
+      }
+    }
+  },
+  {
+    "id": "chaiya",
+    "name": "Chaiya",
+    "localNames": [
+      {
+        "lang": "th",
+        "name": "Chaiya",
+        "script": "Latn"
+      }
+    ],
+    "modernName": "Chaiya, Surat Thani, Thailand",
+    "lat": 9.38,
+    "lon": 99.2,
+    "regionName": "Isthmus",
+    "type": "city",
+    "tier": 2,
+    "gamePopulation": 2500,
+    "historicalPopulationEstimate": null,
+    "owner1000": "srivijaya",
+    "localPolityName": null,
+    "culture": "southeast_asia",
+    "religionShares": {
+      "buddhism": 9000,
+      "hinduism": 1000
+    },
+    "startingBuildings": [
+      ["core_government", 2],
+      ["walls", 1],
+      ["farms", 1],
+      ["worship_buddhist", 1],
+      ["ports", 1]
+    ],
+    "resources": ["spices"],
+    "isPort": true,
+    "onRiver": false,
+    "wallLevel": 1,
+    "isCapital": false,
+    "heartlandOf": [],
+    "greatCity": false,
+    "foundedYear": null,
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "model knowledge — needs verification. Srivijayan port of the Kra isthmus [U]"
+    },
+    "fieldProvenance": {
+      "gamePopulation": {
+        "status": "invented",
+        "sourceIds": [],
+        "note": "game scale"
+      },
+      "owner1000": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification; [U] control in 1000 uncertain"
+      },
+      "foundedYear": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification; ancient or unknown foundation, null used"
+      },
+      "religionShares": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification; [U] proportions are illustrative"
+      },
+      "localNames": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification"
+      },
+      "tier": {
+        "status": "invented",
+        "sourceIds": [],
+        "note": "game scale: tier follows gamePopulation (balance.json settlement.cityTierMinPop)"
+      }
+    }
+  },
+  {
+    "id": "vijaya",
+    "name": "Vijaya",
+    "localNames": [
+      {
+        "lang": "cjm",
+        "name": "Vijaya",
+        "script": "Latn"
+      }
+    ],
+    "modernName": "Chà Bàn, Bình Định, Vietnam",
+    "lat": 13.9,
+    "lon": 109.1,
+    "regionName": "Vijaya",
+    "type": "city",
+    "tier": 3,
+    "gamePopulation": 8000,
+    "historicalPopulationEstimate": null,
+    "owner1000": "champa",
+    "localPolityName": null,
+    "culture": "southeast_asia",
+    "religionShares": {
+      "hinduism": 8000,
+      "buddhism": 2000
+    },
+    "startingBuildings": [
+      ["core_government", 3],
+      ["walls", 2],
+      ["farms", 2],
+      ["worship_hindu", 1],
+      ["ports", 1],
+      ["markets", 1]
+    ],
+    "resources": ["spices"],
+    "isPort": true,
+    "onRiver": false,
+    "wallLevel": 2,
+    "isCapital": true,
+    "heartlandOf": ["champa"],
+    "greatCity": false,
+    "foundedYear": null,
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "model knowledge — needs verification. new Cham capital from c. 1000"
+    },
+    "fieldProvenance": {
+      "gamePopulation": {
+        "status": "invented",
+        "sourceIds": [],
+        "note": "game scale"
+      },
+      "owner1000": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification"
+      },
+      "foundedYear": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification; ancient or unknown foundation, null used"
+      },
+      "religionShares": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification; [U] proportions are illustrative"
+      },
+      "localNames": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification"
+      },
+      "tier": {
+        "status": "invented",
+        "sourceIds": [],
+        "note": "game scale: tier follows gamePopulation (balance.json settlement.cityTierMinPop)"
+      }
+    }
+  },
+  {
+    "id": "indrapura",
+    "name": "Indrapura",
+    "localNames": [
+      {
+        "lang": "cjm",
+        "name": "Indrapura",
+        "script": "Latn"
+      }
+    ],
+    "modernName": "Đồng Dương, Quảng Nam, Vietnam",
+    "lat": 15.5,
+    "lon": 108.1,
+    "regionName": "Amaravati",
+    "type": "city",
+    "tier": 3,
+    "gamePopulation": 5000,
+    "historicalPopulationEstimate": null,
+    "owner1000": "champa",
+    "localPolityName": null,
+    "culture": "southeast_asia",
+    "religionShares": {
+      "buddhism": 5500,
+      "hinduism": 4500
+    },
+    "startingBuildings": [
+      ["core_government", 3],
+      ["walls", 2],
+      ["farms", 2],
+      ["worship_buddhist", 1],
+      ["markets", 1]
+    ],
+    "resources": ["timber"],
+    "isPort": false,
+    "onRiver": true,
+    "wallLevel": 2,
+    "isCapital": false,
+    "heartlandOf": ["champa"],
+    "greatCity": false,
+    "foundedYear": null,
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "model knowledge — needs verification. old Cham capital, sacked by Đại Cồ Việt in 982; Mahayana monastery"
+    },
+    "fieldProvenance": {
+      "gamePopulation": {
+        "status": "invented",
+        "sourceIds": [],
+        "note": "game scale"
+      },
+      "owner1000": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification"
+      },
+      "foundedYear": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification; ancient or unknown foundation, null used"
+      },
+      "religionShares": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification; [U] proportions are illustrative"
+      },
+      "localNames": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification"
+      },
+      "tier": {
+        "status": "invented",
+        "sourceIds": [],
+        "note": "game scale: tier follows gamePopulation (balance.json settlement.cityTierMinPop)"
+      }
+    }
+  },
+  {
+    "id": "kauthara",
+    "name": "Kauthara",
+    "localNames": [
+      {
+        "lang": "cjm",
+        "name": "Kauthāra",
+        "script": "Latn"
+      }
+    ],
+    "modernName": "Nha Trang, Khánh Hòa, Vietnam",
+    "lat": 12.27,
+    "lon": 109.2,
+    "regionName": "Kauthara",
+    "type": "city",
+    "tier": 2,
+    "gamePopulation": 2500,
+    "historicalPopulationEstimate": null,
+    "owner1000": "champa",
+    "localPolityName": null,
+    "culture": "southeast_asia",
+    "religionShares": {
+      "hinduism": 9000,
+      "buddhism": 1000
+    },
+    "startingBuildings": [
+      ["core_government", 2],
+      ["walls", 1],
+      ["farms", 1],
+      ["worship_hindu", 1],
+      ["ports", 1]
+    ],
+    "resources": ["spices"],
+    "isPort": true,
+    "onRiver": false,
+    "wallLevel": 1,
+    "isCapital": false,
+    "heartlandOf": ["champa"],
+    "greatCity": false,
+    "foundedYear": null,
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "model knowledge — needs verification. Po Nagar temple of the goddess Yan Po Nagar"
+    },
+    "fieldProvenance": {
+      "gamePopulation": {
+        "status": "invented",
+        "sourceIds": [],
+        "note": "game scale"
+      },
+      "owner1000": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification"
+      },
+      "foundedYear": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification; ancient or unknown foundation, null used"
+      },
+      "religionShares": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification; [U] proportions are illustrative"
+      },
+      "localNames": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification"
+      },
+      "tier": {
+        "status": "invented",
+        "sourceIds": [],
+        "note": "game scale: tier follows gamePopulation (balance.json settlement.cityTierMinPop)"
+      }
+    }
+  },
+  {
+    "id": "watugaluh",
+    "name": "Watugaluh",
+    "localNames": [
+      {
+        "lang": "kaw",
+        "name": "Watugaluh",
+        "script": "Latn"
+      }
+    ],
+    "modernName": "near Jombang, East Java, Indonesia",
+    "lat": -7.55,
+    "lon": 112.25,
+    "regionName": "Eastern Java",
+    "type": "city",
+    "tier": 4,
+    "gamePopulation": 12000,
+    "historicalPopulationEstimate": null,
+    "owner1000": "medang",
+    "localPolityName": null,
+    "culture": "southeast_asia",
+    "religionShares": {
+      "hinduism": 7000,
+      "buddhism": 3000
+    },
+    "startingBuildings": [
+      ["core_government", 4],
+      ["walls", 3],
+      ["farms", 3],
+      ["worship_hindu", 2],
+      ["markets", 1]
+    ],
+    "resources": ["grain", "spices"],
+    "isPort": false,
+    "onRiver": true,
+    "wallLevel": 3,
+    "isCapital": true,
+    "heartlandOf": ["medang"],
+    "greatCity": false,
+    "foundedYear": null,
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "model knowledge — needs verification. [U] Medang's capital in eastern Java; the kingdom fell in the pralaya of 1006 or 1016"
+    },
+    "fieldProvenance": {
+      "gamePopulation": {
+        "status": "invented",
+        "sourceIds": [],
+        "note": "game scale"
+      },
+      "owner1000": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification"
+      },
+      "foundedYear": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification; ancient or unknown foundation, null used"
+      },
+      "religionShares": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification; [U] proportions are illustrative"
+      },
+      "localNames": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification"
+      },
+      "tier": {
+        "status": "invented",
+        "sourceIds": [],
+        "note": "game scale: tier follows gamePopulation (balance.json settlement.cityTierMinPop)"
+      }
+    }
+  },
+  {
+    "id": "bedulu",
+    "name": "Bedulu",
+    "localNames": [
+      {
+        "lang": "ban",
+        "name": "Bedulu",
+        "script": "Latn"
+      }
+    ],
+    "modernName": "Bedulu, Gianyar, Bali, Indonesia",
+    "lat": -8.53,
+    "lon": 115.3,
+    "regionName": "Bali",
+    "type": "city",
+    "tier": 2,
+    "gamePopulation": 2500,
+    "historicalPopulationEstimate": null,
+    "owner1000": "independent",
+    "localPolityName": "Warmadewa kingdom of Bali",
+    "culture": "southeast_asia",
+    "religionShares": {
+      "hinduism": 7000,
+      "buddhism": 3000
+    },
+    "startingBuildings": [
+      ["core_government", 2],
+      ["walls", 1],
+      ["farms", 1],
+      ["worship_hindu", 1]
+    ],
+    "resources": ["grain"],
+    "isPort": false,
+    "onRiver": false,
+    "wallLevel": 1,
+    "isCapital": false,
+    "heartlandOf": [],
+    "greatCity": false,
+    "foundedYear": null,
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "model knowledge — needs verification. Queen Mahendradatta and Udayana ruled Bali c. 1000; their son Airlangga later ruled Java"
+    },
+    "fieldProvenance": {
+      "gamePopulation": {
+        "status": "invented",
+        "sourceIds": [],
+        "note": "game scale"
+      },
+      "owner1000": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification"
+      },
+      "foundedYear": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification; ancient or unknown foundation, null used"
+      },
+      "religionShares": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification; [U] proportions are illustrative"
+      },
+      "localNames": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification"
+      },
+      "tier": {
+        "status": "invented",
+        "sourceIds": [],
+        "note": "game scale: tier follows gamePopulation (balance.json settlement.cityTierMinPop)"
+      }
+    }
+  },
+  {
+    "id": "bagan",
+    "name": "Bagan",
+    "localNames": [
+      {
+        "lang": "my",
+        "name": "Pugaṃ",
+        "script": "Latn"
+      }
+    ],
+    "modernName": "Bagan, Myanmar",
+    "lat": 21.17,
+    "lon": 94.86,
+    "regionName": "Upper Burma",
+    "type": "city",
+    "tier": 3,
+    "gamePopulation": 7000,
+    "historicalPopulationEstimate": null,
+    "owner1000": "independent",
+    "localPolityName": "Bagan (before Anawrahta)",
+    "culture": "southeast_asia",
+    "religionShares": {
+      "buddhism": 9000,
+      "hinduism": 1000
+    },
+    "startingBuildings": [
+      ["core_government", 3],
+      ["walls", 2],
+      ["farms", 2],
+      ["worship_buddhist", 1],
+      ["markets", 1]
+    ],
+    "resources": ["grain"],
+    "isPort": false,
+    "onRiver": true,
+    "wallLevel": 2,
+    "isCapital": false,
+    "heartlandOf": [],
+    "greatCity": false,
+    "foundedYear": null,
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "model knowledge — needs verification. [U] Bagan before Anawrahta (r. 1044–77); the early kings are known only from later chronicles (older works use another romanisation)"
+    },
+    "fieldProvenance": {
+      "gamePopulation": {
+        "status": "invented",
+        "sourceIds": [],
+        "note": "game scale"
+      },
+      "owner1000": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification; [U] control in 1000 uncertain"
+      },
+      "foundedYear": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification; ancient or unknown foundation, null used"
+      },
+      "religionShares": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification; [U] proportions are illustrative"
+      },
+      "localNames": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification"
+      },
+      "tier": {
+        "status": "invented",
+        "sourceIds": [],
+        "note": "game scale: tier follows gamePopulation (balance.json settlement.cityTierMinPop)"
+      }
+    }
+  },
+  {
+    "id": "thaton",
+    "name": "Thaton",
+    "localNames": [
+      {
+        "lang": "mnw",
+        "name": "Sudhammavati",
+        "script": "Latn"
+      }
+    ],
+    "modernName": "Thaton, Mon State, Myanmar",
+    "lat": 16.92,
+    "lon": 97.37,
+    "regionName": "Ramaññadesa",
+    "type": "city",
+    "tier": 2,
+    "gamePopulation": 2500,
+    "historicalPopulationEstimate": null,
+    "owner1000": "independent",
+    "localPolityName": "Mon kingdom of Thaton",
+    "culture": "southeast_asia",
+    "religionShares": {
+      "buddhism": 9500,
+      "hinduism": 500
+    },
+    "startingBuildings": [
+      ["core_government", 2],
+      ["walls", 1],
+      ["farms", 1],
+      ["worship_buddhist", 1],
+      ["ports", 1]
+    ],
+    "resources": ["spices"],
+    "isPort": true,
+    "onRiver": false,
+    "wallLevel": 1,
+    "isCapital": false,
+    "heartlandOf": [],
+    "greatCity": false,
+    "foundedYear": null,
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "model knowledge — needs verification. [U] historicity of a Thaton kingdom c. 1000 is doubted; traditionally conquered by Anawrahta in 1057"
+    },
+    "fieldProvenance": {
+      "gamePopulation": {
+        "status": "invented",
+        "sourceIds": [],
+        "note": "game scale"
+      },
+      "owner1000": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification; [U] control in 1000 uncertain"
+      },
+      "foundedYear": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification; ancient or unknown foundation, null used"
+      },
+      "religionShares": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification; [U] proportions are illustrative"
+      },
+      "localNames": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification"
+      },
+      "tier": {
+        "status": "invented",
+        "sourceIds": [],
+        "note": "game scale: tier follows gamePopulation (balance.json settlement.cityTierMinPop)"
+      }
+    }
+  },
+  {
+    "id": "lamphun",
+    "name": "Haripunjaya",
+    "localNames": [
+      {
+        "lang": "mnw",
+        "name": "Haripuñjaya",
+        "script": "Latn"
+      }
+    ],
+    "modernName": "Lamphun, Thailand",
+    "lat": 18.58,
+    "lon": 99.01,
+    "regionName": "Haripunjaya",
+    "type": "city",
+    "tier": 2,
+    "gamePopulation": 2500,
+    "historicalPopulationEstimate": null,
+    "owner1000": "independent",
+    "localPolityName": "Haripunjaya (Mon kingdom)",
+    "culture": "southeast_asia",
+    "religionShares": {
+      "buddhism": 9500,
+      "hinduism": 500
+    },
+    "startingBuildings": [
+      ["core_government", 2],
+      ["walls", 1],
+      ["farms", 1],
+      ["worship_buddhist", 1]
+    ],
+    "resources": ["timber"],
+    "isPort": false,
+    "onRiver": true,
+    "wallLevel": 1,
+    "isCapital": false,
+    "heartlandOf": [],
+    "greatCity": false,
+    "foundedYear": null,
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "model knowledge — needs verification. [U] Mon kingdom of the north; chronicle dates are uncertain"
+    },
+    "fieldProvenance": {
+      "gamePopulation": {
+        "status": "invented",
+        "sourceIds": [],
+        "note": "game scale"
+      },
+      "owner1000": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification"
+      },
+      "foundedYear": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification; ancient or unknown foundation, null used"
+      },
+      "religionShares": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification; [U] proportions are illustrative"
+      },
+      "localNames": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification"
+      },
+      "tier": {
+        "status": "invented",
+        "sourceIds": [],
+        "note": "game scale: tier follows gamePopulation (balance.json settlement.cityTierMinPop)"
+      }
+    }
+  },
+  {
+    "id": "nakhon",
+    "name": "Tambralinga",
+    "localNames": [
+      {
+        "lang": "th",
+        "name": "Nakhon Si Thammarat",
+        "script": "Latn"
+      }
+    ],
+    "modernName": "Nakhon Si Thammarat, Thailand",
+    "lat": 8.43,
+    "lon": 99.96,
+    "regionName": "Tambralinga",
+    "type": "city",
+    "tier": 2,
+    "gamePopulation": 2500,
+    "historicalPopulationEstimate": null,
+    "owner1000": "independent",
+    "localPolityName": "Tambralinga",
+    "culture": "southeast_asia",
+    "religionShares": {
+      "buddhism": 8000,
+      "hinduism": 2000
+    },
+    "startingBuildings": [
+      ["core_government", 2],
+      ["walls", 1],
+      ["farms", 1],
+      ["worship_buddhist", 1],
+      ["ports", 1]
+    ],
+    "resources": ["spices"],
+    "isPort": true,
+    "onRiver": false,
+    "wallLevel": 1,
+    "isCapital": false,
+    "heartlandOf": [],
+    "greatCity": false,
+    "foundedYear": null,
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "model knowledge — needs verification. [U] port kingdom of the peninsula, sending missions to the Song"
+    },
+    "fieldProvenance": {
+      "gamePopulation": {
+        "status": "invented",
+        "sourceIds": [],
+        "note": "game scale"
+      },
+      "owner1000": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification"
+      },
+      "foundedYear": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification; ancient or unknown foundation, null used"
+      },
+      "religionShares": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification; [U] proportions are illustrative"
+      },
+      "localNames": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification"
+      },
+      "tier": {
+        "status": "invented",
+        "sourceIds": [],
+        "note": "game scale: tier follows gamePopulation (balance.json settlement.cityTierMinPop)"
+      }
+    }
+  },
+  {
+    "id": "butuan",
+    "name": "Butuan",
+    "localNames": [
+      {
+        "lang": "btw",
+        "name": "Butuan",
+        "script": "Latn"
+      }
+    ],
+    "modernName": "Butuan, Mindanao, Philippines",
+    "lat": 8.95,
+    "lon": 125.54,
+    "regionName": "Agusan",
+    "type": "city",
+    "tier": 2,
+    "gamePopulation": 1500,
+    "historicalPopulationEstimate": null,
+    "owner1000": "independent",
+    "localPolityName": "Rajahnate of Butuan",
+    "culture": "southeast_asia",
+    "religionShares": {
+      "polynesian_oceanic": 7000,
+      "hinduism": 1500,
+      "buddhism": 1500
+    },
+    "startingBuildings": [
+      ["core_government", 2],
+      ["walls", 1],
+      ["farms", 1],
+      ["worship_polynesian", 1],
+      ["ports", 1]
+    ],
+    "resources": ["gold"],
+    "isPort": true,
+    "onRiver": true,
+    "wallLevel": 1,
+    "isCapital": false,
+    "heartlandOf": [],
+    "greatCity": false,
+    "foundedYear": null,
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "model knowledge — needs verification. sent a mission to the Song court in 1001; balangay boats; local traditions folded into the nearest category [U]"
+    },
+    "fieldProvenance": {
+      "gamePopulation": {
+        "status": "invented",
+        "sourceIds": [],
+        "note": "game scale"
+      },
+      "owner1000": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification"
+      },
+      "foundedYear": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification; ancient or unknown foundation, null used"
+      },
+      "religionShares": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification; [U] proportions are illustrative"
+      },
+      "localNames": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification"
+      },
+      "tier": {
+        "status": "invented",
+        "sourceIds": [],
+        "note": "game scale: tier follows gamePopulation (balance.json settlement.cityTierMinPop)"
+      }
+    }
+  },
+  {
+    "id": "poni",
+    "name": "Po-ni",
+    "localNames": [
+      {
+        "lang": "ms",
+        "name": "Brunei",
+        "script": "Latn"
+      }
+    ],
+    "modernName": "Kota Batu, Brunei",
+    "lat": 4.9,
+    "lon": 114.94,
+    "regionName": "Po-ni",
+    "type": "city",
+    "tier": 2,
+    "gamePopulation": 1500,
+    "historicalPopulationEstimate": null,
+    "owner1000": "independent",
+    "localPolityName": "Po-ni",
+    "culture": "southeast_asia",
+    "religionShares": {
+      "polynesian_oceanic": 6000,
+      "hinduism": 2000,
+      "buddhism": 2000
+    },
+    "startingBuildings": [
+      ["core_government", 2],
+      ["walls", 1],
+      ["farms", 1],
+      ["worship_polynesian", 1],
+      ["ports", 1]
+    ],
+    "resources": ["timber"],
+    "isPort": true,
+    "onRiver": false,
+    "wallLevel": 1,
+    "isCapital": false,
+    "heartlandOf": [],
+    "greatCity": false,
+    "foundedYear": null,
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "model knowledge — needs verification. Bornean port polity in Song records (mission of 977); local traditions folded into the nearest category [U]"
+    },
+    "fieldProvenance": {
+      "gamePopulation": {
+        "status": "invented",
+        "sourceIds": [],
+        "note": "game scale"
+      },
+      "owner1000": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification"
+      },
+      "foundedYear": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification; ancient or unknown foundation, null used"
+      },
+      "religionShares": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification; [U] proportions are illustrative"
+      },
+      "localNames": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification"
+      },
+      "tier": {
+        "status": "invented",
+        "sourceIds": [],
+        "note": "game scale: tier follows gamePopulation (balance.json settlement.cityTierMinPop)"
+      }
+    }
+  },
+  {
+    "id": "vesali",
+    "name": "Vesali",
+    "localNames": [
+      {
+        "lang": "rki",
+        "name": "Wethali",
+        "script": "Latn"
+      }
+    ],
+    "modernName": "Wethali, Rakhine, Myanmar",
+    "lat": 20.59,
+    "lon": 93.19,
+    "regionName": "Arakan",
+    "type": "city",
+    "tier": 2,
+    "gamePopulation": 2500,
+    "historicalPopulationEstimate": null,
+    "owner1000": "independent",
+    "localPolityName": "Kingdom of Arakan",
+    "culture": "southeast_asia",
+    "religionShares": {
+      "buddhism": 8000,
+      "hinduism": 2000
+    },
+    "startingBuildings": [
+      ["core_government", 2],
+      ["walls", 1],
+      ["farms", 1],
+      ["worship_buddhist", 1]
+    ],
+    "resources": ["grain"],
+    "isPort": false,
+    "onRiver": true,
+    "wallLevel": 1,
+    "isCapital": false,
+    "heartlandOf": [],
+    "greatCity": false,
+    "foundedYear": null,
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "model knowledge — needs verification. [U] Arakanese kingdom after the Vesali period"
+    },
+    "fieldProvenance": {
+      "gamePopulation": {
+        "status": "invented",
+        "sourceIds": [],
+        "note": "game scale"
+      },
+      "owner1000": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification"
+      },
+      "foundedYear": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification; ancient or unknown foundation, null used"
+      },
+      "religionShares": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification; [U] proportions are illustrative"
+      },
+      "localNames": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification"
+      },
+      "tier": {
+        "status": "invented",
+        "sourceIds": [],
+        "note": "game scale: tier follows gamePopulation (balance.json settlement.cityTierMinPop)"
+      }
+    }
+  },
+  {
+    "id": "barus",
+    "name": "Barus",
+    "localNames": [
+      {
+        "lang": "ms",
+        "name": "Barus",
+        "script": "Latn"
+      }
+    ],
+    "modernName": "Barus, North Sumatra, Indonesia",
+    "lat": 2.0,
+    "lon": 98.4,
+    "regionName": "Barus",
+    "type": "city",
+    "tier": 1,
+    "gamePopulation": 400,
+    "historicalPopulationEstimate": null,
+    "owner1000": "independent",
+    "localPolityName": "Barus camphor port",
+    "culture": "southeast_asia",
+    "religionShares": {
+      "hinduism": 4000,
+      "polynesian_oceanic": 6000
+    },
+    "startingBuildings": [
+      ["core_government", 1],
+      ["farms", 1],
+      ["ports", 1]
+    ],
+    "resources": ["incense"],
+    "isPort": true,
+    "onRiver": false,
+    "wallLevel": 0,
+    "isCapital": false,
+    "heartlandOf": [],
+    "greatCity": false,
+    "foundedYear": null,
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "model knowledge — needs verification. camphor port with a Tamil merchant guild inscription of 1088; local traditions folded into the nearest category [U]"
+    },
+    "fieldProvenance": {
+      "gamePopulation": {
+        "status": "invented",
+        "sourceIds": [],
+        "note": "game scale"
+      },
+      "owner1000": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification"
+      },
+      "foundedYear": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification; ancient or unknown foundation, null used"
+      },
+      "religionShares": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification; [U] proportions are illustrative"
+      },
+      "localNames": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification"
+      },
+      "tier": {
+        "status": "invented",
+        "sourceIds": [],
+        "note": "game scale: tier follows gamePopulation (balance.json settlement.cityTierMinPop)"
+      }
+    }
+  },
+  {
+    "id": "kapuas",
+    "name": "Kapuas",
+    "localNames": [
+      {
+        "lang": "day",
+        "name": "Kapuas",
+        "script": "Latn"
+      }
+    ],
+    "modernName": "middle Kapuas river, West Kalimantan, Indonesia",
+    "lat": 0.0,
+    "lon": 111.5,
+    "regionName": "Borneo interior",
+    "type": "city",
+    "tier": 1,
+    "gamePopulation": 200,
+    "historicalPopulationEstimate": null,
+    "owner1000": "independent",
+    "localPolityName": "Dayak communities of the Kapuas",
+    "culture": "southeast_asia",
+    "religionShares": {
+      "polynesian_oceanic": 10000
+    },
+    "startingBuildings": [
+      ["core_government", 1],
+      ["farms", 1]
+    ],
+    "resources": ["timber"],
+    "isPort": false,
+    "onRiver": true,
+    "wallLevel": 0,
+    "isCapital": false,
+    "heartlandOf": [],
+    "greatCity": false,
+    "foundedYear": null,
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "model knowledge — needs verification. Village settlement standing for a thinly peopled land (owner decision, Phase 6a); riverine farming communities of inland Borneo; traditions folded into the nearest category [U]"
+    },
+    "fieldProvenance": {
+      "gamePopulation": {
+        "status": "invented",
+        "sourceIds": [],
+        "note": "game scale"
+      },
+      "owner1000": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification"
+      },
+      "foundedYear": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification; ancient or unknown foundation, null used"
+      },
+      "religionShares": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification; [U] proportions are illustrative"
+      },
+      "localNames": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification; [U] period form uncertain"
+      },
+      "tier": {
+        "status": "invented",
+        "sourceIds": [],
+        "note": "game scale: tier follows gamePopulation (balance.json settlement.cityTierMinPop)"
+      }
+    }
+  },
+  {
+    "id": "tondo",
+    "name": "Tondo",
+    "localNames": [
+      {
+        "lang": "tl",
+        "name": "Tundun",
+        "script": "Latn"
+      }
+    ],
+    "modernName": "Tondo, Manila, Philippines",
+    "lat": 14.62,
+    "lon": 120.97,
+    "regionName": "Luzon",
+    "type": "city",
+    "tier": 1,
+    "gamePopulation": 300,
+    "historicalPopulationEstimate": null,
+    "owner1000": "independent",
+    "localPolityName": "Polity of Tondo",
+    "culture": "southeast_asia",
+    "religionShares": {
+      "polynesian_oceanic": 10000
+    },
+    "startingBuildings": [
+      ["core_government", 1],
+      ["farms", 1],
+      ["ports", 1]
+    ],
+    "resources": ["gold"],
+    "isPort": true,
+    "onRiver": false,
+    "wallLevel": 0,
+    "isCapital": false,
+    "heartlandOf": [],
+    "greatCity": false,
+    "foundedYear": null,
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "model knowledge — needs verification. Village settlement standing for a thinly peopled land (owner decision, Phase 6a); named in the Laguna Copperplate Inscription (900); local traditions folded into the nearest category [U]"
+    },
+    "fieldProvenance": {
+      "gamePopulation": {
+        "status": "invented",
+        "sourceIds": [],
+        "note": "game scale"
+      },
+      "owner1000": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification"
+      },
+      "foundedYear": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification; ancient or unknown foundation, null used"
+      },
+      "religionShares": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification; [U] proportions are illustrative"
+      },
+      "localNames": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification; [U] period form uncertain"
+      },
+      "tier": {
+        "status": "invented",
+        "sourceIds": [],
+        "note": "game scale: tier follows gamePopulation (balance.json settlement.cityTierMinPop)"
+      }
+    }
+  },
+  {
+    "id": "luwu",
+    "name": "Luwu",
+    "localNames": [
+      {
+        "lang": "bug",
+        "name": "Luwu",
+        "script": "Latn"
+      }
+    ],
+    "modernName": "Palopo, South Sulawesi, Indonesia",
+    "lat": -3.0,
+    "lon": 120.2,
+    "regionName": "Sulawesi",
+    "type": "city",
+    "tier": 1,
+    "gamePopulation": 200,
+    "historicalPopulationEstimate": null,
+    "owner1000": "independent",
+    "localPolityName": "Communities of Luwu",
+    "culture": "southeast_asia",
+    "religionShares": {
+      "polynesian_oceanic": 10000
+    },
+    "startingBuildings": [
+      ["core_government", 1],
+      ["farms", 1],
+      ["ports", 1]
+    ],
+    "resources": ["iron"],
+    "isPort": true,
+    "onRiver": false,
+    "wallLevel": 0,
+    "isCapital": false,
+    "heartlandOf": [],
+    "greatCity": false,
+    "foundedYear": null,
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "model knowledge — needs verification. Village settlement standing for a thinly peopled land (owner decision, Phase 6a); [U] Bugis tradition makes Luwu the oldest kingdom of Sulawesi; its rise is later than 1000"
+    },
+    "fieldProvenance": {
+      "gamePopulation": {
+        "status": "invented",
+        "sourceIds": [],
+        "note": "game scale"
+      },
+      "owner1000": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification"
+      },
+      "foundedYear": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification; ancient or unknown foundation, null used"
+      },
+      "religionShares": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification; [U] proportions are illustrative"
+      },
+      "localNames": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification; [U] period form uncertain"
+      },
+      "tier": {
+        "status": "invented",
+        "sourceIds": [],
+        "note": "game scale: tier follows gamePopulation (balance.json settlement.cityTierMinPop)"
+      }
+    }
+  },
+  {
+    "id": "ternate",
+    "name": "Ternate",
+    "localNames": [
+      {
+        "lang": "tft",
+        "name": "Gapi",
+        "script": "Latn"
+      }
+    ],
+    "modernName": "Ternate, North Maluku, Indonesia",
+    "lat": 0.79,
+    "lon": 127.38,
+    "regionName": "Maluku",
+    "type": "city",
+    "tier": 1,
+    "gamePopulation": 200,
+    "historicalPopulationEstimate": null,
+    "owner1000": "independent",
+    "localPolityName": "Clove-growing communities of Maluku",
+    "culture": "southeast_asia",
+    "religionShares": {
+      "polynesian_oceanic": 10000
+    },
+    "startingBuildings": [
+      ["core_government", 1],
+      ["farms", 1],
+      ["ports", 1]
+    ],
+    "resources": ["spices"],
+    "isPort": true,
+    "onRiver": false,
+    "wallLevel": 0,
+    "isCapital": false,
+    "heartlandOf": [],
+    "greatCity": false,
+    "foundedYear": null,
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "model knowledge — needs verification. Village settlement standing for a thinly peopled land (owner decision, Phase 6a); the clove islands; cloves reached the Song and the Indian Ocean through traders"
+    },
+    "fieldProvenance": {
+      "gamePopulation": {
+        "status": "invented",
+        "sourceIds": [],
+        "note": "game scale"
+      },
+      "owner1000": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification"
+      },
+      "foundedYear": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification; ancient or unknown foundation, null used"
+      },
+      "religionShares": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification; [U] proportions are illustrative"
+      },
+      "localNames": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification; [U] period form uncertain"
+      },
+      "tier": {
+        "status": "invented",
+        "sourceIds": [],
+        "note": "game scale: tier follows gamePopulation (balance.json settlement.cityTierMinPop)"
+      }
+    }
+  },
+  {
+    "id": "timor",
+    "name": "Atoni",
+    "localNames": [
+      {
+        "lang": "aoz",
+        "name": "Atoin Meto",
+        "script": "Latn"
+      }
+    ],
+    "modernName": "West Timor, Indonesia",
+    "lat": -9.8,
+    "lon": 124.3,
+    "regionName": "Timor",
+    "type": "city",
+    "tier": 1,
+    "gamePopulation": 200,
+    "historicalPopulationEstimate": null,
+    "owner1000": "independent",
+    "localPolityName": "Atoni communities of Timor",
+    "culture": "southeast_asia",
+    "religionShares": {
+      "polynesian_oceanic": 10000
+    },
+    "startingBuildings": [
+      ["core_government", 1],
+      ["farms", 1]
+    ],
+    "resources": ["incense"],
+    "isPort": false,
+    "onRiver": false,
+    "wallLevel": 0,
+    "isCapital": false,
+    "heartlandOf": [],
+    "greatCity": false,
+    "foundedYear": null,
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "model knowledge — needs verification. Village settlement standing for a thinly peopled land (owner decision, Phase 6a); sandalwood country; traders sought Timor sandalwood (incense here)"
+    },
+    "fieldProvenance": {
+      "gamePopulation": {
+        "status": "invented",
+        "sourceIds": [],
+        "note": "game scale"
+      },
+      "owner1000": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification"
+      },
+      "foundedYear": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification; ancient or unknown foundation, null used"
+      },
+      "religionShares": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification; [U] proportions are illustrative"
+      },
+      "localNames": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification; [U] period form uncertain"
+      },
+      "tier": {
+        "status": "invented",
+        "sourceIds": [],
+        "note": "game scale: tier follows gamePopulation (balance.json settlement.cityTierMinPop)"
+      }
+    }
   }
 ]
