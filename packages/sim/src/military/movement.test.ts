@@ -252,6 +252,28 @@ describe('upkeep and attrition at the end of turn', () => {
     expect(r.state.armies['cold']!.units[0]!.men).toBeLessThan(150);
     expect(r.state.armies['home']!.units[0]!.men).toBe(150);
   });
+
+  it('armies in wilderness lose men in every season (brief §4)', () => {
+    // Mark plains row 230 as a wilderness region (index 5); the same tile in settled-free land does not bleed.
+    const region = new Uint16Array(world.map!.region);
+    region[T(60, 230)] = 5;
+    const wild = {
+      ...world,
+      map: {
+        ...world.map!,
+        region,
+        regionType: ['none', 'settled', 'settled', 'settled', 'settled', 'wilderness'],
+      },
+    };
+    let s = withArmies(testGame(wild), [
+      { id: 'lost', tile: T(60, 230) },
+      { id: 'fine', tile: T(64, 230) },
+    ]);
+    s = { ...s, meta: { ...s.meta, turn: 2 } };
+    const r = processTurn(wild, s, [{ type: 'EndTurn', playerId: 'p1' }], s.rng);
+    expect(r.state.armies['lost']!.units[0]!.men).toBeLessThan(150);
+    expect(r.state.armies['fine']!.units[0]!.men).toBe(150);
+  });
 });
 
 describe('sea transport (simplified Phase 3 fleets)', () => {

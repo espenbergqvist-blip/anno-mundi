@@ -10,7 +10,13 @@ import { gzipSync } from 'fflate';
 import { encodeMap, MapMetaSchema } from '@anno/sim';
 import { loadBakedMap } from './lib/bakedMap.ts';
 import { DATA, bal, loadData } from './lib/loadData.ts';
-import { bakeRegions, MAX_COST, STRAIT_TILES } from './lib/regions.ts';
+import {
+  ACROSS_WILDERNESS_TILES,
+  bakeRegions,
+  ISLAND_COST,
+  STRAIT_TILES,
+  type SpecialRegionInput,
+} from './lib/regions.ts';
 
 export function runRegionBake(): void {
   const data = loadData();
@@ -22,8 +28,19 @@ export function runRegionBake(): void {
       if (!t) throw new Error(`${s.id} is not in the baked map; run npm run bake-map`);
       return { id: s.id, col: t.col, row: t.row, isPort: s.isPort, regionName: s.regionName };
     });
+  const specials: SpecialRegionInput[] = data.regionPolygons.features.map((f) => ({
+    id: f.properties.id,
+    name: f.properties.name,
+    type: f.properties.type,
+    terrain: f.properties.terrain,
+    rings: (f.geometry.type === 'Polygon'
+      ? f.geometry.coordinates
+      : (f.geometry.coordinates as unknown[][]).flat()) as number[][][],
+  }));
   const result = bakeRegions({
     layers,
+    specials,
+    keepClearTiles: data.regionPolygons.keepClearTiles,
     settlements,
     openOceanTens: Math.ceil(bal(data.balance, 'map.openOceanKm') / 10),
     seaMaxTiles: bal(data.balance, 'economy.seaTradeMaxTiles'),
@@ -35,29 +52,50 @@ export function runRegionBake(): void {
     sha: createHash('sha256').update(bin).digest('hex').slice(0, 16),
   });
   writeFileSync(join(DATA, 'map', 'tiles.meta.json'), JSON.stringify(newMeta, null, 2) + '\n');
-  const regions = settlements.map((s, k) => ({
-    region: k + 1,
-    settlement: s.id,
-    name: s.regionName,
-    tiles: result.regionTiles[k + 1] ?? 0,
-  }));
+  const regions = result.info.slice(1).map((r) =>
+    r.type === 'settled'
+      ? {
+          region: r.region,
+          type: r.type,
+          settlement: r.id,
+          name: settlements[r.region - 1]!.regionName,
+          tiles: result.regionTiles[r.region] ?? 0,
+        }
+      : {
+          region: r.region,
+          type: r.type,
+          settlement: null,
+          id: r.id,
+          name: r.name,
+          tiles: result.regionTiles[r.region] ?? 0,
+        },
+  );
   writeFileSync(
     join(DATA, 'map', 'regions.json'),
     JSON.stringify({
-      rules: { maxCost: MAX_COST, straitTiles: STRAIT_TILES },
+      rules: {
+        islandCost: ISLAND_COST,
+        straitTiles: STRAIT_TILES,
+        acrossWildernessTiles: ACROSS_WILDERNESS_TILES,
+      },
       unclaimedLandTiles: result.unclaimedLand,
       regions,
       adjacency: result.adjacency,
       seaLanes: result.seaLanes,
     }) + '\n',
   );
-  const smallest = [...regions].sort((a, b) => a.tiles - b.tiles).slice(0, 5);
+  const settled = regions.filter((r) => r.type === 'settled');
+  const smallest = [...settled].sort((a, b) => a.tiles - b.tiles).slice(0, 5);
+  const largest = [...settled].sort((a, b) => b.tiles - a.tiles).slice(0, 5);
   console.log(
-    `[regions] ${regions.length} settled regions · ${result.adjacency.length} neighbour pairs · ${result.seaLanes.length} sea lanes · ${result.unclaimedLand} unclaimed land tiles`,
+    `[regions] ${settled.length} settled + ${regions.length - settled.length} other regions · ${result.adjacency.length} neighbour pairs · ${result.seaLanes.length} sea lanes · ${result.unclaimedLand} unclaimed land tiles`,
   );
   console.log(
     `[regions] smallest: ${smallest.map((r) => `${r.settlement} ${r.tiles}`).join(', ')}`,
   );
+  console.log(`[regions] largest: ${largest.map((r) => `${r.settlement} ${r.tiles}`).join(', ')}`);
+  for (const r of regions.filter((x) => x.type !== 'settled'))
+    console.log(`[regions] ${r.type} ${r.name}: ${r.tiles} tiles`);
 }
 
 if (import.meta.url === `file://${process.argv[1]}`) runRegionBake();

@@ -5,6 +5,7 @@ export { SaveDialog, LoadDialog, NewGameDialog, type NewGameDialogProps } from '
 export {
   StatusLine,
   HelpLine,
+  RegionLabel,
   DebugOverlay,
   MinimapCanvas,
   TurnBanner,

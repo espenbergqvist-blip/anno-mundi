@@ -1,8 +1,11 @@
 /**
- * Region bake (brief §4 "Regions"): each settlement claims land by a weighted
- * flood fill from its tile (terrain costs below; impassable peaks block).
- * Land beyond MAX_COST of every settlement stays unclaimed (region 0) until
- * Phase 6a adds cultural-land, uninhabited and wilderness polygons.
+ * Region bake (brief §4 "Regions"):
+ * 1. Uninhabited and wilderness polygons (region_polygons.geojson) reserve their land first;
+ *    wilderness never takes land within `keepClearTiles` of a settlement.
+ * 2. Each settlement claims the rest of its land mass by a weighted flood fill from its tile
+ *    (terrain costs below; impassable peaks block and stay region 0).
+ * 3. Islands with no settlement join the nearest settled region across a short stretch of
+ *    water (ISLAND_COST); anything still left becomes one "Remote islands" wilderness region.
  * Also derives region adjacency (shared tile edges, plus short sea crossings)
  * and sea lanes between ports (shortest water path, avoiding open ocean).
  */
@@ -11,6 +14,8 @@ import {
   MAP_ROWS,
   MAP_TILES,
   TERRAIN_KEYS,
+  TILE_DEG,
+  TOP_LAT,
   WATER_TERRAINS,
   tileIndex,
   wrapCol,
@@ -30,17 +35,35 @@ export const TERRAIN_COST: Readonly<Record<string, number>> = {
   tundra: 3,
   ice: 8,
 };
-/**
- * Flood-fill reach: about 75 plains tiles (≈ 2,000 km) of travel cost, so
- * neighbouring regions meet; only remote land (deep desert, the far north)
- * stays unclaimed until Phase 6a's wilderness polygons.
- */
-export const MAX_COST = 150;
+/** Island pass: cost of one water tile, and the reach (≈ 13 water tiles, ≈ 350 km). */
+export const ISLAND_WATER_COST = 3;
+export const ISLAND_COST = 40;
+/** Two settled regions touching the same wilderness are neighbours if their settlements are this close (tiles). */
+export const ACROSS_WILDERNESS_TILES = 40;
 /** Regions whose coasts are this many water tiles apart or fewer count as adjacent (straits). */
 export const STRAIT_TILES = 4;
 
+export interface SpecialRegionInput {
+  id: string;
+  name: string;
+  type: 'cultural' | 'uninhabited' | 'wilderness';
+  terrain?: readonly string[] | undefined;
+  /** Polygon rings in [lon, lat] (GeoJSON order). */
+  rings: readonly (readonly (readonly number[])[])[];
+}
+
+export interface RegionInfo {
+  region: number;
+  type: 'settled' | 'cultural' | 'uninhabited' | 'wilderness';
+  /** Settlement id for settled regions, the polygon id otherwise. */
+  id: string;
+  name: string | null;
+}
+
 export interface RegionBakeInput {
   layers: MapLayers;
+  specials?: readonly SpecialRegionInput[];
+  keepClearTiles?: number;
   /** Settlement id → tile, already sorted by id. */
   settlements: readonly { id: string; col: number; row: number; isPort: boolean }[];
   openOceanTens: number;
@@ -49,10 +72,30 @@ export interface RegionBakeInput {
 
 export interface RegionBakeResult {
   region: Uint16Array;
+  /** Index k describes region k (index 0 is unused). */
+  info: RegionInfo[];
   regionTiles: number[];
   unclaimedLand: number;
   adjacency: [string, string][];
   seaLanes: [string, string, number][];
+}
+
+/** Even–odd test of a point against polygon rings in [lon, lat]. */
+export function insideRings(
+  lon: number,
+  lat: number,
+  rings: readonly (readonly (readonly number[])[])[],
+): boolean {
+  let inside = false;
+  for (const ring of rings) {
+    for (let k = 0, j = ring.length - 1; k < ring.length; j = k++) {
+      const [xi = 0, yi = 0] = ring[k]!;
+      const [xj = 0, yj = 0] = ring[j]!;
+      if (yi > lat !== yj > lat && lon < ((xj - xi) * (lat - yi)) / (yj - yi) + xi)
+        inside = !inside;
+    }
+  }
+  return inside;
 }
 
 function neighbours4(i: number): number[] {
@@ -109,12 +152,52 @@ export function bakeRegions(input: RegionBakeInput): RegionBakeResult {
   const isWater = (i: number) => WATER_TERRAINS.has(layers.terrain[i]!);
   const cost = (i: number) => TERRAIN_COST[TERRAIN_KEYS[layers.terrain[i]!]!] ?? Infinity;
 
-  // 1. Weighted multi-source flood fill (ties broken by region index, then tile).
+  const n = input.settlements.length;
+  const specials = input.specials ?? [];
+  const info: RegionInfo[] = [{ region: 0, type: 'settled', id: '', name: null }];
+  input.settlements.forEach((s, k) =>
+    info.push({ region: k + 1, type: 'settled', id: s.id, name: null }),
+  );
+  specials.forEach((sp, j) =>
+    info.push({ region: n + 1 + j, type: sp.type, id: sp.id, name: sp.name }),
+  );
   const region = new Uint16Array(MAP_TILES);
+  const passable = (i: number) => !isWater(i) && Number.isFinite(cost(i));
+
+  // 1. Polygons reserve their land (first feature wins; wilderness keeps clear of settlements).
+  const nearSettlement = new Uint8Array(MAP_TILES);
+  const R = input.keepClearTiles ?? 0;
+  for (const s of input.settlements)
+    for (let dr = -R; dr <= R; dr++)
+      for (let dc = -R; dc <= R; dc++) {
+        const row = s.row + dr;
+        if (row >= 0 && row < MAP_ROWS) nearSettlement[tileIndex(wrapCol(s.col + dc), row)] = 1;
+      }
+  if (specials.length) {
+    for (let i = 0; i < MAP_TILES; i++) {
+      if (!passable(i)) continue;
+      const col = i % MAP_COLS;
+      const row = Math.floor(i / MAP_COLS);
+      const lat = TOP_LAT - (row + 0.5) * TILE_DEG;
+      const lon = -180 + (col + 0.5) * TILE_DEG;
+      const key = TERRAIN_KEYS[layers.terrain[i]!]!;
+      for (let j = 0; j < specials.length; j++) {
+        const sp = specials[j]!;
+        if (sp.terrain && !sp.terrain.includes(key)) continue;
+        if (sp.type === 'wilderness' && nearSettlement[i]) continue;
+        if (!insideRings(lon, lat, sp.rings)) continue;
+        region[i] = n + 1 + j;
+        break;
+      }
+    }
+  }
+
+  // 2. Weighted multi-source flood fill over the rest of the land (ties: region index, then tile).
   const best = new Float64Array(MAP_TILES).fill(Infinity);
   const heap = new Heap();
   input.settlements.forEach((s, k) => {
     const i = tileIndex(s.col, s.row);
+    if (region[i]) return;
     best[i] = 0;
     heap.push([0, k + 1, i]);
   });
@@ -122,20 +205,69 @@ export function bakeRegions(input: RegionBakeInput): RegionBakeResult {
     const [c, r, i] = item;
     if (region[i] !== 0 || c > best[i]!) continue;
     region[i] = r;
-    for (const n of neighbours4(i)) {
-      if (region[n] !== 0 || isWater(n)) continue;
-      const step = cost(n);
-      if (!Number.isFinite(step)) continue;
-      const nc = c + step;
-      if (nc <= MAX_COST && nc < best[n]!) {
-        best[n] = nc;
-        heap.push([nc, r, n]);
+    for (const nb of neighbours4(i)) {
+      if (region[nb] !== 0 || !passable(nb)) continue;
+      const nc = c + cost(nb);
+      if (nc < best[nb]!) {
+        best[nb] = nc;
+        heap.push([nc, r, nb]);
       }
     }
   }
 
-  const n = input.settlements.length;
-  const regionTiles = new Array<number>(n + 1).fill(0);
+  // 3. Islands without a settlement: join the nearest settled region across a little water.
+  {
+    const near = new Float64Array(MAP_TILES).fill(Infinity);
+    const owner = new Uint16Array(MAP_TILES);
+    const h = new Heap();
+    for (let i = 0; i < MAP_TILES; i++) {
+      const r = region[i]!;
+      if (r < 1 || r > n) continue;
+      for (const nb of neighbours4(i))
+        if (isWater(nb) && ISLAND_WATER_COST < near[nb]!) {
+          near[nb] = ISLAND_WATER_COST;
+          owner[nb] = r;
+          h.push([ISLAND_WATER_COST, r, nb]);
+        }
+    }
+    for (let item = h.pop(); item; item = h.pop()) {
+      const [c, r, i] = item;
+      if (c > near[i]! || owner[i] !== r) continue;
+      if (!isWater(i)) {
+        if (region[i]) continue;
+        region[i] = r;
+      }
+      for (const nb of neighbours4(i)) {
+        const land = passable(nb);
+        if (!land && !isWater(nb)) continue;
+        if (land && region[nb]) continue;
+        const nc = c + (land ? cost(nb) : ISLAND_WATER_COST);
+        if (nc <= ISLAND_COST && nc < near[nb]!) {
+          near[nb] = nc;
+          owner[nb] = r;
+          h.push([nc, r, nb]);
+        }
+      }
+    }
+  }
+
+  // 4. Whatever land is left (far islands) becomes one wilderness region.
+  let remote = 0;
+  for (let i = 0; i < MAP_TILES; i++) {
+    if (!passable(i) || region[i]) continue;
+    if (!remote) {
+      remote = info.length;
+      info.push({
+        region: remote,
+        type: 'wilderness',
+        id: 'remote_islands',
+        name: 'Remote islands',
+      });
+    }
+    region[i] = remote;
+  }
+
+  const regionTiles = new Array<number>(info.length).fill(0);
   let unclaimedLand = 0;
   for (let i = 0; i < MAP_TILES; i++) {
     if (isWater(i)) continue;
@@ -145,8 +277,18 @@ export function bakeRegions(input: RegionBakeInput): RegionBakeResult {
 
   // 2. Adjacency: shared land edges, then short sea crossings.
   const pairs = new Set<string>();
+  const specialTouch = new Map<number, Set<number>>();
   const addPair = (a: number, b: number) => {
     if (a === b || !a || !b) return;
+    if (a > n || b > n) {
+      const [sp, other] = a > n ? [a, b] : [b, a];
+      if (other <= n) {
+        const set = specialTouch.get(sp) ?? new Set<number>();
+        set.add(other);
+        specialTouch.set(sp, set);
+      }
+      return;
+    }
     pairs.add(a < b ? `${a},${b}` : `${b},${a}`);
   };
   for (let i = 0; i < MAP_TILES; i++) {
@@ -181,6 +323,18 @@ export function bakeRegions(input: RegionBakeInput): RegionBakeResult {
       }
     }
     frontier = next;
+  }
+  // Settled regions on opposite edges of the same wilderness are neighbours when reasonably close.
+  for (const sp of [...specialTouch.keys()].sort((a, b) => a - b)) {
+    const list = [...specialTouch.get(sp)!].sort((a, b) => a - b);
+    for (let x = 0; x < list.length; x++)
+      for (let y = x + 1; y < list.length; y++) {
+        const p = input.settlements[list[x]! - 1]!;
+        const q = input.settlements[list[y]! - 1]!;
+        const dc = Math.abs(p.col - q.col);
+        const d = Math.max(Math.min(dc, MAP_COLS - dc), Math.abs(p.row - q.row));
+        if (d <= ACROSS_WILDERNESS_TILES) pairs.add(`${list[x]},${list[y]}`);
+      }
   }
   const idOf = (r: number) => input.settlements[r - 1]!.id;
   const adjacency = [...pairs]
@@ -227,5 +381,5 @@ export function bakeRegions(input: RegionBakeInput): RegionBakeResult {
       seaLanes.push([p.id, ports[other]!.id, d]);
   });
 
-  return { region, regionTiles, unclaimedLand, adjacency, seaLanes };
+  return { region, info, regionTiles, unclaimedLand, adjacency, seaLanes };
 }

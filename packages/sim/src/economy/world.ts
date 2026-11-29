@@ -51,6 +51,8 @@ export interface WorldMap {
   snowTier: Uint8Array;
   /** Region index → settlement id (index 0 = none). */
   regionSettlement: readonly (string | null)[];
+  /** Region index → 'settled' | 'uninhabited' | 'wilderness' (brief §4); absent in old fixtures. */
+  regionType?: readonly string[];
   riverEastFlag: number;
   riverSouthFlag: number;
 }

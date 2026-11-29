@@ -467,7 +467,8 @@ export function resolveTurn(world: World, stateIn: GameState, rngIn: RngState): 
     st.recruitQueue = remaining;
   }
 
-  // Attrition (brief §5.8): armies outside their own territory lose men on snow or in summer desert.
+  // Attrition (brief §5.8): armies outside their own territory lose men on snow, in summer desert
+  // and in wilderness.
   if (world.map) {
     const map = world.map;
     const snow = currentSnow(state);
@@ -492,8 +493,10 @@ export function resolveTurn(world: World, stateIn: GameState, rngIn: RngState): 
         ((date.season === 'summer' && isNorthernRow(row)) ||
           (date.season === 'winter' && !isNorthernRow(row)) ||
           date.season === null);
-      if (!onSnow && !summerDesert) continue;
-      const bp = onSnow && state.meta.winterSeverity >= 2 ? harshBp : normalBp;
+      // Wilderness (brief §4): crossable, but always with the harsh rate.
+      const wilderness = map.regionType?.[regionIdx] === 'wilderness';
+      if (!onSnow && !summerDesert && !wilderness) continue;
+      const bp = wilderness || (onSnow && state.meta.winterSeverity >= 2) ? harshBp : normalBp;
       const units = a.units
         .map((u) => ({ ...u, men: u.men - Math.max(1, Math.trunc((u.men * bp) / 10000)) }))
         .filter((u) => u.men > 0);

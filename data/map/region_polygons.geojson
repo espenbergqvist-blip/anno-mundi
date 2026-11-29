@@ -1,0 +1,470 @@
+{
+ "type": "FeatureCollection",
+ "name": "region_polygons",
+ "note": "Brief §4: uninhabited and wilderness regions. Features earlier in the list take priority where they overlap. A 'terrain' list limits a feature to those terrains. Wilderness never takes land within keepClearTiles of a settlement.",
+ "keepClearTiles": 4,
+ "features": [
+  {
+   "type": "Feature",
+   "properties": {
+    "id": "aotearoa",
+    "name": "Aotearoa",
+    "type": "uninhabited",
+    "why": "Uninhabited at the start: Polynesian settlement c. 1250–1300 (brief §5.12) [U]; settleable later by event."
+   },
+   "geometry": {
+    "type": "Polygon",
+    "coordinates": [
+     [
+      [
+       165.5,
+       -47.8
+      ],
+      [
+       179,
+       -47.8
+      ],
+      [
+       179,
+       -34
+      ],
+      [
+       165.5,
+       -34
+      ],
+      [
+       165.5,
+       -47.8
+      ]
+     ]
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "id": "rapa_nui",
+    "name": "Rapa Nui",
+    "type": "uninhabited",
+    "why": "Uninhabited at the start: Polynesian settlement c. 1150–1200 (brief §5.12) [U]; settleable later by event."
+   },
+   "geometry": {
+    "type": "Polygon",
+    "coordinates": [
+     [
+      [
+       -109.75,
+       -27.5
+      ],
+      [
+       -109.0,
+       -27.5
+      ],
+      [
+       -109.0,
+       -26.75
+      ],
+      [
+       -109.75,
+       -26.75
+      ],
+      [
+       -109.75,
+       -27.5
+      ]
+     ]
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "id": "greenland_ice",
+    "name": "Greenland ice sheet",
+    "type": "wilderness",
+    "why": "Interior ice cap: no permanent population. Coastal Greenland stays settled land.",
+    "terrain": [
+     "ice"
+    ]
+   },
+   "geometry": {
+    "type": "Polygon",
+    "coordinates": [
+     [
+      [
+       -75,
+       59
+      ],
+      [
+       -10,
+       59
+      ],
+      [
+       -10,
+       72
+      ],
+      [
+       -75,
+       72
+      ],
+      [
+       -75,
+       59
+      ]
+     ]
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "id": "arctic_ice",
+    "name": "Arctic ice",
+    "type": "wilderness",
+    "why": "Glaciers and permanent ice of the far north (inside the map's 72°N edge).",
+    "terrain": [
+     "ice"
+    ]
+   },
+   "geometry": {
+    "type": "Polygon",
+    "coordinates": [
+     [
+      [
+       -180,
+       60
+      ],
+      [
+       180,
+       60
+      ],
+      [
+       180,
+       72
+      ],
+      [
+       -180,
+       72
+      ],
+      [
+       -180,
+       60
+      ]
+     ]
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "id": "patagonian_ice",
+    "name": "Patagonian ice fields",
+    "type": "wilderness",
+    "why": "Southern Andean ice fields.",
+    "terrain": [
+     "ice"
+    ]
+   },
+   "geometry": {
+    "type": "Polygon",
+    "coordinates": [
+     [
+      [
+       -80,
+       -56
+      ],
+      [
+       -68,
+       -56
+      ],
+      [
+       -68,
+       -40
+      ],
+      [
+       -80,
+       -40
+      ],
+      [
+       -80,
+       -56
+      ]
+     ]
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "id": "deep_sahara",
+    "name": "Deep Sahara",
+    "type": "wilderness",
+    "why": "The sand seas and stony plateaus between oases; oases and their routes keep settled regions within 1° of each settlement.",
+    "terrain": [
+     "desert"
+    ]
+   },
+   "geometry": {
+    "type": "Polygon",
+    "coordinates": [
+     [
+      [
+       -13,
+       17
+      ],
+      [
+       29.5,
+       17
+      ],
+      [
+       29.5,
+       29.5
+      ],
+      [
+       -13,
+       29.5
+      ],
+      [
+       -13,
+       17
+      ]
+     ]
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "id": "rub_al_khali",
+    "name": "Rubʿ al-Khālī",
+    "type": "wilderness",
+    "why": "The Empty Quarter of Arabia: sand sea with no permanent settlement.",
+    "terrain": [
+     "desert"
+    ]
+   },
+   "geometry": {
+    "type": "Polygon",
+    "coordinates": [
+     [
+      [
+       45,
+       17.5
+      ],
+      [
+       56,
+       17.5
+      ],
+      [
+       56,
+       23.5
+      ],
+      [
+       45,
+       23.5
+      ],
+      [
+       45,
+       17.5
+      ]
+     ]
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "id": "taklamakan",
+    "name": "Taklamakan",
+    "type": "wilderness",
+    "why": "Sand desert inside the ring of Tarim Basin oases.",
+    "terrain": [
+     "desert"
+    ]
+   },
+   "geometry": {
+    "type": "Polygon",
+    "coordinates": [
+     [
+      [
+       79,
+       37.5
+      ],
+      [
+       88,
+       37.5
+      ],
+      [
+       88,
+       40.5
+      ],
+      [
+       79,
+       40.5
+      ],
+      [
+       79,
+       37.5
+      ]
+     ]
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "id": "dasht_e_kavir",
+    "name": "Dasht-e Kavīr",
+    "type": "wilderness",
+    "why": "The salt desert of central Iran.",
+    "terrain": [
+     "desert"
+    ]
+   },
+   "geometry": {
+    "type": "Polygon",
+    "coordinates": [
+     [
+      [
+       52,
+       33.5
+      ],
+      [
+       56,
+       33.5
+      ],
+      [
+       56,
+       35.5
+      ],
+      [
+       52,
+       35.5
+      ],
+      [
+       52,
+       33.5
+      ]
+     ]
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "id": "dasht_e_lut",
+    "name": "Dasht-e Lūt",
+    "type": "wilderness",
+    "why": "The sand and stone desert of eastern Iran.",
+    "terrain": [
+     "desert"
+    ]
+   },
+   "geometry": {
+    "type": "Polygon",
+    "coordinates": [
+     [
+      [
+       57,
+       29
+      ],
+      [
+       60,
+       29
+      ],
+      [
+       60,
+       32
+      ],
+      [
+       57,
+       32
+      ],
+      [
+       57,
+       29
+      ]
+     ]
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "id": "namib",
+    "name": "Namib",
+    "type": "wilderness",
+    "why": "Coastal sand desert of south-western Africa.",
+    "terrain": [
+     "desert"
+    ]
+   },
+   "geometry": {
+    "type": "Polygon",
+    "coordinates": [
+     [
+      [
+       12,
+       -27
+      ],
+      [
+       15.5,
+       -27
+      ],
+      [
+       15.5,
+       -18
+      ],
+      [
+       12,
+       -18
+      ],
+      [
+       12,
+       -27
+      ]
+     ]
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "id": "atacama",
+    "name": "Atacama",
+    "type": "wilderness",
+    "why": "The driest desert of the Andes' Pacific slope; valley oases keep settled regions.",
+    "terrain": [
+     "desert"
+    ]
+   },
+   "geometry": {
+    "type": "Polygon",
+    "coordinates": [
+     [
+      [
+       -71,
+       -27
+      ],
+      [
+       -68.5,
+       -27
+      ],
+      [
+       -68.5,
+       -19
+      ],
+      [
+       -71,
+       -19
+      ],
+      [
+       -71,
+       -27
+      ]
+     ]
+    ]
+   }
+  }
+ ]
+}

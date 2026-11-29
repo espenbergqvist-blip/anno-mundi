@@ -91,6 +91,8 @@
   "debug.hash": "State hash {hash}",
   "debug.seed": "Seed {seed}",
   "debug.zoom": "{ppt} px per tile",
+  "region.wilderness": "wilderness: no settlement; armies lose men every turn here",
+  "region.uninhabited": "uninhabited in this era; open to settlement later",
   "help.controls": "Drag or WASD to pan · wheel or +/− to zoom · click a city, army or agent · right-click to move or attack · T ends the turn · P political map · G diplomacy · F family",
   "status.loadedMigrated": "Loaded “{slot}” (upgraded from an older save format {from}). State hash: {hash}.",
   "banner.winter.0": "A mild winter. Snow keeps to the far north.",

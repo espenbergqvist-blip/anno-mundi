@@ -353,12 +353,44 @@ export const NamedSeasFileSchema = z.array(NamedSeaSchema);
 
 export const RegionOverrideSchema = z
   .object({
-    tile: z.tuple([z.number().int().min(0).max(719), z.number().int().min(0).max(255)]),
+    tile: z.tuple([z.number().int().min(0).max(1439), z.number().int().min(0).max(511)]),
     force: z.enum(['land', 'water']),
     why: z.string().min(5),
   })
   .strict();
 export const RegionOverridesFileSchema = z.array(RegionOverrideSchema);
+
+/** Brief §4: uninhabited and wilderness regions, drawn as polygons (region_polygons.geojson). */
+export const REGION_TYPES = ['settled', 'cultural', 'uninhabited', 'wilderness'] as const;
+export type RegionType = (typeof REGION_TYPES)[number];
+export const RegionPolygonSchema = z
+  .object({
+    type: z.literal('Feature'),
+    properties: z
+      .object({
+        id: IdSchema,
+        name: z.string().min(1),
+        type: z.enum(['cultural', 'uninhabited', 'wilderness']),
+        why: z.string().min(5),
+        terrain: z.array(z.string()).optional(),
+      })
+      .strict(),
+    geometry: z.object({
+      type: z.enum(['Polygon', 'MultiPolygon']),
+      coordinates: z.array(z.unknown()).min(1),
+    }),
+  })
+  .strict();
+export const RegionPolygonsFileSchema = z
+  .object({
+    type: z.literal('FeatureCollection'),
+    name: z.string(),
+    note: z.string(),
+    keepClearTiles: z.number().int().min(0).max(20),
+    features: z.array(RegionPolygonSchema),
+  })
+  .strict();
+export type RegionPolygonsFile = z.infer<typeof RegionPolygonsFileSchema>;
 
 export const CultureSchema = z
   .object({

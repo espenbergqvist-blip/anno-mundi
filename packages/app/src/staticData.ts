@@ -110,7 +110,14 @@ export const balance = BalanceSchema.parse(balanceJson);
 export const mapMeta = MapMetaSchema.parse(metaJson);
 
 interface RegionsFile {
-  regions: { region: number; settlement: string; name: string; tiles: number }[];
+  regions: {
+    region: number;
+    type: 'settled' | 'cultural' | 'uninhabited' | 'wilderness';
+    settlement: string | null;
+    id?: string;
+    name: string;
+    tiles: number;
+  }[];
   adjacency: [string, string][];
   seaLanes: [string, string, number][];
 }
@@ -123,7 +130,17 @@ export const unitById = new Map(units.map((u) => [u.id, u]));
 export const cultureById = new Map(cultures.map((c) => [c.id, c]));
 export const religionById = new Map(religions.map((r) => [r.id, r]));
 /** Settlement id → region index in the baked region layer. */
-export const regionIndexOf = new Map(regions.regions.map((r) => [r.settlement, r.region]));
+export const regionIndexOf = new Map(
+  regions.regions.flatMap((r) => (r.settlement ? [[r.settlement, r.region] as const] : [])),
+);
+/** Region index → its kind and name, for map labels and the wilderness rule. */
+export const regionInfo: { type: string; name: string }[] = (() => {
+  const out: { type: string; name: string }[] = [{ type: 'none', name: '' }];
+  for (const r of regions.regions) out[r.region] = { type: r.type, name: r.name };
+  return out;
+})();
+/** Region index → kind, for the simulation's map. */
+export const regionTypes: string[] = regionInfo.map((r) => r.type);
 
 export function balanceNumber(key: string): number {
   const v = balance[key]?.value;

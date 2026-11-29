@@ -388,21 +388,21 @@ export function validateAll(): ValidationResult {
     }
     summary.push(`map checks: ${checks.filter((c) => c.pass).length}/${checks.length} pass`);
     const regionsFile = JSON.parse(readFileSync(join(DATA, 'map', 'regions.json'), 'utf8')) as {
-      regions: { settlement: string; tiles: number }[];
+      regions: { settlement: string | null; type: string; name: string; tiles: number }[];
       adjacency: [string, string][];
     };
-    const baked = regionsFile.regions.map((r) => r.settlement).sort();
+    const baked = regionsFile.regions.flatMap((r) => (r.settlement ? [r.settlement] : [])).sort();
     const wanted = data.settlements.map((s) => s.id).sort();
     if (baked.join() !== wanted.join())
       problems.push('data/map/regions.json is out of date: run npm run bake-regions');
     for (const r of regionsFile.regions)
-      if (r.tiles < 1) problems.push(`region of ${r.settlement} has no land tiles`);
+      if (r.tiles < 1) problems.push(`region ${r.settlement ?? r.name} has no land tiles`);
     const active = new Set(data.scenarios.flatMap((sc) => sc.settlements));
     const linked = new Set(regionsFile.adjacency.flat());
     for (const id of active)
       if (!linked.has(id)) problems.push(`scenario settlement ${id} has no neighbouring region`);
     summary.push(
-      `${regionsFile.regions.length} settled regions, ${regionsFile.adjacency.length} neighbour pairs`,
+      `${regionsFile.regions.filter((r) => r.type === 'settled').length} settled and ${regionsFile.regions.filter((r) => r.type !== 'settled').length} other regions, ${regionsFile.adjacency.length} neighbour pairs`,
     );
   } catch (e) {
     problems.push(e instanceof Error ? e.message : String(e));

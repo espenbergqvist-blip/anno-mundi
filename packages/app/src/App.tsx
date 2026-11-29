@@ -24,6 +24,7 @@ import {
   Legend,
   LoadDialog,
   MinimapCanvas,
+  RegionLabel,
   NewGameDialog,
   SaveDialog,
   SettlementPanel,
@@ -60,6 +61,7 @@ import {
   factionById,
   mapMeta,
   regionIndexOf,
+  regionInfo,
   regions,
   religionById,
   scenario,
@@ -633,8 +635,10 @@ export function App({ map, worker }: { map: MapInput; worker: Comlink.Remote<Wor
 
   // Live route preview while an own army is selected.
   const hoverSeq = useRef(0);
+  const [hoverRegion, setHoverRegion] = useState(0);
   hoverRef.current = (tile) => {
     const seq = ++hoverSeq.current;
+    setHoverRegion(tile ? (map.region[tile.row * map.cols + tile.col] ?? 0) : 0);
     if (tile && agentSel && agent?.mine && agent.movement > 0) {
       void worker.planAgentRoute(agentSel, tile.col, tile.row).then((plan) => {
         if (seq !== hoverSeq.current) return;
@@ -1180,6 +1184,7 @@ export function App({ map, worker }: { map: MapInput; worker: Comlink.Remote<Wor
       )}
       <Legend terrain={legendTerrain} openOceanColor={rgb(OPEN_OCEAN)} riverColor={RIVER} />
       <MinimapCanvas canvasRef={attachMinimap} />
+      <RegionLabel region={hoverRegion ? (regionInfo[hoverRegion] ?? null) : null} />
       <HelpLine />
       <StatusLine message={status} />
       {banner && (

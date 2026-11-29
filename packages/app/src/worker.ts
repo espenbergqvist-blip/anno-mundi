@@ -80,6 +80,7 @@ import {
   factionById,
   mapMeta,
   regionSettlement,
+  regionTypes,
   religionById,
   scenario,
   settlementById,
@@ -747,6 +748,7 @@ const api = {
       rowWidthPct: mapMeta.rowWidthPct,
       snowTier: parts.snowTier,
       regionSettlement,
+      regionType: regionTypes,
       riverEastFlag: FLAG.riverEast,
       riverSouthFlag: FLAG.riverSouth,
     });
