@@ -40,6 +40,14 @@ Tick each box. If anything looks wrong, write down the step number and what you 
 19. [ ] **Turn back** costs standing, and some of your men desert.
 20. [ ] (Nothing to test yet.) Rulers of a faith without an authority can call a Sanctioned War themselves once their Piety reaches 7. Every playable faith in the regional slice has an authority, so this option first appears with the full world in Phase 6a; the rule is tested automatically.
 
+## G. Your two requests from this phase
+21a. [ ] Select an army and point far away. The route is a trail coloured by turn: green for this turn, then yellow, orange, red and purple. Right-click: the army goes as far as it can, the rest of the route stays, and it carries on by itself each turn. You can give an order even after it has moved; it starts next turn.
+21b. [ ] Click any city. Everything is on one page:
+   - **Header:** a crown for a capital, a little skyline for its size, an anchor for ports, and an ⓘ for local names and sources.
+   - **Headline numbers:** hover **Public order** or **Income** for the breakdown.
+   - **Icon grids:** buildings, things to build, garrison (click units to pick them for a new army), things to recruit, and agents.
+   - **Queues:** queue a building or a unit and end a turn; its icon fills with green as it progresses. Click it to cancel.
+
 ## G. Saves
 21. [ ] **Save** with treaties and an offer open, reload, **Load**: everything is back, and the state hash matches. A Phase 4 save loads too (everyone at peace trades freely).
 
