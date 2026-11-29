@@ -67,7 +67,8 @@ export function newGame(world: World, config: NewGameConfig): GameState {
     const levy = basicInfantry(world, culture);
     const garrison: GarrisonUnit[] = [];
     const count = world.rules.startGarrisonUnitsByTier[s.tier - 1] ?? 1;
-    if (levy)
+    // Dormant (uninhabited) settlements have no garrison until they are settled (Phase 7).
+    if (levy && !s.dormant)
       for (let i = 0; i < count; i++) garrison.push({ unit: levy, men: world.units[levy]!.men });
     const religion: Record<string, number> = {};
     for (const r of sortedIds(s.religionShares)) religion[r] = s.religionShares[r]!;
@@ -91,6 +92,7 @@ export function newGame(world: World, config: NewGameConfig): GameState {
       governorBonus: null,
       builtThisYear: 0,
       infiltrated: null,
+      ...(s.dormant ? { dormant: true } : {}),
     };
   }
 
@@ -155,6 +157,7 @@ export function newGame(world: World, config: NewGameConfig): GameState {
     sanctionedWars: [],
     story: { fired: {}, pending: [] },
     fleets: {},
+    history: { flags: [], plague: {} },
   };
   let placed = placeRoyals(world, startingDiplomacy(world, start), config.startYear);
   // Fleets of 1000 (Phase 6b), in the harbours of ports the realm holds.

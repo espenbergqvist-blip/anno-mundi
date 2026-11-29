@@ -18,6 +18,7 @@ import {
   StoryEventFileSchema,
   StartingFleetFileSchema,
   TechnologyFileSchema,
+  WorldEventFileSchema,
   techRulesFrom,
   SettlementFileSchema,
   UnitFileSchema,
@@ -52,6 +53,7 @@ import retinueJson from '../../../data/traits/retinue.json';
 import agentsJson from '../../../data/agents/agents.json';
 import treatiesJson from '../../../data/diplomacy/treaties_1000.json';
 import authoritiesJson from '../../../data/authorities/authorities.json';
+import worldEventsJson from '../../../data/events/world_events.json';
 
 type Glob = Record<string, unknown>;
 const glob = {
@@ -133,7 +135,12 @@ export const agentRecruit = AgentRecruitFileSchema.parse(agentsJson);
 export const treaties = TreatyFileSchema.parse(treatiesJson);
 export const authorities = ReligiousAuthorityFileSchema.parse(authoritiesJson);
 /** Realm events (Phase 6b). */
-export const stories = files(glob.events).flatMap((f) => StoryEventFileSchema.parse(f));
+export const stories = Object.keys(glob.events)
+  .sort()
+  .filter((k) => !k.endsWith('world_events.json'))
+  .flatMap((k) => StoryEventFileSchema.parse(glob.events[k]));
+/** Historical world events (Phase 7). */
+export const worldEvents = WorldEventFileSchema.parse(worldEventsJson);
 /** Fleets of 1000 (Phase 6b). */
 export const startingFleets = files(glob.fleets).flatMap((f) => StartingFleetFileSchema.parse(f));
 /** Technologies (Phase 7). */
@@ -249,6 +256,7 @@ export function buildGameWorld(map: WorldMap | null = null): World {
     stories,
     startingFleets,
     technologies,
+    worldEvents: worldEvents as never,
     tech: techRulesFrom(balance),
   });
 }

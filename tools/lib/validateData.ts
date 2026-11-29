@@ -218,9 +218,10 @@ export function crossReferenceProblems(data: GameData): string[] {
       if (!factionIds.has(r)) problems.push(`faction ${f.id}: rival "${r}" is not a faction`);
     const cap = byId.get(f.capital);
     if (!cap) problems.push(`faction ${f.id}: capital "${f.capital}" is not a settlement`);
-    else if (cap.owner1000 !== f.id)
+    else if (f.tier !== 'emergent' && cap.owner1000 !== f.id)
       problems.push(`faction ${f.id}: capital ${f.capital} is owned by ${cap.owner1000}`);
-    if (!data.settlements.some((s) => s.owner1000 === f.id))
+    // Emergent powers (Phase 7) hold nothing in 1000; they arise during play.
+    if (f.tier !== 'emergent' && !data.settlements.some((s) => s.owner1000 === f.id))
       problems.push(`faction ${f.id} owns no settlement`);
   }
 
@@ -427,6 +428,26 @@ export function crossReferenceProblems(data: GameData): string[] {
         problems.push(
           `building ${b.id} level ${lv.level}: unknown technology "${lv.requiresTech}"`,
         );
+  // World events (Phase 7): every settlement, faction and unit they name exists.
+  for (const e of data.worldEvents) {
+    const where = `world event ${e.id}`;
+    const p = e.params as Record<string, unknown>;
+    const ids = (k: string) => (p[k] as string[] | undefined) ?? [];
+    for (const k of ['candidates', 'origins', 'ports'])
+      for (const sid of ids(k))
+        if (!byId.has(sid)) problems.push(`${where}: unknown settlement "${sid}"`);
+    if (typeof p['settlement'] === 'string' && !byId.has(p['settlement'] as string))
+      problems.push(`${where}: unknown settlement "${p['settlement'] as string}"`);
+    for (const u of [...ids('units'), ...ids('ships')])
+      if (!data.units.some((x) => x.id === u)) problems.push(`${where}: unknown unit "${u}"`);
+    const fs = [
+      p['faction'],
+      ...((p['successors'] as { faction: string }[] | undefined) ?? []).map((x) => x.faction),
+    ];
+    for (const f of fs)
+      if (typeof f === 'string' && !factionIds.has(f))
+        problems.push(`${where}: unknown faction "${f}"`);
+  }
   // Equal depth (brief §7.1): every playable faction has at least 2 events of its own.
   for (const f of data.factions.filter((x) => x.tier === 'playable')) {
     const n = data.stories.filter((e) => e.faction === f.id).length;
@@ -504,7 +525,9 @@ export function validateAll(): ValidationResult {
     if (baked.join() !== wanted.join())
       problems.push('data/map/regions.json is out of date: run npm run bake-regions');
     for (const r of regionsFile.regions)
-      if (r.tiles < 1) problems.push(`region ${r.settlement ?? r.name} has no land tiles`);
+      // An uninhabited polygon may be empty when a dormant settlement holds the island (Phase 7).
+      if (r.tiles < 1 && r.type !== 'uninhabited')
+        problems.push(`region ${r.settlement ?? r.name} has no land tiles`);
     const active = new Set(data.scenarios.flatMap((sc) => sc.settlements));
     // Islands count as linked by a sea lane (coastal or deep-water).
     const linked = new Set([

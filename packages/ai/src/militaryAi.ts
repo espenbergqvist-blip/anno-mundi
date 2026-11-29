@@ -203,7 +203,7 @@ export function decideMilitary(
   const aggressive = fdata.personality === 'expansionist' || fdata.personality === 'opportunist';
   const targets = sortedIds(s.settlements).filter((id) => {
     const o = s.settlements[id]!.owner;
-    if (o === faction) return false;
+    if (o === faction || s.settlements[id]!.dormant) return false;
     if (o === 'independent') return aggressive && years >= settings.warGraceYears;
     return isHostile(s, faction, o);
   });

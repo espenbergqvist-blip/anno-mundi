@@ -180,6 +180,17 @@ export function bakeRegions(input: RegionBakeInput): RegionBakeResult {
         const row = s.row + dr;
         if (row >= 0 && row < MAP_ROWS) nearSettlement[tileIndex(wrapCol(s.col + dc), row)] = 1;
       }
+  // An uninhabited polygon holding a (dormant) settlement is left to that settlement, which
+  // owns the island once it is settled (Phase 7: Aotearoa, Rapa Nui).
+  const skipSpecial = specials.map(
+    (sp) =>
+      sp.type === 'uninhabited' &&
+      input.settlements.some((st) => {
+        const lat = TOP_LAT - (st.row + 0.5) * TILE_DEG;
+        const lon = -180 + (st.col + 0.5) * TILE_DEG;
+        return insideRings(lon, lat, sp.rings);
+      }),
+  );
   if (specials.length) {
     for (let i = 0; i < MAP_TILES; i++) {
       if (!passable(i)) continue;
@@ -190,6 +201,7 @@ export function bakeRegions(input: RegionBakeInput): RegionBakeResult {
       const key = TERRAIN_KEYS[layers.terrain[i]!]!;
       for (let j = 0; j < specials.length; j++) {
         const sp = specials[j]!;
+        if (skipSpecial[j]) continue;
         if (sp.terrain && !sp.terrain.includes(key)) continue;
         if (sp.type === 'wilderness' && nearSettlement[i]) continue;
         if (!insideRings(lon, lat, sp.rings)) continue;

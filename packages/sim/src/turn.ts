@@ -55,6 +55,7 @@ import type { World } from './economy/world.ts';
 import { destroyLandless } from './factionEnd.ts';
 import { applyChooseEvent, resolveStories } from './events/story.ts';
 import { refreshTechBonus, yearlyTech } from './tech/tech.ts';
+import { resolveWorldEvents } from './events/world.ts';
 import { applyFleetCommand, fleetUpkeep, isFleetCommand, launchShip } from './military/fleets.ts';
 import type { GameEvent } from './events.ts';
 import { nextInt, rollBp, type RngState } from './rng.ts';
@@ -705,10 +706,13 @@ export function resolveTurn(world: World, stateIn: GameState, rngIn: RngState): 
   // Realm events with choices (Phase 6b).
   const stories = resolveStories(world, techState, techRng);
   events.push(...stories.events);
+  // Historical world events and the plague's course (Phase 7).
+  const worldTurn = resolveWorldEvents(world, stories.state, stories.rng);
+  events.push(...worldTurn.events);
   // Owner request (Phase 6a): realms left without a settlement are destroyed.
-  const landless = destroyLandless(world, stories.state);
+  const landless = destroyLandless(world, worldTurn.state);
   events.push(...landless.events);
-  const settled = updateIntel(world, { ...landless.state, rng: stories.rng });
+  const settled = updateIntel(world, { ...landless.state, rng: worldTurn.rng });
   const date = dateOfTurn(nextTurn, pacing, state.meta.startYear);
   events.push({
     type: 'TurnStarted',
@@ -717,5 +721,5 @@ export function resolveTurn(world: World, stateIn: GameState, rngIn: RngState): 
     season: date.season,
     winterSeverity,
   });
-  return { state: settled, events, rng: stories.rng };
+  return { state: settled, events, rng: worldTurn.rng };
 }

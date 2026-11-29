@@ -23,6 +23,7 @@ import { DEFAULT_DIPLOMACY_RULES, type DiplomacyRules } from '../diplomacy/deals
 import { DEFAULT_ATTITUDE_RULES, type AttitudeRules } from '../diplomacy/attitude.ts';
 import { DEFAULT_RELIGION_RULES, type ReligionRules } from '../religion/religion.ts';
 import { DEFAULT_TECH_RULES, type TechRules } from '../tech/tech.ts';
+import type { WorldEventDef } from '../events/world.ts';
 
 /** A trait with its trigger conditions parsed once. */
 export interface CompiledTrait extends Trait {
@@ -143,6 +144,8 @@ export interface World {
   /** Technologies by id (Phase 7). */
   technologies: Readonly<Record<string, Technology>>;
   tech: TechRules;
+  /** Historical world events (Phase 7). */
+  worldEvents: Readonly<Record<string, WorldEventDef>>;
   religion: ReligionRules;
 }
 
@@ -198,6 +201,7 @@ export interface WorldInput {
   startingFleets?: readonly StartingFleet[];
   technologies?: readonly Technology[];
   tech?: TechRules;
+  worldEvents?: readonly WorldEventDef[];
   religion?: ReligionRules;
 }
 
@@ -386,6 +390,7 @@ export function buildWorld(input: WorldInput): World {
     startingFleets: input.startingFleets ?? [],
     technologies: byId(input.technologies ?? []),
     tech: input.tech ?? DEFAULT_TECH_RULES,
+    worldEvents: byId(input.worldEvents ?? []),
     religion: input.religion ?? DEFAULT_RELIGION_RULES,
     traits: byId(
       (input.traits ?? []).map((t) => ({

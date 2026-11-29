@@ -70,6 +70,7 @@ import {
   mapMeta,
   regionIndexOf,
   regionInfo,
+  regionSettlement,
   regions,
   religionById,
   scenario,
@@ -394,7 +395,7 @@ export function App({ map, worker }: { map: MapInput; worker: Comlink.Remote<Wor
 
   // Markers follow current owners; only the scenario's settlements take part.
   const ownersKey = game ? scenario.settlements.map((id) => game.owners[id]).join() : '';
-  const besiegedKey = game ? game.besieged.join() : '';
+  const besiegedKey = game ? `${game.besieged.join()}|${game.dormant.join()}` : '';
   // Owner request (Phase 7): sieges and captures must be obvious. Owners are compared turn to turn:
   // a city that changed hands flashes in its new owner's colour, and the player is told plainly.
   const prevOwners = useRef<{ seed: number; owners: Record<string, string> } | null>(null);
@@ -439,11 +440,12 @@ export function App({ map, worker }: { map: MapInput; worker: Comlink.Remote<Wor
   useEffect(() => {
     if (!game || !mapReady) return;
     const besieged = new Set(game.besieged);
+    const dormant = new Set(game.dormant);
     viewRef.current?.setMarkers(
       scenario.settlements.flatMap((id) => {
         const s = settlementById.get(id);
         const tile = mapMeta.settlements[id];
-        if (!s || !tile) return [];
+        if (!s || !tile || dormant.has(id)) return [];
         const owner = game.owners[id] ?? s.owner1000;
         return [
           {
@@ -1381,7 +1383,16 @@ export function App({ map, worker }: { map: MapInput; worker: Comlink.Remote<Wor
       )}
       <Legend terrain={legendTerrain} openOceanColor={rgb(OPEN_OCEAN)} riverColor={RIVER} />
       <MinimapCanvas canvasRef={attachMinimap} />
-      <RegionLabel region={hoverRegion ? (regionInfo[hoverRegion] ?? null) : null} />
+      <RegionLabel
+        region={
+          hoverRegion
+            ? // An island whose settlement is still dormant reads as uninhabited (Phase 7).
+              game?.dormant.includes(regionSettlement[hoverRegion] ?? '')
+              ? { name: regionInfo[hoverRegion]?.name ?? '', type: 'uninhabited' }
+              : (regionInfo[hoverRegion] ?? null)
+            : null
+        }
+      />
       <HelpLine />
       <StatusLine message={status} />
       {banner && (

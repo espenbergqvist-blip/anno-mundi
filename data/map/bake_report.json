@@ -193,6 +193,7 @@
     "tongatapu",
     "taputapuatea",
     "pohnpei",
+    "anakena",
     "male"
   ],
   "riverEdges": 14189,
@@ -269,7 +270,7 @@
     {
       "id": "bake-is-current",
       "pass": true,
-      "detail": "356 settlements in data and bake"
+      "detail": "358 settlements in data and bake"
     },
     {
       "id": "settlements-on-land",

@@ -547,5 +547,29 @@
       "sourceIds": [],
       "note": "chinampas in the Basin of Mexico [U] early dates; model knowledge — needs verification"
     }
+  },
+  {
+    "id": "new_world_crops",
+    "name": "New World crops",
+    "era": "gunpowder",
+    "holders1000": [],
+    "origins": [],
+    "effects": [
+      {
+        "kind": "farmBp",
+        "value": 500
+      },
+      {
+        "kind": "growthBp",
+        "value": 100
+      }
+    ],
+    "description": "Maize and other crops brought from across the Atlantic, which spread through the Old World.",
+    "byEvent": true,
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "granted by Atlantic contact, then spreads; model knowledge — needs verification"
+    }
   }
 ]

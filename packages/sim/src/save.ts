@@ -148,6 +148,7 @@ export const GameStateSchema = z
             .nullable(),
           blockaded: z.boolean().optional(),
           techBonus: z.record(z.string(), z.number().int()).optional(),
+          dormant: z.boolean().optional(),
         })
         .strict(),
     ),
@@ -269,6 +270,15 @@ export const GameStateSchema = z
               expiresTurn: z.number().int(),
             })
             .strict(),
+        ),
+      })
+      .strict(),
+    history: z
+      .object({
+        flags: z.array(z.string()),
+        plague: z.record(
+          z.string(),
+          z.object({ untilTurn: z.number().int(), immuneUntilTurn: z.number().int() }).strict(),
         ),
       })
       .strict(),
@@ -527,6 +537,7 @@ export const MIGRATIONS: Readonly<
         : { ...factions[f] };
     const migrated: Json = {
       ...state,
+      history: { flags: [], plague: {} },
       factions: withTechs,
       meta: { ...meta, saveVersion: 9 },
       rules: { ...rules, difficulty: 'normal', aiIncomePct: 0, aiAggressionPct: 100 },

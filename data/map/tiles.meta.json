@@ -650,6 +650,11 @@
       "row": 192,
       "landForced": false
     },
+    "anakena": {
+      "col": 282,
+      "row": 396,
+      "landForced": false
+    },
     "ani": {
       "col": 894,
       "row": 125,
@@ -2250,6 +2255,11 @@
       "row": 207,
       "landForced": false
     },
+    "wairau": {
+      "col": 1416,
+      "row": 454,
+      "landForced": false
+    },
     "wargla": {
       "col": 741,
       "row": 160,
@@ -2409,5 +2419,5 @@
     }
   ],
   "bakedOn": "2026-11-29",
-  "sha": "df03e117996d98e3"
+  "sha": "ecf3b0d311206079"
 }

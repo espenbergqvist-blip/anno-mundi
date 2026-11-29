@@ -17,6 +17,7 @@ export type { Attributes, CharacterState, Court } from './characters/state.ts';
 /** Bump when the GameState shape changes; add a migration in save.ts. */
 import type { StoryState } from './events/story.ts';
 import type { FleetState } from './military/fleets.ts';
+import type { HistoryState } from './events/world.ts';
 
 export const DIFFICULTIES = ['easy', 'normal', 'hard', 'very_hard'] as const;
 export type Difficulty = (typeof DIFFICULTIES)[number];
@@ -91,4 +92,6 @@ export interface GameState {
   story: StoryState;
   /** Fleets at sea or in harbour (Phase 6b). */
   fleets: Record<string, FleetState>;
+  /** World events: flags and the plague (Phase 7). */
+  history: HistoryState;
 }

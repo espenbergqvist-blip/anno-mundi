@@ -420,8 +420,8 @@
     "why": "An AI offer to a player stays open for 2 turns."
   },
   "diplomacy.attitudeModifiers": {
-    "value": [20, 10, 4, 20, 10, 25, 15, 10, 5, 10, 30, 40, 15, 10, 5, 10],
-    "why": "Attitude modifiers in order: shared religion, shared culture, border friction per neighbouring pair, its cap, a much stronger other, alliance, overlordship, peace, trade rights, per marriage, marriage cap, at war, recent war, recent-war years, reputation divisor, standing divisor (brief §5.10)."
+    "value": [20, 10, 4, 20, 10, 25, 15, 10, 5, 10, 30, 40, 15, 10, 5, 10, 15, 15],
+    "why": "Attitude modifiers in order: shared religion, shared culture, border friction per neighbouring pair, its cap, a much stronger other, alliance, overlordship, peace, trade rights, per marriage, marriage cap, at war, recent war, recent-war years, reputation divisor, standing divisor (brief §5.10). Phase 7 adds two: the Schism of 1054 between Latin and Orthodox realms (−15), and the goodwill of Indian Ocean realms toward a treasure-fleet power (+15)."
   },
   "religion.worshipPerLevelBp": {
     "value": 40,

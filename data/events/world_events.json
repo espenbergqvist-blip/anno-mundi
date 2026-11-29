@@ -1,0 +1,434 @@
+[
+  {
+    "id": "seljuk_migration",
+    "kind": "spawn",
+    "title": "The Seljuk migration",
+    "text": "Oghuz Turks under the house of Seljuk cross the Amu Darya with their herds and horsemen, seeking pasture and power in Khurasan.",
+    "yearFrom": 1030,
+    "yearTo": 1070,
+    "chancePerYearBp": 2500,
+    "params": {
+      "faction": "seljuks",
+      "candidates": ["merv", "nishapur", "herat", "balkh"],
+      "weakAt": 12,
+      "orAtWar": true,
+      "treasury": 4000,
+      "units": [
+        "pt_turkmen_horse_archers",
+        "pt_turkmen_horse_archers",
+        "pt_turkmen_horse_archers",
+        "pt_turkmen_horse_archers",
+        "pt_turkmen_horse_archers",
+        "pt_turkmen_horse_archers",
+        "pt_ghulam_cavalry",
+        "pt_ghulam_cavalry",
+        "pt_town_spearmen",
+        "pt_town_spearmen"
+      ]
+    },
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "brief §5.12: from the 1030s if Ghaznavid and Buyid lands are weak; Dandanaqan 1040; conditional force, never a script; model knowledge — needs verification"
+    }
+  },
+  {
+    "id": "almoravid_movement",
+    "kind": "spawn",
+    "title": "The Almoravid movement",
+    "text": "A reformist movement among the Sanhaja of the western Sahara gathers warriors sworn to a strict reading of the law.",
+    "yearFrom": 1040,
+    "yearTo": 1080,
+    "chancePerYearBp": 2000,
+    "params": {
+      "faction": "almoravids",
+      "candidates": ["awdaghust", "sijilmasa", "tamesna"],
+      "weakAt": 8,
+      "orAtWar": true,
+      "treasury": 3000,
+      "units": [
+        "aa_camel_riders",
+        "aa_camel_riders",
+        "aa_camel_riders",
+        "aa_camel_riders",
+        "aa_berber_light_cavalry",
+        "aa_berber_light_cavalry",
+        "aa_berber_light_cavalry",
+        "aa_berber_light_cavalry",
+        "aa_frontier_volunteers",
+        "aa_frontier_volunteers",
+        "aa_frontier_volunteers"
+      ]
+    },
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "brief §5.12: from the 1040s; conditional force, never a script; model knowledge — needs verification"
+    }
+  },
+  {
+    "id": "norman_adventurers",
+    "kind": "spawn",
+    "title": "Norman adventurers in the south",
+    "text": "Norman knights who came south as pilgrims and mercenaries carve out lordships of their own in southern Italy.",
+    "yearFrom": 1030,
+    "yearTo": 1080,
+    "chancePerYearBp": 1500,
+    "params": {
+      "faction": "hauteville",
+      "candidates": ["salerno", "bari", "naples"],
+      "weakAt": 3,
+      "orAtWar": true,
+      "treasury": 2500,
+      "units": [
+        "lw_household_cavalry",
+        "lw_household_cavalry",
+        "lw_household_cavalry",
+        "lw_mounted_sergeants",
+        "lw_mounted_sergeants",
+        "lw_mounted_sergeants",
+        "lw_foot_sergeants",
+        "lw_foot_sergeants"
+      ]
+    },
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "brief §5.12 Norman expansion; the Norman England claim is left to play [U]; conditional force, never a script; model knowledge — needs verification"
+    }
+  },
+  {
+    "id": "schism_1054",
+    "kind": "schism",
+    "title": "The Schism of 1054",
+    "text": "Legates of Rome and the Patriarch of Constantinople excommunicate one another. Latin and Orthodox Christians grow more distrustful of each other.",
+    "yearFrom": 1054,
+    "yearTo": 1054,
+    "chancePerYearBp": 10000,
+    "params": {},
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "brief §5.12; conditional force, never a script; model knowledge — needs verification"
+    }
+  },
+  {
+    "id": "rise_of_mongols",
+    "kind": "spawn",
+    "title": "The rise of the Mongols",
+    "text": "On the steppe of the Onon and Orkhon, a leader unites the Mongol and Turkic peoples under one banner and turns them outward.",
+    "yearFrom": 1206,
+    "yearTo": 1240,
+    "chancePerYearBp": 5000,
+    "params": {
+      "faction": "mongols",
+      "candidates": ["otuken", "kemijkath", "ashihe"],
+      "weakAt": 99,
+      "treasury": 8000,
+      "units": [
+        "st_horse_archers",
+        "st_horse_archers",
+        "st_horse_archers",
+        "st_horse_archers",
+        "st_horse_archers",
+        "st_horse_archers",
+        "st_horse_archers",
+        "st_horse_archers",
+        "st_heavy_horse_archers",
+        "st_heavy_horse_archers",
+        "st_heavy_horse_archers",
+        "st_heavy_horse_archers",
+        "st_mounted_lancers",
+        "st_mounted_lancers",
+        "st_mounted_lancers",
+        "st_mounted_lancers",
+        "st_armoured_retinue",
+        "st_armoured_retinue"
+      ]
+    },
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "brief §5.12: from 1206; conditional force, never a script; model knowledge — needs verification"
+    }
+  },
+  {
+    "id": "mongol_successors",
+    "kind": "mongolSplit",
+    "title": "The empire divides",
+    "text": "After the great khan's death, his heirs cannot hold the empire together. It divides into khanates ruled by different branches of the family.",
+    "yearFrom": 1227,
+    "yearTo": 1400,
+    "chancePerYearBp": 10000,
+    "params": {
+      "faction": "mongols",
+      "minSettlements": 8,
+      "heirInfluenceBelow": 7,
+      "successors": [
+        {
+          "faction": "yuan",
+          "minLon": 100
+        },
+        {
+          "faction": "chagatai",
+          "minLon": 60,
+          "maxLon": 100
+        },
+        {
+          "faction": "golden_horde",
+          "maxLon": 60,
+          "minLat": 44
+        },
+        {
+          "faction": "ilkhanate",
+          "maxLon": 60,
+          "maxLat": 44
+        }
+      ]
+    },
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "brief §5.12: splits after the leader dies if heirs are weak; conditional force, never a script; model knowledge — needs verification"
+    }
+  },
+  {
+    "id": "rise_of_mali",
+    "kind": "spawn",
+    "title": "The rise of Mali",
+    "text": "A Mande kingdom on the Upper Niger grows strong as the old powers of the Sahel weaken.",
+    "yearFrom": 1230,
+    "yearTo": 1300,
+    "chancePerYearBp": 2000,
+    "params": {
+      "faction": "mali",
+      "candidates": ["jenne", "koumbisaleh", "takrur"],
+      "weakAt": 2,
+      "orAtWar": true,
+      "blockedBy": [
+        {
+          "faction": "ghana",
+          "minHeld": 2
+        }
+      ],
+      "treasury": 4000,
+      "units": [
+        "sh_mounted_spearmen",
+        "sh_mounted_spearmen",
+        "sh_mounted_spearmen",
+        "sh_bowmen",
+        "sh_bowmen",
+        "sh_bowmen",
+        "sh_bowmen",
+        "sh_royal_archers",
+        "sh_royal_archers",
+        "sh_noble_lancers",
+        "sh_noble_lancers"
+      ]
+    },
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "brief §5.12: from about 1230 if Ghana or its successors are weak; conditional force, never a script; model knowledge — needs verification"
+    }
+  },
+  {
+    "id": "little_ice_age",
+    "kind": "littleIceAge",
+    "title": "The Little Ice Age begins",
+    "text": "Winters grow longer and harder across the north: rivers freeze, harvests fail more often, and snow lies late into spring.",
+    "yearFrom": 1290,
+    "yearTo": 1320,
+    "chancePerYearBp": 1500,
+    "params": {
+      "winterSeverityBp": [1200, 4300, 2800, 1700]
+    },
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "brief §5.12: about 1300; harsher northern winters; conditional force, never a script; model knowledge — needs verification"
+    }
+  },
+  {
+    "id": "turkic_frontier",
+    "kind": "spawn",
+    "title": "A frontier principality",
+    "text": "On the Anatolian frontier, a Turkic warrior chief gathers followers and begins to take towns from a weakened neighbour.",
+    "yearFrom": 1290,
+    "yearTo": 1340,
+    "chancePerYearBp": 2000,
+    "params": {
+      "faction": "ottomans",
+      "candidates": ["nicaea", "antioch", "trebizond"],
+      "weakAt": 8,
+      "orAtWar": true,
+      "treasury": 2500,
+      "units": [
+        "pt_turkmen_horse_archers",
+        "pt_turkmen_horse_archers",
+        "pt_turkmen_horse_archers",
+        "pt_turkmen_horse_archers",
+        "pt_daylami_infantry",
+        "pt_daylami_infantry",
+        "pt_daylami_infantry",
+        "pt_town_spearmen",
+        "pt_town_spearmen",
+        "pt_town_spearmen"
+      ]
+    },
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "brief §5.12: from about 1300 if Byzantine control is weak; conditional force, never a script; model knowledge — needs verification"
+    }
+  },
+  {
+    "id": "black_death",
+    "kind": "blackDeath",
+    "title": "The Great Mortality",
+    "text": "A deadly pestilence spreads from the Black Sea along the trade routes. Cities lose a large share of their people within months. Survivors face empty fields and silent markets for years.",
+    "yearFrom": 1346,
+    "yearTo": 1350,
+    "chancePerYearBp": 10000,
+    "params": {
+      "origins": ["trebizond", "constantinople", "bolghar", "samarkand"],
+      "years": 3,
+      "yearlyLossPct": 12,
+      "spreadBp": 3000
+    },
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "brief §5.12: from 1346, spreading along trade routes and armies; presented soberly; conditional force, never a script; model knowledge — needs verification"
+    }
+  },
+  {
+    "id": "timurid_surge",
+    "kind": "spawn",
+    "title": "Timur's conquests",
+    "text": "A Turkic commander from Transoxiana gathers an army and sets out to rebuild the empire of the khans.",
+    "yearFrom": 1360,
+    "yearTo": 1400,
+    "chancePerYearBp": 2500,
+    "params": {
+      "faction": "timurids",
+      "candidates": ["samarkand", "bukhara", "balkh"],
+      "weakAt": 10,
+      "orAtWar": true,
+      "treasury": 6000,
+      "units": [
+        "pt_ghulam_cavalry",
+        "pt_ghulam_cavalry",
+        "pt_ghulam_cavalry",
+        "pt_ghulam_cavalry",
+        "pt_turkmen_horse_archers",
+        "pt_turkmen_horse_archers",
+        "pt_turkmen_horse_archers",
+        "pt_turkmen_horse_archers",
+        "pt_turkmen_horse_archers",
+        "pt_khurasani_archers",
+        "pt_khurasani_archers",
+        "pt_khurasani_archers"
+      ]
+    },
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "brief §5.12: a conditional horde spawn about 1370; conditional force, never a script; model knowledge — needs verification"
+    }
+  },
+  {
+    "id": "treasure_fleets",
+    "kind": "treasureFleets",
+    "title": "The treasure fleets",
+    "text": "A great Chinese power sends fleets of huge ships across the Indian Ocean, carrying envoys, gifts and soldiers to distant courts.",
+    "yearFrom": 1405,
+    "yearTo": 1433,
+    "chancePerYearBp": 3000,
+    "params": {
+      "ports": ["quanzhou", "guangzhou", "mingzhou", "fuzhou"],
+      "minSettlements": 10,
+      "ships": [
+        "ea_war_junk",
+        "ea_war_junk",
+        "ea_war_junk",
+        "ea_war_junk",
+        "ea_transport_junk",
+        "ea_transport_junk"
+      ]
+    },
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "brief §5.12: Zheng He-style voyages 1405–1433 under Ming-style conditions; conditional force, never a script; model knowledge — needs verification"
+    }
+  },
+  {
+    "id": "atlantic_contact",
+    "kind": "atlanticContact",
+    "title": "Across the Atlantic",
+    "text": "Ships with ocean-going skill cross the Atlantic and return. New crops travel east. Diseases unknown in the Americas travel west, and the epidemics that follow devastate the peoples there.",
+    "yearFrom": 1450,
+    "yearTo": 1500,
+    "chancePerYearBp": 1000,
+    "params": {
+      "ports": [
+        "santiago",
+        "seville",
+        "tamesna",
+        "dublin",
+        "limerick",
+        "thingvellir",
+        "brattahlid",
+        "london",
+        "rouen"
+      ],
+      "americasLossPct": 35
+    },
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "brief §5.12: only after Ocean Navigation plus an Atlantic port; never a scripted 1492; presented soberly; conditional force, never a script; model knowledge — needs verification"
+    }
+  },
+  {
+    "id": "settle_rapa_nui",
+    "kind": "polynesian",
+    "title": "Voyagers reach Rapa Nui",
+    "text": "Polynesian voyagers following stars, swells and birds find a remote island far to the east and settle at Anakena.",
+    "yearFrom": 1150,
+    "yearTo": 1200,
+    "chancePerYearBp": 2000,
+    "params": {
+      "settlement": "anakena",
+      "polity": "Rapa Nui settlers",
+      "population": 300,
+      "units": ["ao_warriors"]
+    },
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "brief §5.12: Rapa Nui settled about 1150–1200 [U] dates debated; conditional force, never a script; model knowledge — needs verification"
+    }
+  },
+  {
+    "id": "settle_aotearoa",
+    "kind": "polynesian",
+    "title": "Voyagers reach Aotearoa",
+    "text": "Polynesian voyagers find great islands to the southwest and found a settlement at the Wairau Bar.",
+    "yearFrom": 1250,
+    "yearTo": 1300,
+    "chancePerYearBp": 2000,
+    "params": {
+      "settlement": "wairau",
+      "polity": "Polynesian settlers of Aotearoa",
+      "population": 400,
+      "units": ["ao_warriors"]
+    },
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "brief §5.12: Aotearoa settled about 1250–1300 [U] dates debated; conditional force, never a script; model knowledge — needs verification"
+    }
+  }
+]

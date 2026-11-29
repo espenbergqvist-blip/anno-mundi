@@ -70,6 +70,8 @@ export const SettlementSchema = z
     heartlandOf: z.array(IdSchema),
     greatCity: z.boolean(),
     foundedYear: z.number().int().nullable(),
+    /** Uninhabited at the start; settled later by an event (Phase 7: Aotearoa, Rapa Nui). */
+    dormant: z.boolean().optional(),
     provenance: ProvenanceSchema,
     fieldProvenance: z
       .object({
@@ -109,7 +111,8 @@ export const FactionSchema = z
     id: IdSchema,
     name: z.string().min(1),
     endonyms: z.array(LocalNameSchema),
-    tier: z.enum(['playable', 'ai_major', 'religious_authority']),
+    /** `emergent`: a historical power with no land in 1000 that may arise during play (Phase 7). */
+    tier: z.enum(['playable', 'ai_major', 'religious_authority', 'emergent']),
     culture: IdSchema,
     religion: IdSchema,
     religionSubtype: IdSchema.nullable(),
@@ -712,11 +715,13 @@ export const TechnologySchema = z
       z.object({ kind: z.enum([...EFFECT_KINDS, 'deepWater']), value: z.number().int() }).strict(),
     ),
     description: z.string().min(20),
+    /** Granted by a world event (e.g. new crops after Atlantic contact), then spreads. */
+    byEvent: z.boolean().optional(),
     provenance: ProvenanceSchema,
   })
   .strict()
-  .refine((t) => t.holders1000.length > 0 || t.origins.length > 0, {
-    message: 'a technology needs holders in 1000 or an origin',
+  .refine((t) => t.holders1000.length > 0 || t.origins.length > 0 || t.byEvent === true, {
+    message: 'a technology needs holders in 1000, an origin, or an event that grants it',
   });
 export type Technology = z.infer<typeof TechnologySchema>;
 export const TechnologyFileSchema = z.array(TechnologySchema);
@@ -732,3 +737,28 @@ export const StartingFleetSchema = z
   .strict();
 export type StartingFleet = z.infer<typeof StartingFleetSchema>;
 export const StartingFleetFileSchema = z.array(StartingFleetSchema);
+
+/** Historical world events (Phase 7; brief §5.12). Kind-specific `params`; see events/world.ts. */
+export const WorldEventSchema = z
+  .object({
+    id: IdSchema,
+    kind: z.enum([
+      'spawn',
+      'schism',
+      'littleIceAge',
+      'blackDeath',
+      'treasureFleets',
+      'atlanticContact',
+      'polynesian',
+      'mongolSplit',
+    ]),
+    title: z.string().min(3),
+    text: z.string().min(40),
+    yearFrom: z.number().int(),
+    yearTo: z.number().int(),
+    chancePerYearBp: z.number().int().min(1).max(10000),
+    params: z.record(z.string(), z.unknown()),
+    provenance: ProvenanceSchema,
+  })
+  .strict();
+export const WorldEventFileSchema = z.array(WorldEventSchema);

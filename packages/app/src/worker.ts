@@ -107,6 +107,8 @@ export interface WorkerGameView {
   independentNames: Record<string, string | null>;
   /** Settlements under siege that the player can see (owner request, Phase 7: shown on the map). */
   besieged: string[];
+  /** Not yet settled (Phase 7): hidden on the map. */
+  dormant: string[];
 }
 
 let world = buildGameWorld();
@@ -195,6 +197,7 @@ function view(): WorkerGameView {
     owners,
     independentNames,
     besieged,
+    dormant: sortedIds(s.settlements).filter((id) => s.settlements[id]!.dormant),
   };
 }
 

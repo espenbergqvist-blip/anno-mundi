@@ -108,6 +108,7 @@ export function loadWorld(scenarioId = 'regional_slice'): { world: World; data: 
     stories: data.stories,
     startingFleets: data.startingFleets,
     technologies: data.technologies,
+    worldEvents: data.worldEvents as never,
     tech: techRulesFrom(data.balance),
     retinue: data.retinue,
   });
