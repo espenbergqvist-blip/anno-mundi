@@ -31,7 +31,7 @@ export function loadWorld(scenarioId = 'regional_slice'): { world: World; data: 
   const scenario = data.scenarios.find((s) => s.id === scenarioId);
   if (!scenario) throw new Error(`no scenario ${scenarioId}`);
   const regions = JSON.parse(readFileSync(join(DATA, 'map', 'regions.json'), 'utf8')) as {
-    regions: { region: number; settlement: string }[];
+    regions: { region: number; type: string; settlement: string | null }[];
     adjacency: [string, string][];
     seaLanes: [string, string, number][];
   };
@@ -43,7 +43,11 @@ export function loadWorld(scenarioId = 'regional_slice'): { world: World; data: 
       tiers[i] = snowTier(layers.climate[i]!, meta.terrain[layers.terrain[i]!] ?? '', row);
     }
   const regionSettlement: (string | null)[] = [null];
-  for (const r of regions.regions) regionSettlement[r.region] = r.settlement;
+  const regionType: string[] = ['none'];
+  for (const r of regions.regions) {
+    regionSettlement[r.region] = r.settlement;
+    regionType[r.region] = r.type;
+  }
   const map: WorldMap = {
     cols: MAP_COLS,
     rows: MAP_ROWS,
@@ -54,6 +58,7 @@ export function loadWorld(scenarioId = 'regional_slice'): { world: World; data: 
     rowWidthPct: meta.rowWidthPct,
     snowTier: tiers,
     regionSettlement,
+    regionType,
     riverEastFlag: FLAG.riverEast,
     riverSouthFlag: FLAG.riverSouth,
   };

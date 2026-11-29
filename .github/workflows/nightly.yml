@@ -19,6 +19,14 @@ jobs:
       fail-fast: false
       matrix:
         seed: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20]
+        scenario: [regional_slice]
+        include:
+          # Phase 6a: the whole world (fewer seeds; each turn does more work).
+          - { seed: 1, scenario: world_1000 }
+          - { seed: 2, scenario: world_1000 }
+          - { seed: 3, scenario: world_1000 }
+          - { seed: 4, scenario: world_1000 }
+          - { seed: 5, scenario: world_1000 }
     steps:
       - uses: actions/checkout@v7
       - uses: actions/setup-node@v7
@@ -26,11 +34,11 @@ jobs:
           node-version-file: .nvmrc
           cache: npm
       - run: npm ci
-      - name: Long run for seed ${{ matrix.seed }}
-        run: npm run longrun -- --seeds 1 --seed-start ${{ matrix.seed }} --turns 200
+      - name: Long run for ${{ matrix.scenario }} seed ${{ matrix.seed }}
+        run: npm run longrun -- --scenario ${{ matrix.scenario }} --seeds 1 --seed-start ${{ matrix.seed }} --turns 200
       - uses: actions/upload-artifact@v7
         if: always()
         with:
-          name: longrun-seed-${{ matrix.seed }}
+          name: longrun-${{ matrix.scenario }}-seed-${{ matrix.seed }}
           path: longrun-report
           retention-days: 30

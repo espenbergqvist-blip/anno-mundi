@@ -356,5 +356,2779 @@
         "note": "game scale: tier follows gamePopulation (balance.json settlement.cityTierMinPop)"
       }
     }
+  },
+  {
+    "id": "tilantongo",
+    "name": "Tilantongo",
+    "localNames": [
+      {
+        "lang": "mix",
+        "name": "Ñuu Tnoo",
+        "script": "Latn"
+      }
+    ],
+    "modernName": "Santiago Tilantongo, Oaxaca, Mexico",
+    "lat": 17.25,
+    "lon": -97.3,
+    "regionName": "Mixteca Alta",
+    "type": "city",
+    "tier": 2,
+    "gamePopulation": 2500,
+    "historicalPopulationEstimate": null,
+    "owner1000": "tilantongo",
+    "localPolityName": null,
+    "culture": "mesoamerica",
+    "religionShares": {
+      "mesoamerican_religion": 10000
+    },
+    "startingBuildings": [
+      ["core_government", 2],
+      ["walls", 1],
+      ["farms", 1],
+      ["worship_mesoamerican", 1]
+    ],
+    "resources": ["cotton"],
+    "isPort": false,
+    "onRiver": false,
+    "wallLevel": 1,
+    "isCapital": true,
+    "heartlandOf": ["tilantongo"],
+    "greatCity": false,
+    "foundedYear": null,
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "model knowledge — needs verification. Mixtec kingdom recorded in the codices; Lord Eight Deer Jaguar Claw born here 1063"
+    },
+    "fieldProvenance": {
+      "gamePopulation": {
+        "status": "invented",
+        "sourceIds": [],
+        "note": "game scale"
+      },
+      "owner1000": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification"
+      },
+      "foundedYear": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification; ancient or unknown foundation, null used"
+      },
+      "religionShares": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification; [U] proportions are illustrative"
+      },
+      "localNames": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification"
+      },
+      "tier": {
+        "status": "invented",
+        "sourceIds": [],
+        "note": "game scale: tier follows gamePopulation (balance.json settlement.cityTierMinPop)"
+      }
+    }
+  },
+  {
+    "id": "zaachila",
+    "name": "Zaachila",
+    "localNames": [
+      {
+        "lang": "zap",
+        "name": "Zaachila",
+        "script": "Latn"
+      }
+    ],
+    "modernName": "Zaachila, Oaxaca, Mexico",
+    "lat": 16.95,
+    "lon": -96.75,
+    "regionName": "Valley of Oaxaca",
+    "type": "city",
+    "tier": 2,
+    "gamePopulation": 2500,
+    "historicalPopulationEstimate": null,
+    "owner1000": "independent",
+    "localPolityName": "Zapotec lordships of the valley",
+    "culture": "mesoamerica",
+    "religionShares": {
+      "mesoamerican_religion": 10000
+    },
+    "startingBuildings": [
+      ["core_government", 2],
+      ["walls", 1],
+      ["farms", 1],
+      ["worship_mesoamerican", 1]
+    ],
+    "resources": ["dyes"],
+    "isPort": false,
+    "onRiver": false,
+    "wallLevel": 1,
+    "isCapital": false,
+    "heartlandOf": [],
+    "greatCity": false,
+    "foundedYear": null,
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "model knowledge — needs verification. [U] Monte Albán had declined; the Zapotec valley was divided among lordships"
+    },
+    "fieldProvenance": {
+      "gamePopulation": {
+        "status": "invented",
+        "sourceIds": [],
+        "note": "game scale"
+      },
+      "owner1000": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification; [U] control in 1000 uncertain"
+      },
+      "foundedYear": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification; ancient or unknown foundation, null used"
+      },
+      "religionShares": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification; [U] proportions are illustrative"
+      },
+      "localNames": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification"
+      },
+      "tier": {
+        "status": "invented",
+        "sourceIds": [],
+        "note": "game scale: tier follows gamePopulation (balance.json settlement.cityTierMinPop)"
+      }
+    }
+  },
+  {
+    "id": "huapalcalco",
+    "name": "Huapalcalco",
+    "localNames": [
+      {
+        "lang": "nah",
+        "name": "Huapalcalco",
+        "script": "Latn"
+      }
+    ],
+    "modernName": "near Tulancingo, Hidalgo, Mexico",
+    "lat": 20.1,
+    "lon": -98.35,
+    "regionName": "Tulancingo",
+    "type": "city",
+    "tier": 2,
+    "gamePopulation": 2000,
+    "historicalPopulationEstimate": null,
+    "owner1000": "toltec",
+    "localPolityName": null,
+    "culture": "mesoamerica",
+    "religionShares": {
+      "mesoamerican_religion": 10000
+    },
+    "startingBuildings": [
+      ["core_government", 2],
+      ["walls", 1],
+      ["farms", 1],
+      ["worship_mesoamerican", 1]
+    ],
+    "resources": ["obsidian"],
+    "isPort": false,
+    "onRiver": false,
+    "wallLevel": 1,
+    "isCapital": false,
+    "heartlandOf": ["toltec"],
+    "greatCity": false,
+    "foundedYear": null,
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "model knowledge — needs verification. [U] centre linked in tradition to the Toltecs before Tollan; obsidian sources of the Hidalgo highlands"
+    },
+    "fieldProvenance": {
+      "gamePopulation": {
+        "status": "invented",
+        "sourceIds": [],
+        "note": "game scale"
+      },
+      "owner1000": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification; [U] control in 1000 uncertain"
+      },
+      "foundedYear": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification; ancient or unknown foundation, null used"
+      },
+      "religionShares": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification; [U] proportions are illustrative"
+      },
+      "localNames": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification"
+      },
+      "tier": {
+        "status": "invented",
+        "sourceIds": [],
+        "note": "game scale: tier follows gamePopulation (balance.json settlement.cityTierMinPop)"
+      }
+    }
+  },
+  {
+    "id": "isla_cerritos",
+    "name": "Isla Cerritos",
+    "localNames": [
+      {
+        "lang": "yua",
+        "name": "Isla Cerritos",
+        "script": "Latn"
+      }
+    ],
+    "modernName": "Isla Cerritos, Yucatán, Mexico",
+    "lat": 21.57,
+    "lon": -88.3,
+    "regionName": "Northern Yucatán coast",
+    "type": "city",
+    "tier": 1,
+    "gamePopulation": 400,
+    "historicalPopulationEstimate": null,
+    "owner1000": "chichen",
+    "localPolityName": null,
+    "culture": "mesoamerica",
+    "religionShares": {
+      "mesoamerican_religion": 10000
+    },
+    "startingBuildings": [
+      ["core_government", 1],
+      ["farms", 1],
+      ["ports", 1]
+    ],
+    "resources": ["salt"],
+    "isPort": true,
+    "onRiver": false,
+    "wallLevel": 0,
+    "isCapital": false,
+    "heartlandOf": ["chichen"],
+    "greatCity": false,
+    "foundedYear": null,
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "model knowledge — needs verification. port of Chichen Itza for salt and the coastal canoe trade; its Maya name is unknown"
+    },
+    "fieldProvenance": {
+      "gamePopulation": {
+        "status": "invented",
+        "sourceIds": [],
+        "note": "game scale"
+      },
+      "owner1000": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification"
+      },
+      "foundedYear": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification; ancient or unknown foundation, null used"
+      },
+      "religionShares": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification; [U] proportions are illustrative"
+      },
+      "localNames": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification; [U] period form uncertain"
+      },
+      "tier": {
+        "status": "invented",
+        "sourceIds": [],
+        "note": "game scale: tier follows gamePopulation (balance.json settlement.cityTierMinPop)"
+      }
+    }
+  },
+  {
+    "id": "uxmal",
+    "name": "Uxmal",
+    "localNames": [
+      {
+        "lang": "yua",
+        "name": "Óoxmáal",
+        "script": "Latn"
+      }
+    ],
+    "modernName": "Uxmal, Yucatán, Mexico",
+    "lat": 20.36,
+    "lon": -89.77,
+    "regionName": "Puuc",
+    "type": "city",
+    "tier": 2,
+    "gamePopulation": 2500,
+    "historicalPopulationEstimate": null,
+    "owner1000": "independent",
+    "localPolityName": "Puuc lords of Uxmal",
+    "culture": "mesoamerica",
+    "religionShares": {
+      "mesoamerican_religion": 10000
+    },
+    "startingBuildings": [
+      ["core_government", 2],
+      ["walls", 1],
+      ["farms", 1],
+      ["worship_mesoamerican", 1]
+    ],
+    "resources": ["grain"],
+    "isPort": false,
+    "onRiver": false,
+    "wallLevel": 1,
+    "isCapital": false,
+    "heartlandOf": [],
+    "greatCity": false,
+    "foundedYear": null,
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "model knowledge — needs verification. [U] the Puuc cities were declining c. 1000"
+    },
+    "fieldProvenance": {
+      "gamePopulation": {
+        "status": "invented",
+        "sourceIds": [],
+        "note": "game scale"
+      },
+      "owner1000": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification; [U] control in 1000 uncertain"
+      },
+      "foundedYear": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification; ancient or unknown foundation, null used"
+      },
+      "religionShares": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification; [U] proportions are illustrative"
+      },
+      "localNames": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification"
+      },
+      "tier": {
+        "status": "invented",
+        "sourceIds": [],
+        "note": "game scale: tier follows gamePopulation (balance.json settlement.cityTierMinPop)"
+      }
+    }
+  },
+  {
+    "id": "lamanai",
+    "name": "Lamanai",
+    "localNames": [
+      {
+        "lang": "yua",
+        "name": "Lamanaʼin",
+        "script": "Latn"
+      }
+    ],
+    "modernName": "Lamanai, Orange Walk, Belize",
+    "lat": 17.75,
+    "lon": -88.65,
+    "regionName": "New River",
+    "type": "city",
+    "tier": 2,
+    "gamePopulation": 1500,
+    "historicalPopulationEstimate": null,
+    "owner1000": "independent",
+    "localPolityName": "Maya town of Lamanai",
+    "culture": "mesoamerica",
+    "religionShares": {
+      "mesoamerican_religion": 10000
+    },
+    "startingBuildings": [
+      ["core_government", 2],
+      ["walls", 1],
+      ["farms", 1],
+      ["worship_mesoamerican", 1]
+    ],
+    "resources": ["cacao"],
+    "isPort": false,
+    "onRiver": true,
+    "wallLevel": 1,
+    "isCapital": false,
+    "heartlandOf": [],
+    "greatCity": false,
+    "foundedYear": null,
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "model knowledge — needs verification. Maya city occupied without break from before 1000 BCE to Spanish times"
+    },
+    "fieldProvenance": {
+      "gamePopulation": {
+        "status": "invented",
+        "sourceIds": [],
+        "note": "game scale"
+      },
+      "owner1000": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification"
+      },
+      "foundedYear": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification; ancient or unknown foundation, null used"
+      },
+      "religionShares": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification; [U] proportions are illustrative"
+      },
+      "localNames": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification"
+      },
+      "tier": {
+        "status": "invented",
+        "sourceIds": [],
+        "note": "game scale: tier follows gamePopulation (balance.json settlement.cityTierMinPop)"
+      }
+    }
+  },
+  {
+    "id": "omo",
+    "name": "Omo",
+    "localNames": [
+      {
+        "lang": "aym",
+        "name": "Omo",
+        "script": "Latn"
+      }
+    ],
+    "modernName": "Moquegua, Peru",
+    "lat": -17.2,
+    "lon": -70.93,
+    "regionName": "Moquegua",
+    "type": "city",
+    "tier": 2,
+    "gamePopulation": 1500,
+    "historicalPopulationEstimate": null,
+    "owner1000": "tiwanaku",
+    "localPolityName": null,
+    "culture": "andes",
+    "religionShares": {
+      "andean_religion": 10000
+    },
+    "startingBuildings": [
+      ["core_government", 2],
+      ["walls", 1],
+      ["farms", 1],
+      ["worship_andean", 1]
+    ],
+    "resources": ["grain"],
+    "isPort": false,
+    "onRiver": true,
+    "wallLevel": 1,
+    "isCapital": false,
+    "heartlandOf": ["tiwanaku"],
+    "greatCity": false,
+    "foundedYear": null,
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "model knowledge — needs verification. Tiwanaku colony in the Moquegua valley; its own name is unknown"
+    },
+    "fieldProvenance": {
+      "gamePopulation": {
+        "status": "invented",
+        "sourceIds": [],
+        "note": "game scale"
+      },
+      "owner1000": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification"
+      },
+      "foundedYear": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification; ancient or unknown foundation, null used"
+      },
+      "religionShares": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification; [U] proportions are illustrative"
+      },
+      "localNames": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification; [U] period form uncertain"
+      },
+      "tier": {
+        "status": "invented",
+        "sourceIds": [],
+        "note": "game scale: tier follows gamePopulation (balance.json settlement.cityTierMinPop)"
+      }
+    }
+  },
+  {
+    "id": "batangrande",
+    "name": "Batán Grande",
+    "localNames": [
+      {
+        "lang": "omc",
+        "name": "Sicán",
+        "script": "Latn"
+      }
+    ],
+    "modernName": "Batán Grande, Lambayeque, Peru",
+    "lat": -6.47,
+    "lon": -79.75,
+    "regionName": "Lambayeque",
+    "type": "city",
+    "tier": 3,
+    "gamePopulation": 6000,
+    "historicalPopulationEstimate": null,
+    "owner1000": "sican",
+    "localPolityName": null,
+    "culture": "andes",
+    "religionShares": {
+      "andean_religion": 10000
+    },
+    "startingBuildings": [
+      ["core_government", 3],
+      ["walls", 2],
+      ["farms", 2],
+      ["worship_andean", 1],
+      ["markets", 1]
+    ],
+    "resources": ["gold", "copper"],
+    "isPort": false,
+    "onRiver": true,
+    "wallLevel": 2,
+    "isCapital": true,
+    "heartlandOf": ["sican"],
+    "greatCity": false,
+    "foundedYear": null,
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "model knowledge — needs verification. Middle Sicán ceremonial capital with great adobe platform mounds; famed metalwork"
+    },
+    "fieldProvenance": {
+      "gamePopulation": {
+        "status": "invented",
+        "sourceIds": [],
+        "note": "game scale"
+      },
+      "owner1000": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification"
+      },
+      "foundedYear": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification; ancient or unknown foundation, null used"
+      },
+      "religionShares": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification; [U] proportions are illustrative"
+      },
+      "localNames": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification; [U] period form uncertain"
+      },
+      "tier": {
+        "status": "invented",
+        "sourceIds": [],
+        "note": "game scale: tier follows gamePopulation (balance.json settlement.cityTierMinPop)"
+      }
+    }
+  },
+  {
+    "id": "chanchan",
+    "name": "Chan Chan",
+    "localNames": [
+      {
+        "lang": "omc",
+        "name": "Chan Chan",
+        "script": "Latn"
+      }
+    ],
+    "modernName": "Trujillo, Peru",
+    "lat": -8.1,
+    "lon": -79.07,
+    "regionName": "Moche valley",
+    "type": "city",
+    "tier": 2,
+    "gamePopulation": 2000,
+    "historicalPopulationEstimate": null,
+    "owner1000": "independent",
+    "localPolityName": "Early Chimor",
+    "culture": "andes",
+    "religionShares": {
+      "andean_religion": 10000
+    },
+    "startingBuildings": [
+      ["core_government", 2],
+      ["walls", 1],
+      ["farms", 1],
+      ["worship_andean", 1],
+      ["ports", 1]
+    ],
+    "resources": ["fish", "cotton"],
+    "isPort": true,
+    "onRiver": false,
+    "wallLevel": 1,
+    "isCapital": false,
+    "heartlandOf": [],
+    "greatCity": false,
+    "foundedYear": null,
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "model knowledge — needs verification. [U] early Chimor; Chan Chan's growth is mostly after 1000"
+    },
+    "fieldProvenance": {
+      "gamePopulation": {
+        "status": "invented",
+        "sourceIds": [],
+        "note": "game scale"
+      },
+      "owner1000": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification; [U] control in 1000 uncertain"
+      },
+      "foundedYear": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification; ancient or unknown foundation, null used"
+      },
+      "religionShares": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification; [U] proportions are illustrative"
+      },
+      "localNames": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification"
+      },
+      "tier": {
+        "status": "invented",
+        "sourceIds": [],
+        "note": "game scale: tier follows gamePopulation (balance.json settlement.cityTierMinPop)"
+      }
+    }
+  },
+  {
+    "id": "pachacamac",
+    "name": "Pachacamac",
+    "localNames": [
+      {
+        "lang": "qu",
+        "name": "Pachakamaq",
+        "script": "Latn"
+      }
+    ],
+    "modernName": "Pachacamac, Lima, Peru",
+    "lat": -12.26,
+    "lon": -76.9,
+    "regionName": "Lurín valley",
+    "type": "city",
+    "tier": 2,
+    "gamePopulation": 2500,
+    "historicalPopulationEstimate": null,
+    "owner1000": "independent",
+    "localPolityName": "Ychsma lordship (shrine of Pachacamac)",
+    "culture": "andes",
+    "religionShares": {
+      "andean_religion": 10000
+    },
+    "startingBuildings": [
+      ["core_government", 2],
+      ["walls", 1],
+      ["farms", 1],
+      ["worship_andean", 1],
+      ["ports", 1]
+    ],
+    "resources": ["fish"],
+    "isPort": true,
+    "onRiver": false,
+    "wallLevel": 1,
+    "isCapital": false,
+    "heartlandOf": [],
+    "greatCity": false,
+    "foundedYear": null,
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "model knowledge — needs verification. great oracle shrine of the central coast"
+    },
+    "fieldProvenance": {
+      "gamePopulation": {
+        "status": "invented",
+        "sourceIds": [],
+        "note": "game scale"
+      },
+      "owner1000": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification"
+      },
+      "foundedYear": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification; ancient or unknown foundation, null used"
+      },
+      "religionShares": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification; [U] proportions are illustrative"
+      },
+      "localNames": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification"
+      },
+      "tier": {
+        "status": "invented",
+        "sourceIds": [],
+        "note": "game scale: tier follows gamePopulation (balance.json settlement.cityTierMinPop)"
+      }
+    }
+  },
+  {
+    "id": "bacata",
+    "name": "Bacatá",
+    "localNames": [
+      {
+        "lang": "chb",
+        "name": "Bacatá",
+        "script": "Latn"
+      }
+    ],
+    "modernName": "Funza, near Bogotá, Colombia",
+    "lat": 4.72,
+    "lon": -74.21,
+    "regionName": "Bogotá savanna",
+    "type": "city",
+    "tier": 1,
+    "gamePopulation": 450,
+    "historicalPopulationEstimate": null,
+    "owner1000": "independent",
+    "localPolityName": "Muisca chiefdoms",
+    "culture": "andes",
+    "religionShares": {
+      "andean_religion": 10000
+    },
+    "startingBuildings": [
+      ["core_government", 1],
+      ["farms", 1]
+    ],
+    "resources": ["salt", "gold"],
+    "isPort": false,
+    "onRiver": false,
+    "wallLevel": 0,
+    "isCapital": false,
+    "heartlandOf": [],
+    "greatCity": false,
+    "foundedYear": null,
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "model knowledge — needs verification. [U] early Muisca chiefdoms; Muisca religion folded into the Andean category"
+    },
+    "fieldProvenance": {
+      "gamePopulation": {
+        "status": "invented",
+        "sourceIds": [],
+        "note": "game scale"
+      },
+      "owner1000": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification"
+      },
+      "foundedYear": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification; ancient or unknown foundation, null used"
+      },
+      "religionShares": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification; [U] proportions are illustrative"
+      },
+      "localNames": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification"
+      },
+      "tier": {
+        "status": "invented",
+        "sourceIds": [],
+        "note": "game scale: tier follows gamePopulation (balance.json settlement.cityTierMinPop)"
+      }
+    }
+  },
+  {
+    "id": "magua",
+    "name": "Maguá",
+    "localNames": [
+      {
+        "lang": "tnq",
+        "name": "Maguá",
+        "script": "Latn"
+      }
+    ],
+    "modernName": "Cibao valley, Dominican Republic",
+    "lat": 19.3,
+    "lon": -70.25,
+    "regionName": "Hispaniola",
+    "type": "city",
+    "tier": 1,
+    "gamePopulation": 450,
+    "historicalPopulationEstimate": null,
+    "owner1000": "independent",
+    "localPolityName": "Taíno chiefdom of Maguá",
+    "culture": "americas_oceania",
+    "religionShares": {
+      "north_american_traditions": 10000
+    },
+    "startingBuildings": [
+      ["core_government", 1],
+      ["farms", 1],
+      ["ports", 1]
+    ],
+    "resources": ["gold"],
+    "isPort": true,
+    "onRiver": false,
+    "wallLevel": 0,
+    "isCapital": false,
+    "heartlandOf": [],
+    "greatCity": false,
+    "foundedYear": null,
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "model knowledge — needs verification. Taíno chiefdoms forming in the Greater Antilles; Taíno religion (zemis) folded into the nearest category [U]"
+    },
+    "fieldProvenance": {
+      "gamePopulation": {
+        "status": "invented",
+        "sourceIds": [],
+        "note": "game scale"
+      },
+      "owner1000": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification"
+      },
+      "foundedYear": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification; ancient or unknown foundation, null used"
+      },
+      "religionShares": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification; [U] proportions are illustrative"
+      },
+      "localNames": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification; [U] period form uncertain"
+      },
+      "tier": {
+        "status": "invented",
+        "sourceIds": [],
+        "note": "game scale: tier follows gamePopulation (balance.json settlement.cityTierMinPop)"
+      }
+    }
+  },
+  {
+    "id": "brattahlid",
+    "name": "Brattahlíð",
+    "localNames": [
+      {
+        "lang": "non",
+        "name": "Brattahlíð",
+        "script": "Latn"
+      }
+    ],
+    "modernName": "Qassiarsuk, Greenland",
+    "lat": 61.15,
+    "lon": -45.5,
+    "regionName": "Eystribyggð",
+    "type": "city",
+    "tier": 1,
+    "gamePopulation": 400,
+    "historicalPopulationEstimate": null,
+    "owner1000": "independent",
+    "localPolityName": "Norse Greenland settlements",
+    "culture": "norse_gaelic",
+    "religionShares": {
+      "latin_christianity": 7000,
+      "norse_traditional": 3000
+    },
+    "startingBuildings": [
+      ["core_government", 1],
+      ["farms", 1],
+      ["ports", 1]
+    ],
+    "resources": ["furs", "fish"],
+    "isPort": true,
+    "onRiver": false,
+    "wallLevel": 0,
+    "isCapital": false,
+    "heartlandOf": [],
+    "greatCity": false,
+    "foundedYear": 985,
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "model knowledge — needs verification. Eiríkr the Red's farm; Thjóðhildr's church is traditionally dated c. 1000"
+    },
+    "fieldProvenance": {
+      "gamePopulation": {
+        "status": "invented",
+        "sourceIds": [],
+        "note": "game scale"
+      },
+      "owner1000": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification"
+      },
+      "foundedYear": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification; [U] foundation date debated"
+      },
+      "religionShares": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification; [U] proportions are illustrative"
+      },
+      "localNames": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification"
+      },
+      "tier": {
+        "status": "invented",
+        "sourceIds": [],
+        "note": "game scale: tier follows gamePopulation (balance.json settlement.cityTierMinPop)"
+      }
+    }
+  },
+  {
+    "id": "iglulik",
+    "name": "Iglulik",
+    "localNames": [
+      {
+        "lang": "iku",
+        "name": "Iglulik",
+        "script": "Latn"
+      }
+    ],
+    "modernName": "Igloolik, Nunavut, Canada",
+    "lat": 69.38,
+    "lon": -81.8,
+    "regionName": "Foxe Basin",
+    "type": "city",
+    "tier": 1,
+    "gamePopulation": 200,
+    "historicalPopulationEstimate": null,
+    "owner1000": "independent",
+    "localPolityName": "Dorset communities",
+    "culture": "americas_oceania",
+    "religionShares": {
+      "north_american_traditions": 10000
+    },
+    "startingBuildings": [
+      ["core_government", 1],
+      ["farms", 1],
+      ["ports", 1]
+    ],
+    "resources": ["furs", "fish"],
+    "isPort": true,
+    "onRiver": false,
+    "wallLevel": 0,
+    "isCapital": false,
+    "heartlandOf": [],
+    "greatCity": false,
+    "foundedYear": null,
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "model knowledge — needs verification. Village settlement standing for a thinly peopled land (owner decision, Phase 6a); Tuniit (Dorset) peoples; the Thule ancestors of the Inuit arrive from Alaska c. 1000–1200"
+    },
+    "fieldProvenance": {
+      "gamePopulation": {
+        "status": "invented",
+        "sourceIds": [],
+        "note": "game scale"
+      },
+      "owner1000": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification"
+      },
+      "foundedYear": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification; ancient or unknown foundation, null used"
+      },
+      "religionShares": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification; [U] proportions are illustrative"
+      },
+      "localNames": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification; [U] period form uncertain"
+      },
+      "tier": {
+        "status": "invented",
+        "sourceIds": [],
+        "note": "game scale: tier follows gamePopulation (balance.json settlement.cityTierMinPop)"
+      }
+    }
+  },
+  {
+    "id": "utqiagvik",
+    "name": "Utqiaġvik",
+    "localNames": [
+      {
+        "lang": "esi",
+        "name": "Utqiaġvik",
+        "script": "Latn"
+      }
+    ],
+    "modernName": "Utqiaġvik (Barrow), Alaska, USA",
+    "lat": 71.29,
+    "lon": -156.79,
+    "regionName": "North Slope",
+    "type": "city",
+    "tier": 1,
+    "gamePopulation": 200,
+    "historicalPopulationEstimate": null,
+    "owner1000": "independent",
+    "localPolityName": "Thule (Birnirk) communities",
+    "culture": "americas_oceania",
+    "religionShares": {
+      "north_american_traditions": 10000
+    },
+    "startingBuildings": [
+      ["core_government", 1],
+      ["farms", 1],
+      ["ports", 1]
+    ],
+    "resources": ["fish", "furs"],
+    "isPort": true,
+    "onRiver": false,
+    "wallLevel": 0,
+    "isCapital": false,
+    "heartlandOf": [],
+    "greatCity": false,
+    "foundedYear": null,
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "model knowledge — needs verification. Village settlement standing for a thinly peopled land (owner decision, Phase 6a); whale-hunting Thule culture, ancestors of the Inuit"
+    },
+    "fieldProvenance": {
+      "gamePopulation": {
+        "status": "invented",
+        "sourceIds": [],
+        "note": "game scale"
+      },
+      "owner1000": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification"
+      },
+      "foundedYear": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification; ancient or unknown foundation, null used"
+      },
+      "religionShares": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification; [U] proportions are illustrative"
+      },
+      "localNames": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification; [U] period form uncertain"
+      },
+      "tier": {
+        "status": "invented",
+        "sourceIds": [],
+        "note": "game scale: tier follows gamePopulation (balance.json settlement.cityTierMinPop)"
+      }
+    }
+  },
+  {
+    "id": "tidee",
+    "name": "Tıdeè",
+    "localNames": [
+      {
+        "lang": "dgr",
+        "name": "Tıdeè",
+        "script": "Latn"
+      }
+    ],
+    "modernName": "Yellowknife Bay, Great Slave Lake, Northwest Territories, Canada",
+    "lat": 62.45,
+    "lon": -114.37,
+    "regionName": "Great Slave Lake",
+    "type": "city",
+    "tier": 1,
+    "gamePopulation": 200,
+    "historicalPopulationEstimate": null,
+    "owner1000": "independent",
+    "localPolityName": "Dene communities",
+    "culture": "americas_oceania",
+    "religionShares": {
+      "north_american_traditions": 10000
+    },
+    "startingBuildings": [
+      ["core_government", 1],
+      ["farms", 1],
+      ["ports", 1]
+    ],
+    "resources": ["furs", "fish"],
+    "isPort": true,
+    "onRiver": false,
+    "wallLevel": 0,
+    "isCapital": false,
+    "heartlandOf": [],
+    "greatCity": false,
+    "foundedYear": null,
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "model knowledge — needs verification. Village settlement standing for a thinly peopled land (owner decision, Phase 6a); Dene peoples of the subarctic; Tıdeè is the Tłı̨chǫ name for Great Slave Lake"
+    },
+    "fieldProvenance": {
+      "gamePopulation": {
+        "status": "invented",
+        "sourceIds": [],
+        "note": "game scale"
+      },
+      "owner1000": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification"
+      },
+      "foundedYear": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification; ancient or unknown foundation, null used"
+      },
+      "religionShares": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification; [U] proportions are illustrative"
+      },
+      "localNames": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification; [U] period form uncertain"
+      },
+      "tier": {
+        "status": "invented",
+        "sourceIds": [],
+        "note": "game scale: tier follows gamePopulation (balance.json settlement.cityTierMinPop)"
+      }
+    }
+  },
+  {
+    "id": "ozette",
+    "name": "Ozette",
+    "localNames": [
+      {
+        "lang": "myh",
+        "name": "Hoselap",
+        "script": "Latn"
+      }
+    ],
+    "modernName": "Ozette, Washington, USA",
+    "lat": 48.15,
+    "lon": -124.67,
+    "regionName": "Northwest Coast",
+    "type": "city",
+    "tier": 1,
+    "gamePopulation": 200,
+    "historicalPopulationEstimate": null,
+    "owner1000": "independent",
+    "localPolityName": "Makah (Qʷidiččaʔa·tx̌) communities",
+    "culture": "americas_oceania",
+    "religionShares": {
+      "north_american_traditions": 10000
+    },
+    "startingBuildings": [
+      ["core_government", 1],
+      ["farms", 1],
+      ["ports", 1]
+    ],
+    "resources": ["fish", "timber"],
+    "isPort": true,
+    "onRiver": false,
+    "wallLevel": 0,
+    "isCapital": false,
+    "heartlandOf": [],
+    "greatCity": false,
+    "foundedYear": null,
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "model knowledge — needs verification. Village settlement standing for a thinly peopled land (owner decision, Phase 6a); whaling village of the Makah, occupied for some 2,000 years"
+    },
+    "fieldProvenance": {
+      "gamePopulation": {
+        "status": "invented",
+        "sourceIds": [],
+        "note": "game scale"
+      },
+      "owner1000": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification"
+      },
+      "foundedYear": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification; ancient or unknown foundation, null used"
+      },
+      "religionShares": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification; [U] proportions are illustrative"
+      },
+      "localNames": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification; [U] period form uncertain"
+      },
+      "tier": {
+        "status": "invented",
+        "sourceIds": [],
+        "note": "game scale: tier follows gamePopulation (balance.json settlement.cityTierMinPop)"
+      }
+    }
+  },
+  {
+    "id": "celilo",
+    "name": "Wyam",
+    "localNames": [
+      {
+        "lang": "yak",
+        "name": "Wyam",
+        "script": "Latn"
+      }
+    ],
+    "modernName": "Celilo Falls, Oregon, USA",
+    "lat": 45.65,
+    "lon": -120.97,
+    "regionName": "Columbia Plateau",
+    "type": "city",
+    "tier": 1,
+    "gamePopulation": 200,
+    "historicalPopulationEstimate": null,
+    "owner1000": "independent",
+    "localPolityName": "Plateau peoples of the Columbia",
+    "culture": "americas_oceania",
+    "religionShares": {
+      "north_american_traditions": 10000
+    },
+    "startingBuildings": [
+      ["core_government", 1],
+      ["farms", 1]
+    ],
+    "resources": ["fish"],
+    "isPort": false,
+    "onRiver": false,
+    "wallLevel": 0,
+    "isCapital": false,
+    "heartlandOf": [],
+    "greatCity": false,
+    "foundedYear": null,
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "model knowledge — needs verification. Village settlement standing for a thinly peopled land (owner decision, Phase 6a); great salmon fishery and trading place of the Columbia river"
+    },
+    "fieldProvenance": {
+      "gamePopulation": {
+        "status": "invented",
+        "sourceIds": [],
+        "note": "game scale"
+      },
+      "owner1000": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification"
+      },
+      "foundedYear": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification; ancient or unknown foundation, null used"
+      },
+      "religionShares": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification; [U] proportions are illustrative"
+      },
+      "localNames": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification; [U] period form uncertain"
+      },
+      "tier": {
+        "status": "invented",
+        "sourceIds": [],
+        "note": "game scale: tier follows gamePopulation (balance.json settlement.cityTierMinPop)"
+      }
+    }
+  },
+  {
+    "id": "syuxtun",
+    "name": "Syuxtun",
+    "localNames": [
+      {
+        "lang": "boi",
+        "name": "Syuxtun",
+        "script": "Latn"
+      }
+    ],
+    "modernName": "Santa Barbara, California, USA",
+    "lat": 34.42,
+    "lon": -119.7,
+    "regionName": "Santa Barbara Channel",
+    "type": "city",
+    "tier": 1,
+    "gamePopulation": 200,
+    "historicalPopulationEstimate": null,
+    "owner1000": "independent",
+    "localPolityName": "Chumash communities",
+    "culture": "americas_oceania",
+    "religionShares": {
+      "north_american_traditions": 10000
+    },
+    "startingBuildings": [
+      ["core_government", 1],
+      ["farms", 1],
+      ["ports", 1]
+    ],
+    "resources": ["fish"],
+    "isPort": true,
+    "onRiver": false,
+    "wallLevel": 0,
+    "isCapital": false,
+    "heartlandOf": [],
+    "greatCity": false,
+    "foundedYear": null,
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "model knowledge — needs verification. Village settlement standing for a thinly peopled land (owner decision, Phase 6a); Chumash town; plank canoes (tomol) crossed the channel"
+    },
+    "fieldProvenance": {
+      "gamePopulation": {
+        "status": "invented",
+        "sourceIds": [],
+        "note": "game scale"
+      },
+      "owner1000": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification"
+      },
+      "foundedYear": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification; ancient or unknown foundation, null used"
+      },
+      "religionShares": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification; [U] proportions are illustrative"
+      },
+      "localNames": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification; [U] period form uncertain"
+      },
+      "tier": {
+        "status": "invented",
+        "sourceIds": [],
+        "note": "game scale: tier follows gamePopulation (balance.json settlement.cityTierMinPop)"
+      }
+    }
+  },
+  {
+    "id": "aisinaipi",
+    "name": "Áísínai'pi",
+    "localNames": [
+      {
+        "lang": "bla",
+        "name": "Áísínai'pi",
+        "script": "Latn"
+      }
+    ],
+    "modernName": "Writing-on-Stone, Alberta, Canada",
+    "lat": 49.08,
+    "lon": -111.6,
+    "regionName": "Northern Plains",
+    "type": "city",
+    "tier": 1,
+    "gamePopulation": 200,
+    "historicalPopulationEstimate": null,
+    "owner1000": "independent",
+    "localPolityName": "Blackfoot (Niitsitapi) peoples",
+    "culture": "americas_oceania",
+    "religionShares": {
+      "north_american_traditions": 10000
+    },
+    "startingBuildings": [
+      ["core_government", 1],
+      ["farms", 1]
+    ],
+    "resources": ["furs"],
+    "isPort": false,
+    "onRiver": false,
+    "wallLevel": 0,
+    "isCapital": false,
+    "heartlandOf": [],
+    "greatCity": false,
+    "foundedYear": null,
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "model knowledge — needs verification. Village settlement standing for a thinly peopled land (owner decision, Phase 6a); sacred rock-art site of the Niitsitapi"
+    },
+    "fieldProvenance": {
+      "gamePopulation": {
+        "status": "invented",
+        "sourceIds": [],
+        "note": "game scale"
+      },
+      "owner1000": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification"
+      },
+      "foundedYear": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification; ancient or unknown foundation, null used"
+      },
+      "religionShares": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification; [U] proportions are illustrative"
+      },
+      "localNames": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification; [U] period form uncertain"
+      },
+      "tier": {
+        "status": "invented",
+        "sourceIds": [],
+        "note": "game scale: tier follows gamePopulation (balance.json settlement.cityTierMinPop)"
+      }
+    }
+  },
+  {
+    "id": "gespeg",
+    "name": "Gespe'g",
+    "localNames": [
+      {
+        "lang": "mic",
+        "name": "Gespe'g",
+        "script": "Latn"
+      }
+    ],
+    "modernName": "Gaspé, Quebec, Canada",
+    "lat": 48.83,
+    "lon": -64.48,
+    "regionName": "Gespe'gewa'gi",
+    "type": "city",
+    "tier": 1,
+    "gamePopulation": 200,
+    "historicalPopulationEstimate": null,
+    "owner1000": "independent",
+    "localPolityName": "Mi'kmaq communities",
+    "culture": "americas_oceania",
+    "religionShares": {
+      "north_american_traditions": 10000
+    },
+    "startingBuildings": [
+      ["core_government", 1],
+      ["farms", 1],
+      ["ports", 1]
+    ],
+    "resources": ["fish", "furs"],
+    "isPort": true,
+    "onRiver": false,
+    "wallLevel": 0,
+    "isCapital": false,
+    "heartlandOf": [],
+    "greatCity": false,
+    "foundedYear": null,
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "model knowledge — needs verification. Village settlement standing for a thinly peopled land (owner decision, Phase 6a); Mi'kmaq Country; Norse visitors reached Newfoundland c. 1000"
+    },
+    "fieldProvenance": {
+      "gamePopulation": {
+        "status": "invented",
+        "sourceIds": [],
+        "note": "game scale"
+      },
+      "owner1000": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification"
+      },
+      "foundedYear": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification; ancient or unknown foundation, null used"
+      },
+      "religionShares": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification; [U] proportions are illustrative"
+      },
+      "localNames": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification; [U] period form uncertain"
+      },
+      "tier": {
+        "status": "invented",
+        "sourceIds": [],
+        "note": "game scale: tier follows gamePopulation (balance.json settlement.cityTierMinPop)"
+      }
+    }
+  },
+  {
+    "id": "crystal_river",
+    "name": "Crystal River",
+    "localNames": [
+      {
+        "lang": "tjm",
+        "name": "Crystal River",
+        "script": "Latn"
+      }
+    ],
+    "modernName": "Crystal River, Florida, USA",
+    "lat": 28.9,
+    "lon": -82.63,
+    "regionName": "Gulf coast",
+    "type": "city",
+    "tier": 1,
+    "gamePopulation": 200,
+    "historicalPopulationEstimate": null,
+    "owner1000": "independent",
+    "localPolityName": "Gulf coast communities",
+    "culture": "americas_oceania",
+    "religionShares": {
+      "north_american_traditions": 10000
+    },
+    "startingBuildings": [
+      ["core_government", 1],
+      ["farms", 1],
+      ["ports", 1]
+    ],
+    "resources": ["fish"],
+    "isPort": true,
+    "onRiver": false,
+    "wallLevel": 0,
+    "isCapital": false,
+    "heartlandOf": [],
+    "greatCity": false,
+    "foundedYear": null,
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "model knowledge — needs verification. Village settlement standing for a thinly peopled land (owner decision, Phase 6a); ceremonial mound centre on the Gulf coast; its own name is unknown"
+    },
+    "fieldProvenance": {
+      "gamePopulation": {
+        "status": "invented",
+        "sourceIds": [],
+        "note": "game scale"
+      },
+      "owner1000": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification"
+      },
+      "foundedYear": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification; ancient or unknown foundation, null used"
+      },
+      "religionShares": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification; [U] proportions are illustrative"
+      },
+      "localNames": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification; [U] period form uncertain"
+      },
+      "tier": {
+        "status": "invented",
+        "sourceIds": [],
+        "note": "game scale: tier follows gamePopulation (balance.json settlement.cityTierMinPop)"
+      }
+    }
+  },
+  {
+    "id": "snaketown",
+    "name": "Snaketown",
+    "localNames": [
+      {
+        "lang": "ood",
+        "name": "Skoaquik",
+        "script": "Latn"
+      }
+    ],
+    "modernName": "Snaketown, Arizona, USA",
+    "lat": 33.19,
+    "lon": -111.92,
+    "regionName": "Gila valley",
+    "type": "city",
+    "tier": 1,
+    "gamePopulation": 200,
+    "historicalPopulationEstimate": null,
+    "owner1000": "independent",
+    "localPolityName": "Hohokam communities",
+    "culture": "americas_oceania",
+    "religionShares": {
+      "north_american_traditions": 10000
+    },
+    "startingBuildings": [
+      ["core_government", 1],
+      ["farms", 1]
+    ],
+    "resources": ["cotton"],
+    "isPort": false,
+    "onRiver": false,
+    "wallLevel": 0,
+    "isCapital": false,
+    "heartlandOf": [],
+    "greatCity": false,
+    "foundedYear": null,
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "model knowledge — needs verification. Village settlement standing for a thinly peopled land (owner decision, Phase 6a); Hohokam irrigation villages with ballcourts"
+    },
+    "fieldProvenance": {
+      "gamePopulation": {
+        "status": "invented",
+        "sourceIds": [],
+        "note": "game scale"
+      },
+      "owner1000": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification"
+      },
+      "foundedYear": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification; ancient or unknown foundation, null used"
+      },
+      "religionShares": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification; [U] proportions are illustrative"
+      },
+      "localNames": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification; [U] period form uncertain"
+      },
+      "tier": {
+        "status": "invented",
+        "sourceIds": [],
+        "note": "game scale: tier follows gamePopulation (balance.json settlement.cityTierMinPop)"
+      }
+    }
+  },
+  {
+    "id": "mimbres",
+    "name": "Mimbres",
+    "localNames": [
+      {
+        "lang": "zun",
+        "name": "Mimbres",
+        "script": "Latn"
+      }
+    ],
+    "modernName": "Mimbres valley, New Mexico, USA",
+    "lat": 32.9,
+    "lon": -108.2,
+    "regionName": "Mimbres valley",
+    "type": "city",
+    "tier": 1,
+    "gamePopulation": 200,
+    "historicalPopulationEstimate": null,
+    "owner1000": "independent",
+    "localPolityName": "Mimbres Mogollon communities",
+    "culture": "americas_oceania",
+    "religionShares": {
+      "north_american_traditions": 10000
+    },
+    "startingBuildings": [
+      ["core_government", 1],
+      ["farms", 1]
+    ],
+    "resources": ["grain"],
+    "isPort": false,
+    "onRiver": false,
+    "wallLevel": 0,
+    "isCapital": false,
+    "heartlandOf": [],
+    "greatCity": false,
+    "foundedYear": null,
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "model knowledge — needs verification. Village settlement standing for a thinly peopled land (owner decision, Phase 6a); Mogollon villages famed for painted pottery"
+    },
+    "fieldProvenance": {
+      "gamePopulation": {
+        "status": "invented",
+        "sourceIds": [],
+        "note": "game scale"
+      },
+      "owner1000": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification"
+      },
+      "foundedYear": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification; ancient or unknown foundation, null used"
+      },
+      "religionShares": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification; [U] proportions are illustrative"
+      },
+      "localNames": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification; [U] period form uncertain"
+      },
+      "tier": {
+        "status": "invented",
+        "sourceIds": [],
+        "note": "game scale: tier follows gamePopulation (balance.json settlement.cityTierMinPop)"
+      }
+    }
+  },
+  {
+    "id": "spiro",
+    "name": "Spiro",
+    "localNames": [
+      {
+        "lang": "wic",
+        "name": "Spiro",
+        "script": "Latn"
+      }
+    ],
+    "modernName": "Spiro, Oklahoma, USA",
+    "lat": 35.3,
+    "lon": -94.57,
+    "regionName": "Arkansas valley",
+    "type": "city",
+    "tier": 1,
+    "gamePopulation": 200,
+    "historicalPopulationEstimate": null,
+    "owner1000": "independent",
+    "localPolityName": "Caddoan communities",
+    "culture": "americas_oceania",
+    "religionShares": {
+      "north_american_traditions": 10000
+    },
+    "startingBuildings": [
+      ["core_government", 1],
+      ["farms", 1]
+    ],
+    "resources": ["grain"],
+    "isPort": false,
+    "onRiver": false,
+    "wallLevel": 0,
+    "isCapital": false,
+    "heartlandOf": [],
+    "greatCity": false,
+    "foundedYear": null,
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "model knowledge — needs verification. Village settlement standing for a thinly peopled land (owner decision, Phase 6a); early Caddoan mound centre; its own name is unknown"
+    },
+    "fieldProvenance": {
+      "gamePopulation": {
+        "status": "invented",
+        "sourceIds": [],
+        "note": "game scale"
+      },
+      "owner1000": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification"
+      },
+      "foundedYear": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification; ancient or unknown foundation, null used"
+      },
+      "religionShares": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification; [U] proportions are illustrative"
+      },
+      "localNames": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification; [U] period form uncertain"
+      },
+      "tier": {
+        "status": "invented",
+        "sourceIds": [],
+        "note": "game scale: tier follows gamePopulation (balance.json settlement.cityTierMinPop)"
+      }
+    }
+  },
+  {
+    "id": "killke",
+    "name": "Qusqu",
+    "localNames": [
+      {
+        "lang": "qu",
+        "name": "Qusqu",
+        "script": "Latn"
+      }
+    ],
+    "modernName": "Cusco, Peru",
+    "lat": -13.52,
+    "lon": -71.97,
+    "regionName": "Cusco valley",
+    "type": "city",
+    "tier": 1,
+    "gamePopulation": 200,
+    "historicalPopulationEstimate": null,
+    "owner1000": "independent",
+    "localPolityName": "Killke communities of the Cusco valley",
+    "culture": "andes",
+    "religionShares": {
+      "andean_religion": 10000
+    },
+    "startingBuildings": [
+      ["core_government", 1],
+      ["farms", 1]
+    ],
+    "resources": ["grain"],
+    "isPort": false,
+    "onRiver": false,
+    "wallLevel": 0,
+    "isCapital": false,
+    "heartlandOf": [],
+    "greatCity": false,
+    "foundedYear": null,
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "model knowledge — needs verification. Village settlement standing for a thinly peopled land (owner decision, Phase 6a); Killke-period villages before the rise of the Inca"
+    },
+    "fieldProvenance": {
+      "gamePopulation": {
+        "status": "invented",
+        "sourceIds": [],
+        "note": "game scale"
+      },
+      "owner1000": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification"
+      },
+      "foundedYear": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification; ancient or unknown foundation, null used"
+      },
+      "religionShares": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification; [U] proportions are illustrative"
+      },
+      "localNames": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification; [U] period form uncertain"
+      },
+      "tier": {
+        "status": "invented",
+        "sourceIds": [],
+        "note": "game scale: tier follows gamePopulation (balance.json settlement.cityTierMinPop)"
+      }
+    }
+  },
+  {
+    "id": "tibes",
+    "name": "Tibes",
+    "localNames": [
+      {
+        "lang": "tnq",
+        "name": "Tibes",
+        "script": "Latn"
+      }
+    ],
+    "modernName": "Ponce, Puerto Rico",
+    "lat": 18.08,
+    "lon": -66.62,
+    "regionName": "Borikén",
+    "type": "city",
+    "tier": 1,
+    "gamePopulation": 200,
+    "historicalPopulationEstimate": null,
+    "owner1000": "independent",
+    "localPolityName": "Communities of Borikén",
+    "culture": "americas_oceania",
+    "religionShares": {
+      "north_american_traditions": 10000
+    },
+    "startingBuildings": [
+      ["core_government", 1],
+      ["farms", 1],
+      ["ports", 1]
+    ],
+    "resources": ["fish"],
+    "isPort": true,
+    "onRiver": false,
+    "wallLevel": 0,
+    "isCapital": false,
+    "heartlandOf": [],
+    "greatCity": false,
+    "foundedYear": null,
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "model knowledge — needs verification. Village settlement standing for a thinly peopled land (owner decision, Phase 6a); ceremonial centre with ball courts; traditions folded into the nearest category [U]"
+    },
+    "fieldProvenance": {
+      "gamePopulation": {
+        "status": "invented",
+        "sourceIds": [],
+        "note": "game scale"
+      },
+      "owner1000": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification"
+      },
+      "foundedYear": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification; ancient or unknown foundation, null used"
+      },
+      "religionShares": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification; [U] proportions are illustrative"
+      },
+      "localNames": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification; [U] period form uncertain"
+      },
+      "tier": {
+        "status": "invented",
+        "sourceIds": [],
+        "note": "game scale: tier follows gamePopulation (balance.json settlement.cityTierMinPop)"
+      }
+    }
+  },
+  {
+    "id": "marajo",
+    "name": "Marajó",
+    "localNames": [
+      {
+        "lang": "tpw",
+        "name": "Marajó",
+        "script": "Latn"
+      }
+    ],
+    "modernName": "Marajó island, Pará, Brazil",
+    "lat": -0.9,
+    "lon": -49.6,
+    "regionName": "Marajó",
+    "type": "city",
+    "tier": 1,
+    "gamePopulation": 200,
+    "historicalPopulationEstimate": null,
+    "owner1000": "independent",
+    "localPolityName": "Marajoara chiefdoms",
+    "culture": "americas_oceania",
+    "religionShares": {
+      "south_american_lowland_traditions": 10000
+    },
+    "startingBuildings": [
+      ["core_government", 1],
+      ["farms", 1],
+      ["ports", 1]
+    ],
+    "resources": ["fish"],
+    "isPort": true,
+    "onRiver": false,
+    "wallLevel": 0,
+    "isCapital": false,
+    "heartlandOf": [],
+    "greatCity": false,
+    "foundedYear": null,
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "model knowledge — needs verification. Village settlement standing for a thinly peopled land (owner decision, Phase 6a); mound-building Marajoara society, c. 400–1400"
+    },
+    "fieldProvenance": {
+      "gamePopulation": {
+        "status": "invented",
+        "sourceIds": [],
+        "note": "game scale"
+      },
+      "owner1000": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification"
+      },
+      "foundedYear": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification; ancient or unknown foundation, null used"
+      },
+      "religionShares": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification; [U] proportions are illustrative"
+      },
+      "localNames": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification; [U] period form uncertain"
+      },
+      "tier": {
+        "status": "invented",
+        "sourceIds": [],
+        "note": "game scale: tier follows gamePopulation (balance.json settlement.cityTierMinPop)"
+      }
+    }
+  },
+  {
+    "id": "tapajos",
+    "name": "Tapajós",
+    "localNames": [
+      {
+        "lang": "tpw",
+        "name": "Tapajós",
+        "script": "Latn"
+      }
+    ],
+    "modernName": "Santarém, Pará, Brazil",
+    "lat": -2.44,
+    "lon": -54.7,
+    "regionName": "Lower Tapajós",
+    "type": "city",
+    "tier": 1,
+    "gamePopulation": 200,
+    "historicalPopulationEstimate": null,
+    "owner1000": "independent",
+    "localPolityName": "Tapajó communities",
+    "culture": "americas_oceania",
+    "religionShares": {
+      "south_american_lowland_traditions": 10000
+    },
+    "startingBuildings": [
+      ["core_government", 1],
+      ["farms", 1],
+      ["ports", 1]
+    ],
+    "resources": ["fish"],
+    "isPort": true,
+    "onRiver": false,
+    "wallLevel": 0,
+    "isCapital": false,
+    "heartlandOf": [],
+    "greatCity": false,
+    "foundedYear": null,
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "model knowledge — needs verification. Village settlement standing for a thinly peopled land (owner decision, Phase 6a); dense riverside settlement with dark earths (terra preta)"
+    },
+    "fieldProvenance": {
+      "gamePopulation": {
+        "status": "invented",
+        "sourceIds": [],
+        "note": "game scale"
+      },
+      "owner1000": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification"
+      },
+      "foundedYear": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification; ancient or unknown foundation, null used"
+      },
+      "religionShares": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification; [U] proportions are illustrative"
+      },
+      "localNames": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification; [U] period form uncertain"
+      },
+      "tier": {
+        "status": "invented",
+        "sourceIds": [],
+        "note": "game scale: tier follows gamePopulation (balance.json settlement.cityTierMinPop)"
+      }
+    }
+  },
+  {
+    "id": "kuhikugu",
+    "name": "Kuhikugu",
+    "localNames": [
+      {
+        "lang": "kui",
+        "name": "Kuhikugu",
+        "script": "Latn"
+      }
+    ],
+    "modernName": "upper Xingu, Mato Grosso, Brazil",
+    "lat": -12.55,
+    "lon": -53.1,
+    "regionName": "Upper Xingu",
+    "type": "city",
+    "tier": 1,
+    "gamePopulation": 200,
+    "historicalPopulationEstimate": null,
+    "owner1000": "independent",
+    "localPolityName": "Upper Xingu communities",
+    "culture": "americas_oceania",
+    "religionShares": {
+      "south_american_lowland_traditions": 10000
+    },
+    "startingBuildings": [
+      ["core_government", 1],
+      ["farms", 1],
+      ["ports", 1]
+    ],
+    "resources": ["fish"],
+    "isPort": true,
+    "onRiver": false,
+    "wallLevel": 0,
+    "isCapital": false,
+    "heartlandOf": [],
+    "greatCity": false,
+    "foundedYear": null,
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "model knowledge — needs verification. Village settlement standing for a thinly peopled land (owner decision, Phase 6a); ancestral Kuikuro towns linked by roads, growing after c. 1250 [U]"
+    },
+    "fieldProvenance": {
+      "gamePopulation": {
+        "status": "invented",
+        "sourceIds": [],
+        "note": "game scale"
+      },
+      "owner1000": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification"
+      },
+      "foundedYear": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification; ancient or unknown foundation, null used"
+      },
+      "religionShares": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification; [U] proportions are illustrative"
+      },
+      "localNames": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification; [U] period form uncertain"
+      },
+      "tier": {
+        "status": "invented",
+        "sourceIds": [],
+        "note": "game scale: tier follows gamePopulation (balance.json settlement.cityTierMinPop)"
+      }
+    }
+  },
+  {
+    "id": "guanabara",
+    "name": "Guanabara",
+    "localNames": [
+      {
+        "lang": "tpw",
+        "name": "Guanabara",
+        "script": "Latn"
+      }
+    ],
+    "modernName": "Rio de Janeiro, Brazil",
+    "lat": -22.9,
+    "lon": -43.2,
+    "regionName": "Guanabara",
+    "type": "city",
+    "tier": 1,
+    "gamePopulation": 200,
+    "historicalPopulationEstimate": null,
+    "owner1000": "independent",
+    "localPolityName": "Atlantic coast communities",
+    "culture": "americas_oceania",
+    "religionShares": {
+      "south_american_lowland_traditions": 10000
+    },
+    "startingBuildings": [
+      ["core_government", 1],
+      ["farms", 1],
+      ["ports", 1]
+    ],
+    "resources": ["fish"],
+    "isPort": true,
+    "onRiver": false,
+    "wallLevel": 0,
+    "isCapital": false,
+    "heartlandOf": [],
+    "greatCity": false,
+    "foundedYear": null,
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "model knowledge — needs verification. Village settlement standing for a thinly peopled land (owner decision, Phase 6a); [U] coastal shell-mound peoples and arriving Tupi-speakers"
+    },
+    "fieldProvenance": {
+      "gamePopulation": {
+        "status": "invented",
+        "sourceIds": [],
+        "note": "game scale"
+      },
+      "owner1000": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification"
+      },
+      "foundedYear": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification; ancient or unknown foundation, null used"
+      },
+      "religionShares": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification; [U] proportions are illustrative"
+      },
+      "localNames": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification; [U] period form uncertain"
+      },
+      "tier": {
+        "status": "invented",
+        "sourceIds": [],
+        "note": "game scale: tier follows gamePopulation (balance.json settlement.cityTierMinPop)"
+      }
+    }
+  },
+  {
+    "id": "mapu",
+    "name": "Ngulumapu",
+    "localNames": [
+      {
+        "lang": "arn",
+        "name": "Ngulumapu",
+        "script": "Latn"
+      }
+    ],
+    "modernName": "Araucanía, Chile",
+    "lat": -38.7,
+    "lon": -72.6,
+    "regionName": "Araucanía",
+    "type": "city",
+    "tier": 1,
+    "gamePopulation": 200,
+    "historicalPopulationEstimate": null,
+    "owner1000": "independent",
+    "localPolityName": "Mapuche ancestral communities",
+    "culture": "americas_oceania",
+    "religionShares": {
+      "south_american_lowland_traditions": 10000
+    },
+    "startingBuildings": [
+      ["core_government", 1],
+      ["farms", 1]
+    ],
+    "resources": ["timber"],
+    "isPort": false,
+    "onRiver": false,
+    "wallLevel": 0,
+    "isCapital": false,
+    "heartlandOf": [],
+    "greatCity": false,
+    "foundedYear": null,
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "model knowledge — needs verification. Village settlement standing for a thinly peopled land (owner decision, Phase 6a); [U] ancestors of the Mapuche; Ngulumapu is the land west of the Andes"
+    },
+    "fieldProvenance": {
+      "gamePopulation": {
+        "status": "invented",
+        "sourceIds": [],
+        "note": "game scale"
+      },
+      "owner1000": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification"
+      },
+      "foundedYear": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification; ancient or unknown foundation, null used"
+      },
+      "religionShares": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification; [U] proportions are illustrative"
+      },
+      "localNames": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification; [U] period form uncertain"
+      },
+      "tier": {
+        "status": "invented",
+        "sourceIds": [],
+        "note": "game scale: tier follows gamePopulation (balance.json settlement.cityTierMinPop)"
+      }
+    }
+  },
+  {
+    "id": "chupat",
+    "name": "Chupat",
+    "localNames": [
+      {
+        "lang": "teh",
+        "name": "Chupat",
+        "script": "Latn"
+      }
+    ],
+    "modernName": "lower Chubut, Argentina",
+    "lat": -43.3,
+    "lon": -65.3,
+    "regionName": "Patagonia",
+    "type": "city",
+    "tier": 1,
+    "gamePopulation": 200,
+    "historicalPopulationEstimate": null,
+    "owner1000": "independent",
+    "localPolityName": "Tehuelche (Aónikenk) communities",
+    "culture": "americas_oceania",
+    "religionShares": {
+      "south_american_lowland_traditions": 10000
+    },
+    "startingBuildings": [
+      ["core_government", 1],
+      ["farms", 1],
+      ["ports", 1]
+    ],
+    "resources": ["furs"],
+    "isPort": true,
+    "onRiver": false,
+    "wallLevel": 0,
+    "isCapital": false,
+    "heartlandOf": [],
+    "greatCity": false,
+    "foundedYear": null,
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "model knowledge — needs verification. Village settlement standing for a thinly peopled land (owner decision, Phase 6a); guanaco hunters of Patagonia"
+    },
+    "fieldProvenance": {
+      "gamePopulation": {
+        "status": "invented",
+        "sourceIds": [],
+        "note": "game scale"
+      },
+      "owner1000": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification"
+      },
+      "foundedYear": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification; ancient or unknown foundation, null used"
+      },
+      "religionShares": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification; [U] proportions are illustrative"
+      },
+      "localNames": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification; [U] period form uncertain"
+      },
+      "tier": {
+        "status": "invented",
+        "sourceIds": [],
+        "note": "game scale: tier follows gamePopulation (balance.json settlement.cityTierMinPop)"
+      }
+    }
+  },
+  {
+    "id": "ushuaia",
+    "name": "Ushuaia",
+    "localNames": [
+      {
+        "lang": "yag",
+        "name": "Ushuaia",
+        "script": "Latn"
+      }
+    ],
+    "modernName": "Ushuaia, Tierra del Fuego, Argentina",
+    "lat": -54.8,
+    "lon": -68.3,
+    "regionName": "Tierra del Fuego",
+    "type": "city",
+    "tier": 1,
+    "gamePopulation": 200,
+    "historicalPopulationEstimate": null,
+    "owner1000": "independent",
+    "localPolityName": "Yámana communities",
+    "culture": "americas_oceania",
+    "religionShares": {
+      "south_american_lowland_traditions": 10000
+    },
+    "startingBuildings": [
+      ["core_government", 1],
+      ["farms", 1],
+      ["ports", 1]
+    ],
+    "resources": ["fish"],
+    "isPort": true,
+    "onRiver": false,
+    "wallLevel": 0,
+    "isCapital": false,
+    "heartlandOf": [],
+    "greatCity": false,
+    "foundedYear": null,
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "model knowledge — needs verification. Village settlement standing for a thinly peopled land (owner decision, Phase 6a); canoe peoples of the Beagle Channel"
+    },
+    "fieldProvenance": {
+      "gamePopulation": {
+        "status": "invented",
+        "sourceIds": [],
+        "note": "game scale"
+      },
+      "owner1000": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification"
+      },
+      "foundedYear": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification; ancient or unknown foundation, null used"
+      },
+      "religionShares": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification; [U] proportions are illustrative"
+      },
+      "localNames": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification; [U] period form uncertain"
+      },
+      "tier": {
+        "status": "invented",
+        "sourceIds": [],
+        "note": "game scale: tier follows gamePopulation (balance.json settlement.cityTierMinPop)"
+      }
+    }
+  },
+  {
+    "id": "manta",
+    "name": "Jocay",
+    "localNames": [],
+    "modernName": "Manta, Ecuador",
+    "lat": -0.95,
+    "lon": -80.72,
+    "regionName": "Manabí coast",
+    "type": "city",
+    "tier": 1,
+    "gamePopulation": 200,
+    "historicalPopulationEstimate": null,
+    "owner1000": "independent",
+    "localPolityName": "Manteño communities",
+    "culture": "andes",
+    "religionShares": {
+      "andean_religion": 10000
+    },
+    "startingBuildings": [
+      ["core_government", 1],
+      ["farms", 1],
+      ["ports", 1]
+    ],
+    "resources": ["fish", "pearls"],
+    "isPort": true,
+    "onRiver": false,
+    "wallLevel": 0,
+    "isCapital": false,
+    "heartlandOf": [],
+    "greatCity": false,
+    "foundedYear": null,
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "model knowledge — needs verification. Village settlement standing for a thinly peopled land (owner decision, Phase 6a); [U] early Manteño seafaring traders; Jocay is the recorded old name of Manta"
+    },
+    "fieldProvenance": {
+      "gamePopulation": {
+        "status": "invented",
+        "sourceIds": [],
+        "note": "game scale"
+      },
+      "owner1000": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification"
+      },
+      "foundedYear": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification; ancient or unknown foundation, null used"
+      },
+      "religionShares": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification; [U] proportions are illustrative"
+      },
+      "localNames": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification; Jocay is the old name recorded by Spanish chroniclers, language unknown"
+      },
+      "tier": {
+        "status": "invented",
+        "sourceIds": [],
+        "note": "game scale: tier follows gamePopulation (balance.json settlement.cityTierMinPop)"
+      }
+    }
+  },
+  {
+    "id": "cubanacan",
+    "name": "Cubanacán",
+    "localNames": [
+      {
+        "lang": "tnq",
+        "name": "Cubanacán",
+        "script": "Latn"
+      }
+    ],
+    "modernName": "central Cuba",
+    "lat": 22.3,
+    "lon": -79.9,
+    "regionName": "Cuba",
+    "type": "city",
+    "tier": 1,
+    "gamePopulation": 200,
+    "historicalPopulationEstimate": null,
+    "owner1000": "independent",
+    "localPolityName": "Communities of Cuba",
+    "culture": "americas_oceania",
+    "religionShares": {
+      "north_american_traditions": 10000
+    },
+    "startingBuildings": [
+      ["core_government", 1],
+      ["farms", 1],
+      ["ports", 1]
+    ],
+    "resources": ["fish"],
+    "isPort": true,
+    "onRiver": false,
+    "wallLevel": 0,
+    "isCapital": false,
+    "heartlandOf": [],
+    "greatCity": false,
+    "foundedYear": null,
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "model knowledge — needs verification. Village settlement standing for a thinly peopled land (owner decision, Phase 6a); [U] Cuban peoples before the later Taíno chiefdoms; traditions folded into the nearest category"
+    },
+    "fieldProvenance": {
+      "gamePopulation": {
+        "status": "invented",
+        "sourceIds": [],
+        "note": "game scale"
+      },
+      "owner1000": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification"
+      },
+      "foundedYear": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification; ancient or unknown foundation, null used"
+      },
+      "religionShares": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification; [U] proportions are illustrative"
+      },
+      "localNames": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification; [U] period form uncertain"
+      },
+      "tier": {
+        "status": "invented",
+        "sourceIds": [],
+        "note": "game scale: tier follows gamePopulation (balance.json settlement.cityTierMinPop)"
+      }
+    }
+  },
+  {
+    "id": "lucayo",
+    "name": "Lucayo",
+    "localNames": [
+      {
+        "lang": "tnq",
+        "name": "Lukku-cairi",
+        "script": "Latn"
+      }
+    ],
+    "modernName": "Long Island, Bahamas",
+    "lat": 23.2,
+    "lon": -75.1,
+    "regionName": "Bahamas",
+    "type": "city",
+    "tier": 1,
+    "gamePopulation": 200,
+    "historicalPopulationEstimate": null,
+    "owner1000": "independent",
+    "localPolityName": "Lucayan communities",
+    "culture": "americas_oceania",
+    "religionShares": {
+      "north_american_traditions": 10000
+    },
+    "startingBuildings": [
+      ["core_government", 1],
+      ["farms", 1],
+      ["ports", 1]
+    ],
+    "resources": ["fish"],
+    "isPort": true,
+    "onRiver": false,
+    "wallLevel": 0,
+    "isCapital": false,
+    "heartlandOf": [],
+    "greatCity": false,
+    "foundedYear": null,
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "model knowledge — needs verification. Village settlement standing for a thinly peopled land (owner decision, Phase 6a); [U] Lucayan settlement of the Bahamas began c. 700–900"
+    },
+    "fieldProvenance": {
+      "gamePopulation": {
+        "status": "invented",
+        "sourceIds": [],
+        "note": "game scale"
+      },
+      "owner1000": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification"
+      },
+      "foundedYear": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification; ancient or unknown foundation, null used"
+      },
+      "religionShares": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification; [U] proportions are illustrative"
+      },
+      "localNames": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification; [U] period form uncertain"
+      },
+      "tier": {
+        "status": "invented",
+        "sourceIds": [],
+        "note": "game scale: tier follows gamePopulation (balance.json settlement.cityTierMinPop)"
+      }
+    }
   }
 ]

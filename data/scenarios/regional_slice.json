@@ -117,7 +117,9 @@
     "rus": 3000,
     "sweden": 1000,
     "venice": 3500,
-    "zirids": 3000
+    "zirids": 3000,
+    "barcelona": 800,
+    "uqaylids": 800
   },
   "provenance": {
     "status": "invented",

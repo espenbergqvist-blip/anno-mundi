@@ -1,0 +1,163 @@
+[
+  {
+    "id": "sa_village_levy",
+    "name": "Village Levy",
+    "culture": "south_asia",
+    "men": 160,
+    "attack": 5,
+    "defence": 6,
+    "armour": 3,
+    "morale": 6,
+    "missile": 0,
+    "charge": 3,
+    "upkeep": 75,
+    "cost": 250,
+    "turns": 1,
+    "tags": ["infantry", "spear", "levy"],
+    "recruitFrom": ["barracks", 1],
+    "description": "Peasants raised by local lords, armed with spear and shield.",
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "Generic culture-group roster (Phase 6a; full rosters in Phase 6b). Unit type and role: model knowledge — needs verification. Stats, cost and upkeep are invented for game balance."
+    }
+  },
+  {
+    "id": "sa_sword_infantry",
+    "name": "Sword-and-Shield Infantry",
+    "culture": "south_asia",
+    "men": 140,
+    "attack": 8,
+    "defence": 9,
+    "armour": 6,
+    "morale": 9,
+    "missile": 0,
+    "charge": 5,
+    "upkeep": 120,
+    "cost": 450,
+    "turns": 1,
+    "tags": ["infantry"],
+    "recruitFrom": ["barracks", 2],
+    "description": "Trained foot soldiers with sword, spear and round shield, often from warrior lineages.",
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "Generic culture-group roster (Phase 6a; full rosters in Phase 6b). Unit type and role: model knowledge — needs verification. Stats, cost and upkeep are invented for game balance."
+    }
+  },
+  {
+    "id": "sa_longbow_archers",
+    "name": "Bamboo Bow Archers",
+    "culture": "south_asia",
+    "men": 120,
+    "attack": 6,
+    "defence": 6,
+    "armour": 6,
+    "morale": 11,
+    "missile": 13,
+    "charge": 2,
+    "upkeep": 140,
+    "cost": 560,
+    "turns": 2,
+    "tags": ["infantry", "missile"],
+    "recruitFrom": ["archery", 2],
+    "description": "Archers with the long bamboo bow, which shoots heavy arrows to a great distance.",
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "Generic culture-group roster (Phase 6a; full rosters in Phase 6b). Unit type and role: model knowledge — needs verification. Stats, cost and upkeep are invented for game balance."
+    }
+  },
+  {
+    "id": "sa_light_horse",
+    "name": "Light Horsemen",
+    "culture": "south_asia",
+    "men": 70,
+    "attack": 7,
+    "defence": 5,
+    "armour": 3,
+    "morale": 8,
+    "missile": 0,
+    "charge": 8,
+    "upkeep": 170,
+    "cost": 600,
+    "turns": 1,
+    "tags": ["cavalry", "light"],
+    "recruitFrom": ["stables", 1],
+    "description": "Riders on locally bred horses, used to scout and raid.",
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "Generic culture-group roster (Phase 6a; full rosters in Phase 6b). Unit type and role: model knowledge — needs verification. Stats, cost and upkeep are invented for game balance."
+    }
+  },
+  {
+    "id": "sa_armoured_cavalry",
+    "name": "Armoured Cavalry",
+    "culture": "south_asia",
+    "men": 60,
+    "attack": 11,
+    "defence": 9,
+    "armour": 10,
+    "morale": 12,
+    "missile": 0,
+    "charge": 10,
+    "upkeep": 270,
+    "cost": 1000,
+    "turns": 2,
+    "tags": ["cavalry", "heavy"],
+    "recruitFrom": ["stables", 3],
+    "description": "Nobles on imported horses in mail and quilted armour; horses were costly and prized.",
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "Generic culture-group roster (Phase 6a; full rosters in Phase 6b). Unit type and role: model knowledge — needs verification. Stats, cost and upkeep are invented for game balance."
+    }
+  },
+  {
+    "id": "sa_war_elephants",
+    "name": "War Elephants",
+    "culture": "south_asia",
+    "men": 16,
+    "attack": 12,
+    "defence": 10,
+    "armour": 10,
+    "morale": 10,
+    "missile": 0,
+    "charge": 18,
+    "upkeep": 400,
+    "cost": 1650,
+    "turns": 3,
+    "tags": ["elephant", "heavy"],
+    "recruitFrom": ["elephant_stables", 1],
+    "description": "The pride of South Asian armies: elephants with armour, a driver and fighters on their backs.",
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "Generic culture-group roster (Phase 6a; full rosters in Phase 6b). Unit type and role: model knowledge — needs verification. Stats, cost and upkeep are invented for game balance."
+    }
+  },
+  {
+    "id": "sa_royal_household",
+    "name": "Royal Household Horse",
+    "culture": "south_asia",
+    "men": 40,
+    "attack": 12,
+    "defence": 12,
+    "armour": 13,
+    "morale": 14,
+    "missile": 0,
+    "charge": 12,
+    "upkeep": 200,
+    "cost": 0,
+    "turns": 1,
+    "tags": ["cavalry", "heavy", "elite", "bodyguard"],
+    "recruitFrom": ["core_government", 6],
+    "description": "The king's household riders, who guard the ruler in battle.",
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "Generic culture-group roster (Phase 6a; full rosters in Phase 6b). Unit type and role: model knowledge — needs verification. Stats, cost and upkeep are invented for game balance."
+    }
+  }
+]

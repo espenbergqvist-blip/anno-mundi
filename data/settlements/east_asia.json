@@ -550,5 +550,2853 @@
         "note": "game scale: tier follows gamePopulation (balance.json settlement.cityTierMinPop)"
       }
     }
+  },
+  {
+    "id": "luoyang",
+    "name": "Luoyang",
+    "localNames": [
+      {
+        "lang": "zh",
+        "name": "洛陽"
+      },
+      {
+        "lang": "zh",
+        "name": "Luòyáng",
+        "script": "Latn"
+      }
+    ],
+    "modernName": "Luoyang, Henan, China",
+    "lat": 34.62,
+    "lon": 112.45,
+    "regionName": "Western Capital",
+    "type": "city",
+    "tier": 5,
+    "gamePopulation": 40000,
+    "historicalPopulationEstimate": {
+      "low": 100000,
+      "high": 300000
+    },
+    "owner1000": "song",
+    "localPolityName": null,
+    "culture": "east_asia",
+    "religionShares": {
+      "chinese_religion": 7000,
+      "buddhism": 3000
+    },
+    "startingBuildings": [
+      ["core_government", 5],
+      ["walls", 4],
+      ["farms", 3],
+      ["worship_chinese", 2],
+      ["markets", 2]
+    ],
+    "resources": ["silk"],
+    "isPort": false,
+    "onRiver": true,
+    "wallLevel": 4,
+    "isCapital": false,
+    "heartlandOf": ["song"],
+    "greatCity": true,
+    "foundedYear": null,
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "model knowledge — needs verification. Song Western Capital"
+    },
+    "fieldProvenance": {
+      "gamePopulation": {
+        "status": "invented",
+        "sourceIds": [],
+        "note": "game scale"
+      },
+      "owner1000": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification"
+      },
+      "foundedYear": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification; ancient or unknown foundation, null used"
+      },
+      "religionShares": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification; [U] proportions are illustrative"
+      },
+      "localNames": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification"
+      },
+      "tier": {
+        "status": "invented",
+        "sourceIds": [],
+        "note": "game scale: tier follows gamePopulation (balance.json settlement.cityTierMinPop)"
+      },
+      "historicalPopulationEstimate": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification; [U] ranges for medieval cities are wide"
+      }
+    }
+  },
+  {
+    "id": "changan",
+    "name": "Chang'an",
+    "localNames": [
+      {
+        "lang": "zh",
+        "name": "京兆"
+      },
+      {
+        "lang": "zh",
+        "name": "Jīngzhào",
+        "script": "Latn"
+      }
+    ],
+    "modernName": "Xi'an, Shaanxi, China",
+    "lat": 34.27,
+    "lon": 108.95,
+    "regionName": "Jingzhao",
+    "type": "city",
+    "tier": 5,
+    "gamePopulation": 30000,
+    "historicalPopulationEstimate": null,
+    "owner1000": "song",
+    "localPolityName": null,
+    "culture": "east_asia",
+    "religionShares": {
+      "chinese_religion": 7000,
+      "buddhism": 3000
+    },
+    "startingBuildings": [
+      ["core_government", 5],
+      ["walls", 4],
+      ["farms", 3],
+      ["worship_chinese", 2],
+      ["markets", 2]
+    ],
+    "resources": ["grain"],
+    "isPort": false,
+    "onRiver": true,
+    "wallLevel": 4,
+    "isCapital": false,
+    "heartlandOf": ["song"],
+    "greatCity": false,
+    "foundedYear": null,
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "model knowledge — needs verification. the old Tang capital Chang'an, much reduced; Jingzhao prefecture under the Song"
+    },
+    "fieldProvenance": {
+      "gamePopulation": {
+        "status": "invented",
+        "sourceIds": [],
+        "note": "game scale"
+      },
+      "owner1000": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification"
+      },
+      "foundedYear": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification; ancient or unknown foundation, null used"
+      },
+      "religionShares": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification; [U] proportions are illustrative"
+      },
+      "localNames": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification"
+      },
+      "tier": {
+        "status": "invented",
+        "sourceIds": [],
+        "note": "game scale: tier follows gamePopulation (balance.json settlement.cityTierMinPop)"
+      }
+    }
+  },
+  {
+    "id": "chengdu",
+    "name": "Chengdu",
+    "localNames": [
+      {
+        "lang": "zh",
+        "name": "成都"
+      },
+      {
+        "lang": "zh",
+        "name": "Chéngdū",
+        "script": "Latn"
+      }
+    ],
+    "modernName": "Chengdu, Sichuan, China",
+    "lat": 30.66,
+    "lon": 104.06,
+    "regionName": "Sichuan",
+    "type": "city",
+    "tier": 5,
+    "gamePopulation": 40000,
+    "historicalPopulationEstimate": {
+      "low": 100000,
+      "high": 300000
+    },
+    "owner1000": "song",
+    "localPolityName": null,
+    "culture": "east_asia",
+    "religionShares": {
+      "chinese_religion": 7000,
+      "buddhism": 3000
+    },
+    "startingBuildings": [
+      ["core_government", 5],
+      ["walls", 4],
+      ["farms", 3],
+      ["worship_chinese", 2],
+      ["markets", 2]
+    ],
+    "resources": ["silk", "tea"],
+    "isPort": false,
+    "onRiver": true,
+    "wallLevel": 4,
+    "isCapital": false,
+    "heartlandOf": ["song"],
+    "greatCity": true,
+    "foundedYear": null,
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "model knowledge — needs verification. where the first government paper money (jiaozi) was issued in 1024"
+    },
+    "fieldProvenance": {
+      "gamePopulation": {
+        "status": "invented",
+        "sourceIds": [],
+        "note": "game scale"
+      },
+      "owner1000": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification"
+      },
+      "foundedYear": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification; ancient or unknown foundation, null used"
+      },
+      "religionShares": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification; [U] proportions are illustrative"
+      },
+      "localNames": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification"
+      },
+      "tier": {
+        "status": "invented",
+        "sourceIds": [],
+        "note": "game scale: tier follows gamePopulation (balance.json settlement.cityTierMinPop)"
+      },
+      "historicalPopulationEstimate": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification; [U] ranges for medieval cities are wide"
+      }
+    }
+  },
+  {
+    "id": "quanzhou",
+    "name": "Quanzhou",
+    "localNames": [
+      {
+        "lang": "zh",
+        "name": "泉州"
+      },
+      {
+        "lang": "zh",
+        "name": "Quánzhōu",
+        "script": "Latn"
+      }
+    ],
+    "modernName": "Quanzhou, Fujian, China",
+    "lat": 24.9,
+    "lon": 118.59,
+    "regionName": "Southern Fujian",
+    "type": "city",
+    "tier": 4,
+    "gamePopulation": 20000,
+    "historicalPopulationEstimate": null,
+    "owner1000": "song",
+    "localPolityName": null,
+    "culture": "east_asia",
+    "religionShares": {
+      "chinese_religion": 6000,
+      "buddhism": 3000,
+      "sunni_islam": 500,
+      "shia_islam": 500
+    },
+    "startingBuildings": [
+      ["core_government", 4],
+      ["walls", 3],
+      ["farms", 3],
+      ["worship_chinese", 2],
+      ["ports", 2],
+      ["markets", 1]
+    ],
+    "resources": ["porcelain_clay", "silk"],
+    "isPort": true,
+    "onRiver": true,
+    "wallLevel": 3,
+    "isCapital": false,
+    "heartlandOf": ["song"],
+    "greatCity": false,
+    "foundedYear": null,
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "model knowledge — needs verification. rising maritime port with Muslim merchant quarters"
+    },
+    "fieldProvenance": {
+      "gamePopulation": {
+        "status": "invented",
+        "sourceIds": [],
+        "note": "game scale"
+      },
+      "owner1000": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification"
+      },
+      "foundedYear": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification; ancient or unknown foundation, null used"
+      },
+      "religionShares": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification; [U] proportions are illustrative"
+      },
+      "localNames": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification"
+      },
+      "tier": {
+        "status": "invented",
+        "sourceIds": [],
+        "note": "game scale: tier follows gamePopulation (balance.json settlement.cityTierMinPop)"
+      }
+    }
+  },
+  {
+    "id": "yangzhou",
+    "name": "Yangzhou",
+    "localNames": [
+      {
+        "lang": "zh",
+        "name": "揚州"
+      },
+      {
+        "lang": "zh",
+        "name": "Yángzhōu",
+        "script": "Latn"
+      }
+    ],
+    "modernName": "Yangzhou, Jiangsu, China",
+    "lat": 32.39,
+    "lon": 119.42,
+    "regionName": "Huainan",
+    "type": "city",
+    "tier": 5,
+    "gamePopulation": 30000,
+    "historicalPopulationEstimate": null,
+    "owner1000": "song",
+    "localPolityName": null,
+    "culture": "east_asia",
+    "religionShares": {
+      "chinese_religion": 7000,
+      "buddhism": 3000
+    },
+    "startingBuildings": [
+      ["core_government", 5],
+      ["walls", 4],
+      ["farms", 3],
+      ["worship_chinese", 2],
+      ["markets", 2]
+    ],
+    "resources": ["salt"],
+    "isPort": false,
+    "onRiver": true,
+    "wallLevel": 4,
+    "isCapital": false,
+    "heartlandOf": ["song"],
+    "greatCity": false,
+    "foundedYear": null,
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "model knowledge — needs verification. salt and canal city on the Grand Canal"
+    },
+    "fieldProvenance": {
+      "gamePopulation": {
+        "status": "invented",
+        "sourceIds": [],
+        "note": "game scale"
+      },
+      "owner1000": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification"
+      },
+      "foundedYear": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification; ancient or unknown foundation, null used"
+      },
+      "religionShares": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification; [U] proportions are illustrative"
+      },
+      "localNames": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification"
+      },
+      "tier": {
+        "status": "invented",
+        "sourceIds": [],
+        "note": "game scale: tier follows gamePopulation (balance.json settlement.cityTierMinPop)"
+      }
+    }
+  },
+  {
+    "id": "jiangning",
+    "name": "Jiangning",
+    "localNames": [
+      {
+        "lang": "zh",
+        "name": "江寧"
+      },
+      {
+        "lang": "zh",
+        "name": "Jiāngníng",
+        "script": "Latn"
+      }
+    ],
+    "modernName": "Nanjing, Jiangsu, China",
+    "lat": 32.06,
+    "lon": 118.78,
+    "regionName": "Jiangnan East",
+    "type": "city",
+    "tier": 5,
+    "gamePopulation": 30000,
+    "historicalPopulationEstimate": null,
+    "owner1000": "song",
+    "localPolityName": null,
+    "culture": "east_asia",
+    "religionShares": {
+      "chinese_religion": 7000,
+      "buddhism": 3000
+    },
+    "startingBuildings": [
+      ["core_government", 5],
+      ["walls", 4],
+      ["farms", 3],
+      ["worship_chinese", 2],
+      ["markets", 2]
+    ],
+    "resources": ["silk"],
+    "isPort": false,
+    "onRiver": true,
+    "wallLevel": 4,
+    "isCapital": false,
+    "heartlandOf": ["song"],
+    "greatCity": false,
+    "foundedYear": null,
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "model knowledge — needs verification. former Southern Tang capital, taken 975"
+    },
+    "fieldProvenance": {
+      "gamePopulation": {
+        "status": "invented",
+        "sourceIds": [],
+        "note": "game scale"
+      },
+      "owner1000": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification"
+      },
+      "foundedYear": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification; ancient or unknown foundation, null used"
+      },
+      "religionShares": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification; [U] proportions are illustrative"
+      },
+      "localNames": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification"
+      },
+      "tier": {
+        "status": "invented",
+        "sourceIds": [],
+        "note": "game scale: tier follows gamePopulation (balance.json settlement.cityTierMinPop)"
+      }
+    }
+  },
+  {
+    "id": "taiyuan",
+    "name": "Taiyuan",
+    "localNames": [
+      {
+        "lang": "zh",
+        "name": "太原"
+      },
+      {
+        "lang": "zh",
+        "name": "Tàiyuán",
+        "script": "Latn"
+      }
+    ],
+    "modernName": "Taiyuan, Shanxi, China",
+    "lat": 37.87,
+    "lon": 112.55,
+    "regionName": "Hedong",
+    "type": "city",
+    "tier": 4,
+    "gamePopulation": 18000,
+    "historicalPopulationEstimate": null,
+    "owner1000": "song",
+    "localPolityName": null,
+    "culture": "east_asia",
+    "religionShares": {
+      "chinese_religion": 7000,
+      "buddhism": 3000
+    },
+    "startingBuildings": [
+      ["core_government", 4],
+      ["walls", 4],
+      ["farms", 3],
+      ["worship_chinese", 2],
+      ["markets", 1]
+    ],
+    "resources": ["iron"],
+    "isPort": false,
+    "onRiver": true,
+    "wallLevel": 4,
+    "isCapital": false,
+    "heartlandOf": ["song"],
+    "greatCity": false,
+    "foundedYear": null,
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "model knowledge — needs verification. rebuilt after the Song conquest of the Northern Han (979)"
+    },
+    "fieldProvenance": {
+      "gamePopulation": {
+        "status": "invented",
+        "sourceIds": [],
+        "note": "game scale"
+      },
+      "owner1000": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification"
+      },
+      "foundedYear": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification; ancient or unknown foundation, null used"
+      },
+      "religionShares": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification; [U] proportions are illustrative"
+      },
+      "localNames": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification"
+      },
+      "tier": {
+        "status": "invented",
+        "sourceIds": [],
+        "note": "game scale: tier follows gamePopulation (balance.json settlement.cityTierMinPop)"
+      }
+    }
+  },
+  {
+    "id": "jiangling",
+    "name": "Jiangling",
+    "localNames": [
+      {
+        "lang": "zh",
+        "name": "江陵"
+      },
+      {
+        "lang": "zh",
+        "name": "Jiānglíng",
+        "script": "Latn"
+      }
+    ],
+    "modernName": "Jingzhou, Hubei, China",
+    "lat": 30.33,
+    "lon": 112.2,
+    "regionName": "Jinghu North",
+    "type": "city",
+    "tier": 4,
+    "gamePopulation": 18000,
+    "historicalPopulationEstimate": null,
+    "owner1000": "song",
+    "localPolityName": null,
+    "culture": "east_asia",
+    "religionShares": {
+      "chinese_religion": 7000,
+      "buddhism": 3000
+    },
+    "startingBuildings": [
+      ["core_government", 4],
+      ["walls", 3],
+      ["farms", 3],
+      ["worship_chinese", 2],
+      ["markets", 1]
+    ],
+    "resources": ["grain"],
+    "isPort": false,
+    "onRiver": true,
+    "wallLevel": 3,
+    "isCapital": false,
+    "heartlandOf": ["song"],
+    "greatCity": false,
+    "foundedYear": null,
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "model knowledge — needs verification"
+    },
+    "fieldProvenance": {
+      "gamePopulation": {
+        "status": "invented",
+        "sourceIds": [],
+        "note": "game scale"
+      },
+      "owner1000": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification"
+      },
+      "foundedYear": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification; ancient or unknown foundation, null used"
+      },
+      "religionShares": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification; [U] proportions are illustrative"
+      },
+      "localNames": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification"
+      },
+      "tier": {
+        "status": "invented",
+        "sourceIds": [],
+        "note": "game scale: tier follows gamePopulation (balance.json settlement.cityTierMinPop)"
+      }
+    }
+  },
+  {
+    "id": "changsha",
+    "name": "Changsha",
+    "localNames": [
+      {
+        "lang": "zh",
+        "name": "潭州"
+      },
+      {
+        "lang": "zh",
+        "name": "Tánzhōu",
+        "script": "Latn"
+      }
+    ],
+    "modernName": "Changsha, Hunan, China",
+    "lat": 28.2,
+    "lon": 112.97,
+    "regionName": "Jinghu South",
+    "type": "city",
+    "tier": 4,
+    "gamePopulation": 15000,
+    "historicalPopulationEstimate": null,
+    "owner1000": "song",
+    "localPolityName": null,
+    "culture": "east_asia",
+    "religionShares": {
+      "chinese_religion": 7000,
+      "buddhism": 3000
+    },
+    "startingBuildings": [
+      ["core_government", 4],
+      ["walls", 3],
+      ["farms", 3],
+      ["worship_chinese", 2],
+      ["markets", 1]
+    ],
+    "resources": ["tea"],
+    "isPort": false,
+    "onRiver": true,
+    "wallLevel": 3,
+    "isCapital": false,
+    "heartlandOf": ["song"],
+    "greatCity": false,
+    "foundedYear": null,
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "model knowledge — needs verification. Tanzhou; Yuelu Academy founded 976"
+    },
+    "fieldProvenance": {
+      "gamePopulation": {
+        "status": "invented",
+        "sourceIds": [],
+        "note": "game scale"
+      },
+      "owner1000": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification"
+      },
+      "foundedYear": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification; ancient or unknown foundation, null used"
+      },
+      "religionShares": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification; [U] proportions are illustrative"
+      },
+      "localNames": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification"
+      },
+      "tier": {
+        "status": "invented",
+        "sourceIds": [],
+        "note": "game scale: tier follows gamePopulation (balance.json settlement.cityTierMinPop)"
+      }
+    }
+  },
+  {
+    "id": "hongzhou",
+    "name": "Hongzhou",
+    "localNames": [
+      {
+        "lang": "zh",
+        "name": "洪州"
+      },
+      {
+        "lang": "zh",
+        "name": "Hóngzhōu",
+        "script": "Latn"
+      }
+    ],
+    "modernName": "Nanchang, Jiangxi, China",
+    "lat": 28.68,
+    "lon": 115.86,
+    "regionName": "Jiangnan West",
+    "type": "city",
+    "tier": 4,
+    "gamePopulation": 15000,
+    "historicalPopulationEstimate": null,
+    "owner1000": "song",
+    "localPolityName": null,
+    "culture": "east_asia",
+    "religionShares": {
+      "chinese_religion": 7000,
+      "buddhism": 3000
+    },
+    "startingBuildings": [
+      ["core_government", 4],
+      ["walls", 3],
+      ["farms", 3],
+      ["worship_chinese", 2],
+      ["markets", 1]
+    ],
+    "resources": ["porcelain_clay"],
+    "isPort": false,
+    "onRiver": true,
+    "wallLevel": 3,
+    "isCapital": false,
+    "heartlandOf": ["song"],
+    "greatCity": false,
+    "foundedYear": null,
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "model knowledge — needs verification"
+    },
+    "fieldProvenance": {
+      "gamePopulation": {
+        "status": "invented",
+        "sourceIds": [],
+        "note": "game scale"
+      },
+      "owner1000": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification"
+      },
+      "foundedYear": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification; ancient or unknown foundation, null used"
+      },
+      "religionShares": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification; [U] proportions are illustrative"
+      },
+      "localNames": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification"
+      },
+      "tier": {
+        "status": "invented",
+        "sourceIds": [],
+        "note": "game scale: tier follows gamePopulation (balance.json settlement.cityTierMinPop)"
+      }
+    }
+  },
+  {
+    "id": "fuzhou",
+    "name": "Fuzhou",
+    "localNames": [
+      {
+        "lang": "zh",
+        "name": "福州"
+      },
+      {
+        "lang": "zh",
+        "name": "Fúzhōu",
+        "script": "Latn"
+      }
+    ],
+    "modernName": "Fuzhou, Fujian, China",
+    "lat": 26.08,
+    "lon": 119.3,
+    "regionName": "Fujian",
+    "type": "city",
+    "tier": 4,
+    "gamePopulation": 18000,
+    "historicalPopulationEstimate": null,
+    "owner1000": "song",
+    "localPolityName": null,
+    "culture": "east_asia",
+    "religionShares": {
+      "chinese_religion": 7000,
+      "buddhism": 3000
+    },
+    "startingBuildings": [
+      ["core_government", 4],
+      ["walls", 3],
+      ["farms", 3],
+      ["worship_chinese", 2],
+      ["ports", 2],
+      ["markets", 1]
+    ],
+    "resources": ["timber"],
+    "isPort": true,
+    "onRiver": true,
+    "wallLevel": 3,
+    "isCapital": false,
+    "heartlandOf": ["song"],
+    "greatCity": false,
+    "foundedYear": null,
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "model knowledge — needs verification"
+    },
+    "fieldProvenance": {
+      "gamePopulation": {
+        "status": "invented",
+        "sourceIds": [],
+        "note": "game scale"
+      },
+      "owner1000": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification"
+      },
+      "foundedYear": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification; ancient or unknown foundation, null used"
+      },
+      "religionShares": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification; [U] proportions are illustrative"
+      },
+      "localNames": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification"
+      },
+      "tier": {
+        "status": "invented",
+        "sourceIds": [],
+        "note": "game scale: tier follows gamePopulation (balance.json settlement.cityTierMinPop)"
+      }
+    }
+  },
+  {
+    "id": "mingzhou",
+    "name": "Mingzhou",
+    "localNames": [
+      {
+        "lang": "zh",
+        "name": "明州"
+      },
+      {
+        "lang": "zh",
+        "name": "Míngzhōu",
+        "script": "Latn"
+      }
+    ],
+    "modernName": "Ningbo, Zhejiang, China",
+    "lat": 29.87,
+    "lon": 121.55,
+    "regionName": "Liangzhe East",
+    "type": "city",
+    "tier": 4,
+    "gamePopulation": 15000,
+    "historicalPopulationEstimate": null,
+    "owner1000": "song",
+    "localPolityName": null,
+    "culture": "east_asia",
+    "religionShares": {
+      "chinese_religion": 7000,
+      "buddhism": 3000
+    },
+    "startingBuildings": [
+      ["core_government", 4],
+      ["walls", 3],
+      ["farms", 3],
+      ["worship_chinese", 2],
+      ["ports", 2],
+      ["markets", 1]
+    ],
+    "resources": ["fish"],
+    "isPort": true,
+    "onRiver": true,
+    "wallLevel": 3,
+    "isCapital": false,
+    "heartlandOf": ["song"],
+    "greatCity": false,
+    "foundedYear": null,
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "model knowledge — needs verification. port for Goryeo and Japan"
+    },
+    "fieldProvenance": {
+      "gamePopulation": {
+        "status": "invented",
+        "sourceIds": [],
+        "note": "game scale"
+      },
+      "owner1000": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification"
+      },
+      "foundedYear": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification; ancient or unknown foundation, null used"
+      },
+      "religionShares": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification; [U] proportions are illustrative"
+      },
+      "localNames": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification"
+      },
+      "tier": {
+        "status": "invented",
+        "sourceIds": [],
+        "note": "game scale: tier follows gamePopulation (balance.json settlement.cityTierMinPop)"
+      }
+    }
+  },
+  {
+    "id": "zhending",
+    "name": "Zhending",
+    "localNames": [
+      {
+        "lang": "zh",
+        "name": "真定"
+      },
+      {
+        "lang": "zh",
+        "name": "Zhēndìng",
+        "script": "Latn"
+      }
+    ],
+    "modernName": "Zhengding, Hebei, China",
+    "lat": 38.15,
+    "lon": 114.57,
+    "regionName": "Hebei West",
+    "type": "city",
+    "tier": 4,
+    "gamePopulation": 15000,
+    "historicalPopulationEstimate": null,
+    "owner1000": "song",
+    "localPolityName": null,
+    "culture": "east_asia",
+    "religionShares": {
+      "chinese_religion": 7000,
+      "buddhism": 3000
+    },
+    "startingBuildings": [
+      ["core_government", 4],
+      ["walls", 4],
+      ["farms", 3],
+      ["worship_chinese", 2],
+      ["markets", 1]
+    ],
+    "resources": ["iron"],
+    "isPort": false,
+    "onRiver": true,
+    "wallLevel": 4,
+    "isCapital": false,
+    "heartlandOf": ["song"],
+    "greatCity": false,
+    "foundedYear": null,
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "model knowledge — needs verification. frontier prefecture facing the Liao"
+    },
+    "fieldProvenance": {
+      "gamePopulation": {
+        "status": "invented",
+        "sourceIds": [],
+        "note": "game scale"
+      },
+      "owner1000": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification"
+      },
+      "foundedYear": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification; ancient or unknown foundation, null used"
+      },
+      "religionShares": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification; [U] proportions are illustrative"
+      },
+      "localNames": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification"
+      },
+      "tier": {
+        "status": "invented",
+        "sourceIds": [],
+        "note": "game scale: tier follows gamePopulation (balance.json settlement.cityTierMinPop)"
+      }
+    }
+  },
+  {
+    "id": "guilin",
+    "name": "Guilin",
+    "localNames": [
+      {
+        "lang": "zh",
+        "name": "桂州"
+      },
+      {
+        "lang": "zh",
+        "name": "Guìzhōu",
+        "script": "Latn"
+      }
+    ],
+    "modernName": "Guilin, Guangxi, China",
+    "lat": 25.27,
+    "lon": 110.29,
+    "regionName": "Guangnan West",
+    "type": "city",
+    "tier": 3,
+    "gamePopulation": 7000,
+    "historicalPopulationEstimate": null,
+    "owner1000": "song",
+    "localPolityName": null,
+    "culture": "east_asia",
+    "religionShares": {
+      "chinese_religion": 7000,
+      "buddhism": 3000
+    },
+    "startingBuildings": [
+      ["core_government", 3],
+      ["walls", 2],
+      ["farms", 2],
+      ["worship_chinese", 1],
+      ["markets", 1]
+    ],
+    "resources": ["timber"],
+    "isPort": false,
+    "onRiver": true,
+    "wallLevel": 2,
+    "isCapital": false,
+    "heartlandOf": ["song"],
+    "greatCity": false,
+    "foundedYear": null,
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "model knowledge — needs verification. Guizhou, frontier of the south-west"
+    },
+    "fieldProvenance": {
+      "gamePopulation": {
+        "status": "invented",
+        "sourceIds": [],
+        "note": "game scale"
+      },
+      "owner1000": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification"
+      },
+      "foundedYear": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification; ancient or unknown foundation, null used"
+      },
+      "religionShares": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification; [U] proportions are illustrative"
+      },
+      "localNames": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification"
+      },
+      "tier": {
+        "status": "invented",
+        "sourceIds": [],
+        "note": "game scale: tier follows gamePopulation (balance.json settlement.cityTierMinPop)"
+      }
+    }
+  },
+  {
+    "id": "yanjing",
+    "name": "Yanjing",
+    "localNames": [
+      {
+        "lang": "zh",
+        "name": "燕京"
+      },
+      {
+        "lang": "zh",
+        "name": "Yānjīng",
+        "script": "Latn"
+      }
+    ],
+    "modernName": "Beijing, China",
+    "lat": 39.9,
+    "lon": 116.4,
+    "regionName": "Southern Capital",
+    "type": "city",
+    "tier": 5,
+    "gamePopulation": 30000,
+    "historicalPopulationEstimate": null,
+    "owner1000": "liao",
+    "localPolityName": null,
+    "culture": "east_asia",
+    "religionShares": {
+      "buddhism": 5500,
+      "chinese_religion": 4000,
+      "tengri_steppe": 500
+    },
+    "startingBuildings": [
+      ["core_government", 5],
+      ["walls", 4],
+      ["farms", 3],
+      ["worship_buddhist", 2],
+      ["markets", 2]
+    ],
+    "resources": ["iron", "silk"],
+    "isPort": false,
+    "onRiver": false,
+    "wallLevel": 4,
+    "isCapital": false,
+    "heartlandOf": ["liao"],
+    "greatCity": true,
+    "foundedYear": null,
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "model knowledge — needs verification. Liao Southern Capital (Nanjing); among the Sixteen Prefectures ceded in 938"
+    },
+    "fieldProvenance": {
+      "gamePopulation": {
+        "status": "invented",
+        "sourceIds": [],
+        "note": "game scale"
+      },
+      "owner1000": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification"
+      },
+      "foundedYear": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification; ancient or unknown foundation, null used"
+      },
+      "religionShares": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification; [U] proportions are illustrative"
+      },
+      "localNames": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification"
+      },
+      "tier": {
+        "status": "invented",
+        "sourceIds": [],
+        "note": "game scale: tier follows gamePopulation (balance.json settlement.cityTierMinPop)"
+      }
+    }
+  },
+  {
+    "id": "dongjing",
+    "name": "Dongjing",
+    "localNames": [
+      {
+        "lang": "zh",
+        "name": "東京"
+      },
+      {
+        "lang": "zh",
+        "name": "Dōngjīng",
+        "script": "Latn"
+      }
+    ],
+    "modernName": "Liaoyang, Liaoning, China",
+    "lat": 41.27,
+    "lon": 123.17,
+    "regionName": "Eastern Capital",
+    "type": "city",
+    "tier": 4,
+    "gamePopulation": 12000,
+    "historicalPopulationEstimate": null,
+    "owner1000": "liao",
+    "localPolityName": null,
+    "culture": "east_asia",
+    "religionShares": {
+      "buddhism": 6000,
+      "chinese_religion": 2500,
+      "tengri_steppe": 1500
+    },
+    "startingBuildings": [
+      ["core_government", 4],
+      ["walls", 3],
+      ["farms", 3],
+      ["worship_buddhist", 2],
+      ["markets", 1]
+    ],
+    "resources": ["grain"],
+    "isPort": false,
+    "onRiver": true,
+    "wallLevel": 3,
+    "isCapital": false,
+    "heartlandOf": ["liao"],
+    "greatCity": false,
+    "foundedYear": null,
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "model knowledge — needs verification. Liao Eastern Capital, many Balhae settlers"
+    },
+    "fieldProvenance": {
+      "gamePopulation": {
+        "status": "invented",
+        "sourceIds": [],
+        "note": "game scale"
+      },
+      "owner1000": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification"
+      },
+      "foundedYear": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification; ancient or unknown foundation, null used"
+      },
+      "religionShares": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification; [U] proportions are illustrative"
+      },
+      "localNames": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification"
+      },
+      "tier": {
+        "status": "invented",
+        "sourceIds": [],
+        "note": "game scale: tier follows gamePopulation (balance.json settlement.cityTierMinPop)"
+      }
+    }
+  },
+  {
+    "id": "yunzhou",
+    "name": "Yunzhou",
+    "localNames": [
+      {
+        "lang": "zh",
+        "name": "雲州"
+      },
+      {
+        "lang": "zh",
+        "name": "Yúnzhōu",
+        "script": "Latn"
+      }
+    ],
+    "modernName": "Datong, Shanxi, China",
+    "lat": 40.08,
+    "lon": 113.3,
+    "regionName": "Yunzhou",
+    "type": "city",
+    "tier": 4,
+    "gamePopulation": 10000,
+    "historicalPopulationEstimate": null,
+    "owner1000": "liao",
+    "localPolityName": null,
+    "culture": "east_asia",
+    "religionShares": {
+      "buddhism": 6000,
+      "chinese_religion": 3500,
+      "tengri_steppe": 500
+    },
+    "startingBuildings": [
+      ["core_government", 4],
+      ["walls", 3],
+      ["farms", 3],
+      ["worship_buddhist", 2],
+      ["markets", 1]
+    ],
+    "resources": ["horses"],
+    "isPort": false,
+    "onRiver": false,
+    "wallLevel": 3,
+    "isCapital": false,
+    "heartlandOf": ["liao"],
+    "greatCity": false,
+    "foundedYear": null,
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "model knowledge — needs verification. becomes the Liao Western Capital in 1044"
+    },
+    "fieldProvenance": {
+      "gamePopulation": {
+        "status": "invented",
+        "sourceIds": [],
+        "note": "game scale"
+      },
+      "owner1000": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification"
+      },
+      "foundedYear": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification; ancient or unknown foundation, null used"
+      },
+      "religionShares": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification; [U] proportions are illustrative"
+      },
+      "localNames": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification"
+      },
+      "tier": {
+        "status": "invented",
+        "sourceIds": [],
+        "note": "game scale: tier follows gamePopulation (balance.json settlement.cityTierMinPop)"
+      }
+    }
+  },
+  {
+    "id": "seogyeong",
+    "name": "Seogyeong",
+    "localNames": [
+      {
+        "lang": "ko",
+        "name": "서경"
+      },
+      {
+        "lang": "ko",
+        "name": "Seogyeong",
+        "script": "Latn"
+      }
+    ],
+    "modernName": "Pyongyang, North Korea",
+    "lat": 39.02,
+    "lon": 125.75,
+    "regionName": "Western Capital",
+    "type": "city",
+    "tier": 4,
+    "gamePopulation": 15000,
+    "historicalPopulationEstimate": null,
+    "owner1000": "goryeo",
+    "localPolityName": null,
+    "culture": "east_asia",
+    "religionShares": {
+      "buddhism": 8000,
+      "chinese_religion": 2000
+    },
+    "startingBuildings": [
+      ["core_government", 4],
+      ["walls", 3],
+      ["farms", 3],
+      ["worship_buddhist", 2],
+      ["markets", 1]
+    ],
+    "resources": ["iron"],
+    "isPort": false,
+    "onRiver": true,
+    "wallLevel": 3,
+    "isCapital": false,
+    "heartlandOf": ["goryeo"],
+    "greatCity": false,
+    "foundedYear": null,
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "model knowledge — needs verification. Goryeo Western Capital on the old Goguryeo site"
+    },
+    "fieldProvenance": {
+      "gamePopulation": {
+        "status": "invented",
+        "sourceIds": [],
+        "note": "game scale"
+      },
+      "owner1000": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification"
+      },
+      "foundedYear": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification; ancient or unknown foundation, null used"
+      },
+      "religionShares": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification; [U] proportions are illustrative"
+      },
+      "localNames": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification"
+      },
+      "tier": {
+        "status": "invented",
+        "sourceIds": [],
+        "note": "game scale: tier follows gamePopulation (balance.json settlement.cityTierMinPop)"
+      }
+    }
+  },
+  {
+    "id": "gyeongju",
+    "name": "Gyeongju",
+    "localNames": [
+      {
+        "lang": "ko",
+        "name": "경주"
+      },
+      {
+        "lang": "ko",
+        "name": "Gyeongju",
+        "script": "Latn"
+      }
+    ],
+    "modernName": "Gyeongju, South Korea",
+    "lat": 35.84,
+    "lon": 129.21,
+    "regionName": "Eastern Capital",
+    "type": "city",
+    "tier": 4,
+    "gamePopulation": 12000,
+    "historicalPopulationEstimate": null,
+    "owner1000": "goryeo",
+    "localPolityName": null,
+    "culture": "east_asia",
+    "religionShares": {
+      "buddhism": 8500,
+      "chinese_religion": 1500
+    },
+    "startingBuildings": [
+      ["core_government", 4],
+      ["walls", 3],
+      ["farms", 3],
+      ["worship_buddhist", 2],
+      ["markets", 1]
+    ],
+    "resources": ["copper"],
+    "isPort": false,
+    "onRiver": false,
+    "wallLevel": 3,
+    "isCapital": false,
+    "heartlandOf": ["goryeo"],
+    "greatCity": false,
+    "foundedYear": null,
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "model knowledge — needs verification. former Silla capital, Goryeo Eastern Capital"
+    },
+    "fieldProvenance": {
+      "gamePopulation": {
+        "status": "invented",
+        "sourceIds": [],
+        "note": "game scale"
+      },
+      "owner1000": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification"
+      },
+      "foundedYear": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification; ancient or unknown foundation, null used"
+      },
+      "religionShares": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification; [U] proportions are illustrative"
+      },
+      "localNames": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification"
+      },
+      "tier": {
+        "status": "invented",
+        "sourceIds": [],
+        "note": "game scale: tier follows gamePopulation (balance.json settlement.cityTierMinPop)"
+      }
+    }
+  },
+  {
+    "id": "dazaifu",
+    "name": "Dazaifu",
+    "localNames": [
+      {
+        "lang": "ja",
+        "name": "大宰府"
+      },
+      {
+        "lang": "ja",
+        "name": "Dazaifu",
+        "script": "Latn"
+      }
+    ],
+    "modernName": "Dazaifu, Fukuoka, Japan",
+    "lat": 33.52,
+    "lon": 130.52,
+    "regionName": "Kyushu",
+    "type": "city",
+    "tier": 3,
+    "gamePopulation": 6000,
+    "historicalPopulationEstimate": null,
+    "owner1000": "japan",
+    "localPolityName": null,
+    "culture": "east_asia",
+    "religionShares": {
+      "shinto_buddhist": 10000
+    },
+    "startingBuildings": [
+      ["core_government", 3],
+      ["walls", 2],
+      ["farms", 2],
+      ["worship_shinto_buddhist", 1],
+      ["markets", 1]
+    ],
+    "resources": ["timber"],
+    "isPort": false,
+    "onRiver": false,
+    "wallLevel": 2,
+    "isCapital": false,
+    "heartlandOf": ["japan"],
+    "greatCity": false,
+    "foundedYear": null,
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "model knowledge — needs verification. government headquarters for Kyushu and foreign contacts"
+    },
+    "fieldProvenance": {
+      "gamePopulation": {
+        "status": "invented",
+        "sourceIds": [],
+        "note": "game scale"
+      },
+      "owner1000": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification"
+      },
+      "foundedYear": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification; ancient or unknown foundation, null used"
+      },
+      "religionShares": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification; [U] proportions are illustrative"
+      },
+      "localNames": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification"
+      },
+      "tier": {
+        "status": "invented",
+        "sourceIds": [],
+        "note": "game scale: tier follows gamePopulation (balance.json settlement.cityTierMinPop)"
+      }
+    }
+  },
+  {
+    "id": "nara",
+    "name": "Nara",
+    "localNames": [
+      {
+        "lang": "ja",
+        "name": "奈良"
+      },
+      {
+        "lang": "ja",
+        "name": "Nara",
+        "script": "Latn"
+      }
+    ],
+    "modernName": "Nara, Japan",
+    "lat": 34.68,
+    "lon": 135.8,
+    "regionName": "Yamato",
+    "type": "city",
+    "tier": 3,
+    "gamePopulation": 8000,
+    "historicalPopulationEstimate": null,
+    "owner1000": "japan",
+    "localPolityName": null,
+    "culture": "east_asia",
+    "religionShares": {
+      "shinto_buddhist": 10000
+    },
+    "startingBuildings": [
+      ["core_government", 3],
+      ["walls", 2],
+      ["farms", 2],
+      ["worship_shinto_buddhist", 1],
+      ["markets", 1]
+    ],
+    "resources": ["copper"],
+    "isPort": false,
+    "onRiver": false,
+    "wallLevel": 2,
+    "isCapital": false,
+    "heartlandOf": ["japan"],
+    "greatCity": false,
+    "foundedYear": null,
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "model knowledge — needs verification. former capital, great temples such as Tōdai-ji"
+    },
+    "fieldProvenance": {
+      "gamePopulation": {
+        "status": "invented",
+        "sourceIds": [],
+        "note": "game scale"
+      },
+      "owner1000": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification"
+      },
+      "foundedYear": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification; ancient or unknown foundation, null used"
+      },
+      "religionShares": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification; [U] proportions are illustrative"
+      },
+      "localNames": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification"
+      },
+      "tier": {
+        "status": "invented",
+        "sourceIds": [],
+        "note": "game scale: tier follows gamePopulation (balance.json settlement.cityTierMinPop)"
+      }
+    }
+  },
+  {
+    "id": "tagajo",
+    "name": "Tagajō",
+    "localNames": [
+      {
+        "lang": "ja",
+        "name": "多賀城"
+      },
+      {
+        "lang": "ja",
+        "name": "Tagajō",
+        "script": "Latn"
+      }
+    ],
+    "modernName": "Tagajō, Miyagi, Japan",
+    "lat": 38.29,
+    "lon": 140.99,
+    "regionName": "Mutsu",
+    "type": "castle",
+    "tier": 2,
+    "gamePopulation": 1500,
+    "historicalPopulationEstimate": null,
+    "owner1000": "japan",
+    "localPolityName": null,
+    "culture": "east_asia",
+    "religionShares": {
+      "shinto_buddhist": 10000
+    },
+    "startingBuildings": [
+      ["core_government", 2],
+      ["walls", 1],
+      ["farms", 1],
+      ["worship_shinto_buddhist", 1],
+      ["ports", 1]
+    ],
+    "resources": ["gold", "horses"],
+    "isPort": true,
+    "onRiver": false,
+    "wallLevel": 1,
+    "isCapital": false,
+    "heartlandOf": [],
+    "greatCity": false,
+    "foundedYear": null,
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "model knowledge — needs verification. provincial headquarters of Mutsu on the northern frontier"
+    },
+    "fieldProvenance": {
+      "gamePopulation": {
+        "status": "invented",
+        "sourceIds": [],
+        "note": "game scale"
+      },
+      "owner1000": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification"
+      },
+      "foundedYear": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification; ancient or unknown foundation, null used"
+      },
+      "religionShares": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification; [U] proportions are illustrative"
+      },
+      "localNames": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification"
+      },
+      "tier": {
+        "status": "invented",
+        "sourceIds": [],
+        "note": "game scale: tier follows gamePopulation (balance.json settlement.cityTierMinPop)"
+      }
+    }
+  },
+  {
+    "id": "dali",
+    "name": "Dali",
+    "localNames": [
+      {
+        "lang": "zh",
+        "name": "大理"
+      },
+      {
+        "lang": "zh",
+        "name": "Dàlǐ",
+        "script": "Latn"
+      }
+    ],
+    "modernName": "Dali, Yunnan, China",
+    "lat": 25.6,
+    "lon": 100.27,
+    "regionName": "Erhai",
+    "type": "city",
+    "tier": 4,
+    "gamePopulation": 12000,
+    "historicalPopulationEstimate": null,
+    "owner1000": "dali",
+    "localPolityName": null,
+    "culture": "east_asia",
+    "religionShares": {
+      "buddhism": 9000,
+      "chinese_religion": 1000
+    },
+    "startingBuildings": [
+      ["core_government", 4],
+      ["walls", 3],
+      ["farms", 3],
+      ["worship_buddhist", 2],
+      ["markets", 1]
+    ],
+    "resources": ["horses", "tea"],
+    "isPort": false,
+    "onRiver": false,
+    "wallLevel": 3,
+    "isCapital": true,
+    "heartlandOf": ["dali"],
+    "greatCity": false,
+    "foundedYear": null,
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "model knowledge — needs verification. Duan capital (Yangjumie) by Lake Erhai; Bai culture shown under the East Asian group as a game approximation"
+    },
+    "fieldProvenance": {
+      "gamePopulation": {
+        "status": "invented",
+        "sourceIds": [],
+        "note": "game scale"
+      },
+      "owner1000": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification"
+      },
+      "foundedYear": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification; ancient or unknown foundation, null used"
+      },
+      "religionShares": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification; [U] proportions are illustrative"
+      },
+      "localNames": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification"
+      },
+      "tier": {
+        "status": "invented",
+        "sourceIds": [],
+        "note": "game scale: tier follows gamePopulation (balance.json settlement.cityTierMinPop)"
+      }
+    }
+  },
+  {
+    "id": "shanchan",
+    "name": "Shanchan",
+    "localNames": [
+      {
+        "lang": "zh",
+        "name": "鄯闡"
+      },
+      {
+        "lang": "zh",
+        "name": "Shànchǎn",
+        "script": "Latn"
+      }
+    ],
+    "modernName": "Kunming, Yunnan, China",
+    "lat": 25.04,
+    "lon": 102.71,
+    "regionName": "Eastern Yunnan",
+    "type": "city",
+    "tier": 3,
+    "gamePopulation": 6000,
+    "historicalPopulationEstimate": null,
+    "owner1000": "dali",
+    "localPolityName": null,
+    "culture": "east_asia",
+    "religionShares": {
+      "buddhism": 8500,
+      "chinese_religion": 1500
+    },
+    "startingBuildings": [
+      ["core_government", 3],
+      ["walls", 2],
+      ["farms", 2],
+      ["worship_buddhist", 1],
+      ["markets", 1]
+    ],
+    "resources": ["copper"],
+    "isPort": false,
+    "onRiver": false,
+    "wallLevel": 2,
+    "isCapital": false,
+    "heartlandOf": ["dali"],
+    "greatCity": false,
+    "foundedYear": null,
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "model knowledge — needs verification. Dali's eastern capital"
+    },
+    "fieldProvenance": {
+      "gamePopulation": {
+        "status": "invented",
+        "sourceIds": [],
+        "note": "game scale"
+      },
+      "owner1000": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification"
+      },
+      "foundedYear": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification; ancient or unknown foundation, null used"
+      },
+      "religionShares": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification; [U] proportions are illustrative"
+      },
+      "localNames": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification"
+      },
+      "tier": {
+        "status": "invented",
+        "sourceIds": [],
+        "note": "game scale: tier follows gamePopulation (balance.json settlement.cityTierMinPop)"
+      }
+    }
+  },
+  {
+    "id": "daila",
+    "name": "Đại La",
+    "localNames": [
+      {
+        "lang": "vi",
+        "name": "Đại La",
+        "script": "Latn"
+      }
+    ],
+    "modernName": "Hanoi, Vietnam",
+    "lat": 21.03,
+    "lon": 105.85,
+    "regionName": "Red River delta",
+    "type": "city",
+    "tier": 3,
+    "gamePopulation": 8000,
+    "historicalPopulationEstimate": null,
+    "owner1000": "daicoviet",
+    "localPolityName": null,
+    "culture": "east_asia",
+    "religionShares": {
+      "buddhism": 7000,
+      "chinese_religion": 3000
+    },
+    "startingBuildings": [
+      ["core_government", 3],
+      ["walls", 2],
+      ["farms", 2],
+      ["worship_buddhist", 1],
+      ["markets", 1]
+    ],
+    "resources": ["grain"],
+    "isPort": false,
+    "onRiver": true,
+    "wallLevel": 2,
+    "isCapital": false,
+    "heartlandOf": ["daicoviet"],
+    "greatCity": false,
+    "foundedYear": null,
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "model knowledge — needs verification. old citadel of the Tang protectorate; Thăng Long from 1010"
+    },
+    "fieldProvenance": {
+      "gamePopulation": {
+        "status": "invented",
+        "sourceIds": [],
+        "note": "game scale"
+      },
+      "owner1000": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification"
+      },
+      "foundedYear": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification; ancient or unknown foundation, null used"
+      },
+      "religionShares": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification; [U] proportions are illustrative"
+      },
+      "localNames": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification"
+      },
+      "tier": {
+        "status": "invented",
+        "sourceIds": [],
+        "note": "game scale: tier follows gamePopulation (balance.json settlement.cityTierMinPop)"
+      }
+    }
+  },
+  {
+    "id": "hoanchau",
+    "name": "Hoan Châu",
+    "localNames": [
+      {
+        "lang": "vi",
+        "name": "Hoan Châu",
+        "script": "Latn"
+      }
+    ],
+    "modernName": "Vinh, Nghệ An, Vietnam",
+    "lat": 18.68,
+    "lon": 105.68,
+    "regionName": "Hoan Châu",
+    "type": "city",
+    "tier": 2,
+    "gamePopulation": 2500,
+    "historicalPopulationEstimate": null,
+    "owner1000": "daicoviet",
+    "localPolityName": null,
+    "culture": "east_asia",
+    "religionShares": {
+      "buddhism": 7000,
+      "chinese_religion": 3000
+    },
+    "startingBuildings": [
+      ["core_government", 2],
+      ["walls", 1],
+      ["farms", 1],
+      ["worship_buddhist", 1],
+      ["ports", 1]
+    ],
+    "resources": ["timber"],
+    "isPort": true,
+    "onRiver": false,
+    "wallLevel": 1,
+    "isCapital": false,
+    "heartlandOf": ["daicoviet"],
+    "greatCity": false,
+    "foundedYear": null,
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "model knowledge — needs verification. southern frontier province facing Champa"
+    },
+    "fieldProvenance": {
+      "gamePopulation": {
+        "status": "invented",
+        "sourceIds": [],
+        "note": "game scale"
+      },
+      "owner1000": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification"
+      },
+      "foundedYear": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification; ancient or unknown foundation, null used"
+      },
+      "religionShares": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification; [U] proportions are illustrative"
+      },
+      "localNames": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification"
+      },
+      "tier": {
+        "status": "invented",
+        "sourceIds": [],
+        "note": "game scale: tier follows gamePopulation (balance.json settlement.cityTierMinPop)"
+      }
+    }
+  },
+  {
+    "id": "xiazhou",
+    "name": "Xiazhou",
+    "localNames": [
+      {
+        "lang": "zh",
+        "name": "夏州"
+      },
+      {
+        "lang": "zh",
+        "name": "Xiàzhōu",
+        "script": "Latn"
+      }
+    ],
+    "modernName": "Tongwancheng, Shaanxi, China",
+    "lat": 37.99,
+    "lon": 108.86,
+    "regionName": "Ordos",
+    "type": "city",
+    "tier": 3,
+    "gamePopulation": 6000,
+    "historicalPopulationEstimate": null,
+    "owner1000": "tangut",
+    "localPolityName": null,
+    "culture": "east_asia",
+    "religionShares": {
+      "buddhism": 7000,
+      "chinese_religion": 2000,
+      "tengri_steppe": 1000
+    },
+    "startingBuildings": [
+      ["core_government", 3],
+      ["walls", 3],
+      ["farms", 2],
+      ["worship_buddhist", 1],
+      ["markets", 1]
+    ],
+    "resources": ["horses", "salt"],
+    "isPort": false,
+    "onRiver": false,
+    "wallLevel": 3,
+    "isCapital": true,
+    "heartlandOf": ["tangut"],
+    "greatCity": false,
+    "foundedYear": null,
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "model knowledge — needs verification. white-earth fortress of the Tangut lords"
+    },
+    "fieldProvenance": {
+      "gamePopulation": {
+        "status": "invented",
+        "sourceIds": [],
+        "note": "game scale"
+      },
+      "owner1000": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification"
+      },
+      "foundedYear": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification; ancient or unknown foundation, null used"
+      },
+      "religionShares": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification; [U] proportions are illustrative"
+      },
+      "localNames": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification"
+      },
+      "tier": {
+        "status": "invented",
+        "sourceIds": [],
+        "note": "game scale: tier follows gamePopulation (balance.json settlement.cityTierMinPop)"
+      }
+    }
+  },
+  {
+    "id": "yinzhou",
+    "name": "Yinzhou",
+    "localNames": [
+      {
+        "lang": "zh",
+        "name": "銀州"
+      },
+      {
+        "lang": "zh",
+        "name": "Yínzhōu",
+        "script": "Latn"
+      }
+    ],
+    "modernName": "Mizhi, Shaanxi, China",
+    "lat": 37.75,
+    "lon": 110.18,
+    "regionName": "Yinzhou",
+    "type": "castle",
+    "tier": 2,
+    "gamePopulation": 1500,
+    "historicalPopulationEstimate": null,
+    "owner1000": "tangut",
+    "localPolityName": null,
+    "culture": "east_asia",
+    "religionShares": {
+      "buddhism": 7000,
+      "chinese_religion": 2000,
+      "tengri_steppe": 1000
+    },
+    "startingBuildings": [
+      ["core_government", 2],
+      ["walls", 1],
+      ["farms", 1],
+      ["worship_buddhist", 1]
+    ],
+    "resources": ["horses"],
+    "isPort": false,
+    "onRiver": false,
+    "wallLevel": 1,
+    "isCapital": false,
+    "heartlandOf": ["tangut"],
+    "greatCity": false,
+    "foundedYear": null,
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "model knowledge — needs verification"
+    },
+    "fieldProvenance": {
+      "gamePopulation": {
+        "status": "invented",
+        "sourceIds": [],
+        "note": "game scale"
+      },
+      "owner1000": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification"
+      },
+      "foundedYear": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification; ancient or unknown foundation, null used"
+      },
+      "religionShares": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification; [U] proportions are illustrative"
+      },
+      "localNames": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification"
+      },
+      "tier": {
+        "status": "invented",
+        "sourceIds": [],
+        "note": "game scale: tier follows gamePopulation (balance.json settlement.cityTierMinPop)"
+      }
+    }
+  },
+  {
+    "id": "ganzhou",
+    "name": "Ganzhou",
+    "localNames": [
+      {
+        "lang": "zh",
+        "name": "甘州"
+      },
+      {
+        "lang": "zh",
+        "name": "Gānzhōu",
+        "script": "Latn"
+      }
+    ],
+    "modernName": "Zhangye, Gansu, China",
+    "lat": 38.93,
+    "lon": 100.45,
+    "regionName": "Hexi",
+    "type": "city",
+    "tier": 3,
+    "gamePopulation": 6000,
+    "historicalPopulationEstimate": null,
+    "owner1000": "independent",
+    "localPolityName": "Ganzhou Uyghur Kingdom",
+    "culture": "steppe",
+    "religionShares": {
+      "buddhism": 8500,
+      "tengri_steppe": 1000,
+      "church_of_the_east": 500
+    },
+    "startingBuildings": [
+      ["core_government", 3],
+      ["walls", 2],
+      ["farms", 2],
+      ["worship_buddhist", 1],
+      ["markets", 1]
+    ],
+    "resources": ["horses"],
+    "isPort": false,
+    "onRiver": true,
+    "wallLevel": 2,
+    "isCapital": false,
+    "heartlandOf": [],
+    "greatCity": false,
+    "foundedYear": null,
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "model knowledge — needs verification. Uyghur kingdom of the Hexi corridor, conquered by the Tanguts in 1028"
+    },
+    "fieldProvenance": {
+      "gamePopulation": {
+        "status": "invented",
+        "sourceIds": [],
+        "note": "game scale"
+      },
+      "owner1000": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification"
+      },
+      "foundedYear": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification; ancient or unknown foundation, null used"
+      },
+      "religionShares": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification; [U] proportions are illustrative"
+      },
+      "localNames": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification"
+      },
+      "tier": {
+        "status": "invented",
+        "sourceIds": [],
+        "note": "game scale: tier follows gamePopulation (balance.json settlement.cityTierMinPop)"
+      }
+    }
+  },
+  {
+    "id": "liangzhou",
+    "name": "Liangzhou",
+    "localNames": [
+      {
+        "lang": "zh",
+        "name": "涼州"
+      },
+      {
+        "lang": "zh",
+        "name": "Liángzhōu",
+        "script": "Latn"
+      }
+    ],
+    "modernName": "Wuwei, Gansu, China",
+    "lat": 37.93,
+    "lon": 102.64,
+    "regionName": "Liangzhou",
+    "type": "city",
+    "tier": 2,
+    "gamePopulation": 2500,
+    "historicalPopulationEstimate": null,
+    "owner1000": "independent",
+    "localPolityName": "Liangzhou Tibetan confederation",
+    "culture": "east_asia",
+    "religionShares": {
+      "buddhism": 8500,
+      "chinese_religion": 1500
+    },
+    "startingBuildings": [
+      ["core_government", 2],
+      ["walls", 1],
+      ["farms", 1],
+      ["worship_buddhist", 1]
+    ],
+    "resources": ["horses"],
+    "isPort": false,
+    "onRiver": false,
+    "wallLevel": 1,
+    "isCapital": false,
+    "heartlandOf": [],
+    "greatCity": false,
+    "foundedYear": null,
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "model knowledge — needs verification. [U] Tibetan (Liuguzu) groups held Liangzhou c. 1000"
+    },
+    "fieldProvenance": {
+      "gamePopulation": {
+        "status": "invented",
+        "sourceIds": [],
+        "note": "game scale"
+      },
+      "owner1000": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification; [U] control in 1000 uncertain"
+      },
+      "foundedYear": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification; ancient or unknown foundation, null used"
+      },
+      "religionShares": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification; [U] proportions are illustrative"
+      },
+      "localNames": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification"
+      },
+      "tier": {
+        "status": "invented",
+        "sourceIds": [],
+        "note": "game scale: tier follows gamePopulation (balance.json settlement.cityTierMinPop)"
+      }
+    }
+  },
+  {
+    "id": "ishikari",
+    "name": "Ishikari",
+    "localNames": [
+      {
+        "lang": "ain",
+        "name": "Iskar",
+        "script": "Latn"
+      }
+    ],
+    "modernName": "Ishikari plain, Hokkaido, Japan",
+    "lat": 43.2,
+    "lon": 141.4,
+    "regionName": "Ezo",
+    "type": "city",
+    "tier": 1,
+    "gamePopulation": 200,
+    "historicalPopulationEstimate": null,
+    "owner1000": "independent",
+    "localPolityName": "Satsumon communities",
+    "culture": "east_asia",
+    "religionShares": {
+      "shinto_buddhist": 10000
+    },
+    "startingBuildings": [
+      ["core_government", 1],
+      ["farms", 1],
+      ["ports", 1]
+    ],
+    "resources": ["fish", "furs"],
+    "isPort": true,
+    "onRiver": false,
+    "wallLevel": 0,
+    "isCapital": false,
+    "heartlandOf": [],
+    "greatCity": false,
+    "foundedYear": null,
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "model knowledge — needs verification. Village settlement standing for a thinly peopled land (owner decision, Phase 6a); Satsumon-culture peoples, ancestors of the Ainu; their traditions are folded into the nearest category [U]"
+    },
+    "fieldProvenance": {
+      "gamePopulation": {
+        "status": "invented",
+        "sourceIds": [],
+        "note": "game scale"
+      },
+      "owner1000": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification"
+      },
+      "foundedYear": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification; ancient or unknown foundation, null used"
+      },
+      "religionShares": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification; [U] proportions are illustrative"
+      },
+      "localNames": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification; [U] period form uncertain"
+      },
+      "tier": {
+        "status": "invented",
+        "sourceIds": [],
+        "note": "game scale: tier follows gamePopulation (balance.json settlement.cityTierMinPop)"
+      }
+    }
+  },
+  {
+    "id": "urasoe",
+    "name": "Urasoe",
+    "localNames": [
+      {
+        "lang": "ryu",
+        "name": "Urasii",
+        "script": "Latn"
+      }
+    ],
+    "modernName": "Urasoe, Okinawa, Japan",
+    "lat": 26.25,
+    "lon": 127.72,
+    "regionName": "Okinawa",
+    "type": "city",
+    "tier": 1,
+    "gamePopulation": 200,
+    "historicalPopulationEstimate": null,
+    "owner1000": "independent",
+    "localPolityName": "Okinawan communities",
+    "culture": "east_asia",
+    "religionShares": {
+      "shinto_buddhist": 10000
+    },
+    "startingBuildings": [
+      ["core_government", 1],
+      ["farms", 1],
+      ["ports", 1]
+    ],
+    "resources": ["fish"],
+    "isPort": true,
+    "onRiver": false,
+    "wallLevel": 0,
+    "isCapital": false,
+    "heartlandOf": [],
+    "greatCity": false,
+    "foundedYear": null,
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "model knowledge — needs verification. Village settlement standing for a thinly peopled land (owner decision, Phase 6a); the Gusuku period is beginning; Ryukyuan religion folded into the nearest category [U]"
+    },
+    "fieldProvenance": {
+      "gamePopulation": {
+        "status": "invented",
+        "sourceIds": [],
+        "note": "game scale"
+      },
+      "owner1000": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification"
+      },
+      "foundedYear": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification; ancient or unknown foundation, null used"
+      },
+      "religionShares": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification; [U] proportions are illustrative"
+      },
+      "localNames": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification; [U] period form uncertain"
+      },
+      "tier": {
+        "status": "invented",
+        "sourceIds": [],
+        "note": "game scale: tier follows gamePopulation (balance.json settlement.cityTierMinPop)"
+      }
+    }
+  },
+  {
+    "id": "ashihe",
+    "name": "Ashihe",
+    "localNames": [
+      {
+        "lang": "juc",
+        "name": "Alcuka",
+        "script": "Latn"
+      }
+    ],
+    "modernName": "Acheng, Heilongjiang, China",
+    "lat": 45.55,
+    "lon": 126.95,
+    "regionName": "Jurchen lands",
+    "type": "city",
+    "tier": 1,
+    "gamePopulation": 200,
+    "historicalPopulationEstimate": null,
+    "owner1000": "independent",
+    "localPolityName": "Wanyan Jurchen communities",
+    "culture": "steppe",
+    "religionShares": {
+      "tengri_steppe": 10000
+    },
+    "startingBuildings": [
+      ["core_government", 1],
+      ["farms", 1]
+    ],
+    "resources": ["furs", "horses"],
+    "isPort": false,
+    "onRiver": false,
+    "wallLevel": 0,
+    "isCapital": false,
+    "heartlandOf": [],
+    "greatCity": false,
+    "foundedYear": null,
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "model knowledge — needs verification. Village settlement standing for a thinly peopled land (owner decision, Phase 6a); Jurchen villages of the Ashi river under loose Liao overlordship"
+    },
+    "fieldProvenance": {
+      "gamePopulation": {
+        "status": "invented",
+        "sourceIds": [],
+        "note": "game scale"
+      },
+      "owner1000": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification"
+      },
+      "foundedYear": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification; ancient or unknown foundation, null used"
+      },
+      "religionShares": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification; [U] proportions are illustrative"
+      },
+      "localNames": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification; [U] period form uncertain"
+      },
+      "tier": {
+        "status": "invented",
+        "sourceIds": [],
+        "note": "game scale: tier follows gamePopulation (balance.json settlement.cityTierMinPop)"
+      }
+    }
+  },
+  {
+    "id": "tyr",
+    "name": "Tyr",
+    "localNames": [
+      {
+        "lang": "niv",
+        "name": "Tyr",
+        "script": "Latn"
+      }
+    ],
+    "modernName": "Tyr, lower Amur, Russia",
+    "lat": 52.93,
+    "lon": 139.75,
+    "regionName": "Lower Amur",
+    "type": "city",
+    "tier": 1,
+    "gamePopulation": 200,
+    "historicalPopulationEstimate": null,
+    "owner1000": "independent",
+    "localPolityName": "Nivkh and Amur communities",
+    "culture": "steppe",
+    "religionShares": {
+      "tengri_steppe": 10000
+    },
+    "startingBuildings": [
+      ["core_government", 1],
+      ["farms", 1],
+      ["ports", 1]
+    ],
+    "resources": ["fish", "furs"],
+    "isPort": true,
+    "onRiver": false,
+    "wallLevel": 0,
+    "isCapital": false,
+    "heartlandOf": [],
+    "greatCity": false,
+    "foundedYear": null,
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "model knowledge — needs verification. Village settlement standing for a thinly peopled land (owner decision, Phase 6a); [U] fishing peoples of the lower Amur"
+    },
+    "fieldProvenance": {
+      "gamePopulation": {
+        "status": "invented",
+        "sourceIds": [],
+        "note": "game scale"
+      },
+      "owner1000": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification"
+      },
+      "foundedYear": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification; ancient or unknown foundation, null used"
+      },
+      "religionShares": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification; [U] proportions are illustrative"
+      },
+      "localNames": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification; [U] period form uncertain"
+      },
+      "tier": {
+        "status": "invented",
+        "sourceIds": [],
+        "note": "game scale: tier follows gamePopulation (balance.json settlement.cityTierMinPop)"
+      }
+    }
+  },
+  {
+    "id": "shisanhang",
+    "name": "Shisanhang",
+    "localNames": [
+      {
+        "lang": "byq",
+        "name": "Shisanhang",
+        "script": "Latn"
+      }
+    ],
+    "modernName": "Bali, New Taipei, Taiwan",
+    "lat": 25.15,
+    "lon": 121.4,
+    "regionName": "Northern Taiwan",
+    "type": "city",
+    "tier": 1,
+    "gamePopulation": 200,
+    "historicalPopulationEstimate": null,
+    "owner1000": "independent",
+    "localPolityName": "Austronesian communities of northern Taiwan",
+    "culture": "southeast_asia",
+    "religionShares": {
+      "polynesian_oceanic": 10000
+    },
+    "startingBuildings": [
+      ["core_government", 1],
+      ["farms", 1],
+      ["ports", 1]
+    ],
+    "resources": ["iron"],
+    "isPort": true,
+    "onRiver": false,
+    "wallLevel": 0,
+    "isCapital": false,
+    "heartlandOf": [],
+    "greatCity": false,
+    "foundedYear": null,
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "model knowledge — needs verification. Village settlement standing for a thinly peopled land (owner decision, Phase 6a); iron-smelting Austronesian village (an archaeological site name); traditions folded into the nearest category [U]"
+    },
+    "fieldProvenance": {
+      "gamePopulation": {
+        "status": "invented",
+        "sourceIds": [],
+        "note": "game scale"
+      },
+      "owner1000": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification"
+      },
+      "foundedYear": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification; ancient or unknown foundation, null used"
+      },
+      "religionShares": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification; [U] proportions are illustrative"
+      },
+      "localNames": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification; [U] period form uncertain"
+      },
+      "tier": {
+        "status": "invented",
+        "sourceIds": [],
+        "note": "game scale: tier follows gamePopulation (balance.json settlement.cityTierMinPop)"
+      }
+    }
   }
 ]

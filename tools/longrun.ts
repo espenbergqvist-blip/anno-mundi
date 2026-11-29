@@ -1,6 +1,6 @@
 /**
- * npm run longrun -- --seeds 20 [--turns 200] [--seed-start 1] [--out longrun-report]
- * Plays all-AI games on the regional slice and writes a JSON + Markdown report
+ * npm run longrun -- --seeds 20 [--turns 200] [--seed-start 1] [--out longrun-report] [--scenario world_1000]
+ * Plays all-AI games on a scenario (default: the regional slice) and writes a JSON + Markdown report
  * (brief §10.2). Each seed is independent, so CI runs one seed per job.
  */
 import { mkdirSync, writeFileSync } from 'node:fs';
@@ -23,9 +23,10 @@ const seeds = Number(arg('seeds', 5));
 const turns = Number(arg('turns', 200));
 const seedStart = Number(arg('seed-start', 1));
 const outDir = arg('out', 'longrun-report');
+const scenarioId = arg('scenario', 'regional_slice');
 
-const { world, data } = loadWorld();
-const scenario = data.scenarios.find((s) => s.id === 'regional_slice')!;
+const { world, data } = loadWorld(scenarioId);
+const scenario = data.scenarios.find((s) => s.id === scenarioId)!;
 const settings = aiSettingsFrom(data.balance);
 const military = militarySettingsFrom(data.balance);
 const court = courtSettingsFrom(data.balance);
@@ -45,6 +46,7 @@ interface SeedResult {
   battles: number;
   successions: number;
   dynastiesEnded: string[];
+  realmsConquered: string[];
   agentsRecruited: number;
   agentActions: number;
   agentSuccesses: number;
@@ -100,6 +102,7 @@ for (let seed = seedStart; seed < seedStart + seeds; seed++) {
     battles: 0,
     successions: 0,
     dynastiesEnded: [],
+    realmsConquered: [],
     agentsRecruited: 0,
     agentActions: 0,
     agentSuccesses: 0,
@@ -135,7 +138,8 @@ for (let seed = seedStart; seed < seedStart + seeds; seed++) {
       else if (e.type === 'TierUp') r.tierUps++;
       else if (e.type === 'Battle') r.battles++;
       else if (e.type === 'Succession') r.successions++;
-      else if (e.type === 'FactionDestroyed') r.dynastiesEnded.push(e.faction);
+      else if (e.type === 'FactionDestroyed')
+        (e.reason === 'landless' ? r.realmsConquered : r.dynastiesEnded).push(e.faction);
       else if (e.type === 'AgentRecruited') r.agentsRecruited++;
       else if (e.type === 'DealAccepted') r.deals++;
       else if (e.type === 'SanctionedWarDeclared') r.sanctionedWars++;
@@ -161,7 +165,7 @@ for (let seed = seedStart; seed < seedStart + seeds; seed++) {
   r.worstTurnMs = Math.round(r.worstTurnMs);
   results.push(r);
   console.log(
-    `seed ${seed}: ${turns} turns, worst turn ${r.worstTurnMs} ms, wars ${r.wars}, battles ${r.battles}, captures ${r.captures} (first turn ${r.firstCaptureTurn ?? '—'}), riots ${r.riots}, revolts ${r.revolts}, invariant failures ${r.invariantFailures.length}; successions ${r.successions}, dynasties ended ${r.dynastiesEnded.join(' ') || 'none'}, living characters ${r.livingCharacters}, agents recruited ${r.agentsRecruited}, agent actions ${r.agentActions} (${r.agentSuccesses} succeeded), deals ${r.deals}, sanctioned wars ${r.sanctionedWars}, alliances at end ${r.alliances}`,
+    `seed ${seed}: ${turns} turns, worst turn ${r.worstTurnMs} ms, wars ${r.wars}, battles ${r.battles}, captures ${r.captures} (first turn ${r.firstCaptureTurn ?? '—'}), riots ${r.riots}, revolts ${r.revolts}, invariant failures ${r.invariantFailures.length}; successions ${r.successions}, dynasties ended ${r.dynastiesEnded.join(' ') || 'none'}, realms conquered ${r.realmsConquered.join(' ') || 'none'}, living characters ${r.livingCharacters}, agents recruited ${r.agentsRecruited}, agent actions ${r.agentActions} (${r.agentSuccesses} succeeded), deals ${r.deals}, sanctioned wars ${r.sanctionedWars}, alliances at end ${r.alliances}`,
   );
 }
 
@@ -169,7 +173,7 @@ mkdirSync(outDir, { recursive: true });
 const tag = `seeds-${seedStart}-${seedStart + seeds - 1}`;
 writeFileSync(join(outDir, `${tag}.json`), JSON.stringify(results, null, 2) + '\n');
 const md = [
-  `# Long-run report (${tag}, ${turns} turns each, regional slice, all AI)`,
+  `# Long-run report (${tag}, ${turns} turns each, ${scenario.name}, all AI)`,
   '',
   '| Seed | Worst turn (ms) | Buildings | Tier-ups | Riots | Revolts | Wars | Battles | Captures | First capture (turn) | Invariant failures | Final hash |',
   '|---|---|---|---|---|---|---|---|---|---|---|---|',

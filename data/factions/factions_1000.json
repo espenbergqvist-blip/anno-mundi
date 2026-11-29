@@ -439,7 +439,7 @@
     "id": "georgia",
     "name": "Kingdom of Abkhazia and Kartli",
     "endonyms": [],
-    "tier": "ai_major",
+    "tier": "playable",
     "culture": "byzantine_caucasus",
     "religion": "eastern_orthodox",
     "religionSubtype": null,
@@ -454,7 +454,7 @@
     "provenance": {
       "status": "estimated",
       "sourceIds": [],
-      "note": "model knowledge — needs verification; [U] no period Georgian endonym checked, so none given; Bagrat III; unification of Georgia (1008) as an event; primogeniture per HISTORY_NOTES §1; rival Byzantium after Basil II's annexation of Tao (1000–1001)"
+      "note": "model knowledge — needs verification; [U] no period Georgian endonym checked, so none given; Bagrat III; unification of Georgia (1008) as an event; primogeniture per HISTORY_NOTES §1; rival Byzantium after Basil II's annexation of Tao (1000–1001); tier raised to playable as the brief's ★ list suggests (Phase 6a)"
     }
   },
   {
@@ -584,7 +584,7 @@
         "script": "Latn"
       }
     ],
-    "tier": "ai_major",
+    "tier": "playable",
     "culture": "slavic_carpathian",
     "religion": "latin_christianity",
     "religionSubtype": null,
@@ -599,7 +599,7 @@
     "provenance": {
       "status": "estimated",
       "sourceIds": [],
-      "note": "model knowledge — needs verification; [U] crowned at game start (HISTORY_NOTES §2); succession left to the culture default (seniority), though Stephen's line moved toward direct descent"
+      "note": "model knowledge — needs verification; [U] crowned at game start (HISTORY_NOTES §2); succession left to the culture default (seniority), though Stephen's line moved toward direct descent; tier raised to playable as the brief's ★ list suggests (Phase 6a)"
     }
   },
   {
@@ -1281,6 +1281,838 @@
       "status": "estimated",
       "sourceIds": [],
       "note": "model knowledge — needs verification; [U] Sanhaja Amazigh dynasty ruling as Fatimid (Ismaili) vassals over a Maliki Sunni population until the break of the 1040s; alternative Sunni"
+    }
+  },
+  {
+    "id": "kanem",
+    "name": "Kingdom of Kanem",
+    "endonyms": [
+      {
+        "lang": "kr",
+        "name": "Kanem",
+        "script": "Latn"
+      }
+    ],
+    "tier": "playable",
+    "culture": "sahelian",
+    "religion": "west_african_traditional",
+    "religionSubtype": null,
+    "capital": "njimi",
+    "heartland": ["njimi", "kawar_bilma"],
+    "rivals": ["ghana"],
+    "personality": "expansionist",
+    "successionLaw": "seniority",
+    "lineage": "patrilineal",
+    "femaleRulersAllowed": false,
+    "color": "#b0603a",
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "model knowledge — needs verification; [U] pre-Sayfawa (Duguwa) dynasty; Njimi's site is unknown; Islam arrives at court in the later 11th century"
+    }
+  },
+  {
+    "id": "chalukyas",
+    "name": "Western Chalukyas",
+    "endonyms": [
+      {
+        "lang": "kn",
+        "name": "Cāḷukya",
+        "script": "Latn"
+      }
+    ],
+    "tier": "playable",
+    "culture": "south_asia",
+    "religion": "hinduism",
+    "religionSubtype": "shaiva",
+    "capital": "manyakheta",
+    "heartland": ["manyakheta", "kalyani", "banavasi"],
+    "rivals": ["chola", "paramaras"],
+    "personality": "expansionist",
+    "successionLaw": null,
+    "lineage": "patrilineal",
+    "femaleRulersAllowed": false,
+    "color": "#d08a2a",
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "model knowledge — needs verification; capital at Manyakheta in 1000, moved to Kalyani later in the century; Jain patronage notable"
+    }
+  },
+  {
+    "id": "pala",
+    "name": "Pala Empire",
+    "endonyms": [
+      {
+        "lang": "sa",
+        "name": "Pāla",
+        "script": "Latn"
+      }
+    ],
+    "tier": "playable",
+    "culture": "south_asia",
+    "religion": "buddhism",
+    "religionSubtype": "mahayana",
+    "capital": "mudgagiri",
+    "heartland": ["mudgagiri", "gauda", "vikramashila"],
+    "rivals": ["chola", "pratiharas"],
+    "personality": "devout",
+    "successionLaw": null,
+    "lineage": "patrilineal",
+    "femaleRulersAllowed": false,
+    "color": "#e0b04a",
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "model knowledge — needs verification; Mahipala I restored Pala power from c. 988; Buddhist rulers over a mostly Hindu population; royal camp-capital at Mudgagiri (Munger) in the inscriptions"
+    }
+  },
+  {
+    "id": "alba",
+    "name": "Kingdom of Alba",
+    "endonyms": [
+      {
+        "lang": "ga",
+        "name": "Alba",
+        "script": "Latn"
+      }
+    ],
+    "tier": "ai_major",
+    "culture": "norse_gaelic",
+    "religion": "latin_christianity",
+    "religionSubtype": null,
+    "capital": "scone",
+    "heartland": ["scone"],
+    "rivals": ["england"],
+    "personality": "defensive",
+    "successionLaw": "seniority",
+    "lineage": "patrilineal",
+    "femaleRulersAllowed": false,
+    "color": "#4a6a5a",
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "model knowledge — needs verification; alternating (tanistry) succession between branches of the royal house, modelled as seniority"
+    }
+  },
+  {
+    "id": "munster",
+    "name": "Kingdom of Munster",
+    "endonyms": [
+      {
+        "lang": "ga",
+        "name": "Mumu",
+        "script": "Latn"
+      }
+    ],
+    "tier": "ai_major",
+    "culture": "norse_gaelic",
+    "religion": "latin_christianity",
+    "religionSubtype": null,
+    "capital": "cashel",
+    "heartland": ["cashel", "limerick"],
+    "rivals": [],
+    "personality": "expansionist",
+    "successionLaw": "seniority",
+    "lineage": "patrilineal",
+    "femaleRulersAllowed": false,
+    "color": "#5a9a4a",
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "model knowledge — needs verification; Dál gCais under Brian Bórama, High King of Ireland from 1002"
+    }
+  },
+  {
+    "id": "barcelona",
+    "name": "County of Barcelona",
+    "endonyms": [
+      {
+        "lang": "ca",
+        "name": "Comtat de Barcelona",
+        "script": "Latn"
+      }
+    ],
+    "tier": "ai_major",
+    "culture": "latin_west",
+    "religion": "latin_christianity",
+    "religionSubtype": null,
+    "capital": "barcelona",
+    "heartland": ["barcelona", "girona"],
+    "rivals": ["cordoba"],
+    "personality": "defensive",
+    "successionLaw": "primogeniture",
+    "lineage": "patrilineal",
+    "femaleRulersAllowed": false,
+    "color": "#d4b43a",
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "model knowledge — needs verification; Ramon Borrell; nominally under the Frankish crown"
+    }
+  },
+  {
+    "id": "croatia",
+    "name": "Kingdom of Croatia",
+    "endonyms": [
+      {
+        "lang": "hr",
+        "name": "Hrvatska",
+        "script": "Latn"
+      }
+    ],
+    "tier": "ai_major",
+    "culture": "slavic_carpathian",
+    "religion": "latin_christianity",
+    "religionSubtype": null,
+    "capital": "knin",
+    "heartland": ["knin"],
+    "rivals": ["venice"],
+    "personality": "defensive",
+    "successionLaw": null,
+    "lineage": "patrilineal",
+    "femaleRulersAllowed": false,
+    "color": "#9a3a4a",
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "model knowledge — needs verification; Svetoslav Suronja and his brothers dispute the throne c. 1000 [U]"
+    }
+  },
+  {
+    "id": "volga_bulgaria",
+    "name": "Volga Bulgaria",
+    "endonyms": [
+      {
+        "lang": "tt",
+        "name": "Bolghar",
+        "script": "Latn"
+      }
+    ],
+    "tier": "ai_major",
+    "culture": "steppe",
+    "religion": "sunni_islam",
+    "religionSubtype": null,
+    "capital": "bolghar",
+    "heartland": ["bolghar", "bilar"],
+    "rivals": ["rus"],
+    "personality": "mercantile",
+    "successionLaw": "seniority",
+    "lineage": "patrilineal",
+    "femaleRulersAllowed": false,
+    "color": "#5aa37a",
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "model knowledge — needs verification; Islamic since the 920s (Ibn Faḍlān's embassy); fur and slave trade hub"
+    }
+  },
+  {
+    "id": "pechenegs",
+    "name": "Pecheneg confederation",
+    "endonyms": [
+      {
+        "lang": "otk",
+        "name": "Beçenek",
+        "script": "Latn"
+      }
+    ],
+    "tier": "ai_major",
+    "culture": "steppe",
+    "religion": "tengri_steppe",
+    "religionSubtype": null,
+    "capital": "pecheneg_camps",
+    "heartland": ["pecheneg_camps"],
+    "rivals": ["rus", "byzantium"],
+    "personality": "opportunist",
+    "successionLaw": "seniority",
+    "lineage": "patrilineal",
+    "femaleRulersAllowed": false,
+    "color": "#a07a4a",
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "model knowledge — needs verification; [U] a mobile confederation of eight clan groups; its seat is represented by winter camps on the lower Dnieper"
+    }
+  },
+  {
+    "id": "marwanids",
+    "name": "Marwanids of Diyar Bakr",
+    "endonyms": [
+      {
+        "lang": "ku",
+        "name": "Merwanî",
+        "script": "Latn"
+      }
+    ],
+    "tier": "ai_major",
+    "culture": "persianate_turkic",
+    "religion": "sunni_islam",
+    "religionSubtype": null,
+    "capital": "mayyafariqin",
+    "heartland": ["mayyafariqin", "amid"],
+    "rivals": ["buyids"],
+    "personality": "defensive",
+    "successionLaw": null,
+    "lineage": "patrilineal",
+    "femaleRulersAllowed": false,
+    "color": "#7a8a3a",
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "model knowledge — needs verification; Kurdish dynasty; Mumahhid al-Dawla in 1000"
+    }
+  },
+  {
+    "id": "uqaylids",
+    "name": "Uqaylids of Mosul",
+    "endonyms": [
+      {
+        "lang": "ar",
+        "name": "Banū ʿUqayl",
+        "script": "Latn"
+      }
+    ],
+    "tier": "ai_major",
+    "culture": "arab_andalusi",
+    "religion": "shia_islam",
+    "religionSubtype": "twelver",
+    "capital": "mosul",
+    "heartland": ["mosul"],
+    "rivals": ["marwanids", "buyids"],
+    "personality": "opportunist",
+    "successionLaw": null,
+    "lineage": "patrilineal",
+    "femaleRulersAllowed": false,
+    "color": "#8a6a9a",
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "model knowledge — needs verification; Arab Bedouin dynasty; Shia sympathies"
+    }
+  },
+  {
+    "id": "mamunids",
+    "name": "Maʾmunids of Khwarazm",
+    "endonyms": [
+      {
+        "lang": "fa",
+        "name": "Āl-e Maʾmūn",
+        "script": "Latn"
+      }
+    ],
+    "tier": "ai_major",
+    "culture": "persianate_turkic",
+    "religion": "sunni_islam",
+    "religionSubtype": null,
+    "capital": "gurganj",
+    "heartland": ["gurganj", "kath"],
+    "rivals": ["ghaznavids"],
+    "personality": "mercantile",
+    "successionLaw": null,
+    "lineage": "patrilineal",
+    "femaleRulersAllowed": false,
+    "color": "#3a9a9a",
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "model knowledge — needs verification; Khwarazmshahs at Gurganj; took Kath in 995"
+    }
+  },
+  {
+    "id": "qarmatians",
+    "name": "Qarmatians of Bahrayn",
+    "endonyms": [
+      {
+        "lang": "ar",
+        "name": "al-Qarāmiṭa",
+        "script": "Latn"
+      }
+    ],
+    "tier": "ai_major",
+    "culture": "arab_andalusi",
+    "religion": "shia_islam",
+    "religionSubtype": "ismaili",
+    "capital": "alahsa",
+    "heartland": ["alahsa"],
+    "rivals": ["fatimids", "buyids"],
+    "personality": "opportunist",
+    "successionLaw": "elective",
+    "lineage": "patrilineal",
+    "femaleRulersAllowed": false,
+    "color": "#9a4a3a",
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "model knowledge — needs verification; [U] ruled by a council in 1000; Ismaili offshoot hostile to the Fatimids and Abbasids"
+    }
+  },
+  {
+    "id": "takrur",
+    "name": "Takrur",
+    "endonyms": [
+      {
+        "lang": "ff",
+        "name": "Tekrur",
+        "script": "Latn"
+      }
+    ],
+    "tier": "ai_major",
+    "culture": "sahelian",
+    "religion": "west_african_traditional",
+    "religionSubtype": null,
+    "capital": "takrur",
+    "heartland": ["takrur"],
+    "rivals": ["ghana"],
+    "personality": "opportunist",
+    "successionLaw": null,
+    "lineage": "patrilineal",
+    "femaleRulersAllowed": false,
+    "color": "#b07a5a",
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "model knowledge — needs verification; [U] the ruler War Jabi converts to Islam c. 1030"
+    }
+  },
+  {
+    "id": "alodia",
+    "name": "Alodia",
+    "endonyms": [
+      {
+        "lang": "onw",
+        "name": "Alwa",
+        "script": "Latn"
+      }
+    ],
+    "tier": "ai_major",
+    "culture": "nile_horn",
+    "religion": "miaphysite",
+    "religionSubtype": "nubian",
+    "capital": "soba",
+    "heartland": ["soba"],
+    "rivals": [],
+    "personality": "defensive",
+    "successionLaw": null,
+    "lineage": "matrilineal",
+    "femaleRulersAllowed": false,
+    "color": "#6a7ab0",
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "model knowledge — needs verification; Christian Nubian kingdom with its capital at Soba; matrilineal succession like Makuria [U]"
+    }
+  },
+  {
+    "id": "ethiopia",
+    "name": "Ethiopian highland kingdom",
+    "endonyms": [],
+    "tier": "ai_major",
+    "culture": "nile_horn",
+    "religion": "miaphysite",
+    "religionSubtype": "ethiopian",
+    "capital": "kubar",
+    "heartland": ["kubar", "aksum"],
+    "rivals": [],
+    "personality": "devout",
+    "successionLaw": null,
+    "lineage": "patrilineal",
+    "femaleRulersAllowed": false,
+    "color": "#4a8a6a",
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "model knowledge — needs verification; [U] the post-Aksumite kingdom; its capital (Kubar) is unlocated, the start of the Zagwe dynasty is dated from the 900s to 1137; no endonym is attested for the state in 1000"
+    }
+  },
+  {
+    "id": "oghuz",
+    "name": "Oghuz Yabgu state",
+    "endonyms": [
+      {
+        "lang": "otk",
+        "name": "Oğuz",
+        "script": "Latn"
+      }
+    ],
+    "tier": "ai_major",
+    "culture": "steppe",
+    "religion": "tengri_steppe",
+    "religionSubtype": null,
+    "capital": "yangikent",
+    "heartland": ["yangikent"],
+    "rivals": ["karakhanids"],
+    "personality": "opportunist",
+    "successionLaw": "seniority",
+    "lineage": "patrilineal",
+    "femaleRulersAllowed": false,
+    "color": "#b0a04a",
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "model knowledge — needs verification; seated at Yangikent on the lower Syr Darya; the Seljuk clan breaks away in these decades"
+    }
+  },
+  {
+    "id": "qocho",
+    "name": "Uyghur Kingdom of Qocho",
+    "endonyms": [
+      {
+        "lang": "oui",
+        "name": "Qočo",
+        "script": "Latn"
+      }
+    ],
+    "tier": "ai_major",
+    "culture": "steppe",
+    "religion": "buddhism",
+    "religionSubtype": "mahayana",
+    "capital": "qocho",
+    "heartland": ["qocho", "beshbaliq"],
+    "rivals": ["karakhanids"],
+    "personality": "mercantile",
+    "successionLaw": null,
+    "lineage": "patrilineal",
+    "femaleRulersAllowed": false,
+    "color": "#6a9ab0",
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "model knowledge — needs verification; Buddhist and Manichaean Uyghur kingdom of the Turfan basin; Manichaean presence folded into Buddhism here as a simplification [U]"
+    }
+  },
+  {
+    "id": "tangut",
+    "name": "Tangut polity of Li Jiqian",
+    "endonyms": [
+      {
+        "lang": "txg",
+        "name": "Mi-nia",
+        "script": "Latn"
+      }
+    ],
+    "tier": "ai_major",
+    "culture": "east_asia",
+    "religion": "buddhism",
+    "religionSubtype": "mahayana",
+    "capital": "xiazhou",
+    "heartland": ["xiazhou", "yinzhou"],
+    "rivals": ["song"],
+    "personality": "expansionist",
+    "successionLaw": null,
+    "lineage": "patrilineal",
+    "femaleRulersAllowed": false,
+    "color": "#8a5a3a",
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "model knowledge — needs verification; [U] Western Xia proclaimed only in 1038; in 1000 a semi-independent power on the Ordos; Song recognised Li Jiqian over Xia, Yin and nearby prefectures in 997; Lingzhou fell to him in 1002"
+    }
+  },
+  {
+    "id": "paramaras",
+    "name": "Paramaras of Malwa",
+    "endonyms": [
+      {
+        "lang": "sa",
+        "name": "Paramāra",
+        "script": "Latn"
+      }
+    ],
+    "tier": "ai_major",
+    "culture": "south_asia",
+    "religion": "hinduism",
+    "religionSubtype": "shaiva",
+    "capital": "dhara",
+    "heartland": ["dhara", "ujjain"],
+    "rivals": ["chalukyas", "chaulukyas"],
+    "personality": "opportunist",
+    "successionLaw": null,
+    "lineage": "patrilineal",
+    "femaleRulersAllowed": false,
+    "color": "#c05a7a",
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "model knowledge — needs verification; Sindhuraja in 1000; Bhoja from c. 1010"
+    }
+  },
+  {
+    "id": "chaulukyas",
+    "name": "Chaulukyas of Gujarat",
+    "endonyms": [
+      {
+        "lang": "sa",
+        "name": "Caulukya",
+        "script": "Latn"
+      }
+    ],
+    "tier": "ai_major",
+    "culture": "south_asia",
+    "religion": "hinduism",
+    "religionSubtype": "shaiva",
+    "capital": "anahilapataka",
+    "heartland": ["anahilapataka", "somnath"],
+    "rivals": ["paramaras"],
+    "personality": "mercantile",
+    "successionLaw": null,
+    "lineage": "patrilineal",
+    "femaleRulersAllowed": false,
+    "color": "#d07a4a",
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "model knowledge — needs verification; Chamundaraja in 1000 [U]; Jain merchants prominent"
+    }
+  },
+  {
+    "id": "chandelas",
+    "name": "Chandelas of Jejakabhukti",
+    "endonyms": [
+      {
+        "lang": "sa",
+        "name": "Candella",
+        "script": "Latn"
+      }
+    ],
+    "tier": "ai_major",
+    "culture": "south_asia",
+    "religion": "hinduism",
+    "religionSubtype": "shaiva",
+    "capital": "khajuraho",
+    "heartland": ["khajuraho", "kalinjar"],
+    "rivals": ["pratiharas"],
+    "personality": "defensive",
+    "successionLaw": null,
+    "lineage": "patrilineal",
+    "femaleRulersAllowed": false,
+    "color": "#a04a6a",
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "model knowledge — needs verification; Ganda in 1000 [U on dates]; temple builders of Khajuraho"
+    }
+  },
+  {
+    "id": "hindu_shahis",
+    "name": "Hindu Shahis",
+    "endonyms": [
+      {
+        "lang": "sa",
+        "name": "Ṣāhi",
+        "script": "Latn"
+      }
+    ],
+    "tier": "ai_major",
+    "culture": "south_asia",
+    "religion": "hinduism",
+    "religionSubtype": "shaiva",
+    "capital": "waihind",
+    "heartland": ["waihind", "lahore"],
+    "rivals": ["ghaznavids"],
+    "personality": "defensive",
+    "successionLaw": null,
+    "lineage": "patrilineal",
+    "femaleRulersAllowed": false,
+    "color": "#9a6a4a",
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "model knowledge — needs verification; Jayapala, defeated by Mahmud of Ghazni in 1001"
+    }
+  },
+  {
+    "id": "kashmir",
+    "name": "Kingdom of Kashmir",
+    "endonyms": [
+      {
+        "lang": "sa",
+        "name": "Kaśmīra",
+        "script": "Latn"
+      }
+    ],
+    "tier": "ai_major",
+    "culture": "south_asia",
+    "religion": "hinduism",
+    "religionSubtype": "shaiva",
+    "capital": "srinagar",
+    "heartland": ["srinagar"],
+    "rivals": [],
+    "personality": "defensive",
+    "successionLaw": null,
+    "lineage": "bilateral",
+    "femaleRulersAllowed": true,
+    "color": "#5a8a9a",
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "model knowledge — needs verification; Queen Didda (ruled to 1003), one of the few reigning queens of the period"
+    }
+  },
+  {
+    "id": "sinhala",
+    "name": "Sinhalese kingdom of Rohana",
+    "endonyms": [
+      {
+        "lang": "si",
+        "name": "Siṃhala",
+        "script": "Latn"
+      }
+    ],
+    "tier": "ai_major",
+    "culture": "south_asia",
+    "religion": "buddhism",
+    "religionSubtype": "theravada",
+    "capital": "rohana",
+    "heartland": ["rohana"],
+    "rivals": ["chola"],
+    "personality": "defensive",
+    "successionLaw": null,
+    "lineage": "patrilineal",
+    "femaleRulersAllowed": false,
+    "color": "#c0a05a",
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "model knowledge — needs verification; [U] Mahinda V, driven to Rohana by the Chola conquest of the north c. 993; seat uncertain"
+    }
+  },
+  {
+    "id": "dali",
+    "name": "Dali Kingdom",
+    "endonyms": [
+      {
+        "lang": "zh",
+        "name": "大理"
+      },
+      {
+        "lang": "zh",
+        "name": "Dàlǐ",
+        "script": "Latn"
+      }
+    ],
+    "tier": "ai_major",
+    "culture": "east_asia",
+    "religion": "buddhism",
+    "religionSubtype": "mahayana",
+    "capital": "dali",
+    "heartland": ["dali"],
+    "rivals": [],
+    "personality": "devout",
+    "successionLaw": null,
+    "lineage": "patrilineal",
+    "femaleRulersAllowed": false,
+    "color": "#7ab05a",
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "model knowledge — needs verification; Duan dynasty; several kings abdicated to become monks"
+    }
+  },
+  {
+    "id": "champa",
+    "name": "Champa",
+    "endonyms": [
+      {
+        "lang": "cjm",
+        "name": "Campā",
+        "script": "Latn"
+      }
+    ],
+    "tier": "ai_major",
+    "culture": "southeast_asia",
+    "religion": "hinduism",
+    "religionSubtype": "shaiva",
+    "capital": "vijaya",
+    "heartland": ["vijaya", "indrapura"],
+    "rivals": ["daicoviet"],
+    "personality": "defensive",
+    "successionLaw": null,
+    "lineage": "bilateral",
+    "femaleRulersAllowed": false,
+    "color": "#b05aa0",
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "model knowledge — needs verification; capital moving south to Vijaya about 1000 after Đại Cồ Việt's sack of Indrapura (982)"
+    }
+  },
+  {
+    "id": "medang",
+    "name": "Medang (eastern Java)",
+    "endonyms": [
+      {
+        "lang": "kaw",
+        "name": "Mataram",
+        "script": "Latn"
+      }
+    ],
+    "tier": "ai_major",
+    "culture": "southeast_asia",
+    "religion": "hinduism",
+    "religionSubtype": "shaiva",
+    "capital": "watugaluh",
+    "heartland": ["watugaluh"],
+    "rivals": ["srivijaya"],
+    "personality": "opportunist",
+    "successionLaw": null,
+    "lineage": "patrilineal",
+    "femaleRulersAllowed": false,
+    "color": "#a0703a",
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "model knowledge — needs verification; Dharmawangsa; the kingdom collapses in 1006 or 1016 [U], with Airlangga's revival after"
+    }
+  },
+  {
+    "id": "sican",
+    "name": "Sicán (Lambayeque)",
+    "endonyms": [],
+    "tier": "ai_major",
+    "culture": "andes",
+    "religion": "andean_religion",
+    "religionSubtype": null,
+    "capital": "batangrande",
+    "heartland": ["batangrande"],
+    "rivals": [],
+    "personality": "mercantile",
+    "successionLaw": null,
+    "lineage": "bilateral",
+    "femaleRulersAllowed": false,
+    "color": "#a07ab0",
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "model knowledge — needs verification; [U] Middle Sicán at its height; its own name for itself is not recorded (Sicán is a later Mochica-derived term)"
+    }
+  },
+  {
+    "id": "tilantongo",
+    "name": "Mixtec kingdom of Tilantongo",
+    "endonyms": [
+      {
+        "lang": "mix",
+        "name": "Ñuu Tnoo",
+        "script": "Latn"
+      }
+    ],
+    "tier": "ai_major",
+    "culture": "mesoamerica",
+    "religion": "mesoamerican_religion",
+    "religionSubtype": null,
+    "capital": "tilantongo",
+    "heartland": ["tilantongo"],
+    "rivals": [],
+    "personality": "opportunist",
+    "successionLaw": null,
+    "lineage": "bilateral",
+    "femaleRulersAllowed": true,
+    "color": "#7a4a8a",
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "model knowledge — needs verification; Mixtec codices record ruling queens; Lord Eight Deer is born in 1063"
     }
   }
 ]

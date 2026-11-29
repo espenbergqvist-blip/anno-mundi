@@ -6,11 +6,14 @@ test('relations, the deal builder with a live answer, and a proposal', async ({ 
   page.on('console', (m) => {
     if (m.type() === 'error') errors.push(m.text());
   });
-  await page.goto('/');
+  await page.goto('/?scenario=regional_slice');
   await page.waitForFunction(() => Boolean((window as unknown as { __anno?: unknown }).__anno));
   await page.getByTestId('faction-byzantium').check();
   await page.getByTestId('seed').fill('11');
+  // Wait for this game to start: starting a game clears the selection and moves the camera.
+  const seed = await page.getByTestId('seed').inputValue();
   await page.getByTestId('start-game').click();
+  await expect(page.getByTestId('status')).toContainText(`seed ${seed})`);
   await expect(page.getByTestId('status')).toContainText('seed 11)');
 
   await page.keyboard.press('g');

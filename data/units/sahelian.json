@@ -1,0 +1,163 @@
+[
+  {
+    "id": "sh_village_spearmen",
+    "name": "Village Spearmen",
+    "culture": "sahelian",
+    "men": 160,
+    "attack": 5,
+    "defence": 6,
+    "armour": 3,
+    "morale": 6,
+    "missile": 0,
+    "charge": 3,
+    "upkeep": 75,
+    "cost": 250,
+    "turns": 1,
+    "tags": ["infantry", "spear", "levy"],
+    "recruitFrom": ["barracks", 1],
+    "description": "Farmers called up by their lineage heads, armed with spear and hide shield.",
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "Generic culture-group roster (Phase 6a; full rosters in Phase 6b). Unit type and role: model knowledge — needs verification. Stats, cost and upkeep are invented for game balance."
+    }
+  },
+  {
+    "id": "sh_bowmen",
+    "name": "Bowmen",
+    "culture": "sahelian",
+    "men": 140,
+    "attack": 4,
+    "defence": 3,
+    "armour": 2,
+    "morale": 5,
+    "missile": 8,
+    "charge": 1,
+    "upkeep": 80,
+    "cost": 300,
+    "turns": 1,
+    "tags": ["infantry", "missile", "levy"],
+    "recruitFrom": ["archery", 1],
+    "description": "Archers with short bows, the bulk of Sahelian armies; arrows were often treated with poison.",
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "Generic culture-group roster (Phase 6a; full rosters in Phase 6b). Unit type and role: model knowledge — needs verification. Stats, cost and upkeep are invented for game balance."
+    }
+  },
+  {
+    "id": "sh_javelin_men",
+    "name": "Javelin Men",
+    "culture": "sahelian",
+    "men": 120,
+    "attack": 5,
+    "defence": 4,
+    "armour": 2,
+    "morale": 6,
+    "missile": 7,
+    "charge": 3,
+    "upkeep": 85,
+    "cost": 320,
+    "turns": 1,
+    "tags": ["infantry", "missile", "light"],
+    "recruitFrom": ["archery", 1],
+    "description": "Light infantry with bundles of throwing spears, who harass and screen the main body.",
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "Generic culture-group roster (Phase 6a; full rosters in Phase 6b). Unit type and role: model knowledge — needs verification. Stats, cost and upkeep are invented for game balance."
+    }
+  },
+  {
+    "id": "sh_mounted_spearmen",
+    "name": "Mounted Spearmen",
+    "culture": "sahelian",
+    "men": 70,
+    "attack": 7,
+    "defence": 5,
+    "armour": 3,
+    "morale": 8,
+    "missile": 0,
+    "charge": 8,
+    "upkeep": 170,
+    "cost": 600,
+    "turns": 1,
+    "tags": ["cavalry", "light"],
+    "recruitFrom": ["stables", 1],
+    "description": "Horsemen on small Sahelian horses with spear and javelins, the striking arm of the royal army.",
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "Generic culture-group roster (Phase 6a; full rosters in Phase 6b). Unit type and role: model knowledge — needs verification. Stats, cost and upkeep are invented for game balance."
+    }
+  },
+  {
+    "id": "sh_camel_riders",
+    "name": "Camel Riders",
+    "culture": "sahelian",
+    "men": 70,
+    "attack": 7,
+    "defence": 6,
+    "armour": 3,
+    "morale": 8,
+    "missile": 4,
+    "charge": 6,
+    "upkeep": 160,
+    "cost": 560,
+    "turns": 1,
+    "tags": ["camel", "cavalry", "light"],
+    "recruitFrom": ["stables", 1],
+    "description": "Desert-edge allies and traders on camels, at home where horses tire.",
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "Generic culture-group roster (Phase 6a; full rosters in Phase 6b). Unit type and role: model knowledge — needs verification. Stats, cost and upkeep are invented for game balance."
+    }
+  },
+  {
+    "id": "sh_quilted_horsemen",
+    "name": "Quilted Horsemen",
+    "culture": "sahelian",
+    "men": 60,
+    "attack": 11,
+    "defence": 9,
+    "armour": 10,
+    "morale": 12,
+    "missile": 0,
+    "charge": 10,
+    "upkeep": 270,
+    "cost": 1000,
+    "turns": 2,
+    "tags": ["cavalry", "heavy"],
+    "recruitFrom": ["stables", 3],
+    "description": "Nobles on imported horses, protected by quilted cotton armour and armed with lance and sword.",
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "Generic culture-group roster (Phase 6a; full rosters in Phase 6b). Unit type and role: model knowledge — needs verification. Stats, cost and upkeep are invented for game balance."
+    }
+  },
+  {
+    "id": "sh_royal_horse_guard",
+    "name": "Royal Horse Guard",
+    "culture": "sahelian",
+    "men": 40,
+    "attack": 12,
+    "defence": 12,
+    "armour": 13,
+    "morale": 14,
+    "missile": 0,
+    "charge": 12,
+    "upkeep": 200,
+    "cost": 0,
+    "turns": 1,
+    "tags": ["cavalry", "heavy", "elite", "bodyguard"],
+    "recruitFrom": ["core_government", 6],
+    "description": "The ruler's household horsemen, richly armed, who ride at the ruler's side.",
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "Generic culture-group roster (Phase 6a; full rosters in Phase 6b). Unit type and role: model knowledge — needs verification. Stats, cost and upkeep are invented for game balance."
+    }
+  }
+]

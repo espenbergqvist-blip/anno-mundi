@@ -52,6 +52,7 @@ import { movementOf } from './military/armyCommands.ts';
 import { currentSnow } from './military/movement.ts';
 import type { ArmyState } from './military/state.ts';
 import type { World } from './economy/world.ts';
+import { destroyLandless } from './factionEnd.ts';
 import type { GameEvent } from './events.ts';
 import { nextInt, rollBp, type RngState } from './rng.ts';
 import type { GameState } from './state.ts';
@@ -467,7 +468,8 @@ export function resolveTurn(world: World, stateIn: GameState, rngIn: RngState): 
     st.recruitQueue = remaining;
   }
 
-  // Attrition (brief §5.8): armies outside their own territory lose men on snow or in summer desert.
+  // Attrition (brief §5.8): armies outside their own territory lose men on snow, in summer desert
+  // and in wilderness.
   if (world.map) {
     const map = world.map;
     const snow = currentSnow(state);
@@ -492,8 +494,10 @@ export function resolveTurn(world: World, stateIn: GameState, rngIn: RngState): 
         ((date.season === 'summer' && isNorthernRow(row)) ||
           (date.season === 'winter' && !isNorthernRow(row)) ||
           date.season === null);
-      if (!onSnow && !summerDesert) continue;
-      const bp = onSnow && state.meta.winterSeverity >= 2 ? harshBp : normalBp;
+      // Wilderness (brief §4): crossable, but always with the harsh rate.
+      const wilderness = map.regionType?.[regionIdx] === 'wilderness';
+      if (!onSnow && !summerDesert && !wilderness) continue;
+      const bp = wilderness || (onSnow && state.meta.winterSeverity >= 2) ? harshBp : normalBp;
       const units = a.units
         .map((u) => ({ ...u, men: u.men - Math.max(1, Math.trunc((u.men * bp) / 10000)) }))
         .filter((u) => u.men > 0);
@@ -663,7 +667,10 @@ export function resolveTurn(world: World, stateIn: GameState, rngIn: RngState): 
   }
   const holy = resolveSanctionedWars(world, after, newYear, rngAfter);
   events.push(...holy.events);
-  const settled = updateIntel(world, { ...holy.state, rng: holy.rng });
+  // Owner request (Phase 6a): realms left without a settlement are destroyed.
+  const landless = destroyLandless(world, holy.state);
+  events.push(...landless.events);
+  const settled = updateIntel(world, { ...landless.state, rng: holy.rng });
   const date = dateOfTurn(nextTurn, pacing, state.meta.startYear);
   events.push({
     type: 'TurnStarted',

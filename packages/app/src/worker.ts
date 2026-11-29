@@ -21,6 +21,7 @@ import {
   findPath,
   currentSnow,
   stepCost,
+  riverStops,
   isHostile,
   movementOf,
   previewBattle,
@@ -80,6 +81,7 @@ import {
   factionById,
   mapMeta,
   regionSettlement,
+  regionTypes,
   religionById,
   scenario,
   settlementById,
@@ -458,18 +460,25 @@ function armyDetail(id: string) {
  * ends next to a target to attack. Never changes the game.
  */
 /** Which turn the army reaches each step of a route: 1 = this turn (owner request: coloured by turn). */
-function turnsAlong(costs: readonly number[], left0: number, full: number): number[] {
+/** The turn in which each step is reached; a step across an unbridged river ends that turn. */
+function turnsAlong(
+  costs: readonly number[],
+  left0: number,
+  full: number,
+  rivers: readonly boolean[] = [],
+): number[] {
   let left = left0;
   let turn = 1;
   const out: number[] = [];
-  for (const c of costs) {
+  costs.forEach((c, i) => {
     if (c > left) {
       turn++;
       left = full;
     }
     left -= Math.min(c, left);
     out.push(turn);
-  }
+    if (rivers[i]) left = 0;
+  });
   return out;
 }
 
@@ -483,6 +492,7 @@ function planOf(a: {
   if (!a.plan?.length || !world.map) return null;
   const snow = currentSnow(game());
   const costs: number[] = [];
+  const rivers: boolean[] = [];
   let prev = a.tile;
   for (const t of a.plan) {
     const c = prev % MAP_COLS;
@@ -490,13 +500,15 @@ function planOf(a: {
     let dc = (t % MAP_COLS) - c;
     if (dc > 1) dc = -1;
     if (dc < -1) dc = 1;
-    costs.push(stepCost(world, snow, c, r, dc, Math.floor(t / MAP_COLS) - r));
+    const dr = Math.floor(t / MAP_COLS) - r;
+    costs.push(stepCost(world, snow, c, r, dc, dr));
+    rivers.push(riverStops(world, c, r, dc, dr));
     prev = t;
   }
   // The order continues at the start of next turn with full movement.
   return {
     tiles: a.plan.map(colRow),
-    stepTurns: turnsAlong(costs, 0, movementOf(world, a.units)),
+    stepTurns: turnsAlong(costs, 0, movementOf(world, a.units), rivers),
   };
 }
 
@@ -522,7 +534,7 @@ function planRoute(armyId: string, col: number, row: number) {
     };
   const path = findPath(world, s, me, a.tile, goal);
   if (!path) return { blocked: 'noRoute' as const, target: null };
-  const stepTurns = turnsAlong(path.costs, a.movement, movementOf(world, a.units));
+  const stepTurns = turnsAlong(path.costs, a.movement, movementOf(world, a.units), path.rivers);
   const reachable = stepTurns.filter((t) => t === 1).length;
   const moveTiles = target ? path.tiles.slice(0, -1) : path.tiles;
   return {
@@ -747,6 +759,7 @@ const api = {
       rowWidthPct: mapMeta.rowWidthPct,
       snowTier: parts.snowTier,
       regionSettlement,
+      regionType: regionTypes,
       riverEastFlag: FLAG.riverEast,
       riverSouthFlag: FLAG.riverSouth,
     });
@@ -856,7 +869,7 @@ const api = {
     bytes: Uint8Array,
   ):
     | { ok: true; view: WorkerGameView; savedHash: string; migratedFrom: number | null }
-    | { ok: false; reason: string } {
+    | { ok: false; reason: string; scenarioId?: string } {
     let raw: unknown;
     try {
       raw = JSON.parse(strFromU8(gunzipSync(bytes)));
@@ -865,6 +878,9 @@ const api = {
     }
     const r = readSave(raw, migrationContext());
     if (!r.ok) return r;
+    // A save from the other scenario: the page reloads into that scenario and loads it there.
+    if (r.save.state.meta.scenarioId !== scenario.id)
+      return { ok: false, reason: 'scenario', scenarioId: r.save.state.meta.scenarioId };
     for (const id of Object.keys(r.save.state.settlements)) {
       if (!world.settlements[id])
         return { ok: false, reason: `this save refers to an unknown settlement (${id})` };

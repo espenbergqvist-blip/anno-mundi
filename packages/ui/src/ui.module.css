@@ -246,6 +246,17 @@
   z-index: 15;
   max-width: 60vw;
 }
+.regionLabel {
+  position: absolute;
+  bottom: 34px;
+  right: 12px;
+  color: var(--ink-light);
+  font-family: var(--serif);
+  font-size: 13px;
+  text-shadow: 0 1px 2px #000;
+  pointer-events: none;
+  z-index: 4;
+}
 .help {
   position: absolute;
   bottom: 12px;

@@ -369,5 +369,1920 @@
         "note": "game scale: tier follows gamePopulation (balance.json settlement.cityTierMinPop)"
       }
     }
+  },
+  {
+    "id": "awdaghust",
+    "name": "Awdaghust",
+    "localNames": [
+      {
+        "lang": "ar",
+        "name": "Awdaghust",
+        "script": "Latn"
+      },
+      {
+        "lang": "ber",
+        "name": "Tegdaoust",
+        "script": "Latn"
+      }
+    ],
+    "modernName": "Tegdaoust, Mauritania",
+    "lat": 17.43,
+    "lon": -10.41,
+    "regionName": "Awdaghust",
+    "type": "city",
+    "tier": 2,
+    "gamePopulation": 2500,
+    "historicalPopulationEstimate": null,
+    "owner1000": "ghana",
+    "localPolityName": null,
+    "culture": "sahelian",
+    "religionShares": {
+      "sunni_islam": 5000,
+      "ibadi_islam": 1000,
+      "west_african_traditional": 4000
+    },
+    "startingBuildings": [
+      ["core_government", 2],
+      ["walls", 1],
+      ["farms", 1],
+      ["worship_sunni", 1]
+    ],
+    "resources": ["salt", "gold"],
+    "isPort": false,
+    "onRiver": false,
+    "wallLevel": 1,
+    "isCapital": false,
+    "heartlandOf": ["ghana"],
+    "greatCity": false,
+    "foundedYear": null,
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "model knowledge — needs verification. Saharan market town; taken by Ghana from Sanhaja lords in the late 10th century [U]"
+    },
+    "fieldProvenance": {
+      "gamePopulation": {
+        "status": "invented",
+        "sourceIds": [],
+        "note": "game scale"
+      },
+      "owner1000": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification; [U] control in 1000 uncertain"
+      },
+      "foundedYear": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification; ancient or unknown foundation, null used"
+      },
+      "religionShares": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification; [U] proportions are illustrative"
+      },
+      "localNames": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification"
+      },
+      "tier": {
+        "status": "invented",
+        "sourceIds": [],
+        "note": "game scale: tier follows gamePopulation (balance.json settlement.cityTierMinPop)"
+      }
+    }
+  },
+  {
+    "id": "njimi",
+    "name": "Njimi",
+    "localNames": [
+      {
+        "lang": "kr",
+        "name": "Njimi",
+        "script": "Latn"
+      }
+    ],
+    "modernName": "unlocated, north-east of Lake Chad (Chad)",
+    "lat": 14.2,
+    "lon": 15.3,
+    "regionName": "Kanem",
+    "type": "castle",
+    "tier": 2,
+    "gamePopulation": 1500,
+    "historicalPopulationEstimate": null,
+    "owner1000": "kanem",
+    "localPolityName": null,
+    "culture": "sahelian",
+    "religionShares": {
+      "west_african_traditional": 9000,
+      "ibadi_islam": 1000
+    },
+    "startingBuildings": [
+      ["core_government", 2],
+      ["walls", 1],
+      ["farms", 1],
+      ["worship_west_african", 1]
+    ],
+    "resources": ["horses"],
+    "isPort": false,
+    "onRiver": false,
+    "wallLevel": 1,
+    "isCapital": true,
+    "heartlandOf": ["kanem"],
+    "greatCity": false,
+    "foundedYear": null,
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "model knowledge — needs verification. [U] royal centre of Kanem; its site has not been found; placed by convention in Kanem north-east of the lake"
+    },
+    "fieldProvenance": {
+      "gamePopulation": {
+        "status": "invented",
+        "sourceIds": [],
+        "note": "game scale"
+      },
+      "owner1000": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification"
+      },
+      "foundedYear": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification; ancient or unknown foundation, null used"
+      },
+      "religionShares": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification; [U] proportions are illustrative"
+      },
+      "localNames": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification; [U] period form uncertain"
+      },
+      "tier": {
+        "status": "invented",
+        "sourceIds": [],
+        "note": "game scale: tier follows gamePopulation (balance.json settlement.cityTierMinPop)"
+      }
+    }
+  },
+  {
+    "id": "manan",
+    "name": "Manan",
+    "localNames": [
+      {
+        "lang": "kr",
+        "name": "Manan",
+        "script": "Latn"
+      }
+    ],
+    "modernName": "unlocated, Kanem (Chad)",
+    "lat": 15.1,
+    "lon": 16.4,
+    "regionName": "Northern Kanem",
+    "type": "castle",
+    "tier": 1,
+    "gamePopulation": 600,
+    "historicalPopulationEstimate": null,
+    "owner1000": "kanem",
+    "localPolityName": null,
+    "culture": "sahelian",
+    "religionShares": {
+      "west_african_traditional": 9500,
+      "ibadi_islam": 500
+    },
+    "startingBuildings": [
+      ["core_government", 1],
+      ["farms", 1]
+    ],
+    "resources": ["salt"],
+    "isPort": false,
+    "onRiver": false,
+    "wallLevel": 0,
+    "isCapital": false,
+    "heartlandOf": ["kanem"],
+    "greatCity": false,
+    "foundedYear": null,
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "model knowledge — needs verification. [U] early Kanem town named by 10th-century Arabic writers; location unknown"
+    },
+    "fieldProvenance": {
+      "gamePopulation": {
+        "status": "invented",
+        "sourceIds": [],
+        "note": "game scale"
+      },
+      "owner1000": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification"
+      },
+      "foundedYear": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification; ancient or unknown foundation, null used"
+      },
+      "religionShares": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification; [U] proportions are illustrative"
+      },
+      "localNames": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification; [U] period form uncertain"
+      },
+      "tier": {
+        "status": "invented",
+        "sourceIds": [],
+        "note": "game scale: tier follows gamePopulation (balance.json settlement.cityTierMinPop)"
+      }
+    }
+  },
+  {
+    "id": "kawar_bilma",
+    "name": "Bilma",
+    "localNames": [
+      {
+        "lang": "kr",
+        "name": "Bilma",
+        "script": "Latn"
+      }
+    ],
+    "modernName": "Bilma, Kawar, Niger",
+    "lat": 18.69,
+    "lon": 12.92,
+    "regionName": "Kawar",
+    "type": "city",
+    "tier": 1,
+    "gamePopulation": 350,
+    "historicalPopulationEstimate": null,
+    "owner1000": "independent",
+    "localPolityName": "Kawar oases",
+    "culture": "sahelian",
+    "religionShares": {
+      "ibadi_islam": 5000,
+      "west_african_traditional": 5000
+    },
+    "startingBuildings": [
+      ["core_government", 1],
+      ["farms", 1]
+    ],
+    "resources": ["salt"],
+    "isPort": false,
+    "onRiver": false,
+    "wallLevel": 0,
+    "isCapital": false,
+    "heartlandOf": [],
+    "greatCity": false,
+    "foundedYear": null,
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "model knowledge — needs verification. salt oases on the Fezzan–Kanem road"
+    },
+    "fieldProvenance": {
+      "gamePopulation": {
+        "status": "invented",
+        "sourceIds": [],
+        "note": "game scale"
+      },
+      "owner1000": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification"
+      },
+      "foundedYear": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification; ancient or unknown foundation, null used"
+      },
+      "religionShares": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification; [U] proportions are illustrative"
+      },
+      "localNames": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification"
+      },
+      "tier": {
+        "status": "invented",
+        "sourceIds": [],
+        "note": "game scale: tier follows gamePopulation (balance.json settlement.cityTierMinPop)"
+      }
+    }
+  },
+  {
+    "id": "takrur",
+    "name": "Takrur",
+    "localNames": [
+      {
+        "lang": "ff",
+        "name": "Tekrur",
+        "script": "Latn"
+      }
+    ],
+    "modernName": "near Podor, Senegal",
+    "lat": 16.65,
+    "lon": -14.96,
+    "regionName": "Takrur",
+    "type": "city",
+    "tier": 2,
+    "gamePopulation": 2500,
+    "historicalPopulationEstimate": null,
+    "owner1000": "takrur",
+    "localPolityName": null,
+    "culture": "sahelian",
+    "religionShares": {
+      "west_african_traditional": 8500,
+      "sunni_islam": 1500
+    },
+    "startingBuildings": [
+      ["core_government", 2],
+      ["walls", 1],
+      ["farms", 1],
+      ["worship_west_african", 1]
+    ],
+    "resources": ["gold"],
+    "isPort": false,
+    "onRiver": true,
+    "wallLevel": 1,
+    "isCapital": true,
+    "heartlandOf": ["takrur"],
+    "greatCity": false,
+    "foundedYear": null,
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "model knowledge — needs verification. [U] the capital's site is uncertain (Sincu Bara has been proposed)"
+    },
+    "fieldProvenance": {
+      "gamePopulation": {
+        "status": "invented",
+        "sourceIds": [],
+        "note": "game scale"
+      },
+      "owner1000": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification"
+      },
+      "foundedYear": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification; ancient or unknown foundation, null used"
+      },
+      "religionShares": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification; [U] proportions are illustrative"
+      },
+      "localNames": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification; [U] period form uncertain"
+      },
+      "tier": {
+        "status": "invented",
+        "sourceIds": [],
+        "note": "game scale: tier follows gamePopulation (balance.json settlement.cityTierMinPop)"
+      }
+    }
+  },
+  {
+    "id": "tadmekka",
+    "name": "Tadmekka",
+    "localNames": [
+      {
+        "lang": "ber",
+        "name": "Tadmekka",
+        "script": "Latn"
+      },
+      {
+        "lang": "ar",
+        "name": "Tādmakka",
+        "script": "Latn"
+      }
+    ],
+    "modernName": "Essouk, Mali",
+    "lat": 18.8,
+    "lon": 1.3,
+    "regionName": "Adrar of the Ifoghas",
+    "type": "city",
+    "tier": 2,
+    "gamePopulation": 1800,
+    "historicalPopulationEstimate": null,
+    "owner1000": "independent",
+    "localPolityName": "Berber town of Tadmekka",
+    "culture": "sahelian",
+    "religionShares": {
+      "ibadi_islam": 4000,
+      "sunni_islam": 3000,
+      "west_african_traditional": 3000
+    },
+    "startingBuildings": [
+      ["core_government", 2],
+      ["walls", 1],
+      ["farms", 1],
+      ["worship_ibadi", 1]
+    ],
+    "resources": ["gold", "salt"],
+    "isPort": false,
+    "onRiver": false,
+    "wallLevel": 1,
+    "isCapital": false,
+    "heartlandOf": [],
+    "greatCity": false,
+    "foundedYear": null,
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "model knowledge — needs verification. trans-Saharan market where the earliest dated West African coin moulds were found"
+    },
+    "fieldProvenance": {
+      "gamePopulation": {
+        "status": "invented",
+        "sourceIds": [],
+        "note": "game scale"
+      },
+      "owner1000": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification"
+      },
+      "foundedYear": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification; ancient or unknown foundation, null used"
+      },
+      "religionShares": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification; [U] proportions are illustrative"
+      },
+      "localNames": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification"
+      },
+      "tier": {
+        "status": "invented",
+        "sourceIds": [],
+        "note": "game scale: tier follows gamePopulation (balance.json settlement.cityTierMinPop)"
+      }
+    }
+  },
+  {
+    "id": "jenne",
+    "name": "Jenne-jeno",
+    "localNames": [
+      {
+        "lang": "dyu",
+        "name": "Djenné-Djeno",
+        "script": "Latn"
+      }
+    ],
+    "modernName": "Djenné, Mali",
+    "lat": 13.89,
+    "lon": -4.55,
+    "regionName": "Inland Niger Delta",
+    "type": "city",
+    "tier": 3,
+    "gamePopulation": 6000,
+    "historicalPopulationEstimate": null,
+    "owner1000": "independent",
+    "localPolityName": "Town of Jenne-jeno",
+    "culture": "sahelian",
+    "religionShares": {
+      "west_african_traditional": 10000
+    },
+    "startingBuildings": [
+      ["core_government", 3],
+      ["walls", 2],
+      ["farms", 2],
+      ["worship_west_african", 1],
+      ["markets", 1]
+    ],
+    "resources": ["grain", "fish"],
+    "isPort": false,
+    "onRiver": true,
+    "wallLevel": 2,
+    "isCapital": false,
+    "heartlandOf": [],
+    "greatCity": false,
+    "foundedYear": -250,
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "model knowledge — needs verification. large clustered town of the inland Niger delta, occupied from c. 250 BCE; its own name in 1000 is unknown"
+    },
+    "fieldProvenance": {
+      "gamePopulation": {
+        "status": "invented",
+        "sourceIds": [],
+        "note": "game scale"
+      },
+      "owner1000": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification"
+      },
+      "foundedYear": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification; [U] foundation date debated"
+      },
+      "religionShares": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification; [U] proportions are illustrative"
+      },
+      "localNames": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification; [U] period form uncertain"
+      },
+      "tier": {
+        "status": "invented",
+        "sourceIds": [],
+        "note": "game scale: tier follows gamePopulation (balance.json settlement.cityTierMinPop)"
+      }
+    }
+  },
+  {
+    "id": "ife",
+    "name": "Ife",
+    "localNames": [
+      {
+        "lang": "yo",
+        "name": "Ilé-Ifẹ̀",
+        "script": "Latn"
+      }
+    ],
+    "modernName": "Ile-Ife, Nigeria",
+    "lat": 7.48,
+    "lon": 4.56,
+    "regionName": "Ife",
+    "type": "city",
+    "tier": 3,
+    "gamePopulation": 6000,
+    "historicalPopulationEstimate": null,
+    "owner1000": "independent",
+    "localPolityName": "Ife (early Yoruba city)",
+    "culture": "sahelian",
+    "religionShares": {
+      "west_african_traditional": 10000
+    },
+    "startingBuildings": [
+      ["core_government", 3],
+      ["walls", 2],
+      ["farms", 2],
+      ["worship_west_african", 1],
+      ["markets", 1]
+    ],
+    "resources": ["glass"],
+    "isPort": false,
+    "onRiver": false,
+    "wallLevel": 2,
+    "isCapital": false,
+    "heartlandOf": [],
+    "greatCity": false,
+    "foundedYear": null,
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "model knowledge — needs verification. [U] early Ife; its famous bronzes and glass beads date mostly to c. 1100–1400"
+    },
+    "fieldProvenance": {
+      "gamePopulation": {
+        "status": "invented",
+        "sourceIds": [],
+        "note": "game scale"
+      },
+      "owner1000": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification; [U] control in 1000 uncertain"
+      },
+      "foundedYear": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification; ancient or unknown foundation, null used"
+      },
+      "religionShares": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification; [U] proportions are illustrative"
+      },
+      "localNames": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification"
+      },
+      "tier": {
+        "status": "invented",
+        "sourceIds": [],
+        "note": "game scale: tier follows gamePopulation (balance.json settlement.cityTierMinPop)"
+      }
+    }
+  },
+  {
+    "id": "nri",
+    "name": "Nri",
+    "localNames": [
+      {
+        "lang": "ig",
+        "name": "Nri",
+        "script": "Latn"
+      }
+    ],
+    "modernName": "Agukwu Nri, Nigeria",
+    "lat": 6.12,
+    "lon": 6.95,
+    "regionName": "Nri",
+    "type": "city",
+    "tier": 2,
+    "gamePopulation": 1500,
+    "historicalPopulationEstimate": null,
+    "owner1000": "independent",
+    "localPolityName": "Kingdom of Nri",
+    "culture": "sahelian",
+    "religionShares": {
+      "west_african_traditional": 10000
+    },
+    "startingBuildings": [
+      ["core_government", 2],
+      ["walls", 1],
+      ["farms", 1],
+      ["worship_west_african", 1]
+    ],
+    "resources": ["ivory"],
+    "isPort": false,
+    "onRiver": false,
+    "wallLevel": 1,
+    "isCapital": false,
+    "heartlandOf": [],
+    "greatCity": false,
+    "foundedYear": null,
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "model knowledge — needs verification. [U] Igbo-Ukwu bronzes (9th–10th century) suggest Nri's ritual kingship; chronology debated"
+    },
+    "fieldProvenance": {
+      "gamePopulation": {
+        "status": "invented",
+        "sourceIds": [],
+        "note": "game scale"
+      },
+      "owner1000": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification; [U] control in 1000 uncertain"
+      },
+      "foundedYear": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification; ancient or unknown foundation, null used"
+      },
+      "religionShares": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification; [U] proportions are illustrative"
+      },
+      "localNames": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification"
+      },
+      "tier": {
+        "status": "invented",
+        "sourceIds": [],
+        "note": "game scale: tier follows gamePopulation (balance.json settlement.cityTierMinPop)"
+      }
+    }
+  },
+  {
+    "id": "begho",
+    "name": "Begho",
+    "localNames": [
+      {
+        "lang": "ak",
+        "name": "Bew",
+        "script": "Latn"
+      }
+    ],
+    "modernName": "near Hani, Ghana",
+    "lat": 8.2,
+    "lon": -2.4,
+    "regionName": "Bono forest edge",
+    "type": "city",
+    "tier": 1,
+    "gamePopulation": 350,
+    "historicalPopulationEstimate": null,
+    "owner1000": "independent",
+    "localPolityName": "Begho market town",
+    "culture": "sahelian",
+    "religionShares": {
+      "west_african_traditional": 10000
+    },
+    "startingBuildings": [
+      ["core_government", 1],
+      ["farms", 1]
+    ],
+    "resources": ["gold"],
+    "isPort": false,
+    "onRiver": false,
+    "wallLevel": 0,
+    "isCapital": false,
+    "heartlandOf": [],
+    "greatCity": false,
+    "foundedYear": null,
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "model knowledge — needs verification. [U] forest-edge market linked to the gold trade; its growth is mostly after 1000"
+    },
+    "fieldProvenance": {
+      "gamePopulation": {
+        "status": "invented",
+        "sourceIds": [],
+        "note": "game scale"
+      },
+      "owner1000": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification"
+      },
+      "foundedYear": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification; ancient or unknown foundation, null used"
+      },
+      "religionShares": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification; [U] proportions are illustrative"
+      },
+      "localNames": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification"
+      },
+      "tier": {
+        "status": "invented",
+        "sourceIds": [],
+        "note": "game scale: tier follows gamePopulation (balance.json settlement.cityTierMinPop)"
+      }
+    }
+  },
+  {
+    "id": "soba",
+    "name": "Soba",
+    "localNames": [
+      {
+        "lang": "onw",
+        "name": "Soba",
+        "script": "Latn"
+      }
+    ],
+    "modernName": "Soba, near Khartoum, Sudan",
+    "lat": 15.52,
+    "lon": 32.68,
+    "regionName": "Alodia",
+    "type": "city",
+    "tier": 3,
+    "gamePopulation": 8000,
+    "historicalPopulationEstimate": null,
+    "owner1000": "alodia",
+    "localPolityName": null,
+    "culture": "nile_horn",
+    "religionShares": {
+      "miaphysite": 9500,
+      "sunni_islam": 500
+    },
+    "startingBuildings": [
+      ["core_government", 3],
+      ["walls", 2],
+      ["farms", 2],
+      ["worship_miaphysite", 1],
+      ["markets", 1]
+    ],
+    "resources": ["cotton"],
+    "isPort": false,
+    "onRiver": true,
+    "wallLevel": 2,
+    "isCapital": true,
+    "heartlandOf": ["alodia"],
+    "greatCity": false,
+    "foundedYear": null,
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "model knowledge — needs verification. Alodian capital with many churches, described by Ibn Sulaym"
+    },
+    "fieldProvenance": {
+      "gamePopulation": {
+        "status": "invented",
+        "sourceIds": [],
+        "note": "game scale"
+      },
+      "owner1000": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification"
+      },
+      "foundedYear": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification; ancient or unknown foundation, null used"
+      },
+      "religionShares": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification; [U] proportions are illustrative"
+      },
+      "localNames": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification"
+      },
+      "tier": {
+        "status": "invented",
+        "sourceIds": [],
+        "note": "game scale: tier follows gamePopulation (balance.json settlement.cityTierMinPop)"
+      }
+    }
+  },
+  {
+    "id": "faras",
+    "name": "Faras",
+    "localNames": [
+      {
+        "lang": "onw",
+        "name": "Pachoras",
+        "script": "Latn"
+      }
+    ],
+    "modernName": "Faras (under Lake Nasser), Sudan",
+    "lat": 22.2,
+    "lon": 31.47,
+    "regionName": "Nobadia",
+    "type": "city",
+    "tier": 2,
+    "gamePopulation": 2500,
+    "historicalPopulationEstimate": null,
+    "owner1000": "makuria",
+    "localPolityName": null,
+    "culture": "nile_horn",
+    "religionShares": {
+      "miaphysite": 9500,
+      "sunni_islam": 500
+    },
+    "startingBuildings": [
+      ["core_government", 2],
+      ["walls", 1],
+      ["farms", 1],
+      ["worship_miaphysite", 1]
+    ],
+    "resources": ["grain"],
+    "isPort": false,
+    "onRiver": true,
+    "wallLevel": 1,
+    "isCapital": false,
+    "heartlandOf": ["makuria"],
+    "greatCity": false,
+    "foundedYear": null,
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "model knowledge — needs verification. seat of the eparch of Nobadia; famous cathedral paintings"
+    },
+    "fieldProvenance": {
+      "gamePopulation": {
+        "status": "invented",
+        "sourceIds": [],
+        "note": "game scale"
+      },
+      "owner1000": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification"
+      },
+      "foundedYear": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification; ancient or unknown foundation, null used"
+      },
+      "religionShares": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification; [U] proportions are illustrative"
+      },
+      "localNames": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification"
+      },
+      "tier": {
+        "status": "invented",
+        "sourceIds": [],
+        "note": "game scale: tier follows gamePopulation (balance.json settlement.cityTierMinPop)"
+      }
+    }
+  },
+  {
+    "id": "kubar",
+    "name": "Kubar",
+    "localNames": [
+      {
+        "lang": "gez",
+        "name": "Kubar",
+        "script": "Latn"
+      }
+    ],
+    "modernName": "unlocated, Ethiopian highlands",
+    "lat": 12.03,
+    "lon": 39.04,
+    "regionName": "Lasta",
+    "type": "castle",
+    "tier": 2,
+    "gamePopulation": 1300,
+    "historicalPopulationEstimate": null,
+    "owner1000": "ethiopia",
+    "localPolityName": null,
+    "culture": "nile_horn",
+    "religionShares": {
+      "miaphysite": 10000
+    },
+    "startingBuildings": [
+      ["core_government", 2],
+      ["walls", 1],
+      ["farms", 1],
+      ["worship_miaphysite", 1]
+    ],
+    "resources": ["grain"],
+    "isPort": false,
+    "onRiver": false,
+    "wallLevel": 1,
+    "isCapital": true,
+    "heartlandOf": ["ethiopia"],
+    "greatCity": false,
+    "foundedYear": null,
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "model knowledge — needs verification. [U] capital named by Arabic writers; unlocated, placed in Lasta by convention"
+    },
+    "fieldProvenance": {
+      "gamePopulation": {
+        "status": "invented",
+        "sourceIds": [],
+        "note": "game scale"
+      },
+      "owner1000": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification"
+      },
+      "foundedYear": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification; ancient or unknown foundation, null used"
+      },
+      "religionShares": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification; [U] proportions are illustrative"
+      },
+      "localNames": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification; [U] period form uncertain"
+      },
+      "tier": {
+        "status": "invented",
+        "sourceIds": [],
+        "note": "game scale: tier follows gamePopulation (balance.json settlement.cityTierMinPop)"
+      }
+    }
+  },
+  {
+    "id": "aksum",
+    "name": "Aksum",
+    "localNames": [
+      {
+        "lang": "gez",
+        "name": "ʾAksum",
+        "script": "Latn"
+      }
+    ],
+    "modernName": "Aksum, Ethiopia",
+    "lat": 14.13,
+    "lon": 38.72,
+    "regionName": "Tigray",
+    "type": "city",
+    "tier": 2,
+    "gamePopulation": 2000,
+    "historicalPopulationEstimate": null,
+    "owner1000": "ethiopia",
+    "localPolityName": null,
+    "culture": "nile_horn",
+    "religionShares": {
+      "miaphysite": 10000
+    },
+    "startingBuildings": [
+      ["core_government", 2],
+      ["walls", 1],
+      ["farms", 1],
+      ["worship_miaphysite", 1]
+    ],
+    "resources": ["ivory"],
+    "isPort": false,
+    "onRiver": false,
+    "wallLevel": 1,
+    "isCapital": false,
+    "heartlandOf": ["ethiopia"],
+    "greatCity": false,
+    "foundedYear": null,
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "model knowledge — needs verification. old royal city, much reduced; tradition of the queen Gudit's sack in the 10th century [U]"
+    },
+    "fieldProvenance": {
+      "gamePopulation": {
+        "status": "invented",
+        "sourceIds": [],
+        "note": "game scale"
+      },
+      "owner1000": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification"
+      },
+      "foundedYear": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification; ancient or unknown foundation, null used"
+      },
+      "religionShares": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification; [U] proportions are illustrative"
+      },
+      "localNames": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification"
+      },
+      "tier": {
+        "status": "invented",
+        "sourceIds": [],
+        "note": "game scale: tier follows gamePopulation (balance.json settlement.cityTierMinPop)"
+      }
+    }
+  },
+  {
+    "id": "zeila",
+    "name": "Zeila",
+    "localNames": [
+      {
+        "lang": "so",
+        "name": "Saylac",
+        "script": "Latn"
+      },
+      {
+        "lang": "ar",
+        "name": "Zaylaʿ",
+        "script": "Latn"
+      }
+    ],
+    "modernName": "Zeila, Somaliland",
+    "lat": 11.35,
+    "lon": 43.47,
+    "regionName": "Zeila",
+    "type": "city",
+    "tier": 2,
+    "gamePopulation": 2500,
+    "historicalPopulationEstimate": null,
+    "owner1000": "independent",
+    "localPolityName": "Port of Zeila",
+    "culture": "nile_horn",
+    "religionShares": {
+      "sunni_islam": 9000,
+      "miaphysite": 1000
+    },
+    "startingBuildings": [
+      ["core_government", 2],
+      ["walls", 1],
+      ["farms", 1],
+      ["worship_sunni", 1],
+      ["ports", 1]
+    ],
+    "resources": ["incense"],
+    "isPort": true,
+    "onRiver": false,
+    "wallLevel": 1,
+    "isCapital": false,
+    "heartlandOf": [],
+    "greatCity": false,
+    "foundedYear": null,
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "model knowledge — needs verification. Muslim port on the Gulf of Aden"
+    },
+    "fieldProvenance": {
+      "gamePopulation": {
+        "status": "invented",
+        "sourceIds": [],
+        "note": "game scale"
+      },
+      "owner1000": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification"
+      },
+      "foundedYear": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification; ancient or unknown foundation, null used"
+      },
+      "religionShares": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification; [U] proportions are illustrative"
+      },
+      "localNames": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification"
+      },
+      "tier": {
+        "status": "invented",
+        "sourceIds": [],
+        "note": "game scale: tier follows gamePopulation (balance.json settlement.cityTierMinPop)"
+      }
+    }
+  },
+  {
+    "id": "manda",
+    "name": "Manda",
+    "localNames": [
+      {
+        "lang": "sw",
+        "name": "Manda",
+        "script": "Latn"
+      }
+    ],
+    "modernName": "Manda Island, Lamu, Kenya",
+    "lat": -2.27,
+    "lon": 40.95,
+    "regionName": "Lamu",
+    "type": "city",
+    "tier": 2,
+    "gamePopulation": 1800,
+    "historicalPopulationEstimate": null,
+    "owner1000": "independent",
+    "localPolityName": "Swahili town of Manda",
+    "culture": "swahili_southern",
+    "religionShares": {
+      "sunni_islam": 4000,
+      "bantu_traditions": 6000
+    },
+    "startingBuildings": [
+      ["core_government", 2],
+      ["walls", 1],
+      ["farms", 1],
+      ["worship_bantu", 1],
+      ["ports", 1]
+    ],
+    "resources": ["ivory"],
+    "isPort": true,
+    "onRiver": false,
+    "wallLevel": 1,
+    "isCapital": false,
+    "heartlandOf": [],
+    "greatCity": false,
+    "foundedYear": null,
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "model knowledge — needs verification. Swahili trading town with coral-stone buildings"
+    },
+    "fieldProvenance": {
+      "gamePopulation": {
+        "status": "invented",
+        "sourceIds": [],
+        "note": "game scale"
+      },
+      "owner1000": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification"
+      },
+      "foundedYear": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification; ancient or unknown foundation, null used"
+      },
+      "religionShares": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification; [U] proportions are illustrative"
+      },
+      "localNames": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification"
+      },
+      "tier": {
+        "status": "invented",
+        "sourceIds": [],
+        "note": "game scale: tier follows gamePopulation (balance.json settlement.cityTierMinPop)"
+      }
+    }
+  },
+  {
+    "id": "mapungubwe",
+    "name": "Mapungubwe",
+    "localNames": [
+      {
+        "lang": "ve",
+        "name": "Mapungubwe",
+        "script": "Latn"
+      }
+    ],
+    "modernName": "Mapungubwe, South Africa",
+    "lat": -22.2,
+    "lon": 29.38,
+    "regionName": "Limpopo",
+    "type": "city",
+    "tier": 2,
+    "gamePopulation": 1500,
+    "historicalPopulationEstimate": null,
+    "owner1000": "independent",
+    "localPolityName": "K2–Mapungubwe polity",
+    "culture": "swahili_southern",
+    "religionShares": {
+      "bantu_traditions": 10000
+    },
+    "startingBuildings": [
+      ["core_government", 2],
+      ["walls", 1],
+      ["farms", 1],
+      ["worship_bantu", 1]
+    ],
+    "resources": ["gold", "ivory"],
+    "isPort": false,
+    "onRiver": true,
+    "wallLevel": 1,
+    "isCapital": false,
+    "heartlandOf": [],
+    "greatCity": false,
+    "foundedYear": null,
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "model knowledge — needs verification. [U] the K2 settlement in 1000; Mapungubwe hill becomes the capital c. 1220"
+    },
+    "fieldProvenance": {
+      "gamePopulation": {
+        "status": "invented",
+        "sourceIds": [],
+        "note": "game scale"
+      },
+      "owner1000": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification; [U] control in 1000 uncertain"
+      },
+      "foundedYear": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification; ancient or unknown foundation, null used"
+      },
+      "religionShares": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification; [U] proportions are illustrative"
+      },
+      "localNames": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification"
+      },
+      "tier": {
+        "status": "invented",
+        "sourceIds": [],
+        "note": "game scale: tier follows gamePopulation (balance.json settlement.cityTierMinPop)"
+      }
+    }
+  },
+  {
+    "id": "sofala",
+    "name": "Sofala",
+    "localNames": [
+      {
+        "lang": "sw",
+        "name": "Sofala",
+        "script": "Latn"
+      }
+    ],
+    "modernName": "near Beira, Mozambique",
+    "lat": -20.15,
+    "lon": 34.73,
+    "regionName": "Sofala",
+    "type": "city",
+    "tier": 1,
+    "gamePopulation": 350,
+    "historicalPopulationEstimate": null,
+    "owner1000": "independent",
+    "localPolityName": "Sofala coast",
+    "culture": "swahili_southern",
+    "religionShares": {
+      "bantu_traditions": 8000,
+      "sunni_islam": 2000
+    },
+    "startingBuildings": [
+      ["core_government", 1],
+      ["farms", 1],
+      ["ports", 1]
+    ],
+    "resources": ["gold"],
+    "isPort": true,
+    "onRiver": false,
+    "wallLevel": 0,
+    "isCapital": false,
+    "heartlandOf": [],
+    "greatCity": false,
+    "foundedYear": null,
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "model knowledge — needs verification. gold coast named by al-Masudi (10th century)"
+    },
+    "fieldProvenance": {
+      "gamePopulation": {
+        "status": "invented",
+        "sourceIds": [],
+        "note": "game scale"
+      },
+      "owner1000": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification"
+      },
+      "foundedYear": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification; ancient or unknown foundation, null used"
+      },
+      "religionShares": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification; [U] proportions are illustrative"
+      },
+      "localNames": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification"
+      },
+      "tier": {
+        "status": "invented",
+        "sourceIds": [],
+        "note": "game scale: tier follows gamePopulation (balance.json settlement.cityTierMinPop)"
+      }
+    }
+  },
+  {
+    "id": "mahilaka",
+    "name": "Mahilaka",
+    "localNames": [
+      {
+        "lang": "mg",
+        "name": "Mahilaka",
+        "script": "Latn"
+      }
+    ],
+    "modernName": "Mahilaka, Madagascar",
+    "lat": -13.6,
+    "lon": 48.4,
+    "regionName": "North-west Madagascar",
+    "type": "city",
+    "tier": 1,
+    "gamePopulation": 400,
+    "historicalPopulationEstimate": null,
+    "owner1000": "independent",
+    "localPolityName": "Mahilaka trading town",
+    "culture": "swahili_southern",
+    "religionShares": {
+      "bantu_traditions": 8000,
+      "sunni_islam": 2000
+    },
+    "startingBuildings": [
+      ["core_government", 1],
+      ["farms", 1],
+      ["ports", 1]
+    ],
+    "resources": ["spices"],
+    "isPort": true,
+    "onRiver": false,
+    "wallLevel": 0,
+    "isCapital": false,
+    "heartlandOf": [],
+    "greatCity": false,
+    "foundedYear": null,
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "model knowledge — needs verification. walled trading town of the 10th–14th centuries; Malagasy religion folded into the regional category [U]"
+    },
+    "fieldProvenance": {
+      "gamePopulation": {
+        "status": "invented",
+        "sourceIds": [],
+        "note": "game scale"
+      },
+      "owner1000": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification"
+      },
+      "foundedYear": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification; ancient or unknown foundation, null used"
+      },
+      "religionShares": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification; [U] proportions are illustrative"
+      },
+      "localNames": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification"
+      },
+      "tier": {
+        "status": "invented",
+        "sourceIds": [],
+        "note": "game scale: tier follows gamePopulation (balance.json settlement.cityTierMinPop)"
+      }
+    }
+  },
+  {
+    "id": "ntusi",
+    "name": "Ntusi",
+    "localNames": [
+      {
+        "lang": "nyn",
+        "name": "Ntusi",
+        "script": "Latn"
+      }
+    ],
+    "modernName": "Ntusi, Uganda",
+    "lat": -0.05,
+    "lon": 31.2,
+    "regionName": "Great Lakes",
+    "type": "city",
+    "tier": 1,
+    "gamePopulation": 350,
+    "historicalPopulationEstimate": null,
+    "owner1000": "independent",
+    "localPolityName": "Ntusi",
+    "culture": "swahili_southern",
+    "religionShares": {
+      "bantu_traditions": 10000
+    },
+    "startingBuildings": [
+      ["core_government", 1],
+      ["farms", 1]
+    ],
+    "resources": ["grain"],
+    "isPort": false,
+    "onRiver": false,
+    "wallLevel": 0,
+    "isCapital": false,
+    "heartlandOf": [],
+    "greatCity": false,
+    "foundedYear": null,
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "model knowledge — needs verification. [U] cattle-keeping and farming centre c. 1000–1500"
+    },
+    "fieldProvenance": {
+      "gamePopulation": {
+        "status": "invented",
+        "sourceIds": [],
+        "note": "game scale"
+      },
+      "owner1000": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification"
+      },
+      "foundedYear": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification; ancient or unknown foundation, null used"
+      },
+      "religionShares": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification; [U] proportions are illustrative"
+      },
+      "localNames": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification"
+      },
+      "tier": {
+        "status": "invented",
+        "sourceIds": [],
+        "note": "game scale: tier follows gamePopulation (balance.json settlement.cityTierMinPop)"
+      }
+    }
+  },
+  {
+    "id": "tsodilo",
+    "name": "Tsodilo",
+    "localNames": [
+      {
+        "lang": "ktz",
+        "name": "Tsodilo",
+        "script": "Latn"
+      }
+    ],
+    "modernName": "Tsodilo Hills, Botswana",
+    "lat": -18.75,
+    "lon": 21.74,
+    "regionName": "Kalahari",
+    "type": "city",
+    "tier": 1,
+    "gamePopulation": 200,
+    "historicalPopulationEstimate": null,
+    "owner1000": "independent",
+    "localPolityName": "San and Bantu-speaking communities of the Kalahari",
+    "culture": "swahili_southern",
+    "religionShares": {
+      "bantu_traditions": 10000
+    },
+    "startingBuildings": [
+      ["core_government", 1],
+      ["farms", 1]
+    ],
+    "resources": ["salt"],
+    "isPort": false,
+    "onRiver": false,
+    "wallLevel": 0,
+    "isCapital": false,
+    "heartlandOf": [],
+    "greatCity": false,
+    "foundedYear": null,
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "model knowledge — needs verification. Village settlement standing for a thinly peopled land (owner decision, Phase 6a); rock-art hills and copper-working sites; San hunter-gatherers and herders"
+    },
+    "fieldProvenance": {
+      "gamePopulation": {
+        "status": "invented",
+        "sourceIds": [],
+        "note": "game scale"
+      },
+      "owner1000": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification"
+      },
+      "foundedYear": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification; ancient or unknown foundation, null used"
+      },
+      "religionShares": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification; [U] proportions are illustrative"
+      },
+      "localNames": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification; [U] period form uncertain"
+      },
+      "tier": {
+        "status": "invented",
+        "sourceIds": [],
+        "note": "game scale: tier follows gamePopulation (balance.json settlement.cityTierMinPop)"
+      }
+    }
+  },
+  {
+    "id": "hoerikwaggo",
+    "name": "Hoerikwaggo",
+    "localNames": [
+      {
+        "lang": "naq",
+        "name": "Hoerikwaggo",
+        "script": "Latn"
+      }
+    ],
+    "modernName": "Table Bay, Cape Town, South Africa",
+    "lat": -33.95,
+    "lon": 18.5,
+    "regionName": "Cape",
+    "type": "city",
+    "tier": 1,
+    "gamePopulation": 200,
+    "historicalPopulationEstimate": null,
+    "owner1000": "independent",
+    "localPolityName": "Khoekhoe herders of the Cape",
+    "culture": "swahili_southern",
+    "religionShares": {
+      "bantu_traditions": 10000
+    },
+    "startingBuildings": [
+      ["core_government", 1],
+      ["farms", 1],
+      ["ports", 1]
+    ],
+    "resources": ["fish"],
+    "isPort": true,
+    "onRiver": false,
+    "wallLevel": 0,
+    "isCapital": false,
+    "heartlandOf": [],
+    "greatCity": false,
+    "foundedYear": null,
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "model knowledge — needs verification. Village settlement standing for a thinly peopled land (owner decision, Phase 6a); Khoekhoe herding peoples; Hoerikwaggo is a Khoekhoe name for Table Mountain"
+    },
+    "fieldProvenance": {
+      "gamePopulation": {
+        "status": "invented",
+        "sourceIds": [],
+        "note": "game scale"
+      },
+      "owner1000": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification"
+      },
+      "foundedYear": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification; ancient or unknown foundation, null used"
+      },
+      "religionShares": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification; [U] proportions are illustrative"
+      },
+      "localNames": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification; [U] period form uncertain"
+      },
+      "tier": {
+        "status": "invented",
+        "sourceIds": [],
+        "note": "game scale: tier follows gamePopulation (balance.json settlement.cityTierMinPop)"
+      }
+    }
+  },
+  {
+    "id": "pikunda",
+    "name": "Pikunda",
+    "localNames": [
+      {
+        "lang": "ln",
+        "name": "Pikunda",
+        "script": "Latn"
+      }
+    ],
+    "modernName": "Pikunda, Republic of the Congo",
+    "lat": 0.55,
+    "lon": 16.65,
+    "regionName": "Sangha",
+    "type": "city",
+    "tier": 1,
+    "gamePopulation": 200,
+    "historicalPopulationEstimate": null,
+    "owner1000": "independent",
+    "localPolityName": "Forest communities of the Sangha",
+    "culture": "swahili_southern",
+    "religionShares": {
+      "bantu_traditions": 10000
+    },
+    "startingBuildings": [
+      ["core_government", 1],
+      ["farms", 1]
+    ],
+    "resources": ["ivory"],
+    "isPort": false,
+    "onRiver": true,
+    "wallLevel": 0,
+    "isCapital": false,
+    "heartlandOf": [],
+    "greatCity": false,
+    "foundedYear": null,
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "model knowledge — needs verification. Village settlement standing for a thinly peopled land (owner decision, Phase 6a); riverside farming and fishing villages of the Congo basin (an archaeological site name)"
+    },
+    "fieldProvenance": {
+      "gamePopulation": {
+        "status": "invented",
+        "sourceIds": [],
+        "note": "game scale"
+      },
+      "owner1000": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification"
+      },
+      "foundedYear": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification; ancient or unknown foundation, null used"
+      },
+      "religionShares": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification; [U] proportions are illustrative"
+      },
+      "localNames": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification; [U] period form uncertain"
+      },
+      "tier": {
+        "status": "invented",
+        "sourceIds": [],
+        "note": "game scale: tier follows gamePopulation (balance.json settlement.cityTierMinPop)"
+      }
+    }
+  },
+  {
+    "id": "sanga",
+    "name": "Sanga",
+    "localNames": [
+      {
+        "lang": "lu",
+        "name": "Sanga",
+        "script": "Latn"
+      }
+    ],
+    "modernName": "Lake Kisale, DR Congo",
+    "lat": -8.73,
+    "lon": 26.4,
+    "regionName": "Upemba",
+    "type": "city",
+    "tier": 1,
+    "gamePopulation": 300,
+    "historicalPopulationEstimate": null,
+    "owner1000": "independent",
+    "localPolityName": "Upemba lake communities",
+    "culture": "swahili_southern",
+    "religionShares": {
+      "bantu_traditions": 10000
+    },
+    "startingBuildings": [
+      ["core_government", 1],
+      ["farms", 1]
+    ],
+    "resources": ["copper"],
+    "isPort": false,
+    "onRiver": true,
+    "wallLevel": 0,
+    "isCapital": false,
+    "heartlandOf": [],
+    "greatCity": false,
+    "foundedYear": null,
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "model knowledge — needs verification. Village settlement standing for a thinly peopled land (owner decision, Phase 6a); Kisalian cemeteries show a rich copper-using society c. 1000"
+    },
+    "fieldProvenance": {
+      "gamePopulation": {
+        "status": "invented",
+        "sourceIds": [],
+        "note": "game scale"
+      },
+      "owner1000": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification"
+      },
+      "foundedYear": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification; ancient or unknown foundation, null used"
+      },
+      "religionShares": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification; [U] proportions are illustrative"
+      },
+      "localNames": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification; [U] period form uncertain"
+      },
+      "tier": {
+        "status": "invented",
+        "sourceIds": [],
+        "note": "game scale: tier follows gamePopulation (balance.json settlement.cityTierMinPop)"
+      }
+    }
+  },
+  {
+    "id": "daura",
+    "name": "Daura",
+    "localNames": [
+      {
+        "lang": "ha",
+        "name": "Daura",
+        "script": "Latn"
+      }
+    ],
+    "modernName": "Daura, Nigeria",
+    "lat": 13.03,
+    "lon": 8.32,
+    "regionName": "Hausaland",
+    "type": "city",
+    "tier": 1,
+    "gamePopulation": 300,
+    "historicalPopulationEstimate": null,
+    "owner1000": "independent",
+    "localPolityName": "Hausa town of Daura",
+    "culture": "sahelian",
+    "religionShares": {
+      "west_african_traditional": 10000
+    },
+    "startingBuildings": [
+      ["core_government", 1],
+      ["farms", 1]
+    ],
+    "resources": ["cotton"],
+    "isPort": false,
+    "onRiver": false,
+    "wallLevel": 0,
+    "isCapital": false,
+    "heartlandOf": [],
+    "greatCity": false,
+    "foundedYear": null,
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "model knowledge — needs verification. Village settlement standing for a thinly peopled land (owner decision, Phase 6a); [U] the oldest Hausa town in tradition; Hausa states are mostly later"
+    },
+    "fieldProvenance": {
+      "gamePopulation": {
+        "status": "invented",
+        "sourceIds": [],
+        "note": "game scale"
+      },
+      "owner1000": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification"
+      },
+      "foundedYear": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification; ancient or unknown foundation, null used"
+      },
+      "religionShares": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification; [U] proportions are illustrative"
+      },
+      "localNames": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification; [U] period form uncertain"
+      },
+      "tier": {
+        "status": "invented",
+        "sourceIds": [],
+        "note": "game scale: tier follows gamePopulation (balance.json settlement.cityTierMinPop)"
+      }
+    }
   }
 ]

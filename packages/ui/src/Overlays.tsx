@@ -12,6 +12,23 @@ export function StatusLine({ message }: { message: string | null }) {
   );
 }
 
+/** The region under the pointer: its name and, for wilderness and uninhabited land, what that means (brief §4). */
+export function RegionLabel({ region }: { region: { name: string; type: string } | null }) {
+  if (!region || !region.name) return null;
+  const note =
+    region.type === 'wilderness'
+      ? t('region.wilderness')
+      : region.type === 'uninhabited'
+        ? t('region.uninhabited')
+        : null;
+  return (
+    <div className={styles.regionLabel} data-testid="region-label">
+      <strong>{region.name}</strong>
+      {note && <span> · {note}</span>}
+    </div>
+  );
+}
+
 export function HelpLine() {
   return <div className={styles.help}>{t('help.controls')}</div>;
 }

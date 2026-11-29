@@ -1,0 +1,163 @@
+[
+  {
+    "id": "se_village_levy",
+    "name": "Village Levy",
+    "culture": "southeast_asia",
+    "men": 160,
+    "attack": 5,
+    "defence": 6,
+    "armour": 3,
+    "morale": 6,
+    "missile": 0,
+    "charge": 3,
+    "upkeep": 75,
+    "cost": 250,
+    "turns": 1,
+    "tags": ["infantry", "spear", "levy"],
+    "recruitFrom": ["barracks", 1],
+    "description": "Villagers raised through temple and lord, with spear and shield.",
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "Generic culture-group roster (Phase 6a; full rosters in Phase 6b). Unit type and role: model knowledge — needs verification. Stats, cost and upkeep are invented for game balance."
+    }
+  },
+  {
+    "id": "se_spear_guards",
+    "name": "Spear Guards",
+    "culture": "southeast_asia",
+    "men": 140,
+    "attack": 8,
+    "defence": 9,
+    "armour": 6,
+    "morale": 9,
+    "missile": 0,
+    "charge": 5,
+    "upkeep": 120,
+    "cost": 450,
+    "turns": 1,
+    "tags": ["infantry", "spear"],
+    "recruitFrom": ["barracks", 2],
+    "description": "Trained spearmen of the court and the temple domains.",
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "Generic culture-group roster (Phase 6a; full rosters in Phase 6b). Unit type and role: model knowledge — needs verification. Stats, cost and upkeep are invented for game balance."
+    }
+  },
+  {
+    "id": "se_archers",
+    "name": "Archers",
+    "culture": "southeast_asia",
+    "men": 140,
+    "attack": 4,
+    "defence": 3,
+    "armour": 2,
+    "morale": 5,
+    "missile": 8,
+    "charge": 1,
+    "upkeep": 80,
+    "cost": 300,
+    "turns": 1,
+    "tags": ["infantry", "missile", "levy"],
+    "recruitFrom": ["archery", 1],
+    "description": "Bowmen who open the battle.",
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "Generic culture-group roster (Phase 6a; full rosters in Phase 6b). Unit type and role: model knowledge — needs verification. Stats, cost and upkeep are invented for game balance."
+    }
+  },
+  {
+    "id": "se_javelin_skirmishers",
+    "name": "Javelin Skirmishers",
+    "culture": "southeast_asia",
+    "men": 120,
+    "attack": 5,
+    "defence": 4,
+    "armour": 2,
+    "morale": 6,
+    "missile": 7,
+    "charge": 3,
+    "upkeep": 85,
+    "cost": 320,
+    "turns": 1,
+    "tags": ["infantry", "missile", "light"],
+    "recruitFrom": ["archery", 1],
+    "description": "Light troops with throwing spears, quick through forest and rice fields.",
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "Generic culture-group roster (Phase 6a; full rosters in Phase 6b). Unit type and role: model knowledge — needs verification. Stats, cost and upkeep are invented for game balance."
+    }
+  },
+  {
+    "id": "se_palace_infantry",
+    "name": "Palace Infantry",
+    "culture": "southeast_asia",
+    "men": 120,
+    "attack": 12,
+    "defence": 11,
+    "armour": 10,
+    "morale": 13,
+    "missile": 0,
+    "charge": 7,
+    "upkeep": 220,
+    "cost": 850,
+    "turns": 2,
+    "tags": ["infantry", "heavy", "elite"],
+    "recruitFrom": ["barracks", 3],
+    "description": "Armoured household soldiers of the ruler, shown on temple reliefs with long shields.",
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "Generic culture-group roster (Phase 6a; full rosters in Phase 6b). Unit type and role: model knowledge — needs verification. Stats, cost and upkeep are invented for game balance."
+    }
+  },
+  {
+    "id": "se_war_elephants",
+    "name": "War Elephants",
+    "culture": "southeast_asia",
+    "men": 16,
+    "attack": 12,
+    "defence": 10,
+    "armour": 10,
+    "morale": 10,
+    "missile": 0,
+    "charge": 18,
+    "upkeep": 400,
+    "cost": 1650,
+    "turns": 3,
+    "tags": ["elephant", "heavy"],
+    "recruitFrom": ["elephant_stables", 1],
+    "description": "Elephants carrying a driver and fighters, the heart of royal armies.",
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "Generic culture-group roster (Phase 6a; full rosters in Phase 6b). Unit type and role: model knowledge — needs verification. Stats, cost and upkeep are invented for game balance."
+    }
+  },
+  {
+    "id": "se_royal_guard",
+    "name": "Royal Guard",
+    "culture": "southeast_asia",
+    "men": 60,
+    "attack": 13,
+    "defence": 13,
+    "armour": 11,
+    "morale": 15,
+    "missile": 0,
+    "charge": 8,
+    "upkeep": 200,
+    "cost": 0,
+    "turns": 1,
+    "tags": ["infantry", "heavy", "elite", "bodyguard"],
+    "recruitFrom": ["core_government", 6],
+    "description": "The king's sworn guard, who fight on foot around the ruler.",
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "Generic culture-group roster (Phase 6a; full rosters in Phase 6b). Unit type and role: model knowledge — needs verification. Stats, cost and upkeep are invented for game balance."
+    }
+  }
+]

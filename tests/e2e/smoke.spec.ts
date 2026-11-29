@@ -20,10 +20,13 @@ function collectErrors(page: Page): string[] {
 
 /** Loads the page; the New game dialog opens first: start as the default faction (Byzantium). */
 async function ready(page: Page) {
-  await page.goto('/');
+  await page.goto('/?scenario=regional_slice');
   await expect(page.getByTestId('date')).toContainText('1000 CE');
   await page.waitForFunction(() => Boolean(window.__anno));
+  // Wait for this game to start: starting a game clears the selection and moves the camera.
+  const seed = await page.getByTestId('seed').inputValue();
   await page.getByTestId('start-game').click();
+  await expect(page.getByTestId('status')).toContainText(`seed ${seed})`);
   await expect(page.getByTestId('faction')).toContainText('Byzantine Empire');
 }
 
@@ -49,13 +52,17 @@ async function endTurns(page: Page, n: number) {
 }
 
 async function clickSettlement(page: Page, id: string) {
-  await page.evaluate((sid) => window.__anno!.centerOn(sid), id);
-  // Let the map redraw at the new camera position before reading marker positions.
-  await page.waitForTimeout(400);
-  const pos = await page
-    .waitForFunction((sid) => window.__anno!.screenPositionOf(sid), id)
-    .then((h) => h.jsonValue());
-  await page.mouse.click(pos!.x, pos!.y);
+  // Retried: the new game's own camera jump to the capital can land just after our centring.
+  await expect(async () => {
+    await page.evaluate((sid) => window.__anno!.centerOn(sid), id);
+    // Let the map redraw at the new camera position before reading marker positions.
+    await page.waitForTimeout(400);
+    const pos = await page
+      .waitForFunction((sid) => window.__anno!.screenPositionOf(sid), id)
+      .then((h) => h.jsonValue());
+    await page.mouse.click(pos!.x, pos!.y);
+    await expect(page.getByTestId('settlement-panel')).toBeVisible({ timeout: 1500 });
+  }).toPass({ timeout: 15_000 });
 }
 
 test('loads the world with no console errors', async ({ page }) => {

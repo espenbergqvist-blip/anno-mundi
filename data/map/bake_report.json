@@ -1,10 +1,45 @@
 {
-  "bakedOn": "2026-11-28",
-  "sha": "054cef0839a5b749",
-  "landTiles": 234043,
-  "waterTiles": 503237,
+  "bakedOn": "2026-11-29",
+  "sha": "85c1e4fb355bacfe",
+  "landTiles": 234062,
+  "waterTiles": 503218,
   "islandRuleTiles": 1586,
   "forcedLandTiles": [
+    {
+      "col": 92,
+      "row": 2,
+      "lat": 71.375,
+      "lon": -156.875,
+      "why": "settlement utqiagvik"
+    },
+    {
+      "col": 392,
+      "row": 10,
+      "lat": 69.375,
+      "lon": -81.875,
+      "why": "settlement iglulik"
+    },
+    {
+      "col": 1430,
+      "row": 29,
+      "lat": 64.625,
+      "lon": 177.625,
+      "why": "settlement anadyr"
+    },
+    {
+      "col": 840,
+      "row": 43,
+      "lat": 61.125,
+      "lon": 30.125,
+      "why": "settlement karjala"
+    },
+    {
+      "col": 860,
+      "row": 97,
+      "lat": 47.625,
+      "lon": 35.125,
+      "why": "settlement pecheneg_camps"
+    },
     {
       "col": 769,
       "row": 106,
@@ -41,6 +76,48 @@
       "why": "settlement mahdia"
     },
     {
+      "col": 860,
+      "row": 154,
+      "lat": 33.375,
+      "lon": 35.125,
+      "why": "settlement tyre"
+    },
+    {
+      "col": 847,
+      "row": 162,
+      "lat": 31.375,
+      "lon": 31.875,
+      "why": "settlement damietta"
+    },
+    {
+      "col": 1230,
+      "row": 183,
+      "lat": 26.125,
+      "lon": 127.625,
+      "why": "settlement urasoe"
+    },
+    {
+      "col": 366,
+      "row": 201,
+      "lat": 21.625,
+      "lon": -88.375,
+      "why": "settlement isla_cerritos"
+    },
+    {
+      "col": 1203,
+      "row": 229,
+      "lat": 14.625,
+      "lon": 120.875,
+      "why": "settlement tondo"
+    },
+    {
+      "col": 1299,
+      "row": 234,
+      "lat": 13.375,
+      "lon": 144.875,
+      "why": "settlement hagatna"
+    },
+    {
       "col": 900,
       "row": 236,
       "lat": 12.875,
@@ -48,40 +125,100 @@
       "why": "settlement aden"
     },
     {
+      "col": 1024,
+      "row": 247,
+      "lat": 10.125,
+      "lon": 76.125,
+      "why": "settlement mahodayapuram"
+    },
+    {
+      "col": 1113,
+      "row": 280,
+      "lat": 1.875,
+      "lon": 98.375,
+      "why": "settlement barus"
+    },
+    {
+      "col": 1229,
+      "row": 284,
+      "lat": 0.875,
+      "lon": 127.375,
+      "why": "settlement ternate"
+    },
+    {
+      "col": 883,
+      "row": 297,
+      "lat": -2.375,
+      "lon": 40.875,
+      "why": "settlement manda"
+    },
+    {
+      "col": 403,
+      "row": 320,
+      "lat": -8.125,
+      "lon": -79.125,
+      "why": "settlement chanchan"
+    },
+    {
       "col": 878,
       "row": 323,
       "lat": -8.875,
       "lon": 39.625,
       "why": "settlement kilwa"
+    },
+    {
+      "col": 412,
+      "row": 337,
+      "lat": -12.375,
+      "lon": -76.875,
+      "why": "settlement pachacamac"
+    },
+    {
+      "col": 1434,
+      "row": 360,
+      "lat": -18.125,
+      "lon": 178.625,
+      "why": "settlement rewa"
+    },
+    {
+      "col": 1385,
+      "row": 377,
+      "lat": -22.375,
+      "lon": 166.375,
+      "why": "settlement kanaky"
     }
   ],
   "settlementsOnIslandRuleTiles": [
-    "tongatapu"
+    "lucayo",
+    "tongatapu",
+    "taputapuatea",
+    "pohnpei",
+    "male"
   ],
   "riverEdges": 14189,
   "terrainCounts": {
-    "deep_ocean": 428594,
-    "shallow_sea": 49548,
-    "coastal_water": 23812,
-    "lake": 1283,
-    "plains": 20916,
-    "grassland": 22103,
-    "steppe": 24801,
-    "desert": 38615,
-    "forest": 54983,
-    "jungle": 13401,
+    "deep_ocean": 428586,
+    "shallow_sea": 49537,
+    "coastal_water": 23814,
+    "lake": 1281,
+    "plains": 20918,
+    "grassland": 22106,
+    "steppe": 24803,
+    "desert": 38618,
+    "forest": 54984,
+    "jungle": 13406,
     "hills": 28626,
-    "mountains": 18553,
+    "mountains": 18554,
     "high_mountains": 205,
     "marsh": 551,
-    "tundra": 8034,
+    "tundra": 8036,
     "ice": 3255
   },
   "seas": [
     {
       "id": "mediterranean",
       "name": "Mediterranean Sea",
-      "waterTiles": 4074,
+      "waterTiles": 4072,
       "openOceanTiles": 0,
       "mustHaveNoOpenOcean": true
     },
@@ -116,7 +253,7 @@
     {
       "id": "south_china_sea",
       "name": "South China Sea",
-      "waterTiles": 3960,
+      "waterTiles": 3959,
       "openOceanTiles": 233,
       "mustHaveNoOpenOcean": false
     },
@@ -132,7 +269,7 @@
     {
       "id": "bake-is-current",
       "pass": true,
-      "detail": "103 settlements in data and bake"
+      "detail": "356 settlements in data and bake"
     },
     {
       "id": "settlements-on-land",

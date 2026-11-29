@@ -1,6 +1,8 @@
 # PROGRESS
 
 ## Current phase
+**Phase 6a — World data (full world).** Started 29 November 2026 (plan: `docs/PHASE6A_PLAN.md`); built and tested on 29 November 2026, with owner requests (landless realms destroyed; river crossing fixes). **Waiting for the owner's playtest, provenance review and "approved".** Report: `docs/PHASE6A_REPORT.md`.
+
 **Phase 5 — Diplomacy and religion.** Started 29 November 2026 (plan: `docs/PHASE5_PLAN.md`); built, tested and deployed on 29 November 2026, with owner requests (multi-turn march orders coloured by turn; one-page city panel; construction and training rows; hover cards naming every building and unit with its function). **Approved by the owner on 29 November 2026 and tagged `phase-5`.** Report: `docs/PHASE5_REPORT.md`.
 
 **Phase 4 — Characters and agents.** Started 28 November 2026 (plan: `docs/PHASE4_PLAN.md`); built, tested and deployed on 28 November 2026; owner playtest changes (troop icons, royals in the field with guards, leader quality in battle) on 29 November 2026. **Approved by the owner on 29 November 2026 and tagged `phase-4`.** Report: `docs/PHASE4_REPORT.md`.
@@ -36,8 +38,10 @@
 
 - **Phase 5:** treaties and stances with the 1000 treaties from data; deals with 12 item kinds, attitude with reasons, threshold acceptance with a live preview, offers to players; reputation and grievances; vassal tribute; allies called; closed borders without access; trade needs trade rights; shared maps; religion (yearly conversion, standing with four authorities, protected minorities); Sanctioned Wars; AI diplomacy; Diplomacy window and deal builder; save format 6. Owner requests: multi-turn march orders with a route coloured by turn; one-page city panel with icon grids and green progress.
 
+- **Phase 6a:** the whole world — 356 settlements (273 towns and cities, 83 conquerable villages by owner decision), 76 factions (33 playable), region types (settled, uninhabited, wilderness with attrition) covering every land tile, deep-water sea lanes, names for all 16 cultures, 10 generic rosters, places of worship for every faith, rulers of 1000 for the new playable realms, world_1000 as the default scenario with a scenario choice, provenance report with per-region distribution. Owner requests: realms without settlements are destroyed; bridges at settlements, river-aware route planning and route colours.
+
 ## Next
-1. Phase 6a — World data (full world).
+1. Owner playtest of Phase 6a and the provenance review.
 2. Full fleets (ships, blockades, naval battles): planned for Phase 6b (recommended default; the owner approved Phase 3 without choosing a Phase 3b).
 
 ## Known issues
@@ -49,7 +53,6 @@
 - Marriages are automatic (no player choice yet); agents have skill but no traits; diplomats only bribe until Phase 5.
 - The AI reads garrison strength through the fog (its armies only attack what they can see).
 - The AI avoids riots by lowering taxes; unrest mainly affects players who overtax or hold distant, foreign-faith cities.
-- 142,408 remote land tiles worldwide are unclaimed until Phase 6a's cultural-land, uninhabited and wilderness regions.
 - Maghrawa and Zirids use the Arab–Andalusi culture (no Amazigh group yet); rosters are per culture group.
 - 7 moderate `npm audit` warnings, all in the lint tool's file-pattern matcher (`minimatch` under `typescript-eslint`); development-only, never shipped. Revisit at the next deliberate upgrade.
 - Performance measured on the owner's M4, not on an Iris Xe laptop; slower-machine numbers use CPU throttling only (the GPU cannot be throttled). See the report.
@@ -131,11 +134,14 @@
 | 2026-11-28 | Phase 4: fog of war added (owner) | Spies need hidden information; architecture §9 already planned it |
 | 2026-11-28 | Phase 4: family-tree window plus character cards (owner) | Owner chose the recommended view |
 | 2026-11-29 | Phase 5: marriages as diplomacy; Sanctioned War named neutrally with each faith's term in descriptions (owner) | Owner chose the recommended options |
+| 2026-11-29 | Phase 6a: full world by default; no closed cultural lands — Aboriginal and thinly peopled lands become small conquerable village settlements (owner; changes brief §4 and §10 Phase 6a) | Owner decision; respectful naming kept; truly empty land stays wilderness and Aotearoa/Rapa Nui uninhabited for historical accuracy |
 | 2026-11-29 | Save format 6 (relations, reputation, offers, Sanctioned Wars, standing, army plans) | Migration 5→6 plus fixture `save_v5.json` |
 | 2026-11-29 | Multi-turn march orders; one-page city panel (owner) | Owner requests during Phase 5; provenance kept as a hover to satisfy brief §10 Phase 1 |
 | 2026-11-29 | Royals take the field with a guard; leader Command adds 4% damage per point; troop icons (owner) | Phase 4 playtest request; any adult family member (women included) may lead, by the owner's wish |
 | 2026-11-28 | Save format 5 (characters, courts) | Migration from 4 places the 1000 families into the save's year; fixture `save_v4.json` |
 | 2026-11-28 | Court circle: only the ruler's close family marries and has children | Long runs grew to 10,000 living characters; distant relatives still inherit |
+| 2026-11-29 | Realms with no settlement are destroyed at the end of a turn (religious authorities exempt) | Owner request during Phase 6a |
+| 2026-11-29 | Settlements act as bridges: a river crossing next to a settlement does not end movement (brief §5.8 "ford or bridge") | Owner report: armies stuck at rivers |
 
 ## Balance changes log
 | Date | Key | Old | New | Reason |

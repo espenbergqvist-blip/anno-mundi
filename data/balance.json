@@ -1,5 +1,8 @@
 {
-  "calendar.startYear": { "value": 1000, "why": "Campaign starts in 1000 CE (brief §1–2)." },
+  "calendar.startYear": {
+    "value": 1000,
+    "why": "Campaign starts in 1000 CE (brief §1–2)."
+  },
   "climate.winterSeverityBp": {
     "value": [2000, 4500, 2500, 1000],
     "why": "Chance in basis points of a mild, normal, cold or harsh winter each half-year. Cold or harsh (35%) brings snow to Britain, northern France and northern Japan; harsh (10%) reaches about 35° latitude. Owner request, 28 Nov 2026."
@@ -88,7 +91,10 @@
     "value": 2000,
     "why": "Order penalty in every settlement of a bankrupt faction for the turn of desertion."
   },
-  "growth.baseBp": { "value": 50, "why": "Base population growth 0.5% per year (brief §5.4)." },
+  "growth.baseBp": {
+    "value": 50,
+    "why": "Base population growth 0.5% per year (brief §5.4)."
+  },
   "growth.taxBp": {
     "value": [50, 0, -50, -100],
     "why": "Growth change per year at Low, Normal, High, Very High tax."
@@ -97,12 +103,18 @@
     "value": 15,
     "why": "Squalor per 1000 population, basis points per year of growth lost and ×10 order lost (12000 pop → 1.8% growth, −18% order before health buildings)."
   },
-  "order.baseBp": { "value": 10000, "why": "Public order starts at 100% (brief §5.5)." },
+  "order.baseBp": {
+    "value": 10000,
+    "why": "Public order starts at 100% (brief §5.5)."
+  },
   "order.garrisonPerManBp": {
     "value": 3,
     "why": "Order per soldier in garrison, capped (brief §5.5). 6 put most settlements far above 100% (Phase 2 balance run)."
   },
-  "order.garrisonCapBp": { "value": 3000, "why": "Garrison order bonus cap (30%)." },
+  "order.garrisonCapBp": {
+    "value": 3000,
+    "why": "Garrison order bonus cap (30%)."
+  },
   "order.taxBp": {
     "value": [1500, 0, -1500, -3000],
     "why": "Order change at Low, Normal, High, Very High tax."
@@ -119,7 +131,10 @@
     "value": 1500,
     "why": "Order lost when the settlement's culture differs from the owner's (brief §5.5)."
   },
-  "order.squalorFactor": { "value": 10, "why": "Order lost per basis point of squalor." },
+  "order.squalorFactor": {
+    "value": 10,
+    "why": "Order lost per basis point of squalor."
+  },
   "order.thresholdsBp": {
     "value": [8000, 6000, 3000],
     "why": "Normal at 80%+, growth halved 60–79%, riots 30–59%, revolt below 30% (brief §5.5)."
@@ -136,8 +151,14 @@
     "value": 2500,
     "why": "Chance a revolting settlement defects to a bordering faction of its culture instead of going Independent (brief §5.5)."
   },
-  "construction.queueMax": { "value": 6, "why": "Building queue length (brief §5.3)." },
-  "recruitment.queueMax": { "value": 6, "why": "Recruitment queue length per settlement." },
+  "construction.queueMax": {
+    "value": 6,
+    "why": "Building queue length (brief §5.3)."
+  },
+  "recruitment.queueMax": {
+    "value": 6,
+    "why": "Recruitment queue length per settlement."
+  },
   "start.garrisonUnitsByTier": {
     "value": [1, 1, 2, 2, 3, 4],
     "why": "Starting garrison: this many of the settlement culture's basic infantry unit per tier 1–6, so settlements do not start in revolt. Game value."
@@ -234,7 +255,10 @@
     "value": [120, 150, 200, 100, 90],
     "why": "Yearly upkeep of diplomat, spy, assassin, merchant, cleric (brief §5.7: agents cost upkeep)."
   },
-  "agent.startSkill": { "value": 2, "why": "Skill (0–10) of a newly recruited agent." },
+  "agent.startSkill": {
+    "value": 2,
+    "why": "Skill (0–10) of a newly recruited agent."
+  },
   "agent.movementPoints": {
     "value": 1800,
     "why": "Agents travel light: as fast as cavalry, and not stopped by zones of control."
@@ -471,7 +495,10 @@
     "value": 3000,
     "why": "The joiner who takes the target receives 3,000 coin; other joiners a quarter (brief §5.11 rewards)."
   },
-  "army.maxUnits": { "value": 20, "why": "Units per army (brief §5.8)." },
+  "army.maxUnits": {
+    "value": 20,
+    "why": "Units per army (brief §5.8)."
+  },
   "army.movementPoints": {
     "value": [1200, 1800, 800],
     "why": "Movement per turn in hundredths: infantry 12, cavalry 18, siege 8; an army moves at its slowest unit (brief §5.8)."
@@ -496,7 +523,10 @@
     "value": 40000,
     "why": "Work-unit cap per AI faction per turn: pathfinding node expansions (brief §5.15, ARCHITECTURE §8). Calibrate in Phase 3."
   },
-  "battle.maxRounds": { "value": 12, "why": "Rounds per battle (brief §6)." },
+  "battle.maxRounds": {
+    "value": 12,
+    "why": "Rounds per battle (brief §6)."
+  },
   "battle.meleeDivisor": {
     "value": 8,
     "why": "Melee kills = men × attack × modifiers ÷ (divisor × (defence + armour + 2)). 14 left 100% of mirrored battles undecided after 12 rounds; 8 gives decisive results in about 75% (Phase 3 tuning)."
@@ -589,7 +619,10 @@
     "value": 1500,
     "why": "Order penalty after occupying a settlement, fading over the conquest period (brief §5.9: small)."
   },
-  "capture.sackOrderBp": { "value": 4000, "why": "Order penalty after sacking (brief §5.9: big)." },
+  "capture.sackOrderBp": {
+    "value": 4000,
+    "why": "Order penalty after sacking (brief §5.9: big)."
+  },
   "capture.conquestYears": {
     "value": 5,
     "why": "Years over which the conquest order penalty fades."
@@ -718,7 +751,10 @@
     "value": 120,
     "why": "An army can sail from one of its ports to another port up to this sea-route length in one turn (about 3,300 km at 0.25° tiles). Simplified Phase 3 sea transport; ship units, blockades and naval battles are deferred."
   },
-  "calendar.endYear": { "value": 1500, "why": "Campaign ends in 1500 CE (brief §1–2)." },
+  "calendar.endYear": {
+    "value": 1500,
+    "why": "Campaign ends in 1500 CE (brief §1–2)."
+  },
   "map.landCoveragePct": {
     "value": 35,
     "why": "Island rule 1: a tile is land at 35% or more land coverage (brief §4)."
@@ -762,5 +798,9 @@
   "map.riverMaxScalerank": {
     "value": 6,
     "why": "Natural Earth rivers with scalerank up to this value are baked as river edges."
+  },
+  "army.riverPathCost": {
+    "value": 600,
+    "why": "Route planning only: an unbridged river crossing ends the turn (brief §5.8), so the planner counts it as about half a turn of infantry movement and avoids needless crossings; bridges at settlements cost nothing extra."
   }
 }

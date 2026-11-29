@@ -3848,8 +3848,8 @@
     "tier": 3,
     "gamePopulation": 3000,
     "historicalPopulationEstimate": null,
-    "owner1000": "independent",
-    "localPolityName": "County of Barcelona",
+    "owner1000": "barcelona",
+    "localPolityName": null,
     "culture": "latin_west",
     "religionShares": {
       "latin_christianity": 9600,
@@ -3867,8 +3867,8 @@
     "isPort": true,
     "onRiver": false,
     "wallLevel": 3,
-    "isCapital": false,
-    "heartlandOf": [],
+    "isCapital": true,
+    "heartlandOf": ["barcelona"],
     "greatCity": false,
     "foundedYear": null,
     "provenance": {
@@ -3885,7 +3885,7 @@
       "owner1000": {
         "status": "estimated",
         "sourceIds": [],
-        "note": "model knowledge — needs verification; [U] nominally under the Frankish crown; independent in practice; alternative: a separate AI faction"
+        "note": "model knowledge — needs verification; [U] nominally under the Frankish crown; independent in practice; alternative: a separate AI faction; Phase 6a: the polity became a faction"
       },
       "foundedYear": {
         "status": "estimated",
@@ -3977,6 +3977,1475 @@
         "status": "estimated",
         "sourceIds": [],
         "note": "model knowledge — needs verification; ancient or unknown foundation, null used"
+      },
+      "religionShares": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification; [U] proportions are illustrative"
+      },
+      "localNames": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification"
+      },
+      "tier": {
+        "status": "invented",
+        "sourceIds": [],
+        "note": "game scale: tier follows gamePopulation (balance.json settlement.cityTierMinPop)"
+      }
+    }
+  },
+  {
+    "id": "scone",
+    "name": "Scone",
+    "localNames": [
+      {
+        "lang": "ga",
+        "name": "Sgàin",
+        "script": "Latn"
+      }
+    ],
+    "modernName": "Scone, Scotland",
+    "lat": 56.42,
+    "lon": -3.43,
+    "regionName": "Alba",
+    "type": "castle",
+    "tier": 2,
+    "gamePopulation": 900,
+    "historicalPopulationEstimate": null,
+    "owner1000": "alba",
+    "localPolityName": null,
+    "culture": "norse_gaelic",
+    "religionShares": {
+      "latin_christianity": 10000
+    },
+    "startingBuildings": [
+      ["core_government", 2],
+      ["walls", 1],
+      ["farms", 1],
+      ["worship_latin", 1]
+    ],
+    "resources": ["wool"],
+    "isPort": false,
+    "onRiver": true,
+    "wallLevel": 1,
+    "isCapital": true,
+    "heartlandOf": ["alba"],
+    "greatCity": false,
+    "foundedYear": null,
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "model knowledge — needs verification. royal centre of the kings of Alba; Kenneth III in 1000"
+    },
+    "fieldProvenance": {
+      "gamePopulation": {
+        "status": "invented",
+        "sourceIds": [],
+        "note": "game scale"
+      },
+      "owner1000": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification"
+      },
+      "foundedYear": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification; ancient or unknown foundation, null used"
+      },
+      "religionShares": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification; [U] proportions are illustrative"
+      },
+      "localNames": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification"
+      },
+      "tier": {
+        "status": "invented",
+        "sourceIds": [],
+        "note": "game scale: tier follows gamePopulation (balance.json settlement.cityTierMinPop)"
+      }
+    }
+  },
+  {
+    "id": "cashel",
+    "name": "Cashel",
+    "localNames": [
+      {
+        "lang": "ga",
+        "name": "Caisel",
+        "script": "Latn"
+      }
+    ],
+    "modernName": "Cashel, Ireland",
+    "lat": 52.52,
+    "lon": -7.89,
+    "regionName": "Munster",
+    "type": "castle",
+    "tier": 2,
+    "gamePopulation": 1000,
+    "historicalPopulationEstimate": null,
+    "owner1000": "munster",
+    "localPolityName": null,
+    "culture": "norse_gaelic",
+    "religionShares": {
+      "latin_christianity": 10000
+    },
+    "startingBuildings": [
+      ["core_government", 2],
+      ["walls", 1],
+      ["farms", 1],
+      ["worship_latin", 1]
+    ],
+    "resources": ["grain"],
+    "isPort": false,
+    "onRiver": false,
+    "wallLevel": 1,
+    "isCapital": true,
+    "heartlandOf": ["munster"],
+    "greatCity": false,
+    "foundedYear": null,
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "model knowledge — needs verification. royal seat of Munster; Brian Bórama based his power at Kincora and Cashel [U]"
+    },
+    "fieldProvenance": {
+      "gamePopulation": {
+        "status": "invented",
+        "sourceIds": [],
+        "note": "game scale"
+      },
+      "owner1000": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification"
+      },
+      "foundedYear": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification; ancient or unknown foundation, null used"
+      },
+      "religionShares": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification; [U] proportions are illustrative"
+      },
+      "localNames": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification"
+      },
+      "tier": {
+        "status": "invented",
+        "sourceIds": [],
+        "note": "game scale: tier follows gamePopulation (balance.json settlement.cityTierMinPop)"
+      }
+    }
+  },
+  {
+    "id": "limerick",
+    "name": "Limerick",
+    "localNames": [
+      {
+        "lang": "ga",
+        "name": "Luimneach",
+        "script": "Latn"
+      },
+      {
+        "lang": "non",
+        "name": "Hlymrekr",
+        "script": "Latn"
+      }
+    ],
+    "modernName": "Limerick, Ireland",
+    "lat": 52.66,
+    "lon": -8.63,
+    "regionName": "Thomond",
+    "type": "city",
+    "tier": 2,
+    "gamePopulation": 1400,
+    "historicalPopulationEstimate": null,
+    "owner1000": "munster",
+    "localPolityName": null,
+    "culture": "norse_gaelic",
+    "religionShares": {
+      "latin_christianity": 8500,
+      "norse_traditional": 1500
+    },
+    "startingBuildings": [
+      ["core_government", 2],
+      ["walls", 1],
+      ["farms", 1],
+      ["worship_latin", 1],
+      ["ports", 1]
+    ],
+    "resources": ["fish"],
+    "isPort": true,
+    "onRiver": true,
+    "wallLevel": 1,
+    "isCapital": false,
+    "heartlandOf": ["munster"],
+    "greatCity": false,
+    "foundedYear": 922,
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "model knowledge — needs verification. Norse town on the Shannon, taken by Brian Bórama"
+    },
+    "fieldProvenance": {
+      "gamePopulation": {
+        "status": "invented",
+        "sourceIds": [],
+        "note": "game scale"
+      },
+      "owner1000": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification"
+      },
+      "foundedYear": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification"
+      },
+      "religionShares": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification; [U] proportions are illustrative"
+      },
+      "localNames": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification"
+      },
+      "tier": {
+        "status": "invented",
+        "sourceIds": [],
+        "note": "game scale: tier follows gamePopulation (balance.json settlement.cityTierMinPop)"
+      }
+    }
+  },
+  {
+    "id": "girona",
+    "name": "Girona",
+    "localNames": [
+      {
+        "lang": "ca",
+        "name": "Girona",
+        "script": "Latn"
+      },
+      {
+        "lang": "la",
+        "name": "Gerunda",
+        "script": "Latn"
+      }
+    ],
+    "modernName": "Girona, Spain",
+    "lat": 41.98,
+    "lon": 2.82,
+    "regionName": "Girona",
+    "type": "city",
+    "tier": 2,
+    "gamePopulation": 1500,
+    "historicalPopulationEstimate": null,
+    "owner1000": "barcelona",
+    "localPolityName": null,
+    "culture": "latin_west",
+    "religionShares": {
+      "latin_christianity": 9500,
+      "judaism": 500
+    },
+    "startingBuildings": [
+      ["core_government", 2],
+      ["walls", 1],
+      ["farms", 1],
+      ["worship_latin", 1]
+    ],
+    "resources": ["wine"],
+    "isPort": false,
+    "onRiver": true,
+    "wallLevel": 1,
+    "isCapital": false,
+    "heartlandOf": ["barcelona"],
+    "greatCity": false,
+    "foundedYear": null,
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "model knowledge — needs verification"
+    },
+    "fieldProvenance": {
+      "gamePopulation": {
+        "status": "invented",
+        "sourceIds": [],
+        "note": "game scale"
+      },
+      "owner1000": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification"
+      },
+      "foundedYear": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification; ancient or unknown foundation, null used"
+      },
+      "religionShares": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification; [U] proportions are illustrative"
+      },
+      "localNames": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification"
+      },
+      "tier": {
+        "status": "invented",
+        "sourceIds": [],
+        "note": "game scale: tier follows gamePopulation (balance.json settlement.cityTierMinPop)"
+      }
+    }
+  },
+  {
+    "id": "knin",
+    "name": "Knin",
+    "localNames": [
+      {
+        "lang": "hr",
+        "name": "Knin",
+        "script": "Latn"
+      }
+    ],
+    "modernName": "Knin, Croatia",
+    "lat": 44.04,
+    "lon": 16.2,
+    "regionName": "Dalmatian Croatia",
+    "type": "castle",
+    "tier": 2,
+    "gamePopulation": 1200,
+    "historicalPopulationEstimate": null,
+    "owner1000": "croatia",
+    "localPolityName": null,
+    "culture": "slavic_carpathian",
+    "religionShares": {
+      "latin_christianity": 10000
+    },
+    "startingBuildings": [
+      ["core_government", 2],
+      ["walls", 1],
+      ["farms", 1],
+      ["worship_latin", 1]
+    ],
+    "resources": ["timber"],
+    "isPort": false,
+    "onRiver": true,
+    "wallLevel": 1,
+    "isCapital": true,
+    "heartlandOf": ["croatia"],
+    "greatCity": false,
+    "foundedYear": null,
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "model knowledge — needs verification. [U] royal seats of Croatia rotated among Knin, Biograd and Nin"
+    },
+    "fieldProvenance": {
+      "gamePopulation": {
+        "status": "invented",
+        "sourceIds": [],
+        "note": "game scale"
+      },
+      "owner1000": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification"
+      },
+      "foundedYear": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification; ancient or unknown foundation, null used"
+      },
+      "religionShares": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification; [U] proportions are illustrative"
+      },
+      "localNames": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification"
+      },
+      "tier": {
+        "status": "invented",
+        "sourceIds": [],
+        "note": "game scale: tier follows gamePopulation (balance.json settlement.cityTierMinPop)"
+      }
+    }
+  },
+  {
+    "id": "bolghar",
+    "name": "Bolghar",
+    "localNames": [
+      {
+        "lang": "tt",
+        "name": "Bolğar",
+        "script": "Latn"
+      },
+      {
+        "lang": "ar",
+        "name": "Bulghār",
+        "script": "Latn"
+      }
+    ],
+    "modernName": "Bolgar, Tatarstan, Russia",
+    "lat": 54.98,
+    "lon": 49.05,
+    "regionName": "Volga Bulgaria",
+    "type": "city",
+    "tier": 3,
+    "gamePopulation": 5000,
+    "historicalPopulationEstimate": null,
+    "owner1000": "volga_bulgaria",
+    "localPolityName": null,
+    "culture": "steppe",
+    "religionShares": {
+      "sunni_islam": 7000,
+      "tengri_steppe": 2000,
+      "uralic_traditions": 1000
+    },
+    "startingBuildings": [
+      ["core_government", 3],
+      ["walls", 2],
+      ["farms", 2],
+      ["worship_sunni", 1],
+      ["markets", 1]
+    ],
+    "resources": ["furs", "grain"],
+    "isPort": false,
+    "onRiver": true,
+    "wallLevel": 2,
+    "isCapital": true,
+    "heartlandOf": ["volga_bulgaria"],
+    "greatCity": false,
+    "foundedYear": null,
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "model knowledge — needs verification. trading city on the Volga; fur trade with the Islamic world"
+    },
+    "fieldProvenance": {
+      "gamePopulation": {
+        "status": "invented",
+        "sourceIds": [],
+        "note": "game scale"
+      },
+      "owner1000": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification"
+      },
+      "foundedYear": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification; ancient or unknown foundation, null used"
+      },
+      "religionShares": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification; [U] proportions are illustrative"
+      },
+      "localNames": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification"
+      },
+      "tier": {
+        "status": "invented",
+        "sourceIds": [],
+        "note": "game scale: tier follows gamePopulation (balance.json settlement.cityTierMinPop)"
+      }
+    }
+  },
+  {
+    "id": "bilar",
+    "name": "Bilär",
+    "localNames": [
+      {
+        "lang": "tt",
+        "name": "Bilär",
+        "script": "Latn"
+      }
+    ],
+    "modernName": "Bilyarsk, Tatarstan, Russia",
+    "lat": 54.97,
+    "lon": 50.38,
+    "regionName": "Bilär",
+    "type": "city",
+    "tier": 3,
+    "gamePopulation": 4000,
+    "historicalPopulationEstimate": null,
+    "owner1000": "volga_bulgaria",
+    "localPolityName": null,
+    "culture": "steppe",
+    "religionShares": {
+      "sunni_islam": 6500,
+      "tengri_steppe": 2500,
+      "uralic_traditions": 1000
+    },
+    "startingBuildings": [
+      ["core_government", 3],
+      ["walls", 2],
+      ["farms", 2],
+      ["worship_sunni", 1],
+      ["markets", 1]
+    ],
+    "resources": ["furs"],
+    "isPort": false,
+    "onRiver": false,
+    "wallLevel": 2,
+    "isCapital": false,
+    "heartlandOf": ["volga_bulgaria"],
+    "greatCity": false,
+    "foundedYear": null,
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "model knowledge — needs verification. large fortified town; [U] its size in 1000 compared with later centuries"
+    },
+    "fieldProvenance": {
+      "gamePopulation": {
+        "status": "invented",
+        "sourceIds": [],
+        "note": "game scale"
+      },
+      "owner1000": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification"
+      },
+      "foundedYear": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification; ancient or unknown foundation, null used"
+      },
+      "religionShares": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification; [U] proportions are illustrative"
+      },
+      "localNames": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification"
+      },
+      "tier": {
+        "status": "invented",
+        "sourceIds": [],
+        "note": "game scale: tier follows gamePopulation (balance.json settlement.cityTierMinPop)"
+      }
+    }
+  },
+  {
+    "id": "pecheneg_camps",
+    "name": "Pecheneg winter camps",
+    "localNames": [
+      {
+        "lang": "otk",
+        "name": "Beçenek",
+        "script": "Latn"
+      }
+    ],
+    "modernName": "lower Dnieper, near Zaporizhzhia, Ukraine",
+    "lat": 47.6,
+    "lon": 35.1,
+    "regionName": "Pecheneg steppe",
+    "type": "castle",
+    "tier": 2,
+    "gamePopulation": 1300,
+    "historicalPopulationEstimate": null,
+    "owner1000": "pechenegs",
+    "localPolityName": null,
+    "culture": "steppe",
+    "religionShares": {
+      "tengri_steppe": 10000
+    },
+    "startingBuildings": [
+      ["core_government", 2],
+      ["walls", 1],
+      ["farms", 1],
+      ["worship_steppe", 1]
+    ],
+    "resources": ["horses"],
+    "isPort": false,
+    "onRiver": true,
+    "wallLevel": 1,
+    "isCapital": true,
+    "heartlandOf": ["pechenegs"],
+    "greatCity": false,
+    "foundedYear": null,
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "model knowledge — needs verification. [U] the confederation had no fixed capital; winter camps by the Dnieper rapids stand for its seat"
+    },
+    "fieldProvenance": {
+      "gamePopulation": {
+        "status": "invented",
+        "sourceIds": [],
+        "note": "game scale"
+      },
+      "owner1000": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification"
+      },
+      "foundedYear": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification; ancient or unknown foundation, null used"
+      },
+      "religionShares": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification; [U] proportions are illustrative"
+      },
+      "localNames": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification; [U] period form uncertain"
+      },
+      "tier": {
+        "status": "invented",
+        "sourceIds": [],
+        "note": "game scale: tier follows gamePopulation (balance.json settlement.cityTierMinPop)"
+      }
+    }
+  },
+  {
+    "id": "salerno",
+    "name": "Salerno",
+    "localNames": [
+      {
+        "lang": "it",
+        "name": "Salerno",
+        "script": "Latn"
+      },
+      {
+        "lang": "la",
+        "name": "Salernum",
+        "script": "Latn"
+      }
+    ],
+    "modernName": "Salerno, Italy",
+    "lat": 40.68,
+    "lon": 14.77,
+    "regionName": "Principality of Salerno",
+    "type": "city",
+    "tier": 3,
+    "gamePopulation": 6000,
+    "historicalPopulationEstimate": null,
+    "owner1000": "independent",
+    "localPolityName": "Lombard Principality of Salerno",
+    "culture": "latin_west",
+    "religionShares": {
+      "latin_christianity": 9400,
+      "judaism": 600
+    },
+    "startingBuildings": [
+      ["core_government", 3],
+      ["walls", 2],
+      ["farms", 2],
+      ["worship_latin", 1],
+      ["ports", 1],
+      ["markets", 1]
+    ],
+    "resources": ["wine"],
+    "isPort": true,
+    "onRiver": false,
+    "wallLevel": 2,
+    "isCapital": false,
+    "heartlandOf": [],
+    "greatCity": false,
+    "foundedYear": null,
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "model knowledge — needs verification. Lombard principality under Guaimar III; the medical school is already known"
+    },
+    "fieldProvenance": {
+      "gamePopulation": {
+        "status": "invented",
+        "sourceIds": [],
+        "note": "game scale"
+      },
+      "owner1000": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification"
+      },
+      "foundedYear": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification; ancient or unknown foundation, null used"
+      },
+      "religionShares": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification; [U] proportions are illustrative"
+      },
+      "localNames": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification"
+      },
+      "tier": {
+        "status": "invented",
+        "sourceIds": [],
+        "note": "game scale: tier follows gamePopulation (balance.json settlement.cityTierMinPop)"
+      }
+    }
+  },
+  {
+    "id": "aberffraw",
+    "name": "Aberffraw",
+    "localNames": [
+      {
+        "lang": "cy",
+        "name": "Aberffraw",
+        "script": "Latn"
+      }
+    ],
+    "modernName": "Aberffraw, Anglesey, Wales",
+    "lat": 53.19,
+    "lon": -4.46,
+    "regionName": "Gwynedd",
+    "type": "castle",
+    "tier": 1,
+    "gamePopulation": 500,
+    "historicalPopulationEstimate": null,
+    "owner1000": "independent",
+    "localPolityName": "Kingdom of Gwynedd",
+    "culture": "norse_gaelic",
+    "religionShares": {
+      "latin_christianity": 10000
+    },
+    "startingBuildings": [
+      ["core_government", 1],
+      ["farms", 1],
+      ["ports", 1]
+    ],
+    "resources": ["grain"],
+    "isPort": true,
+    "onRiver": false,
+    "wallLevel": 0,
+    "isCapital": false,
+    "heartlandOf": [],
+    "greatCity": false,
+    "foundedYear": null,
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "model knowledge — needs verification. royal court of Gwynedd [U on rulers c. 1000]"
+    },
+    "fieldProvenance": {
+      "gamePopulation": {
+        "status": "invented",
+        "sourceIds": [],
+        "note": "game scale"
+      },
+      "owner1000": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification"
+      },
+      "foundedYear": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification; ancient or unknown foundation, null used"
+      },
+      "religionShares": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification; [U] proportions are illustrative"
+      },
+      "localNames": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification"
+      },
+      "tier": {
+        "status": "invented",
+        "sourceIds": [],
+        "note": "game scale: tier follows gamePopulation (balance.json settlement.cityTierMinPop)"
+      }
+    }
+  },
+  {
+    "id": "thingvellir",
+    "name": "Þingvellir",
+    "localNames": [
+      {
+        "lang": "non",
+        "name": "Þingvǫllr",
+        "script": "Latn"
+      }
+    ],
+    "modernName": "Þingvellir, Iceland",
+    "lat": 64.26,
+    "lon": -21.12,
+    "regionName": "Iceland",
+    "type": "city",
+    "tier": 1,
+    "gamePopulation": 350,
+    "historicalPopulationEstimate": null,
+    "owner1000": "independent",
+    "localPolityName": "Icelandic Commonwealth",
+    "culture": "norse_gaelic",
+    "religionShares": {
+      "latin_christianity": 7000,
+      "norse_traditional": 3000
+    },
+    "startingBuildings": [
+      ["core_government", 1],
+      ["farms", 1]
+    ],
+    "resources": ["fish", "wool"],
+    "isPort": true,
+    "onRiver": false,
+    "wallLevel": 0,
+    "isCapital": false,
+    "heartlandOf": [],
+    "greatCity": false,
+    "foundedYear": null,
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "model knowledge — needs verification. Village settlement standing for a thinly peopled land (owner decision, Phase 6a); seat of the Althing, which adopted Christianity in 999 or 1000 [U]; Iceland had no towns, the assembly place stands for the island; it stands for the whole island, so it counts as a port for its landing places"
+    },
+    "fieldProvenance": {
+      "gamePopulation": {
+        "status": "invented",
+        "sourceIds": [],
+        "note": "game scale"
+      },
+      "owner1000": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification"
+      },
+      "foundedYear": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification; ancient or unknown foundation, null used"
+      },
+      "religionShares": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification; [U] proportions are illustrative"
+      },
+      "localNames": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification"
+      },
+      "tier": {
+        "status": "invented",
+        "sourceIds": [],
+        "note": "game scale: tier follows gamePopulation (balance.json settlement.cityTierMinPop)"
+      }
+    }
+  },
+  {
+    "id": "varjjat",
+    "name": "Várjjat",
+    "localNames": [
+      {
+        "lang": "se",
+        "name": "Várjjat",
+        "script": "Latn"
+      }
+    ],
+    "modernName": "Varanger, Finnmark, Norway",
+    "lat": 70.1,
+    "lon": 29.6,
+    "regionName": "Sápmi",
+    "type": "city",
+    "tier": 1,
+    "gamePopulation": 200,
+    "historicalPopulationEstimate": null,
+    "owner1000": "independent",
+    "localPolityName": "Sámi siida of Várjjat",
+    "culture": "slavic_carpathian",
+    "religionShares": {
+      "uralic_traditions": 10000
+    },
+    "startingBuildings": [
+      ["core_government", 1],
+      ["farms", 1],
+      ["ports", 1]
+    ],
+    "resources": ["furs"],
+    "isPort": true,
+    "onRiver": false,
+    "wallLevel": 0,
+    "isCapital": false,
+    "heartlandOf": [],
+    "greatCity": false,
+    "foundedYear": null,
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "model knowledge — needs verification. Village settlement standing for a thinly peopled land (owner decision, Phase 6a); Sámi homeland; Sámi communities (siida) of the far north; culture group is a game approximation"
+    },
+    "fieldProvenance": {
+      "gamePopulation": {
+        "status": "invented",
+        "sourceIds": [],
+        "note": "game scale"
+      },
+      "owner1000": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification"
+      },
+      "foundedYear": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification; ancient or unknown foundation, null used"
+      },
+      "religionShares": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification; [U] proportions are illustrative"
+      },
+      "localNames": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification; [U] period form uncertain"
+      },
+      "tier": {
+        "status": "invented",
+        "sourceIds": [],
+        "note": "game scale: tier follows gamePopulation (balance.json settlement.cityTierMinPop)"
+      }
+    }
+  },
+  {
+    "id": "hame",
+    "name": "Häme",
+    "localNames": [
+      {
+        "lang": "fi",
+        "name": "Häme",
+        "script": "Latn"
+      }
+    ],
+    "modernName": "Hämeenlinna area, Finland",
+    "lat": 61.0,
+    "lon": 24.45,
+    "regionName": "Häme",
+    "type": "city",
+    "tier": 1,
+    "gamePopulation": 200,
+    "historicalPopulationEstimate": null,
+    "owner1000": "independent",
+    "localPolityName": "Tavastian (Häme) communities",
+    "culture": "slavic_carpathian",
+    "religionShares": {
+      "uralic_traditions": 10000
+    },
+    "startingBuildings": [
+      ["core_government", 1],
+      ["farms", 1]
+    ],
+    "resources": ["furs"],
+    "isPort": false,
+    "onRiver": true,
+    "wallLevel": 0,
+    "isCapital": false,
+    "heartlandOf": [],
+    "greatCity": false,
+    "foundedYear": null,
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "model knowledge — needs verification. Village settlement standing for a thinly peopled land (owner decision, Phase 6a); Finnic farming and hunting communities of inland Finland"
+    },
+    "fieldProvenance": {
+      "gamePopulation": {
+        "status": "invented",
+        "sourceIds": [],
+        "note": "game scale"
+      },
+      "owner1000": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification"
+      },
+      "foundedYear": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification; ancient or unknown foundation, null used"
+      },
+      "religionShares": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification; [U] proportions are illustrative"
+      },
+      "localNames": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification; [U] period form uncertain"
+      },
+      "tier": {
+        "status": "invented",
+        "sourceIds": [],
+        "note": "game scale: tier follows gamePopulation (balance.json settlement.cityTierMinPop)"
+      }
+    }
+  },
+  {
+    "id": "karjala",
+    "name": "Karjala",
+    "localNames": [
+      {
+        "lang": "krl",
+        "name": "Karjala",
+        "script": "Latn"
+      }
+    ],
+    "modernName": "Priozersk (Käkisalmi), Russia",
+    "lat": 61.03,
+    "lon": 30.12,
+    "regionName": "Karelia",
+    "type": "city",
+    "tier": 1,
+    "gamePopulation": 200,
+    "historicalPopulationEstimate": null,
+    "owner1000": "independent",
+    "localPolityName": "Karelian communities",
+    "culture": "slavic_carpathian",
+    "religionShares": {
+      "uralic_traditions": 10000
+    },
+    "startingBuildings": [
+      ["core_government", 1],
+      ["farms", 1],
+      ["ports", 1]
+    ],
+    "resources": ["furs"],
+    "isPort": true,
+    "onRiver": false,
+    "wallLevel": 0,
+    "isCapital": false,
+    "heartlandOf": [],
+    "greatCity": false,
+    "foundedYear": null,
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "model knowledge — needs verification. Village settlement standing for a thinly peopled land (owner decision, Phase 6a); Karelians on the western shore of Lake Ladoga; the Korela fortress is later"
+    },
+    "fieldProvenance": {
+      "gamePopulation": {
+        "status": "invented",
+        "sourceIds": [],
+        "note": "game scale"
+      },
+      "owner1000": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification"
+      },
+      "foundedYear": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification; ancient or unknown foundation, null used"
+      },
+      "religionShares": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification; [U] proportions are illustrative"
+      },
+      "localNames": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification; [U] period form uncertain"
+      },
+      "tier": {
+        "status": "invented",
+        "sourceIds": [],
+        "note": "game scale: tier follows gamePopulation (balance.json settlement.cityTierMinPop)"
+      }
+    }
+  },
+  {
+    "id": "kaup",
+    "name": "Kaup",
+    "localNames": [
+      {
+        "lang": "prg",
+        "name": "Kaup",
+        "script": "Latn"
+      }
+    ],
+    "modernName": "near Zelenogradsk, Kaliningrad, Russia",
+    "lat": 54.93,
+    "lon": 20.35,
+    "regionName": "Sambia",
+    "type": "city",
+    "tier": 1,
+    "gamePopulation": 300,
+    "historicalPopulationEstimate": null,
+    "owner1000": "independent",
+    "localPolityName": "Sambian (Prussian) communities",
+    "culture": "slavic_carpathian",
+    "religionShares": {
+      "slavic_baltic_traditions": 10000
+    },
+    "startingBuildings": [
+      ["core_government", 1],
+      ["farms", 1],
+      ["ports", 1]
+    ],
+    "resources": ["amber"],
+    "isPort": true,
+    "onRiver": false,
+    "wallLevel": 0,
+    "isCapital": false,
+    "heartlandOf": [],
+    "greatCity": false,
+    "foundedYear": null,
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "model knowledge — needs verification. Village settlement standing for a thinly peopled land (owner decision, Phase 6a); Prussian trading place near Wiskiauten; amber coast"
+    },
+    "fieldProvenance": {
+      "gamePopulation": {
+        "status": "invented",
+        "sourceIds": [],
+        "note": "game scale"
+      },
+      "owner1000": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification"
+      },
+      "foundedYear": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification; ancient or unknown foundation, null used"
+      },
+      "religionShares": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification; [U] proportions are illustrative"
+      },
+      "localNames": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification; [U] period form uncertain"
+      },
+      "tier": {
+        "status": "invented",
+        "sourceIds": [],
+        "note": "game scale: tier follows gamePopulation (balance.json settlement.cityTierMinPop)"
+      }
+    }
+  },
+  {
+    "id": "tarbatu",
+    "name": "Tarbatu",
+    "localNames": [
+      {
+        "lang": "et",
+        "name": "Tarbatu",
+        "script": "Latn"
+      }
+    ],
+    "modernName": "Tartu, Estonia",
+    "lat": 58.38,
+    "lon": 26.72,
+    "regionName": "Ugandi",
+    "type": "city",
+    "tier": 1,
+    "gamePopulation": 300,
+    "historicalPopulationEstimate": null,
+    "owner1000": "independent",
+    "localPolityName": "Ugandi (Estonian) communities",
+    "culture": "slavic_carpathian",
+    "religionShares": {
+      "uralic_traditions": 10000
+    },
+    "startingBuildings": [
+      ["core_government", 1],
+      ["farms", 1]
+    ],
+    "resources": ["furs"],
+    "isPort": false,
+    "onRiver": true,
+    "wallLevel": 0,
+    "isCapital": false,
+    "heartlandOf": [],
+    "greatCity": false,
+    "foundedYear": null,
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "model knowledge — needs verification. Village settlement standing for a thinly peopled land (owner decision, Phase 6a); Estonian hillfort, taken by Yaroslav of Kyiv in 1030"
+    },
+    "fieldProvenance": {
+      "gamePopulation": {
+        "status": "invented",
+        "sourceIds": [],
+        "note": "game scale"
+      },
+      "owner1000": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification"
+      },
+      "foundedYear": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification; ancient or unknown foundation, null used"
+      },
+      "religionShares": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification; [U] proportions are illustrative"
+      },
+      "localNames": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification; [U] period form uncertain"
+      },
+      "tier": {
+        "status": "invented",
+        "sourceIds": [],
+        "note": "game scale: tier follows gamePopulation (balance.json settlement.cityTierMinPop)"
+      }
+    }
+  },
+  {
+    "id": "apuole",
+    "name": "Apuolė",
+    "localNames": [
+      {
+        "lang": "lt",
+        "name": "Apuolė",
+        "script": "Latn"
+      }
+    ],
+    "modernName": "Apuolė, Lithuania",
+    "lat": 56.25,
+    "lon": 21.6,
+    "regionName": "Curonia",
+    "type": "city",
+    "tier": 1,
+    "gamePopulation": 250,
+    "historicalPopulationEstimate": null,
+    "owner1000": "independent",
+    "localPolityName": "Curonian communities",
+    "culture": "slavic_carpathian",
+    "religionShares": {
+      "slavic_baltic_traditions": 10000
+    },
+    "startingBuildings": [
+      ["core_government", 1],
+      ["farms", 1]
+    ],
+    "resources": ["amber"],
+    "isPort": false,
+    "onRiver": false,
+    "wallLevel": 0,
+    "isCapital": false,
+    "heartlandOf": [],
+    "greatCity": false,
+    "foundedYear": null,
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "model knowledge — needs verification. Village settlement standing for a thinly peopled land (owner decision, Phase 6a); Curonian hillfort recorded in 854"
+    },
+    "fieldProvenance": {
+      "gamePopulation": {
+        "status": "invented",
+        "sourceIds": [],
+        "note": "game scale"
+      },
+      "owner1000": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification"
+      },
+      "foundedYear": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification; ancient or unknown foundation, null used"
+      },
+      "religionShares": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification; [U] proportions are illustrative"
+      },
+      "localNames": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification; [U] period form uncertain"
+      },
+      "tier": {
+        "status": "invented",
+        "sourceIds": [],
+        "note": "game scale: tier follows gamePopulation (balance.json settlement.cityTierMinPop)"
+      }
+    }
+  },
+  {
+    "id": "cherdyn",
+    "name": "Cherdyn",
+    "localNames": [
+      {
+        "lang": "kv",
+        "name": "Čerdyn",
+        "script": "Latn"
+      }
+    ],
+    "modernName": "Cherdyn, Perm Krai, Russia",
+    "lat": 60.4,
+    "lon": 56.48,
+    "regionName": "Perm",
+    "type": "city",
+    "tier": 1,
+    "gamePopulation": 200,
+    "historicalPopulationEstimate": null,
+    "owner1000": "independent",
+    "localPolityName": "Komi (Perm) communities",
+    "culture": "slavic_carpathian",
+    "religionShares": {
+      "uralic_traditions": 10000
+    },
+    "startingBuildings": [
+      ["core_government", 1],
+      ["farms", 1]
+    ],
+    "resources": ["furs"],
+    "isPort": false,
+    "onRiver": true,
+    "wallLevel": 0,
+    "isCapital": false,
+    "heartlandOf": [],
+    "greatCity": false,
+    "foundedYear": null,
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "model knowledge — needs verification. Village settlement standing for a thinly peopled land (owner decision, Phase 6a); Komi lands of the upper Kama (Great Perm); a fur-trading hub for Bolghar"
+    },
+    "fieldProvenance": {
+      "gamePopulation": {
+        "status": "invented",
+        "sourceIds": [],
+        "note": "game scale"
+      },
+      "owner1000": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification"
+      },
+      "foundedYear": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification; ancient or unknown foundation, null used"
+      },
+      "religionShares": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification; [U] proportions are illustrative"
+      },
+      "localNames": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification; [U] period form uncertain"
+      },
+      "tier": {
+        "status": "invented",
+        "sourceIds": [],
+        "note": "game scale: tier follows gamePopulation (balance.json settlement.cityTierMinPop)"
+      }
+    }
+  },
+  {
+    "id": "szekesfehervar",
+    "name": "Székesfehérvár",
+    "localNames": [
+      {
+        "lang": "hu",
+        "name": "Fehérvár",
+        "script": "Latn"
+      },
+      {
+        "lang": "la",
+        "name": "Alba Regia",
+        "script": "Latn"
+      }
+    ],
+    "modernName": "Székesfehérvár, Hungary",
+    "lat": 47.19,
+    "lon": 18.41,
+    "regionName": "Transdanubia",
+    "type": "city",
+    "tier": 2,
+    "gamePopulation": 1500,
+    "historicalPopulationEstimate": null,
+    "owner1000": "hungary",
+    "localPolityName": null,
+    "culture": "slavic_carpathian",
+    "religionShares": {
+      "latin_christianity": 7000,
+      "tengri_steppe": 3000
+    },
+    "startingBuildings": [
+      ["core_government", 2],
+      ["walls", 1],
+      ["farms", 1],
+      ["worship_latin", 1]
+    ],
+    "resources": ["horses"],
+    "isPort": false,
+    "onRiver": false,
+    "wallLevel": 1,
+    "isCapital": false,
+    "heartlandOf": ["hungary"],
+    "greatCity": false,
+    "foundedYear": 972,
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "model knowledge — needs verification. princely seat of Géza and Stephen; the coronation basilica was begun under Stephen"
+    },
+    "fieldProvenance": {
+      "gamePopulation": {
+        "status": "invented",
+        "sourceIds": [],
+        "note": "game scale"
+      },
+      "owner1000": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification"
+      },
+      "foundedYear": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification; [U] foundation date debated"
       },
       "religionShares": {
         "status": "estimated",

@@ -19,6 +19,7 @@ import {
   UnitFileSchema,
   NamedSeasFileSchema,
   RegionOverridesFileSchema,
+  RegionPolygonsFileSchema,
   SettlementFileSchema,
   SourcesFileSchema,
   type Balance,
@@ -73,6 +74,7 @@ export interface GameData {
   sources: z.infer<typeof SourcesFileSchema>;
   namedSeas: z.infer<typeof NamedSeasFileSchema>;
   regionOverrides: z.infer<typeof RegionOverridesFileSchema>;
+  regionPolygons: z.infer<typeof RegionPolygonsFileSchema>;
   cultures: Culture[];
   religions: Religion[];
   resources: z.infer<typeof ResourceFileSchema>;
@@ -101,6 +103,10 @@ export function loadData(): GameData {
     balance: parseFile(join(DATA, 'balance.json'), BalanceSchema),
     sources: parseFile(join(DATA, 'sources.json'), SourcesFileSchema),
     namedSeas: parseFile(join(DATA, 'map', 'named_seas.json'), NamedSeasFileSchema),
+    regionPolygons: parseFile(
+      join(DATA, 'map', 'region_polygons.geojson'),
+      RegionPolygonsFileSchema,
+    ),
     regionOverrides: parseFile(
       join(DATA, 'map', 'region_overrides.json'),
       RegionOverridesFileSchema,

@@ -1,11 +1,11 @@
 import { z } from 'zod';
-import type { World } from '../economy/world.ts';
+import { canSailDeep, type World } from '../economy/world.ts';
 import type { GameState } from '../state.ts';
 import { sortedIds } from '../util/sortedIds.ts';
 import { startWar } from './war.ts';
 import {
   IMPASSABLE,
-  crossesRiver,
+  riverStops,
   currentSnow,
   hostileZoc,
   isHostile,
@@ -154,6 +154,8 @@ export function validateArmyCommand(
         return 'sailing takes the whole turn: the army has already moved';
       const lane = (world.seaLanes[from] ?? []).find((l) => l.to === cmd.toSettlement);
       if (!lane) return 'no sea lane to that port';
+      if (lane.deep && !canSailDeep(world, cmd.factionId))
+        return 'that route crosses open ocean: your people lack deep-water skill';
       if (lane.tiles > world.sailTilesPerTurn) return 'too far to sail in one turn';
       const dest = state.settlements[cmd.toSettlement];
       if (!dest) return 'unknown destination';
@@ -263,7 +265,7 @@ export function moveArmy(
       stop = 'movement';
       break;
     }
-    const river = crossesRiver(map, c, r, dc, dr);
+    const river = riverStops(world, c, r, dc, dr);
     tile = next;
     movement -= cost;
     taken = i + 1;

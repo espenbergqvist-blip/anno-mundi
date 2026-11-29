@@ -42,7 +42,8 @@ import balanceJson from '../../../data/balance.json';
 import metaJson from '../../../data/map/tiles.meta.json';
 import regionsJson from '../../../data/map/regions.json';
 import resourcesJson from '../../../data/resources.json';
-import scenarioJson from '../../../data/scenarios/regional_slice.json';
+import regionalSliceJson from '../../../data/scenarios/regional_slice.json';
+import worldJson from '../../../data/scenarios/world_1000.json';
 import traitsJson from '../../../data/traits/traits.json';
 import retinueJson from '../../../data/traits/retinue.json';
 import agentsJson from '../../../data/agents/agents.json';
@@ -105,12 +106,31 @@ export const agentRecruit = AgentRecruitFileSchema.parse(agentsJson);
 export const treaties = TreatyFileSchema.parse(treatiesJson);
 export const authorities = ReligiousAuthorityFileSchema.parse(authoritiesJson);
 export const resources = ResourceFileSchema.parse(resourcesJson);
-export const scenario = ScenarioSchema.parse(scenarioJson);
+/** The scenarios offered in the New game window (Phase 6a: the whole world is the default). */
+export const scenarios = [ScenarioSchema.parse(worldJson), ScenarioSchema.parse(regionalSliceJson)];
+export const DEFAULT_SCENARIO = 'world_1000';
+/**
+ * The scenario of this page, from the `?scenario=` address parameter (the main thread and the
+ * worker both read it); switching scenario reloads the page.
+ */
+export const scenario = (() => {
+  const wanted = new URLSearchParams(globalThis.location?.search ?? '').get('scenario');
+  return (
+    scenarios.find((x) => x.id === wanted) ?? scenarios.find((x) => x.id === DEFAULT_SCENARIO)!
+  );
+})();
 export const balance = BalanceSchema.parse(balanceJson);
 export const mapMeta = MapMetaSchema.parse(metaJson);
 
 interface RegionsFile {
-  regions: { region: number; settlement: string; name: string; tiles: number }[];
+  regions: {
+    region: number;
+    type: 'settled' | 'cultural' | 'uninhabited' | 'wilderness';
+    settlement: string | null;
+    id?: string;
+    name: string;
+    tiles: number;
+  }[];
   adjacency: [string, string][];
   seaLanes: [string, string, number][];
 }
@@ -123,7 +143,17 @@ export const unitById = new Map(units.map((u) => [u.id, u]));
 export const cultureById = new Map(cultures.map((c) => [c.id, c]));
 export const religionById = new Map(religions.map((r) => [r.id, r]));
 /** Settlement id → region index in the baked region layer. */
-export const regionIndexOf = new Map(regions.regions.map((r) => [r.settlement, r.region]));
+export const regionIndexOf = new Map(
+  regions.regions.flatMap((r) => (r.settlement ? [[r.settlement, r.region] as const] : [])),
+);
+/** Region index → its kind and name, for map labels and the wilderness rule. */
+export const regionInfo: { type: string; name: string }[] = (() => {
+  const out: { type: string; name: string }[] = [{ type: 'none', name: '' }];
+  for (const r of regions.regions) out[r.region] = { type: r.type, name: r.name };
+  return out;
+})();
+/** Region index → kind, for the simulation's map. */
+export const regionTypes: string[] = regionInfo.map((r) => r.type);
 
 export function balanceNumber(key: string): number {
   const v = balance[key]?.value;
@@ -144,7 +174,7 @@ export const regionSettlement: (string | null)[] = (() => {
   return out;
 })();
 
-/** The static world of the regional-slice scenario, for the simulation (map optional for economy-only use). */
+/** The static world of the chosen scenario, for the simulation (map optional for economy-only use). */
 export function buildGameWorld(map: WorldMap | null = null): World {
   return buildWorld({
     rules: economyRulesFrom(balance),

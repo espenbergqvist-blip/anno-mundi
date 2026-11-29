@@ -24,6 +24,7 @@ import {
   Legend,
   LoadDialog,
   MinimapCanvas,
+  RegionLabel,
   NewGameDialog,
   SaveDialog,
   SettlementPanel,
@@ -60,9 +61,11 @@ import {
   factionById,
   mapMeta,
   regionIndexOf,
+  regionInfo,
   regions,
   religionById,
   scenario,
+  scenarios,
   settlementById,
   unitById,
 } from './staticData.ts';
@@ -231,6 +234,16 @@ function summaryLines(
 
 function randomSeed(): number {
   return Math.floor(Math.random() * 1_000_000_000);
+}
+
+/** Temporary save slot that carries a save across the reload into its own scenario. */
+const RESUME_SLOT = '__scenario_switch';
+
+/** Reloads the page in another scenario (Phase 6a). */
+function switchScenario(id: string, opts: { resume?: string } = {}): void {
+  const q = new URLSearchParams({ scenario: id });
+  if (opts.resume !== undefined) q.set('resume', opts.resume);
+  window.location.search = q.toString();
 }
 
 const playableFactions: PlayableFactionView[] = scenario.playableFactions.map((id) => {
@@ -404,8 +417,21 @@ export function App({ map, worker }: { map: MapInput; worker: Comlink.Remote<Wor
     if (game) viewRef.current?.setSnow(snowLevels(game.season, game.winterSeverity));
   }, [game, mapReady]);
 
-  // First game on page load (the New game dialog opens over it to choose a faction).
+  // First game on page load (the New game dialog opens over it to choose a faction), or the
+  // save that brought us here from the other scenario.
   useEffect(() => {
+    const params = new URLSearchParams(window.location.search);
+    const resume = params.get('resume');
+    if (resume !== null) {
+      void (async () => {
+        const stored = await getSave(RESUME_SLOT);
+        await deleteSave(RESUME_SLOT);
+        history.replaceState(null, '', `?scenario=${scenario.id}`);
+        if (stored) await loadBytesRef.current(stored.bytes, resume, 'status.loadFailed');
+        else void startGame(randomSeed(), 2, scenario.defaultFaction);
+      })();
+      return;
+    }
     void startGame(randomSeed(), 2, scenario.defaultFaction);
   }, [startGame]);
 
@@ -633,8 +659,10 @@ export function App({ map, worker }: { map: MapInput; worker: Comlink.Remote<Wor
 
   // Live route preview while an own army is selected.
   const hoverSeq = useRef(0);
+  const [hoverRegion, setHoverRegion] = useState(0);
   hoverRef.current = (tile) => {
     const seq = ++hoverSeq.current;
+    setHoverRegion(tile ? (map.region[tile.row * map.cols + tile.col] ?? 0) : 0);
     if (tile && agentSel && agent?.mine && agent.movement > 0) {
       void worker.planAgentRoute(agentSel, tile.col, tile.row).then((plan) => {
         if (seq !== hoverSeq.current) return;
@@ -954,6 +982,20 @@ export function App({ map, worker }: { map: MapInput; worker: Comlink.Remote<Wor
     async (bytes: Uint8Array, label: string, failKey: string) => {
       const r = await worker.load(bytes);
       setDialog(null);
+      if (!r.ok && r.reason === 'scenario' && r.scenarioId) {
+        // Saved in the other scenario: keep the bytes, reload into that scenario, load there.
+        await putSave({
+          slot: RESUME_SLOT,
+          turn: 0,
+          year: 0,
+          season: null,
+          hash: '',
+          savedAt: new Date().toISOString(),
+          bytes,
+        });
+        switchScenario(r.scenarioId, { resume: label });
+        return;
+      }
       if (!r.ok) {
         flash(t(failKey, { reason: r.reason }));
         return;
@@ -972,6 +1014,9 @@ export function App({ map, worker }: { map: MapInput; worker: Comlink.Remote<Wor
     },
     [worker, flash],
   );
+
+  const loadBytesRef = useRef(loadBytes);
+  loadBytesRef.current = loadBytes;
 
   const doLoad = useCallback(
     async (slot: string) => {
@@ -1180,6 +1225,7 @@ export function App({ map, worker }: { map: MapInput; worker: Comlink.Remote<Wor
       )}
       <Legend terrain={legendTerrain} openOceanColor={rgb(OPEN_OCEAN)} riverColor={RIVER} />
       <MinimapCanvas canvasRef={attachMinimap} />
+      <RegionLabel region={hoverRegion ? (regionInfo[hoverRegion] ?? null) : null} />
       <HelpLine />
       <StatusLine message={status} />
       {banner && (
@@ -1209,6 +1255,9 @@ export function App({ map, worker }: { map: MapInput; worker: Comlink.Remote<Wor
       )}
       {dialog === 'new' && (
         <NewGameDialog
+          scenarios={scenarios.map((sc) => ({ id: sc.id, name: sc.name }))}
+          scenarioId={scenario.id}
+          onScenario={(id) => switchScenario(id)}
           defaultSeed={randomSeed()}
           factions={playableFactions}
           defaultFaction={game?.playerFactionId ?? scenario.defaultFaction}

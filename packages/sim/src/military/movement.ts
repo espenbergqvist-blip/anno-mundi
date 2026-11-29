@@ -69,6 +69,45 @@ export function crossesRiver(
   return vert || horiz;
 }
 
+const bridgeCache = new WeakMap<object, Set<number>>();
+
+/**
+ * Tiles with a bridge or ford (brief §5.8: "crossing a river without a ford or bridge ends
+ * movement"): every settlement's tile and its 8 neighbours. Cached per world.
+ */
+export function bridgeTiles(world: World): Set<number> {
+  const hit = bridgeCache.get(world.settlementTile);
+  if (hit) return hit;
+  const map = world.map!;
+  const out = new Set<number>();
+  for (const sid of sortedIds(world.settlementTile)) {
+    const t = world.settlementTile[sid]!;
+    const c = t % map.cols;
+    const r = Math.floor(t / map.cols);
+    for (let dr = -1; dr <= 1; dr++)
+      for (let dc = -1; dc <= 1; dc++)
+        if (r + dr >= 0 && r + dr < map.rows) out.add(tileOf(map, c + dc, r + dr));
+  }
+  bridgeCache.set(world.settlementTile, out);
+  return out;
+}
+
+/** Does this step cross a river where there is no bridge, so that it ends the army's turn? */
+export function riverStops(
+  world: World,
+  fromCol: number,
+  fromRow: number,
+  dc: number,
+  dr: number,
+): boolean {
+  const map = world.map!;
+  if (!crossesRiver(map, fromCol, fromRow, dc, dr)) return false;
+  const bridges = bridgeTiles(world);
+  const from = tileOf(map, fromCol, fromRow);
+  const to = tileOf(map, fromCol + dc, fromRow + dr);
+  return !bridges.has(from) && !bridges.has(to);
+}
+
 /**
  * Cost of one step (dc, dr ∈ {-1,0,1}) from a tile: base terrain cost of the
  * destination, × row width east–west (brief §4), × snow multiplier.

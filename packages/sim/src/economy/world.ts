@@ -51,6 +51,8 @@ export interface WorldMap {
   snowTier: Uint8Array;
   /** Region index → settlement id (index 0 = none). */
   regionSettlement: readonly (string | null)[];
+  /** Region index → 'settled' | 'uninhabited' | 'wilderness' (brief §4); absent in old fixtures. */
+  regionType?: readonly string[];
   riverEastFlag: number;
   riverSouthFlag: number;
 }
@@ -63,9 +65,15 @@ import { compareIds, sortedIds } from '../util/sortedIds.ts';
 import type { EconomyRules } from './rules.ts';
 
 /** A trade link from one settlement to another, with its route kind and sea length. */
+/** [port, port, tiles] or [port, port, tiles, 1] for a lane across open ocean. */
+export type SeaLaneInput =
+  readonly [string, string, number] | readonly [string, string, number, number];
+
 export interface TradeLink {
   to: string;
   kind: 'land' | 'sea';
+  /** A sea link across open ocean (brief §5.8): only deep-water cultures use it. */
+  deep?: boolean;
   /** Sea route length in tiles (0 for land). */
   seaTiles: number;
 }
@@ -100,8 +108,11 @@ export interface World {
   siege: SiegeRules;
   war: WarRules;
   independent: { spawnChanceBp: number; maxPerRegion: number };
-  /** All sea lanes from each port (both directions), sorted by length then id. */
-  seaLanes: Readonly<Record<string, readonly { to: string; tiles: number }[]>>;
+  /**
+   * All sea lanes from each port (both directions), sorted by length then id. `deep` lanes cross
+   * open ocean and need a deep-water culture (brief §5.8).
+   */
+  seaLanes: Readonly<Record<string, readonly { to: string; tiles: number; deep: boolean }[]>>;
   sailTilesPerTurn: number;
   /** Starting characters of 1000 (data/characters). */
   startingCharacters: readonly CharacterRecord[];
@@ -125,6 +136,8 @@ export interface ArmyRules {
   movementPoints: readonly number[];
   terrainCost: readonly number[];
   snowCostPct: number;
+  /** Extra planning cost of an unbridged river crossing (route planning only). */
+  riverPathCost: number;
   attritionBp: readonly number[];
   captainCommand: readonly number[];
 }
@@ -141,8 +154,8 @@ export interface WorldInput {
   activeSettlements: readonly string[];
   /** Adjacent settlement pairs from the region bake. */
   adjacency: readonly (readonly [string, string])[];
-  /** Port pairs connected by sea lanes, with route length in tiles. */
-  seaLanes: readonly (readonly [string, string, number])[];
+  /** Port pairs connected by sea lanes, with route length in tiles (and 1 for a deep-water lane). */
+  seaLanes: readonly SeaLaneInput[];
   map?: WorldMap | null;
   /** Settlement id → [col, row] (from tiles.meta.json). */
   settlementTiles?: Readonly<Record<string, readonly [number, number]>>;
@@ -207,6 +220,7 @@ export const DEFAULT_ARMY_RULES: ArmyRules = {
   movementPoints: [1200, 1800, 800],
   terrainCost: [200, 200, 200, 300, 300, 400, 300, 500, 400, 300, 600],
   snowCostPct: 150,
+  riverPathCost: 600,
   attritionBp: [300, 500],
   captainCommand: [1, 3],
 };
@@ -260,17 +274,24 @@ export function buildWorld(input: WorldInput): World {
     links[from] = list;
   }
   // Sea lanes: each port keeps only its nearest few (ties broken by id).
+  // Coastal and deep-water lanes are chosen separately, so ocean routes never crowd out the
+  // coastal partners of realms without deep-water skill.
   const lanesOf: Record<string, TradeLink[]> = {};
-  for (const [a, b, tiles] of input.seaLanes) {
+  for (const [a, b, tiles, deepFlag] of input.seaLanes) {
     if (!links[a] || !links[b] || tiles > input.rules.seaTradeMaxTiles) continue;
-    (lanesOf[a] ??= []).push({ to: b, kind: 'sea', seaTiles: tiles });
-    (lanesOf[b] ??= []).push({ to: a, kind: 'sea', seaTiles: tiles });
+    const deep = deepFlag === 1;
+    (lanesOf[a] ??= []).push({ to: b, kind: 'sea', seaTiles: tiles, ...(deep ? { deep } : {}) });
+    (lanesOf[b] ??= []).push({ to: a, kind: 'sea', seaTiles: tiles, ...(deep ? { deep } : {}) });
   }
   for (const id of settlementIds) {
-    const nearest = (lanesOf[id] ?? [])
-      .sort((x, y) => x.seaTiles - y.seaTiles || compareIds(x.to, y.to))
+    const all = (lanesOf[id] ?? []).sort(
+      (x, y) => x.seaTiles - y.seaTiles || compareIds(x.to, y.to),
+    );
+    const near = all.filter((l) => !l.deep).slice(0, input.rules.seaLanesPerPort);
+    const deep = all
+      .filter((l) => l.deep && !near.some((n) => n.to === l.to))
       .slice(0, input.rules.seaLanesPerPort);
-    links[id]!.push(...nearest);
+    links[id]!.push(...near, ...deep);
   }
   for (const id of settlementIds) {
     links[id]!.sort((x, y) => compareIds(x.to, y.to) || compareIds(x.kind, y.kind));
@@ -310,14 +331,17 @@ export function buildWorld(input: WorldInput): World {
     war: input.war ?? { peaceMinYears: 2, wearinessYears: 8, losingLossPct: 130 },
     independent: input.independent ?? { spawnChanceBp: 300, maxPerRegion: 1 },
     seaLanes: (() => {
-      const out: Record<string, { to: string; tiles: number }[]> = {};
-      for (const [a, b, tiles] of input.seaLanes) {
+      const out: Record<string, { to: string; tiles: number; deep: boolean }[]> = {};
+      for (const [a, b, tiles, deepFlag] of input.seaLanes) {
         if (!links[a] || !links[b]) continue;
-        (out[a] ??= []).push({ to: b, tiles });
-        (out[b] ??= []).push({ to: a, tiles });
+        const deep = deepFlag === 1;
+        (out[a] ??= []).push({ to: b, tiles, deep });
+        (out[b] ??= []).push({ to: a, tiles, deep });
       }
       for (const id of sortedIds(out))
-        out[id]!.sort((x, y) => x.tiles - y.tiles || compareIds(x.to, y.to));
+        out[id]!.sort(
+          (x, y) => x.tiles - y.tiles || compareIds(x.to, y.to) || Number(x.deep) - Number(y.deep),
+        );
       return out;
     })(),
     sailTilesPerTurn: input.sailTilesPerTurn ?? 120,
@@ -359,4 +383,10 @@ export function buildWorld(input: WorldInput): World {
       })),
     ),
   };
+}
+
+/** May this faction cross open ocean? Deep-water cultures start with the skill (brief §5.8). */
+export function canSailDeep(world: World, faction: string): boolean {
+  const culture = world.factions[faction]?.culture;
+  return culture ? (world.cultures[culture]?.deepWater ?? false) : false;
 }

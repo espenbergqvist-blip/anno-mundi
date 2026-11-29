@@ -304,5 +304,2683 @@
         "note": "game scale: tier follows gamePopulation (balance.json settlement.cityTierMinPop)"
       }
     }
+  },
+  {
+    "id": "kanchipuram",
+    "name": "Kanchipuram",
+    "localNames": [
+      {
+        "lang": "ta",
+        "name": "Kāñcipuram",
+        "script": "Latn"
+      }
+    ],
+    "modernName": "Kanchipuram, Tamil Nadu, India",
+    "lat": 12.83,
+    "lon": 79.7,
+    "regionName": "Tondaimandalam",
+    "type": "city",
+    "tier": 4,
+    "gamePopulation": 15000,
+    "historicalPopulationEstimate": null,
+    "owner1000": "chola",
+    "localPolityName": null,
+    "culture": "south_asia",
+    "religionShares": {
+      "hinduism": 8500,
+      "jainism": 1000,
+      "buddhism": 500
+    },
+    "startingBuildings": [
+      ["core_government", 4],
+      ["walls", 3],
+      ["farms", 3],
+      ["worship_hindu", 2],
+      ["markets", 1]
+    ],
+    "resources": ["cotton", "silk"],
+    "isPort": false,
+    "onRiver": false,
+    "wallLevel": 3,
+    "isCapital": false,
+    "heartlandOf": ["chola"],
+    "greatCity": false,
+    "foundedYear": null,
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "model knowledge — needs verification. temple city and old Pallava capital"
+    },
+    "fieldProvenance": {
+      "gamePopulation": {
+        "status": "invented",
+        "sourceIds": [],
+        "note": "game scale"
+      },
+      "owner1000": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification"
+      },
+      "foundedYear": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification; ancient or unknown foundation, null used"
+      },
+      "religionShares": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification; [U] proportions are illustrative"
+      },
+      "localNames": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification"
+      },
+      "tier": {
+        "status": "invented",
+        "sourceIds": [],
+        "note": "game scale: tier follows gamePopulation (balance.json settlement.cityTierMinPop)"
+      }
+    }
+  },
+  {
+    "id": "madurai",
+    "name": "Madurai",
+    "localNames": [
+      {
+        "lang": "ta",
+        "name": "Maturai",
+        "script": "Latn"
+      }
+    ],
+    "modernName": "Madurai, Tamil Nadu, India",
+    "lat": 9.92,
+    "lon": 78.12,
+    "regionName": "Pandya country",
+    "type": "city",
+    "tier": 4,
+    "gamePopulation": 12000,
+    "historicalPopulationEstimate": null,
+    "owner1000": "chola",
+    "localPolityName": null,
+    "culture": "south_asia",
+    "religionShares": {
+      "hinduism": 9000,
+      "jainism": 1000
+    },
+    "startingBuildings": [
+      ["core_government", 4],
+      ["walls", 3],
+      ["farms", 3],
+      ["worship_hindu", 2],
+      ["markets", 1]
+    ],
+    "resources": ["pearls"],
+    "isPort": false,
+    "onRiver": true,
+    "wallLevel": 3,
+    "isCapital": false,
+    "heartlandOf": [],
+    "greatCity": false,
+    "foundedYear": null,
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "model knowledge — needs verification. Pandya capital under Chola rule from the later 10th century [U]"
+    },
+    "fieldProvenance": {
+      "gamePopulation": {
+        "status": "invented",
+        "sourceIds": [],
+        "note": "game scale"
+      },
+      "owner1000": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification; [U] control in 1000 uncertain"
+      },
+      "foundedYear": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification; ancient or unknown foundation, null used"
+      },
+      "religionShares": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification; [U] proportions are illustrative"
+      },
+      "localNames": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification"
+      },
+      "tier": {
+        "status": "invented",
+        "sourceIds": [],
+        "note": "game scale: tier follows gamePopulation (balance.json settlement.cityTierMinPop)"
+      }
+    }
+  },
+  {
+    "id": "nagapattinam",
+    "name": "Nagapattinam",
+    "localNames": [
+      {
+        "lang": "ta",
+        "name": "Nākappaṭṭiṉam",
+        "script": "Latn"
+      }
+    ],
+    "modernName": "Nagapattinam, Tamil Nadu, India",
+    "lat": 10.77,
+    "lon": 79.84,
+    "regionName": "Chola coast",
+    "type": "city",
+    "tier": 3,
+    "gamePopulation": 8000,
+    "historicalPopulationEstimate": null,
+    "owner1000": "chola",
+    "localPolityName": null,
+    "culture": "south_asia",
+    "religionShares": {
+      "hinduism": 7000,
+      "buddhism": 2000,
+      "sunni_islam": 500,
+      "jainism": 500
+    },
+    "startingBuildings": [
+      ["core_government", 3],
+      ["walls", 2],
+      ["farms", 2],
+      ["worship_hindu", 1],
+      ["ports", 1],
+      ["markets", 1]
+    ],
+    "resources": ["spices"],
+    "isPort": true,
+    "onRiver": false,
+    "wallLevel": 2,
+    "isCapital": false,
+    "heartlandOf": ["chola"],
+    "greatCity": false,
+    "foundedYear": null,
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "model knowledge — needs verification. Chola port; a Buddhist vihara was endowed here by the Srivijayan king c. 1006"
+    },
+    "fieldProvenance": {
+      "gamePopulation": {
+        "status": "invented",
+        "sourceIds": [],
+        "note": "game scale"
+      },
+      "owner1000": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification"
+      },
+      "foundedYear": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification; ancient or unknown foundation, null used"
+      },
+      "religionShares": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification; [U] proportions are illustrative"
+      },
+      "localNames": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification"
+      },
+      "tier": {
+        "status": "invented",
+        "sourceIds": [],
+        "note": "game scale: tier follows gamePopulation (balance.json settlement.cityTierMinPop)"
+      }
+    }
+  },
+  {
+    "id": "manyakheta",
+    "name": "Manyakheta",
+    "localNames": [
+      {
+        "lang": "kn",
+        "name": "Mānyakheṭa",
+        "script": "Latn"
+      }
+    ],
+    "modernName": "Malkhed, Karnataka, India",
+    "lat": 17.18,
+    "lon": 77.16,
+    "regionName": "Rashtrakuta lands",
+    "type": "city",
+    "tier": 4,
+    "gamePopulation": 14000,
+    "historicalPopulationEstimate": null,
+    "owner1000": "chalukyas",
+    "localPolityName": null,
+    "culture": "south_asia",
+    "religionShares": {
+      "hinduism": 7000,
+      "jainism": 3000
+    },
+    "startingBuildings": [
+      ["core_government", 4],
+      ["walls", 3],
+      ["farms", 3],
+      ["worship_hindu", 2],
+      ["markets", 1]
+    ],
+    "resources": ["cotton"],
+    "isPort": false,
+    "onRiver": true,
+    "wallLevel": 3,
+    "isCapital": true,
+    "heartlandOf": ["chalukyas"],
+    "greatCity": false,
+    "foundedYear": null,
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "model knowledge — needs verification. former Rashtrakuta capital, Western Chalukya seat until Kalyani"
+    },
+    "fieldProvenance": {
+      "gamePopulation": {
+        "status": "invented",
+        "sourceIds": [],
+        "note": "game scale"
+      },
+      "owner1000": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification"
+      },
+      "foundedYear": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification; ancient or unknown foundation, null used"
+      },
+      "religionShares": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification; [U] proportions are illustrative"
+      },
+      "localNames": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification"
+      },
+      "tier": {
+        "status": "invented",
+        "sourceIds": [],
+        "note": "game scale: tier follows gamePopulation (balance.json settlement.cityTierMinPop)"
+      }
+    }
+  },
+  {
+    "id": "kalyani",
+    "name": "Kalyani",
+    "localNames": [
+      {
+        "lang": "kn",
+        "name": "Kalyāṇi",
+        "script": "Latn"
+      }
+    ],
+    "modernName": "Basavakalyan, Karnataka, India",
+    "lat": 17.88,
+    "lon": 76.95,
+    "regionName": "Kalyani",
+    "type": "city",
+    "tier": 3,
+    "gamePopulation": 6000,
+    "historicalPopulationEstimate": null,
+    "owner1000": "chalukyas",
+    "localPolityName": null,
+    "culture": "south_asia",
+    "religionShares": {
+      "hinduism": 7000,
+      "jainism": 3000
+    },
+    "startingBuildings": [
+      ["core_government", 3],
+      ["walls", 2],
+      ["farms", 2],
+      ["worship_hindu", 1],
+      ["markets", 1]
+    ],
+    "resources": ["grain"],
+    "isPort": false,
+    "onRiver": false,
+    "wallLevel": 2,
+    "isCapital": false,
+    "heartlandOf": ["chalukyas"],
+    "greatCity": false,
+    "foundedYear": null,
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "model knowledge — needs verification. becomes the Chalukya capital under Someshvara I"
+    },
+    "fieldProvenance": {
+      "gamePopulation": {
+        "status": "invented",
+        "sourceIds": [],
+        "note": "game scale"
+      },
+      "owner1000": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification"
+      },
+      "foundedYear": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification; ancient or unknown foundation, null used"
+      },
+      "religionShares": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification; [U] proportions are illustrative"
+      },
+      "localNames": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification"
+      },
+      "tier": {
+        "status": "invented",
+        "sourceIds": [],
+        "note": "game scale: tier follows gamePopulation (balance.json settlement.cityTierMinPop)"
+      }
+    }
+  },
+  {
+    "id": "banavasi",
+    "name": "Banavasi",
+    "localNames": [
+      {
+        "lang": "kn",
+        "name": "Banavāsi",
+        "script": "Latn"
+      }
+    ],
+    "modernName": "Banavasi, Karnataka, India",
+    "lat": 14.53,
+    "lon": 75.02,
+    "regionName": "Banavasi",
+    "type": "city",
+    "tier": 3,
+    "gamePopulation": 5000,
+    "historicalPopulationEstimate": null,
+    "owner1000": "chalukyas",
+    "localPolityName": null,
+    "culture": "south_asia",
+    "religionShares": {
+      "hinduism": 7500,
+      "jainism": 2500
+    },
+    "startingBuildings": [
+      ["core_government", 3],
+      ["walls", 2],
+      ["farms", 2],
+      ["worship_hindu", 1],
+      ["markets", 1]
+    ],
+    "resources": ["spices"],
+    "isPort": false,
+    "onRiver": true,
+    "wallLevel": 2,
+    "isCapital": false,
+    "heartlandOf": ["chalukyas"],
+    "greatCity": false,
+    "foundedYear": null,
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "model knowledge — needs verification"
+    },
+    "fieldProvenance": {
+      "gamePopulation": {
+        "status": "invented",
+        "sourceIds": [],
+        "note": "game scale"
+      },
+      "owner1000": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification"
+      },
+      "foundedYear": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification; ancient or unknown foundation, null used"
+      },
+      "religionShares": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification; [U] proportions are illustrative"
+      },
+      "localNames": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification"
+      },
+      "tier": {
+        "status": "invented",
+        "sourceIds": [],
+        "note": "game scale: tier follows gamePopulation (balance.json settlement.cityTierMinPop)"
+      }
+    }
+  },
+  {
+    "id": "bharuch",
+    "name": "Bharuch",
+    "localNames": [
+      {
+        "lang": "sa",
+        "name": "Bhṛgukaccha",
+        "script": "Latn"
+      }
+    ],
+    "modernName": "Bharuch, Gujarat, India",
+    "lat": 21.7,
+    "lon": 72.98,
+    "regionName": "Lata",
+    "type": "city",
+    "tier": 3,
+    "gamePopulation": 7000,
+    "historicalPopulationEstimate": null,
+    "owner1000": "chalukyas",
+    "localPolityName": null,
+    "culture": "south_asia",
+    "religionShares": {
+      "hinduism": 7000,
+      "jainism": 2000,
+      "shia_islam": 500,
+      "zoroastrianism": 500
+    },
+    "startingBuildings": [
+      ["core_government", 3],
+      ["walls", 2],
+      ["farms", 2],
+      ["worship_hindu", 1],
+      ["ports", 1],
+      ["markets", 1]
+    ],
+    "resources": ["cotton"],
+    "isPort": true,
+    "onRiver": true,
+    "wallLevel": 2,
+    "isCapital": false,
+    "heartlandOf": [],
+    "greatCity": false,
+    "foundedYear": null,
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "model knowledge — needs verification. port of Lata, ruled by Chalukya feudatories [U]"
+    },
+    "fieldProvenance": {
+      "gamePopulation": {
+        "status": "invented",
+        "sourceIds": [],
+        "note": "game scale"
+      },
+      "owner1000": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification; [U] control in 1000 uncertain"
+      },
+      "foundedYear": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification; ancient or unknown foundation, null used"
+      },
+      "religionShares": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification; [U] proportions are illustrative"
+      },
+      "localNames": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification"
+      },
+      "tier": {
+        "status": "invented",
+        "sourceIds": [],
+        "note": "game scale: tier follows gamePopulation (balance.json settlement.cityTierMinPop)"
+      }
+    }
+  },
+  {
+    "id": "mudgagiri",
+    "name": "Mudgagiri",
+    "localNames": [
+      {
+        "lang": "sa",
+        "name": "Mudgagiri",
+        "script": "Latn"
+      }
+    ],
+    "modernName": "Munger, Bihar, India",
+    "lat": 25.38,
+    "lon": 86.47,
+    "regionName": "Anga",
+    "type": "city",
+    "tier": 3,
+    "gamePopulation": 7000,
+    "historicalPopulationEstimate": null,
+    "owner1000": "pala",
+    "localPolityName": null,
+    "culture": "south_asia",
+    "religionShares": {
+      "hinduism": 6500,
+      "buddhism": 3500
+    },
+    "startingBuildings": [
+      ["core_government", 3],
+      ["walls", 2],
+      ["farms", 2],
+      ["worship_hindu", 1],
+      ["markets", 1]
+    ],
+    "resources": ["grain"],
+    "isPort": false,
+    "onRiver": true,
+    "wallLevel": 2,
+    "isCapital": true,
+    "heartlandOf": ["pala"],
+    "greatCity": false,
+    "foundedYear": null,
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "model knowledge — needs verification. royal camp-capital of the Palas on the Ganges"
+    },
+    "fieldProvenance": {
+      "gamePopulation": {
+        "status": "invented",
+        "sourceIds": [],
+        "note": "game scale"
+      },
+      "owner1000": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification"
+      },
+      "foundedYear": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification; ancient or unknown foundation, null used"
+      },
+      "religionShares": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification; [U] proportions are illustrative"
+      },
+      "localNames": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification"
+      },
+      "tier": {
+        "status": "invented",
+        "sourceIds": [],
+        "note": "game scale: tier follows gamePopulation (balance.json settlement.cityTierMinPop)"
+      }
+    }
+  },
+  {
+    "id": "gauda",
+    "name": "Gauda",
+    "localNames": [
+      {
+        "lang": "sa",
+        "name": "Gauḍa",
+        "script": "Latn"
+      }
+    ],
+    "modernName": "near Malda, West Bengal, India",
+    "lat": 24.87,
+    "lon": 88.13,
+    "regionName": "Gauda",
+    "type": "city",
+    "tier": 4,
+    "gamePopulation": 12000,
+    "historicalPopulationEstimate": null,
+    "owner1000": "pala",
+    "localPolityName": null,
+    "culture": "south_asia",
+    "religionShares": {
+      "hinduism": 6500,
+      "buddhism": 3500
+    },
+    "startingBuildings": [
+      ["core_government", 4],
+      ["walls", 3],
+      ["farms", 3],
+      ["worship_hindu", 2],
+      ["markets", 1]
+    ],
+    "resources": ["cotton", "sugar"],
+    "isPort": false,
+    "onRiver": true,
+    "wallLevel": 3,
+    "isCapital": false,
+    "heartlandOf": ["pala"],
+    "greatCity": false,
+    "foundedYear": null,
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "model knowledge — needs verification"
+    },
+    "fieldProvenance": {
+      "gamePopulation": {
+        "status": "invented",
+        "sourceIds": [],
+        "note": "game scale"
+      },
+      "owner1000": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification"
+      },
+      "foundedYear": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification; ancient or unknown foundation, null used"
+      },
+      "religionShares": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification; [U] proportions are illustrative"
+      },
+      "localNames": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification"
+      },
+      "tier": {
+        "status": "invented",
+        "sourceIds": [],
+        "note": "game scale: tier follows gamePopulation (balance.json settlement.cityTierMinPop)"
+      }
+    }
+  },
+  {
+    "id": "vikramashila",
+    "name": "Vikramashila",
+    "localNames": [
+      {
+        "lang": "sa",
+        "name": "Vikramaśīla",
+        "script": "Latn"
+      }
+    ],
+    "modernName": "Antichak, Bihar, India",
+    "lat": 25.32,
+    "lon": 87.28,
+    "regionName": "Vikramashila",
+    "type": "city",
+    "tier": 2,
+    "gamePopulation": 2500,
+    "historicalPopulationEstimate": null,
+    "owner1000": "pala",
+    "localPolityName": null,
+    "culture": "south_asia",
+    "religionShares": {
+      "buddhism": 6000,
+      "hinduism": 4000
+    },
+    "startingBuildings": [
+      ["core_government", 2],
+      ["walls", 1],
+      ["farms", 1],
+      ["worship_buddhist", 1]
+    ],
+    "resources": ["papyrus_paper"],
+    "isPort": false,
+    "onRiver": true,
+    "wallLevel": 1,
+    "isCapital": false,
+    "heartlandOf": ["pala"],
+    "greatCity": false,
+    "foundedYear": null,
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "model knowledge — needs verification. great Buddhist monastery-university founded by Dharmapala"
+    },
+    "fieldProvenance": {
+      "gamePopulation": {
+        "status": "invented",
+        "sourceIds": [],
+        "note": "game scale"
+      },
+      "owner1000": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification"
+      },
+      "foundedYear": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification; ancient or unknown foundation, null used"
+      },
+      "religionShares": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification; [U] proportions are illustrative"
+      },
+      "localNames": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification"
+      },
+      "tier": {
+        "status": "invented",
+        "sourceIds": [],
+        "note": "game scale: tier follows gamePopulation (balance.json settlement.cityTierMinPop)"
+      }
+    }
+  },
+  {
+    "id": "varanasi",
+    "name": "Varanasi",
+    "localNames": [
+      {
+        "lang": "sa",
+        "name": "Vārāṇasī",
+        "script": "Latn"
+      }
+    ],
+    "modernName": "Varanasi, Uttar Pradesh, India",
+    "lat": 25.32,
+    "lon": 83.01,
+    "regionName": "Kashi",
+    "type": "city",
+    "tier": 4,
+    "gamePopulation": 12000,
+    "historicalPopulationEstimate": null,
+    "owner1000": "pala",
+    "localPolityName": null,
+    "culture": "south_asia",
+    "religionShares": {
+      "hinduism": 8500,
+      "buddhism": 1000,
+      "jainism": 500
+    },
+    "startingBuildings": [
+      ["core_government", 4],
+      ["walls", 3],
+      ["farms", 3],
+      ["worship_hindu", 2],
+      ["markets", 1]
+    ],
+    "resources": ["silk"],
+    "isPort": false,
+    "onRiver": true,
+    "wallLevel": 3,
+    "isCapital": false,
+    "heartlandOf": [],
+    "greatCity": false,
+    "foundedYear": null,
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "model knowledge — needs verification. [U] Pala authority here is shown by an inscription of 1026; in 1000 control was contested with the Kalachuris"
+    },
+    "fieldProvenance": {
+      "gamePopulation": {
+        "status": "invented",
+        "sourceIds": [],
+        "note": "game scale"
+      },
+      "owner1000": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification; [U] control in 1000 uncertain"
+      },
+      "foundedYear": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification; ancient or unknown foundation, null used"
+      },
+      "religionShares": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification; [U] proportions are illustrative"
+      },
+      "localNames": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification"
+      },
+      "tier": {
+        "status": "invented",
+        "sourceIds": [],
+        "note": "game scale: tier follows gamePopulation (balance.json settlement.cityTierMinPop)"
+      }
+    }
+  },
+  {
+    "id": "dhara",
+    "name": "Dhara",
+    "localNames": [
+      {
+        "lang": "sa",
+        "name": "Dhārā",
+        "script": "Latn"
+      }
+    ],
+    "modernName": "Dhar, Madhya Pradesh, India",
+    "lat": 22.6,
+    "lon": 75.3,
+    "regionName": "Malwa",
+    "type": "city",
+    "tier": 3,
+    "gamePopulation": 8000,
+    "historicalPopulationEstimate": null,
+    "owner1000": "paramaras",
+    "localPolityName": null,
+    "culture": "south_asia",
+    "religionShares": {
+      "hinduism": 8000,
+      "jainism": 2000
+    },
+    "startingBuildings": [
+      ["core_government", 3],
+      ["walls", 2],
+      ["farms", 2],
+      ["worship_hindu", 1],
+      ["markets", 1]
+    ],
+    "resources": ["grain"],
+    "isPort": false,
+    "onRiver": false,
+    "wallLevel": 2,
+    "isCapital": true,
+    "heartlandOf": ["paramaras"],
+    "greatCity": false,
+    "foundedYear": null,
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "model knowledge — needs verification. Paramara capital; Bhoja's seat from c. 1010"
+    },
+    "fieldProvenance": {
+      "gamePopulation": {
+        "status": "invented",
+        "sourceIds": [],
+        "note": "game scale"
+      },
+      "owner1000": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification"
+      },
+      "foundedYear": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification; ancient or unknown foundation, null used"
+      },
+      "religionShares": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification; [U] proportions are illustrative"
+      },
+      "localNames": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification"
+      },
+      "tier": {
+        "status": "invented",
+        "sourceIds": [],
+        "note": "game scale: tier follows gamePopulation (balance.json settlement.cityTierMinPop)"
+      }
+    }
+  },
+  {
+    "id": "ujjain",
+    "name": "Ujjain",
+    "localNames": [
+      {
+        "lang": "sa",
+        "name": "Ujjayinī",
+        "script": "Latn"
+      }
+    ],
+    "modernName": "Ujjain, Madhya Pradesh, India",
+    "lat": 23.18,
+    "lon": 75.78,
+    "regionName": "Avanti",
+    "type": "city",
+    "tier": 4,
+    "gamePopulation": 12000,
+    "historicalPopulationEstimate": null,
+    "owner1000": "paramaras",
+    "localPolityName": null,
+    "culture": "south_asia",
+    "religionShares": {
+      "hinduism": 8500,
+      "jainism": 1500
+    },
+    "startingBuildings": [
+      ["core_government", 4],
+      ["walls", 3],
+      ["farms", 3],
+      ["worship_hindu", 2],
+      ["markets", 1]
+    ],
+    "resources": ["cotton"],
+    "isPort": false,
+    "onRiver": true,
+    "wallLevel": 3,
+    "isCapital": false,
+    "heartlandOf": ["paramaras"],
+    "greatCity": false,
+    "foundedYear": null,
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "model knowledge — needs verification. ancient sacred city and astronomical centre"
+    },
+    "fieldProvenance": {
+      "gamePopulation": {
+        "status": "invented",
+        "sourceIds": [],
+        "note": "game scale"
+      },
+      "owner1000": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification"
+      },
+      "foundedYear": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification; ancient or unknown foundation, null used"
+      },
+      "religionShares": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification; [U] proportions are illustrative"
+      },
+      "localNames": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification"
+      },
+      "tier": {
+        "status": "invented",
+        "sourceIds": [],
+        "note": "game scale: tier follows gamePopulation (balance.json settlement.cityTierMinPop)"
+      }
+    }
+  },
+  {
+    "id": "anahilapataka",
+    "name": "Anahilapataka",
+    "localNames": [
+      {
+        "lang": "sa",
+        "name": "Aṇahilapāṭaka",
+        "script": "Latn"
+      }
+    ],
+    "modernName": "Patan, Gujarat, India",
+    "lat": 23.85,
+    "lon": 72.12,
+    "regionName": "Gurjara",
+    "type": "city",
+    "tier": 4,
+    "gamePopulation": 15000,
+    "historicalPopulationEstimate": null,
+    "owner1000": "chaulukyas",
+    "localPolityName": null,
+    "culture": "south_asia",
+    "religionShares": {
+      "hinduism": 7000,
+      "jainism": 3000
+    },
+    "startingBuildings": [
+      ["core_government", 4],
+      ["walls", 3],
+      ["farms", 3],
+      ["worship_hindu", 2],
+      ["markets", 1]
+    ],
+    "resources": ["cotton", "dyes"],
+    "isPort": false,
+    "onRiver": false,
+    "wallLevel": 3,
+    "isCapital": true,
+    "heartlandOf": ["chaulukyas"],
+    "greatCity": false,
+    "foundedYear": null,
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "model knowledge — needs verification. Chaulukya capital"
+    },
+    "fieldProvenance": {
+      "gamePopulation": {
+        "status": "invented",
+        "sourceIds": [],
+        "note": "game scale"
+      },
+      "owner1000": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification"
+      },
+      "foundedYear": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification; ancient or unknown foundation, null used"
+      },
+      "religionShares": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification; [U] proportions are illustrative"
+      },
+      "localNames": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification"
+      },
+      "tier": {
+        "status": "invented",
+        "sourceIds": [],
+        "note": "game scale: tier follows gamePopulation (balance.json settlement.cityTierMinPop)"
+      }
+    }
+  },
+  {
+    "id": "somnath",
+    "name": "Somnath",
+    "localNames": [
+      {
+        "lang": "sa",
+        "name": "Somanātha",
+        "script": "Latn"
+      }
+    ],
+    "modernName": "Prabhas Patan, Gujarat, India",
+    "lat": 20.89,
+    "lon": 70.4,
+    "regionName": "Saurashtra",
+    "type": "city",
+    "tier": 3,
+    "gamePopulation": 7000,
+    "historicalPopulationEstimate": null,
+    "owner1000": "chaulukyas",
+    "localPolityName": null,
+    "culture": "south_asia",
+    "religionShares": {
+      "hinduism": 9500,
+      "sunni_islam": 500
+    },
+    "startingBuildings": [
+      ["core_government", 3],
+      ["walls", 2],
+      ["farms", 2],
+      ["worship_hindu", 1],
+      ["ports", 1],
+      ["markets", 1]
+    ],
+    "resources": ["incense"],
+    "isPort": true,
+    "onRiver": false,
+    "wallLevel": 2,
+    "isCapital": false,
+    "heartlandOf": ["chaulukyas"],
+    "greatCity": false,
+    "foundedYear": null,
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "model knowledge — needs verification. great Shiva temple, raided by Mahmud of Ghazni in 1025"
+    },
+    "fieldProvenance": {
+      "gamePopulation": {
+        "status": "invented",
+        "sourceIds": [],
+        "note": "game scale"
+      },
+      "owner1000": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification"
+      },
+      "foundedYear": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification; ancient or unknown foundation, null used"
+      },
+      "religionShares": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification; [U] proportions are illustrative"
+      },
+      "localNames": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification"
+      },
+      "tier": {
+        "status": "invented",
+        "sourceIds": [],
+        "note": "game scale: tier follows gamePopulation (balance.json settlement.cityTierMinPop)"
+      }
+    }
+  },
+  {
+    "id": "khajuraho",
+    "name": "Khajuraho",
+    "localNames": [
+      {
+        "lang": "sa",
+        "name": "Kharjuravāhaka",
+        "script": "Latn"
+      }
+    ],
+    "modernName": "Khajuraho, Madhya Pradesh, India",
+    "lat": 24.85,
+    "lon": 79.93,
+    "regionName": "Jejakabhukti",
+    "type": "city",
+    "tier": 3,
+    "gamePopulation": 6000,
+    "historicalPopulationEstimate": null,
+    "owner1000": "chandelas",
+    "localPolityName": null,
+    "culture": "south_asia",
+    "religionShares": {
+      "hinduism": 8000,
+      "jainism": 2000
+    },
+    "startingBuildings": [
+      ["core_government", 3],
+      ["walls", 2],
+      ["farms", 2],
+      ["worship_hindu", 1],
+      ["markets", 1]
+    ],
+    "resources": ["grain"],
+    "isPort": false,
+    "onRiver": false,
+    "wallLevel": 2,
+    "isCapital": true,
+    "heartlandOf": ["chandelas"],
+    "greatCity": false,
+    "foundedYear": null,
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "model knowledge — needs verification. Chandela temple city"
+    },
+    "fieldProvenance": {
+      "gamePopulation": {
+        "status": "invented",
+        "sourceIds": [],
+        "note": "game scale"
+      },
+      "owner1000": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification"
+      },
+      "foundedYear": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification; ancient or unknown foundation, null used"
+      },
+      "religionShares": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification; [U] proportions are illustrative"
+      },
+      "localNames": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification"
+      },
+      "tier": {
+        "status": "invented",
+        "sourceIds": [],
+        "note": "game scale: tier follows gamePopulation (balance.json settlement.cityTierMinPop)"
+      }
+    }
+  },
+  {
+    "id": "kalinjar",
+    "name": "Kalinjar",
+    "localNames": [
+      {
+        "lang": "sa",
+        "name": "Kālañjara",
+        "script": "Latn"
+      }
+    ],
+    "modernName": "Kalinjar, Uttar Pradesh, India",
+    "lat": 25.0,
+    "lon": 80.48,
+    "regionName": "Kalinjar",
+    "type": "castle",
+    "tier": 3,
+    "gamePopulation": 2500,
+    "historicalPopulationEstimate": null,
+    "owner1000": "chandelas",
+    "localPolityName": null,
+    "culture": "south_asia",
+    "religionShares": {
+      "hinduism": 10000
+    },
+    "startingBuildings": [
+      ["core_government", 3],
+      ["walls", 3],
+      ["farms", 2],
+      ["worship_hindu", 1],
+      ["markets", 1]
+    ],
+    "resources": ["iron"],
+    "isPort": false,
+    "onRiver": false,
+    "wallLevel": 3,
+    "isCapital": false,
+    "heartlandOf": ["chandelas"],
+    "greatCity": false,
+    "foundedYear": null,
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "model knowledge — needs verification. Chandela hill fortress"
+    },
+    "fieldProvenance": {
+      "gamePopulation": {
+        "status": "invented",
+        "sourceIds": [],
+        "note": "game scale"
+      },
+      "owner1000": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification"
+      },
+      "foundedYear": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification; ancient or unknown foundation, null used"
+      },
+      "religionShares": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification; [U] proportions are illustrative"
+      },
+      "localNames": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification"
+      },
+      "tier": {
+        "status": "invented",
+        "sourceIds": [],
+        "note": "game scale: tier follows gamePopulation (balance.json settlement.cityTierMinPop)"
+      }
+    }
+  },
+  {
+    "id": "waihind",
+    "name": "Waihind",
+    "localNames": [
+      {
+        "lang": "sa",
+        "name": "Udabhāṇḍapura",
+        "script": "Latn"
+      }
+    ],
+    "modernName": "Hund, Khyber Pakhtunkhwa, Pakistan",
+    "lat": 34.03,
+    "lon": 72.43,
+    "regionName": "Gandhara",
+    "type": "city",
+    "tier": 3,
+    "gamePopulation": 7000,
+    "historicalPopulationEstimate": null,
+    "owner1000": "hindu_shahis",
+    "localPolityName": null,
+    "culture": "south_asia",
+    "religionShares": {
+      "hinduism": 8500,
+      "buddhism": 1000,
+      "sunni_islam": 500
+    },
+    "startingBuildings": [
+      ["core_government", 3],
+      ["walls", 2],
+      ["farms", 2],
+      ["worship_hindu", 1],
+      ["markets", 1]
+    ],
+    "resources": ["horses"],
+    "isPort": false,
+    "onRiver": true,
+    "wallLevel": 2,
+    "isCapital": true,
+    "heartlandOf": ["hindu_shahis"],
+    "greatCity": false,
+    "foundedYear": null,
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "model knowledge — needs verification. Shahi capital on the Indus crossing"
+    },
+    "fieldProvenance": {
+      "gamePopulation": {
+        "status": "invented",
+        "sourceIds": [],
+        "note": "game scale"
+      },
+      "owner1000": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification"
+      },
+      "foundedYear": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification; ancient or unknown foundation, null used"
+      },
+      "religionShares": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification; [U] proportions are illustrative"
+      },
+      "localNames": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification"
+      },
+      "tier": {
+        "status": "invented",
+        "sourceIds": [],
+        "note": "game scale: tier follows gamePopulation (balance.json settlement.cityTierMinPop)"
+      }
+    }
+  },
+  {
+    "id": "lahore",
+    "name": "Lahore",
+    "localNames": [
+      {
+        "lang": "sa",
+        "name": "Lavapura",
+        "script": "Latn"
+      },
+      {
+        "lang": "fa",
+        "name": "Lāhūr",
+        "script": "Latn"
+      }
+    ],
+    "modernName": "Lahore, Punjab, Pakistan",
+    "lat": 31.55,
+    "lon": 74.34,
+    "regionName": "Punjab",
+    "type": "city",
+    "tier": 3,
+    "gamePopulation": 8000,
+    "historicalPopulationEstimate": null,
+    "owner1000": "hindu_shahis",
+    "localPolityName": null,
+    "culture": "south_asia",
+    "religionShares": {
+      "hinduism": 8500,
+      "sunni_islam": 1000,
+      "jainism": 500
+    },
+    "startingBuildings": [
+      ["core_government", 3],
+      ["walls", 2],
+      ["farms", 2],
+      ["worship_hindu", 1],
+      ["markets", 1]
+    ],
+    "resources": ["cotton"],
+    "isPort": false,
+    "onRiver": true,
+    "wallLevel": 2,
+    "isCapital": false,
+    "heartlandOf": ["hindu_shahis"],
+    "greatCity": false,
+    "foundedYear": null,
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "model knowledge — needs verification. [U] Shahi or allied rule c. 1000; Ghaznavid from c. 1020"
+    },
+    "fieldProvenance": {
+      "gamePopulation": {
+        "status": "invented",
+        "sourceIds": [],
+        "note": "game scale"
+      },
+      "owner1000": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification; [U] control in 1000 uncertain"
+      },
+      "foundedYear": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification; ancient or unknown foundation, null used"
+      },
+      "religionShares": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification; [U] proportions are illustrative"
+      },
+      "localNames": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification"
+      },
+      "tier": {
+        "status": "invented",
+        "sourceIds": [],
+        "note": "game scale: tier follows gamePopulation (balance.json settlement.cityTierMinPop)"
+      }
+    }
+  },
+  {
+    "id": "srinagar",
+    "name": "Srinagar",
+    "localNames": [
+      {
+        "lang": "ks",
+        "name": "Pravarapura",
+        "script": "Latn"
+      }
+    ],
+    "modernName": "Srinagar, Kashmir",
+    "lat": 34.08,
+    "lon": 74.8,
+    "regionName": "Kashmir",
+    "type": "city",
+    "tier": 4,
+    "gamePopulation": 12000,
+    "historicalPopulationEstimate": null,
+    "owner1000": "kashmir",
+    "localPolityName": null,
+    "culture": "south_asia",
+    "religionShares": {
+      "hinduism": 8500,
+      "buddhism": 1500
+    },
+    "startingBuildings": [
+      ["core_government", 4],
+      ["walls", 3],
+      ["farms", 3],
+      ["worship_hindu", 2],
+      ["markets", 1]
+    ],
+    "resources": ["wool", "papyrus_paper"],
+    "isPort": false,
+    "onRiver": true,
+    "wallLevel": 3,
+    "isCapital": true,
+    "heartlandOf": ["kashmir"],
+    "greatCity": false,
+    "foundedYear": null,
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "model knowledge — needs verification. capital of Queen Didda's kingdom"
+    },
+    "fieldProvenance": {
+      "gamePopulation": {
+        "status": "invented",
+        "sourceIds": [],
+        "note": "game scale"
+      },
+      "owner1000": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification"
+      },
+      "foundedYear": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification; ancient or unknown foundation, null used"
+      },
+      "religionShares": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification; [U] proportions are illustrative"
+      },
+      "localNames": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification"
+      },
+      "tier": {
+        "status": "invented",
+        "sourceIds": [],
+        "note": "game scale: tier follows gamePopulation (balance.json settlement.cityTierMinPop)"
+      }
+    }
+  },
+  {
+    "id": "mansura",
+    "name": "al-Mansura",
+    "localNames": [
+      {
+        "lang": "ar",
+        "name": "al-Manṣūra",
+        "script": "Latn"
+      }
+    ],
+    "modernName": "near Shahdadpur, Sindh, Pakistan",
+    "lat": 25.88,
+    "lon": 68.78,
+    "regionName": "Sindh",
+    "type": "city",
+    "tier": 4,
+    "gamePopulation": 12000,
+    "historicalPopulationEstimate": null,
+    "owner1000": "independent",
+    "localPolityName": "Habbarid Emirate of Sindh",
+    "culture": "south_asia",
+    "religionShares": {
+      "sunni_islam": 4500,
+      "hinduism": 4500,
+      "buddhism": 1000
+    },
+    "startingBuildings": [
+      ["core_government", 4],
+      ["walls", 3],
+      ["farms", 3],
+      ["worship_sunni", 2],
+      ["markets", 1]
+    ],
+    "resources": ["cotton", "sugar"],
+    "isPort": false,
+    "onRiver": true,
+    "wallLevel": 3,
+    "isCapital": false,
+    "heartlandOf": [],
+    "greatCity": false,
+    "foundedYear": null,
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "model knowledge — needs verification. Arab capital of Sindh under the Habbarids"
+    },
+    "fieldProvenance": {
+      "gamePopulation": {
+        "status": "invented",
+        "sourceIds": [],
+        "note": "game scale"
+      },
+      "owner1000": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification"
+      },
+      "foundedYear": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification; ancient or unknown foundation, null used"
+      },
+      "religionShares": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification; [U] proportions are illustrative"
+      },
+      "localNames": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification"
+      },
+      "tier": {
+        "status": "invented",
+        "sourceIds": [],
+        "note": "game scale: tier follows gamePopulation (balance.json settlement.cityTierMinPop)"
+      }
+    }
+  },
+  {
+    "id": "debal",
+    "name": "Debal",
+    "localNames": [
+      {
+        "lang": "ar",
+        "name": "al-Daybul",
+        "script": "Latn"
+      }
+    ],
+    "modernName": "Banbhore, Sindh, Pakistan",
+    "lat": 24.75,
+    "lon": 67.52,
+    "regionName": "Indus delta",
+    "type": "city",
+    "tier": 3,
+    "gamePopulation": 6000,
+    "historicalPopulationEstimate": null,
+    "owner1000": "independent",
+    "localPolityName": "Habbarid Emirate of Sindh",
+    "culture": "south_asia",
+    "religionShares": {
+      "sunni_islam": 5000,
+      "hinduism": 4500,
+      "buddhism": 500
+    },
+    "startingBuildings": [
+      ["core_government", 3],
+      ["walls", 2],
+      ["farms", 2],
+      ["worship_sunni", 1],
+      ["ports", 1],
+      ["markets", 1]
+    ],
+    "resources": ["fish"],
+    "isPort": true,
+    "onRiver": false,
+    "wallLevel": 2,
+    "isCapital": false,
+    "heartlandOf": [],
+    "greatCity": false,
+    "foundedYear": null,
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "model knowledge — needs verification. port of the Indus delta [U on its state c. 1000]"
+    },
+    "fieldProvenance": {
+      "gamePopulation": {
+        "status": "invented",
+        "sourceIds": [],
+        "note": "game scale"
+      },
+      "owner1000": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification"
+      },
+      "foundedYear": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification; ancient or unknown foundation, null used"
+      },
+      "religionShares": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification; [U] proportions are illustrative"
+      },
+      "localNames": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification"
+      },
+      "tier": {
+        "status": "invented",
+        "sourceIds": [],
+        "note": "game scale: tier follows gamePopulation (balance.json settlement.cityTierMinPop)"
+      }
+    }
+  },
+  {
+    "id": "rohana",
+    "name": "Mahagama",
+    "localNames": [
+      {
+        "lang": "si",
+        "name": "Mahāgāma",
+        "script": "Latn"
+      }
+    ],
+    "modernName": "Tissamaharama, Sri Lanka",
+    "lat": 6.28,
+    "lon": 81.29,
+    "regionName": "Rohana",
+    "type": "city",
+    "tier": 2,
+    "gamePopulation": 2500,
+    "historicalPopulationEstimate": null,
+    "owner1000": "sinhala",
+    "localPolityName": null,
+    "culture": "south_asia",
+    "religionShares": {
+      "buddhism": 9000,
+      "hinduism": 1000
+    },
+    "startingBuildings": [
+      ["core_government", 2],
+      ["walls", 1],
+      ["farms", 1],
+      ["worship_buddhist", 1],
+      ["ports", 1]
+    ],
+    "resources": ["spices", "pearls"],
+    "isPort": true,
+    "onRiver": false,
+    "wallLevel": 1,
+    "isCapital": true,
+    "heartlandOf": ["sinhala"],
+    "greatCity": false,
+    "foundedYear": null,
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "model knowledge — needs verification. [U] the seat of the Sinhalese king in Rohana is uncertain; Mahagama was the old southern royal city"
+    },
+    "fieldProvenance": {
+      "gamePopulation": {
+        "status": "invented",
+        "sourceIds": [],
+        "note": "game scale"
+      },
+      "owner1000": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification"
+      },
+      "foundedYear": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification; ancient or unknown foundation, null used"
+      },
+      "religionShares": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification; [U] proportions are illustrative"
+      },
+      "localNames": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification"
+      },
+      "tier": {
+        "status": "invented",
+        "sourceIds": [],
+        "note": "game scale: tier follows gamePopulation (balance.json settlement.cityTierMinPop)"
+      }
+    }
+  },
+  {
+    "id": "kalinganagara",
+    "name": "Kalinganagara",
+    "localNames": [
+      {
+        "lang": "sa",
+        "name": "Kaliṅganagara",
+        "script": "Latn"
+      }
+    ],
+    "modernName": "Mukhalingam, Andhra Pradesh, India",
+    "lat": 18.6,
+    "lon": 84.0,
+    "regionName": "Kalinga",
+    "type": "city",
+    "tier": 3,
+    "gamePopulation": 5000,
+    "historicalPopulationEstimate": null,
+    "owner1000": "independent",
+    "localPolityName": "Eastern Ganga kingdom",
+    "culture": "south_asia",
+    "religionShares": {
+      "hinduism": 9000,
+      "jainism": 500,
+      "buddhism": 500
+    },
+    "startingBuildings": [
+      ["core_government", 3],
+      ["walls", 2],
+      ["farms", 2],
+      ["worship_hindu", 1],
+      ["markets", 1]
+    ],
+    "resources": ["ivory"],
+    "isPort": false,
+    "onRiver": true,
+    "wallLevel": 2,
+    "isCapital": false,
+    "heartlandOf": [],
+    "greatCity": false,
+    "foundedYear": null,
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "model knowledge — needs verification. Eastern Ganga capital"
+    },
+    "fieldProvenance": {
+      "gamePopulation": {
+        "status": "invented",
+        "sourceIds": [],
+        "note": "game scale"
+      },
+      "owner1000": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification"
+      },
+      "foundedYear": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification; ancient or unknown foundation, null used"
+      },
+      "religionShares": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification; [U] proportions are illustrative"
+      },
+      "localNames": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification"
+      },
+      "tier": {
+        "status": "invented",
+        "sourceIds": [],
+        "note": "game scale: tier follows gamePopulation (balance.json settlement.cityTierMinPop)"
+      }
+    }
+  },
+  {
+    "id": "yayatinagara",
+    "name": "Yayatinagara",
+    "localNames": [
+      {
+        "lang": "sa",
+        "name": "Yayātinagara",
+        "script": "Latn"
+      }
+    ],
+    "modernName": "Binka, Odisha, India",
+    "lat": 21.0,
+    "lon": 83.8,
+    "regionName": "Kosala",
+    "type": "city",
+    "tier": 2,
+    "gamePopulation": 2500,
+    "historicalPopulationEstimate": null,
+    "owner1000": "independent",
+    "localPolityName": "Somavamshi kingdom",
+    "culture": "south_asia",
+    "religionShares": {
+      "hinduism": 9000,
+      "buddhism": 1000
+    },
+    "startingBuildings": [
+      ["core_government", 2],
+      ["walls", 1],
+      ["farms", 1],
+      ["worship_hindu", 1]
+    ],
+    "resources": ["timber"],
+    "isPort": false,
+    "onRiver": true,
+    "wallLevel": 1,
+    "isCapital": false,
+    "heartlandOf": [],
+    "greatCity": false,
+    "foundedYear": null,
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "model knowledge — needs verification. [U] Somavamshi capital; dynasty and site debated"
+    },
+    "fieldProvenance": {
+      "gamePopulation": {
+        "status": "invented",
+        "sourceIds": [],
+        "note": "game scale"
+      },
+      "owner1000": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification; [U] control in 1000 uncertain"
+      },
+      "foundedYear": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification; ancient or unknown foundation, null used"
+      },
+      "religionShares": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification; [U] proportions are illustrative"
+      },
+      "localNames": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification"
+      },
+      "tier": {
+        "status": "invented",
+        "sourceIds": [],
+        "note": "game scale: tier follows gamePopulation (balance.json settlement.cityTierMinPop)"
+      }
+    }
+  },
+  {
+    "id": "tripuri",
+    "name": "Tripuri",
+    "localNames": [
+      {
+        "lang": "sa",
+        "name": "Tripurī",
+        "script": "Latn"
+      }
+    ],
+    "modernName": "Tewar, near Jabalpur, India",
+    "lat": 23.13,
+    "lon": 79.87,
+    "regionName": "Dahala",
+    "type": "city",
+    "tier": 3,
+    "gamePopulation": 6000,
+    "historicalPopulationEstimate": null,
+    "owner1000": "independent",
+    "localPolityName": "Kalachuris of Tripuri",
+    "culture": "south_asia",
+    "religionShares": {
+      "hinduism": 9000,
+      "jainism": 1000
+    },
+    "startingBuildings": [
+      ["core_government", 3],
+      ["walls", 2],
+      ["farms", 2],
+      ["worship_hindu", 1],
+      ["markets", 1]
+    ],
+    "resources": ["iron"],
+    "isPort": false,
+    "onRiver": true,
+    "wallLevel": 2,
+    "isCapital": false,
+    "heartlandOf": [],
+    "greatCity": false,
+    "foundedYear": null,
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "model knowledge — needs verification. Kalachuri capital"
+    },
+    "fieldProvenance": {
+      "gamePopulation": {
+        "status": "invented",
+        "sourceIds": [],
+        "note": "game scale"
+      },
+      "owner1000": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification"
+      },
+      "foundedYear": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification; ancient or unknown foundation, null used"
+      },
+      "religionShares": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification; [U] proportions are illustrative"
+      },
+      "localNames": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification"
+      },
+      "tier": {
+        "status": "invented",
+        "sourceIds": [],
+        "note": "game scale: tier follows gamePopulation (balance.json settlement.cityTierMinPop)"
+      }
+    }
+  },
+  {
+    "id": "sthanaka",
+    "name": "Sthanaka",
+    "localNames": [
+      {
+        "lang": "sa",
+        "name": "Sthānaka",
+        "script": "Latn"
+      }
+    ],
+    "modernName": "Thane, Maharashtra, India",
+    "lat": 19.2,
+    "lon": 72.97,
+    "regionName": "North Konkan",
+    "type": "city",
+    "tier": 3,
+    "gamePopulation": 6000,
+    "historicalPopulationEstimate": null,
+    "owner1000": "independent",
+    "localPolityName": "Shilaharas of North Konkan",
+    "culture": "south_asia",
+    "religionShares": {
+      "hinduism": 7000,
+      "zoroastrianism": 1000,
+      "shia_islam": 1000,
+      "jainism": 1000
+    },
+    "startingBuildings": [
+      ["core_government", 3],
+      ["walls", 2],
+      ["farms", 2],
+      ["worship_hindu", 1],
+      ["ports", 1],
+      ["markets", 1]
+    ],
+    "resources": ["cotton"],
+    "isPort": true,
+    "onRiver": false,
+    "wallLevel": 2,
+    "isCapital": false,
+    "heartlandOf": [],
+    "greatCity": false,
+    "foundedYear": null,
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "model knowledge — needs verification. port of the Shilahara kings, feudatories of the Chalukyas"
+    },
+    "fieldProvenance": {
+      "gamePopulation": {
+        "status": "invented",
+        "sourceIds": [],
+        "note": "game scale"
+      },
+      "owner1000": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification; [U] control in 1000 uncertain"
+      },
+      "foundedYear": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification; ancient or unknown foundation, null used"
+      },
+      "religionShares": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification; [U] proportions are illustrative"
+      },
+      "localNames": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification"
+      },
+      "tier": {
+        "status": "invented",
+        "sourceIds": [],
+        "note": "game scale: tier follows gamePopulation (balance.json settlement.cityTierMinPop)"
+      }
+    }
+  },
+  {
+    "id": "mahodayapuram",
+    "name": "Mahodayapuram",
+    "localNames": [
+      {
+        "lang": "ml",
+        "name": "Makōtai",
+        "script": "Latn"
+      }
+    ],
+    "modernName": "Kodungallur, Kerala, India",
+    "lat": 10.22,
+    "lon": 76.2,
+    "regionName": "Kerala",
+    "type": "city",
+    "tier": 3,
+    "gamePopulation": 6000,
+    "historicalPopulationEstimate": null,
+    "owner1000": "independent",
+    "localPolityName": "Chera Perumals of Mahodayapuram",
+    "culture": "south_asia",
+    "religionShares": {
+      "hinduism": 8000,
+      "judaism": 500,
+      "church_of_the_east": 1000,
+      "sunni_islam": 500
+    },
+    "startingBuildings": [
+      ["core_government", 3],
+      ["walls", 2],
+      ["farms", 2],
+      ["worship_hindu", 1],
+      ["ports", 1],
+      ["markets", 1]
+    ],
+    "resources": ["spices"],
+    "isPort": true,
+    "onRiver": false,
+    "wallLevel": 2,
+    "isCapital": false,
+    "heartlandOf": [],
+    "greatCity": false,
+    "foundedYear": null,
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "model knowledge — needs verification. Chera capital and pepper port; Jewish copper-plate grant of c. 1000"
+    },
+    "fieldProvenance": {
+      "gamePopulation": {
+        "status": "invented",
+        "sourceIds": [],
+        "note": "game scale"
+      },
+      "owner1000": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification"
+      },
+      "foundedYear": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification; ancient or unknown foundation, null used"
+      },
+      "religionShares": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification; [U] proportions are illustrative"
+      },
+      "localNames": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification"
+      },
+      "tier": {
+        "status": "invented",
+        "sourceIds": [],
+        "note": "game scale: tier follows gamePopulation (balance.json settlement.cityTierMinPop)"
+      }
+    }
+  },
+  {
+    "id": "tezpur",
+    "name": "Haruppeshvara",
+    "localNames": [
+      {
+        "lang": "sa",
+        "name": "Hāruppeśvara",
+        "script": "Latn"
+      }
+    ],
+    "modernName": "Tezpur, Assam, India",
+    "lat": 26.63,
+    "lon": 92.8,
+    "regionName": "Kamarupa",
+    "type": "city",
+    "tier": 2,
+    "gamePopulation": 2500,
+    "historicalPopulationEstimate": null,
+    "owner1000": "independent",
+    "localPolityName": "Kingdom of Kamarupa",
+    "culture": "south_asia",
+    "religionShares": {
+      "hinduism": 9000,
+      "buddhism": 1000
+    },
+    "startingBuildings": [
+      ["core_government", 2],
+      ["walls", 1],
+      ["farms", 1],
+      ["worship_hindu", 1]
+    ],
+    "resources": ["silk"],
+    "isPort": false,
+    "onRiver": true,
+    "wallLevel": 1,
+    "isCapital": false,
+    "heartlandOf": [],
+    "greatCity": false,
+    "foundedYear": null,
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "model knowledge — needs verification. Kamarupa capital under the Pala dynasty of Assam (unrelated to the Bengal Palas) [U on site]"
+    },
+    "fieldProvenance": {
+      "gamePopulation": {
+        "status": "invented",
+        "sourceIds": [],
+        "note": "game scale"
+      },
+      "owner1000": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification"
+      },
+      "foundedYear": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification; ancient or unknown foundation, null used"
+      },
+      "religionShares": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification; [U] proportions are illustrative"
+      },
+      "localNames": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification"
+      },
+      "tier": {
+        "status": "invented",
+        "sourceIds": [],
+        "note": "game scale: tier follows gamePopulation (balance.json settlement.cityTierMinPop)"
+      }
+    }
+  },
+  {
+    "id": "lalitpur",
+    "name": "Lalitpur",
+    "localNames": [
+      {
+        "lang": "ne",
+        "name": "Yala",
+        "script": "Latn"
+      },
+      {
+        "lang": "sa",
+        "name": "Lalitapura",
+        "script": "Latn"
+      }
+    ],
+    "modernName": "Patan, Nepal",
+    "lat": 27.67,
+    "lon": 85.32,
+    "regionName": "Nepal valley",
+    "type": "city",
+    "tier": 3,
+    "gamePopulation": 6000,
+    "historicalPopulationEstimate": null,
+    "owner1000": "independent",
+    "localPolityName": "Kingdom of Nepal",
+    "culture": "south_asia",
+    "religionShares": {
+      "buddhism": 5000,
+      "hinduism": 5000
+    },
+    "startingBuildings": [
+      ["core_government", 3],
+      ["walls", 2],
+      ["farms", 2],
+      ["worship_hindu", 1],
+      ["markets", 1]
+    ],
+    "resources": ["copper"],
+    "isPort": false,
+    "onRiver": false,
+    "wallLevel": 2,
+    "isCapital": false,
+    "heartlandOf": [],
+    "greatCity": false,
+    "foundedYear": null,
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "model knowledge — needs verification. Newar city of the Kathmandu valley; a time of obscure rulers [U]"
+    },
+    "fieldProvenance": {
+      "gamePopulation": {
+        "status": "invented",
+        "sourceIds": [],
+        "note": "game scale"
+      },
+      "owner1000": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification"
+      },
+      "foundedYear": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification; ancient or unknown foundation, null used"
+      },
+      "religionShares": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification; [U] proportions are illustrative"
+      },
+      "localNames": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification"
+      },
+      "tier": {
+        "status": "invented",
+        "sourceIds": [],
+        "note": "game scale: tier follows gamePopulation (balance.json settlement.cityTierMinPop)"
+      }
+    }
+  },
+  {
+    "id": "vengi",
+    "name": "Vengi",
+    "localNames": [
+      {
+        "lang": "te",
+        "name": "Vēṅgi",
+        "script": "Latn"
+      }
+    ],
+    "modernName": "Pedavegi, Andhra Pradesh, India",
+    "lat": 16.8,
+    "lon": 81.1,
+    "regionName": "Vengi",
+    "type": "city",
+    "tier": 3,
+    "gamePopulation": 6000,
+    "historicalPopulationEstimate": null,
+    "owner1000": "independent",
+    "localPolityName": "Eastern Chalukyas of Vengi",
+    "culture": "south_asia",
+    "religionShares": {
+      "hinduism": 8000,
+      "jainism": 1000,
+      "buddhism": 1000
+    },
+    "startingBuildings": [
+      ["core_government", 3],
+      ["walls", 2],
+      ["farms", 2],
+      ["worship_hindu", 1],
+      ["markets", 1]
+    ],
+    "resources": ["grain"],
+    "isPort": false,
+    "onRiver": true,
+    "wallLevel": 2,
+    "isCapital": false,
+    "heartlandOf": [],
+    "greatCity": false,
+    "foundedYear": null,
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "model knowledge — needs verification. Chola-backed Eastern Chalukya kingdom; Rajaraja restored Shaktivarman I in 999"
+    },
+    "fieldProvenance": {
+      "gamePopulation": {
+        "status": "invented",
+        "sourceIds": [],
+        "note": "game scale"
+      },
+      "owner1000": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification"
+      },
+      "foundedYear": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification; ancient or unknown foundation, null used"
+      },
+      "religionShares": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification; [U] proportions are illustrative"
+      },
+      "localNames": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification"
+      },
+      "tier": {
+        "status": "invented",
+        "sourceIds": [],
+        "note": "game scale: tier follows gamePopulation (balance.json settlement.cityTierMinPop)"
+      }
+    }
+  },
+  {
+    "id": "mathura",
+    "name": "Mathura",
+    "localNames": [
+      {
+        "lang": "sa",
+        "name": "Mathurā",
+        "script": "Latn"
+      }
+    ],
+    "modernName": "Mathura, Uttar Pradesh, India",
+    "lat": 27.49,
+    "lon": 77.67,
+    "regionName": "Mathura",
+    "type": "city",
+    "tier": 3,
+    "gamePopulation": 8000,
+    "historicalPopulationEstimate": null,
+    "owner1000": "pratiharas",
+    "localPolityName": null,
+    "culture": "south_asia",
+    "religionShares": {
+      "hinduism": 9000,
+      "jainism": 1000
+    },
+    "startingBuildings": [
+      ["core_government", 3],
+      ["walls", 2],
+      ["farms", 2],
+      ["worship_hindu", 1],
+      ["markets", 1]
+    ],
+    "resources": ["cotton"],
+    "isPort": false,
+    "onRiver": true,
+    "wallLevel": 2,
+    "isCapital": false,
+    "heartlandOf": [],
+    "greatCity": false,
+    "foundedYear": null,
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "model knowledge — needs verification. temple city, sacked by Mahmud in 1018; [U] Pratihara control c. 1000"
+    },
+    "fieldProvenance": {
+      "gamePopulation": {
+        "status": "invented",
+        "sourceIds": [],
+        "note": "game scale"
+      },
+      "owner1000": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification; [U] control in 1000 uncertain"
+      },
+      "foundedYear": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification; ancient or unknown foundation, null used"
+      },
+      "religionShares": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification; [U] proportions are illustrative"
+      },
+      "localNames": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification"
+      },
+      "tier": {
+        "status": "invented",
+        "sourceIds": [],
+        "note": "game scale: tier follows gamePopulation (balance.json settlement.cityTierMinPop)"
+      }
+    }
+  },
+  {
+    "id": "vikramapura",
+    "name": "Vikramapura",
+    "localNames": [
+      {
+        "lang": "bn",
+        "name": "Bikrampur",
+        "script": "Latn"
+      }
+    ],
+    "modernName": "Munshiganj, Bangladesh",
+    "lat": 23.55,
+    "lon": 90.45,
+    "regionName": "Vanga",
+    "type": "city",
+    "tier": 3,
+    "gamePopulation": 5000,
+    "historicalPopulationEstimate": null,
+    "owner1000": "independent",
+    "localPolityName": "Chandra kingdom of Vanga",
+    "culture": "south_asia",
+    "religionShares": {
+      "buddhism": 6000,
+      "hinduism": 4000
+    },
+    "startingBuildings": [
+      ["core_government", 3],
+      ["walls", 2],
+      ["farms", 2],
+      ["worship_buddhist", 1],
+      ["ports", 1],
+      ["markets", 1]
+    ],
+    "resources": ["cotton"],
+    "isPort": true,
+    "onRiver": true,
+    "wallLevel": 2,
+    "isCapital": false,
+    "heartlandOf": [],
+    "greatCity": false,
+    "foundedYear": null,
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "model knowledge — needs verification. Buddhist Chandra dynasty of eastern Bengal"
+    },
+    "fieldProvenance": {
+      "gamePopulation": {
+        "status": "invented",
+        "sourceIds": [],
+        "note": "game scale"
+      },
+      "owner1000": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification"
+      },
+      "foundedYear": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification; ancient or unknown foundation, null used"
+      },
+      "religionShares": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification; [U] proportions are illustrative"
+      },
+      "localNames": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification"
+      },
+      "tier": {
+        "status": "invented",
+        "sourceIds": [],
+        "note": "game scale: tier follows gamePopulation (balance.json settlement.cityTierMinPop)"
+      }
+    }
+  },
+  {
+    "id": "male",
+    "name": "Malé",
+    "localNames": [
+      {
+        "lang": "dv",
+        "name": "Māle",
+        "script": "Latn"
+      }
+    ],
+    "modernName": "Malé, Maldives",
+    "lat": 4.17,
+    "lon": 73.51,
+    "regionName": "Maldives",
+    "type": "city",
+    "tier": 1,
+    "gamePopulation": 300,
+    "historicalPopulationEstimate": null,
+    "owner1000": "independent",
+    "localPolityName": "Maldive islands",
+    "culture": "south_asia",
+    "religionShares": {
+      "buddhism": 10000
+    },
+    "startingBuildings": [
+      ["core_government", 1],
+      ["farms", 1],
+      ["ports", 1]
+    ],
+    "resources": ["fish"],
+    "isPort": true,
+    "onRiver": false,
+    "wallLevel": 0,
+    "isCapital": false,
+    "heartlandOf": [],
+    "greatCity": false,
+    "foundedYear": null,
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "model knowledge — needs verification. Village settlement standing for a thinly peopled land (owner decision, Phase 6a); Buddhist island kingdom; cowrie shells used as money across the Indian Ocean"
+    },
+    "fieldProvenance": {
+      "gamePopulation": {
+        "status": "invented",
+        "sourceIds": [],
+        "note": "game scale"
+      },
+      "owner1000": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification"
+      },
+      "foundedYear": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification; ancient or unknown foundation, null used"
+      },
+      "religionShares": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification; [U] proportions are illustrative"
+      },
+      "localNames": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification"
+      },
+      "tier": {
+        "status": "invented",
+        "sourceIds": [],
+        "note": "game scale: tier follows gamePopulation (balance.json settlement.cityTierMinPop)"
+      }
+    }
   }
 ]
