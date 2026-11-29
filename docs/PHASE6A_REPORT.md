@@ -67,16 +67,21 @@ Date: 29 November 2026 · Status: **built and tested; deployed once merged; wait
 - **Data checks pass:** 356 settlements, 76 factions, all map checks, no banned terms.
 - **Long runs on the whole world:**
   - 20 turns: no invariant failures, 27 wars, 116 battles, 49 captures, 40 deals.
-  - Two 100-turn runs: see the update at the end.
+  - Two 100-turn runs (50 years each): no invariant failures.
+    - 79–90 wars, 470–510 battles, 150–180 captures and about 290 deals per run.
+    - 7–12 realms were conquered and destroyed under your new rule; one dynasty died out per run.
+    - The slowest turn was 3.9 s, within the brief's 10 s.
 
 ## Performance (brief §10.1 and §10 Phase 6a, your Mac, 60 Hz, CPU slowed ×4)
 
 - **Panning:** 57 fps (worst frame 30 ms) at medium zoom and 57 fps (26 ms) close in, now with 356 cities.
 - **First load:** 0.61 s.
 - **Download:** 0.65 MB of JavaScript and 0.29 MB of map data.
-- **Slowest full computer turn on the whole world:** 1.26 s across 76 realms. The brief's limit is 10 s.
+- **Slowest full computer turn on the whole world:** 1.26 s across 76 realms in the first 20 turns, and 3.9 s later in the 100-turn runs, as realms grow. The brief's limit is 10 s.
 
 ## Known issues
+
+- **Conquest pace to watch:** in 50 computer-only years, 7–12 of 76 realms fell, including small playable ones (Kanem, Georgia). Tell me after your playtest if the world feels too warlike.
 
 - **Data is model knowledge:** everything historical is marked *estimated* and needs review over time. Several hundred items are uncertain and listed.
 - **Generic rosters:** the 10 new culture groups have 6–8 units each. The brief's equal depth (at least 10 units, 3 unique traits and 2 events per playable faction) is Phase 6b.
