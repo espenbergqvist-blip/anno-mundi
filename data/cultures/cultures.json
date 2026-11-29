@@ -87,7 +87,8 @@
       "status": "estimated",
       "sourceIds": [],
       "note": "model knowledge — needs verification. Heir designation (walī al-ʿahd); the madrasa as an institution spreads later than 1000 [U]"
-    }
+    },
+    "protectedMinorities": true
   },
   {
     "id": "persianate_turkic",
@@ -105,7 +106,8 @@
       "status": "estimated",
       "sourceIds": [],
       "note": "model knowledge — needs verification. Ghaznavid war elephants documented; madrasa name anachronistic before c. 1050 [U]"
-    }
+    },
+    "protectedMinorities": true
   },
   {
     "id": "steppe",

@@ -1,0 +1,54 @@
+[
+  {
+    "id": "papacy_office",
+    "name": "the Papacy",
+    "religion": "latin_christianity",
+    "seat": "rome",
+    "holder": "papacy",
+    "callTerm": "a call to arms by the Pope",
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "bishops of Rome; model knowledge — needs verification"
+    }
+  },
+  {
+    "id": "ecumenical_patriarchate",
+    "name": "the Ecumenical Patriarchate",
+    "religion": "eastern_orthodox",
+    "seat": "constantinople",
+    "holder": null,
+    "callTerm": "a call by the Patriarch to defend the faith",
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "patriarchs of Constantinople; Byzantine holy-war ideas were contested and seldom formal; model knowledge — needs verification"
+    }
+  },
+  {
+    "id": "abbasid_caliphate",
+    "name": "the Abbasid Caliphate",
+    "religion": "sunni_islam",
+    "seat": "baghdad",
+    "holder": null,
+    "callTerm": "a call to jihad by the caliph",
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "in 1000 the Abbasid caliph in Baghdad lived under Buyid control but kept religious authority among Sunnis; model knowledge — needs verification"
+    }
+  },
+  {
+    "id": "fatimid_imamate",
+    "name": "the Fatimid Imamate",
+    "religion": "shia_islam",
+    "seat": "cairo",
+    "holder": "fatimids",
+    "callTerm": "a call to jihad by the Fatimid imam-caliph",
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "Ismaili imamate held by the Fatimid caliphs (brief §5.11); model knowledge — needs verification"
+    }
+  }
+]

@@ -14,6 +14,19 @@ import {
 } from './military/combat.ts';
 import { ProposePeaceSchema, type ProposePeace } from './military/war.ts';
 import {
+  AnswerOfferSchema,
+  ProposeDealSchema,
+  validateDealCommand,
+  type AnswerOffer,
+  type ProposeDeal,
+} from './diplomacy/deals.ts';
+import {
+  RELIGION_COMMAND_SCHEMAS,
+  isReligionCommand,
+  validateReligionCommand,
+  type ReligionCommand,
+} from './religion/religion.ts';
+import {
   AGENT_COMMAND_SCHEMAS,
   isAgentCommand,
   validateAgentCommand,
@@ -73,8 +86,19 @@ export const CommandSchema = z.discriminatedUnion('type', [
   ProposePeaceSchema,
   ...POST_COMMAND_SCHEMAS,
   ...AGENT_COMMAND_SCHEMAS,
+  ProposeDealSchema,
+  AnswerOfferSchema,
+  ...RELIGION_COMMAND_SCHEMAS,
 ]);
 export type Command = z.infer<typeof CommandSchema>;
+
+/** Recruitment cost: joiners of an active Sanctioned War pay less (brief §5.11). */
+export function recruitCost(world: World, state: GameState, faction: string, base: number): number {
+  const joined = state.sanctionedWars.some(
+    (w) => w.joiners.includes(faction) && w.endsTurn >= state.meta.turn,
+  );
+  return joined ? Math.trunc((base * (100 - world.religion.joinRecruitPct)) / 100) : base;
+}
 
 /** Returns null when legal, otherwise a reason. */
 export function validateCommand(world: World, state: GameState, cmd: Command): string | null {
@@ -87,6 +111,9 @@ export function validateCommand(world: World, state: GameState, cmd: Command): s
   if (isCombatCommand(cmd)) return validateCombatCommand(world, state, cmd);
   if (isPostCommand(cmd)) return validatePostCommand(world, state, cmd);
   if (isAgentCommand(cmd)) return validateAgentCommand(world, state, cmd);
+  if (cmd.type === 'ProposeDeal' || cmd.type === 'AnswerOffer')
+    return validateDealCommand(world, state, cmd);
+  if (isReligionCommand(cmd)) return validateReligionCommand(world, state, cmd);
   if (cmd.type === 'ProposePeace') {
     if (!state.factions[cmd.factionId] || !state.factions[cmd.target]) return 'unknown faction';
     const key =
@@ -100,7 +127,15 @@ export function validateCommand(world: World, state: GameState, cmd: Command): s
 
 type EconomyCommand = Exclude<
   Command,
-  ArmyCommand | CombatCommand | ProposePeace | PostCommand | AgentCommand | { type: 'EndTurn' }
+  | ArmyCommand
+  | CombatCommand
+  | ProposePeace
+  | PostCommand
+  | AgentCommand
+  | ProposeDeal
+  | AnswerOffer
+  | ReligionCommand
+  | { type: 'EndTurn' }
 >;
 
 const COMBAT_TYPES: ReadonlySet<string> = new Set(['AttackArmy', 'AttackSettlement', 'Sally']);
@@ -143,7 +178,9 @@ function validateEconomyCommand(
     case 'RecruitUnit': {
       const check = checkRecruit(world, st, cmd.unit);
       if (!check.ok) return check.reason;
-      return faction.treasury >= check.unit.cost ? null : 'not enough coin';
+      return faction.treasury >= recruitCost(world, state, cmd.factionId, check.unit.cost)
+        ? null
+        : 'not enough coin';
     }
     case 'CancelRecruit':
       return cmd.index < st.recruitQueue.length ? null : 'no such queued unit';
@@ -206,15 +243,13 @@ function applyEconomyCommand(world: World, state: GameState, cmd: EconomyCommand
     }
     case 'RecruitUnit': {
       const unit = world.units[cmd.unit]!;
+      const cost = recruitCost(world, state, cmd.factionId, unit.cost);
       return withChanges(
         {
           ...st,
-          recruitQueue: [
-            ...st.recruitQueue,
-            { unit: unit.id, turnsLeft: unit.turns, cost: unit.cost },
-          ],
+          recruitQueue: [...st.recruitQueue, { unit: unit.id, turnsLeft: unit.turns, cost }],
         },
-        -unit.cost,
+        -cost,
       );
     }
     case 'CancelRecruit': {

@@ -4,8 +4,10 @@ import type {
   Culture,
   Faction,
   Names,
+  ReligiousAuthority,
   Retinue,
   Settlement,
+  Treaty,
   Trait,
   Unit,
 } from '../data/schemas.ts';
@@ -14,6 +16,9 @@ import { parseCondition, type Cond } from '../characters/conditions.ts';
 import { DEFAULT_GOVERNOR_RULES, type GovernorRules } from '../characters/posts.ts';
 import { DEFAULT_AGENT_RULES, type AgentRules } from '../agents/agents.ts';
 import { DEFAULT_FOG_RULES, type FogRules } from '../fog.ts';
+import { DEFAULT_DIPLOMACY_RULES, type DiplomacyRules } from '../diplomacy/deals.ts';
+import { DEFAULT_ATTITUDE_RULES, type AttitudeRules } from '../diplomacy/attitude.ts';
+import { DEFAULT_RELIGION_RULES, type ReligionRules } from '../religion/religion.ts';
 
 /** A trait with its trigger conditions parsed once. */
 export interface CompiledTrait extends Trait {
@@ -108,6 +113,11 @@ export interface World {
   governor: GovernorRules;
   agents: AgentRules;
   fog: FogRules;
+  diplomacy: DiplomacyRules;
+  attitude: AttitudeRules;
+  startingTreaties: readonly Treaty[];
+  authorities: readonly ReligiousAuthority[];
+  religion: ReligionRules;
 }
 
 export interface ArmyRules {
@@ -150,6 +160,11 @@ export interface WorldInput {
   governor?: GovernorRules;
   agents?: AgentRules;
   fog?: FogRules;
+  diplomacy?: DiplomacyRules;
+  attitude?: AttitudeRules;
+  startingTreaties?: readonly Treaty[];
+  authorities?: readonly ReligiousAuthority[];
+  religion?: ReligionRules;
 }
 
 /** Defaults matching balance.json, for worlds built without battle or siege rules (economy-only tests). */
@@ -317,6 +332,11 @@ export function buildWorld(input: WorldInput): World {
     governor: input.governor ?? DEFAULT_GOVERNOR_RULES,
     agents: input.agents ?? DEFAULT_AGENT_RULES,
     fog: input.fog ?? DEFAULT_FOG_RULES,
+    diplomacy: input.diplomacy ?? DEFAULT_DIPLOMACY_RULES,
+    attitude: input.attitude ?? DEFAULT_ATTITUDE_RULES,
+    startingTreaties: input.startingTreaties ?? [],
+    authorities: input.authorities ?? [],
+    religion: input.religion ?? DEFAULT_RELIGION_RULES,
     traits: byId(
       (input.traits ?? []).map((t) => ({
         ...t,

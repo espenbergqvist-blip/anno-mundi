@@ -307,6 +307,24 @@ export function crossReferenceProblems(data: GameData): string[] {
   }
   for (const key of [...data.traits, ...data.retinue].map((x) => x.description.slice(7)))
     if (!locale[key]) problems.push(`locales/en.json: missing "${key}"`);
+  // Treaties of 1000 and religious authorities (Phase 5).
+  const pairs = new Set<string>();
+  for (const t of data.treaties) {
+    const where = `treaty ${t.a}–${t.b}`;
+    for (const f of [t.a, t.b])
+      if (!factionIds.has(f)) problems.push(`${where}: unknown faction "${f}"`);
+    if (t.a === t.b) problems.push(`${where}: a treaty needs two factions`);
+    const key = t.a < t.b ? `${t.a}|${t.b}` : `${t.b}|${t.a}`;
+    if (pairs.has(key)) problems.push(`${where}: listed twice`);
+    pairs.add(key);
+  }
+  for (const a of data.authorities) {
+    if (!religionIds.has(a.religion))
+      problems.push(`authority ${a.id}: unknown religion "${a.religion}"`);
+    if (!byId.has(a.seat)) problems.push(`authority ${a.id}: seat "${a.seat}" is not a settlement`);
+    if (a.holder && !factionIds.has(a.holder))
+      problems.push(`authority ${a.id}: unknown holder "${a.holder}"`);
+  }
   const nameCultures = new Set(data.names.map((n) => n.culture));
   for (const sc of data.scenarios) {
     const owners = new Set(

@@ -7,6 +7,8 @@ import { sortedIds } from './util/sortedIds.ts';
 import type { World } from './economy/world.ts';
 import { newGame } from './newGame.ts';
 import { deriveRng, type RngState } from './rng.ts';
+import { DealItemSchema } from './diplomacy/deals.ts';
+import { emptyRelation } from './diplomacy/relations.ts';
 import { SAVE_VERSION, type GameState } from './state.ts';
 
 const U32 = z.number().int().min(0).max(0xffffffff);
@@ -25,6 +27,7 @@ export const GameStateSchema = z
         nextArmyId: z.number().int().min(1),
         nextCharacterId: z.number().int().min(1),
         nextAgentId: z.number().int().min(1),
+        nextDealId: z.number().int().min(1),
       })
       .strict(),
     rules: z.object({ winterSeverityBp: z.array(z.number().int().min(0)).length(4) }).strict(),
@@ -41,6 +44,7 @@ export const GameStateSchema = z
           bankrupt: z.boolean(),
           lastIncome: z.number().int(),
           lastExpenses: z.number().int(),
+          standing: z.number().int().min(-100).max(100).optional(),
         })
         .strict(),
     ),
@@ -186,6 +190,60 @@ export const GameStateSchema = z
       z.object({ ruler: z.string().nullable(), heir: z.string().nullable() }).strict(),
     ),
     intel: z.record(z.string(), z.record(z.string(), z.string())),
+    relations: z.record(
+      z.string(),
+      z
+        .object({
+          stance: z.enum(['neutral', 'ceasefire', 'peace', 'alliance', 'overlordship']),
+          sinceTurn: z.number().int(),
+          ceasefireUntil: z.number().int().nullable(),
+          overlord: z.string().nullable(),
+          tradeRights: z.boolean(),
+          access: z.array(z.string()),
+          mapInfo: z.boolean(),
+          payments: z.array(
+            z
+              .object({
+                from: z.string(),
+                to: z.string(),
+                amount: z.number().int().min(0),
+                untilYear: z.number().int().nullable(),
+              })
+              .strict(),
+          ),
+          marriages: z.number().int().min(0),
+          grievance: z.record(z.string(), z.number().int().min(0).max(100)),
+          lastWarTurn: z.number().int().nullable(),
+        })
+        .strict(),
+    ),
+    reputation: z.record(z.string(), z.number().int().min(-100).max(100)),
+    offers: z.array(
+      z
+        .object({
+          id: z.string(),
+          from: z.string(),
+          to: z.string(),
+          items: z.array(DealItemSchema),
+          expiresTurn: z.number().int(),
+        })
+        .strict(),
+    ),
+    sanctionedWars: z.array(
+      z
+        .object({
+          id: z.string(),
+          by: z.string(),
+          religion: z.string(),
+          target: z.string(),
+          targetOwner: z.string(),
+          declaredTurn: z.number().int(),
+          endsTurn: z.number().int(),
+          joiners: z.array(z.string()),
+          left: z.array(z.string()),
+        })
+        .strict(),
+    ),
     agents: z.record(
       z.string(),
       z
@@ -378,6 +436,41 @@ export const MIGRATIONS: Readonly<
       courts: people.courts,
     };
     return { ...save, saveVersion: 5, state: migrated, stateHash: hashState(migrated) };
+  },
+  /**
+   * v5 → v6: diplomacy and religion arrive. Every pair not at war trades
+   * freely (as before); no treaties, a neutral reputation, no offers and no
+   * Sanctioned Wars; standing 0 for realms whose faith has an authority.
+   */
+  5: (save, ctx) => {
+    const state = save['state'] as Json;
+    const meta = state['meta'] as Json;
+    const wars = (state['wars'] as string[] | undefined) ?? [];
+    const factions = state['factions'] as Record<string, Json>;
+    const ids = sortedIds(factions);
+    const relations: Record<string, Json> = {};
+    for (let i = 0; i < ids.length; i++)
+      for (let j = i + 1; j < ids.length; j++) {
+        const key = `${ids[i]}|${ids[j]}`;
+        if (wars.includes(key)) continue;
+        relations[key] = { ...emptyRelation(meta['turn'] as number), tradeRights: true };
+      }
+    const withStanding: Record<string, Json> = {};
+    for (const f of ids) {
+      const religion = ctx?.world.factions[f]?.religion;
+      const hasAuthority = !!ctx?.world.authorities.some((a) => a.religion === religion);
+      withStanding[f] = hasAuthority ? { ...factions[f], standing: 0 } : { ...factions[f] };
+    }
+    const migrated: Json = {
+      ...state,
+      meta: { ...meta, saveVersion: 6, nextDealId: 1 },
+      factions: withStanding,
+      relations,
+      reputation: {},
+      offers: [],
+      sanctionedWars: [],
+    };
+    return { ...save, saveVersion: 6, state: migrated, stateHash: hashState(migrated) };
   },
 };
 

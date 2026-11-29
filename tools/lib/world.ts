@@ -10,6 +10,9 @@ import {
   characterRulesFrom,
   agentRulesFrom,
   fogRulesFrom,
+  diplomacyRulesFrom,
+  attitudeRulesFrom,
+  religionRulesFrom,
   governorRulesFrom,
   battleRulesFrom,
   siegeRulesFrom,
@@ -85,6 +88,11 @@ export function loadWorld(scenarioId = 'regional_slice'): { world: World; data: 
     governor: governorRulesFrom(data.balance),
     agents: agentRulesFrom(data.balance, data.agents),
     fog: fogRulesFrom(data.balance),
+    diplomacy: diplomacyRulesFrom(data.balance),
+    attitude: attitudeRulesFrom(data.balance['diplomacy.attitudeModifiers']!.value as number[]),
+    religion: religionRulesFrom(data.balance),
+    startingTreaties: data.treaties,
+    authorities: data.authorities,
     retinue: data.retinue,
   });
   return { world, data };

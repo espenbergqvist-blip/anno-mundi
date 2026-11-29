@@ -3,6 +3,9 @@ import type { WinterSeverity } from './climate.ts';
 import type { FactionState, SettlementState } from './economy/state.ts';
 import type { CharacterState, Court } from './characters/state.ts';
 import type { AgentState } from './agents/agents.ts';
+import type { DealOffer } from './diplomacy/deals.ts';
+import type { Relation } from './diplomacy/relations.ts';
+import type { SanctionedWar } from './religion/state.ts';
 import type { ArmyState } from './military/state.ts';
 import type { WarRecord } from './military/war.ts';
 import type { RngState } from './rng.ts';
@@ -12,7 +15,7 @@ export type { ArmyState, ArmyUnit } from './military/state.ts';
 export type { Attributes, CharacterState, Court } from './characters/state.ts';
 
 /** Bump when the GameState shape changes; add a migration in save.ts. */
-export const SAVE_VERSION = 5;
+export const SAVE_VERSION = 6;
 
 export interface PlayerSlot {
   id: string;
@@ -36,6 +39,8 @@ export interface GameState {
     nextCharacterId: number;
     /** Next number for agent ids (agent_1, …). */
     nextAgentId: number;
+    /** Next number for offer and sanctioned-war ids. */
+    nextDealId: number;
   };
   /** Rule numbers copied from balance.json at game start, so a save replays with its own rules. */
   rules: {
@@ -61,4 +66,11 @@ export interface GameState {
   agents: Record<string, AgentState>;
   /** Per human player's faction: the last owner seen of each settlement (fog of war memory). */
   intel: Record<string, Record<string, string>>;
+  /** Treaties and stances per pair "a|b" (war itself stays in `wars`). */
+  relations: Record<string, Relation>;
+  /** Reputation per faction, −100 … +100 (brief §5.10). */
+  reputation: Record<string, number>;
+  /** Deals waiting for a human player's answer. */
+  offers: DealOffer[];
+  sanctionedWars: SanctionedWar[];
 }

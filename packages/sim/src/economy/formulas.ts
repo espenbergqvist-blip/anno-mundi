@@ -73,6 +73,8 @@ export function tradeLinks(
   world: World,
   settlements: Readonly<Record<string, SettlementState>>,
   id: string,
+  /** Phase 5: may these two owners trade? (trade rights; default: everyone trades). */
+  canTrade?: (a: string, b: string) => boolean,
 ): TradeLinkValue[] {
   const r = world.rules;
   const st = settlements[id];
@@ -84,6 +86,7 @@ export function tradeLinks(
   for (const link of world.tradeLinks[id] ?? []) {
     const other = settlements[link.to];
     if (!other) continue;
+    if (canTrade && !canTrade(st.owner, other.owner)) continue;
     const partnerResources = (world.settlements[link.to]?.resources ?? []).reduce(
       (sum, res) => sum + (world.resources[res]?.baseValue ?? 0),
       0,
@@ -125,6 +128,7 @@ export function settlementIncomeYear(
   world: World,
   settlements: Readonly<Record<string, SettlementState>>,
   id: string,
+  canTrade?: (a: string, b: string) => boolean,
 ): IncomeBreakdown {
   const zero = { tax: 0, trade: 0, farming: 0, mining: 0, corruption: 0, net: 0 };
   const st = settlements[id];
@@ -132,7 +136,7 @@ export function settlementIncomeYear(
   const r = world.rules;
   const isCastle = st.type === 'castle';
   const tax = taxYear(r, st.population, st.taxRate, effect(world, st, 'taxBp'), isCastle);
-  const linkSum = tradeLinks(world, settlements, id).reduce((sum, l) => sum + l.value, 0);
+  const linkSum = tradeLinks(world, settlements, id, canTrade).reduce((sum, l) => sum + l.value, 0);
   let trade = Math.trunc((linkSum * (10000 + effect(world, st, 'tradeBp'))) / 10000);
   if (isCastle) trade = Math.trunc((trade * r.castleTradePct) / 100);
   const farming = farmYear(r, st.population, effect(world, st, 'farmBp'));
@@ -205,6 +209,8 @@ export interface OrderBreakdown {
   conquest: number;
   /** The governor's traits (Phase 4). */
   governor: number;
+  /** Standing with the faith's authority (Phase 5). */
+  standing: number;
   /** Clamped to 0–20000 basis points (0–200%). */
   total: number;
 }
@@ -225,7 +231,12 @@ export function orderBreakdown(
   const buildings = effect(world, st, 'orderBp');
   const rulerReligion = owner?.religion ?? majorityReligion(st.religion);
   const share = st.religion[rulerReligion] ?? 0;
-  const faith = Math.trunc((r.faithMaxBp * (2 * share - 10000)) / 10000);
+  let faith = Math.trunc((r.faithMaxBp * (2 * share - 10000)) / 10000);
+  // Protected-minority customs (e.g. dhimmi status) halve the cost of other faiths (brief §5.11).
+  if (faith < 0 && owner && world.cultures[owner.culture]?.protectedMinorities)
+    faith = Math.trunc(faith / 2);
+  // Standing with the faith's authority (brief §5.11): good standing gives order.
+  const standing = owner ? (factions[owner.id]?.standing ?? 0) * world.religion.standingOrderBp : 0;
   const squalor = squalorBp(r, st.population, effect(world, st, 'healthBp')) * r.squalorFactor;
   let distance = 0;
   let tax = 0;
@@ -251,6 +262,7 @@ export function orderBreakdown(
     buildings +
     faith +
     governor +
+    standing +
     tax -
     squalor -
     distance -
@@ -269,6 +281,7 @@ export function orderBreakdown(
     bankruptcy,
     conquest,
     governor,
+    standing,
     total: Math.max(0, Math.min(20000, raw)),
   };
 }

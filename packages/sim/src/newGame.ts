@@ -3,6 +3,8 @@ import { rollWinterSeverity, validateSeverityWeights } from './climate.ts';
 import { initialCharacters } from './characters/life.ts';
 import { raiseGuard } from './characters/posts.ts';
 import { movementOf } from './military/armyCommands.ts';
+import { startWar } from './military/war.ts';
+import { pairKey, withRelation } from './diplomacy/relations.ts';
 import { orderBreakdown } from './economy/formulas.ts';
 import type { FactionState, GarrisonUnit, SettlementState } from './economy/state.ts';
 import type { World } from './economy/world.ts';
@@ -121,6 +123,7 @@ export function newGame(world: World, config: NewGameConfig): GameState {
       nextArmyId: 1,
       nextCharacterId: people.nextCharacterId,
       nextAgentId: 1,
+      nextDealId: 1,
     },
     rules: { winterSeverityBp: [...config.winterSeverityBp] },
     rng,
@@ -135,8 +138,47 @@ export function newGame(world: World, config: NewGameConfig): GameState {
     courts: people.courts,
     agents: {},
     intel: {},
+    relations: {},
+    reputation: {},
+    offers: [],
+    sanctionedWars: [],
   };
-  return placeRoyals(world, start, config.startYear);
+  return placeRoyals(world, startingDiplomacy(world, start), config.startYear);
+}
+
+/**
+ * Treaties and wars of 1000 from data (brief §5.10); every other pair of
+ * realms trades freely, as before treaties existed (trade rights).
+ */
+export function startingDiplomacy(world: World, s0: GameState): GameState {
+  let s = s0;
+  const present = (f: string) => !!s.factions[f];
+  for (const t of world.startingTreaties) {
+    if (!present(t.a) || !present(t.b)) continue;
+    if (t.stance === 'war') {
+      s = startWar(s, t.a, t.b);
+      continue;
+    }
+    s = withRelation(s, t.a, t.b, (r) => ({
+      ...r,
+      stance: t.stance as Exclude<typeof t.stance, 'war'>,
+      overlord: t.overlord ?? null,
+      tradeRights: t.tradeRights ?? true,
+      marriages: t.marriages ?? 0,
+    }));
+  }
+  const ids = sortedIds(s.factions);
+  for (let i = 0; i < ids.length; i++)
+    for (let j = i + 1; j < ids.length; j++) {
+      const key = pairKey(ids[i]!, ids[j]!);
+      if (s.wars.includes(key)) continue;
+      s = withRelation(s, ids[i]!, ids[j]!, (r) => ({ ...r, tradeRights: true }));
+    }
+  const factions = { ...s.factions };
+  for (const f of ids)
+    if (world.authorities.some((a) => a.religion === world.factions[f]?.religion))
+      factions[f] = { ...factions[f]!, standing: 0 };
+  return { ...s, factions };
 }
 
 /**

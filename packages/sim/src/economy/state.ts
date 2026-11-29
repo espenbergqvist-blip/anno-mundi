@@ -72,4 +72,6 @@ export interface FactionState {
   /** Last resolution's figures, for the UI and the turn summary. */
   lastIncome: number;
   lastExpenses: number;
+  /** Standing with the religious authority of the faction's faith, −100 … +100 (brief §5.11, Phase 5). */
+  standing?: number;
 }

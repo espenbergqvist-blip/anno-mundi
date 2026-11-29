@@ -13,6 +13,7 @@ import {
   stepCost,
 } from './movement.ts';
 import type { ArmyState, ArmyUnit } from './state.ts';
+import { mayEnter } from '../diplomacy/relations.ts';
 
 const Id = z.string().min(1);
 
@@ -183,6 +184,20 @@ export interface MoveOutcome {
 }
 
 /** Walks an army along a path as far as movement, zones of control, rivers and other armies allow. */
+/** Owner of the region a tile belongs to (null for unclaimed land or water). */
+export function landOwner(world: World, state: GameState, tile: number): string | null {
+  const map = world.map!;
+  const idx = map.region[tile] ?? 0;
+  const sid = idx ? map.regionSettlement[idx] : null;
+  return sid ? (state.settlements[sid]?.owner ?? null) : null;
+}
+
+/** May `faction` march onto this tile? Own, hostile, unclaimed or allowed land only. */
+export function landOpen(world: World, state: GameState, faction: string, tile: number): boolean {
+  const owner = landOwner(world, state, tile);
+  return owner === null || mayEnter(state, faction, owner);
+}
+
 export function moveArmy(
   world: World,
   state: GameState,
@@ -234,6 +249,11 @@ export function moveArmy(
     }
     const cost = stepCost(world, snow, c, r, dc, dr);
     if (cost === IMPASSABLE) {
+      stop = 'blocked';
+      break;
+    }
+    // A neutral realm's land is closed without military access (brief §5.10).
+    if (!landOpen(world, state, army.owner, next)) {
       stop = 'blocked';
       break;
     }

@@ -9,6 +9,7 @@ import type { World } from '../economy/world.ts';
 import { effect } from '../economy/formulas.ts';
 import type { GameState, SettlementState } from '../state.ts';
 import { leadershipOf } from '../characters/posts.ts';
+import { activeSanctionedWarAgainst } from '../religion/religion.ts';
 import { sortedIds } from '../util/sortedIds.ts';
 import {
   resolveBattle,
@@ -167,11 +168,22 @@ function sideOf(
       .filter((u) => world.units[u.unit])
       .map((u) => ({ unit: world.units[u.unit]!, men: u.men, exp: u.exp })),
     command: lead.command,
-    moraleBonus: lead.morale,
+    moraleBonus: lead.morale + holyMorale(world, state, owner, regionOwnerAt(world, state, tile)),
     leaderPct: lead.leaderPct ?? 0,
     stance,
     homeSoil: regionOwnerAt(world, state, tile) === owner,
   };
+}
+
+/** Joiners of a Sanctioned War fight its target's owner with extra morale (brief §5.11). */
+function holyMorale(
+  world: World,
+  state: GameState,
+  owner: string,
+  against: string | undefined,
+): number {
+  if (!against || against === owner) return 0;
+  return activeSanctionedWarAgainst(state, owner, against) ? world.religion.joinMorale : 0;
 }
 
 /** A garrison fighting on its own is led by the settlement's governor, if it has one. */

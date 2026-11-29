@@ -5,6 +5,7 @@
  */
 import type { World } from '../economy/world.ts';
 import type { GameState } from '../state.ts';
+import { mayEnter } from '../diplomacy/relations.ts';
 import {
   IMPASSABLE,
   currentSnow,
@@ -98,8 +99,23 @@ export function findPath(
     const m = Math.min(dx, dy);
     return diag * m + (dy > dx ? minCost : ew) * Math.abs(dx - dy);
   };
+  // Neutral realms' land is closed without military access (brief §5.10).
+  const openLand = new Map<number, boolean>();
+  const closed_ = (t: number): boolean => {
+    const idx = map.region[t] ?? 0;
+    if (!idx) return false;
+    let ok = openLand.get(idx);
+    if (ok === undefined) {
+      const sid = map.regionSettlement[idx];
+      const owner = sid ? state.settlements[sid]?.owner : undefined;
+      ok = !owner || mayEnter(state, faction, owner);
+      openLand.set(idx, ok);
+    }
+    return !ok;
+  };
   const blocked = (t: number): boolean => {
     if (t === goal) return false;
+    if (closed_(t)) return true;
     if (armyAt.has(t)) return true;
     const sid = settlementAt.get(t);
     if (sid !== undefined && state.settlements[sid]!.owner !== faction) return true;

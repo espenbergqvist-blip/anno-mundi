@@ -9,6 +9,7 @@ import type { Balance } from './data/schemas.ts';
 import type { World } from './economy/world.ts';
 import type { GameState } from './state.ts';
 import { sortedIds } from './util/sortedIds.ts';
+import { sharesMap } from './diplomacy/relations.ts';
 
 export interface FogRules {
   /** Sight radius in tiles: [settlement, army, agent, spy]. */
@@ -41,21 +42,23 @@ export function visibleTiles(world: World, state: GameState, faction: string): U
       }
     }
   };
+  // Shared map information (and alliances) let a faction see what its partners see (brief §5.10).
+  const sees = (owner: string) => owner === faction || sharesMap(state, faction, owner);
   for (const id of sortedIds(state.settlements)) {
     const st = state.settlements[id]!;
     const tile = world.settlementTile[id];
     if (tile === undefined) continue;
-    if (st.owner === faction) stamp(tile, town);
+    if (sees(st.owner)) stamp(tile, town);
     else if (st.infiltrated?.by === faction && st.infiltrated.untilTurn >= state.meta.turn)
       stamp(tile, 3);
   }
   for (const id of sortedIds(state.armies)) {
     const a = state.armies[id]!;
-    if (a.owner === faction) stamp(a.tile, army);
+    if (sees(a.owner)) stamp(a.tile, army);
   }
   for (const id of sortedIds(state.agents)) {
     const a = state.agents[id]!;
-    if (a.owner === faction) stamp(a.tile, a.kind === 'spy' ? spyR : agentR);
+    if (sees(a.owner)) stamp(a.tile, a.kind === 'spy' ? spyR : agentR);
   }
   return vis;
 }

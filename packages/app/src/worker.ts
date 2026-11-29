@@ -25,6 +25,7 @@ import {
   warKey,
   yearsAtWar,
   agentUpkeepYear,
+  tradeAllowed,
   checkRecruit,
   dateOfTurn,
   knownOwners,
@@ -128,7 +129,11 @@ function view(): WorkerGameView {
     if (st.owner === 'independent') continue;
     income[st.owner] =
       (income[st.owner] ?? 0) +
-      perTurn(settlementIncomeYear(world, s.settlements, id).net, s.meta.pacing, s.meta.turn);
+      perTurn(
+        settlementIncomeYear(world, s.settlements, id, (a, b) => tradeAllowed(s, a, b)).net,
+        s.meta.pacing,
+        s.meta.turn,
+      );
     expenses[st.owner] =
       (expenses[st.owner] ?? 0) +
       perTurn(garrisonUpkeepYear(world, st), s.meta.pacing, s.meta.turn);
@@ -188,7 +193,7 @@ function settlementDetail(id: string) {
     string,
     number
   >;
-  const inc = settlementIncomeYear(world, s.settlements, id);
+  const inc = settlementIncomeYear(world, s.settlements, id, (a, b) => tradeAllowed(s, a, b));
   const upkeep = garrisonUpkeepYear(world, st);
   const pt = (y: number) => perTurn(y, pacing, turn);
   const owner = factionById.get(st.owner);

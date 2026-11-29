@@ -1,0 +1,215 @@
+/**
+ * Treaty upkeep (brief §5.10): what happens each turn and each year, and what
+ * a declaration of war sets off (broken treaties, allies called, vassals and
+ * overlords drawn in).
+ */
+import { dateOfTurn } from '../calendar.ts';
+import type { World } from '../economy/world.ts';
+import { startWar } from '../military/war.ts';
+import type { GameState } from '../state.ts';
+import { sortedIds } from '../util/sortedIds.ts';
+import { changeStanding } from '../religion/religion.ts';
+import { isHuman } from './deals.ts';
+import {
+  addGrievance,
+  alliesOf,
+  changeReputation,
+  emptyRelation,
+  overlordOf,
+  pairKey,
+  relationOf,
+  vassalsOf,
+  withRelation,
+} from './relations.ts';
+
+export type DiplomacyEvent =
+  | { type: 'TreatyBroken'; by: string; with: string; treaty: string }
+  | { type: 'AllyJoined'; ally: string; with: string; against: string }
+  | { type: 'AllyCalled'; ally: string; with: string; against: string }
+  | { type: 'PaymentMade'; from: string; to: string; amount: number; tribute: boolean }
+  | { type: 'PaymentFailed'; from: string; to: string }
+  | { type: 'CeasefireEnded'; a: string; b: string }
+  | { type: 'DealAccepted'; from: string; to: string; items: number }
+  | { type: 'DealRefused'; from: string; to: string }
+  | { type: 'OfferReceived'; offerId: string; from: string; to: string };
+
+const yearOf = (s: GameState) => dateOfTurn(s.meta.turn, s.meta.pacing, s.meta.startYear).year;
+
+/**
+ * Called when `by` declares war on `target` (before the war starts): treaties
+ * between them are broken (reputation, grievance), and afterwards the target's
+ * allies, overlord and vassals are drawn in.
+ */
+export function onWarDeclared(
+  world: World,
+  s0: GameState,
+  by: string,
+  target: string,
+): { state: GameState; events: DiplomacyEvent[] } {
+  let s = s0;
+  const events: DiplomacyEvent[] = [];
+  const r = relationOf(s, by, target);
+  const [neutral = 15, peace = 25, cease = 35, ally = 40] = world.diplomacy.breakTreatyRep;
+  const broken =
+    r.stance === 'alliance' || r.stance === 'overlordship'
+      ? ally
+      : r.stance === 'ceasefire'
+        ? cease
+        : r.stance === 'peace'
+          ? peace
+          : r.tradeRights || r.access.length || r.payments.length
+            ? neutral
+            : 0;
+  if (broken) {
+    s = changeReputation(s, by, -broken);
+    events.push({
+      type: 'TreatyBroken',
+      by,
+      with: target,
+      treaty: r.stance === 'neutral' ? 'trade' : r.stance,
+    });
+  }
+  s = withRelation(s, by, target, (x) => ({
+    ...emptyRelation(s.meta.turn),
+    marriages: x.marriages,
+    grievance: x.grievance,
+    lastWarTurn: x.lastWarTurn,
+  }));
+  s = addGrievance(s, target, by, 30);
+  // Attacking a realm of the same faith costs standing with the faith's authority.
+  if (world.factions[by]?.religion === world.factions[target]?.religion)
+    s = changeStanding(s, by, -world.religion.standingAttackFaith);
+  s = startWar(s, by, target);
+  // Defenders' friends: the overlord protects its vassal; vassals follow their overlord; allies are called.
+  const helpers: { f: string; forced: boolean }[] = [];
+  const lord = overlordOf(s, target);
+  if (lord && lord !== by) helpers.push({ f: lord, forced: true });
+  for (const v of vassalsOf(s, target)) if (v !== by) helpers.push({ f: v, forced: true });
+  for (const a of alliesOf(s, target)) if (a !== by) helpers.push({ f: a, forced: false });
+  for (const { f, forced } of helpers) {
+    if (s.wars.includes(pairKey(f, by)) || !s.factions[f]) continue;
+    const wars = s.wars.filter((w) => w.split('|').includes(f)).length;
+    if (!forced && isHuman(s, f)) {
+      events.push({ type: 'AllyCalled', ally: f, with: target, against: by });
+      continue;
+    }
+    // Allies honour the call unless it would mean a third war (brief §5.15).
+    if (!forced && wars >= 2) continue;
+    // Joining to defend breaks the joiner's own treaties with the aggressor.
+    s = withRelation(s, f, by, (x) => ({
+      ...emptyRelation(s.meta.turn),
+      marriages: x.marriages,
+      grievance: x.grievance,
+    }));
+    s = startWar(s, f, by);
+    events.push({ type: 'AllyJoined', ally: f, with: target, against: by });
+  }
+  return { state: s, events };
+}
+
+/** Each turn: ceasefires lapse; offers to players expire. */
+export function turnlyDiplomacy(s0: GameState): { state: GameState; events: DiplomacyEvent[] } {
+  let s = s0;
+  const events: DiplomacyEvent[] = [];
+  for (const key of sortedIds(s.relations)) {
+    const r = s.relations[key]!;
+    if (r.stance === 'ceasefire' && r.ceasefireUntil !== null && r.ceasefireUntil <= s.meta.turn) {
+      const [a, b] = key.split('|') as [string, string];
+      s = withRelation(s, a, b, (x) => ({
+        ...x,
+        stance: 'neutral',
+        ceasefireUntil: null,
+        sinceTurn: s.meta.turn,
+      }));
+      events.push({ type: 'CeasefireEnded', a, b });
+    }
+  }
+  const offers = s.offers.filter(
+    (o) => o.expiresTurn >= s.meta.turn && s.factions[o.from] && s.factions[o.to],
+  );
+  if (offers.length !== s.offers.length) s = { ...s, offers };
+  return { state: s, events };
+}
+
+/** Each year: annual payments and vassal tribute, reputation drift, fading grievances. */
+export function yearlyDiplomacy(
+  world: World,
+  s0: GameState,
+): { state: GameState; events: DiplomacyEvent[] } {
+  let s = s0;
+  const events: DiplomacyEvent[] = [];
+  const year = yearOf(s);
+  const pay = (from: string, to: string, amount: number) => {
+    const ff = s.factions[from];
+    const tf = s.factions[to];
+    if (!ff || !tf) return false;
+    s = {
+      ...s,
+      factions: {
+        ...s.factions,
+        [from]: { ...ff, treasury: ff.treasury - amount },
+        [to]: { ...s.factions[to]!, treasury: s.factions[to]!.treasury + amount },
+      },
+    };
+    return true;
+  };
+  const kept: Record<string, number> = {};
+  for (const key of sortedIds(s.relations)) {
+    const r = s.relations[key]!;
+    const [a, b] = key.split('|') as [string, string];
+    if (s.wars.includes(key)) continue;
+    // Annual payments (treaty items: no vassal link).
+    const still: typeof r.payments = [];
+    for (const p of r.payments) {
+      if (p.untilYear !== null && p.untilYear < year) continue;
+      const can = (s.factions[p.from]?.treasury ?? 0) >= p.amount;
+      if (can && pay(p.from, p.to, p.amount)) {
+        events.push({
+          type: 'PaymentMade',
+          from: p.from,
+          to: p.to,
+          amount: p.amount,
+          tribute: false,
+        });
+        still.push(p);
+      } else {
+        events.push({ type: 'PaymentFailed', from: p.from, to: p.to });
+        s = changeReputation(s, p.from, -(world.diplomacy.breakTreatyRep[0] ?? 15));
+      }
+    }
+    if (still.length !== r.payments.length)
+      s = withRelation(s, a, b, (x) => ({ ...x, payments: still }));
+    // Vassal tribute.
+    if (r.stance === 'overlordship' && r.overlord) {
+      const vassal = r.overlord === a ? b : a;
+      const yearly = Math.max(0, (s.factions[vassal]?.lastIncome ?? 0) * s.meta.pacing);
+      const tribute = Math.trunc((yearly * world.diplomacy.vassalTributePct) / 100);
+      if (tribute > 0 && pay(vassal, r.overlord, tribute))
+        events.push({
+          type: 'PaymentMade',
+          from: vassal,
+          to: r.overlord,
+          amount: tribute,
+          tribute: true,
+        });
+    }
+    if (r.stance !== 'neutral') {
+      kept[a] = (kept[a] ?? 0) + 1;
+      kept[b] = (kept[b] ?? 0) + 1;
+    }
+    // Grievances fade.
+    const g: Record<string, number> = {};
+    for (const f of sortedIds(r.grievance)) {
+      const v = Math.max(0, r.grievance[f]! - world.diplomacy.grievanceDecay);
+      if (v > 0) g[f] = v;
+    }
+    s = withRelation(s, a, b, (x) => ({ ...x, grievance: g }));
+  }
+  // Kept treaties slowly earn trust; a bad name slowly fades.
+  for (const f of sortedIds(s.factions)) {
+    const now = s.reputation[f] ?? 0;
+    const gain = Math.min(3, kept[f] ?? 0) + (now < 0 ? 1 : 0);
+    if (gain) s = changeReputation(s, f, gain);
+  }
+  return { state: s, events };
+}

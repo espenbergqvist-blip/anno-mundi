@@ -17,6 +17,7 @@ import {
   previewBattle,
   sameLandMass,
   sortedIds,
+  stanceOf,
   wallPctOf,
   yearsAtWar,
   type BattleSideInput,
@@ -110,6 +111,14 @@ function winChance(
   return previewBattle(world.battle, a, d, field, s.rng, salt, settings.aiResolves).attackerWinBp;
 }
 
+/** Treaties the AI keeps: never allies, overlord, vassals or a ceasefire; peace only for the aggressive. */
+function willingToAttack(s: GameState, f: string, other: string, personality: string): boolean {
+  const st = stanceOf(s, f, other);
+  if (st === 'alliance' || st === 'overlordship' || st === 'ceasefire') return false;
+  if (st === 'peace') return personality === 'expansionist' || personality === 'opportunist';
+  return true;
+}
+
 export function decideMilitary(
   world: World,
   state: GameState,
@@ -163,7 +172,8 @@ export function decideMilitary(
             o &&
             o !== faction &&
             o !== 'independent' &&
-            !s.wars.includes(o < faction ? `${o}|${faction}` : `${faction}|${o}`)
+            !s.wars.includes(o < faction ? `${o}|${faction}` : `${faction}|${o}`) &&
+            willingToAttack(s, faction, o, fdata.personality)
           )
             neighbours.add(o);
         }
