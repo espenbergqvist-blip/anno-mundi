@@ -21,6 +21,8 @@ export function checkBuild(
   settlementId: string,
   chainId: string,
   pacing: number,
+  /** Every settlement, for once-per-realm landmarks. */
+  allSettlements?: Readonly<Record<string, SettlementState>>,
 ): BuildCheck {
   const chain = world.buildings[chainId];
   const queued = st.buildQueue.filter((q) => q.chain === chainId).length;
@@ -48,6 +50,18 @@ export function checkBuild(
     return fail('that faith is not present');
   if (chain.requiresCulture && chain.requiresCulture !== culture?.id)
     return fail('belongs to another culture');
+  if (chain.requiresFaction) {
+    if (chain.requiresFaction !== st.owner) return fail('a landmark of another realm');
+    // A landmark is built once in the realm (counting one already queued).
+    const elsewhere = sortedIds(allSettlements ?? {}).some(
+      (id) =>
+        id !== settlementId &&
+        allSettlements![id]!.owner === st.owner &&
+        ((allSettlements![id]!.buildings[chainId] ?? 0) > 0 ||
+          allSettlements![id]!.buildQueue.some((q) => q.chain === chainId)),
+    );
+    if (elsewhere) return fail('already built elsewhere in the realm');
+  }
   if (chainId === 'stables' && culture && !culture.hasHorses && !culture.hasCamels)
     return fail('no horses or camels');
   if (chainId === 'elephant_stables' && culture && !culture.hasElephants)
@@ -76,20 +90,36 @@ export function buildOptions(
   st: SettlementState,
   settlementId: string,
   pacing: number,
+  allSettlements?: Readonly<Record<string, SettlementState>>,
 ): BuildCheck[] {
   // Owner request (Phase 6b): a city away from water never lists harbour buildings.
   const port = world.settlements[settlementId]?.isPort ?? false;
+  const culture = world.factions[st.owner]?.culture;
   return sortedIds(world.buildings)
     .filter((c) => port || !world.buildings[c]!.coastal)
-    .map((c) => checkBuild(world, st, settlementId, c, pacing));
+    // Other cultures' unique buildings and other realms' landmarks are not listed (Phase 6b).
+    .filter((c) => {
+      const b = world.buildings[c]!;
+      if (b.requiresFaction && b.requiresFaction !== st.owner) return false;
+      return !b.requiresCulture || b.requiresCulture === culture;
+    })
+    .map((c) => checkBuild(world, st, settlementId, c, pacing, allSettlements));
 }
 
 export type RecruitCheck = { ok: true; unit: Unit } | { ok: false; reason: string };
 
 /** Whether the owner can recruit a unit here: owner's culture roster and the settlement's buildings. */
-export function checkRecruit(world: World, st: SettlementState, unitId: string): RecruitCheck {
+export function checkRecruit(
+  world: World,
+  st: SettlementState,
+  unitId: string,
+  /** Current year: later-era units need it to have arrived (`fromYear`). */
+  year?: number,
+): RecruitCheck {
   const unit = world.units[unitId];
   if (!unit) return { ok: false, reason: 'unknown unit' };
+  if (unit.fromYear !== undefined && year !== undefined && year < unit.fromYear)
+    return { ok: false, reason: `available from ${unit.fromYear}` };
   const owner = world.factions[st.owner];
   if (!owner) return { ok: false, reason: 'independent settlements do not recruit' };
   if (unit.culture !== owner.culture) return { ok: false, reason: "not in this faction's roster" };

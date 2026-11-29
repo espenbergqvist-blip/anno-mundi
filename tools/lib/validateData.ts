@@ -377,6 +377,19 @@ export function crossReferenceProblems(data: GameData): string[] {
     const n = data.traits.filter((t) => t.factions?.includes(f.id)).length;
     if (n < 3) problems.push(`faction ${f.id}: ${n} realm trait(s); equal depth needs at least 3`);
   }
+  // Rosters and buildings (Phase 6b): 10+ recruitable units and a unique building per culture;
+  // a landmark per playable realm; landmark owners exist.
+  for (const b of data.buildings)
+    if (b.requiresFaction && !factionIds.has(b.requiresFaction))
+      problems.push(`building ${b.id}: unknown faction "${b.requiresFaction}"`);
+  for (const c of data.cultures) {
+    const n = data.units.filter((u) => u.culture === c.id && !u.tags.includes('bodyguard')).length;
+    if (n < 10) problems.push(`culture ${c.id}: ${n} recruitable units; needs at least 10`);
+    if (!c.uniqueBuilding) problems.push(`culture ${c.id}: no unique building`);
+  }
+  for (const f of data.factions.filter((x) => x.tier === 'playable'))
+    if (!data.buildings.some((b) => b.requiresFaction === f.id))
+      problems.push(`faction ${f.id}: no realm landmark`);
   // Equal depth (brief §7.1): every playable faction has at least 2 events of its own.
   for (const f of data.factions.filter((x) => x.tier === 'playable')) {
     const n = data.stories.filter((e) => e.faction === f.id).length;

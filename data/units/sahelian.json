@@ -138,6 +138,98 @@
     }
   },
   {
+    "id": "sh_royal_archers",
+    "name": "Royal Archers",
+    "culture": "sahelian",
+    "men": 110,
+    "attack": 7,
+    "defence": 7,
+    "armour": 7,
+    "morale": 12,
+    "missile": 15,
+    "charge": 2,
+    "upkeep": 170,
+    "cost": 700,
+    "turns": 2,
+    "tags": ["infantry", "missile", "elite"],
+    "recruitFrom": ["archery", 3],
+    "description": "Picked archers of the royal household.",
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "Roster completion (Phase 6b). Unit type and role: model knowledge — needs verification. Stats, cost and upkeep are invented for game balance."
+    }
+  },
+  {
+    "id": "sh_noble_lancers",
+    "name": "Noble Lancers",
+    "culture": "sahelian",
+    "men": 70,
+    "attack": 9,
+    "defence": 7,
+    "armour": 6,
+    "morale": 10,
+    "missile": 0,
+    "charge": 10,
+    "upkeep": 200,
+    "cost": 740,
+    "turns": 1,
+    "tags": ["cavalry"],
+    "recruitFrom": ["stables", 2],
+    "description": "Horsemen of noble lineages with lance and shield.",
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "Roster completion (Phase 6b). Unit type and role: model knowledge — needs verification. Stats, cost and upkeep are invented for game balance."
+    }
+  },
+  {
+    "id": "sh_desert_camel_lancers",
+    "name": "Desert Camel Lancers",
+    "culture": "sahelian",
+    "men": 70,
+    "attack": 8,
+    "defence": 6,
+    "armour": 3,
+    "morale": 8,
+    "missile": 4,
+    "charge": 6,
+    "upkeep": 160,
+    "cost": 560,
+    "turns": 1,
+    "tags": ["camel", "cavalry", "light"],
+    "recruitFrom": ["stables", 1],
+    "description": "Saharan camel riders who fight with lance and sword.",
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "Roster completion (Phase 6b). Unit type and role: model knowledge — needs verification. Stats, cost and upkeep are invented for game balance."
+    }
+  },
+  {
+    "id": "sh_household_infantry",
+    "name": "Household Infantry",
+    "culture": "sahelian",
+    "men": 120,
+    "attack": 12,
+    "defence": 11,
+    "armour": 10,
+    "morale": 13,
+    "missile": 0,
+    "charge": 7,
+    "upkeep": 220,
+    "cost": 850,
+    "turns": 2,
+    "tags": ["infantry", "heavy", "elite"],
+    "recruitFrom": ["barracks", 3],
+    "description": "The ruler's armoured foot guard.",
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "Roster completion (Phase 6b). Unit type and role: model knowledge — needs verification. Stats, cost and upkeep are invented for game balance."
+    }
+  },
+  {
     "id": "sh_royal_horse_guard",
     "name": "Royal Horse Guard",
     "culture": "sahelian",

@@ -230,6 +230,78 @@
     }
   },
   {
+    "id": "lw_longbowmen",
+    "name": "Longbowmen",
+    "culture": "latin_west",
+    "men": 110,
+    "attack": 7,
+    "defence": 7,
+    "armour": 7,
+    "morale": 12,
+    "missile": 15,
+    "charge": 2,
+    "upkeep": 170,
+    "cost": 700,
+    "turns": 2,
+    "tags": ["infantry", "missile", "elite"],
+    "recruitFrom": ["archery", 3],
+    "fromYear": 1330,
+    "description": "Archers with the tall self bow, trained from youth, whose massed shooting decides battles from the 14th century.",
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "Roster completion (Phase 6b). Unit type and role: model knowledge — needs verification. Stats, cost and upkeep are invented for game balance."
+    }
+  },
+  {
+    "id": "lw_handgunners",
+    "name": "Handgunners",
+    "culture": "latin_west",
+    "men": 120,
+    "attack": 5,
+    "defence": 4,
+    "armour": 5,
+    "morale": 8,
+    "missile": 13,
+    "charge": 2,
+    "upkeep": 150,
+    "cost": 650,
+    "turns": 2,
+    "tags": ["infantry", "missile"],
+    "recruitFrom": ["archery", 3],
+    "fromYear": 1380,
+    "description": "Infantry with early hand cannon, slow to reload but frightening to men and horses.",
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "Roster completion (Phase 6b). Unit type and role: model knowledge — needs verification. Stats, cost and upkeep are invented for game balance."
+    }
+  },
+  {
+    "id": "lw_plate_men_at_arms",
+    "name": "Men-at-Arms in Plate",
+    "culture": "latin_west",
+    "men": 110,
+    "attack": 14,
+    "defence": 13,
+    "armour": 13,
+    "morale": 14,
+    "missile": 0,
+    "charge": 8,
+    "upkeep": 280,
+    "cost": 1100,
+    "turns": 2,
+    "tags": ["infantry", "heavy", "elite"],
+    "recruitFrom": ["barracks", 4],
+    "fromYear": 1400,
+    "description": "Fighting men in full plate armour, dismounted or mounted as needed.",
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "Roster completion (Phase 6b). Unit type and role: model knowledge — needs verification. Stats, cost and upkeep are invented for game balance."
+    }
+  },
+  {
     "id": "lw_household_knights",
     "name": "Household Knights",
     "culture": "latin_west",

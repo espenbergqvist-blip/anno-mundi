@@ -618,6 +618,8 @@ export const BuildingChainSchema = z
     requiresResource: z.array(IdSchema),
     requiresReligion: IdSchema.nullable(),
     requiresCulture: IdSchema.nullable(),
+    /** A realm landmark (Phase 6b): only this faction may build it, at most once in the realm. */
+    requiresFaction: IdSchema.optional(),
     /** Culture-specific display names for the chain. */
     nameByCulture: z.record(IdSchema, z.string().min(1)),
     provenance: ProvenanceSchema,
@@ -666,6 +668,8 @@ export const UnitSchema = z
     tags: z.array(z.enum(UNIT_TAGS)).min(1),
     /** [buildingChainId, minimum level]. */
     recruitFrom: z.tuple([IdSchema, z.number().int().min(1).max(6)]),
+    /** Later-era units: recruitable from this year (Phase 6b; Phase 7 technology replaces it). */
+    fromYear: z.number().int().optional(),
     description: z.string().min(20),
     provenance: ProvenanceSchema,
   })

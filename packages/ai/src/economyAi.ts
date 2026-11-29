@@ -7,6 +7,7 @@ import {
   type Command,
   type GameState,
   type World,
+  dateOfTurn,
 } from '@anno/sim';
 import type { Budget } from './budget.ts';
 import { BUILD_PRIORITY, ORDER_FIXES } from './priorities.ts';
@@ -95,7 +96,7 @@ export function decideEconomy(
     // Building: one more item per turn while the queue is below its target length.
     if (st.buildQueue.length < settings.buildQueueTarget) {
       const options: BuildCheck[] = [];
-      for (const option of buildOptions(world, st, id, state.meta.pacing)) {
+      for (const option of buildOptions(world, st, id, state.meta.pacing, state.settlements)) {
         if (!budget.spend()) break;
         options.push(option);
       }
@@ -134,7 +135,12 @@ export function decideEconomy(
             (strongest ? !u.tags.includes('siege') : u.tags.includes('infantry')) &&
             u.cost <= militaryMoney &&
             u.upkeep <= margin &&
-            checkRecruit(world, st, u.id).ok,
+            checkRecruit(
+              world,
+              st,
+              u.id,
+              dateOfTurn(state.meta.turn, state.meta.pacing, state.meta.startYear).year,
+            ).ok,
         )
         .sort(
           (a, b) => (strongest ? b.cost - a.cost : a.cost - b.cost) || (a.id < b.id ? -1 : 1),

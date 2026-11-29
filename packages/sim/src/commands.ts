@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import { dateOfTurn } from './calendar.ts';
 import { ChooseEventSchema, validateChooseEvent, type ChooseEvent } from './events/story.ts';
 import { checkBuild, checkRecruit } from './economy/eligibility.ts';
 import type { World } from './economy/world.ts';
@@ -173,14 +174,26 @@ function validateEconomyCommand(
     case 'SetTaxRate':
       return null;
     case 'QueueBuilding': {
-      const check = checkBuild(world, st, cmd.settlementId, cmd.chain, state.meta.pacing);
+      const check = checkBuild(
+        world,
+        st,
+        cmd.settlementId,
+        cmd.chain,
+        state.meta.pacing,
+        state.settlements,
+      );
       if (!check.ok) return check.reason;
       return faction.treasury >= check.cost ? null : 'not enough coin';
     }
     case 'CancelBuilding':
       return cmd.index < st.buildQueue.length ? null : 'no such queued building';
     case 'RecruitUnit': {
-      const check = checkRecruit(world, st, cmd.unit);
+      const check = checkRecruit(
+        world,
+        st,
+        cmd.unit,
+        dateOfTurn(state.meta.turn, state.meta.pacing, state.meta.startYear).year,
+      );
       if (!check.ok) return check.reason;
       return faction.treasury >= recruitCost(world, state, cmd.factionId, check.unit.cost)
         ? null
@@ -219,7 +232,14 @@ function applyEconomyCommand(world: World, state: GameState, cmd: EconomyCommand
     case 'SetTaxRate':
       return withChanges({ ...st, taxRate: cmd.rate }, 0);
     case 'QueueBuilding': {
-      const check = checkBuild(world, st, cmd.settlementId, cmd.chain, state.meta.pacing);
+      const check = checkBuild(
+        world,
+        st,
+        cmd.settlementId,
+        cmd.chain,
+        state.meta.pacing,
+        state.settlements,
+      );
       if (!check.ok) throw new Error(check.reason);
       return withChanges(
         {

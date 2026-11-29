@@ -276,6 +276,30 @@
     }
   },
   {
+    "id": "bc_latin_mercenaries",
+    "name": "Latin Mercenary Knights",
+    "culture": "byzantine_caucasus",
+    "men": 60,
+    "attack": 11,
+    "defence": 9,
+    "armour": 10,
+    "morale": 12,
+    "missile": 0,
+    "charge": 10,
+    "upkeep": 270,
+    "cost": 1000,
+    "turns": 2,
+    "tags": ["cavalry", "heavy"],
+    "recruitFrom": ["stables", 3],
+    "fromYear": 1050,
+    "description": "Norman and Frankish knights hired by the emperors from the later 11th century.",
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "Roster completion (Phase 6b). Unit type and role: model knowledge — needs verification. Stats, cost and upkeep are invented for game balance."
+    }
+  },
+  {
     "id": "bc_household_guard",
     "name": "Imperial Household Guard",
     "culture": "byzantine_caucasus",

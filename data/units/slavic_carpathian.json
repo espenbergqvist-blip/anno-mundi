@@ -253,6 +253,30 @@
     }
   },
   {
+    "id": "sc_town_crossbowmen",
+    "name": "Town Crossbowmen",
+    "culture": "slavic_carpathian",
+    "men": 140,
+    "attack": 5,
+    "defence": 4,
+    "armour": 5,
+    "morale": 8,
+    "missile": 11,
+    "charge": 2,
+    "upkeep": 120,
+    "cost": 500,
+    "turns": 1,
+    "tags": ["infantry", "missile"],
+    "recruitFrom": ["archery", 2],
+    "fromYear": 1200,
+    "description": "Burghers of the growing towns armed with crossbows.",
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "Roster completion (Phase 6b). Unit type and role: model knowledge — needs verification. Stats, cost and upkeep are invented for game balance."
+    }
+  },
+  {
     "id": "sc_princely_guard",
     "name": "Prince's Guard",
     "culture": "slavic_carpathian",

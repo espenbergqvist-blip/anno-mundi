@@ -120,7 +120,7 @@
     "hasCamels": true,
     "hasElephants": false,
     "deepWater": false,
-    "uniqueBuilding": null,
+    "uniqueBuilding": "steppe_ordu",
     "provenance": {
       "status": "estimated",
       "sourceIds": [],
@@ -138,7 +138,7 @@
     "hasCamels": true,
     "hasElephants": false,
     "deepWater": false,
-    "uniqueBuilding": null,
+    "uniqueBuilding": "sahelian_market_town",
     "provenance": {
       "status": "estimated",
       "sourceIds": [],
@@ -156,7 +156,7 @@
     "hasCamels": true,
     "hasElephants": false,
     "deepWater": false,
-    "uniqueBuilding": null,
+    "uniqueBuilding": "nile_rock_church",
     "provenance": {
       "status": "estimated",
       "sourceIds": [],
@@ -174,7 +174,7 @@
     "hasCamels": false,
     "hasElephants": false,
     "deepWater": true,
-    "uniqueBuilding": null,
+    "uniqueBuilding": "swahili_stone_town",
     "provenance": {
       "status": "estimated",
       "sourceIds": [],
@@ -192,7 +192,7 @@
     "hasCamels": false,
     "hasElephants": true,
     "deepWater": true,
-    "uniqueBuilding": null,
+    "uniqueBuilding": "south_asia_temple_tank",
     "provenance": {
       "status": "estimated",
       "sourceIds": [],
@@ -210,7 +210,7 @@
     "hasCamels": false,
     "hasElephants": false,
     "deepWater": false,
-    "uniqueBuilding": null,
+    "uniqueBuilding": "east_asia_granary",
     "provenance": {
       "status": "estimated",
       "sourceIds": [],
@@ -228,7 +228,7 @@
     "hasCamels": false,
     "hasElephants": true,
     "deepWater": true,
-    "uniqueBuilding": null,
+    "uniqueBuilding": "southeast_asia_baray",
     "provenance": {
       "status": "estimated",
       "sourceIds": [],
@@ -246,7 +246,7 @@
     "hasCamels": false,
     "hasElephants": false,
     "deepWater": false,
-    "uniqueBuilding": null,
+    "uniqueBuilding": "mesoamerica_ballcourt",
     "provenance": {
       "status": "estimated",
       "sourceIds": [],
@@ -264,7 +264,7 @@
     "hasCamels": false,
     "hasElephants": false,
     "deepWater": false,
-    "uniqueBuilding": null,
+    "uniqueBuilding": "andes_terraces",
     "provenance": {
       "status": "estimated",
       "sourceIds": [],
@@ -282,7 +282,7 @@
     "hasCamels": false,
     "hasElephants": false,
     "deepWater": true,
-    "uniqueBuilding": null,
+    "uniqueBuilding": "oceania_ceremonial_mound",
     "provenance": {
       "status": "estimated",
       "sourceIds": [],

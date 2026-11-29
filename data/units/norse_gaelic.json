@@ -253,6 +253,30 @@
     }
   },
   {
+    "id": "ng_galloglass",
+    "name": "Galloglass",
+    "culture": "norse_gaelic",
+    "men": 120,
+    "attack": 12,
+    "defence": 11,
+    "armour": 10,
+    "morale": 13,
+    "missile": 0,
+    "charge": 7,
+    "upkeep": 220,
+    "cost": 850,
+    "turns": 2,
+    "tags": ["infantry", "heavy", "elite"],
+    "recruitFrom": ["barracks", 3],
+    "fromYear": 1290,
+    "description": "Armoured Hebridean warriors with long axes, hired by Gaelic lords from the 13th century.",
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "Roster completion (Phase 6b). Unit type and role: model knowledge — needs verification. Stats, cost and upkeep are invented for game balance."
+    }
+  },
+  {
     "id": "ng_household_guard",
     "name": "Household Guard",
     "culture": "norse_gaelic",

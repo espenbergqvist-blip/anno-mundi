@@ -87,6 +87,12 @@ const BUILDING: Record<string, ReactElement> = {
       d="M3 13 L3 8 Q3 4 7.5 4 Q12 4 12.5 7 L14 9 Q14 11 13 12 M5 13 L5 10 M9.5 13 L9.5 10.5"
     />
   ),
+  landmark: (
+    <path
+      {...S}
+      d="M8 1.5 L13 5 L13 14 L3 14 L3 5 Z M5.5 14 L5.5 9 L10.5 9 L10.5 14 M8 1.5 L8 0.5 M6 6.5 L10 6.5"
+    />
+  ),
   unique: (
     <path
       {...S}
@@ -99,6 +105,7 @@ const BUILDING: Record<string, ReactElement> = {
 export function buildingKey(chain: string, category?: string): string {
   if (BUILDING[chain]) return chain;
   if (category === 'religion' || chain.startsWith('worship')) return 'religion';
+  if (chain.startsWith('landmark_')) return 'landmark';
   if (category === 'unique') return 'unique';
   if (category === 'learning') return 'learning';
   return 'core_government';

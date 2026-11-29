@@ -276,6 +276,30 @@
     }
   },
   {
+    "id": "aa_mamluk_cavalry",
+    "name": "Mamluk Cavalry",
+    "culture": "arab_andalusi",
+    "men": 60,
+    "attack": 11,
+    "defence": 9,
+    "armour": 10,
+    "morale": 12,
+    "missile": 6,
+    "charge": 10,
+    "upkeep": 270,
+    "cost": 1000,
+    "turns": 2,
+    "tags": ["cavalry", "heavy"],
+    "recruitFrom": ["stables", 3],
+    "fromYear": 1250,
+    "description": "Elite slave-soldier horsemen trained in archery and lance, dominant from the 13th century.",
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "Roster completion (Phase 6b). Unit type and role: model knowledge — needs verification. Stats, cost and upkeep are invented for game balance."
+    }
+  },
+  {
     "id": "aa_household_guard",
     "name": "Household Guard",
     "culture": "arab_andalusi",
