@@ -9,6 +9,7 @@ import type { Balance } from '../data/schemas.ts';
 import type { GovernorBonus } from '../economy/state.ts';
 import type { World } from '../economy/world.ts';
 import type { BattleRecord } from '../military/combat.ts';
+import { bodyguardUnit } from '../economy/eligibility.ts';
 import type { RngState } from '../rng.ts';
 import type { ArmyState, GameState } from '../state.ts';
 import { sortedIds } from '../util/sortedIds.ts';
@@ -39,19 +40,31 @@ export const DesignateHeirSchema = z
 export const AdoptCharacterSchema = z
   .object({ type: z.literal('AdoptCharacter'), factionId: Id, characterId: Id })
   .strict();
+/** Owner request (Phase 4 playtest): a family member or captain takes the field with a small guard. */
+export const TakeTheFieldSchema = z
+  .object({ type: z.literal('TakeTheField'), factionId: Id, characterId: Id })
+  .strict();
 export const POST_COMMAND_SCHEMAS = [
+  TakeTheFieldSchema,
   AssignGeneralSchema,
   AssignGovernorSchema,
   DesignateHeirSchema,
   AdoptCharacterSchema,
 ] as const;
 export type PostCommand =
+  | z.infer<typeof TakeTheFieldSchema>
   | z.infer<typeof AssignGeneralSchema>
   | z.infer<typeof AssignGovernorSchema>
   | z.infer<typeof DesignateHeirSchema>
   | z.infer<typeof AdoptCharacterSchema>;
 
-const POST_TYPES = new Set(['AssignGeneral', 'AssignGovernor', 'DesignateHeir', 'AdoptCharacter']);
+const POST_TYPES = new Set([
+  'TakeTheField',
+  'AssignGeneral',
+  'AssignGovernor',
+  'DesignateHeir',
+  'AdoptCharacter',
+]);
 export function isPostCommand(cmd: { type: string }): cmd is PostCommand {
   return POST_TYPES.has(cmd.type);
 }
@@ -108,17 +121,26 @@ export function governorBonusOf(world: World, c: CharacterState): GovernorBonus 
   };
 }
 
-/** Battle command (0–3, like an unnamed captain's 1–3) and morale bonus of an army's leader. */
+/**
+ * What an army's leader brings to battle: morale points (Command ÷ 3, like an
+ * unnamed captain's 1–3, plus trait morale) and extra damage of
+ * battle.leaderPctPerCommand per point of Command. An unnamed captain counts
+ * as Command 2 per point of his 1–3.
+ */
 export function leadershipOf(
   world: World,
   state: GameState,
   army: ArmyState,
-): { command: number; morale: number } {
+): { command: number; morale: number; leaderPct: number } {
   const g = army.general ? state.characters[army.general] : undefined;
-  if (!g || !isAlive(g)) return { command: army.captain.command, morale: 0 };
+  const per = world.battle.leaderPctPerCommand;
+  if (!g || !isAlive(g))
+    return { command: army.captain.command, morale: 0, leaderPct: army.captain.command * 2 * per };
+  const cmd = effectiveAttrs(world, g).command;
   return {
-    command: Math.min(3, Math.trunc(effectiveAttrs(world, g).command / 3)),
+    command: Math.min(3, Math.trunc(cmd / 3)),
     morale: effectSum(world, g, 'morale'),
+    leaderPct: cmd * per,
   };
 }
 
@@ -134,6 +156,79 @@ function canServe(
   return null;
 }
 
+/** Where a character who takes the field gathers a guard: the settlement they govern, else the capital, else any held settlement. */
+export function fieldSettlement(world: World, state: GameState, c: CharacterState): string | null {
+  const post = postOf(state, c.id);
+  if (post?.kind === 'governor') return post.settlementId;
+  const capital = world.factions[c.faction]?.capital;
+  if (
+    capital &&
+    state.settlements[capital]?.owner === c.faction &&
+    world.settlementTile[capital] !== undefined
+  )
+    return capital;
+  return (
+    sortedIds(state.settlements).find(
+      (id) => state.settlements[id]!.owner === c.faction && world.settlementTile[id] !== undefined,
+    ) ?? null
+  );
+}
+
+/** Puts a character in the field with their guard at a settlement; returns the new state or a reason. */
+export function raiseGuard(
+  world: World,
+  state: GameState,
+  characterId: string,
+  settlementId: string,
+): GameState | string {
+  const c = state.characters[characterId];
+  if (!c) return 'no such character';
+  const unit = bodyguardUnit(world, world.factions[c.faction]?.culture ?? '');
+  if (!unit) return 'this culture has no guard unit';
+  const tile = world.settlementTile[settlementId];
+  if (tile === undefined) return 'settlement is not on the map';
+  const here = sortedIds(state.armies).find((a) => state.armies[a]!.tile === tile);
+  const guard = { unit, men: world.units[unit]!.men, exp: 0, guardOf: characterId };
+  // A governor who takes the field leaves the post.
+  const settlements = { ...state.settlements };
+  for (const sid of sortedIds(settlements))
+    if (settlements[sid]!.governor === characterId)
+      settlements[sid] = { ...settlements[sid]!, governor: null, governorBonus: null };
+  if (here) {
+    const army = state.armies[here]!;
+    if (army.owner !== c.faction) return 'another faction’s army stands there';
+    if (army.general) return 'an army with a general stands there; move it out first';
+    if (army.units.length >= world.army.maxUnits) return 'the army there is full';
+    return {
+      ...state,
+      settlements,
+      armies: {
+        ...state.armies,
+        [here]: { ...army, general: characterId, units: [...army.units, guard] },
+      },
+    };
+  }
+  const id = `army_${state.meta.nextArmyId}`;
+  return {
+    ...state,
+    settlements,
+    meta: { ...state.meta, nextArmyId: state.meta.nextArmyId + 1 },
+    armies: {
+      ...state.armies,
+      [id]: {
+        id,
+        owner: c.faction,
+        tile,
+        units: [guard],
+        captain: { command: 1 },
+        general: characterId,
+        landed: false,
+        movement: 0,
+      },
+    },
+  };
+}
+
 export function validatePostCommand(
   world: World,
   state: GameState,
@@ -142,6 +237,15 @@ export function validatePostCommand(
   if (!state.factions[cmd.factionId]) return 'unknown faction';
   const c = cmd.characterId ? state.characters[cmd.characterId] : undefined;
   switch (cmd.type) {
+    case 'TakeTheField': {
+      const why = canServe(world, state, c, cmd.factionId);
+      if (why) return why;
+      if (postOf(state, cmd.characterId)?.kind === 'general') return 'already in the field';
+      const at = fieldSettlement(world, state, c!);
+      if (!at) return 'no settlement to gather a guard in';
+      const r = raiseGuard(world, state, cmd.characterId, at);
+      return typeof r === 'string' ? r : null;
+    }
     case 'AssignGeneral': {
       const army = state.armies[cmd.armyId];
       if (!army || army.owner !== cmd.factionId) return 'not your army';
@@ -182,6 +286,10 @@ export function validatePostCommand(
 
 export function applyPostCommand(world: World, state: GameState, cmd: PostCommand): GameState {
   switch (cmd.type) {
+    case 'TakeTheField': {
+      const c = state.characters[cmd.characterId]!;
+      return raiseGuard(world, state, c.id, fieldSettlement(world, state, c)!) as GameState;
+    }
     case 'AssignGeneral':
       return {
         ...state,
@@ -313,6 +421,23 @@ export function afterBattle(
     const after = armies[side.armyId];
     let generalId = before.general;
     if (generalId && !characters[generalId]) generalId = null;
+    // A leader whose guard is cut down falls with it.
+    const hadGuard = generalId && before.units.some((u) => u.guardOf === generalId);
+    const keptGuard = generalId && after?.units.some((u) => u.guardOf === generalId && u.men > 0);
+    if (after && generalId && hadGuard && !keptGuard) {
+      const g = characters[generalId]!;
+      if (isAlive(g)) {
+        characters[generalId] = { ...g, deathYear: year };
+        events.push({
+          type: 'CharacterDied',
+          characterId: generalId,
+          faction: g.faction,
+          age: ageOf(g, year),
+        });
+      }
+      armies[side.armyId] = { ...after, general: null };
+      continue;
+    }
     // An army destroyed in battle loses its general (killed or lost in the rout).
     if (!after && generalId) {
       const g = characters[generalId]!;

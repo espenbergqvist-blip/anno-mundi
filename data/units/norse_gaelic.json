@@ -251,5 +251,28 @@
       "sourceIds": [],
       "note": "Unit type and role: model knowledge — needs verification. Stats, cost and upkeep are invented for game balance."
     }
+  },
+  {
+    "id": "ng_household_guard",
+    "name": "Household Guard",
+    "culture": "norse_gaelic",
+    "men": 40,
+    "attack": 12,
+    "defence": 12,
+    "armour": 13,
+    "morale": 14,
+    "missile": 0,
+    "charge": 4,
+    "upkeep": 200,
+    "cost": 0,
+    "turns": 1,
+    "tags": ["infantry", "heavy", "elite", "bodyguard"],
+    "recruitFrom": ["core_government", 6],
+    "description": "Sworn household warriors who fight on foot around their lord; few but determined.",
+    "provenance": {
+      "status": "invented",
+      "sourceIds": [],
+      "note": "game unit: a leader's guard (owner request, Phase 4); never recruited"
+    }
   }
 ]

@@ -876,3 +876,15 @@
 .line_agent {
   color: #2f4f7a;
 }
+
+.unitIcon {
+  flex: none;
+  color: #5a3a1e;
+  vertical-align: -3px;
+}
+
+.leaderLine {
+  margin: 0 0 4px;
+  font-size: 13px;
+  color: #6a4a12;
+}

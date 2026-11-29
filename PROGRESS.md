@@ -1,7 +1,7 @@
 # PROGRESS
 
 ## Current phase
-**Phase 4 — Characters and agents.** Started 28 November 2026 (plan: `docs/PHASE4_PLAN.md`); built, tested and deployed on 28 November 2026. **Waiting for the owner's playtest (`docs/PLAYTEST_PHASE_4.md`) and "approved".** Report: `docs/PHASE4_REPORT.md`.
+**Phase 4 — Characters and agents.** Started 28 November 2026 (plan: `docs/PHASE4_PLAN.md`); built, tested and deployed on 28 November 2026; owner playtest changes (troop icons, royals in the field with guards, leader quality in battle) on 29 November 2026. **Approved by the owner on 29 November 2026 and tagged `phase-4`.** Report: `docs/PHASE4_REPORT.md`.
 
 **Phase 3 — Armies, battles and sieges.** Started 28 November 2026; built, tested and deployed on 28 November 2026. **Approved by the owner on 28 November 2026 and tagged `phase-3`.** Phase 2 approved by the owner on 28 November 2026 (after one change: snow is faint over the political map) and tagged `phase-2`; Phase 1 tagged `phase-1`.
 
@@ -33,8 +33,7 @@
 - **Phase 4:** 90 historical people of 1000 with attributes and reputational traits; yearly family life (lifespans, marriages, births, annulment), the four succession laws with disputes and elections, female rulers by data, dynasty death; 50 traits and 15 retinue members with a safe trigger language; generals and governors; adoption of proven captains; five agent kinds with one clamped chance formula; fog of war with player memory; AI court and agents; Family window, character cards, governor/general menus, agent panel; save format 5.
 
 ## Next
-1. Owner playtest of Phase 4, then "approved" and tag `phase-4`.
-2. Phase 5 — Diplomacy and religion.
+1. Phase 5 — Diplomacy and religion.
 2. Full fleets (ships, blockades, naval battles): planned for Phase 6b (recommended default; the owner approved Phase 3 without choosing a Phase 3b).
 
 ## Known issues
@@ -127,6 +126,7 @@
 | 2026-11-28 | Save format 4 (armies, wars, sieges, conquest, sack memory) | Migration from 3 plus fixture test |
 | 2026-11-28 | Phase 4: fog of war added (owner) | Spies need hidden information; architecture §9 already planned it |
 | 2026-11-28 | Phase 4: family-tree window plus character cards (owner) | Owner chose the recommended view |
+| 2026-11-29 | Royals take the field with a guard; leader Command adds 4% damage per point; troop icons (owner) | Phase 4 playtest request; any adult family member (women included) may lead, by the owner's wish |
 | 2026-11-28 | Save format 5 (characters, courts) | Migration from 4 places the 1000 families into the save's year; fixture `save_v4.json` |
 | 2026-11-28 | Court circle: only the ruler's close family marries and has children | Long runs grew to 10,000 living characters; distant relatives still inherit |
 

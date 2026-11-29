@@ -271,6 +271,7 @@ function settlementDetail(id: string) {
       unit: g.unit,
       name: unitById.get(g.unit)?.name ?? g.unit,
       men: g.men,
+      tags: [...(unitById.get(g.unit)?.tags ?? [])],
     })),
     wallPct: wallPctOf(world, world.siege, st),
     governor:
@@ -340,6 +341,7 @@ function armyMarkers() {
         color: colorOf(a.owner),
         units: a.units.length,
         spent: a.movement <= 0,
+        royal: !!a.general && !!s.characters[a.general]?.family,
       };
     });
 }
@@ -525,6 +527,33 @@ function battlePreview(o: BattleOrder) {
       | { owner: string; units: readonly { unit: { id: string }; men: number; exp: number }[] }
       | undefined,
   ) => (side ? unitRows(side.units.map((u) => ({ unit: u.unit.id, men: u.men, exp: u.exp }))) : []);
+  // Who leads each side, and what their quality adds (owner request).
+  const leaderName = (armyId: string | undefined, settlementId?: string) => {
+    const g = armyId
+      ? s.armies[armyId]?.general
+      : settlementId
+        ? s.settlements[settlementId]?.governor
+        : null;
+    return g ? (s.characters[g]?.name ?? null) : null;
+  };
+  const attackerArmy = o.kind === 'sally' ? undefined : o.armyId;
+  const defenderArmy =
+    o.kind === 'army'
+      ? o.targetArmyId
+      : o.kind === 'sally'
+        ? (st?.siege?.armyId ?? undefined)
+        : undefined;
+  const leaderOf = (
+    side: { leaderPct?: number; command: number; moraleBonus?: number } | undefined,
+    name: string | null,
+  ) =>
+    side
+      ? {
+          name,
+          damagePct: side.leaderPct ?? 0,
+          morale: side.command + (side.moraleBonus ?? 0),
+        }
+      : null;
   const attackerOwner = inp?.attacker.owner ?? me;
   const defenderOwner =
     inp?.defender.owner ??
@@ -537,12 +566,24 @@ function battlePreview(o: BattleOrder) {
       name: nameOfFaction(attackerOwner),
       color: colorOf(attackerOwner),
       units: sideRows(inp?.attacker),
+      leader: leaderOf(
+        inp?.attacker,
+        o.kind === 'sally' ? leaderName(undefined, o.settlementId) : leaderName(attackerArmy),
+      ),
     },
     defender: {
       owner: defenderOwner,
       name: nameOfFaction(defenderOwner),
       color: colorOf(defenderOwner),
       units: sideRows(inp?.defender),
+      leader: leaderOf(
+        inp?.defender,
+        defenderArmy
+          ? leaderName(defenderArmy)
+          : o.kind === 'settlement'
+            ? leaderName(undefined, o.settlementId)
+            : null,
+      ),
     },
     terrain: inp?.field.terrain ?? null,
     river: inp?.field.riverCrossing ?? false,

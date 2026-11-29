@@ -167,6 +167,7 @@ export const DEFAULT_BATTLE_RULES: BattleRules = {
   routBasePct: 10,
   pursuitPct: 10,
   mountedDamagePct: 450,
+  leaderPctPerCommand: 4,
   mountedToughnessPct: 300,
 };
 export const DEFAULT_SIEGE_RULES: SiegeRules = {

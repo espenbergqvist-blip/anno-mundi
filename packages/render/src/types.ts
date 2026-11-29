@@ -44,6 +44,8 @@ export interface ArmyMarker {
   units: number;
   /** True when the army has no movement left this turn (drawn faded). */
   spent: boolean;
+  /** Led by a member of the ruling family (a small crown on the banner). */
+  royal?: boolean;
 }
 
 /** What a click on the map hit. `button` 0 = left (select), 2 = right (order). */

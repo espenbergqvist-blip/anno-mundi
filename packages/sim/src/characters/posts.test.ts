@@ -124,8 +124,16 @@ describe('generals', () => {
     s = applyCommands(world, s, [
       { type: 'AssignGeneral', factionId: 'alpha', armyId: 'big', characterId: g.id },
     ]).state;
-    expect(leadershipOf(world, s, s.armies['big']!)).toEqual({ command: 3, morale: 0 });
-    expect(leadershipOf(world, s, s.armies['small']!)).toEqual({ command: 1, morale: 0 });
+    expect(leadershipOf(world, s, s.armies['big']!)).toEqual({
+      command: 3,
+      morale: 0,
+      leaderPct: 36,
+    });
+    expect(leadershipOf(world, s, s.armies['small']!)).toEqual({
+      command: 1,
+      morale: 0,
+      leaderPct: 8,
+    });
   });
 
   it('after a battle the general’s battle traits are checked', () => {
@@ -234,5 +242,149 @@ describe('heirs and adoption rules', () => {
     ]);
     expect(r.state.courts['beta']!.heir).toBe(betaHeir!.id);
     expect(r.events.map((e) => e.type)).toEqual(['CommandRejected', 'CommandRejected']);
+  });
+});
+
+describe('leaders in the field (owner request)', () => {
+  const guard = {
+    id: 'lw_guard',
+    name: 'Guard',
+    culture: 'latin_west',
+    men: 40,
+    attack: 12,
+    defence: 12,
+    armour: 13,
+    morale: 14,
+    missile: 0,
+    charge: 12,
+    upkeep: 200,
+    cost: 0,
+    turns: 1,
+    tags: ['cavalry', 'heavy', 'elite', 'bodyguard'] as (
+      'cavalry' | 'heavy' | 'elite' | 'bodyguard'
+    )[],
+    recruitFrom: ['core_government', 6] as [string, number],
+    description: 'A guard unit for tests only.',
+    provenance: { status: 'invented' as const, sourceIds: [], note: 'test' },
+  };
+  const w = { ...world, units: { ...world.units, lw_guard: guard } };
+
+  it('a new game puts the ruler (and an adult heir) on the map with a guard', () => {
+    const s = testGame(w);
+    const ruler = s.courts['alpha']!.ruler!;
+    const army = Object.values(s.armies).find((a) => a.general === ruler)!;
+    expect(army).toBeDefined();
+    expect(army.tile).toBe(T(100));
+    expect(army.units).toEqual([{ unit: 'lw_guard', men: 40, exp: 0, guardOf: ruler }]);
+  });
+
+  it('any adult of the family can take the field; the guard cannot be recruited', () => {
+    const s = testGame(world); // no guard units here: nobody is on the map yet
+    const kin = Object.values(s.characters).find(
+      (c) => c.faction === 'alpha' && c.id !== s.courts['alpha']!.ruler && 1000 - c.birthYear >= 14,
+    )!;
+    const r = applyCommands(w, s, [
+      { type: 'TakeTheField', factionId: 'alpha', characterId: kin.id },
+    ]);
+    expect(r.events.filter((e) => e.type === 'CommandRejected')).toEqual([]);
+    const army = Object.values(r.state.armies).find((a) => a.general === kin.id)!;
+    expect(army.units[0]).toMatchObject({ unit: 'lw_guard', guardOf: kin.id });
+    const again = applyCommands(w, r.state, [
+      { type: 'TakeTheField', factionId: 'alpha', characterId: kin.id },
+    ]);
+    expect(again.events[0]).toMatchObject({ type: 'CommandRejected' });
+    const recruit = applyCommands(w, s, [
+      { type: 'RecruitUnit', factionId: 'alpha', settlementId: 'aa', unit: 'lw_guard' },
+    ]);
+    expect(recruit.events[0]).toMatchObject({
+      type: 'CommandRejected',
+      reason: 'comes only with a leader',
+    });
+  });
+
+  it('troops joining a mounted guard slow the army to the pace of its slowest unit', () => {
+    const s = testGame(w);
+    const r = applyCommands(w, s, [
+      { type: 'FormArmy', factionId: 'alpha', settlementId: 'aa', units: [0] },
+    ]);
+    const army = Object.values(r.state.armies).find((x) => x.tile === T(100))!;
+    expect(army.units.length).toBe(2);
+    expect(army.movement).toBeLessThanOrEqual(1200);
+  });
+
+  it('a better leader wins more often', () => {
+    let s = withArmies(testGame(world), null);
+    const g = adultOf(s, 'alpha');
+    const even = (cmd: number) => {
+      const st = {
+        ...s,
+        characters: { ...s.characters, [g.id]: { ...g, attrs: { ...g.attrs, command: cmd } } },
+        armies: {
+          big: {
+            ...s.armies['big']!,
+            general: g.id,
+            units: [
+              { unit: 'lw_spear', men: 120, exp: 0 },
+              { unit: 'lw_spear', men: 120, exp: 0 },
+            ],
+          },
+          small: {
+            ...s.armies['small']!,
+            units: [
+              { unit: 'lw_spear', men: 120, exp: 0 },
+              { unit: 'lw_spear', men: 120, exp: 0 },
+            ],
+          },
+        },
+      };
+      let wins = 0;
+      for (let seed = 1; seed <= 100; seed++) {
+        const r = applyCommands(world, { ...st, rng: [seed, 7, 11, 13] }, [
+          {
+            type: 'AttackArmy',
+            factionId: 'alpha',
+            armyId: 'big',
+            targetArmyId: 'small',
+            stance: 'balanced',
+          },
+        ]);
+        const b = r.events.find((e) => e.type === 'Battle');
+        if (b && b.type === 'Battle' && b.winner === 'attacker') wins++;
+      }
+      return wins;
+    };
+    s = { ...s };
+    expect(even(10)).toBeGreaterThan(even(0) + 20);
+  });
+
+  it('a leader whose guard is cut down falls', () => {
+    let s = withArmies(testGame(w), null);
+    const g = adultOf(s, 'beta');
+    s = {
+      ...s,
+      armies: {
+        ...s.armies,
+        small: {
+          ...s.armies['small']!,
+          general: g.id,
+          units: [
+            { unit: 'aa_levy', men: 150, exp: 0 },
+            { unit: 'lw_guard', men: 1, exp: 0, guardOf: g.id },
+          ],
+        },
+      },
+    };
+    const r = applyCommands(w, s, [
+      {
+        type: 'AttackArmy',
+        factionId: 'alpha',
+        armyId: 'big',
+        targetArmyId: 'small',
+        stance: 'aggressive',
+      },
+    ]);
+    const small = r.state.armies['small'];
+    const guardLeft = small?.units.some((u) => u.guardOf === g.id);
+    if (!guardLeft) expect(r.state.characters[g.id]!.deathYear).toBe(1000);
   });
 });

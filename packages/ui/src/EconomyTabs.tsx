@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { t } from './i18n.ts';
+import { UnitIcon } from './UnitIcon.tsx';
 import styles from './ui.module.css';
 import type { SettlementEconomyView } from './views.ts';
 
@@ -306,6 +307,7 @@ export function GarrisonTab({ e, actions }: { e: SettlementEconomyView; actions:
                   aria-label={g.name}
                 />
               )}
+              <UnitIcon tags={g.tags ?? []} />
               <span className={styles.grow}>{g.name}</span>
               <small>{t('garrison.men', { men: g.men })}</small>
             </li>
@@ -359,6 +361,7 @@ export function GarrisonTab({ e, actions }: { e: SettlementEconomyView; actions:
           <ul className={styles.list}>
             {e.recruitOptions.map((o) => (
               <li key={o.unit} className={o.ok ? undefined : styles.dim}>
+                <UnitIcon tags={o.tags} />
                 <span className={styles.grow}>
                   {o.name} <small>· {t('garrison.men', { men: o.men })}</small>
                   <br />

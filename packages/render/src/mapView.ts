@@ -549,9 +549,9 @@ export async function createMapView(host: HTMLElement, opts: MapViewOptions): Pr
     return { x: p.gx + worldGroup.position.x, y: p.gy + worldGroup.position.y };
   }
 
-  function hitTest(x: number, y: number): string | null {
+  function hitTest(x: number, y: number, radius = HIT_RADIUS_PX): string | null {
     let best: string | null = null;
-    let bestD = HIT_RADIUS_PX * HIT_RADIUS_PX;
+    let bestD = radius * radius;
     for (const p of placed) {
       const s = screenOf(p);
       const d = (s.x - x) ** 2 + (s.y - y) ** 2;
@@ -574,8 +574,13 @@ export async function createMapView(host: HTMLElement, opts: MapViewOptions): Pr
   const armyPool: ArmySprite[] = [];
   const armyPlaced: { id: string; gx: number; gy: number }[] = [];
   const armyContexts = new Map<string, GraphicsContext>();
-  function armyContext(color: string, isSel: boolean, size: number): GraphicsContext {
-    const key = `${color}|${isSel}|${size}`;
+  function armyContext(
+    color: string,
+    isSel: boolean,
+    size: number,
+    royal = false,
+  ): GraphicsContext {
+    const key = `${color}|${isSel}|${size}|${royal}`;
     let ctx = armyContexts.get(key);
     if (!ctx) {
       const h = size / 2;
@@ -589,6 +594,19 @@ export async function createMapView(host: HTMLElement, opts: MapViewOptions): Pr
         .moveTo(-h, h)
         .lineTo(-h, h + size * 0.45)
         .stroke({ color: '#1b1b1b', width: 2 });
+      // A small gold crown above the banner: led by a member of the ruling family.
+      if (royal)
+        ctx
+          .moveTo(-h * 0.7, -h - 2)
+          .lineTo(-h * 0.7, -h - 2 - size * 0.4)
+          .lineTo(-h * 0.35, -h - 2 - size * 0.2)
+          .lineTo(0, -h - 2 - size * 0.45)
+          .lineTo(h * 0.35, -h - 2 - size * 0.2)
+          .lineTo(h * 0.7, -h - 2 - size * 0.4)
+          .lineTo(h * 0.7, -h - 2)
+          .closePath()
+          .fill({ color: '#e8b923' })
+          .stroke({ color: '#1b1b1b', width: 1 });
       armyContexts.set(key, ctx);
     }
     return ctx;
@@ -623,7 +641,7 @@ export async function createMapView(host: HTMLElement, opts: MapViewOptions): Pr
       for (let wx = first; wx < range.right; wx += map.cols) {
         const as = armyPool[n] ?? newArmySprite();
         const isSel = a.id === selectedArmy;
-        const ctx = armyContext(a.color, isSel, size);
+        const ctx = armyContext(a.color, isSel, size, a.royal ?? false);
         if (as.flag.context !== ctx) as.flag.context = ctx;
         const gx = (wx - originX) * cam.ppt + ox;
         const gy = (a.row + 0.5) * cam.ppt + oy;
@@ -870,9 +888,11 @@ export async function createMapView(host: HTMLElement, opts: MapViewOptions): Pr
       const p = local(e);
       if (opts.onClick) {
         const t = tileAt(p.x, p.y);
-        const agent = agentHit(p.x, p.y);
-        const army = agent ? null : armyHit(p.x, p.y);
-        const town = agent || army ? null : hitTest(p.x, p.y);
+        // A click right on a city dot always means the city, even with an army standing in it.
+        const onDot = hitTest(p.x, p.y, 7);
+        const agent = onDot ? null : agentHit(p.x, p.y);
+        const army = onDot || agent ? null : armyHit(p.x, p.y);
+        const town = onDot ?? (agent || army ? null : hitTest(p.x, p.y));
         const target = agent
           ? agents.find((a) => a.id === agent)
           : army

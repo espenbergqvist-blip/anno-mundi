@@ -36,10 +36,12 @@ export function CharacterCard({
   c,
   onDesignate,
   onAdopt,
+  onTakeField,
 }: {
   c: CharacterView;
   onDesignate?: ((id: string) => void) | undefined;
   onAdopt?: ((id: string) => void) | undefined;
+  onTakeField?: ((id: string) => void) | undefined;
 }) {
   return (
     <div className={styles.card} data-testid={`character-${c.id}`}>
@@ -89,8 +91,19 @@ export function CharacterCard({
         </p>
       )}
       {c.generated && <p className={styles.note}>{t('character.generated')}</p>}
-      {(c.canDesignate || c.canAdopt) && (
+      {(c.canDesignate || c.canAdopt || c.canTakeField) && (
         <p>
+          {c.canTakeField && onTakeField && (
+            <button
+              type="button"
+              className={styles.smallButton}
+              onClick={() => onTakeField(c.id)}
+              data-testid="take-field"
+              title={t('character.takeFieldHint')}
+            >
+              {t('character.takeField')}
+            </button>
+          )}{' '}
           {c.canDesignate && onDesignate && (
             <button type="button" className={styles.smallButton} onClick={() => onDesignate(c.id)}>
               {t('character.designate')}
@@ -113,12 +126,14 @@ export function FamilyTreeDialog({
   initial,
   onDesignate,
   onAdopt,
+  onTakeField,
   onClose,
 }: {
   court: CourtView;
   initial?: string | null | undefined;
   onDesignate: (id: string) => void;
   onAdopt: (id: string) => void;
+  onTakeField?: ((id: string) => void) | undefined;
   onClose: () => void;
 }) {
   const [picked, setPicked] = useState<string>(initial ?? court.rulerId);
@@ -184,7 +199,12 @@ export function FamilyTreeDialog({
               </div>
             )}
           </div>
-          <CharacterCard c={current} onDesignate={onDesignate} onAdopt={onAdopt} />
+          <CharacterCard
+            c={current}
+            onDesignate={onDesignate}
+            onAdopt={onAdopt}
+            onTakeField={onTakeField}
+          />
         </div>
         <p className={styles.note}>{t('family.legend')}</p>
         <div className={styles.dialogButtons}>

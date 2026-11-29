@@ -50,7 +50,12 @@ export function battleReport(e: BattleRecord, me: string | null): BattleReportVi
   );
   story.push(t(`report.out.${e.outcome}`, { place }));
   const units = (list: BattleRecord['attackerUnits']) =>
-    list.map((u) => ({ name: unitById.get(u.unit)?.name ?? u.unit, men: u.men, lost: u.lost }));
+    list.map((u) => ({
+      name: unitById.get(u.unit)?.name ?? u.unit,
+      men: u.men,
+      lost: u.lost,
+      tags: [...(unitById.get(u.unit)?.tags ?? [])],
+    }));
   const mineSide = e.attacker === me ? 'attacker' : e.defender === me ? 'defender' : null;
   return {
     title: t(

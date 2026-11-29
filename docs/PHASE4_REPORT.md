@@ -48,6 +48,23 @@ Every realm now has a ruling family that lives, marries, has children and dies, 
   - General menu in the army panel, and an agent panel with actions and chances.
   - Turn-summary lines for births, deaths, marriages, successions, traits and agent results.
 
+## Playtest changes (owner, 29 November 2026)
+
+- **Troop icons:** every unit shows a small original icon for its kind wherever troops are listed: spearmen, levy, infantry, heavy infantry, archers, skirmishers, light and heavy cavalry, horse archers, camel riders, war elephants, siege engines, sailors, and a leader's guard.
+- **Royals in the field:**
+  - At the start of a game each realm's ruler and adult heir stand on the map with a small guard (40 picked men, one guard unit per culture, never recruitable): the ruler in the capital, the heir in another city.
+  - Any adult of the family, or a captain, can **Take the field** from their character card. They gather a guard in the capital (or the city they govern) and lead it like any army.
+  - Armies led by a family member carry a small gold crown on their banner.
+  - If a leader's guard is cut down in battle, the leader falls.
+- **Leader quality boosts battles:**
+  - Each point of the leader's Command adds 4% fighting strength (`battle.leaderPctPerCommand`); Basil II's Command 9 adds 36%. An unnamed captain counts as Command 2 per point of their 1–3.
+  - The attack window now shows each side's leader and what they add. The odds and the computer's estimate include it.
+- **Fixes found along the way:**
+  - Clicking a city dot always selects the city, even with an army in it.
+  - An army moves at the pace of its slowest unit when troops join it.
+  - A merged army keeps its general.
+- **Long-run check:** 2 seeds × 100 turns with kings in the field gave no dynasties ended and no invariant failures.
+
 ## Brief §10 Phase 4 acceptance
 
 | Criterion | Result | Evidence |

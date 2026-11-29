@@ -3,6 +3,8 @@ export interface ArmyUnit {
   men: number;
   /** Experience chevrons 0–9. */
   exp: number;
+  /** A leader's guard: the character it protects (Phase 4). */
+  guardOf?: string;
 }
 
 export interface ArmyState {

@@ -67,6 +67,7 @@ export function sideStrength(
     const hold = b.men * (u.defence + u.armour + 2 + Math.trunc(u.morale / 2));
     staying += mounted ? Math.trunc((hold * rules.mountedToughnessPct) / 100) : hold;
   }
+  offence = Math.trunc((offence * (100 + (side.leaderPct ?? 0))) / 100);
   return { offence: Math.trunc(offence / 10), staying: Math.trunc(staying / 10) };
 }
 

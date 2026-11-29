@@ -750,6 +750,24 @@ export function App({ map, worker }: { map: MapInput; worker: Comlink.Remote<Wor
     [send, me, worker],
   );
 
+  const takeField = useCallback(
+    async (id: string) => {
+      const ev = await send({ type: 'TakeTheField', factionId: me ?? '', characterId: id });
+      if (!ev) return;
+      setDialog(null);
+      const person = await worker.character(id);
+      const list = await worker.armies();
+      const army = list.find((a) => person?.post?.kind === 'general' && a.id === person.post.id);
+      if (army) {
+        setSelected(null);
+        setArmySel(army.id);
+        viewRef.current?.centerOn(army.col, army.row);
+      }
+      flash(t('status.tookField', { name: person?.name ?? '' }));
+    },
+    [send, me, worker, flash],
+  );
+
   const adopt = useCallback(
     async (id: string) => {
       await send({ type: 'AdoptCharacter', factionId: me ?? '', characterId: id });
@@ -1048,6 +1066,7 @@ export function App({ map, worker }: { map: MapInput; worker: Comlink.Remote<Wor
           initial={family.pick}
           onDesignate={(id) => void designateHeir(id)}
           onAdopt={(id) => void adopt(id)}
+          onTakeField={(id) => void takeField(id)}
           onClose={() => setDialog(null)}
         />
       )}

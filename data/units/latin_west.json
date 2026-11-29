@@ -228,5 +228,28 @@
       "sourceIds": [],
       "note": "Unit type and role: model knowledge — needs verification. Stats, cost and upkeep are invented for game balance. [U] Spread of traction trebuchets in the Latin West by 1000 is uncertain; some sources date wide use to the 11th–12th centuries."
     }
+  },
+  {
+    "id": "lw_household_knights",
+    "name": "Household Knights",
+    "culture": "latin_west",
+    "men": 40,
+    "attack": 12,
+    "defence": 12,
+    "armour": 13,
+    "morale": 14,
+    "missile": 0,
+    "charge": 12,
+    "upkeep": 200,
+    "cost": 0,
+    "turns": 1,
+    "tags": ["cavalry", "heavy", "elite", "bodyguard"],
+    "recruitFrom": ["core_government", 6],
+    "description": "Mounted household warriors who ride with a lord of the family; few in number and well armed.",
+    "provenance": {
+      "status": "invented",
+      "sourceIds": [],
+      "note": "game unit: a leader's guard (owner request, Phase 4); never recruited"
+    }
   }
 ]

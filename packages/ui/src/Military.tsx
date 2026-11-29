@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { t } from './i18n.ts';
+import { UnitIcon } from './UnitIcon.tsx';
 import styles from './ui.module.css';
 import type {
   ArmyActions,
@@ -30,6 +31,7 @@ function UnitList({
     <ul className={styles.list}>
       {units.map((u, i) => (
         <li key={`${u.unit}${i}`}>
+          <UnitIcon tags={u.tags} />
           <span className={styles.grow}>
             {u.name}
             {u.exp > 0 && <small className={styles.exp}> {'★'.repeat(Math.min(3, u.exp))}</small>}
@@ -202,6 +204,20 @@ export function BattleDialog({
                 <Swatch color={side.color} />
                 {side.name} · {t(i === 0 ? 'battle.attacker' : 'battle.defender')}
               </h3>
+              {side.leader && (
+                <p className={styles.leaderLine}>
+                  {side.leader.name
+                    ? t('battle.leader', {
+                        name: side.leader.name,
+                        pct: side.leader.damagePct,
+                        morale: side.leader.morale,
+                      })
+                    : t('battle.leaderCaptain', {
+                        pct: side.leader.damagePct,
+                        morale: side.leader.morale,
+                      })}
+                </p>
+              )}
               {side.units.length ? (
                 <UnitList units={side.units} />
               ) : (
@@ -391,7 +407,9 @@ export function BattleReport({ r, onClose }: { r: BattleReportView; onClose: () 
                 <tbody>
                   {side.units.map((u, k) => (
                     <tr key={k}>
-                      <td>{u.name}</td>
+                      <td>
+                        <UnitIcon tags={u.tags ?? []} size={14} /> {u.name}
+                      </td>
                       <td>{u.men}</td>
                       <td>{u.lost}</td>
                     </tr>

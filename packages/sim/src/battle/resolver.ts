@@ -25,6 +25,8 @@ export interface BattleSideInput {
   homeSoil: boolean;
   /** Morale points from the general's traits and retinue (Phase 4). */
   moraleBonus?: number;
+  /** The leader's quality: extra damage dealt, in percent (owner request, Phase 4). */
+  leaderPct?: number;
 }
 
 export interface Battlefield {
@@ -50,6 +52,8 @@ export interface BattleRules {
   routBasePct: number;
   pursuitPct: number;
   mountedDamagePct: number;
+  /** Extra damage per point of the leader's Command, in percent (owner request, Phase 4). */
+  leaderPctPerCommand: number;
   mountedToughnessPct: number;
 }
 
@@ -73,6 +77,7 @@ export function battleRulesFrom(balance: Balance): BattleRules {
     routBasePct: v('battle.routBasePct') as number,
     pursuitPct: v('battle.pursuitPct') as number,
     mountedDamagePct: v('battle.mountedDamagePct') as number,
+    leaderPctPerCommand: v('battle.leaderPctPerCommand') as number,
     mountedToughnessPct: v('battle.mountedToughnessPct') as number,
   };
 }
@@ -262,6 +267,7 @@ export function resolveBattle(
     const me = side === 'A' ? attacker : defender;
     const them = side === 'A' ? defender : attacker;
     let pct = Math.trunc((sp(me.stance, false) * sp(them.stance, true)) / 100);
+    pct = Math.trunc((pct * (100 + (me.leaderPct ?? 0))) / 100);
     pct = Math.trunc((pct * (100 + (side === 'A' ? flankA : flankD))) / 100);
     if (side === 'A' && field.riverCrossing) pct = Math.trunc((pct * rules.riverAttackPct) / 100);
     if (side === 'A' && field.wallPct > 100) pct = Math.trunc((pct * 100) / field.wallPct);

@@ -89,6 +89,7 @@ export function checkRecruit(world: World, st: SettlementState, unitId: string):
   const owner = world.factions[st.owner];
   if (!owner) return { ok: false, reason: 'independent settlements do not recruit' };
   if (unit.culture !== owner.culture) return { ok: false, reason: "not in this faction's roster" };
+  if (unit.tags.includes('bodyguard')) return { ok: false, reason: 'comes only with a leader' };
   const [chain, minLevel] = unit.recruitFrom;
   if ((st.buildings[chain] ?? 0) < minLevel)
     return { ok: false, reason: `needs ${chain} level ${minLevel}` };
@@ -101,5 +102,14 @@ export function checkRecruit(world: World, st: SettlementState, unitId: string):
 export function unitsOfCulture(world: World, culture: string): Unit[] {
   return sortedIds(world.units)
     .map((id) => world.units[id]!)
-    .filter((u) => u.culture === culture);
+    .filter((u) => u.culture === culture && !u.tags.includes('bodyguard'));
+}
+
+/** The culture's guard unit for a leader who takes the field, if it has one. */
+export function bodyguardUnit(world: World, culture: string): string | null {
+  return (
+    sortedIds(world.units).find(
+      (id) => world.units[id]!.culture === culture && world.units[id]!.tags.includes('bodyguard'),
+    ) ?? null
+  );
 }

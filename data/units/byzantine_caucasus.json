@@ -274,5 +274,28 @@
       "sourceIds": [],
       "note": "Unit type and role: model knowledge — needs verification. Stats, cost and upkeep are invented for game balance."
     }
+  },
+  {
+    "id": "bc_household_guard",
+    "name": "Imperial Household Guard",
+    "culture": "byzantine_caucasus",
+    "men": 40,
+    "attack": 12,
+    "defence": 12,
+    "armour": 13,
+    "morale": 14,
+    "missile": 0,
+    "charge": 12,
+    "upkeep": 200,
+    "cost": 0,
+    "turns": 1,
+    "tags": ["cavalry", "heavy", "elite", "bodyguard"],
+    "recruitFrom": ["core_government", 6],
+    "description": "Picked horsemen of the household who escort a member of the ruling family.",
+    "provenance": {
+      "status": "invented",
+      "sourceIds": [],
+      "note": "game unit: a leader's guard (owner request, Phase 4); never recruited"
+    }
   }
 ]

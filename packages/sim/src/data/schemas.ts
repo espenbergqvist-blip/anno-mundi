@@ -451,6 +451,8 @@ export const UNIT_TAGS = [
   'elite',
   'levy',
   'naval',
+  /** A leader's own guard: never recruited; comes with a character who takes the field. */
+  'bodyguard',
 ] as const;
 
 export const UnitSchema = z

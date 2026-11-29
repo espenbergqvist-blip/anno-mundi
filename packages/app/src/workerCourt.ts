@@ -91,6 +91,12 @@ export function characterView(world: World, s: GameState, c: CharacterState, me:
       court?.heir !== c.id &&
       isEligible(world, c, c.faction, law, year),
     canAdopt: mine && c.adoptable && !c.family && isAlive(c),
+    canTakeField:
+      mine &&
+      isAlive(c) &&
+      (c.deathYear ?? year) - c.birthYear >=
+        (world.cultures[world.factions[c.faction]?.culture ?? '']?.comingOfAge ?? 16) &&
+      post?.kind !== 'general',
   };
 }
 export type CharacterView = ReturnType<typeof characterView>;

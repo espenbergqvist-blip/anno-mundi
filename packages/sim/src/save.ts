@@ -125,6 +125,7 @@ export const GameStateSchema = z
                 unit: z.string(),
                 men: z.number().int().min(0),
                 exp: z.number().int().min(0).max(9),
+                guardOf: z.string().optional(),
               })
               .strict(),
           ),

@@ -438,6 +438,10 @@
     "value": 20,
     "why": "The victims' culture group remembers a sack in diplomacy for this many years (brief §5.9)."
   },
+  "battle.leaderPctPerCommand": {
+    "value": 4,
+    "why": "Owner request (Phase 4 playtest): a leader's quality boosts the battle. Each point of the leader's Command adds 4% damage; Basil II (Command 9) adds 36%. An unnamed captain counts as Command 2 per point (1–3)."
+  },
   "battle.experiencePerWin": {
     "value": 1,
     "why": "Experience chevrons gained by surviving units of the winning side (0–9)."

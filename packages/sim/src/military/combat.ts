@@ -157,7 +157,7 @@ function sideOf(
   state: GameState,
   owner: string,
   units: readonly ArmyUnit[],
-  lead: { command: number; morale: number },
+  lead: { command: number; morale: number; leaderPct?: number },
   stance: Stance,
   tile: number,
 ): BattleSideInput {
@@ -168,6 +168,7 @@ function sideOf(
       .map((u) => ({ unit: world.units[u.unit]!, men: u.men, exp: u.exp })),
     command: lead.command,
     moraleBonus: lead.morale,
+    leaderPct: lead.leaderPct ?? 0,
     stance,
     homeSoil: regionOwnerAt(world, state, tile) === owner,
   };
@@ -178,8 +179,8 @@ function garrisonLead(
   world: World,
   state: GameState,
   st: SettlementState,
-): { command: number; morale: number } {
-  if (!st.governor) return { command: 1, morale: 0 };
+): { command: number; morale: number; leaderPct: number } {
+  if (!st.governor) return { command: 1, morale: 0, leaderPct: 0 };
   return leadershipOf(world, state, {
     id: '',
     owner: st.owner,
@@ -231,6 +232,7 @@ function applyLosses(
       unit: u.unit,
       men: Math.max(0, u.men - (losses[i] ?? 0)),
       exp: Math.min(9, u.exp + expGain),
+      ...(u.guardOf ? { guardOf: u.guardOf } : {}),
     }))
     .filter((u) => u.men > 0);
 }

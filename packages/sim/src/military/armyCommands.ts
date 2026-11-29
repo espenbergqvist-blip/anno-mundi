@@ -273,6 +273,8 @@ export function moveArmy(
         ...target,
         units: [...target.units, ...army.units],
         movement: Math.min(target.movement, movement),
+        // A merged army keeps a general if either had one.
+        general: target.general ?? army.general,
       },
     };
     delete armies[armyId];
@@ -339,7 +341,15 @@ export function applyArmyCommand(world: World, state: GameState, cmd: ArmyComman
         return {
           ...state,
           settlements,
-          armies: { ...state.armies, [here]: { ...a, units: [...a.units, ...moving] } },
+          armies: {
+            ...state.armies,
+            // The army now moves at the pace of its slowest unit.
+            [here]: {
+              ...a,
+              units: [...a.units, ...moving],
+              movement: Math.min(a.movement, movementOf(world, [...a.units, ...moving])),
+            },
+          },
         };
       }
       const id = `army_${state.meta.nextArmyId}`;

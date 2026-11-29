@@ -132,7 +132,7 @@ export interface SettlementEconomyView {
     cost: number;
   }[];
   buildOptions: BuildOptionView[];
-  garrison: { unit: string; name: string; men: number }[];
+  garrison: { unit: string; name: string; men: number; tags?: string[] }[];
   recruitQueue: { unit: string; name: string; turnsLeft: number; cost: number }[];
   recruitOptions: RecruitOptionView[];
   /** Phase 3: the siege of this settlement, if any. */
@@ -204,6 +204,8 @@ export interface BattleSideView {
   name: string;
   color: string;
   units: UnitRowView[];
+  /** The leader's quality: extra damage (%) and morale points (owner request). */
+  leader?: { name: string | null; damagePct: number; morale: number } | null;
 }
 
 export interface BattlePreviewView {
@@ -239,8 +241,16 @@ export interface BattleReportView {
   story: string[];
   winnerSide: 'attacker' | 'defender';
   mineWon: boolean | null;
-  attacker: { name: string; color: string; units: { name: string; men: number; lost: number }[] };
-  defender: { name: string; color: string; units: { name: string; men: number; lost: number }[] };
+  attacker: {
+    name: string;
+    color: string;
+    units: { name: string; men: number; lost: number; tags?: string[] }[];
+  };
+  defender: {
+    name: string;
+    color: string;
+    units: { name: string; men: number; lost: number; tags?: string[] }[];
+  };
   strength: { attacker: number; defender: number }[];
 }
 
@@ -331,6 +341,8 @@ export interface CharacterView {
   adoptable: boolean;
   canDesignate: boolean;
   canAdopt: boolean;
+  /** Can take the field with a small guard (owner request). */
+  canTakeField?: boolean;
 }
 
 export interface CourtView {

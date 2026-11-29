@@ -1,6 +1,8 @@
 import type { Pacing } from './calendar.ts';
 import { rollWinterSeverity, validateSeverityWeights } from './climate.ts';
 import { initialCharacters } from './characters/life.ts';
+import { raiseGuard } from './characters/posts.ts';
+import { movementOf } from './military/armyCommands.ts';
 import { orderBreakdown } from './economy/formulas.ts';
 import type { FactionState, GarrisonUnit, SettlementState } from './economy/state.ts';
 import type { World } from './economy/world.ts';
@@ -107,7 +109,7 @@ export function newGame(world: World, config: NewGameConfig): GameState {
   const people = initialCharacters(world, sortedIds(factions), config.startYear, rngAfterWinter);
   const rng = people.rng;
 
-  return {
+  const start: GameState = {
     meta: {
       saveVersion: SAVE_VERSION,
       scenarioId: config.scenarioId,
@@ -134,4 +136,40 @@ export function newGame(world: World, config: NewGameConfig): GameState {
     agents: {},
     intel: {},
   };
+  return placeRoyals(world, start, config.startYear);
+}
+
+/**
+ * Owner request (Phase 4 playtest): the ruler and the heir of every realm start
+ * on the map with a small guard — the ruler in the capital, the heir in
+ * another of the realm's settlements (adults only).
+ */
+function placeRoyals(world: World, stateIn: GameState, year: number): GameState {
+  let state = stateIn;
+  for (const f of sortedIds(state.courts)) {
+    if (!state.factions[f] || world.factions[f]?.tier === 'religious_authority') continue;
+    const coa = world.cultures[world.factions[f]?.culture ?? '']?.comingOfAge ?? 16;
+    const { ruler, heir } = state.courts[f]!;
+    const owned = sortedIds(state.settlements).filter(
+      (id) => state.settlements[id]!.owner === f && world.settlementTile[id] !== undefined,
+    );
+    const capital = world.factions[f]?.capital;
+    const home = capital && owned.includes(capital) ? capital : owned[0];
+    const adult = (id: string | null) =>
+      id && state.characters[id] && year - state.characters[id]!.birthYear >= coa;
+    if (home && adult(ruler)) {
+      const r = raiseGuard(world, state, ruler!, home);
+      if (typeof r !== 'string') state = r;
+    }
+    const other = owned.find((id) => id !== home);
+    if (other && adult(heir) && heir !== ruler) {
+      const r = raiseGuard(world, state, heir!, other);
+      if (typeof r !== 'string') state = r;
+    }
+  }
+  // At the start of the game the royal guards are ready to march.
+  const armies = { ...state.armies };
+  for (const id of sortedIds(armies))
+    armies[id] = { ...armies[id]!, movement: movementOf(world, armies[id]!.units) };
+  return { ...state, armies };
 }
