@@ -93,8 +93,10 @@ export function buildOptions(
   techs?: readonly string[],
 ): BuildCheck[] {
   // Owner request (Phase 6b): a city away from water never lists harbour buildings.
-  const port = world.settlements[settlementId]?.isPort ?? false;
+  const staticS = world.settlements[settlementId];
+  const port = staticS?.isPort ?? false;
   const culture = world.factions[st.owner]?.culture;
+  const cult = world.cultures[culture ?? staticS?.culture ?? ''];
   return (
     sortedIds(world.buildings)
       .filter((c) => port || !world.buildings[c]!.coastal)
@@ -103,6 +105,19 @@ export function buildOptions(
         const b = world.buildings[c]!;
         if (b.requiresFaction && b.requiresFaction !== st.owner) return false;
         return !b.requiresCulture || b.requiresCulture === culture;
+      })
+      // Owner request (Phase 8): never list what this settlement can never build: mines without
+      // a mineral resource, elephant pens without war elephants, stables without horses or camels.
+      .filter((c) => {
+        const b = world.buildings[c]!;
+        if (
+          b.requiresResource.length &&
+          !b.requiresResource.some((r) => staticS?.resources.includes(r))
+        )
+          return false;
+        if (c === 'elephant_stables' && cult && !cult.hasElephants) return false;
+        if (c === 'stables' && cult && !cult.hasHorses && !cult.hasCamels) return false;
+        return true;
       })
       .map((c) => checkBuild(world, st, settlementId, c, pacing, allSettlements, techs))
   );
