@@ -122,18 +122,27 @@ export interface SettlementEconomyView {
   /** Per turn. */
   income: IncomeView;
   religions: { id: string; name: string; bp: number }[];
-  buildings: { chain: string; name: string; level: number; levelName: string }[];
+  buildings: { chain: string; name: string; level: number; levelName: string; category?: string }[];
   buildQueue: {
     chain: string;
     name: string;
     level: number;
     levelName: string;
     turnsLeft: number;
+    totalTurns?: number;
+    category?: string;
     cost: number;
   }[];
   buildOptions: BuildOptionView[];
   garrison: { unit: string; name: string; men: number; tags?: string[] }[];
-  recruitQueue: { unit: string; name: string; turnsLeft: number; cost: number }[];
+  recruitQueue: {
+    unit: string;
+    name: string;
+    turnsLeft: number;
+    totalTurns?: number;
+    tags?: string[];
+    cost: number;
+  }[];
   recruitOptions: RecruitOptionView[];
   /** Phase 3: the siege of this settlement, if any. */
   siege?: SiegeView | null;
@@ -142,6 +151,8 @@ export interface SettlementEconomyView {
   governor?: CharacterView | null;
   governorCandidates?: CandidateView[];
   agentOptions?: AgentOptionView[];
+  /** Phase 5: this year's pull towards each faith, and why. */
+  faithPressure?: { faith: string; bp: number; source: string }[];
 }
 
 export interface SiegeView {

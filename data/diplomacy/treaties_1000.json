@@ -1,0 +1,116 @@
+[
+  {
+    "a": "fatimids",
+    "b": "zirids",
+    "stance": "overlordship",
+    "overlord": "fatimids",
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "the Zirids governed Ifriqiya as Fatimid lieutenants until the break of the 1040s (the brief's reference case); model knowledge — needs verification"
+    }
+  },
+  {
+    "a": "byzantium",
+    "b": "fatimids",
+    "stance": "peace",
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "[U] ten-year truce agreed c. 1000–1001 after the wars in Syria; model knowledge — needs verification"
+    }
+  },
+  {
+    "a": "byzantium",
+    "b": "bulgaria",
+    "stance": "war",
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "Basil II's long war against Samuel's Bulgaria (c. 976–1018); model knowledge — needs verification"
+    }
+  },
+  {
+    "a": "byzantium",
+    "b": "rus",
+    "stance": "alliance",
+    "marriages": 1,
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "[U] alliance sealed by Volodimer's marriage to Anna Porphyrogenita (989) and the Varangian contingent; model knowledge — needs verification"
+    }
+  },
+  {
+    "a": "byzantium",
+    "b": "venice",
+    "stance": "peace",
+    "tradeRights": true,
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "chrysobull of 992 granting Venice trade privileges; Venice nominally within the Byzantine sphere; model knowledge — needs verification"
+    }
+  },
+  {
+    "a": "hre",
+    "b": "papacy",
+    "stance": "alliance",
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "[U] Otto III and Sylvester II worked closely together in Rome; model knowledge — needs verification"
+    }
+  },
+  {
+    "a": "hre",
+    "b": "poland",
+    "stance": "alliance",
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "[U] the Congress of Gniezno (1000) between Otto III and Bolesław; model knowledge — needs verification"
+    }
+  },
+  {
+    "a": "hre",
+    "b": "hungary",
+    "stance": "peace",
+    "marriages": 1,
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "[U] István's marriage to Gisela of Bavaria, sister of Henry of Bavaria; model knowledge — needs verification"
+    }
+  },
+  {
+    "a": "denmark",
+    "b": "sweden",
+    "stance": "alliance",
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "[U] allied against Óláfr Tryggvason at Svolder (1000); model knowledge — needs verification"
+    }
+  },
+  {
+    "a": "denmark",
+    "b": "lade",
+    "stance": "alliance",
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "[U] the Lade jarls fought alongside Denmark at Svolder (1000); model knowledge — needs verification"
+    }
+  },
+  {
+    "a": "cordoba",
+    "b": "leon",
+    "stance": "war",
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "[U] al-Mansur's campaigns against León, including the sack of Santiago (997); model knowledge — needs verification"
+    }
+  }
+]

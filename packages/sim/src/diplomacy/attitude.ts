@@ -1,0 +1,137 @@
+/**
+ * AI attitude (brief §5.10): −100 … +100, the sum of listed modifiers. Each
+ * modifier is reported so the screen can explain the number.
+ */
+import type { World } from '../economy/world.ts';
+import type { GameState } from '../state.ts';
+import { sortedIds } from '../util/sortedIds.ts';
+import { pairKey, relationOf } from './relations.ts';
+
+export interface AttitudeRules {
+  religion: number;
+  culture: number;
+  borderPer: number;
+  borderCap: number;
+  stronger: number;
+  alliance: number;
+  overlordship: number;
+  peace: number;
+  trade: number;
+  marriagePer: number;
+  marriageCap: number;
+  atWar: number;
+  recentWar: number;
+  recentWarYears: number;
+  /** Divisor turning the other's reputation into attitude points. */
+  reputationDiv: number;
+  /** Divisor turning the other's religious standing into attitude (shared faith only). */
+  standingDiv: number;
+}
+
+export const DEFAULT_ATTITUDE_RULES: AttitudeRules = {
+  religion: 20,
+  culture: 10,
+  borderPer: 4,
+  borderCap: 20,
+  stronger: 10,
+  alliance: 25,
+  overlordship: 15,
+  peace: 10,
+  trade: 5,
+  marriagePer: 10,
+  marriageCap: 30,
+  atWar: 40,
+  recentWar: 15,
+  recentWarYears: 10,
+  reputationDiv: 5,
+  standingDiv: 10,
+};
+
+export const ATTITUDE_KEYS = [
+  'religion',
+  'culture',
+  'borderPer',
+  'borderCap',
+  'stronger',
+  'alliance',
+  'overlordship',
+  'peace',
+  'trade',
+  'marriagePer',
+  'marriageCap',
+  'atWar',
+  'recentWar',
+  'recentWarYears',
+  'reputationDiv',
+  'standingDiv',
+] as const;
+
+export function attitudeRulesFrom(values: readonly number[]): AttitudeRules {
+  const out = { ...DEFAULT_ATTITUDE_RULES };
+  ATTITUDE_KEYS.forEach((k, i) => {
+    const v = values[i];
+    if (v !== undefined) out[k] = v;
+  });
+  return out;
+}
+
+function strength(world: World, s: GameState, f: string): number {
+  let total = 1;
+  for (const id of sortedIds(s.settlements))
+    if (s.settlements[id]!.owner === f) for (const g of s.settlements[id]!.garrison) total += g.men;
+  for (const id of sortedIds(s.armies))
+    if (s.armies[id]!.owner === f) for (const u of s.armies[id]!.units) total += u.men;
+  return total;
+}
+
+/** How `of` feels about `toward`, with the reasons. */
+export function attitude(
+  world: World,
+  s: GameState,
+  of: string,
+  toward: string,
+): { total: number; parts: { key: string; value: number }[] } {
+  const a = world.attitude;
+  const parts: { key: string; value: number }[] = [];
+  const add = (key: string, value: number) => {
+    if (value !== 0) parts.push({ key, value });
+  };
+  const fa = world.factions[of];
+  const fb = world.factions[toward];
+  if (fa && fb) {
+    add('religion', fa.religion === fb.religion ? a.religion : 0);
+    add('culture', fa.culture === fb.culture ? a.culture : 0);
+  }
+  // Border friction: neighbouring settlement pairs.
+  let borders = 0;
+  for (const id of sortedIds(s.settlements)) {
+    if (s.settlements[id]!.owner !== of) continue;
+    for (const n of world.neighbours[id] ?? []) if (s.settlements[n]?.owner === toward) borders++;
+  }
+  add('border', -Math.min(a.borderCap, borders * a.borderPer));
+  if (strength(world, s, toward) * 100 > strength(world, s, of) * 150) add('stronger', -a.stronger);
+  add('reputation', Math.trunc((s.reputation[toward] ?? 0) / a.reputationDiv));
+  const key = pairKey(of, toward);
+  const r = relationOf(s, of, toward);
+  if (s.wars.includes(key)) add('war', -a.atWar);
+  else {
+    if (r.stance === 'alliance') add('alliance', a.alliance);
+    if (r.stance === 'overlordship') add('overlordship', a.overlordship);
+    if (r.stance === 'peace' || r.stance === 'ceasefire') add('peace', a.peace);
+    if (r.tradeRights) add('trade', a.trade);
+    if (r.lastWarTurn !== null && s.meta.turn - r.lastWarTurn < a.recentWarYears * s.meta.pacing)
+      add('recentWar', -a.recentWar);
+  }
+  add('marriages', Math.min(a.marriageCap, r.marriages * a.marriagePer));
+  add('grievance', -(r.grievance[of] ?? 0));
+  if (fa && fb && fa.religion === fb.religion)
+    add('standing', Math.trunc((s.factions[toward]?.standing ?? 0) / a.standingDiv));
+  const total = Math.max(
+    -100,
+    Math.min(
+      100,
+      parts.reduce((t, p) => t + p.value, 0),
+    ),
+  );
+  return { total, parts };
+}

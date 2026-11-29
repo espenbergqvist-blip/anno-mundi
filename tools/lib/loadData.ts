@@ -7,6 +7,8 @@ import {
   CharacterFileSchema,
   NamesFileSchema,
   AgentRecruitFileSchema,
+  ReligiousAuthorityFileSchema,
+  TreatyFileSchema,
   RetinueFileSchema,
   TraitFileSchema,
   CultureFileSchema,
@@ -82,6 +84,8 @@ export interface GameData {
   traits: Trait[];
   retinue: Retinue[];
   agents: z.infer<typeof AgentRecruitFileSchema>;
+  treaties: z.infer<typeof TreatyFileSchema>;
+  authorities: z.infer<typeof ReligiousAuthorityFileSchema>;
 }
 
 export function loadData(): GameData {
@@ -118,6 +122,11 @@ export function loadData(): GameData {
     traits: parseFile(join(DATA, 'traits', 'traits.json'), TraitFileSchema),
     retinue: parseFile(join(DATA, 'traits', 'retinue.json'), RetinueFileSchema),
     agents: parseFile(join(DATA, 'agents', 'agents.json'), AgentRecruitFileSchema),
+    treaties: jsonFilesIn(join(DATA, 'diplomacy')).flatMap((f) => parseFile(f, TreatyFileSchema)),
+    authorities: parseFile(
+      join(DATA, 'authorities', 'authorities.json'),
+      ReligiousAuthorityFileSchema,
+    ),
   };
 }
 

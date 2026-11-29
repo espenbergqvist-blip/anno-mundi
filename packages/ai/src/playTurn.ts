@@ -11,6 +11,7 @@ import { Budget } from './budget.ts';
 import { decideEconomy, type AiSettings } from './economyAi.ts';
 import { decideMilitary, type MilitarySettings } from './militaryAi.ts';
 import { decideAgents, decideCourt, type CourtSettings } from './courtAi.ts';
+import { decideDiplomacy, type DiplomacySettings } from './diplomacyAi.ts';
 
 export interface PlayTurnResult {
   state: GameState;
@@ -34,6 +35,7 @@ export function playTurn(
   onWork?: () => void,
   military?: MilitarySettings,
   court?: CourtSettings,
+  diplomacy?: DiplomacySettings,
 ): PlayTurnResult {
   const nonEnd = playerCommands.filter((c) => c.type !== 'EndTurn');
   const log: Command[] = [...nonEnd];
@@ -49,6 +51,11 @@ export function playTurn(
     const cmds = decideEconomy(world, s, f, settings, budget);
     s = applyCommands(world, s, cmds).state;
     log.push(...cmds);
+    if (diplomacy) {
+      const dcmds = decideDiplomacy(world, s, f, diplomacy, budget);
+      s = applyCommands(world, s, dcmds).state;
+      log.push(...dcmds);
+    }
     if (court) {
       const ccmds = decideCourt(world, s, f, court, budget);
       s = applyCommands(world, s, ccmds).state;

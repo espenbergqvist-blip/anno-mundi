@@ -303,6 +303,174 @@
     "value": [10, 8, 6, 12],
     "why": "Sight radius in tiles of a settlement, an army, an agent and a spy (fog of war, owner decision for Phase 4). 10 tiles is about 2.5° — a few days' ride."
   },
+  "diplomacy.acceptThreshold": {
+    "value": 0,
+    "why": "An AI accepts a deal when its value, adjusted by attitude, is above this (brief §5.10)."
+  },
+  "diplomacy.likelyMargin": {
+    "value": 300,
+    "why": "An accepted deal with at least this margin shows as Likely; below it, Possible."
+  },
+  "diplomacy.attitudeWeight": {
+    "value": 10,
+    "why": "Each point of attitude counts as this much coin-equivalent value in a deal."
+  },
+  "diplomacy.peacePerYear": {
+    "value": 150,
+    "why": "Peace is worth this much to a realm per year of war already fought (war weariness)."
+  },
+  "diplomacy.peaceLosing": {
+    "value": 800,
+    "why": "Extra value of peace to a realm that is losing the war."
+  },
+  "diplomacy.peaceWinning": {
+    "value": 600,
+    "why": "Value lost by peace for a realm that is winning, or before the minimum years of war."
+  },
+  "diplomacy.allianceAttitudeMin": {
+    "value": 30,
+    "why": "Below this attitude an alliance is worth less than nothing."
+  },
+  "diplomacy.tradeRightsValue": {
+    "value": 150,
+    "why": "Value of trade rights to either side."
+  },
+  "diplomacy.accessValue": {
+    "value": 120,
+    "why": "Cost to a realm of granting military access (half as much gained when receiving it)."
+  },
+  "diplomacy.mapInfoValue": {
+    "value": 60,
+    "why": "Value of shared map information to a friendly realm (double the cost to an unfriendly one)."
+  },
+  "diplomacy.paymentYearsPct": {
+    "value": 70,
+    "why": "Annual payments are valued at 70% per year (up to 10 years): future money is worth less."
+  },
+  "diplomacy.vassalPenalty": {
+    "value": 3000,
+    "why": "How much a realm hates becoming a vassal; only a far stronger overlord offsets it."
+  },
+  "diplomacy.fearPerStrength": {
+    "value": 600,
+    "why": "Each 100% of strength above 1.5x adds this much to a proposer's offers (demands)."
+  },
+  "diplomacy.marriageValue": {
+    "value": 250,
+    "why": "Value of a marriage between two houses."
+  },
+  "diplomacy.settlementIncomeYears": {
+    "value": 8,
+    "why": "A settlement is valued at about 8 years of its income (capitals triple)."
+  },
+  "diplomacy.joinWarCost": {
+    "value": 400,
+    "why": "Base cost of being asked to join a war."
+  },
+  "diplomacy.breakTreatyRep": {
+    "value": [15, 25, 35, 40],
+    "why": "Reputation lost for breaking neutral trade/access, peace, a ceasefire, an alliance (brief §5.10)."
+  },
+  "diplomacy.sackRep": {
+    "value": 5,
+    "why": "Reputation lost for sacking a settlement (brief §5.10)."
+  },
+  "diplomacy.assassinRep": {
+    "value": 10,
+    "why": "Reputation lost when an assassin is caught (brief §5.10)."
+  },
+  "diplomacy.vassalTributePct": {
+    "value": 15,
+    "why": "A vassal pays its overlord 15% of its yearly income (brief §5.10)."
+  },
+  "diplomacy.ceasefireYears": {
+    "value": 4,
+    "why": "A ceasefire lasts 4 years (brief §5.10)."
+  },
+  "diplomacy.grievanceDecay": {
+    "value": 5,
+    "why": "Grievances fade by 5 points a year."
+  },
+  "diplomacy.offerTurns": {
+    "value": 2,
+    "why": "An AI offer to a player stays open for 2 turns."
+  },
+  "diplomacy.attitudeModifiers": {
+    "value": [20, 10, 4, 20, 10, 25, 15, 10, 5, 10, 30, 40, 15, 10, 5, 10],
+    "why": "Attitude modifiers in order: shared religion, shared culture, border friction per neighbouring pair, its cap, a much stronger other, alliance, overlordship, peace, trade rights, per marriage, marriage cap, at war, recent war, recent-war years, reputation divisor, standing divisor (brief §5.10)."
+  },
+  "religion.worshipPerLevelBp": {
+    "value": 40,
+    "why": "Each level of a place of worship moves 0.4% of a settlement's people to its faith each year (brief §5.11)."
+  },
+  "religion.neighbourBp": {
+    "value": 15,
+    "why": "Each neighbouring settlement pulls up to 0.15% a year towards its majority faith (scaled by that faith's share there)."
+  },
+  "religion.governorPietyBp": {
+    "value": 5,
+    "why": "A governor pulls 0.05% a year per point of Piety towards the faction's faith."
+  },
+  "religion.tradeBp": {
+    "value": 3,
+    "why": "Each trade partner of another majority faith pulls 0.03% a year (weak, brief §5.11)."
+  },
+  "religion.maxYearBp": {
+    "value": 300,
+    "why": "At most 3% of a settlement's people change faith in a year."
+  },
+  "religion.standingPerPiety": {
+    "value": 3,
+    "why": "Standing with the faith's authority changes by 3 a year per point of the ruler's Piety above 5."
+  },
+  "religion.standingDecay": {
+    "value": 2,
+    "why": "Standing drifts back towards 0 by 2 a year."
+  },
+  "religion.standingAttackFaith": {
+    "value": 20,
+    "why": "Declaring war on a realm of the same faith costs 20 standing."
+  },
+  "religion.standingJoin": {
+    "value": 20,
+    "why": "Joining a Sanctioned War gains 20 standing; turning back loses 20."
+  },
+  "religion.standingOrderBp": {
+    "value": 10,
+    "why": "Each point of standing adds 0.1% public order (good standing gives order, brief §5.11)."
+  },
+  "religion.badStanding": {
+    "value": -50,
+    "why": "At or below this standing the authority may call a Sanctioned War against the realm."
+  },
+  "religion.sanctionedChanceBp": {
+    "value": 400,
+    "why": "Each year an authority with a lawful target calls a Sanctioned War with a 4% chance."
+  },
+  "religion.sanctionedYears": {
+    "value": 6,
+    "why": "A Sanctioned War lasts up to 6 years."
+  },
+  "religion.rulerPietyToCall": {
+    "value": 7,
+    "why": "Where a faith has no authority, a ruler with Piety 7 or more may call one (brief §5.11)."
+  },
+  "religion.joinMorale": {
+    "value": 1,
+    "why": "Joiners fight the target's owner with +1 morale (brief §5.11 morale bonus)."
+  },
+  "religion.joinRecruitPct": {
+    "value": 20,
+    "why": "Joiners recruit 20% cheaper while the Sanctioned War lasts (brief §5.11 recruitment bonus)."
+  },
+  "religion.desertionBp": {
+    "value": 1500,
+    "why": "A joiner who turns back loses 15% of the men in every army (brief §5.11)."
+  },
+  "religion.rewardCoin": {
+    "value": 3000,
+    "why": "The joiner who takes the target receives 3,000 coin; other joiners a quarter (brief §5.11 rewards)."
+  },
   "army.maxUnits": { "value": 20, "why": "Units per army (brief §5.8)." },
   "army.movementPoints": {
     "value": [1200, 1800, 800],
@@ -493,6 +661,26 @@
   "ai.agentReserveYears": {
     "value": 1,
     "why": "The AI recruits an agent only if a year's income stays in the treasury afterwards."
+  },
+  "ai.dealsPerTurn": {
+    "value": 2,
+    "why": "At most 2 deals proposed by an AI realm per turn (keeps diplomacy readable and cheap)."
+  },
+  "ai.allianceAttitude": {
+    "value": 50,
+    "why": "An AI realm seeks an alliance with a realm it regards at +50 or better (brief §5.10 attitude)."
+  },
+  "ai.marriageChanceBp": {
+    "value": 1500,
+    "why": "Each turn an AI realm looks for a marriage with another house of its faith with this chance (owner decision: marriages as diplomacy)."
+  },
+  "ai.vassalStrengthPct": {
+    "value": 300,
+    "why": "An AI realm demands overlordship of an enemy it outmatches three to one."
+  },
+  "ai.humanOfferChanceBp": {
+    "value": 2500,
+    "why": "AI offers to a human player are rationed: a 25% chance when it has one, and one open offer at a time."
   },
   "ai.warGarrisonExtra": {
     "value": 3,

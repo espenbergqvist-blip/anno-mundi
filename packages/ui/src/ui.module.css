@@ -888,3 +888,260 @@
   font-size: 13px;
   color: #6a4a12;
 }
+
+/* ---- Diplomacy (Phase 5) ---- */
+.diploLayout {
+  display: grid;
+  grid-template-columns: 260px 1fr;
+  gap: 14px;
+  align-items: start;
+}
+@media (max-width: 760px) {
+  .diploLayout {
+    grid-template-columns: 1fr;
+  }
+}
+.realmList {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  max-height: 420px;
+  overflow-y: auto;
+}
+.realm,
+.realmOn {
+  font: inherit;
+  font-size: 13px;
+  width: 100%;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  text-align: left;
+  padding: 5px 6px;
+  border: none;
+  border-bottom: 1px solid rgba(90, 60, 30, 0.15);
+  background: none;
+  cursor: pointer;
+  color: var(--ink);
+}
+.realmOn {
+  background: rgba(122, 47, 34, 0.12);
+}
+.treaties {
+  margin: 4px 0 8px;
+  padding-left: 18px;
+  font-size: 13px;
+}
+.offerBox {
+  border: 1px solid #2f4f7a;
+  border-radius: 4px;
+  padding: 6px 10px;
+  margin-bottom: 10px;
+  background: rgba(47, 79, 122, 0.06);
+}
+.offer {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 13px;
+  padding: 4px 0;
+  border-bottom: 1px solid rgba(90, 60, 30, 0.12);
+}
+.dealBox {
+  border-top: 1px solid rgba(90, 60, 30, 0.25);
+  margin-top: 8px;
+  padding-top: 6px;
+}
+.dealGrid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(190px, 1fr));
+  gap: 2px 10px;
+  font-size: 13px;
+}
+.dealCheck {
+  display: flex !important;
+  gap: 4px;
+  align-items: center;
+  margin: 2px 0 !important;
+}
+.dealCheck input {
+  width: auto !important;
+}
+.numberInput {
+  width: 90px !important;
+}
+
+/* ---- One-page city panel (owner request) ---- */
+.city {
+  composes: panel;
+  top: 60px;
+  right: 12px;
+  width: 380px;
+  max-height: calc(100vh - 80px);
+  overflow-y: auto;
+  padding: 10px 14px 12px;
+  font-size: 13px;
+}
+.cityName {
+  margin: 0 28px 0 0;
+  font-size: 22px;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.sizeBadge {
+  color: #5a3a1e;
+  display: inline-flex;
+}
+.cityOwner {
+  margin: 2px 0 6px;
+  opacity: 0.85;
+}
+.statGrid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 6px;
+  margin: 6px 0;
+}
+.stat {
+  display: flex;
+  flex-direction: column;
+  padding: 4px 6px;
+  border: 1px solid rgba(90, 60, 30, 0.2);
+  border-radius: 4px;
+  background: rgba(255, 255, 255, 0.35);
+  min-width: 0;
+}
+.stat small {
+  font-size: 11px;
+  opacity: 0.75;
+}
+.stat b {
+  font-size: 15px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.hoverInfo {
+  position: relative;
+  outline: none;
+}
+.hoverInfo .stat {
+  cursor: help;
+}
+.hoverCard {
+  display: none;
+  position: absolute;
+  z-index: 20;
+  left: 0;
+  top: calc(100% + 2px);
+  min-width: 220px;
+  padding: 8px 10px;
+  background: var(--parchment);
+  border: 1px solid var(--gold-dim);
+  border-radius: 6px;
+  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.35);
+  font-size: 12px;
+}
+.hoverInfo:hover .hoverCard,
+.hoverInfo:focus .hoverCard {
+  display: block;
+}
+.hoverLine {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+}
+.taxRow {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  margin: 4px 0 6px;
+}
+.taxRow small {
+  margin-right: 4px;
+  opacity: 0.75;
+}
+.grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(34px, 1fr));
+  gap: 4px;
+  margin: 2px 0 4px;
+}
+.gridTitle {
+  margin: 6px 0 2px;
+  font-size: 12px;
+  opacity: 0.75;
+  font-weight: normal;
+}
+.gridActions {
+  margin: 4px 0;
+}
+.tile {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: 34px;
+  border: 1px solid rgba(90, 60, 30, 0.3);
+  border-radius: 4px;
+  background: rgba(255, 255, 255, 0.45);
+  overflow: hidden;
+  padding: 0;
+  font: inherit;
+  color: #5a3a1e;
+}
+.tileClick {
+  cursor: pointer;
+}
+.tileClick:hover {
+  border-color: #7a2f22;
+  background: rgba(255, 233, 168, 0.5);
+}
+.tileDim {
+  opacity: 0.4;
+}
+.tileOn {
+  border: 2px solid #7a2f22;
+  background: rgba(122, 47, 34, 0.15);
+}
+.tileProgress {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background: rgba(70, 160, 70, 0.55);
+}
+.tileIcon {
+  position: relative;
+  display: flex;
+}
+.tileBadge {
+  position: absolute;
+  right: 1px;
+  bottom: 0;
+  font-size: 9px;
+  line-height: 1.1;
+  padding: 0 2px;
+  border-radius: 3px;
+  background: rgba(253, 248, 236, 0.85);
+  color: var(--ink);
+}
+.gridIcon {
+  flex: none;
+}
+.crownIcon {
+  flex: none;
+  vertical-align: -2px;
+}
+
+.infoMark {
+  font-size: 15px;
+  cursor: help;
+  opacity: 0.7;
+}
+.cityName .hoverCard {
+  font-size: 12px;
+  font-weight: normal;
+  min-width: 260px;
+}

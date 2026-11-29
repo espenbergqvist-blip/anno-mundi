@@ -73,4 +73,6 @@ export interface PathPreview {
   reachable: number;
   /** The route ends in an attack (drawn red at the end). */
   attack: boolean;
+  /** Turn on which each tile is reached (1 = this turn); each turn gets its own colour. */
+  turns?: readonly number[];
 }

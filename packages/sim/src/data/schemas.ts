@@ -277,6 +277,42 @@ export const AgentRecruitSchema = z
   .strict();
 export const AgentRecruitFileSchema = z.array(AgentRecruitSchema);
 
+/** A treaty or war in force at the start (DATA_SPEC §18). */
+export const TreatySchema = z
+  .object({
+    a: IdSchema,
+    b: IdSchema,
+    stance: z.enum(['war', 'neutral', 'ceasefire', 'peace', 'alliance', 'overlordship']),
+    overlord: IdSchema.optional(),
+    tradeRights: z.boolean().optional(),
+    marriages: z.number().int().min(0).optional(),
+    provenance: ProvenanceSchema,
+  })
+  .strict()
+  .refine((t) => t.stance !== 'overlordship' || t.overlord === t.a || t.overlord === t.b, {
+    message: 'an overlordship must name one of the two factions as overlord',
+  });
+export type Treaty = z.infer<typeof TreatySchema>;
+export const TreatyFileSchema = z.array(TreatySchema);
+
+/** A religious authority (brief §5.11): a seat with its own attitudes; held by a faction or by none. */
+export const ReligiousAuthoritySchema = z
+  .object({
+    id: IdSchema,
+    name: z.string().min(1),
+    religion: IdSchema,
+    /** Settlement of the seat (Rome, Constantinople, Baghdad, Cairo). */
+    seat: IdSchema,
+    /** Faction that holds the office, if any (the Papacy, the Fatimids). */
+    holder: IdSchema.nullable(),
+    /** The faith's own term for a sanctioned war, used in descriptions. */
+    callTerm: z.string().min(1),
+    provenance: ProvenanceSchema,
+  })
+  .strict();
+export type ReligiousAuthority = z.infer<typeof ReligiousAuthoritySchema>;
+export const ReligiousAuthorityFileSchema = z.array(ReligiousAuthoritySchema);
+
 export const BalanceEntrySchema = z
   .object({
     value: z.union([z.number().int(), z.array(z.number().int())]),
@@ -338,6 +374,8 @@ export const CultureSchema = z
     deepWater: z.boolean(),
     /** Unique building chain id; null until the culture's content is written (Phase 6b for the full world). */
     uniqueBuilding: IdSchema.nullable(),
+    /** Protected-minority custom (e.g. dhimmi status): halves the order cost of other faiths (brief §5.11). */
+    protectedMinorities: z.boolean().optional(),
     provenance: ProvenanceSchema,
   })
   .strict();

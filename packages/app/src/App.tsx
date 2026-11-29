@@ -18,7 +18,8 @@ import {
   BattleDialog,
   BattleReport,
   DebugOverlay,
-  DiplomacyDialog,
+  DiplomacyWindow,
+  resolveDealItems,
   HelpLine,
   Legend,
   LoadDialog,
@@ -38,7 +39,13 @@ import {
   type BattleChoice,
   type BattleDialogTarget,
   type BattleReportView,
-  type DiplomacyRowView,
+  type DealItemInput,
+  type DealOptionsView,
+  type DealPreviewView,
+  type DiplomacyActions,
+  type OfferView,
+  type RelationsView,
+  type SanctionedView,
   type EconomyActions,
   type FactionSummaryView,
   type PlayableFactionView,
@@ -59,7 +66,7 @@ import {
   settlementById,
   unitById,
 } from './staticData.ts';
-import { courtLines } from './court.ts';
+import { courtLines, diplomacyLines } from './court.ts';
 import { battleReport, militaryLines } from './military.ts';
 import type {
   ArmyDetail,
@@ -264,7 +271,12 @@ export function App({ map, worker }: { map: MapInput; worker: Comlink.Remote<Wor
   const [army, setArmy] = useState<ArmyDetail | null>(null);
   const [battle, setBattle] = useState<PendingBattle | null>(null);
   const [report, setReport] = useState<BattleReportView | null>(null);
-  const [diplomacyRows, setDiplomacyRows] = useState<DiplomacyRowView[]>([]);
+  const [relations, setRelations] = useState<RelationsView | null>(null);
+  const [realm, setRealm] = useState<string | null>(null);
+  const [dealOpts, setDealOpts] = useState<DealOptionsView | null>(null);
+  const [dealPrev, setDealPrev] = useState<DealPreviewView | null>(null);
+  const [offers, setOffers] = useState<OfferView[]>([]);
+  const [sanctioned, setSanctioned] = useState<SanctionedView | null>(null);
   const [debug, setDebug] = useState(false);
   const [stats, setStats] = useState<StatsView>({ avgFps: 0, worstFrameMs: 0, ppt: 0 });
   const statusTimer = useRef<number | undefined>(undefined);
@@ -441,6 +453,7 @@ export function App({ map, worker }: { map: MapInput; worker: Comlink.Remote<Wor
         lines: [
           ...summaryLines(r.events, r.view.playerFactionId, reports),
           ...courtLines(r.events, r.view.playerFactionId, r.labels),
+          ...diplomacyLines(r.events, r.view.playerFactionId, nameOf),
         ],
         reports,
       });
@@ -607,6 +620,17 @@ export function App({ map, worker }: { map: MapInput; worker: Comlink.Remote<Wor
     setAgentSel(c.kind === 'agent' ? c.id : null);
   };
 
+  /** Shows the selected army's standing march order (if any) when nothing else is previewed. */
+  const showPlan = useCallback(() => {
+    const p = army?.isMine ? army.plan : null;
+    viewRef.current?.setPathPreview(
+      p ? { tiles: p.tiles, reachable: 0, attack: false, turns: p.stepTurns } : null,
+    );
+  }, [army]);
+  useEffect(() => {
+    showPlan();
+  }, [showPlan]);
+
   // Live route preview while an own army is selected.
   const hoverSeq = useRef(0);
   hoverRef.current = (tile) => {
@@ -620,15 +644,20 @@ export function App({ map, worker }: { map: MapInput; worker: Comlink.Remote<Wor
       });
       return;
     }
-    if (!tile || !armySel || !army?.isMine || army.movement <= 0) {
-      viewRef.current?.setPathPreview(null);
+    if (!tile || !armySel || !army?.isMine) {
+      showPlan();
       return;
     }
     void worker.planRoute(armySel, tile.col, tile.row).then((plan) => {
       if (seq !== hoverSeq.current) return;
       viewRef.current?.setPathPreview(
         plan && plan.blocked === null
-          ? { tiles: plan.tiles, reachable: plan.reachable, attack: plan.target !== null }
+          ? {
+              tiles: plan.tiles,
+              reachable: plan.reachable,
+              attack: plan.target !== null,
+              turns: plan.stepTurns,
+            }
           : null,
       );
     });
@@ -777,29 +806,77 @@ export function App({ map, worker }: { map: MapInput; worker: Comlink.Remote<Wor
     [send, me, worker],
   );
 
-  const openDiplomacy = useCallback(async () => {
-    setDiplomacyRows(await worker.diplomacy());
-    setDialog('diplomacy');
+  const refreshDiplomacy = useCallback(async () => {
+    setRelations(await worker.relations());
+    setOffers(await worker.offers());
+    setSanctioned(await worker.sanctioned());
   }, [worker]);
 
-  const declareWar = useCallback(
-    async (target: string) => {
-      const ev = await send({ type: 'DeclareWar', factionId: me ?? '', target });
-      if (ev) flash(t('status.warDeclared', { name: factionName(target) }));
-      setDiplomacyRows(await worker.diplomacy());
-    },
-    [send, me, flash, worker],
-  );
+  const openDiplomacy = useCallback(async () => {
+    await refreshDiplomacy();
+    setDialog('diplomacy');
+  }, [refreshDiplomacy]);
 
-  const proposePeace = useCallback(
-    async (target: string) => {
-      const ev = await send({ type: 'ProposePeace', factionId: me ?? '', target });
-      if (ev?.some((e) => e.type === 'PeaceMade'))
-        flash(t('status.peaceMade', { name: factionName(target) }));
-      else if (ev) flash(t('status.peaceRefused', { name: factionName(target) }));
-      setDiplomacyRows(await worker.diplomacy());
-    },
-    [send, me, flash, worker],
+  const diplomacyActions: DiplomacyActions = useMemo(
+    () => ({
+      onSelect: (id) => {
+        setRealm(id);
+        setDealPrev(null);
+        void worker.dealOptions(id).then(setDealOpts);
+      },
+      onPreview: (target, items) => {
+        void worker
+          .dealPreview(target, resolveDealItems(items, me ?? '') as DealItemInput[])
+          .then(setDealPrev);
+      },
+      onPropose: (target, items) => {
+        void send({
+          type: 'ProposeDeal',
+          factionId: me ?? '',
+          target,
+          items: resolveDealItems(items, me ?? '') as never,
+        }).then(async (ev) => {
+          if (ev?.some((e) => e.type === 'DealAccepted'))
+            flash(t('status.dealAccepted', { name: factionName(target) }));
+          else if (ev?.some((e) => e.type === 'DealRefused'))
+            flash(t('status.dealRefused', { name: factionName(target) }));
+          else if (ev?.some((e) => e.type === 'OfferReceived'))
+            flash(t('status.dealSent', { name: factionName(target) }));
+          setDealPrev(null);
+          await refreshDiplomacy();
+          setDealOpts(await worker.dealOptions(target));
+        });
+      },
+      onDeclareWar: (id) => {
+        void send({ type: 'DeclareWar', factionId: me ?? '', target: id }).then(async (ev) => {
+          if (ev) flash(t('status.warDeclared', { name: factionName(id) }));
+          await refreshDiplomacy();
+          setDealOpts(await worker.dealOptions(id));
+        });
+      },
+      onAnswer: (offerId, accept) => {
+        void send({ type: 'AnswerOffer', factionId: me ?? '', offerId, accept }).then(() =>
+          refreshDiplomacy(),
+        );
+      },
+      onJoin: (warId) => {
+        void send({ type: 'JoinSanctionedWar', factionId: me ?? '', warId }).then(() =>
+          refreshDiplomacy(),
+        );
+      },
+      onLeave: (warId) => {
+        void send({ type: 'LeaveSanctionedWar', factionId: me ?? '', warId }).then(() =>
+          refreshDiplomacy(),
+        );
+      },
+      onDeclareSanctioned: (settlementId) => {
+        void send({ type: 'DeclareSanctionedWar', factionId: me ?? '', settlementId }).then(() =>
+          refreshDiplomacy(),
+        );
+      },
+      onClose: () => setDialog(null),
+    }),
+    [worker, send, me, flash, refreshDiplomacy],
   );
 
   const actions: EconomyActions = useMemo(() => {
@@ -1090,12 +1167,15 @@ export function App({ map, worker }: { map: MapInput; worker: Comlink.Remote<Wor
         />
       )}
       {report && <BattleReport r={report} onClose={() => setReport(null)} />}
-      {dialog === 'diplomacy' && (
-        <DiplomacyDialog
-          rows={diplomacyRows}
-          onDeclareWar={(id) => void declareWar(id)}
-          onProposePeace={(id) => void proposePeace(id)}
-          onClose={() => setDialog(null)}
+      {dialog === 'diplomacy' && relations && (
+        <DiplomacyWindow
+          view={relations}
+          selected={realm}
+          options={realm ? dealOpts : null}
+          preview={dealPrev}
+          offers={offers}
+          sanctioned={sanctioned}
+          actions={diplomacyActions}
         />
       )}
       <Legend terrain={legendTerrain} openOceanColor={rgb(OPEN_OCEAN)} riverColor={RIVER} />

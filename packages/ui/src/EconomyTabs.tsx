@@ -176,6 +176,20 @@ export function EconomyTab({ e, actions }: { e: SettlementEconomyView; actions: 
           </div>
         ))}
       </div>
+      {e.faithPressure && e.faithPressure.length > 0 && (
+        <div className={styles.note} data-testid="faith-pressure">
+          <b>{t('faith.pressure')}</b>
+          {e.faithPressure.map((p, i) => (
+            <div key={i}>
+              {t('faith.pull', {
+                faith: p.faith,
+                pct: pct(p.bp),
+                source: t(`faith.source.${p.source}`),
+              })}
+            </div>
+          ))}
+        </div>
+      )}
     </div>
   );
 }

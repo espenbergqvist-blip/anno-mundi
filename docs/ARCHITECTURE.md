@@ -407,3 +407,31 @@ What Phase 1 built differs from the plan above in these small ways:
   - End-of-turn effects (`resolveAgents`, run first in resolution): merchants earn from resources, clerics convert (shares stay exact), infiltrations expire, and movement resets. Agent upkeep is part of expenses.
 - **Fog of war** (`sim/fog.ts`): sight is computed on demand from settlements, armies and agents (radii in `balance.json`). `knownOwners` gives the believed political map. `updateIntel` runs after a human player's own orders and at the end of each turn. The worker sends the player only visible enemy armies and agents, believed owners, and a one-byte-per-tile visibility array that the renderer draws as one dimming texture.
 - **AI** (`ai/courtAi.ts`): court decisions (adoption, generals, governors) run before the military AI, and agent decisions run after it. All of it counts work units; route searches skip other land masses and use a quarter of the path budget.
+
+## 21. Phase 5 implementation notes (29 November 2026)
+
+- **State (save format 6):**
+  - `relations` per pair `a|b`: peace-time stance, ceasefire end, overlord, trade rights, access granted, map sharing, annual payments, marriages, grievances, and the turn the last war ended. War itself stays in `wars`/`warInfo` from Phase 3.
+  - `reputation`, `offers` (deals awaiting a human answer), `sanctionedWars`, `meta.nextDealId`, and `FactionState.standing`.
+  - Migration 5→6 gives every pair not at war trade rights and nothing else. Fixture: `tests/fixtures/save_v5.json`.
+- **Deals** (`sim/diplomacy/deals.ts`):
+  - `ProposeDeal` carries a list of items.
+  - An AI receiver decides with `valueDeal`: item values plus attitude × weight, plus fear of a stronger proposer (only to offset what the receiver gives up), against `diplomacy.acceptThreshold`. The same function gives the player's Unlikely/Possible/Likely preview.
+  - A human receiver gets an entry in `offers` and answers with `AnswerOffer`. `applyDeal` carries out the items.
+  - Annual payments are relation items, never vassalage.
+- **Attitude** (`diplomacy/attitude.ts`) sums listed modifiers and returns each part, so the screen can explain the number.
+- **Upkeep** (`diplomacy/upkeep.ts`):
+  - `onWarDeclared` breaks treaties (reputation, grievance, standing for attacking a co-religionist). The target's overlord and vassals are drawn in; AI allies join unless it would be a third war; human allies get an `AllyCalled` notice.
+  - `turnlyDiplomacy` ends ceasefires and drops expired offers.
+  - `yearlyDiplomacy` pays annual payments and tribute (failure breaks the payment), lets kept treaties raise reputation and fades grievances.
+- **Effects elsewhere:**
+  - `mayEnter` closes neutral land to armies without access, in both `moveArmy` and `findPath`.
+  - `tradeAllowed` filters trade links (an optional predicate in `tradeLinks` and `settlementIncomeYear`).
+  - `sharesMap` widens fog-of-war sight.
+  - Standing adds order, and protected minorities halve the faith term.
+- **Religion** (`sim/religion/religion.ts`):
+  - Yearly conversion moves the strongest net pull (worship, neighbours, governor's Piety, trade) up to `religion.maxYearBp`, using the exact-share `convert`.
+  - Yearly standing comes from the ruler's Piety and places of worship, drifting back towards 0.
+  - Sanctioned Wars are called by authorities (yearly chance when a lawful target exists) or by a ruler with Piety ≥ 7 where the faith has no authority. Joiners gain +1 morale against the target's owner and 20% cheaper recruits; turning back costs men and standing. Taking the target ends the war with coin and Piety; otherwise it runs out.
+- **Order of end-of-turn resolution:** after the calendar and family life: ceasefires/offers → (new year: payments, tribute, reputation, grievances → conversion → standing) → Sanctioned Wars (RNG) → fog memory.
+- **AI** (`ai/diplomacyAi.ts`) runs first in each faction's turn: trade, alliances, marriages, overlordship demands, joining Sanctioned Wars, and calls by devout rulers. It only proposes what the receiver accepts, except rationed offers to humans. The military AI keeps its treaties when choosing wars.

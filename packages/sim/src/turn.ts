@@ -1,8 +1,24 @@
 import { dateOfTurn } from './calendar.ts';
 import { yearlyLife, type LifeState } from './characters/life.ts';
+import { moveArmy } from './military/armyCommands.ts';
 import { afterBattle, applyPostCommand, isPostCommand, refreshPosts } from './characters/posts.ts';
 import { runTriggers } from './characters/traits.ts';
 import { updateIntel } from './fog.ts';
+import { applyDeal, isHuman, itemProblem, valueDeal } from './diplomacy/deals.ts';
+import {
+  addGrievance,
+  changeReputation,
+  tradeAllowed,
+  withRelation,
+} from './diplomacy/relations.ts';
+import { onWarDeclared, turnlyDiplomacy, yearlyDiplomacy } from './diplomacy/upkeep.ts';
+import {
+  applyReligionCommand,
+  isReligionCommand,
+  resolveSanctionedWars,
+  yearlyConversion,
+  yearlyStanding,
+} from './religion/religion.ts';
 import {
   agentUpkeepYear,
   applyAgentCommand,
@@ -76,15 +92,70 @@ export function applyCommands(
     else if (cmd.type === 'ProposePeace') {
       if (acceptsPeace(world.war, s, cmd.target, cmd.factionId)) {
         s = endWar(s, cmd.factionId, cmd.target);
+        s = withRelation(s, cmd.factionId, cmd.target, (r) => ({
+          ...r,
+          stance: 'peace',
+          sinceTurn: s.meta.turn,
+          lastWarTurn: s.meta.turn,
+        }));
         events.push({ type: 'PeaceMade', a: cmd.factionId, b: cmd.target });
       } else events.push({ type: 'PeaceRefused', by: cmd.target, target: cmd.factionId });
     } else if (cmd.type === 'DeclareWar') {
-      s = applyCommand(world, s, cmd);
-      events.push({ type: 'WarDeclared', by: cmd.factionId, target: cmd.target });
+      const r = onWarDeclared(world, s, cmd.factionId, cmd.target);
+      s = r.state;
+      events.push({ type: 'WarDeclared', by: cmd.factionId, target: cmd.target }, ...r.events);
+    } else if (cmd.type === 'ProposeDeal') {
+      if (isHuman(s, cmd.target)) {
+        const id = `offer_${s.meta.nextDealId}`;
+        s = {
+          ...s,
+          meta: { ...s.meta, nextDealId: s.meta.nextDealId + 1 },
+          offers: [
+            ...s.offers,
+            {
+              id,
+              from: cmd.factionId,
+              to: cmd.target,
+              items: cmd.items,
+              expiresTurn: s.meta.turn + world.diplomacy.offerTurns,
+            },
+          ],
+        };
+        events.push({ type: 'OfferReceived', offerId: id, from: cmd.factionId, to: cmd.target });
+      } else if (valueDeal(world, s, cmd.factionId, cmd.target, cmd.items).accepts) {
+        s = applyDeal(world, s, cmd.factionId, cmd.target, cmd.items);
+        events.push({
+          type: 'DealAccepted',
+          from: cmd.factionId,
+          to: cmd.target,
+          items: cmd.items.length,
+        });
+      } else events.push({ type: 'DealRefused', from: cmd.factionId, to: cmd.target });
+    } else if (cmd.type === 'AnswerOffer') {
+      const o = s.offers.find((x) => x.id === cmd.offerId)!;
+      s = { ...s, offers: s.offers.filter((x) => x.id !== cmd.offerId) };
+      const stillOk = o.items.every((i) => itemProblem(world, s, o.from, o.to, i) === null);
+      if (cmd.accept && stillOk) {
+        s = applyDeal(world, s, o.from, o.to, o.items);
+        events.push({ type: 'DealAccepted', from: o.from, to: o.to, items: o.items.length });
+      } else events.push({ type: 'DealRefused', from: o.from, to: o.to });
+    } else if (isReligionCommand(cmd)) {
+      const r = applyReligionCommand(world, s, cmd);
+      s = r.state;
+      events.push(...r.events);
     } else if (isCombatCommand(cmd)) {
       const before = s.armies;
       const r = applyCombatCommand(world, world.siege, s, cmd);
       s = r.state;
+      // Fighting ends any standing march order of the armies involved.
+      const involved = 'armyId' in cmd ? [cmd.armyId] : [];
+      if (cmd.type === 'AttackArmy') involved.push(cmd.targetArmyId);
+      for (const id of involved)
+        if (s.armies[id]?.plan) {
+          const { plan: _drop, ...rest } = s.armies[id]!;
+          void _drop;
+          s = { ...s, armies: { ...s.armies, [id]: rest } };
+        }
       const captured = r.events.find((e) => e.type === 'SettlementCaptured');
       const how =
         captured && captured.type === 'SettlementCaptured'
@@ -101,7 +172,14 @@ export function applyCommands(
           const after = afterBattle(world, s, e, how, before);
           s = after.state;
           extra.push(...after.events);
-        } else if (e.type === 'SettlementCaptured') s = recordWar(s, e.to, e.from, 0, 0, e.from);
+        } else if (e.type === 'SettlementCaptured') {
+          s = recordWar(s, e.to, e.from, 0, 0, e.from);
+          // Sacking costs reputation and leaves a grievance (brief §5.10).
+          if (e.sacked) {
+            s = changeReputation(s, e.to, -world.diplomacy.sackRep);
+            if (e.from !== 'independent') s = addGrievance(s, e.from, e.to, 30);
+          }
+        }
       }
       events.push(...r.events, ...extra);
     } else if (isPostCommand(cmd)) s = applyPostCommand(world, s, cmd);
@@ -109,6 +187,20 @@ export function applyCommands(
       const r = applyAgentCommand(world, s, cmd);
       s = r.state;
       events.push(...r.events);
+      // Assassins: a killing leaves a grievance; a caught assassin costs reputation (brief §5.10).
+      for (const e of r.events) {
+        if (
+          e.type !== 'AgentResult' ||
+          e.action !== 'assassinate' ||
+          e.targetOwner === 'independent'
+        )
+          continue;
+        if (e.success) s = addGrievance(s, e.targetOwner, e.owner, 30);
+        else if (e.agentLost) {
+          s = changeReputation(s, e.owner, -world.diplomacy.assassinRep);
+          s = addGrievance(s, e.targetOwner, e.owner, 20);
+        }
+      }
     } else s = applyCommand(world, s, cmd);
   }
   // A human player's own orders can reveal new ground; the AI's are recorded at the end of the turn.
@@ -241,7 +333,11 @@ export function resolveTurn(world: World, stateIn: GameState, rngIn: RngState): 
     if (st.owner === 'independent') continue;
     income[st.owner] =
       (income[st.owner] ?? 0) +
-      perTurn(settlementIncomeYear(world, settlements, id).net, pacing, turn);
+      perTurn(
+        settlementIncomeYear(world, settlements, id, (a, b) => tradeAllowed(state, a, b)).net,
+        pacing,
+        turn,
+      );
     expenses[st.owner] =
       (expenses[st.owner] ?? 0) + perTurn(garrisonUpkeepYear(world, st), pacing, turn);
   }
@@ -485,6 +581,15 @@ export function resolveTurn(world: World, stateIn: GameState, rngIn: RngState): 
       movement: movementOf(world, armies[aid]!.units),
       landed: false,
     };
+  // Standing orders: armies with a planned march carry on with the new turn's movement.
+  for (const aid of sortedIds(armies)) {
+    const plan = armies[aid]?.plan;
+    if (!plan || plan.length === 0) continue;
+    const moved = moveArmy(world, { ...state, armies, settlements }, aid, plan);
+    const after = moved.state.armies;
+    for (const id of sortedIds(after)) armies[id] = after[id]!;
+    for (const id of sortedIds(armies)) if (!after[id]) delete armies[id];
+  }
 
   // Order shown to players reflects the new state.
   for (const id of ids)
@@ -545,7 +650,20 @@ export function resolveTurn(world: World, stateIn: GameState, rngIn: RngState): 
     characters: life.characters,
     courts: life.courts,
   };
-  const settled = updateIntel(world, yearNext > yearNow ? refreshPosts(world, next) : next);
+  // Diplomacy and religion (brief §5.10–5.11): every turn, and on each new year.
+  const newYear = yearNext > yearNow;
+  let after: GameState = newYear ? refreshPosts(world, next) : next;
+  const turnly = turnlyDiplomacy(after);
+  after = turnly.state;
+  events.push(...turnly.events);
+  if (newYear) {
+    const yearly = yearlyDiplomacy(world, after);
+    after = yearlyStanding(world, yearlyConversion(world, yearly.state));
+    events.push(...yearly.events);
+  }
+  const holy = resolveSanctionedWars(world, after, newYear, rngAfter);
+  events.push(...holy.events);
+  const settled = updateIntel(world, { ...holy.state, rng: holy.rng });
   const date = dateOfTurn(nextTurn, pacing, state.meta.startYear);
   events.push({
     type: 'TurnStarted',
@@ -554,5 +672,5 @@ export function resolveTurn(world: World, stateIn: GameState, rngIn: RngState): 
     season: date.season,
     winterSeverity,
   });
-  return { state: settled, events, rng: rngAfter };
+  return { state: settled, events, rng: holy.rng };
 }

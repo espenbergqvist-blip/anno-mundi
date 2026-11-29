@@ -342,3 +342,14 @@ Defined in `ARCHITECTURE.md` §13. Validated by a Zod schema on load; failure sh
 - **Opposites:** gaining a trait first removes a level of an opposing trait.
 - **Retinue:** at most one new retinue member per check, and at most 8 in all.
 - **Text:** descriptions are locale keys (`trait.<id>.desc`, `retinue.<id>.desc`) in `locales/en.json`.
+
+## 18. Phase 5 additions — diplomacy and religion
+
+- **`data/diplomacy/*.json`** — treaties and wars in force at the start: `a`, `b`, `stance` (`war`, `neutral`, `ceasefire`, `peace`, `alliance` or `overlordship`), optional `overlord` (one of the two), `tradeRights` and `marriages`, and `provenance`.
+  - Every pair of realms not listed and not at war starts with trade rights (trade flowed before treaties existed).
+  - Validation: the factions exist, and no pair is listed twice.
+- **`data/authorities/authorities.json`** — religious authorities: `id`, `name`, `religion`, `seat` (settlement), `holder` (the faction holding the office, or null), `callTerm` (the faith's own words for a sanctioned war, used in descriptions), and `provenance`.
+  - Validation: the religion, seat and holder exist.
+- **Cultures:** a culture may set `protectedMinorities: true`, a protected-minority custom such as dhimmi status. It halves the order cost of other faiths.
+- **Deal items:** `peace`, `ceasefire`, `alliance`, `tradeRights`, `access` (grantor), `mapInfo`, `payment` (from, amount, years; 0 = once), `overlordship` (overlord), `marriage` (one person from each house), `settlement` (from, settlementId), `joinWar` (who, against) and `breakAlliance` (who, with). The schema is in `packages/sim/src/diplomacy/deals.ts`.
+- **Balance:** `diplomacy.*` holds deal values, thresholds, reputation costs, tribute and ceasefire length. `diplomacy.attitudeModifiers` is an ordered list. `religion.*` holds conversion, standing and Sanctioned War numbers.

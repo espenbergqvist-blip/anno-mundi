@@ -15,8 +15,10 @@ import {
   isLosing,
   nextInt,
   previewBattle,
+  regionRouteOpen,
   sameLandMass,
   sortedIds,
+  stanceOf,
   wallPctOf,
   yearsAtWar,
   type BattleSideInput,
@@ -110,6 +112,14 @@ function winChance(
   return previewBattle(world.battle, a, d, field, s.rng, salt, settings.aiResolves).attackerWinBp;
 }
 
+/** Treaties the AI keeps: never allies, overlord, vassals or a ceasefire; peace only for the aggressive. */
+function willingToAttack(s: GameState, f: string, other: string, personality: string): boolean {
+  const st = stanceOf(s, f, other);
+  if (st === 'alliance' || st === 'overlordship' || st === 'ceasefire') return false;
+  if (st === 'peace') return personality === 'expansionist' || personality === 'opportunist';
+  return true;
+}
+
 export function decideMilitary(
   world: World,
   state: GameState,
@@ -163,7 +173,8 @@ export function decideMilitary(
             o &&
             o !== faction &&
             o !== 'independent' &&
-            !s.wars.includes(o < faction ? `${o}|${faction}` : `${faction}|${o}`)
+            !s.wars.includes(o < faction ? `${o}|${faction}` : `${faction}|${o}`) &&
+            willingToAttack(s, faction, o, fdata.personality)
           )
             neighbours.add(o);
         }
@@ -314,9 +325,11 @@ export function decideMilitary(
         break;
       }
       // Different land masses: no land route can exist, so skip the search and try to sail.
-      const path = sameLandMass(world, army.tile, tile)
-        ? findPath(world, s, faction, army.tile, tile, settings.pathNodes)
-        : null;
+      // Skip hopeless searches: across the sea, or through closed borders (region graph check).
+      const path =
+        sameLandMass(world, army.tile, tile) && regionRouteOpen(world, s, faction, army.tile, tile)
+          ? findPath(world, s, faction, army.tile, tile, settings.pathNodes)
+          : null;
       if (!path) {
         // No land route: sail from the port the army stands in to the target port, if one is in range.
         const here = sortedIds(world.settlementTile).find(

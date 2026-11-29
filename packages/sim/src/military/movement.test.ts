@@ -182,7 +182,7 @@ describe('rivers, merging and garrisons', () => {
     expect(back.settlements['aa']!.garrison.length).toBe(garrisonBefore);
   });
 
-  it('rejects discontinuous paths, foreign armies and moves without movement', () => {
+  it('rejects discontinuous paths and foreign armies; without movement the route becomes next turn’s order', () => {
     const s = withArmies(base, [
       { id: 'mine', tile: T(100, 196) },
       { id: 'tired', tile: T(90, 196), movement: 0 },
@@ -190,13 +190,16 @@ describe('rivers, merging and garrisons', () => {
     const bad: Command[] = [
       { type: 'MoveArmy', factionId: 'alpha', armyId: 'mine', path: [T(103, 196)] },
       { type: 'MoveArmy', factionId: 'beta', armyId: 'mine', path: [T(101, 196)] },
-      { type: 'MoveArmy', factionId: 'alpha', armyId: 'tired', path: [T(91, 196)] },
     ];
     expect(applyCommands(world, s, bad).events.map((e) => e.type)).toEqual([
       'CommandRejected',
       'CommandRejected',
-      'CommandRejected',
     ]);
+    const later = applyCommands(world, s, [
+      { type: 'MoveArmy', factionId: 'alpha', armyId: 'tired', path: [T(91, 196)] },
+    ]).state;
+    expect(later.armies['tired']!.tile).toBe(T(90, 196));
+    expect(later.armies['tired']!.plan).toEqual([T(91, 196)]);
   });
 });
 
@@ -300,5 +303,61 @@ describe('land masses', () => {
     expect(sameLandMass(world, T(100), T(130))).toBe(true); // through the mountain gap
     expect(sameLandMass(world, T(100), T(125, 205))).toBe(false);
     expect(landComponents(world)).toBe(labels); // cached
+  });
+});
+
+describe('standing march orders (owner request)', () => {
+  it('a long march keeps the rest of its route and carries on next turn until it arrives', () => {
+    const s0 = testGame(world);
+    const start = T(100, 190);
+    const s = {
+      ...s0,
+      armies: {
+        a: {
+          id: 'a',
+          owner: 'alpha',
+          tile: start,
+          units: [{ unit: 'lw_spear', men: 100, exp: 0 }],
+          captain: { command: 1 },
+          general: null,
+          landed: false,
+          movement: 1200,
+        },
+      },
+    };
+    const path = Array.from({ length: 12 }, (_, i) => T(101 + i, 190));
+    let st = applyCommands(world, s, [
+      { type: 'MoveArmy', factionId: 'alpha', armyId: 'a', path },
+    ]).state;
+    const firstStop = st.armies['a']!.tile;
+    expect(firstStop).not.toBe(path.at(-1));
+    expect(st.armies['a']!.plan?.at(-1)).toBe(path.at(-1));
+    for (let t = 0; t < 4 && st.armies['a']!.plan; t++)
+      st = processTurn(world, st, [{ type: 'EndTurn', playerId: 'p1' }], st.rng).state;
+    expect(st.armies['a']!.tile).toBe(path.at(-1));
+    expect(st.armies['a']!.plan).toBeUndefined();
+  });
+
+  it('a new order replaces the old one; arriving ends it', () => {
+    const s0 = testGame(world);
+    const s = {
+      ...s0,
+      armies: {
+        a: {
+          id: 'a',
+          owner: 'alpha',
+          tile: T(100, 190),
+          units: [{ unit: 'lw_spear', men: 100, exp: 0 }],
+          captain: { command: 1 },
+          general: null,
+          landed: false,
+          movement: 1200,
+        },
+      },
+    };
+    const st = applyCommands(world, s, [
+      { type: 'MoveArmy', factionId: 'alpha', armyId: 'a', path: [T(101, 190)] },
+    ]).state;
+    expect(st.armies['a']!.plan).toBeUndefined();
   });
 });

@@ -5,6 +5,7 @@
  */
 import type { World } from '../economy/world.ts';
 import type { GameState } from '../state.ts';
+import { mayEnter } from '../diplomacy/relations.ts';
 import {
   IMPASSABLE,
   currentSnow,
@@ -98,8 +99,23 @@ export function findPath(
     const m = Math.min(dx, dy);
     return diag * m + (dy > dx ? minCost : ew) * Math.abs(dx - dy);
   };
+  // Neutral realms' land is closed without military access (brief §5.10).
+  const openLand = new Map<number, boolean>();
+  const closed_ = (t: number): boolean => {
+    const idx = map.region[t] ?? 0;
+    if (!idx) return false;
+    let ok = openLand.get(idx);
+    if (ok === undefined) {
+      const sid = map.regionSettlement[idx];
+      const owner = sid ? state.settlements[sid]?.owner : undefined;
+      ok = !owner || mayEnter(state, faction, owner);
+      openLand.set(idx, ok);
+    }
+    return !ok;
+  };
   const blocked = (t: number): boolean => {
     if (t === goal) return false;
+    if (closed_(t)) return true;
     if (armyAt.has(t)) return true;
     const sid = settlementAt.get(t);
     if (sid !== undefined && state.settlements[sid]!.owner !== faction) return true;
@@ -199,4 +215,41 @@ export function landComponents(world: World): Int32Array {
 export function sameLandMass(world: World, a: number, b: number): boolean {
   const l = landComponents(world);
   return l[a] !== 0 && l[a] === l[b];
+}
+
+/**
+ * Cheap pre-check on the region graph (about 100 regions instead of 700,000
+ * tiles): can `faction` reach the target's region through regions it may
+ * enter (own, hostile, Independent, or with access)? Returns true when it
+ * cannot tell (unclaimed land), so the real search still decides.
+ */
+export function regionRouteOpen(
+  world: World,
+  state: GameState,
+  faction: string,
+  from: number,
+  to: number,
+): boolean {
+  const map = world.map!;
+  const startSid = map.regionSettlement[map.region[from] ?? 0];
+  const goalSid = map.regionSettlement[map.region[to] ?? 0];
+  if (!startSid || !goalSid) return true;
+  if (startSid === goalSid) return true;
+  const open = (sid: string) => {
+    const owner = state.settlements[sid]?.owner;
+    return !owner || mayEnter(state, faction, owner);
+  };
+  const seen = new Set<string>([startSid]);
+  const queue = [startSid];
+  while (queue.length) {
+    const sid = queue.shift()!;
+    for (const n of world.neighbours[sid] ?? []) {
+      if (seen.has(n)) continue;
+      if (n === goalSid) return true;
+      if (!open(n)) continue;
+      seen.add(n);
+      queue.push(n);
+    }
+  }
+  return false;
 }

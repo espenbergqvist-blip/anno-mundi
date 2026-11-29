@@ -4,6 +4,7 @@ import { gunzipSync, gzipSync, strFromU8, strToU8 } from 'fflate';
 import {
   aiSettingsFrom,
   courtSettingsFrom,
+  diplomacySettingsFrom,
   factionStrength,
   militarySettingsFrom,
   playTurn,
@@ -18,6 +19,8 @@ import {
   battleInputs,
   buildOptions,
   findPath,
+  currentSnow,
+  stepCost,
   isHostile,
   movementOf,
   previewBattle,
@@ -25,6 +28,7 @@ import {
   warKey,
   yearsAtWar,
   agentUpkeepYear,
+  tradeAllowed,
   checkRecruit,
   dateOfTurn,
   knownOwners,
@@ -41,12 +45,22 @@ import {
   sortedIds,
   unitsOfCulture,
   type CombatCommand,
+  type DealItem,
   type Command,
   type GameEvent,
   type Stance,
   type GameState,
   type Pacing,
 } from '@anno/sim';
+import {
+  dealOptions,
+  dealPreview,
+  describeItem,
+  faithView,
+  offersView,
+  relationsView,
+  sanctionedView,
+} from './workerDiplomacy.ts';
 import {
   agentDetail,
   agentMarkers,
@@ -91,6 +105,7 @@ let world = buildGameWorld();
 const aiSettings = aiSettingsFrom(balance);
 const militarySettings = militarySettingsFrom(balance);
 const courtSettings = courtSettingsFrom(balance);
+const diplomacySettings = diplomacySettingsFrom(balance);
 const PREVIEW_RESOLVES = balanceNumber('battle.previewResolves');
 const INDEPENDENT_COLOR = '#9a9a9a';
 const PLAYER = 'p1';
@@ -128,7 +143,11 @@ function view(): WorkerGameView {
     if (st.owner === 'independent') continue;
     income[st.owner] =
       (income[st.owner] ?? 0) +
-      perTurn(settlementIncomeYear(world, s.settlements, id).net, s.meta.pacing, s.meta.turn);
+      perTurn(
+        settlementIncomeYear(world, s.settlements, id, (a, b) => tradeAllowed(s, a, b)).net,
+        s.meta.pacing,
+        s.meta.turn,
+      );
     expenses[st.owner] =
       (expenses[st.owner] ?? 0) +
       perTurn(garrisonUpkeepYear(world, st), s.meta.pacing, s.meta.turn);
@@ -175,6 +194,9 @@ const ORDER_PART_SIGNS: readonly [string, 1 | -1][] = [
   ['distance', -1],
   ['culture', -1],
   ['bankruptcy', -1],
+  ['conquest', -1],
+  ['governor', 1],
+  ['standing', 1],
 ];
 
 function settlementDetail(id: string) {
@@ -188,7 +210,7 @@ function settlementDetail(id: string) {
     string,
     number
   >;
-  const inc = settlementIncomeYear(world, s.settlements, id);
+  const inc = settlementIncomeYear(world, s.settlements, id, (a, b) => tradeAllowed(s, a, b));
   const upkeep = garrisonUpkeepYear(world, st);
   const pt = (y: number) => perTurn(y, pacing, turn);
   const owner = factionById.get(st.owner);
@@ -229,6 +251,7 @@ function settlementDetail(id: string) {
       .map((r) => ({ id: r, name: religionById.get(r)?.name ?? r, bp: st.religion[r]! }))
       .sort((a, b) => b.bp - a.bp),
     buildings: sortedIds(st.buildings).map((c) => ({
+      category: buildingById.get(c)?.category ?? 'economy',
       chain: c,
       name: chainName(c),
       level: st.buildings[c]!,
@@ -240,6 +263,11 @@ function settlementDetail(id: string) {
       level: q.level,
       levelName: levelName(q.chain, q.level),
       turnsLeft: q.turnsLeft,
+      totalTurns: Math.max(
+        q.turnsLeft,
+        (buildingById.get(q.chain)?.levels[q.level - 1]?.years ?? 1) * pacing,
+      ),
+      category: buildingById.get(q.chain)?.category ?? 'economy',
       cost: q.cost,
     })),
     buildOptions: mine
@@ -280,6 +308,7 @@ function settlementDetail(id: string) {
         : null,
     governorCandidates: mine ? candidates(world, s, st.owner, 'governor') : [],
     agentOptions: agentOptions(world, s, id, playerFaction()),
+    faithPressure: faithView(world, s, id)?.pressure ?? [],
     siege: st.siege
       ? {
           by: st.siege.by,
@@ -293,6 +322,8 @@ function settlementDetail(id: string) {
       unit: q.unit,
       name: unitById.get(q.unit)?.name ?? q.unit,
       turnsLeft: q.turnsLeft,
+      totalTurns: Math.max(q.turnsLeft, unitById.get(q.unit)?.turns ?? 1),
+      tags: [...(unitById.get(q.unit)?.tags ?? [])],
       cost: q.cost,
     })),
     recruitOptions: mine
@@ -407,6 +438,7 @@ function armyDetail(id: string) {
         ? characterView(world, s, s.characters[a.general]!, me)
         : null,
     generalCandidates: mine ? candidates(world, s, a.owner, 'general') : [],
+    plan: planOf(a),
   };
 }
 
@@ -414,6 +446,49 @@ function armyDetail(id: string) {
  * Plans an order for the army towards a tile: a move, a merge, or a move that
  * ends next to a target to attack. Never changes the game.
  */
+/** Which turn the army reaches each step of a route: 1 = this turn (owner request: coloured by turn). */
+function turnsAlong(costs: readonly number[], left0: number, full: number): number[] {
+  let left = left0;
+  let turn = 1;
+  const out: number[] = [];
+  for (const c of costs) {
+    if (c > left) {
+      turn++;
+      left = full;
+    }
+    left -= Math.min(c, left);
+    out.push(turn);
+  }
+  return out;
+}
+
+/** The army's standing march order, as tiles with the turn each is reached. */
+function planOf(a: {
+  tile: number;
+  plan?: number[];
+  movement: number;
+  units: readonly { unit: string }[];
+}) {
+  if (!a.plan?.length || !world.map) return null;
+  const snow = currentSnow(game());
+  const costs: number[] = [];
+  let prev = a.tile;
+  for (const t of a.plan) {
+    const c = prev % MAP_COLS;
+    const r = Math.floor(prev / MAP_COLS);
+    let dc = (t % MAP_COLS) - c;
+    if (dc > 1) dc = -1;
+    if (dc < -1) dc = 1;
+    costs.push(stepCost(world, snow, c, r, dc, Math.floor(t / MAP_COLS) - r));
+    prev = t;
+  }
+  // The order continues at the start of next turn with full movement.
+  return {
+    tiles: a.plan.map(colRow),
+    stepTurns: turnsAlong(costs, 0, movementOf(world, a.units)),
+  };
+}
+
 function planRoute(armyId: string, col: number, row: number) {
   const s = game();
   const a = s.armies[armyId];
@@ -436,31 +511,19 @@ function planRoute(armyId: string, col: number, row: number) {
     };
   const path = findPath(world, s, me, a.tile, goal);
   if (!path) return { blocked: 'noRoute' as const, target: null };
-  let used = 0;
-  let reachable = 0;
-  for (const c of path.costs) {
-    if (used + c > a.movement) break;
-    used += c;
-    reachable++;
-  }
+  const stepTurns = turnsAlong(path.costs, a.movement, movementOf(world, a.units));
+  const reachable = stepTurns.filter((t) => t === 1).length;
   const moveTiles = target ? path.tiles.slice(0, -1) : path.tiles;
   return {
     blocked: null,
     tiles: path.tiles.map(colRow),
+    stepTurns,
     reachable,
     movePath: moveTiles,
     /** Adjacent already: the attack can be ordered right away. */
     adjacentNow: target !== null && path.tiles.length === 1,
     target: target ? { ...target, ownerName: nameOfFaction(target.owner) } : null,
-    /** Turns needed at full movement (1 = this turn). */
-    turns:
-      reachable >= path.tiles.length
-        ? 1
-        : 1 +
-          Math.ceil(
-            path.costs.slice(reachable).reduce((t, c) => t + c, 0) /
-              Math.max(1, movementOf(world, a.units)),
-          ),
+    turns: stepTurns.at(-1) ?? 1,
   };
 }
 
@@ -717,6 +780,14 @@ const api = {
   },
   armies: armyMarkers,
   armyDetail,
+  relations: () => relationsView(world, game(), playerFaction()),
+  dealOptions: (target: string) => dealOptions(world, game(), playerFaction(), target),
+  dealPreview: (target: string, items: DealItem[]) =>
+    dealPreview(world, game(), playerFaction(), target, items),
+  offers: () => offersView(game(), playerFaction()),
+  faith: (id: string) => faithView(world, game(), id),
+  sanctioned: () => sanctionedView(world, game(), playerFaction()),
+  describeItems: (items: DealItem[]) => items.map((i) => describeItem(game(), i)),
   court: (faction?: string) =>
     courtView(world, game(), faction ?? playerFaction() ?? '', playerFaction()),
   character: (id: string) => {
@@ -752,6 +823,7 @@ const api = {
       undefined,
       militarySettings,
       courtSettings,
+      diplomacySettings,
     );
     turnStart = r.state;
     current = r.state;

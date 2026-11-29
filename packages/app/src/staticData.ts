@@ -21,6 +21,11 @@ import {
   characterRulesFrom,
   agentRulesFrom,
   fogRulesFrom,
+  diplomacyRulesFrom,
+  attitudeRulesFrom,
+  religionRulesFrom,
+  TreatyFileSchema,
+  ReligiousAuthorityFileSchema,
   AgentRecruitFileSchema,
   governorRulesFrom,
   battleRulesFrom,
@@ -41,6 +46,8 @@ import scenarioJson from '../../../data/scenarios/regional_slice.json';
 import traitsJson from '../../../data/traits/traits.json';
 import retinueJson from '../../../data/traits/retinue.json';
 import agentsJson from '../../../data/agents/agents.json';
+import treatiesJson from '../../../data/diplomacy/treaties_1000.json';
+import authoritiesJson from '../../../data/authorities/authorities.json';
 
 type Glob = Record<string, unknown>;
 const glob = {
@@ -95,6 +102,8 @@ export const names = files(glob.names).flatMap((f) => NamesFileSchema.parse(f));
 export const traits = TraitFileSchema.parse(traitsJson);
 export const retinue = RetinueFileSchema.parse(retinueJson);
 export const agentRecruit = AgentRecruitFileSchema.parse(agentsJson);
+export const treaties = TreatyFileSchema.parse(treatiesJson);
+export const authorities = ReligiousAuthorityFileSchema.parse(authoritiesJson);
 export const resources = ResourceFileSchema.parse(resourcesJson);
 export const scenario = ScenarioSchema.parse(scenarioJson);
 export const balance = BalanceSchema.parse(balanceJson);
@@ -169,5 +178,10 @@ export function buildGameWorld(map: WorldMap | null = null): World {
     governor: governorRulesFrom(balance),
     agents: agentRulesFrom(balance, agentRecruit),
     fog: fogRulesFrom(balance),
+    diplomacy: diplomacyRulesFrom(balance),
+    attitude: attitudeRulesFrom(balanceArray('diplomacy.attitudeModifiers')),
+    religion: religionRulesFrom(balance),
+    startingTreaties: treaties,
+    authorities,
   });
 }

@@ -15,6 +15,7 @@ import {
   isEligible,
   lawOf,
   postOf,
+  regionRouteOpen,
   sameLandMass,
   sortedIds,
   type AgentKind,
@@ -237,6 +238,7 @@ export function decideAgents(
     if (goal === null || cheb(world, goal, agent.tile) <= 1) continue;
     // No route can cross the sea: do not search for one.
     if (!sameLandMass(world, agent.tile, goal)) continue;
+    if (!regionRouteOpen(world, s, faction, agent.tile, goal)) continue;
     const path = findPath(world, s, faction, agent.tile, goal, Math.trunc(settings.pathNodes / 4));
     if (path && path.tiles.length)
       issue({ type: 'MoveAgent', factionId: faction, agentId: aid, path: path.tiles });
