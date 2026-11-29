@@ -1,0 +1,320 @@
+[
+  {
+    "id": "finnic_fur_market",
+    "name": "Fur market",
+    "category": "unique",
+    "levels": [
+      {
+        "level": 1,
+        "name": "Trading place",
+        "minTier": 1,
+        "cost": 600,
+        "years": 1,
+        "effects": [
+          {
+            "kind": "tradeBp",
+            "value": 800
+          }
+        ]
+      },
+      {
+        "level": 2,
+        "name": "Fur fair",
+        "minTier": 2,
+        "cost": 1300,
+        "years": 2,
+        "effects": [
+          {
+            "kind": "tradeBp",
+            "value": 1400
+          },
+          {
+            "kind": "taxBp",
+            "value": 300
+          }
+        ]
+      }
+    ],
+    "cityOnly": false,
+    "castleOnly": false,
+    "coastal": false,
+    "requiresResource": [],
+    "requiresReligion": null,
+    "requiresCulture": "finnic",
+    "nameByCulture": {},
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "building type: seasonal markets where forest peoples traded furs with Rus, Norse and Volga merchants; model knowledge — needs verification; effects invented for game balance"
+    }
+  },
+  {
+    "id": "baltic_amber_workshop",
+    "name": "Amber workshop",
+    "category": "unique",
+    "levels": [
+      {
+        "level": 1,
+        "name": "Amber workshop",
+        "minTier": 2,
+        "cost": 800,
+        "years": 2,
+        "effects": [
+          {
+            "kind": "tradeBp",
+            "value": 1000
+          }
+        ]
+      },
+      {
+        "level": 2,
+        "name": "Amber market",
+        "minTier": 3,
+        "cost": 1700,
+        "years": 3,
+        "effects": [
+          {
+            "kind": "tradeBp",
+            "value": 1700
+          },
+          {
+            "kind": "taxBp",
+            "value": 300
+          }
+        ]
+      }
+    ],
+    "cityOnly": false,
+    "castleOnly": false,
+    "coastal": false,
+    "requiresResource": [],
+    "requiresReligion": null,
+    "requiresCulture": "baltic",
+    "nameByCulture": {},
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "building type: gathering and working of Baltic amber for long-distance trade; model knowledge — needs verification; effects invented for game balance"
+    }
+  },
+  {
+    "id": "brythonic_llys",
+    "name": "Llys",
+    "category": "unique",
+    "levels": [
+      {
+        "level": 1,
+        "name": "Maerdref",
+        "minTier": 1,
+        "cost": 600,
+        "years": 1,
+        "effects": [
+          {
+            "kind": "farmBp",
+            "value": 600
+          },
+          {
+            "kind": "orderBp",
+            "value": 100
+          }
+        ]
+      },
+      {
+        "level": 2,
+        "name": "Llys",
+        "minTier": 2,
+        "cost": 1300,
+        "years": 2,
+        "effects": [
+          {
+            "kind": "farmBp",
+            "value": 900
+          },
+          {
+            "kind": "orderBp",
+            "value": 200
+          },
+          {
+            "kind": "taxBp",
+            "value": 300
+          }
+        ]
+      }
+    ],
+    "cityOnly": false,
+    "castleOnly": false,
+    "coastal": false,
+    "requiresResource": [],
+    "requiresReligion": null,
+    "requiresCulture": "brythonic",
+    "nameByCulture": {},
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "building type: the royal court (llys) of a commote with its demesne township (maerdref); model knowledge — needs verification; effects invented for game balance"
+    }
+  },
+  {
+    "id": "kurdish_zozan_pastures",
+    "name": "Zozan pastures",
+    "category": "unique",
+    "levels": [
+      {
+        "level": 1,
+        "name": "Zozan camp",
+        "minTier": 1,
+        "cost": 700,
+        "years": 1,
+        "effects": [
+          {
+            "kind": "farmBp",
+            "value": 800
+          },
+          {
+            "kind": "growthBp",
+            "value": 25
+          }
+        ]
+      },
+      {
+        "level": 2,
+        "name": "Zozan grounds",
+        "minTier": 2,
+        "cost": 1500,
+        "years": 2,
+        "effects": [
+          {
+            "kind": "farmBp",
+            "value": 1500
+          },
+          {
+            "kind": "growthBp",
+            "value": 50
+          },
+          {
+            "kind": "recruitSlots",
+            "value": 1
+          }
+        ]
+      }
+    ],
+    "cityOnly": false,
+    "castleOnly": false,
+    "coastal": false,
+    "requiresResource": [],
+    "requiresReligion": null,
+    "requiresCulture": "kurdish",
+    "nameByCulture": {},
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "building type: high summer pastures (zozan) used by herding families in seasonal movement; model knowledge — needs verification; effects invented for game balance"
+    }
+  },
+  {
+    "id": "songhai_river_harbour",
+    "name": "River harbour",
+    "category": "unique",
+    "levels": [
+      {
+        "level": 1,
+        "name": "Landing place",
+        "minTier": 2,
+        "cost": 800,
+        "years": 2,
+        "effects": [
+          {
+            "kind": "tradeBp",
+            "value": 1000
+          }
+        ]
+      },
+      {
+        "level": 2,
+        "name": "River harbour",
+        "minTier": 3,
+        "cost": 1700,
+        "years": 3,
+        "effects": [
+          {
+            "kind": "tradeBp",
+            "value": 1800
+          },
+          {
+            "kind": "taxBp",
+            "value": 300
+          }
+        ]
+      }
+    ],
+    "cityOnly": false,
+    "castleOnly": false,
+    "coastal": false,
+    "requiresResource": [],
+    "requiresReligion": null,
+    "requiresCulture": "songhai",
+    "nameByCulture": {},
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "building type: canoe landings and river markets of the middle Niger worked by Sorko boatmen; model knowledge — needs verification; effects invented for game balance"
+    }
+  },
+  {
+    "id": "yoruba_bead_workshop",
+    "name": "Bead workshop",
+    "category": "unique",
+    "levels": [
+      {
+        "level": 1,
+        "name": "Bead workshop",
+        "minTier": 2,
+        "cost": 900,
+        "years": 2,
+        "effects": [
+          {
+            "kind": "tradeBp",
+            "value": 1000
+          },
+          {
+            "kind": "taxBp",
+            "value": 200
+          }
+        ]
+      },
+      {
+        "level": 2,
+        "name": "Glass-bead works",
+        "minTier": 3,
+        "cost": 1800,
+        "years": 3,
+        "effects": [
+          {
+            "kind": "tradeBp",
+            "value": 1600
+          },
+          {
+            "kind": "taxBp",
+            "value": 400
+          },
+          {
+            "kind": "orderBp",
+            "value": 100
+          }
+        ]
+      }
+    ],
+    "cityOnly": false,
+    "castleOnly": false,
+    "coastal": false,
+    "requiresResource": [],
+    "requiresReligion": null,
+    "requiresCulture": "yoruba",
+    "nameByCulture": {},
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "building type: glass-making and bead workshops of Ifẹ̀, whose beads were traded widely in West Africa; model knowledge — needs verification; effects invented for game balance"
+    }
+  }
+]

@@ -554,7 +554,7 @@
   {
     "id": "central_sudanic_sorko_river_warriors",
     "name": "Sorko River Warriors",
-    "culture": "central_sudanic",
+    "culture": "songhai",
     "men": 120,
     "attack": 6,
     "defence": 6,
@@ -571,7 +571,7 @@
     "provenance": {
       "status": "estimated",
       "sourceIds": [],
-      "note": "Phase 9 regional unit.  Unit type and role: model knowledge — needs verification. Stats, cost and upkeep are invented for game balance."
+      "note": "Phase 9 regional unit.  Unit type and role: model knowledge — needs verification. Stats, cost and upkeep are invented for game balance.; moved to the Songhai culture in the Phase 9 follow-ups"
     }
   },
   {

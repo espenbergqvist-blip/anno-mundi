@@ -43,7 +43,7 @@
       }
     ],
     "tier": "ai_major",
-    "culture": "persian",
+    "culture": "kurdish",
     "religion": "sunni_islam",
     "religionSubtype": null,
     "capital": "ganja",
@@ -57,7 +57,7 @@
     "provenance": {
       "status": "estimated",
       "sourceIds": [],
-      "note": "model knowledge — needs verification. Phase 9 realm. Kurdish dynasty ruling Ganja and Arran; [U] no Kurdish culture in the data, persian used; [U] extent in 1000"
+      "note": "model knowledge — needs verification. Phase 9 realm. Kurdish dynasty ruling Ganja and Arran; Kurdish regional culture; [U] extent in 1000"
     }
   },
   {
@@ -76,7 +76,7 @@
       }
     ],
     "tier": "ai_major",
-    "culture": "persian",
+    "culture": "kurdish",
     "religion": "sunni_islam",
     "religionSubtype": null,
     "capital": "tabriz",
@@ -90,7 +90,7 @@
     "provenance": {
       "status": "estimated",
       "sourceIds": [],
-      "note": "model knowledge — needs verification. Phase 9 realm. Kurdicised dynasty of Arab origin ruling Tabrīz and Āzarbāyjān; [U] no Kurdish culture in the data, persian used; [U] extent in 1000"
+      "note": "model knowledge — needs verification. Phase 9 realm. Kurdicised dynasty of Arab origin ruling Tabrīz and Āzarbāyjān; Kurdish regional culture; [U] extent in 1000; [U] Kurdish culture for the dynasty (followups), its towns stay Persian"
     }
   },
   {
@@ -216,7 +216,7 @@
       }
     ],
     "tier": "ai_major",
-    "culture": "persian",
+    "culture": "kurdish",
     "religion": "sunni_islam",
     "religionSubtype": null,
     "capital": "dinavar",
@@ -230,7 +230,7 @@
     "provenance": {
       "status": "estimated",
       "sourceIds": [],
-      "note": "model knowledge — needs verification. Phase 9 realm. Kurdish emirate of Badr ibn Ḥasanawayh in the Zagros around Dīnawar; [U] no Kurdish culture in the data, persian used; [U] extent in 1000"
+      "note": "model knowledge — needs verification. Phase 9 realm. Kurdish emirate of Badr ibn Ḥasanawayh in the Zagros around Dīnawar; Kurdish regional culture; [U] extent in 1000"
     }
   },
   {

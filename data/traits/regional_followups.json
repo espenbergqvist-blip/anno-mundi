@@ -1,0 +1,666 @@
+[
+  {
+    "id": "finnic_rune_singer",
+    "category": "personal",
+    "levels": [
+      {
+        "level": 1,
+        "label": "Keeper of Old Songs",
+        "effects": {
+          "influence": 1
+        }
+      },
+      {
+        "level": 2,
+        "label": "Singer of the Long Runes",
+        "effects": {
+          "influence": 1,
+          "renown": 1
+        }
+      }
+    ],
+    "opposes": [],
+    "triggers": [
+      {
+        "when": "yearly",
+        "if": "age >= 25",
+        "chanceBp": 300,
+        "gain": 1
+      }
+    ],
+    "cultures": ["finnic"],
+    "description": "locale:trait.finnic_rune_singer.desc",
+    "provenance": {
+      "status": "invented",
+      "sourceIds": [],
+      "note": "original trait written for this game (followups); flavour drawn from model knowledge — needs verification"
+    }
+  },
+  {
+    "id": "finnic_winter_pathfinder",
+    "category": "military",
+    "levels": [
+      {
+        "level": 1,
+        "label": "Forest Pathfinder",
+        "effects": {
+          "command": 1
+        }
+      },
+      {
+        "level": 2,
+        "label": "Master of the Winter Roads",
+        "effects": {
+          "command": 1,
+          "morale": 1
+        }
+      }
+    ],
+    "opposes": [],
+    "triggers": [
+      {
+        "when": "battle",
+        "if": "battle.won == 1 && battle.odds <= 120",
+        "chanceBp": 1500,
+        "gain": 1
+      }
+    ],
+    "cultures": ["finnic"],
+    "description": "locale:trait.finnic_winter_pathfinder.desc",
+    "provenance": {
+      "status": "invented",
+      "sourceIds": [],
+      "note": "original trait written for this game (followups); flavour drawn from model knowledge — needs verification"
+    }
+  },
+  {
+    "id": "finnic_fur_tribute_holder",
+    "category": "governance",
+    "levels": [
+      {
+        "level": 1,
+        "label": "Gatherer of Pelts",
+        "effects": {
+          "administration": 1
+        }
+      },
+      {
+        "level": 2,
+        "label": "Lord of the Fur Roads",
+        "effects": {
+          "administration": 1,
+          "governorIncomeBp": 300
+        }
+      }
+    ],
+    "opposes": [],
+    "triggers": [
+      {
+        "when": "governor",
+        "if": "governor.built >= 1",
+        "chanceBp": 800,
+        "gain": 1
+      }
+    ],
+    "cultures": ["finnic"],
+    "description": "locale:trait.finnic_fur_tribute_holder.desc",
+    "provenance": {
+      "status": "invented",
+      "sourceIds": [],
+      "note": "original trait written for this game (followups); flavour drawn from model knowledge — needs verification"
+    }
+  },
+  {
+    "id": "baltic_grove_keeper",
+    "category": "faith",
+    "levels": [
+      {
+        "level": 1,
+        "label": "Keeper of the Sacred Grove",
+        "effects": {
+          "piety": 1
+        }
+      },
+      {
+        "level": 2,
+        "label": "Tender of the Eternal Fire",
+        "effects": {
+          "piety": 1,
+          "influence": 1
+        }
+      }
+    ],
+    "opposes": [],
+    "triggers": [
+      {
+        "when": "yearly",
+        "if": "piety >= 5",
+        "chanceBp": 500,
+        "gain": 1
+      }
+    ],
+    "cultures": ["baltic"],
+    "description": "locale:trait.baltic_grove_keeper.desc",
+    "provenance": {
+      "status": "invented",
+      "sourceIds": [],
+      "note": "original trait written for this game (followups); flavour drawn from model knowledge — needs verification"
+    }
+  },
+  {
+    "id": "baltic_raid_leader",
+    "category": "military",
+    "levels": [
+      {
+        "level": 1,
+        "label": "Leader of the Raid",
+        "effects": {
+          "command": 1
+        }
+      },
+      {
+        "level": 2,
+        "label": "Scourge of the Marches",
+        "effects": {
+          "command": 1,
+          "morale": 1
+        }
+      }
+    ],
+    "opposes": [],
+    "triggers": [
+      {
+        "when": "battle",
+        "if": "battle.won == 1 && battle.cavalryPct >= 30",
+        "chanceBp": 1500,
+        "gain": 1
+      }
+    ],
+    "cultures": ["baltic"],
+    "description": "locale:trait.baltic_raid_leader.desc",
+    "provenance": {
+      "status": "invented",
+      "sourceIds": [],
+      "note": "original trait written for this game (followups); flavour drawn from model knowledge — needs verification"
+    }
+  },
+  {
+    "id": "baltic_hillfort_lord",
+    "category": "governance",
+    "levels": [
+      {
+        "level": 1,
+        "label": "Holder of the Hillfort",
+        "effects": {
+          "administration": 1
+        }
+      },
+      {
+        "level": 2,
+        "label": "Lord of Many Forts",
+        "effects": {
+          "administration": 1,
+          "governorOrderBp": 200
+        }
+      }
+    ],
+    "opposes": [],
+    "triggers": [
+      {
+        "when": "governor",
+        "if": "governor.order >= 7000",
+        "chanceBp": 800,
+        "gain": 1
+      }
+    ],
+    "cultures": ["baltic"],
+    "description": "locale:trait.baltic_hillfort_lord.desc",
+    "provenance": {
+      "status": "invented",
+      "sourceIds": [],
+      "note": "original trait written for this game (followups); flavour drawn from model knowledge — needs verification"
+    }
+  },
+  {
+    "id": "brythonic_chair_patron",
+    "category": "personal",
+    "levels": [
+      {
+        "level": 1,
+        "label": "Host of the Bards",
+        "effects": {
+          "influence": 1
+        }
+      },
+      {
+        "level": 2,
+        "label": "Patron of the Bardic Chair",
+        "effects": {
+          "influence": 1,
+          "renown": 1
+        }
+      }
+    ],
+    "opposes": [],
+    "triggers": [
+      {
+        "when": "yearly",
+        "if": "influence >= 4",
+        "chanceBp": 300,
+        "gain": 1
+      }
+    ],
+    "cultures": ["brythonic"],
+    "description": "locale:trait.brythonic_chair_patron.desc",
+    "provenance": {
+      "status": "invented",
+      "sourceIds": [],
+      "note": "original trait written for this game (followups); flavour drawn from model knowledge — needs verification"
+    }
+  },
+  {
+    "id": "brythonic_law_learned",
+    "category": "governance",
+    "levels": [
+      {
+        "level": 1,
+        "label": "Learned in the Laws",
+        "effects": {
+          "administration": 1
+        }
+      },
+      {
+        "level": 2,
+        "label": "Keeper of the Old Law",
+        "effects": {
+          "administration": 1,
+          "governorOrderBp": 150
+        }
+      }
+    ],
+    "opposes": [],
+    "triggers": [
+      {
+        "when": "governor",
+        "if": "governor.order >= 6000",
+        "chanceBp": 800,
+        "gain": 1
+      }
+    ],
+    "cultures": ["brythonic"],
+    "description": "locale:trait.brythonic_law_learned.desc",
+    "provenance": {
+      "status": "invented",
+      "sourceIds": [],
+      "note": "original trait written for this game (followups); flavour drawn from model knowledge — needs verification"
+    }
+  },
+  {
+    "id": "brythonic_upland_defender",
+    "category": "military",
+    "levels": [
+      {
+        "level": 1,
+        "label": "Upland Skirmisher",
+        "effects": {
+          "command": 1
+        }
+      },
+      {
+        "level": 2,
+        "label": "Defender of the Mountains",
+        "effects": {
+          "command": 1,
+          "renown": 1
+        }
+      }
+    ],
+    "opposes": [],
+    "triggers": [
+      {
+        "when": "battle",
+        "if": "battle.won == 1 && battle.odds <= 120",
+        "chanceBp": 1500,
+        "gain": 1
+      }
+    ],
+    "cultures": ["brythonic"],
+    "description": "locale:trait.brythonic_upland_defender.desc",
+    "provenance": {
+      "status": "invented",
+      "sourceIds": [],
+      "note": "original trait written for this game (followups); flavour drawn from model knowledge — needs verification"
+    }
+  },
+  {
+    "id": "kurdish_clan_chief",
+    "category": "personal",
+    "levels": [
+      {
+        "level": 1,
+        "label": "Head of the Clan",
+        "effects": {
+          "influence": 1
+        }
+      },
+      {
+        "level": 2,
+        "label": "Chief of Many Clans",
+        "effects": {
+          "influence": 2
+        }
+      }
+    ],
+    "opposes": [],
+    "triggers": [
+      {
+        "when": "yearly",
+        "if": "ruler == 1 && influence >= 4",
+        "chanceBp": 500,
+        "gain": 1
+      }
+    ],
+    "cultures": ["kurdish"],
+    "description": "locale:trait.kurdish_clan_chief.desc",
+    "provenance": {
+      "status": "invented",
+      "sourceIds": [],
+      "note": "original trait written for this game (followups); flavour drawn from model knowledge — needs verification"
+    }
+  },
+  {
+    "id": "kurdish_pass_rider",
+    "category": "military",
+    "levels": [
+      {
+        "level": 1,
+        "label": "Rider of the Passes",
+        "effects": {
+          "command": 1
+        }
+      },
+      {
+        "level": 2,
+        "label": "Shield of the Highlands",
+        "effects": {
+          "command": 1,
+          "morale": 1
+        }
+      }
+    ],
+    "opposes": [],
+    "triggers": [
+      {
+        "when": "battle",
+        "if": "battle.won == 1 && battle.attacker == 0",
+        "chanceBp": 1500,
+        "gain": 1
+      }
+    ],
+    "cultures": ["kurdish"],
+    "description": "locale:trait.kurdish_pass_rider.desc",
+    "provenance": {
+      "status": "invented",
+      "sourceIds": [],
+      "note": "original trait written for this game (followups); flavour drawn from model knowledge — needs verification"
+    }
+  },
+  {
+    "id": "kurdish_pious_endower",
+    "category": "faith",
+    "levels": [
+      {
+        "level": 1,
+        "label": "Builder of Mosques",
+        "effects": {
+          "piety": 1
+        }
+      },
+      {
+        "level": 2,
+        "label": "Patron of Scholars",
+        "effects": {
+          "piety": 2,
+          "governorOrderBp": 100
+        }
+      }
+    ],
+    "opposes": [],
+    "triggers": [
+      {
+        "when": "yearly",
+        "if": "piety >= 5",
+        "chanceBp": 500,
+        "gain": 1
+      }
+    ],
+    "cultures": ["kurdish"],
+    "description": "locale:trait.kurdish_pious_endower.desc",
+    "provenance": {
+      "status": "invented",
+      "sourceIds": [],
+      "note": "original trait written for this game (followups); flavour drawn from model knowledge — needs verification"
+    }
+  },
+  {
+    "id": "songhai_river_commander",
+    "category": "military",
+    "levels": [
+      {
+        "level": 1,
+        "label": "Commander of Canoes",
+        "effects": {
+          "command": 1
+        }
+      },
+      {
+        "level": 2,
+        "label": "Master of the River Fleet",
+        "effects": {
+          "command": 2
+        }
+      }
+    ],
+    "opposes": [],
+    "triggers": [
+      {
+        "when": "battle",
+        "if": "battle.sea == 1 && battle.won == 1",
+        "chanceBp": 2500,
+        "gain": 1
+      }
+    ],
+    "cultures": ["songhai"],
+    "description": "locale:trait.songhai_river_commander.desc",
+    "provenance": {
+      "status": "invented",
+      "sourceIds": [],
+      "note": "original trait written for this game (followups); flavour drawn from model knowledge — needs verification"
+    }
+  },
+  {
+    "id": "songhai_friend_of_scholars",
+    "category": "faith",
+    "levels": [
+      {
+        "level": 1,
+        "label": "Friend of the Learned",
+        "effects": {
+          "piety": 1
+        }
+      },
+      {
+        "level": 2,
+        "label": "Patron of the Alfas",
+        "effects": {
+          "piety": 1,
+          "influence": 1
+        }
+      }
+    ],
+    "opposes": [],
+    "triggers": [
+      {
+        "when": "yearly",
+        "if": "ruler == 1 && piety >= 4",
+        "chanceBp": 500,
+        "gain": 1
+      }
+    ],
+    "cultures": ["songhai"],
+    "description": "locale:trait.songhai_friend_of_scholars.desc",
+    "provenance": {
+      "status": "invented",
+      "sourceIds": [],
+      "note": "original trait written for this game (followups); flavour drawn from model knowledge — needs verification"
+    }
+  },
+  {
+    "id": "songhai_horse_captain",
+    "category": "military",
+    "levels": [
+      {
+        "level": 1,
+        "label": "Captain of Horse",
+        "effects": {
+          "command": 1
+        }
+      },
+      {
+        "level": 2,
+        "label": "Conqueror along the River",
+        "effects": {
+          "command": 1,
+          "morale": 1
+        }
+      }
+    ],
+    "opposes": [],
+    "triggers": [
+      {
+        "when": "battle",
+        "if": "battle.won == 1 && battle.cavalryPct >= 30",
+        "chanceBp": 1500,
+        "gain": 1
+      }
+    ],
+    "cultures": ["songhai"],
+    "description": "locale:trait.songhai_horse_captain.desc",
+    "provenance": {
+      "status": "invented",
+      "sourceIds": [],
+      "note": "original trait written for this game (followups); flavour drawn from model knowledge — needs verification"
+    }
+  },
+  {
+    "id": "yoruba_ifa_consulter",
+    "category": "faith",
+    "levels": [
+      {
+        "level": 1,
+        "label": "Consults Ifá",
+        "effects": {
+          "piety": 1
+        }
+      },
+      {
+        "level": 2,
+        "label": "Guided by the Babaláwo",
+        "effects": {
+          "piety": 1,
+          "influence": 1
+        }
+      }
+    ],
+    "opposes": [],
+    "triggers": [
+      {
+        "when": "yearly",
+        "if": "piety >= 5",
+        "chanceBp": 500,
+        "gain": 1
+      }
+    ],
+    "cultures": ["yoruba"],
+    "description": "locale:trait.yoruba_ifa_consulter.desc",
+    "provenance": {
+      "status": "invented",
+      "sourceIds": [],
+      "note": "original trait written for this game (followups); flavour drawn from model knowledge — needs verification"
+    }
+  },
+  {
+    "id": "yoruba_crafts_patron",
+    "category": "governance",
+    "levels": [
+      {
+        "level": 1,
+        "label": "Patron of Bead-makers",
+        "effects": {
+          "administration": 1
+        }
+      },
+      {
+        "level": 2,
+        "label": "Patron of the Brass-casters",
+        "effects": {
+          "administration": 1,
+          "governorIncomeBp": 400
+        }
+      }
+    ],
+    "opposes": [],
+    "triggers": [
+      {
+        "when": "governor",
+        "if": "governor.built >= 1",
+        "chanceBp": 800,
+        "gain": 1
+      }
+    ],
+    "cultures": ["yoruba"],
+    "description": "locale:trait.yoruba_crafts_patron.desc",
+    "provenance": {
+      "status": "invented",
+      "sourceIds": [],
+      "note": "original trait written for this game (followups); flavour drawn from model knowledge — needs verification"
+    }
+  },
+  {
+    "id": "yoruba_war_chief",
+    "category": "military",
+    "levels": [
+      {
+        "level": 1,
+        "label": "Warrior of Renown",
+        "effects": {
+          "command": 1
+        }
+      },
+      {
+        "level": 2,
+        "label": "Great War Chief",
+        "effects": {
+          "command": 1,
+          "renown": 1
+        }
+      }
+    ],
+    "opposes": [],
+    "triggers": [
+      {
+        "when": "battle",
+        "if": "battle.won == 1 && battle.attacker == 1",
+        "chanceBp": 1500,
+        "gain": 1
+      }
+    ],
+    "cultures": ["yoruba"],
+    "description": "locale:trait.yoruba_war_chief.desc",
+    "provenance": {
+      "status": "invented",
+      "sourceIds": [],
+      "note": "original trait written for this game (followups); flavour drawn from model knowledge — needs verification"
+    }
+  }
+]

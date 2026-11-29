@@ -89,7 +89,7 @@
     "historicalPopulationEstimate": null,
     "owner1000": "gao",
     "localPolityName": null,
-    "culture": "central_sudanic",
+    "culture": "songhai",
     "religionShares": {
       "west_african_traditional": 6000,
       "sunni_islam": 4000
@@ -939,7 +939,7 @@
     "historicalPopulationEstimate": null,
     "owner1000": "ife",
     "localPolityName": null,
-    "culture": "central_sudanic",
+    "culture": "yoruba",
     "religionShares": {
       "west_african_traditional": 10000
     },
@@ -3225,7 +3225,7 @@
     "historicalPopulationEstimate": null,
     "owner1000": "gao",
     "localPolityName": null,
-    "culture": "central_sudanic",
+    "culture": "songhai",
     "religionShares": {
       "west_african_traditional": 9000,
       "sunni_islam": 1000
@@ -3302,7 +3302,7 @@
     "historicalPopulationEstimate": null,
     "owner1000": "independent",
     "localPolityName": "Bura culture communities",
-    "culture": "central_sudanic",
+    "culture": "songhai",
     "religionShares": {
       "west_african_traditional": 10000
     },
@@ -3354,6 +3354,11 @@
         "status": "invented",
         "sourceIds": [],
         "note": "game scale: tier follows gamePopulation (balance.json settlement.cityTierMinPop)"
+      },
+      "culture": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification; [U] regional culture: the Bura culture of the Niger valley is often linked to Songhai ancestors; songhai chosen"
       }
     }
   },
@@ -4520,7 +4525,7 @@
     "historicalPopulationEstimate": null,
     "owner1000": "ife",
     "localPolityName": null,
-    "culture": "central_sudanic",
+    "culture": "yoruba",
     "religionShares": {
       "west_african_traditional": 10000
     },
@@ -4573,6 +4578,11 @@
         "status": "invented",
         "sourceIds": [],
         "note": "game scale: tier follows gamePopulation (balance.json settlement.cityTierMinPop)"
+      },
+      "culture": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "model knowledge — needs verification; [U] regional culture: Yoruba with strong Edo (Benin) influence; yoruba chosen"
       }
     }
   },
@@ -4596,7 +4606,7 @@
     "historicalPopulationEstimate": null,
     "owner1000": "independent",
     "localPolityName": "Ijebu (Sungbo’s Eredo)",
-    "culture": "central_sudanic",
+    "culture": "yoruba",
     "religionShares": {
       "west_african_traditional": 10000
     },
@@ -4672,7 +4682,7 @@
     "historicalPopulationEstimate": null,
     "owner1000": "independent",
     "localPolityName": "Early Ọ̀yọ́",
-    "culture": "central_sudanic",
+    "culture": "yoruba",
     "religionShares": {
       "west_african_traditional": 10000
     },
