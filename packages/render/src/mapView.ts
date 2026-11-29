@@ -98,6 +98,8 @@ const HIT_RADIUS_PX = 14;
 /** Extra tiles laid out beyond each screen edge so small pans need no relayout. */
 const LAYOUT_MARGIN_TILES = CHUNK;
 const LABEL_FONT = 'anno-labels';
+/** Route colours by turn: this turn, then the next ones (owner request). */
+const TURN_COLORS = ['#7ee07e', '#f4e36b', '#f5a54a', '#e8604f', '#c25bd6', '#6f86e8'];
 /** Snow opacity while the political map is shown (owner feedback: snow hid the colours). */
 const POLITICAL_SNOW_ALPHA = 0.3;
 /** Zoom (pixels per tile) from which every city name is shown; capitals always are. */
@@ -777,6 +779,18 @@ export async function createMapView(host: HTMLElement, opts: MapViewOptions): Pr
     const kFirst = Math.ceil((range.left - maxX - 1) / map.cols);
     for (let k = kFirst; minX + k * map.cols < range.right; k++) {
       const shift = k * map.cols - originX;
+      // A trail joining the steps, coloured by turn, under the dots.
+      for (let i = 1; i < path.tiles.length; i++) {
+        const turn = path.turns?.[i] ?? (i < path.reachable ? 1 : 2);
+        pathLayer
+          .moveTo((xs[i - 1]! + 0.5 + shift) * cam.ppt, (path.tiles[i - 1]!.row + 0.5) * cam.ppt)
+          .lineTo((xs[i]! + 0.5 + shift) * cam.ppt, (path.tiles[i]!.row + 0.5) * cam.ppt)
+          .stroke({
+            color: TURN_COLORS[(turn - 1) % TURN_COLORS.length]!,
+            width: Math.max(2, r * 0.8),
+            alpha: 0.85,
+          });
+      }
       path.tiles.forEach((t, i) => {
         const gx = (xs[i]! + 0.5 + shift) * cam.ppt;
         const gy = (t.row + 0.5) * cam.ppt;
@@ -790,10 +804,13 @@ export async function createMapView(host: HTMLElement, opts: MapViewOptions): Pr
             .lineTo(gx - s, gy + s)
             .stroke({ color: '#d33b2c', width: 3 });
         } else {
+          // Each turn of the march has its own colour; the stop at the end of a turn is drawn larger.
+          const turn = path!.turns?.[i] ?? (i < path!.reachable ? 1 : 2);
+          const endOfTurn = last || (path!.turns?.[i + 1] ?? turn) !== turn;
           pathLayer
-            .circle(gx, gy, last ? r * 1.4 : r)
-            .fill(i < path!.reachable ? { color: '#fff3b0' } : { color: '#3a3a3a', alpha: 0.75 })
-            .stroke({ color: '#1b1b1b', width: 1.5 });
+            .circle(gx, gy, endOfTurn ? r * 1.5 : r)
+            .fill({ color: TURN_COLORS[(turn - 1) % TURN_COLORS.length]! })
+            .stroke({ color: '#1b1b1b', width: endOfTurn ? 2 : 1.2 });
         }
       });
     }

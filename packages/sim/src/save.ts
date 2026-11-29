@@ -136,6 +136,7 @@ export const GameStateSchema = z
           captain: z.object({ command: z.number().int().min(0).max(10) }).strict(),
           general: z.string().nullable(),
           landed: z.boolean(),
+          plan: z.array(z.number().int().min(0)).max(2000).optional(),
           movement: z.number().int().min(0),
         })
         .strict(),

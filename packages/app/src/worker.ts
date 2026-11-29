@@ -19,6 +19,8 @@ import {
   battleInputs,
   buildOptions,
   findPath,
+  currentSnow,
+  stepCost,
   isHostile,
   movementOf,
   previewBattle,
@@ -428,6 +430,7 @@ function armyDetail(id: string) {
         ? characterView(world, s, s.characters[a.general]!, me)
         : null,
     generalCandidates: mine ? candidates(world, s, a.owner, 'general') : [],
+    plan: planOf(a),
   };
 }
 
@@ -435,6 +438,49 @@ function armyDetail(id: string) {
  * Plans an order for the army towards a tile: a move, a merge, or a move that
  * ends next to a target to attack. Never changes the game.
  */
+/** Which turn the army reaches each step of a route: 1 = this turn (owner request: coloured by turn). */
+function turnsAlong(costs: readonly number[], left0: number, full: number): number[] {
+  let left = left0;
+  let turn = 1;
+  const out: number[] = [];
+  for (const c of costs) {
+    if (c > left) {
+      turn++;
+      left = full;
+    }
+    left -= Math.min(c, left);
+    out.push(turn);
+  }
+  return out;
+}
+
+/** The army's standing march order, as tiles with the turn each is reached. */
+function planOf(a: {
+  tile: number;
+  plan?: number[];
+  movement: number;
+  units: readonly { unit: string }[];
+}) {
+  if (!a.plan?.length || !world.map) return null;
+  const snow = currentSnow(game());
+  const costs: number[] = [];
+  let prev = a.tile;
+  for (const t of a.plan) {
+    const c = prev % MAP_COLS;
+    const r = Math.floor(prev / MAP_COLS);
+    let dc = (t % MAP_COLS) - c;
+    if (dc > 1) dc = -1;
+    if (dc < -1) dc = 1;
+    costs.push(stepCost(world, snow, c, r, dc, Math.floor(t / MAP_COLS) - r));
+    prev = t;
+  }
+  // The order continues at the start of next turn with full movement.
+  return {
+    tiles: a.plan.map(colRow),
+    stepTurns: turnsAlong(costs, 0, movementOf(world, a.units)),
+  };
+}
+
 function planRoute(armyId: string, col: number, row: number) {
   const s = game();
   const a = s.armies[armyId];
@@ -457,31 +503,19 @@ function planRoute(armyId: string, col: number, row: number) {
     };
   const path = findPath(world, s, me, a.tile, goal);
   if (!path) return { blocked: 'noRoute' as const, target: null };
-  let used = 0;
-  let reachable = 0;
-  for (const c of path.costs) {
-    if (used + c > a.movement) break;
-    used += c;
-    reachable++;
-  }
+  const stepTurns = turnsAlong(path.costs, a.movement, movementOf(world, a.units));
+  const reachable = stepTurns.filter((t) => t === 1).length;
   const moveTiles = target ? path.tiles.slice(0, -1) : path.tiles;
   return {
     blocked: null,
     tiles: path.tiles.map(colRow),
+    stepTurns,
     reachable,
     movePath: moveTiles,
     /** Adjacent already: the attack can be ordered right away. */
     adjacentNow: target !== null && path.tiles.length === 1,
     target: target ? { ...target, ownerName: nameOfFaction(target.owner) } : null,
-    /** Turns needed at full movement (1 = this turn). */
-    turns:
-      reachable >= path.tiles.length
-        ? 1
-        : 1 +
-          Math.ceil(
-            path.costs.slice(reachable).reduce((t, c) => t + c, 0) /
-              Math.max(1, movementOf(world, a.units)),
-          ),
+    turns: stepTurns.at(-1) ?? 1,
   };
 }
 

@@ -164,7 +164,7 @@ export function validateArmyCommand(
         : null;
     }
     case 'MoveArmy': {
-      if (army.movement <= 0) return 'no movement left this turn';
+      // With no movement left, the route simply becomes the army's order for the coming turns.
       let prev = army.tile;
       for (const t of cmd.path) {
         if (!areAdjacent(world, prev, t)) return 'the path is not continuous';
@@ -214,6 +214,8 @@ export function moveArmy(
   let stop: MoveOutcome['stop'] = 'arrived';
   let contact: MoveOutcome['contact'] = null;
   let mergeInto: string | null = null;
+  // Index of the first step not yet taken (what is left becomes the army's standing order).
+  let taken = 0;
   for (let i = 0; i < path.length; i++) {
     const next = path[i]!;
     const c = tile % map.cols;
@@ -264,6 +266,7 @@ export function moveArmy(
     const river = crossesRiver(map, c, r, dc, dr);
     tile = next;
     movement -= cost;
+    taken = i + 1;
     if (river) {
       movement = 0;
       stop = i === path.length - 1 ? 'arrived' : 'river';
@@ -300,8 +303,15 @@ export function moveArmy(
     delete armies[armyId];
     return { state: { ...state, armies }, stop, contact: null };
   }
+  // Out of movement (or stopped by a river) with road left: the army keeps the rest as its order
+  // and carries on at the start of the next turn (owner request). Anything else ends the order.
+  const rest = path.slice(taken);
+  const keep = (stop === 'movement' || stop === 'river') && rest.length > 0;
+  const moved: ArmyState = { ...army, tile, movement };
+  if (keep) moved.plan = rest;
+  else delete moved.plan;
   return {
-    state: { ...state, armies: { ...state.armies, [armyId]: { ...army, tile, movement } } },
+    state: { ...state, armies: { ...state.armies, [armyId]: moved } },
     stop,
     contact,
   };
@@ -340,7 +350,10 @@ export function applyArmyCommand(world: World, state: GameState, cmd: ArmyComman
       const tile = landingTile(world, state, cmd.factionId, cmd.toSettlement)!;
       return {
         ...state,
-        armies: { ...state.armies, [army.id]: { ...army, tile, movement: 0, landed: true } },
+        armies: {
+          ...state.armies,
+          [army.id]: { ...army, tile, movement: 0, landed: true, plan: undefined },
+        },
       };
     }
     case 'DeclareWar':

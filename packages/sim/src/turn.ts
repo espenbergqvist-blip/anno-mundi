@@ -1,5 +1,6 @@
 import { dateOfTurn } from './calendar.ts';
 import { yearlyLife, type LifeState } from './characters/life.ts';
+import { moveArmy } from './military/armyCommands.ts';
 import { afterBattle, applyPostCommand, isPostCommand, refreshPosts } from './characters/posts.ts';
 import { runTriggers } from './characters/traits.ts';
 import { updateIntel } from './fog.ts';
@@ -146,6 +147,15 @@ export function applyCommands(
       const before = s.armies;
       const r = applyCombatCommand(world, world.siege, s, cmd);
       s = r.state;
+      // Fighting ends any standing march order of the armies involved.
+      const involved = 'armyId' in cmd ? [cmd.armyId] : [];
+      if (cmd.type === 'AttackArmy') involved.push(cmd.targetArmyId);
+      for (const id of involved)
+        if (s.armies[id]?.plan) {
+          const { plan: _drop, ...rest } = s.armies[id]!;
+          void _drop;
+          s = { ...s, armies: { ...s.armies, [id]: rest } };
+        }
       const captured = r.events.find((e) => e.type === 'SettlementCaptured');
       const how =
         captured && captured.type === 'SettlementCaptured'
@@ -571,6 +581,15 @@ export function resolveTurn(world: World, stateIn: GameState, rngIn: RngState): 
       movement: movementOf(world, armies[aid]!.units),
       landed: false,
     };
+  // Standing orders: armies with a planned march carry on with the new turn's movement.
+  for (const aid of sortedIds(armies)) {
+    const plan = armies[aid]?.plan;
+    if (!plan || plan.length === 0) continue;
+    const moved = moveArmy(world, { ...state, armies, settlements }, aid, plan);
+    const after = moved.state.armies;
+    for (const id of sortedIds(after)) armies[id] = after[id]!;
+    for (const id of sortedIds(armies)) if (!after[id]) delete armies[id];
+  }
 
   // Order shown to players reflects the new state.
   for (const id of ids)

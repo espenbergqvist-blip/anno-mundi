@@ -620,6 +620,17 @@ export function App({ map, worker }: { map: MapInput; worker: Comlink.Remote<Wor
     setAgentSel(c.kind === 'agent' ? c.id : null);
   };
 
+  /** Shows the selected army's standing march order (if any) when nothing else is previewed. */
+  const showPlan = useCallback(() => {
+    const p = army?.isMine ? army.plan : null;
+    viewRef.current?.setPathPreview(
+      p ? { tiles: p.tiles, reachable: 0, attack: false, turns: p.stepTurns } : null,
+    );
+  }, [army]);
+  useEffect(() => {
+    showPlan();
+  }, [showPlan]);
+
   // Live route preview while an own army is selected.
   const hoverSeq = useRef(0);
   hoverRef.current = (tile) => {
@@ -633,15 +644,20 @@ export function App({ map, worker }: { map: MapInput; worker: Comlink.Remote<Wor
       });
       return;
     }
-    if (!tile || !armySel || !army?.isMine || army.movement <= 0) {
-      viewRef.current?.setPathPreview(null);
+    if (!tile || !armySel || !army?.isMine) {
+      showPlan();
       return;
     }
     void worker.planRoute(armySel, tile.col, tile.row).then((plan) => {
       if (seq !== hoverSeq.current) return;
       viewRef.current?.setPathPreview(
         plan && plan.blocked === null
-          ? { tiles: plan.tiles, reachable: plan.reachable, attack: plan.target !== null }
+          ? {
+              tiles: plan.tiles,
+              reachable: plan.reachable,
+              attack: plan.target !== null,
+              turns: plan.stepTurns,
+            }
           : null,
       );
     });

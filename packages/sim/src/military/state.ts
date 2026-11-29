@@ -18,6 +18,8 @@ export interface ArmyState {
   general: string | null;
   /** Came ashore from the sea this turn (for sea-raiding traits). */
   landed: boolean;
+  /** The rest of a multi-turn march, followed at the start of each turn (owner request, Phase 5). */
+  plan?: number[];
   /** Movement left this turn, hundredths of a point. */
   movement: number;
 }
