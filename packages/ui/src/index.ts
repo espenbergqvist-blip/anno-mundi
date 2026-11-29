@@ -8,6 +8,7 @@ export {
   RegionLabel,
   Notices,
   type NoticeView,
+  Handover,
   DebugOverlay,
   MinimapCanvas,
   TurnBanner,

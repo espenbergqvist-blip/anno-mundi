@@ -165,3 +165,43 @@ export function Notices({ items, onClose }: { items: NoticeView[]; onClose: () =
     </div>
   );
 }
+
+/**
+ * Hot-seat (Phase 8): an opaque screen between players. It hides the map and every panel until
+ * the next player confirms they are at the keyboard.
+ */
+export function Handover({
+  name,
+  color,
+  playerNo,
+  onReady,
+}: {
+  name: string;
+  color: string;
+  playerNo: number;
+  onReady: () => void;
+}) {
+  return (
+    <div
+      className={styles.handover}
+      role="dialog"
+      aria-label={t('handover.title')}
+      data-testid="handover"
+    >
+      <div className={styles.handoverCard}>
+        <span className={styles.handoverSwatch} style={{ background: color }} />
+        <h2>{t('handover.title')}</h2>
+        <p>{t('handover.pass', { n: playerNo, name })}</p>
+        <button
+          type="button"
+          className={styles.button}
+          onClick={onReady}
+          data-testid="handover-ready"
+          autoFocus
+        >
+          {t('handover.ready', { name })}
+        </button>
+      </div>
+    </div>
+  );
+}
