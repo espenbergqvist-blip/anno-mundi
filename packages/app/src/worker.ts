@@ -52,6 +52,8 @@ import {
   type GameState,
   type Pacing,
   inContact,
+  DIFFICULTIES,
+  type Difficulty,
 } from '@anno/sim';
 import {
   dealOptions,
@@ -780,8 +782,19 @@ const api = {
         .length,
     }));
   },
-  newGame(seed: number, pacing: Pacing, factionId: string | null): WorkerGameView {
+  newGame(
+    seed: number,
+    pacing: Pacing,
+    factionId: string | null,
+    difficulty: Difficulty = 'normal',
+  ): WorkerGameView {
+    const level = Math.max(0, DIFFICULTIES.indexOf(difficulty));
     turnStart = newGame(world, {
+      difficulty: {
+        level: DIFFICULTIES[level]!,
+        aiIncomePct: balanceArray('difficulty.aiIncomePct')[level] ?? 0,
+        aiAggressionPct: balanceArray('difficulty.aiAggressionPct')[level] ?? 100,
+      },
       scenarioId: scenario.id,
       seed,
       pacing,

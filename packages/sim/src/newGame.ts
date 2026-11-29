@@ -9,7 +9,7 @@ import { orderBreakdown } from './economy/formulas.ts';
 import type { FactionState, GarrisonUnit, SettlementState } from './economy/state.ts';
 import type { World } from './economy/world.ts';
 import { seedRng } from './rng.ts';
-import { SAVE_VERSION, type GameState, type PlayerSlot } from './state.ts';
+import { SAVE_VERSION, type Difficulty, type GameState, type PlayerSlot } from './state.ts';
 import { sortedIds } from './util/sortedIds.ts';
 import { inContact } from './diplomacy/reach.ts';
 import { launchShip } from './military/fleets.ts';
@@ -24,6 +24,8 @@ export interface NewGameConfig {
   players: PlayerSlot[];
   /** Starting coin per faction (scenario file). */
   startingTreasury: Readonly<Record<string, number>>;
+  /** Difficulty (Phase 7): computer income bonus and aggression; default Normal. */
+  difficulty?: { level: Difficulty; aiIncomePct: number; aiAggressionPct: number };
 }
 
 /** The culture's cheapest infantry unit recruitable from barracks level 1, used for starting garrisons. */
@@ -128,7 +130,12 @@ export function newGame(world: World, config: NewGameConfig): GameState {
       nextDealId: 1,
       nextFleetId: 1,
     },
-    rules: { winterSeverityBp: [...config.winterSeverityBp] },
+    rules: {
+      winterSeverityBp: [...config.winterSeverityBp],
+      difficulty: config.difficulty?.level ?? 'normal',
+      aiIncomePct: config.difficulty?.aiIncomePct ?? 0,
+      aiAggressionPct: config.difficulty?.aiAggressionPct ?? 100,
+    },
     rng,
     players: config.players.map((p) => ({ ...p })),
     factions,

@@ -18,7 +18,10 @@ export type { Attributes, CharacterState, Court } from './characters/state.ts';
 import type { StoryState } from './events/story.ts';
 import type { FleetState } from './military/fleets.ts';
 
-export const SAVE_VERSION = 8;
+export const DIFFICULTIES = ['easy', 'normal', 'hard', 'very_hard'] as const;
+export type Difficulty = (typeof DIFFICULTIES)[number];
+
+export const SAVE_VERSION = 9;
 
 export interface PlayerSlot {
   id: string;
@@ -51,6 +54,12 @@ export interface GameState {
   rules: {
     /** Weights in basis points for [mild, normal, cold, harsh] winters. */
     winterSeverityBp: number[];
+    /** Difficulty chosen at New game (Phase 7, owner request). */
+    difficulty: Difficulty;
+    /** Extra income for computer realms, percent (brief §5.15: +0, +15, +30). */
+    aiIncomePct: number;
+    /** Computer war and demand readiness, percent of normal. */
+    aiAggressionPct: number;
   };
   rng: RngState;
   players: PlayerSlot[];

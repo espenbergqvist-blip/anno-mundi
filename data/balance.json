@@ -830,5 +830,13 @@
   "ai.shipsPerRealm": {
     "value": 4,
     "why": "A computer realm at war keeps up to this many ships (transports first, then warships), enough to carry an army and blockade a port without draining the treasury."
+  },
+  "difficulty.aiIncomePct": {
+    "value": [0, 0, 15, 30],
+    "why": "Extra income for computer realms at Easy, Normal, Hard and Very hard (brief §5.15: +0%, +15%, +30%; Easy adds none)."
+  },
+  "difficulty.aiAggressionPct": {
+    "value": [70, 100, 115, 130],
+    "why": "How readily computer realms declare war and demand vassalage at Easy, Normal, Hard and Very hard, percent of normal (brief §5.15 'diplomatic aggression')."
   }
 }

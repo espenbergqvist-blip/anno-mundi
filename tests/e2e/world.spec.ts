@@ -14,6 +14,9 @@ test('the world scenario opens by default, plays a turn, and the slice can be ch
   await expect(page.getByTestId('date')).toContainText('1000 CE');
   await expect(page.getByTestId('scenario-select')).toHaveValue('world_1000');
   await page.getByTestId('faction-chola').check();
+  // Phase 7: difficulty is chosen in the New game window.
+  await page.getByTestId('difficulty').selectOption('hard');
+  await expect(page.getByText('15% more income')).toBeVisible();
   await page.getByTestId('start-game').click();
   await expect(page.getByTestId('faction')).toContainText('Chola');
   const before = await page.getByTestId('turn').textContent();

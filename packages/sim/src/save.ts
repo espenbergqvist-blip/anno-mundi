@@ -54,7 +54,14 @@ export const GameStateSchema = z
         nextFleetId: z.number().int().min(1),
       })
       .strict(),
-    rules: z.object({ winterSeverityBp: z.array(z.number().int().min(0)).length(4) }).strict(),
+    rules: z
+      .object({
+        winterSeverityBp: z.array(z.number().int().min(0)).length(4),
+        difficulty: z.enum(['easy', 'normal', 'hard', 'very_hard']),
+        aiIncomePct: z.number().int().min(0).max(100),
+        aiAggressionPct: z.number().int().min(10).max(300),
+      })
+      .strict(),
     rng: z.tuple([U32, U32, U32, U32]),
     players: z
       .array(z.object({ id: z.string().min(1), factionId: z.string().nullable() }).strict())
@@ -503,6 +510,18 @@ export const MIGRATIONS: Readonly<
       sanctionedWars: [],
     };
     return { ...save, saveVersion: 6, state: migrated, stateHash: hashState(migrated) };
+  },
+  /** v8 → v9: difficulty (Phase 7); older games play on at Normal. */
+  8: (save) => {
+    const state = save['state'] as Json;
+    const meta = state['meta'] as Json;
+    const rules = state['rules'] as Json;
+    const migrated: Json = {
+      ...state,
+      meta: { ...meta, saveVersion: 9 },
+      rules: { ...rules, difficulty: 'normal', aiIncomePct: 0, aiAggressionPct: 100 },
+    };
+    return { ...save, saveVersion: 9, state: migrated, stateHash: hashState(migrated) };
   },
   /** v7 → v8: fleets (Phase 6b) start empty; no harbour is blockaded. */
   7: (save) => {

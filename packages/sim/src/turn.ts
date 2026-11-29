@@ -352,6 +352,12 @@ export function resolveTurn(world: World, stateIn: GameState, rngIn: RngState): 
     expenses[st.owner] =
       (expenses[st.owner] ?? 0) + perTurn(garrisonUpkeepYear(world, st), pacing, turn);
   }
+  // Difficulty (Phase 7): computer realms earn a bonus on their income.
+  const humans = new Set(state.players.map((p) => p.factionId));
+  const bonus = state.rules.aiIncomePct ?? 0;
+  if (bonus > 0)
+    for (const f of sortedIds(income))
+      if (!humans.has(f)) income[f] = income[f]! + Math.trunc((income[f]! * bonus) / 100);
   // Armies in the field pay full upkeep (free slots apply to garrisons only).
   for (const aid of sortedIds(armies)) {
     const a = armies[aid]!;

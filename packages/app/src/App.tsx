@@ -323,8 +323,13 @@ export function App({ map, worker }: { map: MapInput; worker: Comlink.Remote<Wor
   }, []);
 
   const startGame = useCallback(
-    async (seed: number, pacing: 1 | 2, factionId: string | null) => {
-      setGame(await worker.newGame(seed, pacing, factionId));
+    async (
+      seed: number,
+      pacing: 1 | 2,
+      factionId: string | null,
+      difficulty: 'easy' | 'normal' | 'hard' | 'very_hard' = 'normal',
+    ) => {
+      setGame(await worker.newGame(seed, pacing, factionId, difficulty));
       setSelected(null);
       setArmySel(null);
       setSummary(null);
@@ -1342,9 +1347,9 @@ export function App({ map, worker }: { map: MapInput; worker: Comlink.Remote<Wor
           defaultSeed={randomSeed()}
           factions={playableFactions}
           defaultFaction={game?.playerFactionId ?? scenario.defaultFaction}
-          onStart={(seed, pacing, factionId) => {
+          onStart={(seed, pacing, factionId, difficulty) => {
             setDialog(null);
-            void startGame(seed, pacing, factionId);
+            void startGame(seed, pacing, factionId, difficulty);
           }}
           onCancel={() => setDialog(null)}
         />
