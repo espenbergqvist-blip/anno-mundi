@@ -1,7 +1,9 @@
 # PROGRESS
 
 ## Current phase
-**Phase 7 — History in motion.** Started 29 November 2026 (plan: `docs/PHASE7_PLAN.md`); built and tested on 29 November 2026, with owner requests (difficulty setting; sieges and captures shown on the map). **Waiting for the owner's playtest and "approved".** Report: `docs/PHASE7_REPORT.md`.
+**Phase 8 — Hot-seat and polish.** Started 29 November 2026 (plan: `docs/PHASE8_PLAN.md`).
+
+**Phase 7 — History in motion.** Built, tested and deployed on 29 November 2026, with owner requests (difficulty; sieges and captures on the map; joint sieges). **Approved by the owner on 29 November 2026 and tagged `phase-7`.** Report: `docs/PHASE7_REPORT.md`.
 
 **Phase 6b — Depth, fleets and performance.** Built, tested and deployed on 29 November 2026. **Approved by the owner on 29 November 2026 and tagged `phase-6b`.** Report: `docs/PHASE6B_REPORT.md`.
 
@@ -49,7 +51,7 @@
 - **Phase 7:** technology (24, diffusion by contact, eras, Technology window), world events (emergent powers, Schism, Little Ice Age, Black Death, treasure fleets, Atlantic contact, Polynesian settlement; harness test for each), victory/defeat/score with campaign choice, difficulty (owner), sieges and captures on the map (owner), Phase 7 nightly balance suite; save format 9.
 
 ## Next
-1. Owner playtest of Phase 7, then Phase 8 (hot-seat and polish).
+1. Phase 8 (plan: `docs/PHASE8_PLAN.md`).
 
 ## Known issues
 - The three richest AI realms still pass 1 million coin by turn 200 (mid-sized realms are near balance); more spending sinks arrive with Phase 4 characters and Phase 5 payments.
@@ -146,6 +148,7 @@
 | 2026-11-29 | Royals take the field with a guard; leader Command adds 4% damage per point; troop icons (owner) | Phase 4 playtest request; any adult family member (women included) may lead, by the owner's wish |
 | 2026-11-28 | Save format 5 (characters, courts) | Migration from 4 places the 1000 families into the save's year; fixture `save_v4.json` |
 | 2026-11-28 | Court circle: only the ruler's close family marries and has children | Long runs grew to 10,000 living characters; distant relatives still inherit |
+| 2026-11-29 | No limit on realm size: a player may conquer the whole world and keep playing; the nightly 25% check only measures AI snowballing (owner) | Owner decision at Phase 7 approval |
 | 2026-11-29 | Difficulty (Easy/Normal/Hard/Very hard) and siege/capture visuals added at the owner's request during Phase 7 | Owner requests |
 | 2026-11-29 | Phase 7: emergent historical powers are computer-run only; campaign (Short/Long) chosen at New game, Long by default, final score for all (owner) | Owner decisions at the start of Phase 7 |
 | 2026-11-29 | Phase 6b: full fleets now; events with 2–3 choices; traits per culture and per realm; ports for every city next to water; diplomacy limited by reach that grows with development (owner) | Owner decisions at the start of Phase 6b |

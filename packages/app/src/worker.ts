@@ -106,6 +106,11 @@ export interface WorkerGameView {
   stateHash: string;
   winterSeverity: number;
   playerFactionId: string | null;
+  /** Hot-seat (Phase 8): every human player and whose turn it is. */
+  hotseat: {
+    players: { id: string; factionId: string | null; name: string; color: string }[];
+    active: number;
+  };
   factions: Record<string, { treasury: number; incomePerTurn: number; expensesPerTurn: number }>;
   owners: Record<string, string>;
   independentNames: Record<string, string | null>;
@@ -126,7 +131,8 @@ const courtSettings = courtSettingsFrom(balance);
 const diplomacySettings = diplomacySettingsFrom(balance);
 const PREVIEW_RESOLVES = balanceNumber('battle.previewResolves');
 const INDEPENDENT_COLOR = '#9a9a9a';
-const PLAYER = 'p1';
+/** Hot-seat (Phase 8): the index of the human whose turn it is, in `players`. */
+let active = 0;
 
 /** State at the start of the current turn, the player's commands so far, and the result of applying them. */
 let turnStart: GameState | null = null;
@@ -141,7 +147,7 @@ function game(): GameState {
 }
 
 function playerFaction(): string | null {
-  return game().players.find((p) => p.id === PLAYER)?.factionId ?? null;
+  return game().players[active]?.factionId ?? null;
 }
 
 function view(): WorkerGameView {
@@ -201,6 +207,15 @@ function view(): WorkerGameView {
     stateHash: hashState(s),
     winterSeverity: s.meta.winterSeverity,
     playerFactionId: playerFaction(),
+    hotseat: {
+      players: game().players.map((p) => ({
+        id: p.id,
+        factionId: p.factionId,
+        name: p.factionId ? nameOfFaction(p.factionId) : 'Observer',
+        color: p.factionId ? colorOf(p.factionId) : INDEPENDENT_COLOR,
+      })),
+      active,
+    },
     factions,
     owners,
     independentNames,
@@ -815,6 +830,8 @@ const api = {
     factionId: string | null,
     difficulty: Difficulty = 'normal',
     campaign: Campaign = 'long',
+    /** Hot-seat (Phase 8): the realms of further human players, in play order. */
+    others: string[] = [],
   ): WorkerGameView {
     const level = Math.max(0, DIFFICULTIES.indexOf(difficulty));
     turnStart = newGame(world, {
@@ -829,12 +846,13 @@ const api = {
       pacing,
       startYear: balanceNumber('calendar.startYear'),
       winterSeverityBp: balanceArray('climate.winterSeverityBp'),
-      players: [{ id: PLAYER, factionId }],
+      players: [factionId, ...others].map((f, i) => ({ id: `p${i + 1}`, factionId: f })),
       startingTreasury: scenario.startingTreasury,
     });
     current = turnStart;
     pending = [];
     log = [];
+    active = 0;
     return view();
   },
   view,
@@ -904,12 +922,22 @@ const api = {
     events: GameEvent[];
     aiWork: Record<string, number>;
     labels: EventLabels;
+    /** Hot-seat: the computer must be handed to the (now active) next player. */
+    handover: boolean;
   } {
     if (!turnStart) throw new Error('no game running');
+    // Hot-seat (Phase 8): the next human plays before the computer moves.
+    // A player whose realm has fallen is an observer and is skipped.
+    const players = game().players;
+    const next = players.findIndex((p, i) => i > active && p.factionId !== null);
+    if (next >= 0) {
+      active = next;
+      return { view: view(), events: [], aiWork: {}, labels: labelsFor([]), handover: true };
+    }
     const r = playTurn(
       world,
       turnStart,
-      [...pending, { type: 'EndTurn', playerId: PLAYER }],
+      [...pending, ...players.map((p) => ({ type: 'EndTurn' as const, playerId: p.id }))],
       aiSettings,
       undefined,
       militarySettings,
@@ -920,14 +948,27 @@ const api = {
     current = r.state;
     pending = [];
     log.push(r.log);
-    return { view: view(), events: r.events, aiWork: r.aiWork, labels: labelsFor(r.events) };
+    const live = r.state.players.filter((p) => p.factionId !== null).length;
+    active = Math.max(
+      0,
+      r.state.players.findIndex((p) => p.factionId !== null),
+    );
+    return {
+      view: view(),
+      events: r.events,
+      aiWork: r.aiWork,
+      labels: labelsFor(r.events),
+      handover: live > 1,
+    };
   },
   /**
    * Gzipped save bytes of the current state, including commands given this
    * turn (they are already applied); transferred, not copied.
    */
   save(gameVersion: string): Uint8Array {
-    const bytes = gzipSync(strToU8(JSON.stringify(makeSave(game(), log, gameVersion))), {
+    const s = game();
+    const withActive = { ...s, meta: { ...s.meta, activePlayer: active } };
+    const bytes = gzipSync(strToU8(JSON.stringify(makeSave(withActive, log, gameVersion))), {
       level: 6,
     });
     return Comlink.transfer(bytes, [bytes.buffer as ArrayBuffer]);
@@ -955,6 +996,7 @@ const api = {
     turnStart = r.save.state;
     current = turnStart;
     pending = [];
+    active = Math.min(r.save.state.meta.activePlayer ?? 0, r.save.state.players.length - 1);
     log = r.save.recentLog;
     return { ok: true, view: view(), savedHash: r.save.stateHash, migratedFrom: r.migratedFrom };
   },

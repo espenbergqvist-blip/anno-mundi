@@ -153,6 +153,8 @@ export interface NewGameDialogProps {
     factionId: string | null,
     difficulty: 'easy' | 'normal' | 'hard' | 'very_hard',
     campaign: 'short' | 'long',
+    /** Hot-seat (Phase 8): realms of players 2…n. */
+    others: string[],
   ) => void;
   onCancel: () => void;
 }
@@ -172,6 +174,14 @@ export function NewGameDialog({
   const [faction, setFaction] = useState<string>(defaultFaction);
   const [difficulty, setDifficulty] = useState<'easy' | 'normal' | 'hard' | 'very_hard'>('normal');
   const [campaign, setCampaign] = useState<'short' | 'long'>('long');
+  const [humans, setHumans] = useState(1);
+  const [others, setOthers] = useState<string[]>([]);
+  const othersList = Array.from({ length: humans - 1 }, (_, i) => {
+    const taken = new Set([faction, ...others.slice(0, i)]);
+    const pick =
+      others[i] && !taken.has(others[i]!) ? others[i]! : factions.find((f) => !taken.has(f.id))?.id;
+    return pick ?? '';
+  });
   const valid = /^\d{1,9}$/.test(seed);
   return (
     <Modal title={t('newGame.title')} onCancel={onCancel}>
@@ -179,7 +189,14 @@ export function NewGameDialog({
         onSubmit={(e) => {
           e.preventDefault();
           if (valid)
-            onStart(Number(seed), pacing, faction === '' ? null : faction, difficulty, campaign);
+            onStart(
+              Number(seed),
+              pacing,
+              faction === '' ? null : faction,
+              difficulty,
+              campaign,
+              faction === '' ? [] : othersList.filter(Boolean),
+            );
         }}
       >
         <p className={styles.note}>{t('newGame.note')}</p>
@@ -239,6 +256,48 @@ export function NewGameDialog({
             <span>{t('newGame.observe')}</span>
           </label>
         </fieldset>
+        <label htmlFor="humans">{t('newGame.hotseat')}</label>
+        <select
+          id="humans"
+          value={humans}
+          onChange={(e) => setHumans(Number(e.target.value))}
+          data-testid="humans"
+        >
+          {[1, 2, 3, 4, 5, 6, 7, 8].map((n) => (
+            <option key={n} value={n}>
+              {n}
+            </option>
+          ))}
+        </select>
+        {humans > 1 && (
+          <>
+            <p className={styles.note}>{t('newGame.hotseatNote')}</p>
+            {othersList.map((pick, i) => (
+              <label key={i} style={{ display: 'block' }}>
+                {t('newGame.hotseatPlayer', { n: i + 2 })}{' '}
+                <select
+                  value={pick}
+                  onChange={(e) => {
+                    const next = [...othersList];
+                    next[i] = e.target.value;
+                    setOthers(next);
+                  }}
+                  data-testid={`hotseat-${i + 2}`}
+                >
+                  {factions
+                    .filter(
+                      (f) => f.id === pick || (f.id !== faction && !othersList.includes(f.id)),
+                    )
+                    .map((f) => (
+                      <option key={f.id} value={f.id}>
+                        {f.name}
+                      </option>
+                    ))}
+                </select>
+              </label>
+            ))}
+          </>
+        )}
         <label htmlFor="campaign">{t('newGame.campaign')}</label>
         <select
           id="campaign"

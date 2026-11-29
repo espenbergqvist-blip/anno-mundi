@@ -54,6 +54,7 @@ export const GameStateSchema = z
         nextDealId: z.number().int().min(1),
         nextFleetId: z.number().int().min(1),
         campaign: z.enum(['short', 'long']).optional(),
+        activePlayer: z.number().int().min(0).max(7).optional(),
         humanFactions: z.array(z.string()).optional(),
         outcome: z
           .object({
@@ -536,6 +537,13 @@ export const MIGRATIONS: Readonly<
       sanctionedWars: [],
     };
     return { ...save, saveVersion: 6, state: migrated, stateHash: hashState(migrated) };
+  },
+  /** v9 → v10 (Phase 8): hot-seat saves record whose turn it is; older saves start with player 1. */
+  9: (save) => {
+    const state = save['state'] as Json;
+    const meta = state['meta'] as Json;
+    const migrated: Json = { ...state, meta: { ...meta, saveVersion: 10, activePlayer: 0 } };
+    return { ...save, saveVersion: 10, state: migrated, stateHash: hashState(migrated) };
   },
   /** v8 → v9 (Phase 7): difficulty (older games play on at Normal) and the technologies of 1000. */
   8: (save, ctx) => {

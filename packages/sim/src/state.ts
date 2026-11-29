@@ -23,7 +23,7 @@ import type { Campaign, Outcome } from './victory.ts';
 export const DIFFICULTIES = ['easy', 'normal', 'hard', 'very_hard'] as const;
 export type Difficulty = (typeof DIFFICULTIES)[number];
 
-export const SAVE_VERSION = 9;
+export const SAVE_VERSION = 10;
 
 export interface PlayerSlot {
   id: string;
@@ -57,6 +57,8 @@ export interface GameState {
     humanFactions?: string[];
     /** Victory, defeat or the campaign's end, once reached. */
     outcome?: Outcome;
+    /** Hot-seat (Phase 8): whose turn it is when saved (index into `players`). */
+    activePlayer?: number;
   };
   /** Rule numbers copied from balance.json at game start, so a save replays with its own rules. */
   rules: {

@@ -34,6 +34,7 @@ import {
   TechWindow,
   type TechView,
   EndScreen,
+  Handover,
   NewGameDialog,
   SaveDialog,
   SettlementPanel,
@@ -85,6 +86,7 @@ import type {
   ArmyDetail,
   BattleOrder,
   BattlePreviewView,
+  EventLabels,
   SettlementDetail,
   WorkerApi,
   WorkerGameView,
@@ -304,6 +306,14 @@ export function App({ map, worker }: { map: MapInput; worker: Comlink.Remote<Wor
   const [offers, setOffers] = useState<OfferView[]>([]);
   const [stories, setStories] = useState<StoryView[]>([]);
   const [techs, setTechs] = useState<TechView | null>(null);
+  /** Hot-seat (Phase 8): the hand-over screen between players, and the last resolved turn. */
+  const [handover, setHandover] = useState<{
+    name: string;
+    color: string;
+    playerNo: number;
+    summary: { title: string; lines: SummaryLineView[]; reports: BattleReportView[] } | null;
+  } | null>(null);
+  const lastTurn = useRef<{ events: GameEvent[]; labels: EventLabels } | null>(null);
   const [endSeen, setEndSeen] = useState(false);
   const [fleetSel, setFleetSel] = useState<string | null>(null);
   const [fleet, setFleet] = useState<FleetView | null>(null);
@@ -340,8 +350,11 @@ export function App({ map, worker }: { map: MapInput; worker: Comlink.Remote<Wor
       factionId: string | null,
       difficulty: 'easy' | 'normal' | 'hard' | 'very_hard' = 'normal',
       campaign: 'short' | 'long' = 'long',
+      others: string[] = [],
     ) => {
-      setGame(await worker.newGame(seed, pacing, factionId, difficulty, campaign));
+      setGame(await worker.newGame(seed, pacing, factionId, difficulty, campaign, others));
+      lastTurn.current = null;
+      setHandover(null);
       setEndSeen(false);
       setSelected(null);
       setArmySel(null);
@@ -573,18 +586,41 @@ export function App({ map, worker }: { map: MapInput; worker: Comlink.Remote<Wor
     setBusy(true);
     try {
       const r = await worker.endTurn();
+      // Hot-seat (Phase 8): a resolved turn's events are kept, so each player later sees their own summary.
+      const resolved = r.events.length > 0 || !r.handover;
+      if (resolved) lastTurn.current = { events: r.events, labels: r.labels };
+      const buildSummary = (v: typeof r.view) => {
+        const last = lastTurn.current;
+        if (!last) return null;
+        const reports: BattleReportView[] = [];
+        return {
+          title: t('summary.title', { date: dateText(v) }),
+          lines: [
+            ...summaryLines(last.events, v.playerFactionId, reports),
+            ...courtLines(last.events, v.playerFactionId, last.labels),
+            ...diplomacyLines(last.events, v.playerFactionId, nameOf),
+          ],
+          reports,
+        };
+      };
+      // Clear every panel so nothing of the previous player's view remains.
+      setSelected(null);
+      setArmySel(null);
+      setFleetSel(null);
+      setAgentSel(null);
+      setDialog(null);
       setGame(r.view);
-      setBanner({ id: r.view.turn, ...turnBanner(r.view) });
-      const reports: BattleReportView[] = [];
-      setSummary({
-        title: t('summary.title', { date: dateText(r.view) }),
-        lines: [
-          ...summaryLines(r.events, r.view.playerFactionId, reports),
-          ...courtLines(r.events, r.view.playerFactionId, r.labels),
-          ...diplomacyLines(r.events, r.view.playerFactionId, nameOf),
-        ],
-        reports,
-      });
+      if (resolved) setBanner({ id: r.view.turn, ...turnBanner(r.view) });
+      if (r.handover) {
+        const next = r.view.hotseat.players[r.view.hotseat.active];
+        setSummary(null);
+        setHandover({
+          name: next?.name ?? '',
+          color: next?.color ?? '#999',
+          playerNo: r.view.hotseat.active + 1,
+          summary: buildSummary(r.view),
+        });
+      } else setSummary(buildSummary(r.view));
       await autosave(r.view);
     } finally {
       setBusy(false);
@@ -1348,6 +1384,17 @@ export function App({ map, worker }: { map: MapInput; worker: Comlink.Remote<Wor
         <ArmyPanel key={army.id} a={army} actions={armyActions} onClose={() => setArmySel(null)} />
       )}
       {fleet && !army && <FleetPanel key={fleet.id} f={fleet} onClose={() => setFleetSel(null)} />}
+      {handover && (
+        <Handover
+          name={handover.name}
+          color={handover.color}
+          playerNo={handover.playerNo}
+          onReady={() => {
+            setSummary(handover.summary);
+            setHandover(null);
+          }}
+        />
+      )}
       {game?.outcome && !endSeen && (
         <EndScreen
           outcome={game.outcome}
@@ -1445,9 +1492,9 @@ export function App({ map, worker }: { map: MapInput; worker: Comlink.Remote<Wor
           defaultSeed={randomSeed()}
           factions={playableFactions}
           defaultFaction={game?.playerFactionId ?? scenario.defaultFaction}
-          onStart={(seed, pacing, factionId, difficulty, campaign) => {
+          onStart={(seed, pacing, factionId, difficulty, campaign, others) => {
             setDialog(null);
-            void startGame(seed, pacing, factionId, difficulty, campaign);
+            void startGame(seed, pacing, factionId, difficulty, campaign, others);
           }}
           onCancel={() => setDialog(null)}
         />

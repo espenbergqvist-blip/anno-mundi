@@ -1,0 +1,46 @@
+import { expect, test } from '@playwright/test';
+
+/**
+ * Phase 8 acceptance: hot-seat with 3 humans plays 20 turns, and the hand-over screen hides the
+ * previous player's view each time (brief §10).
+ */
+test('three humans play 20 hot-seat turns with a hand-over between each', async ({ page }) => {
+  test.setTimeout(600_000);
+  const errors: string[] = [];
+  page.on('console', (m) => {
+    if (m.type() === 'error') errors.push(m.text());
+  });
+  page.on('pageerror', (e) => errors.push(e.message));
+  await page.goto('/?scenario=regional_slice');
+  await expect(page.getByTestId('scenario-select')).toHaveValue('regional_slice');
+  await page.getByTestId('faction-byzantium').check();
+  await page.getByTestId('humans').selectOption('3');
+  await page.getByTestId('hotseat-2').selectOption('fatimids');
+  await page.getByTestId('hotseat-3').selectOption('cordoba');
+  await page.getByTestId('start-game').click();
+  await expect(page.getByTestId('faction')).toContainText('Byzantine');
+
+  const order = ['Fatimid', 'Córdoba', 'Byzantine'];
+  const dismiss = async () => {
+    const summary = page.getByTestId('turn-summary');
+    if (await summary.isVisible()) await page.keyboard.press('Escape');
+  };
+  for (let turn = 0; turn < 20; turn++) {
+    const date = await page.getByTestId('date').textContent();
+    for (const next of order) {
+      await dismiss();
+      await page.getByTestId('end-turn').click();
+      const handover = page.getByTestId('handover');
+      await expect(handover).toBeVisible({ timeout: 120_000 });
+      // The previous player's realm is hidden behind the opaque screen.
+      await expect(handover).toContainText(next);
+      await expect(page.getByTestId('handover-ready')).toBeFocused();
+      await page.getByTestId('handover-ready').click();
+      await expect(handover).toHaveCount(0);
+      await expect(page.getByTestId('faction')).toContainText(next);
+    }
+    // After the last human, the turn resolved and the date moved on.
+    await expect(page.getByTestId('date')).not.toHaveText(date ?? '');
+  }
+  expect(errors).toEqual([]);
+});
