@@ -9,6 +9,7 @@ import { rollBp, type RngState } from '../rng.ts';
 import { sortedIds } from '../util/sortedIds.ts';
 import { evalCondition } from './conditions.ts';
 import type { Attributes, CharacterState } from './state.ts';
+import { inCulture } from '../culture.ts';
 
 export const MAX_RETINUE = 8;
 
@@ -72,7 +73,7 @@ export function traitAllowed(
 ): boolean {
   if (t.factions && !t.factions.includes(c.faction)) return false;
   const culture = world.factions[c.faction]?.culture ?? '';
-  if (t.cultures && !t.cultures.includes(culture)) return false;
+  if (t.cultures && !t.cultures.some((x) => inCulture(world, culture, x))) return false;
   return true;
 }
 

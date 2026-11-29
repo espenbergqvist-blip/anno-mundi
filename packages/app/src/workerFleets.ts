@@ -11,6 +11,7 @@ import {
   findSeaPath,
   fleetCapacity,
   harbourTile,
+  inCulture,
   isHostile,
   isSea,
   sortedIds,
@@ -245,8 +246,12 @@ export function techView(world: World, s: GameState, me: string | null, year: nu
       partners: chance?.partners ?? 0,
       border: chance?.border ?? false,
       war: chance?.war ?? false,
-      inventedHere: t.origins.some((o) => o.culture === world.factions[me]?.culture),
-      inventionYear: t.origins.find((o) => o.culture === world.factions[me]?.culture)?.year ?? null,
+      inventedHere: t.origins.some((o) =>
+        inCulture(world, world.factions[me]?.culture ?? '', o.culture),
+      ),
+      inventionYear:
+        t.origins.find((o) => inCulture(world, world.factions[me]?.culture ?? '', o.culture))
+          ?.year ?? null,
     };
   });
   return { era: eraOf(world, s, me, year), year, rows };

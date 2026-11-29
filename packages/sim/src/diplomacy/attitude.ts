@@ -6,6 +6,7 @@ import type { World } from '../economy/world.ts';
 import type { GameState } from '../state.ts';
 import { sortedIds } from '../util/sortedIds.ts';
 import { pairKey, relationOf } from './relations.ts';
+import { cultureKinship, inCulture } from '../culture.ts';
 
 export interface AttitudeRules {
   religion: number;
@@ -117,7 +118,9 @@ export function attitude(
   const fb = world.factions[toward];
   if (fa && fb) {
     add('religion', fa.religion === fb.religion ? a.religion : 0);
-    add('culture', fa.culture === fb.culture ? a.culture : 0);
+    // Phase 9: the same culture counts fully, the same culture group half.
+    const kin = cultureKinship(world, fa.culture, fb.culture);
+    add('culture', kin === 2 ? a.culture : kin === 1 ? Math.trunc(a.culture / 2) : 0);
   }
   // Border friction: neighbouring settlement pairs.
   let borders = 0;
@@ -147,7 +150,11 @@ export function attitude(
     const pair = [fa.religion, fb.religion].sort().join('|');
     if (pair === 'eastern_orthodox|latin_christianity') add('schism', -a.schism);
   }
-  if (flags.includes(`treasureFleets:${toward}`) && fa && TREASURE_CULTURES.includes(fa.culture))
+  if (
+    flags.includes(`treasureFleets:${toward}`) &&
+    fa &&
+    TREASURE_CULTURES.some((c) => inCulture(world, fa.culture, c))
+  )
     add('treasureFleet', a.treasureFleet);
   if (fa && fb && fa.religion === fb.religion)
     add('standing', Math.trunc((s.factions[toward]?.standing ?? 0) / a.standingDiv));

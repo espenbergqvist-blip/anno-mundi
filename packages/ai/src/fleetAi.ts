@@ -16,6 +16,7 @@ import {
 } from '@anno/sim';
 import type { Budget } from './budget.ts';
 import type { MilitarySettings } from './militaryAi.ts';
+import { inCulture } from '@anno/sim';
 
 /** Fighting strength of a fleet: crew × (attack + defence) over its ships. */
 export function fleetStrength(world: World, f: FleetState): number {
@@ -117,7 +118,7 @@ export function shipToBuild(
     .map((u) => world.units[u]!)
     .filter(
       (u) =>
-        u.culture === culture &&
+        inCulture(world, culture ?? '', u.culture) &&
         u.tags.includes('naval') &&
         u.recruitFrom[1] <= level &&
         (u.fromYear === undefined || u.fromYear <= year) &&

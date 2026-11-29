@@ -15,6 +15,7 @@ import { inContact } from './diplomacy/reach.ts';
 import { launchShip } from './military/fleets.ts';
 import { refreshTechBonus, startingTechs } from './tech/tech.ts';
 import type { Campaign } from './victory.ts';
+import { inCulture } from './culture.ts';
 
 export interface NewGameConfig {
   scenarioId: string;
@@ -38,7 +39,7 @@ export function basicInfantry(world: World, culture: string): string | null {
   for (const id of sortedIds(world.units)) {
     const u = world.units[id]!;
     if (
-      u.culture !== culture ||
+      !inCulture(world, culture, u.culture) ||
       !u.tags.includes('infantry') ||
       u.recruitFrom[0] !== 'barracks' ||
       u.recruitFrom[1] !== 1

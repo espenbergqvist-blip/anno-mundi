@@ -15,6 +15,7 @@ import { changeStanding } from '../religion/religion.ts';
 import { rollBp, type RngState } from '../rng.ts';
 import type { GameState } from '../state.ts';
 import { sortedIds } from '../util/sortedIds.ts';
+import { inCulture } from '../culture.ts';
 
 export interface PendingStory {
   /** `${eventId}:${faction}:${turn}` */
@@ -231,7 +232,10 @@ export function aiChoice(ev: StoryEvent): string {
 function eligible(world: World, state: GameState, ev: StoryEvent, faction: string, year: number) {
   if (year < ev.yearFrom || year > ev.yearTo) return false;
   if (ev.faction !== null && ev.faction !== faction) return false;
-  if (ev.faction === null && !ev.cultures?.includes(world.factions[faction]?.culture ?? ''))
+  if (
+    ev.faction === null &&
+    !ev.cultures?.some((c) => inCulture(world, world.factions[faction]?.culture ?? '', c))
+  )
     return false;
   const story = state.story ?? EMPTY_STORY;
   if (ev.once && (story.fired[faction] ?? []).includes(ev.id)) return false;
