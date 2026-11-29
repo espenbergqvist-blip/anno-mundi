@@ -1206,7 +1206,7 @@ export function App({ map, worker }: { map: MapInput; worker: Comlink.Remote<Wor
       {army && !selectedView && (
         <ArmyPanel key={army.id} a={army} actions={armyActions} onClose={() => setArmySel(null)} />
       )}
-      {story && !dialog && !battle && !summary && (
+      {story && !dialog && !battle && (
         <StoryDialog
           story={story}
           onChoose={(choice) =>

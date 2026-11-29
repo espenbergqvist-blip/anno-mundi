@@ -309,6 +309,7 @@
   "summary.band": "An armed band has risen near {settlement}.",
   "story.later": "If you do not decide within {n} turn(s), the first answer is taken.",
   "story.decideLater": "Decide later",
+  "story.fx.nothing": "nothing changes",
   "story.fx.coinGain": "+{n} coin",
   "story.fx.coinLoss": "−{n} coin",
   "story.fx.reputation": "reputation {n}",

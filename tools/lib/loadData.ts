@@ -127,7 +127,9 @@ export function loadData(): GameData {
       parseFile(f, CharacterFileSchema),
     ),
     names: jsonFilesIn(join(DATA, 'names')).flatMap((f) => parseFile(f, NamesFileSchema)),
-    traits: parseFile(join(DATA, 'traits', 'traits.json'), TraitFileSchema),
+    traits: jsonFilesIn(join(DATA, 'traits'))
+      .filter((f) => !f.endsWith('retinue.json'))
+      .flatMap((f) => parseFile(f, TraitFileSchema)),
     retinue: parseFile(join(DATA, 'traits', 'retinue.json'), RetinueFileSchema),
     agents: parseFile(join(DATA, 'agents', 'agents.json'), AgentRecruitFileSchema),
     treaties: jsonFilesIn(join(DATA, 'diplomacy')).flatMap((f) => parseFile(f, TreatyFileSchema)),

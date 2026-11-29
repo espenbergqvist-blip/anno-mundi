@@ -206,3 +206,18 @@ describe('trait levels, opposites and effects', () => {
     expect(empty.character.retinue.length).toBe(1);
   });
 });
+
+describe('culture and realm traits (Phase 6b)', () => {
+  it('only characters of the listed culture or realm may gain them', async () => {
+    const { traitAllowed } = await import('./traits.ts');
+    const { testGame, testWorld } = await import('../testing/fixtures.ts');
+    const world = testWorld();
+    const s = testGame(world);
+    const alpha = Object.values(s.characters).find((c) => c.faction === 'alpha')!;
+    expect(traitAllowed(world, {}, alpha)).toBe(true);
+    expect(traitAllowed(world, { factions: ['alpha'] }, alpha)).toBe(true);
+    expect(traitAllowed(world, { factions: ['beta'] }, alpha)).toBe(false);
+    expect(traitAllowed(world, { cultures: ['latin_west'] }, alpha)).toBe(true);
+    expect(traitAllowed(world, { cultures: ['arab_andalusi'] }, alpha)).toBe(false);
+  });
+});

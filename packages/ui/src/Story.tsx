@@ -38,7 +38,11 @@ export function StoryDialog({
               data-testid={`story-choice-${c.id}`}
             >
               <b>{c.label}</b>
-              <small>{c.effects.map((e) => t(e.key, e.params)).join(' · ')}</small>
+              <small>
+                {c.effects.length
+                  ? c.effects.map((e) => t(e.key, e.params)).join(' · ')
+                  : t('story.fx.nothing')}
+              </small>
             </button>
           ))}
         </div>

@@ -234,6 +234,10 @@ export const TraitSchema = z
           .strict(),
       )
       .min(1),
+    /** Only characters of these culture groups can gain it (Phase 6b culture traits). */
+    cultures: z.array(IdSchema).optional(),
+    /** Only characters of these realms can gain it (Phase 6b realm traits). */
+    factions: z.array(IdSchema).optional(),
     /** Locale key of the description. */
     description: z.string().regex(/^locale:trait\.[a-z0-9_]+\.desc$/),
     provenance: ProvenanceSchema,
@@ -413,7 +417,7 @@ export const StoryEventSchema = z
           .object({
             id: IdSchema,
             label: z.string().min(2),
-            effects: z.array(StoryEffectSchema).min(1),
+            effects: z.array(StoryEffectSchema),
             ai: z.number().int().min(0).max(100),
           })
           .strict(),

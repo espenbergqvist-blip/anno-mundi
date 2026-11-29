@@ -45,7 +45,6 @@ import regionsJson from '../../../data/map/regions.json';
 import resourcesJson from '../../../data/resources.json';
 import regionalSliceJson from '../../../data/scenarios/regional_slice.json';
 import worldJson from '../../../data/scenarios/world_1000.json';
-import traitsJson from '../../../data/traits/traits.json';
 import retinueJson from '../../../data/traits/retinue.json';
 import agentsJson from '../../../data/agents/agents.json';
 import treatiesJson from '../../../data/diplomacy/treaties_1000.json';
@@ -109,7 +108,15 @@ export const startingCharacters = byId(
   files(glob.characters).flatMap((f) => CharacterFileSchema.parse(f)),
 );
 export const names = files(glob.names).flatMap((f) => NamesFileSchema.parse(f));
-export const traits = TraitFileSchema.parse(traitsJson);
+const traitFiles = import.meta.glob('../../../data/traits/*.json', {
+  eager: true,
+  import: 'default',
+}) as Record<string, unknown>;
+/** Every trait file (general, culture and realm traits); retinue.json is separate. */
+export const traits = Object.keys(traitFiles)
+  .sort()
+  .filter((k) => !k.endsWith('retinue.json'))
+  .flatMap((k) => TraitFileSchema.parse(traitFiles[k]));
 export const retinue = RetinueFileSchema.parse(retinueJson);
 export const agentRecruit = AgentRecruitFileSchema.parse(agentsJson);
 export const treaties = TreatyFileSchema.parse(treatiesJson);

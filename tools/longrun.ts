@@ -47,6 +47,7 @@ interface SeedResult {
   successions: number;
   dynastiesEnded: string[];
   realmsConquered: string[];
+  stories: number;
   agentsRecruited: number;
   agentActions: number;
   agentSuccesses: number;
@@ -103,6 +104,7 @@ for (let seed = seedStart; seed < seedStart + seeds; seed++) {
     successions: 0,
     dynastiesEnded: [],
     realmsConquered: [],
+    stories: 0,
     agentsRecruited: 0,
     agentActions: 0,
     agentSuccesses: 0,
@@ -138,6 +140,7 @@ for (let seed = seedStart; seed < seedStart + seeds; seed++) {
       else if (e.type === 'TierUp') r.tierUps++;
       else if (e.type === 'Battle') r.battles++;
       else if (e.type === 'Succession') r.successions++;
+      else if (e.type === 'StoryResolved') r.stories++;
       else if (e.type === 'FactionDestroyed')
         (e.reason === 'landless' ? r.realmsConquered : r.dynastiesEnded).push(e.faction);
       else if (e.type === 'AgentRecruited') r.agentsRecruited++;
@@ -165,7 +168,7 @@ for (let seed = seedStart; seed < seedStart + seeds; seed++) {
   r.worstTurnMs = Math.round(r.worstTurnMs);
   results.push(r);
   console.log(
-    `seed ${seed}: ${turns} turns, worst turn ${r.worstTurnMs} ms, wars ${r.wars}, battles ${r.battles}, captures ${r.captures} (first turn ${r.firstCaptureTurn ?? '—'}), riots ${r.riots}, revolts ${r.revolts}, invariant failures ${r.invariantFailures.length}; successions ${r.successions}, dynasties ended ${r.dynastiesEnded.join(' ') || 'none'}, realms conquered ${r.realmsConquered.join(' ') || 'none'}, living characters ${r.livingCharacters}, agents recruited ${r.agentsRecruited}, agent actions ${r.agentActions} (${r.agentSuccesses} succeeded), deals ${r.deals}, sanctioned wars ${r.sanctionedWars}, alliances at end ${r.alliances}`,
+    `seed ${seed}: ${turns} turns, worst turn ${r.worstTurnMs} ms, wars ${r.wars}, battles ${r.battles}, captures ${r.captures} (first turn ${r.firstCaptureTurn ?? '—'}), riots ${r.riots}, revolts ${r.revolts}, invariant failures ${r.invariantFailures.length}; successions ${r.successions}, dynasties ended ${r.dynastiesEnded.join(' ') || 'none'}, realms conquered ${r.realmsConquered.join(' ') || 'none'}, living characters ${r.livingCharacters}, agents recruited ${r.agentsRecruited}, agent actions ${r.agentActions} (${r.agentSuccesses} succeeded), deals ${r.deals}, sanctioned wars ${r.sanctionedWars}, realm events ${r.stories}, alliances at end ${r.alliances}`,
   );
 }
 

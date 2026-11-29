@@ -362,6 +362,11 @@ export function crossReferenceProblems(data: GameData): string[] {
           problems.push(`${where}: unknown faction "${fx.faction}"`);
       }
   }
+  // Equal depth (brief §7.1): every playable faction has at least 2 events of its own.
+  for (const f of data.factions.filter((x) => x.tier === 'playable')) {
+    const n = data.stories.filter((e) => e.faction === f.id).length;
+    if (n < 2) problems.push(`faction ${f.id}: ${n} realm event(s); equal depth needs at least 2`);
+  }
   const nameCultures = new Set(data.names.map((n) => n.culture));
   for (const sc of data.scenarios) {
     const owners = new Set(
