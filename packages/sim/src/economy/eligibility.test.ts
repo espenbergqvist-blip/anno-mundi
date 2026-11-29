@@ -76,6 +76,18 @@ describe('building eligibility', () => {
       expect(!b.requiresFaction || b.requiresFaction === 'alpha').toBe(true);
     }
   });
+
+  it('never lists what a settlement can never build (owner request, Phase 8)', () => {
+    expect(world.buildings['mines']).toBeDefined();
+    expect(world.buildings['elephant_stables']).toBeDefined();
+    const chains = (st: typeof aa, id: string) =>
+      buildOptions(world, st, id, 2).map((c) => c.chain);
+    expect(chains(aa, 'aa')).toContain('mines'); // aa has iron
+    expect(chains(bb, 'bb')).not.toContain('mines'); // bb has no mineral
+    // Latin West never fielded war elephants: no elephant pens anywhere it rules.
+    expect(chains(aa, 'aa')).not.toContain('elephant_stables');
+    expect(chains(aa, 'aa')).toContain('stables');
+  });
 });
 
 describe('recruitment eligibility', () => {
