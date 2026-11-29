@@ -1,6 +1,6 @@
 # Phase 9 report — A bigger world
 
-Date: 29 November 2026 · Status: **built and tested; deployed once merged; waiting for the owner's playtest and "approved"**
+Date: 29 November 2026 · Status: **built, tested, deployed; approved by the owner on 29 November 2026 and tagged `phase-9`**
 
 Your request: "give me 4x the number of cities, feel free to also be more elaborate with the cultures". Your choices:
 - cities follow historical density;
