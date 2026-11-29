@@ -1,7 +1,9 @@
 # PROGRESS
 
 ## Current phase
-**Phase 6b — Depth, fleets and performance.** Started 29 November 2026 (plan: `docs/PHASE6B_PLAN.md`); built and tested on 29 November 2026. **Waiting for the owner's playtest and "approved".** Report: `docs/PHASE6B_REPORT.md`.
+**Phase 7 — History in motion.** Started 29 November 2026 (plan: `docs/PHASE7_PLAN.md`).
+
+**Phase 6b — Depth, fleets and performance.** Built, tested and deployed on 29 November 2026. **Approved by the owner on 29 November 2026 and tagged `phase-6b`.** Report: `docs/PHASE6B_REPORT.md`.
 
 **Phase 6a — World data (full world).** Built, tested and deployed on 29 November 2026, with owner requests (landless realms destroyed; river crossings cost movement, quick at Highways). **Approved by the owner on 29 November 2026 and tagged `phase-6a`.** Report: `docs/PHASE6A_REPORT.md`.
 
@@ -45,7 +47,7 @@
 - **Phase 6b:** ports for every city by the water and none inland (owner); diplomacy within reach that grows with roads, markets and harbours (owner); 66 realm events with choices; 48 culture and 99 realm traits; every culture at 10+ units with era years; unique buildings for all 16 cultures and a landmark per playable realm; full fleets (ships, sailing, carrying armies, blockades, sea battles, fleet AI, fleets of 1000, straits opened); AI budget and memory measured; save format 8.
 
 ## Next
-1. Owner playtest of Phase 6b, then Phase 7 (history in motion).
+1. Phase 7 (plan: `docs/PHASE7_PLAN.md`).
 
 ## Known issues
 - The three richest AI realms still pass 1 million coin by turn 200 (mid-sized realms are near balance); more spending sinks arrive with Phase 4 characters and Phase 5 payments.
@@ -142,6 +144,7 @@
 | 2026-11-29 | Royals take the field with a guard; leader Command adds 4% damage per point; troop icons (owner) | Phase 4 playtest request; any adult family member (women included) may lead, by the owner's wish |
 | 2026-11-28 | Save format 5 (characters, courts) | Migration from 4 places the 1000 families into the save's year; fixture `save_v4.json` |
 | 2026-11-28 | Court circle: only the ruler's close family marries and has children | Long runs grew to 10,000 living characters; distant relatives still inherit |
+| 2026-11-29 | Phase 7: emergent historical powers are computer-run only; campaign (Short/Long) chosen at New game, Long by default, final score for all (owner) | Owner decisions at the start of Phase 7 |
 | 2026-11-29 | Phase 6b: full fleets now; events with 2–3 choices; traits per culture and per realm; ports for every city next to water; diplomacy limited by reach that grows with development (owner) | Owner decisions at the start of Phase 6b |
 | 2026-11-29 | Realms with no settlement are destroyed at the end of a turn (religious authorities exempt) | Owner request during Phase 6a |
 | 2026-11-29 | River crossings cost `army.riverCrossingCost` (600) extra movement instead of ending movement; free where the region city on either bank has Highways (top roads); an army with full movement can always take one step (owner; changes brief §5.8) | Owner report: armies stuck at rivers and unable to turn back |
