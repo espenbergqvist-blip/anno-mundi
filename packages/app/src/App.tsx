@@ -39,6 +39,7 @@ import {
   ShortcutsOverlay,
   CreditsWindow,
   TutorialCard,
+  IdleSettlements,
   Handover,
   NewGameDialog,
   SaveDialog,
@@ -221,6 +222,7 @@ function summaryLines(
         lines.push({
           kind: 'tier',
           mine: e.owner === me,
+          realms: [e.owner],
           text: t('summary.tier', {
             settlement: nameOf(e.settlementId),
             tierName: t(`econ.tier.${type}.${e.tier}`).toLowerCase(),
@@ -232,6 +234,7 @@ function summaryLines(
         lines.push({
           kind: 'riot',
           mine: e.owner === me,
+          realms: [e.owner],
           text: t('summary.riot', {
             settlement: nameOf(e.settlementId),
             owner: factionName(e.owner),
@@ -242,6 +245,7 @@ function summaryLines(
         lines.push({
           kind: 'revolt',
           mine: e.from === me || e.to === me,
+          realms: [e.from, e.to],
           text:
             e.to === 'independent'
               ? t('summary.revolt.independent', {
@@ -259,6 +263,7 @@ function summaryLines(
         lines.push({
           kind: 'bankruptcy',
           mine: e.factionId === me,
+          realms: [e.factionId],
           text: e.desertedUnit
             ? t('summary.bankruptcy', {
                 faction: factionName(e.factionId),
@@ -317,6 +322,8 @@ export function App({ map, worker }: { map: MapInput; worker: Comlink.Remote<Wor
     setColourBlind(s.colourBlind);
     return s;
   });
+  // Owner request: the list of the player's settlements with nothing being built.
+  const [showIdle, setShowIdle] = useState(false);
   // Tutorial (Phase 8): progress through the first 5 turns; display only.
   const [tutorial, setTutorial] = useState<TutorialState | null>(null);
   const turnRef = useRef(0);
@@ -660,6 +667,7 @@ export function App({ map, worker }: { map: MapInput; worker: Comlink.Remote<Wor
       };
       // Hot-seat: clear every panel so nothing of the previous player's view remains.
       if (r.handover) {
+        setShowIdle(false);
         setSelected(null);
         setArmySel(null);
         setFleetSel(null);
@@ -1417,6 +1425,15 @@ export function App({ map, worker }: { map: MapInput; worker: Comlink.Remote<Wor
       ) {
         void openTech();
       } else if (
+        (e.key === 'i' || e.key === 'I') &&
+        !e.metaKey &&
+        !e.ctrlKey &&
+        !e.altKey &&
+        !typing &&
+        me
+      ) {
+        setShowIdle((v) => !v);
+      } else if (
         (e.key === 'e' || e.key === 'E') &&
         !e.metaKey &&
         !e.ctrlKey &&
@@ -1495,6 +1512,8 @@ export function App({ map, worker }: { map: MapInput; worker: Comlink.Remote<Wor
           onTech={() => void openTech()}
           onEncyclopedia={() => setDialog('encyclopedia')}
           onSettings={() => setDialog('settings')}
+          idleCount={game?.idle.length}
+          onIdle={() => setShowIdle((v) => !v)}
         />
       )}
       {selectedView && (
@@ -1567,6 +1586,7 @@ export function App({ map, worker }: { map: MapInput; worker: Comlink.Remote<Wor
           lines={summary.lines}
           onClose={() => setSummary(null)}
           onOpenReport={(i) => setReport(summary.reports[i] ?? null)}
+          contacts={game?.contacts}
         />
       )}
       {battle && (
@@ -1618,6 +1638,20 @@ export function App({ map, worker }: { map: MapInput; worker: Comlink.Remote<Wor
           v={tutorialView(tutorial, game.turn)}
           onHide={() => setTutorial({ ...tutorial, hidden: true })}
           onFinish={() => setTutorial(null)}
+        />
+      )}
+      {showIdle && game && !handover && game.playerFactionId && (
+        <IdleSettlements
+          items={game.idle}
+          onPick={(id) => {
+            setArmySel(null);
+            setFleetSel(null);
+            setAgentSel(null);
+            setSelected(id);
+            const tile = mapMeta.settlements[id];
+            if (tile) viewRef.current?.centerOn(tile.col, tile.row);
+          }}
+          onClose={() => setShowIdle(false)}
         />
       )}
       {dialog === 'keys' && <ShortcutsOverlay onClose={() => setDialog(null)} />}

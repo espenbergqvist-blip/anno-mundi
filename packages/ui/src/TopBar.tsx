@@ -22,6 +22,9 @@ export interface TopBarProps {
   /** Phase 8: the encyclopedia (also in observer mode). */
   onEncyclopedia?: (() => void) | undefined;
   onSettings?: (() => void) | undefined;
+  /** Owner request: settlements with nothing being built, and the list of them. */
+  idleCount?: number | undefined;
+  onIdle?: (() => void) | undefined;
   /** Campaign goal and progress (Phase 7). */
   goal?: GoalView | null | undefined;
 }
@@ -64,6 +67,8 @@ export function TopBar({
   onTech,
   onEncyclopedia,
   onSettings,
+  idleCount,
+  onIdle,
   goal,
 }: TopBarProps) {
   const net = faction ? faction.incomePerTurn - faction.expensesPerTurn : 0;
@@ -140,6 +145,17 @@ export function TopBar({
       >
         {t('top.political')}
       </button>
+      {faction && onIdle && (
+        <button
+          type="button"
+          className={idleCount ? styles.idleButton : styles.button}
+          onClick={onIdle}
+          title={t('top.idleHint')}
+          data-testid="idle-button"
+        >
+          {t('top.idle', { n: idleCount ?? 0 })}
+        </button>
+      )}
       {faction && onFamily && (
         <button
           type="button"

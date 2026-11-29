@@ -1540,3 +1540,72 @@
 .demolishYes:hover {
   background: #b83c3c;
 }
+
+/* Turn summary "Elsewhere" filter (Phase 9 follow-up). */
+.summaryFilters {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  margin: 2px 0 6px;
+}
+.filterChip {
+  font: inherit;
+  font-size: 12px;
+  padding: 2px 8px;
+  border-radius: 10px;
+  border: 1px solid var(--gold-dim);
+  background: transparent;
+  color: inherit;
+  cursor: pointer;
+}
+.filterOn {
+  composes: filterChip;
+  background: var(--gold-dim);
+  font-weight: bold;
+}
+
+/* Idle settlements (owner request). */
+.idleButton {
+  composes: button;
+  border-color: var(--gold);
+  color: var(--gold);
+}
+.idleCard {
+  position: absolute;
+  top: calc(var(--topbar-h, 52px) + 12px);
+  left: 16px;
+  width: min(260px, calc(100vw - 32px));
+  max-height: calc(100vh - var(--topbar-h, 52px) - 260px);
+  overflow-y: auto;
+  background: rgba(24, 20, 16, 0.94);
+  color: var(--ink-light);
+  border: 1px solid var(--gold-dim);
+  border-radius: 6px;
+  padding: 10px 12px;
+  font-family: var(--serif);
+  z-index: 14;
+}
+.idleCard h3 {
+  margin: 0 0 4px;
+  color: var(--gold);
+}
+.idleList {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+.idleItem {
+  display: block;
+  width: 100%;
+  text-align: left;
+  font: inherit;
+  font-size: 14px;
+  padding: 3px 4px;
+  border: 0;
+  background: transparent;
+  color: var(--ink-light);
+  cursor: pointer;
+}
+.idleItem:hover {
+  background: rgba(255, 233, 168, 0.12);
+}

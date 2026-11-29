@@ -52,6 +52,7 @@ import {
   type Stance,
   type GameState,
   type Pacing,
+  contactsOf,
   inContact,
   DIFFICULTIES,
   type Difficulty,
@@ -129,6 +130,10 @@ export interface WorkerGameView {
   dormant: string[];
   /** The player's campaign goal and progress (Phase 7). */
   goal: ReturnType<typeof goalProgress> | null;
+  /** Realms in diplomatic contact with the player (the turn summary's "Near me" filter). */
+  contacts: string[];
+  /** The player's settlements with nothing in their building queue (owner request). */
+  idle: { id: string; name: string; tier: number }[];
   /** Victory, defeat or the campaign's end, once reached; with the final ranking. */
   outcome: (Outcome & { ranking: { faction: string; name: string; score: number }[] }) | null;
 }
@@ -230,6 +235,19 @@ function view(): WorkerGameView {
     besieged,
     dormant: sortedIds(s.settlements).filter((id) => s.settlements[id]!.dormant),
     goal: me ? goalProgress(world, s, me) : null,
+    contacts: me ? contactsOf(world, s, me) : [],
+    idle: me
+      ? sortedIds(s.settlements)
+          .filter((id) => {
+            const st = s.settlements[id]!;
+            return st.owner === me && !st.dormant && st.buildQueue.length === 0;
+          })
+          .map((id) => ({
+            id,
+            name: settlementById.get(id)?.name ?? id,
+            tier: s.settlements[id]!.tier,
+          }))
+      : [],
     outcome: s.meta.outcome
       ? {
           ...s.meta.outcome,

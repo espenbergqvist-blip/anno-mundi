@@ -1,4 +1,4 @@
-import { useEffect } from 'react';
+import { useEffect, useState } from 'react';
 import { t } from './i18n.ts';
 import styles from './ui.module.css';
 import type { GameView, StatsView, SummaryLineView } from './views.ts';
@@ -80,17 +80,45 @@ export function TurnBanner({
 }
 
 /** Turn summary: what happened to the player, then notable events elsewhere. */
+type ElsewhereFilter = 'near' | 'wars' | 'rulers' | 'all';
+const FILTER_KEY = 'anno-mundi.elsewhere';
+const WAR_KINDS = new Set(['battle', 'capture', 'war', 'peace', 'siege', 'revolt', 'starvation']);
+const RULER_KINDS = new Set(['family', 'succession', 'trait']);
+const ELSEWHERE_MAX = 20;
+
+function storedFilter(): ElsewhereFilter {
+  try {
+    const v = window.localStorage.getItem(FILTER_KEY);
+    return v === 'wars' || v === 'rulers' || v === 'all' ? v : 'near';
+  } catch {
+    return 'near';
+  }
+}
+
 export function TurnSummary({
   title,
   lines,
   onClose,
   onOpenReport,
+  contacts,
 }: {
   title: string;
   lines: SummaryLineView[];
   onClose: () => void;
   onOpenReport?: ((index: number) => void) | undefined;
+  /** Realms in contact with the player; "Near me" shows news about them (Phase 9 follow-up). */
+  contacts?: readonly string[] | undefined;
 }) {
+  const [filter, setFilterState] = useState<ElsewhereFilter>(storedFilter);
+  const setFilter = (f: ElsewhereFilter) => {
+    setFilterState(f);
+    try {
+      window.localStorage.setItem(FILTER_KEY, f);
+    } catch {
+      // Storage blocked: the choice lasts for this visit.
+    }
+  };
+  const near = new Set(contacts ?? []);
   const body = (l: SummaryLineView) =>
     l.reportIndex !== undefined && onOpenReport ? (
       <>
@@ -107,7 +135,16 @@ export function TurnSummary({
       l.text
     );
   const mine = lines.filter((l) => l.mine);
-  const others = lines.filter((l) => !l.mine);
+  const allOthers = lines.filter((l) => !l.mine);
+  const others = allOthers.filter((l) =>
+    filter === 'all'
+      ? true
+      : filter === 'wars'
+        ? WAR_KINDS.has(l.kind)
+        : filter === 'rulers'
+          ? RULER_KINDS.has(l.kind)
+          : l.global === true || (l.realms ?? []).some((r) => near.has(r)),
+  );
   return (
     <aside className={styles.summary} aria-label={title} data-testid="turn-summary">
       <button
@@ -129,11 +166,31 @@ export function TurnSummary({
           </li>
         ))}
       </ul>
-      {others.length > 0 && (
+      {allOthers.length > 0 && (
         <>
           <h3 className={styles.sectionTitle}>{t('summary.others')}</h3>
-          <ul className={styles.summaryList}>
-            {others.slice(0, 12).map((l, i) => (
+          <div className={styles.summaryFilters} role="group" aria-label={t('summary.filter')}>
+            {(['near', 'wars', 'rulers', 'all'] as const).map((f) => (
+              <button
+                key={f}
+                type="button"
+                className={filter === f ? styles.filterOn : styles.filterChip}
+                aria-pressed={filter === f}
+                onClick={() => setFilter(f)}
+                data-testid={`elsewhere-${f}`}
+              >
+                {t(`summary.filter.${f}`)}
+              </button>
+            ))}
+          </div>
+          {others.length === 0 && <p className={styles.note}>{t('summary.filterNone')}</p>}
+          {others.length > ELSEWHERE_MAX && (
+            <p className={styles.note}>
+              {t('summary.filterMore', { shown: ELSEWHERE_MAX, total: others.length })}
+            </p>
+          )}
+          <ul className={styles.summaryList} data-testid="elsewhere-list">
+            {others.slice(0, ELSEWHERE_MAX).map((l, i) => (
               <li key={i} className={styles[`line_${l.kind}`]}>
                 {body(l)}
               </li>
@@ -215,6 +272,7 @@ const KEY_ROWS: [string, string][] = [
   ['F', 'keys.family'],
   ['K', 'keys.tech'],
   ['E', 'keys.encyclopedia'],
+  ['I', 'keys.idle'],
   ['H / ?', 'keys.help'],
   ['Esc', 'keys.escape'],
   ['F3 / `', 'keys.debug'],
@@ -407,6 +465,52 @@ export function TutorialCard({
           </button>
         )}
       </div>
+    </aside>
+  );
+}
+
+/** Owner request: the player's settlements with nothing in their building queue. */
+export function IdleSettlements({
+  items,
+  onPick,
+  onClose,
+}: {
+  items: { id: string; name: string; tier: number }[];
+  onPick: (id: string) => void;
+  onClose: () => void;
+}) {
+  return (
+    <aside className={styles.idleCard} aria-label={t('idle.title')} data-testid="idle-list">
+      <button
+        type="button"
+        className={styles.close}
+        onClick={onClose}
+        aria-label={t('summary.close')}
+      >
+        ×
+      </button>
+      <h3>{t('idle.title')}</h3>
+      {items.length === 0 ? (
+        <p className={styles.note}>{t('idle.none')}</p>
+      ) : (
+        <>
+          <p className={styles.note}>{t('idle.hint', { n: items.length })}</p>
+          <ul className={styles.idleList}>
+            {items.map((it) => (
+              <li key={it.id}>
+                <button
+                  type="button"
+                  className={styles.idleItem}
+                  onClick={() => onPick(it.id)}
+                  data-testid={`idle-${it.id}`}
+                >
+                  {it.name} <small>{t('idle.size', { tier: it.tier })}</small>
+                </button>
+              </li>
+            ))}
+          </ul>
+        </>
+      )}
     </aside>
   );
 }

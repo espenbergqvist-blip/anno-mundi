@@ -63,6 +63,7 @@ export function courtLines(
         lines.push({
           kind: 'succession',
           mine: e.faction === me,
+          realms: [e.faction],
           text: t(e.disputed ? 'summary.successionDisputed' : 'summary.succession', {
             name: name(e.to),
             faction: factionName(e.faction),
@@ -74,6 +75,8 @@ export function courtLines(
         lines.push({
           kind: 'succession',
           mine: false,
+          // World events matter everywhere: always shown under "Near me".
+          global: true,
           text: t(e.faction ? 'summary.worldEventIn' : 'summary.worldEvent', {
             title: ev?.title ?? e.event,
             text: ev?.text ?? '',
@@ -119,6 +122,7 @@ export function courtLines(
         lines.push({
           kind: 'succession',
           mine: e.faction === me,
+          realms: [e.faction],
           text: t('summary.storyResolved', {
             faction: factionName(e.faction),
             title: ev?.title ?? e.event,
@@ -131,6 +135,7 @@ export function courtLines(
         lines.push({
           kind: 'succession',
           mine: e.faction === me,
+          realms: [e.faction],
           text: t(e.reason === 'landless' ? 'summary.destroyedLandless' : 'summary.destroyed', {
             faction: factionName(e.faction),
           }),
@@ -219,6 +224,7 @@ export function diplomacyLines(
 ): SummaryLineView[] {
   const lines: SummaryLineView[] = [];
   const mine = (...fs: string[]) => me !== null && fs.includes(me);
+  const about = (...fs: string[]) => ({ mine: mine(...fs), realms: fs });
   for (const e of events) {
     switch (e.type) {
       case 'DealAccepted':
@@ -240,7 +246,7 @@ export function diplomacyLines(
       case 'TreatyBroken':
         lines.push({
           kind: 'war',
-          mine: mine(e.by, e.with),
+          ...about(e.by, e.with),
           text: t('summary.treatyBroken', {
             by: factionName(e.by),
             with: factionName(e.with),
@@ -251,7 +257,7 @@ export function diplomacyLines(
       case 'AllyJoined':
         lines.push({
           kind: 'war',
-          mine: mine(e.ally, e.with, e.against),
+          ...about(e.ally, e.with, e.against),
           text: t('summary.allyJoined', {
             ally: factionName(e.ally),
             with: factionName(e.with),
@@ -302,6 +308,7 @@ export function diplomacyLines(
         lines.push({
           kind: 'war',
           mine: e.targetOwner === me,
+          realms: [e.targetOwner],
           text: t('summary.sanctionedDeclared', {
             by: authorityName(e.by),
             target: townName(e.target),
@@ -313,6 +320,7 @@ export function diplomacyLines(
         lines.push({
           kind: 'war',
           mine: e.faction === me,
+          realms: [e.faction],
           text: t('summary.sanctionedJoined', { faction: factionName(e.faction) }),
         });
         break;
@@ -320,6 +328,7 @@ export function diplomacyLines(
         lines.push({
           kind: 'war',
           mine: e.faction === me,
+          realms: [e.faction],
           text: t('summary.sanctionedLeft', {
             faction: factionName(e.faction),
             deserted: e.deserted,
@@ -330,6 +339,7 @@ export function diplomacyLines(
         lines.push({
           kind: 'war',
           mine: e.winner === me,
+          realms: e.winner ? [e.winner] : [],
           text: e.success
             ? t('summary.sanctionedWon', { winner: factionName(e.winner ?? '') })
             : t('summary.sanctionedFailed'),

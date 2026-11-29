@@ -86,13 +86,15 @@ export function militaryLines(
 ): SummaryLineView[] {
   const lines: SummaryLineView[] = [];
   const involves = (...fs: string[]) => me !== null && fs.includes(me);
+  /** Phase 9 follow-up: lines name the realms they concern, for the summary's filter. */
+  const about = (...fs: string[]) => ({ mine: involves(...fs), realms: fs });
   for (const e of events) {
     switch (e.type) {
       case 'Battle': {
         reports.push(battleReport(e, me));
         lines.push({
           kind: 'battle',
-          mine: involves(e.attacker, e.defender),
+          ...about(e.attacker, e.defender),
           reportIndex: reports.length - 1,
           text: t('summary.battle', {
             place: e.settlement ? nameOf(e.settlement) : placeName(e.tile),
@@ -136,7 +138,7 @@ export function militaryLines(
       case 'SettlementCaptured':
         lines.push({
           kind: 'capture',
-          mine: involves(e.from, e.to),
+          ...about(e.from, e.to),
           text: t(e.sacked ? 'summary.sack' : 'summary.capture', {
             to: factionName(e.to),
             from: factionName(e.from),
@@ -148,14 +150,14 @@ export function militaryLines(
       case 'WarDeclared':
         lines.push({
           kind: 'war',
-          mine: involves(e.by, e.target),
+          ...about(e.by, e.target),
           text: t('summary.war', { from: factionName(e.by), to: factionName(e.target) }),
         });
         break;
       case 'PeaceMade':
         lines.push({
           kind: 'peace',
-          mine: involves(e.a, e.b),
+          ...about(e.a, e.b),
           text: t('summary.peace', { a: factionName(e.a), b: factionName(e.b) }),
         });
         break;
@@ -173,7 +175,7 @@ export function militaryLines(
       case 'SiegeBegun':
         lines.push({
           kind: 'siege',
-          mine: involves(e.by, e.owner),
+          ...about(e.by, e.owner),
           text: t('summary.siegeBegun', {
             by: factionName(e.by),
             settlement: nameOf(e.settlementId),
@@ -183,7 +185,7 @@ export function militaryLines(
       case 'SiegeJoined':
         lines.push({
           kind: 'siege',
-          mine: involves(e.by),
+          ...about(e.by),
           text: t('summary.siegeJoined', {
             by: factionName(e.by),
             settlement: nameOf(e.settlementId),
@@ -193,14 +195,14 @@ export function militaryLines(
       case 'SiegeLifted':
         lines.push({
           kind: 'siege',
-          mine: involves(e.by),
+          ...about(e.by),
           text: t('summary.siegeLifted', { settlement: nameOf(e.settlementId) }),
         });
         break;
       case 'Starvation':
         lines.push({
           kind: 'starvation',
-          mine: involves(e.owner),
+          ...about(e.owner),
           text: t('summary.starvation', { settlement: nameOf(e.settlementId), lost: e.lost }),
         });
         break;

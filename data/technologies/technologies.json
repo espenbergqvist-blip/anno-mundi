@@ -55,7 +55,7 @@
     "holders1000": [],
     "origins": [
       {
-        "culture": "east_asia",
+        "culture": "chinese",
         "year": 1045
       }
     ],
@@ -73,7 +73,7 @@
     "provenance": {
       "status": "estimated",
       "sourceIds": [],
-      "note": "[U] Bi Sheng's clay type c. 1040s; metal type in Goryeo by 1234; model knowledge — needs verification"
+      "note": "[U] Bi Sheng's clay type c. 1040s; metal type in Goryeo by 1234; model knowledge — needs verification; Phase 9: Song China (the Chinese culture) only, not the whole East Asian group"
     },
     "spreadPct": 50
   },
@@ -184,14 +184,14 @@
     "id": "gunpowder_bombs",
     "name": "Gunpowder bombs",
     "era": "early",
-    "holders1000": ["east_asia"],
+    "holders1000": ["chinese"],
     "origins": [],
     "effects": [],
     "description": "Thrown and catapulted bombs of saltpetre, sulphur and charcoal.",
     "provenance": {
       "status": "estimated",
       "sourceIds": [],
-      "note": "recipes in the Wujing Zongyao (1044); in use c. 1000 [U]; model knowledge — needs verification"
+      "note": "recipes in the Wujing Zongyao (1044); in use c. 1000 [U]; model knowledge — needs verification; Phase 9: Song China (the Chinese culture) only, not the whole East Asian group"
     },
     "spreadPct": 2
   },
@@ -202,7 +202,7 @@
     "holders1000": [],
     "origins": [
       {
-        "culture": "east_asia",
+        "culture": "chinese",
         "year": 1130
       }
     ],
@@ -211,7 +211,7 @@
     "provenance": {
       "status": "estimated",
       "sourceIds": [],
-      "note": "first described c. 1132 at the siege of De'an; model knowledge — needs verification"
+      "note": "first described c. 1132 at the siege of De'an; model knowledge — needs verification; Phase 9: Song China (the Chinese culture) only, not the whole East Asian group"
     },
     "spreadPct": 3
   },
@@ -222,7 +222,7 @@
     "holders1000": [],
     "origins": [
       {
-        "culture": "east_asia",
+        "culture": "chinese",
         "year": 1280
       }
     ],
@@ -231,7 +231,7 @@
     "provenance": {
       "status": "estimated",
       "sourceIds": [],
-      "note": "earliest surviving Chinese guns c. 1288; model knowledge — needs verification"
+      "note": "earliest surviving Chinese guns c. 1288; model knowledge — needs verification; Phase 9: Song China (the Chinese culture) only, not the whole East Asian group"
     },
     "spreadPct": 6
   },
@@ -242,7 +242,7 @@
     "holders1000": [],
     "origins": [
       {
-        "culture": "east_asia",
+        "culture": "chinese",
         "year": 1300
       }
     ],
@@ -251,7 +251,7 @@
     "provenance": {
       "status": "estimated",
       "sourceIds": [],
-      "note": "hand guns in China c. 1300; in Europe by the 1380s; model knowledge — needs verification"
+      "note": "hand guns in China c. 1300; in Europe by the 1380s; model knowledge — needs verification; Phase 9: Song China (the Chinese culture) only, not the whole East Asian group"
     },
     "spreadPct": 6
   },
