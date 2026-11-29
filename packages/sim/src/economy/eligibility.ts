@@ -104,7 +104,7 @@ export function buildOptions(
         if (b.requiresFaction && b.requiresFaction !== st.owner) return false;
         return !b.requiresCulture || b.requiresCulture === culture;
       })
-      .map((c) => checkBuild(world, st, settlementId, c, pacing, allSettlements))
+      .map((c) => checkBuild(world, st, settlementId, c, pacing, allSettlements, techs))
   );
 }
 
