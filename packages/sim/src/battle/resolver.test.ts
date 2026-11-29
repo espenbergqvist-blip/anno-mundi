@@ -140,10 +140,10 @@ describe('battle resolver (brief §6, §10 Phase 3)', () => {
   it('a 200-resolve preview takes under 50 ms and leaves the game RNG untouched', () => {
     const base = seedRng(5);
     const copy = [...base];
-    // Best of three: a shared CI machine (with coverage instrumentation) adds noise to one run.
+    // Best of five: a shared CI machine (with coverage instrumentation) adds noise to single runs.
     let ms = Infinity;
     let p = previewBattle(rules, side(ARMY), side(ARMY), plains, base, 77, 200);
-    for (let i = 0; i < 3; i++) {
+    for (let i = 0; i < 5; i++) {
       const t0 = performance.now();
       p = previewBattle(rules, side(ARMY), side(ARMY), plains, base, 77, 200);
       ms = Math.min(ms, performance.now() - t0);

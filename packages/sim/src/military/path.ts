@@ -14,6 +14,7 @@ import {
   occupancy,
   moveStepCost,
   riverCost,
+  stepCost,
   tileOf,
 } from './movement.ts';
 
@@ -83,6 +84,8 @@ export function findPath(
   maxExpansions = 400000,
   /** Weight on the distance estimate in percent: 100 = exact shortest route; more = faster search. */
   heuristicPct = 100,
+  /** False for agents: they travel light (no river cost) and slip through borders and past armies. */
+  rivers = true,
 ): PathResult | null {
   const map = world.map;
   if (!map || start === goal) return null;
@@ -132,6 +135,8 @@ export function findPath(
   };
   const blocked = (t: number): boolean => {
     if (t === goal) return false;
+    // Agents (rivers = false) slip through borders and past armies (Phase 7).
+    if (!rivers) return false;
     if (closed_(t)) return true;
     if (armyAt.has(t)) return true;
     const sid = settlementAt.get(t);
@@ -139,6 +144,7 @@ export function findPath(
     return false;
   };
   const goalOk = (() => {
+    if (!rivers) return true; // agents may go anywhere
     const a = armyAt.get(goal);
     if (a !== undefined) return true; // own army (merge) or attack target
     const sid = settlementAt.get(goal);
@@ -170,7 +176,9 @@ export function findPath(
         if (r + dr < 0 || r + dr >= map.rows) continue;
         const n = tileOf(map, c + dc, r + dr);
         if (closed.has(n) || blocked(n)) continue;
-        const cost = moveStepCost(world, state, snow, c, r, dc, dr);
+        const cost = rivers
+          ? moveStepCost(world, state, snow, c, r, dc, dr)
+          : stepCost(world, snow, c, r, dc, dr);
         if (cost === IMPASSABLE) continue;
         const ng = g.get(t)! + cost;
         if (ng < (g.get(n) ?? Infinity)) {
@@ -187,7 +195,7 @@ export function findPath(
   tiles.reverse();
   // Movement cost of each step (river crossings included), and whether it crosses a river.
   const costs: number[] = [];
-  const rivers: boolean[] = [];
+  const riverSteps: boolean[] = [];
   let prev = start;
   for (const t of tiles) {
     const c = prev % cols;
@@ -195,11 +203,13 @@ export function findPath(
     const dcRaw = (t % cols) - c;
     const dc = dcRaw > 1 ? -1 : dcRaw < -1 ? 1 : dcRaw;
     const dr = Math.floor(t / cols) - r;
-    costs.push(moveStepCost(world, state, snow, c, r, dc, dr));
-    rivers.push(riverCost(world, state, c, r, dc, dr) > 0);
+    costs.push(
+      rivers ? moveStepCost(world, state, snow, c, r, dc, dr) : stepCost(world, snow, c, r, dc, dr),
+    );
+    riverSteps.push(rivers && riverCost(world, state, c, r, dc, dr) > 0);
     prev = t;
   }
-  return { tiles, costs, rivers, expanded };
+  return { tiles, costs, rivers: riverSteps, expanded };
 }
 
 const componentCache = new WeakMap<object, Int32Array>();
