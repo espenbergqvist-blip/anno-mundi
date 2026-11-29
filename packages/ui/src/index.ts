@@ -16,3 +16,5 @@ export type * from './views.ts';
 export { ArmyPanel, BattleDialog, BattleReport, DiplomacyDialog } from './Military.tsx';
 export { AgentPanel, CharacterCard, FamilyTreeDialog, Initial, agentKindLabel } from './Court.tsx';
 export { UnitIcon, unitKind } from './UnitIcon.tsx';
+export { DiplomacyWindow, ME, resolveDealItems } from './Diplomacy.tsx';
+export type * from './Diplomacy.tsx';

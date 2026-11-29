@@ -31,7 +31,7 @@ async function settlementPos(page: Page, id: string) {
     .then((h) => h.jsonValue());
 }
 
-test('declare war, form an army, march, and storm a settlement', async ({ page }) => {
+test('at war with Bulgaria: form an army, march, and storm a settlement', async ({ page }) => {
   test.setTimeout(120_000);
   const errors: string[] = [];
   page.on('pageerror', (e) => errors.push(e.message));
@@ -40,11 +40,10 @@ test('declare war, form an army, march, and storm a settlement', async ({ page }
   });
   await start(page, 42);
 
-  // War on Bulgaria through the Diplomacy window.
+  // Byzantium starts at war with Bulgaria (Basil II's war, from the 1000 treaty data).
   await page.getByTestId('diplomacy-button').click();
-  await page.getByTestId('declare-bulgaria').click();
-  await page.getByTestId('declare-confirm-bulgaria').click();
-  await expect(page.getByTestId('status')).toContainText('at war with Bulgarian Tsardom');
+  await page.getByTestId('realm-bulgaria').click();
+  await expect(page.getByTestId('realm-panel')).toContainText('War');
   await page.getByRole('button', { name: 'Close' }).click();
 
   // An army marches out of Constantinople.

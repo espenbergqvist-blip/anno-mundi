@@ -142,6 +142,8 @@ export interface SettlementEconomyView {
   governor?: CharacterView | null;
   governorCandidates?: CandidateView[];
   agentOptions?: AgentOptionView[];
+  /** Phase 5: this year's pull towards each faith, and why. */
+  faithPressure?: { faith: string; bp: number; source: string }[];
 }
 
 export interface SiegeView {

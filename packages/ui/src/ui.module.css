@@ -888,3 +888,85 @@
   font-size: 13px;
   color: #6a4a12;
 }
+
+/* ---- Diplomacy (Phase 5) ---- */
+.diploLayout {
+  display: grid;
+  grid-template-columns: 260px 1fr;
+  gap: 14px;
+  align-items: start;
+}
+@media (max-width: 760px) {
+  .diploLayout {
+    grid-template-columns: 1fr;
+  }
+}
+.realmList {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  max-height: 420px;
+  overflow-y: auto;
+}
+.realm,
+.realmOn {
+  font: inherit;
+  font-size: 13px;
+  width: 100%;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  text-align: left;
+  padding: 5px 6px;
+  border: none;
+  border-bottom: 1px solid rgba(90, 60, 30, 0.15);
+  background: none;
+  cursor: pointer;
+  color: var(--ink);
+}
+.realmOn {
+  background: rgba(122, 47, 34, 0.12);
+}
+.treaties {
+  margin: 4px 0 8px;
+  padding-left: 18px;
+  font-size: 13px;
+}
+.offerBox {
+  border: 1px solid #2f4f7a;
+  border-radius: 4px;
+  padding: 6px 10px;
+  margin-bottom: 10px;
+  background: rgba(47, 79, 122, 0.06);
+}
+.offer {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 13px;
+  padding: 4px 0;
+  border-bottom: 1px solid rgba(90, 60, 30, 0.12);
+}
+.dealBox {
+  border-top: 1px solid rgba(90, 60, 30, 0.25);
+  margin-top: 8px;
+  padding-top: 6px;
+}
+.dealGrid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(190px, 1fr));
+  gap: 2px 10px;
+  font-size: 13px;
+}
+.dealCheck {
+  display: flex !important;
+  gap: 4px;
+  align-items: center;
+  margin: 2px 0 !important;
+}
+.dealCheck input {
+  width: auto !important;
+}
+.numberInput {
+  width: 90px !important;
+}

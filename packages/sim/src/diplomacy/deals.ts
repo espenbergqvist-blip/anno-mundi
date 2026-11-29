@@ -296,8 +296,16 @@ export function valueDeal(
     item,
     value: itemValue(world, s, proposer, receiver, item, att, ratio100),
   }));
-  // A much stronger proposer is harder to refuse (demands).
-  const fear = ratio100 > 150 ? Math.trunc(((ratio100 - 150) * d.fearPerStrength) / 100) : 0;
+  // A much stronger proposer is harder to refuse — but only for demands: fear can offset what the
+  // receiver gives up, never buy its friendship (an alliance stays a matter of attitude).
+  const givenUp = Math.max(
+    0,
+    -parts
+      .filter((p) => p.value < 0 && isDemand(p.item, receiver))
+      .reduce((t, p) => t + p.value, 0),
+  );
+  const rawFear = ratio100 > 150 ? Math.trunc(((ratio100 - 150) * d.fearPerStrength) / 100) : 0;
+  const fear = Math.min(rawFear, givenUp);
   const total = parts.reduce((t, p) => t + p.value, 0) + att * d.attitudeWeight + fear;
   const margin = total - d.acceptThreshold;
   const blocked = items.some((i) => itemProblem(world, s, proposer, receiver, i) !== null);
@@ -310,6 +318,22 @@ export function valueDeal(
     accepts,
     likelihood: !accepts ? 'unlikely' : margin >= d.likelyMargin ? 'likely' : 'possible',
   };
+}
+
+/** Items in which the receiver gives something up to the proposer. */
+function isDemand(item: DealItem, receiver: string): boolean {
+  switch (item.kind) {
+    case 'payment':
+      return item.from === receiver;
+    case 'settlement':
+      return item.from === receiver;
+    case 'access':
+      return item.grantor === receiver;
+    case 'overlordship':
+      return item.overlord !== receiver;
+    default:
+      return false;
+  }
 }
 
 function itemValue(

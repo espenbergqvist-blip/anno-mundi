@@ -43,12 +43,22 @@ import {
   sortedIds,
   unitsOfCulture,
   type CombatCommand,
+  type DealItem,
   type Command,
   type GameEvent,
   type Stance,
   type GameState,
   type Pacing,
 } from '@anno/sim';
+import {
+  dealOptions,
+  dealPreview,
+  describeItem,
+  faithView,
+  offersView,
+  relationsView,
+  sanctionedView,
+} from './workerDiplomacy.ts';
 import {
   agentDetail,
   agentMarkers,
@@ -182,6 +192,9 @@ const ORDER_PART_SIGNS: readonly [string, 1 | -1][] = [
   ['distance', -1],
   ['culture', -1],
   ['bankruptcy', -1],
+  ['conquest', -1],
+  ['governor', 1],
+  ['standing', 1],
 ];
 
 function settlementDetail(id: string) {
@@ -287,6 +300,7 @@ function settlementDetail(id: string) {
         : null,
     governorCandidates: mine ? candidates(world, s, st.owner, 'governor') : [],
     agentOptions: agentOptions(world, s, id, playerFaction()),
+    faithPressure: faithView(world, s, id)?.pressure ?? [],
     siege: st.siege
       ? {
           by: st.siege.by,
@@ -724,6 +738,14 @@ const api = {
   },
   armies: armyMarkers,
   armyDetail,
+  relations: () => relationsView(world, game(), playerFaction()),
+  dealOptions: (target: string) => dealOptions(world, game(), playerFaction(), target),
+  dealPreview: (target: string, items: DealItem[]) =>
+    dealPreview(world, game(), playerFaction(), target, items),
+  offers: () => offersView(game(), playerFaction()),
+  faith: (id: string) => faithView(world, game(), id),
+  sanctioned: () => sanctionedView(world, game(), playerFaction()),
+  describeItems: (items: DealItem[]) => items.map((i) => describeItem(game(), i)),
   court: (faction?: string) =>
     courtView(world, game(), faction ?? playerFaction() ?? '', playerFaction()),
   character: (id: string) => {

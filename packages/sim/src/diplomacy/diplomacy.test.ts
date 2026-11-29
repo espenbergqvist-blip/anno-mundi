@@ -264,6 +264,34 @@ describe('the AI follows its acceptance threshold (brief §10 Phase 5)', () => {
     ).toBe(false);
   });
 
+  it('fear of a far stronger proposer helps a demand but cannot buy an alliance', () => {
+    const s0 = { ...game(), relations: {} };
+    const big = Array.from({ length: 20 }, () => ({ unit: 'lw_knights', men: 60, exp: 0 }));
+    const s = {
+      ...s0,
+      armies: {
+        host: {
+          id: 'host',
+          owner: 'alpha',
+          tile: T(100, 190),
+          units: big,
+          captain: { command: 1 },
+          general: null,
+          landed: false,
+          movement: 0,
+        },
+      },
+    };
+    const alliance = valueDeal(world, s, 'alpha', 'beta', [{ kind: 'alliance' }]);
+    expect(alliance.fear).toBe(0);
+    expect(alliance.accepts).toBe(false);
+    const demand = valueDeal(world, s, 'alpha', 'beta', [
+      { kind: 'payment', from: 'beta', amount: 500, years: 0 },
+    ]);
+    expect(demand.fear).toBeGreaterThan(0);
+    expect(demand.fear).toBeLessThanOrEqual(600);
+  });
+
   it('a human receiver gets an offer to answer; accepting carries it out', () => {
     const s = game();
     const r = applyCommands(world, s, [

@@ -1,7 +1,7 @@
 /** Turns family, trait and agent events into turn-summary lines (Phase 4). */
 import type { GameEvent } from '@anno/sim';
 import { t, type SummaryLineView } from '@anno/ui';
-import { factionById } from './staticData.ts';
+import { authorities, factionById } from './staticData.ts';
 import type { EventLabels } from './worker.ts';
 
 const factionName = (id: string) =>
@@ -129,9 +129,144 @@ export function courtLines(
   return lines;
 }
 
+function authorityName(id: string): string {
+  return authorities.find((a) => a.id === id)?.name ?? factionName(id);
+}
+
 function agentKindOf(action: string): string {
   if (action === 'bribeArmy' || action === 'bribeSettlement') return 'diplomat';
   if (action === 'infiltrate' || action === 'counter') return 'spy';
   if (action === 'assassinate' || action === 'sabotage') return 'assassin';
   return 'merchant';
+}
+
+/** Summary lines for diplomacy and religion (Phase 5). */
+export function diplomacyLines(
+  events: readonly GameEvent[],
+  me: string | null,
+  townName: (id: string) => string,
+): SummaryLineView[] {
+  const lines: SummaryLineView[] = [];
+  const mine = (...fs: string[]) => me !== null && fs.includes(me);
+  for (const e of events) {
+    switch (e.type) {
+      case 'DealAccepted':
+        if (mine(e.from, e.to))
+          lines.push({
+            kind: 'peace',
+            mine: true,
+            text: t('summary.dealAccepted', { from: factionName(e.from), to: factionName(e.to) }),
+          });
+        break;
+      case 'OfferReceived':
+        if (e.to === me)
+          lines.push({
+            kind: 'peace',
+            mine: true,
+            text: t('summary.offer', { from: factionName(e.from) }),
+          });
+        break;
+      case 'TreatyBroken':
+        lines.push({
+          kind: 'war',
+          mine: mine(e.by, e.with),
+          text: t('summary.treatyBroken', {
+            by: factionName(e.by),
+            with: factionName(e.with),
+            treaty: t(`treatyName.${e.treaty}`),
+          }),
+        });
+        break;
+      case 'AllyJoined':
+        lines.push({
+          kind: 'war',
+          mine: mine(e.ally, e.with, e.against),
+          text: t('summary.allyJoined', {
+            ally: factionName(e.ally),
+            with: factionName(e.with),
+            against: factionName(e.against),
+          }),
+        });
+        break;
+      case 'AllyCalled':
+        if (e.ally === me)
+          lines.push({
+            kind: 'war',
+            mine: true,
+            text: t('summary.allyCalled', {
+              with: factionName(e.with),
+              against: factionName(e.against),
+            }),
+          });
+        break;
+      case 'PaymentMade':
+        if (mine(e.from, e.to))
+          lines.push({
+            kind: 'income',
+            mine: true,
+            text: t(e.tribute ? 'summary.tribute' : 'summary.payment', {
+              from: factionName(e.from),
+              to: factionName(e.to),
+              amount: e.amount,
+            }),
+          });
+        break;
+      case 'PaymentFailed':
+        if (mine(e.from, e.to))
+          lines.push({
+            kind: 'war',
+            mine: true,
+            text: t('summary.paymentFailed', { from: factionName(e.from), to: factionName(e.to) }),
+          });
+        break;
+      case 'CeasefireEnded':
+        if (mine(e.a, e.b))
+          lines.push({
+            kind: 'war',
+            mine: true,
+            text: t('summary.ceasefireEnded', { a: factionName(e.a), b: factionName(e.b) }),
+          });
+        break;
+      case 'SanctionedWarDeclared':
+        lines.push({
+          kind: 'war',
+          mine: e.targetOwner === me,
+          text: t('summary.sanctionedDeclared', {
+            by: authorityName(e.by),
+            target: townName(e.target),
+            owner: factionName(e.targetOwner),
+          }),
+        });
+        break;
+      case 'SanctionedWarJoined':
+        lines.push({
+          kind: 'war',
+          mine: e.faction === me,
+          text: t('summary.sanctionedJoined', { faction: factionName(e.faction) }),
+        });
+        break;
+      case 'SanctionedWarLeft':
+        lines.push({
+          kind: 'war',
+          mine: e.faction === me,
+          text: t('summary.sanctionedLeft', {
+            faction: factionName(e.faction),
+            deserted: e.deserted,
+          }),
+        });
+        break;
+      case 'SanctionedWarEnded':
+        lines.push({
+          kind: 'war',
+          mine: e.winner === me,
+          text: e.success
+            ? t('summary.sanctionedWon', { winner: factionName(e.winner ?? '') })
+            : t('summary.sanctionedFailed'),
+        });
+        break;
+      default:
+        break;
+    }
+  }
+  return lines;
 }
