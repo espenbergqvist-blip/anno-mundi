@@ -362,6 +362,21 @@ export function crossReferenceProblems(data: GameData): string[] {
           problems.push(`${where}: unknown faction "${fx.faction}"`);
       }
   }
+  // Culture and realm traits (Phase 6b, owner decision): references exist; 3+ per culture and per playable realm.
+  for (const t of data.traits) {
+    for (const c of t.cultures ?? [])
+      if (!cultureIds.has(c)) problems.push(`trait ${t.id}: unknown culture "${c}"`);
+    for (const f of t.factions ?? [])
+      if (!factionIds.has(f)) problems.push(`trait ${t.id}: unknown faction "${f}"`);
+  }
+  for (const c of data.cultures) {
+    const n = data.traits.filter((t) => t.cultures?.includes(c.id)).length;
+    if (n < 3) problems.push(`culture ${c.id}: ${n} culture trait(s); needs at least 3`);
+  }
+  for (const f of data.factions.filter((x) => x.tier === 'playable')) {
+    const n = data.traits.filter((t) => t.factions?.includes(f.id)).length;
+    if (n < 3) problems.push(`faction ${f.id}: ${n} realm trait(s); equal depth needs at least 3`);
+  }
   // Equal depth (brief §7.1): every playable faction has at least 2 events of its own.
   for (const f of data.factions.filter((x) => x.tier === 'playable')) {
     const n = data.stories.filter((e) => e.faction === f.id).length;

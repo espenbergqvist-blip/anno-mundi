@@ -1211,7 +1211,27 @@
   font-weight: bold;
 }
 
-/* Realm events (Phase 6b) */
+/* Realm events (Phase 6b): a floating card, so the map and End turn stay usable. */
+.storyCard {
+  position: absolute;
+  top: 64px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: min(480px, calc(100vw - 32px));
+  max-height: calc(100vh - 140px);
+  overflow-y: auto;
+  background: var(--panel, rgba(24, 20, 16, 0.96));
+  color: var(--ink-light);
+  border: 1px solid var(--gold-dim);
+  border-radius: 6px;
+  padding: 14px 16px;
+  box-shadow: 0 6px 24px rgba(0, 0, 0, 0.5);
+  z-index: 20;
+}
+.storyCard h2 {
+  margin: 0 0 8px;
+  font-family: var(--serif);
+}
 .storyText {
   font-family: var(--serif);
   line-height: 1.45;

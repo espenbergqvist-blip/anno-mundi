@@ -25,7 +25,9 @@ test('a realm event appears with choices and can be answered', async ({ page }) 
   await expect(story).toBeVisible();
   const choices = story.locator('button[data-testid^="story-choice-"]');
   expect(await choices.count()).toBeGreaterThanOrEqual(2);
+  const title = await story.getAttribute('aria-label');
   await choices.first().click();
-  await expect(story).toBeHidden();
+  // The answered event closes (another waiting event may take its place).
+  await expect(page.locator(`[data-testid="story"][aria-label="${title}"]`)).toHaveCount(0);
   expect(errors).toEqual([]);
 });

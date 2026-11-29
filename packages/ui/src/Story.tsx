@@ -24,8 +24,8 @@ export function StoryDialog({
   onLater: () => void;
 }) {
   return (
-    <div className={styles.backdrop} role="dialog" aria-label={story.title}>
-      <div className={styles.dialog} data-testid="story">
+    <div className={styles.storyCard} role="dialog" aria-label={story.title} data-testid="story">
+      <div>
         <h2>{story.title}</h2>
         <p className={styles.storyText}>{story.text}</p>
         <div className={styles.storyChoices}>
