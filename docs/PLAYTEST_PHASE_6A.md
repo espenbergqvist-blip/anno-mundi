@@ -26,6 +26,12 @@ About 35 minutes. Open the game link from the phase report. Tick each step; note
 ## E. Your request: realms without land are destroyed (3 min)
 14. Watch the turn summary over a few turns, or capture a one-settlement realm yourself (for example an Independent-bordering AI realm with one city). When a realm loses its last settlement, the summary says **"… has lost its last settlement and is no more; its armies have scattered."** It disappears from the Diplomacy window (**G**).
 
+## E2. Your request: rivers (4 min)
+14b. Select an army and hover a destination across a river. The coloured route includes the crossing: the colour changes earlier, because crossing costs about half a turn.
+14c. March across. The army crosses and keeps going if it has movement left, or waits on the near bank and crosses next turn. It never freezes on the far bank.
+14d. Right-click back across the river. The army returns (this turn if it has movement, otherwise next turn).
+14e. In a region whose city has Highways (the top road level), crossing costs nothing extra: the route colour does not change at the river.
+
 ## F. The regional slice still works (2 min)
 15. Open New game and change **Scenario** to *The Mediterranean world, 1000*. The page reloads into the smaller scenario, with Byzantium as the default.
 16. Load a save from Phase 5, if you have one. It still loads, and the game switches to the slice automatically if needed.

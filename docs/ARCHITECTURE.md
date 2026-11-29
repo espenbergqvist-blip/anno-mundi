@@ -465,4 +465,9 @@ What Phase 1 built differs from the plan above in these small ways:
   - `destroyLandless` runs at the end of `resolveTurn`. A faction holding no settlement (religious authorities excepted) is removed.
   - Its armies and agents disband. Its court, relations, wars, war records, offers and Sanctioned War memberships end.
   - A human player who led it becomes an observer. The event is `FactionDestroyed` with `reason: 'landless'`.
+- **River crossings (owner decision, changes brief §5.8):**
+  - `moveStepCost` = `stepCost` + `riverCost`. A step across a river costs an extra `army.riverCrossingCost`, unless the region city on either bank has the top roads level.
+  - Crossings no longer end movement. An army with its full movement may always take one step.
+  - `findPath` costs and the worker's route turns use `moveStepCost`, so planning and preview match `moveArmy` exactly.
+- **Computer route searches:** `findPath(..., heuristicPct)`. The AI passes `ai.pathHeuristicPct` (150), and its distance estimate uses the cheapest row width within 40 rows of start and goal. This is weighted A*: deterministic and much faster, with routes occasionally slightly longer. Player previews use 100, the exact search with the whole-map width.
 - **Provenance report:** `npm run provenance-report` writes `docs/PROVENANCE_REPORT.md` with status counts, settlements per region against brief §7.2 (villages counted apart), and every [U] item grouped by file.

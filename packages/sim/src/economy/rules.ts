@@ -111,7 +111,7 @@ export function armyRulesFrom(balance: Balance): ArmyRules {
     movementPoints: get('army.movementPoints') as number[],
     terrainCost: get('army.terrainCost') as number[],
     snowCostPct: get('army.snowCostPct') as number,
-    riverPathCost: get('army.riverPathCost') as number,
+    riverCrossingCost: get('army.riverCrossingCost') as number,
     attritionBp: get('army.attritionBp') as number[],
     captainCommand: get('army.captainCommand') as number[],
   };

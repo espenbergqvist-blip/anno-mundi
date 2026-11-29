@@ -42,6 +42,7 @@ export function militarySettingsFrom(balance: Balance): MilitarySettings {
     assaultMaxWallPct: v('ai.assaultMaxWallPct') as number,
     fieldArmyPerSettlements: v('ai.fieldArmyPerSettlements') as number,
     pathNodes: v('ai.budget.regional.pathNodes') as number,
+    pathHeuristicPct: v('ai.pathHeuristicPct') as number,
     aiResolves: v('battle.aiResolves') as number,
     aiCloseCallBp: v('battle.aiCloseCallBp') as number[],
   };
@@ -57,6 +58,7 @@ export function courtSettingsFrom(balance: Balance): CourtSettings {
     agentMinChanceBp: num('ai.agentMinChanceBp'),
     agentReserveYears: num('ai.agentReserveYears'),
     pathNodes: num('ai.budget.regional.pathNodes'),
+    pathHeuristicPct: num('ai.pathHeuristicPct'),
   };
 }
 

@@ -12,8 +12,8 @@ import {
   enterCost,
   isHostile,
   occupancy,
-  riverStops,
-  stepCost,
+  moveStepCost,
+  riverCost,
   tileOf,
 } from './movement.ts';
 
@@ -22,7 +22,7 @@ export interface PathResult {
   tiles: number[];
   /** Cost of each step, same length as tiles. */
   costs: number[];
-  /** True where the step crosses an unbridged river, which ends that turn's movement. */
+  /** True where the step pays the river-crossing cost. */
   rivers: boolean[];
   expanded: number;
 }
@@ -81,6 +81,8 @@ export function findPath(
   start: number,
   goal: number,
   maxExpansions = 400000,
+  /** Weight on the distance estimate in percent: 100 = exact shortest route; more = faster search. */
+  heuristicPct = 100,
 ): PathResult | null {
   const map = world.map;
   if (!map || start === goal) return null;
@@ -89,7 +91,19 @@ export function findPath(
   const cols = map.cols;
   const gc = goal % cols;
   const gr = Math.floor(goal / cols);
-  const minWidth = Math.min(...map.rowWidthPct);
+  // Distance estimate from the cheapest row width. The exact search takes the whole map; the
+  // computer's weighted search takes the rows around start and goal (a margin of 40 rows), which is
+  // far tighter and costs at most a slightly longer route.
+  const sr = Math.floor(start / map.cols);
+  const er = Math.floor(goal / map.cols);
+  const widths =
+    heuristicPct > 100
+      ? map.rowWidthPct.slice(
+          Math.max(0, Math.min(sr, er) - 40),
+          Math.min(map.rows, Math.max(sr, er) + 41),
+        )
+      : map.rowWidthPct;
+  const minWidth = Math.min(...widths);
   const minCost = Math.min(...world.army.terrainCost);
   const ew = Math.max(1, Math.trunc((minCost * minWidth) / 100));
   const diag = Math.max(1, Math.trunc((minCost * (100 + minWidth)) / 200));
@@ -139,7 +153,7 @@ export function findPath(
   const g = new Map<number, number>([[start, 0]]);
   const parent = new Map<number, number>();
   const heap = new Heap();
-  heap.push([h(start), start]);
+  heap.push([Math.trunc((h(start) * heuristicPct) / 100), start]);
   let expanded = 0;
   const closed = new Set<number>();
   while (heap.size) {
@@ -156,15 +170,13 @@ export function findPath(
         if (r + dr < 0 || r + dr >= map.rows) continue;
         const n = tileOf(map, c + dc, r + dr);
         if (closed.has(n) || blocked(n)) continue;
-        const cost = stepCost(world, snow, c, r, dc, dr);
+        const cost = moveStepCost(world, state, snow, c, r, dc, dr);
         if (cost === IMPASSABLE) continue;
-        // An unbridged river ends the turn: plan around needless crossings (brief §5.8).
-        const extra = riverStops(world, c, r, dc, dr) ? world.army.riverPathCost : 0;
-        const ng = g.get(t)! + cost + extra;
+        const ng = g.get(t)! + cost;
         if (ng < (g.get(n) ?? Infinity)) {
           g.set(n, ng);
           parent.set(n, t);
-          heap.push([ng + h(n), n]);
+          heap.push([ng + Math.trunc((h(n) * heuristicPct) / 100), n]);
         }
       }
     }
@@ -173,7 +185,7 @@ export function findPath(
   const tiles: number[] = [];
   for (let t = goal; t !== start; t = parent.get(t)!) tiles.push(t);
   tiles.reverse();
-  // Real movement cost of each step, and whether it crosses an unbridged river (ends the turn).
+  // Movement cost of each step (river crossings included), and whether it crosses a river.
   const costs: number[] = [];
   const rivers: boolean[] = [];
   let prev = start;
@@ -183,8 +195,8 @@ export function findPath(
     const dcRaw = (t % cols) - c;
     const dc = dcRaw > 1 ? -1 : dcRaw < -1 ? 1 : dcRaw;
     const dr = Math.floor(t / cols) - r;
-    costs.push(stepCost(world, snow, c, r, dc, dr));
-    rivers.push(riverStops(world, c, r, dc, dr));
+    costs.push(moveStepCost(world, state, snow, c, r, dc, dr));
+    rivers.push(riverCost(world, state, c, r, dc, dr) > 0);
     prev = t;
   }
   return { tiles, costs, rivers, expanded };

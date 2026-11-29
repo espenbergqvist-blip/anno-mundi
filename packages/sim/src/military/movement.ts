@@ -69,43 +69,50 @@ export function crossesRiver(
   return vert || horiz;
 }
 
-const bridgeCache = new WeakMap<object, Set<number>>();
-
-/**
- * Tiles with a bridge or ford (brief §5.8: "crossing a river without a ford or bridge ends
- * movement"): every settlement's tile and its 8 neighbours. Cached per world.
- */
-export function bridgeTiles(world: World): Set<number> {
-  const hit = bridgeCache.get(world.settlementTile);
-  if (hit) return hit;
+/** Does this tile's region belong to a city with the highest road level (a quick river crossing)? */
+function topRoads(world: World, state: GameState, tile: number): boolean {
   const map = world.map!;
-  const out = new Set<number>();
-  for (const sid of sortedIds(world.settlementTile)) {
-    const t = world.settlementTile[sid]!;
-    const c = t % map.cols;
-    const r = Math.floor(t / map.cols);
-    for (let dr = -1; dr <= 1; dr++)
-      for (let dc = -1; dc <= 1; dc++)
-        if (r + dr >= 0 && r + dr < map.rows) out.add(tileOf(map, c + dc, r + dr));
-  }
-  bridgeCache.set(world.settlementTile, out);
-  return out;
+  const sid = map.regionSettlement[map.region[tile] ?? 0];
+  if (!sid) return false;
+  const top = world.buildings['roads']?.levels.length ?? 0;
+  return top > 0 && (state.settlements[sid]?.buildings['roads'] ?? 0) >= top;
 }
 
-/** Does this step cross a river where there is no bridge, so that it ends the army's turn? */
-export function riverStops(
+/**
+ * Extra movement for a step across a river (owner request, Phase 6a): `army.riverCrossingCost`,
+ * or nothing where the region on either bank has a city with the highest roads (brief §5.8's
+ * "ford or bridge").
+ */
+export function riverCost(
   world: World,
+  state: GameState,
   fromCol: number,
   fromRow: number,
   dc: number,
   dr: number,
-): boolean {
+): number {
   const map = world.map!;
-  if (!crossesRiver(map, fromCol, fromRow, dc, dr)) return false;
-  const bridges = bridgeTiles(world);
+  if (!crossesRiver(map, fromCol, fromRow, dc, dr)) return 0;
   const from = tileOf(map, fromCol, fromRow);
   const to = tileOf(map, fromCol + dc, fromRow + dr);
-  return !bridges.has(from) && !bridges.has(to);
+  if (topRoads(world, state, from) || topRoads(world, state, to)) return 0;
+  return world.army.riverCrossingCost;
+}
+
+/** Full cost of a step for an army: terrain, width and snow (`stepCost`) plus any river crossing. */
+export function moveStepCost(
+  world: World,
+  state: GameState,
+  snow: { north: number; south: number },
+  fromCol: number,
+  fromRow: number,
+  dc: number,
+  dr: number,
+): number {
+  const base = stepCost(world, snow, fromCol, fromRow, dc, dr);
+  return base === IMPASSABLE
+    ? IMPASSABLE
+    : base + riverCost(world, state, fromCol, fromRow, dc, dr);
 }
 
 /**

@@ -38,6 +38,8 @@ export interface MilitarySettings {
   assaultMaxWallPct: number;
   fieldArmyPerSettlements: number;
   pathNodes: number;
+  /** Weighted A* for computer searches (`ai.pathHeuristicPct`); default 100 (exact). */
+  pathHeuristicPct?: number;
   aiResolves: number;
   aiCloseCallBp: readonly number[];
 }
@@ -329,7 +331,15 @@ export function decideMilitary(
       // Skip hopeless searches: across the sea, or through closed borders (region graph check).
       const path =
         sameLandMass(world, army.tile, tile) && regionRouteOpen(world, s, faction, army.tile, tile)
-          ? findPath(world, s, faction, army.tile, tile, settings.pathNodes)
+          ? findPath(
+              world,
+              s,
+              faction,
+              army.tile,
+              tile,
+              settings.pathNodes,
+              settings.pathHeuristicPct,
+            )
           : null;
       if (!path) {
         // No land route: sail from the port the army stands in to the target port, if one is in range.

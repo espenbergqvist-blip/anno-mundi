@@ -39,11 +39,19 @@ Date: 29 November 2026 · Status: **built and tested; deployed once merged; wait
    - Its armies and agents scatter, and its treaties and wars end. The turn summary says "… has lost its last settlement and is no more".
    - If it was yours, you continue as an observer.
    - Religious authorities (the Papacy and the other three) are exempt, because they are offices rather than realms.
-2. **"My soldiers are getting stuck at a river, not just crossing it. But I can't turn back."** I found two faults and one missing rule:
-   - **Fault 1: the route planner ignored rivers.** By the brief's rule, crossing a river ends the army's turn. The planner didn't know that, so it often chose routes that crossed the same river several times, and the army stopped at every crossing. It now plans around unneeded crossings.
-   - **Fault 2: the coloured route ignored rivers too.** It showed the army arriving this turn when the river would stop it. The colours now change at every crossing, so you see in advance where the army will halt.
-   - **Missing rule: bridges.** The brief says rivers stop armies only "without a ford or bridge", and there were no bridges. Now **every settlement has a bridge**: crossing a river next to a town or city costs nothing extra, and the planner prefers those crossings.
-   - **About turning back:** once an army has crossed a river, it has no movement left that turn, and that part is the brief's rule. An order to go back is kept and carried out at the start of the next turn; the route shows it in the next turn's colour. **If you would rather allow a same-turn retreat across the river you just crossed, tell me.** That would be a small change to the brief's rule.
+2. **"My soldiers are getting stuck at a river, not just crossing it. But I can't turn back."** and then **"Quick moving should only be allowed if that region's city has the most advanced roads; if not, make traversing rivers time-consuming, just not buggy."** Done:
+   - **What was wrong:**
+     - Crossing any river ended the army's turn on the far bank.
+     - The route planner and the coloured route didn't know that, so armies stopped at every crossing, often several times on one route.
+     - After crossing, they had no movement left to come back.
+   - **The new rule:** crossing a river now costs extra movement, about half a turn for infantry. There are no dead stops:
+     - an army that can pay the cost crosses and keeps going with whatever movement is left;
+     - an army that can't pay waits on the near bank and crosses next turn;
+     - an army with its full movement can always make the crossing, so nothing gets stranded;
+     - turning back works the same way: it costs movement, it is never blocked.
+   - **Quick crossings:** if the city of the region on either bank has the highest roads (Highway), crossing there costs nothing extra.
+   - **Routes:** the planner and the coloured route include the crossing cost in every step. Routes avoid needless crossings and prefer regions with Highways, and the colours show exactly where each turn ends.
+   - **A change to the brief:** the brief (§5.8) says a river crossing without a ford or bridge ends movement. Your rule replaces that, with Highways standing in for bridges. It is in the decisions log.
 
 ## Brief §10 Phase 6a acceptance
 
@@ -60,7 +68,7 @@ Date: 29 November 2026 · Status: **built and tested; deployed once merged; wait
 ## Test results
 
 - **Unit, property and determinism tests:** 291 pass, with line coverage of 97%.
-  - New tests: region polygons, islands and the keep-clear rule; deep-water lanes; wilderness attrition; ocean sailing and trade; landless realms destroyed; bridges and river-aware planning.
+  - New tests: region polygons, islands and the keep-clear rule; deep-water lanes; wilderness attrition; ocean sailing and trade; landless realms destroyed; river crossing costs, Highway quick crossings and river-aware planning.
 - **Browser tests:** 13 pass, including a new whole-world test that starts as the Chola, ends a turn and switches to the slice.
   - The other browser tests now say explicitly that they use the slice.
   - A start-up race in the old tests was fixed: the test clicked before the new game had started.
@@ -77,7 +85,10 @@ Date: 29 November 2026 · Status: **built and tested; deployed once merged; wait
 - **Panning:** 57 fps (worst frame 30 ms) at medium zoom and 57 fps (26 ms) close in, now with 356 cities.
 - **First load:** 0.61 s.
 - **Download:** 0.65 MB of JavaScript and 0.29 MB of map data.
-- **Slowest full computer turn on the whole world:** 1.26 s across 76 realms in the first 20 turns, and 3.9 s later in the 100-turn runs, as realms grow. The brief's limit is 10 s.
+- **Slowest full computer turn on the whole world:** about 1.3 s across 76 realms (40-turn run). The brief's limit is 10 s.
+  - The earlier 100-turn runs, before a route-search speed-up, peaked at 3.9 s.
+  - **The speed-up:** river crossing costs made the computer's route searches much slower. Its searches now use a weighted estimate based on the rows between start and goal (`ai.pathHeuristicPct`), which cut the slowest regional-slice turn from 1.4 s to under 0.2 s in the first 50 turns. Your own route previews still use the exact search.
+- **Slowest regional-slice computer turn:** under 0.2 s in 50 turns (the brief's limit is 3 s), and up to 1.6 s late in 100-turn runs.
 
 ## Known issues
 
@@ -101,7 +112,7 @@ Date: 29 November 2026 · Status: **built and tested; deployed once merged; wait
   - New files: `data/map/region_polygons.geojson`, `data/scenarios/world_1000.json`, and 10 roster files.
   - Large additions to the settlement, faction, name, building, character and treaty files.
   - Mosul became Uqaylid, and Barcelona became its own county faction.
-  - One balance entry was added (`army.riverPathCost`). Nothing was deleted or bulk-rewritten.
+  - One balance entry was added (`army.riverCrossingCost`, 600). Nothing was deleted or bulk-rewritten.
 - **No save-format change:** saves from Phase 5 still load into the regional slice.
 
 ## How to playtest
