@@ -405,6 +405,28 @@ export function crossReferenceProblems(data: GameData): string[] {
       else if (u.culture !== culture) problems.push(`${where}: "${sh}" belongs to another culture`);
     }
   }
+  // Technologies (Phase 7): cultures exist; every unit and building level that needs one names a real one.
+  const techIds = new Set(data.technologies.map((t) => t.id));
+  dupes(
+    data.technologies.map((t) => t.id),
+    'technology',
+  );
+  for (const t of data.technologies) {
+    for (const c of t.holders1000)
+      if (!cultureIds.has(c)) problems.push(`technology ${t.id}: unknown culture "${c}"`);
+    for (const o of t.origins)
+      if (!cultureIds.has(o.culture))
+        problems.push(`technology ${t.id}: unknown origin culture "${o.culture}"`);
+  }
+  for (const u of data.units)
+    if (u.requiresTech && !techIds.has(u.requiresTech))
+      problems.push(`unit ${u.id}: unknown technology "${u.requiresTech}"`);
+  for (const b of data.buildings)
+    for (const lv of b.levels)
+      if (lv.requiresTech && !techIds.has(lv.requiresTech))
+        problems.push(
+          `building ${b.id} level ${lv.level}: unknown technology "${lv.requiresTech}"`,
+        );
   // Equal depth (brief §7.1): every playable faction has at least 2 events of its own.
   for (const f of data.factions.filter((x) => x.tier === 'playable')) {
     const n = data.stories.filter((e) => e.faction === f.id).length;

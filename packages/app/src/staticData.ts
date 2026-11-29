@@ -17,6 +17,8 @@ import {
   ScenarioSchema,
   StoryEventFileSchema,
   StartingFleetFileSchema,
+  TechnologyFileSchema,
+  techRulesFrom,
   SettlementFileSchema,
   UnitFileSchema,
   armyRulesFrom,
@@ -87,6 +89,10 @@ const glob = {
     eager: true,
     import: 'default',
   }) as Glob,
+  technologies: import.meta.glob('../../../data/technologies/*.json', {
+    eager: true,
+    import: 'default',
+  }) as Glob,
 };
 const files = (g: Glob) =>
   Object.keys(g)
@@ -130,6 +136,8 @@ export const authorities = ReligiousAuthorityFileSchema.parse(authoritiesJson);
 export const stories = files(glob.events).flatMap((f) => StoryEventFileSchema.parse(f));
 /** Fleets of 1000 (Phase 6b). */
 export const startingFleets = files(glob.fleets).flatMap((f) => StartingFleetFileSchema.parse(f));
+/** Technologies (Phase 7). */
+export const technologies = files(glob.technologies).flatMap((f) => TechnologyFileSchema.parse(f));
 export const resources = ResourceFileSchema.parse(resourcesJson);
 /** The scenarios offered in the New game window (Phase 6a: the whole world is the default). */
 export const scenarios = [ScenarioSchema.parse(worldJson), ScenarioSchema.parse(regionalSliceJson)];
@@ -240,5 +248,7 @@ export function buildGameWorld(map: WorldMap | null = null): World {
     authorities,
     stories,
     startingFleets,
+    technologies,
+    tech: techRulesFrom(balance),
   });
 }

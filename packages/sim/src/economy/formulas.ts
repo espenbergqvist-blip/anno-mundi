@@ -21,7 +21,8 @@ export function effect(world: World, st: SettlementState, kind: EffectKind): num
     if (!lv) continue;
     for (const e of lv.effects) if (e.kind === kind) total += e.value;
   }
-  return total;
+  // The owner's technologies (Phase 7), cached on the settlement at the end of each turn.
+  return total + (st.techBonus?.[kind] ?? 0);
 }
 
 /**
@@ -88,7 +89,14 @@ export function tradeLinks(
     if (!other) continue;
     if (canTrade && !canTrade(st.owner, other.owner)) continue;
     // Ocean routes need a deep-water culture on at least one side (brief §5.8).
-    if (link.deep && !canSailDeep(world, st.owner) && !canSailDeep(world, other.owner)) continue;
+    if (
+      link.deep &&
+      !canSailDeep(world, st.owner) &&
+      !canSailDeep(world, other.owner) &&
+      !st.techBonus?.['deepWater'] &&
+      !other.techBonus?.['deepWater']
+    )
+      continue;
     const partnerResources = (world.settlements[link.to]?.resources ?? []).reduce(
       (sum, res) => sum + (world.resources[res]?.baseValue ?? 0),
       0,

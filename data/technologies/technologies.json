@@ -1,0 +1,551 @@
+[
+  {
+    "id": "paper",
+    "name": "Paper",
+    "era": "early",
+    "holders1000": [
+      "east_asia",
+      "persianate_turkic",
+      "arab_andalusi",
+      "byzantine_caucasus",
+      "steppe"
+    ],
+    "origins": [],
+    "effects": [
+      {
+        "kind": "taxBp",
+        "value": 200
+      },
+      {
+        "kind": "techDiffusionBp",
+        "value": 200
+      }
+    ],
+    "description": "Cheap writing material for registers, letters and books; it spread west from China through Samarkand and Baghdad.",
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "Byzantine use c. 1000 [U]; Latin Europe gains paper through al-Andalus in the 12th century; model knowledge — needs verification"
+    }
+  },
+  {
+    "id": "woodblock_printing",
+    "name": "Woodblock printing",
+    "era": "early",
+    "holders1000": ["east_asia"],
+    "origins": [],
+    "effects": [
+      {
+        "kind": "techDiffusionBp",
+        "value": 300
+      }
+    ],
+    "description": "Whole pages carved on wooden blocks and printed in thousands of copies.",
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "Chinese printing from the Tang period; model knowledge — needs verification"
+    }
+  },
+  {
+    "id": "movable_type",
+    "name": "Movable type",
+    "era": "high",
+    "holders1000": [],
+    "origins": [
+      {
+        "culture": "east_asia",
+        "year": 1045
+      }
+    ],
+    "effects": [
+      {
+        "kind": "techDiffusionBp",
+        "value": 300
+      },
+      {
+        "kind": "orderBp",
+        "value": 100
+      }
+    ],
+    "description": "Separate characters set and reused to print books.",
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "[U] Bi Sheng's clay type c. 1040s; metal type in Goryeo by 1234; model knowledge — needs verification"
+    }
+  },
+  {
+    "id": "magnetic_compass",
+    "name": "Magnetic compass",
+    "era": "early",
+    "holders1000": [],
+    "origins": [
+      {
+        "culture": "east_asia",
+        "year": 1090
+      }
+    ],
+    "effects": [
+      {
+        "kind": "tradeBp",
+        "value": 300
+      }
+    ],
+    "description": "A magnetised needle that points north even under cloud, for pilots at sea.",
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "[U] navigational use attested c. 1090–1120 in Song China; model knowledge — needs verification"
+    }
+  },
+  {
+    "id": "sternpost_rudder",
+    "name": "Sternpost rudder",
+    "era": "early",
+    "holders1000": ["east_asia"],
+    "origins": [
+      {
+        "culture": "latin_west",
+        "year": 1180
+      }
+    ],
+    "effects": [
+      {
+        "kind": "tradeBp",
+        "value": 200
+      }
+    ],
+    "description": "A rudder hung on the sternpost, steering larger ships than side oars could.",
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "in China since antiquity; in northern Europe from the late 12th century; model knowledge — needs verification"
+    }
+  },
+  {
+    "id": "ocean_navigation",
+    "name": "Ocean navigation",
+    "era": "late",
+    "holders1000": [],
+    "origins": [
+      {
+        "culture": "latin_west",
+        "year": 1420
+      },
+      {
+        "culture": "east_asia",
+        "year": 1400
+      }
+    ],
+    "effects": [
+      {
+        "kind": "deepWater",
+        "value": 1
+      },
+      {
+        "kind": "tradeBp",
+        "value": 300
+      }
+    ],
+    "description": "The ships, instruments and sailing knowledge to cross open ocean and return.",
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "[U] grants deep-water skill; Portuguese and Ming voyages c. 1400–1420; model knowledge — needs verification"
+    }
+  },
+  {
+    "id": "astrolabe",
+    "name": "Improved astrolabe",
+    "era": "early",
+    "holders1000": ["arab_andalusi", "persianate_turkic", "byzantine_caucasus"],
+    "origins": [],
+    "effects": [
+      {
+        "kind": "techDiffusionBp",
+        "value": 100
+      },
+      {
+        "kind": "tradeBp",
+        "value": 100
+      }
+    ],
+    "description": "An instrument for reading the height of the sun and stars, for time, prayer and navigation.",
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "astrolabe tradition of the Islamic world; mariner's astrolabe later; model knowledge — needs verification"
+    }
+  },
+  {
+    "id": "gunpowder_bombs",
+    "name": "Gunpowder bombs",
+    "era": "early",
+    "holders1000": ["east_asia"],
+    "origins": [],
+    "effects": [],
+    "description": "Thrown and catapulted bombs of saltpetre, sulphur and charcoal.",
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "recipes in the Wujing Zongyao (1044); in use c. 1000 [U]; model knowledge — needs verification"
+    }
+  },
+  {
+    "id": "fire_lance",
+    "name": "Fire lance",
+    "era": "high",
+    "holders1000": [],
+    "origins": [
+      {
+        "culture": "east_asia",
+        "year": 1130
+      }
+    ],
+    "effects": [],
+    "description": "A tube of gunpowder on a spear that spits flame and shot at close range.",
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "first described c. 1132 at the siege of De'an; model knowledge — needs verification"
+    }
+  },
+  {
+    "id": "cannon",
+    "name": "Cannon",
+    "era": "late",
+    "holders1000": [],
+    "origins": [
+      {
+        "culture": "east_asia",
+        "year": 1280
+      }
+    ],
+    "effects": [],
+    "description": "Metal guns that hurl stone or iron balls, able to batter walls.",
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "earliest surviving Chinese guns c. 1288; model knowledge — needs verification"
+    }
+  },
+  {
+    "id": "hand_cannon",
+    "name": "Hand cannon",
+    "era": "late",
+    "holders1000": [],
+    "origins": [
+      {
+        "culture": "east_asia",
+        "year": 1300
+      }
+    ],
+    "effects": [],
+    "description": "Small guns carried and fired by one soldier.",
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "hand guns in China c. 1300; in Europe by the 1380s; model knowledge — needs verification"
+    }
+  },
+  {
+    "id": "counterweight_trebuchet",
+    "name": "Counterweight trebuchet",
+    "era": "high",
+    "holders1000": [],
+    "origins": [
+      {
+        "culture": "arab_andalusi",
+        "year": 1150
+      },
+      {
+        "culture": "byzantine_caucasus",
+        "year": 1150
+      },
+      {
+        "culture": "persianate_turkic",
+        "year": 1160
+      }
+    ],
+    "effects": [],
+    "description": "A siege engine whose falling counterweight throws great stones at walls.",
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "[U] Mediterranean origin in the 12th century; reached China in 1273; model knowledge — needs verification"
+    }
+  },
+  {
+    "id": "plate_armour",
+    "name": "Plate armour",
+    "era": "late",
+    "holders1000": [],
+    "origins": [
+      {
+        "culture": "latin_west",
+        "year": 1330
+      }
+    ],
+    "effects": [],
+    "description": "Fitted steel plates covering the whole body.",
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "full plate develops in 14th-century Europe; model knowledge — needs verification"
+    }
+  },
+  {
+    "id": "crossbow_improvements",
+    "name": "Improved crossbows",
+    "era": "high",
+    "holders1000": ["east_asia"],
+    "origins": [
+      {
+        "culture": "latin_west",
+        "year": 1250
+      }
+    ],
+    "effects": [],
+    "description": "Steel prods and mechanical spanning for more powerful crossbows.",
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "[U] strong Song crossbows; steel prods in Europe from the 13th–14th centuries; model knowledge — needs verification"
+    }
+  },
+  {
+    "id": "shock_cavalry",
+    "name": "Shock cavalry",
+    "era": "early",
+    "holders1000": [],
+    "origins": [
+      {
+        "culture": "latin_west",
+        "year": 1060
+      }
+    ],
+    "effects": [],
+    "description": "Knights charging with the lance couched under the arm, braced by stirrups and saddle.",
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "couched lance spreads in the 11th century; model knowledge — needs verification"
+    }
+  },
+  {
+    "id": "horse_collar",
+    "name": "Horse collar",
+    "era": "early",
+    "holders1000": ["east_asia", "latin_west"],
+    "origins": [],
+    "effects": [
+      {
+        "kind": "farmBp",
+        "value": 500
+      }
+    ],
+    "description": "A padded collar that lets a horse pull a heavy plough without choking.",
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "in Europe by the 10th century [U]; model knowledge — needs verification"
+    }
+  },
+  {
+    "id": "windmill",
+    "name": "Windmill",
+    "era": "early",
+    "holders1000": ["persianate_turkic"],
+    "origins": [
+      {
+        "culture": "latin_west",
+        "year": 1185
+      }
+    ],
+    "effects": [
+      {
+        "kind": "farmBp",
+        "value": 300
+      }
+    ],
+    "description": "Mills turned by the wind, grinding grain where rivers are slow.",
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "vertical-axis mills in Iran; post mills in Europe from the 1180s; model knowledge — needs verification"
+    }
+  },
+  {
+    "id": "water_mill",
+    "name": "Water-powered mill",
+    "era": "early",
+    "holders1000": [
+      "latin_west",
+      "byzantine_caucasus",
+      "arab_andalusi",
+      "persianate_turkic",
+      "east_asia",
+      "south_asia",
+      "slavic_carpathian",
+      "norse_gaelic"
+    ],
+    "origins": [],
+    "effects": [
+      {
+        "kind": "farmBp",
+        "value": 400
+      }
+    ],
+    "description": "Mills driven by water wheels for grain and, later, cloth and iron.",
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "widespread across Eurasia by 1000; model knowledge — needs verification"
+    }
+  },
+  {
+    "id": "three_field",
+    "name": "Three-field rotation",
+    "era": "early",
+    "holders1000": ["latin_west"],
+    "origins": [],
+    "effects": [
+      {
+        "kind": "farmBp",
+        "value": 600
+      }
+    ],
+    "description": "Two crops and a fallow in turn, raising yields and fodder.",
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "Carolingian and later northern European agriculture; model knowledge — needs verification"
+    }
+  },
+  {
+    "id": "champa_rice",
+    "name": "Champa rice",
+    "era": "early",
+    "holders1000": ["southeast_asia"],
+    "origins": [],
+    "effects": [
+      {
+        "kind": "farmBp",
+        "value": 800
+      },
+      {
+        "kind": "growthBp",
+        "value": 100
+      }
+    ],
+    "description": "A fast-ripening, drought-tolerant rice that allows two harvests a year.",
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "introduced to Song China from Champa in 1012; model knowledge — needs verification"
+    }
+  },
+  {
+    "id": "double_entry",
+    "name": "Double-entry bookkeeping",
+    "era": "late",
+    "holders1000": [],
+    "origins": [
+      {
+        "culture": "latin_west",
+        "year": 1300
+      }
+    ],
+    "effects": [
+      {
+        "kind": "tradeBp",
+        "value": 800
+      }
+    ],
+    "description": "Accounts that record every transaction twice, letting merchants run large firms.",
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "Italian merchant houses c. 1300; model knowledge — needs verification"
+    }
+  },
+  {
+    "id": "universities",
+    "name": "Universities and madrasa networks",
+    "era": "high",
+    "holders1000": [],
+    "origins": [
+      {
+        "culture": "persianate_turkic",
+        "year": 1065
+      },
+      {
+        "culture": "latin_west",
+        "year": 1150
+      },
+      {
+        "culture": "arab_andalusi",
+        "year": 1100
+      }
+    ],
+    "effects": [
+      {
+        "kind": "techDiffusionBp",
+        "value": 400
+      },
+      {
+        "kind": "orderBp",
+        "value": 100
+      }
+    ],
+    "description": "Endowed colleges and universities teaching law, medicine and philosophy.",
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "[U] Nizamiyya madrasas from 1065; Bologna and Paris in the 12th century; model knowledge — needs verification"
+    }
+  },
+  {
+    "id": "andean_terraces",
+    "name": "Andean terraces and roads",
+    "era": "early",
+    "holders1000": ["andes"],
+    "origins": [],
+    "effects": [
+      {
+        "kind": "farmBp",
+        "value": 600
+      },
+      {
+        "kind": "roadLevel",
+        "value": 1
+      }
+    ],
+    "description": "Stone terraces, irrigation and mountain roads.",
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "Andean engineering long before the Inca; model knowledge — needs verification"
+    }
+  },
+  {
+    "id": "chinampa",
+    "name": "Chinampa agriculture",
+    "era": "early",
+    "holders1000": ["mesoamerica"],
+    "origins": [],
+    "effects": [
+      {
+        "kind": "farmBp",
+        "value": 800
+      }
+    ],
+    "description": "Raised garden plots built in shallow lakes, very productive.",
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "chinampas in the Basin of Mexico [U] early dates; model knowledge — needs verification"
+    }
+  }
+]

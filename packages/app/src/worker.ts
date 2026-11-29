@@ -295,7 +295,7 @@ function settlementDetail(id: string) {
       cost: q.cost,
     })),
     buildOptions: mine
-      ? buildOptions(world, st, id, pacing, s.settlements)
+      ? buildOptions(world, st, id, pacing, s.settlements, s.factions[st.owner]?.techs ?? [])
           .filter(
             (o) =>
               o.ok ||
@@ -358,6 +358,7 @@ function settlementDetail(id: string) {
             st,
             u.id,
             dateOfTurn(s.meta.turn, s.meta.pacing, s.meta.startYear).year,
+            s.factions[st.owner]?.techs ?? [],
           );
           const affordable = s.factions[st.owner]!.treasury >= u.cost;
           return {

@@ -6,6 +6,7 @@ import { hashState } from './hash.ts';
 import { sortedIds } from './util/sortedIds.ts';
 import type { World } from './economy/world.ts';
 import { newGame } from './newGame.ts';
+import { startingTechs } from './tech/tech.ts';
 import { deriveRng, type RngState } from './rng.ts';
 import { DealItemSchema } from './diplomacy/deals.ts';
 import { emptyRelation } from './diplomacy/relations.ts';
@@ -76,6 +77,7 @@ export const GameStateSchema = z
           lastIncome: z.number().int(),
           lastExpenses: z.number().int(),
           standing: z.number().int().min(-100).max(100).optional(),
+          techs: z.array(z.string()).optional(),
         })
         .strict(),
     ),
@@ -145,6 +147,7 @@ export const GameStateSchema = z
             .strict()
             .nullable(),
           blockaded: z.boolean().optional(),
+          techBonus: z.record(z.string(), z.number().int()).optional(),
         })
         .strict(),
     ),
@@ -511,13 +514,20 @@ export const MIGRATIONS: Readonly<
     };
     return { ...save, saveVersion: 6, state: migrated, stateHash: hashState(migrated) };
   },
-  /** v8 → v9: difficulty (Phase 7); older games play on at Normal. */
-  8: (save) => {
+  /** v8 → v9 (Phase 7): difficulty (older games play on at Normal) and the technologies of 1000. */
+  8: (save, ctx) => {
     const state = save['state'] as Json;
     const meta = state['meta'] as Json;
     const rules = state['rules'] as Json;
+    const factions = state['factions'] as Record<string, Json>;
+    const withTechs: Record<string, Json> = {};
+    for (const f of sortedIds(factions))
+      withTechs[f] = ctx
+        ? { ...factions[f], techs: startingTechs(ctx.world, f) }
+        : { ...factions[f] };
     const migrated: Json = {
       ...state,
+      factions: withTechs,
       meta: { ...meta, saveVersion: 9 },
       rules: { ...rules, difficulty: 'normal', aiIncomePct: 0, aiAggressionPct: 100 },
     };

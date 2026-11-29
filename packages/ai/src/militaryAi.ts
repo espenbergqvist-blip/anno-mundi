@@ -356,7 +356,7 @@ export function decideMilitary(
             (l) =>
               l.to === t &&
               l.tiles <= world.sailTilesPerTurn &&
-              (!l.deep || canSailDeep(world, faction)),
+              (!l.deep || canSailDeep(world, faction, s)),
           );
           if (lane && issue({ type: 'SailArmy', factionId: faction, armyId: aid, toSettlement: t }))
             break;

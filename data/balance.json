@@ -838,5 +838,33 @@
   "difficulty.aiAggressionPct": {
     "value": [70, 100, 115, 130],
     "why": "How readily computer realms declare war and demand vassalage at Easy, Normal, Hard and Very hard, percent of normal (brief §5.15 'diplomatic aggression')."
+  },
+  "tech.baseBp": {
+    "value": 50,
+    "why": "Chance per year (bp) that a realm picks up a technology held anywhere, before contacts (brief §5.13 base)."
+  },
+  "tech.perPartnerBp": {
+    "value": 300,
+    "why": "Brief §5.13: +3% per trading partner who has the technology."
+  },
+  "tech.borderBp": {
+    "value": 500,
+    "why": "Brief §5.13: +5% if a neighbouring realm has it."
+  },
+  "tech.warBp": {
+    "value": 300,
+    "why": "War contact with a holder adds this chance (brief §5.13)."
+  },
+  "tech.learningPerLevelBp": {
+    "value": 100,
+    "why": "Each school (learning building) level in the realm adds this chance (brief §5.13 learning bonus)."
+  },
+  "tech.learningCapBp": {
+    "value": 600,
+    "why": "The learning bonus is capped so large realms do not absorb everything at once."
+  },
+  "tech.eraTechs": {
+    "value": 2,
+    "why": "A realm enters an era once its year has come and it holds this many of that era's technologies (brief §5.13: year and technologies)."
   }
 }

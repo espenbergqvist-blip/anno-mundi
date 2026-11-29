@@ -589,6 +589,8 @@ export const BuildingLevelSchema = z
     level: z.number().int().min(1).max(6),
     name: z.string().min(1),
     minTier: z.number().int().min(1).max(6),
+    /** Needs this technology (Phase 7). */
+    requiresTech: z.string().optional(),
     cost: z.number().int().min(0),
     /** Build time in years; converted to turns by pacing (rounded up). */
     years: z.number().int().min(1).max(10),
@@ -670,6 +672,8 @@ export const UnitSchema = z
     recruitFrom: z.tuple([IdSchema, z.number().int().min(1).max(6)]),
     /** Later-era units: recruitable from this year (Phase 6b; Phase 7 technology replaces it). */
     fromYear: z.number().int().optional(),
+    /** Needs this technology (Phase 7). */
+    requiresTech: IdSchema.optional(),
     /** Ships (tag `naval`): how many army units the ship carries. */
     capacity: z.number().int().min(0).max(10).optional(),
     description: z.string().min(20),
@@ -692,6 +696,30 @@ export const ScenarioSchema = z
   })
   .strict();
 export type Scenario = z.infer<typeof ScenarioSchema>;
+
+/** A technology (Phase 7; brief §5.13): it spreads by contact; there is no research tree. */
+export const TechnologySchema = z
+  .object({
+    id: IdSchema,
+    name: z.string().min(1),
+    era: z.enum(['early', 'high', 'late', 'gunpowder']),
+    /** Culture groups that have it in 1000. */
+    holders1000: z.array(IdSchema),
+    /** Inventions after 1000: these cultures gain it in that year. */
+    origins: z.array(z.object({ culture: IdSchema, year: z.number().int() }).strict()),
+    /** Settlement effects for every holder (same kinds as building effects), plus `deepWater`. */
+    effects: z.array(
+      z.object({ kind: z.enum([...EFFECT_KINDS, 'deepWater']), value: z.number().int() }).strict(),
+    ),
+    description: z.string().min(20),
+    provenance: ProvenanceSchema,
+  })
+  .strict()
+  .refine((t) => t.holders1000.length > 0 || t.origins.length > 0, {
+    message: 'a technology needs holders in 1000 or an origin',
+  });
+export type Technology = z.infer<typeof TechnologySchema>;
+export const TechnologyFileSchema = z.array(TechnologySchema);
 
 /** Fleets of 1000 (Phase 6b): placed in the port's harbour when the realm holds the port. */
 export const StartingFleetSchema = z

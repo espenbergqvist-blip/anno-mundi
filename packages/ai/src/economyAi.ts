@@ -99,7 +99,14 @@ export function decideEconomy(
     // Building: one more item per turn while the queue is below its target length.
     if (st.buildQueue.length < settings.buildQueueTarget) {
       const options: BuildCheck[] = [];
-      for (const option of buildOptions(world, st, id, state.meta.pacing, state.settlements)) {
+      for (const option of buildOptions(
+        world,
+        st,
+        id,
+        state.meta.pacing,
+        state.settlements,
+        state.factions[factionId]?.techs ?? [],
+      )) {
         if (!budget.spend()) break;
         options.push(option);
       }
@@ -145,6 +152,7 @@ export function decideEconomy(
               st,
               u.id,
               dateOfTurn(state.meta.turn, state.meta.pacing, state.meta.startYear).year,
+              state.factions[factionId]?.techs ?? [],
             ).ok,
         )
         .sort(

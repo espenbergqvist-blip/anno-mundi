@@ -54,6 +54,7 @@ import type { ArmyState } from './military/state.ts';
 import type { World } from './economy/world.ts';
 import { destroyLandless } from './factionEnd.ts';
 import { applyChooseEvent, resolveStories } from './events/story.ts';
+import { refreshTechBonus, yearlyTech } from './tech/tech.ts';
 import { applyFleetCommand, fleetUpkeep, isFleetCommand, launchShip } from './military/fleets.ts';
 import type { GameEvent } from './events.ts';
 import { nextInt, rollBp, type RngState } from './rng.ts';
@@ -691,8 +692,18 @@ export function resolveTurn(world: World, stateIn: GameState, rngIn: RngState): 
   }
   const holy = resolveSanctionedWars(world, after, newYear, rngAfter);
   events.push(...holy.events);
+  // Technology (Phase 7): inventions and diffusion once a year; effects follow owners every turn.
+  let techState = holy.state;
+  let techRng = holy.rng;
+  if (newYear) {
+    const tech = yearlyTech(world, techState, yearNext, techRng);
+    techState = tech.state;
+    techRng = tech.rng;
+    events.push(...tech.events);
+  }
+  techState = refreshTechBonus(world, techState);
   // Realm events with choices (Phase 6b).
-  const stories = resolveStories(world, holy.state, holy.rng);
+  const stories = resolveStories(world, techState, techRng);
   events.push(...stories.events);
   // Owner request (Phase 6a): realms left without a settlement are destroyed.
   const landless = destroyLandless(world, stories.state);

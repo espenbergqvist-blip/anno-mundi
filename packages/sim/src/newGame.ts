@@ -13,6 +13,7 @@ import { SAVE_VERSION, type Difficulty, type GameState, type PlayerSlot } from '
 import { sortedIds } from './util/sortedIds.ts';
 import { inContact } from './diplomacy/reach.ts';
 import { launchShip } from './military/fleets.ts';
+import { refreshTechBonus, startingTechs } from './tech/tech.ts';
 
 export interface NewGameConfig {
   scenarioId: string;
@@ -161,6 +162,11 @@ export function newGame(world: World, config: NewGameConfig): GameState {
     if (placed.settlements[f.port]?.owner !== f.faction) continue;
     for (const ship of f.ships) placed = launchShip(world, placed, f.port, ship);
   }
+  // Technologies of 1000 (Phase 7): what each culture group knew, with their settlement effects.
+  const withTech: GameState['factions'] = {};
+  for (const f of sortedIds(placed.factions))
+    withTech[f] = { ...placed.factions[f]!, techs: startingTechs(world, f) };
+  placed = refreshTechBonus(world, { ...placed, factions: withTech });
   // Fleets of 1000 are ready to sail on the first turn.
   const fleets: GameState['fleets'] = {};
   for (const id of sortedIds(placed.fleets))
