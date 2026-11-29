@@ -1,6 +1,6 @@
 # Phase 8 report — Hot-seat and polish
 
-Date: 29 November 2026 · Status: **built, tested and deployed; waiting for the owner's playtest and "approved"**
+Date: 29 November 2026 · Status: **built, tested, deployed; approved by the owner on 29 November 2026 and tagged `phase-8`**
 
 ## What was built
 
