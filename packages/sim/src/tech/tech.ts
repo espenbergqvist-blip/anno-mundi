@@ -13,6 +13,7 @@ import type { World } from '../economy/world.ts';
 import { rollBp, type RngState } from '../rng.ts';
 import type { GameState } from '../state.ts';
 import { sortedIds } from '../util/sortedIds.ts';
+import { contactsOf } from '../diplomacy/reach.ts';
 
 export interface TechRules {
   baseBp: number;
@@ -89,20 +90,18 @@ export function eraOf(world: World, state: GameState, faction: string, year: num
   return era;
 }
 
-/** The chance (bp per year) that `faction` picks up `tech` now, and why. */
-export function diffusionChance(
-  world: World,
-  state: GameState,
-  faction: string,
-  tech: string,
-): { bp: number; partners: number; border: boolean; war: boolean; learning: number } {
-  const r = world.tech;
-  const holders = new Set(
-    sortedIds(state.factions).filter((f) => f !== faction && hasTech(state, f, tech)),
-  );
-  if (!holders.size) return { bp: 0, partners: 0, border: false, war: false, learning: 0 };
+/** A realm's contacts for diffusion, computed once per year (partners, neighbours, war, schools). */
+export interface TechContext {
+  partners: Set<string>;
+  neighbours: Set<string>;
+  enemies: Set<string>;
+  reach: Set<string>;
+  learningLevels: number;
+}
+
+export function techContext(world: World, state: GameState, faction: string): TechContext {
   const partners = new Set<string>();
-  let border = false;
+  const neighbours = new Set<string>();
   let learningLevels = 0;
   for (const sid of sortedIds(state.settlements)) {
     const st = state.settlements[sid]!;
@@ -110,26 +109,52 @@ export function diffusionChance(
     learningLevels += st.buildings['learning'] ?? 0;
     for (const link of world.tradeLinks[sid] ?? []) {
       const o = state.settlements[link.to]?.owner;
-      if (o && holders.has(o)) partners.add(o);
+      if (o && o !== faction && o !== 'independent') partners.add(o);
     }
-    if (!border)
-      for (const n of world.neighbours[sid] ?? []) {
-        const o = state.settlements[n]?.owner;
-        if (o && holders.has(o)) border = true;
-      }
+    for (const n of world.neighbours[sid] ?? []) {
+      const o = state.settlements[n]?.owner;
+      if (o && o !== faction && o !== 'independent') neighbours.add(o);
+    }
   }
-  const war = state.wars.some((w) => {
+  const enemies = new Set<string>();
+  for (const w of state.wars) {
     const [a, b] = w.split('|');
-    return (a === faction && holders.has(b!)) || (b === faction && holders.has(a!));
-  });
-  const learning = Math.min(r.learningCapBp, learningLevels * r.learningPerLevelBp);
-  const bp =
+    if (a === faction) enemies.add(b!);
+    if (b === faction) enemies.add(a!);
+  }
+  const reach = new Set(contactsOf(world, state, faction));
+  return { partners, neighbours, enemies, reach, learningLevels };
+}
+
+/** The chance (bp per year) that `faction` picks up `tech` now, and why. */
+export function diffusionChance(
+  world: World,
+  state: GameState,
+  faction: string,
+  tech: string,
+  ctxIn?: TechContext,
+): { bp: number; partners: number; border: boolean; war: boolean; learning: number } {
+  const r = world.tech;
+  const holders = sortedIds(state.factions).filter((f) => f !== faction && hasTech(state, f, tech));
+  const none = { bp: 0, partners: 0, border: false, war: false, learning: 0 };
+  if (!holders.length) return none;
+  const ctx = ctxIn ?? techContext(world, state, faction);
+  const partners = holders.filter((h) => ctx.partners.has(h)).length;
+  const border = holders.some((h) => ctx.neighbours.has(h));
+  const war = holders.some((h) => ctx.enemies.has(h));
+  // Without any contact with a holder, a technology does not cross the world on its own.
+  const contact = partners > 0 || border || war || holders.some((h) => ctx.reach.has(h));
+  if (!contact) return none;
+  const learning = Math.min(r.learningCapBp, ctx.learningLevels * r.learningPerLevelBp);
+  const raw =
     r.baseBp +
-    partners.size * r.perPartnerBp +
+    partners * r.perPartnerBp +
     (border ? r.borderBp : 0) +
     (war ? r.warBp : 0) +
     learning;
-  return { bp: Math.min(10000, bp), partners: partners.size, border, war, learning };
+  // Guarded military knowledge spreads more slowly (per-technology rate).
+  const pct = world.technologies[tech]?.spreadPct ?? 100;
+  return { bp: Math.min(10000, Math.trunc((raw * pct) / 100)), partners, border, war, learning };
 }
 
 /** Once a year: inventions in their origin cultures, then diffusion. */
@@ -159,9 +184,10 @@ export function yearlyTech(
   // Diffusion, judged on the state at the start of the year (deterministic order).
   const before: GameState = { ...stateIn, factions: { ...factions } };
   for (const f of sortedIds(factions)) {
+    const ctx = techContext(world, before, f);
     for (const t of sortedIds(world.technologies)) {
       if ((factions[f]!.techs ?? []).includes(t)) continue;
-      const { bp } = diffusionChance(world, before, f, t);
+      const { bp } = diffusionChance(world, before, f, t, ctx);
       if (bp <= 0) continue;
       const [hit, r] = rollBp(rng, bp);
       rng = r;

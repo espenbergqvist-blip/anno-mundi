@@ -717,6 +717,8 @@ export const TechnologySchema = z
     description: z.string().min(20),
     /** Granted by a world event (e.g. new crops after Atlantic contact), then spreads. */
     byEvent: z.boolean().optional(),
+    /** Spread rate in percent of normal (guarded military knowledge spreads slowly). */
+    spreadPct: z.number().int().min(1).max(200).optional(),
     provenance: ProvenanceSchema,
   })
   .strict()

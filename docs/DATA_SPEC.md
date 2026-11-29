@@ -395,3 +395,28 @@ Defined in `ARCHITECTURE.md` §13. Validated by a Zod schema on load; failure sh
 - **Buildings:** an optional `requiresFaction` marks a realm landmark. Every culture has a unique building, and every playable faction has a landmark (validated).
 - **`data/fleets/*.json`:** each entry has `faction`, `port`, `ships[]` (the culture's ship ids) and `provenance`. The port must be the faction's in 1000.
 - **`data/map/regions.json`:** `ports` lists settlements that may build harbours. Region overrides now accept force-water tiles for straits.
+
+## 21. Phase 7 additions — history in motion
+
+- **`data/technologies/technologies.json`:**
+  - Fields: `id`, `name`, `era` (early, high, late or gunpowder), `holders1000` (culture groups), `origins` (`{culture, year}`), `effects` (building-effect kinds plus `deepWater`), `description`, an optional `spreadPct` (default 100), an optional `byEvent`, and `provenance`.
+  - Units and building levels may name `requiresTech`.
+- **`data/events/world_events.json`:** fields are `id`, `kind`, `title`, `text` (original), `yearFrom`, `yearTo`, `chancePerYearBp`, `params` and `provenance`. The kinds and their params:
+
+  | Kind | Params |
+  |---|---|
+  | `spawn` | `faction`, `candidates`, `weakAt`, `orAtWar`, `blockedBy`, `treasury`, `units` |
+  | `schism` | none |
+  | `littleIceAge` | `winterSeverityBp` |
+  | `blackDeath` | `origins`, `years`, `yearlyLossPct`, `spreadBp` |
+  | `treasureFleets` | `ports`, `minSettlements`, `ships` |
+  | `atlanticContact` | `ports`, `americasLossPct` |
+  | `polynesian` | `settlement`, `polity`, `population`, `units` |
+  | `mongolSplit` | `faction`, `minSettlements`, `heirInfluenceBelow`, `successors` (bands) |
+
+- **Factions:** tier `emergent` marks a power that holds nothing in 1000. Its `capital` is the site it rises at.
+- **Settlements:** `dormant: true` marks a settlement uninhabited at the start (Aotearoa, Rapa Nui).
+- **Balance:**
+  - `tech.*` (diffusion);
+  - `difficulty.aiIncomePct` and `difficulty.aiAggressionPct`;
+  - two new attitude modifiers (`schism`, `treasureFleet`) at the end of `diplomacy.attitudeModifiers`.
