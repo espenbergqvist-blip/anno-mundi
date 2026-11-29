@@ -92,7 +92,6 @@ test('clicking a settlement shows its data and provenance', async ({ page }) => 
     await clickSettlement(page, id);
     const panel = page.getByTestId('settlement-panel');
     await expect(panel).toBeVisible();
-    await panel.getByTestId('tab-overview-button').click();
     await expect(panel.getByTestId('provenance')).toContainText('Estimated');
   }
   await expect(page.getByTestId('settlement-panel')).toContainText('Aleppo');
@@ -180,17 +179,15 @@ test('the Byzantine player can set taxes, build and recruit, and income arrives 
   const start = await treasury();
   await clickSettlement(page, 'thessaloniki');
   const panel = page.getByTestId('settlement-panel');
-  await expect(panel.getByTestId('tab-economy')).toBeVisible();
+  await expect(panel.getByTestId('income-headline')).toBeVisible();
   await panel.getByTestId('tax-2').click();
   await expect(panel.getByTestId('tax-2')).toHaveAttribute('aria-pressed', 'true');
-  await panel.getByTestId('tab-buildings-button').click();
-  const buildButton = panel.locator('[data-testid^="build-"]:not([disabled])').first();
+  const buildButton = panel.locator('button[data-testid^="build-"]').first();
   await buildButton.click();
-  await expect(panel.locator('[data-testid^="cancel-build-"]').first()).toBeVisible();
+  await expect(panel.getByTestId('queued-build-0')).toBeVisible();
   const afterBuild = await treasury();
   expect(afterBuild).toBeLessThan(start);
-  await panel.getByTestId('tab-garrison-button').click();
-  const recruit = panel.locator('[data-testid^="recruit-"]:not([disabled])').first();
+  const recruit = panel.locator('button[data-testid^="recruit-"]').first();
   if (await recruit.count()) await recruit.click();
   await page.keyboard.press('Escape');
   await page.keyboard.press('t');

@@ -49,7 +49,7 @@ test('at war with Bulgaria: form an army, march, and storm a settlement', async 
   // An army marches out of Constantinople.
   const cp = await settlementPos(page, 'constantinople');
   await page.mouse.click(cp!.x, cp!.y);
-  await page.getByTestId('tab-garrison-button').click();
+  await page.getByTestId('pick-all').click();
   await page.getByTestId('form-army').click();
   const panel = page.getByTestId('army-panel');
   await expect(panel).toBeVisible();

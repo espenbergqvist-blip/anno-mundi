@@ -49,13 +49,11 @@ test('the family tree, a governor, an agent and the turn summary', async ({ page
 
   // A governor for Constantinople.
   await clickSettlement(page, 'constantinople');
-  await page.getByTestId('tab-economy-button').click();
   const row = page.getByTestId('governor-row');
   await row.locator('select').selectOption({ index: 1 });
   await expect(row.locator('select')).not.toHaveValue('');
 
   // A merchant from the garrison tab, selectable on the map.
-  await page.getByTestId('tab-garrison-button').click();
   await page.getByTestId('recruit-agent-merchant').click();
   await expect(page.getByTestId('status')).toContainText('new agent');
   await page.waitForTimeout(500);

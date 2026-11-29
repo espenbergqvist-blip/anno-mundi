@@ -629,5 +629,16 @@
   "treatyName.peace": "peace",
   "treatyName.trade": "trade agreement",
   "econ.order.conquest": "Recent conquest",
-  "econ.order.governor": "Governor"
+  "econ.order.governor": "Governor",
+  "econ.faiths": "Faiths",
+  "city.size": "{name} (size {tier} of 6)",
+  "city.buildings": "Buildings",
+  "city.level": "level {n}",
+  "city.building": "Building {name}: {left} turns left",
+  "city.recruiting": "Recruiting {name}: {left} turns left",
+  "city.clickCancel": "click to cancel (coin refunded)",
+  "city.build": "Can be built (click to build)",
+  "city.clickPick": "click to pick for a new army",
+  "city.formArmy": "Form army ({n} picked)",
+  "city.pickAll": "Pick all"
 }

@@ -251,6 +251,7 @@ function settlementDetail(id: string) {
       .map((r) => ({ id: r, name: religionById.get(r)?.name ?? r, bp: st.religion[r]! }))
       .sort((a, b) => b.bp - a.bp),
     buildings: sortedIds(st.buildings).map((c) => ({
+      category: buildingById.get(c)?.category ?? 'economy',
       chain: c,
       name: chainName(c),
       level: st.buildings[c]!,
@@ -262,6 +263,11 @@ function settlementDetail(id: string) {
       level: q.level,
       levelName: levelName(q.chain, q.level),
       turnsLeft: q.turnsLeft,
+      totalTurns: Math.max(
+        q.turnsLeft,
+        (buildingById.get(q.chain)?.levels[q.level - 1]?.years ?? 1) * pacing,
+      ),
+      category: buildingById.get(q.chain)?.category ?? 'economy',
       cost: q.cost,
     })),
     buildOptions: mine
@@ -316,6 +322,8 @@ function settlementDetail(id: string) {
       unit: q.unit,
       name: unitById.get(q.unit)?.name ?? q.unit,
       turnsLeft: q.turnsLeft,
+      totalTurns: Math.max(q.turnsLeft, unitById.get(q.unit)?.turns ?? 1),
+      tags: [...(unitById.get(q.unit)?.tags ?? [])],
       cost: q.cost,
     })),
     recruitOptions: mine
