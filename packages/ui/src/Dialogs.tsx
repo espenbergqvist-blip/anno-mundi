@@ -374,10 +374,12 @@ export function SettingsDialog({
   value,
   onChange,
   onClose,
+  onCredits,
 }: {
   value: SettingsView;
   onChange: (v: SettingsView) => void;
   onClose: () => void;
+  onCredits?: () => void;
 }) {
   return (
     <Modal title={t('settings.title')} onCancel={onClose}>
@@ -433,6 +435,16 @@ export function SettingsDialog({
       </div>
       <p className={styles.note}>{t('settings.note')}</p>
       <div className={styles.dialogButtons}>
+        {onCredits && (
+          <button
+            type="button"
+            className={styles.button}
+            onClick={onCredits}
+            data-testid="credits-button"
+          >
+            {t('credits.open')}
+          </button>
+        )}
         <button
           type="button"
           className={styles.primary}

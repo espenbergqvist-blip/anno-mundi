@@ -205,3 +205,137 @@ export function Handover({
     </div>
   );
 }
+
+const KEY_ROWS: [string, string][] = [
+  ['W A S D / ← ↑ → ↓', 'keys.pan'],
+  ['+ / −', 'keys.zoom'],
+  ['T', 'keys.endTurn'],
+  ['P', 'keys.political'],
+  ['G', 'keys.diplomacy'],
+  ['F', 'keys.family'],
+  ['K', 'keys.tech'],
+  ['E', 'keys.encyclopedia'],
+  ['H / ?', 'keys.help'],
+  ['Esc', 'keys.escape'],
+  ['F3 / `', 'keys.debug'],
+];
+const MOUSE_ROWS: [string, string][] = [
+  ['keys.mouseClick', 'keys.click'],
+  ['keys.mouseRight', 'keys.rightClick'],
+  ['keys.mouseWheel', 'keys.zoom'],
+  ['keys.mouseDrag', 'keys.drag'],
+];
+
+/** Every keyboard shortcut and mouse action in one list (Phase 8; H or ?). */
+export function ShortcutsOverlay({ onClose }: { onClose: () => void }) {
+  return (
+    <div
+      className={styles.backdrop}
+      role="dialog"
+      aria-label={t('keys.title')}
+      onMouseDown={(e) => e.target === e.currentTarget && onClose()}
+    >
+      <div className={styles.dialogWide} data-testid="shortcuts">
+        <h2>{t('keys.title')}</h2>
+        <h3 className={styles.sectionTitle}>{t('keys.keyboard')}</h3>
+        <dl className={styles.encyFacts}>
+          {KEY_ROWS.map(([k, label]) => (
+            <div key={k}>
+              <dt>
+                <kbd>{k}</kbd>
+              </dt>
+              <dd>{t(label)}</dd>
+            </div>
+          ))}
+        </dl>
+        <h3 className={styles.sectionTitle}>{t('keys.mouse')}</h3>
+        <dl className={styles.encyFacts}>
+          {MOUSE_ROWS.map(([k, label]) => (
+            <div key={k}>
+              <dt>{t(k)}</dt>
+              <dd>{t(label)}</dd>
+            </div>
+          ))}
+        </dl>
+        <button type="button" className={styles.button} onClick={onClose}>
+          {t('settlement.close')}
+        </button>
+      </div>
+    </div>
+  );
+}
+
+export interface CreditRowView {
+  name: string;
+  by: string;
+  licence: string;
+  use: string;
+  url?: string;
+}
+
+/** Credits and licences (Phase 8): data, bundled libraries and build tools. */
+export function CreditsWindow({
+  data,
+  runtime,
+  tools,
+  version,
+  onClose,
+}: {
+  data: CreditRowView[];
+  runtime: CreditRowView[];
+  tools: CreditRowView[];
+  version: string;
+  onClose: () => void;
+}) {
+  const table = (rows: CreditRowView[], id: string) => (
+    <ul className={styles.list} data-testid={`credits-${id}`}>
+      {rows.map((r) => (
+        <li key={r.name}>
+          <span className={styles.grow}>
+            <b>
+              {r.url ? (
+                <a href={r.url} target="_blank" rel="noreferrer">
+                  {r.name}
+                </a>
+              ) : (
+                r.name
+              )}
+            </b>
+            <br />
+            <small>
+              {r.by} · {r.licence} · {r.use}
+            </small>
+          </span>
+        </li>
+      ))}
+    </ul>
+  );
+  return (
+    <div
+      className={styles.backdrop}
+      role="dialog"
+      aria-label={t('credits.title')}
+      onMouseDown={(e) => e.target === e.currentTarget && onClose()}
+    >
+      <div className={styles.dialogWide} data-testid="credits">
+        <h2>{t('credits.title')}</h2>
+        <p className={styles.note}>{t('credits.game', { version })}</p>
+        <h3 className={styles.sectionTitle}>{t('credits.data')}</h3>
+        {table(data, 'data')}
+        <h3 className={styles.sectionTitle}>{t('credits.runtime')}</h3>
+        {table(runtime, 'runtime')}
+        <p className={styles.note}>
+          <a href="licenses.txt" target="_blank" rel="noreferrer" data-testid="licence-texts">
+            {t('credits.fullTexts')}
+          </a>
+        </p>
+        <h3 className={styles.sectionTitle}>{t('credits.tools')}</h3>
+        {table(tools, 'tools')}
+        <p className={styles.note}>{t('credits.original')}</p>
+        <button type="button" className={styles.button} onClick={onClose}>
+          {t('settlement.close')}
+        </button>
+      </div>
+    </div>
+  );
+}

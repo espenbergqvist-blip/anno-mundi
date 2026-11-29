@@ -36,6 +36,8 @@ import {
   EndScreen,
   Encyclopedia,
   SettingsDialog,
+  ShortcutsOverlay,
+  CreditsWindow,
   Handover,
   NewGameDialog,
   SaveDialog,
@@ -69,6 +71,7 @@ import {
 } from '@anno/ui';
 import { deleteSave, getSave, listSaves, putSave } from './saves.ts';
 import { encyclopedia } from './encyclopedia.ts';
+import { DATA_CREDITS, RUNTIME_CREDITS, TOOL_CREDITS } from './credits.ts';
 import { loadSettings, saveSettings, type Settings } from './settings.ts';
 import { setColourBlind } from './colors.ts';
 import {
@@ -101,7 +104,17 @@ import { factionColor } from './colors.ts';
 const AUTOSAVE = 'autosave';
 
 type Dialog =
-  'save' | 'load' | 'new' | 'diplomacy' | 'family' | 'tech' | 'encyclopedia' | 'settings' | null;
+  | 'save'
+  | 'load'
+  | 'new'
+  | 'diplomacy'
+  | 'family'
+  | 'tech'
+  | 'encyclopedia'
+  | 'settings'
+  | 'keys'
+  | 'credits'
+  | null;
 
 interface PendingBattle {
   order: BattleOrder;
@@ -1307,7 +1320,14 @@ export function App({ map, worker }: { map: MapInput; worker: Comlink.Remote<Wor
   // Keyboard: T ends the turn, P toggles the political map, F3 toggles debug, Esc closes the panel.
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
-      if (dialog) return;
+      if (dialog) {
+        // Information windows close with Escape (and the shortcut list with H again).
+        if (e.key === 'Escape' && (dialog === 'keys' || dialog === 'encyclopedia')) setDialog(null);
+        else if (e.key === 'Escape' && dialog === 'credits') setDialog('settings');
+        else if (dialog === 'keys' && (e.key === 'h' || e.key === 'H' || e.key === '?'))
+          setDialog(null);
+        return;
+      }
       const typing =
         document.activeElement instanceof HTMLInputElement ||
         document.activeElement instanceof HTMLSelectElement;
@@ -1364,7 +1384,15 @@ export function App({ map, worker }: { map: MapInput; worker: Comlink.Remote<Wor
         !e.altKey &&
         !typing
       ) {
-        setDialog((d) => (d === 'encyclopedia' ? null : d === null ? 'encyclopedia' : d));
+        setDialog('encyclopedia');
+      } else if (
+        (e.key === 'h' || e.key === 'H' || e.key === '?') &&
+        !e.metaKey &&
+        !e.ctrlKey &&
+        !e.altKey &&
+        !typing
+      ) {
+        setDialog('keys');
       } else if (e.key === 'Escape') {
         setSelected(null);
         setArmySel(null);
@@ -1546,11 +1574,22 @@ export function App({ map, worker }: { map: MapInput; worker: Comlink.Remote<Wor
       )}
       {debug && game && <DebugOverlay game={game} stats={stats} />}
       {dialog === 'tech' && techs && <TechWindow v={techs} onClose={() => setDialog(null)} />}
+      {dialog === 'keys' && <ShortcutsOverlay onClose={() => setDialog(null)} />}
+      {dialog === 'credits' && (
+        <CreditsWindow
+          data={DATA_CREDITS}
+          runtime={RUNTIME_CREDITS}
+          tools={TOOL_CREDITS}
+          version={__GAME_VERSION__}
+          onClose={() => setDialog('settings')}
+        />
+      )}
       {dialog === 'settings' && (
         <SettingsDialog
           value={settings}
           onChange={changeSettings}
           onClose={() => setDialog(null)}
+          onCredits={() => setDialog('credits')}
         />
       )}
       {dialog === 'encyclopedia' && (

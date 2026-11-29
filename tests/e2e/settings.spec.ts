@@ -48,3 +48,32 @@ test('settings: interface size, colour-blind palette and default pacing are reme
   ).toBe('1.3');
   expect(errors).toEqual([]);
 });
+
+/** Phase 8: the shortcut list (H) and the credits with every licensed asset and library. */
+test('keyboard shortcut list and credits with licence texts', async ({ page, request }) => {
+  const errors: string[] = [];
+  page.on('pageerror', (e) => errors.push(e.message));
+  await page.goto('/?scenario=regional_slice');
+  await page.getByTestId('faction-byzantium').check();
+  const seed = await page.getByTestId('seed').inputValue();
+  await page.getByTestId('start-game').click();
+  await expect(page.getByTestId('status')).toContainText(`seed ${seed})`);
+  await page.keyboard.press('h');
+  await expect(page.getByTestId('shortcuts')).toContainText('End the turn');
+  await page.keyboard.press('Escape');
+  await expect(page.getByTestId('shortcuts')).toHaveCount(0);
+  await page.getByTestId('settings-button').click();
+  await page.getByTestId('credits-button').click();
+  const credits = page.getByTestId('credits');
+  await expect(credits).toContainText('Köppen');
+  await expect(credits).toContainText('CC BY 4.0');
+  await expect(credits).toContainText('Natural Earth');
+  await expect(credits).toContainText('PixiJS');
+  const href = await page.getByTestId('licence-texts').getAttribute('href');
+  const res = await request.get(new URL(href!, page.url()).toString());
+  expect(res.ok()).toBe(true);
+  const text = await res.text();
+  for (const lib of ['comlink', 'fflate', 'idb', 'pixi.js', 'react', 'react-dom', 'zod'])
+    expect(text).toContain(`${lib} `);
+  expect(errors).toEqual([]);
+});
