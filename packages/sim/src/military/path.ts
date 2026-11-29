@@ -216,3 +216,40 @@ export function sameLandMass(world: World, a: number, b: number): boolean {
   const l = landComponents(world);
   return l[a] !== 0 && l[a] === l[b];
 }
+
+/**
+ * Cheap pre-check on the region graph (about 100 regions instead of 700,000
+ * tiles): can `faction` reach the target's region through regions it may
+ * enter (own, hostile, Independent, or with access)? Returns true when it
+ * cannot tell (unclaimed land), so the real search still decides.
+ */
+export function regionRouteOpen(
+  world: World,
+  state: GameState,
+  faction: string,
+  from: number,
+  to: number,
+): boolean {
+  const map = world.map!;
+  const startSid = map.regionSettlement[map.region[from] ?? 0];
+  const goalSid = map.regionSettlement[map.region[to] ?? 0];
+  if (!startSid || !goalSid) return true;
+  if (startSid === goalSid) return true;
+  const open = (sid: string) => {
+    const owner = state.settlements[sid]?.owner;
+    return !owner || mayEnter(state, faction, owner);
+  };
+  const seen = new Set<string>([startSid]);
+  const queue = [startSid];
+  while (queue.length) {
+    const sid = queue.shift()!;
+    for (const n of world.neighbours[sid] ?? []) {
+      if (seen.has(n)) continue;
+      if (n === goalSid) return true;
+      if (!open(n)) continue;
+      seen.add(n);
+      queue.push(n);
+    }
+  }
+  return false;
+}

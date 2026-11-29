@@ -280,3 +280,29 @@ All identities, dates and relationships below are model knowledge, marked *estim
 - **Annulment rule:** an heirless ruler whose wife can no longer bear children may have the marriage annulled and remarry. This follows Robert II of France, who separated from Bertha of Burgundy c. 1001 and married Constance of Arles.
 - **Starting traits** follow traditional reputations and later epithets. Examples: Basil II, a capable general and administrator, austere and suspicious; Robert II "the Pious"; Otto III, devout and learned; Gerbert/Sylvester II, a famous scholar; Sweyn Forkbeard and Eiríkr Hákonarson, sea raiders; al-Mansur, a formidable commander also remembered for harsh campaigns. These are game simplifications of contested historical judgements (estimated; model knowledge — needs verification).
 - **Royals in the field (owner request):** any adult family member may take the field with a guard. Women leading forces was rare but not unknown in the period (for example Matilda of Tuscany later in the century, and Æthelflæd of Mercia before it). The game allows it by the owner's choice and does not claim it was common.
+
+## 19. Phase 5 diplomacy and religion (29 November 2026)
+
+All entries are model knowledge, marked *estimated* — needs verification.
+
+- **Treaties and wars of 1000:**
+  - **Fatimid overlordship of the Zirids** (the brief's reference case; the break came in the 1040s).
+  - **The Byzantine–Fatimid ten-year truce** of c. 1000–1001 [U].
+  - **Basil II's war with Samuel's Bulgaria.**
+  - **Córdoba's war with León:** al-Mansur's campaigns, including the sack of Santiago in 997 [U].
+  - **Alliances:**
+    - Byzantium–Rus', sealed by Volodimer's marriage to Anna (989) [U];
+    - HRE–Papacy, Otto III with Sylvester II [U];
+    - HRE–Poland, after the Congress of Gniezno (1000) [U];
+    - Denmark–Sweden and Denmark–Lade, as at Svolder (1000) [U].
+  - **Byzantium–Venice:** peace with trade privileges, after the chrysobull of 992.
+- **Religious authorities:**
+  - the Papacy (Rome);
+  - the Ecumenical Patriarchate (Constantinople), with no holding faction;
+  - the Abbasid Caliphate (Baghdad), whose caliph lived under Buyid control in 1000 but kept religious authority among Sunnis;
+  - the Fatimid Imamate (Cairo), held by the Fatimids.
+  
+  Byzantine "holy war" ideas were contested and seldom formal. The Patriarchate's call term is worded cautiously for that reason.
+- **Sanctioned War wording (owner decision):** "Sanctioned War" on buttons and in summaries; the description uses the faith's own term, for example "a call to arms by the Pope" or "a call to jihad by the caliph". Text stays factual and does not cast any side as good or evil.
+- **Protected minorities:** Arab–Andalusi and Persianate cultures carry the protected-minority custom (dhimmi status), which halves the order cost of other faiths. This is a simplification of a varied practice.
+- **Marriages across houses:** the bride joins her husband's court and keeps her own house, a common but not universal practice.

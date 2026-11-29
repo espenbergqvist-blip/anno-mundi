@@ -15,6 +15,7 @@ import {
   isLosing,
   nextInt,
   previewBattle,
+  regionRouteOpen,
   sameLandMass,
   sortedIds,
   stanceOf,
@@ -324,9 +325,11 @@ export function decideMilitary(
         break;
       }
       // Different land masses: no land route can exist, so skip the search and try to sail.
-      const path = sameLandMass(world, army.tile, tile)
-        ? findPath(world, s, faction, army.tile, tile, settings.pathNodes)
-        : null;
+      // Skip hopeless searches: across the sea, or through closed borders (region graph check).
+      const path =
+        sameLandMass(world, army.tile, tile) && regionRouteOpen(world, s, faction, army.tile, tile)
+          ? findPath(world, s, faction, army.tile, tile, settings.pathNodes)
+          : null;
       if (!path) {
         // No land route: sail from the port the army stands in to the target port, if one is in range.
         const here = sortedIds(world.settlementTile).find(
