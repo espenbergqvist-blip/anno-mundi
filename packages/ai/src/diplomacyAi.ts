@@ -23,6 +23,7 @@ import {
   type DealItem,
   type GameState,
   type World,
+  inContact,
 } from '@anno/sim';
 import type { Budget } from './budget.ts';
 
@@ -127,6 +128,7 @@ export function decideDiplomacy(
     if (groom) {
       for (const o of sortedIds(state.factions)) {
         if (o === faction || world.factions[o]?.religion !== fdata.religion) continue;
+        if (!inContact(world, state, faction, o)) continue;
         if (stanceOf(state, faction, o) === 'war') continue;
         const bride = single(o, true);
         if (!bride) continue;

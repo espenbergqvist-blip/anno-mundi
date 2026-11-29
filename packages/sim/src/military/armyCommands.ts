@@ -1,5 +1,6 @@
 import { z } from 'zod';
 import { canSailDeep, type World } from '../economy/world.ts';
+import { inContact } from '../diplomacy/reach.ts';
 import type { GameState } from '../state.ts';
 import { sortedIds } from '../util/sortedIds.ts';
 import { startWar } from './war.ts';
@@ -111,6 +112,8 @@ export function validateArmyCommand(
   if (cmd.type === 'DeclareWar') {
     if (!state.factions[cmd.factionId] || !state.factions[cmd.target]) return 'unknown faction';
     if (cmd.factionId === cmd.target) return 'cannot declare war on yourself';
+    if (!inContact(world, state, cmd.factionId, cmd.target))
+      return 'you have no contact with that realm';
     return state.wars.includes(warKey(cmd.factionId, cmd.target)) ? 'already at war' : null;
   }
   if (cmd.type === 'FormArmy') {

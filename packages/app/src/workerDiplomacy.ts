@@ -19,6 +19,7 @@ import {
   type DealItem,
   type GameState,
   type World,
+  inContact,
 } from '@anno/sim';
 import { factionById, religionById, settlementById } from './staticData.ts';
 
@@ -35,6 +36,8 @@ export function relationsView(world: World, s: GameState, me: string | null) {
   const rows = sortedIds(s.factions)
     .filter((f) => f !== me && f !== 'independent')
     .filter((f) => sortedIds(s.settlements).some((id) => s.settlements[id]!.owner === f))
+    // Owner request (Phase 6b): only realms within diplomatic reach are listed.
+    .filter((f) => inContact(world, s, me, f))
     .map((f) => {
       const r = relationOf(s, me, f);
       const theirs = attitude(world, s, f, me);

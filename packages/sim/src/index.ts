@@ -37,5 +37,6 @@ export * from './diplomacy/relations.ts';
 export * from './diplomacy/deals.ts';
 export * from './diplomacy/attitude.ts';
 export * from './diplomacy/upkeep.ts';
+export * from './diplomacy/reach.ts';
 export * from './religion/religion.ts';
 export type * from './religion/state.ts';

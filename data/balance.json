@@ -806,5 +806,21 @@
   "ai.pathHeuristicPct": {
     "value": 150,
     "why": "Computer route searches weight the distance estimate by this percent (weighted A*): much faster around river crossings at the cost of routes that are occasionally a little longer. Player route previews use the exact search (100). Deterministic."
+  },
+  "diplomacy.reachSeaTiles": {
+    "value": 60,
+    "why": "Sea reach of a harbour: this many tiles of sea lane per harbour level plus this base (level 1: 120 tiles, about 3,000 km); ocean lanes only for deep-water cultures."
+  },
+  "diplomacy.reachKm": {
+    "value": 800,
+    "why": "Diplomatic reach (owner request): a settlement is in contact with realms whose settlements lie within this distance (straight line), so a realm deals with its wider neighbourhood, not the far side of the world."
+  },
+  "diplomacy.reachKmPerRoad": {
+    "value": 200,
+    "why": "Development extends reach: each road level of the settlement adds this distance."
+  },
+  "diplomacy.reachKmPerMarket": {
+    "value": 100,
+    "why": "Development extends reach: each market level of the settlement adds this distance (merchants carry news and envoys)."
   }
 }

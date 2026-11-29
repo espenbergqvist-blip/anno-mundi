@@ -11,6 +11,7 @@ import type { World } from './economy/world.ts';
 import { seedRng } from './rng.ts';
 import { SAVE_VERSION, type GameState, type PlayerSlot } from './state.ts';
 import { sortedIds } from './util/sortedIds.ts';
+import { inContact } from './diplomacy/reach.ts';
 
 export interface NewGameConfig {
   scenarioId: string;
@@ -148,7 +149,7 @@ export function newGame(world: World, config: NewGameConfig): GameState {
 
 /**
  * Treaties and wars of 1000 from data (brief §5.10); every other pair of
- * realms trades freely, as before treaties existed (trade rights).
+ * realms in contact (diplomatic reach) trades freely, as before treaties existed.
  */
 export function startingDiplomacy(world: World, s0: GameState): GameState {
   let s = s0;
@@ -172,6 +173,8 @@ export function startingDiplomacy(world: World, s0: GameState): GameState {
     for (let j = i + 1; j < ids.length; j++) {
       const key = pairKey(ids[i]!, ids[j]!);
       if (s.wars.includes(key)) continue;
+      // Owner request (Phase 6b): only realms in contact start with trade rights.
+      if (!inContact(world, s, ids[i]!, ids[j]!)) continue;
       s = withRelation(s, ids[i]!, ids[j]!, (r) => ({ ...r, tradeRights: true }));
     }
   const factions = { ...s.factions };

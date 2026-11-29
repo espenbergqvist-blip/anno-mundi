@@ -13,6 +13,7 @@ import { endWar, isLosing, startWar, yearsAtWar } from '../military/war.ts';
 import type { GameState } from '../state.ts';
 import { sortedIds } from '../util/sortedIds.ts';
 import { attitude } from './attitude.ts';
+import { inContact } from './reach.ts';
 import {
   alliesOf,
   changeReputation,
@@ -95,6 +96,12 @@ export interface DiplomacyRules {
   ceasefireYears: number;
   grievanceDecay: number;
   offerTurns: number;
+  /** Diplomatic reach (owner request, Phase 6b): km from a settlement, plus per road and market level. */
+  reachKm: number;
+  reachKmPerRoad: number;
+  reachKmPerMarket: number;
+  /** Sea reach in tiles from a harbour, plus this many per harbour level. */
+  reachSeaTiles: number;
 }
 
 export const DEFAULT_DIPLOMACY_RULES: DiplomacyRules = {
@@ -121,6 +128,10 @@ export const DEFAULT_DIPLOMACY_RULES: DiplomacyRules = {
   ceasefireYears: 4,
   grievanceDecay: 5,
   offerTurns: 2,
+  reachKm: 800,
+  reachKmPerRoad: 200,
+  reachKmPerMarket: 100,
+  reachSeaTiles: 60,
 };
 
 export const DIPLOMACY_KEYS: readonly (keyof DiplomacyRules)[] = [
@@ -147,6 +158,10 @@ export const DIPLOMACY_KEYS: readonly (keyof DiplomacyRules)[] = [
   'ceasefireYears',
   'grievanceDecay',
   'offerTurns',
+  'reachKm',
+  'reachKmPerRoad',
+  'reachKmPerMarket',
+  'reachSeaTiles',
 ];
 
 export function diplomacyRulesFrom(balance: Balance): DiplomacyRules {
@@ -573,6 +588,7 @@ export function validateDealCommand(
   }
   if (!s.factions[cmd.factionId] || !s.factions[cmd.target]) return 'unknown faction';
   if (cmd.factionId === cmd.target) return 'not with yourself';
+  if (!inContact(world, s, cmd.factionId, cmd.target)) return 'you have no contact with that realm';
   for (const item of cmd.items) {
     const why = itemProblem(world, s, cmd.factionId, cmd.target, item);
     if (why) return why;

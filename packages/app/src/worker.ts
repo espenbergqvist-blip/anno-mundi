@@ -51,6 +51,7 @@ import {
   type Stance,
   type GameState,
   type Pacing,
+  inContact,
 } from '@anno/sim';
 import {
   dealOptions,
@@ -679,25 +680,30 @@ function diplomacy() {
   const me = playerFaction();
   if (!me) return [];
   const mine = factionStrength(world, s, me);
-  return sortedIds(s.factions)
-    .filter((f) => f !== me && f !== 'independent')
-    .filter((f) => sortedIds(s.settlements).some((id) => s.settlements[id]!.owner === f))
-    .map((f) => {
-      const atWar = s.wars.includes(warKey(me, f));
-      const info = s.warInfo[warKey(me, f)];
-      return {
-        id: f,
-        name: nameOfFaction(f),
-        color: colorOf(f),
-        atWar,
-        years: atWar ? yearsAtWar(s, me, f) : 0,
-        lost: info ? { mine: info.lost[me] ?? 0, theirs: info.lost[f] ?? 0 } : null,
-        settlements: sortedIds(s.settlements).filter((id) => s.settlements[id]!.owner === f).length,
-        /** Their strength relative to yours, in percent. */
-        strengthPct: Math.round((factionStrength(world, s, f) * 100) / Math.max(1, mine)),
-        willAcceptPeace: atWar && acceptsPeace(world.war, s, f, me),
-      };
-    });
+  return (
+    sortedIds(s.factions)
+      .filter((f) => f !== me && f !== 'independent')
+      .filter((f) => sortedIds(s.settlements).some((id) => s.settlements[id]!.owner === f))
+      // Owner request (Phase 6b): only realms within diplomatic reach are listed.
+      .filter((f) => inContact(world, s, me, f))
+      .map((f) => {
+        const atWar = s.wars.includes(warKey(me, f));
+        const info = s.warInfo[warKey(me, f)];
+        return {
+          id: f,
+          name: nameOfFaction(f),
+          color: colorOf(f),
+          atWar,
+          years: atWar ? yearsAtWar(s, me, f) : 0,
+          lost: info ? { mine: info.lost[me] ?? 0, theirs: info.lost[f] ?? 0 } : null,
+          settlements: sortedIds(s.settlements).filter((id) => s.settlements[id]!.owner === f)
+            .length,
+          /** Their strength relative to yours, in percent. */
+          strengthPct: Math.round((factionStrength(world, s, f) * 100) / Math.max(1, mine)),
+          willAcceptPeace: atWar && acceptsPeace(world.war, s, f, me),
+        };
+      })
+  );
 }
 
 /** Names behind the ids in events, so the screen can write the turn summary. */
