@@ -469,8 +469,9 @@ export function isEligible(
 export function primogenitureOrder(
   characters: Record<string, CharacterState>,
   rulerId: string,
+  /** The children index of `characters`, when the caller already has it. */
+  kids: Map<string, CharacterState[]> = childrenIndex(characters),
 ): CharacterState[] {
-  const kids = childrenIndex(characters);
   const out: CharacterState[] = [];
   const seen = new Set<string>([rulerId]);
   const line = (id: string) => {
@@ -496,6 +497,27 @@ function electiveWeight(c: CharacterState): number {
   return 1 + c.attrs.influence * 2 + Math.max(0, c.attrs.renown + 5);
 }
 
+/**
+ * The characters grouped by the realm they serve (in id order), and who is whose child: worked out
+ * once and handed to `expectedHeir` when it is asked for every court in a row (speed pass). Only
+ * valid while the characters record is not changed.
+ */
+export interface FamilyIndex {
+  byFaction: Map<string, CharacterState[]>;
+  kids: Map<string, CharacterState[]>;
+}
+
+export function familyIndex(characters: Record<string, CharacterState>): FamilyIndex {
+  const byFaction = new Map<string, CharacterState[]>();
+  for (const id of sortedIds(characters)) {
+    const c = characters[id]!;
+    const list = byFaction.get(c.faction);
+    if (list) list.push(c);
+    else byFaction.set(c.faction, [c]);
+  }
+  return { byFaction, kids: childrenIndex(characters) };
+}
+
 /** Who would inherit now (no dice): used for the displayed heir and as the base of every law. */
 export function expectedHeir(
   world: World,
@@ -503,18 +525,22 @@ export function expectedHeir(
   court: Court,
   faction: string,
   year: number,
+  /** `familyIndex(characters)`, when the caller asks for many courts in a row. */
+  index?: FamilyIndex,
 ): string | null {
   const law = lawOf(world, faction);
   const eligible = (c: CharacterState) =>
     c.id !== court.ruler && isEligible(world, c, faction, law, year);
-  const dynasty = sortedIds(characters)
-    .map((id) => characters[id]!)
-    .filter(eligible);
+  // Only those who serve the realm can be eligible, so with an index only they are looked at.
+  const candidates = index
+    ? (index.byFaction.get(faction) ?? [])
+    : sortedIds(characters).map((id) => characters[id]!);
+  const dynasty = candidates.filter(eligible);
   if (dynasty.length === 0) {
     // Elective and seniority fall back to minors rather than end the dynasty.
-    const minors = sortedIds(characters)
-      .map((id) => characters[id]!)
-      .filter((c) => c.id !== court.ruler && isEligible(world, c, faction, 'primogeniture', year));
+    const minors = candidates.filter(
+      (c) => c.id !== court.ruler && isEligible(world, c, faction, 'primogeniture', year),
+    );
     return (
       minors.sort((a, b) => a.birthYear - b.birthYear || (a.id < b.id ? -1 : 1))[0]?.id ?? null
     );
@@ -539,7 +565,7 @@ export function expectedHeir(
   )
     return court.heir;
   if (court.ruler) {
-    const first = primogenitureOrder(characters, court.ruler).find(eligible);
+    const first = primogenitureOrder(characters, court.ruler, index?.kids).find(eligible);
     if (first) return first.id;
   }
   return bySeniority[0]!.id;
@@ -745,6 +771,15 @@ export function yearlyLife(
 
   // 3b. Yearly trait triggers and retinue offers for adults (brief §5.6).
   const living = childrenIndex(life.characters);
+  // (Speed pass: counted once here, not for every character. Neither the settlements nor the
+  // wars change while the triggers run.)
+  const heldBy = new Map<string, number>();
+  for (const sid of sortedIds(life.settlements)) {
+    const o = life.settlements[sid]!.owner;
+    heldBy.set(o, (heldBy.get(o) ?? 0) + 1);
+  }
+  const fighting = new Set<string>();
+  for (const w of life.wars) for (const f of w.split('|')) fighting.add(f);
   for (const id of ids()) {
     const c = life.characters[id]!;
     if (!isAlive(c) || !life.factions[c.faction]) continue;
@@ -757,10 +792,8 @@ export function yearlyLife(
       heir: court?.heir === id ? 1 : 0,
       married: c.spouse ? 1 : 0,
       children: (living.get(id) ?? []).filter(isAlive).length,
-      atWar: life.wars.some((w) => w.split('|').includes(c.faction)) ? 1 : 0,
-      settlements: sortedIds(life.settlements).filter(
-        (sid) => life.settlements[sid]!.owner === c.faction,
-      ).length,
+      atWar: fighting.has(c.faction) ? 1 : 0,
+      settlements: heldBy.get(c.faction) ?? 0,
     };
     const res = runTriggers(world, c, 'yearly', vars, rng);
     rng = res.rng;
@@ -808,12 +841,15 @@ export function yearlyLife(
   }
 
   // 4b. A dynasty down to fewer than two possible heirs: a distant relative may come forward.
+  // (Speed pass: the characters grouped by realm once. A relative found below joins his own
+  // realm, whose heirs have been counted by then, so the groups stay right for the others.)
+  const servants = familyIndex(life.characters).byFaction;
   for (const f of sortedIds(life.courts)) {
     const court = life.courts[f]!;
     if (!court.ruler || world.factions[f]?.tier === 'religious_authority') continue;
     const law = lawOf(world, f);
-    const heirs = sortedIds(life.characters).filter(
-      (id) => id !== court.ruler && isEligible(world, life.characters[id]!, f, law, year),
+    const heirs = (servants.get(f) ?? []).filter(
+      (c) => c.id !== court.ruler && isEligible(world, c, f, law, year),
     ).length;
     if (heirs >= r.minStartingHeirs) continue;
     const [found, rf] = rollBp(rng, r.distantRelativeBp);
@@ -825,9 +861,10 @@ export function yearlyLife(
   }
 
   // 5. The expected heir, for display and for designation.
+  const families = familyIndex(life.characters);
   for (const f of sortedIds(life.courts)) {
     const court = life.courts[f]!;
-    const heir = expectedHeir(world, life.characters, court, f, year);
+    const heir = expectedHeir(world, life.characters, court, f, year, families);
     life.courts[f] = { ...court, heir: heir === court.ruler ? null : heir };
   }
   return { events, rng };

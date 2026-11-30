@@ -16,7 +16,7 @@ import {
   itemProblem,
   nextInt,
   relationOf,
-  sortedIds,
+  stableIds,
   stanceOf,
   valueDeal,
   type Command,
@@ -111,7 +111,7 @@ export function decideDiplomacy(
   if (deals < settings.dealsPerTurn && roll(settings.marriageChanceBp)) {
     const coa = world.cultures[fdata.culture]?.comingOfAge ?? 16;
     const single = (f: string, female: boolean) =>
-      sortedIds(state.characters)
+      stableIds(state.characters)
         .map((id) => state.characters[id]!)
         .find(
           (c) =>
@@ -126,7 +126,7 @@ export function decideDiplomacy(
         );
     const groom = single(faction, false);
     if (groom) {
-      for (const o of sortedIds(state.factions)) {
+      for (const o of stableIds(state.factions)) {
         if (o === faction || world.factions[o]?.religion !== fdata.religion) continue;
         if (!inContact(world, state, faction, o)) continue;
         if (stanceOf(state, faction, o) === 'war') continue;

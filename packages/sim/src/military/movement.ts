@@ -7,7 +7,7 @@ import { isNorthernRow, isSnowy, snowLevels } from '../climate.ts';
 import { dateOfTurn } from '../calendar.ts';
 import type { World, WorldMap } from '../economy/world.ts';
 import type { GameState } from '../state.ts';
-import { sortedIds, stableIds } from '../util/sortedIds.ts';
+import { compareIds, sortedIds, stableIds } from '../util/sortedIds.ts';
 import { remembered, sameList, sameMap } from '../util/verify.ts';
 
 /** Terrain keys in the order of the `army.terrainCost` balance list. */
@@ -235,6 +235,39 @@ export function settlementTiles(
     (a, b) => sameMap(a.at, b.at),
     'settlement tiles',
   );
+}
+
+const tileSettlements = new WeakMap<World, Map<number, string[]>>();
+
+/**
+ * The settlements on a tile or one of its 8 neighbours (columns wrap), in id order: the same
+ * answer as testing every placed settlement's distance, from a table built once per world.
+ */
+export function settlementsAround(world: World, tile: number): string[] {
+  const map = world.map;
+  if (!map) return [];
+  let byTile = tileSettlements.get(world);
+  if (!byTile) {
+    byTile = new Map();
+    for (const id of stableIds(world.settlementTile)) {
+      const t = world.settlementTile[id]!;
+      const list = byTile.get(t);
+      if (list) list.push(id);
+      else byTile.set(t, [id]);
+    }
+    tileSettlements.set(world, byTile);
+  }
+  const out: string[] = [];
+  const col = tile % map.cols;
+  const row = Math.floor(tile / map.cols);
+  for (let dr = -1; dr <= 1; dr++) {
+    if (row + dr < 0 || row + dr >= map.rows) continue;
+    for (let dc = -1; dc <= 1; dc++) {
+      const here = byTile.get(tileOf(map, col + dc, row + dr));
+      if (here) for (const id of here) out.push(id);
+    }
+  }
+  return out.sort(compareIds);
 }
 
 /** Tiles occupied by armies (any owner) and by settlements, for blocking. */

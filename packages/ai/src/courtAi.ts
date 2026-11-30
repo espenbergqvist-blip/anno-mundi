@@ -7,7 +7,13 @@ import {
   AGENT_KINDS,
   agentCap,
   agentChance,
+  agentsOf,
   applyCommandsStep,
+  armiesOf,
+  charactersOf,
+  merchantTiles,
+  settlementsAround,
+  settlementsOf,
   dateOfTurn,
   effectiveAttrs,
   findPath,
@@ -17,7 +23,7 @@ import {
   postOf,
   regionRouteOpen,
   sameLandMass,
-  sortedIds,
+  stableIds,
   type AgentKind,
   type Command,
   type GameEvent,
@@ -82,9 +88,9 @@ export function planCourt(
   const year = yearOf(s);
   const coa = world.cultures[world.factions[faction]?.culture ?? '']?.comingOfAge ?? 16;
   const people = () =>
-    sortedIds(s.characters)
+    charactersOf(s.characters, faction)
       .map((id) => s.characters[id]!)
-      .filter((c) => c.faction === faction && isAlive(c) && year - c.birthYear >= coa);
+      .filter((c) => isAlive(c) && year - c.birthYear >= coa);
 
   // Adoption: a thin dynasty takes in a proven captain.
   const law = lawOf(world, faction);
@@ -98,7 +104,7 @@ export function planCourt(
   }
 
   // Generals: armies without a general get the best free commander.
-  for (const aid of sortedIds(s.armies)) {
+  for (const aid of stableIds(s.armies)) {
     const army = s.armies[aid]!;
     if (army.owner !== faction || army.general || !budget.spend()) continue;
     const free = people()
@@ -115,8 +121,8 @@ export function planCourt(
   }
 
   // Governors: the largest settlements first, each with the best free administrator.
-  const towns = sortedIds(s.settlements)
-    .filter((id) => s.settlements[id]!.owner === faction && !s.settlements[id]!.governor)
+  const towns = settlementsOf(s.settlements, faction)
+    .filter((id) => !s.settlements[id]!.governor)
     .sort(
       (a, b) => s.settlements[b]!.population - s.settlements[a]!.population || (a < b ? -1 : 1),
     );
@@ -170,16 +176,14 @@ export function planAgents(
   };
   const fs = s.factions[faction];
   if (!fs) return { commands: out, state: s, events };
-  const owned = sortedIds(s.settlements).filter((id) => s.settlements[id]!.owner === faction);
+  const owned = settlementsOf(s.settlements, faction);
   const religion = world.factions[faction]?.religion ?? '';
 
   // Recruit one agent a turn while the treasury holds a reserve.
   const reserve = Math.max(0, fs.lastIncome * s.meta.pacing * settings.agentReserveYears);
   for (const kind of RECRUIT_ORDER) {
     if (!budget.spend()) break;
-    const have = sortedIds(s.agents).filter(
-      (a) => s.agents[a]!.owner === faction && s.agents[a]!.kind === kind,
-    ).length;
+    const have = agentsOf(s.agents, faction).filter((a) => s.agents[a]!.kind === kind).length;
     if (have >= agentCap(world, s, faction)) continue;
     const cost = world.agents.costByKind[AGENT_KINDS.indexOf(kind)] ?? 0;
     if (s.factions[faction]!.treasury - cost < reserve) break;
@@ -191,14 +195,14 @@ export function planAgents(
       break;
   }
 
-  for (const aid of sortedIds(s.agents)) {
+  for (const aid of stableIds(s.agents)) {
     const agent = s.agents[aid];
     if (!agent || agent.owner !== faction || agent.movement <= 0) continue;
     if (!budget.spend()) break;
     // 1. Act on anything worthwhile within reach.
     const tries: Command[] = [];
     if (agent.kind === 'diplomat') {
-      for (const id of sortedIds(s.armies))
+      for (const id of stableIds(s.armies))
         if (cheb(world, s.armies[id]!.tile, agent.tile) <= 1)
           tries.push({
             type: 'AgentAction',
@@ -207,8 +211,8 @@ export function planAgents(
             action: 'bribeArmy',
             targetId: id,
           });
-      for (const id of sortedIds(world.settlementTile))
-        if (s.settlements[id] && cheb(world, world.settlementTile[id]!, agent.tile) <= 1)
+      for (const id of settlementsAround(world, agent.tile))
+        if (s.settlements[id])
           tries.push({
             type: 'AgentAction',
             factionId: faction,
@@ -217,7 +221,7 @@ export function planAgents(
             targetId: id,
           });
     } else if (agent.kind === 'assassin') {
-      for (const id of sortedIds(s.armies)) {
+      for (const id of stableIds(s.armies)) {
         const g = s.armies[id]!.general;
         if (g && cheb(world, s.armies[id]!.tile, agent.tile) <= 1)
           tries.push({
@@ -229,12 +233,8 @@ export function planAgents(
           });
       }
     } else if (agent.kind === 'spy') {
-      for (const id of sortedIds(world.settlementTile))
-        if (
-          s.settlements[id] &&
-          s.settlements[id]!.siege?.by === faction &&
-          cheb(world, world.settlementTile[id]!, agent.tile) <= 1
-        )
+      for (const id of settlementsAround(world, agent.tile))
+        if (s.settlements[id] && s.settlements[id]!.siege?.by === faction)
           tries.push({
             type: 'AgentAction',
             factionId: faction,
@@ -242,7 +242,7 @@ export function planAgents(
             action: 'infiltrate',
             targetId: id,
           });
-      for (const id of sortedIds(s.agents))
+      for (const id of stableIds(s.agents))
         if (s.agents[id]!.owner !== faction && cheb(world, s.agents[id]!.tile, agent.tile) <= 1)
           tries.push({
             type: 'AgentAction',
@@ -293,19 +293,13 @@ function destination(
   kind: AgentKind,
   religion: string,
 ): number | null {
-  const ownTowns = sortedIds(s.settlements).filter(
-    (id) => s.settlements[id]!.owner === faction && world.settlementTile[id] !== undefined,
+  const ownTowns = settlementsOf(s.settlements, faction).filter(
+    (id) => world.settlementTile[id] !== undefined,
   );
   if (kind === 'merchant') {
     const rich = ownTowns
       .filter((id) => (world.settlements[id]?.resources.length ?? 0) > 0)
-      .filter(
-        (id) =>
-          !sortedIds(s.agents).some(
-            (a) =>
-              s.agents[a]!.kind === 'merchant' && s.agents[a]!.tile === world.settlementTile[id],
-          ),
-      );
+      .filter((id) => !merchantTiles(s.agents).has(world.settlementTile[id]!));
     return rich.length ? world.settlementTile[rich[0]!]! : null;
   }
   if (kind === 'cleric') {
@@ -319,6 +313,6 @@ function destination(
     return mixed.length ? world.settlementTile[mixed[0]!]! : null;
   }
   // Spies, diplomats and assassins follow the first field army (to its tile; they may share it).
-  const army = sortedIds(s.armies).find((a) => s.armies[a]!.owner === faction);
+  const army = armiesOf(s.armies, faction)[0];
   return army ? s.armies[army]!.tile : null;
 }

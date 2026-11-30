@@ -1,6 +1,6 @@
 import {
   TurnInProgress,
-  sortedIds,
+  stableIds,
   type Command,
   type GameEvent,
   type GameState,
@@ -47,7 +47,7 @@ export function playTurn(
     state.players.map((p) => p.factionId).filter((f): f is string => f !== null),
   );
   const aiWork: Record<string, number> = {};
-  for (const f of sortedIds(turn.state.factions)) {
+  for (const f of stableIds(turn.state.factions)) {
     if (humans.has(f)) continue;
     if (f === 'independent') continue;
     const budget = new Budget(settings.targetsCap, onWork);

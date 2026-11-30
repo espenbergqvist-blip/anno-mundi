@@ -1,7 +1,7 @@
 import {
   buildOptions,
   checkRecruit,
-  sortedIds,
+  stableIds,
   unitsOfCulture,
   type BuildCheck,
   type Command,
@@ -72,7 +72,7 @@ export function decideEconomy(
   const extra =
     (atWar ? settings.warGarrisonExtra : settings.peaceGarrisonExtra) +
     (rich ? settings.richGarrisonBonus : 0);
-  const owned = sortedIds(state.settlements).filter(
+  const owned = stableIds(state.settlements).filter(
     (id) => state.settlements[id]!.owner === factionId,
   );
 

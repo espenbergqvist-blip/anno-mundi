@@ -12,6 +12,7 @@ import { IMPASSABLE, currentSnow, isHostile, stepCost } from '../military/moveme
 import { rollBp, type RngState } from '../rng.ts';
 import type { GameState } from '../state.ts';
 import { sortedIds } from '../util/sortedIds.ts';
+import { agentsOf, settlementsOf } from '../indexes.ts';
 import { effectiveAttrs } from '../characters/traits.ts';
 import { namesOf } from '../culture.ts';
 
@@ -201,9 +202,7 @@ function cheb(world: World, a: number, b: number): number {
 }
 
 export function agentCap(world: World, state: GameState, faction: string): number {
-  const held = sortedIds(state.settlements).filter(
-    (id) => state.settlements[id]!.owner === faction,
-  ).length;
+  const held = settlementsOf(state.settlements, faction).length;
   return 1 + Math.trunc(held / Math.max(1, world.agents.capPerSettlements));
 }
 
@@ -334,8 +333,8 @@ export function validateAgentCommand(
       const [chain, level] = world.agents.recruitFrom[cmd.kind];
       return `needs ${chain === 'worship' ? 'a place of worship' : chain} level ${level}`;
     }
-    const have = sortedIds(state.agents).filter(
-      (a) => state.agents[a]!.owner === cmd.factionId && state.agents[a]!.kind === cmd.kind,
+    const have = agentsOf(state.agents, cmd.factionId).filter(
+      (a) => state.agents[a]!.kind === cmd.kind,
     ).length;
     if (have >= agentCap(world, state, cmd.factionId))
       return `at most ${agentCap(world, state, cmd.factionId)} of this kind`;

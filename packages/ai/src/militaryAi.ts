@@ -19,7 +19,7 @@ import {
   previewBattle,
   regionRouteOpen,
   sameLandMass,
-  sortedIds,
+  stableIds,
   stanceOf,
   wallPctOf,
   yearsAtWar,
@@ -226,7 +226,7 @@ export function planMilitary(
 
   // Hostile targets: settlements of enemies at war, plus Independent settlements for expansionist or opportunist factions after the grace years.
   const aggressive = fdata.personality === 'expansionist' || fdata.personality === 'opportunist';
-  const targets = sortedIds(s.settlements).filter((id) => {
+  const targets = stableIds(s.settlements).filter((id) => {
     const o = s.settlements[id]!.owner;
     if (o === faction || s.settlements[id]!.dormant) return false;
     if (o === 'independent') return aggressive && years >= settings.warGraceYears;
@@ -259,7 +259,7 @@ export function planMilitary(
     if (!army || army.movement <= 0) continue;
     const mySide = side(world, faction, army.units);
     // Adjacent enemy armies: attack if favourable.
-    const adjacentFoe = sortedIds(s.armies).find((oid) => {
+    const adjacentFoe = stableIds(s.armies).find((oid) => {
       const o = s.armies[oid]!;
       return (
         o.owner !== faction &&
@@ -304,7 +304,7 @@ export function planMilitary(
       const st = s.settlements[t]!;
       const defenders = [
         ...st.garrison.map((g) => ({ unit: g.unit, men: g.men })),
-        ...sortedIds(s.armies)
+        ...stableIds(s.armies)
           .filter((x) => s.armies[x]!.tile === tile)
           .flatMap((x) => s.armies[x]!.units),
       ];
@@ -373,7 +373,7 @@ export function planMilitary(
           : null;
       if (!path) {
         // No land route: sail from the port the army stands in to the target port, if one is in range.
-        const here = sortedIds(world.settlementTile).find(
+        const here = stableIds(world.settlementTile).find(
           (x) => world.settlementTile[x] === army.tile,
         );
         if (here && s.settlements[here]!.owner === faction && world.settlements[t]?.isPort) {

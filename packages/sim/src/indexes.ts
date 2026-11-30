@@ -68,6 +68,109 @@ export function armiesOf(armies: Armies, faction: string): readonly string[] {
   );
 }
 
+const characterFactions = derivedCache<object, Map<string, readonly string[]>>();
+
+/** The characters (living and dead) who serve a realm, in id order (shared and frozen). */
+export function charactersOf(
+  characters: Readonly<Record<string, { faction: string }>>,
+  faction: string,
+): readonly string[] {
+  return (
+    remembered(
+      characterFactions,
+      characters,
+      () => {
+        const out = new Map<string, string[]>();
+        for (const id of stableIds(characters)) {
+          const f = characters[id]!.faction;
+          const list = out.get(f);
+          if (list) list.push(id);
+          else out.set(f, [id]);
+        }
+        for (const list of out.values()) Object.freeze(list);
+        return out as Map<string, readonly string[]>;
+      },
+      sameIndex,
+      'characters by faction',
+    ).get(faction) ?? NONE
+  );
+}
+
+const agentOwners = derivedCache<object, Map<string, readonly string[]>>();
+
+/** A realm's agents, in id order (shared and frozen). */
+export function agentsOf(
+  agents: Readonly<Record<string, { owner: string }>>,
+  owner: string,
+): readonly string[] {
+  return (
+    remembered(agentOwners, agents, () => byOwner(agents), sameIndex, 'agents by owner').get(
+      owner,
+    ) ?? NONE
+  );
+}
+
+const merchantTileSets = derivedCache<object, Set<number>>();
+
+/** The tiles a merchant (of any realm) stands on. */
+export function merchantTiles(
+  agents: Readonly<Record<string, { kind: string; tile: number }>>,
+): ReadonlySet<number> {
+  return remembered(
+    merchantTileSets,
+    agents,
+    () => {
+      const out = new Set<number>();
+      for (const id of stableIds(agents))
+        if (agents[id]!.kind === 'merchant') out.add(agents[id]!.tile);
+      return out;
+    },
+    (a, b) => a.size === b.size && [...a].every((t) => b.has(t)),
+    'merchant tiles',
+  );
+}
+
+export type Post = { kind: 'general'; armyId: string } | { kind: 'governor'; settlementId: string };
+const postMaps = derivedCache<object, WeakMap<object, Map<string, Post>>>();
+
+/**
+ * Where each character serves: the first army (in id order) they lead, else the first settlement
+ * they govern. Remembered by the armies and settlements records together.
+ */
+export function postsOf(armies: Armies, settlements: Settlements): ReadonlyMap<string, Post> {
+  let bySettlements = postMaps.get(armies);
+  if (!bySettlements) postMaps.set(armies, (bySettlements = new WeakMap()));
+  return remembered(
+    bySettlements,
+    settlements,
+    () => {
+      const out = new Map<string, Post>();
+      for (const aid of stableIds(armies)) {
+        const g = armies[aid]!.general;
+        if (g && !out.has(g)) out.set(g, Object.freeze({ kind: 'general', armyId: aid }));
+      }
+      for (const sid of stableIds(settlements)) {
+        const g = settlements[sid]!.governor;
+        if (g && !out.has(g)) out.set(g, Object.freeze({ kind: 'governor', settlementId: sid }));
+      }
+      return out;
+    },
+    (a, b) =>
+      a.size === b.size &&
+      [...a].every(([k, v]) => {
+        const w = b.get(k);
+        return (
+          !!w &&
+          w.kind === v.kind &&
+          (v.kind === 'general'
+            ? w.kind === 'general' && w.armyId === v.armyId
+            : w.kind === 'governor' && w.settlementId === v.settlementId)
+        );
+      }),
+    'posts',
+  );
+}
+
 const effectTotals = derivedCache<object, WeakMap<World, Map<string, number>>>();
 
 /**

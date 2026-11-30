@@ -13,6 +13,7 @@ import { bodyguardUnit } from '../economy/eligibility.ts';
 import type { RngState } from '../rng.ts';
 import type { ArmyState, GameState } from '../state.ts';
 import { sortedIds } from '../util/sortedIds.ts';
+import { postsOf } from '../indexes.ts';
 import { ageOf, isAlive, isEligible, lawOf, type LifeEvent } from './life.ts';
 import type { CharacterState } from './state.ts';
 import { effectSum, effectiveAttrs, runTriggers, type TraitEvent } from './traits.ts';
@@ -103,11 +104,8 @@ export function postOf(
   state: GameState,
   id: string,
 ): { kind: 'general'; armyId: string } | { kind: 'governor'; settlementId: string } | null {
-  for (const aid of sortedIds(state.armies))
-    if (state.armies[aid]!.general === id) return { kind: 'general', armyId: aid };
-  for (const sid of sortedIds(state.settlements))
-    if (state.settlements[sid]!.governor === id) return { kind: 'governor', settlementId: sid };
-  return null;
+  // (Speed pass: looked up in a table built once per state, not by walking every army and town.)
+  return postsOf(state.armies, state.settlements).get(id) ?? null;
 }
 
 /** A governor's effect on a settlement: Administration raises income and cuts corruption; traits add the rest. */
