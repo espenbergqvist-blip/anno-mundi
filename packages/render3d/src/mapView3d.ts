@@ -19,7 +19,7 @@ import { drawMinimapBase } from '@anno/render';
 import { buildHeights, groundAt, heightAt, type HeightField } from './heights.ts';
 import { buildChunkGeometry, CHUNK, makeOverlays, makeTerrainMaterial } from './terrain.ts';
 import { makeDepthTexture, makeWater } from './water.ts';
-import { settlementModel, siegeRing } from './settlements.ts';
+import { settlementModel, siegeRing, townRadius } from './settlements.ts';
 import { agentModel, armyModel } from './armies.ts';
 import { forestFor } from './forests.ts';
 import { riverMesh } from './rivers.ts';
@@ -65,8 +65,8 @@ export async function createMapView3D(host: HTMLElement, opts: MapViewOptions): 
   });
   renderer.setPixelRatio(Math.min(2, window.devicePixelRatio || 1));
   renderer.outputColorSpace = THREE.SRGBColorSpace;
-  renderer.toneMapping = THREE.ACESFilmicToneMapping;
-  renderer.toneMappingExposure = 1.05;
+  renderer.toneMapping = THREE.NeutralToneMapping;
+  renderer.toneMappingExposure = 1.0;
   renderer.shadowMap.enabled = true;
   renderer.shadowMap.type = THREE.PCFSoftShadowMap;
   const canvas = renderer.domElement;
@@ -78,11 +78,11 @@ export async function createMapView3D(host: HTMLElement, opts: MapViewOptions): 
   if (getComputedStyle(host).position === 'static') host.style.position = 'relative';
 
   const scene = new THREE.Scene();
-  const haze = new THREE.Color(0xa9c3d6);
+  const haze = new THREE.Color(0xb4c9d8);
   scene.background = new THREE.Color(0x8fb2cf);
   scene.fog = new THREE.Fog(haze, 200, 900);
   const camera = new THREE.PerspectiveCamera(FOV, 1, 0.05, 3000);
-  const hemi = new THREE.HemisphereLight(0xcfe3f5, 0x4a4030, 1.1);
+  const hemi = new THREE.HemisphereLight(0xd6e6f5, 0x5a4a30, 1.25);
   scene.add(hemi);
   const sun = new THREE.DirectionalLight(0xfff1dc, 2.4);
   sun.castShadow = true;
@@ -457,15 +457,18 @@ export async function createMapView3D(host: HTMLElement, opts: MapViewOptions): 
   let lastHoverKey = '';
 
   // ---- chunk detail management ----
+  /** Builds per frame (detail, rivers, trees, towns): spreading the work keeps panning smooth. */
+  const BUILDS_PER_FRAME = 2;
   function manageChunks(): void {
     const camPos = camera.position;
+    let budget = BUILDS_PER_FRAME;
     for (const c of chunks) {
       const centerX = wrapX(c.cx * CHUNK + CHUNK / 2);
       const centerZ = c.cy * CHUNK + CHUNK / 2;
       const offset = centerX - (c.cx * CHUNK + CHUNK / 2);
       const d = Math.hypot(camPos.x - centerX, (camPos.y - 0) * 0.6, camPos.z - centerZ);
       const wantNear = d < NEAR_LOD + CHUNK * 0.7;
-      if (wantNear && !c.near) {
+      if (wantNear && !c.near && budget-- > 0) {
         c.near = new THREE.Mesh(buildChunkGeometry(map, field, c.cx, c.cy, 1), terrain.material);
         c.near.receiveShadow = true;
         chunkRoot.add(c.near);
@@ -479,16 +482,19 @@ export async function createMapView3D(host: HTMLElement, opts: MapViewOptions): 
           }
         }
       }
-      if (!c.rivers && d < NEAR_LOD * 1.8) {
-        c.rivers = riverMesh(map, field, c.cx, c.cy, CHUNK);
-        if (c.rivers) chunkRoot.add(c.rivers);
+      if (!c.rivers && d < NEAR_LOD * 1.8 && budget > 0) {
+        budget--;
+        // An empty group marks a chunk without rivers, so it is not checked again.
+        c.rivers = riverMesh(map, field, c.cx, c.cy, CHUNK) ?? new THREE.Group();
+        chunkRoot.add(c.rivers);
       }
       const wantTrees = d < TREE_DIST + CHUNK * 0.7;
-      if (wantTrees && !c.trees) {
+      if (wantTrees && !c.trees && budget-- > 0) {
         c.trees = forestFor(map, field, c.cx, c.cy, CHUNK);
         chunkRoot.add(c.trees);
       }
       if (c.trees) c.trees.visible = wantTrees;
+      if ((wantNear && !c.near) || (wantTrees && !c.trees)) dirty = true; // more to build next frame
       c.far.position.x = offset;
       c.far.visible = !(wantNear && c.near);
       if (c.near) {
@@ -506,9 +512,22 @@ export async function createMapView3D(host: HTMLElement, opts: MapViewOptions): 
   // ---- markers ----
   function placeAll(): void {
     const showModels = cam.dist < MODEL_DIST;
+    let builds = 6;
+    const reach = cam.dist * 1.6 + 12;
     for (const [, o] of markerObjs) {
       o.obj.position.x = wrapX(o.x);
       o.obj.visible = showModels;
+      // Build town models near the view, a few per frame.
+      if (showModels && !o.obj.userData['built']) {
+        const near = Math.hypot(wrapX(o.x) - cam.tx, o.z - cam.tz) < reach;
+        if (near) {
+          if (builds-- > 0) {
+            const m = o.obj.userData['marker'] as Marker;
+            o.obj.add(settlementModel(m, field, o.x, o.z));
+            o.obj.userData['built'] = true;
+          } else dirty = true;
+        }
+      }
     }
     if (dots) {
       dots.visible = !showModels;
@@ -699,10 +718,11 @@ export async function createMapView3D(host: HTMLElement, opts: MapViewOptions): 
       } else if (now - a.start > 4000) a.obj.visible = false;
     }
     if (dirty) {
+      // Cleared first: the steps below may ask for another pass (work spread over frames).
+      dirty = false;
       manageChunks();
       placeAll();
       layoutLabels();
-      dirty = false;
     }
     renderer.render(scene, camera);
     if (now - lastMinimap > 250) {
@@ -714,7 +734,14 @@ export async function createMapView3D(host: HTMLElement, opts: MapViewOptions): 
   raf = requestAnimationFrame(frame);
 
   // ---- the MapView interface ----
-  const view: MapView & { tileAt(x: number, y: number): { col: number; row: number } | null } = {
+  const view: MapView & {
+    tileAt(x: number, y: number): { col: number; row: number } | null;
+    debugPath(): number;
+  } = {
+    /** Tests: whether a route preview is drawn, and with how many points. */
+    debugPath() {
+      return pathObj ? pathObj.children.length : 0;
+    },
     /** Tests and tools: the tile under a screen point. */
     tileAt(x, y) {
       const p = groundPoint(x, y);
@@ -736,8 +763,10 @@ export async function createMapView3D(host: HTMLElement, opts: MapViewOptions): 
         const key = `${m.color}|${JSON.stringify(m.look ?? null)}|${m.major}`;
         if (old && old.obj.userData['key'] === key) continue;
         if (old) settlementRoot.remove(old.obj);
-        const obj = settlementModel(m, field, x, z);
+        // The model itself is built when the camera comes near (see placeAll).
+        const obj = new THREE.Group();
         obj.userData['key'] = key;
+        obj.userData['marker'] = m;
         obj.position.set(x, y, z);
         settlementRoot.add(obj);
         markerObjs.set(m.id, { obj, x, z, y });
@@ -787,9 +816,13 @@ export async function createMapView3D(host: HTMLElement, opts: MapViewOptions): 
           armyRoot.remove(o.obj);
           armyObjs.delete(id);
         }
+      // Armies standing in a town are drawn at its south-east edge, where the town does not hide them.
+      const towns = new Map(markers.map((m) => [`${m.col},${m.row}`, m]));
       for (const a of list) {
-        const x = a.col + 0.5;
-        const z = a.row + 0.5;
+        const town = a.fleet ? undefined : towns.get(`${a.col},${a.row}`);
+        const off = town ? townRadius(town.look?.tier ?? 2) * 0.75 + 0.2 : 0;
+        const x = a.col + 0.5 + off;
+        const z = a.row + 0.5 + off;
         const y = groundAt(field, x, z);
         const key = JSON.stringify(a);
         const old = armyObjs.get(a.id);

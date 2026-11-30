@@ -120,53 +120,83 @@ function soldier(
 function ship(kind: Ship, banner: RGB, x: number, z: number): THREE.BufferGeometry[] {
   const out: THREE.BufferGeometry[] = [];
   const hull: RGB = kind === 'longship' ? [70, 48, 32] : kind === 'junk' ? [96, 70, 46] : WOOD;
+  const deck = dim(hull, 1.25);
   if (kind === 'canoe') {
-    out.push(part(box(0.24, 0.025, 0.04), hull, [x, 0, z - 0.04]));
-    out.push(part(box(0.24, 0.025, 0.04), hull, [x, 0, z + 0.04]));
-    out.push(part(box(0.06, 0.008, 0.12), hull, [x, 0.025, z]));
-    out.push(part(cone(0.06, 0.14, 3), [214, 196, 150], [x, 0.03, z], 0, [1, 1, 0.15]));
+    // A double canoe with a crab-claw sail.
+    for (const dz of [-0.035, 0.035]) {
+      out.push(part(box(0.2, 0.02, 0.026), hull, [x, 0, z + dz]));
+      out.push(
+        part(cone(0.013, 0.04, 4), hull, [x + 0.12, 0.01, z + dz], 0, [1, 1, 1], 0, -Math.PI / 2),
+      );
+    }
+    out.push(part(box(0.05, 0.006, 0.1), deck, [x, 0.02, z]));
+    out.push(part(cyl(0.002, 0.002, 0.11, 4), DARK, [x, 0.02, z]));
+    out.push(
+      part(cone(0.05, 0.11, 3), [214, 196, 150], [x - 0.01, 0.04, z], Math.PI / 2, [1, 1, 0.12]),
+    );
     return out;
   }
-  const L = kind === 'galley' ? 0.32 : kind === 'longship' ? 0.3 : 0.26;
+  const L = kind === 'galley' ? 0.3 : kind === 'longship' ? 0.28 : kind === 'junk' ? 0.24 : 0.24;
+  const W = kind === 'junk' ? 0.08 : 0.06;
+  // Hull: a long low body with a pointed bow (and a raised stern on dhows and junks).
+  out.push(part(box(L, 0.035, W), hull, [x, 0, z]));
   out.push(
-    part(cyl(0.045, 0.03, L, 8), hull, [x - L / 2, 0.02, z], 0, [1, 1, 0.6], 0, Math.PI / 2),
+    part(
+      cone(W / 2, 0.08, 4),
+      hull,
+      [x + L / 2 + 0.035, 0.018, z],
+      Math.PI / 4,
+      [1, 1, 1],
+      0,
+      -Math.PI / 2,
+    ),
   );
-  out.push(part(box(L * 0.8, 0.012, 0.07), dim(hull, 1.15), [x, 0.045, z]));
+  out.push(part(box(L * 0.92, 0.008, W * 0.8), deck, [x, 0.035, z]));
+  if (kind === 'dhow' || kind === 'junk')
+    out.push(part(box(0.06, 0.03, W), hull, [x - L / 2 + 0.03, 0.035, z]));
   if (kind === 'longship') {
-    out.push(part(cone(0.012, 0.06, 5), hull, [x + L / 2 - 0.01, 0.05, z], 0, [1, 1, 1], 0, -0.6));
+    // A curling prow and a row of shields along the side.
+    out.push(
+      part(cyl(0.004, 0.006, 0.07, 5), hull, [x + L / 2 + 0.05, 0.03, z], 0, [1, 1, 1], 0, -0.4),
+    );
     for (let i = 0; i < 6; i++)
       out.push(
         part(
           cyl(0.012, 0.012, 0.004, 10),
           i % 2 ? banner : [220, 200, 60],
-          [x - L * 0.3 + i * L * 0.12, 0.06, z + 0.037],
+          [x - L * 0.3 + i * L * 0.12, 0.03, z + W / 2 + 0.002],
           0,
           [1, 1, 1],
           Math.PI / 2,
         ),
       );
   }
-  out.push(part(cyl(0.003, 0.003, 0.2, 5), DARK, [x, 0.05, z]));
-  if (kind === 'dhow')
-    out.push(part(cone(0.07, 0.17, 3), [236, 228, 208], [x, 0.07, z], 0, [1, 1, 0.12], 0, 0.25));
-  else if (kind === 'junk') {
-    for (let i = 0; i < 4; i++)
-      out.push(part(box(0.004, 0.03, 0.1 - i * 0.012), [176, 112, 64], [x, 0.08 + i * 0.033, z]));
-  } else {
-    const sail: RGB = kind === 'longship' ? banner : [234, 226, 206];
-    out.push(part(box(0.004, 0.1, 0.11), sail, [x, 0.1, z]));
-    if (kind === 'galley')
-      for (let i = 0; i < 7; i++)
+  if (kind === 'galley')
+    for (let i = 0; i < 7; i++)
+      for (const side of [-1, 1])
         out.push(
           part(
-            box(0.003, 0.003, 0.18),
+            box(0.004, 0.003, 0.07),
             WOOD,
-            [x - L * 0.35 + i * L * 0.1, 0.035, z],
+            [x - L * 0.35 + i * L * 0.1, 0.025, z + side * (W / 2 + 0.03)],
             0,
             [1, 1, 1],
-            0.5,
+            side * 0.35,
           ),
         );
+  // Mast and sail.
+  out.push(part(cyl(0.003, 0.003, 0.2, 5), DARK, [x, 0.04, z]));
+  if (kind === 'dhow')
+    out.push(
+      part(cone(0.07, 0.17, 3), [236, 228, 208], [x, 0.07, z], Math.PI / 2, [1, 1, 0.1], 0, 0.3),
+    );
+  else if (kind === 'junk') {
+    for (let i = 0; i < 4; i++)
+      out.push(part(box(0.1 - i * 0.012, 0.03, 0.004), [176, 112, 64], [x, 0.08 + i * 0.033, z]));
+  } else {
+    const sail: RGB = kind === 'longship' ? banner : [234, 226, 206];
+    out.push(part(box(0.11, 0.1, 0.004), sail, [x, 0.1, z]));
+    if (kind === 'longship') out.push(part(box(0.11, 0.02, 0.005), [230, 220, 200], [x, 0.12, z]));
   }
   return out;
 }

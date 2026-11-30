@@ -76,8 +76,12 @@ export function buildHeights(map: MapInput): HeightField {
             best = sy * w + sx;
           }
         }
-      // Every tile keeps at least one sample of its own kind (the lowest sea, the highest land).
-      if (kept === 0 && best >= 0) water[best] = wet ? 1 : 0;
+      // A land tile the elevation would drown (a small island) stays wholly land, so every place
+      // an army can stand looks like land; a sea tile keeps at least its deepest sample as water.
+      if (kept === 0 && !wet)
+        for (let a = 0; a < per; a++)
+          for (let b = 0; b < per; b++) water[(row * per + a) * w + col * per + b] = 0;
+      else if (kept === 0 && best >= 0) water[best] = 1;
     }
   for (let sy = 0; sy < h; sy++)
     for (let sx = 0; sx < w; sx++) {

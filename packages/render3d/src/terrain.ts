@@ -20,7 +20,7 @@ const GROUND: Record<string, [number, number, number]> = {
   jungle: [36, 76, 42],
   hills: [128, 122, 80],
   mountains: [118, 106, 90],
-  high_mountains: [196, 196, 200],
+  high_mountains: [140, 130, 118],
   marsh: [80, 104, 78],
   tundra: [148, 150, 134],
   ice: [236, 240, 246],
@@ -162,12 +162,17 @@ int regionAt(vec2 tc) {
   float mid = 1.0 - smoothstep(0.08, 0.25, px);
   float n = vnoise(vWPos.xz * 2.3) * 0.6 + 0.3 * mix(0.5, vnoise(vWPos.xz * 9.0), mid) + 0.1 * mix(0.5, vnoise(vWPos.xz * 31.0), fine);
   diffuseColor.rgb *= 0.86 + 0.28 * n;
+  // Richer ground colour (the light and haze wash it out otherwise).
+  float lum = dot(diffuseColor.rgb, vec3(0.3, 0.59, 0.11));
+  diffuseColor.rgb = max(vec3(0.0), mix(vec3(lum), diffuseColor.rgb, 1.3));
   // Rock on steep slopes, snow on high peaks.
   float slope = 1.0 - clamp(vWNormal.y, 0.0, 1.0);
   vec3 rock = vec3(0.42, 0.39, 0.35) * (0.85 + 0.3 * n);
   diffuseColor.rgb = mix(diffuseColor.rgb, rock, smoothstep(0.32, 0.6, slope) * step(0.04, vWPos.y));
-  float peak = smoothstep(0.95, 1.35, vWPos.y + n * 0.15);
-  diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.93, 0.95, 0.98), peak * (1.0 - smoothstep(0.55, 0.8, slope)));
+  // Permanent snow only on the highest ground (above about 5,500 m; the Tibetan and Andean high
+  // plains stay bare in summer), thickest on ridges.
+  float peak = smoothstep(1.35, 1.7, vWPos.y + n * 0.18) * (0.55 + 0.45 * smoothstep(0.1, 0.35, slope));
+  diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.93, 0.95, 0.98), peak * (1.0 - smoothstep(0.6, 0.85, slope)));
   // Seasonal snow (the simulation's climate rule, by hemisphere).
   float tier = texture(uSnow, uv).r * 255.0;
   float level = tc.y < uEquatorRow ? uSnowNorth : uSnowSouth;

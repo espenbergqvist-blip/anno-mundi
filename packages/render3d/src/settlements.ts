@@ -100,7 +100,7 @@ const LEAD: RGB = [120, 128, 136];
 const GOLD: RGB = [214, 172, 64];
 const TURQUOISE: RGB = [58, 150, 160];
 const GREEN_TILE: RGB = [70, 120, 90];
-const GREY_TILE: RGB = [84, 88, 92];
+const GREY_TILE: RGB = [104, 110, 116];
 const RED_LACQUER: RGB = [164, 44, 36];
 const FELT: RGB = [226, 218, 196];
 const DIRT: RGB = [130, 112, 84];
@@ -666,6 +666,11 @@ function rng(seed: string): () => number {
 export const TOWN_SCALE = 2.2;
 const RADIUS = [0.2, 0.26, 0.32, 0.38, 0.44, 0.5];
 const HOUSES = [5, 8, 12, 17, 23, 30];
+
+/** A town's shown radius in tiles (for placing armies at its edge). */
+export function townRadius(tier: number): number {
+  return (RADIUS[Math.min(6, Math.max(1, tier)) - 1] ?? 0.3) * TOWN_SCALE;
+}
 
 // ---------------------------------------------------------------------------------------------
 // Houses
@@ -1657,7 +1662,8 @@ export function settlementModel(m: Marker, f: HeightField, x: number, z: number)
   const s = 0.8 + tier * 0.12;
   const parts: Parts = [];
   // The town's ground: a patch of trodden earth or paving.
-  parts.push(part(cyl(R * 1.0, R * 1.02, 0.006, 24), pal.ground, [0, -0.002, 0]));
+  // A patch of trodden ground or paving under bigger towns (villages sit on the open land).
+  if (tier >= 3) parts.push(part(cyl(R * 0.8, R * 0.82, 0.004, 20), pal.ground, [0, -0.002, 0]));
   // Centre: the Great City landmark, or the main religious building.
   const lm = look.greatCity ? landmark(m.id, pal) : null;
   const centre =
