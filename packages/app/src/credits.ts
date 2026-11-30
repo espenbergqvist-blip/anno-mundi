@@ -24,7 +24,7 @@ export const DATA_CREDITS: CreditRow[] = [
     name: 'ETOPO 2022 Global Relief Model (60 arc-second)',
     by: 'NOAA National Centers for Environmental Information',
     licence: 'US federal government data, no use restrictions',
-    use: 'Elevation, hills, mountains and sea depth',
+    use: 'Elevation, hills, mountains and sea depth, and the relief of the 3D map',
     url: 'https://www.ncei.noaa.gov/products/etopo-global-relief-model',
   },
   {

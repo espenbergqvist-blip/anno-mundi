@@ -42,7 +42,7 @@ Started 30 November 2026, at the owner's request: "recreate this entire game wit
    - No model files need downloading or licensing: everything is generated in code, so the credits stay complete.
 3. **Map shape:** a flat map like a campaign map, not a globe. It wraps east–west, as the 2D map does.
 4. **Detail on the ground:** a new relief bake at 0.125° (twice the tile resolution) from the same NOAA ETOPO 2022 data gives smooth mountains and sea depth, within the map download budget.
-5. **Default map:** 3D on computers with WebGL 2 once the phase is accepted. Until then, 3D is an option in Settings, so the live game stays playable throughout.
+5. **Default map:** 3D on computers with WebGL 2 (changed during the phase: the playtest build shows 3D at once; 2D is one click away in Settings).
 
 ## Task list (milestones; each ends with tests green and a commit)
 - **10-1 Foundations:**

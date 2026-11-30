@@ -1,0 +1,42 @@
+# Playtest checklist — Phase 10 (the world in 3D)
+
+About 40 minutes. Open the game link from the phase report (reload with Cmd+Shift+R if you see an old version). Tick each step; note anything odd with the step number.
+
+## A. First look (8 min)
+1. Start a **New game** as **Byzantium**. The map is now 3D: hills and mountains, the Black Sea and the Aegean in depth colours, foam along the coasts, forests, rivers, and towns as small models.
+2. **Zoom** with the mouse wheel or **+ / −**. Close in, the view lowers towards the horizon; far out, it looks down on the whole map. When zoomed out, towns become coloured dots.
+3. **Pan** by dragging or with **W A S D**. **Turn** the view with **[** and **]**, and **tilt** it with **Page Up / Page Down**; **Shift**-drag or a middle-button drag does both.
+4. Click the **minimap**: the view jumps there, and the minimap shows the area you are looking at.
+
+## B. Towns by culture (12 min)
+5. Zoom in on **Constantinople**. You see its land walls with towers, red tile roofs, a great domed church, the palace keep, a harbour with a boat, and the purple banner.
+6. Visit towns of different cultures and check that each looks like its own world:
+   - **Kaifeng:** a square wall with gate towers, grey roofs, golden palace roofs and a tall pagoda.
+   - **Heian-kyō:** dark tiled halls and a five-storey pagoda.
+   - **Cairo:** flat roofs, domes and minarets. **Baghdad:** the Round City.
+   - **Córdoba:** the long mosque hall and its square minaret.
+   - **Kyiv:** timber houses and golden onion domes.
+   - **Nidaros:** turf-roofed longhouses.
+   - **Rome:** the basilica and the amphitheatre.
+   - **Samarkand:** a turquoise dome and minarets.
+   - **Thanjavur:** the great stepped temple tower. **Yaśodharapura (Angkor):** a temple-mountain with five towers and a moat.
+   - **Lhasa:** white and red buildings.
+   - **Jenne and Gao:** red mud-brick houses, round granaries and a shrine compound with a sacred tree (their faith in 1000 is West African tradition; a Muslim Sahel town shows a mud-brick mosque with pinnacles). **Kilwa:** white coral-stone houses and a pillar tomb.
+   - **Aksum:** round thatched houses and a cross-shaped rock church.
+   - **Chichén Itzá:** a stepped pyramid and a ballcourt.
+   - **Tiwanaku:** terraced platforms.
+   - **Cahokia:** a great earthen mound.
+   - **Tongatapu:** thatched houses and a stone marae.
+7. Bigger towns have more houses and walls; capitals have a palace; coastal towns have a harbour.
+
+## C. Playing on the 3D map (12 min)
+8. Click a town: its panel opens. Click an army: its panel opens; armies in a town stand at its edge.
+9. With an army selected, move the pointer over the land: the route appears on the ground, coloured by turn. Right-click to march; the army walks there.
+10. Press **P**: realms are tinted with their borders and province lines. Press **P** again to turn it off.
+11. Away from your realm, the land lies under a grey veil (the fog of war).
+12. End a few turns, including a winter: northern lands turn white with snow.
+13. Fleets appear as ships of their culture: galleys, longships, dhows, junks and canoes.
+
+## D. The 2D map (5 min)
+14. Open **Settings** (gear icon) → **Map**: choose **2D**. The old map comes back at once, and the game carries on. Choose **3D** to return.
+15. On a computer that cannot show 3D, the game starts on the 2D map with a short notice.
