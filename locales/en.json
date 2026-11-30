@@ -327,7 +327,7 @@
   "fleet.deepYes": "can cross (deep-water skill)",
   "fleet.deepNo": "keeps to the coasts",
   "fleet.crew": "crew {men}/{full}",
-  "fleet.hint": "Right-click the sea to sail, or an enemy fleet alongside to attack. To board, select an army and right-click this fleet.",
+  "fleet.hint": "Right-click the sea to sail, one of your fleets to join it, or an enemy fleet alongside to attack. To board, select an army and right-click this fleet.",
   "fleet.hintCarrying": "Right-click the shore beside the fleet to land the army; right-click the sea to sail.",
   "fleet.board": "Board a fleet",
   "fleet.boardRow": "{ships} ships, room for {capacity} units",
@@ -1284,5 +1284,8 @@
   "trait.songhai_horse_captain.desc": "Uses swift cavalry columns to carry war up and down the river valley.",
   "trait.yoruba_ifa_consulter.desc": "Seeks the counsel of Ifá diviners before every great decision.",
   "trait.yoruba_crafts_patron.desc": "Supports the glass, bead and metal workshops whose goods travel far beyond the city.",
-  "trait.yoruba_war_chief.desc": "Wins honour and a title by leading the town's warriors in successful campaigns."
+  "trait.yoruba_war_chief.desc": "Wins honour and a title by leading the town's warriors in successful campaigns.",
+  "fleet.bothCarrying": "Both fleets carry an army; land one first, then join the fleets.",
+  "fleet.merged": "The fleets have joined.",
+  "fleet.mergeLater": "The fleet is sailing to join the other; it joins when it arrives."
 }

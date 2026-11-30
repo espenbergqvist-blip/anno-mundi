@@ -888,8 +888,14 @@ export function App({ map, worker }: { map: MapInput; worker: Comlink.Remote<Wor
         flash(t(o.reason === 'notAtWar' ? 'battle.notAtWar' : `fleet.${o.reason}`, { owner: '' }));
         return;
       }
-      await send(o.command);
+      const events = await send(o.command);
       viewRef.current?.setPathPreview(null);
+      // Joined another fleet: keep the joined fleet selected.
+      const merged = events?.find((e) => e.type === 'FleetsMerged');
+      if (merged && merged.type === 'FleetsMerged') {
+        setFleetSel(merged.fleetId);
+        flash(t('fleet.merged'));
+      } else if (o.kind === 'move' && o.merge && events) flash(t('fleet.mergeLater'));
     },
     [worker, send, flash],
   );
