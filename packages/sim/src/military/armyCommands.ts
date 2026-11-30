@@ -185,6 +185,12 @@ export function validateArmyCommand(
   }
 }
 
+/**
+ * Movement left to an army stopped by an enemy's zone of control: enough to attack (attacks need
+ * movement above zero) but less than any step costs. Not a balance number: a marker of the rule.
+ */
+export const ZOC_ATTACK_MOVEMENT = 1;
+
 export interface MoveOutcome {
   state: GameState;
   /** Why the army stopped. */
@@ -289,7 +295,9 @@ export function moveArmy(
           (settlementAt.has(after) &&
             isHostile(state, army.owner, state.settlements[settlementAt.get(after)!]!.owner)));
       if (!attackNext) {
-        movement = 0;
+        // Owner request: an army stopped by an enemy's zone may still attack this turn (the
+        // smallest movement keeps that right; any further step costs more, so it cannot march on).
+        movement = movement > 0 ? ZOC_ATTACK_MOVEMENT : 0;
         stop = 'zoc';
         break;
       }

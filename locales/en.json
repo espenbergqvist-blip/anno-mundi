@@ -1287,5 +1287,6 @@
   "trait.yoruba_war_chief.desc": "Wins honour and a title by leading the town's warriors in successful campaigns.",
   "fleet.bothCarrying": "Both fleets carry an army; land one first, then join the fleets.",
   "fleet.merged": "The fleets have joined.",
-  "fleet.mergeLater": "The fleet is sailing to join the other; it joins when it arrives."
+  "fleet.mergeLater": "The fleet is sailing to join the other; it joins when it arrives.",
+  "army.intercepted": "Stopped by an army of {owner} close by. Right-click that army to attack it this turn."
 }
