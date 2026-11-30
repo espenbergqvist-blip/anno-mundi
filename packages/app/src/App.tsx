@@ -651,13 +651,9 @@ export function App({ map, worker }: { map: MapInput; worker: Comlink.Remote<Wor
     };
   }, [showTrade, looksKey, mapReady, game?.turn, worker]);
 
-  // Political tint by region owner.
+  // Political tint by region owner; on the 3D map, realm borders in the owners' colours always.
   useEffect(() => {
     if (!game || !mapReady) return;
-    if (!political) {
-      viewRef.current?.setPolitical(null);
-      return;
-    }
     const colors: (string | null)[] = new Array(regions.regions.length + 1).fill(null);
     for (const id of scenario.settlements) {
       const idx = regionIndexOf.get(id);
@@ -665,8 +661,9 @@ export function App({ map, worker }: { map: MapInput; worker: Comlink.Remote<Wor
       const owner = game.owners[id] ?? 'independent';
       colors[idx] = factionColor(owner);
     }
-    viewRef.current?.setPolitical(colors);
-  }, [ownersKey, political, mapReady]);
+    viewRef.current?.setRealmColors?.(colors);
+    viewRef.current?.setPolitical(political ? colors : null);
+  }, [ownersKey, political, mapReady, is3d]);
 
   useEffect(() => {
     viewRef.current?.setSelected(selected);

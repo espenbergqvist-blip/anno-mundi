@@ -35,6 +35,8 @@ const NEAR_LOD = 70;
 /** Settlement models and trees show from this camera distance in; dots beyond. */
 const MODEL_DIST = 90;
 const TREE_DIST = 45;
+/** Undergrowth and stones show only this close (they are many and small). */
+const SMALL_DIST = 16;
 
 export function isWebGL2Available(): boolean {
   try {
@@ -51,6 +53,7 @@ interface Chunk {
   far: THREE.Mesh;
   near: THREE.Mesh | null;
   trees: THREE.Object3D | null;
+  under: THREE.Object3D | null;
   rivers: THREE.Object3D | null;
 }
 
@@ -107,7 +110,7 @@ export async function createMapView3D(host: HTMLElement, opts: MapViewOptions): 
       const far = new THREE.Mesh(buildChunkGeometry(map, field, cx, cy, 4), terrain.material);
       far.receiveShadow = true;
       chunkRoot.add(far);
-      chunks.push({ cx, cy, far, near: null, trees: null, rivers: null });
+      chunks.push({ cx, cy, far, near: null, trees: null, under: null, rivers: null });
     }
   const nearCache: Chunk[] = [];
 
@@ -500,7 +503,14 @@ export async function createMapView3D(host: HTMLElement, opts: MapViewOptions): 
         chunkRoot.add(c.trees);
       }
       if (c.trees) c.trees.visible = wantTrees;
-      if ((wantNear && !c.near) || (wantTrees && !c.trees)) dirty = true; // more to build next frame
+      const wantUnder = d < SMALL_DIST + CHUNK * 0.6;
+      if (wantUnder && !c.under && budget === BUILDS_PER_FRAME) {
+        budget = 0; // undergrowth builds alone in its frame
+        c.under = forestFor(map, field, c.cx, c.cy, CHUNK, true);
+        chunkRoot.add(c.under);
+      }
+      if (c.under) c.under.visible = wantUnder;
+      if ((wantNear && !c.near) || (wantTrees && !c.trees) || (wantUnder && !c.under)) dirty = true; // more to build next frame
       c.far.position.x = offset;
       c.far.visible = !(wantNear && c.near);
       if (c.near) {
@@ -512,6 +522,7 @@ export async function createMapView3D(host: HTMLElement, opts: MapViewOptions): 
         c.rivers.visible = d < NEAR_LOD * 1.8;
       }
       if (c.trees) c.trees.position.x = offset;
+      if (c.under) c.under.position.x = offset;
     }
   }
 
@@ -587,6 +598,22 @@ export async function createMapView3D(host: HTMLElement, opts: MapViewOptions): 
   }
 
   // ---- labels ----
+  const plateCache = new Map<string, { bg: string; fg: string; shadow: string }>();
+  function plateColours(color: string): { bg: string; fg: string; shadow: string } {
+    let p = plateCache.get(color);
+    if (!p) {
+      const hex = `#${new THREE.Color(color).getHexString()}`;
+      const v = parseInt(hex.slice(1), 16);
+      // Perceived brightness (sRGB): light plates get dark text, dark plates light text.
+      const lum = (0.299 * (v >> 16) + 0.587 * ((v >> 8) & 255) + 0.114 * (v & 255)) / 255;
+      p =
+        lum > 0.6
+          ? { bg: `${hex}e6`, fg: '#151515', shadow: 'none' }
+          : { bg: `${hex}e6`, fg: '#ffffff', shadow: '0 1px 1px rgba(0,0,0,0.6)' };
+      plateCache.set(color, p);
+    }
+    return p;
+  }
   const labelPool: HTMLSpanElement[] = [];
   function layoutLabels(): void {
     const show = ppt() >= 9;
@@ -610,8 +637,8 @@ export async function createMapView3D(host: HTMLElement, opts: MapViewOptions): 
     let n = 0;
     for (const w of wanted) {
       if (n >= 220) break;
-      const wpx = w.m.label.length * 7 + 8;
-      const box = { x0: w.x - wpx / 2, y0: w.y, x1: w.x + wpx / 2, y1: w.y + 16 };
+      const wpx = w.m.label.length * 7 + 14;
+      const box = { x0: w.x - wpx / 2, y0: w.y, x1: w.x + wpx / 2, y1: w.y + 18 };
       if (boxes.some((b) => box.x0 < b.x1 && box.x1 > b.x0 && box.y0 < b.y1 && box.y1 > b.y0))
         continue;
       boxes.push(box);
@@ -619,15 +646,26 @@ export async function createMapView3D(host: HTMLElement, opts: MapViewOptions): 
       if (!el) {
         el = document.createElement('span');
         el.style.cssText =
-          'position:absolute;transform:translateX(-50%);white-space:nowrap;font-size:13px;color:#fff;text-shadow:0 0 3px #1b1b1b,0 0 2px #1b1b1b,0 1px 2px #000;';
+          'position:absolute;transform:translateX(-50%);white-space:nowrap;font-size:12px;line-height:15px;padding:0 5px;border-radius:3px;border:1px solid rgba(0,0,0,0.55);';
         labelLayer.appendChild(el);
         labelPool.push(el);
       }
       if (el.textContent !== w.m.label) el.textContent = w.m.label;
       el.style.left = `${Math.round(w.x)}px`;
       el.style.top = `${Math.round(w.y)}px`;
-      el.style.color = w.m.id === selected ? '#ffe9a8' : '#ffffff';
-      el.style.fontWeight = w.m.major ? 'bold' : 'normal';
+      // A nameplate in the owner's colour, so who holds a town is clear at every zoom.
+      // (Styles change only when the label's owner, selection or rank changes: rewriting them
+      // every frame for hundreds of labels costs frames.)
+      const key = `${w.m.color}|${w.m.id === selected ? 1 : 0}|${w.m.major ? 1 : 0}`;
+      if (el.dataset['k'] !== key) {
+        el.dataset['k'] = key;
+        const plate = plateColours(w.m.color);
+        el.style.background = plate.bg;
+        el.style.color = plate.fg;
+        el.style.textShadow = plate.shadow;
+        el.style.outline = w.m.id === selected ? '2px solid #ffd76a' : 'none';
+        el.style.fontWeight = w.m.major ? 'bold' : 'normal';
+      }
       el.style.display = 'block';
       n++;
     }
@@ -763,6 +801,21 @@ export async function createMapView3D(host: HTMLElement, opts: MapViewOptions): 
     tradeObj = tradeRoutes(tradeList, field, cols, widen);
     tradeX = tradeList[0]!.from.col + 0.5;
     fxRoot.add(tradeObj);
+  }
+
+  function fillPalette(regionColors: readonly (string | null)[]): void {
+    const data = overlays.palette.image.data as Uint8Array;
+    data.fill(0);
+    const c = new THREE.Color();
+    regionColors.forEach((css, i) => {
+      if (!css || i * 4 >= data.length) return;
+      c.set(css);
+      data[i * 4] = Math.round(c.r * 255);
+      data[i * 4 + 1] = Math.round(c.g * 255);
+      data[i * 4 + 2] = Math.round(c.b * 255);
+      data[i * 4 + 3] = 255;
+    });
+    overlays.palette.needsUpdate = true;
   }
 
   // ---- the MapView interface ----
@@ -960,20 +1013,14 @@ export async function createMapView3D(host: HTMLElement, opts: MapViewOptions): 
       if (!regionColors) {
         terrain.uniforms.uPolitical.value = 0;
       } else {
-        const data = overlays.palette.image.data as Uint8Array;
-        data.fill(0);
-        const c = new THREE.Color();
-        regionColors.forEach((css, i) => {
-          if (!css || i * 4 >= data.length) return;
-          c.set(css);
-          data[i * 4] = Math.round(c.r * 255);
-          data[i * 4 + 1] = Math.round(c.g * 255);
-          data[i * 4 + 2] = Math.round(c.b * 255);
-          data[i * 4 + 3] = 255;
-        });
-        overlays.palette.needsUpdate = true;
+        fillPalette(regionColors);
         terrain.uniforms.uPolitical.value = 1;
       }
+      dirty = true;
+    },
+    setRealmColors(regionColors) {
+      fillPalette(regionColors);
+      terrain.uniforms.uBorders.value = 1;
       dirty = true;
     },
     setTradeRoutes(routes) {

@@ -178,3 +178,43 @@ You asked for a prompt that improves the look, then for that prompt to be carrie
 - Trade routes show only your own realm's links.
 - Land routes are drawn straight over the ground, not along the actual road network.
 
+## Phase 10c — who owns what, and a richer landscape (30 November 2026)
+You said it was hard to tell which town belongs to whom when zoomed in, asked for a prettier, more detailed landscape, and suggested border outlines in the factions' colours.
+
+### Built
+- **Owner-coloured name plates:** each town's name sits on a plate in its owner's colour, with dark or light text chosen for readability. The selected town has a gold outline.
+- **Borders at all times on the 3D map:** every land frontier is edged on each side in that owner's colour, a few pixels wide at any zoom. Coasts get no line. The political map (P) still adds the full tint.
+- **Landscape:**
+  - surface relief that catches the sunlight;
+  - meadows in two greens;
+  - a faint patchwork of fields on flat lowlands;
+  - dune seas alternating with darker gravel plains in the deserts;
+  - beaches (grey shingle in the far north);
+  - browner highlands;
+  - green, watered land along rivers in dry country: the Nile valley and delta, Mesopotamia, the Niger bend.
+- **Plants and stones:**
+  - birch in the north, cypress around the Mediterranean, acacia in the savanna;
+  - a few more trees per forest;
+  - up close: bushes, stones on hills and mountains, reeds in marshes, dry scrub on the steppe.
+
+### Speed
+- **Fixes:** the extra ground detail first cost frames. Three fixes brought it back:
+  1. Ground noise now comes from a small precomputed texture.
+  2. Town labels are restyled only when something changes, not every frame.
+  3. Undergrowth is built only for chunks near the camera, one chunk per frame.
+- **Measured against the live version** on the same machine at the same time (the machine was busy, so both were below their usual 60):
+
+  | Zoom | Live version | Phase 10c |
+  | --- | --- | --- |
+  | Province | 45–47 fps | 42–44 fps |
+  | Continent | 60 fps | 54–60 fps |
+  | World | 56–59 fps | 56–60 fps |
+
+### Tests
+- **Unit tests:** all 377 pass.
+- **Browser tests:** all 24 2D tests and the 3D test pass. The 3D test now also checks that town names sit on a coloured plate.
+
+### Known issues
+- Borders follow the tile grid, so they run in steps rather than curves.
+- Rivers keep their banks green only where the map has river lines.
+
