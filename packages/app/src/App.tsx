@@ -322,6 +322,23 @@ function settlementLook(id: string): SettlementLook | undefined {
   return look;
 }
 
+/** A settlement's look with what the player can see of it now (Phase 10b). */
+function liveLook(
+  id: string,
+  now: { tier: number; buildings: Record<string, number>; constructing: boolean } | undefined,
+): SettlementLook | undefined {
+  const base = settlementLook(id);
+  if (!base || !now) return base;
+  return {
+    ...base,
+    tier: now.tier,
+    walls: now.buildings['walls'] ?? 0,
+    port: base.port || (now.buildings['ports'] ?? 0) > 0,
+    buildings: now.buildings,
+    constructing: now.constructing,
+  };
+}
+
 const nameOfFaction = (f: string) =>
   f === 'independent' ? t('faction.independent') : (factionById.get(f)?.name ?? f);
 
@@ -351,6 +368,8 @@ export function App({ map, worker }: { map: MapInput; worker: Comlink.Remote<Wor
     setColourBlind(s.colourBlind);
     return s;
   });
+  // Phase 10b: trade routes on the 3D map (R or the top-bar button).
+  const [showTrade, setShowTrade] = useState(false);
   // Owner request: the list of the player's settlements with nothing being built.
   const [showIdle, setShowIdle] = useState(false);
   // Tutorial (Phase 8): progress through the first 5 turns; display only.
@@ -561,33 +580,76 @@ export function App({ map, worker }: { map: MapInput; worker: Comlink.Remote<Wor
     const id = window.setTimeout(() => setNotices([]), 12000);
     return () => window.clearTimeout(id);
   }, [notices]);
+  // Phase 10b: on the 3D map, towns show how they stand now (refreshed after every change).
+  const is3d = settings.map === '3d';
+  const looksKey = is3d && game ? `${game.turn}|${game.stateHash}` : '';
   useEffect(() => {
     if (!game || !mapReady) return;
+    let live = true;
     const besieged = new Set(game.besieged);
     const dormant = new Set(game.dormant);
-    viewRef.current?.setMarkers(
-      scenario.settlements.flatMap((id) => {
-        const s = settlementById.get(id);
-        const tile = mapMeta.settlements[id];
-        if (!s || !tile || dormant.has(id)) return [];
-        const owner = game.owners[id] ?? s.owner1000;
-        return [
-          {
-            id,
-            col: tile.col,
-            row: tile.row,
-            label: s.name,
-            color: factionColor(owner),
-            major: s.isCapital || s.greatCity,
-            rank: s.tier,
-            besieged: besieged.has(id),
-            ...(flashes[id] ? { flash: flashes[id] } : {}),
-            look: settlementLook(id),
-          },
-        ];
-      }),
-    );
-  }, [ownersKey, besiegedKey, flashes, mapReady]);
+    void (
+      is3d
+        ? worker.townLooks()
+        : Promise.resolve(
+            {} as Record<
+              string,
+              { tier: number; buildings: Record<string, number>; constructing: boolean }
+            >,
+          )
+    ).then((now) => {
+      if (!live) return;
+      viewRef.current?.setMarkers(
+        scenario.settlements.flatMap((id) => {
+          const s = settlementById.get(id);
+          const tile = mapMeta.settlements[id];
+          if (!s || !tile || dormant.has(id)) return [];
+          const owner = game.owners[id] ?? s.owner1000;
+          return [
+            {
+              id,
+              col: tile.col,
+              row: tile.row,
+              label: s.name,
+              color: factionColor(owner),
+              major: s.isCapital || s.greatCity,
+              rank: s.tier,
+              besieged: besieged.has(id),
+              ...(flashes[id] ? { flash: flashes[id] } : {}),
+              look: liveLook(id, now[id]),
+            },
+          ];
+        }),
+      );
+    });
+    return () => {
+      live = false;
+    };
+  }, [ownersKey, besiegedKey, flashes, mapReady, looksKey]);
+
+  // Phase 10b: the player's trade routes, drawn on the 3D map while switched on.
+  useEffect(() => {
+    if (!mapReady) return;
+    const view = viewRef.current;
+    if (!showTrade || !game) {
+      view?.setTradeRoutes?.(null);
+      return;
+    }
+    let live = true;
+    void worker.tradeRoutes().then((routes) => {
+      if (!live) return;
+      view?.setTradeRoutes?.(
+        routes.flatMap((r) => {
+          const a = mapMeta.settlements[r.a];
+          const b = mapMeta.settlements[r.b];
+          return a && b ? [{ from: a, to: b, kind: r.kind, value: r.value }] : [];
+        }),
+      );
+    });
+    return () => {
+      live = false;
+    };
+  }, [showTrade, looksKey, mapReady, game?.turn, worker]);
 
   // Political tint by region owner.
   useEffect(() => {
@@ -1493,6 +1555,15 @@ export function App({ map, worker }: { map: MapInput; worker: Comlink.Remote<Wor
       ) {
         void openTech();
       } else if (
+        (e.key === 'r' || e.key === 'R') &&
+        !e.metaKey &&
+        !e.ctrlKey &&
+        !e.altKey &&
+        !typing &&
+        me
+      ) {
+        setShowTrade((v) => !v);
+      } else if (
         (e.key === 'i' || e.key === 'I') &&
         !e.metaKey &&
         !e.ctrlKey &&
@@ -1581,6 +1652,8 @@ export function App({ map, worker }: { map: MapInput; worker: Comlink.Remote<Wor
           onEncyclopedia={() => setDialog('encyclopedia')}
           onSettings={() => setDialog('settings')}
           idleCount={(game?.idle.length ?? 0) + (game?.idleArmies.length ?? 0)}
+          trade={is3d ? showTrade : undefined}
+          onTrade={is3d ? () => setShowTrade((v) => !v) : undefined}
           onIdle={() => setShowIdle((v) => !v)}
         />
       )}

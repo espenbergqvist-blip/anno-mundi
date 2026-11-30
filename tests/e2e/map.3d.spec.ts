@@ -65,6 +65,22 @@ test('the 3D map: select a city, form and march an army, political view, end a t
   await expect(page.getByTestId('political')).toHaveAttribute('aria-pressed', 'true');
   await page.keyboard.press('p');
 
+  // Trade routes (Phase 10b): the R key and the top-bar button switch them on and off.
+  const trade = page.getByTestId('trade-button');
+  await expect(trade).toHaveAttribute('aria-pressed', 'false');
+  await page.keyboard.press('r');
+  await expect(trade).toHaveAttribute('aria-pressed', 'true');
+  const routes = () =>
+    page.evaluate(() =>
+      (
+        window as unknown as { __anno: { view: { debugTrade(): number } } }
+      ).__anno.view.debugTrade(),
+    );
+  await expect.poll(routes, { timeout: 15_000 }).toBeGreaterThan(0);
+  await trade.click();
+  await expect(trade).toHaveAttribute('aria-pressed', 'false');
+  await expect.poll(routes).toBe(0);
+
   // End a turn on the 3D map.
   const turn = await page.getByTestId('turn').textContent();
   await page.getByTestId('end-turn').click();

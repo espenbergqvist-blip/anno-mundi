@@ -31,6 +31,7 @@ import {
   yearsAtWar,
   agentUpkeepYear,
   tradeAllowed,
+  tradeLinks,
   checkRecruit,
   dateOfTurn,
   knownOwners,
@@ -1022,6 +1023,52 @@ const api = {
     if (!me) return null;
     const vis = visibleTiles(world, game(), me);
     return Comlink.transfer(vis, [vis.buffer as ArrayBuffer]);
+  },
+  /**
+   * 3D map (Phase 10b): how towns stand now (size, walls, buildings, work in progress), for the
+   * player's own towns and those in sight. Others keep the look the player last knew (their data).
+   */
+  townLooks(): Record<
+    string,
+    { tier: number; buildings: Record<string, number>; constructing: boolean }
+  > {
+    const s = game();
+    const me = playerFaction();
+    const vis = me ? visibleTiles(world, s, me) : null;
+    const out: Record<
+      string,
+      { tier: number; buildings: Record<string, number>; constructing: boolean }
+    > = {};
+    for (const id of sortedIds(s.settlements)) {
+      const st = s.settlements[id]!;
+      const tile = world.settlementTile[id];
+      const seen = !vis || st.owner === me || (tile !== undefined && vis[tile] === 1);
+      if (!seen) continue;
+      out[id] = {
+        tier: st.tier,
+        buildings: { ...st.buildings },
+        constructing: st.buildQueue.length > 0,
+      };
+    }
+    return out;
+  },
+  /** 3D map (Phase 10b): the player's active trade links, each once, with its yearly value and kind. */
+  tradeRoutes(): { a: string; b: string; kind: 'land' | 'sea'; value: number }[] {
+    const s = game();
+    const me = playerFaction();
+    if (!me) return [];
+    const seen = new Set<string>();
+    const out: { a: string; b: string; kind: 'land' | 'sea'; value: number }[] = [];
+    for (const id of sortedIds(s.settlements)) {
+      if (s.settlements[id]!.owner !== me) continue;
+      for (const l of tradeLinks(world, s.settlements, id, (x, y) => tradeAllowed(s, x, y))) {
+        const key = id < l.to ? `${id}|${l.to}` : `${l.to}|${id}`;
+        if (seen.has(key)) continue;
+        seen.add(key);
+        out.push({ a: id, b: l.to, kind: l.kind, value: l.value });
+      }
+    }
+    return out;
   },
   /** Settings (Phase 8): the colour-blind-safe realm palette for markers and views. */
   setColourBlind(on: boolean): void {

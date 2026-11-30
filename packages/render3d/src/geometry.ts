@@ -48,7 +48,12 @@ export function part(
 }
 
 export function mergeParts(parts: THREE.BufferGeometry[]): THREE.BufferGeometry {
-  const g = mergeGeometries(parts, false);
+  // A detail that found no place (its position is NaN, e.g. a town hemmed in by water) is left out.
+  const ok = parts.filter((p) => {
+    const a = p.getAttribute('position');
+    return a.count > 0 && Number.isFinite(a.getX(0)) && Number.isFinite(a.getY(0));
+  });
+  const g = mergeGeometries(ok, false);
   if (!g) throw new Error('mergeParts: incompatible parts');
   g.computeBoundingSphere();
   return g;

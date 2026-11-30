@@ -124,3 +124,57 @@ After your approval I will tag `phase-10`. Possible next steps for the 3D map:
 - weather;
 - day and night;
 - a globe view.
+
+## Phase 10b — a living map (30 November 2026)
+You asked for a prompt that improves the look, then for that prompt to be carried out. The prompt is `docs/PHASE10B_PROMPT.md`. All of it is display only: the game rules, saves and the 2D map are unchanged.
+
+### Built
+- **Towns change with what you build.** Each building shows on the map:
+  - **Farms:** fields in the local manner (strip fields, rice paddies, terraces, oasis gardens, chinampas, milpa, millet, taro, grazing herds).
+  - **Markets:** stalls with awnings, then a caravanserai or covered market.
+  - **Ports:** one to three piers with ships, and a lighthouse at the highest level.
+  - **Roads:** roads leading out of town.
+  - **Military buildings:** a barracks yard with tents, archery butts, a paddock with horses, elephants, and a trebuchet for siege works.
+  - **Mines:** a headframe and spoil heaps.
+  - **Schools:** a cloister, madrasa or academy.
+  - **Building work:** scaffolding.
+
+  Fields and yards keep to dry land. Towns in the fog show only what you knew in 1000.
+- **Trade routes:**
+  - **How they look:** amber lines over land and blue arcs over the sea, with dashes flowing from town to town.
+  - **Thickness:** richer routes are thicker, and all routes widen as you zoom out so they stay readable.
+  - **Toggle:** the **Trade** button in the top bar, or the **R** key.
+- **Culture landmarks:**
+  - vineyards and olive groves;
+  - palm groves;
+  - steppe herds and ovoo cairns;
+  - Aksumite stelae;
+  - Tibetan chortens and prayer flags;
+  - Bagan-style stupa fields;
+  - Norse rune stones and beached longships;
+  - Gaelic high crosses;
+  - baobabs;
+  - Maya sacbeob;
+  - Persian qanats;
+  - Japanese torii;
+  - Chinese and Korean gateways;
+  - Indian temple tanks;
+  - Andean llamas;
+  - Polynesian and Caribbean canoes;
+  - moai on their platform at Anakena (Rapa Nui).
+
+### Tests
+- **New unit tests** (`packages/render3d/src/settlements.test.ts`):
+  - a town's model grows with farms, markets, roads, walls and military buildings;
+  - scaffolding appears during building work;
+  - models are identical each time;
+  - every regional culture builds a sound model;
+  - a town hemmed in by water drops details that find no dry place, without broken geometry.
+- **The 3D browser test** now also switches trade routes on and off.
+- **Results:** 376 unit tests and 24 2D browser tests pass, and the 3D browser test passes.
+- **Speed:** panning over Constantinople with trade routes shown stays at 60 fps (worst frame 17 ms) on the M4, at province, continent and world zoom.
+
+### Known issues
+- Trade routes show only your own realm's links.
+- Land routes are drawn straight over the ground, not along the actual road network.
+

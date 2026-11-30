@@ -14,6 +14,7 @@ import type {
   Marker,
   PathPreview,
   SnowLevels,
+  TradeRouteView,
 } from '@anno/render';
 import { drawMinimapBase } from '@anno/render';
 import { buildHeights, groundAt, heightAt, type HeightField } from './heights.ts';
@@ -23,6 +24,7 @@ import { settlementModel, siegeRing, townRadius } from './settlements.ts';
 import { agentModel, armyModel } from './armies.ts';
 import { forestFor } from './forests.ts';
 import { riverMesh } from './rivers.ts';
+import { tradeRoutes, tradeTime } from './trade.ts';
 
 const MIN_DIST = 2.2;
 const MAX_DIST = 420;
@@ -155,6 +157,10 @@ export async function createMapView3D(host: HTMLElement, opts: MapViewOptions): 
   selRing.visible = false;
   fxRoot.add(selRing);
   let pathObj: THREE.Object3D | null = null;
+  let tradeObj: THREE.Object3D | null = null;
+  let tradeX = 0;
+  let tradeList: readonly TradeRouteView[] | null = null;
+  let tradeWiden = 0;
   const alertObjs = new Map<
     string,
     { obj: THREE.Object3D; kind: 'siege' | 'flash'; start: number }
@@ -559,6 +565,11 @@ export async function createMapView3D(host: HTMLElement, opts: MapViewOptions): 
     if (pathObj)
       pathObj.position.x =
         wrapX(pathObj.userData['x'] as number) - (pathObj.userData['x'] as number);
+    // Trade routes thicken in steps as the camera pulls back, and take the copy of the world
+    // nearest the camera.
+    const widen = Math.max(1, 2 ** Math.round(Math.log2(Math.max(1, cam.dist / 18))));
+    if (tradeList && widen !== tradeWiden) buildTrade(widen);
+    if (tradeObj) tradeObj.position.x = wrapX(tradeX) - tradeX;
     // Selection ring.
     const selObj = selectedArmy
       ? armyObjs.get(selectedArmy)
@@ -710,6 +721,7 @@ export async function createMapView3D(host: HTMLElement, opts: MapViewOptions): 
       pendingHover = null;
     }
     water.uniforms.uTime.value = now / 1000;
+    tradeTime.value = now / 1000;
     const pulse = (Math.sin(now / 260) + 1) / 2;
     for (const [, a] of alertObjs) {
       if (a.kind === 'siege') {
@@ -733,11 +745,36 @@ export async function createMapView3D(host: HTMLElement, opts: MapViewOptions): 
   updateCamera();
   raf = requestAnimationFrame(frame);
 
+  function clearTrade(): void {
+    if (!tradeObj) return;
+    fxRoot.remove(tradeObj);
+    tradeObj.traverse((o) => {
+      if (o instanceof THREE.Mesh) {
+        o.geometry.dispose();
+        (o.material as THREE.Material).dispose();
+      }
+    });
+    tradeObj = null;
+  }
+  function buildTrade(widen: number): void {
+    clearTrade();
+    if (!tradeList) return;
+    tradeWiden = widen;
+    tradeObj = tradeRoutes(tradeList, field, cols, widen);
+    tradeX = tradeList[0]!.from.col + 0.5;
+    fxRoot.add(tradeObj);
+  }
+
   // ---- the MapView interface ----
   const view: MapView & {
     tileAt(x: number, y: number): { col: number; row: number } | null;
     debugPath(): number;
+    debugTrade(): number;
   } = {
+    /** Tests: how many trade routes are drawn. */
+    debugTrade() {
+      return tradeList ? tradeList.length : 0;
+    },
     /** Tests: whether a route preview is drawn, and with how many points. */
     debugPath() {
       return pathObj ? pathObj.children.length : 0;
@@ -937,6 +974,12 @@ export async function createMapView3D(host: HTMLElement, opts: MapViewOptions): 
         overlays.palette.needsUpdate = true;
         terrain.uniforms.uPolitical.value = 1;
       }
+      dirty = true;
+    },
+    setTradeRoutes(routes) {
+      tradeList = routes && routes.length ? routes : null;
+      tradeWiden = 0;
+      if (!tradeList) clearTrade();
       dirty = true;
     },
     setScrollSpeed(pct) {

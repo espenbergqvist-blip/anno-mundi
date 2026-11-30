@@ -38,6 +38,7 @@ import type {
   MapInput,
   Marker,
   PathPreview,
+  TradeRouteView,
 } from './types.ts';
 
 export interface MapViewOptions {
@@ -80,6 +81,8 @@ export interface MapView {
   setPolitical(regionColors: readonly (string | null)[] | null): void;
   /** Keyboard pan speed in percent of normal (Phase 8 settings). */
   setScrollSpeed(pct: number): void;
+  /** Phase 10b: trade routes (3D map only; the 2D map ignores them). */
+  setTradeRoutes?(routes: readonly TradeRouteView[] | null): void;
   getStats(): FrameStats;
   resetStats(): void;
   /** Screen position (CSS px, relative to the host) of a marker's first visible copy. */

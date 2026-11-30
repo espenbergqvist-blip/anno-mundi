@@ -66,8 +66,15 @@
 
 - **Phase 10:** a 3D campaign map (three.js) beside the 2D map: relief from ETOPO, real coastlines, depth-coloured sea with waves and foam, rivers, forests by climate, towns in 25 architecture families with 47 palettes and faith-specific buildings, the 8 Great Cities' landmarks, armies and ships by culture; Settings: Map 3D / 2D with automatic fallback; 60 fps on an M4.
 
+- **Phase 10b — a living 3D map** (owner request, 30 November 2026; prompt: `docs/PHASE10B_PROMPT.md`):
+  - towns show what has been built: fields in the local farming style, market stalls and caravanserais, piers and a lighthouse, roads, training yards, archery butts, paddocks, elephants, trebuchets, mine headframes, schools, and scaffolding during building work;
+  - towns out of sight show what the player last knew (the town as in 1000);
+  - trade routes: amber land routes, blue sea arcs, moving dashes, thickness by value; Trade button and the R key;
+  - culture landmarks for every culture group: vineyards, palm groves, herds and ovoo cairns, Aksumite stelae, chortens with prayer flags, stupa fields, rune stones and longships, baobabs, sacbeob, qanats, torii, and more;
+  - still 60 fps on an M4 with trade routes shown.
+
 ## Next
-1. Owner playtest of Phase 10 (`docs/PLAYTEST_PHASE_10.md`), then tag `phase-10`.
+1. Owner playtest of Phase 10 and 10b (`docs/PLAYTEST_PHASE_10.md`, sections A–E), then tag `phase-10`.
 
 ## Known issues
 - The three richest AI realms still pass 1 million coin by turn 200 (mid-sized realms are near balance); more spending sinks arrive with Phase 4 characters and Phase 5 payments.

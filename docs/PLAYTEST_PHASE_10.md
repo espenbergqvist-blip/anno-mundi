@@ -40,3 +40,22 @@ About 40 minutes. Open the game link from the phase report (reload with Cmd+Shif
 ## D. The 2D map (5 min)
 14. Open **Settings** (gear icon) → **Map**: choose **2D**. The old map comes back at once, and the game carries on. Choose **3D** to return.
 15. On a computer that cannot show 3D, the game starts on the 2D map with a short notice.
+
+## E. Phase 10b: a living map (10 min)
+16. Zoom close to your capital. Around it you see fields in the local style: strip fields in Europe, rice paddies in China, terraces in Tibet and the Andes, oasis gardens in the dry Islamic lands. You also see market stalls, roads and, in ports, piers with ships.
+17. Build or upgrade **farms**, a **market** or a **port** in a town and end the turn. The town gains fields, stalls or piers. While something is being built, scaffolding stands beside the town.
+18. Build **barracks** or **stables**: a training yard or a paddock with horses appears outside the walls.
+19. Press **R** (or click **Trade** in the top bar). Your trade links appear: amber lines over land, blue arcs over the sea, with bright dashes moving along them. Richer routes are thicker. Press **R** again to hide them.
+20. Visit towns of other cultures. You should see:
+    - **Aksum:** stelae;
+    - **Lhasa:** chortens with prayer flags;
+    - **Bagan:** stupa fields;
+    - **Nidaros:** rune stones and a longship on the shore;
+    - **Chichén Itzá:** white causeways;
+    - **Isfahan or Nishapur:** qanat shafts;
+    - **Japan:** a torii on the shore;
+    - **the steppe:** herds and cairns;
+    - **Jenné:** baobabs;
+    - **Anakena (Rapa Nui):** moai on a stone platform.
+21. Towns in the fog show only what you knew in 1000, not their new buildings.
+

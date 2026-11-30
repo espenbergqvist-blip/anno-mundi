@@ -273,6 +273,7 @@ const KEY_ROWS: [string, string][] = [
   ['K', 'keys.tech'],
   ['E', 'keys.encyclopedia'],
   ['I', 'keys.idle'],
+  ['R', 'keys.trade'],
   ['H / ?', 'keys.help'],
   ['Esc', 'keys.escape'],
   ['F3 / `', 'keys.debug'],

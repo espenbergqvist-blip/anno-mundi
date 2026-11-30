@@ -53,6 +53,19 @@ export interface SettlementLook {
   greatCity: boolean;
   /** Main faith (worship building style). */
   religion: string;
+  /** Phase 10b: buildings as they stand now (chain → level), when the player can see them. */
+  buildings?: Record<string, number>;
+  /** Something is being built (scaffolding). */
+  constructing?: boolean;
+}
+
+/** A trade route on the 3D map (Phase 10b). */
+export interface TradeRouteView {
+  from: { col: number; row: number };
+  to: { col: number; row: number };
+  kind: 'land' | 'sea';
+  /** Yearly value (thickness). */
+  value: number;
 }
 
 export interface FrameStats {
