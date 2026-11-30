@@ -59,3 +59,15 @@ About 40 minutes. Open the game link from the phase report (reload with Cmd+Shif
     - **Anakena (Rapa Nui):** moai on a stone platform.
 21. Towns in the fog show only what you knew in 1000, not their new buildings.
 
+## F. Phase 10c: owners and landscape (5 min)
+22. Zoom in anywhere. Every town's name sits on a plate in its owner's colour (yours is your realm's colour), so you can tell at once who holds it.
+23. Realm borders show without the political map: a line in each owner's colour along every land frontier. Coasts have no border line.
+24. Look closely at the land:
+    - Egypt: green Nile valley and delta between desert dunes;
+    - Anatolia and the Balkans: meadows, field patchwork, bushes;
+    - the Black Sea: beaches;
+    - Norway: grey shingle;
+    - the Alps or Anatolian hills: stones;
+    - Mediterranean hills: cypresses;
+    - the Sahel: acacias.
+

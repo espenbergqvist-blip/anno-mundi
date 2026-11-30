@@ -65,6 +65,15 @@ test('the 3D map: select a city, form and march an army, political view, end a t
   await expect(page.getByTestId('political')).toHaveAttribute('aria-pressed', 'true');
   await page.keyboard.press('p');
 
+  // Town names sit on a plate in the owner's colour (Phase 10c).
+  const plate = await page.evaluate(() => {
+    const el = [...document.querySelectorAll('span')].find(
+      (e) => e.textContent === 'Constantinople' && e.style.background !== '',
+    );
+    return el ? el.style.background : '';
+  });
+  expect(plate).not.toBe('');
+
   // Trade routes (Phase 10b): the R key and the top-bar button switch them on and off.
   const trade = page.getByTestId('trade-button');
   await expect(trade).toHaveAttribute('aria-pressed', 'false');

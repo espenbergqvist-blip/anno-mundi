@@ -37,7 +37,63 @@ const KINDS = {
     part(new THREE.CylinderGeometry(0.008, 0.012, 0.13, 5), TRUNK, [0, 0.065, 0]),
     part(new THREE.ConeGeometry(0.07, 0.03, 6), [0.3, 0.46, 0.18], [0, 0.135, 0]),
   ]),
+  // Birch: pale trunk, light crown (northern broadleaf woods).
+  birch: mergeParts([
+    part(new THREE.CylinderGeometry(0.008, 0.011, 0.1, 5), [0.86, 0.84, 0.78], [0, 0.05, 0]),
+    part(
+      new THREE.IcosahedronGeometry(0.045, 0),
+      [0.45, 0.58, 0.24],
+      [0, 0.12, 0],
+      0,
+      [0.9, 1.3, 0.9],
+    ),
+  ]),
+  // Cypress: tall and slender (the Mediterranean).
+  cypress: mergeParts([
+    part(new THREE.CylinderGeometry(0.008, 0.01, 0.03, 5), TRUNK, [0, 0.015, 0]),
+    part(new THREE.ConeGeometry(0.028, 0.2, 6), [0.13, 0.26, 0.16], [0, 0.12, 0]),
+  ]),
+  // Acacia: a flat crown on a bare trunk (savanna).
+  acacia: mergeParts([
+    part(new THREE.CylinderGeometry(0.007, 0.011, 0.1, 5), TRUNK, [0, 0.05, 0], 0, [1, 1, 1], 0.15),
+    part(new THREE.CylinderGeometry(0.075, 0.05, 0.022, 7), [0.36, 0.44, 0.18], [0.012, 0.105, 0]),
+  ]),
+  bush: mergeParts([
+    part(
+      new THREE.IcosahedronGeometry(0.03, 0),
+      [0.3, 0.38, 0.18],
+      [0, 0.018, 0],
+      0,
+      [1.2, 0.7, 1],
+    ),
+    part(new THREE.IcosahedronGeometry(0.022, 0), [0.34, 0.42, 0.2], [0.03, 0.014, 0.01]),
+  ]),
+  dryBush: mergeParts([
+    part(
+      new THREE.IcosahedronGeometry(0.024, 0),
+      [0.5, 0.46, 0.28],
+      [0, 0.012, 0],
+      0,
+      [1.2, 0.6, 1],
+    ),
+  ]),
+  rock: mergeParts([
+    part(
+      new THREE.DodecahedronGeometry(0.035, 0),
+      [0.46, 0.43, 0.4],
+      [0, 0.01, 0],
+      0,
+      [1.3, 0.75, 1],
+    ),
+    part(new THREE.DodecahedronGeometry(0.02, 0), [0.52, 0.49, 0.45], [0.04, 0.005, 0.02]),
+  ]),
+  reed: mergeParts([
+    part(new THREE.ConeGeometry(0.006, 0.07, 4), [0.46, 0.52, 0.26], [0, 0.035, 0]),
+    part(new THREE.ConeGeometry(0.006, 0.06, 4), [0.52, 0.54, 0.3], [0.015, 0.03, 0.01]),
+    part(new THREE.ConeGeometry(0.006, 0.065, 4), [0.42, 0.5, 0.24], [-0.012, 0.032, 0.012]),
+  ]),
 };
+const SMALL: ReadonlySet<string> = new Set(['bush', 'dryBush', 'rock', 'reed']);
 const TREE_MAT = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.9 });
 
 export function forestFor(
@@ -46,13 +102,16 @@ export function forestFor(
   cx: number,
   cy: number,
   chunk: number,
+  /** true: only the undergrowth, stones and reeds (built for chunks near the camera). */
+  undergrowth = false,
 ): THREE.Group {
-  const lists: Record<keyof typeof KINDS, THREE.Matrix4[]> = {
-    conifer: [],
-    broadleaf: [],
-    jungle: [],
-    palm: [],
-  };
+  // Instance matrices as flat numbers (no object per tree: chunks build without stutter).
+  const lists = Object.fromEntries(Object.keys(KINDS).map((k) => [k, []])) as unknown as Record<
+    keyof typeof KINDS,
+    number[]
+  >;
+  const P = new THREE.Vector3();
+  const S = new THREE.Vector3();
   const m = new THREE.Matrix4();
   const q = new THREE.Quaternion();
   const up = new THREE.Vector3(0, 1, 0);
@@ -62,28 +121,64 @@ export function forestFor(
       const i = r * map.cols + c;
       const key = map.terrainKeys[map.terrain[i]!] ?? '';
       let count = 0;
-      if (key === 'forest') count = 9;
-      else if (key === 'jungle') count = 11;
-      else if (key === 'grassland') count = hash(i) < 0.25 ? 3 : 0;
-      else if (key === 'hills') count = hash(i) < 0.3 ? 3 : 0;
+      if (key === 'forest') count = 10;
+      else if (key === 'jungle') count = 12;
+      else if (key === 'grassland') count = hash(i) < 0.35 ? 4 : 0;
+      else if (key === 'hills') count = hash(i) < 0.35 ? 3 : 0;
       else if (key === 'marsh') count = hash(i) < 0.4 ? 2 : 0;
-      else if (key === 'plains') count = hash(i) < 0.1 ? 2 : 0;
+      else if (key === 'plains') count = hash(i) < 0.15 ? 2 : 0;
+      else if (key === 'steppe' && lat < 20) count = hash(i) < 0.3 ? 2 : 0;
       else if (key === 'desert' && lat < 32) count = hash(i) < 0.06 ? 2 : 0;
-      for (let k = 0; k < count; k++) {
+      // Undergrowth, stones and reeds: small things that give the land texture up close.
+      const small: (keyof typeof KINDS)[] = [];
+      const hs = hash(i * 23 + 5);
+      if (key === 'hills') small.push('rock', 'bush', hs < 0.5 ? 'rock' : 'bush');
+      else if (key === 'mountains' || key === 'high_mountains') small.push('rock', 'rock', 'rock');
+      else if (key === 'tundra') small.push('rock', 'dryBush');
+      else if (key === 'steppe') small.push('dryBush', 'dryBush', hs < 0.3 ? 'rock' : 'dryBush');
+      else if (key === 'desert') {
+        if (hs < 0.35) small.push('rock', 'dryBush');
+      } else if (key === 'plains' || key === 'grassland') {
+        if (hs < 0.6) small.push('bush');
+      } else if (key === 'marsh') small.push('reed', 'reed', 'reed', 'bush');
+      else if (key === 'forest' || key === 'jungle') small.push('bush', 'bush');
+      for (let k = 0; k < (undergrowth ? small.length : 0); k++) {
+        const x = c + 0.08 + hash(i * 29 + k * 7 + 1) * 0.84;
+        const z = r + 0.08 + hash(i * 31 + k * 5 + 2) * 0.84;
+        const y = groundAt(f, x, z);
+        if (y <= 0.02) continue;
+        const sc = 0.7 + hash(i * 37 + k) * 0.8;
+        q.setFromAxisAngle(up, hash(i * 41 + k) * Math.PI * 2);
+        m.compose(P.set(x, y, z), q, S.set(sc, sc, sc));
+        lists[small[k]!].push(...m.elements);
+      }
+      for (let k = 0; k < (undergrowth ? 0 : count); k++) {
         const x = c + 0.1 + hash(i * 7 + k) * 0.8;
         const z = r + 0.1 + hash(i * 13 + k + 3) * 0.8;
         const y = groundAt(f, x, z);
         if (y <= 0.02) continue;
         let kind: keyof typeof KINDS;
+        const hk = hash(i * 3 + k);
         if (key === 'jungle') kind = 'jungle';
         else if (key === 'desert') kind = 'palm';
-        else if (lat > 52 || y > 0.55) kind = 'conifer';
-        else if (lat < 18 && key !== 'hills') kind = hash(i + k) < 0.4 ? 'palm' : 'jungle';
-        else kind = hash(i * 3 + k) < (lat > 44 ? 0.55 : 0.15) ? 'conifer' : 'broadleaf';
+        else if (lat > 52 || y > 0.55) kind = hk < 0.2 && y < 0.55 ? 'birch' : 'conifer';
+        else if (lat < 18 && key !== 'hills')
+          kind =
+            key === 'steppe' || key === 'plains' || key === 'grassland'
+              ? hk < 0.6
+                ? 'acacia'
+                : 'palm'
+              : hash(i + k) < 0.4
+                ? 'palm'
+                : 'jungle';
+        else if (lat < 18) kind = 'acacia';
+        else if (lat >= 30 && lat <= 44 && key !== 'forest' && hk < 0.35) kind = 'cypress';
+        else if (lat > 44 && hk > 0.8) kind = 'birch';
+        else kind = hk < (lat > 44 ? 0.55 : 0.15) ? 'conifer' : 'broadleaf';
         const s = 0.8 + hash(i * 17 + k) * 0.7;
         q.setFromAxisAngle(up, hash(i * 19 + k) * Math.PI * 2);
-        m.compose(new THREE.Vector3(x, y, z), q, new THREE.Vector3(s, s, s));
-        lists[kind].push(m.clone());
+        m.compose(P.set(x, y, z), q, S.set(s, s, s));
+        lists[kind].push(...m.elements);
       }
     }
   }
@@ -91,9 +186,10 @@ export function forestFor(
   for (const kind of Object.keys(lists) as (keyof typeof KINDS)[]) {
     const ms = lists[kind];
     if (!ms.length) continue;
-    const inst = new THREE.InstancedMesh(KINDS[kind], TREE_MAT, ms.length);
-    ms.forEach((mm, j) => inst.setMatrixAt(j, mm));
-    inst.castShadow = true;
+    const inst = new THREE.InstancedMesh(KINDS[kind], TREE_MAT, ms.length / 16);
+    inst.instanceMatrix.array.set(ms);
+    // Small things would only add speckle to the shadow map.
+    inst.castShadow = !SMALL.has(kind);
     inst.receiveShadow = true;
     inst.computeBoundingSphere();
     group.add(inst);

@@ -83,6 +83,8 @@ export interface MapView {
   setScrollSpeed(pct: number): void;
   /** Phase 10b: trade routes (3D map only; the 2D map ignores them). */
   setTradeRoutes?(routes: readonly TradeRouteView[] | null): void;
+  /** 3D map (Phase 10c): owner colour per region, for realm borders drawn at all times. */
+  setRealmColors?(regionColors: readonly (string | null)[]): void;
   getStats(): FrameStats;
   resetStats(): void;
   /** Screen position (CSS px, relative to the host) of a marker's first visible copy. */

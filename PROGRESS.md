@@ -73,8 +73,22 @@
   - culture landmarks for every culture group: vineyards, palm groves, herds and ovoo cairns, Aksumite stelae, chortens with prayer flags, stupa fields, rune stones and longships, baobabs, sacbeob, qanats, torii, and more;
   - still 60 fps on an M4 with trade routes shown.
 
+- **Phase 10c — who owns what, and a richer landscape** (owner request, 30 November 2026):
+  - town names on the 3D map sit on a plate in the owner's colour;
+  - realm borders always drawn on the 3D map, each side in its owner's colour (land frontiers only);
+  - richer ground:
+    - surface relief that catches the light;
+    - meadows in two greens;
+    - a faint patchwork of fields on lowland plains;
+    - dune seas and gravel plains in the deserts;
+    - beaches, with shingle in the north;
+    - browner highlands;
+    - green, watered banks along rivers through dry land (the Nile, Tigris, Euphrates, Niger);
+  - more plants and stones: birch, cypress and acacia trees join the forests; bushes, stones and reeds show up close;
+  - speed: ground noise comes from a small texture; town labels restyle only when they change; undergrowth is built only near the camera.
+
 ## Next
-1. Owner playtest of Phase 10 and 10b (`docs/PLAYTEST_PHASE_10.md`, sections A–E), then tag `phase-10`.
+1. Owner playtest of Phase 10, 10b and 10c (`docs/PLAYTEST_PHASE_10.md`, sections A–F), then tag `phase-10`.
 
 ## Known issues
 - The three richest AI realms still pass 1 million coin by turn 200 (mid-sized realms are near balance); more spending sinks arrive with Phase 4 characters and Phase 5 payments.
