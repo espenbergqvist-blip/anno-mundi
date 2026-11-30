@@ -138,11 +138,12 @@ const postMaps = derivedCache<object, WeakMap<object, Map<string, Post>>>();
  * they govern. Remembered by the armies and settlements records together.
  */
 export function postsOf(armies: Armies, settlements: Settlements): ReadonlyMap<string, Post> {
-  let bySettlements = postMaps.get(armies);
-  if (!bySettlements) postMaps.set(armies, (bySettlements = new WeakMap()));
+  // (The settlements record is the listed key: it is the one that can be edited in place.)
+  let byArmies = postMaps.get(settlements);
+  if (!byArmies) postMaps.set(settlements, (byArmies = new WeakMap()));
   return remembered(
-    bySettlements,
-    settlements,
+    byArmies,
+    armies,
     () => {
       const out = new Map<string, Post>();
       for (const aid of stableIds(armies)) {

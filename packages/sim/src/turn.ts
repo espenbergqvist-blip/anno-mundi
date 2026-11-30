@@ -30,6 +30,7 @@ import {
   type Command,
   CommandSchema,
   applyCommand,
+  newCommandBatch,
   isCombatCommand,
   validateCommand,
 } from './commands.ts';
@@ -61,6 +62,7 @@ import { applyFleetCommand, fleetUpkeep, isFleetCommand, launchShip } from './mi
 import type { GameEvent } from './events.ts';
 import { nextInt, rollBp, type RngState } from './rng.ts';
 import type { GameState } from './state.ts';
+import { forgetIndexes } from './util/verify.ts';
 import { compareIds, sortedIds, stableIds } from './util/sortedIds.ts';
 import { cultureKinship } from './culture.ts';
 
@@ -104,6 +106,7 @@ export function applyCommandsStep(
 ): { state: GameState; events: GameEvent[]; ended: Set<string> } {
   const events: GameEvent[] = [];
   const ended = new Set<string>();
+  const batch = newCommandBatch();
   let s = state;
   for (const raw of commands) {
     const parsed = CommandSchema.safeParse(raw);
@@ -242,7 +245,7 @@ export function applyCommandsStep(
           s = addGrievance(s, e.targetOwner, e.owner, 20);
         }
       }
-    } else s = applyCommand(world, s, cmd);
+    } else s = applyCommand(world, s, cmd, batch);
   }
   return { state: s, events, ended };
 }
@@ -741,6 +744,10 @@ export function resolveTurn(world: World, stateIn: GameState, rngIn: RngState): 
       st.builtThisYear = 0;
     }
   }
+  // The steps above edited their own copies of these records in place. From here on they are
+  // only copied, so any lookup worked out while they were changing is dropped now (speed pass).
+  for (const record of [life.settlements, life.factions, life.armies, life.characters, life.courts])
+    forgetIndexes(record);
   const [winterSeverity, rngAfter] = rollWinterSeverity(rng, state.rules.winterSeverityBp);
   const next: GameState = {
     ...state,

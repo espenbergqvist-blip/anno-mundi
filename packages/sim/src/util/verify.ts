@@ -38,24 +38,40 @@ export function remembered<K extends object, V>(
 }
 
 const derived: WeakMap<object, unknown>[] = [];
+const indexes: WeakMap<object, unknown>[] = [];
 
 /**
  * A cache of values worked out from a state record's contents (who owns what, a realm's reach),
  * remembered by the record object. Every such cache is listed here so that `forgetDerived` can
  * drop a record from all of them at once.
+ *
+ * `kind`: 'index' for a plain lookup that must always match the record (the default); 'keep' for
+ * the older reach cache, whose entry has always lived as long as its settlements record, also
+ * through the end-of-turn steps that edit that record in place. `forgetIndexes` leaves it alone
+ * so that the game plays out exactly as before the speed pass.
  */
-export function derivedCache<K extends object, V>(): WeakMap<K, V> {
+export function derivedCache<K extends object, V>(kind: 'index' | 'keep' = 'index'): WeakMap<K, V> {
   const cache = new WeakMap<K, V>();
   derived.push(cache);
+  if (kind === 'index') indexes.push(cache);
   return cache;
 }
 
 /**
- * Call after changing a record's values in place (only ever a private copy that nothing else has
- * seen): everything remembered about it is dropped and worked out afresh when next asked for.
+ * Call after changing a record's values in place where a fresh copy used to be made (only ever a
+ * private copy that nothing else has seen): everything remembered about it is dropped and worked
+ * out afresh when next asked for, exactly as for a new copy.
  */
 export function forgetDerived(record: object): void {
   for (const cache of derived) cache.delete(record);
+}
+
+/**
+ * Call when code that edits a record in place (the end-of-turn steps work on their own copies
+ * that way) has finished with it: any lookup worked out while it was still changing is dropped.
+ */
+export function forgetIndexes(record: object): void {
+  for (const cache of indexes) cache.delete(record);
 }
 
 export function sameList(a: ArrayLike<unknown>, b: ArrayLike<unknown>): boolean {

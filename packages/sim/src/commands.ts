@@ -47,6 +47,7 @@ import {
   type PostCommand,
 } from './characters/posts.ts';
 import type { GameState } from './state.ts';
+import { forgetDerived } from './util/verify.ts';
 
 const Id = z.string().min(1);
 
@@ -246,22 +247,55 @@ export function applyCommand(
   world: World,
   state: GameState,
   cmd: Exclude<Command, { type: 'EndTurn' } | CombatCommand | ProposePeace>,
+  batch?: CommandBatch,
 ): GameState {
   if (isArmyCommand(cmd)) return applyArmyCommand(world, state, cmd);
-  return applyEconomyCommand(world, state, cmd as EconomyCommand);
+  return applyEconomyCommand(world, state, cmd as EconomyCommand, batch);
 }
 
-function applyEconomyCommand(world: World, state: GameState, cmd: EconomyCommand): GameState {
+/**
+ * Commands applied one after another in one call (speed pass, December 2026). The first economy
+ * command of a batch copies the settlements and factions records, as every command used to (two
+ * copies of 1,500 and 130 entries); those copies belong to the batch, nothing outside has seen
+ * them, so the batch's later economy commands write into them directly. The state handed to the
+ * batch is never touched, and the result is the same state, value for value.
+ */
+export interface CommandBatch {
+  /** Records created by this batch and still private to it. */
+  own: WeakSet<object>;
+}
+
+export function newCommandBatch(): CommandBatch {
+  return { own: new WeakSet() };
+}
+
+function applyEconomyCommand(
+  world: World,
+  state: GameState,
+  cmd: EconomyCommand,
+  batch?: CommandBatch,
+): GameState {
   const st = state.settlements[cmd.settlementId]!;
   const faction = state.factions[cmd.factionId]!;
-  const withChanges = (settlement: typeof st, treasuryDelta: number): GameState => ({
-    ...state,
-    settlements: { ...state.settlements, [cmd.settlementId]: settlement },
-    factions: {
-      ...state.factions,
-      [cmd.factionId]: { ...faction, treasury: faction.treasury + treasuryDelta },
-    },
-  });
+  const withChanges = (settlement: typeof st, treasuryDelta: number): GameState => {
+    const paid = { ...faction, treasury: faction.treasury + treasuryDelta };
+    if (batch && batch.own.has(state.settlements) && batch.own.has(state.factions)) {
+      // Both records are this batch's own copies: write in place, and drop whatever was worked
+      // out from their old contents.
+      (state.settlements as Record<string, typeof st>)[cmd.settlementId] = settlement;
+      (state.factions as Record<string, typeof faction>)[cmd.factionId] = paid;
+      forgetDerived(state.settlements);
+      forgetDerived(state.factions);
+      return state;
+    }
+    const settlements = { ...state.settlements, [cmd.settlementId]: settlement };
+    const factions = { ...state.factions, [cmd.factionId]: paid };
+    if (batch) {
+      batch.own.add(settlements);
+      batch.own.add(factions);
+    }
+    return { ...state, settlements, factions };
+  };
   switch (cmd.type) {
     case 'SetTaxRate':
       return withChanges({ ...st, taxRate: cmd.rate }, 0);

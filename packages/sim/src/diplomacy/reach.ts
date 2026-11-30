@@ -12,7 +12,7 @@
 import { canSailDeep, type World } from '../economy/world.ts';
 import type { GameState } from '../state.ts';
 import { compareIds, stableIds } from '../util/sortedIds.ts';
-import { verifyingCaches } from '../util/verify.ts';
+import { derivedCache, verifyingCaches } from '../util/verify.ts';
 import { pairKey } from './relations.ts';
 
 /**
@@ -35,7 +35,8 @@ export function distanceKm(world: World, a: string, b: string): number {
   return Math.trunc((tiles * 278) / 10);
 }
 
-const cache = new WeakMap<object, Map<string, Set<string>>>();
+// (Listed among the derived caches: an in-place edit of a settlements record drops its entry.)
+const cache = derivedCache<object, Map<string, Set<string>>>('keep');
 
 /** The other settlements within the farthest possible land reach of one settlement, nearest first. */
 interface Near {
