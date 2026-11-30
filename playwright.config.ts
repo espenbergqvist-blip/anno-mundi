@@ -1,5 +1,29 @@
 import { defineConfig, devices } from '@playwright/test';
 
+/** Browser storage that chooses the map (Phase 10 settings). */
+function mapSetting(map: '2d' | '3d') {
+  return {
+    cookies: [],
+    origins: [
+      {
+        origin: 'http://localhost:4173',
+        localStorage: [
+          {
+            name: 'anno-mundi.settings',
+            value: JSON.stringify({
+              scrollPct: 100,
+              uiPct: 100,
+              colourBlind: false,
+              pacing: 2,
+              map,
+            }),
+          },
+        ],
+      },
+    ],
+  };
+}
+
 export default defineConfig({
   testDir: 'tests/e2e',
   // The bigger world (Phase 9) takes seconds to load, more so with several tests in parallel or
@@ -16,10 +40,26 @@ export default defineConfig({
       args: ['--enable-unsafe-swiftshader', '--use-angle=swiftshader', '--enable-webgl'],
     },
   },
+  // Phase 10: the game suite runs on the 2D map (the fallback, and fast in a software-rendered
+  // test browser); tests named *.3d.spec.ts run on the 3D map.
   projects: [
     {
       name: 'chromium',
-      use: { ...devices['Desktop Chrome'], viewport: { width: 1920, height: 1080 } },
+      testIgnore: /\.3d\.spec\.ts$/,
+      use: {
+        ...devices['Desktop Chrome'],
+        viewport: { width: 1920, height: 1080 },
+        storageState: mapSetting('2d'),
+      },
+    },
+    {
+      name: 'chromium-3d',
+      testMatch: /\.3d\.spec\.ts$/,
+      use: {
+        ...devices['Desktop Chrome'],
+        viewport: { width: 1920, height: 1080 },
+        storageState: mapSetting('3d'),
+      },
     },
   ],
   webServer: {

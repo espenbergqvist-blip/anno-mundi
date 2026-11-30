@@ -17,6 +17,9 @@ export interface MapInput {
   equatorRow: number;
   /** Region index per tile (0 = water or unclaimed). */
   region: Uint16Array;
+  /** 3D map only (Phase 10): elevation and depth, `reliefPerTile` samples per tile edge (see tools/bake-relief.ts). */
+  relief?: Uint8Array;
+  reliefPerTile?: number;
 }
 
 export interface Marker {
@@ -32,6 +35,24 @@ export interface Marker {
   besieged?: boolean;
   /** Just changed hands: a ring flashes in this colour (the new owner's) for a few seconds. */
   flash?: string;
+  /** 3D map (Phase 10): what the town looks like. */
+  look?: SettlementLook;
+}
+
+/** How a settlement is modelled on the 3D map (Phase 10). */
+export interface SettlementLook {
+  /** Culture group (architecture style) and regional culture (palette and variant). */
+  group: string;
+  culture: string;
+  /** Size 1–6. */
+  tier: number;
+  castle: boolean;
+  walls: number;
+  port: boolean;
+  capital: boolean;
+  greatCity: boolean;
+  /** Main faith (worship building style). */
+  religion: string;
 }
 
 export interface FrameStats {
@@ -54,6 +75,11 @@ export interface ArmyMarker {
   royal?: boolean;
   /** A fleet (Phase 6b): drawn as a ship; `units` counts ships. */
   fleet?: boolean;
+  /** 3D map (Phase 10): the owner's culture group and regional culture (soldiers' and ships' look). */
+  group?: string;
+  culture?: string;
+  /** Share of mounted units, 0–100 (3D figures). */
+  mountedPct?: number;
 }
 
 /** What a click on the map hit. `button` 0 = left (select), 2 = right (order). */

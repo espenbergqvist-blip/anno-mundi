@@ -9,6 +9,7 @@ import {
   type MapClick,
   type MapInput,
   type MapView,
+  type SettlementLook,
 } from '@anno/render';
 import { snowLevels, type Command, type GameEvent } from '@anno/sim';
 import {
@@ -85,9 +86,11 @@ import {
 } from './tutorial.ts';
 import { DATA_CREDITS, RUNTIME_CREDITS, TOOL_CREDITS } from './credits.ts';
 import { loadSettings, saveSettings, type Settings } from './settings.ts';
+import { loadRelief } from './mapData.ts';
 import { setColourBlind } from './colors.ts';
 import {
   buildingById,
+  cultureById,
   factionById,
   mapMeta,
   regionIndexOf,
@@ -293,6 +296,32 @@ function switchScenario(id: string, opts: { resume?: string } = {}): void {
   window.location.search = q.toString();
 }
 
+/** 3D map (Phase 10): what a settlement looks like, from its people's culture and its data. */
+const lookCache = new Map<string, SettlementLook>();
+function settlementLook(id: string): SettlementLook | undefined {
+  const hit = lookCache.get(id);
+  if (hit) return hit;
+  const s = settlementById.get(id);
+  if (!s) return undefined;
+  const shares = s.religionShares;
+  const religion = Object.keys(shares).reduce((a, b) =>
+    (shares[b] ?? 0) > (shares[a] ?? 0) ? b : a,
+  );
+  const look: SettlementLook = {
+    group: cultureById.get(s.culture)?.group ?? s.culture,
+    culture: s.culture,
+    tier: s.tier,
+    castle: s.type === 'castle',
+    walls: s.wallLevel,
+    port: s.isPort,
+    capital: s.isCapital,
+    greatCity: s.greatCity,
+    religion,
+  };
+  lookCache.set(id, look);
+  return look;
+}
+
 const nameOfFaction = (f: string) =>
   f === 'independent' ? t('faction.independent') : (factionById.get(f)?.name ?? f);
 
@@ -428,13 +457,37 @@ export function App({ map, worker }: { map: MapInput; worker: Comlink.Remote<Wor
     const host = hostRef.current;
     if (!host) return;
     const cp = mapMeta.settlements['constantinople'];
-    void createMapView(host, {
+    const viewOpts = {
       map,
-      onClick: (c) => clickRef.current(c),
-      onHover: (tile) => hoverRef.current(tile),
+      onClick: (c: MapClick) => clickRef.current(c),
+      onHover: (tile: { col: number; row: number } | null) => hoverRef.current(tile),
       start: cp ? { col: cp.col, row: cp.row, ppt: 10 } : undefined,
       maxFps: Number(new URLSearchParams(window.location.search).get('maxfps')) || 0,
-    }).then((v) => {
+    };
+    // Phase 10: the 3D map when chosen and the browser can show it; the 2D map otherwise.
+    const want3d =
+      settings.map === '3d' && new URLSearchParams(window.location.search).get('map') !== '2d';
+    const make = async (): Promise<MapView> => {
+      if (want3d) {
+        const r3 = await import('@anno/render3d');
+        if (r3.isWebGL2Available()) {
+          try {
+            const relief = await loadRelief();
+            return await r3.createMapView3D(host, {
+              ...viewOpts,
+              map: { ...map, relief, reliefPerTile: 2 },
+            });
+          } catch (err) {
+            // Never leave the player without a map: fall back to 2D and say why.
+            console.error('3D map failed', err);
+          }
+        }
+        flash(t('settings.no3d'));
+      }
+      return createMapView(host, viewOpts);
+    };
+    setMapReady(false);
+    void make().then((v) => {
       if (cancelled) {
         v.destroy();
         return;
@@ -461,7 +514,8 @@ export function App({ map, worker }: { map: MapInput; worker: Comlink.Remote<Wor
       view?.destroy();
       viewRef.current = null;
     };
-  }, [map]);
+    // Rebuilt only when the map data or the kind of map (3D / 2D) changes.
+  }, [map, settings.map]);
 
   // Markers follow current owners; only the scenario's settlements take part.
   const ownersKey = game ? scenario.settlements.map((id) => game.owners[id]).join() : '';
@@ -528,6 +582,7 @@ export function App({ map, worker }: { map: MapInput; worker: Comlink.Remote<Wor
             rank: s.tier,
             besieged: besieged.has(id),
             ...(flashes[id] ? { flash: flashes[id] } : {}),
+            look: settlementLook(id),
           },
         ];
       }),

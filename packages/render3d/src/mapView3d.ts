@@ -1,0 +1,1010 @@
+/**
+ * The 3D map (Phase 10). Implements the same MapView interface as the 2D map, so the game's
+ * screens work unchanged. The world is a flat campaign map one unit per tile that wraps
+ * east–west; the camera looks at a target point from a distance, a pitch and a yaw.
+ */
+import * as THREE from 'three';
+import type {
+  AgentMarker,
+  ArmyMarker,
+  MapClick,
+  MapInput,
+  MapView,
+  MapViewOptions,
+  Marker,
+  PathPreview,
+  SnowLevels,
+} from '@anno/render';
+import { drawMinimapBase } from '@anno/render';
+import { buildHeights, groundAt, heightAt, type HeightField } from './heights.ts';
+import { buildChunkGeometry, CHUNK, makeOverlays, makeTerrainMaterial } from './terrain.ts';
+import { makeDepthTexture, makeWater } from './water.ts';
+import { settlementModel, siegeRing } from './settlements.ts';
+import { agentModel, armyModel } from './armies.ts';
+import { forestFor } from './forests.ts';
+import { riverMesh } from './rivers.ts';
+
+const MIN_DIST = 2.2;
+const MAX_DIST = 420;
+const FOV = 38;
+const PAN_SPEED = 0.9; // screen heights per second
+/** Near detail for chunks closer than this (world units); far detail beyond. */
+const NEAR_LOD = 70;
+/** Settlement models and trees show from this camera distance in; dots beyond. */
+const MODEL_DIST = 90;
+const TREE_DIST = 45;
+
+export function isWebGL2Available(): boolean {
+  try {
+    const c = document.createElement('canvas');
+    return !!c.getContext('webgl2');
+  } catch {
+    return false;
+  }
+}
+
+interface Chunk {
+  cx: number;
+  cy: number;
+  far: THREE.Mesh;
+  near: THREE.Mesh | null;
+  trees: THREE.Object3D | null;
+  rivers: THREE.Object3D | null;
+}
+
+export async function createMapView3D(host: HTMLElement, opts: MapViewOptions): Promise<MapView> {
+  const map: MapInput = opts.map;
+  const cols = map.cols;
+  const rows = map.rows;
+  const field: HeightField = buildHeights(map);
+
+  // ---- renderer, scene, lights ----
+  const renderer = new THREE.WebGLRenderer({
+    antialias: true,
+    powerPreference: 'high-performance',
+  });
+  renderer.setPixelRatio(Math.min(2, window.devicePixelRatio || 1));
+  renderer.outputColorSpace = THREE.SRGBColorSpace;
+  renderer.toneMapping = THREE.ACESFilmicToneMapping;
+  renderer.toneMappingExposure = 1.05;
+  renderer.shadowMap.enabled = true;
+  renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+  const canvas = renderer.domElement;
+  canvas.style.display = 'block';
+  canvas.setAttribute('aria-label', 'World map');
+  canvas.tabIndex = 0;
+  host.appendChild(canvas);
+  // The host is positioned by the app (absolute, full window); labels sit on top of it.
+  if (getComputedStyle(host).position === 'static') host.style.position = 'relative';
+
+  const scene = new THREE.Scene();
+  const haze = new THREE.Color(0xa9c3d6);
+  scene.background = new THREE.Color(0x8fb2cf);
+  scene.fog = new THREE.Fog(haze, 200, 900);
+  const camera = new THREE.PerspectiveCamera(FOV, 1, 0.05, 3000);
+  const hemi = new THREE.HemisphereLight(0xcfe3f5, 0x4a4030, 1.1);
+  scene.add(hemi);
+  const sun = new THREE.DirectionalLight(0xfff1dc, 2.4);
+  sun.castShadow = true;
+  sun.shadow.mapSize.set(2048, 2048);
+  sun.shadow.bias = -0.0004;
+  sun.shadow.normalBias = 0.02;
+  scene.add(sun, sun.target);
+  const sunDir = new THREE.Vector3(-0.45, 0.8, 0.35).normalize();
+
+  // ---- terrain ----
+  const overlays = makeOverlays(map);
+  const terrain = makeTerrainMaterial(map, overlays);
+  const chunkRoot = new THREE.Group();
+  scene.add(chunkRoot);
+  const chunks: Chunk[] = [];
+  const ncx = Math.ceil(cols / CHUNK);
+  const ncy = Math.ceil(rows / CHUNK);
+  for (let cy = 0; cy < ncy; cy++)
+    for (let cx = 0; cx < ncx; cx++) {
+      const far = new THREE.Mesh(buildChunkGeometry(map, field, cx, cy, 4), terrain.material);
+      far.receiveShadow = true;
+      chunkRoot.add(far);
+      chunks.push({ cx, cy, far, near: null, trees: null, rivers: null });
+    }
+  const nearCache: Chunk[] = [];
+
+  // ---- water ----
+  const depthTex = makeDepthTexture(field);
+  const water = makeWater(map, depthTex, overlays.fog);
+  scene.add(water.mesh);
+
+  // ---- layers for markers ----
+  const settlementRoot = new THREE.Group();
+  const armyRoot = new THREE.Group();
+  const agentRoot = new THREE.Group();
+  const fxRoot = new THREE.Group();
+  scene.add(settlementRoot, armyRoot, agentRoot, fxRoot);
+  const labelLayer = document.createElement('div');
+  labelLayer.style.cssText =
+    'position:absolute;inset:0;pointer-events:none;overflow:hidden;font-family:Georgia,serif;';
+  host.appendChild(labelLayer);
+
+  // Far-zoom settlement dots (one instanced mesh).
+  const dotGeo = new THREE.CylinderGeometry(0.32, 0.32, 0.12, 12);
+  const dotMat = new THREE.MeshBasicMaterial({ color: 0xffffff });
+  let dots: THREE.InstancedMesh | null = null;
+
+  // ---- state ----
+  let dirty = true;
+  let markers: Marker[] = [];
+  const markerObjs = new Map<string, { obj: THREE.Object3D; x: number; z: number; y: number }>();
+  let armies: ArmyMarker[] = [];
+  const armyObjs = new Map<string, { obj: THREE.Object3D; x: number; z: number; y: number }>();
+  let agents: AgentMarker[] = [];
+  const agentObjs = new Map<string, { obj: THREE.Object3D; x: number; z: number; y: number }>();
+  let selected: string | null = null;
+  let selectedArmy: string | null = null;
+  let selectedAgent: string | null = null;
+  const selRing = new THREE.Mesh(
+    new THREE.RingGeometry(0.75, 0.95, 40),
+    new THREE.MeshBasicMaterial({
+      color: 0xffe9a8,
+      transparent: true,
+      opacity: 0.95,
+      depthTest: false,
+    }),
+  );
+  selRing.rotation.x = -Math.PI / 2;
+  selRing.renderOrder = 5;
+  selRing.visible = false;
+  fxRoot.add(selRing);
+  let pathObj: THREE.Object3D | null = null;
+  const alertObjs = new Map<
+    string,
+    { obj: THREE.Object3D; kind: 'siege' | 'flash'; start: number }
+  >();
+  let scrollPct = 100;
+  let minimap: HTMLCanvasElement | null = null;
+  let minimapBase: HTMLCanvasElement | null = null;
+
+  // ---- camera state ----
+  const cam = { tx: cols / 2, tz: rows / 2, dist: 40, yaw: 0, tilt: 0 };
+  if (opts.start) {
+    cam.tx = opts.start.col + 0.5;
+    cam.tz = opts.start.row + 0.5;
+    cam.dist = distForPpt(opts.start.ppt);
+  }
+  let width = 1;
+  let height = 1;
+  function pitch(): number {
+    // Close in: a low, cinematic angle; far out: looking down on the map.
+    const t = Math.min(
+      1,
+      Math.max(0, (Math.log(cam.dist) - Math.log(4)) / (Math.log(260) - Math.log(4))),
+    );
+    const base = 0.72 + t * 0.62;
+    return Math.min(1.5, Math.max(0.42, base + cam.tilt));
+  }
+  function distForPpt(ppt: number): number {
+    const h = host.clientHeight || 800;
+    return Math.min(MAX_DIST, Math.max(MIN_DIST, h / (2 * ppt * Math.tan((FOV * Math.PI) / 360))));
+  }
+  function ppt(): number {
+    return height / (2 * cam.dist * Math.tan((FOV * Math.PI) / 360));
+  }
+  function wrapX(x: number): number {
+    return x + Math.round((cam.tx - x) / cols) * cols;
+  }
+  function updateCamera(): void {
+    cam.tz = Math.min(rows - 2, Math.max(2, cam.tz));
+    cam.tx = ((cam.tx % cols) + cols) % cols;
+    const p = pitch();
+    const ty = groundAt(field, cam.tx, cam.tz);
+    const horiz = Math.cos(p) * cam.dist;
+    camera.position.set(
+      cam.tx + Math.sin(cam.yaw) * horiz,
+      ty + Math.sin(p) * cam.dist,
+      cam.tz + Math.cos(cam.yaw) * horiz,
+    );
+    // Depth precision follows the zoom (the sea surface must never show through low land).
+    camera.near = Math.max(0.02, cam.dist * 0.04);
+    camera.far = cam.dist * 8 + 400;
+    camera.updateProjectionMatrix();
+    camera.lookAt(cam.tx, ty, cam.tz);
+    // Keep the matrices current: picking and labels project with them before the next render.
+    camera.updateMatrixWorld();
+    // Shadows follow the view at close range.
+    const span = Math.min(60, cam.dist * 1.4);
+    sun.position.set(cam.tx + sunDir.x * 80, ty + sunDir.y * 80, cam.tz + sunDir.z * 80);
+    sun.target.position.set(cam.tx, ty, cam.tz);
+    const sc = sun.shadow.camera;
+    sc.left = -span;
+    sc.right = span;
+    sc.top = span;
+    sc.bottom = -span;
+    sc.near = 1;
+    sc.far = 220;
+    sc.updateProjectionMatrix();
+    sun.castShadow = cam.dist < 60;
+    (scene.fog as THREE.Fog).near = cam.dist * 2.2;
+    (scene.fog as THREE.Fog).far = cam.dist * 6 + 200;
+    water.uniforms.uHazeNear.value = cam.dist * 2.2;
+    water.uniforms.uHazeFar.value = cam.dist * 6 + 200;
+    water.uniforms.uCam.value.copy(camera.position);
+    water.mesh.position.x = cam.tx;
+    dirty = true;
+  }
+
+  // ---- resizing ----
+  function resize(): void {
+    width = Math.max(1, host.clientWidth);
+    height = Math.max(1, host.clientHeight);
+    renderer.setSize(width, height, false);
+    canvas.style.width = `${width}px`;
+    canvas.style.height = `${height}px`;
+    camera.aspect = width / height;
+    camera.updateProjectionMatrix();
+    dirty = true;
+  }
+  const ro = new ResizeObserver(resize);
+  ro.observe(host);
+  resize();
+
+  // ---- picking ----
+  const raycaster = new THREE.Raycaster();
+  const ndc = new THREE.Vector2();
+  function groundPoint(px: number, py: number): THREE.Vector3 | null {
+    ndc.set((px / width) * 2 - 1, -(py / height) * 2 + 1);
+    raycaster.setFromCamera(ndc, camera);
+    const o = raycaster.ray.origin;
+    const d = raycaster.ray.direction;
+    if (d.y >= 0) return null;
+    // March along the ray until it passes below the ground (or the water).
+    let t = 0;
+    let prev = o.clone();
+    const step = Math.max(0.05, cam.dist / 300);
+    for (let i = 0; i < 4000; i++) {
+      t += step;
+      const p = o.clone().addScaledVector(d, t);
+      const g = Math.max(0, heightAt(field, p.x, p.z));
+      if (p.y <= g) {
+        // Refine between prev and p.
+        let a = prev;
+        let b = p;
+        for (let k = 0; k < 8; k++) {
+          const m = a.clone().lerp(b, 0.5);
+          if (m.y <= Math.max(0, heightAt(field, m.x, m.z))) b = m;
+          else a = m;
+        }
+        return b;
+      }
+      prev = p;
+    }
+    return null;
+  }
+  function tileOfPoint(p: THREE.Vector3): { col: number; row: number } {
+    const col = ((Math.floor(p.x) % cols) + cols) % cols;
+    const row = Math.min(rows - 1, Math.max(0, Math.floor(p.z)));
+    return { col, row };
+  }
+  const tmp = new THREE.Vector3();
+  function project(x: number, y: number, z: number): { x: number; y: number; on: boolean } {
+    tmp.set(wrapX(x), y, z).project(camera);
+    return {
+      x: ((tmp.x + 1) / 2) * width,
+      y: ((1 - tmp.y) / 2) * height,
+      on: tmp.z < 1 && tmp.x > -1.2 && tmp.x < 1.2 && tmp.y > -1.2 && tmp.y < 1.2,
+    };
+  }
+  function pick(px: number, py: number, button: number): MapClick | null {
+    // The nearest thing under the pointer wins (armies and agents slightly preferred, since they
+    // stand on top of towns); a plain tile otherwise.
+    let best: { kind: 'army' | 'agent' | 'settlement'; id: string; d: number } | null = null;
+    const radius = Math.max(14, Math.min(40, ppt() * 0.6));
+    const scan = (
+      kind: 'army' | 'agent' | 'settlement',
+      objs: Map<string, { x: number; z: number; y: number; obj: THREE.Object3D }>,
+      weight: number,
+      lift: number,
+    ) => {
+      for (const [id, o] of objs) {
+        const s = project(o.x, o.y + lift * o.obj.scale.y, o.z);
+        if (!s.on) continue;
+        const d = Math.hypot(s.x - px, s.y - py) * weight;
+        if (d < radius && (!best || d < best.d)) best = { kind, id, d };
+      }
+    };
+    scan('army', armyObjs, 0.85, 0.08);
+    scan('agent', agentObjs, 0.9, 0.06);
+    scan('settlement', markerObjs, 1, 0.1);
+    const hit = best as { kind: 'army' | 'agent' | 'settlement'; id: string; d: number } | null;
+    if (hit) {
+      const src =
+        hit.kind === 'army'
+          ? armies.find((x) => x.id === hit.id)
+          : hit.kind === 'agent'
+            ? agents.find((x) => x.id === hit.id)
+            : markers.find((x) => x.id === hit.id);
+      if (src) return { kind: hit.kind, id: hit.id, col: src.col, row: src.row, button };
+    }
+    const p = groundPoint(px, py);
+    if (!p) return null;
+    const tile = tileOfPoint(p);
+    return { kind: 'tile', id: null, col: tile.col, row: tile.row, button };
+  }
+
+  // ---- input ----
+  let drag: {
+    x: number;
+    y: number;
+    moved: boolean;
+    button: number;
+    mode: 'pan' | 'orbit';
+    ground: THREE.Vector3 | null;
+  } | null = null;
+  const keys = new Set<string>();
+  canvas.addEventListener('contextmenu', (e) => e.preventDefault());
+  canvas.addEventListener('pointerdown', (e) => {
+    canvas.focus();
+    const r = canvas.getBoundingClientRect();
+    const x = e.clientX - r.left;
+    const y = e.clientY - r.top;
+    const orbit = e.button === 1 || (e.button === 0 && (e.shiftKey || e.altKey));
+    drag = {
+      x,
+      y,
+      moved: false,
+      button: e.button,
+      mode: orbit ? 'orbit' : 'pan',
+      ground: groundPoint(x, y),
+    };
+    canvas.setPointerCapture(e.pointerId);
+  });
+  canvas.addEventListener('pointermove', (e) => {
+    const r = canvas.getBoundingClientRect();
+    const x = e.clientX - r.left;
+    const y = e.clientY - r.top;
+    if (drag) {
+      const dx = x - drag.x;
+      const dy = y - drag.y;
+      if (!drag.moved && Math.hypot(dx, dy) > 4) drag.moved = true;
+      if (drag.moved && drag.mode === 'orbit') {
+        cam.yaw -= dx * 0.006;
+        cam.tilt = Math.min(0.6, Math.max(-0.4, cam.tilt + dy * 0.004));
+        drag.x = x;
+        drag.y = y;
+        updateCamera();
+      } else if (drag.moved && drag.button === 0 && drag.ground) {
+        // Keep the grabbed point of the map under the pointer.
+        const now = groundPoint(x, y);
+        if (now) {
+          cam.tx -= now.x - drag.ground.x;
+          cam.tz -= now.z - drag.ground.z;
+          updateCamera();
+        }
+      }
+    }
+    pendingHover = { x, y };
+  });
+  canvas.addEventListener('pointerup', (e) => {
+    const r = canvas.getBoundingClientRect();
+    const x = e.clientX - r.left;
+    const y = e.clientY - r.top;
+    const d = drag;
+    drag = null;
+    if (!d || d.moved) return;
+    const hit = pick(x, y, e.button);
+    if (!hit) return;
+    if (opts.onClick) opts.onClick(hit);
+    else if (e.button === 0) opts.onSelect?.(hit.kind === 'settlement' ? hit.id : null);
+  });
+  canvas.addEventListener('pointerleave', () => {
+    pendingHover = null;
+    opts.onHover?.(null);
+  });
+  canvas.addEventListener(
+    'wheel',
+    (e) => {
+      e.preventDefault();
+      const r = canvas.getBoundingClientRect();
+      const x = e.clientX - r.left;
+      const y = e.clientY - r.top;
+      const before = groundPoint(x, y);
+      const factor = Math.exp(Math.sign(e.deltaY) * Math.min(0.35, Math.abs(e.deltaY) * 0.0018));
+      cam.dist = Math.min(MAX_DIST, Math.max(MIN_DIST, cam.dist * factor));
+      updateCamera();
+      // Zoom towards the point under the pointer.
+      const after = groundPoint(x, y);
+      if (before && after) {
+        cam.tx += before.x - after.x;
+        cam.tz += before.z - after.z;
+        updateCamera();
+      }
+    },
+    { passive: false },
+  );
+  const onKeyDown = (e: KeyboardEvent) => {
+    const tgt = e.target as HTMLElement | null;
+    if (tgt && (tgt.tagName === 'INPUT' || tgt.tagName === 'SELECT' || tgt.tagName === 'TEXTAREA'))
+      return;
+    const k = e.key.toLowerCase();
+    if (
+      [
+        'w',
+        'a',
+        's',
+        'd',
+        'arrowup',
+        'arrowdown',
+        'arrowleft',
+        'arrowright',
+        '[',
+        ']',
+        'pageup',
+        'pagedown',
+      ].includes(k)
+    ) {
+      keys.add(k);
+      if (k.startsWith('arrow') || k.startsWith('page')) e.preventDefault();
+    } else if (k === '+' || k === '=') {
+      cam.dist = Math.max(MIN_DIST, cam.dist / 1.25);
+      updateCamera();
+    } else if (k === '-' || k === '_') {
+      cam.dist = Math.min(MAX_DIST, cam.dist * 1.25);
+      updateCamera();
+    }
+  };
+  const onKeyUp = (e: KeyboardEvent) => keys.delete(e.key.toLowerCase());
+  window.addEventListener('keydown', onKeyDown);
+  window.addEventListener('keyup', onKeyUp);
+  let pendingHover: { x: number; y: number } | null = null;
+  let lastHoverKey = '';
+
+  // ---- chunk detail management ----
+  function manageChunks(): void {
+    const camPos = camera.position;
+    for (const c of chunks) {
+      const centerX = wrapX(c.cx * CHUNK + CHUNK / 2);
+      const centerZ = c.cy * CHUNK + CHUNK / 2;
+      const offset = centerX - (c.cx * CHUNK + CHUNK / 2);
+      const d = Math.hypot(camPos.x - centerX, (camPos.y - 0) * 0.6, camPos.z - centerZ);
+      const wantNear = d < NEAR_LOD + CHUNK * 0.7;
+      if (wantNear && !c.near) {
+        c.near = new THREE.Mesh(buildChunkGeometry(map, field, c.cx, c.cy, 1), terrain.material);
+        c.near.receiveShadow = true;
+        chunkRoot.add(c.near);
+        nearCache.push(c);
+        if (nearCache.length > 40) {
+          const old = nearCache.shift()!;
+          if (old !== c && old.near) {
+            chunkRoot.remove(old.near);
+            old.near.geometry.dispose();
+            old.near = null;
+          }
+        }
+      }
+      if (!c.rivers && d < NEAR_LOD * 1.8) {
+        c.rivers = riverMesh(map, field, c.cx, c.cy, CHUNK);
+        if (c.rivers) chunkRoot.add(c.rivers);
+      }
+      const wantTrees = d < TREE_DIST + CHUNK * 0.7;
+      if (wantTrees && !c.trees) {
+        c.trees = forestFor(map, field, c.cx, c.cy, CHUNK);
+        chunkRoot.add(c.trees);
+      }
+      if (c.trees) c.trees.visible = wantTrees;
+      c.far.position.x = offset;
+      c.far.visible = !(wantNear && c.near);
+      if (c.near) {
+        c.near.position.x = offset;
+        c.near.visible = wantNear;
+      }
+      if (c.rivers) {
+        c.rivers.position.x = offset;
+        c.rivers.visible = d < NEAR_LOD * 1.8;
+      }
+      if (c.trees) c.trees.position.x = offset;
+    }
+  }
+
+  // ---- markers ----
+  function placeAll(): void {
+    const showModels = cam.dist < MODEL_DIST;
+    for (const [, o] of markerObjs) {
+      o.obj.position.x = wrapX(o.x);
+      o.obj.visible = showModels;
+    }
+    if (dots) {
+      dots.visible = !showModels;
+      if (!showModels) {
+        const m = new THREE.Matrix4();
+        // Dots keep about the same size on screen at any zoom.
+        const s = Math.max(0.6, cam.dist * 0.012);
+        markers.forEach((mk, i) => {
+          const o = markerObjs.get(mk.id);
+          if (!o) return;
+          m.makeScale(s * (mk.major ? 1.5 : 1), 1, s * (mk.major ? 1.5 : 1));
+          m.setPosition(wrapX(o.x), o.y + 0.08, o.z);
+          dots!.setMatrixAt(i, m);
+        });
+        dots.instanceMatrix.needsUpdate = true;
+      }
+    }
+    // Armies, fleets and agents grow when zoomed out so they stay readable.
+    const unitScale = Math.min(10, Math.max(2, cam.dist / 9));
+    for (const [, o] of armyObjs) {
+      o.obj.position.x = wrapX(o.x);
+      o.obj.scale.setScalar(unitScale);
+    }
+    for (const [, o] of agentObjs) {
+      o.obj.position.x = wrapX(o.x);
+      o.obj.scale.setScalar(unitScale);
+    }
+    for (const [, a] of alertObjs) a.obj.position.x = wrapX(a.obj.userData['x'] as number);
+    if (pathObj)
+      pathObj.position.x =
+        wrapX(pathObj.userData['x'] as number) - (pathObj.userData['x'] as number);
+    // Selection ring.
+    const selObj = selectedArmy
+      ? armyObjs.get(selectedArmy)
+      : selectedAgent
+        ? agentObjs.get(selectedAgent)
+        : selected
+          ? markerObjs.get(selected)
+          : undefined;
+    selRing.visible = !!selObj;
+    if (selObj) {
+      selRing.position.set(wrapX(selObj.x), selObj.y + 0.06, selObj.z);
+      const sc = selectedArmy || selectedAgent ? 0.6 : 1.1;
+      selRing.scale.set(sc, sc, sc);
+    }
+  }
+
+  // ---- labels ----
+  const labelPool: HTMLSpanElement[] = [];
+  function layoutLabels(): void {
+    const show = ppt() >= 9;
+    const wanted: { m: Marker; x: number; y: number; prio: number }[] = [];
+    if (show || selected)
+      for (const m of markers) {
+        const o = markerObjs.get(m.id);
+        if (!o) continue;
+        if (!show && m.id !== selected && !m.major) continue;
+        const s = project(o.x, o.y + 0.1, o.z);
+        if (!s.on || s.x < -60 || s.x > width + 60 || s.y < -20 || s.y > height + 20) continue;
+        wanted.push({
+          m,
+          x: s.x,
+          y: s.y + 8,
+          prio: (m.id === selected ? 1000 : 0) + (m.major ? 100 : 0) + (m.rank ?? 0),
+        });
+      }
+    wanted.sort((a, b) => b.prio - a.prio);
+    const boxes: { x0: number; y0: number; x1: number; y1: number }[] = [];
+    let n = 0;
+    for (const w of wanted) {
+      if (n >= 220) break;
+      const wpx = w.m.label.length * 7 + 8;
+      const box = { x0: w.x - wpx / 2, y0: w.y, x1: w.x + wpx / 2, y1: w.y + 16 };
+      if (boxes.some((b) => box.x0 < b.x1 && box.x1 > b.x0 && box.y0 < b.y1 && box.y1 > b.y0))
+        continue;
+      boxes.push(box);
+      let el = labelPool[n];
+      if (!el) {
+        el = document.createElement('span');
+        el.style.cssText =
+          'position:absolute;transform:translateX(-50%);white-space:nowrap;font-size:13px;color:#fff;text-shadow:0 0 3px #1b1b1b,0 0 2px #1b1b1b,0 1px 2px #000;';
+        labelLayer.appendChild(el);
+        labelPool.push(el);
+      }
+      if (el.textContent !== w.m.label) el.textContent = w.m.label;
+      el.style.left = `${Math.round(w.x)}px`;
+      el.style.top = `${Math.round(w.y)}px`;
+      el.style.color = w.m.id === selected ? '#ffe9a8' : '#ffffff';
+      el.style.fontWeight = w.m.major ? 'bold' : 'normal';
+      el.style.display = 'block';
+      n++;
+    }
+    for (let k = n; k < labelPool.length; k++) labelPool[k]!.style.display = 'none';
+  }
+
+  // ---- minimap ----
+  function drawMinimap(): void {
+    if (!minimap) return;
+    const ctx = minimap.getContext('2d');
+    if (!ctx) return;
+    minimapBase ??= drawMinimapBase(map);
+    ctx.drawImage(minimapBase, 0, 0, minimap.width, minimap.height);
+    // The view's footprint: where the screen corners meet the ground.
+    const corners = [
+      [0, 0],
+      [width, 0],
+      [width, height],
+      [0, height],
+    ].map(
+      ([x, y]) =>
+        groundPoint(x!, y!) ?? groundPoint(x!, height * 0.35 + (y! > 0 ? height * 0.65 : 0)),
+    );
+    const sx = minimap.width / cols;
+    const sy = minimap.height / rows;
+    ctx.strokeStyle = '#ffe9a8';
+    ctx.lineWidth = 1.5;
+    ctx.beginPath();
+    let ok = true;
+    corners.forEach((p, i) => {
+      if (!p) {
+        ok = false;
+        return;
+      }
+      const x = (((p.x % cols) + cols) % cols) * sx;
+      const y = p.z * sy;
+      if (i === 0) ctx.moveTo(x, y);
+      else ctx.lineTo(x, y);
+    });
+    if (ok) {
+      ctx.closePath();
+      ctx.stroke();
+    } else {
+      const s = Math.max(4, (cam.dist / 2) * sx);
+      ctx.strokeRect(cam.tx * sx - s, cam.tz * sy - s, s * 2, s * 2);
+    }
+  }
+
+  // ---- frame loop ----
+  let raf = 0;
+  let last = performance.now();
+  let frames = 0;
+  let worst = 0;
+  let statStart = performance.now();
+  let lastMinimap = 0;
+  const minFrameMs = opts.maxFps ? 1000 / opts.maxFps : 0;
+  function frame(now: number): void {
+    raf = requestAnimationFrame(frame);
+    const dt = Math.min(0.1, (now - last) / 1000);
+    if (minFrameMs && now - last < minFrameMs - 1) return;
+    worst = Math.max(worst, now - last);
+    last = now;
+    frames++;
+    // Keyboard panning, rotation and tilt.
+    if (keys.size) {
+      const step = ((PAN_SPEED * scrollPct) / 100) * dt * cam.dist * 0.8;
+      let fx = 0;
+      let fz = 0;
+      if (keys.has('w') || keys.has('arrowup')) fz -= 1;
+      if (keys.has('s') || keys.has('arrowdown')) fz += 1;
+      if (keys.has('a') || keys.has('arrowleft')) fx -= 1;
+      if (keys.has('d') || keys.has('arrowright')) fx += 1;
+      const c = Math.cos(cam.yaw);
+      const s = Math.sin(cam.yaw);
+      cam.tx += (fx * c + fz * s) * step;
+      cam.tz += (-fx * s + fz * c) * step;
+      if (keys.has('[')) cam.yaw += dt * 1.2;
+      if (keys.has(']')) cam.yaw -= dt * 1.2;
+      if (keys.has('pageup')) cam.tilt = Math.min(0.6, cam.tilt + dt * 0.8);
+      if (keys.has('pagedown')) cam.tilt = Math.max(-0.4, cam.tilt - dt * 0.8);
+      updateCamera();
+    }
+    if (pendingHover && opts.onHover) {
+      const p = groundPoint(pendingHover.x, pendingHover.y);
+      const t = p ? tileOfPoint(p) : null;
+      const key = t ? `${t.col},${t.row}` : '';
+      if (key !== lastHoverKey) {
+        lastHoverKey = key;
+        opts.onHover(t);
+      }
+      pendingHover = null;
+    }
+    water.uniforms.uTime.value = now / 1000;
+    const pulse = (Math.sin(now / 260) + 1) / 2;
+    for (const [, a] of alertObjs) {
+      if (a.kind === 'siege') {
+        const ring = a.obj.children[0];
+        if (ring) ring.scale.setScalar(1 + pulse * 0.6);
+      } else if (now - a.start > 4000) a.obj.visible = false;
+    }
+    if (dirty) {
+      manageChunks();
+      placeAll();
+      layoutLabels();
+      dirty = false;
+    }
+    renderer.render(scene, camera);
+    if (now - lastMinimap > 250) {
+      lastMinimap = now;
+      drawMinimap();
+    }
+  }
+  updateCamera();
+  raf = requestAnimationFrame(frame);
+
+  // ---- the MapView interface ----
+  const view: MapView & { tileAt(x: number, y: number): { col: number; row: number } | null } = {
+    /** Tests and tools: the tile under a screen point. */
+    tileAt(x, y) {
+      const p = groundPoint(x, y);
+      return p ? tileOfPoint(p) : null;
+    },
+    setMarkers(list) {
+      markers = [...list];
+      const keep = new Set(list.map((m) => m.id));
+      for (const [id, o] of markerObjs)
+        if (!keep.has(id)) {
+          settlementRoot.remove(o.obj);
+          markerObjs.delete(id);
+        }
+      for (const m of list) {
+        const x = m.col + 0.5;
+        const z = m.row + 0.5;
+        const y = groundAt(field, x, z);
+        const old = markerObjs.get(m.id);
+        const key = `${m.color}|${JSON.stringify(m.look ?? null)}|${m.major}`;
+        if (old && old.obj.userData['key'] === key) continue;
+        if (old) settlementRoot.remove(old.obj);
+        const obj = settlementModel(m, field, x, z);
+        obj.userData['key'] = key;
+        obj.position.set(x, y, z);
+        settlementRoot.add(obj);
+        markerObjs.set(m.id, { obj, x, z, y });
+      }
+      // Sieges and captures (owner request, Phase 7).
+      for (const m of list) {
+        const o = markerObjs.get(m.id)!;
+        const has = alertObjs.get(m.id);
+        if (m.besieged && (!has || has.kind !== 'siege')) {
+          if (has) fxRoot.remove(has.obj);
+          const ring = siegeRing(0xff4a2e);
+          ring.position.set(o.x, o.y + 0.08, o.z);
+          ring.userData['x'] = o.x;
+          fxRoot.add(ring);
+          alertObjs.set(m.id, { obj: ring, kind: 'siege', start: performance.now() });
+        } else if (!m.besieged && m.flash && (!has || has.kind !== 'flash')) {
+          if (has) fxRoot.remove(has.obj);
+          const ring = siegeRing(new THREE.Color(m.flash).getHex());
+          ring.position.set(o.x, o.y + 0.08, o.z);
+          ring.userData['x'] = o.x;
+          fxRoot.add(ring);
+          alertObjs.set(m.id, { obj: ring, kind: 'flash', start: performance.now() });
+        } else if (!m.besieged && !m.flash && has) {
+          fxRoot.remove(has.obj);
+          alertObjs.delete(m.id);
+        }
+      }
+      if (dots) {
+        fxRoot.remove(dots);
+        dots.dispose();
+      }
+      dots = new THREE.InstancedMesh(dotGeo, dotMat, Math.max(1, list.length));
+      list.forEach((m, i) => dots!.setColorAt(i, new THREE.Color(m.color)));
+      dots.count = list.length;
+      fxRoot.add(dots);
+      dirty = true;
+    },
+    setSelected(id) {
+      selected = id;
+      dirty = true;
+    },
+    setArmies(list) {
+      armies = [...list];
+      const keep = new Set(list.map((a) => a.id));
+      for (const [id, o] of armyObjs)
+        if (!keep.has(id)) {
+          armyRoot.remove(o.obj);
+          armyObjs.delete(id);
+        }
+      for (const a of list) {
+        const x = a.col + 0.5;
+        const z = a.row + 0.5;
+        const y = groundAt(field, x, z);
+        const key = JSON.stringify(a);
+        const old = armyObjs.get(a.id);
+        if (old && old.obj.userData['key'] === key) continue;
+        if (old) armyRoot.remove(old.obj);
+        const obj = armyModel(a);
+        obj.userData['key'] = key;
+        obj.position.set(x, y, z);
+        armyRoot.add(obj);
+        armyObjs.set(a.id, { obj, x, z, y });
+      }
+      dirty = true;
+    },
+    setSelectedArmy(id) {
+      selectedArmy = id;
+      dirty = true;
+    },
+    setPathPreview(path: PathPreview | null) {
+      if (pathObj) {
+        fxRoot.remove(pathObj);
+        pathObj = null;
+      }
+      if (path && path.tiles.length) {
+        pathObj = pathMesh(path, field, cols);
+        fxRoot.add(pathObj);
+      }
+      dirty = true;
+    },
+    setAgents(list) {
+      agents = [...list];
+      const keep = new Set(list.map((a) => a.id));
+      for (const [id, o] of agentObjs)
+        if (!keep.has(id)) {
+          agentRoot.remove(o.obj);
+          agentObjs.delete(id);
+        }
+      for (const a of list) {
+        const x = a.col + 0.5;
+        const z = a.row + 0.5;
+        const y = groundAt(field, x, z);
+        const key = JSON.stringify(a);
+        const old = agentObjs.get(a.id);
+        if (old && old.obj.userData['key'] === key) continue;
+        if (old) agentRoot.remove(old.obj);
+        const obj = agentModel(a);
+        obj.userData['key'] = key;
+        obj.position.set(x + 0.28, y, z - 0.22);
+        agentRoot.add(obj);
+        agentObjs.set(a.id, { obj, x: x + 0.28, z: z - 0.22, y });
+      }
+      dirty = true;
+    },
+    setSelectedAgent(id) {
+      selectedAgent = id;
+      dirty = true;
+    },
+    setFog(visible) {
+      if (!visible) {
+        terrain.uniforms.uFogOn.value = 0;
+        water.uniforms.uFogOn.value = 0;
+      } else {
+        const img = overlays.fog.image.data as Uint8Array;
+        for (let i = 0; i < visible.length; i++) img[i] = visible[i] ? 255 : 0;
+        overlays.fog.needsUpdate = true;
+        terrain.uniforms.uFogOn.value = 1;
+        water.uniforms.uFogOn.value = 1;
+      }
+      dirty = true;
+    },
+    screenPositionOfAgent(id) {
+      const o = agentObjs.get(id);
+      if (!o) return null;
+      const s = project(o.x, o.y + 0.06 * o.obj.scale.y, o.z);
+      return s.on ? { x: s.x, y: s.y } : null;
+    },
+    centerOn(col, row, p) {
+      cam.tx = col + 0.5;
+      cam.tz = row + 0.5;
+      if (p) cam.dist = distForPpt(p);
+      updateCamera();
+    },
+    attachMinimap(c) {
+      minimap = c;
+      if (!c) return;
+      c.addEventListener('pointerdown', (e) => {
+        const r = c.getBoundingClientRect();
+        cam.tx = ((e.clientX - r.left) / r.width) * cols;
+        cam.tz = ((e.clientY - r.top) / r.height) * rows;
+        updateCamera();
+      });
+    },
+    setSnow(levels: SnowLevels) {
+      terrain.uniforms.uSnowNorth.value = levels.north;
+      terrain.uniforms.uSnowSouth.value = levels.south;
+      dirty = true;
+    },
+    setPolitical(regionColors) {
+      if (!regionColors) {
+        terrain.uniforms.uPolitical.value = 0;
+      } else {
+        const data = overlays.palette.image.data as Uint8Array;
+        data.fill(0);
+        const c = new THREE.Color();
+        regionColors.forEach((css, i) => {
+          if (!css || i * 4 >= data.length) return;
+          c.set(css);
+          data[i * 4] = Math.round(c.r * 255);
+          data[i * 4 + 1] = Math.round(c.g * 255);
+          data[i * 4 + 2] = Math.round(c.b * 255);
+          data[i * 4 + 3] = 255;
+        });
+        overlays.palette.needsUpdate = true;
+        terrain.uniforms.uPolitical.value = 1;
+      }
+      dirty = true;
+    },
+    setScrollSpeed(pct) {
+      scrollPct = Math.max(10, Math.min(400, pct));
+    },
+    getStats() {
+      const secs = (performance.now() - statStart) / 1000;
+      return { avgFps: frames / Math.max(0.001, secs), worstFrameMs: worst, frames };
+    },
+    resetStats() {
+      frames = 0;
+      worst = 0;
+      statStart = performance.now();
+    },
+    screenPositionOf(id) {
+      const o = markerObjs.get(id);
+      if (!o) return null;
+      const s = project(o.x, o.y + 0.1, o.z);
+      return s.on ? { x: s.x, y: s.y } : null;
+    },
+    screenPositionOfArmy(id) {
+      const o = armyObjs.get(id);
+      if (!o) return null;
+      const s = project(o.x, o.y + 0.08 * o.obj.scale.y, o.z);
+      return s.on ? { x: s.x, y: s.y } : null;
+    },
+    screenPositionOfTile(col, row) {
+      const x = col + 0.5;
+      const z = row + 0.5;
+      const s = project(x, groundAt(field, x, z), z);
+      return { x: s.x, y: s.y };
+    },
+    alerts() {
+      const siege: string[] = [];
+      const flash: string[] = [];
+      for (const [id, a] of alertObjs) (a.kind === 'siege' ? siege : flash).push(id);
+      return { siege: siege.sort(), flash: flash.sort() };
+    },
+    getCamera() {
+      return { cx: cam.tx, cy: cam.tz, ppt: ppt(), screenW: width, screenH: height };
+    },
+    destroy() {
+      cancelAnimationFrame(raf);
+      ro.disconnect();
+      window.removeEventListener('keydown', onKeyDown);
+      window.removeEventListener('keyup', onKeyUp);
+      renderer.dispose();
+      canvas.remove();
+      labelLayer.remove();
+    },
+  };
+  return view;
+}
+
+/** A route as a ribbon on the ground, coloured by turn; red at the end of an attack. */
+function pathMesh(path: PathPreview, f: HeightField, cols: number): THREE.Object3D {
+  const TURN = [0xfff1a8, 0x9fe0ff, 0xc8a8ff, 0xffb37a, 0x9cf0a6];
+  const group = new THREE.Group();
+  const pts = path.tiles.map((t, i) => {
+    let x = t.col + 0.5;
+    if (i > 0) {
+      const prev = path.tiles[i - 1]!.col + 0.5;
+      while (x - prev > cols / 2) x -= cols;
+      while (prev - x > cols / 2) x += cols;
+    }
+    return new THREE.Vector3(x, 0, t.row + 0.5);
+  });
+  // Unwrap consecutive points so the ribbon never jumps across the world.
+  for (let i = 1; i < pts.length; i++) {
+    const p = pts[i]!;
+    const q = pts[i - 1]!;
+    while (p.x - q.x > cols / 2) p.x -= cols;
+    while (q.x - p.x > cols / 2) p.x += cols;
+  }
+  for (let i = 0; i < pts.length; i++) {
+    const p = pts[i]!;
+    p.y = Math.max(0, heightAt(f, p.x, p.z)) + 0.08;
+    const turn = path.turns?.[i] ?? (i < path.reachable ? 1 : 2);
+    const end = i === pts.length - 1;
+    const color = end && path.attack ? 0xff3b2f : (TURN[(turn - 1) % TURN.length] ?? 0xffffff);
+    const dot = new THREE.Mesh(
+      new THREE.SphereGeometry(end ? 0.22 : 0.12, 10, 8),
+      new THREE.MeshBasicMaterial({ color, depthTest: false, transparent: true, opacity: 0.95 }),
+    );
+    dot.position.copy(p);
+    dot.renderOrder = 6;
+    group.add(dot);
+    if (i > 0) {
+      const a = pts[i - 1]!;
+      const seg = new THREE.Vector3().subVectors(p, a);
+      const len = seg.length();
+      const bar = new THREE.Mesh(
+        new THREE.CylinderGeometry(0.05, 0.05, len, 6),
+        new THREE.MeshBasicMaterial({ color, depthTest: false, transparent: true, opacity: 0.9 }),
+      );
+      bar.position.copy(a).addScaledVector(seg, 0.5);
+      bar.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), seg.normalize());
+      bar.renderOrder = 6;
+      group.add(bar);
+    }
+  }
+  group.userData['x'] = pts[0]?.x ?? 0;
+  return group;
+}

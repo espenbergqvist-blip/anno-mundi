@@ -2,6 +2,7 @@ import { gunzipSync } from 'fflate';
 import { decodeMap, FLAG, isNorthernRow, MAP_COLS, MAP_ROWS, NO_SNOW, snowTier } from '@anno/sim';
 import type { MapInput } from '@anno/render';
 import tilesUrl from '../../../data/map/tiles.bin.gz?url';
+import reliefUrl from '../../../data/map/relief.bin.gz?url';
 import { balanceNumber, mapMeta } from './staticData.ts';
 
 export async function loadMap(): Promise<MapInput> {
@@ -34,4 +35,18 @@ export async function loadMap(): Promise<MapInput> {
     noSnow: NO_SNOW,
     equatorRow,
   };
+}
+
+let reliefPromise: Promise<Uint8Array> | null = null;
+
+/** Elevation for the 3D map (Phase 10), loaded once on first use. */
+export function loadRelief(): Promise<Uint8Array> {
+  reliefPromise ??= (async () => {
+    const res = await fetch(reliefUrl);
+    if (!res.ok) throw new Error(`HTTP ${res.status} for relief data`);
+    let bytes = new Uint8Array(await res.arrayBuffer());
+    if (bytes[0] === 0x1f && bytes[1] === 0x8b) bytes = gunzipSync(bytes);
+    return bytes;
+  })();
+  return reliefPromise;
 }
