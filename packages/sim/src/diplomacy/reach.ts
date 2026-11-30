@@ -11,7 +11,7 @@
  */
 import { canSailDeep, type World } from '../economy/world.ts';
 import type { GameState } from '../state.ts';
-import { compareIds, sortedIds, stableIds } from '../util/sortedIds.ts';
+import { compareIds, stableIds } from '../util/sortedIds.ts';
 import { verifyingCaches } from '../util/verify.ts';
 import { pairKey } from './relations.ts';
 
@@ -147,7 +147,7 @@ export function inContact(world: World, state: GameState, a: string, b: string):
 
 /** Every realm `faction` is in contact with, sorted. */
 export function contactsOf(world: World, state: GameState, faction: string): string[] {
-  return sortedIds(state.factions).filter(
+  return stableIds(state.factions).filter(
     (f) => f !== faction && inContact(world, state, faction, f),
   );
 }

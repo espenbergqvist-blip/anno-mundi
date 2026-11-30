@@ -1,8 +1,9 @@
 import type { Unit } from '../data/schemas.ts';
-import { sortedIds } from '../util/sortedIds.ts';
+import { sortedIds, stableIds } from '../util/sortedIds.ts';
 import { buildTurns } from './formulas.ts';
 import type { SettlementState } from './state.ts';
 import type { World } from './world.ts';
+import { settlementsOf } from '../indexes.ts';
 import { groupOf, inCulture } from '../culture.ts';
 
 export type BuildCheck =
@@ -53,13 +54,14 @@ export function checkBuild(
   if (chain.requiresFaction) {
     if (chain.requiresFaction !== st.owner) return fail('a landmark of another realm');
     // A landmark is built once in the realm (counting one already queued).
-    const elsewhere = sortedIds(allSettlements ?? {}).some(
-      (id) =>
-        id !== settlementId &&
-        allSettlements![id]!.owner === st.owner &&
-        ((allSettlements![id]!.buildings[chainId] ?? 0) > 0 ||
-          allSettlements![id]!.buildQueue.some((q) => q.chain === chainId)),
-    );
+    const elsewhere =
+      !!allSettlements &&
+      settlementsOf(allSettlements, st.owner).some(
+        (id) =>
+          id !== settlementId &&
+          ((allSettlements[id]!.buildings[chainId] ?? 0) > 0 ||
+            allSettlements[id]!.buildQueue.some((q) => q.chain === chainId)),
+      );
     if (elsewhere) return fail('already built elsewhere in the realm');
   }
   if (chainId === 'stables' && culture && !culture.hasHorses && !culture.hasCamels)
@@ -99,7 +101,7 @@ export function buildOptions(
   const culture = world.factions[st.owner]?.culture;
   const cult = world.cultures[culture ?? staticS?.culture ?? ''];
   return (
-    sortedIds(world.buildings)
+    stableIds(world.buildings)
       .filter((c) => port || !world.buildings[c]!.coastal)
       // Other cultures' unique buildings and other realms' landmarks are not listed (Phase 6b).
       .filter((c) => {
@@ -158,18 +160,29 @@ export function checkRecruit(
   return { ok: true, unit };
 }
 
-/** Units of a culture sorted by id. */
-export function unitsOfCulture(world: World, culture: string): Unit[] {
-  return sortedIds(world.units)
-    .map((id) => world.units[id]!)
-    .filter((u) => inCulture(world, culture, u.culture) && !u.tags.includes('bodyguard'));
+const rosters = new WeakMap<World, Map<string, readonly Unit[]>>();
+
+/** Units of a culture sorted by id (worked out once per world and culture; shared and frozen). */
+export function unitsOfCulture(world: World, culture: string): readonly Unit[] {
+  let byCulture = rosters.get(world);
+  if (!byCulture) rosters.set(world, (byCulture = new Map()));
+  let roster = byCulture.get(culture);
+  if (!roster) {
+    roster = Object.freeze(
+      stableIds(world.units)
+        .map((id) => world.units[id]!)
+        .filter((u) => inCulture(world, culture, u.culture) && !u.tags.includes('bodyguard')),
+    );
+    byCulture.set(culture, roster);
+  }
+  return roster;
 }
 
 /** The culture's guard unit for a leader who takes the field, if it has one. */
 export function bodyguardUnit(world: World, culture: string): string | null {
   // The culture's own guard first, then its group's.
   const guard = (c: string) =>
-    sortedIds(world.units).find(
+    stableIds(world.units).find(
       (id) => world.units[id]!.culture === c && world.units[id]!.tags.includes('bodyguard'),
     );
   return guard(culture) ?? guard(groupOf(world, culture)) ?? null;

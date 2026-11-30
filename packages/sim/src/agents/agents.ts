@@ -11,7 +11,7 @@ import type { World } from '../economy/world.ts';
 import { IMPASSABLE, currentSnow, isHostile, stepCost } from '../military/movement.ts';
 import { rollBp, type RngState } from '../rng.ts';
 import type { GameState } from '../state.ts';
-import { sortedIds } from '../util/sortedIds.ts';
+import { sortedIds, stableIds } from '../util/sortedIds.ts';
 import { agentsOf, settlementsOf } from '../indexes.ts';
 import { effectiveAttrs } from '../characters/traits.ts';
 import { namesOf } from '../culture.ts';
@@ -216,7 +216,7 @@ function meetsRecruit(
   const [chain, level] = world.agents.recruitFrom[kind];
   if (chain === 'worship') {
     const religion = world.factions[st.owner]?.religion;
-    const worship = sortedIds(world.buildings).find(
+    const worship = stableIds(world.buildings).find(
       (b) =>
         world.buildings[b]!.category === 'religion' &&
         world.buildings[b]!.requiresReligion === religion,
@@ -263,7 +263,7 @@ function targetOf(
       const c = state.characters[cmd.targetId];
       if (!c || c.deathYear !== null) return 'no such living character';
       const army = sortedIds(state.armies).find((a) => state.armies[a]!.general === c.id);
-      const town = sortedIds(state.settlements).find(
+      const town = stableIds(state.settlements).find(
         (s) => state.settlements[s]!.governor === c.id,
       );
       const tile = army ? state.armies[army]!.tile : town ? world.settlementTile[town] : undefined;
@@ -585,7 +585,7 @@ export function agentUpkeepYear(world: World, state: GameState, faction: string)
 /** A merchant's yearly earnings where it stands (zero away from a settlement with resources). */
 export function merchantIncomeYear(world: World, agent: AgentState): number {
   if (agent.kind !== 'merchant') return 0;
-  const sid = sortedIds(world.settlementTile).find((s) => world.settlementTile[s] === agent.tile);
+  const sid = stableIds(world.settlementTile).find((s) => world.settlementTile[s] === agent.tile);
   const res = sid ? (world.settlements[sid]?.resources ?? []) : [];
   const value = res.reduce((t, r) => t + (world.resources[r]?.baseValue ?? 0), 0);
   return Math.trunc((value * (5 + agent.skill) * world.agents.merchantIncomePct) / 1000);
@@ -608,7 +608,7 @@ export function resolveAgents(
       const earned = perTurn(merchantIncomeYear(world, a), state.meta.pacing, state.meta.turn);
       if (earned) coin[a.owner] = (coin[a.owner] ?? 0) + earned;
     } else if (a.kind === 'cleric') {
-      const sid = sortedIds(world.settlementTile).find((s) => world.settlementTile[s] === a.tile);
+      const sid = stableIds(world.settlementTile).find((s) => world.settlementTile[s] === a.tile);
       const faith = world.factions[a.owner]?.religion;
       const st = sid ? settlements[sid] : undefined;
       if (st && faith)
@@ -618,7 +618,7 @@ export function resolveAgents(
         };
     }
   }
-  for (const sid of sortedIds(settlements)) {
+  for (const sid of stableIds(settlements)) {
     const inf = settlements[sid]!.infiltrated;
     if (inf && inf.untilTurn <= state.meta.turn)
       settlements[sid] = { ...settlements[sid]!, infiltrated: null };

@@ -182,11 +182,16 @@ export function hostileZoc(world: World, state: GameState, faction: string): Set
     const a = state.armies[id]!;
     if (isHostile(state, faction, a.owner)) mark(a.tile);
   }
-  for (const id of sortedIds(state.settlements)) {
+  // (Speed pass: hostility is asked once per owner, not once per settlement.)
+  const hostile = new Map<string, boolean>();
+  for (const id of stableIds(state.settlements)) {
     const st = state.settlements[id]!;
+    if (st.garrison.length === 0) continue;
     const tile = world.settlementTile[id];
-    if (tile !== undefined && st.garrison.length > 0 && isHostile(state, faction, st.owner))
-      mark(tile);
+    if (tile === undefined) continue;
+    let h = hostile.get(st.owner);
+    if (h === undefined) hostile.set(st.owner, (h = isHostile(state, faction, st.owner)));
+    if (h) mark(tile);
   }
   return zoc;
 }
@@ -222,7 +227,7 @@ export function settlementTiles(
     (a, b) => a === b,
     'settlement coverage',
   );
-  if (!covers) return { at: settlementMapOf(world, sortedIds(state.settlements)), has: null };
+  if (!covers) return { at: settlementMapOf(world, stableIds(state.settlements)), has: null };
   return remembered(
     settlementMaps,
     world,

@@ -58,6 +58,25 @@ export function stableIds(record: Readonly<Record<string, unknown>>): readonly s
   return sorted;
 }
 
+/**
+ * The key with the largest value; among equal values the smallest key (so the answer is the same
+ * as walking the sorted keys and keeping the first maximum, without sorting). '' when empty.
+ */
+export function maxKey(record: Readonly<Record<string, number>>): string {
+  let best = '';
+  let bestValue = 0;
+  let any = false;
+  for (const key in record) {
+    const value = record[key]!;
+    if (!any || value > bestValue || (value === bestValue && key < best)) {
+      best = key;
+      bestValue = value;
+      any = true;
+    }
+  }
+  return best;
+}
+
 export function compareIds(a: string, b: string): number {
   return a < b ? -1 : a > b ? 1 : 0;
 }

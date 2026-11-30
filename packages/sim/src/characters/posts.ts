@@ -12,7 +12,7 @@ import type { BattleRecord } from '../military/combat.ts';
 import { bodyguardUnit } from '../economy/eligibility.ts';
 import type { RngState } from '../rng.ts';
 import type { ArmyState, GameState } from '../state.ts';
-import { sortedIds } from '../util/sortedIds.ts';
+import { sortedIds, stableIds } from '../util/sortedIds.ts';
 import { postsOf } from '../indexes.ts';
 import { ageOf, isAlive, isEligible, lawOf, type LifeEvent } from './life.ts';
 import type { CharacterState } from './state.ts';
@@ -166,7 +166,7 @@ export function fieldSettlement(world: World, state: GameState, c: CharacterStat
   )
     return capital;
   return (
-    sortedIds(state.settlements).find(
+    stableIds(state.settlements).find(
       (id) => state.settlements[id]!.owner === c.faction && world.settlementTile[id] !== undefined,
     ) ?? null
   );
@@ -189,7 +189,7 @@ export function raiseGuard(
   const guard = { unit, men: world.units[unit]!.men, exp: 0, guardOf: characterId };
   // A governor who takes the field leaves the post.
   const settlements = { ...state.settlements };
-  for (const sid of sortedIds(settlements))
+  for (const sid of stableIds(settlements))
     if (settlements[sid]!.governor === characterId)
       settlements[sid] = { ...settlements[sid]!, governor: null, governorBonus: null };
   if (here) {
@@ -299,7 +299,7 @@ export function applyPostCommand(world: World, state: GameState, cmd: PostComman
     case 'AssignGovernor': {
       const settlements = { ...state.settlements };
       // A governor holds one settlement at a time.
-      for (const sid of sortedIds(settlements))
+      for (const sid of stableIds(settlements))
         if (cmd.characterId && settlements[sid]!.governor === cmd.characterId)
           settlements[sid] = { ...settlements[sid]!, governor: null, governorBonus: null };
       const c = cmd.characterId ? state.characters[cmd.characterId]! : null;
@@ -343,7 +343,7 @@ export function applyPostCommand(world: World, state: GameState, cmd: PostComman
 /** Clears posts held by the dead or by another faction's people, and refreshes every governor's effect. */
 export function refreshPosts(world: World, state: GameState): GameState {
   const settlements = { ...state.settlements };
-  for (const sid of sortedIds(settlements)) {
+  for (const sid of stableIds(settlements)) {
     const st = settlements[sid]!;
     if (!st.governor) continue;
     const c = state.characters[st.governor];

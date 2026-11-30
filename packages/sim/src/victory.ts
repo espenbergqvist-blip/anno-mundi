@@ -11,7 +11,7 @@
 import { dateOfTurn } from './calendar.ts';
 import type { World } from './economy/world.ts';
 import type { GameState } from './state.ts';
-import { sortedIds } from './util/sortedIds.ts';
+import { sortedIds, stableIds } from './util/sortedIds.ts';
 
 export const CAMPAIGNS = ['short', 'long'] as const;
 export type Campaign = (typeof CAMPAIGNS)[number];
@@ -38,7 +38,7 @@ export interface Outcome {
 export type VictoryEvent = { type: 'CampaignOutcome'; outcome: Outcome };
 
 const held = (s: GameState, f: string) =>
-  sortedIds(s.settlements).filter((id) => s.settlements[id]!.owner === f);
+  stableIds(s.settlements).filter((id) => s.settlements[id]!.owner === f);
 
 /** Progress toward the campaign goal, for the screen. */
 export function goalProgress(world: World, s: GameState, faction: string) {

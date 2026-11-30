@@ -3,7 +3,7 @@ import { canSailDeep, type World } from '../economy/world.ts';
 import { inContact } from '../diplomacy/reach.ts';
 import { fleetCapacity, harbourTile } from './fleets.ts';
 import type { GameState } from '../state.ts';
-import { sortedIds } from '../util/sortedIds.ts';
+import { sortedIds, stableIds } from '../util/sortedIds.ts';
 import { startWar } from './war.ts';
 import {
   IMPASSABLE,
@@ -99,7 +99,7 @@ function areAdjacent(world: World, a: number, b: number): boolean {
 }
 
 function settlementAtTile(world: World, tile: number): string | null {
-  for (const id of sortedIds(world.settlementTile))
+  for (const id of stableIds(world.settlementTile))
     if (world.settlementTile[id] === tile) return id;
   return null;
 }

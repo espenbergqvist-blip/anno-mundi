@@ -10,7 +10,7 @@ import { effect } from '../economy/formulas.ts';
 import type { GameState, SettlementState } from '../state.ts';
 import { leadershipOf } from '../characters/posts.ts';
 import { activeSanctionedWarAgainst } from '../religion/religion.ts';
-import { sortedIds } from '../util/sortedIds.ts';
+import { stableIds } from '../util/sortedIds.ts';
 import { alliesOf } from '../diplomacy/relations.ts';
 import {
   resolveBattle,
@@ -474,7 +474,7 @@ export function battleInputs(
     const a = state.armies[cmd.armyId];
     const d = state.armies[cmd.targetArmyId];
     if (!a || !d) return null;
-    const relieved = sortedIds(state.settlements).find(
+    const relieved = stableIds(state.settlements).find(
       (sid) =>
         state.settlements[sid]!.siege?.armyId === d.id && state.settlements[sid]!.owner === a.owner,
     );
@@ -587,7 +587,7 @@ export function applyCombatCommand(
     const a = state.armies[cmd.armyId]!;
     const d = state.armies[cmd.targetArmyId]!;
     // Relief: if the target besieges one of the attacker's settlements, its garrison joins the attack.
-    const relieved = sortedIds(state.settlements).find(
+    const relieved = stableIds(state.settlements).find(
       (sid) =>
         state.settlements[sid]!.siege?.armyId === d.id && state.settlements[sid]!.owner === a.owner,
     );
@@ -645,7 +645,7 @@ export function applyCombatCommand(
     }
     // Lift a siege whose besieger was beaten.
     if (aWon) {
-      for (const sid of sortedIds(s.settlements)) {
+      for (const sid of stableIds(s.settlements)) {
         if (s.settlements[sid]!.siege?.armyId === d.id)
           s = {
             ...s,
@@ -899,7 +899,7 @@ export function applyCombatCommand(
 export function resolveSieges(world: World, siege: SiegeRules, state: GameState): Applied {
   const events: CombatEvent[] = [];
   let s = state;
-  for (const sid of sortedIds(state.settlements)) {
+  for (const sid of stableIds(state.settlements)) {
     const st = s.settlements[sid]!;
     if (!st.siege) continue;
     const tile = world.settlementTile[sid];

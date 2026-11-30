@@ -5,7 +5,7 @@
  */
 import type { EffectSchema } from '../data/schemas.ts';
 import type { z } from 'zod';
-import { sortedIds } from '../util/sortedIds.ts';
+import { maxKey } from '../util/sortedIds.ts';
 import { buildingEffects } from '../indexes.ts';
 import type { EconomyRules } from './rules.ts';
 import type { FactionState, GarrisonUnit, SettlementState } from './state.ts';
@@ -301,9 +301,8 @@ export function orderBreakdown(
 }
 
 export function majorityReligion(shares: Readonly<Record<string, number>>): string {
-  let best = '';
-  for (const id of sortedIds(shares)) if (best === '' || shares[id]! > shares[best]!) best = id;
-  return best;
+  // The first of the largest shares in id order (worked out without sorting the ids).
+  return maxKey(shares);
 }
 
 /** Riot chance in basis points for an order value (0 at or above the riot threshold). */

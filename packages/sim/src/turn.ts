@@ -61,7 +61,7 @@ import { applyFleetCommand, fleetUpkeep, isFleetCommand, launchShip } from './mi
 import type { GameEvent } from './events.ts';
 import { nextInt, rollBp, type RngState } from './rng.ts';
 import type { GameState } from './state.ts';
-import { compareIds, sortedIds } from './util/sortedIds.ts';
+import { compareIds, sortedIds, stableIds } from './util/sortedIds.ts';
 import { cultureKinship } from './culture.ts';
 
 export interface TurnResult {
@@ -344,7 +344,7 @@ export function resolveTurn(world: World, stateIn: GameState, rngIn: RngState): 
   const pacing = state.meta.pacing;
   const turn = state.meta.turn;
   const settlements: Record<string, SettlementState> = {};
-  for (const id of sortedIds(state.settlements)) {
+  for (const id of stableIds(state.settlements)) {
     const st = state.settlements[id]!;
     settlements[id] = {
       ...st,
@@ -356,7 +356,7 @@ export function resolveTurn(world: World, stateIn: GameState, rngIn: RngState): 
   }
   const factions: Record<string, FactionState> = {};
   for (const id of sortedIds(state.factions)) factions[id] = { ...state.factions[id]! };
-  const ids = sortedIds(settlements);
+  const ids = stableIds(settlements);
   const armies: Record<string, ArmyState> = {};
   for (const aid of sortedIds(state.armies))
     armies[aid] = { ...state.armies[aid]!, units: [...state.armies[aid]!.units] };
@@ -581,7 +581,7 @@ export function resolveTurn(world: World, stateIn: GameState, rngIn: RngState): 
       const regionOwner = regionIdx
         ? settlements[map.regionSettlement[regionIdx] ?? '']?.owner
         : undefined;
-      const inOwnSettlement = sortedIds(world.settlementTile).some(
+      const inOwnSettlement = stableIds(world.settlementTile).some(
         (sid) => world.settlementTile[sid] === a.tile && settlements[sid]?.owner === a.owner,
       );
       if (regionOwner === a.owner || inOwnSettlement) continue;
@@ -608,7 +608,7 @@ export function resolveTurn(world: World, stateIn: GameState, rngIn: RngState): 
   // Sieges: lift abandoned ones, build equipment, starve garrisons out of supplies (brief §5.9).
   {
     const sieged = resolveSieges(world, world.siege, { ...state, settlements, armies });
-    for (const sid of sortedIds(sieged.state.settlements))
+    for (const sid of stableIds(sieged.state.settlements))
       settlements[sid] = sieged.state.settlements[sid]!;
     events.push(...sieged.events);
   }
@@ -631,7 +631,7 @@ export function resolveTurn(world: World, stateIn: GameState, rngIn: RngState): 
       rng = rNext;
       if (!spawn) continue;
       const unit =
-        basicInfantry(world, world.settlements[id]?.culture ?? '') ?? sortedIds(world.units)[0];
+        basicInfantry(world, world.settlements[id]?.culture ?? '') ?? stableIds(world.units)[0];
       if (!unit) continue;
       const taken = new Set(sortedIds(armies).map((aid) => armies[aid]!.tile));
       const c = tile % map.cols;
@@ -647,7 +647,7 @@ export function resolveTurn(world: World, stateIn: GameState, rngIn: RngState): 
             ['deep_ocean', 'shallow_sea', 'coastal_water', 'lake', 'high_mountains'].includes(key)
           )
             continue;
-          if (sortedIds(world.settlementTile).some((sid) => world.settlementTile[sid] === t))
+          if (stableIds(world.settlementTile).some((sid) => world.settlementTile[sid] === t))
             continue;
           spot = t;
         }

@@ -10,7 +10,7 @@ import type { FactionState, GarrisonUnit, SettlementState } from './economy/stat
 import type { World } from './economy/world.ts';
 import { seedRng } from './rng.ts';
 import { SAVE_VERSION, type Difficulty, type GameState, type PlayerSlot } from './state.ts';
-import { sortedIds } from './util/sortedIds.ts';
+import { sortedIds, stableIds } from './util/sortedIds.ts';
 import { inContact } from './diplomacy/reach.ts';
 import { launchShip } from './military/fleets.ts';
 import { refreshTechBonus, startingTechs } from './tech/tech.ts';
@@ -36,7 +36,7 @@ export interface NewGameConfig {
 /** The culture's cheapest infantry unit recruitable from barracks level 1, used for starting garrisons. */
 export function basicInfantry(world: World, culture: string): string | null {
   let best: string | null = null;
-  for (const id of sortedIds(world.units)) {
+  for (const id of stableIds(world.units)) {
     const u = world.units[id]!;
     if (
       !inCulture(world, culture, u.culture) ||
@@ -241,7 +241,7 @@ function placeRoyals(world: World, stateIn: GameState, year: number): GameState 
     if (!state.factions[f] || world.factions[f]?.tier === 'religious_authority') continue;
     const coa = world.cultures[world.factions[f]?.culture ?? '']?.comingOfAge ?? 16;
     const { ruler, heir } = state.courts[f]!;
-    const owned = sortedIds(state.settlements).filter(
+    const owned = stableIds(state.settlements).filter(
       (id) => state.settlements[id]!.owner === f && world.settlementTile[id] !== undefined,
     );
     const capital = world.factions[f]?.capital;

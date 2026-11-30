@@ -17,7 +17,7 @@ import { launchShip } from '../military/fleets.ts';
 import { rollBp, type RngState } from '../rng.ts';
 import type { GameState } from '../state.ts';
 import { startingTechs } from '../tech/tech.ts';
-import { sortedIds } from '../util/sortedIds.ts';
+import { sortedIds, stableIds } from '../util/sortedIds.ts';
 import { inCulture } from '../culture.ts';
 
 export interface WorldEventDef {
@@ -58,7 +58,7 @@ const withFlag = (s: GameState, f: string): GameState =>
   hasFlag(s, f) ? s : { ...s, history: { ...history(s), flags: [...history(s).flags, f].sort() } };
 const yearOf = (s: GameState) => dateOfTurn(s.meta.turn, s.meta.pacing, s.meta.startYear).year;
 const held = (s: GameState, f: string) =>
-  sortedIds(s.settlements).filter((id) => s.settlements[id]!.owner === f);
+  stableIds(s.settlements).filter((id) => s.settlements[id]!.owner === f);
 const str = (p: Record<string, unknown>, k: string) => p[k] as string;
 const list = (p: Record<string, unknown>, k: string) => (p[k] as string[] | undefined) ?? [];
 const num = (p: Record<string, unknown>, k: string, d = 0) => (p[k] as number | undefined) ?? d;
@@ -292,7 +292,7 @@ export function fireWorldEvent(
       // Severe epidemics in the Americas: populations fall sharply.
       const settlements = { ...s.settlements };
       const loss = num(p, 'americasLossPct', 35);
-      for (const sid of sortedIds(settlements)) {
+      for (const sid of stableIds(settlements)) {
         const st = settlements[sid]!;
         if (!world.settlements[sid] || world.settlements[sid]!.lon > -30) continue;
         if (st.dormant) continue;
@@ -443,7 +443,7 @@ export function resolveWorldEvents(
   let s = sIn;
   let rng = rngIn;
   const events: WorldEventLog[] = [];
-  for (const id of sortedIds(world.worldEvents)) {
+  for (const id of stableIds(world.worldEvents)) {
     const def = world.worldEvents[id]!;
     if (!worldEventEligible(world, s, def)) continue;
     const perTurn =
@@ -467,7 +467,7 @@ export function resolveWorldEvents(
         flags: history(s).flags.filter((f) => !f.startsWith('treasureFleets:')),
       },
     };
-  const plagueDef = sortedIds(world.worldEvents)
+  const plagueDef = stableIds(world.worldEvents)
     .map((id) => world.worldEvents[id]!)
     .find((d) => d.kind === 'blackDeath');
   const pl = plagueTurn(world, s, plagueDef, rng);

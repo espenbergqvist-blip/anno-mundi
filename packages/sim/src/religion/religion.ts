@@ -11,7 +11,7 @@ import type { World } from '../economy/world.ts';
 import { majorityReligion } from '../economy/formulas.ts';
 import { rollBp, type RngState } from '../rng.ts';
 import type { GameState } from '../state.ts';
-import { sortedIds } from '../util/sortedIds.ts';
+import { sortedIds, stableIds } from '../util/sortedIds.ts';
 import { startWar } from '../military/war.ts';
 import type { SanctionedWar } from './state.ts';
 
@@ -152,7 +152,7 @@ export function faithPressure(
 /** One year of conversion in every settlement; shares stay whole and sum to 10000. */
 export function yearlyConversion(world: World, s: GameState): GameState {
   const settlements = { ...s.settlements };
-  for (const id of sortedIds(s.settlements)) {
+  for (const id of stableIds(s.settlements)) {
     const pressure = faithPressure(world, s, id);
     const byFaith: Record<string, number> = {};
     for (const p of pressure) byFaith[p.faith] = (byFaith[p.faith] ?? 0) + p.bp;
@@ -185,7 +185,7 @@ export function yearlyStanding(world: World, s: GameState): GameState {
     const ruler = s.courts[f]?.ruler ? s.characters[s.courts[f]!.ruler!] : undefined;
     const piety = ruler ? effectiveAttrs(world, ruler).piety : 5;
     let worship = 0;
-    for (const id of sortedIds(s.settlements)) {
+    for (const id of stableIds(s.settlements)) {
       const st = s.settlements[id]!;
       if (st.owner !== f) continue;
       for (const chain of sortedIds(st.buildings))
@@ -483,7 +483,7 @@ export function resolveSanctionedWars(
 
 /** The most populous lawful target next to the faith's lands, or a bad-standing realm's capital. */
 export function chooseTarget(world: World, s: GameState, religion: string): string | null {
-  const faithful = sortedIds(s.settlements).filter((id) => {
+  const faithful = stableIds(s.settlements).filter((id) => {
     const o = s.settlements[id]!.owner;
     return o !== 'independent' && world.factions[o]?.religion === religion;
   });

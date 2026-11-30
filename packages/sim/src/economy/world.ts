@@ -70,7 +70,7 @@ export interface ResourceInfo {
   id: string;
   baseValue: number;
 }
-import { compareIds, sortedIds } from '../util/sortedIds.ts';
+import { compareIds, sortedIds, stableIds } from '../util/sortedIds.ts';
 import type { EconomyRules } from './rules.ts';
 
 /** A trade link from one settlement to another, with its route kind and sea length. */
@@ -260,7 +260,7 @@ function byId<T extends { id: string }>(list: readonly T[]): Record<string, T> {
 export function buildWorld(input: WorldInput): World {
   const active = new Set(input.activeSettlements);
   const settlements = byId(input.settlements.filter((s) => active.has(s.id)));
-  const settlementIds = sortedIds(settlements);
+  const settlementIds = stableIds(settlements);
   const adj: Record<string, string[]> = {};
   for (const id of settlementIds) adj[id] = [];
   for (const [a, b] of input.adjacency) {

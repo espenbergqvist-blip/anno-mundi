@@ -6,7 +6,7 @@
 import type { CharacterEffects } from '../data/schemas.ts';
 import type { World } from '../economy/world.ts';
 import { rollBp, type RngState } from '../rng.ts';
-import { sortedIds } from '../util/sortedIds.ts';
+import { sortedIds, stableIds } from '../util/sortedIds.ts';
 import { evalCondition } from './conditions.ts';
 import type { Attributes, CharacterState } from './state.ts';
 import { inCulture } from '../culture.ts';
@@ -124,7 +124,7 @@ export function runTriggers(
   let ch = c;
   const events: TraitEvent[] = [];
   const own = (): Record<string, number> => ({ ...vars, ...effectiveAttrs(world, ch) });
-  for (const id of sortedIds(world.traits)) {
+  for (const id of stableIds(world.traits)) {
     const allowed = traitAllowed(world, world.traits[id]!, ch);
     for (const trig of world.traits[id]!.compiled) {
       if (trig.when !== when) continue;
@@ -146,7 +146,7 @@ export function runTriggers(
     }
   }
   // At most one new retinue member per check.
-  offers: for (const id of sortedIds(world.retinue)) {
+  offers: for (const id of stableIds(world.retinue)) {
     if (ch.retinue.length >= MAX_RETINUE || ch.retinue.includes(id)) continue;
     for (const offer of world.retinue[id]!.compiled) {
       if (offer.when !== when || !evalCondition(offer.cond, own())) continue;

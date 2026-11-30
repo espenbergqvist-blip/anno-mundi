@@ -226,12 +226,17 @@ export function planMilitary(
 
   // Hostile targets: settlements of enemies at war, plus Independent settlements for expansionist or opportunist factions after the grace years.
   const aggressive = fdata.personality === 'expansionist' || fdata.personality === 'opportunist';
+  // (Speed pass: hostility is asked once per owner, not once per settlement.)
+  const hostileOwner = new Map<string, boolean>();
   const targets = stableIds(s.settlements).filter((id) => {
     const o = s.settlements[id]!.owner;
     if (o === faction || s.settlements[id]!.dormant) return false;
     if (o === 'independent') return aggressive && years >= settings.warGraceYears;
-    return isHostile(s, faction, o);
+    let h = hostileOwner.get(o);
+    if (h === undefined) hostileOwner.set(o, (h = isHostile(s, faction, o)));
+    return h;
   });
+  const placedTargets = targets.filter((t) => world.settlementTile[t] !== undefined);
 
   // 3. Field armies: form one from the strongest garrison when there are targets and too few armies.
   const armies = () => armiesOf(s.armies, faction);
@@ -259,12 +264,13 @@ export function planMilitary(
     if (!army || army.movement <= 0) continue;
     const mySide = side(world, faction, army.units);
     // Adjacent enemy armies: attack if favourable.
+    // (The distance is tested first: it is the cheapest test and nearly always fails.)
     const adjacentFoe = stableIds(s.armies).find((oid) => {
       const o = s.armies[oid]!;
       return (
+        cheb(world, o.tile, army.tile) === 1 &&
         o.owner !== faction &&
-        isHostile(s, faction, o.owner) &&
-        cheb(world, o.tile, army.tile) === 1
+        isHostile(s, faction, o.owner)
       );
     });
     if (adjacentFoe) {
@@ -293,11 +299,18 @@ export function planMilitary(
     }
     if (targets.length === 0) continue;
     // Nearest target by straight distance (cheap), then a real path.
-    const ranked = targets
-      .filter((t) => world.settlementTile[t] !== undefined)
-      .map((t) => ({ t, d: cheb(world, army.tile, world.settlementTile[t]!) }))
-      .sort((a, b) => a.d - b.d || (a.t < b.t ? -1 : 1))
-      .slice(0, 3);
+    // The three nearest, nearest first (ties by id): picked in one pass, the same three a full
+    // sort would put first.
+    const ranked: { t: string; d: number }[] = [];
+    for (const t of placedTargets) {
+      const d = cheb(world, army.tile, world.settlementTile[t]!);
+      let i = ranked.length;
+      while (i > 0 && (d < ranked[i - 1]!.d || (d === ranked[i - 1]!.d && t < ranked[i - 1]!.t)))
+        i--;
+      if (i >= 3) continue;
+      ranked.splice(i, 0, { t, d });
+      if (ranked.length > 3) ranked.pop();
+    }
     for (const { t, d } of ranked) {
       if (!budgets.targets.spend()) break;
       const tile = world.settlementTile[t]!;

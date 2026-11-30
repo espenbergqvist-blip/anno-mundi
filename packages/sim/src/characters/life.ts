@@ -7,7 +7,7 @@ import type { CharacterRecord } from '../data/schemas.ts';
 import type { World } from '../economy/world.ts';
 import type { ArmyState, FactionState, PlayerSlot, SettlementState } from '../state.ts';
 import { nextInt, rollBp, type RngState } from '../rng.ts';
-import { sortedIds } from '../util/sortedIds.ts';
+import { sortedIds, stableIds } from '../util/sortedIds.ts';
 import type { Attributes, CharacterState, Court } from './state.ts';
 import { effectiveLifespan, runTriggers, type TraitEvent } from './traits.ts';
 import { namesOf } from '../culture.ts';
@@ -78,7 +78,7 @@ function pickName(
   rng: RngState,
 ): [string, RngState] {
   const culture = world.factions[faction]?.culture ?? '';
-  const names = namesOf(world, culture) ?? world.names[sortedIds(world.names)[0] ?? ''];
+  const names = namesOf(world, culture) ?? world.names[stableIds(world.names)[0] ?? ''];
   const list = (female ? names?.female : names?.male) ?? ['Unnamed'];
   const [i, s] = nextInt(rng, list.length);
   return [list[i]!, s];
@@ -620,7 +620,7 @@ export function chooseSuccessor(
 }
 
 function destroyFaction(world: World, life: LifeState, faction: string): void {
-  for (const id of sortedIds(life.settlements)) {
+  for (const id of stableIds(life.settlements)) {
     const st = life.settlements[id]!;
     if (st.owner !== faction) continue;
     st.owner = 'independent';
@@ -633,7 +633,7 @@ function destroyFaction(world: World, life: LifeState, faction: string): void {
   for (const aid of sortedIds(life.armies))
     if (life.armies[aid]!.owner === faction)
       life.armies[aid] = { ...life.armies[aid]!, owner: 'independent' };
-  for (const sid of sortedIds(life.settlements)) {
+  for (const sid of stableIds(life.settlements)) {
     const st = life.settlements[sid]!;
     if (st.siege && st.siege.by === faction) st.siege = { ...st.siege, by: 'independent' };
   }
@@ -774,7 +774,7 @@ export function yearlyLife(
   // (Speed pass: counted once here, not for every character. Neither the settlements nor the
   // wars change while the triggers run.)
   const heldBy = new Map<string, number>();
-  for (const sid of sortedIds(life.settlements)) {
+  for (const sid of stableIds(life.settlements)) {
     const o = life.settlements[sid]!.owner;
     heldBy.set(o, (heldBy.get(o) ?? 0) + 1);
   }
