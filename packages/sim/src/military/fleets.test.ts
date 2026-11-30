@@ -25,6 +25,54 @@ const withFleets = (s: GameState, fleets: GameState['fleets'], wars: string[] = 
 describe('fleets (Phase 6b)', () => {
   const world = seaWorld();
 
+  it("sailing onto one of the realm's own fleets joins them (owner request)", () => {
+    const army = {
+      id: 'a1',
+      owner: 'alpha',
+      tile: T(100, 200),
+      units: [],
+      captain: { command: 1 },
+      general: null,
+      landed: false,
+      movement: 0,
+    };
+    const fleet = (
+      id: string,
+      col: number,
+      ships: number,
+      carrying: typeof army | null = null,
+    ) => ({
+      id,
+      owner: 'alpha',
+      tile: T(col, 203),
+      ships: Array.from({ length: ships }, () => ship()),
+      movement: 500,
+      carrying,
+    });
+    const s = withFleets(testGame(world), {
+      f1: fleet('f1', 100, 2),
+      f2: fleet('f2', 103, 1, army),
+    });
+    const route = findSeaPath(world, s, 'alpha', T(100, 203), T(103, 203))!;
+    const r = applyCommands(world, s, [
+      { type: 'MoveFleet', factionId: 'alpha', fleetId: 'f1', path: route.tiles },
+    ]);
+    expect(Object.keys(r.state.fleets)).toEqual(['f2']);
+    expect(r.state.fleets['f2']!.ships).toHaveLength(3);
+    expect(r.state.fleets['f2']!.carrying?.id).toBe('a1');
+    expect(r.events.map((e) => e.type)).toContain('FleetsMerged');
+    // Two fleets that both carry an army do not join: the mover stops alongside.
+    const both = withFleets(testGame(world), {
+      f1: fleet('f1', 100, 2, { ...army, id: 'a2' }),
+      f2: fleet('f2', 103, 1, army),
+    });
+    const r2 = applyCommands(world, both, [
+      { type: 'MoveFleet', factionId: 'alpha', fleetId: 'f1', path: route.tiles },
+    ]);
+    expect(Object.keys(r2.state.fleets).sort()).toEqual(['f1', 'f2']);
+    expect(r2.state.fleets['f1']!.tile).toBe(T(102, 203));
+  });
+
   it('ships built in a harbour form a fleet there, and later ships join it', () => {
     const s = testGame(world);
     const h = harbourTile(world, 'aa');

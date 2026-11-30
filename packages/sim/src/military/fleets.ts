@@ -296,7 +296,34 @@ export function applyFleetCommand(
       let taken = 0;
       for (const t of cmd.path) {
         const o = others.get(t);
-        if (o !== undefined && o !== f.id) break;
+        if (o !== undefined && o !== f.id) {
+          // Owner request: sailing onto one of the realm's own fleets at the end of the route
+          // joins it: all ships, the army aboard (only one fleet may carry one), the lower
+          // movement left.
+          const other = state.fleets[o]!;
+          const last = taken === cmd.path.length - 1;
+          const cost = seaStep(world, tile, t);
+          if (
+            other.owner === f.owner &&
+            last &&
+            !(other.carrying && f.carrying) &&
+            cost <= movement
+          ) {
+            const joined: FleetState = {
+              ...other,
+              ships: [...other.ships, ...f.ships],
+              carrying: other.carrying ?? f.carrying,
+              movement: Math.min(other.movement, movement - cost),
+            };
+            fleets[o] = joined;
+            delete fleets[f.id];
+            return {
+              state: { ...state, fleets },
+              events: [{ type: 'FleetsMerged', fleetId: o, mergedId: f.id, owner: f.owner }],
+            };
+          }
+          break;
+        }
         const cost = seaStep(world, tile, t);
         if (cost > movement) break;
         movement -= cost;
@@ -464,10 +491,11 @@ export function fleetUpkeep(
     fleets[id] = { ...f, movement: full };
   }
   let s: GameState = { ...state, fleets };
-  // Standing voyages continue.
+  // Standing voyages continue (a voyage that ends on one of the realm's fleets joins it).
+  const events: GameEvent[] = [];
   for (const id of sortedIds(s.fleets)) {
-    const f = s.fleets[id]!;
-    if (!f.plan?.length) continue;
+    const f = s.fleets[id];
+    if (!f?.plan?.length) continue; // gone: it joined another fleet this turn
     const r = applyFleetCommand(world, s, {
       type: 'MoveFleet',
       factionId: f.owner,
@@ -475,8 +503,8 @@ export function fleetUpkeep(
       path: f.plan,
     });
     s = r.state;
+    events.push(...r.events);
   }
-  const events: GameEvent[] = [];
   const settlements = { ...s.settlements };
   for (const sid of sortedIds(settlements)) {
     const st = settlements[sid]!;

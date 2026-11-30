@@ -96,14 +96,25 @@ export function fleetOrder(
   row: number,
   cols: number,
 ):
-  | { kind: 'move'; command: Command; tiles: { col: number; row: number }[]; reachable: number }
+  | {
+      kind: 'move';
+      command: Command;
+      tiles: { col: number; row: number }[];
+      reachable: number;
+      /** Sails onto one of the realm's own fleets and joins it. */
+      merge?: boolean;
+    }
   | { kind: 'attack' | 'land'; command: Command }
   | { kind: 'none'; reason: string } {
   const f = s.fleets[fleetId];
   if (!f) return { kind: 'none', reason: 'no fleet' };
   const tile = row * cols + col;
   const enemy = sortedIds(s.fleets).find((id) => s.fleets[id]!.tile === tile && id !== fleetId);
-  if (enemy) {
+  // Owner request: right-click one of your own fleets to sail there and join it.
+  const ownTarget = enemy && s.fleets[enemy]!.owner === f.owner ? s.fleets[enemy]! : null;
+  if (ownTarget && ownTarget.carrying && f.carrying)
+    return { kind: 'none', reason: 'bothCarrying' };
+  if (enemy && !ownTarget) {
     const e = s.fleets[enemy]!;
     if (!isHostile(s, f.owner, e.owner)) return { kind: 'none', reason: 'notAtWar' };
     if (chebyshev(world, f.tile, tile) <= 1)
@@ -134,6 +145,7 @@ export function fleetOrder(
     command: { type: 'MoveFleet', factionId: f.owner, fleetId, path: route.tiles },
     tiles: route.tiles.map((t) => ({ col: t % cols, row: Math.floor(t / cols) })),
     reachable,
+    ...(ownTarget ? { merge: true } : {}),
   };
 }
 
