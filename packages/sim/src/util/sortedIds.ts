@@ -22,7 +22,7 @@ export function sortedIds(record: Readonly<Record<string, unknown>>): string[] {
       }
     if (same) return hit.sorted.slice();
   }
-  const sorted = keys.slice().sort(compareIds);
+  const sorted = inOrder(keys.slice());
   if (keys.length > 8) cache.set(record, { keys, sorted });
   return sorted.slice();
 }
@@ -51,7 +51,7 @@ export function stableIds(record: Readonly<Record<string, unknown>>): readonly s
       throw new Error('stableIds: a record was changed in place after it was first read');
     return hit;
   }
-  const sorted = Object.freeze(Object.keys(record).sort(compareIds));
+  const sorted = Object.freeze(inOrder(Object.keys(record)));
   stable.set(record, sorted);
   // Tests: from now on adding or deleting a key of this record throws where it happens.
   if (verifyingCaches()) Object.seal(record);
@@ -75,6 +75,15 @@ export function maxKey(record: Readonly<Record<string, number>>): string {
     }
   }
   return best;
+}
+
+/**
+ * Sorts keys in place, skipping the sort when they already are in order: a record copied from one
+ * that was built in id order (most state records are) keeps that order.
+ */
+function inOrder(keys: string[]): string[] {
+  for (let i = 1; i < keys.length; i++) if (keys[i - 1]! > keys[i]!) return keys.sort(compareIds);
+  return keys;
 }
 
 export function compareIds(a: string, b: string): number {

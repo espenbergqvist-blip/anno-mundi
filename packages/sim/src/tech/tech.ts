@@ -98,6 +98,11 @@ export interface TechContext {
   enemies: Set<string>;
   reach: Set<string>;
   learningLevels: number;
+  /**
+   * Speed pass: every realm holding each technology (in id order), worked out once for the state
+   * by the yearly spread, which asks about every realm and technology in turn.
+   */
+  holders?: ReadonlyMap<string, readonly string[]>;
 }
 
 export function techContext(world: World, state: GameState, faction: string): TechContext {
@@ -136,7 +141,10 @@ export function diffusionChance(
   ctxIn?: TechContext,
 ): { bp: number; partners: number; border: boolean; war: boolean; learning: number } {
   const r = world.tech;
-  const holders = stableIds(state.factions).filter((f) => f !== faction && hasTech(state, f, tech));
+  const known = ctxIn?.holders?.get(tech);
+  const holders = known
+    ? known.filter((f) => f !== faction)
+    : stableIds(state.factions).filter((f) => f !== faction && hasTech(state, f, tech));
   const none = { bp: 0, partners: 0, border: false, war: false, learning: 0 };
   if (!holders.length) return none;
   const ctx = ctxIn ?? techContext(world, state, faction);
@@ -185,8 +193,12 @@ export function yearlyTech(
   }
   // Diffusion, judged on the state at the start of the year (deterministic order).
   const before: GameState = { ...stateIn, factions: { ...factions } };
+  const holders = new Map<string, string[]>();
+  for (const t of stableIds(world.technologies)) holders.set(t, []);
+  for (const f of stableIds(before.factions))
+    for (const t of techsOf(before, f)) holders.get(t)?.push(f);
   for (const f of sortedIds(factions)) {
-    const ctx = techContext(world, before, f);
+    const ctx: TechContext = { ...techContext(world, before, f), holders };
     for (const t of stableIds(world.technologies)) {
       if ((factions[f]!.techs ?? []).includes(t)) continue;
       const { bp } = diffusionChance(world, before, f, t, ctx);

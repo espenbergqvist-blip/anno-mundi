@@ -123,7 +123,17 @@ export function runTriggers(
   let rng = rngIn;
   let ch = c;
   const events: TraitEvent[] = [];
-  const own = (): Record<string, number> => ({ ...vars, ...effectiveAttrs(world, ch) });
+  // (Speed pass: the character's own variables are worked out again only when the character has
+  // changed, not for every trigger looked at.)
+  let ownOf: CharacterState | null = null;
+  let ownVars: Record<string, number> = {};
+  const own = (): Record<string, number> => {
+    if (ownOf !== ch) {
+      ownVars = { ...vars, ...effectiveAttrs(world, ch) };
+      ownOf = ch;
+    }
+    return ownVars;
+  };
   for (const id of stableIds(world.traits)) {
     const allowed = traitAllowed(world, world.traits[id]!, ch);
     for (const trig of world.traits[id]!.compiled) {
