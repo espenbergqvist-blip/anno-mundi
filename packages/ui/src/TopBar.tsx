@@ -24,6 +24,9 @@ export interface TopBarProps {
   onSettings?: (() => void) | undefined;
   /** Owner request: settlements with nothing being built, and the list of them. */
   idleCount?: number | undefined;
+  /** Phase 10b: trade routes on the 3D map. */
+  trade?: boolean | undefined;
+  onTrade?: (() => void) | undefined;
   onIdle?: (() => void) | undefined;
   /** Campaign goal and progress (Phase 7). */
   goal?: GoalView | null | undefined;
@@ -69,6 +72,8 @@ export function TopBar({
   onSettings,
   idleCount,
   onIdle,
+  trade,
+  onTrade,
   goal,
 }: TopBarProps) {
   const net = faction ? faction.incomePerTurn - faction.expensesPerTurn : 0;
@@ -145,6 +150,18 @@ export function TopBar({
       >
         {t('top.political')}
       </button>
+      {faction && onTrade && (
+        <button
+          type="button"
+          className={trade ? styles.primary : styles.button}
+          onClick={onTrade}
+          aria-pressed={!!trade}
+          title={t('top.tradeHint')}
+          data-testid="trade-button"
+        >
+          {t('top.trade')}
+        </button>
+      )}
       {faction && onIdle && (
         <button
           type="button"

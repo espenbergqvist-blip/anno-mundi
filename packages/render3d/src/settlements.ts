@@ -7,7 +7,7 @@
  */
 import * as THREE from 'three';
 import type { Marker, SettlementLook } from '@anno/render';
-import { groundAt, type HeightField } from './heights.ts';
+import { groundAt, heightAt, type HeightField } from './heights.ts';
 import {
   box,
   cone,
@@ -1632,6 +1632,651 @@ function landmark(id: string, pal: Pal): Parts | null {
 
 // ---------------------------------------------------------------------------------------------
 
+// ---------------------------------------------------------------------------------------------
+// Phase 10b: what the town has built, and each culture's own details around it
+
+type FieldKind =
+  'strips' | 'paddy' | 'terrace' | 'oasis' | 'millet' | 'chinampa' | 'milpa' | 'taro' | 'herd';
+const FIELD: Record<string, FieldKind> = {
+  chinese: 'paddy',
+  japanese: 'paddy',
+  korean: 'paddy',
+  vietic: 'paddy',
+  mainland_sea: 'paddy',
+  malay_javanese: 'paddy',
+  dravidian: 'paddy',
+  andes: 'terrace',
+  tibetan: 'terrace',
+  arab: 'oasis',
+  berber: 'oasis',
+  persian: 'oasis',
+  turko_persian: 'oasis',
+  nubian: 'oasis',
+  mande: 'millet',
+  central_sudanic: 'millet',
+  songhai: 'millet',
+  yoruba: 'millet',
+  ethiopian: 'millet',
+  swahili: 'millet',
+  southern_bantu: 'millet',
+  central_mexican: 'chinampa',
+  maya: 'milpa',
+  north_american: 'milpa',
+  caribbean_amazonian: 'milpa',
+  polynesian: 'taro',
+  turkic_steppe: 'herd',
+  mongolic: 'herd',
+};
+const WHEAT: RGB = [200, 172, 92];
+const GREEN_FIELD: RGB = [110, 142, 62];
+const PLOUGH: RGB = [124, 96, 62];
+const PADDY: RGB = [96, 160, 130];
+const PADDY2: RGB = [120, 176, 104];
+const WATER: RGB = [70, 120, 150];
+const MILLET: RGB = [194, 162, 84];
+const PALM_GREEN: RGB = [70, 120, 56];
+const AWNINGS: RGB[] = [
+  [200, 60, 50],
+  [230, 180, 60],
+  [60, 110, 170],
+  [80, 150, 80],
+  [170, 80, 150],
+];
+
+const palm = (x: number, y: number, z: number, h = 0.06): Parts => [
+  part(cyl(0.003, 0.005, h, 5), LOG, [x, y, z]),
+  part(cone(0.026, 0.012, 6), PALM_GREEN, [x, y + h, z]),
+];
+const animal = (c: RGB, x: number, y: number, z: number, rot: number, k = 1): Parts => [
+  part(box(0.016 * k, 0.008 * k, 0.007 * k), c, [x, y + 0.006 * k, z], rot),
+  part(
+    box(0.006 * k, 0.006 * k, 0.005 * k),
+    c,
+    [x + Math.cos(rot) * 0.01 * k, y + 0.01 * k, z - Math.sin(rot) * 0.01 * k],
+    rot,
+  ),
+];
+
+function field(
+  kind: FieldKind,
+  x: number,
+  y: number,
+  z: number,
+  rot: number,
+  sz: number,
+  r: () => number,
+): Parts {
+  const out: Parts = [];
+  const flat = (w: number, d: number, c: RGB, ox = 0, oz = 0, h = 0.003) => {
+    const cx = x + ox * Math.cos(rot) + oz * Math.sin(rot);
+    const cz = z - ox * Math.sin(rot) + oz * Math.cos(rot);
+    out.push(part(box(w, h, d), c, [cx, y, cz], rot));
+  };
+  switch (kind) {
+    case 'strips':
+      for (let i = 0; i < 3; i++)
+        flat(
+          sz,
+          sz / 3.3,
+          [WHEAT, GREEN_FIELD, PLOUGH][Math.floor(r() * 3)]!,
+          0,
+          ((i - 1) * sz) / 3,
+        );
+      break;
+    case 'paddy':
+      for (let i = 0; i < 2; i++)
+        for (let j = 0; j < 2; j++)
+          flat(
+            sz / 2.2,
+            sz / 2.2,
+            (i + j) % 2 ? PADDY : PADDY2,
+            ((i - 0.5) * sz) / 2,
+            ((j - 0.5) * sz) / 2,
+          );
+      break;
+    case 'terrace':
+      for (let i = 0; i < 3; i++)
+        flat(
+          sz * (1 - i * 0.25),
+          sz * 0.3,
+          i % 2 ? GREEN_FIELD : [130, 150, 70],
+          0,
+          (i - 1) * sz * 0.22,
+          0.006 + i * 0.006,
+        );
+      break;
+    case 'oasis':
+      flat(sz, sz * 0.7, GREEN_FIELD);
+      out.push(...palm(x - sz * 0.3, y, z), ...palm(x + sz * 0.3, y, z + sz * 0.2));
+      break;
+    case 'millet':
+      out.push(part(cyl(sz * 0.45, sz * 0.45, 0.003, 10), MILLET, [x, y, z]));
+      if (r() < 0.5)
+        out.push(
+          part(cyl(0.008, 0.009, 0.012, 7), MUD, [x + sz * 0.5, y, z]),
+          part(cone(0.012, 0.01, 7), THATCH, [x + sz * 0.5, y + 0.012, z]),
+        );
+      break;
+    case 'chinampa':
+      for (let i = 0; i < 4; i++)
+        flat(sz, sz / 7, i % 2 ? WATER : GREEN_FIELD, 0, ((i - 1.5) * sz) / 5);
+      break;
+    case 'milpa':
+      flat(sz, sz * 0.8, [150, 130, 80]);
+      for (let i = 0; i < 6; i++)
+        out.push(
+          part(
+            cone(0.006, 0.014, 4),
+            [80, 140, 50],
+            [x + (r() - 0.5) * sz * 0.8, y + 0.003, z + (r() - 0.5) * sz * 0.6],
+          ),
+        );
+      break;
+    case 'taro':
+      flat(sz * 0.7, sz * 0.7, [70, 120, 70]);
+      flat(sz * 0.3, sz * 0.3, WATER, sz * 0.5, 0);
+      break;
+    case 'herd':
+      for (let i = 0; i < 5; i++) {
+        const sheep = r() < 0.6;
+        out.push(
+          ...animal(
+            sheep ? [230, 226, 214] : [120, 84, 52],
+            x + (r() - 0.5) * sz,
+            y,
+            z + (r() - 0.5) * sz,
+            r() * 6.28,
+          ),
+        );
+      }
+      break;
+  }
+  return out;
+}
+
+const VINE: Set<string> = new Set([
+  'italian',
+  'frankish',
+  'iberian',
+  'greek',
+  'andalusi',
+  'caucasian',
+]);
+const OLIVE: Set<string> = new Set(['greek', 'andalusi', 'italian', 'arab', 'iberian']);
+const PALMS: Set<string> = new Set([
+  'arab',
+  'berber',
+  'persian',
+  'turko_persian',
+  'nubian',
+  'songhai',
+  'central_sudanic',
+  'swahili',
+]);
+const HAY: Set<string> = new Set([
+  'frankish',
+  'german',
+  'english',
+  'west_slavic',
+  'magyar',
+  'east_slavic',
+  'baltic',
+]);
+const BAOBAB: Set<string> = new Set([
+  'mande',
+  'central_sudanic',
+  'songhai',
+  'swahili',
+  'southern_bantu',
+  'yoruba',
+]);
+
+/** Fields, market, roads, yards, mines, schools, building work and the culture's own details. */
+function details(
+  look: SettlementLook,
+  style: Style,
+  culture: string,
+  pal: Pal,
+  R: number,
+  r: () => number,
+  gy: (dx: number, dz: number) => number,
+  seaDir: number,
+  wet: (dx: number, dz: number) => boolean,
+  id = '',
+): Parts {
+  const out: Parts = [];
+  const b = look.buildings ?? {};
+  const seen = !!look.buildings;
+  const tier = Math.min(6, Math.max(1, look.tier));
+  // Angles around the town, away from the water.
+  const dry = (a: number) =>
+    seaDir < 0 || Math.abs(Math.atan2(Math.sin(a - seaDir), Math.cos(a - seaDir))) > 0.9;
+  // A place on dry land around the town (null when the town is hemmed in by water).
+  const spot = (d: number): [number, number, number, number] => {
+    for (let k = 0; k < 24; k++) {
+      const a = r() * Math.PI * 2;
+      const dd = d * (k < 12 ? 1 : 0.8);
+      const dx = Math.cos(a) * dd;
+      const dz = Math.sin(a) * dd;
+      if (!dry(a) || wet(dx, dz)) continue;
+      return [dx, gy(dx, dz), dz, a];
+    }
+    return [NaN, 0, 0, 0];
+  };
+  // Fields: more with each farm level (towns out of sight show the fields of 1000).
+  const farms = seen ? (b['farms'] ?? 0) : tier >= 2 ? 1 : 0;
+  const kind = FIELD[culture] ?? 'strips';
+  const nFields = farms > 0 ? 2 + farms * 3 : 1;
+  for (let i = 0; i < nFields; i++) {
+    const [dx, y, dz, a] = spot(R * (1.2 + r() * 0.8));
+    out.push(...field(kind, dx, y + 0.001, dz, -a + (r() - 0.5) * 0.5, 0.07 + r() * 0.04, r));
+  }
+  // Market stalls in the square; a covered market or caravanserai at higher levels.
+  const markets = b['markets'] ?? 0;
+  for (let i = 0; i < markets * 3; i++) {
+    const a = (i / (markets * 3)) * Math.PI * 2 + r() * 0.3;
+    const dx = Math.cos(a) * R * 0.38;
+    const dz = Math.sin(a) * R * 0.38;
+    const y = gy(dx, dz);
+    out.push(part(box(0.018, 0.01, 0.014), LOG, [dx, y, dz], -a));
+    out.push(
+      part(gable(0.022, 0.018, 0.008), AWNINGS[i % AWNINGS.length]!, [dx, y + 0.01, dz], -a),
+    );
+  }
+  if (markets >= 2) {
+    const [dx, y, dz, a] = spot(R * 0.62);
+    if (style === 'islamic' || style === 'persian' || style === 'indian') {
+      // A caravanserai: rooms around a courtyard.
+      for (const [ox, oz, w, d] of [
+        [0, -0.04, 0.09, 0.015],
+        [0, 0.04, 0.09, 0.015],
+        [-0.04, 0, 0.015, 0.09],
+        [0.04, 0, 0.015, 0.09],
+      ] as const)
+        out.push(part(box(w, 0.02, d), pal.wall2, [dx + ox, y, dz + oz], -a));
+    } else {
+      out.push(part(box(0.09, 0.025, 0.035), pal.wall2, [dx, y, dz], -a));
+      out.push(part(gable(0.09, 0.04, 0.02), pal.roof, [dx, y + 0.025, dz], -a));
+    }
+  }
+  // Roads leading out (paved from level 2).
+  const roads = b['roads'] ?? 0;
+  for (let i = 0; i < (roads > 0 ? 3 : 0); i++) {
+    const a = (i / 3) * Math.PI * 2 + 0.4;
+    if (!dry(a)) continue;
+    for (let k = 0; k < 6; k++) {
+      const d = R * (0.35 + k * 0.28);
+      const dx = Math.cos(a) * d;
+      const dz = Math.sin(a) * d;
+      if (wet(dx, dz)) break;
+      out.push(
+        part(
+          box(R * 0.3, 0.003, 0.01 + roads * 0.003),
+          roads >= 2 ? [150, 146, 136] : [140, 118, 84],
+          [dx, gy(dx, dz) + 0.002, dz],
+          -a,
+        ),
+      );
+    }
+  }
+  // Military buildings.
+  if ((b['barracks'] ?? 0) > 0) {
+    const [dx, y, dz] = spot(R * 1.35);
+    for (let i = 0; i < 8; i++) {
+      const a = (i / 8) * Math.PI * 2;
+      out.push(
+        part(
+          box(0.025, 0.008, 0.003),
+          LOG,
+          [dx + Math.cos(a) * 0.04, y, dz + Math.sin(a) * 0.04],
+          -a + Math.PI / 2,
+        ),
+      );
+    }
+    out.push(
+      part(cone(0.012, 0.018, 4), [226, 220, 200], [dx - 0.012, y, dz]),
+      part(cone(0.012, 0.018, 4), [226, 220, 200], [dx + 0.014, y, dz + 0.01]),
+    );
+  }
+  if ((b['archery'] ?? 0) > 0) {
+    const [dx, y, dz, a] = spot(R * 1.3);
+    for (let i = 0; i < 2; i++)
+      out.push(
+        part(
+          cyl(0.009, 0.009, 0.003, 10),
+          i ? [230, 226, 214] : [190, 50, 40],
+          [dx + i * 0.03, y + 0.012, dz],
+          -a,
+          [1, 1, 1],
+          Math.PI / 2,
+        ),
+      );
+  }
+  if ((b['stables'] ?? 0) > 0) {
+    const [dx, y, dz] = spot(R * 1.4);
+    for (let i = 0; i < 10; i++) {
+      const a = (i / 10) * Math.PI * 2;
+      out.push(
+        part(
+          box(0.02, 0.006, 0.002),
+          LOG,
+          [dx + Math.cos(a) * 0.035, y, dz + Math.sin(a) * 0.035],
+          -a + Math.PI / 2,
+        ),
+      );
+    }
+    for (let i = 0; i < 3; i++)
+      out.push(
+        ...animal(
+          [110, 76, 48],
+          dx + (r() - 0.5) * 0.04,
+          y,
+          dz + (r() - 0.5) * 0.04,
+          r() * 6.28,
+          1.2,
+        ),
+      );
+  }
+  if ((b['elephant_stables'] ?? 0) > 0) {
+    const [dx, y, dz] = spot(R * 1.45);
+    for (let i = 0; i < 2; i++)
+      out.push(...animal([128, 124, 120], dx + i * 0.03, y, dz, r() * 6.28, 2.2));
+  }
+  if ((b['siege_works'] ?? 0) > 0) {
+    const [dx, y, dz, a] = spot(R * 1.3);
+    out.push(
+      part(box(0.004, 0.04, 0.03), LOG, [dx, y, dz], -a, [1, 1, 1], 0, 0.3),
+      part(box(0.004, 0.04, 0.03), LOG, [dx, y, dz], -a, [1, 1, 1], 0, -0.3),
+    );
+    out.push(part(box(0.07, 0.004, 0.004), DARK_WOOD, [dx, y + 0.04, dz], -a, [1, 1, 1], 0, 0.5));
+  }
+  // Mines: a headframe and spoil heaps.
+  if ((b['mines'] ?? 0) > 0) {
+    const [dx, y, dz, a] = spot(R * 1.7);
+    out.push(
+      part(box(0.004, 0.045, 0.004), DARK_WOOD, [dx - 0.008, y, dz], -a, [1, 1, 1], 0, 0.25),
+      part(box(0.004, 0.045, 0.004), DARK_WOOD, [dx + 0.008, y, dz], -a, [1, 1, 1], 0, -0.25),
+    );
+    out.push(
+      part(cyl(0.006, 0.006, 0.004, 8), DARK_WOOD, [dx, y + 0.042, dz], -a, [1, 1, 1], Math.PI / 2),
+    );
+    out.push(
+      part(cone(0.022, 0.02, 7), [120, 112, 100], [dx + 0.035, y, dz + 0.01]),
+      part(cone(0.016, 0.014, 7), [110, 100, 90], [dx + 0.02, y, dz - 0.025]),
+    );
+  }
+  // A school in the culture's manner.
+  if ((b['learning'] ?? 0) > 0) {
+    const [dx, y, dz, a] = spot(R * 0.62);
+    if (style === 'islamic' || style === 'persian') {
+      for (const [ox, oz] of [
+        [-0.025, 0],
+        [0.025, 0],
+        [0, -0.025],
+      ] as const)
+        out.push(part(box(0.02, 0.02, 0.02), pal.wall, [dx + ox, y, dz + oz], -a));
+      out.push(part(dome(0.012, 8), pal.dome, [dx, y + 0.02, dz - 0.025]));
+    } else if (style === 'chinese' || style === 'japanese') {
+      out.push(
+        part(box(0.05, 0.02, 0.03), pal.wood, [dx, y, dz], -a),
+        part(eaveRoof(0.065, 0.045, 0.018), pal.roof, [dx, y + 0.02, dz], -a),
+      );
+    } else {
+      // A cloister: four ranges around a garth.
+      for (const [ox, oz, w, d] of [
+        [0, -0.03, 0.07, 0.012],
+        [0, 0.03, 0.07, 0.012],
+        [-0.03, 0, 0.012, 0.07],
+        [0.03, 0, 0.012, 0.07],
+      ] as const) {
+        out.push(part(box(w, 0.015, d), pal.stone, [dx + ox, y, dz + oz], -a));
+        out.push(
+          part(
+            gable(w, d * 1.2, 0.008),
+            pal.roof,
+            [dx + ox, y + 0.015, dz + oz],
+            -a + (w < d ? Math.PI / 2 : 0),
+          ),
+        );
+      }
+    }
+  }
+  // Building work: scaffolding beside the square.
+  if (look.constructing) {
+    const [dx, y, dz, a] = spot(R * 0.5);
+    for (const [ox, oz] of [
+      [-0.015, -0.015],
+      [0.015, -0.015],
+      [-0.015, 0.015],
+      [0.015, 0.015],
+    ] as const)
+      out.push(part(box(0.002, 0.05, 0.002), [176, 140, 90], [dx + ox, y, dz + oz], -a));
+    for (let k = 1; k <= 2; k++)
+      out.push(part(box(0.034, 0.002, 0.034), [176, 140, 90], [dx, y + k * 0.02, dz], -a));
+    out.push(
+      part(box(0.002, 0.07, 0.002), DARK_WOOD, [dx + 0.03, y, dz], -a),
+      part(box(0.04, 0.002, 0.002), DARK_WOOD, [dx + 0.015, y + 0.07, dz], -a),
+    );
+  }
+
+  // ---- each culture's own details ----
+  if (VINE.has(culture)) {
+    const [dx, y, dz, a] = spot(R * 1.55);
+    out.push(part(box(0.08, 0.002, 0.06), [168, 140, 96], [dx, y, dz], -a));
+    for (let i = 0; i < 5; i++)
+      out.push(
+        part(box(0.075, 0.008, 0.004), [70, 104, 52], [dx, y + 0.002, dz + (i - 2) * 0.012], -a),
+      );
+  }
+  if (OLIVE.has(culture))
+    for (let i = 0; i < 5; i++) {
+      const [dx, y, dz] = spot(R * (1.3 + r() * 0.5));
+      out.push(
+        part(cyl(0.002, 0.003, 0.012, 4), LOG, [dx, y, dz]),
+        part(new THREE.IcosahedronGeometry(0.012, 0), [126, 140, 104], [dx, y + 0.016, dz]),
+      );
+    }
+  if (PALMS.has(culture))
+    for (let i = 0; i < 5; i++) {
+      const [dx, y, dz] = spot(R * (1.15 + r() * 0.6));
+      out.push(...palm(dx, y, dz));
+    }
+  if (HAY.has(culture))
+    for (let i = 0; i < 4; i++) {
+      const [dx, y, dz] = spot(R * (1.3 + r() * 0.5));
+      out.push(part(cone(0.008, 0.012, 7), [214, 186, 100], [dx, y, dz]));
+    }
+  if (BAOBAB.has(culture))
+    for (let i = 0; i < 2; i++) {
+      const [dx, y, dz] = spot(R * (1.4 + r() * 0.5));
+      out.push(
+        part(cyl(0.008, 0.011, 0.04, 7), [140, 120, 104], [dx, y, dz]),
+        part(cyl(0.03, 0.025, 0.008, 8), [86, 116, 56], [dx, y + 0.04, dz]),
+      );
+    }
+  switch (culture) {
+    case 'ethiopian': {
+      // Standing stelae, as at Aksum.
+      const [dx, y, dz] = spot(R * 1.2);
+      for (let i = 0; i < 3; i++)
+        out.push(
+          part(box(0.008, 0.05 + i * 0.02, 0.004), [150, 140, 128], [dx + i * 0.018, y, dz]),
+        );
+      break;
+    }
+    case 'tibetan': {
+      // Chortens and lines of prayer flags.
+      const [dx, y, dz] = spot(R * 1.25);
+      for (let i = 0; i < 3; i++)
+        out.push(part(STUPA, [236, 234, 226], [dx + i * 0.02, y, dz], 0, [0.008, 0.012, 0.008]));
+      out.push(
+        part(cyl(0.0015, 0.0015, 0.05, 4), DARK_WOOD, [dx - 0.02, y, dz + 0.03]),
+        part(cyl(0.0015, 0.0015, 0.05, 4), DARK_WOOD, [dx + 0.06, y, dz + 0.03]),
+      );
+      const flags: RGB[] = [
+        [40, 80, 180],
+        [230, 230, 230],
+        [190, 40, 40],
+        [40, 140, 70],
+        [230, 190, 40],
+      ];
+      for (let i = 0; i < 10; i++)
+        out.push(
+          part(box(0.005, 0.006, 0.001), flags[i % 5]!, [
+            dx - 0.015 + i * 0.0075,
+            y + 0.045 - Math.sin((i / 9) * Math.PI) * 0.008,
+            dz + 0.03,
+          ]),
+        );
+      break;
+    }
+    case 'norse': {
+      // Rune stones, and a longship drawn up on the shore.
+      const [dx, y, dz] = spot(R * 1.2);
+      out.push(
+        part(box(0.008, 0.025, 0.004), [128, 128, 124], [dx, y, dz], r()),
+        part(box(0.007, 0.02, 0.004), [120, 120, 116], [dx + 0.02, y, dz + 0.01], r()),
+      );
+      if (seaDir >= 0) {
+        const sx = Math.cos(seaDir) * R * 0.98;
+        const sz = Math.sin(seaDir) * R * 0.98;
+        out.push(
+          part(box(0.07, 0.01, 0.016), DARK_WOOD, [sx, gy(sx, sz), sz], -seaDir + Math.PI / 2),
+        );
+      }
+      break;
+    }
+    case 'gaelic':
+    case 'brythonic': {
+      // A carved high cross.
+      const [dx, y, dz] = spot(R * 1.15);
+      out.push(
+        part(box(0.005, 0.035, 0.004), [150, 146, 136], [dx, y, dz]),
+        part(box(0.018, 0.005, 0.004), [150, 146, 136], [dx, y + 0.026, dz]),
+      );
+      out.push(
+        part(new THREE.TorusGeometry(0.006, 0.0015, 4, 10), [150, 146, 136], [dx, y + 0.028, dz]),
+      );
+      break;
+    }
+    case 'maya': {
+      // White causeways (sacbeob) leading out of the town.
+      for (const a of [0.8, 3.6]) {
+        if (!dry(a)) continue;
+        for (let k = 0; k < 5; k++) {
+          const d = R * (1.05 + k * 0.3);
+          const dx = Math.cos(a) * d;
+          const dz = Math.sin(a) * d;
+          if (wet(dx, dz)) break;
+          out.push(part(box(R * 0.32, 0.005, 0.02), [232, 226, 206], [dx, gy(dx, dz), dz], -a));
+        }
+      }
+      break;
+    }
+    case 'persian':
+    case 'kurdish':
+    case 'turko_persian': {
+      // A qanat: a line of well-shafts bringing water into the town.
+      const [, , , a] = spot(R * 1.2);
+      for (let k = 0; k < 7; k++) {
+        const d = R * (1.15 + k * 0.22);
+        const dx = Math.cos(a) * d;
+        const dz = Math.sin(a) * d;
+        out.push(
+          part(
+            new THREE.TorusGeometry(0.006, 0.003, 4, 8),
+            [170, 140, 100],
+            [dx, gy(dx, dz) + 0.002, dz],
+            0,
+            [1, 1, 1],
+            Math.PI / 2,
+          ),
+        );
+      }
+      break;
+    }
+    case 'japanese': {
+      const [dx, y, dz, a] = spot(R * 1.2);
+      out.push(
+        part(box(0.003, 0.035, 0.003), RED_LACQUER, [dx - 0.015, y, dz], -a),
+        part(box(0.003, 0.035, 0.003), RED_LACQUER, [dx + 0.015, y, dz], -a),
+      );
+      out.push(
+        part(box(0.045, 0.004, 0.005), RED_LACQUER, [dx, y + 0.035, dz], -a),
+        part(box(0.036, 0.003, 0.004), RED_LACQUER, [dx, y + 0.028, dz], -a),
+      );
+      break;
+    }
+    case 'chinese':
+    case 'korean': {
+      // A memorial gateway on the road out.
+      const [dx, y, dz, a] = spot(R * 1.18);
+      out.push(
+        part(box(0.004, 0.035, 0.004), RED_LACQUER, [dx - 0.018, y, dz], -a),
+        part(box(0.004, 0.035, 0.004), RED_LACQUER, [dx + 0.018, y, dz], -a),
+      );
+      out.push(part(eaveRoof(0.055, 0.016, 0.012), pal.roof, [dx, y + 0.035, dz], -a));
+      break;
+    }
+    case 'north_indian':
+    case 'dravidian': {
+      // A stepped temple tank.
+      const [dx, y, dz, a] = spot(R * 1.25);
+      out.push(
+        part(box(0.06, 0.004, 0.06), pal.stone, [dx, y, dz], -a),
+        part(box(0.042, 0.004, 0.042), WATER, [dx, y + 0.002, dz], -a),
+      );
+      break;
+    }
+    case 'andes':
+      for (let i = 0; i < 4; i++) {
+        const [dx, y, dz] = spot(R * (1.3 + r() * 0.5));
+        out.push(...animal([200, 178, 140], dx, y, dz, r() * 6.28));
+      }
+      break;
+    case 'turkic_steppe':
+    case 'mongolic': {
+      const [dx, y, dz] = spot(R * 1.3);
+      out.push(part(cone(0.02, 0.03, 7), [140, 136, 128], [dx, y, dz]));
+      break;
+    }
+    case 'polynesian':
+    case 'caribbean_amazonian':
+      if (seaDir >= 0)
+        for (let i = 0; i < 2; i++) {
+          const a = seaDir + (i - 0.5) * 0.4;
+          const sx = Math.cos(a) * R * 1.0;
+          const sz = Math.sin(a) * R * 1.0;
+          out.push(part(box(0.06, 0.008, 0.012), LOG, [sx, gy(sx, sz), sz], -a + Math.PI / 2));
+        }
+      break;
+  }
+  if (id === 'anakena') {
+    // Moai standing on a stone platform (ahu), their backs to the sea.
+    const a = seaDir >= 0 ? seaDir : 0;
+    const cx = Math.cos(a) * R * 0.95;
+    const cz = Math.sin(a) * R * 0.95;
+    const y = gy(cx, cz);
+    out.push(part(box(0.05, 0.008, 0.16), [120, 116, 108], [cx, y + 0.004, cz], -a));
+    for (let i = 0; i < 5; i++) {
+      const t = (i - 2) * 0.03;
+      const mx = cx - Math.sin(a) * t;
+      const mz = cz + Math.cos(a) * t;
+      out.push(part(box(0.014, 0.04, 0.012), [92, 88, 82], [mx, y + 0.028, mz], -a));
+      out.push(part(box(0.016, 0.01, 0.014), [92, 88, 82], [mx, y + 0.052, mz], -a));
+    }
+  }
+  if (style === 'seasia' && look.religion === 'buddhism')
+    // Fields of small stupas, as at Bagan.
+    for (let i = 0; i < 7; i++) {
+      const [dx, y, dz] = spot(R * (1.15 + r() * 0.7));
+      out.push(
+        part(STUPA, r() < 0.3 ? GOLD : [196, 160, 120], [dx, y, dz], 0, [0.01, 0.016, 0.01]),
+      );
+    }
+  return out;
+}
+
 const TOWN_MAT = new THREE.MeshStandardMaterial({
   vertexColors: true,
   roughness: 0.82,
@@ -1665,16 +2310,9 @@ export function settlementModel(m: Marker, f: HeightField, x: number, z: number)
   // A patch of trodden ground or paving under bigger towns (villages sit on the open land).
   if (tier >= 3) parts.push(part(cyl(R * 0.8, R * 0.82, 0.004, 20), pal.ground, [0, -0.002, 0]));
   // Centre: the Great City landmark, or the main religious building.
+  const culture = CULTURE[look.culture] ? look.culture : (GROUP_DEFAULT[look.group] ?? '');
   const lm = look.greatCity ? landmark(m.id, pal) : null;
-  const centre =
-    lm ??
-    worship(
-      look,
-      style,
-      pal,
-      s,
-      CULTURE[look.culture] ? look.culture : (GROUP_DEFAULT[look.group] ?? ''),
-    );
+  const centre = lm ?? worship(look, style, pal, s, culture);
   const cy0 = gy(0, 0);
   centre.forEach((g) => g.translate(0, cy0, 0));
   parts.push(...centre);
@@ -1698,47 +2336,62 @@ export function settlementModel(m: Marker, f: HeightField, x: number, z: number)
     const rot = style === 'chinese' || style === 'japanese' ? 0 : -a + (r() - 0.5) * 0.6;
     parts.push(...house(style, pal, r, [dx, gy(dx, dz), dz], rot, s));
   }
-  // Walls (castles always have some).
+  // Walls (castles always have some), at their current level.
   const wallLevel = look.castle ? Math.max(1, look.walls) : look.walls;
-  if (wallLevel > 0) {
-    const w = walls(style, pal, R * 1.08, wallLevel);
-    parts.push(...w);
-  }
-  // A harbour on the side facing the water.
-  if (look.port) {
-    let best = -1;
+  if (wallLevel > 0) parts.push(...walls(style, pal, R * 1.08, wallLevel));
+  // Which way is the water (for the harbour, and to keep fields off it)?
+  let seaDir = -1;
+  {
     let bestY = Infinity;
+    const reach = R * TOWN_SCALE + 0.35;
     for (let k = 0; k < 16; k++) {
       const a = (k / 16) * Math.PI * 2;
-      const hy = groundAt(f, x + Math.cos(a) * 0.9, z + Math.sin(a) * 0.9);
+      const px = x + Math.cos(a) * reach;
+      const pz = z + Math.sin(a) * reach;
       const raw =
-        f.y[
-          Math.floor((z + Math.sin(a) * 0.9) * f.per) * f.w +
-            (((Math.floor((x + Math.cos(a) * 0.9) * f.per) % f.w) + f.w) % f.w)
-        ];
-      const wet = raw !== undefined && raw < 0;
-      if (wet && hy <= bestY) {
+        f.y[Math.floor(pz * f.per) * f.w + (((Math.floor(px * f.per) % f.w) + f.w) % f.w)];
+      const hy = groundAt(f, px, pz);
+      if (raw !== undefined && raw < 0 && hy <= bestY) {
         bestY = hy;
-        best = a;
+        seaDir = a;
       }
     }
-    if (best >= 0) {
-      const dx = Math.cos(best);
-      const dz = Math.sin(best);
-      const pier = R * 1.0;
+  }
+  const b = look.buildings ?? {};
+  // A harbour on the side facing the water: more piers and ships with each port level.
+  if (look.port && seaDir >= 0) {
+    const level = Math.max(1, b['ports'] ?? 1);
+    const sea = -y0 / TOWN_SCALE;
+    for (let i = 0; i < Math.min(3, level); i++) {
+      const a = seaDir + (i - (Math.min(3, level) - 1) / 2) * 0.35;
+      const dx = Math.cos(a);
+      const dz = Math.sin(a);
       parts.push(
-        part(
-          box(0.2, 0.012, 0.025),
-          LOG,
-          [dx * (pier + 0.05), -y0 + 0.006, dz * (pier + 0.05)],
-          -best,
-        ),
+        part(box(0.1, 0.008, 0.018), LOG, [dx * (R + 0.05), sea + 0.006, dz * (R + 0.05)], -a),
       );
-      parts.push(
-        ...boat(style, pal, [dx * (pier + 0.18), -y0 + 0.004, dz * (pier + 0.18) + 0.05], -best),
-      );
+      parts.push(...boat(style, pal, [dx * (R + 0.15), sea + 0.004, dz * (R + 0.15) + 0.04], -a));
+    }
+    if (level >= 3) {
+      // A lighthouse at the harbour mouth.
+      const dx = Math.cos(seaDir + 0.7) * (R + 0.06);
+      const dz = Math.sin(seaDir + 0.7) * (R + 0.06);
+      parts.push(part(cyl(0.012, 0.016, 0.11, 8), pal.stone, [dx, gy(dx, dz), dz]));
+      parts.push(part(cyl(0.01, 0.01, 0.015, 8), [255, 214, 120], [dx, gy(dx, dz) + 0.11, dz]));
     }
   }
+  // Water at a point or anywhere within a small reach of it (a field's or yard's size).
+  const wet = (dx: number, dz: number) => {
+    for (const [ox, oz] of [
+      [0, 0],
+      [0.14, 0],
+      [-0.14, 0],
+      [0, 0.14],
+      [0, -0.14],
+    ] as const)
+      if (heightAt(f, x + (dx + ox) * TOWN_SCALE, z + (dz + oz) * TOWN_SCALE) < 0.006) return true;
+    return false;
+  };
+  parts.push(...details(look, style, culture, pal, R, r, gy, seaDir, wet, m.id));
   // The realm's banner over the centre.
   const banner = new THREE.Color(m.color);
   const bannerRGB: RGB = [banner.r, banner.g, banner.b];
