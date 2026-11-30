@@ -469,14 +469,18 @@ export function TutorialCard({
   );
 }
 
-/** Owner request: the player's settlements with nothing in their building queue. */
+/** Owner requests: the player's settlements building nothing, and armies with nothing to do. */
 export function IdleSettlements({
   items,
+  armies = [],
   onPick,
+  onPickArmy,
   onClose,
 }: {
   items: { id: string; name: string; tier: number }[];
+  armies?: { id: string; name: string; units: number; near: string }[];
   onPick: (id: string) => void;
+  onPickArmy?: (id: string) => void;
   onClose: () => void;
 }) {
   return (
@@ -490,26 +494,46 @@ export function IdleSettlements({
         ×
       </button>
       <h3>{t('idle.title')}</h3>
+      <h4 className={styles.idleHeading}>{t('idle.settlements', { n: items.length })}</h4>
       {items.length === 0 ? (
         <p className={styles.note}>{t('idle.none')}</p>
       ) : (
-        <>
-          <p className={styles.note}>{t('idle.hint', { n: items.length })}</p>
-          <ul className={styles.idleList}>
-            {items.map((it) => (
-              <li key={it.id}>
-                <button
-                  type="button"
-                  className={styles.idleItem}
-                  onClick={() => onPick(it.id)}
-                  data-testid={`idle-${it.id}`}
-                >
-                  {it.name} <small>{t('idle.size', { tier: it.tier })}</small>
-                </button>
-              </li>
-            ))}
-          </ul>
-        </>
+        <ul className={styles.idleList}>
+          {items.map((it) => (
+            <li key={it.id}>
+              <button
+                type="button"
+                className={styles.idleItem}
+                onClick={() => onPick(it.id)}
+                data-testid={`idle-${it.id}`}
+              >
+                {it.name} <small>{t('idle.size', { tier: it.tier })}</small>
+              </button>
+            </li>
+          ))}
+        </ul>
+      )}
+      <h4 className={styles.idleHeading}>{t('idle.armies', { n: armies.length })}</h4>
+      {armies.length === 0 ? (
+        <p className={styles.note}>{t('idle.noArmies')}</p>
+      ) : (
+        <ul className={styles.idleList}>
+          {armies.map((a) => (
+            <li key={a.id}>
+              <button
+                type="button"
+                className={styles.idleItem}
+                onClick={() => onPickArmy?.(a.id)}
+                data-testid={`idle-army-${a.id}`}
+              >
+                {a.name
+                  ? t('idle.armyLed', { name: a.name, near: a.near })
+                  : t('idle.army', { near: a.near })}{' '}
+                <small>{t('idle.units', { n: a.units })}</small>
+              </button>
+            </li>
+          ))}
+        </ul>
       )}
     </aside>
   );

@@ -135,6 +135,8 @@ export interface WorkerGameView {
   contacts: string[];
   /** The player's settlements with nothing in their building queue (owner request). */
   idle: { id: string; name: string; tier: number }[];
+  /** The player's armies that have not moved this turn, with no march order and no siege. */
+  idleArmies: { id: string; name: string; units: number; near: string }[];
   /** Victory, defeat or the campaign's end, once reached; with the final ranking. */
   outcome: (Outcome & { ranking: { faction: string; name: string; score: number }[] }) | null;
 }
@@ -162,6 +164,44 @@ function game(): GameState {
 
 function playerFaction(): string | null {
   return game().players[active]?.factionId ?? null;
+}
+
+/** Owner request: armies with nothing to do this turn, named after the nearest settlement. */
+function idleArmiesOf(s: GameState, me: string): WorkerGameView['idleArmies'] {
+  const sieging = new Set<string>();
+  for (const sid of sortedIds(s.settlements)) {
+    const siege = s.settlements[sid]!.siege;
+    if (siege) [siege.armyId, ...(siege.joined ?? [])].forEach((a) => sieging.add(a));
+  }
+  return sortedIds(s.armies)
+    .filter((id) => {
+      const a = s.armies[id]!;
+      return (
+        a.owner === me &&
+        !a.plan?.length &&
+        !sieging.has(id) &&
+        a.units.length > 0 &&
+        a.movement >= movementOf(world, a.units)
+      );
+    })
+    .map((id) => {
+      const a = s.armies[id]!;
+      let near = '';
+      let best = Infinity;
+      for (const sid of sortedIds(world.settlementTile)) {
+        const d = chebyshev(world, a.tile, world.settlementTile[sid]!);
+        if (d < best) {
+          best = d;
+          near = settlementById.get(sid)?.name ?? sid;
+        }
+      }
+      return {
+        id,
+        name: a.general ? (s.characters[a.general]?.name ?? '') : '',
+        units: a.units.length,
+        near,
+      };
+    });
 }
 
 function view(): WorkerGameView {
@@ -249,6 +289,7 @@ function view(): WorkerGameView {
             tier: s.settlements[id]!.tier,
           }))
       : [],
+    idleArmies: me ? idleArmiesOf(s, me) : [],
     outcome: s.meta.outcome
       ? {
           ...s.meta.outcome,

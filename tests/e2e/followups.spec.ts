@@ -1,6 +1,6 @@
 import { expect, test } from '@playwright/test';
 
-/** Owner requests after Phase 9: idle settlements, and a filter for the summary's "Elsewhere". */
+/** Owner requests after Phase 9: idle settlements and armies, and a filter for the summary's "Elsewhere". */
 test('idle settlements list and the Elsewhere filter', async ({ page }) => {
   test.setTimeout(180_000);
   const errors: string[] = [];
@@ -27,6 +27,34 @@ test('idle settlements list and the Elsewhere filter', async ({ page }) => {
   await panel.locator('button[data-testid^="build-"]').first().click();
   await expect.poll(count).toBe(before - 1);
   await expect(list.getByTestId(`idle-${id}`)).toHaveCount(0);
+  // Idle armies: a new army appears in the list; marching it removes it.
+  await panel.getByTestId('garrison-0').click();
+  await panel.getByTestId('form-army').click();
+  await expect(page.getByTestId('army-panel')).toBeVisible();
+  const armyItems = list.locator('button[data-testid^="idle-army-"]');
+  await expect(armyItems.first()).toBeVisible();
+  const armyCount = await armyItems.count();
+  const armyId = ((await armyItems.first().getAttribute('data-testid')) ?? '').replace(
+    'idle-army-',
+    '',
+  );
+  await armyItems.first().click();
+  await expect(page.getByTestId('army-panel')).toBeVisible();
+  await page.waitForTimeout(500);
+  const target = await page.evaluate((id) => {
+    const anno = (
+      window as unknown as {
+        __anno: {
+          screenPositionOfArmy(id: string): { x: number; y: number } | null;
+          view: { getCamera(): { ppt: number } };
+        };
+      }
+    ).__anno;
+    const p = anno.screenPositionOfArmy(id)!;
+    return { x: p.x - 4 * anno.view.getCamera().ppt, y: p.y };
+  }, armyId);
+  await page.mouse.click(target.x, target.y, { button: 'right' });
+  await expect.poll(() => armyItems.count()).toBe(armyCount - 1);
   await page.keyboard.press('Escape');
   await page.keyboard.press('i');
   await expect(list).toHaveCount(0);
