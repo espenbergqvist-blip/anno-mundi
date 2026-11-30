@@ -54,6 +54,7 @@ import {
   type GameState,
   type Pacing,
   contactsOf,
+  groupOf,
   inContact,
   DIFFICULTIES,
   type Difficulty,
@@ -512,6 +513,21 @@ function armyMarkers() {
         units: a.units.length,
         spent: a.movement <= 0,
         royal: !!a.general && !!s.characters[a.general]?.family,
+        // 3D map (Phase 10): soldiers dress by the owner's culture; riders when mostly mounted.
+        culture: world.factions[a.owner]?.culture ?? '',
+        group: groupOf(world, world.factions[a.owner]?.culture ?? ''),
+        mountedPct: a.units.length
+          ? Math.round(
+              (100 *
+                a.units.filter((u) => {
+                  const tags = unitById.get(u.unit)?.tags ?? [];
+                  return (
+                    tags.includes('cavalry') || tags.includes('camel') || tags.includes('elephant')
+                  );
+                }).length) /
+                a.units.length,
+            )
+          : 0,
       };
     });
 }

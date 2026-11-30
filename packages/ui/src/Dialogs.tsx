@@ -382,6 +382,7 @@ export interface SettingsView {
   uiPct: 90 | 100 | 115 | 130;
   colourBlind: boolean;
   pacing: 1 | 2;
+  map: '3d' | '2d';
 }
 
 /** Settings (Phase 8): kept in this browser; changes apply at once. */
@@ -399,6 +400,16 @@ export function SettingsDialog({
   return (
     <Modal title={t('settings.title')} onCancel={onClose}>
       <div className={styles.settingsGrid} data-testid="settings">
+        <label htmlFor="set-map">{t('settings.map')}</label>
+        <select
+          id="set-map"
+          value={value.map}
+          onChange={(e) => onChange({ ...value, map: e.target.value === '2d' ? '2d' : '3d' })}
+          data-testid="set-map"
+        >
+          <option value="3d">{t('settings.map3d')}</option>
+          <option value="2d">{t('settings.map2d')}</option>
+        </select>
         <label htmlFor="set-scroll">{t('settings.scroll')}</label>
         <select
           id="set-scroll"

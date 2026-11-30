@@ -23,7 +23,8 @@ Checked against the npm registry on 28 November 2026; each version is the newest
 | Vite | 8.3.8 | 8.4.0 is under 14 days old |
 | @vitejs/plugin-react | 6.3.0 | |
 | React / React DOM | 19.3.1 | Brief v2 allows current stable |
-| PixiJS | 8.23.0 | |
+| PixiJS | 8.23.0 | the 2D map (Phase 10: the fallback) |
+| three / @types/three | 0.186.1 / 0.186.0 | the 3D map (Phase 10, owner decision; released 24 September 2026) |
 | Comlink | 4.4.2 | |
 | Zod | 4.6.7 | |
 | idb | 8.0.4 | |
@@ -557,3 +558,33 @@ What Phase 1 built differs from the plan above in these small ways:
   - Long runs report the live heap after a forced garbage collection (`node --expose-gc`) and the compressed save size.
 - **Map labels:** names are placed in priority order: selected, then capitals and great cities, then by tier. A name that would overlap an already placed name is hidden; a spatial hash of 64-pixel cells keeps this linear.
 - **Scenarios:** `world_1000` lists all 1,516 settlements. `regional_slice` (252) adds every settlement within 150 km of one of its original 76, inside their bounding box.
+
+## 27. Phase 10 implementation notes (30 November 2026): the 3D map
+- **Package:** `packages/render3d` implements the same `MapView` interface as the 2D `packages/render`. `App` chooses between them by the *Map* setting and WebGL 2 support, and falls back to 2D on any failure. The 3D package is loaded with a dynamic import, so the 2D map never downloads three.js.
+- **World units:** one tile is one unit. x is the column (wrapping every 1,440), z is the row, and y is height. The camera keeps a target point, a distance (zoom), a yaw and a tilt; its pitch grows with distance. The depth range follows the zoom, so the sea never shows through low land.
+- **Relief:** `tools/bake-relief.ts` writes `data/map/relief.bin.gz`, one byte per 0.125° sample from NOAA ETOPO 2022 (square-root encoding above and below sea level).
+  - `heights.ts` turns it into world heights, exaggerated: 4,000 m is one tile.
+  - Coastlines follow the real elevation along shores. A land tile loses a corner only to water deeper than 150 m, and a sea tile gains land only above 20 m. A land tile the elevation would drown stays wholly land.
+- **Terrain:** chunks of 32 × 32 tiles at two levels of detail, with skirts hiding cracks and normals taken from the height field.
+  - **Colour:** vertex colours are the terrain colours blurred over about a tile.
+  - **The shader adds:** fine detail that fades out at a distance, rock on steep slopes, snow above about 5,500 m, seasonal snow from the simulation's snow tiers, the political tint with realm and province borders, and the fog of war. It reads data textures for region, palette, fog and snow.
+- **Water:** one wrapping plane at height 0, coloured by depth from a depth texture, with noise waves, a fresnel sky reflection, sun glints and shore foam.
+- **Rivers:** ribbons along the river tile edges.
+- **Forests:** instanced trees per chunk (conifer, broadleaf, jungle, palm), chosen by terrain, latitude and height.
+- **Towns:** `settlements.ts` builds each town from simple shapes, merged into one mesh per town (one draw).
+  - **What varies:** the architecture family comes from the culture group (25 families, including the Pueblo and Australian variants). The palette comes from the regional culture (47). The faith decides the main religious building. Capitals and castles get a palace or keep. Size sets the number of houses and the radius. Walls follow the culture's material. Harbours face the water. The eight Great Cities have their own landmarks.
+  - **Scale:** towns are modelled small and shown 2.2 times larger.
+  - **When built:** lazily, near the camera, a few per frame.
+- **Armies, fleets and agents:** `armies.ts`.
+  - **Soldiers** dress by culture group (body, headgear, shield shape), with riders by the army's mounted share, the realm's banner, and a crown for the ruling family.
+  - **Ships** by culture group: galley, longship, dhow, junk, canoe.
+  - **Number plates** are sprites.
+  - **Scale:** armies, fleets and agents grow with distance so they stay readable. Armies standing in a town are drawn at its edge.
+- **Labels:** HTML spans over the canvas, placed by priority, with crowded names hidden, as in the 2D map.
+- **Minimap:** the 2D minimap image, with the 3D view's footprint on the ground.
+- **Picking:** a ray-march against the height field for tiles. Settlements, armies and agents are found by screen distance; the nearest wins, with armies and agents slightly preferred.
+- **Performance:**
+  - Detailed chunks, rivers and trees build at most two per frame; towns at most six per frame.
+  - Shadows only within 60 units of the camera.
+  - Measured on an Apple M4 (Metal): 60 fps while panning at province, continent and world zoom, worst frame 17 ms.
+- **Tests:** the Playwright project `chromium` runs the game suite on the 2D map (its browser storage chooses the map). The project `chromium-3d` runs `*.3d.spec.ts` on the 3D map.

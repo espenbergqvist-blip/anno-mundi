@@ -24,7 +24,7 @@ export const DATA_CREDITS: CreditRow[] = [
     name: 'ETOPO 2022 Global Relief Model (60 arc-second)',
     by: 'NOAA National Centers for Environmental Information',
     licence: 'US federal government data, no use restrictions',
-    use: 'Elevation, hills, mountains and sea depth',
+    use: 'Elevation, hills, mountains and sea depth, and the relief of the 3D map',
     url: 'https://www.ncei.noaa.gov/products/etopo-global-relief-model',
   },
   {
@@ -44,7 +44,8 @@ export const RUNTIME_CREDITS: CreditRow[] = [
     licence: 'MIT',
     use: 'Windows and panels',
   },
-  { name: 'PixiJS', by: 'PixiJS Team', licence: 'MIT', use: 'Drawing the map' },
+  { name: 'PixiJS', by: 'PixiJS Team', licence: 'MIT', use: 'Drawing the 2D map' },
+  { name: 'three.js', by: 'three.js authors', licence: 'MIT', use: 'Drawing the 3D map' },
   { name: 'Zod', by: 'Colin McDonnell', licence: 'MIT', use: 'Checking data and saves' },
   {
     name: 'Comlink',
@@ -88,7 +89,7 @@ export const TOOL_CREDITS: CreditRow[] = [
     use: 'Reading elevation and climate rasters in the map bake',
   },
   {
-    name: 'DefinitelyTyped (@types/node, @types/react, @types/react-dom)',
+    name: 'DefinitelyTyped (@types/node, @types/react, @types/react-dom, @types/three)',
     by: 'DefinitelyTyped contributors',
     licence: 'MIT',
     use: 'Type definitions',
@@ -100,6 +101,7 @@ export const PACKAGE_CREDIT: Record<string, string> = {
   react: 'React and React DOM',
   'react-dom': 'React and React DOM',
   'pixi.js': 'PixiJS',
+  three: 'three.js',
   zod: 'Zod',
   comlink: 'Comlink',
   fflate: 'fflate',
@@ -117,7 +119,8 @@ export const PACKAGE_CREDIT: Record<string, string> = {
   prettier: 'Prettier',
   tsx: 'tsx',
   geotiff: 'geotiff.js',
-  '@types/node': 'DefinitelyTyped (@types/node, @types/react, @types/react-dom)',
-  '@types/react': 'DefinitelyTyped (@types/node, @types/react, @types/react-dom)',
-  '@types/react-dom': 'DefinitelyTyped (@types/node, @types/react, @types/react-dom)',
+  '@types/node': 'DefinitelyTyped (@types/node, @types/react, @types/react-dom, @types/three)',
+  '@types/react': 'DefinitelyTyped (@types/node, @types/react, @types/react-dom, @types/three)',
+  '@types/react-dom': 'DefinitelyTyped (@types/node, @types/react, @types/react-dom, @types/three)',
+  '@types/three': 'DefinitelyTyped (@types/node, @types/react, @types/react-dom, @types/three)',
 };

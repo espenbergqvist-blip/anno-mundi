@@ -7,5 +7,8 @@ export type {
   MapInput,
   Marker,
   PathPreview,
+  SettlementLook,
 } from './types.ts';
 export { TERRAIN_COLORS, OPEN_OCEAN, RIVER, rgb } from './palette.ts';
+export { drawMinimapBase } from './minimap.ts';
+export type { SnowLevels } from './snow.ts';

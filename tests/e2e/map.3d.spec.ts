@@ -1,0 +1,83 @@
+import { expect, test, type Page } from '@playwright/test';
+
+type Hooks = {
+  centerOn(id: string): void;
+  screenPositionOf(id: string): { x: number; y: number } | null;
+  screenPositionOfArmy(id: string): { x: number; y: number } | null;
+  screenPositionOfTile(col: number, row: number): { x: number; y: number };
+  view: { getCamera(): { ppt: number }; centerOn(c: number, r: number, ppt?: number): void };
+};
+const anno = (page: Page) =>
+  page.evaluate(() => Boolean((window as unknown as { __anno?: Hooks }).__anno));
+
+/** Phase 10: the 3D map does everything the 2D map does (select, order, political view, turns). */
+test('the 3D map: select a city, form and march an army, political view, end a turn', async ({
+  page,
+}) => {
+  test.setTimeout(300_000);
+  const errors: string[] = [];
+  page.on('pageerror', (e) => errors.push(e.message));
+  page.on('console', (m) => {
+    if (m.type() === 'error') errors.push(m.text());
+  });
+  await page.goto('/?scenario=regional_slice');
+  await page.getByTestId('faction-byzantium').check();
+  const seed = await page.getByTestId('seed').inputValue();
+  await page.getByTestId('start-game').click();
+  await expect(page.getByTestId('status')).toContainText(`seed ${seed})`, { timeout: 60_000 });
+  await expect.poll(() => anno(page), { timeout: 60_000 }).toBe(true);
+  // It is the 3D map: a WebGL 2 canvas with labels drawn over it.
+  expect(
+    await page.evaluate(() => !!document.querySelector('canvas[aria-label="World map"]')),
+  ).toBe(true);
+
+  // Select Constantinople by clicking it on the map.
+  await expect(async () => {
+    await page.evaluate(() => {
+      const a = (window as unknown as { __anno: Hooks }).__anno;
+      a.view.centerOn(830, 123, 40);
+    });
+    await page.waitForTimeout(600);
+    const p = await page.evaluate(() =>
+      (window as unknown as { __anno: Hooks }).__anno.screenPositionOf('constantinople'),
+    );
+    await page.mouse.click(p!.x, p!.y);
+    await expect(page.getByTestId('settlement-panel')).toContainText('Constantinople', {
+      timeout: 3000,
+    });
+  }).toPass({ timeout: 60_000 });
+
+  // Form an army and march it west with a right-click.
+  const panel = page.getByTestId('settlement-panel');
+  await panel.getByTestId('garrison-0').click();
+  await panel.getByTestId('form-army').click();
+  const army = page.getByTestId('army-panel');
+  await expect(army).toContainText('100%');
+  const west = await page.evaluate(() =>
+    (window as unknown as { __anno: Hooks }).__anno.screenPositionOfTile(822, 120),
+  );
+  await page.mouse.click(west.x, west.y, { button: 'right' });
+  await expect(army).not.toContainText('100%', { timeout: 15_000 });
+
+  // The political view and back.
+  await page.keyboard.press('Escape');
+  await page.keyboard.press('p');
+  await expect(page.getByTestId('political')).toHaveAttribute('aria-pressed', 'true');
+  await page.keyboard.press('p');
+
+  // End a turn on the 3D map.
+  const turn = await page.getByTestId('turn').textContent();
+  await page.getByTestId('end-turn').click();
+  await expect(page.getByTestId('turn')).not.toHaveText(turn ?? '', { timeout: 60_000 });
+
+  // Settings: switch to the 2D map and back.
+  await page.getByTestId('settings-button').click();
+  await page.getByTestId('set-map').selectOption('2d');
+  await page.getByTestId('settings-done').click();
+  await page.waitForTimeout(1500);
+  await page.getByTestId('settings-button').click();
+  await page.getByTestId('set-map').selectOption('3d');
+  await page.getByTestId('settings-done').click();
+  await expect.poll(() => anno(page)).toBe(true);
+  expect(errors).toEqual([]);
+});

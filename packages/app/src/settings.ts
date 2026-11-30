@@ -10,6 +10,8 @@ export interface Settings {
   colourBlind: boolean;
   /** Pacing preselected in the New game window. */
   pacing: 1 | 2;
+  /** Phase 10: the 3D map, or the 2D map as a fallback. */
+  map: '3d' | '2d';
 }
 
 export const DEFAULT_SETTINGS: Settings = {
@@ -17,6 +19,7 @@ export const DEFAULT_SETTINGS: Settings = {
   uiPct: 100,
   colourBlind: false,
   pacing: 2,
+  map: '3d',
 };
 const KEY = 'anno-mundi.settings';
 
@@ -31,6 +34,7 @@ export function loadSettings(): Settings {
       uiPct: ([90, 100, 115, 130] as const).find((x) => x === v.uiPct) ?? DEFAULT_SETTINGS.uiPct,
       colourBlind: v.colourBlind === true,
       pacing: v.pacing === 1 ? 1 : 2,
+      map: v.map === '2d' ? '2d' : '3d',
     };
   } catch {
     return DEFAULT_SETTINGS;

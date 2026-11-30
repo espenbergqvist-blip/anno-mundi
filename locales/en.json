@@ -1293,5 +1293,9 @@
   "idle.noArmies": "Every army has moved or has orders.",
   "idle.army": "Army near {near}",
   "idle.armyLed": "{name}'s army near {near}",
-  "idle.units": "{n} units"
+  "idle.units": "{n} units",
+  "settings.map": "Map",
+  "settings.map3d": "3D",
+  "settings.map2d": "2D (simpler, for slower computers)",
+  "settings.no3d": "This browser cannot show the 3D map (WebGL 2 is missing); showing the 2D map."
 }

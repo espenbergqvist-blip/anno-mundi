@@ -433,3 +433,11 @@ Defined in `ARCHITECTURE.md` §13. Validated by a Zod schema on load; failure sh
 - **New realms of 1000:** `data/factions/factions_1000_<region>.json`, all tier `ai_major`.
 - **Settlements:** the 10 regional files hold 1,516 settlements. Two settlements must be at least 2 tiles apart. `npx tsx tools/check-places.ts [file]` checks land, spacing and ports before a bake.
 - **Balance:** `construction.demolishRefundPct` (Phase 8, the owner's tear-down request) and the fleet value in `fog.sightTiles`.
+
+## 23. Phase 10 additions — the 3D map
+- `data/map/relief.bin.gz` (made by `npm run bake-relief`, after `npm run bake-map` has cached ETOPO):
+  - 2,880 × 1,024 samples (two per tile edge), one byte each, rows from 72° N;
+  - 128 + round(√(h / 8900) × 127) for heights h ≥ 0 m;
+  - 127 − round(√(−h / 11000) × 127) below sea level.
+  - Display only: the game rules never read it.
+- Settings in the browser gain `map: '3d' | '2d'` (not in saves).

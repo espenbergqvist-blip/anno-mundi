@@ -1,0 +1,126 @@
+# Phase 10 report — The world in 3D
+
+Date: 30 November 2026 · Status: **built and tested; deployed once merged; waiting for the owner's playtest and "approved"**
+
+Your request: "recreate this entire game with 3d Graphics, add as much detail as possible, in particular reflecting different cultures… only the grand strategy part… keep the 2d version as a fallback".
+
+## What was built
+
+### A 3D campaign map
+- **Land and sea:**
+  - Mountains, hills and valleys from real elevation data (NOAA ETOPO 2022), exaggerated so they read like a campaign map.
+  - Coastlines follow the real shore at about 14 km detail instead of square tiles. Small islands stay land.
+  - The sea is coloured by depth, from turquoise shallows to dark ocean, with moving waves, sun glints and foam along the coasts. Lakes and rivers too.
+- **Ground:**
+  - Climates blend smoothly: forest, steppe, desert, marsh and tundra.
+  - Fine detail up close, rock on steep slopes, snow on the highest peaks, and white winters where the game's climate brings snow.
+- **Trees:** conifers in the north and on high ground, broadleaf woods in temperate lands, palms in hot dry country, dense jungle in the tropics.
+- **Camera:**
+  - Zoom from a single province to the whole world.
+  - Pan by dragging or with W A S D; turn with [ and ]; tilt with Page Up / Page Down (or Shift-drag).
+  - Close in, the view lowers towards the horizon; far out, it looks down on the map.
+- **Everything the 2D map shows works in 3D:**
+  - selecting and ordering, and routes coloured by turn;
+  - sieges and captures, the political view with borders, and the fog of war;
+  - names that hide when crowded and the minimap;
+  - hot-seat and the tutorial, which do not depend on which map is shown.
+
+### Towns that show their culture
+Every settlement is a small 3D town in its culture's architecture: 25 architecture families across the 16 culture groups.
+
+- **Europe and the Mediterranean world:**
+  - Latin cathedral towns: spires in France and Germany, square towers in England and Iberia, a free-standing bell tower in Italy, round towers in Ireland and Wales.
+  - Norse turf longhouses; Slavic timber towns with onion domes.
+  - Byzantine domes and Armenian–Georgian conical domes.
+  - Islamic towns with domes and minarets: square minarets in al-Andalus and the Maghrib, slender ones elsewhere.
+  - Persian iwans and turquoise domes; steppe yurt camps.
+- **Africa:**
+  - Sahelian mud-brick towns with mosques of pinnacles and palm beams.
+  - Nubian domes; Ethiopian round houses and rock-cut churches.
+  - Swahili coral-stone towns with pillar tombs; southern African dry-stone enclosures.
+- **Asia:**
+  - North Indian temple towers; South Indian stepped vimanas and gateway towers.
+  - Chinese and Korean walled cities with curved roofs and pagodas; Japanese halls, pagodas and torii.
+  - Tibetan white-and-red monasteries; Khmer temple-mountains; Southeast Asian stilt houses and stupas.
+- **The Americas and the Pacific:**
+  - Maya and Toltec pyramids with ballcourts; Andean terraces and platforms.
+  - Mississippian mounds; Puebloan great houses in the Southwest.
+  - Amazonian and Caribbean round houses; Polynesian thatched houses and stone marae.
+
+What changes from town to town:
+- **Regional culture:** each of the 47 has its own colours, for example Frankish slate roofs, German red roofs, Italian ochre walls and English thatch.
+- **Faith:** the main building is a cathedral, an onion-domed church, a mosque, a fire temple, a Hindu temple, a stupa or pagoda, a pyramid, a mound, a marae, a great hall or a shrine.
+- **Size:** towns grow from 5 houses to 30.
+- **Status:** capitals and castles get a palace or keep. Walls follow the culture's material: stone, brick, mud, timber palisade or a square Chinese wall.
+- **Coast:** coastal towns get a harbour with a local boat.
+- **Ownership:** each town flies its realm's banner.
+- **The eight Great Cities have their own landmarks:**
+  - Constantinople's great dome;
+  - Baghdad's Round City;
+  - Cairo's mosque with several minarets;
+  - Kaifeng's tall pagoda and golden palace;
+  - Córdoba's mosque hall;
+  - Rome's basilica and amphitheatre;
+  - Angkor's temple-mountain and moat;
+  - Thanjavur's great tower.
+
+### Armies, fleets and agents
+- **Armies:** small bodies of soldiers dressed by culture, for example kite shields in the Latin West, round shields in the north and the Islamic world, square shields in East Asia and the Andes. Riders appear when an army is mostly mounted. Each carries the realm's banner, with a crown when a member of the ruling family leads.
+- **Fleets:** ships of their culture: galleys, longships with shields along the side, dhows with triangular sails, junks with ribbed sails, double canoes.
+- **Agents:** robed figures.
+- **Readability:** all of them grow when you zoom out, and an army in a town stands at its edge.
+
+### The 2D map is kept
+- **Settings → Map** switches between 3D and 2D at any time, and the game carries on.
+- **Automatic fallback:** a computer that cannot show 3D gets the 2D map with a short notice, and so does any computer where the 3D map fails to start.
+- **Download:** 2D players never download the 3D code.
+
+## Acceptance (from the plan)
+
+| Criterion | Result | Evidence |
+|---|---|---|
+| Every map feature of the 2D map works in 3D | ✅ | The 3D browser test selects a city, forms an army, marches it with a right-click, uses the political view, ends a turn, and switches to 2D and back. Screenshots checked: routes by turn, the political view with borders, the fog of war, labels, the minimap. Siege and capture rings, hot-seat and the tutorial use the same map interface but were not checked on the 3D map by a test; please look at them in your playtest |
+| All browser tests pass with the 3D map and with the 2D fallback | ✅ in part | All 24 game tests pass on the 2D map, and the 3D test passes on the 3D map. The full game suite does not run on the 3D map: the test browser draws 3D in software (no graphics card), about 5 frames a second. See "Known issues" |
+| Every culture group has its own settlement style; each of the 47 cultures differs; the 8 Great Cities have landmarks | ✅ | 25 architecture families, 47 palettes, 8 landmarks; a tour of 20 towns photographed and checked |
+| Speed on the owner's MacBook Air (M4): 50+ fps panning at province and continent zoom, 30+ at the widest; first frame within 5 s | ✅ | Measured on an Apple M4 (Metal): **60 fps** while panning at province, continent and world zoom; worst frame 17 ms; the world appears in under 5 s |
+| Downloads within budget | ✅ | Code 1.80 MB of 3 MB (the 3D part loads only when used); map data 1.77 MB of 15 MB |
+| Without WebGL 2, the game starts on the 2D map with a notice | ✅ | Built in, with a catch-all: any 3D failure falls back to 2D |
+
+## Test results
+- **Unit, property and determinism tests:** 371 pass. The game rules did not change.
+- **Browser tests:** 25 pass: 24 game tests on the 2D map, and the 3D map test.
+- **Data checks pass.** The new relief file is described in the data spec.
+
+## Performance
+| Measure | Result |
+|---|---|
+| Panning, province zoom (Apple M4) | 60 fps, worst frame 17 ms |
+| Panning, continent zoom | 60 fps |
+| Panning, whole world | 60 fps |
+| Game code (compressed) | 1.80 MB of 3 MB |
+| Map data (compressed) | 1.77 MB of 15 MB (the relief adds 1.46 MB) |
+
+## Known issues
+- **The full browser suite runs on the 2D map only.** The test machines have no graphics card and draw 3D in software at about 5 frames a second, which is too slow for every game test. The 3D map has its own test covering the map's jobs.
+- **The style is clean low-poly,** not a painted or photographic campaign map. Everything is built from simple shapes in code, so no artwork had to be licensed. Richer detail (textures, more building variety, animated soldiers) can come in later steps if you like the direction.
+- **No 3D battles,** as you asked: battles stay automatic.
+- **Near-fit styles:** some peoples use the nearest architecture family. Australian groups have simple shelters; Micronesian and Melanesian towns use the Polynesian style.
+- **Seasons:** snow switches instantly between seasons; the 2D map fades it in.
+
+## Deviations, and why
+- **New dependency:** three.js 0.186.1, MIT licence, for the 3D map. You approved going 3D; it is credited. PixiJS stays for the 2D map.
+- **The 3D map is the default** on computers that can show it, so your playtest sees it at once. The plan had proposed keeping 3D behind a setting until approval; switching back to 2D is one click in Settings.
+- **Data:** a new display-only file, `data/map/relief.bin.gz`. No game data changed.
+- **Tests:** browser tests are split into a 2D project (the game suite) and a 3D project (the map test).
+
+## How to playtest
+Follow `docs/PLAYTEST_PHASE_10.md` (about 40 minutes, 15 steps).
+
+## Next
+After your approval I will tag `phase-10`. Possible next steps for the 3D map:
+- painted ground textures;
+- more building variety within each style;
+- marching animations;
+- weather;
+- day and night;
+- a globe view.

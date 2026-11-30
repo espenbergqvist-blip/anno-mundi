@@ -1,6 +1,8 @@
 # PROGRESS
 
 ## Current phase
+**Phase 10 — The world in 3D.** Started 30 November 2026 at the owner's request (plan: `docs/PHASE10_PLAN.md`); built, tested and deployed on 30 November 2026. **Waiting for the owner's playtest and "approved".** Report: `docs/PHASE10_REPORT.md`.
+
 **Phase 9 — A bigger world.** Started 29 November 2026 at the owner's request (plan: `docs/PHASE9_PLAN.md`); built, tested and deployed on 29 November 2026. Owner decisions: settlements by historical density, about 32 cultures (41 delivered), about 40 more realms, turn limit 20 s. **Approved by the owner on 29 November 2026 and tagged `phase-9`.** Report: `docs/PHASE9_REPORT.md`.
 
 **Phase 8 — Hot-seat and polish.** Started 29 November 2026 (plan: `docs/PHASE8_PLAN.md`); built, tested and deployed on 29 November 2026, with owner requests (fleets lift the fog; right-click a fleet to board; impossible buildings hidden; tear down buildings). **Approved by the owner on 29 November 2026 and tagged `phase-8`.** Report: `docs/PHASE8_REPORT.md`. Phase 8 is the last phase in the brief.
@@ -62,8 +64,10 @@
   - a filter for the turn summary's Elsewhere (Near me, Wars, Rulers, All);
   - an Idle settlements list (top bar and the I key).
 
+- **Phase 10:** a 3D campaign map (three.js) beside the 2D map: relief from ETOPO, real coastlines, depth-coloured sea with waves and foam, rivers, forests by climate, towns in 25 architecture families with 47 palettes and faith-specific buildings, the 8 Great Cities' landmarks, armies and ships by culture; Settings: Map 3D / 2D with automatic fallback; 60 fps on an M4.
+
 ## Next
-1. Small follow-ups from the owner's notes and `docs/IDEAS.md`, one at a time.
+1. Owner playtest of Phase 10 (`docs/PLAYTEST_PHASE_10.md`), then tag `phase-10`.
 
 ## Known issues
 - The three richest AI realms still pass 1 million coin by turn 200 (mid-sized realms are near balance); more spending sinks arrive with Phase 4 characters and Phase 5 payments.

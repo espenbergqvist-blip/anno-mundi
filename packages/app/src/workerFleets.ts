@@ -8,6 +8,7 @@ import {
   eraOf,
   chebyshev,
   findPath,
+  groupOf,
   findSeaPath,
   fleetCapacity,
   harbourTile,
@@ -40,6 +41,7 @@ export function fleetMarkers(world: World, s: GameState, me: string | null, cols
         units: f.ships.length,
         spent: f.movement <= 0,
         fleet: true,
+        group: groupOf(world, world.factions[f.owner]?.culture ?? ''),
         royal: false,
       };
     });
