@@ -10,6 +10,8 @@ export * from './save.ts';
 export * from './state.ts';
 export * from './turn.ts';
 export * from './util/sortedIds.ts';
+export { forgetDerived, setVerifyCaches } from './util/verify.ts';
+export * from './indexes.ts';
 export * from './data/schemas.ts';
 export * from './data/mapFormat.ts';
 export * from './economy/rules.ts';

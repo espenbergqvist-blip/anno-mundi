@@ -7,7 +7,7 @@ import {
   AGENT_KINDS,
   agentCap,
   agentChance,
-  applyCommands,
+  applyCommandsStep,
   dateOfTurn,
   effectiveAttrs,
   findPath,
@@ -20,10 +20,12 @@ import {
   sortedIds,
   type AgentKind,
   type Command,
+  type GameEvent,
   type GameState,
   type World,
 } from '@anno/sim';
 import type { Budget } from './budget.ts';
+import type { Plan } from './militaryAi.ts';
 
 export interface CourtSettings {
   /** An action is tried only at this success chance or better (bp). */
@@ -55,13 +57,26 @@ export function decideCourt(
   settings: CourtSettings,
   budget: Budget,
 ): Command[] {
+  return planCourt(world, state, faction, settings, budget).commands;
+}
+
+/** `decideCourt`, also returning the state its orders arrived at and the events on the way. */
+export function planCourt(
+  world: World,
+  state: GameState,
+  faction: string,
+  settings: CourtSettings,
+  budget: Budget,
+): Plan {
   const out: Command[] = [];
+  const events: GameEvent[] = [];
   let s = state;
   const issue = (cmd: Command) => {
-    const r = applyCommands(world, s, [cmd]);
+    const r = applyCommandsStep(world, s, [cmd]);
     if (r.events.some((e) => e.type === 'CommandRejected')) return false;
     s = r.state;
     out.push(cmd);
+    for (const e of r.events) events.push(e);
     return true;
   };
   const year = yearOf(s);
@@ -117,7 +132,7 @@ export function decideCourt(
     if (!best) break;
     issue({ type: 'AssignGovernor', factionId: faction, settlementId: sid, characterId: best.id });
   }
-  return out;
+  return { commands: out, state: s, events };
 }
 
 /** Recruitment priority by personality-neutral usefulness. */
@@ -130,18 +145,31 @@ export function decideAgents(
   settings: CourtSettings,
   budget: Budget,
 ): Command[] {
-  if (!world.map) return [];
+  return planAgents(world, state, faction, settings, budget).commands;
+}
+
+/** `decideAgents`, also returning the state its orders arrived at and the events on the way. */
+export function planAgents(
+  world: World,
+  state: GameState,
+  faction: string,
+  settings: CourtSettings,
+  budget: Budget,
+): Plan {
+  if (!world.map) return { commands: [], state, events: [] };
   const out: Command[] = [];
+  const events: GameEvent[] = [];
   let s = state;
   const issue = (cmd: Command) => {
-    const r = applyCommands(world, s, [cmd]);
+    const r = applyCommandsStep(world, s, [cmd]);
     if (r.events.some((e) => e.type === 'CommandRejected')) return false;
     s = r.state;
     out.push(cmd);
+    for (const e of r.events) events.push(e);
     return true;
   };
   const fs = s.factions[faction];
-  if (!fs) return out;
+  if (!fs) return { commands: out, state: s, events };
   const owned = sortedIds(s.settlements).filter((id) => s.settlements[id]!.owner === faction);
   const religion = world.factions[faction]?.religion ?? '';
 
@@ -254,7 +282,7 @@ export function decideAgents(
     if (path && path.tiles.length)
       issue({ type: 'MoveAgent', factionId: faction, agentId: aid, path: path.tiles });
   }
-  return out;
+  return { commands: out, state: s, events };
 }
 
 /** Where an idle agent should go (a tile), or null to stay. */

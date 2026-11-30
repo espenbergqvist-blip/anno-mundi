@@ -11,7 +11,8 @@
  */
 import { canSailDeep, type World } from '../economy/world.ts';
 import type { GameState } from '../state.ts';
-import { sortedIds } from '../util/sortedIds.ts';
+import { compareIds, sortedIds, stableIds } from '../util/sortedIds.ts';
+import { verifyingCaches } from '../util/verify.ts';
 import { pairKey } from './relations.ts';
 
 /**
@@ -36,28 +37,84 @@ export function distanceKm(world: World, a: string, b: string): number {
 
 const cache = new WeakMap<object, Map<string, Set<string>>>();
 
+/** The other settlements within the farthest possible land reach of one settlement, nearest first. */
+interface Near {
+  ids: string[];
+  km: number[];
+}
+const nearCache = new WeakMap<World, { capKm: number; by: Map<string, Near> }>();
+
+/**
+ * Speed pass (December 2026): settlements never move, so each one's neighbours by distance are
+ * worked out once per world (on first use) up to the farthest reach any settlement can have: the
+ * base reach plus every road and market level. A realm's reach then looks only at the settlements
+ * near its own, not at all 1,500 for each of them.
+ */
+function nearOf(world: World, sid: string): { capKm: number; near: Near } {
+  let w = nearCache.get(world);
+  if (!w) {
+    const r = world.diplomacy;
+    const capKm =
+      r.reachKm +
+      (world.buildings['roads']?.levels.length ?? 0) * r.reachKmPerRoad +
+      (world.buildings['markets']?.levels.length ?? 0) * r.reachKmPerMarket;
+    nearCache.set(world, (w = { capKm, by: new Map() }));
+  }
+  let near = w.by.get(sid);
+  if (!near) {
+    const found: { id: string; km: number }[] = [];
+    for (const other of stableIds(world.settlementTile)) {
+      const km = distanceKm(world, sid, other);
+      if (km <= w.capKm) found.push({ id: other, km });
+    }
+    found.sort((x, y) => x.km - y.km || compareIds(x.id, y.id));
+    near = { ids: found.map((x) => x.id), km: found.map((x) => x.km) };
+    w.by.set(sid, near);
+  }
+  return { capKm: w.capKm, near };
+}
+
 /** Realms that `faction`'s own settlements reach (one direction). */
 function reachedBy(world: World, state: GameState, faction: string): Set<string> {
   const byState = cache.get(state.settlements) ?? new Map<string, Set<string>>();
   cache.set(state.settlements, byState);
   const hit = byState.get(faction);
   if (hit) return hit;
+  const out = computeReach(world, state, faction, true);
+  if (verifyingCaches()) {
+    const slow = computeReach(world, state, faction, false);
+    if (slow.size !== out.size || [...slow].some((f) => !out.has(f)))
+      throw new Error(`reach: the neighbour lists disagree with the full scan for ${faction}`);
+  }
+  byState.set(faction, out);
+  return out;
+}
+
+function computeReach(world: World, state: GameState, faction: string, fast: boolean): Set<string> {
   const out = new Set<string>();
   const r = world.diplomacy;
   const deep = canSailDeep(world, faction, state);
   const ownerOf = (sid: string) => state.settlements[sid]?.owner;
-  for (const sid of sortedIds(state.settlements)) {
+  for (const sid of stableIds(state.settlements)) {
     const st = state.settlements[sid]!;
     if (st.owner !== faction) continue;
     const km =
       r.reachKm +
       (st.buildings['roads'] ?? 0) * r.reachKmPerRoad +
       (st.buildings['markets'] ?? 0) * r.reachKmPerMarket;
-    for (const other of sortedIds(state.settlements)) {
-      const o = ownerOf(other);
-      if (!o || o === faction || out.has(o)) continue;
-      if (distanceKm(world, sid, other) <= km) out.add(o);
-    }
+    const { capKm, near } = nearOf(world, sid);
+    if (fast && km <= capKm) {
+      // Nearest first: stop at the first settlement beyond this one's reach.
+      for (let i = 0; i < near.ids.length && near.km[i]! <= km; i++) {
+        const o = ownerOf(near.ids[i]!);
+        if (o && o !== faction) out.add(o);
+      }
+    } else
+      for (const other of stableIds(state.settlements)) {
+        const o = ownerOf(other);
+        if (!o || o === faction || out.has(o)) continue;
+        if (distanceKm(world, sid, other) <= km) out.add(o);
+      }
     const harbour = st.buildings['ports'] ?? 0;
     if (harbour < 1) continue;
     const seaTiles = r.reachSeaTiles * (1 + harbour);
@@ -69,7 +126,6 @@ function reachedBy(world: World, state: GameState, faction: string): Set<string>
   }
   out.delete(faction);
   out.delete('independent');
-  byState.set(faction, out);
   return out;
 }
 

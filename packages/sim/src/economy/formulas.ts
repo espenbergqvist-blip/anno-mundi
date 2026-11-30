@@ -6,6 +6,7 @@
 import type { EffectSchema } from '../data/schemas.ts';
 import type { z } from 'zod';
 import { sortedIds } from '../util/sortedIds.ts';
+import { buildingEffects } from '../indexes.ts';
 import type { EconomyRules } from './rules.ts';
 import type { FactionState, GarrisonUnit, SettlementState } from './state.ts';
 import { canSailDeep, type World } from './world.ts';
@@ -15,13 +16,8 @@ type EffectKind = z.infer<typeof EffectSchema>['kind'];
 
 /** Sum of an effect over a settlement's buildings (each chain counts its current level only). */
 export function effect(world: World, st: SettlementState, kind: EffectKind): number {
-  let total = 0;
-  for (const chainId of sortedIds(st.buildings)) {
-    const level = st.buildings[chainId]!;
-    const lv = world.buildings[chainId]?.levels[level - 1];
-    if (!lv) continue;
-    for (const e of lv.effects) if (e.kind === kind) total += e.value;
-  }
+  // (Speed pass: a town's building totals are worked out once per building list, not per call.)
+  const total = buildingEffects(world, st.buildings).get(kind) ?? 0;
   // The owner's technologies (Phase 7), cached on the settlement at the end of each turn.
   return total + (st.techBonus?.[kind] ?? 0);
 }

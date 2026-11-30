@@ -7,7 +7,9 @@
  */
 import {
   acceptsPeace,
-  applyCommands,
+  applyCommandsStep,
+  armiesOf,
+  settlementsOf,
   deriveRng,
   estimateBattle,
   findPath,
@@ -24,10 +26,18 @@ import {
   type BattleSideInput,
   canSailDeep,
   type Command,
+  type GameEvent,
   type GameState,
   type World,
 } from '@anno/sim';
 import type { Budget } from './budget.ts';
+
+/** A planner's accepted orders, the state they arrived at, and the events on the way. */
+export interface Plan {
+  commands: Command[];
+  state: GameState;
+  events: GameEvent[];
+}
 
 export interface MilitarySettings {
   warGraceYears: number;
@@ -64,11 +74,9 @@ function strengthOf(world: World, units: readonly { unit: string; men: number }[
 /** Total military strength of a faction (garrisons and armies). */
 export function factionStrength(world: World, state: GameState, faction: string): number {
   let s = 0;
-  for (const id of sortedIds(state.settlements))
-    if (state.settlements[id]!.owner === faction)
-      s += strengthOf(world, state.settlements[id]!.garrison);
-  for (const id of sortedIds(state.armies))
-    if (state.armies[id]!.owner === faction) s += strengthOf(world, state.armies[id]!.units);
+  for (const id of settlementsOf(state.settlements, faction))
+    s += strengthOf(world, state.settlements[id]!.garrison);
+  for (const id of armiesOf(state.armies, faction)) s += strengthOf(world, state.armies[id]!.units);
   return s;
 }
 
@@ -130,15 +138,32 @@ export function decideMilitary(
   settings: MilitarySettings,
   budgets: { targets: Budget; resolves: Budget },
 ): Command[] {
+  return planMilitary(world, state, faction, settings, budgets).commands;
+}
+
+/**
+ * `decideMilitary`, also returning the state its orders arrived at and what happened on the way
+ * (speed pass): every order is tried on a working copy as it is chosen, so the turn can take that
+ * result instead of applying the orders again.
+ */
+export function planMilitary(
+  world: World,
+  state: GameState,
+  faction: string,
+  settings: MilitarySettings,
+  budgets: { targets: Budget; resolves: Budget },
+): Plan {
   const fdata = world.factions[faction];
-  if (!fdata || !world.map || !state.factions[faction]) return [];
+  if (!fdata || !world.map || !state.factions[faction]) return { commands: [], state, events: [] };
   const out: Command[] = [];
+  const events: GameEvent[] = [];
   let s = state;
   const issue = (cmd: Command) => {
-    const r = applyCommands(world, s, [cmd]);
+    const r = applyCommandsStep(world, s, [cmd]);
     if (r.events.some((e) => e.type === 'CommandRejected')) return false;
     s = r.state;
     out.push(cmd);
+    for (const e of r.events) events.push(e);
     return true;
   };
   const rng = deriveRng(
@@ -162,7 +187,7 @@ export function decideMilitary(
   }
 
   // 2. War declaration on a weaker neighbour.
-  const owned = sortedIds(s.settlements).filter((id) => s.settlements[id]!.owner === faction);
+  const owned = settlementsOf(s.settlements, faction);
   const wars = s.wars.filter((w) => w.split('|').includes(faction)).length;
   if (years >= settings.warGraceYears && wars < settings.maxWars && owned.length > 0) {
     // Difficulty (Phase 7): aggression scales how readily computer realms declare war.
@@ -209,7 +234,7 @@ export function decideMilitary(
   });
 
   // 3. Field armies: form one from the strongest garrison when there are targets and too few armies.
-  const armies = () => sortedIds(s.armies).filter((id) => s.armies[id]!.owner === faction);
+  const armies = () => armiesOf(s.armies, faction);
   if (targets.length > 0) {
     const wanted = Math.max(1, Math.ceil(owned.length / settings.fieldArmyPerSettlements));
     if (armies().length < wanted) {
@@ -390,5 +415,5 @@ export function decideMilitary(
     if (chance >= settings.attackMinBp)
       issue({ type: 'Sally', factionId: faction, settlementId: id, stance: 'balanced' });
   }
-  return out;
+  return { commands: out, state: s, events };
 }

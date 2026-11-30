@@ -12,6 +12,7 @@ import type { World } from '../economy/world.ts';
 import { endWar, isLosing, startWar, yearsAtWar } from '../military/war.ts';
 import type { GameState } from '../state.ts';
 import { sortedIds } from '../util/sortedIds.ts';
+import { armiesOf, settlementsOf } from '../indexes.ts';
 import { attitude } from './attitude.ts';
 import { inContact } from './reach.ts';
 import {
@@ -185,9 +186,8 @@ function strength(world: World, s: GameState, f: string): number {
       if (d) total += u.men * (d.attack + d.defence + d.armour + d.missile + 1);
     }
   };
-  for (const id of sortedIds(s.settlements))
-    if (s.settlements[id]!.owner === f) add(s.settlements[id]!.garrison);
-  for (const id of sortedIds(s.armies)) if (s.armies[id]!.owner === f) add(s.armies[id]!.units);
+  for (const id of settlementsOf(s.settlements, f)) add(s.settlements[id]!.garrison);
+  for (const id of armiesOf(s.armies, f)) add(s.armies[id]!.units);
   return total;
 }
 

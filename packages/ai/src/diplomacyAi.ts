@@ -24,6 +24,8 @@ import {
   type GameState,
   type World,
   inContact,
+  armiesOf,
+  settlementsOf,
 } from '@anno/sim';
 import type { Budget } from './budget.ts';
 
@@ -37,10 +39,9 @@ export interface DiplomacySettings {
 
 function strength(world: World, s: GameState, f: string): number {
   let total = 1;
-  for (const id of sortedIds(s.settlements))
-    if (s.settlements[id]!.owner === f) for (const g of s.settlements[id]!.garrison) total += g.men;
-  for (const id of sortedIds(s.armies))
-    if (s.armies[id]!.owner === f) for (const u of s.armies[id]!.units) total += u.men;
+  for (const id of settlementsOf(s.settlements, f))
+    for (const g of s.settlements[id]!.garrison) total += g.men;
+  for (const id of armiesOf(s.armies, f)) for (const u of s.armies[id]!.units) total += u.men;
   return total;
 }
 
@@ -77,9 +78,7 @@ export function decideDiplomacy(
   };
 
   // Realms that matter: neighbours by land, and every realm we have relations with.
-  const owned = sortedIds(state.settlements).filter(
-    (id) => state.settlements[id]!.owner === faction,
-  );
+  const owned = settlementsOf(state.settlements, faction);
   const near = new Set<string>();
   for (const id of owned)
     for (const n of world.neighbours[id] ?? []) {
