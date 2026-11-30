@@ -865,6 +865,13 @@ export function App({ map, worker }: { map: MapInput; worker: Comlink.Remote<Wor
       if (plan.movePath.length === 0) return;
       const ok = await send({ type: 'MoveArmy', factionId: me ?? '', armyId, path: plan.movePath });
       viewRef.current?.setPathPreview(null);
+      // Owner request: stopped by an enemy army's zone on the way? Say so: it can still attack.
+      if (ok && !plan.target) {
+        const near = await worker.adjacentEnemies(armyId);
+        const detail = await worker.armyDetail(armyId);
+        if (near.length && detail && detail.movement > 0)
+          flash(t('army.intercepted', { owner: near[0]!.ownerName }));
+      }
       if (ok && plan.target) {
         // Arrived next to the target with movement left: offer the attack straight away.
         const again = await worker.planRoute(armyId, col, row);

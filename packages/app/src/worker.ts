@@ -22,6 +22,7 @@ import {
   findPath,
   currentSnow,
   moveStepCost,
+  chebyshev,
   isHostile,
   movementOf,
   previewBattle,
@@ -921,6 +922,22 @@ const api = {
     );
   },
   armyDetail,
+  /** Hostile armies right beside an army (owner request: an intercepted army may attack them). */
+  adjacentEnemies(armyId: string): { id: string; ownerName: string }[] {
+    const s = game();
+    const a = s.armies[armyId];
+    if (!a) return [];
+    return sortedIds(s.armies)
+      .filter((id) => {
+        const o = s.armies[id]!;
+        return (
+          o.owner !== a.owner &&
+          isHostile(s, a.owner, o.owner) &&
+          chebyshev(world, a.tile, o.tile) <= 1
+        );
+      })
+      .map((id) => ({ id, ownerName: nameOfFaction(s.armies[id]!.owner) }));
+  },
   relations: () => relationsView(world, game(), playerFaction()),
   dealOptions: (target: string) => dealOptions(world, game(), playerFaction(), target),
   dealPreview: (target: string, items: DealItem[]) =>

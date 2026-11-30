@@ -12,7 +12,7 @@ import {
 } from '../testing/fixtures.ts';
 import { applyCommands, processTurn } from '../turn.ts';
 import { tradeLinks } from '../economy/formulas.ts';
-import { moveArmy, movementOf, warKey } from './armyCommands.ts';
+import { ZOC_ATTACK_MOVEMENT, moveArmy, movementOf, warKey } from './armyCommands.ts';
 import { IMPASSABLE, hostileZoc, stepCost } from './movement.ts';
 import { findPath, landComponents, sameLandMass } from './path.ts';
 import type { ArmyState } from './state.ts';
@@ -91,7 +91,20 @@ describe('zones of control (brief §5.8, the four standard cases)', () => {
     const out = moveArmy(world, s, 'mine', path);
     expect(out.stop).toBe('zoc');
     expect(out.state.armies['mine']!.tile).toBe(T(103, 194));
-    expect(out.state.armies['mine']!.movement).toBe(0);
+    // Owner request: it cannot march on, but it may still attack the army that stopped it.
+    expect(out.state.armies['mine']!.movement).toBe(ZOC_ATTACK_MOVEMENT);
+    const on = moveArmy(world, out.state, 'mine', [T(102, 195)]);
+    expect(on.state.armies['mine']!.tile).toBe(T(103, 194));
+    const attack = applyCommands(world, out.state, [
+      {
+        type: 'AttackArmy',
+        factionId: 'alpha',
+        armyId: 'mine',
+        targetArmyId: 'foe',
+        stance: 'balanced',
+      },
+    ]);
+    expect(attack.events.map((e) => e.type)).not.toContain('CommandRejected');
   });
 
   it('2. an army cannot slip between two enemy zones without stopping', () => {
