@@ -1525,7 +1525,7 @@ export function App({ map, worker }: { map: MapInput; worker: Comlink.Remote<Wor
           onTech={() => void openTech()}
           onEncyclopedia={() => setDialog('encyclopedia')}
           onSettings={() => setDialog('settings')}
-          idleCount={game?.idle.length}
+          idleCount={(game?.idle.length ?? 0) + (game?.idleArmies.length ?? 0)}
           onIdle={() => setShowIdle((v) => !v)}
         />
       )}
@@ -1656,6 +1656,16 @@ export function App({ map, worker }: { map: MapInput; worker: Comlink.Remote<Wor
       {showIdle && game && !handover && game.playerFactionId && (
         <IdleSettlements
           items={game.idle}
+          armies={game.idleArmies}
+          onPickArmy={(id) => {
+            setSelected(null);
+            setFleetSel(null);
+            setAgentSel(null);
+            setArmySel(id);
+            void worker.armyDetail(id).then((d) => {
+              if (d) viewRef.current?.centerOn(d.col, d.row);
+            });
+          }}
           onPick={(id) => {
             setArmySel(null);
             setFleetSel(null);

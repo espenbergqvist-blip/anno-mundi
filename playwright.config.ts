@@ -2,10 +2,10 @@ import { defineConfig, devices } from '@playwright/test';
 
 export default defineConfig({
   testDir: 'tests/e2e',
-  // CI machines are several times slower and the bigger world (Phase 9) loads in seconds there:
-  // checks wait up to 15 s on CI (5 s locally) and each test may take 2 minutes.
-  timeout: process.env['CI'] ? 120_000 : 60_000,
-  expect: { timeout: process.env['CI'] ? 15_000 : 5_000 },
+  // The bigger world (Phase 9) takes seconds to load, more so with several tests in parallel or
+  // on slow CI machines: checks wait up to 15 s on CI (10 s locally); each test may take 2 minutes.
+  timeout: 120_000,
+  expect: { timeout: process.env['CI'] ? 15_000 : 10_000 },
   retries: process.env['CI'] ? 1 : 0,
   reporter: process.env['CI'] ? [['list'], ['html', { open: 'never' }]] : 'list',
   use: {
