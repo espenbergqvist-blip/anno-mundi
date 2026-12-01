@@ -11,7 +11,9 @@ import type { World } from '../economy/world.ts';
 import { IMPASSABLE, currentSnow, isHostile, stepCost } from '../military/movement.ts';
 import { rollBp, type RngState } from '../rng.ts';
 import type { GameState } from '../state.ts';
-import { sortedIds, stableIds } from '../util/sortedIds.ts';
+import { sameKeysAs, sortedIds, stableIds } from '../util/sortedIds.ts';
+import { forgetDerived } from '../util/verify.ts';
+import type { CommandBatch } from '../commands.ts';
 import { agentsOf, settlementsOf } from '../indexes.ts';
 import { effectiveAttrs } from '../characters/traits.ts';
 import { namesOf } from '../culture.ts';
@@ -388,6 +390,8 @@ export function applyAgentCommand(
   world: World,
   state: GameState,
   cmd: AgentCommand,
+  /** The caller's batch (see CommandBatch): a move writes into the batch's own agents record. */
+  batch?: CommandBatch,
 ): { state: GameState; events: AgentEvent[] } {
   if (cmd.type === 'RecruitAgent') {
     const id = `agent_${state.meta.nextAgentId}`;
@@ -442,10 +446,18 @@ export function applyAgentCommand(
       movement -= cost;
       tile = next;
     }
-    return {
-      state: { ...state, agents: { ...state.agents, [agent.id]: { ...agent, tile, movement } } },
-      events: [],
-    };
+    const moved = { ...agent, tile, movement };
+    if (batch && batch.own.has(state.agents)) {
+      // The batch's own copy, which nothing else has seen: write in place and drop what was
+      // worked out from its old contents (speed pass: a computer realm moves all its agents one
+      // after another, and each move used to copy the record of every agent in the world).
+      (state.agents as Record<string, AgentState>)[agent.id] = moved;
+      forgetDerived(state.agents);
+      return { state, events: [] };
+    }
+    const agents = sameKeysAs({ ...state.agents, [agent.id]: moved }, state.agents);
+    if (batch) batch.own.add(agents);
+    return { state: { ...state, agents }, events: [] };
   }
   // AgentAction: pay, roll, apply.
   const est = agentChance(world, state, cmd) as { chance: number; cost: number };

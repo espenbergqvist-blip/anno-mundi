@@ -59,6 +59,24 @@ export function stableIds(record: Readonly<Record<string, unknown>>): readonly s
 }
 
 /**
+ * Tells `stableIds` that `copy` has exactly the keys of `original` (a copy with one value
+ * replaced), so the copy's keys need not be listed and checked again. With the checks on, the
+ * claim is verified.
+ */
+export function sameKeysAs<T extends object>(copy: T, original: object): T {
+  const hit = stable.get(original);
+  if (hit !== undefined && !stable.has(copy)) {
+    if (verifyingCaches()) {
+      if (!sameList(hit, Object.keys(copy).sort(compareIds)))
+        throw new Error('sameKeysAs: the copy does not have the keys of the original');
+      Object.seal(copy);
+    }
+    stable.set(copy, hit);
+  }
+  return copy;
+}
+
+/**
  * The key with the largest value; among equal values the smallest key (so the answer is the same
  * as walking the sorted keys and keeping the first maximum, without sorting). '' when empty.
  */

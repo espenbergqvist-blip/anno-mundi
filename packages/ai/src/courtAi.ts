@@ -12,6 +12,7 @@ import {
   armiesOf,
   charactersOf,
   merchantTiles,
+  newCommandBatch,
   settlementsAround,
   settlementsOf,
   dateOfTurn,
@@ -166,8 +167,11 @@ export function planAgents(
   const out: Command[] = [];
   const events: GameEvent[] = [];
   let s = state;
+  // One batch for all this realm's agent orders: they are tried one by one on states only this
+  // planner holds, so a move can write into the planner's own copy of the agents record.
+  const batch = newCommandBatch();
   const issue = (cmd: Command) => {
-    const r = applyCommandsStep(world, s, [cmd]);
+    const r = applyCommandsStep(world, s, [cmd], batch);
     if (r.events.some((e) => e.type === 'CommandRejected')) return false;
     s = r.state;
     out.push(cmd);

@@ -31,6 +31,7 @@ import {
   CommandSchema,
   applyCommand,
   newCommandBatch,
+  type CommandBatch,
   isCombatCommand,
   validateCommand,
 } from './commands.ts';
@@ -63,7 +64,7 @@ import type { GameEvent } from './events.ts';
 import { nextInt, rollBp, type RngState } from './rng.ts';
 import type { GameState } from './state.ts';
 import { forgetIndexes } from './util/verify.ts';
-import { compareIds, sortedIds, stableIds } from './util/sortedIds.ts';
+import { compareIds, sameKeysAs, sortedIds, stableIds } from './util/sortedIds.ts';
 import { cultureKinship } from './culture.ts';
 
 export interface TurnResult {
@@ -103,10 +104,14 @@ export function applyCommandsStep(
   world: World,
   state: GameState,
   commands: readonly Command[],
+  /**
+   * The caller's own batch, to carry on over several calls: only for a caller that alone holds
+   * the states in between (a turn in progress, a planner trying its orders one by one).
+   */
+  batch: CommandBatch = newCommandBatch(),
 ): { state: GameState; events: GameEvent[]; ended: Set<string> } {
   const events: GameEvent[] = [];
   const ended = new Set<string>();
-  const batch = newCommandBatch();
   let s = state;
   for (const raw of commands) {
     const parsed = CommandSchema.safeParse(raw);
@@ -228,7 +233,7 @@ export function applyCommandsStep(
       events.push(...r.events, ...extra);
     } else if (isPostCommand(cmd)) s = applyPostCommand(world, s, cmd);
     else if (isAgentCommand(cmd)) {
-      const r = applyAgentCommand(world, s, cmd);
+      const r = applyAgentCommand(world, s, cmd, batch);
       s = r.state;
       events.push(...r.events);
       // Assassins: a killing leaves a grievance; a caught assassin costs reputation (brief §5.10).
@@ -265,6 +270,13 @@ export class TurnInProgress {
   private readonly ended = new Set<string>();
   private readonly start: GameState;
   private readonly world: World;
+  /**
+   * One batch for the whole turn: the copies the turn's economy orders make are the turn's own
+   * until `finish`, so one realm's orders can write into the copy the realm before it made.
+   * (Whoever is shown `state` in between, a planner deciding its orders, only reads it, and is
+   * done before the next `apply`.)
+   */
+  private readonly batch = newCommandBatch();
 
   constructor(world: World, start: GameState) {
     this.world = world;
@@ -274,7 +286,7 @@ export class TurnInProgress {
 
   /** Validates and applies commands on the current state, in order. */
   apply(commands: readonly Command[]): void {
-    const r = applyCommandsStep(this.world, this.state, commands);
+    const r = applyCommandsStep(this.world, this.state, commands, this.batch);
     this.take(commands, r.state, r.events);
     for (const id of r.ended) this.ended.add(id);
   }
@@ -359,7 +371,8 @@ export function resolveTurn(world: World, stateIn: GameState, rngIn: RngState): 
   }
   const factions: Record<string, FactionState> = {};
   for (const id of sortedIds(state.factions)) factions[id] = { ...state.factions[id]! };
-  const ids = stableIds(settlements);
+  // (The copy has the keys of the record it was made from: they need not be sorted again.)
+  const ids = stableIds(sameKeysAs(settlements, state.settlements));
   const armies: Record<string, ArmyState> = {};
   for (const aid of sortedIds(state.armies))
     armies[aid] = { ...state.armies[aid]!, units: [...state.armies[aid]!.units] };
@@ -421,16 +434,21 @@ export function resolveTurn(world: World, stateIn: GameState, rngIn: RngState): 
   // 2. Income and upkeep (per faction, in id order).
   const income: Record<string, number> = {};
   const expenses: Record<string, number> = {};
+  // (Speed pass: whether two realms may trade is asked once per pair, not once per trade link.)
+  const tradeMemo = new Map<string, Map<string, boolean>>();
+  const canTrade = (a: string, b: string): boolean => {
+    let row = tradeMemo.get(a);
+    if (!row) tradeMemo.set(a, (row = new Map()));
+    let ok = row.get(b);
+    if (ok === undefined) row.set(b, (ok = tradeAllowed(state, a, b)));
+    return ok;
+  };
   for (const id of ids) {
     const st = settlements[id]!;
     if (st.owner === 'independent') continue;
     income[st.owner] =
       (income[st.owner] ?? 0) +
-      perTurn(
-        settlementIncomeYear(world, settlements, id, (a, b) => tradeAllowed(state, a, b)).net,
-        pacing,
-        turn,
-      );
+      perTurn(settlementIncomeYear(world, settlements, id, canTrade).net, pacing, turn);
     expenses[st.owner] =
       (expenses[st.owner] ?? 0) + perTurn(garrisonUpkeepYear(world, st), pacing, turn);
   }
