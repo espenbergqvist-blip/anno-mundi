@@ -36,6 +36,8 @@ const FOV = 38;
 const PAN_SPEED = 0.9; // screen heights per second
 /** Near detail for chunks closer than this (world units); far detail beyond. */
 const NEAR_LOD = 70;
+/** The finest terrain (twice the samples, smooth curves) for chunks closer than this. */
+const FINE_LOD = 26;
 /** Settlement models and trees show from this camera distance in; dots beyond. */
 const MODEL_DIST = 90;
 const TREE_DIST = 45;
@@ -61,6 +63,7 @@ interface Chunk {
   cy: number;
   far: THREE.Mesh;
   near: THREE.Mesh | null;
+  fine: THREE.Mesh | null;
   trees: THREE.Object3D | null;
   under: THREE.Object3D | null;
   rivers: THREE.Object3D | null;
@@ -106,6 +109,45 @@ export async function createMapView3D(host: HTMLElement, opts: MapViewOptions): 
   scene.add(sun, sun.target);
   // A lower afternoon sun from the south-west draws longer shadows across the relief.
   const post = makePost(renderer, scene, camera, 'high');
+  // Render scale (image pixels per screen pixel) for the 3D image. It starts at up to 1.5 on sharp
+  // screens and follows the frame rate: down when frames run long, back up when they are quick,
+  // so panning stays smooth on any machine (graphics pass).
+  const deviceScale = Math.max(1, window.devicePixelRatio || 1);
+  const maxScale = Math.min(2, deviceScale);
+  const minScale = 0.7;
+  let renderScale = Math.min(maxScale, 1.5);
+  let scaleCeiling = maxScale;
+  let scaleFrames = 0;
+  let scaleTime = 0;
+  let scaleCalm = 0;
+  function adaptScale(frameMs: number): void {
+    scaleFrames++;
+    scaleTime += frameMs;
+    if (scaleFrames < 45) return;
+    const avg = scaleTime / scaleFrames;
+    scaleFrames = 0;
+    scaleTime = 0;
+    let next = renderScale;
+    if (avg > 18.5 && renderScale > minScale) {
+      next = Math.max(minScale, renderScale - 0.125);
+      // Remember where it was too slow, so the scale does not keep bouncing back up to it.
+      scaleCeiling = Math.max(minScale, renderScale - 0.125);
+      scaleCalm = 0;
+    } else if (avg < 17.3) {
+      // Quick frames for a while: try a little sharper, up to the last level that was too slow.
+      scaleCalm++;
+      if (scaleCalm >= 6 && renderScale < Math.min(maxScale, scaleCeiling + 0.125)) {
+        next = Math.min(maxScale, renderScale + 0.125);
+        scaleCalm = 0;
+        // Every so often the ceiling is lifted again, in case the slow moment has passed.
+        scaleCeiling = Math.min(maxScale, scaleCeiling + 0.125);
+      }
+    } else scaleCalm = 0;
+    if (next !== renderScale) {
+      renderScale = next;
+      post.setSize(width, height, renderScale);
+    }
+  }
   const sunDir = new THREE.Vector3(-0.55, 0.62, 0.48).normalize();
 
   // ---- terrain ----
@@ -121,9 +163,10 @@ export async function createMapView3D(host: HTMLElement, opts: MapViewOptions): 
       const far = new THREE.Mesh(buildChunkGeometry(map, field, cx, cy, 4), terrain.material);
       far.receiveShadow = true;
       chunkRoot.add(far);
-      chunks.push({ cx, cy, far, near: null, trees: null, under: null, rivers: null });
+      chunks.push({ cx, cy, far, near: null, fine: null, trees: null, under: null, rivers: null });
     }
   const nearCache: Chunk[] = [];
+  const fineCache: Chunk[] = [];
 
   // ---- water ----
   const depthTex = makeDepthTexture(field);
@@ -276,7 +319,7 @@ export async function createMapView3D(host: HTMLElement, opts: MapViewOptions): 
     canvas.style.height = `${height}px`;
     camera.aspect = width / height;
     camera.updateProjectionMatrix();
-    post.setSize(width, height, renderer.getPixelRatio());
+    post.setSize(width, height, renderScale);
     dirty = true;
   }
   const ro = new ResizeObserver(resize);
@@ -506,7 +549,7 @@ export async function createMapView3D(host: HTMLElement, opts: MapViewOptions): 
       const d = Math.hypot(camPos.x - centerX, (camPos.y - 0) * 0.6, camPos.z - centerZ);
       const wantNear = d < NEAR_LOD + CHUNK * 0.7;
       if (wantNear && !c.near && budget-- > 0) {
-        c.near = new THREE.Mesh(buildChunkGeometry(map, field, c.cx, c.cy, 0.5), terrain.material);
+        c.near = new THREE.Mesh(buildChunkGeometry(map, field, c.cx, c.cy, 1), terrain.material);
         c.near.receiveShadow = true;
         chunkRoot.add(c.near);
         nearCache.push(c);
@@ -516,6 +559,23 @@ export async function createMapView3D(host: HTMLElement, opts: MapViewOptions): 
             chunkRoot.remove(old.near);
             old.near.geometry.dispose();
             old.near = null;
+          }
+        }
+      }
+      // The finest level (curved coasts and ridges) only right around a close camera.
+      const wantFine = wantNear && d < FINE_LOD + CHUNK * 0.7;
+      if (wantFine && !c.fine && budget === BUILDS_PER_FRAME) {
+        budget = 0; // built alone in its frame
+        c.fine = new THREE.Mesh(buildChunkGeometry(map, field, c.cx, c.cy, 0.5), terrain.material);
+        c.fine.receiveShadow = true;
+        chunkRoot.add(c.fine);
+        fineCache.push(c);
+        if (fineCache.length > 12) {
+          const old = fineCache.shift()!;
+          if (old !== c && old.fine) {
+            chunkRoot.remove(old.fine);
+            old.fine.geometry.dispose();
+            old.fine = null;
           }
         }
       }
@@ -538,12 +598,23 @@ export async function createMapView3D(host: HTMLElement, opts: MapViewOptions): 
         chunkRoot.add(c.under);
       }
       if (c.under) c.under.visible = wantUnder;
-      if ((wantNear && !c.near) || (wantTrees && !c.trees) || (wantUnder && !c.under)) dirty = true; // more to build next frame
+      if (
+        (wantNear && !c.near) ||
+        (wantFine && !c.fine) ||
+        (wantTrees && !c.trees) ||
+        (wantUnder && !c.under)
+      )
+        dirty = true; // more to build next frame
+      const showFine = wantFine && !!c.fine;
       c.far.position.x = offset;
-      c.far.visible = !(wantNear && c.near);
+      c.far.visible = !(wantNear && (c.near || showFine));
       if (c.near) {
         c.near.position.x = offset;
-        c.near.visible = wantNear;
+        c.near.visible = wantNear && !showFine;
+      }
+      if (c.fine) {
+        c.fine.position.x = offset;
+        c.fine.visible = showFine;
       }
       if (c.rivers) {
         c.rivers.position.x = offset;
@@ -756,11 +827,13 @@ export async function createMapView3D(host: HTMLElement, opts: MapViewOptions): 
   let statStart = performance.now();
   let lastMinimap = 0;
   const minFrameMs = opts.maxFps ? 1000 / opts.maxFps : 0;
+  let autoScale = true;
   function frame(now: number): void {
     raf = requestAnimationFrame(frame);
     const dt = Math.min(0.1, (now - last) / 1000);
     if (minFrameMs && now - last < minFrameMs - 1) return;
     worst = Math.max(worst, now - last);
+    if (autoScale) adaptScale(now - last);
     last = now;
     frames++;
     // Keyboard panning, rotation and tilt.
@@ -858,7 +931,32 @@ export async function createMapView3D(host: HTMLElement, opts: MapViewOptions): 
     tileAt(x: number, y: number): { col: number; row: number } | null;
     debugPath(): number;
     debugTrade(): number;
+    debugGfx(o: {
+      dpr?: number;
+      post?: boolean;
+      clouds?: boolean;
+      samples?: number;
+      borders?: boolean;
+      water?: boolean;
+      terrain?: boolean;
+    }): void;
   } = {
+    /** Tests and measuring: switch parts of the graphics on and off. */
+    debugGfx(o) {
+      if (o.dpr !== undefined) {
+        // A fixed render scale (the automatic one is switched off while measuring).
+        autoScale = false;
+        renderScale = o.dpr;
+        resize();
+      }
+      if (o.post !== undefined) post.setQuality(o.post ? 'high' : 'low');
+      if (o.clouds !== undefined) clouds.visible = o.clouds;
+      if (o.samples !== undefined) post.setSamples(o.samples);
+      if (o.borders !== undefined) for (const m of borderMeshes) m.visible = o.borders;
+      if (o.water !== undefined) water.mesh.visible = o.water;
+      if (o.terrain !== undefined) chunkRoot.visible = o.terrain;
+      dirty = true;
+    },
     /** Tests: how many trade routes are drawn. */
     debugTrade() {
       return tradeList ? tradeList.length : 0;

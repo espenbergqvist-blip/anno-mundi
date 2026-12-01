@@ -39,6 +39,35 @@ export function makeDepthTexture(f: HeightField): THREE.DataTexture {
   return t;
 }
 
+let waveTex: THREE.DataTexture | null = null;
+
+/**
+ * Wave slopes from the shared noise texture (graphics pass): the slope of each texel worked out
+ * once, so the water shader reads a wave's tilt in one fetch per octave instead of three.
+ */
+function waveTexture(noise: THREE.Texture): THREE.DataTexture {
+  if (waveTex) return waveTex;
+  const src = (noise.image as { data: Uint8Array; width: number }).data;
+  const N = (noise.image as { width: number }).width;
+  const d = new Uint8Array(N * N * 4);
+  const at = (x: number, y: number) => src[((y + N) % N) * N + ((x + N) % N)]! / 255;
+  for (let y = 0; y < N; y++)
+    for (let x = 0; x < N; x++) {
+      const i = (y * N + x) * 4;
+      d[i] = Math.round(128 + (at(x + 1, y) - at(x - 1, y)) * 127);
+      d[i + 1] = Math.round(128 + (at(x, y + 1) - at(x, y - 1)) * 127);
+      d[i + 2] = Math.round(at(x, y) * 255);
+      d[i + 3] = 255;
+    }
+  waveTex = new THREE.DataTexture(d, N, N, THREE.RGBAFormat);
+  waveTex.wrapS = waveTex.wrapT = THREE.RepeatWrapping;
+  waveTex.magFilter = THREE.LinearFilter;
+  waveTex.minFilter = THREE.LinearMipmapLinearFilter;
+  waveTex.generateMipmaps = true;
+  waveTex.needsUpdate = true;
+  return waveTex;
+}
+
 export interface WaterUniforms {
   uTime: { value: number };
   uCols: { value: number };
@@ -53,6 +82,7 @@ export interface WaterUniforms {
   uHazeFar: { value: number };
   uSkyTop: { value: THREE.Color };
   uNoise: { value: THREE.Texture };
+  uWaves: { value: THREE.Texture };
   uCloudTime: { value: number };
   uCloudShade: { value: number };
   uPaper: { value: number };
@@ -78,6 +108,7 @@ export function makeWater(
     uHazeFar: { value: 900 },
     uSkyTop: { value: new THREE.Color(0x4f7fae) },
     uNoise: { value: noise },
+    uWaves: { value: waveTexture(noise) },
     uCloudTime: cloudTime,
     uCloudShade: cloudShade,
     uPaper: paperMix,
@@ -95,18 +126,22 @@ void main() {
 }`,
     fragmentShader: `
 uniform float uTime, uCols, uRows, uFogOn, uHazeNear, uHazeFar;
-uniform sampler2D uDepth, uFog, uNoise;
+uniform sampler2D uDepth, uFog, uNoise, uWaves;
 uniform vec3 uSun, uCam, uHaze, uSkyTop;
 uniform float uCloudTime, uCloudShade, uPaper;
 varying vec3 vW;
 float vnoise(vec2 p) { return texture(uNoise, (p + 0.5) / 256.0).r; }
 ${CLOUD_GLSL}
 float waveFine = 1.0;
-// Wind waves in three octaves drifting in different directions, from the shared noise texture.
-float waves(vec2 p) {
-  return vnoise(p * 1.6 + vec2(uTime * 0.09, uTime * 0.06)) * 0.55
-       + vnoise(p * 4.1 - vec2(uTime * 0.13, -uTime * 0.1)) * 0.3 * waveFine
-       + vnoise(p * 10.7 + vec2(-uTime * 0.24, uTime * 0.19)) * 0.15 * waveFine;
+// Wind waves in three octaves drifting in different directions: their slopes, from the wave
+// texture (one fetch per octave). Scaled to slope per world unit.
+vec2 waveSlope(vec2 p) {
+  vec2 s = (texture(uWaves, (p * 1.6 + vec2(uTime * 0.09, uTime * 0.06) + 0.5) / 256.0).rg - 0.5) * 1.6 * 0.55;
+  if (waveFine > 0.0) {
+    s += (texture(uWaves, (p * 4.1 - vec2(uTime * 0.13, -uTime * 0.1) + 0.5) / 256.0).rg - 0.5) * 4.1 * 0.3 * waveFine;
+    s += (texture(uWaves, (p * 10.7 + vec2(-uTime * 0.24, uTime * 0.19) + 0.5) / 256.0).rg - 0.5) * 10.7 * 0.15 * waveFine;
+  }
+  return s;
 }
 void main() {
   vec2 tc = vec2(mod(vW.x, uCols), clamp(vW.z, 0.0, uRows));
@@ -123,10 +158,9 @@ void main() {
   col = mix(col, deep, smoothstep(0.16, 0.7, d));
   // Large slow variations (currents, wind on the water), so open sea is never a flat colour.
   col *= 0.9 + 0.2 * vnoise(vW.xz * 0.05 + uTime * 0.004);
-  float e = 0.04;
-  float w0 = waves(vW.xz);
   float amp = 0.55 + 0.45 * smoothstep(0.02, 0.3, d);
-  vec3 n = normalize(vec3((w0 - waves(vW.xz + vec2(e, 0.0))) * 1.4 * amp, 1.0, (w0 - waves(vW.xz + vec2(0.0, e))) * 1.4 * amp));
+  vec2 ws = waveSlope(vW.xz) * 0.056 * amp;
+  vec3 n = normalize(vec3(-ws.x, 1.0, -ws.y));
   vec3 v = normalize(uCam - vW);
   // Sky reflection (Schlick's fresnel): more at grazing angles, the sky's colour toward the horizon.
   float cosv = max(dot(v, n), 0.0);

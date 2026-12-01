@@ -251,39 +251,51 @@ int regionAt(vec2 tc) {
   float dry = dryness(base0);
   float green = smoothstep(0.0, 0.06, base0.g - base0.r) * (1.0 - dry);
   float flat0 = smoothstep(0.75, 0.92, vWNormal.y);
-  // Green lands: meadows in two greens, sunlit and shaded hollows.
-  float meadow = fbm(vWPos.xz * 4.0);
-  diffuseColor.rgb = mix(diffuseColor.rgb, diffuseColor.rgb * vec3(1.12, 1.08, 0.82), green * smoothstep(0.55, 0.8, meadow) * 0.6);
-  diffuseColor.rgb = mix(diffuseColor.rgb, diffuseColor.rgb * vec3(0.82, 0.92, 0.86), green * (1.0 - smoothstep(0.2, 0.45, meadow)) * 0.5);
+  // (Speed: each kind of detail is worked out only where it shows: close-in grass only close in,
+  // dunes only on dry ground, gullies only on mountains.)
+  // Green lands: meadows in two greens, sunlit and shaded hollows, and larger patches.
+  float meadow = 0.5;
+  float tuft = 0.5;
+  if (green > 0.01) {
+    meadow = fbm(vWPos.xz * 4.0);
+    diffuseColor.rgb = mix(diffuseColor.rgb, diffuseColor.rgb * vec3(1.12, 1.08, 0.82), green * smoothstep(0.55, 0.8, meadow) * 0.6);
+    diffuseColor.rgb = mix(diffuseColor.rgb, diffuseColor.rgb * vec3(0.82, 0.92, 0.86), green * (1.0 - smoothstep(0.2, 0.45, meadow)) * 0.5);
+    float patchy = vnoise(vWPos.xz * 0.9 + 5.0) * 0.65 + vnoise(vWPos.xz * 1.9 + 21.0) * 0.35;
+    diffuseColor.rgb *= mix(vec3(1.0), mix(vec3(0.8, 0.93, 0.76), vec3(1.14, 1.05, 0.8), smoothstep(0.3, 0.7, patchy)), green * mid * 0.6);
+  }
   // Close in: the ground's own texture. Tufts of grass in several greens, bare soil and worn
-  // patches, small stones; only where it is larger than a pixel (no shimmer far away).
-  float tuft = vnoise(vWPos.xz * 38.0) * 0.6 + vnoise(vWPos.xz * 83.0 + 5.0) * 0.4;
-  float soil = smoothstep(0.62, 0.78, fbm(vWPos.xz * 9.0 + 3.0)) * (1.0 - dry * 0.5);
-  vec3 grassVar = mix(vec3(0.74, 0.86, 0.68), vec3(1.16, 1.1, 0.84), tuft);
-  // Larger patches: lush hollows and sun-dried slopes, a tile or so across.
-  float patchy = fbm(vWPos.xz * 0.9 + 5.0);
-  diffuseColor.rgb *= mix(vec3(1.0), mix(vec3(0.8, 0.93, 0.76), vec3(1.14, 1.05, 0.8), smoothstep(0.3, 0.7, patchy)), green * mid * 0.6);
-  diffuseColor.rgb = mix(diffuseColor.rgb, diffuseColor.rgb * grassVar, green * fine * 0.9);
-  diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.36, 0.29, 0.2) * (0.8 + 0.4 * tuft), soil * fine * 0.45 * (green + dry * 0.4));
+  // patches; only where it is larger than a pixel (no shimmer far away).
+  if (fine > 0.01) {
+    tuft = vnoise(vWPos.xz * 38.0) * 0.6 + vnoise(vWPos.xz * 83.0 + 5.0) * 0.4;
+    float soil = smoothstep(0.62, 0.78, vnoise(vWPos.xz * 9.0 + 3.0) * 0.6 + vnoise(vWPos.xz * 19.0) * 0.4) * (1.0 - dry * 0.5);
+    vec3 grassVar = mix(vec3(0.74, 0.86, 0.68), vec3(1.16, 1.1, 0.84), tuft);
+    diffuseColor.rgb = mix(diffuseColor.rgb, diffuseColor.rgb * grassVar, green * fine * 0.9);
+    diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.36, 0.29, 0.2) * (0.8 + 0.4 * tuft), soil * fine * 0.45 * (green + dry * 0.4));
+  }
   // Lowland farmland: a faint patchwork of fields on flat green and dry-grass plains.
-  vec2 cell = floor(vWPos.xz * vec2(5.0, 7.0) + vec2(vnoise(vWPos.xz * 0.7) * 3.0, 0.0));
-  float pick = h21(cell);
-  float farm = flat0 * (1.0 - smoothstep(0.25, 0.45, vWPos.y)) * mid * (1.0 - dry * 0.7)
-    * smoothstep(0.45, 0.7, vnoise(vWPos.xz * 0.35 + 9.0));
-  vec3 crop = pick < 0.33 ? vec3(1.18, 1.08, 0.7) : pick < 0.66 ? vec3(0.86, 1.02, 0.8) : vec3(1.05, 0.92, 0.78);
-  diffuseColor.rgb = mix(diffuseColor.rgb, diffuseColor.rgb * crop, farm * 0.55);
-  // Sand dunes in the deserts: ridges drifting across the flat ground.
-  // Seas of sand alternate with flat gravel plains; the ridges bend and change spacing.
-  float warp = fbm(vWPos.xz * 0.6) * 4.0 + vnoise(vWPos.xz * 2.7) * 0.8;
-  // (Fixed direction and spacing: scaling the absolute position by a varying factor would
-  // shimmer into rings.)
-  float dune = 0.5 + 0.5 * sin(dot(vWPos.xz, vec2(0.8, 2.6)) * 3.2 + warp * 3.0);
-  dune = pow(dune, 2.5);
-  float erg = smoothstep(0.42, 0.62, fbm(vWPos.xz * 0.22 + 3.0));
-  float dunes = dry * flat0 * smoothstep(0.55, 0.75, base0.r + base0.g * 0.5) * mid * erg;
-  diffuseColor.rgb *= 1.0 + (dune - 0.3) * 0.16 * dunes;
-  // Gravel plains between the dune seas: darker, speckled.
-  diffuseColor.rgb *= 1.0 - dry * (1.0 - erg) * 0.08 * (0.6 + 0.8 * vnoise(vWPos.xz * 14.0)) * mid;
+  float lowland = flat0 * (1.0 - smoothstep(0.25, 0.45, vWPos.y)) * mid * (1.0 - dry * 0.7);
+  if (lowland > 0.01) {
+    vec2 cell = floor(vWPos.xz * vec2(5.0, 7.0) + vec2(vnoise(vWPos.xz * 0.7) * 3.0, 0.0));
+    float pick = h21(cell);
+    float farm = lowland * smoothstep(0.45, 0.7, vnoise(vWPos.xz * 0.35 + 9.0));
+    vec3 crop = pick < 0.33 ? vec3(1.18, 1.08, 0.7) : pick < 0.66 ? vec3(0.86, 1.02, 0.8) : vec3(1.05, 0.92, 0.78);
+    diffuseColor.rgb = mix(diffuseColor.rgb, diffuseColor.rgb * crop, farm * 0.55);
+  }
+  // Sand dunes in the deserts: seas of sand alternate with flat gravel plains.
+  float dune = 0.0;
+  float dunes = 0.0;
+  if (dry > 0.01 && mid > 0.01) {
+    float warp = fbm(vWPos.xz * 0.6) * 4.0 + vnoise(vWPos.xz * 2.7) * 0.8;
+    // (Fixed direction and spacing: scaling the absolute position by a varying factor would
+    // shimmer into rings.)
+    dune = 0.5 + 0.5 * sin(dot(vWPos.xz, vec2(0.8, 2.6)) * 3.2 + warp * 3.0);
+    dune = pow(dune, 2.5);
+    float erg = smoothstep(0.42, 0.62, fbm(vWPos.xz * 0.22 + 3.0));
+    dunes = dry * flat0 * smoothstep(0.55, 0.75, base0.r + base0.g * 0.5) * mid * erg;
+    diffuseColor.rgb *= 1.0 + (dune - 0.3) * 0.16 * dunes;
+    // Gravel plains between the dune seas: darker, speckled.
+    diffuseColor.rgb *= 1.0 - dry * (1.0 - erg) * 0.08 * (0.6 + 0.8 * vnoise(vWPos.xz * 14.0)) * mid;
+  }
   // Beaches and pale shallows along the coast; dark wet sand at the waterline.
   // (Land never sits below LAND_MIN, 0.025, so only the slope down to the sea is beach.)
   float shore = (1.0 - smoothstep(0.004, 0.012, vWPos.y + (n - 0.5) * 0.006));
@@ -298,15 +310,20 @@ int regionAt(vec2 tc) {
   float mtn = smoothstep(0.18, 0.6, vWPos.y) * (0.4 + 0.6 * smoothstep(0.1, 0.45, gSlope));
   // Gullies run downhill: the noise is stretched along the slope's direction, so it reads as
   // ridges and ravines carved by water rather than as random bumps.
-  vec2 down = length(rs) > 0.02 ? normalize(rs) : vec2(0.0, 1.0);
-  vec2 across = vec2(-down.y, down.x);
-  vec2 gp = vec2(dot(vWPos.xz, across) * 4.2, dot(vWPos.xz, down) * 1.1);
-  gp += vec2(vnoise(vWPos.xz * 1.3) * 2.0, 0.0);
-  float ridge = 1.0 - abs(2.0 * vnoise(gp) - 1.0);
-  float ridge2 = 1.0 - abs(2.0 * vnoise(gp * 2.3 + 11.0) - 1.0);
-  float crag = ridge * ridge * 0.7 + ridge2 * ridge2 * 0.3 * mid;
+  float crag = 0.0;
+  if (mtn > 0.01) {
+    vec2 down = length(rs) > 0.02 ? normalize(rs) : vec2(0.0, 1.0);
+    vec2 across = vec2(-down.y, down.x);
+    vec2 gp = vec2(dot(vWPos.xz, across) * 4.2, dot(vWPos.xz, down) * 1.1);
+    gp += vec2(vnoise(vWPos.xz * 1.3) * 2.0, 0.0);
+    float ridge = 1.0 - abs(2.0 * vnoise(gp) - 1.0);
+    float ridge2 = 1.0 - abs(2.0 * vnoise(gp * 2.3 + 11.0) - 1.0);
+    crag = ridge * ridge * 0.7 + ridge2 * ridge2 * 0.3 * mid;
+  }
   // Relief for the light: bumps, crags and dune ridges.
-  gTerrainH = (fbm(vWPos.xz * 6.0) * (0.6 + 0.8 * slope0()) * 0.014 + fbm(vWPos.xz * 22.0) * 0.004 * fine) * mid
+  float bumps = mid > 0.01 ? fbm(vWPos.xz * 6.0) * (0.6 + 0.8 * slope0()) * 0.014 : 0.0;
+  if (fine > 0.01) bumps += (vnoise(vWPos.xz * 22.0) * 0.6 + vnoise(vWPos.xz * 45.0) * 0.4) * 0.004 * fine;
+  gTerrainH = bumps * mid
     + crag * mtn * 0.05 * (0.35 + 0.65 * mid)
     + tuft * 0.0025 * fine
     + dune * dunes * 0.01;
@@ -534,13 +551,22 @@ export function buildChunkGeometry(
     }
     return v;
   };
+  // Heights on a grid one vertex wider on every side, so the normals can be taken from the grid
+  // itself (one smooth height per vertex instead of five).
+  const gx = nx + 2;
+  const gz = nz + 2;
+  const grid = new Float32Array(gx * gz);
+  for (let j = 0; j < gz; j++) {
+    const fy = Math.min(f.h - 1, Math.max(0, sy0 + (j - 1) * step));
+    for (let i = 0; i < gx; i++) grid[j * gx + i] = smooth(sx0 + (i - 1) * step, fy);
+  }
   for (let j = 0; j < nz; j++) {
     const fy = Math.min(f.h - 1, sy0 + j * step);
     for (let i = 0; i < nx; i++) {
       const fxRaw = sx0 + i * step;
       const k = j * nx + i;
       pos[k * 3] = (fxRaw + 0.5) / per;
-      pos[k * 3 + 1] = smooth(fxRaw, fy);
+      pos[k * 3 + 1] = grid[(j + 1) * gx + i + 1]!;
       pos[k * 3 + 2] = (fy + 0.5) / per;
       // Colour: bilinear between samples.
       const ix = Math.floor(fxRaw);
@@ -557,22 +583,20 @@ export function buildChunkGeometry(
           (colors[c01 + ch]! * (1 - tx) + colors[c11 + ch]! * tx) * ty;
     }
   }
-  // Normals from the height field itself, so neighbouring chunks (and levels) match exactly.
+  // Normals from the height grid (central differences), so neighbouring chunks match exactly.
   const nrm = new Float32Array(nx * nz * 3);
-  const d = Math.min(1, step);
-  for (let j = 0; j < nz; j++) {
-    const fy = Math.min(f.h - 1, sy0 + j * step);
+  const run = 2 * step;
+  for (let j = 0; j < nz; j++)
     for (let i = 0; i < nx; i++) {
-      const fx = sx0 + i * step;
-      const dx = ((smooth(fx + d, fy) - smooth(fx - d, fy)) / (2 * d)) * per;
-      const dz = ((smooth(fx, fy + d) - smooth(fx, fy - d)) / (2 * d)) * per;
+      const g = (j + 1) * gx + i + 1;
+      const dx = ((grid[g + 1]! - grid[g - 1]!) / run) * per;
+      const dz = ((grid[g + gx]! - grid[g - gx]!) / run) * per;
       const len = Math.hypot(dx, 1, dz);
       const k = (j * nx + i) * 3;
       nrm[k] = -dx / len;
       nrm[k + 1] = 1 / len;
       nrm[k + 2] = -dz / len;
     }
-  }
   const idx: number[] = [];
   for (let j = 0; j < nz - 1; j++)
     for (let i = 0; i < nx - 1; i++) {
