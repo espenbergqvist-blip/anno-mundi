@@ -225,6 +225,7 @@ export async function createMapView3D(host: HTMLElement, opts: MapViewOptions): 
   let tradeList: readonly TradeRouteView[] | null = null;
   let tradeWiden = 0;
   let borderMeshes: THREE.Mesh[] = [];
+  let politicalOn = false;
   let borderKey = '';
   const alertObjs = new Map<
     string,
@@ -311,7 +312,10 @@ export async function createMapView3D(host: HTMLElement, opts: MapViewOptions): 
     // Clouds from the middle zoom outward; thin enough far out to read the map through them.
     // Far out the map becomes the parchment atlas; the clouds clear away for it.
     paperMix.value = smoothstep(215, 320, cam.dist);
-    cloudShow.value = smoothstep(24, 60, cam.dist) * (1 - smoothstep(110, 240, cam.dist));
+    cloudShow.value = politicalOn
+      ? 0
+      : smoothstep(24, 60, cam.dist) * (1 - smoothstep(110, 240, cam.dist));
+    cloudShade.value = politicalOn || graphics === 'low' ? 0 : 1;
     dirty = true;
   }
 
@@ -1191,6 +1195,9 @@ export async function createMapView3D(host: HTMLElement, opts: MapViewOptions): 
       dirty = true;
     },
     setPolitical(regionColors) {
+      // The political map is a view of the realms: the clouds clear away for it.
+      politicalOn = !!regionColors;
+      updateCamera();
       if (!regionColors) {
         terrain.uniforms.uPolitical.value = 0;
       } else {

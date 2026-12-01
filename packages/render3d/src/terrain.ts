@@ -358,10 +358,48 @@ int regionAt(vec2 tc) {
   float peak = smoothstep(1.35, 1.7, vWPos.y + n * 0.18) * (0.55 + 0.45 * smoothstep(0.1, 0.35, slope));
   diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.93, 0.95, 0.98), peak * (1.0 - smoothstep(0.6, 0.85, slope)));
   // Seasonal snow (the simulation's climate rule, by hemisphere).
-  float tier = texture(uSnow, uv).r * 255.0;
   float level = tc.y < uEquatorRow ? uSnowNorth : uSnowSouth;
-  if (tier < 254.5 && tier <= level + 0.5 && vWPos.y > 0.0)
-    diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.94, 0.96, 1.0), 0.82 - 0.25 * smoothstep(0.4, 0.7, slope));
+  if (level >= 0.0 && vWPos.y > 0.0) {
+    // Which of the four nearest tiles lie under snow, blended between their centres and broken
+    // up with noise: the snowline wanders across the land instead of following tile edges.
+    vec2 g = tc - 0.5;
+    vec2 g0 = floor(g);
+    vec2 gf = g - g0;
+    float s00 = 0.0, s10 = 0.0, s01 = 0.0, s11 = 0.0;
+    for (int k = 0; k < 4; k++) {
+      vec2 o = vec2(float(k & 1), float(k >> 1));
+      ivec2 t = ivec2(int(mod(g0.x + o.x, uCols)), int(clamp(g0.y + o.y, 0.0, uRows - 1.0)));
+      float tr = texelFetch(uSnow, t, 0).r * 255.0;
+      float on = (tr < 254.5 && tr <= level + 0.5) ? 1.0 : 0.0;
+      if (k == 0) s00 = on; else if (k == 1) s10 = on; else if (k == 2) s01 = on; else s11 = on;
+    }
+    float covered = mix(mix(s00, s10, gf.x), mix(s01, s11, gf.x), gf.y);
+    float edge = vnoise(vWPos.xz * 1.6) * 0.6 + vnoise(vWPos.xz * 5.0) * 0.4;
+    float snowAmt = smoothstep(0.38, 0.62, covered + (edge - 0.5) * 0.55);
+    // Snow lies thinner under woods (the dark canopy shows through) and on steep rock.
+    float cover = (0.82 - 0.25 * smoothstep(0.4, 0.7, slope)) * (1.0 - 0.5 * woods * (0.6 + 0.4 * canopy));
+    diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.92, 0.95, 1.0), cover * snowAmt);
+  }
+  // The parchment atlas, far out: the land as a hand-drawn map. Paper with a faint wash of the
+  // land's own colour, relief shaded in sepia ink, hatched mountains, and inked coasts.
+  if (uPaper > 0.0) {
+    float grain = vnoise(vWPos.xz * 1.7) * 0.6 + vnoise(vWPos.xz * 7.0) * 0.4;
+    float blot = vnoise(vWPos.xz * 0.06 + 3.0);
+    vec3 parchment = vec3(0.80, 0.70, 0.50) * (0.9 + 0.12 * grain) * (0.92 + 0.12 * blot);
+    vec3 wash = mix(parchment, diffuseColor.rgb, 0.3);
+    // Hill shading in ink: slopes away from the light darken.
+    float lit = dot(gReliefN, normalize(vec3(-0.6, 0.7, -0.4)));
+    float shadeInk = smoothstep(0.95, 0.55, lit) * gLand;
+    wash *= 1.0 - 0.42 * shadeInk;
+    // Mountains hatched with short strokes across the slope.
+    vec2 hp = vWPos.xz * 5.5;
+    float hatch = smoothstep(0.55, 0.95, sin(hp.x * 1.6 + hp.y * 2.4 + vnoise(hp * 0.3) * 4.0) * 0.5 + 0.5);
+    wash = mix(wash, vec3(0.36, 0.26, 0.16), hatch * smoothstep(0.35, 0.8, vWPos.y) * 0.35 * gLand);
+    // Coast: an inked line where land meets sea.
+    float coastInk = 1.0 - smoothstep(0.005, 0.03, vWPos.y);
+    wash = mix(wash, vec3(0.25, 0.18, 0.11), coastInk * 0.8);
+    diffuseColor.rgb = mix(diffuseColor.rgb, wash, uPaper);
+  }
   // Political tint and borders.
   if (uPolitical > 0.0 && vWPos.y > 0.0) {
     int r = regionAt(tc);
@@ -397,26 +435,6 @@ int regionAt(vec2 tc) {
         diffuseColor.rgb = mix(diffuseColor.rgb, line, min(0.95, 0.65 + hits * 0.15));
       }
     }
-  }
-  // The parchment atlas, far out: the land as a hand-drawn map. Paper with a faint wash of the
-  // land's own colour, relief shaded in sepia ink, hatched mountains, and inked coasts.
-  if (uPaper > 0.0) {
-    float grain = vnoise(vWPos.xz * 1.7) * 0.6 + vnoise(vWPos.xz * 7.0) * 0.4;
-    float blot = vnoise(vWPos.xz * 0.06 + 3.0);
-    vec3 parchment = vec3(0.80, 0.70, 0.50) * (0.9 + 0.12 * grain) * (0.92 + 0.12 * blot);
-    vec3 wash = mix(parchment, diffuseColor.rgb, 0.3);
-    // Hill shading in ink: slopes away from the light darken.
-    float lit = dot(gReliefN, normalize(vec3(-0.6, 0.7, -0.4)));
-    float shadeInk = smoothstep(0.95, 0.55, lit) * gLand;
-    wash *= 1.0 - 0.42 * shadeInk;
-    // Mountains hatched with short strokes across the slope.
-    vec2 hp = vWPos.xz * 5.5;
-    float hatch = smoothstep(0.55, 0.95, sin(hp.x * 1.6 + hp.y * 2.4 + vnoise(hp * 0.3) * 4.0) * 0.5 + 0.5);
-    wash = mix(wash, vec3(0.36, 0.26, 0.16), hatch * smoothstep(0.35, 0.8, vWPos.y) * 0.35 * gLand);
-    // Coast: an inked line where land meets sea.
-    float coastInk = 1.0 - smoothstep(0.005, 0.03, vWPos.y);
-    wash = mix(wash, vec3(0.25, 0.18, 0.11), coastInk * 0.8);
-    diffuseColor.rgb = mix(diffuseColor.rgb, wash, uPaper);
   }
   // Cloud shadows drift over the land (the cloud above this point, along the sun's ray).
   if (uCloudShade * (1.0 - uPaper) > 0.0) {
