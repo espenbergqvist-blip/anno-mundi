@@ -105,13 +105,14 @@
   - armies next to a field battle join it, on both sides and with allies at war (at most 4 per side);
   - a **Make capital** button (1,000 coin, then 2 years before the next move);
   - five communication technologies cut the order and corruption cost of distance from the capital (at most −60%).
+
+  Saves stay compatible (optional fields). 397 unit tests and 26 browser tests pass; two 200-turn headless games ran with 0 invariant failures.
 - **Settlement signs, detailed towns, quieter roads** (owner request, 1 December 2026):
   - far-zoom shapes by size and kind (village circle, town diamond, city hexagon, castle triangle, capital star), shown in the Legend;
   - towns close in follow what is built: worship and government by level, health, military levels, every unique building;
   - houses with doors and windows, streets in towns;
   - fainter roads.
 
-  Saves stay compatible (optional fields). 397 unit tests and 26 browser tests pass; two 200-turn headless games ran with 0 invariant failures.
 - **Speed pass** (owner request, 1 December 2026; report: `docs/SPEED_PASS_REPORT.md`; rules for new code: `docs/ARCHITECTURE.md` §28). The game plays out exactly as before (identical state hashes on five long games); only the time changed:
   - computer turns in the whole world 5–6× faster (120 turns: 153.8 s → 26.7 s; slowest turn 2.47 s → 0.42 s), up to 10× in the regional slice;
   - one order in the browser 103 ms → 17 ms; end of turn until the next turn shows 0.65 s → 0.14 s; page load 2.62 s → 1.69 s;
