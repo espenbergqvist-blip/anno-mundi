@@ -6,6 +6,8 @@
  * reused only when the record's keys are exactly the same, in the same insertion order, as when it
  * was cached, so a record changed in place is always re-sorted. Callers get a fresh copy.
  */
+import { sameList, verifyingCaches } from './verify.ts';
+
 const cache = new WeakMap<object, { keys: string[]; sorted: string[] }>();
 
 export function sortedIds(record: Readonly<Record<string, unknown>>): string[] {
@@ -20,9 +22,86 @@ export function sortedIds(record: Readonly<Record<string, unknown>>): string[] {
       }
     if (same) return hit.sorted.slice();
   }
-  const sorted = keys.slice().sort(compareIds);
+  const sorted = inOrder(keys.slice());
   if (keys.length > 8) cache.set(record, { keys, sorted });
   return sorted.slice();
+}
+
+/**
+ * Speed pass (December 2026): the same sorted keys as `sortedIds`, for records that are never
+ * changed in place once they have been read here: the fields of a game state the simulation was
+ * handed (state is replaced, not edited) and the world's static data. The answer is remembered by
+ * the record object alone, so asking again costs almost nothing; `sortedIds` has to list all the
+ * keys again to check them, which for the world's 1,500 settlements, asked for thousands of times
+ * a turn, was a fifth of a turn's time.
+ *
+ * Never use this on a record a function is still building (adding or deleting keys): use
+ * `sortedIds` there. With `setVerifyCaches(true)` (on in the test suite) the record is sealed when
+ * it is first read, so adding or deleting a key afterwards throws at the place that does it, and
+ * every remembered answer is checked against the record's keys.
+ *
+ * The result is shared and frozen: iterate it, do not sort, push to or otherwise change it.
+ */
+const stable = new WeakMap<object, readonly string[]>();
+
+export function stableIds(record: Readonly<Record<string, unknown>>): readonly string[] {
+  const hit = stable.get(record);
+  if (hit !== undefined) {
+    if (verifyingCaches() && !sameList(hit, Object.keys(record).sort(compareIds)))
+      throw new Error('stableIds: a record was changed in place after it was first read');
+    return hit;
+  }
+  const sorted = Object.freeze(inOrder(Object.keys(record)));
+  stable.set(record, sorted);
+  // Tests: from now on adding or deleting a key of this record throws where it happens.
+  if (verifyingCaches()) Object.seal(record);
+  return sorted;
+}
+
+/**
+ * Tells `stableIds` that `copy` has exactly the keys of `original` (a copy with one value
+ * replaced), so the copy's keys need not be listed and checked again. With the checks on, the
+ * claim is verified.
+ */
+export function sameKeysAs<T extends object>(copy: T, original: object): T {
+  const hit = stable.get(original);
+  if (hit !== undefined && !stable.has(copy)) {
+    if (verifyingCaches()) {
+      if (!sameList(hit, Object.keys(copy).sort(compareIds)))
+        throw new Error('sameKeysAs: the copy does not have the keys of the original');
+      Object.seal(copy);
+    }
+    stable.set(copy, hit);
+  }
+  return copy;
+}
+
+/**
+ * The key with the largest value; among equal values the smallest key (so the answer is the same
+ * as walking the sorted keys and keeping the first maximum, without sorting). '' when empty.
+ */
+export function maxKey(record: Readonly<Record<string, number>>): string {
+  let best = '';
+  let bestValue = 0;
+  let any = false;
+  for (const key in record) {
+    const value = record[key]!;
+    if (!any || value > bestValue || (value === bestValue && key < best)) {
+      best = key;
+      bestValue = value;
+      any = true;
+    }
+  }
+  return best;
+}
+
+/**
+ * Sorts keys in place, skipping the sort when they already are in order: a record copied from one
+ * that was built in id order (most state records are) keeps that order.
+ */
+function inOrder(keys: string[]): string[] {
+  for (let i = 1; i < keys.length; i++) if (keys[i - 1]! > keys[i]!) return keys.sort(compareIds);
+  return keys;
 }
 
 export function compareIds(a: string, b: string): number {

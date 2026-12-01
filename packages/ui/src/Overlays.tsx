@@ -33,14 +33,23 @@ export function HelpLine() {
   return <div className={styles.help}>{t('help.controls')}</div>;
 }
 
-export function DebugOverlay({ game, stats }: { game: GameView; stats: StatsView }) {
+export function DebugOverlay({
+  game,
+  stats,
+  hash,
+}: {
+  game: GameView;
+  stats: StatsView;
+  /** The state hash, asked for while the overlay is open (null until it arrives). */
+  hash: string | null;
+}) {
   return (
     <div className={styles.debug} data-testid="debug">
       <div>{t('debug.title')}</div>
       <div>{t('debug.fps', { fps: stats.avgFps, worst: stats.worstFrameMs })}</div>
       <div>{t('debug.zoom', { ppt: stats.ppt.toFixed(1) })}</div>
       <div>{t('debug.seed', { seed: game.seed })}</div>
-      <div>{t('debug.hash', { hash: game.stateHash })}</div>
+      {hash !== null && <div>{t('debug.hash', { hash })}</div>}
     </div>
   );
 }

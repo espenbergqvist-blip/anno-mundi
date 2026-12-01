@@ -8,7 +8,7 @@ import {
   findSeaPath,
   harbourTile,
   isHostile,
-  sortedIds,
+  stableIds,
   type Command,
   type FleetState,
   type GameState,
@@ -38,12 +38,12 @@ export function decideFleets(
   const atWarWith = state.wars
     .filter((w) => w.split('|').includes(faction))
     .map((w) => w.split('|').find((x) => x !== faction)!);
-  const mine = sortedIds(state.fleets).filter((id) => state.fleets[id]!.owner === faction);
+  const mine = stableIds(state.fleets).filter((id) => state.fleets[id]!.owner === faction);
   for (const id of mine) {
     const f = state.fleets[id]!;
     if (f.carrying || f.movement <= 0) continue;
     // 1. Attack a clearly weaker enemy fleet alongside.
-    const prey = sortedIds(state.fleets).find((o) => {
+    const prey = stableIds(state.fleets).find((o) => {
       const e = state.fleets[o]!;
       return (
         isHostile(state, faction, e.owner) &&
@@ -59,7 +59,7 @@ export function decideFleets(
     // 2. Blockade the nearest enemy harbour (by distance from the fleet).
     let goal: number | null = null;
     let best = Number.MAX_SAFE_INTEGER;
-    for (const sid of sortedIds(state.settlements)) {
+    for (const sid of stableIds(state.settlements)) {
       const st = state.settlements[sid]!;
       if (!atWarWith.includes(st.owner)) continue;
       const h = harbourTile(world, sid);
@@ -98,12 +98,12 @@ export function shipToBuild(
   year: number,
 ): { settlementId: string; unit: string } | null {
   if (!state.wars.some((w) => w.split('|').includes(faction))) return null;
-  const ships = sortedIds(state.fleets)
+  const ships = stableIds(state.fleets)
     .filter((id) => state.fleets[id]!.owner === faction)
     .reduce((n, id) => n + state.fleets[id]!.ships.length, 0);
   if (ships >= perRealm) return null;
   const culture = world.factions[faction]?.culture;
-  const port = sortedIds(state.settlements).find((sid) => {
+  const port = stableIds(state.settlements).find((sid) => {
     const st = state.settlements[sid]!;
     return (
       st.owner === faction &&
@@ -114,7 +114,7 @@ export function shipToBuild(
   });
   if (!port) return null;
   const level = state.settlements[port]!.buildings['ports'] ?? 0;
-  const options = sortedIds(world.units)
+  const options = stableIds(world.units)
     .map((u) => world.units[u]!)
     .filter(
       (u) =>

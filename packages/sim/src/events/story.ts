@@ -14,7 +14,7 @@ import { addGrievance, changeReputation } from '../diplomacy/relations.ts';
 import { changeStanding } from '../religion/religion.ts';
 import { rollBp, type RngState } from '../rng.ts';
 import type { GameState } from '../state.ts';
-import { sortedIds } from '../util/sortedIds.ts';
+import { sortedIds, stableIds } from '../util/sortedIds.ts';
 import { inCulture } from '../culture.ts';
 
 export interface PendingStory {
@@ -58,7 +58,7 @@ function placeOf(world: World, state: GameState, faction: string, place: string)
   if (cap && state.settlements[cap]?.owner === faction) return cap;
   // The capital is lost: the realm's first settlement by id stands in.
   return (
-    sortedIds(state.settlements).find((id) => state.settlements[id]!.owner === faction) ?? null
+    stableIds(state.settlements).find((id) => state.settlements[id]!.owner === faction) ?? null
   );
 }
 
@@ -90,7 +90,7 @@ export function conditionHolds(
       return (state.factions[faction]?.treasury ?? 0) >= c.value;
     case 'settlementsAtLeast':
       return (
-        sortedIds(state.settlements).filter((id) => state.settlements[id]!.owner === faction)
+        stableIds(state.settlements).filter((id) => state.settlements[id]!.owner === faction)
           .length >= c.value
       );
     case 'rulerAttrAtLeast': {
@@ -275,7 +275,7 @@ export function resolveStories(
   story = { ...story, pending: story.pending.filter((x) => x.expiresTurn > turn) };
   state = { ...state, story };
 
-  for (const id of sortedIds(world.stories)) {
+  for (const id of stableIds(world.stories)) {
     const ev = world.stories[id]!;
     for (const faction of sortedIds(state.factions)) {
       if (!eligible(world, state, ev, faction, year)) continue;

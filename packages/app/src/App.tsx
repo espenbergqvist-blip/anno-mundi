@@ -117,6 +117,8 @@ import type {
 import { factionColor } from './colors.ts';
 
 const AUTOSAVE = 'autosave';
+/** The autosave waits this long after a turn, so the screen's own requests reach the worker first. */
+const AUTOSAVE_DELAY_MS = 250;
 
 type Dialog =
   | 'save'
@@ -582,7 +584,7 @@ export function App({ map, worker }: { map: MapInput; worker: Comlink.Remote<Wor
   }, [notices]);
   // Phase 10b: on the 3D map, towns show how they stand now (refreshed after every change).
   const is3d = settings.map === '3d';
-  const looksKey = is3d && game ? `${game.turn}|${game.stateHash}` : '';
+  const looksKey = is3d && game ? `${game.revision}` : '';
   useEffect(() => {
     if (!game || !mapReady) return;
     let live = true;
@@ -743,13 +745,13 @@ export function App({ map, worker }: { map: MapInput; worker: Comlink.Remote<Wor
 
   const autosave = useCallback(
     async (v: WorkerGameView) => {
-      const bytes = await worker.save(__GAME_VERSION__);
+      const { bytes, hash } = await worker.save(__GAME_VERSION__);
       await putSave({
         slot: AUTOSAVE,
         turn: v.turn,
         year: v.year,
         season: v.season,
-        hash: v.stateHash,
+        hash,
         savedAt: new Date().toISOString(),
         bytes,
       });
@@ -800,7 +802,10 @@ export function App({ map, worker }: { map: MapInput; worker: Comlink.Remote<Wor
           summary: buildSummary(r.view),
         });
       } else setSummary(buildSummary(r.view));
-      await autosave(r.view);
+      // The autosave follows once the screen has asked for its new picture (speed pass): it used
+      // to go first and hold the map, the panels and the End turn button back while it packed.
+      const v = r.view;
+      window.setTimeout(() => void autosave(v), AUTOSAVE_DELAY_MS);
     } finally {
       setBusy(false);
     }
@@ -1394,13 +1399,13 @@ export function App({ map, worker }: { map: MapInput; worker: Comlink.Remote<Wor
   const doSave = useCallback(
     async (slot: string) => {
       if (!game) return;
-      const bytes = await worker.save(__GAME_VERSION__);
+      const { bytes, hash } = await worker.save(__GAME_VERSION__);
       await putSave({
         slot,
         turn: game.turn,
         year: game.year,
         season: game.season,
-        hash: game.stateHash,
+        hash,
         savedAt: new Date().toISOString(),
         bytes,
       });
@@ -1439,7 +1444,7 @@ export function App({ map, worker }: { map: MapInput; worker: Comlink.Remote<Wor
       flash(
         t(r.migratedFrom ? 'status.loadedMigrated' : 'status.loaded', {
           slot: label,
-          hash: r.view.stateHash,
+          hash: r.hash,
           from: r.migratedFrom ?? 0,
         }),
       );
@@ -1472,7 +1477,7 @@ export function App({ map, worker }: { map: MapInput; worker: Comlink.Remote<Wor
 
   const doExport = useCallback(async () => {
     if (!game) return;
-    const bytes = await worker.save(__GAME_VERSION__);
+    const { bytes } = await worker.save(__GAME_VERSION__);
     const who = game.playerFactionId ?? 'observer';
     const file = `anno-mundi-${who}-${game.year}${game.season ? `-${game.season}` : ''}.json.gz`;
     const url = URL.createObjectURL(
@@ -1602,6 +1607,19 @@ export function App({ map, worker }: { map: MapInput; worker: Comlink.Remote<Wor
     }, 500);
     return () => window.clearInterval(id);
   }, [debug]);
+  // The state hash is worked out only while the debug overlay shows it (speed pass).
+  const [debugHash, setDebugHash] = useState<string | null>(null);
+  const revisionNow = game?.revision ?? -1;
+  useEffect(() => {
+    if (!debug || revisionNow < 0) return;
+    let live = true;
+    void worker.stateHash().then((h) => {
+      if (live) setDebugHash(h);
+    });
+    return () => {
+      live = false;
+    };
+  }, [debug, revisionNow, worker]);
 
   const selectedView = useMemo(
     () => (selected && game ? settlementView(selected, game.owners) : null),
@@ -1769,7 +1787,7 @@ export function App({ map, worker }: { map: MapInput; worker: Comlink.Remote<Wor
           onDone={clearBanner}
         />
       )}
-      {debug && game && <DebugOverlay game={game} stats={stats} />}
+      {debug && game && <DebugOverlay game={game} stats={stats} hash={debugHash} />}
       {dialog === 'tech' && techs && <TechWindow v={techs} onClose={() => setDialog(null)} />}
       {tutorial && !tutorial.hidden && game && !handover && (
         <TutorialCard

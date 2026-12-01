@@ -30,6 +30,8 @@ import {
   type Command,
   CommandSchema,
   applyCommand,
+  newCommandBatch,
+  type CommandBatch,
   isCombatCommand,
   validateCommand,
 } from './commands.ts';
@@ -49,7 +51,7 @@ import {
 import type { FactionState, SettlementState } from './economy/state.ts';
 import { isNorthernRow, isSnowy } from './climate.ts';
 import { movementOf } from './military/armyCommands.ts';
-import { currentSnow } from './military/movement.ts';
+import { currentSnow, settlementsOn } from './military/movement.ts';
 import type { ArmyState } from './military/state.ts';
 import type { World } from './economy/world.ts';
 import { destroyLandless } from './factionEnd.ts';
@@ -61,7 +63,8 @@ import { applyFleetCommand, fleetUpkeep, isFleetCommand, launchShip } from './mi
 import type { GameEvent } from './events.ts';
 import { nextInt, rollBp, type RngState } from './rng.ts';
 import type { GameState } from './state.ts';
-import { compareIds, sortedIds } from './util/sortedIds.ts';
+import { forgetIndexes } from './util/verify.ts';
+import { compareIds, sameKeysAs, sortedIds, stableIds } from './util/sortedIds.ts';
 import { cultureKinship } from './culture.ts';
 
 export interface TurnResult {
@@ -75,6 +78,37 @@ export function applyCommands(
   world: World,
   state: GameState,
   commands: readonly Command[],
+): { state: GameState; events: GameEvent[]; ended: Set<string> } {
+  const r = applyCommandsStep(world, state, commands);
+  // A human player's own orders can reveal new ground; the AI's are recorded at the end of the turn.
+  return {
+    state: byHuman(state, commands) ? updateIntel(world, r.state) : r.state,
+    events: r.events,
+    ended: r.ended,
+  };
+}
+
+/** True when any of the commands was given by a human player's realm. */
+function byHuman(state: GameState, commands: readonly Command[]): boolean {
+  const humans = new Set(state.players.map((p) => p.factionId));
+  return commands.some((c) => 'factionId' in c && humans.has(c.factionId));
+}
+
+/**
+ * `applyCommands` without the closing look around for the human players (speed pass, December
+ * 2026). A turn's commands can be applied in several steps, each on the state the step before
+ * left, and give exactly the state one `applyCommands` call over all of them would, once
+ * `TurnInProgress` (below) has done that look around at the end.
+ */
+export function applyCommandsStep(
+  world: World,
+  state: GameState,
+  commands: readonly Command[],
+  /**
+   * The caller's own batch, to carry on over several calls: only for a caller that alone holds
+   * the states in between (a turn in progress, a planner trying its orders one by one).
+   */
+  batch: CommandBatch = newCommandBatch(),
 ): { state: GameState; events: GameEvent[]; ended: Set<string> } {
   const events: GameEvent[] = [];
   const ended = new Set<string>();
@@ -199,7 +233,7 @@ export function applyCommands(
       events.push(...r.events, ...extra);
     } else if (isPostCommand(cmd)) s = applyPostCommand(world, s, cmd);
     else if (isAgentCommand(cmd)) {
-      const r = applyAgentCommand(world, s, cmd);
+      const r = applyAgentCommand(world, s, cmd, batch);
       s = r.state;
       events.push(...r.events);
       // Assassins: a killing leaves a grievance; a caught assassin costs reputation (brief §5.10).
@@ -216,12 +250,76 @@ export function applyCommands(
           s = addGrievance(s, e.targetOwner, e.owner, 20);
         }
       }
-    } else s = applyCommand(world, s, cmd);
+    } else s = applyCommand(world, s, cmd, batch);
   }
-  // A human player's own orders can reveal new ground; the AI's are recorded at the end of the turn.
-  const humans = new Set(state.players.map((p) => p.factionId));
-  const byHuman = commands.some((c) => 'factionId' in c && humans.has(c.factionId));
-  return { state: byHuman ? updateIntel(world, s) : s, events, ended };
+  return { state: s, events, ended };
+}
+
+/**
+ * A turn being played step by step (speed pass, December 2026). The computer realms decide one
+ * after another, each seeing the orders already given, so their orders are applied as they are
+ * chosen. Before this, the finished list of orders was then applied a second time from the start
+ * of the turn to produce the result; now the state the steps arrived at is the result. `finish`
+ * gives exactly what `processTurn` gives for the same commands (processTurn is built on this).
+ */
+export class TurnInProgress {
+  /** The state with every command so far applied. */
+  state: GameState;
+  readonly events: GameEvent[] = [];
+  readonly log: Command[] = [];
+  private readonly ended = new Set<string>();
+  private readonly start: GameState;
+  private readonly world: World;
+  /**
+   * One batch for the whole turn: the copies the turn's economy orders make are the turn's own
+   * until `finish`, so one realm's orders can write into the copy the realm before it made.
+   * (Whoever is shown `state` in between, a planner deciding its orders, only reads it, and is
+   * done before the next `apply`.)
+   */
+  private readonly batch = newCommandBatch();
+
+  constructor(world: World, start: GameState) {
+    this.world = world;
+    this.start = start;
+    this.state = start;
+  }
+
+  /** Validates and applies commands on the current state, in order. */
+  apply(commands: readonly Command[]): void {
+    const r = applyCommandsStep(this.world, this.state, commands, this.batch);
+    this.take(commands, r.state, r.events);
+    for (const id of r.ended) this.ended.add(id);
+  }
+
+  /**
+   * Records commands a caller has already applied one by one to `this.state` (the computer's
+   * planners try each order on a working copy): `state` is where they arrived and `events` what
+   * happened, in order.
+   */
+  take(commands: readonly Command[], state: GameState, events: readonly GameEvent[]): void {
+    this.state = state;
+    for (const c of commands) this.log.push(c);
+    for (const e of events) this.events.push(e);
+  }
+
+  /**
+   * The commands' result; with every player's EndTurn among them, the end of the turn too.
+   * `rngIfOpen` is handed back when the turn stays open (not every player has ended it).
+   */
+  finish(rngIfOpen: RngState = this.start.rng): TurnResult {
+    const applied = byHuman(this.start, this.log)
+      ? updateIntel(this.world, this.state)
+      : this.state;
+    const allEnded = this.start.players.every((p) => this.ended.has(p.id));
+    if (!allEnded) return { state: applied, events: this.events, rng: rngIfOpen };
+    // Commands may have drawn on the RNG (battles), so resolution continues from the applied state's RNG.
+    const resolved = resolveTurn(this.world, applied, applied.rng);
+    return {
+      state: resolved.state,
+      events: [...this.events, ...resolved.events],
+      rng: resolved.rng,
+    };
+  }
 }
 
 /**
@@ -236,17 +334,9 @@ export function processTurn(
   commands: readonly Command[],
   rng: RngState,
 ): TurnResult {
-  const applied = applyCommands(world, state, commands);
-  const allEnded = state.players.every((p) => applied.ended.has(p.id));
-  if (!allEnded) return { state: applied.state, events: applied.events, rng };
-  // Commands may have drawn on the RNG (battles), so resolution continues from the applied state's RNG.
-  void rng;
-  const resolved = resolveTurn(world, applied.state, applied.state.rng);
-  return {
-    state: resolved.state,
-    events: [...applied.events, ...resolved.events],
-    rng: resolved.rng,
-  };
+  const turn = new TurnInProgress(world, state);
+  turn.apply(commands);
+  return turn.finish(rng);
 }
 
 /**
@@ -269,7 +359,7 @@ export function resolveTurn(world: World, stateIn: GameState, rngIn: RngState): 
   const pacing = state.meta.pacing;
   const turn = state.meta.turn;
   const settlements: Record<string, SettlementState> = {};
-  for (const id of sortedIds(state.settlements)) {
+  for (const id of stableIds(state.settlements)) {
     const st = state.settlements[id]!;
     settlements[id] = {
       ...st,
@@ -281,8 +371,9 @@ export function resolveTurn(world: World, stateIn: GameState, rngIn: RngState): 
   }
   const factions: Record<string, FactionState> = {};
   for (const id of sortedIds(state.factions)) factions[id] = { ...state.factions[id]! };
-  const ids = sortedIds(settlements);
-  const armies: Record<string, ArmyState> = {};
+  // (The copy has the keys of the record it was made from: they need not be sorted again.)
+  const ids = stableIds(sameKeysAs(settlements, state.settlements));
+  let armies: Record<string, ArmyState> = {};
   for (const aid of sortedIds(state.armies))
     armies[aid] = { ...state.armies[aid]!, units: [...state.armies[aid]!.units] };
 
@@ -343,16 +434,21 @@ export function resolveTurn(world: World, stateIn: GameState, rngIn: RngState): 
   // 2. Income and upkeep (per faction, in id order).
   const income: Record<string, number> = {};
   const expenses: Record<string, number> = {};
+  // (Speed pass: whether two realms may trade is asked once per pair, not once per trade link.)
+  const tradeMemo = new Map<string, Map<string, boolean>>();
+  const canTrade = (a: string, b: string): boolean => {
+    let row = tradeMemo.get(a);
+    if (!row) tradeMemo.set(a, (row = new Map()));
+    let ok = row.get(b);
+    if (ok === undefined) row.set(b, (ok = tradeAllowed(state, a, b)));
+    return ok;
+  };
   for (const id of ids) {
     const st = settlements[id]!;
     if (st.owner === 'independent') continue;
     income[st.owner] =
       (income[st.owner] ?? 0) +
-      perTurn(
-        settlementIncomeYear(world, settlements, id, (a, b) => tradeAllowed(state, a, b)).net,
-        pacing,
-        turn,
-      );
+      perTurn(settlementIncomeYear(world, settlements, id, canTrade).net, pacing, turn);
     expenses[st.owner] =
       (expenses[st.owner] ?? 0) + perTurn(garrisonUpkeepYear(world, st), pacing, turn);
   }
@@ -450,7 +546,9 @@ export function resolveTurn(world: World, stateIn: GameState, rngIn: RngState): 
       continue;
     }
     st.buildQueue.shift();
-    st.buildings[front.chain] = front.level;
+    // A new building list, not an edit of the old one: what was worked out from the old list
+    // (its effects, remembered by the list itself) must not be mistaken for the new one's.
+    st.buildings = { ...st.buildings, [front.chain]: front.level };
     st.builtThisYear += 1;
     events.push({
       type: 'BuildingCompleted',
@@ -504,8 +602,8 @@ export function resolveTurn(world: World, stateIn: GameState, rngIn: RngState): 
       const regionOwner = regionIdx
         ? settlements[map.regionSettlement[regionIdx] ?? '']?.owner
         : undefined;
-      const inOwnSettlement = sortedIds(world.settlementTile).some(
-        (sid) => world.settlementTile[sid] === a.tile && settlements[sid]?.owner === a.owner,
+      const inOwnSettlement = settlementsOn(world, a.tile).some(
+        (sid) => settlements[sid]?.owner === a.owner,
       );
       if (regionOwner === a.owner || inOwnSettlement) continue;
       const row = Math.floor(a.tile / map.cols);
@@ -531,7 +629,7 @@ export function resolveTurn(world: World, stateIn: GameState, rngIn: RngState): 
   // Sieges: lift abandoned ones, build equipment, starve garrisons out of supplies (brief §5.9).
   {
     const sieged = resolveSieges(world, world.siege, { ...state, settlements, armies });
-    for (const sid of sortedIds(sieged.state.settlements))
+    for (const sid of stableIds(sieged.state.settlements))
       settlements[sid] = sieged.state.settlements[sid]!;
     events.push(...sieged.events);
   }
@@ -554,7 +652,7 @@ export function resolveTurn(world: World, stateIn: GameState, rngIn: RngState): 
       rng = rNext;
       if (!spawn) continue;
       const unit =
-        basicInfantry(world, world.settlements[id]?.culture ?? '') ?? sortedIds(world.units)[0];
+        basicInfantry(world, world.settlements[id]?.culture ?? '') ?? stableIds(world.units)[0];
       if (!unit) continue;
       const taken = new Set(sortedIds(armies).map((aid) => armies[aid]!.tile));
       const c = tile % map.cols;
@@ -570,8 +668,7 @@ export function resolveTurn(world: World, stateIn: GameState, rngIn: RngState): 
             ['deep_ocean', 'shallow_sea', 'coastal_water', 'lake', 'high_mountains'].includes(key)
           )
             continue;
-          if (sortedIds(world.settlementTile).some((sid) => world.settlementTile[sid] === t))
-            continue;
+          if (settlementsOn(world, t).length > 0) continue;
           spot = t;
         }
       }
@@ -613,9 +710,10 @@ export function resolveTurn(world: World, stateIn: GameState, rngIn: RngState): 
     const plan = armies[aid]?.plan;
     if (!plan || plan.length === 0) continue;
     const moved = moveArmy(world, { ...state, armies, settlements }, aid, plan);
-    const after = moved.state.armies;
-    for (const id of sortedIds(after)) armies[id] = after[id]!;
-    for (const id of sortedIds(armies)) if (!after[id]) delete armies[id];
+    // The march's result becomes the working record. (Speed pass: a copy of it, where every army
+    // used to be written back one by one and the missing ones deleted; the same armies in the
+    // same order.)
+    if (moved.state.armies !== armies) armies = { ...moved.state.armies };
   }
 
   // Order shown to players reflects the new state.
@@ -664,6 +762,10 @@ export function resolveTurn(world: World, stateIn: GameState, rngIn: RngState): 
       st.builtThisYear = 0;
     }
   }
+  // The steps above edited their own copies of these records in place. From here on they are
+  // only copied, so any lookup worked out while they were changing is dropped now (speed pass).
+  for (const record of [life.settlements, life.factions, life.armies, life.characters, life.courts])
+    forgetIndexes(record);
   const [winterSeverity, rngAfter] = rollWinterSeverity(rng, state.rules.winterSeverityBp);
   const next: GameState = {
     ...state,

@@ -1,0 +1,241 @@
+/**
+ * Lookups worked out once per state record (speed pass, December 2026). The simulation asks "which
+ * settlements does this realm hold?" and "what do this town's buildings add up to?" thousands of
+ * times a turn; each used to walk all 1,500 settlements or sort a town's building list again.
+ * These answers are remembered by the record object they were worked out from. State records are
+ * replaced, never edited, so a remembered answer stays true; code that does edit a private copy in
+ * place calls `forgetDerived` on it (util/verify.ts), and the test suite re-checks every answer.
+ */
+import type { SettlementState } from './economy/state.ts';
+import type { World } from './economy/world.ts';
+import type { ArmyState } from './military/state.ts';
+import { stableIds } from './util/sortedIds.ts';
+import { derivedCache, remembered, sameList } from './util/verify.ts';
+
+type Settlements = Readonly<Record<string, SettlementState>>;
+type Armies = Readonly<Record<string, ArmyState>>;
+const NONE: readonly string[] = Object.freeze([]);
+
+function sameIndex(
+  a: ReadonlyMap<string, readonly string[]>,
+  b: ReadonlyMap<string, readonly string[]>,
+): boolean {
+  if (a.size !== b.size) return false;
+  for (const [k, v] of a) {
+    const w = b.get(k);
+    if (!w || !sameList(v, w)) return false;
+  }
+  return true;
+}
+
+function byOwner(
+  record: Readonly<Record<string, { owner: string }>>,
+): Map<string, readonly string[]> {
+  const out = new Map<string, string[]>();
+  for (const id of stableIds(record)) {
+    const owner = record[id]!.owner;
+    const list = out.get(owner);
+    if (list) list.push(id);
+    else out.set(owner, [id]);
+  }
+  for (const list of out.values()) Object.freeze(list);
+  return out;
+}
+
+const settlementOwners = derivedCache<object, Map<string, readonly string[]>>();
+
+/** The settlements a realm holds, in id order (shared and frozen: do not change it). */
+export function settlementsOf(settlements: Settlements, faction: string): readonly string[] {
+  return (
+    remembered(
+      settlementOwners,
+      settlements,
+      () => byOwner(settlements),
+      sameIndex,
+      'settlements by owner',
+    ).get(faction) ?? NONE
+  );
+}
+
+const armyOwners = derivedCache<object, Map<string, readonly string[]>>();
+
+/** A realm's armies, in id order (shared and frozen). Only for an armies record that is complete. */
+export function armiesOf(armies: Armies, faction: string): readonly string[] {
+  return (
+    remembered(armyOwners, armies, () => byOwner(armies), sameIndex, 'armies by owner').get(
+      faction,
+    ) ?? NONE
+  );
+}
+
+/** Every realm's settlements (see `settlementsOf`), by owner. */
+export function settlementsByOwner(
+  settlements: Settlements,
+): ReadonlyMap<string, readonly string[]> {
+  return remembered(
+    settlementOwners,
+    settlements,
+    () => byOwner(settlements),
+    sameIndex,
+    'settlements by owner',
+  );
+}
+
+const armyTileIndex = derivedCache<object, Map<number, readonly string[]>>();
+
+/**
+ * The armies standing on each tile, in id order (shared and frozen). Only for an armies record
+ * that is complete (a state the caller was handed), never one still being edited.
+ */
+export function armiesByTile(armies: Armies): ReadonlyMap<number, readonly string[]> {
+  return remembered(
+    armyTileIndex,
+    armies,
+    () => {
+      const out = new Map<number, string[]>();
+      for (const id of stableIds(armies)) {
+        const tile = armies[id]!.tile;
+        const list = out.get(tile);
+        if (list) list.push(id);
+        else out.set(tile, [id]);
+      }
+      for (const list of out.values()) Object.freeze(list);
+      return out as Map<number, readonly string[]>;
+    },
+    (a, b) => a.size === b.size && [...a].every(([k, v]) => !!b.get(k) && sameList(v, b.get(k)!)),
+    'armies by tile',
+  );
+}
+
+const characterFactions = derivedCache<object, Map<string, readonly string[]>>();
+
+/** The characters (living and dead) who serve a realm, in id order (shared and frozen). */
+export function charactersOf(
+  characters: Readonly<Record<string, { faction: string }>>,
+  faction: string,
+): readonly string[] {
+  return (
+    remembered(
+      characterFactions,
+      characters,
+      () => {
+        const out = new Map<string, string[]>();
+        for (const id of stableIds(characters)) {
+          const f = characters[id]!.faction;
+          const list = out.get(f);
+          if (list) list.push(id);
+          else out.set(f, [id]);
+        }
+        for (const list of out.values()) Object.freeze(list);
+        return out as Map<string, readonly string[]>;
+      },
+      sameIndex,
+      'characters by faction',
+    ).get(faction) ?? NONE
+  );
+}
+
+const agentOwners = derivedCache<object, Map<string, readonly string[]>>();
+
+/** A realm's agents, in id order (shared and frozen). */
+export function agentsOf(
+  agents: Readonly<Record<string, { owner: string }>>,
+  owner: string,
+): readonly string[] {
+  return (
+    remembered(agentOwners, agents, () => byOwner(agents), sameIndex, 'agents by owner').get(
+      owner,
+    ) ?? NONE
+  );
+}
+
+const merchantTileSets = derivedCache<object, Set<number>>();
+
+/** The tiles a merchant (of any realm) stands on. */
+export function merchantTiles(
+  agents: Readonly<Record<string, { kind: string; tile: number }>>,
+): ReadonlySet<number> {
+  return remembered(
+    merchantTileSets,
+    agents,
+    () => {
+      const out = new Set<number>();
+      for (const id of stableIds(agents))
+        if (agents[id]!.kind === 'merchant') out.add(agents[id]!.tile);
+      return out;
+    },
+    (a, b) => a.size === b.size && [...a].every((t) => b.has(t)),
+    'merchant tiles',
+  );
+}
+
+export type Post = { kind: 'general'; armyId: string } | { kind: 'governor'; settlementId: string };
+const postMaps = derivedCache<object, WeakMap<object, Map<string, Post>>>();
+
+/**
+ * Where each character serves: the first army (in id order) they lead, else the first settlement
+ * they govern. Remembered by the armies and settlements records together.
+ */
+export function postsOf(armies: Armies, settlements: Settlements): ReadonlyMap<string, Post> {
+  // (The settlements record is the listed key: it is the one that can be edited in place.)
+  let byArmies = postMaps.get(settlements);
+  if (!byArmies) postMaps.set(settlements, (byArmies = new WeakMap()));
+  return remembered(
+    byArmies,
+    armies,
+    () => {
+      const out = new Map<string, Post>();
+      for (const aid of stableIds(armies)) {
+        const g = armies[aid]!.general;
+        if (g && !out.has(g)) out.set(g, Object.freeze({ kind: 'general', armyId: aid }));
+      }
+      for (const sid of stableIds(settlements)) {
+        const g = settlements[sid]!.governor;
+        if (g && !out.has(g)) out.set(g, Object.freeze({ kind: 'governor', settlementId: sid }));
+      }
+      return out;
+    },
+    (a, b) =>
+      a.size === b.size &&
+      [...a].every(([k, v]) => {
+        const w = b.get(k);
+        return (
+          !!w &&
+          w.kind === v.kind &&
+          (v.kind === 'general'
+            ? w.kind === 'general' && w.armyId === v.armyId
+            : w.kind === 'governor' && w.settlementId === v.settlementId)
+        );
+      }),
+    'posts',
+  );
+}
+
+const effectTotals = derivedCache<object, WeakMap<World, Map<string, number>>>();
+
+/**
+ * Every effect of a settlement's buildings, summed by kind (each chain counts its current level
+ * only). Remembered by the settlement's `buildings` record, per world.
+ */
+export function buildingEffects(
+  world: World,
+  buildings: SettlementState['buildings'],
+): ReadonlyMap<string, number> {
+  let byWorld = effectTotals.get(buildings);
+  if (!byWorld) effectTotals.set(buildings, (byWorld = new WeakMap()));
+  return remembered(
+    byWorld,
+    world,
+    () => {
+      const totals = new Map<string, number>();
+      for (const chainId of stableIds(buildings)) {
+        const lv = world.buildings[chainId]?.levels[buildings[chainId]! - 1];
+        if (!lv) continue;
+        for (const e of lv.effects) totals.set(e.kind, (totals.get(e.kind) ?? 0) + e.value);
+      }
+      return totals;
+    },
+    (a, b) => a.size === b.size && [...a].every(([k, v]) => b.get(k) === v),
+    'building effects',
+  );
+}

@@ -4,7 +4,7 @@
  */
 import type { World } from '../economy/world.ts';
 import type { GameState } from '../state.ts';
-import { sortedIds } from '../util/sortedIds.ts';
+import { armiesOf, settlementsOf } from '../indexes.ts';
 import { pairKey, relationOf } from './relations.ts';
 import { cultureKinship, inCulture } from '../culture.ts';
 
@@ -86,10 +86,9 @@ export function attitudeRulesFrom(values: readonly number[]): AttitudeRules {
 
 function strength(world: World, s: GameState, f: string): number {
   let total = 1;
-  for (const id of sortedIds(s.settlements))
-    if (s.settlements[id]!.owner === f) for (const g of s.settlements[id]!.garrison) total += g.men;
-  for (const id of sortedIds(s.armies))
-    if (s.armies[id]!.owner === f) for (const u of s.armies[id]!.units) total += u.men;
+  for (const id of settlementsOf(s.settlements, f))
+    for (const g of s.settlements[id]!.garrison) total += g.men;
+  for (const id of armiesOf(s.armies, f)) for (const u of s.armies[id]!.units) total += u.men;
   return total;
 }
 
@@ -124,10 +123,8 @@ export function attitude(
   }
   // Border friction: neighbouring settlement pairs.
   let borders = 0;
-  for (const id of sortedIds(s.settlements)) {
-    if (s.settlements[id]!.owner !== of) continue;
+  for (const id of settlementsOf(s.settlements, of))
     for (const n of world.neighbours[id] ?? []) if (s.settlements[n]?.owner === toward) borders++;
-  }
   add('border', -Math.min(a.borderCap, borders * a.borderPer));
   if (strength(world, s, toward) * 100 > strength(world, s, of) * 150) add('stronger', -a.stronger);
   add('reputation', Math.trunc((s.reputation[toward] ?? 0) / a.reputationDiv));

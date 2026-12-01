@@ -8,8 +8,8 @@ import { resolveBattle, type BattleSideInput } from '../battle/resolver.ts';
 import { canSailDeep, type World } from '../economy/world.ts';
 import type { GameEvent } from '../events.ts';
 import type { GameState } from '../state.ts';
-import { sortedIds } from '../util/sortedIds.ts';
-import { isHostile, occupancy, tileOf } from './movement.ts';
+import { sortedIds, stableIds } from '../util/sortedIds.ts';
+import { isHostile, occupancy, settlementsOn, tileOf } from './movement.ts';
 import type { ArmyState } from './state.ts';
 
 export interface FleetShip {
@@ -259,9 +259,7 @@ export function validateFleetCommand(
       if (f.carrying) return 'the fleet already carries an army';
       if (fleetCapacity(world, f) < a.units.length)
         return `the fleet can carry ${fleetCapacity(world, f)} units; the army has ${a.units.length}`;
-      const inPort = sortedIds(world.settlementTile).some(
-        (sid) => world.settlementTile[sid] === a.tile && harbourTile(world, sid) === f.tile,
-      );
+      const inPort = settlementsOn(world, a.tile).some((sid) => harbourTile(world, sid) === f.tile);
       if (!inPort && chebyshev(world, a.tile, f.tile) > 1)
         return 'the army must be beside the fleet or in its port';
       if (a.movement <= 0) return 'the army has no movement left';
@@ -506,7 +504,7 @@ export function fleetUpkeep(
     events.push(...r.events);
   }
   const settlements = { ...s.settlements };
-  for (const sid of sortedIds(settlements)) {
+  for (const sid of stableIds(settlements)) {
     const st = settlements[sid]!;
     const h = harbourTile(world, sid);
     const blockaded =

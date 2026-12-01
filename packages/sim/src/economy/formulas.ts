@@ -5,23 +5,19 @@
  */
 import type { EffectSchema } from '../data/schemas.ts';
 import type { z } from 'zod';
-import { sortedIds } from '../util/sortedIds.ts';
+import { maxKey } from '../util/sortedIds.ts';
+import { buildingEffects } from '../indexes.ts';
 import type { EconomyRules } from './rules.ts';
 import type { FactionState, GarrisonUnit, SettlementState } from './state.ts';
-import { canSailDeep, type World } from './world.ts';
+import { canSailDeep, stepsFrom, type World } from './world.ts';
 import { cultureKinship } from '../culture.ts';
 
 type EffectKind = z.infer<typeof EffectSchema>['kind'];
 
 /** Sum of an effect over a settlement's buildings (each chain counts its current level only). */
 export function effect(world: World, st: SettlementState, kind: EffectKind): number {
-  let total = 0;
-  for (const chainId of sortedIds(st.buildings)) {
-    const level = st.buildings[chainId]!;
-    const lv = world.buildings[chainId]?.levels[level - 1];
-    if (!lv) continue;
-    for (const e of lv.effects) if (e.kind === kind) total += e.value;
-  }
+  // (Speed pass: a town's building totals are worked out once per building list, not per call.)
+  const total = buildingEffects(world, st.buildings).get(kind) ?? 0;
   // The owner's technologies (Phase 7), cached on the settlement at the end of each turn.
   return total + (st.techBonus?.[kind] ?? 0);
 }
@@ -108,7 +104,7 @@ export function tradeLinks(
     if (link.kind === 'land') {
       const otherRoad = effect(world, other, 'roadLevel');
       const reach = r.tradeLinkMaxSteps + Math.min(road, otherRoad);
-      const steps = world.steps[id]?.[link.to];
+      const steps = link.steps ?? stepsFrom(world, id)?.get(link.to);
       if (steps === undefined || steps > reach) continue;
       const roadPct = 100 + Math.min(road, otherRoad) * r.roadTradePctPerLevel;
       value = Math.trunc((base * marketPct * roadPct) / (100 * 100));
@@ -162,7 +158,9 @@ export function settlementIncomeYear(
   );
   const capital = world.factions[st.owner]?.capital;
   const steps =
-    capital && settlements[capital]?.owner === st.owner ? world.steps[capital]?.[id] : undefined;
+    capital && settlements[capital]?.owner === st.owner
+      ? stepsFrom(world, capital)?.get(id)
+      : undefined;
   const corrBp = Math.max(0, corruptionBp(r, steps) - (gov?.corruptionCutBp ?? 0));
   const corruption = Math.trunc((gross * corrBp) / 10000);
   return { tax, trade, farming, mining, corruption, net: gross - corruption };
@@ -257,7 +255,8 @@ export function orderBreakdown(
   let bankruptcy = 0;
   if (owner) {
     const capital = owner.capital;
-    const steps = settlements[capital]?.owner === st.owner ? world.steps[capital]?.[id] : undefined;
+    const steps =
+      settlements[capital]?.owner === st.owner ? stepsFrom(world, capital)?.get(id) : undefined;
     distance = (steps ?? 6) * r.distancePerStepBp;
     tax = r.orderTaxBp[st.taxRate] ?? 0;
     // Phase 9: a culture of the same group counts half as foreign.
@@ -305,9 +304,8 @@ export function orderBreakdown(
 }
 
 export function majorityReligion(shares: Readonly<Record<string, number>>): string {
-  let best = '';
-  for (const id of sortedIds(shares)) if (best === '' || shares[id]! > shares[best]!) best = id;
-  return best;
+  // The first of the largest shares in id order (worked out without sorting the ids).
+  return maxKey(shares);
 }
 
 /** Riot chance in basis points for an order value (0 at or above the riot threshold). */

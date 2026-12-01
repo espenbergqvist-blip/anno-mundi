@@ -11,7 +11,8 @@ import { settlementIncomeYear } from '../economy/formulas.ts';
 import type { World } from '../economy/world.ts';
 import { endWar, isLosing, startWar, yearsAtWar } from '../military/war.ts';
 import type { GameState } from '../state.ts';
-import { sortedIds } from '../util/sortedIds.ts';
+import { sortedIds, stableIds } from '../util/sortedIds.ts';
+import { armiesOf, settlementsOf } from '../indexes.ts';
 import { attitude } from './attitude.ts';
 import { inContact } from './reach.ts';
 import {
@@ -185,9 +186,8 @@ function strength(world: World, s: GameState, f: string): number {
       if (d) total += u.men * (d.attack + d.defence + d.armour + d.missile + 1);
     }
   };
-  for (const id of sortedIds(s.settlements))
-    if (s.settlements[id]!.owner === f) add(s.settlements[id]!.garrison);
-  for (const id of sortedIds(s.armies)) if (s.armies[id]!.owner === f) add(s.armies[id]!.units);
+  for (const id of settlementsOf(s.settlements, f)) add(s.settlements[id]!.garrison);
+  for (const id of armiesOf(s.armies, f)) add(s.armies[id]!.units);
   return total;
 }
 
@@ -390,7 +390,7 @@ function itemValue(
     case 'overlordship': {
       if (item.overlord === receiver) {
         const vassal = proposer;
-        const income = sortedIds(s.settlements)
+        const income = stableIds(s.settlements)
           .filter((id) => s.settlements[id]!.owner === vassal)
           .reduce((t, id) => t + settlementIncomeYear(world, s.settlements, id).net, 0);
         return Math.trunc((income * d.vassalTributePct * 5) / 100);
@@ -562,7 +562,7 @@ export function applyDeal(
 
 function clearPosts(s: GameState, id: string): GameState {
   const settlements = { ...s.settlements };
-  for (const sid of sortedIds(settlements))
+  for (const sid of stableIds(settlements))
     if (settlements[sid]!.governor === id)
       settlements[sid] = { ...settlements[sid]!, governor: null, governorBonus: null };
   const armies = { ...s.armies };

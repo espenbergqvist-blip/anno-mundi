@@ -12,9 +12,10 @@ import type { Technology } from '../data/schemas.ts';
 import type { World } from '../economy/world.ts';
 import { rollBp, type RngState } from '../rng.ts';
 import type { GameState } from '../state.ts';
-import { sortedIds } from '../util/sortedIds.ts';
+import { sortedIds, stableIds } from '../util/sortedIds.ts';
 import { contactsOf } from '../diplomacy/reach.ts';
 import { inCulture } from '../culture.ts';
+import { settlementsOf } from '../indexes.ts';
 
 export interface TechRules {
   baseBp: number;
@@ -70,7 +71,7 @@ export function hasTech(state: GameState, faction: string, tech: string): boolea
 /** What a culture group knew in 1000. */
 export function startingTechs(world: World, faction: string): string[] {
   const culture = world.factions[faction]?.culture ?? '';
-  return sortedIds(world.technologies).filter((id) =>
+  return stableIds(world.technologies).filter((id) =>
     world.technologies[id]!.holders1000.some((c) => inCulture(world, culture, c)),
   );
 }
@@ -81,7 +82,7 @@ export function eraOf(world: World, state: GameState, faction: string, year: num
   let era: Era = 'early';
   for (const e of ERAS) {
     if (e.id === 'early' || year < e.from) continue;
-    const ofEra = sortedIds(world.technologies).filter(
+    const ofEra = stableIds(world.technologies).filter(
       (id) => world.technologies[id]!.era === e.id,
     );
     const have = ofEra.filter((id) => held.includes(id)).length;
@@ -98,15 +99,19 @@ export interface TechContext {
   enemies: Set<string>;
   reach: Set<string>;
   learningLevels: number;
+  /**
+   * Speed pass: every realm holding each technology (in id order), worked out once for the state
+   * by the yearly spread, which asks about every realm and technology in turn.
+   */
+  holders?: ReadonlyMap<string, readonly string[]>;
 }
 
 export function techContext(world: World, state: GameState, faction: string): TechContext {
   const partners = new Set<string>();
   const neighbours = new Set<string>();
   let learningLevels = 0;
-  for (const sid of sortedIds(state.settlements)) {
+  for (const sid of settlementsOf(state.settlements, faction)) {
     const st = state.settlements[sid]!;
-    if (st.owner !== faction) continue;
     learningLevels += st.buildings['learning'] ?? 0;
     for (const link of world.tradeLinks[sid] ?? []) {
       const o = state.settlements[link.to]?.owner;
@@ -136,7 +141,10 @@ export function diffusionChance(
   ctxIn?: TechContext,
 ): { bp: number; partners: number; border: boolean; war: boolean; learning: number } {
   const r = world.tech;
-  const holders = sortedIds(state.factions).filter((f) => f !== faction && hasTech(state, f, tech));
+  const known = ctxIn?.holders?.get(tech);
+  const holders = known
+    ? known.filter((f) => f !== faction)
+    : stableIds(state.factions).filter((f) => f !== faction && hasTech(state, f, tech));
   const none = { bp: 0, partners: 0, border: false, war: false, learning: 0 };
   if (!holders.length) return none;
   const ctx = ctxIn ?? techContext(world, state, faction);
@@ -174,7 +182,7 @@ export function yearlyTech(
     events.push({ type: 'TechAcquired', faction: f, tech: t, how });
   };
   // Inventions: realms of the origin culture gain the technology from its year.
-  for (const t of sortedIds(world.technologies)) {
+  for (const t of stableIds(world.technologies)) {
     const tech = world.technologies[t]!;
     for (const f of sortedIds(factions)) {
       if ((factions[f]!.techs ?? []).includes(t)) continue;
@@ -185,9 +193,13 @@ export function yearlyTech(
   }
   // Diffusion, judged on the state at the start of the year (deterministic order).
   const before: GameState = { ...stateIn, factions: { ...factions } };
+  const holders = new Map<string, string[]>();
+  for (const t of stableIds(world.technologies)) holders.set(t, []);
+  for (const f of stableIds(before.factions))
+    for (const t of techsOf(before, f)) holders.get(t)?.push(f);
   for (const f of sortedIds(factions)) {
-    const ctx = techContext(world, before, f);
-    for (const t of sortedIds(world.technologies)) {
+    const ctx: TechContext = { ...techContext(world, before, f), holders };
+    for (const t of stableIds(world.technologies)) {
       if ((factions[f]!.techs ?? []).includes(t)) continue;
       const { bp } = diffusionChance(world, before, f, t, ctx);
       if (bp <= 0) continue;
@@ -203,7 +215,7 @@ export function yearlyTech(
 export function refreshTechBonus(world: World, state: GameState): GameState {
   const settlements = { ...state.settlements };
   let changed = false;
-  for (const sid of sortedIds(settlements)) {
+  for (const sid of stableIds(settlements)) {
     const st = settlements[sid]!;
     const bonus: Record<string, number> = {};
     for (const t of techsOf(state, st.owner)) {

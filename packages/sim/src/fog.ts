@@ -8,7 +8,7 @@
 import type { Balance } from './data/schemas.ts';
 import type { World } from './economy/world.ts';
 import type { GameState } from './state.ts';
-import { sortedIds } from './util/sortedIds.ts';
+import { stableIds } from './util/sortedIds.ts';
 import { sharesMap } from './diplomacy/relations.ts';
 
 export interface FogRules {
@@ -44,7 +44,7 @@ export function visibleTiles(world: World, state: GameState, faction: string): U
   };
   // Shared map information (and alliances) let a faction see what its partners see (brief §5.10).
   const sees = (owner: string) => owner === faction || sharesMap(state, faction, owner);
-  for (const id of sortedIds(state.settlements)) {
+  for (const id of stableIds(state.settlements)) {
     const st = state.settlements[id]!;
     const tile = world.settlementTile[id];
     if (tile === undefined) continue;
@@ -52,17 +52,17 @@ export function visibleTiles(world: World, state: GameState, faction: string): U
     else if (st.infiltrated?.by === faction && st.infiltrated.untilTurn >= state.meta.turn)
       stamp(tile, 3);
   }
-  for (const id of sortedIds(state.armies)) {
+  for (const id of stableIds(state.armies)) {
     const a = state.armies[id]!;
     if (sees(a.owner)) stamp(a.tile, army);
   }
   // Fleets lift the fog at sea too (owner request, Phase 8).
   const fleets = state.fleets ?? {};
-  for (const id of sortedIds(fleets)) {
+  for (const id of stableIds(fleets)) {
     const f = fleets[id]!;
     if (sees(f.owner)) stamp(f.tile, fleetR);
   }
-  for (const id of sortedIds(state.agents)) {
+  for (const id of stableIds(state.agents)) {
     const a = state.agents[id]!;
     if (sees(a.owner)) stamp(a.tile, a.kind === 'spy' ? spyR : agentR);
   }
@@ -78,7 +78,7 @@ export function knownOwners(
 ): Record<string, string> {
   const memory = state.intel[faction] ?? {};
   const out: Record<string, string> = {};
-  for (const id of sortedIds(state.settlements)) {
+  for (const id of stableIds(state.settlements)) {
     const tile = world.settlementTile[id];
     const seen = tile !== undefined && vis[tile] === 1;
     out[id] = seen
@@ -99,7 +99,7 @@ export function updateIntel(world: World, state: GameState): GameState {
     const before = intel[f] ?? {};
     let changed = false;
     const next: Record<string, string> = { ...before };
-    for (const id of sortedIds(state.settlements)) {
+    for (const id of stableIds(state.settlements)) {
       const tile = world.settlementTile[id];
       if (tile === undefined || vis[tile] !== 1) continue;
       const owner = state.settlements[id]!.owner;

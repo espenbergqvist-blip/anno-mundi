@@ -8,7 +8,8 @@ export interface GameView {
   season: Season;
   pacing: 1 | 2;
   seed: number;
-  stateHash: string;
+  /** Goes up whenever the game state changes. */
+  revision: number;
 }
 
 export interface ProvenanceView {

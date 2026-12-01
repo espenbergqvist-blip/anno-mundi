@@ -70,7 +70,7 @@ export interface ResourceInfo {
   id: string;
   baseValue: number;
 }
-import { compareIds, sortedIds } from '../util/sortedIds.ts';
+import { compareIds, sortedIds, stableIds } from '../util/sortedIds.ts';
 import type { EconomyRules } from './rules.ts';
 
 /** A trade link from one settlement to another, with its route kind and sea length. */
@@ -85,6 +85,8 @@ export interface TradeLink {
   deep?: boolean;
   /** Sea route length in tiles (0 for land). */
   seaTiles: number;
+  /** Land links: region steps between the two settlements. */
+  steps?: number;
 }
 
 /**
@@ -101,8 +103,6 @@ export interface World {
   resources: Readonly<Record<string, ResourceInfo>>;
   cultures: Readonly<Record<string, Culture>>;
   factions: Readonly<Record<string, Faction>>;
-  /** Region steps between settlements (BFS over the region graph); missing = unreachable. */
-  steps: Readonly<Record<string, Readonly<Record<string, number>>>>;
   /** Neighbouring settlements (adjacent regions). */
   neighbours: Readonly<Record<string, readonly string[]>>;
   /** Potential trade partners per settlement (land within reach, or sea lanes between ports). */
@@ -251,6 +251,66 @@ export const DEFAULT_ARMY_RULES: ArmyRules = {
   captainCommand: [1, 3],
 };
 
+/** Each placed settlement's tile index on the map (row × columns + column). */
+function tilesOf(
+  settlementIds: readonly string[],
+  map: WorldMap | null,
+  settlementTiles: WorldInput['settlementTiles'],
+): Record<string, number> {
+  const out: Record<string, number> = {};
+  const cols = map?.cols ?? 0;
+  for (const id of settlementIds) {
+    const t = settlementTiles?.[id];
+    if (t) out[id] = t[1] * cols + t[0];
+  }
+  return out;
+}
+
+/**
+ * The same world with a map (speed pass): the map changes nothing else, so a world built before
+ * the map arrived need not be built again. Exactly what `buildWorld` gives for the same input
+ * with this map.
+ */
+export function withMap(
+  world: World,
+  map: WorldMap,
+  settlementTiles: WorldInput['settlementTiles'],
+): World {
+  return { ...world, map, settlementTile: tilesOf(world.settlementIds, map, settlementTiles) };
+}
+
+const stepRows = new WeakMap<World, Map<string, ReadonlyMap<string, number>>>();
+
+/**
+ * Region steps from one settlement to every settlement it can reach over land borders (0 for
+ * itself; a settlement that is missing cannot be reached). Worked out when first asked for and
+ * remembered per world: the game asks from capitals only (distance to the capital), so the
+ * table of all pairs that used to be built at the start is not needed. Undefined when `from` is
+ * not a settlement of this world.
+ */
+export function stepsFrom(world: World, from: string): ReadonlyMap<string, number> | undefined {
+  if (!world.neighbours[from]) return undefined;
+  let rows = stepRows.get(world);
+  if (!rows) stepRows.set(world, (rows = new Map()));
+  let row = rows.get(from);
+  if (!row) {
+    const dist = new Map<string, number>([[from, 0]]);
+    let frontier = [from];
+    for (let d = 1; frontier.length; d++) {
+      const next: string[] = [];
+      for (const f of frontier)
+        for (const n of world.neighbours[f] ?? []) {
+          if (dist.has(n)) continue;
+          dist.set(n, d);
+          next.push(n);
+        }
+      frontier = next;
+    }
+    rows.set(from, (row = dist));
+  }
+  return row;
+}
+
 function byId<T extends { id: string }>(list: readonly T[]): Record<string, T> {
   const out: Record<string, T> = {};
   for (const x of [...list].sort((a, b) => compareIds(a.id, b.id))) out[x.id] = x;
@@ -260,7 +320,7 @@ function byId<T extends { id: string }>(list: readonly T[]): Record<string, T> {
 export function buildWorld(input: WorldInput): World {
   const active = new Set(input.activeSettlements);
   const settlements = byId(input.settlements.filter((s) => active.has(s.id)));
-  const settlementIds = sortedIds(settlements);
+  const settlementIds = stableIds(settlements);
   const adj: Record<string, string[]> = {};
   for (const id of settlementIds) adj[id] = [];
   for (const [a, b] of input.adjacency) {
@@ -270,34 +330,28 @@ export function buildWorld(input: WorldInput): World {
   }
   for (const id of settlementIds) adj[id]!.sort(compareIds);
 
-  const steps: Record<string, Record<string, number>> = {};
-  for (const from of settlementIds) {
-    const dist: Record<string, number> = { [from]: 0 };
-    let frontier = [from];
-    for (let d = 1; frontier.length; d++) {
-      const next: string[] = [];
-      for (const f of frontier) {
-        for (const n of adj[f]!) {
-          if (dist[n] !== undefined) continue;
-          dist[n] = d;
-          next.push(n);
-        }
-      }
-      frontier = next.sort(compareIds);
-    }
-    steps[from] = dist;
-  }
-
+  // Land trade partners: every settlement within a few region steps (speed pass: found by a short
+  // walk from each settlement, where a table of the steps between all pairs of settlements,
+  // 2.3 million entries for the whole world, used to be built first).
   const links: Record<string, TradeLink[]> = {};
   const maxLand = input.rules.tradeLinkMaxSteps + 3; // reach grows with road level; filtered per turn
   for (const from of settlementIds) {
-    const list: TradeLink[] = [];
-    for (const to of settlementIds) {
-      const d = steps[from]![to];
-      if (to !== from && d !== undefined && d <= maxLand)
-        list.push({ to, kind: 'land', seaTiles: 0 });
+    const dist = new Map<string, number>([[from, 0]]);
+    let frontier = [from];
+    for (let d = 1; d <= maxLand && frontier.length; d++) {
+      const next: string[] = [];
+      for (const f of frontier)
+        for (const n of adj[f]!) {
+          if (dist.has(n)) continue;
+          dist.set(n, d);
+          next.push(n);
+        }
+      frontier = next;
     }
-    links[from] = list;
+    const list: TradeLink[] = [];
+    for (const [to, d] of dist)
+      if (to !== from) list.push({ to, kind: 'land', seaTiles: 0, steps: d });
+    links[from] = list.sort((x, y) => compareIds(x.to, y.to));
   }
   // Sea lanes: each port keeps only its nearest few (ties broken by id).
   // Coastal and deep-water lanes are chosen separately, so ocean routes never crowd out the
@@ -338,19 +392,10 @@ export function buildWorld(input: WorldInput): World {
     resources: byId(input.resources),
     cultures: byId(input.cultures),
     factions: byId(input.factions),
-    steps,
     neighbours: adj,
     tradeLinks: links,
     map: input.map ?? null,
-    settlementTile: (() => {
-      const out: Record<string, number> = {};
-      const cols = input.map?.cols ?? 0;
-      for (const id of settlementIds) {
-        const t = input.settlementTiles?.[id];
-        if (t) out[id] = t[1] * cols + t[0];
-      }
-      return out;
-    })(),
+    settlementTile: tilesOf(settlementIds, input.map ?? null, input.settlementTiles),
     army: input.army ?? DEFAULT_ARMY_RULES,
     battle: input.battle ?? DEFAULT_BATTLE_RULES,
     siege: input.siege ?? DEFAULT_SIEGE_RULES,

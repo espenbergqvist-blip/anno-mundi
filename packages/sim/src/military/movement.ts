@@ -7,7 +7,8 @@ import { isNorthernRow, isSnowy, snowLevels } from '../climate.ts';
 import { dateOfTurn } from '../calendar.ts';
 import type { World, WorldMap } from '../economy/world.ts';
 import type { GameState } from '../state.ts';
-import { sortedIds } from '../util/sortedIds.ts';
+import { compareIds, sortedIds, stableIds } from '../util/sortedIds.ts';
+import { remembered, sameList, sameMap } from '../util/verify.ts';
 
 /** Terrain keys in the order of the `army.terrainCost` balance list. */
 export const LAND_COST_ORDER = [
@@ -29,19 +30,39 @@ export function tileOf(map: WorldMap, col: number, row: number): number {
   return row * map.cols + (((col % map.cols) + map.cols) % map.cols);
 }
 
+const costTables = new WeakMap<World, readonly number[]>();
+
+/** Cost of entering each terrain id (speed pass): worked out once per world, not per step. */
+function costTable(world: World): readonly number[] {
+  return remembered(
+    costTables,
+    world,
+    () =>
+      world.map!.terrainKeys.map((key) => {
+        const i = (LAND_COST_ORDER as readonly string[]).indexOf(key);
+        return i < 0 ? IMPASSABLE : (world.army.terrainCost[i] ?? IMPASSABLE);
+      }),
+    sameList,
+    'terrain costs',
+  );
+}
+
 /** Base cost of entering a tile (before width scaling and season), or IMPASSABLE. */
 export function enterCost(world: World, tile: number): number {
-  const map = world.map!;
-  const key = map.terrainKeys[map.terrain[tile]!] ?? '';
-  const i = (LAND_COST_ORDER as readonly string[]).indexOf(key);
-  if (i < 0) return IMPASSABLE; // water and impassable peaks
-  return world.army.terrainCost[i] ?? IMPASSABLE;
+  // Water, impassable peaks and anything off the map have no cost in the table.
+  const cost = costTable(world)[world.map!.terrain[tile]!];
+  return cost === undefined ? IMPASSABLE : cost;
 }
 
 /** Snow levels for the current turn (north/south), from the season and the turn's winter severity. */
 export function currentSnow(state: GameState): { north: number; south: number } {
   const d = dateOfTurn(state.meta.turn, state.meta.pacing, state.meta.startYear);
   return snowLevels(d.season, state.meta.winterSeverity);
+}
+
+/** A tile's flags; 0 off the top or bottom of the map (columns wrap). */
+function flagsAt(map: WorldMap, col: number, row: number): number {
+  return map.flags[row * map.cols + (((col % map.cols) + map.cols) % map.cols)]! | 0;
 }
 
 /** True when the edge between two orthogonally or diagonally adjacent tiles crosses a river. */
@@ -52,21 +73,15 @@ export function crossesRiver(
   dc: number,
   dr: number,
 ): boolean {
-  const f = (c: number, r: number) => map.flags[tileOf(map, c, r)] ?? 0;
-  const east = (c: number, r: number) => (f(c, r) & map.riverEastFlag) !== 0;
-  const south = (c: number, r: number) => (f(c, r) & map.riverSouthFlag) !== 0;
-  if (dr === 0) return dc > 0 ? east(fromCol, fromRow) : east(fromCol - 1, fromRow);
-  if (dc === 0) return dr > 0 ? south(fromCol, fromRow) : south(fromCol, fromRow - 1);
+  const E = map.riverEastFlag;
+  const S = map.riverSouthFlag;
+  if (dr === 0) return (flagsAt(map, dc > 0 ? fromCol : fromCol - 1, fromRow) & E) !== 0;
+  if (dc === 0) return (flagsAt(map, fromCol, dr > 0 ? fromRow : fromRow - 1) & S) !== 0;
   // Diagonal: crossing either of the two edges that meet at the corner counts.
-  const vert =
-    dc > 0
-      ? east(fromCol, fromRow) || east(fromCol, fromRow + dr)
-      : east(fromCol - 1, fromRow) || east(fromCol - 1, fromRow + dr);
-  const horiz =
-    dr > 0
-      ? south(fromCol, fromRow) || south(fromCol + dc, fromRow)
-      : south(fromCol, fromRow - 1) || south(fromCol + dc, fromRow - 1);
-  return vert || horiz;
+  const ec = dc > 0 ? fromCol : fromCol - 1;
+  if (((flagsAt(map, ec, fromRow) | flagsAt(map, ec, fromRow + dr)) & E) !== 0) return true;
+  const sr = dr > 0 ? fromRow : fromRow - 1;
+  return ((flagsAt(map, fromCol, sr) | flagsAt(map, fromCol + dc, sr)) & S) !== 0;
 }
 
 /** Does this tile's region belong to a city with the highest road level (a quick river crossing)? */
@@ -163,30 +178,170 @@ export function hostileZoc(world: World, state: GameState, faction: string): Set
         zoc.add(tileOf(map, col + dc, row + dr));
       }
   };
+  // (Speed pass: hostility is asked once per owner, not once per army and settlement.)
+  const hostile = new Map<string, boolean>();
   for (const id of sortedIds(state.armies)) {
     const a = state.armies[id]!;
-    if (isHostile(state, faction, a.owner)) mark(a.tile);
+    let h = hostile.get(a.owner);
+    if (h === undefined) hostile.set(a.owner, (h = isHostile(state, faction, a.owner)));
+    if (h) mark(a.tile);
   }
-  for (const id of sortedIds(state.settlements)) {
+  for (const id of stableIds(state.settlements)) {
     const st = state.settlements[id]!;
+    if (st.garrison.length === 0) continue;
     const tile = world.settlementTile[id];
-    if (tile !== undefined && st.garrison.length > 0 && isHostile(state, faction, st.owner))
-      mark(tile);
+    if (tile === undefined) continue;
+    let h = hostile.get(st.owner);
+    if (h === undefined) hostile.set(st.owner, (h = isHostile(state, faction, st.owner)));
+    if (h) mark(tile);
   }
   return zoc;
+}
+
+/**
+ * `hostileZoc(...).has(tile)`, answered tile by tile (speed pass, December 2026). A march asks
+ * about the few tiles on its way, so the whole set (nine tiles around every hostile army and
+ * garrisoned settlement, several thousand entries) need not be built for each march: a tile is in
+ * the zone when one of its nine neighbours holds a hostile army or a hostile garrisoned settlement.
+ */
+export function hostileZocLazy(
+  world: World,
+  state: GameState,
+  faction: string,
+): { has(tile: number): boolean } {
+  const map = world.map!;
+  const hostile = new Map<string, boolean>();
+  const foe = (owner: string): boolean => {
+    let h = hostile.get(owner);
+    if (h === undefined) hostile.set(owner, (h = isHostile(state, faction, owner)));
+    return h;
+  };
+  const foeArmyTiles = new Set<number>();
+  for (const id of sortedIds(state.armies)) {
+    const a = state.armies[id]!;
+    if (foe(a.owner)) foeArmyTiles.add(a.tile);
+  }
+  return {
+    has(tile: number): boolean {
+      const col = tile % map.cols;
+      const row = Math.floor(tile / map.cols);
+      for (let dr = -1; dr <= 1; dr++) {
+        if (row + dr < 0 || row + dr >= map.rows) continue;
+        for (let dc = -1; dc <= 1; dc++) {
+          const t = tileOf(map, col + dc, row + dr);
+          if (foeArmyTiles.has(t)) return true;
+          for (const sid of settlementsOn(world, t)) {
+            const st = state.settlements[sid];
+            if (st && st.garrison.length > 0 && foe(st.owner)) return true;
+          }
+        }
+      }
+      return false;
+    },
+  };
+}
+
+const settlementMaps = new WeakMap<World, { at: Map<number, string>; has: Uint8Array }>();
+const coveredBy = new WeakMap<World, WeakMap<object, boolean>>();
+
+function settlementMapOf(world: World, ids: readonly string[]): Map<number, string> {
+  const at = new Map<number, string>();
+  for (const id of ids) {
+    const t = world.settlementTile[id];
+    if (t !== undefined) at.set(t, id);
+  }
+  return at;
+}
+
+/**
+ * Where the settlements stand (speed pass): they never move, so the answer is worked out once per
+ * world and shared by every state whose settlements include all the placed ones (every real
+ * game). `has` is one byte per tile (1 = a settlement) for the route search's inner loop; it is
+ * null for a hand-made state that lacks some of the world's settlements, which gets its own map.
+ */
+export function settlementTiles(
+  world: World,
+  state: GameState,
+): { at: ReadonlyMap<number, string>; has: Uint8Array | null } {
+  let byState = coveredBy.get(world);
+  if (!byState) coveredBy.set(world, (byState = new WeakMap()));
+  const covers = remembered(
+    byState,
+    state.settlements,
+    () => stableIds(world.settlementTile).every((id) => state.settlements[id] !== undefined),
+    (a, b) => a === b,
+    'settlement coverage',
+  );
+  if (!covers) return { at: settlementMapOf(world, stableIds(state.settlements)), has: null };
+  return remembered(
+    settlementMaps,
+    world,
+    () => {
+      const at = settlementMapOf(world, stableIds(world.settlementTile));
+      const has = new Uint8Array(world.map ? world.map.cols * world.map.rows : 0);
+      for (const t of at.keys()) if (t >= 0 && t < has.length) has[t] = 1;
+      return { at, has };
+    },
+    (a, b) => sameMap(a.at, b.at),
+    'settlement tiles',
+  );
+}
+
+const tileSettlements = new WeakMap<World, Map<number, string[]>>();
+
+/**
+ * The settlements on a tile or one of its 8 neighbours (columns wrap), in id order: the same
+ * answer as testing every placed settlement's distance, from a table built once per world.
+ */
+function settlementsByTile(world: World): Map<number, string[]> {
+  let byTile = tileSettlements.get(world);
+  if (!byTile) {
+    byTile = new Map();
+    for (const id of stableIds(world.settlementTile)) {
+      const t = world.settlementTile[id]!;
+      const list = byTile.get(t);
+      if (list) list.push(id);
+      else byTile.set(t, [id]);
+    }
+    tileSettlements.set(world, byTile);
+  }
+  return byTile;
+}
+
+const NO_SETTLEMENTS: readonly string[] = Object.freeze([]);
+
+/**
+ * The placed settlements standing on a tile, in id order (shared: do not change it). The same
+ * answer as looking through every placed settlement for that tile, from a table built once per
+ * world.
+ */
+export function settlementsOn(world: World, tile: number): readonly string[] {
+  return settlementsByTile(world).get(tile) ?? NO_SETTLEMENTS;
+}
+
+export function settlementsAround(world: World, tile: number): string[] {
+  const map = world.map;
+  if (!map) return [];
+  const byTile = settlementsByTile(world);
+  const out: string[] = [];
+  const col = tile % map.cols;
+  const row = Math.floor(tile / map.cols);
+  for (let dr = -1; dr <= 1; dr++) {
+    if (row + dr < 0 || row + dr >= map.rows) continue;
+    for (let dc = -1; dc <= 1; dc++) {
+      const here = byTile.get(tileOf(map, col + dc, row + dr));
+      if (here) for (const id of here) out.push(id);
+    }
+  }
+  return out.sort(compareIds);
 }
 
 /** Tiles occupied by armies (any owner) and by settlements, for blocking. */
 export function occupancy(
   world: World,
   state: GameState,
-): { armyAt: Map<number, string>; settlementAt: Map<number, string> } {
+): { armyAt: ReadonlyMap<number, string>; settlementAt: ReadonlyMap<number, string> } {
   const armyAt = new Map<number, string>();
   for (const id of sortedIds(state.armies)) armyAt.set(state.armies[id]!.tile, id);
-  const settlementAt = new Map<number, string>();
-  for (const id of sortedIds(state.settlements)) {
-    const t = world.settlementTile[id];
-    if (t !== undefined) settlementAt.set(t, id);
-  }
-  return { armyAt, settlementAt };
+  return { armyAt, settlementAt: settlementTiles(world, state).at };
 }

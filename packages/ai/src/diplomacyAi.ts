@@ -16,7 +16,7 @@ import {
   itemProblem,
   nextInt,
   relationOf,
-  sortedIds,
+  stableIds,
   stanceOf,
   valueDeal,
   type Command,
@@ -24,6 +24,9 @@ import {
   type GameState,
   type World,
   inContact,
+  armiesOf,
+  charactersOf,
+  settlementsOf,
 } from '@anno/sim';
 import type { Budget } from './budget.ts';
 
@@ -37,10 +40,9 @@ export interface DiplomacySettings {
 
 function strength(world: World, s: GameState, f: string): number {
   let total = 1;
-  for (const id of sortedIds(s.settlements))
-    if (s.settlements[id]!.owner === f) for (const g of s.settlements[id]!.garrison) total += g.men;
-  for (const id of sortedIds(s.armies))
-    if (s.armies[id]!.owner === f) for (const u of s.armies[id]!.units) total += u.men;
+  for (const id of settlementsOf(s.settlements, f))
+    for (const g of s.settlements[id]!.garrison) total += g.men;
+  for (const id of armiesOf(s.armies, f)) for (const u of s.armies[id]!.units) total += u.men;
   return total;
 }
 
@@ -77,9 +79,7 @@ export function decideDiplomacy(
   };
 
   // Realms that matter: neighbours by land, and every realm we have relations with.
-  const owned = sortedIds(state.settlements).filter(
-    (id) => state.settlements[id]!.owner === faction,
-  );
+  const owned = settlementsOf(state.settlements, faction);
   const near = new Set<string>();
   for (const id of owned)
     for (const n of world.neighbours[id] ?? []) {
@@ -112,11 +112,10 @@ export function decideDiplomacy(
   if (deals < settings.dealsPerTurn && roll(settings.marriageChanceBp)) {
     const coa = world.cultures[fdata.culture]?.comingOfAge ?? 16;
     const single = (f: string, female: boolean) =>
-      sortedIds(state.characters)
+      charactersOf(state.characters, f)
         .map((id) => state.characters[id]!)
         .find(
           (c) =>
-            c.faction === f &&
             c.family &&
             c.dynasty === f &&
             c.female === female &&
@@ -127,7 +126,7 @@ export function decideDiplomacy(
         );
     const groom = single(faction, false);
     if (groom) {
-      for (const o of sortedIds(state.factions)) {
+      for (const o of stableIds(state.factions)) {
         if (o === faction || world.factions[o]?.religion !== fdata.religion) continue;
         if (!inContact(world, state, faction, o)) continue;
         if (stanceOf(state, faction, o) === 'war') continue;

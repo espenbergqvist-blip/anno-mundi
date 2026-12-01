@@ -7,7 +7,12 @@
  */
 import {
   acceptsPeace,
-  applyCommands,
+  applyCommandsStep,
+  armiesByTile,
+  armiesOf,
+  settlementsByOwner,
+  settlementsOf,
+  settlementsOn,
   deriveRng,
   estimateBattle,
   findPath,
@@ -17,17 +22,25 @@ import {
   previewBattle,
   regionRouteOpen,
   sameLandMass,
-  sortedIds,
+  stableIds,
   stanceOf,
   wallPctOf,
   yearsAtWar,
   type BattleSideInput,
   canSailDeep,
   type Command,
+  type GameEvent,
   type GameState,
   type World,
 } from '@anno/sim';
 import type { Budget } from './budget.ts';
+
+/** A planner's accepted orders, the state they arrived at, and the events on the way. */
+export interface Plan {
+  commands: Command[];
+  state: GameState;
+  events: GameEvent[];
+}
 
 export interface MilitarySettings {
   warGraceYears: number;
@@ -64,11 +77,9 @@ function strengthOf(world: World, units: readonly { unit: string; men: number }[
 /** Total military strength of a faction (garrisons and armies). */
 export function factionStrength(world: World, state: GameState, faction: string): number {
   let s = 0;
-  for (const id of sortedIds(state.settlements))
-    if (state.settlements[id]!.owner === faction)
-      s += strengthOf(world, state.settlements[id]!.garrison);
-  for (const id of sortedIds(state.armies))
-    if (state.armies[id]!.owner === faction) s += strengthOf(world, state.armies[id]!.units);
+  for (const id of settlementsOf(state.settlements, faction))
+    s += strengthOf(world, state.settlements[id]!.garrison);
+  for (const id of armiesOf(state.armies, faction)) s += strengthOf(world, state.armies[id]!.units);
   return s;
 }
 
@@ -86,6 +97,29 @@ function side(
     stance: 'balanced',
     homeSoil: false,
   };
+}
+
+/** Several id-ordered lists as one id-ordered list (each id is in one list only). */
+function mergeInIdOrder(lists: readonly (readonly string[])[]): string[] {
+  if (lists.length === 0) return [];
+  // The longest list (the Independents' hundreds of settlements) is merged with the rest, which
+  // are short, in one pass; sorting everything together would cost more than the old scan.
+  let longest = 0;
+  for (let i = 1; i < lists.length; i++) if (lists[i]!.length > lists[longest]!.length) longest = i;
+  const rest: string[] = [];
+  lists.forEach((list, i) => {
+    if (i !== longest) for (const id of list) rest.push(id);
+  });
+  rest.sort((a, b) => (a < b ? -1 : a > b ? 1 : 0));
+  const main = lists[longest]!;
+  const out: string[] = [];
+  let i = 0;
+  let j = 0;
+  while (i < main.length && j < rest.length)
+    out.push(main[i]! < rest[j]! ? main[i++]! : rest[j++]!);
+  while (i < main.length) out.push(main[i++]!);
+  while (j < rest.length) out.push(rest[j++]!);
+  return out;
 }
 
 function cheb(world: World, a: number, b: number): number {
@@ -130,15 +164,32 @@ export function decideMilitary(
   settings: MilitarySettings,
   budgets: { targets: Budget; resolves: Budget },
 ): Command[] {
+  return planMilitary(world, state, faction, settings, budgets).commands;
+}
+
+/**
+ * `decideMilitary`, also returning the state its orders arrived at and what happened on the way
+ * (speed pass): every order is tried on a working copy as it is chosen, so the turn can take that
+ * result instead of applying the orders again.
+ */
+export function planMilitary(
+  world: World,
+  state: GameState,
+  faction: string,
+  settings: MilitarySettings,
+  budgets: { targets: Budget; resolves: Budget },
+): Plan {
   const fdata = world.factions[faction];
-  if (!fdata || !world.map || !state.factions[faction]) return [];
+  if (!fdata || !world.map || !state.factions[faction]) return { commands: [], state, events: [] };
   const out: Command[] = [];
+  const events: GameEvent[] = [];
   let s = state;
   const issue = (cmd: Command) => {
-    const r = applyCommands(world, s, [cmd]);
+    const r = applyCommandsStep(world, s, [cmd]);
     if (r.events.some((e) => e.type === 'CommandRejected')) return false;
     s = r.state;
     out.push(cmd);
+    for (const e of r.events) events.push(e);
     return true;
   };
   const rng = deriveRng(
@@ -162,7 +213,7 @@ export function decideMilitary(
   }
 
   // 2. War declaration on a weaker neighbour.
-  const owned = sortedIds(s.settlements).filter((id) => s.settlements[id]!.owner === faction);
+  const owned = settlementsOf(s.settlements, faction);
   const wars = s.wars.filter((w) => w.split('|').includes(faction)).length;
   if (years >= settings.warGraceYears && wars < settings.maxWars && owned.length > 0) {
     // Difficulty (Phase 7): aggression scales how readily computer realms declare war.
@@ -201,15 +252,30 @@ export function decideMilitary(
 
   // Hostile targets: settlements of enemies at war, plus Independent settlements for expansionist or opportunist factions after the grace years.
   const aggressive = fdata.personality === 'expansionist' || fdata.personality === 'opportunist';
-  const targets = sortedIds(s.settlements).filter((id) => {
-    const o = s.settlements[id]!.owner;
-    if (o === faction || s.settlements[id]!.dormant) return false;
-    if (o === 'independent') return aggressive && years >= settings.warGraceYears;
-    return isHostile(s, faction, o);
+  // (Speed pass: taken owner by owner from the table of who holds what, not by looking at
+  // every settlement in the world: the hostile owners' settlements, in id order.)
+  const hostileLists: (readonly string[])[] = [];
+  for (const [o, held] of settlementsByOwner(s.settlements)) {
+    if (o === faction) continue;
+    if (
+      o === 'independent' ? aggressive && years >= settings.warGraceYears : isHostile(s, faction, o)
+    )
+      hostileLists.push(held);
+  }
+  const targets = mergeInIdOrder(hostileLists).filter((id) => !s.settlements[id]!.dormant);
+  const placedTargets = targets.filter((t) => world.settlementTile[t] !== undefined);
+  // Their columns and rows, for the nearest-target search below.
+  const mapCols = world.map.cols;
+  const targetCol = new Int32Array(placedTargets.length);
+  const targetRow = new Int32Array(placedTargets.length);
+  placedTargets.forEach((t, i) => {
+    const tile = world.settlementTile[t]!;
+    targetCol[i] = tile % mapCols;
+    targetRow[i] = Math.floor(tile / mapCols);
   });
 
   // 3. Field armies: form one from the strongest garrison when there are targets and too few armies.
-  const armies = () => sortedIds(s.armies).filter((id) => s.armies[id]!.owner === faction);
+  const armies = () => armiesOf(s.armies, faction);
   if (targets.length > 0) {
     const wanted = Math.max(1, Math.ceil(owned.length / settings.fieldArmyPerSettlements));
     if (armies().length < wanted) {
@@ -234,12 +300,13 @@ export function decideMilitary(
     if (!army || army.movement <= 0) continue;
     const mySide = side(world, faction, army.units);
     // Adjacent enemy armies: attack if favourable.
-    const adjacentFoe = sortedIds(s.armies).find((oid) => {
+    // (The distance is tested first: it is the cheapest test and nearly always fails.)
+    const adjacentFoe = stableIds(s.armies).find((oid) => {
       const o = s.armies[oid]!;
       return (
+        cheb(world, o.tile, army.tile) === 1 &&
         o.owner !== faction &&
-        isHostile(s, faction, o.owner) &&
-        cheb(world, o.tile, army.tile) === 1
+        isHostile(s, faction, o.owner)
       );
     });
     if (adjacentFoe) {
@@ -268,20 +335,33 @@ export function decideMilitary(
     }
     if (targets.length === 0) continue;
     // Nearest target by straight distance (cheap), then a real path.
-    const ranked = targets
-      .filter((t) => world.settlementTile[t] !== undefined)
-      .map((t) => ({ t, d: cheb(world, army.tile, world.settlementTile[t]!) }))
-      .sort((a, b) => a.d - b.d || (a.t < b.t ? -1 : 1))
-      .slice(0, 3);
+    // The three nearest, nearest first (ties by id): picked in one pass, the same three a full
+    // sort would put first.
+    const ranked: { t: string; d: number }[] = [];
+    const armyCol = army.tile % mapCols;
+    const armyRow = Math.floor(army.tile / mapCols);
+    for (let k = 0; k < placedTargets.length; k++) {
+      // The distance `cheb` gives (columns wrap), from the columns and rows worked out above.
+      const dcRaw = Math.abs(armyCol - targetCol[k]!);
+      const dc = Math.min(dcRaw, mapCols - dcRaw);
+      const dr = Math.abs(armyRow - targetRow[k]!);
+      const d = dc > dr ? dc : dr;
+      const t = placedTargets[k]!;
+      let i = ranked.length;
+      if (i === 3 && (d > ranked[2]!.d || (d === ranked[2]!.d && t > ranked[2]!.t))) continue;
+      while (i > 0 && (d < ranked[i - 1]!.d || (d === ranked[i - 1]!.d && t < ranked[i - 1]!.t)))
+        i--;
+      if (i >= 3) continue;
+      ranked.splice(i, 0, { t, d });
+      if (ranked.length > 3) ranked.pop();
+    }
     for (const { t, d } of ranked) {
       if (!budgets.targets.spend()) break;
       const tile = world.settlementTile[t]!;
       const st = s.settlements[t]!;
       const defenders = [
         ...st.garrison.map((g) => ({ unit: g.unit, men: g.men })),
-        ...sortedIds(s.armies)
-          .filter((x) => s.armies[x]!.tile === tile)
-          .flatMap((x) => s.armies[x]!.units),
+        ...(armiesByTile(s.armies).get(tile) ?? []).flatMap((x) => s.armies[x]!.units),
       ];
       const wall = wallPctOf(world, world.siege, st);
       const onCapture = fdata.personality === 'opportunist' && st.tier >= 3 ? 'sack' : 'occupy';
@@ -348,9 +428,7 @@ export function decideMilitary(
           : null;
       if (!path) {
         // No land route: sail from the port the army stands in to the target port, if one is in range.
-        const here = sortedIds(world.settlementTile).find(
-          (x) => world.settlementTile[x] === army.tile,
-        );
+        const here = settlementsOn(world, army.tile)[0];
         if (here && s.settlements[here]!.owner === faction && world.settlements[t]?.isPort) {
           const lane = (world.seaLanes[here] ?? []).find(
             (l) =>
@@ -390,5 +468,5 @@ export function decideMilitary(
     if (chance >= settings.attackMinBp)
       issue({ type: 'Sally', factionId: faction, settlementId: id, stance: 'balanced' });
   }
-  return out;
+  return { commands: out, state: s, events };
 }

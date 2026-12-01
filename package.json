@@ -27,7 +27,8 @@
     "measure-pan": "tsx tools/measure-pan.ts",
     "longrun": "tsx tools/longrun.ts",
     "phase7-check": "tsx tools/phase7-check.ts",
-    "bake-relief": "tsx tools/bake-relief.ts"
+    "bake-relief": "tsx tools/bake-relief.ts",
+    "bench": "tsx tools/bench.ts"
   },
   "devDependencies": {
     "@eslint/js": "10.0.1",

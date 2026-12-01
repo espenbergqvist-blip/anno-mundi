@@ -6,14 +6,15 @@
 import type { World } from '../economy/world.ts';
 import type { GameState } from '../state.ts';
 import { mayEnter } from '../diplomacy/relations.ts';
+import { armiesByTile } from '../indexes.ts';
 import {
   IMPASSABLE,
   currentSnow,
   enterCost,
   isHostile,
-  occupancy,
   moveStepCost,
   riverCost,
+  settlementTiles,
   stepCost,
   tileOf,
 } from './movement.ts';
@@ -28,45 +29,48 @@ export interface PathResult {
   expanded: number;
 }
 
-class Heap {
-  private readonly a: [number, number][] = [];
-  push(item: [number, number]): void {
-    const a = this.a;
-    a.push(item);
-    let i = a.length - 1;
-    while (i > 0) {
-      const p = (i - 1) >> 1;
-      if (a[p]![0] < a[i]![0] || (a[p]![0] === a[i]![0] && a[p]![1] <= a[i]![1])) break;
-      [a[p], a[i]] = [a[i]!, a[p]!];
-      i = p;
-    }
+/**
+ * Working memory for the search (speed pass, December 2026): flat number arrays indexed by tile,
+ * kept between searches, instead of a Map and a Set filled and thrown away each time. A tile's
+ * entry counts only when its stamp carries the current search's number, so nothing is cleared
+ * between searches. The search itself (order of expansion, ties, costs) is unchanged.
+ */
+interface Scratch {
+  n: number;
+  /** Cheapest known cost to each tile (valid when the stamp is this search's). */
+  g: Float64Array;
+  parent: Int32Array;
+  /** `gen` = cost known (open), `gen + 1` = expanded (closed). */
+  stamp: Uint32Array;
+  gen: number;
+  /** Binary heap of (priority, tile), smallest first; ties by tile. */
+  heapF: Float64Array;
+  heapT: Int32Array;
+}
+let scratch: Scratch | null = null;
+
+function scratchFor(n: number): Scratch {
+  if (!scratch || scratch.n !== n)
+    scratch = {
+      n,
+      g: new Float64Array(n),
+      parent: new Int32Array(n),
+      stamp: new Uint32Array(n),
+      gen: 0,
+      heapF: new Float64Array(1 << 15),
+      heapT: new Int32Array(1 << 15),
+    };
+  scratch.gen += 2;
+  if (scratch.gen > 0xfffffff0) {
+    scratch.stamp.fill(0);
+    scratch.gen = 2;
   }
-  pop(): [number, number] | undefined {
-    const a = this.a;
-    if (!a.length) return undefined;
-    const top = a[0]!;
-    const last = a.pop()!;
-    if (a.length) {
-      a[0] = last;
-      let i = 0;
-      for (;;) {
-        const l = 2 * i + 1;
-        const r = l + 1;
-        let m = i;
-        const lt = (x: number, y: number) =>
-          a[x]![0] < a[y]![0] || (a[x]![0] === a[y]![0] && a[x]![1] < a[y]![1]);
-        if (l < a.length && lt(l, m)) m = l;
-        if (r < a.length && lt(r, m)) m = r;
-        if (m === i) break;
-        [a[m], a[i]] = [a[i]!, a[m]!];
-        i = m;
-      }
-    }
-    return top;
+  // A very long search can leave a very large heap behind: start small again.
+  if (scratch.heapT.length > 1 << 20) {
+    scratch.heapF = new Float64Array(1 << 15);
+    scratch.heapT = new Int32Array(1 << 15);
   }
-  get size(): number {
-    return this.a.length;
-  }
+  return scratch;
 }
 
 /**
@@ -90,8 +94,12 @@ export function findPath(
   const map = world.map;
   if (!map || start === goal) return null;
   const snow = currentSnow(state);
-  const { armyAt, settlementAt } = occupancy(world, state);
+  // (Speed pass: where the armies stand is remembered per armies record; a realm's agents all
+  // search on the same one.)
+  const armyAt = armiesByTile(state.armies);
+  const { at: settlementAt, has: hasSettlement } = settlementTiles(world, state);
   const cols = map.cols;
+  const rows = map.rows;
   const gc = goal % cols;
   const gr = Math.floor(goal / cols);
   // Distance estimate from the cheapest row width. The exact search takes the whole map; the
@@ -119,19 +127,20 @@ export function findPath(
     const m = Math.min(dx, dy);
     return diag * m + (dy > dx ? minCost : ew) * Math.abs(dx - dy);
   };
-  // Neutral realms' land is closed without military access (brief §5.10).
-  const openLand = new Map<number, boolean>();
+  // Neutral realms' land is closed without military access (brief §5.10). Per region:
+  // 0 = not looked at yet, 1 = open, 2 = closed.
+  const landOpen = new Uint8Array(map.regionSettlement.length + 1);
   const closed_ = (t: number): boolean => {
     const idx = map.region[t] ?? 0;
     if (!idx) return false;
-    let ok = openLand.get(idx);
-    if (ok === undefined) {
+    let ok = idx < landOpen.length ? landOpen[idx]! : 0;
+    if (ok === 0) {
       const sid = map.regionSettlement[idx];
       const owner = sid ? state.settlements[sid]?.owner : undefined;
-      ok = !owner || mayEnter(state, faction, owner);
-      openLand.set(idx, ok);
+      ok = !owner || mayEnter(state, faction, owner) ? 1 : 2;
+      if (idx < landOpen.length) landOpen[idx] = ok;
     }
-    return !ok;
+    return ok === 2;
   };
   const blocked = (t: number): boolean => {
     if (t === goal) return false;
@@ -139,6 +148,8 @@ export function findPath(
     if (!rivers) return false;
     if (closed_(t)) return true;
     if (armyAt.has(t)) return true;
+    // (The byte table answers "no settlement here" without a lookup for nearly every tile.)
+    if (hasSettlement !== null && hasSettlement[t] !== 1) return false;
     const sid = settlementAt.get(t);
     if (sid !== undefined && state.settlements[sid]!.owner !== faction) return true;
     return false;
@@ -156,42 +167,102 @@ export function findPath(
   })();
   if (!goalOk) return null;
 
-  const g = new Map<number, number>([[start, 0]]);
-  const parent = new Map<number, number>();
-  const heap = new Heap();
-  heap.push([Math.trunc((h(start) * heuristicPct) / 100), start]);
+  const sc = scratchFor(cols * rows);
+  const g = sc.g;
+  const parent = sc.parent;
+  const stamp = sc.stamp;
+  const OPEN = sc.gen;
+  const CLOSED = sc.gen + 1;
+  let heapF = sc.heapF;
+  let heapT = sc.heapT;
+  let size = 0;
+  const push = (f: number, t: number): void => {
+    if (size === heapT.length) {
+      const nf = new Float64Array(size * 2);
+      nf.set(heapF);
+      const nt = new Int32Array(size * 2);
+      nt.set(heapT);
+      heapF = sc.heapF = nf;
+      heapT = sc.heapT = nt;
+    }
+    let i = size++;
+    while (i > 0) {
+      const p = (i - 1) >> 1;
+      const pf = heapF[p]!;
+      if (pf < f || (pf === f && heapT[p]! <= t)) break;
+      heapF[i] = pf;
+      heapT[i] = heapT[p]!;
+      i = p;
+    }
+    heapF[i] = f;
+    heapT[i] = t;
+  };
+  /** Removes and returns the tile with the smallest (priority, tile). */
+  const pop = (): number => {
+    const top = heapT[0]!;
+    size--;
+    if (size > 0) {
+      const f = heapF[size]!;
+      const t = heapT[size]!;
+      let i = 0;
+      for (;;) {
+        const l = 2 * i + 1;
+        if (l >= size) break;
+        const r = l + 1;
+        let m = l;
+        if (
+          r < size &&
+          (heapF[r]! < heapF[l]! || (heapF[r]! === heapF[l]! && heapT[r]! < heapT[l]!))
+        )
+          m = r;
+        const mf = heapF[m]!;
+        if (!(mf < f || (mf === f && heapT[m]! < t))) break;
+        heapF[i] = mf;
+        heapT[i] = heapT[m]!;
+        i = m;
+      }
+      heapF[i] = f;
+      heapT[i] = t;
+    }
+    return top;
+  };
+  g[start] = 0;
+  stamp[start] = OPEN;
+  push(Math.trunc((h(start) * heuristicPct) / 100), start);
   let expanded = 0;
-  const closed = new Set<number>();
-  while (heap.size) {
-    const [, t] = heap.pop()!;
-    if (closed.has(t)) continue;
+  while (size > 0) {
+    const t = pop();
+    if (stamp[t] === CLOSED) continue;
     if (t === goal) break;
-    closed.add(t);
+    stamp[t] = CLOSED;
     if (++expanded > maxExpansions) return null;
     const c = t % cols;
     const r = Math.floor(t / cols);
+    const gt = g[t]!;
     for (let dr = -1; dr <= 1; dr++) {
+      if (r + dr < 0 || r + dr >= rows) continue;
       for (let dc = -1; dc <= 1; dc++) {
         if (dr === 0 && dc === 0) continue;
-        if (r + dr < 0 || r + dr >= map.rows) continue;
         const n = tileOf(map, c + dc, r + dr);
-        if (closed.has(n) || blocked(n)) continue;
+        if (stamp[n] === CLOSED || blocked(n)) continue;
         const cost = rivers
           ? moveStepCost(world, state, snow, c, r, dc, dr)
           : stepCost(world, snow, c, r, dc, dr);
         if (cost === IMPASSABLE) continue;
-        const ng = g.get(t)! + cost;
-        if (ng < (g.get(n) ?? Infinity)) {
-          g.set(n, ng);
-          parent.set(n, t);
-          heap.push([ng + Math.trunc((h(n) * heuristicPct) / 100), n]);
+        const ng = gt + cost;
+        if (stamp[n] !== OPEN || ng < g[n]!) {
+          g[n] = ng;
+          stamp[n] = OPEN;
+          parent[n] = t;
+          push(ng + Math.trunc((h(n) * heuristicPct) / 100), n);
         }
       }
     }
   }
-  if (!parent.has(goal)) return null;
+  // The goal was reached only if a route to it was recorded (it is never expanded itself).
+  if (stamp[goal] !== OPEN) return null;
   const tiles: number[] = [];
-  for (let t = goal; t !== start; t = parent.get(t)!) tiles.push(t);
+  for (let t = goal; t !== start; t = parent[t]!) tiles.push(t);
   tiles.reverse();
   // Movement cost of each step (river crossings included), and whether it crosses a river.
   const costs: number[] = [];

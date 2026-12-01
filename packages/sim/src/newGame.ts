@@ -4,13 +4,13 @@ import { initialCharacters } from './characters/life.ts';
 import { raiseGuard } from './characters/posts.ts';
 import { movementOf } from './military/armyCommands.ts';
 import { startWar } from './military/war.ts';
-import { pairKey, withRelation } from './diplomacy/relations.ts';
+import { emptyRelation, pairKey, withRelation } from './diplomacy/relations.ts';
 import { orderBreakdown } from './economy/formulas.ts';
 import type { FactionState, GarrisonUnit, SettlementState } from './economy/state.ts';
 import type { World } from './economy/world.ts';
 import { seedRng } from './rng.ts';
 import { SAVE_VERSION, type Difficulty, type GameState, type PlayerSlot } from './state.ts';
-import { sortedIds } from './util/sortedIds.ts';
+import { sortedIds, stableIds } from './util/sortedIds.ts';
 import { inContact } from './diplomacy/reach.ts';
 import { launchShip } from './military/fleets.ts';
 import { refreshTechBonus, startingTechs } from './tech/tech.ts';
@@ -36,7 +36,7 @@ export interface NewGameConfig {
 /** The culture's cheapest infantry unit recruitable from barracks level 1, used for starting garrisons. */
 export function basicInfantry(world: World, culture: string): string | null {
   let best: string | null = null;
-  for (const id of sortedIds(world.units)) {
+  for (const id of stableIds(world.units)) {
     const u = world.units[id]!;
     if (
       !inCulture(world, culture, u.culture) ||
@@ -215,13 +215,17 @@ export function startingDiplomacy(world: World, s0: GameState): GameState {
     }));
   }
   const ids = sortedIds(s.factions);
+  // (Speed pass: the relations are copied once and filled in, where every pair in contact used
+  // to copy the whole record again. `s` shows the record as it grows, as before.)
+  const relations: GameState['relations'] = { ...s.relations };
+  s = { ...s, relations };
   for (let i = 0; i < ids.length; i++)
     for (let j = i + 1; j < ids.length; j++) {
       const key = pairKey(ids[i]!, ids[j]!);
       if (s.wars.includes(key)) continue;
       // Owner request (Phase 6b): only realms in contact start with trade rights.
       if (!inContact(world, s, ids[i]!, ids[j]!)) continue;
-      s = withRelation(s, ids[i]!, ids[j]!, (r) => ({ ...r, tradeRights: true }));
+      relations[key] = { ...(relations[key] ?? emptyRelation(s.meta.turn)), tradeRights: true };
     }
   const factions = { ...s.factions };
   for (const f of ids)
@@ -241,7 +245,7 @@ function placeRoyals(world: World, stateIn: GameState, year: number): GameState 
     if (!state.factions[f] || world.factions[f]?.tier === 'religious_authority') continue;
     const coa = world.cultures[world.factions[f]?.culture ?? '']?.comingOfAge ?? 16;
     const { ruler, heir } = state.courts[f]!;
-    const owned = sortedIds(state.settlements).filter(
+    const owned = stableIds(state.settlements).filter(
       (id) => state.settlements[id]!.owner === f && world.settlementTile[id] !== undefined,
     );
     const capital = world.factions[f]?.capital;

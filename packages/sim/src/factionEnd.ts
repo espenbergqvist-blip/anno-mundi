@@ -6,14 +6,14 @@
 import type { World } from './economy/world.ts';
 import type { GameEvent } from './events.ts';
 import type { GameState } from './state.ts';
-import { sortedIds } from './util/sortedIds.ts';
+import { sortedIds, stableIds } from './util/sortedIds.ts';
 
 export function destroyLandless(
   world: World,
   state: GameState,
 ): { state: GameState; events: GameEvent[] } {
   const held = new Set<string>();
-  for (const sid of sortedIds(state.settlements)) held.add(state.settlements[sid]!.owner);
+  for (const sid of stableIds(state.settlements)) held.add(state.settlements[sid]!.owner);
   const gone = sortedIds(state.factions).filter(
     (f) => !held.has(f) && world.factions[f]?.tier !== 'religious_authority',
   );
@@ -37,7 +37,7 @@ export function destroyLandless(
   for (const id of sortedIds(state.agents))
     if (!dead.has(state.agents[id]!.owner)) agents[id] = state.agents[id]!;
   const settlements: GameState['settlements'] = {};
-  for (const id of sortedIds(state.settlements)) {
+  for (const id of stableIds(state.settlements)) {
     const st = state.settlements[id]!;
     settlements[id] = st.siege && dead.has(st.siege.by) ? { ...st, siege: null } : st;
   }

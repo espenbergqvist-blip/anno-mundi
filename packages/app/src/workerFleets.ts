@@ -16,18 +16,18 @@ import {
   isHostile,
   isSea,
   sortedIds,
-  visibleTiles,
   type Command,
   type GameState,
   type World,
 } from '@anno/sim';
+import { seenBy } from './workerVis.ts';
 import { factionById, settlementById, unitById } from './staticData.ts';
 import { factionColor } from './colors.ts';
 
 const nameOfFaction = (f: string) => factionById.get(f)?.name ?? f;
 
 export function fleetMarkers(world: World, s: GameState, me: string | null, cols: number) {
-  const vis = me ? visibleTiles(world, s, me) : null;
+  const vis = me ? seenBy(world, s, me) : null;
   return sortedIds(s.fleets)
     .filter((id) => !vis || s.fleets[id]!.owner === me || vis[s.fleets[id]!.tile] === 1)
     .map((id) => {

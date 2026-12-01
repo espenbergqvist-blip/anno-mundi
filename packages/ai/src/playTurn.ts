@@ -1,7 +1,6 @@
 import {
-  applyCommands,
-  processTurn,
-  sortedIds,
+  TurnInProgress,
+  stableIds,
   type Command,
   type GameEvent,
   type GameState,
@@ -9,8 +8,8 @@ import {
 } from '@anno/sim';
 import { Budget } from './budget.ts';
 import { decideEconomy, type AiSettings } from './economyAi.ts';
-import { decideMilitary, type MilitarySettings } from './militaryAi.ts';
-import { decideAgents, decideCourt, type CourtSettings } from './courtAi.ts';
+import { planMilitary, type MilitarySettings } from './militaryAi.ts';
+import { planAgents, planCourt, type CourtSettings } from './courtAi.ts';
 import { decideDiplomacy, type DiplomacySettings } from './diplomacyAi.ts';
 import { decideFleets } from './fleetAi.ts';
 
@@ -38,50 +37,42 @@ export function playTurn(
   court?: CourtSettings,
   diplomacy?: DiplomacySettings,
 ): PlayTurnResult {
-  const nonEnd = playerCommands.filter((c) => c.type !== 'EndTurn');
-  const log: Command[] = [...nonEnd];
-  let s = applyCommands(world, state, nonEnd).state;
+  // The turn is played once, step by step (speed pass, December 2026): each realm's orders are
+  // applied as they are chosen and the state they arrive at is the result. (Before, the finished
+  // log was applied a second time from the start of the turn.) `TurnInProgress.finish` gives
+  // exactly what `processTurn(world, state, log)` gives, so a command log still replays exactly.
+  const turn = new TurnInProgress(world, state);
+  turn.apply(playerCommands.filter((c) => c.type !== 'EndTurn'));
   const humans = new Set(
     state.players.map((p) => p.factionId).filter((f): f is string => f !== null),
   );
   const aiWork: Record<string, number> = {};
-  for (const f of sortedIds(s.factions)) {
+  for (const f of stableIds(turn.state.factions)) {
     if (humans.has(f)) continue;
     if (f === 'independent') continue;
     const budget = new Budget(settings.targetsCap, onWork);
-    const cmds = decideEconomy(world, s, f, settings, budget);
-    s = applyCommands(world, s, cmds).state;
-    log.push(...cmds);
-    if (diplomacy) {
-      const dcmds = decideDiplomacy(world, s, f, diplomacy, budget);
-      s = applyCommands(world, s, dcmds).state;
-      log.push(...dcmds);
-    }
+    turn.apply(decideEconomy(world, turn.state, f, settings, budget));
+    if (diplomacy) turn.apply(decideDiplomacy(world, turn.state, f, diplomacy, budget));
     if (court) {
-      const ccmds = decideCourt(world, s, f, court, budget);
-      s = applyCommands(world, s, ccmds).state;
-      log.push(...ccmds);
+      const plan = planCourt(world, turn.state, f, court, budget);
+      turn.take(plan.commands, plan.state, plan.events);
     }
     let work = budget.spent;
     if (military && world.map) {
       const resolves = new Budget(military.aiResolves * 8, onWork);
-      const mcmds = decideMilitary(world, s, f, military, { targets: budget, resolves });
-      s = applyCommands(world, s, mcmds).state;
-      log.push(...mcmds);
-      const fcmds = decideFleets(world, s, f, military, budget);
-      s = applyCommands(world, s, fcmds).state;
-      log.push(...fcmds);
+      const plan = planMilitary(world, turn.state, f, military, { targets: budget, resolves });
+      turn.take(plan.commands, plan.state, plan.events);
+      turn.apply(decideFleets(world, turn.state, f, military, budget));
       work = budget.spent + resolves.spent;
     }
     if (court && world.map) {
-      const acmds = decideAgents(world, s, f, court, budget);
-      s = applyCommands(world, s, acmds).state;
-      log.push(...acmds);
+      const plan = planAgents(world, turn.state, f, court, budget);
+      turn.take(plan.commands, plan.state, plan.events);
       work = Math.max(work, budget.spent);
     }
     aiWork[f] = work;
   }
-  for (const p of state.players) log.push({ type: 'EndTurn', playerId: p.id });
-  const result = processTurn(world, state, log, state.rng);
-  return { state: result.state, events: result.events, log, aiWork };
+  turn.apply(state.players.map((p): Command => ({ type: 'EndTurn', playerId: p.id })));
+  const result = turn.finish();
+  return { state: result.state, events: result.events, log: turn.log, aiWork };
 }

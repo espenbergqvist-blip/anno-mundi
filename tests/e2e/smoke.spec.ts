@@ -116,6 +116,8 @@ test('save, reload the page, load: state hash matches', async ({ page }) => {
   await newGame(page, 777, 2);
   await endTurns(page, 7);
   await page.keyboard.press('F3');
+  // The hash is asked for when the overlay opens (speed pass), so wait for it to arrive.
+  await expect(page.getByTestId('debug')).toContainText(/State hash \w{16}/);
   const hashBefore = (await page.getByTestId('debug').textContent())!.match(
     /State hash (\w+)/,
   )![1]!;
