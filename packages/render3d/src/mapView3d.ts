@@ -20,6 +20,13 @@ import { drawMinimapBase } from '@anno/render';
 import { buildHeights, groundAt, heightAt, type HeightField } from './heights.ts';
 import { buildChunkGeometry, CHUNK, makeOverlays, makeTerrainMaterial } from './terrain.ts';
 import { makeDepthTexture, makeWater } from './water.ts';
+import { makeReliefTexture } from './relief.ts';
+import { makePost } from './post.ts';
+import { makeSky } from './sky.ts';
+import { swayTime } from './geometry.ts';
+import { buildSmoke, smokeScale, smokeShow, smokeTime } from './smoke.ts';
+import { borderLift, borderWidth, buildBorders } from './borders.ts';
+import { cloudShade, cloudShow, cloudTime, makeClouds, paperMix } from './clouds.ts';
 import { settlementModel, siegeRing, townRadius } from './settlements.ts';
 import { agentModel, armyModel } from './armies.ts';
 import { forestFor } from './forests.ts';
@@ -37,6 +44,11 @@ const MODEL_DIST = 90;
 const TREE_DIST = 45;
 /** Undergrowth and stones show only this close (they are many and small). */
 const SMALL_DIST = 16;
+
+function smoothstep(a: number, b: number, x: number): number {
+  const t = Math.min(1, Math.max(0, (x - a) / (b - a)));
+  return t * t * (3 - 2 * t);
+}
 
 export function isWebGL2Available(): boolean {
   try {
@@ -95,11 +107,53 @@ export async function createMapView3D(host: HTMLElement, opts: MapViewOptions): 
   sun.shadow.bias = -0.0004;
   sun.shadow.normalBias = 0.02;
   scene.add(sun, sun.target);
-  const sunDir = new THREE.Vector3(-0.45, 0.8, 0.35).normalize();
+  // A lower afternoon sun from the south-west draws longer shadows across the relief.
+  const post = makePost(renderer, scene, camera, 'high');
+  // Render scale (image pixels per screen pixel) for the 3D image. It starts at up to 1.5 on sharp
+  // screens and follows the frame rate: down when frames run long, back up when they are quick,
+  // so panning stays smooth on any machine (graphics pass).
+  const deviceScale = Math.max(1, window.devicePixelRatio || 1);
+  const maxScale = Math.min(2, deviceScale);
+  const minScale = 0.7;
+  let renderScale = Math.min(maxScale, 1.5);
+  let scaleCeiling = maxScale;
+  let scaleFrames = 0;
+  let scaleTime = 0;
+  let scaleCalm = 0;
+  function adaptScale(frameMs: number): void {
+    scaleFrames++;
+    scaleTime += frameMs;
+    if (scaleFrames < 45) return;
+    const avg = scaleTime / scaleFrames;
+    scaleFrames = 0;
+    scaleTime = 0;
+    let next = renderScale;
+    if (avg > 18.5 && renderScale > minScale) {
+      next = Math.max(minScale, renderScale - 0.125);
+      // Remember where it was too slow, so the scale does not keep bouncing back up to it.
+      scaleCeiling = Math.max(minScale, renderScale - 0.125);
+      scaleCalm = 0;
+    } else if (avg < 17.3) {
+      // Quick frames for a while: try a little sharper, up to the last level that was too slow.
+      scaleCalm++;
+      if (scaleCalm >= 6 && renderScale < Math.min(maxScale, scaleCeiling + 0.125)) {
+        next = Math.min(maxScale, renderScale + 0.125);
+        scaleCalm = 0;
+        // Every so often the ceiling is lifted again, in case the slow moment has passed.
+        scaleCeiling = Math.min(maxScale, scaleCeiling + 0.125);
+      }
+    } else scaleCalm = 0;
+    if (next !== renderScale) {
+      renderScale = next;
+      post.setSize(width, height, renderScale);
+      smokeScale.value = (height * renderScale) / (2 * Math.tan((FOV * Math.PI) / 360));
+    }
+  }
+  const sunDir = new THREE.Vector3(-0.55, 0.62, 0.48).normalize();
 
   // ---- terrain ----
   const overlays = makeOverlays(map);
-  const terrain = makeTerrainMaterial(map, overlays);
+  const terrain = makeTerrainMaterial(map, overlays, makeReliefTexture(field));
   const chunkRoot = new THREE.Group();
   scene.add(chunkRoot);
   const chunks: Chunk[] = [];
@@ -116,7 +170,13 @@ export async function createMapView3D(host: HTMLElement, opts: MapViewOptions): 
 
   // ---- water ----
   const depthTex = makeDepthTexture(field);
-  const water = makeWater(map, depthTex, overlays.fog);
+  const water = makeWater(map, depthTex, overlays.fog, terrain.uniforms.uNoise.value);
+  water.uniforms.uSun.value.copy(sunDir);
+  terrain.uniforms.uSunDir.value.copy(sunDir);
+  const clouds = makeClouds(terrain.uniforms.uNoise.value, sunDir);
+  scene.add(clouds);
+  const sky = makeSky(haze, sunDir);
+  scene.add(sky);
   scene.add(water.mesh);
 
   // ---- layers for markers ----
@@ -164,6 +224,9 @@ export async function createMapView3D(host: HTMLElement, opts: MapViewOptions): 
   let tradeX = 0;
   let tradeList: readonly TradeRouteView[] | null = null;
   let tradeWiden = 0;
+  let borderMeshes: THREE.Mesh[] = [];
+  let politicalOn = false;
+  let borderKey = '';
   const alertObjs = new Map<
     string,
     { obj: THREE.Object3D; kind: 'siege' | 'flash'; start: number }
@@ -237,6 +300,22 @@ export async function createMapView3D(host: HTMLElement, opts: MapViewOptions): 
     water.uniforms.uHazeFar.value = cam.dist * 6 + 200;
     water.uniforms.uCam.value.copy(camera.position);
     water.mesh.position.x = cam.tx;
+    post.setDistance(cam.dist);
+    // Border ribbons keep about the same width on screen at every zoom.
+    borderWidth.value = Math.max(0.035, cam.dist * 0.0032);
+    borderLift.value = 0.015 + cam.dist * 0.004;
+    sky.position.copy(camera.position);
+    sky.scale.setScalar(camera.far * 0.9);
+    smokeShow.value = 1 - smoothstep(18, 42, cam.dist);
+    clouds.position.x = cam.tx;
+    clouds.position.z = cam.tz;
+    // Clouds from the middle zoom outward; thin enough far out to read the map through them.
+    // Far out the map becomes the parchment atlas; the clouds clear away for it.
+    paperMix.value = smoothstep(215, 320, cam.dist);
+    cloudShow.value = politicalOn
+      ? 0
+      : smoothstep(24, 60, cam.dist) * (1 - smoothstep(110, 240, cam.dist));
+    cloudShade.value = politicalOn || graphics === 'low' ? 0 : 1;
     dirty = true;
   }
 
@@ -249,6 +328,8 @@ export async function createMapView3D(host: HTMLElement, opts: MapViewOptions): 
     canvas.style.height = `${height}px`;
     camera.aspect = width / height;
     camera.updateProjectionMatrix();
+    post.setSize(width, height, renderScale);
+    smokeScale.value = (height * renderScale) / (2 * Math.tan((FOV * Math.PI) / 360));
     dirty = true;
   }
   const ro = new ResizeObserver(resize);
@@ -478,7 +559,8 @@ export async function createMapView3D(host: HTMLElement, opts: MapViewOptions): 
       const d = Math.hypot(camPos.x - centerX, (camPos.y - 0) * 0.6, camPos.z - centerZ);
       const wantNear = d < NEAR_LOD + CHUNK * 0.7;
       if (wantNear && !c.near && budget-- > 0) {
-        c.near = new THREE.Mesh(buildChunkGeometry(map, field, c.cx, c.cy, 1), terrain.material);
+        // Twice the samples, with smooth curves between them: rounded coasts, islands and ridges.
+        c.near = new THREE.Mesh(buildChunkGeometry(map, field, c.cx, c.cy, 0.5), terrain.material);
         c.near.receiveShadow = true;
         chunkRoot.add(c.near);
         nearCache.push(c);
@@ -581,6 +663,17 @@ export async function createMapView3D(host: HTMLElement, opts: MapViewOptions): 
     const widen = Math.max(1, 2 ** Math.round(Math.log2(Math.max(1, cam.dist / 18))));
     if (tradeList && widen !== tradeWiden) buildTrade(widen);
     if (tradeObj) tradeObj.position.x = wrapX(tradeX) - tradeX;
+    if (smokeMeshes.length === 2) {
+      const near = Math.round((cam.tx - cols / 2) / cols) * cols;
+      smokeMeshes[0]!.position.x = near;
+      smokeMeshes[1]!.position.x = near + (cam.tx - near > cols / 2 ? cols : -cols);
+    }
+    if (borderMeshes.length === 2) {
+      // The copy nearest the camera, and the next one on the side the camera looks toward.
+      const near = Math.round((cam.tx - cols / 2) / cols) * cols;
+      borderMeshes[0]!.position.x = near;
+      borderMeshes[1]!.position.x = near + (cam.tx - near > cols / 2 ? cols : -cols);
+    }
     // Selection ring.
     const selObj = selectedArmy
       ? armyObjs.get(selectedArmy)
@@ -722,11 +815,40 @@ export async function createMapView3D(host: HTMLElement, opts: MapViewOptions): 
   let statStart = performance.now();
   let lastMinimap = 0;
   const minFrameMs = opts.maxFps ? 1000 / opts.maxFps : 0;
+  let autoScale = true;
+  // Graphics level (Settings): 'auto' is the full look with the render scale following the frame
+  // rate; the fixed levels trade detail for speed.
+  let graphics: 'auto' | 'high' | 'medium' | 'low' = 'auto';
+  function applyGraphics(): void {
+    const low = graphics === 'low';
+    post.setQuality(low ? 'low' : 'high');
+    clouds.visible = !low;
+    cloudShade.value = low ? 0 : 1;
+    for (const p of smokeMeshes) p.visible = !low;
+    sun.shadow.mapSize.set(
+      graphics === 'medium' || low ? 1024 : 2048,
+      graphics === 'medium' || low ? 1024 : 2048,
+    );
+    sun.shadow.map?.dispose();
+    sun.shadow.map = null;
+    autoScale = graphics === 'auto';
+    renderScale =
+      graphics === 'high'
+        ? maxScale
+        : graphics === 'medium'
+          ? Math.min(maxScale, 1.25)
+          : graphics === 'low'
+            ? 1
+            : Math.min(maxScale, 1.5);
+    scaleCeiling = maxScale;
+    resize();
+  }
   function frame(now: number): void {
     raf = requestAnimationFrame(frame);
     const dt = Math.min(0.1, (now - last) / 1000);
     if (minFrameMs && now - last < minFrameMs - 1) return;
     worst = Math.max(worst, now - last);
+    if (autoScale) adaptScale(now - last);
     last = now;
     frames++;
     // Keyboard panning, rotation and tilt.
@@ -759,6 +881,9 @@ export async function createMapView3D(host: HTMLElement, opts: MapViewOptions): 
       pendingHover = null;
     }
     water.uniforms.uTime.value = now / 1000;
+    cloudTime.value = now / 1000;
+    swayTime.value = now / 1000;
+    smokeTime.value = now / 1000;
     tradeTime.value = now / 1000;
     const pulse = (Math.sin(now / 260) + 1) / 2;
     for (const [, a] of alertObjs) {
@@ -774,7 +899,7 @@ export async function createMapView3D(host: HTMLElement, opts: MapViewOptions): 
       placeAll();
       layoutLabels();
     }
-    renderer.render(scene, camera);
+    post.render();
     if (now - lastMinimap > 250) {
       lastMinimap = now;
       drawMinimap();
@@ -818,12 +943,71 @@ export async function createMapView3D(host: HTMLElement, opts: MapViewOptions): 
     overlays.palette.needsUpdate = true;
   }
 
+  // Smoke over the towns (two copies, one each side of the date line, like the borders).
+  let smokeMeshes: THREE.Points[] = [];
+  let smokeKey = '';
+  function rebuildSmoke(list: readonly Marker[]): void {
+    const sources = list
+      .filter((m) => (m.look?.tier ?? (m.major ? 4 : 2)) >= 2)
+      .map((m, i) => ({
+        x: m.col + 0.5,
+        y: groundAt(field, m.col + 0.5, m.row + 0.5),
+        z: m.row + 0.5,
+        count: Math.min(5, Math.max(1, (m.look?.tier ?? 2) - 1)),
+        seed: i * 131 + m.col * 7 + m.row,
+      }));
+    const key = sources.map((s) => `${s.x},${s.z},${s.count}`).join(';');
+    if (key === smokeKey) return;
+    smokeKey = key;
+    for (const p of smokeMeshes) fxRoot.remove(p);
+    smokeMeshes[0]?.geometry.dispose();
+    (smokeMeshes[0]?.material as THREE.Material | undefined)?.dispose();
+    smokeMeshes = [];
+    const pts = buildSmoke(sources);
+    if (!pts) return;
+    const twin = new THREE.Points(pts.geometry, pts.material);
+    twin.frustumCulled = false;
+    twin.renderOrder = pts.renderOrder;
+    smokeMeshes = [pts, twin];
+    fxRoot.add(pts, twin);
+  }
+
   // ---- the MapView interface ----
   const view: MapView & {
     tileAt(x: number, y: number): { col: number; row: number } | null;
     debugPath(): number;
     debugTrade(): number;
+    debugGfx(o: {
+      dpr?: number;
+      post?: boolean;
+      clouds?: boolean;
+      samples?: number;
+      borders?: boolean;
+      water?: boolean;
+      terrain?: boolean;
+      fog?: boolean;
+    }): void;
   } = {
+    /** Tests and measuring: switch parts of the graphics on and off. */
+    debugGfx(o) {
+      if (o.dpr !== undefined) {
+        // A fixed render scale (the automatic one is switched off while measuring).
+        autoScale = false;
+        renderScale = o.dpr;
+        resize();
+      }
+      if (o.post !== undefined) post.setQuality(o.post ? 'high' : 'low');
+      if (o.clouds !== undefined) clouds.visible = o.clouds;
+      if (o.samples !== undefined) post.setSamples(o.samples);
+      if (o.borders !== undefined) for (const m of borderMeshes) m.visible = o.borders;
+      if (o.water !== undefined) water.mesh.visible = o.water;
+      if (o.terrain !== undefined) chunkRoot.visible = o.terrain;
+      if (o.fog === false) {
+        terrain.uniforms.uFogOn.value = 0;
+        water.uniforms.uFogOn.value = 0;
+      }
+      dirty = true;
+    },
     /** Tests: how many trade routes are drawn. */
     debugTrade() {
       return tradeList ? tradeList.length : 0;
@@ -838,6 +1022,7 @@ export async function createMapView3D(host: HTMLElement, opts: MapViewOptions): 
       return p ? tileOfPoint(p) : null;
     },
     setMarkers(list) {
+      rebuildSmoke(list);
       markers = [...list];
       const keep = new Set(list.map((m) => m.id));
       for (const [id, o] of markerObjs)
@@ -1010,6 +1195,9 @@ export async function createMapView3D(host: HTMLElement, opts: MapViewOptions): 
       dirty = true;
     },
     setPolitical(regionColors) {
+      // The political map is a view of the realms: the clouds clear away for it.
+      politicalOn = !!regionColors;
+      updateCamera();
       if (!regionColors) {
         terrain.uniforms.uPolitical.value = 0;
       } else {
@@ -1020,7 +1208,27 @@ export async function createMapView3D(host: HTMLElement, opts: MapViewOptions): 
     },
     setRealmColors(regionColors) {
       fillPalette(regionColors);
-      terrain.uniforms.uBorders.value = 1;
+      // Smooth border ribbons replace the shader's tile-stepped lines (graphics pass).
+      terrain.uniforms.uBorders.value = 0;
+      const key = regionColors.join(',');
+      if (key !== borderKey) {
+        borderKey = key;
+        for (const m of borderMeshes) {
+          fxRoot.remove(m);
+        }
+        borderMeshes[0]?.geometry.dispose();
+        (borderMeshes[0]?.material as THREE.Material | undefined)?.dispose();
+        borderMeshes = [];
+        const mesh = buildBorders(map, field, regionColors);
+        if (mesh) {
+          // Two copies, one each side of the date line, placed by the camera.
+          const twin = new THREE.Mesh(mesh.geometry, mesh.material);
+          twin.renderOrder = mesh.renderOrder;
+          twin.frustumCulled = false;
+          borderMeshes = [mesh, twin];
+          fxRoot.add(mesh, twin);
+        }
+      }
       dirty = true;
     },
     setTradeRoutes(routes) {
@@ -1028,6 +1236,10 @@ export async function createMapView3D(host: HTMLElement, opts: MapViewOptions): 
       tradeWiden = 0;
       if (!tradeList) clearTrade();
       dirty = true;
+    },
+    setGraphics(level) {
+      graphics = level;
+      applyGraphics();
     },
     setScrollSpeed(pct) {
       scrollPct = Math.max(10, Math.min(400, pct));
@@ -1073,6 +1285,7 @@ export async function createMapView3D(host: HTMLElement, opts: MapViewOptions): 
       ro.disconnect();
       window.removeEventListener('keydown', onKeyDown);
       window.removeEventListener('keyup', onKeyUp);
+      post.dispose();
       renderer.dispose();
       canvas.remove();
       labelLayer.remove();

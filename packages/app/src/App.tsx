@@ -842,7 +842,8 @@ export function App({ map, worker }: { map: MapInput; worker: Comlink.Remote<Wor
   useEffect(() => {
     document.documentElement.style.setProperty('--ui-scale', String(settings.uiPct / 100));
     viewRef.current?.setScrollSpeed(settings.scrollPct);
-  }, [settings.uiPct, settings.scrollPct, mapReady]);
+    viewRef.current?.setGraphics?.(settings.graphics);
+  }, [settings.uiPct, settings.scrollPct, settings.graphics, mapReady]);
   const hasGame = game !== null;
   useEffect(() => {
     void worker.setColourBlind(settings.colourBlind).then(async () => {

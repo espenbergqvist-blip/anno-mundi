@@ -81,6 +81,8 @@ export interface MapView {
   setPolitical(regionColors: readonly (string | null)[] | null): void;
   /** Keyboard pan speed in percent of normal (Phase 8 settings). */
   setScrollSpeed(pct: number): void;
+  /** 3D map (graphics pass): the graphics level; the 2D map ignores it. */
+  setGraphics?(level: 'auto' | 'high' | 'medium' | 'low'): void;
   /** Phase 10b: trade routes (3D map only; the 2D map ignores them). */
   setTradeRoutes?(routes: readonly TradeRouteView[] | null): void;
   /** 3D map (Phase 10c): owner colour per region, for realm borders drawn at all times. */

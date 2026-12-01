@@ -383,6 +383,7 @@ export interface SettingsView {
   colourBlind: boolean;
   pacing: 1 | 2;
   map: '3d' | '2d';
+  graphics: 'auto' | 'high' | 'medium' | 'low';
 }
 
 /** Settings (Phase 8): kept in this browser; changes apply at once. */
@@ -410,6 +411,24 @@ export function SettingsDialog({
           <option value="3d">{t('settings.map3d')}</option>
           <option value="2d">{t('settings.map2d')}</option>
         </select>
+        {value.map === '3d' && (
+          <>
+            <label htmlFor="set-graphics">{t('settings.graphics')}</label>
+            <select
+              id="set-graphics"
+              value={value.graphics}
+              onChange={(e) =>
+                onChange({ ...value, graphics: e.target.value as SettingsView['graphics'] })
+              }
+              data-testid="set-graphics"
+            >
+              <option value="auto">{t('settings.graphicsAuto')}</option>
+              <option value="high">{t('settings.graphicsHigh')}</option>
+              <option value="medium">{t('settings.graphicsMedium')}</option>
+              <option value="low">{t('settings.graphicsLow')}</option>
+            </select>
+          </>
+        )}
         <label htmlFor="set-scroll">{t('settings.scroll')}</label>
         <select
           id="set-scroll"

@@ -71,3 +71,13 @@ About 40 minutes. Open the game link from the phase report (reload with Cmd+Shif
     - Mediterranean hills: cypresses;
     - the Sahel: acacias.
 
+## G. Phase 10d: a professional look (10 min)
+25. Zoom in on a town. The top and bottom of the view soften like a camera lens. Banners wave, smoke rises, and roofs show rows of tiles.
+26. Look at a coast close in: rounded shores, surf rolling onto the beach, and shallows you can see into.
+27. Look at a mountain range, such as the Alps or the Caucasus. You should see shaded slopes, gullies running downhill and bare rock on the heights.
+28. Zoom out to the middle: cloud banks drift over the map and their shadows slide across the land. Press **P**: the clouds clear for the political view.
+29. Zoom all the way out: the map turns into a parchment atlas with inked coasts. Press **P** for realms in watercolour.
+30. Realm borders are smooth ribbons, each side in its realm's colour.
+31. End a turn into winter: the snowline wanders across the land, and forests stay dark under the snow.
+32. Open **Settings → Graphics**: try **Low** (simpler and faster), then go back to **Automatic**.
+

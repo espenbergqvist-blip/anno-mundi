@@ -12,6 +12,8 @@ export interface Settings {
   pacing: 1 | 2;
   /** Phase 10: the 3D map, or the 2D map as a fallback. */
   map: '3d' | '2d';
+  /** 3D map graphics (graphics pass): automatic, or a fixed level. */
+  graphics: 'auto' | 'high' | 'medium' | 'low';
 }
 
 export const DEFAULT_SETTINGS: Settings = {
@@ -20,6 +22,7 @@ export const DEFAULT_SETTINGS: Settings = {
   colourBlind: false,
   pacing: 2,
   map: '3d',
+  graphics: 'auto',
 };
 const KEY = 'anno-mundi.settings';
 
@@ -35,6 +38,8 @@ export function loadSettings(): Settings {
       colourBlind: v.colourBlind === true,
       pacing: v.pacing === 1 ? 1 : 2,
       map: v.map === '2d' ? '2d' : '3d',
+      graphics:
+        (['auto', 'high', 'medium', 'low'] as const).find((x) => x === v.graphics) ?? 'auto',
     };
   } catch {
     return DEFAULT_SETTINGS;

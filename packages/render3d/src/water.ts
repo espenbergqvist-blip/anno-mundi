@@ -5,16 +5,67 @@
 import * as THREE from 'three';
 import type { MapInput } from '@anno/render';
 import type { HeightField } from './heights.ts';
+import { CLOUD_GLSL, CLOUD_HEIGHT, cloudShade, cloudTime, paperMix } from './clouds.ts';
 
 export function makeDepthTexture(f: HeightField): THREE.DataTexture {
+  // Depth below the surface, softened over a sample or two so the sea's colour changes in smooth
+  // gradients instead of blotches (graphics pass).
+  const raw = new Float32Array(f.w * f.h);
+  for (let i = 0; i < raw.length; i++) raw[i] = f.water[i] ? Math.max(0, -f.y[i]!) : 0;
+  const soft = new Float32Array(raw.length);
+  const R = 3;
+  for (let y = 0; y < f.h; y++)
+    for (let x = 0; x < f.w; x++) {
+      const i = y * f.w + x;
+      if (!f.water[i]) continue;
+      let sum = 0;
+      let n = 0;
+      for (let dy = -R; dy <= R; dy++)
+        for (let dx = -R; dx <= R; dx++) {
+          const j = Math.min(f.h - 1, Math.max(0, y + dy)) * f.w + ((x + dx + f.w) % f.w);
+          sum += raw[j]!;
+          n++;
+        }
+      // The shore itself stays shallow; open water takes the softened depth.
+      soft[i] = Math.min(raw[i]!, sum / n) * 0.6 + raw[i]! * 0.4;
+    }
   const bytes = new Uint8Array(f.w * f.h);
   for (let i = 0; i < bytes.length; i++)
-    bytes[i] = f.water[i] ? Math.min(255, Math.round(Math.max(0, -f.y[i]!) * 255)) : 0;
+    bytes[i] = f.water[i] ? Math.min(255, Math.round(soft[i]! * 255)) : 0;
   const t = new THREE.DataTexture(bytes, f.w, f.h, THREE.RedFormat);
   t.magFilter = t.minFilter = THREE.LinearFilter;
   t.wrapS = THREE.RepeatWrapping;
   t.needsUpdate = true;
   return t;
+}
+
+let waveTex: THREE.DataTexture | null = null;
+
+/**
+ * Wave slopes from the shared noise texture (graphics pass): the slope of each texel worked out
+ * once, so the water shader reads a wave's tilt in one fetch per octave instead of three.
+ */
+function waveTexture(noise: THREE.Texture): THREE.DataTexture {
+  if (waveTex) return waveTex;
+  const src = (noise.image as { data: Uint8Array; width: number }).data;
+  const N = (noise.image as { width: number }).width;
+  const d = new Uint8Array(N * N * 4);
+  const at = (x: number, y: number) => src[((y + N) % N) * N + ((x + N) % N)]! / 255;
+  for (let y = 0; y < N; y++)
+    for (let x = 0; x < N; x++) {
+      const i = (y * N + x) * 4;
+      d[i] = Math.round(128 + (at(x + 1, y) - at(x - 1, y)) * 127);
+      d[i + 1] = Math.round(128 + (at(x, y + 1) - at(x, y - 1)) * 127);
+      d[i + 2] = Math.round(at(x, y) * 255);
+      d[i + 3] = 255;
+    }
+  waveTex = new THREE.DataTexture(d, N, N, THREE.RGBAFormat);
+  waveTex.wrapS = waveTex.wrapT = THREE.RepeatWrapping;
+  waveTex.magFilter = THREE.LinearFilter;
+  waveTex.minFilter = THREE.LinearMipmapLinearFilter;
+  waveTex.generateMipmaps = true;
+  waveTex.needsUpdate = true;
+  return waveTex;
 }
 
 export interface WaterUniforms {
@@ -29,12 +80,19 @@ export interface WaterUniforms {
   uHaze: { value: THREE.Color };
   uHazeNear: { value: number };
   uHazeFar: { value: number };
+  uSkyTop: { value: THREE.Color };
+  uNoise: { value: THREE.Texture };
+  uWaves: { value: THREE.Texture };
+  uCloudTime: { value: number };
+  uCloudShade: { value: number };
+  uPaper: { value: number };
 }
 
 export function makeWater(
   map: MapInput,
   depth: THREE.Texture,
   fog: THREE.Texture,
+  noise: THREE.Texture,
 ): { mesh: THREE.Mesh; uniforms: WaterUniforms } {
   const uniforms: WaterUniforms = {
     uTime: { value: 0 },
@@ -48,6 +106,12 @@ export function makeWater(
     uHaze: { value: new THREE.Color(0xa9c3d6) },
     uHazeNear: { value: 200 },
     uHazeFar: { value: 900 },
+    uSkyTop: { value: new THREE.Color(0x4f7fae) },
+    uNoise: { value: noise },
+    uWaves: { value: waveTexture(noise) },
+    uCloudTime: cloudTime,
+    uCloudShade: cloudShade,
+    uPaper: paperMix,
   };
   const material = new THREE.ShaderMaterial({
     uniforms: uniforms as unknown as Record<string, THREE.IUniform>,
@@ -62,50 +126,89 @@ void main() {
 }`,
     fragmentShader: `
 uniform float uTime, uCols, uRows, uFogOn, uHazeNear, uHazeFar;
-uniform sampler2D uDepth, uFog;
-uniform vec3 uSun, uCam, uHaze;
+uniform sampler2D uDepth, uFog, uNoise, uWaves;
+uniform vec3 uSun, uCam, uHaze, uSkyTop;
+uniform float uCloudTime, uCloudShade, uPaper;
 varying vec3 vW;
-float h21(vec2 p) { return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
-float vnoise(vec2 p) {
-  vec2 i = floor(p); vec2 f = fract(p); f = f * f * (3.0 - 2.0 * f);
-  return mix(mix(h21(i), h21(i + vec2(1.0, 0.0)), f.x), mix(h21(i + vec2(0.0, 1.0)), h21(i + vec2(1.0, 1.0)), f.x), f.y);
-}
+float vnoise(vec2 p) { return texture(uNoise, (p + 0.5) / 256.0).r; }
+${CLOUD_GLSL}
 float waveFine = 1.0;
-float waves(vec2 p) {
-  return vnoise(p * 1.7 + vec2(uTime * 0.07, uTime * 0.05)) * 0.6
-       + vnoise(p * 4.3 - vec2(uTime * 0.11, -uTime * 0.08)) * 0.3 * waveFine
-       + vnoise(p * 11.0 + vec2(-uTime * 0.2, uTime * 0.17)) * 0.1 * waveFine;
+// Wind waves in three octaves drifting in different directions: their slopes, from the wave
+// texture (one fetch per octave). Scaled to slope per world unit.
+vec2 waveSlope(vec2 p) {
+  vec2 s = (texture(uWaves, (p * 1.6 + vec2(uTime * 0.09, uTime * 0.06) + 0.5) / 256.0).rg - 0.5) * 1.6 * 0.55;
+  if (waveFine > 0.0) {
+    s += (texture(uWaves, (p * 4.1 - vec2(uTime * 0.13, -uTime * 0.1) + 0.5) / 256.0).rg - 0.5) * 4.1 * 0.3 * waveFine;
+    s += (texture(uWaves, (p * 10.7 + vec2(-uTime * 0.24, uTime * 0.19) + 0.5) / 256.0).rg - 0.5) * 10.7 * 0.15 * waveFine;
+  }
+  return s;
 }
 void main() {
   vec2 tc = vec2(mod(vW.x, uCols), clamp(vW.z, 0.0, uRows));
   vec2 uv = tc / vec2(uCols, uRows);
-  waveFine = 1.0 - smoothstep(0.03, 0.12, length(fwidth(vW.xz)));
+  float px = length(fwidth(vW.xz));
+  waveFine = 1.0 - smoothstep(0.03, 0.12, px);
   // Beyond the map's edges: open polar sea.
   float d = (vW.z < 0.0 || vW.z > uRows) ? 0.6 : texture(uDepth, uv).r;
-  vec3 shallow = vec3(0.17, 0.48, 0.50);
-  vec3 mid = vec3(0.07, 0.27, 0.42);
-  vec3 deep = vec3(0.02, 0.09, 0.21);
-  vec3 col = mix(shallow, mid, smoothstep(0.02, 0.22, d));
-  col = mix(col, deep, smoothstep(0.22, 0.75, d));
-  float e = 0.05;
-  float w0 = waves(vW.xz);
-  vec3 n = normalize(vec3((w0 - waves(vW.xz + vec2(e, 0.0))) * 0.9, 1.0, (w0 - waves(vW.xz + vec2(0.0, e))) * 0.9));
+  // Water colour by depth: clear green-blue over the shelf, deep ink-blue far out.
+  vec3 shallow = vec3(0.055, 0.19, 0.20);
+  vec3 shelf = vec3(0.025, 0.105, 0.155);
+  vec3 deep = vec3(0.010, 0.045, 0.095);
+  vec3 col = mix(shallow, shelf, smoothstep(0.01, 0.09, d));
+  col = mix(col, deep, smoothstep(0.12, 0.75, d));
+  // Large slow variations (currents, wind on the water), so open sea is never a flat colour.
+  col *= 0.9 + 0.2 * vnoise(vW.xz * 0.05 + uTime * 0.004);
+  float amp = 0.55 + 0.45 * smoothstep(0.02, 0.3, d);
+  vec2 ws = waveSlope(vW.xz) * 0.056 * amp;
+  vec3 n = normalize(vec3(-ws.x, 1.0, -ws.y));
   vec3 v = normalize(uCam - vW);
-  float fres = pow(1.0 - max(dot(v, n), 0.0), 3.0);
-  col = mix(col, vec3(0.62, 0.76, 0.86), fres * 0.45);
-  float spec = pow(max(dot(reflect(-uSun, n), v), 0.0), 90.0);
-  col += vec3(1.0, 0.95, 0.85) * spec * 0.8;
-  float shore = 1.0 - smoothstep(0.0, 0.05, d);
-  shore *= waveFine;
-  float foam = shore * smoothstep(0.45, 0.8, vnoise(vW.xz * 6.0 + uTime * 0.4) + 0.35 * sin(uTime * 1.5 + d * 60.0));
-  col = mix(col, vec3(0.93, 0.96, 0.97), foam * 0.75);
+  // Sky reflection (Schlick's fresnel): more at grazing angles, the sky's colour toward the horizon.
+  float cosv = max(dot(v, n), 0.0);
+  float fres = 0.02 + 0.98 * pow(1.0 - cosv, 5.0);
+  vec3 sky = mix(uHaze, uSkyTop, clamp(reflect(-v, n).y * 1.5, 0.0, 1.0));
+  col = mix(col, sky, clamp(fres * 1.6, 0.0, 0.75));
+  // The sun's glitter on the waves (bright enough to bloom).
+  vec3 hv = normalize(uSun + v);
+  float spec = pow(max(dot(n, hv), 0.0), 220.0) * 6.0 + pow(max(dot(n, hv), 0.0), 40.0) * 0.12;
+  col += vec3(1.0, 0.93, 0.8) * spec * (0.4 + 0.6 * waveFine);
+  // Shallows: the sea floor shows through, with light ripples (caustics) close in.
+  float clear = 1.0 - smoothstep(0.0, 0.06, d);
+  float caustic = pow(1.0 - abs(2.0 * vnoise(vW.xz * 5.0 + vec2(uTime * 0.15, -uTime * 0.12)) - 1.0), 6.0);
+  col += vec3(0.06, 0.10, 0.08) * clear * caustic * waveFine * 0.5;
+  // Surf: lines of foam rolling in toward the shore, broken up by noise.
+  float shoreBand = 1.0 - smoothstep(0.0, 0.02, d);
+  float rollers = smoothstep(0.75, 0.98, sin(d * 140.0 - uTime * 1.4 + vnoise(vW.xz * 2.0) * 6.0) * 0.5 + 0.5);
+  float breakUp = smoothstep(0.35, 0.75, vnoise(vW.xz * 7.0 + uTime * 0.3));
+  float edge = 1.0 - smoothstep(0.0, 0.008, d);
+  float foam = clamp(shoreBand * rollers * breakUp * 0.6 + edge * (0.55 + 0.45 * breakUp), 0.0, 1.0) * waveFine;
+  // Far away the surf is a soft pale fringe.
+  foam = max(foam, edge * 0.2 * (1.0 - waveFine));
+  col = mix(col, vec3(0.78, 0.83, 0.84), foam * 0.75);
+  // The parchment atlas: a muted sea with engraved ripple lines following the coast.
+  if (uPaper > 0.0) {
+    float grain = vnoise(vW.xz * 1.7) * 0.6 + vnoise(vW.xz * 7.0) * 0.4;
+    vec3 sea = mix(vec3(0.46, 0.56, 0.56), vec3(0.33, 0.45, 0.50), smoothstep(0.05, 0.6, d)) * (0.93 + 0.1 * grain);
+    float ripple = smoothstep(0.82, 0.97, sin(d * 160.0) * 0.5 + 0.5) * (1.0 - smoothstep(0.02, 0.12, d));
+    sea = mix(sea, vec3(0.30, 0.34, 0.33), ripple * 0.45);
+    float coastInk = 1.0 - smoothstep(0.0, 0.012, d);
+    sea = mix(sea, vec3(0.25, 0.18, 0.11), coastInk * 0.85);
+    col = mix(col, sea, uPaper);
+  }
+  if (uCloudShade * (1.0 - uPaper) > 0.0) {
+    vec2 cp = vW.xz + uSun.xz / max(0.2, uSun.y) * ${CLOUD_HEIGHT.toFixed(2)};
+    col *= 1.0 - 0.3 * cloudCover(cp) * uCloudShade;
+  }
   if (uFogOn > 0.0) {
     float vis = texture(uFog, uv).r;
-    col = mix(col * 0.45 + vec3(0.03, 0.04, 0.06), col, 0.3 + 0.7 * vis);
+    float g = dot(col, vec3(0.3, 0.55, 0.15));
+    vec3 veiled = mix(col, vec3(g), 0.5) * vec3(0.72, 0.76, 0.84) + vec3(0.02, 0.025, 0.04);
+    veiled = mix(veiled, mix(col, vec3(g), 0.45) * vec3(0.82, 0.78, 0.7), uPaper);
+    col = mix(veiled, col, vis);
   }
-  float alpha = mix(0.62, 0.97, smoothstep(0.01, 0.2, d));
+  float alpha = mix(mix(0.55, 0.98, smoothstep(0.004, 0.12, d)), 1.0, uPaper);
+  alpha = max(alpha, foam);
   float dist = length(uCam - vW);
-  col = mix(col, uHaze, smoothstep(uHazeNear, uHazeFar, dist));
+  col = mix(col, uHaze, smoothstep(uHazeNear, uHazeFar, dist) * (1.0 - uPaper));
   gl_FragColor = vec4(col, alpha);
   #include <colorspace_fragment>
 }`,
