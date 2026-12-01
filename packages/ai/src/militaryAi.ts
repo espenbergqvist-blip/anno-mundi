@@ -10,6 +10,7 @@ import {
   applyCommandsStep,
   armiesOf,
   settlementsOf,
+  settlementsOn,
   deriveRng,
   estimateBattle,
   findPath,
@@ -237,6 +238,15 @@ export function planMilitary(
     return h;
   });
   const placedTargets = targets.filter((t) => world.settlementTile[t] !== undefined);
+  // Their columns and rows, for the nearest-target search below.
+  const mapCols = world.map.cols;
+  const targetCol = new Int32Array(placedTargets.length);
+  const targetRow = new Int32Array(placedTargets.length);
+  placedTargets.forEach((t, i) => {
+    const tile = world.settlementTile[t]!;
+    targetCol[i] = tile % mapCols;
+    targetRow[i] = Math.floor(tile / mapCols);
+  });
 
   // 3. Field armies: form one from the strongest garrison when there are targets and too few armies.
   const armies = () => armiesOf(s.armies, faction);
@@ -302,9 +312,17 @@ export function planMilitary(
     // The three nearest, nearest first (ties by id): picked in one pass, the same three a full
     // sort would put first.
     const ranked: { t: string; d: number }[] = [];
-    for (const t of placedTargets) {
-      const d = cheb(world, army.tile, world.settlementTile[t]!);
+    const armyCol = army.tile % mapCols;
+    const armyRow = Math.floor(army.tile / mapCols);
+    for (let k = 0; k < placedTargets.length; k++) {
+      // The distance `cheb` gives (columns wrap), from the columns and rows worked out above.
+      const dcRaw = Math.abs(armyCol - targetCol[k]!);
+      const dc = Math.min(dcRaw, mapCols - dcRaw);
+      const dr = Math.abs(armyRow - targetRow[k]!);
+      const d = dc > dr ? dc : dr;
+      const t = placedTargets[k]!;
       let i = ranked.length;
+      if (i === 3 && (d > ranked[2]!.d || (d === ranked[2]!.d && t > ranked[2]!.t))) continue;
       while (i > 0 && (d < ranked[i - 1]!.d || (d === ranked[i - 1]!.d && t < ranked[i - 1]!.t)))
         i--;
       if (i >= 3) continue;
@@ -386,9 +404,7 @@ export function planMilitary(
           : null;
       if (!path) {
         // No land route: sail from the port the army stands in to the target port, if one is in range.
-        const here = stableIds(world.settlementTile).find(
-          (x) => world.settlementTile[x] === army.tile,
-        );
+        const here = settlementsOn(world, army.tile)[0];
         if (here && s.settlements[here]!.owner === faction && world.settlements[t]?.isPort) {
           const lane = (world.seaLanes[here] ?? []).find(
             (l) =>

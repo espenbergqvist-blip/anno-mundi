@@ -15,6 +15,7 @@ import type { GameState } from '../state.ts';
 import { sortedIds, stableIds } from '../util/sortedIds.ts';
 import { contactsOf } from '../diplomacy/reach.ts';
 import { inCulture } from '../culture.ts';
+import { settlementsOf } from '../indexes.ts';
 
 export interface TechRules {
   baseBp: number;
@@ -109,9 +110,8 @@ export function techContext(world: World, state: GameState, faction: string): Te
   const partners = new Set<string>();
   const neighbours = new Set<string>();
   let learningLevels = 0;
-  for (const sid of stableIds(state.settlements)) {
+  for (const sid of settlementsOf(state.settlements, faction)) {
     const st = state.settlements[sid]!;
-    if (st.owner !== faction) continue;
     learningLevels += st.buildings['learning'] ?? 0;
     for (const link of world.tradeLinks[sid] ?? []) {
       const o = state.settlements[link.to]?.owner;

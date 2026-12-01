@@ -178,12 +178,14 @@ export function hostileZoc(world: World, state: GameState, faction: string): Set
         zoc.add(tileOf(map, col + dc, row + dr));
       }
   };
+  // (Speed pass: hostility is asked once per owner, not once per army and settlement.)
+  const hostile = new Map<string, boolean>();
   for (const id of sortedIds(state.armies)) {
     const a = state.armies[id]!;
-    if (isHostile(state, faction, a.owner)) mark(a.tile);
+    let h = hostile.get(a.owner);
+    if (h === undefined) hostile.set(a.owner, (h = isHostile(state, faction, a.owner)));
+    if (h) mark(a.tile);
   }
-  // (Speed pass: hostility is asked once per owner, not once per settlement.)
-  const hostile = new Map<string, boolean>();
   for (const id of stableIds(state.settlements)) {
     const st = state.settlements[id]!;
     if (st.garrison.length === 0) continue;
@@ -248,9 +250,7 @@ const tileSettlements = new WeakMap<World, Map<number, string[]>>();
  * The settlements on a tile or one of its 8 neighbours (columns wrap), in id order: the same
  * answer as testing every placed settlement's distance, from a table built once per world.
  */
-export function settlementsAround(world: World, tile: number): string[] {
-  const map = world.map;
-  if (!map) return [];
+function settlementsByTile(world: World): Map<number, string[]> {
   let byTile = tileSettlements.get(world);
   if (!byTile) {
     byTile = new Map();
@@ -262,6 +262,24 @@ export function settlementsAround(world: World, tile: number): string[] {
     }
     tileSettlements.set(world, byTile);
   }
+  return byTile;
+}
+
+const NO_SETTLEMENTS: readonly string[] = Object.freeze([]);
+
+/**
+ * The placed settlements standing on a tile, in id order (shared: do not change it). The same
+ * answer as looking through every placed settlement for that tile, from a table built once per
+ * world.
+ */
+export function settlementsOn(world: World, tile: number): readonly string[] {
+  return settlementsByTile(world).get(tile) ?? NO_SETTLEMENTS;
+}
+
+export function settlementsAround(world: World, tile: number): string[] {
+  const map = world.map;
+  if (!map) return [];
+  const byTile = settlementsByTile(world);
   const out: string[] = [];
   const col = tile % map.cols;
   const row = Math.floor(tile / map.cols);

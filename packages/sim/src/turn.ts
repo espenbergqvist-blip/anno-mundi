@@ -51,7 +51,7 @@ import {
 import type { FactionState, SettlementState } from './economy/state.ts';
 import { isNorthernRow, isSnowy } from './climate.ts';
 import { movementOf } from './military/armyCommands.ts';
-import { currentSnow } from './military/movement.ts';
+import { currentSnow, settlementsOn } from './military/movement.ts';
 import type { ArmyState } from './military/state.ts';
 import type { World } from './economy/world.ts';
 import { destroyLandless } from './factionEnd.ts';
@@ -373,7 +373,7 @@ export function resolveTurn(world: World, stateIn: GameState, rngIn: RngState): 
   for (const id of sortedIds(state.factions)) factions[id] = { ...state.factions[id]! };
   // (The copy has the keys of the record it was made from: they need not be sorted again.)
   const ids = stableIds(sameKeysAs(settlements, state.settlements));
-  const armies: Record<string, ArmyState> = {};
+  let armies: Record<string, ArmyState> = {};
   for (const aid of sortedIds(state.armies))
     armies[aid] = { ...state.armies[aid]!, units: [...state.armies[aid]!.units] };
 
@@ -602,8 +602,8 @@ export function resolveTurn(world: World, stateIn: GameState, rngIn: RngState): 
       const regionOwner = regionIdx
         ? settlements[map.regionSettlement[regionIdx] ?? '']?.owner
         : undefined;
-      const inOwnSettlement = stableIds(world.settlementTile).some(
-        (sid) => world.settlementTile[sid] === a.tile && settlements[sid]?.owner === a.owner,
+      const inOwnSettlement = settlementsOn(world, a.tile).some(
+        (sid) => settlements[sid]?.owner === a.owner,
       );
       if (regionOwner === a.owner || inOwnSettlement) continue;
       const row = Math.floor(a.tile / map.cols);
@@ -668,8 +668,7 @@ export function resolveTurn(world: World, stateIn: GameState, rngIn: RngState): 
             ['deep_ocean', 'shallow_sea', 'coastal_water', 'lake', 'high_mountains'].includes(key)
           )
             continue;
-          if (stableIds(world.settlementTile).some((sid) => world.settlementTile[sid] === t))
-            continue;
+          if (settlementsOn(world, t).length > 0) continue;
           spot = t;
         }
       }
@@ -711,9 +710,10 @@ export function resolveTurn(world: World, stateIn: GameState, rngIn: RngState): 
     const plan = armies[aid]?.plan;
     if (!plan || plan.length === 0) continue;
     const moved = moveArmy(world, { ...state, armies, settlements }, aid, plan);
-    const after = moved.state.armies;
-    for (const id of sortedIds(after)) armies[id] = after[id]!;
-    for (const id of sortedIds(armies)) if (!after[id]) delete armies[id];
+    // The march's result becomes the working record. (Speed pass: a copy of it, where every army
+    // used to be written back one by one and the missing ones deleted; the same armies in the
+    // same order.)
+    if (moved.state.armies !== armies) armies = { ...moved.state.armies };
   }
 
   // Order shown to players reflects the new state.

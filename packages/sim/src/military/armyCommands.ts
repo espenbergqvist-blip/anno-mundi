@@ -3,7 +3,7 @@ import { canSailDeep, type World } from '../economy/world.ts';
 import { inContact } from '../diplomacy/reach.ts';
 import { fleetCapacity, harbourTile } from './fleets.ts';
 import type { GameState } from '../state.ts';
-import { sortedIds, stableIds } from '../util/sortedIds.ts';
+import { sortedIds } from '../util/sortedIds.ts';
 import { startWar } from './war.ts';
 import {
   IMPASSABLE,
@@ -13,6 +13,7 @@ import {
   isHostile,
   occupancy,
   stepCost,
+  settlementsOn,
 } from './movement.ts';
 import type { ArmyState, ArmyUnit } from './state.ts';
 import { mayEnter } from '../diplomacy/relations.ts';
@@ -99,9 +100,7 @@ function areAdjacent(world: World, a: number, b: number): boolean {
 }
 
 function settlementAtTile(world: World, tile: number): string | null {
-  for (const id of stableIds(world.settlementTile))
-    if (world.settlementTile[id] === tile) return id;
-  return null;
+  return settlementsOn(world, tile)[0] ?? null;
 }
 
 export function validateArmyCommand(

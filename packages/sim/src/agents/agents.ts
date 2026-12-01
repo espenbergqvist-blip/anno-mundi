@@ -8,7 +8,13 @@ import { dateOfTurn } from '../calendar.ts';
 import type { Balance } from '../data/schemas.ts';
 import { effect, perTurn } from '../economy/formulas.ts';
 import type { World } from '../economy/world.ts';
-import { IMPASSABLE, currentSnow, isHostile, stepCost } from '../military/movement.ts';
+import {
+  IMPASSABLE,
+  currentSnow,
+  isHostile,
+  settlementsOn,
+  stepCost,
+} from '../military/movement.ts';
 import { rollBp, type RngState } from '../rng.ts';
 import type { GameState } from '../state.ts';
 import { sameKeysAs, sortedIds, stableIds } from '../util/sortedIds.ts';
@@ -587,17 +593,15 @@ function applySuccess(
 /** Yearly agent upkeep per faction. */
 export function agentUpkeepYear(world: World, state: GameState, faction: string): number {
   let total = 0;
-  for (const id of sortedIds(state.agents)) {
-    const a = state.agents[id]!;
-    if (a.owner === faction) total += world.agents.upkeepByKind[kindIndex(a.kind)] ?? 0;
-  }
+  for (const id of agentsOf(state.agents, faction))
+    total += world.agents.upkeepByKind[kindIndex(state.agents[id]!.kind)] ?? 0;
   return total;
 }
 
 /** A merchant's yearly earnings where it stands (zero away from a settlement with resources). */
 export function merchantIncomeYear(world: World, agent: AgentState): number {
   if (agent.kind !== 'merchant') return 0;
-  const sid = stableIds(world.settlementTile).find((s) => world.settlementTile[s] === agent.tile);
+  const sid = settlementsOn(world, agent.tile)[0];
   const res = sid ? (world.settlements[sid]?.resources ?? []) : [];
   const value = res.reduce((t, r) => t + (world.resources[r]?.baseValue ?? 0), 0);
   return Math.trunc((value * (5 + agent.skill) * world.agents.merchantIncomePct) / 1000);
@@ -620,7 +624,7 @@ export function resolveAgents(
       const earned = perTurn(merchantIncomeYear(world, a), state.meta.pacing, state.meta.turn);
       if (earned) coin[a.owner] = (coin[a.owner] ?? 0) + earned;
     } else if (a.kind === 'cleric') {
-      const sid = stableIds(world.settlementTile).find((s) => world.settlementTile[s] === a.tile);
+      const sid = settlementsOn(world, a.tile)[0];
       const faith = world.factions[a.owner]?.religion;
       const st = sid ? settlements[sid] : undefined;
       if (st && faith)
