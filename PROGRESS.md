@@ -87,6 +87,13 @@
   - more plants and stones: birch, cypress and acacia trees join the forests; bushes, stones and reeds show up close;
   - speed: ground noise comes from a small texture; town labels restyle only when they change; undergrowth is built only near the camera.
 
+- **Speed pass** (owner request, 1 December 2026; report: `docs/SPEED_PASS_REPORT.md`; rules for new code: `docs/ARCHITECTURE.md` §28). The game plays out exactly as before (identical state hashes on five long games); only the time changed:
+  - computer turns in the whole world 5–6× faster (120 turns: 153.8 s → 26.7 s; slowest turn 2.47 s → 0.42 s), up to 10× in the regional slice;
+  - one order in the browser 103 ms → 17 ms; end of turn until the next turn shows 0.65 s → 0.14 s; page load 2.62 s → 1.69 s;
+  - live game data after 40 turns about 210 MB → about 90 MB;
+  - what changed: sorted key lists and lookups remembered per state record, a turn's orders applied once, economy orders and agent moves batched, route search on flat arrays, reach by neighbour lists, steps tables on demand, the screen's view without the state hash;
+  - new: `npm run bench`, tests for the fast paths (389 unit tests), checks on every remembered lookup switched on for the whole test suite.
+
 ## Next
 1. Owner playtest of Phase 10, 10b and 10c (`docs/PLAYTEST_PHASE_10.md`, sections A–F), then tag `phase-10`.
 
@@ -119,6 +126,20 @@
 | Phase 2: AI turn, regional slice | < 3 s | 8 ms worst |
 | Phase 2: 50-turn save | < 1 MB gzipped | 6.3 KB |
 | Console errors during smoke tests | 0 | 0 |
+
+## Speed pass measurements (1 December 2026, owner's Mac, Node 26; browser: Playwright's Chromium with the M4 GPU, 3D map)
+| Measure | Before | After |
+|---|---|---|
+| Whole world, 120 computer turns, total | 153.8 s | 26.7 s |
+| Whole world, average / slowest turn | 1.28 s / 2.47 s | 0.22 s / 0.42 s |
+| Whole world, turns 116–120 | 2.06 s | 0.34 s |
+| Regional slice, 150 turns, seeds 1 / 2 / 3 | 79.6 / 157.7 / 29.4 s | 9.4 / 15.3 / 5.4 s |
+| Browser: one order | 103 ms | 17 ms |
+| Browser: end turn until the next turn shows (first 12 turns) | 0.65 s | 0.14 s |
+| Browser: page load until the game shows | 2.62 s | 1.69 s |
+| World tables / new game | 0.77 s / 0.38 s | 0.19 s / 0.21 s |
+| Live game data after 40 turns | about 210 MB | about 90 MB |
+| State hash after each run | — | identical to before |
 
 ## Phase 3 measurements (28 November 2026, owner's Mac)
 | Check | Target | Result |
