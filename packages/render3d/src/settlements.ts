@@ -692,6 +692,8 @@ function house(
   const wallC = r() < 0.75 ? pal.wall : pal.wall2;
   const roofC = r() < 0.8 ? pal.roof : pal.roof2;
   const out: Parts = [];
+  // The house front, for doors and windows (box-shaped houses only): its height.
+  let front = 0;
   switch (style) {
     case 'latin':
     case 'slavic':
@@ -700,6 +702,19 @@ function house(
       out.push(part(box(w, h * tall, d), wallC, [x, y, z], rot));
       const roofH = style === 'byzantine' ? h * 0.35 : style === 'slavic' ? h * 0.9 : h * 0.7;
       out.push(part(gable(w * 1.08, d * 1.15, roofH), roofC, [x, y + h * tall, z], rot));
+      front = h * tall;
+      // A chimney on some houses of the colder lands.
+      if (style !== 'byzantine' && r() < 0.45) {
+        const [cx, cz] = turn(rot, w * 0.28, d * 0.18);
+        out.push(
+          part(
+            box(w * 0.1, roofH * 0.9, w * 0.1),
+            pal.stone,
+            [x + cx, y + h * tall + roofH * 0.25, z + cz],
+            rot,
+          ),
+        );
+      }
       break;
     }
     case 'norse': {
@@ -718,6 +733,7 @@ function house(
     case 'pueblo': {
       const tall = style === 'tibetan' ? 1.4 : r() < 0.35 ? 1.5 : 1;
       out.push(part(box(w, h * tall, d), wallC, [x, y, z], rot));
+      front = h * tall;
       // Parapet line, or a small dome on some houses of the dry lands.
       out.push(
         part(
@@ -775,6 +791,7 @@ function house(
     case 'chinese':
     case 'japanese': {
       out.push(part(box(w, h, d), wallC, [x, y, z], rot));
+      front = h;
       out.push(part(eaveRoof(w * 1.25, d * 1.35, h * 0.6), pal.roof, [x, y + h, z], rot));
       break;
     }
@@ -801,6 +818,7 @@ function house(
     }
     case 'andes': {
       out.push(part(box(w, h * 0.8, d), wallC, [x, y, z], rot));
+      front = h * 0.8;
       out.push(part(hip(w * 1.1, d * 1.15, h * 0.9), roofC, [x, y + h * 0.8, z], rot));
       break;
     }
@@ -815,7 +833,34 @@ function house(
       break;
     }
   }
+  if (front > 0) {
+    // A door and windows on the front, windows on the back (owner request, December 2026: more
+    // detail close in). Upper windows on taller houses.
+    const DOOR: RGB = [64, 44, 30];
+    const PANE: RGB = [46, 40, 36];
+    const at = (lx: number, ly: number, lz: number, g: THREE.BufferGeometry, c: RGB) => {
+      const [ox, oz] = turn(rot, lx, lz);
+      out.push(part(g, c, [x + ox, y + ly, z + oz], rot));
+    };
+    const fz = d / 2 + 0.0012;
+    at(-w * 0.18, 0, fz, box(w * 0.17, front * 0.5, 0.002), DOOR);
+    const rows = front > h * 1.3 ? 2 : 1;
+    for (let row = 0; row < rows; row++) {
+      const wy = front * (rows === 2 ? 0.3 + row * 0.38 : 0.5);
+      for (const lx of row === 0 ? [w * 0.22] : [-w * 0.22, w * 0.22])
+        at(lx, wy, fz, box(w * 0.12, front * 0.15, 0.002), PANE);
+      for (const lx of [-w * 0.22, w * 0.22])
+        at(lx, wy, -fz, box(w * 0.12, front * 0.15, 0.002), PANE);
+    }
+  }
   return out;
+}
+
+/** A local offset (lx along the house, lz across it) turned by `rot` about the vertical. */
+function turn(rot: number, lx: number, lz: number): [number, number] {
+  const c = Math.cos(rot);
+  const s = Math.sin(rot);
+  return [lx * c + lz * s, -lx * s + lz * c];
 }
 
 // ---------------------------------------------------------------------------------------------
@@ -2043,6 +2088,89 @@ function details(
       }
     }
   }
+  // Health (owner request, December 2026): wells in the streets, then an aqueduct striding in
+  // from the hills, then a domed bath house.
+  const health = b['health'] ?? 0;
+  if (health >= 1)
+    for (let i = 0; i < 2 + health; i++) {
+      const a = r() * Math.PI * 2;
+      const d = R * (0.25 + r() * 0.4);
+      const dx = Math.cos(a) * d;
+      const dz = Math.sin(a) * d;
+      const y = gy(dx, dz);
+      out.push(part(cyl(0.009, 0.01, 0.01, 8), pal.stone, [dx, y, dz]));
+      out.push(part(cyl(0.006, 0.006, 0.002, 8), WATER, [dx, y + 0.009, dz]));
+      out.push(
+        part(box(0.0015, 0.018, 0.0015), DARK_WOOD, [dx - 0.008, y, dz]),
+        part(box(0.0015, 0.018, 0.0015), DARK_WOOD, [dx + 0.008, y, dz]),
+        part(box(0.018, 0.0015, 0.0015), DARK_WOOD, [dx, y + 0.018, dz]),
+      );
+    }
+  if (health >= 2) {
+    // Arches marching in towards the walls.
+    const [, , , a] = spot(R * 1.3);
+    for (let k = 0; k < 7; k++) {
+      const d = R * (1.0 + k * 0.16);
+      const dx = Math.cos(a) * d;
+      const dz = Math.sin(a) * d;
+      if (wet(dx, dz)) break;
+      const y = gy(dx, dz);
+      const h = 0.05 + k * 0.004;
+      out.push(
+        part(box(0.007, h, 0.008), pal.stone, [dx, y, dz], -a),
+        part(box(R * 0.17, 0.008, 0.01), pal.stone, [dx, y + h, dz], -a),
+      );
+    }
+  }
+  if (health >= 3) {
+    const [dx, y, dz, a] = spot(R * 0.5);
+    out.push(part(box(0.06, 0.022, 0.045), pal.wall2, [dx, y, dz], -a));
+    out.push(part(dome(0.016, 10), pal.dome, [dx - 0.012, y + 0.022, dz], -a));
+    out.push(part(dome(0.01, 8), pal.dome, [dx + 0.02, y + 0.022, dz], -a));
+  }
+  // Higher military levels: a long barrack hall, a stable range, more targets on the butts.
+  if ((b['barracks'] ?? 0) >= 2) {
+    const [dx, y, dz, a] = spot(R * 1.25);
+    const n = Math.min(3, (b['barracks'] ?? 0) - 1);
+    for (let i = 0; i < n; i++) {
+      const ox = (i - (n - 1) / 2) * 0.03;
+      out.push(part(box(0.08, 0.016, 0.02), pal.wall2, [dx + ox, y, dz + ox], -a));
+      out.push(part(gable(0.08, 0.024, 0.01), pal.roof, [dx + ox, y + 0.016, dz + ox], -a));
+    }
+  }
+  if ((b['stables'] ?? 0) >= 2) {
+    const [dx, y, dz, a] = spot(R * 1.35);
+    out.push(part(box(0.09, 0.014, 0.022), LOG, [dx, y, dz], -a));
+    out.push(part(gable(0.095, 0.028, 0.01), THATCH, [dx, y + 0.014, dz], -a));
+  }
+  if ((b['archery'] ?? 0) >= 2) {
+    const [dx, y, dz, a] = spot(R * 1.3);
+    for (let i = 0; i < (b['archery'] ?? 0); i++)
+      out.push(
+        part(
+          cyl(0.008, 0.008, 0.003, 10),
+          i % 2 ? [230, 226, 214] : [190, 50, 40],
+          [dx + i * 0.022, y + 0.011, dz],
+          -a,
+          [1, 1, 1],
+          Math.PI / 2,
+        ),
+      );
+  }
+  if ((b['siege_works'] ?? 0) >= 2) {
+    // An engine under construction in the yard.
+    const [dx, y, dz, a] = spot(R * 1.3);
+    out.push(part(box(0.05, 0.006, 0.03), LOG, [dx, y, dz], -a));
+    out.push(part(box(0.004, 0.05, 0.004), DARK_WOOD, [dx, y, dz], -a, [1, 1, 1], 0, 0.15));
+  }
+  // The realm's and culture's own buildings, each in a form that shows what it is.
+  for (const chain of Object.keys(b).sort()) {
+    if ((b[chain] ?? 0) < 1) continue;
+    const kind = uniqueKind(chain);
+    if (!kind) continue;
+    const lv = b[chain] ?? 1;
+    out.push(...uniqueBuilding(kind, lv, style, pal, spot, R, r, seaDir, gy));
+  }
   // Building work: scaffolding beside the square.
   if (look.constructing) {
     const [dx, y, dz, a] = spot(R * 0.5);
@@ -2279,6 +2407,191 @@ function details(
   return out;
 }
 
+type UniqueKind = 'hold' | 'hall' | 'school' | 'shrine' | 'water' | 'fields' | 'works' | 'harbour';
+
+/**
+ * What form a unique building takes on the map, from its id (owner request, December 2026); null
+ * for the ordinary chains and the Great City landmarks (drawn at the centre).
+ */
+export function uniqueKind(chain: string): UniqueKind | null {
+  const ordinary =
+    /^(core_government|walls|farms|markets|roads|ports|mines|health|learning|barracks|archery|stables|siege_works|elephant_stables|worship_|landmark_)/;
+  if (ordinary.test(chain)) return null;
+  const has = (...w: string[]) => w.some((x) => chain.includes(x));
+  if (has('naust', 'harbour', 'dhow')) return 'harbour';
+  if (has('qanat', 'stepwell', 'tank', 'baray', 'saqiya', 'dyke', 'munya')) return 'water';
+  if (has('terraces', 'pastures', 'shoen', 'dark_earth', 'charter', 'granary', 'ordu'))
+    return 'fields';
+  if (
+    has(
+      'castle',
+      'fortress',
+      'stronghold',
+      'agadir',
+      'palatium',
+      'pfalz',
+      'llys',
+      'enclosure',
+      'burh',
+      'birni',
+      'guard',
+      'ring',
+    )
+  )
+    return 'hold';
+  if (has('school', 'academy', 'examination', 'bimaristan', 'chancellery', 'bardic'))
+    return 'school';
+  if (has('abbey', 'chapter', 'gompa', 'temple', 'marae', 'mound', 'church', 'ballcourt', 'thing'))
+    return 'shrine';
+  if (has('kiln', 'workshop', 'artisans', 'bead', 'amber')) return 'works';
+  return 'hall';
+}
+
+/** A unique building of a kind, larger at its higher level. */
+function uniqueBuilding(
+  kind: UniqueKind,
+  level: number,
+  style: Style,
+  pal: Pal,
+  spot: (d: number) => [number, number, number, number],
+  R: number,
+  r: () => number,
+  seaDir: number,
+  gy: (dx: number, dz: number) => number,
+): Parts {
+  const out: Parts = [];
+  const k = 0.85 + level * 0.15;
+  const eastern = style === 'chinese' || style === 'japanese';
+  const roofOf = (w: number, d: number, h: number) =>
+    eastern ? eaveRoof(w * 1.3, d * 1.4, h) : gable(w, d * 1.15, h);
+  switch (kind) {
+    case 'hold': {
+      // A strong tower in its own enclosure.
+      const [dx, y, dz, a] = spot(R * 0.95);
+      out.push(part(box(0.028 * k, 0.07 * k, 0.028 * k), pal.stone, [dx, y, dz], -a));
+      out.push(part(box(0.032 * k, 0.006, 0.032 * k), pal.stone, [dx, y + 0.07 * k, dz], -a));
+      for (let i = 0; i < 6; i++) {
+        const t = (i / 6) * Math.PI * 2;
+        out.push(
+          part(
+            box(0.03 * k, 0.014, 0.004),
+            pal.stone,
+            [dx + Math.cos(t) * 0.035 * k, y, dz + Math.sin(t) * 0.035 * k],
+            -t + Math.PI / 2,
+          ),
+        );
+      }
+      break;
+    }
+    case 'hall': {
+      // A merchants' hall or market court with an arcade.
+      const [dx, y, dz, a] = spot(R * 0.6);
+      const w = 0.07 * k;
+      const d = 0.03 * k;
+      out.push(part(box(w, 0.024, d), pal.wall2, [dx, y, dz], -a));
+      out.push(part(roofOf(w, d, 0.014), pal.roof, [dx, y + 0.024, dz], -a));
+      for (let i = 0; i < 5; i++) {
+        const ox = (i / 4 - 0.5) * w * 0.9;
+        out.push(
+          part(cyl(0.002, 0.002, 0.016, 5), pal.stone, [
+            dx + Math.cos(-a) * ox - Math.sin(-a) * (d * 0.6),
+            y,
+            dz + Math.sin(-a) * ox + Math.cos(-a) * (d * 0.6),
+          ]),
+        );
+      }
+      break;
+    }
+    case 'school': {
+      // A courtyard college with a gate tower.
+      const [dx, y, dz, a] = spot(R * 0.7);
+      const s = 0.03 * k;
+      for (const [ox, oz, w, d] of [
+        [0, -s, 2 * s, 0.01],
+        [0, s, 2 * s, 0.01],
+        [-s, 0, 0.01, 2 * s],
+        [s, 0, 0.01, 2 * s],
+      ] as const)
+        out.push(part(box(w, 0.016, d), pal.wall, [dx + ox, y, dz + oz], -a));
+      out.push(part(box(0.014, 0.034, 0.014), pal.wall2, [dx, y, dz - s], -a));
+      out.push(
+        part(
+          style === 'islamic' || style === 'persian' ? dome(0.009, 8) : cone(0.011, 0.014, 4),
+          style === 'islamic' || style === 'persian' ? pal.dome : pal.roof,
+          [dx, y + 0.034, dz - s],
+          -a + Math.PI / 4,
+        ),
+      );
+      break;
+    }
+    case 'shrine': {
+      // A second sacred building: a chapel, temple or sacred mound beyond the houses.
+      const [dx, y, dz, a] = spot(R * 1.05);
+      if (style === 'meso' || style === 'andes' || style === 'polynesian') {
+        for (let i = 0; i < 3; i++) {
+          const w = (0.06 - i * 0.016) * k;
+          out.push(part(box(w, 0.012, w), pal.stone, [dx, y + i * 0.012, dz], -a));
+        }
+      } else {
+        out.push(part(box(0.05 * k, 0.026, 0.024 * k), pal.stone, [dx, y, dz], -a));
+        out.push(part(roofOf(0.05 * k, 0.024 * k, 0.014), pal.roof2, [dx, y + 0.026, dz], -a));
+        out.push(part(box(0.012, 0.05, 0.012), pal.stone, [dx - 0.028 * k, y, dz], -a));
+      }
+      break;
+    }
+    case 'water': {
+      // A cistern or tank of stepped stone with water in it.
+      const [dx, y, dz, a] = spot(R * 1.2);
+      const w = 0.05 * k;
+      out.push(part(box(w, 0.004, w), pal.stone, [dx, y, dz], -a));
+      out.push(part(box(w * 0.75, 0.004, w * 0.75), pal.stone, [dx, y + 0.002, dz], -a));
+      out.push(part(box(w * 0.55, 0.004, w * 0.55), WATER, [dx, y + 0.004, dz], -a));
+      break;
+    }
+    case 'fields': {
+      // Terraces, estates or pastures: banked fields beyond the town, with a farmstead.
+      for (let i = 0; i < 2 + level; i++) {
+        const [dx, y, dz, a] = spot(R * (1.5 + r() * 0.5));
+        out.push(part(box(0.06, 0.006, 0.035), GREEN_FIELD, [dx, y, dz], -a));
+        out.push(part(box(0.062, 0.003, 0.004), pal.stone, [dx, y + 0.004, dz + 0.017], -a));
+      }
+      const [dx, y, dz, a] = spot(R * 1.45);
+      out.push(part(box(0.03, 0.014, 0.02), pal.wall, [dx, y, dz], -a));
+      out.push(part(roofOf(0.03, 0.02, 0.01), THATCH, [dx, y + 0.014, dz], -a));
+      break;
+    }
+    case 'works': {
+      // Workshops with a kiln and its chimney.
+      const [dx, y, dz, a] = spot(R * 1.1);
+      out.push(part(box(0.05 * k, 0.016, 0.022), pal.wall2, [dx, y, dz], -a));
+      out.push(part(roofOf(0.05 * k, 0.022, 0.01), pal.roof, [dx, y + 0.016, dz], -a));
+      out.push(part(cyl(0.012, 0.016, 0.022, 8), BRICK, [dx + 0.035, y, dz]));
+      out.push(part(cyl(0.004, 0.004, 0.03, 6), BRICK, [dx + 0.035, y + 0.022, dz]));
+      break;
+    }
+    case 'harbour': {
+      // Boathouses on the shore.
+      if (seaDir < 0) break;
+      for (let i = 0; i < level + 1; i++) {
+        const t = seaDir + (i - level / 2) * 0.3 + 0.5;
+        const sx = Math.cos(t) * R * 0.92;
+        const sz = Math.sin(t) * R * 0.92;
+        out.push(part(box(0.05, 0.012, 0.02), LOG, [sx, gy(sx, sz), sz], -t + Math.PI / 2));
+        out.push(
+          part(
+            gable(0.05, 0.026, 0.012),
+            THATCH_DARK,
+            [sx, gy(sx, sz) + 0.012, sz],
+            -t + Math.PI / 2,
+          ),
+        );
+      }
+      break;
+    }
+  }
+  return out;
+}
+
 const TOWN_MAT = swayMaterial(
   {
     vertexColors: true,
@@ -2326,19 +2639,56 @@ export function settlementModel(m: Marker, f: HeightField, x: number, z: number)
   // Centre: the Great City landmark, or the main religious building.
   const culture = CULTURE[look.culture] ? look.culture : (GROUP_DEFAULT[look.group] ?? '');
   const lm = look.greatCity ? landmark(m.id, pal) : null;
-  const centre = lm ?? worship(look, style, pal, s, culture);
+  // What is built (owner request, December 2026): the house of worship grows with its level
+  // (shrine, church, cathedral), and the seat of power with the government building.
+  const built = look.buildings;
+  const worshipLevel = built
+    ? Math.max(
+        0,
+        ...Object.keys(built)
+          .filter((k) => k.startsWith('worship_'))
+          .map((k) => built[k] ?? 0),
+      )
+    : -1;
+  const worshipScale = worshipLevel < 0 ? 1 : ([0.5, 0.72, 1, 1.32][worshipLevel] ?? 1.32);
+  const govLevel = built ? (built['core_government'] ?? 0) : -1;
+  const centre = lm ?? worship(look, style, pal, s * worshipScale, culture);
   const cy0 = gy(0, 0);
   centre.forEach((g) => g.translate(0, cy0, 0));
   parts.push(...centre);
   // The seat of power: capitals and castles.
-  if (look.capital || look.castle || tier >= 5) {
+  if (look.capital || look.castle || tier >= 5 || govLevel >= 3) {
     const a = r() * Math.PI * 2;
     const dx = Math.cos(a) * R * 0.55;
     const dz = Math.sin(a) * R * 0.55;
-    const seatParts = seat(style, pal, s, look.castle);
+    // A residence, palace or imperial court: larger with each government level (capitals at least a palace).
+    const gl = govLevel < 0 ? 0 : Math.max(govLevel, look.capital ? 4 : 0);
+    const seatScale = govLevel < 0 ? 1 : 0.7 + gl * 0.1;
+    const seatParts = seat(style, pal, s * seatScale, look.castle);
     const yy = gy(dx, dz);
     seatParts.forEach((g) => g.translate(dx, yy, dz));
     parts.push(...seatParts);
+  }
+  // Streets of trodden earth or paving leading out from the centre to the gates (towns of size 2+).
+  if (tier >= 2) {
+    const streets = tier >= 5 ? 6 : tier >= 3 ? 4 : 3;
+    const turnA = r() * Math.PI;
+    for (let i = 0; i < streets; i++) {
+      const a = turnA + (i / streets) * Math.PI * 2;
+      for (let k = 0; k < 4; k++) {
+        const d = R * (0.22 + k * 0.22);
+        const dx = Math.cos(a) * d;
+        const dz = Math.sin(a) * d;
+        parts.push(
+          part(
+            box(R * 0.24, 0.002, 0.016 + tier * 0.002),
+            tier >= 4 ? PAVING : DIRT,
+            [dx, gy(dx, dz) + 0.0005, dz],
+            -a,
+          ),
+        );
+      }
+    }
   }
   // Houses on rings around the centre.
   const n = HOUSES[tier - 1]!;

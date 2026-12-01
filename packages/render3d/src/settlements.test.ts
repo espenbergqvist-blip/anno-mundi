@@ -153,3 +153,25 @@ describe('landmarks', () => {
     );
   });
 });
+
+describe('unique buildings on the map (owner request, December 2026)', () => {
+  it('every unique chain in the data takes a form; ordinary chains and landmarks do not', async () => {
+    const { uniqueKind } = await import('./settlements.ts');
+    const fs = await import('node:fs');
+    const path = await import('node:path');
+    const dir = path.resolve(__dirname, '../../../data/buildings');
+    const chains = fs.readdirSync(dir).flatMap(
+      (f) =>
+        JSON.parse(fs.readFileSync(path.join(dir, f), 'utf8')) as {
+          id: string;
+          category: string;
+        }[],
+    );
+    for (const c of chains) {
+      const kind = uniqueKind(c.id);
+      if (c.category === 'unique' && !c.id.startsWith('landmark_'))
+        expect(kind, c.id).not.toBeNull();
+      else expect(kind, c.id).toBeNull();
+    }
+  });
+});

@@ -28,6 +28,7 @@ import { swayTime } from './geometry.ts';
 import { buildSmoke, smokeScale, smokeShow, smokeTime } from './smoke.ts';
 import { borderLift, borderWidth, buildBorders } from './borders.ts';
 import { RoadNetwork, roadLift, roadShow, roadWidth } from './roads.ts';
+import { TownSigns } from './townSigns.ts';
 import { Traffic } from './merchants.ts';
 import { cloudShade, cloudShow, cloudTime, makeClouds, paperMix } from './clouds.ts';
 import { settlementModel, siegeRing, townRadius } from './settlements.ts';
@@ -203,10 +204,10 @@ export async function createMapView3D(host: HTMLElement, opts: MapViewOptions): 
     'position:absolute;inset:0;pointer-events:none;overflow:hidden;font-family:Georgia,serif;';
   host.appendChild(labelLayer);
 
-  // Far-zoom settlement dots (one instanced mesh).
-  const dotGeo = new THREE.CylinderGeometry(0.32, 0.32, 0.12, 12);
-  const dotMat = new THREE.MeshBasicMaterial({ color: 0xffffff });
-  let dots: THREE.InstancedMesh | null = null;
+  // Far-zoom settlement signs: a shape for each size and kind (owner request, December 2026).
+  const signs = new TownSigns();
+  fxRoot.add(signs.group);
+  let dots: TownSigns | null = null;
 
   // ---- state ----
   let dirty = true;
@@ -344,7 +345,7 @@ export async function createMapView3D(host: HTMLElement, opts: MapViewOptions): 
     // Border ribbons keep about the same width on screen at every zoom.
     borderWidth.value = Math.max(0.035, cam.dist * 0.0032);
     borderLift.value = 0.015 + cam.dist * 0.004;
-    roadWidth.value = Math.min(0.25, Math.max(0.022, cam.dist * 0.0018));
+    roadWidth.value = Math.min(0.17, Math.max(0.016, cam.dist * 0.0012));
     roadLift.value = 0.01 + cam.dist * 0.003;
     sky.position.copy(camera.position);
     sky.scale.setScalar(camera.far * 0.9);
@@ -354,7 +355,7 @@ export async function createMapView3D(host: HTMLElement, opts: MapViewOptions): 
     // Clouds from the middle zoom outward; thin enough far out to read the map through them.
     // Far out the map becomes the parchment atlas; the clouds clear away for it.
     paperMix.value = smoothstep(215, 320, cam.dist);
-    roadShow.value = 1 - smoothstep(120, 230, cam.dist);
+    roadShow.value = 1 - smoothstep(90, 180, cam.dist);
     cloudShow.value = politicalOn
       ? 0
       : smoothstep(24, 60, cam.dist) * (1 - smoothstep(110, 240, cam.dist));
@@ -674,17 +675,12 @@ export async function createMapView3D(host: HTMLElement, opts: MapViewOptions): 
     if (dots) {
       dots.visible = !showModels;
       if (!showModels) {
-        const m = new THREE.Matrix4();
-        // Dots keep about the same size on screen at any zoom.
-        const s = Math.max(0.6, cam.dist * 0.012);
-        markers.forEach((mk, i) => {
-          const o = markerObjs.get(mk.id);
-          if (!o) return;
-          m.makeScale(s * (mk.major ? 1.5 : 1), 1, s * (mk.major ? 1.5 : 1));
-          m.setPosition(wrapX(o.x), o.y + 0.08, o.z);
-          dots!.setMatrixAt(i, m);
-        });
-        dots.instanceMatrix.needsUpdate = true;
+        // Signs keep about the same size on screen at any zoom.
+        const s = Math.max(1.1, cam.dist * 0.0175);
+        dots.place((i) => {
+          const o = markerObjs.get(markers[i]!.id);
+          return o ? [wrapX(o.x), o.y, o.z] : null;
+        }, s);
       }
     }
     // Armies, fleets and agents grow when zoomed out so they stay readable.
@@ -1125,14 +1121,8 @@ export async function createMapView3D(host: HTMLElement, opts: MapViewOptions): 
           alertObjs.delete(m.id);
         }
       }
-      if (dots) {
-        fxRoot.remove(dots);
-        dots.dispose();
-      }
-      dots = new THREE.InstancedMesh(dotGeo, dotMat, Math.max(1, list.length));
-      list.forEach((m, i) => dots!.setColorAt(i, new THREE.Color(m.color)));
-      dots.count = list.length;
-      fxRoot.add(dots);
+      signs.set(list);
+      dots = signs;
       dirty = true;
     },
     setSelected(id) {

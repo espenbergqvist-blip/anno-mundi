@@ -108,7 +108,8 @@ varying vec3 vColor;
 varying float vEdge;
 void main() {
   // Soft verges: the road fades into the land at its edges.
-  float a = (1.0 - vEdge * vEdge * 0.85) * 0.9 * uShow;
+  // Kept faint (owner request, December 2026): roads should sit in the land, not over it.
+  float a = (1.0 - vEdge * vEdge * 0.9) * 0.5 * uShow;
   if (a < 0.01) discard;
   gl_FragColor = vec4(vColor, a);
   #include <colorspace_fragment>
@@ -349,10 +350,10 @@ void main() {
     const colour = (level: number): [number, number, number, number] =>
       // Linear colours (shown brighter on screen): pale stone, packed earth, worn track.
       level >= 2
-        ? [0.3, 0.27, 0.21, 1.5]
+        ? [0.22, 0.2, 0.16, 1.3]
         : level === 1
-          ? [0.14, 0.095, 0.055, 1.15]
-          : [0.11, 0.08, 0.05, 0.75];
+          ? [0.13, 0.1, 0.065, 1.0]
+          : [0.12, 0.095, 0.065, 0.7];
     for (const [k, r] of this.routes) {
       if (!r) continue;
       const [cr, cg, cb, wf] = colour(this.levels.get(k) ?? 0);

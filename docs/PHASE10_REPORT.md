@@ -358,3 +358,27 @@ You asked for three game rules.
   They spread like other technologies. Together they can cut the cost by at most 60%, so far-off lands still need governors. The history is estimated and marked [U] in `docs/HISTORY_NOTES.md`.
 - **Saves:** older saves load unchanged. The new fields are optional, and an old save keeps its historical capitals.
 - **Tests:** 397 unit tests and 26 browser tests, all passing. Two 200-turn headless games ran with 0 invariant failures.
+
+## Settlement signs, detailed towns, quieter roads (1 December 2026)
+You asked for clearer settlement sizes at far zoom, towns close in that show what is built, and quieter roads.
+- **Far zoom:** the dots are replaced by shapes in the realm's colour with a dark rim:
+  - circle for a village (size 1–2);
+  - diamond for a town (size 3–4);
+  - large hexagon for a city (size 5–6);
+  - triangle for a castle;
+  - star for the capital (it follows a moved capital).
+
+  The Legend shows the shapes.
+- **Close in, the town follows what is actually built:**
+  - the church, mosque or temple grows with its level: shrine, church, cathedral;
+  - the governor's residence, palace or imperial court grows with the government building (capitals at least a palace);
+  - wells in the streets, then an aqueduct, then a domed bath house, with the health building;
+  - more barrack halls, a stable range, more archery targets, and an engine in the siege yard at higher military levels;
+  - every regional and realm building shows in a form that says what it is: a stronghold, a merchants' hall, a college, a second shrine, a cistern or tank, terraced fields, workshops with a kiln, or boathouses;
+  - as before: fields by farm level, market stalls, harbour piers and ships by port level, walls by wall level, and scaffolding while something is being built.
+
+  Every unique building in the data is covered (tested).
+- **More detail:** houses have doors and windows (two rows on taller houses), and some have chimneys. Towns of size 2 and up have streets from the centre to the gates, paved in larger towns.
+- **Roads:** narrower, about half as strong, closer to the ground's colours, and fading out sooner as you zoom out.
+- **Speed:** 60 fps close in, 56 fps at province zoom, 53 fps at continent zoom (Retina, Automatic).
+- **Tests:** 398 unit tests and 26 browser tests, all passing.

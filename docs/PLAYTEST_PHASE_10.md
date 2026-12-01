@@ -94,3 +94,9 @@ About 40 minutes. Open the game link from the phase report (reload with Cmd+Shif
 39. Attack an enemy army that has another enemy army beside it: both fight you.
 40. Open one of your towns away from the capital and press **Make capital (1,000 coin)**. The crown moves to that town, and the button disappears. Open another town: the button is greyed out, and its tooltip says the capital was moved too recently.
 41. Open **Technology**: relay couriers, chancery registers and the other communication technologies list "cost of distance from the capital".
+
+## J. Settlement signs and detailed towns (6 min)
+42. Zoom out to the middle or far zoom. Settlements show as shapes: circles (villages), diamonds (towns), hexagons (cities), triangles (castles), stars (capitals). Open **Legend** to see the key.
+43. Zoom in on one of your towns and note its church. Build the next worship level: when it is finished, the church is larger.
+44. Build wells (health) or a barracks in a town: they appear in or beside it.
+45. Houses close in have doors and windows; roads between towns are quiet lines in the land.
