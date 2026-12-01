@@ -7,6 +7,7 @@
 import * as THREE from 'three';
 import type { MapInput } from '@anno/render';
 import type { HeightField } from './heights.ts';
+import { placeholderGround } from './groundTextures.ts';
 import { CLOUD_GLSL, CLOUD_HEIGHT, cloudShade, cloudTime, paperMix } from './clouds.ts';
 
 export const CHUNK = 32;
@@ -101,6 +102,10 @@ export interface TerrainUniforms {
   uCloudShade: { value: number };
   uSunDir: { value: THREE.Vector3 };
   uPaper: { value: number };
+  uGroundA: { value: THREE.Texture };
+  uGroundN: { value: THREE.Texture };
+  uGroundMean: { value: THREE.Vector3[] };
+  uGroundOn: { value: number };
 }
 
 let noiseTex: THREE.DataTexture | null = null;
@@ -132,6 +137,8 @@ export function makeTerrainMaterial(
   material: THREE.MeshStandardMaterial;
   uniforms: TerrainUniforms;
 } {
+  // The photographed materials load later (mapView3d swaps them in); until then, neutral ones.
+  const ground = placeholderGround();
   const uniforms: TerrainUniforms = {
     uCols: { value: map.cols },
     uRows: { value: map.rows },
@@ -152,6 +159,10 @@ export function makeTerrainMaterial(
     uCloudShade: cloudShade,
     uSunDir: { value: new THREE.Vector3(-0.55, 0.62, 0.48).normalize() },
     uPaper: paperMix,
+    uGroundA: { value: ground.albedo },
+    uGroundN: { value: ground.normal },
+    uGroundMean: { value: ground.means },
+    uGroundOn: { value: 0 },
   };
   const material = new THREE.MeshStandardMaterial({
     vertexColors: true,
@@ -184,6 +195,13 @@ float gAO = 1.0;
 float gProm = 0.0;
 float gSlope = 0.0;
 float gLand = 0.0;
+// Photographed ground materials (groundTextures.ts): layer weights gathered while colouring,
+// applied at the end; their surface relief bends the light.
+uniform sampler2DArray uGroundA, uGroundN;
+uniform vec3 uGroundMean[8];
+uniform float uGroundOn;
+float gW[8];
+vec2 gDetailN = vec2(0.0);
 float h21(vec2 p) { return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
 // Value noise from a small tiling texture (one filtered fetch; mipmaps calm it far away).
 float vnoise(vec2 p) { return texture(uNoise, (p + 0.5) / 256.0).r; }
@@ -210,7 +228,7 @@ int regionAt(vec2 tc) {
 {
   // Relief shading: on land the light follows the relief texture (sharper than the mesh at every
   // zoom); the sea floor keeps the mesh's own normal.
-  vec3 rn = normalize(mat3(viewMatrix) * gReliefN);
+  vec3 rn = normalize(mat3(viewMatrix) * normalize(gReliefN + vec3(gDetailN.x, 0.0, -gDetailN.y) * 0.55));
   normal = normalize(mix(normal, rn, gLand));
   // On the parchment atlas the relief is drawn in ink, not lit: the light falls evenly.
   if (uPaper > 0.0) normal = normalize(mix(normal, normalize(mat3(viewMatrix) * uSunDir), uPaper));
@@ -233,6 +251,7 @@ int regionAt(vec2 tc) {
 {
   vec2 tc = vec2(mod(vWPos.x, uCols), clamp(vWPos.z, 0.0, uRows - 0.001));
   vec2 uv = tc / vec2(uCols, uRows);
+  for (int k = 0; k < 8; k++) gW[k] = 0.0;
   vec4 rel = texture(uRelief, vec2(vWPos.x / uCols, uv.y));
   vec2 rs = (rel.rg * 255.0 - 128.0) / 31.75;
   gReliefN = normalize(vec3(-rs.x, 1.0, -rs.y));
@@ -293,6 +312,7 @@ int regionAt(vec2 tc) {
     vec2 cell = floor(vWPos.xz * vec2(5.0, 7.0) + vec2(vnoise(vWPos.xz * 0.7) * 3.0, 0.0));
     float pick = h21(cell);
     float farm = lowland * smoothstep(0.45, 0.7, vnoise(vWPos.xz * 0.35 + 9.0));
+    gW[3] = farm;
     vec3 crop = pick < 0.33 ? vec3(1.18, 1.08, 0.7) : pick < 0.66 ? vec3(0.86, 1.02, 0.8) : vec3(1.05, 0.92, 0.78);
     diffuseColor.rgb = mix(diffuseColor.rgb, diffuseColor.rgb * crop, farm * 0.55);
   }
@@ -306,6 +326,8 @@ int regionAt(vec2 tc) {
     dune = 0.5 + 0.5 * sin(dot(vWPos.xz, vec2(0.8, 2.6)) * 3.2 + warp * 3.0);
     dune = pow(dune, 2.5);
     float erg = smoothstep(0.42, 0.62, fbm(vWPos.xz * 0.22 + 3.0));
+    gW[5] = dry * erg * flat0;
+    gW[6] = dry * (1.0 - erg);
     dunes = dry * flat0 * smoothstep(0.55, 0.75, base0.r + base0.g * 0.5) * mid * erg;
     diffuseColor.rgb *= 1.0 + (dune - 0.3) * 0.16 * dunes;
     // Gravel plains between the dune seas: darker, speckled.
@@ -356,6 +378,7 @@ int regionAt(vec2 tc) {
   // Permanent snow only on the highest ground (above about 5,500 m; the Tibetan and Andean high
   // plains stay bare in summer), thickest on ridges.
   float peak = smoothstep(1.35, 1.7, vWPos.y + n * 0.18) * (0.55 + 0.45 * smoothstep(0.1, 0.35, slope));
+  gW[7] = peak * 1.5;
   diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.93, 0.95, 0.98), peak * (1.0 - smoothstep(0.6, 0.85, slope)));
   // Seasonal snow (the simulation's climate rule, by hemisphere).
   float level = tc.y < uEquatorRow ? uSnowNorth : uSnowSouth;
@@ -376,9 +399,46 @@ int regionAt(vec2 tc) {
     float covered = mix(mix(s00, s10, gf.x), mix(s01, s11, gf.x), gf.y);
     float edge = vnoise(vWPos.xz * 1.6) * 0.6 + vnoise(vWPos.xz * 5.0) * 0.4;
     float snowAmt = smoothstep(0.38, 0.62, covered + (edge - 0.5) * 0.55);
+    gW[7] = max(gW[7], snowAmt * 1.5);
     // Snow lies thinner under woods (the dark canopy shows through) and on steep rock.
     float cover = (0.82 - 0.25 * smoothstep(0.4, 0.7, slope)) * (1.0 - 0.5 * woods * (0.6 + 0.4 * canopy));
     diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.92, 0.95, 1.0), cover * snowAmt);
+  }
+  // Photographed ground materials, by the landscape: grass, dry grass, forest floor, fields, rock,
+  // sand, stony ground and snow. Each adds its surface's detail (its brightness against its own
+  // average, and some of its hue) to the map's colour; two samplings at different sizes and
+  // angles hide the repeat. Gone where it would be smaller than a pixel.
+  if (uGroundOn > 0.0 && mid > 0.01 && gLand > 0.01) {
+    gW[0] = green * (1.0 - woods) * (1.0 - gW[3]);
+    gW[1] = dry * (1.0 - gW[5] - gW[6] * 0.5) + (1.0 - green - dry) * 0.35 * (1.0 - woods);
+    gW[2] = woods;
+    gW[4] = max(bare * 1.4, mtn * 0.6);
+    gW[5] = max(gW[5], shore * 1.2);
+    float wsum = 0.0;
+    vec3 detail = vec3(0.0);
+    vec2 nsum = vec2(0.0);
+    vec2 p1 = vWPos.xz * 1.1;
+    vec2 p2 = mat2(0.8, -0.6, 0.6, 0.8) * vWPos.xz * 0.31 + 0.37;
+    for (int k = 0; k < 8; k++) {
+      float w = gW[k];
+      if (w < 0.04) continue;
+      vec3 a = mix(texture(uGroundA, vec3(p1, float(k))).rgb, texture(uGroundA, vec3(p2, float(k))).rgb, 0.45);
+      vec3 ratio = a / max(uGroundMean[k], vec3(0.02));
+      float lr = dot(ratio, vec3(0.3, 0.59, 0.11));
+      // Snow keeps only a little of its photograph (its dark marks would repeat).
+      vec3 d = mix(vec3(lr), ratio, k == 7 ? 0.0 : 0.55);
+      d = mix(vec3(1.0), d, k == 7 ? 0.35 : 1.0);
+      vec2 nm = (texture(uGroundN, vec3(p1, float(k))).xy * 2.0 - 1.0) * 0.6
+              + (texture(uGroundN, vec3(p2, float(k))).xy * 2.0 - 1.0) * 0.4;
+      detail += d * w;
+      nsum += nm * w;
+      wsum += w;
+    }
+    if (wsum > 0.0) {
+      float strength = mid * uGroundOn * gLand;
+      diffuseColor.rgb *= mix(vec3(1.0), clamp(detail / wsum, vec3(0.35), vec3(1.9)), strength);
+      gDetailN = nsum / wsum * strength;
+    }
   }
   // The parchment atlas, far out: the land as a hand-drawn map. Paper with a faint wash of the
   // land's own colour, relief shaded in sepia ink, hatched mountains, and inked coasts.

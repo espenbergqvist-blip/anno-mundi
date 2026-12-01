@@ -99,6 +99,7 @@
   - waving banners, town smoke, weathered buildings, a sky;
   - Settings → Graphics (Automatic / High / Medium / Low);
   - speed: 54–60 fps on the M4's Retina screen with Automatic graphics, 60 fps at 1080p.
+- **Art upgrade, step 1** (owner decisions, 1 December 2026: CC0 assets, realistic and slightly painterly, up to about 250 MB): eight photographed CC0 ground materials from Poly Haven blended across the 3D map (2.3 MB); credited.
 - **Speed pass** (owner request, 1 December 2026; report: `docs/SPEED_PASS_REPORT.md`; rules for new code: `docs/ARCHITECTURE.md` §28). The game plays out exactly as before (identical state hashes on five long games); only the time changed:
   - computer turns in the whole world 5–6× faster (120 turns: 153.8 s → 26.7 s; slowest turn 2.47 s → 0.42 s), up to 10× in the regional slice;
   - one order in the browser 103 ms → 17 ms; end of turn until the next turn shows 0.65 s → 0.14 s; page load 2.62 s → 1.69 s;

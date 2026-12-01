@@ -267,3 +267,26 @@ You asked for the 3D map to look like a professional game that could rival any g
 - **Small islands:** islands one tile across are rounded only close in; from the middle zoom out they can still look square.
 - **Machines tested:** the frame rates were measured on the M4 only. Automatic graphics should keep slower machines smooth by lowering the internal resolution, but this is not measured.
 
+## Art upgrade, step 1 — photographed ground (1 December 2026)
+You agreed a four-step art upgrade:
+1. ground textures;
+2. real trees;
+3. better towns;
+4. armies and ships.
+
+You also agreed the terms: free CC0 assets, a realistic but slightly painterly look, and a download of up to about 250 MB. This is step 1.
+
+- **What changed:** eight photographed materials from Poly Haven (CC0):
+  - grass, dry grass, forest floor, ploughed fields;
+  - rock, sand, stony ground, snow.
+
+  They are blended across the 3D map by the same rules that colour it: green lands, dry lands, woods, farmland, bare rock and mountains, desert sand, gravel plains, beaches and snow.
+- **How:**
+  - The map keeps its own colours; each photograph adds the detail of its surface and some of its hue, plus its surface relief for the light.
+  - Two samplings at different sizes and angles hide the repeat.
+  - The detail fades out where it would be smaller than a pixel.
+- **Size:** 2.3 MB of images (16 JPEGs at 512 × 512). They load after the map is shown.
+- **Speed:** unchanged. On the Retina screen with Automatic graphics: 60 fps close in and at province zoom, 51–56 fps at continent zoom.
+- **Credits:** in the Credits window and in `docs/ASSET_LICENSES.md`, with the authors.
+- **Next:** step 2, real trees.
+
