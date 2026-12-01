@@ -640,3 +640,14 @@ The pass changed how results are worked out, never what they are: the same scena
   - The sky (`sky.ts`) is a back-faced dome at the far plane.
 - **Measuring:** `__anno.view.debugGfx({...})` switches parts off, fixes the render scale, or turns the fog off (tests and measuring only).
 
+
+## 30. Roads, trade traffic and troop figures (1 December 2026)
+- **Roads (`render3d/src/roads.ts`):**
+  - The worker's `roads()` gives neighbour pairs of live towns with their road level. `RoadNetwork` routes each pair by A* over a per-terrain cost grid (water impassable), inside a box around the two towns with an expansion cap. Routes are smoothed (Chaikin) and drawn as one ribbon mesh, twice for the dateline.
+  - Routing runs in the frame loop within a 3 ms budget per frame, so start-up is not held up.
+  - Sea lanes (`seaPath`) are routed on demand by the same search over water costs.
+  - `pathBetween(a, b)` joins road polylines across up to four hops for land trade.
+- **Trade view (`trade.ts`):** land routes follow `pathBetween`, sea routes follow `seaPath`. The worker marks `crossRealm` (gold) and `mine` (full strength; other realms' routes are fainter).
+- **Traffic (`merchants.ts`):** two InstancedMeshes (caravans and ships, at most 600 each). Positions are worked out each frame from wall-clock time along each route's cumulative length (there and back). This is presentation only: nothing reaches the simulation.
+- **Army figures (`armies.ts`):** the worker gives `ArmyMarker.kinds` (one per unit, by tags). `formation()` sorts the kinds (foot, archers, riders, beasts, engines) and samples 3–8 figures, with at most two elephants or engines, in ranks. Tunics are the culture's dress mixed 75% toward the realm colour.
+- **Unit badges (`ui/src/UnitIcon.tsx`):** a coloured disc for each arm, with the white line drawing scaled inside.

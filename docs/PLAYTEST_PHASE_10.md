@@ -81,3 +81,10 @@ About 40 minutes. Open the game link from the phase report (reload with Cmd+Shif
 31. End a turn into winter: the snowline wanders across the land, and forests stay dark under the snow.
 32. Open **Settings → Graphics**: try **Low** (simpler and faster), then go back to **Automatic**.
 
+
+## H. Roads, trade and troops (8 min)
+33. Zoom in between two of your towns (for example Nicaea and Prousa). A winding road joins them, and merchants with laden mules walk along it.
+34. Zoom in on a coast between two ports: small trading ships sail between them.
+35. Press **R**. Amber lines follow the roads, blue lines follow sea lanes, and gold lines mark trade with other realms.
+36. Zoom in on one of your armies. Its figures match its troops: spearmen, archers, horsemen and so on, in your realm's colour.
+37. Open a town and look at **Garrison** and **Can be recruited**. Each unit has a coloured badge: blue for foot, green for archers, gold for horsemen, and so on.

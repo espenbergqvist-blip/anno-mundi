@@ -290,3 +290,41 @@ You also agreed the terms: free CC0 assets, a realistic but slightly painterly l
 - **Credits:** in the Credits window and in `docs/ASSET_LICENSES.md`, with the authors.
 - **Next:** step 2, real trees.
 
+
+## Roads, trade traffic and troop figures (1 December 2026)
+You asked for three things: roads; a way to see trade by road, by sea and between realms; and merchants always on the move. You also asked for troop icons that are easier to tell apart.
+
+- **Roads:**
+  - Every pair of neighbouring towns is joined by a road that follows the land. It avoids mountains, marsh and water where it can, and winds gently.
+  - A road's look follows its built level: a dirt track, a road, or a paved road (paler and wider).
+  - Roads show from close in to province zoom and fade out further away.
+- **Trade view (R):** routes are coloured by kind:
+  - **amber** for trade along the roads (the line follows the actual roads);
+  - **blue** for sea trade between ports (the line follows a sea lane around the coasts);
+  - **gold** for trade with another realm under a trade agreement.
+  - Other realms' routes you can see are drawn fainter than your own.
+- **Traffic, always on:** robed merchants leading laden mules walk the roads, and small trading ships sail the sea lanes between ports. Busier routes carry more of them, up to four per route. They show close in, appear only near the camera, and cost no time in the game itself.
+- **Army figures:** an army is now a small formation whose figures match its troops:
+  - spearmen with long spears and shields;
+  - swordsmen;
+  - archers with bows and quivers;
+  - lancers on horseback, and horse archers;
+  - camel riders, war elephants with a howdah, and siege engines (a trebuchet).
+
+  Tunics, shields, pennons and the horses' saddle cloths are in the realm's colour; helmets and dress still follow the culture.
+- **Unit icons (panels):** every icon is now a round badge coloured by arm:
+  - blue for foot;
+  - teal for spearmen;
+  - green for archers;
+  - gold for horsemen;
+  - brown for camels and siege engines;
+  - purple for elephants;
+  - sea blue for ships;
+  - crimson for guards.
+
+  The drawing inside is bold and white.
+- **Speed:** unchanged. On the M4's Retina screen with Automatic graphics: 60 fps close in and at province zoom, 56 fps at continent zoom.
+- **Tests:** 389 unit tests and 25 browser tests, all passing.
+- **Known issues:**
+  - Roads run into the town centre, so a merchant may stand in a town square for a moment before leaving.
+  - Roads to towns that are not yet founded are not drawn.
