@@ -35,7 +35,6 @@ import {
   checkRecruit,
   dateOfTurn,
   knownOwners,
-  visibleTiles,
   garrisonUpkeepYear,
   growthBpYear,
   hashState,
@@ -46,6 +45,9 @@ import {
   readSave,
   settlementIncomeYear,
   sortedIds,
+  stableIds,
+  settlementsOf,
+  armiesOf,
   unitsOfCulture,
   type CombatCommand,
   type DealItem,
@@ -108,6 +110,7 @@ import {
   unitById,
 } from './staticData.ts';
 import { factionColor, INDEPENDENT_COLOR, setColourBlind } from './colors.ts';
+import { seenBy } from './workerVis.ts';
 
 /** Game-wide view sent to the screen after every change. */
 export interface WorkerGameView {
@@ -116,7 +119,12 @@ export interface WorkerGameView {
   season: 'summer' | 'winter' | null;
   pacing: Pacing;
   seed: number;
-  stateHash: string;
+  /**
+   * Goes up by one whenever the game state changes (an order, a turn, a load): what the screen
+   * watches to refresh. (Speed pass: it replaced the state hash here, which took 30–60 ms to work
+   * out after every order; the hash is now asked for only where it is shown or saved.)
+   */
+  revision: number;
   winterSeverity: number;
   playerFactionId: string | null;
   /** Hot-seat (Phase 8): every human player and whose turn it is. */
@@ -124,6 +132,7 @@ export interface WorkerGameView {
     players: { id: string; factionId: string | null; name: string; color: string }[];
     active: number;
   };
+  /** The human players' realms (speed pass: income is no longer added up for every realm). */
   factions: Record<string, { treasury: number; incomePerTurn: number; expensesPerTurn: number }>;
   owners: Record<string, string>;
   independentNames: Record<string, string | null>;
@@ -149,6 +158,11 @@ const militarySettings = militarySettingsFrom(balance);
 const courtSettings = courtSettingsFrom(balance);
 const diplomacySettings = diplomacySettingsFrom(balance);
 const PREVIEW_RESOLVES = balanceNumber('battle.previewResolves');
+/**
+ * Saves are gzipped at this level (speed pass: 4 instead of 6 packs a save a quarter faster for
+ * a file about 7% larger, half a megabyte for the whole world at turn 60).
+ */
+const SAVE_GZIP_LEVEL = 4;
 /** Hot-seat (Phase 8): the index of the human whose turn it is, in `players`. */
 let active = 0;
 
@@ -159,9 +173,24 @@ let current: GameState | null = null;
 /** Full command logs of past turns (players + AI + EndTurn), for saves and replay checks. */
 let log: Command[][] = [];
 
+/** Counts changes of the game state, for the screen (see WorkerGameView.revision). */
+let revision = 0;
+
 function game(): GameState {
   if (!current) throw new Error('no game running');
   return current;
+}
+
+const hashCache = new WeakMap<GameState, { active: number; hash: string }>();
+
+/** The state hash as saves record it (with the active player), worked out once per state. */
+function currentHash(): string {
+  const s = game();
+  const hit = hashCache.get(s);
+  if (hit && hit.active === active) return hit.hash;
+  const hash = hashState({ ...s, meta: { ...s.meta, activePlayer: active } });
+  hashCache.set(s, { active, hash });
+  return hash;
 }
 
 function playerFaction(): string | null {
@@ -215,39 +244,47 @@ function view(): WorkerGameView {
   const expenses: Record<string, number> = {};
   const me = playerFaction();
   // With fog of war, the player sees the owners they believe in (last seen when out of sight).
-  const believed = me ? knownOwners(world, s, me) : null;
-  const seen = me ? visibleTiles(world, s, me) : null;
+  const seen = me ? seenBy(world, s, me) : null;
+  const believed = me && seen ? knownOwners(world, s, me, seen) : null;
   const besieged: string[] = [];
-  for (const id of sortedIds(s.settlements)) {
+  for (const id of stableIds(s.settlements)) {
     const st = s.settlements[id]!;
     owners[id] = believed?.[id] ?? st.owner;
     independentNames[id] = st.independentName;
     const tile = world.settlementTile[id];
     if (st.siege && (!seen || st.owner === me || (tile !== undefined && seen[tile] === 1)))
       besieged.push(id);
-    if (st.owner === 'independent') continue;
-    income[st.owner] =
-      (income[st.owner] ?? 0) +
-      perTurn(
-        settlementIncomeYear(world, s.settlements, id, (a, b) => tradeAllowed(s, a, b)).net,
-        s.meta.pacing,
-        s.meta.turn,
+  }
+  // Income and upkeep per turn, for the human players' realms only: the top bar shows the
+  // player's own, and adding up every realm's trade after each order was the slowest part of
+  // answering a click.
+  const factions: WorkerGameView['factions'] = {};
+  for (const p of s.players) {
+    const f = p.factionId;
+    if (!f || !s.factions[f] || factions[f]) continue;
+    const canTrade = (a: string, b: string) => tradeAllowed(s, a, b);
+    for (const id of settlementsOf(s.settlements, f)) {
+      income[f] =
+        (income[f] ?? 0) +
+        perTurn(
+          settlementIncomeYear(world, s.settlements, id, canTrade).net,
+          s.meta.pacing,
+          s.meta.turn,
+        );
+      expenses[f] =
+        (expenses[f] ?? 0) +
+        perTurn(garrisonUpkeepYear(world, s.settlements[id]!), s.meta.pacing, s.meta.turn);
+    }
+    // Field armies and agents cost upkeep too.
+    for (const aid of armiesOf(s.armies, f)) {
+      const yearly = s.armies[aid]!.units.reduce(
+        (t, u) => t + (world.units[u.unit]?.upkeep ?? 0),
+        0,
       );
-    expenses[st.owner] =
-      (expenses[st.owner] ?? 0) +
-      perTurn(garrisonUpkeepYear(world, st), s.meta.pacing, s.meta.turn);
-  }
-  // Field armies and agents cost upkeep too.
-  for (const aid of sortedIds(s.armies)) {
-    const a = s.armies[aid]!;
-    const yearly = a.units.reduce((t, u) => t + (world.units[u.unit]?.upkeep ?? 0), 0);
-    expenses[a.owner] = (expenses[a.owner] ?? 0) + perTurn(yearly, s.meta.pacing, s.meta.turn);
-  }
-  for (const f of sortedIds(s.factions))
+      expenses[f] = (expenses[f] ?? 0) + perTurn(yearly, s.meta.pacing, s.meta.turn);
+    }
     expenses[f] =
       (expenses[f] ?? 0) + perTurn(agentUpkeepYear(world, s, f), s.meta.pacing, s.meta.turn);
-  const factions: WorkerGameView['factions'] = {};
-  for (const f of sortedIds(s.factions)) {
     factions[f] = {
       treasury: s.factions[f]!.treasury,
       incomePerTurn: income[f] ?? 0,
@@ -260,7 +297,7 @@ function view(): WorkerGameView {
     season: d.season,
     pacing: s.meta.pacing,
     seed: s.meta.seed,
-    stateHash: hashState({ ...s, meta: { ...s.meta, activePlayer: active } }),
+    revision,
     winterSeverity: s.meta.winterSeverity,
     playerFactionId: playerFaction(),
     hotseat: {
@@ -945,6 +982,7 @@ const api = {
     pending = [];
     log = [];
     active = 0;
+    revision++;
     return view();
   },
   view,
@@ -961,6 +999,7 @@ const api = {
       return { ok: false, reason: rejected.reason };
     pending.push(cmd);
     current = r.state;
+    revision++;
     return { ok: true, view: view(), events: r.events, labels: labelsFor(r.events) };
   },
   armies: () => [...armyMarkers(), ...fleetMarkers(world, game(), playerFaction(), MAP_COLS)],
@@ -1021,7 +1060,8 @@ const api = {
   fog(): Uint8Array | null {
     const me = playerFaction();
     if (!me) return null;
-    const vis = visibleTiles(world, game(), me);
+    // A copy: the remembered array stays here for the other views.
+    const vis = seenBy(world, game(), me).slice();
     return Comlink.transfer(vis, [vis.buffer as ArrayBuffer]);
   },
   /**
@@ -1034,7 +1074,7 @@ const api = {
   > {
     const s = game();
     const me = playerFaction();
-    const vis = me ? visibleTiles(world, s, me) : null;
+    const vis = me ? seenBy(world, s, me) : null;
     const out: Record<
       string,
       { tier: number; buildings: Record<string, number>; constructing: boolean }
@@ -1092,6 +1132,7 @@ const api = {
     const next = players.findIndex((p, i) => i > active && p.factionId !== null);
     if (next >= 0) {
       active = next;
+      revision++;
       return { view: view(), events: [], aiWork: {}, labels: labelsFor([]), handover: true };
     }
     const r = playTurn(
@@ -1106,6 +1147,7 @@ const api = {
     );
     turnStart = r.state;
     current = r.state;
+    revision++;
     pending = [];
     log.push(r.log);
     const live = r.state.players.filter((p) => p.factionId !== null).length;
@@ -1125,18 +1167,26 @@ const api = {
    * Gzipped save bytes of the current state, including commands given this
    * turn (they are already applied); transferred, not copied.
    */
-  save(gameVersion: string): Uint8Array {
+  save(gameVersion: string): { bytes: Uint8Array; hash: string } {
     const s = game();
     const withActive = { ...s, meta: { ...s.meta, activePlayer: active } };
-    const bytes = gzipSync(strToU8(JSON.stringify(makeSave(withActive, log, gameVersion))), {
-      level: 6,
+    const hash = currentHash();
+    const bytes = gzipSync(strToU8(JSON.stringify(makeSave(withActive, log, gameVersion, hash))), {
+      level: SAVE_GZIP_LEVEL,
     });
-    return Comlink.transfer(bytes, [bytes.buffer as ArrayBuffer]);
+    return Comlink.transfer({ bytes, hash }, [bytes.buffer as ArrayBuffer]);
   },
-  load(
-    bytes: Uint8Array,
-  ):
-    | { ok: true; view: WorkerGameView; savedHash: string; migratedFrom: number | null }
+  /** The current state hash (shown in the debug overlay). */
+  stateHash: (): string => currentHash(),
+  load(bytes: Uint8Array):
+    | {
+        ok: true;
+        view: WorkerGameView;
+        /** The loaded state's hash, worked out afresh. */
+        hash: string;
+        savedHash: string;
+        migratedFrom: number | null;
+      }
     | { ok: false; reason: string; scenarioId?: string } {
     let raw: unknown;
     try {
@@ -1158,7 +1208,14 @@ const api = {
     pending = [];
     active = Math.min(r.save.state.meta.activePlayer ?? 0, r.save.state.players.length - 1);
     log = r.save.recentLog;
-    return { ok: true, view: view(), savedHash: r.save.stateHash, migratedFrom: r.migratedFrom };
+    revision++;
+    return {
+      ok: true,
+      view: view(),
+      hash: currentHash(),
+      savedHash: r.save.stateHash,
+      migratedFrom: r.migratedFrom,
+    };
   },
 };
 

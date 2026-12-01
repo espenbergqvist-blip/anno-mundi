@@ -359,6 +359,8 @@ export function makeSave(
   state: GameState,
   log: readonly (readonly Command[])[],
   gameVersion: string,
+  /** `hashState(state)`, when the caller has already worked it out (it is the slow part). */
+  stateHash: string = hashState(state),
 ): SaveFile {
   return {
     saveVersion: SAVE_VERSION,
@@ -366,7 +368,7 @@ export function makeSave(
     createdAtTurn: state.meta.turn,
     seed: state.meta.seed,
     pacing: state.meta.pacing,
-    stateHash: hashState(state),
+    stateHash,
     state,
     recentLog: log.slice(-RECENT_LOG_TURNS).map((t) => [...t]),
   };

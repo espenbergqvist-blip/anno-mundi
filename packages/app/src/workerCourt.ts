@@ -17,7 +17,6 @@ import {
   postOf,
   sortedIds,
   validateCommand,
-  visibleTiles,
   type AgentActionKind,
   type AgentKind,
   type CharacterState,
@@ -25,6 +24,7 @@ import {
   type GameState,
   type World,
 } from '@anno/sim';
+import { seenBy } from './workerVis.ts';
 import { factionById, religionById, settlementById } from './staticData.ts';
 import { factionColor } from './colors.ts';
 
@@ -194,7 +194,7 @@ export function agentKindName(world: World, faction: string, kind: AgentKind): s
 
 /** Agent markers the player can see (own always; others only within sight). */
 export function agentMarkers(world: World, s: GameState, me: string | null) {
-  const vis = me ? visibleTiles(world, s, me) : null;
+  const vis = me ? seenBy(world, s, me) : null;
   return sortedIds(s.agents)
     .map((id) => s.agents[id]!)
     .filter((a) => !vis || a.owner === me || vis[a.tile] === 1)
@@ -348,7 +348,7 @@ export function agentOptions(world: World, s: GameState, settlementId: string, m
 
 /** Armies the player may see: own always, others only within sight. */
 export function visibleArmyIds(world: World, s: GameState, me: string | null): Set<string> {
-  const vis = me ? visibleTiles(world, s, me) : null;
+  const vis = me ? seenBy(world, s, me) : null;
   return new Set(
     sortedIds(s.armies).filter(
       (id) => !vis || s.armies[id]!.owner === me || vis[s.armies[id]!.tile] === 1,
