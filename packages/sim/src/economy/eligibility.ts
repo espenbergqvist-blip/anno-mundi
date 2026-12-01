@@ -1,5 +1,5 @@
 import type { Unit } from '../data/schemas.ts';
-import { sortedIds, stableIds } from '../util/sortedIds.ts';
+import { stableIds } from '../util/sortedIds.ts';
 import { buildTurns } from './formulas.ts';
 import type { SettlementState } from './state.ts';
 import type { World } from './world.ts';
