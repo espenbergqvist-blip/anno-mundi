@@ -34,6 +34,13 @@ export const DATA_CREDITS: CreditRow[] = [
     use: 'Climate zones of the map: deserts, steppe, forest, tundra and the rest',
     url: 'https://www.gloh2o.org/koppen/',
   },
+  {
+    name: 'Ground textures: Leafy Grass, Grass Ground, Forest Leaves 02, Farm Soil, Aerial Rocks 02, Aerial Beach 01, Dry Ground Rocks, Snow 02',
+    by: 'Poly Haven: Charlotte Baglioni, Rob Tuytel and Amal Kumar',
+    licence: 'CC0 1.0',
+    use: 'The grass, forest floor, fields, rock, sand and snow of the 3D map',
+    url: 'https://polyhaven.com',
+  },
 ];
 
 /** Libraries bundled into the game. Their full licence texts are in licenses.txt. */

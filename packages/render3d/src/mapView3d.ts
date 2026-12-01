@@ -21,6 +21,7 @@ import { buildHeights, groundAt, heightAt, type HeightField } from './heights.ts
 import { buildChunkGeometry, CHUNK, makeOverlays, makeTerrainMaterial } from './terrain.ts';
 import { makeDepthTexture, makeWater } from './water.ts';
 import { makeReliefTexture } from './relief.ts';
+import { loadGroundTextures } from './groundTextures.ts';
 import { makePost } from './post.ts';
 import { makeSky } from './sky.ts';
 import { swayTime } from './geometry.ts';
@@ -156,6 +157,16 @@ export async function createMapView3D(host: HTMLElement, opts: MapViewOptions): 
   // ---- terrain ----
   const overlays = makeOverlays(map);
   const terrain = makeTerrainMaterial(map, overlays, makeReliefTexture(field));
+  // The photographed ground materials arrive after the map is shown (art upgrade, step 1).
+  void loadGroundTextures()
+    .then((g) => {
+      terrain.uniforms.uGroundA.value = g.albedo;
+      terrain.uniforms.uGroundN.value = g.normal;
+      terrain.uniforms.uGroundMean.value = g.means;
+      terrain.uniforms.uGroundOn.value = 1;
+      dirty = true;
+    })
+    .catch((e: unknown) => console.warn('ground textures not loaded', e));
   const chunkRoot = new THREE.Group();
   scene.add(chunkRoot);
   const chunks: Chunk[] = [];
