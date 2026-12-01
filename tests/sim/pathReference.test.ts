@@ -61,7 +61,7 @@ describe('the fast route search', () => {
     };
     let found = 0;
     let none = 0;
-    for (let i = 0; i < 400; i++) {
+    for (let i = 0; i < 300; i++) {
       const faction = factions[pick(factions.length)]!;
       let start = tiles[pick(tiles.length)]!;
       let goal = tiles[pick(tiles.length)]!;

@@ -588,3 +588,32 @@ What Phase 1 built differs from the plan above in these small ways:
   - Shadows only within 60 units of the camera.
   - Measured on an Apple M4 (Metal): 60 fps while panning at province, continent and world zoom, worst frame 17 ms.
 - **Tests:** the Playwright project `chromium` runs the game suite on the 2D map (its browser storage chooses the map). The project `chromium-3d` runs `*.3d.spec.ts` on the 3D map.
+
+## 28. Speed pass (1 December 2026): how the simulation stays fast, and the rules that keep it right
+The pass changed how results are worked out, never what they are: the same scenario, seed and number of turns end in the same state hash as before (`npm run bench` prints it). The rules below are what new simulation code must follow to keep that true.
+
+- **Key lists (`util/sortedIds.ts`):**
+  - `sortedIds(record)` is safe anywhere. It lists the record's keys again on every call to check its remembered answer, which costs about 25 µs for the 1,500 settlements.
+  - `stableIds(record)` remembers the sorted keys by the record object alone and returns one shared, frozen list. **Use it only on a record that will not gain or lose a key afterwards:** a field of a state the function was handed, or the world's static data. Never on a record a function is still building.
+  - `sameKeysAs(copy, original)` hands the remembered keys on to a copy that only replaces a value.
+  - `maxKey(record)` gives the largest value's key (ties to the smaller key) without sorting.
+- **Lookups by record (`indexes.ts`):** who holds which settlements (`settlementsOf`, `settlementsByOwner`), a realm's armies, agents and characters, armies by tile, where each character serves (`postsOf`), a town's building effects by kind (`buildingEffects`). Each is worked out once per record object and remembered in a cache made with `derivedCache()` (`util/verify.ts`).
+- **State is replaced, not edited.** A remembered lookup is only right while its record does not change. Three places edit records in place, and each says so to the caches:
+  1. **Command batches (`CommandBatch` in `commands.ts`):** the first economy order of a batch copies the settlements and factions records; later economy orders of the same batch write into those copies and call `forgetDerived` on them. A realm's agent moves do the same with the agents record in the agent planner's own batch. A batch never touches the state it was handed.
+  2. **The end-of-turn steps (`resolveTurn`, `yearlyLife`)** edit their own working copies; when they are done, `forgetIndexes` drops anything looked up from those copies while they were changing.
+  3. **A new list instead of an edit:** a finished building makes a new `buildings` record for its town, so the effects remembered for the old one are never mistaken for the new one's.
+- **The reach cache is older and special:** it is kept by the settlements record (`derivedCache('keep')`) through the end-of-turn steps exactly as before the pass, because dropping it there would change which realms count as in contact in rare cases, and so the game. `forgetDerived` (batches) drops it, which matches the fresh copy a command used to make.
+- **A turn is played once (`TurnInProgress` in `turn.ts`):** `playTurn` applies each realm's orders as they are chosen and resolves the turn from the state they arrive at. The planners that try orders one by one (`planMilitary`, `planCourt`, `planAgents`) hand back that state and its events. `processTurn(world, start, log)` is built on the same class and gives the same result, so a command log still replays exactly (tested in `tests/sim/speedPass.test.ts`).
+- **Route search (`military/path.ts`):** flat number arrays indexed by tile, kept between searches and stamped with the search's number, and a heap in two number arrays. The search order, ties and costs are those of the Map-and-Set search it replaced, which is kept in `tests/sim/pathReference.ts` and compared on 300 random searches. Static tables per world: cost per terrain, settlements by tile.
+- **Worked out when needed, not up front:** steps from a settlement along land borders (`stepsFrom`, asked from capitals), each settlement's neighbours within diplomatic reach, a culture's unit roster, the building chains a town lists for an owner. The world is not rebuilt when the map arrives (`withMap`).
+- **Checks (`setVerifyCaches(true)`, on in the whole test suite through `tests/setup/verify.ts`, and with `npm run bench -- --verify`):**
+  - every remembered answer is worked out again and compared on each use, and a difference throws;
+  - a record read with `stableIds` is sealed, so adding or deleting a key afterwards throws where it happens;
+  - reach compares the neighbour lists with the full scan.
+  The checks are off in the game, where they would cost the time the fast paths save.
+- **The screen (`packages/app`):**
+  - The view sent after every order carries a `revision` counter instead of the state hash. The hash is asked for only by the debug overlay, saves and loads, and is remembered per state.
+  - Income per turn is added up for the human players' realms only.
+  - What a realm sees (`workerVis.ts`) is worked out once per state.
+  - The autosave follows a quarter of a second after a turn, so the screen's own requests reach the worker first. Saves are gzipped at level 4.
+- **Measuring:** `npm run bench -- --turns 120` (headless turn times and the hash). For a profile with the source's own line numbers, run it with plain Node: `node --cpu-prof tools/bench.ts`.

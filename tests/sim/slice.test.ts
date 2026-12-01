@@ -12,7 +12,15 @@ import {
   militarySettingsFrom,
   playTurn,
 } from '@anno/ai';
-import { hashState, makeSave, newGame, readSave, type Command, type GameState } from '@anno/sim';
+import {
+  hashState,
+  makeSave,
+  newGame,
+  readSave,
+  setVerifyCaches,
+  type Command,
+  type GameState,
+} from '@anno/sim';
 import { loadWorld } from '../../tools/lib/world.ts';
 
 const { world, data } = loadWorld();
@@ -61,7 +69,12 @@ function run(seed: number, turns: number, onWork?: () => void) {
 }
 
 describe('regional slice', () => {
+  // This run's turn times are held to the brief's limit below, so it runs as the game does,
+  // without the test suite's extra checks on remembered lookups (they cost several times the
+  // turn itself). Every other run in this file keeps them on.
+  setVerifyCaches(false);
   const fifty = run(1, 50);
+  setVerifyCaches(true);
 
   // Phase 9 (owner request): the world has about 4× the settlements; the slice about 3×.
   it('has about 250 settlements and 10 playable factions; each settled region has one settlement', () => {

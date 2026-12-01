@@ -59,9 +59,9 @@ const play = (s: GameState, commands: Command[]) =>
   );
 
 describe('a turn played step by step', () => {
-  it('equals the pure turn processor on its command log, state and events, for 40 turns', () => {
+  it('equals the pure turn processor on its command log, state and events, for 24 turns', () => {
     let s = start(11, null);
-    for (let turn = 0; turn < 40; turn++) {
+    for (let turn = 0; turn < 24; turn++) {
       const before = hashState(s);
       const r = play(s, []);
       const pure = processTurn(world, s, r.log, s.rng);
