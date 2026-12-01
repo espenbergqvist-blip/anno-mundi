@@ -89,4 +89,8 @@ export interface FactionState {
   standing?: number;
   /** Technologies held (Phase 7; brief §5.13), sorted. */
   techs?: string[];
+  /** The realm's capital when moved by its ruler (owner request, December 2026); absent: the historical one. */
+  capital?: string;
+  /** Turn the capital was last moved. */
+  capitalMovedTurn?: number;
 }

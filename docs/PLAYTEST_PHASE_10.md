@@ -88,3 +88,9 @@ About 40 minutes. Open the game link from the phase report (reload with Cmd+Shif
 35. Press **R**. Amber lines follow the roads, blue lines follow sea lanes, and gold lines mark trade with other realms.
 36. Zoom in on one of your armies. Its figures match its troops: spearmen, archers, horsemen and so on, in your realm's colour.
 37. Open a town and look at **Garrison** and **Can be recruited**. Each unit has a coloured badge: blue for foot, green for archers, gold for horsemen, and so on.
+
+## I. Joined battles, capital and communications (8 min)
+38. Put two of your armies side by side next to an enemy army. Attack with one: the battle report says your other army joined, and its units appear in the tables.
+39. Attack an enemy army that has another enemy army beside it: both fight you.
+40. Open one of your towns away from the capital and press **Make capital (1,000 coin)**. The crown moves to that town, and the button disappears. Open another town: the button is greyed out, and its tooltip says the capital was moved too recently.
+41. Open **Technology**: relay couriers, chancery registers and the other communication technologies list "cost of distance from the capital".

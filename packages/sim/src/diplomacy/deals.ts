@@ -7,7 +7,7 @@
 import { z } from 'zod';
 import { dateOfTurn } from '../calendar.ts';
 import type { Balance } from '../data/schemas.ts';
-import { settlementIncomeYear } from '../economy/formulas.ts';
+import { capitalOf, settlementIncomeYear } from '../economy/formulas.ts';
 import type { World } from '../economy/world.ts';
 import { endWar, isLosing, startWar, yearsAtWar } from '../military/war.ts';
 import type { GameState } from '../state.ts';
@@ -192,8 +192,8 @@ function strength(world: World, s: GameState, f: string): number {
 }
 
 function settlementValue(world: World, s: GameState, id: string): number {
-  const inc = settlementIncomeYear(world, s.settlements, id).net;
-  const capital = world.factions[s.settlements[id]?.owner ?? '']?.capital === id;
+  const inc = settlementIncomeYear(world, s.settlements, id, undefined, s.factions).net;
+  const capital = capitalOf(world, s.factions, s.settlements[id]?.owner ?? '') === id;
   return (
     Math.max(100, inc) * world.diplomacy.settlementIncomeYears * (capital ? 3 : 1) +
     Math.trunc((s.settlements[id]?.population ?? 0) / 20)
@@ -392,7 +392,11 @@ function itemValue(
         const vassal = proposer;
         const income = stableIds(s.settlements)
           .filter((id) => s.settlements[id]!.owner === vassal)
-          .reduce((t, id) => t + settlementIncomeYear(world, s.settlements, id).net, 0);
+          .reduce(
+            (t, id) =>
+              t + settlementIncomeYear(world, s.settlements, id, undefined, s.factions).net,
+            0,
+          );
         return Math.trunc((income * d.vassalTributePct * 5) / 100);
       }
       // Becoming a vassal: only a much stronger overlord makes it acceptable.

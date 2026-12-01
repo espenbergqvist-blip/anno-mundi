@@ -8,7 +8,7 @@ import { convert } from '../agents/agents.ts';
 import { effectiveAttrs } from '../characters/traits.ts';
 import type { Balance } from '../data/schemas.ts';
 import type { World } from '../economy/world.ts';
-import { majorityReligion } from '../economy/formulas.ts';
+import { capitalOf, majorityReligion } from '../economy/formulas.ts';
 import { rollBp, type RngState } from '../rng.ts';
 import type { GameState } from '../state.ts';
 import { sortedIds, stableIds } from '../util/sortedIds.ts';
@@ -497,7 +497,7 @@ export function chooseTarget(world: World, s: GameState, religion: string): stri
       world.factions[f]?.religion === religion &&
       (s.factions[f]!.standing ?? 0) <= world.religion.badStanding
     ) {
-      const cap = world.factions[f]?.capital;
+      const cap = capitalOf(world, s.factions, f);
       if (cap && s.settlements[cap]?.owner === f) candidates.add(cap);
     }
   return (

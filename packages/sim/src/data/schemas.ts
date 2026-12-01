@@ -584,6 +584,7 @@ export const EFFECT_KINDS = [
   'garrisonSlots', // free unit upkeep slots
   'recruitSlots', // recruitment queue slots
   'techDiffusionBp',
+  'distanceCutBp', // cuts the order and corruption cost of distance from the capital, basis points
 ] as const;
 export const EffectSchema = z
   .object({ kind: z.enum(EFFECT_KINDS), value: z.number().int() })

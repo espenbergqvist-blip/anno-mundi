@@ -93,7 +93,7 @@ export function SettlementPanel({ s, econ: e, actions, onClose }: SettlementPane
       </button>
       <h2 className={styles.cityName}>
         {s.name}
-        {s.isCapital && (
+        {(e?.isCapital ?? s.isCapital) && (
           <span title={t('settlement.capital')} aria-label={t('settlement.capital')}>
             <CrownIcon />
           </span>
@@ -232,6 +232,23 @@ export function SettlementPanel({ s, econ: e, actions, onClose }: SettlementPane
                   {t(`econ.tax.${r}`)}
                 </button>
               ))}
+            </div>
+          )}
+          {mine && e.capitalMove && actions.onMakeCapital && (
+            <div className={styles.taxRow}>
+              <button
+                type="button"
+                className={styles.chip}
+                onClick={actions.onMakeCapital}
+                disabled={!!e.capitalMove.blocked}
+                title={e.capitalMove.blocked ?? t('settlement.makeCapitalHint')}
+                data-testid="make-capital"
+              >
+                <CrownIcon />{' '}
+                {t('settlement.makeCapital', {
+                  cost: e.capitalMove.cost.toLocaleString('en'),
+                })}
+              </button>
             </div>
           )}
           <Hover

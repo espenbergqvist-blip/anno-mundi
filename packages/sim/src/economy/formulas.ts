@@ -54,6 +54,26 @@ export function farmYear(rules: EconomyRules, population: number, farmBp: number
   return Math.trunc((population * rules.farmCoinPerPopMilli * farmBp) / (1000 * 10000));
 }
 
+/**
+ * The realm's capital: the one its ruler moved it to (owner request, December 2026), else the
+ * historical one.
+ */
+export function capitalOf(
+  world: World,
+  factions: Readonly<Record<string, FactionState>> | undefined,
+  faction: string,
+): string | undefined {
+  return factions?.[faction]?.capital ?? world.factions[faction]?.capital;
+}
+
+/**
+ * How much of the cost of distance from the capital is left after the owner's communication
+ * technologies (owner request, December 2026), basis points of the full cost.
+ */
+export function distanceLeftBp(rules: EconomyRules, cutBp: number): number {
+  return 10000 - Math.max(0, Math.min(rules.distanceMaxCutBp, cutBp));
+}
+
 /** Corruption share in basis points: grows per region step from the capital, capped. */
 export function corruptionBp(rules: EconomyRules, stepsFromCapital: number | undefined): number {
   if (stepsFromCapital === undefined) return rules.corruptionCapBp;
@@ -138,6 +158,7 @@ export function settlementIncomeYear(
   settlements: Readonly<Record<string, SettlementState>>,
   id: string,
   canTrade?: (a: string, b: string) => boolean,
+  factions?: Readonly<Record<string, FactionState>>,
 ): IncomeBreakdown {
   const zero = { tax: 0, trade: 0, farming: 0, mining: 0, corruption: 0, net: 0 };
   const st = settlements[id];
@@ -156,12 +177,17 @@ export function settlementIncomeYear(
     0,
     Math.trunc(((tax + trade + farming + mining) * (10000 + (gov?.incomeBp ?? 0))) / 10000),
   );
-  const capital = world.factions[st.owner]?.capital;
+  const capital = capitalOf(world, factions, st.owner);
   const steps =
     capital && settlements[capital]?.owner === st.owner
       ? stepsFrom(world, capital)?.get(id)
       : undefined;
-  const corrBp = Math.max(0, corruptionBp(r, steps) - (gov?.corruptionCutBp ?? 0));
+  // Communication technologies cut the cost of distance (owner request, December 2026).
+  const left = distanceLeftBp(r, effect(world, st, 'distanceCutBp'));
+  const corrBp = Math.max(
+    0,
+    Math.trunc((corruptionBp(r, steps) * left) / 10000) - (gov?.corruptionCutBp ?? 0),
+  );
   const corruption = Math.trunc((gross * corrBp) / 10000);
   return { tax, trade, farming, mining, corruption, net: gross - corruption };
 }
@@ -254,10 +280,13 @@ export function orderBreakdown(
   let culture = 0;
   let bankruptcy = 0;
   if (owner) {
-    const capital = owner.capital;
+    const capital = capitalOf(world, factions, owner.id) ?? owner.capital;
     const steps =
       settlements[capital]?.owner === st.owner ? stepsFrom(world, capital)?.get(id) : undefined;
-    distance = (steps ?? 6) * r.distancePerStepBp;
+    distance = Math.trunc(
+      ((steps ?? 6) * r.distancePerStepBp * distanceLeftBp(r, effect(world, st, 'distanceCutBp'))) /
+        10000,
+    );
     tax = r.orderTaxBp[st.taxRate] ?? 0;
     // Phase 9: a culture of the same group counts half as foreign.
     if (staticS) {

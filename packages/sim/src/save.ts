@@ -91,6 +91,8 @@ export const GameStateSchema = z
           lastExpenses: z.number().int(),
           standing: z.number().int().min(-100).max(100).optional(),
           techs: z.array(z.string()).optional(),
+          capital: z.string().min(1).optional(),
+          capitalMovedTurn: z.number().int().min(0).optional(),
         })
         .strict(),
     ),

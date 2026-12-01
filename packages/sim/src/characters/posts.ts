@@ -3,6 +3,7 @@
  * place characters, the effects of a governor on a settlement and of a
  * general on a battle, and what a battle does to the generals who fought it.
  */
+import { capitalOf } from '../economy/formulas.ts';
 import { z } from 'zod';
 import { dateOfTurn } from '../calendar.ts';
 import type { Balance } from '../data/schemas.ts';
@@ -158,7 +159,7 @@ function canServe(
 export function fieldSettlement(world: World, state: GameState, c: CharacterState): string | null {
   const post = postOf(state, c.id);
   if (post?.kind === 'governor') return post.settlementId;
-  const capital = world.factions[c.faction]?.capital;
+  const capital = capitalOf(world, state.factions, c.faction);
   if (
     capital &&
     state.settlements[capital]?.owner === c.faction &&

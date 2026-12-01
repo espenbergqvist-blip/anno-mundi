@@ -651,3 +651,19 @@ The pass changed how results are worked out, never what they are: the same scena
 - **Traffic (`merchants.ts`):** two InstancedMeshes (caravans and ships, at most 600 each). Positions are worked out each frame from wall-clock time along each route's cumulative length (there and back). This is presentation only: nothing reaches the simulation.
 - **Army figures (`armies.ts`):** the worker gives `ArmyMarker.kinds` (one per unit, by tags). `formation()` sorts the kinds (foot, archers, riders, beasts, engines) and samples 3–8 figures, with at most two elephants or engines, in ranks. Tunics are the culture's dress mixed 75% toward the realm colour.
 - **Unit badges (`ui/src/UnitIcon.tsx`):** a coloured disc for each arm, with the white line drawing scaled inside.
+
+## 31. Joined battles, a movable capital, communication technologies (1 December 2026)
+- **Joined battles (`sim/military/combat.ts`):**
+  - `fieldBattleArmies(world, state, attackerId, defenderId, max)` lists the armies on each side: the main army first, then those standing within one tile of either army.
+    - Joiners are sorted by distance (×10 to the nearer army, plus the distance to the target), then by id.
+    - An army joins a side if it belongs to that side's owner or one of its allies and is hostile to the other side's owner.
+  - `battleInputs` and `applyCombatCommand` (AttackArmy) concatenate the armies' units and split the losses back with `splitLosses`. Beaten armies retreat in battle order.
+  - `BattleRecord.joined` lists the joiners. The AI's `winChance` uses the same lists.
+- **Capital:**
+  - `FactionState.capital` and `FactionState.capitalMovedTurn` are optional.
+  - `capitalOf(world, factions, f)` returns the moved capital, else the data capital; every reader in sim and app uses it.
+  - The `MoveCapital` command is an economy command, checked by `moveCapitalCheck`. Its numbers are `capital.moveCost` and `capital.moveCooldownYears`.
+  - `settlementIncomeYear` takes `factions` as an optional fifth argument; without it, it uses the data capital.
+- **Communication technologies:**
+  - The effect kind `distanceCutBp` (from technologies via `techBonus`) scales the order and corruption distance terms by `distanceLeftBp`, which is capped by `order.distanceMaxCutBp`.
+  - The five technologies are in `data/technologies/technologies.json`.

@@ -328,3 +328,33 @@ You asked for three things: roads; a way to see trade by road, by sea and betwee
 - **Known issues:**
   - Roads run into the town centre, so a merchant may stand in a town square for a moment before leaving.
   - Roads to towns that are not yet founded are not drawn.
+
+## Joined battles, a movable capital, communication technologies (1 December 2026)
+You asked for three game rules.
+- **Armies next to a battle join it.** When an army attacks another army, these armies join:
+  - your own armies standing next to either army;
+  - armies of your allies that are at war with the enemy.
+
+  The enemy's neighbouring armies, and its allies' armies at war with you, fight on its side, so two enemy armies side by side must be beaten together.
+  - At most four extra armies join each side, nearest first (`battle.reinforceMaxArmies` in `balance.json`).
+  - An ally that is not at war with the enemy stays out: joining a battle does not start a war for them.
+  - Losses fall on each army's own units.
+  - Winners gain experience; beaten armies fall back, or are destroyed if they have nowhere to go.
+  - Joining armies keep their own moves.
+  - The battle preview and the computer realms count every joining army.
+  - The battle report names who joined.
+  - This applies to field battles. Storming a town already brought in every besieging army (Phase 7).
+- **Make capital.** Your own settlements have a **Make capital** button under the tax rates.
+  - It costs 1,000 coin, and the capital can then not be moved again for two years.
+  - It cannot be used on a town that is besieged or still being brought under your rule.
+  - From then on, order and corruption are counted by distance from the new capital, and the map shows the new capital as a major town.
+- **Communication technologies.** Five new technologies cut the order and corruption cost of distance from the capital:
+  - relay couriers (−15%; held in 1000 by the Byzantine, Islamic, Persianate and Chinese worlds);
+  - chancery registers (−10%; Latin West from 1190);
+  - the Mongol yam relay network (−20%; steppe from 1234);
+  - merchant courier services (−10%, plus trade; Latin West from 1357);
+  - Andean chaski runners (−20%; from 1440).
+
+  They spread like other technologies. Together they can cut the cost by at most 60%, so far-off lands still need governors. The history is estimated and marked [U] in `docs/HISTORY_NOTES.md`.
+- **Saves:** older saves load unchanged. The new fields are optional, and an old save keeps its historical capitals.
+- **Tests:** 397 unit tests and 26 browser tests, all passing. Two 200-turn headless games ran with 0 invariant failures.

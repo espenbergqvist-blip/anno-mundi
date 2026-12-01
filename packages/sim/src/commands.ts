@@ -8,6 +8,7 @@ import {
   type FleetCommand,
 } from './military/fleets.ts';
 import { checkBuild, checkRecruit } from './economy/eligibility.ts';
+import { capitalOf } from './economy/formulas.ts';
 import type { World } from './economy/world.ts';
 import {
   ARMY_COMMAND_SCHEMAS,
@@ -88,6 +89,11 @@ export const CancelRecruitSchema = z
   })
   .strict();
 
+/** Moves the realm's capital to one of its settlements (owner request, December 2026). */
+export const MoveCapitalSchema = z
+  .object({ type: z.literal('MoveCapital'), factionId: Id, settlementId: Id })
+  .strict();
+
 export const CommandSchema = z.discriminatedUnion('type', [
   EndTurnSchema,
   SetTaxRateSchema,
@@ -96,6 +102,7 @@ export const CommandSchema = z.discriminatedUnion('type', [
   DemolishBuildingSchema,
   RecruitUnitSchema,
   CancelRecruitSchema,
+  MoveCapitalSchema,
   ...ARMY_COMMAND_SCHEMAS,
   ...COMBAT_COMMAND_SCHEMAS,
   ProposePeaceSchema,
@@ -237,7 +244,34 @@ function validateEconomyCommand(
     }
     case 'CancelRecruit':
       return cmd.index < st.recruitQueue.length ? null : 'no such queued unit';
+    case 'MoveCapital':
+      return moveCapitalCheck(world, state, cmd.factionId, cmd.settlementId);
   }
+}
+
+/**
+ * Whether a realm may move its capital to a settlement now (owner request, December 2026); the
+ * reason when not. The caller has checked that the realm holds the settlement.
+ */
+export function moveCapitalCheck(
+  world: World,
+  state: GameState,
+  factionId: string,
+  settlementId: string,
+): string | null {
+  const st = state.settlements[settlementId];
+  const faction = state.factions[factionId];
+  if (!st || !faction) return 'unknown settlement';
+  if (capitalOf(world, state.factions, factionId) === settlementId) return 'already the capital';
+  if (st.dormant) return 'no one lives there yet';
+  if (st.siege) return 'the settlement is besieged';
+  if (st.conquest) return 'the settlement is not yet settled under your rule';
+  const r = world.rules;
+  if (faction.capitalMovedTurn !== undefined) {
+    const ready = faction.capitalMovedTurn + r.capitalMoveCooldownYears * state.meta.pacing;
+    if (state.meta.turn < ready) return 'the capital was moved too recently';
+  }
+  return faction.treasury >= r.capitalMoveCost ? null : 'not enough coin';
 }
 
 /**
@@ -303,6 +337,22 @@ function applyEconomyCommand(
   switch (cmd.type) {
     case 'SetTaxRate':
       return withChanges({ ...st, taxRate: cmd.rate }, 0);
+    case 'MoveCapital': {
+      const factions = sameKeysAs(
+        {
+          ...state.factions,
+          [cmd.factionId]: {
+            ...faction,
+            treasury: faction.treasury - world.rules.capitalMoveCost,
+            capital: cmd.settlementId,
+            capitalMovedTurn: state.meta.turn,
+          },
+        },
+        state.factions,
+      );
+      if (batch) batch.own.add(factions);
+      return { ...state, factions };
+    }
     case 'QueueBuilding': {
       const check = checkBuild(
         world,

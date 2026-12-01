@@ -19,6 +19,8 @@ export interface EconomyActions {
   onGovernor?: ((characterId: string | null) => void) | undefined;
   onRecruitAgent?: ((kind: string) => void) | undefined;
   onShowCharacter?: ((id: string) => void) | undefined;
+  /** Owner request (December 2026): move the realm's capital here. */
+  onMakeCapital?: (() => void) | undefined;
 }
 
 const pct = (bp: number) => (bp / 100).toFixed(bp % 100 === 0 ? 0 : 1);

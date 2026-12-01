@@ -490,3 +490,11 @@ These choices are marked `[U]`:
   - The Ob-Ugric places stay Turkic Steppe.
   - No Sámi names are included.
 - **Units moved:** the Welsh bowmen moved from Gaelic to Brythonic, and the Sorko river warriors from Central Sudanic to Songhai. Gaelic gained Hobelars, from 1250.
+
+### Communication technologies (owner request, December 2026)
+Five technologies that cut the cost of distance from the capital. All are `estimated` from model knowledge and need verification.
+- **Relay couriers** (held in 1000 by the Arab, Persianate, Byzantine and East Asian groups) [U]: the Abbasid barīd had declined by 1000; Fatimid, Buyid and Ghaznavid posts are less clear. Alternative: give it only to Byzantium and the Song.
+- **Chancery registers** (Latin West, 1190) [U]: papal registers survive continuously from 1198, and English chancery rolls begin in 1199. Earlier partial registers exist; an alternative date is 1150.
+- **Yam relay network** (steppe group, 1234) [U]: organised under Ögedei. Some sources credit Chinggis Khan, c. 1220.
+- **Merchant courier services** (Latin West, 1357) [U]: the Florentine *scarsella*. Catalan and Venetian couriers may be earlier.
+- **Chaski relay runners** (Andes, 1440) [U]: tied to Pachacuti's reign. Wari-period relays are possible earlier, so an alternative is to make it a holder in 1000.

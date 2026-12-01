@@ -114,6 +114,10 @@ export interface SettlementEconomyView {
   ownerColor: string;
   independentName: string | null;
   isMine: boolean;
+  /** The realm's capital now (it can be moved). */
+  isCapital?: boolean;
+  /** Making this the capital (owner request, December 2026): cost, and why not when blocked. */
+  capitalMove?: { cost: number; blocked: string | null } | null;
   type: 'city' | 'castle';
   tier: number;
   population: number;

@@ -21,6 +21,7 @@ import {
   type World,
   inContact,
   type StoryEffect,
+  capitalOf,
 } from '@anno/sim';
 import { factionById, religionById, settlementById } from './staticData.ts';
 import { factionColor } from './colors.ts';
@@ -254,7 +255,7 @@ export function sanctionedView(world: World, s: GameState, me: string | null) {
 /** Pending realm events for the player, ready for the event window (Phase 6b). */
 export function storiesView(world: World, s: GameState, me: string | null) {
   if (!me) return [];
-  const capital = world.factions[me]?.capital ?? '';
+  const capital = capitalOf(world, s.factions, me) ?? '';
   const place = (p: string) => townName(p === 'capital' ? capital : p);
   const describe = (e: StoryEffect): { key: string; params: Record<string, string | number> } => {
     switch (e.kind) {

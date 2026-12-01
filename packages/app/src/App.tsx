@@ -324,6 +324,11 @@ function settlementLook(id: string): SettlementLook | undefined {
   return look;
 }
 
+/** The look with the capital as it is now (it can be moved: owner request, December 2026). */
+function withCapital(look: SettlementLook | undefined, capital: boolean) {
+  return look && look.capital !== capital ? { ...look, capital } : look;
+}
+
 /** A settlement's look with what the player can see of it now (Phase 10b). */
 function liveLook(
   id: string,
@@ -590,6 +595,7 @@ export function App({ map, worker }: { map: MapInput; worker: Comlink.Remote<Wor
     let live = true;
     const besieged = new Set(game.besieged);
     const dormant = new Set(game.dormant);
+    const capitals = new Set(game.capitals);
     void (
       is3d
         ? worker.townLooks()
@@ -614,11 +620,11 @@ export function App({ map, worker }: { map: MapInput; worker: Comlink.Remote<Wor
               row: tile.row,
               label: s.name,
               color: factionColor(owner),
-              major: s.isCapital || s.greatCity,
+              major: capitals.has(id) || s.greatCity,
               rank: s.tier,
               besieged: besieged.has(id),
               ...(flashes[id] ? { flash: flashes[id] } : {}),
-              look: liveLook(id, now[id]),
+              look: withCapital(liveLook(id, now[id]), capitals.has(id)),
             },
           ];
         }),
@@ -1365,6 +1371,7 @@ export function App({ map, worker }: { map: MapInput; worker: Comlink.Remote<Wor
     const sid = selected ?? '';
     return {
       onTax: (rate) => void send({ type: 'SetTaxRate', factionId: me, settlementId: sid, rate }),
+      onMakeCapital: () => void send({ type: 'MoveCapital', factionId: me, settlementId: sid }),
       onBuild: (chain) =>
         void send({ type: 'QueueBuilding', factionId: me, settlementId: sid, chain }),
       onCancelBuild: (index) =>

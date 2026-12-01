@@ -123,6 +123,18 @@
     "value": 700,
     "why": "Order lost per region step from the capital (brief §5.5). Raised from 400 so distant holdings need attention."
   },
+  "order.distanceMaxCutBp": {
+    "value": 6000,
+    "why": "Owner request (December 2026): communication technologies (relay posts, chanceries, merchant couriers) cut the order and corruption cost of distance from the capital. They can cut at most 60%, so a far-flung realm still needs governors and a well-placed capital."
+  },
+  "capital.moveCost": {
+    "value": 1000,
+    "why": "Owner request (December 2026): coin to move the court and treasury to a new capital. Kept low so a growing realm can follow its centre of gravity; about one good city's yearly income."
+  },
+  "capital.moveCooldownYears": {
+    "value": 2,
+    "why": "Years before the capital can be moved again, so it is a decision and not a turn-by-turn trick."
+  },
   "order.faithMaxBp": {
     "value": 1000,
     "why": "Order from the ruler’s faith: +this at 100% share, −this at 0%, linear."

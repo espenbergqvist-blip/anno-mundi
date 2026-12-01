@@ -448,7 +448,11 @@ export function resolveTurn(world: World, stateIn: GameState, rngIn: RngState): 
     if (st.owner === 'independent') continue;
     income[st.owner] =
       (income[st.owner] ?? 0) +
-      perTurn(settlementIncomeYear(world, settlements, id, canTrade).net, pacing, turn);
+      perTurn(
+        settlementIncomeYear(world, settlements, id, canTrade, state.factions).net,
+        pacing,
+        turn,
+      );
     expenses[st.owner] =
       (expenses[st.owner] ?? 0) + perTurn(garrisonUpkeepYear(world, st), pacing, turn);
   }

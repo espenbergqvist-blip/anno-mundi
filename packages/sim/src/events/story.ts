@@ -5,6 +5,7 @@
  * the first choice when they expire). A computer realm takes the choice with the highest `ai`
  * weight at once. Effects come from a closed list; nothing here forces a political outcome.
  */
+import { capitalOf } from '../economy/formulas.ts';
 import { z } from 'zod';
 import { dateOfTurn } from '../calendar.ts';
 import type { StoryCondition, StoryEffect, StoryEvent } from '../data/schemas.ts';
@@ -54,7 +55,7 @@ export const EMPTY_STORY: StoryState = { fired: {}, pending: [] };
 
 function placeOf(world: World, state: GameState, faction: string, place: string): string | null {
   if (place !== 'capital') return state.settlements[place]?.owner === faction ? place : null;
-  const cap = world.factions[faction]?.capital;
+  const cap = capitalOf(world, state.factions, faction);
   if (cap && state.settlements[cap]?.owner === faction) return cap;
   // The capital is lost: the realm's first settlement by id stands in.
   return (

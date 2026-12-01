@@ -580,5 +580,130 @@
       "sourceIds": [],
       "note": "granted by Atlantic contact, then spreads; model knowledge — needs verification"
     }
+  },
+  {
+    "id": "relay_couriers",
+    "name": "Relay couriers",
+    "era": "early",
+    "holders1000": ["arab_andalusi", "persianate_turkic", "byzantine_caucasus", "east_asia"],
+    "origins": [],
+    "effects": [
+      {
+        "kind": "distanceCutBp",
+        "value": 1500
+      }
+    ],
+    "description": "State couriers changing horses at relay stations carried a ruler's orders and reports across the realm, like the barīd of the caliphs and the courier posts of the Song.",
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "Abbasid barīd, Byzantine public post and Song courier stations in use c. 1000 [U]; model knowledge — needs verification"
+    }
+  },
+  {
+    "id": "chancery_registers",
+    "name": "Chancery registers",
+    "era": "high",
+    "holders1000": ["byzantine_caucasus", "east_asia"],
+    "origins": [
+      {
+        "culture": "latin_west",
+        "year": 1190
+      }
+    ],
+    "effects": [
+      {
+        "kind": "distanceCutBp",
+        "value": 1000
+      },
+      {
+        "kind": "taxBp",
+        "value": 100
+      }
+    ],
+    "description": "A chancery that copies every outgoing letter and grant into registers, so distant officials can be instructed and checked.",
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "[U] Papal registers kept continuously from 1198 and English chancery rolls from 1199; model knowledge — needs verification"
+    }
+  },
+  {
+    "id": "yam_relay_network",
+    "name": "Yam relay network",
+    "era": "high",
+    "holders1000": [],
+    "origins": [
+      {
+        "culture": "steppe",
+        "year": 1234
+      }
+    ],
+    "effects": [
+      {
+        "kind": "distanceCutBp",
+        "value": 2000
+      }
+    ],
+    "description": "Mongol relay stations a day's ride apart, with fresh horses and supplies for riders bearing the khan's tablet of authority.",
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "[U] Organised under Ögedei from about 1234; model knowledge — needs verification"
+    },
+    "spreadPct": 60
+  },
+  {
+    "id": "merchant_couriers",
+    "name": "Merchant courier services",
+    "era": "late",
+    "holders1000": [],
+    "origins": [
+      {
+        "culture": "latin_west",
+        "year": 1357
+      }
+    ],
+    "effects": [
+      {
+        "kind": "distanceCutBp",
+        "value": 1000
+      },
+      {
+        "kind": "tradeBp",
+        "value": 200
+      }
+    ],
+    "description": "Regular courier services run by merchant companies, carrying letters between trading cities on a fixed schedule.",
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "[U] The Florentine scarsella from 1357; model knowledge — needs verification"
+    }
+  },
+  {
+    "id": "chaski_relays",
+    "name": "Chaski relay runners",
+    "era": "late",
+    "holders1000": [],
+    "origins": [
+      {
+        "culture": "andes",
+        "year": 1440
+      }
+    ],
+    "effects": [
+      {
+        "kind": "distanceCutBp",
+        "value": 2000
+      }
+    ],
+    "description": "Runners stationed in waystations along the mountain roads passed messages and knotted-cord records from hand to hand.",
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "[U] Inca chaski system under Pachacuti, mid-15th century; earlier Andean relays possible; model knowledge — needs verification"
+    },
+    "spreadPct": 30
   }
 ]

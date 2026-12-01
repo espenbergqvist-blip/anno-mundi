@@ -29,6 +29,11 @@ export interface EconomyRules {
   garrisonCapBp: number;
   orderTaxBp: readonly number[];
   distancePerStepBp: number;
+  /** Most that communication technologies can cut the cost of distance, basis points. */
+  distanceMaxCutBp: number;
+  /** Moving the capital (owner request, December 2026): coin, and years before it can move again. */
+  capitalMoveCost: number;
+  capitalMoveCooldownYears: number;
   faithMaxBp: number;
   cultureDifferenceBp: number;
   squalorFactor: number;
@@ -76,6 +81,9 @@ const KEYS: Readonly<Record<keyof EconomyRules, string>> = {
   garrisonCapBp: 'order.garrisonCapBp',
   orderTaxBp: 'order.taxBp',
   distancePerStepBp: 'order.distancePerStepBp',
+  distanceMaxCutBp: 'order.distanceMaxCutBp',
+  capitalMoveCost: 'capital.moveCost',
+  capitalMoveCooldownYears: 'capital.moveCooldownYears',
   faithMaxBp: 'order.faithMaxBp',
   cultureDifferenceBp: 'order.cultureDifferenceBp',
   squalorFactor: 'order.squalorFactor',

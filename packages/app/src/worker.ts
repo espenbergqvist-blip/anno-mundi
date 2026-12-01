@@ -65,6 +65,8 @@ import {
   ranking,
   type Campaign,
   type Outcome,
+  capitalOf,
+  moveCapitalCheck,
 } from '@anno/sim';
 import {
   dealOptions,
@@ -141,6 +143,8 @@ export interface WorkerGameView {
   besieged: string[];
   /** Not yet settled (Phase 7): hidden on the map. */
   dormant: string[];
+  /** Each realm's capital now (it can be moved: owner request, December 2026). */
+  capitals: string[];
   /** The player's campaign goal and progress (Phase 7). */
   goal: ReturnType<typeof goalProgress> | null;
   /** Realms in diplomatic contact with the player (the turn summary's "Near me" filter). */
@@ -268,7 +272,7 @@ function view(): WorkerGameView {
       income[f] =
         (income[f] ?? 0) +
         perTurn(
-          settlementIncomeYear(world, s.settlements, id, canTrade).net,
+          settlementIncomeYear(world, s.settlements, id, canTrade, s.factions).net,
           s.meta.pacing,
           s.meta.turn,
         );
@@ -315,6 +319,10 @@ function view(): WorkerGameView {
     independentNames,
     besieged,
     dormant: sortedIds(s.settlements).filter((id) => s.settlements[id]!.dormant),
+    capitals: sortedIds(s.factions).flatMap((f) => {
+      const c = capitalOf(world, s.factions, f);
+      return c && s.settlements[c]?.owner === f ? [c] : [];
+    }),
     goal: me ? goalProgress(world, s, me) : null,
     contacts: me ? contactsOf(world, s, me) : [],
     idle: me
@@ -373,7 +381,13 @@ function settlementDetail(id: string) {
     string,
     number
   >;
-  const inc = settlementIncomeYear(world, s.settlements, id, (a, b) => tradeAllowed(s, a, b));
+  const inc = settlementIncomeYear(
+    world,
+    s.settlements,
+    id,
+    (a, b) => tradeAllowed(s, a, b),
+    s.factions,
+  );
   const upkeep = garrisonUpkeepYear(world, st);
   const pt = (y: number) => perTurn(y, pacing, turn);
   const owner = factionById.get(st.owner);
@@ -389,6 +403,15 @@ function settlementDetail(id: string) {
     ownerColor: owner?.color ?? '#8a8a8a',
     independentName: st.independentName,
     isMine: mine,
+    isCapital: capitalOf(world, s.factions, st.owner) === id,
+    // Moving the capital here (owner request, December 2026): its cost, and why not, if not.
+    capitalMove:
+      mine && capitalOf(world, s.factions, st.owner) !== id
+        ? {
+            cost: world.rules.capitalMoveCost,
+            blocked: moveCapitalCheck(world, s, st.owner, id),
+          }
+        : null,
     type: st.type,
     tier: st.tier,
     population: st.population,
