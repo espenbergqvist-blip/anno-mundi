@@ -34,6 +34,23 @@ export function battleReport(e: BattleRecord, me: string | null): BattleReportVi
   const sideName = (s: 'attacker' | 'defender') =>
     `${s === 'attacker' ? attacker : defender} ${t(`report.side.${s}`)}`;
   const story: string[] = [t(`report.intro.${e.kind}`, { attacker, defender, place })];
+  // Armies that joined from next to the battle (owner request, December 2026).
+  for (const side of ['attacker', 'defender'] as const) {
+    const list = (e.joined ?? []).filter((j) => j.side === side);
+    if (!list.length) continue;
+    const counts = new Map<string, number>();
+    for (const j of list) counts.set(j.owner, (counts.get(j.owner) ?? 0) + 1);
+    const who = [...counts]
+      .map(([owner, n]) => (n > 1 ? `${factionName(owner)} (${n})` : factionName(owner)))
+      .join(', ');
+    story.push(
+      t(list.length > 1 ? 'report.joinedMany' : 'report.joinedOne', {
+        side: sideName(side),
+        who,
+        count: list.length,
+      }),
+    );
+  }
   // At most one sentence per kind of event, in the order they happened.
   const seen = new Set<string>();
   for (const ev of e.events) {

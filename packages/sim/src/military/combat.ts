@@ -11,6 +11,7 @@ import type { GameState, SettlementState } from '../state.ts';
 import { leadershipOf } from '../characters/posts.ts';
 import { activeSanctionedWarAgainst } from '../religion/religion.ts';
 import { stableIds } from '../util/sortedIds.ts';
+import { armiesByTile } from '../indexes.ts';
 import { alliesOf } from '../diplomacy/relations.ts';
 import {
   resolveBattle,
@@ -81,6 +82,8 @@ export interface SiegeRules {
   sackPopulationBp: number;
   sackMemoryYears: number;
   experiencePerWin: number;
+  /** Armies that may join each side of a field battle from next to it (owner request, December 2026). */
+  reinforceMaxArmies: number;
 }
 
 export function siegeRulesFrom(balance: Balance): SiegeRules {
@@ -103,6 +106,7 @@ export function siegeRulesFrom(balance: Balance): SiegeRules {
     sackPopulationBp: v('capture.sackPopulationBp') as number,
     sackMemoryYears: v('capture.sackMemoryYears') as number,
     experiencePerWin: v('battle.experiencePerWin') as number,
+    reinforceMaxArmies: v('battle.reinforceMaxArmies') as number,
   };
 }
 
@@ -125,6 +129,8 @@ export interface BattleRecord {
   events: BattleEvent[];
   /** What happened afterwards. */
   outcome: 'retreat' | 'destroyed' | 'captured-settlement' | 'held' | 'siege-begun';
+  /** Armies that joined from next to the battle (owner request, December 2026). */
+  joined?: { armyId: string; owner: string; side: 'attacker' | 'defender' }[];
 }
 
 export type CombatEvent =
@@ -464,6 +470,82 @@ export function stormingArmies(
   return [commander, ...others];
 }
 
+/**
+ * Owner request (December 2026): who fights a field battle. Besides the attacking army and its
+ * target, every army standing next to either of them joins: on the attacker's side the
+ * attacker's own armies and its allies' armies that are at war with the defender; on the
+ * defender's side the defender's own armies and its allies' armies at war with the attacker.
+ * At most `max` join each side, nearest to the battle first (ties by id). Each list starts with
+ * the main army.
+ */
+export function fieldBattleArmies(
+  world: World,
+  state: GameState,
+  attackerId: string,
+  defenderId: string,
+  max: number,
+): { attackers: ArmyState[]; defenders: ArmyState[] } {
+  const a = state.armies[attackerId];
+  const d = state.armies[defenderId];
+  if (!a || !d) return { attackers: a ? [a] : [], defenders: d ? [d] : [] };
+  const map = world.map!;
+  const cols = map.cols;
+  const byTile = armiesByTile(state.armies);
+  const near: { id: string; dist: number }[] = [];
+  const seen = new Set([a.id, d.id]);
+  for (const centre of [a.tile, d.tile]) {
+    const c = centre % cols;
+    const r = Math.floor(centre / cols);
+    for (let dr = -1; dr <= 1; dr++)
+      for (let dc = -1; dc <= 1; dc++) {
+        if (r + dr < 0 || r + dr >= map.rows) continue;
+        for (const id of byTile.get(tileOf(map, c + dc, r + dr)) ?? []) {
+          if (seen.has(id)) continue;
+          seen.add(id);
+          const t = state.armies[id]!.tile;
+          // Distance to the nearer of the two armies, then to the target (ties broken by id).
+          const dist =
+            Math.min(cheb(cols, t, a.tile), cheb(cols, t, d.tile)) * 10 + cheb(cols, t, d.tile);
+          near.push({ id, dist });
+        }
+      }
+  }
+  near.sort((x, y) => x.dist - y.dist || (x.id < y.id ? -1 : x.id > y.id ? 1 : 0));
+  const aAllies = alliesOf(state, a.owner);
+  const dAllies = alliesOf(state, d.owner);
+  const attackers = [a];
+  const defenders = [d];
+  for (const { id } of near) {
+    const o = state.armies[id]!;
+    if (o.units.length === 0) continue;
+    const forA =
+      (o.owner === a.owner || aAllies.includes(o.owner)) && isHostile(state, o.owner, d.owner);
+    const forD =
+      (o.owner === d.owner || dAllies.includes(o.owner)) && isHostile(state, o.owner, a.owner);
+    if (forA && !forD && attackers.length <= max) attackers.push(o);
+    else if (forD && !forA && defenders.length <= max) defenders.push(o);
+  }
+  return { attackers, defenders };
+}
+
+function cheb(cols: number, a: number, b: number): number {
+  const dcRaw = Math.abs((a % cols) - (b % cols));
+  return Math.max(
+    Math.min(dcRaw, cols - dcRaw),
+    Math.abs(Math.floor(a / cols) - Math.floor(b / cols)),
+  );
+}
+
+/** Splits a side's losses (in unit order) back onto the armies that made it up. */
+function splitLosses(armies: readonly ArmyState[], losses: readonly number[]): number[][] {
+  let off = 0;
+  return armies.map((x) => {
+    const part = losses.slice(off, off + x.units.length);
+    off += x.units.length;
+    return part;
+  });
+}
+
 export function battleInputs(
   world: World,
   siege: SiegeRules,
@@ -481,9 +563,12 @@ export function battleInputs(
     const garrison = relieved
       ? state.settlements[relieved]!.garrison.map((g) => ({ unit: g.unit, men: g.men, exp: 0 }))
       : [];
-    const aUnits = [...a.units, ...garrison];
+    // Armies next to the battle join it (owner request, December 2026).
+    const sides = fieldBattleArmies(world, state, a.id, d.id, siege.reinforceMaxArmies);
+    const aUnits = [...sides.attackers.flatMap((x) => x.units), ...garrison];
+    const dUnits = sides.defenders.flatMap((x) => x.units);
     const aMen = aUnits.reduce((t, u) => t + u.men, 0);
-    const dMen = d.units.reduce((t, u) => t + u.men, 0);
+    const dMen = dUnits.reduce((t, u) => t + u.men, 0);
     return {
       attacker: sideOf(
         world,
@@ -498,7 +583,7 @@ export function battleInputs(
         world,
         state,
         d.owner,
-        d.units,
+        dUnits,
         leadershipOf(world, state, d),
         aiStance(aMen, dMen),
         d.tile,
@@ -594,19 +679,25 @@ export function applyCombatCommand(
     const garrison = relieved
       ? state.settlements[relieved]!.garrison.map((g) => ({ unit: g.unit, men: g.men, exp: 0 }))
       : [];
-    const aUnits = [...a.units, ...garrison];
+    // Armies next to the battle fight too (owner request, December 2026).
+    const { attackers, defenders } = fieldBattleArmies(
+      world,
+      state,
+      a.id,
+      d.id,
+      siege.reinforceMaxArmies,
+    );
+    const armyUnits = attackers.flatMap((x) => x.units);
+    const aUnits = [...armyUnits, ...garrison];
+    const dUnits = defenders.flatMap((x) => x.units);
     const inp = battleInputs(world, siege, state, cmd)!;
     const r = resolveBattle(rules, inp.attacker, inp.defender, inp.field, state.rng);
     const aWon = r.winner === 'attacker';
-    const aArmyUnits = applyLosses(
-      a.units,
-      r.attackerLosses.slice(0, a.units.length),
-      aWon ? siege.experiencePerWin : 0,
-    );
-    const newD = applyLosses(d.units, r.defenderLosses, aWon ? 0 : siege.experiencePerWin);
+    const aLoss = splitLosses(attackers, r.attackerLosses.slice(0, armyUnits.length));
+    const dLoss = splitLosses(defenders, r.defenderLosses);
     let s: GameState = { ...state, rng: r.rng, armies: { ...state.armies } };
     if (relieved) {
-      const gLosses = r.attackerLosses.slice(a.units.length);
+      const gLosses = r.attackerLosses.slice(armyUnits.length);
       const st = s.settlements[relieved]!;
       s = {
         ...s,
@@ -621,56 +712,66 @@ export function applyCombatCommand(
         },
       };
     }
-    if (aArmyUnits.length) s.armies[a.id] = { ...a, units: aArmyUnits, movement: 0 };
-    else delete s.armies[a.id];
+    // The winners stay where they are (the attacking army has spent its move); the beaten armies
+    // fall back away from the main winning army, or are destroyed when they have nowhere to go.
+    const winners = aWon ? attackers : defenders;
+    const losers = aWon ? defenders : attackers;
+    const winLoss = aWon ? aLoss : dLoss;
+    const loseLoss = aWon ? dLoss : aLoss;
+    const winnerTile = aWon ? a.tile : d.tile;
+    winners.forEach((x, i) => {
+      const left = applyLosses(x.units, winLoss[i]!, siege.experiencePerWin);
+      if (!left.length) delete s.armies[x.id];
+      else s.armies[x.id] = { ...x, units: left, ...(x.id === a.id ? { movement: 0 } : {}) };
+    });
     let outcome: BattleRecord['outcome'] = 'retreat';
-    const loser = aWon ? d.id : a.id;
-    const loserUnits = aWon ? newD : aArmyUnits;
-    if (!aWon && !newD.length) delete s.armies[d.id];
-    else if (!aWon) s.armies[d.id] = { ...d, units: newD };
-    if (loserUnits.length && s.armies[loser]) {
-      const winnerTile = aWon ? a.tile : d.tile;
-      const spot = retreatTile(world, s, { ...s.armies[loser]!, units: loserUnits }, winnerTile);
+    // Each beaten army falls back in turn (by its place in the battle), so later ones see the
+    // tiles taken by earlier ones.
+    losers.forEach((x, i) => {
+      const left = applyLosses(x.units, loseLoss[i]!, 0);
+      if (!left.length) {
+        delete s.armies[x.id];
+        if (i === 0) outcome = 'destroyed';
+        return;
+      }
+      const spot = retreatTile(world, s, { ...x, units: left }, winnerTile);
       if (spot === null) {
-        delete s.armies[loser];
-        outcome = 'destroyed';
-      } else s.armies[loser] = { ...s.armies[loser]!, units: loserUnits, tile: spot, movement: 0 };
-    } else if (aWon) {
-      if (newD.length) {
-        const spot = retreatTile(world, s, { ...d, units: newD }, a.tile);
-        if (spot === null) outcome = 'destroyed';
-        else s.armies[d.id] = { ...d, units: newD, tile: spot, movement: 0 };
-      } else outcome = 'destroyed';
-      if (outcome === 'destroyed') delete s.armies[d.id];
-    }
-    // Lift a siege whose besieger was beaten.
-    if (aWon) {
+        delete s.armies[x.id];
+        if (i === 0) outcome = 'destroyed';
+      } else s.armies[x.id] = { ...x, units: left, tile: spot, movement: 0 };
+    });
+    // Lift any siege held by a beaten army.
+    for (const loser of losers) {
       for (const sid of stableIds(s.settlements)) {
-        if (s.settlements[sid]!.siege?.armyId === d.id)
+        if (s.settlements[sid]!.siege?.armyId === loser.id)
           s = {
             ...s,
             settlements: { ...s.settlements, [sid]: { ...s.settlements[sid]!, siege: null } },
           };
       }
     }
-    return {
-      state: s,
-      events: [
-        record(
-          relieved ? 'relief' : 'field',
-          d.tile,
-          a.owner,
-          d.owner,
-          a.id,
-          d.id,
-          relieved ?? null,
-          aUnits,
-          d.units,
-          r,
-          outcome,
-        ),
-      ],
-    };
+    const rec = record(
+      relieved ? 'relief' : 'field',
+      d.tile,
+      a.owner,
+      d.owner,
+      a.id,
+      d.id,
+      relieved ?? null,
+      aUnits,
+      dUnits,
+      r,
+      outcome,
+    );
+    const joined = [
+      ...attackers
+        .slice(1)
+        .map((x) => ({ armyId: x.id, owner: x.owner, side: 'attacker' as const })),
+      ...defenders
+        .slice(1)
+        .map((x) => ({ armyId: x.id, owner: x.owner, side: 'defender' as const })),
+    ];
+    return { state: s, events: [joined.length ? { ...rec, joined } : rec] };
   }
 
   if (cmd.type === 'Sally') {

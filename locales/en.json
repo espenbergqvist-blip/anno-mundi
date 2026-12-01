@@ -287,6 +287,8 @@
   "report.intro.assault": "{attacker} stormed the walls of {place}, held by {defender}.",
   "report.intro.sally": "The garrison of {place} ({attacker}) sallied out against the {defender} besiegers.",
   "report.intro.relief": "{attacker} marched to relieve {place} and fell on the {defender} besiegers.",
+  "report.joinedOne": "An army standing nearby joined the {side}: {who}.",
+  "report.joinedMany": "{count} armies standing nearby joined the {side}: {who}.",
   "report.ev.volleys": "Arrows and bolts from the {side} thinned the ranks before the lines met.",
   "report.ev.charge": "The horsemen of the {side} charged home in round {round}.",
   "report.ev.spearsHeld": "The spears of the {side} held firm against the horse.",

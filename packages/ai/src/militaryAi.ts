@@ -15,6 +15,7 @@ import {
   settlementsOn,
   deriveRng,
   estimateBattle,
+  fieldBattleArmies,
   findPath,
   isHostile,
   isLosing,
@@ -311,14 +312,24 @@ export function planMilitary(
     });
     if (adjacentFoe) {
       const foe = s.armies[adjacentFoe]!;
+      // Armies next to the battle join it on both sides (owner request, December 2026).
+      const sides = fieldBattleArmies(world, s, aid, adjacentFoe, world.siege.reinforceMaxArmies);
       if (
         winChance(
           world,
           s,
           settings,
           budgets.resolves,
-          mySide,
-          side(world, foe.owner, foe.units),
+          side(
+            world,
+            faction,
+            sides.attackers.flatMap((x) => x.units),
+          ),
+          side(
+            world,
+            foe.owner,
+            sides.defenders.flatMap((x) => x.units),
+          ),
           100,
           aid.length,
         ) >= settings.attackMinBp

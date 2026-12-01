@@ -651,6 +651,10 @@
     "value": 1,
     "why": "Experience chevrons gained by surviving units of the winning side (0–9)."
   },
+  "battle.reinforceMaxArmies": {
+    "value": 4,
+    "why": "Owner request (December 2026): armies next to a field battle join it, on either side (the realm's own and allies at war with the enemy). At most this many join each side, nearest first, so a battle stays a battle and not a whole front."
+  },
   "war.peaceMinYears": {
     "value": 2,
     "why": "A war must last this many years before either side accepts peace (brief §5.15, light diplomacy until Phase 5)."

@@ -237,6 +237,7 @@ export const DEFAULT_SIEGE_RULES: SiegeRules = {
   sackPopulationBp: 2000,
   sackMemoryYears: 20,
   experiencePerWin: 1,
+  reinforceMaxArmies: 4,
 };
 
 /** Defaults used by economy-only tests that build a world without army rules. */
