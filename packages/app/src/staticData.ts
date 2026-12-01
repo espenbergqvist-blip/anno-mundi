@@ -38,6 +38,7 @@ import {
   siegeRulesFrom,
   warRulesFrom,
   buildWorld,
+  withMap,
   economyRulesFrom,
   type Faction,
   type Settlement,
@@ -218,6 +219,15 @@ export const regionSettlement: (string | null)[] = (() => {
   return out;
 })();
 
+const settlementTiles = Object.fromEntries(
+  Object.entries(mapMeta.settlements).map(([id, t]) => [id, [t.col, t.row] as const]),
+);
+
+/** A world built before the map arrived, with the map added (speed pass: not built twice). */
+export function addMap(world: World, map: WorldMap): World {
+  return withMap(world, map, settlementTiles);
+}
+
 /** The static world of the chosen scenario, for the simulation (map optional for economy-only use). */
 export function buildGameWorld(map: WorldMap | null = null): World {
   return buildWorld({
@@ -232,9 +242,7 @@ export function buildGameWorld(map: WorldMap | null = null): World {
     adjacency: regions.adjacency,
     seaLanes: regions.seaLanes,
     map,
-    settlementTiles: Object.fromEntries(
-      Object.entries(mapMeta.settlements).map(([id, t]) => [id, [t.col, t.row] as const]),
-    ),
+    settlementTiles,
     army: armyRulesFrom(balance),
     battle: battleRulesFrom(balance),
     siege: siegeRulesFrom(balance),

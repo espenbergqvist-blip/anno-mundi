@@ -4,7 +4,7 @@ import { initialCharacters } from './characters/life.ts';
 import { raiseGuard } from './characters/posts.ts';
 import { movementOf } from './military/armyCommands.ts';
 import { startWar } from './military/war.ts';
-import { pairKey, withRelation } from './diplomacy/relations.ts';
+import { emptyRelation, pairKey, withRelation } from './diplomacy/relations.ts';
 import { orderBreakdown } from './economy/formulas.ts';
 import type { FactionState, GarrisonUnit, SettlementState } from './economy/state.ts';
 import type { World } from './economy/world.ts';
@@ -215,13 +215,17 @@ export function startingDiplomacy(world: World, s0: GameState): GameState {
     }));
   }
   const ids = sortedIds(s.factions);
+  // (Speed pass: the relations are copied once and filled in, where every pair in contact used
+  // to copy the whole record again. `s` shows the record as it grows, as before.)
+  const relations: GameState['relations'] = { ...s.relations };
+  s = { ...s, relations };
   for (let i = 0; i < ids.length; i++)
     for (let j = i + 1; j < ids.length; j++) {
       const key = pairKey(ids[i]!, ids[j]!);
       if (s.wars.includes(key)) continue;
       // Owner request (Phase 6b): only realms in contact start with trade rights.
       if (!inContact(world, s, ids[i]!, ids[j]!)) continue;
-      s = withRelation(s, ids[i]!, ids[j]!, (r) => ({ ...r, tradeRights: true }));
+      relations[key] = { ...(relations[key] ?? emptyRelation(s.meta.turn)), tradeRights: true };
     }
   const factions = { ...s.factions };
   for (const f of ids)

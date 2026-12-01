@@ -9,7 +9,7 @@ import { maxKey } from '../util/sortedIds.ts';
 import { buildingEffects } from '../indexes.ts';
 import type { EconomyRules } from './rules.ts';
 import type { FactionState, GarrisonUnit, SettlementState } from './state.ts';
-import { canSailDeep, type World } from './world.ts';
+import { canSailDeep, stepsFrom, type World } from './world.ts';
 import { cultureKinship } from '../culture.ts';
 
 type EffectKind = z.infer<typeof EffectSchema>['kind'];
@@ -104,7 +104,7 @@ export function tradeLinks(
     if (link.kind === 'land') {
       const otherRoad = effect(world, other, 'roadLevel');
       const reach = r.tradeLinkMaxSteps + Math.min(road, otherRoad);
-      const steps = world.steps[id]?.[link.to];
+      const steps = link.steps ?? stepsFrom(world, id)?.get(link.to);
       if (steps === undefined || steps > reach) continue;
       const roadPct = 100 + Math.min(road, otherRoad) * r.roadTradePctPerLevel;
       value = Math.trunc((base * marketPct * roadPct) / (100 * 100));
@@ -158,7 +158,9 @@ export function settlementIncomeYear(
   );
   const capital = world.factions[st.owner]?.capital;
   const steps =
-    capital && settlements[capital]?.owner === st.owner ? world.steps[capital]?.[id] : undefined;
+    capital && settlements[capital]?.owner === st.owner
+      ? stepsFrom(world, capital)?.get(id)
+      : undefined;
   const corrBp = Math.max(0, corruptionBp(r, steps) - (gov?.corruptionCutBp ?? 0));
   const corruption = Math.trunc((gross * corrBp) / 10000);
   return { tax, trade, farming, mining, corruption, net: gross - corruption };
@@ -253,7 +255,8 @@ export function orderBreakdown(
   let bankruptcy = 0;
   if (owner) {
     const capital = owner.capital;
-    const steps = settlements[capital]?.owner === st.owner ? world.steps[capital]?.[id] : undefined;
+    const steps =
+      settlements[capital]?.owner === st.owner ? stepsFrom(world, capital)?.get(id) : undefined;
     distance = (steps ?? 6) * r.distancePerStepBp;
     tax = r.orderTaxBp[st.taxRate] ?? 0;
     // Phase 9: a culture of the same group counts half as foreign.

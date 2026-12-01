@@ -12,11 +12,26 @@ export async function loadMap(): Promise<MapInput> {
   // Some servers decompress .gz transparently; only gunzip when the gzip magic number is present.
   if (bytes[0] === 0x1f && bytes[1] === 0x8b) bytes = gunzipSync(bytes);
   const layers = decodeMap(bytes);
+  // Snow tier per tile. (Speed pass: within a row the answer depends only on the climate and the
+  // terrain, so each pair is worked out once per row and looked up for the row's other tiles,
+  // instead of running the climate rule for all 830,000 tiles.)
   const tiers = new Uint8Array(MAP_COLS * MAP_ROWS);
+  const terrains = mapMeta.terrain.length;
+  const known = new Int16Array(256 * terrains);
   for (let row = 0; row < MAP_ROWS; row++) {
+    known.fill(-1);
     for (let col = 0; col < MAP_COLS; col++) {
       const i = row * MAP_COLS + col;
-      tiers[i] = snowTier(layers.climate[i]!, mapMeta.terrain[layers.terrain[i]!] ?? '', row);
+      const climate = layers.climate[i]!;
+      const terrain = layers.terrain[i]!;
+      if (terrain >= terrains) {
+        tiers[i] = snowTier(climate, '', row);
+        continue;
+      }
+      const k = climate * terrains + terrain;
+      let tier = known[k]!;
+      if (tier < 0) known[k] = tier = snowTier(climate, mapMeta.terrain[terrain]!, row);
+      tiers[i] = tier;
     }
   }
   let equatorRow = 0;

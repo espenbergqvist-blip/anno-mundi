@@ -95,6 +95,7 @@ import {
   visibleArmyIds,
 } from './workerCourt.ts';
 import {
+  addMap,
   balance,
   balanceArray,
   balanceNumber,
@@ -929,7 +930,8 @@ const api = {
     distLand?: Uint8Array;
     openOceanTens?: number;
   }): void {
-    world = buildGameWorld({
+    // The world was built when the worker started; the map only has to be added to it.
+    world = addMap(world, {
       cols: MAP_COLS,
       rows: MAP_ROWS,
       terrain: parts.terrain,
