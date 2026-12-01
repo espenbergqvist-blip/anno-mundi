@@ -7,22 +7,23 @@
 import * as THREE from 'three';
 import type { MapInput } from '@anno/render';
 import type { HeightField } from './heights.ts';
+import { CLOUD_GLSL, CLOUD_HEIGHT, cloudShade, cloudTime, paperMix } from './clouds.ts';
 
 export const CHUNK = 32;
 
 /** Natural ground colours by terrain (original palette, Phase 10). */
 const GROUND: Record<string, [number, number, number]> = {
-  plains: [150, 158, 92],
-  grassland: [98, 134, 64],
-  steppe: [178, 164, 108],
-  desert: [214, 186, 128],
-  forest: [56, 86, 48],
-  jungle: [36, 76, 42],
-  hills: [128, 122, 80],
-  mountains: [118, 106, 90],
-  high_mountains: [140, 130, 118],
-  marsh: [80, 104, 78],
-  tundra: [148, 150, 134],
+  plains: [120, 134, 80],
+  grassland: [82, 116, 60],
+  steppe: [170, 158, 104],
+  desert: [212, 184, 132],
+  forest: [50, 80, 44],
+  jungle: [34, 72, 40],
+  hills: [116, 118, 76],
+  mountains: [112, 102, 88],
+  high_mountains: [132, 124, 114],
+  marsh: [76, 100, 74],
+  tundra: [140, 142, 126],
   ice: [236, 240, 246],
   deep_ocean: [40, 52, 64],
   shallow_sea: [96, 110, 104],
@@ -94,6 +95,12 @@ export interface TerrainUniforms {
   uFog: { value: THREE.Texture };
   uSnow: { value: THREE.Texture };
   uNoise: { value: THREE.Texture };
+  /** Relief shading (relief.ts): slopes, occlusion, prominence. */
+  uRelief: { value: THREE.Texture };
+  uCloudTime: { value: number };
+  uCloudShade: { value: number };
+  uSunDir: { value: THREE.Vector3 };
+  uPaper: { value: number };
 }
 
 let noiseTex: THREE.DataTexture | null = null;
@@ -120,6 +127,7 @@ function noiseTexture(): THREE.DataTexture {
 export function makeTerrainMaterial(
   map: MapInput,
   o: TerrainOverlays,
+  relief: THREE.Texture,
 ): {
   material: THREE.MeshStandardMaterial;
   uniforms: TerrainUniforms;
@@ -139,6 +147,11 @@ export function makeTerrainMaterial(
     uFog: { value: o.fog },
     uSnow: { value: o.snow },
     uNoise: { value: noiseTexture() },
+    uRelief: { value: relief },
+    uCloudTime: cloudTime,
+    uCloudShade: cloudShade,
+    uSunDir: { value: new THREE.Vector3(-0.55, 0.62, 0.48).normalize() },
+    uPaper: paperMix,
   };
   const material = new THREE.MeshStandardMaterial({
     vertexColors: true,
@@ -163,15 +176,26 @@ export function makeTerrainMaterial(
 varying vec3 vWPos;
 varying vec3 vWNormal;
 uniform float uCols, uRows, uEquatorRow, uSnowNorth, uSnowSouth, uPolitical, uBorders, uFogOn, uPaletteW;
-uniform sampler2D uRegion, uPalette, uFog, uSnow, uNoise;
+uniform sampler2D uRegion, uPalette, uFog, uSnow, uNoise, uRelief;
+// Relief at this point (set in the colour step, used for the light): world normal, occlusion,
+// prominence and true slope (0 flat … 1 cliff).
+vec3 gReliefN = vec3(0.0, 1.0, 0.0);
+float gAO = 1.0;
+float gProm = 0.0;
+float gSlope = 0.0;
+float gLand = 0.0;
 float h21(vec2 p) { return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
 // Value noise from a small tiling texture (one filtered fetch; mipmaps calm it far away).
 float vnoise(vec2 p) { return texture(uNoise, (p + 0.5) / 256.0).r; }
+uniform float uCloudTime, uCloudShade, uPaper;
+uniform vec3 uSunDir;
+${CLOUD_GLSL}
 float fbm(vec2 p) {
   return vnoise(p) * 0.5 + vnoise(p * 2.03 + 17.0) * 0.3 + vnoise(p * 4.01 + 41.0) * 0.2;
 }
 // Dry, sandy ground (desert and dry steppe colours) from the base colour.
-float dryness(vec3 c) { return smoothstep(0.02, 0.12, c.r - c.b) * smoothstep(0.25, 0.45, c.r + c.g); }
+// (Red above green: yellow and brown ground. Olive grassland, where green leads, is not dry.)
+float dryness(vec3 c) { return smoothstep(-0.01, 0.06, c.r - c.g) * smoothstep(0.02, 0.12, c.r - c.b) * smoothstep(0.25, 0.45, c.r + c.g); }
 float gTerrainH = 0.0;
 float slope0() { return 1.0 - clamp(vWNormal.y, 0.0, 1.0); }
 int regionAt(vec2 tc) {
@@ -183,6 +207,14 @@ int regionAt(vec2 tc) {
       .replace(
         '#include <normal_fragment_maps>',
         `#include <normal_fragment_maps>
+{
+  // Relief shading: on land the light follows the relief texture (sharper than the mesh at every
+  // zoom); the sea floor keeps the mesh's own normal.
+  vec3 rn = normalize(mat3(viewMatrix) * gReliefN);
+  normal = normalize(mix(normal, rn, gLand));
+  // On the parchment atlas the relief is drawn in ink, not lit: the light falls evenly.
+  if (uPaper > 0.0) normal = normalize(mix(normal, normalize(mat3(viewMatrix) * uSunDir), uPaper));
+}
 {
   // Bump the lighting normal with the fine relief (Mikkelsen's surface-gradient method).
   vec3 sx = dFdx(-vViewPosition);
@@ -201,6 +233,13 @@ int regionAt(vec2 tc) {
 {
   vec2 tc = vec2(mod(vWPos.x, uCols), clamp(vWPos.z, 0.0, uRows - 0.001));
   vec2 uv = tc / vec2(uCols, uRows);
+  vec4 rel = texture(uRelief, vec2(vWPos.x / uCols, uv.y));
+  vec2 rs = (rel.rg * 255.0 - 128.0) / 31.75;
+  gReliefN = normalize(vec3(-rs.x, 1.0, -rs.y));
+  gSlope = clamp(length(rs) / 2.6 / 1.6, 0.0, 1.0);
+  gAO = rel.b;
+  gProm = (rel.a * 255.0 - 128.0) / 127.0;
+  gLand = smoothstep(0.004, 0.02, vWPos.y);
   // Fine ground detail: soft patches and grain.
   // Detail fades out where it would be smaller than a pixel (no shimmer or stripes far away).
   float px = length(fwidth(vWPos.xz));
@@ -216,6 +255,16 @@ int regionAt(vec2 tc) {
   float meadow = fbm(vWPos.xz * 4.0);
   diffuseColor.rgb = mix(diffuseColor.rgb, diffuseColor.rgb * vec3(1.12, 1.08, 0.82), green * smoothstep(0.55, 0.8, meadow) * 0.6);
   diffuseColor.rgb = mix(diffuseColor.rgb, diffuseColor.rgb * vec3(0.82, 0.92, 0.86), green * (1.0 - smoothstep(0.2, 0.45, meadow)) * 0.5);
+  // Close in: the ground's own texture. Tufts of grass in several greens, bare soil and worn
+  // patches, small stones; only where it is larger than a pixel (no shimmer far away).
+  float tuft = vnoise(vWPos.xz * 38.0) * 0.6 + vnoise(vWPos.xz * 83.0 + 5.0) * 0.4;
+  float soil = smoothstep(0.62, 0.78, fbm(vWPos.xz * 9.0 + 3.0)) * (1.0 - dry * 0.5);
+  vec3 grassVar = mix(vec3(0.74, 0.86, 0.68), vec3(1.16, 1.1, 0.84), tuft);
+  // Larger patches: lush hollows and sun-dried slopes, a tile or so across.
+  float patchy = fbm(vWPos.xz * 0.9 + 5.0);
+  diffuseColor.rgb *= mix(vec3(1.0), mix(vec3(0.8, 0.93, 0.76), vec3(1.14, 1.05, 0.8), smoothstep(0.3, 0.7, patchy)), green * mid * 0.6);
+  diffuseColor.rgb = mix(diffuseColor.rgb, diffuseColor.rgb * grassVar, green * fine * 0.9);
+  diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.36, 0.29, 0.2) * (0.8 + 0.4 * tuft), soil * fine * 0.45 * (green + dry * 0.4));
   // Lowland farmland: a faint patchwork of fields on flat green and dry-grass plains.
   vec2 cell = floor(vWPos.xz * vec2(5.0, 7.0) + vec2(vnoise(vWPos.xz * 0.7) * 3.0, 0.0));
   float pick = h21(cell);
@@ -237,7 +286,7 @@ int regionAt(vec2 tc) {
   diffuseColor.rgb *= 1.0 - dry * (1.0 - erg) * 0.08 * (0.6 + 0.8 * vnoise(vWPos.xz * 14.0)) * mid;
   // Beaches and pale shallows along the coast; dark wet sand at the waterline.
   // (Land never sits below LAND_MIN, 0.025, so only the slope down to the sea is beach.)
-  float shore = (1.0 - smoothstep(0.006, 0.017, vWPos.y + (n - 0.5) * 0.008));
+  float shore = (1.0 - smoothstep(0.004, 0.012, vWPos.y + (n - 0.5) * 0.006));
   float latDeg = abs(tc.y - uEquatorRow) / 4.0;
   vec3 sand = mix(vec3(0.78, 0.68, 0.48), vec3(0.5, 0.49, 0.46), smoothstep(52.0, 60.0, latDeg)) * (0.92 + 0.16 * n);
   diffuseColor.rgb = mix(diffuseColor.rgb, sand, shore * 0.7 * (1.0 - smoothstep(0.6, 0.9, slope0())));
@@ -245,16 +294,32 @@ int regionAt(vec2 tc) {
   // Highlands turn browner and sparser, then to bare stony ground.
   float alt = smoothstep(0.45, 1.1, vWPos.y);
   diffuseColor.rgb = mix(diffuseColor.rgb, diffuseColor.rgb * vec3(1.05, 0.95, 0.85), alt * 0.5);
-  // Relief for the light: bumps and dune ridges.
+  // Mountains: ridged, gullied rock that catches the light (crags, scree, ridgelines).
+  float mtn = smoothstep(0.18, 0.6, vWPos.y) * (0.4 + 0.6 * smoothstep(0.1, 0.45, gSlope));
+  // Gullies run downhill: the noise is stretched along the slope's direction, so it reads as
+  // ridges and ravines carved by water rather than as random bumps.
+  vec2 down = length(rs) > 0.02 ? normalize(rs) : vec2(0.0, 1.0);
+  vec2 across = vec2(-down.y, down.x);
+  vec2 gp = vec2(dot(vWPos.xz, across) * 4.2, dot(vWPos.xz, down) * 1.1);
+  gp += vec2(vnoise(vWPos.xz * 1.3) * 2.0, 0.0);
+  float ridge = 1.0 - abs(2.0 * vnoise(gp) - 1.0);
+  float ridge2 = 1.0 - abs(2.0 * vnoise(gp * 2.3 + 11.0) - 1.0);
+  float crag = ridge * ridge * 0.7 + ridge2 * ridge2 * 0.3 * mid;
+  // Relief for the light: bumps, crags and dune ridges.
   gTerrainH = (fbm(vWPos.xz * 6.0) * (0.6 + 0.8 * slope0()) * 0.014 + fbm(vWPos.xz * 22.0) * 0.004 * fine) * mid
+    + crag * mtn * 0.05 * (0.35 + 0.65 * mid)
+    + tuft * 0.0025 * fine
     + dune * dunes * 0.01;
   // Richer ground colour (the light and haze wash it out otherwise).
   float lum = dot(diffuseColor.rgb, vec3(0.3, 0.59, 0.11));
-  diffuseColor.rgb = max(vec3(0.0), mix(vec3(lum), diffuseColor.rgb, 1.3));
+  diffuseColor.rgb = max(vec3(0.0), mix(vec3(lum), diffuseColor.rgb, 1.12));
   // Rock on steep slopes, snow on high peaks.
-  float slope = 1.0 - clamp(vWNormal.y, 0.0, 1.0);
-  vec3 rock = vec3(0.42, 0.39, 0.35) * (0.85 + 0.3 * n);
-  diffuseColor.rgb = mix(diffuseColor.rgb, rock, smoothstep(0.32, 0.6, slope) * step(0.04, vWPos.y));
+  float slope = max(1.0 - clamp(vWNormal.y, 0.0, 1.0), gSlope);
+  vec3 rock = mix(vec3(0.42, 0.39, 0.35), vec3(0.5, 0.46, 0.4), crag) * (0.85 + 0.3 * n);
+  float bare = max(smoothstep(0.32, 0.6, slope), mtn * smoothstep(0.35, 0.75, crag + 0.25 * smoothstep(0.6, 1.2, vWPos.y)));
+  diffuseColor.rgb = mix(diffuseColor.rgb, rock, bare * step(0.04, vWPos.y));
+  // Valleys and the feet of slopes lie in their own shade; ridges catch more light.
+  diffuseColor.rgb *= mix(1.0, gAO, 0.85 * gLand) * (1.0 + 0.12 * gProm * gLand);
   // Permanent snow only on the highest ground (above about 5,500 m; the Tibetan and Andean high
   // plains stay bare in summer), thickest on ridges.
   float peak = smoothstep(1.35, 1.7, vWPos.y + n * 0.18) * (0.55 + 0.45 * smoothstep(0.1, 0.35, slope));
@@ -268,7 +333,8 @@ int regionAt(vec2 tc) {
   if (uPolitical > 0.0 && vWPos.y > 0.0) {
     int r = regionAt(tc);
     vec4 pc = texelFetch(uPalette, ivec2(r, 0), 0);
-    diffuseColor.rgb = mix(diffuseColor.rgb, pc.rgb, pc.a * 0.55 * uPolitical);
+    // (On the parchment the realms are a watercolour wash.)
+    diffuseColor.rgb = mix(diffuseColor.rgb, pc.rgb, pc.a * mix(0.55, 0.45, uPaper) * uPolitical);
     float e = 0.07;
     int rx = regionAt(tc + vec2(e, 0.0)), rx2 = regionAt(tc - vec2(e, 0.0));
     int rz = regionAt(tc + vec2(0.0, e)), rz2 = regionAt(tc - vec2(0.0, e));
@@ -276,8 +342,8 @@ int regionAt(vec2 tc) {
     vec4 cz = texelFetch(uPalette, ivec2(rz, 0), 0), cz2 = texelFetch(uPalette, ivec2(rz2, 0), 0);
     bool realm = any(notEqual(pc.rgb, cx.rgb)) || any(notEqual(pc.rgb, cx2.rgb)) || any(notEqual(pc.rgb, cz.rgb)) || any(notEqual(pc.rgb, cz2.rgb));
     bool province = r != rx || r != rx2 || r != rz || r != rz2;
-    if (realm) diffuseColor.rgb = mix(diffuseColor.rgb, pc.rgb * 0.45, 0.85 * uPolitical);
-    else if (province) diffuseColor.rgb *= 1.0 - 0.18 * uPolitical;
+    // (Realm frontiers are drawn as smooth ribbons, borders.ts; only provinces are lined here.)
+    if (province && !realm) diffuseColor.rgb *= 1.0 - 0.18 * uPolitical;
   }
   // Realm borders outside the political view: each side of a frontier is edged in its owner's
   // colour, a few pixels wide at every zoom.
@@ -299,11 +365,41 @@ int regionAt(vec2 tc) {
       }
     }
   }
-  // Fog of war: what the realm cannot see lies under a grey veil.
+  // The parchment atlas, far out: the land as a hand-drawn map. Paper with a faint wash of the
+  // land's own colour, relief shaded in sepia ink, hatched mountains, and inked coasts.
+  if (uPaper > 0.0) {
+    float grain = vnoise(vWPos.xz * 1.7) * 0.6 + vnoise(vWPos.xz * 7.0) * 0.4;
+    float blot = vnoise(vWPos.xz * 0.06 + 3.0);
+    vec3 parchment = vec3(0.80, 0.70, 0.50) * (0.9 + 0.12 * grain) * (0.92 + 0.12 * blot);
+    vec3 wash = mix(parchment, diffuseColor.rgb, 0.3);
+    // Hill shading in ink: slopes away from the light darken.
+    float lit = dot(gReliefN, normalize(vec3(-0.6, 0.7, -0.4)));
+    float shadeInk = smoothstep(0.95, 0.55, lit) * gLand;
+    wash *= 1.0 - 0.42 * shadeInk;
+    // Mountains hatched with short strokes across the slope.
+    vec2 hp = vWPos.xz * 5.5;
+    float hatch = smoothstep(0.55, 0.95, sin(hp.x * 1.6 + hp.y * 2.4 + vnoise(hp * 0.3) * 4.0) * 0.5 + 0.5);
+    wash = mix(wash, vec3(0.36, 0.26, 0.16), hatch * smoothstep(0.35, 0.8, vWPos.y) * 0.35 * gLand);
+    // Coast: an inked line where land meets sea.
+    float coastInk = 1.0 - smoothstep(0.005, 0.03, vWPos.y);
+    wash = mix(wash, vec3(0.25, 0.18, 0.11), coastInk * 0.8);
+    diffuseColor.rgb = mix(diffuseColor.rgb, wash, uPaper);
+  }
+  // Cloud shadows drift over the land (the cloud above this point, along the sun's ray).
+  if (uCloudShade * (1.0 - uPaper) > 0.0) {
+    vec2 cp = vWPos.xz + uSunDir.xz / max(0.2, uSunDir.y) * (${CLOUD_HEIGHT.toFixed(2)} - vWPos.y);
+    diffuseColor.rgb *= 1.0 - 0.32 * cloudCover(cp) * uCloudShade * (1.0 - uPaper);
+  }
+  // Fog of war: what the realm cannot see is muted, cooler and a little darker, like land seen
+  // through haze; the relief and the land's own colours still show.
   if (uFogOn > 0.0) {
     float vis = texture(uFog, uv).r;
     float g = dot(diffuseColor.rgb, vec3(0.3, 0.55, 0.15));
-    diffuseColor.rgb = mix(vec3(g) * 0.55 + vec3(0.05, 0.06, 0.08), diffuseColor.rgb, 0.25 + 0.75 * vis);
+    float mist = 0.9 + 0.2 * vnoise(vWPos.xz * 0.35 + 7.0);
+    vec3 veiled = mix(diffuseColor.rgb, vec3(g), 0.6) * vec3(0.74, 0.77, 0.84) * mist + vec3(0.025, 0.03, 0.045);
+    // On the parchment: unseen lands are simply older, darker paper.
+    veiled = mix(veiled, mix(diffuseColor.rgb, vec3(g), 0.5) * vec3(0.8, 0.74, 0.64), uPaper);
+    diffuseColor.rgb = mix(veiled, diffuseColor.rgb, smoothstep(0.0, 1.0, vis));
   }
 }`,
       );
@@ -386,7 +482,20 @@ function colorField(map: MapInput, f: HeightField): Float32Array {
   return out;
 }
 
-/** Builds one chunk's geometry at a level of detail (step = samples per vertex). */
+/** Catmull-Rom weights for a fraction t (they pass through the samples, so the grid is kept). */
+function crWeights(t: number, out: Float32Array): void {
+  const t2 = t * t;
+  const t3 = t2 * t;
+  out[0] = -0.5 * t3 + t2 - 0.5 * t;
+  out[1] = 1.5 * t3 - 2.5 * t2 + 1;
+  out[2] = -1.5 * t3 + 2 * t2 + 0.5 * t;
+  out[3] = 0.5 * t3 - 0.5 * t2;
+}
+
+/**
+ * Builds one chunk's geometry at a level of detail (step = samples per vertex; below 1 the
+ * heights between samples follow smooth curves, so coasts and ridges are rounded, not angular).
+ */
 export function buildChunkGeometry(
   map: MapInput,
   f: HeightField,
@@ -400,35 +509,63 @@ export function buildChunkGeometry(
   const sy0 = cy * CHUNK * per;
   const span = Math.min(CHUNK, map.rows - cy * CHUNK) * per;
   const spanX = CHUNK * per;
-  const nx = Math.floor(spanX / step) + 1;
-  const nz = Math.floor(span / step) + 1;
+  const nx = Math.round(spanX / step) + 1;
+  const nz = Math.round(span / step) + 1;
   const pos = new Float32Array(nx * nz * 3);
   const col = new Float32Array(nx * nz * 3);
+  const hAt = (sx: number, sy: number) =>
+    f.y[Math.min(f.h - 1, Math.max(0, sy)) * f.w + (((sx % f.w) + f.w) % f.w)]!;
+  const wx = new Float32Array(4);
+  const wy = new Float32Array(4);
+  /** Height at a fractional sample position (bicubic; exact on the samples). */
+  const smooth = (fx: number, fy: number): number => {
+    const ix = Math.floor(fx);
+    const iy = Math.floor(fy);
+    const tx = fx - ix;
+    const ty = fy - iy;
+    if (tx === 0 && ty === 0) return hAt(ix, iy);
+    crWeights(tx, wx);
+    crWeights(ty, wy);
+    let v = 0;
+    for (let j = 0; j < 4; j++) {
+      let row = 0;
+      for (let i = 0; i < 4; i++) row += wx[i]! * hAt(ix - 1 + i, iy - 1 + j);
+      v += wy[j]! * row;
+    }
+    return v;
+  };
   for (let j = 0; j < nz; j++) {
-    const sy = Math.min(f.h - 1, sy0 + j * step);
+    const fy = Math.min(f.h - 1, sy0 + j * step);
     for (let i = 0; i < nx; i++) {
-      const sxRaw = sx0 + i * step;
-      const sx = sxRaw % f.w;
+      const fxRaw = sx0 + i * step;
       const k = j * nx + i;
-      pos[k * 3] = (sxRaw + 0.5) / per;
-      pos[k * 3 + 1] = f.y[sy * f.w + sx]!;
-      pos[k * 3 + 2] = (sy + 0.5) / per;
-      const ci = (sy * f.w + sx) * 3;
-      col[k * 3] = colors[ci]!;
-      col[k * 3 + 1] = colors[ci + 1]!;
-      col[k * 3 + 2] = colors[ci + 2]!;
+      pos[k * 3] = (fxRaw + 0.5) / per;
+      pos[k * 3 + 1] = smooth(fxRaw, fy);
+      pos[k * 3 + 2] = (fy + 0.5) / per;
+      // Colour: bilinear between samples.
+      const ix = Math.floor(fxRaw);
+      const iy = Math.floor(fy);
+      const tx = fxRaw - ix;
+      const ty = fy - iy;
+      const c00 = (Math.min(f.h - 1, iy) * f.w + (((ix % f.w) + f.w) % f.w)) * 3;
+      const c10 = (Math.min(f.h - 1, iy) * f.w + ((((ix + 1) % f.w) + f.w) % f.w)) * 3;
+      const c01 = (Math.min(f.h - 1, iy + 1) * f.w + (((ix % f.w) + f.w) % f.w)) * 3;
+      const c11 = (Math.min(f.h - 1, iy + 1) * f.w + ((((ix + 1) % f.w) + f.w) % f.w)) * 3;
+      for (let ch = 0; ch < 3; ch++)
+        col[k * 3 + ch] =
+          (colors[c00 + ch]! * (1 - tx) + colors[c10 + ch]! * tx) * (1 - ty) +
+          (colors[c01 + ch]! * (1 - tx) + colors[c11 + ch]! * tx) * ty;
     }
   }
   // Normals from the height field itself, so neighbouring chunks (and levels) match exactly.
   const nrm = new Float32Array(nx * nz * 3);
-  const hAt = (sx: number, sy: number) =>
-    f.y[Math.min(f.h - 1, Math.max(0, sy)) * f.w + (((sx % f.w) + f.w) % f.w)]!;
+  const d = Math.min(1, step);
   for (let j = 0; j < nz; j++) {
-    const sy = Math.min(f.h - 1, sy0 + j * step);
+    const fy = Math.min(f.h - 1, sy0 + j * step);
     for (let i = 0; i < nx; i++) {
-      const sx = sx0 + i * step;
-      const dx = (hAt(sx + 1, sy) - hAt(sx - 1, sy)) * (per / 2);
-      const dz = (hAt(sx, sy + 1) - hAt(sx, sy - 1)) * (per / 2);
+      const fx = sx0 + i * step;
+      const dx = ((smooth(fx + d, fy) - smooth(fx - d, fy)) / (2 * d)) * per;
+      const dz = ((smooth(fx, fy + d) - smooth(fx, fy - d)) / (2 * d)) * per;
       const len = Math.hypot(dx, 1, dz);
       const k = (j * nx + i) * 3;
       nrm[k] = -dx / len;

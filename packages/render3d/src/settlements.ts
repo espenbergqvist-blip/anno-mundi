@@ -2308,7 +2308,16 @@ export function settlementModel(m: Marker, f: HeightField, x: number, z: number)
   const parts: Parts = [];
   // The town's ground: a patch of trodden earth or paving.
   // A patch of trodden ground or paving under bigger towns (villages sit on the open land).
-  if (tier >= 3) parts.push(part(cyl(R * 0.8, R * 0.82, 0.004, 20), pal.ground, [0, -0.002, 0]));
+  if (tier >= 3) {
+    // Warm, worn paving or earth rather than a flat grey (graphics pass).
+    const g = pal.ground;
+    const warm: RGB = [
+      Math.round(g[0] * 0.55 + 150 * 0.45),
+      Math.round(g[1] * 0.55 + 126 * 0.45),
+      Math.round(g[2] * 0.55 + 96 * 0.45),
+    ];
+    parts.push(part(cyl(R * 0.8, R * 0.82, 0.004, 28), warm, [0, -0.002, 0]));
+  }
   // Centre: the Great City landmark, or the main religious building.
   const culture = CULTURE[look.culture] ? look.culture : (GROUP_DEFAULT[look.group] ?? '');
   const lm = look.greatCity ? landmark(m.id, pal) : null;
@@ -2401,6 +2410,7 @@ export function settlementModel(m: Marker, f: HeightField, x: number, z: number)
     part(box(0.002, 0.035, 0.06), bannerRGB, [R * 0.15, cy0 + poleH - 0.04, -R * 0.15 + 0.03]),
   );
   const geometry = mergeParts(parts);
+  groundShade(geometry);
   const mesh = new THREE.Mesh(geometry, TOWN_MAT);
   mesh.castShadow = true;
   mesh.receiveShadow = true;
@@ -2408,6 +2418,25 @@ export function settlementModel(m: Marker, f: HeightField, x: number, z: number)
   const group = new THREE.Group();
   group.add(mesh);
   return group;
+}
+
+/**
+ * Soft shade where walls meet the ground (graphics pass): the lower part of every wall, tower and
+ * house side is darker, as light is blocked near the ground, which settles the buildings into the
+ * land. Upward-facing surfaces (roofs, the town's ground) keep their colour.
+ */
+function groundShade(g: THREE.BufferGeometry): void {
+  const pos = g.getAttribute('position');
+  const nrm = g.getAttribute('normal');
+  const col = g.getAttribute('color');
+  if (!pos || !nrm || !col) return;
+  for (let i = 0; i < pos.count; i++) {
+    if (nrm.getY(i) > 0.85) continue;
+    const t = Math.min(1, Math.max(0, pos.getY(i) / 0.05));
+    const k = 0.58 + 0.42 * t * t * (3 - 2 * t);
+    col.setXYZ(i, col.getX(i) * k, col.getY(i) * k, col.getZ(i) * k);
+  }
+  col.needsUpdate = true;
 }
 
 /** A pulsing ring for sieges (red) and captures (the new owner's colour). */
