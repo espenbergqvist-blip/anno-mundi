@@ -87,6 +87,18 @@
   - more plants and stones: birch, cypress and acacia trees join the forests; bushes, stones and reeds show up close;
   - speed: ground noise comes from a small texture; town labels restyle only when they change; undergrowth is built only near the camera.
 
+- **Phase 10d — a professional look** (owner request, 1 December 2026; report: `docs/PHASE10_REPORT.md`, "Phase 10d"):
+  - relief shading from the elevation data, gullies and bare rock on mountains, smooth coasts and islands;
+  - a camera finish (depth of field close in, colour grading, vignette);
+  - a new sea (depth colours, clear shallows, reflections, glitter, surf);
+  - drifting clouds with their shadows;
+  - the parchment atlas at the farthest zoom;
+  - smooth two-coloured border ribbons;
+  - a calmer palette, meadows, grass close in, forest canopy;
+  - a lighter fog of war, a wandering snowline;
+  - waving banners, town smoke, weathered buildings, a sky;
+  - Settings → Graphics (Automatic / High / Medium / Low);
+  - speed: 54–60 fps on the M4's Retina screen with Automatic graphics, 60 fps at 1080p.
 - **Speed pass** (owner request, 1 December 2026; report: `docs/SPEED_PASS_REPORT.md`; rules for new code: `docs/ARCHITECTURE.md` §28). The game plays out exactly as before (identical state hashes on five long games); only the time changed:
   - computer turns in the whole world 5–6× faster (120 turns: 153.8 s → 26.7 s; slowest turn 2.47 s → 0.42 s), up to 10× in the regional slice;
   - one order in the browser 103 ms → 17 ms; end of turn until the next turn shows 0.65 s → 0.14 s; page load 2.62 s → 1.69 s;
@@ -95,7 +107,7 @@
   - new: `npm run bench`, tests for the fast paths (389 unit tests), checks on every remembered lookup switched on for the whole test suite.
 
 ## Next
-1. Owner playtest of Phase 10, 10b and 10c (`docs/PLAYTEST_PHASE_10.md`, sections A–F), then tag `phase-10`.
+1. Owner playtest of Phase 10, 10b, 10c and 10d (`docs/PLAYTEST_PHASE_10.md`, sections A–G), then tag `phase-10`.
 
 ## Known issues
 - The three richest AI realms still pass 1 million coin by turn 200 (mid-sized realms are near balance); more spending sinks arrive with Phase 4 characters and Phase 5 payments.

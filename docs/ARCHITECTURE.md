@@ -617,3 +617,26 @@ The pass changed how results are worked out, never what they are: the same scena
   - What a realm sees (`workerVis.ts`) is worked out once per state.
   - The autosave follows a quarter of a second after a turn, so the screen's own requests reach the worker first. Saves are gzipped at level 4.
 - **Measuring:** `npm run bench -- --turns 120` (headless turn times and the hash). For a profile with the source's own line numbers, run it with plain Node: `node --cpu-prof tools/bench.ts`.
+
+## 29. Phase 10d implementation notes (1 December 2026): the 3D map's look
+- **Render path (`post.ts`):** the scene is drawn into a multisampled half-float target at the render scale, with tone mapping off. One full-screen pass then applies depth of field (12 taps, strength by camera distance), grading, vignette, tone mapping and sRGB onto the canvas. At **Low** the scene draws straight to the canvas.
+- **Render scale (`mapView3d.ts`):** this is the target's size per CSS pixel.
+  - **Automatic:** starts at min(1.5, devicePixelRatio). Every 45 frames it steps down by 0.125 when frames average over 18.5 ms, and climbs back below the last level that was too slow after six quick windows. The range is 0.7 to min(2, devicePixelRatio).
+  - **High / Medium / Low** fix it.
+  - The canvas stays at the device's pixel ratio, and the HTML labels are unaffected.
+- **Relief (`relief.ts`):** one RGBA texture at the relief's resolution: slope east–west and north–south (exaggerated 2.6× for the light), occlusion, and prominence. The terrain shader takes its lighting normal from it on land, then adds bumps (crags, gullies along the slope, dunes, canopy, grass).
+- **Terrain mesh (`terrain.ts`):** near chunks use step 0.5 with Catmull-Rom heights (smooth coasts). Normals come from the chunk's own height grid, so a chunk costs one smooth height per vertex. Far chunks keep step 4.
+- **Terrain shader:**
+  - Each detail family is computed only where it shows: green-land detail where the ground is green, close-in grass where `fine` > 0, dunes on dry ground, gullies on mountains, canopy in woods.
+  - The **parchment atlas** (`paperMix`, by camera distance 215–320) replaces the albedo and flattens the light. It sits before the political tint, so realms wash over the paper.
+  - The **fog of war** mutes and cools the colour, or darkens the paper on the atlas.
+  - The **snowline** blends the snow state of the four nearest tiles and breaks it up with noise.
+- **Water (`water.ts`):** the depth texture is softened. Wave slopes come from a precomputed slope texture (one fetch per octave). It also draws Schlick fresnel toward a sky gradient, sun glitter, caustics in the shallows, and surf as moving bands by depth.
+- **Clouds (`clouds.ts`):** `CLOUD_GLSL` is shared by the cloud plane at height 4.5 and by the cloud-shadow lookups in the terrain and water. Clouds are hidden in the political view, at Low, and close in.
+- **Borders (`borders.ts`):** land tile edges between different realm colours are chained into lines that break at junctions and at changes of the realm pair. Each line is smoothed by three rounds of Chaikin corner cutting and drawn as a four-vertex-wide ribbon, one realm's colour each side. The shader sets the width and lift from the camera distance. There are two copies, one either side of the date line. The shader's stepped realm lines are off in 3D.
+- **Life:**
+  - `geometry.ts` parts carry a `wave` attribute, and `cloth()` builds flags whose free end sways in `swayMaterial`. Town materials add smooth weathering and roof-tile rows close in, and wall bases are darkened per vertex (`groundShade`).
+  - Smoke (`smoke.ts`) is one Points object: puff paths come from seed and time in the vertex shader, and puffs show only close in.
+  - The sky (`sky.ts`) is a back-faced dome at the far plane.
+- **Measuring:** `__anno.view.debugGfx({...})` switches parts off, fixes the render scale, or turns the fog off (tests and measuring only).
+

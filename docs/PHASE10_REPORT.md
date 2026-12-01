@@ -218,3 +218,52 @@ You said it was hard to tell which town belongs to whom when zoomed in, asked fo
 - Borders follow the tile grid, so they run in steps rather than curves.
 - Rivers keep their banks green only where the map has river lines.
 
+## Phase 10d — a professional look (1 December 2026)
+You asked for the 3D map to look like a professional game that could rival any grand strategy title, now that the game runs faster. Everything here is visual only: the rules, saves and the 2D map are unchanged.
+
+### Built
+- **Relief that reads at every zoom:** a relief-shading texture made from the real elevation data. It shades every slope (exaggerated for the light, as hand-drawn hill shading is), darkens valleys and gorges, and lifts ridges. Mountains carry gullies that run downhill and bare rock on steep ground.
+- **Smooth coasts and islands:** the near terrain is built at twice the resolution, with smooth curves between the elevation samples, so coasts and small islands are rounded rather than square.
+- **A camera finish:** the scene is drawn into a high-precision image and finished in one pass:
+  - depth of field when zoomed in (the "model landscape" look of campaign maps);
+  - warm light and cool shade;
+  - a touch more contrast and colour;
+  - a soft vignette.
+- **Sea:**
+  - deep ink-blue far out, clear green-blue over the shelf;
+  - shallows you can see into, with light ripples close in;
+  - sky reflections at shallow angles and the sun's glitter;
+  - surf rolling in toward the beaches.
+- **Weather:** drifting cloud banks from the middle zoom outward; their shadows slide across land and sea. They clear away close in and in the political view.
+- **Parchment atlas:** zoomed all the way out, the map turns into a hand-drawn atlas:
+  - sepia hill shading, hatched mountains, inked coasts and engraved ripples on the sea;
+  - realms as watercolour washes in the political view;
+  - unseen lands are older, darker paper.
+- **Borders:** realm frontiers are smooth ribbons draped over the land, each side in its own realm's colour, the same width on screen at every zoom (they replace the stepped lines).
+- **Land:** a calmer, more natural palette; meadows and patches; close in, tufts of grass and bare soil; woodland as a carpet of tree crowns seen from above; narrower beaches.
+- **Fog of war:** unseen land is muted and cooler, like land seen through haze, instead of a heavy grey veil.
+- **Winter:** the snowline wanders across the land instead of following tile edges, and snow lies thinner under the woods.
+- **Life:** banners and standards wave in the wind, smoke rises from the towns, walls are weathered, roofs show rows of tiles, and buildings settle into the ground with soft shading at their foot.
+- **Sky:** a sky dome with a horizon haze and a glow around the sun, for tilted views.
+- **Graphics setting:** Settings → Graphics: Automatic (the default), High, Medium or Low.
+  - **Automatic** keeps the full look and adjusts the 3D image's internal resolution to hold the frame rate.
+  - **Low** drops the camera finish, clouds and smoke for slower computers.
+
+### Speed (Apple M4, panning)
+- **Retina, 2940 × 1912 pixels:** at first the new look ran at 21–25 fps. Three changes brought it back:
+  - a lean two-step finish in place of the general post-processing chain;
+  - an automatic render scale;
+  - a ground shader that works out each kind of detail only where it shows.
+- **Result on Retina, Automatic:** 60 fps close in and at province zoom; 54–57 fps at continent zoom; worst frame 33 ms.
+- **1920 × 1080:** 60 fps at every zoom.
+- **Labels and interface:** drawn by the browser, they stay sharp at any render scale.
+
+### Tests
+- **All tests pass:** 389 unit tests and the 25 browser tests (24 on the 2D map, 1 on the 3D map).
+- **New in the 3D test:** it also switches the Graphics setting to Low and back.
+
+### Known issues
+- **Town models:** they keep their simple, stylised shapes. The new materials and shading make them read better, but they are not detailed models.
+- **Small islands:** islands one tile across are rounded only close in; from the middle zoom out they can still look square.
+- **Machines tested:** the frame rates were measured on the M4 only. Automatic graphics should keep slower machines smooth by lowering the internal resolution, but this is not measured.
+
