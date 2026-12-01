@@ -48,7 +48,12 @@ export class RoadNetwork {
   /** Water tiles for sea routes (10 = sea or lake, 0 = land). */
   private readonly seaCost: Uint8Array;
   private readonly seaRoutes = new Map<string, [number, number][] | null>();
-  private seaQueue: { a: string; b: string; from: { col: number; row: number }; to: { col: number; row: number } }[] = [];
+  private seaQueue: {
+    a: string;
+    b: string;
+    from: { col: number; row: number };
+    to: { col: number; row: number };
+  }[] = [];
   private readonly routes = new Map<string, Route | null>();
   private readonly levels = new Map<string, number>();
   private queue: RoadView[] = [];

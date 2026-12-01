@@ -112,14 +112,7 @@ export interface ArmyMarker {
   mountedPct?: number;
   /** Each unit's kind of figure, in the army's order (3D map: soldiers by kind of troop). */
   kinds?: readonly (
-    | 'spear'
-    | 'infantry'
-    | 'archer'
-    | 'cavalry'
-    | 'horseArcher'
-    | 'camel'
-    | 'elephant'
-    | 'siege'
+    'spear' | 'infantry' | 'archer' | 'cavalry' | 'horseArcher' | 'camel' | 'elephant' | 'siege'
   )[];
 }
 
