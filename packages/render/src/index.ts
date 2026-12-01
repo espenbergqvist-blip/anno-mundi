@@ -9,6 +9,7 @@ export type {
   PathPreview,
   SettlementLook,
   TradeRouteView,
+  RoadView,
 } from './types.ts';
 export { TERRAIN_COLORS, OPEN_OCEAN, RIVER, rgb } from './palette.ts';
 export { drawMinimapBase } from './minimap.ts';

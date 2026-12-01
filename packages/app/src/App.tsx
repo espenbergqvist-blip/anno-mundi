@@ -629,29 +629,46 @@ export function App({ map, worker }: { map: MapInput; worker: Comlink.Remote<Wor
     };
   }, [ownersKey, besiegedKey, flashes, mapReady, looksKey]);
 
-  // Phase 10b: the player's trade routes, drawn on the 3D map while switched on.
+  // 3D map: roads, the travellers on every trade route the player can see, and (with the trade
+  // view on, R) the routes themselves.
   useEffect(() => {
-    if (!mapReady) return;
+    if (!mapReady || !game || !is3d) return;
     const view = viewRef.current;
-    if (!showTrade || !game) {
-      view?.setTradeRoutes?.(null);
-      return;
-    }
     let live = true;
-    void worker.tradeRoutes().then((routes) => {
+    void Promise.all([worker.roads(), worker.tradeRoutes()]).then(([roadList, routes]) => {
       if (!live) return;
-      view?.setTradeRoutes?.(
-        routes.flatMap((r) => {
+      view?.setRoads?.(
+        roadList.flatMap((r) => {
           const a = mapMeta.settlements[r.a];
           const b = mapMeta.settlements[r.b];
-          return a && b ? [{ from: a, to: b, kind: r.kind, value: r.value }] : [];
+          return a && b ? [{ a: r.a, b: r.b, from: a, to: b, level: r.level }] : [];
         }),
       );
+      const shown = routes.flatMap((r) => {
+        const a = mapMeta.settlements[r.a];
+        const b = mapMeta.settlements[r.b];
+        return a && b
+          ? [
+              {
+                from: a,
+                to: b,
+                fromId: r.a,
+                toId: r.b,
+                kind: r.kind,
+                value: r.value,
+                crossRealm: r.crossRealm,
+                mine: r.mine,
+              },
+            ]
+          : [];
+      });
+      view?.setTradeTraffic?.(shown);
+      view?.setTradeRoutes?.(showTrade ? shown : null);
     });
     return () => {
       live = false;
     };
-  }, [showTrade, looksKey, mapReady, game?.turn, worker]);
+  }, [showTrade, looksKey, mapReady, game?.turn, worker, is3d]);
 
   // Political tint by region owner; on the 3D map, realm borders in the owners' colours always.
   useEffect(() => {

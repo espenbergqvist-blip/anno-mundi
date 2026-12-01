@@ -1,0 +1,410 @@
+/**
+ * Roads on the 3D map (owner request, December 2026). Every pair of neighbouring settlements is
+ * joined by a road that finds its way over the land: around water, along valleys rather than
+ * over mountains, through forest and marsh only when it must. Each route is rounded and drawn as
+ * a ribbon on the ground, by the level the player knows:
+ * - 0, a track: narrow, faint earth;
+ * - 1, a road: wider, packed earth;
+ * - 2 and up, a paved road: wide, pale stone.
+ * Routes are worked out a few at a time, spread over frames, and kept: the same pair always takes
+ * the same way. Trade routes over land follow these roads (`pathBetween`).
+ */
+import * as THREE from 'three';
+import type { MapInput, RoadView } from '@anno/render';
+import { groundAt, type HeightField } from './heights.ts';
+
+/** Ribbon half-width in world units per unit of camera distance, and the lift above ground. */
+export const roadWidth = { value: 0.002 };
+export const roadLift = { value: 0.02 };
+/** 0–1: roads shown (they fade on the parchment atlas and when zoomed far out). */
+export const roadShow = { value: 1 };
+
+/** Cost of entering a tile by terrain (tenths); 0 = impassable (water, high peaks). */
+const COST: Record<string, number> = {
+  plains: 10,
+  grassland: 10,
+  steppe: 11,
+  desert: 16,
+  tundra: 16,
+  forest: 22,
+  jungle: 30,
+  marsh: 30,
+  hills: 26,
+  mountains: 70,
+  ice: 60,
+};
+
+interface Route {
+  /** Points along the road, world x/z (x unwrapped from the first settlement). */
+  pts: [number, number][];
+  a: string;
+  b: string;
+}
+
+export class RoadNetwork {
+  private readonly map: MapInput;
+  private readonly f: HeightField;
+  private readonly cost: Uint8Array;
+  /** Water tiles for sea routes (10 = sea or lake, 0 = land). */
+  private readonly seaCost: Uint8Array;
+  private readonly seaRoutes = new Map<string, [number, number][] | null>();
+  private seaQueue: { a: string; b: string; from: { col: number; row: number }; to: { col: number; row: number } }[] = [];
+  private readonly routes = new Map<string, Route | null>();
+  private readonly levels = new Map<string, number>();
+  private queue: RoadView[] = [];
+  /** Settlement → neighbouring settlements joined by a known route. */
+  private readonly graph = new Map<string, Set<string>>();
+  readonly group = new THREE.Group();
+  private mesh: THREE.Mesh | null = null;
+  private twin: THREE.Mesh | null = null;
+  private dirtyMesh = false;
+  private readonly material: THREE.ShaderMaterial;
+  // Search scratch (reused).
+  private readonly g: Float64Array;
+  private readonly from: Int32Array;
+  private readonly stamp: Uint32Array;
+  private gen = 0;
+
+  constructor(map: MapInput, f: HeightField) {
+    this.map = map;
+    this.f = f;
+    const n = map.cols * map.rows;
+    this.cost = new Uint8Array(n);
+    const byId = map.terrainKeys.map((k) => COST[k] ?? 0);
+    for (let i = 0; i < n; i++) this.cost[i] = byId[map.terrain[i]!] ?? 0;
+    const WATER = new Set(['deep_ocean', 'shallow_sea', 'coastal_water', 'lake']);
+    const sea = map.terrainKeys.map((k) => (k === 'deep_ocean' ? 9 : WATER.has(k) ? 10 : 0));
+    this.seaCost = new Uint8Array(n);
+    for (let i = 0; i < n; i++) this.seaCost[i] = sea[map.terrain[i]!] ?? 0;
+    this.g = new Float64Array(n);
+    this.from = new Int32Array(n);
+    this.stamp = new Uint32Array(n);
+    this.material = new THREE.ShaderMaterial({
+      transparent: true,
+      depthWrite: false,
+      side: THREE.DoubleSide,
+      vertexColors: true,
+      uniforms: { uWidth: roadWidth, uLift: roadLift, uShow: roadShow },
+      vertexShader: `
+attribute vec3 side;
+uniform float uWidth, uLift;
+varying vec3 vColor;
+varying float vEdge;
+void main() {
+  // side.xy: the direction across the road; side.z: this level's width factor.
+  vec3 p = position + vec3(side.x * uWidth * side.z, uLift, side.y * uWidth * side.z);
+  vColor = color;
+  vEdge = abs(side.x) + abs(side.y) > 0.0 ? 1.0 : 0.0;
+  gl_Position = projectionMatrix * modelViewMatrix * vec4(p, 1.0);
+}`,
+      fragmentShader: `
+uniform float uShow;
+varying vec3 vColor;
+varying float vEdge;
+void main() {
+  // Soft verges: the road fades into the land at its edges.
+  float a = (1.0 - vEdge * vEdge * 0.85) * 0.9 * uShow;
+  if (a < 0.01) discard;
+  gl_FragColor = vec4(vColor, a);
+  #include <colorspace_fragment>
+}`,
+    });
+  }
+
+  private key(a: string, b: string): string {
+    return a < b ? `${a}|${b}` : `${b}|${a}`;
+  }
+
+  /** The roads to show: new pairs are routed over the next frames; levels update at once. */
+  setRoads(list: readonly RoadView[]): void {
+    for (const r of list) {
+      const k = this.key(r.a, r.b);
+      if (this.levels.get(k) !== r.level) {
+        this.levels.set(k, r.level);
+        this.dirtyMesh = true;
+      }
+      if (!this.routes.has(k)) {
+        this.routes.set(k, null);
+        this.queue.push(r);
+      }
+    }
+  }
+
+  /**
+   * The sea route between two ports over water (worked out later if not yet known): world points
+   * from `a` to `b`, or null.
+   */
+  seaPath(
+    a: string,
+    b: string,
+    from: { col: number; row: number },
+    to: { col: number; row: number },
+  ): [number, number][] | null {
+    const k = this.key(a, b);
+    if (!this.seaRoutes.has(k)) {
+      this.seaRoutes.set(k, null);
+      this.seaQueue.push({ a, b, from, to });
+      return null;
+    }
+    const pts = this.seaRoutes.get(k) ?? null;
+    if (!pts) return null;
+    // Stored from the pair's first id: turn round when asked the other way.
+    return a < b ? pts : [...pts].reverse();
+  }
+
+  /** Routes a few queued roads (call once a frame); true while work remains. */
+  work(budgetMs: number): boolean {
+    const t0 = performance.now();
+    while (this.queue.length && performance.now() - t0 < budgetMs) {
+      const r = this.queue.shift()!;
+      const pts = this.route(r.from, r.to);
+      const k = this.key(r.a, r.b);
+      if (pts) {
+        this.routes.set(k, { pts, a: r.a, b: r.b });
+        if (!this.graph.has(r.a)) this.graph.set(r.a, new Set());
+        if (!this.graph.has(r.b)) this.graph.set(r.b, new Set());
+        this.graph.get(r.a)!.add(r.b);
+        this.graph.get(r.b)!.add(r.a);
+        this.dirtyMesh = true;
+      }
+    }
+    while (!this.queue.length && this.seaQueue.length && performance.now() - t0 < budgetMs) {
+      const r = this.seaQueue.shift()!;
+      const [from, to] = r.a < r.b ? [r.from, r.to] : [r.to, r.from];
+      this.seaRoutes.set(this.key(r.a, r.b), this.route(from, to, this.seaCost, 10, 200, 40000));
+    }
+    if (this.dirtyMesh && (!this.queue.length || performance.now() - t0 < budgetMs)) {
+      this.rebuild();
+      this.dirtyMesh = false;
+    }
+    return this.queue.length > 0 || this.seaQueue.length > 0;
+  }
+
+  /** A* over the tile grid between two settlement tiles, within a box around them. */
+  private route(
+    a: { col: number; row: number },
+    b: { col: number; row: number },
+    costs: Uint8Array = this.cost,
+    margin = 6,
+    maxSpan = 60,
+    maxExpanded = 6000,
+  ): [number, number][] | null {
+    const { cols, rows } = this.map;
+    let bc = b.col;
+    while (bc - a.col > cols / 2) bc -= cols;
+    while (a.col - bc > cols / 2) bc += cols;
+    const minC = Math.min(a.col, bc) - margin;
+    const maxC = Math.max(a.col, bc) + margin;
+    const minR = Math.max(0, Math.min(a.row, b.row) - margin);
+    const maxR = Math.min(rows - 1, Math.max(a.row, b.row) + margin);
+    if (maxC - minC > maxSpan || maxR - minR > maxSpan) return null;
+    const idx = (c: number, r: number) => r * cols + (((c % cols) + cols) % cols);
+    const start = idx(a.col, a.row);
+    const goal = idx(bc, b.row);
+    this.gen += 2;
+    const OPEN = this.gen;
+    const CLOSED = this.gen + 1;
+    const heap: [number, number, number][] = [];
+    const push = (f: number, t: number, c: number) => {
+      heap.push([f, t, c]);
+      let i = heap.length - 1;
+      while (i > 0) {
+        const p = (i - 1) >> 1;
+        if (heap[p]![0] <= heap[i]![0]) break;
+        [heap[p], heap[i]] = [heap[i]!, heap[p]!];
+        i = p;
+      }
+    };
+    const pop = () => {
+      const top = heap[0]!;
+      const last = heap.pop()!;
+      if (heap.length) {
+        heap[0] = last;
+        let i = 0;
+        for (;;) {
+          const l = 2 * i + 1;
+          const r = l + 1;
+          let m = i;
+          if (l < heap.length && heap[l]![0] < heap[m]![0]) m = l;
+          if (r < heap.length && heap[r]![0] < heap[m]![0]) m = r;
+          if (m === i) break;
+          [heap[m], heap[i]] = [heap[i]!, heap[m]!];
+          i = m;
+        }
+      }
+      return top;
+    };
+    const h = (c: number, r: number) => {
+      const dx = Math.abs(c - bc);
+      const dy = Math.abs(r - b.row);
+      return (Math.max(dx, dy) + 0.41 * Math.min(dx, dy)) * 10;
+    };
+    this.g[start] = 0;
+    this.stamp[start] = OPEN;
+    this.from[start] = -1;
+    push(h(a.col, a.row), start, a.col);
+    let expanded = 0;
+    // Column of each open tile, unwrapped (the box may cross the date line).
+    const colOf = new Map<number, number>([[start, a.col]]);
+    while (heap.length) {
+      const [, t, c] = pop();
+      if (this.stamp[t] === CLOSED) continue;
+      if (t === goal) break;
+      this.stamp[t] = CLOSED;
+      if (++expanded > maxExpanded) return null;
+      const r = Math.floor(t / cols);
+      for (let dr = -1; dr <= 1; dr++)
+        for (let dc = -1; dc <= 1; dc++) {
+          if (!dr && !dc) continue;
+          const nc = c + dc;
+          const nr = r + dr;
+          if (nc < minC || nc > maxC || nr < minR || nr > maxR) continue;
+          const n = idx(nc, nr);
+          if (this.stamp[n] === CLOSED) continue;
+          const base = n === goal ? 10 : costs[n]!;
+          if (!base) continue;
+          const step = base * (dr && dc ? 1.41 : 1);
+          const ng = this.g[t]! + step;
+          if (this.stamp[n] !== OPEN || ng < this.g[n]!) {
+            this.g[n] = ng;
+            this.stamp[n] = OPEN;
+            this.from[n] = t;
+            colOf.set(n, nc);
+            push(ng + h(nc, nr), n, nc);
+          }
+        }
+    }
+    if (this.stamp[goal] !== OPEN && this.stamp[goal] !== CLOSED) return null;
+    const tiles: [number, number][] = [];
+    for (let t = goal; t !== -1; t = this.from[t]!) {
+      tiles.push([colOf.get(t)! + 0.5, Math.floor(t / cols) + 0.5]);
+      if (t === start) break;
+    }
+    tiles.reverse();
+    // Round the route (corner cutting), keeping its two ends in the towns.
+    let p = tiles;
+    for (let it = 0; it < 3; it++) {
+      if (p.length < 3) break;
+      const out: [number, number][] = [p[0]!];
+      for (let i = 0; i < p.length - 1; i++) {
+        const u = p[i]!;
+        const v = p[i + 1]!;
+        out.push([u[0] * 0.75 + v[0] * 0.25, u[1] * 0.75 + v[1] * 0.25]);
+        out.push([u[0] * 0.25 + v[0] * 0.75, u[1] * 0.25 + v[1] * 0.75]);
+      }
+      out.push(p[p.length - 1]!);
+      p = out;
+    }
+    return p;
+  }
+
+  /**
+   * The road route between two settlements, through up to four towns on the way (shortest by
+   * number of roads), as world points from `a` to `b`; null when no road joins them yet.
+   */
+  pathBetween(a: string, b: string): [number, number][] | null {
+    if (!this.graph.has(a) || !this.graph.has(b)) return null;
+    const prev = new Map<string, string>([[a, a]]);
+    let frontier = [a];
+    for (let d = 0; d < 4 && frontier.length && !prev.has(b); d++) {
+      const next: string[] = [];
+      for (const s of frontier)
+        for (const n of [...(this.graph.get(s) ?? [])].sort())
+          if (!prev.has(n)) {
+            prev.set(n, s);
+            next.push(n);
+          }
+      frontier = next;
+    }
+    if (!prev.has(b)) return null;
+    const chain: string[] = [b];
+    while (chain[0] !== a) chain.unshift(prev.get(chain[0]!)!);
+    const out: [number, number][] = [];
+    for (let i = 0; i < chain.length - 1; i++) {
+      const r = this.routes.get(this.key(chain[i]!, chain[i + 1]!));
+      if (!r) return null;
+      // Each stored route runs from its own `a`; turn it round when needed.
+      let pts = r.a === chain[i] ? r.pts : [...r.pts].reverse();
+      // Keep x continuous with what came before (routes are unwrapped from their own start).
+      if (out.length) {
+        const [lx] = out[out.length - 1]!;
+        const shift = Math.round((lx - pts[0]![0]) / this.map.cols) * this.map.cols;
+        if (shift) pts = pts.map(([x, z]) => [x + shift, z] as [number, number]);
+      }
+      for (const q of out.length ? pts.slice(1) : pts) out.push(q);
+    }
+    return out;
+  }
+
+  private rebuild(): void {
+    const P: number[] = [];
+    const S: number[] = [];
+    const C: number[] = [];
+    const I: number[] = [];
+    const colour = (level: number): [number, number, number, number] =>
+      // Linear colours (shown brighter on screen): pale stone, packed earth, worn track.
+      level >= 2
+        ? [0.3, 0.27, 0.21, 1.5]
+        : level === 1
+          ? [0.14, 0.095, 0.055, 1.15]
+          : [0.11, 0.08, 0.05, 0.75];
+    for (const [k, r] of this.routes) {
+      if (!r) continue;
+      const [cr, cg, cb, wf] = colour(this.levels.get(k) ?? 0);
+      const pts = r.pts;
+      const base = P.length / 3;
+      for (let i = 0; i < pts.length; i++) {
+        const [x, z] = pts[i]!;
+        const u = pts[Math.max(0, i - 1)]!;
+        const v = pts[Math.min(pts.length - 1, i + 1)]!;
+        let dx = v[0] - u[0];
+        let dz = v[1] - u[1];
+        const len = Math.hypot(dx, dz) || 1;
+        dx /= len;
+        dz /= len;
+        const y = Math.max(0.004, groundAt(this.f, x, z));
+        for (const s of [1, 0, -1]) {
+          P.push(x, y, z);
+          S.push(dz * s, -dx * s, wf);
+          C.push(cr, cg, cb);
+        }
+        if (i > 0) {
+          const p0 = base + (i - 1) * 3;
+          const p1 = base + i * 3;
+          for (const [m, n] of [
+            [0, 1],
+            [1, 2],
+          ] as const)
+            I.push(p0 + m, p1 + m, p0 + n, p0 + n, p1 + m, p1 + n);
+        }
+      }
+    }
+    if (this.mesh) {
+      this.group.remove(this.mesh, this.twin!);
+      this.mesh.geometry.dispose();
+      this.mesh = this.twin = null;
+    }
+    if (!I.length) return;
+    const g = new THREE.BufferGeometry();
+    g.setAttribute('position', new THREE.Float32BufferAttribute(P, 3));
+    g.setAttribute('side', new THREE.Float32BufferAttribute(S, 3));
+    g.setAttribute('color', new THREE.Float32BufferAttribute(C, 3));
+    g.setIndex(I);
+    this.mesh = new THREE.Mesh(g, this.material);
+    this.twin = new THREE.Mesh(g, this.material);
+    for (const m of [this.mesh, this.twin]) {
+      m.frustumCulled = false;
+      m.renderOrder = 2;
+    }
+    this.group.add(this.mesh, this.twin);
+  }
+
+  /** Places the two copies either side of the date line, nearest the camera first. */
+  place(camX: number): void {
+    if (!this.mesh || !this.twin) return;
+    const cols = this.map.cols;
+    const near = Math.round((camX - cols / 2) / cols) * cols;
+    this.mesh.position.x = near;
+    this.twin.position.x = near + (camX - near > cols / 2 ? cols : -cols);
+  }
+}

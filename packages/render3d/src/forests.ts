@@ -147,7 +147,8 @@ export function forestFor(
         const z = r + 0.08 + hash(i * 31 + k * 5 + 2) * 0.84;
         const y = groundAt(f, x, z);
         if (y <= 0.02) continue;
-        const sc = 0.7 + hash(i * 37 + k) * 0.8;
+        // (Small: they are stones and shrubs, not boulders beside the towns.)
+        const sc = (0.7 + hash(i * 37 + k) * 0.8) * 0.5;
         q.setFromAxisAngle(up, hash(i * 41 + k) * Math.PI * 2);
         m.compose(P.set(x, y, z), q, S.set(sc, sc, sc));
         lists[small[k]!].push(...m.elements);

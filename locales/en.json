@@ -1304,6 +1304,6 @@
   "settings.graphicsLow": "Low (for slower computers)",
   "settings.no3d": "This browser cannot show the 3D map (WebGL 2 is missing); showing the 2D map.",
   "top.trade": "Trade",
-  "top.tradeHint": "Show your trade routes on the map (R)",
+  "top.tradeHint": "Show trade routes on the map (R): amber along the roads, blue by sea, gold between realms. Merchants and trading ships travel them at all times.",
   "keys.trade": "Trade routes on the 3D map"
 }

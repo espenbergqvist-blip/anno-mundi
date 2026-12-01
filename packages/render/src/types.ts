@@ -66,6 +66,23 @@ export interface TradeRouteView {
   kind: 'land' | 'sea';
   /** Yearly value (thickness). */
   value: number;
+  /** The two settlements (land routes then follow the roads between them). */
+  fromId?: string;
+  toId?: string;
+  /** Between two different realms (trade under trading rights). */
+  crossRealm?: boolean;
+  /** The player's own realm takes part. */
+  mine?: boolean;
+}
+
+/** A road between two neighbouring settlements (3D map). */
+export interface RoadView {
+  a: string;
+  b: string;
+  from: { col: number; row: number };
+  to: { col: number; row: number };
+  /** The road level the player knows: 0 track, 1 road, 2+ paved. */
+  level: number;
 }
 
 export interface FrameStats {
@@ -93,6 +110,17 @@ export interface ArmyMarker {
   culture?: string;
   /** Share of mounted units, 0–100 (3D figures). */
   mountedPct?: number;
+  /** Each unit's kind of figure, in the army's order (3D map: soldiers by kind of troop). */
+  kinds?: readonly (
+    | 'spear'
+    | 'infantry'
+    | 'archer'
+    | 'cavalry'
+    | 'horseArcher'
+    | 'camel'
+    | 'elephant'
+    | 'siege'
+  )[];
 }
 
 /** What a click on the map hit. `button` 0 = left (select), 2 = right (order). */

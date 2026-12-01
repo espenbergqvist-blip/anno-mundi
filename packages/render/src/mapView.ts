@@ -39,6 +39,7 @@ import type {
   Marker,
   PathPreview,
   TradeRouteView,
+  RoadView,
 } from './types.ts';
 
 export interface MapViewOptions {
@@ -87,6 +88,10 @@ export interface MapView {
   setTradeRoutes?(routes: readonly TradeRouteView[] | null): void;
   /** 3D map (Phase 10c): owner colour per region, for realm borders drawn at all times. */
   setRealmColors?(regionColors: readonly (string | null)[]): void;
+  /** 3D map: trade routes that always carry travellers (the 2D map ignores it). */
+  setTradeTraffic?(routes: readonly TradeRouteView[]): void;
+  /** 3D map: the road network (the 2D map ignores it). */
+  setRoads?(roads: readonly RoadView[]): void;
   getStats(): FrameStats;
   resetStats(): void;
   /** Screen position (CSS px, relative to the host) of a marker's first visible copy. */

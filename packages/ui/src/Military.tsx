@@ -431,7 +431,7 @@ export function BattleReport({ r, onClose }: { r: BattleReportView; onClose: () 
                   {side.units.map((u, k) => (
                     <tr key={k}>
                       <td>
-                        <UnitIcon tags={u.tags ?? []} size={14} /> {u.name}
+                        <UnitIcon tags={u.tags ?? []} size={16} /> {u.name}
                       </td>
                       <td>{u.men}</td>
                       <td>{u.lost}</td>

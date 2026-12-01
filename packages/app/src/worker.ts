@@ -567,8 +567,24 @@ function armyMarkers() {
                 a.units.length,
             )
           : 0,
+        // What the army is made of, in order (3D figures by kind of troop).
+        kinds: a.units.map((u) => figureKind(unitById.get(u.unit)?.tags ?? [])),
       };
     });
+}
+
+/** The kind of figure that stands for a unit on the 3D map. */
+function figureKind(
+  tags: readonly string[],
+): 'spear' | 'infantry' | 'archer' | 'cavalry' | 'horseArcher' | 'camel' | 'elephant' | 'siege' {
+  const has = (x: string) => tags.includes(x);
+  if (has('elephant')) return 'elephant';
+  if (has('siege')) return 'siege';
+  if (has('camel')) return 'camel';
+  if (has('cavalry')) return has('missile') ? 'horseArcher' : 'cavalry';
+  if (has('missile')) return 'archer';
+  if (has('spear')) return 'spear';
+  return 'infantry';
 }
 
 function unitRows(units: readonly { unit: string; men: number; exp?: number }[]) {
@@ -1095,21 +1111,80 @@ const api = {
     return out;
   },
   /** 3D map (Phase 10b): the player's active trade links, each once, with its yearly value and kind. */
-  tradeRoutes(): { a: string; b: string; kind: 'land' | 'sea'; value: number }[] {
+  /**
+   * Trade routes for the 3D map's trade view: every active trade link the player can see (one
+   * end held by the player or in sight), with whether it crosses between two realms (trade under
+   * trading rights) and whether the player takes part.
+   */
+  tradeRoutes(): {
+    a: string;
+    b: string;
+    kind: 'land' | 'sea';
+    value: number;
+    crossRealm: boolean;
+    mine: boolean;
+  }[] {
     const s = game();
     const me = playerFaction();
-    if (!me) return [];
+    const vis = me ? seenBy(world, s, me) : null;
+    const known = (id: string) => {
+      const st = s.settlements[id];
+      if (!st) return false;
+      if (!vis || st.owner === me) return true;
+      const tile = world.settlementTile[id];
+      return tile !== undefined && vis[tile] === 1;
+    };
     const seen = new Set<string>();
-    const out: { a: string; b: string; kind: 'land' | 'sea'; value: number }[] = [];
-    for (const id of sortedIds(s.settlements)) {
-      if (s.settlements[id]!.owner !== me) continue;
-      for (const l of tradeLinks(world, s.settlements, id, (x, y) => tradeAllowed(s, x, y))) {
+    const out: {
+      a: string;
+      b: string;
+      kind: 'land' | 'sea';
+      value: number;
+      crossRealm: boolean;
+      mine: boolean;
+    }[] = [];
+    const canTrade = (x: string, y: string) => tradeAllowed(s, x, y);
+    for (const id of stableIds(s.settlements)) {
+      const st = s.settlements[id]!;
+      if (st.owner === 'independent' || !known(id)) continue;
+      for (const l of tradeLinks(world, s.settlements, id, canTrade)) {
         const key = id < l.to ? `${id}|${l.to}` : `${l.to}|${id}`;
         if (seen.has(key)) continue;
         seen.add(key);
-        out.push({ a: id, b: l.to, kind: l.kind, value: l.value });
+        const other = s.settlements[l.to]!;
+        out.push({
+          a: id,
+          b: l.to,
+          kind: l.kind,
+          value: l.value,
+          crossRealm: other.owner !== st.owner,
+          mine: st.owner === me || other.owner === me,
+        });
       }
     }
+    return out;
+  },
+  /**
+   * Roads for the 3D map: every pair of neighbouring settlements, with the road level the player
+   * knows (the lower of the two towns' roads; towns out of sight count as tracks, level 0).
+   */
+  roads(): { a: string; b: string; level: number }[] {
+    const s = game();
+    const me = playerFaction();
+    const vis = me ? seenBy(world, s, me) : null;
+    const level = (id: string) => {
+      const st = s.settlements[id];
+      if (!st) return 0;
+      const tile = world.settlementTile[id];
+      const seenNow = !vis || st.owner === me || (tile !== undefined && vis[tile] === 1);
+      return seenNow ? (st.buildings['roads'] ?? 0) : 0;
+    };
+    const out: { a: string; b: string; level: number }[] = [];
+    for (const a of stableIds(world.neighbours))
+      for (const b of world.neighbours[a] ?? []) {
+        if (b <= a || s.settlements[a]?.dormant || s.settlements[b]?.dormant) continue;
+        out.push({ a, b, level: Math.min(level(a), level(b)) });
+      }
     return out;
   },
   /** Settings (Phase 8): the colour-blind-safe realm palette for markers and views. */

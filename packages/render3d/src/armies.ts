@@ -1,6 +1,7 @@
 /**
- * Armies, fleets and agents on the 3D map (Phase 10). Armies are a small body of soldiers in their
- * culture's dress under the realm's banner (riders when the army is mostly mounted); fleets are
+ * Armies, fleets and agents on the 3D map (Phase 10). Armies are a small formation under the realm's
+ * banner whose figures show what the army is made of (spearmen, swordsmen, archers, horsemen, horse
+ * archers, camels, elephants, siege engines), in their culture's dress with realm-coloured tunics; fleets are
  * ships of their culture (longships, galleys, dhows, junks, canoes); agents are robed figures.
  */
 import * as THREE from 'three';
@@ -66,56 +67,6 @@ const rgbOf = (css: string): RGB => {
   return [c.r, c.g, c.b];
 };
 const dim = (c: RGB, k: number): RGB => [c[0] * k, c[1] * k, c[2] * k];
-
-function soldier(
-  d: (typeof DRESS)[string],
-  banner: RGB,
-  x: number,
-  z: number,
-  mounted: boolean,
-): THREE.BufferGeometry[] {
-  const out: THREE.BufferGeometry[] = [];
-  let y = 0;
-  if (mounted) {
-    out.push(part(box(0.11, 0.045, 0.04), HORSE, [x, 0.05, z]));
-    for (const [dx, dz] of [
-      [-0.04, -0.013],
-      [0.04, -0.013],
-      [-0.04, 0.013],
-      [0.04, 0.013],
-    ] as const)
-      out.push(part(box(0.012, 0.05, 0.012), HORSE, [x + dx, 0, z + dz]));
-    out.push(part(box(0.03, 0.04, 0.025), HORSE, [x + 0.06, 0.08, z]));
-    y = 0.08;
-  }
-  out.push(part(cyl(0.016, 0.022, 0.06, 7), d.body, [x, y, z]));
-  if (!mounted) out.push(part(box(0.03, 0.03, 0.016), DARK, [x, 0, z]));
-  out.push(part(new THREE.SphereGeometry(0.014, 7, 5), SKIN, [x, y + 0.072, z]));
-  out.push(
-    part(new THREE.SphereGeometry(0.0155, 7, 4, 0, Math.PI * 2, 0, Math.PI / 2), d.head, [
-      x,
-      y + 0.074,
-      z,
-    ]),
-  );
-  // A spear and a shield in the realm's colour.
-  out.push(part(cyl(0.0025, 0.0025, 0.16, 4), WOOD, [x + 0.022, y, z]));
-  out.push(part(cone(0.006, 0.02, 4), STEEL, [x + 0.022, y + 0.16, z]));
-  if (d.shield !== 'none') {
-    const sh =
-      d.shield === 'kite'
-        ? new THREE.CylinderGeometry(0.022, 0.006, 0.05, 3)
-        : d.shield === 'square'
-          ? new THREE.BoxGeometry(0.034, 0.044, 0.004)
-          : d.shield === 'oval'
-            ? new THREE.CylinderGeometry(0.018, 0.018, 0.004, 10)
-            : new THREE.CylinderGeometry(0.02, 0.02, 0.004, 12);
-    const rx = d.shield === 'kite' || d.shield === 'square' ? 0 : Math.PI / 2;
-    const sc: [number, number, number] = d.shield === 'oval' ? [1, 1, 1.5] : [1, 1, 1];
-    out.push(part(sh, banner, [x - 0.002, y + 0.04, z + 0.022], 0, sc, rx));
-  }
-  return out;
-}
 
 function ship(kind: Ship, banner: RGB, x: number, z: number): THREE.BufferGeometry[] {
   const out: THREE.BufferGeometry[] = [];
@@ -201,6 +152,312 @@ function ship(kind: Ship, banner: RGB, x: number, z: number): THREE.BufferGeomet
   return out;
 }
 
+type Kind = NonNullable<ArmyMarker['kinds']>[number];
+
+/** Order in the formation: foot in front, archers behind them, riders, then the great beasts and engines. */
+const ORDER: Kind[] = [
+  'spear',
+  'infantry',
+  'archer',
+  'horseArcher',
+  'cavalry',
+  'camel',
+  'elephant',
+  'siege',
+];
+
+const mixRGB = (a: RGB, b: RGB, t: number): RGB => [
+  a[0] + (b[0] - a[0]) * t,
+  a[1] + (b[1] - a[1]) * t,
+  a[2] + (b[2] - a[2]) * t,
+];
+
+/** 0–255 or 0–1 colours to 0–1. */
+const unit = (c: RGB): RGB =>
+  c[0] > 1 || c[1] > 1 || c[2] > 1 ? [c[0] / 255, c[1] / 255, c[2] / 255] : c;
+
+function shieldPart(
+  d: (typeof DRESS)[string],
+  color: RGB,
+  x: number,
+  y: number,
+  z: number,
+): THREE.BufferGeometry[] {
+  if (d.shield === 'none') return [];
+  const sh =
+    d.shield === 'kite'
+      ? new THREE.CylinderGeometry(0.024, 0.006, 0.055, 3)
+      : d.shield === 'square'
+        ? new THREE.BoxGeometry(0.036, 0.046, 0.005)
+        : d.shield === 'oval'
+          ? new THREE.CylinderGeometry(0.019, 0.019, 0.005, 12)
+          : new THREE.CylinderGeometry(0.022, 0.022, 0.005, 14);
+  const rx = d.shield === 'kite' || d.shield === 'square' ? 0 : Math.PI / 2;
+  const sc: [number, number, number] = d.shield === 'oval' ? [1, 1, 1.5] : [1, 1, 1];
+  return [
+    part(sh, color, [x, y, z + 0.024], 0, sc, rx),
+    // A boss or rim in a lighter tone.
+    part(new THREE.SphereGeometry(0.005, 6, 4), [210, 196, 150], [x, y, z + 0.028]),
+  ];
+}
+
+/** A person standing (or riding when `y0` lifts them onto a mount). */
+function person(
+  d: (typeof DRESS)[string],
+  tunic: RGB,
+  x: number,
+  y0: number,
+  z: number,
+): THREE.BufferGeometry[] {
+  return [
+    part(cyl(0.015, 0.021, 0.06, 8), tunic, [x, y0, z]),
+    part(cyl(0.017, 0.017, 0.006, 8), DARK, [x, y0 + 0.028, z]),
+    part(new THREE.SphereGeometry(0.013, 8, 6), SKIN, [x, y0 + 0.071, z]),
+    part(new THREE.SphereGeometry(0.0145, 8, 4, 0, Math.PI * 2, 0, Math.PI / 2), d.head, [
+      x,
+      y0 + 0.073,
+      z,
+    ]),
+  ];
+}
+
+function horseBody(
+  x: number,
+  z: number,
+  coat: RGB,
+  cloth: RGB,
+  camel = false,
+): THREE.BufferGeometry[] {
+  // Legs long and thin, a slim barrel, the neck rising forward (+x) to the head, a tail behind,
+  // and a saddle cloth in the realm's colour hanging over the flanks.
+  const leg = camel ? 0.075 : 0.05;
+  const h = leg + 0.014;
+  const out = [
+    part(
+      new THREE.CapsuleGeometry(0.016, 0.06, 3, 8),
+      coat,
+      [x, h, z],
+      0,
+      [1, 1, 0.85],
+      0,
+      Math.PI / 2,
+    ),
+    part(
+      box(0.016, camel ? 0.06 : 0.042, 0.016),
+      coat,
+      [x + 0.046, h + (camel ? 0.022 : 0.024), z],
+      0,
+      [1, 1, 1],
+      0,
+      camel ? -0.2 : -0.55,
+    ),
+    part(
+      box(0.028, 0.014, 0.014),
+      coat,
+      [x + (camel ? 0.06 : 0.066), h + (camel ? 0.058 : 0.046), z],
+      0,
+      [1, 1, 1],
+      0,
+      -0.35,
+    ),
+    part(box(0.004, 0.03, 0.006), DARK, [x - 0.045, h - 0.008, z], 0, [1, 1, 1], 0, 0.35),
+    part(box(0.05, 0.03, 0.04), cloth, [x - 0.004, h + 0.002, z]),
+  ];
+  if (camel) out.push(part(new THREE.SphereGeometry(0.02, 8, 6), coat, [x - 0.006, h + 0.02, z]));
+  else
+    out.push(
+      part(box(0.024, 0.004, 0.006), DARK, [x + 0.038, h + 0.04, z], 0, [1, 1, 1], 0, -0.55),
+    );
+  for (const [dx, dz] of [
+    [-0.032, -0.009],
+    [0.032, -0.009],
+    [-0.032, 0.009],
+    [0.032, 0.009],
+  ] as const)
+    out.push(part(box(0.0065, leg, 0.0065), coat, [x + dx, leg / 2, z + dz]));
+  return out;
+}
+
+/** One figure standing for a unit, by its kind (`tunic` in the realm's colour). */
+function figure(
+  kind: Kind,
+  d: (typeof DRESS)[string],
+  realm: RGB,
+  x: number,
+  z: number,
+): THREE.BufferGeometry[] {
+  const tunic = mixRGB(unit(d.body), unit(realm), 0.75);
+  const out: THREE.BufferGeometry[] = [];
+  switch (kind) {
+    case 'spear':
+      out.push(...person(d, tunic, x, 0, z));
+      out.push(part(cyl(0.0022, 0.0022, 0.2, 4), WOOD, [x + 0.022, 0.0, z]));
+      out.push(part(cone(0.006, 0.022, 4), STEEL, [x + 0.022, 0.2, z]));
+      out.push(...shieldPart(d, realm, x - 0.002, 0.04, z));
+      break;
+    case 'infantry':
+      out.push(...person(d, tunic, x, 0, z));
+      // A sword held up.
+      out.push(part(box(0.004, 0.05, 0.004), STEEL, [x + 0.022, 0.06, z], 0, [1, 1, 1], 0, -0.4));
+      out.push(part(box(0.014, 0.004, 0.004), [180, 150, 70], [x + 0.016, 0.04, z]));
+      out.push(...shieldPart(d, realm, x - 0.004, 0.04, z));
+      break;
+    case 'archer':
+      out.push(...person(d, tunic, x, 0, z));
+      // A bow drawn (an arc) and a quiver on the back.
+      out.push(
+        part(
+          new THREE.TorusGeometry(0.03, 0.0022, 4, 10, Math.PI),
+          WOOD,
+          [x + 0.024, 0.06, z],
+          Math.PI / 2,
+          [1, 1, 1],
+          0,
+          Math.PI / 2,
+        ),
+      );
+      out.push(
+        part(
+          cyl(0.006, 0.006, 0.045, 6),
+          [110, 70, 40],
+          [x - 0.016, 0.045, z],
+          0,
+          [1, 1, 1],
+          0,
+          0.3,
+        ),
+      );
+      break;
+    case 'cavalry':
+      out.push(...horseBody(x, z, HORSE, realm));
+      out.push(...person(d, tunic, x - 0.005, 0.076, z));
+      // A couched lance with a pennon in the realm's colour.
+      out.push(
+        part(cyl(0.002, 0.002, 0.2, 4), WOOD, [x + 0.04, 0.11, z + 0.016], 0, [1, 1, 1], 0, -1.2),
+      );
+      out.push(part(box(0.002, 0.012, 0.03), realm, [x + 0.12, 0.155, z + 0.016]));
+      out.push(...shieldPart(d, realm, x - 0.01, 0.11, z));
+      break;
+    case 'horseArcher':
+      out.push(...horseBody(x, z, [150, 110, 70], realm));
+      out.push(...person(d, tunic, x - 0.005, 0.076, z));
+      out.push(
+        part(
+          new THREE.TorusGeometry(0.026, 0.0022, 4, 10, Math.PI),
+          WOOD,
+          [x + 0.02, 0.13, z],
+          Math.PI / 2,
+          [1, 1, 1],
+          0,
+          Math.PI / 2,
+        ),
+      );
+      break;
+    case 'camel':
+      out.push(...horseBody(x, z, [190, 156, 104], realm, true));
+      out.push(...person(d, tunic, x - 0.02, 0.11, z));
+      out.push(part(cyl(0.0022, 0.0022, 0.16, 4), WOOD, [x - 0.0, 0.11, z + 0.015]));
+      break;
+    case 'elephant': {
+      const grey: RGB = [128, 122, 116];
+      out.push(part(box(0.15, 0.08, 0.075), grey, [x, 0.1, z]));
+      for (const [dx, dz] of [
+        [-0.05, -0.025],
+        [0.05, -0.025],
+        [-0.05, 0.025],
+        [0.05, 0.025],
+      ] as const)
+        out.push(part(cyl(0.013, 0.014, 0.07, 6), grey, [x + dx, 0.0, z + dz]));
+      out.push(part(box(0.05, 0.055, 0.06), grey, [x + 0.09, 0.12, z]));
+      out.push(part(cyl(0.008, 0.005, 0.08, 6), grey, [x + 0.115, 0.06, z], 0, [1, 1, 1], 0, 0.2));
+      out.push(
+        part(
+          cone(0.004, 0.035, 5),
+          [236, 230, 210],
+          [x + 0.115, 0.1, z + 0.02],
+          0,
+          [1, 1, 1],
+          0,
+          -1.9,
+        ),
+      );
+      out.push(
+        part(
+          cone(0.004, 0.035, 5),
+          [236, 230, 210],
+          [x + 0.115, 0.1, z - 0.02],
+          0,
+          [1, 1, 1],
+          0,
+          -1.9,
+        ),
+      );
+      // A howdah in the realm's colour, with a rider.
+      out.push(part(box(0.06, 0.03, 0.06), realm, [x - 0.01, 0.155, z]));
+      out.push(...person(d, tunic, x - 0.01, 0.17, z));
+      break;
+    }
+    case 'siege': {
+      // A trebuchet: two A-frames, the beam, the throwing arm and its counterweight.
+      for (const dz of [-0.03, 0.03]) {
+        out.push(
+          part(box(0.006, 0.12, 0.006), WOOD, [x - 0.02, 0.06, z + dz], 0, [1, 1, 1], 0, 0.3),
+        );
+        out.push(
+          part(box(0.006, 0.12, 0.006), WOOD, [x + 0.02, 0.06, z + dz], 0, [1, 1, 1], 0, -0.3),
+        );
+      }
+      out.push(part(box(0.09, 0.008, 0.07), WOOD, [x, 0.004, z]));
+      out.push(part(cyl(0.004, 0.004, 0.07, 5), WOOD, [x, 0.115, z], 0, [1, 1, 1], Math.PI / 2));
+      out.push(part(box(0.18, 0.006, 0.006), WOOD, [x + 0.02, 0.13, z], 0, [1, 1, 1], 0, 0.5));
+      out.push(part(box(0.03, 0.03, 0.03), [90, 90, 96], [x - 0.05, 0.09, z]));
+      break;
+    }
+  }
+  return out;
+}
+
+/**
+ * The army as a small formation: up to eight figures in the proportions of its troops, foot in
+ * front, archers behind, riders and beasts at the back, siege engines last.
+ */
+function formation(a: ArmyMarker, realm: RGB): THREE.BufferGeometry[] {
+  const d = DRESS[a.group ?? 'latin_west'] ?? DRESS['latin_west']!;
+  const kinds = [...(a.kinds ?? [])].sort((x, y) => ORDER.indexOf(x) - ORDER.indexOf(y));
+  if (!kinds.length) kinds.push('spear');
+  const n = Math.min(8, Math.max(3, kinds.length));
+  const picks: Kind[] = [];
+  let beasts = 0;
+  for (let i = 0; i < n; i++) {
+    const k = kinds[Math.floor((i * kinds.length) / n)]!;
+    // At most two of the large figures, so the formation stays readable.
+    if (k === 'elephant' || k === 'siege') {
+      if (beasts >= 2) continue;
+      beasts++;
+    }
+    picks.push(k);
+  }
+  const out: THREE.BufferGeometry[] = [];
+  // Ranks of up to four, front rank nearest the viewer's right (the march direction is +x).
+  let row = 0;
+  let col = 0;
+  let prevBig = false;
+  for (const k of picks) {
+    const big = k === 'elephant' || k === 'siege';
+    const mounted = big || k === 'cavalry' || k === 'horseArcher' || k === 'camel';
+    if (col >= (mounted ? 3 : 4) || (big && col > 0) || (prevBig && col > 0)) {
+      row++;
+      col = 0;
+    }
+    const spacing = big ? 0.2 : mounted ? 0.1 : 0.065;
+    const across = (col - (mounted ? 1 : 1.5)) * spacing;
+    out.push(...figure(k, d, realm, 0.06 - row * (mounted ? 0.11 : 0.085), across));
+    col++;
+    prevBig = big;
+  }
+  return out;
+}
+
 export function armyModel(a: ArmyMarker): THREE.Object3D {
   const banner = rgbOf(a.color);
   const parts: THREE.BufferGeometry[] = [];
@@ -211,16 +468,7 @@ export function armyModel(a: ArmyMarker): THREE.Object3D {
     for (let i = 0; i < n; i++)
       parts.push(...ship(kind, banner, (i - (n - 1) / 2) * 0.12, (i % 2) * 0.16 - 0.06));
   } else {
-    const d = DRESS[group] ?? DRESS['latin_west']!;
-    const n = Math.min(6, Math.max(2, Math.ceil(a.units / 3)));
-    const mounted = Math.round((n * (a.mountedPct ?? 0)) / 100);
-    for (let i = 0; i < n; i++) {
-      const row = Math.floor(i / 3);
-      const colI = i % 3;
-      parts.push(
-        ...soldier(d, banner, (colI - 1) * 0.075 + row * 0.03, row * 0.08 - 0.03, i < mounted),
-      );
-    }
+    parts.push(...formation(a, banner));
   }
   // The realm's standard (with a crown when a member of the ruling family leads).
   const poleH = a.fleet ? 0.34 : 0.3;

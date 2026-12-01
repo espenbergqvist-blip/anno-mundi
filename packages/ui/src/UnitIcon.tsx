@@ -1,6 +1,8 @@
 /**
- * Small original icons for kinds of troops, chosen from a unit's tags
- * (owner request, Phase 4 playtest). Simple line drawings, 16×16.
+ * Small original icons for kinds of troops, chosen from a unit's tags (owner request, Phase 4
+ * playtest; made bolder and colour-coded, December 2026). Each is a round badge whose colour tells
+ * the arm at a glance (foot, missile, mounted, beasts, engines, ships, guard), with a bold white
+ * drawing of the kind inside. 16×16 drawing units.
  */
 import type { ReactElement } from 'react';
 import { t } from './i18n.ts';
@@ -38,10 +40,28 @@ export function unitKind(tags: readonly string[]): UnitKind {
   return 'infantry';
 }
 
+/** The badge colour for each arm, readable on light and dark panels alike. */
+const ARM: Record<UnitKind, string> = {
+  guard: '#8e1f2c',
+  heavyInfantry: '#3d5a80',
+  infantry: '#4f6d8f',
+  spear: '#2f6f73',
+  levy: '#6b7b6e',
+  archer: '#3f7d3a',
+  skirmisher: '#5f8f3a',
+  heavyCavalry: '#9a6a12',
+  lightCavalry: '#b98a28',
+  horseArcher: '#a7731c',
+  camel: '#a86d38',
+  elephant: '#6a4c8c',
+  siege: '#6e4a2e',
+  naval: '#1f6f99',
+};
+
 const S = {
   fill: 'none',
-  stroke: 'currentColor',
-  strokeWidth: 1.4,
+  stroke: '#fff',
+  strokeWidth: 1.7,
   strokeLinecap: 'round' as const,
   strokeLinejoin: 'round' as const,
 };
@@ -108,7 +128,7 @@ const DRAW: Record<UnitKind, ReactElement> = {
   infantry: <path {...S} d="M4 12 L12 4 M10.5 3 L13 3 L13 5.5 M3 10 L6 13 M2.5 13.5 L4 12" />,
 };
 
-export function UnitIcon({ tags, size = 16 }: { tags: readonly string[]; size?: number }) {
+export function UnitIcon({ tags, size = 18 }: { tags: readonly string[]; size?: number }) {
   const kind = unitKind(tags);
   return (
     <svg
@@ -120,7 +140,9 @@ export function UnitIcon({ tags, size = 16 }: { tags: readonly string[]; size?: 
       aria-label={t(`unitKind.${kind}`)}
     >
       <title>{t(`unitKind.${kind}`)}</title>
-      {DRAW[kind]}
+      <circle cx="8" cy="8" r="8" fill={ARM[kind]} />
+      <circle cx="8" cy="8" r="7.4" fill="none" stroke="rgba(255,255,255,0.35)" strokeWidth="0.6" />
+      <g transform="translate(8 8) scale(0.72) translate(-8 -8)">{DRAW[kind]}</g>
     </svg>
   );
 }

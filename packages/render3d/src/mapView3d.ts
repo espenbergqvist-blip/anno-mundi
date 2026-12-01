@@ -26,6 +26,8 @@ import { makeSky } from './sky.ts';
 import { swayTime } from './geometry.ts';
 import { buildSmoke, smokeScale, smokeShow, smokeTime } from './smoke.ts';
 import { borderLift, borderWidth, buildBorders } from './borders.ts';
+import { RoadNetwork, roadLift, roadShow, roadWidth } from './roads.ts';
+import { Traffic } from './merchants.ts';
 import { cloudShade, cloudShow, cloudTime, makeClouds, paperMix } from './clouds.ts';
 import { settlementModel, siegeRing, townRadius } from './settlements.ts';
 import { agentModel, armyModel } from './armies.ts';
@@ -225,6 +227,33 @@ export async function createMapView3D(host: HTMLElement, opts: MapViewOptions): 
   let tradeList: readonly TradeRouteView[] | null = null;
   let tradeWiden = 0;
   let borderMeshes: THREE.Mesh[] = [];
+  // Roads and the travellers on the trade routes (owner request).
+  const roads = new RoadNetwork(map, field);
+  fxRoot.add(roads.group);
+  const traffic = new Traffic(field, cols);
+  fxRoot.add(traffic.group);
+  let trafficRoutes: readonly TradeRouteView[] = [];
+  let trafficStale = false;
+  let trafficBuilt = 0;
+  function rebuildTraffic(): void {
+    trafficStale = false;
+    let missing = false;
+    const list = trafficRoutes.flatMap((r, i) => {
+      if (!r.fromId || !r.toId) return [];
+      const pts =
+        r.kind === 'land'
+          ? roads.pathBetween(r.fromId, r.toId)
+          : roads.seaPath(r.fromId, r.toId, r.from, r.to);
+      if (!pts) {
+        missing = true;
+        return [];
+      }
+      return [{ pts, sea: r.kind === 'sea', value: r.value, seed: (i * 0.137) % 1 }];
+    });
+    traffic.setPaths(list);
+    // Routes still being worked out are picked up on a later pass.
+    if (missing) trafficStale = true;
+  }
   let politicalOn = false;
   let borderKey = '';
   const alertObjs = new Map<
@@ -304,6 +333,8 @@ export async function createMapView3D(host: HTMLElement, opts: MapViewOptions): 
     // Border ribbons keep about the same width on screen at every zoom.
     borderWidth.value = Math.max(0.035, cam.dist * 0.0032);
     borderLift.value = 0.015 + cam.dist * 0.004;
+    roadWidth.value = Math.min(0.25, Math.max(0.022, cam.dist * 0.0018));
+    roadLift.value = 0.01 + cam.dist * 0.003;
     sky.position.copy(camera.position);
     sky.scale.setScalar(camera.far * 0.9);
     smokeShow.value = 1 - smoothstep(18, 42, cam.dist);
@@ -312,6 +343,7 @@ export async function createMapView3D(host: HTMLElement, opts: MapViewOptions): 
     // Clouds from the middle zoom outward; thin enough far out to read the map through them.
     // Far out the map becomes the parchment atlas; the clouds clear away for it.
     paperMix.value = smoothstep(215, 320, cam.dist);
+    roadShow.value = 1 - smoothstep(120, 230, cam.dist);
     cloudShow.value = politicalOn
       ? 0
       : smoothstep(24, 60, cam.dist) * (1 - smoothstep(110, 240, cam.dist));
@@ -668,6 +700,7 @@ export async function createMapView3D(host: HTMLElement, opts: MapViewOptions): 
       smokeMeshes[0]!.position.x = near;
       smokeMeshes[1]!.position.x = near + (cam.tx - near > cols / 2 ? cols : -cols);
     }
+    roads.place(cam.tx);
     if (borderMeshes.length === 2) {
       // The copy nearest the camera, and the next one on the side the camera looks toward.
       const near = Math.round((cam.tx - cols / 2) / cols) * cols;
@@ -884,6 +917,13 @@ export async function createMapView3D(host: HTMLElement, opts: MapViewOptions): 
     cloudTime.value = now / 1000;
     swayTime.value = now / 1000;
     smokeTime.value = now / 1000;
+    // Roads are routed a few at a time; travellers walk their routes close in.
+    if (roads.work(3)) trafficStale = true;
+    if (trafficStale && now - trafficBuilt > 700) {
+      trafficBuilt = now;
+      rebuildTraffic();
+    }
+    traffic.update(now / 1000, cam.tx, cam.tz, Math.max(14, cam.dist * 1.3), cam.dist < 75);
     tradeTime.value = now / 1000;
     const pulse = (Math.sin(now / 260) + 1) / 2;
     for (const [, a] of alertObjs) {
@@ -923,7 +963,7 @@ export async function createMapView3D(host: HTMLElement, opts: MapViewOptions): 
     clearTrade();
     if (!tradeList) return;
     tradeWiden = widen;
-    tradeObj = tradeRoutes(tradeList, field, cols, widen);
+    tradeObj = tradeRoutes(tradeList, field, cols, widen, (a, b) => roads.pathBetween(a, b));
     tradeX = tradeList[0]!.from.col + 0.5;
     fxRoot.add(tradeObj);
   }
@@ -977,6 +1017,7 @@ export async function createMapView3D(host: HTMLElement, opts: MapViewOptions): 
     tileAt(x: number, y: number): { col: number; row: number } | null;
     debugPath(): number;
     debugTrade(): number;
+    debugArmies(): { id: string; x: number; z: number }[];
     debugGfx(o: {
       dpr?: number;
       post?: boolean;
@@ -1007,6 +1048,10 @@ export async function createMapView3D(host: HTMLElement, opts: MapViewOptions): 
         water.uniforms.uFogOn.value = 0;
       }
       dirty = true;
+    },
+    /** Tests and screenshots: where the armies stand (world x/z). */
+    debugArmies() {
+      return [...armyObjs].map(([id, o]) => ({ id, x: o.x, z: o.z }));
     },
     /** Tests: how many trade routes are drawn. */
     debugTrade() {
@@ -1230,6 +1275,14 @@ export async function createMapView3D(host: HTMLElement, opts: MapViewOptions): 
         }
       }
       dirty = true;
+    },
+    setRoads(list) {
+      roads.setRoads(list);
+      dirty = true;
+    },
+    setTradeTraffic(routes) {
+      trafficRoutes = routes;
+      trafficStale = true;
     },
     setTradeRoutes(routes) {
       tradeList = routes && routes.length ? routes : null;
