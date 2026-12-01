@@ -21,7 +21,7 @@ import {
 } from '../battle/resolver.ts';
 import {
   crossesRiver,
-  hostileZoc,
+  hostileZocLazy,
   isHostile,
   occupancy,
   stepCost,
@@ -254,7 +254,7 @@ function applyLosses(
 /** Moves a beaten army to the free neighbouring tile farthest from the winner; null when surrounded. */
 function retreatTile(world: World, state: GameState, army: ArmyState, from: number): number | null {
   const map = world.map!;
-  const zoc = hostileZoc(world, state, army.owner);
+  const zoc = hostileZocLazy(world, state, army.owner);
   const { armyAt, settlementAt } = occupancy(world, state);
   const snow = currentSnow(state);
   const c = army.tile % map.cols;

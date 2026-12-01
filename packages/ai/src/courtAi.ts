@@ -301,9 +301,10 @@ function destination(
     (id) => world.settlementTile[id] !== undefined,
   );
   if (kind === 'merchant') {
+    const taken = merchantTiles(s.agents);
     const rich = ownTowns
       .filter((id) => (world.settlements[id]?.resources.length ?? 0) > 0)
-      .filter((id) => !merchantTiles(s.agents).has(world.settlementTile[id]!));
+      .filter((id) => !taken.has(world.settlementTile[id]!));
     return rich.length ? world.settlementTile[rich[0]!]! : null;
   }
   if (kind === 'cleric') {

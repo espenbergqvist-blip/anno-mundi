@@ -198,6 +198,49 @@ export function hostileZoc(world: World, state: GameState, faction: string): Set
   return zoc;
 }
 
+/**
+ * `hostileZoc(...).has(tile)`, answered tile by tile (speed pass, December 2026). A march asks
+ * about the few tiles on its way, so the whole set (nine tiles around every hostile army and
+ * garrisoned settlement, several thousand entries) need not be built for each march: a tile is in
+ * the zone when one of its nine neighbours holds a hostile army or a hostile garrisoned settlement.
+ */
+export function hostileZocLazy(
+  world: World,
+  state: GameState,
+  faction: string,
+): { has(tile: number): boolean } {
+  const map = world.map!;
+  const hostile = new Map<string, boolean>();
+  const foe = (owner: string): boolean => {
+    let h = hostile.get(owner);
+    if (h === undefined) hostile.set(owner, (h = isHostile(state, faction, owner)));
+    return h;
+  };
+  const foeArmyTiles = new Set<number>();
+  for (const id of sortedIds(state.armies)) {
+    const a = state.armies[id]!;
+    if (foe(a.owner)) foeArmyTiles.add(a.tile);
+  }
+  return {
+    has(tile: number): boolean {
+      const col = tile % map.cols;
+      const row = Math.floor(tile / map.cols);
+      for (let dr = -1; dr <= 1; dr++) {
+        if (row + dr < 0 || row + dr >= map.rows) continue;
+        for (let dc = -1; dc <= 1; dc++) {
+          const t = tileOf(map, col + dc, row + dr);
+          if (foeArmyTiles.has(t)) return true;
+          for (const sid of settlementsOn(world, t)) {
+            const st = state.settlements[sid];
+            if (st && st.garrison.length > 0 && foe(st.owner)) return true;
+          }
+        }
+      }
+      return false;
+    },
+  };
+}
+
 const settlementMaps = new WeakMap<World, { at: Map<number, string>; has: Uint8Array }>();
 const coveredBy = new WeakMap<World, WeakMap<object, boolean>>();
 

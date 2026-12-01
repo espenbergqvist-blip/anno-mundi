@@ -25,6 +25,7 @@ import {
   type World,
   inContact,
   armiesOf,
+  charactersOf,
   settlementsOf,
 } from '@anno/sim';
 import type { Budget } from './budget.ts';
@@ -111,11 +112,10 @@ export function decideDiplomacy(
   if (deals < settings.dealsPerTurn && roll(settings.marriageChanceBp)) {
     const coa = world.cultures[fdata.culture]?.comingOfAge ?? 16;
     const single = (f: string, female: boolean) =>
-      stableIds(state.characters)
+      charactersOf(state.characters, f)
         .map((id) => state.characters[id]!)
         .find(
           (c) =>
-            c.faction === f &&
             c.family &&
             c.dynasty === f &&
             c.female === female &&

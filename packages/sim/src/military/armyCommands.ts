@@ -3,13 +3,13 @@ import { canSailDeep, type World } from '../economy/world.ts';
 import { inContact } from '../diplomacy/reach.ts';
 import { fleetCapacity, harbourTile } from './fleets.ts';
 import type { GameState } from '../state.ts';
-import { sortedIds } from '../util/sortedIds.ts';
+import { sameKeysAs, sortedIds } from '../util/sortedIds.ts';
 import { startWar } from './war.ts';
 import {
   IMPASSABLE,
   moveStepCost,
   currentSnow,
-  hostileZoc,
+  hostileZocLazy,
   isHostile,
   occupancy,
   stepCost,
@@ -222,7 +222,7 @@ export function moveArmy(
   const map = world.map!;
   const army = state.armies[armyId]!;
   const snow = currentSnow(state);
-  const zoc = hostileZoc(world, state, army.owner);
+  const zoc = hostileZocLazy(world, state, army.owner);
   const { armyAt, settlementAt } = occupancy(world, state);
   let tile = army.tile;
   let movement = army.movement;
@@ -325,7 +325,7 @@ export function moveArmy(
   if (keep) moved.plan = rest;
   else delete moved.plan;
   return {
-    state: { ...state, armies: { ...state.armies, [armyId]: moved } },
+    state: { ...state, armies: sameKeysAs({ ...state.armies, [armyId]: moved }, state.armies) },
     stop,
     contact,
   };

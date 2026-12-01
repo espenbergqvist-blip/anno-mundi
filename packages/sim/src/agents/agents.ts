@@ -20,7 +20,7 @@ import type { GameState } from '../state.ts';
 import { sameKeysAs, sortedIds, stableIds } from '../util/sortedIds.ts';
 import { forgetDerived } from '../util/verify.ts';
 import type { CommandBatch } from '../commands.ts';
-import { agentsOf, settlementsOf } from '../indexes.ts';
+import { agentsOf, postsOf, settlementsOf } from '../indexes.ts';
 import { effectiveAttrs } from '../characters/traits.ts';
 import { namesOf } from '../culture.ts';
 
@@ -270,11 +270,13 @@ function targetOf(
     case 'assassinate': {
       const c = state.characters[cmd.targetId];
       if (!c || c.deathYear !== null) return 'no such living character';
-      const army = sortedIds(state.armies).find((a) => state.armies[a]!.general === c.id);
-      const town = stableIds(state.settlements).find(
-        (s) => state.settlements[s]!.governor === c.id,
-      );
-      const tile = army ? state.armies[army]!.tile : town ? world.settlementTile[town] : undefined;
+      // The first army the character leads, else the first settlement governed (the posts table).
+      const post = postsOf(state.armies, state.settlements).get(c.id);
+      const tile = !post
+        ? undefined
+        : post.kind === 'general'
+          ? state.armies[post.armyId]!.tile
+          : world.settlementTile[post.settlementId];
       if (tile === undefined) return 'only generals and governors can be reached';
       const a = effectiveAttrs(world, c);
       return { tile, owner: c.faction, penalty: Math.trunc((a.command + a.influence) / 2) };

@@ -68,6 +68,45 @@ export function armiesOf(armies: Armies, faction: string): readonly string[] {
   );
 }
 
+/** Every realm's settlements (see `settlementsOf`), by owner. */
+export function settlementsByOwner(
+  settlements: Settlements,
+): ReadonlyMap<string, readonly string[]> {
+  return remembered(
+    settlementOwners,
+    settlements,
+    () => byOwner(settlements),
+    sameIndex,
+    'settlements by owner',
+  );
+}
+
+const armyTileIndex = derivedCache<object, Map<number, readonly string[]>>();
+
+/**
+ * The armies standing on each tile, in id order (shared and frozen). Only for an armies record
+ * that is complete (a state the caller was handed), never one still being edited.
+ */
+export function armiesByTile(armies: Armies): ReadonlyMap<number, readonly string[]> {
+  return remembered(
+    armyTileIndex,
+    armies,
+    () => {
+      const out = new Map<number, string[]>();
+      for (const id of stableIds(armies)) {
+        const tile = armies[id]!.tile;
+        const list = out.get(tile);
+        if (list) list.push(id);
+        else out.set(tile, [id]);
+      }
+      for (const list of out.values()) Object.freeze(list);
+      return out as Map<number, readonly string[]>;
+    },
+    (a, b) => a.size === b.size && [...a].every(([k, v]) => !!b.get(k) && sameList(v, b.get(k)!)),
+    'armies by tile',
+  );
+}
+
 const characterFactions = derivedCache<object, Map<string, readonly string[]>>();
 
 /** The characters (living and dead) who serve a realm, in id order (shared and frozen). */

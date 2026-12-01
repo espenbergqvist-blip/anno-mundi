@@ -6,12 +6,12 @@
 import type { World } from '../economy/world.ts';
 import type { GameState } from '../state.ts';
 import { mayEnter } from '../diplomacy/relations.ts';
+import { armiesByTile } from '../indexes.ts';
 import {
   IMPASSABLE,
   currentSnow,
   enterCost,
   isHostile,
-  occupancy,
   moveStepCost,
   riverCost,
   settlementTiles,
@@ -94,8 +94,10 @@ export function findPath(
   const map = world.map;
   if (!map || start === goal) return null;
   const snow = currentSnow(state);
-  const { armyAt, settlementAt } = occupancy(world, state);
-  const hasSettlement = settlementTiles(world, state).has;
+  // (Speed pass: where the armies stand is remembered per armies record; a realm's agents all
+  // search on the same one.)
+  const armyAt = armiesByTile(state.armies);
+  const { at: settlementAt, has: hasSettlement } = settlementTiles(world, state);
   const cols = map.cols;
   const rows = map.rows;
   const gc = goal % cols;

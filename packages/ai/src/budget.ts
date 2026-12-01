@@ -5,11 +5,13 @@
  */
 export class Budget {
   private used = 0;
+  private readonly cap: number;
+  private readonly onWork: (() => void) | undefined;
 
-  constructor(
-    private readonly cap: number,
-    private readonly onWork: (() => void) | undefined = undefined,
-  ) {}
+  constructor(cap: number, onWork: (() => void) | undefined = undefined) {
+    this.cap = cap;
+    this.onWork = onWork;
+  }
 
   /** Spends n units; returns false once the cap is reached (switch to fallback rules). */
   spend(n = 1): boolean {

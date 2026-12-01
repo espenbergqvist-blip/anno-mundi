@@ -12,7 +12,7 @@ import type { BattleRecord } from '../military/combat.ts';
 import { bodyguardUnit } from '../economy/eligibility.ts';
 import type { RngState } from '../rng.ts';
 import type { ArmyState, GameState } from '../state.ts';
-import { sortedIds, stableIds } from '../util/sortedIds.ts';
+import { sameKeysAs, sortedIds, stableIds } from '../util/sortedIds.ts';
 import { postsOf } from '../indexes.ts';
 import { ageOf, isAlive, isEligible, lawOf, type LifeEvent } from './life.ts';
 import type { CharacterState } from './state.ts';
@@ -297,7 +297,7 @@ export function applyPostCommand(world: World, state: GameState, cmd: PostComman
         },
       };
     case 'AssignGovernor': {
-      const settlements = { ...state.settlements };
+      const settlements = sameKeysAs({ ...state.settlements }, state.settlements);
       // A governor holds one settlement at a time.
       for (const sid of stableIds(settlements))
         if (cmd.characterId && settlements[sid]!.governor === cmd.characterId)
