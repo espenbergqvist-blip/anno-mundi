@@ -13,7 +13,7 @@ export function makeDepthTexture(f: HeightField): THREE.DataTexture {
   const raw = new Float32Array(f.w * f.h);
   for (let i = 0; i < raw.length; i++) raw[i] = f.water[i] ? Math.max(0, -f.y[i]!) : 0;
   const soft = new Float32Array(raw.length);
-  const R = 2;
+  const R = 3;
   for (let y = 0; y < f.h; y++)
     for (let x = 0; x < f.w; x++) {
       const i = y * f.w + x;
@@ -154,8 +154,8 @@ void main() {
   vec3 shallow = vec3(0.055, 0.19, 0.20);
   vec3 shelf = vec3(0.025, 0.105, 0.155);
   vec3 deep = vec3(0.010, 0.045, 0.095);
-  vec3 col = mix(shallow, shelf, smoothstep(0.015, 0.16, d));
-  col = mix(col, deep, smoothstep(0.16, 0.7, d));
+  vec3 col = mix(shallow, shelf, smoothstep(0.01, 0.09, d));
+  col = mix(col, deep, smoothstep(0.12, 0.75, d));
   // Large slow variations (currents, wind on the water), so open sea is never a flat colour.
   col *= 0.9 + 0.2 * vnoise(vW.xz * 0.05 + uTime * 0.004);
   float amp = 0.55 + 0.45 * smoothstep(0.02, 0.3, d);

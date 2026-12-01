@@ -41,10 +41,111 @@ export function part(
     col[i * 3 + 2] = b;
   }
   g.setAttribute('color', new THREE.BufferAttribute(col, 3));
+  // How far each vertex sways in the wind (0: not at all; cloth gets more, see `cloth`).
+  g.setAttribute('wave', new THREE.BufferAttribute(new Float32Array(n), 1));
   for (const k of Object.keys(g.attributes))
-    if (!['position', 'normal', 'color'].includes(k)) g.deleteAttribute(k);
+    if (!['position', 'normal', 'color', 'wave'].includes(k)) g.deleteAttribute(k);
   if (g.groups.length) g.clearGroups();
   return g;
+}
+
+/**
+ * A flag or banner (graphics pass): like `part`, for a cloth hanging from a pole along its local
+ * z axis (the pole at the smallest z). Its free end sways in the wind (see `swayMaterial`).
+ */
+export function cloth(
+  geom: THREE.BufferGeometry,
+  color: RGB,
+  pos: readonly [number, number, number],
+  rotY = 0,
+): THREE.BufferGeometry {
+  const src = geom.index ? geom.toNonIndexed() : geom.clone();
+  src.computeBoundingBox();
+  const z0 = src.boundingBox!.min.z;
+  const span = Math.max(1e-6, src.boundingBox!.max.z - z0);
+  const local = src.getAttribute('position');
+  const weights = new Float32Array(local.count);
+  for (let i = 0; i < local.count; i++) weights[i] = (local.getZ(i) - z0) / span;
+  const g = part(src, color, pos, rotY);
+  g.setAttribute('wave', new THREE.BufferAttribute(weights, 1));
+  return g;
+}
+
+/** Time for swaying cloth, in seconds (advanced by the map's frame loop). */
+export const swayTime = { value: 0 };
+
+/**
+ * A model material whose cloth (vertices with a `wave` weight) ripples in the wind: a travelling
+ * wave along the flag, growing toward its free end. Scale is the model's scale (towns are drawn
+ * larger), so the ripple keeps its size on screen.
+ */
+export function swayMaterial(
+  params: THREE.MeshStandardMaterialParameters,
+  /** Weathered surfaces (towns): stone and plaster vary in tone, roofs show rows of tiles. */
+  weathered = false,
+): THREE.MeshStandardMaterial {
+  const m = new THREE.MeshStandardMaterial(params);
+  m.onBeforeCompile = (shader) => {
+    shader.uniforms['uSway'] = swayTime;
+    shader.vertexShader = shader.vertexShader
+      .replace(
+        '#include <common>',
+        '#include <common>\nattribute float wave;\nuniform float uSway;\nvarying vec3 vWP;\nvarying vec3 vWN;',
+      )
+      .replace(
+        '#include <begin_vertex>',
+        `#include <begin_vertex>
+if (wave > 0.0) {
+  float ph = uSway * 4.2 - transformed.z * 70.0 + transformed.y * 25.0;
+  transformed.x += sin(ph) * wave * 0.008;
+  transformed.y += sin(ph * 0.7 + 1.3) * wave * 0.002;
+}`,
+      )
+      .replace(
+        '#include <fog_vertex>',
+        '#include <fog_vertex>\nvWP = (modelMatrix * vec4(transformed, 1.0)).xyz;\nvWN = normalize(mat3(modelMatrix) * objectNormal);',
+      );
+    if (!weathered) return;
+    shader.fragmentShader = shader.fragmentShader
+      .replace(
+        '#include <common>',
+        `#include <common>
+varying vec3 vWP;
+varying vec3 vWN;
+float wh(vec3 p) { return fract(sin(dot(p, vec3(12.9898, 78.233, 37.719))) * 43758.5453); }
+// Smooth value noise in 3D (trilinear between hashed lattice points).
+float wn(vec3 p) {
+  vec3 i = floor(p);
+  vec3 f = fract(p);
+  f = f * f * (3.0 - 2.0 * f);
+  float a = mix(wh(i), wh(i + vec3(1.0, 0.0, 0.0)), f.x);
+  float b = mix(wh(i + vec3(0.0, 1.0, 0.0)), wh(i + vec3(1.0, 1.0, 0.0)), f.x);
+  float c = mix(wh(i + vec3(0.0, 0.0, 1.0)), wh(i + vec3(1.0, 0.0, 1.0)), f.x);
+  float d = mix(wh(i + vec3(0.0, 1.0, 1.0)), wh(i + vec3(1.0, 1.0, 1.0)), f.x);
+  return mix(mix(a, b, f.y), mix(c, d, f.y), f.z);
+}`,
+      )
+      .replace(
+        '#include <color_fragment>',
+        `#include <color_fragment>
+{
+  // Close in only (the detail would only shimmer far away).
+  float near = 1.0 - smoothstep(0.004, 0.012, length(fwidth(vWP)));
+  if (near > 0.0) {
+    // Blotches of weathering and repair on walls and roofs.
+    float w = wn(vWP * 60.0) * 0.55 + wn(vWP * 160.0) * 0.45;
+    diffuseColor.rgb *= mix(1.0, 0.9 + 0.16 * w, near);
+    // Grime gathers low on the walls.
+    diffuseColor.rgb *= mix(1.0, 0.94, near * (1.0 - smoothstep(0.85, 1.0, abs(vWN.y))) * wn(vWP * 25.0));
+    // Roofs (sloping, facing up): rows of tiles running across the slope.
+    float roof = smoothstep(0.25, 0.4, vWN.y) * (1.0 - smoothstep(0.93, 0.99, vWN.y));
+    float rows = smoothstep(0.35, 0.5, abs(fract(vWP.y * 140.0) - 0.5));
+    diffuseColor.rgb *= 1.0 - roof * near * 0.22 * rows;
+  }
+}`,
+      );
+  };
+  return m;
 }
 
 export function mergeParts(parts: THREE.BufferGeometry[]): THREE.BufferGeometry {

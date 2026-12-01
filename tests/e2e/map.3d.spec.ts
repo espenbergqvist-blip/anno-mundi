@@ -95,6 +95,16 @@ test('the 3D map: select a city, form and march an army, political view, end a t
   await page.getByTestId('end-turn').click();
   await expect(page.getByTestId('turn')).not.toHaveText(turn ?? '', { timeout: 60_000 });
 
+  // Graphics levels (graphics pass): low, then back to automatic, without errors.
+  await page.getByTestId('settings-button').click();
+  await page.getByTestId('set-graphics').selectOption('low');
+  await page.getByTestId('settings-done').click();
+  await page.waitForTimeout(800);
+  await page.getByTestId('settings-button').click();
+  await page.getByTestId('set-graphics').selectOption('auto');
+  await page.getByTestId('settings-done').click();
+  await page.waitForTimeout(800);
+
   // Settings: switch to the 2D map and back.
   await page.getByTestId('settings-button').click();
   await page.getByTestId('set-map').selectOption('2d');

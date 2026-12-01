@@ -15,8 +15,8 @@ export const CHUNK = 32;
 const GROUND: Record<string, [number, number, number]> = {
   plains: [120, 134, 80],
   grassland: [82, 116, 60],
-  steppe: [170, 158, 104],
-  desert: [212, 184, 132],
+  steppe: [164, 154, 108],
+  desert: [204, 184, 146],
   forest: [50, 80, 44],
   jungle: [34, 72, 40],
   hills: [116, 118, 76],
@@ -272,6 +272,21 @@ int regionAt(vec2 tc) {
     diffuseColor.rgb = mix(diffuseColor.rgb, diffuseColor.rgb * grassVar, green * fine * 0.9);
     diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.36, 0.29, 0.2) * (0.8 + 0.4 * tuft), soil * fine * 0.45 * (green + dry * 0.4));
   }
+  // Woodland seen from above: a carpet of crowns, lit on top and dark in the gaps between them
+  // (the single trees drawn close in stand on it). Forest ground is the dark green of the
+  // forest and jungle terrain colours.
+  float lumF = dot(base0, vec3(0.3, 0.59, 0.11));
+  float woods = smoothstep(0.075, 0.045, lumF) * smoothstep(0.0, 0.03, base0.g - base0.r) * gLand;
+  float canopy = 0.0;
+  if (woods > 0.01 && mid > 0.01) {
+    vec2 cp = vWPos.xz * 7.0;
+    float crowns = vnoise(cp) * 0.6 + vnoise(cp * 2.3 + 7.0) * 0.4;
+    canopy = smoothstep(0.35, 0.75, crowns);
+    float clearing = smoothstep(0.7, 0.8, vnoise(vWPos.xz * 0.8 + 41.0));
+    vec3 crownCol = diffuseColor.rgb * mix(vec3(0.55, 0.62, 0.55), vec3(1.25, 1.22, 1.05), canopy);
+    diffuseColor.rgb = mix(diffuseColor.rgb, crownCol, woods * mid * (1.0 - clearing));
+    canopy *= woods * mid * (1.0 - clearing);
+  }
   // Lowland farmland: a faint patchwork of fields on flat green and dry-grass plains.
   float lowland = flat0 * (1.0 - smoothstep(0.25, 0.45, vWPos.y)) * mid * (1.0 - dry * 0.7);
   if (lowland > 0.01) {
@@ -326,6 +341,7 @@ int regionAt(vec2 tc) {
   gTerrainH = bumps * mid
     + crag * mtn * 0.05 * (0.35 + 0.65 * mid)
     + tuft * 0.0025 * fine
+    + canopy * 0.02
     + dune * dunes * 0.01;
   // Richer ground colour (the light and haze wash it out otherwise).
   float lum = dot(diffuseColor.rgb, vec3(0.3, 0.59, 0.11));

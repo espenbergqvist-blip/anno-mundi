@@ -23,6 +23,8 @@ import {
   SHIKHARA,
   STUPA,
   type RGB,
+  cloth,
+  swayMaterial,
 } from './geometry.ts';
 
 type Parts = THREE.BufferGeometry[];
@@ -2277,11 +2279,14 @@ function details(
   return out;
 }
 
-const TOWN_MAT = new THREE.MeshStandardMaterial({
-  vertexColors: true,
-  roughness: 0.82,
-  metalness: 0.02,
-});
+const TOWN_MAT = swayMaterial(
+  {
+    vertexColors: true,
+    roughness: 0.82,
+    metalness: 0.02,
+  },
+  true,
+);
 
 /** Builds a settlement model, sitting on the terrain around (x, z). */
 export function settlementModel(m: Marker, f: HeightField, x: number, z: number): THREE.Object3D {
@@ -2407,7 +2412,7 @@ export function settlementModel(m: Marker, f: HeightField, x: number, z: number)
   const poleH = 0.12 + tier * 0.03;
   parts.push(part(cyl(0.003, 0.003, poleH, 5), DARK_WOOD, [R * 0.15, cy0, -R * 0.15]));
   parts.push(
-    part(box(0.002, 0.035, 0.06), bannerRGB, [R * 0.15, cy0 + poleH - 0.04, -R * 0.15 + 0.03]),
+    cloth(box(0.002, 0.035, 0.06), bannerRGB, [R * 0.15, cy0 + poleH - 0.04, -R * 0.15 + 0.03]),
   );
   const geometry = mergeParts(parts);
   groundShade(geometry);

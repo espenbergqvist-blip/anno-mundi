@@ -5,9 +5,9 @@
  */
 import * as THREE from 'three';
 import type { AgentMarker, ArmyMarker } from '@anno/render';
-import { box, cone, cyl, mergeParts, part, type RGB } from './geometry.ts';
+import { box, cloth, cone, cyl, mergeParts, part, swayMaterial, type RGB } from './geometry.ts';
 
-const MAT = new THREE.MeshStandardMaterial({
+const MAT = swayMaterial({
   vertexColors: true,
   roughness: 0.75,
   metalness: 0.05,
@@ -225,7 +225,7 @@ export function armyModel(a: ArmyMarker): THREE.Object3D {
   // The realm's standard (with a crown when a member of the ruling family leads).
   const poleH = a.fleet ? 0.34 : 0.3;
   parts.push(part(cyl(0.004, 0.004, poleH, 5), DARK, [-0.12, 0, -0.06]));
-  parts.push(part(box(0.003, 0.07, 0.11), banner, [-0.12, poleH - 0.075, -0.005]));
+  parts.push(cloth(box(0.003, 0.07, 0.11), banner, [-0.12, poleH - 0.075, -0.005]));
   if (a.royal)
     parts.push(
       part(
