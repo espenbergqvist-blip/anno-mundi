@@ -8,7 +8,9 @@
 import {
   acceptsPeace,
   applyCommandsStep,
+  armiesByTile,
   armiesOf,
+  settlementsByOwner,
   settlementsOf,
   settlementsOn,
   deriveRng,
@@ -95,6 +97,29 @@ function side(
     stance: 'balanced',
     homeSoil: false,
   };
+}
+
+/** Several id-ordered lists as one id-ordered list (each id is in one list only). */
+function mergeInIdOrder(lists: readonly (readonly string[])[]): string[] {
+  if (lists.length === 0) return [];
+  // The longest list (the Independents' hundreds of settlements) is merged with the rest, which
+  // are short, in one pass; sorting everything together would cost more than the old scan.
+  let longest = 0;
+  for (let i = 1; i < lists.length; i++) if (lists[i]!.length > lists[longest]!.length) longest = i;
+  const rest: string[] = [];
+  lists.forEach((list, i) => {
+    if (i !== longest) for (const id of list) rest.push(id);
+  });
+  rest.sort((a, b) => (a < b ? -1 : a > b ? 1 : 0));
+  const main = lists[longest]!;
+  const out: string[] = [];
+  let i = 0;
+  let j = 0;
+  while (i < main.length && j < rest.length)
+    out.push(main[i]! < rest[j]! ? main[i++]! : rest[j++]!);
+  while (i < main.length) out.push(main[i++]!);
+  while (j < rest.length) out.push(rest[j++]!);
+  return out;
 }
 
 function cheb(world: World, a: number, b: number): number {
@@ -227,16 +252,17 @@ export function planMilitary(
 
   // Hostile targets: settlements of enemies at war, plus Independent settlements for expansionist or opportunist factions after the grace years.
   const aggressive = fdata.personality === 'expansionist' || fdata.personality === 'opportunist';
-  // (Speed pass: hostility is asked once per owner, not once per settlement.)
-  const hostileOwner = new Map<string, boolean>();
-  const targets = stableIds(s.settlements).filter((id) => {
-    const o = s.settlements[id]!.owner;
-    if (o === faction || s.settlements[id]!.dormant) return false;
-    if (o === 'independent') return aggressive && years >= settings.warGraceYears;
-    let h = hostileOwner.get(o);
-    if (h === undefined) hostileOwner.set(o, (h = isHostile(s, faction, o)));
-    return h;
-  });
+  // (Speed pass: taken owner by owner from the table of who holds what, not by looking at
+  // every settlement in the world: the hostile owners' settlements, in id order.)
+  const hostileLists: (readonly string[])[] = [];
+  for (const [o, held] of settlementsByOwner(s.settlements)) {
+    if (o === faction) continue;
+    if (
+      o === 'independent' ? aggressive && years >= settings.warGraceYears : isHostile(s, faction, o)
+    )
+      hostileLists.push(held);
+  }
+  const targets = mergeInIdOrder(hostileLists).filter((id) => !s.settlements[id]!.dormant);
   const placedTargets = targets.filter((t) => world.settlementTile[t] !== undefined);
   // Their columns and rows, for the nearest-target search below.
   const mapCols = world.map.cols;
@@ -335,9 +361,7 @@ export function planMilitary(
       const st = s.settlements[t]!;
       const defenders = [
         ...st.garrison.map((g) => ({ unit: g.unit, men: g.men })),
-        ...stableIds(s.armies)
-          .filter((x) => s.armies[x]!.tile === tile)
-          .flatMap((x) => s.armies[x]!.units),
+        ...(armiesByTile(s.armies).get(tile) ?? []).flatMap((x) => s.armies[x]!.units),
       ];
       const wall = wallPctOf(world, world.siege, st);
       const onCapture = fdata.personality === 'opportunist' && st.tier >= 3 ? 'sack' : 'occupy';

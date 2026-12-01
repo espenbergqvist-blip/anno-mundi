@@ -409,7 +409,13 @@ export function afterBattle(
       theirs: menA,
     },
   ];
-  const characters = { ...state.characters };
+  // (Speed pass: the record of every character is copied only if this battle changes one.)
+  const charactersBefore = state.characters;
+  let characters: Readonly<Record<string, CharacterState>> = charactersBefore;
+  const setCharacter = (id: string, c: CharacterState) => {
+    if (characters === charactersBefore) characters = { ...charactersBefore };
+    (characters as Record<string, CharacterState>)[id] = c;
+  };
   const armies = { ...state.armies };
   for (const side of sides) {
     if (!side.armyId) continue;
@@ -425,7 +431,7 @@ export function afterBattle(
     if (after && generalId && hadGuard && !keptGuard) {
       const g = characters[generalId]!;
       if (isAlive(g)) {
-        characters[generalId] = { ...g, deathYear: year };
+        setCharacter(generalId, { ...g, deathYear: year });
         events.push({
           type: 'CharacterDied',
           characterId: generalId,
@@ -440,7 +446,7 @@ export function afterBattle(
     if (!after && generalId) {
       const g = characters[generalId]!;
       if (isAlive(g)) {
-        characters[generalId] = { ...g, deathYear: year };
+        setCharacter(generalId, { ...g, deathYear: year });
         events.push({
           type: 'CharacterDied',
           characterId: generalId,
@@ -463,7 +469,7 @@ export function afterBattle(
       const culture = world.factions[before.owner]?.culture ?? '';
       const names = world.names[culture]?.male ?? ['Captain'];
       const name = names[(state.meta.nextCharacterId * 7) % names.length]!;
-      characters[id] = {
+      setCharacter(id, {
         id,
         name,
         faction: before.owner,
@@ -486,7 +492,7 @@ export function afterBattle(
         traits: {},
         retinue: [],
         adoptable: true,
-      };
+      });
       state = {
         ...state,
         meta: { ...state.meta, nextCharacterId: state.meta.nextCharacterId + 1 },
@@ -495,7 +501,7 @@ export function afterBattle(
       events.push({ type: 'CaptainNamed', characterId: id, faction: before.owner });
       generalId = id;
     } else if (generalId && won && record.decisive && !characters[generalId]!.family) {
-      characters[generalId] = { ...characters[generalId]!, adoptable: true };
+      setCharacter(generalId, { ...characters[generalId]!, adoptable: true });
     }
     if (!generalId || !isAlive(characters[generalId]!)) continue;
     const vars = {
@@ -517,7 +523,7 @@ export function afterBattle(
     };
     const res = runTriggers(world, characters[generalId]!, 'battle', vars, rng);
     rng = res.rng;
-    characters[generalId] = res.character;
+    if (res.character !== characters[generalId]) setCharacter(generalId, res.character);
     events.push(...res.events);
   }
   return { state: { ...state, characters, armies, rng }, events };
