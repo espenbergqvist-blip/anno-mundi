@@ -54,6 +54,48 @@ export interface MapViewOptions {
   start?: { col: number; row: number; ppt: number } | undefined;
   /** Frame-rate cap; used by measurements to emulate a 60 Hz display. 0 = the display's own rate. */
   maxFps?: number | undefined;
+  /**
+   * Phase 12b: the camera action a key press stands for (the player's key map). Without it the
+   * keys are WASD and the arrows, + and −, [ and ], Page Up and Page Down.
+   */
+  cameraKey?: ((e: KeyboardEvent) => CameraKey | null) | undefined;
+}
+
+/** Camera actions the map views handle themselves. Turning and tilting are 3D-only. */
+export type CameraKey =
+  | 'panUp'
+  | 'panDown'
+  | 'panLeft'
+  | 'panRight'
+  | 'zoomIn'
+  | 'zoomOut'
+  | 'rotateLeft'
+  | 'rotateRight'
+  | 'tiltUp'
+  | 'tiltDown';
+
+const DEFAULT_CAMERA_KEYS: Readonly<Record<string, CameraKey>> = {
+  w: 'panUp',
+  arrowup: 'panUp',
+  s: 'panDown',
+  arrowdown: 'panDown',
+  a: 'panLeft',
+  arrowleft: 'panLeft',
+  d: 'panRight',
+  arrowright: 'panRight',
+  '+': 'zoomIn',
+  '=': 'zoomIn',
+  '-': 'zoomOut',
+  _: 'zoomOut',
+  '[': 'rotateLeft',
+  ']': 'rotateRight',
+  pageup: 'tiltUp',
+  pagedown: 'tiltDown',
+};
+
+/** The camera keys used when no key map is given. */
+export function defaultCameraKey(e: KeyboardEvent): CameraKey | null {
+  return DEFAULT_CAMERA_KEYS[e.key.toLowerCase()] ?? null;
 }
 
 export interface MapView {
@@ -1159,21 +1201,25 @@ export async function createMapView(host: HTMLElement, opts: MapViewOptions): Pr
       el instanceof HTMLSelectElement
     );
   };
+  const cameraKey = opts.cameraKey ?? defaultCameraKey;
   const onKeyDown = (e: KeyboardEvent) => {
     if (typing() || e.metaKey || e.ctrlKey || e.altKey) return;
-    const k = e.key.toLowerCase();
-    if (['w', 'a', 's', 'd', 'arrowup', 'arrowdown', 'arrowleft', 'arrowright'].includes(k)) {
+    const k = cameraKey(e);
+    if (k === 'panUp' || k === 'panDown' || k === 'panLeft' || k === 'panRight') {
       keys.add(k);
       e.preventDefault();
-    } else if (k === '+' || k === '=') {
+    } else if (k === 'zoomIn') {
       cam = zoomAt(cam, 1.25, cam.screenW / 2, cam.screenH / 2, world);
       cameraMoved = true;
-    } else if (k === '-' || k === '_') {
+    } else if (k === 'zoomOut') {
       cam = zoomAt(cam, 0.8, cam.screenW / 2, cam.screenH / 2, world);
       cameraMoved = true;
     }
   };
-  const onKeyUp = (e: KeyboardEvent) => keys.delete(e.key.toLowerCase());
+  const onKeyUp = (e: KeyboardEvent) => {
+    const k = cameraKey(e);
+    if (k) keys.delete(k);
+  };
   const onBlur = () => keys.clear();
   canvas.addEventListener('pointerdown', onDown);
   canvas.addEventListener('pointermove', onMove);
@@ -1209,10 +1255,10 @@ export async function createMapView(host: HTMLElement, opts: MapViewOptions): Pr
       const step = (PAN_SPEED_PX * scrollPct * ticker.deltaMS) / 100000;
       let dx = 0;
       let dy = 0;
-      if (keys.has('a') || keys.has('arrowleft')) dx += step;
-      if (keys.has('d') || keys.has('arrowright')) dx -= step;
-      if (keys.has('w') || keys.has('arrowup')) dy += step;
-      if (keys.has('s') || keys.has('arrowdown')) dy -= step;
+      if (keys.has('panLeft')) dx += step;
+      if (keys.has('panRight')) dx -= step;
+      if (keys.has('panUp')) dy += step;
+      if (keys.has('panDown')) dy -= step;
       cam = panBy(cam, dx, dy, world);
       cameraMoved = true;
     }

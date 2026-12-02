@@ -1,4 +1,10 @@
-export { createMapView, type MapView, type MapViewOptions } from './mapView.ts';
+export {
+  createMapView,
+  defaultCameraKey,
+  type CameraKey,
+  type MapView,
+  type MapViewOptions,
+} from './mapView.ts';
 export type {
   AgentMarker,
   ArmyMarker,
