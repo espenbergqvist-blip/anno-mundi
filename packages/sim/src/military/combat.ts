@@ -31,6 +31,16 @@ import {
   currentSnow,
 } from './movement.ts';
 import type { ArmyState, ArmyUnit } from './state.ts';
+import { movementOf } from './armyCommands.ts';
+
+/**
+ * Owner request (Phase 12b): movement an attacker keeps after a battle it won. A battle costs
+ * `army.battleCostPct` of the army's full movement; the rest lets it march on or attack again.
+ */
+export function movementAfterVictory(world: World, army: ArmyState): number {
+  const cost = Math.trunc((movementOf(world, army.units) * world.army.battleCostPct) / 100);
+  return Math.max(0, army.movement - cost);
+}
 
 const Id = z.string().min(1);
 const StanceSchema = z.enum(['aggressive', 'balanced', 'defensive', 'hold']);
@@ -390,7 +400,7 @@ function capture(
       factions,
       sackMemory,
       settlements: { ...state.settlements, [settlementId]: settled },
-      armies: { ...state.armies, [armyId]: { ...army, tile, movement: 0 } },
+      armies: { ...state.armies, [armyId]: { ...army, tile } },
     },
     events: [
       { type: 'SettlementCaptured', settlementId, from, to: army.owner, sacked: sack, coin },
@@ -722,7 +732,13 @@ export function applyCombatCommand(
     winners.forEach((x, i) => {
       const left = applyLosses(x.units, winLoss[i]!, siege.experiencePerWin);
       if (!left.length) delete s.armies[x.id];
-      else s.armies[x.id] = { ...x, units: left, ...(x.id === a.id ? { movement: 0 } : {}) };
+      else
+        s.armies[x.id] = {
+          ...x,
+          units: left,
+          // The attacker keeps the rest of its movement after a win (owner request, Phase 12b).
+          ...(x.id === a.id ? { movement: aWon ? movementAfterVictory(world, a) : 0 } : {}),
+        };
     });
     let outcome: BattleRecord['outcome'] = 'retreat';
     // Each beaten army falls back in turn (by its place in the battle), so later ones see the
@@ -890,6 +906,7 @@ export function applyCombatCommand(
   const kind: BattleRecord['kind'] = walled ? 'assault' : 'field';
   let s: GameState = { ...state, armies: { ...state.armies } };
   if (dUnits.length === 0) {
+    s.armies[army.id] = { ...army, movement: movementAfterVictory(world, army) };
     const cap = capture(world, siege, s, cmd.settlementId, army.id, cmd.onCapture === 'sack');
     return { state: cap.state, events: cap.events };
   }
@@ -922,7 +939,12 @@ export function applyCombatCommand(
   const newI = insideArmy
     ? applyLosses(insideArmy.units, iLoss, aWon ? 0 : siege.experiencePerWin)
     : [];
-  if (newA.length) s.armies[army.id] = { ...army, units: newA, movement: 0 };
+  if (newA.length)
+    s.armies[army.id] = {
+      ...army,
+      units: newA,
+      movement: aWon ? movementAfterVictory(world, army) : 0,
+    };
   else delete s.armies[army.id];
   if (insideArmy) {
     if (aWon || !newI.length) delete s.armies[insideArmy.id];

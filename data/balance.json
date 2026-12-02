@@ -527,6 +527,10 @@
     "value": [1200, 1800, 800],
     "why": "Movement per turn in hundredths: infantry 12, cavalry 18, siege 8; an army moves at its slowest unit (brief §5.8)."
   },
+  "army.battleCostPct": {
+    "value": 25,
+    "why": "Owner request (Phase 12b): a battle won by the attacker costs a quarter of its full movement; it keeps the rest to march on or attack again the same turn. A loss, or starting a siege, still ends its turn."
+  },
   "army.terrainCost": {
     "value": [200, 200, 200, 300, 300, 400, 300, 500, 400, 300, 600],
     "why": "Step cost in hundredths for plains, grassland, steppe, desert, forest, jungle, hills, mountains, marsh, tundra, ice (brief §5.8; tundra and ice added)."

@@ -35,7 +35,7 @@ function setup(armies: Partial<ArmyState>[], wars = [warKey('alpha', 'beta')]): 
 }
 
 describe('field battles', () => {
-  it('a much stronger army wins, the loser retreats away, survivors gain experience, movement is spent', () => {
+  it('a much stronger army wins, the loser retreats away, survivors gain experience, a quarter of the movement is spent', () => {
     const s = setup([
       { id: 'big', units: heavy(10) },
       { id: 'small', owner: 'beta', tile: T(101, 195), units: heavy(1) },
@@ -51,11 +51,55 @@ describe('field battles', () => {
     ]);
     const battle = r.events.find((e) => e.type === 'Battle');
     expect(battle).toMatchObject({ winner: 'attacker', attacker: 'alpha', defender: 'beta' });
-    expect(r.state.armies['big']!.movement).toBe(0);
+    // Owner request (Phase 12b): the winner keeps 12 − 3 = 9 movement to march on or attack again.
+    expect(r.state.armies['big']!.movement).toBe(900);
     expect(r.state.armies['big']!.units[0]!.exp).toBe(1);
     const small = r.state.armies['small'];
     if (small) expect(small.tile).not.toBe(T(101, 195));
     expect(r.state.rng).not.toEqual(s.rng);
+  });
+
+  it('a victorious army marches on and attacks again in the same turn (owner request)', () => {
+    const s = setup([
+      { id: 'big', units: heavy(10) },
+      { id: 'one', owner: 'beta', tile: T(99, 195), units: heavy(1) },
+      { id: 'two', owner: 'beta', tile: T(103, 195), units: heavy(1) },
+    ]);
+    const attack = (target: string): Command => ({
+      type: 'AttackArmy',
+      factionId: 'alpha',
+      armyId: 'big',
+      targetArmyId: target,
+      stance: 'aggressive',
+    });
+    const r = applyCommands(world, s, [
+      attack('one'),
+      { type: 'MoveArmy', factionId: 'alpha', armyId: 'big', path: [T(101, 195), T(102, 195)] },
+      attack('two'),
+    ]);
+    const battles = r.events.filter((e) => e.type === 'Battle');
+    expect(battles).toHaveLength(2);
+    expect(battles.every((b) => b.type === 'Battle' && b.winner === 'attacker')).toBe(true);
+    expect(r.state.armies['big']!.tile).toBe(T(102, 195));
+  });
+
+  it('a beaten attacker still loses the rest of its turn', () => {
+    const s = setup([
+      { id: 'weak', units: heavy(1) },
+      { id: 'strong', owner: 'beta', tile: T(101, 195), units: heavy(10) },
+    ]);
+    const r = applyCommands(world, s, [
+      {
+        type: 'AttackArmy',
+        factionId: 'alpha',
+        armyId: 'weak',
+        targetArmyId: 'strong',
+        stance: 'aggressive',
+      },
+    ]);
+    expect(r.events.find((e) => e.type === 'Battle')).toMatchObject({ winner: 'defender' });
+    const weak = r.state.armies['weak'];
+    if (weak) expect(weak.movement).toBe(0);
   });
 
   it('cannot attack without a war, from afar, or without movement', () => {
@@ -221,6 +265,7 @@ describe('sieges and capture', () => {
       { culture: 'arab_andalusi', by: 'alpha', untilYear: 1020 },
     ]);
     expect(r.state.armies['siege']!.tile).toBe(T(130));
+    expect(r.state.armies['siege']!.movement).toBe(900);
     expect(orderBreakdown(world, r.state.settlements, r.state.factions, 'dd').conquest).toBe(4000);
     expect(r.events.some((e) => e.type === 'SettlementCaptured' && e.sacked)).toBe(true);
   });

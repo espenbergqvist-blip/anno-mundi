@@ -158,6 +158,11 @@ export interface ArmyRules {
   riverCrossingCost: number;
   /** Fleet movement per turn (hundredths; a sea step costs 100, a diagonal 141). */
   fleetMovement: number;
+  /**
+   * Owner request (Phase 12b): a battle won by the attacker costs this percent of the army's full
+   * movement, and the army keeps the rest: it may march on or attack again in the same turn.
+   */
+  battleCostPct: number;
   attritionBp: readonly number[];
   captainCommand: readonly number[];
 }
@@ -248,6 +253,7 @@ export const DEFAULT_ARMY_RULES: ArmyRules = {
   snowCostPct: 150,
   riverCrossingCost: 600,
   fleetMovement: 4000,
+  battleCostPct: 25,
   attritionBp: [300, 500],
   captainCommand: [1, 3],
 };

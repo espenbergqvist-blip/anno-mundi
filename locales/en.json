@@ -1523,7 +1523,7 @@
   "term.conquest.title": "Recent conquest",
   "term.conquest.body": "A newly taken town is unsettled. The loss of [[order]] fades turn by turn.",
   "term.governor.title": "Governor",
-  "term.governor.body": "A family member placed in a town. A good administrator raises [[order]] and income and cuts [[corruption]]; poor traits can do the opposite.",
+  "term.governor.body": "A family member placed in a town. Any governor adds 5% to [[order]], plus 0.75% for each point of [[administration]]. A good administrator also raises income and cuts [[corruption]]; poor traits can do the opposite.",
   "term.standing.title": "Standing with the faith",
   "term.standing.body": "How the head of your faith regards your realm. Good standing adds [[order]] in every town; poor standing removes it.",
   "term.riot.title": "Riot",
