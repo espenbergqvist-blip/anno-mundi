@@ -1,7 +1,9 @@
 /**
  * npm run ui-shots — photographs the main windows in every look (Phase 12a), for review and the
  * phase report's before-and-after pictures. Run `npm run build` first.
- *   npx tsx tools/ui-shots.ts [outDir] [--themes lacquer,vellum,clean]
+ *   npx tsx tools/ui-shots.ts [outDir] [--themes lacquer,vellum,clean] [--ui 75,200]
+ * Phase 12b: --ui photographs each look at the given interface sizes (file names gain _75 etc.);
+ * --readable switches the readable font on (file names gain _readable).
  * Uses the 2D map so headless machines without WebGL 2 give the same pictures.
  */
 import { chromium, type Page } from '@playwright/test';
@@ -16,6 +18,9 @@ const out =
     : join(ROOT, 'docs/mockups/phase12a/shots');
 const ti = process.argv.indexOf('--themes');
 const themes = ti > 0 ? process.argv[ti + 1]!.split(',') : ['lacquer', 'vellum', 'clean'];
+const ui = process.argv.indexOf('--ui');
+const sizes = ui > 0 ? process.argv[ui + 1]!.split(',').map(Number) : [100];
+const readableFont = process.argv.includes('--readable');
 mkdirSync(out, { recursive: true });
 
 const server = await preview({
@@ -30,15 +35,26 @@ async function shot(page: Page, name: string) {
   await page.screenshot({ path: join(out, `${name}.png`) });
 }
 
-for (const theme of themes) {
+for (const [th, uiPct] of themes.flatMap((t) => sizes.map((u) => [t, u] as const))) {
+  const theme = `${uiPct === 100 ? th : `${th}_${uiPct}`}${readableFont ? '_readable' : ''}`;
   const page = await browser.newPage({ viewport: { width: 1600, height: 900 } });
   page.on('pageerror', (e) => errors.push(`${theme}: ${e.message}`));
-  await page.addInitScript((th) => {
-    localStorage.setItem(
-      'anno-mundi.settings',
-      JSON.stringify({ map: '2d', theme: th, uiPct: 100, scrollPct: 100, pacing: 2 }),
-    );
-  }, theme);
+  await page.addInitScript(
+    ([t, u, r]) => {
+      localStorage.setItem(
+        'anno-mundi.settings',
+        JSON.stringify({
+          map: '2d',
+          theme: t,
+          uiPct: u,
+          readableFont: r,
+          scrollPct: 100,
+          pacing: 2,
+        }),
+      );
+    },
+    [th, uiPct, readableFont] as const,
+  );
   // The front door: the title menu and the realm chooser.
   await page.goto('http://localhost:4183/?scenario=regional_slice');
   await page.getByTestId('title-new').waitFor({ timeout: 60_000 });
