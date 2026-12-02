@@ -699,3 +699,27 @@ The pass changed how results are worked out, never what they are: the same scena
 - Window layers: chooser 30, title 40, loading 50, dialogs 60. Dialogs must sit above the title, because Settings, Load, Encyclopedia and Credits open from it.
 
 **Budgets.** `check-size` adds two limits: sound ≤ 60 MB and pictures ≤ 15 MB. `measure-pan` reports how much sound is fetched on the title screen (limit 3 MB).
+
+## 33. Phase 12a implementation notes (2 December 2026): design tokens, emblems and icons
+
+**Design tokens.** `packages/ui/src/theme.css` (imported by `packages/ui/src/index.ts`) defines every colour, font, frame, radius, shadow and motion time as CSS custom properties on `:root`, with three looks selected by `<html data-theme="lacquer|vellum|clean">`. Lacquer is the default and also applies with no attribute. `main.tsx` sets the attribute from saved settings before the first render; `App.tsx` updates it when Settings changes.
+- Tokens ending in `-rgb` hold bare `r, g, b` for `rgba(var(--x-rgb), a)`.
+- `--parchment` may be a gradient: use it only as a background, never as `color`.
+- Text on accent buttons uses `--on-accent`; headings use `--heading`, `--heading-font` and `--heading-weight`.
+- New CSS must use tokens, never literal colours, so all three looks keep working. `tools/ui-shots.ts` photographs ten screens per look for review.
+
+**Fonts.** `packages/app/src/fonts.test.ts` parses Alegreya's cmap (formats 4 and 12) and fails if any Latin-script character in `/data` or `/locales` is missing, apart from three listed gaps.
+
+**Emblems** (`packages/ui/src/emblems/`). Display only, outside `sim`.
+- `emblemSpec(input)` is pure and deterministic: it hashes the realm id (FNV) and picks a system by culture group, religion and year.
+- `emblemSvg(spec, size)` returns an SVG string; `<Emblem>` renders it.
+- `RealmMark` is the component windows use. The app registers a lookup with `setEmblemSource` and the game year with `setEmblemYear`; results are cached per realm and year. Without a source it falls back to a colour dot.
+- 3D name plates take an emblem as a data URL (`Marker.emblem`), for capitals only.
+- Rules and uncertainties: `docs/mockups/phase12a/EMBLEMS.md` and `docs/HISTORY_NOTES.md`.
+
+**Icons** (`packages/ui/src/icons/`).
+- `glyphs.ts` holds 223 drawings as inner SVG for a 24×24 view box. The main ink is `currentColor`; the second tone is `var(--icon-accent)`. No fixed colours, enforced by a test.
+- `iconFor.ts` maps data to glyph ids with structural input types, so `ui` still never imports `sim`. It covers buildings (by chain, then faith, then category), units (by tags and name), resources, technologies, traits (by retinue role, keyword, effects, category), agents, statuses and the five figures. Unknown input gets `generic`.
+- `<Icon name size title>`: decorative without a title, `role="img"` with one.
+- `icons.test.ts` reads every data file and fails if a building chain, unit, resource or technology has no specific icon, or if more than 5% of traits fall back to `generic`. It also checks every path is well formed.
+- `tools/icon-sheet.ts` renders the contact sheets.
