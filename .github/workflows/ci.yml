@@ -39,25 +39,44 @@ jobs:
           COVERAGE_RUN: '1'
       - name: Build and size budget
         run: npm run build
-      - name: Install browser for smoke test
-        run: npx playwright install --with-deps chromium
-      - name: Browser smoke test
-        run: npm run e2e
-      - name: Keep the smoke-test report when it fails
-        if: failure()
-        uses: actions/upload-artifact@v7
-        with:
-          name: playwright-report
-          path: playwright-report
-          retention-days: 14
       - name: Package site for GitHub Pages
         if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
         uses: actions/upload-pages-artifact@v5
         with:
           path: dist
 
+  # Browser tests run beside the unit tests, split over two machines, so a push stays within the
+  # time limit as the suite grows (Phase 12b: 43 tests took over 25 minutes on one machine).
+  e2e:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: [1, 2]
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      - run: npm ci
+      - name: Build
+        run: npm run build
+      - name: Install browser for smoke test
+        run: npx playwright install --with-deps chromium
+      - name: Browser smoke test (part ${{ matrix.shard }} of 2)
+        run: npm run e2e -- --shard=${{ matrix.shard }}/2
+      - name: Keep the smoke-test report when it fails
+        if: failure()
+        uses: actions/upload-artifact@v7
+        with:
+          name: playwright-report-${{ matrix.shard }}
+          path: playwright-report
+          retention-days: 14
+
   deploy:
-    needs: test
+    needs: [test, e2e]
     if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
     runs-on: ubuntu-latest
     timeout-minutes: 10
