@@ -86,6 +86,7 @@ for (const uiPct of [75, 200]) {
       ['family-button', 'family-tree'],
       ['diplomacy-button', 'diplomacy'],
       ['tech-button', 'tech'],
+    ['ledger-button', 'ledger'],
       ['encyclopedia-button', 'encyclopedia'],
       ['settings-button', 'settings'],
     ] as const) {

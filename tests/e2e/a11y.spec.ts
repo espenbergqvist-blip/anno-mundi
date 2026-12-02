@@ -121,6 +121,7 @@ test('every control on the main screens has an accessible name', async ({ page }
     ['family-button', 'family-tree'],
     ['diplomacy-button', 'diplomacy'],
     ['tech-button', 'tech'],
+    ['ledger-button', 'ledger'],
     ['encyclopedia-button', 'encyclopedia'],
     ['settings-button', 'settings'],
   ] as const) {
