@@ -37,6 +37,7 @@ import {
   type LedgerLineView,
   Outliner,
   type OutlinerView,
+  closeTopTip,
   type TechView,
   EndScreen,
   Encyclopedia,
@@ -1804,6 +1805,8 @@ export function App({ map, worker }: { map: MapInput; worker: Comlink.Remote<Wor
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
       if (screenRef.current !== 'game') return;
+      // Phase 12b: Escape closes an open tooltip card before anything else.
+      if (e.key === 'Escape' && closeTopTip()) return;
       if (dialog) {
         // Information windows close with Escape (and the shortcut list with H again).
         if (e.key === 'Escape' && (dialog === 'keys' || dialog === 'encyclopedia')) setDialog(null);
@@ -1966,6 +1969,7 @@ export function App({ map, worker }: { map: MapInput; worker: Comlink.Remote<Wor
       treasury: fs.treasury,
       incomePerTurn: fs.incomePerTurn,
       expensesPerTurn: fs.expensesPerTurn,
+      parts: fs.parts,
     };
   }, [game]);
 

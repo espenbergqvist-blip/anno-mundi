@@ -36,6 +36,8 @@ export { ArmyPanel, BattleDialog, BattleReport, DiplomacyDialog } from './Milita
 export { AgentPanel, CharacterCard, FamilyTreeDialog, Initial, agentKindLabel } from './Court.tsx';
 export { UnitIcon, unitKind } from './UnitIcon.tsx';
 export { Icon } from './icons/Icon.tsx';
+export { Tip, closeTopTip } from './tips/Tip.tsx';
+export { Term, TermText, Breakdown, parseTermLinks, type BreakdownLine } from './tips/Term.tsx';
 export { Outliner, sortSettlements, type OutlinerView, type OutlinerKind } from './Outliner.tsx';
 export { Ledger, filterLedger, LEDGER_GROUPS, type LedgerLineView } from './Ledger.tsx';
 export * from './icons/iconFor.ts';

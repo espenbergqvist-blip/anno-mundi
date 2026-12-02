@@ -2,6 +2,8 @@ import { useState } from 'react';
 import { t } from './i18n.ts';
 import { UnitIcon } from './UnitIcon.tsx';
 import { RealmMark } from './emblems/RealmMark.tsx';
+import { Tip } from './tips/Tip.tsx';
+import { Breakdown, signed, Term } from './tips/Term.tsx';
 import styles from './ui.module.css';
 import type {
   ArmyActions,
@@ -93,7 +95,36 @@ export function ArmyPanel({
           {movePct}%
         </dd>
         <dt>{t('army.captain')}</dt>
-        <dd>{t('army.command', { n: a.command })}</dd>
+        <dd>
+          {a.general?.attrParts && a.general.attrs.command === a.command ? (
+            <Tip
+              testId="army-command"
+              card={() => (
+                <Breakdown
+                  title={t('character.attr.command')}
+                  term="command"
+                  total={String(a.command)}
+                  note={a.general!.name}
+                  lines={a.general!.attrParts!.command.map((p) => ({
+                    label:
+                      p.label === '@base'
+                        ? t('explain.base')
+                        : p.label === '@limit'
+                          ? t('explain.limit')
+                          : p.label,
+                    term: p.label.startsWith('@') ? undefined : 'traits',
+                    value: p.label === '@base' ? String(p.value) : signed(p.value),
+                    bad: p.label !== '@base' && p.value < 0,
+                  }))}
+                />
+              )}
+            >
+              {t('army.command', { n: a.command })}
+            </Tip>
+          ) : (
+            <Term id="command">{t('army.command', { n: a.command })}</Term>
+          )}
+        </dd>
       </dl>
       <div className={styles.postRow} data-testid="army-general">
         <span>{t('army.general')}:</span>

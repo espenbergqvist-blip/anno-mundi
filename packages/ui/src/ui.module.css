@@ -1833,3 +1833,74 @@ input[type='radio'] {
   cursor: pointer;
   z-index: 4;
 }
+
+/* Phase 12b: nested tooltip cards. Cards live outside the zoomed interface, so they scale their
+   own text with the interface size. */
+.tipAnchor {
+  cursor: help;
+  outline-offset: 2px;
+}
+.term {
+  cursor: help;
+  border-bottom: 1px dotted rgba(var(--line-rgb), 0.9);
+  outline-offset: 2px;
+}
+.term:hover,
+.term:focus-visible {
+  color: var(--heading);
+}
+.tipCard,
+.tipCardPinned {
+  position: fixed;
+  max-width: calc(22em * var(--ui-scale, 1));
+  min-width: calc(12em * var(--ui-scale, 1));
+  padding: calc(8px * var(--ui-scale, 1)) calc(11px * var(--ui-scale, 1));
+  background: var(--panel-solid);
+  color: var(--ink);
+  border: var(--frame-border);
+  border-radius: var(--radius-small);
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.45);
+  font-family: var(--serif);
+  font-size: calc(14px * var(--ui-scale, 1));
+  line-height: 1.35;
+  animation: unfoldIn var(--t-fast) var(--ease);
+}
+.tipCardPinned {
+  border-color: var(--gold);
+  box-shadow:
+    0 0 0 1px var(--gold-dim),
+    0 8px 24px rgba(0, 0, 0, 0.45);
+}
+.tipTitle {
+  display: flex;
+  justify-content: space-between;
+  gap: 1em;
+  font-weight: 700;
+  color: var(--heading);
+  margin-bottom: 0.3em;
+}
+.tipBody {
+  margin: 0;
+}
+.tipNote,
+.tipPinned {
+  margin-top: 0.4em;
+  font-size: 0.85em;
+  color: var(--ink-soft);
+}
+.breakdownTotal {
+  color: var(--ink);
+}
+.breakdownLine {
+  display: flex;
+  justify-content: space-between;
+  gap: 1.5em;
+  padding: 1px 0;
+  border-top: var(--hairline);
+}
+@media (prefers-reduced-motion: reduce) {
+  .tipCard,
+  .tipCardPinned {
+    animation: none;
+  }
+}

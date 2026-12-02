@@ -12,6 +12,8 @@ import { t } from './i18n.ts';
 import { UnitIcon, unitKind } from './UnitIcon.tsx';
 import { RealmMark } from './emblems/RealmMark.tsx';
 import { Icon } from './icons/Icon.tsx';
+import { Tip } from './tips/Tip.tsx';
+import { Breakdown } from './tips/Term.tsx';
 import { STAT_GLYPHS } from './icons/iconFor.ts';
 import styles from './ui.module.css';
 import type { SettlementEconomyView, SettlementView } from './views.ts';
@@ -42,8 +44,9 @@ function Hover({
   children: ReactNode;
   testId?: string;
 }) {
+  // Phase 12b: the breakdown opens as a nested tooltip card (hover, focus, or click to pin).
   return (
-    <div className={styles.hoverInfo} tabIndex={0} data-testid={testId}>
+    <Tip className={styles.hoverInfo} testId={testId} card={children} label={`${label} ${value}`}>
       <div className={styles.stat}>
         <small>
           {icon && <Icon name={icon} size={14} className={styles.statIcon} />}
@@ -51,10 +54,7 @@ function Hover({
         </small>
         <b className={cls}>{value}</b>
       </div>
-      <div className={styles.hoverCard} role="tooltip">
-        {children}
-      </div>
-    </div>
+    </Tip>
   );
 }
 
@@ -201,15 +201,23 @@ export function SettlementPanel({ s, econ: e, actions, onClose }: SettlementPane
               }
               testId="order-headline"
             >
-              <b>{orderLabel(e.order.total)}</b>
-              {e.order.parts.map((p) => (
-                <div key={p.key} className={styles.hoverLine}>
-                  <span>{t(`econ.order.${p.key}`)}</span>
-                  <span className={p.value < 0 ? styles.bad : ''}>
-                    {signed(Number(pct(p.value)))}%
-                  </span>
-                </div>
-              ))}
+              <Breakdown
+                title={t('econ.order')}
+                term="order"
+                total={`${pct(e.order.total)}%`}
+                note={orderLabel(e.order.total)}
+                lines={e.order.parts.map((p) => ({
+                  label: t(`econ.order.${p.key}`),
+                  term: p.key,
+                  value: `${signed(Number(pct(p.value)))}%`,
+                  bad: p.value < 0,
+                  sub: p.sub?.map((b) => ({
+                    label: b.label === '@tech' ? t('explain.tech') : b.label,
+                    value: `${signed(Number(pct(b.value)))}%`,
+                    bad: b.value < 0,
+                  })),
+                }))}
+              />
             </Hover>
             <Hover
               icon={STAT_GLYPHS.coin}
@@ -218,16 +226,22 @@ export function SettlementPanel({ s, econ: e, actions, onClose }: SettlementPane
               cls={e.income.net < 0 ? styles.bad : styles.good}
               testId="income-headline"
             >
-              {(['tax', 'trade', 'farming', 'mining', 'corruption', 'upkeep'] as const).map((k) =>
-                e.income[k] ? (
-                  <div key={k} className={styles.hoverLine}>
-                    <span>{t(`econ.income.${k}`)}</span>
-                    <span className={k === 'corruption' || k === 'upkeep' ? styles.bad : ''}>
-                      {k === 'corruption' || k === 'upkeep' ? `−${e.income[k]}` : `+${e.income[k]}`}
-                    </span>
-                  </div>
-                ) : null,
-              )}
+              <Breakdown
+                title={t('econ.income')}
+                term="income"
+                total={signed(e.income.net)}
+                lines={(['tax', 'trade', 'farming', 'mining', 'corruption', 'upkeep'] as const)
+                  .filter((k) => e.income[k])
+                  .map((k) => {
+                    const cost = k === 'corruption' || k === 'upkeep';
+                    return {
+                      label: t(`econ.income.${k}`),
+                      term: k === 'tax' ? 'tax_income' : k,
+                      value: cost ? `−${e.income[k]}` : `+${e.income[k]}`,
+                      bad: cost,
+                    };
+                  })}
+              />
             </Hover>
           </div>
           {mine && (

@@ -3,6 +3,8 @@ import { t } from './i18n.ts';
 import { RealmMark } from './emblems/RealmMark.tsx';
 import { Icon as Glyph } from './icons/Icon.tsx';
 import { STAT_GLYPHS } from './icons/iconFor.ts';
+import { Tip } from './tips/Tip.tsx';
+import { Breakdown, signed } from './tips/Term.tsx';
 import styles from './ui.module.css';
 import type { FactionSummaryView, GameView, GoalView } from './views.ts';
 
@@ -135,13 +137,59 @@ export function TopBar({
           <>
             <RealmMark id={faction.id} color={faction.color} size={24} />
             <b>{faction.name}</b>
-            <Glyph name={STAT_GLYPHS.coin} size={18} className={styles.statIcon} />
-            <span className={styles.coin} data-testid="treasury">
-              {t('top.treasury', { coin: faction.treasury.toLocaleString('en') })}
-            </span>
-            <small className={net < 0 ? styles.bad : styles.good}>
-              {t('top.perTurn', { sign: net >= 0 ? '+' : '', coin: net })}
-            </small>
+            <Tip
+              testId="treasury-tip"
+              label={t('explain.treasury')}
+              card={() => (
+                <Breakdown
+                  title={t('explain.treasury')}
+                  term="treasury"
+                  total={faction.treasury.toLocaleString('en')}
+                  lines={
+                    faction.parts
+                      ? [
+                          {
+                            label: t('explain.towns'),
+                            term: 'income',
+                            value: signed(faction.parts.towns),
+                          },
+                          {
+                            label: t('explain.garrisons'),
+                            term: 'garrison',
+                            value: signed(-faction.parts.garrisons),
+                            bad: faction.parts.garrisons > 0,
+                          },
+                          {
+                            label: t('explain.armies'),
+                            term: 'upkeep',
+                            value: signed(-faction.parts.armies),
+                            bad: faction.parts.armies > 0,
+                          },
+                          ...(faction.parts.agents
+                            ? [
+                                {
+                                  label: t('explain.agents'),
+                                  term: 'upkeep',
+                                  value: signed(-faction.parts.agents),
+                                  bad: true,
+                                },
+                              ]
+                            : []),
+                          { label: t('explain.net'), value: signed(net), bad: net < 0 },
+                        ]
+                      : [{ label: t('explain.net'), value: signed(net), bad: net < 0 }]
+                  }
+                />
+              )}
+            >
+              <Glyph name={STAT_GLYPHS.coin} size={18} className={styles.statIcon} />
+              <span className={styles.coin} data-testid="treasury">
+                {t('top.treasury', { coin: faction.treasury.toLocaleString('en') })}
+              </span>{' '}
+              <small className={net < 0 ? styles.bad : styles.good}>
+                {t('top.perTurn', { sign: net >= 0 ? '+' : '', coin: net })}
+              </small>
+            </Tip>
           </>
         ) : (
           <i>{t('top.observer')}</i>

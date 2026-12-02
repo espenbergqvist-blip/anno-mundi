@@ -3,6 +3,8 @@ import { t } from './i18n.ts';
 import { RealmMark } from './emblems/RealmMark.tsx';
 import { Icon } from './icons/Icon.tsx';
 import { iconForTrait } from './icons/iconFor.ts';
+import { Tip } from './tips/Tip.tsx';
+import { Breakdown, signed } from './tips/Term.tsx';
 import styles from './ui.module.css';
 import type { AgentActionView, AgentView, CharacterView, CourtView } from './views.ts';
 
@@ -67,7 +69,36 @@ export function CharacterCard({
         {ATTRS.map((a) => (
           <div key={a}>
             <dt>{t(`character.attr.${a}`)}</dt>
-            <dd>{c.attrs[a]}</dd>
+            <dd>
+              {c.attrParts ? (
+                <Tip
+                  testId={`attr-${a}`}
+                  label={`${t(`character.attr.${a}`)} ${c.attrs[a]}`}
+                  card={() => (
+                    <Breakdown
+                      title={t(`character.attr.${a}`)}
+                      term={a}
+                      total={String(c.attrs[a])}
+                      lines={c.attrParts![a].map((p) => ({
+                        label:
+                          p.label === '@base'
+                            ? t('explain.base')
+                            : p.label === '@limit'
+                              ? t('explain.limit')
+                              : p.label,
+                        term: p.label.startsWith('@') ? undefined : 'traits',
+                        value: p.label === '@base' ? String(p.value) : signed(p.value),
+                        bad: p.label !== '@base' && p.value < 0,
+                      }))}
+                    />
+                  )}
+                >
+                  {c.attrs[a]}
+                </Tip>
+              ) : (
+                c.attrs[a]
+              )}
+            </dd>
           </div>
         ))}
         <div>

@@ -64,12 +64,14 @@ export interface FactionSummaryView {
   treasury: number;
   incomePerTurn: number;
   expensesPerTurn: number;
+  /** Phase 12b: per-turn sources of the income and expenses. */
+  parts?: { towns: number; garrisons: number; armies: number; agents: number } | undefined;
 }
 
 export interface OrderView {
   total: number;
   /** Signed contributions in basis points, in display order. */
-  parts: { key: string; value: number }[];
+  parts: { key: string; value: number; sub?: { label: string; value: number }[] }[];
 }
 
 export interface IncomeView {
@@ -364,6 +366,8 @@ export interface CharacterView {
   deathYear: number | null;
   alive: boolean;
   attrs: AttributesView;
+  /** Phase 12b: the sources of each attribute (own value, traits, retinue, limit). */
+  attrParts?: Record<keyof AttributesView, { label: string; value: number }[]> | undefined;
   traits: { id: string; level: number; label: string; category: string }[];
   retinue: { id: string; name: string }[];
   post: { kind: 'general' | 'governor'; id: string; name: string } | null;

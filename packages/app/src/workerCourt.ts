@@ -34,6 +34,36 @@ const factionName = (f: string) =>
   f === 'independent' ? 'Independent' : (factionById.get(f)?.name ?? f);
 const colorOf = (f: string) => factionColor(f);
 
+const ATTRS = ['command', 'administration', 'piety', 'influence', 'renown'] as const;
+/**
+ * Phase 12b: where each attribute comes from: the character's own value, then every trait level
+ * and retinue member that changes it, then the limit if the sum was cut to 0–10 (Renown −5 to +5).
+ */
+function attributeSources(
+  world: World,
+  c: CharacterState,
+): Record<(typeof ATTRS)[number], { label: string; value: number }[]> {
+  const eff = effectiveAttrs(world, c);
+  const out = {} as Record<(typeof ATTRS)[number], { label: string; value: number }[]>;
+  for (const k of ATTRS) {
+    const parts = [{ label: '@base', value: c.attrs[k] }];
+    for (const id of sortedIds(c.traits)) {
+      const lv = world.traits[id]?.levels.find((l) => l.level === c.traits[id]);
+      const v = lv?.effects[k] ?? 0;
+      if (v) parts.push({ label: lv!.label, value: v });
+    }
+    for (const id of c.retinue) {
+      const r = world.retinue[id];
+      const v = r?.effects[k] ?? 0;
+      if (v) parts.push({ label: r!.name, value: v });
+    }
+    const sum = parts.reduce((n, p) => n + p.value, 0);
+    if (sum !== eff[k]) parts.push({ label: '@limit', value: eff[k] - sum });
+    out[k] = parts;
+  }
+  return out;
+}
+
 export function characterView(world: World, s: GameState, c: CharacterState, me: string | null) {
   const year = yearOf(s);
   const court = s.courts[c.faction];
@@ -55,6 +85,7 @@ export function characterView(world: World, s: GameState, c: CharacterState, me:
     deathYear: c.deathYear,
     alive: isAlive(c),
     attrs: effectiveAttrs(world, c),
+    attrParts: attributeSources(world, c),
     traits: sortedIds(c.traits).map((id) => {
       const t = world.traits[id];
       const level = c.traits[id]!;

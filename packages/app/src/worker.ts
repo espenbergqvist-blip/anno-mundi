@@ -139,7 +139,16 @@ export interface WorkerGameView {
     active: number;
   };
   /** The human players' realms (speed pass: income is no longer added up for every realm). */
-  factions: Record<string, { treasury: number; incomePerTurn: number; expensesPerTurn: number }>;
+  factions: Record<
+    string,
+    {
+      treasury: number;
+      incomePerTurn: number;
+      expensesPerTurn: number;
+      /** Phase 12b: where the money comes from and goes, per turn (they add up to the totals). */
+      parts: { towns: number; garrisons: number; armies: number; agents: number };
+    }
+  >;
   owners: Record<string, string>;
   independentNames: Record<string, string | null>;
   /** Settlements under siege that the player can see (owner request, Phase 7: shown on the map). */
@@ -367,17 +376,22 @@ function view(): WorkerGameView {
     const f = p.factionId;
     if (!f || !s.factions[f] || factions[f]) continue;
     const canTrade = (a: string, b: string) => tradeAllowed(s, a, b);
+    const parts = { towns: 0, garrisons: 0, armies: 0, agents: 0 };
     for (const id of settlementsOf(s.settlements, f)) {
-      income[f] =
-        (income[f] ?? 0) +
-        perTurn(
-          settlementIncomeYear(world, s.settlements, id, canTrade, s.factions).net,
-          s.meta.pacing,
-          s.meta.turn,
-        );
-      expenses[f] =
-        (expenses[f] ?? 0) +
-        perTurn(garrisonUpkeepYear(world, s.settlements[id]!), s.meta.pacing, s.meta.turn);
+      const town = perTurn(
+        settlementIncomeYear(world, s.settlements, id, canTrade, s.factions).net,
+        s.meta.pacing,
+        s.meta.turn,
+      );
+      const garrison = perTurn(
+        garrisonUpkeepYear(world, s.settlements[id]!),
+        s.meta.pacing,
+        s.meta.turn,
+      );
+      income[f] = (income[f] ?? 0) + town;
+      expenses[f] = (expenses[f] ?? 0) + garrison;
+      parts.towns += town;
+      parts.garrisons += garrison;
     }
     // Field armies and agents cost upkeep too.
     for (const aid of armiesOf(s.armies, f)) {
@@ -385,14 +399,17 @@ function view(): WorkerGameView {
         (t, u) => t + (world.units[u.unit]?.upkeep ?? 0),
         0,
       );
-      expenses[f] = (expenses[f] ?? 0) + perTurn(yearly, s.meta.pacing, s.meta.turn);
+      const cost = perTurn(yearly, s.meta.pacing, s.meta.turn);
+      expenses[f] = (expenses[f] ?? 0) + cost;
+      parts.armies += cost;
     }
-    expenses[f] =
-      (expenses[f] ?? 0) + perTurn(agentUpkeepYear(world, s, f), s.meta.pacing, s.meta.turn);
+    parts.agents = perTurn(agentUpkeepYear(world, s, f), s.meta.pacing, s.meta.turn);
+    expenses[f] = (expenses[f] ?? 0) + parts.agents;
     factions[f] = {
       treasury: s.factions[f]!.treasury,
       incomePerTurn: income[f] ?? 0,
       expensesPerTurn: expenses[f] ?? 0,
+      parts,
     };
   }
   return {
@@ -474,6 +491,23 @@ const ORDER_PART_SIGNS: readonly [string, 1 | -1][] = [
   ['standing', 1],
 ];
 
+/** Phase 12b: which buildings (and technologies) give a town its order, largest first. */
+function buildingOrderSources(
+  st: GameState['settlements'][string],
+  levelName: (chain: string, level: number) => string,
+): { label: string; value: number }[] {
+  const out: { label: string; value: number }[] = [];
+  for (const chain of sortedIds(st.buildings)) {
+    const level = st.buildings[chain]!;
+    const lv = world.buildings[chain]?.levels[level - 1];
+    const v = lv?.effects.reduce((n, e) => n + (e.kind === 'orderBp' ? e.value : 0), 0) ?? 0;
+    if (v) out.push({ label: levelName(chain, level), value: v });
+  }
+  const tech = st.techBonus?.['orderBp'] ?? 0;
+  if (tech) out.push({ label: '@tech', value: tech });
+  return out.sort((a, b) => b.value - a.value || (a.label < b.label ? -1 : 1));
+}
+
 function settlementDetail(id: string) {
   const s = game();
   const st = s.settlements[id];
@@ -524,9 +558,12 @@ function settlementDetail(id: string) {
     rioting: st.rioting,
     order: {
       total: ob['total']!,
-      parts: ORDER_PART_SIGNS.map(([key, sign]) => ({ key, value: sign * (ob[key] ?? 0) })).filter(
-        (p) => p.value !== 0,
-      ),
+      parts: ORDER_PART_SIGNS.map(([key, sign]) => ({
+        key,
+        value: sign * (ob[key] ?? 0),
+        // Phase 12b: the buildings' share, building by building (and the realm's technologies).
+        ...(key === 'buildings' ? { sub: buildingOrderSources(st, levelName) } : {}),
+      })).filter((p) => p.value !== 0),
     },
     income: {
       tax: pt(inc.tax),
