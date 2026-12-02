@@ -1,0 +1,582 @@
+/**
+ * The sound engine (Phase 11): plays the music, the background sound and the interface sounds
+ * through Web Audio. Browser only; display only (it never changes the game).
+ *
+ * Channels: master → music, ambience, interface and voice, each with its own volume. Browsers
+ * allow sound only after the player first clicks or presses a key, so nothing plays before
+ * `unlock()`.
+ */
+import {
+  ambienceMix,
+  LOOPS,
+  sacredCue,
+  SACRED_MAX_SEC,
+  type Listener,
+  type LoopId,
+} from './ambience.ts';
+import {
+  naturalLength,
+  renderNote,
+  renderPerc,
+  type InstrumentId,
+  type PercId,
+} from './instruments.ts';
+import {
+  barSeconds,
+  composeBar,
+  LAYERS,
+  MOOD_MIX,
+  nextBarTime,
+  noteKey,
+  PALETTES,
+  type Layer,
+  type Mood,
+  type NoteEvent,
+  type Region,
+} from './music.ts';
+import {
+  RECIPES,
+  stingCue,
+  type SoundEvent,
+  type StingOutcome,
+  type StingScale,
+  type SynthCue,
+} from './sfx.ts';
+import { SYNTH_RATE } from './synth.ts';
+
+export interface Recording {
+  id: string;
+  file: string;
+  title: string;
+  author: string;
+  source: string;
+  licence: string;
+  durationSec: number;
+  bytes: number;
+  loop: boolean;
+  startSec?: number;
+  playSec?: number | null;
+}
+
+export interface AudioSettings {
+  /** 0–100 each. */
+  master: number;
+  music: number;
+  ambience: number;
+  ui: number;
+  voice: number;
+  /** Silence everything while the game's tab or window is in the background. */
+  muteOnBlur: boolean;
+  /** Bells and the call to prayer near towns (owner decision 5). */
+  sacred: boolean;
+}
+
+export const DEFAULT_AUDIO: AudioSettings = {
+  master: 80,
+  music: 60,
+  ambience: 70,
+  ui: 70,
+  voice: 80,
+  muteOnBlur: true,
+  sacred: true,
+};
+
+export interface AudioDebug {
+  unlocked: boolean;
+  region: Region | null;
+  mood: Mood;
+  barsScheduled: number;
+  loops: Record<string, number>;
+  events: string[];
+  recordings: number;
+  master: number;
+}
+
+export interface AudioApi {
+  unlock(): void;
+  readonly unlocked: boolean;
+  setSettings(s: AudioSettings): void;
+  setMusic(region: Region | null, mood: Mood): void;
+  /** `only` limits the loops (the title screen keeps to wind and sea, so it loads little). */
+  updateAmbience(l: Listener | null, only?: readonly LoopId[]): void;
+  play(e: SoundEvent): void;
+  sting(outcome: StingOutcome, scale: StingScale): void;
+  debug(): AudioDebug;
+  /** The recordings the game ships (for the credits). */
+  recordings(): Promise<Recording[]>;
+}
+
+/** Volume slider (0–100) → gain, on a curve that sounds even. */
+export function sliderGain(v: number): number {
+  const x = Math.max(0, Math.min(100, v)) / 100;
+  return x * x;
+}
+
+/** Loudness target for recordings (root-mean-square), so every file plays at a similar level. */
+const TARGET_RMS = { loop: 0.1, shot: 0.16 } as const;
+/** Gain for a recording measured at `measured` RMS, never boosting quiet files more than 6×. */
+export function normaliseGain(measured: number, kind: 'loop' | 'shot'): number {
+  if (!(measured > 0)) return 1;
+  return Math.min(6, Math.max(0.1, TARGET_RMS[kind] / measured));
+}
+
+function measureRms(buf: AudioBuffer): number {
+  const ch = buf.getChannelData(0);
+  let s = 0;
+  let n = 0;
+  for (let i = 0; i < ch.length; i += 16) {
+    s += ch[i]! * ch[i]!;
+    n++;
+  }
+  return Math.sqrt(s / Math.max(1, n));
+}
+
+interface MusicPlayer {
+  region: Region;
+  bus: GainNode;
+  layers: Record<Layer, GainNode>;
+  start: number;
+  bar: number;
+  nextAt: number;
+  seed: number;
+  stopped: boolean;
+}
+
+interface LoopVoice {
+  src: AudioBufferSourceNode | null;
+  gain: GainNode;
+  pan: StereoPannerNode;
+  norm: number;
+  loading: boolean;
+  quietSince: number;
+}
+
+export function createAudio(baseUrl: string): AudioApi {
+  let ctx: AudioContext | null = null;
+  let settings: AudioSettings = { ...DEFAULT_AUDIO };
+  let master: GainNode | null = null;
+  const bus: Partial<Record<'music' | 'ambience' | 'ui' | 'voice', GainNode>> = {};
+  let duck: GainNode | null = null;
+  let blurred = false;
+  const events: string[] = [];
+  let barsScheduled = 0;
+
+  // ---- recordings ----
+  let manifest: Promise<Map<string, Recording>> | null = null;
+  const buffers = new Map<string, Promise<{ buf: AudioBuffer; norm: number } | null>>();
+  function recordingsMap(): Promise<Map<string, Recording>> {
+    manifest ??= fetch(`${baseUrl}recordings.json`)
+      .then((r) => (r.ok ? (r.json() as Promise<Recording[]>) : []))
+      .then((list) => new Map(list.map((x) => [x.id, x])))
+      .catch(() => new Map<string, Recording>());
+    return manifest;
+  }
+  let known = new Map<string, Recording>();
+  void recordingsMap().then((m) => (known = m));
+  /** A recording or one of its alternates (`id_2`, `id_3`…), chosen at random each time. */
+  function variant(id: string): string {
+    const ids = [id];
+    for (let n = 2; known.has(`${id}_${n}`); n++) ids.push(`${id}_${n}`);
+    return ids[Math.floor(Math.random() * ids.length)]!;
+  }
+  function loadRecording(id: string): Promise<{ buf: AudioBuffer; norm: number } | null> {
+    const hit = buffers.get(id);
+    if (hit) return hit;
+    const p = recordingsMap().then(async (m) => {
+      const rec = m.get(id);
+      if (!rec || !ctx) return null;
+      try {
+        const res = await fetch(`${baseUrl}${rec.file}`);
+        if (!res.ok) return null;
+        const buf = await ctx.decodeAudioData(await res.arrayBuffer());
+        return { buf, norm: normaliseGain(measureRms(buf), rec.loop ? 'loop' : 'shot') };
+      } catch {
+        return null;
+      }
+    });
+    buffers.set(id, p);
+    return p;
+  }
+
+  // ---- code-made notes ----
+  const notes = new Map<string, AudioBuffer>();
+  function toBuffer(x: Float32Array): AudioBuffer {
+    const b = ctx!.createBuffer(1, x.length, SYNTH_RATE);
+    b.copyToChannel(x as Float32Array<ArrayBuffer>, 0);
+    return b;
+  }
+  function noteBuffer(inst: InstrumentId, freq: number, len: number): AudioBuffer {
+    const l = naturalLength(inst) ?? len;
+    const key = noteKey(inst, freq, l);
+    let b = notes.get(key);
+    if (!b) {
+      b = toBuffer(renderNote(inst, freq, l));
+      notes.set(key, b);
+    }
+    return b;
+  }
+  function percBuffer(id: PercId): AudioBuffer {
+    const key = `perc:${id}`;
+    let b = notes.get(key);
+    if (!b) {
+      b = toBuffer(renderPerc(id));
+      notes.set(key, b);
+    }
+    return b;
+  }
+
+  function playBuffer(
+    buf: AudioBuffer,
+    dest: AudioNode,
+    at: number,
+    gain: number,
+    pan = 0,
+    offset = 0,
+    duration?: number,
+  ): AudioBufferSourceNode {
+    const c = ctx!;
+    const src = c.createBufferSource();
+    src.buffer = buf;
+    const g = c.createGain();
+    g.gain.value = gain;
+    let node: AudioNode = g;
+    if (pan) {
+      const p = c.createStereoPanner();
+      p.pan.value = pan;
+      g.connect(p);
+      node = p;
+    }
+    src.connect(g);
+    node.connect(dest);
+    // Fade the last moments so a recording cut short (or trimmed on disk) never ends in a click.
+    const len = Math.min(duration ?? Infinity, buf.duration - offset);
+    const fade = Math.min(0.6, len / 4);
+    g.gain.setValueAtTime(gain, at + len - fade);
+    g.gain.linearRampToValueAtTime(0, at + len);
+    if (duration !== undefined) src.start(at, offset, duration);
+    else src.start(at, offset);
+    return src;
+  }
+
+  function playCue(cue: SynthCue, dest: AudioNode, gain: number): void {
+    const t0 = ctx!.currentTime + 0.02;
+    for (const n of cue.notes) {
+      const buf = n.perc ? percBuffer(n.perc) : noteBuffer(n.inst!, n.freq!, n.len);
+      playBuffer(buf, dest, t0 + n.at, n.gain * gain);
+    }
+  }
+
+  // ---- channels ----
+  function applyLevels(): void {
+    if (!ctx || !master) return;
+    const t = ctx.currentTime;
+    const m = blurred && settings.muteOnBlur ? 0 : sliderGain(settings.master);
+    master.gain.setTargetAtTime(m, t, 0.15);
+    bus.music?.gain.setTargetAtTime(sliderGain(settings.music) * 0.7, t, 0.1);
+    bus.ambience?.gain.setTargetAtTime(sliderGain(settings.ambience), t, 0.1);
+    bus.ui?.gain.setTargetAtTime(sliderGain(settings.ui), t, 0.05);
+    bus.voice?.gain.setTargetAtTime(sliderGain(settings.voice), t, 0.05);
+  }
+  function onVisibility(): void {
+    blurred = document.visibilityState === 'hidden' || !document.hasFocus();
+    applyLevels();
+  }
+
+  // ---- music ----
+  let musicRegion: Region | null = null;
+  let mood: Mood = 'title';
+  let player: MusicPlayer | null = null;
+  let timer: ReturnType<typeof setInterval> | null = null;
+  const prerender: { inst: InstrumentId; freq: number; len: number }[] = [];
+  let prerendering = false;
+
+  function startPlayer(region: Region): MusicPlayer {
+    const c = ctx!;
+    const b = c.createGain();
+    b.gain.value = 0;
+    b.connect(duck!);
+    const layers = {} as Record<Layer, GainNode>;
+    for (const l of LAYERS) {
+      const g = c.createGain();
+      g.gain.value = MOOD_MIX[mood][l];
+      g.connect(b);
+      layers[l] = g;
+    }
+    // Start a moment later and make the first two bars' notes ahead, a few at a time, so the
+    // music starting never stalls a frame of the map.
+    const start = c.currentTime + 1.5;
+    b.gain.setTargetAtTime(1, start, 1.2);
+    // Each listening session gets its own phrases; the palette's character stays.
+    const seed = Math.floor(Math.random() * 1e9);
+    const p = PALETTES[region];
+    queuePrerender([...composeBar(p, 0, mood, seed), ...composeBar(p, 1, mood, seed)]);
+    return { region, bus: b, layers, start, bar: 0, nextAt: start, seed, stopped: false };
+  }
+  function stopPlayer(p: MusicPlayer): void {
+    if (!ctx) return;
+    p.stopped = true;
+    p.bus.gain.setTargetAtTime(0, ctx.currentTime, 1.0);
+    setTimeout(() => p.bus.disconnect(), 6000);
+  }
+  function queuePrerender(evs: NoteEvent[]): void {
+    for (const e of evs)
+      if (e.inst && e.freq) {
+        const l = naturalLength(e.inst) ?? e.len;
+        if (!notes.has(noteKey(e.inst, e.freq, l)))
+          prerender.push({ inst: e.inst, freq: e.freq, len: e.len });
+      }
+    if (!prerendering) pumpPrerender();
+  }
+  function pumpPrerender(): void {
+    const next = prerender.shift();
+    if (!next || !ctx) {
+      prerendering = false;
+      return;
+    }
+    prerendering = true;
+    noteBuffer(next.inst, next.freq, next.len);
+    setTimeout(pumpPrerender, 0);
+  }
+  function scheduleMusic(): void {
+    if (!ctx || !player || player.stopped) return;
+    const p = PALETTES[player.region];
+    const barSec = barSeconds(p);
+    while (player.nextAt < ctx.currentTime + 0.8) {
+      const evs = composeBar(p, player.bar, mood, player.seed);
+      const mix = MOOD_MIX[mood];
+      for (const e of evs) {
+        if (mix[e.layer] <= 0 && player.layers[e.layer].gain.value <= 0.001) continue;
+        const buf = e.perc ? percBuffer(e.perc) : noteBuffer(e.inst!, e.freq!, e.len);
+        playBuffer(buf, player.layers[e.layer], player.nextAt + e.at, e.gain, e.pan);
+      }
+      barsScheduled++;
+      player.bar++;
+      player.nextAt = player.start + player.bar * barSec;
+      // Make the next bar's notes now, a few at a time, so playing them never stalls a frame.
+      queuePrerender(composeBar(p, player.bar, mood, player.seed));
+    }
+  }
+  function setMood(next: Mood): void {
+    if (next === mood) return;
+    mood = next;
+    if (!ctx || !player) return;
+    const p = PALETTES[player.region];
+    const barSec = barSeconds(p);
+    const at = nextBarTime(ctx.currentTime, player.start, barSec);
+    for (const l of LAYERS)
+      player.layers[l].gain.setTargetAtTime(MOOD_MIX[mood][l], at, barSec / 3);
+  }
+  function setRegion(region: Region | null): void {
+    if (region === musicRegion) return;
+    musicRegion = region;
+    if (!ctx) return;
+    if (player) stopPlayer(player);
+    player = region ? startPlayer(region) : null;
+  }
+
+  // ---- ambience ----
+  const loops = new Map<LoopId, LoopVoice>();
+  let lastSacred = -1e9;
+  let raining = false;
+  let weatherAt = 0;
+  const LOOP_STAND_IN: Partial<Record<LoopId, string>> = { amb_desert_wind: 'amb_wind' };
+  function loopVoice(id: LoopId): LoopVoice {
+    let v = loops.get(id);
+    if (!v) {
+      const c = ctx!;
+      const gain = c.createGain();
+      gain.gain.value = 0;
+      const pan = c.createStereoPanner();
+      gain.connect(pan);
+      pan.connect(bus.ambience!);
+      v = { src: null, gain, pan, norm: 1, loading: false, quietSince: 0 };
+      loops.set(id, v);
+    }
+    return v;
+  }
+  function updateAmbience(l: Listener | null, only?: readonly LoopId[]): void {
+    if (!ctx || !bus.ambience) return;
+    const now = ctx.currentTime;
+    // Display weather: now and then a spell of rain over land that has rain.
+    if (l && now > weatherAt) {
+      const wet = l.land.forest + l.land.jungle + l.land.farm + l.land.grass + l.land.marsh;
+      raining = Math.random() < 0.3 * Math.min(1, wet * 1.5);
+      weatherAt = now + 90 + Math.random() * 150;
+    }
+    const full = l ? ambienceMix({ ...l, raining }) : {};
+    const mix = only
+      ? Object.fromEntries(only.flatMap((k) => (full[k] ? [[k, full[k]]] : [])))
+      : full;
+    for (const id of LOOPS) {
+      const target = mix[id];
+      if (!target && !loops.has(id)) continue;
+      const v = loopVoice(id);
+      const g = target?.gain ?? 0;
+      v.gain.gain.setTargetAtTime(g * v.norm, now, 1.2);
+      v.pan.pan.setTargetAtTime(target?.pan ?? 0, now, 0.8);
+      if (g > 0) {
+        v.quietSince = 0;
+        // A loop without its own recording borrows a close one (desert wind → wind).
+        const recId = known.has(id) ? id : LOOP_STAND_IN[id];
+        if (!v.src && !v.loading && recId && known.has(recId)) {
+          v.loading = true;
+          void loadRecording(variant(recId)).then((r) => {
+            v.loading = false;
+            if (!r || !ctx || v.src) return;
+            v.norm = r.norm;
+            const src = ctx.createBufferSource();
+            src.buffer = r.buf;
+            src.loop = true;
+            src.connect(v.gain);
+            // Start somewhere inside the loop so repeats do not line up.
+            src.start(ctx.currentTime, Math.random() * r.buf.duration);
+            v.src = src;
+          });
+        }
+      } else if (v.src) {
+        if (!v.quietSince) v.quietSince = now;
+        else if (now - v.quietSince > 8) {
+          v.src.stop();
+          v.src.disconnect();
+          v.src = null;
+        }
+      }
+    }
+    // Thunder now and then in the rain: about once every two minutes (this runs twice a second).
+    if (raining && l && Math.random() < 0.004 && known.has('amb_thunder'))
+      void loadRecording('amb_thunder').then((r) => {
+        if (r && ctx && bus.ambience)
+          playBuffer(r.buf, bus.ambience, ctx.currentTime + 0.1, r.norm * 0.5, Math.random() - 0.5);
+      });
+    // Bells and the call to prayer: real recordings, short and distant (owner decision 5).
+    const cue = l ? sacredCue(l, now, lastSacred, settings.sacred) : null;
+    if (cue && known.has(cue.id)) {
+      lastSacred = now;
+      const id = variant(cue.id);
+      const rec = known.get(id)!;
+      void loadRecording(id).then((r) => {
+        if (!r || !ctx || !bus.ambience) return;
+        const c = ctx;
+        const lp = c.createBiquadFilter();
+        lp.type = 'lowpass';
+        lp.frequency.value = 2200;
+        const g = c.createGain();
+        const t = c.currentTime + 0.05;
+        const len = Math.min(SACRED_MAX_SEC, rec.playSec ?? r.buf.duration);
+        g.gain.setValueAtTime(0, t);
+        g.gain.linearRampToValueAtTime(cue.gain * r.norm, t + 1.2);
+        g.gain.setValueAtTime(cue.gain * r.norm, t + len - 2.5);
+        g.gain.linearRampToValueAtTime(0, t + len);
+        const p = c.createStereoPanner();
+        p.pan.value = cue.pan;
+        const src = c.createBufferSource();
+        src.buffer = r.buf;
+        src.connect(lp).connect(g).connect(p).connect(bus.ambience);
+        src.start(t, rec.startSec ?? 0, len);
+        events.push(`sacred:${id}`);
+      });
+    }
+  }
+
+  function note(e: string): void {
+    events.push(e);
+    if (events.length > 40) events.shift();
+  }
+
+  const lastPlayed = new Map<SoundEvent, number>();
+  const api: AudioApi = {
+    get unlocked() {
+      return ctx !== null;
+    },
+    unlock() {
+      if (ctx) {
+        if (ctx.state === 'suspended') void ctx.resume();
+        return;
+      }
+      const C =
+        window.AudioContext ??
+        (window as unknown as { webkitAudioContext: typeof AudioContext }).webkitAudioContext;
+      if (!C) return;
+      ctx = new C();
+      master = ctx.createGain();
+      master.connect(ctx.destination);
+      duck = ctx.createGain();
+      for (const k of ['music', 'ambience', 'ui', 'voice'] as const) {
+        const g = ctx.createGain();
+        g.connect(master);
+        bus[k] = g;
+      }
+      duck.connect(bus.music!);
+      document.addEventListener('visibilitychange', onVisibility);
+      window.addEventListener('blur', onVisibility);
+      window.addEventListener('focus', onVisibility);
+      applyLevels();
+      note('unlock');
+      const region = musicRegion;
+      musicRegion = null;
+      setRegion(region);
+      timer = setInterval(scheduleMusic, 200);
+      void timer;
+    },
+    setSettings(s) {
+      settings = { ...s };
+      applyLevels();
+    },
+    setMusic(region, m) {
+      setMood(m);
+      setRegion(region);
+    },
+    updateAmbience,
+    play(e) {
+      note(e);
+      if (!ctx || !bus.ui) return;
+      const now = ctx.currentTime;
+      if (now - (lastPlayed.get(e) ?? -1) < 0.08) return;
+      lastPlayed.set(e, now);
+      const r = RECIPES[e];
+      const found = r.recordings.find((id) => known.has(id));
+      const rec = found ? variant(found) : undefined;
+      if (rec) {
+        const info = known.get(rec)!;
+        void loadRecording(rec).then((x) => {
+          if (!x || !ctx || !bus.ui) return;
+          playBuffer(
+            x.buf,
+            bus.ui,
+            ctx.currentTime + 0.01,
+            x.norm * r.gain,
+            0,
+            info.startSec ?? 0,
+            info.playSec ?? Math.min(4, x.buf.duration),
+          );
+        });
+      } else playCue(r.synth, bus.ui, r.gain);
+    },
+    sting(outcome, scale) {
+      note(`sting:${outcome}:${scale}`);
+      if (!ctx || !bus.ui || !duck) return;
+      const t = ctx.currentTime;
+      // Music steps back while the cue plays.
+      duck.gain.setTargetAtTime(0.25, t, 0.1);
+      duck.gain.setTargetAtTime(1, t + 3.5, 0.8);
+      playCue(stingCue(outcome, scale), bus.ui, 0.8);
+    },
+    debug() {
+      const loopGains: Record<string, number> = {};
+      for (const [id, v] of loops)
+        if (v.src) loopGains[id] = Math.round(v.gain.gain.value * 1000) / 1000;
+      return {
+        unlocked: ctx !== null,
+        region: musicRegion,
+        mood,
+        barsScheduled,
+        loops: loopGains,
+        events: [...events],
+        recordings: known.size,
+        master: master ? master.gain.value : 0,
+      };
+    },
+    recordings: () => recordingsMap().then((m) => [...m.values()]),
+  };
+  return api;
+}
