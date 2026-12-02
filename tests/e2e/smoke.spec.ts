@@ -189,7 +189,8 @@ test('the Byzantine player can set taxes, build and recruit, and income arrives 
   const errors = collectErrors(page);
   await ready(page);
   const treasury = async () =>
-    Number((await page.getByTestId('treasury').textContent())!.replace(/[^0-9]/g, ''));
+    // The shown number counts to its new value (Phase 12b); data-value holds the value itself.
+    Number(await page.getByTestId('treasury').getAttribute('data-value'));
   const start = await treasury();
   await clickSettlement(page, 'thessaloniki');
   const panel = page.getByTestId('settlement-panel');

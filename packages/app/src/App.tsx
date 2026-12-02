@@ -38,6 +38,9 @@ import {
   type LedgerLineView,
   Outliner,
   type OutlinerView,
+  AttackAlerts,
+  type AttackAlertView,
+  SealStamp,
   closeTopTip,
   type TechView,
   EndScreen,
@@ -137,7 +140,7 @@ import {
   unitById,
 } from './staticData.ts';
 import { courtLines, diplomacyLines } from './court.ts';
-import { battleReport, militaryLines } from './military.ts';
+import { attacksOn, battleReport, militaryLines } from './military.ts';
 import type {
   ArmyDetail,
   BattleOrder,
@@ -209,6 +212,9 @@ function settlementView(id: string, owners: Record<string, string>): SettlementV
     fieldProvenance: { ...s.fieldProvenance },
   };
 }
+
+/** Owner request (December 2026): the colour attacked towns flash in. */
+const ATTACK_RED = '#e0302a';
 
 /** Phase 12b: whether the outliner is folded away, kept in this browser. */
 const OUTLINER_KEY = 'anno-mundi.outliner';
@@ -602,6 +608,8 @@ export function App({ map, worker }: { map: MapInput; worker: Comlink.Remote<Wor
   const [army, setArmy] = useState<ArmyDetail | null>(null);
   const [battle, setBattle] = useState<PendingBattle | null>(null);
   const [report, setReport] = useState<BattleReportView | null>(null);
+  /** Owner request (December 2026): attacks on the player during the turn, shown plainly. */
+  const [attacks, setAttacks] = useState<AttackAlertView[]>([]);
   const [relations, setRelations] = useState<RelationsView | null>(null);
   const [realm, setRealm] = useState<string | null>(null);
   const [dealOpts, setDealOpts] = useState<DealOptionsView | null>(null);
@@ -726,7 +734,8 @@ export function App({ map, worker }: { map: MapInput; worker: Comlink.Remote<Wor
       view = v;
       viewRef.current = v;
       setMapReady(true);
-      v.attachMinimap(document.querySelector<HTMLCanvasElement>('canvas[aria-label="Minimap"]'));
+      // Found by its marker, not its label, which changes with the language.
+      v.attachMinimap(document.querySelector<HTMLCanvasElement>('canvas[data-minimap]'));
       (window as unknown as { __anno: unknown }).__anno = {
         view: v,
         screenPositionOf: (id: string) => v.screenPositionOf(id),
@@ -1060,7 +1069,18 @@ export function App({ map, worker }: { map: MapInput; worker: Comlink.Remote<Wor
           playerNo: r.view.hotseat.active + 1,
           summary: buildSummary(r.view),
         });
-      } else setSummary(buildSummary(r.view));
+      } else {
+        setSummary(buildSummary(r.view));
+        const hits = resolved ? attacksOn(r.events, r.view.playerFactionId) : [];
+        setAttacks(hits);
+        if (hits.length) {
+          audio.play('war');
+          // Towns that were attacked flash red on the map.
+          const red: Record<string, string> = {};
+          for (const a of hits) if (a.settlement) red[a.settlement] = ATTACK_RED;
+          if (Object.keys(red).length) setFlashes((f) => ({ ...f, ...red }));
+        }
+      }
       // The autosave follows once the screen has asked for its new picture (speed pass): it used
       // to go first and hold the map, the panels and the End turn button back while it packed.
       const v = r.view;
@@ -1070,12 +1090,33 @@ export function App({ map, worker }: { map: MapInput; worker: Comlink.Remote<Wor
     }
   }, [busy, game, worker, autosave]);
 
+  // Phase 12b: a wax seal presses where a confirming order was given (build, recruit, treaty, war).
+  const lastPointer = useRef({ x: 0, y: 0 });
+  useEffect(() => {
+    const onDown = (e: PointerEvent) => {
+      lastPointer.current = { x: e.clientX, y: e.clientY };
+    };
+    window.addEventListener('pointerdown', onDown, true);
+    return () => window.removeEventListener('pointerdown', onDown, true);
+  }, []);
+  const [stamp, setStamp] = useState<{ n: number; x: number; y: number; realm: string } | null>(
+    null,
+  );
+  const clearStamp = useCallback(() => setStamp(null), []);
+
   const send = useCallback(
     async (cmd: Command): Promise<GameEvent[] | null> => {
       const r = await worker.command(cmd);
       if (r.ok) {
         setGame(r.view);
-        audio.play(commandSound(cmd));
+        const sound = commandSound(cmd);
+        audio.play(sound);
+        const realm = r.view.playerFactionId;
+        if (
+          realm &&
+          (sound === 'build' || sound === 'recruit' || sound === 'treaty' || sound === 'war')
+        )
+          setStamp((s) => ({ n: (s?.n ?? 0) + 1, ...lastPointer.current, realm }));
         tutorialHit({ kind: 'command', type: cmd.type });
         return r.events;
       }
@@ -2456,6 +2497,17 @@ export function App({ map, worker }: { map: MapInput; worker: Comlink.Remote<Wor
           }}
         />
       )}
+      {attacks.length > 0 && inGame && !handover && (
+        <AttackAlerts
+          items={attacks}
+          onShow={(a) => {
+            viewRef.current?.centerOn(a.col, a.row);
+            if (a.settlement) setFlashes((f) => ({ ...f, [a.settlement!]: ATTACK_RED }));
+          }}
+          onReport={(a) => setReport(a.report)}
+          onClose={() => setAttacks([])}
+        />
+      )}
       {notices.length > 0 && inGame && <Notices items={notices} onClose={() => setNotices([])} />}
       {story && !dialog && !battle && inGame && (
         <StoryDialog
@@ -2521,6 +2573,9 @@ export function App({ map, worker }: { map: MapInput; worker: Comlink.Remote<Wor
       )}
       {debug && game && <DebugOverlay game={game} stats={stats} hash={debugHash} />}
       {dialog === 'tech' && techs && <TechWindow v={techs} onClose={() => setDialog(null)} />}
+      {stamp && (
+        <SealStamp key={stamp.n} x={stamp.x} y={stamp.y} realm={stamp.realm} onDone={clearStamp} />
+      )}
       {dialog === 'ledger' && <Ledger lines={ledgerLines} onClose={() => setDialog(null)} />}
       {tutorial && !tutorial.hidden && game && !handover && inGame && (
         <TutorialCard

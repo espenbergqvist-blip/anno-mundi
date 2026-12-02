@@ -1574,5 +1574,18 @@
   "explain.treasury": "Treasury",
   "explain.parts": "Where it comes from",
   "keys.action.ledger": "Ledger of messages",
-  "keys.action.outliner": "Outliner"
+  "keys.action.outliner": "Outliner",
+  "attack.heading": "You were attacked",
+  "attack.title": "{attacker} attacked you at {place}",
+  "attack.won.retreat": "You held. The attackers fell back.",
+  "attack.won.destroyed": "You held. The attacking army was destroyed.",
+  "attack.won.held": "You held {place}.",
+  "attack.lost.retreat": "You were defeated. Your army fell back.",
+  "attack.lost.destroyed": "You were defeated. Your army was destroyed.",
+  "attack.lost.captured": "You were defeated. {place} has fallen.",
+  "attack.lost.siege": "You were defeated. {place} is now under siege.",
+  "attack.losses": "You lost {lost} of {men} men; they lost {theirLost} of {theirMen}.",
+  "attack.show": "Show on the map",
+  "attack.report": "Battle report",
+  "attack.more": "…and {n} more battles in the turn summary."
 }

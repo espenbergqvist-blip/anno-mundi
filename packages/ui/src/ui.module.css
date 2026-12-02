@@ -266,6 +266,12 @@
   position: absolute;
   bottom: 12px;
   right: 12px;
+  /* Phase 12b: one line that stops short of the minimap, ending in … when the text is long. */
+  left: 390px;
+  text-align: right;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
   color: var(--ink-light);
   font-family: var(--sans);
   font-size: 12px;
@@ -1939,4 +1945,153 @@ input[type='radio'] {
 .moveTo select {
   flex: 1;
   min-width: 0;
+}
+
+/* Phase 12b: a wax seal pressed where an order was confirmed. */
+.seal {
+  position: fixed;
+  z-index: 300;
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  pointer-events: none;
+  background: radial-gradient(circle at 35% 30%, #c4473a, #8e231b 60%, #6a1812);
+  box-shadow:
+    inset 0 0 0 3px rgba(0, 0, 0, 0.18),
+    0 3px 8px rgba(0, 0, 0, 0.45);
+  animation: sealPress 900ms var(--ease) forwards;
+}
+@keyframes sealPress {
+  0% {
+    transform: scale(1.7) rotate(-12deg);
+    opacity: 0;
+  }
+  25% {
+    transform: scale(0.94) rotate(0deg);
+    opacity: 1;
+  }
+  35% {
+    transform: scale(1);
+  }
+  75% {
+    opacity: 1;
+  }
+  100% {
+    transform: scale(1);
+    opacity: 0;
+  }
+}
+
+/* Owner request (December 2026): attacks on the player during the turn. */
+.attackAlerts {
+  position: absolute;
+  top: calc(var(--topbar-h, 52px) + 16px);
+  left: 50%;
+  transform: translateX(-50%);
+  width: min(460px, calc(100vw / var(--ui-scale, 1) - 32px));
+  z-index: 45;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  align-items: stretch;
+}
+.attackCard {
+  background: var(--panel-solid);
+  color: var(--ink);
+  border: 2px solid var(--alert-line);
+  border-radius: var(--radius);
+  box-shadow:
+    0 0 0 4px rgba(var(--accent-rgb), 0.25),
+    0 12px 30px rgba(0, 0, 0, 0.55);
+  padding: 10px 14px;
+  font-family: var(--serif);
+  animation: attackIn 650ms var(--ease);
+}
+.attackLost {
+  border-color: var(--bad);
+}
+.attackWon {
+  border-color: var(--good);
+  box-shadow:
+    0 0 0 4px rgba(var(--good-rgb), 0.22),
+    0 12px 30px rgba(0, 0, 0, 0.55);
+}
+.attackHead {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 16px;
+}
+.attackMark {
+  color: var(--bad);
+  display: inline-flex;
+  animation: attackPulse 1.1s ease-in-out 4;
+}
+.attackOutcome {
+  margin: 6px 0 2px;
+  font-size: 17px;
+  font-weight: 700;
+}
+.attackLost .attackOutcome {
+  color: var(--bad);
+}
+.attackWon .attackOutcome {
+  color: var(--good);
+}
+.attackLosses {
+  font-size: 13px;
+  color: var(--ink-soft);
+}
+.attackButtons {
+  display: flex;
+  gap: 8px;
+  margin-top: 8px;
+}
+.attackMore {
+  text-align: center;
+  color: var(--ink-light);
+  text-shadow: 0 1px 2px #000;
+}
+.attackDismiss {
+  composes: button;
+  align-self: center;
+}
+@keyframes attackIn {
+  0% {
+    transform: translateY(-24px) scale(0.96);
+    opacity: 0;
+  }
+  45% {
+    transform: translateY(0) scale(1.02);
+    opacity: 1;
+  }
+  55% {
+    transform: translateX(-7px);
+  }
+  65% {
+    transform: translateX(6px);
+  }
+  75% {
+    transform: translateX(-4px);
+  }
+  85% {
+    transform: translateX(2px);
+  }
+  100% {
+    transform: none;
+  }
+}
+@keyframes attackPulse {
+  50% {
+    transform: scale(1.3);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .attackCard,
+  .attackMark {
+    animation: none;
+  }
 }

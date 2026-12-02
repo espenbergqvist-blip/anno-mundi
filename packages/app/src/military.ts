@@ -1,6 +1,6 @@
 /** Turns battle and war events into the words and tables the screen shows. */
 import { MAP_COLS, type BattleRecord, type GameEvent } from '@anno/sim';
-import { t, type BattleReportView, type SummaryLineView } from '@anno/ui';
+import { t, type AttackAlertView, type BattleReportView, type SummaryLineView } from '@anno/ui';
 import { factionById, mapMeta, settlementById, unitById } from './staticData.ts';
 import { factionColor } from './colors.ts';
 
@@ -245,4 +245,55 @@ export function militaryLines(
     }
   }
   return lines;
+}
+
+/**
+ * Owner request (December 2026): attacks on the player during the turn are shown plainly, with
+ * how the battle ended and what each side lost. Battles the player fought as the defender, in the
+ * order they happened.
+ */
+export function attacksOn(events: readonly GameEvent[], me: string | null): AttackAlertView[] {
+  if (!me) return [];
+  const out: AttackAlertView[] = [];
+  for (const e of events) {
+    if (e.type !== 'Battle' || e.defender !== me || e.attacker === me) continue;
+    const place = e.settlement ? nameOf(e.settlement) : placeName(e.tile);
+    const won = e.winner === 'defender';
+    const outcome = won
+      ? e.outcome === 'destroyed'
+        ? t('attack.won.destroyed')
+        : e.outcome === 'held'
+          ? t('attack.won.held', { place })
+          : t('attack.won.retreat')
+      : e.outcome === 'captured-settlement'
+        ? t('attack.lost.captured', { place })
+        : e.outcome === 'siege-begun'
+          ? t('attack.lost.siege', { place })
+          : e.outcome === 'destroyed'
+            ? t('attack.lost.destroyed')
+            : t('attack.lost.retreat');
+    const sum = (u: BattleRecord['attackerUnits']) => ({
+      men: u.reduce((n, x) => n + x.men, 0),
+      lost: u.reduce((n, x) => n + x.lost, 0),
+    });
+    const mine = sum(e.defenderUnits);
+    const theirs = sum(e.attackerUnits);
+    out.push({
+      title: t('attack.title', { attacker: factionName(e.attacker), place }),
+      attacker: e.attacker,
+      won,
+      outcome,
+      losses: t('attack.losses', {
+        lost: mine.lost.toLocaleString('en'),
+        men: mine.men.toLocaleString('en'),
+        theirLost: theirs.lost.toLocaleString('en'),
+        theirMen: theirs.men.toLocaleString('en'),
+      }),
+      col: e.tile % MAP_COLS,
+      row: Math.floor(e.tile / MAP_COLS),
+      settlement: e.settlement,
+      report: battleReport(e, me),
+    });
+  }
+  return out;
 }

@@ -67,6 +67,7 @@ export function MinimapCanvas({ canvasRef }: { canvasRef: (c: HTMLCanvasElement 
       height={512}
       className={styles.minimap}
       aria-label={t('minimap.label')}
+      data-minimap=""
     />
   );
 }

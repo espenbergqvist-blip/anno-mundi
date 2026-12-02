@@ -1,7 +1,7 @@
 import { StrictMode } from 'react';
 import { createRoot } from 'react-dom/client';
 import * as Comlink from 'comlink';
-import { LoadingVignette, t } from '@anno/ui';
+import { LoadingVignette, setPseudoLocale, t } from '@anno/ui';
 import { App, pickVignette } from './App.tsx';
 import { loadMap } from './mapData.ts';
 import type { WorkerApi } from './worker.ts';
@@ -12,6 +12,10 @@ import './global.css';
 const firstSettings = loadSettings();
 document.documentElement.dataset.theme = firstSettings.theme;
 document.documentElement.dataset.font = firstSettings.readableFont ? 'readable' : 'period';
+// Phase 12b: test languages for layout checks: ?pseudo=long (texts 40% longer), ?pseudo=rtl.
+const pseudoMode = new URLSearchParams(window.location.search).get('pseudo');
+if (pseudoMode === 'long' || pseudoMode === 'rtl') setPseudoLocale('long');
+if (pseudoMode === 'rtl') document.documentElement.dir = 'rtl';
 const rootEl = document.getElementById('root')!;
 const root = createRoot(rootEl);
 // Phase 11: a picture from a museum collection with a short note while the world loads.

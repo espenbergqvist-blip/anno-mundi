@@ -4,6 +4,7 @@ import { RealmMark } from './emblems/RealmMark.tsx';
 import { Icon as Glyph } from './icons/Icon.tsx';
 import { STAT_GLYPHS } from './icons/iconFor.ts';
 import { Tip } from './tips/Tip.tsx';
+import { CountUp } from './motion/Motion.tsx';
 import { Breakdown, signed } from './tips/Term.tsx';
 import styles from './ui.module.css';
 import type { FactionSummaryView, GameView, GoalView } from './views.ts';
@@ -183,8 +184,11 @@ export function TopBar({
               )}
             >
               <Glyph name={STAT_GLYPHS.coin} size={18} className={styles.statIcon} />
-              <span className={styles.coin} data-testid="treasury">
-                {t('top.treasury', { coin: faction.treasury.toLocaleString('en') })}
+              <span className={styles.coin} data-testid="treasury" data-value={faction.treasury}>
+                <CountUp
+                  value={faction.treasury}
+                  format={(n) => t('top.treasury', { coin: n.toLocaleString('en') })}
+                />
               </span>{' '}
               <small className={net < 0 ? styles.bad : styles.good}>
                 {t('top.perTurn', { sign: net >= 0 ? '+' : '', coin: net })}

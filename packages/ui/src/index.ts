@@ -30,7 +30,7 @@ export {
   TurnSummary,
 } from './Overlays.tsx';
 export type { EconomyActions } from './EconomyTabs.tsx';
-export { t } from './i18n.ts';
+export { t, setPseudoLocale } from './i18n.ts';
 export { KeysWindow, type KeyRowView } from './Keys.tsx';
 export { Encyclopedia } from './Encyclopedia.tsx';
 export type * from './views.ts';
@@ -39,6 +39,8 @@ export { AgentPanel, CharacterCard, FamilyTreeDialog, Initial, agentKindLabel } 
 export { UnitIcon, unitKind } from './UnitIcon.tsx';
 export { Icon } from './icons/Icon.tsx';
 export { Tip, closeTopTip } from './tips/Tip.tsx';
+export { SealStamp, CountUp, reducedMotion } from './motion/Motion.tsx';
+export { AttackAlerts, type AttackAlertView } from './AttackAlert.tsx';
 export { Term, TermText, Breakdown, parseTermLinks, type BreakdownLine } from './tips/Term.tsx';
 export { Outliner, sortSettlements, type OutlinerView, type OutlinerKind } from './Outliner.tsx';
 export { Ledger, filterLedger, LEDGER_GROUPS, type LedgerLineView } from './Ledger.tsx';
