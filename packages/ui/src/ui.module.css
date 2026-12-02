@@ -1660,3 +1660,28 @@ input[type='checkbox'],
 input[type='radio'] {
   accent-color: var(--gold);
 }
+
+/* ---- Phase 12a: windows unfold like folded vellum (off with reduced motion) ---- */
+.dialog,
+.settlement,
+.summary {
+  animation: unfoldIn var(--t-med) var(--ease) both;
+  transform-origin: 50% 0;
+}
+@keyframes unfoldIn {
+  from {
+    opacity: 0;
+    transform: scaleY(0.97) translateY(-4px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .dialog,
+  .settlement,
+  .summary {
+    animation: none;
+  }
+}
