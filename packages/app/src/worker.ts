@@ -153,6 +153,8 @@ export interface WorkerGameView {
   idle: { id: string; name: string; tier: number }[];
   /** The player's armies that have not moved this turn, with no march order and no siege. */
   idleArmies: { id: string; name: string; units: number; near: string }[];
+  /** Phase 11: what the music follows (display only). */
+  music: { atWar: boolean; siege: boolean; plague: boolean };
   /** Victory, defeat or the campaign's end, once reached; with the final ranking. */
   outcome: (Outcome & { ranking: { faction: string; name: string; score: number }[] }) | null;
 }
@@ -252,8 +254,13 @@ function view(): WorkerGameView {
   const seen = me ? seenBy(world, s, me) : null;
   const believed = me && seen ? knownOwners(world, s, me, seen) : null;
   const besieged: string[] = [];
+  let mySiege = false;
+  let myPlague = false;
   for (const id of stableIds(s.settlements)) {
     const st = s.settlements[id]!;
+    if (me && st.siege && (st.owner === me || st.siege.by === me)) mySiege = true;
+    if (me && st.owner === me && (s.history.plague[id]?.untilTurn ?? -1) >= s.meta.turn)
+      myPlague = true;
     owners[id] = believed?.[id] ?? st.owner;
     independentNames[id] = st.independentName;
     const tile = world.settlementTile[id];
@@ -319,6 +326,11 @@ function view(): WorkerGameView {
     independentNames,
     besieged,
     dormant: sortedIds(s.settlements).filter((id) => s.settlements[id]!.dormant),
+    music: {
+      atWar: me !== null && s.wars.some((w) => w.split('|').includes(me)),
+      siege: mySiege,
+      plague: myPlague,
+    },
     capitals: sortedIds(s.factions).flatMap((f) => {
       const c = capitalOf(world, s.factions, f);
       return c && s.settlements[c]?.owner === f ? [c] : [];

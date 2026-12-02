@@ -4,7 +4,7 @@ import { expect, test } from '@playwright/test';
 test('the encyclopedia lists realms, units and sources, and searches', async ({ page }) => {
   const errors: string[] = [];
   page.on('pageerror', (e) => errors.push(e.message));
-  await page.goto('/?scenario=regional_slice');
+  await page.goto('/?scenario=regional_slice&notitle=1');
   await page.getByTestId('faction-byzantium').check();
   const seed = await page.getByTestId('seed').inputValue();
   await page.getByTestId('start-game').click();

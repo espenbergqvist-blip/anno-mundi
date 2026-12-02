@@ -1,0 +1,595 @@
+/**
+ * Phase 11, the front door: the title screen, choosing a realm on the map, the captions of the
+ * opening tour, and the loading screen's pictures. Display only.
+ */
+import { useEffect, useMemo, useState } from 'react';
+import { t } from './i18n.ts';
+import fd from './frontdoor.module.css';
+
+// ---- title ----
+
+export interface TitleScreenProps {
+  /** The autosave to continue, described for the button ("Winter 1003 CE · Byzantine Empire"). */
+  continueLabel: string | null;
+  onContinue: () => void;
+  onNew: () => void;
+  onHotseat: () => void;
+  onLoad: () => void;
+  onSettings: () => void;
+  onEncyclopedia: () => void;
+  onCredits: () => void;
+  /** True until the first click or key press (browsers keep sound off until then). */
+  soundWaiting: boolean;
+  version: string;
+}
+
+export function TitleScreen(p: TitleScreenProps) {
+  const item = (
+    label: string,
+    onClick: () => void,
+    id: string,
+    extra?: string,
+    disabled = false,
+  ) => (
+    <button
+      type="button"
+      className={fd.menuItem}
+      onClick={onClick}
+      data-testid={`title-${id}`}
+      data-sound="open"
+      disabled={disabled}
+    >
+      <span>{label}</span>
+      {extra && <small>{extra}</small>}
+    </button>
+  );
+  return (
+    <div className={fd.title} data-testid="title-screen">
+      <div className={fd.dawn} aria-hidden="true" />
+      <div className={fd.titleBlock}>
+        <h1 className={fd.gilded}>{t('app.title')}</h1>
+        <p className={fd.tagline}>{t('front.tagline')}</p>
+      </div>
+      <nav className={fd.menu} aria-label={t('front.menu')}>
+        {p.continueLabel !== null &&
+          item(t('front.continue'), p.onContinue, 'continue', p.continueLabel)}
+        {item(t('front.new'), p.onNew, 'new', t('front.newHint'))}
+        {item(t('front.hotseat'), p.onHotseat, 'hotseat', t('front.hotseatHint'))}
+        {item(t('front.load'), p.onLoad, 'load')}
+        <div className={fd.menuRow}>
+          {item(t('front.settings'), p.onSettings, 'settings')}
+          {item(t('front.encyclopedia'), p.onEncyclopedia, 'encyclopedia')}
+          {item(t('front.credits'), p.onCredits, 'credits')}
+        </div>
+      </nav>
+      <p className={fd.titleFoot}>
+        {p.soundWaiting ? t('front.soundWaiting') : t('front.soundOn')} · {p.version}
+      </p>
+    </div>
+  );
+}
+
+// ---- realm choice ----
+
+export interface RealmCardView {
+  region: string;
+  history: string[];
+  strengths: string[];
+  dangers: string[];
+  difficulty: number;
+  difficultyNote: string;
+  playStyle: string;
+  ambition: string;
+  provenance: { status: string; note: string };
+}
+
+export interface RealmChoiceView {
+  id: string;
+  name: string;
+  endonym: string | null;
+  color: string;
+  capitalName: string;
+  settlements: number;
+  religion: string;
+  religionName: string;
+  card: RealmCardView | null;
+}
+
+export type GameDifficulty = 'easy' | 'normal' | 'hard' | 'very_hard';
+
+export interface ChooserStart {
+  factions: string[];
+  difficulty: GameDifficulty;
+  campaign: 'short' | 'long';
+  pacing: 1 | 2;
+  seed: number;
+  tour: boolean;
+}
+
+export interface RealmChooserProps {
+  hotseat: boolean;
+  realms: RealmChoiceView[];
+  /** The realm shown on the card (the map click or list choice). */
+  selected: string | null;
+  onSelect: (id: string) => void;
+  defaultSeed: number;
+  defaultPacing: 1 | 2;
+  onStart: (s: ChooserStart) => void;
+  onBack: () => void;
+  onMoreOptions: () => void;
+  onTutorial: () => void;
+}
+
+const DIFF_KEYS = [
+  '',
+  'front.diff.1',
+  'front.diff.2',
+  'front.diff.3',
+  'front.diff.4',
+  'front.diff.5',
+];
+
+function Pips({ n }: { n: number }) {
+  return (
+    <span className={fd.pips} aria-label={t(DIFF_KEYS[n] ?? '')}>
+      {[1, 2, 3, 4, 5].map((i) => (
+        <span key={i} className={i <= n ? fd.pipOn : fd.pip} />
+      ))}
+    </span>
+  );
+}
+
+export function RealmChooser(p: RealmChooserProps) {
+  const [region, setRegion] = useState('');
+  const [style, setStyle] = useState('');
+  const [faith, setFaith] = useState('');
+  const [sort, setSort] = useState<'name' | 'difficulty' | 'size'>('name');
+  const [difficulty, setDifficulty] = useState<GameDifficulty>('normal');
+  const [campaign, setCampaign] = useState<'short' | 'long'>('long');
+  const [pacing, setPacing] = useState<1 | 2>(p.defaultPacing);
+  const [seed, setSeed] = useState(String(p.defaultSeed));
+  const [tour, setTour] = useState(true);
+  const [more, setMore] = useState(false);
+  // Hot-seat: one seat per player; clicking a realm fills the active seat.
+  const [seats, setSeats] = useState<(string | null)[]>([p.selected, null]);
+  const [active, setActive] = useState(0);
+
+  const regions = useMemo(
+    () => [...new Set(p.realms.flatMap((r) => (r.card ? [r.card.region] : [])))].sort(),
+    [p.realms],
+  );
+  const styles = useMemo(
+    () => [...new Set(p.realms.flatMap((r) => (r.card ? [r.card.playStyle] : [])))].sort(),
+    [p.realms],
+  );
+  const faiths = useMemo(
+    () =>
+      [...new Map(p.realms.map((r) => [r.religion, r.religionName])).entries()].sort((a, b) =>
+        a[1].localeCompare(b[1]),
+      ),
+    [p.realms],
+  );
+  const list = p.realms
+    .filter(
+      (r) =>
+        (!region || r.card?.region === region) &&
+        (!style || r.card?.playStyle === style) &&
+        (!faith || r.religion === faith),
+    )
+    .sort((a, b) =>
+      sort === 'difficulty'
+        ? (a.card?.difficulty ?? 3) - (b.card?.difficulty ?? 3) || a.name.localeCompare(b.name)
+        : sort === 'size'
+          ? b.settlements - a.settlements || a.name.localeCompare(b.name)
+          : a.name.localeCompare(b.name),
+    );
+  const realm = p.realms.find((r) => r.id === p.selected) ?? null;
+  const pick = (id: string) => p.onSelect(id);
+  // Hot-seat: whatever is chosen (list or map) fills the active seat, then the next seat is active.
+  useEffect(() => {
+    const id = p.selected;
+    if (!p.hotseat || !id) return;
+    setSeats((s) =>
+      s[active] === id ? s : s.map((x, i) => (i === active ? id : x === id ? null : x)),
+    );
+    setActive((a) => Math.min(a + 1, seats.length - 1));
+    // Only a new choice moves the seat on.
+  }, [p.selected]);
+  const seatsFull = seats.every((x) => x !== null);
+  const validSeed = /^\d{1,9}$/.test(seed);
+  const canStart = validSeed && (p.hotseat ? seatsFull : realm !== null);
+  const start = () =>
+    canStart &&
+    p.onStart({
+      factions: p.hotseat ? (seats as string[]) : [realm!.id],
+      difficulty,
+      campaign,
+      pacing,
+      seed: Number(seed),
+      tour: !p.hotseat && tour,
+    });
+  const name = (id: string | null) =>
+    p.realms.find((r) => r.id === id)?.name ?? t('front.seatEmpty');
+
+  return (
+    <div className={fd.chooser} data-testid="realm-chooser">
+      <aside className={fd.realmList}>
+        <header className={fd.panelHead}>
+          <button
+            type="button"
+            className={fd.back}
+            onClick={p.onBack}
+            data-testid="chooser-back"
+            data-sound="close"
+          >
+            ‹ {t('front.back')}
+          </button>
+          <h2>{p.hotseat ? t('front.hotseat') : t('front.chooseRealm')}</h2>
+          <p className={fd.hint}>{t('front.chooseHint')}</p>
+        </header>
+        <div className={fd.filters}>
+          <select
+            value={region}
+            onChange={(e) => setRegion(e.target.value)}
+            aria-label={t('front.filterRegion')}
+            data-testid="filter-region"
+          >
+            <option value="">{t('front.allRegions')}</option>
+            {regions.map((r) => (
+              <option key={r} value={r}>
+                {t(`region.${r}`)}
+              </option>
+            ))}
+          </select>
+          <select
+            value={faith}
+            onChange={(e) => setFaith(e.target.value)}
+            aria-label={t('front.filterFaith')}
+          >
+            <option value="">{t('front.allFaiths')}</option>
+            {faiths.map(([id, n]) => (
+              <option key={id} value={id}>
+                {n}
+              </option>
+            ))}
+          </select>
+          <select
+            value={style}
+            onChange={(e) => setStyle(e.target.value)}
+            aria-label={t('front.filterStyle')}
+          >
+            <option value="">{t('front.allStyles')}</option>
+            {styles.map((s) => (
+              <option key={s} value={s}>
+                {t(`style.${s}`)}
+              </option>
+            ))}
+          </select>
+          <select
+            value={sort}
+            onChange={(e) => setSort(e.target.value as typeof sort)}
+            aria-label={t('front.sort')}
+            data-testid="sort-realms"
+          >
+            <option value="name">{t('front.sortName')}</option>
+            <option value="difficulty">{t('front.sortDifficulty')}</option>
+            <option value="size">{t('front.sortSize')}</option>
+          </select>
+        </div>
+        <ul className={fd.realms}>
+          {list.map((r) => (
+            <li key={r.id}>
+              <button
+                type="button"
+                className={r.id === p.selected ? fd.realmOn : fd.realm}
+                onClick={() => pick(r.id)}
+                data-testid={`realm-${r.id}`}
+                data-sound="select"
+              >
+                <span className={fd.swatch} style={{ background: r.color }} />
+                <span className={fd.realmName}>
+                  {r.name}
+                  <small>
+                    {r.card ? t(`region.${r.card.region}`) : ''} ·{' '}
+                    {t('front.towns', { n: r.settlements })}
+                  </small>
+                </span>
+                {r.card && <Pips n={r.card.difficulty} />}
+              </button>
+            </li>
+          ))}
+        </ul>
+        <footer className={fd.listFoot}>
+          <button
+            type="button"
+            className={fd.linkButton}
+            onClick={p.onTutorial}
+            data-testid="chooser-tutorial"
+          >
+            {t('tutorial.start')}
+          </button>
+        </footer>
+      </aside>
+
+      <section className={fd.card} aria-live="polite" data-testid="realm-card">
+        {realm ? (
+          <>
+            <div className={fd.banner} style={{ background: realm.color }} aria-hidden="true" />
+            <h2 className={fd.cardTitle}>{realm.name}</h2>
+            {realm.endonym && <p className={fd.endonym}>{realm.endonym}</p>}
+            <p className={fd.facts}>
+              {t('front.facts', {
+                capital: realm.capitalName,
+                n: realm.settlements,
+                faith: realm.religionName,
+              })}
+            </p>
+            {realm.card && (
+              <>
+                <div className={fd.difficulty}>
+                  <Pips n={realm.card.difficulty} />
+                  <b>{t(DIFF_KEYS[realm.card.difficulty] ?? '')}</b> — {realm.card.difficultyNote}
+                </div>
+                <div className={fd.history}>
+                  {realm.card.history.map((h, i) => (
+                    <p key={i}>{h}</p>
+                  ))}
+                  <span
+                    className={fd.provenance}
+                    title={realm.card.provenance.note}
+                    data-testid="card-provenance"
+                  >
+                    {t(`provenance.status.${realm.card.provenance.status}`)}
+                  </span>
+                </div>
+                <div className={fd.columns}>
+                  <div>
+                    <h3>{t('front.strengths')}</h3>
+                    <ul>
+                      {realm.card.strengths.map((s) => (
+                        <li key={s}>{s}</li>
+                      ))}
+                    </ul>
+                  </div>
+                  <div>
+                    <h3>{t('front.dangers')}</h3>
+                    <ul>
+                      {realm.card.dangers.map((s) => (
+                        <li key={s}>{s}</li>
+                      ))}
+                    </ul>
+                  </div>
+                </div>
+                <p className={fd.ambition}>
+                  <b>{t('front.ambition')}</b> {realm.card.ambition}
+                  <br />
+                  <small>
+                    {t('front.playStyle')}: {t(`style.${realm.card.playStyle}`)}
+                  </small>
+                </p>
+              </>
+            )}
+          </>
+        ) : (
+          <p className={fd.empty}>{t('front.noRealm')}</p>
+        )}
+
+        {p.hotseat && (
+          <div className={fd.seats} data-testid="seats">
+            <h3>{t('front.players')}</h3>
+            {seats.map((s, i) => (
+              <div key={i} className={i === active ? fd.seatOn : fd.seat}>
+                <button
+                  type="button"
+                  className={fd.linkButton}
+                  onClick={() => setActive(i)}
+                  data-testid={`seat-${i + 1}`}
+                >
+                  {t('newGame.hotseatPlayer', { n: i + 1 })}: <b>{name(s)}</b>
+                </button>
+                {seats.length > 2 && (
+                  <button
+                    type="button"
+                    className={fd.linkButton}
+                    aria-label={t('front.removePlayer')}
+                    onClick={() => {
+                      setSeats((x) => x.filter((_, j) => j !== i));
+                      setActive(0);
+                    }}
+                  >
+                    ×
+                  </button>
+                )}
+              </div>
+            ))}
+            {seats.length < 8 && (
+              <button
+                type="button"
+                className={fd.linkButton}
+                onClick={() => {
+                  setSeats((x) => [...x, null]);
+                  setActive(seats.length);
+                }}
+                data-testid="add-player"
+              >
+                + {t('front.addPlayer')}
+              </button>
+            )}
+          </div>
+        )}
+
+        <div className={fd.options}>
+          <label>
+            {t('newGame.difficulty')}
+            <select
+              value={difficulty}
+              onChange={(e) => setDifficulty(e.target.value as GameDifficulty)}
+              data-testid="chooser-difficulty"
+            >
+              {(['easy', 'normal', 'hard', 'very_hard'] as const).map((d) => (
+                <option key={d} value={d}>
+                  {t(`difficulty.${d}`)}
+                </option>
+              ))}
+            </select>
+          </label>
+          <label>
+            {t('newGame.campaign')}
+            <select
+              value={campaign}
+              onChange={(e) => setCampaign(e.target.value as 'short' | 'long')}
+              data-testid="chooser-campaign"
+            >
+              <option value="long">{t('campaign.long')}</option>
+              <option value="short">{t('campaign.short')}</option>
+            </select>
+          </label>
+          {!p.hotseat && (
+            <label className={fd.check}>
+              <input
+                type="checkbox"
+                checked={tour}
+                onChange={(e) => setTour(e.target.checked)}
+                data-testid="chooser-tour"
+              />
+              {t('front.tour')}
+            </label>
+          )}
+          <button
+            type="button"
+            className={fd.linkButton}
+            onClick={() => setMore(!more)}
+            aria-expanded={more}
+          >
+            {more ? '▾' : '▸'} {t('front.more')}
+          </button>
+          {more && (
+            <div className={fd.moreBox}>
+              <label>
+                {t('newGame.pacing')}
+                <select
+                  value={pacing}
+                  onChange={(e) => setPacing(Number(e.target.value) as 1 | 2)}
+                  data-testid="chooser-pacing"
+                >
+                  <option value={2}>{t('top.pacing.2')}</option>
+                  <option value={1}>{t('top.pacing.1')}</option>
+                </select>
+              </label>
+              <label>
+                {t('newGame.seed')}
+                <input
+                  value={seed}
+                  inputMode="numeric"
+                  onChange={(e) => setSeed(e.target.value)}
+                  data-testid="chooser-seed"
+                />
+              </label>
+              <button
+                type="button"
+                className={fd.linkButton}
+                onClick={p.onMoreOptions}
+                data-testid="chooser-classic"
+              >
+                {t('front.classic')}
+              </button>
+            </div>
+          )}
+        </div>
+        <button
+          type="button"
+          className={fd.begin}
+          disabled={!canStart}
+          onClick={start}
+          data-testid="chooser-start"
+          data-sound="seal"
+        >
+          {t('front.begin')}
+        </button>
+      </section>
+    </div>
+  );
+}
+
+// ---- the opening tour ----
+
+export interface TourCaptionProps {
+  realm: string;
+  color: string;
+  place: string;
+  caption: string;
+  index: number;
+  total: number;
+  onSkip: () => void;
+}
+
+export function TourCaption(p: TourCaptionProps) {
+  return (
+    <div className={fd.tour} data-testid="tour">
+      <div className={fd.tourBox}>
+        <p className={fd.tourRealm} style={{ borderColor: p.color }}>
+          {p.realm} · {t('front.tourYear')}
+        </p>
+        <h2 className={fd.tourPlace}>{p.place}</h2>
+        <p className={fd.tourText}>{p.caption}</p>
+        <div className={fd.tourFoot}>
+          <span
+            className={fd.dots}
+            aria-label={t('front.tourStep', { n: p.index + 1, of: p.total })}
+          >
+            {Array.from({ length: p.total }, (_, i) => (
+              <span key={i} className={i === p.index ? fd.dotOn : fd.dot} />
+            ))}
+          </span>
+          <button
+            type="button"
+            className={fd.linkButton}
+            onClick={p.onSkip}
+            data-testid="tour-skip"
+          >
+            {p.index + 1 < p.total ? t('front.skip') : t('front.takeControl')}
+          </button>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+// ---- loading pictures ----
+
+export interface VignetteView {
+  title: string;
+  text: string;
+  image: {
+    src: string;
+    object: string;
+    date: string;
+    culture: string;
+    institution: string;
+    licence: string;
+  };
+  provenance: { status: string; note: string };
+}
+
+export function LoadingVignette({ v, message }: { v: VignetteView | null; message: string }) {
+  return (
+    <div className={fd.loading} data-testid="loading">
+      {v && <img className={fd.loadingImage} src={v.image.src} alt={v.image.object} />}
+      <div className={fd.loadingShade} aria-hidden="true" />
+      <div className={fd.loadingText}>
+        <p className={fd.loadingMessage}>{message}</p>
+        {v && (
+          <figure className={fd.vignette}>
+            <h2>{v.title}</h2>
+            <p>{v.text}</p>
+            <figcaption>
+              {v.image.object} · {v.image.culture}, {v.image.date} · {v.image.institution} (
+              {v.image.licence}) ·{' '}
+              <span title={v.provenance.note}>{t(`provenance.status.${v.provenance.status}`)}</span>
+            </figcaption>
+          </figure>
+        )}
+      </div>
+    </div>
+  );
+}

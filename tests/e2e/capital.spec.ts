@@ -3,7 +3,7 @@ import { test, expect } from '@playwright/test';
 /** Owner request (December 2026): the player can move the capital from a settlement's panel. */
 test('the capital can be moved from a settlement panel', async ({ page }) => {
   test.setTimeout(200_000);
-  await page.goto('/');
+  await page.goto('/?notitle=1');
   await page.getByTestId('faction-byzantium').check();
   await page.getByTestId('start-game').click();
   await page.waitForFunction(() => Boolean(window.__anno));

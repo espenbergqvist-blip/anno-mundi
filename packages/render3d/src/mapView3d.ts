@@ -301,6 +301,71 @@ export async function createMapView3D(host: HTMLElement, opts: MapViewOptions): 
   function ppt(): number {
     return height / (2 * cam.dist * Math.tan((FOV * Math.PI) / 360));
   }
+  // Phase 11: the title screen shows the land and its towns only (no names, signs, borders or armies).
+  let cinematic: 'title' | 'tour' | null = null;
+  function applyCinematic(): void {
+    labelLayer.style.visibility = cinematic ? 'hidden' : '';
+    signs.group.visible = !cinematic;
+    // The title shows the bare land; the tour keeps the towns themselves.
+    settlementRoot.visible = cinematic !== 'title';
+    armyRoot.visible = !cinematic;
+    agentRoot.visible = !cinematic;
+    for (const m of borderMeshes) m.visible = !cinematic;
+    dirty = true;
+  }
+  // ---- camera flights (Phase 11: the title screen, realm choice and the tour of a realm) ----
+  interface Stop {
+    tx: number;
+    tz: number;
+    dist: number;
+    yaw: number;
+  }
+  let flight: {
+    stops: Stop[];
+    leg: number;
+    from: Stop;
+    t0: number;
+    sec: number;
+    loop: boolean;
+    locked: boolean;
+  } | null = null;
+  function ease(k: number): number {
+    return k < 0.5 ? 4 * k * k * k : 1 - Math.pow(-2 * k + 2, 3) / 2;
+  }
+  function stepFlight(now: number): void {
+    const f = flight;
+    if (!f) return;
+    const to = f.stops[f.leg]!;
+    const k = Math.min(1, (now - f.t0) / (f.sec * 1000));
+    const e = ease(k);
+    // The shortest way round the wrapped world.
+    let dx = to.tx - f.from.tx;
+    dx -= Math.round(dx / cols) * cols;
+    const dz = to.tz - f.from.tz;
+    const travel = Math.hypot(dx, dz);
+    // Long journeys rise up and come down again, like a bird's flight.
+    const arc = Math.min(1.6, travel / 120);
+    const logD = Math.log(f.from.dist) + (Math.log(to.dist) - Math.log(f.from.dist)) * e;
+    cam.tx = f.from.tx + dx * e;
+    cam.tz = f.from.tz + dz * e;
+    cam.dist = Math.min(MAX_DIST, Math.max(MIN_DIST, Math.exp(logD) * (1 + arc * 4 * e * (1 - e))));
+    cam.yaw = f.from.yaw + (to.yaw - f.from.yaw) * e;
+    updateCamera();
+    if (k < 1) return;
+    f.leg++;
+    if (f.leg >= f.stops.length) {
+      if (!f.loop) {
+        flight = null;
+        return;
+      }
+      f.leg = 0;
+    }
+    f.from = { tx: cam.tx, tz: cam.tz, dist: cam.dist, yaw: cam.yaw };
+    f.t0 = now;
+  }
+  function cancelFlight(): void {
+    if (flight && !flight.locked) flight = null;
+  }
   function wrapX(x: number): number {
     return x + Math.round((cam.tx - x) / cols) * cols;
   }
@@ -476,6 +541,7 @@ export async function createMapView3D(host: HTMLElement, opts: MapViewOptions): 
   canvas.addEventListener('contextmenu', (e) => e.preventDefault());
   canvas.addEventListener('pointerdown', (e) => {
     canvas.focus();
+    cancelFlight();
     const r = canvas.getBoundingClientRect();
     const x = e.clientX - r.left;
     const y = e.clientY - r.top;
@@ -536,6 +602,8 @@ export async function createMapView3D(host: HTMLElement, opts: MapViewOptions): 
     'wheel',
     (e) => {
       e.preventDefault();
+      if (flight?.locked) return;
+      cancelFlight();
       const r = canvas.getBoundingClientRect();
       const x = e.clientX - r.left;
       const y = e.clientY - r.top;
@@ -574,6 +642,8 @@ export async function createMapView3D(host: HTMLElement, opts: MapViewOptions): 
         'pagedown',
       ].includes(k)
     ) {
+      if (flight?.locked) return;
+      cancelFlight();
       keys.add(k);
       if (k.startsWith('arrow') || k.startsWith('page')) e.preventDefault();
     } else if (k === '+' || k === '=') {
@@ -673,7 +743,7 @@ export async function createMapView3D(host: HTMLElement, opts: MapViewOptions): 
       }
     }
     if (dots) {
-      dots.visible = !showModels;
+      dots.visible = !showModels && !cinematic;
       if (!showModels) {
         // Signs keep about the same size on screen at any zoom.
         const s = Math.max(1.1, cam.dist * 0.0175);
@@ -891,6 +961,7 @@ export async function createMapView3D(host: HTMLElement, opts: MapViewOptions): 
     if (autoScale) adaptScale(now - last);
     last = now;
     frames++;
+    if (flight) stepFlight(now);
     // Keyboard panning, rotation and tilt.
     if (keys.size) {
       const step = ((PAN_SPEED * scrollPct) / 100) * dt * cam.dist * 0.8;
@@ -1219,7 +1290,38 @@ export async function createMapView3D(host: HTMLElement, opts: MapViewOptions): 
       const s = project(o.x, o.y + 0.06 * o.obj.scale.y, o.z);
       return s.on ? { x: s.x, y: s.y } : null;
     },
+    flyTo(stops, o = {}) {
+      if (!stops.length) {
+        flight = null;
+        return;
+      }
+      flight = {
+        stops: stops.map((x) => ({
+          tx: x.col + 0.5,
+          tz: x.row + 0.5,
+          dist: distForPpt(x.ppt),
+          yaw: x.yaw ?? 0,
+        })),
+        leg: 0,
+        from: { tx: cam.tx, tz: cam.tz, dist: cam.dist, yaw: cam.yaw },
+        t0: performance.now(),
+        sec: o.sec ?? 3,
+        loop: o.loop ?? false,
+        locked: o.locked ?? false,
+      };
+    },
+    stopFlight() {
+      flight = null;
+    },
+    setCinematic(mode) {
+      cinematic = mode;
+      applyCinematic();
+    },
+    flying() {
+      return flight !== null;
+    },
     centerOn(col, row, p) {
+      flight = null;
       cam.tx = col + 0.5;
       cam.tz = row + 0.5;
       if (p) cam.dist = distForPpt(p);
@@ -1273,6 +1375,7 @@ export async function createMapView3D(host: HTMLElement, opts: MapViewOptions): 
           twin.frustumCulled = false;
           borderMeshes = [mesh, twin];
           fxRoot.add(mesh, twin);
+          mesh.visible = twin.visible = !cinematic;
         }
       }
       dirty = true;

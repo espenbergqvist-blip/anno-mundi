@@ -49,7 +49,14 @@ import {
   TopBar,
   TurnBanner,
   TurnSummary,
+  TitleScreen,
+  RealmChooser,
+  TourCaption,
+  LoadingVignette,
   t,
+  type RealmChoiceView,
+  type ChooserStart,
+  type VignetteView,
   type AgentActionView,
   type AgentView,
   type ArmyActions,
@@ -115,6 +122,23 @@ import type {
   WorkerGameView,
 } from './worker.ts';
 import { factionColor } from './colors.ts';
+import {
+  audio,
+  commandSound,
+  listenerFor,
+  moodOf,
+  regionNear,
+  regionOfFaction,
+} from './audioDirector.ts';
+import { loadAudioSettings, saveAudioSettings } from './settings.ts';
+import realmCardsJson from '../../../data/presentation/realm_cards.json';
+import {
+  REGIONS,
+  SOUND_EVENTS,
+  type AudioSettings,
+  type Region,
+  type SoundEvent,
+} from '@anno/audio';
 
 const AUTOSAVE = 'autosave';
 /** The autosave waits this long after a turn, so the screen's own requests reach the worker first. */
@@ -295,6 +319,8 @@ const RESUME_SLOT = '__scenario_switch';
 function switchScenario(id: string, opts: { resume?: string } = {}): void {
   const q = new URLSearchParams({ scenario: id });
   if (opts.resume !== undefined) q.set('resume', opts.resume);
+  // Phase 11: a scenario chosen in the New game window reopens that window, not the title.
+  else q.set('notitle', '1');
   window.location.search = q.toString();
 }
 
@@ -363,13 +389,122 @@ const playableFactions: PlayableFactionView[] = scenario.playableFactions.map((i
   };
 });
 
+/** Phase 11: the realm cards of the title screen's realm choice (display data). */
+const realmCards = new Map(
+  (
+    realmCardsJson as (RealmChoiceView['card'] & {
+      factionId: string;
+      tour: { settlement: string; caption: string }[];
+    })[]
+  ).map((c) => [c!.factionId, c!]),
+);
+const realmChoices: RealmChoiceView[] = playableFactions.map((f) => {
+  const card = realmCards.get(f.id);
+  return {
+    id: f.id,
+    name: f.name,
+    endonym: f.endonym,
+    color: f.color,
+    capitalName: f.capitalName,
+    settlements: f.settlements,
+    religion: factionById.get(f.id)?.religion ?? '',
+    religionName: f.religionName,
+    card: card
+      ? {
+          region: card.region,
+          history: card.history,
+          strengths: card.strengths,
+          dangers: card.dangers,
+          difficulty: card.difficulty,
+          difficultyNote: card.difficultyNote,
+          playStyle: card.playStyle,
+          ambition: card.ambition,
+          provenance: card.provenance,
+        }
+      : null,
+  };
+});
+
+/** Phase 11: loading-screen pictures from museum open-access collections. */
+const vignetteFiles = import.meta.glob('../../../data/presentation/vignettes.json', {
+  eager: true,
+  import: 'default',
+});
+const vignettes: VignetteView[] = (
+  (Object.values(vignetteFiles)[0] ?? []) as {
+    title: string;
+    text: string;
+    image: {
+      file: string;
+      object: string;
+      date: string;
+      culture: string;
+      institution: string;
+      licence: string;
+    };
+    provenance: { status: string; note: string };
+  }[]
+).map((v) => ({ ...v, image: { ...v.image, src: `./art/vignettes/${v.image.file}` } }));
+export function pickVignette(): VignetteView | null {
+  return vignettes.length ? vignettes[Math.floor(Math.random() * vignettes.length)]! : null;
+}
+
+/** Phase 11: the title screen's slow flight over the world (great cities, east to west). */
+const TITLE_STOPS = [
+  'constantinople',
+  'baghdad',
+  'cairo',
+  'kairouan',
+  'gao',
+  'cordoba',
+  'venice',
+  'kyiv',
+  'samarkand',
+  'thanjavur',
+  'yasodharapura',
+  'kaifeng',
+  'heiankyo',
+  'chichenitza',
+  'tiwanaku',
+  'kilwa',
+]
+  .flatMap((id) => {
+    const tile = mapMeta.settlements[id];
+    return tile ? [{ col: tile.col, row: tile.row, ppt: 7, yaw: 0 }] : [];
+  })
+  .map((st, i) => ({ ...st, yaw: ((i % 3) - 1) * 0.25 }));
+
+/** World sounds on the title screen: wind, sea and gulls only, so the first page stays light. */
+const TITLE_LOOPS = ['amb_wind', 'amb_ocean', 'amb_gulls', 'amb_desert_wind'] as const;
+type Screen = 'title' | 'choose' | 'tour' | 'game';
+/** Straight into the game when the address asks for it (tests, the tutorial, a scenario switch). */
+function initialScreen(): Screen {
+  const q = new URLSearchParams(window.location.search);
+  return q.has('notitle') || q.has('tutorial') || q.has('resume') ? 'game' : 'title';
+}
+
 export function App({ map, worker }: { map: MapInput; worker: Comlink.Remote<WorkerApi> }) {
   const hostRef = useRef<HTMLDivElement>(null);
   const viewRef = useRef<MapView | null>(null);
   const [game, setGame] = useState<WorkerGameView | null>(null);
   const [selected, setSelected] = useState<string | null>(null);
   const [econ, setEcon] = useState<SettlementDetail | null>(null);
-  const [dialog, setDialog] = useState<Dialog>('new');
+  const [screen, setScreen] = useState<Screen>(initialScreen);
+  const [dialog, setDialog] = useState<Dialog>(() => (initialScreen() === 'game' ? 'new' : null));
+  const [hotseatChoice, setHotseatChoice] = useState(false);
+  const [choice, setChoice] = useState<string | null>(null);
+  const [tour, setTour] = useState<{
+    faction: string;
+    stops: { settlement: string; caption: string }[];
+    index: number;
+  } | null>(null);
+  const [continueInfo, setContinueInfo] = useState<string | null>(null);
+  const [loading, setLoading] = useState<VignetteView | null>(null);
+  const [audioSettings, setAudioSettingsState] = useState<AudioSettings>(loadAudioSettings);
+  const [soundOn, setSoundOn] = useState(audio.unlocked);
+  /** Settings → Sound: plays one region's music while the window is open. */
+  const [previewRegion, setPreviewRegion] = useState<string | null>(null);
+  const armiesRef = useRef<readonly { col: number; row: number }[]>([]);
   const [settings, setSettingsState] = useState<Settings>(() => {
     const s = loadSettings();
     setColourBlind(s.colourBlind);
@@ -785,6 +920,7 @@ export function App({ map, worker }: { map: MapInput; worker: Comlink.Remote<Wor
   const endTurn = useCallback(async () => {
     if (busy || !game) return;
     setBusy(true);
+    audio.play('endTurn');
     try {
       const r = await worker.endTurn();
       // Hot-seat (Phase 8): a resolved turn's events are kept, so each player later sees their own summary.
@@ -814,7 +950,10 @@ export function App({ map, worker }: { map: MapInput; worker: Comlink.Remote<Wor
         setDialog(null);
       }
       setGame(r.view);
-      if (resolved) setBanner({ id: r.view.turn, ...turnBanner(r.view) });
+      if (resolved) {
+        setBanner({ id: r.view.turn, ...turnBanner(r.view) });
+        audio.play('newTurn');
+      }
       if (r.handover) {
         const next = r.view.hotseat.players[r.view.hotseat.active];
         setSummary(null);
@@ -839,10 +978,12 @@ export function App({ map, worker }: { map: MapInput; worker: Comlink.Remote<Wor
       const r = await worker.command(cmd);
       if (r.ok) {
         setGame(r.view);
+        audio.play(commandSound(cmd));
         tutorialHit({ kind: 'command', type: cmd.type });
         return r.events;
       }
       flash(r.reason);
+      audio.play('error');
       return null;
     },
     [worker, flash, tutorialHit],
@@ -879,18 +1020,25 @@ export function App({ map, worker }: { map: MapInput; worker: Comlink.Remote<Wor
     if (!game || !mapReady) return;
     let live = true;
     void worker.armies().then((list) => {
-      if (live) viewRef.current?.setArmies(list);
+      if (live) {
+        armiesRef.current = list;
+        viewRef.current?.setArmies(list);
+      }
     });
     void worker.agents().then((list) => {
       if (live) viewRef.current?.setAgents(list);
     });
     void worker.fog().then((vis) => {
-      if (live) viewRef.current?.setFog(vis);
+      // Phase 11: the title screen and the realm choice show the whole world.
+      if (live)
+        viewRef.current?.setFog(
+          screenRef.current === 'title' || screenRef.current === 'choose' ? null : vis,
+        );
     });
     return () => {
       live = false;
     };
-  }, [game, mapReady, worker]);
+  }, [game, mapReady, worker, screen]);
 
   // Details of the selected agent, refreshed after every change.
   useEffect(() => {
@@ -1061,6 +1209,18 @@ export function App({ map, worker }: { map: MapInput; worker: Comlink.Remote<Wor
   );
 
   clickRef.current = (c: MapClick) => {
+    if (screen === 'choose') {
+      // Phase 11: a click on the map picks the realm that holds the place.
+      if (c.button !== 0 || !game) return;
+      const sid =
+        c.kind === 'settlement'
+          ? c.id
+          : regionSettlement[map.region[c.row * map.cols + c.col] ?? 0];
+      const owner = sid ? game.owners[sid] : undefined;
+      if (owner && realmChoices.some((r) => r.id === owner)) setChoice(owner);
+      return;
+    }
+    if (screen !== 'game') return;
     if (dialog || battle) return;
     if (c.button === 2) {
       if (agent?.mine && agentSel) void moveAgent(agentSel, c.col, c.row);
@@ -1466,6 +1626,14 @@ export function App({ map, worker }: { map: MapInput; worker: Comlink.Remote<Wor
       setSelected(null);
       setArmySel(null);
       setSummary(null);
+      // Phase 11: a load from the title screen goes straight into the game, at the realm's capital.
+      viewRef.current?.stopFlight?.();
+      setScreen('game');
+      setPolitical(false);
+      const cap = r.view.playerFactionId
+        ? mapMeta.settlements[factionById.get(r.view.playerFactionId)?.capital ?? '']
+        : undefined;
+      if (cap) viewRef.current?.centerOn(cap.col, cap.row, 10);
       flash(
         t(r.migratedFrom ? 'status.loadedMigrated' : 'status.loaded', {
           slot: label,
@@ -1524,6 +1692,7 @@ export function App({ map, worker }: { map: MapInput; worker: Comlink.Remote<Wor
   // Keyboard: T ends the turn, P toggles the political map, F3 toggles debug, Esc closes the panel.
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
+      if (screenRef.current !== 'game') return;
       if (dialog) {
         // Information windows close with Escape (and the shortcut list with H again).
         if (e.key === 'Escape' && (dialog === 'keys' || dialog === 'encyclopedia')) setDialog(null);
@@ -1670,10 +1839,282 @@ export function App({ map, worker }: { map: MapInput; worker: Comlink.Remote<Wor
     };
   }, [game]);
 
+  // ---- Phase 11: the front door and the sound ----
+  const screenRef = useRef(screen);
+  screenRef.current = screen;
+  const gameRef = useRef(game);
+  gameRef.current = game;
+
+  // Browsers allow sound only after the first click or key press.
+  useEffect(() => {
+    const unlock = () => {
+      audio.unlock();
+      setSoundOn(true);
+    };
+    window.addEventListener('pointerdown', unlock, { capture: true });
+    window.addEventListener('keydown', unlock, { capture: true });
+    return () => {
+      window.removeEventListener('pointerdown', unlock, { capture: true });
+      window.removeEventListener('keydown', unlock, { capture: true });
+    };
+  }, []);
+  useEffect(() => audio.setSettings(audioSettings), [audioSettings]);
+  const changeAudio = useCallback((next: AudioSettings) => {
+    saveAudioSettings(next);
+    setAudioSettingsState(next);
+  }, []);
+  // Every button answers with a sound; a button may name its own (data-sound).
+  useEffect(() => {
+    const onClick = (e: MouseEvent) => {
+      const el = (e.target as HTMLElement | null)?.closest('button, summary, [role="button"]');
+      if (!el || (el as HTMLButtonElement).disabled) return;
+      const named = el.getAttribute('data-sound');
+      audio.play(
+        named && (SOUND_EVENTS as readonly string[]).includes(named)
+          ? (named as SoundEvent)
+          : 'click',
+      );
+    };
+    document.addEventListener('click', onClick, true);
+    return () => document.removeEventListener('click', onClick, true);
+  }, []);
+  useEffect(() => {
+    if (
+      dialog === 'diplomacy' ||
+      dialog === 'family' ||
+      dialog === 'tech' ||
+      dialog === 'encyclopedia'
+    )
+      audio.play('open');
+  }, [dialog]);
+  useEffect(() => {
+    if (story) audio.play('event');
+  }, [story?.key]);
+  // A battle report opens with a short cue by its outcome and size.
+  useEffect(() => {
+    if (!report) return;
+    const men = (side: BattleReportView['attacker']) => side.units.reduce((n, u) => n + u.men, 0);
+    const big = men(report.attacker) + men(report.defender) >= 4000;
+    audio.sting(
+      report.mineWon === null ? 'draw' : report.mineWon ? 'win' : 'loss',
+      big ? 'large' : 'small',
+    );
+  }, [report]);
+
+  // Music follows the land under the camera (after a few seconds there) and the player's fortunes;
+  // the background sound follows what the camera sees. Twice a second.
+  const musicRegion = useRef<{ committed: Region | null; pending: Region | null; since: number }>({
+    committed: null,
+    pending: null,
+    since: 0,
+  });
+  useEffect(() => {
+    const id = window.setInterval(() => {
+      const view = viewRef.current;
+      if (!view) return;
+      const cam = view.getCamera();
+      const here = regionNear(cam.cx, cam.cy, map.cols);
+      const g = gameRef.current;
+      const mine = regionOfFaction(g?.playerFactionId ?? null);
+      const scr = screenRef.current;
+      const want: Region | null =
+        scr === 'choose'
+          ? (regionOfFaction(choiceRef.current) ?? here)
+          : scr === 'tour'
+            ? (regionOfFaction(tourRef.current?.faction ?? null) ?? here)
+            : scr === 'title'
+              ? (here ?? 'byzantine')
+              : cam.ppt >= 5
+                ? (here ?? mine)
+                : (mine ?? here);
+      const m = musicRegion.current;
+      const now = performance.now();
+      if (previewRef.current) {
+        audio.setMusic(previewRef.current as Region, 'peace');
+        m.committed = previewRef.current as Region;
+        return;
+      }
+      if (want !== m.committed) {
+        if (m.pending !== want) {
+          m.pending = want;
+          m.since = now;
+        }
+        // In the game the music waits a few seconds before following the camera elsewhere.
+        if (scr !== 'game' || m.committed === null || now - m.since > 6000) m.committed = want;
+      } else m.pending = null;
+      audio.setMusic(m.committed, scr === 'game' ? moodOf(g) : 'title');
+      audio.updateAmbience(
+        listenerFor(
+          map,
+          cam,
+          g?.season ?? null,
+          g?.winterSeverity ?? 0,
+          scr === 'game' ? armiesRef.current : [],
+        ),
+        scr === 'title' ? TITLE_LOOPS : undefined,
+      );
+    }, 500);
+    return () => window.clearInterval(id);
+  }, [map]);
+  const previewRef = useRef(previewRegion);
+  previewRef.current = dialog === 'settings' ? previewRegion : null;
+  const choiceRef = useRef(choice);
+  choiceRef.current = choice;
+  const tourRef = useRef(tour);
+  tourRef.current = tour;
+
+  // The title screen: a slow flight over the world; the realm choice shows the political map.
+  useEffect(() => {
+    if (!mapReady) return;
+    const v = viewRef.current;
+    v?.setCinematic?.(screen === 'title' ? 'title' : screen === 'tour' ? 'tour' : null);
+    if (screen === 'title') v?.flyTo?.(TITLE_STOPS, { sec: 16, loop: true, locked: true });
+    else if (screen === 'choose') v?.stopFlight?.();
+  }, [screen, mapReady]);
+  useEffect(() => {
+    if (screen !== 'title') return;
+    void listSaves().then((list) => {
+      const a = list.find((x) => x.slot === AUTOSAVE);
+      setContinueInfo(a ? `${dateText(a)} · ${t('top.turn', { turn: a.turn })}` : null);
+    });
+  }, [screen]);
+  // Choosing a realm flies to its capital.
+  useEffect(() => {
+    if (screen !== 'choose' || !choice) return;
+    const cap = mapMeta.settlements[factionById.get(choice)?.capital ?? ''];
+    if (cap) viewRef.current?.flyTo?.([{ col: cap.col, row: cap.row, ppt: 8 }], { sec: 2.4 });
+  }, [choice, screen]);
+
+  const startTutorial = useCallback(() => {
+    if (scenario.id !== TUTORIAL_SCENARIO) {
+      window.location.search = `scenario=${TUTORIAL_SCENARIO}&tutorial=1`;
+      return;
+    }
+    setDialog(null);
+    setScreen('game');
+    setPolitical(false);
+    void startGame(TUTORIAL_SEED, 2, TUTORIAL_FACTION).then(() => setTutorial(TUTORIAL_START));
+  }, [startGame]);
+
+  /** Shows a loading picture for at least `min` ms while `work` runs. */
+  const withLoading = useCallback(async (work: () => Promise<void>, min = 1800) => {
+    setLoading(pickVignette());
+    const t0 = performance.now();
+    await work();
+    const left = min - (performance.now() - t0);
+    if (left > 0) await new Promise((r) => setTimeout(r, left));
+    setLoading(null);
+  }, []);
+
+  const beginChronicle = useCallback(
+    async (c: ChooserStart) => {
+      const lead = c.factions[0]!;
+      setTutorial(null);
+      await withLoading(() =>
+        startGame(c.seed, c.pacing, lead, c.difficulty, c.campaign, c.factions.slice(1)),
+      );
+      setPolitical(false);
+      const card = realmCards.get(lead);
+      if (c.tour && card && card.tour.length) {
+        setTour({ faction: lead, stops: card.tour, index: 0 });
+        setScreen('tour');
+      } else setScreen('game');
+    },
+    [startGame, withLoading],
+  );
+
+  // The tour of the realm: the camera visits each place while its caption shows.
+  const endTour = useCallback(() => {
+    viewRef.current?.stopFlight?.();
+    const f = tourRef.current?.faction;
+    setTour(null);
+    setScreen('game');
+    const cap = f ? mapMeta.settlements[factionById.get(f)?.capital ?? ''] : undefined;
+    if (cap) viewRef.current?.centerOn(cap.col, cap.row, 10);
+  }, []);
+  useEffect(() => {
+    if (screen !== 'tour' || !tour) return;
+    const stop = tour.stops[tour.index];
+    const tile = stop ? mapMeta.settlements[stop.settlement] : undefined;
+    if (tile)
+      viewRef.current?.flyTo?.(
+        [{ col: tile.col, row: tile.row, ppt: 30, yaw: (tour.index % 2 ? 1 : -1) * 0.35 }],
+        {
+          sec: tour.index === 0 ? 4.5 : 3.5,
+          locked: true,
+        },
+      );
+    const id = window.setTimeout(() => {
+      if (tour.index + 1 < tour.stops.length) setTour({ ...tour, index: tour.index + 1 });
+      else endTour();
+    }, 10_000);
+    return () => window.clearTimeout(id);
+  }, [screen, tour, endTour]);
+  const inGame = screen === 'game';
+
   return (
     <div className="app">
       <div className="mapHost" ref={hostRef} />
-      {game && (
+      {screen === 'title' && (
+        <TitleScreen
+          continueLabel={continueInfo}
+          onContinue={() => void withLoading(() => doLoad(AUTOSAVE), 1500)}
+          onNew={() => {
+            setHotseatChoice(false);
+            setChoice(null);
+            setPolitical(true);
+            setScreen('choose');
+          }}
+          onHotseat={() => {
+            setHotseatChoice(true);
+            setChoice(null);
+            setPolitical(true);
+            setScreen('choose');
+          }}
+          onLoad={() => void openLoad()}
+          onSettings={() => setDialog('settings')}
+          onEncyclopedia={() => setDialog('encyclopedia')}
+          onCredits={() => setDialog('credits')}
+          soundWaiting={!soundOn}
+          version={__GAME_VERSION__}
+        />
+      )}
+      {screen === 'choose' && (
+        <RealmChooser
+          hotseat={hotseatChoice}
+          realms={realmChoices}
+          selected={choice}
+          onSelect={setChoice}
+          defaultSeed={randomSeed()}
+          defaultPacing={settings.pacing}
+          onStart={(c) => void beginChronicle(c)}
+          onBack={() => {
+            setPolitical(false);
+            setScreen('title');
+          }}
+          onMoreOptions={() => setDialog('new')}
+          onTutorial={startTutorial}
+        />
+      )}
+      {screen === 'tour' &&
+        tour &&
+        (() => {
+          const stop = tour.stops[tour.index]!;
+          const f = factionById.get(tour.faction);
+          return (
+            <TourCaption
+              realm={f?.name ?? tour.faction}
+              color={factionColor(tour.faction)}
+              place={settlementById.get(stop.settlement)?.name ?? stop.settlement}
+              caption={stop.caption}
+              index={tour.index}
+              total={tour.stops.length}
+              onSkip={endTour}
+            />
+          );
+        })()}
+      {loading && <LoadingVignette v={loading} message={t('front.loading')} />}
+      {game && inGame && (
         <TopBar
           game={game}
           goal={game?.goal ?? null}
@@ -1729,7 +2170,7 @@ export function App({ map, worker }: { map: MapInput; worker: Comlink.Remote<Wor
         <ArmyPanel key={army.id} a={army} actions={armyActions} onClose={() => setArmySel(null)} />
       )}
       {fleet && !army && <FleetPanel key={fleet.id} f={fleet} onClose={() => setFleetSel(null)} />}
-      {handover && (
+      {handover && inGame && (
         <Handover
           name={handover.name}
           color={handover.color}
@@ -1740,7 +2181,7 @@ export function App({ map, worker }: { map: MapInput; worker: Comlink.Remote<Wor
           }}
         />
       )}
-      {game?.outcome && !endSeen && (
+      {game?.outcome && !endSeen && inGame && (
         <EndScreen
           outcome={game.outcome}
           me={game.playerFactionId}
@@ -1751,8 +2192,8 @@ export function App({ map, worker }: { map: MapInput; worker: Comlink.Remote<Wor
           }}
         />
       )}
-      {notices.length > 0 && <Notices items={notices} onClose={() => setNotices([])} />}
-      {story && !dialog && !battle && (
+      {notices.length > 0 && inGame && <Notices items={notices} onClose={() => setNotices([])} />}
+      {story && !dialog && !battle && inGame && (
         <StoryDialog
           story={story}
           onChoose={(choice) =>
@@ -1761,7 +2202,7 @@ export function App({ map, worker }: { map: MapInput; worker: Comlink.Remote<Wor
           onLater={() => setStoryLater((l) => [...l, story.key])}
         />
       )}
-      {summary && !selectedView && !army && !agent && (
+      {summary && !selectedView && !army && !agent && inGame && (
         <TurnSummary
           title={summary.title}
           lines={summary.lines}
@@ -1790,11 +2231,13 @@ export function App({ map, worker }: { map: MapInput; worker: Comlink.Remote<Wor
           actions={diplomacyActions}
         />
       )}
-      <Legend terrain={legendTerrain} openOceanColor={rgb(OPEN_OCEAN)} riverColor={RIVER} />
-      <MinimapCanvas canvasRef={attachMinimap} />
+      {inGame && (
+        <Legend terrain={legendTerrain} openOceanColor={rgb(OPEN_OCEAN)} riverColor={RIVER} />
+      )}
+      {inGame && <MinimapCanvas canvasRef={attachMinimap} />}
       <RegionLabel
         region={
-          hoverRegion
+          hoverRegion && (inGame || screen === 'choose')
             ? // An island whose settlement is still dormant reads as uninhabited (Phase 7).
               game?.dormant.includes(regionSettlement[hoverRegion] ?? '')
               ? { name: regionInfo[hoverRegion]?.name ?? '', type: 'uninhabited' }
@@ -1802,9 +2245,9 @@ export function App({ map, worker }: { map: MapInput; worker: Comlink.Remote<Wor
             : null
         }
       />
-      <HelpLine />
-      <StatusLine message={status} />
-      {banner && (
+      {inGame && <HelpLine />}
+      {(inGame || screen === 'choose') && <StatusLine message={status} />}
+      {banner && inGame && (
         <TurnBanner
           key={banner.id}
           title={banner.title}
@@ -1814,14 +2257,14 @@ export function App({ map, worker }: { map: MapInput; worker: Comlink.Remote<Wor
       )}
       {debug && game && <DebugOverlay game={game} stats={stats} hash={debugHash} />}
       {dialog === 'tech' && techs && <TechWindow v={techs} onClose={() => setDialog(null)} />}
-      {tutorial && !tutorial.hidden && game && !handover && (
+      {tutorial && !tutorial.hidden && game && !handover && inGame && (
         <TutorialCard
           v={tutorialView(tutorial, game.turn)}
           onHide={() => setTutorial({ ...tutorial, hidden: true })}
           onFinish={() => setTutorial(null)}
         />
       )}
-      {showIdle && game && !handover && game.playerFactionId && (
+      {showIdle && game && !handover && game.playerFactionId && inGame && (
         <IdleSettlements
           items={game.idle}
           armies={game.idleArmies}
@@ -1859,6 +2302,11 @@ export function App({ map, worker }: { map: MapInput; worker: Comlink.Remote<Wor
         <SettingsDialog
           value={settings}
           onChange={changeSettings}
+          sound={audioSettings}
+          onSound={changeAudio}
+          regions={REGIONS.map((id) => ({ id, name: t(`region.${id}`) }))}
+          preview={previewRegion}
+          onPreview={setPreviewRegion}
           onClose={() => setDialog(null)}
           onCredits={() => setDialog('credits')}
         />
@@ -1891,19 +2339,12 @@ export function App({ map, worker }: { map: MapInput; worker: Comlink.Remote<Wor
           factions={playableFactions}
           defaultFaction={game?.playerFactionId ?? scenario.defaultFaction}
           defaultPacing={settings.pacing}
-          onTutorial={() => {
-            if (scenario.id !== TUTORIAL_SCENARIO) {
-              window.location.search = `scenario=${TUTORIAL_SCENARIO}&tutorial=1`;
-              return;
-            }
-            setDialog(null);
-            void startGame(TUTORIAL_SEED, 2, TUTORIAL_FACTION).then(() =>
-              setTutorial(TUTORIAL_START),
-            );
-          }}
+          onTutorial={startTutorial}
           onStart={(seed, pacing, factionId, difficulty, campaign, others) => {
             setDialog(null);
             setTutorial(null);
+            setScreen('game');
+            setPolitical(false);
             void startGame(seed, pacing, factionId, difficulty, campaign, others);
           }}
           onCancel={() => setDialog(null)}

@@ -7,7 +7,7 @@ test('settings: interface size, colour-blind palette and default pacing are reme
   test.setTimeout(180_000);
   const errors: string[] = [];
   page.on('pageerror', (e) => errors.push(e.message));
-  await page.goto('/?scenario=regional_slice');
+  await page.goto('/?scenario=regional_slice&notitle=1');
   await page.getByTestId('faction-byzantium').check();
   const seed = await page.getByTestId('seed').inputValue();
   await page.getByTestId('start-game').click();
@@ -55,7 +55,7 @@ test('keyboard shortcut list and credits with licence texts', async ({ page, req
   test.setTimeout(120_000);
   const errors: string[] = [];
   page.on('pageerror', (e) => errors.push(e.message));
-  await page.goto('/?scenario=regional_slice');
+  await page.goto('/?scenario=regional_slice&notitle=1');
   await page.getByTestId('faction-byzantium').check();
   const seed = await page.getByTestId('seed').inputValue();
   await page.getByTestId('start-game').click();

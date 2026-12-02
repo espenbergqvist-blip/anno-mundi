@@ -11,7 +11,7 @@ test('a fleet can be selected and sailed', async ({ page }) => {
   test.setTimeout(120_000);
   const errors: string[] = [];
   page.on('pageerror', (e) => errors.push(e.message));
-  await page.goto('/?scenario=regional_slice');
+  await page.goto('/?scenario=regional_slice&notitle=1');
   await page.waitForFunction(() => Boolean((window as unknown as { __anno?: Anno }).__anno));
   const seed = await page.getByTestId('seed').inputValue();
   await page.getByTestId('start-game').click();
@@ -44,7 +44,7 @@ test('right-clicking a fleet with an army selected boards it', async ({ page }) 
   test.setTimeout(120_000);
   const errors: string[] = [];
   page.on('pageerror', (e) => errors.push(e.message));
-  await page.goto('/?scenario=regional_slice');
+  await page.goto('/?scenario=regional_slice&notitle=1');
   await page.waitForFunction(() => Boolean((window as unknown as { __anno?: Anno }).__anno));
   await page.getByTestId('faction-byzantium').check();
   const seed = await page.getByTestId('seed').inputValue();

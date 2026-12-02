@@ -291,7 +291,8 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  z-index: 30;
+  /* Above the title screen and realm choice (Phase 11). */
+  z-index: 60;
 }
 .dialog {
   background: var(--parchment);
@@ -1613,4 +1614,29 @@
   margin: 8px 0 2px;
   font-size: 13px;
   color: var(--gold-dim);
+}
+
+/* Phase 11: the Sound part of Settings. */
+.soundBox {
+  margin: 12px 0 0;
+  padding: 6px 10px 2px;
+  border: 1px solid rgba(154, 106, 28, 0.4);
+  border-radius: 4px;
+}
+.soundBox legend {
+  padding: 0 4px;
+  font-weight: bold;
+}
+.sliderRow {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.sliderRow input {
+  flex: 1;
+}
+.sliderRow output {
+  min-width: 2.5em;
+  text-align: right;
+  font-variant-numeric: tabular-nums;
 }

@@ -41,6 +41,34 @@ export const DATA_CREDITS: CreditRow[] = [
     use: 'The grass, forest floor, fields, rock, sand and snow of the 3D map',
     url: 'https://polyhaven.com',
   },
+  {
+    name: 'Loading-screen pictures: 26 objects and manuscripts, 1000–1500 (each named on its picture)',
+    by: 'The Metropolitan Museum of Art, Open Access',
+    licence: 'CC0 1.0',
+    use: 'The pictures shown while the game loads',
+    url: 'https://www.metmuseum.org/about-the-met/policies-and-documents/open-access',
+  },
+  {
+    name: 'Sound recordings: 33 recordings of wind, sea, rain, birds, animals, markets, bells, the call to prayer, coins, pages and more (each listed in the licence file)',
+    by: 'Wikimedia Commons contributors',
+    licence: 'CC0 1.0 or public domain',
+    use: 'World sounds, sacred sounds and interface sounds',
+    url: 'https://commons.wikimedia.org',
+  },
+  {
+    name: 'Alegreya font',
+    by: 'The Alegreya Project Authors (Juan Pablo del Peral, Huerta Tipográfica)',
+    licence: 'SIL Open Font License 1.1',
+    use: 'Book text',
+    url: 'https://fonts.google.com/specimen/Alegreya',
+  },
+  {
+    name: 'Cinzel Decorative font',
+    by: 'Natanael Gama',
+    licence: 'SIL Open Font License 1.1',
+    use: 'The title and headings',
+    url: 'https://fonts.google.com/specimen/Cinzel+Decorative',
+  },
 ];
 
 /** Libraries bundled into the game. Their full licence texts are in licenses.txt. */

@@ -1,15 +1,16 @@
 import { StrictMode } from 'react';
 import { createRoot } from 'react-dom/client';
 import * as Comlink from 'comlink';
-import { t } from '@anno/ui';
-import { App } from './App.tsx';
+import { LoadingVignette, t } from '@anno/ui';
+import { App, pickVignette } from './App.tsx';
 import { loadMap } from './mapData.ts';
 import type { WorkerApi } from './worker.ts';
 import './global.css';
 
 const rootEl = document.getElementById('root')!;
 const root = createRoot(rootEl);
-root.render(<div className="splash">{t('app.loading')}</div>);
+// Phase 11: a picture from a museum collection with a short note while the world loads.
+root.render(<LoadingVignette v={pickVignette()} message={t('app.loading')} />);
 
 const worker = Comlink.wrap<WorkerApi>(
   new Worker(new URL('./worker.ts', import.meta.url), { type: 'module' }),

@@ -11,7 +11,7 @@ test('three humans play 20 hot-seat turns with a hand-over between each', async 
     if (m.type() === 'error') errors.push(m.text());
   });
   page.on('pageerror', (e) => errors.push(e.message));
-  await page.goto('/?scenario=regional_slice');
+  await page.goto('/?scenario=regional_slice&notitle=1');
   await expect(page.getByTestId('scenario-select')).toHaveValue('regional_slice');
   await page.getByTestId('faction-byzantium').check();
   await page.getByTestId('humans').selectOption('3');

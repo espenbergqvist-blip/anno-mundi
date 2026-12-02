@@ -40,3 +40,13 @@ export { StoryDialog, type StoryView } from './Story.tsx';
 export { FleetPanel } from './Military.tsx';
 export { TechWindow, type TechView } from './Tech.tsx';
 export { EndScreen } from './EndScreen.tsx';
+export {
+  TitleScreen,
+  RealmChooser,
+  TourCaption,
+  LoadingVignette,
+  type RealmChoiceView,
+  type RealmCardView,
+  type ChooserStart,
+  type VignetteView,
+} from './FrontDoor.tsx';

@@ -20,7 +20,7 @@ test('the 3D map: select a city, form and march an army, political view, end a t
   page.on('console', (m) => {
     if (m.type() === 'error') errors.push(m.text());
   });
-  await page.goto('/?scenario=regional_slice');
+  await page.goto('/?scenario=regional_slice&notitle=1');
   await page.getByTestId('faction-byzantium').check();
   const seed = await page.getByTestId('seed').inputValue();
   await page.getByTestId('start-game').click();

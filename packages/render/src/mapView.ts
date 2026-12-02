@@ -72,6 +72,22 @@ export interface MapView {
   /** Screen position of an agent (tests). */
   screenPositionOfAgent(id: string): { x: number; y: number } | null;
   centerOn(col: number, row: number, ppt?: number): void;
+  /**
+   * Phase 11: a smooth camera flight through the stops, `sec` seconds each (3D map). `loop` keeps
+   * flying round them (the title screen); `locked` ignores the player's pan and zoom meanwhile.
+   * The player's own pan or zoom ends an unlocked flight. The 2D map jumps to the last stop.
+   */
+  flyTo?(
+    stops: readonly { col: number; row: number; ppt: number; yaw?: number }[],
+    opts?: { sec?: number; loop?: boolean; locked?: boolean },
+  ): void;
+  stopFlight?(): void;
+  /**
+   * Phase 11: hides names, signs, borders and armies for the title screen ('title', which also
+   * hides the towns) and the opening tour ('tour'); null shows everything again (3D map).
+   */
+  setCinematic?(mode: 'title' | 'tour' | null): void;
+  flying?(): boolean;
   attachMinimap(canvas: HTMLCanvasElement | null): void;
   /** Shows snow for the given levels, cross-fading from the previous ones. */
   setSnow(levels: SnowLevels): void;
@@ -1299,6 +1315,13 @@ export async function createMapView(host: HTMLElement, opts: MapViewOptions): Pr
     },
     centerOn(col, row, ppt) {
       cam = clampCamera({ ...cam, cx: col + 0.5, cy: row + 0.5, ppt: ppt ?? cam.ppt }, world);
+      cameraMoved = true;
+    },
+    flyTo(stops, o = {}) {
+      // The flat map has no flights: it shows the stop the flight would settle on.
+      const s = o.loop ? stops[0] : stops[stops.length - 1];
+      if (!s) return;
+      cam = clampCamera({ ...cam, cx: s.col + 0.5, cy: s.row + 0.5, ppt: s.ppt }, world);
       cameraMoved = true;
     },
     attachMinimap(c) {

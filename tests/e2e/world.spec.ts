@@ -10,7 +10,7 @@ test('the world scenario opens by default, plays a turn, and the slice can be ch
     if (m.type() === 'error') errors.push(m.text());
   });
   page.on('pageerror', (e) => errors.push(e.message));
-  await page.goto('/');
+  await page.goto('/?notitle=1');
   // Phase 9: the whole world (1,516 settlements) takes a few seconds to load on a slow CI machine.
   await expect(page.getByTestId('date')).toContainText('1000 CE', { timeout: 30_000 });
   await expect(page.getByTestId('scenario-select')).toHaveValue('world_1000');

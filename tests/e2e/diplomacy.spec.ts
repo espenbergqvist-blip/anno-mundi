@@ -6,7 +6,7 @@ test('relations, the deal builder with a live answer, and a proposal', async ({ 
   page.on('console', (m) => {
     if (m.type() === 'error') errors.push(m.text());
   });
-  await page.goto('/?scenario=regional_slice');
+  await page.goto('/?scenario=regional_slice&notitle=1');
   await page.waitForFunction(() => Boolean((window as unknown as { __anno?: unknown }).__anno));
   await page.getByTestId('faction-byzantium').check();
   await page.getByTestId('seed').fill('11');

@@ -7,7 +7,7 @@ interface AnnoHooks {
 }
 
 async function start(page: Page, seed: number) {
-  await page.goto('/?scenario=regional_slice');
+  await page.goto('/?scenario=regional_slice&notitle=1');
   await page.waitForFunction(() => Boolean((window as unknown as { __anno?: unknown }).__anno));
   await page.getByTestId('faction-byzantium').check();
   await page.getByTestId('seed').fill(String(seed));

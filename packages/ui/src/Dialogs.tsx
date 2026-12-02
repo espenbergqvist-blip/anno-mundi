@@ -386,17 +386,119 @@ export interface SettingsView {
   graphics: 'auto' | 'high' | 'medium' | 'low';
 }
 
+/** Phase 11: sound settings (0–100 per channel). */
+export interface SoundSettingsView {
+  master: number;
+  music: number;
+  ambience: number;
+  ui: number;
+  voice: number;
+  muteOnBlur: boolean;
+  sacred: boolean;
+}
+
+function SoundSettings({
+  value,
+  onChange,
+  regions,
+  preview,
+  onPreview,
+}: {
+  value: SoundSettingsView;
+  onChange: (v: SoundSettingsView) => void;
+  regions?: { id: string; name: string }[];
+  preview?: string | null;
+  onPreview?: (id: string | null) => void;
+}) {
+  const slider = (key: 'master' | 'music' | 'ambience' | 'ui' | 'voice', disabled = false) => (
+    <>
+      <label htmlFor={`snd-${key}`}>{t(`sound.${key}`)}</label>
+      <span className={styles.sliderRow}>
+        <input
+          id={`snd-${key}`}
+          type="range"
+          min={0}
+          max={100}
+          step={5}
+          value={value[key]}
+          disabled={disabled}
+          onChange={(e) => onChange({ ...value, [key]: Number(e.target.value) })}
+          data-testid={`snd-${key}`}
+        />
+        <output>{value[key]}</output>
+      </span>
+    </>
+  );
+  return (
+    <fieldset className={styles.soundBox} data-testid="sound-settings">
+      <legend>{t('sound.title')}</legend>
+      <div className={styles.settingsGrid}>
+        {slider('master')}
+        {slider('music')}
+        {slider('ambience')}
+        {slider('ui')}
+        {slider('voice', true)}
+        <label htmlFor="snd-blur">{t('sound.muteOnBlur')}</label>
+        <input
+          id="snd-blur"
+          type="checkbox"
+          checked={value.muteOnBlur}
+          onChange={(e) => onChange({ ...value, muteOnBlur: e.target.checked })}
+          data-testid="snd-blur"
+        />
+        <label htmlFor="snd-sacred">{t('sound.sacred')}</label>
+        <input
+          id="snd-sacred"
+          type="checkbox"
+          checked={value.sacred}
+          onChange={(e) => onChange({ ...value, sacred: e.target.checked })}
+          data-testid="snd-sacred"
+        />
+        {regions && onPreview && (
+          <>
+            <label htmlFor="snd-preview">{t('sound.preview')}</label>
+            <select
+              id="snd-preview"
+              value={preview ?? ''}
+              onChange={(e) => onPreview(e.target.value || null)}
+              data-testid="snd-preview"
+            >
+              <option value="">{t('sound.previewOff')}</option>
+              {regions.map((r) => (
+                <option key={r.id} value={r.id}>
+                  {r.name}
+                </option>
+              ))}
+            </select>
+          </>
+        )}
+      </div>
+      <p className={styles.note}>{t('sound.note')}</p>
+    </fieldset>
+  );
+}
+
 /** Settings (Phase 8): kept in this browser; changes apply at once. */
 export function SettingsDialog({
   value,
   onChange,
   onClose,
   onCredits,
+  sound,
+  onSound,
+  regions,
+  preview,
+  onPreview,
 }: {
   value: SettingsView;
   onChange: (v: SettingsView) => void;
   onClose: () => void;
   onCredits?: () => void;
+  sound?: SoundSettingsView;
+  onSound?: (v: SoundSettingsView) => void;
+  regions?: { id: string; name: string }[];
+  preview?: string | null;
+  onPreview?: (id: string | null) => void;
 }) {
   return (
     <Modal title={t('settings.title')} onCancel={onClose}>
@@ -478,6 +580,15 @@ export function SettingsDialog({
           <option value={1}>{t('top.pacing.1')}</option>
         </select>
       </div>
+      {sound && onSound && (
+        <SoundSettings
+          value={sound}
+          onChange={onSound}
+          regions={regions}
+          preview={preview}
+          onPreview={onPreview}
+        />
+      )}
       <p className={styles.note}>{t('settings.note')}</p>
       <div className={styles.dialogButtons}>
         {onCredits && (

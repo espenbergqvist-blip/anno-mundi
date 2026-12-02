@@ -5,7 +5,7 @@ test('idle settlements list and the Elsewhere filter', async ({ page }) => {
   test.setTimeout(180_000);
   const errors: string[] = [];
   page.on('pageerror', (e) => errors.push(e.message));
-  await page.goto('/?scenario=regional_slice');
+  await page.goto('/?scenario=regional_slice&notitle=1');
   await page.getByTestId('faction-byzantium').check();
   const seed = await page.getByTestId('seed').inputValue();
   await page.getByTestId('start-game').click();

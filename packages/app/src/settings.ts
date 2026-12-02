@@ -1,3 +1,4 @@
+import { DEFAULT_AUDIO, type AudioSettings } from '@anno/audio';
 /**
  * Player settings (Phase 8): kept in this browser only, never in saves. Every read and write is
  * guarded: private windows or blocked storage fall back to the defaults.
@@ -49,6 +50,38 @@ export function loadSettings(): Settings {
 export function saveSettings(s: Settings): void {
   try {
     window.localStorage.setItem(KEY, JSON.stringify(s));
+  } catch {
+    // Storage blocked: the settings last for this visit only.
+  }
+}
+
+/** Phase 11: sound settings, kept in this browser beside the others (never in saves). */
+const AUDIO_KEY = 'anno-mundi.audio';
+const pct = (v: unknown, d: number) =>
+  typeof v === 'number' && Number.isFinite(v) ? Math.max(0, Math.min(100, Math.round(v))) : d;
+
+export function loadAudioSettings(): AudioSettings {
+  try {
+    const raw = window.localStorage.getItem(AUDIO_KEY);
+    if (!raw) return { ...DEFAULT_AUDIO };
+    const v = JSON.parse(raw) as Partial<AudioSettings>;
+    return {
+      master: pct(v.master, DEFAULT_AUDIO.master),
+      music: pct(v.music, DEFAULT_AUDIO.music),
+      ambience: pct(v.ambience, DEFAULT_AUDIO.ambience),
+      ui: pct(v.ui, DEFAULT_AUDIO.ui),
+      voice: pct(v.voice, DEFAULT_AUDIO.voice),
+      muteOnBlur: v.muteOnBlur !== false,
+      sacred: v.sacred !== false,
+    };
+  } catch {
+    return { ...DEFAULT_AUDIO };
+  }
+}
+
+export function saveAudioSettings(s: AudioSettings): void {
+  try {
+    window.localStorage.setItem(AUDIO_KEY, JSON.stringify(s));
   } catch {
     // Storage blocked: the settings last for this visit only.
   }

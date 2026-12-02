@@ -32,7 +32,7 @@ test('the tutorial walks through the first 5 turns as Byzantium', async ({ page 
   test.setTimeout(240_000);
   const errors: string[] = [];
   page.on('pageerror', (e) => errors.push(e.message));
-  await page.goto('/');
+  await page.goto('/?notitle=1');
   // Started from the world map: the page switches to the Mediterranean map.
   await page.getByTestId('start-tutorial').click();
   await page.waitForURL(/scenario=regional_slice/);
