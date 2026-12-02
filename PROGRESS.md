@@ -1,9 +1,9 @@
 # PROGRESS
 
 ## Current phase
-**Phase 11 — Sound and the front door** (Build Prompt v3, `docs/BRIEF_V3.md`). Started 2 December 2026 on the `phase-11` branch, by owner decision, while Phase 10 waits; nothing goes to `main` before Phase 10 is approved. Plan: `docs/PHASE11_PLAN.md`. Built and tested on 2 December 2026; not deployed, because the site deploys from `main`. **Approved by the owner on 2 December 2026 and tagged `phase-11`** (on its branch; it joins `main` after Phase 10 is approved). Report: `docs/PHASE11_REPORT.md`.
+**Phase 11 — Sound and the front door** (Build Prompt v3, `docs/BRIEF_V3.md`). Started 2 December 2026 on the `phase-11` branch, by owner decision, while Phase 10 waits; nothing goes to `main` before Phase 10 is approved. Plan: `docs/PHASE11_PLAN.md`. Built and tested on 2 December 2026; not deployed, because the site deploys from `main`. **Approved by the owner on 2 December 2026 and tagged `phase-11`** and merged to `main` the same day after Phase 10 was approved. Report: `docs/PHASE11_REPORT.md`.
 
-**Phase 10 — The world in 3D.** Started 30 November 2026 at the owner's request (plan: `docs/PHASE10_PLAN.md`); built, tested and deployed on 30 November 2026. **Waiting for the owner's playtest and "approved".** Report: `docs/PHASE10_REPORT.md`.
+**Phase 10 — The world in 3D.** Started 30 November 2026 at the owner's request (plan: `docs/PHASE10_PLAN.md`); built, tested and deployed on 30 November 2026, with later art and owner-request updates up to 2 December 2026. **Approved by the owner on 2 December 2026 and tagged `phase-10`.** Report: `docs/PHASE10_REPORT.md`.
 
 **Phase 9 — A bigger world.** Started 29 November 2026 at the owner's request (plan: `docs/PHASE9_PLAN.md`); built, tested and deployed on 29 November 2026. Owner decisions: settlements by historical density, about 32 cultures (41 delivered), about 40 more realms, turn limit 20 s. **Approved by the owner on 29 November 2026 and tagged `phase-9`.** Report: `docs/PHASE9_REPORT.md`.
 
