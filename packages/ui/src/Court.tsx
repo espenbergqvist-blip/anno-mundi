@@ -151,7 +151,7 @@ export function FamilyTreeDialog({
   const all = [...court.people, ...court.captains];
   const current = all.find((p) => p.id === picked) ?? court.people[0]!;
   return (
-    <div className={styles.backdrop} role="dialog" aria-label={t('family.title')}>
+    <div className={styles.backdrop} role="dialog" aria-modal="true" aria-label={t('family.title')}>
       <div className={styles.dialogTree} data-testid="family-tree">
         <h2>
           <RealmMark id={court.faction} color={court.color} size={30} />

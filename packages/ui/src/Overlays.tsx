@@ -29,8 +29,13 @@ export function RegionLabel({ region }: { region: { name: string; type: string }
   );
 }
 
-export function HelpLine() {
-  return <div className={styles.help}>{t('help.controls')}</div>;
+/** The controls line at the foot of the map; `keys` fills in the player's own keys (Phase 12b). */
+export function HelpLine({ keys = {} }: { keys?: Readonly<Record<string, string>> }) {
+  return (
+    <div className={styles.help} data-testid="help-line">
+      {t('help.controls', keys)}
+    </div>
+  );
 }
 
 export function DebugOverlay({
@@ -251,6 +256,7 @@ export function Handover({
     <div
       className={styles.handover}
       role="dialog"
+      aria-modal="true"
       aria-label={t('handover.title')}
       data-testid="handover"
     >
@@ -266,67 +272,6 @@ export function Handover({
           autoFocus
         >
           {t('handover.ready', { name })}
-        </button>
-      </div>
-    </div>
-  );
-}
-
-const KEY_ROWS: [string, string][] = [
-  ['W A S D / ← ↑ → ↓', 'keys.pan'],
-  ['+ / −', 'keys.zoom'],
-  ['T', 'keys.endTurn'],
-  ['P', 'keys.political'],
-  ['G', 'keys.diplomacy'],
-  ['F', 'keys.family'],
-  ['K', 'keys.tech'],
-  ['E', 'keys.encyclopedia'],
-  ['I', 'keys.idle'],
-  ['R', 'keys.trade'],
-  ['H / ?', 'keys.help'],
-  ['Esc', 'keys.escape'],
-  ['F3 / `', 'keys.debug'],
-];
-const MOUSE_ROWS: [string, string][] = [
-  ['keys.mouseClick', 'keys.click'],
-  ['keys.mouseRight', 'keys.rightClick'],
-  ['keys.mouseWheel', 'keys.zoom'],
-  ['keys.mouseDrag', 'keys.drag'],
-];
-
-/** Every keyboard shortcut and mouse action in one list (Phase 8; H or ?). */
-export function ShortcutsOverlay({ onClose }: { onClose: () => void }) {
-  return (
-    <div
-      className={styles.backdrop}
-      role="dialog"
-      aria-label={t('keys.title')}
-      onMouseDown={(e) => e.target === e.currentTarget && onClose()}
-    >
-      <div className={styles.dialogWide} data-testid="shortcuts">
-        <h2>{t('keys.title')}</h2>
-        <h3 className={styles.sectionTitle}>{t('keys.keyboard')}</h3>
-        <dl className={styles.encyFacts}>
-          {KEY_ROWS.map(([k, label]) => (
-            <div key={k}>
-              <dt>
-                <kbd>{k}</kbd>
-              </dt>
-              <dd>{t(label)}</dd>
-            </div>
-          ))}
-        </dl>
-        <h3 className={styles.sectionTitle}>{t('keys.mouse')}</h3>
-        <dl className={styles.encyFacts}>
-          {MOUSE_ROWS.map(([k, label]) => (
-            <div key={k}>
-              <dt>{t(k)}</dt>
-              <dd>{t(label)}</dd>
-            </div>
-          ))}
-        </dl>
-        <button type="button" className={styles.button} onClick={onClose}>
-          {t('settlement.close')}
         </button>
       </div>
     </div>
@@ -382,6 +327,7 @@ export function CreditsWindow({
     <div
       className={styles.backdrop}
       role="dialog"
+      aria-modal="true"
       aria-label={t('credits.title')}
       onMouseDown={(e) => e.target === e.currentTarget && onClose()}
     >

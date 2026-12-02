@@ -17,7 +17,6 @@ export {
   Notices,
   type NoticeView,
   Handover,
-  ShortcutsOverlay,
   CreditsWindow,
   TutorialCard,
   IdleSettlements,
@@ -30,6 +29,7 @@ export {
 } from './Overlays.tsx';
 export type { EconomyActions } from './EconomyTabs.tsx';
 export { t } from './i18n.ts';
+export { KeysWindow, type KeyRowView } from './Keys.tsx';
 export { Encyclopedia } from './Encyclopedia.tsx';
 export type * from './views.ts';
 export { ArmyPanel, BattleDialog, BattleReport, DiplomacyDialog } from './Military.tsx';

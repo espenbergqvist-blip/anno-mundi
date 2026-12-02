@@ -141,7 +141,12 @@ export function DiplomacyWindow({
 }) {
   const row = view.rows.find((r) => r.id === selected) ?? null;
   return (
-    <div className={styles.backdrop} role="dialog" aria-label={t('diplomacy.title')}>
+    <div
+      className={styles.backdrop}
+      role="dialog"
+      aria-modal="true"
+      aria-label={t('diplomacy.title')}
+    >
       <div className={styles.dialogTree} data-testid="diplomacy">
         <h2>{t('diplomacy.title')}</h2>
         <p className={styles.note}>

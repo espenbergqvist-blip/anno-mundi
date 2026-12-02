@@ -227,6 +227,9 @@ export interface ArmyActions {
   embarkFleets?: { id: string; ships: number; capacity: number }[] | undefined;
   onGeneral?: ((characterId: string | null) => void) | undefined;
   onShowCharacter?: ((id: string) => void) | undefined;
+  /** Phase 12b: march to a settlement without the mouse (the same order as a right-click). */
+  moveTargets?: { id: string; name: string }[] | undefined;
+  onMoveTo?: ((settlementId: string) => void) | undefined;
 }
 
 export type StanceView = 'aggressive' | 'balanced' | 'defensive' | 'hold';

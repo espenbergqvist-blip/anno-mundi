@@ -487,6 +487,7 @@ export function SettingsDialog({
   onChange,
   onClose,
   onCredits,
+  onKeys,
   sound,
   onSound,
   regions,
@@ -497,6 +498,8 @@ export function SettingsDialog({
   onChange: (v: SettingsView) => void;
   onClose: () => void;
   onCredits?: () => void;
+  /** Phase 12b: opens the key list, where keys are changed. */
+  onKeys?: () => void;
   sound?: SoundSettingsView;
   onSound?: (v: SoundSettingsView) => void;
   regions?: { id: string; name: string }[];
@@ -605,6 +608,16 @@ export function SettingsDialog({
       )}
       <p className={styles.note}>{t('settings.note')}</p>
       <div className={styles.dialogButtons}>
+        {onKeys && (
+          <button
+            type="button"
+            className={styles.button}
+            onClick={onKeys}
+            data-testid="keys-button"
+          >
+            {t('keys.open')}
+          </button>
+        )}
         {onCredits && (
           <button
             type="button"

@@ -6,6 +6,7 @@ import {
   RIVER,
   TERRAIN_COLORS,
   rgb,
+  type CameraKey,
   type MapClick,
   type MapInput,
   type MapView,
@@ -37,7 +38,7 @@ import {
   EndScreen,
   Encyclopedia,
   SettingsDialog,
-  ShortcutsOverlay,
+  KeysWindow,
   CreditsWindow,
   TutorialCard,
   IdleSettlements,
@@ -97,6 +98,22 @@ import {
 } from './tutorial.ts';
 import { DATA_CREDITS, RUNTIME_CREDITS, TOOL_CREDITS } from './credits.ts';
 import { loadSettings, saveSettings, type Settings } from './settings.ts';
+import {
+  ACTIONS,
+  ACTION_IDS,
+  CAMERA_ACTIONS,
+  actionForKey,
+  assignKey,
+  DEFAULT_KEYMAP,
+  keyFromEvent,
+  keyLabel,
+  loadKeyMap,
+  saveKeyMap,
+  type ActionId,
+  type KeyMap,
+} from './keymap.ts';
+import { handleGameKey } from './keyboard.ts';
+import { focusFirstIn, installFocusManager } from './focus.ts';
 import { loadRelief } from './mapData.ts';
 import { setColourBlind } from './colors.ts';
 import {
@@ -600,6 +617,12 @@ export function App({ map, worker }: { map: MapInput; worker: Comlink.Remote<Wor
   const [storyLater, setStoryLater] = useState<string[]>([]);
   const [sanctioned, setSanctioned] = useState<SanctionedView | null>(null);
   const [debug, setDebug] = useState(false);
+  // Phase 12b: the player's keys (Settings → Keys…); the Keys window returns to Settings if opened there.
+  const [keyMap, setKeyMap] = useState<KeyMap>(loadKeyMap);
+  const keyMapRef = useRef(keyMap);
+  keyMapRef.current = keyMap;
+  const keysFromSettings = useRef(false);
+  useEffect(() => installFocusManager(), []);
   const [stats, setStats] = useState<StatsView>({ avgFps: 0, worstFrameMs: 0, ppt: 0 });
   const statusTimer = useRef<number | undefined>(undefined);
   const [banner, setBanner] = useState<{ id: number; title: string; subtitle: string } | null>(
@@ -658,6 +681,10 @@ export function App({ map, worker }: { map: MapInput; worker: Comlink.Remote<Wor
       onHover: (tile: { col: number; row: number } | null) => hoverRef.current(tile),
       start: cp ? { col: cp.col, row: cp.row, ppt: 10 } : undefined,
       maxFps: Number(new URLSearchParams(window.location.search).get('maxfps')) || 0,
+      cameraKey: (e: KeyboardEvent): CameraKey | null => {
+        const a = actionForKey(keyMapRef.current, keyFromEvent(e));
+        return a && (CAMERA_ACTIONS as readonly string[]).includes(a) ? (a as CameraKey) : null;
+      },
     };
     // Phase 10: the 3D map when chosen and the browser can show it; the 2D map otherwise.
     const want3d =
@@ -1372,6 +1399,23 @@ export function App({ map, worker }: { map: MapInput; worker: Comlink.Remote<Wor
     [me, send, flash],
   );
 
+  // Phase 12b: where the selected army can be sent from the keyboard (nearest settlements first).
+  const moveTargets = useMemo(() => {
+    if (!army?.isMine || !game) return [];
+    return Object.keys(game.owners)
+      .filter((id) => !game.dormant.includes(id) && mapMeta.settlements[id])
+      .map((id) => {
+        const tile = mapMeta.settlements[id]!;
+        const dx = Math.abs(tile.col - army.col);
+        const d = Math.max(Math.min(dx, map.cols - dx), Math.abs(tile.row - army.row));
+        return { id, name: nameOf(id), d };
+      })
+      .filter((x) => x.d > 0)
+      .sort((a, b) => a.d - b.d || a.name.localeCompare(b.name))
+      .slice(0, 30)
+      .map(({ id, name }) => ({ id, name }));
+  }, [army, game]);
+
   const armyActions: ArmyActions = useMemo(
     () => ({
       onGarrison: () =>
@@ -1403,8 +1447,13 @@ export function App({ map, worker }: { map: MapInput; worker: Comlink.Remote<Wor
           send({ type: 'AssignGeneral', factionId: me ?? '', armyId: armySel, characterId })
         ),
       onShowCharacter: (id) => void openFamily(id),
+      moveTargets,
+      onMoveTo: (sid: string) => {
+        const tile = mapMeta.settlements[sid];
+        if (armySel && tile) void orderArmy(armySel, tile.col, tile.row);
+      },
     }),
-    [armySel, me, send, flash],
+    [armySel, me, send, flash, moveTargets, orderArmy],
   );
 
   const openTech = useCallback(async () => {
@@ -1725,109 +1774,190 @@ export function App({ map, worker }: { map: MapInput; worker: Comlink.Remote<Wor
     setSlots(await listSaves());
   }, []);
 
-  // Keyboard: T ends the turn, P toggles the political map, F3 toggles debug, Esc closes the panel.
-  useEffect(() => {
-    const onKey = (e: KeyboardEvent) => {
-      if (screenRef.current !== 'game') return;
-      if (dialog) {
-        // Information windows close with Escape (and the shortcut list with H again).
-        if (e.key === 'Escape' && (dialog === 'keys' || dialog === 'encyclopedia')) setDialog(null);
-        else if (e.key === 'Escape' && dialog === 'credits') setDialog('settings');
-        else if (dialog === 'keys' && (e.key === 'h' || e.key === 'H' || e.key === '?'))
-          setDialog(null);
-        return;
-      }
-      const typing =
-        document.activeElement instanceof HTMLInputElement ||
-        document.activeElement instanceof HTMLSelectElement;
-      if (e.key === 'F3' || e.key === '`') {
-        e.preventDefault();
-        setDebug((d) => !d);
-      } else if (
-        (e.key === 't' || e.key === 'T') &&
-        !e.metaKey &&
-        !e.ctrlKey &&
-        !e.altKey &&
-        !typing
-      ) {
+  // Keyboard (Phase 12b): every shortcut goes through the player's key map (keymap.ts).
+  const pickSettlement = (id: string) => {
+    setArmySel(null);
+    setFleetSel(null);
+    setAgentSel(null);
+    setSelected(id);
+    const tile = mapMeta.settlements[id];
+    if (tile) viewRef.current?.centerOn(tile.col, tile.row);
+    focusFirstIn('[data-testid="settlement-panel"]');
+  };
+  const pickArmy = (id: string, at?: { col: number; row: number }) => {
+    setSelected(null);
+    setFleetSel(null);
+    setAgentSel(null);
+    setArmySel(id);
+    if (at) viewRef.current?.centerOn(at.col, at.row);
+    focusFirstIn('[data-testid="army-panel"]');
+  };
+  const cycle = <T,>(list: readonly T[], at: number, dir: 1 | -1): T | undefined =>
+    list[at < 0 ? (dir > 0 ? 0 : list.length - 1) : (at + dir + list.length) % list.length];
+  const runAction = (a: ActionId) => {
+    const g = gameRef.current;
+    const mine = g?.playerFactionId ?? null;
+    switch (a) {
+      case 'endTurn':
         void endTurn();
-      } else if (
-        (e.key === 'p' || e.key === 'P') &&
-        !e.metaKey &&
-        !e.ctrlKey &&
-        !e.altKey &&
-        !typing
-      ) {
+        break;
+      case 'political':
         setPolitical((p) => !p);
-      } else if (
-        (e.key === 'f' || e.key === 'F') &&
-        !e.metaKey &&
-        !e.ctrlKey &&
-        !e.altKey &&
-        !typing &&
-        me
-      ) {
-        void openFamily();
-      } else if (
-        (e.key === 'g' || e.key === 'G') &&
-        !e.metaKey &&
-        !e.ctrlKey &&
-        !e.altKey &&
-        !typing &&
-        me
-      ) {
-        void openDiplomacy();
-      } else if (
-        (e.key === 'k' || e.key === 'K') &&
-        !e.metaKey &&
-        !e.ctrlKey &&
-        !e.altKey &&
-        !typing &&
-        me
-      ) {
-        void openTech();
-      } else if (
-        (e.key === 'r' || e.key === 'R') &&
-        !e.metaKey &&
-        !e.ctrlKey &&
-        !e.altKey &&
-        !typing &&
-        me
-      ) {
-        setShowTrade((v) => !v);
-      } else if (
-        (e.key === 'i' || e.key === 'I') &&
-        !e.metaKey &&
-        !e.ctrlKey &&
-        !e.altKey &&
-        !typing &&
-        me
-      ) {
-        setShowIdle((v) => !v);
-      } else if (
-        (e.key === 'e' || e.key === 'E') &&
-        !e.metaKey &&
-        !e.ctrlKey &&
-        !e.altKey &&
-        !typing
-      ) {
+        break;
+      case 'trade':
+        if (mine) setShowTrade((v) => !v);
+        break;
+      case 'idle':
+        if (mine) setShowIdle((v) => !v);
+        break;
+      case 'family':
+        if (mine) void openFamily();
+        break;
+      case 'diplomacy':
+        if (mine) void openDiplomacy();
+        break;
+      case 'tech':
+        if (mine) void openTech();
+        break;
+      case 'encyclopedia':
         setDialog('encyclopedia');
-      } else if (
-        (e.key === 'h' || e.key === 'H' || e.key === '?') &&
-        !e.metaKey &&
-        !e.ctrlKey &&
-        !e.altKey &&
-        !typing
-      ) {
+        break;
+      case 'keys':
+        keysFromSettings.current = false;
         setDialog('keys');
-      } else if (e.key === 'Escape') {
+        break;
+      case 'settings':
+        setDialog('settings');
+        break;
+      case 'save':
+        if (g) setDialog('save');
+        break;
+      case 'debug':
+        setDebug((d) => !d);
+        break;
+      case 'nextSettlement':
+      case 'prevSettlement': {
+        if (!g || !mine) break;
+        const own = Object.keys(g.owners)
+          .filter((id) => g.owners[id] === mine && !g.dormant.includes(id))
+          .sort((x, y) => nameOf(x).localeCompare(nameOf(y)) || (x < y ? -1 : 1));
+        const next = cycle(own, own.indexOf(selected ?? ''), a === 'nextSettlement' ? 1 : -1);
+        if (next) pickSettlement(next);
+        break;
+      }
+      case 'nextArmy':
+      case 'prevArmy':
+        if (!mine) break;
+        void worker.armies().then((list) => {
+          const own = list.filter((x) => x.owner === mine && !x.id.startsWith('fleet_'));
+          const next = cycle(
+            own,
+            own.findIndex((x) => x.id === armySel),
+            a === 'nextArmy' ? 1 : -1,
+          );
+          if (next) pickArmy(next.id, next);
+          else flash(t('army.noneOwn'));
+        });
+        break;
+      case 'nextIdle': {
+        if (!g || !mine) break;
+        const items = [
+          ...g.idle.map((x) => ({ kind: 'settlement' as const, id: x.id })),
+          ...g.idleArmies.map((x) => ({ kind: 'army' as const, id: x.id })),
+        ];
+        const at = items.findIndex((x) => x.id === (x.kind === 'army' ? armySel : selected));
+        const next = cycle(items, at, 1);
+        if (!next) flash(t('idle.noArmies'));
+        else if (next.kind === 'settlement') pickSettlement(next.id);
+        else void worker.armyDetail(next.id).then((d) => d && pickArmy(next.id, d));
+        break;
+      }
+      case 'moveArmy': {
+        const field = document.getElementById('army-move-target');
+        if (army?.isMine && field) field.focus();
+        else flash(t('army.pickFirst', { key: keyLabel(keyMapRef.current.nextArmy) }));
+        break;
+      }
+      default:
+        break;
+    }
+  };
+  const keyHandler = useRef<(e: KeyboardEvent) => void>(() => {});
+  keyHandler.current = (e: KeyboardEvent) => {
+    if (screenRef.current !== 'game') return;
+    handleGameKey(e, {
+      map: keyMapRef.current,
+      dialog,
+      overlay: !!battle || !!report,
+      selection: !!(selected || armySel || agentSel || fleetSel),
+      summary: !!summary,
+      run: runAction,
+      closeOverlay: () => {
+        if (battle) setBattle(null);
+        else setReport(null);
+      },
+      closeDialog: () => {
+        if (dialog === 'credits') setDialog('settings');
+        else if (dialog === 'keys' && keysFromSettings.current) setDialog('settings');
+        else setDialog(null);
+      },
+      deselect: () => {
         setSelected(null);
         setArmySel(null);
-      }
-    };
+        setFleetSel(null);
+        setAgentSel(null);
+      },
+      closeSummary: () => setSummary(null),
+    });
+  };
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => keyHandler.current(e);
     window.addEventListener('keydown', onKey);
     return () => window.removeEventListener('keydown', onKey);
-  }, [dialog, endTurn, me, openDiplomacy, openTech]);
+  }, []);
+  const keyRows = useMemo(
+    () =>
+      ACTIONS.map((a) => ({
+        id: a.id,
+        group: a.group,
+        label: t(a.label),
+        key: keyLabel(keyMap[a.id]),
+        also: ('aliases' in a ? a.aliases : []).map(keyLabel).join(' / '),
+      })),
+    [keyMap],
+  );
+  const helpKeys = useMemo(
+    () => Object.fromEntries(ACTION_IDS.map((id) => [id, keyLabel(keyMap[id])])),
+    [keyMap],
+  );
+  const assignFromKey = useCallback((id: string, e: KeyboardEvent): string | null => {
+    const key = keyFromEvent(e);
+    const def = ACTIONS.find((a) => a.id === id);
+    if (!key || !def) return null;
+    const action = def.id;
+    const current = keyMapRef.current;
+    const label = t(def.label);
+    if (current[action] === key) return t('keys.remap.same', { action: label, key: keyLabel(key) });
+    const r = assignKey(current, action, key);
+    if (!r) return t('keys.remap.reserved', { key: keyLabel(key) });
+    keyMapRef.current = r.map;
+    saveKeyMap(r.map);
+    setKeyMap(r.map);
+    const other = r.swapped ? ACTIONS.find((a) => a.id === r.swapped) : undefined;
+    return other
+      ? t('keys.remap.swapped', {
+          action: label,
+          key: keyLabel(key),
+          other: t(other.label),
+          old: keyLabel(current[action]),
+        })
+      : t('keys.remap.assigned', { action: label, key: keyLabel(key) });
+  }, []);
+  const resetKeys = useCallback(() => {
+    keyMapRef.current = DEFAULT_KEYMAP;
+    saveKeyMap(DEFAULT_KEYMAP);
+    setKeyMap(DEFAULT_KEYMAP);
+  }, []);
 
   useEffect(() => {
     if (!debug) return;
@@ -2281,7 +2411,7 @@ export function App({ map, worker }: { map: MapInput; worker: Comlink.Remote<Wor
             : null
         }
       />
-      {inGame && <HelpLine />}
+      {inGame && <HelpLine keys={helpKeys} />}
       {(inGame || screen === 'choose') && <StatusLine message={status} />}
       {banner && inGame && (
         <TurnBanner
@@ -2324,7 +2454,14 @@ export function App({ map, worker }: { map: MapInput; worker: Comlink.Remote<Wor
           onClose={() => setShowIdle(false)}
         />
       )}
-      {dialog === 'keys' && <ShortcutsOverlay onClose={() => setDialog(null)} />}
+      {dialog === 'keys' && (
+        <KeysWindow
+          rows={keyRows}
+          onAssign={assignFromKey}
+          onReset={resetKeys}
+          onClose={() => setDialog(keysFromSettings.current ? 'settings' : null)}
+        />
+      )}
       {dialog === 'credits' && (
         <CreditsWindow
           data={DATA_CREDITS}
@@ -2345,6 +2482,10 @@ export function App({ map, worker }: { map: MapInput; worker: Comlink.Remote<Wor
           onPreview={setPreviewRegion}
           onClose={() => setDialog(null)}
           onCredits={() => setDialog('credits')}
+          onKeys={() => {
+            keysFromSettings.current = true;
+            setDialog('keys');
+          }}
         />
       )}
       {dialog === 'encyclopedia' && (

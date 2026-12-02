@@ -33,7 +33,7 @@ export function Encyclopedia({
   );
   const entry = shown.find((e) => e.id === entryId) ?? shown[0] ?? null;
   return (
-    <div className={styles.backdrop} role="dialog" aria-label={t('ency.title')}>
+    <div className={styles.backdrop} role="dialog" aria-modal="true" aria-label={t('ency.title')}>
       <div className={styles.dialogTree} data-testid="encyclopedia">
         <h2>{t('ency.title')}</h2>
         <div className={styles.encyTabs} role="tablist">
