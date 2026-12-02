@@ -15,6 +15,8 @@ export interface Settings {
   map: '3d' | '2d';
   /** 3D map graphics (graphics pass): automatic, or a fixed level. */
   graphics: 'auto' | 'high' | 'medium' | 'low';
+  /** Phase 12a: the look of the interface (owner decision: lacquer by default). */
+  theme: 'lacquer' | 'vellum' | 'clean';
 }
 
 export const DEFAULT_SETTINGS: Settings = {
@@ -24,6 +26,7 @@ export const DEFAULT_SETTINGS: Settings = {
   pacing: 2,
   map: '3d',
   graphics: 'auto',
+  theme: 'lacquer',
 };
 const KEY = 'anno-mundi.settings';
 
@@ -41,6 +44,7 @@ export function loadSettings(): Settings {
       map: v.map === '2d' ? '2d' : '3d',
       graphics:
         (['auto', 'high', 'medium', 'low'] as const).find((x) => x === v.graphics) ?? 'auto',
+      theme: (['lacquer', 'vellum', 'clean'] as const).find((x) => x === v.theme) ?? 'lacquer',
     };
   } catch {
     return DEFAULT_SETTINGS;

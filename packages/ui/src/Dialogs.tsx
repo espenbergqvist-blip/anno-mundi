@@ -384,6 +384,8 @@ export interface SettingsView {
   pacing: 1 | 2;
   map: '3d' | '2d';
   graphics: 'auto' | 'high' | 'medium' | 'low';
+  /** Phase 12a: the look of the interface. */
+  theme: 'lacquer' | 'vellum' | 'clean';
 }
 
 /** Phase 11: sound settings (0–100 per channel). */
@@ -503,6 +505,17 @@ export function SettingsDialog({
   return (
     <Modal title={t('settings.title')} onCancel={onClose}>
       <div className={styles.settingsGrid} data-testid="settings">
+        <label htmlFor="set-theme">{t('settings.theme')}</label>
+        <select
+          id="set-theme"
+          value={value.theme}
+          onChange={(e) => onChange({ ...value, theme: e.target.value as SettingsView['theme'] })}
+          data-testid="set-theme"
+        >
+          <option value="lacquer">{t('settings.themeLacquer')}</option>
+          <option value="vellum">{t('settings.themeVellum')}</option>
+          <option value="clean">{t('settings.themeClean')}</option>
+        </select>
         <label htmlFor="set-map">{t('settings.map')}</label>
         <select
           id="set-map"

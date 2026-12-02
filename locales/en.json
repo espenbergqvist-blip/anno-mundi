@@ -1392,5 +1392,9 @@
   "sound.sacred": "Bells and calls to prayer near towns",
   "sound.preview": "Listen to a region's music",
   "sound.previewOff": "— the music of the game —",
-  "sound.note": "Music is played by instruments made in code; world sounds are recordings in the public domain. See Credits."
+  "sound.note": "Music is played by instruments made in code; world sounds are recordings in the public domain. See Credits.",
+  "settings.theme": "Look",
+  "settings.themeLacquer": "Lacquer and gold",
+  "settings.themeVellum": "Vellum and gold",
+  "settings.themeClean": "Clean, with manuscript touches"
 }

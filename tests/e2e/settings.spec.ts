@@ -79,3 +79,28 @@ test('keyboard shortcut list and credits with licence texts', async ({ page, req
     expect(text).toContain(`${lib} `);
   expect(errors).toEqual([]);
 });
+
+/** Phase 12a: three looks; lacquer by default; the choice applies at once and is remembered. */
+test('the look of the interface can be changed and is remembered', async ({ page }) => {
+  test.setTimeout(120_000);
+  await page.goto('/?scenario=regional_slice&notitle=1');
+  await expect(page.getByTestId('start-game')).toBeVisible({ timeout: 60_000 });
+  const theme = () => page.evaluate(() => document.documentElement.dataset.theme);
+  const panelText = () =>
+    page.evaluate(() =>
+      getComputedStyle(document.documentElement).getPropertyValue('--ink').trim(),
+    );
+  expect(await theme()).toBe('lacquer');
+  expect(await panelText()).toBe('#eee3c8');
+  await page.getByTestId('start-game').click();
+  await page.getByTestId('settings-button').click();
+  await page.getByTestId('set-theme').selectOption('vellum');
+  expect(await theme()).toBe('vellum');
+  expect(await panelText()).toBe('#2b1d10');
+  await page.getByTestId('set-theme').selectOption('clean');
+  expect(await theme()).toBe('clean');
+  await page.getByTestId('settings-done').click();
+  await page.reload({ waitUntil: 'domcontentloaded' });
+  // Applied before the first picture, not after the game loads.
+  expect(await theme()).toBe('clean');
+});

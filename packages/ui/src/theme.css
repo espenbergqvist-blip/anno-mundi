@@ -1,0 +1,158 @@
+/*
+ * Phase 12a: the design system. Every colour, frame, font and motion in the interface comes from
+ * these tokens. Three looks (owner decision, 2 December 2026): lacquer (default), vellum, clean.
+ * The look is chosen in Settings and set as <html data-theme="…">.
+ *
+ * Token names keep their Phase 1–11 names where they existed:
+ *   --parchment / --ink    window background and its text
+ *   --ink-light            text on the bars and overlays
+ *   --gold / --gold-dim    frames, focus and highlights
+ * New tokens are grouped below. "*-rgb" tokens are bare "r, g, b" for use as rgba(var(--x-rgb), a).
+ */
+:root,
+:root[data-theme='lacquer'] {
+  color-scheme: dark;
+  /* type */
+  --display: 'Cinzel Decorative', Georgia, serif;
+  --book: 'Alegreya', Georgia, 'Iowan Old Style', serif;
+  --serif: var(--book);
+  --sans: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  --heading-font: var(--display);
+  --heading-weight: 700;
+  --heading-case: none;
+  /* windows */
+  --parchment: linear-gradient(#221b17, #17120f);
+  --panel-solid: #1b1512;
+  --ink: #eee3c8;
+  --ink-soft: #cdb98f;
+  --ink-rgb: 238, 227, 200;
+  --line-rgb: 201, 160, 80;
+  --input-bg: #120e0b;
+  --tab-on-bg: rgba(212, 173, 85, 0.16);
+  --raise: rgba(255, 235, 190, 0.07);
+  --heading: #e3c35a;
+  --heading-fill: linear-gradient(#f3d98a, #c79a3e);
+  /* bars and overlays */
+  --bar-rgb: 22, 17, 14;
+  --ink-light: #eee3c8;
+  --gold: #d9b45a;
+  --gold-dim: rgba(217, 180, 90, 0.45);
+  /* meaning */
+  --accent: #a3322b;
+  --accent-hover: #bd4136;
+  --accent-rgb: 190, 70, 55;
+  --on-accent: #f8e2a6;
+  --good: #8fc46a;
+  --warn: #e0a64a;
+  --bad: #ef7a62;
+  --info: #8fb3e0;
+  --info-rgb: 143, 179, 224;
+  --good-rgb: 143, 196, 106;
+  --alert-bg: #3a1d18;
+  --alert-line: #b5544a;
+  --icon-accent: #d9b45a;
+  --trait-family: #c3a3e0;
+  /* frames */
+  --radius: 6px;
+  --radius-small: 4px;
+  --frame-border: 1px solid #b8913d;
+  --frame-shadow:
+    inset 0 0 0 3px var(--panel-solid), inset 0 0 0 4px #4d3a18, 0 14px 34px rgba(0, 0, 0, 0.6);
+  --hairline: 1px solid rgba(var(--line-rgb), 0.3);
+  /* motion */
+  --ease: cubic-bezier(0.2, 0.7, 0.2, 1);
+  --t-fast: 120ms;
+  --t-med: 220ms;
+}
+
+:root[data-theme='vellum'] {
+  color-scheme: light;
+  --parchment:
+    radial-gradient(ellipse at 30% 15%, rgba(255, 255, 255, 0.45), transparent 60%), #f3e7c9;
+  --panel-solid: #f3e7c9;
+  --ink: #2b1d10;
+  --ink-soft: #5a3a1e;
+  --ink-rgb: 43, 29, 16;
+  --line-rgb: 139, 107, 38;
+  --input-bg: #fffaf0;
+  --tab-on-bg: rgba(255, 250, 235, 0.95);
+  --raise: rgba(255, 255, 255, 0.5);
+  --heading: #7a1f14;
+  --heading-fill: none;
+  --bar-rgb: 236, 222, 188;
+  --ink-light: #2b1d10;
+  --gold: #8b6b26;
+  --gold-dim: rgba(139, 107, 38, 0.55);
+  --accent: #7a1f14;
+  --accent-hover: #93392a;
+  --accent-rgb: 122, 31, 20;
+  --on-accent: #f8e7b5;
+  --good: #2f6b3a;
+  --warn: #9a6b12;
+  --bad: #9a2b1f;
+  --info: #2f4f7a;
+  --info-rgb: 47, 79, 122;
+  --good-rgb: 47, 107, 58;
+  --alert-bg: #f6d9c9;
+  --alert-line: #b5544a;
+  --icon-accent: #9a6b12;
+  --trait-family: #5a3d7a;
+  --radius: 2px;
+  --radius-small: 3px;
+  --frame-border: 1px solid #8b6b26;
+  --frame-shadow:
+    inset 0 0 0 4px var(--panel-solid), inset 0 0 0 5px #b8964a, 0 10px 30px rgba(0, 0, 0, 0.45);
+}
+
+:root[data-theme='clean'] {
+  color-scheme: light;
+  --heading-font: var(--book);
+  --heading-weight: 800;
+  --parchment: rgba(252, 250, 246, 0.98);
+  --panel-solid: #fcfaf6;
+  --ink: #1f2328;
+  --ink-soft: #4a4f57;
+  --ink-rgb: 31, 35, 40;
+  --line-rgb: 120, 100, 70;
+  --input-bg: #ffffff;
+  --tab-on-bg: #ffffff;
+  --raise: #f2ede3;
+  --heading: #8a2a1c;
+  --heading-fill: none;
+  --bar-rgb: 250, 248, 243;
+  --ink-light: #1f2328;
+  --gold: #8a2a1c;
+  --gold-dim: rgba(138, 42, 28, 0.35);
+  --accent: #8a2a1c;
+  --accent-hover: #a3382a;
+  --accent-rgb: 138, 42, 28;
+  --on-accent: #ffffff;
+  --good: #2f7a3a;
+  --warn: #9a6b12;
+  --bad: #b0352a;
+  --info: #2f5a8a;
+  --info-rgb: 47, 90, 138;
+  --good-rgb: 47, 122, 58;
+  --alert-bg: #fbe4dc;
+  --alert-line: #c0584c;
+  --icon-accent: #b08a3a;
+  --trait-family: #5a3d7a;
+  --radius: 12px;
+  --radius-small: 8px;
+  --frame-border: 1px solid #e5dccb;
+  --frame-shadow: 0 12px 34px rgba(0, 0, 0, 0.3);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :root {
+    --t-fast: 0ms;
+    --t-med: 0ms;
+  }
+}
+
+/* The display face joins some capitals (OO); headings read better without it. */
+h1,
+h2,
+h3 {
+  font-variant-ligatures: no-common-ligatures no-discretionary-ligatures;
+}

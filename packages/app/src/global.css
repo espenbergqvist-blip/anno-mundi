@@ -11,17 +11,7 @@
   font-weight: 400 900;
   font-display: swap;
 }
-:root {
-  --display: 'Cinzel Decorative', Georgia, serif;
-  --book: 'Alegreya', Georgia, 'Iowan Old Style', serif;
-  --serif: Georgia, 'Iowan Old Style', 'Palatino Linotype', 'Times New Roman', serif;
-  --sans: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
-  --gold: #e3c35a;
-  --gold-dim: rgba(227, 195, 90, 0.45);
-  --ink: #2b2118;
-  --ink-light: #f3ead5;
-  --parchment: #f1e6cc;
-}
+/* Colours, fonts and frames: packages/ui/src/theme.css (Phase 12a design system). */
 html,
 body,
 #root {

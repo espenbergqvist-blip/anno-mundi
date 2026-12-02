@@ -1005,9 +1005,10 @@ export function App({ map, worker }: { map: MapInput; worker: Comlink.Remote<Wor
   // Settings (Phase 8): applied at once; the worker redraws markers in the chosen palette.
   useEffect(() => {
     document.documentElement.style.setProperty('--ui-scale', String(settings.uiPct / 100));
+    document.documentElement.dataset.theme = settings.theme;
     viewRef.current?.setScrollSpeed(settings.scrollPct);
     viewRef.current?.setGraphics?.(settings.graphics);
-  }, [settings.uiPct, settings.scrollPct, settings.graphics, mapReady]);
+  }, [settings.uiPct, settings.scrollPct, settings.graphics, settings.theme, mapReady]);
   const hasGame = game !== null;
   useEffect(() => {
     void worker.setColourBlind(settings.colourBlind).then(async () => {

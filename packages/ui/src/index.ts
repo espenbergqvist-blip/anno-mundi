@@ -1,3 +1,4 @@
+import './theme.css';
 export { TopBar, type TopBarProps } from './TopBar.tsx';
 export { SettlementPanel, effectText, type SettlementPanelProps } from './SettlementPanel.tsx';
 export { Legend, type LegendProps } from './Legend.tsx';

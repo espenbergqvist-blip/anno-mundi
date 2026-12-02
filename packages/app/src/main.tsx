@@ -5,8 +5,11 @@ import { LoadingVignette, t } from '@anno/ui';
 import { App, pickVignette } from './App.tsx';
 import { loadMap } from './mapData.ts';
 import type { WorkerApi } from './worker.ts';
+import { loadSettings } from './settings.ts';
 import './global.css';
 
+// Phase 12a: the chosen look applies before anything is drawn.
+document.documentElement.dataset.theme = loadSettings().theme;
 const rootEl = document.getElementById('root')!;
 const root = createRoot(rootEl);
 // Phase 11: a picture from a museum collection with a short note while the world loads.
