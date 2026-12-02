@@ -11,3 +11,6 @@ longrun-report/
 
 # Phase 12a screenshots (19 MB; rebuild with tools/ui-shots.ts)
 docs/mockups/phase12a/shots/
+
+# Helper worktrees
+.claude/worktrees/

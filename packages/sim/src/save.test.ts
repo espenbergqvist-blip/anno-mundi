@@ -1,7 +1,13 @@
 import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import type { Command } from './commands.ts';
-import { makeSave, readSave, RECENT_LOG_TURNS, type MigrationContext } from './save.ts';
+import {
+  LEDGER_TURNS,
+  makeSave,
+  readSave,
+  RECENT_LOG_TURNS,
+  type MigrationContext,
+} from './save.ts';
 import { SAVE_VERSION } from './state.ts';
 import { hashState } from './hash.ts';
 import { testGame, testWorld } from './testing/fixtures.ts';
@@ -82,7 +88,7 @@ describe('save migrations', () => {
     expect(r.save.state.settlements['dd']!.garrison.length).toBeGreaterThan(0);
   });
 
-  for (const version of [1, 2, 3, 4, 5, 6, 7, 8, 9, 10]) {
+  for (const version of [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11]) {
     it(`upgrades the format ${version} fixture save to an observer game that keeps its calendar and plays on`, () => {
       const raw = fixture(version);
       const r = readSave(raw, ctx);
@@ -116,5 +122,26 @@ describe('save migrations', () => {
     const raw = fixture(1);
     raw.state.meta.turn = 50;
     expect(readSave(raw, ctx).ok).toBe(false);
+  });
+});
+
+describe('the message ledger (Phase 12b)', () => {
+  it('a format 11 save gains an empty ledger', () => {
+    const r = readSave(fixture(11), ctx);
+    expect(r.ok).toBe(true);
+    if (r.ok) expect(r.save.ledger).toEqual([]);
+  });
+  it('keeps only the last LEDGER_TURNS turns and does not touch the state hash', () => {
+    const s = testGame(world);
+    const turn = s.meta.turn;
+    const ledger = [
+      { turn: turn - LEDGER_TURNS, faction: 'alpha', kind: 'war', text: 'old', mine: true },
+      { turn, faction: 'alpha', kind: 'war', text: 'new', mine: true, realms: ['beta'] },
+    ];
+    const save = makeSave(s, [], 'test', undefined, ledger);
+    expect(save.ledger.map((e) => e.text)).toEqual(['new']);
+    expect(save.stateHash).toBe(makeSave(s, [], 'test').stateHash);
+    const r = readSave(JSON.parse(JSON.stringify(save)));
+    expect(r.ok && r.save.ledger).toEqual([ledger[1]]);
   });
 });

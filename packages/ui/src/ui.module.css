@@ -1706,3 +1706,33 @@ input[type='radio'] {
   color: var(--ink-soft);
   align-self: flex-start;
 }
+
+/* Phase 12b: the message ledger. */
+.ledgerSearch {
+  flex: 1;
+  min-width: 12em;
+  padding: 4px 8px;
+  background: var(--input-bg);
+  color: var(--ink);
+  border: 1px solid rgba(var(--line-rgb), 0.5);
+  border-radius: var(--radius-small);
+  font: inherit;
+}
+.ledgerList {
+  list-style: none;
+  margin: 8px 0;
+  padding: 0;
+}
+.ledgerList li {
+  padding: 3px 0;
+  border-bottom: var(--hairline);
+}
+.ledgerMine {
+  font-weight: 600;
+}
+.ledgerDate {
+  font-family: var(--heading-font);
+  color: var(--heading);
+  margin: 10px 0 2px;
+  font-weight: 400;
+}

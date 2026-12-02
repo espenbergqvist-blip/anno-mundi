@@ -329,6 +329,24 @@ export const GameStateSchema = z
   })
   .strict();
 
+/**
+ * Phase 12b: one line of the message ledger. Display text only, written by the interface after
+ * each turn for each human realm; kept outside the game state, so it never affects the state hash.
+ */
+export const LedgerEntrySchema = z
+  .object({
+    turn: z.number().int().min(0),
+    /** The human realm the line was written for (hot-seat keeps one ledger per realm). */
+    faction: z.string(),
+    kind: z.string(),
+    text: z.string(),
+    mine: z.boolean(),
+    realms: z.array(z.string()).optional(),
+    global: z.boolean().optional(),
+  })
+  .strict();
+export type LedgerEntry = z.infer<typeof LedgerEntrySchema>;
+
 export const SaveFileSchema = z
   .object({
     saveVersion: z.number().int().min(1),
@@ -339,6 +357,7 @@ export const SaveFileSchema = z
     stateHash: z.string().regex(/^[0-9a-f]{16}$/),
     state: z.unknown(),
     recentLog: z.array(z.array(CommandSchema)),
+    ledger: z.array(LedgerEntrySchema),
   })
   .strict();
 
@@ -352,10 +371,19 @@ export interface SaveFile {
   state: GameState;
   /** Commands of the last turns (outer array = turns), for replay checks and bug reports. */
   recentLog: Command[][];
+  /** Phase 12b: the message ledger of the last LEDGER_TURNS turns. */
+  ledger: LedgerEntry[];
 }
 
 /** How many past turns of commands a save keeps. */
 export const RECENT_LOG_TURNS = 20;
+/** How many past turns of messages the ledger keeps (owner decision, Phase 12b). */
+export const LEDGER_TURNS = 100;
+
+/** The ledger without lines older than LEDGER_TURNS turns before `turn`. */
+export function trimLedger(ledger: readonly LedgerEntry[], turn: number): LedgerEntry[] {
+  return ledger.filter((e) => e.turn > turn - LEDGER_TURNS);
+}
 
 export function makeSave(
   state: GameState,
@@ -363,6 +391,7 @@ export function makeSave(
   gameVersion: string,
   /** `hashState(state)`, when the caller has already worked it out (it is the slow part). */
   stateHash: string = hashState(state),
+  ledger: readonly LedgerEntry[] = [],
 ): SaveFile {
   return {
     saveVersion: SAVE_VERSION,
@@ -373,6 +402,7 @@ export function makeSave(
     stateHash,
     state,
     recentLog: log.slice(-RECENT_LOG_TURNS).map((t) => [...t]),
+    ledger: trimLedger(ledger, state.meta.turn),
   };
 }
 
@@ -604,6 +634,19 @@ export const MIGRATIONS: Readonly<
       fleets: {},
     };
     return { ...save, saveVersion: 8, state: migrated, stateHash: hashState(migrated) };
+  },
+  /** v11 → v12: the message ledger (Phase 12b) starts empty. */
+  11: (save) => {
+    const state = save['state'] as Json;
+    const meta = state['meta'] as Json;
+    const migrated: Json = { ...state, meta: { ...meta, saveVersion: 12 } };
+    return {
+      ...save,
+      saveVersion: 12,
+      state: migrated,
+      stateHash: hashState(migrated),
+      ledger: [],
+    };
   },
   /** v6 → v7: realm events (Phase 6b) start with none fired and none pending. */
   6: (save) => {

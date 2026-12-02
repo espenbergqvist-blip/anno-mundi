@@ -39,6 +39,8 @@ import {
   growthBpYear,
   hashState,
   makeSave,
+  trimLedger,
+  type LedgerEntry,
   newGame,
   orderBreakdown,
   perTurn,
@@ -55,6 +57,7 @@ import {
   type GameEvent,
   type Stance,
   type GameState,
+  type Season,
   type Pacing,
   contactsOf,
   groupOf,
@@ -179,6 +182,8 @@ let pending: Command[] = [];
 let current: GameState | null = null;
 /** Full command logs of past turns (players + AI + EndTurn), for saves and replay checks. */
 let log: Command[][] = [];
+/** Phase 12b: the message ledger, written by the interface and kept in saves. */
+let ledger: LedgerEntry[] = [];
 
 /** Counts changes of the game state, for the screen (see WorkerGameView.revision). */
 let revision = 0;
@@ -1034,6 +1039,7 @@ const api = {
     current = turnStart;
     pending = [];
     log = [];
+    ledger = [];
     active = 0;
     revision++;
     return view();
@@ -1283,10 +1289,24 @@ const api = {
     const s = game();
     const withActive = { ...s, meta: { ...s.meta, activePlayer: active } };
     const hash = currentHash();
-    const bytes = gzipSync(strToU8(JSON.stringify(makeSave(withActive, log, gameVersion, hash))), {
-      level: SAVE_GZIP_LEVEL,
-    });
+    const bytes = gzipSync(
+      strToU8(JSON.stringify(makeSave(withActive, log, gameVersion, hash, ledger))),
+      {
+        level: SAVE_GZIP_LEVEL,
+      },
+    );
     return Comlink.transfer({ bytes, hash }, [bytes.buffer as ArrayBuffer]);
+  },
+  /** Phase 12b: adds the interface's message lines for a turn to the ledger. */
+  addLedger(entries: LedgerEntry[]): void {
+    ledger = trimLedger([...ledger, ...entries], game().meta.turn);
+  },
+  /** Phase 12b: the ledger lines of one realm, oldest first. */
+  ledgerOf(faction: string): (LedgerEntry & { year: number; season: Season })[] {
+    const m = game().meta;
+    return ledger
+      .filter((e) => e.faction === faction)
+      .map((e) => ({ ...e, ...dateOfTurn(e.turn, m.pacing, m.startYear) }));
   },
   /** The current state hash (shown in the debug overlay). */
   stateHash: (): string => currentHash(),
@@ -1320,6 +1340,7 @@ const api = {
     pending = [];
     active = Math.min(r.save.state.meta.activePlayer ?? 0, r.save.state.players.length - 1);
     log = r.save.recentLog;
+    ledger = r.save.ledger;
     revision++;
     return {
       ok: true,

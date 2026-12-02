@@ -36,6 +36,7 @@ export { ArmyPanel, BattleDialog, BattleReport, DiplomacyDialog } from './Milita
 export { AgentPanel, CharacterCard, FamilyTreeDialog, Initial, agentKindLabel } from './Court.tsx';
 export { UnitIcon, unitKind } from './UnitIcon.tsx';
 export { Icon } from './icons/Icon.tsx';
+export { Ledger, filterLedger, LEDGER_GROUPS, type LedgerLineView } from './Ledger.tsx';
 export * from './icons/iconFor.ts';
 export { GLYPHS, GLYPH_GROUPS, GENERIC_GLYPH } from './icons/glyphs.ts';
 export { DiplomacyWindow, ME, resolveDealItems } from './Diplomacy.tsx';

@@ -22,6 +22,8 @@ export interface TopBarProps {
   /** Phase 4: opens the family tree. */
   onFamily?: (() => void) | undefined;
   onTech?: (() => void) | undefined;
+  /** Phase 12b: the message ledger. */
+  onLedger?: (() => void) | undefined;
   /** Phase 8: the encyclopedia (also in observer mode). */
   onEncyclopedia?: (() => void) | undefined;
   onSettings?: (() => void) | undefined;
@@ -71,6 +73,7 @@ export function TopBar({
   onDiplomacy,
   onFamily,
   onTech,
+  onLedger,
   onEncyclopedia,
   onSettings,
   idleCount,
@@ -197,6 +200,17 @@ export function TopBar({
           data-testid="tech-button"
         >
           {t('top.tech')}
+        </button>
+      )}
+      {faction && onLedger && (
+        <button
+          type="button"
+          className={styles.button}
+          onClick={onLedger}
+          title={t('top.ledgerHint')}
+          data-testid="ledger-button"
+        >
+          {t('top.ledger')}
         </button>
       )}
       {faction && onDiplomacy && (

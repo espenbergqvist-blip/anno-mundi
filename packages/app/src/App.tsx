@@ -33,6 +33,8 @@ import {
   Notices,
   type NoticeView,
   TechWindow,
+  Ledger,
+  type LedgerLineView,
   type TechView,
   EndScreen,
   Encyclopedia,
@@ -155,6 +157,7 @@ type Dialog =
   | 'diplomacy'
   | 'family'
   | 'tech'
+  | 'ledger'
   | 'encyclopedia'
   | 'settings'
   | 'keys'
@@ -960,7 +963,30 @@ export function App({ map, worker }: { map: MapInput; worker: Comlink.Remote<Wor
       const r = await worker.endTurn();
       // Hot-seat (Phase 8): a resolved turn's events are kept, so each player later sees their own summary.
       const resolved = r.events.length > 0 || !r.handover;
-      if (resolved) lastTurn.current = { events: r.events, labels: r.labels };
+      if (resolved) {
+        lastTurn.current = { events: r.events, labels: r.labels };
+        // Phase 12b: every human realm's lines of this turn go into the ledger kept in the save.
+        const entries = [];
+        for (const p of r.view.hotseat.players) {
+          if (!p.factionId) continue;
+          const lines = [
+            ...summaryLines(r.events, p.factionId, []),
+            ...courtLines(r.events, p.factionId, r.labels),
+            ...diplomacyLines(r.events, p.factionId, nameOf),
+          ];
+          for (const l of lines)
+            entries.push({
+              turn: r.view.turn,
+              faction: p.factionId,
+              kind: l.kind,
+              text: l.text,
+              mine: l.mine,
+              ...(l.realms ? { realms: l.realms } : {}),
+              ...(l.global ? { global: true } : {}),
+            });
+        }
+        await worker.addLedger(entries);
+      }
       const buildSummary = (v: typeof r.view) => {
         const last = lastTurn.current;
         if (!last) return null;
@@ -1407,6 +1433,15 @@ export function App({ map, worker }: { map: MapInput; worker: Comlink.Remote<Wor
     [armySel, me, send, flash],
   );
 
+  /** Phase 12b: the message ledger of the realm being played. */
+  const [ledgerLines, setLedgerLines] = useState<LedgerLineView[]>([]);
+  const openLedger = useCallback(async () => {
+    const f = game?.playerFactionId;
+    if (!f) return;
+    setLedgerLines(await worker.ledgerOf(f));
+    setDialog('ledger');
+  }, [worker, game?.playerFactionId]);
+
   const openTech = useCallback(async () => {
     setTechs(await worker.tech());
     setDialog('tech');
@@ -1805,6 +1840,16 @@ export function App({ map, worker }: { map: MapInput; worker: Comlink.Remote<Wor
       ) {
         setShowIdle((v) => !v);
       } else if (
+        (e.key === 'l' || e.key === 'L') &&
+        !e.metaKey &&
+        !e.ctrlKey &&
+        !e.altKey &&
+        !typing &&
+        me
+      ) {
+        if (dialog === 'ledger') setDialog(null);
+        else void openLedger();
+      } else if (
         (e.key === 'e' || e.key === 'E') &&
         !e.metaKey &&
         !e.ctrlKey &&
@@ -1827,7 +1872,7 @@ export function App({ map, worker }: { map: MapInput; worker: Comlink.Remote<Wor
     };
     window.addEventListener('keydown', onKey);
     return () => window.removeEventListener('keydown', onKey);
-  }, [dialog, endTurn, me, openDiplomacy, openTech]);
+  }, [dialog, endTurn, me, openDiplomacy, openTech, openLedger]);
 
   useEffect(() => {
     if (!debug) return;
@@ -1919,6 +1964,7 @@ export function App({ map, worker }: { map: MapInput; worker: Comlink.Remote<Wor
       dialog === 'diplomacy' ||
       dialog === 'family' ||
       dialog === 'tech' ||
+      dialog === 'ledger' ||
       dialog === 'encyclopedia'
     )
       audio.play('open');
@@ -2166,6 +2212,7 @@ export function App({ map, worker }: { map: MapInput; worker: Comlink.Remote<Wor
           onDiplomacy={() => void openDiplomacy()}
           onFamily={() => void openFamily()}
           onTech={() => void openTech()}
+          onLedger={() => void openLedger()}
           onEncyclopedia={() => setDialog('encyclopedia')}
           onSettings={() => setDialog('settings')}
           idleCount={(game?.idle.length ?? 0) + (game?.idleArmies.length ?? 0)}
@@ -2293,6 +2340,7 @@ export function App({ map, worker }: { map: MapInput; worker: Comlink.Remote<Wor
       )}
       {debug && game && <DebugOverlay game={game} stats={stats} hash={debugHash} />}
       {dialog === 'tech' && techs && <TechWindow v={techs} onClose={() => setDialog(null)} />}
+      {dialog === 'ledger' && <Ledger lines={ledgerLines} onClose={() => setDialog(null)} />}
       {tutorial && !tutorial.hidden && game && !handover && inGame && (
         <TutorialCard
           v={tutorialView(tutorial, game.turn)}
