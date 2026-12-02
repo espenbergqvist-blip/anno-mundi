@@ -1,5 +1,6 @@
 import { useEffect, useRef } from 'react';
 import { t } from './i18n.ts';
+import { RealmMark } from './emblems/RealmMark.tsx';
 import styles from './ui.module.css';
 import type { FactionSummaryView, GameView, GoalView } from './views.ts';
 
@@ -127,7 +128,7 @@ export function TopBar({
       <span className={styles.factionBox} data-testid="faction">
         {faction ? (
           <>
-            <span className={styles.swatch} style={{ background: faction.color }} />
+            <RealmMark id={faction.id} color={faction.color} size={24} />
             <b>{faction.name}</b>
             <span className={styles.coin} data-testid="treasury">
               {t('top.treasury', { coin: faction.treasury.toLocaleString('en') })}

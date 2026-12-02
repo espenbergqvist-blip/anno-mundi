@@ -86,8 +86,18 @@ export function battleReport(e: BattleRecord, me: string | null): BattleReportVi
     story,
     winnerSide: e.winner,
     mineWon: mineSide ? mineSide === e.winner : null,
-    attacker: { name: attacker, color: colorOf(e.attacker), units: units(e.attackerUnits) },
-    defender: { name: defender, color: colorOf(e.defender), units: units(e.defenderUnits) },
+    attacker: {
+      owner: e.attacker,
+      name: attacker,
+      color: colorOf(e.attacker),
+      units: units(e.attackerUnits),
+    },
+    defender: {
+      owner: e.defender,
+      name: defender,
+      color: colorOf(e.defender),
+      units: units(e.defenderUnits),
+    },
     strength: e.strength,
   };
 }

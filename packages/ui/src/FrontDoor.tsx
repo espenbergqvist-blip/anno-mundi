@@ -4,6 +4,7 @@
  */
 import { useEffect, useMemo, useState } from 'react';
 import { t } from './i18n.ts';
+import { RealmMark } from './emblems/RealmMark.tsx';
 import fd from './frontdoor.module.css';
 
 // ---- title ----
@@ -286,7 +287,7 @@ export function RealmChooser(p: RealmChooserProps) {
                 data-testid={`realm-${r.id}`}
                 data-sound="select"
               >
-                <span className={fd.swatch} style={{ background: r.color }} />
+                <RealmMark id={r.id} color={r.color} size={28} />
                 <span className={fd.realmName}>
                   {r.name}
                   <small>
@@ -315,7 +316,10 @@ export function RealmChooser(p: RealmChooserProps) {
         {realm ? (
           <>
             <div className={fd.banner} style={{ background: realm.color }} aria-hidden="true" />
-            <h2 className={fd.cardTitle}>{realm.name}</h2>
+            <div className={fd.cardHead}>
+              <RealmMark id={realm.id} color={realm.color} size={72} />
+              <h2 className={fd.cardTitle}>{realm.name}</h2>
+            </div>
             {realm.endonym && <p className={fd.endonym}>{realm.endonym}</p>}
             <p className={fd.facts}>
               {t('front.facts', {

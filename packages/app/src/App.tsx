@@ -78,6 +78,8 @@ import {
   type SettlementView,
   type StatsView,
   type SummaryLineView,
+  setEmblemSource,
+  setEmblemYear,
 } from '@anno/ui';
 import { deleteSave, getSave, listSaves, putSave } from './saves.ts';
 import { encyclopedia } from './encyclopedia.ts';
@@ -445,6 +447,20 @@ const vignettes: VignetteView[] = (
     provenance: { status: string; note: string };
   }[]
 ).map((v) => ({ ...v, image: { ...v.image, src: `./art/vignettes/${v.image.file}` } }));
+// Phase 12a: realm emblems are drawn from each realm's culture, faith, colour and region.
+setEmblemSource((id) => {
+  const f = factionById.get(id);
+  if (!f) return null;
+  return {
+    id,
+    color: f.color,
+    culture: f.culture,
+    cultureGroup: cultureById.get(f.culture)?.group ?? null,
+    region: regionOfFaction(id),
+    religion: f.religion,
+  };
+});
+
 export function pickVignette(): VignetteView | null {
   return vignettes.length ? vignettes[Math.floor(Math.random() * vignettes.length)]! : null;
 }
@@ -487,6 +503,8 @@ export function App({ map, worker }: { map: MapInput; worker: Comlink.Remote<Wor
   const hostRef = useRef<HTMLDivElement>(null);
   const viewRef = useRef<MapView | null>(null);
   const [game, setGame] = useState<WorkerGameView | null>(null);
+  // Emblems follow the calendar (Latin realms take up coats of arms in the 12th century).
+  setEmblemYear(game?.year ?? 1000);
   const [selected, setSelected] = useState<string | null>(null);
   const [econ, setEcon] = useState<SettlementDetail | null>(null);
   const [screen, setScreen] = useState<Screen>(initialScreen);

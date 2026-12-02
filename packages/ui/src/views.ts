@@ -274,11 +274,14 @@ export interface BattleReportView {
   winnerSide: 'attacker' | 'defender';
   mineWon: boolean | null;
   attacker: {
+    /** Phase 12a: the realm, for its emblem. */
+    owner?: string;
     name: string;
     color: string;
     units: { name: string; men: number; lost: number; tags?: string[] }[];
   };
   defender: {
+    owner?: string;
     name: string;
     color: string;
     units: { name: string; men: number; lost: number; tags?: string[] }[];

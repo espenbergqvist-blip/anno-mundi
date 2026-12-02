@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { t } from './i18n.ts';
+import { RealmMark } from './emblems/RealmMark.tsx';
 import styles from './ui.module.css';
 import type { PlayableFactionView, SaveSlotView } from './views.ts';
 
@@ -247,7 +248,7 @@ export function NewGameDialog({
                 onChange={() => setFaction(f.id)}
                 data-testid={`faction-${f.id}`}
               />
-              <span className={styles.swatch} style={{ background: f.color }} />
+              <RealmMark id={f.id} color={f.color} size={22} />
               <span>
                 <b>{f.name}</b> {f.endonym && <i>· {f.endonym}</i>}
                 <br />

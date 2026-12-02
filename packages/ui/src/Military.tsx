@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { t } from './i18n.ts';
 import { UnitIcon } from './UnitIcon.tsx';
+import { RealmMark } from './emblems/RealmMark.tsx';
 import styles from './ui.module.css';
 import type {
   ArmyActions,
@@ -17,8 +18,8 @@ import type {
 
 const pct = (bp: number) => `${Math.round(bp / 100)}%`;
 
-function Swatch({ color }: { color: string }) {
-  return <span className={styles.swatch} style={{ background: color }} />;
+function Swatch({ color, id }: { color: string; id?: string }) {
+  return <RealmMark id={id} color={color} size={20} />;
 }
 
 function UnitList({
@@ -76,7 +77,7 @@ export function ArmyPanel({
         ×
       </button>
       <h2>
-        <Swatch color={a.ownerColor} />
+        <Swatch color={a.ownerColor} id={a.owner} />
         {t('army.titleOf', { owner: a.ownerName })}
       </h2>
       <p className={styles.subtitle}>
@@ -224,7 +225,7 @@ export function BattleDialog({
           {[p.attacker, p.defender].map((side, i) => (
             <section key={i}>
               <h3 className={styles.sectionTitle}>
-                <Swatch color={side.color} />
+                <Swatch color={side.color} id={side.owner} />
                 {side.name} · {t(i === 0 ? 'battle.attacker' : 'battle.defender')}
               </h3>
               {side.leader && (
@@ -416,7 +417,7 @@ export function BattleReport({ r, onClose }: { r: BattleReportView; onClose: () 
           {[r.attacker, r.defender].map((side, i) => (
             <section key={i}>
               <h3 className={styles.sectionTitle}>
-                <Swatch color={side.color} />
+                <Swatch color={side.color} id={side.owner} />
                 {side.name}
               </h3>
               <table className={styles.casualties}>
@@ -482,7 +483,7 @@ export function DiplomacyDialog({
         <ul className={styles.slotList}>
           {sorted.map((r) => (
             <li key={r.id}>
-              <Swatch color={r.color} />
+              <Swatch color={r.color} id={r.id} />
               <span className={styles.grow}>
                 <b>{r.name}</b>{' '}
                 <small>

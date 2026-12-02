@@ -613,3 +613,14 @@
     top: 50%;
   }
 }
+
+/* Phase 12a: the realm's emblem beside its name on the card. */
+.cardHead {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  margin-top: 6px;
+}
+.cardHead h2 {
+  margin: 0;
+}

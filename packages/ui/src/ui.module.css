@@ -1685,3 +1685,10 @@ input[type='radio'] {
     animation: none;
   }
 }
+
+/* Phase 12a: a realm's emblem inline with its name. */
+.realmMark {
+  vertical-align: middle;
+  margin-right: 6px;
+  filter: drop-shadow(0 1px 1px rgba(0, 0, 0, 0.35));
+}

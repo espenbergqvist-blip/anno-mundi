@@ -10,6 +10,7 @@ import {
 import type { EconomyActions } from './EconomyTabs.tsx';
 import { t } from './i18n.ts';
 import { UnitIcon, unitKind } from './UnitIcon.tsx';
+import { RealmMark } from './emblems/RealmMark.tsx';
 import styles from './ui.module.css';
 import type { SettlementEconomyView, SettlementView } from './views.ts';
 
@@ -124,7 +125,7 @@ export function SettlementPanel({ s, econ: e, actions, onClose }: SettlementPane
       </h2>
       {e && (
         <p className={styles.cityOwner}>
-          <span className={styles.swatch} style={{ background: e.ownerColor }} />
+          <RealmMark id={e.owner} color={e.ownerColor} size={20} />
           {owner} · {typeName}
           {e.rioting && <b className={styles.bad}> · {t('econ.rioting')}</b>}
         </p>

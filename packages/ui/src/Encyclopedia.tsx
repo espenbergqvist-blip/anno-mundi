@@ -1,5 +1,6 @@
 import { useMemo, useState } from 'react';
 import { t } from './i18n.ts';
+import { RealmMark } from './emblems/RealmMark.tsx';
 import styles from './ui.module.css';
 import type { EncyclopediaSectionView } from './views.ts';
 
@@ -73,7 +74,7 @@ export function Encyclopedia({
                   onClick={() => setEntryId(e.id)}
                   data-testid={`ency-item-${e.id}`}
                 >
-                  {e.color && <span className={styles.swatch} style={{ background: e.color }} />}
+                  {e.color && <RealmMark id={e.id} color={e.color} size={16} />}
                   {e.name}
                 </button>
               </li>
@@ -83,9 +84,7 @@ export function Encyclopedia({
           {entry && (
             <article className={styles.encyEntry} data-testid="ency-entry">
               <h3>
-                {entry.color && (
-                  <span className={styles.swatch} style={{ background: entry.color }} />
-                )}
+                {entry.color && <RealmMark id={entry.id} color={entry.color} size={40} />}
                 {entry.name}
               </h3>
               <p className={styles.note}>{entry.subtitle}</p>

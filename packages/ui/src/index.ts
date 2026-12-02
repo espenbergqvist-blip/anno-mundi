@@ -51,3 +51,8 @@ export {
   type ChooserStart,
   type VignetteView,
 } from './FrontDoor.tsx';
+
+// Phase 12a: realm emblems.
+export { emblemSpec, emblemSvg, type EmblemInput, type EmblemSpec } from './emblems/emblem.ts';
+export { Emblem } from './emblems/Emblem.tsx';
+export { RealmMark, realmEmblem, setEmblemSource, setEmblemYear } from './emblems/RealmMark.tsx';

@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
 import { t } from './i18n.ts';
+import { RealmMark } from './emblems/RealmMark.tsx';
 import styles from './ui.module.css';
 
 // ---- View types (the worker's shapes) ----
@@ -112,8 +113,8 @@ export interface DiplomacyActions {
   onClose: () => void;
 }
 
-function Swatch({ color }: { color: string }) {
-  return <span className={styles.swatch} style={{ background: color }} />;
+function Swatch({ color, id }: { color: string; id?: string }) {
+  return <RealmMark id={id} color={color} size={20} />;
 }
 
 function attitudeClass(a: number) {
@@ -160,7 +161,7 @@ export function DiplomacyWindow({
             <h3 className={styles.sectionTitle}>{t('diplomacy.offers')}</h3>
             {offers.map((o) => (
               <div key={o.id} className={styles.offer}>
-                <Swatch color={o.color} />
+                <Swatch color={o.color} id={o.from} />
                 <b>{o.fromName}</b> {t('diplomacy.offers.proposes')}{' '}
                 {o.items.map((i) => t(i.key, i.params)).join('; ')}
                 <span className={styles.grow} />
@@ -193,7 +194,7 @@ export function DiplomacyWindow({
                   onClick={() => actions.onSelect(r.id)}
                   data-testid={`realm-${r.id}`}
                 >
-                  <Swatch color={r.color} />
+                  <Swatch color={r.color} id={r.id} />
                   <span className={styles.grow}>{r.name}</span>
                   <small className={r.stance === 'war' ? styles.bad : ''}>
                     {t(`stance.${r.stance}`)}
@@ -319,7 +320,7 @@ function RealmPanel({
   return (
     <div data-testid="realm-panel">
       <h3>
-        <Swatch color={row.color} />
+        <Swatch color={row.color} id={row.id} />
         {row.name}
       </h3>
       <p className={styles.note}>

@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { t } from './i18n.ts';
+import { RealmMark } from './emblems/RealmMark.tsx';
 import styles from './ui.module.css';
 import type { AgentActionView, AgentView, CharacterView, CourtView } from './views.ts';
 
@@ -146,7 +147,7 @@ export function FamilyTreeDialog({
     <div className={styles.backdrop} role="dialog" aria-label={t('family.title')}>
       <div className={styles.dialogTree} data-testid="family-tree">
         <h2>
-          <span className={styles.swatch} style={{ background: court.color }} />
+          <RealmMark id={court.faction} color={court.color} size={30} />
           {t('family.titleOf', { faction: court.factionName })}
         </h2>
         <p className={styles.note}>
@@ -243,7 +244,7 @@ export function AgentPanel({
         ×
       </button>
       <h2>
-        <span className={styles.swatch} style={{ background: a.ownerColor }} />
+        <RealmMark id={a.owner} color={a.ownerColor} size={22} />
         {a.name}
       </h2>
       <p className={styles.subtitle}>
