@@ -1,7 +1,7 @@
 # PROGRESS
 
 ## Current phase
-**Phase 12a — The illuminated interface: look, emblems and icons** (Build Prompt v3, Pillar C). Started 2 December 2026 on the `phase-12a` branch; Phase 12 split into 12a and 12b by owner decision. Plan: `docs/PHASE12A_PLAN.md`. Built and tested on 2 December 2026; waiting for the owner's playtest and approval, then merge to `main`, tag `phase-12a` and deploy. Report: `docs/PHASE12A_REPORT.md`.
+**Phase 12a — The illuminated interface: look, emblems and icons** (Build Prompt v3, Pillar C). Started 2 December 2026 on the `phase-12a` branch; Phase 12 split into 12a and 12b by owner decision. Plan: `docs/PHASE12A_PLAN.md`. Built and tested on 2 December 2026. **Approved by the owner on 2 December 2026, tagged `phase-12a`, merged to `main` and deployed.** Report: `docs/PHASE12A_REPORT.md`.
 
 **Phase 11 — Sound and the front door** (Build Prompt v3, `docs/BRIEF_V3.md`). Started 2 December 2026 on the `phase-11` branch, by owner decision, while Phase 10 waits; nothing goes to `main` before Phase 10 is approved. Plan: `docs/PHASE11_PLAN.md`. Built and tested on 2 December 2026; not deployed, because the site deploys from `main`. **Approved by the owner on 2 December 2026 and tagged `phase-11`** and merged to `main` the same day after Phase 10 was approved. Report: `docs/PHASE11_REPORT.md`.
 
