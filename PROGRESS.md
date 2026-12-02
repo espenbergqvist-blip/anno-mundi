@@ -1,6 +1,8 @@
 # PROGRESS
 
 ## Current phase
+**Phase 12b — Finding and understanding: cards, outliner, ledger, keys, accessibility** (Build Prompt v3, Pillar C). Started 2 December 2026 on the `phase-12b` branch. Owner decisions: outliner as a slim folding panel on the left; ledger keeps 100 turns in the save; readable font Atkinson Hyperlegible, loaded on demand; cards open on a short hover and pin on click. Plan: `docs/PHASE12B_PLAN.md`. Built and tested on 2 December 2026; waiting for the owner's approval. Report: `docs/PHASE12B_REPORT.md`.
+
 **Phase 12a — The illuminated interface: look, emblems and icons** (Build Prompt v3, Pillar C). Started 2 December 2026 on the `phase-12a` branch; Phase 12 split into 12a and 12b by owner decision. Plan: `docs/PHASE12A_PLAN.md`. Built and tested on 2 December 2026. **Approved by the owner on 2 December 2026, tagged `phase-12a`, merged to `main` and deployed.** Report: `docs/PHASE12A_REPORT.md`.
 
 **Phase 11 — Sound and the front door** (Build Prompt v3, `docs/BRIEF_V3.md`). Started 2 December 2026 on the `phase-11` branch, by owner decision, while Phase 10 waits; nothing goes to `main` before Phase 10 is approved. Plan: `docs/PHASE11_PLAN.md`. Built and tested on 2 December 2026; not deployed, because the site deploys from `main`. **Approved by the owner on 2 December 2026 and tagged `phase-11`** and merged to `main` the same day after Phase 10 was approved. Report: `docs/PHASE11_REPORT.md`.
@@ -61,6 +63,15 @@
 - **Phase 8:** hot-seat for 2–8 players with an opaque hand-over screen and save format 10; encyclopedia generated from data; 5-turn tutorial; settings (scroll speed, interface size, colour-blind-safe palette, default pacing) kept in the browser; keyboard shortcut list; credits and licences with full licence texts and a completeness test. Owner requests: fleet sight, right-click boarding, impossible buildings hidden, tear down buildings (20% salvage; not the seat of government).
 
 - **Phase 9:** 1,516 settlements (from 358) by historical density; 41 cultures (16 groups, 40 regional) with names, 120 traits, 40 unique buildings and 106 units; 51 new realms (127 hold land in 1000); save format 11; map and scenarios re-baked; label decluttering; sortedIds cache.
+
+- **Phase 12b:**
+  - nested explanation cards (`packages/ui/src/tips/`): breakdowns of order, income, treasury and character qualities, 31 glossary terms linked inside cards, pin on click, Escape closes the top card;
+  - outliner down the left edge (armies, fleets, agents, towns, attention marks, folds away, remembered);
+  - ledger of every message for the last 100 turns, kept in the save envelope (save format 12 with a migration and fixture), with filters, search and sort;
+  - remappable keys with clash swapping, keyboard play (towns, armies, march by name), key list on H;
+  - accessibility: interface size 75–200%, Atkinson Hyperlegible on demand, colour-blind patterns on 2D and 3D maps, screen-reader names check;
+  - wax seal and counting treasury (off with reduced motion); long and right-to-left test languages;
+  - owner requests: gentler depth blur; governors +5% order plus 0.75% per Administration; building pop-ups no longer stick; attack cards with the outcome and losses on both sides, Show on the map and Battle report; an attacker that wins keeps its movement minus 25% of its full movement (`army.battleCostPct`), so it can march on and attack again the same turn.
 
 - **Phase 12a:**
   - design system (`packages/ui/src/theme.css`): three looks, Lacquer and gold (default), Vellum and gold, Clean; chosen in Settings → Look and kept in the browser; every window restyled from the tokens; windows unfold (off with reduced motion);

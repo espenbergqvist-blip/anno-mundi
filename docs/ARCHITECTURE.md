@@ -723,3 +723,23 @@ The pass changed how results are worked out, never what they are: the same scena
 - `<Icon name size title>`: decorative without a title, `role="img"` with one.
 - `icons.test.ts` reads every data file and fails if a building chain, unit, resource or technology has no specific icon, or if more than 5% of traits fall back to `generic`. It also checks every path is well formed.
 - `tools/icon-sheet.ts` renders the contact sheets.
+
+## 34. Phase 12b implementation notes (2 December 2026): cards, outliner, ledger, keys, accessibility
+
+**Ledger in the save envelope.** `SaveFile.ledger` (`packages/sim/src/save.ts`) holds `LedgerEntry {turn, faction, kind, text, mine, realms?, global?}` beside the state, not inside it, so the state hash never sees it. `trimLedger` keeps `LEDGER_TURNS` (100). The worker holds the list; the app sends lines after each resolved turn for every human faction (`addLedger`) and reads them per faction (`ledgerOf`). SAVE_VERSION 12; migration 11→12 adds `ledger: []`. Texts are stored already translated (English), a known limit.
+
+**Tooltip cards** (`packages/ui/src/tips/`). `Tip` renders its card through a portal into `document.body` (so it scales with `--ui-scale` through calc(), not the `.app` zoom). A `ChainContext` lets a child card hold its parents open. `openStack` and `closeTopTip()` make Escape close the top card first; the app calls `closeTopTip()` before its own Escape handling. `Term` reads `term.<id>.title/body` from the locale; bodies link other terms with `[[id|text]]`, checked by `Term.test.ts`. `Breakdown` renders a list of signed parts with optional `sub` lists; the worker supplies parts (`OrderView.parts[].sub`, `FactionSummaryView.parts`, `CharacterView.attrParts`).
+
+**Outliner.** `worker.outliner()` returns the player's armies, fleets, agents and settlements with status flags and a tile. `Outliner.tsx` renders it; the open state is in localStorage (`anno-mundi.outliner`) and sets `--outliner-w`. It is refetched when `game.revision` changes.
+
+**Keys.** `packages/app/src/keymap.ts` defines `ActionId`, defaults and clash swapping, stored in settings. `keyboard.ts` `handleGameKey` maps a key to an action, ignoring typing fields; a window's own key closes it (`WINDOW_OF`). `focus.ts` handles focus order and return in windows. Camera keys stay in the map views.
+
+**Accessibility.** Interface sizes 75–200% via CSS `zoom` on `.app > :not(.mapHost)`; viewport units are divided by `--ui-scale`. Atkinson Hyperlegible loads only when Settings → Readable font is on. Colour-blind mode uses the palette in `colors.ts` (checked with `colourVision.ts` simulations, matrices from model knowledge, need verification) plus per-realm patterns (`packages/render/src/patterns.ts`, also used by 3D). `tests/e2e/a11y.spec.ts` reads the accessibility tree through CDP.
+
+**Motion and test languages.** `packages/ui/src/motion/Motion.tsx`: `SealStamp`, `CountUp`, both respect `reducedMotion()`. The treasury exposes its true value in `data-value` for tests. `setPseudoLocale('long')` in `i18n.ts`, set from `?pseudo=long|rtl` in `main.tsx`; rtl also sets `dir="rtl"`.
+
+**Attack alerts.** `attacksOn(events, me)` in `packages/app/src/military.ts` picks Battle events where the player defended and did not attack, with outcome text and losses; `AttackAlert.tsx` shows them after a non-handover end of turn. Display only.
+
+**Governor rule.** `GovernorRules.orderBp = governor.orderBp + administration × governor.orderBpPerAdmin + effects` (`packages/sim/src/characters/posts.ts`), numbers in `data/balance.json`.
+
+**Movement after a won battle** (owner request). `movementAfterVictory(world, army)` in `packages/sim/src/military/combat.ts` returns `movement − trunc(full × army.battleCostPct / 100)`, floored at 0. It applies to the attacking army after a won field battle, a won assault and a capture of an empty settlement. A lost battle, starting or joining a siege, sailing and landing still set movement to 0. The military AI still issues one attack per army per turn.
