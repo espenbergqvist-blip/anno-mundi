@@ -247,6 +247,93 @@ function idleArmiesOf(s: GameState, me: string): WorkerGameView['idleArmies'] {
     });
 }
 
+/** The nearest settlement's name to a tile (outliner and idle lists). */
+function nearestName(tile: number): string {
+  let near = '';
+  let best = Infinity;
+  for (const sid of sortedIds(world.settlementTile)) {
+    const d = chebyshev(world, tile, world.settlementTile[sid]!);
+    if (d < best) {
+      best = d;
+      near = settlementById.get(sid)?.name ?? sid;
+    }
+  }
+  return near;
+}
+
+/**
+ * Phase 12b: the outliner, everything the player commands in one list: armies, fleets, agents and
+ * settlements, each with where it is and whether it needs attention.
+ */
+function outliner() {
+  const s = game();
+  const me = playerFaction();
+  if (!me) return null;
+  const at = (tile: number) => ({ col: tile % MAP_COLS, row: Math.floor(tile / MAP_COLS) });
+  const sieging = new Set<string>();
+  for (const sid of sortedIds(s.settlements)) {
+    const siege = s.settlements[sid]!.siege;
+    if (siege) [siege.armyId, ...(siege.joined ?? [])].forEach((a) => sieging.add(a));
+  }
+  const armies = sortedIds(s.armies)
+    .filter((id) => s.armies[id]!.owner === me && s.armies[id]!.units.length > 0)
+    .map((id) => {
+      const a = s.armies[id]!;
+      const status: 'sieging' | 'marching' | 'idle' | 'moved' = sieging.has(id)
+        ? 'sieging'
+        : a.plan?.length
+          ? 'marching'
+          : a.movement >= movementOf(world, a.units)
+            ? 'idle'
+            : 'moved';
+      return {
+        id,
+        name: a.general ? (s.characters[a.general]?.name ?? '') : '',
+        men: a.units.reduce((n, u) => n + u.men, 0),
+        units: a.units.length,
+        near: nearestName(a.tile),
+        status,
+        ...at(a.tile),
+      };
+    });
+  const fleets = sortedIds(s.fleets)
+    .filter((id) => s.fleets[id]!.owner === me)
+    .map((id) => {
+      const f = s.fleets[id]!;
+      return {
+        id,
+        ships: f.ships.length,
+        carrying: f.carrying !== null,
+        near: nearestName(f.tile),
+        status: f.plan?.length ? ('marching' as const) : ('idle' as const),
+        ...at(f.tile),
+      };
+    });
+  const agents = sortedIds(s.agents)
+    .filter((id) => s.agents[id]!.owner === me)
+    .map((id) => {
+      const a = s.agents[id]!;
+      return { id, name: a.name, kind: a.kind, near: nearestName(a.tile), ...at(a.tile) };
+    });
+  const settlements = sortedIds(s.settlements)
+    .filter((id) => s.settlements[id]!.owner === me && !s.settlements[id]!.dormant)
+    .map((id) => {
+      const st = s.settlements[id]!;
+      const tile = world.settlementTile[id]!;
+      return {
+        id,
+        name: settlementById.get(id)?.name ?? id,
+        tier: st.tier,
+        population: st.population,
+        idle: st.buildQueue.length === 0,
+        besieged: st.siege !== null && st.siege !== undefined,
+        rioting: st.rioting,
+        ...at(tile),
+      };
+    });
+  return { armies, fleets, agents, settlements };
+}
+
 function view(): WorkerGameView {
   const s = game();
   const d = dateOfTurn(s.meta.turn, s.meta.pacing, s.meta.startYear);
@@ -1078,6 +1165,7 @@ const api = {
     );
   },
   armyDetail,
+  outliner,
   /** Hostile armies right beside an army (owner request: an intercepted army may attack them). */
   adjacentEnemies(armyId: string): { id: string; ownerName: string }[] {
     const s = game();

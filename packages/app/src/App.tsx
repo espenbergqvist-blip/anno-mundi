@@ -35,6 +35,8 @@ import {
   TechWindow,
   Ledger,
   type LedgerLineView,
+  Outliner,
+  type OutlinerView,
   type TechView,
   EndScreen,
   Encyclopedia,
@@ -189,6 +191,9 @@ function settlementView(id: string, owners: Record<string, string>): SettlementV
     fieldProvenance: { ...s.fieldProvenance },
   };
 }
+
+/** Phase 12b: whether the outliner is folded away, kept in this browser. */
+const OUTLINER_KEY = 'anno-mundi.outliner';
 
 function dateText(v: { season: 'summer' | 'winter' | null; year: number }): string {
   return v.season
@@ -1433,6 +1438,41 @@ export function App({ map, worker }: { map: MapInput; worker: Comlink.Remote<Wor
     [armySel, me, send, flash],
   );
 
+  /** Phase 12b: the outliner down the left edge, open unless the player folded it away. */
+  const [outlinerOpen, setOutlinerOpen] = useState(() => {
+    try {
+      return window.localStorage.getItem(OUTLINER_KEY) !== 'shut';
+    } catch {
+      return true;
+    }
+  });
+  const toggleOutliner = useCallback(() => {
+    setOutlinerOpen((o) => {
+      try {
+        window.localStorage.setItem(OUTLINER_KEY, o ? 'shut' : 'open');
+      } catch {
+        // Storage blocked: the choice lasts for this visit.
+      }
+      return !o;
+    });
+  }, []);
+  const [outline, setOutline] = useState<OutlinerView | null>(null);
+  const outlineRevision = game?.revision ?? -1;
+  const outlineFaction = game?.playerFactionId ?? null;
+  useEffect(() => {
+    if (!outlinerOpen || !outlineFaction || outlineRevision < 0) return;
+    let live = true;
+    void worker.outliner().then((o) => {
+      if (live) setOutline(o);
+    });
+    return () => {
+      live = false;
+    };
+  }, [worker, outlinerOpen, outlineRevision, outlineFaction]);
+  useEffect(() => {
+    document.documentElement.style.setProperty('--outliner-w', outlinerOpen ? '248px' : '0px');
+  }, [outlinerOpen]);
+
   /** Phase 12b: the message ledger of the realm being played. */
   const [ledgerLines, setLedgerLines] = useState<LedgerLineView[]>([]);
   const openLedger = useCallback(async () => {
@@ -1840,6 +1880,15 @@ export function App({ map, worker }: { map: MapInput; worker: Comlink.Remote<Wor
       ) {
         setShowIdle((v) => !v);
       } else if (
+        (e.key === 'o' || e.key === 'O') &&
+        !e.metaKey &&
+        !e.ctrlKey &&
+        !e.altKey &&
+        !typing &&
+        me
+      ) {
+        toggleOutliner();
+      } else if (
         (e.key === 'l' || e.key === 'L') &&
         !e.metaKey &&
         !e.ctrlKey &&
@@ -1872,7 +1921,7 @@ export function App({ map, worker }: { map: MapInput; worker: Comlink.Remote<Wor
     };
     window.addEventListener('keydown', onKey);
     return () => window.removeEventListener('keydown', onKey);
-  }, [dialog, endTurn, me, openDiplomacy, openTech, openLedger]);
+  }, [dialog, endTurn, me, openDiplomacy, openTech, openLedger, toggleOutliner]);
 
   useEffect(() => {
     if (!debug) return;
@@ -2346,6 +2395,21 @@ export function App({ map, worker }: { map: MapInput; worker: Comlink.Remote<Wor
           v={tutorialView(tutorial, game.turn)}
           onHide={() => setTutorial({ ...tutorial, hidden: true })}
           onFinish={() => setTutorial(null)}
+        />
+      )}
+      {game && !handover && game.playerFactionId && inGame && (outline || !outlinerOpen) && (
+        <Outliner
+          v={outline ?? { armies: [], fleets: [], agents: [], settlements: [] }}
+          open={outlinerOpen}
+          onToggle={toggleOutliner}
+          selectedId={selected ?? armySel ?? fleetSel ?? agentSel}
+          onPick={(kind, id, col, row) => {
+            setSelected(kind === 'settlement' ? id : null);
+            setArmySel(kind === 'army' ? id : null);
+            setFleetSel(kind === 'fleet' ? id : null);
+            setAgentSel(kind === 'agent' ? id : null);
+            viewRef.current?.centerOn(col, row);
+          }}
         />
       )}
       {showIdle && game && !handover && game.playerFactionId && inGame && (
