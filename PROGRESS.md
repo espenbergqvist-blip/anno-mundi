@@ -1,6 +1,8 @@
 # PROGRESS
 
 ## Current phase
+**Phase 11 — Sound and the front door** (Build Prompt v3, `docs/BRIEF_V3.md`). Started 2 December 2026 on the `phase-11` branch, by owner decision, while Phase 10 waits; nothing goes to `main` before Phase 10 is approved. Plan: `docs/PHASE11_PLAN.md`. Built and tested on 2 December 2026; not deployed, because the site deploys from `main`. **Waiting for the owner's playtest (on the Mac, see `docs/PLAYTEST_PHASE_11.md`) and "approved".** Report: `docs/PHASE11_REPORT.md`.
+
 **Phase 10 — The world in 3D.** Started 30 November 2026 at the owner's request (plan: `docs/PHASE10_PLAN.md`); built, tested and deployed on 30 November 2026. **Waiting for the owner's playtest and "approved".** Report: `docs/PHASE10_REPORT.md`.
 
 **Phase 9 — A bigger world.** Started 29 November 2026 at the owner's request (plan: `docs/PHASE9_PLAN.md`); built, tested and deployed on 29 November 2026. Owner decisions: settlements by historical density, about 32 cultures (41 delivered), about 40 more realms, turn limit 20 s. **Approved by the owner on 29 November 2026 and tagged `phase-9`.** Report: `docs/PHASE9_REPORT.md`.
@@ -57,6 +59,14 @@
 - **Phase 8:** hot-seat for 2–8 players with an opaque hand-over screen and save format 10; encyclopedia generated from data; 5-turn tutorial; settings (scroll speed, interface size, colour-blind-safe palette, default pacing) kept in the browser; keyboard shortcut list; credits and licences with full licence texts and a completeness test. Owner requests: fleet sight, right-click boarding, impossible buildings hidden, tear down buildings (20% salvage; not the seat of government).
 
 - **Phase 9:** 1,516 settlements (from 358) by historical density; 41 cultures (16 groups, 40 regional) with names, 120 traits, 40 unique buildings and 106 units; 51 new realms (127 hold land in 1000); save format 11; map and scenarios re-baked; label decluttering; sortedIds cache.
+
+- **Phase 11:**
+  - the new `audio` package: 37 synthesised instruments, 11 regional music styles, 8 moods on bar lines, world sounds by zoom, land, season and weather, bells and the call to prayer near towns (short, distant, can be switched off), interface sounds and a battle sting;
+  - 33 CC0/public-domain recordings (16.4 MB in all; 2.1 MB on the title screen);
+  - title screen with a camera flight; realm chooser with 33 realm cards and filters; opening tour; 26 museum loading pictures; Continue in one click;
+  - Settings → Sound; OFL fonts;
+  - schema and validation for the presentation data; size budgets for sound and pictures;
+  - 3 new browser tests and 20 sound unit tests. Simpler version logged: instruments are made in code instead of sampled.
 
 - **Phase 9 follow-ups (owner requests, 29 November 2026):**
   - six more regional cultures (Finnic, Baltic, Brythonic, Kurdish, Songhai, Yoruba), making 47;

@@ -43,8 +43,15 @@ if (throttle > 1) {
   const cdp = await page.context().newCDPSession(page);
   await cdp.send('Emulation.setCPUThrottlingRate', { rate: throttle });
 }
-await page.goto(`http://localhost:4174/${cap60 ? '?maxfps=60' : ''}`);
+await page.goto(`http://localhost:4174/?notitle=1${cap60 ? '&maxfps=60' : ''}`);
 await page.waitForFunction(() => Boolean((window as unknown as { __anno?: unknown }).__anno));
+// Start the sound first, as a player's first click on the title screen does. Starting the
+// browser's audio device costs one long frame (about 90 ms) once per page; it belongs to that
+// click, not to panning.
+await page.evaluate(() =>
+  (window as unknown as { __annoAudio: { unlock(): void } }).__annoAudio.unlock(),
+);
+await page.waitForTimeout(3000);
 const renderer = await page.evaluate(() => {
   const gl = document.createElement('canvas').getContext('webgl');
   const ext = gl?.getExtension('WEBGL_debug_renderer_info');
@@ -97,12 +104,27 @@ console.log(
     downloadThroughput: (50 * 1024 * 1024) / 8,
     uploadThroughput: (10 * 1024 * 1024) / 8,
   });
+  // Sound fetched for the title screen (brief v3 decision 4: under 3 MB).
+  const urls = new Map<string, string>();
+  let titleSound = 0;
+  net.on('Network.responseReceived', (e: { requestId: string; response: { url: string } }) =>
+    urls.set(e.requestId, e.response.url),
+  );
+  net.on('Network.loadingFinished', (e: { requestId: string; encodedDataLength: number }) => {
+    if (/\/audio\//.test(urls.get(e.requestId) ?? '')) titleSound += e.encodedDataLength;
+  });
   const t0 = Date.now();
   await loadPage.goto('http://localhost:4174/');
-  await loadPage.waitForFunction(() => Boolean((window as unknown as { __anno?: unknown }).__anno));
+  await loadPage.waitForSelector('[data-testid="title-screen"]');
   const ms = Date.now() - t0;
   results.push(
-    `${ms < 8000 ? 'PASS' : 'FAIL'}  first load at 50 Mbit/s, empty cache: ${(ms / 1000).toFixed(2)} s until the map is interactive`,
+    `${ms < 8000 ? 'PASS' : 'FAIL'}  first load at 50 Mbit/s, empty cache: ${(ms / 1000).toFixed(2)} s until the title screen shows`,
+  );
+  // The first click unlocks the sound; give the title music and ambience time to load.
+  await loadPage.mouse.click(5, 5);
+  await loadPage.waitForTimeout(8000);
+  results.push(
+    `${titleSound < 3 * 1024 * 1024 ? 'PASS' : 'FAIL'}  sound loaded on the title screen: ${(titleSound / 1024 / 1024).toFixed(2)} MB (limit 3 MB)`,
   );
   await loadPage.close();
 }

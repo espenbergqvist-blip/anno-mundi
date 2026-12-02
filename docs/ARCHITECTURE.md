@@ -667,3 +667,35 @@ The pass changed how results are worked out, never what they are: the same scena
 - **Communication technologies:**
   - The effect kind `distanceCutBp` (from technologies via `techBonus`) scales the order and corruption distance terms by `distanceLeftBp`, which is capped by `order.distanceMaxCutBp`.
   - The five technologies are in `data/technologies/technologies.json`.
+
+## 32. Phase 11 implementation notes (2 December 2026): sound and the front door
+
+**The `audio` package (`packages/audio`).** A new workspace with no dependencies, display only. It never reads or changes the game state, and it is outside the determinism rules because nothing it does reaches `sim` or `ai`. Inside:
+- `synth.ts` renders instruments into sample buffers at 32 kHz:
+  - plucked strings (Karplus–Strong with a fractional-delay tuning);
+  - bowed, blown and sung voices (additive partials with vibrato and breath noise);
+  - struck metal (inharmonic partials for bells, gongs and saron);
+  - drums;
+  - a formant chant.
+- `instruments.ts` names 37 instruments.
+- `music.ts` holds 11 regional palettes, one per world region in `WORLD_REGIONS`. Each palette has scales, tempo, metre, drone or ostinato, melody instruments and rhythms.
+- `composeBar(palette, bar, mood, seed)` is a pure function that returns the notes of one bar. The phrase form is A A′ B A. A section runs 28 bars, followed by 4 bars of rest. Five layers (drone, pulse, melody, counter, percussion) are mixed by mood. The 8 moods are title, peace, tension, war, siege, plague, victory and defeat.
+- `ambience.ts`: `ambienceMix(listener)` is a pure function. It maps the camera's view (zoom band, land under the view, season, hemisphere, nearby towns and armies) to gains for 19 loops. `sacredCue` picks a bell, call to prayer, temple bell or gong from a nearby town's majority faith. It plays at province zoom or closer, at most once every 75 s, quietly, filtered as if heard from a distance, and only when Settings allows it.
+- `sfx.ts` defines the 21 interface sounds and the battle sting (won/lost/drawn × small/large). Each sound uses a recording when one exists, otherwise synthesis.
+- `engine.ts` is the only file that touches Web Audio:
+  - buses run master → music, ambience, ui and voice, plus a duck on music;
+  - a look-ahead scheduler fills the next 0.8 s every 200 ms;
+  - recordings come from `public/audio/recordings.json` and are fetched only when first heard, then level-matched by RMS;
+  - mute on blur;
+  - the AudioContext unlocks on the first click or key press.
+- The app side is `packages/app/src/audioDirector.ts`. Every half-second it picks the region and mood from the game view (`WorkerGameView.music` reports war, siege and plague) and builds the ambience listener from the camera. Music follows the camera's region after 6 s at continent zoom or closer, otherwise the player's region. Accepted commands play their sound; refused ones play `error`.
+
+**The front door.**
+- `App.tsx` has a `screen` state with four values: `title` → `choose` → `tour` → `game`. The game interface is gated on `game`, and clicks on the map pick a realm only on `choose`. `?notitle=1` (all browser tests), `?tutorial` and `?resume` skip the title.
+- The title is a looping camera flight over 16 cities. It uses `MapView.flyTo` and `setCinematic('title')`, which hides labels, signs, armies, borders and towns. The 2D map jumps instead of flying.
+- Realm cards live in `data/presentation/realm_cards.json`: 33 cards, one per playable realm, checked by `RealmCardFileSchema`. `validate-data` checks one card per playable realm and that each tour stop is the realm's own settlement in 1000.
+- Loading pictures are in `data/presentation/vignettes.json` plus `public/art/vignettes/*.jpg`. They are loaded with an optional `import.meta.glob`, so the game still builds without them.
+- Fonts (OFL) are bundled from `packages/app/src/fonts` with relative URLs, so they work under the Pages subpath.
+- Window layers: chooser 30, title 40, loading 50, dialogs 60. Dialogs must sit above the title, because Settings, Load, Encyclopedia and Credits open from it.
+
+**Budgets.** `check-size` adds two limits: sound ≤ 60 MB and pictures ≤ 15 MB. `measure-pan` reports how much sound is fetched on the title screen (limit 3 MB).

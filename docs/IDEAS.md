@@ -16,3 +16,6 @@ Ideas that are out of scope for the current phase. Each needs owner approval bef
 | AI that queues builds more ambitiously / spends treasury | 2026-11-28 | Revisit with armies in Phase 3 |
 | Defence window when the AI attacks you (choose your stance as defender) | 2026-11-28 | Phase 3 resolves AI attacks during the AI turn; would need a pause in the turn pipeline |
 | Split / transfer units between armies in the field | 2026-11-28 | Phase 3 merges by marching; splitting goes through a garrison |
+| A true spinning globe on the title screen (the map projected onto a sphere) | 2026-12-02 | Phase 11 flies over the flat 3D map instead |
+| Faction data fixes raised while writing realm cards: Chola–Chalukya rivalry not mutual; Srivijaya's rival perhaps Mataram; Hungary's only rival Bulgaria; Kanem's rival the distant Ghana; Rus' rival Poland rather than the Pechenegs; Khmer without rivals (Champa would fit); France starts with 14 settlements; Zirids set to Shia Islam [U] | 2026-12-02 | Needs a small history pass on `data/factions`; not Phase 11 scope |
+| A composer's score to replace the generated music | 2026-12-02 | The engine takes recordings per region and mood; the generator stays as the fallback |
