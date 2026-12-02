@@ -104,3 +104,29 @@ test('the look of the interface can be changed and is remembered', async ({ page
   // Applied before the first picture, not after the game loads.
   expect(await theme()).toBe('clean');
 });
+
+/** Phase 12b: the readable font is fetched only when switched on, applies at once, and is kept. */
+test('the readable font is loaded only when chosen and is remembered', async ({ page }) => {
+  test.setTimeout(120_000);
+  const fetched: string[] = [];
+  page.on('request', (r) => {
+    if (/AtkinsonHyperlegible/.test(r.url())) fetched.push(r.url());
+  });
+  await page.goto('/?scenario=regional_slice&notitle=1');
+  await expect(page.getByTestId('start-game')).toBeVisible({ timeout: 60_000 });
+  await page.getByTestId('start-game').click();
+  await expect(page.getByTestId('end-turn')).toBeVisible({ timeout: 30_000 });
+  const book = () =>
+    page.evaluate(() => getComputedStyle(document.documentElement).getPropertyValue('--book'));
+  expect(await book()).toContain('Alegreya');
+  expect(fetched).toEqual([]);
+  await page.getByTestId('settings-button').click();
+  await expect(page.getByTestId('settings')).toBeVisible();
+  await page.getByTestId('set-font').check({ timeout: 30_000 });
+  expect(await page.evaluate(() => document.documentElement.dataset.font)).toBe('readable');
+  expect(await book()).toContain('Atkinson Hyperlegible');
+  await expect.poll(() => fetched.length).toBeGreaterThan(0);
+  await page.getByTestId('settings-done').click();
+  await page.reload({ waitUntil: 'domcontentloaded' });
+  expect(await page.evaluate(() => document.documentElement.dataset.font)).toBe('readable');
+});
