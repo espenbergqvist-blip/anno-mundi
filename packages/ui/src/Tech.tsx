@@ -29,7 +29,7 @@ const ERAS = ['early', 'high', 'late', 'gunpowder'];
 export function TechWindow({ v, onClose }: { v: TechView; onClose: () => void }) {
   const held = v.rows.filter((r) => r.held).length;
   return (
-    <div className={styles.backdrop} role="dialog" aria-label={t('tech.title')}>
+    <div className={styles.backdrop} role="dialog" aria-modal="true" aria-label={t('tech.title')}>
       <div className={styles.dialogTree} data-testid="tech">
         <h2>{t('tech.title')}</h2>
         <p className={styles.note}>

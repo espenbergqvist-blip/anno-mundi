@@ -156,3 +156,14 @@ h2,
 h3 {
   font-variant-ligatures: no-common-ligatures no-discretionary-ligatures;
 }
+
+/* Phase 12b: a visible focus ring on everything the keyboard can reach. */
+:where(a[href], button, input, select, textarea, summary, [tabindex]):focus-visible {
+  outline: 2px solid var(--gold);
+  outline-offset: 2px;
+}
+/* A window that holds the focus itself (before Tab moves into it) shows no ring. */
+[role='dialog']:focus-visible,
+[aria-modal='true']:focus-visible {
+  outline: none;
+}

@@ -37,12 +37,12 @@ const vec2 DISC[12] = vec2[12](
 );
 void main() {
   vec3 col = texture2D(tScene, vUv).rgb;
-  // Depth of field: sharp in a band a little below the middle (where the camera looks), softer
-  // toward the top (far away) and the very bottom (close to the lens).
+  // Depth of field (owner request, December 2026: much gentler): the screen is sharp except for a
+  // faint softening toward the far horizon at the top, and only when zoomed right in.
   if (uFocus > 0.001) {
-    float d = vUv.y > 0.46 ? (vUv.y - 0.46) * 1.45 : (0.46 - vUv.y) * 0.9;
-    float r = smoothstep(0.12, 0.62, d) * uFocus * 7.0;
-    if (r > 0.25) {
+    float d = max(0.0, vUv.y - 0.62);
+    float r = smoothstep(0.0, 0.38, d) * uFocus * 2.5;
+    if (r > 0.4) {
       vec3 sum = col;
       for (int i = 0; i < 12; i++) sum += texture2D(tScene, vUv + DISC[i] * uTexel * r).rgb;
       col = sum / 13.0;
@@ -111,7 +111,8 @@ export function makePost(
   quadScene.add(quad);
   const quadCam = new THREE.OrthographicCamera(-1, 1, 1, -1, 0, 1);
   let dist = 40;
-  const focus = () => (q === 'low' ? 0 : 1 - Math.min(1, Math.max(0, (dist - 6) / 34)));
+  // Owner request: the softening starts only at the closest zoom levels (was from distance 40).
+  const focus = () => (q === 'low' ? 0 : 1 - Math.min(1, Math.max(0, (dist - 6) / 16)));
   return {
     render() {
       if (q === 'low') {

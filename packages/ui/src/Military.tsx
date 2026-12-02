@@ -58,6 +58,45 @@ function UnitList({
 }
 
 /** Side panel for a selected army. */
+/** Phase 12b: the keyboard way to march (M focuses the list; Tab, then Enter, marches). */
+function MoveTo({
+  targets,
+  onMove,
+}: {
+  targets: { id: string; name: string }[];
+  onMove: (id: string) => void;
+}) {
+  const [to, setTo] = useState(targets[0]?.id ?? '');
+  const pick = targets.some((x) => x.id === to) ? to : (targets[0]?.id ?? '');
+  return (
+    <form
+      className={styles.moveTo}
+      onSubmit={(e) => {
+        e.preventDefault();
+        if (pick) onMove(pick);
+      }}
+      data-testid="army-move"
+    >
+      <label htmlFor="army-move-target">{t('army.moveTo')}</label>
+      <select
+        id="army-move-target"
+        value={pick}
+        onChange={(e) => setTo(e.target.value)}
+        data-testid="army-move-target"
+      >
+        {targets.map((x) => (
+          <option key={x.id} value={x.id}>
+            {x.name}
+          </option>
+        ))}
+      </select>
+      <button type="submit" className={styles.smallButton} data-testid="army-move-go">
+        {t('army.moveGo')}
+      </button>
+    </form>
+  );
+}
+
 export function ArmyPanel({
   a,
   actions,
@@ -158,6 +197,9 @@ export function ArmyPanel({
         )}
       </div>
       {a.isMine && <p className={styles.note}>{t('army.howToMove')}</p>}
+      {a.isMine && actions.onMoveTo && (actions.moveTargets?.length ?? 0) > 0 && (
+        <MoveTo targets={actions.moveTargets!} onMove={actions.onMoveTo} />
+      )}
       <h3 className={styles.sectionTitle}>{t('army.units')}</h3>
       <UnitList units={a.units} onDisband={a.isMine ? actions.onDisband : undefined} />
       {a.isMine && a.canGarrison && (
@@ -248,7 +290,7 @@ export function BattleDialog({
   const besiegeOnly = isTown && p.walled && !assault;
   const odds = p.odds.find((o) => o.stance === stance);
   return (
-    <div className={styles.backdrop} role="dialog" aria-label={target.title}>
+    <div className={styles.backdrop} role="dialog" aria-modal="true" aria-label={target.title}>
       <div className={styles.dialogWide} data-testid="battle-dialog">
         <h2>{target.title}</h2>
         {p.reason && <p className={styles.bad}>{p.reason}</p>}
@@ -431,7 +473,7 @@ function StrengthChart({
 
 export function BattleReport({ r, onClose }: { r: BattleReportView; onClose: () => void }) {
   return (
-    <div className={styles.backdrop} role="dialog" aria-label={r.title}>
+    <div className={styles.backdrop} role="dialog" aria-modal="true" aria-label={r.title}>
       <div className={styles.dialogWide} data-testid="battle-report">
         <h2>{r.title}</h2>
         {r.mineWon !== null && (
@@ -507,7 +549,12 @@ export function DiplomacyDialog({
     (a, b) => Number(b.atWar) - Number(a.atWar) || a.name.localeCompare(b.name),
   );
   return (
-    <div className={styles.backdrop} role="dialog" aria-label={t('diplomacy.title')}>
+    <div
+      className={styles.backdrop}
+      role="dialog"
+      aria-modal="true"
+      aria-label={t('diplomacy.title')}
+    >
       <div className={styles.dialogWide} data-testid="diplomacy">
         <h2>{t('diplomacy.title')}</h2>
         <p className={styles.note}>{t('diplomacy.intro')}</p>

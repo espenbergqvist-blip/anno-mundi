@@ -16,7 +16,7 @@ import type {
   SnowLevels,
   TradeRouteView,
 } from '@anno/render';
-import { drawMinimapBase } from '@anno/render';
+import { defaultCameraKey, drawMinimapBase } from '@anno/render';
 import { buildHeights, groundAt, heightAt, type HeightField } from './heights.ts';
 import { buildChunkGeometry, CHUNK, makeOverlays, makeTerrainMaterial } from './terrain.ts';
 import { makeDepthTexture, makeWater } from './water.ts';
@@ -621,40 +621,29 @@ export async function createMapView3D(host: HTMLElement, opts: MapViewOptions): 
     },
     { passive: false },
   );
+  const cameraKey = opts.cameraKey ?? defaultCameraKey;
   const onKeyDown = (e: KeyboardEvent) => {
     const tgt = e.target as HTMLElement | null;
     if (tgt && (tgt.tagName === 'INPUT' || tgt.tagName === 'SELECT' || tgt.tagName === 'TEXTAREA'))
       return;
-    const k = e.key.toLowerCase();
-    if (
-      [
-        'w',
-        'a',
-        's',
-        'd',
-        'arrowup',
-        'arrowdown',
-        'arrowleft',
-        'arrowright',
-        '[',
-        ']',
-        'pageup',
-        'pagedown',
-      ].includes(k)
-    ) {
+    const k = cameraKey(e);
+    if (k === 'zoomIn') {
+      cam.dist = Math.max(MIN_DIST, cam.dist / 1.25);
+      updateCamera();
+    } else if (k === 'zoomOut') {
+      cam.dist = Math.min(MAX_DIST, cam.dist * 1.25);
+      updateCamera();
+    } else if (k) {
       if (flight?.locked) return;
       cancelFlight();
       keys.add(k);
-      if (k.startsWith('arrow') || k.startsWith('page')) e.preventDefault();
-    } else if (k === '+' || k === '=') {
-      cam.dist = Math.max(MIN_DIST, cam.dist / 1.25);
-      updateCamera();
-    } else if (k === '-' || k === '_') {
-      cam.dist = Math.min(MAX_DIST, cam.dist * 1.25);
-      updateCamera();
+      if (e.key.startsWith('Arrow') || e.key.startsWith('Page')) e.preventDefault();
     }
   };
-  const onKeyUp = (e: KeyboardEvent) => keys.delete(e.key.toLowerCase());
+  const onKeyUp = (e: KeyboardEvent) => {
+    const k = cameraKey(e);
+    if (k) keys.delete(k);
+  };
   window.addEventListener('keydown', onKeyDown);
   window.addEventListener('keyup', onKeyUp);
   let pendingHover: { x: number; y: number } | null = null;
@@ -980,18 +969,18 @@ export async function createMapView3D(host: HTMLElement, opts: MapViewOptions): 
       const step = ((PAN_SPEED * scrollPct) / 100) * dt * cam.dist * 0.8;
       let fx = 0;
       let fz = 0;
-      if (keys.has('w') || keys.has('arrowup')) fz -= 1;
-      if (keys.has('s') || keys.has('arrowdown')) fz += 1;
-      if (keys.has('a') || keys.has('arrowleft')) fx -= 1;
-      if (keys.has('d') || keys.has('arrowright')) fx += 1;
+      if (keys.has('panUp')) fz -= 1;
+      if (keys.has('panDown')) fz += 1;
+      if (keys.has('panLeft')) fx -= 1;
+      if (keys.has('panRight')) fx += 1;
       const c = Math.cos(cam.yaw);
       const s = Math.sin(cam.yaw);
       cam.tx += (fx * c + fz * s) * step;
       cam.tz += (-fx * s + fz * c) * step;
-      if (keys.has('[')) cam.yaw += dt * 1.2;
-      if (keys.has(']')) cam.yaw -= dt * 1.2;
-      if (keys.has('pageup')) cam.tilt = Math.min(0.6, cam.tilt + dt * 0.8);
-      if (keys.has('pagedown')) cam.tilt = Math.max(-0.4, cam.tilt - dt * 0.8);
+      if (keys.has('rotateLeft')) cam.yaw += dt * 1.2;
+      if (keys.has('rotateRight')) cam.yaw -= dt * 1.2;
+      if (keys.has('tiltUp')) cam.tilt = Math.min(0.6, cam.tilt + dt * 0.8);
+      if (keys.has('tiltDown')) cam.tilt = Math.max(-0.4, cam.tilt - dt * 0.8);
       updateCamera();
     }
     if (pendingHover && opts.onHover) {

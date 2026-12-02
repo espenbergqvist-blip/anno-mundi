@@ -1904,3 +1904,39 @@ input[type='radio'] {
     animation: none;
   }
 }
+
+/* Phase 12b: the key list and remapping. */
+.keyRow {
+  composes: smallButton;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  text-align: left;
+  font-size: 13px;
+}
+.keyRow kbd {
+  min-width: 2.2em;
+  text-align: center;
+}
+.keyRowOn {
+  composes: keyRow;
+  border-color: var(--gold);
+  background: var(--tab-on-bg);
+}
+.keyMessage {
+  min-height: 1.4em;
+  font-size: 13px;
+  color: var(--ink-soft);
+}
+.moveTo {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+  font-size: 13px;
+}
+.moveTo select {
+  flex: 1;
+  min-width: 0;
+}

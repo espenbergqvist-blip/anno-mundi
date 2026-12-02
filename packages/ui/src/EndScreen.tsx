@@ -27,7 +27,7 @@ export function EndScreen({
   const myRank = outcome.ranking.findIndex((r) => r.faction === me);
   const top = outcome.ranking.slice(0, 10);
   return (
-    <div className={styles.backdrop} role="dialog" aria-label={title}>
+    <div className={styles.backdrop} role="dialog" aria-modal="true" aria-label={title}>
       <div className={styles.dialog} data-testid="end-screen">
         <h2>{title}</h2>
         <p className={styles.note}>{t(`end.reason.${outcome.reason}`, { year: outcome.year })}</p>
