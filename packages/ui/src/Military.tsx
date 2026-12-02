@@ -33,7 +33,7 @@ function UnitList({
     <ul className={styles.list}>
       {units.map((u, i) => (
         <li key={`${u.unit}${i}`}>
-          <UnitIcon tags={u.tags} />
+          <UnitIcon tags={u.tags} name={u.name} />
           <span className={styles.grow}>
             {u.name}
             {u.exp > 0 && <small className={styles.exp}> {'★'.repeat(Math.min(3, u.exp))}</small>}
@@ -432,7 +432,7 @@ export function BattleReport({ r, onClose }: { r: BattleReportView; onClose: () 
                   {side.units.map((u, k) => (
                     <tr key={k}>
                       <td>
-                        <UnitIcon tags={u.tags ?? []} size={16} /> {u.name}
+                        <UnitIcon tags={u.tags ?? []} size={16} name={u.name} /> {u.name}
                       </td>
                       <td>{u.men}</td>
                       <td>{u.lost}</td>
@@ -578,7 +578,7 @@ export function FleetPanel({ f, onClose }: { f: FleetView; onClose: () => void }
       <ul className={styles.list}>
         {f.ships.map((sh, i) => (
           <li key={i}>
-            <UnitIcon tags={sh.tags} />
+            <UnitIcon tags={sh.tags} name={sh.name} />
             <span className={styles.grow}>
               {sh.name} <small>· {t('fleet.crew', { men: sh.men, full: sh.fullMen })}</small>
             </span>

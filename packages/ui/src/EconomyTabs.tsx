@@ -325,7 +325,7 @@ export function GarrisonTab({ e, actions }: { e: SettlementEconomyView; actions:
                   aria-label={g.name}
                 />
               )}
-              <UnitIcon tags={g.tags ?? []} />
+              <UnitIcon tags={g.tags ?? []} name={g.name} />
               <span className={styles.grow}>{g.name}</span>
               <small>{t('garrison.men', { men: g.men })}</small>
             </li>
@@ -379,7 +379,7 @@ export function GarrisonTab({ e, actions }: { e: SettlementEconomyView; actions:
           <ul className={styles.list}>
             {e.recruitOptions.map((o) => (
               <li key={o.unit} className={o.ok ? undefined : styles.dim}>
-                <UnitIcon tags={o.tags} />
+                <UnitIcon tags={o.tags} name={o.name} />
                 <span className={styles.grow}>
                   {o.name} <small>· {t('garrison.men', { men: o.men })}</small>
                   <br />

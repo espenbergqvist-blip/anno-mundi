@@ -1,6 +1,8 @@
 import { useState } from 'react';
 import { t } from './i18n.ts';
 import { RealmMark } from './emblems/RealmMark.tsx';
+import { Icon } from './icons/Icon.tsx';
+import { iconForTrait } from './icons/iconFor.ts';
 import styles from './ui.module.css';
 import type { AgentActionView, AgentView, CharacterView, CourtView } from './views.ts';
 
@@ -81,6 +83,11 @@ export function CharacterCard({
               title={t(`trait.${tr.id}.desc`)}
               className={styles[`trait_${tr.category}`]}
             >
+              <Icon
+                name={iconForTrait({ id: tr.id, category: tr.category, name: tr.label })}
+                size={14}
+                className={styles.statIcon}
+              />
               {tr.label}
             </li>
           ))}

@@ -1,5 +1,7 @@
 /** The Technology window (Phase 7; brief §5.13): no research tree, technologies spread by contact. */
 import { t } from './i18n.ts';
+import { Icon } from './icons/Icon.tsx';
+import { iconForTech } from './icons/iconFor.ts';
 import styles from './ui.module.css';
 
 export interface TechRowView {
@@ -42,6 +44,7 @@ export function TechWindow({ v, onClose }: { v: TechView; onClose: () => void })
                 .filter((r) => r.era === era)
                 .map((r) => (
                   <li key={r.id} className={r.held ? '' : styles.dim} title={r.description}>
+                    <Icon name={iconForTech(r.id)} size={28} className={styles.techIcon} />
                     <span className={styles.grow}>
                       <b>{r.name}</b> {r.held ? '✓' : ''}
                       <br />

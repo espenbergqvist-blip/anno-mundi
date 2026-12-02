@@ -11,6 +11,8 @@ import type { EconomyActions } from './EconomyTabs.tsx';
 import { t } from './i18n.ts';
 import { UnitIcon, unitKind } from './UnitIcon.tsx';
 import { RealmMark } from './emblems/RealmMark.tsx';
+import { Icon } from './icons/Icon.tsx';
+import { STAT_GLYPHS } from './icons/iconFor.ts';
 import styles from './ui.module.css';
 import type { SettlementEconomyView, SettlementView } from './views.ts';
 
@@ -31,7 +33,9 @@ function Hover({
   cls,
   children,
   testId,
+  icon,
 }: {
+  icon?: string;
   label: string;
   value: ReactNode;
   cls?: string;
@@ -41,7 +45,10 @@ function Hover({
   return (
     <div className={styles.hoverInfo} tabIndex={0} data-testid={testId}>
       <div className={styles.stat}>
-        <small>{label}</small>
+        <small>
+          {icon && <Icon name={icon} size={14} className={styles.statIcon} />}
+          {label}
+        </small>
         <b className={cls}>{value}</b>
       </div>
       <div className={styles.hoverCard} role="tooltip">
@@ -169,7 +176,10 @@ export function SettlementPanel({ s, econ: e, actions, onClose }: SettlementPane
           )}
           <div className={styles.statGrid}>
             <div className={styles.stat}>
-              <small>{t('econ.population')}</small>
+              <small>
+                <Icon name={STAT_GLYPHS.people} size={14} className={styles.statIcon} />
+                {t('econ.population')}
+              </small>
               <b>{e.population.toLocaleString('en')}</b>
               <small className={e.growthBpYear < 0 ? styles.bad : styles.good}>
                 {t('econ.growthValue', {
@@ -179,6 +189,7 @@ export function SettlementPanel({ s, econ: e, actions, onClose }: SettlementPane
               </small>
             </div>
             <Hover
+              icon={STAT_GLYPHS.order}
               label={t('econ.order')}
               value={`${pct(e.order.total)}%`}
               cls={
@@ -201,6 +212,7 @@ export function SettlementPanel({ s, econ: e, actions, onClose }: SettlementPane
               ))}
             </Hover>
             <Hover
+              icon={STAT_GLYPHS.coin}
               label={t('econ.income')}
               value={signed(e.income.net)}
               cls={e.income.net < 0 ? styles.bad : styles.good}
@@ -429,7 +441,7 @@ export function SettlementPanel({ s, econ: e, actions, onClose }: SettlementPane
             {e.garrison.map((g, i) => (
               <Tile
                 key={`${g.unit}${i}`}
-                icon={<UnitIcon tags={g.tags ?? []} size={20} />}
+                icon={<UnitIcon tags={g.tags ?? []} size={20} name={g.name} />}
                 badge={g.men}
                 selected={picked.has(i)}
                 title={g.name}
@@ -502,7 +514,7 @@ export function SettlementPanel({ s, econ: e, actions, onClose }: SettlementPane
                 {e.recruitOptions.map((o) => (
                   <Tile
                     key={o.unit}
-                    icon={<UnitIcon tags={o.tags} size={20} />}
+                    icon={<UnitIcon tags={o.tags} size={20} name={o.name} />}
                     dim={!o.ok}
                     title={o.name}
                     info={

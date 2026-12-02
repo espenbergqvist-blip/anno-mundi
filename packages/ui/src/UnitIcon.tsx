@@ -2,9 +2,10 @@
  * Small original icons for kinds of troops, chosen from a unit's tags (owner request, Phase 4
  * playtest; made bolder and colour-coded, December 2026). Each is a round badge whose colour tells
  * the arm at a glance (foot, missile, mounted, beasts, engines, ships, guard), with a bold white
- * drawing of the kind inside. 16×16 drawing units.
+ * drawing of the kind inside. Since Phase 12a the drawing comes from the shared icon set.
  */
-import type { ReactElement } from 'react';
+import { GLYPHS } from './icons/glyphs.ts';
+import { iconForUnit } from './icons/iconFor.ts';
 import { t } from './i18n.ts';
 import styles from './ui.module.css';
 
@@ -58,91 +59,47 @@ const ARM: Record<UnitKind, string> = {
   naval: '#1f6f99',
 };
 
-const S = {
-  fill: 'none',
-  stroke: '#fff',
-  strokeWidth: 1.7,
-  strokeLinecap: 'round' as const,
-  strokeLinejoin: 'round' as const,
-};
-
-const horse = (
-  <path
-    {...S}
-    d="M2.5 13 L4 9 Q4.5 6.5 7 6.5 L10 6.5 L12 3.5 L13.5 4.5 L12.5 7 L12.5 9 M4 9 L4 13 M10.5 9 L10.5 13 M7 9 L7 13"
-  />
-);
-
-const DRAW: Record<UnitKind, ReactElement> = {
-  // A banner with a crown: a leader's own guard.
-  guard: (
-    <>
-      <path {...S} d="M3 14 L3 2 M3 2.5 L12 2.5 L10 5 L12 7.5 L3 7.5" />
-      <path {...S} d="M6 13 L6.5 10.5 L8 12 L9.5 10.5 L11 12 L12.5 10.5 L13 13 Z" />
-    </>
-  ),
-  elephant: (
-    <path
-      {...S}
-      d="M3 13 L3 8 Q3 4 7.5 4 Q12 4 12.5 7 L14 9 Q14 11 13 12 M12.5 7 Q13 10 11.5 11 M5 13 L5 10 M9.5 13 L9.5 10.5 M3 8 L2 10"
-    />
-  ),
-  camel: (
-    <path
-      {...S}
-      d="M2 13 L3 9 Q4 6 6 7 Q7 4 8.5 7 Q10 4 11 7 L12 4 L14 4.5 L13 6 L12.5 9 M4 9 L4 13 M11.5 9 L11.5 13"
-    />
-  ),
-  horseArcher: (
-    <>
-      {horse}
-      <path {...S} d="M1.5 2 Q5 4.5 1.5 7 M1.5 2 L1.5 7" />
-    </>
-  ),
-  heavyCavalry: (
-    <>
-      {horse}
-      <path {...S} d="M1 2 L9 9" />
-    </>
-  ),
-  lightCavalry: horse,
-  siege: (
-    <path
-      {...S}
-      d="M2 13 L14 13 M4 13 L7 8 L10 13 M7 8 L12 2 M11 1.5 L13.5 2.5 L12.5 4 M3 13 a1 1 0 1 0 0.1 0 M11 13 a1 1 0 1 0 0.1 0"
-    />
-  ),
-  naval: (
-    <path
-      {...S}
-      d="M8 2 L8 14 M5.5 4.5 L10.5 4.5 M3 10 Q4 14 8 14 Q12 14 13 10 M8 2 a1 1 0 1 0 0.1 0"
-    />
-  ),
-  archer: <path {...S} d="M5 2 Q12 8 5 14 M5 2 L5 14 M3 8 L13 8 M11 6.5 L13 8 L11 9.5" />,
-  skirmisher: <path {...S} d="M3 13 L13 3 M11 3 L13 3 L13 5 M3 9 L9 3" />,
-  spear: <path {...S} d="M8 14 L8 4 M6 5.5 L8 1.5 L10 5.5 Z M4 9 Q4 13 8 13.5 Q12 13 12 9 Z" />,
-  levy: <path {...S} d="M8 14 L8 5 M5 2 L5 5 L11 5 L11 2 M8 2 L8 5" />,
-  heavyInfantry: (
-    <path {...S} d="M3 3 L13 3 L13 8 Q13 13 8 14.5 Q3 13 3 8 Z M8 5 L8 12 M5.5 8 L10.5 8" />
-  ),
-  infantry: <path {...S} d="M4 12 L12 4 M10.5 3 L13 3 L13 5.5 M3 10 L6 13 M2.5 13.5 L4 12" />,
-};
-
-export function UnitIcon({ tags, size = 18 }: { tags: readonly string[]; size?: number }) {
+/**
+ * A kind's glyph when only the tags are known; with a name the finer mapping in iconFor.ts picks
+ * sword, axe, crossbow, gun or the kind of ship.
+ */
+export function UnitIcon({
+  tags,
+  size = 18,
+  name,
+}: {
+  tags: readonly string[];
+  size?: number;
+  /** The unit's name, when known: picks a more specific glyph (e.g. crossbow, axe, ship type). */
+  name?: string;
+}) {
   const kind = unitKind(tags);
+  const glyph = iconForUnit({ tags, name });
   return (
     <svg
       className={styles.unitIcon}
       width={size}
       height={size}
-      viewBox="0 0 16 16"
+      viewBox="0 0 24 24"
       role="img"
       aria-label={t(`unitKind.${kind}`)}
     >
       <title>{t(`unitKind.${kind}`)}</title>
-      <circle cx="8" cy="8" r="8" fill={ARM[kind]} />
-      <circle cx="8" cy="8" r="7.4" fill="none" stroke="rgba(255,255,255,0.35)" strokeWidth="0.6" />
-      <g transform="translate(8 8) scale(0.72) translate(-8 -8)">{DRAW[kind]}</g>
+      <circle cx="12" cy="12" r="12" fill={ARM[kind]} />
+      <circle
+        cx="12"
+        cy="12"
+        r="11.1"
+        fill="none"
+        stroke="rgba(255,255,255,0.35)"
+        strokeWidth="0.9"
+      />
+      <g
+        transform="translate(12 12) scale(0.7) translate(-12 -12)"
+        fill="#fff"
+        style={{ color: '#fff', ['--icon-accent' as string]: 'rgba(255,255,255,0.78)' }}
+        dangerouslySetInnerHTML={{ __html: GLYPHS[glyph] ?? '' }}
+      />
     </svg>
   );
 }

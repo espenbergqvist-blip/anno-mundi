@@ -1,6 +1,8 @@
 import { useEffect, useRef } from 'react';
 import { t } from './i18n.ts';
 import { RealmMark } from './emblems/RealmMark.tsx';
+import { Icon as Glyph } from './icons/Icon.tsx';
+import { STAT_GLYPHS } from './icons/iconFor.ts';
 import styles from './ui.module.css';
 import type { FactionSummaryView, GameView, GoalView } from './views.ts';
 
@@ -130,6 +132,7 @@ export function TopBar({
           <>
             <RealmMark id={faction.id} color={faction.color} size={24} />
             <b>{faction.name}</b>
+            <Glyph name={STAT_GLYPHS.coin} size={18} className={styles.statIcon} />
             <span className={styles.coin} data-testid="treasury">
               {t('top.treasury', { coin: faction.treasury.toLocaleString('en') })}
             </span>
