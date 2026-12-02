@@ -1,7 +1,7 @@
 # PROGRESS
 
 ## Current phase
-**Phase 11 — Sound and the front door** (Build Prompt v3, `docs/BRIEF_V3.md`). Started 2 December 2026 on the `phase-11` branch, by owner decision, while Phase 10 waits; nothing goes to `main` before Phase 10 is approved. Plan: `docs/PHASE11_PLAN.md`. Built and tested on 2 December 2026; not deployed, because the site deploys from `main`. **Waiting for the owner's playtest (on the Mac, see `docs/PLAYTEST_PHASE_11.md`) and "approved".** Report: `docs/PHASE11_REPORT.md`.
+**Phase 11 — Sound and the front door** (Build Prompt v3, `docs/BRIEF_V3.md`). Started 2 December 2026 on the `phase-11` branch, by owner decision, while Phase 10 waits; nothing goes to `main` before Phase 10 is approved. Plan: `docs/PHASE11_PLAN.md`. Built and tested on 2 December 2026; not deployed, because the site deploys from `main`. **Approved by the owner on 2 December 2026 and tagged `phase-11`** (on its branch; it joins `main` after Phase 10 is approved). Report: `docs/PHASE11_REPORT.md`.
 
 **Phase 10 — The world in 3D.** Started 30 November 2026 at the owner's request (plan: `docs/PHASE10_PLAN.md`); built, tested and deployed on 30 November 2026. **Waiting for the owner's playtest and "approved".** Report: `docs/PHASE10_REPORT.md`.
 
