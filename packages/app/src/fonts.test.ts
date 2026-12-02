@@ -86,6 +86,13 @@ const INVISIBLE = new Set([0x09, 0x0a, 0x0d, 0x200b, 0x200c, 0x200d, 0x200e, 0x2
  */
 const KNOWN_GAPS = new Set([0x0294, 0x0263, 0x0325]);
 
+/**
+ * Letters in the data that Atkinson Hyperlegible does not have (see the test below): mostly macrons
+ * and dots below from transliterations (ō, ḥ, ṣ, ṭ), Vietnamese tone marks, and modifier letters
+ * (ʻ ʼ ʾ ʿ). Checked 2 December 2026; Atkinson Hyperlegible Next lacks the same letters but İ.
+ */
+const ATKINSON_GAPS = 'ĩĭİŋŌōŏũŭơưǎǐǪǫɣʔʷʹʻʼʾʿ̥ḌḍḗḤḥḷḻṃṅṇṉṓṛṟṢṣṬṭẒạảấầẩậằẸẹếềệịỌọốồổộớờợủứừữựỶ';
+
 describe('the typefaces cover the data', () => {
   const book = codePoints(join(ROOT, 'packages/app/src/fonts/Alegreya.ttf'));
   const all = new Map<number, string>();
@@ -106,6 +113,26 @@ describe('the typefaces cover the data', () => {
           `U+${c.toString(16).toUpperCase().padStart(4, '0')} ${String.fromCodePoint(c)} in "${all.get(c)!.slice(0, 50)}"`,
       );
     expect(missing).toEqual([]);
+  });
+
+  /**
+   * Phase 12b: the readable font (Atkinson Hyperlegible) covers Western European Latin only. The
+   * letters it lacks are drawn by the next font in the list (Verdana or the system face), so a name
+   * stays legible though some letters change shape. This list records those letters; a new one in
+   * the data shows up here so it can be checked.
+   */
+  it('lists the letters the readable font (Atkinson Hyperlegible) leaves to the fallback face', () => {
+    const readable = codePoints(
+      join(ROOT, 'packages/app/src/fonts/AtkinsonHyperlegible-Regular.ttf'),
+    );
+    const bold = codePoints(join(ROOT, 'packages/app/src/fonts/AtkinsonHyperlegible-Bold.ttf'));
+    const latin = [...all.keys()]
+      .filter((c) => c < 0x0370 || (c >= 0x1e00 && c <= 0x1eff) || (c >= 0x2000 && c <= 0x206f))
+      .sort((a, b) => a - b);
+    const missing = latin.filter((c) => !readable.has(c));
+    expect(String.fromCodePoint(...missing)).toBe(ATKINSON_GAPS);
+    expect(latin.filter((c) => readable.has(c) !== bold.has(c))).toEqual([]);
+    for (const ch of 'AaÄäÉéÑñ’–') expect(readable.has(ch.codePointAt(0)!)).toBe(true);
   });
 
   it('reads a sensible character map', () => {

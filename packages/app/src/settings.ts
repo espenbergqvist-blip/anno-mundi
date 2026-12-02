@@ -1,4 +1,5 @@
 import { DEFAULT_AUDIO, type AudioSettings } from '@anno/audio';
+import { UI_SIZES, type UiPct } from '@anno/ui';
 /**
  * Player settings (Phase 8): kept in this browser only, never in saves. Every read and write is
  * guarded: private windows or blocked storage fall back to the defaults.
@@ -6,9 +7,12 @@ import { DEFAULT_AUDIO, type AudioSettings } from '@anno/audio';
 export interface Settings {
   /** Keyboard pan speed in percent of normal. */
   scrollPct: 50 | 100 | 200;
-  /** Interface size in percent. */
-  uiPct: 90 | 100 | 115 | 130;
+  /** Interface size in percent (Phase 12b: 75–200; older saved choices stay valid). */
+  uiPct: UiPct;
+  /** Colour-blind palette, with patterns on the political map (Phase 12b). */
   colourBlind: boolean;
+  /** Phase 12b: Atkinson Hyperlegible instead of the period typefaces. */
+  readableFont: boolean;
   /** Pacing preselected in the New game window. */
   pacing: 1 | 2;
   /** Phase 10: the 3D map, or the 2D map as a fallback. */
@@ -23,6 +27,7 @@ export const DEFAULT_SETTINGS: Settings = {
   scrollPct: 100,
   uiPct: 100,
   colourBlind: false,
+  readableFont: false,
   pacing: 2,
   map: '3d',
   graphics: 'auto',
@@ -38,8 +43,9 @@ export function loadSettings(): Settings {
     return {
       scrollPct:
         ([50, 100, 200] as const).find((x) => x === v.scrollPct) ?? DEFAULT_SETTINGS.scrollPct,
-      uiPct: ([90, 100, 115, 130] as const).find((x) => x === v.uiPct) ?? DEFAULT_SETTINGS.uiPct,
+      uiPct: UI_SIZES.find((x) => x === v.uiPct) ?? DEFAULT_SETTINGS.uiPct,
       colourBlind: v.colourBlind === true,
+      readableFont: v.readableFont === true,
       pacing: v.pacing === 1 ? 1 : 2,
       map: v.map === '2d' ? '2d' : '3d',
       graphics:

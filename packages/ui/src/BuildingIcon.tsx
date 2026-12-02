@@ -57,10 +57,16 @@ export function AgentIcon({ kind, size = 18 }: { kind: string; size?: number }) 
   return <Icon className={styles.gridIcon} name={iconForAgent(kind)} size={size} />;
 }
 
-/** A small crown (capital). */
-export function CrownIcon({ size = 16 }: { size?: number }) {
+/** A small crown (capital). Decorative unless given a label (Phase 12b: screen readers). */
+export function CrownIcon({ size = 16, label }: { size?: number; label?: string }) {
   return (
-    <svg className={styles.crownIcon} width={size} height={size} viewBox="0 0 16 16" role="img">
+    <svg
+      className={styles.crownIcon}
+      width={size}
+      height={size}
+      viewBox="0 0 16 16"
+      {...(label ? { role: 'img', 'aria-label': label } : { 'aria-hidden': true })}
+    >
       <path
         d="M2 12 L2.5 5 L5.5 8.5 L8 3.5 L10.5 8.5 L13.5 5 L14 12 Z"
         fill="#e8b923"
@@ -72,7 +78,15 @@ export function CrownIcon({ size = 16 }: { size?: number }) {
 }
 
 /** City size: a little skyline whose number of towers grows with the tier (1–6). */
-export function SizeIcon({ tier, size = 16 }: { tier: number; size?: number }) {
+export function SizeIcon({
+  tier,
+  size = 16,
+  label,
+}: {
+  tier: number;
+  size?: number;
+  label?: string;
+}) {
   const towers = Math.max(1, Math.min(6, tier));
   const w = 4 + towers * 3;
   return (
@@ -81,7 +95,7 @@ export function SizeIcon({ tier, size = 16 }: { tier: number; size?: number }) {
       width={(size * w) / 16}
       height={size}
       viewBox={`0 0 ${w} 16`}
-      role="img"
+      {...(label ? { role: 'img', 'aria-label': label } : { 'aria-hidden': true })}
     >
       {Array.from({ length: towers }, (_, i) => (
         <rect

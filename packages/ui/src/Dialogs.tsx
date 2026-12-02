@@ -378,10 +378,16 @@ export function NewGameDialog({
   );
 }
 
+/** Phase 12b: the interface sizes offered in Settings (75–200%). */
+export const UI_SIZES = [75, 90, 100, 115, 130, 150, 175, 200] as const;
+export type UiPct = (typeof UI_SIZES)[number];
+
 export interface SettingsView {
   scrollPct: 50 | 100 | 200;
-  uiPct: 90 | 100 | 115 | 130;
+  uiPct: UiPct;
   colourBlind: boolean;
+  /** Phase 12b: Atkinson Hyperlegible instead of the period typefaces. */
+  readableFont: boolean;
   pacing: 1 | 2;
   map: '3d' | '2d';
   graphics: 'auto' | 'high' | 'medium' | 'low';
@@ -570,7 +576,7 @@ export function SettingsDialog({
           }
           data-testid="set-ui"
         >
-          {[90, 100, 115, 130].map((p) => (
+          {UI_SIZES.map((p) => (
             <option key={p} value={p}>
               {p}%
             </option>
@@ -586,6 +592,14 @@ export function SettingsDialog({
           <option value="off">{t('settings.off')}</option>
           <option value="on">{t('settings.on')}</option>
         </select>
+        <label htmlFor="set-font">{t('settings.readableFont')}</label>
+        <input
+          id="set-font"
+          type="checkbox"
+          checked={value.readableFont}
+          onChange={(e) => onChange({ ...value, readableFont: e.target.checked })}
+          data-testid="set-font"
+        />
         <label htmlFor="set-pacing">{t('settings.pacing')}</label>
         <select
           id="set-pacing"

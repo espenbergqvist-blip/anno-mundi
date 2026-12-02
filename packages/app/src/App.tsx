@@ -147,7 +147,7 @@ import type {
   WorkerApi,
   WorkerGameView,
 } from './worker.ts';
-import { factionColor } from './colors.ts';
+import { factionColor, factionPattern } from './colors.ts';
 import {
   audio,
   commandSound,
@@ -886,15 +886,18 @@ export function App({ map, worker }: { map: MapInput; worker: Comlink.Remote<Wor
   useEffect(() => {
     if (!game || !mapReady) return;
     const colors: (string | null)[] = new Array(regions.regions.length + 1).fill(null);
+    // Phase 12b: in colour-blind mode realms also carry a pattern on the political map.
+    const patterns: (number | null)[] = new Array(regions.regions.length + 1).fill(null);
     for (const id of scenario.settlements) {
       const idx = regionIndexOf.get(id);
       if (!idx) continue;
       const owner = game.owners[id] ?? 'independent';
       colors[idx] = factionColor(owner);
+      patterns[idx] = factionPattern(owner);
     }
     viewRef.current?.setRealmColors?.(colors);
-    viewRef.current?.setPolitical(political ? colors : null);
-  }, [ownersKey, political, mapReady, is3d]);
+    viewRef.current?.setPolitical(political ? colors : null, political ? patterns : null);
+  }, [ownersKey, political, mapReady, is3d, settings.colourBlind]);
 
   useEffect(() => {
     viewRef.current?.setSelected(selected);
@@ -1100,9 +1103,17 @@ export function App({ map, worker }: { map: MapInput; worker: Comlink.Remote<Wor
   useEffect(() => {
     document.documentElement.style.setProperty('--ui-scale', String(settings.uiPct / 100));
     document.documentElement.dataset.theme = settings.theme;
+    document.documentElement.dataset.font = settings.readableFont ? 'readable' : 'period';
     viewRef.current?.setScrollSpeed(settings.scrollPct);
     viewRef.current?.setGraphics?.(settings.graphics);
-  }, [settings.uiPct, settings.scrollPct, settings.graphics, settings.theme, mapReady]);
+  }, [
+    settings.uiPct,
+    settings.scrollPct,
+    settings.graphics,
+    settings.theme,
+    settings.readableFont,
+    mapReady,
+  ]);
   const hasGame = game !== null;
   useEffect(() => {
     void worker.setColourBlind(settings.colourBlind).then(async () => {

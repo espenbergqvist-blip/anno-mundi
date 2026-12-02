@@ -28,8 +28,10 @@ import {
   paintSnowChunk,
   paintSnowWorld,
   snowKey,
+  type PoliticalPatterns,
   type SnowLevels,
 } from './snow.ts';
+import { patternInk } from './patterns.ts';
 import type {
   AgentMarker,
   ArmyMarker,
@@ -135,9 +137,13 @@ export interface MapView {
   setSnow(levels: SnowLevels): void;
   /**
    * Political view: a CSS colour per region index (null = no tint), or null to hide it.
-   * Call again whenever owners change.
+   * Call again whenever owners change. Phase 12b: in colour-blind mode, a pattern number per
+   * region index (patterns.ts; null = plain) drawn over the tint.
    */
-  setPolitical(regionColors: readonly (string | null)[] | null): void;
+  setPolitical(
+    regionColors: readonly (string | null)[] | null,
+    regionPatterns?: readonly (number | null)[] | null,
+  ): void;
   /** Keyboard pan speed in percent of normal (Phase 8 settings). */
   setScrollSpeed(pct: number): void;
   /** 3D map (graphics pass): the graphics level; the 2D map ignores it. */
@@ -447,12 +453,18 @@ export async function createMapView(host: HTMLElement, opts: MapViewOptions): Pr
   // ---- Political tint ----
   let politicalRgba: (readonly [number, number, number, number] | null)[] | null = null;
   let politicalVersion = 0;
+  // Phase 12b: realm patterns (colour-blind mode), painted at more pixels per tile when near.
+  let politicalPatterns: PoliticalPatterns | null = null;
   const politicalTextures = new Map<string, Texture | null>();
   const politicalPool: Sprite[] = [];
+  /** Pattern pixels per tile at this zoom: fine marks near, tile-sized marks far out. */
+  const patternScale = () => (cam.ppt >= 12 ? 4 : cam.ppt >= 4 ? 2 : 1);
   function politicalTexture(wx: number, cy: number): Texture | null {
     const key = `${politicalVersion}:${wx}:${cy}`;
     if (!politicalTextures.has(key)) {
-      const canvas = politicalRgba ? paintPoliticalChunk(map, wx, cy, politicalRgba) : null;
+      const canvas = politicalRgba
+        ? paintPoliticalChunk(map, wx, cy, politicalRgba, politicalPatterns)
+        : null;
       let tex: Texture | null = null;
       if (canvas) {
         tex = Texture.from(canvas);
@@ -465,6 +477,13 @@ export async function createMapView(host: HTMLElement, opts: MapViewOptions): Pr
   }
   function layoutPolitical(chunks: ReturnType<typeof visibleChunks>): void {
     let n = 0;
+    // Patterns change resolution with the zoom: the old textures go (they repaint on demand).
+    if (politicalPatterns && politicalPatterns.scale !== patternScale()) {
+      for (const t of politicalTextures.values()) t?.destroy(true);
+      politicalTextures.clear();
+      politicalVersion++;
+      politicalPatterns = { ...politicalPatterns, scale: patternScale() };
+    }
     if (politicalRgba) {
       for (const ch of chunks) {
         const tex = politicalTexture(ch.wx, ch.cy);
@@ -1334,7 +1353,7 @@ export async function createMapView(host: HTMLElement, opts: MapViewOptions): Pr
     setScrollSpeed(pct) {
       scrollPct = Math.max(10, Math.min(400, pct));
     },
-    setPolitical(colors) {
+    setPolitical(colors, patterns) {
       for (const t of politicalTextures.values()) t?.destroy(true);
       politicalTextures.clear();
       politicalVersion++;
@@ -1347,6 +1366,15 @@ export async function createMapView(host: HTMLElement, opts: MapViewOptions): Pr
             return [(v >> 16) & 255, (v >> 8) & 255, v & 255, 110] as const;
           })
         : null;
+      const rgba = politicalRgba;
+      politicalPatterns =
+        rgba && patterns?.some((p) => p !== null)
+          ? {
+              region: [...patterns],
+              ink: rgba.map((c) => (c ? patternInk(c) : null)),
+              scale: patternScale(),
+            }
+          : null;
       layoutDirty = true;
     },
     setSnow(levels) {

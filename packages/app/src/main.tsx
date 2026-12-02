@@ -8,8 +8,10 @@ import type { WorkerApi } from './worker.ts';
 import { loadSettings } from './settings.ts';
 import './global.css';
 
-// Phase 12a: the chosen look applies before anything is drawn.
-document.documentElement.dataset.theme = loadSettings().theme;
+// Phase 12a: the chosen look applies before anything is drawn (12b: and the readable font).
+const firstSettings = loadSettings();
+document.documentElement.dataset.theme = firstSettings.theme;
+document.documentElement.dataset.font = firstSettings.readableFont ? 'readable' : 'period';
 const rootEl = document.getElementById('root')!;
 const root = createRoot(rootEl);
 // Phase 11: a picture from a museum collection with a short note while the world loads.
