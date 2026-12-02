@@ -840,7 +840,7 @@ export async function createMapView3D(host: HTMLElement, opts: MapViewOptions): 
     let n = 0;
     for (const w of wanted) {
       if (n >= 220) break;
-      const wpx = w.m.label.length * 7 + 14;
+      const wpx = w.m.label.length * 7 + 14 + (w.m.emblem ? 18 : 0);
       const box = { x0: w.x - wpx / 2, y0: w.y, x1: w.x + wpx / 2, y1: w.y + 18 };
       if (boxes.some((b) => box.x0 < b.x1 && box.x1 > b.x0 && box.y0 < b.y1 && box.y1 > b.y0))
         continue;
@@ -853,7 +853,20 @@ export async function createMapView3D(host: HTMLElement, opts: MapViewOptions): 
         labelLayer.appendChild(el);
         labelPool.push(el);
       }
-      if (el.textContent !== w.m.label) el.textContent = w.m.label;
+      // Phase 12a: capitals carry their realm's emblem on the name plate.
+      const want = `${w.m.emblem ?? ''}|${w.m.label}`;
+      if (el.dataset['t'] !== want) {
+        el.dataset['t'] = want;
+        el.textContent = '';
+        if (w.m.emblem) {
+          const img = document.createElement('img');
+          img.src = w.m.emblem;
+          img.alt = '';
+          img.style.cssText = 'width:16px;height:16px;vertical-align:-3px;margin:0 4px 0 -2px;';
+          el.appendChild(img);
+        }
+        el.appendChild(document.createTextNode(w.m.label));
+      }
       el.style.left = `${Math.round(w.x)}px`;
       el.style.top = `${Math.round(w.y)}px`;
       // A nameplate in the owner's colour, so who holds a town is clear at every zoom.

@@ -37,6 +37,8 @@ export interface Marker {
   flash?: string;
   /** 3D map (Phase 10): what the town looks like. */
   look?: SettlementLook;
+  /** Phase 12a: an image URL of the owner's emblem, shown on capitals' name plates (3D map). */
+  emblem?: string;
 }
 
 /** How a settlement is modelled on the 3D map (Phase 10). */

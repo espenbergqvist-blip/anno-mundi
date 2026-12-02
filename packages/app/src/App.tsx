@@ -78,6 +78,8 @@ import {
   type SettlementView,
   type StatsView,
   type SummaryLineView,
+  emblemSvg,
+  realmEmblem,
   setEmblemSource,
   setEmblemYear,
 } from '@anno/ui';
@@ -461,6 +463,20 @@ setEmblemSource((id) => {
   };
 });
 
+/** A realm's emblem as an image URL for the map's name plates (cached per realm and year). */
+const emblemUrls = new Map<string, string>();
+function emblemUrl(owner: string): string | undefined {
+  const spec = realmEmblem(owner);
+  if (!spec) return undefined;
+  const key = `${owner}|${spec.system}|${spec.variant}`;
+  let url = emblemUrls.get(key);
+  if (!url) {
+    url = `data:image/svg+xml;charset=utf-8,${encodeURIComponent(emblemSvg(spec, 32))}`;
+    emblemUrls.set(key, url);
+  }
+  return url;
+}
+
 export function pickVignette(): VignetteView | null {
   return vignettes.length ? vignettes[Math.floor(Math.random() * vignettes.length)]! : null;
 }
@@ -778,6 +794,7 @@ export function App({ map, worker }: { map: MapInput; worker: Comlink.Remote<Wor
               besieged: besieged.has(id),
               ...(flashes[id] ? { flash: flashes[id] } : {}),
               look: withCapital(liveLook(id, now[id]), capitals.has(id)),
+              ...(capitals.has(id) ? { emblem: emblemUrl(owner) } : {}),
             },
           ];
         }),
