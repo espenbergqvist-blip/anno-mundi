@@ -1,0 +1,522 @@
+[
+  {
+    "id": "limoges_chasse",
+    "region": "latin_europe",
+    "title": "Enamel of Limoges",
+    "text": "A reliquary casket of gilded copper and champlevé enamel, made at Limoges in France around 1180–90. Limoges workshops sent such enamels to churches across Latin Christendom, from Scandinavia to Spain, at a time when pilgrimage and the cult of relics drove a busy trade in sacred goods.",
+    "image": {
+      "file": "limoges_chasse.jpg",
+      "object": "Chasse with the Crucifixion and Christ in Majesty",
+      "date": "ca. 1180–90",
+      "culture": "French",
+      "institution": "The Metropolitan Museum of Art",
+      "url": "https://www.metmuseum.org/art/collection/search/464483",
+      "licence": "CC0"
+    },
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "object details from the museum record; historical note is model knowledge — needs verification"
+    }
+  },
+  {
+    "id": "regiomontanus_astrolabe",
+    "region": "latin_europe",
+    "title": "An astronomer's instrument",
+    "text": "A copper-alloy astrolabe dated 1462 and associated by the museum with the astronomer Regiomontanus. In fifteenth-century Germany and Italy, scholars were reworking astronomy inherited through Arabic and Greek texts, and printing would soon carry their tables to every navigator and calendar-maker in Europe.",
+    "image": {
+      "file": "regiomontanus_astrolabe.jpg",
+      "object": "Astrolabe",
+      "date": "1462",
+      "culture": "German or Italian",
+      "institution": "The Metropolitan Museum of Art",
+      "url": "https://www.metmuseum.org/art/collection/search/923639",
+      "licence": "CC0"
+    },
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "object details from the museum record; historical note is model knowledge — needs verification"
+    }
+  },
+  {
+    "id": "kyiv_temple_pendant",
+    "region": "eastern_europe",
+    "title": "Gold of Kyiv",
+    "text": "A gold temple pendant with cloisonné enamel showing two sirens beside a tree of life, made in Kyivan Rus' in the 11th–12th century. Worn hanging from a headdress, such pendants show how Kyiv's princes and nobles adopted Byzantine enamel craft after the conversion of Rus' to Christianity around 988.",
+    "image": {
+      "file": "kyiv_temple_pendant.jpg",
+      "object": "Temple Pendant with Two Sirens Flanking a Tree of Life (front) and Confronted Birds (back)",
+      "date": "11th–12th century",
+      "culture": "Kyivan Rus’",
+      "institution": "The Metropolitan Museum of Art",
+      "url": "https://www.metmuseum.org/art/collection/search/464554",
+      "licence": "CC0"
+    },
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "object details from the museum record; historical note is model knowledge — needs verification"
+    }
+  },
+  {
+    "id": "balkan_silver_hanap",
+    "region": "eastern_europe",
+    "title": "Silver of the Balkans",
+    "text": "A silver and gilded-silver drinking bowl of 1350–75, catalogued as Eastern European, Bosnian or Serbian. The silver mines of Serbia and Bosnia, worked partly by Saxon miners, made these kingdoms rich in the fourteenth century and drew merchants from Dubrovnik and Venice into the interior.",
+    "image": {
+      "file": "balkan_silver_hanap.jpg",
+      "object": "Drinking Bowl (Hanap)",
+      "date": "1350–75",
+      "culture": "Eastern European or Bosnian or Serbian (?)",
+      "institution": "The Metropolitan Museum of Art",
+      "url": "https://www.metmuseum.org/art/collection/search/471278",
+      "licence": "CC0"
+    },
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "object details from the museum record; historical note is model knowledge — needs verification"
+    }
+  },
+  {
+    "id": "byzantine_mosaic_icon",
+    "region": "byzantine",
+    "title": "A mosaic in miniature",
+    "text": "A portable icon of the Virgin Eleousa made in the early 1300s, probably in Constantinople, from tiny tesserae set in wax on a wood panel. Even after the city was sacked in 1204, the restored Palaiologan court sponsored refined art that was admired from Rus' to Italy.",
+    "image": {
+      "file": "byzantine_mosaic_icon.jpg",
+      "object": "Portable Icon with the Virgin Eleousa",
+      "date": "early 1300s",
+      "culture": "Byzantine",
+      "institution": "The Metropolitan Museum of Art",
+      "url": "https://www.metmuseum.org/art/collection/search/474336",
+      "licence": "CC0"
+    },
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "object details from the museum record; historical note is model knowledge — needs verification"
+    }
+  },
+  {
+    "id": "byzantine_psalter",
+    "region": "byzantine",
+    "title": "A Psalter of Byzantium",
+    "text": "An illuminated Psalter in Greek, painted in tempera, ink and gold on parchment in the late 1100s. Under the Komnenian emperors Byzantium recovered much of Anatolia's coast and its court commissioned fine manuscripts, before the Fourth Crusade sacked Constantinople in 1204.",
+    "image": {
+      "file": "byzantine_psalter.jpg",
+      "object": "Illuminated Psalter",
+      "date": "late 1100s",
+      "culture": "Byzantine",
+      "institution": "The Metropolitan Museum of Art",
+      "url": "https://www.metmuseum.org/art/collection/search/474236",
+      "licence": "CC0"
+    },
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "object details from the museum record; historical note is model knowledge — needs verification"
+    }
+  },
+  {
+    "id": "blue_quran_folio",
+    "region": "islamic_west",
+    "title": "The Blue Qur'an",
+    "text": "A folio from the 'Blue Qur'an', written in gold and silver on indigo-dyed parchment, probably at Qairawan in Tunisia between the later 9th and mid-10th century. Qairawan was the religious and scholarly heart of Ifriqiya, where the Zirid dynasty ruled at first in the name of the Fatimid caliphs.",
+    "image": {
+      "file": "blue_quran_folio.jpg",
+      "object": "Folio from the \"Blue Qur'an\"",
+      "date": "second half 9th–mid-10th century",
+      "culture": "Tunisia, possibly Qairawan",
+      "institution": "The Metropolitan Museum of Art",
+      "url": "https://www.metmuseum.org/art/collection/search/454662",
+      "licence": "CC0"
+    },
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "object details from the museum record; historical note is model knowledge — needs verification"
+    }
+  },
+  {
+    "id": "andalusian_pink_quran",
+    "region": "islamic_west",
+    "title": "A Qur'an of al-Andalus",
+    "text": "A bifolium from the 'Andalusian Pink Qur'an', written in ink, gold and silver on paper in Spain around the 13th century. Paper-making reached al-Andalus early, and the scribes of its cities developed the rounded Maghribi script still used across North and West Africa.",
+    "image": {
+      "file": "andalusian_pink_quran.jpg",
+      "object": "Bifolium from the Andalusian Pink Qur'an",
+      "date": "ca. 13th century",
+      "culture": "Spain",
+      "institution": "The Metropolitan Museum of Art",
+      "url": "https://www.metmuseum.org/art/collection/search/751641",
+      "licence": "CC0"
+    },
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "object details from the museum record; historical note is model knowledge — needs verification"
+    }
+  },
+  {
+    "id": "shahnama_chess_folio",
+    "region": "islamic_east",
+    "title": "The game of chess",
+    "text": "A painted folio from a Shahnama, the Persian Book of Kings, made in Iran, probably Isfahan, around 1330–40. It shows the sage Buzurjmihr mastering the game of chess, which in Firdausi's poem reached Persia from India; under Mongol rule, Iranian painters blended Chinese and Persian styles.",
+    "image": {
+      "file": "shahnama_chess_folio.jpg",
+      "object": "\"Buzurjmihr Masters the Game of Chess\", Folio from a Shahnama (Book of Kings)",
+      "date": "ca. 1330–40",
+      "culture": "Iran, probably Isfahan",
+      "institution": "The Metropolitan Museum of Art",
+      "url": "https://www.metmuseum.org/art/collection/search/452664",
+      "licence": "CC0"
+    },
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "object details from the museum record; historical note is model knowledge — needs verification"
+    }
+  },
+  {
+    "id": "rasulid_astrolabe",
+    "region": "islamic_east",
+    "title": "A sultan's astrolabe",
+    "text": "A brass astrolabe inlaid with silver, dated 1291 and made by 'Umar ibn Yusuf, a prince of the Rasulid dynasty of Yemen who wrote on astronomy. The Rasulids grew rich on Red Sea and Indian Ocean trade through Aden, and their court was known for its patronage of science.",
+    "image": {
+      "file": "rasulid_astrolabe.jpg",
+      "object": "Astrolabe of ‘Umar ibn Yusuf ibn ‘Umar ibn ‘Ali ibn Rasul al-Muzaffari",
+      "date": "dated 690 AH/1291 CE",
+      "culture": "Yemen",
+      "institution": "The Metropolitan Museum of Art",
+      "url": "https://www.metmuseum.org/art/collection/search/444408",
+      "licence": "CC0"
+    },
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "object details from the museum record; historical note is model knowledge — needs verification"
+    }
+  },
+  {
+    "id": "mamluk_mosque_lamp",
+    "region": "islamic_east",
+    "title": "Light for a mosque",
+    "text": "An enamelled glass lamp made in Egypt around 1329–35 for the amir Qawsun, a leading figure at the Mamluk court. The Mamluk sultans, who halted the Mongols at 'Ayn Jalut in 1260, filled Cairo with mosques and schools lit by lamps like this one.",
+    "image": {
+      "file": "mamluk_mosque_lamp.jpg",
+      "object": "Mosque Lamp of Amir Qawsun",
+      "date": "ca. 1329–35",
+      "culture": "Egypt",
+      "institution": "The Metropolitan Museum of Art",
+      "url": "https://www.metmuseum.org/art/collection/search/447006",
+      "licence": "CC0"
+    },
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "object details from the museum record; historical note is model knowledge — needs verification"
+    }
+  },
+  {
+    "id": "ethiopian_gospel_leaf",
+    "region": "sub_saharan_africa",
+    "title": "Gospels of the highlands",
+    "text": "A double-sided leaf from an Ethiopian Gospel book, painted in tempera on parchment in Tigray in the first half of the 14th century. Ethiopia's Christian kingdom, one of the oldest in the world, was expanding under the Solomonic dynasty, and its monasteries produced manuscripts in the Ge'ez language.",
+    "image": {
+      "file": "ethiopian_gospel_leaf.jpg",
+      "object": "Double-Sided Gospel Leaf",
+      "date": "first half 14th century",
+      "culture": "Ethiopian",
+      "institution": "The Metropolitan Museum of Art",
+      "url": "https://www.metmuseum.org/art/collection/search/477148",
+      "licence": "CC0"
+    },
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "object details from the museum record; historical note is model knowledge — needs verification"
+    }
+  },
+  {
+    "id": "ethiopian_processional_cross",
+    "region": "sub_saharan_africa",
+    "title": "A cross of Lasta",
+    "text": "A copper-alloy processional cross made in the Lasta region of Ethiopia in the early 15th century. Lasta was the homeland of the Zagwe kings, remembered for the rock-cut churches of Lalibela, and crosses like this were carried on poles in church processions.",
+    "image": {
+      "file": "ethiopian_processional_cross.jpg",
+      "object": "Processional Cross",
+      "date": "early 15th century",
+      "culture": "Ethiopia, Lasta region",
+      "institution": "The Metropolitan Museum of Art",
+      "url": "https://www.metmuseum.org/art/collection/search/677838",
+      "licence": "CC0"
+    },
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "object details from the museum record; historical note is model knowledge — needs verification"
+    }
+  },
+  {
+    "id": "pala_prajnaparamita_leaves",
+    "region": "south_asia",
+    "title": "The Perfection of Wisdom",
+    "text": "Painted palm-leaf pages from a Buddhist sutra on the Perfection of Wisdom, made in Bengal in the early 12th century under the Pala kings. The great monastic universities of eastern India, such as Nalanda and Vikramashila, trained monks from Tibet, China and Southeast Asia.",
+    "image": {
+      "file": "pala_prajnaparamita_leaves.jpg",
+      "object": "Leaves from an Ashtasahasrika Prajnaparamita Sutra",
+      "date": "early 12th century",
+      "culture": "India, West Bengal or Bangladesh",
+      "institution": "The Metropolitan Museum of Art",
+      "url": "https://www.metmuseum.org/art/collection/search/74903",
+      "licence": "CC0"
+    },
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "object details from the museum record; historical note is model knowledge — needs verification"
+    }
+  },
+  {
+    "id": "jain_kalpasutra_folio",
+    "region": "south_asia",
+    "title": "The Twenty Tirthankaras",
+    "text": "A folio from a Kalpasutra manuscript painted in Gujarat in 1461, showing twenty of the Jain Tirthankaras. Gujarat's merchant communities, many of them Jain, financed temples and libraries and traded cotton and indigo across the Indian Ocean.",
+    "image": {
+      "file": "jain_kalpasutra_folio.jpg",
+      "object": "The Twenty Tirthankaras: Folio from a Kalpasutra Manuscript",
+      "date": "1461 (Samvat 1519)",
+      "culture": "India (Gujarat)",
+      "institution": "The Metropolitan Museum of Art",
+      "url": "https://www.metmuseum.org/art/collection/search/37841",
+      "licence": "CC0"
+    },
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "object details from the museum record; historical note is model knowledge — needs verification"
+    }
+  },
+  {
+    "id": "chola_hanuman",
+    "region": "south_asia",
+    "title": "Bronze of the Cholas",
+    "text": "A copper-alloy figure of Hanuman made in Tamil Nadu in the 11th century, during the Chola period. Around 1000 the Chola kings Rajaraja I and his son Rajendra I built the great temple at Thanjavur and sent fleets across the Bay of Bengal to Sri Lanka and Srivijaya.",
+    "image": {
+      "file": "chola_hanuman.jpg",
+      "object": "Hanuman Conversing",
+      "date": "11th century",
+      "culture": "India (Tamil Nadu)",
+      "institution": "The Metropolitan Museum of Art",
+      "url": "https://www.metmuseum.org/art/collection/search/38945",
+      "licence": "CC0"
+    },
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "object details from the museum record; historical note is model knowledge — needs verification"
+    }
+  },
+  {
+    "id": "mission_to_the_jin",
+    "region": "east_asia",
+    "title": "An embassy north",
+    "text": "A handscroll in ink and colour on silk, attributed to Yang Bangji and dated to the late 1150s, showing a diplomatic mission to the Jin court. After the Jurchen Jin took northern China in 1127, the Southern Song kept the peace by treaty, tribute and a steady exchange of envoys.",
+    "image": {
+      "file": "mission_to_the_jin.jpg",
+      "object": "A Diplomatic Mission to the Jin",
+      "date": "ca. late 1150s",
+      "culture": "China",
+      "institution": "The Metropolitan Museum of Art",
+      "url": "https://www.metmuseum.org/art/collection/search/39959",
+      "licence": "CC0"
+    },
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "object details from the museum record; historical note is model knowledge — needs verification"
+    }
+  },
+  {
+    "id": "goryeo_maebyeong",
+    "region": "east_asia",
+    "title": "Celadon of Goryeo",
+    "text": "A stoneware plum bottle with inlaid cranes and clouds under celadon glaze, made in Korea in the second half of the 12th century. Goryeo potters perfected this inlay technique, and Chinese visitors praised the green of Korean celadon as among the finest in the world.",
+    "image": {
+      "file": "goryeo_maebyeong.jpg",
+      "object": "Maebyeong (plum bottle) decorated with cranes and clouds",
+      "date": "second half 12th century",
+      "culture": "Korea",
+      "institution": "The Metropolitan Museum of Art",
+      "url": "https://www.metmuseum.org/art/collection/search/42301",
+      "licence": "CC0"
+    },
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "object details from the museum record; historical note is model knowledge — needs verification"
+    }
+  },
+  {
+    "id": "kamakura_lotus_sutra",
+    "region": "east_asia",
+    "title": "A sutra scroll",
+    "text": "A handscroll illustrating the 'Universal Gateway' chapter of the Lotus Sutra, painted in ink, colour and gold and dated 1257, in Japan's Kamakura period. While warrior government ruled from Kamakura, new Buddhist movements spread devotion to the Lotus Sutra among ordinary people.",
+    "image": {
+      "file": "kamakura_lotus_sutra.jpg",
+      "object": "“Universal Gateway,” Chapter 25 of the Lotus Sutra",
+      "date": "dated 1257",
+      "culture": "Japan",
+      "institution": "The Metropolitan Museum of Art",
+      "url": "https://www.metmuseum.org/art/collection/search/44849",
+      "licence": "CC0"
+    },
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "object details from the museum record; historical note is model knowledge — needs verification"
+    }
+  },
+  {
+    "id": "angkor_naga_buddha",
+    "region": "southeast_asia",
+    "title": "The Buddha and the Naga",
+    "text": "A bronze figure of the Buddha sheltered by a naga, the many-headed serpent, made in Cambodia in the 12th century, in the Angkor period. This was the century of Angkor Wat, built under Suryavarman II, and of Jayavarman VII, the Buddhist king who rebuilt Angkor Thom after a Cham attack in 1177.",
+    "image": {
+      "file": "angkor_naga_buddha.jpg",
+      "object": "Buddha Sheltered by a Naga",
+      "date": "12th century",
+      "culture": "Cambodia",
+      "institution": "The Metropolitan Museum of Art",
+      "url": "https://www.metmuseum.org/art/collection/search/39100",
+      "licence": "CC0"
+    },
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "object details from the museum record; historical note is model knowledge — needs verification"
+    }
+  },
+  {
+    "id": "vietnamese_elephant_dish",
+    "region": "southeast_asia",
+    "title": "Blue and white of Đại Việt",
+    "text": "A stoneware dish with a recumbent elephant among clouds in underglaze cobalt blue, made in Vietnam in the 15th–16th century. Kilns in the Red River delta sold such wares across Southeast Asia, and a large Vietnamese ceramic cargo has been found in a shipwreck off Hội An.",
+    "image": {
+      "file": "vietnamese_elephant_dish.jpg",
+      "object": "Dish with Recumbent Elephant Surrounded by Clouds",
+      "date": "15th–16th century",
+      "culture": "Vietnam",
+      "institution": "The Metropolitan Museum of Art",
+      "url": "https://www.metmuseum.org/art/collection/search/40001",
+      "licence": "CC0"
+    },
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "object details from the museum record; historical note is model knowledge — needs verification"
+    }
+  },
+  {
+    "id": "horde_helmet",
+    "region": "steppe",
+    "title": "A helmet of the Horde",
+    "text": "A steel helmet decorated with silver, probably made around 1342–57 and catalogued as Central Asian or Russian, from the Blue Horde. The Horde, a successor state of Chinggis Khan's empire, ruled the western steppe from Saray on the Volga and collected tribute from the Rus' principalities.",
+    "image": {
+      "file": "horde_helmet.jpg",
+      "object": "Helmet",
+      "date": "probably ca. 1342–57",
+      "culture": "Central Asian or Russian, Blue Horde",
+      "institution": "The Metropolitan Museum of Art",
+      "url": "https://www.metmuseum.org/art/collection/search/32641",
+      "licence": "CC0"
+    },
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "object details from the museum record; historical note is model knowledge — needs verification"
+    }
+  },
+  {
+    "id": "central_asian_silk",
+    "region": "steppe",
+    "title": "Silk of the Mongol age",
+    "text": "A silk and metal-thread lampas with a phoenix, a winged animal and flowers, woven in Central Asia in the 13th–early 14th century. The Mongol khans prized cloth of gold above almost any other gift and moved whole communities of weavers across Asia to work for their courts.",
+    "image": {
+      "file": "central_asian_silk.jpg",
+      "object": "Textile with Phoenix, Winged Animal and Flowers",
+      "date": "13th–early 14th century",
+      "culture": "Central Asia",
+      "institution": "The Metropolitan Museum of Art",
+      "url": "https://www.metmuseum.org/art/collection/search/39729",
+      "licence": "CC0"
+    },
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "object details from the museum record; historical note is model knowledge — needs verification"
+    }
+  },
+  {
+    "id": "inca_tunic",
+    "region": "americas",
+    "title": "Cloth of the Andes",
+    "text": "A tunic of camelid hair and cotton made in Peru in 1460–1540, in the Inca period. In the Andes, fine cloth was a form of wealth and state gift; the Inca rulers, who built an empire of roads and storehouses in less than a century, kept specialist weavers to make it.",
+    "image": {
+      "file": "inca_tunic.jpg",
+      "object": "Tunic",
+      "date": "1460–1540",
+      "culture": "Inca",
+      "institution": "The Metropolitan Museum of Art",
+      "url": "https://www.metmuseum.org/art/collection/search/308120",
+      "licence": "CC0"
+    },
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "object details from the museum record; historical note is model knowledge — needs verification"
+    }
+  },
+  {
+    "id": "chimu_tapestry_cat",
+    "region": "americas",
+    "title": "Chimor's weavers",
+    "text": "A tapestry panel with a spotted cat, woven by a Chimú artist in Peru between the 12th and 15th centuries. The kingdom of Chimor ruled the north coast from its adobe capital Chan Chan until the Inca conquered it around 1470 and took many of its craftspeople to Cusco.",
+    "image": {
+      "file": "chimu_tapestry_cat.jpg",
+      "object": "Tapestry Panel with Spotted Cat",
+      "date": "12th–15th century",
+      "culture": "Chimú",
+      "institution": "The Metropolitan Museum of Art",
+      "url": "https://www.metmuseum.org/art/collection/search/307909",
+      "licence": "CC0"
+    },
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "object details from the museum record; historical note is model knowledge — needs verification"
+    }
+  },
+  {
+    "id": "mexica_temple_model",
+    "region": "americas",
+    "title": "A temple in clay",
+    "text": "A small ceramic model of a temple made by the Mexica in Mexico between 1400 and 1521. The Mexica founded their island city of Tenochtitlan around 1325 and, through the Triple Alliance, came to collect tribute from much of central Mexico.",
+    "image": {
+      "file": "mexica_temple_model.jpg",
+      "object": "Temple Model",
+      "date": "1400–1521",
+      "culture": "Mexica (Aztec)",
+      "institution": "The Metropolitan Museum of Art",
+      "url": "https://www.metmuseum.org/art/collection/search/316871",
+      "licence": "CC0"
+    },
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "object details from the museum record; historical note is model knowledge — needs verification"
+    }
+  }
+]

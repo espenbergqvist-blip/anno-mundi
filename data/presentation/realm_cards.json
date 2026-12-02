@@ -1,0 +1,1408 @@
+[
+  {
+    "factionId": "bulgaria",
+    "region": "byzantine",
+    "history": [
+      "Tsar Samuel rules the Bulgarian Tsardom from Ohrid, in the mountains of the western Balkans.",
+      "The old eastern heartland around Preslav was lost to Byzantium in 971, and Samuel has rebuilt the realm from the west.",
+      "Emperor Basil II has begun a long, patient war to finish Bulgaria, and every pass and fortress now matters."
+    ],
+    "strengths": [
+      "Mountain fortresses that are hard to take",
+      "A seasoned war leader on the throne",
+      "Its own patriarchate at Ohrid gives the realm a spiritual centre"
+    ],
+    "dangers": [
+      "Byzantium, the strongest power in the region, is bent on conquest",
+      "Few settlements and a thin treasury",
+      "Lowland towns such as Sredets and Vidin lie open to attack"
+    ],
+    "difficulty": 5,
+    "difficultyNote": "A small realm facing a determined empire; every loss is hard to replace",
+    "playStyle": "survival",
+    "ambition": "Hold the Balkan passes, win back the Danube lands and make Ohrid a lasting rival to Constantinople.",
+    "tour": [
+      {
+        "settlement": "ohrid",
+        "caption": "Ohrid sits on its lake below the mountains, with churches and a fortress on the hill. It is the seat of both tsar and patriarch."
+      },
+      {
+        "settlement": "sredets",
+        "caption": "Sredets guards the road between Constantinople and the Danube. Its walls have already turned back one Byzantine army."
+      },
+      {
+        "settlement": "dyrrachium",
+        "caption": "Dyrrachium is a busy Adriatic port at the head of the old Roman road to the east. Its loyalty is never certain."
+      }
+    ],
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "model knowledge — needs verification; [U] Samuel's formal title of tsar is usually dated from 997, after the death of Roman; [U] Dyrrachium's control around 1000 is debated (surrendered to Byzantium c. 1005)"
+    }
+  },
+  {
+    "factionId": "buyids",
+    "region": "islamic_east",
+    "history": [
+      "The Buyid family rules western Iran and Iraq, and protects the Abbasid caliph in Baghdad.",
+      "Power is split between cousins: Bahāʾ al-Dawla holds Iraq and Fars, while a separate branch rules from Rayy under the regency of Sayyida Shirin.",
+      "The family is rich but divided, and strong neighbours wait on every side."
+    ],
+    "strengths": [
+      "Rich cities and farmland in Iraq and Iran",
+      "Gulf ports such as Basra and Sīrāf",
+      "Guardian of the caliph in Baghdad, with the prestige that brings"
+    ],
+    "dangers": [
+      "Rival branches of the family compete for power",
+      "The Ghaznavids rise in the east and the Fatimids in the west",
+      "Unpaid soldiers riot in the capital"
+    ],
+    "difficulty": 4,
+    "difficultyNote": "Large and wealthy, but split from within and pressed from both sides",
+    "playStyle": "diplomacy",
+    "ambition": "Reunite the family's lands under one ruler and restore Baghdad as the shining heart of the Islamic world.",
+    "tour": [
+      {
+        "settlement": "baghdad",
+        "caption": "Baghdad on the Tigris is still one of the largest cities in the world. The caliph lives here, under Buyid protection."
+      },
+      {
+        "settlement": "shiraz",
+        "caption": "Shiraz is the heart of Fars, the family's home province. Its gardens and libraries draw scholars from far away."
+      },
+      {
+        "settlement": "siraf",
+        "caption": "Sīrāf is a Gulf port where ships load for India and China. Its merchants build houses of stone and teak."
+      },
+      {
+        "settlement": "rayy",
+        "caption": "Rayy, near the Elburz mountains, is the seat of the northern branch. A young amir rules here with his mother as regent."
+      }
+    ],
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "model knowledge — needs verification; [U] Bahāʾ al-Dawla's main residence c. 1000 (Baghdad, Shiraz or Arrajān); Sayyida Shirin's regency follows the faction data"
+    }
+  },
+  {
+    "factionId": "byzantium",
+    "region": "byzantine",
+    "history": [
+      "Emperor Basil II rules the Byzantine Empire, the Roman Empire of the east, from Constantinople.",
+      "After decades of victories, the empire holds Anatolia, the southern Balkans, southern Italy and Antioch.",
+      "Basil now turns his full strength on Bulgaria, while watching the Fatimids in Syria."
+    ],
+    "strengths": [
+      "Constantinople, the best-defended city in the world",
+      "A full treasury and a trained professional army",
+      "Skilled diplomats with marriages, gold and titles to offer"
+    ],
+    "dangers": [
+      "A long war with Bulgaria on its doorstep",
+      "Frontiers in Italy, Syria and the Caucasus to guard at once",
+      "Great landowning families who have rebelled before"
+    ],
+    "difficulty": 2,
+    "difficultyNote": "Rich and strong, but with long borders to defend",
+    "playStyle": "conquest",
+    "ambition": "Restore the old Roman frontier on the Danube, secure Syria and make Constantinople the undisputed centre of the Christian world.",
+    "tour": [
+      {
+        "settlement": "constantinople",
+        "caption": "Constantinople sits behind its land walls on the Bosporus. The dome of Hagia Sophia rises over palaces, harbours and markets."
+      },
+      {
+        "settlement": "thessaloniki",
+        "caption": "Thessaloniki is the empire's second city and its base for the Bulgarian war. Its autumn fair draws traders from across the Balkans."
+      },
+      {
+        "settlement": "antioch",
+        "caption": "Antioch was retaken in 969 and is now the empire's watchpost against the Fatimids. Its great walls climb the mountain behind the town."
+      },
+      {
+        "settlement": "bari",
+        "caption": "Bari is the seat of the governor of Byzantine Italy. Lombard lords and Muslim fleets from Sicily test its defences."
+      }
+    ],
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "model knowledge — needs verification"
+    }
+  },
+  {
+    "factionId": "chalukyas",
+    "region": "south_asia",
+    "history": [
+      "King Satyāśraya of the Western Chalukyas rules the Deccan plateau from Manyakheta.",
+      "His father Tailapa II overthrew the Rashtrakutas in 973 and rebuilt an old royal line in their place.",
+      "The Cholas are pushing north across the Tungabhadra, and the struggle for the southern Deccan is about to begin."
+    ],
+    "strengths": [
+      "A wide realm across the Deccan with ports on the Arabian Sea",
+      "Rich temple towns and Jain patronage",
+      "Room to grow north and west"
+    ],
+    "dangers": [
+      "The Chola Empire attacks across the southern border",
+      "The Paramaras of Malwa threaten from the north",
+      "Long borders on open plateau"
+    ],
+    "difficulty": 2,
+    "difficultyNote": "Large and well placed, but at war on two fronts",
+    "playStyle": "conquest",
+    "ambition": "Hold the Tungabhadra frontier against the Cholas and make the Chalukya court the leading power of the Deccan.",
+    "tour": [
+      {
+        "settlement": "manyakheta",
+        "caption": "Manyakheta was the Rashtrakuta capital and is now the Chalukya seat. Its palaces still show the wealth of the old dynasty."
+      },
+      {
+        "settlement": "badami",
+        "caption": "Vatapi, the old Chalukya capital, sits between red sandstone cliffs. Its cave temples recall the family's first golden age."
+      },
+      {
+        "settlement": "bharuch",
+        "caption": "Bharuch is a busy port on the Narmada, where ships leave for Arabia and the Gulf."
+      }
+    ],
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "model knowledge — needs verification; [U] Satyāśraya's reign is usually dated 997–1008; [U] Bharuch under Chalukya control in 1000 (Chaulukyas of Gujarat and Lata feudatories also claimed it)"
+    }
+  },
+  {
+    "factionId": "chichen",
+    "region": "americas",
+    "history": [
+      "Chichen Itza is the leading city of the northern Yucatán, at the height of its power.",
+      "It is governed by a council of noble families rather than a single famous king, and its names are not well recorded.",
+      "Its wealth rests on a trade network along the coast, and other Maya cities and the Toltecs are both rivals and partners."
+    ],
+    "strengths": [
+      "Control of coastal trade in salt, cotton and obsidian",
+      "A great ceremonial centre with wide prestige",
+      "A sea port at Isla Cerritos"
+    ],
+    "dangers": [
+      "Only three settlements",
+      "Toltec Tollan competes for influence and trade",
+      "Dry country that depends on wells and rain"
+    ],
+    "difficulty": 4,
+    "difficultyNote": "Small and exposed, but rich in trade and prestige",
+    "playStyle": "trade",
+    "ambition": "Become the hub of every trade route around the Yucatán and make Chichen Itza the greatest city of the Maya world.",
+    "tour": [
+      {
+        "settlement": "chichenitza",
+        "caption": "Pyramids, ball courts and colonnades fill the great plaza of Chichen Itza. Pilgrims come to the sacred well to make offerings."
+      },
+      {
+        "settlement": "isla_cerritos",
+        "caption": "Isla Cerritos is a small island port on the north coast. Canoes from all around the Gulf land their cargoes here."
+      },
+      {
+        "settlement": "champoton",
+        "caption": "Champotón stands where a river meets the western sea. It links Chichen Itza to the trade of the Gulf coast."
+      }
+    ],
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "model knowledge — needs verification; [U] rulership at Chichen Itza is debated (shared council rule vs. kings); [U] dating of the city's peak"
+    }
+  },
+  {
+    "factionId": "chola",
+    "region": "south_asia",
+    "history": [
+      "Rājarāja I rules the Chola Empire from Thanjavur, in the fertile Kaveri delta.",
+      "He has conquered the Pandya and Chera lands and the north of Sri Lanka, and is building a vast temple to Shiva in his capital.",
+      "Chola fleets and armies are ready to reach further, north into the Deccan and across the sea."
+    ],
+    "strengths": [
+      "A rich rice-growing heartland",
+      "A strong navy and busy ports such as Nagapattinam",
+      "A capable king with a designated heir"
+    ],
+    "dangers": [
+      "Ongoing war with the Western Chalukyas in the north",
+      "Conquered lands in Sri Lanka and the south may rebel",
+      "Rivals for control of sea trade"
+    ],
+    "difficulty": 2,
+    "difficultyNote": "A strong, rich empire on the rise",
+    "playStyle": "conquest",
+    "ambition": "Master the Bay of Bengal, from Sri Lanka to the straits of Southeast Asia, and crown it with the greatest temples in India.",
+    "tour": [
+      {
+        "settlement": "thanjavur",
+        "caption": "In Thanjavur, workers raise the great Rajarajeshvara temple, a stone tower taller than any before it in South India."
+      },
+      {
+        "settlement": "nagapattinam",
+        "caption": "Nagapattinam is the main Chola port. Ships leave here for Sri Lanka, Southeast Asia and China."
+      },
+      {
+        "settlement": "anuradhapura",
+        "caption": "Anuradhapura, the ancient capital of Sri Lanka, was taken by Chola armies about seven years ago. Its great stupas still stand."
+      }
+    ],
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "model knowledge — needs verification; [U] the Chola capture of Anuradhapura is usually dated c. 993; [U] the Thanjavur temple was completed c. 1010, so building is shown in progress"
+    }
+  },
+  {
+    "factionId": "cordoba",
+    "region": "islamic_west",
+    "history": [
+      "The Umayyad Caliphate of Córdoba rules most of the Iberian peninsula and the straits to Morocco.",
+      "The caliph Hishām II is a figurehead, and real power lies with his chamberlain al-Mansur, who leads raids deep into the Christian north.",
+      "Al-Mansur is ageing, and when he dies the question of who truly rules al-Andalus will return."
+    ],
+    "strengths": [
+      "Córdoba, one of the largest and richest cities in Europe",
+      "A strong army and a full treasury",
+      "Busy trade across the Mediterranean and to North Africa"
+    ],
+    "dangers": [
+      "A powerless caliph and a chamberlain's family that holds power",
+      "Christian kingdoms in the north and the Fatimids across the sea",
+      "Rival factions of Arab, Amazigh and Slavic soldiers"
+    ],
+    "difficulty": 2,
+    "difficultyNote": "Rich and powerful now, but its unity depends on one man",
+    "playStyle": "conquest",
+    "ambition": "Keep al-Andalus united after al-Mansur and make Córdoba the lasting capital of a western caliphate.",
+    "tour": [
+      {
+        "settlement": "cordoba",
+        "caption": "Córdoba on the Guadalquivir has paved streets, public baths and a great mosque that al-Mansur has just enlarged."
+      },
+      {
+        "settlement": "toledo",
+        "caption": "Toledo sits high on a rock above the Tagus. It guards the frontier towards Castile and León."
+      },
+      {
+        "settlement": "seville",
+        "caption": "Seville is a river port with olive groves all around. Ships sail from here to the Atlantic and the Mediterranean."
+      },
+      {
+        "settlement": "ceuta",
+        "caption": "Sabta holds the African shore of the straits. Through it the caliphate watches Morocco and its Fatimid rivals."
+      }
+    ],
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "model knowledge — needs verification"
+    }
+  },
+  {
+    "factionId": "daicoviet",
+    "region": "east_asia",
+    "history": [
+      "Lê Hoàn rules Đại Cồ Việt from the fortified valley of Hoa Lư.",
+      "He took the throne in 980 and defeated a Song invasion the next year, keeping the country independent.",
+      "Now he must keep peace with the Song, hold off Champa in the south and leave a secure throne to his sons."
+    ],
+    "strengths": [
+      "Hoa Lư is surrounded by limestone hills that are easy to defend",
+      "Rice lands of the Red River delta",
+      "A proud record of beating back invasion"
+    ],
+    "dangers": [
+      "The huge Song dynasty lies directly to the north",
+      "Champa is a rival to the south",
+      "Many sons with claims to the throne"
+    ],
+    "difficulty": 3,
+    "difficultyNote": "Small but well defended, beside a giant neighbour",
+    "playStyle": "survival",
+    "ambition": "Keep Đại Cồ Việt independent, move the capital to the delta and grow south along the coast.",
+    "tour": [
+      {
+        "settlement": "hoalu",
+        "caption": "Hoa Lư lies among steep limestone peaks and rice fields. Its walls link the hills into one fortress."
+      },
+      {
+        "settlement": "daila",
+        "caption": "Đại La, on the Red River, was the old seat of Chinese governors. Its central position makes it a natural capital."
+      },
+      {
+        "settlement": "hoanchau",
+        "caption": "Hoan Châu is the southern frontier, where the road runs on towards Champa."
+      }
+    ],
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "model knowledge — needs verification; [U] region: East Asia chosen to match the faction's culture group; alternative Southeast Asia"
+    }
+  },
+  {
+    "factionId": "denmark",
+    "region": "latin_europe",
+    "history": [
+      "King Sweyn Forkbeard rules Denmark, a sea-kingdom of islands, peninsulas and coastal towns.",
+      "His victory at the sea battle of Svolder has given him a share of Norway and new prestige across the north.",
+      "England lies across the North Sea, rich and poorly defended, and Danish fleets already raid its coasts."
+    ],
+    "strengths": [
+      "Strong fleets and sea-going warriors",
+      "Trade towns such as Hedeby and Ribe",
+      "A king fresh from victory"
+    ],
+    "dangers": [
+      "Sweden and Norway are rivals for power in the north",
+      "England may unite against Danish raids",
+      "The German emperors watch the southern border"
+    ],
+    "difficulty": 3,
+    "difficultyNote": "A mid-sized sea power with chances and rivals in every direction",
+    "playStyle": "conquest",
+    "ambition": "Build a North Sea empire that joins Denmark, Norway and England under one crown.",
+    "tour": [
+      {
+        "settlement": "hedeby",
+        "caption": "Hedeby is a trading town behind a great earthen wall. Merchants from the Baltic and the North Sea meet here."
+      },
+      {
+        "settlement": "jelling",
+        "caption": "At Jelling, great burial mounds and a carved rune stone honour the kings who made Denmark Christian."
+      },
+      {
+        "settlement": "roskilde",
+        "caption": "Roskilde lies at the end of a long fjord on Zealand, a royal centre with its own church."
+      }
+    ],
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "model knowledge — needs verification; [U] the battle of Svolder is dated 999 or 1000"
+    }
+  },
+  {
+    "factionId": "england",
+    "region": "latin_europe",
+    "history": [
+      "King Æthelred II rules the Kingdom of England from Winchester.",
+      "England is wealthy and well governed, with shires, a strong coinage and royal mints in many towns.",
+      "Danish fleets return almost every year, and the king's councillors argue over whether to fight or to pay."
+    ],
+    "strengths": [
+      "A rich land with good farming and silver coin",
+      "Organised shires and royal mints",
+      "Many walled towns (burhs)"
+    ],
+    "dangers": [
+      "Danish raids on every coast",
+      "Nobles who may change sides",
+      "The cost of paying raiders to leave"
+    ],
+    "difficulty": 3,
+    "difficultyNote": "Rich and well organised, but open to attack from the sea",
+    "playStyle": "survival",
+    "ambition": "Defend the coasts, keep the kingdom united and turn England's wealth into lasting strength.",
+    "tour": [
+      {
+        "settlement": "winchester",
+        "caption": "Winchester is the royal city, with its old and new minsters side by side and the king's treasury close by."
+      },
+      {
+        "settlement": "london",
+        "caption": "London is the largest town in England. Ships from Flanders, Normandy and the Rhine crowd its wharves on the Thames."
+      },
+      {
+        "settlement": "york",
+        "caption": "York is the capital of the north, where English and Danish families live side by side."
+      }
+    ],
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "model knowledge — needs verification"
+    }
+  },
+  {
+    "factionId": "fatimids",
+    "region": "islamic_east",
+    "history": [
+      "The young caliph al-Ḥākim rules the Fatimid Caliphate from Cairo, the city his dynasty founded.",
+      "The Fatimids are Ismaili Shiʿi caliphs who rule Egypt, Palestine and southern Syria, and claim leadership of the whole Muslim world.",
+      "Byzantium presses in northern Syria, and the Abbasid caliph in Baghdad, protected by the Buyids, rejects their claim."
+    ],
+    "strengths": [
+      "The wealth of the Nile valley",
+      "Control of Red Sea and Mediterranean trade",
+      "A network of missionaries spreading the Ismaili message"
+    ],
+    "dangers": [
+      "Byzantium on the Syrian frontier",
+      "Rival army factions in Cairo",
+      "A ruler who is still finding his feet"
+    ],
+    "difficulty": 2,
+    "difficultyNote": "Rich and central, but pulled into Syria's conflicts",
+    "playStyle": "faith",
+    "ambition": "Win recognition as the rightful caliphate from Morocco to Iraq, with Cairo as the centre of learning and trade.",
+    "tour": [
+      {
+        "settlement": "cairo",
+        "caption": "Cairo is a new palace city beside old Fustat. Scholars gather at the mosque of al-Azhar."
+      },
+      {
+        "settlement": "alexandria",
+        "caption": "Alexandria is the Mediterranean port of Egypt, with its ancient lighthouse still standing over the harbour."
+      },
+      {
+        "settlement": "jerusalem",
+        "caption": "Jerusalem is holy to Muslims, Christians and Jews, and pilgrims of all three faiths walk its streets."
+      },
+      {
+        "settlement": "damascus",
+        "caption": "Damascus, with its great Umayyad mosque, is the Fatimid seat in Syria. Its loyalty has to be won again and again."
+      }
+    ],
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "model knowledge — needs verification; [U] region: Islamic East chosen because Egypt and Syria are the realm's core; alternative Islamic West, for the dynasty's North African origins"
+    }
+  },
+  {
+    "factionId": "france",
+    "region": "latin_europe",
+    "history": [
+      "King Robert II rules the Kingdom of France, the second king of the Capetian family.",
+      "His title is old and honoured, but great dukes and counts rule most of the land, and the king's own lands lie around Paris and Orléans.",
+      "To be king in more than name, Robert must win over or outlast the princes around him."
+    ],
+    "strengths": [
+      "A crowned king, anointed at Reims",
+      "Fertile lands in the heart of France",
+      "Support from great monasteries and bishops"
+    ],
+    "dangers": [
+      "Powerful vassals such as Normandy act on their own",
+      "The German emperors are rivals in the east",
+      "The church disapproves of the king's marriage"
+    ],
+    "difficulty": 3,
+    "difficultyNote": "Central and fertile, but surrounded by powerful vassals",
+    "playStyle": "builder",
+    "ambition": "Turn a famous title into real power and bring the great duchies under the crown.",
+    "tour": [
+      {
+        "settlement": "paris",
+        "caption": "Paris sits on its island in the Seine, with the royal palace at one end and the cathedral at the other."
+      },
+      {
+        "settlement": "orleans",
+        "caption": "Orléans on the Loire is a favourite royal city. The king often holds court here."
+      },
+      {
+        "settlement": "cluny",
+        "caption": "The abbey of Cluny, in Burgundy, leads a movement to reform the church. Its abbot advises kings and popes."
+      }
+    ],
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "model knowledge — needs verification; [U] the game gives France 14 settlements, but the true royal domain was small, so several are vassal lands"
+    }
+  },
+  {
+    "factionId": "georgia",
+    "region": "byzantine",
+    "history": [
+      "King Bagrat III rules the Kingdom of Abkhazia and Kartli from Kutaisi, in western Georgia.",
+      "He is heir to several Georgian thrones and is close to joining them into one kingdom.",
+      "In 1000 his guardian Davit of Tao has died, and Emperor Basil II has marched in to take Tao for Byzantium."
+    ],
+    "strengths": [
+      "A king with claims to all the Georgian lands",
+      "Mountains that shelter the kingdom",
+      "A Black Sea coast with old ports"
+    ],
+    "dangers": [
+      "Only three settlements at the start",
+      "Byzantium has just moved in on the southern border",
+      "Rival Georgian and Armenian princes"
+    ],
+    "difficulty": 5,
+    "difficultyNote": "Tiny and squeezed, but with a strong claim to grow",
+    "playStyle": "diplomacy",
+    "ambition": "Unite all the Georgian lands under one crown and make the kingdom a power of the Caucasus.",
+    "tour": [
+      {
+        "settlement": "kutaisi",
+        "caption": "Kutaisi stands on the Rioni river in western Georgia. It is the royal seat while the kingdom is still being joined together."
+      },
+      {
+        "settlement": "poti",
+        "caption": "Phasis lies where the Rioni meets the Black Sea, a port known since ancient Greek times."
+      },
+      {
+        "settlement": "tskhumi",
+        "caption": "Tskhumi is a coastal town on the Abkhazian shore, among orchards between the mountains and the sea."
+      }
+    ],
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "model knowledge — needs verification; [U] Davit III of Tao's death is dated 1000 or 1001; unification of Georgia usually dated 1008"
+    }
+  },
+  {
+    "factionId": "ghana",
+    "region": "sub_saharan_africa",
+    "history": [
+      "The king of the Ghana Empire rules from Koumbi Saleh, on the edge of the Sahara.",
+      "Ghana controls the gold that comes north from the forest lands, and taxes the salt and goods that come south by caravan.",
+      "Rival towns and Amazigh groups of the desert compete for the trade routes."
+    ],
+    "strengths": [
+      "Control of the gold trade",
+      "Caravan towns such as Awdaghust",
+      "A kingdom known across the Islamic world for its wealth"
+    ],
+    "dangers": [
+      "Desert groups contest the caravan routes",
+      "Gao competes for trade on the Niger",
+      "Dry years can ruin harvests"
+    ],
+    "difficulty": 3,
+    "difficultyNote": "Rich in trade, but its routes are hard to protect",
+    "playStyle": "trade",
+    "ambition": "Hold both ends of the gold road and make Ghana the meeting point of the Sahara and the Sahel.",
+    "tour": [
+      {
+        "settlement": "koumbisaleh",
+        "caption": "Koumbi Saleh is a twin city: a royal town with the king's court and a merchants' town of stone houses and mosques."
+      },
+      {
+        "settlement": "awdaghust",
+        "caption": "Awdaghust is a caravan town at the southern edge of the desert. Salt, cloth and gold change hands here."
+      },
+      {
+        "settlement": "walata",
+        "caption": "Biru, at the edge of the Sahara, is a stopping place for caravans on the way north."
+      }
+    ],
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "model knowledge — needs verification; [U] the king's name in 1000 is not known, so none is given; [U] Awdaghust's overlord in 1000 (Ghana or Sanhaja) is debated"
+    }
+  },
+  {
+    "factionId": "ghaznavids",
+    "region": "islamic_east",
+    "history": [
+      "Sultan Maḥmūd rules the Ghaznavid Empire from Ghazni, in the mountains of Afghanistan.",
+      "In just a few years he has taken Khurasan from the Samanids and made his family a great power.",
+      "Now he looks east to the riches of northern India, while the Karakhanids watch his northern border."
+    ],
+    "strengths": [
+      "A strong army with fast cavalry",
+      "Rich Khurasan cities such as Nishapur and Merv",
+      "A famous and capable ruler"
+    ],
+    "dangers": [
+      "The Karakhanids across the Oxus",
+      "The Buyids in the west",
+      "A wide realm that is hard to hold together"
+    ],
+    "difficulty": 2,
+    "difficultyNote": "A strong and growing power with many fronts",
+    "playStyle": "conquest",
+    "ambition": "Make Ghazni a capital of poets and scholars, and build an empire from Khurasan to the Ganges.",
+    "tour": [
+      {
+        "settlement": "ghazni",
+        "caption": "Ghazni is a fortress city high in the mountains. It is growing fast with palaces and gardens."
+      },
+      {
+        "settlement": "nishapur",
+        "caption": "Nishapur is the great city of Khurasan, famous for its pottery, its scholars and its markets."
+      },
+      {
+        "settlement": "balkh",
+        "caption": "Balkh, called the mother of cities, guards the crossings of the Oxus towards the Karakhanids."
+      }
+    ],
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "model knowledge — needs verification"
+    }
+  },
+  {
+    "factionId": "goryeo",
+    "region": "east_asia",
+    "history": [
+      "King Mokjong rules Goryeo, which has united the Korean peninsula, from Kaegyŏng.",
+      "In 993 a Liao army invaded, and Goryeo's envoy Seo Hui made peace and gained land along the Yalu river.",
+      "The peace is fragile: the Liao want Goryeo to cut its ties with the Song, and the young king's court is divided."
+    ],
+    "strengths": [
+      "A unified kingdom with an organised government",
+      "Strong forts on the northern border",
+      "Rich Buddhist temples and skilled crafts"
+    ],
+    "dangers": [
+      "The Liao, a powerful neighbour to the north",
+      "Power struggles at court",
+      "A long coast to guard"
+    ],
+    "difficulty": 3,
+    "difficultyNote": "Well organised, but a powerful empire sits on its border",
+    "playStyle": "diplomacy",
+    "ambition": "Keep Goryeo free between the Liao and the Song and make it a centre of Buddhist learning and fine crafts.",
+    "tour": [
+      {
+        "settlement": "kaegyong",
+        "caption": "Kaegyŏng lies in a valley ringed by hills. Royal palaces and Buddhist temples fill the city."
+      },
+      {
+        "settlement": "seogyeong",
+        "caption": "Seogyeong, the western capital, is the base for the northern frontier."
+      },
+      {
+        "settlement": "gyeongju",
+        "caption": "Gyeongju was the capital of Silla for centuries. Its royal tombs and temples remind visitors of the old kingdom."
+      }
+    ],
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "model knowledge — needs verification"
+    }
+  },
+  {
+    "factionId": "hre",
+    "region": "latin_europe",
+    "history": [
+      "Emperor Otto III rules the Holy Roman Empire, which joins Germany and northern Italy.",
+      "Still young, he dreams of renewing the Roman Empire, with Rome as his capital and the pope as his partner.",
+      "In 1000 he travels to Gniezno and Aachen, but the German princes and the Romans are both growing tired of his plans."
+    ],
+    "strengths": [
+      "The largest realm in Latin Europe",
+      "Rich Italian cities and German silver mines",
+      "Close ties with the papacy"
+    ],
+    "dangers": [
+      "An elected crown and princes who expect a say",
+      "Revolts in Rome and Italy",
+      "Long borders with France, Poland and others"
+    ],
+    "difficulty": 2,
+    "difficultyNote": "Large and rich, but hard to rule from one place",
+    "playStyle": "diplomacy",
+    "ambition": "Hold Germany and Italy together and make the empire the true heir of Rome.",
+    "tour": [
+      {
+        "settlement": "aachen",
+        "caption": "Aachen was Charlemagne's favourite residence. In 1000 Otto III opens the great emperor's tomb in the palace chapel."
+      },
+      {
+        "settlement": "magdeburg",
+        "caption": "Magdeburg on the Elbe is the base for the eastern frontier and the seat of an archbishop."
+      },
+      {
+        "settlement": "pavia",
+        "caption": "Pavia is the old capital of the Kingdom of Italy, where emperors are crowned with the iron crown."
+      }
+    ],
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "model knowledge — needs verification; [U] the faction name follows the faction data (\"Holy\" added only in the 12th century); [U] Otto III opening Charlemagne's tomb rests on later chronicle accounts"
+    }
+  },
+  {
+    "factionId": "hungary",
+    "region": "eastern_europe",
+    "history": [
+      "Stephen, of the Árpád family, is crowned the first king of Hungary around the year 1000.",
+      "He has beaten his kinsman Koppány and is building a Christian kingdom with counties, bishops and royal castles.",
+      "Many of his own people still prefer the old ways, and rival relatives wait for him to fail."
+    ],
+    "strengths": [
+      "A new crown with the support of the pope and the emperor",
+      "Rich pastures of the Carpathian basin",
+      "Strong mounted warriors"
+    ],
+    "dangers": [
+      "Relatives with their own claims to rule",
+      "Lords who resist the new order",
+      "Neighbours in Bulgaria, Poland and the empire"
+    ],
+    "difficulty": 3,
+    "difficultyNote": "A new kingdom that must win loyalty before it can grow",
+    "playStyle": "faith",
+    "ambition": "Build a lasting Christian kingdom across the Carpathian basin, with strong counties and a peaceful succession.",
+    "tour": [
+      {
+        "settlement": "esztergom",
+        "caption": "Esztergom stands above the Danube. Its castle hill holds the royal palace and the new cathedral."
+      },
+      {
+        "settlement": "szekesfehervar",
+        "caption": "Székesfehérvár is growing into a royal centre in the heart of the kingdom."
+      },
+      {
+        "settlement": "pecs",
+        "caption": "Pécs, on the site of an old Roman town, will soon have its own bishop."
+      }
+    ],
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "model knowledge — needs verification; [U] Stephen's coronation is dated 25 December 1000 or 1 January 1001; [U] the bishopric of Pécs founded 1009"
+    }
+  },
+  {
+    "factionId": "japan",
+    "region": "east_asia",
+    "history": [
+      "Emperor Ichijō reigns over Japan from Heian-kyō, but the court is led by his father-in-law, Fujiwara no Michinaga.",
+      "This is the high point of Heian court culture, an age of poetry, refined manners and great writing.",
+      "In the provinces, governors and armed families grow stronger while the court looks inward."
+    ],
+    "strengths": [
+      "An island realm safe from invasion",
+      "A rich and refined court culture",
+      "No strong foreign rival"
+    ],
+    "dangers": [
+      "Provincial families raise their own armies",
+      "Frontier fighting in the far north",
+      "Court politics that put the Fujiwara before the realm"
+    ],
+    "difficulty": 1,
+    "difficultyNote": "Large, safe and peaceful; the danger comes from within",
+    "playStyle": "builder",
+    "ambition": "Keep the provinces loyal to the court and make Heian-kyō the capital of a flourishing island realm.",
+    "tour": [
+      {
+        "settlement": "heiankyo",
+        "caption": "Heian-kyō is laid out in a neat grid of wide streets. Nobles live in houses with gardens and ponds."
+      },
+      {
+        "settlement": "dazaifu",
+        "caption": "Dazaifu, in Kyushu, is the court's office for the west. Envoys and traders from China and Korea come here."
+      },
+      {
+        "settlement": "tagajo",
+        "caption": "Tagajō is the main fort of the northern frontier, where the court's power is still contested."
+      }
+    ],
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "model knowledge — needs verification"
+    }
+  },
+  {
+    "factionId": "kanem",
+    "region": "sub_saharan_africa",
+    "history": [
+      "The kings of the Duguwa dynasty rule the Kingdom of Kanem, north-east of Lake Chad.",
+      "Kanem's power rests on cavalry and on its control of the trade road north across the Sahara to the Fezzan.",
+      "Little is known of the court in 1000, but a realm that grew to rule much of the central Sahel is taking shape."
+    ],
+    "strengths": [
+      "Strong cavalry",
+      "Control of the trade road to the Fezzan",
+      "Open country to grow into"
+    ],
+    "dangers": [
+      "Only two settlements at the start",
+      "Dry country with few towns",
+      "Rivals for the trade across the Sahara"
+    ],
+    "difficulty": 5,
+    "difficultyNote": "Tiny and remote; growth depends on careful expansion",
+    "playStyle": "conquest",
+    "ambition": "Grow from the shores of Lake Chad into a great Sahel kingdom, linked to the Mediterranean by trade.",
+    "tour": [
+      {
+        "settlement": "njimi",
+        "caption": "Njimi is the royal seat of Kanem. Its site has never been found, so the game places it by later accounts."
+      },
+      {
+        "settlement": "manan",
+        "caption": "Manan is an older royal centre, remembered in later accounts of the kingdom's early days."
+      }
+    ],
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "model knowledge — needs verification; [U] the Duguwa dynasty and its rulers are known mainly from later king lists; [U] Njimi and Manan are unlocated; [U] date when Islam reached the court"
+    }
+  },
+  {
+    "factionId": "karakhanids",
+    "region": "steppe",
+    "history": [
+      "The Karakhanid family rules the Kara-Khanid Khanate, a Turkic Muslim realm that stretches from Kashgar to Bukhara.",
+      "In 999 they entered Bukhara and ended the Samanid state, taking Transoxiana.",
+      "Power is shared among senior family members, and the Ghaznavids beyond the Oxus are new and dangerous rivals."
+    ],
+    "strengths": [
+      "Rich Silk Road cities such as Samarkand and Bukhara",
+      "Turkic mounted warriors",
+      "A fresh victory and new lands"
+    ],
+    "dangers": [
+      "The Ghaznavids beyond the Oxus",
+      "Power shared among many relatives",
+      "Samanid loyalists in the conquered cities"
+    ],
+    "difficulty": 3,
+    "difficultyNote": "Rich new conquests, but a shared and quarrelsome dynasty",
+    "playStyle": "conquest",
+    "ambition": "Join the steppe and the Silk Road cities in one lasting realm, from Kashgar to the Oxus.",
+    "tour": [
+      {
+        "settlement": "kashgar",
+        "caption": "Kashgar is an oasis city at the foot of the mountains, where caravan routes meet."
+      },
+      {
+        "settlement": "bukhara",
+        "caption": "Bukhara was the Samanid capital, famous for its scholars. Karakhanid troops entered it in 999."
+      },
+      {
+        "settlement": "samarkand",
+        "caption": "Samarkand is a city of gardens, canals and paper-makers, at the heart of the Silk Road."
+      },
+      {
+        "settlement": "balasagun",
+        "caption": "Balasagun, in the Chu valley, is the seat of one of the family's senior khans."
+      }
+    ],
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "model knowledge — needs verification; [U] the ruling khans in 1000 are not named here because the division of power is debated"
+    }
+  },
+  {
+    "factionId": "khmer",
+    "region": "southeast_asia",
+    "history": [
+      "King Jayavarman V rules the Khmer Empire from Yaśodharapura, near the Great Lake.",
+      "His reign has been peaceful and he has supported temples and learning, but he is near the end of his life.",
+      "A struggle over the throne is coming, and the strongest claimant will decide the empire's future."
+    ],
+    "strengths": [
+      "Rich rice lands fed by the Great Lake",
+      "Great temples and a skilled court",
+      "No major foreign rival"
+    ],
+    "dangers": [
+      "A disputed succession is close",
+      "Far-off provinces may break away",
+      "Champa to the east"
+    ],
+    "difficulty": 2,
+    "difficultyNote": "Large and secure, but a fight for the throne is near",
+    "playStyle": "builder",
+    "ambition": "Survive the succession and make Yaśodharapura the greatest temple city in Southeast Asia.",
+    "tour": [
+      {
+        "settlement": "yasodharapura",
+        "caption": "Yaśodharapura is a city of temples, canals and great reservoirs. A new temple-mountain rises in its centre."
+      },
+      {
+        "settlement": "preahvihear",
+        "caption": "Śikharīśvara is a temple on the edge of a high cliff, looking out over the plains."
+      },
+      {
+        "settlement": "phimai",
+        "caption": "Vimayapura is the gateway to the Khorat plateau, linked to the capital by a royal road."
+      }
+    ],
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "model knowledge — needs verification; [U] Jayavarman V's death is dated c. 1001; the unfinished Ta Keo temple is the one meant"
+    }
+  },
+  {
+    "factionId": "leon",
+    "region": "latin_europe",
+    "history": [
+      "Alfonso V, still a child, is king of León, the largest Christian kingdom of the Iberian north.",
+      "Regents and nobles rule for him, and the kingdom is still recovering from years of raids by al-Mansur of Córdoba.",
+      "Al-Mansur sacked Santiago de Compostela in 997, and the kingdom's survival depends on its allies and its mountains."
+    ],
+    "strengths": [
+      "Mountains that shelter the north",
+      "The shrine of Santiago draws pilgrims",
+      "Allies among the other Christian kingdoms"
+    ],
+    "dangers": [
+      "The Caliphate of Córdoba is far stronger",
+      "A child king and quarrelling nobles",
+      "Damaged towns and low income"
+    ],
+    "difficulty": 4,
+    "difficultyNote": "Small and battered next to a mighty neighbour",
+    "playStyle": "survival",
+    "ambition": "Rebuild León, restore Santiago and push the frontier south as Córdoba weakens.",
+    "tour": [
+      {
+        "settlement": "leon",
+        "caption": "León is a walled town built in an old Roman camp. Its walls are being rebuilt after the raids."
+      },
+      {
+        "settlement": "santiago",
+        "caption": "Santiago de Compostela, burned in 997, is rising again. Pilgrims still come to the tomb of the apostle."
+      },
+      {
+        "settlement": "burgos",
+        "caption": "Burgos is a Castilian town on the frontier. Its counts act more and more on their own."
+      }
+    ],
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "model knowledge — needs verification; [U] Burgos under León in 1000 is a simplification: the county of Castile was largely autonomous"
+    }
+  },
+  {
+    "factionId": "liao",
+    "region": "steppe",
+    "history": [
+      "Emperor Shengzong rules the Liao dynasty, the empire of the Khitan, with his mother, Empress Dowager Chengtian, governing as regent.",
+      "The Liao rule the eastern steppe and Manchuria, and sixteen prefectures of northern China, including the city of Yanjing.",
+      "War with the Song continues across the northern plain, and both sides look for a way to end it on good terms."
+    ],
+    "strengths": [
+      "Powerful Khitan cavalry",
+      "Two systems of rule, for the steppe and for the farming lands",
+      "A capable regent and a strong court"
+    ],
+    "dangers": [
+      "The Song, far larger in people and wealth",
+      "Goryeo to the east",
+      "Long distances between capitals"
+    ],
+    "difficulty": 2,
+    "difficultyNote": "A strong military power, outnumbered by the Song",
+    "playStyle": "conquest",
+    "ambition": "Force the Song to a lasting treaty on Liao terms and rule the steppe and northern China side by side.",
+    "tour": [
+      {
+        "settlement": "shangjing",
+        "caption": "Shangjing, the Supreme Capital, stands on the steppe. Tents and palaces stand side by side inside its walls."
+      },
+      {
+        "settlement": "yanjing",
+        "caption": "Yanjing is the Southern Capital, a Chinese city with markets and temples near the Song border."
+      },
+      {
+        "settlement": "dongjing",
+        "caption": "Dongjing, the Eastern Capital, governs the lands of the former kingdom of Balhae."
+      }
+    ],
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "model knowledge — needs verification; [U] region: Steppe chosen for the Khitan court; alternative East Asia"
+    }
+  },
+  {
+    "factionId": "makuria",
+    "region": "sub_saharan_africa",
+    "history": [
+      "The king of Makuria rules the Christian kingdom of Nubia from Old Dongola, on the middle Nile.",
+      "For centuries a treaty with Egypt, the baqt, has kept the peace and organised trade across the border.",
+      "Makuria is at its height, with fine churches and painted cathedrals, and it must stay on good terms with the Fatimids to the north."
+    ],
+    "strengths": [
+      "A long treaty of peace and trade with Egypt",
+      "Skilled archers",
+      "Strong churches and monasteries"
+    ],
+    "dangers": [
+      "The Fatimids to the north are far stronger",
+      "The Nile cataracts slow movement and trade",
+      "Few settlements along a narrow river valley"
+    ],
+    "difficulty": 3,
+    "difficultyNote": "Secure behind its treaty, but small and stretched along the Nile",
+    "playStyle": "faith",
+    "ambition": "Keep the peace with Egypt and make Makuria the strong Christian kingdom of the Nile.",
+    "tour": [
+      {
+        "settlement": "olddongola",
+        "caption": "Old Dongola stands on the bank of the Nile. Its palace and churches show the wealth of the kingdom."
+      },
+      {
+        "settlement": "faras",
+        "caption": "Faras has a cathedral covered in bright wall paintings of saints and bishops."
+      },
+      {
+        "settlement": "qasr_ibrim",
+        "caption": "Qasr Ibrim is a hilltop fortress over the Nile, near the Egyptian border."
+      }
+    ],
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "model knowledge — needs verification; [U] the king of Makuria in 1000 is not securely known, so none is named"
+    }
+  },
+  {
+    "factionId": "pala",
+    "region": "south_asia",
+    "history": [
+      "Mahīpāla I rules the Pala Empire from Mudgagiri, in Bengal and Bihar.",
+      "He has restored his family's power after years of decline and won back much of their old land.",
+      "The Pala kings are great patrons of Buddhist learning, but the Cholas and others eye their wealth."
+    ],
+    "strengths": [
+      "Famous Buddhist universities such as Nalanda and Vikramashila",
+      "Rich lands of the Ganges and Bengal",
+      "A king who has restored the dynasty"
+    ],
+    "dangers": [
+      "The Cholas to the south",
+      "The Pratiharas and other rivals to the west",
+      "Many local lords with their own power"
+    ],
+    "difficulty": 3,
+    "difficultyNote": "A rich, renewed realm with rivals on several sides",
+    "playStyle": "faith",
+    "ambition": "Make the Pala lands the world's great centre of Buddhist learning while restoring the dynasty's old frontiers.",
+    "tour": [
+      {
+        "settlement": "mudgagiri",
+        "caption": "Mudgagiri is a royal camp-city on the Ganges, from which the king rules and campaigns."
+      },
+      {
+        "settlement": "vikramashila",
+        "caption": "Vikramashila is a great Buddhist university. Monks come here from Tibet and across Asia to study."
+      },
+      {
+        "settlement": "bodhgaya",
+        "caption": "Bodh Gaya is where the Buddha attained enlightenment. Pilgrims gather by the great temple."
+      }
+    ],
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "model knowledge — needs verification; [U] the extent of Mahīpāla I's restoration in 1000"
+    }
+  },
+  {
+    "factionId": "rus",
+    "region": "eastern_europe",
+    "history": [
+      "Grand Prince Volodymyr rules Kievan Rus' from Kyiv, the city on the Dnieper.",
+      "About twelve years ago he accepted Christianity from Byzantium and married an emperor's sister.",
+      "His many sons govern the major towns, and the Pechenegs of the steppe raid the southern border."
+    ],
+    "strengths": [
+      "Rich trade between the Baltic and the Black Sea",
+      "Large forests full of furs, wax and honey",
+      "Ties to Byzantium through marriage and faith"
+    ],
+    "dangers": [
+      "Raids from the Pechenegs on the steppe",
+      "Sons who will fight over the succession",
+      "Poland is a rival in the west"
+    ],
+    "difficulty": 2,
+    "difficultyNote": "Vast and rich in trade, but hard to hold together",
+    "playStyle": "trade",
+    "ambition": "Join the river towns from Novgorod to Kyiv into one realm, rich from the trade between north and south.",
+    "tour": [
+      {
+        "settlement": "kyiv",
+        "caption": "Kyiv sits high above the Dnieper. The new Church of the Tithes rises near the prince's hall."
+      },
+      {
+        "settlement": "novgorod",
+        "caption": "Novgorod is the northern trade centre, where furs from the forests are sold to Baltic merchants."
+      },
+      {
+        "settlement": "chernihiv",
+        "caption": "Chernihiv is an old town on the Desna, one of the great centres of the Rus' lands."
+      }
+    ],
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "model knowledge — needs verification; [U] Volodymyr's baptism is dated 987–989"
+    }
+  },
+  {
+    "factionId": "song",
+    "region": "east_asia",
+    "history": [
+      "Emperor Zhenzong rules the Song dynasty from Kaifeng, the largest city in the world.",
+      "The Song have reunited most of China, and their scholar-officials run the state through examinations.",
+      "In the north the Liao hold the Sixteen Prefectures, and the long war over the border has not yet been settled."
+    ],
+    "strengths": [
+      "The largest population and economy in the world",
+      "A trained civil service chosen by examination",
+      "Busy ports trading across Asia"
+    ],
+    "dangers": [
+      "The Liao on the northern border",
+      "The Tanguts in the north-west",
+      "A large but cautious army"
+    ],
+    "difficulty": 1,
+    "difficultyNote": "Huge and rich; the challenge is the north",
+    "playStyle": "builder",
+    "ambition": "Make the Song the richest and most learned realm on earth, and secure the northern frontier for good.",
+    "tour": [
+      {
+        "settlement": "kaifeng",
+        "caption": "Kaifeng is crowded with markets, canals and workshops. The Grand Canal brings grain from the south."
+      },
+      {
+        "settlement": "hangzhou",
+        "caption": "Hangzhou, by the West Lake, is a rich trading city at the end of the Grand Canal."
+      },
+      {
+        "settlement": "quanzhou",
+        "caption": "Quanzhou is a sea port where merchants from Arabia, India and Southeast Asia trade."
+      },
+      {
+        "settlement": "chengdu",
+        "caption": "Chengdu, in Sichuan, is a wealthy city of silk and tea, where merchants use paper notes."
+      }
+    ],
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "model knowledge — needs verification; [U] early paper notes (jiaozi) at Chengdu began as private issues c. 1000; state issue from 1024"
+    }
+  },
+  {
+    "factionId": "srivijaya",
+    "region": "southeast_asia",
+    "history": [
+      "The maharaja of Srivijaya rules from Palembang, in Sumatra, over the ports of the Malay world.",
+      "Srivijaya controls the straits between the Indian Ocean and the South China Sea, and grows rich from every passing ship.",
+      "Java's kingdom of Mataram has recently attacked, and the Chola Empire across the Bay of Bengal is a growing power."
+    ],
+    "strengths": [
+      "Control of the busiest straits in Asia",
+      "Rich trade with China and India",
+      "A respected centre of Buddhist learning"
+    ],
+    "dangers": [
+      "Javanese rivals to the south-east",
+      "The rising Chola navy",
+      "Ports spread out across the sea"
+    ],
+    "difficulty": 3,
+    "difficultyNote": "Rich in trade, but its ports are spread thin",
+    "playStyle": "trade",
+    "ambition": "Keep control of the straits and make Srivijaya the gateway for all trade between China and India.",
+    "tour": [
+      {
+        "settlement": "palembang",
+        "caption": "Palembang is a river port, with houses on rafts along the Musi and Buddhist monasteries nearby."
+      },
+      {
+        "settlement": "kedah",
+        "caption": "Kedah, on the Malay Peninsula, is where ships from India land their goods."
+      },
+      {
+        "settlement": "jambi",
+        "caption": "Malayu is an old river port on Sumatra, once a kingdom of its own."
+      }
+    ],
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "model knowledge — needs verification; [U] the ruler in 1000 is usually identified as Cūḷāmaṇivarman; [U] the Javanese attack on Srivijaya is dated c. 990–992; [U] the faction data lists only the Cholas as rival"
+    }
+  },
+  {
+    "factionId": "tiwanaku",
+    "region": "americas",
+    "history": [
+      "Tiwanaku is a great ceremonial city near Lake Titicaca, high in the Andes.",
+      "For centuries its influence has spread through trade, religion and colonies in warmer valleys.",
+      "Around 1000 the region is changing, and dry years threaten the raised fields that feed the city."
+    ],
+    "strengths": [
+      "A sacred city with wide influence",
+      "Raised fields and herds of llamas and alpacas",
+      "Colonies in the valleys to the east and west"
+    ],
+    "dangers": [
+      "Dry years threaten the harvests",
+      "Few settlements, far apart",
+      "Its old influence is weakening"
+    ],
+    "difficulty": 4,
+    "difficultyNote": "Proud but declining; it must adapt to survive",
+    "playStyle": "faith",
+    "ambition": "Hold the Titicaca basin together through a changing climate and keep Tiwanaku the holy centre of the Andes.",
+    "tour": [
+      {
+        "settlement": "tiwanaku",
+        "caption": "Tiwanaku has stone platforms, sunken courts and great gateways, near the shores of Lake Titicaca."
+      },
+      {
+        "settlement": "omo",
+        "caption": "Omo is a colony in a warm valley near the Pacific, where maize and other crops grow."
+      },
+      {
+        "settlement": "cochabamba",
+        "caption": "Cochabamba is a fertile valley to the east, where Tiwanaku settlers farm maize."
+      }
+    ],
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "model knowledge — needs verification; [U] how Tiwanaku was governed is debated; [U] the timing of its decline (c. 1000–1150) and the role of drought are debated"
+    }
+  },
+  {
+    "factionId": "toltec",
+    "region": "americas",
+    "history": [
+      "Tollan, in central Mexico, is the centre of the Toltec polity, now near its height.",
+      "Its warriors and traders carry Toltec influence across Mesoamerica, and later peoples will remember it as a golden age.",
+      "Its rulers are known mostly from later legends, and rivals compete for the trade of the region."
+    ],
+    "strengths": [
+      "A famous city with wide influence",
+      "Strong warrior orders",
+      "Control of obsidian and trade routes"
+    ],
+    "dangers": [
+      "Only three settlements",
+      "Chichen Itza competes for trade and prestige",
+      "Dry land in the north"
+    ],
+    "difficulty": 4,
+    "difficultyNote": "Small but ambitious, with rivals near and far",
+    "playStyle": "conquest",
+    "ambition": "Make Tollan the model city of Mesoamerica, whose name later rulers will claim.",
+    "tour": [
+      {
+        "settlement": "tollan",
+        "caption": "Tollan's pyramid is crowned by tall stone warrior figures, overlooking a wide plaza."
+      },
+      {
+        "settlement": "culhuacan",
+        "caption": "Culhuacán, on the shore of the lakes in the Valley of Mexico, has close ties to Tollan."
+      },
+      {
+        "settlement": "huapalcalco",
+        "caption": "Huapalcalco, in the hills to the east, is an old place of settlement."
+      }
+    ],
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "model knowledge — needs verification; [U] Toltec rulers and organisation are known mostly from later Aztec-era traditions; [U] dating of Tollan's peak (c. 950–1150)"
+    }
+  },
+  {
+    "factionId": "venice",
+    "region": "latin_europe",
+    "history": [
+      "Doge Pietro II Orseolo rules Venice, a duchy of islands and lagoons at the head of the Adriatic.",
+      "In 1000 his fleet sailed down the Dalmatian coast, and towns such as Zara and Split accepted his protection.",
+      "Venice is a merchant city that lives by trade with Byzantium and the Islamic world, and it must keep the Adriatic safe."
+    ],
+    "strengths": [
+      "Trade privileges in the Byzantine Empire",
+      "A strong fleet",
+      "A safe lagoon that armies cannot easily reach"
+    ],
+    "dangers": [
+      "Only three settlements",
+      "Croatian and Narentine rivals on the coast",
+      "Muslim fleets in the southern Adriatic"
+    ],
+    "difficulty": 4,
+    "difficultyNote": "Tiny but rich; it must grow through trade, not land",
+    "playStyle": "trade",
+    "ambition": "Make Venice queen of the Adriatic, with trading posts on every coast of the eastern Mediterranean.",
+    "tour": [
+      {
+        "settlement": "venice",
+        "caption": "Venice is a city of islands, canals and boats. The doge's palace stands near the church of St Mark."
+      },
+      {
+        "settlement": "zara",
+        "caption": "Zara is a Dalmatian port that has just accepted Venetian protection."
+      },
+      {
+        "settlement": "split",
+        "caption": "Split grew inside the walls of a Roman emperor's palace by the sea."
+      }
+    ],
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "model knowledge — needs verification; \"Republic\" is later usage, so the card says duchy; [U] how far Dalmatian towns' submission in 1000 meant real Venetian rule"
+    }
+  },
+  {
+    "factionId": "zirids",
+    "region": "islamic_west",
+    "history": [
+      "Bādīs ibn al-Manṣūr of the Zirid family rules Ifriqiya from Kairouan for the Fatimid caliph in Cairo.",
+      "The Zirids are a Ṣanhāja Amazigh dynasty, and their lands stretch from Tripoli to central Algeria.",
+      "The Zirids are growing more independent of Cairo, but rival Zanāta groups and their own relatives threaten them."
+    ],
+    "strengths": [
+      "Rich olive and grain lands of Ifriqiya",
+      "Mediterranean ports such as Mahdia and Tunis",
+      "Kairouan, a famous centre of learning"
+    ],
+    "dangers": [
+      "Zanāta rivals such as the Maghrawa in the west",
+      "Relatives who rule the western lands almost on their own",
+      "A ruling house of one faith over people of another"
+    ],
+    "difficulty": 3,
+    "difficultyNote": "A rich realm, but loosely held and pulled two ways",
+    "playStyle": "diplomacy",
+    "ambition": "Win full independence from Cairo and make Ifriqiya the leading power of the central Mediterranean.",
+    "tour": [
+      {
+        "settlement": "kairouan",
+        "caption": "Kairouan has one of the oldest great mosques of North Africa, and scholars from across the Maghrib study here."
+      },
+      {
+        "settlement": "mahdia",
+        "caption": "Mahdia is a fortified port on a narrow peninsula, built by the first Fatimid caliph."
+      },
+      {
+        "settlement": "ashir",
+        "caption": "Ashīr, in the mountains of central Algeria, is the old home of the Zirid family."
+      }
+    ],
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "model knowledge — needs verification; [U] the Zirid seat c. 1000 was the palace city of Ṣabra al-Manṣūriyya beside Kairouan; [U] the Hammadid branch's split is dated 1007–1015"
+    }
+  }
+]

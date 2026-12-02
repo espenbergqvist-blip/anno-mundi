@@ -498,3 +498,25 @@ Five technologies that cut the cost of distance from the capital. All are `estim
 - **Yam relay network** (steppe group, 1234) [U]: organised under Ögedei. Some sources credit Chinggis Khan, c. 1220.
 - **Merchant courier services** (Latin West, 1357) [U]: the Florentine *scarsella*. Catalan and Venetian couriers may be earlier.
 - **Chaski relay runners** (Andes, 1440) [U]: tied to Pachacuti's reign. Wari-period relays are possible earlier, so an alternative is to make it a holder in 1000.
+
+## Phase 11 realm cards
+
+The title-screen cards in `data/presentation/realm_cards.json` are display text only. All are `estimated` from model knowledge and need verification. Uncertain points:
+- **Regions:** the Fatimids are grouped with the Islamic East (Egypt and Syria are their core); alternative Islamic West. Đại Cồ Việt is grouped with East Asia to match its culture group; alternative Southeast Asia. The Liao and Karakhanids are grouped with the steppe; alternatives East Asia and Islamic East.
+- **Bulgaria** [U]: Samuel's title of tsar is usually dated from 997. Dyrrachium is shown as Bulgarian; it passed to Byzantium c. 1005.
+- **Buyids** [U]: Bahāʾ al-Dawla's main residence around 1000 (Baghdad, Shiraz or Arrajān) is unclear.
+- **Chalukyas** [U]: Satyāśraya's reign is dated 997–1008. Bharuch's overlord in 1000 is unclear.
+- **Chola** [U]: Anuradhapura's capture is dated c. 993. The Thanjavur temple, finished c. 1010, is shown being built.
+- **Denmark** [U]: the battle of Svolder is dated 999 or 1000.
+- **Georgia** [U]: Davit III of Tao died in 1000 or 1001.
+- **Ghana, Makuria, Kanem** [U]: no ruler is named because the king in 1000 is not securely known.
+- **Hungary** [U]: Stephen's coronation is dated 25 December 1000 or 1 January 1001.
+- **HRE** [U]: the opening of Charlemagne's tomb by Otto III rests on later chronicles.
+- **Khmer** [U]: Jayavarman V's death is dated c. 1001.
+- **Karakhanids** [U]: the ruling khans are not named because the division of power is debated.
+- **León** [U]: Burgos is shown as Leonese, though Castile was largely autonomous.
+- **Song** [U]: Chengdu's paper notes began as private issues c. 1000; state issue came in 1024.
+- **Srivijaya** [U]: the ruler is usually identified as Cūḷāmaṇivarman. The Javanese attack is dated c. 990–992.
+- **Tiwanaku, Toltecs, Chichen Itza** [U]: rulers and government are debated; dates of peak and decline vary.
+- **Venice** [U]: how far the Dalmatian towns' submission in 1000 meant real rule is unclear.
+- **Zirids** [U]: their seat was the palace city of Ṣabra al-Manṣūriyya beside Kairouan. The Hammadid split is dated 1007–1015.

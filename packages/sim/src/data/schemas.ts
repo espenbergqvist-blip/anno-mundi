@@ -767,3 +767,72 @@ export const WorldEventSchema = z
   })
   .strict();
 export const WorldEventFileSchema = z.array(WorldEventSchema);
+
+// ---- Presentation data (Phase 11): display only, never read by the simulation ----
+
+/** Broad world regions used to group realms and to choose a musical palette (Phase 11). */
+export const WORLD_REGIONS = [
+  'latin_europe',
+  'eastern_europe',
+  'byzantine',
+  'islamic_west',
+  'islamic_east',
+  'sub_saharan_africa',
+  'south_asia',
+  'east_asia',
+  'southeast_asia',
+  'steppe',
+  'americas',
+] as const;
+export const WorldRegionSchema = z.enum(WORLD_REGIONS);
+export type WorldRegion = z.infer<typeof WorldRegionSchema>;
+
+/** The card shown when a player picks a realm on the title screen's map (Phase 11). */
+export const RealmCardSchema = z
+  .object({
+    factionId: IdSchema,
+    region: WorldRegionSchema,
+    /** Exactly three sentences of history, as of 1000 CE. */
+    history: z.array(z.string().min(20).max(320)).length(3),
+    strengths: z.array(z.string().min(5).max(140)).min(2).max(4),
+    dangers: z.array(z.string().min(5).max(140)).min(2).max(4),
+    /** 1 (gentle) … 5 (very hard). */
+    difficulty: z.number().int().min(1).max(5),
+    difficultyNote: z.string().min(10).max(140),
+    playStyle: z.enum(['trade', 'conquest', 'faith', 'diplomacy', 'builder', 'survival']),
+    ambition: z.string().min(10).max(200),
+    /** The opening camera tour: 2–4 of the realm's own settlements, each with a caption. */
+    tour: z
+      .array(z.object({ settlement: IdSchema, caption: z.string().min(10).max(220) }).strict())
+      .min(2)
+      .max(4),
+    provenance: ProvenanceSchema,
+  })
+  .strict();
+export type RealmCard = z.infer<typeof RealmCardSchema>;
+export const RealmCardFileSchema = z.array(RealmCardSchema);
+
+/** A loading-screen picture with a short historical note (Phase 11). */
+export const VignetteSchema = z
+  .object({
+    id: IdSchema,
+    region: WorldRegionSchema,
+    title: z.string().min(3).max(120),
+    text: z.string().min(40).max(420),
+    image: z
+      .object({
+        /** File name under packages/app/public/art/vignettes/. */
+        file: z.string().regex(/^[a-z0-9_]+\.jpg$/),
+        object: z.string().min(3),
+        date: z.string().min(2),
+        culture: z.string().min(2),
+        institution: z.string().min(3),
+        url: z.string().url(),
+        licence: z.enum(['CC0', 'public domain']),
+      })
+      .strict(),
+    provenance: ProvenanceSchema,
+  })
+  .strict();
+export type Vignette = z.infer<typeof VignetteSchema>;
+export const VignetteFileSchema = z.array(VignetteSchema);

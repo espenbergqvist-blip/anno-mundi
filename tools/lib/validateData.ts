@@ -1,8 +1,9 @@
-import { readdirSync, readFileSync, statSync } from 'node:fs';
+import { existsSync, readdirSync, readFileSync, statSync } from 'node:fs';
 import { join, relative } from 'node:path';
-import { parseCondition } from '@anno/sim';
+import { RealmCardFileSchema, VignetteFileSchema, parseCondition } from '@anno/sim';
 import { loadBakedMap } from './bakedMap.ts';
-import { DATA, DataError, ROOT, balList, loadData, type GameData } from './loadData.ts';
+import { DATA, DataError, ROOT, balList, loadData, parseFile, type GameData } from './loadData.ts';
+
 import { runMapChecks } from './mapChecks.ts';
 
 /** CLAUDE.md respectful-representation rule; attributed quotations go in locale text marked «quote». */
@@ -511,6 +512,7 @@ export function validateAll(): ValidationResult {
     `${data.settlements.length} settlements, ${data.factions.length} factions, ${Object.keys(data.balance).length} balance entries, ${data.sources.length} sources`,
   );
   problems.push(...crossReferenceProblems(data));
+  problems.push(...presentationProblems(data, summary));
 
   for (const file of [...allTextFiles(DATA), join(ROOT, 'locales', 'en.json')]) {
     const hits = bannedTermHits(readFileSync(file, 'utf8'));
@@ -561,4 +563,42 @@ export function validateAll(): ValidationResult {
     problems.push(e instanceof Error ? e.message : String(e));
   }
   return { problems, summary };
+}
+
+/**
+ * Phase 11: the realm cards and loading pictures. Every playable realm of every scenario has one
+ * card; each tour stop is the realm's own settlement in 1000; every picture file exists.
+ */
+export function presentationProblems(data: GameData, summary: string[]): string[] {
+  const problems: string[] = [];
+  const dir = join(DATA, 'presentation');
+  const cardsFile = join(dir, 'realm_cards.json');
+  const cards = existsSync(cardsFile) ? parseFile(cardsFile, RealmCardFileSchema) : [];
+  const playable = new Set(data.scenarios.flatMap((s) => s.playableFactions));
+  const owner = new Map(data.settlements.map((s) => [s.id, s.owner1000]));
+  const seen = new Set<string>();
+  for (const c of cards) {
+    if (seen.has(c.factionId)) problems.push(`realm_cards: ${c.factionId} has two cards`);
+    seen.add(c.factionId);
+    if (!playable.has(c.factionId))
+      problems.push(`realm_cards: ${c.factionId} is not playable in any scenario`);
+    for (const st of c.tour)
+      if (owner.get(st.settlement) !== c.factionId)
+        problems.push(
+          `realm_cards: ${c.factionId} tour stop ${st.settlement} is not its settlement in 1000`,
+        );
+  }
+  for (const f of [...playable].sort())
+    if (!seen.has(f)) problems.push(`realm_cards: no card for playable realm ${f}`);
+  const vigFile = join(dir, 'vignettes.json');
+  const vigs = existsSync(vigFile) ? parseFile(vigFile, VignetteFileSchema) : [];
+  const ids = new Set<string>();
+  for (const v of vigs) {
+    if (ids.has(v.id)) problems.push(`vignettes: duplicate id ${v.id}`);
+    ids.add(v.id);
+    if (!existsSync(join(ROOT, 'packages', 'app', 'public', 'art', 'vignettes', v.image.file)))
+      problems.push(`vignettes: ${v.id} picture ${v.image.file} is missing`);
+  }
+  summary.push(`presentation: ${cards.length} realm cards, ${vigs.length} loading pictures`);
+  return problems;
 }
