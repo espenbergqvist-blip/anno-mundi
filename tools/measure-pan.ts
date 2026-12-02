@@ -19,6 +19,14 @@ const throttleArg = process.argv.indexOf('--cpu-throttle');
 const throttle = throttleArg > 0 ? Number(process.argv[throttleArg + 1]) : 1;
 const headed = process.argv.includes('--headed');
 const cap60 = process.argv.includes('--60hz');
+// Phase 12b: --colour-blind measures with colour-blind mode on (patterns on the political map);
+// --2d measures the 2D map instead of the 3D one; --political pans over the political map.
+const political = process.argv.includes('--political');
+// --shot <file.png>: a picture of the map after the first pan, to check what was measured.
+const shotArg = process.argv.indexOf('--shot');
+const shot = shotArg > 0 ? process.argv[shotArg + 1] : undefined;
+const colourBlind = process.argv.includes('--colour-blind');
+const map2d = process.argv.includes('--2d');
 
 const server = await preview({
   configFile: join(ROOT, 'packages/app/vite.config.ts'),
@@ -39,6 +47,12 @@ const page = await browser.newPage({ viewport: { width: 1920, height: 1080 } });
 const consoleErrors: string[] = [];
 page.on('console', (m) => m.type() === 'error' && consoleErrors.push(m.text()));
 page.on('pageerror', (e) => consoleErrors.push(e.message));
+if (colourBlind || map2d) {
+  await page.addInitScript(
+    (v) => window.localStorage.setItem('anno-mundi.settings', v),
+    JSON.stringify({ colourBlind, map: map2d ? '2d' : '3d' }),
+  );
+}
 if (throttle > 1) {
   const cdp = await page.context().newCDPSession(page);
   await cdp.send('Emulation.setCPUThrottlingRate', { rate: throttle });
@@ -52,6 +66,15 @@ await page.evaluate(() =>
   (window as unknown as { __annoAudio: { unlock(): void } }).__annoAudio.unlock(),
 );
 await page.waitForTimeout(3000);
+if (political) {
+  // Close the New game window over the opening game, then switch the political view on.
+  await page.getByTestId('start-game').click();
+  await page.waitForSelector('[data-testid="start-game"]', { state: 'detached' });
+  await page.waitForTimeout(3000);
+  await page.locator('canvas[aria-label="World map"]').focus();
+  await page.keyboard.press('p');
+  await page.waitForTimeout(1500);
+}
 const renderer = await page.evaluate(() => {
   const gl = document.createElement('canvas').getContext('webgl');
   const ext = gl?.getExtension('WEBGL_debug_renderer_info');
@@ -82,13 +105,14 @@ for (const [label, ppt] of [
   const s = await page.evaluate(() =>
     (window as unknown as { __anno: Anno }).__anno.view.getStats(),
   );
+  if (shot && ppt === 10) await page.screenshot({ path: shot });
   const pass = s.avgFps >= 50 && s.worstFrameMs <= 50;
   results.push(
     `${pass ? 'PASS' : 'FAIL'}  ${label}: ${s.avgFps} fps average, worst frame ${s.worstFrameMs} ms, ${s.frames} frames`,
   );
 }
 console.log(
-  `GPU: ${renderer} · CPU throttle ×${throttle} · ${cap60 ? 'capped at 60 fps like a 60 Hz display' : 'uncapped frame rate'}`,
+  `GPU: ${renderer} · CPU throttle ×${throttle} · ${cap60 ? 'capped at 60 fps like a 60 Hz display' : 'uncapped frame rate'} · ${map2d ? '2D' : '3D'} map${political ? ' · political view' : ''}${colourBlind ? ' · colour-blind mode' : ''}`,
 );
 // Measured last: closing this second page tears down its WebGL context, which can
 // stall the main page if done right before a pan. First load over an emulated

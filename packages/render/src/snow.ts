@@ -1,4 +1,5 @@
 import { CHUNK } from './camera.ts';
+import { patternMark } from './patterns.ts';
 import type { MapInput } from './types.ts';
 
 export interface SnowLevels {
@@ -67,29 +68,57 @@ export function paintSnowWorld(map: MapInput, l: SnowLevels): HTMLCanvasElement 
   return canvas;
 }
 
-/** Paints the political tint for a chunk: each claimed tile in its owner's colour, or null if none. */
+type Rgba = readonly [number, number, number, number];
+
+/** Phase 12b: realm patterns per region index (colour-blind mode), and pixels per tile. */
+export interface PoliticalPatterns {
+  /** Pattern number per region index (patterns.ts), or null for a plain fill. */
+  region: readonly (number | null)[];
+  /** Colour of the marks per region index (patternInk). */
+  ink: readonly (Rgba | null)[];
+  /** Pixels per tile in the painted texture (1, 2 or 4). */
+  scale: number;
+}
+
+/**
+ * Paints the political tint for a chunk: each claimed tile in its owner's colour, or null if none.
+ * Phase 12b: with patterns (colour-blind mode) each tile is `scale` × `scale` pixels and realms
+ * carry their pattern in a darker or lighter shade of their colour.
+ */
 export function paintPoliticalChunk(
   map: MapInput,
   wx: number,
   cy: number,
-  regionRgba: readonly (readonly [number, number, number, number] | null)[],
+  regionRgba: readonly (Rgba | null)[],
+  patterns: PoliticalPatterns | null = null,
 ): HTMLCanvasElement | null {
   const col0 = wx * CHUNK;
   const row0 = cy * CHUNK;
   const cols = Math.min(CHUNK, map.cols - col0);
   const rows = Math.min(CHUNK, map.rows - row0);
+  const s = patterns ? patterns.scale : 1;
+  const w = cols * s;
   const canvas = document.createElement('canvas');
-  canvas.width = cols;
-  canvas.height = rows;
+  canvas.width = w;
+  canvas.height = rows * s;
   const ctx = canvas.getContext('2d')!;
-  const img = ctx.createImageData(cols, rows);
+  const img = ctx.createImageData(w, rows * s);
   let any = false;
   for (let r = 0; r < rows; r++) {
     for (let c = 0; c < cols; c++) {
-      const rgba = regionRgba[map.region[(row0 + r) * map.cols + col0 + c]!];
+      const region = map.region[(row0 + r) * map.cols + col0 + c]!;
+      const rgba = regionRgba[region];
       if (!rgba) continue;
-      img.data.set(rgba, (r * cols + c) * 4);
       any = true;
+      const p = patterns ? (patterns.region[region] ?? null) : null;
+      const ink = patterns ? (patterns.ink[region] ?? rgba) : rgba;
+      for (let y = 0; y < s; y++) {
+        const gy = (row0 + r) * s + y;
+        for (let x = 0; x < s; x++) {
+          const mark = p !== null && patternMark(p, (col0 + c) * s + x, gy);
+          img.data.set(mark ? ink : rgba, ((r * s + y) * w + c * s + x) * 4);
+        }
+      }
     }
   }
   if (!any) return null;

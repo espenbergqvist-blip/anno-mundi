@@ -409,6 +409,10 @@ export async function createMapView3D(host: HTMLElement, opts: MapViewOptions): 
     post.setDistance(cam.dist);
     // Border ribbons keep about the same width on screen at every zoom.
     borderWidth.value = Math.max(0.035, cam.dist * 0.0032);
+    // Realm patterns (colour-blind mode): about a dozen pixels a period, doubling in steps so the
+    // pattern zooms with the land between steps.
+    terrain.uniforms.uPatternTiles.value =
+      2 ** Math.round(Math.log2(Math.max(0.25, cam.dist * 0.012)));
     borderLift.value = 0.015 + cam.dist * 0.004;
     roadWidth.value = Math.min(0.17, Math.max(0.016, cam.dist * 0.0012));
     roadLift.value = 0.01 + cam.dist * 0.003;
@@ -1059,18 +1063,23 @@ export async function createMapView3D(host: HTMLElement, opts: MapViewOptions): 
     fxRoot.add(tradeObj);
   }
 
+  /** Phase 12b: realm pattern per region index (colour-blind mode), kept across palette fills. */
+  let regionPatterns: readonly (number | null)[] | null = null;
   function fillPalette(regionColors: readonly (string | null)[]): void {
     const data = overlays.palette.image.data as Uint8Array;
+    const w = overlays.palette.image.width;
     data.fill(0);
     const c = new THREE.Color();
     regionColors.forEach((css, i) => {
-      if (!css || i * 4 >= data.length) return;
+      if (!css || i >= w) return;
       c.set(css);
       data[i * 4] = Math.round(c.r * 255);
       data[i * 4 + 1] = Math.round(c.g * 255);
       data[i * 4 + 2] = Math.round(c.b * 255);
       data[i * 4 + 3] = 255;
     });
+    // Second row: the pattern number, or 255 for none.
+    for (let i = 0; i < w; i++) data[(w + i) * 4] = regionPatterns?.[i] ?? 255;
     overlays.palette.needsUpdate = true;
   }
 
@@ -1355,9 +1364,10 @@ export async function createMapView3D(host: HTMLElement, opts: MapViewOptions): 
       terrain.uniforms.uSnowSouth.value = levels.south;
       dirty = true;
     },
-    setPolitical(regionColors) {
+    setPolitical(regionColors, patterns) {
       // The political map is a view of the realms: the clouds clear away for it.
       politicalOn = !!regionColors;
+      regionPatterns = patterns ?? null;
       updateCamera();
       if (!regionColors) {
         terrain.uniforms.uPolitical.value = 0;

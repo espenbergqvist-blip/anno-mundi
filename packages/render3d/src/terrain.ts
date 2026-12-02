@@ -64,7 +64,9 @@ export function makeOverlays(map: MapInput): TerrainOverlays {
   region.needsUpdate = true;
   let pw = 1;
   while (pw <= maxRegion) pw *= 2;
-  const palette = new THREE.DataTexture(new Uint8Array(pw * 4), pw, 1, THREE.RGBAFormat);
+  // Row 0: owner colour per region (alpha 0 = unclaimed). Row 1 (Phase 12b): the realm pattern
+  // number in red (colour-blind mode; 255 = none).
+  const palette = new THREE.DataTexture(new Uint8Array(pw * 8), pw, 2, THREE.RGBAFormat);
   palette.magFilter = palette.minFilter = THREE.NearestFilter;
   palette.needsUpdate = true;
   const fogBytes = new Uint8Array(n).fill(255);
@@ -106,6 +108,8 @@ export interface TerrainUniforms {
   uGroundN: { value: THREE.Texture };
   uGroundMean: { value: THREE.Vector3[] };
   uGroundOn: { value: number };
+  /** Phase 12b: one period of the realm patterns, in tiles (set from the camera distance). */
+  uPatternTiles: { value: number };
 }
 
 let noiseTex: THREE.DataTexture | null = null;
@@ -163,6 +167,7 @@ export function makeTerrainMaterial(
     uGroundN: { value: ground.normal },
     uGroundMean: { value: ground.means },
     uGroundOn: { value: 0 },
+    uPatternTiles: { value: 1 },
   };
   const material = new THREE.MeshStandardMaterial({
     vertexColors: true,
@@ -200,7 +205,28 @@ float gLand = 0.0;
 uniform sampler2DArray uGroundA, uGroundN;
 uniform vec3 uGroundMean[8];
 uniform float uGroundOn;
+uniform float uPatternTiles;
 float gW[8];
+// Phase 12b: realm patterns for colour-blind mode, numbered as packages/render/src/patterns.ts.
+// q is in pattern periods; the result is the mark's coverage (0–1), anti-aliased.
+float patBand(float x, float aa) {
+  return 1.0 - smoothstep(0.13 - aa, 0.13 + aa, abs(fract(x + 0.5) - 0.5));
+}
+float patDot(vec2 q, float r, float aa) {
+  return 1.0 - smoothstep(r - aa, r + aa, length(fract(q) - 0.5));
+}
+float realmPattern(int p, vec2 q) {
+  float aa = max(0.02, (abs(dFdx(q.x)) + abs(dFdy(q.x)) + abs(dFdx(q.y)) + abs(dFdy(q.y))) * 0.5);
+  if (p == 0) return patBand(q.x + q.y, aa);
+  if (p == 1) return patBand(q.x - q.y, aa);
+  if (p == 2) return patBand(q.y, aa);
+  if (p == 3) return patBand(q.x, aa);
+  if (p == 4) return patDot(q, 0.17, aa);
+  if (p == 5) return max(patBand(q.x, aa), patBand(q.y, aa));
+  if (p == 6) return max(patBand(q.x + q.y, aa), patBand(q.x - q.y, aa));
+  if (p == 7) return patDot(q * 0.5, 0.22, aa * 0.5);
+  return 0.0;
+}
 vec2 gDetailN = vec2(0.0);
 float h21(vec2 p) { return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
 // Value noise from a small tiling texture (one filtered fetch; mipmaps calm it far away).
@@ -466,6 +492,15 @@ int regionAt(vec2 tc) {
     vec4 pc = texelFetch(uPalette, ivec2(r, 0), 0);
     // (On the parchment the realms are a watercolour wash.)
     diffuseColor.rgb = mix(diffuseColor.rgb, pc.rgb, pc.a * mix(0.55, 0.45, uPaper) * uPolitical);
+    // Phase 12b: the realm's pattern (colour-blind mode), in a darker shade of its colour, or a
+    // lighter one for dark colours.
+    float pat = texelFetch(uPalette, ivec2(r, 1), 0).r * 255.0;
+    if (pat < 254.5 && pc.a > 0.0) {
+      float m = realmPattern(int(pat + 0.5), vWPos.xz / uPatternTiles);
+      float luma = dot(pc.rgb, vec3(0.299, 0.587, 0.114));
+      vec3 ink = luma < 0.35 ? mix(pc.rgb, vec3(1.0), 0.55) : pc.rgb * 0.35;
+      diffuseColor.rgb = mix(diffuseColor.rgb, ink, m * 0.7 * uPolitical);
+    }
     float e = 0.07;
     int rx = regionAt(tc + vec2(e, 0.0)), rx2 = regionAt(tc - vec2(e, 0.0));
     int rz = regionAt(tc + vec2(0.0, e)), rz2 = regionAt(tc - vec2(0.0, e));
