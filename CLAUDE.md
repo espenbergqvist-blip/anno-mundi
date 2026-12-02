@@ -1,6 +1,6 @@
 # CLAUDE.md — Anno Mundi project rules
 
-Read this file, `PROGRESS.md`, and the current phase section of `docs/BRIEF.md` at the start of every session, before doing anything else.
+Read this file, `PROGRESS.md`, and the current phase section of `docs/BRIEF.md` at the start of every session, before doing anything else. From Phase 11 on, also read `docs/BRIEF_V3.md` (Build Prompt v3, which extends the brief for Phases 11–16).
 
 ## The project in one paragraph
 A browser-hosted, turn-based grand-strategy game set in the whole inhabited world, 1000–1500 CE. Campaign mechanics in the style of Medieval II (settlements, buildings, economy, characters, agents, armies, sieges, diplomacy, religion, events); battles settled by a deterministic auto-resolver. Static site on GitHub Pages. The full specification is `docs/BRIEF.md` (Build Prompt v2). Where this file and the brief disagree, the brief wins; tell the owner about the conflict.
