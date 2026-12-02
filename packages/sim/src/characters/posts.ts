@@ -74,6 +74,9 @@ export function isPostCommand(cmd: { type: string }): cmd is PostCommand {
 export interface GovernorRules {
   incomeBpPerAdmin: number;
   corruptionCutBpPerAdmin: number;
+  /** Owner request (December 2026): order a governor brings just by being there. */
+  orderBp: number;
+  orderBpPerAdmin: number;
 }
 export function governorRulesFrom(balance: Balance): GovernorRules {
   const v = (k: string) => {
@@ -84,12 +87,16 @@ export function governorRulesFrom(balance: Balance): GovernorRules {
   return {
     incomeBpPerAdmin: v('governor.incomeBpPerAdmin'),
     corruptionCutBpPerAdmin: v('governor.corruptionCutBpPerAdmin'),
+    orderBp: v('governor.orderBp'),
+    orderBpPerAdmin: v('governor.orderBpPerAdmin'),
   };
 }
 
 export const DEFAULT_GOVERNOR_RULES: GovernorRules = {
   incomeBpPerAdmin: 150,
   corruptionCutBpPerAdmin: 100,
+  orderBp: 500,
+  orderBpPerAdmin: 75,
 };
 
 function yearOf(state: GameState): number {
@@ -109,13 +116,16 @@ export function postOf(
   return postsOf(state.armies, state.settlements).get(id) ?? null;
 }
 
-/** A governor's effect on a settlement: Administration raises income and cuts corruption; traits add the rest. */
+/** A governor's effect on a settlement: presence and Administration raise order; Administration raises income and cuts corruption; traits add the rest. */
 export function governorBonusOf(world: World, c: CharacterState): GovernorBonus {
   const a = effectiveAttrs(world, c);
   return {
     incomeBp:
       a.administration * world.governor.incomeBpPerAdmin + effectSum(world, c, 'governorIncomeBp'),
-    orderBp: effectSum(world, c, 'governorOrderBp'),
+    orderBp:
+      world.governor.orderBp +
+      a.administration * world.governor.orderBpPerAdmin +
+      effectSum(world, c, 'governorOrderBp'),
     corruptionCutBp: a.administration * world.governor.corruptionCutBpPerAdmin,
   };
 }

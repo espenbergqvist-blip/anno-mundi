@@ -49,7 +49,7 @@ function withArmies(s: GameState, bigGeneral: string | null): GameState {
 }
 
 describe('governors', () => {
-  it('a governor’s Administration raises income and cuts corruption; traits change order', () => {
+  it('a governor raises order (more with Administration), raises income and cuts corruption', () => {
     let s = testGame(world);
     const gov = adultOf(s, 'alpha');
     s = {
@@ -66,7 +66,9 @@ describe('governors', () => {
     expect(r.events.filter((e) => e.type === 'CommandRejected')).toEqual([]);
     const st = r.state.settlements['bb']!;
     expect(st.governor).toBe(gov.id);
-    expect(st.governorBonus).toEqual({ incomeBp: 1200, orderBp: 0, corruptionCutBp: 800 });
+    // Owner request (December 2026): any governor adds 5% order, plus 0.75% per Administration.
+    expect(st.governorBonus).toEqual({ incomeBp: 1200, orderBp: 1100, corruptionCutBp: 800 });
+    expect(orderBreakdown(world, r.state.settlements, r.state.factions, 'bb').governor).toBe(1100);
     const after = settlementIncomeYear(world, r.state.settlements, 'bb');
     expect(after.net).toBeGreaterThan(before.net);
     // Moving the governor empties the old post.
@@ -75,7 +77,8 @@ describe('governors', () => {
     ]).state;
     expect(moved.settlements['bb']!.governor).toBeNull();
     expect(moved.settlements['aa']!.governor).toBe(gov.id);
-    expect(orderBreakdown(world, moved.settlements, moved.factions, 'aa').governor).toBe(0);
+    expect(orderBreakdown(world, moved.settlements, moved.factions, 'bb').governor).toBe(0);
+    expect(orderBreakdown(world, moved.settlements, moved.factions, 'aa').governor).toBe(1100);
   });
 
   it('refuses foreign settlements, other factions’ people and children', () => {

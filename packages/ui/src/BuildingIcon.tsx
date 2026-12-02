@@ -3,7 +3,7 @@
  * Since Phase 12a the drawings come from the shared icon set (icons/glyphs.ts); this file keeps
  * its earlier API.
  */
-import { useState, type ReactElement, type ReactNode } from 'react';
+import { useEffect, useRef, useState, type ReactElement, type ReactNode } from 'react';
 import type React from 'react';
 import { Icon } from './icons/Icon.tsx';
 import { iconForAgent, iconForBuilding } from './icons/iconFor.ts';
@@ -157,12 +157,68 @@ export function Tile({
     const below = r.bottom + 4;
     setAt({ left, top: below + 180 > window.innerHeight ? Math.max(8, r.top - 184) : below });
   };
+  // Owner bug report (December 2026): a card sometimes stayed open after the pointer moved away.
+  // The browser can miss "mouse left" when the tile changes under the pointer (a click that starts
+  // a build) or the pointer moves fast, so while a card is open every pointer move is checked
+  // against the tile, and scrolling or a click elsewhere closes it. Focus opens a card only when
+  // it came from the keyboard, so a clicked tile does not keep its card.
+  const wrap = useRef<HTMLElement | null>(null);
+  const keyboard = useRef(false);
+  const open = at !== null;
+  useEffect(() => {
+    if (!open) return;
+    const hide = () => {
+      keyboard.current = false;
+      setAt(null);
+    };
+    const onMove = (e: PointerEvent) => {
+      if (keyboard.current) return;
+      const r = wrap.current?.getBoundingClientRect();
+      if (
+        !r ||
+        e.clientX < r.left ||
+        e.clientX > r.right ||
+        e.clientY < r.top ||
+        e.clientY > r.bottom
+      )
+        hide();
+    };
+    const onDown = (e: PointerEvent) => {
+      if (!wrap.current?.contains(e.target as Node)) hide();
+    };
+    document.addEventListener('pointermove', onMove, true);
+    document.addEventListener('pointerdown', onDown, true);
+    window.addEventListener('scroll', hide, true);
+    window.addEventListener('blur', hide);
+    return () => {
+      document.removeEventListener('pointermove', onMove, true);
+      document.removeEventListener('pointerdown', onDown, true);
+      window.removeEventListener('scroll', hide, true);
+      window.removeEventListener('blur', hide);
+    };
+  }, [open]);
   const hover = info
     ? {
-        onMouseEnter: (ev: React.MouseEvent<HTMLElement>) => show(ev.currentTarget),
-        onMouseLeave: () => setAt(null),
-        onFocus: (ev: React.FocusEvent<HTMLElement>) => show(ev.currentTarget),
-        onBlur: () => setAt(null),
+        ref: (el: HTMLElement | null) => {
+          wrap.current = el;
+        },
+        onPointerEnter: (ev: React.PointerEvent<HTMLElement>) => {
+          keyboard.current = false;
+          show(ev.currentTarget);
+        },
+        onPointerLeave: () => {
+          if (!keyboard.current) setAt(null);
+        },
+        onFocus: (ev: React.FocusEvent<HTMLElement>) => {
+          const el = ev.target as HTMLElement;
+          if (!el.matches?.(':focus-visible')) return;
+          keyboard.current = true;
+          show(ev.currentTarget);
+        },
+        onBlur: () => {
+          keyboard.current = false;
+          setAt(null);
+        },
       }
     : {};
   const card =

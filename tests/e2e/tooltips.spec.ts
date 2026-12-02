@@ -41,3 +41,42 @@ test('town order explains its parts, a part opens its glossary card, and cards n
   await expect(page.getByTestId('income-headline-card')).toContainText('Tax');
   expect(errors).toEqual([]);
 });
+
+/** Owner bug report: a building's card sometimes stayed open after the pointer moved away. */
+test('a building card closes when the pointer leaves, also after clicking to build', async ({
+  page,
+}) => {
+  await page.goto('/?scenario=regional_slice&notitle=1');
+  await expect(page.getByTestId('date')).toContainText('1000 CE', { timeout: 30_000 });
+  await page.getByTestId('start-game').click();
+  await page.getByTestId('outliner-settlement-constantinople').click({ timeout: 30_000 });
+  const panel = page.getByTestId('settlement-panel');
+  const cards = page.locator('[role="tooltip"]:visible');
+  // Hover a built building, then jump far away in one move.
+  const built = panel.locator('[data-testid^="built-"]').first();
+  await built.hover();
+  await expect(cards).toHaveCount(1);
+  await page.mouse.move(700, 500);
+  await expect(cards).toHaveCount(0);
+  // Click a building to build it: the tile changes under the pointer; moving off still closes it.
+  const option = panel.locator('[data-testid^="build-"]').first();
+  await option.hover();
+  await expect(cards).toHaveCount(1);
+  await option.click();
+  await page.mouse.move(700, 500, { steps: 1 });
+  await expect(cards).toHaveCount(0);
+  // The clicked building keeps the focus. When the focus comes back to it (the browser window
+  // regains focus, or a window closes and hands focus back), no card may open with the pointer
+  // elsewhere: this is the card that used to stay put whatever the mouse did.
+  await built.click();
+  await page.mouse.move(700, 500);
+  await expect(cards).toHaveCount(0);
+  await page.evaluate(() => {
+    const el = document.activeElement as HTMLElement;
+    el.blur();
+    el.focus();
+  });
+  await page.mouse.move(650, 520);
+  await page.mouse.move(600, 540);
+  await expect(cards).toHaveCount(0);
+});

@@ -263,6 +263,14 @@
     "value": 100,
     "why": "Each point of a governor's Administration takes 1 percentage point off corruption (brief §5.4: corruption reduced by governor traits)."
   },
+  "governor.orderBp": {
+    "value": 500,
+    "why": "Owner request (2 December 2026): a governor should calm a town clearly. Any governor adds 5% public order just by being there."
+  },
+  "governor.orderBpPerAdmin": {
+    "value": 75,
+    "why": "Owner request (2 December 2026): each point of a governor's Administration adds 0.75% public order, so a capable governor at 8 adds 5% + 6% = 11% (before traits)."
+  },
   "agent.costByKind": {
     "value": [400, 500, 700, 450, 350],
     "why": "Recruitment cost of diplomat, spy, assassin, merchant, cleric (brief §5.7); comparable to a unit, so agents are a real choice."
