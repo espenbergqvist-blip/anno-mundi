@@ -1,7 +1,9 @@
 /**
  * Owner request (Phase 6a): a realm that holds no settlement at the end of a turn is destroyed.
- * Its armies and agents disband, its court and treaties end, and a human player who led it
+ * Its armies, agents and fleets disband, its court and treaties end, and a human player who led it
  * becomes an observer. Religious authorities are exempt (an office, not a realm).
+ * Fleets of any realm that no longer exists (also one whose dynasty ended this turn) disband here
+ * too, with any army aboard.
  */
 import type { World } from './economy/world.ts';
 import type { GameEvent } from './events.ts';
@@ -17,8 +19,14 @@ export function destroyLandless(
   const gone = sortedIds(state.factions).filter(
     (f) => !held.has(f) && world.factions[f]?.tier !== 'religious_authority',
   );
-  if (!gone.length) return { state, events: [] };
   const dead = new Set(gone);
+  const fleetGone = (owner: string) => dead.has(owner) || !state.factions[owner];
+  const orphanFleets = sortedIds(state.fleets).some((id) => fleetGone(state.fleets[id]!.owner));
+  if (!gone.length && !orphanFleets) return { state, events: [] };
+  const fleets: GameState['fleets'] = {};
+  for (const id of sortedIds(state.fleets))
+    if (!fleetGone(state.fleets[id]!.owner)) fleets[id] = state.fleets[id]!;
+  if (!gone.length) return { state: { ...state, fleets }, events: [] };
   const touches = (key: string) => key.split('|').some((f) => dead.has(f));
   const factions = { ...state.factions };
   const courts = { ...state.courts };
@@ -55,6 +63,7 @@ export function destroyLandless(
       intel,
       armies,
       agents,
+      fleets,
       settlements,
       relations,
       warInfo,
