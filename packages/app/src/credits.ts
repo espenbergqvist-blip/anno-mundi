@@ -69,6 +69,13 @@ export const DATA_CREDITS: CreditRow[] = [
     use: 'The title and headings',
     url: 'https://fonts.google.com/specimen/Cinzel+Decorative',
   },
+  {
+    name: 'Atkinson Hyperlegible font',
+    by: 'Braille Institute of America, Inc.',
+    licence: 'SIL Open Font License 1.1',
+    use: 'The readable-font option',
+    url: 'https://fonts.google.com/specimen/Atkinson+Hyperlegible',
+  },
 ];
 
 /** Libraries bundled into the game. Their full licence texts are in licenses.txt. */

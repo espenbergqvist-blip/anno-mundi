@@ -143,6 +143,17 @@
   --frame-shadow: 0 12px 34px rgba(0, 0, 0, 0.3);
 }
 
+/*
+ * Phase 12b: the readable-font option (Settings). One clear face for book text, headings and the
+ * title in every look; declared after the looks so it wins over them.
+ */
+:root[data-font='readable'] {
+  --display: 'Atkinson Hyperlegible', Verdana, system-ui, sans-serif;
+  --book: 'Atkinson Hyperlegible', Verdana, system-ui, sans-serif;
+  --serif: var(--book);
+  --heading-font: var(--book);
+}
+
 @media (prefers-reduced-motion: reduce) {
   :root {
     --t-fast: 0ms;

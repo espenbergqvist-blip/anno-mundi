@@ -9,6 +9,8 @@ export {
   SettingsDialog,
   type NewGameDialogProps,
   type SettingsView,
+  UI_SIZES,
+  type UiPct,
 } from './Dialogs.tsx';
 export {
   StatusLine,
