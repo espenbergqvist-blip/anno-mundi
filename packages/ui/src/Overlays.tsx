@@ -6,7 +6,7 @@ import type { GameView, StatsView, SummaryLineView } from './views.ts';
 export function StatusLine({ message }: { message: string | null }) {
   if (!message) return null;
   return (
-    <div className={styles.status} role="status" data-testid="status">
+    <div className={styles.status} role="status" aria-live="polite" data-testid="status">
       {message}
     </div>
   );
@@ -61,7 +61,7 @@ export function MinimapCanvas({ canvasRef }: { canvasRef: (c: HTMLCanvasElement 
       width={1440}
       height={512}
       className={styles.minimap}
-      aria-label="Minimap"
+      aria-label={t('minimap.label')}
     />
   );
 }
@@ -155,7 +155,12 @@ export function TurnSummary({
           : l.global === true || (l.realms ?? []).some((r) => near.has(r)),
   );
   return (
-    <aside className={styles.summary} aria-label={title} data-testid="turn-summary">
+    <aside
+      className={styles.summary}
+      aria-label={title}
+      aria-live="polite"
+      data-testid="turn-summary"
+    >
       <button
         type="button"
         className={styles.close}
@@ -219,7 +224,7 @@ export interface NoticeView {
 
 export function Notices({ items, onClose }: { items: NoticeView[]; onClose: () => void }) {
   return (
-    <div className={styles.notices} role="alert" data-testid="notices">
+    <div className={styles.notices} role="status" aria-live="polite" data-testid="notices">
       {items.map((n, i) => (
         <div key={i} className={`${styles.notice} ${styles[`notice_${n.kind}`] ?? ''}`}>
           {n.text}

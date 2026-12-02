@@ -51,6 +51,7 @@
   "provenance.uncertain": "Uncertain",
   "provenance.noSources": "No source checked yet",
   "legend.title": "Legend",
+  "minimap.label": "Minimap",
   "legend.toggle": "Legend",
   "legend.openOcean": "Open ocean (needs deep-water ships)",
   "legend.river": "River",

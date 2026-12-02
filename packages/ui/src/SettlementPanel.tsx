@@ -102,8 +102,8 @@ export function SettlementPanel({ s, econ: e, actions, onClose }: SettlementPane
       <h2 className={styles.cityName}>
         {s.name}
         {(e?.isCapital ?? s.isCapital) && (
-          <span title={t('settlement.capital')} aria-label={t('settlement.capital')}>
-            <CrownIcon />
+          <span title={t('settlement.capital')}>
+            <CrownIcon label={t('settlement.capital')} />
           </span>
         )}
         <span
@@ -111,7 +111,7 @@ export function SettlementPanel({ s, econ: e, actions, onClose }: SettlementPane
           className={styles.sizeBadge}
           data-testid="city-size"
         >
-          <SizeIcon tier={tier} />
+          <SizeIcon tier={tier} label={t('city.size', { name: typeName, tier })} />
         </span>
         {s.isPort && <span title={t('settlement.port')}>⚓</span>}
         <span className={styles.hoverInfo} tabIndex={0} data-testid="provenance">
