@@ -7,7 +7,12 @@ Started 3 December 2026, from Build Prompt v3 (`docs/BRIEF_V3.md`), Pillar D ite
 - **"While you waited."** At the start of the player's turn, a short digest of what the other realms did, ranked by how much it matters to the player (wars on them and their allies first, then neighbours, then great events far away). It replaces the "Elsewhere" list of the turn summary.
 - **The Chronicle.** A running history of the campaign in the style of a medieval annal: reigns, wars, marriages, disasters and achievements, written deterministically from the events with original wording. Each ruler gets an obituary page when their reign ends. On demand it exports as a printable web page (the browser's Save as PDF makes the PDF).
 
-## Questions for the owner (with recommendations; work starts on the recommendations)
+## Owner decisions (3 December 2026)
+1. **Chronicle voice: (b)** an old-fashioned annal voice, readable and sober, with a faith-neutral calendar.
+2. **Battle pages: (b)** only the player's own battles (including allies who joined on the player's side).
+3. **"While you waited": (a)** inside the turn summary, replacing "Elsewhere", ranked, top 3 highlighted.
+
+## Questions put to the owner (with recommendations)
 1. **Chronicle voice:** (a) a sober annal in plain modern English ("In the year 1006 the Kalbids of Sicily declared war on the Empire.") — recommended; (b) a mock-medieval voice ("In this year…, and great was the sorrow").
 2. **Which battles get a page:** (a) every battle you fight, plus large battles between others within your reach — recommended; (b) only your own battles.
 3. **Where "while you waited" appears:** (a) inside the turn summary, replacing "Elsewhere", ranked, with the top 3 items highlighted — recommended; (b) a separate card before the summary.
