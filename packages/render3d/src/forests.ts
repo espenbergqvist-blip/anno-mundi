@@ -7,6 +7,25 @@ import * as THREE from 'three';
 import type { MapInput } from '@anno/render';
 import { groundAt, type HeightField } from './heights.ts';
 import { mergeParts, part } from './geometry.ts';
+import { CARD, frameOf, impostorMaterials, type VariantName } from './treeImpostors.ts';
+
+/**
+ * Kinds drawn as photographed cut-outs (Phase 14a): the variants each may use, and the height
+ * of a typical one in tile units. Reeds keep their modelled shape.
+ */
+export const PHOTO: Partial<Record<string, { variants: VariantName[]; height: number }>> = {
+  conifer: { variants: ['fir_a', 'fir_b'], height: 0.28 },
+  cypress: { variants: ['cypress'], height: 0.28 },
+  broadleaf: { variants: ['broadleaf_a', 'broadleaf_b', 'olive'], height: 0.24 },
+  birch: { variants: ['broadleaf_a'], height: 0.24 },
+  jungle: { variants: ['broadleaf_b', 'broadleaf_a', 'acacia'], height: 0.3 },
+  acacia: { variants: ['acacia'], height: 0.2 },
+  palm: { variants: ['palm'], height: 0.24 },
+  bush: { variants: ['shrub_a', 'shrub_b', 'shrub_d'], height: 0.06 },
+  dryBush: { variants: ['dry_bush'], height: 0.045 },
+  rock: { variants: ['rock_a', 'rock_b'], height: 0.05 },
+};
+let photoMats: ReturnType<typeof impostorMaterials> | null = null;
 
 function hash(i: number): number {
   let h = Math.imul(i ^ 0x9e3779b9, 0x85ebca6b);
@@ -184,6 +203,43 @@ export function forestFor(
     }
   }
   const group = new THREE.Group();
+  // Photographed kinds: one instanced card mesh for all of them.
+  const cardMs: number[] = [];
+  const cardFrames: number[] = [];
+  let photoShadow = false;
+  for (const kind of Object.keys(lists) as (keyof typeof KINDS)[]) {
+    const photo = PHOTO[kind];
+    const ms = lists[kind];
+    if (!photo || !ms.length) continue;
+    if (!SMALL.has(kind)) photoShadow = true;
+    for (let k = 0; k < ms.length; k += 16) {
+      // Pick a variant from the instance's position (fixed per tree).
+      const pick = hash(Math.floor(ms[k + 12]! * 977) ^ Math.floor(ms[k + 14]! * 613));
+      const v = photo.variants[Math.floor(pick * photo.variants.length)]!;
+      const [row, half, centre] = frameOf(v);
+      const h = photo.height;
+      for (let j = 0; j < 16; j++) cardMs.push(j < 12 && j % 4 !== 3 ? ms[k + j]! * h : ms[k + j]!);
+      cardFrames.push(row, half, centre);
+    }
+    ms.length = 0;
+  }
+  if (cardMs.length) {
+    photoMats ??= impostorMaterials();
+    const n = cardMs.length / 16;
+    const geo = new THREE.InstancedBufferGeometry().copy(
+      CARD as unknown as THREE.InstancedBufferGeometry,
+    );
+    geo.setAttribute('aFrame', new THREE.InstancedBufferAttribute(new Float32Array(cardFrames), 3));
+    const inst = new THREE.InstancedMesh(geo, photoMats.material, n);
+    inst.instanceMatrix.array.set(cardMs);
+    inst.customDepthMaterial = photoMats.depth;
+    inst.castShadow = photoShadow;
+    inst.receiveShadow = true;
+    // Cards turn to the camera: widen the bounds by a tree's size.
+    inst.computeBoundingSphere();
+    inst.boundingSphere!.radius += 0.4;
+    group.add(inst);
+  }
   for (const kind of Object.keys(lists) as (keyof typeof KINDS)[]) {
     const ms = lists[kind];
     if (!ms.length) continue;

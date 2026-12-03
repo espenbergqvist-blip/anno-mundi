@@ -1,0 +1,77 @@
+{
+  "frame": 128,
+  "azimuths": 8,
+  "elevations": [0.35, 1],
+  "variants": [
+    {
+      "name": "fir_a",
+      "half": 0.556,
+      "centre": 0.5
+    },
+    {
+      "name": "fir_b",
+      "half": 0.58,
+      "centre": 0.5
+    },
+    {
+      "name": "cypress",
+      "half": 0.51,
+      "centre": 0.5
+    },
+    {
+      "name": "broadleaf_a",
+      "half": 0.758,
+      "centre": 0.5
+    },
+    {
+      "name": "broadleaf_b",
+      "half": 0.839,
+      "centre": 0.5
+    },
+    {
+      "name": "olive",
+      "half": 0.994,
+      "centre": 0.5
+    },
+    {
+      "name": "acacia",
+      "half": 0.941,
+      "centre": 0.5
+    },
+    {
+      "name": "palm",
+      "half": 0.654,
+      "centre": 0.5
+    },
+    {
+      "name": "shrub_a",
+      "half": 0.728,
+      "centre": 0.5
+    },
+    {
+      "name": "shrub_b",
+      "half": 0.768,
+      "centre": 0.5
+    },
+    {
+      "name": "shrub_d",
+      "half": 0.759,
+      "centre": 0.5
+    },
+    {
+      "name": "dry_bush",
+      "half": 0.791,
+      "centre": 0.5
+    },
+    {
+      "name": "rock_a",
+      "half": 1.218,
+      "centre": 0.5
+    },
+    {
+      "name": "rock_b",
+      "half": 1.672,
+      "centre": 0.5
+    }
+  ]
+}

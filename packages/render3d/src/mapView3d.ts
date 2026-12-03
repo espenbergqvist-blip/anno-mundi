@@ -34,6 +34,7 @@ import { cloudShade, cloudShow, cloudTime, makeClouds, paperMix } from './clouds
 import { settlementModel, siegeRing, townRadius } from './settlements.ts';
 import { agentModel, armyModel } from './armies.ts';
 import { forestFor } from './forests.ts';
+import { linkTreeFog } from './treeImpostors.ts';
 import { riverMesh } from './rivers.ts';
 import { tradeRoutes, tradeTime } from './trade.ts';
 
@@ -158,6 +159,7 @@ export async function createMapView3D(host: HTMLElement, opts: MapViewOptions): 
   // ---- terrain ----
   const overlays = makeOverlays(map);
   const terrain = makeTerrainMaterial(map, overlays, makeReliefTexture(field));
+  linkTreeFog(terrain.uniforms.uFog, terrain.uniforms.uFogOn, map.cols, map.rows);
   // The photographed ground materials arrive after the map is shown (art upgrade, step 1).
   void loadGroundTextures()
     .then((g) => {

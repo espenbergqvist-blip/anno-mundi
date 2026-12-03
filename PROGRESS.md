@@ -1,7 +1,9 @@
 # PROGRESS
 
 ## Current phase
-**Phase 13b — Faces and stories, part 2: battle pages, "while you waited", the Chronicle** (Build Prompt v3, Pillar D items 2, 3 and 6). Started 3 December 2026 on the `phase-13b` branch. Owner decisions: annal voice with a faith-neutral calendar (1b); full battle pages only for the player's own battles (2b); digest inside the turn summary, ranked, top three highlighted (3a). Plan: `docs/PHASE13B_PLAN.md`. Built and tested on 3 December 2026. **Approved by the owner on 3 December 2026.** Report: `docs/PHASE13B_REPORT.md`.
+**Phase 14a — A world in motion, part 1: a living landscape** (Build Prompt v3, Pillar D items 1, 4 and 5 and Pillar E). Started 3 December 2026 on the `phase-14a` branch; Phase 14 split into 14a and 14b by owner decision. Owner decisions: build straight away in the agreed art style (no samples); event cinematics on by default for the player's moments and world events (in 14b). Plan: `docs/PHASE14_PLAN.md`.
+
+**Phase 13b — Faces and stories, part 2: battle pages, "while you waited", the Chronicle** (Build Prompt v3, Pillar D items 2, 3 and 6). Started 3 December 2026 on the `phase-13b` branch. Owner decisions: annal voice with a faith-neutral calendar (1b); full battle pages only for the player's own battles (2b); digest inside the turn summary, ranked, top three highlighted (3a). Plan: `docs/PHASE13B_PLAN.md`. Built and tested on 3 December 2026. **Approved by the owner on 3 December 2026, tagged `phase-13b`, merged to `main` and deployed.** Report: `docs/PHASE13B_REPORT.md`.
 
 **Phase 13a — Faces and stories, part 1: a harder computer, portraits, event pictures** (Build Prompt v3, Pillar C items 3–4, plus owner requests). Started 3 December 2026 on the `phase-13a` branch; Phase 13 split into 13a and 13b by owner decision. Owner decisions: portrait style A (manuscript miniature); Normal clearly harder. Plan: `docs/PHASE13A_PLAN.md`. Built and tested on 3 December 2026. **Approved by the owner on 3 December 2026, tagged `phase-13a`, merged to `main` and deployed.** Report: `docs/PHASE13A_REPORT.md`.
 

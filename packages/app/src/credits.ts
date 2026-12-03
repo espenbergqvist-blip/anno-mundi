@@ -42,6 +42,13 @@ export const DATA_CREDITS: CreditRow[] = [
     url: 'https://polyhaven.com',
   },
   {
+    name: 'Tree, shrub and rock models: Fir Tree 01, Tree Small 02, Island Tree 01 and 02, Jacaranda Tree, Searsia Lucida, Boulder 01, Namaqualand Boulder 02',
+    by: 'Poly Haven: Rob Tuytel, Rico Cilliers, James Ray Cock, Jenelle van Heerden and Greg Zaal',
+    licence: 'CC0 1.0',
+    use: 'The trees, bushes and stones of the 3D map, photographed into picture sheets',
+    url: 'https://polyhaven.com',
+  },
+  {
     name: 'Loading-screen pictures: 26 objects and manuscripts, 1000–1500 (each named on its picture)',
     by: 'The Metropolitan Museum of Art, Open Access',
     licence: 'CC0 1.0',
