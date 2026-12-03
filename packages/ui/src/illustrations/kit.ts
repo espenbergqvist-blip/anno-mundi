@@ -581,13 +581,13 @@ export function figure(p: Pen, x: number, y: number, h: number, o: FigureOpts): 
   out += `<circle cx="${f(ax)}" cy="${f(ay)}" r="${f(h * 0.035)}" fill="${o.skin}" stroke="${INK}" stroke-width="0.3"/>`;
   if (o.pose === 'book')
     out += p.shape(
-      `M${f(ax - h * 0.02)} ${f(ay - h * 0.08)} h${f(dir * h * 0.14)} v${f(h * 0.1)} h-${f(dir * h * 0.14)} Z`,
+      `M${f(ax - h * 0.02)} ${f(ay - h * 0.08)} h${f(dir * h * 0.14)} v${f(h * 0.1)} h${f(-dir * h * 0.14)} Z`,
       '#8a2a22',
       { line: 0.4 },
     );
   if (o.pose === 'offer')
     out += p.shape(
-      `M${f(ax)} ${f(ay - h * 0.04)} h${f(dir * h * 0.12)} v-${f(h * 0.08)} h-${f(dir * h * 0.12)} Z`,
+      `M${f(ax)} ${f(ay - h * 0.04)} h${f(dir * h * 0.12)} v-${f(h * 0.08)} h${f(-dir * h * 0.12)} Z`,
       GOLD,
       { line: 0.4 },
     );

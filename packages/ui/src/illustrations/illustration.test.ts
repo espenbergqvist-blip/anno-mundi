@@ -55,6 +55,8 @@ describe('event pictures (Phase 13a)', () => {
       expect(a, p.event).toMatch(/^<svg [^>]*viewBox="0 0 420 200"/);
       expect(a, p.event).not.toContain('NaN');
       expect(a, p.event).not.toContain('undefined');
+      // A negative length written after a minus sign ("h--8") is not a number to the browser.
+      expect(a, p.event).not.toContain('--');
       expect(eventPictureSvg(p, 420, p.event)).toBe(a);
     }
   });
@@ -65,6 +67,7 @@ describe('event pictures (Phase 13a)', () => {
         const svg = eventPictureSvg({ event: `t_${scene}_${setting}`, scene, setting });
         expect(svg, `${scene}/${setting}`).not.toContain('NaN');
         expect(svg, `${scene}/${setting}`).not.toContain('undefined');
+        expect(svg, `${scene}/${setting}`).not.toContain('--');
       }
   });
 
