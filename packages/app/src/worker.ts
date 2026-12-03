@@ -60,6 +60,9 @@ import {
   type Season,
   type Pacing,
   contactsOf,
+  alliesOf,
+  overlordOf,
+  vassalsOf,
   groupOf,
   inContact,
   DIFFICULTIES,
@@ -161,6 +164,8 @@ export interface WorkerGameView {
   goal: ReturnType<typeof goalProgress> | null;
   /** Realms in diplomatic contact with the player (the turn summary's "Near me" filter). */
   contacts: string[];
+  /** Phase 13b: who matters most to the player, for ranking "while you waited". */
+  standing: { enemies: string[]; friends: string[]; neighbours: string[] };
   /** The player's settlements with nothing in their building queue (owner request). */
   idle: { id: string; name: string; tier: number }[];
   /** The player's armies that have not moved this turn, with no march order and no siege. */
@@ -276,6 +281,35 @@ function idleArmiesOf(s: GameState, me: string): WorkerGameView['idleArmies'] {
         near,
       };
     });
+}
+
+/**
+ * Phase 13b: the realms that matter most to the player: enemies at war, friends (allies, overlord,
+ * vassals) and neighbours (owners of settlements bordering the player's). Sorted, display only.
+ */
+function standingOf(
+  s: GameState,
+  me: string,
+): { enemies: string[]; friends: string[]; neighbours: string[] } {
+  const enemies = s.wars
+    .map((w) => w.split('|'))
+    .filter((p) => p.includes(me))
+    .map((p) => (p[0] === me ? p[1]! : p[0]!));
+  const lord = overlordOf(s, me);
+  const friends = [...alliesOf(s, me), ...vassalsOf(s, me), ...(lord ? [lord] : [])];
+  const near = new Set<string>();
+  for (const id of sortedIds(s.settlements)) {
+    if (s.settlements[id]!.owner !== me) continue;
+    for (const n of world.neighbours[id] ?? []) {
+      const o = s.settlements[n]?.owner;
+      if (o && o !== me && o !== 'independent') near.add(o);
+    }
+  }
+  return {
+    enemies: [...new Set(enemies)].sort(),
+    friends: [...new Set(friends)].sort(),
+    neighbours: [...near].sort(),
+  };
 }
 
 /** The nearest settlement's name to a tile (outliner and idle lists). */
@@ -469,6 +503,7 @@ function view(): WorkerGameView {
     rulers: rulersOf(s),
     goal: me ? goalProgress(world, s, me) : null,
     contacts: me ? contactsOf(world, s, me) : [],
+    standing: me ? standingOf(s, me) : { enemies: [], friends: [], neighbours: [] },
     idle: me
       ? sortedIds(s.settlements)
           .filter((id) => {

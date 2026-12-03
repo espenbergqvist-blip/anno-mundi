@@ -1,5 +1,12 @@
 import { useEffect, useState } from 'react';
 import { t } from './i18n.ts';
+import {
+  DIGEST_TOP,
+  DIGEST_TOP_MIN_SCORE,
+  digestScore,
+  rankDigest,
+  type Standing,
+} from './digest.ts';
 import styles from './ui.module.css';
 import type { GameView, StatsView, SummaryLineView } from './views.ts';
 import { EventPicture } from './illustrations/EventPicture.tsx';
@@ -117,6 +124,7 @@ export function TurnSummary({
   onClose,
   onOpenReport,
   contacts,
+  standing,
 }: {
   title: string;
   lines: SummaryLineView[];
@@ -124,6 +132,8 @@ export function TurnSummary({
   onOpenReport?: ((index: number) => void) | undefined;
   /** Realms in contact with the player; "Near me" shows news about them (Phase 9 follow-up). */
   contacts?: readonly string[] | undefined;
+  /** Phase 13b: enemies, friends and neighbours, to rank "while you waited". */
+  standing?: { enemies: string[]; friends: string[]; neighbours: string[] } | undefined;
 }) {
   const [filter, setFilterState] = useState<ElsewhereFilter>(storedFilter);
   const setFilter = (f: ElsewhereFilter) => {
@@ -156,7 +166,17 @@ export function TurnSummary({
       l.text
     );
   const mine = lines.filter((l) => l.mine);
-  const allOthers = lines.filter((l) => !l.mine);
+  // Phase 13b (owner decision): "while you waited", ranked by how much it matters to the player.
+  const st: Standing = {
+    enemies: standing?.enemies ?? [],
+    friends: standing?.friends ?? [],
+    neighbours: standing?.neighbours ?? [],
+    contacts: contacts ?? [],
+  };
+  const allOthers = rankDigest(
+    lines.filter((l) => !l.mine),
+    st,
+  );
   const others = allOthers.filter((l) =>
     filter === 'all'
       ? true
@@ -164,7 +184,12 @@ export function TurnSummary({
         ? WAR_KINDS.has(l.kind)
         : filter === 'rulers'
           ? RULER_KINDS.has(l.kind)
-          : l.global === true || (l.realms ?? []).some((r) => near.has(r)),
+          : l.global === true ||
+            (l.realms ?? []).some((r) => near.has(r)) ||
+            digestScore(l, st) >= DIGEST_TOP_MIN_SCORE,
+  );
+  const top = new Set(
+    others.slice(0, DIGEST_TOP).filter((l) => digestScore(l, st) >= DIGEST_TOP_MIN_SCORE),
   );
   return (
     <aside
@@ -194,7 +219,9 @@ export function TurnSummary({
       </ul>
       {allOthers.length > 0 && (
         <>
-          <h3 className={styles.sectionTitle}>{t('summary.others')}</h3>
+          <h3 className={styles.sectionTitle} data-testid="waited-title">
+            {t('summary.others')}
+          </h3>
           <div className={styles.summaryFilters} role="group" aria-label={t('summary.filter')}>
             {(['near', 'wars', 'rulers', 'all'] as const).map((f) => (
               <button
@@ -217,7 +244,11 @@ export function TurnSummary({
           )}
           <ul className={styles.summaryList} data-testid="elsewhere-list">
             {others.slice(0, ELSEWHERE_MAX).map((l, i) => (
-              <li key={i} className={styles[`line_${l.kind}`]}>
+              <li
+                key={i}
+                className={`${styles[`line_${l.kind}`] ?? ''} ${top.has(l) ? styles.digestTop : ''}`}
+                data-top={top.has(l) ? '' : undefined}
+              >
                 {body(l)}
               </li>
             ))}

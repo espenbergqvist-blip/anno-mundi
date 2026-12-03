@@ -68,6 +68,14 @@ test('idle settlements list and the Elsewhere filter', async ({ page }) => {
     await expect(page.getByTestId('turn-summary')).toBeVisible();
   }
   await expect(page.getByTestId('elsewhere-near')).toHaveAttribute('aria-pressed', 'true');
+  // Phase 13b: the section is "While you waited", ranked; highlighted lines come first.
+  await expect(page.getByTestId('waited-title')).toHaveText('While you waited');
+  const tops = await page.getByTestId('elsewhere-list').locator('li[data-top]').count();
+  if (tops > 0)
+    await expect(page.getByTestId('elsewhere-list').locator('li').first()).toHaveAttribute(
+      'data-top',
+      '',
+    );
   const shown = () => page.getByTestId('elsewhere-list').locator('li').count();
   const near = await shown();
   await page.getByTestId('elsewhere-all').click();

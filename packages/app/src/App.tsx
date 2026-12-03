@@ -2603,6 +2603,7 @@ export function App({ map, worker }: { map: MapInput; worker: Comlink.Remote<Wor
           onClose={() => setSummary(null)}
           onOpenReport={(i) => setReport(summary.reports[i] ?? null)}
           contacts={game?.contacts}
+          standing={game?.standing}
         />
       )}
       {battle && (
