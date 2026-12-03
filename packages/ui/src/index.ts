@@ -47,6 +47,22 @@ export { WarDeclarations, type WarAlertView } from './WarAlert.tsx';
 export { Term, TermText, Breakdown, parseTermLinks, type BreakdownLine } from './tips/Term.tsx';
 export { Outliner, sortSettlements, type OutlinerView, type OutlinerKind } from './Outliner.tsx';
 export { Ledger, filterLedger, LEDGER_GROUPS, type LedgerLineView } from './Ledger.tsx';
+export { Chronicle, exportChronicle, chroniclePerson } from './Chronicle.tsx';
+export {
+  buildChronicle,
+  buildObituary,
+  annalYears,
+  entryClause,
+  realmPhrase,
+  variantKey,
+  CHRONICLE_VARIANTS,
+  type ChronicleView,
+  type ChronicleEntryView,
+  type ChroniclePerson,
+  type ChronicleChapter,
+  type Obituary,
+} from './chronicleText.ts';
+export { chronicleHtml } from './chronicleExport.ts';
 export * from './icons/iconFor.ts';
 export { GLYPHS, GLYPH_GROUPS, GENERIC_GLYPH } from './icons/glyphs.ts';
 export { DiplomacyWindow, ME, resolveDealItems } from './Diplomacy.tsx';

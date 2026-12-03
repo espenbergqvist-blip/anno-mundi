@@ -61,6 +61,7 @@ export const ACTIONS = [
   { id: 'encyclopedia', group: 'windows', defaultKey: 'e', label: 'keys.encyclopedia' },
   { id: 'idle', group: 'windows', defaultKey: 'i', label: 'keys.idle' },
   { id: 'ledger', group: 'windows', defaultKey: 'l', label: 'keys.action.ledger' },
+  { id: 'chronicle', group: 'windows', defaultKey: 'y', label: 'keys.action.chronicle' },
   { id: 'outliner', group: 'windows', defaultKey: 'o', label: 'keys.action.outliner' },
   { id: 'nextSettlement', group: 'select', defaultKey: '.', label: 'keys.action.nextSettlement' },
   { id: 'prevSettlement', group: 'select', defaultKey: ',', label: 'keys.action.prevSettlement' },

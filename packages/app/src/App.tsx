@@ -36,6 +36,8 @@ import {
   TechWindow,
   Ledger,
   type LedgerLineView,
+  Chronicle,
+  type ChronicleView,
   Outliner,
   type OutlinerView,
   AttackAlerts,
@@ -189,6 +191,7 @@ type Dialog =
   | 'family'
   | 'tech'
   | 'ledger'
+  | 'chronicle'
   | 'encyclopedia'
   | 'settings'
   | 'keys'
@@ -1636,6 +1639,15 @@ export function App({ map, worker }: { map: MapInput; worker: Comlink.Remote<Wor
     setDialog('ledger');
   }, [worker, game?.playerFactionId]);
 
+  /** Phase 13b: the Chronicle of the realm being played. */
+  const [chronicle, setChronicle] = useState<ChronicleView | null>(null);
+  const openChronicle = useCallback(async () => {
+    const f = game?.playerFactionId;
+    if (!f) return;
+    setChronicle(await worker.chronicleOf(f));
+    setDialog('chronicle');
+  }, [worker, game?.playerFactionId]);
+
   const openTech = useCallback(async () => {
     setTechs(await worker.tech());
     setDialog('tech');
@@ -2023,6 +2035,9 @@ export function App({ map, worker }: { map: MapInput; worker: Comlink.Remote<Wor
       case 'ledger':
         if (mine) void openLedger();
         break;
+      case 'chronicle':
+        if (mine) void openChronicle();
+        break;
       case 'outliner':
         if (mine) toggleOutliner();
         break;
@@ -2260,6 +2275,7 @@ export function App({ map, worker }: { map: MapInput; worker: Comlink.Remote<Wor
       dialog === 'family' ||
       dialog === 'tech' ||
       dialog === 'ledger' ||
+      dialog === 'chronicle' ||
       dialog === 'encyclopedia'
     )
       audio.play('open');
@@ -2525,6 +2541,7 @@ export function App({ map, worker }: { map: MapInput; worker: Comlink.Remote<Wor
           onFamily={() => void openFamily()}
           onTech={() => void openTech()}
           onLedger={() => void openLedger()}
+          onChronicle={() => void openChronicle()}
           onEncyclopedia={() => setDialog('encyclopedia')}
           onSettings={() => setDialog('settings')}
           idleCount={(game?.idle.length ?? 0) + (game?.idleArmies.length ?? 0)}
@@ -2689,6 +2706,9 @@ export function App({ map, worker }: { map: MapInput; worker: Comlink.Remote<Wor
         <SealStamp key={stamp.n} x={stamp.x} y={stamp.y} realm={stamp.realm} onDone={clearStamp} />
       )}
       {dialog === 'ledger' && <Ledger lines={ledgerLines} onClose={() => setDialog(null)} />}
+      {dialog === 'chronicle' && chronicle && (
+        <Chronicle v={chronicle} onClose={() => setDialog(null)} />
+      )}
       {tutorial && !tutorial.hidden && game && !handover && inGame && (
         <TutorialCard
           v={tutorialView(tutorial, game.turn)}

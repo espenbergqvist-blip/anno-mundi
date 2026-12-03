@@ -16,6 +16,7 @@ const WINDOW_OF: Partial<Record<ActionId, string>> = {
   diplomacy: 'diplomacy',
   tech: 'tech',
   ledger: 'ledger',
+  chronicle: 'chronicle',
   encyclopedia: 'encyclopedia',
   settings: 'settings',
   keys: 'keys',

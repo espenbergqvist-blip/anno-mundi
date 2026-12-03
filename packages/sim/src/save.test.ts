@@ -88,7 +88,7 @@ describe('save migrations', () => {
     expect(r.save.state.settlements['dd']!.garrison.length).toBeGreaterThan(0);
   });
 
-  for (const version of [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11]) {
+  for (const version of [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12]) {
     it(`upgrades the format ${version} fixture save to an observer game that keeps its calendar and plays on`, () => {
       const raw = fixture(version);
       const r = readSave(raw, ctx);
@@ -143,5 +143,34 @@ describe('the message ledger (Phase 12b)', () => {
     expect(save.stateHash).toBe(makeSave(s, [], 'test').stateHash);
     const r = readSave(JSON.parse(JSON.stringify(save)));
     expect(r.ok && r.save.ledger).toEqual([ledger[1]]);
+  });
+});
+
+describe('the Chronicle (Phase 13b)', () => {
+  it('a format 12 save gains an empty Chronicle and keeps its ledger', () => {
+    const r = readSave(fixture(12), ctx);
+    expect(r.ok).toBe(true);
+    if (!r.ok) return;
+    expect(r.migratedFrom).toBe(12);
+    expect(r.save.chronicle).toEqual([]);
+    expect(r.save.ledger).toEqual([]);
+  });
+  it('keeps every entry of the whole campaign and does not touch the state hash', () => {
+    const s = testGame(world);
+    const chronicle = [
+      { turn: 0, kind: 'reign', realm: 'alpha', character: 'c1', name: 'Ada', a: 'start' },
+      { turn: s.meta.turn + 500, kind: 'war', realm: 'alpha', a: 'alpha', b: 'beta' },
+      { turn: 3, kind: 'world', a: 'schism_1054' },
+    ];
+    const save = makeSave(s, [], 'test', undefined, [], chronicle);
+    expect(save.chronicle).toEqual(chronicle);
+    expect(save.stateHash).toBe(makeSave(s, [], 'test').stateHash);
+    const r = readSave(JSON.parse(JSON.stringify(save)));
+    expect(r.ok && r.save.chronicle).toEqual(chronicle);
+  });
+  it('refuses an entry with text in it', () => {
+    const save = JSON.parse(JSON.stringify(makeSave(testGame(world), [], 'test')));
+    save.chronicle = [{ turn: 1, kind: 'war', text: 'In the year…' }];
+    expect(readSave(save).ok).toBe(false);
   });
 });

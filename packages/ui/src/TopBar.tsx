@@ -28,6 +28,8 @@ export interface TopBarProps {
   onTech?: (() => void) | undefined;
   /** Phase 12b: the message ledger. */
   onLedger?: (() => void) | undefined;
+  /** Phase 13b: the Chronicle. */
+  onChronicle?: (() => void) | undefined;
   /** Phase 8: the encyclopedia (also in observer mode). */
   onEncyclopedia?: (() => void) | undefined;
   onSettings?: (() => void) | undefined;
@@ -78,6 +80,7 @@ export function TopBar({
   onFamily,
   onTech,
   onLedger,
+  onChronicle,
   onEncyclopedia,
   onSettings,
   idleCount,
@@ -269,6 +272,17 @@ export function TopBar({
           data-testid="ledger-button"
         >
           {t('top.ledger')}
+        </button>
+      )}
+      {faction && onChronicle && (
+        <button
+          type="button"
+          className={styles.button}
+          onClick={onChronicle}
+          title={t('top.chronicleHint')}
+          data-testid="chronicle-button"
+        >
+          {t('top.chronicle')}
         </button>
       )}
       {faction && onDiplomacy && (

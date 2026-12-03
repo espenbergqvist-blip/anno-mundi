@@ -347,6 +347,32 @@ export const LedgerEntrySchema = z
   .strict();
 export type LedgerEntry = z.infer<typeof LedgerEntrySchema>;
 
+/**
+ * Phase 13b: one entry of the Chronicle, the running history of the campaign. Structured and
+ * compact (ids and numbers, never text): the words are written when the Chronicle is shown, so the
+ * same game always reads the same way and the text can be translated later. Kept outside the game
+ * state like the ledger, so it never affects the state hash, and kept for the whole campaign.
+ */
+export const ChronicleEntrySchema = z
+  .object({
+    turn: z.number().int().min(0),
+    /** What happened (see packages/app/src/chronicle.ts for the list). */
+    kind: z.string().min(1),
+    /** Whose Chronicle the entry belongs to; absent = world history, in every realm's Chronicle. */
+    realm: z.string().optional(),
+    /** Realms (or, for a few kinds, other ids such as a building chain or a world event). */
+    a: z.string().optional(),
+    b: z.string().optional(),
+    c: z.string().optional(),
+    settlement: z.string().optional(),
+    character: z.string().optional(),
+    /** The person's name when it was written, in case they cannot be found later. */
+    name: z.string().optional(),
+    n: z.number().int().optional(),
+  })
+  .strict();
+export type ChronicleEntry = z.infer<typeof ChronicleEntrySchema>;
+
 export const SaveFileSchema = z
   .object({
     saveVersion: z.number().int().min(1),
@@ -358,6 +384,7 @@ export const SaveFileSchema = z
     state: z.unknown(),
     recentLog: z.array(z.array(CommandSchema)),
     ledger: z.array(LedgerEntrySchema),
+    chronicle: z.array(ChronicleEntrySchema),
   })
   .strict();
 
@@ -373,6 +400,8 @@ export interface SaveFile {
   recentLog: Command[][];
   /** Phase 12b: the message ledger of the last LEDGER_TURNS turns. */
   ledger: LedgerEntry[];
+  /** Phase 13b: the Chronicle of the whole campaign. */
+  chronicle: ChronicleEntry[];
 }
 
 /** How many past turns of commands a save keeps. */
@@ -392,6 +421,7 @@ export function makeSave(
   /** `hashState(state)`, when the caller has already worked it out (it is the slow part). */
   stateHash: string = hashState(state),
   ledger: readonly LedgerEntry[] = [],
+  chronicle: readonly ChronicleEntry[] = [],
 ): SaveFile {
   return {
     saveVersion: SAVE_VERSION,
@@ -403,6 +433,7 @@ export function makeSave(
     state,
     recentLog: log.slice(-RECENT_LOG_TURNS).map((t) => [...t]),
     ledger: trimLedger(ledger, state.meta.turn),
+    chronicle: [...chronicle],
   };
 }
 
@@ -646,6 +677,19 @@ export const MIGRATIONS: Readonly<
       state: migrated,
       stateHash: hashState(migrated),
       ledger: [],
+    };
+  },
+  /** v12 → v13: the Chronicle (Phase 13b) starts empty. */
+  12: (save) => {
+    const state = save['state'] as Json;
+    const meta = state['meta'] as Json;
+    const migrated: Json = { ...state, meta: { ...meta, saveVersion: 13 } };
+    return {
+      ...save,
+      saveVersion: 13,
+      state: migrated,
+      stateHash: hashState(migrated),
+      chronicle: [],
     };
   },
   /** v6 → v7: realm events (Phase 6b) start with none fired and none pending. */
