@@ -23,3 +23,4 @@ Ideas that are out of scope for the current phase. Each needs owner approval bef
 | The computer realms plan a second attack with an army that won a battle earlier in the same turn | 2026-12-02 | Phase 12b lets armies march on after a win; the military AI still plans one attack per army per turn |
 
 - **Achievements and the Hall of Chronicles** (Build Prompt v3, Pillar F item 7): local achievements and a gallery of finished campaigns with their exported Chronicles. Owner decision 3 December 2026: a later phase, not 15b.
+- **A desktop app** (Build Prompt v3, Pillar G item 3, dream tier): a small native wrapper for Mac and Windows. Owner decision 3 December 2026: not now. The installable web app (Phase 16a) opens in its own window. A native app would need a new toolchain and paid code-signing certificates. Revisit after the outside playtests.
