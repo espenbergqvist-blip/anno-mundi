@@ -20,6 +20,8 @@ export interface TitleScreenProps {
   onSettings: () => void;
   onEncyclopedia: () => void;
   onCredits: () => void;
+  /** Phase 16b: the achievements window. */
+  onAchievements?: (() => void) | undefined;
   /** True until the first click or key press (browsers keep sound off until then). */
   soundWaiting: boolean;
   version: string;
@@ -65,6 +67,11 @@ export function TitleScreen(p: TitleScreenProps) {
           {item(t('front.encyclopedia'), p.onEncyclopedia, 'encyclopedia')}
           {item(t('front.credits'), p.onCredits, 'credits')}
         </div>
+        {p.onAchievements && (
+          <div className={fd.menuRow}>
+            {item(t('achievements.open'), p.onAchievements, 'achievements')}
+          </div>
+        )}
         {p.onInstall && item(t('front.install'), p.onInstall, 'install', t('front.installHint'))}
       </nav>
       <p className={fd.titleFoot}>

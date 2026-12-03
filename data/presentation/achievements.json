@@ -1,0 +1,358 @@
+[
+  {
+    "id": "first_turn",
+    "group": "time",
+    "title": "The first page",
+    "text": "End your first turn.",
+    "condition": {
+      "kind": "turns",
+      "count": 1
+    }
+  },
+  {
+    "id": "hundred_turns",
+    "group": "time",
+    "title": "A long reign of play",
+    "text": "Play 100 turns in one game.",
+    "condition": {
+      "kind": "turns",
+      "count": 100
+    }
+  },
+  {
+    "id": "year_1100",
+    "group": "time",
+    "title": "A new century",
+    "text": "Reach the year 1100 with your realm standing.",
+    "condition": {
+      "kind": "year",
+      "year": 1100
+    }
+  },
+  {
+    "id": "year_1250",
+    "group": "time",
+    "title": "Halfway through the age",
+    "text": "Reach the year 1250 with your realm standing.",
+    "condition": {
+      "kind": "year",
+      "year": 1250
+    }
+  },
+  {
+    "id": "year_1500",
+    "group": "time",
+    "title": "The end of an age",
+    "text": "Reach the year 1500 with your realm standing.",
+    "condition": {
+      "kind": "year",
+      "year": 1500
+    }
+  },
+  {
+    "id": "first_battle",
+    "group": "war",
+    "title": "Blooded",
+    "text": "Win a battle.",
+    "condition": {
+      "kind": "battle"
+    }
+  },
+  {
+    "id": "decisive",
+    "group": "war",
+    "title": "A day remembered",
+    "text": "Win a decisive battle.",
+    "condition": {
+      "kind": "battle",
+      "decisive": true
+    }
+  },
+  {
+    "id": "outnumbered",
+    "group": "war",
+    "title": "Against the odds",
+    "text": "Win a battle against an enemy at least half again as strong as you.",
+    "condition": {
+      "kind": "battle",
+      "outnumberedPct": 150
+    }
+  },
+  {
+    "id": "sea_battle",
+    "group": "war",
+    "title": "Masters of the water",
+    "text": "Win a battle at sea.",
+    "condition": {
+      "kind": "seaBattle"
+    }
+  },
+  {
+    "id": "first_capture",
+    "group": "war",
+    "title": "The gates open",
+    "text": "Take a town.",
+    "condition": {
+      "kind": "capture"
+    }
+  },
+  {
+    "id": "take_constantinople",
+    "group": "war",
+    "title": "The city of the straits",
+    "text": "Take Constantinople.",
+    "condition": {
+      "kind": "capture",
+      "settlement": "constantinople"
+    }
+  },
+  {
+    "id": "take_baghdad",
+    "group": "war",
+    "title": "The round city",
+    "text": "Take Baghdad.",
+    "condition": {
+      "kind": "capture",
+      "settlement": "baghdad"
+    }
+  },
+  {
+    "id": "take_kaifeng",
+    "group": "war",
+    "title": "The capital on the Yellow River",
+    "text": "Take Kaifeng.",
+    "condition": {
+      "kind": "capture",
+      "settlement": "kaifeng"
+    }
+  },
+  {
+    "id": "realm_10",
+    "group": "realm",
+    "title": "A realm of ten towns",
+    "text": "Hold 10 towns at once, more than your realm began with.",
+    "condition": {
+      "kind": "towns",
+      "count": 10
+    }
+  },
+  {
+    "id": "realm_25",
+    "group": "realm",
+    "title": "A great realm",
+    "text": "Hold 25 towns at once, more than your realm began with.",
+    "condition": {
+      "kind": "towns",
+      "count": 25
+    }
+  },
+  {
+    "id": "realm_50",
+    "group": "realm",
+    "title": "An empire",
+    "text": "Hold 50 towns at once, more than your realm began with.",
+    "condition": {
+      "kind": "towns",
+      "count": 50
+    }
+  },
+  {
+    "id": "great_cities",
+    "group": "realm",
+    "title": "Cities of the world",
+    "text": "Hold four of the world's great cities at once: Constantinople, Baghdad, Kaifeng, Chang'an, Cairo, Córdoba, Rome, Samarkand, Venice, Hangzhou, Yaśodharapura or Heian-kyō.",
+    "condition": {
+      "kind": "holdsSome",
+      "settlements": [
+        "constantinople",
+        "baghdad",
+        "kaifeng",
+        "changan",
+        "cairo",
+        "cordoba",
+        "rome",
+        "samarkand",
+        "venice",
+        "hangzhou",
+        "yasodharapura",
+        "heiankyo"
+      ],
+      "count": 4
+    }
+  },
+  {
+    "id": "treasury",
+    "group": "realm",
+    "title": "A full treasury",
+    "text": "Save ten turns of income, and at least 5,000 coin, in your treasury.",
+    "condition": {
+      "kind": "treasury",
+      "amount": 5000,
+      "turnsOfIncome": 10
+    }
+  },
+  {
+    "id": "rich_treasury",
+    "group": "realm",
+    "title": "The envy of kings",
+    "text": "Save thirty turns of income, and at least 20,000 coin, in your treasury.",
+    "condition": {
+      "kind": "treasury",
+      "amount": 20000,
+      "turnsOfIncome": 30
+    }
+  },
+  {
+    "id": "big_town",
+    "group": "wonder",
+    "title": "A crowded town",
+    "text": "Grow a town to 20,000 people.",
+    "condition": {
+      "kind": "population",
+      "count": 20000
+    }
+  },
+  {
+    "id": "great_town",
+    "group": "wonder",
+    "title": "A city of multitudes",
+    "text": "Grow a town to 60,000 people.",
+    "condition": {
+      "kind": "population",
+      "count": 60000
+    }
+  },
+  {
+    "id": "tier_up",
+    "group": "wonder",
+    "title": "Growing walls",
+    "text": "Raise a town to the next size.",
+    "condition": {
+      "kind": "tierUp",
+      "tier": 2
+    }
+  },
+  {
+    "id": "great_city",
+    "group": "wonder",
+    "title": "A great city",
+    "text": "Raise a town to a great city, the largest size.",
+    "condition": {
+      "kind": "tierUp",
+      "tier": 6
+    }
+  },
+  {
+    "id": "builder",
+    "group": "wonder",
+    "title": "Builders",
+    "text": "Complete a building's third level.",
+    "condition": {
+      "kind": "building",
+      "level": 3
+    }
+  },
+  {
+    "id": "scholar",
+    "group": "wonder",
+    "title": "Seekers of knowledge",
+    "text": "Know 10 technologies.",
+    "condition": {
+      "kind": "techs",
+      "count": 10
+    }
+  },
+  {
+    "id": "ambition",
+    "group": "court",
+    "title": "A purpose fulfilled",
+    "text": "Complete one of your ambitions.",
+    "condition": {
+      "kind": "ambitions",
+      "count": 1
+    }
+  },
+  {
+    "id": "three_ambitions",
+    "group": "court",
+    "title": "A realm with a destiny",
+    "text": "Complete three ambitions.",
+    "condition": {
+      "kind": "ambitions",
+      "count": 3
+    }
+  },
+  {
+    "id": "marriage",
+    "group": "court",
+    "title": "A match is made",
+    "text": "See a marriage in your ruling house.",
+    "condition": {
+      "kind": "marriage"
+    }
+  },
+  {
+    "id": "succession",
+    "group": "court",
+    "title": "The crown passes",
+    "text": "See a new ruler take the throne.",
+    "condition": {
+      "kind": "succession"
+    }
+  },
+  {
+    "id": "crisis",
+    "group": "court",
+    "title": "Weathered the storm",
+    "text": "Keep your realm standing to the end of a great crisis.",
+    "condition": {
+      "kind": "crisisEnded"
+    }
+  },
+  {
+    "id": "peace",
+    "group": "peace",
+    "title": "The olive branch",
+    "text": "Make peace after a war.",
+    "condition": {
+      "kind": "peace"
+    }
+  },
+  {
+    "id": "ally",
+    "group": "peace",
+    "title": "A friend in need",
+    "text": "Have an ally join your war.",
+    "condition": {
+      "kind": "allyJoined"
+    }
+  },
+  {
+    "id": "tribute",
+    "group": "peace",
+    "title": "Gifts from afar",
+    "text": "Receive tribute from another realm.",
+    "condition": {
+      "kind": "tribute"
+    }
+  },
+  {
+    "id": "victory",
+    "group": "peace",
+    "title": "The chronicle complete",
+    "text": "Win a campaign.",
+    "condition": {
+      "kind": "victory"
+    }
+  },
+  {
+    "id": "victory_hard",
+    "group": "peace",
+    "title": "Against all comers",
+    "text": "Win a campaign on Hard or Very hard.",
+    "condition": {
+      "kind": "victory",
+      "difficulty": ["hard", "very_hard"]
+    }
+  }
+]

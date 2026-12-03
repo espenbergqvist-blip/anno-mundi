@@ -22,6 +22,7 @@ import {
   WorldEventFileSchema,
   EventPictureFileSchema,
   CinematicsFileSchema,
+  AchievementsFileSchema,
   AmbitionFileSchema,
   ambitionRulesFrom,
   CrisisFileSchema,
@@ -66,6 +67,7 @@ import authoritiesJson from '../../../data/authorities/authorities.json';
 import worldEventsJson from '../../../data/events/world_events.json';
 import eventPicturesJson from '../../../data/presentation/event_pictures.json';
 import cinematicsJson from '../../../data/presentation/cinematics.json';
+import achievementsJson from '../../../data/presentation/achievements.json';
 
 type Glob = Record<string, unknown>;
 const glob = {
@@ -167,6 +169,9 @@ export const eventPictureById = new Map(
 );
 /** Sky events and the places of world events, for the event cinematics (Phase 14b, display only). */
 export const cinematics = CinematicsFileSchema.parse(cinematicsJson);
+/** Phase 16b: achievements (display only). */
+export const achievementDefs = AchievementsFileSchema.parse(achievementsJson);
+export const achievementById = new Map(achievementDefs.map((a) => [a.id, a]));
 /** Ambitions (Phase 15a). */
 export const ambitions = files(glob.ambitions).flatMap((f) => AmbitionFileSchema.parse(f));
 /** Era crises (Phase 15a). */

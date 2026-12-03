@@ -3,6 +3,7 @@ import { join, relative } from 'node:path';
 import {
   EventPictureFileSchema,
   CinematicsFileSchema,
+  AchievementsFileSchema,
   RealmCardFileSchema,
   VignetteFileSchema,
   parseCondition,
@@ -757,8 +758,26 @@ export function presentationProblems(data: GameData, summary: string[]): string[
     if (!settlementIds.has(p.settlement))
       problems.push(`cinematics: ${p.event} place ${p.settlement} is not a settlement`);
   }
+  // Phase 16b: achievements (display only).
+  const achFile = join(dir, 'achievements.json');
+  const achievements = existsSync(achFile) ? parseFile(achFile, AchievementsFileSchema) : [];
+  const achIds = new Set<string>();
+  for (const a of achievements) {
+    if (achIds.has(a.id)) problems.push(`achievements: duplicate id ${a.id}`);
+    achIds.add(a.id);
+    const c = a.condition;
+    const places =
+      c.kind === 'holdsSome'
+        ? c.settlements
+        : c.kind === 'capture' && c.settlement
+          ? [c.settlement]
+          : [];
+    for (const sid of places)
+      if (!settlementIds.has(sid))
+        problems.push(`achievements: ${a.id} names ${sid}, which is not a settlement`);
+  }
   summary.push(
-    `presentation: ${cards.length} realm cards, ${vigs.length} loading pictures, ${pics.length} event pictures, ${cine.skyEvents.length} sky events`,
+    `presentation: ${achievements.length} achievements, ${cards.length} realm cards, ${vigs.length} loading pictures, ${pics.length} event pictures, ${cine.skyEvents.length} sky events`,
   );
   return problems;
 }

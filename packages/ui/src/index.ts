@@ -93,6 +93,7 @@ export {
   type VignetteView,
 } from './FrontDoor.tsx';
 export { CreditsRoll, type CreditsRollSection } from './CreditsRoll.tsx';
+export { AchievementNotice, AchievementsWindow, type AchievementRowView } from './Achievements.tsx';
 
 // Phase 12a: realm emblems.
 export { emblemSpec, emblemSvg, type EmblemInput, type EmblemSpec } from './emblems/emblem.ts';

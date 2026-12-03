@@ -126,6 +126,7 @@ import {
   regionSettlement,
   regionTypes,
   religionById,
+  achievementDefs,
   scenario,
   settlementById,
   unitById,
@@ -133,6 +134,7 @@ import {
 import { factionColor, INDEPENDENT_COLOR, setColourBlind } from './colors.ts';
 import { seenBy } from './workerVis.ts';
 import { chronicleStart, chronicleView, recordChronicle } from './chronicle.ts';
+import { achievementFacts, humanRealms, metAchievements } from './achievements.ts';
 import type { ChronicleView } from '@anno/ui';
 
 /** Game-wide view sent to the screen after every change. */
@@ -1633,6 +1635,9 @@ const api = {
     labels: EventLabels;
     /** Hot-seat: the computer must be handed to the (now active) next player. */
     handover: boolean;
+    /** Phase 16b: the achievements each human realm met at the end of this turn. */
+    achievements: Record<string, string[]>;
+    difficulty: string;
   } {
     if (!turnStart) throw new Error('no game running');
     // Hot-seat (Phase 8): the next human plays before the computer moves.
@@ -1642,7 +1647,15 @@ const api = {
     if (next >= 0) {
       active = next;
       revision++;
-      return { view: view(), events: [], aiWork: {}, labels: labelsFor([]), handover: true };
+      return {
+        view: view(),
+        events: [],
+        aiWork: {},
+        labels: labelsFor([]),
+        handover: true,
+        achievements: {},
+        difficulty: game().rules.difficulty,
+      };
     }
     // Phase 15b: each human realm's town policies become ordinary commands, with their reasons.
     const policyNotes: PolicyNoteView[] = [];
@@ -1703,13 +1716,21 @@ const api = {
       aiWork: r.aiWork,
       labels: { ...labelsFor(r.events), policy: policyNotes },
       handover: live > 1,
+      difficulty: r.state.rules.difficulty,
+      // Every human realm that took part, including one that fell this turn (Phase 16b).
+      achievements: Object.fromEntries(
+        humanRealms(r.state, players).map((f) => [
+          f,
+          metAchievements(achievementDefs, achievementFacts(world, r.state, f), r.events, f),
+        ]),
+      ),
     };
   },
   /**
-   * Gzipped save bytes of the current state, including commands given this
-   * turn (they are already applied); transferred, not copied.
+   * Gzipped save bytes of the current state, including commands given this turn (they are
+   * already applied); transferred, not copied. Phase 16a: with the turn and date of the state
+   * actually saved, so its label always matches.
    */
-  /** The save, with the turn and date of the state actually saved (Phase 16a: labels match). */
   save(gameVersion: string): {
     bytes: Uint8Array;
     hash: string;

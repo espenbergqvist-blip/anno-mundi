@@ -550,6 +550,7 @@ export function SettingsDialog({
   onChange,
   onClose,
   onCredits,
+  onAchievements,
   onKeys,
   sound,
   onSound,
@@ -562,6 +563,8 @@ export function SettingsDialog({
   onChange: (v: SettingsView) => void;
   onClose: () => void;
   onCredits?: () => void;
+  /** Phase 16b: the achievements window. */
+  onAchievements?: () => void;
   /** Phase 12b: opens the key list, where keys are changed. */
   onKeys?: () => void;
   sound?: SoundSettingsView;
@@ -726,6 +729,16 @@ export function SettingsDialog({
             data-testid="report-button"
           >
             {t('report.open')}
+          </button>
+        )}
+        {onAchievements && (
+          <button
+            type="button"
+            className={styles.button}
+            onClick={onAchievements}
+            data-testid="achievements-button"
+          >
+            {t('achievements.open')}
           </button>
         )}
         {onCredits && (

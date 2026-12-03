@@ -994,6 +994,71 @@ export const CinematicsFileSchema = z
 export type CinematicsFile = z.infer<typeof CinematicsFileSchema>;
 
 /**
+ * Phase 16b: achievements (display data only; the sim never reads them). Each is earned when its
+ * condition holds for a human player's realm at the end of a turn: a state condition (what the
+ * realm holds or has) or something that happened in that turn.
+ */
+export const AchievementConditionSchema = z.discriminatedUnion('kind', [
+  z.object({ kind: z.literal('turns'), count: z.number().int().min(1) }).strict(),
+  z.object({ kind: z.literal('year'), year: z.number().int().min(1000).max(1500) }).strict(),
+  z.object({ kind: z.literal('towns'), count: z.number().int().min(2) }).strict(),
+  z.object({ kind: z.literal('population'), count: z.number().int().min(1000) }).strict(),
+  z
+    .object({
+      kind: z.literal('treasury'),
+      /** At least this much coin, and at least this many turns of the realm's income. */
+      amount: z.number().int().min(1),
+      turnsOfIncome: z.number().int().min(1),
+    })
+    .strict(),
+  z.object({ kind: z.literal('techs'), count: z.number().int().min(1) }).strict(),
+  z.object({ kind: z.literal('ambitions'), count: z.number().int().min(1) }).strict(),
+  z
+    .object({
+      kind: z.literal('holdsSome'),
+      settlements: z.array(IdSchema).min(2),
+      count: z.number().int().min(1),
+    })
+    .strict(),
+  z
+    .object({
+      kind: z.literal('battle'),
+      /** Won although the enemy was at least this many percent of the player's strength. */
+      outnumberedPct: z.number().int().min(100).optional(),
+      decisive: z.boolean().optional(),
+    })
+    .strict(),
+  z.object({ kind: z.literal('seaBattle') }).strict(),
+  z.object({ kind: z.literal('capture'), settlement: IdSchema.optional() }).strict(),
+  z.object({ kind: z.literal('tierUp'), tier: z.number().int().min(2).max(6) }).strict(),
+  z.object({ kind: z.literal('building'), level: z.number().int().min(2).max(6) }).strict(),
+  z.object({ kind: z.literal('peace') }).strict(),
+  z.object({ kind: z.literal('allyJoined') }).strict(),
+  z.object({ kind: z.literal('tribute') }).strict(),
+  z.object({ kind: z.literal('marriage') }).strict(),
+  z.object({ kind: z.literal('succession') }).strict(),
+  z.object({ kind: z.literal('crisisEnded') }).strict(),
+  z
+    .object({
+      kind: z.literal('victory'),
+      difficulty: z.array(z.enum(['easy', 'normal', 'hard', 'very_hard'])).optional(),
+    })
+    .strict(),
+]);
+export type AchievementCondition = z.infer<typeof AchievementConditionSchema>;
+export const AchievementSchema = z
+  .object({
+    id: IdSchema,
+    group: z.enum(['time', 'war', 'realm', 'court', 'peace', 'wonder']),
+    title: z.string().min(1),
+    text: z.string().min(1),
+    condition: AchievementConditionSchema,
+  })
+  .strict();
+export type Achievement = z.infer<typeof AchievementSchema>;
+export const AchievementsFileSchema = z.array(AchievementSchema);
+
+/**
  * Phase 15a: ambitions (Build Prompt v3, Pillar F item 1). A realm's ambitions are all open at
  * once (owner decision); each is a chain of 2–3 steps whose needs the game can test, opened by
  * era. Ambitions with `factions` belong to those realms; the others are generic and fit every

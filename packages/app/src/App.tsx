@@ -60,6 +60,9 @@ import {
   Encyclopedia,
   SettingsDialog,
   KeysWindow,
+  AchievementNotice,
+  AchievementsWindow,
+  type AchievementRowView,
   CreditsRoll,
   CreditsWindow,
   TutorialCard,
@@ -140,6 +143,7 @@ import {
   type TutorialSignal,
   type TutorialState,
 } from './tutorial.ts';
+import { loadEarned, recordEarned, saveEarned } from './achievements.ts';
 import { DATA_CREDITS, RUNTIME_CREDITS, TOOL_CREDITS, rollSections } from './credits.ts';
 import { loadSettings, saveSettings, type Settings } from './settings.ts';
 import {
@@ -177,6 +181,8 @@ import {
   settlementById,
   startingCharacters,
   unitById,
+  achievementDefs,
+  achievementById,
 } from './staticData.ts';
 import { courtLines, diplomacyLines } from './court.ts';
 import { pickCinematic } from './cinematics.ts';
@@ -229,6 +235,7 @@ type Dialog =
   | 'keys'
   | 'credits'
   | 'roll'
+  | 'achievements'
   | null;
 
 interface PendingBattle {
@@ -646,6 +653,9 @@ export function App({ map, worker }: { map: MapInput; worker: Comlink.Remote<Wor
   const [econ, setEcon] = useState<SettlementDetail | null>(null);
   const [screen, setScreen] = useState<Screen>(initialScreen);
   const [dialog, setDialog] = useState<Dialog>(() => (initialScreen() === 'game' ? 'new' : null));
+  const [achNotice, setAchNotice] = useState<{ id: string; title: string; who: string | null }[]>(
+    [],
+  );
   /** Where the licence window returns to: the credits roll or Settings (Phase 16a). */
   const creditsBack = useRef<Dialog>('settings');
   const [hotseatChoice, setHotseatChoice] = useState(false);
@@ -1269,6 +1279,27 @@ export function App({ map, worker }: { map: MapInput; worker: Comlink.Remote<Wor
     audio.play('endTurn');
     try {
       const r = await worker.endTurn();
+      // Phase 16b: achievements met this turn; new ones are kept in this browser and announced.
+      if (Object.values(r.achievements).some((x) => x.length)) {
+        const got = recordEarned(r.achievements, {
+          year: r.view.year,
+          turn: r.view.turn,
+          difficulty: r.difficulty,
+          now: new Date().toISOString(),
+        });
+        if (got.earned.length) {
+          saveEarned(got.store);
+          const several = r.view.hotseat.players.filter((p) => p.factionId).length > 1;
+          setAchNotice((old) => [
+            ...old,
+            ...got.earned.map((e) => ({
+              id: e.id,
+              title: achievementById.get(e.id)?.title ?? e.id,
+              who: several ? (factionById.get(e.realm)?.name ?? e.realm) : null,
+            })),
+          ]);
+        }
+      }
       // Hot-seat (Phase 8): a resolved turn's events are kept, so each player later sees their own summary.
       const resolved = r.events.length > 0 || !r.handover;
       if (resolved) {
@@ -2461,6 +2492,23 @@ export function App({ map, worker }: { map: MapInput; worker: Comlink.Remote<Wor
   // Phase 16a: problem reports (opt-in): a notice when something goes wrong, and the report.
   const [errorNotice, setErrorNotice] = useState(false);
   const [problem, setProblem] = useState<{ text: string; url: string } | null>(null);
+  // Phase 16b: achievements just earned (the notice) and the window's rows.
+  const clearAchNotice = useCallback(() => setAchNotice([]), []);
+  const achievementRows = useCallback((): AchievementRowView[] => {
+    const earned = loadEarned();
+    return achievementDefs.map((a) => {
+      const e = earned[a.id];
+      return {
+        id: a.id,
+        group: a.group,
+        title: a.title,
+        text: a.text,
+        earned: e
+          ? `${factionById.get(e.realm)?.name ?? e.realm}, ${e.year}, ${t(`difficulty.${e.difficulty}`)}`
+          : null,
+      };
+    });
+  }, []);
   const offerReports = settings.offerReports;
   useEffect(
     () =>
@@ -2836,6 +2884,7 @@ export function App({ map, worker }: { map: MapInput; worker: Comlink.Remote<Wor
           onSettings={() => setDialog('settings')}
           onEncyclopedia={() => setDialog('encyclopedia')}
           onCredits={() => setDialog('roll')}
+          onAchievements={() => setDialog('achievements')}
           soundWaiting={!soundOn}
           version={__GAME_VERSION__}
           onInstall={pwa.canInstall ? () => void install() : null}
@@ -3108,6 +3157,19 @@ export function App({ map, worker }: { map: MapInput; worker: Comlink.Remote<Wor
         />
       )}
       {pwa.update && <UpdateBanner onReload={applyUpdate} />}
+      {achNotice.length > 0 && (
+        <AchievementNotice
+          items={achNotice}
+          onDone={clearAchNotice}
+          onOpen={() => {
+            clearAchNotice();
+            setDialog('achievements');
+          }}
+        />
+      )}
+      {dialog === 'achievements' && (
+        <AchievementsWindow rows={achievementRows()} onClose={() => setDialog(null)} />
+      )}
       {recover && (
         <RecoverDialog
           name={recover.name}
@@ -3225,6 +3287,7 @@ export function App({ map, worker }: { map: MapInput; worker: Comlink.Remote<Wor
             creditsBack.current = 'settings';
             setDialog('credits');
           }}
+          onAchievements={() => setDialog('achievements')}
           onReport={() => {
             setDialog(null);
             void openReport();
