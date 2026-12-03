@@ -2517,7 +2517,8 @@ export function App({ map, worker }: { map: MapInput; worker: Comlink.Remote<Wor
           onClose={() => setWarAlerts([])}
         />
       )}
-      {attacks.length > 0 && inGame && !handover && (
+      {/* The war card comes first; the attack cards follow when it is closed. */}
+      {attacks.length > 0 && warAlerts.length === 0 && inGame && !handover && (
         <AttackAlerts
           items={attacks}
           onShow={(a) => {
