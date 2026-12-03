@@ -34,6 +34,7 @@ h1 { text-align: center; font-size: 2.1em; margin: 0.2em 0 0.1em; }
 .sub { text-align: center; font-style: italic; color: #5a3a1e; margin: 0 0 2em; }
 .toc { border-top: 1px solid #b89a5a; border-bottom: 1px solid #b89a5a; padding: 0.6em 0; margin: 0 0 2em; }
 .toc h2 { font-size: 1.05em; margin: 0 0 0.3em; text-align: center; }
+.toc a { color: inherit; }
 .toc ol { margin: 0; padding-left: 1.4em; columns: 2; }
 .chapter { margin-top: 2.6em; }
 .chapter + .chapter { border-top: 1px solid #c8ad6e; padding-top: 2em; }
@@ -69,7 +70,6 @@ export function chronicleHtml(
   portrait: (personId: string, atYear: number | null) => string | null,
   chapters: readonly ChronicleChapter[] = buildChronicle(v),
 ): string {
-  const realm = v.realms[v.realm] ?? v.realm;
   const title = t('chronicle.of', { realm: namer(v).realm(v.realm) });
   const img = (id: string | null, year: number | null, alt: string) => {
     const url = id ? portrait(id, year) : null;
@@ -116,9 +116,7 @@ export function chronicleHtml(
     }
     parts.push(`</section>`);
   });
-  parts.push(
-    `<p class="foot">${esc(t('chronicle.writtenTo', { year: v.year }))} ${esc(realm)}</p>`,
-  );
+  parts.push(`<p class="foot">${esc(t('chronicle.writtenTo', { year: v.year }))}</p>`);
   parts.push(`</body></html>`);
   return parts.join('\n');
 }
