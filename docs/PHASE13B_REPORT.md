@@ -27,7 +27,7 @@ Built 3 December 2026 on the `phase-13b` branch. Plan: `docs/PHASE13B_PLAN.md`. 
 
 ## Test results
 - **Unit tests:** 550 of 550 pass (509 at the end of 13a). New tests cover the digest ranking (wars on you and your friends first), the battle plan (built only from the record, blocks shrink with recorded losses), Chronicle recording and text (same game, same words), and the save migration.
-- **Browser tests:** the full suite on the 2D and 3D maps, including new ones: the battle page after storming Sredets, and the Chronicle surviving save and reload word for word, with its export.
+- **Browser tests:** 45 of 45 pass on the 2D and 3D maps (44 in 13a), including new ones: the battle page after storming Sredets, and the Chronicle surviving save and reload word for word, with its export.
 - **Data, lint, types, formatting:** all clean.
 - **Determinism:** the game rules did not change. The fingerprint (golden hash) changed only because of the save version number (checked).
 
