@@ -1,0 +1,5 @@
+/* Phase 16b screenshot tests: windows are pictured without the map or the title globe behind them,
+   so a picture changes only when the window does. */
+canvas {
+  visibility: hidden !important;
+}

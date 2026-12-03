@@ -1,0 +1,62 @@
+# Phase 16b: screenshot tests. Every window and screen, and map views at each graphics level, are
+# compared with the approved pictures in tests/visual/. Runs nightly, and by hand from the Actions
+# tab ("Run workflow"). Choosing "refresh" instead takes new pictures and commits them to the
+# branch it was started on: use it after a deliberate change to the look, then check the pictures.
+name: Screenshot tests
+
+on:
+  schedule:
+    - cron: '41 4 * * *'
+  workflow_dispatch:
+    inputs:
+      refresh:
+        description: 'Take new approved pictures and commit them (after a deliberate change)'
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+jobs:
+  visual:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      - run: npm ci
+      - run: npm run build
+      - run: npx playwright install --with-deps chromium
+      - name: Compare with the approved pictures
+        if: ${{ !inputs.refresh }}
+        run: |
+          if [ ! -d tests/visual ]; then
+            echo "::warning::No approved pictures yet: start this workflow by hand with 'refresh'."
+            exit 0
+          fi
+          VISUAL=1 npx playwright test --project visual
+      - name: Take new approved pictures
+        if: ${{ inputs.refresh }}
+        run: VISUAL=1 npx playwright test --project visual --update-snapshots=all
+      - name: Commit the new pictures
+        if: ${{ inputs.refresh }}
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add tests/visual
+          if git diff --cached --quiet; then echo "The pictures did not change."; exit 0; fi
+          git commit -m "Screenshot tests: new approved pictures (refresh run ${{ github.run_id }})"
+          git push origin HEAD:${{ github.ref }}
+      - uses: actions/upload-artifact@v7
+        if: failure()
+        with:
+          name: screenshot-differences
+          path: |
+            playwright-report
+            test-results
+          retention-days: 14

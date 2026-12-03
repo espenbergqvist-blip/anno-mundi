@@ -77,7 +77,7 @@ export function TitleScreen(p: TitleScreenProps) {
         )}
         {p.onInstall && item(t('front.install'), p.onInstall, 'install', t('front.installHint'))}
       </nav>
-      <p className={fd.titleFoot}>
+      <p className={fd.titleFoot} data-testid="title-foot">
         {p.soundWaiting ? t('front.soundWaiting') : t('front.soundOn')} · {p.version}
       </p>
     </div>

@@ -43,6 +43,31 @@ const otherEngines = process.env['ALL_BROWSERS']
     }))
   : [];
 
+/**
+ * Phase 16b screenshot tests (*.visual.spec.ts): only with VISUAL=1, on GitHub's Linux machines
+ * (nightly, and the visual workflow). The approved pictures live in tests/visual/.
+ */
+const visual = process.env['VISUAL']
+  ? [
+      {
+        name: 'visual',
+        testMatch: /\.visual\.spec\.ts$/,
+        snapshotPathTemplate: `${process.env['VISUAL_DIR'] ?? 'tests/visual'}/{arg}{ext}`,
+        expect: {
+          // 30 s: taking a picture waits for the fonts and for two identical frames in a row.
+          timeout: 30_000,
+          toHaveScreenshot: { animations: 'disabled' as const, caret: 'hide' as const },
+        },
+        use: {
+          ...devices['Desktop Chrome'],
+          viewport: { width: 1280, height: 800 },
+          storageState: mapSetting('2d'),
+          reducedMotion: 'reduce' as const,
+        },
+      },
+    ]
+  : [];
+
 export default defineConfig({
   testDir: 'tests/e2e',
   // The bigger world (Phase 9) takes seconds to load, more so with several tests in parallel or
@@ -64,7 +89,7 @@ export default defineConfig({
   projects: [
     {
       name: 'chromium',
-      testIgnore: /\.3d\.spec\.ts$/,
+      testIgnore: /\.(3d|visual)\.spec\.ts$/,
       use: {
         ...devices['Desktop Chrome'],
         viewport: { width: 1920, height: 1080 },
@@ -81,6 +106,7 @@ export default defineConfig({
       },
     },
     ...otherEngines,
+    ...visual,
   ],
   webServer: {
     command: 'npx vite preview --config packages/app/vite.config.ts --port 4173 --strictPort',
