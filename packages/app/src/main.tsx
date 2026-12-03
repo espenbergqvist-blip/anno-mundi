@@ -4,6 +4,7 @@ import * as Comlink from 'comlink';
 import { LoadingVignette, setPseudoLocale, t } from '@anno/ui';
 import { App, pickVignette } from './App.tsx';
 import { loadMap } from './mapData.ts';
+import { setBattleMap } from './military.ts';
 import type { WorkerApi } from './worker.ts';
 import { loadSettings } from './settings.ts';
 import './global.css';
@@ -35,6 +36,11 @@ loadMap()
       distLand: map.distLand,
       openOceanTens: map.openOceanTens,
     });
+    return map;
+  })
+  .then((map) => {
+    // Phase 13b: battle pages name the ground they were fought on.
+    setBattleMap(map);
     return map;
   })
   .then((map) =>

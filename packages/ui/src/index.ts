@@ -30,11 +30,13 @@ export {
   TurnSummary,
 } from './Overlays.tsx';
 export type { EconomyActions } from './EconomyTabs.tsx';
-export { t, setPseudoLocale } from './i18n.ts';
+export { t, hasKey, setPseudoLocale } from './i18n.ts';
 export { KeysWindow, type KeyRowView } from './Keys.tsx';
 export { Encyclopedia } from './Encyclopedia.tsx';
 export type * from './views.ts';
-export { ArmyPanel, BattleDialog, BattleReport, DiplomacyDialog } from './Military.tsx';
+export { ArmyPanel, BattleDialog, DiplomacyDialog } from './Military.tsx';
+export { BattleReport, BattleDiagram } from './battle/BattlePage.tsx';
+export { battleFrames, menByFrame, sideGroups } from './battle/diagram.ts';
 export { AgentPanel, CharacterCard, FamilyTreeDialog, Initial, agentKindLabel } from './Court.tsx';
 export { UnitIcon, unitKind } from './UnitIcon.tsx';
 export { Icon } from './icons/Icon.tsx';

@@ -13,7 +13,6 @@ import type {
   BattleChoice,
   BattleDialogTarget,
   BattlePreviewView,
-  BattleReportView,
   DiplomacyRowView,
   StanceView,
   UnitRowView,
@@ -426,108 +425,6 @@ export function BattleDialog({
               : target.kind === 'sally'
                 ? t('battle.sally')
                 : t('battle.attack')}
-          </button>
-        </div>
-      </div>
-    </div>
-  );
-}
-
-/** Strength over the rounds of a battle, as two lines. */
-function StrengthChart({
-  data,
-  aColor,
-  dColor,
-}: {
-  data: { attacker: number; defender: number }[];
-  aColor: string;
-  dColor: string;
-}) {
-  const w = 300;
-  const h = 90;
-  const max = Math.max(1, ...data.map((d) => Math.max(d.attacker, d.defender)));
-  const pts = (k: 'attacker' | 'defender') =>
-    data
-      .map(
-        (d, i) =>
-          `${Math.round((i * w) / Math.max(1, data.length - 1))},${Math.round(h - (d[k] * h) / max)}`,
-      )
-      .join(' ');
-  return (
-    <svg
-      viewBox={`-4 -4 ${w + 8} ${h + 8}`}
-      className={styles.chart}
-      role="img"
-      aria-label={t('report.chart')}
-    >
-      <line x1={0} y1={h} x2={w} y2={h} stroke="rgba(90,60,30,0.4)" />
-      <polyline points={pts('attacker')} fill="none" stroke={aColor} strokeWidth={3} />
-      <polyline
-        points={pts('defender')}
-        fill="none"
-        stroke={dColor}
-        strokeWidth={3}
-        strokeDasharray="6 3"
-      />
-    </svg>
-  );
-}
-
-export function BattleReport({ r, onClose }: { r: BattleReportView; onClose: () => void }) {
-  return (
-    <div className={styles.backdrop} role="dialog" aria-modal="true" aria-label={r.title}>
-      <div className={styles.dialogWide} data-testid="battle-report">
-        <h2>{r.title}</h2>
-        {r.mineWon !== null && (
-          <p className={r.mineWon ? styles.good : styles.bad}>
-            {t(r.mineWon ? 'report.victory' : 'report.defeat')}
-          </p>
-        )}
-        {r.story.map((line, i) => (
-          <p key={i} className={styles.story}>
-            {line}
-          </p>
-        ))}
-        <div className={styles.sides}>
-          {[r.attacker, r.defender].map((side, i) => (
-            <section key={i}>
-              <h3 className={styles.sectionTitle}>
-                <Swatch color={side.color} id={side.owner} />
-                {side.name}
-              </h3>
-              <table className={styles.casualties}>
-                <thead>
-                  <tr>
-                    <th>{t('report.unit')}</th>
-                    <th>{t('report.men')}</th>
-                    <th>{t('report.lost')}</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  {side.units.map((u, k) => (
-                    <tr key={k}>
-                      <td>
-                        <UnitIcon tags={u.tags ?? []} size={16} name={u.name} /> {u.name}
-                      </td>
-                      <td>{u.men}</td>
-                      <td>{u.lost}</td>
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
-            </section>
-          ))}
-        </div>
-        {r.strength.length > 1 && (
-          <>
-            <h3 className={styles.sectionTitle}>{t('report.chart')}</h3>
-            <StrengthChart data={r.strength} aColor={r.attacker.color} dColor={r.defender.color} />
-            <p className={styles.note}>{t('report.chartLegend')}</p>
-          </>
-        )}
-        <div className={styles.dialogButtons}>
-          <button type="button" className={styles.primary} onClick={onClose}>
-            {t('report.close')}
           </button>
         </div>
       </div>
