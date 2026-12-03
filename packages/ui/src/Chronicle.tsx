@@ -3,7 +3,7 @@
  * portrait, the reign's opening line with a drop cap, the years in annal style, and an obituary
  * when the reign has ended. "Export" opens the same text as a printable page in a new tab.
  */
-import { useMemo, useRef } from 'react';
+import { useMemo, useRef, useState } from 'react';
 import { t } from './i18n.ts';
 import { Portrait, portraitUrl, type PortraitPerson } from './portraits/PortraitOf.tsx';
 import {
@@ -49,7 +49,17 @@ function fileName(v: ChronicleView): string {
   return `chronicle_${base || 'realm'}_${v.year}.html`;
 }
 
-export function Chronicle({ v, onClose }: { v: ChronicleView; onClose: () => void }) {
+export function Chronicle({
+  v,
+  onClose,
+  onPlaceInHall,
+}: {
+  v: ChronicleView;
+  onClose: () => void;
+  /** Phase 16b: keeps this game in the Hall of Chronicles; resolves when it is stored. */
+  onPlaceInHall?: (() => Promise<boolean>) | undefined;
+}) {
+  const [placed, setPlaced] = useState<'no' | 'busy' | 'yes' | 'failed'>('no');
   const chapters = useMemo(() => buildChronicle(v), [v]);
   const book = useRef<HTMLDivElement>(null);
   const realm = namer(v).realm(v.realm);
@@ -103,6 +113,25 @@ export function Chronicle({ v, onClose }: { v: ChronicleView; onClose: () => voi
             >
               {t('chronicle.download')}
             </button>
+            {onPlaceInHall && (
+              <button
+                type="button"
+                className={styles.button}
+                disabled={placed === 'busy'}
+                title={t('hall.placeHint')}
+                data-testid="chronicle-hall"
+                onClick={() => {
+                  setPlaced('busy');
+                  void onPlaceInHall().then((ok) => setPlaced(ok ? 'yes' : 'failed'));
+                }}
+              >
+                {placed === 'yes'
+                  ? t('hall.placed')
+                  : placed === 'failed'
+                    ? t('hall.failed')
+                    : t('hall.place')}
+              </button>
+            )}
             <button
               type="button"
               className={styles.button}

@@ -191,7 +191,12 @@ export const DEFAULT_SCENARIO = 'world_1000';
  * worker both read it); switching scenario reloads the page.
  */
 export const scenario = (() => {
-  const wanted = new URLSearchParams(globalThis.location?.search ?? '').get('scenario');
+  // The page reads ?scenario= from its address. The game worker's own address has no query, so
+  // the page passes the scenario as the worker's name (Phase 16b fix: the worker always played
+  // the default scenario, whatever was chosen).
+  const wanted =
+    new URLSearchParams(globalThis.location?.search ?? '').get('scenario') ??
+    ((globalThis as { name?: string }).name || null);
   return (
     scenarios.find((x) => x.id === wanted) ?? scenarios.find((x) => x.id === DEFAULT_SCENARIO)!
   );

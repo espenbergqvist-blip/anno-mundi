@@ -26,7 +26,11 @@ const root = createRoot(rootEl);
 // Phase 11: a picture from a museum collection with a short note while the world loads.
 root.render(<LoadingVignette v={pickVignette()} message={t('app.loading')} />);
 
-const rawWorker = new Worker(new URL('./worker.ts', import.meta.url), { type: 'module' });
+// The worker's name carries the chosen scenario (its own address has no ?scenario=).
+const rawWorker = new Worker(new URL('./worker.ts', import.meta.url), {
+  type: 'module',
+  name: new URLSearchParams(window.location.search).get('scenario') ?? '',
+});
 // Phase 16a: errors are caught from the start; they are offered as a report only if the player
 // opted in (Settings).
 catchErrors(rawWorker);

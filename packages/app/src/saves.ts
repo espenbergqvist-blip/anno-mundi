@@ -12,15 +12,64 @@ export interface StoredSave {
 
 const DB_NAME = 'anno-mundi';
 const STORE = 'saves';
+/** Phase 16b: the Hall of Chronicles (database version 2; version 1 had only the saves). */
+const HALL = 'hall';
 let dbPromise: Promise<IDBPDatabase> | null = null;
 
 function db(): Promise<IDBPDatabase> {
-  dbPromise ??= openDB(DB_NAME, 1, {
-    upgrade(d) {
-      d.createObjectStore(STORE, { keyPath: 'slot' });
+  dbPromise ??= openDB(DB_NAME, 2, {
+    upgrade(d, oldVersion) {
+      if (oldVersion < 1) d.createObjectStore(STORE, { keyPath: 'slot' });
+      if (oldVersion < 2) d.createObjectStore(HALL, { keyPath: 'id' });
     },
   });
   return dbPromise;
+}
+
+/** One finished (or placed) campaign in the Hall of Chronicles. */
+export interface HallEntry {
+  /** One entry per game and realm: placing the same game again updates it. */
+  id: string;
+  realm: string;
+  realmName: string;
+  outcome: 'victory' | 'defeat' | 'ended' | 'unfinished';
+  difficulty: string;
+  scenario: string;
+  seed: number;
+  startYear: number;
+  endYear: number;
+  turns: number;
+  towns: number;
+  treasury: number;
+  ambitionsDone: number;
+  /** Place and score in the final ranking, when the campaign ended. */
+  rank: number | null;
+  score: number | null;
+  /** A small picture of the world with the realm's towns marked (JPEG data URL). */
+  picture: string;
+  /** The exported Chronicle (a whole HTML page). */
+  chronicleHtml: string;
+  placedAt: string;
+}
+
+export async function putHall(entry: HallEntry): Promise<void> {
+  await (await db()).put(HALL, entry);
+}
+
+/** Every entry, newest first, without the Chronicle pages (the list needs only the summaries). */
+export async function listHall(): Promise<Omit<HallEntry, 'chronicleHtml'>[]> {
+  const all = (await (await db()).getAll(HALL)) as HallEntry[];
+  return all
+    .map(({ chronicleHtml: _html, ...rest }) => rest)
+    .sort((a, b) => (a.placedAt < b.placedAt ? 1 : -1));
+}
+
+export async function getHall(id: string): Promise<HallEntry | undefined> {
+  return (await (await db()).get(HALL, id)) as HallEntry | undefined;
+}
+
+export async function deleteHall(id: string): Promise<void> {
+  await (await db()).delete(HALL, id);
 }
 
 export async function putSave(save: StoredSave): Promise<void> {

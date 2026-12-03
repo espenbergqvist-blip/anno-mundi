@@ -135,6 +135,7 @@ import { factionColor, INDEPENDENT_COLOR, setColourBlind } from './colors.ts';
 import { seenBy } from './workerVis.ts';
 import { chronicleStart, chronicleView, recordChronicle } from './chronicle.ts';
 import { achievementFacts, humanRealms, metAchievements } from './achievements.ts';
+import type { HallFacts } from './hall.ts';
 import type { ChronicleView } from '@anno/ui';
 
 /** Game-wide view sent to the screen after every change. */
@@ -1764,6 +1765,24 @@ const api = {
     return ledger
       .filter((e) => e.faction === faction)
       .map((e) => ({ ...e, ...dateOfTurn(e.turn, m.pacing, m.startYear) }));
+  },
+  /** Phase 16b: what a realm's Hall of Chronicles entry records. */
+  hallFacts(faction: string): HallFacts {
+    const s = game();
+    const a = achievementFacts(world, s, faction);
+    return {
+      realm: faction,
+      realmName: factionById.get(faction)?.name ?? faction,
+      scenario: s.meta.scenarioId,
+      seed: s.meta.seed,
+      difficulty: s.rules.difficulty,
+      startYear: s.meta.startYear,
+      year: a.year,
+      turn: s.meta.turn,
+      towns: a.towns,
+      treasury: a.treasury,
+      ambitionsDone: a.ambitionsDone,
+    };
   },
   /** Phase 13b: one realm's Chronicle, with every name it needs. */
   chronicleOf(faction: string): ChronicleView {

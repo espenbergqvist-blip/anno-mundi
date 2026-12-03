@@ -22,6 +22,8 @@ export interface TitleScreenProps {
   onCredits: () => void;
   /** Phase 16b: the achievements window. */
   onAchievements?: (() => void) | undefined;
+  /** Phase 16b: the Hall of Chronicles. */
+  onHall?: (() => void) | undefined;
   /** True until the first click or key press (browsers keep sound off until then). */
   soundWaiting: boolean;
   version: string;
@@ -70,6 +72,7 @@ export function TitleScreen(p: TitleScreenProps) {
         {p.onAchievements && (
           <div className={fd.menuRow}>
             {item(t('achievements.open'), p.onAchievements, 'achievements')}
+            {p.onHall && item(t('hall.open'), p.onHall, 'hall')}
           </div>
         )}
         {p.onInstall && item(t('front.install'), p.onInstall, 'install', t('front.installHint'))}

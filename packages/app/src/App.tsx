@@ -62,6 +62,9 @@ import {
   KeysWindow,
   AchievementNotice,
   AchievementsWindow,
+  HallWindow,
+  type HallRowView,
+  exportChronicle,
   type AchievementRowView,
   CreditsRoll,
   CreditsWindow,
@@ -131,7 +134,19 @@ import {
   updateReady,
 } from './pwa.ts';
 import { browserName, buildReport, issueUrl, lastError, onError } from './errorReport.ts';
-import { AUTOSAVE_SLOTS, deleteSave, getSave, listSaves, putAutosave, putSave } from './saves.ts';
+import {
+  AUTOSAVE_SLOTS,
+  deleteHall,
+  deleteSave,
+  getHall,
+  getSave,
+  listHall,
+  listSaves,
+  putAutosave,
+  putHall,
+  putSave,
+} from './saves.ts';
+import { drawHallPicture, hallEntry, outcomeArrived } from './hall.ts';
 import { encyclopedia } from './encyclopedia.ts';
 import {
   TUTORIAL_FACTION,
@@ -236,6 +251,7 @@ type Dialog =
   | 'credits'
   | 'roll'
   | 'achievements'
+  | 'hall'
   | null;
 
 interface PendingBattle {
@@ -1300,6 +1316,15 @@ export function App({ map, worker }: { map: MapInput; worker: Comlink.Remote<Wor
           ]);
         }
       }
+      // Phase 16b: a campaign that has just ended enters the Hall of Chronicles, for every player.
+      if (outcomeArrived(gameRef.current?.outcome, r.view.outcome))
+        for (const p of r.view.hotseat.players)
+          if (p.factionId)
+            void placeInHall(p.factionId, r.view.outcome).then(
+              (ok) =>
+                ok &&
+                flash(t('status.hallAdded', { realm: factionById.get(p.factionId!)?.name ?? '' })),
+            );
       // Hot-seat (Phase 8): a resolved turn's events are kept, so each player later sees their own summary.
       const resolved = r.events.length > 0 || !r.handover;
       if (resolved) {
@@ -1900,6 +1925,78 @@ export function App({ map, worker }: { map: MapInput; worker: Comlink.Remote<Wor
 
   /** Phase 13b: the Chronicle of the realm being played. */
   const [chronicle, setChronicle] = useState<ChronicleView | null>(null);
+  /**
+   * Phase 16b: keeps a realm's game in the Hall of Chronicles (at the campaign's end by itself,
+   * or when the player chooses). Returns false if the browser could not store it.
+   */
+  const placeInHall = useCallback(
+    async (realm: string, outcome: WorkerGameView['outcome']): Promise<boolean> => {
+      try {
+        const [facts, view] = await Promise.all([
+          worker.hallFacts(realm),
+          worker.chronicleOf(realm),
+        ]);
+        const towns = Object.entries(gameRef.current?.owners ?? {})
+          .filter(([, o]) => o === realm)
+          .map(([id]) => mapMeta.settlements[id])
+          .filter((p) => p !== undefined)
+          .map((p) => [p.col, p.row] as const);
+        const picture = drawHallPicture(
+          document.querySelector<HTMLCanvasElement>('canvas[data-minimap]'),
+          towns,
+          mapMeta.cols,
+          mapMeta.rows,
+          factionColor(realm),
+        );
+        await putHall(
+          hallEntry(facts, outcome, picture, exportChronicle(view), new Date().toISOString()),
+        );
+        return true;
+      } catch (e) {
+        console.error('Hall of Chronicles', e);
+        return false;
+      }
+    },
+    [worker],
+  );
+  const [hallRows, setHallRows] = useState<HallRowView[]>([]);
+  const openHall = useCallback(async () => {
+    const all = await listHall();
+    setHallRows(
+      all.map((h) => ({
+        id: h.id,
+        realmName: h.realmName,
+        outcome: h.outcome,
+        picture: h.picture,
+        span: t('hall.span', {
+          from: h.startYear,
+          to: h.endYear,
+          turns: h.turns,
+          difficulty: t(`difficulty.${h.difficulty}`),
+        }),
+        numbers:
+          t('hall.numbers', { towns: h.towns, ambitions: h.ambitionsDone }) +
+          (h.rank !== null && h.score !== null
+            ? ` · ${t('hall.rank', { place: h.rank, score: h.score.toLocaleString('en') })}`
+            : ''),
+      })),
+    );
+    setDialog('hall');
+  }, []);
+  const hallPage = useCallback(async (id: string, download: boolean) => {
+    const h = await getHall(id);
+    if (!h) return;
+    const url = URL.createObjectURL(new Blob([h.chronicleHtml], { type: 'text/html' }));
+    if (download) {
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `chronicle_${h.realm}_${h.endYear}.html`;
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+    } else window.open(url, '_blank');
+    window.setTimeout(() => URL.revokeObjectURL(url), 60_000);
+  }, []);
   const openChronicle = useCallback(async () => {
     const f = game?.playerFactionId;
     if (!f) return;
@@ -2885,6 +2982,7 @@ export function App({ map, worker }: { map: MapInput; worker: Comlink.Remote<Wor
           onEncyclopedia={() => setDialog('encyclopedia')}
           onCredits={() => setDialog('roll')}
           onAchievements={() => setDialog('achievements')}
+          onHall={() => void openHall()}
           soundWaiting={!soundOn}
           version={__GAME_VERSION__}
           onInstall={pwa.canInstall ? () => void install() : null}
@@ -3136,7 +3234,11 @@ export function App({ map, worker }: { map: MapInput; worker: Comlink.Remote<Wor
       )}
       {dialog === 'ledger' && <Ledger lines={ledgerLines} onClose={() => setDialog(null)} />}
       {dialog === 'chronicle' && chronicle && (
-        <Chronicle v={chronicle} onClose={() => setDialog(null)} />
+        <Chronicle
+          v={chronicle}
+          onClose={() => setDialog(null)}
+          onPlaceInHall={() => placeInHall(chronicle.realm, game?.outcome ?? null)}
+        />
       )}
       {tutorial && !tutorial.hidden && game && !handover && inGame && !cine && (
         <TutorialCard
@@ -3165,6 +3267,17 @@ export function App({ map, worker }: { map: MapInput; worker: Comlink.Remote<Wor
             clearAchNotice();
             setDialog('achievements');
           }}
+        />
+      )}
+      {dialog === 'hall' && (
+        <HallWindow
+          rows={hallRows}
+          onRead={(id) => void hallPage(id, false)}
+          onDownload={(id) => void hallPage(id, true)}
+          onRemove={(id) =>
+            void deleteHall(id).then(() => setHallRows((rows) => rows.filter((r) => r.id !== id)))
+          }
+          onClose={() => setDialog(null)}
         />
       )}
       {dialog === 'achievements' && (
