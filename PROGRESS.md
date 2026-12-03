@@ -1,7 +1,7 @@
 # PROGRESS
 
 ## Current phase
-**Phase 14a — A world in motion, part 1: a living landscape** (Build Prompt v3, Pillar D items 1, 4 and 5 and Pillar E). Started 3 December 2026 on the `phase-14a` branch; Phase 14 split into 14a and 14b by owner decision. Owner decisions: build straight away in the agreed art style (no samples); event cinematics on by default for the player's moments and world events (in 14b). Plan: `docs/PHASE14_PLAN.md`.
+**Phase 14a — A world in motion, part 1: a living landscape** (Build Prompt v3, Pillar D items 1, 4 and 5 and Pillar E). Started 3 December 2026 on the `phase-14a` branch; Phase 14 split into 14a and 14b by owner decision. Owner decisions: build straight away in the agreed art style (no samples); event cinematics on by default for the player's moments and world events (in 14b). Plan: `docs/PHASE14_PLAN.md`. Built and tested on 3 December 2026; waiting for the owner's playtest. Report: `docs/PHASE14A_REPORT.md`; playtest: `docs/PLAYTEST_PHASE_14A.md`.
 
 **Phase 13b — Faces and stories, part 2: battle pages, "while you waited", the Chronicle** (Build Prompt v3, Pillar D items 2, 3 and 6). Started 3 December 2026 on the `phase-13b` branch. Owner decisions: annal voice with a faith-neutral calendar (1b); full battle pages only for the player's own battles (2b); digest inside the turn summary, ranked, top three highlighted (3a). Plan: `docs/PHASE13B_PLAN.md`. Built and tested on 3 December 2026. **Approved by the owner on 3 December 2026, tagged `phase-13b`, merged to `main` and deployed.** Report: `docs/PHASE13B_REPORT.md`.
 
@@ -69,6 +69,13 @@
 - **Phase 8:** hot-seat for 2–8 players with an opaque hand-over screen and save format 10; encyclopedia generated from data; 5-turn tutorial; settings (scroll speed, interface size, colour-blind-safe palette, default pacing) kept in the browser; keyboard shortcut list; credits and licences with full licence texts and a completeness test. Owner requests: fleet sight, right-click boarding, impossible buildings hidden, tear down buildings (20% salvage; not the seat of government).
 
 - **Phase 9:** 1,516 settlements (from 358) by historical density; 41 cultures (16 groups, 40 regional) with names, 120 traits, 40 unique buildings and 106 units; 51 new realms (127 hold land in 1000); save format 11; map and scenarios re-baked; label decluttering; sortedIds cache.
+
+- **Phase 14a:**
+  - photographed CC0 trees, shrubs and rocks (Poly Haven) as lit impostor cards, 8 directions × 2 heights, with shadows, fog of war and snow;
+  - eight photographed building surfaces on the towns, keeping each culture's colours;
+  - seasons and weather: blended snow on land and trees, seasonal colour grade by hemisphere, weather fronts, river mist, heat haze, northern lights;
+  - the world remembers: scorch, burnt shells and smoke after a sack, rebuilding over about eight years; prosperity in fields, moored boats and market stalls;
+  - save format 14 (sacked towns in the save envelope) with migration and fixture; speed: two town builds per frame, Low skips building photographs and undergrowth.
 
 - **Phase 13b:**
   - battle pages replayed from the battle record (name, plan, portraits, turning points); full page for the player's own battles;
@@ -171,6 +178,8 @@
 1. Owner playtest of Phase 10, 10b, 10c and 10d (`docs/PLAYTEST_PHASE_10.md`, sections A–G), then tag `phase-10`.
 
 ## Known issues
+- Browser test "the interface is usable at 200%" is flaky when browsers run in parallel (failed 4 of 8 on `main`, 1 of 8 on `phase-14a`, 3 December 2026): the town window is sometimes measured 16 px past the bottom. The family-tree timing check (< 1.5 s) can also miss under load.
+- Phase 14a look: autumn trees on autumn ground have low contrast; weather fronts are hard to tell from cloud shadows at mid zoom.
 - The three richest AI realms still pass 1 million coin by turn 200 (mid-sized realms are near balance); more spending sinks arrive with Phase 4 characters and Phase 5 payments.
 - Clear battle mismatches are near-certain (equal-cost spears beat cavalry 999/1000); mirror battles are 50/50.
 - No unit transfer between armies in the field (merge by marching; split via a garrison).
