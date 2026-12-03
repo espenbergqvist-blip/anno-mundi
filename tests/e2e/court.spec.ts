@@ -57,7 +57,9 @@ test('the family tree, a governor, an agent and the turn summary', async ({ page
   const t0 = Date.now();
   await page.getByTestId('family-button').click();
   await expect(tree.getByTestId('portrait-basil_ii').first()).toBeVisible();
-  expect(Date.now() - t0).toBeLessThan(1500);
+  // 1.5 s is the target on the owner's Mac; GitHub's shared machines draw without a graphics
+  // chip and run two browsers at once, so there the check only guards against a large slowdown.
+  expect(Date.now() - t0).toBeLessThan(process.env['CI'] ? 4000 : 1500);
   await tree.getByRole('button', { name: 'Close' }).click();
 
   // A governor for Constantinople.
