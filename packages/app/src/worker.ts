@@ -56,6 +56,7 @@ import {
   readSave,
   settlementIncomeYear,
   sortedIds,
+  policyOf,
   stableIds,
   settlementsOf,
   armiesOf,
@@ -451,6 +452,8 @@ function outliner() {
         idle: st.buildQueue.length === 0,
         besieged: st.siege !== null && st.siege !== undefined,
         rioting: st.rioting,
+        // Phase 15b: the town runs itself on a policy.
+        automated: policyOf(s, me, id) !== null,
         ...at(tile),
       };
     });

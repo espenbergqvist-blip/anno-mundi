@@ -36,6 +36,8 @@ export interface OutlinerView {
     idle: boolean;
     besieged: boolean;
     rioting: boolean;
+    /** Phase 15b: on a policy (runs itself). */
+    automated?: boolean;
   })[];
 }
 export type OutlinerKind = 'army' | 'fleet' | 'agent' | 'settlement';
@@ -210,7 +212,8 @@ export function Outliner({
               row('settlement', s, 'stat_people', s.name, s.population.toLocaleString('en'), [
                 ...(s.besieged ? [{ key: 'besieged', glyph: 'status_siege' }] : []),
                 ...(s.rioting ? [{ key: 'rioting', glyph: 'status_unrest' }] : []),
-                ...(s.idle ? [{ key: 'building', glyph: 'bld_workshop' }] : []),
+                ...(s.automated ? [{ key: 'automated', glyph: 'trait_seal' }] : []),
+                ...(s.idle && !s.automated ? [{ key: 'building', glyph: 'bld_workshop' }] : []),
               ]),
             )}
           </ul>

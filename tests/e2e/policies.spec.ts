@@ -57,6 +57,11 @@ test('a town gets a policy, a building queue becomes a template, and the summary
   if (process.env['PHASE15_SHOTS'])
     await panel.screenshot({ path: 'docs/mockups/phase15b/policy_panel.png' });
 
+  // The outliner marks towns that run themselves.
+  await expect(
+    page.getByTestId('outliner').getByRole('img', { name: 'On a policy: runs itself' }).first(),
+  ).toBeVisible();
+
   // The turn summary says what the towns on a policy did.
   await page.keyboard.press('Escape');
   await page.getByTestId('end-turn').click();

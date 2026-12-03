@@ -1999,5 +1999,6 @@
   "advisor.heir": "The realm has no heir. Choose one in the court, or see that the ruler marries.",
   "advisor.idle": "Nothing is being built in {towns}, though the treasury could pay for it.",
   "advisor.ambition": "One of our ambitions is nearly in reach: {title}. See the Ambitions window.",
-  "advisor.policies": "With {n} towns to run, you could give them standing orders: choose a policy in a town's window, or one for the whole realm."
+  "advisor.policies": "With {n} towns to run, you could give them standing orders: choose a policy in a town's window, or one for the whole realm.",
+  "outliner.flag.automated": "On a policy: runs itself"
 }
