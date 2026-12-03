@@ -113,7 +113,8 @@ describe('portrait engine', () => {
     // Most parts are reachable from plain group defaults; regional cultures reach the rest.
     expect(heads.size).toBeGreaterThan(20);
     expect(dresses.size).toBeGreaterThan(12);
-  });
+    // Draws thousands of portraits: about 1 s alone, several times that under coverage or load.
+  }, 30_000);
 
   it('draws every headwear and dress kind without broken data', () => {
     const spec = portraitSpec(base());
