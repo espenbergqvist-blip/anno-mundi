@@ -46,7 +46,9 @@ test('the first turn earns an achievement; the window lists them all', async ({ 
   await page.getByTestId('end-turn').click();
   await expect(page.getByTestId('turn')).toContainText('Turn 2', { timeout: 60_000 });
   await page.waitForTimeout(1500);
-  await expect(page.getByTestId('achievement-notice')).not.toContainText('The first page');
+  await expect(
+    page.getByTestId('achievement-notice').filter({ hasText: 'The first page' }),
+  ).toHaveCount(0);
   expect(errors).toEqual([]);
 });
 

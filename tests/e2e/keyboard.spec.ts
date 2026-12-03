@@ -184,9 +184,9 @@ test('an army can be picked and marched with the keyboard', async ({ page }) => 
   await expect(army).toContainText('100%');
   await page.keyboard.press('m');
   await expect.poll(() => page.evaluate(() => document.activeElement?.id)).toBe('army-move-target');
-  // Typing a name picks it in the list (Adrianople: on the same side of the straits).
-  await page.keyboard.type('Adrianople');
-  await expect(page.getByTestId('army-move-target')).toHaveValue('adrianople');
+  // Typing a name picks it in the list (Thessaloniki: in the small map, and reachable by land).
+  await page.keyboard.type('Thessaloniki');
+  await expect(page.getByTestId('army-move-target')).toHaveValue('thessaloniki');
   await page.keyboard.press('Tab');
   await page.keyboard.press('Enter');
   await expect(army).not.toContainText('100%', { timeout: 15_000 });
