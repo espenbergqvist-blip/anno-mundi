@@ -9,8 +9,12 @@
  * with a slowed CPU, the browser's first key event in a fresh page can stall
  * for about a second; that disappears with any earlier key press and never
  * appears at 60 Hz, so it is a test-harness effect, not game code.
+ *
+ * Phase 16a device checks: --engine firefox|webkit measures in Playwright's Firefox or WebKit
+ * (Safari's engine) instead of Chromium; --tier high|medium|low fixes the 3D graphics level.
+ * CPU throttling and the first-load check need Chromium and are skipped in the others.
  */
-import { chromium } from '@playwright/test';
+import { chromium, firefox, webkit } from '@playwright/test';
 import { preview } from 'vite';
 import { join } from 'node:path';
 import { ROOT } from './lib/loadData.ts';
@@ -27,33 +31,40 @@ const shotArg = process.argv.indexOf('--shot');
 const shot = shotArg > 0 ? process.argv[shotArg + 1] : undefined;
 const colourBlind = process.argv.includes('--colour-blind');
 const map2d = process.argv.includes('--2d');
+const engineArg = process.argv.indexOf('--engine');
+const engine = engineArg > 0 ? process.argv[engineArg + 1]! : 'chromium';
+const tierArg = process.argv.indexOf('--tier');
+const tier = tierArg > 0 ? process.argv[tierArg + 1]! : null;
+const isChromium = engine === 'chromium';
 
 const server = await preview({
   configFile: join(ROOT, 'packages/app/vite.config.ts'),
   preview: { port: 4174, strictPort: true },
 });
-const browser = await chromium.launch({
-  headless: !headed,
-  channel: headed ? undefined : 'chromium',
-  args: [
-    '--enable-gpu',
-    '--ignore-gpu-blocklist',
-    '--disable-frame-rate-limit',
-    '--disable-gpu-vsync',
-  ],
-});
+const browser = isChromium
+  ? await chromium.launch({
+      headless: !headed,
+      channel: headed ? undefined : 'chromium',
+      args: [
+        '--enable-gpu',
+        '--ignore-gpu-blocklist',
+        '--disable-frame-rate-limit',
+        '--disable-gpu-vsync',
+      ],
+    })
+  : await (engine === 'firefox' ? firefox : webkit).launch({ headless: !headed });
 const results: string[] = [];
 const page = await browser.newPage({ viewport: { width: 1920, height: 1080 } });
 const consoleErrors: string[] = [];
 page.on('console', (m) => m.type() === 'error' && consoleErrors.push(m.text()));
 page.on('pageerror', (e) => consoleErrors.push(e.message));
-if (colourBlind || map2d) {
+if (colourBlind || map2d || tier) {
   await page.addInitScript(
     (v) => window.localStorage.setItem('anno-mundi.settings', v),
-    JSON.stringify({ colourBlind, map: map2d ? '2d' : '3d' }),
+    JSON.stringify({ colourBlind, map: map2d ? '2d' : '3d', ...(tier ? { graphics: tier } : {}) }),
   );
 }
-if (throttle > 1) {
+if (throttle > 1 && isChromium) {
   const cdp = await page.context().newCDPSession(page);
   await cdp.send('Emulation.setCPUThrottlingRate', { rate: throttle });
 }
@@ -112,12 +123,12 @@ for (const [label, ppt] of [
   );
 }
 console.log(
-  `GPU: ${renderer} · CPU throttle ×${throttle} · ${cap60 ? 'capped at 60 fps like a 60 Hz display' : 'uncapped frame rate'} · ${map2d ? '2D' : '3D'} map${political ? ' · political view' : ''}${colourBlind ? ' · colour-blind mode' : ''}`,
+  `${engine}${tier ? ` · ${tier} graphics` : ''} · GPU: ${renderer} · CPU throttle ×${throttle} · ${cap60 ? 'capped at 60 fps like a 60 Hz display' : 'uncapped frame rate'} · ${map2d ? '2D' : '3D'} map${political ? ' · political view' : ''}${colourBlind ? ' · colour-blind mode' : ''}`,
 );
 // Measured last: closing this second page tears down its WebGL context, which can
 // stall the main page if done right before a pan. First load over an emulated
 // 50 Mbit/s line with an empty cache (brief §10.1: under 8 s).
-{
+if (isChromium) {
   const loadPage = await browser.newPage({ viewport: { width: 1920, height: 1080 } });
   const net = await loadPage.context().newCDPSession(loadPage);
   await net.send('Network.enable');

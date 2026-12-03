@@ -47,6 +47,8 @@ const MIN_DIST = 2.2;
 const MAX_DIST = 420;
 const FOV = 38;
 const PAN_SPEED = 0.9; // screen heights per second
+/** A capped frame may come this much early (screen timings are uneven). Measurement only. */
+const FRAME_CAP_SLACK_MS = 2;
 /** Near detail for chunks closer than this (world units); far detail beyond. */
 const NEAR_LOD = 70;
 /** Settlement models and trees show from this camera distance in; dots beyond. */
@@ -1007,6 +1009,12 @@ export async function createMapView3D(host: HTMLElement, opts: MapViewOptions): 
   let statStart = performance.now();
   let lastMinimap = 0;
   const minFrameMs = opts.maxFps ? 1000 / opts.maxFps : 0;
+  /**
+   * When the next capped frame is due. Phase 16a: kept on a steady schedule; comparing each
+   * frame with the one before dropped frames that came a millisecond early, and the frame after
+   * them, so a 60 fps cap measured about 45 fps on a 120 Hz screen or with uneven timings.
+   */
+  let due = 0;
   let autoScale = true;
   // Graphics level (Settings): 'auto' is the full look with the render scale following the frame
   // rate; the fixed levels trade detail for speed.
@@ -1044,7 +1052,10 @@ export async function createMapView3D(host: HTMLElement, opts: MapViewOptions): 
   function frame(now: number): void {
     raf = requestAnimationFrame(frame);
     const dt = Math.min(0.1, (now - last) / 1000);
-    if (minFrameMs && now - last < minFrameMs - 1) return;
+    if (minFrameMs) {
+      if (now < due - FRAME_CAP_SLACK_MS) return;
+      due = Math.max(due + minFrameMs, now);
+    }
     worst = Math.max(worst, now - last);
     if (autoScale) adaptScale(now - last);
     last = now;
