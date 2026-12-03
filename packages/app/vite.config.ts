@@ -1,5 +1,6 @@
 import { execSync } from 'node:child_process';
-import { readFileSync } from 'node:fs';
+import { readdirSync, readFileSync, statSync, writeFileSync } from 'node:fs';
+import { join, relative } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import react from '@vitejs/plugin-react';
 import { defineConfig, type Plugin } from 'vite';
@@ -48,10 +49,48 @@ function licences(): Plugin {
   };
 }
 
+/**
+ * Phase 16a: writes sw.js (the offline service worker) after the build, with the build's version
+ * and the list of files the game needs to start. Pictures (art/) and music (audio/) are left out:
+ * the worker stores them as they are used.
+ */
+function serviceWorker(): Plugin {
+  let outDir = '';
+  return {
+    name: 'anno-service-worker',
+    apply: 'build',
+    configResolved(c) {
+      outDir = c.build.outDir;
+    },
+    writeBundle() {
+      const files: string[] = [];
+      // Pictures and music (other than the list of recordings) are stored as they are used.
+      const keep = (rel: string) =>
+        rel !== 'sw.js' &&
+        !rel.endsWith('.txt') &&
+        (rel.startsWith('audio/') ? rel.endsWith('.json') : !rel.startsWith('art/'));
+      const walk = (dir: string) => {
+        for (const name of readdirSync(dir)) {
+          const full = join(dir, name);
+          const rel = relative(outDir, full).split('\\').join('/');
+          if (statSync(full).isDirectory()) walk(full);
+          else if (keep(rel)) files.push(`./${rel}`);
+        }
+      };
+      walk(outDir);
+      files.sort();
+      const src = readFileSync(fileURLToPath(new URL('./sw/sw.js', import.meta.url)), 'utf8')
+        .replace('__VERSION__', gameVersion())
+        .replace('__SHELL__', JSON.stringify(['./', ...files]));
+      writeFileSync(join(outDir, 'sw.js'), src);
+    },
+  };
+}
+
 export default defineConfig({
   root: fileURLToPath(new URL('.', import.meta.url)),
   base: './',
-  plugins: [react(), licences()],
+  plugins: [react(), licences(), serviceWorker()],
   define: { __GAME_VERSION__: JSON.stringify(gameVersion()) },
   server: { port: 5173, fs: { allow: [root] } },
   preview: { port: 4173 },

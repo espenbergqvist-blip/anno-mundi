@@ -62,6 +62,7 @@ import {
   KeysWindow,
   CreditsWindow,
   TutorialCard,
+  UpdateBanner,
   RecoverDialog,
   slotLabel,
   AdvisorCard,
@@ -115,6 +116,7 @@ import {
   setRulerSource,
   type RulerInfo,
 } from '@anno/ui';
+import { applyUpdate, canInstall, install, onPwaChange, updateReady } from './pwa.ts';
 import { AUTOSAVE_SLOTS, deleteSave, getSave, listSaves, putAutosave, putSave } from './saves.ts';
 import { encyclopedia } from './encyclopedia.ts';
 import {
@@ -2202,6 +2204,13 @@ export function App({ map, worker }: { map: MapInput; worker: Comlink.Remote<Wor
     [worker, flash],
   );
 
+  // Phase 16a: the install offer and a waiting new version.
+  const [pwa, setPwa] = useState({ canInstall: canInstall(), update: updateReady() });
+  useEffect(
+    () => onPwaChange(() => setPwa({ canInstall: canInstall(), update: updateReady() })),
+    [],
+  );
+
   // Phase 16a: a save that cannot be read is explained, and the newest good autosave offered.
   const [recover, setRecover] = useState<{
     name: string;
@@ -2787,6 +2796,7 @@ export function App({ map, worker }: { map: MapInput; worker: Comlink.Remote<Wor
           onCredits={() => setDialog('credits')}
           soundWaiting={!soundOn}
           version={__GAME_VERSION__}
+          onInstall={pwa.canInstall ? () => void install() : null}
         />
       )}
       {screen === 'choose' && (
@@ -3044,6 +3054,7 @@ export function App({ map, worker }: { map: MapInput; worker: Comlink.Remote<Wor
           onFinish={() => setTutorial(null)}
         />
       )}
+      {pwa.update && <UpdateBanner onReload={applyUpdate} />}
       {recover && (
         <RecoverDialog
           name={recover.name}

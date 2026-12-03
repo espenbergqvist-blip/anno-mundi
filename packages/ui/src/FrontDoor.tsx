@@ -23,6 +23,8 @@ export interface TitleScreenProps {
   /** True until the first click or key press (browsers keep sound off until then). */
   soundWaiting: boolean;
   version: string;
+  /** Phase 16a: the browser offers to install the game as an app. */
+  onInstall?: (() => void) | null | undefined;
 }
 
 export function TitleScreen(p: TitleScreenProps) {
@@ -63,6 +65,7 @@ export function TitleScreen(p: TitleScreenProps) {
           {item(t('front.encyclopedia'), p.onEncyclopedia, 'encyclopedia')}
           {item(t('front.credits'), p.onCredits, 'credits')}
         </div>
+        {p.onInstall && item(t('front.install'), p.onInstall, 'install', t('front.installHint'))}
       </nav>
       <p className={fd.titleFoot}>
         {p.soundWaiting ? t('front.soundWaiting') : t('front.soundOn')} · {p.version}
@@ -662,7 +665,17 @@ export interface VignetteView {
 export function LoadingVignette({ v, message }: { v: VignetteView | null; message: string }) {
   return (
     <div className={fd.loading} data-testid="loading">
-      {v && <img className={fd.loadingImage} src={v.image.src} alt={v.image.object} />}
+      {v && (
+        <img
+          className={fd.loadingImage}
+          src={v.image.src}
+          alt={v.image.object}
+          // Phase 16a: offline, a picture not seen before is missing; the text stays.
+          onError={(e) => {
+            e.currentTarget.style.display = 'none';
+          }}
+        />
+      )}
       <div className={fd.loadingShade} aria-hidden="true" />
       <div className={fd.loadingText}>
         <p className={fd.loadingMessage}>{message}</p>

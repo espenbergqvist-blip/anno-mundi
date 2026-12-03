@@ -2009,5 +2009,9 @@
   "recover.none": "No good autosave was found. You can start a new game, or import a save you exported.",
   "recover.load": "Load the good save",
   "status.autosaveFailed": "The autosave could not be stored safely; your earlier autosaves are kept.",
-  "status.recovered": "Loaded “{name}”, the newest good save."
+  "status.recovered": "Loaded “{name}”, the newest good save.",
+  "front.install": "Install the game",
+  "front.installHint": "Its own window, and plays offline",
+  "update.ready": "A new version of the game is ready. Your game is autosaved every turn.",
+  "update.reload": "Reload now"
 }

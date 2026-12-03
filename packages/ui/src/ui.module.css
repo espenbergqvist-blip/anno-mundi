@@ -2606,3 +2606,21 @@ input[type='radio'] {
   font-weight: bold;
   color: var(--gold);
 }
+
+/* Phase 16a: a new version is ready. */
+.updateBanner {
+  position: absolute;
+  top: calc(var(--topbar-h, 52px) + 12px);
+  left: 50%;
+  transform: translateX(-50%);
+  display: flex;
+  gap: 12px;
+  align-items: center;
+  padding: 8px 14px;
+  background: rgba(var(--bar-rgb), 0.96);
+  color: var(--ink-light);
+  border: 1px solid var(--gold);
+  border-radius: 6px;
+  font-family: var(--serif);
+  z-index: 40;
+}

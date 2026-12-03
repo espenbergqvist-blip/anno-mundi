@@ -41,6 +41,7 @@ export { BattleReport, BattleDiagram } from './battle/BattlePage.tsx';
 export { battleFrames, menByFrame, sideGroups } from './battle/diagram.ts';
 export { AgentPanel, CharacterCard, FamilyTreeDialog, Initial, agentKindLabel } from './Court.tsx';
 export { AdvisorCard, type AdvisorView } from './Advisor.tsx';
+export { UpdateBanner } from './UpdateBanner.tsx';
 export { UnitIcon, unitKind } from './UnitIcon.tsx';
 export { Icon } from './icons/Icon.tsx';
 export { Tip, closeTopTip } from './tips/Tip.tsx';

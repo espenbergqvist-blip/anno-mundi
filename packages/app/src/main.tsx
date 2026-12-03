@@ -8,6 +8,9 @@ import { setBattleMap } from './military.ts';
 import type { WorkerApi } from './worker.ts';
 import { loadSettings } from './settings.ts';
 import './global.css';
+import { registerPwa } from './pwa.ts';
+
+registerPwa();
 
 // Phase 12a: the chosen look applies before anything is drawn (12b: and the readable font).
 const firstSettings = loadSettings();

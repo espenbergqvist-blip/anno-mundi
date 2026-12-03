@@ -61,6 +61,8 @@ export default tseslint.config(
       'tools/.cache',
       'test-results',
       'playwright-report',
+      // A plain service worker template; the build fills in its placeholders (Phase 16a).
+      'packages/app/sw',
     ],
   },
   js.configs.recommended,
