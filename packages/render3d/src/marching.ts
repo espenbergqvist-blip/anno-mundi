@@ -9,6 +9,7 @@ import * as THREE from 'three';
 import type { MapInput } from '@anno/render';
 import { groundAt, type HeightField } from './heights.ts';
 import { box, cyl, mergeParts, part } from './geometry.ts';
+import { Wakes } from './wakes.ts';
 
 /** Seconds per tile of the route, and the shortest and longest march. */
 const SEC_PER_TILE = 0.32;
@@ -183,7 +184,11 @@ export class Marches {
     private readonly ground: (tile: number) => Ground,
   ) {
     this.group.add(this.puffs.points);
+    this.group.add(this.wakes.group);
   }
+
+  /** Foam behind sailing fleets (in the same world copy as the puffs). */
+  private readonly wakes = new Wakes(64);
 
   /** Starts a march along `pts` (world x/z, first where the object stands now). */
   start(
@@ -242,12 +247,25 @@ export class Marches {
   update(now: number, pxPerUnit: number): void {
     this.puffs.time.value = now;
     this.puffs.scale.value = pxPerUnit;
+    this.wakes.update(now);
+    this.wakes.begin();
     for (const [id, m] of [...this.marches]) {
       if (now - m.t0 >= m.sec) {
         this.finish(m);
         this.marches.delete(id);
-      } else this.step(m, now);
+      } else {
+        this.step(m, now);
+        if (m.fleet)
+          this.wakes.add(
+            m.entry.x,
+            m.entry.z,
+            m.obj.rotation.y,
+            m.length / m.sec,
+            0.35 * m.obj.scale.x,
+          );
+      }
     }
+    this.wakes.end();
   }
 
   private step(m: March, now: number): void {

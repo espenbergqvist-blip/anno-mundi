@@ -33,6 +33,7 @@ import { borderLift, borderWidth, buildBorders } from './borders.ts';
 import { RoadNetwork, roadLift, roadShow, roadWidth } from './roads.ts';
 import { TownSigns } from './townSigns.ts';
 import { Traffic } from './merchants.ts';
+import { Wildlife } from './wildlife.ts';
 import { cloudShade, cloudShow, cloudTime, makeClouds, paperMix } from './clouds.ts';
 import { settlementModel, siegeRing, townRadius } from './settlements.ts';
 import { agentModel, armyModel } from './armies.ts';
@@ -284,12 +285,21 @@ export async function createMapView3D(host: HTMLElement, opts: MapViewOptions): 
   };
   const marches = new Marches(map, field, marchGround);
   fxRoot.add(marches.group);
+  // Birds, herds and fishing boats, close in (Phase 14b).
+  const wildlife = new Wildlife(
+    map,
+    field,
+    overlays.fog.image.data as Uint8Array,
+    terrain.uniforms.uFogOn,
+  );
+  fxRoot.add(wildlife.group);
   let trafficRoutes: readonly TradeRouteView[] = [];
   let trafficStale = false;
   let trafficBuilt = 0;
   function rebuildTraffic(): void {
     trafficStale = false;
     let missing = false;
+    const groupOf = new Map(markers.map((m) => [m.id, m.look?.group]));
     const list = trafficRoutes.flatMap((r, i) => {
       if (!r.fromId || !r.toId) return [];
       const pts =
@@ -300,7 +310,8 @@ export async function createMapView3D(host: HTMLElement, opts: MapViewOptions): 
         missing = true;
         return [];
       }
-      return [{ pts, sea: r.kind === 'sea', value: r.value, seed: (i * 0.137) % 1 }];
+      const group = groupOf.get(r.fromId);
+      return [{ pts, sea: r.kind === 'sea', value: r.value, seed: (i * 0.137) % 1, group }];
     });
     traffic.setPaths(list);
     // Routes still being worked out are picked up on a later pass.
@@ -1006,6 +1017,8 @@ export async function createMapView3D(host: HTMLElement, opts: MapViewOptions): 
     clouds.visible = !low;
     cloudShade.value = low ? 0 : 1;
     atmosphere.setLow(low);
+    wildlife.setLow(low);
+    traffic.wakes.group.visible = !low;
     // Frame and download budget on Low (Phase 14a): no building photographs, no undergrowth.
     if (low) townSurfaces(false);
     else if (terrain.uniforms.uGroundOn.value) townSurfaces(true);
@@ -1089,6 +1102,7 @@ export async function createMapView3D(host: HTMLElement, opts: MapViewOptions): 
       rebuildTraffic();
     }
     traffic.update(now / 1000, cam.tx, cam.tz, Math.max(14, cam.dist * 1.3), cam.dist < 75);
+    wildlife.update(now / 1000, cam.tx, cam.tz, cam.dist, !politicalOn);
     tradeTime.value = now / 1000;
     const pulse = (Math.sin(now / 260) + 1) / 2;
     for (const [, a] of alertObjs) {
@@ -1285,6 +1299,7 @@ export async function createMapView3D(host: HTMLElement, opts: MapViewOptions): 
           )
         : given;
       rebuildSmoke(list);
+      wildlife.setTowns(list);
       markers = [...list];
       const keep = new Set(list.map((m) => m.id));
       for (const [id, o] of markerObjs)
@@ -1635,6 +1650,7 @@ export async function createMapView3D(host: HTMLElement, opts: MapViewOptions): 
     destroy() {
       cancelAnimationFrame(raf);
       atmosphere.dispose();
+      wildlife.dispose();
       ro.disconnect();
       window.removeEventListener('keydown', onKeyDown);
       window.removeEventListener('keyup', onKeyUp);
