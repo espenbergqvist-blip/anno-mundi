@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import type { BattleRecord } from '@anno/sim';
-import { attacksOn } from './military.ts';
+import { attacksOn, warsOn } from './military.ts';
 
 const battle = (over: Partial<BattleRecord>): BattleRecord => ({
   type: 'Battle',
@@ -53,5 +53,44 @@ describe('attacks on the player (owner request)', () => {
     ).toEqual([]);
     expect(attacksOn([battle({ defender: 'fatimids' })], 'byzantium')).toEqual([]);
     expect(attacksOn([battle({})], null)).toEqual([]);
+  });
+});
+
+describe('declarations of war on the player (owner request)', () => {
+  it('names the realm that declared and the player’s allies who join', () => {
+    const w = warsOn(
+      [
+        { type: 'WarDeclared', by: 'bulgaria', target: 'byzantium' },
+        { type: 'AllyJoined', ally: 'georgia', with: 'byzantium', against: 'bulgaria' },
+      ],
+      'byzantium',
+    );
+    expect(w).toHaveLength(1);
+    expect(w[0]!.by).toBe('bulgaria');
+    expect(w[0]!.title).toMatch(/declared war on you$/);
+    expect(w[0]!.lines.join(' ')).toMatch(/Fighting at your side: /);
+    expect(w[0]!.at).not.toBeNull();
+  });
+  it('shows the friends of a realm the player attacked who join against the player', () => {
+    const w = warsOn(
+      [
+        { type: 'WarDeclared', by: 'byzantium', target: 'bulgaria' },
+        { type: 'AllyJoined', ally: 'pechenegs', with: 'bulgaria', against: 'byzantium' },
+      ],
+      'byzantium',
+    );
+    expect(w.map((x) => x.by)).toEqual(['pechenegs']);
+    expect(w[0]!.title).toMatch(/joins the war on the side of/);
+  });
+  it('ignores wars between other realms and the player’s own declarations', () => {
+    expect(
+      warsOn([{ type: 'WarDeclared', by: 'fatimids', target: 'zirids' }], 'byzantium'),
+    ).toEqual([]);
+    expect(
+      warsOn([{ type: 'WarDeclared', by: 'byzantium', target: 'bulgaria' }], 'byzantium'),
+    ).toEqual([]);
+    expect(warsOn([{ type: 'WarDeclared', by: 'bulgaria', target: 'byzantium' }], null)).toEqual(
+      [],
+    );
   });
 });

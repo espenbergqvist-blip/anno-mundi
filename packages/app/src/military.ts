@@ -1,7 +1,13 @@
 /** Turns battle and war events into the words and tables the screen shows. */
 import { MAP_COLS, type BattleRecord, type GameEvent } from '@anno/sim';
-import { t, type AttackAlertView, type BattleReportView, type SummaryLineView } from '@anno/ui';
-import { factionById, mapMeta, settlementById, unitById } from './staticData.ts';
+import {
+  t,
+  type AttackAlertView,
+  type BattleReportView,
+  type SummaryLineView,
+  type WarAlertView,
+} from '@anno/ui';
+import { factionById, mapMeta, religionById, settlementById, unitById } from './staticData.ts';
 import { factionColor } from './colors.ts';
 
 const nameOf = (id: string) => settlementById.get(id)?.name ?? id;
@@ -294,6 +300,69 @@ export function attacksOn(events: readonly GameEvent[], me: string | null): Atta
       settlement: e.settlement,
       report: battleReport(e, me),
     });
+  }
+  return out;
+}
+
+/**
+ * Owner request (December 2026): declarations of war on the player during the turn, shown as a
+ * card of their own: who declared, who joins them, which of the player's allies are called, and
+ * holy wars called against one of the player's towns.
+ */
+export function warsOn(events: readonly GameEvent[], me: string | null): WarAlertView[] {
+  if (!me) return [];
+  const out: WarAlertView[] = [];
+  const capitalTile = (f: string) => {
+    const cap = factionById.get(f)?.capital;
+    const p = cap ? mapMeta.settlements[cap] : undefined;
+    return p ? { col: p.col, row: p.row } : null;
+  };
+  for (const e of events) {
+    if (e.type === 'WarDeclared' && e.target === me && e.by !== me) {
+      // The player's friends drawn in: computer allies, overlord and vassals join at once;
+      // human allies are asked.
+      const joined = events
+        .filter((x) => x.type === 'AllyJoined' && x.with === me && x.against === e.by)
+        .map((x) => (x.type === 'AllyJoined' ? factionName(x.ally) : ''));
+      const called = events
+        .filter((x) => x.type === 'AllyCalled' && x.with === me && x.against === e.by)
+        .map((x) => (x.type === 'AllyCalled' ? factionName(x.ally) : ''));
+      const lines: string[] = [];
+      if (joined.length) lines.push(t('war.alert.joined', { names: joined.join(', ') }));
+      if (called.length) lines.push(t('war.alert.called', { names: called.join(', ') }));
+      out.push({
+        by: e.by,
+        title: t('war.alert.title', { realm: factionName(e.by) }),
+        lines,
+        at: capitalTile(e.by),
+      });
+    } else if (e.type === 'AllyJoined' && e.ally !== me && e.with !== me) {
+      // A realm I attacked has friends who now fight me too.
+      const mine = events.some(
+        (x) => x.type === 'WarDeclared' && x.by === me && x.target === e.with,
+      );
+      if (mine && e.against === me)
+        out.push({
+          by: e.ally,
+          title: t('war.alert.allyTitle', {
+            realm: factionName(e.ally),
+            friend: factionName(e.with),
+          }),
+          lines: [],
+          at: capitalTile(e.ally),
+        });
+    } else if (e.type === 'SanctionedWarDeclared' && e.targetOwner === me) {
+      const p = mapMeta.settlements[e.target];
+      out.push({
+        by: e.by,
+        title: t('war.alert.holyTitle', {
+          faith: religionById.get(e.religion)?.name ?? e.religion,
+          place: nameOf(e.target),
+        }),
+        lines: [t('war.alert.holyLine')],
+        at: p ? { col: p.col, row: p.row } : null,
+      });
+    }
   }
   return out;
 }

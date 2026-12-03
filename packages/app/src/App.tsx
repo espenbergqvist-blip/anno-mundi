@@ -39,7 +39,9 @@ import {
   Outliner,
   type OutlinerView,
   AttackAlerts,
+  WarDeclarations,
   type AttackAlertView,
+  type WarAlertView,
   SealStamp,
   closeTopTip,
   type TechView,
@@ -140,7 +142,7 @@ import {
   unitById,
 } from './staticData.ts';
 import { courtLines, diplomacyLines } from './court.ts';
-import { attacksOn, battleReport, militaryLines } from './military.ts';
+import { attacksOn, battleReport, militaryLines, warsOn } from './military.ts';
 import type {
   ArmyDetail,
   BattleOrder,
@@ -610,6 +612,8 @@ export function App({ map, worker }: { map: MapInput; worker: Comlink.Remote<Wor
   const [report, setReport] = useState<BattleReportView | null>(null);
   /** Owner request (December 2026): attacks on the player during the turn, shown plainly. */
   const [attacks, setAttacks] = useState<AttackAlertView[]>([]);
+  /** Owner request (December 2026): declarations of war on the player, shown as their own card. */
+  const [warAlerts, setWarAlerts] = useState<WarAlertView[]>([]);
   const [relations, setRelations] = useState<RelationsView | null>(null);
   const [realm, setRealm] = useState<string | null>(null);
   const [dealOpts, setDealOpts] = useState<DealOptionsView | null>(null);
@@ -1073,7 +1077,9 @@ export function App({ map, worker }: { map: MapInput; worker: Comlink.Remote<Wor
         setSummary(buildSummary(r.view));
         const hits = resolved ? attacksOn(r.events, r.view.playerFactionId) : [];
         setAttacks(hits);
-        if (hits.length) {
+        const wars = resolved ? warsOn(r.events, r.view.playerFactionId) : [];
+        setWarAlerts(wars);
+        if (hits.length || wars.length) {
           audio.play('war');
           // Towns that were attacked flash red on the map.
           const red: Record<string, string> = {};
@@ -2495,6 +2501,20 @@ export function App({ map, worker }: { map: MapInput; worker: Comlink.Remote<Wor
             setEndSeen(true);
             setDialog('new');
           }}
+        />
+      )}
+      {warAlerts.length > 0 && inGame && !handover && (
+        <WarDeclarations
+          items={warAlerts}
+          onShow={(w) => {
+            if (w.at) viewRef.current?.centerOn(w.at.col, w.at.row);
+            setWarAlerts([]);
+          }}
+          onDiplomacy={() => {
+            setWarAlerts([]);
+            void openDiplomacy();
+          }}
+          onClose={() => setWarAlerts([])}
         />
       )}
       {attacks.length > 0 && inGame && !handover && (
