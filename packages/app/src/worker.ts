@@ -1,5 +1,6 @@
 /// <reference lib="webworker" />
 import { missingUnits } from './templates.ts';
+import { advisorFacts, advisorHints, pickCounsellor } from './advisor.ts';
 import { ambitionsView, crisisStoriesView } from './workerAmbitions.ts';
 import { prosperity } from './prosperity.ts';
 import { walkedRoute } from './trails.ts';
@@ -1360,6 +1361,19 @@ const api = {
   },
   armyDetail,
   outliner,
+  /** Phase 15b: the advisor's counsellor and hints for the player's realm. */
+  advisor: () => {
+    const me = playerFaction();
+    const s = game();
+    if (!me) return null;
+    const facts = advisorFacts(world, s, me);
+    if (!facts) return null;
+    const cid = pickCounsellor(world, s, me);
+    return {
+      counsellor: cid ? characterView(world, s, s.characters[cid]!, me) : null,
+      hints: advisorHints(facts),
+    };
+  },
   /** Hostile armies right beside an army (owner request: an intercepted army may attack them). */
   adjacentEnemies(armyId: string): { id: string; ownerName: string }[] {
     const s = game();

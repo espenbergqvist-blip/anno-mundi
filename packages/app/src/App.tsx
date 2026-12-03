@@ -62,6 +62,8 @@ import {
   KeysWindow,
   CreditsWindow,
   TutorialCard,
+  AdvisorCard,
+  type AdvisorView,
   IdleSettlements,
   Handover,
   NewGameDialog,
@@ -1085,6 +1087,34 @@ export function App({ map, worker }: { map: MapInput; worker: Comlink.Remote<Wor
     void worker.stories().then(setStories);
   }, [game, worker]);
   const story = stories.find((x) => !storyLater.includes(x.key)) ?? null;
+
+  // Phase 15b: the advisor's hints, refreshed after every change; dismissed ones stay hidden
+  // while their situation lasts (a hint's id names its situation).
+  const [advice, setAdvice] = useState<AdvisorView | null>(null);
+  const [dismissed, setDismissed] = useState<readonly string[]>([]);
+  useEffect(() => {
+    let live = true;
+    if (!game?.playerFactionId || !settings.advisor || tutorial) {
+      setAdvice(null);
+      return;
+    }
+    void worker.advisor().then((a) => {
+      if (!live) return;
+      setAdvice(
+        a && {
+          counsellor: a.counsellor,
+          hints: a.hints.map((h) => ({
+            id: h.id,
+            text: t(h.key, h.params),
+            settlement: h.settlement,
+          })),
+        },
+      );
+    });
+    return () => {
+      live = false;
+    };
+  }, [game, worker, settings.advisor, tutorial]);
 
   // Details of the selected settlement, refreshed after every change.
   useEffect(() => {
@@ -2983,6 +3013,21 @@ export function App({ map, worker }: { map: MapInput; worker: Comlink.Remote<Wor
           v={tutorialView(tutorial, game.turn)}
           onHide={() => setTutorial({ ...tutorial, hidden: true })}
           onFinish={() => setTutorial(null)}
+        />
+      )}
+      {advice && game && !handover && inGame && !cine && !dialog && (
+        <AdvisorCard
+          v={{ ...advice, hints: advice.hints.filter((h) => !dismissed.includes(h.id)) }}
+          onDismiss={(id) => setDismissed((d) => [...d, id])}
+          onShow={(sid) => {
+            setArmySel(null);
+            setFleetSel(null);
+            setAgentSel(null);
+            setSelected(sid);
+            const tile = mapMeta.settlements[sid];
+            if (tile) viewRef.current?.centerOn(tile.col, tile.row);
+          }}
+          onOff={() => changeSettings({ ...settings, advisor: false })}
         />
       )}
       {game &&

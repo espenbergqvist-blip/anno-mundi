@@ -23,6 +23,8 @@ export interface Settings {
   cinematics: boolean;
   /** Phase 12a: the look of the interface (owner decision: lacquer by default). */
   theme: 'lacquer' | 'vellum' | 'clean';
+  /** Phase 15b: the advisor's hints (on by default; the tutorial game keeps its checklist). */
+  advisor: boolean;
 }
 
 export const DEFAULT_SETTINGS: Settings = {
@@ -35,6 +37,7 @@ export const DEFAULT_SETTINGS: Settings = {
   graphics: 'auto',
   cinematics: true,
   theme: 'lacquer',
+  advisor: true,
 };
 const KEY = 'anno-mundi.settings';
 
@@ -55,6 +58,7 @@ export function loadSettings(): Settings {
         (['auto', 'high', 'medium', 'low'] as const).find((x) => x === v.graphics) ?? 'auto',
       cinematics: v.cinematics !== false,
       theme: (['lacquer', 'vellum', 'clean'] as const).find((x) => x === v.theme) ?? 'lacquer',
+      advisor: v.advisor !== false,
     };
   } catch {
     return DEFAULT_SETTINGS;

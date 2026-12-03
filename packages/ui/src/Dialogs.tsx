@@ -395,6 +395,8 @@ export interface SettingsView {
   cinematics: boolean;
   /** Phase 12a: the look of the interface. */
   theme: 'lacquer' | 'vellum' | 'clean';
+  /** Phase 15b: a courtier's hints (on by default). */
+  advisor: boolean;
 }
 
 /** Phase 11: sound settings (0–100 per channel). */
@@ -564,6 +566,14 @@ export function SettingsDialog({
             />
           </>
         )}
+        <label htmlFor="set-advisor">{t('settings.advisor')}</label>
+        <input
+          id="set-advisor"
+          type="checkbox"
+          checked={value.advisor}
+          onChange={(e) => onChange({ ...value, advisor: e.target.checked })}
+          data-testid="set-advisor"
+        />
         <label htmlFor="set-scroll">{t('settings.scroll')}</label>
         <select
           id="set-scroll"
