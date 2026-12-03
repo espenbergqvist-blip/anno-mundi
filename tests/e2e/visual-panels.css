@@ -3,3 +3,9 @@
 canvas {
   visibility: hidden !important;
 }
+
+/* The short message at the bottom ("New game started…") fades after a few seconds, so it may or
+   may not be there at the instant of a picture. It is not part of any window. */
+[data-testid='status'] {
+  visibility: hidden !important;
+}

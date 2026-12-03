@@ -17,6 +17,23 @@ const SEED = '16016';
 /** Windows: hide the map and the title globe; stop the blinking caret. */
 const PANEL_STYLE = 'tests/e2e/visual-panels.css';
 
+// The page's clock is Playwright's (it runs normally): each picture is taken with it paused, so
+// nothing is drawn meanwhile. On GitHub's machine, which draws in software, a map still being
+// drawn made every picture take about 15 s, and two identical ones in a row never came.
+test.beforeEach(async ({ page }) => {
+  await page.clock.install();
+});
+
+async function still(page: Page, take: () => Promise<void>): Promise<void> {
+  const now = await page.evaluate(() => Date.now());
+  await page.clock.pauseAt(now + 20);
+  try {
+    await take();
+  } finally {
+    await page.clock.resume();
+  }
+}
+
 async function startGame(page: Page, extra = ''): Promise<void> {
   await page.goto(`/?scenario=regional_slice&notitle=1${extra}`);
   await page.getByTestId('faction-byzantium').check();
@@ -29,10 +46,12 @@ async function startGame(page: Page, extra = ''): Promise<void> {
 async function panel(page: Page, name: string): Promise<void> {
   await page.waitForTimeout(300);
   // The title screen's footer carries the build's version code, new with every change: masked.
-  await expect(page).toHaveScreenshot(`${name}.png`, {
-    stylePath: PANEL_STYLE,
-    mask: [page.getByTestId('title-foot')],
-  });
+  await still(page, () =>
+    expect(page).toHaveScreenshot(`${name}.png`, {
+      stylePath: PANEL_STYLE,
+      mask: [page.getByTestId('title-foot')],
+    }),
+  );
 }
 
 async function closeAll(page: Page): Promise<void> {
@@ -199,8 +218,10 @@ async function mapView(page: Page, name: string, town: string): Promise<void> {
   await page.evaluate((id) => (window as unknown as { __anno: Anno }).__anno.centerOn(id), town);
   // Let the camera settle and the textures and trees arrive.
   await page.waitForTimeout(4000);
-  await expect(page).toHaveScreenshot(`${name}.png`, {
-    maxDiffPixelRatio: 0.03,
-    timeout: 30_000,
-  });
+  await still(page, () =>
+    expect(page).toHaveScreenshot(`${name}.png`, {
+      maxDiffPixelRatio: 0.03,
+      timeout: 30_000,
+    }),
+  );
 }
