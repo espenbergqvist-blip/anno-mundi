@@ -412,6 +412,7 @@ function liveLook(
         buildings: Record<string, number>;
         constructing: boolean;
         sackedYearsAgo?: number;
+        prosperity?: number;
       }
     | undefined,
 ): SettlementLook | undefined {
@@ -425,6 +426,7 @@ function liveLook(
     buildings: now.buildings,
     constructing: now.constructing,
     ...(now.sackedYearsAgo !== undefined ? { sackedYearsAgo: now.sackedYearsAgo } : {}),
+    ...(now.prosperity !== undefined ? { prosperity: now.prosperity } : {}),
   };
 }
 
@@ -882,6 +884,7 @@ export function App({ map, worker }: { map: MapInput; worker: Comlink.Remote<Wor
                 buildings: Record<string, number>;
                 constructing: boolean;
                 sackedYearsAgo?: number;
+                prosperity?: number;
               }
             >,
           )

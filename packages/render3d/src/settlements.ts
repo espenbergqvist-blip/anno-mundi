@@ -1926,15 +1926,18 @@ function details(
   // Fields: more with each farm level (towns out of sight show the fields of 1000).
   const farms = seen ? (b['farms'] ?? 0) : tier >= 2 ? 1 : 0;
   const kind = FIELD[culture] ?? 'strips';
-  const nFields = farms > 0 ? 2 + farms * 3 : 1;
+  // Prosperity (Phase 14a): a thriving town works more land, a troubled one leaves some fallow.
+  const thrive = look.prosperity ?? 1;
+  const nFields = Math.max(1, (farms > 0 ? 2 + farms * 3 : 1) + (thrive - 1) * 2);
   for (let i = 0; i < nFields; i++) {
     const [dx, y, dz, a] = spot(R * (1.2 + r() * 0.8));
     out.push(...field(kind, dx, y + 0.001, dz, -a + (r() - 0.5) * 0.5, 0.07 + r() * 0.04, r));
   }
   // Market stalls in the square; a covered market or caravanserai at higher levels.
   const markets = b['markets'] ?? 0;
-  for (let i = 0; i < markets * 3; i++) {
-    const a = (i / (markets * 3)) * Math.PI * 2 + r() * 0.3;
+  const stalls = markets * 3 + (markets > 0 || thrive >= 2 ? Math.max(0, thrive - 1) * 2 : 0);
+  for (let i = 0; i < stalls; i++) {
+    const a = (i / stalls) * Math.PI * 2 + r() * 0.3;
     const dx = Math.cos(a) * R * 0.38;
     const dz = Math.sin(a) * R * 0.38;
     const y = gy(dx, dz);
@@ -2756,6 +2759,20 @@ export function settlementModel(m: Marker, f: HeightField, x: number, z: number)
         part(box(0.1, 0.008, 0.018), LOG, [dx * (R + 0.05), sea + 0.006, dz * (R + 0.05)], -a),
       );
       parts.push(...boat(style, pal, [dx * (R + 0.15), sea + 0.004, dz * (R + 0.15) + 0.04], -a));
+    }
+    // Prosperity (Phase 14a): more boats lying off the quay in a thriving port.
+    const moored = Math.max(0, (look.prosperity ?? 1) - 1) * 2;
+    for (let i = 0; i < moored; i++) {
+      const a = seaDir + (unit(m.id, 40 + i) - 0.5) * 1.1;
+      const d = R + 0.24 + unit(m.id, 50 + i) * 0.14;
+      parts.push(
+        ...boat(
+          style,
+          pal,
+          [Math.cos(a) * d, sea + 0.004, Math.sin(a) * d],
+          -a + unit(m.id, 60 + i),
+        ),
+      );
     }
     if (level >= 3) {
       // A lighthouse at the harbour mouth.

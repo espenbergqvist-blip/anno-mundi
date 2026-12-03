@@ -1,4 +1,5 @@
 /// <reference lib="webworker" />
+import { prosperity } from './prosperity.ts';
 import * as Comlink from 'comlink';
 import { gunzipSync, gzipSync, strFromU8, strToU8 } from 'fflate';
 import {
@@ -1335,6 +1336,7 @@ const api = {
       buildings: Record<string, number>;
       constructing: boolean;
       sackedYearsAgo?: number;
+      prosperity: number;
     }
   > {
     const s = game();
@@ -1347,6 +1349,7 @@ const api = {
         buildings: Record<string, number>;
         constructing: boolean;
         sackedYearsAgo?: number;
+        prosperity: number;
       }
     > = {};
     for (const id of sortedIds(s.settlements)) {
@@ -1354,14 +1357,29 @@ const api = {
       const tile = world.settlementTile[id];
       const seen = !vis || st.owner === me || (tile !== undefined && vis[tile] === 1);
       if (!seen) continue;
+      // Ruins after a sack (Phase 14a), in years, so both pacings rebuild at the same speed.
+      const sacked =
+        scars[id] !== undefined && (s.meta.turn - scars[id]) / s.meta.pacing < 10
+          ? (s.meta.turn - scars[id]) / s.meta.pacing
+          : undefined;
       out[id] = {
         tier: st.tier,
         buildings: { ...st.buildings },
         constructing: st.buildQueue.length > 0,
-        // Ruins after a sack (Phase 14a), in years, so both pacings rebuild at the same speed.
-        ...(scars[id] !== undefined && (s.meta.turn - scars[id]) / s.meta.pacing < 10
-          ? { sackedYearsAgo: (s.meta.turn - scars[id]) / s.meta.pacing }
-          : {}),
+        ...(sacked !== undefined ? { sackedYearsAgo: sacked } : {}),
+        // How busy its fields, quay and market look (Phase 14a, display only).
+        prosperity: prosperity(
+          {
+            type: st.type,
+            tier: st.tier,
+            population: st.population,
+            rioting: st.rioting,
+            besieged: st.siege !== null,
+            plague: (s.history.plague[id]?.untilTurn ?? -1) >= s.meta.turn,
+            ...(sacked !== undefined ? { sackedYearsAgo: sacked } : {}),
+          },
+          world.rules,
+        ),
       };
     }
     return out;

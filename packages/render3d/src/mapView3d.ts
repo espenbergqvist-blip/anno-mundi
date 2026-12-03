@@ -737,6 +737,7 @@ export async function createMapView3D(host: HTMLElement, opts: MapViewOptions): 
   // ---- markers ----
   /** Screenshots only (debugGfx): every town shown as sacked this many years ago. */
   let debugRuins: number | null = null;
+  let debugProsperity: number | null = null;
   function placeAll(): void {
     const showModels = cam.dist < MODEL_DIST;
     let builds = 6;
@@ -750,10 +751,16 @@ export async function createMapView3D(host: HTMLElement, opts: MapViewOptions): 
         if (near) {
           if (builds-- > 0) {
             const mk = o.obj.userData['marker'] as Marker;
-            const m =
-              debugRuins === null || !mk.look
-                ? mk
-                : { ...mk, look: { ...mk.look, sackedYearsAgo: debugRuins } };
+            const m = !mk.look
+              ? mk
+              : {
+                  ...mk,
+                  look: {
+                    ...mk.look,
+                    ...(debugRuins === null ? {} : { sackedYearsAgo: debugRuins }),
+                    ...(debugProsperity === null ? {} : { prosperity: debugProsperity }),
+                  },
+                };
             const model = settlementModel(m, field, o.x, o.z);
             model.userData['town'] = true;
             o.obj.add(model);
@@ -1156,6 +1163,7 @@ export async function createMapView3D(host: HTMLElement, opts: MapViewOptions): 
       fog?: boolean;
       /** Screenshots: show every town as sacked this many years ago (null: as they are). */
       ruins?: number | null;
+      prosperity?: number | null;
     }): void;
   } = {
     /** Tests and measuring: switch parts of the graphics on and off. */
@@ -1176,8 +1184,9 @@ export async function createMapView3D(host: HTMLElement, opts: MapViewOptions): 
         terrain.uniforms.uFogOn.value = 0;
         water.uniforms.uFogOn.value = 0;
       }
-      if (o.ruins !== undefined) {
-        debugRuins = o.ruins;
+      if (o.ruins !== undefined || o.prosperity !== undefined) {
+        if (o.ruins !== undefined) debugRuins = o.ruins;
+        if (o.prosperity !== undefined) debugProsperity = o.prosperity;
         // Build every town again with (or without) the ruins.
         for (const [, mo] of markerObjs) {
           if (!mo.obj.userData['built']) continue;

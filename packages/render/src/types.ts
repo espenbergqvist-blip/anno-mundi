@@ -61,6 +61,8 @@ export interface SettlementLook {
   constructing?: boolean;
   /** Phase 14a: years since the town was last sacked (scorch and ruins, then rebuilding). */
   sackedYearsAgo?: number;
+  /** Phase 14a: 0 troubled, 1 ordinary, 2 growing, 3 thriving (fields, boats, market stalls). */
+  prosperity?: number;
 }
 
 /** A trade route on the 3D map (Phase 10b). */
