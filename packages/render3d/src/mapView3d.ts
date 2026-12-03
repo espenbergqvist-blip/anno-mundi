@@ -24,6 +24,7 @@ import { makeReliefTexture } from './relief.ts';
 import { loadGroundTextures } from './groundTextures.ts';
 import { setTownSurfaces } from './townSurfaces.ts';
 import { Marches, type Ground, type MarchPoint } from './marching.ts';
+import { siegeCamp } from './siegeCamp.ts';
 import { makePost } from './post.ts';
 import { makeSky } from './sky.ts';
 import { swayTime } from './geometry.ts';
@@ -758,6 +759,8 @@ export async function createMapView3D(host: HTMLElement, opts: MapViewOptions): 
   /** Screenshots only (debugGfx): every town shown as sacked this many years ago. */
   let debugRuins: number | null = null;
   let debugProsperity: number | null = null;
+  let debugSiege: string | null = null;
+  let realMarkers: readonly Marker[] = [];
   function placeAll(): void {
     const showModels = cam.dist < MODEL_DIST;
     let builds = 2;
@@ -1090,8 +1093,16 @@ export async function createMapView3D(host: HTMLElement, opts: MapViewOptions): 
     const pulse = (Math.sin(now / 260) + 1) / 2;
     for (const [, a] of alertObjs) {
       if (a.kind === 'siege') {
-        const ring = a.obj.children[0];
-        if (ring) ring.scale.setScalar(1 + pulse * 0.6);
+        const ring = a.obj.children[0] as THREE.Mesh | undefined;
+        if (ring) {
+          ring.scale.setScalar(1 + pulse * 0.6);
+          // Phase 14b: close in, the camp shows the siege; the warning ring steps back.
+          const close = Math.min(
+            1,
+            Math.max(0, (cam.dist - MODEL_DIST * 0.35) / (MODEL_DIST * 0.5)),
+          );
+          (ring.material as THREE.MeshBasicMaterial).opacity = 0.18 + close * 0.67;
+        }
       } else if (now - a.start > 4000) a.obj.visible = false;
     }
     if (dirty) {
@@ -1202,6 +1213,8 @@ export async function createMapView3D(host: HTMLElement, opts: MapViewOptions): 
       /** Screenshots: show every town as sacked this many years ago (null: as they are). */
       ruins?: number | null;
       prosperity?: number | null;
+      /** Screenshots: show this town under siege (null: as it is). */
+      siege?: string | null;
     }): void;
   } = {
     /** Tests and measuring: switch parts of the graphics on and off. */
@@ -1221,6 +1234,10 @@ export async function createMapView3D(host: HTMLElement, opts: MapViewOptions): 
       if (o.fog === false) {
         terrain.uniforms.uFogOn.value = 0;
         water.uniforms.uFogOn.value = 0;
+      }
+      if (o.siege !== undefined) {
+        debugSiege = o.siege;
+        view.setMarkers(realMarkers);
       }
       if (o.ruins !== undefined || o.prosperity !== undefined) {
         if (o.ruins !== undefined) debugRuins = o.ruins;
@@ -1259,7 +1276,14 @@ export async function createMapView3D(host: HTMLElement, opts: MapViewOptions): 
       const p = groundPoint(x, y);
       return p ? tileOfPoint(p) : null;
     },
-    setMarkers(list) {
+    setMarkers(given) {
+      realMarkers = given;
+      // Screenshots only (debugGfx siege): one town shown under siege.
+      const list = debugSiege
+        ? given.map((m) =>
+            m.id === debugSiege ? { ...m, besieged: true, siegeColor: '#8c2d22' } : m,
+          )
+        : given;
       rebuildSmoke(list);
       markers = [...list];
       const keep = new Set(list.map((m) => m.id));
@@ -1293,6 +1317,19 @@ export async function createMapView3D(host: HTMLElement, opts: MapViewOptions): 
           const ring = siegeRing(0xff4a2e);
           ring.position.set(o.x, o.y + 0.08, o.z);
           ring.userData['x'] = o.x;
+          // Phase 14b: the besiegers' camp (tents, engines, campfires) around the town.
+          let seed = 0;
+          for (const ch of m.id) seed = (seed * 31 + ch.charCodeAt(0)) >>> 0;
+          const camp = siegeCamp(
+            field,
+            o.x,
+            o.z,
+            townRadius(m.look?.tier ?? 2),
+            m.siegeColor ?? '#7a2a22',
+            seed,
+          );
+          camp.position.set(-o.x, -(o.y + 0.08), -o.z);
+          ring.add(camp);
           fxRoot.add(ring);
           alertObjs.set(m.id, { obj: ring, kind: 'siege', start: performance.now() });
         } else if (!m.besieged && m.flash && (!has || has.kind !== 'flash')) {

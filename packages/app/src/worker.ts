@@ -162,6 +162,8 @@ export interface WorkerGameView {
   independentNames: Record<string, string | null>;
   /** Settlements under siege that the player can see (owner request, Phase 7: shown on the map). */
   besieged: string[];
+  /** Phase 14b: who besieges each of those (the siege camp's colours on the 3D map). */
+  besiegers: Record<string, string>;
   /** Not yet settled (Phase 7): hidden on the map. */
   dormant: string[];
   /** Each realm's capital now (it can be moved: owner request, December 2026). */
@@ -459,6 +461,7 @@ function view(): WorkerGameView {
   const seen = me ? seenBy(world, s, me) : null;
   const believed = me && seen ? knownOwners(world, s, me, seen) : null;
   const besieged: string[] = [];
+  const besiegers: Record<string, string> = {};
   let mySiege = false;
   let myPlague = false;
   for (const id of stableIds(s.settlements)) {
@@ -469,8 +472,10 @@ function view(): WorkerGameView {
     owners[id] = believed?.[id] ?? st.owner;
     independentNames[id] = st.independentName;
     const tile = world.settlementTile[id];
-    if (st.siege && (!seen || st.owner === me || (tile !== undefined && seen[tile] === 1)))
+    if (st.siege && (!seen || st.owner === me || (tile !== undefined && seen[tile] === 1))) {
       besieged.push(id);
+      besiegers[id] = st.siege.by;
+    }
   }
   // Income and upkeep per turn, for the human players' realms only: the top bar shows the
   // player's own, and adding up every realm's trade after each order was the slowest part of
@@ -538,6 +543,7 @@ function view(): WorkerGameView {
     owners,
     independentNames,
     besieged,
+    besiegers,
     dormant: sortedIds(s.settlements).filter((id) => s.settlements[id]!.dormant),
     music: {
       atWar: me !== null && s.wars.some((w) => w.split('|').includes(me)),

@@ -33,6 +33,8 @@ export interface Marker {
   rank?: number;
   /** Under siege: a pulsing red ring and a siege-tower mark (owner request, Phase 7). */
   besieged?: boolean;
+  /** Phase 14b: the besieger's colour (the siege camp's pennants on the 3D map). */
+  siegeColor?: string;
   /** Just changed hands: a ring flashes in this colour (the new owner's) for a few seconds. */
   flash?: string;
   /** 3D map (Phase 10): what the town looks like. */

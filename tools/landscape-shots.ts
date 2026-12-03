@@ -30,6 +30,7 @@ const SHOTS: {
 }[] = [
   { name: 'sacked', where: at(22.95, 40.64), ppt: 300, gfx: { ruins: 0.3 } },
   { name: 'rebuilding', where: at(22.95, 40.64), ppt: 300, gfx: { ruins: 4 } },
+  { name: 'siege_camp', where: at(22.95, 40.64), ppt: 220, gfx: { siege: 'thessaloniki' } },
   { name: 'troubled', where: at(22.95, 40.64), ppt: 200, gfx: { prosperity: 0 } },
   { name: 'thriving', where: at(22.95, 40.64), ppt: 200, gfx: { prosperity: 3 } },
   { name: 'balkans_close', where: at(22.3, 43.4), ppt: 160 },
@@ -148,9 +149,13 @@ try {
     }
     await page.waitForTimeout(2500);
     await page.screenshot({ path: join(OUT, `${s.name}.png`) });
-    if (s.gfx?.['ruins'] !== undefined || s.gfx?.['prosperity'] !== undefined)
+    if (s.gfx)
       await page.evaluate(() =>
-        (window as unknown as Gfx).__anno.view.debugGfx({ ruins: null, prosperity: null }),
+        (window as unknown as Gfx).__anno.view.debugGfx({
+          ruins: null,
+          prosperity: null,
+          siege: null,
+        }),
       );
     console.log(s.name);
   }

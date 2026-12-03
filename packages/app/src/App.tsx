@@ -906,6 +906,7 @@ export function App({ map, worker }: { map: MapInput; worker: Comlink.Remote<Wor
               major: capitals.has(id) || s.greatCity,
               rank: s.tier,
               besieged: besieged.has(id),
+              ...(game.besiegers[id] ? { siegeColor: factionColor(game.besiegers[id]) } : {}),
               ...(flashes[id] ? { flash: flashes[id] } : {}),
               look: withCapital(liveLook(id, now[id]), capitals.has(id)),
               ...(capitals.has(id) ? { emblem: emblemUrl(owner) } : {}),
