@@ -60,6 +60,7 @@ import {
   Encyclopedia,
   SettingsDialog,
   KeysWindow,
+  CreditsRoll,
   CreditsWindow,
   TutorialCard,
   UpdateBanner,
@@ -139,7 +140,7 @@ import {
   type TutorialSignal,
   type TutorialState,
 } from './tutorial.ts';
-import { DATA_CREDITS, RUNTIME_CREDITS, TOOL_CREDITS } from './credits.ts';
+import { DATA_CREDITS, RUNTIME_CREDITS, TOOL_CREDITS, rollSections } from './credits.ts';
 import { loadSettings, saveSettings, type Settings } from './settings.ts';
 import {
   ACTIONS,
@@ -227,6 +228,7 @@ type Dialog =
   | 'settings'
   | 'keys'
   | 'credits'
+  | 'roll'
   | null;
 
 interface PendingBattle {
@@ -644,6 +646,8 @@ export function App({ map, worker }: { map: MapInput; worker: Comlink.Remote<Wor
   const [econ, setEcon] = useState<SettlementDetail | null>(null);
   const [screen, setScreen] = useState<Screen>(initialScreen);
   const [dialog, setDialog] = useState<Dialog>(() => (initialScreen() === 'game' ? 'new' : null));
+  /** Where the licence window returns to: the credits roll or Settings (Phase 16a). */
+  const creditsBack = useRef<Dialog>('settings');
   const [hotseatChoice, setHotseatChoice] = useState(false);
   const [choice, setChoice] = useState<string | null>(null);
   const [tour, setTour] = useState<{
@@ -2425,7 +2429,7 @@ export function App({ map, worker }: { map: MapInput; worker: Comlink.Remote<Wor
         else setReport(null);
       },
       closeDialog: () => {
-        if (dialog === 'credits') setDialog('settings');
+        if (dialog === 'credits') setDialog(creditsBack.current);
         else if (dialog === 'keys' && keysFromSettings.current) setDialog('settings');
         else setDialog(null);
       },
@@ -2812,7 +2816,7 @@ export function App({ map, worker }: { map: MapInput; worker: Comlink.Remote<Wor
   return (
     <div className="app">
       <div className="mapHost" ref={hostRef} />
-      {screen === 'title' && (
+      {screen === 'title' && dialog !== 'roll' && (
         <TitleScreen
           continueLabel={continueInfo}
           onContinue={() => void withLoading(() => doLoad(AUTOSAVE), 1500)}
@@ -2831,7 +2835,7 @@ export function App({ map, worker }: { map: MapInput; worker: Comlink.Remote<Wor
           onLoad={() => void openLoad()}
           onSettings={() => setDialog('settings')}
           onEncyclopedia={() => setDialog('encyclopedia')}
-          onCredits={() => setDialog('credits')}
+          onCredits={() => setDialog('roll')}
           soundWaiting={!soundOn}
           version={__GAME_VERSION__}
           onInstall={pwa.canInstall ? () => void install() : null}
@@ -3193,7 +3197,18 @@ export function App({ map, worker }: { map: MapInput; worker: Comlink.Remote<Wor
           runtime={RUNTIME_CREDITS}
           tools={TOOL_CREDITS}
           version={__GAME_VERSION__}
-          onClose={() => setDialog('settings')}
+          onClose={() => setDialog(creditsBack.current)}
+        />
+      )}
+      {dialog === 'roll' && (
+        <CreditsRoll
+          sections={rollSections(t)}
+          version={__GAME_VERSION__}
+          onLicences={() => {
+            creditsBack.current = 'roll';
+            setDialog('credits');
+          }}
+          onClose={() => setDialog(null)}
         />
       )}
       {dialog === 'settings' && (
@@ -3206,7 +3221,10 @@ export function App({ map, worker }: { map: MapInput; worker: Comlink.Remote<Wor
           preview={previewRegion}
           onPreview={setPreviewRegion}
           onClose={() => setDialog(null)}
-          onCredits={() => setDialog('credits')}
+          onCredits={() => {
+            creditsBack.current = 'settings';
+            setDialog('credits');
+          }}
           onReport={() => {
             setDialog(null);
             void openReport();

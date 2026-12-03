@@ -104,3 +104,34 @@ test('hot-seat seats fill from the list; sound settings are kept', async ({ page
   await expect(page.getByTestId('snd-music')).toHaveValue('20');
   await expect(page.getByTestId('snd-sacred')).not.toBeChecked();
 });
+
+test('the credits roll scrolls over the map, opens the licences and closes', async ({ page }) => {
+  const errors = collectErrors(page);
+  await page.goto('/?scenario=regional_slice');
+  await expect(page.getByTestId('title-screen')).toBeVisible({ timeout: 30_000 });
+  await page.getByTestId('title-credits').click();
+  const roll = page.getByTestId('credits-roll');
+  await expect(roll).toBeVisible();
+  for (const id of ['made', 'history', 'map', 'art', 'font', 'sound', 'runtime', 'tools'])
+    await expect(page.getByTestId(`roll-${id}`)).toBeAttached();
+  await expect(page.getByTestId('roll-made')).toContainText('The Anno Mundi project');
+  await expect(page.getByTestId('roll-map')).toContainText('Natural Earth');
+  // It moves by itself.
+  await expect
+    .poll(() => roll.evaluate((el) => el.scrollTop), { timeout: 10_000 })
+    .toBeGreaterThan(40);
+  if (process.env['PHASE16_SHOTS']) {
+    await page.getByTestId('roll-art').evaluate((el) => el.scrollIntoView({ block: 'center' }));
+    await page.waitForTimeout(400);
+    await page.screenshot({ path: 'docs/mockups/phase16a/credits_roll.png' });
+  }
+  // The licence window returns to the roll.
+  await page.getByTestId('roll-licences').click();
+  await expect(page.getByTestId('credits')).toBeVisible();
+  await page.getByTestId('credits').getByRole('button', { name: 'Close' }).click();
+  await expect(roll).toBeVisible();
+  await page.keyboard.press('Escape');
+  await expect(roll).toHaveCount(0);
+  await expect(page.getByTestId('title-screen')).toBeVisible();
+  expect(errors).toEqual([]);
+});

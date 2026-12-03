@@ -647,6 +647,84 @@
   }
 }
 
+/* Phase 16a: the credits roll, over the living map. */
+.roll {
+  position: absolute;
+  inset: 0;
+  z-index: 45;
+  color: var(--ink-light);
+  font-family: var(--book);
+  background: radial-gradient(ellipse at 50% 50%, rgba(12, 9, 6, 0.72), rgba(8, 6, 4, 0.92));
+  animation: fadeIn 0.8s ease-out both;
+}
+.rollScroll {
+  position: absolute;
+  inset: 0;
+  overflow-y: auto;
+  outline: none;
+  mask-image: linear-gradient(to bottom, transparent, #000 14%, #000 86%, transparent);
+}
+.rollBody {
+  max-width: 680px;
+  margin: 0 auto;
+  /* Starts below the screen and ends with the last line in the middle. */
+  padding: 70vh 24px 50vh;
+  text-align: center;
+  text-shadow: 0 1px 3px rgba(0, 0, 0, 0.8);
+}
+.rollBody h1 {
+  margin: 0;
+  font-size: clamp(40px, 5vw, 64px);
+  white-space: nowrap;
+}
+.rollSection {
+  margin-top: 72px;
+}
+.rollSection h2 {
+  margin: 0 0 20px;
+  font-family: var(--display);
+  font-size: 22px;
+  letter-spacing: 0.12em;
+  color: var(--gold, #e8c46a);
+}
+.rollRow {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  margin: 0 0 16px;
+  font-size: 16px;
+  line-height: 1.35;
+}
+.rollRow b {
+  font-size: 18px;
+  font-weight: 600;
+}
+.rollRow small {
+  font-size: 13px;
+  opacity: 0.7;
+}
+.rollNote {
+  margin: 8px auto 0;
+  max-width: 560px;
+  font-size: 15px;
+  font-style: italic;
+  line-height: 1.5;
+  opacity: 0.85;
+}
+.rollThanks {
+  margin-top: 96px;
+  font-family: var(--display);
+  font-size: 26px;
+  letter-spacing: 0.08em;
+}
+.rollButtons {
+  position: absolute;
+  right: 24px;
+  bottom: 20px;
+  display: flex;
+  gap: 8px;
+}
+
 @media (prefers-reduced-motion: reduce) {
   .dawn,
   .titleBlock,
@@ -657,7 +735,8 @@
   .cineBar,
   .cineNight,
   .cineSky,
-  .loadingImage {
+  .loadingImage,
+  .roll {
     animation: none;
   }
 }

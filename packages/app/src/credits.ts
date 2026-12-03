@@ -9,11 +9,14 @@ export interface CreditRow {
   licence: string;
   use: string;
   url?: string;
+  /** Phase 16a: the section of the credits roll a data credit belongs to. */
+  group?: 'map' | 'art' | 'sound' | 'font';
 }
 
 /** Map and climate data used in the map bake. */
 export const DATA_CREDITS: CreditRow[] = [
   {
+    group: 'map',
     name: 'Natural Earth',
     by: 'Natural Earth (naturalearthdata.com)',
     licence: 'Public domain',
@@ -21,6 +24,7 @@ export const DATA_CREDITS: CreditRow[] = [
     url: 'https://www.naturalearthdata.com',
   },
   {
+    group: 'map',
     name: 'ETOPO 2022 Global Relief Model (60 arc-second)',
     by: 'NOAA National Centers for Environmental Information',
     licence: 'US federal government data, no use restrictions',
@@ -28,6 +32,7 @@ export const DATA_CREDITS: CreditRow[] = [
     url: 'https://www.ncei.noaa.gov/products/etopo-global-relief-model',
   },
   {
+    group: 'map',
     name: 'Present and future Köppen-Geiger climate classification maps at 1-km resolution',
     by: 'Beck, H. E., Zimmermann, N. E., McVicar, T. R., Vergopolan, N., Berg, A. and Wood, E. F. (2018), Scientific Data 5, 180214',
     licence: 'CC BY 4.0',
@@ -35,6 +40,7 @@ export const DATA_CREDITS: CreditRow[] = [
     url: 'https://www.gloh2o.org/koppen/',
   },
   {
+    group: 'art',
     name: 'Ground textures: Leafy Grass, Grass Ground, Forest Leaves 02, Farm Soil, Aerial Rocks 02, Aerial Beach 01, Dry Ground Rocks, Snow 02',
     by: 'Poly Haven: Charlotte Baglioni, Rob Tuytel and Amal Kumar',
     licence: 'CC0 1.0',
@@ -42,6 +48,7 @@ export const DATA_CREDITS: CreditRow[] = [
     url: 'https://polyhaven.com',
   },
   {
+    group: 'art',
     name: 'Tree, shrub and rock models: Fir Tree 01, Tree Small 02, Island Tree 01 and 02, Jacaranda Tree, Searsia Lucida, Boulder 01, Namaqualand Boulder 02',
     by: 'Poly Haven: Rob Tuytel, Rico Cilliers, James Ray Cock, Jenelle van Heerden and Greg Zaal',
     licence: 'CC0 1.0',
@@ -49,6 +56,7 @@ export const DATA_CREDITS: CreditRow[] = [
     url: 'https://polyhaven.com',
   },
   {
+    group: 'art',
     name: 'Building textures: Plastered Wall 02, Clay Roof Tiles 02, Reed Roof 04, Stone Wall 04, Old Planks 02, Clay Plaster, Roof Slates 02, Church Bricks 02',
     by: 'Poly Haven: Charlotte Baglioni, Amal Kumar and Rob Tuytel',
     licence: 'CC0 1.0',
@@ -56,6 +64,7 @@ export const DATA_CREDITS: CreditRow[] = [
     url: 'https://polyhaven.com',
   },
   {
+    group: 'art',
     name: 'Loading-screen pictures: 26 objects and manuscripts, 1000–1500 (each named on its picture)',
     by: 'The Metropolitan Museum of Art, Open Access',
     licence: 'CC0 1.0',
@@ -63,6 +72,7 @@ export const DATA_CREDITS: CreditRow[] = [
     url: 'https://www.metmuseum.org/about-the-met/policies-and-documents/open-access',
   },
   {
+    group: 'sound',
     name: 'Sound recordings: 33 recordings of wind, sea, rain, birds, animals, markets, bells, the call to prayer, coins, pages and more (each listed in the licence file)',
     by: 'Wikimedia Commons contributors',
     licence: 'CC0 1.0 or public domain',
@@ -70,6 +80,7 @@ export const DATA_CREDITS: CreditRow[] = [
     url: 'https://commons.wikimedia.org',
   },
   {
+    group: 'font',
     name: 'Alegreya font',
     by: 'The Alegreya Project Authors (Juan Pablo del Peral, Huerta Tipográfica)',
     licence: 'SIL Open Font License 1.1',
@@ -77,6 +88,7 @@ export const DATA_CREDITS: CreditRow[] = [
     url: 'https://fonts.google.com/specimen/Alegreya',
   },
   {
+    group: 'font',
     name: 'Cinzel Decorative font',
     by: 'Natanael Gama',
     licence: 'SIL Open Font License 1.1',
@@ -84,6 +96,7 @@ export const DATA_CREDITS: CreditRow[] = [
     url: 'https://fonts.google.com/specimen/Cinzel+Decorative',
   },
   {
+    group: 'font',
     name: 'Atkinson Hyperlegible font',
     by: 'Braille Institute of America, Inc.',
     licence: 'SIL Open Font License 1.1',
@@ -180,3 +193,42 @@ export const PACKAGE_CREDIT: Record<string, string> = {
   '@types/react-dom': 'DefinitelyTyped (@types/node, @types/react, @types/react-dom, @types/three)',
   '@types/three': 'DefinitelyTyped (@types/node, @types/react, @types/react-dom, @types/three)',
 };
+
+/** One section of the credits roll (Phase 16a). */
+export interface RollSection {
+  id: string;
+  title: string;
+  note?: string;
+  rows: { name: string; by: string; licence?: string }[];
+}
+
+/**
+ * The credits roll from the title screen (Phase 16a): who made it, the history, then every data
+ * set, picture, font and sound by kind, then the software. The licence window lists the same
+ * credits in full.
+ */
+export function rollSections(t: (key: string) => string): RollSection[] {
+  const data = (group: CreditRow['group']) =>
+    DATA_CREDITS.filter((d) => d.group === group).map((d) => ({
+      name: d.name,
+      by: d.by,
+      licence: d.licence,
+    }));
+  const soft = (rows: CreditRow[]) =>
+    rows.map((r) => ({ name: r.name, by: r.by, licence: r.licence }));
+  return [
+    {
+      id: 'made',
+      title: t('roll.made'),
+      note: t('roll.madeWith'),
+      rows: [{ name: t('roll.madeBy'), by: '' }],
+    },
+    { id: 'history', title: t('roll.history'), note: t('roll.historyNote'), rows: [] },
+    { id: 'map', title: t('roll.map'), rows: data('map') },
+    { id: 'art', title: t('roll.art'), rows: data('art') },
+    { id: 'font', title: t('roll.font'), rows: data('font') },
+    { id: 'sound', title: t('roll.sound'), note: t('roll.musicNote'), rows: data('sound') },
+    { id: 'runtime', title: t('roll.runtime'), rows: soft(RUNTIME_CREDITS) },
+    { id: 'tools', title: t('roll.tools'), rows: soft(TOOL_CREDITS) },
+  ];
+}
