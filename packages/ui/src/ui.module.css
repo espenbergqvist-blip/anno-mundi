@@ -79,9 +79,11 @@
   composes: panel;
   top: calc(var(--topbar-h, 52px) + 8px);
   right: 12px;
-  width: 360px;
+  width: 394px;
   max-height: calc(100vh / var(--ui-scale, 1) - var(--topbar-h, 52px) - 24px);
   overflow-y: auto;
+  /* The height limit includes padding and border (it ran 8 px past the screen's foot). */
+  box-sizing: border-box;
   padding: 14px 16px;
 }
 .settlement h2 {
@@ -1068,6 +1070,12 @@
 .realmOn {
   background: rgba(var(--accent-rgb), 0.12);
 }
+.memories {
+  margin: 4px 0 6px;
+}
+.memories .note {
+  margin: 0 0 2px;
+}
 .treaties {
   margin: 4px 0 8px;
   padding-left: 18px;
@@ -1117,9 +1125,11 @@
   composes: panel;
   top: calc(var(--topbar-h, 52px) + 8px);
   right: 12px;
-  width: 380px;
+  width: 410px;
   max-height: calc(100vh / var(--ui-scale, 1) - var(--topbar-h, 52px) - 24px);
   overflow-y: auto;
+  /* The height limit includes padding and border (it ran 8 px past the screen's foot). */
+  box-sizing: border-box;
   padding: 10px 14px 12px;
   font-size: 13px;
 }
