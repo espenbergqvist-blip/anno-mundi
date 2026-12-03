@@ -1,7 +1,7 @@
 # PROGRESS
 
 ## Current phase
-**Phase 15b — Depth that pulls you forward, part 2: less clicking, steady pacing** (Build Prompt v3, Pillar F items 4–6). Started 3 December 2026 on the `phase-15b` branch. Owner decisions: policies per town and for the whole realm; automated towns spend a share of income (default 50%) and never take the treasury below a reserve; the advisor is a member of your court; achievements and the Hall of Chronicles wait for a later phase. Plan: `docs/PHASE15_PLAN.md` (15b section). Built and tested on 3 December 2026; **waiting for the owner's playtest and approval.** Report: `docs/PHASE15B_REPORT.md`; playtest: `docs/PLAYTEST_PHASE_15B.md`.
+**Phase 15b — Depth that pulls you forward, part 2: less clicking, steady pacing** (Build Prompt v3, Pillar F items 4–6). Started 3 December 2026 on the `phase-15b` branch. Owner decisions: policies per town and for the whole realm; automated towns spend a share of income (default 50%) and never take the treasury below a reserve; the advisor is a member of your court; achievements and the Hall of Chronicles wait for a later phase. Plan: `docs/PHASE15_PLAN.md` (15b section). Built and tested on 3 December 2026. **Approved by the owner on 3 December 2026, tagged `phase-15b`, merged to `main` and deployed.** Report: `docs/PHASE15B_REPORT.md`; playtest: `docs/PLAYTEST_PHASE_15B.md`.
 
 **Phase 15a — Depth that pulls you forward, part 1: a realm with purpose** (Build Prompt v3, Pillar F items 1–3). Started 3 December 2026 on the `phase-15a` branch; Phase 15 split into 15a and 15b by owner decision. Owner decisions: ambitions all open at once; era crises historically brutal (softened on Easy). Plan: `docs/PHASE15_PLAN.md`. Built and tested on 3 December 2026. **Approved by the owner on 3 December 2026, tagged `phase-15a`, merged to `main` and deployed.** Report: `docs/PHASE15A_REPORT.md`; playtest: `docs/PLAYTEST_PHASE_15A.md`.
 
@@ -189,8 +189,7 @@
   - new: `npm run bench`, tests for the fast paths (389 unit tests), checks on every remembered lookup switched on for the whole test suite.
 
 ## Next
-1. Owner playtest of Phase 15b; on approval, merge to `main`, tag `phase-15b` and deploy.
-2. Phase 16 (Build Prompt v3: reach and robustness), after its plan and questions.
+1. Phase 16 (Build Prompt v3: reach and robustness), after its plan and questions.
 
 ## Known issues
 - The family-tree timing check (< 1.5 s) and the regional-slice AI timing check (< 3 s) can miss when the machine is busy; both pass when run alone. (The flaky "usable at 200%" browser test was fixed on 3 December 2026: the town window's height limit now includes its padding and border.)
