@@ -515,6 +515,42 @@
     "value": [1000, 1150, 1350],
     "why": "Phase 15a: ambitions open with their era: early from 1000, middle from 1150 (the age of the crusades and the great cathedrals), late from 1350 (after the Black Death). They stay open afterwards."
   },
+  "crisis.severityPct": {
+    "value": [60, 100, 115, 130],
+    "why": "Phase 15a, owner decision (historically brutal): crises strike at 60% on Easy (softened), full strength on Normal, 115% on Hard and 130% on Very hard. Scales plague losses and the new powers' reinforcements."
+  },
+  "crisis.carePct": {
+    "value": 60,
+    "why": "A realm that cares for the sick (paid preparation) loses 60% as many people to the plague as one that does not."
+  },
+  "crisis.quarantinePct": {
+    "value": 30,
+    "why": "Quarantine cuts the chance of the plague spreading into the realm's towns to 30%."
+  },
+  "crisis.fortifyUnits": {
+    "value": 2,
+    "why": "Fortifying against a crisis adds two more of each threatened town's strongest defending unit."
+  },
+  "crisis.tributePct": {
+    "value": 20,
+    "why": "A realm that submits to a new power pays it 20% of its yearly income as tribute."
+  },
+  "crisis.tributeYears": {
+    "value": 10,
+    "why": "Tribute to a new power runs for 10 years; afterwards the realms are simply at peace."
+  },
+  "crisis.answerUnits": {
+    "value": 2,
+    "why": "Each realm that answers the call to the crusade adds two units to the crusader host."
+  },
+  "crisis.answerStanding": {
+    "value": 10,
+    "why": "Answering the call raises standing with the faith's authority by 10."
+  },
+  "crisis.stayStanding": {
+    "value": 3,
+    "why": "Ignoring the call lowers standing by 3: a small cost, since many rulers stayed home."
+  },
   "diplomacy.attitudeModifiers": {
     "value": [20, 10, 4, 20, 10, 25, 15, 10, 5, 10, 30, 40, 15, 10, 5, 10, 15, 15],
     "why": "Attitude modifiers in order: shared religion, shared culture, border friction per neighbouring pair, its cap, a much stronger other, alliance, overlordship, peace, trade rights, per marriage, marriage cap, at war, recent war, recent-war years, reputation divisor, standing divisor (brief §5.10). Phase 7 adds two: the Schism of 1054 between Latin and Orthodox realms (−15), and the goodwill of Indian Ocean realms toward a treasure-fleet power (+15)."

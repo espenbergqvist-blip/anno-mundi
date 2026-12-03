@@ -193,6 +193,7 @@
   { "event": "seljuk_migration", "scene": "cavalry", "setting": "steppe", "motif": "herds" },
   { "event": "almoravid_movement", "scene": "cavalry", "setting": "sahel", "motif": "camels" },
   { "event": "norman_adventurers", "scene": "army_march", "setting": "latin", "motif": "mounted" },
+  { "event": "first_crusade", "scene": "army_march", "setting": "latin", "motif": "mounted" },
   {
     "event": "schism_1054",
     "scene": "divided",

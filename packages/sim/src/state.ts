@@ -19,6 +19,7 @@ import type { StoryState } from './events/story.ts';
 import type { FleetState } from './military/fleets.ts';
 import type { HistoryState } from './events/world.ts';
 import type { AmbitionState } from './events/ambitions.ts';
+import type { CrisisState } from './events/crises.ts';
 import type { Campaign, Outcome } from './victory.ts';
 
 export const DIFFICULTIES = ['easy', 'normal', 'hard', 'very_hard'] as const;
@@ -106,4 +107,6 @@ export interface GameState {
   history: HistoryState;
   /** Ambitions (Phase 15a): baselines and steps done per realm. */
   ambitions: AmbitionState;
+  /** Era crises (Phase 15a): each crisis's stage, threatened realms and their preparations. */
+  crises: CrisisState;
 }

@@ -499,6 +499,72 @@ function allTextFiles(dir: string): string[] {
   });
 }
 
+/** The effects each kind of crisis can offer (anything else would do nothing). */
+const CRISIS_FITS: Record<string, readonly string[]> = {
+  horde: ['none', 'fortify', 'submit'],
+  crusade: ['none', 'fortify', 'answer'],
+  plague: ['none', 'care', 'quarantine'],
+  cold: ['none', 'granaries'],
+};
+
+/**
+ * Phase 15a: crises name a real world event of the right kind, real units and religions; every
+ * role has a free choice (the one taken by a realm that never chooses); choices fit the kind.
+ */
+export function crisisProblems(data: GameData, summary: string[]): string[] {
+  const problems: string[] = [];
+  const events = new Map(data.worldEvents.map((e) => [e.id, e]));
+  const units = new Set(data.units.map((u) => u.id));
+  const faiths = new Set(data.religions.map((r) => r.id));
+  const seen = new Set<string>();
+  const wrapped = new Set<string>();
+  for (const c of data.crises) {
+    const where = `crisis ${c.id}`;
+    if (seen.has(c.id)) problems.push(`${where}: duplicate id`);
+    seen.add(c.id);
+    const ev = events.get(c.worldEvent);
+    if (!ev) problems.push(`${where}: unknown world event ${c.worldEvent}`);
+    if (wrapped.has(c.worldEvent))
+      problems.push(`${where}: world event ${c.worldEvent} wrapped twice`);
+    wrapped.add(c.worldEvent);
+    const wantKind = {
+      horde: 'spawn',
+      crusade: 'spawn',
+      plague: 'blackDeath',
+      cold: 'littleIceAge',
+    }[c.kind];
+    if (ev && ev.kind !== wantKind)
+      problems.push(`${where}: a ${c.kind} crisis needs a ${wantKind} world event, not ${ev.kind}`);
+    for (const u of c.reinforce ?? [])
+      if (!units.has(u)) problems.push(`${where}: unknown unit ${u}`);
+    for (const r of [...(c.spareReligions ?? []), ...(c.callReligions ?? [])])
+      if (!faiths.has(r)) problems.push(`${where}: unknown religion ${r}`);
+    const ids = new Set<string>();
+    for (const ch of c.choices) {
+      if (ids.has(ch.id)) problems.push(`${where}: duplicate choice ${ch.id}`);
+      ids.add(ch.id);
+      if (!CRISIS_FITS[c.kind]!.includes(ch.effect))
+        problems.push(
+          `${where}: choice ${ch.id} (${ch.effect}) does nothing in a ${c.kind} crisis`,
+        );
+    }
+    const roles = c.callReligions ? (['threatened', 'called'] as const) : (['threatened'] as const);
+    for (const role of roles)
+      if (!c.choices.some((x) => x.role === role && x.costIncomeTurns === 0))
+        problems.push(`${where}: no free choice for ${role} realms`);
+    if (!c.callReligions && c.choices.some((x) => x.role === 'called'))
+      problems.push(`${where}: choices for called realms, but no faith is called`);
+    if (c.kind === 'plague' && !c.plagueLossPct)
+      problems.push(`${where}: plague needs plagueLossPct`);
+    if (c.kind === 'cold' && !c.preparedBonus?.length)
+      problems.push(`${where}: cold needs a preparedBonus for granaries`);
+    if (c.region.minLon > c.region.maxLon || c.region.minLat > c.region.maxLat)
+      problems.push(`${where}: empty region`);
+  }
+  summary.push(`${data.crises.length} era crises`);
+  return problems;
+}
+
 /**
  * Phase 15a: ambitions name real places, buildings, technologies and realms; every featured realm
  * (one with a realm card) has 3–5 of its own; the generic ones give every other realm at least 2.
@@ -579,6 +645,7 @@ export function validateAll(): ValidationResult {
   problems.push(...crossReferenceProblems(data));
   problems.push(...presentationProblems(data, summary));
   problems.push(...ambitionProblems(data, summary));
+  problems.push(...crisisProblems(data, summary));
 
   for (const file of [...allTextFiles(DATA), join(ROOT, 'locales', 'en.json')]) {
     const hits = bannedTermHits(readFileSync(file, 'utf8'));

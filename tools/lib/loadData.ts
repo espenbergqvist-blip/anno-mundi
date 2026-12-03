@@ -25,6 +25,7 @@ import {
   TechnologyFileSchema,
   WorldEventFileSchema,
   AmbitionFileSchema,
+  CrisisFileSchema,
   SettlementFileSchema,
   SourcesFileSchema,
   type Balance,
@@ -99,6 +100,7 @@ export interface GameData {
   worldEvents: z.infer<typeof WorldEventFileSchema>;
   /** Phase 15a. */
   ambitions: z.infer<typeof AmbitionFileSchema>;
+  crises: z.infer<typeof CrisisFileSchema>;
 }
 
 export function loadData(): GameData {
@@ -149,6 +151,7 @@ export function loadData(): GameData {
     ambitions: jsonFilesIn(join(DATA, 'ambitions')).flatMap((f) =>
       parseFile(f, AmbitionFileSchema),
     ),
+    crises: jsonFilesIn(join(DATA, 'crises')).flatMap((f) => parseFile(f, CrisisFileSchema)),
     technologies: jsonFilesIn(join(DATA, 'technologies')).flatMap((f) =>
       parseFile(f, TechnologyFileSchema),
     ),

@@ -320,6 +320,20 @@ export const GameStateSchema = z
         steps: z.record(z.string(), z.record(z.string(), z.number().int().min(0))),
       })
       .strict(),
+    crises: z.record(
+      z.string(),
+      z
+        .object({
+          stage: z.enum(['warned', 'raging', 'aftermath', 'over']),
+          warnedTurn: z.number().int().min(0),
+          nextTurn: z.number().int().min(0),
+          threatened: z.array(z.string()),
+          called: z.array(z.string()),
+          prepared: z.record(z.string(), z.string()),
+          power: z.string().nullable(),
+        })
+        .strict(),
+    ),
     fleets: z.record(
       z.string(),
       z
@@ -768,6 +782,7 @@ export const MIGRATIONS: Readonly<
       meta: { ...meta, saveVersion: 15 },
       relations,
       ambitions: { baseline: {}, steps: {} },
+      crises: {},
     };
     return { ...save, saveVersion: 15, state: migrated, stateHash: hashState(migrated) };
   },

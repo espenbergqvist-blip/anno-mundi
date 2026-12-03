@@ -1069,3 +1069,80 @@ export const AmbitionSchema = z
   .strict();
 export type Ambition = z.infer<typeof AmbitionSchema>;
 export const AmbitionFileSchema = z.array(AmbitionSchema);
+
+/**
+ * Phase 15a: era crises (Build Prompt v3, Pillar F item 2). A crisis wraps a world event: it is
+ * announced years ahead to the realms of a region, each realm chooses how to prepare, then the
+ * event breaks out with effects that depend on the preparation, rages for some years and leaves
+ * an aftermath. Owner decision: historically brutal, scaled by difficulty.
+ */
+export const CRISIS_KINDS = ['horde', 'crusade', 'plague', 'cold'] as const;
+export const CRISIS_EFFECTS = [
+  'none',
+  'fortify',
+  'submit',
+  'quarantine',
+  'care',
+  'granaries',
+  'answer',
+] as const;
+export const CrisisSchema = z
+  .object({
+    id: IdSchema,
+    kind: z.enum(CRISIS_KINDS),
+    /** The world event this crisis brings about (it no longer fires by itself). */
+    worldEvent: IdSchema,
+    title: z.string().min(1),
+    /** The warning, written for the realms in its path. */
+    warning: z.string().min(1),
+    aftermath: z.string().min(1),
+    /** Window and chance for the warning (the outbreak follows `warningYears` later). */
+    yearFrom: z.number().int().min(1000).max(1500),
+    yearTo: z.number().int().min(1000).max(1500),
+    chancePerYearBp: z.number().int().min(1).max(10000),
+    warningYears: z.number().int().min(1).max(10),
+    ragingYears: z.number().int().min(1).max(30),
+    aftermathYears: z.number().int().min(0).max(40),
+    /** The realms threatened: those holding a settlement in this box. */
+    region: z
+      .object({
+        minLon: z.number(),
+        maxLon: z.number(),
+        minLat: z.number(),
+        maxLat: z.number(),
+      })
+      .strict(),
+    /** Realms of these faiths in the region are not threatened (e.g. crusaders' co-religionists). */
+    spareReligions: z.array(IdSchema).optional(),
+    /** Realms of these faiths anywhere are called to join (the crusades). */
+    callReligions: z.array(IdSchema).optional(),
+    choices: z
+      .array(
+        z
+          .object({
+            id: IdSchema,
+            role: z.enum(['threatened', 'called']),
+            effect: z.enum(CRISIS_EFFECTS),
+            title: z.string().min(1),
+            text: z.string().min(1),
+            /** Cost: turns of the realm's income (0 = free). */
+            costIncomeTurns: z.number().int().min(0).max(10),
+            /** How much a computer realm likes this choice. */
+            ai: z.number().int().min(0).max(100),
+          })
+          .strict(),
+      )
+      .min(2),
+    /** Horde: units the new power gains each year while the crisis rages. */
+    reinforce: z.array(IdSchema).optional(),
+    /** Plague: losses per year in a stricken town, percent, before preparation and difficulty. */
+    plagueLossPct: z.number().int().min(1).max(60).optional(),
+    /** A bonus for the threatened realms that prepared with `granaries` while it rages, or for all after it (aftermath). */
+    preparedBonus: z.array(EffectSchema).max(2).optional(),
+    aftermathBonus: z.array(EffectSchema).max(2).optional(),
+    provenance: ProvenanceSchema,
+  })
+  .strict()
+  .refine((c) => c.yearFrom <= c.yearTo, { message: 'yearFrom must not exceed yearTo' });
+export type Crisis = z.infer<typeof CrisisSchema>;
+export const CrisisFileSchema = z.array(CrisisSchema);

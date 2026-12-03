@@ -33,6 +33,7 @@ describe('world events (Phase 7, brief §5.12)', { timeout: 60_000 }, () => {
         'almoravid_movement',
         'atlantic_contact',
         'black_death',
+        'first_crusade',
         'little_ice_age',
         'mongol_successors',
         'norman_adventurers',

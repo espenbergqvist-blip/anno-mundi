@@ -19,6 +19,7 @@ import type { GameState } from '../state.ts';
 import { startingTechs } from '../tech/tech.ts';
 import { sortedIds, stableIds } from '../util/sortedIds.ts';
 import { inCulture } from '../culture.ts';
+import { crisisOfEvent, plagueCare } from './crises.ts';
 
 export interface WorldEventDef {
   id: string;
@@ -66,8 +67,15 @@ const num = (p: Record<string, unknown>, k: string, d = 0) => (p[k] as number | 
 // ---------------------------------------------------------------------------------------------
 // Conditions
 
+const NO_ONE: ReadonlySet<string> = new Set();
+
 /** Where a spawn would take place now, or null: the first candidate whose owner is weak. */
-function spawnSite(world: World, s: GameState, def: WorldEventDef): string | null {
+function spawnSite(
+  world: World,
+  s: GameState,
+  def: WorldEventDef,
+  avoid: ReadonlySet<string> = NO_ONE,
+): string | null {
   const faction = str(def.params, 'faction');
   if (s.factions[faction] || hasFlag(s, `spawned:${faction}`)) return null;
   // A strong realm can stop the rise (e.g. Mali only if Ghana is weak).
@@ -77,7 +85,7 @@ function spawnSite(world: World, s: GameState, def: WorldEventDef): string | nul
   const maxHeld = num(def.params, 'weakAt', 99);
   for (const sid of list(def.params, 'candidates')) {
     const st = s.settlements[sid];
-    if (!st || st.dormant) continue;
+    if (!st || st.dormant || avoid.has(st.owner)) continue;
     if (st.owner === 'independent') return sid;
     const atWar = s.wars.some((w) => w.split('|').includes(st.owner));
     if (held(s, st.owner).length <= maxHeld || (def.params['orAtWar'] && atWar)) return sid;
@@ -227,6 +235,8 @@ export function fireWorldEvent(
   sIn: GameState,
   def: WorldEventDef,
   rngIn: RngState,
+  /** Phase 15a: realms whose towns a new power passes by (they fortified against a crisis). */
+  avoid: ReadonlySet<string> = NO_ONE,
 ): { state: GameState; events: WorldEventLog[]; rng: RngState } {
   let s = withFlag(sIn, `fired:${def.id}`);
   let rng = rngIn;
@@ -236,7 +246,11 @@ export function fireWorldEvent(
     case 'spawn': {
       const faction = str(p, 'faction');
       const site =
-        spawnSite(world, s, def) ??
+        spawnSite(world, s, def, avoid) ??
+        list(p, 'candidates').find(
+          (c) =>
+            s.settlements[c] && !s.settlements[c]!.dormant && !avoid.has(s.settlements[c]!.owner),
+        ) ??
         list(p, 'candidates').find((c) => s.settlements[c] && !s.settlements[c]!.dormant);
       if (!site || s.factions[faction]) break;
       const r = emerge(world, s, faction, site, list(p, 'units'), num(p, 'treasury', 3000), rng);
@@ -404,14 +418,27 @@ function plagueTurn(world: World, sIn: GameState, def: WorldEventDef | undefined
   const turn = s.meta.turn;
   const active = sortedIds(h.plague).filter((id) => h.plague[id]!.untilTurn > turn);
   if (!active.length || !def) return { state: s, events, rng };
-  const lossPct = num(def.params, 'yearlyLossPct', 12);
+  const baseLoss = num(def.params, 'yearlyLossPct', 12);
   const spreadBp = num(def.params, 'spreadBp', 2500);
+  // Phase 15a: the plague crisis sets the losses (brutal, by difficulty) and each realm's
+  // preparation lessens them (care) or slows the spread into its towns (quarantine).
+  const care = new Map<string, ReturnType<typeof plagueCare>>();
+  const careOf = (owner: string) => {
+    let c = care.get(owner);
+    if (!c) care.set(owner, (c = plagueCare(world, s, owner)));
+    return c;
+  };
   const years = num(def.params, 'years', 3);
   const settlements = { ...s.settlements };
   for (const sid of active) {
     const st = settlements[sid];
     if (!st) continue;
-    const loss = Math.trunc((st.population * lossPct) / (100 * s.meta.pacing));
+    const c = careOf(st.owner);
+    const lossPct = c.basePct ?? baseLoss;
+    // lossPct (percent) × c.lossPct (percent × percent): divide by 100 three times.
+    const loss = Math.trunc(
+      (st.population * lossPct * c.lossPct) / (100 * 100 * 100 * s.meta.pacing),
+    );
     settlements[sid] = { ...st, population: Math.max(50, st.population - loss) };
   }
   s = { ...s, settlements };
@@ -424,7 +451,8 @@ function plagueTurn(world: World, sIn: GameState, def: WorldEventDef | undefined
       const cur = history(s).plague[n];
       if (!s.settlements[n] || s.settlements[n]!.dormant) continue;
       if (cur && cur.immuneUntilTurn > turn) continue;
-      const [hit, r] = rollBp(rng, Math.trunc(spreadBp / s.meta.pacing));
+      const into = careOf(s.settlements[n]!.owner).spreadPct;
+      const [hit, r] = rollBp(rng, Math.trunc((spreadBp * into) / (100 * s.meta.pacing)));
       rng = r;
       if (!hit) continue;
       s = infect(s, n, years);
@@ -445,6 +473,8 @@ export function resolveWorldEvents(
   const events: WorldEventLog[] = [];
   for (const id of stableIds(world.worldEvents)) {
     const def = world.worldEvents[id]!;
+    // Phase 15a: an event that a crisis brings about does not fire by itself.
+    if (crisisOfEvent(world, id)) continue;
     if (!worldEventEligible(world, s, def)) continue;
     const perTurn =
       def.chancePerYearBp >= 10000

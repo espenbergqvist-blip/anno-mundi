@@ -2200,6 +2200,34 @@
     }
   },
   {
+    "id": "latin_jerusalem",
+    "name": "Crusader States (Outremer)",
+    "endonyms": [
+      {
+        "lang": "fro",
+        "name": "Outremer",
+        "script": "Latn"
+      }
+    ],
+    "tier": "emergent",
+    "culture": "frankish",
+    "religion": "latin_christianity",
+    "religionSubtype": null,
+    "capital": "jerusalem",
+    "heartland": ["jerusalem", "antioch"],
+    "rivals": [],
+    "personality": "expansionist",
+    "successionLaw": "primogeniture",
+    "lineage": "patrilineal",
+    "femaleRulersAllowed": true,
+    "color": "#e0d8c0",
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "emergent power (Phase 15a): arises only from the crusade crisis; Kingdom of Jerusalem 1099, where heiresses such as Melisende held the crown [U]; model knowledge — needs verification"
+    }
+  },
+  {
     "id": "mongols",
     "name": "Mongol Empire",
     "endonyms": [

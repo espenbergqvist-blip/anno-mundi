@@ -24,6 +24,8 @@ import {
   CinematicsFileSchema,
   AmbitionFileSchema,
   ambitionRulesFrom,
+  CrisisFileSchema,
+  crisisRulesFrom,
   techRulesFrom,
   SettlementFileSchema,
   UnitFileSchema,
@@ -109,6 +111,10 @@ const glob = {
     eager: true,
     import: 'default',
   }) as Glob,
+  crises: import.meta.glob('../../../data/crises/*.json', {
+    eager: true,
+    import: 'default',
+  }) as Glob,
 };
 const files = (g: Glob) =>
   Object.keys(g)
@@ -163,6 +169,8 @@ export const eventPictureById = new Map(
 export const cinematics = CinematicsFileSchema.parse(cinematicsJson);
 /** Ambitions (Phase 15a). */
 export const ambitions = files(glob.ambitions).flatMap((f) => AmbitionFileSchema.parse(f));
+/** Era crises (Phase 15a). */
+export const crises = files(glob.crises).flatMap((f) => CrisisFileSchema.parse(f));
 /** Fleets of 1000 (Phase 6b). */
 export const startingFleets = files(glob.fleets).flatMap((f) => StartingFleetFileSchema.parse(f));
 /** Technologies (Phase 7). */
@@ -292,5 +300,7 @@ export function buildGameWorld(map: WorldMap | null = null): World {
     tech: techRulesFrom(balance),
     ambitions,
     ambitionRules: ambitionRulesFrom(balance),
+    crises,
+    crisisRules: crisisRulesFrom(balance),
   });
 }

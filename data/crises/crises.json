@@ -1,0 +1,298 @@
+[
+  {
+    "id": "seljuk_crisis",
+    "kind": "horde",
+    "worldEvent": "seljuk_migration",
+    "title": "Horsemen beyond the Amu Darya",
+    "warning": "Merchants and frontier lords bring word: Oghuz herders under the house of Seljuk gather beyond the Amu Darya, many thousands strong, and their eyes are on Khurasan.",
+    "aftermath": "The Seljuk tide has broken over the land. Those who stood firm still hold their walls; the rest live under new masters or pay them.",
+    "yearFrom": 1030,
+    "yearTo": 1060,
+    "chancePerYearBp": 2500,
+    "warningYears": 3,
+    "ragingYears": 12,
+    "aftermathYears": 0,
+    "region": {
+      "minLon": 50,
+      "maxLon": 75,
+      "minLat": 28,
+      "maxLat": 42
+    },
+    "choices": [
+      {
+        "id": "wait",
+        "role": "threatened",
+        "effect": "none",
+        "title": "Trust in what we have",
+        "text": "Spend nothing; the realm's armies must do.",
+        "costIncomeTurns": 0,
+        "ai": 10
+      },
+      {
+        "id": "fortify",
+        "role": "threatened",
+        "effect": "fortify",
+        "title": "Strengthen the frontier towns",
+        "text": "Repair walls and add defenders to every town in the horsemen's path. The newcomers will look for easier ground.",
+        "costIncomeTurns": 3,
+        "ai": 50
+      },
+      {
+        "id": "submit",
+        "role": "threatened",
+        "effect": "submit",
+        "title": "Offer tribute",
+        "text": "Send envoys and gifts. The realm pays a yearly tribute and is left in peace.",
+        "costIncomeTurns": 0,
+        "ai": 30
+      }
+    ],
+    "reinforce": ["pt_turkmen_horse_archers", "pt_turkmen_horse_archers", "pt_ghulam_cavalry"],
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "Seljuk entry into Khurasan from the 1030s, Dandanaqan 1040; warning, choice and aftermath added in Phase 15a; model knowledge — needs verification"
+    }
+  },
+  {
+    "id": "mongol_crisis",
+    "kind": "horde",
+    "worldEvent": "rise_of_mongols",
+    "title": "A storm on the steppe",
+    "warning": "Caravans from the east speak of a new khan who has united the peoples of the felt tents. Towns that resisted him were destroyed; those that opened their gates paid and lived.",
+    "aftermath": "The great conquests are over. The khans rule from the Pacific to the Black Sea, and the roads between are open again.",
+    "yearFrom": 1200,
+    "yearTo": 1225,
+    "chancePerYearBp": 5000,
+    "warningYears": 4,
+    "ragingYears": 25,
+    "aftermathYears": 0,
+    "region": {
+      "minLon": 55,
+      "maxLon": 125,
+      "minLat": 30,
+      "maxLat": 55
+    },
+    "choices": [
+      {
+        "id": "wait",
+        "role": "threatened",
+        "effect": "none",
+        "title": "Trust in what we have",
+        "text": "Spend nothing and hope the storm passes elsewhere.",
+        "costIncomeTurns": 0,
+        "ai": 10
+      },
+      {
+        "id": "fortify",
+        "role": "threatened",
+        "effect": "fortify",
+        "title": "Raise the walls and the levies",
+        "text": "Every town in the steppe's reach gains defenders, and the khan's army will not rise from it.",
+        "costIncomeTurns": 4,
+        "ai": 40
+      },
+      {
+        "id": "submit",
+        "role": "threatened",
+        "effect": "submit",
+        "title": "Send envoys of submission",
+        "text": "Accept the khan as overlord in all but name: a yearly tribute, and peace.",
+        "costIncomeTurns": 0,
+        "ai": 45
+      }
+    ],
+    "reinforce": [
+      "st_horse_archers",
+      "st_horse_archers",
+      "st_heavy_horse_archers",
+      "st_mounted_lancers"
+    ],
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "Mongol unification 1206 and conquests to the 1250s; many cities that surrendered were spared, those that resisted often destroyed; Phase 15a crisis wrapper; model knowledge — needs verification"
+    }
+  },
+  {
+    "id": "crusade_crisis",
+    "kind": "crusade",
+    "worldEvent": "first_crusade",
+    "title": "The call to the East",
+    "warning": "A council in the Latin West has called the faithful to take the cross and march on Jerusalem. Armies are gathering from many lands.",
+    "aftermath": "The crusader host has made its states on the coast of the Levant. Their neighbours have learned what it costs to face them, or to have stood aside.",
+    "yearFrom": 1090,
+    "yearTo": 1100,
+    "chancePerYearBp": 3000,
+    "warningYears": 2,
+    "ragingYears": 15,
+    "aftermathYears": 0,
+    "region": {
+      "minLon": 34,
+      "maxLon": 41,
+      "minLat": 30,
+      "maxLat": 38.5
+    },
+    "spareReligions": ["latin_christianity", "eastern_orthodox"],
+    "callReligions": ["latin_christianity"],
+    "choices": [
+      {
+        "id": "wait",
+        "role": "threatened",
+        "effect": "none",
+        "title": "Trust in what we have",
+        "text": "Let the lords of the coast defend themselves.",
+        "costIncomeTurns": 0,
+        "ai": 10
+      },
+      {
+        "id": "fortify",
+        "role": "threatened",
+        "effect": "fortify",
+        "title": "Garrison the coast",
+        "text": "Add defenders to every town in the host's path; it will have to find its lordships elsewhere.",
+        "costIncomeTurns": 3,
+        "ai": 50
+      },
+      {
+        "id": "stay",
+        "role": "called",
+        "effect": "none",
+        "title": "Stay at home",
+        "text": "The realm has its own troubles. Some clergy will say so, unkindly.",
+        "costIncomeTurns": 0,
+        "ai": 30
+      },
+      {
+        "id": "answer",
+        "role": "called",
+        "effect": "answer",
+        "title": "Send knights to the host",
+        "text": "Pay for knights and their followers to join the march. The host grows, and so does the realm's standing with the Church.",
+        "costIncomeTurns": 1,
+        "ai": 40
+      }
+    ],
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "First Crusade called 1095, Jerusalem taken 1099; crusader states at Edessa, Antioch, Tripoli and Jerusalem; Phase 15a crisis; model knowledge — needs verification"
+    }
+  },
+  {
+    "id": "plague_crisis",
+    "kind": "plague",
+    "worldEvent": "black_death",
+    "title": "A sickness in the East",
+    "warning": "Ships and caravans from the Black Sea bring news of a pestilence that empties whole towns within weeks. It is moving west along the trade roads.",
+    "aftermath": "The great mortality has passed. There are fewer hands for every field and workshop, and those who survived can ask more for their work.",
+    "yearFrom": 1342,
+    "yearTo": 1346,
+    "chancePerYearBp": 5000,
+    "warningYears": 2,
+    "ragingYears": 5,
+    "aftermathYears": 25,
+    "region": {
+      "minLon": -12,
+      "maxLon": 75,
+      "minLat": 20,
+      "maxLat": 62
+    },
+    "choices": [
+      {
+        "id": "wait",
+        "role": "threatened",
+        "effect": "none",
+        "title": "Trust in what we have",
+        "text": "Pray, and carry on with trade as before.",
+        "costIncomeTurns": 0,
+        "ai": 10
+      },
+      {
+        "id": "quarantine",
+        "role": "threatened",
+        "effect": "quarantine",
+        "title": "Close the ports and gates",
+        "text": "Ships wait offshore for forty days and travellers are turned back. The sickness reaches the realm's towns far less often.",
+        "costIncomeTurns": 1,
+        "ai": 45
+      },
+      {
+        "id": "care",
+        "role": "threatened",
+        "effect": "care",
+        "title": "Pay for physicians and hospices",
+        "text": "Fund the care of the sick and the burial of the dead. Fewer die in each stricken town.",
+        "costIncomeTurns": 2,
+        "ai": 40
+      }
+    ],
+    "plagueLossPct": 15,
+    "aftermathBonus": [
+      {
+        "kind": "growthBp",
+        "value": 40
+      },
+      {
+        "kind": "taxBp",
+        "value": 500
+      }
+    ],
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "Black Death from 1346 (Caffa), reaching the Mediterranean 1347 and northern Europe 1348–1350; often estimated to have killed a third or more of Europe's people; quarantine (Ragusa 1377) and higher post-plague wages; model knowledge — needs verification"
+    }
+  },
+  {
+    "id": "cold_crisis",
+    "kind": "cold",
+    "worldEvent": "little_ice_age",
+    "title": "The years without summer",
+    "warning": "Old farmers say the winters grow longer and the harvests thinner every year. Wise rulers fill their granaries now.",
+    "aftermath": "The cold years have become the way of things; the north has learned to live with them.",
+    "yearFrom": 1290,
+    "yearTo": 1312,
+    "chancePerYearBp": 1500,
+    "warningYears": 3,
+    "ragingYears": 30,
+    "aftermathYears": 0,
+    "region": {
+      "minLon": -25,
+      "maxLon": 60,
+      "minLat": 48,
+      "maxLat": 72
+    },
+    "choices": [
+      {
+        "id": "wait",
+        "role": "threatened",
+        "effect": "none",
+        "title": "Trust in what we have",
+        "text": "Spend nothing; the harvests have failed before.",
+        "costIncomeTurns": 0,
+        "ai": 10
+      },
+      {
+        "id": "granaries",
+        "role": "threatened",
+        "effect": "granaries",
+        "title": "Build public granaries",
+        "text": "Store grain in good years. While the cold lasts, the realm's farms feed more people.",
+        "costIncomeTurns": 2,
+        "ai": 45
+      }
+    ],
+    "preparedBonus": [
+      {
+        "kind": "farmBp",
+        "value": 1500
+      }
+    ],
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "Little Ice Age onset about 1300 and the Great Famine of 1315–1317 in northern Europe; model knowledge — needs verification"
+    }
+  }
+]

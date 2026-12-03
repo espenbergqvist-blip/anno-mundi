@@ -1,7 +1,9 @@
 import { DEFAULT_MEMORY_RULES, type MemoryRules } from '../diplomacy/memory.ts';
 import { DEFAULT_AMBITION_RULES, type AmbitionRules } from '../events/ambitions.ts';
+import { DEFAULT_CRISIS_RULES, type CrisisRules } from '../events/crises.ts';
 import type {
   Ambition,
+  Crisis,
   BuildingChain,
   CharacterRecord,
   Culture,
@@ -154,6 +156,9 @@ export interface World {
   /** Ambitions (Phase 15a) and when their eras begin. */
   ambitions: Readonly<Record<string, Ambition>>;
   ambitionRules: AmbitionRules;
+  /** Era crises (Phase 15a). */
+  crises: Readonly<Record<string, Crisis>>;
+  crisisRules: CrisisRules;
   religion: ReligionRules;
 }
 
@@ -218,6 +223,8 @@ export interface WorldInput {
   worldEvents?: readonly WorldEventDef[];
   ambitions?: readonly Ambition[];
   ambitionRules?: AmbitionRules;
+  crises?: readonly Crisis[];
+  crisisRules?: CrisisRules;
   religion?: ReligionRules;
 }
 
@@ -457,6 +464,8 @@ export function buildWorld(input: WorldInput): World {
     worldEvents: byId(input.worldEvents ?? []),
     ambitions: byId(input.ambitions ?? []),
     ambitionRules: input.ambitionRules ?? DEFAULT_AMBITION_RULES,
+    crises: byId(input.crises ?? []),
+    crisisRules: input.crisisRules ?? DEFAULT_CRISIS_RULES,
     religion: input.religion ?? DEFAULT_RELIGION_RULES,
     traits: byId(
       (input.traits ?? []).map((t) => ({

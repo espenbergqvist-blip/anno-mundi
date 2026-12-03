@@ -9,6 +9,7 @@
  * technologies.
  */
 import { ambitionBonus } from '../events/ambitions.ts';
+import { crisisBonus } from '../events/crises.ts';
 import type { Technology } from '../data/schemas.ts';
 import type { World } from '../economy/world.ts';
 import { rollBp, type RngState } from '../rng.ts';
@@ -226,7 +227,13 @@ export function refreshTechBonus(world: World, state: GameState): GameState {
     }
     // Phase 15a: the lasting bonuses of the owner's finished ambitions count the same way.
     let realm = byOwner.get(st.owner);
-    if (!realm) byOwner.set(st.owner, (realm = ambitionBonus(world, state, st.owner)));
+    if (!realm) {
+      realm = ambitionBonus(world, state, st.owner);
+      // Phase 15a: crises too (granaries while one rages; the survivors' aftermath).
+      const crisis = crisisBonus(world, state, st.owner);
+      for (const k of sortedIds(crisis)) realm[k] = (realm[k] ?? 0) + crisis[k]!;
+      byOwner.set(st.owner, realm);
+    }
     for (const k of sortedIds(realm)) bonus[k] = (bonus[k] ?? 0) + realm[k]!;
     const empty = sortedIds(bonus).length === 0;
     const same = JSON.stringify(st.techBonus ?? {}) === JSON.stringify(empty ? {} : bonus);

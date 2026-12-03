@@ -113,6 +113,40 @@
     }
   },
   {
+    "id": "first_crusade",
+    "kind": "spawn",
+    "title": "The crusader states",
+    "text": "An army of Latin knights and pilgrims, called to take the cross, reaches the Levant and carves out lordships along the coast.",
+    "yearFrom": 1090,
+    "yearTo": 1110,
+    "chancePerYearBp": 10000,
+    "params": {
+      "faction": "latin_jerusalem",
+      "candidates": ["antioch", "edessa", "jerusalem"],
+      "weakAt": 99,
+      "treasury": 4000,
+      "units": [
+        "lw_household_knights",
+        "lw_household_knights",
+        "lw_household_cavalry",
+        "lw_household_cavalry",
+        "lw_mounted_sergeants",
+        "lw_mounted_sergeants",
+        "lw_foot_sergeants",
+        "lw_foot_sergeants",
+        "lw_foot_sergeants",
+        "lw_crossbowmen",
+        "lw_crossbowmen",
+        "lw_mangonel_crew"
+      ]
+    },
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "Phase 15a: brought about only by the crusade crisis (data/crises); First Crusade 1096–1099; model knowledge — needs verification"
+    }
+  },
+  {
     "id": "rise_of_mongols",
     "kind": "spawn",
     "title": "The rise of the Mongols",

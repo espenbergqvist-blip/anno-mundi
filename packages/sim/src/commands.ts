@@ -1,6 +1,7 @@
 import { z } from 'zod';
 import { dateOfTurn } from './calendar.ts';
 import { ChooseEventSchema, validateChooseEvent, type ChooseEvent } from './events/story.ts';
+import { PrepareForCrisisSchema, prepareProblem, type PrepareForCrisis } from './events/crises.ts';
 import {
   FLEET_COMMAND_SCHEMAS,
   isFleetCommand,
@@ -113,6 +114,7 @@ export const CommandSchema = z.discriminatedUnion('type', [
   ...RELIGION_COMMAND_SCHEMAS,
   ChooseEventSchema,
   ...FLEET_COMMAND_SCHEMAS,
+  PrepareForCrisisSchema,
 ]);
 export type Command = z.infer<typeof CommandSchema>;
 
@@ -155,6 +157,7 @@ export function validateCommand(world: World, state: GameState, cmd: Command): s
     return validateDealCommand(world, state, cmd);
   if (isReligionCommand(cmd)) return validateReligionCommand(world, state, cmd);
   if (cmd.type === 'ChooseEvent') return validateChooseEvent(world, state, cmd);
+  if (cmd.type === 'PrepareForCrisis') return prepareProblem(world, state, cmd);
   if (isFleetCommand(cmd)) return validateFleetCommand(world, state, cmd);
   if (cmd.type === 'ProposePeace') {
     if (!state.factions[cmd.factionId] || !state.factions[cmd.target]) return 'unknown faction';
@@ -178,6 +181,7 @@ type EconomyCommand = Exclude<
   | AnswerOffer
   | ReligionCommand
   | ChooseEvent
+  | PrepareForCrisis
   | FleetCommand
   | { type: 'EndTurn' }
 >;

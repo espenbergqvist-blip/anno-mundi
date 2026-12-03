@@ -14,6 +14,7 @@ import {
   attitudeRulesFrom,
   memoryRulesFrom,
   ambitionRulesFrom,
+  crisisRulesFrom,
   religionRulesFrom,
   governorRulesFrom,
   battleRulesFrom,
@@ -116,6 +117,8 @@ export function loadWorld(scenarioId = 'regional_slice'): { world: World; data: 
     retinue: data.retinue,
     ambitions: data.ambitions,
     ambitionRules: ambitionRulesFrom(data.balance),
+    crises: data.crises,
+    crisisRules: crisisRulesFrom(data.balance),
   });
   return { world, data };
 }
