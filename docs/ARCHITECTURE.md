@@ -911,3 +911,30 @@ No game rule changed: `packages/sim`, `packages/ai` and `/data` are untouched, t
 - It scrolls at 38 px/s. A wheel, key, touch or any outside scroll pauses it for 4 s; with reduced motion it does not move by itself.
 - "All licences" opens `CreditsWindow`, which returns to the roll (`creditsBack`).
 - The test checks that every credit appears exactly once.
+
+## 42. Phase 16b implementation notes (3 December 2026): ready for players
+No game rule changed: `packages/sim` and `packages/ai` are untouched, the golden hash is unchanged and the save format is still 16. The only data added is `data/presentation/achievements.json`.
+
+**Achievements.**
+- 35 entries in `data/presentation/achievements.json`, checked by `AchievementsFileSchema` (`packages/sim/src/data/schemas.ts`); `validate-data` also checks duplicate ids and named settlements.
+- Checked in the worker after each turn (`packages/app/src/achievements.ts`): `achievementFacts` reads the realm's state, `metAchievements` tests every condition against the facts and the turn's events, for every human realm. Determinism is unaffected: nothing is written back to the game.
+- Size, population and treasury goals measure growth beyond the realm's start (`startTowns`, a town grown past the mark, treasury relative to income), so a large realm earns nothing on turn 1.
+- Earned achievements live in this browser (`localStorage` `anno-mundi.achievements`), with realm, year and difficulty. `AchievementNotice` (top right) and `AchievementsWindow` (title screen, Settings, the notice).
+
+**Hall of Chronicles.**
+- IndexedDB `anno-mundi` version 2 adds the store `hall` (key `id` = `${scenario}-${seed}-${realm}`). Version 1 databases upgrade in place; a browser test opens a version 1 database first.
+- `hall.ts`: `hallEntry` keeps the exported Chronicle page, a 360×180 JPEG of the realm's part of the world (the minimap cropped by `hallView`, with the realm's towns) and its numbers; `hallOutcome` names the ending.
+- A game enters by itself when its outcome arrives, for every human realm; "Place in the Hall" in the Chronicle adds or updates any game. `HallWindow` reads (new tab), downloads and removes (two steps).
+- The worker now plays the scenario named in the address: `main.tsx` passes it as the worker's `name`, and `staticData` falls back to `globalThis.name`. Before, the worker always played `world_1000`, so browser tests that asked for `regional_slice` were playing the whole world.
+
+**Sound tests.**
+- `packages/app/src/sounds.test.ts`: every `data-sound` value and every `audio.play('…')` in the interface is a member of `SOUND_EVENTS` (an unknown name would fall back to the click unnoticed).
+- `tests/e2e/sound.spec.ts`: every recording is decoded in the browser and measured; after matching each reaches its target level or its loudest sample reaches full scale, and none goes past it (`test-results/loudness.json` keeps the table). A second test sets the main volume to 0 and reads `outputPeak`, the loudest sample leaving the game in the last ~46 ms (an `AnalyserNode` after the master gain, `__annoAudio.debug()`).
+- Loudness matching (`normaliseGain(rms, kind, peak)`): towards `TARGET_RMS`, never past `PEAK_CEILING` (1), at most `MAX_LIFT` (20). `measureLevels` reads RMS from every 16th value of the first channel and the peak of every channel.
+
+**Screenshot tests.**
+- `tests/e2e/screens.visual.spec.ts`, project `visual` in `playwright.config.ts`, only with `VISUAL=1`. 1280×800, reduced motion, CSS animations off, the caret hidden; the approved pictures live in `tests/visual/` (`VISUAL_DIR` overrides it for trial runs).
+- Windows and screens are pictured with the map hidden (`tests/e2e/visual-panels.css`), and the title footer (which carries the build's version code) masked. Map views keep the map: 2D, 2D political, and 3D at Low, Medium and High around Constantinople and Venice, with `maxDiffPixelRatio` 0.03; the 3D views run at `?maxfps=2` so the software-drawn map leaves the browser free to take the picture.
+- `.github/workflows/visual.yml`: nightly and by hand it compares; started by hand with `refresh` it takes new pictures on GitHub's Linux machine and commits them to the branch. Pictures are only approved from that machine (fonts and software drawing differ on a Mac).
+
+**Playtest kit** (`docs/playtest/`): README, recruiting note, observation script, note sheet, player's form, findings template.

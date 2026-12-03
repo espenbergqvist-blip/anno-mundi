@@ -1,7 +1,7 @@
 # PROGRESS
 
 ## Current phase
-**Phase 16b — Ready for the world, part 2: ready for players** (Build Prompt v3, Pillars F7 and H). Started 3 December 2026 on the `phase-16b` branch. Owner decisions: about 30 achievements, all visible; games enter the Hall of Chronicles at their end or when the player chooses; the owner sits beside each newcomer in the playtests; build first (part 1), then pause for the playtests and fix their findings (part 2). Plan: `docs/PHASE16_PLAN.md` (16b section).
+**Phase 16b — Ready for the world, part 2: ready for players** (Build Prompt v3, Pillars F7 and H). Started 3 December 2026 on the `phase-16b` branch. Owner decisions: about 30 achievements, all visible; games enter the Hall of Chronicles at their end or when the player chooses; the owner sits beside each newcomer in the playtests; build first (part 1), then pause for the playtests and fix their findings (part 2). Plan: `docs/PHASE16_PLAN.md` (16b section). **Part 1 built and tested on 3 December 2026:** 35 achievements, the Hall of Chronicles, screenshot tests (30 pictures; the approved pictures are taken on GitHub after the merge), sound tests with a fairer loudness rule, the playtest kit (`docs/playtest/`), and two owner bug reports (the empty-garrison line; unit icons in training, 97 unit types). Also fixed: the worker now plays the scenario named in the address; quick turns can no longer save the same turn twice and skip one. Waiting for the owner's approval of part 1. Report: `docs/PHASE16B_REPORT.md`; playtest: `docs/PLAYTEST_PHASE_16B.md`.
 
 **Phase 16a — Ready for the world, part 1: safe and installable** (Build Prompt v3, Pillar G). Started 3 December 2026 on the `phase-16a` branch; Phase 16 split into 16a and 16b by owner decision. Owner decisions: error reports as a prefilled GitHub issue the player sends; device checks on the owner's Mac only (Chrome, Firefox, WebKit); no desktop app for now. Plan: `docs/PHASE16_PLAN.md`. Built and tested on 3 December 2026: rolling autosaves with recovery, install and offline play, problem reports, faster first start, Firefox and WebKit checks, credits roll. **Approved by the owner on 3 December 2026, tagged `phase-16a`, merged to `main` and deployed.** The credit in the roll stays "The Anno Mundi project" until the owner chooses otherwise. Report: `docs/PHASE16A_REPORT.md`; playtest: `docs/PLAYTEST_PHASE_16A.md`.
 
@@ -193,9 +193,11 @@
   - new: `npm run bench`, tests for the fast paths (389 unit tests), checks on every remembered lookup switched on for the whole test suite.
 
 ## Next
-1. Phase 16b part 1: achievements, Hall of Chronicles, screenshot and sound tests, playtest kit; then part 2: owner's playtests and fixes. Phase 16b — ready for players (`docs/PHASE16_PLAN.md`): achievements, the Hall of Chronicles, screenshot and sound tests, the outside playtest programme.
+1. Owner approves Phase 16b part 1 → merge to `main`, tag `phase-16b-part1`, deploy; start the screenshot refresh run on GitHub (Actions → Screenshot tests → refresh), check and keep the 30 approved pictures.
+2. Phase 16b part 2: the owner runs at least 5 sessions with newcomers (`docs/playtest/`); Claude turns the notes into the ranked fix list (`docs/playtest/FINDINGS.md`); the owner approves it; Claude fixes it. Then Phase 16, the last phase in the brief, is complete.
 
 ## Known issues
+- Phase 16b: the Hall's picture shows the minimap's view frame. Screenshot tests cover what a new game shows (not battle pages, the deal builder, a siege or the end screen). Achievements and the Hall are kept per browser.
 - Phase 16a: in WebKit (Safari's engine), on later visits the page can take up to 2 s to answer clicks after the title is drawn (the 3D map is built behind it). On the title screen, Escape does not close the licence window (its Close button does). Offline, pictures and music not met yet are missing.
 - Panning measurements before Phase 16a (about 44 fps) were an artefact of the test-only 60 fps cap; measured again with a steady cap, every engine holds 60 fps at High and Medium.
 - The family-tree timing check (< 1.5 s) and the regional-slice AI timing check (< 3 s) can miss when the machine is busy; both pass when run alone. (The flaky "usable at 200%" browser test was fixed on 3 December 2026: the town window's height limit now includes its padding and border.)
