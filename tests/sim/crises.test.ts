@@ -229,6 +229,44 @@ describe('era crises (Phase 15a)', { timeout: 60_000 }, () => {
     expect(quarantine.spreadPct).toBeLessThan(none.spreadPct);
   });
 
+  it('a realm that prepared loses clearly fewer people to the plague than one that did not', () => {
+    const out = brokenOut(game(), 'plague_crisis');
+    const run = out.state.crises['plague_crisis']!;
+    const everyone = (choice: string): GameState => ({
+      ...out.state,
+      crises: {
+        ...out.state.crises,
+        plague_crisis: {
+          ...run,
+          prepared: Object.fromEntries(run.threatened.map((f) => [f, choice])),
+        },
+      },
+    });
+    const people = (s: GameState) =>
+      sortedIds(s.settlements)
+        .filter((id) => run.threatened.includes(s.settlements[id]!.owner))
+        .reduce((n, id) => n + s.settlements[id]!.population, 0);
+    const play = (start: GameState) => {
+      let s = start;
+      let rng = out.rng;
+      for (let i = 0; i < 6; i++) {
+        s = { ...s, meta: { ...s.meta, turn: s.meta.turn + 1 } };
+        const r = resolveWorldEvents(world, s, rng);
+        s = r.state;
+        rng = r.rng;
+      }
+      return people(start) - people(s);
+    };
+    const lostWaiting = play(everyone('wait'));
+    const lostCaring = play(everyone('care'));
+    const lostQuarantined = play(everyone('quarantine'));
+    expect(lostWaiting).toBeGreaterThan(0);
+    // Care: 60% of the losses in each stricken town (fewer, and the same towns struck).
+    expect(lostCaring * 100).toBeLessThan(lostWaiting * 75);
+    // Quarantine: fewer towns struck.
+    expect(lostQuarantined).toBeLessThan(lostWaiting);
+  });
+
   it('cold: granaries feed the realm while the cold lasts', () => {
     const w = brokenOut(game(), 'cold_crisis');
     const run = w.state.crises['cold_crisis']!;
