@@ -74,6 +74,57 @@ export function SaveDialog({
   );
 }
 
+/** Phase 16a: autosaves by how old they are; other slots by the name the player gave them. */
+export function slotLabel(slot: string): string {
+  if (slot === 'autosave') return t('load.autosave');
+  const m = /^autosave-(\d)$/.exec(slot);
+  return m ? t('load.autosaveOlder', { n: Number(m[1]) - 1 }) : slot;
+}
+
+/**
+ * Phase 16a: a save could not be read. Says why in plain words and offers the newest autosave
+ * that is good (if any).
+ */
+export function RecoverDialog({
+  name,
+  reason,
+  good,
+  onRecover,
+  onCancel,
+}: {
+  name: string;
+  reason: string;
+  good: { slot: string; turn: number } | null;
+  onRecover: () => void;
+  onCancel: () => void;
+}) {
+  return (
+    <Modal title={t('recover.title')} onCancel={onCancel}>
+      <p data-testid="recover-text">{t('recover.text', { name: slotLabel(name), reason })}</p>
+      <p>
+        {good
+          ? t('recover.offer', { name: slotLabel(good.slot), turn: good.turn })
+          : t('recover.none')}
+      </p>
+      <div className={styles.dialogButtons}>
+        <button type="button" className={styles.button} onClick={onCancel}>
+          {t('dialog.cancel')}
+        </button>
+        {good && (
+          <button
+            type="button"
+            className={styles.primary}
+            onClick={onRecover}
+            data-testid="recover-load"
+          >
+            {t('recover.load')}
+          </button>
+        )}
+      </div>
+    </Modal>
+  );
+}
+
 export interface LoadDialogProps {
   slots: SaveSlotView[];
   onLoad: (slot: string) => void;
@@ -92,7 +143,7 @@ export function LoadDialog({ slots, onLoad, onDelete, onImport, onCancel }: Load
         <ul className={styles.slotList}>
           {slots.map((s) => (
             <li key={s.slot}>
-              <span className={styles.slotName}>{s.slot}</span>
+              <span className={styles.slotName}>{slotLabel(s.slot)}</span>
               <span className={styles.slotMeta}>
                 {s.season ? `${t(`top.season.${s.season}`)} ` : ''}
                 {t('load.row', { year: s.year, turn: s.turn, hash: s.hash })}

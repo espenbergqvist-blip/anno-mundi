@@ -62,6 +62,8 @@ import {
   KeysWindow,
   CreditsWindow,
   TutorialCard,
+  RecoverDialog,
+  slotLabel,
   AdvisorCard,
   type AdvisorView,
   IdleSettlements,
@@ -113,7 +115,7 @@ import {
   setRulerSource,
   type RulerInfo,
 } from '@anno/ui';
-import { deleteSave, getSave, listSaves, putSave } from './saves.ts';
+import { AUTOSAVE_SLOTS, deleteSave, getSave, listSaves, putAutosave, putSave } from './saves.ts';
 import { encyclopedia } from './encyclopedia.ts';
 import {
   TUTORIAL_FACTION,
@@ -1134,8 +1136,8 @@ export function App({ map, worker }: { map: MapInput; worker: Comlink.Remote<Wor
   const autosave = useCallback(
     async (v: WorkerGameView) => {
       const { bytes, hash } = await worker.save(__GAME_VERSION__);
-      await putSave({
-        slot: AUTOSAVE,
+      // Phase 16a: five rolling autosaves, each read back after writing.
+      const stored = await putAutosave({
         turn: v.turn,
         year: v.year,
         season: v.season,
@@ -1143,8 +1145,9 @@ export function App({ map, worker }: { map: MapInput; worker: Comlink.Remote<Wor
         savedAt: new Date().toISOString(),
         bytes,
       });
+      if (!stored) flash(t('status.autosaveFailed'));
     },
-    [worker],
+    [worker, flash],
   );
 
   /** Phase 14b: flies to the turn's one great moment with a caption; ends by itself or on a skip. */
@@ -2152,8 +2155,9 @@ export function App({ map, worker }: { map: MapInput; worker: Comlink.Remote<Wor
     [game, worker, flash],
   );
 
+  /** Loads a save; returns why it failed, or null. `failKey` '' leaves the message to the caller. */
   const loadBytes = useCallback(
-    async (bytes: Uint8Array, label: string, failKey: string) => {
+    async (bytes: Uint8Array, label: string, failKey: string): Promise<string | null> => {
       const r = await worker.load(bytes);
       setDialog(null);
       if (!r.ok && r.reason === 'scenario' && r.scenarioId) {
@@ -2168,11 +2172,11 @@ export function App({ map, worker }: { map: MapInput; worker: Comlink.Remote<Wor
           bytes,
         });
         switchScenario(r.scenarioId, { resume: label });
-        return;
+        return null;
       }
       if (!r.ok) {
-        flash(t(failKey, { reason: r.reason }));
-        return;
+        if (failKey) flash(t(failKey, { reason: r.reason }));
+        return r.reason;
       }
       setGame(r.view);
       setSelected(null);
@@ -2193,8 +2197,29 @@ export function App({ map, worker }: { map: MapInput; worker: Comlink.Remote<Wor
           from: r.migratedFrom ?? 0,
         }),
       );
+      return null;
     },
     [worker, flash],
+  );
+
+  // Phase 16a: a save that cannot be read is explained, and the newest good autosave offered.
+  const [recover, setRecover] = useState<{
+    name: string;
+    reason: string;
+    good: { slot: string; turn: number } | null;
+  } | null>(null);
+  const findGoodAutosave = useCallback(
+    async (except: string) => {
+      for (const slot of AUTOSAVE_SLOTS) {
+        if (slot === except) continue;
+        const s = await getSave(slot);
+        if (!s) continue;
+        const v = await worker.verifySave(s.bytes);
+        if (v.ok) return { slot, turn: v.turn };
+      }
+      return null;
+    },
+    [worker],
   );
 
   const loadBytesRef = useRef(loadBytes);
@@ -2208,9 +2233,13 @@ export function App({ map, worker }: { map: MapInput; worker: Comlink.Remote<Wor
         flash(t('status.loadFailed', { reason: 'missing' }));
         return;
       }
-      await loadBytes(stored.bytes, slot, 'status.loadFailed');
+      const failed = await loadBytes(stored.bytes, slot, '');
+      if (failed) {
+        setDialog(null);
+        setRecover({ name: slot, reason: failed, good: await findGoodAutosave(slot) });
+      }
     },
-    [loadBytes, flash],
+    [loadBytes, flash, findGoodAutosave],
   );
 
   const doImport = useCallback(
@@ -3013,6 +3042,22 @@ export function App({ map, worker }: { map: MapInput; worker: Comlink.Remote<Wor
           v={tutorialView(tutorial, game.turn)}
           onHide={() => setTutorial({ ...tutorial, hidden: true })}
           onFinish={() => setTutorial(null)}
+        />
+      )}
+      {recover && (
+        <RecoverDialog
+          name={recover.name}
+          reason={recover.reason}
+          good={recover.good}
+          onCancel={() => setRecover(null)}
+          onRecover={() => {
+            const good = recover.good;
+            setRecover(null);
+            if (good)
+              void doLoad(good.slot).then(() =>
+                flash(t('status.recovered', { name: slotLabel(good.slot) })),
+              );
+          }}
         />
       )}
       {advice && game && !handover && inGame && !cine && !dialog && (

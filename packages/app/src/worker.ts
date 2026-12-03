@@ -1740,6 +1740,28 @@ const api = {
   },
   /** The current state hash (shown in the debug overlay). */
   stateHash: (): string => currentHash(),
+  /**
+   * Phase 16a: checks a save without loading it (unpacks it, checks its fingerprint, migrates it
+   * and checks it fits this world). The current game is untouched.
+   */
+  verifySave(
+    bytes: Uint8Array,
+  ): { ok: true; turn: number; scenarioId: string } | { ok: false; reason: string } {
+    let raw: unknown;
+    try {
+      raw = JSON.parse(strFromU8(gunzipSync(bytes)));
+    } catch {
+      return { ok: false, reason: 'the file is damaged or not a save' };
+    }
+    const r = readSave(raw, migrationContext());
+    if (!r.ok) return r;
+    const st = r.save.state;
+    if (st.meta.scenarioId === scenario.id)
+      for (const id of Object.keys(st.settlements))
+        if (!world.settlements[id])
+          return { ok: false, reason: `this save refers to an unknown settlement (${id})` };
+    return { ok: true, turn: st.meta.turn, scenarioId: st.meta.scenarioId };
+  },
   load(bytes: Uint8Array):
     | {
         ok: true;

@@ -5,6 +5,8 @@ export { Legend, type LegendProps } from './Legend.tsx';
 export {
   SaveDialog,
   LoadDialog,
+  RecoverDialog,
+  slotLabel,
   NewGameDialog,
   SettingsDialog,
   type NewGameDialogProps,

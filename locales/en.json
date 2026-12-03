@@ -2000,5 +2000,14 @@
   "advisor.idle": "Nothing is being built in {towns}, though the treasury could pay for it.",
   "advisor.ambition": "One of our ambitions is nearly in reach: {title}. See the Ambitions window.",
   "advisor.policies": "With {n} towns to run, you could give them standing orders: choose a policy in a town's window, or one for the whole realm.",
-  "outliner.flag.automated": "On a policy: runs itself"
+  "outliner.flag.automated": "On a policy: runs itself",
+  "load.autosave": "Autosave (latest)",
+  "load.autosaveOlder": "Earlier autosave {n}",
+  "recover.title": "This save cannot be read",
+  "recover.text": "“{name}” could not be read ({reason}).",
+  "recover.offer": "The newest good save is “{name}” (turn {turn}). Load it instead?",
+  "recover.none": "No good autosave was found. You can start a new game, or import a save you exported.",
+  "recover.load": "Load the good save",
+  "status.autosaveFailed": "The autosave could not be stored safely; your earlier autosaves are kept.",
+  "status.recovered": "Loaded “{name}”, the newest good save."
 }
