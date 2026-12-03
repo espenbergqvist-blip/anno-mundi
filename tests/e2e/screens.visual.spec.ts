@@ -25,8 +25,17 @@ test.beforeEach(async ({ page }) => {
 });
 
 async function still(page: Page, take: () => Promise<void>): Promise<void> {
-  const now = await page.evaluate(() => Date.now());
-  await page.clock.pauseAt(now + 20);
+  // Pause a moment ahead of the page's time; on a slow machine that moment may already have
+  // passed by the time the pause arrives, so read the time again and try once more.
+  for (let tries = 0; ; tries++) {
+    const now = await page.evaluate(() => Date.now());
+    try {
+      await page.clock.pauseAt(now + 200 * (tries + 1));
+      break;
+    } catch (e) {
+      if (tries >= 4 || !/past/.test(String(e))) throw e;
+    }
+  }
   try {
     await take();
   } finally {
