@@ -327,7 +327,11 @@ describe('war, treaties and reputation', () => {
         (l) => s.settlements[l.to]!.owner === 'beta',
       ),
     ).toBe(false);
-    expect(relationOf(s, 'alpha', 'beta').grievance['beta']).toBeGreaterThan(0);
+    // Phase 15a: beta remembers the war declared on it, and the broken alliance.
+    expect(relationOf(s, 'alpha', 'beta').memories['beta']?.map((m) => m.kind)).toEqual([
+      'warDeclared',
+      'treatyBroken',
+    ]);
   });
 
   it('attitude is the sum of listed modifiers, clamped to −100…100', () => {

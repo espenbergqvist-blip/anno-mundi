@@ -11,7 +11,8 @@ import { dateOfTurn } from '../calendar.ts';
 import type { StoryCondition, StoryEffect, StoryEvent } from '../data/schemas.ts';
 import type { World } from '../economy/world.ts';
 import { changeTrait, effectiveAttrs } from '../characters/traits.ts';
-import { addGrievance, changeReputation } from '../diplomacy/relations.ts';
+import { changeReputation } from '../diplomacy/relations.ts';
+import { remember } from '../diplomacy/memory.ts';
 import { changeStanding } from '../religion/religion.ts';
 import { rollBp, type RngState } from '../rng.ts';
 import type { GameState } from '../state.ts';
@@ -206,7 +207,7 @@ export function applyStoryEffect(
       };
     }
     case 'grievance':
-      return state.factions[e.faction] ? addGrievance(state, e.faction, faction, e.value) : state;
+      return remember(world, state, e.faction, faction, 'event', e.value);
   }
 }
 

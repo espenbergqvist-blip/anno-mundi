@@ -4,6 +4,7 @@
  * screen shows Unlikely / Possible / Likely from the same function), and how
  * an accepted deal is carried out.
  */
+import { giftGratitude, remember } from './memory.ts';
 import { z } from 'zod';
 import { dateOfTurn } from '../calendar.ts';
 import type { Balance } from '../data/schemas.ts';
@@ -95,7 +96,6 @@ export interface DiplomacyRules {
   assassinRep: number;
   vassalTributePct: number;
   ceasefireYears: number;
-  grievanceDecay: number;
   offerTurns: number;
   /** Diplomatic reach (owner request, Phase 6b): km from a settlement, plus per road and market level. */
   reachKm: number;
@@ -127,7 +127,6 @@ export const DEFAULT_DIPLOMACY_RULES: DiplomacyRules = {
   assassinRep: 10,
   vassalTributePct: 15,
   ceasefireYears: 4,
-  grievanceDecay: 5,
   offerTurns: 2,
   reachKm: 800,
   reachKmPerRoad: 200,
@@ -157,7 +156,6 @@ export const DIPLOMACY_KEYS: readonly (keyof DiplomacyRules)[] = [
   'assassinRep',
   'vassalTributePct',
   'ceasefireYears',
-  'grievanceDecay',
   'offerTurns',
   'reachKm',
   'reachKmPerRoad',
@@ -433,6 +431,10 @@ export function applyDeal(
   let s = stateIn;
   const turn = s.meta.turn;
   const year = yearOf(s);
+  // Phase 15a: a gift or a town given outside a peace settlement is remembered with gratitude.
+  const kindly = !items.some(
+    (x) => x.kind === 'peace' || x.kind === 'ceasefire' || x.kind === 'overlordship',
+  );
   for (const item of items) {
     switch (item.kind) {
       case 'peace':
@@ -487,6 +489,15 @@ export function applyDeal(
               [to]: { ...s.factions[to]!, treasury: s.factions[to]!.treasury + item.amount },
             },
           };
+          if (kindly)
+            s = remember(
+              world,
+              s,
+              to,
+              item.from,
+              'gift',
+              giftGratitude(world, item.amount, s.factions[to]!.lastIncome),
+            );
         } else {
           // An annual payment is a treaty item only: it creates no vassal link (brief §5.10, Chanyuan).
           s = withRelation(s, proposer, receiver, (r) => ({
@@ -546,6 +557,16 @@ export function applyDeal(
             },
           },
         };
+        if (kindly)
+          s = remember(
+            world,
+            s,
+            to,
+            item.from,
+            'landGiven',
+            world.memory.landGiven,
+            item.settlementId,
+          );
         break;
       }
       case 'joinWar':

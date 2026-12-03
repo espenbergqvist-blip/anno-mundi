@@ -239,6 +239,17 @@ export const TraitSchema = z
       .min(1),
     /** Only characters of these culture groups can gain it (Phase 6b culture traits). */
     cultures: z.array(IdSchema).optional(),
+    /**
+     * Phase 15a: how the trait colours a ruler's memory. grudge +1 forgiving, −1 vengeful;
+     * gratitude +1 loyal, −1 fickle. The sum over a ruler's traits decides.
+     */
+    temperament: z
+      .object({
+        grudge: z.union([z.literal(1), z.literal(-1)]).optional(),
+        gratitude: z.union([z.literal(1), z.literal(-1)]).optional(),
+      })
+      .strict()
+      .optional(),
     /** Only characters of these realms can gain it (Phase 6b realm traits). */
     factions: z.array(IdSchema).optional(),
     /** Locale key of the description. */

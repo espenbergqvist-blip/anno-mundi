@@ -1,3 +1,4 @@
+import { GRATITUDE_KINDS, GRUDGE_KINDS } from './diplomacy/memory.ts';
 import { z } from 'zod';
 import { dateOfTurn } from './calendar.ts';
 import { initialCharacters } from './characters/life.ts';
@@ -241,7 +242,19 @@ export const GameStateSchema = z
               .strict(),
           ),
           marriages: z.number().int().min(0),
-          grievance: z.record(z.string(), z.number().int().min(0).max(100)),
+          memories: z.record(
+            z.string(),
+            z.array(
+              z
+                .object({
+                  kind: z.enum([...GRUDGE_KINDS, ...GRATITUDE_KINDS]),
+                  amount: z.number().int().min(-100).max(100),
+                  turn: z.number().int().min(0),
+                  place: z.string().optional(),
+                })
+                .strict(),
+            ),
+          ),
           lastWarTurn: z.number().int().nullable(),
         })
         .strict(),
@@ -725,6 +738,24 @@ export const MIGRATIONS: Readonly<
       stateHash: hashState(migrated),
       scars: {},
     };
+  },
+  /** v14 → v15: grievances become memories (Phase 15a), kept as old quarrels. */
+  14: (save) => {
+    const state = save['state'] as Json;
+    const meta = state['meta'] as Json;
+    const turn = meta['turn'] as number;
+    const relations: Json = {};
+    const old = state['relations'] as Record<string, Json>;
+    for (const key of sortedIds(old)) {
+      const { grievance, ...rest } = old[key]!;
+      const memories: Record<string, unknown[]> = {};
+      const g = (grievance ?? {}) as Record<string, number>;
+      for (const f of sortedIds(g))
+        if (g[f]! > 0) memories[f] = [{ kind: 'old', amount: -g[f]!, turn }];
+      relations[key] = { ...rest, memories };
+    }
+    const migrated: Json = { ...state, meta: { ...meta, saveVersion: 15 }, relations };
+    return { ...save, saveVersion: 15, state: migrated, stateHash: hashState(migrated) };
   },
   /** v6 → v7: realm events (Phase 6b) start with none fired and none pending. */
   6: (save) => {

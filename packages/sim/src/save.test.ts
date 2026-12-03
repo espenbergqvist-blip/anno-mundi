@@ -90,7 +90,7 @@ describe('save migrations', () => {
     expect(r.save.state.settlements['dd']!.garrison.length).toBeGreaterThan(0);
   });
 
-  for (const version of [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13]) {
+  for (const version of [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14]) {
     it(`upgrades the format ${version} fixture save to an observer game that keeps its calendar and plays on`, () => {
       const raw = fixture(version);
       const r = readSave(raw, ctx);
@@ -174,6 +174,18 @@ describe('the Chronicle (Phase 13b)', () => {
     const save = JSON.parse(JSON.stringify(makeSave(testGame(world), [], 'test')));
     save.chronicle = [{ turn: 1, kind: 'war', text: 'In the year…' }];
     expect(readSave(save).ok).toBe(false);
+  });
+});
+
+describe('rulers with memory (Phase 15a)', () => {
+  it('a format 14 grievance becomes an old quarrel remembered by the same realm', () => {
+    const r = readSave(fixture(14), ctx);
+    expect(r.ok).toBe(true);
+    if (!r.ok) return;
+    expect(r.migratedFrom).toBe(14);
+    const rel = r.save.state.relations['alpha|beta']!;
+    expect(rel).not.toHaveProperty('grievance');
+    expect(rel.memories['beta']).toEqual([{ kind: 'old', amount: -40, turn: 3 }]);
   });
 });
 

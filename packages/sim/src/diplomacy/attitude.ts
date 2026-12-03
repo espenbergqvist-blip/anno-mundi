@@ -6,6 +6,7 @@ import type { World } from '../economy/world.ts';
 import type { GameState } from '../state.ts';
 import { armiesOf, settlementsOf } from '../indexes.ts';
 import { pairKey, relationOf } from './relations.ts';
+import { memoryParts } from './memory.ts';
 import { cultureKinship, inCulture } from '../culture.ts';
 
 export interface AttitudeRules {
@@ -140,7 +141,8 @@ export function attitude(
       add('recentWar', -a.recentWar);
   }
   add('marriages', Math.min(a.marriageCap, r.marriages * a.marriagePer));
-  add('grievance', -(r.grievance[of] ?? 0));
+  // Phase 15a: what `of` remembers about `toward`, one line per kind of memory.
+  for (const m of memoryParts(world, s, of, toward)) add(m.key, m.value);
   // World events (Phase 7): the Schism of 1054; the goodwill of treasure-fleet diplomacy.
   const flags = s.history?.flags ?? [];
   if (fa && fb && flags.includes('schism')) {

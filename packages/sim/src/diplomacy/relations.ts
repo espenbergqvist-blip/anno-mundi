@@ -4,6 +4,7 @@
  * `state.relations`, one record per pair of factions (key "a|b", a < b).
  */
 import type { GameState } from '../state.ts';
+import type { Memory } from './memory.ts';
 import { sortedIds } from '../util/sortedIds.ts';
 
 export type DiplomaticStance =
@@ -34,8 +35,8 @@ export interface Relation {
   payments: AnnualPayment[];
   /** Marriages between the two houses (each adds attitude). */
   marriages: number;
-  /** Grievance of each side against the other (0–100), fading each year. */
-  grievance: Record<string, number>;
+  /** What each side remembers about the other (Phase 15a; replaced the single grievance). */
+  memories: Record<string, Memory[]>;
   /** The turn their last war ended (recent wars sour attitude). */
   lastWarTurn: number | null;
 }
@@ -53,7 +54,7 @@ export function emptyRelation(turn: number): Relation {
     mapInfo: false,
     payments: [],
     marriages: 0,
-    grievance: {},
+    memories: {},
     lastWarTurn: null,
   };
 }
@@ -163,16 +164,4 @@ export function changeReputation(state: GameState, f: string, delta: number): Ga
     ...state,
     reputation: { ...state.reputation, [f]: Math.max(-100, Math.min(100, now + delta)) },
   };
-}
-
-export function addGrievance(
-  state: GameState,
-  of: string,
-  against: string,
-  amount: number,
-): GameState {
-  return withRelation(state, of, against, (r) => ({
-    ...r,
-    grievance: { ...r.grievance, [of]: Math.min(100, (r.grievance[of] ?? 0) + amount) },
-  }));
 }

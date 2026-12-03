@@ -1,3 +1,4 @@
+import { DEFAULT_MEMORY_RULES, forget, newRulerForgets, remember } from './diplomacy/memory.ts';
 import { dateOfTurn } from './calendar.ts';
 import { yearlyLife, type LifeState } from './characters/life.ts';
 import { moveArmy } from './military/armyCommands.ts';
@@ -5,12 +6,7 @@ import { afterBattle, applyPostCommand, isPostCommand, refreshPosts } from './ch
 import { runTriggers } from './characters/traits.ts';
 import { updateIntel } from './fog.ts';
 import { applyDeal, isHuman, itemProblem, valueDeal } from './diplomacy/deals.ts';
-import {
-  addGrievance,
-  changeReputation,
-  tradeAllowed,
-  withRelation,
-} from './diplomacy/relations.ts';
+import { changeReputation, tradeAllowed, withRelation } from './diplomacy/relations.ts';
 import { onWarDeclared, turnlyDiplomacy, yearlyDiplomacy } from './diplomacy/upkeep.ts';
 import {
   applyReligionCommand,
@@ -223,11 +219,21 @@ export function applyCommandsStep(
           extra.push(...after.events);
         } else if (e.type === 'SettlementCaptured') {
           s = recordWar(s, e.to, e.from, 0, 0, e.from);
-          // Sacking costs reputation and leaves a grievance (brief §5.10).
-          if (e.sacked) {
-            s = changeReputation(s, e.to, -world.diplomacy.sackRep);
-            if (e.from !== 'independent') s = addGrievance(s, e.from, e.to, 30);
-          }
+          // Sacking costs reputation (brief §5.10). The loser remembers the town taken, and a sack
+          // longer; a town won back puts right the memory of losing it (Phase 15a).
+          const mem = world.memory ?? DEFAULT_MEMORY_RULES;
+          if (e.sacked) s = changeReputation(s, e.to, -world.diplomacy.sackRep);
+          s = remember(
+            world,
+            s,
+            e.from,
+            e.to,
+            e.sacked ? 'sacked' : 'landTaken',
+            e.sacked ? mem.sacked : mem.landTaken,
+            e.settlementId,
+          );
+          s = forget(s, e.to, e.from, 'landTaken', e.settlementId);
+          s = forget(s, e.to, e.from, 'sacked', e.settlementId);
         }
       }
       events.push(...r.events, ...extra);
@@ -244,10 +250,12 @@ export function applyCommandsStep(
           e.targetOwner === 'independent'
         )
           continue;
-        if (e.success) s = addGrievance(s, e.targetOwner, e.owner, 30);
+        const mem = world.memory ?? DEFAULT_MEMORY_RULES;
+        if (e.success)
+          s = remember(world, s, e.targetOwner, e.owner, 'assassination', mem.assassination);
         else if (e.agentLost) {
           s = changeReputation(s, e.owner, -world.diplomacy.assassinRep);
-          s = addGrievance(s, e.targetOwner, e.owner, 20);
+          s = remember(world, s, e.targetOwner, e.owner, 'assassination', mem.assassinCaught);
         }
       }
     } else s = applyCommand(world, s, cmd, batch);
@@ -786,6 +794,11 @@ export function resolveTurn(world: World, stateIn: GameState, rngIn: RngState): 
   // Diplomacy and religion (brief §5.10–5.11): every turn, and on each new year.
   const newYear = yearNext > yearNow;
   let after: GameState = newYear ? refreshPosts(world, next) : next;
+  // Phase 15a: a new ruler lets part of the realm's old quarrels and debts go.
+  if (newYear)
+    for (const e of events)
+      if (e.type === 'Succession' && e.from !== null)
+        after = newRulerForgets(world, after, e.faction);
   // Fleets (Phase 6b): new ships put to sea, fleets regain movement, harbours are blockaded.
   for (const [sid, unit] of launched) after = launchShip(world, after, sid, unit);
   const fleetTurn = fleetUpkeep(world, after);

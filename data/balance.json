@@ -439,13 +439,77 @@
     "value": 4,
     "why": "A ceasefire lasts 4 years (brief §5.10)."
   },
-  "diplomacy.grievanceDecay": {
-    "value": 5,
-    "why": "Grievances fade by 5 points a year."
-  },
   "diplomacy.offerTurns": {
     "value": 2,
     "why": "An AI offer to a player stays open for 2 turns."
+  },
+  "memory.warDeclared": {
+    "value": 25,
+    "why": "Phase 15a: a realm remembers a war declared on it as a grudge of 25 attitude points (it was a single grievance of 30 before)."
+  },
+  "memory.treatyBroken": {
+    "value": 15,
+    "why": "A treaty broken by that declaration adds 15 more."
+  },
+  "memory.landTaken": {
+    "value": 15,
+    "why": "Each town taken from a realm: a 15-point grudge, forgotten if the town is won back."
+  },
+  "memory.sacked": {
+    "value": 30,
+    "why": "A town sacked: a 30-point grudge (as the old sack grievance), forgotten if the town is won back."
+  },
+  "memory.assassination": {
+    "value": 30,
+    "why": "A ruler or character killed by another realm's assassin: 30 points (unchanged from the old grievance)."
+  },
+  "memory.assassinCaught": {
+    "value": 20,
+    "why": "An assassin caught trying: 20 points (unchanged from the old grievance)."
+  },
+  "memory.defended": {
+    "value": 25,
+    "why": "Gratitude toward an ally who joined a war to defend the realm: 25 points."
+  },
+  "memory.landGiven": {
+    "value": 20,
+    "why": "Gratitude for a town given in a deal: 20 points."
+  },
+  "memory.giftPerTurnIncome": {
+    "value": 5,
+    "why": "Gratitude for a gift of coin: 5 points per turn's worth of the receiver's income (at least 100 coin counted as income)."
+  },
+  "memory.giftCap": {
+    "value": 30,
+    "why": "A single gift earns at most 30 points of gratitude."
+  },
+  "memory.grudgeDecay": {
+    "value": 5,
+    "why": "Grudges fade 5 points a year for a steady ruler (as grievances did)."
+  },
+  "memory.gratitudeDecay": {
+    "value": 4,
+    "why": "Gratitude fades 4 points a year for a steady ruler: kindness is remembered a little longer than it would be by fading at the grudge rate."
+  },
+  "memory.softPct": {
+    "value": 200,
+    "why": "A forgiving ruler lets grudges fade twice as fast; a fickle one forgets kindness twice as fast."
+  },
+  "memory.hardPct": {
+    "value": 50,
+    "why": "A vengeful ruler's grudges fade at half speed; a loyal one remembers kindness twice as long."
+  },
+  "memory.successionForgetPct": {
+    "value": 30,
+    "why": "A new ruler lets 30% of every old quarrel and debt go: a fresh start, but not a clean slate."
+  },
+  "memory.maxPerPair": {
+    "value": 12,
+    "why": "At most 12 memories per realm about another (the weakest is dropped)."
+  },
+  "memory.cap": {
+    "value": 100,
+    "why": "Grudges and gratitude each count at most 100 attitude points, the whole attitude range."
   },
   "diplomacy.attitudeModifiers": {
     "value": [20, 10, 4, 20, 10, 25, 15, 10, 5, 10, 30, 40, 15, 10, 5, 10, 15, 15],

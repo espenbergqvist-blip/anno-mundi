@@ -154,6 +154,10 @@
         "gain": 1
       }
     ],
+    "temperament": {
+      "grudge": 1,
+      "gratitude": 1
+    },
     "description": "locale:trait.just_judge.desc",
     "provenance": {
       "status": "invented",
@@ -205,6 +209,9 @@
         "gain": 1
       }
     ],
+    "temperament": {
+      "grudge": -1
+    },
     "description": "locale:trait.cruel.desc",
     "provenance": {
       "status": "invented",
@@ -241,6 +248,9 @@
         "gain": 1
       }
     ],
+    "temperament": {
+      "grudge": 1
+    },
     "description": "locale:trait.merciful.desc",
     "provenance": {
       "status": "invented",
@@ -886,6 +896,9 @@
         "gain": 1
       }
     ],
+    "temperament": {
+      "gratitude": 1
+    },
     "description": "locale:trait.pious.desc",
     "provenance": {
       "status": "invented",
@@ -915,6 +928,9 @@
         "gain": 1
       }
     ],
+    "temperament": {
+      "gratitude": -1
+    },
     "description": "locale:trait.worldly.desc",
     "provenance": {
       "status": "invented",
@@ -1055,6 +1071,9 @@
         "gain": 1
       }
     ],
+    "temperament": {
+      "grudge": -1
+    },
     "description": "locale:trait.zealous.desc",
     "provenance": {
       "status": "invented",
@@ -1084,6 +1103,9 @@
         "gain": 1
       }
     ],
+    "temperament": {
+      "grudge": 1
+    },
     "description": "locale:trait.tolerant.desc",
     "provenance": {
       "status": "invented",
@@ -1176,6 +1198,9 @@
         "gain": 1
       }
     ],
+    "temperament": {
+      "gratitude": -1
+    },
     "description": "locale:trait.shrewd.desc",
     "provenance": {
       "status": "invented",
@@ -1204,6 +1229,9 @@
         "gain": 1
       }
     ],
+    "temperament": {
+      "gratitude": 1
+    },
     "description": "locale:trait.trusting.desc",
     "provenance": {
       "status": "invented",
@@ -1233,6 +1261,10 @@
         "gain": 1
       }
     ],
+    "temperament": {
+      "grudge": -1,
+      "gratitude": -1
+    },
     "description": "locale:trait.ambitious.desc",
     "provenance": {
       "status": "invented",
@@ -1261,6 +1293,9 @@
         "gain": 1
       }
     ],
+    "temperament": {
+      "grudge": 1
+    },
     "description": "locale:trait.content.desc",
     "provenance": {
       "status": "invented",
@@ -1289,6 +1324,9 @@
         "gain": 1
       }
     ],
+    "temperament": {
+      "gratitude": 1
+    },
     "description": "locale:trait.devoted_parent.desc",
     "provenance": {
       "status": "invented",
@@ -1348,6 +1386,10 @@
         "gain": 1
       }
     ],
+    "temperament": {
+      "grudge": 1,
+      "gratitude": 1
+    },
     "description": "locale:trait.generous.desc",
     "provenance": {
       "status": "invented",
@@ -1377,6 +1419,9 @@
         "gain": 1
       }
     ],
+    "temperament": {
+      "gratitude": -1
+    },
     "description": "locale:trait.miserly.desc",
     "provenance": {
       "status": "invented",
@@ -1406,6 +1451,10 @@
         "gain": 1
       }
     ],
+    "temperament": {
+      "grudge": -1,
+      "gratitude": -1
+    },
     "description": "locale:trait.suspicious.desc",
     "provenance": {
       "status": "invented",
@@ -1465,6 +1514,9 @@
         "gain": 1
       }
     ],
+    "temperament": {
+      "grudge": 1
+    },
     "description": "locale:trait.wise_elder.desc",
     "provenance": {
       "status": "invented",

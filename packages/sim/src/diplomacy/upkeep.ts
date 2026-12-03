@@ -10,8 +10,8 @@ import type { GameState } from '../state.ts';
 import { sortedIds } from '../util/sortedIds.ts';
 import { changeStanding } from '../religion/religion.ts';
 import { isHuman } from './deals.ts';
+import { DEFAULT_MEMORY_RULES, fadeMemories, remember } from './memory.ts';
 import {
-  addGrievance,
   alliesOf,
   changeReputation,
   emptyRelation,
@@ -73,10 +73,13 @@ export function onWarDeclared(
   s = withRelation(s, by, target, (x) => ({
     ...emptyRelation(s.meta.turn),
     marriages: x.marriages,
-    grievance: x.grievance,
+    memories: x.memories,
     lastWarTurn: x.lastWarTurn,
   }));
-  s = addGrievance(s, target, by, 30);
+  // The target remembers the war, and a broken treaty besides (Phase 15a).
+  const mem = world.memory ?? DEFAULT_MEMORY_RULES;
+  s = remember(world, s, target, by, 'warDeclared', mem.warDeclared);
+  if (broken) s = remember(world, s, target, by, 'treatyBroken', mem.treatyBroken);
   // Attacking a realm of the same faith costs standing with the faith's authority.
   if (world.factions[by]?.religion === world.factions[target]?.religion)
     s = changeStanding(s, by, -world.religion.standingAttackFaith);
@@ -100,9 +103,11 @@ export function onWarDeclared(
     s = withRelation(s, f, by, (x) => ({
       ...emptyRelation(s.meta.turn),
       marriages: x.marriages,
-      grievance: x.grievance,
+      memories: x.memories,
     }));
     s = startWar(s, f, by);
+    // The defended realm remembers who came to its side.
+    s = remember(world, s, target, f, 'defended', mem.defended);
     events.push({ type: 'AllyJoined', ally: f, with: target, against: by });
   }
   return { state: s, events };
@@ -132,7 +137,7 @@ export function turnlyDiplomacy(s0: GameState): { state: GameState; events: Dipl
   return { state: s, events };
 }
 
-/** Each year: annual payments and vassal tribute, reputation drift, fading grievances. */
+/** Each year: annual payments and vassal tribute, reputation drift, fading memories. */
 export function yearlyDiplomacy(
   world: World,
   s0: GameState,
@@ -213,13 +218,6 @@ export function yearlyDiplomacy(
       kept[a] = (kept[a] ?? 0) + 1;
       kept[b] = (kept[b] ?? 0) + 1;
     }
-    // Grievances fade.
-    const g: Record<string, number> = {};
-    for (const f of sortedIds(r.grievance)) {
-      const v = Math.max(0, r.grievance[f]! - world.diplomacy.grievanceDecay);
-      if (v > 0) g[f] = v;
-    }
-    setRelation(key, (x) => ({ ...x, grievance: g }));
   }
   // Kept treaties slowly earn trust; a bad name slowly fades.
   for (const f of sortedIds(factions)) {
@@ -229,5 +227,6 @@ export function yearlyDiplomacy(
   }
   const changed =
     relations !== s0.relations || factions !== s0.factions || reputation !== s0.reputation;
-  return { state: changed ? { ...s0, relations, factions, reputation } : s0, events };
+  const after = changed ? { ...s0, relations, factions, reputation } : s0;
+  return { state: fadeMemories(world, after), events };
 }

@@ -15,6 +15,13 @@ export interface RelationRowView {
   overlord: string | null;
   attitude: number;
   attitudeParts: { key: string; value: number }[];
+  /** Phase 15a: how their ruler holds grudges and remembers kindness. */
+  temperament: {
+    grudges: 'forgiving' | 'steady' | 'vengeful';
+    gratitude: 'loyal' | 'steady' | 'fickle';
+  };
+  /** What they remember about you, most recent first (value: attitude points now). */
+  memories: { kind: string; value: number; year: number; place: string | null }[];
   reputation: number;
   reputationLabel: string;
   tradeRights: boolean;
@@ -369,6 +376,27 @@ function RealmPanel({
         ))}
         {row.allies.length > 0 && <li>{t('treaty.allies', { list: row.allies.join(', ') })}</li>}
       </ul>
+      <div className={styles.memories} data-testid={`memories-${row.id}`}>
+        <p className={styles.note}>
+          {t(`temperament.grudges.${row.temperament.grudges}`)}{' '}
+          {t(`temperament.gratitude.${row.temperament.gratitude}`)}
+        </p>
+        {row.memories.length > 0 && (
+          <ul className={styles.list}>
+            {row.memories.map((m, i) => (
+              <li key={i}>
+                <span className={styles.grow}>
+                  {t(`memory.line.${m.kind}`, { place: m.place ?? '', year: m.year })}
+                </span>
+                <span className={m.value < 0 ? styles.bad : styles.good}>
+                  {m.value > 0 ? '+' : ''}
+                  {m.value}
+                </span>
+              </li>
+            ))}
+          </ul>
+        )}
+      </div>
       <details>
         <summary>
           {t('diplomacy.attitude')}:{' '}

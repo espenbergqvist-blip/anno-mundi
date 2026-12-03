@@ -1,3 +1,4 @@
+import { DEFAULT_MEMORY_RULES, type MemoryRules } from '../diplomacy/memory.ts';
 import type {
   BuildingChain,
   CharacterRecord,
@@ -135,6 +136,8 @@ export interface World {
   fog: FogRules;
   diplomacy: DiplomacyRules;
   attitude: AttitudeRules;
+  /** Rulers with memory (Phase 15a). */
+  memory: MemoryRules;
   startingTreaties: readonly Treaty[];
   authorities: readonly ReligiousAuthority[];
   /** Realm events by id (data/events, Phase 6b). */
@@ -200,6 +203,7 @@ export interface WorldInput {
   fog?: FogRules;
   diplomacy?: DiplomacyRules;
   attitude?: AttitudeRules;
+  memory?: MemoryRules;
   startingTreaties?: readonly Treaty[];
   authorities?: readonly ReligiousAuthority[];
   stories?: readonly StoryEvent[];
@@ -436,6 +440,7 @@ export function buildWorld(input: WorldInput): World {
     fog: input.fog ?? DEFAULT_FOG_RULES,
     diplomacy: input.diplomacy ?? DEFAULT_DIPLOMACY_RULES,
     attitude: input.attitude ?? DEFAULT_ATTITUDE_RULES,
+    memory: input.memory ?? DEFAULT_MEMORY_RULES,
     startingTreaties: input.startingTreaties ?? [],
     authorities: input.authorities ?? [],
     stories: byId(input.stories ?? []),

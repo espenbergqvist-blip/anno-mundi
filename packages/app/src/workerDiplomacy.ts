@@ -22,6 +22,8 @@ import {
   inContact,
   type StoryEffect,
   capitalOf,
+  memoriesOf,
+  temperamentOf,
 } from '@anno/sim';
 import { eventPictureById, factionById, religionById, settlementById } from './staticData.ts';
 import { factionColor } from './colors.ts';
@@ -54,6 +56,14 @@ export function relationsView(world: World, s: GameState, me: string | null) {
         overlord: r.stance === 'overlordship' ? r.overlord : null,
         attitude: theirs.total,
         attitudeParts: theirs.parts,
+        // Phase 15a: what their ruler remembers about us, and how they hold grudges.
+        temperament: temperamentOf(world, s, f),
+        memories: memoriesOf(s, f, me).map((m) => ({
+          kind: m.kind,
+          value: m.amount,
+          year: dateOfTurn(m.turn, s.meta.pacing, s.meta.startYear).year,
+          place: m.place ? townName(m.place) : null,
+        })),
         reputation: s.reputation[f] ?? 0,
         reputationLabel: reputationLabel(s.reputation[f] ?? 0),
         tradeRights: r.tradeRights,
