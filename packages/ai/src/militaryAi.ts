@@ -47,6 +47,24 @@ export interface MilitarySettings {
   warGraceYears: number;
   declareWarChanceBp: readonly number[];
   declareWarStrengthPct: number;
+  /** Phase 13a: field armies within this many tiles of the front count towards its strength. */
+  frontRadiusTiles: number;
+  /** Phase 13a: a target's front strength counts 100 / (100 + this per war it already fights). */
+  enemyWarDiscountPct: number;
+  /** Phase 13a: never declare on a realm whose whole strength exceeds ours by more than 100 / this. */
+  declareWarMinTotalPct: number;
+  /** Phase 13a: declare only with this many turns of expenses in the treasury and no deficit. */
+  declareWarReserveTurns: number;
+  /** Phase 13a: share of difficulty aggression (above or below 100) applied to the war strength test. */
+  aggressionThresholdPct: number;
+  /** Phase 13a: basis points the attack threshold drops per point of aggression above 100. */
+  attackMinBpPerAggressionPct: number;
+  /** Phase 13a: Independent targets count as this many tiles further away. */
+  independentTargetPenaltyTiles: number;
+  /** Phase 13a: actions an army may take in one turn while it has movement left. */
+  armyActionsPerTurn: number;
+  /** Phase 13a: the military planner's own work-unit cap per realm per turn. */
+  targetsCap: number;
   maxWars: number;
   attackMinBp: number;
   assaultMaxWallPct: number;
@@ -82,6 +100,68 @@ export function factionStrength(world: World, state: GameState, faction: string)
     s += strengthOf(world, state.settlements[id]!.garrison);
   for (const id of armiesOf(state.armies, faction)) s += strengthOf(world, state.armies[id]!.units);
   return s;
+}
+
+/**
+ * Strength of two realms at their shared front (Phase 13a): each side's garrisons in the
+ * settlements that border the other realm, plus each side's field armies within `radius` tiles
+ * of any of those settlements. A realm with no settlement bordering the other has nothing there.
+ */
+export function frontStrength(
+  world: World,
+  state: GameState,
+  me: string,
+  them: string,
+  radius: number,
+): { mine: number; theirs: number } {
+  const tiles: number[] = [];
+  let mine = 0;
+  let theirs = 0;
+  const borders = (owner: string, other: string) => {
+    for (const id of settlementsOf(state.settlements, owner)) {
+      const touches = (world.neighbours[id] ?? []).some(
+        (n) => state.settlements[n]?.owner === other,
+      );
+      if (!touches) continue;
+      const g = strengthOf(world, state.settlements[id]!.garrison);
+      if (owner === me) mine += g;
+      else theirs += g;
+      const tile = world.settlementTile[id];
+      if (tile !== undefined) tiles.push(tile);
+    }
+  };
+  borders(me, them);
+  borders(them, me);
+  if (tiles.length === 0) return { mine, theirs };
+  const near = (tile: number) => tiles.some((t) => cheb(world, t, tile) <= radius);
+  for (const id of armiesOf(state.armies, me)) {
+    const a = state.armies[id]!;
+    if (near(a.tile)) mine += strengthOf(world, a.units);
+  }
+  for (const id of armiesOf(state.armies, them)) {
+    const a = state.armies[id]!;
+    if (near(a.tile)) theirs += strengthOf(world, a.units);
+  }
+  return { mine, theirs };
+}
+
+/** Difficulty aggression applied to a threshold: 100 at Normal (Phase 13a). */
+export function aggressionFactorPct(settings: MilitarySettings, aggressionPct: number): number {
+  return Math.max(
+    1,
+    100 + Math.trunc(((aggressionPct - 100) * settings.aggressionThresholdPct) / 100),
+  );
+}
+
+/** The win chance an army needs before it attacks, lowered by difficulty aggression (Phase 13a). */
+export function attackThresholdBp(settings: MilitarySettings, aggressionPct: number): number {
+  return Math.min(
+    10000,
+    Math.max(
+      0,
+      settings.attackMinBp - (aggressionPct - 100) * settings.attackMinBpPerAggressionPct,
+    ),
+  );
 }
 
 function side(
@@ -213,14 +293,20 @@ export function planMilitary(
     }
   }
 
-  // 2. War declaration on a weaker neighbour.
+  // 2. War declaration on a neighbour that is weak where the two realms meet.
   const owned = settlementsOf(s.settlements, faction);
   const wars = s.wars.filter((w) => w.split('|').includes(faction)).length;
-  if (years >= settings.warGraceYears && wars < settings.maxWars && owned.length > 0) {
+  const aggression = s.rules.aiAggressionPct ?? 100;
+  const fs = s.factions[faction]!;
+  // Phase 13a: no war without a reserve, so more wars do not mean more bankruptcies.
+  const solvent =
+    fs.treasury >= fs.lastExpenses * settings.declareWarReserveTurns &&
+    fs.lastIncome >= fs.lastExpenses;
+  if (years >= settings.warGraceYears && wars < settings.maxWars && owned.length > 0 && solvent) {
     // Difficulty (Phase 7): aggression scales how readily computer realms declare war.
     const chance = Math.trunc(
       ((settings.declareWarChanceBp[PERSONALITY_ORDER.indexOf(fdata.personality)] ?? 0) *
-        (s.rules.aiAggressionPct ?? 100)) /
+        aggression) /
         100,
     );
     const [roll] = nextInt(rng, 10000);
@@ -238,13 +324,23 @@ export function planMilitary(
           )
             neighbours.add(o);
         }
-      const mine = factionStrength(world, s, faction);
+      const total = factionStrength(world, s, faction);
+      // Phase 13a: the test is made at the shared front (brief §5.15 "near the front"), with
+      // the target's strength there thinned by the other wars it fights (opportunism), and
+      // the 1.3× margin moved by difficulty aggression.
+      const factor = aggressionFactorPct(settings, aggression);
       let best: { f: string; score: number } | null = null;
       for (const f of [...neighbours].sort()) {
         if (!budgets.targets.spend()) break;
-        const theirs = Math.max(1, factionStrength(world, s, f));
-        if (mine * 100 < theirs * settings.declareWarStrengthPct) continue;
-        const score = Math.trunc((mine * 100) / theirs);
+        if (total * 100 < factionStrength(world, s, f) * settings.declareWarMinTotalPct) continue;
+        const front = frontStrength(world, s, faction, f, settings.frontRadiusTiles);
+        const theirWars = s.wars.filter((w) => w.split('|').includes(f)).length;
+        const theirs = Math.max(
+          1,
+          Math.trunc((front.theirs * 100) / (100 + settings.enemyWarDiscountPct * theirWars)),
+        );
+        if (front.mine * factor < theirs * settings.declareWarStrengthPct) continue;
+        const score = Math.trunc((front.mine * 100) / theirs);
         if (!best || score > best.score) best = { f, score };
       }
       if (best) issue({ type: 'DeclareWar', factionId: faction, target: best.f });
@@ -269,6 +365,9 @@ export function planMilitary(
   const mapCols = world.map.cols;
   const targetCol = new Int32Array(placedTargets.length);
   const targetRow = new Int32Array(placedTargets.length);
+  // Who held each target when the turn's plan began (Phase 13a: armies act several times, and
+  // a target taken meanwhile is skipped).
+  const targetOwner = placedTargets.map((t) => s.settlements[t]!.owner);
   placedTargets.forEach((t, i) => {
     const tile = world.settlementTile[t]!;
     targetCol[i] = tile % mapCols;
@@ -295,10 +394,13 @@ export function planMilitary(
     }
   }
 
-  // 4. Army actions.
-  for (const aid of armies()) {
+  // 4. Army actions. Phase 13a: an army may act again while it has movement left (march, then
+  // attack; or attack again after a victory, which costs only part of its movement).
+  const attackMin = attackThresholdBp(settings, aggression);
+  /** One action for an army; true when it acted and may have movement left to act again. */
+  const actOnce = (aid: string): boolean => {
     const army = s.armies[aid];
-    if (!army || army.movement <= 0) continue;
+    if (!army || army.movement <= 0) return false;
     const mySide = side(world, faction, army.units);
     // Adjacent enemy armies: attack if favourable.
     // (The distance is tested first: it is the cheapest test and nearly always fails.)
@@ -332,42 +434,49 @@ export function planMilitary(
           ),
           100,
           aid.length,
-        ) >= settings.attackMinBp
-      ) {
-        issue({
+        ) >= attackMin
+      )
+        return issue({
           type: 'AttackArmy',
           factionId: faction,
           armyId: aid,
           targetArmyId: adjacentFoe,
           stance: 'balanced',
         });
-        continue;
-      }
     }
-    if (targets.length === 0) continue;
-    // Nearest target by straight distance (cheap), then a real path.
-    // The three nearest, nearest first (ties by id): picked in one pass, the same three a full
-    // sort would put first.
-    const ranked: { t: string; d: number }[] = [];
+    if (placedTargets.length === 0) return false;
+    // Nearest targets by straight distance (cheap), then a real path. Phase 13a: Independent
+    // settlements count as `independentTargetPenaltyTiles` further away, so armies go for enemy
+    // realms first. The three best, best first (ties by id): picked in one pass, the same three
+    // a full sort would put first.
+    const ranked: { t: string; d: number; k: number }[] = [];
     const armyCol = army.tile % mapCols;
     const armyRow = Math.floor(army.tile / mapCols);
     for (let k = 0; k < placedTargets.length; k++) {
+      const t = placedTargets[k]!;
+      const owner = s.settlements[t]!.owner;
+      // Taken earlier this turn (by us or anyone at peace with us): no longer a target.
+      if (owner === faction || (owner !== targetOwner[k] && !isHostile(s, faction, owner)))
+        continue;
       // The distance `cheb` gives (columns wrap), from the columns and rows worked out above.
       const dcRaw = Math.abs(armyCol - targetCol[k]!);
       const dc = Math.min(dcRaw, mapCols - dcRaw);
       const dr = Math.abs(armyRow - targetRow[k]!);
       const d = dc > dr ? dc : dr;
-      const t = placedTargets[k]!;
+      const key = owner === 'independent' ? d + settings.independentTargetPenaltyTiles : d;
       let i = ranked.length;
-      if (i === 3 && (d > ranked[2]!.d || (d === ranked[2]!.d && t > ranked[2]!.t))) continue;
-      while (i > 0 && (d < ranked[i - 1]!.d || (d === ranked[i - 1]!.d && t < ranked[i - 1]!.t)))
+      if (i === 3 && (key > ranked[2]!.k || (key === ranked[2]!.k && t > ranked[2]!.t))) continue;
+      while (
+        i > 0 &&
+        (key < ranked[i - 1]!.k || (key === ranked[i - 1]!.k && t < ranked[i - 1]!.t))
+      )
         i--;
       if (i >= 3) continue;
-      ranked.splice(i, 0, { t, d });
+      ranked.splice(i, 0, { t, d, k: key });
       if (ranked.length > 3) ranked.pop();
     }
     for (const { t, d } of ranked) {
-      if (!budgets.targets.spend()) break;
+      if (!budgets.targets.spend()) return false;
       const tile = world.settlementTile[t]!;
       const st = s.settlements[t]!;
       const defenders = [
@@ -389,39 +498,28 @@ export function planMilitary(
               t.length,
             )
           : 10000;
-        if (wall <= 100) {
-          if (chance >= settings.attackMinBp)
-            issue({
-              type: 'AttackSettlement',
-              factionId: faction,
-              armyId: aid,
-              settlementId: t,
-              stance: 'balanced',
-              assault: true,
-              onCapture,
-            });
-        } else if (wall <= settings.assaultMaxWallPct && chance >= settings.attackMinBp) {
+        const attack = (stance: 'balanced' | 'aggressive', assault: boolean) =>
           issue({
             type: 'AttackSettlement',
             factionId: faction,
             armyId: aid,
             settlementId: t,
-            stance: 'aggressive',
-            assault: true,
+            stance,
+            assault,
             onCapture,
           });
-        } else if (!st.siege) {
-          issue({
-            type: 'AttackSettlement',
-            factionId: faction,
-            armyId: aid,
-            settlementId: t,
-            stance: 'balanced',
-            assault: false,
-            onCapture,
-          });
+        if (wall <= 100) return chance >= attackMin && attack('balanced', true);
+        if (wall <= settings.assaultMaxWallPct && chance >= attackMin)
+          return attack('aggressive', true);
+        if (!st.siege) {
+          attack('balanced', false);
+          return false; // a siege ends the army's turn
         }
-        break;
+        // Phase 13a: join a siege our side is already making (it ends the army's turn).
+        const ours = st.siege.by === faction || stanceOf(s, faction, st.siege.by) === 'alliance';
+        if (ours && st.siege.armyId !== aid && !(st.siege.joined ?? []).includes(aid))
+          attack('balanced', false);
+        return false;
       }
       // Different land masses: no land route can exist, so skip the search and try to sail.
       // Skip hopeless searches: across the sea, or through closed borders (region graph check).
@@ -448,15 +546,25 @@ export function planMilitary(
               (!l.deep || canSailDeep(world, faction, s)),
           );
           if (lane && issue({ type: 'SailArmy', factionId: faction, armyId: aid, toSettlement: t }))
-            break;
+            return false;
         }
         continue;
       }
       // Walk up to the tile next to the target (the move stops on contact anyway).
       const steps = path.tiles.slice(0, -1);
-      if (steps.length > 0)
-        issue({ type: 'MoveArmy', factionId: faction, armyId: aid, path: steps });
-      break;
+      if (steps.length === 0) return false;
+      return issue({ type: 'MoveArmy', factionId: faction, armyId: aid, path: steps });
+    }
+    return false;
+  };
+  for (const aid of armies()) {
+    for (let n = 0; n < settings.armyActionsPerTurn; n++) {
+      const before = s.armies[aid];
+      if (!actOnce(aid)) break;
+      const after = s.armies[aid];
+      // Stop when the army is gone or nothing about it changed (no progress to build on).
+      if (!after || !before || (after.tile === before.tile && after.movement === before.movement))
+        break;
     }
   }
 

@@ -1,0 +1,184 @@
+/**
+ * Phase 13a (owner: the computer was too passive): war declarations measured at the shared
+ * front, opportunism, difficulty thresholds, and armies acting more than once a turn.
+ */
+import { describe, expect, it } from 'vitest';
+import { MAP_COLS, type GameState } from '@anno/sim';
+import { SETTLEMENT_ROW, balance, testGame, testWorld } from '../../sim/src/testing/fixtures.ts';
+import { Budget } from './budget.ts';
+import {
+  aggressionFactorPct,
+  attackThresholdBp,
+  factionStrength,
+  frontStrength,
+  planMilitary,
+  type MilitarySettings,
+} from './militaryAi.ts';
+import { playTurn } from './playTurn.ts';
+import { aiSettingsFrom, militarySettingsFrom } from './settings.ts';
+
+const world = testWorld();
+const base = militarySettingsFrom(balance);
+/** Always roll a declaration and no grace years, so the tests see the strength rule alone. */
+const eager: MilitarySettings = {
+  ...base,
+  warGraceYears: 0,
+  declareWarChanceBp: [10000, 10000, 10000, 10000, 10000],
+};
+const T = (col: number) => SETTLEMENT_ROW * MAP_COLS + col;
+const levies = (unit: string, n: number) =>
+  Array.from({ length: n }, () => ({ unit, men: 150, exp: 0 }));
+const budgets = () => ({ targets: new Budget(base.targetsCap), resolves: new Budget(800) });
+
+/**
+ * alpha holds aa and bb; beta holds cc (bordering bb) and dd (its heartland, far from alpha).
+ * Beta keeps `deep` levies in dd and `front` in cc; alpha keeps `mine` in bb and one in aa.
+ */
+function border(mine: number, front: number, deep: number, aggressionPct = 100): GameState {
+  const s = testGame(world, 1, null);
+  const set = (id: string, owner: string, garrison: { unit: string; men: number; exp: number }[]) =>
+    ({
+      ...s.settlements[id]!,
+      owner,
+      garrison,
+      siege: null,
+    }) as GameState['settlements'][string];
+  return {
+    ...s,
+    wars: [],
+    relations: {},
+    armies: {},
+    rules: { ...s.rules, aiAggressionPct: aggressionPct },
+    settlements: {
+      ...s.settlements,
+      aa: set('aa', 'alpha', levies('lw_levy', 1)),
+      bb: set('bb', 'alpha', levies('lw_levy', mine)),
+      cc: set('cc', 'beta', levies('aa_levy', front)),
+      dd: set('dd', 'beta', levies('aa_levy', deep)),
+    },
+  };
+}
+
+const declares = (s: GameState, settings = eager) =>
+  planMilitary(world, s, 'alpha', settings, budgets()).commands.some(
+    (c) => c.type === 'DeclareWar' && c.target === 'beta',
+  );
+
+describe('war declarations at the front (Phase 13a)', () => {
+  it('counts only the settlements that border each other and armies near them', () => {
+    const s = border(4, 2, 12);
+    const f = frontStrength(world, s, 'alpha', 'beta', base.frontRadiusTiles);
+    expect(f.mine).toBeGreaterThan(0);
+    expect(f.mine * 2).toBe(f.theirs * 4); // bb's 4 levies against cc's 2; aa and dd are behind
+  });
+
+  it('declares on a neighbour that is weak at the border though stronger overall', () => {
+    const s = border(4, 2, 12);
+    expect(factionStrength(world, s, 'beta')).toBeGreaterThan(factionStrength(world, s, 'alpha'));
+    expect(declares(s)).toBe(true);
+  });
+
+  it('does not declare when the border is held in strength', () => {
+    expect(declares(border(4, 4, 2))).toBe(false);
+  });
+
+  it('a target already at war elsewhere counts for less (opportunism)', () => {
+    const even = border(4, 4, 2);
+    expect(declares(even)).toBe(false);
+    const busy: GameState = {
+      ...even,
+      factions: { ...even.factions, gamma: even.factions['beta']! },
+      wars: ['beta|gamma'],
+    };
+    expect(declares(busy)).toBe(true);
+  });
+
+  it('never declares on a realm more than 100 / declareWarMinTotalPct times its strength', () => {
+    const s = border(4, 2, 200);
+    expect(declares(s, { ...eager, declareWarMinTotalPct: 10 })).toBe(false);
+  });
+
+  it('keeps a reserve: no declaration with an empty treasury or a deficit', () => {
+    const s = border(4, 2, 12);
+    const alpha = s.factions['alpha']!;
+    const poor: GameState = {
+      ...s,
+      factions: { ...s.factions, alpha: { ...alpha, treasury: 0, lastExpenses: 100 } },
+    };
+    expect(declares(poor)).toBe(false);
+    const deficit: GameState = {
+      ...s,
+      factions: {
+        ...s.factions,
+        alpha: { ...alpha, treasury: 100000, lastIncome: 50, lastExpenses: 100 },
+      },
+    };
+    expect(declares(deficit)).toBe(false);
+  });
+});
+
+describe('difficulty moves the thresholds (Phase 13a)', () => {
+  it('Normal keeps 1.3× and 60%; Hard and Very hard lower them; Easy raises them', () => {
+    const levels = balance['difficulty.aiAggressionPct']!.value as number[];
+    expect(levels.map((a) => aggressionFactorPct(base, a))).toEqual([80, 100, 120, 140]);
+    expect(levels.map((a) => attackThresholdBp(base, a))).toEqual([6480, 6000, 5520, 5040]);
+  });
+
+  it('a border 1.2× in our favour is not enough on Normal but is on Hard', () => {
+    // 6 levies against 5: 1.2×, under Normal's 1.3×, over Hard's 1.3 / 1.2 ≈ 1.08×.
+    expect(declares(border(6, 5, 1, 100))).toBe(false);
+    expect(declares(border(6, 5, 1, 140))).toBe(true);
+  });
+});
+
+describe('armies act more than once a turn (Phase 13a)', () => {
+  /** alpha at war with beta; an alpha army next to an empty beta town cc, with dd further east. */
+  function raid(): GameState {
+    const s = border(1, 0, 1);
+    return {
+      ...s,
+      wars: ['alpha|beta'],
+      armies: {
+        a1: {
+          id: 'a1',
+          owner: 'alpha',
+          tile: T(119),
+          units: levies('lw_levy', 6),
+          captain: { command: 1 },
+          general: null,
+          landed: false,
+          movement: 1200,
+        },
+      },
+    };
+  }
+  const ordersOf = (settings: MilitarySettings) =>
+    planMilitary(world, raid(), 'alpha', settings, budgets())
+      .commands.filter((c) => 'armyId' in c && c.armyId === 'a1')
+      .map((c) => c.type);
+
+  it('takes the town, then marches on with the movement it has left', () => {
+    const orders = ordersOf(base);
+    expect(orders.slice(0, 2)).toEqual(['AttackSettlement', 'MoveArmy']);
+    expect(orders.length).toBeLessThanOrEqual(base.armyActionsPerTurn);
+  });
+
+  it('acts once when armyActionsPerTurn is 1', () => {
+    expect(ordersOf({ ...base, armyActionsPerTurn: 1 })).toEqual(['AttackSettlement']);
+  });
+
+  it('is deterministic', () => {
+    const a = planMilitary(world, raid(), 'alpha', base, budgets());
+    const b = planMilitary(world, raid(), 'alpha', base, budgets());
+    expect(b.commands).toEqual(a.commands);
+  });
+});
+
+describe('the military AI has its own work budget (Phase 13a)', () => {
+  it('still declares war when buildings and diplomacy used up the shared budget', () => {
+    const s = border(4, 2, 12);
+    const starved = { ...aiSettingsFrom(balance), targetsCap: 0 };
+    const r = playTurn(world, s, [{ type: 'EndTurn', playerId: 'p1' }], starved, undefined, eager);
+    expect(r.log.some((c) => c.type === 'DeclareWar' && c.factionId === 'alpha')).toBe(true);
+  });
+});

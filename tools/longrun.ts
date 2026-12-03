@@ -177,7 +177,7 @@ for (let seed = seedStart; seed < seedStart + seeds; seed++) {
   };
   const workSum: Record<string, number> = {};
   const workTurns: Record<string, number> = {};
-  const calibrated = settings.targetsCap + military.aiResolves * 8;
+  const calibrated = settings.targetsCap + military.targetsCap + military.aiResolves * 8;
   for (let t = 0; t < turns; t++) {
     const t0 = performance.now();
     const res = playTurn(

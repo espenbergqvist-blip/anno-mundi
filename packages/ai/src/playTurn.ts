@@ -57,20 +57,22 @@ export function playTurn(
       const plan = planCourt(world, turn.state, f, court, budget);
       turn.take(plan.commands, plan.state, plan.events);
     }
-    let work = budget.spent;
+    let militaryWork = 0;
     if (military && world.map) {
+      // Phase 13a: the military planner has its own work budget, so realms with many
+      // settlements (whose building choices used up the shared one) still lead their armies.
+      const targets = new Budget(military.targetsCap, onWork);
       const resolves = new Budget(military.aiResolves * 8, onWork);
-      const plan = planMilitary(world, turn.state, f, military, { targets: budget, resolves });
+      const plan = planMilitary(world, turn.state, f, military, { targets, resolves });
       turn.take(plan.commands, plan.state, plan.events);
       turn.apply(decideFleets(world, turn.state, f, military, budget));
-      work = budget.spent + resolves.spent;
+      militaryWork = targets.spent + resolves.spent;
     }
     if (court && world.map) {
       const plan = planAgents(world, turn.state, f, court, budget);
       turn.take(plan.commands, plan.state, plan.events);
-      work = Math.max(work, budget.spent);
     }
-    aiWork[f] = work;
+    aiWork[f] = budget.spent + militaryWork;
   }
   turn.apply(state.players.map((p): Command => ({ type: 'EndTurn', playerId: p.id })));
   const result = turn.finish();

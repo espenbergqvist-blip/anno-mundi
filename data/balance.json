@@ -183,6 +183,10 @@
     "value": 400,
     "why": "Work-unit cap per AI faction per turn: build or recruit options scored. Over the cap the faction falls back to simple rules (brief §5.15). 200 was hit every turn by 7-settlement factions (about 220 options); calibrate again in Phase 3."
   },
+  "ai.budget.military.targetsScored": {
+    "value": 300,
+    "why": "Phase 13a: the military AI has its own work-unit cap per realm per turn (targets and war rivals scored). It used to share ai.budget.regional.targetsScored with buildings and diplomacy, which the 27 largest realms of the 1000 world used up every turn, leaving their armies idle."
+  },
   "ai.spendingPeaceBp": {
     "value": [6500, 2500, 1000],
     "why": "Share of the treasury an AI may spend this turn at peace on buildings, military and kept in reserve (brief §5.15)."
@@ -696,12 +700,44 @@
     "why": "AI factions do not declare wars during the first years of a campaign, so the opening is about building."
   },
   "ai.declareWarChanceBp": {
-    "value": [800, 400, 200, 100, 500],
-    "why": "Per-turn chance an AI faction that meets the strength test declares war, by personality: expansionist, opportunist, mercantile, devout, defensive (order matches personalities in data)."
+    "value": [1500, 1200, 500, 300, 200],
+    "why": "Per-turn chance an AI faction declares war, by personality: expansionist, opportunist, mercantile, devout, defensive. Phase 13a (owner: the computer was too passive): raised from 8/4/2/1/5% (60-turn world runs gave about one war per realm in 30 years, none on the player) and defensive realms now roll lowest (they rolled above opportunists)."
   },
   "ai.declareWarStrengthPct": {
     "value": 130,
-    "why": "Declare war only with at least this share of the target's strength near the front (brief §5.15: 1.3×)."
+    "why": "Declare war only with at least this share of the target's strength near the front (brief §5.15: 1.3×). Phase 13a: measured at the shared border (see ai.frontRadiusTiles), no longer against the whole realm, which made large realms such as Byzantium immune."
+  },
+  "ai.frontRadiusTiles": {
+    "value": 20,
+    "why": "Phase 13a: the front between two realms is their settlements that border each other; field armies within this many tiles of those settlements count towards the strength there (same reach as ai.threatRadiusTiles)."
+  },
+  "ai.enemyWarDiscountPct": {
+    "value": 50,
+    "why": "Phase 13a, opportunism: a realm already fighting other wars counts its front strength as 100 / (100 + 50 per war), since its armies are needed elsewhere."
+  },
+  "ai.declareWarMinTotalPct": {
+    "value": 10,
+    "why": "Phase 13a: a realm does not declare war on a realm more than five times its whole strength, however thin that realm's border is (keeps small realms from throwing themselves at empires)."
+  },
+  "ai.declareWarReserveTurns": {
+    "value": 4,
+    "why": "Phase 13a: declare war only with a treasury of at least two turns of expenses and income at or above expenses, so more wars do not mean more bankruptcies."
+  },
+  "ai.aggressionThresholdPct": {
+    "value": 50,
+    "why": "Phase 13a: half of a difficulty's aggression above or below Normal moves the war strength test (130% at Normal, about 108% at Hard, 93% at Very hard, 163% at Easy)."
+  },
+  "ai.attackMinBpPerAggressionPct": {
+    "value": 12,
+    "why": "Phase 13a: each point of difficulty aggression above Normal lowers the attack threshold by 0.12 points of win chance (60% at Normal, about 55% at Hard, 50% at Very hard, 65% at Easy)."
+  },
+  "ai.independentTargetPenaltyTiles": {
+    "value": 15,
+    "why": "Phase 13a: armies prefer enemy realms to unclaimed land: an Independent settlement counts as 15 tiles further away when choosing a target (armies chased Independents three times as often as enemies)."
+  },
+  "ai.armyActionsPerTurn": {
+    "value": 3,
+    "why": "Phase 13a: an army may act up to three times a turn while it has movement left (march then attack, or attack again after a victory, which costs a quarter of its movement: army.battleCostPct)."
   },
   "ai.maxWars": {
     "value": 2,
@@ -868,8 +904,8 @@
     "why": "Extra income for computer realms at Easy, Normal, Hard and Very hard (brief §5.15: +0%, +15%, +30%; Easy adds none)."
   },
   "difficulty.aiAggressionPct": {
-    "value": [70, 100, 115, 130],
-    "why": "How readily computer realms declare war and demand vassalage at Easy, Normal, Hard and Very hard, percent of normal (brief §5.15 'diplomatic aggression')."
+    "value": [60, 100, 140, 180],
+    "why": "How readily computer realms declare war and demand vassalage at Easy, Normal, Hard and Very hard, percent of normal (brief §5.15 'diplomatic aggression'). Phase 13a: widened from 70/100/115/130, which changed little; aggression now also lowers the war strength test and the attack threshold (ai.aggressionThresholdPct, ai.attackMinBpPerAggressionPct)."
   },
   "tech.baseBp": {
     "value": 50,
