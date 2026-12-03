@@ -837,3 +837,41 @@ Severity scales losses and reinforcements by difficulty (`crisis.severityPct` 60
 - Diplomacy shows "Wants:" and the memories with the ruler's temperament.
 - Turn summary lines (`court.ts`) and a Chronicle kind `ambition`.
 - The console hook `__anno.crisis(id)` announces a crisis at once, for checks and screenshots; it is not part of the turn log.
+
+## 40. Phase 15b implementation notes (3 December 2026): policies, templates, the advisor, pacing
+
+Game rules change in this phase. **Save format 16** (`MIGRATIONS[15]` adds an empty `policies`; fixture `tests/fixtures/save_v15.json`). The golden hash is now `c9d6ee66ea7d5434`: only the new empty `policies` field changed it (no rule changed for computer realms).
+
+**Town policies** (`packages/sim/src/policy.ts`). `policies[faction] = { default, towns, spendPct }`:
+- `towns[id]` is a policy (`grow`, `fortify`, `money`, `order`) or `'none'` (kept in the player's hands). Towns without an entry follow `default` (null: no automation).
+- Commands: `SetPolicy {factionId, settlementId | null, policy | 'none' | null}` (null settlement = the realm default; null policy = follow the default again) and `SetPolicySpend {factionId, pct 0–100}`.
+- Each human realm has its own entry, so hot-seat works.
+
+**The planner** (`packages/ai/src/policyAi.ts`, `planPolicies`). Pure; towns in id order. The worker runs it for every human realm at End Turn and appends its commands to the turn's log before the turn is processed, so the turn stays pure and replayable.
+- **Money:** a share (`spendPct`) of last turn's income, and never below a reserve of `policy.reserveTurns` turns of expenses.
+- **Tax:** one step a turn towards the policy's rate (`policy.taxRate`). It is lowered whatever the policy below `policy.orderFloorBp`. "Make money" raises it only above `policy.orderMoneyBp`.
+- **Building:** one item when a queue is empty. The policy's wishes (`POLICY_BUILDS`) come first, then any other useful building, the most wanted the money allows.
+- **Garrison:** "fortify" keeps tier + `policy.fortifyExtraUnits` units (the strongest affordable infantry). "Keep order" trains the cheapest infantry below `policy.orderRecruitBp`.
+- **Notes:** each action carries a `PolicyNote {settlement, policy, kind, what}`. The turn summary (`court.ts`) shows them. Builds and recruits are listed per town (the first 6, then "N more towns…"). Tax steps are gathered into one line each. When money ran short, one line says so.
+
+**Templates** (`packages/app/src/templates.ts`). They are kept in this browser (`anno-mundi.templates`, at most 40), not in saves.
+- `build` templates list building chains; `army` templates list unit ids, one per unit.
+- The worker's `templatePlan` checks each command in turn against a scratch state with `applyCommands`. It returns the commands that would succeed and, for the rest, the reason.
+- For army templates, `missingUnits` subtracts the garrison and the training queue first ("recruit to template").
+- Interface: the template row in the town window and "Save this army's make-up…" in the army panel.
+
+**The advisor** (`packages/app/src/advisor.ts`; display only).
+- `advisorFacts` reads the state for the player's realm. `advisorHints` turns the facts into hints, ranked by urgency: debt or an empty treasury ahead, hostile troops within 3 tiles of a town, riots, towns near the riot line, crises on their way, no heir, idle queues the treasury could pay for, ambitions ¾ done, and standing orders for realms of 8+ towns.
+- A hint's id names its situation, so a dismissed hint returns only when the situation changes.
+- `pickCounsellor` picks the living adult of the realm, other than the ruler, with the highest administration + influence.
+- The card is `AdvisorCard` (`packages/ui/src/Advisor.tsx`). Settings → "Advisor's hints" switches it off (on by default). It is hidden in the tutorial game, which keeps its checklist.
+
+**Pacing.**
+- `tools/lib/pacing.ts` (`PacingTracker`) measures three things in the long run: quiet realm-turns per 100 turns, the longest quiet stretch, collapses (a peak of 8+ towns halved within 50 turns), and the largest realm's share of towns in 1350.
+- "Quiet" means no notable event touched the realm. A realm event the computer answers itself (`StoryResolved`, not by default) counts, as it would be a choice for a player.
+- Ten recurring realm events (`once: false`, every culture group, 1000–1500) keep the later centuries eventful; before, every realm event ended by 1200. Recurring events are not added to `story.fired`, so saves do not grow.
+- Event pictures may say `ownSetting: true`. `pictureFor` (`workerDiplomacy.ts`) then draws them in the setting of the player's culture or culture group.
+
+**Fix.** A realm in debt could not take a crisis's free choice, so `aiChoice` found no choice and the turn stopped. Free choices are now always open (`affordable`).
+
+**Policy check.** `npx tsx tools/policy-check.ts --seeds 3 --turns 50 [--spend 50] [--faction byzantium]` plays the same game twice: once with the realm on each policy, once run by the computer. It compares the realm's towns held in both games.
