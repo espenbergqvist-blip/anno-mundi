@@ -221,3 +221,62 @@ describe('the military AI has its own work budget (Phase 13a)', () => {
     expect(r.log.some((c) => c.type === 'DeclareWar' && c.factionId === 'alpha')).toBe(true);
   });
 });
+
+describe('ambitions draw armies and wars (Phase 15a)', () => {
+  /** alpha at war with beta; an alpha army halfway between beta's cc (col 120) and dd (col 130). */
+  function between(): GameState {
+    const s = border(1, 0, 0);
+    return {
+      ...s,
+      wars: ['alpha|beta'],
+      armies: {
+        a1: {
+          id: 'a1',
+          owner: 'alpha',
+          tile: T(125),
+          units: levies('lw_levy', 6),
+          captain: { command: 1 },
+          general: null,
+          landed: false,
+          movement: 1200,
+        },
+      },
+    };
+  }
+  const wants = (place: string) =>
+    ({
+      ...world,
+      ambitions: {
+        take: {
+          id: 'take',
+          factions: ['alpha'],
+          era: 'early',
+          title: 'Take it',
+          text: 'A test ambition.',
+          steps: [{ title: 'Hold it', needs: [{ kind: 'holds', settlement: place }] }],
+          reward: { incomeTurns: 1 },
+          provenance: { status: 'estimated', sourceIds: [], note: 'test' },
+        },
+      },
+    }) as unknown as typeof world;
+  const firstOrder = (w: typeof world) => {
+    const plan = planMilitary(
+      w,
+      between(),
+      'alpha',
+      { ...base, armyActionsPerTurn: [1, 1, 1, 1] },
+      budgets(),
+    );
+    return plan.commands.find((c) => 'armyId' in c && c.armyId === 'a1');
+  };
+
+  it('an army at equal distance goes for the place its realm’s ambition names', () => {
+    // Toward cc (west) by itself; toward dd (east) when its ambition names dd.
+    const heading = (w: typeof world) => {
+      const o = firstOrder(w) as { path?: number[] } | undefined;
+      return ((o?.path ?? []).at(-1) ?? T(125)) % MAP_COLS;
+    };
+    expect(heading(world)).toBeLessThan(125);
+    expect(heading(wants('dd'))).toBeGreaterThan(125);
+  });
+});

@@ -203,8 +203,8 @@ describe('era crises (Phase 15a)', { timeout: 60_000 }, () => {
     expect(out.state.factions['latin_jerusalem']).toBeDefined();
     const after = out.state.crises['crusade_crisis']!;
     for (const f of after.called) {
-      const before = w.state.factions[f]!.standing;
-      const now = out.state.factions[f]!.standing;
+      const before = w.state.factions[f]!.standing ?? 0;
+      const now = out.state.factions[f]!.standing ?? 0;
       if (after.prepared[f] === 'answer') expect(now).toBeGreaterThan(before);
       else expect(now).toBeLessThan(before);
     }

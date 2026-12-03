@@ -835,6 +835,14 @@
     "value": 15,
     "why": "Phase 13a: armies prefer enemy realms to unclaimed land: an Independent settlement counts as 15 tiles further away when choosing a target (armies chased Independents three times as often as enemies)."
   },
+  "ai.ambitionTargetPullTiles": {
+    "value": 8,
+    "why": "Phase 15a: a place a computer realm's ambitions name counts as 8 tiles nearer when its armies choose where to march, so the realm visibly pursues what Diplomacy says it wants, without marching across the world for it."
+  },
+  "ai.ambitionWarBonusPct": {
+    "value": 50,
+    "why": "Phase 15a: a neighbour holding a place the realm's ambitions name scores 50% higher as a war target. The strength test still applies, so a weak realm does not attack a strong one for its ambitions."
+  },
   "ai.armyActionsPerTurn": {
     "value": [1, 2, 3, 3],
     "why": "Phase 13a: how many times an army may act in one turn while it has movement left (march then attack, or attack again after a victory, which costs a quarter of its movement: army.battleCostPct), at Easy, Normal, Hard and Very hard. Easy keeps one action; three at Normal let a realm at war take a dozen towns of a passive player in ten years, so Normal has two."

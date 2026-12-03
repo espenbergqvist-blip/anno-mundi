@@ -5,6 +5,7 @@
  * Commands are applied to a working copy as they are chosen, so later
  * decisions see earlier moves and battles exactly as the game will.
  */
+import { ambitionTargets } from '@anno/sim';
 import {
   acceptsPeace,
   applyCommandsStep,
@@ -60,6 +61,10 @@ export interface MilitarySettings {
   aggressionThresholdPct: number;
   /** Phase 13a: Independent targets count as this many tiles further away. */
   independentTargetPenaltyTiles: number;
+  /** Phase 15a: places its ambitions name count as this many tiles nearer. */
+  ambitionTargetPullTiles: number;
+  /** Phase 15a: a neighbour holding a place its ambitions name scores this much higher as a war target, percent. */
+  ambitionWarBonusPct: number;
   /** Phase 13a: actions an army may take in one turn while it has movement left, by difficulty. */
   armyActionsPerTurn: readonly number[];
   /** Phase 13a: the military planner's own work-unit cap per realm per turn. */
@@ -331,6 +336,10 @@ export function planMilitary(
       // the 1.3× margin moved by difficulty aggression.
       const factor = aggressionFactorPct(settings, aggression);
       let best: { f: string; score: number } | null = null;
+      // Phase 15a: the realms holding what our ambitions name are the likelier targets.
+      const wanted = new Set(
+        ambitionTargets(world, s, faction).map((t) => s.settlements[t]?.owner),
+      );
       for (const f of [...neighbours].sort()) {
         if (!budgets.targets.spend()) break;
         if (total * 100 < factionStrength(world, s, f) * settings.declareWarMinTotalPct) continue;
@@ -341,7 +350,9 @@ export function planMilitary(
           Math.trunc((front.theirs * 100) / (100 + settings.enemyWarDiscountPct * theirWars)),
         );
         if (front.mine * factor < theirs * settings.declareWarStrengthPct) continue;
-        const score = Math.trunc((front.mine * 100) / theirs);
+        const score = Math.trunc(
+          (front.mine * (wanted.has(f) ? 100 + settings.ambitionWarBonusPct : 100)) / theirs,
+        );
         if (!best || score > best.score) best = { f, score };
       }
       if (best) issue({ type: 'DeclareWar', factionId: faction, target: best.f });
@@ -362,6 +373,8 @@ export function planMilitary(
   }
   const targets = mergeInIdOrder(hostileLists).filter((id) => !s.settlements[id]!.dormant);
   const placedTargets = targets.filter((t) => world.settlementTile[t] !== undefined);
+  // Phase 15a: places our ambitions name (armies are drawn to them).
+  const ambitionPlaces = new Set(ambitionTargets(world, s, faction));
   // Their columns and rows, for the nearest-target search below.
   const mapCols = world.map.cols;
   const targetCol = new Int32Array(placedTargets.length);
@@ -466,7 +479,8 @@ export function planMilitary(
       const dc = Math.min(dcRaw, mapCols - dcRaw);
       const dr = Math.abs(armyRow - targetRow[k]!);
       const d = dc > dr ? dc : dr;
-      const key = owner === 'independent' ? d + settings.independentTargetPenaltyTiles : d;
+      let key = owner === 'independent' ? d + settings.independentTargetPenaltyTiles : d;
+      if (ambitionPlaces.has(t)) key -= settings.ambitionTargetPullTiles;
       let i = ranked.length;
       if (i === 3 && (key > ranked[2]!.k || (key === ranked[2]!.k && t > ranked[2]!.t))) continue;
       while (
