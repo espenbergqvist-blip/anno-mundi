@@ -25,6 +25,11 @@ test.beforeEach(async ({ page }) => {
 });
 
 async function still(page: Page, take: () => Promise<void>): Promise<void> {
+  // Fonts first, while the clock still runs: a font still loading when the clock stops may never
+  // finish (seen on GitHub's machine for the 2D map's labels).
+  await page.evaluate(async () => {
+    await document.fonts.ready;
+  });
   // Pause a moment ahead of the page's time; on a slow machine that moment may already have
   // passed by the time the pause arrives, so read the time again and try once more.
   for (let tries = 0; ; tries++) {
