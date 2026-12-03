@@ -125,6 +125,22 @@ describe('every entity has a fitting icon', () => {
     }
   });
 
+  it('units: every unit icon on screen is given the unit name (same icon everywhere)', () => {
+    // Owner bug report (Phase 16b): the training row drew Dane-Axe Infantry with a sword, the
+    // recruit row with an axe, because the training row left out the name (97 unit types).
+    const src = join(import.meta.dirname, '..');
+    const files = readdirSync(src, { recursive: true })
+      .map(String)
+      .filter((f) => /\.tsx$/.test(f) && !f.endsWith('.test.tsx'));
+    let seen = 0;
+    for (const f of files)
+      for (const m of readFileSync(join(src, f), 'utf8').matchAll(/<UnitIcon\b[^>]*\/>/g)) {
+        seen++;
+        expect(m[0], f).toMatch(/\bname=/);
+      }
+    expect(seen).toBeGreaterThanOrEqual(6);
+  });
+
   it('units: names pick the specific weapon or ship', () => {
     const by = (id: string) => iconForUnit(units.find((u) => u.id === id)!);
     expect(by('lw_crossbowmen')).toBe('unit_crossbow');

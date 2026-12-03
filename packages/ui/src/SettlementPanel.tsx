@@ -464,7 +464,7 @@ export function SettlementPanel({ s, econ: e, actions, onClose }: SettlementPane
           <h3 className={styles.sectionTitle}>{t('garrison.units')}</h3>
           <div className={styles.grid} data-testid="garrison-grid">
             {e.garrison.length === 0 && (
-              <small className={styles.note}>{t('garrison.empty')}</small>
+              <small className={`${styles.note} ${styles.gridNote}`}>{t('garrison.empty')}</small>
             )}
             {e.garrison.map((g, i) => (
               <Tile
@@ -492,7 +492,7 @@ export function SettlementPanel({ s, econ: e, actions, onClose }: SettlementPane
                 {e.recruitQueue.map((q, i) => (
                   <Tile
                     key={`r${i}`}
-                    icon={<UnitIcon tags={q.tags ?? []} size={20} />}
+                    icon={<UnitIcon tags={q.tags ?? []} size={20} name={q.name} />}
                     badge={t('city.turnsShort', { n: q.turnsLeft })}
                     corner="⚒"
                     progress={progressOf(q.turnsLeft, q.totalTurns, true)}
