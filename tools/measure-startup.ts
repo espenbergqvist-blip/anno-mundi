@@ -2,8 +2,9 @@
  * npm run measure-startup — Phase 16a (Build Prompt v3, Pillar G item 6): how long until the
  * title screen appears, served from dist/ (run `npm run build` first). Five cold starts (a new
  * browser profile: nothing stored) and five warm starts (the same profile again: the offline
- * store is filled). Reports the first picture (the loading screen) and the title screen, in ms
- * from navigation, with the median. Target: title under 2 s on the owner's Mac.
+ * store is filled). Reports, in ms from navigation with the median: the first picture drawn (the
+ * loading screen), the title screen drawn, and the title ready (the page answers again: the 3D
+ * map is built just after the title appears). Target: title under 2 s on the owner's Mac.
  *   --runs 5 · --slow-net (cold starts over a throttled 20 Mbit/s line) · --engine firefox|webkit
  */
 import { chromium, firefox, webkit, type Browser, type Page } from '@playwright/test';
@@ -28,20 +29,49 @@ const browser: Browser = await launcher.launch(
   engine === 'chromium' ? { args: ['--enable-gpu', '--ignore-gpu-blocklist'] } : {},
 );
 
-async function once(page: Page): Promise<{ first: number; title: number }> {
+type Times = { first: number; title: number; ready: number };
+
+/**
+ * In the page: the time (from navigation) at which the loading picture and the title screen were
+ * first drawn, i.e. the frame after they entered the page.
+ */
+const WATCH_STARTUP = `(() => {
+  window.__startup = {};
+  const seen = (id, key) => {
+    if (window.__startup[key] === undefined && document.querySelector('[data-testid="' + id + '"]')) {
+      window.__startup[key] = -1;
+      requestAnimationFrame(() => (window.__startup[key] = performance.now()));
+    }
+  };
+  new MutationObserver(() => {
+    seen('loading', 'first');
+    seen('title-screen', 'first');
+    seen('title-screen', 'title');
+  }).observe(document, { childList: true, subtree: true });
+})();`;
+
+async function once(page: Page): Promise<Times> {
+  const t0 = Date.now();
   await page.goto('http://localhost:4175/', { waitUntil: 'commit' });
-  await page.getByTestId('loading').or(page.getByTestId('title-screen')).first().waitFor();
-  const first = await page.evaluate(() => performance.now());
   await page.getByTestId('title-screen').waitFor({ timeout: 60_000 });
-  const title = await page.evaluate(() => performance.now());
-  return { first: Math.round(first), title: Math.round(title) };
+  // "Ready": the page answers again (the 3D map is built right after the title is drawn).
+  const ready = Date.now() - t0;
+  await page.waitForFunction(
+    () => ((window as unknown as { __startup: { title?: number } }).__startup.title ?? -1) > 0,
+  );
+  const t = await page.evaluate(
+    () => (window as unknown as { __startup: Record<string, number> }).__startup,
+  );
+  return { first: Math.round(t['first']!), title: Math.round(t['title']!), ready };
 }
 
 const median = (xs: number[]) => [...xs].sort((a, b) => a - b)[Math.floor(xs.length / 2)]!;
-const cold: { first: number; title: number }[] = [];
-const warm: { first: number; title: number }[] = [];
+const cold: Times[] = [];
+const warm: Times[] = [];
 for (let i = 0; i < runs; i++) {
   const ctx = await browser.newContext({ viewport: { width: 1920, height: 1080 } });
+  // Plain text: functions passed from this tool carry a helper the page does not have.
+  await ctx.addInitScript(WATCH_STARTUP);
   const page = await ctx.newPage();
   if (slowNet && engine === 'chromium') {
     const cdp = await ctx.newCDPSession(page);
@@ -53,13 +83,23 @@ for (let i = 0; i < runs; i++) {
     });
   }
   cold.push(await once(page));
-  // Let the offline store fill, then start again in the same profile.
-  await page.waitForTimeout(3000);
+  // Warm means the offline store is filled: wait until the service worker is active.
+  await page.waitForFunction(
+    async () => (await navigator.serviceWorker.ready).active?.state === 'activated',
+    undefined,
+    { timeout: 120_000 },
+  );
   warm.push(await once(page));
   await ctx.close();
 }
-const line = (name: string, xs: { first: number; title: number }[]) =>
-  `${name}: first picture ${xs.map((x) => x.first).join('/')} ms (median ${median(xs.map((x) => x.first))}), title ${xs.map((x) => x.title).join('/')} ms (median ${median(xs.map((x) => x.title))})`;
+const line = (name: string, xs: Times[]) =>
+  `${name}: ` +
+  (['first', 'title', 'ready'] as const)
+    .map(
+      (k) =>
+        `${{ first: 'first picture', title: 'title shown', ready: 'title ready' }[k]} ${xs.map((x) => x[k]).join('/')} ms (median ${median(xs.map((x) => x[k]))})`,
+    )
+    .join(', ');
 console.log(`${engine}${slowNet ? ', 20 Mbit/s' : ''}, ${runs} runs`);
 console.log(line('cold', cold));
 console.log(line('warm', warm));
