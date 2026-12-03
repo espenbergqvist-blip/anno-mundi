@@ -31,7 +31,8 @@
     "longrun": "tsx tools/longrun.ts",
     "phase7-check": "tsx tools/phase7-check.ts",
     "bake-relief": "tsx tools/bake-relief.ts",
-    "bench": "tsx tools/bench.ts"
+    "bench": "tsx tools/bench.ts",
+    "measure-startup": "tsx tools/measure-startup.ts"
   },
   "devDependencies": {
     "@eslint/js": "10.0.1",

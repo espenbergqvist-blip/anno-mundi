@@ -118,7 +118,14 @@ import {
   setRulerSource,
   type RulerInfo,
 } from '@anno/ui';
-import { applyUpdate, canInstall, install, onPwaChange, updateReady } from './pwa.ts';
+import {
+  applyUpdate,
+  canInstall,
+  install,
+  onPwaChange,
+  startServiceWorker,
+  updateReady,
+} from './pwa.ts';
 import { browserName, buildReport, issueUrl, lastError, onError } from './errorReport.ts';
 import { AUTOSAVE_SLOTS, deleteSave, getSave, listSaves, putAutosave, putSave } from './saves.ts';
 import { encyclopedia } from './encyclopedia.ts';
@@ -830,6 +837,7 @@ export function App({ map, worker }: { map: MapInput; worker: Comlink.Remote<Wor
       view = v;
       viewRef.current = v;
       setMapReady(true);
+      startServiceWorker();
       // Found by its marker, not its label, which changes with the language.
       v.attachMinimap(document.querySelector<HTMLCanvasElement>('canvas[data-minimap]'));
       (window as unknown as { __anno: unknown }).__anno = {

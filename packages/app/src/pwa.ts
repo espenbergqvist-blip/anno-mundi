@@ -49,7 +49,24 @@ export function registerPwa(): void {
     installPrompt = null;
     notify();
   });
-  if (!import.meta.env.PROD || !('serviceWorker' in navigator)) return;
+  // Store the game for offline play a few seconds after the page has loaded, or as soon as a
+  // map is on screen, whichever comes first. Never during the first start.
+  const later = () => window.setTimeout(startServiceWorker, START_DELAY_MS);
+  if (document.readyState === 'complete') later();
+  else window.addEventListener('load', later, { once: true });
+}
+
+/** How long after the page has loaded the offline store starts (presentation timing only). */
+const START_DELAY_MS = 4000;
+
+let started = false;
+/**
+ * Starts the offline store. Called once the world has loaded, so storing the game for offline
+ * play does not compete with the first start for the network.
+ */
+export function startServiceWorker(): void {
+  if (started || !import.meta.env.PROD || !('serviceWorker' in navigator)) return;
+  started = true;
   void navigator.serviceWorker.register('./sw.js').then((reg) => {
     const watch = (w: ServiceWorker | null) => {
       if (!w) return;
