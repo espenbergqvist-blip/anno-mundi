@@ -22,6 +22,9 @@ const focusInside = (page: Page, selector: string) =>
 async function startByKeyboard(page: Page) {
   await page.goto('/?scenario=regional_slice&notitle=1');
   await expect(page.getByTestId('date')).toContainText('1000 CE', { timeout: 30_000 });
+  // A fixed seed: the same armies and garrisons every run (a random seed made N pick a
+  // different army in some runs).
+  await page.getByTestId('seed').fill('11');
   const seed = await page.getByTestId('seed').inputValue();
   await expect.poll(() => focusInside(page, '[aria-modal="true"]')).toBe(true);
   await tabTo(page, '[data-testid="start-game"]');

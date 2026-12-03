@@ -1,6 +1,8 @@
 # PROGRESS
 
 ## Current phase
+**Phase 13a — Faces and stories, part 1: a harder computer, portraits, event pictures** (Build Prompt v3, Pillar C items 3–4, plus owner requests). Started 3 December 2026 on the `phase-13a` branch; Phase 13 split into 13a and 13b by owner decision. Owner decisions: portrait style A (manuscript miniature); Normal clearly harder. Plan: `docs/PHASE13A_PLAN.md`. Built and tested on 3 December 2026; waiting for the owner's approval. Report: `docs/PHASE13A_REPORT.md`.
+
 **Phase 12b — Finding and understanding: cards, outliner, ledger, keys, accessibility** (Build Prompt v3, Pillar C). Started 2 December 2026 on the `phase-12b` branch. Owner decisions: outliner as a slim folding panel on the left; ledger keeps 100 turns in the save; readable font Atkinson Hyperlegible, loaded on demand; cards open on a short hover and pin on click. Plan: `docs/PHASE12B_PLAN.md`. Built and tested on 2 December 2026. **Approved by the owner on 2 December 2026, tagged `phase-12b`, merged to `main` and deployed on 3 December 2026.** The first deploy run hit CI's 25-minute limit (43 browser tests on one machine, all passing); browser tests now run as their own job split over two machines, beside the unit tests; the whole run now takes about 8½ minutes. Report: `docs/PHASE12B_REPORT.md`.
 
 **Phase 12a — The illuminated interface: look, emblems and icons** (Build Prompt v3, Pillar C). Started 2 December 2026 on the `phase-12a` branch; Phase 12 split into 12a and 12b by owner decision. Plan: `docs/PHASE12A_PLAN.md`. Built and tested on 2 December 2026. **Approved by the owner on 2 December 2026, tagged `phase-12a`, merged to `main` and deployed.** Report: `docs/PHASE12A_REPORT.md`.
@@ -63,6 +65,12 @@
 - **Phase 8:** hot-seat for 2–8 players with an opaque hand-over screen and save format 10; encyclopedia generated from data; 5-turn tutorial; settings (scroll speed, interface size, colour-blind-safe palette, default pacing) kept in the browser; keyboard shortcut list; credits and licences with full licence texts and a completeness test. Owner requests: fleet sight, right-click boarding, impossible buildings hidden, tear down buildings (20% salvage; not the seat of government).
 
 - **Phase 9:** 1,516 settlements (from 358) by historical density; 41 cultures (16 groups, 40 regional) with names, 120 traits, 40 unique buildings and 106 units; 51 new realms (127 hold land in 1000); save format 11; map and scenarios re-baked; label decluttering; sortedIds cache.
+
+- **Phase 13a:**
+  - harder computer (owner request): war planning with its own work budget; war check on border strength with opportunism, cash reserve and no deficit; war chances raised (personality order fixed); difficulty sets the attack threshold, wall storming, strength test and actions per army per turn (1/2/3/3); armies march on after a win, prefer enemy realms and join sieges; measured before/after over 60 turns of the whole world;
+  - war-declaration card (owner request) and Negotiate from a foreign town (owner request);
+  - portraits in manuscript style for every character (Family, Diplomacy, generals, agents, realm chooser, top bar, war card), deterministic, ageing, dress by era;
+  - pictures for all 82 events from 25 scene types in 22 regional settings, mapped in `data/presentation/event_pictures.json` and checked by `validate-data`.
 
 - **Phase 12b:**
   - nested explanation cards (`packages/ui/src/tips/`): breakdowns of order, income, treasury and character qualities, 31 glossary terms linked inside cards, pin on click, Escape closes the top card;
