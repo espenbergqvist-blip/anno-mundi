@@ -8,7 +8,7 @@ const note = (town: string, kind: string, what?: string): PolicyNoteView => ({
   town,
   policy: 'grow',
   kind,
-  ...(what ? { what } : {}),
+  what: what ?? '',
 });
 
 describe('policy lines in the turn summary (Phase 15b)', () => {

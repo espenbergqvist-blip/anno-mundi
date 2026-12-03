@@ -289,7 +289,10 @@ export function resolveStories(
       const [hit, r] = rollBp(rng, perTurn);
       rng = r;
       if (!hit) continue;
-      const fired = { ...story.fired, [faction]: [...(story.fired[faction] ?? []), ev.id] };
+      // Only one-off events are remembered; recurring ones (Phase 15b) would only grow the save.
+      const fired = ev.once
+        ? { ...story.fired, [faction]: [...(story.fired[faction] ?? []), ev.id] }
+        : story.fired;
       if (isHuman(state, faction)) {
         const key = `${ev.id}:${faction}:${turn}`;
         story = {

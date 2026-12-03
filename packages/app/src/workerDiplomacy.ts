@@ -24,10 +24,53 @@ import {
   capitalOf,
   memoriesOf,
   temperamentOf,
+  groupOf,
+  type EventPictureRow,
 } from '@anno/sim';
 import { eventPictureById, factionById, religionById, settlementById } from './staticData.ts';
 import { factionColor } from './colors.ts';
 import { wantsOf } from './workerAmbitions.ts';
+
+/** Phase 15b: the art setting of each culture (or its group), for events that come to every realm. */
+const CULTURE_SETTING: Record<string, EventPictureRow['setting']> = {
+  iberian: 'iberia',
+  andalusi: 'iberia',
+  norse: 'norse',
+  greek: 'byzantine',
+  caucasian: 'caucasus',
+  nubian: 'nubia',
+  ethiopian: 'nubia',
+  korean: 'korea',
+  japanese: 'japan',
+  vietic: 'vietnam',
+  malay_javanese: 'malay',
+  polynesian: 'polynesia',
+  latin_west: 'latin',
+  norse_gaelic: 'norse',
+  slavic_carpathian: 'slavic',
+  byzantine_caucasus: 'byzantine',
+  arab_andalusi: 'islamic_west',
+  persianate_turkic: 'persia',
+  steppe: 'steppe',
+  sahelian: 'sahel',
+  nile_horn: 'nubia',
+  swahili_southern: 'sahel',
+  south_asia: 'south_asia',
+  east_asia: 'east_asia',
+  southeast_asia: 'khmer',
+  mesoamerica: 'mesoamerica',
+  andes: 'andes',
+  americas_oceania: 'polynesia',
+};
+
+/** An event's picture; one marked `ownSetting` is drawn in the style of the realm's culture. */
+export function pictureFor(world: World, event: string, culture: string): EventPictureRow | null {
+  const pic = eventPictureById.get(event);
+  if (!pic?.ownSetting) return pic ?? null;
+  const group = groupOf(world, culture);
+  const setting = CULTURE_SETTING[culture] ?? CULTURE_SETTING[group] ?? pic.setting;
+  return { ...pic, setting };
+}
 
 const factionName = (f: string) =>
   f === 'independent' ? 'Independent' : (factionById.get(f)?.name ?? f);
@@ -325,7 +368,7 @@ export function storiesView(world: World, s: GameState, me: string | null) {
       return [
         {
           key: p.key,
-          picture: eventPictureById.get(p.event) ?? null,
+          picture: pictureFor(world, p.event, world.factions[me]?.culture ?? ''),
           title: ev.title,
           text: ev.text,
           turnsLeft: Math.max(0, p.expiresTurn - s.meta.turn),

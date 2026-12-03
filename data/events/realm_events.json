@@ -3201,5 +3201,674 @@
       "sourceIds": [],
       "note": "brief §5.12: the Vinland voyages around 1000 (L'Anse aux Meadows); a short-lived voyage with no lasting settlement; event text is original; model knowledge — needs verification"
     }
+  },
+  {
+    "id": "recurring_plenty",
+    "faction": null,
+    "cultures": [
+      "latin_west",
+      "norse_gaelic",
+      "slavic_carpathian",
+      "byzantine_caucasus",
+      "arab_andalusi",
+      "persianate_turkic",
+      "steppe",
+      "sahelian",
+      "nile_horn",
+      "swahili_southern",
+      "south_asia",
+      "east_asia",
+      "southeast_asia",
+      "mesoamerica",
+      "andes",
+      "americas_oceania"
+    ],
+    "title": "A year of plenty",
+    "text": "The harvest has been the best in living memory and the granaries are full. Stewards ask whether to keep the surplus against lean years or sell it while prices are low elsewhere.",
+    "yearFrom": 1000,
+    "yearTo": 1500,
+    "chancePerYearBp": 300,
+    "once": false,
+    "conditions": [],
+    "choices": [
+      {
+        "id": "store",
+        "label": "Keep it in the granaries",
+        "effects": [
+          {
+            "kind": "population",
+            "settlement": "capital",
+            "pct": 3
+          }
+        ],
+        "ai": 50
+      },
+      {
+        "id": "sell",
+        "label": "Sell the surplus",
+        "effects": [
+          {
+            "kind": "treasury",
+            "value": 400
+          }
+        ],
+        "ai": 50
+      }
+    ],
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "recurring event for every realm (Phase 15b pacing); not a specific historical episode; event text is original"
+    }
+  },
+  {
+    "id": "recurring_lean_harvest",
+    "faction": null,
+    "cultures": [
+      "latin_west",
+      "norse_gaelic",
+      "slavic_carpathian",
+      "byzantine_caucasus",
+      "arab_andalusi",
+      "persianate_turkic",
+      "steppe",
+      "sahelian",
+      "nile_horn",
+      "swahili_southern",
+      "south_asia",
+      "east_asia",
+      "southeast_asia",
+      "mesoamerica",
+      "andes",
+      "americas_oceania"
+    ],
+    "title": "A lean harvest",
+    "text": "Late rains and blight have thinned the harvest around the capital. Grain can be bought from distant markets at a high price, or the towns can be left to manage as best they can.",
+    "yearFrom": 1000,
+    "yearTo": 1500,
+    "chancePerYearBp": 250,
+    "once": false,
+    "conditions": [
+      {
+        "kind": "treasuryAtLeast",
+        "value": 600
+      }
+    ],
+    "choices": [
+      {
+        "id": "buy",
+        "label": "Buy grain from afar",
+        "effects": [
+          {
+            "kind": "treasury",
+            "value": -500
+          }
+        ],
+        "ai": 60
+      },
+      {
+        "id": "endure",
+        "label": "Let the towns manage",
+        "effects": [
+          {
+            "kind": "population",
+            "settlement": "capital",
+            "pct": -3
+          }
+        ],
+        "ai": 40
+      }
+    ],
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "recurring event for every realm (Phase 15b pacing); not a specific historical episode; event text is original"
+    }
+  },
+  {
+    "id": "recurring_merchants",
+    "faction": null,
+    "cultures": [
+      "latin_west",
+      "norse_gaelic",
+      "slavic_carpathian",
+      "byzantine_caucasus",
+      "arab_andalusi",
+      "persianate_turkic",
+      "steppe",
+      "sahelian",
+      "nile_horn",
+      "swahili_southern",
+      "south_asia",
+      "east_asia",
+      "southeast_asia",
+      "mesoamerica",
+      "andes",
+      "americas_oceania"
+    ],
+    "title": "Merchants seek privileges",
+    "text": "A company of foreign merchants asks for a quarter of their own in the capital, with lower tolls and their own judges for disputes among themselves.",
+    "yearFrom": 1000,
+    "yearTo": 1500,
+    "chancePerYearBp": 300,
+    "once": false,
+    "conditions": [],
+    "choices": [
+      {
+        "id": "grant",
+        "label": "Grant the privileges",
+        "effects": [
+          {
+            "kind": "treasury",
+            "value": 500
+          }
+        ],
+        "ai": 60
+      },
+      {
+        "id": "tax",
+        "label": "Allow them, but at full tolls",
+        "effects": [
+          {
+            "kind": "treasury",
+            "value": 800
+          },
+          {
+            "kind": "reputation",
+            "value": -2
+          }
+        ],
+        "ai": 25
+      },
+      {
+        "id": "refuse",
+        "label": "Refuse",
+        "effects": [
+          {
+            "kind": "reputation",
+            "value": 1
+          }
+        ],
+        "ai": 15
+      }
+    ],
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "recurring event for every realm (Phase 15b pacing); not a specific historical episode; event text is original"
+    }
+  },
+  {
+    "id": "recurring_scholar",
+    "faction": null,
+    "cultures": [
+      "latin_west",
+      "norse_gaelic",
+      "slavic_carpathian",
+      "byzantine_caucasus",
+      "arab_andalusi",
+      "persianate_turkic",
+      "steppe",
+      "sahelian",
+      "nile_horn",
+      "swahili_southern",
+      "south_asia",
+      "east_asia",
+      "southeast_asia",
+      "mesoamerica",
+      "andes",
+      "americas_oceania"
+    ],
+    "title": "A learned traveller",
+    "text": "A scholar famous in distant lands has arrived at court with books, instruments and pupils, and asks for a stipend to stay and teach.",
+    "yearFrom": 1000,
+    "yearTo": 1500,
+    "chancePerYearBp": 250,
+    "once": false,
+    "conditions": [
+      {
+        "kind": "treasuryAtLeast",
+        "value": 400
+      }
+    ],
+    "choices": [
+      {
+        "id": "host",
+        "label": "Offer a stipend",
+        "effects": [
+          {
+            "kind": "treasury",
+            "value": -300
+          },
+          {
+            "kind": "trait",
+            "who": "ruler",
+            "trait": "patron_of_scholars",
+            "gain": 1
+          }
+        ],
+        "ai": 55
+      },
+      {
+        "id": "decline",
+        "label": "Send them on with a gift",
+        "effects": [
+          {
+            "kind": "treasury",
+            "value": -50
+          }
+        ],
+        "ai": 45
+      }
+    ],
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "recurring event for every realm (Phase 15b pacing); not a specific historical episode; event text is original"
+    }
+  },
+  {
+    "id": "recurring_land_dispute",
+    "faction": null,
+    "cultures": [
+      "latin_west",
+      "norse_gaelic",
+      "slavic_carpathian",
+      "byzantine_caucasus",
+      "arab_andalusi",
+      "persianate_turkic",
+      "steppe",
+      "sahelian",
+      "nile_horn",
+      "swahili_southern",
+      "south_asia",
+      "east_asia",
+      "southeast_asia",
+      "mesoamerica",
+      "andes",
+      "americas_oceania"
+    ],
+    "title": "A dispute over land",
+    "text": "Two powerful families claim the same villages, and their retainers have already come to blows. Both appeal to the ruler.",
+    "yearFrom": 1000,
+    "yearTo": 1500,
+    "chancePerYearBp": 300,
+    "once": false,
+    "conditions": [],
+    "choices": [
+      {
+        "id": "judge",
+        "label": "Hear the case in person",
+        "effects": [
+          {
+            "kind": "treasury",
+            "value": -200
+          },
+          {
+            "kind": "trait",
+            "who": "ruler",
+            "trait": "just_judge",
+            "gain": 1
+          }
+        ],
+        "ai": 55
+      },
+      {
+        "id": "favour",
+        "label": "Favour the more useful family",
+        "effects": [
+          {
+            "kind": "treasury",
+            "value": 300
+          },
+          {
+            "kind": "reputation",
+            "value": -2
+          }
+        ],
+        "ai": 45
+      }
+    ],
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "recurring event for every realm (Phase 15b pacing); not a specific historical episode; event text is original"
+    }
+  },
+  {
+    "id": "recurring_fire",
+    "faction": null,
+    "cultures": [
+      "latin_west",
+      "norse_gaelic",
+      "slavic_carpathian",
+      "byzantine_caucasus",
+      "arab_andalusi",
+      "persianate_turkic",
+      "steppe",
+      "sahelian",
+      "nile_horn",
+      "swahili_southern",
+      "south_asia",
+      "east_asia",
+      "southeast_asia",
+      "mesoamerica",
+      "andes",
+      "americas_oceania"
+    ],
+    "title": "Fire in the capital",
+    "text": "A fire has swept through the crowded quarters of the capital. Many have lost their homes and workshops.",
+    "yearFrom": 1000,
+    "yearTo": 1500,
+    "chancePerYearBp": 200,
+    "once": false,
+    "conditions": [
+      {
+        "kind": "treasuryAtLeast",
+        "value": 700
+      }
+    ],
+    "choices": [
+      {
+        "id": "rebuild",
+        "label": "Rebuild at the ruler's expense",
+        "effects": [
+          {
+            "kind": "treasury",
+            "value": -600
+          },
+          {
+            "kind": "reputation",
+            "value": 2
+          }
+        ],
+        "ai": 60
+      },
+      {
+        "id": "leave",
+        "label": "Leave it to the townspeople",
+        "effects": [
+          {
+            "kind": "population",
+            "settlement": "capital",
+            "pct": -2
+          }
+        ],
+        "ai": 40
+      }
+    ],
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "recurring event for every realm (Phase 15b pacing); not a specific historical episode; event text is original"
+    }
+  },
+  {
+    "id": "recurring_unpaid_captains",
+    "faction": null,
+    "cultures": [
+      "latin_west",
+      "norse_gaelic",
+      "slavic_carpathian",
+      "byzantine_caucasus",
+      "arab_andalusi",
+      "persianate_turkic",
+      "steppe",
+      "sahelian",
+      "nile_horn",
+      "swahili_southern",
+      "south_asia",
+      "east_asia",
+      "southeast_asia",
+      "mesoamerica",
+      "andes",
+      "americas_oceania"
+    ],
+    "title": "Captains ask for their pay",
+    "text": "The captains of the field armies say their men have not been paid in full this season and grumble openly in camp.",
+    "yearFrom": 1000,
+    "yearTo": 1500,
+    "chancePerYearBp": 400,
+    "once": false,
+    "conditions": [
+      {
+        "kind": "atWar"
+      },
+      {
+        "kind": "treasuryAtLeast",
+        "value": 500
+      }
+    ],
+    "choices": [
+      {
+        "id": "pay",
+        "label": "Pay them in full",
+        "effects": [
+          {
+            "kind": "treasury",
+            "value": -400
+          }
+        ],
+        "ai": 65
+      },
+      {
+        "id": "promise",
+        "label": "Promise payment after victory",
+        "effects": [
+          {
+            "kind": "reputation",
+            "value": -2
+          },
+          {
+            "kind": "trait",
+            "who": "ruler",
+            "trait": "ambitious",
+            "gain": 1
+          }
+        ],
+        "ai": 35
+      }
+    ],
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "recurring event for every realm (Phase 15b pacing); not a specific historical episode; event text is original"
+    }
+  },
+  {
+    "id": "recurring_heir_education",
+    "faction": null,
+    "cultures": [
+      "latin_west",
+      "norse_gaelic",
+      "slavic_carpathian",
+      "byzantine_caucasus",
+      "arab_andalusi",
+      "persianate_turkic",
+      "steppe",
+      "sahelian",
+      "nile_horn",
+      "swahili_southern",
+      "south_asia",
+      "east_asia",
+      "southeast_asia",
+      "mesoamerica",
+      "andes",
+      "americas_oceania"
+    ],
+    "title": "The heir's education",
+    "text": "The heir has come of age to be taught in earnest. Tutors in letters and law are proposed by some at court; others say the heir belongs with the captains.",
+    "yearFrom": 1000,
+    "yearTo": 1500,
+    "chancePerYearBp": 200,
+    "once": false,
+    "conditions": [],
+    "choices": [
+      {
+        "id": "letters",
+        "label": "Tutors in letters and law",
+        "effects": [
+          {
+            "kind": "treasury",
+            "value": -200
+          },
+          {
+            "kind": "trait",
+            "who": "heir",
+            "trait": "learned",
+            "gain": 1
+          }
+        ],
+        "ai": 50
+      },
+      {
+        "id": "arms",
+        "label": "Training with the captains",
+        "effects": [
+          {
+            "kind": "trait",
+            "who": "heir",
+            "trait": "bold",
+            "gain": 1
+          }
+        ],
+        "ai": 50
+      }
+    ],
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "recurring event for every realm (Phase 15b pacing); not a specific historical episode; event text is original"
+    }
+  },
+  {
+    "id": "recurring_pilgrims",
+    "faction": null,
+    "cultures": [
+      "latin_west",
+      "norse_gaelic",
+      "slavic_carpathian",
+      "byzantine_caucasus",
+      "arab_andalusi",
+      "persianate_turkic",
+      "steppe",
+      "sahelian",
+      "nile_horn",
+      "swahili_southern",
+      "south_asia",
+      "east_asia",
+      "southeast_asia",
+      "mesoamerica",
+      "andes",
+      "americas_oceania"
+    ],
+    "title": "Travellers on the roads",
+    "text": "Pilgrims and travellers crowd the roads to the great shrines of the realm. Local lords ask whether to build hostels for them or to raise tolls.",
+    "yearFrom": 1000,
+    "yearTo": 1500,
+    "chancePerYearBp": 250,
+    "once": false,
+    "conditions": [],
+    "choices": [
+      {
+        "id": "hostels",
+        "label": "Build hostels",
+        "effects": [
+          {
+            "kind": "treasury",
+            "value": -400
+          },
+          {
+            "kind": "standing",
+            "value": 3
+          }
+        ],
+        "ai": 55
+      },
+      {
+        "id": "tolls",
+        "label": "Raise tolls",
+        "effects": [
+          {
+            "kind": "treasury",
+            "value": 300
+          },
+          {
+            "kind": "standing",
+            "value": -2
+          }
+        ],
+        "ai": 45
+      }
+    ],
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "recurring event for every realm (Phase 15b pacing); not a specific historical episode; event text is original"
+    }
+  },
+  {
+    "id": "recurring_floods",
+    "faction": null,
+    "cultures": [
+      "latin_west",
+      "norse_gaelic",
+      "slavic_carpathian",
+      "byzantine_caucasus",
+      "arab_andalusi",
+      "persianate_turkic",
+      "steppe",
+      "sahelian",
+      "nile_horn",
+      "swahili_southern",
+      "south_asia",
+      "east_asia",
+      "southeast_asia",
+      "mesoamerica",
+      "andes",
+      "americas_oceania"
+    ],
+    "title": "Floods in the lowlands",
+    "text": "Heavy rains have broken embankments and flooded fields near the capital. Repairs now would be costly; left alone, the land will take years to recover.",
+    "yearFrom": 1000,
+    "yearTo": 1500,
+    "chancePerYearBp": 200,
+    "once": false,
+    "conditions": [
+      {
+        "kind": "treasuryAtLeast",
+        "value": 600
+      }
+    ],
+    "choices": [
+      {
+        "id": "repair",
+        "label": "Repair the embankments",
+        "effects": [
+          {
+            "kind": "treasury",
+            "value": -500
+          }
+        ],
+        "ai": 60
+      },
+      {
+        "id": "wait",
+        "label": "Wait for the waters to fall",
+        "effects": [
+          {
+            "kind": "population",
+            "settlement": "capital",
+            "pct": -3
+          }
+        ],
+        "ai": 40
+      }
+    ],
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "recurring event for every realm (Phase 15b pacing); not a specific historical episode; event text is original"
+    }
   }
 ]

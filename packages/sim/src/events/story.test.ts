@@ -64,6 +64,19 @@ describe('realm events with choices (Phase 6b)', () => {
     expect(bad.events[0]).toMatchObject({ type: 'CommandRejected' });
   });
 
+  it('a recurring event comes again and is not recorded as fired (Phase 15b)', () => {
+    const world = worldWith([ev('e_beta', 'beta', { once: false })]);
+    let s = testGame(world, 1, 'alpha');
+    let times = 0;
+    for (let i = 0; i < 3; i++) {
+      const r = processTurn(world, s, [end], s.rng);
+      times += r.events.filter((e) => e.type === 'StoryResolved' && e.faction === 'beta').length;
+      s = r.state;
+    }
+    expect(times).toBe(3);
+    expect(s.story.fired['beta'] ?? []).toEqual([]);
+  });
+
   it('an unanswered choice takes the first option when it expires', () => {
     const world = worldWith([ev('e_alpha', 'alpha')]);
     let s = testGame(world, 1, 'alpha');

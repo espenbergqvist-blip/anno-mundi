@@ -907,6 +907,8 @@ export const EventPictureSchema = z
       'andes',
       'polynesia',
     ]),
+    /** Phase 15b: drawn in the setting of the realm's own culture (events that come to every realm). */
+    ownSetting: z.boolean().optional(),
     faith: z.enum(['christian', 'islam', 'hindu', 'jain', 'buddhist']).optional(),
     ship: z
       .enum([
