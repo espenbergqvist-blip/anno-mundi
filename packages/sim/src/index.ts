@@ -39,6 +39,7 @@ export * from './diplomacy/relations.ts';
 export * from './diplomacy/deals.ts';
 export * from './diplomacy/attitude.ts';
 export * from './diplomacy/memory.ts';
+export * from './events/ambitions.ts';
 export * from './diplomacy/upkeep.ts';
 export * from './diplomacy/reach.ts';
 export * from './events/story.ts';

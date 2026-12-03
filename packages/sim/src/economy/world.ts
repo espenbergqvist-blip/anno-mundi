@@ -1,5 +1,7 @@
 import { DEFAULT_MEMORY_RULES, type MemoryRules } from '../diplomacy/memory.ts';
+import { DEFAULT_AMBITION_RULES, type AmbitionRules } from '../events/ambitions.ts';
 import type {
+  Ambition,
   BuildingChain,
   CharacterRecord,
   Culture,
@@ -149,6 +151,9 @@ export interface World {
   tech: TechRules;
   /** Historical world events (Phase 7). */
   worldEvents: Readonly<Record<string, WorldEventDef>>;
+  /** Ambitions (Phase 15a) and when their eras begin. */
+  ambitions: Readonly<Record<string, Ambition>>;
+  ambitionRules: AmbitionRules;
   religion: ReligionRules;
 }
 
@@ -211,6 +216,8 @@ export interface WorldInput {
   technologies?: readonly Technology[];
   tech?: TechRules;
   worldEvents?: readonly WorldEventDef[];
+  ambitions?: readonly Ambition[];
+  ambitionRules?: AmbitionRules;
   religion?: ReligionRules;
 }
 
@@ -448,6 +455,8 @@ export function buildWorld(input: WorldInput): World {
     technologies: byId(input.technologies ?? []),
     tech: input.tech ?? DEFAULT_TECH_RULES,
     worldEvents: byId(input.worldEvents ?? []),
+    ambitions: byId(input.ambitions ?? []),
+    ambitionRules: input.ambitionRules ?? DEFAULT_AMBITION_RULES,
     religion: input.religion ?? DEFAULT_RELIGION_RULES,
     traits: byId(
       (input.traits ?? []).map((t) => ({

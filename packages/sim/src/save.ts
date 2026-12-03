@@ -311,6 +311,15 @@ export const GameStateSchema = z
         ),
       })
       .strict(),
+    ambitions: z
+      .object({
+        baseline: z.record(
+          z.string(),
+          z.object({ settlements: z.number().int().min(0), income: z.number().int() }).strict(),
+        ),
+        steps: z.record(z.string(), z.record(z.string(), z.number().int().min(0))),
+      })
+      .strict(),
     fleets: z.record(
       z.string(),
       z
@@ -754,7 +763,12 @@ export const MIGRATIONS: Readonly<
         if (g[f]! > 0) memories[f] = [{ kind: 'old', amount: -g[f]!, turn }];
       relations[key] = { ...rest, memories };
     }
-    const migrated: Json = { ...state, meta: { ...meta, saveVersion: 15 }, relations };
+    const migrated: Json = {
+      ...state,
+      meta: { ...meta, saveVersion: 15 },
+      relations,
+      ambitions: { baseline: {}, steps: {} },
+    };
     return { ...save, saveVersion: 15, state: migrated, stateHash: hashState(migrated) };
   },
   /** v6 → v7: realm events (Phase 6b) start with none fired and none pending. */

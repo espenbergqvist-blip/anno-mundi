@@ -174,6 +174,7 @@ export function newGame(world: World, config: NewGameConfig): GameState {
     story: { fired: {}, pending: [] },
     fleets: {},
     history: { flags: [], plague: {} },
+    ambitions: { baseline: {}, steps: {} },
   };
   let placed = placeRoyals(world, startingDiplomacy(world, start), config.startYear);
   // Fleets of 1000 (Phase 6b), in the harbours of ports the realm holds.

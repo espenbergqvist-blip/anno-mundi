@@ -990,3 +990,82 @@ export const CinematicsFileSchema = z
   })
   .strict();
 export type CinematicsFile = z.infer<typeof CinematicsFileSchema>;
+
+/**
+ * Phase 15a: ambitions (Build Prompt v3, Pillar F item 1). A realm's ambitions are all open at
+ * once (owner decision); each is a chain of 2–3 steps whose needs the game can test, opened by
+ * era. Ambitions with `factions` belong to those realms; the others are generic and fit every
+ * realm with fewer than two of its own (where `eligible` allows).
+ */
+export const AmbitionNeedSchema = z.discriminatedUnion('kind', [
+  z.object({ kind: z.literal('holds'), settlement: IdSchema }).strict(),
+  z
+    .object({
+      kind: z.literal('holdsSome'),
+      settlements: z.array(IdSchema).min(2),
+      count: z.number().int().min(1),
+    })
+    .strict(),
+  z.object({ kind: z.literal('settlements'), atLeast: z.number().int().min(1) }).strict(),
+  /** Hold this percent of the settlements held when the ambition was first seen. */
+  z.object({ kind: z.literal('settlementsPct'), pct: z.number().int().min(101) }).strict(),
+  z
+    .object({
+      kind: z.literal('cityTier'),
+      tier: z.number().int().min(2).max(6),
+      count: z.number().int().min(1),
+    })
+    .strict(),
+  z.object({ kind: z.literal('treasury'), atLeast: z.number().int().min(1) }).strict(),
+  /** Income per turn at this percent of the income when the ambition was first seen. */
+  z.object({ kind: z.literal('incomePct'), pct: z.number().int().min(101) }).strict(),
+  z.object({ kind: z.literal('alliances'), count: z.number().int().min(1) }).strict(),
+  z.object({ kind: z.literal('vassals'), count: z.number().int().min(1) }).strict(),
+  z.object({ kind: z.literal('ships'), count: z.number().int().min(1) }).strict(),
+  z
+    .object({
+      kind: z.literal('building'),
+      chain: IdSchema,
+      level: z.number().int().min(1).max(6),
+      count: z.number().int().min(1),
+    })
+    .strict(),
+  z.object({ kind: z.literal('standing'), atLeast: z.number().int().min(-100).max(100) }).strict(),
+  z.object({ kind: z.literal('tech'), tech: IdSchema }).strict(),
+  /** Hold this percent of all settlements of the realm's own culture group. */
+  z.object({ kind: z.literal('cultureLands'), pct: z.number().int().min(1).max(100) }).strict(),
+]);
+export type AmbitionNeed = z.infer<typeof AmbitionNeedSchema>;
+
+export const AMBITION_ERAS = ['early', 'middle', 'late'] as const;
+export const AmbitionSchema = z
+  .object({
+    id: IdSchema,
+    /** The realms it belongs to; absent: a generic ambition. */
+    factions: z.array(IdSchema).min(1).optional(),
+    /** Generic only: which realms it fits. */
+    eligible: z.enum(['any', 'coastal', 'authority']).optional(),
+    era: z.enum(AMBITION_ERAS),
+    title: z.string().min(1),
+    text: z.string().min(1),
+    steps: z
+      .array(
+        z.object({ title: z.string().min(1), needs: z.array(AmbitionNeedSchema).min(1) }).strict(),
+      )
+      .min(1)
+      .max(4),
+    reward: z
+      .object({
+        /** Coin worth this many turns of the realm's income (so it suits small and large). */
+        incomeTurns: z.number().int().min(1).max(10).optional(),
+        reputation: z.number().int().min(0).max(30).optional(),
+        standing: z.number().int().min(0).max(30).optional(),
+        /** A lasting bonus in every town of the realm, like a technology's. */
+        bonus: z.array(EffectSchema).max(2).optional(),
+      })
+      .strict(),
+    provenance: ProvenanceSchema,
+  })
+  .strict();
+export type Ambition = z.infer<typeof AmbitionSchema>;
+export const AmbitionFileSchema = z.array(AmbitionSchema);

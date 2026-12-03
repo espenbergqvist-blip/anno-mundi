@@ -13,6 +13,7 @@ import {
   diplomacyRulesFrom,
   attitudeRulesFrom,
   memoryRulesFrom,
+  ambitionRulesFrom,
   religionRulesFrom,
   governorRulesFrom,
   battleRulesFrom,
@@ -113,6 +114,8 @@ export function loadWorld(scenarioId = 'regional_slice'): { world: World; data: 
     worldEvents: data.worldEvents as never,
     tech: techRulesFrom(data.balance),
     retinue: data.retinue,
+    ambitions: data.ambitions,
+    ambitionRules: ambitionRulesFrom(data.balance),
   });
   return { world, data };
 }

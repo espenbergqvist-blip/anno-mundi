@@ -511,6 +511,10 @@
     "value": 100,
     "why": "Grudges and gratitude each count at most 100 attitude points, the whole attitude range."
   },
+  "ambition.eraYears": {
+    "value": [1000, 1150, 1350],
+    "why": "Phase 15a: ambitions open with their era: early from 1000, middle from 1150 (the age of the crusades and the great cathedrals), late from 1350 (after the Black Death). They stay open afterwards."
+  },
   "diplomacy.attitudeModifiers": {
     "value": [20, 10, 4, 20, 10, 25, 15, 10, 5, 10, 30, 40, 15, 10, 5, 10, 15, 15],
     "why": "Attitude modifiers in order: shared religion, shared culture, border friction per neighbouring pair, its cap, a much stronger other, alliance, overlordship, peace, trade rights, per marriage, marriage cap, at war, recent war, recent-war years, reputation divisor, standing divisor (brief §5.10). Phase 7 adds two: the Schism of 1054 between Latin and Orthodox realms (−15), and the goodwill of Indian Ocean realms toward a treasure-fleet power (+15)."

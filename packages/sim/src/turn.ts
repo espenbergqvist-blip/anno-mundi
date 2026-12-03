@@ -1,3 +1,4 @@
+import { resolveAmbitions } from './events/ambitions.ts';
 import { DEFAULT_MEMORY_RULES, forget, newRulerForgets, remember } from './diplomacy/memory.ts';
 import { dateOfTurn } from './calendar.ts';
 import { yearlyLife, type LifeState } from './characters/life.ts';
@@ -830,8 +831,11 @@ export function resolveTurn(world: World, stateIn: GameState, rngIn: RngState): 
   // Historical world events and the plague's course (Phase 7).
   const worldTurn = resolveWorldEvents(world, stories.state, stories.rng);
   events.push(...worldTurn.events);
+  // Ambitions (Phase 15a): steps whose needs now hold are done; finished ones pay their reward.
+  const ambitions = resolveAmbitions(world, worldTurn.state);
+  events.push(...ambitions.events);
   // Owner request (Phase 6a): realms left without a settlement are destroyed.
-  const landless = destroyLandless(world, worldTurn.state);
+  const landless = destroyLandless(world, ambitions.state);
   events.push(...landless.events);
   // Victory, defeat and the campaign's end (Phase 7).
   const outcome = checkOutcome(

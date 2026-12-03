@@ -8,6 +8,7 @@
  * and Ocean Navigation grants deep-water skill. Eras need both the year and that era's
  * technologies.
  */
+import { ambitionBonus } from '../events/ambitions.ts';
 import type { Technology } from '../data/schemas.ts';
 import type { World } from '../economy/world.ts';
 import { rollBp, type RngState } from '../rng.ts';
@@ -215,6 +216,7 @@ export function yearlyTech(
 export function refreshTechBonus(world: World, state: GameState): GameState {
   const settlements = { ...state.settlements };
   let changed = false;
+  const byOwner = new Map<string, Record<string, number>>();
   for (const sid of stableIds(settlements)) {
     const st = settlements[sid]!;
     const bonus: Record<string, number> = {};
@@ -222,6 +224,10 @@ export function refreshTechBonus(world: World, state: GameState): GameState {
       const tech: Technology | undefined = world.technologies[t];
       for (const e of tech?.effects ?? []) bonus[e.kind] = (bonus[e.kind] ?? 0) + e.value;
     }
+    // Phase 15a: the lasting bonuses of the owner's finished ambitions count the same way.
+    let realm = byOwner.get(st.owner);
+    if (!realm) byOwner.set(st.owner, (realm = ambitionBonus(world, state, st.owner)));
+    for (const k of sortedIds(realm)) bonus[k] = (bonus[k] ?? 0) + realm[k]!;
     const empty = sortedIds(bonus).length === 0;
     const same = JSON.stringify(st.techBonus ?? {}) === JSON.stringify(empty ? {} : bonus);
     if (same) continue;

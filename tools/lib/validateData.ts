@@ -499,6 +499,65 @@ function allTextFiles(dir: string): string[] {
   });
 }
 
+/**
+ * Phase 15a: ambitions name real places, buildings, technologies and realms; every featured realm
+ * (one with a realm card) has 3–5 of its own; the generic ones give every other realm at least 2.
+ */
+export function ambitionProblems(data: GameData, summary: string[]): string[] {
+  const problems: string[] = [];
+  const settlements = new Set(data.settlements.map((s) => s.id));
+  const factions = new Set(data.factions.map((f) => f.id));
+  const chains = new Set(data.buildings.map((b) => b.id));
+  const techs = new Set(data.technologies.map((t) => t.id));
+  const seen = new Set<string>();
+  const own = new Map<string, number>();
+  for (const a of data.ambitions) {
+    const where = `ambition ${a.id}`;
+    if (seen.has(a.id)) problems.push(`${where}: duplicate id`);
+    seen.add(a.id);
+    for (const f of a.factions ?? []) {
+      if (!factions.has(f)) problems.push(`${where}: faction "${f}" does not exist`);
+      own.set(f, (own.get(f) ?? 0) + 1);
+    }
+    if (a.factions && a.eligible) problems.push(`${where}: "eligible" is for generic ambitions`);
+    for (const step of a.steps)
+      for (const n of step.needs) {
+        const places =
+          n.kind === 'holds' ? [n.settlement] : n.kind === 'holdsSome' ? n.settlements : [];
+        for (const p of places)
+          if (!settlements.has(p)) problems.push(`${where}: settlement "${p}" does not exist`);
+        if (n.kind === 'holdsSome' && n.count > n.settlements.length)
+          problems.push(`${where}: needs ${n.count} of only ${n.settlements.length} places`);
+        if (n.kind === 'building' && !chains.has(n.chain))
+          problems.push(`${where}: building chain "${n.chain}" does not exist`);
+        if (n.kind === 'tech' && !techs.has(n.tech))
+          problems.push(`${where}: technology "${n.tech}" does not exist`);
+      }
+    for (const hit of bannedTermHits(
+      `${a.title} ${a.text} ${a.steps.map((s) => s.title).join(' ')}`,
+    ))
+      problems.push(`${where}: banned term "${hit}" (CLAUDE.md rule 12)`);
+  }
+  const cardsFile = join(DATA, 'presentation', 'realm_cards.json');
+  const cards = JSON.parse(readFileSync(cardsFile, 'utf8')) as { factionId: string }[];
+  // (Until the featured realms' ambitions are written, missing ones are listed, not failed.)
+  const missing: string[] = [];
+  for (const c of cards) {
+    const n = own.get(c.factionId) ?? 0;
+    if (n > 5 || (n > 0 && n < 3))
+      problems.push(`ambitions: featured realm ${c.factionId} has ${n} of its own (3–5 wanted)`);
+    if (n === 0) missing.push(c.factionId);
+  }
+  if (missing.length) summary.push(`ambitions still to write for: ${missing.join(', ')}`);
+  const generic = data.ambitions.filter((a) => !a.factions && (a.eligible ?? 'any') === 'any');
+  if (generic.length < 2)
+    problems.push('ambitions: fewer than 2 generic ambitions fit every realm');
+  summary.push(
+    `${data.ambitions.length} ambitions (${data.ambitions.length - generic.length - data.ambitions.filter((a) => !a.factions && a.eligible && a.eligible !== 'any').length} for named realms, ${own.size} realms with their own)`,
+  );
+  return problems;
+}
+
 export interface ValidationResult {
   problems: string[];
   summary: string[];
@@ -519,6 +578,7 @@ export function validateAll(): ValidationResult {
   );
   problems.push(...crossReferenceProblems(data));
   problems.push(...presentationProblems(data, summary));
+  problems.push(...ambitionProblems(data, summary));
 
   for (const file of [...allTextFiles(DATA), join(ROOT, 'locales', 'en.json')]) {
     const hits = bannedTermHits(readFileSync(file, 'utf8'));

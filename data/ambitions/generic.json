@@ -1,0 +1,144 @@
+[
+  {
+    "id": "generic_great_city",
+    "eligible": "any",
+    "era": "early",
+    "title": "A City to Be Remembered",
+    "text": "Raise a town of the realm into a great city, its markets and walls known far beyond its borders.",
+    "steps": [
+      { "title": "A thriving town", "needs": [{ "kind": "cityTier", "tier": 4, "count": 1 }] },
+      { "title": "A great city", "needs": [{ "kind": "cityTier", "tier": 5, "count": 1 }] }
+    ],
+    "reward": { "incomeTurns": 2, "reputation": 5, "bonus": [{ "kind": "growthBp", "value": 25 }] },
+    "provenance": {
+      "status": "invented",
+      "sourceIds": [],
+      "note": "generic ambition written for this game"
+    }
+  },
+  {
+    "id": "generic_expand",
+    "eligible": "any",
+    "era": "early",
+    "title": "Widen the Realm",
+    "text": "Bring more land under the realm's rule, by marriage, treaty or the sword.",
+    "steps": [
+      { "title": "Half as large again", "needs": [{ "kind": "settlementsPct", "pct": 150 }] },
+      {
+        "title": "Twice the realm you inherited",
+        "needs": [{ "kind": "settlementsPct", "pct": 200 }]
+      }
+    ],
+    "reward": { "incomeTurns": 3, "bonus": [{ "kind": "orderBp", "value": 200 }] },
+    "provenance": {
+      "status": "invented",
+      "sourceIds": [],
+      "note": "generic ambition written for this game"
+    }
+  },
+  {
+    "id": "generic_treasury",
+    "eligible": "any",
+    "era": "early",
+    "title": "A Full Treasury",
+    "text": "Grow the realm's income until its rulers need never fear an empty chest.",
+    "steps": [
+      { "title": "A richer realm", "needs": [{ "kind": "incomePct", "pct": 150 }] },
+      { "title": "Twice the income", "needs": [{ "kind": "incomePct", "pct": 200 }] }
+    ],
+    "reward": { "reputation": 5, "bonus": [{ "kind": "taxBp", "value": 300 }] },
+    "provenance": {
+      "status": "invented",
+      "sourceIds": [],
+      "note": "generic ambition written for this game"
+    }
+  },
+  {
+    "id": "generic_friends",
+    "eligible": "any",
+    "era": "middle",
+    "title": "Friends Abroad",
+    "text": "Bind other realms to yours with alliances that hold in hard times.",
+    "steps": [
+      { "title": "An ally", "needs": [{ "kind": "alliances", "count": 1 }] },
+      { "title": "A circle of allies", "needs": [{ "kind": "alliances", "count": 3 }] }
+    ],
+    "reward": { "incomeTurns": 2, "reputation": 10 },
+    "provenance": {
+      "status": "invented",
+      "sourceIds": [],
+      "note": "generic ambition written for this game"
+    }
+  },
+  {
+    "id": "generic_sea",
+    "eligible": "coastal",
+    "era": "middle",
+    "title": "Masters of the Sea",
+    "text": "Build a fleet to guard the realm's coasts and carry its trade.",
+    "steps": [
+      { "title": "A fleet of six ships", "needs": [{ "kind": "ships", "count": 6 }] },
+      { "title": "A fleet of fifteen ships", "needs": [{ "kind": "ships", "count": 15 }] }
+    ],
+    "reward": { "incomeTurns": 2, "bonus": [{ "kind": "tradeBp", "value": 300 }] },
+    "provenance": {
+      "status": "invented",
+      "sourceIds": [],
+      "note": "generic ambition written for this game"
+    }
+  },
+  {
+    "id": "generic_faith",
+    "eligible": "authority",
+    "era": "middle",
+    "title": "Honoured by the Faith",
+    "text": "Win the high regard of your faith's religious authority.",
+    "steps": [
+      { "title": "Good standing", "needs": [{ "kind": "standing", "atLeast": 30 }] },
+      { "title": "High standing", "needs": [{ "kind": "standing", "atLeast": 70 }] }
+    ],
+    "reward": { "reputation": 5, "bonus": [{ "kind": "orderBp", "value": 150 }] },
+    "provenance": {
+      "status": "invented",
+      "sourceIds": [],
+      "note": "generic ambition written for this game"
+    }
+  },
+  {
+    "id": "generic_people",
+    "eligible": "any",
+    "era": "late",
+    "title": "Gather Your People",
+    "text": "Bring the lands of your own people and culture under one rule.",
+    "steps": [
+      {
+        "title": "A quarter of your people's lands",
+        "needs": [{ "kind": "cultureLands", "pct": 25 }]
+      },
+      { "title": "Half of your people's lands", "needs": [{ "kind": "cultureLands", "pct": 50 }] }
+    ],
+    "reward": { "incomeTurns": 4, "reputation": 5, "bonus": [{ "kind": "orderBp", "value": 200 }] },
+    "provenance": {
+      "status": "invented",
+      "sourceIds": [],
+      "note": "generic ambition written for this game"
+    }
+  },
+  {
+    "id": "generic_cities",
+    "eligible": "any",
+    "era": "late",
+    "title": "A Land of Cities",
+    "text": "Grow several towns of the realm into large cities.",
+    "steps": [
+      { "title": "Three large towns", "needs": [{ "kind": "cityTier", "tier": 4, "count": 3 }] },
+      { "title": "Six large towns", "needs": [{ "kind": "cityTier", "tier": 4, "count": 6 }] }
+    ],
+    "reward": { "incomeTurns": 3, "bonus": [{ "kind": "tradeBp", "value": 300 }] },
+    "provenance": {
+      "status": "invented",
+      "sourceIds": [],
+      "note": "generic ambition written for this game"
+    }
+  }
+]
