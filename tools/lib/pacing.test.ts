@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import type { GameEvent, GameState } from '@anno/sim';
-import { PacingTracker, realmsOf } from './pacing.ts';
+import { notable, PacingTracker, realmsOf } from './pacing.ts';
 
 /** A tiny state: `owners` gives each town's owner. */
 const state = (owners: string[], factions: string[]): GameState =>
@@ -14,6 +14,13 @@ describe('pacing measures (Phase 15b)', () => {
     expect(realmsOf({ type: 'WarDeclared', by: 'a', target: 'b' } as unknown as GameEvent)).toEqual(
       ['a', 'b'],
     );
+  });
+
+  it('a realm event the computer answers counts; one left to expire does not', () => {
+    const ev = (byDefault: boolean) =>
+      ({ type: 'StoryResolved', faction: 'a', event: 'x', choice: 'c', byDefault }) as GameEvent;
+    expect(notable(ev(false))).toBe(true);
+    expect(notable(ev(true))).toBe(false);
   });
 
   it('counts quiet turns and the longest quiet stretch', () => {

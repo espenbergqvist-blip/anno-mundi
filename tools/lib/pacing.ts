@@ -33,6 +33,14 @@ export const NOTABLE = new Set([
   'SanctionedWarDeclared',
   'WorldEvent',
 ]);
+/**
+ * Whether an event counts. A realm event the computer answers at once (`StoryResolved`, not by
+ * default) is what a player would see as a choice offered, so it counts too.
+ */
+export const notable = (e: GameEvent): boolean =>
+  NOTABLE.has(e.type) ||
+  (e.type === 'StoryResolved' && !(e as unknown as { byDefault: boolean }).byDefault);
+
 /** Event fields that may name a realm. */
 const FIELDS = [
   'faction',
@@ -99,7 +107,7 @@ export class PacingTracker {
   /** After each turn: the state it ended in, its year, and its events. */
   observe(turn: number, year: number, s: GameState, events: readonly GameEvent[]) {
     const touched = new Set<string>();
-    for (const e of events) if (NOTABLE.has(e.type)) for (const f of realmsOf(e)) touched.add(f);
+    for (const e of events) if (notable(e)) for (const f of realmsOf(e)) touched.add(f);
     const block = Math.floor((turn - 1) / 100);
     for (const f of this.realms) {
       if (!s.factions[f]) continue;
