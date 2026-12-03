@@ -94,6 +94,20 @@ describe('era crises (Phase 15a)', { timeout: 60_000 }, () => {
     for (const f of run.threatened) expect(run.prepared[f]).toBeDefined();
   });
 
+  it('realms in debt can still take the free choice (found in a long run)', () => {
+    const base = game();
+    const inDebt: GameState = {
+      ...base,
+      factions: Object.fromEntries(
+        sortedIds(base.factions).map((f) => [f, { ...base.factions[f]!, treasury: -500 }]),
+      ),
+    };
+    const r = warned(inDebt, 'mongol_crisis');
+    const run = r.state.crises['mongol_crisis']!;
+    expect(run.threatened.length).toBeGreaterThan(2);
+    for (const f of run.threatened) expect(run.prepared[f]).toBeDefined();
+  });
+
   it('a player is asked, pays for the choice, and cannot choose twice', () => {
     const base = game();
     const target = crisisRealms(world, atYear(base, 1225), world.crises['mongol_crisis']!)

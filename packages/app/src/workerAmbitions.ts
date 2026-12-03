@@ -160,7 +160,7 @@ export function crisisStoriesView(world: World, s: GameState, me: string | null)
         return {
           id: x.id,
           label: x.title,
-          disabled: cost > treasury,
+          disabled: cost > 0 && cost > treasury,
           effects: <Line[]>[
             { key: 'crisis.fx.text', params: { text: x.text } },
             cost

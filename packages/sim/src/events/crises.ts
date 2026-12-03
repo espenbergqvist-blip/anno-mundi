@@ -158,6 +158,9 @@ export function choicesFor(world: World, s: GameState, crisisId: string, f: stri
 
 const costOf = (s: GameState, f: string, turns: number) =>
   Math.max(0, s.factions[f]?.lastIncome ?? 0) * turns;
+/** A free choice is always open, even to a realm in debt. */
+const affordable = (s: GameState, f: string, turns: number) =>
+  turns === 0 || (s.factions[f]?.treasury ?? 0) >= costOf(s, f, turns);
 
 /** Why a realm cannot make this choice now, or null. */
 export function prepareProblem(world: World, s: GameState, cmd: PrepareForCrisis): string | null {
@@ -166,8 +169,7 @@ export function prepareProblem(world: World, s: GameState, cmd: PrepareForCrisis
   if (run.prepared[cmd.factionId]) return 'the realm has already chosen';
   const choice = choicesFor(world, s, cmd.crisis, cmd.factionId).find((x) => x.id === cmd.choice);
   if (!choice) return 'not a choice open to the realm';
-  if ((s.factions[cmd.factionId]?.treasury ?? 0) < costOf(s, cmd.factionId, choice.costIncomeTurns))
-    return 'not enough coin';
+  if (!affordable(s, cmd.factionId, choice.costIncomeTurns)) return 'not enough coin';
   return null;
 }
 
@@ -244,8 +246,10 @@ export function applyPrepareForCrisis(
 function aiChoice(world: World, s: GameState, c: Crisis, f: string, role: string): string {
   const open = c.choices
     .filter((x) => x.role === role)
-    .filter((x) => (s.factions[f]?.treasury ?? 0) >= costOf(s, f, x.costIncomeTurns));
-  let best = open.find((x) => x.costIncomeTurns === 0) ?? open[0]!;
+    .filter((x) => affordable(s, f, x.costIncomeTurns));
+  let best = open.find((x) => x.costIncomeTurns === 0) ?? open[0];
+  // Every role has a free choice in the data; should one ever lack it, the first is taken.
+  if (!best) return c.choices.find((x) => x.role === role)?.id ?? c.choices[0]!.id;
   for (const x of open) if (x.ai > best.ai) best = x;
   return best.id;
 }
