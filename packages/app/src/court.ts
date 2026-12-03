@@ -8,6 +8,7 @@ import {
   stories,
   technologies,
   worldEvents,
+  eventPictureById,
 } from './staticData.ts';
 import type { EventLabels } from './worker.ts';
 
@@ -77,6 +78,7 @@ export function courtLines(
           mine: false,
           // World events matter everywhere: always shown under "Near me".
           global: true,
+          picture: eventPictureById.get(e.event) ?? null,
           text: t(e.faction ? 'summary.worldEventIn' : 'summary.worldEvent', {
             title: ev?.title ?? e.event,
             text: ev?.text ?? '',

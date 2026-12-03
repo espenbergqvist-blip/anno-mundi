@@ -23,6 +23,24 @@ test('a realm event appears with choices and can be answered', async ({ page }) 
     await page.waitForTimeout(600);
   }
   await expect(story).toBeVisible();
+  // Phase 13a: the card opens with its picture, drawn in the manuscript style.
+  const picture = story.getByTestId('event-picture');
+  await expect(picture).toBeVisible();
+  expect(await picture.locator('svg path').count()).toBeGreaterThan(20);
+  const box = await picture.boundingBox();
+  expect(box && box.width > 300 && box.height > 140).toBe(true);
+  if (process.env['EVENT_CARD_SHOT']) {
+    // Only for the mockup picture: close other notices so the card is seen alone.
+    for (const b of await page.getByRole('button', { name: 'Dismiss' }).all())
+      if (await b.isVisible()) await b.click();
+    await page.screenshot({
+      path: 'docs/mockups/phase13a/event_card.png',
+      clip: await page.evaluate(() => {
+        const r = document.querySelector('[data-testid="story"]')!.getBoundingClientRect();
+        return { x: r.x - 40, y: r.y - 20, width: r.width + 80, height: r.height + 40 };
+      }),
+    });
+  }
   const choices = story.locator('button[data-testid^="story-choice-"]');
   expect(await choices.count()).toBeGreaterThanOrEqual(2);
   const title = await story.getAttribute('aria-label');

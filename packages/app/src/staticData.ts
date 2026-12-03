@@ -20,6 +20,7 @@ import {
   StartingFleetFileSchema,
   TechnologyFileSchema,
   WorldEventFileSchema,
+  EventPictureFileSchema,
   techRulesFrom,
   SettlementFileSchema,
   UnitFileSchema,
@@ -57,6 +58,7 @@ import agentsJson from '../../../data/agents/agents.json';
 import treatiesJson from '../../../data/diplomacy/treaties_1000.json';
 import authoritiesJson from '../../../data/authorities/authorities.json';
 import worldEventsJson from '../../../data/events/world_events.json';
+import eventPicturesJson from '../../../data/presentation/event_pictures.json';
 
 type Glob = Record<string, unknown>;
 const glob = {
@@ -144,6 +146,10 @@ export const stories = Object.keys(glob.events)
   .flatMap((k) => StoryEventFileSchema.parse(glob.events[k]));
 /** Historical world events (Phase 7). */
 export const worldEvents = WorldEventFileSchema.parse(worldEventsJson);
+/** The picture on each realm and world event card (Phase 13a, display only). */
+export const eventPictureById = new Map(
+  EventPictureFileSchema.parse(eventPicturesJson).map((p) => [p.event, p]),
+);
 /** Fleets of 1000 (Phase 6b). */
 export const startingFleets = files(glob.fleets).flatMap((f) => StartingFleetFileSchema.parse(f));
 /** Technologies (Phase 7). */

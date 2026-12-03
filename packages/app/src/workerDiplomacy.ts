@@ -23,7 +23,7 @@ import {
   type StoryEffect,
   capitalOf,
 } from '@anno/sim';
-import { factionById, religionById, settlementById } from './staticData.ts';
+import { eventPictureById, factionById, religionById, settlementById } from './staticData.ts';
 import { factionColor } from './colors.ts';
 
 const factionName = (f: string) =>
@@ -313,6 +313,7 @@ export function storiesView(world: World, s: GameState, me: string | null) {
       return [
         {
           key: p.key,
+          picture: eventPictureById.get(p.event) ?? null,
           title: ev.title,
           text: ev.text,
           turnsLeft: Math.max(0, p.expiresTurn - s.meta.turn),

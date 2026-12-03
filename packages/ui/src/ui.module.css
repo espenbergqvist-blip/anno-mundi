@@ -1248,6 +1248,23 @@
   margin: 0 0 8px;
   font-family: var(--serif);
 }
+/* Phase 13a: the event picture at the top of an event card (420 : 200); the frame is part of the
+   drawing, and the look's own frame line sits around it. No animation. */
+.eventPicture {
+  display: block;
+  width: 100%;
+  aspect-ratio: 420 / 200;
+  margin: 0 0 10px;
+  line-height: 0;
+  border: var(--frame-border);
+  border-radius: var(--radius-small);
+  overflow: hidden;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.25);
+}
+.summaryList .eventPicture {
+  max-width: 320px;
+  margin: 4px 0 6px;
+}
 .storyText {
   font-family: var(--serif);
   line-height: 1.45;
