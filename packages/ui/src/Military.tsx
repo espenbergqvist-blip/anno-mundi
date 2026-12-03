@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { CharacterPortrait } from './portraits/PortraitOf.tsx';
 import { t } from './i18n.ts';
 import { UnitIcon } from './UnitIcon.tsx';
 import { RealmMark } from './emblems/RealmMark.tsx';
@@ -166,6 +167,7 @@ export function ArmyPanel({
         </dd>
       </dl>
       <div className={styles.postRow} data-testid="army-general">
+        {a.general && <CharacterPortrait c={a.general} size={34} />}
         <span>{t('army.general')}:</span>
         {a.isMine && actions.onGeneral && a.generalCandidates ? (
           <select

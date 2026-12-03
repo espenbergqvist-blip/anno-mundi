@@ -2,6 +2,8 @@ import { useState } from 'react';
 import { t } from './i18n.ts';
 import { RealmMark } from './emblems/RealmMark.tsx';
 import { Icon } from './icons/Icon.tsx';
+import { personOf, Portrait, portraitUrl } from './portraits/PortraitOf.tsx';
+import type { PortraitCrop } from './portraits/portrait.ts';
 import { iconForTrait } from './icons/iconFor.ts';
 import { Tip } from './tips/Tip.tsx';
 import { Breakdown, signed } from './tips/Term.tsx';
@@ -10,8 +12,21 @@ import type { AgentActionView, AgentView, CharacterView, CourtView } from './vie
 
 const ATTRS = ['command', 'administration', 'piety', 'influence'] as const;
 
-/** A coloured initial stands in for a portrait (no artwork). */
-export function Initial({ c, size = 34 }: { c: CharacterView; size?: number }) {
+/**
+ * A person's portrait (Phase 13a); a coloured initial stands in if the realm is unknown to the
+ * portrait engine.
+ */
+export function Initial({
+  c,
+  size = 34,
+  crop = 'head',
+}: {
+  c: CharacterView;
+  size?: number;
+  crop?: PortraitCrop;
+}) {
+  const p = personOf(c);
+  if (portraitUrl(p, crop)) return <Portrait p={p} size={size} crop={crop} title={c.name} />;
   return (
     <span
       className={c.alive ? styles.initial : styles.initialDead}
@@ -51,7 +66,7 @@ export function CharacterCard({
   return (
     <div className={styles.card} data-testid={`character-${c.id}`}>
       <div className={styles.cardHead}>
-        <Initial c={c} size={40} />
+        <Initial c={c} size={56} crop="bust" />
         <div>
           <b>{c.name}</b>
           {c.isRuler && <span className={styles.tag}>{t('character.ruler')}</span>}
@@ -206,7 +221,7 @@ export function FamilyTreeDialog({
                       onClick={() => setPicked(p.id)}
                       title={p.name}
                     >
-                      <Initial c={p} size={28} />
+                      <Initial c={p} size={40} />
                       <span className={styles.personName}>{p.name}</span>
                       <small>
                         {p.alive ? p.age : `† ${p.deathYear}`}
@@ -229,7 +244,7 @@ export function FamilyTreeDialog({
                       className={p.id === picked ? styles.personOn : styles.person}
                       onClick={() => setPicked(p.id)}
                     >
-                      <Initial c={p} size={28} />
+                      <Initial c={p} size={40} />
                       <span className={styles.personName}>{p.name}</span>
                       <small>{p.adoptable ? t('family.adoptable') : p.age}</small>
                     </button>
@@ -285,6 +300,21 @@ export function AgentPanel({
         <RealmMark id={a.owner} color={a.ownerColor} size={22} />
         {a.name}
       </h2>
+      <div className={styles.agentPortrait}>
+        <Portrait
+          p={{
+            id: a.id,
+            female: false,
+            // Agents have no recorded age: a seasoned agent is drawn older.
+            age: 26 + a.skill * 3,
+            faction: a.owner,
+            rank: 'agent',
+          }}
+          size={64}
+          crop="bust"
+          title={a.name}
+        />
+      </div>
       <p className={styles.subtitle}>
         {agentKindLabel(a)} · {a.ownerName}
       </p>

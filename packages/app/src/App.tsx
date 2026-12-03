@@ -93,6 +93,10 @@ import {
   realmEmblem,
   setEmblemSource,
   setEmblemYear,
+  setPortraitSource,
+  setPortraitYear,
+  setRulerSource,
+  type RulerInfo,
 } from '@anno/ui';
 import { deleteSave, getSave, listSaves, putSave } from './saves.ts';
 import { encyclopedia } from './encyclopedia.ts';
@@ -139,6 +143,7 @@ import {
   scenario,
   scenarios,
   settlementById,
+  startingCharacters,
   unitById,
 } from './staticData.ts';
 import { courtLines, diplomacyLines } from './court.ts';
@@ -497,6 +502,35 @@ setEmblemSource((id) => {
   };
 });
 
+// Phase 13a: portraits are drawn from the realm's culture and faith, and the person's id, sex,
+// age, rank and traits. Before a game starts (the realm chooser) the rulers come from the 1000
+// scenario's data; in a game, from the worker's view (`game.rulers`).
+setPortraitSource((id) => {
+  const f = factionById.get(id);
+  if (!f) return null;
+  return {
+    culture: f.culture,
+    cultureGroup: cultureById.get(f.culture)?.group ?? null,
+    religion: f.religion,
+  };
+});
+const startingRulers = new Map<string, RulerInfo>(
+  startingCharacters
+    .filter((c) => c.role === 'ruler')
+    .map((c) => [
+      c.faction,
+      {
+        id: c.id,
+        name: c.name,
+        female: c.female,
+        birthYear: c.birthYear,
+        traits: (c.traits ?? []).map((t) => t.id),
+      },
+    ]),
+);
+let liveRulers: WorkerGameView['rulers'] | null = null;
+setRulerSource((f) => (liveRulers ? (liveRulers[f] ?? null) : (startingRulers.get(f) ?? null)));
+
 /** A realm's emblem as an image URL for the map's name plates (cached per realm and year). */
 const emblemUrls = new Map<string, string>();
 function emblemUrl(owner: string): string | undefined {
@@ -555,6 +589,8 @@ export function App({ map, worker }: { map: MapInput; worker: Comlink.Remote<Wor
   const [game, setGame] = useState<WorkerGameView | null>(null);
   // Emblems follow the calendar (Latin realms take up coats of arms in the 12th century).
   setEmblemYear(game?.year ?? 1000);
+  setPortraitYear(game?.year ?? 1000);
+  liveRulers = game?.rulers ?? null;
   const [selected, setSelected] = useState<string | null>(null);
   const [econ, setEcon] = useState<SettlementDetail | null>(null);
   const [screen, setScreen] = useState<Screen>(initialScreen);

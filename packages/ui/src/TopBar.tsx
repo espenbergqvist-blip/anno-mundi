@@ -1,6 +1,7 @@
 import { useEffect, useRef } from 'react';
 import { t } from './i18n.ts';
 import { RealmMark } from './emblems/RealmMark.tsx';
+import { RulerPortrait, rulerName } from './portraits/PortraitOf.tsx';
 import { Icon as Glyph } from './icons/Icon.tsx';
 import { STAT_GLYPHS } from './icons/iconFor.ts';
 import { Tip } from './tips/Tip.tsx';
@@ -137,6 +138,11 @@ export function TopBar({
         {faction ? (
           <>
             <RealmMark id={faction.id} color={faction.color} size={24} />
+            <RulerPortrait
+              faction={faction.id}
+              size={26}
+              title={rulerName(faction.id) ?? undefined}
+            />
             <b>{faction.name}</b>
             <Tip
               testId="treasury-tip"

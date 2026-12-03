@@ -5,6 +5,7 @@
 import { useEffect, useMemo, useState } from 'react';
 import { t } from './i18n.ts';
 import { RealmMark } from './emblems/RealmMark.tsx';
+import { RulerPortrait, rulerName } from './portraits/PortraitOf.tsx';
 import fd from './frontdoor.module.css';
 
 // ---- title ----
@@ -319,6 +320,12 @@ export function RealmChooser(p: RealmChooserProps) {
             <div className={fd.cardHead}>
               <RealmMark id={realm.id} color={realm.color} size={72} />
               <h2 className={fd.cardTitle}>{realm.name}</h2>
+              {rulerName(realm.id) && (
+                <figure className={fd.ruler} data-testid="chooser-ruler">
+                  <RulerPortrait faction={realm.id} size={64} crop="bust" />
+                  <figcaption>{rulerName(realm.id)}</figcaption>
+                </figure>
+              )}
             </div>
             {realm.endonym && <p className={fd.endonym}>{realm.endonym}</p>}
             <p className={fd.facts}>

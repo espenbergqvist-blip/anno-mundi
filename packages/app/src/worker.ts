@@ -167,11 +167,33 @@ export interface WorkerGameView {
   idleArmies: { id: string; name: string; units: number; near: string }[];
   /** Phase 11: what the music follows (display only). */
   music: { atWar: boolean; siege: boolean; plague: boolean };
+  /** Phase 13a: each realm's ruler now, for portraits (display only). */
+  rulers: Record<
+    string,
+    { id: string; name: string; female: boolean; birthYear: number; traits: string[] }
+  >;
   /** Victory, defeat or the campaign's end, once reached; with the final ranking. */
   outcome: (Outcome & { ranking: { faction: string; name: string; score: number }[] }) | null;
 }
 
 let world = buildGameWorld();
+
+/** Every realm's living ruler, for portraits (display only; a few fields per realm). */
+function rulersOf(s: GameState): WorkerGameView['rulers'] {
+  const out: WorkerGameView['rulers'] = {};
+  for (const f of sortedIds(s.courts)) {
+    const c = s.characters[s.courts[f]!.ruler ?? ''];
+    if (!c || c.deathYear !== null) continue;
+    out[f] = {
+      id: c.id,
+      name: c.name,
+      female: c.female,
+      birthYear: c.birthYear,
+      traits: sortedIds(c.traits),
+    };
+  }
+  return out;
+}
 const aiSettings = aiSettingsFrom(balance);
 const militarySettings = militarySettingsFrom(balance);
 const courtSettings = courtSettingsFrom(balance);
@@ -444,6 +466,7 @@ function view(): WorkerGameView {
       const c = capitalOf(world, s.factions, f);
       return c && s.settlements[c]?.owner === f ? [c] : [];
     }),
+    rulers: rulersOf(s),
     goal: me ? goalProgress(world, s, me) : null,
     contacts: me ? contactsOf(world, s, me) : [],
     idle: me

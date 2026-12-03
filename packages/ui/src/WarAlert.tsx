@@ -6,6 +6,7 @@
 import { t } from './i18n.ts';
 import { Icon } from './icons/Icon.tsx';
 import { RealmMark } from './emblems/RealmMark.tsx';
+import { RulerPortrait, rulerName } from './portraits/PortraitOf.tsx';
 import styles from './ui.module.css';
 
 export interface WarAlertView {
@@ -52,6 +53,7 @@ export function WarDeclarations({
           <div key={i} className={styles.warItem} data-testid={`war-alert-${i}`}>
             <div className={styles.warTitle}>
               <RealmMark id={w.by} size={30} />
+              <RulerPortrait faction={w.by} size={40} title={rulerName(w.by) ?? undefined} />
               <b>{w.title}</b>
             </div>
             {w.lines.map((l, j) => (
