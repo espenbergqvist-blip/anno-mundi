@@ -9,7 +9,7 @@ import { Budget } from './budget.ts';
 import {
   aggressionFactorPct,
   armyActionsFor,
-  attackThresholdBp,
+  byDifficulty,
   factionStrength,
   frontStrength,
   planMilitary,
@@ -119,10 +119,12 @@ describe('war declarations at the front (Phase 13a)', () => {
 });
 
 describe('difficulty moves the thresholds (Phase 13a)', () => {
-  it('Normal keeps 1.3× and 60%; Hard and Very hard lower them; Easy raises them', () => {
+  it('Normal keeps 1.3×, 60% and ×1.3 walls; Hard and Very hard lower the bars; Easy raises them', () => {
     const levels = balance['difficulty.aiAggressionPct']!.value as number[];
     expect(levels.map((a) => aggressionFactorPct(base, a))).toEqual([80, 100, 120, 140]);
-    expect(levels.map((a) => attackThresholdBp(base, a))).toEqual([6480, 6000, 5520, 5040]);
+    const all = ['easy', 'normal', 'hard', 'very_hard'];
+    expect(all.map((d) => byDifficulty(base.attackMinBp, d))).toEqual([7500, 6000, 5500, 5000]);
+    expect(all.map((d) => byDifficulty(base.assaultMaxWallPct, d))).toEqual([100, 130, 140, 150]);
   });
 
   it('a border 1.2× in our favour is not enough on Normal but is on Hard', () => {
@@ -184,6 +186,24 @@ describe('armies act more than once a turn (Phase 13a)', () => {
     };
     expect(at('easy')).toBe(1);
     expect(at('normal')).toBe(2);
+  });
+
+  it('on Easy besieges a walled town it would storm on Normal', () => {
+    const walled = (difficulty: GameState['rules']['difficulty']) => {
+      const s = raid();
+      const cc = { ...s.settlements['cc']!, techBonus: { wallLevel: 1 } }; // palisade, ×1.2
+      const plan = planMilitary(
+        world,
+        { ...s, rules: { ...s.rules, difficulty }, settlements: { ...s.settlements, cc } },
+        'alpha',
+        base,
+        budgets(),
+      );
+      const order = plan.commands.find((c) => c.type === 'AttackSettlement');
+      return order?.type === 'AttackSettlement' ? order.assault : null;
+    };
+    expect(walled('normal')).toBe(true);
+    expect(walled('easy')).toBe(false);
   });
 
   it('is deterministic', () => {

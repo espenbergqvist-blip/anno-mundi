@@ -58,8 +58,6 @@ export interface MilitarySettings {
   declareWarReserveTurns: number;
   /** Phase 13a: share of difficulty aggression (above or below 100) applied to the war strength test. */
   aggressionThresholdPct: number;
-  /** Phase 13a: basis points the attack threshold drops per point of aggression above 100. */
-  attackMinBpPerAggressionPct: number;
   /** Phase 13a: Independent targets count as this many tiles further away. */
   independentTargetPenaltyTiles: number;
   /** Phase 13a: actions an army may take in one turn while it has movement left, by difficulty. */
@@ -67,8 +65,10 @@ export interface MilitarySettings {
   /** Phase 13a: the military planner's own work-unit cap per realm per turn. */
   targetsCap: number;
   maxWars: number;
-  attackMinBp: number;
-  assaultMaxWallPct: number;
+  /** Win chance (bp) needed to attack, by difficulty [Easy, Normal, Hard, Very hard]. */
+  attackMinBp: readonly number[];
+  /** Highest wall multiplier the AI storms rather than besieges, by difficulty. */
+  assaultMaxWallPct: readonly number[];
   fieldArmyPerSettlements: number;
   pathNodes: number;
   /** Weighted A* for computer searches (`ai.pathHeuristicPct`); default 100 (exact). */
@@ -154,21 +154,15 @@ export function aggressionFactorPct(settings: MilitarySettings, aggressionPct: n
   );
 }
 
-/** The win chance an army needs before it attacks, lowered by difficulty aggression (Phase 13a). */
-export function attackThresholdBp(settings: MilitarySettings, aggressionPct: number): number {
-  return Math.min(
-    10000,
-    Math.max(
-      0,
-      settings.attackMinBp - (aggressionPct - 100) * settings.attackMinBpPerAggressionPct,
-    ),
-  );
+/** A per-difficulty balance value [Easy, Normal, Hard, Very hard]; Normal when unknown (Phase 13a). */
+export function byDifficulty(list: readonly number[], difficulty: string | undefined): number {
+  const level = DIFFICULTIES.indexOf((difficulty ?? 'normal') as (typeof DIFFICULTIES)[number]);
+  return list[level < 0 ? 1 : level] ?? list[1] ?? 0;
 }
 
-/** Actions an army may take in one turn at a difficulty (Phase 13a); Normal when unknown. */
+/** Actions an army may take in one turn at a difficulty (Phase 13a). */
 export function armyActionsFor(settings: MilitarySettings, difficulty: string | undefined): number {
-  const level = DIFFICULTIES.indexOf((difficulty ?? 'normal') as (typeof DIFFICULTIES)[number]);
-  return Math.max(1, settings.armyActionsPerTurn[level < 0 ? 1 : level] ?? 1);
+  return Math.max(1, byDifficulty(settings.armyActionsPerTurn, difficulty));
 }
 
 function side(
@@ -403,7 +397,8 @@ export function planMilitary(
 
   // 4. Army actions. Phase 13a: an army may act again while it has movement left (march, then
   // attack; or attack again after a victory, which costs only part of its movement).
-  const attackMin = attackThresholdBp(settings, aggression);
+  const attackMin = byDifficulty(settings.attackMinBp, s.rules.difficulty);
+  const assaultMax = byDifficulty(settings.assaultMaxWallPct, s.rules.difficulty);
   const actionsPerTurn = armyActionsFor(settings, s.rules.difficulty);
   /** One action for an army; true when it acted and may have movement left to act again. */
   const actOnce = (aid: string): boolean => {
@@ -517,8 +512,7 @@ export function planMilitary(
             onCapture,
           });
         if (wall <= 100) return chance >= attackMin && attack('balanced', true);
-        if (wall <= settings.assaultMaxWallPct && chance >= attackMin)
-          return attack('aggressive', true);
+        if (wall <= assaultMax && chance >= attackMin) return attack('aggressive', true);
         if (!st.siege) {
           attack('balanced', false);
           return false; // a siege ends the army's turn
@@ -592,7 +586,7 @@ export function planMilitary(
       100,
       id.length,
     );
-    if (chance >= settings.attackMinBp)
+    if (chance >= attackMin)
       issue({ type: 'Sally', factionId: faction, settlementId: id, stance: 'balanced' });
   }
   return { commands: out, state: s, events };

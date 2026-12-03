@@ -727,10 +727,6 @@
     "value": 50,
     "why": "Phase 13a: half of a difficulty's aggression above or below Normal moves the war strength test (130% at Normal, about 108% at Hard, 93% at Very hard, 163% at Easy)."
   },
-  "ai.attackMinBpPerAggressionPct": {
-    "value": 12,
-    "why": "Phase 13a: each point of difficulty aggression above Normal lowers the attack threshold by 0.12 points of win chance (60% at Normal, about 55% at Hard, 50% at Very hard, 65% at Easy)."
-  },
   "ai.independentTargetPenaltyTiles": {
     "value": 15,
     "why": "Phase 13a: armies prefer enemy realms to unclaimed land: an Independent settlement counts as 15 tiles further away when choosing a target (armies chased Independents three times as often as enemies)."
@@ -743,13 +739,13 @@
     "value": 2,
     "why": "AI factions avoid being in more than this many wars (brief §5.15)."
   },
-  "ai.attackMinBp": {
-    "value": 6000,
-    "why": "Field armies attack at an estimated win chance of at least 60% (brief §5.15)."
+  "ai.attackMinBpByDifficulty": {
+    "value": [7500, 6000, 5500, 5000],
+    "why": "Computer armies attack, assault or sally at an estimated win chance of at least this, at Easy, Normal, Hard and Very hard (brief §5.15: 60% at Normal). Phase 13a: Easy waits for 75% so a gentler game stays gentle; Hard and Very hard take closer fights."
   },
-  "ai.assaultMaxWallPct": {
-    "value": 130,
-    "why": "Assault walls only when the effective multiplier is at most ×1.3, otherwise besiege (brief §5.15)."
+  "ai.assaultMaxWallPctByDifficulty": {
+    "value": [100, 130, 140, 150],
+    "why": "Computer armies storm walls only when the effective wall multiplier is at most this, otherwise they besiege (brief §5.15: ×1.3 at Normal), at Easy, Normal, Hard and Very hard. Phase 13a: on Easy they never storm walls (×1.0 means only unwalled towns are assaulted), so the player has time to relieve a siege."
   },
   "ai.spendingWarBp": {
     "value": [3000, 6000, 1000],
@@ -905,7 +901,7 @@
   },
   "difficulty.aiAggressionPct": {
     "value": [60, 100, 140, 180],
-    "why": "How readily computer realms declare war and demand vassalage at Easy, Normal, Hard and Very hard, percent of normal (brief §5.15 'diplomatic aggression'). Phase 13a: widened from 70/100/115/130, which changed little; aggression now also lowers the war strength test and the attack threshold (ai.aggressionThresholdPct, ai.attackMinBpPerAggressionPct)."
+    "why": "How readily computer realms declare war and demand vassalage at Easy, Normal, Hard and Very hard, percent of normal (brief §5.15 'diplomatic aggression'). Phase 13a: widened from 70/100/115/130, which changed little; aggression now also moves the war strength test (ai.aggressionThresholdPct); attack and assault thresholds are set per difficulty (ai.attackMinBpByDifficulty, ai.assaultMaxWallPctByDifficulty)."
   },
   "tech.baseBp": {
     "value": 50,
