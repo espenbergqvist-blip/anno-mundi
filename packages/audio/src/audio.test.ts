@@ -37,7 +37,7 @@ import {
   type Listener,
 } from './ambience.ts';
 import { RECIPES, SOUND_EVENTS, stingCue } from './sfx.ts';
-import { normaliseGain, sliderGain } from './engine.ts';
+import { normaliseGain, measureLevels, sliderGain } from './engine.ts';
 import { WORLD_REGIONS } from '../../sim/src/data/schemas.ts';
 
 /** Estimated pitch by autocorrelation over a window after the attack. */
@@ -333,7 +333,27 @@ describe('interface sounds', () => {
     expect(sliderGain(100)).toBe(1);
     expect(sliderGain(50)).toBeCloseTo(0.25, 9);
     expect(normaliseGain(0.05, 'loop')).toBeCloseTo(2, 9);
-    expect(normaliseGain(0.001, 'loop')).toBe(6);
+    expect(normaliseGain(0.001, 'loop')).toBe(20);
     expect(normaliseGain(0, 'shot')).toBe(1);
+    // Phase 16b: never past full scale. A short sound (quiet on average, loud at its peak) is
+    // lifted only until its peak reaches full scale; a soft file goes all the way to its target.
+    expect(normaliseGain(0.02, 'shot', 0.7)).toBeCloseTo(1 / 0.7, 9);
+    expect(normaliseGain(0.004, 'shot', 0.05)).toBeCloseTo(20, 9);
+    expect(normaliseGain(0.0075, 'loop', 0.06)).toBeCloseTo(0.1 / 0.0075, 9);
+    for (const [rms, peak] of [
+      [0.02, 0.95],
+      [0.3, 1],
+      [0.001, 0.9],
+      [0.01, 0.01],
+    ] as const)
+      expect(normaliseGain(rms, 'shot', peak) * peak).toBeLessThanOrEqual(1 + 1e-12);
+    const stereo = {
+      numberOfChannels: 2,
+      getChannelData: (c: number) =>
+        c === 0 ? new Float32Array(64).fill(0.5) : Float32Array.from([0, -0.9, 0.2]),
+    };
+    const m = measureLevels(stereo);
+    expect(m.rms).toBeCloseTo(0.5, 6);
+    expect(m.peak).toBeCloseTo(0.9, 6);
   });
 });

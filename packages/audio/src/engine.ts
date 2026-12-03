@@ -90,6 +90,8 @@ export interface AudioDebug {
   events: string[];
   recordings: number;
   master: number;
+  /** The loudest sample leaving the game in the last ~46 ms (0 = silence), for the tests. */
+  outputPeak: number;
 }
 
 export interface AudioApi {
@@ -113,14 +115,28 @@ export function sliderGain(v: number): number {
 }
 
 /** Loudness target for recordings (root-mean-square), so every file plays at a similar level. */
-const TARGET_RMS = { loop: 0.1, shot: 0.16 } as const;
-/** Gain for a recording measured at `measured` RMS, never boosting quiet files more than 6×. */
-export function normaliseGain(measured: number, kind: 'loop' | 'shot'): number {
+export const TARGET_RMS = { loop: 0.1, shot: 0.16 } as const;
+/** No file is lifted so far that its loudest moment passes full scale (it would distort). */
+export const PEAK_CEILING = 1;
+/** The most a quiet file is lifted (Phase 16b: was 6; the peak limit now guards against noise). */
+export const MAX_LIFT = 20;
+/**
+ * Gain for a recording measured at `measured` RMS with loudest sample `peak`: towards the target,
+ * but never past full scale. Phase 16b: short sounds with silence around them (coins, the seal)
+ * measured "quiet" and were lifted up to 4× past full scale; soft files stopped at 6× short of it.
+ */
+export function normaliseGain(measured: number, kind: 'loop' | 'shot', peak = 0): number {
   if (!(measured > 0)) return 1;
-  return Math.min(6, Math.max(0.1, TARGET_RMS[kind] / measured));
+  const toTarget = TARGET_RMS[kind] / measured;
+  const toCeiling = peak > 0 ? PEAK_CEILING / peak : Infinity;
+  return Math.min(MAX_LIFT, Math.max(0.1, Math.min(toTarget, toCeiling)));
 }
 
-function measureRms(buf: AudioBuffer): number {
+/** Loudness (every 16th value of the first channel) and the loudest sample of any channel. */
+export function measureLevels(buf: {
+  numberOfChannels: number;
+  getChannelData(c: number): Float32Array;
+}): { rms: number; peak: number } {
   const ch = buf.getChannelData(0);
   let s = 0;
   let n = 0;
@@ -128,7 +144,15 @@ function measureRms(buf: AudioBuffer): number {
     s += ch[i]! * ch[i]!;
     n++;
   }
-  return Math.sqrt(s / Math.max(1, n));
+  let peak = 0;
+  for (let c = 0; c < buf.numberOfChannels; c++) {
+    const d = buf.getChannelData(c);
+    for (let i = 0; i < d.length; i++) {
+      const a = Math.abs(d[i]!);
+      if (a > peak) peak = a;
+    }
+  }
+  return { rms: Math.sqrt(s / Math.max(1, n)), peak };
 }
 
 interface MusicPlayer {
@@ -155,6 +179,7 @@ export function createAudio(baseUrl: string): AudioApi {
   let ctx: AudioContext | null = null;
   let settings: AudioSettings = { ...DEFAULT_AUDIO };
   let master: GainNode | null = null;
+  let meter: AnalyserNode | null = null;
   const bus: Partial<Record<'music' | 'ambience' | 'ui' | 'voice', GainNode>> = {};
   let duck: GainNode | null = null;
   let blurred = false;
@@ -189,7 +214,8 @@ export function createAudio(baseUrl: string): AudioApi {
         const res = await fetch(`${baseUrl}${rec.file}`);
         if (!res.ok) return null;
         const buf = await ctx.decodeAudioData(await res.arrayBuffer());
-        return { buf, norm: normaliseGain(measureRms(buf), rec.loop ? 'loop' : 'shot') };
+        const { rms, peak } = measureLevels(buf);
+        return { buf, norm: normaliseGain(rms, rec.loop ? 'loop' : 'shot', peak) };
       } catch {
         return null;
       }
@@ -264,6 +290,15 @@ export function createAudio(baseUrl: string): AudioApi {
       const buf = n.perc ? percBuffer(n.perc) : noteBuffer(n.inst!, n.freq!, n.len);
       playBuffer(buf, dest, t0 + n.at, n.gain * gain);
     }
+  }
+
+  function outputPeak(): number {
+    if (!meter) return 0;
+    const d = new Float32Array(meter.fftSize);
+    meter.getFloatTimeDomainData(d);
+    let p = 0;
+    for (const x of d) p = Math.max(p, Math.abs(x));
+    return p;
   }
 
   // ---- channels ----
@@ -500,6 +535,9 @@ export function createAudio(baseUrl: string): AudioApi {
       ctx = new C();
       master = ctx.createGain();
       master.connect(ctx.destination);
+      meter = ctx.createAnalyser();
+      meter.fftSize = 2048;
+      master.connect(meter);
       duck = ctx.createGain();
       for (const k of ['music', 'ambience', 'ui', 'voice'] as const) {
         const g = ctx.createGain();
@@ -574,6 +612,7 @@ export function createAudio(baseUrl: string): AudioApi {
         events: [...events],
         recordings: known.size,
         master: master ? master.gain.value : 0,
+        outputPeak: outputPeak(),
       };
     },
     recordings: () => recordingsMap().then((m) => [...m.values()]),
