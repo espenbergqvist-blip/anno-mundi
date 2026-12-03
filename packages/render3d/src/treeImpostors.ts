@@ -12,6 +12,7 @@
 import * as THREE from 'three';
 import sheet from './treeSheet.json';
 import colourUrl from '../assets/trees/trees_colour.webp?url';
+import { fxTime, SEASON_GLSL, seasonW, weatherShow, weatherTime } from './seasons.ts';
 import shapeUrl from '../assets/trees/trees_shape.webp?url';
 
 export type VariantName = (typeof sheet.variants)[number]['name'];
@@ -50,6 +51,18 @@ const uniforms = {
   uFog: { value: null as THREE.Texture | null },
   uFogOn: { value: 0 },
   uTiles: { value: new THREE.Vector2(1, 1) },
+  // Seasons (Phase 14a): the terrain's snow and the shared season uniforms (linkTreeSeasons).
+  uSnow: { value: null as THREE.Texture | null },
+  uSnowNorth: { value: -1 },
+  uSnowSouth: { value: -1 },
+  uEquatorRow: { value: 0 },
+  uCols: { value: 1 },
+  uRows: { value: 1 },
+  uNoise: { value: null as THREE.Texture | null },
+  uSeasonW: seasonW,
+  uWeatherTime: weatherTime,
+  uFxTime: fxTime,
+  uWeatherShow: weatherShow,
 };
 
 /** Shares the terrain's fog of war with the plants, so unseen land veils them too. */
@@ -62,6 +75,27 @@ export function linkTreeFog(
   uniforms.uFog = fog;
   uniforms.uFogOn = fogOn;
   uniforms.uTiles.value.set(cols, rows);
+}
+/**
+ * Shares the terrain's seasonal snow (its uniform objects, so the snow blend moves both) and its
+ * noise with the plants: snow settles on their upward-facing parts where it lies on the ground.
+ */
+export function linkTreeSeasons(t: {
+  uSnow: { value: THREE.Texture };
+  uSnowNorth: { value: number };
+  uSnowSouth: { value: number };
+  uEquatorRow: { value: number };
+  uCols: { value: number };
+  uRows: { value: number };
+  uNoise: { value: THREE.Texture };
+}): void {
+  uniforms.uSnow = t.uSnow;
+  uniforms.uSnowNorth = t.uSnowNorth;
+  uniforms.uSnowSouth = t.uSnowSouth;
+  uniforms.uEquatorRow = t.uEquatorRow;
+  uniforms.uCols = t.uCols;
+  uniforms.uRows = t.uRows;
+  uniforms.uNoise = t.uNoise;
 }
 function textures(): void {
   if (uniforms.uColour.value) return;
@@ -128,13 +162,47 @@ export function impostorMaterials(): {
     s.fragmentShader = s.fragmentShader
       .replace(
         '#include <common>',
-        '#include <common>\nuniform sampler2D uColour;\nuniform sampler2D uShape;\nuniform sampler2D uFog;\nuniform float uFogOn;\nuniform vec2 uTiles;\nvarying vec2 vBbUv;\nvarying vec3 vBbWorld;',
+        `#include <common>
+uniform sampler2D uColour, uShape, uFog, uSnow, uNoise;
+uniform float uFogOn, uSnowNorth, uSnowSouth, uEquatorRow, uCols, uRows;
+uniform vec2 uTiles;
+varying vec2 vBbUv;
+varying vec3 vBbWorld;
+float vnoise(vec2 p) { return texture(uNoise, (p + 0.5) / 256.0).r; }
+${SEASON_GLSL}`,
       )
       .replace(
         '#include <map_fragment>',
         `${COVERAGE}\n  vec3 bbCol = texture2D(uColour, vBbUv).rgb;
   bbCol = mix(vec3(dot(bbCol, vec3(0.299, 0.587, 0.114))), bbCol, 1.25);
-  diffuseColor.rgb *= bbCol * 1.3;
+  diffuseColor.rgb *= bbCol * 1.3;`,
+      )
+      .replace(
+        '#include <normal_fragment_begin>',
+        `float faceDirection = 1.0;
+  vec2 bbN = bbShape.xy * 2.0 - 1.0;
+  vec3 normal = normalize(vec3(bbN, sqrt(max(0.0, 1.0 - dot(bbN, bbN)))));
+  vec3 nonPerturbedNormal = normal;
+  {
+    // Seasons (Phase 14a): the leaves take the season's colour (greens towards ochre in autumn,
+    // dormant and grey in winter), weather fronts dim them like the land beneath, and snow
+    // settles on their upward-facing parts where it lies on the ground.
+    vec2 tc = vec2(mod(vBbWorld.x, uCols), clamp(vBbWorld.z, 0.0, uRows - 0.001));
+    float latN = (uEquatorRow - tc.y) / 4.0;
+    float veg = smoothstep(-0.01, 0.05, bbCol.g - bbCol.r);
+    diffuseColor.rgb = seasonGrade(diffuseColor.rgb, latN, veg, 1.0, vnoise(vBbWorld.xz * 3.1));
+    if (uWeatherShow > 0.0)
+      diffuseColor.rgb = mix(diffuseColor.rgb, underWeather(diffuseColor.rgb, weatherAt(vBbWorld.xz, latN, 0.0)), uWeatherShow);
+    float snow = seasonalSnow(tc, vBbWorld.xz);
+    if (snow > 0.0) {
+      float up = dot(normal, normalize(mat3(viewMatrix) * vec3(0.0, 1.0, 0.0)));
+      float flake = vnoise(vBbWorld.xz * 40.0 + vBbWorld.y * 23.0);
+      // On the lit tops of the branches; the dark hollows inside the crown stay dark.
+      float lit = smoothstep(0.03, 0.16, dot(bbCol, vec3(0.3, 0.59, 0.11)));
+      float lying = snow * smoothstep(0.25, 0.7, up + (flake - 0.5) * 0.7) * lit;
+      diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.9, 0.93, 0.98), lying * 0.75);
+    }
+  }
   // Fog of war, as on the terrain: unseen land is muted, cooler and a little darker.
   if (uFogOn > 0.0) {
     float vis = texture2D(uFog, vec2(mod(vBbWorld.x, uTiles.x), vBbWorld.z) / uTiles).r;
@@ -142,13 +210,6 @@ export function impostorMaterials(): {
     vec3 veiled = mix(diffuseColor.rgb, vec3(g), 0.6) * vec3(0.74, 0.77, 0.84) * 0.9 + vec3(0.025, 0.03, 0.045);
     diffuseColor.rgb = mix(veiled, diffuseColor.rgb, smoothstep(0.0, 1.0, vis));
   }`,
-      )
-      .replace(
-        '#include <normal_fragment_begin>',
-        `float faceDirection = 1.0;
-  vec2 bbN = bbShape.xy * 2.0 - 1.0;
-  vec3 normal = normalize(vec3(bbN, sqrt(max(0.0, 1.0 - dot(bbN, bbN)))));
-  vec3 nonPerturbedNormal = normal;`,
       );
   };
   material.customProgramCacheKey = () => 'tree-impostor';
