@@ -800,3 +800,40 @@ Display only, in `packages/render3d` and the app. `sim`, `ai` and the save forma
 5. a sky event whose year the turn crossed.
 
 The camera flies there (`flyTo`, locked, 3.2 s, ppt 30, or 14 for the sky). Letterbox bars and a caption show; sky events add a night band and an SVG comet or star. The turn summary, war and attack cards, realm events, outliner, legend, minimap and help line wait. The cinematic ends after 4.8 s, or on Escape (a capturing key listener) or a click. Sky events (Halley's comet returns and the new star of 1054) and world event places are data, validated by `CinematicsFileSchema` and `validate-data`. The test hook `__anno.cinematic(events, yearBefore?, yearAfter?, ms?)` plays one for browser tests and screenshots.
+
+## 39. Phase 15a implementation notes (3 December 2026): ambitions, era crises, rulers with memory
+
+Game rules change in this phase. **Save format 15** (`MIGRATIONS[14]`: grievances become `old` memories, and empty `ambitions` and `crises` are added; fixture `tests/fixtures/save_v14.json`). The golden hash is now `325d7a90a0c2eeef`: the test world has no ambitions or crises, so the hash changed only because the state has the new `memories`, `ambitions` and `crises` fields.
+
+**Rulers with memory** (`packages/sim/src/diplomacy/memory.ts`). `Relation.memories[faction]` is a list of `{kind, amount (signed attitude points), turn, place?}`, at most `memory.maxPerPair` per pair (the weakest goes first).
+- Grudges: `warDeclared`, `treatyBroken`, `landTaken`, `sacked`, `assassination`, `event`, `old`.
+- Gratitude: `defended`, `gift`, `landGiven`.
+- Callers: captures, assassins and successions (`turn.ts`); war declarations, allies joining and the yearly fade (`diplomacy/upkeep.ts`); gifts and towns given (`deals.ts`); story effects (`story.ts`).
+- `memoryParts` turns memories into attitude parts (`memory.<kind>`), grudges and gratitude each capped at `memory.cap`.
+- A ruler's **temperament** comes from trait tags (`temperament.grudge` and `temperament.gratitude` in `traits.json`). It sets how fast grudges and gratitude fade each year (`softPct` and `hardPct` of the steady speed).
+- A new ruler lets `successionForgetPct` of every memory go. Winning a town back forgets its `landTaken` memory.
+
+**Ambitions** (`events/ambitions.ts`, data in `data/ambitions/`, schema `AmbitionSchema`).
+- Each ambition has an era (`ambition.eraYears`: 1000, 1150, 1350), 1–4 steps, and needs the game can test: `holds`, `holdsSome`, `settlements`, `settlementsPct`, `cityTier`, `treasury`, `incomePct`, `alliances`, `vassals`, `ships`, `building`, `standing`, `tech` and `cultureLands`.
+- `ambitionsOf` gives a realm its own ambitions; a realm with fewer than 2 of its own also gets the generic ones that fit it (`eligible`: any, coastal, or authority).
+- All are open once their era begins (owner decision). `resolveAmbitions` runs after the world events each turn. A done step stays done, and several can be done in one turn.
+- A baseline (settlements and income when first seen) gives "twice the realm" its meaning.
+- A finished ambition pays coin (`incomeTurns` × last income), reputation and standing once. Its `bonus` effects join the realm-wide bonus in `refreshTechBonus`, like a technology's.
+- 158 ambitions: 150 for the 33 featured realms (4–5 each) and 8 generic. `validate-data` checks places, buildings, technologies and realms, and requires 3–5 for each featured realm.
+
+**The computer pursues them** (`packages/ai/src/militaryAi.ts`). `ambitionTargets` lists the places its current steps name. Its armies count those places as `ai.ambitionTargetPullTiles` nearer. A neighbour holding one scores `ai.ambitionWarBonusPct` higher as a war target. The strength test and every other rule still apply, so an out-of-reach ambition simply has no effect, and the computer is never stuck pursuing it. Diplomacy shows the same list as "Wants:".
+
+**Era crises** (`events/crises.ts`, data in `data/crises/crises.json`, schema `CrisisSchema`). A crisis wraps a world event, which then no longer fires by itself (`crisisOfEvent`). Its stages:
+1. **Warning** in its window: a yearly chance, certain in the last year. The realms with a town in its region are threatened, except those of `spareReligions`. For a crusade, realms of `callReligions` are called. Computer realms choose at once (`aiChoice`); players choose with the `PrepareForCrisis` command, which costs `costIncomeTurns` × last income.
+2. **Outbreak** `warningYears` later. Realms that never chose take the free choice. The world event fires; a new power passes over towns whose owners fortified (`avoid` in `fireWorldEvent`). Realms that submitted pay `crisis.tributePct` of a year's income for `crisis.tributeYears` and stay at peace; the other threatened realms are at war with the power. The crusader host gains `crisis.answerUnits` per realm that answered, and called realms gain or lose standing.
+3. **Raging** for `ragingYears`. A horde gains its `reinforce` units each year. The plague uses the crisis's `plagueLossPct`; care cuts losses to `crisis.carePct`, and quarantine cuts spread into the realm to `crisis.quarantinePct`. Granaries give `preparedBonus`.
+4. **Aftermath** for `aftermathYears`: `aftermathBonus` for the realms that were threatened.
+
+Severity scales losses and reinforcements by difficulty (`crisis.severityPct` 60/100/115/130; owner decision: historically brutal, softened on Easy). There are five crises: the Seljuk and Mongol hordes, the call to the crusade (a new spawn event `first_crusade` and emergent realm `latin_jerusalem`), the Great Mortality, and the cold years. `validate-data` checks that each wraps a world event of the right kind, that its choices fit the kind, that units and faiths exist, and that every role has a free choice.
+
+**Interface.**
+- The Ambitions window (`packages/ui/src/Ambitions.tsx`, J, top bar), from `ambitionsView` (`packages/app/src/workerAmbitions.ts`).
+- Crisis cards reuse the realm event card (`StoryDialog`, key `crisis:<id>`, with a note line and unaffordable choices greyed).
+- Diplomacy shows "Wants:" and the memories with the ruler's temperament.
+- Turn summary lines (`court.ts`) and a Chronicle kind `ambition`.
+- The console hook `__anno.crisis(id)` announces a crisis at once, for checks and screenshots; it is not part of the turn log.

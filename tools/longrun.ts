@@ -53,6 +53,9 @@ interface SeedResult {
   turns: number;
   finalHash: string;
   worstTurnMs: number;
+  /** The turn that was slowest, and the average turn time per 100 turns (ms). */
+  worstTurnAt: number;
+  avgTurnMsPer100: number[];
   revolts: number;
   riots: number;
   bankruptcies: number;
@@ -143,6 +146,8 @@ for (let seed = seedStart; seed < seedStart + seeds; seed++) {
     turns,
     finalHash: '',
     worstTurnMs: 0,
+    worstTurnAt: 0,
+    avgTurnMsPer100: [],
     revolts: 0,
     riots: 0,
     bankruptcies: 0,
@@ -197,7 +202,13 @@ for (let seed = seedStart; seed < seedStart + seeds; seed++) {
       court,
       diplomacy,
     );
-    r.worstTurnMs = Math.max(r.worstTurnMs, performance.now() - t0);
+    const ms = performance.now() - t0;
+    if (ms > r.worstTurnMs) {
+      r.worstTurnMs = ms;
+      r.worstTurnAt = t + 1;
+    }
+    const block = Math.floor(t / 100);
+    r.avgTurnMsPer100[block] = (r.avgTurnMsPer100[block] ?? 0) + ms / 100;
     if (r.gunpowderMedYear === null) {
       const st = res.state;
       const hit = MEDITERRANEAN.some((sid) => {
@@ -292,9 +303,10 @@ for (let seed = seedStart; seed < seedStart + seeds; seed++) {
   }
   r.livingCharacters = Object.values(s.characters).filter((c) => c.deathYear === null).length;
   r.worstTurnMs = Math.round(r.worstTurnMs);
+  r.avgTurnMsPer100 = r.avgTurnMsPer100.map((x) => Math.round(x));
   results.push(r);
   console.log(
-    `seed ${seed}: ${turns} turns, worst turn ${r.worstTurnMs} ms, wars ${r.wars}, battles ${r.battles}, captures ${r.captures} (first turn ${r.firstCaptureTurn ?? '—'}), riots ${r.riots}, revolts ${r.revolts}, invariant failures ${r.invariantFailures.length}; successions ${r.successions}, dynasties ended ${r.dynastiesEnded.join(' ') || 'none'}, realms conquered ${r.realmsConquered.join(' ') || 'none'}, living characters ${r.livingCharacters}, agents recruited ${r.agentsRecruited}, agent actions ${r.agentActions} (${r.agentSuccesses} succeeded), deals ${r.deals}, sanctioned wars ${r.sanctionedWars}, realm events ${r.stories}, sea battles ${r.seaBattles}, blockades ${r.blockades}, fleets at end ${r.fleetsAtEnd}, AI budget (highest realm average) ${r.maxAvgBudgetPct}% (${r.maxAvgBudgetRealm}), memory ${r.memoryMb} MB (live heap ${r.liveHeapMb ?? '—'} MB), save ${r.saveKb} KB, gunpowder in the Mediterranean ${r.gunpowderMedYear ?? 'not yet'}, largest realm ${r.maxSharePct}% (${r.maxShareRealm}), playable alive at turn 100 ${r.playableAliveAt100Pct ?? '—'}%, alliances at end ${r.alliances}; ambition steps ${r.ambitionSteps}, ambitions fulfilled ${r.ambitionsDone}; crises ${r.crises.join('; ') || 'none'}`,
+    `seed ${seed}: ${turns} turns, worst turn ${r.worstTurnMs} ms (turn ${r.worstTurnAt}), average per 100 turns ${r.avgTurnMsPer100.join('/')} ms, wars ${r.wars}, battles ${r.battles}, captures ${r.captures} (first turn ${r.firstCaptureTurn ?? '—'}), riots ${r.riots}, revolts ${r.revolts}, invariant failures ${r.invariantFailures.length}; successions ${r.successions}, dynasties ended ${r.dynastiesEnded.join(' ') || 'none'}, realms conquered ${r.realmsConquered.join(' ') || 'none'}, living characters ${r.livingCharacters}, agents recruited ${r.agentsRecruited}, agent actions ${r.agentActions} (${r.agentSuccesses} succeeded), deals ${r.deals}, sanctioned wars ${r.sanctionedWars}, realm events ${r.stories}, sea battles ${r.seaBattles}, blockades ${r.blockades}, fleets at end ${r.fleetsAtEnd}, AI budget (highest realm average) ${r.maxAvgBudgetPct}% (${r.maxAvgBudgetRealm}), memory ${r.memoryMb} MB (live heap ${r.liveHeapMb ?? '—'} MB), save ${r.saveKb} KB, gunpowder in the Mediterranean ${r.gunpowderMedYear ?? 'not yet'}, largest realm ${r.maxSharePct}% (${r.maxShareRealm}), playable alive at turn 100 ${r.playableAliveAt100Pct ?? '—'}%, alliances at end ${r.alliances}; ambition steps ${r.ambitionSteps}, ambitions fulfilled ${r.ambitionsDone}; crises ${r.crises.join('; ') || 'none'}`,
   );
 }
 

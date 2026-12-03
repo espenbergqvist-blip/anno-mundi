@@ -105,42 +105,42 @@ test('the game can be played with the keyboard only', async ({ page }) => {
   await tabTo(page, '[data-testid="key-endTurn"]');
   await page.keyboard.press('Enter');
   await expect(page.getByTestId('keys-message')).toContainText('Press the new key');
-  await page.keyboard.press('j');
-  await expect(page.getByTestId('key-endTurn-key')).toHaveText('J');
+  await page.keyboard.press('q');
+  await expect(page.getByTestId('key-endTurn-key')).toHaveText('Q');
   // A key that another action uses: the two swap.
   await page.keyboard.press('Enter');
   await page.keyboard.press('p');
   await expect(page.getByTestId('keys-message')).toContainText('took its old key');
   await expect(page.getByTestId('key-endTurn-key')).toHaveText('P');
-  await expect(page.getByTestId('key-political-key')).toHaveText('J');
-  // ... and back: End the turn on J, the political map on P again.
+  await expect(page.getByTestId('key-political-key')).toHaveText('Q');
+  // ... and back: End the turn on Q, the political map on P again.
   await page.keyboard.press('Enter');
-  await page.keyboard.press('j');
-  await expect(page.getByTestId('key-endTurn-key')).toHaveText('J');
+  await page.keyboard.press('q');
+  await expect(page.getByTestId('key-endTurn-key')).toHaveText('Q');
   await expect(page.getByTestId('key-political-key')).toHaveText('P');
   // Reserved keys are refused.
   await page.keyboard.press('Enter');
   await page.keyboard.press('Tab');
   await expect(page.getByTestId('keys-message')).toContainText('kept for moving');
-  await expect(page.getByTestId('key-endTurn-key')).toHaveText('J');
+  await expect(page.getByTestId('key-endTurn-key')).toHaveText('Q');
   // Escape goes back to Settings, and again to the map.
   await page.keyboard.press('Escape');
   await expect(keys).toHaveCount(0);
   await expect(page.getByTestId('settings')).toBeVisible();
   await page.keyboard.press('Escape');
   await expect(page.getByTestId('settings')).toHaveCount(0);
-  await expect(page.getByTestId('help-line')).toContainText('J ends the turn');
-  // T no longer ends the turn; J does.
+  await expect(page.getByTestId('help-line')).toContainText('Q ends the turn');
+  // T no longer ends the turn; Q does.
   const turn = await page.getByTestId('turn').textContent();
   await page.keyboard.press('t');
   await page.waitForTimeout(500);
   await expect(page.getByTestId('turn')).toHaveText(turn ?? '');
-  await endTurnWith(page, 'j');
+  await endTurnWith(page, 'q');
 
   await page.reload();
   await startByKeyboard(page);
-  await expect(page.getByTestId('help-line')).toContainText('J ends the turn');
-  await endTurnWith(page, 'j');
+  await expect(page.getByTestId('help-line')).toContainText('Q ends the turn');
+  await endTurnWith(page, 'q');
   // Reset to defaults from the key list (H).
   await page.keyboard.press('h');
   await expect(keys).toBeVisible();
