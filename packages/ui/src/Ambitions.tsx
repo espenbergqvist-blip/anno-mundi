@@ -32,7 +32,11 @@ export interface AmbitionsView {
 function rewardText(r: AmbitionRowView): string {
   const parts: string[] = [];
   if (r.reward.incomeTurns)
-    parts.push(t('ambition.reward.coin', { n: r.reward.coin, turns: r.reward.incomeTurns }));
+    parts.push(
+      r.reward.coin
+        ? t('ambition.reward.coin', { n: r.reward.coin, turns: r.reward.incomeTurns })
+        : t('ambition.reward.turns', { turns: r.reward.incomeTurns }),
+    );
   if (r.reward.reputation) parts.push(t('ambition.reward.reputation', { n: r.reward.reputation }));
   if (r.reward.standing) parts.push(t('ambition.reward.standing', { n: r.reward.standing }));
   for (const b of r.bonus)

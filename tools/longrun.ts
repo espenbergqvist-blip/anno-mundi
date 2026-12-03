@@ -63,6 +63,10 @@ interface SeedResult {
   dynastiesEnded: string[];
   realmsConquered: string[];
   stories: number;
+  /** Phase 15a: ambition steps and fulfilled ambitions; crises as `id@turn: stage`. */
+  ambitionSteps: number;
+  ambitionsDone: number;
+  crises: string[];
   seaBattles: number;
   blockades: number;
   fleetsAtEnd: number;
@@ -149,6 +153,9 @@ for (let seed = seedStart; seed < seedStart + seeds; seed++) {
     dynastiesEnded: [],
     realmsConquered: [],
     stories: 0,
+    ambitionSteps: 0,
+    ambitionsDone: 0,
+    crises: [],
     seaBattles: 0,
     blockades: 0,
     fleetsAtEnd: 0,
@@ -217,6 +224,15 @@ for (let seed = seedStart; seed < seedStart + seeds; seed++) {
       else if (e.type === 'Battle') r.battles++;
       else if (e.type === 'Succession') r.successions++;
       else if (e.type === 'StoryResolved') r.stories++;
+      else if (e.type === 'AmbitionStep') r.ambitionSteps++;
+      else if (e.type === 'AmbitionDone') r.ambitionsDone++;
+      else if (e.type === 'CrisisWarning')
+        r.crises.push(
+          `${e.crisis}@${t + 1}: warned (${e.threatened.length} threatened, ${e.called.length} called)`,
+        );
+      else if (e.type === 'CrisisOutbreak')
+        r.crises.push(`${e.crisis}@${t + 1}: outbreak (${e.power ?? '—'})`);
+      else if (e.type === 'CrisisEnded') r.crises.push(`${e.crisis}@${t + 1}: ended`);
       else if (e.type === 'SeaBattle') r.seaBattles++;
       else if (e.type === 'PortBlockaded') r.blockades++;
       else if (e.type === 'FactionDestroyed')
@@ -278,7 +294,7 @@ for (let seed = seedStart; seed < seedStart + seeds; seed++) {
   r.worstTurnMs = Math.round(r.worstTurnMs);
   results.push(r);
   console.log(
-    `seed ${seed}: ${turns} turns, worst turn ${r.worstTurnMs} ms, wars ${r.wars}, battles ${r.battles}, captures ${r.captures} (first turn ${r.firstCaptureTurn ?? '—'}), riots ${r.riots}, revolts ${r.revolts}, invariant failures ${r.invariantFailures.length}; successions ${r.successions}, dynasties ended ${r.dynastiesEnded.join(' ') || 'none'}, realms conquered ${r.realmsConquered.join(' ') || 'none'}, living characters ${r.livingCharacters}, agents recruited ${r.agentsRecruited}, agent actions ${r.agentActions} (${r.agentSuccesses} succeeded), deals ${r.deals}, sanctioned wars ${r.sanctionedWars}, realm events ${r.stories}, sea battles ${r.seaBattles}, blockades ${r.blockades}, fleets at end ${r.fleetsAtEnd}, AI budget (highest realm average) ${r.maxAvgBudgetPct}% (${r.maxAvgBudgetRealm}), memory ${r.memoryMb} MB (live heap ${r.liveHeapMb ?? '—'} MB), save ${r.saveKb} KB, gunpowder in the Mediterranean ${r.gunpowderMedYear ?? 'not yet'}, largest realm ${r.maxSharePct}% (${r.maxShareRealm}), playable alive at turn 100 ${r.playableAliveAt100Pct ?? '—'}%, alliances at end ${r.alliances}`,
+    `seed ${seed}: ${turns} turns, worst turn ${r.worstTurnMs} ms, wars ${r.wars}, battles ${r.battles}, captures ${r.captures} (first turn ${r.firstCaptureTurn ?? '—'}), riots ${r.riots}, revolts ${r.revolts}, invariant failures ${r.invariantFailures.length}; successions ${r.successions}, dynasties ended ${r.dynastiesEnded.join(' ') || 'none'}, realms conquered ${r.realmsConquered.join(' ') || 'none'}, living characters ${r.livingCharacters}, agents recruited ${r.agentsRecruited}, agent actions ${r.agentActions} (${r.agentSuccesses} succeeded), deals ${r.deals}, sanctioned wars ${r.sanctionedWars}, realm events ${r.stories}, sea battles ${r.seaBattles}, blockades ${r.blockades}, fleets at end ${r.fleetsAtEnd}, AI budget (highest realm average) ${r.maxAvgBudgetPct}% (${r.maxAvgBudgetRealm}), memory ${r.memoryMb} MB (live heap ${r.liveHeapMb ?? '—'} MB), save ${r.saveKb} KB, gunpowder in the Mediterranean ${r.gunpowderMedYear ?? 'not yet'}, largest realm ${r.maxSharePct}% (${r.maxShareRealm}), playable alive at turn 100 ${r.playableAliveAt100Pct ?? '—'}%, alliances at end ${r.alliances}; ambition steps ${r.ambitionSteps}, ambitions fulfilled ${r.ambitionsDone}; crises ${r.crises.join('; ') || 'none'}`,
   );
 }
 

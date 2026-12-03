@@ -415,6 +415,58 @@ function reinforce(
   };
 }
 
+/**
+ * Announces a crisis now: the realms in its path are threatened (and the faithful called), and
+ * computer realms choose at once. Used by the turn, and by a console hook for checks.
+ */
+export function warnCrisis(
+  world: World,
+  sIn: GameState,
+  id: string,
+): { state: GameState; events: CrisisEvent[] } {
+  const c = world.crises[id];
+  if (!c || runs(sIn)[id]) return { state: sIn, events: [] };
+  let s = sIn;
+  const events: CrisisEvent[] = [];
+  const turn = s.meta.turn;
+  const year = yearOf(s);
+  const { threatened, called } = crisisRealms(world, s, c);
+  s = {
+    ...s,
+    crises: {
+      ...runs(s),
+      [id]: {
+        stage: 'warned',
+        warnedTurn: turn,
+        nextTurn: turn + c.warningYears * s.meta.pacing,
+        threatened,
+        called,
+        prepared: {},
+        power: null,
+      },
+    },
+  };
+  events.push({
+    type: 'CrisisWarning',
+    crisis: id,
+    threatened,
+    called,
+    outbreakYear: year + c.warningYears,
+  });
+  // Computer realms choose at once.
+  for (const [list, role] of [
+    [threatened, 'threatened'],
+    [called, 'called'],
+  ] as const)
+    for (const f of list) {
+      if (isHuman(s, f)) continue;
+      const p = prepare(world, s, c, f, aiChoice(world, s, c, f, role), false);
+      s = p.state;
+      events.push(p.event);
+    }
+  return { state: s, events };
+}
+
 /** Each turn: announce, let computer realms choose, break out, rage, and end. */
 export function resolveCrises(
   world: World,
@@ -440,40 +492,9 @@ export function resolveCrises(
       const [hit, r] = rollBp(rng, year === c.yearTo ? 10000 : perTurn);
       rng = r;
       if (!hit) continue;
-      const { threatened, called } = crisisRealms(world, s, c);
-      s = {
-        ...s,
-        crises: {
-          ...runs(s),
-          [id]: {
-            stage: 'warned',
-            warnedTurn: turn,
-            nextTurn: turn + c.warningYears * s.meta.pacing,
-            threatened,
-            called,
-            prepared: {},
-            power: null,
-          },
-        },
-      };
-      events.push({
-        type: 'CrisisWarning',
-        crisis: id,
-        threatened,
-        called,
-        outbreakYear: year + c.warningYears,
-      });
-      // Computer realms choose at once.
-      for (const [list, role] of [
-        [threatened, 'threatened'],
-        [called, 'called'],
-      ] as const)
-        for (const f of list) {
-          if (isHuman(s, f)) continue;
-          const p = prepare(world, s, c, f, aiChoice(world, s, c, f, role), false);
-          s = p.state;
-          events.push(p.event);
-        }
+      const w = warnCrisis(world, s, id);
+      s = w.state;
+      events.push(...w.events);
       continue;
     }
     if (turn < run.nextTurn) {

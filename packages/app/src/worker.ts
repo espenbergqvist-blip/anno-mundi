@@ -78,6 +78,7 @@ import {
   type Outcome,
   capitalOf,
   moveCapitalCheck,
+  warnCrisis,
 } from '@anno/sim';
 import {
   dealOptions,
@@ -1367,6 +1368,17 @@ const api = {
     // Phase 15a: crises waiting for the player's choice, as cards of the same kind.
     ...crisisStoriesView(world, game(), playerFaction()),
   ],
+  /**
+   * Phase 15a, for checks and screenshots only: announces a crisis now, as if its year had come
+   * (the console hook `__anno.crisis(id)`). Not part of the turn log.
+   */
+  debugWarnCrisis: (id: string) => {
+    if (!turnStart || !current) return null;
+    turnStart = warnCrisis(world, turnStart, id).state;
+    current = warnCrisis(world, current, id).state;
+    revision++;
+    return view();
+  },
   /** Phase 15a: the Ambitions window. */
   ambitions: () => ambitionsView(world, game(), playerFaction()),
 

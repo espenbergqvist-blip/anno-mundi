@@ -165,7 +165,9 @@ export function crisisStoriesView(world: World, s: GameState, me: string | null)
             { key: 'crisis.fx.text', params: { text: x.text } },
             cost
               ? { key: 'crisis.fx.cost', params: { n: cost } }
-              : { key: 'crisis.fx.free', params: {} },
+              : x.costIncomeTurns
+                ? { key: 'crisis.fx.costTurns', params: { n: x.costIncomeTurns } }
+                : { key: 'crisis.fx.free', params: {} },
           ],
         };
       }),

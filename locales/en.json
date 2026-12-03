@@ -1929,5 +1929,7 @@
   "summary.crisisDefault": "{title}: no choice was made, so the first answer was taken: {choice}.",
   "summary.crisisEnded": "{title} is over. {text}",
   "chronicle.ambition.1": "{realm} fulfilled a long-held ambition: {what}",
-  "chronicle.ambition.2": "the great design of {realm} was brought to completion: {what}"
+  "chronicle.ambition.2": "the great design of {realm} was brought to completion: {what}",
+  "ambition.reward.turns": "coin worth {turns} turns of income",
+  "crisis.fx.costTurns": "costs {n} turns of income"
 }

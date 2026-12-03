@@ -830,6 +830,11 @@ export function App({ map, worker }: { map: MapInput; worker: Comlink.Remote<Wor
           const tile = mapMeta.settlements[id];
           if (tile) v.centerOn(tile.col, tile.row);
         },
+        /** Phase 15a: announces a crisis now, so its card can be seen (checks and screenshots). */
+        crisis: async (id: string) => {
+          const v = await worker.debugWarnCrisis(id);
+          if (v) setGame(v);
+        },
         /** Phase 14b: plays the cinematic these events would bring (checks and screenshots). */
         cinematic: (events: GameEvent[], yearBefore?: number, yearAfter?: number, ms?: number) => {
           const g = gameRef.current;
