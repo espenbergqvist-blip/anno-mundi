@@ -1,6 +1,6 @@
 # Phase 14 plan — A world in motion
 
-Started 3 December 2026, from Build Prompt v3 (`docs/BRIEF_V3.md`), Pillar D items 1, 4 and 5 and Pillar E items 1–6. Branch `phase-14` (or `phase-14a` if split).
+Started 3 December 2026, from Build Prompt v3 (`docs/BRIEF_V3.md`), Pillar D items 1, 4 and 5 and Pillar E items 1–6. Branch `phase-14a`, then `phase-14b`.
 
 ## In plain words
 The 3D map stops being a still picture and starts living:
@@ -21,7 +21,12 @@ All of it is display only. The game rules and their results do not change.
 - The look is realistic with a slightly painterly touch, not a copy of any commercial game.
 - The download may grow to about 250 MB in total, loaded gradually so the game still starts quickly (today: about 33 MB).
 
-## Questions for the owner (with recommendations)
+## Owner decisions (3 December 2026)
+1. **Split (a):** 14a "A living landscape" (tasks 1–7), then 14b "Things that move" (tasks 8–12).
+2. **No samples (b):** build straight away in the agreed style; the owner judges the result.
+3. **Cinematics (a):** on by default, 3–5 seconds, only for moments touching the player's realm and world events, skippable, with a Settings switch.
+
+## Questions put to the owner (with recommendations)
 1. **Split the phase?** It is the largest phase so far.
    - (a) **Recommended:** 14a "A living landscape": trees, towns from a kit, seasons and weather, ruins and prosperity. 14b "Things that move": marching armies, siege camps, ships with wakes, cinematics, birds and herds.
    - (b) One phase.
@@ -42,7 +47,7 @@ All of it is display only. The game rules and their results do not change.
 
 ## Tasks (if split, 14a is 1–7, 14b is 8–12)
 1. Plan (this file) and decisions.
-2. Samples for the owner (if 2a).
+2. (Samples: dropped by owner decision.)
 3. Trees: CC0 tree models by climate, drawn many at once, with lower detail further away.
 4. Town kit: modular pieces per architecture family (most-seen families first), growth with the town's level, scaffolding during building, Great City landmarks kept.
 5. Seasons and weather: snow blends over several seconds, seasonal colour grade, weather fronts, river mist, heat shimmer, northern lights.
