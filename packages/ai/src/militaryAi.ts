@@ -14,6 +14,7 @@ import {
   settlementsOf,
   settlementsOn,
   deriveRng,
+  DIFFICULTIES,
   estimateBattle,
   fieldBattleArmies,
   findPath,
@@ -61,8 +62,8 @@ export interface MilitarySettings {
   attackMinBpPerAggressionPct: number;
   /** Phase 13a: Independent targets count as this many tiles further away. */
   independentTargetPenaltyTiles: number;
-  /** Phase 13a: actions an army may take in one turn while it has movement left. */
-  armyActionsPerTurn: number;
+  /** Phase 13a: actions an army may take in one turn while it has movement left, by difficulty. */
+  armyActionsPerTurn: readonly number[];
   /** Phase 13a: the military planner's own work-unit cap per realm per turn. */
   targetsCap: number;
   maxWars: number;
@@ -162,6 +163,12 @@ export function attackThresholdBp(settings: MilitarySettings, aggressionPct: num
       settings.attackMinBp - (aggressionPct - 100) * settings.attackMinBpPerAggressionPct,
     ),
   );
+}
+
+/** Actions an army may take in one turn at a difficulty (Phase 13a); Normal when unknown. */
+export function armyActionsFor(settings: MilitarySettings, difficulty: string | undefined): number {
+  const level = DIFFICULTIES.indexOf((difficulty ?? 'normal') as (typeof DIFFICULTIES)[number]);
+  return Math.max(1, settings.armyActionsPerTurn[level < 0 ? 1 : level] ?? 1);
 }
 
 function side(
@@ -397,6 +404,7 @@ export function planMilitary(
   // 4. Army actions. Phase 13a: an army may act again while it has movement left (march, then
   // attack; or attack again after a victory, which costs only part of its movement).
   const attackMin = attackThresholdBp(settings, aggression);
+  const actionsPerTurn = armyActionsFor(settings, s.rules.difficulty);
   /** One action for an army; true when it acted and may have movement left to act again. */
   const actOnce = (aid: string): boolean => {
     const army = s.armies[aid];
@@ -558,7 +566,7 @@ export function planMilitary(
     return false;
   };
   for (const aid of armies()) {
-    for (let n = 0; n < settings.armyActionsPerTurn; n++) {
+    for (let n = 0; n < actionsPerTurn; n++) {
       const before = s.armies[aid];
       if (!actOnce(aid)) break;
       const after = s.armies[aid];

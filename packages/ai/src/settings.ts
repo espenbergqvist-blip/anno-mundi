@@ -45,7 +45,7 @@ export function militarySettingsFrom(balance: Balance): MilitarySettings {
     aggressionThresholdPct: v('ai.aggressionThresholdPct') as number,
     attackMinBpPerAggressionPct: v('ai.attackMinBpPerAggressionPct') as number,
     independentTargetPenaltyTiles: v('ai.independentTargetPenaltyTiles') as number,
-    armyActionsPerTurn: v('ai.armyActionsPerTurn') as number,
+    armyActionsPerTurn: v('ai.armyActionsPerTurn') as number[],
     targetsCap: v('ai.budget.military.targetsScored') as number,
     maxWars: v('ai.maxWars') as number,
     attackMinBp: v('ai.attackMinBp') as number,

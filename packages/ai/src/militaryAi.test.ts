@@ -8,6 +8,7 @@ import { SETTLEMENT_ROW, balance, testGame, testWorld } from '../../sim/src/test
 import { Budget } from './budget.ts';
 import {
   aggressionFactorPct,
+  armyActionsFor,
   attackThresholdBp,
   factionStrength,
   frontStrength,
@@ -160,11 +161,29 @@ describe('armies act more than once a turn (Phase 13a)', () => {
   it('takes the town, then marches on with the movement it has left', () => {
     const orders = ordersOf(base);
     expect(orders.slice(0, 2)).toEqual(['AttackSettlement', 'MoveArmy']);
-    expect(orders.length).toBeLessThanOrEqual(base.armyActionsPerTurn);
+    expect(orders.length).toBeLessThanOrEqual(3);
   });
 
   it('acts once when armyActionsPerTurn is 1', () => {
-    expect(ordersOf({ ...base, armyActionsPerTurn: 1 })).toEqual(['AttackSettlement']);
+    expect(ordersOf({ ...base, armyActionsPerTurn: [1, 1, 1, 1] })).toEqual(['AttackSettlement']);
+  });
+
+  it('by difficulty: one action on Easy, two on Normal, three on Hard and Very hard', () => {
+    expect(['easy', 'normal', 'hard', 'very_hard'].map((d) => armyActionsFor(base, d))).toEqual([
+      1, 2, 3, 3,
+    ]);
+    const at = (difficulty: GameState['rules']['difficulty']) => {
+      const s = raid();
+      return planMilitary(
+        world,
+        { ...s, rules: { ...s.rules, difficulty } },
+        'alpha',
+        base,
+        budgets(),
+      ).commands.filter((c) => 'armyId' in c && c.armyId === 'a1').length;
+    };
+    expect(at('easy')).toBe(1);
+    expect(at('normal')).toBe(2);
   });
 
   it('is deterministic', () => {

@@ -736,8 +736,8 @@
     "why": "Phase 13a: armies prefer enemy realms to unclaimed land: an Independent settlement counts as 15 tiles further away when choosing a target (armies chased Independents three times as often as enemies)."
   },
   "ai.armyActionsPerTurn": {
-    "value": 3,
-    "why": "Phase 13a: an army may act up to three times a turn while it has movement left (march then attack, or attack again after a victory, which costs a quarter of its movement: army.battleCostPct)."
+    "value": [1, 2, 3, 3],
+    "why": "Phase 13a: how many times an army may act in one turn while it has movement left (march then attack, or attack again after a victory, which costs a quarter of its movement: army.battleCostPct), at Easy, Normal, Hard and Very hard. Easy keeps one action; three at Normal let a realm at war take a dozen towns of a passive player in ten years, so Normal has two."
   },
   "ai.maxWars": {
     "value": 2,
