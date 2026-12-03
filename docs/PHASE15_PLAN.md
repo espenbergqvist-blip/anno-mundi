@@ -85,3 +85,52 @@ Until now the game has looked and sounded better each phase. Phase 15 changes ho
   - Neither side is shown as heroic or villainous. There are no massacres as a game option.
   - The language follows CLAUDE.md rule 12.
 - **Crisis strength** follows the difficulty setting, as the computer's aggression already does.
+
+## 15b — Less clicking, steady pacing (started 3 December 2026, branch `phase-15b`)
+
+### Owner decisions (3 December 2026)
+1. **Policies per town and for the whole realm.** Each town can have its own policy. A realm-wide default covers every town without one.
+2. **Spending limit:** automated towns share a budget each turn. It is a share of the turn's income set with a slider (default 50%), and they never take the treasury below a reserve.
+3. **The advisor is a member of your court:** your most capable courtier, with their portrait and name. They change as people die.
+4. **Achievements and the Hall of Chronicles** (brief Pillar F item 7) wait for a later phase (`docs/IDEAS.md`).
+
+### Technical approach (my decisions)
+- **Policies are game state** (save format 16, with a migration and a fixture save): `policies[faction] = { default, towns, spendPct }`. Two new commands set them: `SetPolicy` and `SetPolicySpend`. They work in hot-seat, since each human realm has its own.
+- **The automation is a planner in `packages/ai`** (`planPolicies`). At the end of the turn, the worker turns each human realm's policies into ordinary commands: tax, buildings and garrison recruits. It does this before the turn is processed, so the turn stays pure and replayable, and the commands appear in the turn log. Each automated action carries its reason, shown in the turn summary ("Thessaloniki: built a market — policy *make money*").
+- **Templates are saved in the browser** (like the key map), so they carry from game to game. Applying a template issues ordinary `QueueBuilding` and `RecruitUnit` commands.
+- **The advisor is display only** (in `packages/app`): pure hint rules over the game view, ranked by urgency. It is on by default, each hint can be dismissed, and it can be switched off in Settings. The tutorial game keeps its checklist.
+
+### Tasks
+1. Plan and decisions (this section).
+2. **Policies:**
+   - state, commands, save 16 with migration and fixture;
+   - `planPolicies` with its priorities per policy (grow: farms, health, roads; fortify: walls and garrison; money: markets, ports, trade, higher tax; order: worship, order buildings, lower tax and garrison);
+   - spending share and reserve in `balance.json`;
+   - unit tests and determinism.
+3. **Policy interface:**
+   - a policy picker in the town window;
+   - a realm default and the spending slider in a new "Realm" section of the Ambitions window;
+   - an automated badge on the town marker label;
+   - turn summary lines with reasons.
+4. **Templates:**
+   - save the current build queue as a named template;
+   - apply a template to a town (skipping what is built or impossible, and saying why);
+   - "recruit to template": save an army's make-up, then queue the missing units in a town;
+   - a template library in the town window.
+5. **The advisor:**
+   - pick the counsellor from the court;
+   - hint rules: an empty treasury ahead, a town near riot, idle build queues, an enemy army near your towns, a crisis warning, an ambition step within reach, no heir, an unhappy ally, and more;
+   - a dismissable card with the portrait;
+   - a Settings switch.
+6. **Pacing:**
+   - long-run measures: quiet turns per realm, collapse after over-expansion, the largest realm's share by 1350;
+   - before and after, over several seeds;
+   - balance tuned until the mid-game stays eventful, with each change logged.
+7. Tests (unit, browser), long runs, report, playtest checklist, screenshots, `PROGRESS.md`.
+
+### Acceptance
+- The share of turns with nothing to decide goes down (measured before and after).
+- No realm holds more than 25% of all settlements by 1350 (median of long runs).
+- A town on a policy, left alone for 50 turns, does at least as well as the computer's towns of the same size.
+- Every automated action shows its reason.
+- Turn time stays within the brief §10 budget.

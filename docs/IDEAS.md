@@ -21,3 +21,5 @@ Ideas that are out of scope for the current phase. Each needs owner approval bef
 | A composer's score to replace the generated music | 2026-12-02 | The engine takes recordings per region and mood; the generator stays as the fallback |
 | Dynasty names in the Family window: realms without a dynasty name show "House of Byzantine Empire"; give playable realms a proper dynasty, or word it "The ruling house of …" | 2026-12-02 | Found in the Phase 12a screenshots; a faction data task |
 | The computer realms plan a second attack with an army that won a battle earlier in the same turn | 2026-12-02 | Phase 12b lets armies march on after a win; the military AI still plans one attack per army per turn |
+
+- **Achievements and the Hall of Chronicles** (Build Prompt v3, Pillar F item 7): local achievements and a gallery of finished campaigns with their exported Chronicles. Owner decision 3 December 2026: a later phase, not 15b.
