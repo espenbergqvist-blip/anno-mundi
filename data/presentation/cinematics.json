@@ -1,0 +1,108 @@
+{
+  "skyEvents": [
+    {
+      "id": "halley_1066",
+      "kind": "comet",
+      "year": 1066,
+      "title": "A comet in the sky",
+      "text": "A great star with a long tail is seen across the world for many nights in spring. Many take it for a sign.",
+      "provenance": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "Halley's comet, seen in April 1066. Model knowledge — needs verification."
+      }
+    },
+    {
+      "id": "halley_1145",
+      "kind": "comet",
+      "year": 1145,
+      "title": "A comet in the sky",
+      "text": "A bright comet stands in the evening sky in spring and early summer.",
+      "provenance": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "Halley's comet, seen in April–June 1145. Model knowledge — needs verification."
+      }
+    },
+    {
+      "id": "halley_1222",
+      "kind": "comet",
+      "year": 1222,
+      "title": "A comet in the sky",
+      "text": "A comet with a long tail crosses the autumn sky.",
+      "provenance": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "Halley's comet, seen in September–October 1222. Model knowledge — needs verification."
+      }
+    },
+    {
+      "id": "halley_1301",
+      "kind": "comet",
+      "year": 1301,
+      "title": "A comet in the sky",
+      "text": "A comet blazes in the autumn sky, watched in every land.",
+      "provenance": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "Halley's comet, seen in September–October 1301. Model knowledge — needs verification."
+      }
+    },
+    {
+      "id": "halley_1378",
+      "kind": "comet",
+      "year": 1378,
+      "title": "A comet in the sky",
+      "text": "A comet is seen in the autumn sky for many weeks.",
+      "provenance": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "Halley's comet, seen in September–November 1378. Model knowledge — needs verification."
+      }
+    },
+    {
+      "id": "halley_1456",
+      "kind": "comet",
+      "year": 1456,
+      "title": "A comet in the sky",
+      "text": "A bright comet with a curving tail hangs in the summer sky.",
+      "provenance": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "Halley's comet, seen in June 1456. Model knowledge — needs verification."
+      }
+    },
+    {
+      "id": "new_star_1054",
+      "kind": "star",
+      "year": 1054,
+      "title": "A new star",
+      "text": "A star appears where none was before, bright enough to be seen by day for weeks, and visible at night for nearly two years.",
+      "provenance": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "The supernova of July 1054 (recorded by Chinese and other astronomers; it left the Crab Nebula). Model knowledge — needs verification."
+      }
+    }
+  ],
+  "worldEventPlaces": [
+    {
+      "event": "schism_1054",
+      "settlement": "constantinople",
+      "provenance": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "The excommunications were laid in Constantinople (Hagia Sophia), July 1054. Model knowledge — needs verification."
+      }
+    },
+    {
+      "event": "black_death",
+      "settlement": "messina",
+      "provenance": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "Plague ships reached Messina in October 1347, the usual start of its spread in western Europe. Model knowledge — needs verification."
+      }
+    }
+  ]
+}

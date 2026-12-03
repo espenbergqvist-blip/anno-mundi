@@ -1849,5 +1849,6 @@
   "chronicle.firstOfYear.3": "In this year, {year},",
   "chronicle.obit.battles.one.won": "One great battle was fought, and it was won.",
   "chronicle.obit.battles.one.lost": "One great battle was fought, and it was lost.",
-  "chronicle.obit.battles.many": "Of {n} great battles, {won} ended in victory."
+  "chronicle.obit.battles.many": "Of {n} great battles, {won} ended in victory.",
+  "settings.cinematics": "Fly to great moments (cinematics)"
 }

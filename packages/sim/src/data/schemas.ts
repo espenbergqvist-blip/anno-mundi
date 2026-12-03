@@ -954,3 +954,28 @@ export const EventPictureSchema = z
   .strict();
 export type EventPictureRow = z.infer<typeof EventPictureSchema>;
 export const EventPictureFileSchema = z.array(EventPictureSchema);
+
+/**
+ * Phase 14b: event cinematics (display data only; the sim never reads it). Sky events (comets and
+ * a new star) are shown, not simulated; world events without a place of their own get one here.
+ */
+export const SkyEventSchema = z
+  .object({
+    id: IdSchema,
+    kind: z.enum(['comet', 'star']),
+    year: z.number().int().min(1000).max(1500),
+    title: z.string().min(1),
+    text: z.string().min(1),
+    provenance: ProvenanceSchema,
+  })
+  .strict();
+export type SkyEvent = z.infer<typeof SkyEventSchema>;
+export const CinematicsFileSchema = z
+  .object({
+    skyEvents: z.array(SkyEventSchema),
+    worldEventPlaces: z.array(
+      z.object({ event: IdSchema, settlement: IdSchema, provenance: ProvenanceSchema }).strict(),
+    ),
+  })
+  .strict();
+export type CinematicsFile = z.infer<typeof CinematicsFileSchema>;

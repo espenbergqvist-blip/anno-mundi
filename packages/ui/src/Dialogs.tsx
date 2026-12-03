@@ -391,6 +391,8 @@ export interface SettingsView {
   pacing: 1 | 2;
   map: '3d' | '2d';
   graphics: 'auto' | 'high' | 'medium' | 'low';
+  /** Phase 14b: the camera flies to great moments (3D map). */
+  cinematics: boolean;
   /** Phase 12a: the look of the interface. */
   theme: 'lacquer' | 'vellum' | 'clean';
 }
@@ -552,6 +554,14 @@ export function SettingsDialog({
               <option value="medium">{t('settings.graphicsMedium')}</option>
               <option value="low">{t('settings.graphicsLow')}</option>
             </select>
+            <label htmlFor="set-cinematics">{t('settings.cinematics')}</label>
+            <input
+              id="set-cinematics"
+              type="checkbox"
+              checked={value.cinematics}
+              onChange={(e) => onChange({ ...value, cinematics: e.target.checked })}
+              data-testid="set-cinematics"
+            />
           </>
         )}
         <label htmlFor="set-scroll">{t('settings.scroll')}</label>

@@ -2,6 +2,7 @@ import { existsSync, readdirSync, readFileSync, statSync } from 'node:fs';
 import { join, relative } from 'node:path';
 import {
   EventPictureFileSchema,
+  CinematicsFileSchema,
   RealmCardFileSchema,
   VignetteFileSchema,
   parseCondition,
@@ -616,8 +617,25 @@ export function presentationProblems(data: GameData, summary: string[]): string[
   }
   for (const id of [...events].sort())
     if (!pictured.has(id)) problems.push(`event_pictures: no picture for event ${id}`);
+  // Phase 14b: sky events and the places of world events for the cinematics.
+  const cineFile = join(dir, 'cinematics.json');
+  const cine = existsSync(cineFile)
+    ? parseFile(cineFile, CinematicsFileSchema)
+    : { skyEvents: [], worldEventPlaces: [] };
+  const skyIds = new Set<string>();
+  for (const e of cine.skyEvents) {
+    if (skyIds.has(e.id)) problems.push(`cinematics: duplicate sky event ${e.id}`);
+    skyIds.add(e.id);
+  }
+  const settlementIds = new Set(data.settlements.map((s) => s.id));
+  const worldIds = new Set(data.worldEvents.map((e) => e.id));
+  for (const p of cine.worldEventPlaces) {
+    if (!worldIds.has(p.event)) problems.push(`cinematics: ${p.event} is not a world event`);
+    if (!settlementIds.has(p.settlement))
+      problems.push(`cinematics: ${p.event} place ${p.settlement} is not a settlement`);
+  }
   summary.push(
-    `presentation: ${cards.length} realm cards, ${vigs.length} loading pictures, ${pics.length} event pictures`,
+    `presentation: ${cards.length} realm cards, ${vigs.length} loading pictures, ${pics.length} event pictures, ${cine.skyEvents.length} sky events`,
   );
   return problems;
 }
