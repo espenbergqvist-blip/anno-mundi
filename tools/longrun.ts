@@ -15,6 +15,7 @@ import {
 import { hashState, isSea, makeSave, newGame, sortedIds, type GameState } from '@anno/sim';
 import { gzipSync, strToU8 } from 'fflate';
 import { loadWorld } from './lib/world.ts';
+import { PacingTracker, type PacingResult } from './lib/pacing.ts';
 
 const arg = (name: string, fallback: number | string) => {
   const i = process.argv.indexOf(`--${name}`);
@@ -70,6 +71,8 @@ interface SeedResult {
   ambitionSteps: number;
   ambitionsDone: number;
   crises: string[];
+  /** Phase 15b: quiet turns, collapses and the largest realm's share in 1350. */
+  pacing: PacingResult | null;
   seaBattles: number;
   blockades: number;
   fleetsAtEnd: number;
@@ -161,6 +164,7 @@ for (let seed = seedStart; seed < seedStart + seeds; seed++) {
     ambitionSteps: 0,
     ambitionsDone: 0,
     crises: [],
+    pacing: null,
     seaBattles: 0,
     blockades: 0,
     fleetsAtEnd: 0,
@@ -190,6 +194,7 @@ for (let seed = seedStart; seed < seedStart + seeds; seed++) {
   const workSum: Record<string, number> = {};
   const workTurns: Record<string, number> = {};
   const calibrated = settings.targetsCap + military.targetsCap + military.aiResolves * 8;
+  const pacingTracker = new PacingTracker(scenario.playableFactions, 1350);
   for (let t = 0; t < turns; t++) {
     const t0 = performance.now();
     const res = playTurn(
@@ -226,6 +231,12 @@ for (let seed = seedStart; seed < seedStart + seeds; seed++) {
       workSum[f] = (workSum[f] ?? 0) + res.aiWork[f]!;
       workTurns[f] = (workTurns[f] ?? 0) + 1;
     }
+    pacingTracker.observe(
+      t + 1,
+      res.state.meta.startYear + Math.floor(res.state.meta.turn / res.state.meta.pacing),
+      res.state,
+      res.events,
+    );
     for (const e of res.events) {
       if (e.type === 'Revolt') r.revolts++;
       else if (e.type === 'Riot') r.riots++;
@@ -264,6 +275,7 @@ for (let seed = seedStart; seed < seedStart + seeds; seed++) {
     if (t % 25 === 24) r.invariantFailures.push(...invariants(s).map((m) => `turn ${t + 1}: ${m}`));
   }
   r.finalHash = hashState(s);
+  r.pacing = pacingTracker.result();
   for (const id of sortedIds(s.settlements))
     r.settlementsHeld[s.settlements[id]!.owner] =
       (r.settlementsHeld[s.settlements[id]!.owner] ?? 0) + 1;
@@ -306,7 +318,7 @@ for (let seed = seedStart; seed < seedStart + seeds; seed++) {
   r.avgTurnMsPer100 = r.avgTurnMsPer100.map((x) => Math.round(x));
   results.push(r);
   console.log(
-    `seed ${seed}: ${turns} turns, worst turn ${r.worstTurnMs} ms (turn ${r.worstTurnAt}), average per 100 turns ${r.avgTurnMsPer100.join('/')} ms, wars ${r.wars}, battles ${r.battles}, captures ${r.captures} (first turn ${r.firstCaptureTurn ?? '—'}), riots ${r.riots}, revolts ${r.revolts}, invariant failures ${r.invariantFailures.length}; successions ${r.successions}, dynasties ended ${r.dynastiesEnded.join(' ') || 'none'}, realms conquered ${r.realmsConquered.join(' ') || 'none'}, living characters ${r.livingCharacters}, agents recruited ${r.agentsRecruited}, agent actions ${r.agentActions} (${r.agentSuccesses} succeeded), deals ${r.deals}, sanctioned wars ${r.sanctionedWars}, realm events ${r.stories}, sea battles ${r.seaBattles}, blockades ${r.blockades}, fleets at end ${r.fleetsAtEnd}, AI budget (highest realm average) ${r.maxAvgBudgetPct}% (${r.maxAvgBudgetRealm}), memory ${r.memoryMb} MB (live heap ${r.liveHeapMb ?? '—'} MB), save ${r.saveKb} KB, gunpowder in the Mediterranean ${r.gunpowderMedYear ?? 'not yet'}, largest realm ${r.maxSharePct}% (${r.maxShareRealm}), playable alive at turn 100 ${r.playableAliveAt100Pct ?? '—'}%, alliances at end ${r.alliances}; ambition steps ${r.ambitionSteps}, ambitions fulfilled ${r.ambitionsDone}; crises ${r.crises.join('; ') || 'none'}`,
+    `seed ${seed}: ${turns} turns, worst turn ${r.worstTurnMs} ms (turn ${r.worstTurnAt}), average per 100 turns ${r.avgTurnMsPer100.join('/')} ms, wars ${r.wars}, battles ${r.battles}, captures ${r.captures} (first turn ${r.firstCaptureTurn ?? '—'}), riots ${r.riots}, revolts ${r.revolts}, invariant failures ${r.invariantFailures.length}; successions ${r.successions}, dynasties ended ${r.dynastiesEnded.join(' ') || 'none'}, realms conquered ${r.realmsConquered.join(' ') || 'none'}, living characters ${r.livingCharacters}, agents recruited ${r.agentsRecruited}, agent actions ${r.agentActions} (${r.agentSuccesses} succeeded), deals ${r.deals}, sanctioned wars ${r.sanctionedWars}, realm events ${r.stories}, sea battles ${r.seaBattles}, blockades ${r.blockades}, fleets at end ${r.fleetsAtEnd}, AI budget (highest realm average) ${r.maxAvgBudgetPct}% (${r.maxAvgBudgetRealm}), memory ${r.memoryMb} MB (live heap ${r.liveHeapMb ?? '—'} MB), save ${r.saveKb} KB, gunpowder in the Mediterranean ${r.gunpowderMedYear ?? 'not yet'}, largest realm ${r.maxSharePct}% (${r.maxShareRealm}), playable alive at turn 100 ${r.playableAliveAt100Pct ?? '—'}%, alliances at end ${r.alliances}; ambition steps ${r.ambitionSteps}, ambitions fulfilled ${r.ambitionsDone}; crises ${r.crises.join('; ') || 'none'}; quiet turns per 100 ${r.pacing?.quietPctPer100.join('/')}%, longest quiet stretch (median) ${r.pacing?.medianLongestQuiet}, collapses ${r.pacing?.collapses.length} (${r.pacing?.collapses.join(' ') || 'none'}), largest realm in ${r.pacing?.shareAtYear?.year ?? 1350} ${r.pacing?.shareAtYear ? `${r.pacing.shareAtYear.pct}% (${r.pacing.shareAtYear.realm})` : '—'}`,
   );
 }
 
