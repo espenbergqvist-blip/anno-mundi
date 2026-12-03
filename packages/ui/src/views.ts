@@ -1,4 +1,5 @@
 /** View models the UI renders. app builds these from sim state and static data. */
+import type { EventPicture } from './illustrations/settings.ts';
 
 export type Season = 'summer' | 'winter' | null;
 
@@ -345,6 +346,8 @@ export interface SummaryLineView {
   realms?: string[];
   /** News that matters everywhere (world events): always shown under "Near me". */
   global?: boolean;
+  /** World events: the picture drawn above the line (Phase 13a). */
+  picture?: EventPicture | null;
 }
 
 // ---- Phase 4: characters and agents ----

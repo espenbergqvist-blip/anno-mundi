@@ -1,5 +1,7 @@
 /** The realm event window (Phase 6b, owner decision: a choice of 2–3 answers). */
 import { t } from './i18n.ts';
+import { EventPicture } from './illustrations/EventPicture.tsx';
+import type { EventPicture as EventPictureSpec } from './illustrations/settings.ts';
 import styles from './ui.module.css';
 
 export interface StoryView {
@@ -7,6 +9,8 @@ export interface StoryView {
   title: string;
   text: string;
   turnsLeft: number;
+  /** The illustration at the top of the card (Phase 13a). */
+  picture?: EventPictureSpec | null;
   choices: {
     id: string;
     label: string;
@@ -26,6 +30,7 @@ export function StoryDialog({
   return (
     <div className={styles.storyCard} role="dialog" aria-label={story.title} data-testid="story">
       <div>
+        {story.picture && <EventPicture picture={story.picture} title={story.title} />}
         <h2>{story.title}</h2>
         <p className={styles.storyText}>{story.text}</p>
         <div className={styles.storyChoices}>

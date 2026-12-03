@@ -553,3 +553,22 @@ Culture-group bases (rank: ruler / heir / noble / general / agent; women have th
 - **Mesoamerica.** Headbands with a short feather band for rulers, the *tilmatli* (knotted cloak), ear spools and jade. Generals a headband and quilted cotton armour (*ichcahuipilli*). [U] Large feather headdresses and animal-helmet warrior orders are left out as too easily caricatured; alternative: add them later from codex references.
 - **Andes.** The *llautu* (braided headband) and tunic (*unku*) with ear spools; women a draped mantle and veil. [U] The *mascapaicha* (Inca royal fringe) is not drawn; alternative for Inca rulers after c. 1438.
 - **Americas–Oceania.** Polynesian chiefs a feather cape and beads; Mississippian rulers a fur robe and a shell gorget (plain, without engraved figures); others a headband and draped cloth. [U] Gorget engravings often carry religious imagery, so they are left plain.
+
+## Phase 13a event pictures
+
+Every realm and world event has a picture drawn in code (`packages/ui/src/illustrations/`, mapping in `data/presentation/event_pictures.json`). They are broad, generic simplifications. Every architectural, ship and dress choice below is `estimated` (model knowledge — needs verification). No sacred figures, deities or the Prophet are drawn. Sacred buildings are shown only from outside. Plague, famine and war appear only as quiet towns, empty fields and armies seen at a distance.
+
+- **Latin Europe, Iberia:** Romanesque churches (a nave, a west tower, an apse), gold or red diaper grounds as in 11th–12th-century books. Ships are cogs. Strictly, cogs are a northern 12th–14th-century type [U]; Mediterranean scenes (Venice) use galleys.
+- **Scandinavia:** timber stave churches with stacked roofs, and longships with striped square sails and shield rows. The shield rows are a convention that may belong to harbour display rather than sailing [U].
+- **Byzantium, Bulgaria, Rus':** cross-in-square churches with a central dome on a drum and banded brick. Rus' domes are gilded. Onion domes are later and are avoided. Dromons are drawn as a generic oared galley with a lateen sail [U].
+- **Georgia:** a cross-domed church with a tall cylindrical drum and a conical roof, after the type of the 11th-century cathedrals [U].
+- **Islamic West (al-Andalus, Ifriqiya):** horseshoe arches and a square minaret. **Egypt, Iraq, Iran:** cylindrical minarets and blue domes. Glazed-tile blue is more typical of later Iranian buildings [U]. Ships are dhows with lateen sails.
+- **Sahel:** mud-brick mosques with buttress towers and projecting palm-wood beams. The best-known examples are later (Djenné, Timbuktu), so this form is an approximation for the 11th century [U].
+- **Nubia (Makuria):** a whitewashed mud-brick basilica with a low dome. The cathedral wall paintings are suggested by coloured panels only, with no figures.
+- **South Asia:** a Dravidian pyramidal temple tower for the Chola (Thanjavur type), a smaller white temple with a flag for Jain patrons, and a stupa for Buddhist scenes. Indian Ocean ships have square sails [U].
+- **East Asia, Korea, Japan, Vietnam:** halls with upturned eaves, pagodas and painted pines. The grounds are plain silk, with gold cloud bands for Japan after later Yamato-e convention [U]. Ships are junks with battened sails, which is accurate for Song China. For Đại Việt and Goryeo the type is uncertain [U].
+- **Khmer and Srivijaya:** corncob temple towers and a baray with a temple island, stilt houses, and jong ships with canted rectangular sails [U]. Srivijaya's Buddhist monument is a generic stupa.
+- **Mesoamerica:** stepped platforms with a shrine and a stair. Chichén Itzá's sacred cenote is drawn as a round pool, with offerings carried from a distance and nothing thrown in. Toltec warriors appear as a crowd with feather headdresses and spears [U].
+- **Andes:** a stone platform with a monolithic gateway, and llama caravans. The gateway is a plain shape, not a copy of the Gate of the Sun carvings.
+- **Steppe:** felt tents and horse-tail standards. **Polynesia:** double-hulled voyaging canoes with crab-claw sails under the stars. Rapa Nui is shown without its moai, which are ancestral and sacred.
+- **The Schism of 1054:** a Latin church and a Byzantine church across water, with a torn document between them. The torn document is a symbol, not a depiction of the bull.

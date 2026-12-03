@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { t } from './i18n.ts';
 import styles from './ui.module.css';
 import type { GameView, StatsView, SummaryLineView } from './views.ts';
+import { EventPicture } from './illustrations/EventPicture.tsx';
 
 export function StatusLine({ message }: { message: string | null }) {
   if (!message) return null;
@@ -135,7 +136,12 @@ export function TurnSummary({
   };
   const near = new Set(contacts ?? []);
   const body = (l: SummaryLineView) =>
-    l.reportIndex !== undefined && onOpenReport ? (
+    l.picture ? (
+      <>
+        <EventPicture picture={l.picture} title={l.text} />
+        {l.text}
+      </>
+    ) : l.reportIndex !== undefined && onOpenReport ? (
       <>
         {l.text}{' '}
         <button
