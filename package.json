@@ -33,7 +33,8 @@
     "phase7-check": "tsx tools/phase7-check.ts",
     "bake-relief": "tsx tools/bake-relief.ts",
     "bench": "tsx tools/bench.ts",
-    "measure-startup": "tsx tools/measure-startup.ts"
+    "measure-startup": "tsx tools/measure-startup.ts",
+    "measure-download": "tsx tools/measure-download.ts"
   },
   "devDependencies": {
     "@eslint/js": "10.0.1",
