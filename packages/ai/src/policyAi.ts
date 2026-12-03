@@ -54,7 +54,7 @@ export function policySettingsFrom(balance: Balance): PolicySettings {
 
 const ORDER: readonly Policy[] = ['grow', 'fortify', 'money', 'order'];
 
-/** Building wishes per policy, most wanted first ('worship' = the realm's own faith). */
+/** Building wishes per policy, most wanted first ('worship' = the realm's own faith); other buildings come after. */
 export const POLICY_BUILDS: Readonly<Record<Policy, readonly string[]>> = {
   grow: ['farms', 'health', 'core_government', 'roads', 'worship', 'markets', 'ports', 'unique'],
   fortify: ['walls', 'barracks', 'archery', 'stables', 'core_government', 'farms', 'worship'],
@@ -129,11 +129,13 @@ export function planPolicies(
     // Building: one at a time, when the queue is empty, the most wanted the money allows.
     if (st.buildQueue.length === 0) {
       const wishes = POLICY_BUILDS[policy];
+      // The policy's own wishes first, then anything else useful (as the computer does).
       const rank = (chain: string) => {
         const slot = slotOf(world, chain);
         if (slot === 'worship' && world.buildings[chain]?.requiresReligion !== realm.religion)
           return -1;
-        return wishes.indexOf(slot);
+        const i = wishes.indexOf(slot);
+        return i >= 0 ? i : wishes.length;
       };
       const options = buildOptions(world, st, id, s.meta.pacing, s.settlements, techs)
         .filter((o): o is Extract<BuildCheck, { ok: true }> => o.ok && rank(o.chain) >= 0)

@@ -50,6 +50,27 @@ describe('policy planner', () => {
     ).toEqual([]);
   });
 
+  it('when none of its own wishes can be built, a town builds something else useful', () => {
+    const s = withPolicy(base, [
+      { type: 'SetPolicy', factionId: 'alpha', settlementId: 'aa', policy: 'fortify' },
+    ]);
+    // A test world whose fortify wishes do not exist: only other buildings remain.
+    const bare = {
+      ...world,
+      buildings: Object.fromEntries(
+        Object.entries(world.buildings).filter(
+          ([id, b]) =>
+            !['walls', 'barracks', 'archery', 'stables', 'core_government', 'farms'].includes(id) &&
+            b.category !== 'religion',
+        ),
+      ),
+    };
+    const r = planPolicies(bare, s, 'alpha', settings);
+    const built = r.commands.find((c) => c.type === 'QueueBuilding');
+    expect(built).toBeDefined();
+    expect(r.notes.find((n) => n.kind === 'built')?.policy).toBe('fortify');
+  });
+
   it('low order lowers the tax whatever the policy', () => {
     const s0 = withPolicy(base, [
       { type: 'SetPolicy', factionId: 'alpha', settlementId: null, policy: 'money' },
