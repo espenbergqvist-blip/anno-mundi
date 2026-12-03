@@ -1,5 +1,5 @@
 /**
- * Frontal dress (shoulders and chest) and jewellery for portrait styles A and B.
+ * Frontal dress (shoulders and chest) and jewellery in the manuscript style.
  */
 import { d, darken, lighten } from './color.ts';
 import { CX } from './face.ts';
@@ -23,7 +23,7 @@ const KASANE = [
 ] as const;
 
 function trimLine(p: Pen, path: string, col: string, w = 1.5): string {
-  return p.line(path, p.col(col), w) + (p.style === 'A' ? p.line(path, '#2a1a0f', 0.25, 0.6) : '');
+  return p.line(path, p.col(col), w) + p.line(path, '#2a1a0f', 0.25, 0.6);
 }
 
 function pearlsAlong(

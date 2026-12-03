@@ -1,8 +1,8 @@
 /**
- * Assembles the frontal portrait (styles A and B): ground and frame, then the figure from
+ * Assembles the portrait (manuscript-miniature style): ground and frame, then the figure from
  * back to front.
  */
-import { darken, hashString, lighten } from './color.ts';
+import { hashString } from './color.ts';
 import { drawDress, drawEarrings } from './dress.ts';
 import {
   drawBeard,
@@ -148,26 +148,18 @@ function groundA(p: Pen, s: PortraitSpec): string {
   return out;
 }
 
-function groundB(p: Pen, s: PortraitSpec): string {
-  const tints = ['#3c4a3a', '#4a2f2a', '#3a3a4a', '#4a3e2a'];
-  const tint = tints[hashString(`${s.id}|ground`) % 4]!;
-  const bg = p.id('bg');
-  const gold = p.id('gd');
-  p.defs.push(
-    `<radialGradient id="${bg}" cx="0.42" cy="0.36" r="0.75"><stop offset="0" stop-color="${lighten(tint, 0.25)}"/><stop offset="0.6" stop-color="${tint}"/><stop offset="1" stop-color="${darken(tint, 0.55)}"/></radialGradient>`,
-    `<linearGradient id="${gold}" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#f3d98a"/><stop offset="0.45" stop-color="#b8913d"/><stop offset="0.7" stop-color="#e8c873"/><stop offset="1" stop-color="#7a5a22"/></linearGradient>`,
-  );
-  return `<rect width="100" height="125" fill="#1b1512"/><rect x="3" y="3" width="94" height="119" rx="2" fill="url(#${gold})"/><rect x="5" y="5" width="90" height="115" fill="url(#${bg})"/>`;
-}
+/** Which part of the picture to show: the framed bust, or a square crop of the head. */
+export type PortraitCrop = 'bust' | 'head';
 
-export function frontSvg(spec: PortraitSpec, style: 'A' | 'B', size: number, uid: string): string {
-  const p = new Pen(style, uid);
-  if (style === 'B')
-    p.defs.push(
-      `<filter id="${uid}soft" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="1.2"/></filter>`,
-    );
+export function frontSvg(
+  spec: PortraitSpec,
+  size: number,
+  uid: string,
+  crop: PortraitCrop,
+): string {
+  const p = new Pen(uid);
   const hw = headwear(p, spec);
-  const ground = style === 'A' ? groundA(p, spec) : groundB(p, spec);
+  const ground = groundA(p, spec);
   const figure = [
     hw.back,
     drawHairBack(p, spec, hw.cover),
@@ -182,22 +174,11 @@ export function frontSvg(spec: PortraitSpec, style: 'A' | 'B', size: number, uid
     hw.ears ? '' : drawEarrings(p, spec),
   ].join('');
   const clip = p.id('clip');
-  const inner =
-    style === 'A'
-      ? `<rect x="5.8" y="5.8" width="88.4" height="113.4"/>`
-      : `<rect x="5" y="5" width="90" height="115"/>`;
-  let glaze = '';
-  if (style === 'B') {
-    const v = p.id('vig');
-    p.defs.push(
-      `<radialGradient id="${v}" cx="0.45" cy="0.4" r="0.7"><stop offset="0.55" stop-color="#000" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity="0.45"/></radialGradient>`,
-    );
-    const grain = p.id('grain');
-    p.defs.push(
-      `<filter id="${grain}" x="0" y="0" width="100%" height="100%"><feTurbulence type="fractalNoise" baseFrequency="0.9" numOctaves="2" seed="${hashString(spec.id) % 97}"/><feColorMatrix values="0 0 0 0 0.25 0 0 0 0 0.18 0 0 0 0 0.1 0 0 0 0.55 0"/><feComposite in2="SourceGraphic" operator="in"/></filter>`,
-    );
-    glaze = `<rect x="5" y="5" width="90" height="115" fill="url(#${v})"/><rect x="5" y="5" width="90" height="115" fill="#6a4a20" opacity="0.08"/><rect x="5" y="5" width="90" height="115" fill="#000" filter="url(#${grain})" opacity="0.35"/>`;
-  }
+  const frameLine = `<rect x="5.8" y="5.8" width="88.4" height="113.4" fill="none" stroke="${INK}" stroke-width="0.5"/>`;
+  const body = `${ground}<g clip-path="url(#${clip})">${figure}</g>`;
+  const defs = `<defs><clipPath id="${clip}"><rect x="5.8" y="5.8" width="88.4" height="113.4"/></clipPath>${p.defs.join('')}</defs>`;
+  if (crop === 'head')
+    return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="15 13 70 70" width="${size}" height="${size}" role="img">${defs}${body}<rect x="15" y="13" width="70" height="70" fill="none" stroke="#d6b157" stroke-width="2.4"/><rect x="16.6" y="14.6" width="66.8" height="66.8" fill="none" stroke="${INK}" stroke-width="0.6"/></svg>`;
   const h = Math.round(size * 1.25);
-  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 125" width="${size}" height="${h}" role="img"><defs><clipPath id="${clip}">${inner}</clipPath>${p.defs.join('')}</defs>${ground}<g clip-path="url(#${clip})">${figure}${glaze}</g>${style === 'A' ? `<rect x="5.8" y="5.8" width="88.4" height="113.4" fill="none" stroke="${INK}" stroke-width="0.5"/>` : ''}</svg>`;
+  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 125" width="${size}" height="${h}" role="img">${defs}${body}${frameLine}</svg>`;
 }
