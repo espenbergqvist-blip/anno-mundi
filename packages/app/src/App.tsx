@@ -1176,21 +1176,26 @@ export function App({ map, worker }: { map: MapInput; worker: Comlink.Remote<Wor
     };
   }, [selected, game, worker]);
 
-  const autosave = useCallback(async () => {
-    // Phase 16a: labelled from the state actually saved, which may be a turn later than the one
-    // that asked for it if End turn was pressed again quickly.
-    const { bytes, hash, turn, year, season } = await worker.save(__GAME_VERSION__);
-    // Phase 16a: five rolling autosaves, each read back after writing.
-    const stored = await putAutosave({
-      turn,
-      year,
-      season,
-      hash,
-      savedAt: new Date().toISOString(),
-      bytes,
-    });
-    if (!stored) flash(t('status.autosaveFailed'));
-  }, [worker, flash]);
+  const autosave = useCallback(
+    async (packed?: ReturnType<typeof worker.save>) => {
+      // Phase 16a: labelled from the state actually saved.
+      // Phase 16b: the save is asked for as soon as the turn's result arrives (`packed`). The game
+      // worker answers in order, so it holds exactly that turn even if End turn is pressed again
+      // before the write; before, two quick turns could save the later turn twice and skip one.
+      const { bytes, hash, turn, year, season } = await (packed ?? worker.save(__GAME_VERSION__));
+      // Phase 16a: five rolling autosaves, each read back after writing.
+      const stored = await putAutosave({
+        turn,
+        year,
+        season,
+        hash,
+        savedAt: new Date().toISOString(),
+        bytes,
+      });
+      if (!stored) flash(t('status.autosaveFailed'));
+    },
+    [worker, flash],
+  );
 
   /** Phase 14b: flies to the turn's one great moment with a caption; ends by itself or on a skip. */
   const cineTimer = useRef<number | null>(null);
@@ -1407,7 +1412,8 @@ export function App({ map, worker }: { map: MapInput; worker: Comlink.Remote<Wor
         playCinematic(game, r.view, r.events, r.labels);
       // The autosave follows once the screen has asked for its new picture (speed pass): it used
       // to go first and hold the map, the panels and the End turn button back while it packed.
-      window.setTimeout(() => void autosave(), AUTOSAVE_DELAY_MS);
+      const packed = worker.save(__GAME_VERSION__);
+      window.setTimeout(() => void autosave(packed), AUTOSAVE_DELAY_MS);
     } finally {
       setBusy(false);
     }
