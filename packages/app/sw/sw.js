@@ -48,7 +48,11 @@ self.addEventListener('fetch', (event) => {
           caches.open(CACHE).then((c) => c.put('./index.html', copy));
           return res;
         })
-        .catch(() => caches.match('./index.html', { ignoreSearch: true, ignoreVary: true })),
+        .catch(() =>
+          caches
+            .match('./index.html', { ignoreSearch: true, ignoreVary: true })
+            .then((hit) => hit || Response.error()),
+        ),
     );
     return;
   }
@@ -62,7 +66,8 @@ self.addEventListener('fetch', (event) => {
           }
           return res;
         })
-        .catch(() => hit);
+        // Offline and never stored: a plain network error (never "no answer").
+        .catch(() => hit || Response.error());
       // Files with a content hash in their name never change: no need to fetch them again.
       if (hit && /\/assets\//.test(req.url)) return hit;
       return hit || net;

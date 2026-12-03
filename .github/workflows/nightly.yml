@@ -43,6 +43,26 @@ jobs:
           name: longrun-${{ matrix.scenario }}-seed-${{ matrix.seed }}
           path: longrun-report
           retention-days: 30
+  # Phase 16a: the start, save and offline browser tests in Firefox and WebKit (Safari's engine).
+  browsers:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      - run: npm ci
+      - run: npm run build
+      - run: npx playwright install --with-deps firefox webkit
+      - run: npm run e2e:browsers
+      - uses: actions/upload-artifact@v7
+        if: failure()
+        with:
+          name: playwright-report-browsers
+          path: playwright-report
+          retention-days: 14
   # Phase 7 (brief §10): 20 whole-world runs of 200 years at one turn per year, and 5 runs to 1360
   # for gunpowder; then one job checks the balance criteria over all of them.
   phase7:

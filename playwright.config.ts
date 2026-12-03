@@ -24,6 +24,25 @@ function mapSetting(map: '2d' | '3d') {
   };
 }
 
+/**
+ * Phase 16a device checks: the start, save and offline tests also run in Firefox and in WebKit
+ * (Safari's engine). Only when ALL_BROWSERS=1 (`npm run e2e:browsers`, and nightly), so the
+ * per-push run needs only Chromium.
+ */
+const CROSS_BROWSER = /(smoke|saves|frontdoor|offline)\.spec\.ts$/;
+const otherEngines = process.env['ALL_BROWSERS']
+  ? (['firefox', 'webkit'] as const).map((name) => ({
+      name,
+      testMatch: CROSS_BROWSER,
+      use: {
+        ...devices[name === 'firefox' ? 'Desktop Firefox' : 'Desktop Safari'],
+        viewport: { width: 1920, height: 1080 },
+        storageState: mapSetting('2d'),
+        launchOptions: {},
+      },
+    }))
+  : [];
+
 export default defineConfig({
   testDir: 'tests/e2e',
   // The bigger world (Phase 9) takes seconds to load, more so with several tests in parallel or
@@ -61,6 +80,7 @@ export default defineConfig({
         storageState: mapSetting('3d'),
       },
     },
+    ...otherEngines,
   ],
   webServer: {
     command: 'npx vite preview --config packages/app/vite.config.ts --port 4173 --strictPort',

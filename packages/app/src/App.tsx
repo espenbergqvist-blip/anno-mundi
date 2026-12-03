@@ -1146,22 +1146,21 @@ export function App({ map, worker }: { map: MapInput; worker: Comlink.Remote<Wor
     };
   }, [selected, game, worker]);
 
-  const autosave = useCallback(
-    async (v: WorkerGameView) => {
-      const { bytes, hash } = await worker.save(__GAME_VERSION__);
-      // Phase 16a: five rolling autosaves, each read back after writing.
-      const stored = await putAutosave({
-        turn: v.turn,
-        year: v.year,
-        season: v.season,
-        hash,
-        savedAt: new Date().toISOString(),
-        bytes,
-      });
-      if (!stored) flash(t('status.autosaveFailed'));
-    },
-    [worker, flash],
-  );
+  const autosave = useCallback(async () => {
+    // Phase 16a: labelled from the state actually saved, which may be a turn later than the one
+    // that asked for it if End turn was pressed again quickly.
+    const { bytes, hash, turn, year, season } = await worker.save(__GAME_VERSION__);
+    // Phase 16a: five rolling autosaves, each read back after writing.
+    const stored = await putAutosave({
+      turn,
+      year,
+      season,
+      hash,
+      savedAt: new Date().toISOString(),
+      bytes,
+    });
+    if (!stored) flash(t('status.autosaveFailed'));
+  }, [worker, flash]);
 
   /** Phase 14b: flies to the turn's one great moment with a caption; ends by itself or on a skip. */
   const cineTimer = useRef<number | null>(null);
@@ -1348,8 +1347,7 @@ export function App({ map, worker }: { map: MapInput; worker: Comlink.Remote<Wor
         playCinematic(game, r.view, r.events, r.labels);
       // The autosave follows once the screen has asked for its new picture (speed pass): it used
       // to go first and hold the map, the panels and the End turn button back while it packed.
-      const v = r.view;
-      window.setTimeout(() => void autosave(v), AUTOSAVE_DELAY_MS);
+      window.setTimeout(() => void autosave(), AUTOSAVE_DELAY_MS);
     } finally {
       setBusy(false);
     }
@@ -2152,18 +2150,18 @@ export function App({ map, worker }: { map: MapInput; worker: Comlink.Remote<Wor
   const doSave = useCallback(
     async (slot: string) => {
       if (!game) return;
-      const { bytes, hash } = await worker.save(__GAME_VERSION__);
+      const { bytes, hash, turn, year, season } = await worker.save(__GAME_VERSION__);
       await putSave({
         slot,
-        turn: game.turn,
-        year: game.year,
-        season: game.season,
+        turn,
+        year,
+        season,
         hash,
         savedAt: new Date().toISOString(),
         bytes,
       });
       setDialog(null);
-      flash(t('status.saved', { slot, turn: game.turn }));
+      flash(t('status.saved', { slot, turn }));
     },
     [game, worker, flash],
   );

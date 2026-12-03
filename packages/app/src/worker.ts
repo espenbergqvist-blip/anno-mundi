@@ -1709,8 +1709,16 @@ const api = {
    * Gzipped save bytes of the current state, including commands given this
    * turn (they are already applied); transferred, not copied.
    */
-  save(gameVersion: string): { bytes: Uint8Array; hash: string } {
+  /** The save, with the turn and date of the state actually saved (Phase 16a: labels match). */
+  save(gameVersion: string): {
+    bytes: Uint8Array;
+    hash: string;
+    turn: number;
+    year: number;
+    season: 'summer' | 'winter' | null;
+  } {
     const s = game();
+    const d = dateOfTurn(s.meta.turn, s.meta.pacing, s.meta.startYear);
     const withActive = { ...s, meta: { ...s.meta, activePlayer: active } };
     const hash = currentHash();
     const bytes = gzipSync(
@@ -1721,7 +1729,9 @@ const api = {
         level: SAVE_GZIP_LEVEL,
       },
     );
-    return Comlink.transfer({ bytes, hash }, [bytes.buffer as ArrayBuffer]);
+    return Comlink.transfer({ bytes, hash, turn: s.meta.turn, year: d.year, season: d.season }, [
+      bytes.buffer as ArrayBuffer,
+    ]);
   },
   /** Phase 12b: adds the interface's message lines for a turn to the ledger. */
   addLedger(entries: LedgerEntry[]): void {
