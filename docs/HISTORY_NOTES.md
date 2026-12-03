@@ -591,3 +591,9 @@ The realm ambitions in `data/ambitions/realms_*.json` are written from model kno
 - **Kanem, "The Red-Brick Palace".** Red-brick royal buildings are associated with Kanem and later Bornu sites (for example Birni Ngazargamu, founded c. 1470s); dates and attributions vary.
 - **Tiwanaku, "Valleys East and West".** Whether Tiwanaku ruled, colonised or only traded with the Cuzco valley and San Pedro de Atacama is debated.
 - **Tiwanaku, "Through the Dry Years".** The long drought linked with Tiwanaku's decline is usually dated c. 1000–1150; the dating is debated.
+
+## Phase 15a era crises
+All five crises (`data/crises/crises.json`) are `estimated` from model knowledge and need verification. Their windows follow the world events they wrap: the Seljuks in Khurasan from the 1030s, the First Crusade (1095–1099), the Mongols from 1206, the Little Ice Age from about 1300 with the Great Famine of 1315–1317, and the Black Death from 1346.
+- **Plague losses.** A stricken town loses 15% of its people a year at Normal (Hard 17%, Very hard 20%, Easy 9%) for the plague's three years; this approaches the often-cited third of Europe's people. Estimates for the Black Death range from about 25% to over 50%; the game sits at the lower end, because losses also fall on towns the plague reaches late. Care for the sick (60% of the losses) and quarantine (Ragusa's 30- and 40-day isolation is from 1377, after the first wave) are game abstractions.
+- **Crusader States (`latin_jerusalem`) [U].** One realm stands for the Kingdom of Jerusalem, the County of Edessa, the Principality of Antioch and the County of Tripoli. It allows women to rule, because heiresses such as Melisende held the crown of Jerusalem. Alternative: separate counties, or male rule as in most Latin realms.
+- **Submission to the Mongols.** Many cities and rulers that submitted kept their lands and paid tribute; many that resisted were destroyed. The game reduces this to tribute and peace, or war.
