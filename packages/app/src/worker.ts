@@ -1,4 +1,5 @@
 /// <reference lib="webworker" />
+import { missingUnits } from './templates.ts';
 import { ambitionsView, crisisStoriesView } from './workerAmbitions.ts';
 import { prosperity } from './prosperity.ts';
 import { walkedRoute } from './trails.ts';
@@ -1399,6 +1400,50 @@ const api = {
     current = warnCrisis(world, current, id).state;
     revision++;
     return view();
+  },
+  /**
+   * Phase 15b, templates: the commands that would put a building order (or the units an army
+   * template still needs) into a town's queues, checked one after another, and what is skipped and why.
+   */
+  templatePlan: (
+    sid: string,
+    kind: 'build' | 'army',
+    items: readonly string[],
+  ): { commands: Command[]; skipped: { name: string; reason: string }[] } => {
+    const me = playerFaction();
+    let s = game();
+    const st = s.settlements[sid];
+    const commands: Command[] = [];
+    const skipped: { name: string; reason: string }[] = [];
+    if (!me || !st || st.owner !== me) return { commands, skipped };
+    const wanted =
+      kind === 'build'
+        ? items
+        : missingUnits(items, [
+            ...st.garrison.map((g) => g.unit),
+            ...st.recruitQueue.map((q) => q.unit),
+          ]);
+    for (const item of wanted) {
+      const cmd: Command =
+        kind === 'build'
+          ? { type: 'QueueBuilding', factionId: me, settlementId: sid, chain: item }
+          : { type: 'RecruitUnit', factionId: me, settlementId: sid, unit: item };
+      const r = applyCommands(world, s, [cmd]);
+      const no = r.events.find((e) => e.type === 'CommandRejected');
+      if (no && no.type === 'CommandRejected')
+        skipped.push({
+          name:
+            kind === 'build'
+              ? (world.buildings[item]?.name ?? item)
+              : (world.units[item]?.name ?? item),
+          reason: no.reason,
+        });
+      else {
+        commands.push(cmd);
+        s = r.state;
+      }
+    }
+    return { commands, skipped };
   },
   /** Phase 15a: the Ambitions window. */
   ambitions: () => ambitionsView(world, game(), playerFaction()),

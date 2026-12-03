@@ -272,6 +272,9 @@ export function SettlementPanel({ s, econ: e, actions, onClose }: SettlementPane
             </div>
           )}
           {mine && e.policy && actions.onPolicy && <PolicyRow p={e.policy} actions={actions} />}
+          {mine && actions.onApplyTemplate && (
+            <TemplateRow actions={actions} canSave={e.buildQueue.length > 0} />
+          )}
           {mine && e.capitalMove && actions.onMakeCapital && (
             <div className={styles.taxRow}>
               <button
@@ -767,6 +770,100 @@ function PolicyRow({
             />
           </label>
         </div>
+      )}
+    </div>
+  );
+}
+
+/** Phase 15b: apply a saved building order or army make-up; save this town's queue as one. */
+function TemplateRow({ actions, canSave }: { actions: EconomyActions; canSave: boolean }) {
+  const list = actions.templates ?? [];
+  const [pick, setPick] = useState(list[0]?.id ?? '');
+  const [msg, setMsg] = useState('');
+  const [naming, setNaming] = useState(false);
+  const [name, setName] = useState('');
+  const chosen = list.some((x) => x.id === pick) ? pick : (list[0]?.id ?? '');
+  return (
+    <div className={styles.policyBox} data-testid="templates">
+      <div className={styles.taxRow}>
+        <small title={t('template.hint')}>{t('template.title')}</small>
+        {list.length > 0 ? (
+          <>
+            <select
+              value={chosen}
+              onChange={(ev) => setPick(ev.target.value)}
+              aria-label={t('template.title')}
+              data-testid="template-pick"
+            >
+              {list.map((x) => (
+                <option key={x.id} value={x.id}>
+                  {t(`template.kind.${x.kind}`, { name: x.name })}
+                </option>
+              ))}
+            </select>
+            <button
+              type="button"
+              className={styles.smallButton}
+              onClick={() => void actions.onApplyTemplate?.(chosen).then(setMsg)}
+              data-testid="template-apply"
+            >
+              {t('template.apply')}
+            </button>
+            <button
+              type="button"
+              className={styles.linkButton}
+              onClick={() => {
+                actions.onDeleteTemplate?.(chosen);
+                setMsg('');
+              }}
+              data-testid="template-delete"
+            >
+              {t('template.delete')}
+            </button>
+          </>
+        ) : (
+          <small className={styles.note}>{t('template.none')}</small>
+        )}
+      </div>
+      {canSave && !naming && (
+        <button
+          type="button"
+          className={styles.linkButton}
+          onClick={() => setNaming(true)}
+          data-testid="template-save-build"
+        >
+          {t('template.saveBuild')}
+        </button>
+      )}
+      {naming && (
+        <form
+          className={styles.taxRow}
+          onSubmit={(ev) => {
+            ev.preventDefault();
+            actions.onSaveBuildTemplate?.(name);
+            setNaming(false);
+            setName('');
+            setMsg(t('template.saved'));
+          }}
+        >
+          <input
+            value={name}
+            onChange={(ev) => setName(ev.target.value)}
+            placeholder={t('template.namePlaceholder')}
+            aria-label={t('template.name')}
+            maxLength={40}
+            autoFocus
+            data-testid="template-name"
+          />
+          <button type="submit" className={styles.smallButton} data-testid="template-name-ok">
+            {t('template.save')}
+          </button>
+        </form>
+      )}
+      {msg && (
+        <small className={styles.note} data-testid="template-result">
+          {msg}
+        </small>
       )}
     </div>
   );

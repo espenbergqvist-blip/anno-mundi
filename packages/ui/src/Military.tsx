@@ -266,6 +266,9 @@ export function ArmyPanel({
           </ul>
         </>
       )}
+      {a.isMine && actions.onSaveArmyTemplate && (
+        <SaveArmyTemplate onSave={actions.onSaveArmyTemplate} />
+      )}
     </aside>
   );
 }
@@ -566,5 +569,51 @@ export function FleetPanel({ f, onClose }: { f: FleetView; onClose: () => void }
         <p className={styles.note}>{t(f.carrying ? 'fleet.hintCarrying' : 'fleet.hint')}</p>
       )}
     </aside>
+  );
+}
+
+/** Phase 15b: name and keep this army's make-up as a template. */
+function SaveArmyTemplate({ onSave }: { onSave: (name: string) => void }) {
+  const [naming, setNaming] = useState(false);
+  const [name, setName] = useState('');
+  const [done, setDone] = useState(false);
+  if (!naming)
+    return (
+      <p>
+        <button
+          type="button"
+          className={styles.linkButton}
+          onClick={() => setNaming(true)}
+          data-testid="army-template-save"
+        >
+          {t('template.saveArmy')}
+        </button>
+        {done && <small className={styles.note}> {t('template.savedArmy')}</small>}
+      </p>
+    );
+  return (
+    <form
+      className={styles.moveTo}
+      onSubmit={(ev) => {
+        ev.preventDefault();
+        onSave(name);
+        setNaming(false);
+        setName('');
+        setDone(true);
+      }}
+    >
+      <input
+        value={name}
+        onChange={(ev) => setName(ev.target.value)}
+        placeholder={t('template.namePlaceholder')}
+        aria-label={t('template.name')}
+        maxLength={40}
+        autoFocus
+        data-testid="army-template-name"
+      />
+      <button type="submit" className={styles.smallButton} data-testid="army-template-ok">
+        {t('template.save')}
+      </button>
+    </form>
   );
 }

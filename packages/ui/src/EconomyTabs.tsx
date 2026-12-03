@@ -27,6 +27,11 @@ export interface EconomyActions {
   onPolicy?: ((policy: string | null) => void) | undefined;
   onRealmPolicy?: ((policy: string | null) => void) | undefined;
   onPolicySpend?: ((pct: number) => void) | undefined;
+  /** Phase 15b: templates kept in this browser; applying one says what was queued and skipped. */
+  templates?: { id: string; name: string; kind: 'build' | 'army' }[] | undefined;
+  onApplyTemplate?: ((id: string) => Promise<string>) | undefined;
+  onSaveBuildTemplate?: ((name: string) => void) | undefined;
+  onDeleteTemplate?: ((id: string) => void) | undefined;
 }
 
 const pct = (bp: number) => (bp / 100).toFixed(bp % 100 === 0 ? 0 : 1);

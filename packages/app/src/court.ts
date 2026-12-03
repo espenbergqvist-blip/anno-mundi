@@ -14,6 +14,9 @@ import {
 } from './staticData.ts';
 import type { EventLabels } from './worker.ts';
 
+/** How many towns on a policy the turn summary names before it says "and N more". */
+const POLICY_TOWNS_LISTED = 6;
+
 const factionName = (id: string) =>
   id === 'independent' ? t('settlement.independent') : (factionById.get(id)?.name ?? id);
 
@@ -30,8 +33,10 @@ export function courtLines(
 ): SummaryLineView[] {
   const name = (id: string | null | undefined) => (id ? (labels.characters[id] ?? id) : '?');
   const lines: SummaryLineView[] = [];
-  // Phase 15b: what each automated town did, and why (one line per town).
+  // Phase 15b: what the towns on a policy did. Tax steps are gathered into one line each, and
+  // only the first few towns' buildings and recruits are listed, so a large realm's summary stays short.
   const byTown = new Map<string, { policy: string; parts: string[] }>();
+  const tax: Record<'taxUp' | 'taxDown', string[]> = { taxUp: [], taxDown: [] };
   let short = false;
   for (const n of labels.policy ?? []) {
     if (n.faction !== me) continue;
@@ -39,11 +44,29 @@ export function courtLines(
       short = true;
       continue;
     }
+    if (n.kind === 'taxUp' || n.kind === 'taxDown') {
+      tax[n.kind].push(n.town);
+      continue;
+    }
     const entry = byTown.get(n.town) ?? { policy: n.policy, parts: [] };
     entry.parts.push(t(`policy.note.${n.kind}`, { what: n.what }));
     byTown.set(n.town, entry);
   }
-  for (const [town, entry] of byTown)
+  const listed = (towns: string[]) =>
+    towns.length <= POLICY_TOWNS_LISTED
+      ? towns.join(', ')
+      : t('summary.policyMore', {
+          list: towns.slice(0, POLICY_TOWNS_LISTED).join(', '),
+          n: towns.length - POLICY_TOWNS_LISTED,
+        });
+  let shown = 0;
+  const unlisted: string[] = [];
+  for (const [town, entry] of byTown) {
+    if (shown >= POLICY_TOWNS_LISTED) {
+      unlisted.push(town);
+      continue;
+    }
+    shown++;
     lines.push({
       kind: 'succession',
       mine: true,
@@ -53,6 +76,20 @@ export function courtLines(
         actions: entry.parts.join(', '),
       }),
     });
+  }
+  if (unlisted.length)
+    lines.push({
+      kind: 'succession',
+      mine: true,
+      text: t('summary.policyOthers', { n: unlisted.length, list: listed(unlisted) }),
+    });
+  for (const k of ['taxUp', 'taxDown'] as const)
+    if (tax[k].length)
+      lines.push({
+        kind: 'succession',
+        mine: true,
+        text: t(`summary.policy_${k}`, { n: tax[k].length, list: listed(tax[k]) }),
+      });
   if (short) lines.push({ kind: 'succession', mine: true, text: t('summary.policyShort') });
   for (const e of events) {
     switch (e.type) {

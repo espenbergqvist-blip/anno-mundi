@@ -1,4 +1,11 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import {
+  addTemplate,
+  loadTemplates,
+  removeTemplate,
+  saveTemplates,
+  type Template,
+} from './templates.ts';
 import type * as Comlink from 'comlink';
 import {
   createMapView,
@@ -1715,6 +1722,13 @@ export function App({ map, worker }: { map: MapInput; worker: Comlink.Remote<Wor
       .map(({ id, name }) => ({ id, name }));
   }, [army, game]);
 
+  // Phase 15b: templates, kept in this browser across games.
+  const [templates, setTemplates] = useState<Template[]>(() => loadTemplates());
+  const keepTemplates = useCallback((next: Template[]) => {
+    saveTemplates(next);
+    setTemplates(next);
+  }, []);
+
   const armyActions: ArmyActions = useMemo(
     () => ({
       onGarrison: () =>
@@ -1751,8 +1765,14 @@ export function App({ map, worker }: { map: MapInput; worker: Comlink.Remote<Wor
         const tile = mapMeta.settlements[sid];
         if (armySel && tile) void orderArmy(armySel, tile.col, tile.row);
       },
+      onSaveArmyTemplate: (name: string) => {
+        if (!army) return;
+        keepTemplates(
+          addTemplate(templates, { name, kind: 'army', items: army.units.map((u) => u.unit) }),
+        );
+      },
     }),
-    [armySel, me, send, flash, moveTargets, orderArmy],
+    [armySel, me, send, flash, moveTargets, orderArmy, army, templates, keepTemplates],
   );
 
   /** Phase 12b: the outliner down the left edge, open unless the player folded it away. */
@@ -1990,6 +2010,26 @@ export function App({ map, worker }: { map: MapInput; worker: Comlink.Remote<Wor
           policy: policy as 'grow' | 'fortify' | 'money' | 'order' | null,
         }),
       onPolicySpend: (pct) => void send({ type: 'SetPolicySpend', factionId: me, pct }),
+      // Phase 15b: templates.
+      templates,
+      onApplyTemplate: async (id) => {
+        const tpl = templates.find((x) => x.id === id);
+        if (!tpl || !sid) return '';
+        const plan = await worker.templatePlan(sid, tpl.kind, tpl.items);
+        let n = 0;
+        for (const cmd of plan.commands) if (await send(cmd)) n++;
+        if (n === 0 && plan.skipped.length === 0) return t('template.nothing');
+        if (plan.skipped.length === 0) return t('template.result', { n });
+        return t('template.resultSkipped', {
+          n,
+          list: plan.skipped.map((x) => `${x.name} (${x.reason})`).join(', '),
+        });
+      },
+      onSaveBuildTemplate: (name) => {
+        const items = econ?.buildQueue.map((b) => b.chain) ?? [];
+        if (items.length) keepTemplates(addTemplate(templates, { name, kind: 'build', items }));
+      },
+      onDeleteTemplate: (id) => keepTemplates(removeTemplate(templates, id)),
       // Owner request (December 2026): straight to Diplomacy with the town's realm selected.
       onNegotiate: (fid, name) =>
         void (async () => {
@@ -2053,6 +2093,9 @@ export function App({ map, worker }: { map: MapInput; worker: Comlink.Remote<Wor
     openBattle,
     refreshDiplomacy,
     diplomacyActions,
+    templates,
+    keepTemplates,
+    econ,
   ]);
 
   const openLoad = useCallback(async () => {
