@@ -1,9 +1,9 @@
 # PROGRESS
 
 ## Current phase
-**Phase 14b — A world in motion, part 2: things that move** (Build Prompt v3, Pillar D items 1 and 4). Started 3 December 2026 on the `phase-14b` branch, built on `phase-14a` while 14a waits for its playtest. Owner decision (from 14a): event cinematics on by default for the player's moments and world events, skippable, with a Settings switch. Plan: `docs/PHASE14_PLAN.md` (14b section). Built and tested on 3 December 2026; waiting for the owner's playtest of 14a and 14b together. Report: `docs/PHASE14B_REPORT.md`; playtest: `docs/PLAYTEST_PHASE_14B.md`.
+**Phase 14b — A world in motion, part 2: things that move** (Build Prompt v3, Pillar D items 1 and 4). Started 3 December 2026 on the `phase-14b` branch, built on `phase-14a` while 14a waits for its playtest. Owner decision (from 14a): event cinematics on by default for the player's moments and world events, skippable, with a Settings switch. Plan: `docs/PHASE14_PLAN.md` (14b section). Built and tested on 3 December 2026. **Approved by the owner on 3 December 2026 (together with 14a), tagged `phase-14b`, merged to `main` and deployed.** Report: `docs/PHASE14B_REPORT.md`; playtest: `docs/PLAYTEST_PHASE_14B.md`.
 
-**Phase 14a — A world in motion, part 1: a living landscape** (Build Prompt v3, Pillar D items 1, 4 and 5 and Pillar E). Started 3 December 2026 on the `phase-14a` branch; Phase 14 split into 14a and 14b by owner decision. Owner decisions: build straight away in the agreed art style (no samples); event cinematics on by default for the player's moments and world events (in 14b). Plan: `docs/PHASE14_PLAN.md`. Built and tested on 3 December 2026; waiting for the owner's playtest. Report: `docs/PHASE14A_REPORT.md`; playtest: `docs/PLAYTEST_PHASE_14A.md`.
+**Phase 14a — A world in motion, part 1: a living landscape** (Build Prompt v3, Pillar D items 1, 4 and 5 and Pillar E). Started 3 December 2026 on the `phase-14a` branch; Phase 14 split into 14a and 14b by owner decision. Owner decisions: build straight away in the agreed art style (no samples); event cinematics on by default for the player's moments and world events (in 14b). Plan: `docs/PHASE14_PLAN.md`. Built and tested on 3 December 2026. **Approved by the owner on 3 December 2026, tagged `phase-14a`, merged to `main` and deployed.** Report: `docs/PHASE14A_REPORT.md`; playtest: `docs/PLAYTEST_PHASE_14A.md`.
 
 **Phase 13b — Faces and stories, part 2: battle pages, "while you waited", the Chronicle** (Build Prompt v3, Pillar D items 2, 3 and 6). Started 3 December 2026 on the `phase-13b` branch. Owner decisions: annal voice with a faith-neutral calendar (1b); full battle pages only for the player's own battles (2b); digest inside the turn summary, ranked, top three highlighted (3a). Plan: `docs/PHASE13B_PLAN.md`. Built and tested on 3 December 2026. **Approved by the owner on 3 December 2026, tagged `phase-13b`, merged to `main` and deployed.** Report: `docs/PHASE13B_REPORT.md`.
 
@@ -185,7 +185,7 @@
   - new: `npm run bench`, tests for the fast paths (389 unit tests), checks on every remembered lookup switched on for the whole test suite.
 
 ## Next
-1. Owner playtest of Phase 10, 10b, 10c and 10d (`docs/PLAYTEST_PHASE_10.md`, sections A–G), then tag `phase-10`.
+1. Phase 15 — Depth that pulls you forward (`docs/BRIEF_V3.md`): ambitions, era crises, AI personalities with memory, governors and policies, advisor, pacing tuning from long-run data. Starts with a plan and questions for the owner.
 
 ## Known issues
 - Browser test "the interface is usable at 200%" is flaky when browsers run in parallel (failed 4 of 8 on `main`, 1 of 8 on `phase-14a`, 3 December 2026): the town window is sometimes measured 16 px past the bottom. The family-tree timing check (< 1.5 s) can also miss under load.
