@@ -875,3 +875,39 @@ Game rules change in this phase. **Save format 16** (`MIGRATIONS[15]` adds an em
 **Fix.** A realm in debt could not take a crisis's free choice, so `aiChoice` found no choice and the turn stopped. Free choices are now always open (`affordable`).
 
 **Policy check.** `npx tsx tools/policy-check.ts --seeds 3 --turns 50 [--spend 50] [--faction byzantium]` plays the same game twice: once with the realm on each policy, once run by the computer. It compares the realm's towns held in both games.
+
+## 41. Phase 16a implementation notes (3 December 2026): safe and installable
+No game rule changed: `packages/sim`, `packages/ai` and `/data` are untouched, the golden hash is unchanged and the save format is still 16.
+
+**Rolling autosaves** (`packages/app/src/saves.ts`).
+- `AUTOSAVE_SLOTS` = `autosave`, `autosave-2` … `autosave-5`, newest first. `putAutosave` shifts them in one IndexedDB transaction, then reads the newest back and compares it byte for byte. A failure flashes "status.autosaveFailed".
+- A save is labelled from the state actually saved: `worker.save` returns its own turn, year and season. The autosave runs a moment after the turn (`AUTOSAVE_DELAY_MS`), so a quick second End turn could otherwise label a turn-6 save "turn 5" (found in WebKit).
+- `worker.verifySave(bytes)` checks a save without loading it (unpack, fingerprint, migration). When a load fails, `RecoverDialog` names the reason and offers the newest autosave that verifies (`findGoodAutosave`).
+
+**Offline and install.**
+- `packages/app/public/manifest.webmanifest` and icons (`tools/make-icons.ts` draws the PNGs from `icons/icon.svg`).
+- `packages/app/sw/sw.js` is hand-written. The vite plugin `serviceWorker()` in `vite.config.ts` fills in `__VERSION__` and `__SHELL__` (every built file except art, sound and text files; the sound list `audio/*.json` is included).
+  - Pages: network first, the stored `index.html` offline.
+  - Everything else: the stored copy first (`ignoreSearch`, `ignoreVary`); files with a hash in their name are never fetched again; others refresh in the background; music range requests pass through.
+  - Offline and never stored: `Response.error()`, never an empty answer.
+  - A new version waits; `UpdateBanner` offers "Reload to update", which posts `skipWaiting`.
+- `packages/app/src/pwa.ts`: `registerPwa()` keeps the browser's install offer (Install button on the title screen). `startServiceWorker()` runs 4 s after the page's load event, or when a map is first shown, so storing about 8.5 MB for offline play does not compete with the first start.
+
+**Error reports** (`packages/app/src/errorReport.ts`).
+- `catchErrors(worker)` listens for page errors, unhandled promise rejections and errors in the game worker.
+- Settings → "Offer to report problems" (`offerReports`, off by default). When it is on, an error shows `ErrorNotice`. Settings → "Report a problem" always works.
+- `buildReport` writes the message, a shortened stack (`cleanStack` keeps file names only), version, browser, graphics, scenario, seed, pacing, turn, realm id and state fingerprint. It never includes save names, paths or addresses.
+- `issueUrl` opens a prefilled GitHub issue (body capped at 7,500 characters). "Download this save" attaches the game.
+
+**Measuring tools.**
+- `npm run measure-startup [-- --engine firefox|webkit] [--slow-net] [--runs N]`: 5 cold and 5 warm starts. Warm starts wait until the offline store is active. It reports when the loading picture and the title were first drawn (watched in the page) and when the page answers again.
+- `npm run measure-download`: what a new player downloads on the 2D map and on 3D Low/Medium/High (Chromium, by kind), plus the offline store.
+- `npm run measure-pan -- --engine firefox|webkit --tier high|medium|low`. The test-only 60 fps cap (`?maxfps=`) in `mapView3d.ts` keeps a steady schedule (`due`, `FRAME_CAP_SLACK_MS`). It used to drop frames that came a millisecond early, which read as about 45 fps on a 120 Hz screen.
+
+**Other browsers.** `npm run e2e:browsers` (`ALL_BROWSERS=1`) runs the smoke, save, front-door and offline tests in Playwright's Firefox and WebKit. They also run nightly (`browsers` job), not on every push. WebKit reports pictures and music that cannot load offline as page errors; the offline test allows exactly those two messages.
+
+**Credits roll** (`packages/ui/src/CreditsRoll.tsx`).
+- Credits on the title screen opens it. `rollSections()` in `credits.ts` groups the data credits by `group` (map, art, font, sound) and adds the software.
+- It scrolls at 38 px/s. A wheel, key, touch or any outside scroll pauses it for 4 s; with reduced motion it does not move by itself.
+- "All licences" opens `CreditsWindow`, which returns to the roll (`creditsBack`).
+- The test checks that every credit appears exactly once.

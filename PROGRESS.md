@@ -1,7 +1,7 @@
 # PROGRESS
 
 ## Current phase
-**Phase 16a — Ready for the world, part 1: safe and installable** (Build Prompt v3, Pillar G). Started 3 December 2026 on the `phase-16a` branch; Phase 16 split into 16a and 16b by owner decision. Owner decisions: error reports as a prefilled GitHub issue the player sends; device checks on the owner's Mac only (Chrome, Firefox, WebKit); no desktop app for now. Plan: `docs/PHASE16_PLAN.md`.
+**Phase 16a — Ready for the world, part 1: safe and installable** (Build Prompt v3, Pillar G). Started 3 December 2026 on the `phase-16a` branch; Phase 16 split into 16a and 16b by owner decision. Owner decisions: error reports as a prefilled GitHub issue the player sends; device checks on the owner's Mac only (Chrome, Firefox, WebKit); no desktop app for now. Plan: `docs/PHASE16_PLAN.md`. Built and tested on 3 December 2026: rolling autosaves with recovery, install and offline play, problem reports, faster first start, Firefox and WebKit checks, credits roll. Waiting for the owner's playtest. Report: `docs/PHASE16A_REPORT.md`; playtest: `docs/PLAYTEST_PHASE_16A.md`.
 
 **Phase 15b — Depth that pulls you forward, part 2: less clicking, steady pacing** (Build Prompt v3, Pillar F items 4–6). Started 3 December 2026 on the `phase-15b` branch. Owner decisions: policies per town and for the whole realm; automated towns spend a share of income (default 50%) and never take the treasury below a reserve; the advisor is a member of your court; achievements and the Hall of Chronicles wait for a later phase. Plan: `docs/PHASE15_PLAN.md` (15b section). Built and tested on 3 December 2026. **Approved by the owner on 3 December 2026, tagged `phase-15b`, merged to `main` and deployed.** Report: `docs/PHASE15B_REPORT.md`; playtest: `docs/PLAYTEST_PHASE_15B.md`.
 
@@ -191,9 +191,12 @@
   - new: `npm run bench`, tests for the fast paths (389 unit tests), checks on every remembered lookup switched on for the whole test suite.
 
 ## Next
-1. Phase 16a — safe and installable (`docs/PHASE16_PLAN.md`), then 16b — ready for players.
+1. Owner playtest of Phase 16a (`docs/PLAYTEST_PHASE_16A.md`); the owner chooses how to be credited in the roll.
+2. Phase 16b — ready for players (`docs/PHASE16_PLAN.md`): achievements, the Hall of Chronicles, screenshot and sound tests, the outside playtest programme.
 
 ## Known issues
+- Phase 16a: in WebKit (Safari's engine), on later visits the page can take up to 2 s to answer clicks after the title is drawn (the 3D map is built behind it). On the title screen, Escape does not close the licence window (its Close button does). Offline, pictures and music not met yet are missing.
+- Panning measurements before Phase 16a (about 44 fps) were an artefact of the test-only 60 fps cap; measured again with a steady cap, every engine holds 60 fps at High and Medium.
 - The family-tree timing check (< 1.5 s) and the regional-slice AI timing check (< 3 s) can miss when the machine is busy; both pass when run alone. (The flaky "usable at 200%" browser test was fixed on 3 December 2026: the town window's height limit now includes its padding and border.)
 - Phase 15a: crisis costs and ambition coin rewards are counted in turns of last income, so on the very first turn (no income yet) a paid preparation costs nothing. The step "know a technology" can be done for free when a realm's own culture invents it.
 - Phase 14a look: autumn trees on autumn ground have low contrast; weather fronts are hard to tell from cloud shadows at mid zoom.
