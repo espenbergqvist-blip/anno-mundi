@@ -11,3 +11,4 @@ export { decideDiplomacy, type DiplomacySettings } from './diplomacyAi.ts';
 export { decideAgents, decideCourt, type CourtSettings } from './courtAi.ts';
 export { decideMilitary, factionStrength, type MilitarySettings } from './militaryAi.ts';
 export * from './fleetAi.ts';
+export * from './policyAi.ts';

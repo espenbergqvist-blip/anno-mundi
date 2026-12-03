@@ -1974,6 +1974,22 @@ export function App({ map, worker }: { map: MapInput; worker: Comlink.Remote<Wor
     return {
       onTax: (rate) => void send({ type: 'SetTaxRate', factionId: me, settlementId: sid, rate }),
       onMakeCapital: () => void send({ type: 'MoveCapital', factionId: me, settlementId: sid }),
+      // Phase 15b: town policies.
+      onPolicy: (policy) =>
+        void send({
+          type: 'SetPolicy',
+          factionId: me,
+          settlementId: sid,
+          policy: policy as 'grow' | 'fortify' | 'money' | 'order' | 'none' | null,
+        }),
+      onRealmPolicy: (policy) =>
+        void send({
+          type: 'SetPolicy',
+          factionId: me,
+          settlementId: null,
+          policy: policy as 'grow' | 'fortify' | 'money' | 'order' | null,
+        }),
+      onPolicySpend: (pct) => void send({ type: 'SetPolicySpend', factionId: me, pct }),
       // Owner request (December 2026): straight to Diplomacy with the town's realm selected.
       onNegotiate: (fid, name) =>
         void (async () => {

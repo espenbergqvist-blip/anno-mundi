@@ -90,7 +90,7 @@ describe('save migrations', () => {
     expect(r.save.state.settlements['dd']!.garrison.length).toBeGreaterThan(0);
   });
 
-  for (const version of [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14]) {
+  for (const version of [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15]) {
     it(`upgrades the format ${version} fixture save to an observer game that keeps its calendar and plays on`, () => {
       const raw = fixture(version);
       const r = readSave(raw, ctx);
@@ -208,5 +208,15 @@ describe('scars of sacked towns (Phase 14a)', () => {
     expect(save.stateHash).toBe(makeSave(s, [], 'test').stateHash);
     const r = readSave(JSON.parse(JSON.stringify(save)));
     expect(r.ok && r.save.scars).toEqual(scars);
+  });
+});
+
+describe('town policies (Phase 15b)', () => {
+  it('a format 15 save starts with no policies', () => {
+    const r = readSave(fixture(15), ctx);
+    expect(r.ok).toBe(true);
+    if (!r.ok) return;
+    expect(r.migratedFrom).toBe(15);
+    expect(r.save.state.policies).toEqual({});
   });
 });

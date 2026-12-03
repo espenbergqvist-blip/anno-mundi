@@ -11,6 +11,8 @@ import {
   factionStrength,
   militarySettingsFrom,
   playTurn,
+  planPolicies,
+  policySettingsFrom,
 } from '@anno/ai';
 import {
   demolishCheck,
@@ -79,6 +81,7 @@ import {
   capitalOf,
   moveCapitalCheck,
   warnCrisis,
+  policiesOf,
 } from '@anno/sim';
 import {
   dealOptions,
@@ -210,6 +213,7 @@ function rulersOf(s: GameState): WorkerGameView['rulers'] {
   return out;
 }
 const aiSettings = aiSettingsFrom(balance);
+const policySettings = policySettingsFrom(balance);
 const militarySettings = militarySettingsFrom(balance);
 const courtSettings = courtSettingsFrom(balance);
 const diplomacySettings = diplomacySettingsFrom(balance);
@@ -664,6 +668,13 @@ function settlementDetail(id: string) {
             blocked: moveCapitalCheck(world, s, st.owner, id),
           }
         : null,
+    policy: mine
+      ? {
+          own: policiesOf(s, st.owner).towns[id] ?? null,
+          realm: policiesOf(s, st.owner).default,
+          spendPct: policiesOf(s, st.owner).spendPct,
+        }
+      : null,
     type: st.type,
     tier: st.tier,
     population: st.population,
@@ -1193,6 +1204,16 @@ export interface EventLabels {
   characters: Record<string, string>;
   traits: Record<string, string>;
   retinue: Record<string, string>;
+  /** Phase 15b: what each automated town did this turn, and why (its policy). */
+  policy?: PolicyNoteView[];
+}
+
+export interface PolicyNoteView {
+  faction: string;
+  town: string;
+  policy: string;
+  kind: string;
+  what: string;
 }
 
 function labelsFor(events: readonly GameEvent[]): EventLabels {
@@ -1561,6 +1582,31 @@ const api = {
       revision++;
       return { view: view(), events: [], aiWork: {}, labels: labelsFor([]), handover: true };
     }
+    // Phase 15b: each human realm's town policies become ordinary commands, with their reasons.
+    const policyNotes: PolicyNoteView[] = [];
+    let planned = game();
+    for (const p of players) {
+      if (!p.factionId) continue;
+      const plan = planPolicies(world, planned, p.factionId, policySettings);
+      if (!plan.commands.length && !plan.notes.length) continue;
+      pending.push(...plan.commands);
+      planned = applyCommands(world, planned, plan.commands).state;
+      for (const n of plan.notes)
+        policyNotes.push({
+          faction: p.factionId,
+          town: settlementById.get(n.settlement)?.name ?? n.settlement,
+          policy: n.policy,
+          kind: n.kind,
+          what:
+            n.kind === 'built' && n.what
+              ? (world.buildings[n.what]?.levels[(n.level ?? 1) - 1]?.name ??
+                world.buildings[n.what]?.name ??
+                n.what)
+              : n.kind === 'recruit' && n.what
+                ? (world.units[n.what]?.name ?? n.what)
+                : '',
+        });
+    }
     const r = playTurn(
       world,
       turnStart,
@@ -1593,7 +1639,7 @@ const api = {
       view: view(),
       events: r.events,
       aiWork: r.aiWork,
-      labels: labelsFor(r.events),
+      labels: { ...labelsFor(r.events), policy: policyNotes },
       handover: live > 1,
     };
   },

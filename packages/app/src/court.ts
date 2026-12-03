@@ -30,6 +30,30 @@ export function courtLines(
 ): SummaryLineView[] {
   const name = (id: string | null | undefined) => (id ? (labels.characters[id] ?? id) : '?');
   const lines: SummaryLineView[] = [];
+  // Phase 15b: what each automated town did, and why (one line per town).
+  const byTown = new Map<string, { policy: string; parts: string[] }>();
+  let short = false;
+  for (const n of labels.policy ?? []) {
+    if (n.faction !== me) continue;
+    if (n.kind === 'noMoney') {
+      short = true;
+      continue;
+    }
+    const entry = byTown.get(n.town) ?? { policy: n.policy, parts: [] };
+    entry.parts.push(t(`policy.note.${n.kind}`, { what: n.what }));
+    byTown.set(n.town, entry);
+  }
+  for (const [town, entry] of byTown)
+    lines.push({
+      kind: 'succession',
+      mine: true,
+      text: t('summary.policyTown', {
+        town,
+        policy: t(`policy.name.${entry.policy}`),
+        actions: entry.parts.join(', '),
+      }),
+    });
+  if (short) lines.push({ kind: 'succession', mine: true, text: t('summary.policyShort') });
   for (const e of events) {
     switch (e.type) {
       case 'ChildBorn':

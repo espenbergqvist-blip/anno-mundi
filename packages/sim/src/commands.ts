@@ -3,6 +3,13 @@ import { dateOfTurn } from './calendar.ts';
 import { ChooseEventSchema, validateChooseEvent, type ChooseEvent } from './events/story.ts';
 import { PrepareForCrisisSchema, prepareProblem, type PrepareForCrisis } from './events/crises.ts';
 import {
+  SetPolicySchema,
+  SetPolicySpendSchema,
+  setPolicyProblem,
+  type SetPolicy,
+  type SetPolicySpend,
+} from './policy.ts';
+import {
   FLEET_COMMAND_SCHEMAS,
   isFleetCommand,
   validateFleetCommand,
@@ -115,6 +122,8 @@ export const CommandSchema = z.discriminatedUnion('type', [
   ChooseEventSchema,
   ...FLEET_COMMAND_SCHEMAS,
   PrepareForCrisisSchema,
+  SetPolicySchema,
+  SetPolicySpendSchema,
 ]);
 export type Command = z.infer<typeof CommandSchema>;
 
@@ -158,6 +167,8 @@ export function validateCommand(world: World, state: GameState, cmd: Command): s
   if (isReligionCommand(cmd)) return validateReligionCommand(world, state, cmd);
   if (cmd.type === 'ChooseEvent') return validateChooseEvent(world, state, cmd);
   if (cmd.type === 'PrepareForCrisis') return prepareProblem(world, state, cmd);
+  if (cmd.type === 'SetPolicy') return setPolicyProblem(world, state, cmd);
+  if (cmd.type === 'SetPolicySpend') return state.factions[cmd.factionId] ? null : 'unknown realm';
   if (isFleetCommand(cmd)) return validateFleetCommand(world, state, cmd);
   if (cmd.type === 'ProposePeace') {
     if (!state.factions[cmd.factionId] || !state.factions[cmd.target]) return 'unknown faction';
@@ -182,6 +193,8 @@ type EconomyCommand = Exclude<
   | ReligionCommand
   | ChooseEvent
   | PrepareForCrisis
+  | SetPolicy
+  | SetPolicySpend
   | FleetCommand
   | { type: 'EndTurn' }
 >;

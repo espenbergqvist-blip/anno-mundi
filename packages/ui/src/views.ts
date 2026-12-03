@@ -121,6 +121,8 @@ export interface SettlementEconomyView {
   isCapital?: boolean;
   /** Making this the capital (owner request, December 2026): cost, and why not when blocked. */
   capitalMove?: { cost: number; blocked: string | null } | null;
+  /** Phase 15b: the town's own policy ('none', or null to follow the realm's), the realm's default, and the spending share. */
+  policy?: { own: string | null; realm: string | null; spendPct: number } | null;
   type: 'city' | 'castle';
   tier: number;
   population: number;

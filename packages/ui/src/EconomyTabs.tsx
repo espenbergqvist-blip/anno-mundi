@@ -23,6 +23,10 @@ export interface EconomyActions {
   onMakeCapital?: (() => void) | undefined;
   /** Owner request (December 2026): open Diplomacy with this settlement's realm selected. */
   onNegotiate?: ((factionId: string, name: string) => void) | undefined;
+  /** Phase 15b: this town's policy (null: follow the realm's), the realm's default, and the spending share. */
+  onPolicy?: ((policy: string | null) => void) | undefined;
+  onRealmPolicy?: ((policy: string | null) => void) | undefined;
+  onPolicySpend?: ((pct: number) => void) | undefined;
 }
 
 const pct = (bp: number) => (bp / 100).toFixed(bp % 100 === 0 ? 0 : 1);

@@ -271,6 +271,7 @@ export function SettlementPanel({ s, econ: e, actions, onClose }: SettlementPane
               ))}
             </div>
           )}
+          {mine && e.policy && actions.onPolicy && <PolicyRow p={e.policy} actions={actions} />}
           {mine && e.capitalMove && actions.onMakeCapital && (
             <div className={styles.taxRow}>
               <button
@@ -671,5 +672,102 @@ function UnitInfo({
         </>
       )}
     </>
+  );
+}
+
+const POLICY_IDS = ['grow', 'fortify', 'money', 'order'] as const;
+
+/**
+ * Phase 15b: the town's standing order. "Realm's" follows the realm-wide default; "By hand" keeps
+ * the town out of it. The realm-wide default and the spending share are set here too.
+ */
+function PolicyRow({
+  p,
+  actions,
+}: {
+  p: { own: string | null; realm: string | null; spendPct: number };
+  actions: EconomyActions;
+}) {
+  const [open, setOpen] = useState(false);
+  const [spend, setSpend] = useState(p.spendPct);
+  // The share is sent when the slider is let go, not at every step of the drag.
+  const commit = () => {
+    if (spend !== p.spendPct) actions.onPolicySpend?.(spend);
+  };
+  const current = p.own === 'none' ? null : (p.own ?? p.realm);
+  return (
+    <div className={styles.policyBox} data-testid="policy">
+      <div className={styles.taxRow}>
+        <small title={t('policy.hint')}>{t('policy.title')}</small>
+        <select
+          value={p.own ?? 'realm'}
+          onChange={(ev) =>
+            actions.onPolicy?.(ev.target.value === 'realm' ? null : ev.target.value)
+          }
+          aria-label={t('policy.title')}
+          data-testid="policy-town"
+        >
+          <option value="realm">
+            {t('policy.followRealm', {
+              policy: p.realm ? t(`policy.name.${p.realm}`) : t('policy.byHand'),
+            })}
+          </option>
+          <option value="none">{t('policy.byHand')}</option>
+          {POLICY_IDS.map((id) => (
+            <option key={id} value={id}>
+              {t(`policy.choice.${id}`)}
+            </option>
+          ))}
+        </select>
+        <button
+          type="button"
+          className={styles.linkButton}
+          onClick={() => setOpen((o) => !o)}
+          aria-expanded={open}
+          data-testid="policy-realm-toggle"
+        >
+          {t('policy.realmSettings')}
+        </button>
+      </div>
+      <small className={styles.note}>
+        {current ? t(`policy.does.${current}`) : t('policy.does.none')}
+      </small>
+      {open && (
+        <div className={styles.taxRow}>
+          <small>{t('policy.realmDefault')}</small>
+          <select
+            value={p.realm ?? 'none'}
+            onChange={(ev) =>
+              actions.onRealmPolicy?.(ev.target.value === 'none' ? null : ev.target.value)
+            }
+            aria-label={t('policy.realmDefault')}
+            data-testid="policy-realm"
+          >
+            <option value="none">{t('policy.byHand')}</option>
+            {POLICY_IDS.map((id) => (
+              <option key={id} value={id}>
+                {t(`policy.choice.${id}`)}
+              </option>
+            ))}
+          </select>
+          <label className={styles.policySpend}>
+            <small>{t('policy.spend', { pct: spend })}</small>
+            <input
+              type="range"
+              min={0}
+              max={100}
+              step={10}
+              value={spend}
+              onChange={(ev) => setSpend(Number(ev.target.value))}
+              onPointerUp={commit}
+              onKeyUp={commit}
+              onBlur={commit}
+              aria-label={t('policy.spendLabel')}
+              data-testid="policy-spend"
+            />
+          </label>
+        </div>
+      )}
+    </div>
   );
 }

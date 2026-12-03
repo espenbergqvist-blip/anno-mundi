@@ -2541,3 +2541,15 @@ input[type='radio'] {
 .obituaryLine {
   margin: 0 0 4px;
 }
+
+/* Phase 15b: town policy. */
+.policyBox {
+  border-top: 1px solid var(--gold-dim);
+  margin-top: 4px;
+  padding-top: 4px;
+}
+.policySpend {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}

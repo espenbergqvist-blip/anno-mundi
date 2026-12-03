@@ -12,6 +12,7 @@ import { deriveRng, type RngState } from './rng.ts';
 import { DealItemSchema } from './diplomacy/deals.ts';
 import { emptyRelation } from './diplomacy/relations.ts';
 import { SAVE_VERSION, type GameState } from './state.ts';
+import { POLICIES } from './policy.ts';
 
 const ArmySaveSchema = z
   .object({
@@ -320,6 +321,16 @@ export const GameStateSchema = z
         steps: z.record(z.string(), z.record(z.string(), z.number().int().min(0))),
       })
       .strict(),
+    policies: z.record(
+      z.string(),
+      z
+        .object({
+          default: z.enum(POLICIES).nullable(),
+          towns: z.record(z.string(), z.enum([...POLICIES, 'none'])),
+          spendPct: z.number().int().min(0).max(100),
+        })
+        .strict(),
+    ),
     crises: z.record(
       z.string(),
       z
@@ -785,6 +796,13 @@ export const MIGRATIONS: Readonly<
       crises: {},
     };
     return { ...save, saveVersion: 15, state: migrated, stateHash: hashState(migrated) };
+  },
+  /** v15 → v16: town policies (Phase 15b), none set. */
+  15: (save) => {
+    const state = save['state'] as Json;
+    const meta = state['meta'] as Json;
+    const migrated: Json = { ...state, meta: { ...meta, saveVersion: 16 }, policies: {} };
+    return { ...save, saveVersion: 16, state: migrated, stateHash: hashState(migrated) };
   },
   /** v6 → v7: realm events (Phase 6b) start with none fired and none pending. */
   6: (save) => {

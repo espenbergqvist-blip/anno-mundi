@@ -41,6 +41,7 @@ export * from './diplomacy/attitude.ts';
 export * from './diplomacy/memory.ts';
 export * from './events/ambitions.ts';
 export * from './events/crises.ts';
+export * from './policy.ts';
 export * from './diplomacy/upkeep.ts';
 export * from './diplomacy/reach.ts';
 export * from './events/story.ts';

@@ -1,5 +1,6 @@
 import { resolveAmbitions } from './events/ambitions.ts';
 import { applyPrepareForCrisis, resolveCrises } from './events/crises.ts';
+import { applySetPolicy, applySetPolicySpend } from './policy.ts';
 import { DEFAULT_MEMORY_RULES, forget, newRulerForgets, remember } from './diplomacy/memory.ts';
 import { dateOfTurn } from './calendar.ts';
 import { yearlyLife, type LifeState } from './characters/life.ts';
@@ -186,6 +187,10 @@ export function applyCommandsStep(
       const r = applyChooseEvent(world, s, cmd);
       s = r.state;
       events.push(...r.events);
+    } else if (cmd.type === 'SetPolicy') {
+      s = applySetPolicy(s, cmd);
+    } else if (cmd.type === 'SetPolicySpend') {
+      s = applySetPolicySpend(s, cmd);
     } else if (cmd.type === 'PrepareForCrisis') {
       const r = applyPrepareForCrisis(world, s, cmd);
       s = r.state;

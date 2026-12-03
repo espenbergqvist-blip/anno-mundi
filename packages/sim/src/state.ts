@@ -20,12 +20,13 @@ import type { FleetState } from './military/fleets.ts';
 import type { HistoryState } from './events/world.ts';
 import type { AmbitionState } from './events/ambitions.ts';
 import type { CrisisState } from './events/crises.ts';
+import type { PolicyState } from './policy.ts';
 import type { Campaign, Outcome } from './victory.ts';
 
 export const DIFFICULTIES = ['easy', 'normal', 'hard', 'very_hard'] as const;
 export type Difficulty = (typeof DIFFICULTIES)[number];
 
-export const SAVE_VERSION = 15;
+export const SAVE_VERSION = 16;
 
 export interface PlayerSlot {
   id: string;
@@ -109,4 +110,6 @@ export interface GameState {
   ambitions: AmbitionState;
   /** Era crises (Phase 15a): each crisis's stage, threatened realms and their preparations. */
   crises: CrisisState;
+  /** Town policies of human realms (Phase 15b). */
+  policies: PolicyState;
 }
