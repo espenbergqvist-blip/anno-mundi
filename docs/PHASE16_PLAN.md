@@ -87,13 +87,68 @@ The game is now deep and good-looking, but so far only one person on one Mac has
 - Download size per tier is reported against the budgets.
 - Game rules are untouched: the determinism suite and the golden hash do not change.
 
-## 16b — Ready for players (planned; its own questions when it starts)
-- **Achievements:** local, kept in the browser.
-- **The Hall of Chronicles:** a gallery of finished campaigns, each with its exported Chronicle.
-- **Visual regression tests:** every panel and screen, plus golden screenshots of key map views per graphics tier.
-- **Sound tests:** every sound event has an asset, loudness is normalised, and nothing plays when muted.
-- **The outside playtest programme:**
-  - a recruiting note, a feedback form and a "first hour" observation script for the owner;
-  - at least 5 newcomers;
-  - findings turned into a ranked fix list and fixed;
-  - acceptance: newcomers reach their first End Turn unaided and can say what they are trying to achieve.
+## 16b — Ready for players
+
+### Owner decisions (3 December 2026)
+1. **About 30 achievements, all visible.**
+   - A mix of history (for example: hold Jerusalem, reach 1500, crown an heir) and play style (for example: win a battle outnumbered, grow a town to 50,000).
+   - Each is listed with how to earn it.
+   - There are no rewards in play; they are only a record.
+   - They can be earned on any difficulty, and the difficulty is shown.
+2. **The Hall of Chronicles:** every game that ends (victory, defeat, the year 1500) enters by itself. A "Place in the Hall" button adds an unfinished game at any time.
+3. **Playtests: the owner sits beside each newcomer,** with a printed script and note sheet. The newcomer fills in a short form afterwards.
+4. **Order:** build first, then pause for the playtests.
+   - **16b part 1:** achievements, the Hall, the screenshot and sound tests, and the playtest kit. The owner approves this part.
+   - **16b part 2:** the owner runs at least 5 sessions in their own time and sends the notes. I turn them into a ranked fix list and fix it.
+
+### Technical approach (my decisions)
+- **Achievements:**
+  - their names, text and conditions live in `/data` (checked by the schema);
+  - they are checked in the interface after each turn, from the game view and the turn's events, so game rules and determinism are untouched;
+  - earned achievements are kept in this browser (as templates are), with realm, year, difficulty and date;
+  - a short notice appears when one is earned; an **Achievements** window opens from the title screen and Settings;
+  - hot-seat: each human player earns their own.
+- **The Hall of Chronicles:**
+  - a new store in the browser's save database (a database upgrade, with a test);
+  - each entry keeps:
+    - the realm and years;
+    - the outcome and difficulty;
+    - the seed;
+    - the main numbers (towns, treasury, battles, ambitions);
+    - a small picture of the final map;
+    - the exported Chronicle;
+  - a **Hall of Chronicles** window from the title screen, where you can read, download or remove an entry.
+- **Screenshot tests:**
+  - Playwright compares every panel and screen, and key map views at each graphics level, with approved pictures;
+  - they run on GitHub's machines (the same software drawing every time), nightly and on demand;
+  - a "refresh the approved pictures" run updates them after a deliberate change.
+- **Sound tests:**
+  - every sound event names a sound that exists;
+  - recordings are measured for loudness in the test browser and kept within a set range (fixed where they are not);
+  - nothing plays when the sound is muted.
+- **The playtest kit** (`docs/playtest/`):
+  - a recruiting note;
+  - a printable "first 60 seconds" and "first hour" observation script with a note sheet;
+  - a one-page feedback form;
+  - a findings template that becomes the ranked fix list.
+
+### Tasks (part 1)
+1. Plan and decisions (this section).
+2. Achievements: data, checks, storage, notice, window; unit and browser tests.
+3. The Hall of Chronicles: storage, automatic entry at the end, "Place in the Hall", window; tests.
+4. Screenshot tests: panels, screens and map views per level; nightly run and the refresh run.
+5. Sound tests: event-to-sound map, loudness measurement and fixes, muted check.
+6. Playtest kit.
+7. Tests, report, playtest checklist, screenshots, `PROGRESS.md`.
+
+### Acceptance
+- Part 1:
+  - about 30 achievements, each tested;
+  - the Hall keeps a finished game with its Chronicle;
+  - screenshot tests cover every panel and screen;
+  - the sound checks pass;
+  - the kit is complete;
+  - the golden hash is unchanged.
+- Part 2:
+  - at least 5 newcomers reach their first End Turn unaided and can say what they are trying to achieve;
+  - the findings become a ranked fix list, and it is fixed.

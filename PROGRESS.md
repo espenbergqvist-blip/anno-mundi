@@ -1,6 +1,8 @@
 # PROGRESS
 
 ## Current phase
+**Phase 16b — Ready for the world, part 2: ready for players** (Build Prompt v3, Pillars F7 and H). Started 3 December 2026 on the `phase-16b` branch. Owner decisions: about 30 achievements, all visible; games enter the Hall of Chronicles at their end or when the player chooses; the owner sits beside each newcomer in the playtests; build first (part 1), then pause for the playtests and fix their findings (part 2). Plan: `docs/PHASE16_PLAN.md` (16b section).
+
 **Phase 16a — Ready for the world, part 1: safe and installable** (Build Prompt v3, Pillar G). Started 3 December 2026 on the `phase-16a` branch; Phase 16 split into 16a and 16b by owner decision. Owner decisions: error reports as a prefilled GitHub issue the player sends; device checks on the owner's Mac only (Chrome, Firefox, WebKit); no desktop app for now. Plan: `docs/PHASE16_PLAN.md`. Built and tested on 3 December 2026: rolling autosaves with recovery, install and offline play, problem reports, faster first start, Firefox and WebKit checks, credits roll. **Approved by the owner on 3 December 2026, tagged `phase-16a`, merged to `main` and deployed.** The credit in the roll stays "The Anno Mundi project" until the owner chooses otherwise. Report: `docs/PHASE16A_REPORT.md`; playtest: `docs/PLAYTEST_PHASE_16A.md`.
 
 **Phase 15b — Depth that pulls you forward, part 2: less clicking, steady pacing** (Build Prompt v3, Pillar F items 4–6). Started 3 December 2026 on the `phase-15b` branch. Owner decisions: policies per town and for the whole realm; automated towns spend a share of income (default 50%) and never take the treasury below a reserve; the advisor is a member of your court; achievements and the Hall of Chronicles wait for a later phase. Plan: `docs/PHASE15_PLAN.md` (15b section). Built and tested on 3 December 2026. **Approved by the owner on 3 December 2026, tagged `phase-15b`, merged to `main` and deployed.** Report: `docs/PHASE15B_REPORT.md`; playtest: `docs/PLAYTEST_PHASE_15B.md`.
@@ -191,7 +193,7 @@
   - new: `npm run bench`, tests for the fast paths (389 unit tests), checks on every remembered lookup switched on for the whole test suite.
 
 ## Next
-1. Phase 16b — ready for players (`docs/PHASE16_PLAN.md`): achievements, the Hall of Chronicles, screenshot and sound tests, the outside playtest programme.
+1. Phase 16b part 1: achievements, Hall of Chronicles, screenshot and sound tests, playtest kit; then part 2: owner's playtests and fixes. Phase 16b — ready for players (`docs/PHASE16_PLAN.md`): achievements, the Hall of Chronicles, screenshot and sound tests, the outside playtest programme.
 
 ## Known issues
 - Phase 16a: in WebKit (Safari's engine), on later visits the page can take up to 2 s to answer clicks after the title is drawn (the 3D map is built behind it). On the title screen, Escape does not close the licence window (its Close button does). Offline, pictures and music not met yet are missing.
