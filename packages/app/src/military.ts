@@ -1,5 +1,5 @@
 /** Turns battle and war events into the words and tables the screen shows. */
-import { MAP_COLS, type BattleRecord, type GameEvent } from '@anno/sim';
+import { FLAG, MAP_COLS, type BattleRecord, type GameEvent } from '@anno/sim';
 import {
   t,
   type AttackAlertView,
@@ -9,6 +9,7 @@ import {
 } from '@anno/ui';
 import { factionById, mapMeta, religionById, settlementById, unitById } from './staticData.ts';
 import { factionColor } from './colors.ts';
+import { battleName, battleProse, battleSeed, eventCaption } from './battlePage.ts';
 
 const nameOf = (id: string) => settlementById.get(id)?.name ?? id;
 const factionName = (id: string) =>
@@ -32,46 +33,56 @@ export function placeName(tile: number): string {
   return best ? nameOf(best) : '?';
 }
 
-export function battleReport(e: BattleRecord, me: string | null): BattleReportView {
+/**
+ * Phase 13b: the ground of each battle comes from the map the app loaded (display only; the
+ * simulation's record does not carry it). Set once by main.tsx; tests leave it unset.
+ */
+interface FieldMap {
+  cols: number;
+  terrain: Uint8Array;
+  flags: Uint8Array;
+  terrainKeys: readonly string[];
+}
+let fieldMap: FieldMap | null = null;
+export function setBattleMap(m: FieldMap | null): void {
+  fieldMap = m;
+}
+
+/** The terrain of a battle's tile and whether a river runs along any of its edges. */
+export function groundAt(tile: number): { terrain: string | null; river: boolean } {
+  const m = fieldMap;
+  if (!m || tile < 0 || tile >= m.terrain.length) return { terrain: null, river: false };
+  const cols = m.cols;
+  const col = tile % cols;
+  const west = tile - col + ((col - 1 + cols) % cols);
+  const north = tile - cols;
+  const f = (k: number) => (k >= 0 && k < m.flags.length ? m.flags[k]! : 0);
+  const river =
+    (f(tile) & (FLAG.riverEast | FLAG.riverSouth)) !== 0 ||
+    (f(west) & FLAG.riverEast) !== 0 ||
+    (f(north) & FLAG.riverSouth) !== 0;
+  return { terrain: m.terrainKeys[m.terrain[tile]!] ?? null, river };
+}
+
+/**
+ * The battle page (Phase 13b) from a battle record: its name, the turning points in prose, the
+ * tables and what the diagram replays. `turn` seeds the choice of words with the tile.
+ */
+export function battleReport(e: BattleRecord, me: string | null, turn = 0): BattleReportView {
   const place = e.settlement ? nameOf(e.settlement) : placeName(e.tile);
   const attacker = factionName(e.attacker);
   const defender = factionName(e.defender);
-  const winnerName = e.winner === 'attacker' ? attacker : defender;
-  const sideName = (s: 'attacker' | 'defender') =>
-    `${s === 'attacker' ? attacker : defender} ${t(`report.side.${s}`)}`;
-  const story: string[] = [t(`report.intro.${e.kind}`, { attacker, defender, place })];
-  // Armies that joined from next to the battle (owner request, December 2026).
-  for (const side of ['attacker', 'defender'] as const) {
-    const list = (e.joined ?? []).filter((j) => j.side === side);
-    if (!list.length) continue;
-    const counts = new Map<string, number>();
-    for (const j of list) counts.set(j.owner, (counts.get(j.owner) ?? 0) + 1);
-    const who = [...counts]
-      .map(([owner, n]) => (n > 1 ? `${factionName(owner)} (${n})` : factionName(owner)))
-      .join(', ');
-    story.push(
-      t(list.length > 1 ? 'report.joinedMany' : 'report.joinedOne', {
-        side: sideName(side),
-        who,
-        count: list.length,
-      }),
-    );
-  }
-  // At most one sentence per kind of event, in the order they happened.
-  const seen = new Set<string>();
-  for (const ev of e.events) {
-    const key = `${ev.kind}|${ev.side}`;
-    if (seen.has(key) || seen.size >= 6) continue;
-    seen.add(key);
-    story.push(t(`report.ev.${ev.kind}`, { side: sideName(ev.side), round: ev.round }));
-  }
-  story.push(
-    t(e.decisive ? 'report.end.decisive' : 'report.end.close', {
-      rounds: e.rounds,
-      winner: winnerName,
-    }),
-  );
-  story.push(t(`report.out.${e.outcome}`, { place }));
+  const ground = groundAt(e.tile);
+  const words = {
+    place,
+    attacker,
+    defender,
+    nameOf: factionName,
+    terrain: ground.terrain,
+    river: ground.river && (e.kind === 'field' || e.kind === 'relief'),
+    seed: battleSeed(turn, e.tile),
+  };
+  const story = battleProse(e, words);
   const units = (list: BattleRecord['attackerUnits']) =>
     list.map((u) => ({
       name: unitById.get(u.unit)?.name ?? u.unit,
@@ -81,17 +92,13 @@ export function battleReport(e: BattleRecord, me: string | null): BattleReportVi
     }));
   const mineSide = e.attacker === me ? 'attacker' : e.defender === me ? 'defender' : null;
   return {
-    title: t(
-      e.kind === 'assault'
-        ? 'report.titleSiege'
-        : e.kind === 'sally'
-          ? 'report.titleSally'
-          : 'report.title',
-      { place },
-    ),
+    title: battleName(e, words),
     story,
     winnerSide: e.winner,
     mineWon: mineSide ? mineSide === e.winner : null,
+    // Owner decision (Phase 13b): only the player's own battles, including those where one of the
+    // player's armies joined, get the full page with the plan of the battle and the commanders.
+    full: me !== null && (mineSide !== null || (e.joined ?? []).some((j) => j.owner === me)),
     attacker: {
       owner: e.attacker,
       name: attacker,
@@ -105,6 +112,16 @@ export function battleReport(e: BattleRecord, me: string | null): BattleReportVi
       units: units(e.defenderUnits),
     },
     strength: e.strength,
+    kind: e.kind,
+    terrain: ground.terrain,
+    river: words.river || e.events.some((x) => x.kind === 'riverHeld'),
+    rounds: e.rounds,
+    decisive: e.decisive,
+    outcome: e.outcome,
+    events: e.events.map((x) => ({ ...x, caption: eventCaption(x, attacker, defender) })),
+    attackerArmy: e.attackerArmy,
+    defenderArmy: e.defenderArmy,
+    seed: words.seed,
   };
 }
 
@@ -116,6 +133,7 @@ export function militaryLines(
   events: readonly GameEvent[],
   me: string | null,
   reports: BattleReportView[],
+  turn = 0,
 ): SummaryLineView[] {
   const lines: SummaryLineView[] = [];
   const involves = (...fs: string[]) => me !== null && fs.includes(me);
@@ -124,7 +142,7 @@ export function militaryLines(
   for (const e of events) {
     switch (e.type) {
       case 'Battle': {
-        reports.push(battleReport(e, me));
+        reports.push(battleReport(e, me, turn));
         lines.push({
           kind: 'battle',
           ...about(e.attacker, e.defender),
@@ -258,7 +276,11 @@ export function militaryLines(
  * how the battle ended and what each side lost. Battles the player fought as the defender, in the
  * order they happened.
  */
-export function attacksOn(events: readonly GameEvent[], me: string | null): AttackAlertView[] {
+export function attacksOn(
+  events: readonly GameEvent[],
+  me: string | null,
+  turn = 0,
+): AttackAlertView[] {
   if (!me) return [];
   const out: AttackAlertView[] = [];
   for (const e of events) {
@@ -298,7 +320,7 @@ export function attacksOn(events: readonly GameEvent[], me: string | null): Atta
       col: e.tile % MAP_COLS,
       row: Math.floor(e.tile / MAP_COLS),
       settlement: e.settlement,
-      report: battleReport(e, me),
+      report: battleReport(e, me, turn),
     });
   }
   return out;

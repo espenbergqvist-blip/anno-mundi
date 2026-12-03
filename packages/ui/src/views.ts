@@ -293,6 +293,25 @@ export interface BattleReportView {
     units: { name: string; men: number; lost: number; tags?: string[] }[];
   };
   strength: { attacker: number; defender: number }[];
+  /**
+   * Phase 13b (battle pages): what the diagram replays, copied from the battle record. Optional
+   * so a report without them still opens (the diagram then shows only the start and the end).
+   */
+  kind?: 'field' | 'assault' | 'sally' | 'relief';
+  terrain?: string | null;
+  river?: boolean;
+  rounds?: number;
+  decisive?: boolean;
+  outcome?: 'retreat' | 'destroyed' | 'captured-settlement' | 'held' | 'siege-begun';
+  /** The record's events, each with a short caption for the diagram's timeline. */
+  events?: { kind: string; side: 'attacker' | 'defender'; round: number; caption: string }[];
+  /** Armies at the start, for looking up their generals (null for a garrison). */
+  attackerArmy?: string | null;
+  defenderArmy?: string | null;
+  /** The player's own battle: the full page with the diagram and commanders (owner decision). */
+  full?: boolean;
+  /** Display seed (turn and tile), for the diagram's scenery. */
+  seed?: number;
 }
 
 export interface DiplomacyRowView {

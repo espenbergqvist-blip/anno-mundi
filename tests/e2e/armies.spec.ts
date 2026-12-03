@@ -82,7 +82,21 @@ test('at war with Bulgaria: form an army, march, and storm a settlement', async 
   const report = page.getByTestId('battle-report');
   await expect(report).toBeVisible();
   await expect(report).toContainText('Sredets');
-  await report.getByRole('button', { name: 'Close' }).click();
+  // Phase 13b: the battle page has a name, a replayed plan of the battle and the prose.
+  await expect(page.getByTestId('battle-name')).toContainText(
+    /Siege-Assault of Sredets|Storming of Sredets|Assault on the Walls of Sredets|Defence of Sredets/,
+  );
+  const diagram = page.getByTestId('battle-diagram');
+  await expect(diagram).toBeVisible();
+  const frames = Number(await diagram.getAttribute('data-frames'));
+  expect(frames).toBeGreaterThanOrEqual(2);
+  // The plan plays through to the last round by itself.
+  await expect(diagram).toHaveAttribute('data-frame', String(frames - 1), { timeout: 30_000 });
+  await expect(page.getByTestId('battle-prose')).toContainText('Sredets');
+  await expect(page.getByTestId('battle-commander')).toHaveCount(2);
+  // Escape closes the page.
+  await page.keyboard.press('Escape');
+  await expect(report).toBeHidden();
   expect(errors).toEqual([]);
 });
 

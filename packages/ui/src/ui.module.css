@@ -663,6 +663,106 @@
   overflow-y: auto;
   box-sizing: border-box;
 }
+/* Phase 13b: the battle page. */
+.battlePage {
+  composes: dialog;
+  min-width: 0;
+  width: min(980px, calc(100vw / var(--ui-scale, 1) - 24px));
+  max-width: none;
+  max-height: calc(100vh / var(--ui-scale, 1) - 24px);
+  overflow-y: auto;
+  box-sizing: border-box;
+  outline: none;
+}
+.bpHeader h2 {
+  margin-bottom: 2px;
+}
+.bpHeader p {
+  margin-top: 0;
+}
+.bpGrid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+  gap: 16px;
+  align-items: start;
+}
+.bpPlan {
+  min-width: 0;
+}
+.bpDiagram {
+  display: block;
+  width: 100%;
+  height: auto;
+  border-radius: var(--radius-small);
+  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.35);
+}
+.bpBlock {
+  transition:
+    x 700ms var(--ease),
+    y 700ms var(--ease),
+    width 700ms var(--ease),
+    opacity 700ms var(--ease);
+}
+.bpMark {
+  animation: bpFade 500ms var(--ease) both;
+}
+@keyframes bpFade {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .bpBlock {
+    transition: none;
+  }
+  .bpMark {
+    animation: none;
+  }
+}
+.bpControls {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin-top: 6px;
+  flex-wrap: wrap;
+}
+.bpRound {
+  font-size: 13px;
+  min-width: 8em;
+  text-align: end;
+}
+.bpEvents {
+  list-style: none;
+  margin: 6px 0 0;
+  padding: 0;
+  min-height: 2.6em;
+  font-size: 14px;
+  font-style: italic;
+}
+.bpCommanders {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+}
+.bpCommander {
+  display: flex;
+  gap: 8px;
+  align-items: flex-start;
+  font-size: 13px;
+  border: var(--hairline);
+  border-radius: var(--radius-small);
+  padding: 6px;
+  background: var(--raise);
+}
+.bpSideName {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin: 4px 0;
+}
 .sides {
   display: grid;
   grid-template-columns: 1fr 1fr;

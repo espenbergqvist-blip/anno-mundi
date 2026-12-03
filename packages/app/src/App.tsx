@@ -12,7 +12,7 @@ import {
   type MapView,
   type SettlementLook,
 } from '@anno/render';
-import { snowLevels, type Command, type GameEvent } from '@anno/sim';
+import { snowLevels, type BattleRecord, type Command, type GameEvent } from '@anno/sim';
 import {
   AgentPanel,
   ArmyPanel,
@@ -74,6 +74,7 @@ import {
   type CourtView,
   type BattleChoice,
   type BattleDialogTarget,
+  type ArmyView,
   type BattleReportView,
   type DealItemInput,
   type DealOptionsView,
@@ -248,8 +249,9 @@ function summaryLines(
   events: GameEvent[],
   me: string | null,
   reports: BattleReportView[],
+  turn = 0,
 ): SummaryLineView[] {
-  const lines: SummaryLineView[] = militaryLines(events, me, reports);
+  const lines: SummaryLineView[] = militaryLines(events, me, reports, turn);
   for (const e of events) {
     switch (e.type) {
       case 'FactionIncome':
@@ -646,6 +648,11 @@ export function App({ map, worker }: { map: MapInput; worker: Comlink.Remote<Wor
   const [army, setArmy] = useState<ArmyDetail | null>(null);
   const [battle, setBattle] = useState<PendingBattle | null>(null);
   const [report, setReport] = useState<BattleReportView | null>(null);
+  /** Phase 13b: the generals of the armies on the open battle page, looked up when it opens. */
+  const [reportGenerals, setReportGenerals] = useState<{
+    attacker: ArmyView['general'];
+    defender: ArmyView['general'];
+  } | null>(null);
   /** Owner request (December 2026): attacks on the player during the turn, shown plainly. */
   const [attacks, setAttacks] = useState<AttackAlertView[]>([]);
   /** Owner request (December 2026): declarations of war on the player, shown as their own card. */
@@ -664,7 +671,7 @@ export function App({ map, worker }: { map: MapInput; worker: Comlink.Remote<Wor
     playerNo: number;
     summary: { title: string; lines: SummaryLineView[]; reports: BattleReportView[] } | null;
   } | null>(null);
-  const lastTurn = useRef<{ events: GameEvent[]; labels: EventLabels } | null>(null);
+  const lastTurn = useRef<{ events: GameEvent[]; labels: EventLabels; turn: number } | null>(null);
   const [endSeen, setEndSeen] = useState(false);
   const [fleetSel, setFleetSel] = useState<string | null>(null);
   const [fleet, setFleet] = useState<FleetView | null>(null);
@@ -783,6 +790,9 @@ export function App({ map, worker }: { map: MapInput; worker: Comlink.Remote<Wor
         screenPositionOfAgent: (id: string) => v.screenPositionOfAgent(id),
         screenPositionOfTile: (col: number, row: number) => v.screenPositionOfTile(col, row),
         alerts: () => v.alerts(),
+        /** Phase 13b: opens the battle page of a record (screenshots and checks). */
+        showBattle: (rec: BattleRecord, me: string | null, turn = 0) =>
+          setReport(battleReport(rec, me, turn)),
         centerOn: (id: string) => {
           const tile = mapMeta.settlements[id];
           if (tile) v.centerOn(tile.col, tile.row);
@@ -1049,7 +1059,7 @@ export function App({ map, worker }: { map: MapInput; worker: Comlink.Remote<Wor
       // Hot-seat (Phase 8): a resolved turn's events are kept, so each player later sees their own summary.
       const resolved = r.events.length > 0 || !r.handover;
       if (resolved) {
-        lastTurn.current = { events: r.events, labels: r.labels };
+        lastTurn.current = { events: r.events, labels: r.labels, turn: r.view.turn };
         // Phase 12b: every human realm's lines of this turn go into the ledger kept in the save.
         const entries = [];
         for (const p of r.view.hotseat.players) {
@@ -1079,7 +1089,7 @@ export function App({ map, worker }: { map: MapInput; worker: Comlink.Remote<Wor
         return {
           title: t('summary.title', { date: dateText(v) }),
           lines: [
-            ...summaryLines(last.events, v.playerFactionId, reports),
+            ...summaryLines(last.events, v.playerFactionId, reports, last.turn),
             ...courtLines(last.events, v.playerFactionId, last.labels),
             ...diplomacyLines(last.events, v.playerFactionId, nameOf),
           ],
@@ -1111,7 +1121,7 @@ export function App({ map, worker }: { map: MapInput; worker: Comlink.Remote<Wor
         });
       } else {
         setSummary(buildSummary(r.view));
-        const hits = resolved ? attacksOn(r.events, r.view.playerFactionId) : [];
+        const hits = resolved ? attacksOn(r.events, r.view.playerFactionId, r.view.turn) : [];
         setAttacks(hits);
         const wars = resolved ? warsOn(r.events, r.view.playerFactionId) : [];
         setWarAlerts(wars);
@@ -1514,7 +1524,7 @@ export function App({ map, worker }: { map: MapInput; worker: Comlink.Remote<Wor
       const events = await send(cmd);
       if (!events) return;
       const fought = events.find((e) => e.type === 'Battle');
-      if (fought && fought.type === 'Battle') setReport(battleReport(fought, me));
+      if (fought && fought.type === 'Battle') setReport(battleReport(fought, me, game?.turn ?? 0));
       for (const e of events) {
         if (e.type === 'SiegeBegun')
           flash(t('status.siegeBegun', { name: nameOf(e.settlementId) }));
@@ -1522,7 +1532,7 @@ export function App({ map, worker }: { map: MapInput; worker: Comlink.Remote<Wor
           flash(militaryLines([e], me, [])[0]?.text ?? '');
       }
     },
-    [me, send, flash],
+    [me, send, flash, game?.turn],
   );
 
   // Phase 12b: where the selected army can be sent from the keyboard (nearest settlements first).
@@ -2257,6 +2267,23 @@ export function App({ map, worker }: { map: MapInput; worker: Comlink.Remote<Wor
   useEffect(() => {
     if (story) audio.play('event');
   }, [story?.key]);
+  // Phase 13b: the battle page shows the generals of the armies that fought, if they still exist
+  // (otherwise the page falls back to the realm's ruler or its emblem).
+  useEffect(() => {
+    setReportGenerals(null);
+    if (!report?.full) return;
+    let live = true;
+    const look = (id: string | null | undefined) =>
+      id ? worker.armyDetail(id).then((d) => d?.general ?? null) : Promise.resolve(null);
+    void Promise.all([look(report.attackerArmy), look(report.defenderArmy)]).then(
+      ([attacker, defender]) => {
+        if (live) setReportGenerals({ attacker, defender });
+      },
+    );
+    return () => {
+      live = false;
+    };
+  }, [report, worker]);
   // A battle report opens with a short cue by its outcome and size.
   useEffect(() => {
     if (!report) return;
@@ -2614,7 +2641,13 @@ export function App({ map, worker }: { map: MapInput; worker: Comlink.Remote<Wor
           onCancel={() => setBattle(null)}
         />
       )}
-      {report && <BattleReport r={report} onClose={() => setReport(null)} />}
+      {report && (
+        <BattleReport
+          r={report}
+          generals={reportGenerals ?? undefined}
+          onClose={() => setReport(null)}
+        />
+      )}
       {dialog === 'diplomacy' && relations && (
         <DiplomacyWindow
           view={relations}
