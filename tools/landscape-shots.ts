@@ -17,7 +17,15 @@ const ONLY = onlyArg > 0 ? process.argv[onlyArg + 1]!.split(',') : null;
 /** Tile column and row from longitude and latitude (0.25° tiles from 72° N). */
 const at = (lon: number, lat: number): [number, number] => [(lon + 180) * 4, (72 - lat) * 4];
 
-const SHOTS: { name: string; where: [number, number]; ppt: number }[] = [
+const SHOTS: {
+  name: string;
+  where: [number, number];
+  ppt: number;
+  /** Display switches for the shot (see debugGfx in the 3D view), reset afterwards. */
+  gfx?: Record<string, unknown>;
+}[] = [
+  { name: 'sacked', where: at(22.95, 40.64), ppt: 300, gfx: { ruins: 0.3 } },
+  { name: 'rebuilding', where: at(22.95, 40.64), ppt: 300, gfx: { ruins: 4 } },
   { name: 'balkans_close', where: at(22.3, 43.4), ppt: 160 },
   { name: 'town_close', where: at(22.9, 42.8), ppt: 400 },
   { name: 'thessaloniki_close', where: at(22.95, 40.64), ppt: 300 },
@@ -64,8 +72,13 @@ try {
         ).__anno.view.centerOn(c, r, p),
       [s.where[0], s.where[1], s.ppt] as const,
     );
+    type Gfx = { __anno: { view: { debugGfx(o: Record<string, unknown>): void } } };
+    if (s.gfx)
+      await page.evaluate((g) => (window as unknown as Gfx).__anno.view.debugGfx(g), s.gfx);
     await page.waitForTimeout(2500);
     await page.screenshot({ path: join(OUT, `${s.name}.png`) });
+    if (s.gfx?.['ruins'] !== undefined)
+      await page.evaluate(() => (window as unknown as Gfx).__anno.view.debugGfx({ ruins: null }));
     console.log(s.name);
   }
 } finally {

@@ -725,6 +725,8 @@ export async function createMapView3D(host: HTMLElement, opts: MapViewOptions): 
   }
 
   // ---- markers ----
+  /** Screenshots only (debugGfx): every town shown as sacked this many years ago. */
+  let debugRuins: number | null = null;
   function placeAll(): void {
     const showModels = cam.dist < MODEL_DIST;
     let builds = 6;
@@ -737,8 +739,14 @@ export async function createMapView3D(host: HTMLElement, opts: MapViewOptions): 
         const near = Math.hypot(wrapX(o.x) - cam.tx, o.z - cam.tz) < reach;
         if (near) {
           if (builds-- > 0) {
-            const m = o.obj.userData['marker'] as Marker;
-            o.obj.add(settlementModel(m, field, o.x, o.z));
+            const mk = o.obj.userData['marker'] as Marker;
+            const m =
+              debugRuins === null || !mk.look
+                ? mk
+                : { ...mk, look: { ...mk.look, sackedYearsAgo: debugRuins } };
+            const model = settlementModel(m, field, o.x, o.z);
+            model.userData['town'] = true;
+            o.obj.add(model);
             o.obj.userData['built'] = true;
           } else dirty = true;
         }
@@ -1091,7 +1099,10 @@ export async function createMapView3D(host: HTMLElement, opts: MapViewOptions): 
         x: m.col + 0.5,
         y: groundAt(field, m.col + 0.5, m.row + 0.5),
         z: m.row + 0.5,
-        count: Math.min(5, Math.max(1, (m.look?.tier ?? 2) - 1)),
+        // A freshly sacked town (Phase 14a) still smoulders: more smoke for a year and a half.
+        count:
+          Math.min(5, Math.max(1, (m.look?.tier ?? 2) - 1)) +
+          ((m.look?.sackedYearsAgo ?? 99) < 1.5 ? 4 : 0),
         seed: i * 131 + m.col * 7 + m.row,
       }));
     const key = sources.map((s) => `${s.x},${s.z},${s.count}`).join(';');
@@ -1125,6 +1136,8 @@ export async function createMapView3D(host: HTMLElement, opts: MapViewOptions): 
       water?: boolean;
       terrain?: boolean;
       fog?: boolean;
+      /** Screenshots: show every town as sacked this many years ago (null: as they are). */
+      ruins?: number | null;
     }): void;
   } = {
     /** Tests and measuring: switch parts of the graphics on and off. */
@@ -1144,6 +1157,15 @@ export async function createMapView3D(host: HTMLElement, opts: MapViewOptions): 
       if (o.fog === false) {
         terrain.uniforms.uFogOn.value = 0;
         water.uniforms.uFogOn.value = 0;
+      }
+      if (o.ruins !== undefined) {
+        debugRuins = o.ruins;
+        // Build every town again with (or without) the ruins.
+        for (const [, mo] of markerObjs) {
+          if (!mo.obj.userData['built']) continue;
+          for (const c of [...mo.obj.children]) if (c.userData['town']) mo.obj.remove(c);
+          mo.obj.userData['built'] = false;
+        }
       }
       dirty = true;
     },

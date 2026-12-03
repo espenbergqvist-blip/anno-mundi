@@ -24,6 +24,7 @@ import {
   STUPA,
   type RGB,
   cloth,
+  lin,
   swayMaterial,
 } from './geometry.ts';
 import { named, S, slot, withTownSurfaces } from './townSurfaces.ts';
@@ -2637,6 +2638,10 @@ export function settlementModel(m: Marker, f: HeightField, x: number, z: number)
   const R = RADIUS[tier - 1]!;
   const s = 0.8 + tier * 0.12;
   const parts: Parts = [];
+  // After a sack (Phase 14a): fresh ruins, fading as the town rebuilds over about eight years.
+  const ruin = sackRuin(look.sackedYearsAgo);
+  if (ruin > 0)
+    parts.push(part(cyl(R * 0.95, R * 0.97, 0.003, 28), scorch(pal.ground, ruin), [0, -0.0005, 0]));
   // The town's ground: a patch of trodden earth or paving.
   // A patch of trodden ground or paving under bigger towns (villages sit on the open land).
   if (tier >= 3) {
@@ -2711,7 +2716,11 @@ export function settlementModel(m: Marker, f: HeightField, x: number, z: number)
     const dx = Math.cos(a) * d;
     const dz = Math.sin(a) * d;
     const rot = style === 'chinese' || style === 'japanese' ? 0 : -a + (r() - 0.5) * 0.6;
-    parts.push(...house(style, pal, r, [dx, gy(dx, dz), dz], rot, s));
+    const hp = house(style, pal, r, [dx, gy(dx, dz), dz], rot, s);
+    // Burnt shells after a sack (chosen without drawing from `r`, so the town keeps its plan).
+    if (ruin > 0 && unit(m.id, i) < ruin * 0.6)
+      parts.push(...burnt(hp, gy(dx, dz), [dx, dz], m.id, i));
+    else parts.push(...hp);
   }
   // Walls (castles always have some), at their current level.
   const wallLevel = look.castle ? Math.max(1, look.walls) : look.walls;
@@ -2768,7 +2777,9 @@ export function settlementModel(m: Marker, f: HeightField, x: number, z: number)
       if (heightAt(f, x + (dx + ox) * TOWN_SCALE, z + (dz + oz) * TOWN_SCALE) < 0.006) return true;
     return false;
   };
-  parts.push(...details(look, style, culture, pal, R, r, gy, seaDir, wet, m.id));
+  // Rebuilding after a sack shows scaffolding, as building work does.
+  const lookNow = ruin > 0.05 && ruin < 0.9 ? { ...look, constructing: true } : look;
+  parts.push(...details(lookNow, style, culture, pal, R, r, gy, seaDir, wet, m.id));
   // The realm's banner over the centre.
   const banner = new THREE.Color(m.color);
   const bannerRGB: RGB = [banner.r, banner.g, banner.b];
@@ -2786,6 +2797,74 @@ export function settlementModel(m: Marker, f: HeightField, x: number, z: number)
   const group = new THREE.Group();
   group.add(mesh);
   return group;
+}
+
+/** How ruined a town is (1: just sacked, 0: rebuilt), from the years since its sack. Exported for tests. */
+export function sackRuin(yearsAgo: number | undefined): number {
+  if (yearsAgo === undefined || yearsAgo < 0) return 0;
+  return Math.max(0, Math.min(1, 1 - yearsAgo / RUIN_YEARS));
+}
+/** Years until a sacked town has rebuilt (display only). */
+const RUIN_YEARS = 8;
+const CHAR: RGB = [46, 40, 36];
+
+/** The ground's colour scorched by fire, `k` 0–1. */
+function scorch(ground: RGB, k: number): RGB {
+  const t = 0.75 * k;
+  return [
+    Math.round(ground[0] * (1 - t) + CHAR[0] * t),
+    Math.round(ground[1] * (1 - t) + CHAR[1] * t),
+    Math.round(ground[2] * (1 - t) + CHAR[2] * t),
+  ];
+}
+
+/** A fixed number in [0, 1) for a town and an index. */
+function unit(id: string, i: number): number {
+  let h = 2166136261 ^ i;
+  for (let k = 0; k < id.length; k++) h = Math.imul(h ^ id.charCodeAt(k), 16777619);
+  h = Math.imul(h ^ (h >>> 15), 0x2c1b3c6d);
+  return ((h ^ (h >>> 12)) >>> 0) / 4294967296;
+}
+
+/**
+ * A house burnt in a sack: its walls stand at half height, blackened, the roof fallen in, with
+ * rubble around it. `base` is the ground height and `at` the house's place.
+ */
+function burnt(house: Parts, base: number, at: [number, number], id: string, i: number): Parts {
+  const out: Parts = [];
+  const char = lin(CHAR);
+  for (const g of house) {
+    const pos = g.getAttribute('position');
+    const col = g.getAttribute('color');
+    // (Linear colour: char is so dark that even a little of the old colour shows through.)
+    // Charred: no photographed surface (its hue would bring the tiles' red back).
+    const surf = g.getAttribute('surf');
+    for (let k = 0; k < pos.count; k++) {
+      pos.setY(k, base + (pos.getY(k) - base) * 0.38);
+      if (surf) surf.setX(k, 0);
+      col.setXYZ(
+        k,
+        col.getX(k) * 0.03 + char[0] * 0.97,
+        col.getY(k) * 0.03 + char[1] * 0.97,
+        col.getZ(k) * 0.03 + char[2] * 0.97,
+      );
+    }
+    g.computeVertexNormals();
+    out.push(g);
+  }
+  for (let k = 0; k < 3; k++) {
+    const a = unit(id, i * 7 + k) * Math.PI * 2;
+    const d = 0.02 + unit(id, i * 11 + k) * 0.02;
+    out.push(
+      part(
+        box(0.008, 0.004, 0.006),
+        k === 0 ? CHAR : GREY_STONE,
+        [at[0] + Math.cos(a) * d, base, at[1] + Math.sin(a) * d],
+        a,
+      ),
+    );
+  }
+  return out;
 }
 
 /**

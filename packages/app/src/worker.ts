@@ -39,6 +39,7 @@ import {
   growthBpYear,
   hashState,
   makeSave,
+  trimScars,
   trimLedger,
   type LedgerEntry,
   type ChronicleEntry,
@@ -225,6 +226,14 @@ let log: Command[][] = [];
 let ledger: LedgerEntry[] = [];
 /** Phase 13b: the Chronicle of the whole campaign, recorded here after each resolved turn. */
 let chronicle: ChronicleEntry[] = [];
+/** Phase 14a: the turn each settlement was last sacked (ruins on the 3D map; saved, outside the state). */
+let scars: Record<string, number> = {};
+
+/** Notes sacks among `events`, as happening in `turn`. */
+function noteScars(events: readonly GameEvent[], turn: number): void {
+  for (const e of events)
+    if (e.type === 'SettlementCaptured' && e.sacked) scars[e.settlementId] = turn;
+}
 
 /** Counts changes of the game state, for the screen (see WorkerGameView.revision). */
 let revision = 0;
@@ -1228,6 +1237,7 @@ const api = {
     log = [];
     ledger = [];
     chronicle = chronicleStart(turnStart, []);
+    scars = {};
     active = 0;
     revision++;
     return view();
@@ -1246,6 +1256,8 @@ const api = {
       return { ok: false, reason: rejected.reason };
     pending.push(cmd);
     current = r.state;
+    // A town the player sacks shows its ruins at once.
+    noteScars(r.events, game().meta.turn);
     revision++;
     return { ok: true, view: view(), events: r.events, labels: labelsFor(r.events) };
   },
@@ -1318,14 +1330,24 @@ const api = {
    */
   townLooks(): Record<
     string,
-    { tier: number; buildings: Record<string, number>; constructing: boolean }
+    {
+      tier: number;
+      buildings: Record<string, number>;
+      constructing: boolean;
+      sackedYearsAgo?: number;
+    }
   > {
     const s = game();
     const me = playerFaction();
     const vis = me ? seenBy(world, s, me) : null;
     const out: Record<
       string,
-      { tier: number; buildings: Record<string, number>; constructing: boolean }
+      {
+        tier: number;
+        buildings: Record<string, number>;
+        constructing: boolean;
+        sackedYearsAgo?: number;
+      }
     > = {};
     for (const id of sortedIds(s.settlements)) {
       const st = s.settlements[id]!;
@@ -1336,6 +1358,10 @@ const api = {
         tier: st.tier,
         buildings: { ...st.buildings },
         constructing: st.buildQueue.length > 0,
+        // Ruins after a sack (Phase 14a), in years, so both pacings rebuild at the same speed.
+        ...(scars[id] !== undefined && (s.meta.turn - scars[id]) / s.meta.pacing < 10
+          ? { sackedYearsAgo: (s.meta.turn - scars[id]) / s.meta.pacing }
+          : {}),
       };
     }
     return out;
@@ -1455,6 +1481,8 @@ const api = {
     // Phase 13b: the Chronicle notes what this turn changed (display only, outside the state).
     chronicle.push(...recordChronicle(world, turnStart, r.state, r.events));
     chronicle.push(...chronicleStart(r.state, chronicle));
+    noteScars(r.events, turnStart.meta.turn);
+    scars = trimScars(scars, r.state.meta.turn);
     turnStart = r.state;
     current = r.state;
     revision++;
@@ -1482,7 +1510,9 @@ const api = {
     const withActive = { ...s, meta: { ...s.meta, activePlayer: active } };
     const hash = currentHash();
     const bytes = gzipSync(
-      strToU8(JSON.stringify(makeSave(withActive, log, gameVersion, hash, ledger, chronicle))),
+      strToU8(
+        JSON.stringify(makeSave(withActive, log, gameVersion, hash, ledger, chronicle, scars)),
+      ),
       {
         level: SAVE_GZIP_LEVEL,
       },
@@ -1538,6 +1568,7 @@ const api = {
     log = r.save.recentLog;
     ledger = r.save.ledger;
     chronicle = [...r.save.chronicle, ...chronicleStart(r.save.state, r.save.chronicle)];
+    scars = { ...r.save.scars };
     revision++;
     return {
       ok: true,

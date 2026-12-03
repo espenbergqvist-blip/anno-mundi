@@ -385,6 +385,7 @@ export const SaveFileSchema = z
     recentLog: z.array(z.array(CommandSchema)),
     ledger: z.array(LedgerEntrySchema),
     chronicle: z.array(ChronicleEntrySchema),
+    scars: z.record(z.string(), z.number().int().min(0)),
   })
   .strict();
 
@@ -402,6 +403,24 @@ export interface SaveFile {
   ledger: LedgerEntry[];
   /** Phase 13b: the Chronicle of the whole campaign. */
   chronicle: ChronicleEntry[];
+  /**
+   * Phase 14a: the turn each settlement was last sacked, for the ruins on the 3D map (display
+   * only, outside the state; entries older than SCAR_TURNS are dropped).
+   */
+  scars: Record<string, number>;
+}
+
+/** How many turns a sack stays on the map (ruins, then rebuilding). */
+export const SCAR_TURNS = 40;
+
+/** The scars without those older than SCAR_TURNS before `turn`, in sorted key order. */
+export function trimScars(
+  scars: Readonly<Record<string, number>>,
+  turn: number,
+): Record<string, number> {
+  const out: Record<string, number> = {};
+  for (const id of sortedIds(scars)) if (scars[id]! > turn - SCAR_TURNS) out[id] = scars[id]!;
+  return out;
 }
 
 /** How many past turns of commands a save keeps. */
@@ -422,6 +441,7 @@ export function makeSave(
   stateHash: string = hashState(state),
   ledger: readonly LedgerEntry[] = [],
   chronicle: readonly ChronicleEntry[] = [],
+  scars: Readonly<Record<string, number>> = {},
 ): SaveFile {
   return {
     saveVersion: SAVE_VERSION,
@@ -434,6 +454,7 @@ export function makeSave(
     recentLog: log.slice(-RECENT_LOG_TURNS).map((t) => [...t]),
     ledger: trimLedger(ledger, state.meta.turn),
     chronicle: [...chronicle],
+    scars: trimScars(scars, state.meta.turn),
   };
 }
 
@@ -690,6 +711,19 @@ export const MIGRATIONS: Readonly<
       state: migrated,
       stateHash: hashState(migrated),
       chronicle: [],
+    };
+  },
+  /** v13 → v14: the record of sacked towns (Phase 14a) starts empty. */
+  13: (save) => {
+    const state = save['state'] as Json;
+    const meta = state['meta'] as Json;
+    const migrated: Json = { ...state, meta: { ...meta, saveVersion: 14 } };
+    return {
+      ...save,
+      saveVersion: 14,
+      state: migrated,
+      stateHash: hashState(migrated),
+      scars: {},
     };
   },
   /** v6 → v7: realm events (Phase 6b) start with none fired and none pending. */

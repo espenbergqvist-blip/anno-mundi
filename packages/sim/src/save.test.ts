@@ -6,6 +6,8 @@ import {
   makeSave,
   readSave,
   RECENT_LOG_TURNS,
+  SCAR_TURNS,
+  trimScars,
   type MigrationContext,
 } from './save.ts';
 import { SAVE_VERSION } from './state.ts';
@@ -88,7 +90,7 @@ describe('save migrations', () => {
     expect(r.save.state.settlements['dd']!.garrison.length).toBeGreaterThan(0);
   });
 
-  for (const version of [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12]) {
+  for (const version of [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13]) {
     it(`upgrades the format ${version} fixture save to an observer game that keeps its calendar and plays on`, () => {
       const raw = fixture(version);
       const r = readSave(raw, ctx);
@@ -172,5 +174,27 @@ describe('the Chronicle (Phase 13b)', () => {
     const save = JSON.parse(JSON.stringify(makeSave(testGame(world), [], 'test')));
     save.chronicle = [{ turn: 1, kind: 'war', text: 'In the year…' }];
     expect(readSave(save).ok).toBe(false);
+  });
+});
+
+describe('scars of sacked towns (Phase 14a)', () => {
+  it('a format 13 save gains no scars and keeps its Chronicle', () => {
+    const r = readSave(fixture(13), ctx);
+    expect(r.ok).toBe(true);
+    if (!r.ok) return;
+    expect(r.migratedFrom).toBe(13);
+    expect(r.save.scars).toEqual({});
+    expect(r.save.chronicle).toEqual([]);
+  });
+  it('forgets sacks older than SCAR_TURNS and does not touch the state hash', () => {
+    const s = testGame(world);
+    const t = s.meta.turn + SCAR_TURNS + 5;
+    expect(trimScars({ bb: t - SCAR_TURNS - 1, aa: t - 2 }, t)).toEqual({ aa: t - 2 });
+    const scars = { aa: s.meta.turn };
+    const save = makeSave(s, [], 'test', undefined, [], [], scars);
+    expect(save.scars).toEqual(scars);
+    expect(save.stateHash).toBe(makeSave(s, [], 'test').stateHash);
+    const r = readSave(JSON.parse(JSON.stringify(save)));
+    expect(r.ok && r.save.scars).toEqual(scars);
   });
 });

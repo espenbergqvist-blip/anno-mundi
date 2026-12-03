@@ -406,7 +406,14 @@ function withCapital(look: SettlementLook | undefined, capital: boolean) {
 /** A settlement's look with what the player can see of it now (Phase 10b). */
 function liveLook(
   id: string,
-  now: { tier: number; buildings: Record<string, number>; constructing: boolean } | undefined,
+  now:
+    | {
+        tier: number;
+        buildings: Record<string, number>;
+        constructing: boolean;
+        sackedYearsAgo?: number;
+      }
+    | undefined,
 ): SettlementLook | undefined {
   const base = settlementLook(id);
   if (!base || !now) return base;
@@ -417,6 +424,7 @@ function liveLook(
     port: base.port || (now.buildings['ports'] ?? 0) > 0,
     buildings: now.buildings,
     constructing: now.constructing,
+    ...(now.sackedYearsAgo !== undefined ? { sackedYearsAgo: now.sackedYearsAgo } : {}),
   };
 }
 
@@ -869,7 +877,12 @@ export function App({ map, worker }: { map: MapInput; worker: Comlink.Remote<Wor
         : Promise.resolve(
             {} as Record<
               string,
-              { tier: number; buildings: Record<string, number>; constructing: boolean }
+              {
+                tier: number;
+                buildings: Record<string, number>;
+                constructing: boolean;
+                sackedYearsAgo?: number;
+              }
             >,
           )
     ).then((now) => {

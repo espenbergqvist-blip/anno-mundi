@@ -3,7 +3,7 @@ import { describe, expect, it } from 'vitest';
 import * as THREE from 'three';
 import type { Marker, SettlementLook } from '@anno/render';
 import regional from '../../../data/cultures/regional.json';
-import { settlementModel } from './settlements.ts';
+import { sackRuin, settlementModel } from './settlements.ts';
 import type { HeightField } from './heights.ts';
 
 // A flat plain, 40 by 40 tiles, two samples per tile.
@@ -173,5 +173,15 @@ describe('unique buildings on the map (owner request, December 2026)', () => {
         expect(kind, c.id).not.toBeNull();
       else expect(kind, c.id).toBeNull();
     }
+  });
+});
+
+describe('ruins after a sack (Phase 14a)', () => {
+  it('a town is fully ruined when just sacked and rebuilt after eight years', () => {
+    expect(sackRuin(undefined)).toBe(0);
+    expect(sackRuin(0)).toBe(1);
+    expect(sackRuin(4)).toBeCloseTo(0.5);
+    expect(sackRuin(8)).toBe(0);
+    expect(sackRuin(20)).toBe(0);
   });
 });

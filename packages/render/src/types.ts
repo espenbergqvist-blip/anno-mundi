@@ -59,6 +59,8 @@ export interface SettlementLook {
   buildings?: Record<string, number>;
   /** Something is being built (scaffolding). */
   constructing?: boolean;
+  /** Phase 14a: years since the town was last sacked (scorch and ruins, then rebuilding). */
+  sackedYearsAgo?: number;
 }
 
 /** A trade route on the 3D map (Phase 10b). */
