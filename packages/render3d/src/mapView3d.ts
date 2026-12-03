@@ -22,7 +22,7 @@ import { buildChunkGeometry, CHUNK, makeOverlays, makeTerrainMaterial } from './
 import { makeDepthTexture, makeWater } from './water.ts';
 import { makeReliefTexture } from './relief.ts';
 import { loadGroundTextures } from './groundTextures.ts';
-import { loadTownSurfaces } from './townSurfaces.ts';
+import { setTownSurfaces } from './townSurfaces.ts';
 import { makePost } from './post.ts';
 import { makeSky } from './sky.ts';
 import { swayTime } from './geometry.ts';
@@ -171,14 +171,17 @@ export async function createMapView3D(host: HTMLElement, opts: MapViewOptions): 
       terrain.uniforms.uGroundMean.value = g.means;
       terrain.uniforms.uGroundOn.value = 1;
       dirty = true;
+      if (graphics !== 'low') townSurfaces(true);
     })
     .catch((e: unknown) => console.warn('ground textures not loaded', e));
-  // Photographed building surfaces for the towns (Phase 14a), after the ground.
-  void loadTownSurfaces()
-    .then(() => {
-      dirty = true;
-    })
-    .catch((e: unknown) => console.warn('town surfaces not loaded', e));
+  // Photographed building surfaces for the towns (Phase 14a): after the ground, and not on Low.
+  const townSurfaces = (on: boolean): void => {
+    setTownSurfaces(on)
+      .then(() => {
+        dirty = true;
+      })
+      .catch((e: unknown) => console.warn('town surfaces not loaded', e));
+  };
   const chunkRoot = new THREE.Group();
   scene.add(chunkRoot);
   const chunks: Chunk[] = [];
@@ -711,7 +714,7 @@ export async function createMapView3D(host: HTMLElement, opts: MapViewOptions): 
         chunkRoot.add(c.trees);
       }
       if (c.trees) c.trees.visible = wantTrees;
-      const wantUnder = d < SMALL_DIST + CHUNK * 0.6;
+      const wantUnder = graphics !== 'low' && d < SMALL_DIST + CHUNK * 0.6;
       if (wantUnder && !c.under && budget === BUILDS_PER_FRAME) {
         budget = 0; // undergrowth builds alone in its frame
         c.under = forestFor(map, field, c.cx, c.cy, CHUNK, true);
@@ -740,7 +743,7 @@ export async function createMapView3D(host: HTMLElement, opts: MapViewOptions): 
   let debugProsperity: number | null = null;
   function placeAll(): void {
     const showModels = cam.dist < MODEL_DIST;
-    let builds = 6;
+    let builds = 2;
     const reach = cam.dist * 1.6 + 12;
     for (const [, o] of markerObjs) {
       o.obj.position.x = wrapX(o.x);
@@ -975,6 +978,9 @@ export async function createMapView3D(host: HTMLElement, opts: MapViewOptions): 
     clouds.visible = !low;
     cloudShade.value = low ? 0 : 1;
     atmosphere.setLow(low);
+    // Frame and download budget on Low (Phase 14a): no building photographs, no undergrowth.
+    if (low) townSurfaces(false);
+    else if (terrain.uniforms.uGroundOn.value) townSurfaces(true);
     for (const p of smokeMeshes) p.visible = !low;
     sun.shadow.mapSize.set(
       graphics === 'medium' || low ? 1024 : 2048,

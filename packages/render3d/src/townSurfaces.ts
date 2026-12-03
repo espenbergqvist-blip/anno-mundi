@@ -106,9 +106,27 @@ const uniforms = {
   uTownOn: { value: 0 },
 };
 
+let wanted = true;
+let loading: Promise<void> | null = null;
+
+/**
+ * Shows or hides the photographed surfaces (off on Low graphics). The first time they are
+ * wanted, the eight photographs (about 1.2 MB) are downloaded; on Low they are never fetched.
+ */
+export function setTownSurfaces(on: boolean): Promise<void> {
+  wanted = on;
+  uniforms.uTownOn.value = on && uniforms.uTown.value ? 1 : 0;
+  if (on && !loading)
+    loading = loadTownSurfaces().catch((e: unknown) => {
+      loading = null;
+      throw e;
+    });
+  return loading ?? Promise.resolve();
+}
+
 /** Loads the eight photographs into one texture array; the towns show them once loaded. */
-export async function loadTownSurfaces(): Promise<void> {
-  if (uniforms.uTownOn.value) return;
+async function loadTownSurfaces(): Promise<void> {
+  if (uniforms.uTown.value) return;
   const layer = SIZE * SIZE * 4;
   const data = new Uint8Array(layer * LAYERS);
   const canvas = document.createElement('canvas');
@@ -137,7 +155,7 @@ export async function loadTownSurfaces(): Promise<void> {
   t.colorSpace = THREE.SRGBColorSpace;
   t.needsUpdate = true;
   uniforms.uTown.value = t;
-  uniforms.uTownOn.value = 1;
+  uniforms.uTownOn.value = wanted ? 1 : 0;
 }
 
 /**
