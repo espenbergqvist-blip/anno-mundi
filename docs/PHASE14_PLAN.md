@@ -67,3 +67,12 @@ All of it is display only. The game rules and their results do not change.
 - Total download stays at or under about 250 MB; the title screen still appears within 2 seconds.
 - Cinematics can be skipped and switched off (browser test).
 - Every new asset has a row in `docs/ASSET_LICENSES.md` with its licence checked.
+
+## Phase 14b (started 3 December 2026, branch `phase-14b`, built on `phase-14a`)
+The owner asked to continue with 14b on 3 December 2026; 14a waits for its playtest and stays unmerged until approved (as Phase 11 did while Phase 10 waited).
+
+**Assumptions (stated, not blocking):**
+- Marching uses the moves the game already logged this turn (players' and the computer's `MoveArmy` paths and the start-of-turn march plans), rebuilt in the worker for display; nothing is added to the game state.
+- The game has no comets or eclipses. Display-only sky events for cinematics are added to `/data/presentation`: Halley's comet returns (1066, 1145, 1222, 1301, 1378, 1456) and the supernova of 1054, marked `estimated` ("model knowledge — needs verification").
+- Cinematics play for: the player's capital taken (either way), a new ruler of the player's realm, the player's town becoming a Great City (tier 5+), world events, and sky events. At most one per turn, the most important first.
+- Ships per region: dromons (Byzantine), cogs (Latin west), outrigger canoes (South-East Asia and Oceania) join longships, galleys, dhows and junks.
