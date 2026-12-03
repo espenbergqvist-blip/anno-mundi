@@ -6,6 +6,8 @@ export {
   SaveDialog,
   LoadDialog,
   RecoverDialog,
+  ReportDialog,
+  ErrorNotice,
   slotLabel,
   NewGameDialog,
   SettingsDialog,

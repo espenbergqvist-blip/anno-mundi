@@ -448,6 +448,8 @@ export interface SettingsView {
   theme: 'lacquer' | 'vellum' | 'clean';
   /** Phase 15b: a courtier's hints (on by default). */
   advisor: boolean;
+  /** Phase 16a: offer to report problems when something goes wrong (off by default). */
+  offerReports: boolean;
 }
 
 /** Phase 11: sound settings (0–100 per channel). */
@@ -554,6 +556,7 @@ export function SettingsDialog({
   regions,
   preview,
   onPreview,
+  onReport,
 }: {
   value: SettingsView;
   onChange: (v: SettingsView) => void;
@@ -566,6 +569,8 @@ export function SettingsDialog({
   regions?: { id: string; name: string }[];
   preview?: string | null;
   onPreview?: (id: string | null) => void;
+  /** Phase 16a: opens the problem report. */
+  onReport?: () => void;
 }) {
   return (
     <Modal title={t('settings.title')} onCancel={onClose}>
@@ -617,6 +622,16 @@ export function SettingsDialog({
             />
           </>
         )}
+        <label htmlFor="set-reports" title={t('settings.offerReportsHint')}>
+          {t('settings.offerReports')}
+        </label>
+        <input
+          id="set-reports"
+          type="checkbox"
+          checked={value.offerReports}
+          onChange={(e) => onChange({ ...value, offerReports: e.target.checked })}
+          data-testid="set-reports"
+        />
         <label htmlFor="set-advisor">{t('settings.advisor')}</label>
         <input
           id="set-advisor"
@@ -703,6 +718,16 @@ export function SettingsDialog({
             {t('keys.open')}
           </button>
         )}
+        {onReport && (
+          <button
+            type="button"
+            className={styles.button}
+            onClick={onReport}
+            data-testid="report-button"
+          >
+            {t('report.open')}
+          </button>
+        )}
         {onCredits && (
           <button
             type="button"
@@ -723,5 +748,70 @@ export function SettingsDialog({
         </button>
       </div>
     </Modal>
+  );
+}
+
+/**
+ * Phase 16a: the problem report. The player reads all of it before anything is sent; sending opens
+ * GitHub's "new issue" page with it filled in, in a new tab.
+ */
+export function ReportDialog({
+  text,
+  url,
+  onDownload,
+  onClose,
+}: {
+  text: string;
+  url: string;
+  onDownload?: (() => void) | undefined;
+  onClose: () => void;
+}) {
+  return (
+    <Modal title={t('report.title')} onCancel={onClose}>
+      <p>{t('report.intro')}</p>
+      <pre className={styles.reportText} data-testid="report-text">
+        {text}
+      </pre>
+      <p className={styles.note}>{t('report.privacy')}</p>
+      <div className={styles.dialogButtons}>
+        <button type="button" className={styles.button} onClick={onClose}>
+          {t('dialog.close')}
+        </button>
+        {onDownload && (
+          <button
+            type="button"
+            className={styles.button}
+            onClick={onDownload}
+            data-testid="report-save"
+          >
+            {t('report.download')}
+          </button>
+        )}
+        <a
+          className={styles.primary}
+          href={url}
+          target="_blank"
+          rel="noreferrer noopener"
+          data-testid="report-send"
+        >
+          {t('report.send')}
+        </a>
+      </div>
+    </Modal>
+  );
+}
+
+/** Phase 16a: something went wrong, and the player has asked to be offered a report. */
+export function ErrorNotice({ onReport, onClose }: { onReport: () => void; onClose: () => void }) {
+  return (
+    <div className={styles.updateBanner} role="alert" data-testid="error-notice">
+      <span>{t('report.notice')}</span>
+      <button type="button" className={styles.smallButton} onClick={onReport}>
+        {t('report.open')}
+      </button>
+      <button type="button" className={styles.linkButton} onClick={onClose}>
+        {t('dialog.close')}
+      </button>
+    </div>
   );
 }

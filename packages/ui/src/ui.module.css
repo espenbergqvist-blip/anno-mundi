@@ -2624,3 +2624,14 @@ input[type='radio'] {
   font-family: var(--serif);
   z-index: 40;
 }
+
+/* Phase 16a: the problem report text. */
+.reportText {
+  max-height: 40vh;
+  overflow: auto;
+  white-space: pre-wrap;
+  font-size: 12px;
+  background: rgba(0, 0, 0, 0.25);
+  padding: 8px;
+  border-radius: 4px;
+}

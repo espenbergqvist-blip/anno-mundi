@@ -9,6 +9,7 @@ import type { WorkerApi } from './worker.ts';
 import { loadSettings } from './settings.ts';
 import './global.css';
 import { registerPwa } from './pwa.ts';
+import { catchErrors } from './errorReport.ts';
 
 registerPwa();
 
@@ -25,9 +26,11 @@ const root = createRoot(rootEl);
 // Phase 11: a picture from a museum collection with a short note while the world loads.
 root.render(<LoadingVignette v={pickVignette()} message={t('app.loading')} />);
 
-const worker = Comlink.wrap<WorkerApi>(
-  new Worker(new URL('./worker.ts', import.meta.url), { type: 'module' }),
-);
+const rawWorker = new Worker(new URL('./worker.ts', import.meta.url), { type: 'module' });
+// Phase 16a: errors are caught from the start; they are offered as a report only if the player
+// opted in (Settings).
+catchErrors(rawWorker);
+const worker = Comlink.wrap<WorkerApi>(rawWorker);
 
 loadMap()
   .then(async (map) => {

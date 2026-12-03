@@ -64,6 +64,8 @@ import {
   TutorialCard,
   UpdateBanner,
   RecoverDialog,
+  ReportDialog,
+  ErrorNotice,
   slotLabel,
   AdvisorCard,
   type AdvisorView,
@@ -117,6 +119,7 @@ import {
   type RulerInfo,
 } from '@anno/ui';
 import { applyUpdate, canInstall, install, onPwaChange, updateReady } from './pwa.ts';
+import { browserName, buildReport, issueUrl, lastError, onError } from './errorReport.ts';
 import { AUTOSAVE_SLOTS, deleteSave, getSave, listSaves, putAutosave, putSave } from './saves.ts';
 import { encyclopedia } from './encyclopedia.ts';
 import {
@@ -2445,6 +2448,35 @@ export function App({ map, worker }: { map: MapInput; worker: Comlink.Remote<Wor
       })),
     [keyMap],
   );
+  // Phase 16a: problem reports (opt-in): a notice when something goes wrong, and the report.
+  const [errorNotice, setErrorNotice] = useState(false);
+  const [problem, setProblem] = useState<{ text: string; url: string } | null>(null);
+  const offerReports = settings.offerReports;
+  useEffect(
+    () =>
+      onError(() => {
+        if (offerReports) setErrorNotice(true);
+      }),
+    [offerReports],
+  );
+  const openReport = useCallback(async () => {
+    setErrorNotice(false);
+    const hash = game ? await worker.stateHash().catch(() => null) : null;
+    const err = lastError();
+    const text = buildReport(err, {
+      version: __GAME_VERSION__,
+      browser: browserName(navigator.userAgent),
+      map: `${settings.map} · ${settings.graphics}`,
+      scenario: scenario.id,
+      seed: game?.seed ?? null,
+      pacing: game?.pacing ?? null,
+      turn: game?.turn ?? null,
+      realm: game?.playerFactionId ?? null,
+      stateHash: hash,
+    });
+    setProblem({ text, url: issueUrl(err, text) });
+  }, [game, worker, settings.map, settings.graphics]);
+
   const helpKeys = useMemo(
     () => Object.fromEntries(ACTION_IDS.map((id) => [id, keyLabel(keyMap[id])])),
     [keyMap],
@@ -3054,6 +3086,17 @@ export function App({ map, worker }: { map: MapInput; worker: Comlink.Remote<Wor
           onFinish={() => setTutorial(null)}
         />
       )}
+      {errorNotice && !problem && (
+        <ErrorNotice onReport={() => void openReport()} onClose={() => setErrorNotice(false)} />
+      )}
+      {problem && (
+        <ReportDialog
+          text={problem.text}
+          url={problem.url}
+          onDownload={game ? () => void doExport() : undefined}
+          onClose={() => setProblem(null)}
+        />
+      )}
       {pwa.update && <UpdateBanner onReload={applyUpdate} />}
       {recover && (
         <RecoverDialog
@@ -3158,6 +3201,10 @@ export function App({ map, worker }: { map: MapInput; worker: Comlink.Remote<Wor
           onPreview={setPreviewRegion}
           onClose={() => setDialog(null)}
           onCredits={() => setDialog('credits')}
+          onReport={() => {
+            setDialog(null);
+            void openReport();
+          }}
           onKeys={() => {
             keysFromSettings.current = true;
             setDialog('keys');

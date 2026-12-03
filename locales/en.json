@@ -285,7 +285,7 @@
   "report.men": "Men",
   "report.lost": "Lost",
   "report.close": "Close",
-  "report.open": "Read the report",
+  "report.open": "Report a problem…",
   "bpage.name.field.0": "The Battle of {place}",
   "bpage.name.field.1": "The Battle near {place}",
   "bpage.name.field.2": "The Clash before {place}",
@@ -2013,5 +2013,13 @@
   "front.install": "Install the game",
   "front.installHint": "Its own window, and plays offline",
   "update.ready": "A new version of the game is ready. Your game is autosaved every turn.",
-  "update.reload": "Reload now"
+  "update.reload": "Reload now",
+  "settings.offerReports": "Offer to report problems",
+  "settings.offerReportsHint": "When something goes wrong, offer a report you can read and send yourself. Nothing is ever sent without you.",
+  "report.title": "Report a problem",
+  "report.intro": "This is everything the report contains. Nothing is sent until you press the button below, which opens a new issue on the game's GitHub page in your browser (you need a free GitHub account to send it).",
+  "report.privacy": "No names, save names, addresses or file paths are included. The seed and fingerprint let us replay your game exactly.",
+  "report.download": "Download this save",
+  "report.send": "Open a GitHub issue",
+  "report.notice": "Something went wrong."
 }
