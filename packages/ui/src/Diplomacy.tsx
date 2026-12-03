@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { t } from './i18n.ts';
 import { RealmMark } from './emblems/RealmMark.tsx';
+import { RulerPortrait, rulerName } from './portraits/PortraitOf.tsx';
 import styles from './ui.module.css';
 
 // ---- View types (the worker's shapes) ----
@@ -200,6 +201,7 @@ export function DiplomacyWindow({
                   data-testid={`realm-${r.id}`}
                 >
                   <Swatch color={r.color} id={r.id} />
+                  <RulerPortrait faction={r.id} size={26} />
                   <span className={styles.grow}>{r.name}</span>
                   <small className={r.stance === 'war' ? styles.bad : ''}>
                     {t(`stance.${r.stance}`)}
@@ -324,6 +326,15 @@ function RealmPanel({
   const [confirmWar, setConfirmWar] = useState(false);
   return (
     <div data-testid="realm-panel">
+      <div className={styles.rulerPortrait}>
+        <RulerPortrait
+          faction={row.id}
+          size={72}
+          crop="bust"
+          title={rulerName(row.id) ?? undefined}
+        />
+        {rulerName(row.id) && <small>{rulerName(row.id)}</small>}
+      </div>
       <h3>
         <Swatch color={row.color} id={row.id} />
         {row.name}

@@ -45,6 +45,19 @@ test('the family tree, a governor, an agent and the turn summary', async ({ page
   await expect(tree).toContainText('Basil II');
   await expect(tree).toContainText('Constantine VIII');
   await expect(page.getByTestId('character-basil_ii')).toContainText('Ruler');
+  // Phase 13a: painted portraits on the card and on every person in the tree.
+  const portrait = page.getByTestId('character-basil_ii').getByTestId('portrait-basil_ii');
+  await expect(portrait).toBeVisible();
+  expect(await portrait.evaluate((img) => (img as HTMLImageElement).naturalWidth)).toBeGreaterThan(
+    0,
+  );
+  await expect(tree.getByTestId('portrait-constantine_viii').first()).toBeVisible();
+  // The family tree opens quickly even with every portrait drawn.
+  await tree.getByRole('button', { name: 'Close' }).click();
+  const t0 = Date.now();
+  await page.getByTestId('family-button').click();
+  await expect(tree.getByTestId('portrait-basil_ii').first()).toBeVisible();
+  expect(Date.now() - t0).toBeLessThan(1500);
   await tree.getByRole('button', { name: 'Close' }).click();
 
   // A governor for Constantinople.

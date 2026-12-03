@@ -68,3 +68,18 @@ export {
 export { emblemSpec, emblemSvg, type EmblemInput, type EmblemSpec } from './emblems/emblem.ts';
 export { Emblem } from './emblems/Emblem.tsx';
 export { RealmMark, realmEmblem, setEmblemSource, setEmblemYear } from './emblems/RealmMark.tsx';
+
+// Phase 13a: portraits (manuscript miniature).
+export {
+  CharacterPortrait,
+  Portrait,
+  RulerPortrait,
+  portraitUrl,
+  rulerName,
+  setPortraitSource,
+  setPortraitYear,
+  setRulerSource,
+  type PortraitPerson,
+  type RulerInfo,
+} from './portraits/PortraitOf.tsx';
+export { portraitSpec, portraitSvg, type PortraitInput } from './portraits/portrait.ts';

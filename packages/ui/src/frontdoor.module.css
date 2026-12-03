@@ -627,3 +627,15 @@
 .cardHead h2 {
   margin: 0;
 }
+/* Phase 13a: the realm's ruler in 1000, as a small miniature beside the title. */
+.ruler {
+  margin: 0 0 0 auto;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 3px;
+  font-size: 12px;
+  line-height: 1.15;
+  max-width: 100px;
+  text-align: center;
+}
