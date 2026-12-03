@@ -1787,6 +1787,18 @@ export function App({ map, worker }: { map: MapInput; worker: Comlink.Remote<Wor
     return {
       onTax: (rate) => void send({ type: 'SetTaxRate', factionId: me, settlementId: sid, rate }),
       onMakeCapital: () => void send({ type: 'MoveCapital', factionId: me, settlementId: sid }),
+      // Owner request (December 2026): straight to Diplomacy with the town's realm selected.
+      onNegotiate: (fid, name) =>
+        void (async () => {
+          const rel = await worker.relations();
+          if (!rel?.rows.some((r) => r.id === fid)) {
+            flash(t('settlement.negotiateOutOfReach', { realm: name }));
+            return;
+          }
+          await refreshDiplomacy();
+          setDialog('diplomacy');
+          diplomacyActions.onSelect(fid);
+        })(),
       onBuild: (chain) =>
         void send({ type: 'QueueBuilding', factionId: me, settlementId: sid, chain }),
       onCancelBuild: (index) =>
@@ -1829,7 +1841,16 @@ export function App({ map, worker }: { map: MapInput; worker: Comlink.Remote<Wor
         );
       },
     };
-  }, [game?.playerFactionId, selected, send, flash, worker, openBattle]);
+  }, [
+    game?.playerFactionId,
+    selected,
+    send,
+    flash,
+    worker,
+    openBattle,
+    refreshDiplomacy,
+    diplomacyActions,
+  ]);
 
   const openLoad = useCallback(async () => {
     setSlots(await listSaves());

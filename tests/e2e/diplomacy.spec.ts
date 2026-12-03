@@ -30,3 +30,22 @@ test('relations, the deal builder with a live answer, and a proposal', async ({ 
   await expect(page.getByTestId('status')).toContainText(/Venice/);
   expect(errors).toEqual([]);
 });
+
+/** Owner request (December 2026): a foreign town's panel opens Diplomacy with its realm chosen. */
+test('Negotiate on a foreign town opens Diplomacy with that realm selected', async ({ page }) => {
+  await page.goto('/?scenario=regional_slice&notitle=1');
+  await page.waitForFunction(() => Boolean((window as unknown as { __anno?: unknown }).__anno));
+  await page.getByTestId('faction-byzantium').check();
+  await page.getByTestId('start-game').click();
+  await expect(page.getByTestId('faction')).toContainText('Byzantine Empire');
+  await expect(async () => {
+    await page.evaluate(() => window.__anno!.centerOn('ohrid'));
+    await page.waitForTimeout(400);
+    const p = await page.evaluate(() => window.__anno!.screenPositionOf('ohrid'));
+    await page.mouse.click(p!.x, p!.y);
+    await expect(page.getByTestId('negotiate')).toBeVisible({ timeout: 1500 });
+  }).toPass({ timeout: 20_000 });
+  await page.getByTestId('negotiate').click();
+  await expect(page.getByTestId('diplomacy')).toBeVisible();
+  await expect(page.getByTestId('realm-panel')).toContainText('Bulgarian Tsardom');
+});

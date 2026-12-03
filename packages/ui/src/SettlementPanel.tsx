@@ -135,6 +135,16 @@ export function SettlementPanel({ s, econ: e, actions, onClose }: SettlementPane
           <RealmMark id={e.owner} color={e.ownerColor} size={20} />
           {owner} · {typeName}
           {e.rioting && <b className={styles.bad}> · {t('econ.rioting')}</b>}
+          {!mine && !e.independentName && e.owner !== 'independent' && actions.onNegotiate && (
+            <button
+              type="button"
+              className={`${styles.button} ${styles.negotiate}`}
+              onClick={() => actions.onNegotiate?.(e.owner, e.ownerName)}
+              data-testid="negotiate"
+            >
+              {t('settlement.negotiate')}
+            </button>
+          )}
         </p>
       )}
       {!e ? (

@@ -161,6 +161,8 @@
   "econ.order.revolt": "Rebellious: revolt possible",
   "econ.rioting": "Rioting this turn: no income and no construction.",
   "econ.religion": "Faiths",
+  "settlement.negotiate": "Negotiate",
+  "settlement.negotiateOutOfReach": "{realm} is not within your reach yet: diplomacy needs roads, markets or harbours that bring you into contact.",
   "econ.notMine": "This settlement belongs to {owner}. You can see its state but not give orders.",
   "build.built": "Built",
   "build.queue": "Under construction",

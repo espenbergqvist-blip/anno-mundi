@@ -21,6 +21,8 @@ export interface EconomyActions {
   onShowCharacter?: ((id: string) => void) | undefined;
   /** Owner request (December 2026): move the realm's capital here. */
   onMakeCapital?: (() => void) | undefined;
+  /** Owner request (December 2026): open Diplomacy with this settlement's realm selected. */
+  onNegotiate?: ((factionId: string, name: string) => void) | undefined;
 }
 
 const pct = (bp: number) => (bp / 100).toFixed(bp % 100 === 0 ? 0 : 1);
