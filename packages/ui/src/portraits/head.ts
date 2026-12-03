@@ -1,5 +1,5 @@
 /**
- * Frontal headwear for portrait styles A and B. Each kind returns a back layer (drawn behind
+ * Frontal headwear in the manuscript style. Each kind returns a back layer (drawn behind
  * the head: veils, feathers, wings, mail curtains), a front layer, how much hair it hides and
  * whether it covers the ears. Crowns end in plain jewels, never in religious symbols.
  */
@@ -302,7 +302,7 @@ export function headwear(p: Pen, s: PortraitSpec): HeadLayers {
           0.3,
           0.8,
         );
-      const rimCol = h.variant === 2 ? '#6a4a30' : '#d6b157';
+      const rimCol = h.variant === 2 ? '#6a4a30' : h.variant === 3 ? '#8e9297' : '#d6b157';
       f += p.shape(
         d`M${c - hw - 2.2},32.6 Q${c},30 ${c + hw + 2.2},32.6 L${c + hw + 2.2},35.8 Q${c},33.2 ${c - hw - 2.2},35.8Z`,
         rimCol,

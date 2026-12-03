@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { readFileSync } from 'node:fs';
+import { readFileSync, readdirSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { join } from 'node:path';
 import {
@@ -8,7 +8,7 @@ import {
   portraitSpec,
   portraitSvg,
   type PortraitInput,
-  type PortraitStyle,
+  type PortraitCrop,
   type Rank,
 } from './portrait.ts';
 import { DRESS_KINDS, HEAD_KINDS } from './attire.ts';
@@ -23,7 +23,7 @@ function readArray(path: string): unknown[] {
   );
 }
 
-const STYLES: PortraitStyle[] = ['A', 'B', 'C'];
+const CROPS: PortraitCrop[] = ['bust', 'head'];
 const RANKS: Rank[] = ['ruler', 'heir', 'noble', 'general', 'agent'];
 const religions = (readArray(join(ROOT, 'data/religions/religions.json')) as { id: string }[]).map(
   (r) => r.id,
@@ -63,9 +63,9 @@ describe('portrait engine', () => {
   });
 
   it('is deterministic: same input, same SVG; same id, same face at any age', () => {
-    for (const style of STYLES)
-      expect(portraitSvg(portraitSpec(base()), style, 120)).toBe(
-        portraitSvg(portraitSpec(base()), style, 120),
+    for (const crop of CROPS)
+      expect(portraitSvg(portraitSpec(base()), 120, crop)).toBe(
+        portraitSvg(portraitSpec(base()), 120, crop),
       );
     const young = portraitSpec(base({ age: 20, rank: 'heir', year: 978 }));
     const old = portraitSpec(base({ age: 70, year: 1028 }));
@@ -87,7 +87,7 @@ describe('portrait engine', () => {
     expect(faces.size).toBeGreaterThan(35);
   });
 
-  it('every culture group, religion, rank and sex yields a valid SVG in every style', () => {
+  it('every culture group, religion, rank and sex yields a valid SVG in both crops', () => {
     const heads = new Set<string>();
     const dresses = new Set<string>();
     for (const group of groups)
@@ -108,7 +108,7 @@ describe('portrait engine', () => {
               dresses.add(spec.dress.kind);
               expect(portraitLabel(spec)).toMatch(/^Portrait of an? /);
               if (religion === religions[0] || religion === 'sunni_islam')
-                for (const style of STYLES) checkSvg(portraitSvg(spec, style, 96));
+                for (const crop of CROPS) checkSvg(portraitSvg(spec, 96, crop));
             }
     // Most parts are reachable from plain group defaults; regional cultures reach the rest.
     expect(heads.size).toBeGreaterThan(20);
@@ -118,11 +118,11 @@ describe('portrait engine', () => {
   it('draws every headwear and dress kind without broken data', () => {
     const spec = portraitSpec(base());
     for (const kind of HEAD_KINDS)
-      for (const style of STYLES)
-        checkSvg(portraitSvg({ ...spec, head: { ...spec.head, kind } }, style, 96));
+      for (const crop of CROPS)
+        checkSvg(portraitSvg({ ...spec, head: { ...spec.head, kind } }, 96, crop));
     for (const kind of DRESS_KINDS)
-      for (const style of STYLES)
-        checkSvg(portraitSvg({ ...spec, dress: { ...spec.dress, kind } }, style, 96));
+      for (const crop of CROPS)
+        checkSvg(portraitSvg({ ...spec, dress: { ...spec.dress, kind } }, 96, crop));
   });
 
   it('keeps skin tones inside each region’s range and never produces blank faces', () => {
@@ -135,18 +135,59 @@ describe('portrait engine', () => {
       }
   });
 
-  it('every character in the 1000 scenario gets a portrait', () => {
+  it('every character in the 1000 scenario renders with its realm’s culture and faith', () => {
+    const groupOf = new Map(
+      (readArray(join(ROOT, 'data/cultures/regional.json')) as { id: string; group: string }[]).map(
+        (c) => [c.id, c.group],
+      ),
+    );
+    const factions = new Map<string, { culture: string; religion: string }>();
+    for (const f of readdirSync(join(ROOT, 'data/factions')))
+      if (f.endsWith('.json'))
+        for (const r of readArray(join(ROOT, 'data/factions', f)) as {
+          id: string;
+          culture: string;
+          religion: string;
+        }[])
+          factions.set(r.id, r);
     const chars = readArray(join(ROOT, 'data/characters/families_1000.json')) as {
       id: string;
+      faction: string;
       female: boolean;
       birthYear: number;
+      role: string;
+      heir: boolean;
+      traits?: { id: string }[];
     }[];
     expect(chars.length).toBeGreaterThan(100);
+    const svgs = new Set<string>();
     for (const c of chars) {
-      const spec = portraitSpec(
-        base({ id: c.id, sex: c.female ? 'f' : 'm', age: Math.max(1, 1000 - c.birthYear) }),
-      );
-      checkSvg(portraitSvg(spec, 'A', 64));
+      const f = factions.get(c.faction)!;
+      expect(f).toBeDefined();
+      const spec = portraitSpec({
+        id: c.id,
+        sex: c.female ? 'f' : 'm',
+        age: Math.max(1, 1000 - c.birthYear),
+        cultureGroup: groupOf.get(f.culture) ?? f.culture,
+        culture: f.culture,
+        religion: f.religion,
+        rank:
+          c.role === 'ruler'
+            ? 'ruler'
+            : c.heir
+              ? 'heir'
+              : c.role === 'captain'
+                ? 'general'
+                : 'noble',
+        year: 1000,
+        traits: (c.traits ?? []).map((t) => t.id),
+      });
+      expect(PORTRAIT_GROUPS).toContain(spec.group);
+      const svg = portraitSvg(spec, 64);
+      checkSvg(svg);
+      svgs.add(svg);
     }
+    // Every character looks different.
+    expect(svgs.size).toBe(chars.length);
   });
 });

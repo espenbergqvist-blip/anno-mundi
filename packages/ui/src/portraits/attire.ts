@@ -184,6 +184,19 @@ export function chooseAttire(a: AttireInput): { head: Headwear; dress: Dress; je
             dress: D('mail', P.mail, rich, P.gold, 'a mail shirt'),
             jewels,
           };
+        if (a.year >= 1330)
+          return {
+            head: H(
+              'helm_spike',
+              P.steel,
+              P.mail,
+              P.steel,
+              3,
+              'a pointed helmet with a mail collar',
+            ),
+            dress: D('mail', P.mail, rich, P.gold, 'a surcoat over armour', { over: true }),
+            jewels,
+          };
         return {
           head: H('mail_coif', P.mail, P.steel, P.gold, v, 'a mail hood'),
           dress: D('mail', P.mail, rich, P.gold, 'a surcoat over mail', { over: true }),
@@ -217,7 +230,7 @@ export function chooseAttire(a: AttireInput): { head: Headwear; dress: Dress; je
         head =
           norse && a.year < 1100
             ? H('circlet', P.gold, P.red, P.blue, 1, 'a gold band')
-            : a.year < 1150
+            : a.year < 1200
               ? H('crown_plates', P.gold, P.red, P.blue, v, 'a crown of plates')
               : H('crown_fleur', P.gold, P.red, P.blue, v, 'a crown with leaf points');
       else if (a.rank === 'heir') head = H('circlet', P.gold, P.red, P.blue, 0, 'a thin circlet');
@@ -266,7 +279,7 @@ export function chooseAttire(a: AttireInput): { head: Headwear; dress: Dress; je
       }
       const head = latin
         ? ruler
-          ? H(a.year < 1150 ? 'crown_plates' : 'crown_fleur', P.gold, P.red, P.blue, v, 'a crown')
+          ? H(a.year < 1200 ? 'crown_plates' : 'crown_fleur', P.gold, P.red, P.blue, v, 'a crown')
           : a.rank === 'heir'
             ? H('circlet', P.gold, P.red, P.blue, 0, 'a thin circlet')
             : H('none', P.gold, P.gold, P.gold, 0, 'bare-headed')
@@ -571,7 +584,7 @@ export function chooseAttire(a: AttireInput): { head: Headwear; dress: Dress; je
           };
         return {
           head:
-            a.rank === 'agent'
+            a.rank === 'agent' || (a.rank === 'noble' && a.year >= 1185)
               ? H('eboshi', P.black, P.black, P.black, 0, 'a tall soft cap')
               : H('kanmuri', P.black, P.black, P.black, 0, 'a black court cap'),
           dress: D(
@@ -611,7 +624,7 @@ export function chooseAttire(a: AttireInput): { head: Headwear; dress: Dress; je
                 P.black,
                 P.black,
                 P.black,
-                a.culture === 'chinese' ? 0 : 1,
+                a.culture === 'chinese' && a.year < 1368 ? 0 : 1,
                 'a black court cap with wings',
               ),
         dress: D(
