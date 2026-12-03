@@ -606,15 +606,11 @@ export function ambitionProblems(data: GameData, summary: string[]): string[] {
   }
   const cardsFile = join(DATA, 'presentation', 'realm_cards.json');
   const cards = JSON.parse(readFileSync(cardsFile, 'utf8')) as { factionId: string }[];
-  // (Until the featured realms' ambitions are written, missing ones are listed, not failed.)
-  const missing: string[] = [];
   for (const c of cards) {
     const n = own.get(c.factionId) ?? 0;
-    if (n > 5 || (n > 0 && n < 3))
+    if (n > 5 || n < 3)
       problems.push(`ambitions: featured realm ${c.factionId} has ${n} of its own (3–5 wanted)`);
-    if (n === 0) missing.push(c.factionId);
   }
-  if (missing.length) summary.push(`ambitions still to write for: ${missing.join(', ')}`);
   const generic = data.ambitions.filter((a) => !a.factions && (a.eligible ?? 'any') === 'any');
   if (generic.length < 2)
     problems.push('ambitions: fewer than 2 generic ambitions fit every realm');

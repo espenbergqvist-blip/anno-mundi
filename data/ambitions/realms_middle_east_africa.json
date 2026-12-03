@@ -1,0 +1,1133 @@
+[
+  {
+    "id": "buyids_bimaristan",
+    "factions": ["buyids"],
+    "era": "early",
+    "title": "The Hospital of Baghdad",
+    "text": "Give the cities hospitals and make the great hospital of Baghdad famous for its physicians.",
+    "steps": [
+      {
+        "title": "Hospitals in four cities",
+        "needs": [
+          {
+            "kind": "building",
+            "chain": "health",
+            "level": 2,
+            "count": 4
+          }
+        ]
+      },
+      {
+        "title": "The great hospital",
+        "needs": [
+          {
+            "kind": "building",
+            "chain": "landmark_buyids",
+            "level": 1,
+            "count": 1
+          }
+        ]
+      }
+    ],
+    "reward": {
+      "incomeTurns": 2,
+      "reputation": 5,
+      "bonus": [
+        {
+          "kind": "healthBp",
+          "value": 400
+        },
+        {
+          "kind": "growthBp",
+          "value": 25
+        }
+      ]
+    },
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "model knowledge — needs verification. [U] The ʿAḍudī hospital in Baghdad was founded c. 982, before the game begins."
+    }
+  },
+  {
+    "id": "buyids_one_house",
+    "factions": ["buyids"],
+    "era": "early",
+    "title": "One House, One Ruler",
+    "text": "Bring the neighbouring Kurdish and Daylamite lordships under the family's rule, so the realm answers to one head.",
+    "steps": [
+      {
+        "title": "The Zagros lordships",
+        "needs": [
+          {
+            "kind": "holdsSome",
+            "settlements": ["nahavand", "dinavar", "shahrazur", "hulwan"],
+            "count": 2
+          }
+        ]
+      },
+      {
+        "title": "Mosul and Tabaristan",
+        "needs": [
+          {
+            "kind": "holdsSome",
+            "settlements": ["mosul", "amol", "sari", "anbar_iraq"],
+            "count": 2
+          }
+        ]
+      }
+    ],
+    "reward": {
+      "incomeTurns": 4,
+      "bonus": [
+        {
+          "kind": "orderBp",
+          "value": 300
+        }
+      ]
+    },
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "model knowledge — needs verification"
+    }
+  },
+  {
+    "id": "buyids_ships_of_siraf",
+    "factions": ["buyids"],
+    "era": "early",
+    "title": "Ships of Sīrāf",
+    "text": "Build a fleet in the Gulf ports and bring the trading towns of the Arabian shore under the realm's protection.",
+    "steps": [
+      {
+        "title": "Four ships",
+        "needs": [
+          {
+            "kind": "ships",
+            "count": 4
+          }
+        ]
+      },
+      {
+        "title": "The Arabian shore",
+        "needs": [
+          {
+            "kind": "holdsSome",
+            "settlements": ["sohar", "julfar", "awal", "qatif"],
+            "count": 2
+          }
+        ]
+      }
+    ],
+    "reward": {
+      "incomeTurns": 3,
+      "bonus": [
+        {
+          "kind": "tradeBp",
+          "value": 500
+        }
+      ]
+    },
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "model knowledge — needs verification"
+    }
+  },
+  {
+    "id": "buyids_qanats",
+    "factions": ["buyids"],
+    "era": "middle",
+    "title": "Qanats of Iran",
+    "text": "Dig underground channels to water the fields and towns of the Iranian plateau.",
+    "steps": [
+      {
+        "title": "Qanats in five districts",
+        "needs": [
+          {
+            "kind": "building",
+            "chain": "persian_qanat",
+            "level": 1,
+            "count": 5
+          }
+        ]
+      },
+      {
+        "title": "Deeper channels",
+        "needs": [
+          {
+            "kind": "building",
+            "chain": "persian_qanat",
+            "level": 2,
+            "count": 5
+          }
+        ]
+      }
+    ],
+    "reward": {
+      "incomeTurns": 2,
+      "bonus": [
+        {
+          "kind": "farmBp",
+          "value": 600
+        }
+      ]
+    },
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "model knowledge — needs verification"
+    }
+  },
+  {
+    "id": "fatimids_house_of_knowledge",
+    "factions": ["fatimids"],
+    "era": "early",
+    "title": "The House of Knowledge",
+    "text": "Found colleges in the cities and a House of Knowledge in Cairo, open to scholars of many fields.",
+    "steps": [
+      {
+        "title": "Colleges in five cities",
+        "needs": [
+          {
+            "kind": "building",
+            "chain": "learning",
+            "level": 2,
+            "count": 5
+          }
+        ]
+      },
+      {
+        "title": "The House of Knowledge",
+        "needs": [
+          {
+            "kind": "building",
+            "chain": "landmark_fatimids",
+            "level": 1,
+            "count": 1
+          }
+        ]
+      }
+    ],
+    "reward": {
+      "reputation": 10,
+      "bonus": [
+        {
+          "kind": "orderBp",
+          "value": 150
+        }
+      ]
+    },
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "model knowledge — needs verification"
+    }
+  },
+  {
+    "id": "fatimids_holy_cities",
+    "factions": ["fatimids"],
+    "era": "early",
+    "title": "Protectors of the Holy Cities",
+    "text": "Win the recognition of Mecca and Medina, which named the Fatimid caliph in their Friday prayers for much of the eleventh century.",
+    "steps": [
+      {
+        "title": "One of the holy cities",
+        "needs": [
+          {
+            "kind": "holdsSome",
+            "settlements": ["mecca", "medina"],
+            "count": 1
+          }
+        ]
+      },
+      {
+        "title": "Mecca and Medina",
+        "needs": [
+          {
+            "kind": "holds",
+            "settlement": "mecca"
+          },
+          {
+            "kind": "holds",
+            "settlement": "medina"
+          }
+        ]
+      }
+    ],
+    "reward": {
+      "incomeTurns": 3,
+      "reputation": 15
+    },
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "model knowledge — needs verification. [U] The sharifs of Mecca and the rulers of Medina changed allegiance between the Fatimid and Abbasid caliphs several times; the length of Fatimid recognition is uncertain."
+    }
+  },
+  {
+    "id": "fatimids_northern_syria",
+    "factions": ["fatimids"],
+    "era": "early",
+    "title": "Aleppo and the North",
+    "text": "Extend Fatimid rule over the cities of northern Syria, where Aleppo briefly accepted it from 1015.",
+    "steps": [
+      {
+        "title": "Two Syrian cities",
+        "needs": [
+          {
+            "kind": "holdsSome",
+            "settlements": ["aleppo", "hims", "hama", "maarrat_al_numan"],
+            "count": 2
+          }
+        ]
+      },
+      {
+        "title": "Aleppo",
+        "needs": [
+          {
+            "kind": "holds",
+            "settlement": "aleppo"
+          }
+        ]
+      }
+    ],
+    "reward": {
+      "incomeTurns": 3,
+      "bonus": [
+        {
+          "kind": "taxBp",
+          "value": 300
+        }
+      ]
+    },
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "model knowledge — needs verification"
+    }
+  },
+  {
+    "id": "fatimids_baghdad",
+    "factions": ["fatimids"],
+    "era": "early",
+    "title": "The Prayer in Baghdad",
+    "text": "Win over Iraq until Baghdad itself names the Fatimid caliph, as it briefly did in 1058-1059.",
+    "steps": [
+      {
+        "title": "A city on the Euphrates",
+        "needs": [
+          {
+            "kind": "holdsSome",
+            "settlements": ["raqqa", "anbar_iraq", "kufa", "mosul"],
+            "count": 1
+          }
+        ]
+      },
+      {
+        "title": "Baghdad",
+        "needs": [
+          {
+            "kind": "holds",
+            "settlement": "baghdad"
+          }
+        ]
+      }
+    ],
+    "reward": {
+      "incomeTurns": 5,
+      "reputation": 15,
+      "bonus": [
+        {
+          "kind": "orderBp",
+          "value": 200
+        }
+      ]
+    },
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "model knowledge — needs verification"
+    }
+  },
+  {
+    "id": "fatimids_red_sea_road",
+    "factions": ["fatimids"],
+    "era": "middle",
+    "title": "The Red Sea Road",
+    "text": "Command the sea road to Yemen and India with a fleet and ports on both shores of the Red Sea.",
+    "steps": [
+      {
+        "title": "Eight ships",
+        "needs": [
+          {
+            "kind": "ships",
+            "count": 8
+          }
+        ]
+      },
+      {
+        "title": "Ports on the Arabian shore",
+        "needs": [
+          {
+            "kind": "holdsSome",
+            "settlements": ["jeddah", "aden", "yanbu"],
+            "count": 2
+          }
+        ]
+      }
+    ],
+    "reward": {
+      "incomeTurns": 3,
+      "bonus": [
+        {
+          "kind": "tradeBp",
+          "value": 500
+        }
+      ]
+    },
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "model knowledge — needs verification"
+    }
+  },
+  {
+    "id": "zirids_kairouan",
+    "factions": ["zirids"],
+    "era": "early",
+    "title": "The Great Mosque of Kairouan",
+    "text": "Store grain in fortified granaries and restore the Great Mosque of Kairouan, the pride of Ifriqiya.",
+    "steps": [
+      {
+        "title": "Granaries in three towns",
+        "needs": [
+          {
+            "kind": "building",
+            "chain": "berber_agadir",
+            "level": 1,
+            "count": 3
+          }
+        ]
+      },
+      {
+        "title": "The Great Mosque",
+        "needs": [
+          {
+            "kind": "building",
+            "chain": "landmark_zirids",
+            "level": 1,
+            "count": 1
+          }
+        ]
+      }
+    ],
+    "reward": {
+      "incomeTurns": 2,
+      "bonus": [
+        {
+          "kind": "farmBp",
+          "value": 400
+        },
+        {
+          "kind": "orderBp",
+          "value": 150
+        }
+      ]
+    },
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "model knowledge — needs verification"
+    }
+  },
+  {
+    "id": "zirids_western_marches",
+    "factions": ["zirids"],
+    "era": "early",
+    "title": "The Western Marches",
+    "text": "Secure the western frontier against the Zanāta princes of the central Maghrib.",
+    "steps": [
+      {
+        "title": "A western town",
+        "needs": [
+          {
+            "kind": "holdsSome",
+            "settlements": ["oran", "tlemcen", "ifkan", "oujda"],
+            "count": 1
+          }
+        ]
+      },
+      {
+        "title": "The western frontier",
+        "needs": [
+          {
+            "kind": "holdsSome",
+            "settlements": ["oran", "tlemcen", "ifkan", "oujda"],
+            "count": 3
+          }
+        ]
+      }
+    ],
+    "reward": {
+      "incomeTurns": 3,
+      "bonus": [
+        {
+          "kind": "orderBp",
+          "value": 200
+        }
+      ]
+    },
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "model knowledge — needs verification"
+    }
+  },
+  {
+    "id": "zirids_sicily",
+    "factions": ["zirids"],
+    "era": "early",
+    "title": "Across to Sicily",
+    "text": "Build a fleet and win a foothold on Sicily, where the Zirids intervened in the 1030s.",
+    "steps": [
+      {
+        "title": "Six ships",
+        "needs": [
+          {
+            "kind": "ships",
+            "count": 6
+          }
+        ]
+      },
+      {
+        "title": "Sicilian ports",
+        "needs": [
+          {
+            "kind": "holdsSome",
+            "settlements": ["palermo", "agrigento", "messina", "syracuse"],
+            "count": 2
+          }
+        ]
+      }
+    ],
+    "reward": {
+      "incomeTurns": 4,
+      "reputation": 5,
+      "bonus": [
+        {
+          "kind": "tradeBp",
+          "value": 400
+        }
+      ]
+    },
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "model knowledge — needs verification. [U] The Zirid expeditions to Sicily (c. 1036-1040) were short; the extent of their aims is uncertain."
+    }
+  },
+  {
+    "id": "zirids_mahdia",
+    "factions": ["zirids"],
+    "era": "middle",
+    "title": "The Port of Mahdia",
+    "text": "Make the ports of Ifriqiya the busiest of the central Mediterranean.",
+    "steps": [
+      {
+        "title": "Harbours in six ports",
+        "needs": [
+          {
+            "kind": "building",
+            "chain": "ports",
+            "level": 2,
+            "count": 6
+          }
+        ]
+      },
+      {
+        "title": "Two great bazaars",
+        "needs": [
+          {
+            "kind": "building",
+            "chain": "markets",
+            "level": 4,
+            "count": 2
+          }
+        ]
+      }
+    ],
+    "reward": {
+      "incomeTurns": 3,
+      "bonus": [
+        {
+          "kind": "tradeBp",
+          "value": 500
+        }
+      ]
+    },
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "model knowledge — needs verification"
+    }
+  },
+  {
+    "id": "makuria_throne_hall",
+    "factions": ["makuria"],
+    "era": "early",
+    "title": "The Throne Hall of Dongola",
+    "text": "Water the river fields with ox-driven wheels and build a throne hall at Dongola worthy of the kings of Makuria.",
+    "steps": [
+      {
+        "title": "Water wheels in three districts",
+        "needs": [
+          {
+            "kind": "building",
+            "chain": "nubian_saqiya_fields",
+            "level": 1,
+            "count": 3
+          }
+        ]
+      },
+      {
+        "title": "The throne hall",
+        "needs": [
+          {
+            "kind": "building",
+            "chain": "landmark_makuria",
+            "level": 1,
+            "count": 1
+          }
+        ]
+      }
+    ],
+    "reward": {
+      "incomeTurns": 2,
+      "bonus": [
+        {
+          "kind": "farmBp",
+          "value": 500
+        },
+        {
+          "kind": "orderBp",
+          "value": 150
+        }
+      ]
+    },
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "model knowledge — needs verification"
+    }
+  },
+  {
+    "id": "makuria_churches",
+    "factions": ["makuria"],
+    "era": "early",
+    "title": "Churches of Nubia",
+    "text": "Build churches and monasteries along the Nile, like the painted cathedral at Faras.",
+    "steps": [
+      {
+        "title": "Rock churches",
+        "needs": [
+          {
+            "kind": "building",
+            "chain": "nile_rock_church",
+            "level": 1,
+            "count": 2
+          }
+        ]
+      },
+      {
+        "title": "Churches in four towns",
+        "needs": [
+          {
+            "kind": "building",
+            "chain": "worship_miaphysite",
+            "level": 2,
+            "count": 4
+          }
+        ]
+      }
+    ],
+    "reward": {
+      "reputation": 5,
+      "bonus": [
+        {
+          "kind": "orderBp",
+          "value": 200
+        }
+      ]
+    },
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "model knowledge — needs verification"
+    }
+  },
+  {
+    "id": "makuria_two_nubias",
+    "factions": ["makuria"],
+    "era": "middle",
+    "title": "The Two Kingdoms of Nubia",
+    "text": "Bind the southern kingdom of Alodia to Makuria, first as a friend and then as a sworn ally under your crown.",
+    "steps": [
+      {
+        "title": "A friend on the Nile",
+        "needs": [
+          {
+            "kind": "alliances",
+            "count": 1
+          }
+        ]
+      },
+      {
+        "title": "A kingdom under your crown",
+        "needs": [
+          {
+            "kind": "vassals",
+            "count": 1
+          }
+        ]
+      }
+    ],
+    "reward": {
+      "incomeTurns": 3,
+      "reputation": 10
+    },
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "model knowledge — needs verification. [U] The relationship between Makuria and Alodia after 1000 is poorly known; some sources suggest a shared royal house."
+    }
+  },
+  {
+    "id": "makuria_fortress_nubia",
+    "factions": ["makuria"],
+    "era": "late",
+    "title": "The Kingdom Endures",
+    "text": "Keep the river towns from Qasr Ibrim to Dongola and strengthen their walls in a time of growing danger.",
+    "steps": [
+      {
+        "title": "The river towns walled",
+        "needs": [
+          {
+            "kind": "holdsSome",
+            "settlements": ["qasr_ibrim", "faras", "sai", "kerma", "olddongola"],
+            "count": 5
+          },
+          {
+            "kind": "building",
+            "chain": "walls",
+            "level": 3,
+            "count": 2
+          }
+        ]
+      },
+      {
+        "title": "Strong towns",
+        "needs": [
+          {
+            "kind": "building",
+            "chain": "walls",
+            "level": 3,
+            "count": 4
+          },
+          {
+            "kind": "cityTier",
+            "tier": 3,
+            "count": 3
+          }
+        ]
+      }
+    ],
+    "reward": {
+      "incomeTurns": 3,
+      "reputation": 5,
+      "bonus": [
+        {
+          "kind": "garrisonSlots",
+          "value": 1
+        },
+        {
+          "kind": "orderBp",
+          "value": 200
+        }
+      ]
+    },
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "model knowledge — needs verification"
+    }
+  },
+  {
+    "id": "ghana_koumbi",
+    "factions": ["ghana"],
+    "era": "early",
+    "title": "The Twin Towns of Koumbi",
+    "text": "Build gold markets for the merchants and a royal enclosure beside them, as at Koumbi Saleh.",
+    "steps": [
+      {
+        "title": "Two gold markets",
+        "needs": [
+          {
+            "kind": "building",
+            "chain": "mande_gold_market",
+            "level": 1,
+            "count": 2
+          }
+        ]
+      },
+      {
+        "title": "The royal enclosure",
+        "needs": [
+          {
+            "kind": "building",
+            "chain": "landmark_ghana",
+            "level": 1,
+            "count": 1
+          }
+        ]
+      }
+    ],
+    "reward": {
+      "incomeTurns": 2,
+      "bonus": [
+        {
+          "kind": "tradeBp",
+          "value": 500
+        }
+      ]
+    },
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "model knowledge — needs verification"
+    }
+  },
+  {
+    "id": "ghana_gold_fields",
+    "factions": ["ghana"],
+    "era": "early",
+    "title": "The Gold Fields",
+    "text": "Bring the gold-bearing lands of Bambuk and Bure, and the river town of Silla, under the king's rule.",
+    "steps": [
+      {
+        "title": "A river town",
+        "needs": [
+          {
+            "kind": "holdsSome",
+            "settlements": ["silla", "bambuk", "bure"],
+            "count": 1
+          }
+        ]
+      },
+      {
+        "title": "Bambuk and Bure",
+        "needs": [
+          {
+            "kind": "holds",
+            "settlement": "bambuk"
+          },
+          {
+            "kind": "holds",
+            "settlement": "bure"
+          }
+        ]
+      }
+    ],
+    "reward": {
+      "incomeTurns": 3,
+      "bonus": [
+        {
+          "kind": "taxBp",
+          "value": 300
+        }
+      ]
+    },
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "model knowledge — needs verification. [U] How far Ghana controlled the gold fields of Bambuk and Bure, rather than trading with them, is debated."
+    }
+  },
+  {
+    "id": "ghana_gold_road",
+    "factions": ["ghana"],
+    "era": "middle",
+    "title": "Both Ends of the Gold Road",
+    "text": "Hold the desert towns at the northern end of the caravan road, so that the gold trade passes through Ghana alone.",
+    "steps": [
+      {
+        "title": "A desert market",
+        "needs": [
+          {
+            "kind": "holdsSome",
+            "settlements": ["tadmekka", "sijilmasa"],
+            "count": 1
+          }
+        ]
+      },
+      {
+        "title": "Sijilmasa",
+        "needs": [
+          {
+            "kind": "holds",
+            "settlement": "sijilmasa"
+          }
+        ]
+      }
+    ],
+    "reward": {
+      "incomeTurns": 5,
+      "reputation": 10,
+      "bonus": [
+        {
+          "kind": "tradeBp",
+          "value": 500
+        }
+      ]
+    },
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "model knowledge — needs verification"
+    }
+  },
+  {
+    "id": "ghana_market_towns",
+    "factions": ["ghana"],
+    "era": "late",
+    "title": "A Land of Market Towns",
+    "text": "Let the towns of the Sahel grow into busy markets where traders from north and south meet.",
+    "steps": [
+      {
+        "title": "Four market towns",
+        "needs": [
+          {
+            "kind": "building",
+            "chain": "sahelian_market_town",
+            "level": 1,
+            "count": 4
+          }
+        ]
+      },
+      {
+        "title": "Three large towns",
+        "needs": [
+          {
+            "kind": "cityTier",
+            "tier": 3,
+            "count": 3
+          }
+        ]
+      }
+    ],
+    "reward": {
+      "incomeTurns": 3,
+      "bonus": [
+        {
+          "kind": "tradeBp",
+          "value": 400
+        },
+        {
+          "kind": "growthBp",
+          "value": 25
+        }
+      ]
+    },
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "model knowledge — needs verification"
+    }
+  },
+  {
+    "id": "kanem_brick_walls",
+    "factions": ["kanem"],
+    "era": "early",
+    "title": "Walls of Brick",
+    "text": "Ring the royal towns with walls of fired brick.",
+    "steps": [
+      {
+        "title": "A walled capital",
+        "needs": [
+          {
+            "kind": "building",
+            "chain": "central_sudanic_birni_walls",
+            "level": 1,
+            "count": 1
+          }
+        ]
+      },
+      {
+        "title": "Two walled towns",
+        "needs": [
+          {
+            "kind": "building",
+            "chain": "central_sudanic_birni_walls",
+            "level": 1,
+            "count": 2
+          }
+        ]
+      }
+    ],
+    "reward": {
+      "incomeTurns": 2,
+      "bonus": [
+        {
+          "kind": "garrisonSlots",
+          "value": 1
+        },
+        {
+          "kind": "orderBp",
+          "value": 200
+        }
+      ]
+    },
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "model knowledge — needs verification"
+    }
+  },
+  {
+    "id": "kanem_lake_chad",
+    "factions": ["kanem"],
+    "era": "early",
+    "title": "The Shores of Lake Chad",
+    "text": "Bring the towns around the southern shore of Lake Chad under the mai's rule.",
+    "steps": [
+      {
+        "title": "A town by the lake",
+        "needs": [
+          {
+            "kind": "holdsSome",
+            "settlements": ["kousseri", "daima"],
+            "count": 1
+          }
+        ]
+      },
+      {
+        "title": "Kousseri and Daima",
+        "needs": [
+          {
+            "kind": "holds",
+            "settlement": "kousseri"
+          },
+          {
+            "kind": "holds",
+            "settlement": "daima"
+          }
+        ]
+      }
+    ],
+    "reward": {
+      "incomeTurns": 3,
+      "bonus": [
+        {
+          "kind": "farmBp",
+          "value": 400
+        }
+      ]
+    },
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "model knowledge — needs verification"
+    }
+  },
+  {
+    "id": "kanem_fezzan",
+    "factions": ["kanem"],
+    "era": "middle",
+    "title": "The Road to the Fezzan",
+    "text": "Control the salt of Kawar and the road north to the Fezzan, as Kanem did in the thirteenth century.",
+    "steps": [
+      {
+        "title": "The salt of Bilma",
+        "needs": [
+          {
+            "kind": "holdsSome",
+            "settlements": ["kawar_bilma", "zawila"],
+            "count": 1
+          }
+        ]
+      },
+      {
+        "title": "Zawila",
+        "needs": [
+          {
+            "kind": "holds",
+            "settlement": "zawila"
+          },
+          {
+            "kind": "holds",
+            "settlement": "kawar_bilma"
+          }
+        ]
+      }
+    ],
+    "reward": {
+      "incomeTurns": 4,
+      "reputation": 5,
+      "bonus": [
+        {
+          "kind": "tradeBp",
+          "value": 500
+        }
+      ]
+    },
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "model knowledge — needs verification"
+    }
+  },
+  {
+    "id": "kanem_red_brick_palace",
+    "factions": ["kanem"],
+    "era": "late",
+    "title": "The Red-Brick Palace",
+    "text": "Grow into a great Sahel kingdom with a royal palace of red brick at its centre.",
+    "steps": [
+      {
+        "title": "Six towns",
+        "needs": [
+          {
+            "kind": "settlements",
+            "atLeast": 6
+          }
+        ]
+      },
+      {
+        "title": "The palace",
+        "needs": [
+          {
+            "kind": "building",
+            "chain": "landmark_kanem",
+            "level": 1,
+            "count": 1
+          }
+        ]
+      }
+    ],
+    "reward": {
+      "incomeTurns": 3,
+      "reputation": 10,
+      "bonus": [
+        {
+          "kind": "orderBp",
+          "value": 200
+        }
+      ]
+    },
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "model knowledge — needs verification. [U] Red-brick royal buildings are associated with sites of Kanem and later Bornu (e.g. Birni Ngazargamu, founded c. 1470s); their dates and attributions vary."
+    }
+  }
+]
