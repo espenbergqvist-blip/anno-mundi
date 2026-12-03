@@ -6,7 +6,7 @@
  * seeded from the event id. Display only; no image files, no downloaded or generated art.
  */
 import { esc, hashString, seeded } from '../portraits/color.ts';
-import { Pen } from '../portraits/pen.ts';
+import { Pen } from './pen.ts';
 import { H, INK, W, X0, X1, Y0, Y1, corners, frame, type Ctx } from './kit.ts';
 import { SCENES } from './scenes.ts';
 import { SETTING_STYLE, type EventPicture } from './settings.ts';
@@ -23,7 +23,7 @@ export {
 /** The picture as a standalone SVG string, `width` pixels wide (aspect 420 : 200). */
 export function eventPictureSvg(pic: EventPicture, width = 420, label = ''): string {
   const uid = `ev${hashString(pic.event).toString(36)}`;
-  const p = new Pen('A', uid);
+  const p = new Pen(uid);
   const c: Ctx = {
     p,
     s: SETTING_STYLE[pic.setting],

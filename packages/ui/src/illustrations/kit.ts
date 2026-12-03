@@ -4,7 +4,7 @@
  * Every function returns an SVG fragment string in the 420 × 200 picture space. Display only.
  */
 import { darken, f, lighten, mix, pickOf } from '../portraits/color.ts';
-import { INK, type Pen } from '../portraits/pen.ts';
+import { INK, type Pen } from './pen.ts';
 import type {
   ArtSetting,
   EventPicture,
