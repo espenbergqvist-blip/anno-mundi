@@ -572,3 +572,22 @@ Every realm and world event has a picture drawn in code (`packages/ui/src/illust
 - **Andes:** a stone platform with a monolithic gateway, and llama caravans. The gateway is a plain shape, not a copy of the Gate of the Sun carvings.
 - **Steppe:** felt tents and horse-tail standards. **Polynesia:** double-hulled voyaging canoes with crab-claw sails under the stars. Rapa Nui is shown without its moai, which are ancestral and sacred.
 - **The Schism of 1054:** a Latin church and a Byzantine church across water, with a torn document between them. The torn document is a symbol, not a depiction of the bull.
+
+## Phase 15a ambitions
+
+The realm ambitions in `data/ambitions/realms_*.json` are written from model knowledge (`estimated`, needs verification). Uncertain points:
+
+- **Bulgaria, "The Tsardom Restored".** The Second Bulgarian Tsardom (from 1185) centred on Tarnovo, which is not a settlement of the scenario; the steps use Preslav and Thrace instead. Alternative: add Tarnovo as a settlement later.
+- **Denmark, "Boathouses and Ring Forts".** The Trelleborg-type ring fortresses are usually dated c. 980 (Harald Bluetooth), slightly before 1000.
+- **Denmark, "The Union of Crowns".** The Kalmar Union (1397) was a personal union under one monarch, not a conquest; the game can only test vassals and places held.
+- **Córdoba, "The Great Mosque Enlarged".** The last great extension, under al-Mansur, is usually dated c. 987–988, before the game begins.
+- **Rus', "Churches of Kyiv".** The Church of the Tithes was consecrated c. 996, before the game begins.
+- **Venice, "The Arsenal".** The Arsenal is traditionally dated from 1104; its early form is poorly known.
+- **Buyids, "The Hospital of Baghdad".** The ʿAḍudī hospital was founded c. 982, before the game begins.
+- **Fatimids, "Protectors of the Holy Cities".** Mecca and Medina changed allegiance between the Fatimid and Abbasid caliphs several times; the length of Fatimid recognition is uncertain.
+- **Zirids, "Across to Sicily".** The Zirid expeditions to Sicily (c. 1036–1040) were short; their aims are uncertain.
+- **Makuria, "The Two Kingdoms of Nubia".** Relations between Makuria and Alodia after 1000 are poorly known; some sources suggest a shared royal house. Alternative: treat them as fully separate realms with no claim.
+- **Ghana, "The Gold Fields".** How far Ghana ruled the gold fields of Bambuk and Bure, rather than trading with them, is debated.
+- **Kanem, "The Red-Brick Palace".** Red-brick royal buildings are associated with Kanem and later Bornu sites (for example Birni Ngazargamu, founded c. 1470s); dates and attributions vary.
+- **Tiwanaku, "Valleys East and West".** Whether Tiwanaku ruled, colonised or only traded with the Cuzco valley and San Pedro de Atacama is debated.
+- **Tiwanaku, "Through the Dry Years".** The long drought linked with Tiwanaku's decline is usually dated c. 1000–1150; the dating is debated.

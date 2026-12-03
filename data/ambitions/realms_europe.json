@@ -1,0 +1,2723 @@
+[
+  {
+    "id": "bulgaria_ohrid_letters",
+    "factions": ["bulgaria"],
+    "era": "early",
+    "title": "The Patriarch's City",
+    "text": "Found schools of Slavonic letters and raise a patriarchal church at Ohrid, so the realm has a spiritual centre of its own.",
+    "steps": [
+      {
+        "title": "Schools of Slavonic letters",
+        "needs": [
+          {
+            "kind": "building",
+            "chain": "south_slavic_glagolitic_school",
+            "level": 1,
+            "count": 2
+          }
+        ]
+      },
+      {
+        "title": "The patriarchal church",
+        "needs": [
+          {
+            "kind": "building",
+            "chain": "landmark_bulgaria",
+            "level": 1,
+            "count": 1
+          }
+        ]
+      }
+    ],
+    "reward": {
+      "incomeTurns": 2,
+      "reputation": 5,
+      "bonus": [
+        {
+          "kind": "orderBp",
+          "value": 200
+        }
+      ]
+    },
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "model knowledge — needs verification"
+    }
+  },
+  {
+    "id": "bulgaria_friends_abroad",
+    "factions": ["bulgaria"],
+    "era": "early",
+    "title": "Friends Against the Empire",
+    "text": "A small realm cannot stand alone against Constantinople. Win allies among the neighbouring crowns.",
+    "steps": [
+      {
+        "title": "One ally",
+        "needs": [
+          {
+            "kind": "alliances",
+            "count": 1
+          }
+        ]
+      },
+      {
+        "title": "Two allies",
+        "needs": [
+          {
+            "kind": "alliances",
+            "count": 2
+          }
+        ]
+      }
+    ],
+    "reward": {
+      "incomeTurns": 2,
+      "reputation": 10
+    },
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "model knowledge — needs verification"
+    }
+  },
+  {
+    "id": "bulgaria_danube_lands",
+    "factions": ["bulgaria"],
+    "era": "early",
+    "title": "Win Back the Danube",
+    "text": "Recover the old eastern heartland on the lower Danube and in Thrace, lost to Byzantium in 971.",
+    "steps": [
+      {
+        "title": "A foothold in the east",
+        "needs": [
+          {
+            "kind": "holdsSome",
+            "settlements": ["preslav", "dorostolon", "varna", "philippopolis"],
+            "count": 1
+          }
+        ]
+      },
+      {
+        "title": "The old capital",
+        "needs": [
+          {
+            "kind": "holds",
+            "settlement": "preslav"
+          },
+          {
+            "kind": "holdsSome",
+            "settlements": ["preslav", "dorostolon", "varna", "philippopolis"],
+            "count": 3
+          }
+        ]
+      }
+    ],
+    "reward": {
+      "incomeTurns": 4,
+      "reputation": 10,
+      "bonus": [
+        {
+          "kind": "recruitSlots",
+          "value": 1
+        }
+      ]
+    },
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "model knowledge — needs verification"
+    }
+  },
+  {
+    "id": "bulgaria_tsardom_restored",
+    "factions": ["bulgaria"],
+    "era": "middle",
+    "title": "The Tsardom Restored",
+    "text": "Bring the Bulgarian lands from the Black Sea to the Adriatic under one crown again, with great towns to rival Constantinople.",
+    "steps": [
+      {
+        "title": "Thrace and the Danube",
+        "needs": [
+          {
+            "kind": "holdsSome",
+            "settlements": ["preslav", "dorostolon", "varna", "philippopolis", "adrianople"],
+            "count": 3
+          }
+        ]
+      },
+      {
+        "title": "Great towns again",
+        "needs": [
+          {
+            "kind": "cityTier",
+            "tier": 4,
+            "count": 2
+          }
+        ]
+      }
+    ],
+    "reward": {
+      "incomeTurns": 4,
+      "reputation": 10,
+      "bonus": [
+        {
+          "kind": "orderBp",
+          "value": 200
+        },
+        {
+          "kind": "taxBp",
+          "value": 200
+        }
+      ]
+    },
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "model knowledge — needs verification. [U] The Second Bulgarian Tsardom (from 1185) centred on Tarnovo, which is not a settlement of the scenario; the steps use Preslav and Thrace instead."
+    }
+  },
+  {
+    "id": "byzantium_bulgarian_war",
+    "factions": ["byzantium"],
+    "era": "early",
+    "title": "The Long Bulgarian War",
+    "text": "Bring the Bulgarian lands of the western Balkans back under imperial rule, pass by pass and fortress by fortress.",
+    "steps": [
+      {
+        "title": "The first fortresses",
+        "needs": [
+          {
+            "kind": "holdsSome",
+            "settlements": [
+              "sredets",
+              "skopje",
+              "vidin",
+              "nis",
+              "ohrid",
+              "bitola",
+              "kastoria",
+              "belgrade",
+              "dyrrachium"
+            ],
+            "count": 2
+          }
+        ]
+      },
+      {
+        "title": "Most of the Balkans",
+        "needs": [
+          {
+            "kind": "holdsSome",
+            "settlements": [
+              "sredets",
+              "skopje",
+              "vidin",
+              "nis",
+              "ohrid",
+              "bitola",
+              "kastoria",
+              "belgrade",
+              "dyrrachium"
+            ],
+            "count": 5
+          }
+        ]
+      },
+      {
+        "title": "Ohrid",
+        "needs": [
+          {
+            "kind": "holds",
+            "settlement": "ohrid"
+          }
+        ]
+      }
+    ],
+    "reward": {
+      "incomeTurns": 5,
+      "reputation": 10,
+      "bonus": [
+        {
+          "kind": "orderBp",
+          "value": 200
+        }
+      ]
+    },
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "model knowledge — needs verification"
+    }
+  },
+  {
+    "id": "byzantium_syrian_frontier",
+    "factions": ["byzantium"],
+    "era": "early",
+    "title": "The Syrian Frontier",
+    "text": "Secure the frontier beyond Antioch, where emirs and caliphs have long contested the cities of northern Syria and the upper Euphrates.",
+    "steps": [
+      {
+        "title": "A city beyond Antioch",
+        "needs": [
+          {
+            "kind": "holdsSome",
+            "settlements": ["aleppo", "edessa", "hama", "hims", "maarrat_al_numan"],
+            "count": 1
+          }
+        ]
+      },
+      {
+        "title": "Aleppo and Edessa",
+        "needs": [
+          {
+            "kind": "holds",
+            "settlement": "aleppo"
+          },
+          {
+            "kind": "holds",
+            "settlement": "edessa"
+          }
+        ]
+      }
+    ],
+    "reward": {
+      "incomeTurns": 3,
+      "reputation": 5,
+      "bonus": [
+        {
+          "kind": "taxBp",
+          "value": 300
+        }
+      ]
+    },
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "model knowledge — needs verification"
+    }
+  },
+  {
+    "id": "byzantium_queen_of_cities",
+    "factions": ["byzantium"],
+    "era": "early",
+    "title": "Queen of Cities",
+    "text": "Make Constantinople the undisputed centre of the Christian world, with palace workshops and a great hospital.",
+    "steps": [
+      {
+        "title": "The palace workshops",
+        "needs": [
+          {
+            "kind": "building",
+            "chain": "landmark_byzantium",
+            "level": 1,
+            "count": 1
+          }
+        ]
+      },
+      {
+        "title": "A great hospital",
+        "needs": [
+          {
+            "kind": "building",
+            "chain": "health",
+            "level": 3,
+            "count": 1
+          }
+        ]
+      }
+    ],
+    "reward": {
+      "incomeTurns": 2,
+      "reputation": 10,
+      "bonus": [
+        {
+          "kind": "healthBp",
+          "value": 300
+        }
+      ]
+    },
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "model knowledge — needs verification"
+    }
+  },
+  {
+    "id": "byzantium_imperial_fleet",
+    "factions": ["byzantium"],
+    "era": "middle",
+    "title": "The Imperial Fleet",
+    "text": "Rebuild a navy of the empire's own, so that its coasts and trade no longer depend on foreign fleets.",
+    "steps": [
+      {
+        "title": "A fleet of eight",
+        "needs": [
+          {
+            "kind": "ships",
+            "count": 8
+          }
+        ]
+      },
+      {
+        "title": "Fifteen ships and three great ports",
+        "needs": [
+          {
+            "kind": "ships",
+            "count": 15
+          },
+          {
+            "kind": "building",
+            "chain": "ports",
+            "level": 3,
+            "count": 3
+          }
+        ]
+      }
+    ],
+    "reward": {
+      "incomeTurns": 3,
+      "bonus": [
+        {
+          "kind": "tradeBp",
+          "value": 400
+        }
+      ]
+    },
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "model knowledge — needs verification"
+    }
+  },
+  {
+    "id": "byzantium_allies_from_the_west",
+    "factions": ["byzantium"],
+    "era": "late",
+    "title": "Help from Abroad",
+    "text": "Send envoys to the courts of Christendom and beyond to find allies in a dangerous age.",
+    "steps": [
+      {
+        "title": "Two allies",
+        "needs": [
+          {
+            "kind": "alliances",
+            "count": 2
+          }
+        ]
+      },
+      {
+        "title": "Four allies",
+        "needs": [
+          {
+            "kind": "alliances",
+            "count": 4
+          }
+        ]
+      }
+    ],
+    "reward": {
+      "incomeTurns": 3,
+      "reputation": 10,
+      "bonus": [
+        {
+          "kind": "orderBp",
+          "value": 200
+        }
+      ]
+    },
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "model knowledge — needs verification"
+    }
+  },
+  {
+    "id": "denmark_ring_fortresses",
+    "factions": ["denmark"],
+    "era": "early",
+    "title": "Boathouses and Ring Forts",
+    "text": "Build boathouses along the coasts and a royal ring fortress, so the king can gather ships and warriors quickly.",
+    "steps": [
+      {
+        "title": "Boathouses on three coasts",
+        "needs": [
+          {
+            "kind": "building",
+            "chain": "norse_naust",
+            "level": 1,
+            "count": 3
+          }
+        ]
+      },
+      {
+        "title": "A royal ring fortress",
+        "needs": [
+          {
+            "kind": "building",
+            "chain": "landmark_denmark",
+            "level": 1,
+            "count": 1
+          }
+        ]
+      }
+    ],
+    "reward": {
+      "incomeTurns": 2,
+      "bonus": [
+        {
+          "kind": "garrisonSlots",
+          "value": 1
+        }
+      ]
+    },
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "model knowledge — needs verification. [U] The Trelleborg-type ring fortresses are usually dated c. 980, under Harald Bluetooth, slightly before the game begins."
+    }
+  },
+  {
+    "id": "denmark_ships_for_the_crossing",
+    "factions": ["denmark"],
+    "era": "early",
+    "title": "Ships for the Crossing",
+    "text": "A North Sea crown needs a fleet that can carry an army across to England and Norway.",
+    "steps": [
+      {
+        "title": "Six ships",
+        "needs": [
+          {
+            "kind": "ships",
+            "count": 6
+          }
+        ]
+      },
+      {
+        "title": "Twelve ships",
+        "needs": [
+          {
+            "kind": "ships",
+            "count": 12
+          }
+        ]
+      }
+    ],
+    "reward": {
+      "incomeTurns": 2,
+      "bonus": [
+        {
+          "kind": "tradeBp",
+          "value": 300
+        }
+      ]
+    },
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "model knowledge — needs verification"
+    }
+  },
+  {
+    "id": "denmark_north_sea_empire",
+    "factions": ["denmark"],
+    "era": "early",
+    "title": "An Empire of the North Sea",
+    "text": "Join Denmark, England and Norway under one crown, as Cnut did in the eleventh century.",
+    "steps": [
+      {
+        "title": "A crown in England",
+        "needs": [
+          {
+            "kind": "holdsSome",
+            "settlements": ["london", "york", "lincoln", "norwich", "winchester", "canterbury"],
+            "count": 2
+          }
+        ]
+      },
+      {
+        "title": "Norway under the Danish king",
+        "needs": [
+          {
+            "kind": "holdsSome",
+            "settlements": ["nidaros", "alrekstad", "hamar"],
+            "count": 2
+          }
+        ]
+      }
+    ],
+    "reward": {
+      "incomeTurns": 5,
+      "reputation": 15,
+      "bonus": [
+        {
+          "kind": "tradeBp",
+          "value": 400
+        },
+        {
+          "kind": "orderBp",
+          "value": 200
+        }
+      ]
+    },
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "model knowledge — needs verification"
+    }
+  },
+  {
+    "id": "denmark_baltic_coast",
+    "factions": ["denmark"],
+    "era": "middle",
+    "title": "Across the Baltic",
+    "text": "Extend Danish rule along the southern Baltic coast, where Danish kings campaigned in the twelfth and thirteenth centuries.",
+    "steps": [
+      {
+        "title": "A foothold on the southern shore",
+        "needs": [
+          {
+            "kind": "holdsSome",
+            "settlements": ["arkona", "starigard", "wolin", "ratzeburg", "kolobrzeg"],
+            "count": 2
+          }
+        ]
+      },
+      {
+        "title": "Lord of the Baltic shore",
+        "needs": [
+          {
+            "kind": "holdsSome",
+            "settlements": ["arkona", "starigard", "wolin", "ratzeburg", "kolobrzeg"],
+            "count": 4
+          }
+        ]
+      }
+    ],
+    "reward": {
+      "incomeTurns": 3,
+      "bonus": [
+        {
+          "kind": "tradeBp",
+          "value": 400
+        }
+      ]
+    },
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "model knowledge — needs verification"
+    }
+  },
+  {
+    "id": "denmark_three_crowns",
+    "factions": ["denmark"],
+    "era": "late",
+    "title": "The Union of Crowns",
+    "text": "Bring the Nordic kingdoms together under one ruler, by marriage, treaty or inheritance.",
+    "steps": [
+      {
+        "title": "A crown bound to yours",
+        "needs": [
+          {
+            "kind": "vassals",
+            "count": 1
+          }
+        ]
+      },
+      {
+        "title": "The northern kingdoms joined",
+        "needs": [
+          {
+            "kind": "holdsSome",
+            "settlements": ["nidaros", "alrekstad", "sigtuna", "skara", "vasteras"],
+            "count": 3
+          }
+        ]
+      }
+    ],
+    "reward": {
+      "incomeTurns": 4,
+      "reputation": 10,
+      "bonus": [
+        {
+          "kind": "orderBp",
+          "value": 200
+        }
+      ]
+    },
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "model knowledge — needs verification. [U] The Kalmar Union (1397) was a personal union under one monarch, not a conquest; the game can only test vassals and places held."
+    }
+  },
+  {
+    "id": "england_burhs_renewed",
+    "factions": ["england"],
+    "era": "early",
+    "title": "The Burhs Renewed",
+    "text": "Repair and garrison the fortified towns of the kingdom, so that raiders find every shire ready.",
+    "steps": [
+      {
+        "title": "Burhs in four shires",
+        "needs": [
+          {
+            "kind": "building",
+            "chain": "english_burh",
+            "level": 1,
+            "count": 4
+          }
+        ]
+      },
+      {
+        "title": "A kingdom of strong towns",
+        "needs": [
+          {
+            "kind": "building",
+            "chain": "english_burh",
+            "level": 2,
+            "count": 6
+          }
+        ]
+      }
+    ],
+    "reward": {
+      "incomeTurns": 2,
+      "bonus": [
+        {
+          "kind": "garrisonSlots",
+          "value": 1
+        },
+        {
+          "kind": "orderBp",
+          "value": 100
+        }
+      ]
+    },
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "model knowledge — needs verification"
+    }
+  },
+  {
+    "id": "england_guard_the_coasts",
+    "factions": ["england"],
+    "era": "early",
+    "title": "Guard the Coasts",
+    "text": "Raise a royal fleet and build harbours, so the coasts can be defended at sea rather than paid for in silver.",
+    "steps": [
+      {
+        "title": "Four ships",
+        "needs": [
+          {
+            "kind": "ships",
+            "count": 4
+          }
+        ]
+      },
+      {
+        "title": "A fleet and its harbours",
+        "needs": [
+          {
+            "kind": "ships",
+            "count": 8
+          },
+          {
+            "kind": "building",
+            "chain": "ports",
+            "level": 2,
+            "count": 3
+          }
+        ]
+      }
+    ],
+    "reward": {
+      "incomeTurns": 3,
+      "reputation": 5,
+      "bonus": [
+        {
+          "kind": "tradeBp",
+          "value": 300
+        }
+      ]
+    },
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "model knowledge — needs verification"
+    }
+  },
+  {
+    "id": "england_royal_abbey",
+    "factions": ["england"],
+    "era": "early",
+    "title": "A Royal Abbey",
+    "text": "Found a great royal abbey near the capital and win the good opinion of the Church.",
+    "steps": [
+      {
+        "title": "The favour of Rome",
+        "needs": [
+          {
+            "kind": "standing",
+            "atLeast": 30
+          }
+        ]
+      },
+      {
+        "title": "The royal abbey",
+        "needs": [
+          {
+            "kind": "building",
+            "chain": "landmark_england",
+            "level": 1,
+            "count": 1
+          }
+        ]
+      }
+    ],
+    "reward": {
+      "reputation": 5,
+      "standing": 10,
+      "bonus": [
+        {
+          "kind": "orderBp",
+          "value": 200
+        }
+      ]
+    },
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "model knowledge — needs verification"
+    }
+  },
+  {
+    "id": "england_marches",
+    "factions": ["england"],
+    "era": "middle",
+    "title": "The Marches of Wales and the North",
+    "text": "Extend royal power into Wales and the northern borderlands, where English kings long struggled to rule.",
+    "steps": [
+      {
+        "title": "Into Wales",
+        "needs": [
+          {
+            "kind": "holdsSome",
+            "settlements": ["deganwy", "aberffraw", "dinefwr", "llanbadarn", "st_davids"],
+            "count": 2
+          }
+        ]
+      },
+      {
+        "title": "Wales and the north",
+        "needs": [
+          {
+            "kind": "holdsSome",
+            "settlements": ["deganwy", "aberffraw", "dinefwr", "llanbadarn", "st_davids"],
+            "count": 4
+          },
+          {
+            "kind": "holdsSome",
+            "settlements": ["carlisle", "edinburgh", "govan"],
+            "count": 1
+          }
+        ]
+      }
+    ],
+    "reward": {
+      "incomeTurns": 4,
+      "reputation": 5,
+      "bonus": [
+        {
+          "kind": "orderBp",
+          "value": 200
+        }
+      ]
+    },
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "model knowledge — needs verification"
+    }
+  },
+  {
+    "id": "england_wool_trade",
+    "factions": ["england"],
+    "era": "late",
+    "title": "The Wool Trade",
+    "text": "Turn England's wool into lasting wealth through great markets and a growing royal income.",
+    "steps": [
+      {
+        "title": "Three merchant quarters",
+        "needs": [
+          {
+            "kind": "building",
+            "chain": "markets",
+            "level": 3,
+            "count": 3
+          }
+        ]
+      },
+      {
+        "title": "A richer kingdom",
+        "needs": [
+          {
+            "kind": "building",
+            "chain": "markets",
+            "level": 3,
+            "count": 5
+          },
+          {
+            "kind": "incomePct",
+            "pct": 150
+          }
+        ]
+      }
+    ],
+    "reward": {
+      "incomeTurns": 3,
+      "bonus": [
+        {
+          "kind": "tradeBp",
+          "value": 500
+        }
+      ]
+    },
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "model knowledge — needs verification"
+    }
+  },
+  {
+    "id": "france_saint_denis",
+    "factions": ["france"],
+    "era": "early",
+    "title": "The Abbey of Saint-Denis",
+    "text": "Endow royal abbeys and rebuild Saint-Denis, the burial place of the kings, as a sign of the crown's dignity.",
+    "steps": [
+      {
+        "title": "Royal abbeys",
+        "needs": [
+          {
+            "kind": "building",
+            "chain": "frankish_royal_abbey",
+            "level": 1,
+            "count": 2
+          }
+        ]
+      },
+      {
+        "title": "Saint-Denis rebuilt",
+        "needs": [
+          {
+            "kind": "building",
+            "chain": "landmark_france",
+            "level": 1,
+            "count": 1
+          }
+        ]
+      }
+    ],
+    "reward": {
+      "reputation": 5,
+      "standing": 10,
+      "bonus": [
+        {
+          "kind": "orderBp",
+          "value": 200
+        }
+      ]
+    },
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "model knowledge — needs verification"
+    }
+  },
+  {
+    "id": "france_great_duchies",
+    "factions": ["france"],
+    "era": "early",
+    "title": "Masters of the Great Duchies",
+    "text": "Turn a famous title into real power by bringing the lands of the great dukes and counts under the crown.",
+    "steps": [
+      {
+        "title": "Two great fiefs",
+        "needs": [
+          {
+            "kind": "holdsSome",
+            "settlements": [
+              "rouen",
+              "bayeux",
+              "arras",
+              "bruges",
+              "poitiers",
+              "lyon",
+              "nantes",
+              "rennes"
+            ],
+            "count": 2
+          }
+        ]
+      },
+      {
+        "title": "Five great fiefs",
+        "needs": [
+          {
+            "kind": "holdsSome",
+            "settlements": [
+              "rouen",
+              "bayeux",
+              "arras",
+              "bruges",
+              "poitiers",
+              "lyon",
+              "nantes",
+              "rennes"
+            ],
+            "count": 5
+          }
+        ]
+      }
+    ],
+    "reward": {
+      "incomeTurns": 4,
+      "reputation": 10,
+      "bonus": [
+        {
+          "kind": "orderBp",
+          "value": 200
+        }
+      ]
+    },
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "model knowledge — needs verification"
+    }
+  },
+  {
+    "id": "france_schools_of_paris",
+    "factions": ["france"],
+    "era": "middle",
+    "title": "The Schools of Paris",
+    "text": "Gather masters and students in the royal cities until their schools become a university known across Latin Europe.",
+    "steps": [
+      {
+        "title": "Colleges in two cities",
+        "needs": [
+          {
+            "kind": "building",
+            "chain": "learning",
+            "level": 2,
+            "count": 2
+          }
+        ]
+      },
+      {
+        "title": "A university",
+        "needs": [
+          {
+            "kind": "tech",
+            "tech": "universities"
+          }
+        ]
+      }
+    ],
+    "reward": {
+      "reputation": 10,
+      "bonus": [
+        {
+          "kind": "orderBp",
+          "value": 150
+        },
+        {
+          "kind": "taxBp",
+          "value": 200
+        }
+      ]
+    },
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "model knowledge — needs verification"
+    }
+  },
+  {
+    "id": "france_the_south",
+    "factions": ["france"],
+    "era": "middle",
+    "title": "The Lands of the South",
+    "text": "Bring Toulouse and the southern counties into the royal domain, as the crown did in the thirteenth century.",
+    "steps": [
+      {
+        "title": "A southern county",
+        "needs": [
+          {
+            "kind": "holdsSome",
+            "settlements": ["toulouse", "narbonne", "carcassonne", "clermont", "limoges"],
+            "count": 1
+          }
+        ]
+      },
+      {
+        "title": "The south joined to the crown",
+        "needs": [
+          {
+            "kind": "holds",
+            "settlement": "toulouse"
+          },
+          {
+            "kind": "holdsSome",
+            "settlements": ["toulouse", "narbonne", "carcassonne", "clermont", "limoges"],
+            "count": 3
+          }
+        ]
+      }
+    ],
+    "reward": {
+      "incomeTurns": 4,
+      "bonus": [
+        {
+          "kind": "taxBp",
+          "value": 300
+        }
+      ]
+    },
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "model knowledge — needs verification"
+    }
+  },
+  {
+    "id": "france_kingdom_whole",
+    "factions": ["france"],
+    "era": "late",
+    "title": "The Kingdom Made Whole",
+    "text": "End the long struggle for the western lands by holding Normandy, Poitou and Gascony under the French crown.",
+    "steps": [
+      {
+        "title": "Normandy",
+        "needs": [
+          {
+            "kind": "holds",
+            "settlement": "rouen"
+          },
+          {
+            "kind": "holds",
+            "settlement": "bayeux"
+          }
+        ]
+      },
+      {
+        "title": "Gascony",
+        "needs": [
+          {
+            "kind": "holds",
+            "settlement": "bordeaux"
+          },
+          {
+            "kind": "holdsSome",
+            "settlements": ["poitiers", "saintes", "limoges"],
+            "count": 2
+          }
+        ]
+      }
+    ],
+    "reward": {
+      "incomeTurns": 5,
+      "reputation": 10,
+      "bonus": [
+        {
+          "kind": "orderBp",
+          "value": 300
+        }
+      ]
+    },
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "model knowledge — needs verification"
+    }
+  },
+  {
+    "id": "hre_imperial_cathedral",
+    "factions": ["hre"],
+    "era": "early",
+    "title": "The Imperial Cathedral",
+    "text": "Build palaces for a travelling court and a great imperial cathedral, with the blessing of the Church.",
+    "steps": [
+      {
+        "title": "Royal palaces in three towns",
+        "needs": [
+          {
+            "kind": "building",
+            "chain": "german_pfalz",
+            "level": 1,
+            "count": 3
+          }
+        ]
+      },
+      {
+        "title": "The imperial cathedral",
+        "needs": [
+          {
+            "kind": "building",
+            "chain": "landmark_hre",
+            "level": 1,
+            "count": 1
+          },
+          {
+            "kind": "standing",
+            "atLeast": 30
+          }
+        ]
+      }
+    ],
+    "reward": {
+      "reputation": 5,
+      "standing": 10,
+      "bonus": [
+        {
+          "kind": "orderBp",
+          "value": 200
+        }
+      ]
+    },
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "model knowledge — needs verification"
+    }
+  },
+  {
+    "id": "hre_princes",
+    "factions": ["hre"],
+    "era": "early",
+    "title": "Lord of Princes and Kings",
+    "text": "Bind neighbouring dukes and kings to the empire as vassals, as the emperors did with Bohemia.",
+    "steps": [
+      {
+        "title": "A vassal crown",
+        "needs": [
+          {
+            "kind": "vassals",
+            "count": 1
+          }
+        ]
+      },
+      {
+        "title": "Three vassals",
+        "needs": [
+          {
+            "kind": "vassals",
+            "count": 3
+          }
+        ]
+      }
+    ],
+    "reward": {
+      "incomeTurns": 3,
+      "reputation": 10,
+      "bonus": [
+        {
+          "kind": "orderBp",
+          "value": 100
+        }
+      ]
+    },
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "model knowledge — needs verification"
+    }
+  },
+  {
+    "id": "hre_beyond_the_elbe",
+    "factions": ["hre"],
+    "era": "middle",
+    "title": "Beyond the Elbe",
+    "text": "Extend the marches east of the Elbe, where new towns and villages grew in the twelfth and thirteenth centuries.",
+    "steps": [
+      {
+        "title": "Two towns beyond the Elbe",
+        "needs": [
+          {
+            "kind": "holdsSome",
+            "settlements": ["brandenburg", "starigard", "ratzeburg", "mecklenburg", "wolin"],
+            "count": 2
+          }
+        ]
+      },
+      {
+        "title": "The eastern marches",
+        "needs": [
+          {
+            "kind": "holdsSome",
+            "settlements": ["brandenburg", "starigard", "ratzeburg", "mecklenburg", "wolin"],
+            "count": 4
+          }
+        ]
+      }
+    ],
+    "reward": {
+      "incomeTurns": 3,
+      "bonus": [
+        {
+          "kind": "farmBp",
+          "value": 500
+        },
+        {
+          "kind": "growthBp",
+          "value": 25
+        }
+      ]
+    },
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "model knowledge — needs verification"
+    }
+  },
+  {
+    "id": "hre_kingdom_of_sicily",
+    "factions": ["hre"],
+    "era": "middle",
+    "title": "The Kingdom of Sicily",
+    "text": "Claim the rich south of Italy and Sicily for the imperial house, as Henry VI did in 1194.",
+    "steps": [
+      {
+        "title": "A foothold in the south",
+        "needs": [
+          {
+            "kind": "holdsSome",
+            "settlements": ["naples", "salerno", "benevento", "bari", "palermo", "messina"],
+            "count": 2
+          }
+        ]
+      },
+      {
+        "title": "Palermo",
+        "needs": [
+          {
+            "kind": "holds",
+            "settlement": "palermo"
+          },
+          {
+            "kind": "holdsSome",
+            "settlements": ["naples", "salerno", "benevento", "bari", "messina"],
+            "count": 2
+          }
+        ]
+      }
+    ],
+    "reward": {
+      "incomeTurns": 5,
+      "reputation": 10,
+      "bonus": [
+        {
+          "kind": "taxBp",
+          "value": 300
+        }
+      ]
+    },
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "model knowledge — needs verification"
+    }
+  },
+  {
+    "id": "hre_cities_of_the_empire",
+    "factions": ["hre"],
+    "era": "late",
+    "title": "Cities of the Empire",
+    "text": "Let the empire's towns grow into rich trading cities with great markets.",
+    "steps": [
+      {
+        "title": "Four large towns",
+        "needs": [
+          {
+            "kind": "cityTier",
+            "tier": 4,
+            "count": 4
+          }
+        ]
+      },
+      {
+        "title": "Six merchant quarters",
+        "needs": [
+          {
+            "kind": "building",
+            "chain": "markets",
+            "level": 3,
+            "count": 6
+          }
+        ]
+      }
+    ],
+    "reward": {
+      "incomeTurns": 3,
+      "bonus": [
+        {
+          "kind": "tradeBp",
+          "value": 500
+        }
+      ]
+    },
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "model knowledge — needs verification"
+    }
+  },
+  {
+    "id": "hungary_royal_counties",
+    "factions": ["hungary"],
+    "era": "early",
+    "title": "The Royal Counties",
+    "text": "Organise the kingdom into counties, each with a royal castle and its ispán.",
+    "steps": [
+      {
+        "title": "Castles in four counties",
+        "needs": [
+          {
+            "kind": "building",
+            "chain": "magyar_ispan_castle",
+            "level": 1,
+            "count": 4
+          }
+        ]
+      },
+      {
+        "title": "Strong counties",
+        "needs": [
+          {
+            "kind": "building",
+            "chain": "magyar_ispan_castle",
+            "level": 2,
+            "count": 6
+          }
+        ]
+      }
+    ],
+    "reward": {
+      "incomeTurns": 2,
+      "bonus": [
+        {
+          "kind": "orderBp",
+          "value": 300
+        }
+      ]
+    },
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "model knowledge — needs verification"
+    }
+  },
+  {
+    "id": "hungary_holy_crown",
+    "factions": ["hungary"],
+    "era": "early",
+    "title": "The Crown from Rome",
+    "text": "Build a coronation basilica worthy of the new crown and keep the goodwill of the pope.",
+    "steps": [
+      {
+        "title": "Good standing with Rome",
+        "needs": [
+          {
+            "kind": "standing",
+            "atLeast": 30
+          }
+        ]
+      },
+      {
+        "title": "The coronation basilica",
+        "needs": [
+          {
+            "kind": "building",
+            "chain": "landmark_hungary",
+            "level": 1,
+            "count": 1
+          }
+        ]
+      }
+    ],
+    "reward": {
+      "reputation": 5,
+      "standing": 10,
+      "bonus": [
+        {
+          "kind": "orderBp",
+          "value": 200
+        }
+      ]
+    },
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "model knowledge — needs verification"
+    }
+  },
+  {
+    "id": "hungary_beyond_the_tisza",
+    "factions": ["hungary"],
+    "era": "early",
+    "title": "Beyond the Tisza",
+    "text": "Bring the lands east of the Tisza and in Transylvania under the king's rule.",
+    "steps": [
+      {
+        "title": "A lordship in the east",
+        "needs": [
+          {
+            "kind": "holdsSome",
+            "settlements": ["csanad", "gyulafehervar"],
+            "count": 1
+          }
+        ]
+      },
+      {
+        "title": "Csanád and Gyulafehérvár",
+        "needs": [
+          {
+            "kind": "holds",
+            "settlement": "csanad"
+          },
+          {
+            "kind": "holds",
+            "settlement": "gyulafehervar"
+          }
+        ]
+      }
+    ],
+    "reward": {
+      "incomeTurns": 3,
+      "bonus": [
+        {
+          "kind": "farmBp",
+          "value": 400
+        }
+      ]
+    },
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "model knowledge — needs verification"
+    }
+  },
+  {
+    "id": "hungary_croatia_dalmatia",
+    "factions": ["hungary"],
+    "era": "middle",
+    "title": "Croatia and Dalmatia",
+    "text": "Join the Croatian crown to Hungary and reach the towns of the Dalmatian coast.",
+    "steps": [
+      {
+        "title": "The Croatian lands",
+        "needs": [
+          {
+            "kind": "holdsSome",
+            "settlements": ["sisak", "knin", "senj"],
+            "count": 2
+          }
+        ]
+      },
+      {
+        "title": "A port on the Adriatic",
+        "needs": [
+          {
+            "kind": "holdsSome",
+            "settlements": ["zara", "split", "ragusa"],
+            "count": 1
+          }
+        ]
+      }
+    ],
+    "reward": {
+      "incomeTurns": 4,
+      "reputation": 5,
+      "bonus": [
+        {
+          "kind": "tradeBp",
+          "value": 300
+        }
+      ]
+    },
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "model knowledge — needs verification"
+    }
+  },
+  {
+    "id": "hungary_southern_bulwark",
+    "factions": ["hungary"],
+    "era": "late",
+    "title": "The Southern Bulwark",
+    "text": "Hold the Danube fortresses of the south against the powers rising in the Balkans.",
+    "steps": [
+      {
+        "title": "Belgrade",
+        "needs": [
+          {
+            "kind": "holds",
+            "settlement": "belgrade"
+          }
+        ]
+      },
+      {
+        "title": "Strong walls in the south",
+        "needs": [
+          {
+            "kind": "holds",
+            "settlement": "belgrade"
+          },
+          {
+            "kind": "building",
+            "chain": "walls",
+            "level": 4,
+            "count": 3
+          }
+        ]
+      }
+    ],
+    "reward": {
+      "incomeTurns": 3,
+      "reputation": 10,
+      "bonus": [
+        {
+          "kind": "garrisonSlots",
+          "value": 1
+        }
+      ]
+    },
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "model knowledge — needs verification"
+    }
+  },
+  {
+    "id": "leon_road_to_santiago",
+    "factions": ["leon"],
+    "era": "early",
+    "title": "The Road to Santiago",
+    "text": "Resettle the empty frontier lands and build a royal pantheon, so that pilgrims to Santiago pass through a kingdom restored.",
+    "steps": [
+      {
+        "title": "Charters for new settlers",
+        "needs": [
+          {
+            "kind": "building",
+            "chain": "iberian_repopulation_charter",
+            "level": 1,
+            "count": 3
+          }
+        ]
+      },
+      {
+        "title": "The royal pantheon",
+        "needs": [
+          {
+            "kind": "building",
+            "chain": "landmark_leon",
+            "level": 1,
+            "count": 1
+          }
+        ]
+      }
+    ],
+    "reward": {
+      "reputation": 5,
+      "standing": 5,
+      "bonus": [
+        {
+          "kind": "growthBp",
+          "value": 50
+        }
+      ]
+    },
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "model knowledge — needs verification"
+    }
+  },
+  {
+    "id": "leon_kingdoms_allied",
+    "factions": ["leon"],
+    "era": "early",
+    "title": "Friends Among the Kingdoms",
+    "text": "León is weaker than Córdoba alone; make common cause with the other Christian kingdoms of the north.",
+    "steps": [
+      {
+        "title": "An ally",
+        "needs": [
+          {
+            "kind": "alliances",
+            "count": 1
+          }
+        ]
+      },
+      {
+        "title": "Two allies",
+        "needs": [
+          {
+            "kind": "alliances",
+            "count": 2
+          }
+        ]
+      }
+    ],
+    "reward": {
+      "incomeTurns": 2,
+      "reputation": 10
+    },
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "model knowledge — needs verification"
+    }
+  },
+  {
+    "id": "leon_douro_frontier",
+    "factions": ["leon"],
+    "era": "early",
+    "title": "The Douro and Toledo",
+    "text": "Push the frontier south from the Douro, as Coimbra was taken in 1064 and Toledo in 1085.",
+    "steps": [
+      {
+        "title": "Beyond the Douro",
+        "needs": [
+          {
+            "kind": "holdsSome",
+            "settlements": ["coimbra", "medinaceli", "madrid"],
+            "count": 1
+          }
+        ]
+      },
+      {
+        "title": "Toledo",
+        "needs": [
+          {
+            "kind": "holds",
+            "settlement": "toledo"
+          }
+        ]
+      }
+    ],
+    "reward": {
+      "incomeTurns": 4,
+      "reputation": 10,
+      "bonus": [
+        {
+          "kind": "orderBp",
+          "value": 200
+        }
+      ]
+    },
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "model knowledge — needs verification"
+    }
+  },
+  {
+    "id": "leon_guadalquivir",
+    "factions": ["leon"],
+    "era": "middle",
+    "title": "The Guadalquivir",
+    "text": "Reach the rich valley of the Guadalquivir, where Córdoba fell to Castile-León in 1236 and Seville in 1248.",
+    "steps": [
+      {
+        "title": "Two cities of the south",
+        "needs": [
+          {
+            "kind": "holdsSome",
+            "settlements": ["cordoba", "seville", "jaen", "badajoz"],
+            "count": 2
+          }
+        ]
+      },
+      {
+        "title": "Córdoba and Seville",
+        "needs": [
+          {
+            "kind": "holds",
+            "settlement": "cordoba"
+          },
+          {
+            "kind": "holds",
+            "settlement": "seville"
+          }
+        ]
+      }
+    ],
+    "reward": {
+      "incomeTurns": 5,
+      "reputation": 10,
+      "bonus": [
+        {
+          "kind": "farmBp",
+          "value": 500
+        }
+      ]
+    },
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "model knowledge — needs verification"
+    }
+  },
+  {
+    "id": "leon_granada",
+    "factions": ["leon"],
+    "era": "late",
+    "title": "The Last Emirate",
+    "text": "Bring Granada, the last Muslim realm of the peninsula, under the crown, by treaty or by siege.",
+    "steps": [
+      {
+        "title": "The southern coast",
+        "needs": [
+          {
+            "kind": "holdsSome",
+            "settlements": ["malaga", "almeria"],
+            "count": 1
+          }
+        ]
+      },
+      {
+        "title": "Granada",
+        "needs": [
+          {
+            "kind": "holds",
+            "settlement": "granada"
+          }
+        ]
+      }
+    ],
+    "reward": {
+      "incomeTurns": 5,
+      "reputation": 10,
+      "bonus": [
+        {
+          "kind": "taxBp",
+          "value": 300
+        }
+      ]
+    },
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "model knowledge — needs verification"
+    }
+  },
+  {
+    "id": "cordoba_great_mosque",
+    "factions": ["cordoba"],
+    "era": "early",
+    "title": "The Great Mosque Enlarged",
+    "text": "Lay out country estates around the cities and enlarge the Great Mosque of Córdoba, the pride of al-Andalus.",
+    "steps": [
+      {
+        "title": "Estates and gardens",
+        "needs": [
+          {
+            "kind": "building",
+            "chain": "andalusi_munya",
+            "level": 1,
+            "count": 3
+          }
+        ]
+      },
+      {
+        "title": "The mosque enlarged",
+        "needs": [
+          {
+            "kind": "building",
+            "chain": "landmark_cordoba",
+            "level": 1,
+            "count": 1
+          }
+        ]
+      }
+    ],
+    "reward": {
+      "incomeTurns": 2,
+      "reputation": 5,
+      "bonus": [
+        {
+          "kind": "orderBp",
+          "value": 200
+        },
+        {
+          "kind": "growthBp",
+          "value": 25
+        }
+      ]
+    },
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "model knowledge — needs verification. [U] The last great extension of the mosque, under al-Mansur, is usually dated c. 987-988, before the game begins."
+    }
+  },
+  {
+    "id": "cordoba_libraries",
+    "factions": ["cordoba"],
+    "era": "early",
+    "title": "The Libraries of Córdoba",
+    "text": "Keep Córdoba a city of books and scholars, with colleges in the great cities of al-Andalus.",
+    "steps": [
+      {
+        "title": "Colleges in four cities",
+        "needs": [
+          {
+            "kind": "building",
+            "chain": "learning",
+            "level": 2,
+            "count": 4
+          }
+        ]
+      },
+      {
+        "title": "Schools of higher learning",
+        "needs": [
+          {
+            "kind": "tech",
+            "tech": "universities"
+          }
+        ]
+      }
+    ],
+    "reward": {
+      "reputation": 10,
+      "bonus": [
+        {
+          "kind": "orderBp",
+          "value": 150
+        }
+      ]
+    },
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "model knowledge — needs verification"
+    }
+  },
+  {
+    "id": "cordoba_the_strait",
+    "factions": ["cordoba"],
+    "era": "early",
+    "title": "Masters of the Strait",
+    "text": "Command the strait with a fleet and keep the princes of the western Maghrib loyal to Córdoba.",
+    "steps": [
+      {
+        "title": "A fleet for the strait",
+        "needs": [
+          {
+            "kind": "ships",
+            "count": 6
+          }
+        ]
+      },
+      {
+        "title": "The Maghrib aligned",
+        "needs": [
+          {
+            "kind": "holdsSome",
+            "settlements": ["fez", "sijilmasa", "tlemcen", "oujda", "nakur", "basra_maghrib"],
+            "count": 2
+          }
+        ]
+      }
+    ],
+    "reward": {
+      "incomeTurns": 3,
+      "bonus": [
+        {
+          "kind": "tradeBp",
+          "value": 400
+        }
+      ]
+    },
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "model knowledge — needs verification"
+    }
+  },
+  {
+    "id": "cordoba_fleet_of_almeria",
+    "factions": ["cordoba"],
+    "era": "middle",
+    "title": "The Shipyards of Almería",
+    "text": "Build up the shipyards and harbours of the southern coast into a fleet that rules the western sea.",
+    "steps": [
+      {
+        "title": "Two great harbours",
+        "needs": [
+          {
+            "kind": "building",
+            "chain": "ports",
+            "level": 3,
+            "count": 2
+          }
+        ]
+      },
+      {
+        "title": "Twelve ships",
+        "needs": [
+          {
+            "kind": "ships",
+            "count": 12
+          }
+        ]
+      }
+    ],
+    "reward": {
+      "incomeTurns": 3,
+      "bonus": [
+        {
+          "kind": "tradeBp",
+          "value": 400
+        }
+      ]
+    },
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "model knowledge — needs verification"
+    }
+  },
+  {
+    "id": "cordoba_great_cities",
+    "factions": ["cordoba"],
+    "era": "late",
+    "title": "A Land of Great Cities",
+    "text": "Let Seville, Toledo and the other cities of al-Andalus grow as great as Córdoba itself.",
+    "steps": [
+      {
+        "title": "Two great cities",
+        "needs": [
+          {
+            "kind": "cityTier",
+            "tier": 5,
+            "count": 2
+          }
+        ]
+      },
+      {
+        "title": "Three great cities",
+        "needs": [
+          {
+            "kind": "cityTier",
+            "tier": 5,
+            "count": 3
+          }
+        ]
+      }
+    ],
+    "reward": {
+      "incomeTurns": 3,
+      "bonus": [
+        {
+          "kind": "tradeBp",
+          "value": 400
+        },
+        {
+          "kind": "growthBp",
+          "value": 25
+        }
+      ]
+    },
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "model knowledge — needs verification"
+    }
+  },
+  {
+    "id": "rus_church_of_the_tithes",
+    "factions": ["rus"],
+    "era": "early",
+    "title": "Churches of Kyiv",
+    "text": "Build the great church of Kyiv and schools beside it, and keep close ties with the Church of Constantinople.",
+    "steps": [
+      {
+        "title": "The great church",
+        "needs": [
+          {
+            "kind": "building",
+            "chain": "landmark_rus",
+            "level": 1,
+            "count": 1
+          }
+        ]
+      },
+      {
+        "title": "Schools and good standing",
+        "needs": [
+          {
+            "kind": "building",
+            "chain": "learning",
+            "level": 1,
+            "count": 2
+          },
+          {
+            "kind": "standing",
+            "atLeast": 40
+          }
+        ]
+      }
+    ],
+    "reward": {
+      "reputation": 5,
+      "standing": 5,
+      "bonus": [
+        {
+          "kind": "orderBp",
+          "value": 200
+        }
+      ]
+    },
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "model knowledge — needs verification. [U] The Church of the Tithes in Kyiv was consecrated c. 996, before the game begins."
+    }
+  },
+  {
+    "id": "rus_trade_road",
+    "factions": ["rus"],
+    "era": "early",
+    "title": "From the Varangians to the Greeks",
+    "text": "Grow the markets of the river road that joins the Baltic to the Black Sea.",
+    "steps": [
+      {
+        "title": "Fortified market towns",
+        "needs": [
+          {
+            "kind": "building",
+            "chain": "slavic_gord_market",
+            "level": 1,
+            "count": 5
+          }
+        ]
+      },
+      {
+        "title": "Six covered markets",
+        "needs": [
+          {
+            "kind": "building",
+            "chain": "markets",
+            "level": 2,
+            "count": 6
+          }
+        ]
+      }
+    ],
+    "reward": {
+      "incomeTurns": 2,
+      "bonus": [
+        {
+          "kind": "tradeBp",
+          "value": 500
+        }
+      ]
+    },
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "model knowledge — needs verification"
+    }
+  },
+  {
+    "id": "rus_steppe_edge",
+    "factions": ["rus"],
+    "era": "early",
+    "title": "Guard the Steppe Edge",
+    "text": "Secure the southern edge of the forest lands against the riders of the steppe.",
+    "steps": [
+      {
+        "title": "A strongpoint on the steppe",
+        "needs": [
+          {
+            "kind": "holdsSome",
+            "settlements": ["pecheneg_bug", "pecheneg_camps", "pecheneg_don"],
+            "count": 1
+          }
+        ]
+      },
+      {
+        "title": "The steppe edge secured",
+        "needs": [
+          {
+            "kind": "holdsSome",
+            "settlements": ["pecheneg_bug", "pecheneg_camps", "pecheneg_don"],
+            "count": 2
+          }
+        ]
+      }
+    ],
+    "reward": {
+      "incomeTurns": 3,
+      "reputation": 5,
+      "bonus": [
+        {
+          "kind": "farmBp",
+          "value": 400
+        }
+      ]
+    },
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "model knowledge — needs verification"
+    }
+  },
+  {
+    "id": "rus_lord_novgorod",
+    "factions": ["rus"],
+    "era": "middle",
+    "title": "Lord Novgorod the Great",
+    "text": "Give the northern towns their assembly squares and markets, so that the trade of the Baltic enriches the realm.",
+    "steps": [
+      {
+        "title": "Assembly squares",
+        "needs": [
+          {
+            "kind": "building",
+            "chain": "east_slavic_veche_square",
+            "level": 1,
+            "count": 2
+          }
+        ]
+      },
+      {
+        "title": "Rich northern towns",
+        "needs": [
+          {
+            "kind": "building",
+            "chain": "east_slavic_veche_square",
+            "level": 2,
+            "count": 2
+          },
+          {
+            "kind": "building",
+            "chain": "markets",
+            "level": 3,
+            "count": 2
+          }
+        ]
+      }
+    ],
+    "reward": {
+      "incomeTurns": 3,
+      "bonus": [
+        {
+          "kind": "tradeBp",
+          "value": 400
+        },
+        {
+          "kind": "orderBp",
+          "value": 100
+        }
+      ]
+    },
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "model knowledge — needs verification"
+    }
+  },
+  {
+    "id": "rus_gather_the_lands",
+    "factions": ["rus"],
+    "era": "late",
+    "title": "Gather the Lands of Rus'",
+    "text": "Join the old towns of Rus' under one ruler again, from Novgorod to Kyiv, and widen the realm beyond them.",
+    "steps": [
+      {
+        "title": "The old towns joined",
+        "needs": [
+          {
+            "kind": "holdsSome",
+            "settlements": [
+              "novgorod",
+              "kyiv",
+              "smolensk",
+              "polotsk",
+              "chernihiv",
+              "rostov",
+              "pskov",
+              "murom",
+              "volodymyr",
+              "peremyshl",
+              "turov"
+            ],
+            "count": 11
+          },
+          {
+            "kind": "settlements",
+            "atLeast": 22
+          }
+        ]
+      },
+      {
+        "title": "A wide realm",
+        "needs": [
+          {
+            "kind": "holdsSome",
+            "settlements": [
+              "novgorod",
+              "kyiv",
+              "smolensk",
+              "polotsk",
+              "chernihiv",
+              "rostov",
+              "pskov",
+              "murom",
+              "volodymyr",
+              "peremyshl",
+              "turov"
+            ],
+            "count": 11
+          },
+          {
+            "kind": "settlements",
+            "atLeast": 28
+          }
+        ]
+      }
+    ],
+    "reward": {
+      "incomeTurns": 5,
+      "reputation": 10,
+      "bonus": [
+        {
+          "kind": "orderBp",
+          "value": 300
+        }
+      ]
+    },
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "model knowledge — needs verification"
+    }
+  },
+  {
+    "id": "venice_arsenal",
+    "factions": ["venice"],
+    "era": "early",
+    "title": "The Arsenal",
+    "text": "Build a larger fleet and found a state shipyard that can fit out galleys quickly.",
+    "steps": [
+      {
+        "title": "Six ships",
+        "needs": [
+          {
+            "kind": "ships",
+            "count": 6
+          }
+        ]
+      },
+      {
+        "title": "The Arsenal",
+        "needs": [
+          {
+            "kind": "building",
+            "chain": "landmark_venice",
+            "level": 1,
+            "count": 1
+          }
+        ]
+      }
+    ],
+    "reward": {
+      "incomeTurns": 2,
+      "bonus": [
+        {
+          "kind": "tradeBp",
+          "value": 400
+        }
+      ]
+    },
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "model knowledge — needs verification. [U] The Venetian Arsenal is traditionally dated from 1104."
+    }
+  },
+  {
+    "id": "venice_adriatic",
+    "factions": ["venice"],
+    "era": "early",
+    "title": "Queen of the Adriatic",
+    "text": "Make the Adriatic a Venetian sea, with friendly or subject ports along its eastern shore.",
+    "steps": [
+      {
+        "title": "The Dalmatian coast",
+        "needs": [
+          {
+            "kind": "holdsSome",
+            "settlements": ["ragusa", "senj", "bar"],
+            "count": 1
+          }
+        ]
+      },
+      {
+        "title": "The mouth of the Adriatic",
+        "needs": [
+          {
+            "kind": "holdsSome",
+            "settlements": ["ragusa", "senj", "bar", "corfu", "dyrrachium"],
+            "count": 3
+          }
+        ]
+      }
+    ],
+    "reward": {
+      "incomeTurns": 3,
+      "reputation": 5,
+      "bonus": [
+        {
+          "kind": "tradeBp",
+          "value": 300
+        }
+      ]
+    },
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "model knowledge — needs verification"
+    }
+  },
+  {
+    "id": "venice_eastern_ports",
+    "factions": ["venice"],
+    "era": "middle",
+    "title": "Quarters in Every Port",
+    "text": "Win trading posts on the coasts of the eastern Mediterranean, from the Ionian islands to Crete and the Levant.",
+    "steps": [
+      {
+        "title": "Two trading posts",
+        "needs": [
+          {
+            "kind": "holdsSome",
+            "settlements": ["chandax", "corfu", "monemvasia", "patras", "tyre", "acre"],
+            "count": 2
+          }
+        ]
+      },
+      {
+        "title": "Four trading posts",
+        "needs": [
+          {
+            "kind": "holdsSome",
+            "settlements": ["chandax", "corfu", "monemvasia", "patras", "tyre", "acre"],
+            "count": 4
+          }
+        ]
+      }
+    ],
+    "reward": {
+      "incomeTurns": 4,
+      "reputation": 5,
+      "bonus": [
+        {
+          "kind": "tradeBp",
+          "value": 500
+        }
+      ]
+    },
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "model knowledge — needs verification"
+    }
+  },
+  {
+    "id": "venice_ledger",
+    "factions": ["venice"],
+    "era": "late",
+    "title": "The Ledger and the Bank",
+    "text": "Keep the accounts of the Republic in the new manner and build a great market at the Rialto.",
+    "steps": [
+      {
+        "title": "Double-entry books",
+        "needs": [
+          {
+            "kind": "tech",
+            "tech": "double_entry"
+          }
+        ]
+      },
+      {
+        "title": "A great market",
+        "needs": [
+          {
+            "kind": "building",
+            "chain": "markets",
+            "level": 4,
+            "count": 1
+          }
+        ]
+      }
+    ],
+    "reward": {
+      "incomeTurns": 2,
+      "bonus": [
+        {
+          "kind": "taxBp",
+          "value": 300
+        },
+        {
+          "kind": "tradeBp",
+          "value": 300
+        }
+      ]
+    },
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "model knowledge — needs verification"
+    }
+  },
+  {
+    "id": "venice_terraferma",
+    "factions": ["venice"],
+    "era": "late",
+    "title": "The Terraferma",
+    "text": "Secure the mainland behind the lagoon, as Venice did in the early fifteenth century.",
+    "steps": [
+      {
+        "title": "Padua and Verona",
+        "needs": [
+          {
+            "kind": "holds",
+            "settlement": "padua"
+          },
+          {
+            "kind": "holds",
+            "settlement": "verona"
+          }
+        ]
+      },
+      {
+        "title": "The mainland state",
+        "needs": [
+          {
+            "kind": "holdsSome",
+            "settlements": ["padua", "verona", "brescia", "trento", "aquileia"],
+            "count": 4
+          }
+        ]
+      }
+    ],
+    "reward": {
+      "incomeTurns": 4,
+      "bonus": [
+        {
+          "kind": "farmBp",
+          "value": 400
+        },
+        {
+          "kind": "taxBp",
+          "value": 200
+        }
+      ]
+    },
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "model knowledge — needs verification"
+    }
+  },
+  {
+    "id": "georgia_bagrati",
+    "factions": ["georgia"],
+    "era": "early",
+    "title": "The Cathedral of Kutaisi",
+    "text": "Complete the great cathedral of Kutaisi and found a monastic academy, as the kingdom's spiritual heart.",
+    "steps": [
+      {
+        "title": "The cathedral",
+        "needs": [
+          {
+            "kind": "building",
+            "chain": "landmark_georgia",
+            "level": 1,
+            "count": 1
+          }
+        ]
+      },
+      {
+        "title": "A monastic academy",
+        "needs": [
+          {
+            "kind": "building",
+            "chain": "caucasian_monastic_academy",
+            "level": 2,
+            "count": 1
+          }
+        ]
+      }
+    ],
+    "reward": {
+      "reputation": 5,
+      "bonus": [
+        {
+          "kind": "orderBp",
+          "value": 200
+        }
+      ]
+    },
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "model knowledge — needs verification"
+    }
+  },
+  {
+    "id": "georgia_black_sea_ports",
+    "factions": ["georgia"],
+    "era": "early",
+    "title": "The Black Sea Ports",
+    "text": "Improve the old harbours of the coast and build a small fleet to guard them.",
+    "steps": [
+      {
+        "title": "Two harbours",
+        "needs": [
+          {
+            "kind": "building",
+            "chain": "ports",
+            "level": 2,
+            "count": 2
+          }
+        ]
+      },
+      {
+        "title": "Four ships",
+        "needs": [
+          {
+            "kind": "ships",
+            "count": 4
+          }
+        ]
+      }
+    ],
+    "reward": {
+      "incomeTurns": 2,
+      "bonus": [
+        {
+          "kind": "tradeBp",
+          "value": 400
+        }
+      ]
+    },
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "model knowledge — needs verification"
+    }
+  },
+  {
+    "id": "georgia_georgian_lands",
+    "factions": ["georgia"],
+    "era": "early",
+    "title": "All the Georgian Lands",
+    "text": "Unite Kakheti, Kartli and the old capital Tbilisi under the king, as David IV did in 1122.",
+    "steps": [
+      {
+        "title": "Kakheti or the south",
+        "needs": [
+          {
+            "kind": "holdsSome",
+            "settlements": ["telavi", "lori"],
+            "count": 1
+          }
+        ]
+      },
+      {
+        "title": "Tbilisi",
+        "needs": [
+          {
+            "kind": "holds",
+            "settlement": "tbilisi"
+          },
+          {
+            "kind": "holdsSome",
+            "settlements": ["telavi", "lori"],
+            "count": 2
+          }
+        ]
+      }
+    ],
+    "reward": {
+      "incomeTurns": 4,
+      "reputation": 10,
+      "bonus": [
+        {
+          "kind": "orderBp",
+          "value": 200
+        }
+      ]
+    },
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "model knowledge — needs verification"
+    }
+  },
+  {
+    "id": "georgia_southern_frontier",
+    "factions": ["georgia"],
+    "era": "middle",
+    "title": "Tamar's Frontier",
+    "text": "Extend the kingdom's protection over the Armenian lands to the south, as in the reign of Queen Tamar.",
+    "steps": [
+      {
+        "title": "Two southern cities",
+        "needs": [
+          {
+            "kind": "holdsSome",
+            "settlements": ["ani", "kars", "dvin", "ganja"],
+            "count": 2
+          }
+        ]
+      },
+      {
+        "title": "Three southern cities",
+        "needs": [
+          {
+            "kind": "holdsSome",
+            "settlements": ["ani", "kars", "dvin", "ganja"],
+            "count": 3
+          }
+        ]
+      }
+    ],
+    "reward": {
+      "incomeTurns": 4,
+      "reputation": 10,
+      "bonus": [
+        {
+          "kind": "taxBp",
+          "value": 300
+        }
+      ]
+    },
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "model knowledge — needs verification"
+    }
+  }
+]

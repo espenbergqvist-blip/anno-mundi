@@ -1,0 +1,3041 @@
+[
+  {
+    "id": "ghaznavids_court_of_poets",
+    "factions": ["ghaznavids"],
+    "era": "early",
+    "title": "A Court of Poets",
+    "text": "Make Ghazni a capital of poets and scholars, with colleges and a victory tower to mark the dynasty's glory.",
+    "steps": [
+      {
+        "title": "Colleges in three cities",
+        "needs": [
+          {
+            "kind": "building",
+            "chain": "learning",
+            "level": 2,
+            "count": 3
+          }
+        ]
+      },
+      {
+        "title": "The victory tower",
+        "needs": [
+          {
+            "kind": "building",
+            "chain": "landmark_ghaznavids",
+            "level": 1,
+            "count": 1
+          }
+        ]
+      }
+    ],
+    "reward": {
+      "reputation": 10,
+      "bonus": [
+        {
+          "kind": "orderBp",
+          "value": 150
+        }
+      ]
+    },
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "model knowledge — needs verification"
+    }
+  },
+  {
+    "id": "ghaznavids_caliphs_favour",
+    "factions": ["ghaznavids"],
+    "era": "early",
+    "title": "Recognised by the Caliph",
+    "text": "Win the recognition of the Abbasid caliph in Baghdad and the titles that come with it.",
+    "steps": [
+      {
+        "title": "The caliph's favour",
+        "needs": [
+          {
+            "kind": "standing",
+            "atLeast": 30
+          }
+        ]
+      },
+      {
+        "title": "High honour",
+        "needs": [
+          {
+            "kind": "standing",
+            "atLeast": 60
+          }
+        ]
+      }
+    ],
+    "reward": {
+      "reputation": 10,
+      "bonus": [
+        {
+          "kind": "orderBp",
+          "value": 200
+        }
+      ]
+    },
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "model knowledge — needs verification"
+    }
+  },
+  {
+    "id": "ghaznavids_punjab",
+    "factions": ["ghaznavids"],
+    "era": "early",
+    "title": "Into the Punjab",
+    "text": "Extend Ghaznavid rule beyond the Khyber into the Punjab, with Lahore as its eastern capital.",
+    "steps": [
+      {
+        "title": "Beyond the Khyber",
+        "needs": [
+          {
+            "kind": "holdsSome",
+            "settlements": ["peshawar", "waihind", "bhera", "udegram", "multan"],
+            "count": 2
+          }
+        ]
+      },
+      {
+        "title": "Lahore",
+        "needs": [
+          {
+            "kind": "holds",
+            "settlement": "lahore"
+          }
+        ]
+      }
+    ],
+    "reward": {
+      "incomeTurns": 4,
+      "bonus": [
+        {
+          "kind": "taxBp",
+          "value": 300
+        }
+      ]
+    },
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "model knowledge — needs verification"
+    }
+  },
+  {
+    "id": "ghaznavids_palace_guard",
+    "factions": ["ghaznavids"],
+    "era": "middle",
+    "title": "The Royal Guard",
+    "text": "Raise a guard loyal to the sultan alone and great cities to pay for it.",
+    "steps": [
+      {
+        "title": "Guard barracks in two cities",
+        "needs": [
+          {
+            "kind": "building",
+            "chain": "turko_persian_palace_guard",
+            "level": 1,
+            "count": 2
+          }
+        ]
+      },
+      {
+        "title": "Two great cities",
+        "needs": [
+          {
+            "kind": "cityTier",
+            "tier": 5,
+            "count": 2
+          }
+        ]
+      }
+    ],
+    "reward": {
+      "incomeTurns": 3,
+      "bonus": [
+        {
+          "kind": "recruitSlots",
+          "value": 1
+        },
+        {
+          "kind": "orderBp",
+          "value": 200
+        }
+      ]
+    },
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "model knowledge — needs verification"
+    }
+  },
+  {
+    "id": "karakhanids_khotan",
+    "factions": ["karakhanids"],
+    "era": "early",
+    "title": "The Road to Khotan",
+    "text": "Extend the khanate south-east along the Silk Road to Yarkand and Khotan, as the Karakhanids did in the early eleventh century.",
+    "steps": [
+      {
+        "title": "Yarkand or Pishan",
+        "needs": [
+          {
+            "kind": "holdsSome",
+            "settlements": ["yarkand", "pishan", "khotan"],
+            "count": 1
+          }
+        ]
+      },
+      {
+        "title": "Khotan",
+        "needs": [
+          {
+            "kind": "holds",
+            "settlement": "khotan"
+          }
+        ]
+      }
+    ],
+    "reward": {
+      "incomeTurns": 3,
+      "bonus": [
+        {
+          "kind": "tradeBp",
+          "value": 300
+        }
+      ]
+    },
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "model knowledge — needs verification"
+    }
+  },
+  {
+    "id": "karakhanids_great_minaret",
+    "factions": ["karakhanids"],
+    "era": "early",
+    "title": "The Great Minaret",
+    "text": "Build caravanserais along the roads and a great minaret in Bukhara that travellers can see from far off.",
+    "steps": [
+      {
+        "title": "Caravanserais in three towns",
+        "needs": [
+          {
+            "kind": "building",
+            "chain": "persianate_caravanserai",
+            "level": 1,
+            "count": 3
+          }
+        ]
+      },
+      {
+        "title": "The great minaret",
+        "needs": [
+          {
+            "kind": "building",
+            "chain": "landmark_karakhanids",
+            "level": 1,
+            "count": 1
+          }
+        ]
+      }
+    ],
+    "reward": {
+      "incomeTurns": 2,
+      "bonus": [
+        {
+          "kind": "tradeBp",
+          "value": 400
+        }
+      ]
+    },
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "model knowledge — needs verification"
+    }
+  },
+  {
+    "id": "karakhanids_oxus",
+    "factions": ["karakhanids"],
+    "era": "early",
+    "title": "Across the Oxus",
+    "text": "Carry the khanate's rule over the Oxus into Tokharistan and Khurasan.",
+    "steps": [
+      {
+        "title": "Two towns beyond the river",
+        "needs": [
+          {
+            "kind": "holdsSome",
+            "settlements": ["balkh", "khulm", "amul_oxus", "chaghaniyan", "shuburqan", "merv"],
+            "count": 2
+          }
+        ]
+      },
+      {
+        "title": "Four towns beyond the river",
+        "needs": [
+          {
+            "kind": "holdsSome",
+            "settlements": ["balkh", "khulm", "amul_oxus", "chaghaniyan", "shuburqan", "merv"],
+            "count": 4
+          }
+        ]
+      }
+    ],
+    "reward": {
+      "incomeTurns": 4,
+      "reputation": 10,
+      "bonus": [
+        {
+          "kind": "taxBp",
+          "value": 300
+        }
+      ]
+    },
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "model knowledge — needs verification"
+    }
+  },
+  {
+    "id": "karakhanids_madrasas",
+    "factions": ["karakhanids"],
+    "era": "middle",
+    "title": "Scholars of Transoxiana",
+    "text": "Found madrasas in the cities and keep the good opinion of the caliph's court.",
+    "steps": [
+      {
+        "title": "Colleges in four cities",
+        "needs": [
+          {
+            "kind": "building",
+            "chain": "learning",
+            "level": 2,
+            "count": 4
+          }
+        ]
+      },
+      {
+        "title": "Madrasas and standing",
+        "needs": [
+          {
+            "kind": "tech",
+            "tech": "universities"
+          },
+          {
+            "kind": "standing",
+            "atLeast": 40
+          }
+        ]
+      }
+    ],
+    "reward": {
+      "reputation": 10,
+      "bonus": [
+        {
+          "kind": "orderBp",
+          "value": 200
+        }
+      ]
+    },
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "model knowledge — needs verification"
+    }
+  },
+  {
+    "id": "chalukyas_merchant_guild",
+    "factions": ["chalukyas"],
+    "era": "early",
+    "title": "The Merchant Guilds",
+    "text": "Give the great merchant guilds of the Deccan halls in the market towns, so their trade flows through the realm.",
+    "steps": [
+      {
+        "title": "Two guild halls",
+        "needs": [
+          {
+            "kind": "building",
+            "chain": "dravidian_merchant_guild_hall",
+            "level": 1,
+            "count": 2
+          }
+        ]
+      },
+      {
+        "title": "Four guild halls",
+        "needs": [
+          {
+            "kind": "building",
+            "chain": "dravidian_merchant_guild_hall",
+            "level": 1,
+            "count": 4
+          }
+        ]
+      }
+    ],
+    "reward": {
+      "incomeTurns": 2,
+      "bonus": [
+        {
+          "kind": "tradeBp",
+          "value": 400
+        }
+      ]
+    },
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "model knowledge — needs verification"
+    }
+  },
+  {
+    "id": "chalukyas_tungabhadra",
+    "factions": ["chalukyas"],
+    "era": "early",
+    "title": "The Tungabhadra Frontier",
+    "text": "Hold the lands south of the Tungabhadra against the Cholas, from Gangavadi to the Kolar plateau.",
+    "steps": [
+      {
+        "title": "A town south of the river",
+        "needs": [
+          {
+            "kind": "holdsSome",
+            "settlements": ["talakad", "shravanabelagola", "kolar", "tagadur"],
+            "count": 1
+          }
+        ]
+      },
+      {
+        "title": "Three towns south of the river",
+        "needs": [
+          {
+            "kind": "holdsSome",
+            "settlements": ["talakad", "shravanabelagola", "kolar", "tagadur"],
+            "count": 3
+          }
+        ]
+      }
+    ],
+    "reward": {
+      "incomeTurns": 3,
+      "reputation": 5,
+      "bonus": [
+        {
+          "kind": "orderBp",
+          "value": 200
+        }
+      ]
+    },
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "model knowledge — needs verification"
+    }
+  },
+  {
+    "id": "chalukyas_kalyani",
+    "factions": ["chalukyas"],
+    "era": "early",
+    "title": "A New Capital at Kalyani",
+    "text": "Build a great temple complex and a second great city, as the court moved to Kalyani in the eleventh century.",
+    "steps": [
+      {
+        "title": "The temple complex",
+        "needs": [
+          {
+            "kind": "building",
+            "chain": "landmark_chalukyas",
+            "level": 1,
+            "count": 1
+          }
+        ]
+      },
+      {
+        "title": "Two large cities",
+        "needs": [
+          {
+            "kind": "cityTier",
+            "tier": 4,
+            "count": 2
+          }
+        ]
+      }
+    ],
+    "reward": {
+      "incomeTurns": 2,
+      "reputation": 5,
+      "bonus": [
+        {
+          "kind": "growthBp",
+          "value": 25
+        },
+        {
+          "kind": "orderBp",
+          "value": 200
+        }
+      ]
+    },
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "model knowledge — needs verification"
+    }
+  },
+  {
+    "id": "chalukyas_vengi",
+    "factions": ["chalukyas"],
+    "era": "middle",
+    "title": "The Vengi Lands",
+    "text": "Bring the eastern Chalukya lands of Vengi, long contested with the Cholas, under the court of Kalyani.",
+    "steps": [
+      {
+        "title": "A foothold in Vengi",
+        "needs": [
+          {
+            "kind": "holdsSome",
+            "settlements": ["vengi", "rajahmundry", "amaravati", "pithapuram", "machilipatnam"],
+            "count": 1
+          }
+        ]
+      },
+      {
+        "title": "Vengi",
+        "needs": [
+          {
+            "kind": "holds",
+            "settlement": "vengi"
+          },
+          {
+            "kind": "holdsSome",
+            "settlements": ["rajahmundry", "amaravati", "pithapuram", "machilipatnam"],
+            "count": 2
+          }
+        ]
+      }
+    ],
+    "reward": {
+      "incomeTurns": 4,
+      "bonus": [
+        {
+          "kind": "taxBp",
+          "value": 300
+        }
+      ]
+    },
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "model knowledge — needs verification"
+    }
+  },
+  {
+    "id": "chola_great_temple",
+    "factions": ["chola"],
+    "era": "early",
+    "title": "The Great Temple of Thanjavur",
+    "text": "Dig temple tanks in the towns and raise the great temple of Thanjavur, the crown of the Chola heartland.",
+    "steps": [
+      {
+        "title": "Temple tanks in three towns",
+        "needs": [
+          {
+            "kind": "building",
+            "chain": "south_asia_temple_tank",
+            "level": 1,
+            "count": 3
+          }
+        ]
+      },
+      {
+        "title": "The great temple",
+        "needs": [
+          {
+            "kind": "building",
+            "chain": "landmark_chola",
+            "level": 1,
+            "count": 1
+          }
+        ]
+      }
+    ],
+    "reward": {
+      "reputation": 10,
+      "bonus": [
+        {
+          "kind": "orderBp",
+          "value": 200
+        }
+      ]
+    },
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "model knowledge — needs verification"
+    }
+  },
+  {
+    "id": "chola_fleets_of_the_bay",
+    "factions": ["chola"],
+    "era": "early",
+    "title": "Fleets of the Bay",
+    "text": "Build a navy and harbours that can carry Chola armies and merchants across the Bay of Bengal.",
+    "steps": [
+      {
+        "title": "Six ships",
+        "needs": [
+          {
+            "kind": "ships",
+            "count": 6
+          }
+        ]
+      },
+      {
+        "title": "Twelve ships and four harbours",
+        "needs": [
+          {
+            "kind": "ships",
+            "count": 12
+          },
+          {
+            "kind": "building",
+            "chain": "ports",
+            "level": 2,
+            "count": 4
+          }
+        ]
+      }
+    ],
+    "reward": {
+      "incomeTurns": 2,
+      "bonus": [
+        {
+          "kind": "tradeBp",
+          "value": 500
+        }
+      ]
+    },
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "model knowledge — needs verification"
+    }
+  },
+  {
+    "id": "chola_lanka",
+    "factions": ["chola"],
+    "era": "early",
+    "title": "All of Lanka",
+    "text": "Extend Chola rule from the north of Lanka to the south of the island.",
+    "steps": [
+      {
+        "title": "Two more towns of Lanka",
+        "needs": [
+          {
+            "kind": "holdsSome",
+            "settlements": [
+              "mahiyangana",
+              "dighavapi",
+              "ratnapura",
+              "kelaniya",
+              "rohana",
+              "devinuwara"
+            ],
+            "count": 2
+          }
+        ]
+      },
+      {
+        "title": "The south of the island",
+        "needs": [
+          {
+            "kind": "holds",
+            "settlement": "rohana"
+          },
+          {
+            "kind": "holdsSome",
+            "settlements": ["mahiyangana", "dighavapi", "ratnapura", "kelaniya", "devinuwara"],
+            "count": 4
+          }
+        ]
+      }
+    ],
+    "reward": {
+      "incomeTurns": 4,
+      "bonus": [
+        {
+          "kind": "taxBp",
+          "value": 300
+        }
+      ]
+    },
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "model knowledge — needs verification"
+    }
+  },
+  {
+    "id": "chola_across_the_bay",
+    "factions": ["chola"],
+    "era": "early",
+    "title": "Across the Bay",
+    "text": "Send an expedition across the Bay of Bengal to the ports of the straits, as Rajendra I did in 1025.",
+    "steps": [
+      {
+        "title": "A port across the bay",
+        "needs": [
+          {
+            "kind": "holdsSome",
+            "settlements": ["kedah", "takuapa", "langkasuka", "palembang"],
+            "count": 1
+          }
+        ]
+      },
+      {
+        "title": "Two ports across the bay",
+        "needs": [
+          {
+            "kind": "holdsSome",
+            "settlements": ["kedah", "takuapa", "langkasuka", "palembang"],
+            "count": 2
+          }
+        ]
+      }
+    ],
+    "reward": {
+      "incomeTurns": 4,
+      "reputation": 5,
+      "bonus": [
+        {
+          "kind": "tradeBp",
+          "value": 300
+        }
+      ]
+    },
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "model knowledge — needs verification"
+    }
+  },
+  {
+    "id": "chola_envoys_and_guilds",
+    "factions": ["chola"],
+    "era": "middle",
+    "title": "Guilds and Envoys",
+    "text": "Let the merchant guilds of the coast prosper and the realm's income grow from the trade with Song China and the west.",
+    "steps": [
+      {
+        "title": "Two guild halls",
+        "needs": [
+          {
+            "kind": "building",
+            "chain": "dravidian_merchant_guild_hall",
+            "level": 2,
+            "count": 2
+          }
+        ]
+      },
+      {
+        "title": "A richer realm",
+        "needs": [
+          {
+            "kind": "incomePct",
+            "pct": 150
+          }
+        ]
+      }
+    ],
+    "reward": {
+      "incomeTurns": 3,
+      "bonus": [
+        {
+          "kind": "tradeBp",
+          "value": 400
+        }
+      ]
+    },
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "model knowledge — needs verification"
+    }
+  },
+  {
+    "id": "pala_great_monasteries",
+    "factions": ["pala"],
+    "era": "early",
+    "title": "The Great Monasteries",
+    "text": "Endow monasteries across the realm and a great monastic university to stand beside Nalanda and Vikramashila.",
+    "steps": [
+      {
+        "title": "Monasteries in three towns",
+        "needs": [
+          {
+            "kind": "building",
+            "chain": "worship_buddhist",
+            "level": 2,
+            "count": 3
+          }
+        ]
+      },
+      {
+        "title": "A great monastic university",
+        "needs": [
+          {
+            "kind": "building",
+            "chain": "landmark_pala",
+            "level": 1,
+            "count": 1
+          },
+          {
+            "kind": "building",
+            "chain": "learning",
+            "level": 2,
+            "count": 1
+          }
+        ]
+      }
+    ],
+    "reward": {
+      "reputation": 10,
+      "bonus": [
+        {
+          "kind": "conversionBp",
+          "value": 150
+        },
+        {
+          "kind": "orderBp",
+          "value": 100
+        }
+      ]
+    },
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "model knowledge — needs verification"
+    }
+  },
+  {
+    "id": "pala_all_bengal",
+    "factions": ["pala"],
+    "era": "early",
+    "title": "All of Bengal",
+    "text": "Bring the river lands of eastern Bengal under Pala rule.",
+    "steps": [
+      {
+        "title": "A town in the east",
+        "needs": [
+          {
+            "kind": "holdsSome",
+            "settlements": ["vikramapura", "chandradvipa", "lalmai", "srihatta"],
+            "count": 1
+          }
+        ]
+      },
+      {
+        "title": "Eastern Bengal",
+        "needs": [
+          {
+            "kind": "holdsSome",
+            "settlements": ["vikramapura", "chandradvipa", "lalmai", "srihatta"],
+            "count": 3
+          }
+        ]
+      }
+    ],
+    "reward": {
+      "incomeTurns": 3,
+      "bonus": [
+        {
+          "kind": "farmBp",
+          "value": 500
+        }
+      ]
+    },
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "model knowledge — needs verification"
+    }
+  },
+  {
+    "id": "pala_old_frontiers",
+    "factions": ["pala"],
+    "era": "early",
+    "title": "The Old Frontiers",
+    "text": "Restore the dynasty's old frontiers in the west, reaching towards Kannauj as the early Pala kings did.",
+    "steps": [
+      {
+        "title": "A town up the Ganges",
+        "needs": [
+          {
+            "kind": "holdsSome",
+            "settlements": ["prayaga", "ayodhya", "shravasti", "kapilavastu"],
+            "count": 1
+          }
+        ]
+      },
+      {
+        "title": "Kannauj",
+        "needs": [
+          {
+            "kind": "holds",
+            "settlement": "kannauj"
+          }
+        ]
+      }
+    ],
+    "reward": {
+      "incomeTurns": 4,
+      "reputation": 10,
+      "bonus": [
+        {
+          "kind": "orderBp",
+          "value": 200
+        }
+      ]
+    },
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "model knowledge — needs verification"
+    }
+  },
+  {
+    "id": "pala_teachers",
+    "factions": ["pala"],
+    "era": "middle",
+    "title": "Teachers Across the Himalaya",
+    "text": "Keep the great schools alive and send their books and teachers to Tibet and beyond.",
+    "steps": [
+      {
+        "title": "Books on paper",
+        "needs": [
+          {
+            "kind": "tech",
+            "tech": "paper"
+          }
+        ]
+      },
+      {
+        "title": "A great school",
+        "needs": [
+          {
+            "kind": "building",
+            "chain": "learning",
+            "level": 3,
+            "count": 1
+          }
+        ]
+      }
+    ],
+    "reward": {
+      "reputation": 10,
+      "bonus": [
+        {
+          "kind": "conversionBp",
+          "value": 100
+        },
+        {
+          "kind": "orderBp",
+          "value": 150
+        }
+      ]
+    },
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "model knowledge — needs verification"
+    }
+  },
+  {
+    "id": "song_examinations",
+    "factions": ["song"],
+    "era": "early",
+    "title": "The Examination Halls",
+    "text": "Build examination halls across the prefectures and an imperial academy in the capital, so that officials are chosen for learning.",
+    "steps": [
+      {
+        "title": "Ten examination halls",
+        "needs": [
+          {
+            "kind": "building",
+            "chain": "chinese_examination_hall",
+            "level": 1,
+            "count": 10
+          }
+        ]
+      },
+      {
+        "title": "The imperial academy",
+        "needs": [
+          {
+            "kind": "building",
+            "chain": "landmark_song",
+            "level": 1,
+            "count": 1
+          },
+          {
+            "kind": "building",
+            "chain": "chinese_examination_hall",
+            "level": 2,
+            "count": 5
+          }
+        ]
+      }
+    ],
+    "reward": {
+      "reputation": 10,
+      "bonus": [
+        {
+          "kind": "orderBp",
+          "value": 200
+        }
+      ]
+    },
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "model knowledge — needs verification"
+    }
+  },
+  {
+    "id": "song_southern_fleet",
+    "factions": ["song"],
+    "era": "early",
+    "title": "The Southern Fleet",
+    "text": "Build a navy and great harbours in the southern ports, and steer by the compass.",
+    "steps": [
+      {
+        "title": "Eight ships",
+        "needs": [
+          {
+            "kind": "ships",
+            "count": 8
+          }
+        ]
+      },
+      {
+        "title": "Great harbours and the compass",
+        "needs": [
+          {
+            "kind": "building",
+            "chain": "ports",
+            "level": 3,
+            "count": 3
+          },
+          {
+            "kind": "tech",
+            "tech": "magnetic_compass"
+          }
+        ]
+      }
+    ],
+    "reward": {
+      "incomeTurns": 3,
+      "bonus": [
+        {
+          "kind": "tradeBp",
+          "value": 500
+        }
+      ]
+    },
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "model knowledge — needs verification"
+    }
+  },
+  {
+    "id": "song_sixteen_prefectures",
+    "factions": ["song"],
+    "era": "early",
+    "title": "The Sixteen Prefectures",
+    "text": "Recover the northern prefectures held by the Liao since 936, with Yanjing at their centre.",
+    "steps": [
+      {
+        "title": "Two northern prefectures",
+        "needs": [
+          {
+            "kind": "holdsSome",
+            "settlements": ["yanjing", "yunzhou", "yingzhou", "shuozhou", "yizhou_liao", "yuyang"],
+            "count": 2
+          }
+        ]
+      },
+      {
+        "title": "Yanjing",
+        "needs": [
+          {
+            "kind": "holds",
+            "settlement": "yanjing"
+          },
+          {
+            "kind": "holdsSome",
+            "settlements": ["yunzhou", "yingzhou", "shuozhou", "yizhou_liao", "yuyang"],
+            "count": 3
+          }
+        ]
+      }
+    ],
+    "reward": {
+      "incomeTurns": 5,
+      "reputation": 15,
+      "bonus": [
+        {
+          "kind": "orderBp",
+          "value": 200
+        }
+      ]
+    },
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "model knowledge — needs verification"
+    }
+  },
+  {
+    "id": "song_northwest",
+    "factions": ["song"],
+    "era": "middle",
+    "title": "The North-west Frontier",
+    "text": "Secure the north-west frontier, where the Tangut state of Xia long held the Ordos and the Yellow River bend.",
+    "steps": [
+      {
+        "title": "A Tangut fortress",
+        "needs": [
+          {
+            "kind": "holdsSome",
+            "settlements": ["xiazhou", "yinzhou"],
+            "count": 1
+          }
+        ]
+      },
+      {
+        "title": "Xiazhou and Yinzhou",
+        "needs": [
+          {
+            "kind": "holds",
+            "settlement": "xiazhou"
+          },
+          {
+            "kind": "holds",
+            "settlement": "yinzhou"
+          }
+        ]
+      }
+    ],
+    "reward": {
+      "incomeTurns": 4,
+      "reputation": 5,
+      "bonus": [
+        {
+          "kind": "orderBp",
+          "value": 200
+        }
+      ]
+    },
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "model knowledge — needs verification"
+    }
+  },
+  {
+    "id": "song_treasure_fleet",
+    "factions": ["song"],
+    "era": "late",
+    "title": "Fleets to the Western Ocean",
+    "text": "Send great fleets across the Indian Ocean, as the Ming court did between 1405 and 1433.",
+    "steps": [
+      {
+        "title": "Ocean navigation",
+        "needs": [
+          {
+            "kind": "tech",
+            "tech": "ocean_navigation"
+          }
+        ]
+      },
+      {
+        "title": "Twenty ships",
+        "needs": [
+          {
+            "kind": "ships",
+            "count": 20
+          }
+        ]
+      }
+    ],
+    "reward": {
+      "incomeTurns": 3,
+      "reputation": 15,
+      "bonus": [
+        {
+          "kind": "tradeBp",
+          "value": 500
+        }
+      ]
+    },
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "model knowledge — needs verification"
+    }
+  },
+  {
+    "id": "liao_two_ways_of_rule",
+    "factions": ["liao"],
+    "era": "early",
+    "title": "Two Ways of Rule",
+    "text": "Govern the steppe and the farming lands each in their own way, through northern and southern chancelleries.",
+    "steps": [
+      {
+        "title": "Chancelleries in three cities",
+        "needs": [
+          {
+            "kind": "building",
+            "chain": "mongolic_dual_chancellery",
+            "level": 1,
+            "count": 3
+          }
+        ]
+      },
+      {
+        "title": "A full administration",
+        "needs": [
+          {
+            "kind": "building",
+            "chain": "mongolic_dual_chancellery",
+            "level": 2,
+            "count": 3
+          }
+        ]
+      }
+    ],
+    "reward": {
+      "incomeTurns": 2,
+      "bonus": [
+        {
+          "kind": "orderBp",
+          "value": 300
+        }
+      ]
+    },
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "model knowledge — needs verification"
+    }
+  },
+  {
+    "id": "liao_guannan",
+    "factions": ["liao"],
+    "era": "early",
+    "title": "The Lands South of the Pass",
+    "text": "Press the Song for the border lands south of the passes, which the Liao claimed in 1042.",
+    "steps": [
+      {
+        "title": "A border town",
+        "needs": [
+          {
+            "kind": "holdsSome",
+            "settlements": ["xiongzhou", "baozhou", "daizhou", "hejian", "cangzhou"],
+            "count": 1
+          }
+        ]
+      },
+      {
+        "title": "Three border towns",
+        "needs": [
+          {
+            "kind": "holdsSome",
+            "settlements": ["xiongzhou", "baozhou", "daizhou", "hejian", "cangzhou"],
+            "count": 3
+          }
+        ]
+      }
+    ],
+    "reward": {
+      "incomeTurns": 4,
+      "reputation": 10,
+      "bonus": [
+        {
+          "kind": "taxBp",
+          "value": 300
+        }
+      ]
+    },
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "model knowledge — needs verification"
+    }
+  },
+  {
+    "id": "liao_wooden_pagoda",
+    "factions": ["liao"],
+    "era": "early",
+    "title": "The Wooden Pagoda",
+    "text": "Build a great timber pagoda and Buddhist monasteries across the realm.",
+    "steps": [
+      {
+        "title": "The pagoda",
+        "needs": [
+          {
+            "kind": "building",
+            "chain": "landmark_liao",
+            "level": 1,
+            "count": 1
+          }
+        ]
+      },
+      {
+        "title": "Great monasteries",
+        "needs": [
+          {
+            "kind": "building",
+            "chain": "worship_buddhist",
+            "level": 3,
+            "count": 3
+          }
+        ]
+      }
+    ],
+    "reward": {
+      "reputation": 5,
+      "bonus": [
+        {
+          "kind": "conversionBp",
+          "value": 150
+        },
+        {
+          "kind": "orderBp",
+          "value": 150
+        }
+      ]
+    },
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "model knowledge — needs verification"
+    }
+  },
+  {
+    "id": "liao_many_peoples",
+    "factions": ["liao"],
+    "era": "early",
+    "title": "Lord of Many Peoples",
+    "text": "Bind more neighbouring peoples and kingdoms to the Liao court as tributaries.",
+    "steps": [
+      {
+        "title": "Three vassals",
+        "needs": [
+          {
+            "kind": "vassals",
+            "count": 3
+          }
+        ]
+      },
+      {
+        "title": "Four vassals",
+        "needs": [
+          {
+            "kind": "vassals",
+            "count": 4
+          }
+        ]
+      }
+    ],
+    "reward": {
+      "incomeTurns": 3,
+      "reputation": 10
+    },
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "model knowledge — needs verification"
+    }
+  },
+  {
+    "id": "liao_western_liao",
+    "factions": ["liao"],
+    "era": "middle",
+    "title": "The Western Liao",
+    "text": "Carry the Liao name west to the cities of the Silk Road, as Yelü Dashi did after 1124.",
+    "steps": [
+      {
+        "title": "A city of the west",
+        "needs": [
+          {
+            "kind": "holdsSome",
+            "settlements": ["balasagun", "kashgar", "samarkand", "bukhara"],
+            "count": 1
+          }
+        ]
+      },
+      {
+        "title": "Three cities of the west",
+        "needs": [
+          {
+            "kind": "holdsSome",
+            "settlements": ["balasagun", "kashgar", "samarkand", "bukhara"],
+            "count": 3
+          }
+        ]
+      }
+    ],
+    "reward": {
+      "incomeTurns": 4,
+      "bonus": [
+        {
+          "kind": "taxBp",
+          "value": 300
+        },
+        {
+          "kind": "tradeBp",
+          "value": 300
+        }
+      ]
+    },
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "model knowledge — needs verification"
+    }
+  },
+  {
+    "id": "goryeo_tripitaka",
+    "factions": ["goryeo"],
+    "era": "early",
+    "title": "The Tripitaka Carved in Wood",
+    "text": "Carve the Buddhist canon on wooden blocks and build a hall to keep them, with great monasteries across the land.",
+    "steps": [
+      {
+        "title": "The Tripitaka hall",
+        "needs": [
+          {
+            "kind": "building",
+            "chain": "landmark_goryeo",
+            "level": 1,
+            "count": 1
+          }
+        ]
+      },
+      {
+        "title": "Great monasteries",
+        "needs": [
+          {
+            "kind": "building",
+            "chain": "worship_buddhist",
+            "level": 3,
+            "count": 3
+          }
+        ]
+      }
+    ],
+    "reward": {
+      "reputation": 10,
+      "bonus": [
+        {
+          "kind": "conversionBp",
+          "value": 100
+        },
+        {
+          "kind": "orderBp",
+          "value": 200
+        }
+      ]
+    },
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "model knowledge — needs verification"
+    }
+  },
+  {
+    "id": "goryeo_celadon",
+    "factions": ["goryeo"],
+    "era": "early",
+    "title": "Celadon Kilns",
+    "text": "Fire the green-glazed celadon that is prized at home and abroad.",
+    "steps": [
+      {
+        "title": "Three kilns",
+        "needs": [
+          {
+            "kind": "building",
+            "chain": "korean_celadon_kiln",
+            "level": 1,
+            "count": 3
+          }
+        ]
+      },
+      {
+        "title": "Masters of celadon",
+        "needs": [
+          {
+            "kind": "building",
+            "chain": "korean_celadon_kiln",
+            "level": 2,
+            "count": 3
+          }
+        ]
+      }
+    ],
+    "reward": {
+      "incomeTurns": 2,
+      "bonus": [
+        {
+          "kind": "tradeBp",
+          "value": 400
+        }
+      ]
+    },
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "model knowledge — needs verification"
+    }
+  },
+  {
+    "id": "goryeo_tamna",
+    "factions": ["goryeo"],
+    "era": "early",
+    "title": "Tamna",
+    "text": "Build ships and bring the island of Tamna into the kingdom, as Goryeo did in 1105.",
+    "steps": [
+      {
+        "title": "Four ships",
+        "needs": [
+          {
+            "kind": "ships",
+            "count": 4
+          }
+        ]
+      },
+      {
+        "title": "Tamna",
+        "needs": [
+          {
+            "kind": "holds",
+            "settlement": "tamna"
+          }
+        ]
+      }
+    ],
+    "reward": {
+      "incomeTurns": 2,
+      "reputation": 5,
+      "bonus": [
+        {
+          "kind": "tradeBp",
+          "value": 300
+        }
+      ]
+    },
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "model knowledge — needs verification"
+    }
+  },
+  {
+    "id": "goryeo_northern_wall",
+    "factions": ["goryeo"],
+    "era": "early",
+    "title": "The Northern Wall",
+    "text": "Raise stone walls on the northern frontier and push the border towards the Jurchen lands.",
+    "steps": [
+      {
+        "title": "Stone walls in two cities",
+        "needs": [
+          {
+            "kind": "building",
+            "chain": "walls",
+            "level": 4,
+            "count": 2
+          }
+        ]
+      },
+      {
+        "title": "Beyond the frontier",
+        "needs": [
+          {
+            "kind": "holdsSome",
+            "settlements": ["hamhung", "yalu_jurchen"],
+            "count": 1
+          }
+        ]
+      }
+    ],
+    "reward": {
+      "incomeTurns": 3,
+      "bonus": [
+        {
+          "kind": "garrisonSlots",
+          "value": 1
+        },
+        {
+          "kind": "orderBp",
+          "value": 200
+        }
+      ]
+    },
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "model knowledge — needs verification"
+    }
+  },
+  {
+    "id": "goryeo_metal_type",
+    "factions": ["goryeo"],
+    "era": "middle",
+    "title": "Books in Metal Type",
+    "text": "Print books with movable type and spread learning in the schools of the kingdom.",
+    "steps": [
+      {
+        "title": "Colleges in three cities",
+        "needs": [
+          {
+            "kind": "building",
+            "chain": "learning",
+            "level": 2,
+            "count": 3
+          }
+        ]
+      },
+      {
+        "title": "Movable type",
+        "needs": [
+          {
+            "kind": "tech",
+            "tech": "movable_type"
+          }
+        ]
+      }
+    ],
+    "reward": {
+      "reputation": 10,
+      "bonus": [
+        {
+          "kind": "orderBp",
+          "value": 150
+        }
+      ]
+    },
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "model knowledge — needs verification"
+    }
+  },
+  {
+    "id": "japan_phoenix_hall",
+    "factions": ["japan"],
+    "era": "early",
+    "title": "The Phoenix Hall",
+    "text": "Build temples and shrines in the provinces and a hall of great beauty near the capital.",
+    "steps": [
+      {
+        "title": "Temples in six provinces",
+        "needs": [
+          {
+            "kind": "building",
+            "chain": "worship_shinto_buddhist",
+            "level": 2,
+            "count": 6
+          }
+        ]
+      },
+      {
+        "title": "The Phoenix Hall",
+        "needs": [
+          {
+            "kind": "building",
+            "chain": "landmark_japan",
+            "level": 1,
+            "count": 1
+          }
+        ]
+      }
+    ],
+    "reward": {
+      "reputation": 10,
+      "bonus": [
+        {
+          "kind": "orderBp",
+          "value": 200
+        }
+      ]
+    },
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "model knowledge — needs verification"
+    }
+  },
+  {
+    "id": "japan_provincial_capitals",
+    "factions": ["japan"],
+    "era": "early",
+    "title": "Provincial Capitals",
+    "text": "Grow the provincial seats into towns that serve the court, so the provinces stay loyal.",
+    "steps": [
+      {
+        "title": "Six large towns",
+        "needs": [
+          {
+            "kind": "cityTier",
+            "tier": 3,
+            "count": 6
+          }
+        ]
+      },
+      {
+        "title": "Ten large towns",
+        "needs": [
+          {
+            "kind": "cityTier",
+            "tier": 3,
+            "count": 10
+          }
+        ]
+      }
+    ],
+    "reward": {
+      "incomeTurns": 3,
+      "bonus": [
+        {
+          "kind": "taxBp",
+          "value": 300
+        },
+        {
+          "kind": "orderBp",
+          "value": 100
+        }
+      ]
+    },
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "model knowledge — needs verification"
+    }
+  },
+  {
+    "id": "japan_western_shore",
+    "factions": ["japan"],
+    "era": "middle",
+    "title": "The Stone Wall of Hakata",
+    "text": "Guard Kyūshū against invasion from the sea with ships and stone walls, as was done after 1274.",
+    "steps": [
+      {
+        "title": "Six ships",
+        "needs": [
+          {
+            "kind": "ships",
+            "count": 6
+          }
+        ]
+      },
+      {
+        "title": "Walled towns in the west",
+        "needs": [
+          {
+            "kind": "building",
+            "chain": "walls",
+            "level": 3,
+            "count": 3
+          }
+        ]
+      }
+    ],
+    "reward": {
+      "incomeTurns": 2,
+      "reputation": 10,
+      "bonus": [
+        {
+          "kind": "garrisonSlots",
+          "value": 1
+        }
+      ]
+    },
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "model knowledge — needs verification"
+    }
+  },
+  {
+    "id": "japan_ships_to_the_continent",
+    "factions": ["japan"],
+    "era": "late",
+    "title": "Ships to the Continent",
+    "text": "Send licensed trading ships to Ming China and build harbours to receive them.",
+    "steps": [
+      {
+        "title": "Eight ships",
+        "needs": [
+          {
+            "kind": "ships",
+            "count": 8
+          }
+        ]
+      },
+      {
+        "title": "Harbours in six ports",
+        "needs": [
+          {
+            "kind": "building",
+            "chain": "ports",
+            "level": 2,
+            "count": 6
+          }
+        ]
+      }
+    ],
+    "reward": {
+      "incomeTurns": 3,
+      "bonus": [
+        {
+          "kind": "tradeBp",
+          "value": 500
+        }
+      ]
+    },
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "model knowledge — needs verification"
+    }
+  },
+  {
+    "id": "daicoviet_rising_dragon",
+    "factions": ["daicoviet"],
+    "era": "early",
+    "title": "The Rising Dragon",
+    "text": "Build dykes on the Red River and raise the delta city of Đại La into a capital, as Thăng Long became in 1010.",
+    "steps": [
+      {
+        "title": "Dykes in three districts",
+        "needs": [
+          {
+            "kind": "building",
+            "chain": "vietic_dyke_works",
+            "level": 1,
+            "count": 3
+          }
+        ]
+      },
+      {
+        "title": "A capital in the delta",
+        "needs": [
+          {
+            "kind": "cityTier",
+            "tier": 4,
+            "count": 1
+          }
+        ]
+      }
+    ],
+    "reward": {
+      "incomeTurns": 2,
+      "bonus": [
+        {
+          "kind": "farmBp",
+          "value": 600
+        },
+        {
+          "kind": "growthBp",
+          "value": 25
+        }
+      ]
+    },
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "model knowledge — needs verification"
+    }
+  },
+  {
+    "id": "daicoviet_temple_of_literature",
+    "factions": ["daicoviet"],
+    "era": "early",
+    "title": "The Temple of Literature",
+    "text": "Found schools and a Temple of Literature where officials are taught.",
+    "steps": [
+      {
+        "title": "Two schools",
+        "needs": [
+          {
+            "kind": "building",
+            "chain": "learning",
+            "level": 1,
+            "count": 2
+          }
+        ]
+      },
+      {
+        "title": "The Temple of Literature",
+        "needs": [
+          {
+            "kind": "building",
+            "chain": "landmark_daicoviet",
+            "level": 1,
+            "count": 1
+          }
+        ]
+      }
+    ],
+    "reward": {
+      "reputation": 10,
+      "bonus": [
+        {
+          "kind": "orderBp",
+          "value": 200
+        }
+      ]
+    },
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "model knowledge — needs verification"
+    }
+  },
+  {
+    "id": "daicoviet_southern_provinces",
+    "factions": ["daicoviet"],
+    "era": "early",
+    "title": "The Southern Provinces",
+    "text": "Gain the border provinces to the south, as Champa ceded Địa Lý in 1069.",
+    "steps": [
+      {
+        "title": "A southern province",
+        "needs": [
+          {
+            "kind": "holdsSome",
+            "settlements": ["dialy", "ulik"],
+            "count": 1
+          }
+        ]
+      },
+      {
+        "title": "Two southern provinces",
+        "needs": [
+          {
+            "kind": "holds",
+            "settlement": "dialy"
+          },
+          {
+            "kind": "holds",
+            "settlement": "ulik"
+          }
+        ]
+      }
+    ],
+    "reward": {
+      "incomeTurns": 3,
+      "bonus": [
+        {
+          "kind": "farmBp",
+          "value": 400
+        }
+      ]
+    },
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "model knowledge — needs verification"
+    }
+  },
+  {
+    "id": "daicoviet_bach_dang",
+    "factions": ["daicoviet"],
+    "era": "middle",
+    "title": "Stakes in the Bạch Đằng",
+    "text": "Prepare the realm against invasion from the north with ships on the rivers and walled towns.",
+    "steps": [
+      {
+        "title": "Six ships",
+        "needs": [
+          {
+            "kind": "ships",
+            "count": 6
+          }
+        ]
+      },
+      {
+        "title": "Walled towns",
+        "needs": [
+          {
+            "kind": "building",
+            "chain": "walls",
+            "level": 3,
+            "count": 4
+          }
+        ]
+      }
+    ],
+    "reward": {
+      "incomeTurns": 2,
+      "reputation": 10,
+      "bonus": [
+        {
+          "kind": "garrisonSlots",
+          "value": 1
+        }
+      ]
+    },
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "model knowledge — needs verification"
+    }
+  },
+  {
+    "id": "daicoviet_the_south",
+    "factions": ["daicoviet"],
+    "era": "late",
+    "title": "Down the Coast",
+    "text": "Extend Đại Việt down the coast to the old Cham capitals, as happened in 1471.",
+    "steps": [
+      {
+        "title": "Indrapura or Vijaya",
+        "needs": [
+          {
+            "kind": "holdsSome",
+            "settlements": ["indrapura", "vijaya"],
+            "count": 1
+          }
+        ]
+      },
+      {
+        "title": "Vijaya",
+        "needs": [
+          {
+            "kind": "holds",
+            "settlement": "vijaya"
+          },
+          {
+            "kind": "holds",
+            "settlement": "indrapura"
+          }
+        ]
+      }
+    ],
+    "reward": {
+      "incomeTurns": 4,
+      "bonus": [
+        {
+          "kind": "taxBp",
+          "value": 300
+        }
+      ]
+    },
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "model knowledge — needs verification"
+    }
+  },
+  {
+    "id": "khmer_barays",
+    "factions": ["khmer"],
+    "era": "early",
+    "title": "The Great Reservoirs",
+    "text": "Dig great reservoirs to water the rice fields around the capital and the provincial cities.",
+    "steps": [
+      {
+        "title": "A great reservoir",
+        "needs": [
+          {
+            "kind": "building",
+            "chain": "southeast_asia_baray",
+            "level": 1,
+            "count": 1
+          }
+        ]
+      },
+      {
+        "title": "Three reservoirs",
+        "needs": [
+          {
+            "kind": "building",
+            "chain": "southeast_asia_baray",
+            "level": 1,
+            "count": 3
+          }
+        ]
+      }
+    ],
+    "reward": {
+      "incomeTurns": 2,
+      "bonus": [
+        {
+          "kind": "farmBp",
+          "value": 700
+        }
+      ]
+    },
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "model knowledge — needs verification"
+    }
+  },
+  {
+    "id": "khmer_temple_mountain",
+    "factions": ["khmer"],
+    "era": "early",
+    "title": "A Temple Mountain for the King",
+    "text": "Raise temple mountains in the cities and a great one at Yaśodharapura, the greatest in Southeast Asia.",
+    "steps": [
+      {
+        "title": "Two temple mountains",
+        "needs": [
+          {
+            "kind": "building",
+            "chain": "mainland_sea_temple_mountain",
+            "level": 1,
+            "count": 2
+          }
+        ]
+      },
+      {
+        "title": "The great temple mountain",
+        "needs": [
+          {
+            "kind": "building",
+            "chain": "landmark_khmer",
+            "level": 1,
+            "count": 1
+          }
+        ]
+      }
+    ],
+    "reward": {
+      "reputation": 10,
+      "bonus": [
+        {
+          "kind": "orderBp",
+          "value": 200
+        }
+      ]
+    },
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "model knowledge — needs verification"
+    }
+  },
+  {
+    "id": "khmer_menam",
+    "factions": ["khmer"],
+    "era": "early",
+    "title": "The Lands of the Menam",
+    "text": "Extend Khmer rule over the Mon towns of the Chao Phraya valley and the north.",
+    "steps": [
+      {
+        "title": "A western town",
+        "needs": [
+          {
+            "kind": "holdsSome",
+            "settlements": ["nakhonpathom", "lamphun", "khelang", "phrae"],
+            "count": 1
+          }
+        ]
+      },
+      {
+        "title": "Three towns of the west and north",
+        "needs": [
+          {
+            "kind": "holdsSome",
+            "settlements": ["nakhonpathom", "lamphun", "khelang", "phrae"],
+            "count": 3
+          }
+        ]
+      }
+    ],
+    "reward": {
+      "incomeTurns": 3,
+      "bonus": [
+        {
+          "kind": "taxBp",
+          "value": 300
+        }
+      ]
+    },
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "model knowledge — needs verification"
+    }
+  },
+  {
+    "id": "khmer_houses_of_healing",
+    "factions": ["khmer"],
+    "era": "middle",
+    "title": "Houses of Healing",
+    "text": "Found hospitals and rest houses along the roads, as Jayavarman VII did around 1200.",
+    "steps": [
+      {
+        "title": "Healers in eight towns",
+        "needs": [
+          {
+            "kind": "building",
+            "chain": "health",
+            "level": 1,
+            "count": 8
+          }
+        ]
+      },
+      {
+        "title": "Hospitals in four towns",
+        "needs": [
+          {
+            "kind": "building",
+            "chain": "health",
+            "level": 2,
+            "count": 4
+          }
+        ]
+      }
+    ],
+    "reward": {
+      "incomeTurns": 2,
+      "reputation": 5,
+      "bonus": [
+        {
+          "kind": "healthBp",
+          "value": 400
+        },
+        {
+          "kind": "orderBp",
+          "value": 150
+        }
+      ]
+    },
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "model knowledge — needs verification"
+    }
+  },
+  {
+    "id": "khmer_champa",
+    "factions": ["khmer"],
+    "era": "middle",
+    "title": "The Cham Cities",
+    "text": "Bring the Cham cities of the coast under Khmer rule, as in the reign of Jayavarman VII.",
+    "steps": [
+      {
+        "title": "A Cham city",
+        "needs": [
+          {
+            "kind": "holdsSome",
+            "settlements": ["vijaya", "indrapura", "kauthara", "panduranga"],
+            "count": 1
+          }
+        ]
+      },
+      {
+        "title": "Two Cham cities",
+        "needs": [
+          {
+            "kind": "holdsSome",
+            "settlements": ["vijaya", "indrapura", "kauthara", "panduranga"],
+            "count": 2
+          }
+        ]
+      }
+    ],
+    "reward": {
+      "incomeTurns": 4,
+      "bonus": [
+        {
+          "kind": "tradeBp",
+          "value": 300
+        }
+      ]
+    },
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "model knowledge — needs verification"
+    }
+  },
+  {
+    "id": "srivijaya_ports_of_call",
+    "factions": ["srivijaya"],
+    "era": "early",
+    "title": "Ports of Call",
+    "text": "Make the ports of the straits the places where every ship between China and India must call.",
+    "steps": [
+      {
+        "title": "Three entrepôts",
+        "needs": [
+          {
+            "kind": "building",
+            "chain": "malay_javanese_entrepot",
+            "level": 1,
+            "count": 3
+          }
+        ]
+      },
+      {
+        "title": "Great entrepôts",
+        "needs": [
+          {
+            "kind": "building",
+            "chain": "malay_javanese_entrepot",
+            "level": 2,
+            "count": 3
+          }
+        ]
+      }
+    ],
+    "reward": {
+      "incomeTurns": 2,
+      "bonus": [
+        {
+          "kind": "tradeBp",
+          "value": 500
+        }
+      ]
+    },
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "model knowledge — needs verification"
+    }
+  },
+  {
+    "id": "srivijaya_great_vihara",
+    "factions": ["srivijaya"],
+    "era": "early",
+    "title": "The Great Vihara",
+    "text": "Endow monasteries and a great vihara, keeping Srivijaya a respected centre of Buddhist learning.",
+    "steps": [
+      {
+        "title": "Monasteries in four towns",
+        "needs": [
+          {
+            "kind": "building",
+            "chain": "worship_buddhist",
+            "level": 2,
+            "count": 4
+          }
+        ]
+      },
+      {
+        "title": "The great vihara",
+        "needs": [
+          {
+            "kind": "building",
+            "chain": "landmark_srivijaya",
+            "level": 1,
+            "count": 1
+          }
+        ]
+      }
+    ],
+    "reward": {
+      "reputation": 10,
+      "bonus": [
+        {
+          "kind": "conversionBp",
+          "value": 100
+        },
+        {
+          "kind": "orderBp",
+          "value": 150
+        }
+      ]
+    },
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "model knowledge — needs verification"
+    }
+  },
+  {
+    "id": "srivijaya_both_shores",
+    "factions": ["srivijaya"],
+    "era": "early",
+    "title": "Both Shores of the Straits",
+    "text": "Bring the remaining ports and inland lands on both shores of the straits under the maharaja's rule.",
+    "steps": [
+      {
+        "title": "Another port",
+        "needs": [
+          {
+            "kind": "holdsSome",
+            "settlements": ["nakhon", "sathingphra", "barus", "minangkabau"],
+            "count": 1
+          }
+        ]
+      },
+      {
+        "title": "Both shores",
+        "needs": [
+          {
+            "kind": "holdsSome",
+            "settlements": ["nakhon", "sathingphra", "barus", "minangkabau"],
+            "count": 3
+          }
+        ]
+      }
+    ],
+    "reward": {
+      "incomeTurns": 3,
+      "bonus": [
+        {
+          "kind": "taxBp",
+          "value": 300
+        }
+      ]
+    },
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "model knowledge — needs verification"
+    }
+  },
+  {
+    "id": "srivijaya_guardians",
+    "factions": ["srivijaya"],
+    "era": "middle",
+    "title": "Guardians of the Straits",
+    "text": "Keep a fleet strong enough to protect the straits from any rival navy.",
+    "steps": [
+      {
+        "title": "Eight ships",
+        "needs": [
+          {
+            "kind": "ships",
+            "count": 8
+          }
+        ]
+      },
+      {
+        "title": "Fourteen ships",
+        "needs": [
+          {
+            "kind": "ships",
+            "count": 14
+          }
+        ]
+      }
+    ],
+    "reward": {
+      "incomeTurns": 3,
+      "bonus": [
+        {
+          "kind": "tradeBp",
+          "value": 400
+        },
+        {
+          "kind": "garrisonSlots",
+          "value": 1
+        }
+      ]
+    },
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "model knowledge — needs verification"
+    }
+  },
+  {
+    "id": "toltec_morning_star",
+    "factions": ["toltec"],
+    "era": "early",
+    "title": "The Pyramid of the Morning Star",
+    "text": "Give Tollan quarters of skilled artisans and a great pyramid that later peoples will remember.",
+    "steps": [
+      {
+        "title": "An artisans' quarter",
+        "needs": [
+          {
+            "kind": "building",
+            "chain": "central_mexican_artisans_quarter",
+            "level": 1,
+            "count": 1
+          }
+        ]
+      },
+      {
+        "title": "The pyramid",
+        "needs": [
+          {
+            "kind": "building",
+            "chain": "landmark_toltec",
+            "level": 1,
+            "count": 1
+          }
+        ]
+      }
+    ],
+    "reward": {
+      "reputation": 10,
+      "bonus": [
+        {
+          "kind": "orderBp",
+          "value": 200
+        }
+      ]
+    },
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "model knowledge — needs verification"
+    }
+  },
+  {
+    "id": "toltec_valley_towns",
+    "factions": ["toltec"],
+    "era": "early",
+    "title": "The Valley Towns",
+    "text": "Bring the neighbouring towns of the central highlands under Tollan's rule.",
+    "steps": [
+      {
+        "title": "A neighbouring town",
+        "needs": [
+          {
+            "kind": "holdsSome",
+            "settlements": ["teotenango", "cholula", "tajin"],
+            "count": 1
+          }
+        ]
+      },
+      {
+        "title": "Two neighbouring towns",
+        "needs": [
+          {
+            "kind": "holdsSome",
+            "settlements": ["teotenango", "cholula", "tajin"],
+            "count": 2
+          }
+        ]
+      }
+    ],
+    "reward": {
+      "incomeTurns": 3,
+      "bonus": [
+        {
+          "kind": "taxBp",
+          "value": 300
+        }
+      ]
+    },
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "model knowledge — needs verification"
+    }
+  },
+  {
+    "id": "toltec_obsidian_road",
+    "factions": ["toltec"],
+    "era": "early",
+    "title": "The Obsidian Road",
+    "text": "Build markets and reach the towns that carry Tollan's obsidian to the Gulf coast and the west.",
+    "steps": [
+      {
+        "title": "Three markets",
+        "needs": [
+          {
+            "kind": "building",
+            "chain": "markets",
+            "level": 1,
+            "count": 3
+          }
+        ]
+      },
+      {
+        "title": "Towns on the trade roads",
+        "needs": [
+          {
+            "kind": "holdsSome",
+            "settlements": ["tamuin", "cempoala", "tajin", "zacapu", "coixtlahuaca"],
+            "count": 2
+          }
+        ]
+      }
+    ],
+    "reward": {
+      "incomeTurns": 2,
+      "bonus": [
+        {
+          "kind": "tradeBp",
+          "value": 500
+        }
+      ]
+    },
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "model knowledge — needs verification"
+    }
+  },
+  {
+    "id": "toltec_tollan_endures",
+    "factions": ["toltec"],
+    "era": "middle",
+    "title": "A Name Others Will Claim",
+    "text": "Keep Tollan great and its realm wide, so that later rulers will claim descent from it.",
+    "steps": [
+      {
+        "title": "A great city",
+        "needs": [
+          {
+            "kind": "cityTier",
+            "tier": 5,
+            "count": 1
+          }
+        ]
+      },
+      {
+        "title": "Eight towns",
+        "needs": [
+          {
+            "kind": "settlements",
+            "atLeast": 8
+          }
+        ]
+      }
+    ],
+    "reward": {
+      "incomeTurns": 3,
+      "reputation": 15,
+      "bonus": [
+        {
+          "kind": "orderBp",
+          "value": 200
+        }
+      ]
+    },
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "model knowledge — needs verification"
+    }
+  },
+  {
+    "id": "chichen_kukulcan",
+    "factions": ["chichen"],
+    "era": "early",
+    "title": "The Temple of Kukulcan",
+    "text": "Build raised causeways between the towns and a great temple at Chichen Itza.",
+    "steps": [
+      {
+        "title": "Two causeways",
+        "needs": [
+          {
+            "kind": "building",
+            "chain": "maya_sacbe",
+            "level": 1,
+            "count": 2
+          }
+        ]
+      },
+      {
+        "title": "The great temple",
+        "needs": [
+          {
+            "kind": "building",
+            "chain": "landmark_chichen",
+            "level": 1,
+            "count": 1
+          }
+        ]
+      }
+    ],
+    "reward": {
+      "reputation": 10,
+      "bonus": [
+        {
+          "kind": "orderBp",
+          "value": 200
+        }
+      ]
+    },
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "model knowledge — needs verification"
+    }
+  },
+  {
+    "id": "chichen_northern_plain",
+    "factions": ["chichen"],
+    "era": "early",
+    "title": "The Northern Plain",
+    "text": "Bring the cities of the northern Yucatán plain under Chichen Itza.",
+    "steps": [
+      {
+        "title": "A neighbouring city",
+        "needs": [
+          {
+            "kind": "holdsSome",
+            "settlements": ["coba", "dzibilchaltun", "uxmal"],
+            "count": 1
+          }
+        ]
+      },
+      {
+        "title": "The northern plain",
+        "needs": [
+          {
+            "kind": "holdsSome",
+            "settlements": ["coba", "dzibilchaltun", "uxmal"],
+            "count": 3
+          }
+        ]
+      }
+    ],
+    "reward": {
+      "incomeTurns": 3,
+      "bonus": [
+        {
+          "kind": "taxBp",
+          "value": 300
+        }
+      ]
+    },
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "model knowledge — needs verification"
+    }
+  },
+  {
+    "id": "chichen_canoe_trade",
+    "factions": ["chichen"],
+    "era": "early",
+    "title": "Canoes Around the Peninsula",
+    "text": "Send trading canoes around the coast and hold the ports where they call.",
+    "steps": [
+      {
+        "title": "Four canoes",
+        "needs": [
+          {
+            "kind": "ships",
+            "count": 4
+          }
+        ]
+      },
+      {
+        "title": "Coastal ports",
+        "needs": [
+          {
+            "kind": "holdsSome",
+            "settlements": ["cozumel", "santa_rita", "lamanai"],
+            "count": 2
+          }
+        ]
+      }
+    ],
+    "reward": {
+      "incomeTurns": 2,
+      "bonus": [
+        {
+          "kind": "tradeBp",
+          "value": 500
+        }
+      ]
+    },
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "model knowledge — needs verification"
+    }
+  },
+  {
+    "id": "chichen_league",
+    "factions": ["chichen"],
+    "era": "middle",
+    "title": "A League of Cities",
+    "text": "Bind other Maya cities to Chichen Itza by alliance, and keep a great city at its heart.",
+    "steps": [
+      {
+        "title": "An ally",
+        "needs": [
+          {
+            "kind": "alliances",
+            "count": 1
+          }
+        ]
+      },
+      {
+        "title": "Two allies and a great city",
+        "needs": [
+          {
+            "kind": "alliances",
+            "count": 2
+          },
+          {
+            "kind": "cityTier",
+            "tier": 4,
+            "count": 1
+          }
+        ]
+      }
+    ],
+    "reward": {
+      "incomeTurns": 3,
+      "reputation": 10,
+      "bonus": [
+        {
+          "kind": "orderBp",
+          "value": 200
+        }
+      ]
+    },
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "model knowledge — needs verification"
+    }
+  },
+  {
+    "id": "tiwanaku_raised_fields",
+    "factions": ["tiwanaku"],
+    "era": "early",
+    "title": "Raised Fields",
+    "text": "Improve the raised fields by the lake and terrace the hillsides, so that harvests hold in dry years.",
+    "steps": [
+      {
+        "title": "Better fields in three places",
+        "needs": [
+          {
+            "kind": "building",
+            "chain": "farms",
+            "level": 2,
+            "count": 3
+          }
+        ]
+      },
+      {
+        "title": "Terraces in four places",
+        "needs": [
+          {
+            "kind": "building",
+            "chain": "andes_terraces",
+            "level": 1,
+            "count": 4
+          }
+        ]
+      }
+    ],
+    "reward": {
+      "incomeTurns": 2,
+      "bonus": [
+        {
+          "kind": "farmBp",
+          "value": 700
+        }
+      ]
+    },
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "model knowledge — needs verification"
+    }
+  },
+  {
+    "id": "tiwanaku_akapana",
+    "factions": ["tiwanaku"],
+    "era": "early",
+    "title": "The Akapana",
+    "text": "Build up the great platform of the Akapana and shrines across the basin, keeping Tiwanaku the holy centre of the Andes.",
+    "steps": [
+      {
+        "title": "Shrines in three towns",
+        "needs": [
+          {
+            "kind": "building",
+            "chain": "worship_andean",
+            "level": 2,
+            "count": 3
+          }
+        ]
+      },
+      {
+        "title": "The Akapana",
+        "needs": [
+          {
+            "kind": "building",
+            "chain": "landmark_tiwanaku",
+            "level": 1,
+            "count": 1
+          }
+        ]
+      }
+    ],
+    "reward": {
+      "reputation": 10,
+      "bonus": [
+        {
+          "kind": "orderBp",
+          "value": 200
+        }
+      ]
+    },
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "model knowledge — needs verification"
+    }
+  },
+  {
+    "id": "tiwanaku_colonies",
+    "factions": ["tiwanaku"],
+    "era": "early",
+    "title": "Valleys East and West",
+    "text": "Keep links with the valleys and oases beyond the basin by holding towns there.",
+    "steps": [
+      {
+        "title": "A distant valley",
+        "needs": [
+          {
+            "kind": "holdsSome",
+            "settlements": ["killke", "atacama", "chincha"],
+            "count": 1
+          }
+        ]
+      },
+      {
+        "title": "Two distant valleys",
+        "needs": [
+          {
+            "kind": "holdsSome",
+            "settlements": ["killke", "atacama", "chincha"],
+            "count": 2
+          }
+        ]
+      }
+    ],
+    "reward": {
+      "incomeTurns": 3,
+      "bonus": [
+        {
+          "kind": "farmBp",
+          "value": 300
+        },
+        {
+          "kind": "tradeBp",
+          "value": 300
+        }
+      ]
+    },
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "model knowledge — needs verification. [U] The nature of Tiwanaku's presence in the Cuzco valley and at San Pedro de Atacama (rule, colonies or exchange) is debated."
+    }
+  },
+  {
+    "id": "tiwanaku_dry_years",
+    "factions": ["tiwanaku"],
+    "era": "middle",
+    "title": "Through the Dry Years",
+    "text": "Hold the basin together through the long drought, with better fields and towns that survive.",
+    "steps": [
+      {
+        "title": "Rich fields",
+        "needs": [
+          {
+            "kind": "building",
+            "chain": "farms",
+            "level": 3,
+            "count": 2
+          }
+        ]
+      },
+      {
+        "title": "Three towns of size",
+        "needs": [
+          {
+            "kind": "cityTier",
+            "tier": 3,
+            "count": 3
+          }
+        ]
+      }
+    ],
+    "reward": {
+      "incomeTurns": 2,
+      "bonus": [
+        {
+          "kind": "farmBp",
+          "value": 500
+        },
+        {
+          "kind": "growthBp",
+          "value": 25
+        }
+      ]
+    },
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "model knowledge — needs verification. [U] The long drought linked with Tiwanaku's decline is usually dated c. 1000-1150; the dating is debated."
+    }
+  },
+  {
+    "id": "tiwanaku_mountain_roads",
+    "factions": ["tiwanaku"],
+    "era": "late",
+    "title": "Roads of the Altiplano",
+    "text": "Build roads through the mountains and relays of runners to carry messages across them.",
+    "steps": [
+      {
+        "title": "Roads in two towns",
+        "needs": [
+          {
+            "kind": "building",
+            "chain": "roads",
+            "level": 2,
+            "count": 2
+          }
+        ]
+      },
+      {
+        "title": "Relay runners",
+        "needs": [
+          {
+            "kind": "tech",
+            "tech": "chaski_relays"
+          }
+        ]
+      }
+    ],
+    "reward": {
+      "incomeTurns": 2,
+      "bonus": [
+        {
+          "kind": "orderBp",
+          "value": 200
+        }
+      ]
+    },
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "model knowledge — needs verification"
+    }
+  }
+]
