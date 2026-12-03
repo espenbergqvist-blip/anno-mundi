@@ -1,6 +1,8 @@
 # PROGRESS
 
 ## Current phase
+**Phase 13b — Faces and stories, part 2: battle pages, "while you waited", the Chronicle** (Build Prompt v3, Pillar D items 2, 3 and 6). Started 3 December 2026 on the `phase-13b` branch. Owner decisions: annal voice with a faith-neutral calendar (1b); full battle pages only for the player's own battles (2b); digest inside the turn summary, ranked, top three highlighted (3a). Plan: `docs/PHASE13B_PLAN.md`. Built and tested on 3 December 2026. **Approved by the owner on 3 December 2026.** Report: `docs/PHASE13B_REPORT.md`.
+
 **Phase 13a — Faces and stories, part 1: a harder computer, portraits, event pictures** (Build Prompt v3, Pillar C items 3–4, plus owner requests). Started 3 December 2026 on the `phase-13a` branch; Phase 13 split into 13a and 13b by owner decision. Owner decisions: portrait style A (manuscript miniature); Normal clearly harder. Plan: `docs/PHASE13A_PLAN.md`. Built and tested on 3 December 2026. **Approved by the owner on 3 December 2026, tagged `phase-13a`, merged to `main` and deployed.** Report: `docs/PHASE13A_REPORT.md`.
 
 **Phase 12b — Finding and understanding: cards, outliner, ledger, keys, accessibility** (Build Prompt v3, Pillar C). Started 2 December 2026 on the `phase-12b` branch. Owner decisions: outliner as a slim folding panel on the left; ledger keeps 100 turns in the save; readable font Atkinson Hyperlegible, loaded on demand; cards open on a short hover and pin on click. Plan: `docs/PHASE12B_PLAN.md`. Built and tested on 2 December 2026. **Approved by the owner on 2 December 2026, tagged `phase-12b`, merged to `main` and deployed on 3 December 2026.** The first deploy run hit CI's 25-minute limit (43 browser tests on one machine, all passing); browser tests now run as their own job split over two machines, beside the unit tests; the whole run now takes about 8½ minutes. Report: `docs/PHASE12B_REPORT.md`.
@@ -65,6 +67,11 @@
 - **Phase 8:** hot-seat for 2–8 players with an opaque hand-over screen and save format 10; encyclopedia generated from data; 5-turn tutorial; settings (scroll speed, interface size, colour-blind-safe palette, default pacing) kept in the browser; keyboard shortcut list; credits and licences with full licence texts and a completeness test. Owner requests: fleet sight, right-click boarding, impossible buildings hidden, tear down buildings (20% salvage; not the seat of government).
 
 - **Phase 9:** 1,516 settlements (from 358) by historical density; 41 cultures (16 groups, 40 regional) with names, 120 traits, 40 unique buildings and 106 units; 51 new realms (127 hold land in 1000); save format 11; map and scenarios re-baked; label decluttering; sortedIds cache.
+
+- **Phase 13b:**
+  - battle pages replayed from the battle record (name, plan, portraits, turning points); full page for the player's own battles;
+  - "while you waited": other realms' news in the turn summary ranked by how much it matters to the player, top three highlighted;
+  - the Chronicle: structured entries in the save envelope, annal text at display time, chapters by reign, obituaries, printable export, key Y; save format 13 with migration and fixture.
 
 - **Phase 13a:**
   - harder computer (owner request): war planning with its own work budget; war check on border strength with opportunism, cash reserve and no deficit; war chances raised (personality order fixed); difficulty sets the attack threshold, wall storming, strength test and actions per army per turn (1/2/3/3); armies march on after a win, prefer enemy realms and join sieges; measured before/after over 60 turns of the whole world;
