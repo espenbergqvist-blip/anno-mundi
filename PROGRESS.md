@@ -1,7 +1,7 @@
 # PROGRESS
 
 ## Current phase
-**Phase 15a — Depth that pulls you forward, part 1: a realm with purpose** (Build Prompt v3, Pillar F items 1–3). Started 3 December 2026 on the `phase-15a` branch; Phase 15 split into 15a and 15b by owner decision. Owner decisions: ambitions all open at once; era crises historically brutal (softened on Easy). Plan: `docs/PHASE15_PLAN.md`. Built and tested on 3 December 2026; waiting for the owner's playtest. Report: `docs/PHASE15A_REPORT.md`; playtest: `docs/PLAYTEST_PHASE_15A.md`.
+**Phase 15a — Depth that pulls you forward, part 1: a realm with purpose** (Build Prompt v3, Pillar F items 1–3). Started 3 December 2026 on the `phase-15a` branch; Phase 15 split into 15a and 15b by owner decision. Owner decisions: ambitions all open at once; era crises historically brutal (softened on Easy). Plan: `docs/PHASE15_PLAN.md`. Built and tested on 3 December 2026. **Approved by the owner on 3 December 2026, tagged `phase-15a`, merged to `main` and deployed.** Report: `docs/PHASE15A_REPORT.md`; playtest: `docs/PLAYTEST_PHASE_15A.md`.
 
 **Phase 14b — A world in motion, part 2: things that move** (Build Prompt v3, Pillar D items 1 and 4). Started 3 December 2026 on the `phase-14b` branch, built on `phase-14a` while 14a waits for its playtest. Owner decision (from 14a): event cinematics on by default for the player's moments and world events, skippable, with a Settings switch. Plan: `docs/PHASE14_PLAN.md` (14b section). Built and tested on 3 December 2026. **Approved by the owner on 3 December 2026 (together with 14a), tagged `phase-14b`, merged to `main` and deployed.** Report: `docs/PHASE14B_REPORT.md`; playtest: `docs/PLAYTEST_PHASE_14B.md`.
 
@@ -187,8 +187,7 @@
   - new: `npm run bench`, tests for the fast paths (389 unit tests), checks on every remembered lookup switched on for the whole test suite.
 
 ## Next
-1. Owner playtest of Phase 15a (`docs/PLAYTEST_PHASE_15A.md`), then "approved".
-2. Phase 15b — less clicking, steady pacing: town policies, build and recruit templates, the advisor, pacing tuned from long-run data (`docs/PHASE15_PLAN.md`).
+1. Phase 15b — less clicking, steady pacing: town policies, build and recruit templates, the advisor, pacing tuned from long-run data (`docs/PHASE15_PLAN.md`).
 
 ## Known issues
 - The family-tree timing check (< 1.5 s) and the regional-slice AI timing check (< 3 s) can miss when the machine is busy; both pass when run alone. (The flaky "usable at 200%" browser test was fixed on 3 December 2026: the town window's height limit now includes its padding and border.)
