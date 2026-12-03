@@ -41,6 +41,7 @@ import {
   makeSave,
   trimLedger,
   type LedgerEntry,
+  type ChronicleEntry,
   newGame,
   orderBreakdown,
   perTurn,
@@ -117,6 +118,8 @@ import {
 } from './staticData.ts';
 import { factionColor, INDEPENDENT_COLOR, setColourBlind } from './colors.ts';
 import { seenBy } from './workerVis.ts';
+import { chronicleStart, chronicleView, recordChronicle } from './chronicle.ts';
+import type { ChronicleView } from '@anno/ui';
 
 /** Game-wide view sent to the screen after every change. */
 export interface WorkerGameView {
@@ -215,6 +218,8 @@ let current: GameState | null = null;
 let log: Command[][] = [];
 /** Phase 12b: the message ledger, written by the interface and kept in saves. */
 let ledger: LedgerEntry[] = [];
+/** Phase 13b: the Chronicle of the whole campaign, recorded here after each resolved turn. */
+let chronicle: ChronicleEntry[] = [];
 
 /** Counts changes of the game state, for the screen (see WorkerGameView.revision). */
 let revision = 0;
@@ -1187,6 +1192,7 @@ const api = {
     pending = [];
     log = [];
     ledger = [];
+    chronicle = chronicleStart(turnStart, []);
     active = 0;
     revision++;
     return view();
@@ -1411,6 +1417,9 @@ const api = {
       courtSettings,
       diplomacySettings,
     );
+    // Phase 13b: the Chronicle notes what this turn changed (display only, outside the state).
+    chronicle.push(...recordChronicle(world, turnStart, r.state, r.events));
+    chronicle.push(...chronicleStart(r.state, chronicle));
     turnStart = r.state;
     current = r.state;
     revision++;
@@ -1438,7 +1447,7 @@ const api = {
     const withActive = { ...s, meta: { ...s.meta, activePlayer: active } };
     const hash = currentHash();
     const bytes = gzipSync(
-      strToU8(JSON.stringify(makeSave(withActive, log, gameVersion, hash, ledger))),
+      strToU8(JSON.stringify(makeSave(withActive, log, gameVersion, hash, ledger, chronicle))),
       {
         level: SAVE_GZIP_LEVEL,
       },
@@ -1455,6 +1464,10 @@ const api = {
     return ledger
       .filter((e) => e.faction === faction)
       .map((e) => ({ ...e, ...dateOfTurn(e.turn, m.pacing, m.startYear) }));
+  },
+  /** Phase 13b: one realm's Chronicle, with every name it needs. */
+  chronicleOf(faction: string): ChronicleView {
+    return chronicleView(world, game(), chronicle, faction);
   },
   /** The current state hash (shown in the debug overlay). */
   stateHash: (): string => currentHash(),
@@ -1489,6 +1502,7 @@ const api = {
     active = Math.min(r.save.state.meta.activePlayer ?? 0, r.save.state.players.length - 1);
     log = r.save.recentLog;
     ledger = r.save.ledger;
+    chronicle = [...r.save.chronicle, ...chronicleStart(r.save.state, r.save.chronicle)];
     revision++;
     return {
       ok: true,

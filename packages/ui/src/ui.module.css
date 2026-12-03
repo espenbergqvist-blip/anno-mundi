@@ -2270,3 +2270,125 @@ input[type='radio'] {
   padding: 2px 10px;
   font-size: 13px;
 }
+
+/* Phase 13b: the Chronicle, a manuscript book of reigns. */
+.chronicleWindow {
+  composes: dialogTree;
+  width: min(820px, calc(100vw / var(--ui-scale, 1) - 32px));
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  padding: 0;
+}
+.chronicleTop {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 12px;
+  padding: 16px 22px 8px;
+  border-bottom: var(--hairline);
+}
+.chronicleTitle {
+  margin: 0;
+  font-family: var(--heading-font);
+  color: var(--heading);
+}
+.chronicleSub {
+  margin: 4px 0 0;
+  font-style: italic;
+  color: var(--ink-soft);
+  font-size: 14px;
+}
+.chronicleButtons {
+  display: flex;
+  gap: 6px;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+}
+.chronicleToc {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  padding: 6px 22px;
+  border-bottom: var(--hairline);
+}
+.chronicleBook {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  padding: 8px 40px 28px;
+  font-family: var(--book);
+  font-size: 16px;
+  line-height: 1.6;
+}
+.chronicleChapter {
+  padding-top: 18px;
+}
+.chronicleChapter + .chronicleChapter {
+  margin-top: 18px;
+  border-top: 1px solid rgba(var(--line-rgb), 0.45);
+}
+.chronicleHead {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  margin-bottom: 10px;
+}
+.chronicleChapterTitle {
+  margin: 0;
+  font-family: var(--heading-font);
+  color: var(--heading);
+  font-size: 20px;
+}
+.chronicleYears {
+  font-style: italic;
+  color: var(--ink-soft);
+}
+.chronicleText,
+.chronicleDropCap {
+  margin: 0 0 10px;
+  text-align: justify;
+  hyphens: auto;
+}
+.chronicleDropCap::first-letter {
+  float: left;
+  font-family: var(--display);
+  font-size: 3.2em;
+  line-height: 0.85;
+  padding: 4px 6px 0 0;
+  color: var(--accent);
+}
+.chronicleYear {
+  font-variant: small-caps;
+  font-weight: 700;
+  color: var(--accent);
+  margin-right: 6px;
+}
+.obituary {
+  margin: 16px 0 4px;
+  padding: 12px 16px;
+  border: 3px double var(--gold-dim);
+  background: var(--raise);
+  border-radius: var(--radius-small);
+}
+.obituaryTitle {
+  margin: 0 0 8px;
+  text-align: center;
+  font-family: var(--heading-font);
+  color: var(--heading);
+  font-size: 16px;
+  letter-spacing: 0.04em;
+}
+.obituaryWho {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+  margin-bottom: 8px;
+}
+.obituaryName {
+  font-weight: 700;
+  font-size: 17px;
+}
+.obituaryLine {
+  margin: 0 0 4px;
+}
