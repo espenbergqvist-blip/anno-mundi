@@ -5,6 +5,7 @@
  * ships of their culture (longships, galleys, dhows, junks, canoes); agents are robed figures.
  */
 import * as THREE from 'three';
+import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 import type { AgentMarker, ArmyMarker } from '@anno/render';
 import { box, cloth, cone, cyl, mergeParts, part, swayMaterial, type RGB } from './geometry.ts';
 
@@ -470,10 +471,10 @@ export function armyModel(a: ArmyMarker): THREE.Object3D {
   } else {
     parts.push(...formation(a, banner));
   }
-  // The realm's standard (with a crown when a member of the ruling family leads).
+  // The realm's standard (with a crown when a member of the ruling family leads). The flag itself
+  // is its own piece (below) that turns to face the camera, so its emblem can be seen.
   const poleH = a.fleet ? 0.34 : 0.3;
   parts.push(part(cyl(0.004, 0.004, poleH, 5), DARK, [-0.12, 0, -0.06]));
-  parts.push(cloth(box(0.003, 0.07, 0.11), banner, [-0.12, poleH - 0.075, -0.005]));
   if (a.royal)
     parts.push(
       part(
@@ -486,19 +487,77 @@ export function armyModel(a: ArmyMarker): THREE.Object3D {
       ),
     );
   const geometry = mergeParts(parts);
-  if (a.spent) {
-    // An army with no movement left is drawn darker.
-    const c = geometry.getAttribute('color');
-    for (let i = 0; i < c.count; i++)
-      c.setXYZ(i, c.getX(i) * 0.5, c.getY(i) * 0.5, c.getZ(i) * 0.5);
-  }
+  const flagGeometry = mergeParts([
+    cloth(box(0.003, 0.07, 0.11), banner, [0, poleH - 0.075, 0.055]),
+  ]);
+  if (a.spent)
+    for (const geo of [geometry, flagGeometry]) {
+      // An army with no movement left is drawn darker.
+      const c = geo.getAttribute('color');
+      for (let i = 0; i < c.count; i++)
+        c.setXYZ(i, c.getX(i) * 0.5, c.getY(i) * 0.5, c.getZ(i) * 0.5);
+    }
   const mesh = new THREE.Mesh(geometry, MAT);
   mesh.castShadow = true;
   const g = new THREE.Group();
   g.add(mesh);
+  // Phase 14b: the flag at the top of the pole, with the realm's emblem on both faces. The map
+  // turns it (`userData.flag`) so it faces the camera and flies out to the side.
+  const flag = new THREE.Group();
+  flag.position.set(-0.12, 0, -0.06);
+  const cloth3d = new THREE.Mesh(flagGeometry, MAT);
+  cloth3d.castShadow = true;
+  flag.add(cloth3d);
+  if (a.emblem) flag.add(emblemOnBanner(a.emblem, poleH));
+  g.add(flag);
+  g.userData['flag'] = flag;
   // A number plate showing the units (ships), facing the camera.
   g.add(numberSprite(a.units, a.color));
   return g;
+}
+
+/** Emblem materials by image URL (drawn once at 128 px from the emblem's SVG). */
+const emblemMats = new Map<string, THREE.MeshStandardMaterial>();
+function emblemMaterial(url: string): THREE.MeshStandardMaterial {
+  let m = emblemMats.get(url);
+  if (m) return m;
+  const canvas = document.createElement('canvas');
+  canvas.width = canvas.height = 128;
+  const tex = new THREE.CanvasTexture(canvas);
+  tex.colorSpace = THREE.SRGBColorSpace;
+  m = swayMaterial({ map: tex, transparent: true, alphaTest: 0.35, roughness: 0.8 });
+  const img = new Image();
+  img.onload = () => {
+    canvas.getContext('2d')!.drawImage(img, 0, 0, 128, 128);
+    tex.needsUpdate = true;
+  };
+  img.src = url;
+  emblemMats.set(url, m);
+  return m;
+}
+
+/**
+ * The emblem as two small squares on the flag's faces (the flag is a thin cloth across z, from
+ * the pole at z 0 to 0.11, facing ±x), with the cloth's ripple weights so both move together.
+ */
+function emblemOnBanner(url: string, poleH: number): THREE.Mesh {
+  const SIZE = 0.058;
+  const faces: THREE.BufferGeometry[] = [];
+  for (const side of [1, -1]) {
+    const g = new THREE.PlaneGeometry(SIZE, SIZE, 6, 1);
+    g.rotateY((side * Math.PI) / 2);
+    // (The flag's box stands on its base: its middle is 0.035 above poleH − 0.075.)
+    g.translate(side * 0.0022, poleH - 0.04, 0.055);
+    const pos = g.getAttribute('position');
+    const wave = new Float32Array(pos.count);
+    for (let i = 0; i < pos.count; i++) wave[i] = Math.max(0, pos.getZ(i)) / 0.11;
+    g.setAttribute('wave', new THREE.BufferAttribute(wave, 1));
+    faces.push(g);
+  }
+  const geometry = mergeGeometries(faces)!;
+  const mesh = new THREE.Mesh(geometry, emblemMaterial(url));
+  mesh.renderOrder = 1;
+  return mesh;
 }
 
 const spriteCache = new Map<string, THREE.SpriteMaterial>();

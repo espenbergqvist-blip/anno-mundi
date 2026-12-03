@@ -1243,7 +1243,10 @@ export function App({ map, worker }: { map: MapInput; worker: Comlink.Remote<Wor
     void worker.armies().then((list) => {
       if (live) {
         armiesRef.current = list;
-        viewRef.current?.setArmies(list);
+        // Phase 14b: banners carry the realm's emblem on the 3D map.
+        viewRef.current?.setArmies(
+          settings.map === '3d' ? list.map((a) => ({ ...a, emblem: emblemUrl(a.owner) })) : list,
+        );
       }
     });
     void worker.agents().then((list) => {
@@ -1259,7 +1262,7 @@ export function App({ map, worker }: { map: MapInput; worker: Comlink.Remote<Wor
     return () => {
       live = false;
     };
-  }, [game, mapReady, worker, screen]);
+  }, [game, mapReady, worker, screen, settings.map]);
 
   // Details of the selected agent, refreshed after every change.
   useEffect(() => {

@@ -120,6 +120,10 @@ export interface ArmyMarker {
   kinds?: readonly (
     'spear' | 'infantry' | 'archer' | 'cavalry' | 'horseArcher' | 'camel' | 'elephant' | 'siege'
   )[];
+  /** Phase 14b: the route walked since the map last showed it, from the old tile to `col`/`row`. */
+  trail?: readonly { col: number; row: number }[];
+  /** Phase 14b: the owner's emblem as an image URL, shown on the army's banner (3D map). */
+  emblem?: string;
 }
 
 /** What a click on the map hit. `button` 0 = left (select), 2 = right (order). */

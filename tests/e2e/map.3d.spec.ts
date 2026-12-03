@@ -5,7 +5,11 @@ type Hooks = {
   screenPositionOf(id: string): { x: number; y: number } | null;
   screenPositionOfArmy(id: string): { x: number; y: number } | null;
   screenPositionOfTile(col: number, row: number): { x: number; y: number };
-  view: { getCamera(): { ppt: number }; centerOn(c: number, r: number, ppt?: number): void };
+  view: {
+    getCamera(): { ppt: number };
+    centerOn(c: number, r: number, ppt?: number): void;
+    debugMarches(): number;
+  };
 };
 const anno = (page: Page) =>
   page.evaluate(() => Boolean((window as unknown as { __anno?: Hooks }).__anno));
@@ -57,6 +61,14 @@ test('the 3D map: select a city, form and march an army, political view, end a t
     (window as unknown as { __anno: Hooks }).__anno.screenPositionOfTile(822, 120),
   );
   await page.mouse.click(west.x, west.y, { button: 'right' });
+  // Phase 14b: it walks its route rather than jumping.
+  await expect
+    .poll(
+      () =>
+        page.evaluate(() => (window as unknown as { __anno: Hooks }).__anno.view.debugMarches()),
+      { intervals: [50], timeout: 5_000 },
+    )
+    .toBeGreaterThan(0);
   await expect(army).not.toContainText('100%', { timeout: 15_000 });
 
   // The political view and back.

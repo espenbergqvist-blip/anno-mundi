@@ -1,5 +1,6 @@
 /// <reference lib="webworker" />
 import { prosperity } from './prosperity.ts';
+import { walkedRoute } from './trails.ts';
 import * as Comlink from 'comlink';
 import { gunzipSync, gzipSync, strFromU8, strToU8 } from 'fflate';
 import {
@@ -231,6 +232,38 @@ let chronicle: ChronicleEntry[] = [];
 let scars: Record<string, number> = {};
 
 /** Notes sacks among `events`, as happening in `turn`. */
+/**
+ * Phase 14b: the routes armies and fleets walked since the map last showed them (display only),
+ * by id, as tile lists from where they stood to where they stand.
+ */
+let trails: Record<string, number[]> = {};
+
+/** Notes the routes walked from `before` to `after` under the given move orders. */
+function noteTrails(
+  before: GameState,
+  after: GameState,
+  orders: readonly Command[],
+  withPlans: boolean,
+): void {
+  trails = {};
+  const paths = new Map<string, number[][]>();
+  for (const c of orders) {
+    const id = c.type === 'MoveArmy' ? c.armyId : c.type === 'MoveFleet' ? c.fleetId : null;
+    if (id === null || !('path' in c)) continue;
+    paths.set(id, [...(paths.get(id) ?? []), c.path]);
+  }
+  const note = (id: string, from: number | undefined, to: number | undefined, plan?: number[]) => {
+    if (from === undefined || to === undefined || from === to) return;
+    const segs = paths.get(id) ?? (withPlans && plan ? [plan] : []);
+    const route = walkedRoute(from, to, segs, MAP_COLS);
+    if (route) trails[id] = route;
+  };
+  for (const id of sortedIds(after.armies))
+    note(id, before.armies[id]?.tile, after.armies[id]!.tile, before.armies[id]?.plan);
+  for (const id of sortedIds(after.fleets))
+    note(id, before.fleets[id]?.tile, after.fleets[id]!.tile, before.fleets[id]?.plan);
+}
+
 function noteScars(events: readonly GameEvent[], turn: number): void {
   for (const e of events)
     if (e.type === 'SettlementCaptured' && e.sacked) scars[e.settlementId] = turn;
@@ -774,6 +807,12 @@ function settlementAt(tile: number): string | null {
   return null;
 }
 
+/** Phase 14b: the route walked since the last view, as map tiles (3D marching). */
+function trailOf(id: string): { trail?: { col: number; row: number }[] } {
+  const t = trails[id];
+  return t ? { trail: t.map((tile) => colRow(tile)) } : {};
+}
+
 function armyMarkers() {
   const s = game();
   const seen = visibleArmyIds(world, s, playerFaction());
@@ -806,6 +845,7 @@ function armyMarkers() {
           : 0,
         // What the army is made of, in order (3D figures by kind of troop).
         kinds: a.units.map((u) => figureKind(unitById.get(u.unit)?.tags ?? [])),
+        ...trailOf(id),
       };
     });
 }
@@ -1239,6 +1279,7 @@ const api = {
     ledger = [];
     chronicle = chronicleStart(turnStart, []);
     scars = {};
+    trails = {};
     active = 0;
     revision++;
     return view();
@@ -1251,10 +1292,13 @@ const api = {
   ):
     | { ok: true; view: WorkerGameView; events: GameEvent[]; labels: EventLabels }
     | { ok: false; reason: string } {
-    const r = applyCommands(world, game(), [cmd]);
+    const before = game();
+    const r = applyCommands(world, before, [cmd]);
     const rejected = r.events.find((e) => e.type === 'CommandRejected');
     if (rejected && rejected.type === 'CommandRejected')
       return { ok: false, reason: rejected.reason };
+    // Phase 14b: the army or fleet marches along its order on the 3D map.
+    noteTrails(before, r.state, [cmd], false);
     pending.push(cmd);
     current = r.state;
     // A town the player sacks shows its ruins at once.
@@ -1262,7 +1306,13 @@ const api = {
     revision++;
     return { ok: true, view: view(), events: r.events, labels: labelsFor(r.events) };
   },
-  armies: () => [...armyMarkers(), ...fleetMarkers(world, game(), playerFaction(), MAP_COLS)],
+  armies: () => [
+    ...armyMarkers(),
+    ...fleetMarkers(world, game(), playerFaction(), MAP_COLS).map((f) => ({
+      ...f,
+      ...trailOf(f.id),
+    })),
+  ],
   fleetDetail: (id: string) => fleetDetail(world, game(), id, playerFaction(), MAP_COLS),
   fleetOrder: (id: string, col: number, row: number) =>
     fleetOrder(world, game(), id, col, row, MAP_COLS),
@@ -1501,6 +1551,9 @@ const api = {
     chronicle.push(...chronicleStart(r.state, chronicle));
     noteScars(r.events, turnStart.meta.turn);
     scars = trimScars(scars, r.state.meta.turn);
+    // Phase 14b: everyone's marches this turn, from where the map shows them now (the players'
+    // own orders were already shown as they were given; the log begins with them).
+    noteTrails(game(), r.state, r.log.slice(pending.length), true);
     turnStart = r.state;
     current = r.state;
     revision++;
@@ -1587,6 +1640,7 @@ const api = {
     ledger = r.save.ledger;
     chronicle = [...r.save.chronicle, ...chronicleStart(r.save.state, r.save.chronicle)];
     scars = { ...r.save.scars };
+    trails = {};
     revision++;
     return {
       ok: true,

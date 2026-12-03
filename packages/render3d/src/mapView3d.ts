@@ -23,6 +23,7 @@ import { makeDepthTexture, makeWater } from './water.ts';
 import { makeReliefTexture } from './relief.ts';
 import { loadGroundTextures } from './groundTextures.ts';
 import { setTownSurfaces } from './townSurfaces.ts';
+import { Marches, type Ground, type MarchPoint } from './marching.ts';
 import { makePost } from './post.ts';
 import { makeSky } from './sky.ts';
 import { swayTime } from './geometry.ts';
@@ -266,6 +267,22 @@ export async function createMapView3D(host: HTMLElement, opts: MapViewOptions): 
   fxRoot.add(roads.group);
   const traffic = new Traffic(field, cols);
   fxRoot.add(traffic.group);
+  // Phase 14b: armies and fleets walk the route they took, raising dust or marking the snow.
+  let snowNow = { north: -1, south: -1 };
+  let seasonNow: string = 'summer';
+  const DUSTY = new Set(['desert', 'steppe']);
+  const DUSTY_IN_SUMMER = new Set(['plains', 'grassland', 'hills']);
+  const marchGround = (tile: number): Ground => {
+    const t = map.snowTier[tile]!;
+    const level = Math.floor(tile / cols) >= map.equatorRow ? snowNow.south : snowNow.north;
+    if (t !== map.noSnow && t <= level) return 2;
+    const key = map.terrainKeys[map.terrain[tile]!] ?? '';
+    if (DUSTY.has(key)) return 1;
+    if (seasonNow === 'summer' && DUSTY_IN_SUMMER.has(key)) return 1;
+    return 0;
+  };
+  const marches = new Marches(map, field, marchGround);
+  fxRoot.add(marches.group);
   let trafficRoutes: readonly TradeRouteView[] = [];
   let trafficStale = false;
   let trafficBuilt = 0;
@@ -788,6 +805,14 @@ export async function createMapView3D(host: HTMLElement, opts: MapViewOptions): 
     for (const [, o] of armyObjs) {
       o.obj.position.x = wrapX(o.x);
       o.obj.scale.setScalar(unitScale);
+      // Phase 14b: the flag faces the camera (its faces look along its local x).
+      const flag = o.obj.userData['flag'] as THREE.Object3D | undefined;
+      if (flag)
+        flag.rotation.y =
+          Math.atan2(
+            -(camera.position.z - o.obj.position.z),
+            camera.position.x - o.obj.position.x,
+          ) - o.obj.rotation.y;
     }
     for (const [, o] of agentObjs) {
       o.obj.position.x = wrapX(o.x);
@@ -1042,6 +1067,11 @@ export async function createMapView3D(host: HTMLElement, opts: MapViewOptions): 
     cloudTime.value = now / 1000;
     swayTime.value = now / 1000;
     smokeTime.value = now / 1000;
+    if (marches.active) {
+      marches.update(now / 1000, smokeScale.value);
+      marches.group.position.x = Math.round((cam.tx - cols / 2) / cols) * cols;
+      dirty = true;
+    }
     atmosphere.update(
       now,
       cam.tx,
@@ -1158,6 +1188,8 @@ export async function createMapView3D(host: HTMLElement, opts: MapViewOptions): 
     debugPath(): number;
     debugTrade(): number;
     debugArmies(): { id: string; x: number; z: number }[];
+    debugMarches(): number;
+    debugPuffs(): number;
     debugGfx(o: {
       dpr?: number;
       post?: boolean;
@@ -1201,6 +1233,14 @@ export async function createMapView3D(host: HTMLElement, opts: MapViewOptions): 
         }
       }
       dirty = true;
+    },
+    /** Tests: how many armies and fleets are marching now (Phase 14b). */
+    debugMarches() {
+      return marches.count;
+    },
+    /** Tests: dust puffs and snow marks made so far (Phase 14b). */
+    debugPuffs() {
+      return marches.puffsMade;
     },
     /** Tests and screenshots: where the armies stand (world x/z). */
     debugArmies() {
@@ -1280,6 +1320,7 @@ export async function createMapView3D(host: HTMLElement, opts: MapViewOptions): 
       const keep = new Set(list.map((a) => a.id));
       for (const [id, o] of armyObjs)
         if (!keep.has(id)) {
+          marches.stop(id);
           armyRoot.remove(o.obj);
           armyObjs.delete(id);
         }
@@ -1294,12 +1335,49 @@ export async function createMapView3D(host: HTMLElement, opts: MapViewOptions): 
         const key = JSON.stringify(a);
         const old = armyObjs.get(a.id);
         if (old && old.obj.userData['key'] === key) continue;
-        if (old) armyRoot.remove(old.obj);
+        // Phase 14b: a route that starts where the army was drawn is walked, not jumped.
+        const trail = a.trail;
+        const from = old?.obj.userData['tile'] as string | undefined;
+        const walk =
+          old &&
+          trail &&
+          trail.length >= 2 &&
+          from === `${trail[0]!.col},${trail[0]!.row}` &&
+          trail[trail.length - 1]!.col === a.col &&
+          trail[trail.length - 1]!.row === a.row;
+        const start = old ? { x: old.x, z: old.z, y: old.y } : null;
+        if (old) {
+          marches.stop(a.id);
+          armyRoot.remove(old.obj);
+        }
         const obj = armyModel(a);
         obj.userData['key'] = key;
+        obj.userData['tile'] = `${a.col},${a.row}`;
         obj.position.set(x, y, z);
         armyRoot.add(obj);
-        armyObjs.set(a.id, { obj, x, z, y });
+        const entry = { obj, x, z, y };
+        armyObjs.set(a.id, entry);
+        if (walk && start) {
+          const pts: MarchPoint[] = [
+            { x: start.x, z: start.z, tile: trail[0]!.row * cols + trail[0]!.col },
+          ];
+          for (let i = 1; i < trail.length - 1; i++) {
+            const t = trail[i]!;
+            // Unwrapped across the east–west seam, so the march takes the short way.
+            let tx = t.col + 0.5;
+            const prev = pts[pts.length - 1]!.x;
+            tx += Math.round((prev - tx) / cols) * cols;
+            pts.push({ x: tx, z: t.row + 0.5, tile: t.row * cols + t.col });
+          }
+          let ex = x;
+          ex += Math.round((pts[pts.length - 1]!.x - ex) / cols) * cols;
+          pts.push({ x: ex, z, tile: a.row * cols + a.col });
+          entry.x = start.x;
+          entry.z = start.z;
+          entry.y = start.y;
+          obj.position.set(start.x, start.y, start.z);
+          marches.start(a.id, obj, entry, pts, !!a.fleet, performance.now() / 1000);
+        }
       }
       dirty = true;
     },
@@ -1413,10 +1491,12 @@ export async function createMapView3D(host: HTMLElement, opts: MapViewOptions): 
       });
     },
     setSnow(levels: SnowLevels) {
+      snowNow = { north: levels.north, south: levels.south };
       // Blends over a few seconds in the frame loop (atmosphere.ts).
       atmosphere.setSnow(levels.north, levels.south, performance.now());
     },
     setSeason(season) {
+      seasonNow = season ?? 'summer';
       atmosphere.setSeason(season, performance.now());
     },
     setPolitical(regionColors, patterns) {
