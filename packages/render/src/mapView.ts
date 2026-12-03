@@ -136,6 +136,11 @@ export interface MapView {
   /** Shows snow for the given levels, cross-fading from the previous ones. */
   setSnow(levels: SnowLevels): void;
   /**
+   * Phase 14a (3D map): the season for the colour grade and the weather (display only). The game
+   * has summer and winter turns (null in one-turn-a-year games); spring and autumn are previews.
+   */
+  setSeason?(season: 'spring' | 'summer' | 'autumn' | 'winter' | null): void;
+  /**
    * Political view: a CSS colour per region index (null = no tint), or null to hide it.
    * Call again whenever owners change. Phase 12b: in colour-blind mode, a pattern number per
    * region index (patterns.ts; null = plain) drawn over the tint.

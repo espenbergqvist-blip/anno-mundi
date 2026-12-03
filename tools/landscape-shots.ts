@@ -17,12 +17,16 @@ const ONLY = onlyArg > 0 ? process.argv[onlyArg + 1]!.split(',') : null;
 /** Tile column and row from longitude and latitude (0.25° tiles from 72° N). */
 const at = (lon: number, lat: number): [number, number] => [(lon + 180) * 4, (72 - lat) * 4];
 
+type Season = 'spring' | 'summer' | 'autumn' | 'winter';
+/** A shot may preview a season (display only): the season's colours and its snow (north, south). */
 const SHOTS: {
   name: string;
   where: [number, number];
   ppt: number;
   /** Display switches for the shot (see debugGfx in the 3D view), reset afterwards. */
   gfx?: Record<string, unknown>;
+  season?: Season;
+  snow?: [number, number];
 }[] = [
   { name: 'sacked', where: at(22.95, 40.64), ppt: 300, gfx: { ruins: 0.3 } },
   { name: 'rebuilding', where: at(22.95, 40.64), ppt: 300, gfx: { ruins: 4 } },
@@ -41,6 +45,46 @@ const SHOTS: {
   { name: 'nile_close', where: at(31.2, 27.2), ppt: 160 },
   { name: 'forest_close', where: at(25.5, 46.5), ppt: 160 },
   { name: 'constantinople_near', where: at(28.9, 41.0), ppt: 48 },
+  // Seasons and weather (Phase 14a task 5).
+  {
+    name: 'seasons_balkans_summer',
+    where: at(22.5, 44.6),
+    ppt: 24,
+    season: 'summer',
+    snow: [-1, 1],
+  },
+  {
+    name: 'seasons_balkans_autumn',
+    where: at(22.5, 44.6),
+    ppt: 24,
+    season: 'autumn',
+    snow: [-1, -1],
+  },
+  {
+    name: 'seasons_balkans_winter',
+    where: at(22.5, 44.6),
+    ppt: 24,
+    season: 'winter',
+    snow: [1, -1],
+  },
+  {
+    name: 'seasons_forest_winter',
+    where: at(25.5, 46.5),
+    ppt: 160,
+    season: 'winter',
+    snow: [2, -1],
+  },
+  {
+    name: 'seasons_forest_autumn',
+    where: at(25.5, 46.5),
+    ppt: 160,
+    season: 'autumn',
+    snow: [-1, -1],
+  },
+  { name: 'seasons_north_winter', where: at(20, 65), ppt: 40, season: 'winter', snow: [2, -1] },
+  { name: 'seasons_aurora', where: at(20, 65.5), ppt: 20, season: 'winter', snow: [2, -1] },
+  { name: 'seasons_sahara_summer', where: at(9, 25), ppt: 48, season: 'summer', snow: [-1, 1] },
+  { name: 'seasons_river_winter', where: at(31.2, 30.6), ppt: 48, season: 'winter', snow: [1, -1] },
 ];
 
 mkdirSync(OUT, { recursive: true });
@@ -75,6 +119,31 @@ try {
     type Gfx = { __anno: { view: { debugGfx(o: Record<string, unknown>): void } } };
     if (s.gfx)
       await page.evaluate((g) => (window as unknown as Gfx).__anno.view.debugGfx(g), s.gfx);
+    if (s.season) {
+      const [season, north, south] = [s.season, s.snow?.[0] ?? -1, s.snow?.[1] ?? -1] as const;
+      await page.evaluate(
+        ([season, north, south]) => {
+          const v = (
+            window as unknown as {
+              __anno: {
+                view: {
+                  setSnow(l: { north: number; south: number }): void;
+                  setSeason?(s: string): void;
+                  debugGfx(o: { fog?: boolean }): void;
+                };
+              };
+            }
+          ).__anno.view;
+          // The whole land in sight, so the season shows everywhere (pictures only).
+          v.debugGfx({ fog: false });
+          v.setSeason?.(season);
+          v.setSnow({ north, south });
+        },
+        [season, north, south] as const,
+      );
+      // The season blends in over a few seconds.
+      await page.waitForTimeout(2000);
+    }
     await page.waitForTimeout(2500);
     await page.screenshot({ path: join(OUT, `${s.name}.png`) });
     if (s.gfx?.['ruins'] !== undefined)

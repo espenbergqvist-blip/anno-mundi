@@ -35,7 +35,8 @@ import { cloudShade, cloudShow, cloudTime, makeClouds, paperMix } from './clouds
 import { settlementModel, siegeRing, townRadius } from './settlements.ts';
 import { agentModel, armyModel } from './armies.ts';
 import { forestFor } from './forests.ts';
-import { linkTreeFog } from './treeImpostors.ts';
+import { linkTreeFog, linkTreeSeasons } from './treeImpostors.ts';
+import { Atmosphere } from './atmosphere.ts';
 import { riverMesh } from './rivers.ts';
 import { tradeRoutes, tradeTime } from './trade.ts';
 
@@ -161,6 +162,7 @@ export async function createMapView3D(host: HTMLElement, opts: MapViewOptions): 
   const overlays = makeOverlays(map);
   const terrain = makeTerrainMaterial(map, overlays, makeReliefTexture(field));
   linkTreeFog(terrain.uniforms.uFog, terrain.uniforms.uFogOn, map.cols, map.rows);
+  linkTreeSeasons(terrain.uniforms);
   // The photographed ground materials arrive after the map is shown (art upgrade, step 1).
   void loadGroundTextures()
     .then((g) => {
@@ -200,6 +202,14 @@ export async function createMapView3D(host: HTMLElement, opts: MapViewOptions): 
   scene.add(clouds);
   const sky = makeSky(haze, sunDir);
   scene.add(sky);
+  // Phase 14a: snow and season blends, weather, mist, heat haze, northern lights.
+  const atmosphere = new Atmosphere(
+    { north: terrain.uniforms.uSnowNorth, south: terrain.uniforms.uSnowSouth },
+    terrain.uniforms.uNoise.value,
+    rows,
+    map.equatorRow,
+  );
+  scene.add(atmosphere.group);
   scene.add(water.mesh);
 
   // ---- layers for markers ----
@@ -957,6 +967,7 @@ export async function createMapView3D(host: HTMLElement, opts: MapViewOptions): 
     post.setQuality(low ? 'low' : 'high');
     clouds.visible = !low;
     cloudShade.value = low ? 0 : 1;
+    atmosphere.setLow(low);
     for (const p of smokeMeshes) p.visible = !low;
     sun.shadow.mapSize.set(
       graphics === 'medium' || low ? 1024 : 2048,
@@ -1018,6 +1029,13 @@ export async function createMapView3D(host: HTMLElement, opts: MapViewOptions): 
     cloudTime.value = now / 1000;
     swayTime.value = now / 1000;
     smokeTime.value = now / 1000;
+    atmosphere.update(
+      now,
+      cam.tx,
+      cam.tz,
+      cam.dist,
+      politicalOn || cinematic ? 0 : 1 - paperMix.value,
+    );
     // Roads are routed a few at a time; travellers walk their routes close in.
     if (roads.work(3)) trafficStale = true;
     if (trafficStale && now - trafficBuilt > 700) {
@@ -1380,9 +1398,11 @@ export async function createMapView3D(host: HTMLElement, opts: MapViewOptions): 
       });
     },
     setSnow(levels: SnowLevels) {
-      terrain.uniforms.uSnowNorth.value = levels.north;
-      terrain.uniforms.uSnowSouth.value = levels.south;
-      dirty = true;
+      // Blends over a few seconds in the frame loop (atmosphere.ts).
+      atmosphere.setSnow(levels.north, levels.south, performance.now());
+    },
+    setSeason(season) {
+      atmosphere.setSeason(season, performance.now());
     },
     setPolitical(regionColors, patterns) {
       // The political map is a view of the realms: the clouds clear away for it.
@@ -1482,6 +1502,7 @@ export async function createMapView3D(host: HTMLElement, opts: MapViewOptions): 
     },
     destroy() {
       cancelAnimationFrame(raf);
+      atmosphere.dispose();
       ro.disconnect();
       window.removeEventListener('keydown', onKeyDown);
       window.removeEventListener('keyup', onKeyUp);

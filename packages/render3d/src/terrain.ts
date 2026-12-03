@@ -9,6 +9,7 @@ import type { MapInput } from '@anno/render';
 import type { HeightField } from './heights.ts';
 import { placeholderGround } from './groundTextures.ts';
 import { CLOUD_GLSL, CLOUD_HEIGHT, cloudShade, cloudTime, paperMix } from './clouds.ts';
+import { fxTime, SEASON_GLSL, seasonW, weatherShow, weatherTime } from './seasons.ts';
 
 export const CHUNK = 32;
 
@@ -41,6 +42,8 @@ export interface TerrainOverlays {
   fog: THREE.DataTexture;
   /** Snow tier per tile (255 = never). */
   snow: THREE.DataTexture;
+  /** Nearness to a river per tile (255 = on a river; filtered), for the river mist. */
+  river: THREE.DataTexture;
 }
 
 export function makeOverlays(map: MapInput): TerrainOverlays {
@@ -79,7 +82,50 @@ export function makeOverlays(map: MapInput): TerrainOverlays {
   const snow = new THREE.DataTexture(snowBytes, map.cols, map.rows, THREE.RedFormat);
   snow.magFilter = snow.minFilter = THREE.NearestFilter;
   snow.needsUpdate = true;
-  return { region, palette, fog, snow };
+  return { region, palette, fog, snow, river: riverTexture(map) };
+}
+
+/** River tiles at full strength and their neighbours at half, for the river mist (Phase 14a). */
+export function riverNearness(map: MapInput): Uint8Array {
+  const { cols, rows } = map;
+  const on = new Uint8Array(cols * rows);
+  const fl = map.flagBits;
+  for (let r = 0; r < rows; r++)
+    for (let c = 0; c < cols; c++) {
+      const v = map.flags[r * cols + c]!;
+      if (v & fl.riverEast) on[r * cols + c] = on[r * cols + ((c + 1) % cols)] = 1;
+      if (v & fl.riverSouth) {
+        on[r * cols + c] = 1;
+        if (r + 1 < rows) on[(r + 1) * cols + c] = 1;
+      }
+    }
+  const out = new Uint8Array(cols * rows);
+  for (let r = 0; r < rows; r++)
+    for (let c = 0; c < cols; c++) {
+      if (on[r * cols + c]) {
+        out[r * cols + c] = 255;
+        continue;
+      }
+      let near = false;
+      for (let dr = -1; dr <= 1 && !near; dr++)
+        for (let dc = -1; dc <= 1; dc++) {
+          const rr = r + dr;
+          if (rr < 0 || rr >= rows) continue;
+          if (on[rr * cols + ((c + dc + cols) % cols)]) {
+            near = true;
+            break;
+          }
+        }
+      if (near) out[r * cols + c] = 110;
+    }
+  return out;
+}
+
+function riverTexture(map: MapInput): THREE.DataTexture {
+  const t = new THREE.DataTexture(riverNearness(map), map.cols, map.rows, THREE.RedFormat);
+  t.magFilter = t.minFilter = THREE.LinearFilter;
+  t.needsUpdate = true;
+  return t;
 }
 
 export interface TerrainUniforms {
@@ -110,6 +156,12 @@ export interface TerrainUniforms {
   uGroundOn: { value: number };
   /** Phase 12b: one period of the realm patterns, in tiles (set from the camera distance). */
   uPatternTiles: { value: number };
+  /** Phase 14a: seasons and weather (seasons.ts). */
+  uSeasonW: { value: THREE.Vector4 };
+  uWeatherTime: { value: number };
+  uFxTime: { value: number };
+  uWeatherShow: { value: number };
+  uRiver: { value: THREE.Texture };
 }
 
 let noiseTex: THREE.DataTexture | null = null;
@@ -168,6 +220,11 @@ export function makeTerrainMaterial(
     uGroundMean: { value: ground.means },
     uGroundOn: { value: 0 },
     uPatternTiles: { value: 1 },
+    uSeasonW: seasonW,
+    uWeatherTime: weatherTime,
+    uFxTime: fxTime,
+    uWeatherShow: weatherShow,
+    uRiver: { value: o.river },
   };
   const material = new THREE.MeshStandardMaterial({
     vertexColors: true,
@@ -192,7 +249,7 @@ export function makeTerrainMaterial(
 varying vec3 vWPos;
 varying vec3 vWNormal;
 uniform float uCols, uRows, uEquatorRow, uSnowNorth, uSnowSouth, uPolitical, uBorders, uFogOn, uPaletteW;
-uniform sampler2D uRegion, uPalette, uFog, uSnow, uNoise, uRelief;
+uniform sampler2D uRegion, uPalette, uFog, uSnow, uNoise, uRelief, uRiver;
 // Relief at this point (set in the colour step, used for the light): world normal, occlusion,
 // prominence and true slope (0 flat … 1 cliff).
 vec3 gReliefN = vec3(0.0, 1.0, 0.0);
@@ -234,6 +291,7 @@ float vnoise(vec2 p) { return texture(uNoise, (p + 0.5) / 256.0).r; }
 uniform float uCloudTime, uCloudShade, uPaper;
 uniform vec3 uSunDir;
 ${CLOUD_GLSL}
+${SEASON_GLSL}
 float fbm(vec2 p) {
   return vnoise(p) * 0.5 + vnoise(p * 2.03 + 17.0) * 0.3 + vnoise(p * 4.01 + 41.0) * 0.2;
 }
@@ -406,25 +464,9 @@ int regionAt(vec2 tc) {
   float peak = smoothstep(1.35, 1.7, vWPos.y + n * 0.18) * (0.55 + 0.45 * smoothstep(0.1, 0.35, slope));
   gW[7] = peak * 1.5;
   diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.93, 0.95, 0.98), peak * (1.0 - smoothstep(0.6, 0.85, slope)));
-  // Seasonal snow (the simulation's climate rule, by hemisphere).
-  float level = tc.y < uEquatorRow ? uSnowNorth : uSnowSouth;
-  if (level >= 0.0 && vWPos.y > 0.0) {
-    // Which of the four nearest tiles lie under snow, blended between their centres and broken
-    // up with noise: the snowline wanders across the land instead of following tile edges.
-    vec2 g = tc - 0.5;
-    vec2 g0 = floor(g);
-    vec2 gf = g - g0;
-    float s00 = 0.0, s10 = 0.0, s01 = 0.0, s11 = 0.0;
-    for (int k = 0; k < 4; k++) {
-      vec2 o = vec2(float(k & 1), float(k >> 1));
-      ivec2 t = ivec2(int(mod(g0.x + o.x, uCols)), int(clamp(g0.y + o.y, 0.0, uRows - 1.0)));
-      float tr = texelFetch(uSnow, t, 0).r * 255.0;
-      float on = (tr < 254.5 && tr <= level + 0.5) ? 1.0 : 0.0;
-      if (k == 0) s00 = on; else if (k == 1) s10 = on; else if (k == 2) s01 = on; else s11 = on;
-    }
-    float covered = mix(mix(s00, s10, gf.x), mix(s01, s11, gf.x), gf.y);
-    float edge = vnoise(vWPos.xz * 1.6) * 0.6 + vnoise(vWPos.xz * 5.0) * 0.4;
-    float snowAmt = smoothstep(0.38, 0.62, covered + (edge - 0.5) * 0.55);
+  // Seasonal snow (the simulation's climate rule, by hemisphere; seasons.ts), blending in and out.
+  float snowAmt = vWPos.y > 0.0 ? seasonalSnow(tc, vWPos.xz) : 0.0;
+  if (snowAmt > 0.0) {
     gW[7] = max(gW[7], snowAmt * 1.5);
     // Snow lies thinner under woods (the dark canopy shows through) and on steep rock.
     float cover = (0.82 - 0.25 * smoothstep(0.4, 0.7, slope)) * (1.0 - 0.5 * woods * (0.6 + 0.4 * canopy));
@@ -464,6 +506,38 @@ int regionAt(vec2 tc) {
       float strength = mid * uGroundOn * gLand;
       diffuseColor.rgb *= mix(vec3(1.0), clamp(detail / wsum, vec3(0.35), vec3(1.9)), strength);
       gDetailN = nsum / wsum * strength;
+    }
+  }
+  // Seasons and weather (Phase 14a; seasons.ts): the seasonal colour grade, then weather fronts,
+  // river mist in the cool seasons and heat haze over hot deserts in summer. All before the
+  // political tint and the fog of war, which stay as they were.
+  float latN = (uEquatorRow - tc.y) / 4.0;
+  if (gLand > 0.0 && uPaper < 1.0) {
+    float veg = clamp(max(green, woods) * (1.0 - bare), 0.0, 1.0);
+    vec3 graded = seasonGrade(diffuseColor.rgb, latN, veg, 0.0, 0.5);
+    diffuseColor.rgb = mix(diffuseColor.rgb, graded, gLand * (1.0 - 0.7 * snowAmt) * (1.0 - uPaper));
+    float wsh = uWeatherShow * (1.0 - uPaper) * (1.0 - 0.8 * uPolitical) * gLand;
+    if (wsh > 0.0) {
+      diffuseColor.rgb = mix(diffuseColor.rgb, underWeather(diffuseColor.rgb, weatherAt(vWPos.xz, latN, dry)), wsh);
+      vec4 ws = seasonHere(latN);
+      float aLat = abs(latN);
+      // River mist: a faint low haze drifting along the rivers in autumn, winter and spring.
+      float cool = (ws.z + ws.w + 0.5 * ws.x) * smoothstep(22.0, 34.0, aLat) * mid;
+      if (cool > 0.01) {
+        float rv = texture(uRiver, uv).r;
+        if (rv > 0.01) {
+          float drift = vnoise(vWPos.xz * 0.9 + vec2(uFxTime * 0.05, uFxTime * 0.015)) * 0.6 + vnoise(vWPos.xz * 2.3 - uFxTime * 0.03) * 0.4;
+          float mist = rv * cool * smoothstep(0.3, 0.7, drift) * (1.0 - smoothstep(0.25, 0.7, vWPos.y));
+          diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.84, 0.87, 0.9), mist * 0.45 * wsh);
+        }
+      }
+      // Heat haze: hot deserts shimmer pale in the summer sun.
+      float hot = dry * smoothstep(10.0, 18.0, aLat) * (1.0 - smoothstep(38.0, 46.0, aLat)) * (0.3 + 0.7 * ws.y) * (1.0 - alt) * mid;
+      if (hot > 0.01) {
+        float sh = vnoise(vWPos.xz * vec2(4.0, 7.0) + vec2(0.0, uFxTime * 0.6)) - vnoise(vWPos.xz * vec2(2.6, 4.4) + vec2(uFxTime * 0.25, 0.0));
+        float haze = hot * (0.55 + 0.45 * sh);
+        diffuseColor.rgb = mix(diffuseColor.rgb, diffuseColor.rgb * 1.04 + vec3(0.05, 0.042, 0.03), clamp(haze, 0.0, 1.0) * 0.5 * wsh);
+      }
     }
   }
   // The parchment atlas, far out: the land as a hand-drawn map. Paper with a faint wash of the

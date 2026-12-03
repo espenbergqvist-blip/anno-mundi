@@ -980,7 +980,10 @@ export function App({ map, worker }: { map: MapInput; worker: Comlink.Remote<Wor
 
   // Snow follows the season: the hemisphere in winter shows this turn's severity.
   useEffect(() => {
-    if (game) viewRef.current?.setSnow(snowLevels(game.season, game.winterSeverity));
+    if (!game) return;
+    viewRef.current?.setSnow(snowLevels(game.season, game.winterSeverity));
+    // Phase 14a: the season's colours and weather on the 3D map (display only).
+    viewRef.current?.setSeason?.(game.season);
   }, [game, mapReady]);
 
   // First game on page load (the New game dialog opens over it to choose a faction), or the
