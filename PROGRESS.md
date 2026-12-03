@@ -1,6 +1,8 @@
 # PROGRESS
 
 ## Current phase
+**Phase 15b — Depth that pulls you forward, part 2: less clicking, steady pacing** (Build Prompt v3, Pillar F items 4–6). Started 3 December 2026 on the `phase-15b` branch. Owner decisions: policies per town and for the whole realm; automated towns spend a share of income (default 50%) and never take the treasury below a reserve; the advisor is a member of your court; achievements and the Hall of Chronicles wait for a later phase. Plan: `docs/PHASE15_PLAN.md` (15b section). Built and tested on 3 December 2026; **waiting for the owner's playtest and approval.** Report: `docs/PHASE15B_REPORT.md`; playtest: `docs/PLAYTEST_PHASE_15B.md`.
+
 **Phase 15a — Depth that pulls you forward, part 1: a realm with purpose** (Build Prompt v3, Pillar F items 1–3). Started 3 December 2026 on the `phase-15a` branch; Phase 15 split into 15a and 15b by owner decision. Owner decisions: ambitions all open at once; era crises historically brutal (softened on Easy). Plan: `docs/PHASE15_PLAN.md`. Built and tested on 3 December 2026. **Approved by the owner on 3 December 2026, tagged `phase-15a`, merged to `main` and deployed.** Report: `docs/PHASE15A_REPORT.md`; playtest: `docs/PLAYTEST_PHASE_15A.md`.
 
 **Phase 14b — A world in motion, part 2: things that move** (Build Prompt v3, Pillar D items 1 and 4). Started 3 December 2026 on the `phase-14b` branch, built on `phase-14a` while 14a waits for its playtest. Owner decision (from 14a): event cinematics on by default for the player's moments and world events, skippable, with a Settings switch. Plan: `docs/PHASE14_PLAN.md` (14b section). Built and tested on 3 December 2026. **Approved by the owner on 3 December 2026 (together with 14a), tagged `phase-14b`, merged to `main` and deployed.** Report: `docs/PHASE14B_REPORT.md`; playtest: `docs/PLAYTEST_PHASE_14B.md`.
@@ -187,7 +189,8 @@
   - new: `npm run bench`, tests for the fast paths (389 unit tests), checks on every remembered lookup switched on for the whole test suite.
 
 ## Next
-1. Phase 15b — less clicking, steady pacing: town policies, build and recruit templates, the advisor, pacing tuned from long-run data (`docs/PHASE15_PLAN.md`).
+1. Owner playtest of Phase 15b; on approval, merge to `main`, tag `phase-15b` and deploy.
+2. Phase 16 (Build Prompt v3: reach and robustness), after its plan and questions.
 
 ## Known issues
 - The family-tree timing check (< 1.5 s) and the regional-slice AI timing check (< 3 s) can miss when the machine is busy; both pass when run alone. (The flaky "usable at 200%" browser test was fixed on 3 December 2026: the town window's height limit now includes its padding and border.)
@@ -307,12 +310,16 @@
 | 2026-11-29 | Phase 7: emergent historical powers are computer-run only; campaign (Short/Long) chosen at New game, Long by default, final score for all (owner) | Owner decisions at the start of Phase 7 |
 | 2026-11-29 | Phase 6b: full fleets now; events with 2–3 choices; traits per culture and per realm; ports for every city next to water; diplomacy limited by reach that grows with development (owner) | Owner decisions at the start of Phase 6b |
 | 2026-11-29 | Realms with no settlement are destroyed at the end of a turn (religious authorities exempt) | Owner request during Phase 6a |
+| 2026-12-03 | Policies per town plus a realm-wide default; spending is a share of income (default 50%) above a reserve; the advisor is a member of the court; achievements later (owner) | Owner decisions at the start of Phase 15b |
+| 2026-12-03 | Policies run as a planner in `packages/ai` whose commands join the turn log; templates kept in the browser; the advisor display only | Keeps the turn pure and replayable; templates carry from game to game |
+| 2026-12-03 | Realm default and spending slider in the town window ("Whole realm…") rather than a new section of the Ambitions window; the automated badge in the outliner rather than on the map label | Where the player already is when setting a policy; the outliner lists every town at once |
 | 2026-12-03 | Phase 15 split into 15a (ambitions, era crises, rulers with memory) and 15b (policies, templates, advisor, pacing); ambitions all open at once; crises historically brutal, softened on Easy (owner) | Owner decisions at the start of Phase 15 |
 | 2026-12-03 | Save format 15: grievances become memories with reason, place and year; ambitions and crises in the state | Phase 15a; migration and fixture `save_v14.json` |
 | 2026-12-03 | A crisis's world event no longer fires by itself; the crusade adds an emergent realm (Crusader States) that arises only from it | Phase 15a |
 | 2026-11-29 | River crossings cost `army.riverCrossingCost` (600) extra movement instead of ending movement; free where the region city on either bank has Highways (top roads); an army with full movement can always take one step (owner; changes brief §5.8) | Owner report: armies stuck at rivers and unable to turn back |
 
 ## Balance changes log
+- 2026-12-03 (Phase 15b): new `policy.*` (reserve 5 turns of expenses; tax aims grow 0 / fortify 1 / money 3 / order 0; tax lowered below 70% order; "make money" raises tax only above 90%; "keep order" trains below 80%; "fortify" keeps tier + 3 units). Ten recurring realm events (`data/events/realm_events.json`, `recurring_*`, 2–4% a year each) so the later centuries stay eventful (before, every realm event ended by 1200). Policy towns build anything useful after the policy's own wishes.
 - 2026-12-03 (Phase 15a): new `memory.*` (grudges, gratitude, fading by temperament; `diplomacy.grievanceDecay` removed), `ambition.eraYears` [1000, 1150, 1350], `crisis.*` (severity by difficulty 60/100/115/130, care 60%, quarantine 30%, fortify +2 units a town, tribute 20% for 10 years, crusade +2 units and +10/−3 standing), `ai.ambitionTargetPullTiles` 8, `ai.ambitionWarBonusPct` 50.
 - 2026-11-29 (Phase 7): `tech.*` diffusion (base 50, partner 300, border 500, war 300, learning 100/level capped 600, eras need 2 techs); gunpowder spreads at 2–6% of normal (guarded), diffusion needs contact; `difficulty.aiIncomePct` [0,0,15,30], `difficulty.aiAggressionPct` [70,100,115,130]; attitude: schism −15, treasure fleet +15.
 - 2026-11-29 (Phase 6b): `diplomacy.reachKm` 800, `reachKmPerRoad` 200, `reachKmPerMarket` 100, `reachSeaTiles` 60; `army.fleetMovement` 4000; `ai.shipsPerRealm` 4.
