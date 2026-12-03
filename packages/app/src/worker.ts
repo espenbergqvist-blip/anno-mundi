@@ -1,4 +1,5 @@
 /// <reference lib="webworker" />
+import { ambitionsView, crisisStoriesView } from './workerAmbitions.ts';
 import { prosperity } from './prosperity.ts';
 import { walkedRoute } from './trails.ts';
 import * as Comlink from 'comlink';
@@ -1361,7 +1362,13 @@ const api = {
   sanctioned: () => sanctionedView(world, game(), playerFaction()),
   describeItems: (items: DealItem[]) => items.map((i) => describeItem(game(), i)),
   /** Realm events waiting for the player's choice (Phase 6b), with each choice's effects. */
-  stories: () => storiesView(world, game(), playerFaction()),
+  stories: () => [
+    ...storiesView(world, game(), playerFaction()),
+    // Phase 15a: crises waiting for the player's choice, as cards of the same kind.
+    ...crisisStoriesView(world, game(), playerFaction()),
+  ],
+  /** Phase 15a: the Ambitions window. */
+  ambitions: () => ambitionsView(world, game(), playerFaction()),
 
   court: (faction?: string) =>
     courtView(world, game(), faction ?? playerFaction() ?? '', playerFaction()),

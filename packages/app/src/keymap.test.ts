@@ -66,9 +66,9 @@ describe('key map (Phase 12b)', () => {
   });
 
   it('gives a free key without touching the others', () => {
-    const r = assignKey(DEFAULT_KEYMAP, 'endTurn', 'j')!;
+    const r = assignKey(DEFAULT_KEYMAP, 'endTurn', 'q')!;
     expect(r.swapped).toBe(null);
-    expect(r.map.endTurn).toBe('j');
+    expect(r.map.endTurn).toBe('q');
     expect(actionForKey(r.map, 't')).toBe(null);
     for (const id of ACTION_IDS) if (id !== 'endTurn') expect(r.map[id]).toBe(DEFAULT_KEYMAP[id]);
   });
@@ -87,8 +87,8 @@ describe('key map (Phase 12b)', () => {
     expect(parseKeyMap('t')).toBe(DEFAULT_KEYMAP);
     expect(parseKeyMap([1, 2])).toBe(DEFAULT_KEYMAP);
     // Unknown actions are dropped; bad keys take their default.
-    const m = parseKeyMap({ endTurn: 'j', family: 'Escape', tech: 7, nonsense: 'q' });
-    expect(m.endTurn).toBe('j');
+    const m = parseKeyMap({ endTurn: 'q', family: 'Escape', tech: 7, nonsense: 'q' });
+    expect(m.endTurn).toBe('q');
     expect(m.family).toBe('f');
     expect(m.tech).toBe('k');
     expect('nonsense' in m).toBe(false);

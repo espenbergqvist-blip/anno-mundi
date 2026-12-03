@@ -1420,6 +1420,37 @@
 .storyChoice small {
   opacity: 0.8;
 }
+.storyChoice:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+/* Phase 15a: the Ambitions window. */
+.ambition {
+  border: 1px solid var(--gold-dim);
+  border-radius: 4px;
+  padding: 8px 10px;
+  margin: 0 0 8px;
+}
+.ambition h4 {
+  margin: 0 0 2px;
+}
+.ambitionSteps {
+  list-style: none;
+  margin: 6px 0;
+  padding: 0;
+}
+.ambitionSteps li {
+  margin: 2px 0;
+}
+.stepDone {
+  opacity: 0.65;
+}
+.stepLater {
+  opacity: 0.5;
+}
+.needDone {
+  color: var(--ok, #8fbf7a);
+}
 .linkButton {
   background: none;
   border: none;

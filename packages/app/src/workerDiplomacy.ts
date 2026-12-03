@@ -27,6 +27,7 @@ import {
 } from '@anno/sim';
 import { eventPictureById, factionById, religionById, settlementById } from './staticData.ts';
 import { factionColor } from './colors.ts';
+import { wantsOf } from './workerAmbitions.ts';
 
 const factionName = (f: string) =>
   f === 'independent' ? 'Independent' : (factionById.get(f)?.name ?? f);
@@ -64,6 +65,7 @@ export function relationsView(world: World, s: GameState, me: string | null) {
           year: dateOfTurn(m.turn, s.meta.pacing, s.meta.startYear).year,
           place: m.place ? townName(m.place) : null,
         })),
+        wants: wantsOf(world, s, f),
         reputation: s.reputation[f] ?? 0,
         reputationLabel: reputationLabel(s.reputation[f] ?? 0),
         tradeRights: r.tradeRights,

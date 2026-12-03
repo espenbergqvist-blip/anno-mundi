@@ -34,6 +34,8 @@ import {
   Notices,
   type NoticeView,
   TechWindow,
+  AmbitionsWindow,
+  type AmbitionsView,
   Ledger,
   type LedgerLineView,
   Chronicle,
@@ -195,6 +197,7 @@ type Dialog =
   | 'diplomacy'
   | 'family'
   | 'tech'
+  | 'ambitions'
   | 'ledger'
   | 'chronicle'
   | 'encyclopedia'
@@ -693,6 +696,7 @@ export function App({ map, worker }: { map: MapInput; worker: Comlink.Remote<Wor
   const [offers, setOffers] = useState<OfferView[]>([]);
   const [stories, setStories] = useState<StoryView[]>([]);
   const [techs, setTechs] = useState<TechView | null>(null);
+  const [ambitions, setAmbitions] = useState<AmbitionsView | null>(null);
   /** Hot-seat (Phase 8): the hand-over screen between players, and the last resolved turn. */
   const [handover, setHandover] = useState<{
     name: string;
@@ -1804,6 +1808,11 @@ export function App({ map, worker }: { map: MapInput; worker: Comlink.Remote<Wor
     setDialog('tech');
   }, [worker]);
 
+  const openAmbitions = useCallback(async () => {
+    setAmbitions(await worker.ambitions());
+    setDialog('ambitions');
+  }, [worker]);
+
   async function openFamily(pick: string | null = null) {
     const court = await worker.court();
     if (!court) return;
@@ -2183,6 +2192,9 @@ export function App({ map, worker }: { map: MapInput; worker: Comlink.Remote<Wor
       case 'tech':
         if (mine) void openTech();
         break;
+      case 'ambitions':
+        if (mine) void openAmbitions();
+        break;
       case 'ledger':
         if (mine) void openLedger();
         break;
@@ -2425,6 +2437,7 @@ export function App({ map, worker }: { map: MapInput; worker: Comlink.Remote<Wor
       dialog === 'diplomacy' ||
       dialog === 'family' ||
       dialog === 'tech' ||
+      dialog === 'ambitions' ||
       dialog === 'ledger' ||
       dialog === 'chronicle' ||
       dialog === 'encyclopedia'
@@ -2714,6 +2727,7 @@ export function App({ map, worker }: { map: MapInput; worker: Comlink.Remote<Wor
           onDiplomacy={() => void openDiplomacy()}
           onFamily={() => void openFamily()}
           onTech={() => void openTech()}
+          onAmbitions={() => void openAmbitions()}
           onLedger={() => void openLedger()}
           onChronicle={() => void openChronicle()}
           onEncyclopedia={() => setDialog('encyclopedia')}
@@ -2809,7 +2823,16 @@ export function App({ map, worker }: { map: MapInput; worker: Comlink.Remote<Wor
         <StoryDialog
           story={story}
           onChoose={(choice) =>
-            void send({ type: 'ChooseEvent', factionId: me ?? '', key: story.key, choice })
+            void send(
+              story.key.startsWith('crisis:')
+                ? {
+                    type: 'PrepareForCrisis',
+                    factionId: me ?? '',
+                    crisis: story.key.slice('crisis:'.length),
+                    choice,
+                  }
+                : { type: 'ChooseEvent', factionId: me ?? '', key: story.key, choice },
+            )
           }
           onLater={() => setStoryLater((l) => [...l, story.key])}
         />
@@ -2881,6 +2904,9 @@ export function App({ map, worker }: { map: MapInput; worker: Comlink.Remote<Wor
       )}
       {debug && game && <DebugOverlay game={game} stats={stats} hash={debugHash} />}
       {dialog === 'tech' && techs && <TechWindow v={techs} onClose={() => setDialog(null)} />}
+      {dialog === 'ambitions' && ambitions && (
+        <AmbitionsWindow v={ambitions} onClose={() => setDialog(null)} />
+      )}
       {stamp && (
         <SealStamp key={stamp.n} x={stamp.x} y={stamp.y} realm={stamp.realm} onDone={clearStamp} />
       )}

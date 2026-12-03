@@ -26,6 +26,8 @@ export interface TopBarProps {
   /** Phase 4: opens the family tree. */
   onFamily?: (() => void) | undefined;
   onTech?: (() => void) | undefined;
+  /** Phase 15a: opens the Ambitions window. */
+  onAmbitions?: (() => void) | undefined;
   /** Phase 12b: the message ledger. */
   onLedger?: (() => void) | undefined;
   /** Phase 13b: the Chronicle. */
@@ -79,6 +81,7 @@ export function TopBar({
   onDiplomacy,
   onFamily,
   onTech,
+  onAmbitions,
   onLedger,
   onChronicle,
   onEncyclopedia,
@@ -261,6 +264,17 @@ export function TopBar({
           data-testid="tech-button"
         >
           {t('top.tech')}
+        </button>
+      )}
+      {faction && onAmbitions && (
+        <button
+          type="button"
+          className={styles.button}
+          onClick={onAmbitions}
+          title={t('top.ambitionsHint')}
+          data-testid="ambitions-button"
+        >
+          {t('top.ambitions')}
         </button>
       )}
       {faction && onLedger && (

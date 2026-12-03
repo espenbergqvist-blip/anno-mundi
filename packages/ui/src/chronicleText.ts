@@ -90,6 +90,7 @@ export const CHRONICLE_VARIANTS: Readonly<Record<string, number>> = {
   'outcome.victory': 1,
   'outcome.defeat': 1,
   'outcome.ended': 1,
+  ambition: 2,
 };
 /** Ways of opening a year: `chronicle.firstOfYear.<1..n>` ("In the year 1006" …). */
 export const YEAR_OPENERS = 3;
@@ -223,6 +224,9 @@ export function entryClause(e: ChronicleEntryView, v: ChronicleView): string {
       break;
     case 'tech':
       params['what'] = v.labels[`tech:${e.a}`] ?? e.a ?? '';
+      break;
+    case 'ambition':
+      params['what'] = v.labels[`ambition:${e.a}`] ?? e.a ?? '';
       break;
     case 'building':
       params['what'] = v.labels[`building:${e.a}:${e.n ?? 1}`] ?? e.a ?? '';

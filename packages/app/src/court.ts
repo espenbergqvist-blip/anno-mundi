@@ -7,6 +7,8 @@ import {
   settlementById,
   stories,
   technologies,
+  ambitions,
+  crises,
   worldEvents,
   eventPictureById,
 } from './staticData.ts';
@@ -18,6 +20,8 @@ const factionName = (id: string) =>
 const storyById = new Map(stories.map((x) => [x.id, x]));
 const worldEventById = new Map(worldEvents.map((x) => [x.id, x]));
 const techById = new Map(technologies.map((x) => [x.id, x]));
+const ambitionById = new Map(ambitions.map((x) => [x.id, x]));
+const crisisById = new Map(crises.map((x) => [x.id, x]));
 
 export function courtLines(
   events: readonly GameEvent[],
@@ -107,6 +111,70 @@ export function courtLines(
             }),
           });
         break;
+      // Phase 15a: ambitions and era crises.
+      case 'AmbitionStep': {
+        if (e.faction !== me) break;
+        const a = ambitionById.get(e.ambition);
+        // The last step is announced by AmbitionDone.
+        if (a && e.step >= a.steps.length - 1) break;
+        lines.push({
+          kind: 'succession',
+          mine: true,
+          text: t('summary.ambitionStep', {
+            title: a?.title ?? e.ambition,
+            step: a?.steps[e.step]?.title ?? '',
+          }),
+        });
+        break;
+      }
+      case 'AmbitionDone':
+        lines.push({
+          kind: 'succession',
+          mine: e.faction === me,
+          realms: [e.faction],
+          text: t(e.faction === me ? 'summary.ambitionDone' : 'summary.ambitionDoneOther', {
+            title: ambitionById.get(e.ambition)?.title ?? e.ambition,
+            faction: factionName(e.faction),
+          }),
+        });
+        break;
+      case 'CrisisWarning': {
+        const c = crisisById.get(e.crisis);
+        const mine = !!me && (e.threatened.includes(me) || e.called.includes(me));
+        lines.push({
+          kind: 'succession',
+          mine,
+          global: true,
+          text: t(mine ? 'summary.crisisWarningMine' : 'summary.crisisWarning', {
+            title: c?.title ?? e.crisis,
+            year: e.outbreakYear,
+          }),
+        });
+        break;
+      }
+      case 'CrisisPrepared':
+        if (e.faction === me && e.byDefault) {
+          const c = crisisById.get(e.crisis);
+          lines.push({
+            kind: 'succession',
+            mine: true,
+            text: t('summary.crisisDefault', {
+              title: c?.title ?? e.crisis,
+              choice: c?.choices.find((x) => x.id === e.choice)?.title ?? e.choice,
+            }),
+          });
+        }
+        break;
+      case 'CrisisEnded': {
+        const c = crisisById.get(e.crisis);
+        lines.push({
+          kind: 'succession',
+          mine: false,
+          global: true,
+          text: t('summary.crisisEnded', { title: c?.title ?? e.crisis, text: c?.aftermath ?? '' }),
+        });
+        break;
+      }
       case 'StoryOffered':
         if (e.faction === me) {
           const ev = storyById.get(e.event);

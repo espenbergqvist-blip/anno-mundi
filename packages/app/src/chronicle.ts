@@ -32,6 +32,7 @@
  * - world       a = world event id, b = realm concerned?, settlement?
  * - winter      (a harsh winter)
  * - outcome     a = 'victory' | 'defeat' | 'ended', b = the realm, c = the reason
+ * - ambition    a = the ambition fulfilled (Phase 15a)
  */
 import {
   dateOfTurn,
@@ -78,6 +79,7 @@ export const CHRONICLE_KINDS = [
   'world',
   'winter',
   'outcome',
+  'ambition',
 ] as const;
 export type ChronicleKind = (typeof CHRONICLE_KINDS)[number];
 
@@ -327,6 +329,9 @@ export function recordChronicle(
         if (isHuman(e.owner) && e.tier >= GREAT_CITY_TIER)
           add({ kind: 'city', realm: e.owner, settlement: e.settlementId, n: e.tier });
         break;
+      case 'AmbitionDone':
+        if (isHuman(e.faction)) add({ kind: 'ambition', realm: e.faction, a: e.ambition });
+        break;
       case 'StoryResolved':
         if (isHuman(e.faction)) add({ kind: 'story', realm: e.faction, a: e.event, b: e.choice });
         break;
@@ -464,6 +469,8 @@ export function chronicleView(
       labels[`building:${e.a}:${e.n ?? 1}`] = lvl?.name ?? b?.name ?? e.a;
     } else if (e.kind === 'tech' && e.a)
       labels[`tech:${e.a}`] = world.technologies[e.a]?.name ?? e.a;
+    else if (e.kind === 'ambition' && e.a)
+      labels[`ambition:${e.a}`] = world.ambitions[e.a]?.title ?? e.a;
     else if (e.kind === 'world' && e.a)
       labels[`world:${e.a}`] = world.worldEvents[e.a]?.title ?? e.a;
     else if (e.kind === 'story' && e.a) {

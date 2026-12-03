@@ -58,6 +58,7 @@ export const ACTIONS = [
   { id: 'family', group: 'windows', defaultKey: 'f', label: 'keys.family' },
   { id: 'diplomacy', group: 'windows', defaultKey: 'g', label: 'keys.diplomacy' },
   { id: 'tech', group: 'windows', defaultKey: 'k', label: 'keys.tech' },
+  { id: 'ambitions', group: 'windows', defaultKey: 'j', label: 'keys.ambitions' },
   { id: 'encyclopedia', group: 'windows', defaultKey: 'e', label: 'keys.encyclopedia' },
   { id: 'idle', group: 'windows', defaultKey: 'i', label: 'keys.idle' },
   { id: 'ledger', group: 'windows', defaultKey: 'l', label: 'keys.action.ledger' },

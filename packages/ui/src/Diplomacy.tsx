@@ -22,6 +22,8 @@ export interface RelationRowView {
   };
   /** What they remember about you, most recent first (value: attitude points now). */
   memories: { kind: string; value: number; year: number; place: string | null }[];
+  /** Phase 15a: places their ambitions ask them to take. */
+  wants: string[];
   reputation: number;
   reputationLabel: string;
   tradeRights: boolean;
@@ -377,6 +379,11 @@ function RealmPanel({
         {row.allies.length > 0 && <li>{t('treaty.allies', { list: row.allies.join(', ') })}</li>}
       </ul>
       <div className={styles.memories} data-testid={`memories-${row.id}`}>
+        {row.wants.length > 0 && (
+          <p className={styles.note} data-testid={`wants-${row.id}`}>
+            {t('diplomacy.wants', { list: row.wants.join(', ') })}
+          </p>
+        )}
         <p className={styles.note}>
           {t(`temperament.grudges.${row.temperament.grudges}`)}{' '}
           {t(`temperament.gratitude.${row.temperament.gratitude}`)}
