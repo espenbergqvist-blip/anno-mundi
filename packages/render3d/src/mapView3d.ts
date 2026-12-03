@@ -22,6 +22,7 @@ import { buildChunkGeometry, CHUNK, makeOverlays, makeTerrainMaterial } from './
 import { makeDepthTexture, makeWater } from './water.ts';
 import { makeReliefTexture } from './relief.ts';
 import { loadGroundTextures } from './groundTextures.ts';
+import { loadTownSurfaces } from './townSurfaces.ts';
 import { makePost } from './post.ts';
 import { makeSky } from './sky.ts';
 import { swayTime } from './geometry.ts';
@@ -170,6 +171,12 @@ export async function createMapView3D(host: HTMLElement, opts: MapViewOptions): 
       dirty = true;
     })
     .catch((e: unknown) => console.warn('ground textures not loaded', e));
+  // Photographed building surfaces for the towns (Phase 14a), after the ground.
+  void loadTownSurfaces()
+    .then(() => {
+      dirty = true;
+    })
+    .catch((e: unknown) => console.warn('town surfaces not loaded', e));
   const chunkRoot = new THREE.Group();
   scene.add(chunkRoot);
   const chunks: Chunk[] = [];

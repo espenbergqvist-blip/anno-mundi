@@ -1,0 +1,204 @@
+/**
+ * Photographed building surfaces for the towns (Phase 14a): lime plaster, clay roof tiles, reed
+ * thatch, stone, weathered planks, mud plaster, slate and brick (CC0, Poly Haven; fetched by
+ * `npm run fetch-town-textures`). A town keeps its culture's colours; the photograph adds only
+ * the grain of its surface (its brightness relative to its own average, like the ground
+ * textures), projected from the three axes so no shape needs texture coordinates.
+ *
+ * Which surface a part shows comes from its colour: palette slots and the named colours are
+ * registered in `SURFACE` (geometry.ts), and `part()` stores the layer per vertex.
+ */
+import * as THREE from 'three';
+import { SURFACE, type RGB } from './geometry.ts';
+import t0 from '../assets/town/0_plaster.jpg?url';
+import t1 from '../assets/town/1_tiles.jpg?url';
+import t2 from '../assets/town/2_thatch.jpg?url';
+import t3 from '../assets/town/3_stone.jpg?url';
+import t4 from '../assets/town/4_planks.jpg?url';
+import t5 from '../assets/town/5_mud.jpg?url';
+import t6 from '../assets/town/6_slate.jpg?url';
+import t7 from '../assets/town/7_brick.jpg?url';
+
+const URLS = [t0, t1, t2, t3, t4, t5, t6, t7];
+const SIZE = 512;
+export const LAYERS = URLS.length;
+
+/** Surface numbers (layer + 1; 0 is none). */
+export const S = {
+  none: 0,
+  plaster: 1,
+  tiles: 2,
+  thatch: 3,
+  stone: 4,
+  planks: 5,
+  mud: 6,
+  slate: 7,
+  brick: 8,
+} as const;
+/** Roofing surfaces: shown only on sloping faces (a wall painted a roof's colour stays plain). */
+const ROOFING = [S.tiles, S.thatch, S.slate];
+/** How many photograph repeats per model unit, per layer (bigger: finer grain). */
+const FREQ = [55, 45, 40, 50, 60, 45, 45, 70];
+
+function hsv(c: RGB): { h: number; s: number; v: number } {
+  const [r, g, b] = c.map((x) => (c[0] > 1 || c[1] > 1 || c[2] > 1 ? x / 255 : x)) as [
+    number,
+    number,
+    number,
+  ];
+  const max = Math.max(r, g, b);
+  const min = Math.min(r, g, b);
+  const d = max - min;
+  let h = 0;
+  if (d > 0) {
+    if (max === r) h = ((g - b) / d + 6) % 6;
+    else if (max === g) h = (b - r) / d + 2;
+    else h = (r - g) / d + 4;
+    h *= 60;
+  }
+  return { h, s: max ? d / max : 0, v: max };
+}
+
+/** The surface of a palette slot's colour. Exported for tests. */
+export function surfaceFor(
+  slot: 'wall' | 'roof' | 'stone' | 'wood' | 'dome' | 'other',
+  c: RGB,
+): number {
+  const known = SURFACE.get(c);
+  if (known !== undefined) return known;
+  const { h, s, v } = hsv(c);
+  switch (slot) {
+    case 'wall':
+      if (v < 0.42 && h < 50) return S.planks;
+      if (s > 0.3 && h < 45) return S.mud;
+      return S.plaster;
+    case 'roof':
+      if (s < 0.16 || (h >= 180 && h < 270 && s < 0.35)) return S.slate; // grey and blue-grey
+      if (h >= 70 && h < 170) return v > 0.45 ? S.tiles : S.none; // glazed green tiles; turf
+      if (h < 28 && s > 0.35) return S.tiles;
+      if (h < 60) return S.thatch;
+      return S.tiles;
+    case 'stone':
+      return h < 28 && s > 0.35 ? S.brick : S.stone;
+    case 'wood':
+      return S.planks;
+    default:
+      return S.none;
+  }
+}
+
+/** Registers a named colour's surface (its own array, wherever it is used directly). */
+export function named(c: RGB, surface: number): RGB {
+  SURFACE.set(c, surface);
+  return c;
+}
+
+/** A copy of a palette slot's colour carrying that slot's surface. */
+export function slot(kind: Parameters<typeof surfaceFor>[0], c: RGB): RGB {
+  const copy = [c[0], c[1], c[2]] as const;
+  SURFACE.set(copy, surfaceFor(kind, c));
+  return copy;
+}
+
+const uniforms = {
+  uTown: { value: null as THREE.DataArrayTexture | null },
+  uTownMean: { value: Array.from({ length: LAYERS }, () => 0.5) },
+  uTownOn: { value: 0 },
+};
+
+/** Loads the eight photographs into one texture array; the towns show them once loaded. */
+export async function loadTownSurfaces(): Promise<void> {
+  if (uniforms.uTownOn.value) return;
+  const layer = SIZE * SIZE * 4;
+  const data = new Uint8Array(layer * LAYERS);
+  const canvas = document.createElement('canvas');
+  canvas.width = canvas.height = SIZE;
+  const ctx = canvas.getContext('2d', { willReadFrequently: true })!;
+  for (let i = 0; i < LAYERS; i++) {
+    const res = await fetch(URLS[i]!);
+    if (!res.ok) throw new Error(`HTTP ${res.status} for ${URLS[i]}`);
+    const bmp = await createImageBitmap(await res.blob());
+    ctx.drawImage(bmp, 0, 0, SIZE, SIZE);
+    bmp.close();
+    const px = ctx.getImageData(0, 0, SIZE, SIZE).data;
+    data.set(px, i * layer);
+    // The layer's mean brightness (linear), so the grain is relative to it.
+    let sum = 0;
+    for (let k = 0; k < px.length; k += 16)
+      sum += (0.3 * px[k]! + 0.55 * px[k + 1]! + 0.15 * px[k + 2]!) ** 2.2 / 255 ** 2.2;
+    uniforms.uTownMean.value[i] = sum / (px.length / 16);
+  }
+  const t = new THREE.DataArrayTexture(data, SIZE, SIZE, LAYERS);
+  t.wrapS = t.wrapT = THREE.RepeatWrapping;
+  t.magFilter = THREE.LinearFilter;
+  t.minFilter = THREE.LinearMipmapLinearFilter;
+  t.generateMipmaps = true;
+  t.anisotropy = 4;
+  t.colorSpace = THREE.SRGBColorSpace;
+  t.needsUpdate = true;
+  uniforms.uTown.value = t;
+  uniforms.uTownOn.value = 1;
+}
+
+/**
+ * Adds the photographed surfaces to a town material (after its own onBeforeCompile, which must
+ * declare `vWP` and `vWN`, the world position and normal; `scale` is the towns' model scale).
+ */
+export function withTownSurfaces(m: THREE.MeshStandardMaterial, scale: number): void {
+  const base = m.onBeforeCompile;
+  m.onBeforeCompile = (s, r) => {
+    base.call(m, s, r);
+    Object.assign(s.uniforms, uniforms);
+    s.vertexShader = s.vertexShader
+      .replace(
+        '#include <common>',
+        '#include <common>\nattribute float surf;\nvarying float vSurf;',
+      )
+      .replace('#include <begin_vertex>', '#include <begin_vertex>\nvSurf = surf;');
+    s.fragmentShader = s.fragmentShader
+      .replace(
+        '#include <common>',
+        `#include <common>
+uniform highp sampler2DArray uTown;
+uniform float uTownMean[${LAYERS}];
+uniform float uTownOn;
+varying float vSurf;`,
+      )
+      .replace(
+        '#include <color_fragment>',
+        `#include <color_fragment>
+if (uTownOn > 0.5 && vSurf > 0.5) {
+  int layer = int(vSurf + 0.5) - 1;
+  float freq = 1.0;
+  ${FREQ.map((f, i) => `if (layer == ${i}) freq = ${f.toFixed(1)};`).join(' ')}
+  bool roofing = ${ROOFING.map((r) => `layer == ${r - 1}`).join(' || ')};
+  float upness = abs(vWN.y);
+  float roofFace = smoothstep(0.2, 0.35, upness) * (1.0 - smoothstep(0.96, 0.995, upness));
+  float apply = roofing ? roofFace : 1.0;
+  // Fade with distance: the grain shows close in and never shimmers far away.
+  float near = 1.0 - smoothstep(0.004, 0.016, length(fwidth(vWP)));
+  apply *= near;
+  if (apply > 0.0) {
+    vec3 p = vWP / ${scale.toFixed(3)} * freq;
+    vec3 wts = pow(abs(vWN), vec3(4.0));
+    wts /= (wts.x + wts.y + wts.z + 1e-5);
+    // Roofs: courses run across the slope (the y axis on walls, the downhill axis on roofs).
+    vec3 cx = texture(uTown, vec3(p.zy, float(layer))).rgb;
+    vec3 cy = texture(uTown, vec3(p.xz, float(layer))).rgb;
+    vec3 cz = texture(uTown, vec3(p.xy, float(layer))).rgb;
+    vec3 tex = cx * wts.x + cy * wts.y + cz * wts.z;
+    float lum = dot(tex, vec3(0.3, 0.55, 0.15));
+    float rel = pow(clamp(lum / max(uTownMean[layer], 0.02), 0.3, 2.0), 1.5);
+    // Mostly the grain, a little of the photograph's own hue.
+    vec3 hue = tex / max(lum, 0.02);
+    vec3 detail = rel * mix(vec3(1.0), hue, 0.5);
+    diffuseColor.rgb = mix(diffuseColor.rgb, diffuseColor.rgb * detail, apply);
+    // Fired clay weathers to a softer, browner red than its painted colour.
+    if (layer == 1) diffuseColor.rgb = mix(vec3(dot(diffuseColor.rgb, vec3(0.3, 0.55, 0.15))), diffuseColor.rgb, mix(1.0, 0.72, apply));
+  }
+}`,
+      );
+  };
+  const key = m.customProgramCacheKey.bind(m);
+  m.customProgramCacheKey = () => `${key()}|town-surfaces`;
+}

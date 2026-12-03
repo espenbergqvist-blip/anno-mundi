@@ -19,6 +19,11 @@ const at = (lon: number, lat: number): [number, number] => [(lon + 180) * 4, (72
 
 const SHOTS: { name: string; where: [number, number]; ppt: number }[] = [
   { name: 'balkans_close', where: at(22.3, 43.4), ppt: 160 },
+  { name: 'town_close', where: at(22.9, 42.8), ppt: 400 },
+  { name: 'thessaloniki_close', where: at(22.95, 40.64), ppt: 300 },
+  { name: 'cairo_close', where: at(31.25, 30.05), ppt: 300 },
+  { name: 'novgorod_close', where: at(31.27, 58.52), ppt: 300 },
+  { name: 'kaifeng_close', where: at(114.3, 34.8), ppt: 300 },
   { name: 'balkans_near', where: at(22.5, 42.6), ppt: 48 },
   { name: 'balkans_mid', where: at(23, 42), ppt: 16 },
   { name: 'scandinavia_near', where: at(15, 61), ppt: 48 },

@@ -26,6 +26,7 @@ import {
   cloth,
   swayMaterial,
 } from './geometry.ts';
+import { named, S, slot, withTownSurfaces } from './townSurfaces.ts';
 
 type Parts = THREE.BufferGeometry[];
 
@@ -79,34 +80,45 @@ const P = (
   domeC: RGB,
   accent: RGB,
   ground: RGB,
-): Pal => ({ wall, wall2, roof, roof2, stone, wood, dome: domeC, accent, ground });
+): Pal => ({
+  // Each slot carries its photographed surface (Phase 14a; see townSurfaces.ts).
+  wall: slot('wall', wall),
+  wall2: slot('wall', wall2),
+  roof: slot('roof', roof),
+  roof2: slot('roof', roof2),
+  stone: slot('stone', stone),
+  wood: slot('wood', wood),
+  dome: slot('dome', domeC),
+  accent,
+  ground,
+});
 
 // Colours (sRGB 0–255). Shared tones first.
-const LIME: RGB = [236, 230, 214];
-const CREAM: RGB = [222, 210, 182];
-const OCHRE: RGB = [196, 160, 104];
-const MUD: RGB = [176, 120, 78];
-const MUD_LIGHT: RGB = [204, 160, 112];
-const TERRACOTTA: RGB = [172, 82, 52];
-const SLATE: RGB = [86, 92, 104];
-const THATCH: RGB = [160, 132, 78];
-const THATCH_DARK: RGB = [122, 98, 58];
-const TURF: RGB = [92, 110, 64];
-const LOG: RGB = [112, 78, 48];
-const DARK_WOOD: RGB = [70, 48, 32];
-const GREY_STONE: RGB = [150, 146, 138];
-const SANDSTONE: RGB = [196, 156, 112];
-const RED_SANDSTONE: RGB = [170, 92, 70];
-const BRICK: RGB = [160, 92, 66];
+const LIME: RGB = named([236, 230, 214], S.plaster);
+const CREAM: RGB = named([222, 210, 182], S.plaster);
+const OCHRE: RGB = named([196, 160, 104], S.mud);
+const MUD: RGB = named([176, 120, 78], S.mud);
+const MUD_LIGHT: RGB = named([204, 160, 112], S.mud);
+const TERRACOTTA: RGB = named([172, 82, 52], S.tiles);
+const SLATE: RGB = named([86, 92, 104], S.slate);
+const THATCH: RGB = named([160, 132, 78], S.thatch);
+const THATCH_DARK: RGB = named([122, 98, 58], S.thatch);
+const TURF: RGB = named([92, 110, 64], S.none);
+const LOG: RGB = named([112, 78, 48], S.planks);
+const DARK_WOOD: RGB = named([70, 48, 32], S.planks);
+const GREY_STONE: RGB = named([150, 146, 138], S.stone);
+const SANDSTONE: RGB = named([196, 156, 112], S.stone);
+const RED_SANDSTONE: RGB = named([170, 92, 70], S.stone);
+const BRICK: RGB = named([160, 92, 66], S.brick);
 const LEAD: RGB = [120, 128, 136];
 const GOLD: RGB = [214, 172, 64];
 const TURQUOISE: RGB = [58, 150, 160];
-const GREEN_TILE: RGB = [70, 120, 90];
-const GREY_TILE: RGB = [104, 110, 116];
+const GREEN_TILE: RGB = named([70, 120, 90], S.tiles);
+const GREY_TILE: RGB = named([104, 110, 116], S.tiles);
 const RED_LACQUER: RGB = [164, 44, 36];
 const FELT: RGB = [226, 218, 196];
 const DIRT: RGB = [130, 112, 84];
-const PAVING: RGB = [150, 140, 122];
+const PAVING: RGB = named([150, 140, 122], S.stone);
 const SAND: RGB = [206, 186, 140];
 
 /** Each regional culture: its architecture family and palette. */
@@ -2600,6 +2612,7 @@ const TOWN_MAT = swayMaterial(
   },
   true,
 );
+withTownSurfaces(TOWN_MAT, TOWN_SCALE);
 
 /** Builds a settlement model, sitting on the terrain around (x, z). */
 export function settlementModel(m: Marker, f: HeightField, x: number, z: number): THREE.Object3D {

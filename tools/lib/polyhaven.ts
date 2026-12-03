@@ -34,3 +34,18 @@ export async function polyHavenModel(id: string, res = '1k'): Promise<string> {
   await fetchTo(g.url, gltfPath);
   return gltfPath;
 }
+
+/** Fetches a texture's colour map (1k JPEG) into the cache; returns its path. */
+export async function polyHavenDiffuse(id: string, res = '1k'): Promise<string> {
+  const path = join(PH_CACHE, 'textures', `${id}_diff_${res}.jpg`);
+  if (existsSync(path)) return path;
+  const info = (await (await fetch(`https://api.polyhaven.com/files/${id}`)).json()) as Record<
+    string,
+    Record<string, { jpg: FileEntry }> | undefined
+  >;
+  // The colour map's key differs between assets.
+  const maps = info['Diffuse'] ?? info['diffuse'] ?? info['diff_png'];
+  if (!maps?.[res]) throw new Error(`${id}: no ${res} colour map`);
+  await fetchTo(maps[res].jpg.url, path);
+  return path;
+}

@@ -13,7 +13,14 @@ export function lin(c: RGB): [number, number, number] {
   return [(c[0] / s) ** 2.2, (c[1] / s) ** 2.2, (c[2] / s) ** 2.2];
 }
 
-/** A coloured, placed copy of a geometry (non-indexed, with position, normal and colour only). */
+/**
+ * Which photographed surface a colour stands for (Phase 14a): 0 none, 1–8 the layers of the
+ * town textures (see townSurfaces.ts). Keyed by the colour array itself, so a palette slot can
+ * carry its own surface; colours not registered get none.
+ */
+export const SURFACE = new WeakMap<object, number>();
+
+/** A coloured, placed copy of a geometry (non-indexed: position, normal, colour, wave, surface). */
 export function part(
   geom: THREE.BufferGeometry,
   color: RGB,
@@ -43,8 +50,12 @@ export function part(
   g.setAttribute('color', new THREE.BufferAttribute(col, 3));
   // How far each vertex sways in the wind (0: not at all; cloth gets more, see `cloth`).
   g.setAttribute('wave', new THREE.BufferAttribute(new Float32Array(n), 1));
+  g.setAttribute(
+    'surf',
+    new THREE.BufferAttribute(new Float32Array(n).fill(SURFACE.get(color) ?? 0), 1),
+  );
   for (const k of Object.keys(g.attributes))
-    if (!['position', 'normal', 'color', 'wave'].includes(k)) g.deleteAttribute(k);
+    if (!['position', 'normal', 'color', 'wave', 'surf'].includes(k)) g.deleteAttribute(k);
   if (g.groups.length) g.clearGroups();
   return g;
 }

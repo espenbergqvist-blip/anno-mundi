@@ -49,6 +49,13 @@ export const DATA_CREDITS: CreditRow[] = [
     url: 'https://polyhaven.com',
   },
   {
+    name: 'Building textures: Plastered Wall 02, Clay Roof Tiles 02, Reed Roof 04, Stone Wall 04, Old Planks 02, Clay Plaster, Roof Slates 02, Church Bricks 02',
+    by: 'Poly Haven: Charlotte Baglioni, Amal Kumar and Rob Tuytel',
+    licence: 'CC0 1.0',
+    use: 'The plaster, roof tiles, thatch, stone, timber, mud brick, slate and brick of the towns on the 3D map',
+    url: 'https://polyhaven.com',
+  },
+  {
     name: 'Loading-screen pictures: 26 objects and manuscripts, 1000–1500 (each named on its picture)',
     by: 'The Metropolitan Museum of Art, Open Access',
     licence: 'CC0 1.0',

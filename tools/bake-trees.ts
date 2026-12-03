@@ -29,9 +29,15 @@ interface Variant extends Omit<BakeVariant, 'url'> {
  * different photographs close to each other.
  */
 const VARIANTS: Variant[] = [
-  { name: 'fir_a', model: 'fir_tree_01', nodes: ['fir_tree_01_a_LOD0'] },
-  { name: 'fir_b', model: 'fir_tree_01', nodes: ['fir_tree_01_b_LOD0'] },
-  { name: 'cypress', model: 'fir_tree_01', nodes: ['fir_tree_01_a_LOD0'], squeeze: 0.42 },
+  { name: 'fir_a', model: 'fir_tree_01', nodes: ['fir_tree_01_a_LOD0'], tint: [0.62, 0.86, 0.74] },
+  { name: 'fir_b', model: 'fir_tree_01', nodes: ['fir_tree_01_b_LOD0'], tint: [0.62, 0.86, 0.74] },
+  {
+    name: 'cypress',
+    model: 'fir_tree_01',
+    nodes: ['fir_tree_01_a_LOD0'],
+    squeeze: 0.42,
+    tint: [0.62, 0.86, 0.74],
+  },
   { name: 'broadleaf_a', model: 'tree_small_02', nodes: [] },
   { name: 'broadleaf_b', model: 'island_tree_01', nodes: [], dropMaterials: [] },
   { name: 'olive', model: 'island_tree_02', nodes: [] },
