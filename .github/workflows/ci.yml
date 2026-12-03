@@ -49,7 +49,8 @@ jobs:
   # time limit as the suite grows (Phase 12b: 43 tests took over 25 minutes on one machine).
   e2e:
     runs-on: ubuntu-latest
-    timeout-minutes: 25
+    # 40 minutes: the hot-seat test (20 turns of three realms) alone takes about 6 minutes there.
+    timeout-minutes: 40
     strategy:
       fail-fast: false
       matrix:
