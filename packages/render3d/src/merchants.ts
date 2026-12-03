@@ -9,6 +9,40 @@
 import * as THREE from 'three';
 import { groundAt, type HeightField } from './heights.ts';
 import { box, cone, cyl, mergeParts, part, type RGB } from './geometry.ts';
+import { shipGeometry, type Ship } from './armies.ts';
+import { Wakes } from './wakes.ts';
+
+/**
+ * Trading ships by the culture of the port they sail from (Phase 14b): cogs in the Latin west,
+ * Norse trading ships, dhows, junks and outrigger canoes; elsewhere a plain small trader.
+ */
+type Trader = Ship | 'trader';
+const MERCHANT_SHIP: Readonly<Record<string, Trader>> = {
+  latin_west: 'cog',
+  norse_gaelic: 'longship',
+  slavic_carpathian: 'longship',
+  arab_andalusi: 'dhow',
+  persianate_turkic: 'dhow',
+  nile_horn: 'dhow',
+  swahili_southern: 'dhow',
+  south_asia: 'dhow',
+  east_asia: 'junk',
+  southeast_asia: 'outrigger',
+  americas_oceania: 'outrigger',
+};
+const TRADER_KINDS: readonly Trader[] = ['trader', 'cog', 'longship', 'dhow', 'junk', 'outrigger'];
+/** Model scale per kind, so they come out about the same length (about 0.3 world units). */
+const TRADER_SCALE: Readonly<Record<Trader, number>> = {
+  trader: 1.8,
+  cog: 1.05,
+  longship: 0.85,
+  dhow: 0.95,
+  junk: 0.95,
+  outrigger: 1.1,
+  galley: 0.85,
+  dromon: 0.75,
+  canoe: 1.1,
+};
 
 /** One traveller's route: points along it (world x/z), with distance along it so far. */
 interface Path {
@@ -19,6 +53,8 @@ interface Path {
   /** Travellers on it (1–4) and their seed. */
   count: number;
   seed: number;
+  /** The kind of ship (sea routes). */
+  ship: number;
 }
 
 const MAX = 600;
@@ -55,7 +91,7 @@ function caravanGeometry(): THREE.BufferGeometry {
   ]);
 }
 
-function shipGeometry(): THREE.BufferGeometry {
+function traderGeometry(): THREE.BufferGeometry {
   const hull: RGB = [96, 66, 40];
   const sail: RGB = [226, 214, 186];
   // A small trading ship, bow at +x.
@@ -73,7 +109,10 @@ export class Traffic {
   readonly group = new THREE.Group();
   private paths: Path[] = [];
   private readonly land: THREE.InstancedMesh;
-  private readonly sea: THREE.InstancedMesh;
+  private readonly sea: THREE.InstancedMesh[];
+  private readonly seaN: number[];
+  /** Foam wakes behind the ships under way. */
+  readonly wakes = new Wakes(MAX);
   private readonly f: HeightField;
   private readonly cols: number;
   private readonly m = new THREE.Matrix4();
@@ -81,14 +120,24 @@ export class Traffic {
   private readonly p = new THREE.Vector3();
   private readonly s = new THREE.Vector3();
   private readonly up = new THREE.Vector3(0, 1, 0);
+  private readonly e = new THREE.Euler();
 
   constructor(f: HeightField, cols: number) {
     this.f = f;
     this.cols = cols;
     const mat = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.85 });
     this.land = new THREE.InstancedMesh(caravanGeometry(), mat, MAX);
-    this.sea = new THREE.InstancedMesh(shipGeometry(), mat, MAX);
-    for (const im of [this.land, this.sea]) {
+    this.sea = TRADER_KINDS.map(
+      (k) =>
+        new THREE.InstancedMesh(
+          k === 'trader' ? traderGeometry() : shipGeometry(k, [150, 52, 40]),
+          mat,
+          k === 'trader' ? MAX : MAX / 4,
+        ),
+    );
+    this.seaN = this.sea.map(() => 0);
+    this.group.add(this.wakes.group);
+    for (const im of [this.land, ...this.sea]) {
       im.count = 0;
       im.frustumCulled = false;
       im.castShadow = true;
@@ -97,7 +146,16 @@ export class Traffic {
   }
 
   /** The routes with traffic: points along each, whether by sea, and its yearly value. */
-  setPaths(list: { pts: [number, number][]; sea: boolean; value: number; seed: number }[]): void {
+  setPaths(
+    list: {
+      pts: [number, number][];
+      sea: boolean;
+      value: number;
+      seed: number;
+      /** The culture group of the port the route starts from (picks the kind of ship). */
+      group?: string;
+    }[],
+  ): void {
     this.paths = list.flatMap((r) => {
       if (r.pts.length < 2) return [];
       const cum = [0];
@@ -116,6 +174,7 @@ export class Traffic {
           sea: r.sea,
           count: Math.min(4, 1 + Math.floor(r.value / 300)),
           seed: r.seed,
+          ship: Math.max(0, TRADER_KINDS.indexOf(MERCHANT_SHIP[r.group ?? ''] ?? 'trader')),
         },
       ];
     });
@@ -127,7 +186,8 @@ export class Traffic {
    */
   update(t: number, camX: number, camZ: number, radius: number, show: boolean): void {
     let nl = 0;
-    let ns = 0;
+    this.seaN.fill(0);
+    this.wakes.begin();
     if (show) {
       for (const path of this.paths) {
         // A quick test on the route's ends and middle before placing its travellers.
@@ -164,12 +224,25 @@ export class Traffic {
           }
           const yaw = Math.atan2(-dz, dx);
           if (path.sea) {
-            if (ns >= MAX) continue;
+            const im = this.sea[path.ship]!;
+            const n = this.seaN[path.ship]!;
+            if (n >= im.instanceMatrix.count) continue;
+            const kind = TRADER_KINDS[path.ship]!;
+            const sc = TRADER_SCALE[kind];
             const bob = Math.sin(t * 1.7 + k + path.seed) * 0.004;
-            this.p.set(x, 0.004 + bob, z);
-            this.q.setFromAxisAngle(this.up, yaw);
-            this.m.compose(this.p, this.q, this.s.set(1.8, 1.8, 1.8));
-            this.sea.setMatrixAt(ns++, this.m);
+            this.p.set(x, (kind === 'trader' ? 0.004 : -0.006) + bob, z);
+            // A gentle roll and pitch on the swell.
+            this.e.set(
+              Math.sin(t * 1.3 + k * 2 + path.seed * 5) * 0.05,
+              yaw,
+              Math.sin(t * 1.1 + k + path.seed * 3) * 0.025,
+              'YXZ',
+            );
+            this.q.setFromEuler(this.e);
+            this.m.compose(this.p, this.q, this.s.set(sc, sc, sc));
+            im.setMatrixAt(n, this.m);
+            this.seaN[path.ship] = n + 1;
+            this.wakes.add(x, z, yaw, SPEED_SEA, 0.3);
           } else {
             if (nl >= MAX) continue;
             // A walking bob.
@@ -183,8 +256,13 @@ export class Traffic {
       }
     }
     this.land.count = nl;
-    this.sea.count = ns;
     this.land.instanceMatrix.needsUpdate = true;
-    this.sea.instanceMatrix.needsUpdate = true;
+    this.sea.forEach((im, i) => {
+      im.count = this.seaN[i]!;
+      im.visible = im.count > 0;
+      im.instanceMatrix.needsUpdate = true;
+    });
+    this.wakes.end();
+    this.wakes.update(t);
   }
 }

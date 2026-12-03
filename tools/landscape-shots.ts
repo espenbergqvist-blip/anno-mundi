@@ -13,6 +13,9 @@ const outArg = process.argv.indexOf('--out');
 const OUT = outArg > 0 ? process.argv[outArg + 1]! : join(ROOT, 'docs/mockups/phase14a');
 const onlyArg = process.argv.indexOf('--only');
 const ONLY = onlyArg > 0 ? process.argv[onlyArg + 1]!.split(',') : null;
+/** --port n: another preview port (when another run is using the default). */
+const portArg = process.argv.indexOf('--port');
+const PORT = portArg > 0 ? Number(process.argv[portArg + 1]) : 4175;
 
 /** Tile column and row from longitude and latitude (0.25° tiles from 72° N). */
 const at = (lon: number, lat: number): [number, number] => [(lon + 180) * 4, (72 - lat) * 4];
@@ -27,6 +30,10 @@ const SHOTS: {
   gfx?: Record<string, unknown>;
   season?: Season;
   snow?: [number, number];
+  /** Camera turn (radians), when not looking north. */
+  yaw?: number;
+  /** Fleets to show instead of the game's armies (pictures only; such shots go last). */
+  fleets?: { col: number; row: number; color: string; group: string; culture: string }[];
 }[] = [
   { name: 'sacked', where: at(22.95, 40.64), ppt: 300, gfx: { ruins: 0.3 } },
   { name: 'rebuilding', where: at(22.95, 40.64), ppt: 300, gfx: { ruins: 4 } },
@@ -87,12 +94,34 @@ const SHOTS: {
   { name: 'seasons_aurora', where: at(20, 65.5), ppt: 20, season: 'winter', snow: [2, -1] },
   { name: 'seasons_sahara_summer', where: at(9, 25), ppt: 48, season: 'summer', snow: [-1, 1] },
   { name: 'seasons_river_winter', where: at(31.2, 30.6), ppt: 48, season: 'winter', snow: [1, -1] },
+  // Things that move (Phase 14b): ships of each region, wakes, birds, herds and fishing boats.
+  { name: 'ships_bosporus', where: [834.5, 121.5], ppt: 160, gfx: { fog: false } },
+  { name: 'wetland_birds', where: at(89.0, 22.0), ppt: 220, gfx: { fog: false } },
+  { name: 'nile_delta_birds', where: at(31.0, 31.3), ppt: 200, gfx: { fog: false } },
+  { name: 'steppe_herds', where: at(33.0, 46.5), ppt: 200, gfx: { fog: false } },
+  { name: 'grassland_herds', where: at(78.0, 20.0), ppt: 200, gfx: { fog: false } },
+  { name: 'fishing_coast', where: at(22.95, 40.55), ppt: 240, gfx: { fog: false } },
+  { name: 'trade_ships', where: at(5.0, 43.0), ppt: 120, gfx: { fog: false } },
+  // A dromon, a cog, an outrigger canoe and a Polynesian outrigger in the Aegean, side by side.
+  {
+    name: 'ships_gallery',
+    where: [820.6, 130.4],
+    ppt: 300,
+    yaw: 0.7,
+    gfx: { fog: false },
+    fleets: [
+      { col: 819, row: 130, color: '#7a2a8a', group: 'byzantine_caucasus', culture: 'greek' },
+      { col: 821, row: 130, color: '#b03a2e', group: 'latin_west', culture: 'frankish' },
+      { col: 822, row: 131, color: '#2e86c1', group: 'southeast_asia', culture: 'malay_javanese' },
+      { col: 820, row: 131, color: '#1e8449', group: 'americas_oceania', culture: 'polynesian' },
+    ],
+  },
 ];
 
 mkdirSync(OUT, { recursive: true });
 const server = await preview({
   configFile: join(ROOT, 'packages/app/vite.config.ts'),
-  preview: { port: 4175, strictPort: true },
+  preview: { port: PORT, strictPort: true },
 });
 const browser = await chromium.launch({
   channel: 'chromium',
@@ -102,7 +131,7 @@ try {
   const page = await browser.newPage({ viewport: { width: 1600, height: 900 } });
   page.on('pageerror', (e) => console.error('page error:', e.message));
   page.on('console', (m) => m.type() === 'error' && console.error('console:', m.text()));
-  await page.goto('http://localhost:4175/?notitle=1');
+  await page.goto(`http://localhost:${PORT}/?notitle=1`);
   await page.waitForFunction(() => Boolean((window as unknown as { __anno?: unknown }).__anno));
   await page.getByTestId('start-game').click();
   await page.waitForSelector('[data-testid="start-game"]', { state: 'detached' });
@@ -118,6 +147,32 @@ try {
         ).__anno.view.centerOn(c, r, p),
       [s.where[0], s.where[1], s.ppt] as const,
     );
+    type View = {
+      flyTo(stops: { col: number; row: number; ppt: number; yaw?: number }[], o: object): void;
+      setArmies(list: object[]): void;
+    };
+    if (s.yaw !== undefined)
+      await page.evaluate(
+        ([c, r, p, yaw]) =>
+          (window as unknown as { __anno: { view: View } }).__anno.view.flyTo(
+            [{ col: c, row: r, ppt: p, yaw }],
+            { sec: 0.2 },
+          ),
+        [s.where[0], s.where[1], s.ppt, s.yaw] as const,
+      );
+    if (s.fleets) {
+      const list = s.fleets.map((f, i) => ({
+        ...f,
+        id: `shot_fleet_${i}`,
+        units: 3,
+        spent: false,
+        fleet: true,
+      }));
+      await page.evaluate(
+        (l) => (window as unknown as { __anno: { view: View } }).__anno.view.setArmies(l),
+        list,
+      );
+    }
     type Gfx = { __anno: { view: { debugGfx(o: Record<string, unknown>): void } } };
     if (s.gfx)
       await page.evaluate((g) => (window as unknown as Gfx).__anno.view.debugGfx(g), s.gfx);

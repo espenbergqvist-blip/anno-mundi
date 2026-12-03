@@ -2,7 +2,8 @@
  * Armies, fleets and agents on the 3D map (Phase 10). Armies are a small formation under the realm's
  * banner whose figures show what the army is made of (spearmen, swordsmen, archers, horsemen, horse
  * archers, camels, elephants, siege engines), in their culture's dress with realm-coloured tunics; fleets are
- * ships of their culture (longships, galleys, dhows, junks, canoes); agents are robed figures.
+ * ships of their culture (longships, galleys, dromons, cogs, dhows, junks, canoes, outrigger
+ * canoes); agents are robed figures.
  */
 import * as THREE from 'three';
 import type { AgentMarker, ArmyMarker } from '@anno/render';
@@ -42,12 +43,23 @@ const DRESS: Record<
   americas_oceania: { body: [150, 110, 80], head: [60, 44, 30], shield: 'none' },
 };
 
-type Ship = 'longship' | 'galley' | 'dhow' | 'junk' | 'canoe';
-const SHIP: Record<string, Ship> = {
-  latin_west: 'galley',
+/** Ship kinds (Phase 14b adds dromons, cogs and outrigger canoes). */
+export const SHIP_KINDS = [
+  'longship',
+  'galley',
+  'dromon',
+  'cog',
+  'dhow',
+  'junk',
+  'canoe',
+  'outrigger',
+] as const;
+export type Ship = (typeof SHIP_KINDS)[number];
+export const SHIP: Readonly<Record<string, Ship>> = {
+  latin_west: 'cog',
   norse_gaelic: 'longship',
   slavic_carpathian: 'longship',
-  byzantine_caucasus: 'galley',
+  byzantine_caucasus: 'dromon',
   arab_andalusi: 'dhow',
   persianate_turkic: 'dhow',
   steppe: 'galley',
@@ -56,11 +68,25 @@ const SHIP: Record<string, Ship> = {
   swahili_southern: 'dhow',
   south_asia: 'dhow',
   east_asia: 'junk',
-  southeast_asia: 'junk',
+  southeast_asia: 'outrigger',
   mesoamerica: 'canoe',
   andes: 'canoe',
-  americas_oceania: 'canoe',
+  americas_oceania: 'outrigger',
 };
+/** Regional cultures whose boats differ from their group's. */
+const SHIP_BY_CULTURE: Readonly<Record<string, Ship>> = {
+  // The Italian maritime republics fought in galleys; Vietnamese fleets sailed junk-like ships.
+  italian: 'galley',
+  vietic: 'junk',
+  // Dugout canoes, without outriggers, in the Caribbean and North America.
+  caribbean_amazonian: 'canoe',
+  north_american: 'canoe',
+};
+
+/** The ship drawn for a realm's fleet, by its culture group and regional culture. */
+export function shipKindFor(group: string | undefined, culture?: string): Ship {
+  return (culture && SHIP_BY_CULTURE[culture]) || SHIP[group ?? ''] || 'galley';
+}
 
 const rgbOf = (css: string): RGB => {
   const c = new THREE.Color(css);
@@ -68,7 +94,223 @@ const rgbOf = (css: string): RGB => {
 };
 const dim = (c: RGB, k: number): RGB => [c[0] * k, c[1] * k, c[2] * k];
 
+const CANVAS: RGB = [234, 226, 206];
+const ROPE: RGB = [70, 56, 40];
+
+/** Oars along both sides: `n` a side from `x0`, `dx` apart, at height `y`, dipping by `tilt`. */
+function oars(
+  out: THREE.BufferGeometry[],
+  at: { x: number; z: number; x0: number; dx: number; y: number; halfW: number },
+  n: number,
+  len: number,
+  tilt: number,
+): void {
+  for (let i = 0; i < n; i++)
+    for (const side of [-1, 1])
+      out.push(
+        part(
+          box(0.0035, 0.003, len),
+          WOOD,
+          [at.x + at.x0 + i * at.dx, at.y, at.z + side * (at.halfW + len * 0.42)],
+          0,
+          [1, 1, 1],
+          side * tilt,
+        ),
+      );
+}
+
+/**
+ * A triangular (lateen or crab-claw) sail: a flat triangle `w` wide and `h` high standing on
+ * `at`; `lean` tilts it fore and aft.
+ */
+function triSail(
+  color: RGB,
+  at: readonly [number, number, number],
+  w: number,
+  h: number,
+  lean: number,
+): THREE.BufferGeometry {
+  return part(cone(w / 2, h, 3), color, at, Math.PI / 2, [1, 1, 0.1], 0, lean);
+}
+
+/** A flat sheet (sail) through the points, a fan from the first, seen from both sides. */
+function sheet(pts: readonly (readonly [number, number, number])[]): THREE.BufferGeometry {
+  const pos: number[] = [];
+  for (let i = 1; i + 1 < pts.length; i++) {
+    const [a, b, c] = [pts[0]!, pts[i]!, pts[i + 1]!];
+    pos.push(...a, ...b, ...c, ...a, ...c, ...b);
+  }
+  const g = new THREE.BufferGeometry();
+  g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
+  return g;
+}
+
+/** An outrigger canoe (South-East Asia, Polynesia). */
+function outrigger(banner: RGB, x: number, z: number): THREE.BufferGeometry[] {
+  // A slim hull with upswept ends, booms out to a float on one side, and a crab-claw sail:
+  // two spars spreading up from the foot of a short mast, the matting sail between them.
+  const out: THREE.BufferGeometry[] = [];
+  const hl: RGB = [92, 64, 40];
+  const spar: RGB = [120, 96, 64];
+  out.push(part(box(0.22, 0.022, 0.03), hl, [x, 0, z]));
+  for (const end of [-1, 1])
+    out.push(
+      part(
+        cone(0.015, 0.05, 4),
+        hl,
+        [x + end * 0.125, 0.012, z],
+        Math.PI / 4,
+        [1, 1, 1],
+        0,
+        (-end * Math.PI) / 2 + end * 0.35,
+      ),
+    );
+  out.push(part(box(0.2, 0.006, 0.034), [124, 92, 58], [x, 0.022, z]));
+  out.push(part(box(0.05, 0.004, 0.07), dim(hl, 1.25), [x - 0.01, 0.026, z - 0.02]));
+  for (const bx of [-0.045, 0.045])
+    out.push(part(box(0.006, 0.006, 0.11), [138, 110, 74], [x + bx, 0.026, z - 0.055]));
+  out.push(
+    part(
+      cyl(0.008, 0.008, 0.15, 6),
+      hl,
+      [x - 0.075, 0.008, z - 0.105],
+      0,
+      [1, 1, 1],
+      0,
+      -Math.PI / 2,
+    ),
+  );
+  out.push(
+    part(cone(0.008, 0.025, 6), hl, [x + 0.075, 0.008, z - 0.105], 0, [1, 1, 1], 0, -Math.PI / 2),
+  );
+  out.push(part(cyl(0.0025, 0.0025, 0.06, 4), DARK, [x + 0.02, 0.02, z]));
+  out.push(part(cyl(0.0022, 0.0022, 0.2, 4), spar, [x + 0.03, 0.02, z], 0, [1, 1, 1], 0, -0.55));
+  out.push(part(cyl(0.0022, 0.0022, 0.2, 4), spar, [x + 0.03, 0.02, z], 0, [1, 1, 1], 0, 0.05));
+  // The claw: from the foot up to the two spar tips, its upper edge hollowed.
+  out.push(
+    part(
+      sheet([
+        [x + 0.03, 0.022, z],
+        [x + 0.132, 0.188, z],
+        [x + 0.068, 0.162, z],
+        [x + 0.021, 0.218, z],
+      ]),
+      [200, 176, 128],
+    ),
+  );
+  out.push(part(box(0.002, 0.014, 0.03), banner, [x + 0.022, 0.205, z + 0.015]));
+  return out;
+}
+
+/** A cog (the Latin west): high, round and clinker-built, castles fore and aft, one square sail. */
+function cog(banner: RGB, hull: RGB, x: number, z: number): THREE.BufferGeometry[] {
+  const out: THREE.BufferGeometry[] = [];
+  const L = 0.2;
+  const W = 0.085;
+  out.push(part(box(L, 0.055, W), hull, [x, 0, z]));
+  // Overlapping planks (clinker): darker strakes along the sides.
+  for (const y of [0.012, 0.027, 0.042])
+    out.push(part(box(L + 0.004, 0.004, W + 0.006), dim(hull, 0.72), [x, y, z]));
+  // Straight raked stem (bow, +x) and stern.
+  out.push(
+    part(box(0.05, 0.055, W * 0.8), hull, [x + L / 2 + 0.012, 0.006, z], 0, [1, 1, 1], 0, -0.55),
+  );
+  out.push(
+    part(box(0.035, 0.055, W * 0.9), hull, [x - L / 2 - 0.006, 0.004, z], 0, [1, 1, 1], 0, 0.3),
+  );
+  out.push(part(box(L * 0.95, 0.006, W * 0.85), dim(hull, 1.25), [x, 0.055, z]));
+  // Castles: the sterncastle tall and square, the forecastle smaller, each with a parapet.
+  const castle: RGB = [128, 96, 64];
+  out.push(part(box(0.06, 0.04, W + 0.01), castle, [x - L / 2 + 0.02, 0.058, z]));
+  out.push(part(box(0.064, 0.01, W + 0.016), dim(castle, 0.8), [x - L / 2 + 0.02, 0.098, z]));
+  out.push(part(box(0.045, 0.03, W * 0.9), castle, [x + L / 2 - 0.005, 0.06, z]));
+  out.push(part(box(0.048, 0.008, W * 0.95), dim(castle, 0.8), [x + L / 2 - 0.005, 0.09, z]));
+  // Stern rudder.
+  out.push(part(box(0.012, 0.05, 0.006), dim(hull, 0.8), [x - L / 2 - 0.028, 0.0, z]));
+  // Mast, yard and the square sail, with bands in the realm's colour.
+  out.push(part(cyl(0.004, 0.004, 0.26, 5), DARK, [x + 0.005, 0.055, z]));
+  out.push(
+    part(cyl(0.0025, 0.0025, 0.16, 4), DARK, [x + 0.012, 0.27, z], 0, [1, 1, 1], Math.PI / 2),
+  );
+  out.push(part(box(0.006, 0.15, 0.15), CANVAS, [x + 0.014, 0.115, z]));
+  for (const y of [0.15, 0.2]) out.push(part(box(0.01, 0.022, 0.152), banner, [x + 0.014, y, z]));
+  // A top on the mast and a pennant.
+  out.push(part(cyl(0.006, 0.006, 0.012, 6), dim(castle, 0.9), [x + 0.005, 0.3, z]));
+  out.push(part(box(0.002, 0.015, 0.045), banner, [x + 0.005, 0.3, z + 0.024]));
+  // Forestay to the bow.
+  out.push(part(cyl(0.0012, 0.0012, 0.27, 3), ROPE, [x + 0.13, 0.06, z], 0, [1, 1, 1], 0, 0.5));
+  return out;
+}
+
+/** A dromon (Byzantine war galley): long and low, two banks of oars, two lateen sails. */
+function dromon(banner: RGB, hull: RGB, x: number, z: number): THREE.BufferGeometry[] {
+  const out: THREE.BufferGeometry[] = [];
+  const L = 0.36;
+  const W = 0.055;
+  out.push(part(box(L, 0.032, W), hull, [x, 0, z]));
+  out.push(part(box(L + 0.004, 0.006, W + 0.004), [150, 120, 60], [x, 0.026, z]));
+  // The spur at the bow.
+  out.push(
+    part(
+      cone(W / 2, 0.08, 4),
+      hull,
+      [x + L / 2 + 0.035, 0.014, z],
+      Math.PI / 4,
+      [1, 1, 1],
+      0,
+      -Math.PI / 2,
+    ),
+  );
+  out.push(
+    part(
+      cyl(0.004, 0.006, 0.07, 4),
+      [130, 110, 80],
+      [x + L / 2 + 0.06, 0.004, z],
+      0,
+      [1, 1, 1],
+      0,
+      -Math.PI / 2,
+    ),
+  );
+  // Raised stern and its sternpost curving up.
+  out.push(part(box(0.07, 0.03, W), hull, [x - L / 2 + 0.03, 0.03, z]));
+  out.push(
+    part(cyl(0.004, 0.007, 0.08, 5), hull, [x - L / 2 - 0.01, 0.03, z], 0, [1, 1, 1], 0, 0.5),
+  );
+  out.push(part(box(L * 0.8, 0.006, W * 0.8), dim(hull, 1.25), [x + 0.02, 0.032, z]));
+  // A small fighting tower forward, its rail in the realm's colour.
+  out.push(part(box(0.04, 0.03, W * 0.8), dim(hull, 1.1), [x + L / 2 - 0.05, 0.035, z]));
+  out.push(part(box(0.044, 0.006, W * 0.86), banner, [x + L / 2 - 0.05, 0.065, z]));
+  // Two banks of oars.
+  oars(out, { x, z, x0: -L * 0.36, dx: L * 0.085, y: 0.012, halfW: W / 2 }, 9, 0.075, 0.5);
+  oars(out, { x, z, x0: -L * 0.33, dx: L * 0.085, y: 0.026, halfW: W / 2 }, 9, 0.085, 0.3);
+  // Masts, yards and lateen sails (the foremast taller).
+  for (const [mx, h, w] of [
+    [0.07, 0.22, 0.17],
+    [-0.06, 0.17, 0.13],
+  ] as const) {
+    out.push(part(cyl(0.003, 0.003, h, 5), DARK, [x + mx, 0.03, z]));
+    out.push(
+      part(
+        cyl(0.002, 0.002, w * 1.25, 4),
+        DARK,
+        [x + mx + w * 0.42, 0.03 + h * 0.55, z],
+        0,
+        [1, 1, 1],
+        0,
+        1.15,
+      ),
+    );
+    out.push(triSail(CANVAS, [x + mx + 0.005, 0.03 + h * 0.12, z], w * 0.9, h * 0.95, 0.42));
+  }
+  out.push(part(box(0.002, 0.016, 0.045), banner, [x + 0.07, 0.25, z + 0.024]));
+  return out;
+}
+
 function ship(kind: Ship, banner: RGB, x: number, z: number): THREE.BufferGeometry[] {
+  if (kind === 'outrigger') return outrigger(banner, x, z);
+  if (kind === 'cog') return cog(banner, [104, 76, 50], x, z);
+  if (kind === 'dromon') return dromon(banner, [92, 54, 38], x, z);
   const out: THREE.BufferGeometry[] = [];
   const hull: RGB = kind === 'longship' ? [70, 48, 32] : kind === 'junk' ? [96, 70, 46] : WOOD;
   const deck = dim(hull, 1.25);
@@ -150,6 +392,14 @@ function ship(kind: Ship, banner: RGB, x: number, z: number): THREE.BufferGeomet
     if (kind === 'longship') out.push(part(box(0.11, 0.02, 0.005), [230, 220, 200], [x, 0.12, z]));
   }
   return out;
+}
+
+/**
+ * One ship of a kind as a single geometry, bow towards +x, centred on the origin at the
+ * waterline (trade traffic and tests). `banner` colours the parts that carry a realm's colour.
+ */
+export function shipGeometry(kind: Ship, banner: RGB = [178, 60, 46]): THREE.BufferGeometry {
+  return mergeParts(ship(kind, unit(banner), 0, 0));
 }
 
 type Kind = NonNullable<ArmyMarker['kinds']>[number];
@@ -463,7 +713,7 @@ export function armyModel(a: ArmyMarker): THREE.Object3D {
   const parts: THREE.BufferGeometry[] = [];
   const group = a.group ?? 'latin_west';
   if (a.fleet) {
-    const kind = SHIP[group] ?? 'galley';
+    const kind = shipKindFor(group, a.culture);
     const n = Math.min(3, Math.max(1, Math.ceil(a.units / 3)));
     for (let i = 0; i < n; i++)
       parts.push(...ship(kind, banner, (i - (n - 1) / 2) * 0.12, (i % 2) * 0.16 - 0.06));
