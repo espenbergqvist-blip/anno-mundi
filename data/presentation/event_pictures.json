@@ -1,0 +1,226 @@
+[
+  {
+    "event": "england_danegeld",
+    "scene": "fleet",
+    "setting": "latin",
+    "ship": "longship",
+    "motif": "coast"
+  },
+  { "event": "england_shire_courts", "scene": "council", "setting": "latin" },
+  { "event": "france_peace_of_god", "scene": "assembly", "setting": "latin", "faith": "christian" },
+  { "event": "france_fairs", "scene": "market", "setting": "latin" },
+  {
+    "event": "hre_italian_journey",
+    "scene": "army_march",
+    "setting": "latin",
+    "motif": "mountains"
+  },
+  { "event": "hre_bishop_counts", "scene": "council", "setting": "latin" },
+  { "event": "denmark_england_raid", "scene": "fleet", "setting": "norse", "ship": "longship" },
+  {
+    "event": "denmark_churches",
+    "scene": "worship_building",
+    "setting": "norse",
+    "faith": "christian"
+  },
+  {
+    "event": "venice_dalmatia",
+    "scene": "fleet",
+    "setting": "latin",
+    "ship": "galley",
+    "motif": "coast"
+  },
+  {
+    "event": "venice_chrysobull",
+    "scene": "envoys",
+    "setting": "byzantine",
+    "ship": "galley",
+    "motif": "ships"
+  },
+  {
+    "event": "byz_bulgar_campaign",
+    "scene": "army_march",
+    "setting": "byzantine",
+    "motif": "snow"
+  },
+  { "event": "byz_allelengyon", "scene": "fields", "setting": "byzantine" },
+  {
+    "event": "bulgaria_mountain_forts",
+    "scene": "fortress",
+    "setting": "slavic",
+    "motif": "mountains"
+  },
+  {
+    "event": "bulgaria_patriarch",
+    "scene": "worship",
+    "setting": "slavic",
+    "faith": "christian",
+    "motif": "pilgrims"
+  },
+  { "event": "rus_pecheneg_walls", "scene": "fortress", "setting": "slavic", "motif": "palisade" },
+  { "event": "rus_novgorod", "scene": "tribute", "setting": "slavic", "motif": "furs" },
+  { "event": "hungary_crown", "scene": "coronation", "setting": "latin" },
+  { "event": "hungary_koppany", "scene": "cavalry", "setting": "slavic", "motif": "banners" },
+  {
+    "event": "georgia_unification",
+    "scene": "new_city",
+    "setting": "caucasus",
+    "motif": "mountains"
+  },
+  {
+    "event": "georgia_cathedral",
+    "scene": "worship_building",
+    "setting": "caucasus",
+    "faith": "christian"
+  },
+  { "event": "leon_fueros", "scene": "fields", "setting": "iberia", "motif": "settlers" },
+  {
+    "event": "leon_santiago",
+    "scene": "worship",
+    "setting": "iberia",
+    "faith": "christian",
+    "motif": "pilgrims"
+  },
+  {
+    "event": "cordoba_almanzor",
+    "scene": "army_march",
+    "setting": "islamic_west",
+    "motif": "mounted"
+  },
+  { "event": "cordoba_library", "scene": "scholars", "setting": "islamic_west" },
+  { "event": "fatimid_dar_al_ilm", "scene": "scholars", "setting": "egypt" },
+  { "event": "fatimid_nile", "scene": "river", "setting": "egypt", "motif": "low" },
+  { "event": "zirid_allegiance", "scene": "assembly", "setting": "islamic_west", "faith": "islam" },
+  { "event": "zirid_kairouan_markets", "scene": "market", "setting": "islamic_west" },
+  { "event": "buyid_quarrel", "scene": "council", "setting": "persia" },
+  {
+    "event": "buyid_ashura",
+    "scene": "assembly",
+    "setting": "persia",
+    "faith": "islam",
+    "motif": "mourning"
+  },
+  { "event": "ghaz_india", "scene": "army_march", "setting": "persia", "motif": "mountains" },
+  { "event": "ghaz_poets", "scene": "scholars", "setting": "persia" },
+  { "event": "kk_conversion", "scene": "envoys", "setting": "steppe" },
+  { "event": "kk_khotan", "scene": "army_march", "setting": "steppe", "motif": "mountains" },
+  {
+    "event": "chola_temple",
+    "scene": "worship_building",
+    "setting": "south_asia",
+    "faith": "hindu"
+  },
+  { "event": "chola_navy", "scene": "fleet", "setting": "south_asia", "ship": "indian" },
+  {
+    "event": "chalukya_chola_war",
+    "scene": "fortress",
+    "setting": "south_asia",
+    "motif": "riders"
+  },
+  {
+    "event": "chalukya_jain",
+    "scene": "worship_building",
+    "setting": "south_asia",
+    "faith": "jain"
+  },
+  {
+    "event": "pala_vikramashila",
+    "scene": "scholars",
+    "setting": "south_asia",
+    "faith": "buddhist",
+    "motif": "monastery"
+  },
+  {
+    "event": "pala_restoration",
+    "scene": "army_march",
+    "setting": "south_asia",
+    "motif": "elephants"
+  },
+  { "event": "song_examination", "scene": "scholars", "setting": "east_asia", "motif": "exam" },
+  { "event": "song_liao_peace", "scene": "envoys", "setting": "east_asia", "motif": "silk" },
+  { "event": "liao_dual", "scene": "council", "setting": "steppe" },
+  { "event": "liao_south", "scene": "cavalry", "setting": "steppe", "motif": "banners" },
+  { "event": "goryeo_tripitaka", "scene": "workshop", "setting": "korea", "motif": "woodblock" },
+  { "event": "goryeo_khitan", "scene": "fortress", "setting": "korea", "motif": "mountains" },
+  { "event": "japan_regency", "scene": "council", "setting": "japan" },
+  { "event": "japan_tale", "scene": "scholars", "setting": "japan", "motif": "writing" },
+  { "event": "dcv_capital", "scene": "new_city", "setting": "vietnam" },
+  { "event": "dcv_champa", "scene": "army_march", "setting": "vietnam" },
+  { "event": "khmer_baray", "scene": "river", "setting": "khmer", "motif": "reservoir" },
+  { "event": "khmer_succession", "scene": "coronation", "setting": "khmer", "motif": "empty" },
+  { "event": "srivijaya_strait", "scene": "harbour", "setting": "malay", "ship": "jong" },
+  {
+    "event": "srivijaya_monks",
+    "scene": "worship",
+    "setting": "malay",
+    "faith": "buddhist",
+    "motif": "pilgrims"
+  },
+  { "event": "ghana_gold", "scene": "tribute", "setting": "sahel", "motif": "gold" },
+  {
+    "event": "ghana_muslim_town",
+    "scene": "worship_building",
+    "setting": "sahel",
+    "faith": "islam"
+  },
+  { "event": "kanem_horses", "scene": "caravan", "setting": "sahel", "motif": "horses" },
+  { "event": "kanem_islam", "scene": "scholars", "setting": "sahel", "motif": "tablet" },
+  { "event": "makuria_bakt", "scene": "envoys", "setting": "nubia", "motif": "grain" },
+  {
+    "event": "makuria_cathedral",
+    "scene": "workshop",
+    "setting": "nubia",
+    "faith": "christian",
+    "motif": "painting"
+  },
+  {
+    "event": "toltec_obsidian",
+    "scene": "workshop",
+    "setting": "mesoamerica",
+    "motif": "obsidian"
+  },
+  {
+    "event": "toltec_warriors",
+    "scene": "assembly",
+    "setting": "mesoamerica",
+    "motif": "warriors"
+  },
+  { "event": "chichen_cenote", "scene": "worship", "setting": "mesoamerica", "motif": "cenote" },
+  { "event": "chichen_council", "scene": "council", "setting": "mesoamerica" },
+  { "event": "tiwanaku_drought", "scene": "famine", "setting": "andes" },
+  { "event": "tiwanaku_llamas", "scene": "caravan", "setting": "andes", "motif": "llamas" },
+  { "event": "norse_vinland", "scene": "new_lands", "setting": "norse", "ship": "longship" },
+  { "event": "seljuk_migration", "scene": "cavalry", "setting": "steppe", "motif": "herds" },
+  { "event": "almoravid_movement", "scene": "cavalry", "setting": "sahel", "motif": "camels" },
+  { "event": "norman_adventurers", "scene": "army_march", "setting": "latin", "motif": "mounted" },
+  {
+    "event": "schism_1054",
+    "scene": "divided",
+    "setting": "byzantine",
+    "faith": "christian",
+    "motif": "churches"
+  },
+  { "event": "rise_of_mongols", "scene": "cavalry", "setting": "steppe", "motif": "banners" },
+  { "event": "mongol_successors", "scene": "divided", "setting": "steppe", "motif": "khanates" },
+  { "event": "rise_of_mali", "scene": "new_city", "setting": "sahel" },
+  { "event": "little_ice_age", "scene": "winter", "setting": "latin", "motif": "snow" },
+  { "event": "turkic_frontier", "scene": "fortress", "setting": "persia", "motif": "riders" },
+  { "event": "black_death", "scene": "plague", "setting": "latin" },
+  { "event": "timurid_surge", "scene": "army_march", "setting": "persia", "motif": "mounted" },
+  { "event": "treasure_fleets", "scene": "fleet", "setting": "east_asia", "ship": "junk" },
+  { "event": "atlantic_contact", "scene": "new_lands", "setting": "latin", "ship": "caravel" },
+  {
+    "event": "settle_rapa_nui",
+    "scene": "voyage",
+    "setting": "polynesia",
+    "ship": "voyaging_canoe",
+    "motif": "rocky"
+  },
+  {
+    "event": "settle_aotearoa",
+    "scene": "voyage",
+    "setting": "polynesia",
+    "ship": "voyaging_canoe",
+    "motif": "green"
+  }
+]

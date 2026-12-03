@@ -1,6 +1,11 @@
 import { existsSync, readdirSync, readFileSync, statSync } from 'node:fs';
 import { join, relative } from 'node:path';
-import { RealmCardFileSchema, VignetteFileSchema, parseCondition } from '@anno/sim';
+import {
+  EventPictureFileSchema,
+  RealmCardFileSchema,
+  VignetteFileSchema,
+  parseCondition,
+} from '@anno/sim';
 import { loadBakedMap } from './bakedMap.ts';
 import { DATA, DataError, ROOT, balList, loadData, parseFile, type GameData } from './loadData.ts';
 
@@ -599,6 +604,20 @@ export function presentationProblems(data: GameData, summary: string[]): string[
     if (!existsSync(join(ROOT, 'packages', 'app', 'public', 'art', 'vignettes', v.image.file)))
       problems.push(`vignettes: ${v.id} picture ${v.image.file} is missing`);
   }
-  summary.push(`presentation: ${cards.length} realm cards, ${vigs.length} loading pictures`);
+  // Phase 13a: every realm event and world event has exactly one picture.
+  const picFile = join(dir, 'event_pictures.json');
+  const pics = existsSync(picFile) ? parseFile(picFile, EventPictureFileSchema) : [];
+  const events = new Set([...data.stories.map((e) => e.id), ...data.worldEvents.map((e) => e.id)]);
+  const pictured = new Set<string>();
+  for (const p of pics) {
+    if (pictured.has(p.event)) problems.push(`event_pictures: ${p.event} has two pictures`);
+    pictured.add(p.event);
+    if (!events.has(p.event)) problems.push(`event_pictures: ${p.event} is not an event`);
+  }
+  for (const id of [...events].sort())
+    if (!pictured.has(id)) problems.push(`event_pictures: no picture for event ${id}`);
+  summary.push(
+    `presentation: ${cards.length} realm cards, ${vigs.length} loading pictures, ${pics.length} event pictures`,
+  );
   return problems;
 }

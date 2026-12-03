@@ -836,3 +836,121 @@ export const VignetteSchema = z
   .strict();
 export type Vignette = z.infer<typeof VignetteSchema>;
 export const VignetteFileSchema = z.array(VignetteSchema);
+
+/**
+ * Phase 13a: the picture drawn on each event card (display data only; the sim never reads it).
+ * The lists must match packages/ui/src/illustrations/settings.ts (a ui test checks this).
+ */
+export const EventPictureSchema = z
+  .object({
+    /** A realm event (data/events/realm_events.json) or world event id. */
+    event: IdSchema,
+    scene: z.enum([
+      'council',
+      'coronation',
+      'worship_building',
+      'worship',
+      'assembly',
+      'market',
+      'harbour',
+      'fleet',
+      'army_march',
+      'cavalry',
+      'fortress',
+      'scholars',
+      'workshop',
+      'famine',
+      'plague',
+      'river',
+      'envoys',
+      'caravan',
+      'tribute',
+      'fields',
+      'new_city',
+      'winter',
+      'new_lands',
+      'voyage',
+      'divided',
+    ]),
+    setting: z.enum([
+      'latin',
+      'iberia',
+      'norse',
+      'byzantine',
+      'slavic',
+      'caucasus',
+      'islamic_west',
+      'egypt',
+      'persia',
+      'steppe',
+      'sahel',
+      'nubia',
+      'south_asia',
+      'east_asia',
+      'korea',
+      'japan',
+      'vietnam',
+      'khmer',
+      'malay',
+      'mesoamerica',
+      'andes',
+      'polynesia',
+    ]),
+    faith: z.enum(['christian', 'islam', 'hindu', 'jain', 'buddhist']).optional(),
+    ship: z
+      .enum([
+        'longship',
+        'cog',
+        'galley',
+        'dhow',
+        'indian',
+        'junk',
+        'jong',
+        'caravel',
+        'voyaging_canoe',
+      ])
+      .optional(),
+    motif: z
+      .enum([
+        'mountains',
+        'snow',
+        'elephants',
+        'mounted',
+        'camels',
+        'herds',
+        'banners',
+        'palisade',
+        'riders',
+        'writing',
+        'exam',
+        'tablet',
+        'monastery',
+        'obsidian',
+        'woodblock',
+        'painting',
+        'gold',
+        'furs',
+        'silk',
+        'grain',
+        'horses',
+        'llamas',
+        'low',
+        'reservoir',
+        'coast',
+        'mourning',
+        'warriors',
+        'cenote',
+        'empty',
+        'rocky',
+        'green',
+        'churches',
+        'khanates',
+        'pilgrims',
+        'settlers',
+        'ships',
+      ])
+      .optional(),
+  })
+  .strict();
+export type EventPictureRow = z.infer<typeof EventPictureSchema>;
+export const EventPictureFileSchema = z.array(EventPictureSchema);
