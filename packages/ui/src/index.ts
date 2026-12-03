@@ -78,6 +78,7 @@ export {
   TitleScreen,
   RealmChooser,
   TourCaption,
+  CinematicCaption,
   LoadingVignette,
   type RealmChoiceView,
   type RealmCardView,

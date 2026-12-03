@@ -1850,5 +1850,16 @@
   "chronicle.obit.battles.one.won": "One great battle was fought, and it was won.",
   "chronicle.obit.battles.one.lost": "One great battle was fought, and it was lost.",
   "chronicle.obit.battles.many": "Of {n} great battles, {won} ended in victory.",
-  "settings.cinematics": "Fly to great moments (cinematics)"
+  "settings.cinematics": "Fly to great moments (cinematics)",
+  "cinematic.skip": "Skip (Esc or click)",
+  "cinematic.world": "The wider world",
+  "cinematic.sky": "In the sky",
+  "cinematic.capitalLost": "{place} has fallen",
+  "cinematic.capitalLostText": "{realm} has taken your capital.",
+  "cinematic.capitalTaken": "{place} is yours",
+  "cinematic.capitalTakenText": "The capital of {realm} has fallen to your armies.",
+  "cinematic.coronation": "A new ruler: {name}",
+  "cinematic.coronationText": "{realm} has a new ruler.",
+  "cinematic.greatCity": "{place} is a great city",
+  "cinematic.greatCityText": "Its markets, walls and people now count among the greatest of the age."
 }

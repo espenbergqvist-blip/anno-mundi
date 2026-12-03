@@ -107,6 +107,29 @@ test('the 3D map: select a city, form and march an army, political view, end a t
   await page.getByTestId('end-turn').click();
   await expect(page.getByTestId('turn')).not.toHaveText(turn ?? '', { timeout: 60_000 });
 
+  // Event cinematics (Phase 14b): a comet in 1066 and a world event, skipped by Escape and by a click.
+  type Cine = { __anno: { cinematic(e: unknown[], a?: number, b?: number, ms?: number): void } };
+  await page.evaluate(() => (window as unknown as Cine).__anno.cinematic([], 1065, 1066, 60_000));
+  await expect(page.getByTestId('cinematic')).toBeVisible();
+  await expect(page.getByTestId('cinematic')).toContainText('In the sky');
+  await page.keyboard.press('Escape');
+  await expect(page.getByTestId('cinematic')).toHaveCount(0);
+  await page.evaluate(() =>
+    (window as unknown as Cine).__anno.cinematic(
+      [{ type: 'WorldEvent', event: 'schism_1054', faction: null, settlement: null }],
+      undefined,
+      undefined,
+      60_000,
+    ),
+  );
+  await expect(page.getByTestId('cinematic')).toBeVisible();
+  await page.getByTestId('cinematic').click();
+  await expect(page.getByTestId('cinematic')).toHaveCount(0);
+  // The Settings switch is there and on by default.
+  await page.getByTestId('settings-button').click();
+  await expect(page.getByTestId('set-cinematics')).toBeChecked();
+  await page.getByTestId('settings-done').click();
+
   // Graphics levels (graphics pass): low, then back to automatic, without errors.
   await page.getByTestId('settings-button').click();
   await page.getByTestId('set-graphics').selectOption('low');

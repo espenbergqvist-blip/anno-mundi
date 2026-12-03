@@ -65,6 +65,7 @@ import {
   TitleScreen,
   RealmChooser,
   TourCaption,
+  CinematicCaption,
   LoadingVignette,
   t,
   type RealmChoiceView,
@@ -145,11 +146,15 @@ import {
   religionById,
   scenario,
   scenarios,
+  cinematics,
+  worldEvents,
   settlementById,
   startingCharacters,
   unitById,
 } from './staticData.ts';
 import { courtLines, diplomacyLines } from './court.ts';
+import { pickCinematic } from './cinematics.ts';
+import { GREAT_CITY_TIER } from './chronicle.ts';
 import { attacksOn, battleReport, militaryLines, warsOn } from './military.ts';
 import type {
   ArmyDetail,
@@ -243,6 +248,9 @@ function turnBanner(v: WorkerGameView): { title: string; subtitle: string } {
   };
 }
 
+/** Phase 14b: world events without a place of their own, and how long a cinematic lasts. */
+const CINE_PLACES = new Map(cinematics.worldEventPlaces.map((p) => [p.event, p.settlement]));
+const CINE_MS = 4800;
 const nameOf = (id: string) => settlementById.get(id)?.name ?? id;
 const factionName = (id: string) =>
   id === 'independent' ? t('settlement.independent') : (factionById.get(id)?.name ?? id);
@@ -617,6 +625,14 @@ export function App({ map, worker }: { map: MapInput; worker: Comlink.Remote<Wor
     stops: { settlement: string; caption: string }[];
     index: number;
   } | null>(null);
+  /** Phase 14b: the event cinematic now playing (the camera flies; panels wait). */
+  const [cine, setCine] = useState<{
+    kicker: string;
+    color: string;
+    title: string;
+    text: string;
+    sky?: 'comet' | 'star';
+  } | null>(null);
   const [continueInfo, setContinueInfo] = useState<string | null>(null);
   const [loading, setLoading] = useState<VignetteView | null>(null);
   const [audioSettings, setAudioSettingsState] = useState<AudioSettings>(loadAudioSettings);
@@ -809,6 +825,18 @@ export function App({ map, worker }: { map: MapInput; worker: Comlink.Remote<Wor
         centerOn: (id: string) => {
           const tile = mapMeta.settlements[id];
           if (tile) v.centerOn(tile.col, tile.row);
+        },
+        /** Phase 14b: plays the cinematic these events would bring (checks and screenshots). */
+        cinematic: (events: GameEvent[], yearBefore?: number, yearAfter?: number, ms?: number) => {
+          const g = gameRef.current;
+          if (!g) return;
+          playCineRef.current(
+            { ...g, year: yearBefore ?? g.year },
+            { ...g, year: yearAfter ?? g.year },
+            events,
+            { characters: {}, traits: {}, retinue: {} },
+            ms,
+          );
         },
       };
     });
@@ -1073,6 +1101,103 @@ export function App({ map, worker }: { map: MapInput; worker: Comlink.Remote<Wor
     [worker],
   );
 
+  /** Phase 14b: flies to the turn's one great moment with a caption; ends by itself or on a skip. */
+  const cineTimer = useRef<number | null>(null);
+  const endCinematic = useCallback(() => {
+    if (cineTimer.current !== null) window.clearTimeout(cineTimer.current);
+    cineTimer.current = null;
+    viewRef.current?.stopFlight?.();
+    setCine(null);
+  }, []);
+  const playCinematic = useCallback(
+    (
+      before: WorkerGameView,
+      after: WorkerGameView,
+      events: readonly GameEvent[],
+      labels: EventLabels,
+      ms = CINE_MS,
+    ) => {
+      const me = after.playerFactionId;
+      const capitalOf = (f: string) => after.capitals.find((c) => after.owners[c] === f) ?? null;
+      const pick = pickCinematic(events, {
+        me,
+        capitalsBefore: new Set(before.capitals),
+        myCapital: me ? capitalOf(me) : null,
+        capitalOf,
+        yearBefore: before.year,
+        yearAfter: after.year,
+        skyEvents: cinematics.skyEvents,
+        worldPlaces: CINE_PLACES,
+        greatCityTier: GREAT_CITY_TIER,
+      });
+      if (!pick) return;
+      const place = pick.place ? (settlementById.get(pick.place)?.name ?? pick.place) : '';
+      const realm = pick.realm ? factionName(pick.realm) : '';
+      const mine = me ? factionName(me) : '';
+      let caption: { kicker: string; title: string; text: string } | null = null;
+      switch (pick.kind) {
+        case 'capitalLost':
+          caption = {
+            kicker: mine,
+            title: t('cinematic.capitalLost', { place }),
+            text: t('cinematic.capitalLostText', { realm }),
+          };
+          break;
+        case 'capitalTaken':
+          caption = {
+            kicker: mine,
+            title: t('cinematic.capitalTaken', { place }),
+            text: t('cinematic.capitalTakenText', { realm }),
+          };
+          break;
+        case 'coronation':
+          caption = {
+            kicker: mine,
+            title: t('cinematic.coronation', {
+              name: labels.characters[pick.character ?? ''] ?? '',
+            }),
+            text: t('cinematic.coronationText', { realm: mine }),
+          };
+          break;
+        case 'greatCity':
+          caption = {
+            kicker: mine,
+            title: t('cinematic.greatCity', { place }),
+            text: t('cinematic.greatCityText'),
+          };
+          break;
+        case 'world': {
+          const ev = worldEvents.find((w) => w.id === pick.event);
+          caption = {
+            kicker: t('cinematic.world'),
+            title: ev?.title ?? pick.event ?? '',
+            text: ev?.text ?? '',
+          };
+          break;
+        }
+        case 'sky': {
+          const ev = cinematics.skyEvents.find((x) => x.id === pick.event);
+          caption = { kicker: t('cinematic.sky'), title: ev?.title ?? '', text: ev?.text ?? '' };
+          break;
+        }
+      }
+      const tile = pick.place ? mapMeta.settlements[pick.place] : undefined;
+      if (tile)
+        viewRef.current?.flyTo?.(
+          [{ col: tile.col, row: tile.row, ppt: pick.kind === 'sky' ? 14 : 30, yaw: 0.3 }],
+          { sec: 3.2, locked: true },
+        );
+      const color =
+        pick.kind === 'world' || pick.kind === 'sky' ? '#c9a45c' : me ? factionColor(me) : '#999';
+      setCine({ ...caption, color, ...(pick.sky ? { sky: pick.sky } : {}) });
+      if (cineTimer.current !== null) window.clearTimeout(cineTimer.current);
+      cineTimer.current = window.setTimeout(endCinematic, ms);
+    },
+    [endCinematic],
+  );
+
+  const playCineRef = useRef(playCinematic);
+  playCineRef.current = playCinematic;
   const endTurn = useCallback(async () => {
     if (busy || !game) return;
     setBusy(true);
@@ -1156,6 +1281,9 @@ export function App({ map, worker }: { map: MapInput; worker: Comlink.Remote<Wor
           if (Object.keys(red).length) setFlashes((f) => ({ ...f, ...red }));
         }
       }
+      // Phase 14b: one great moment of the turn, if any, gets a short flight (3D, Settings switch).
+      if (resolved && !r.handover && is3d && settings.cinematics)
+        playCinematic(game, r.view, r.events, r.labels);
       // The autosave follows once the screen has asked for its new picture (speed pass): it used
       // to go first and hold the map, the panels and the End turn button back while it packed.
       const v = r.view;
@@ -1163,7 +1291,7 @@ export function App({ map, worker }: { map: MapInput; worker: Comlink.Remote<Wor
     } finally {
       setBusy(false);
     }
-  }, [busy, game, worker, autosave]);
+  }, [busy, game, worker, autosave, is3d, settings.cinematics, playCinematic]);
 
   // Phase 12b: a wax seal presses where a confirming order was given (build, recruit, treaty, war).
   const lastPointer = useRef({ x: 0, y: 0 });
@@ -2418,6 +2546,19 @@ export function App({ map, worker }: { map: MapInput; worker: Comlink.Remote<Wor
     if (cap) viewRef.current?.flyTo?.([{ col: cap.col, row: cap.row, ppt: 8 }], { sec: 2.4 });
   }, [choice, screen]);
 
+  // Phase 14b: Escape skips a cinematic before any other key handler sees it.
+  useEffect(() => {
+    if (!cine) return;
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key !== 'Escape') return;
+      e.preventDefault();
+      e.stopImmediatePropagation();
+      endCinematic();
+    };
+    window.addEventListener('keydown', onKey, true);
+    return () => window.removeEventListener('keydown', onKey, true);
+  }, [cine, endCinematic]);
+
   const startTutorial = useCallback(() => {
     if (scenario.id !== TUTORIAL_SCENARIO) {
       window.location.search = `scenario=${TUTORIAL_SCENARIO}&tutorial=1`;
@@ -2546,6 +2687,16 @@ export function App({ map, worker }: { map: MapInput; worker: Comlink.Remote<Wor
             />
           );
         })()}
+      {cine && inGame && (
+        <CinematicCaption
+          kicker={cine.kicker}
+          color={cine.color}
+          title={cine.title}
+          text={cine.text}
+          sky={cine.sky}
+          onSkip={endCinematic}
+        />
+      )}
       {loading && <LoadingVignette v={loading} message={t('front.loading')} />}
       {game && inGame && (
         <TopBar
@@ -2627,7 +2778,7 @@ export function App({ map, worker }: { map: MapInput; worker: Comlink.Remote<Wor
           }}
         />
       )}
-      {warAlerts.length > 0 && inGame && !handover && (
+      {warAlerts.length > 0 && inGame && !handover && !cine && (
         <WarDeclarations
           items={warAlerts}
           onShow={(w) => {
@@ -2642,7 +2793,7 @@ export function App({ map, worker }: { map: MapInput; worker: Comlink.Remote<Wor
         />
       )}
       {/* The war card comes first; the attack cards follow when it is closed. */}
-      {attacks.length > 0 && warAlerts.length === 0 && inGame && !handover && (
+      {attacks.length > 0 && warAlerts.length === 0 && inGame && !handover && !cine && (
         <AttackAlerts
           items={attacks}
           onShow={(a) => {
@@ -2654,7 +2805,7 @@ export function App({ map, worker }: { map: MapInput; worker: Comlink.Remote<Wor
         />
       )}
       {notices.length > 0 && inGame && <Notices items={notices} onClose={() => setNotices([])} />}
-      {story && !dialog && !battle && inGame && (
+      {story && !dialog && !battle && inGame && !cine && (
         <StoryDialog
           story={story}
           onChoose={(choice) =>
@@ -2663,7 +2814,7 @@ export function App({ map, worker }: { map: MapInput; worker: Comlink.Remote<Wor
           onLater={() => setStoryLater((l) => [...l, story.key])}
         />
       )}
-      {summary && !selectedView && !army && !agent && inGame && (
+      {summary && !selectedView && !army && !agent && inGame && !cine && (
         <TurnSummary
           title={summary.title}
           lines={summary.lines}
@@ -2699,10 +2850,15 @@ export function App({ map, worker }: { map: MapInput; worker: Comlink.Remote<Wor
           actions={diplomacyActions}
         />
       )}
-      {inGame && (
+      {inGame && !cine && (
         <Legend terrain={legendTerrain} openOceanColor={rgb(OPEN_OCEAN)} riverColor={RIVER} />
       )}
-      {inGame && <MinimapCanvas canvasRef={attachMinimap} />}
+      {inGame && (
+        // Kept mounted during a cinematic (the map draws into it), only hidden.
+        <div style={cine ? { visibility: 'hidden' } : undefined}>
+          <MinimapCanvas canvasRef={attachMinimap} />
+        </div>
+      )}
       <RegionLabel
         region={
           hoverRegion && (inGame || screen === 'choose')
@@ -2713,7 +2869,7 @@ export function App({ map, worker }: { map: MapInput; worker: Comlink.Remote<Wor
             : null
         }
       />
-      {inGame && <HelpLine keys={helpKeys} />}
+      {inGame && !cine && <HelpLine keys={helpKeys} />}
       {(inGame || screen === 'choose') && <StatusLine message={status} />}
       {banner && inGame && (
         <TurnBanner
@@ -2732,28 +2888,33 @@ export function App({ map, worker }: { map: MapInput; worker: Comlink.Remote<Wor
       {dialog === 'chronicle' && chronicle && (
         <Chronicle v={chronicle} onClose={() => setDialog(null)} />
       )}
-      {tutorial && !tutorial.hidden && game && !handover && inGame && (
+      {tutorial && !tutorial.hidden && game && !handover && inGame && !cine && (
         <TutorialCard
           v={tutorialView(tutorial, game.turn)}
           onHide={() => setTutorial({ ...tutorial, hidden: true })}
           onFinish={() => setTutorial(null)}
         />
       )}
-      {game && !handover && game.playerFactionId && inGame && (outline || !outlinerOpen) && (
-        <Outliner
-          v={outline ?? { armies: [], fleets: [], agents: [], settlements: [] }}
-          open={outlinerOpen}
-          onToggle={toggleOutliner}
-          selectedId={selected ?? armySel ?? fleetSel ?? agentSel}
-          onPick={(kind, id, col, row) => {
-            setSelected(kind === 'settlement' ? id : null);
-            setArmySel(kind === 'army' ? id : null);
-            setFleetSel(kind === 'fleet' ? id : null);
-            setAgentSel(kind === 'agent' ? id : null);
-            viewRef.current?.centerOn(col, row);
-          }}
-        />
-      )}
+      {game &&
+        !handover &&
+        game.playerFactionId &&
+        inGame &&
+        !cine &&
+        (outline || !outlinerOpen) && (
+          <Outliner
+            v={outline ?? { armies: [], fleets: [], agents: [], settlements: [] }}
+            open={outlinerOpen}
+            onToggle={toggleOutliner}
+            selectedId={selected ?? armySel ?? fleetSel ?? agentSel}
+            onPick={(kind, id, col, row) => {
+              setSelected(kind === 'settlement' ? id : null);
+              setArmySel(kind === 'army' ? id : null);
+              setFleetSel(kind === 'fleet' ? id : null);
+              setAgentSel(kind === 'agent' ? id : null);
+              viewRef.current?.centerOn(col, row);
+            }}
+          />
+        )}
       {showIdle && game && !handover && game.playerFactionId && inGame && (
         <IdleSettlements
           items={game.idle}

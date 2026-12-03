@@ -21,6 +21,7 @@ import {
   TechnologyFileSchema,
   WorldEventFileSchema,
   EventPictureFileSchema,
+  CinematicsFileSchema,
   techRulesFrom,
   SettlementFileSchema,
   UnitFileSchema,
@@ -59,6 +60,7 @@ import treatiesJson from '../../../data/diplomacy/treaties_1000.json';
 import authoritiesJson from '../../../data/authorities/authorities.json';
 import worldEventsJson from '../../../data/events/world_events.json';
 import eventPicturesJson from '../../../data/presentation/event_pictures.json';
+import cinematicsJson from '../../../data/presentation/cinematics.json';
 
 type Glob = Record<string, unknown>;
 const glob = {
@@ -150,6 +152,8 @@ export const worldEvents = WorldEventFileSchema.parse(worldEventsJson);
 export const eventPictureById = new Map(
   EventPictureFileSchema.parse(eventPicturesJson).map((p) => [p.event, p]),
 );
+/** Sky events and the places of world events, for the event cinematics (Phase 14b, display only). */
+export const cinematics = CinematicsFileSchema.parse(cinematicsJson);
 /** Fleets of 1000 (Phase 6b). */
 export const startingFleets = files(glob.fleets).flatMap((f) => StartingFleetFileSchema.parse(f));
 /** Technologies (Phase 7). */

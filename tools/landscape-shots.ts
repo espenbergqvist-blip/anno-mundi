@@ -32,6 +32,8 @@ const SHOTS: {
   snow?: [number, number];
   /** Camera turn (radians), when not looking north. */
   yaw?: number;
+  /** Plays the cinematic these events bring, over years before and after (Phase 14b). */
+  cinematic?: { events: unknown[]; years?: [number, number] };
   /** Fleets to show instead of the game's armies (pictures only; such shots go last). */
   fleets?: { col: number; row: number; color: string; group: string; culture: string }[];
 }[] = [
@@ -96,6 +98,22 @@ const SHOTS: {
   { name: 'seasons_sahara_summer', where: at(9, 25), ppt: 48, season: 'summer', snow: [-1, 1] },
   { name: 'seasons_river_winter', where: at(31.2, 30.6), ppt: 48, season: 'winter', snow: [1, -1] },
   // Things that move (Phase 14b): ships of each region, wakes, birds, herds and fishing boats.
+  {
+    name: 'cinematic_comet',
+    where: at(28.9, 41.0),
+    ppt: 8,
+    gfx: { fog: false },
+    cinematic: { events: [], years: [1065, 1066] },
+  },
+  {
+    name: 'cinematic_schism',
+    where: at(28.9, 41.0),
+    ppt: 8,
+    gfx: { fog: false },
+    cinematic: {
+      events: [{ type: 'WorldEvent', event: 'schism_1054', faction: null, settlement: null }],
+    },
+  },
   { name: 'ships_bosporus', where: [834.5, 121.5], ppt: 160, gfx: { fog: false } },
   { name: 'wetland_birds', where: at(89.0, 22.0), ppt: 220, gfx: { fog: false } },
   { name: 'nile_delta_birds', where: at(31.0, 31.3), ppt: 200, gfx: { fog: false } },
@@ -203,7 +221,18 @@ try {
       await page.waitForTimeout(2000);
     }
     await page.waitForTimeout(2500);
+    type Cine = { __anno: { cinematic(e: unknown[], a?: number, b?: number, ms?: number): void } };
+    if (s.cinematic) {
+      const [events, a, b] = [s.cinematic.events, s.cinematic.years?.[0], s.cinematic.years?.[1]];
+      await page.evaluate(
+        ([events, a, b]) => (window as unknown as Cine).__anno.cinematic(events, a, b, 60_000),
+        [events, a, b] as const,
+      );
+      // The flight takes 3.2 s.
+      await page.waitForTimeout(4000);
+    }
     await page.screenshot({ path: join(OUT, `${s.name}.png`) });
+    if (s.cinematic) await page.keyboard.press('Escape');
     if (s.gfx)
       await page.evaluate(() =>
         (window as unknown as Gfx).__anno.view.debugGfx({

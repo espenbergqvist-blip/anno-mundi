@@ -566,6 +566,83 @@ export function TourCaption(p: TourCaptionProps) {
   );
 }
 
+// ---- event cinematics (Phase 14b) ----
+
+export interface CinematicCaptionProps {
+  /** A short line above the title: the realm or "In the sky". */
+  kicker: string;
+  color: string;
+  title: string;
+  text: string;
+  /** A comet or a new star drawn in the sky above the caption. */
+  sky?: 'comet' | 'star' | undefined;
+  onSkip: () => void;
+}
+
+/** Letterbox bars, the caption and a skip hint; a click anywhere skips. */
+export function CinematicCaption(p: CinematicCaptionProps) {
+  return (
+    <div className={fd.cine} data-testid="cinematic" onClick={p.onSkip} role="presentation">
+      <div className={fd.cineBar} aria-hidden="true" />
+      <div className={`${fd.cineBar} ${fd.cineBarLow}`} aria-hidden="true" />
+      {p.sky && <div className={fd.cineNight} aria-hidden="true" />}
+      {p.sky && (
+        <svg className={fd.cineSky} viewBox="0 0 200 100" aria-hidden="true">
+          <defs>
+            <radialGradient id="cine-glow">
+              <stop offset="0" stopColor="#fffbe8" stopOpacity="1" />
+              <stop offset="0.35" stopColor="#ffeeb8" stopOpacity="0.6" />
+              <stop offset="1" stopColor="#ffeeb8" stopOpacity="0" />
+            </radialGradient>
+            <linearGradient id="cine-tail" x1="0" y1="0" x2="1" y2="0">
+              <stop offset="0" stopColor="#fff6d8" stopOpacity="0.85" />
+              <stop offset="1" stopColor="#fff6d8" stopOpacity="0" />
+            </linearGradient>
+            <filter id="cine-soft" x="-20%" y="-50%" width="140%" height="200%">
+              <feGaussianBlur stdDeviation="1.6" />
+            </filter>
+          </defs>
+          {p.sky === 'comet' && (
+            <path
+              d="M150 30 Q100 46 30 70 Q96 52 150 33 Z"
+              fill="url(#cine-tail)"
+              filter="url(#cine-soft)"
+            />
+          )}
+          <circle cx="150" cy="30" r={p.sky === 'comet' ? 9 : 14} fill="url(#cine-glow)" />
+          {p.sky === 'star' && (
+            <path
+              d="M150 12 L152 28 L168 30 L152 32 L150 48 L148 32 L132 30 L148 28 Z"
+              fill="#fffbe8"
+              opacity="0.9"
+            />
+          )}
+        </svg>
+      )}
+      <div className={fd.tour}>
+        <div className={fd.tourBox}>
+          <p className={fd.tourRealm} style={{ borderColor: p.color }}>
+            {p.kicker}
+          </p>
+          <h2 className={fd.tourPlace}>{p.title}</h2>
+          {p.text && <p className={fd.tourText}>{p.text}</p>}
+          <div className={fd.tourFoot}>
+            <span />
+            <button
+              type="button"
+              className={fd.linkButton}
+              onClick={p.onSkip}
+              data-testid="cinematic-skip"
+            >
+              {t('cinematic.skip')}
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+}
+
 // ---- loading pictures ----
 
 export interface VignetteView {
