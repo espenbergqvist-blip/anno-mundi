@@ -1,8 +1,10 @@
 /* Phase 16b screenshot tests, every picture: what fades on a timer may or may not be there at the
-   instant of a picture, and the title footer carries the build's version code (new with every
-   change). None of them is part of what is being checked. */
+   instant of a picture, and the title footer and the licence window carry the build's version
+   code (new with every change). None of them is part of what is being checked. The test also
+   hides them on the elements themselves. */
 [data-testid='status'],
 [data-testid='achievement-notice'],
-[data-testid='title-foot'] {
+[data-testid='title-foot'],
+[data-testid='credits-version'] {
   visibility: hidden !important;
 }

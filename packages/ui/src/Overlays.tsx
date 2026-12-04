@@ -376,7 +376,9 @@ export function CreditsWindow({
     >
       <div className={styles.dialogWide} data-testid="credits">
         <h2>{t('credits.title')}</h2>
-        <p className={styles.note}>{t('credits.game', { version })}</p>
+        <p className={styles.note} data-testid="credits-version">
+          {t('credits.game', { version })}
+        </p>
         <h3 className={styles.sectionTitle}>{t('credits.data')}</h3>
         {table(data, 'data')}
         <h3 className={styles.sectionTitle}>{t('credits.runtime')}</h3>

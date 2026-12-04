@@ -41,13 +41,14 @@ This is **part 1**. Part 2 is your playtests with at least 5 newcomers, then the
 - **It lives in the browser's save database,** which was upgraded. Older databases upgrade by themselves, and a browser test checks that.
 
 ### Screenshot tests
-- **30 pictures:**
-  - every window and screen (title, realm chooser, tour, achievements, Hall, settings, credits and licences, the game screen, diplomacy, family, learning, ambitions, ledger, chronicle, encyclopedia, keys, a town, an army, an event card);
-  - the map in 2D (normal and political) and in 3D at Low, Medium and High, near Constantinople and Venice.
-- **Windows are pictured without the map behind them,** so a picture changes only when the window does. The map views allow 3% of pixels to differ, for water, clouds and smoke.
-- **They run on GitHub's Linux machine**, nightly and by hand (Actions tab → **Screenshot tests** → **Run workflow**). Ticking **refresh** takes new pictures after a deliberate change and adds them to the branch.
-- **Not yet done:** the approved pictures themselves. GitHub only lets a workflow be started by hand once it is on `main`, and `main` changes only after your approval. On your "approved" I merge, start the refresh run once, check the pictures, and from then on they are compared every night.
-- **Tried here:** a full run took the 30 pictures on your Mac, and a second run matched all 30. They are stable.
+- **22 windows and screens are compared with approved pictures:** title, realm chooser, tour, achievements, Hall, settings, credits roll and licences, the game screen, diplomacy, family, learning, ambitions, ledger, chronicle, encyclopedia, keys, a town, an army, an event card.
+  - They are pictured without the map behind them, so a picture changes only when the window does.
+  - Short messages that fade on a timer, the achievement notice and the version code are hidden.
+- **8 map views are pictured and checked, not compared:** 2D (normal and political), and 3D at Low, Medium and High, near Constantinople and Venice.
+  - Each picture is kept with the run, to look at (Actions → Screenshot tests → a run → **map-views**).
+  - The test checks that the map really drew: the picture must hold at least twice as much detail as the same screen with the map hidden.
+- **They run on GitHub's Linux machine**, nightly and by hand (Actions tab → **Screenshot tests** → **Run workflow**). Ticking **refresh** takes new approved pictures after a deliberate change to the look and adds them to the branch.
+- **Simplified after your approval** (the project's two-failed-attempts rule). GitHub's machine has no graphics card, so it draws the map in software. There, clouds, water and smoke land a little differently in every run, and five different ways of making them hold still failed. So map views are checked to draw, not compared pixel by pixel. The windows are compared exactly.
 
 ### Sound tests, and a fairer loudness
 - **Every sound the interface asks for exists** (a test reads every button's sound name and every sound the game plays).
@@ -84,7 +85,7 @@ This is **part 1**. Part 2 is your playtests with at least 5 newcomers, then the
   - **The first full run passed 88 of 90.** Both failures were in Firefox. One was a real fault, now fixed (see "Fixed along the way": the autosaves).
   - **The other was a message from the offline helper** (service worker) as the page reloaded. It did not come back in three repeats or in a second full Firefox and WebKit run. The game itself loaded and played correctly in that test.
   - **After the fix:** Firefox and WebKit 32 of 32, and the Chrome save, start, Hall, ledger, chronicle and offline tests 19 of 19.
-- **Screenshot tests:** 6 of 6 tests (30 pictures) pass on your Mac in a repeat run; on GitHub after the merge (see above).
+- **Screenshot tests:** 6 of 6 tests pass on your Mac in two repeat runs (22 compared pictures, 8 map views checked). On GitHub: see the note below the report's Next section.
 - **Data, lint, types, formatting:** all clean.
 - **Determinism:** no game rule changed. The golden hash is unchanged (`c9d6ee66ea7d5434`), and so is the save format (16).
 
@@ -112,6 +113,6 @@ This is **part 1**. Part 2 is your playtests with at least 5 newcomers, then the
 ## Next
 When you write **approved**, I will:
 1. merge 16b part 1 to `main`, tag it `phase-16b-part1` and deploy;
-2. start the screenshot refresh run on GitHub, check the 30 pictures and add them.
+2. start the screenshot refresh run on GitHub, check the pictures and add them.
 
 Then part 2 is yours: at least 5 sessions with people who have never seen the game, using the kit in `docs/playtest/`. Send me your note sheets and forms. I turn them into the ranked fix list in `docs/playtest/FINDINGS.md`; you approve it, I fix it, and Phase 16 (the last phase in the brief) is complete.

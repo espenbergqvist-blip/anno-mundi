@@ -36,8 +36,22 @@ async function startGame(page: Page): Promise<void> {
   await page.waitForFunction(() => Boolean((window as unknown as { __anno?: unknown }).__anno));
 }
 
+/**
+ * What fades on a timer (messages, the achievement notice) or carries the build's version code is
+ * not part of what is checked: hidden on the element itself just before a picture (a style sheet
+ * alone did not always reach the achievement notice on GitHub's machine).
+ */
+async function hideTransient(page: Page): Promise<void> {
+  await page.evaluate(() => {
+    for (const id of ['status', 'achievement-notice', 'title-foot', 'credits-version'])
+      for (const el of document.querySelectorAll<HTMLElement>(`[data-testid="${id}"]`))
+        el.style.setProperty('visibility', 'hidden', 'important');
+  });
+}
+
 async function panel(page: Page, name: string): Promise<void> {
   await page.waitForTimeout(300);
+  await hideTransient(page);
   await expect(page).toHaveScreenshot(`${name}.png`, {
     stylePath: [COMMON_STYLE, PANEL_STYLE],
     // A few pixels of text smoothing may differ between runs.
@@ -182,7 +196,8 @@ test('the game windows, one by one', async ({ page }) => {
 const TIERS = ['low', 'medium', 'high'] as const;
 for (const tier of TIERS) {
   test(`map views, 3D, graphics ${tier}`, async ({ page }) => {
-    test.setTimeout(300_000);
+    // Up to 10 minutes: on GitHub's machine, which draws in software, one tier takes 4–5.
+    test.setTimeout(600_000);
     await page.addInitScript((g) => {
       localStorage.setItem(
         'anno-mundi.settings',
@@ -216,6 +231,7 @@ async function mapView(page: Page, name: string, town: string): Promise<void> {
   await page.evaluate((id) => (window as unknown as { __anno: Anno }).__anno.centerOn(id), town);
   // Let the camera settle and the textures and trees arrive (at one frame a second).
   await page.waitForTimeout(8000);
+  await hideTransient(page);
   const withMap = await page.screenshot({
     path: `test-results/map-views/${name}.png`,
     style: css(COMMON_STYLE),
