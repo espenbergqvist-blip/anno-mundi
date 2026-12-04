@@ -1,5 +1,6 @@
-# Phase 16b: screenshot tests. Every window and screen, and map views at each graphics level, are
-# compared with the approved pictures in tests/visual/. Runs nightly, and by hand from the Actions
+# Phase 16b: screenshot tests. Every window and screen is compared with the approved pictures in
+# tests/visual/; map views at each graphics level are pictured (kept as "map-views") and checked
+# to draw. Runs nightly, and by hand from the Actions
 # tab ("Run workflow"). Choosing "refresh" instead takes new pictures and commits them to the
 # branch it was started on: use it after a deliberate change to the look, then check the pictures.
 name: Screenshot tests
@@ -52,6 +53,13 @@ jobs:
           if git diff --cached --quiet; then echo "The pictures did not change."; exit 0; fi
           git commit -m "Screenshot tests: new approved pictures (refresh run ${{ github.run_id }})"
           git push origin HEAD:${{ github.ref }}
+      # The map views of this run, to look at (they are checked to draw, not compared).
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: map-views
+          path: test-results/map-views
+          retention-days: 14
       - uses: actions/upload-artifact@v7
         if: failure()
         with:
