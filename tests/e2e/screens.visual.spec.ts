@@ -14,14 +14,23 @@ import { expect, test, type Page } from '@playwright/test';
  */
 
 const SEED = '16016';
-/** Windows: hide the map and the title globe; stop the blinking caret. */
+/** Every picture: hide what fades on a timer (messages, the achievement notice) and the version. */
+const COMMON_STYLE = 'tests/e2e/visual-common.css';
+/** Windows also hide the map and the title globe behind them. */
 const PANEL_STYLE = 'tests/e2e/visual-panels.css';
 
-// The page's clock is Playwright's (it runs normally): each picture is taken with it paused, so
-// nothing is drawn meanwhile. On GitHub's machine, which draws in software, a map still being
-// drawn made every picture take about 15 s, and two identical ones in a row never came.
+/**
+ * The page's clock is Playwright's. It starts at the same date in every run and runs normally;
+ * each picture is taken at a fixed moment (an hour later per picture) with the clock paused there,
+ * after the map has drawn a frame at that moment. So the clouds and water stand where they stood
+ * in the approved picture, and nothing is drawn while the picture is taken (on GitHub's machine,
+ * which draws in software, a map still drawing made every picture take about 15 s).
+ */
+const START = new Date('2026-01-01T00:00:00Z').getTime();
+const HOUR = 3_600_000;
+const shots = new WeakMap<Page, number>();
 test.beforeEach(async ({ page }) => {
-  await page.clock.install();
+  await page.clock.install({ time: START });
 });
 
 async function still(page: Page, take: () => Promise<void>): Promise<void> {
@@ -30,17 +39,11 @@ async function still(page: Page, take: () => Promise<void>): Promise<void> {
   await page.evaluate(async () => {
     await document.fonts.ready;
   });
-  // Pause a moment ahead of the page's time; on a slow machine that moment may already have
-  // passed by the time the pause arrives, so read the time again and try once more.
-  for (let tries = 0; ; tries++) {
-    const now = await page.evaluate(() => Date.now());
-    try {
-      await page.clock.pauseAt(now + 200 * (tries + 1));
-      break;
-    } catch (e) {
-      if (tries >= 4 || !/past/.test(String(e))) throw e;
-    }
-  }
+  const n = (shots.get(page) ?? 0) + 1;
+  shots.set(page, n);
+  await page.clock.pauseAt(START + n * HOUR);
+  // Let the map draw at that moment (the 3D map is held to 2 frames a second in these tests).
+  await page.clock.runFor(1000);
   try {
     await take();
   } finally {
@@ -59,11 +62,11 @@ async function startGame(page: Page, extra = ''): Promise<void> {
 
 async function panel(page: Page, name: string): Promise<void> {
   await page.waitForTimeout(300);
-  // The title screen's footer carries the build's version code, new with every change: masked.
   await still(page, () =>
     expect(page).toHaveScreenshot(`${name}.png`, {
-      stylePath: PANEL_STYLE,
-      mask: [page.getByTestId('title-foot')],
+      stylePath: [COMMON_STYLE, PANEL_STYLE],
+      // A few pixels of text smoothing may differ between runs.
+      maxDiffPixelRatio: 0.001,
     }),
   );
 }
@@ -234,6 +237,7 @@ async function mapView(page: Page, name: string, town: string): Promise<void> {
   await page.waitForTimeout(4000);
   await still(page, () =>
     expect(page).toHaveScreenshot(`${name}.png`, {
+      stylePath: COMMON_STYLE,
       maxDiffPixelRatio: 0.03,
       timeout: 30_000,
     }),
