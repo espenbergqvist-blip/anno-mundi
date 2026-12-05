@@ -339,8 +339,29 @@ export function warsOn(events: readonly GameEvent[], me: string | null): WarAler
     const p = cap ? mapMeta.settlements[cap] : undefined;
     return p ? { col: p.col, row: p.row } : null;
   };
+  const namesOf = (type: 'AllyJoined' | 'AllyCalled', side: string, against: string) =>
+    events
+      .filter((x) => x.type === type && x.with === side && x.against === against)
+      .map((x) => (x.type === type ? factionName(x.ally) : ''));
   for (const e of events) {
-    if (e.type === 'WarDeclared' && e.target === me && e.by !== me) {
+    if (e.type === 'WarDeclared' && e.by === me && e.target !== me) {
+      // Phase 17a (M2): the player's own declaration gets the same large card: both sides, and
+      // the friends drawn in on each side.
+      const lines: string[] = [];
+      const ours = namesOf('AllyJoined', me, e.target);
+      const asked = namesOf('AllyCalled', me, e.target);
+      const theirs = namesOf('AllyJoined', e.target, me);
+      if (ours.length) lines.push(t('war.alert.joined', { names: ours.join(', ') }));
+      if (asked.length) lines.push(t('war.alert.called', { names: asked.join(', ') }));
+      if (theirs.length) lines.push(t('war.alert.theirs', { names: theirs.join(', ') }));
+      if (!lines.length) lines.push(t('war.alert.alone'));
+      out.push({
+        by: e.target,
+        title: t('war.alert.youTitle', { realm: factionName(e.target) }),
+        lines,
+        at: capitalTile(e.target),
+      });
+    } else if (e.type === 'WarDeclared' && e.target === me && e.by !== me) {
       // The player's friends drawn in: computer allies, overlord and vassals join at once;
       // human allies are asked.
       const joined = events
@@ -360,10 +381,12 @@ export function warsOn(events: readonly GameEvent[], me: string | null): WarAler
       });
     } else if (e.type === 'AllyJoined' && e.ally !== me && e.with !== me) {
       // A realm I attacked has friends who now fight me too.
+      // (When the player declared in these same events, the card above already names them.)
       const mine = events.some(
         (x) => x.type === 'WarDeclared' && x.by === me && x.target === e.with,
       );
-      if (mine && e.against === me)
+      const declaredNow = events.some((x) => x.type === 'WarDeclared' && x.by === me);
+      if (mine && e.against === me && !declaredNow)
         out.push({
           by: e.ally,
           title: t('war.alert.allyTitle', {
@@ -385,6 +408,61 @@ export function warsOn(events: readonly GameEvent[], me: string | null): WarAler
         at: p ? { col: p.col, row: p.row } : null,
       });
     }
+  }
+  return out;
+}
+
+/** Phase 17a (M8): a realm that fell this turn, for the large card (or a small notice). */
+export interface FallenView {
+  faction: string;
+  name: string;
+  /** Who took its last town, when known; null if its line died out or it is not known. */
+  by: string | null;
+  text: string;
+  at: { col: number; row: number } | null;
+  /** The player had met the realm: a large card. Otherwise a small notice. */
+  met: boolean;
+}
+
+/** The last town each realm lost, and to whom: kept by the app from every batch of events. */
+export type LastLosses = Record<string, { by: string; settlement: string }>;
+
+export function noteLosses(losses: LastLosses, events: readonly GameEvent[]): void {
+  for (const e of events)
+    if (e.type === 'SettlementCaptured' && e.from !== e.to)
+      losses[e.from] = { by: e.to, settlement: e.settlementId };
+}
+
+export function fallenRealms(
+  events: readonly GameEvent[],
+  me: string | null,
+  losses: Readonly<LastLosses>,
+  met: readonly string[],
+): FallenView[] {
+  const out: FallenView[] = [];
+  for (const e of events) {
+    if (e.type !== 'FactionDestroyed' || e.faction === me) continue;
+    const loss = e.reason === 'landless' ? losses[e.faction] : undefined;
+    const by = loss && loss.by !== 'independent' ? loss.by : null;
+    const place =
+      (loss && mapMeta.settlements[loss.settlement]) ||
+      mapMeta.settlements[factionById.get(e.faction)?.capital ?? ''];
+    const name = factionName(e.faction);
+    out.push({
+      faction: e.faction,
+      name,
+      by,
+      text:
+        e.reason !== 'landless'
+          ? t('fallen.lineEnded', { realm: name })
+          : by === me
+            ? t('fallen.byYou', { realm: name })
+            : by
+              ? t('fallen.by', { realm: name, by: factionName(by) })
+              : t('fallen.lost', { realm: name }),
+      at: place ? { col: place.col, row: place.row } : null,
+      met: met.includes(e.faction) || by === me,
+    });
   }
   return out;
 }

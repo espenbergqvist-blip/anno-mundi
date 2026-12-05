@@ -261,16 +261,37 @@ export function TurnSummary({
 
 /** Plain notices for sieges and captures (owner request, Phase 7). */
 export interface NoticeView {
-  kind: 'lost' | 'won' | 'siege';
+  /** 'taken': a town that changed hands between other realms, within the player's sight (Phase 17a). */
+  kind: 'lost' | 'won' | 'siege' | 'taken' | 'fallen';
   text: string;
+  /** Phase 17a (M9): where "Show on the map" goes. */
+  at?: { col: number; row: number } | null;
 }
 
-export function Notices({ items, onClose }: { items: NoticeView[]; onClose: () => void }) {
+export function Notices({
+  items,
+  onClose,
+  onShow,
+}: {
+  items: NoticeView[];
+  onClose: () => void;
+  onShow?: (at: { col: number; row: number }) => void;
+}) {
   return (
     <div className={styles.notices} role="status" aria-live="polite" data-testid="notices">
       {items.map((n, i) => (
         <div key={i} className={`${styles.notice} ${styles[`notice_${n.kind}`] ?? ''}`}>
           {n.text}
+          {n.at && onShow && (
+            <button
+              type="button"
+              className={styles.noticeShow}
+              onClick={() => onShow(n.at!)}
+              data-testid={`notice-show-${i}`}
+            >
+              {t('attack.show')}
+            </button>
+          )}
         </div>
       ))}
       <button

@@ -49,7 +49,12 @@ export { Icon } from './icons/Icon.tsx';
 export { Tip, closeTopTip } from './tips/Tip.tsx';
 export { SealStamp, CountUp, reducedMotion } from './motion/Motion.tsx';
 export { AttackAlerts, type AttackAlertView } from './AttackAlert.tsx';
-export { WarDeclarations, type WarAlertView } from './WarAlert.tsx';
+export {
+  WarDeclarations,
+  RealmFallen,
+  type WarAlertView,
+  type FallenCardView,
+} from './WarAlert.tsx';
 export { Term, TermText, Breakdown, parseTermLinks, type BreakdownLine } from './tips/Term.tsx';
 export { Outliner, sortSettlements, type OutlinerView, type OutlinerKind } from './Outliner.tsx';
 export { Ledger, filterLedger, LEDGER_GROUPS, type LedgerLineView } from './Ledger.tsx';

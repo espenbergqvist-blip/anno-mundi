@@ -51,6 +51,7 @@ import {
   type OutlinerView,
   AttackAlerts,
   WarDeclarations,
+  RealmFallen,
   type AttackAlertView,
   type WarAlertView,
   SealStamp,
@@ -203,7 +204,16 @@ import {
 import { courtLines, diplomacyLines } from './court.ts';
 import { pickCinematic } from './cinematics.ts';
 import { GREAT_CITY_TIER } from './chronicle.ts';
-import { attacksOn, battleReport, militaryLines, warsOn } from './military.ts';
+import {
+  attacksOn,
+  battleReport,
+  fallenRealms,
+  militaryLines,
+  noteLosses,
+  warsOn,
+  type FallenView,
+  type LastLosses,
+} from './military.ts';
 import type {
   ArmyDetail,
   BattleOrder,
@@ -755,6 +765,9 @@ export function App({ map, worker }: { map: MapInput; worker: Comlink.Remote<Wor
   const [attacks, setAttacks] = useState<AttackAlertView[]>([]);
   /** Owner request (December 2026): declarations of war on the player, shown as their own card. */
   const [warAlerts, setWarAlerts] = useState<WarAlertView[]>([]);
+  // Phase 17a (M8): realms that fell this turn, and the last town each realm lost (to know by whom).
+  const [fallen, setFallen] = useState<FallenView[]>([]);
+  const lastLosses = useRef<LastLosses>({});
   const [relations, setRelations] = useState<RelationsView | null>(null);
   const [realm, setRealm] = useState<string | null>(null);
   const [dealOpts, setDealOpts] = useState<DealOptionsView | null>(null);
@@ -929,7 +942,11 @@ export function App({ map, worker }: { map: MapInput; worker: Comlink.Remote<Wor
   const besiegedKey = game ? `${game.besieged.join()}|${game.dormant.join()}` : '';
   // Owner request (Phase 7): sieges and captures must be obvious. Owners are compared turn to turn:
   // a city that changed hands flashes in its new owner's colour, and the player is told plainly.
-  const prevOwners = useRef<{ seed: number; owners: Record<string, string> } | null>(null);
+  const prevOwners = useRef<{
+    seed: number;
+    me: string | null;
+    owners: Record<string, string>;
+  } | null>(null);
   const prevBesieged = useRef<string[]>([]);
   const [flashes, setFlashes] = useState<Record<string, string>>({});
   const [notices, setNotices] = useState<NoticeView[]>([]);
@@ -939,7 +956,14 @@ export function App({ map, worker }: { map: MapInput; worker: Comlink.Remote<Wor
     const fresh: Record<string, string> = {};
     const news: NoticeView[] = [];
     const me = game.playerFactionId;
-    if (prev && prev.seed === game.seed) {
+    // Phase 17a (M9): every notice of a town says where it is, for "Show on the map".
+    const at = (id: string) => {
+      const p = mapMeta.settlements[id];
+      return p ? { col: p.col, row: p.row } : null;
+    };
+    // (In hot-seat the next player knows different owners; that is not news.)
+    if (prev && prev.seed === game.seed && prev.me === me) {
+      const others: NoticeView[] = [];
       for (const id of scenario.settlements) {
         const was = prev.owners[id];
         const now = game.owners[id];
@@ -947,20 +971,37 @@ export function App({ map, worker }: { map: MapInput; worker: Comlink.Remote<Wor
         fresh[id] = factionColor(now);
         const name = settlementById.get(id)?.name ?? id;
         if (was === me)
-          news.push({ kind: 'lost', text: t('notice.lost', { name, by: nameOfFaction(now) }) });
-        else if (now === me) news.push({ kind: 'won', text: t('notice.won', { name }) });
+          news.push({
+            kind: 'lost',
+            text: t('notice.lost', { name, by: nameOfFaction(now) }),
+            at: at(id),
+          });
+        else if (now === me)
+          news.push({ kind: 'won', text: t('notice.won', { name }), at: at(id) });
+        // Towns changing hands between other realms, as far as the player knows (in sight).
+        else if (now !== 'independent')
+          others.push({
+            kind: 'taken',
+            text: t('notice.taken', { name, by: nameOfFaction(now) }),
+            at: at(id),
+          });
       }
+      news.push(...others.slice(0, 3));
+      if (others.length > 3)
+        news.push({ kind: 'taken', text: t('notice.takenMore', { n: others.length - 3 }) });
       for (const id of game.besieged)
         if (game.owners[id] === me && !prevBesieged.current.includes(id))
           news.push({
             kind: 'siege',
             text: t('notice.besieged', { name: settlementById.get(id)?.name ?? id }),
+            at: at(id),
           });
     }
-    prevOwners.current = { seed: game.seed, owners: { ...game.owners } };
+    prevOwners.current = { seed: game.seed, me, owners: { ...game.owners } };
     prevBesieged.current = [...game.besieged];
     if (Object.keys(fresh).length) setFlashes(fresh);
-    if (news.length) setNotices(news);
+    // (Fallen realms' notices are added by the end of turn; they stay beside these.)
+    if (news.length) setNotices((old) => [...old.filter((n) => n.kind === 'fallen'), ...news]);
   }, [ownersKey, besiegedKey, game]);
   // Notices clear themselves after a while (the map rings stay as long as the siege lasts).
   useEffect(() => {
@@ -1313,6 +1354,9 @@ export function App({ map, worker }: { map: MapInput; worker: Comlink.Remote<Wor
     audio.play('endTurn');
     try {
       const r = await worker.endTurn();
+      // Phase 17a (M8): who took each realm's last town, and whom the player had met before the turn.
+      const metBefore = gameRef.current?.contacts ?? [];
+      noteLosses(lastLosses.current, r.events);
       // Phase 16b: achievements met this turn; new ones are kept in this browser and announced.
       if (Object.values(r.achievements).some((x) => x.length)) {
         const got = recordEarned(r.achievements, {
@@ -1412,6 +1456,18 @@ export function App({ map, worker }: { map: MapInput; worker: Comlink.Remote<Wor
         setAttacks(hits);
         const wars = resolved ? warsOn(r.events, r.view.playerFactionId) : [];
         setWarAlerts(wars);
+        // Phase 17a (M8): realms the player had met get a large card; others a small notice.
+        const fell = resolved
+          ? fallenRealms(r.events, r.view.playerFactionId, lastLosses.current, metBefore)
+          : [];
+        setFallen(fell.filter((f) => f.met));
+        const quiet = fell.filter((f) => !f.met);
+        if (quiet.length)
+          setNotices((n) => [
+            ...n,
+            ...quiet.slice(0, 3).map((f) => ({ kind: 'fallen' as const, text: f.text, at: f.at })),
+          ]);
+        if (fell.some((f) => f.met)) audio.play('capture');
         if (hits.length || wars.length) {
           audio.play('war');
           // Towns that were attacked flash red on the map.
@@ -1450,6 +1506,7 @@ export function App({ map, worker }: { map: MapInput; worker: Comlink.Remote<Wor
     async (cmd: Command): Promise<GameEvent[] | null> => {
       const r = await worker.command(cmd);
       if (r.ok) {
+        noteLosses(lastLosses.current, r.events);
         setGame(r.view);
         const sound = commandSound(cmd);
         audio.play(sound);
@@ -2153,7 +2210,15 @@ export function App({ map, worker }: { map: MapInput; worker: Comlink.Remote<Wor
       },
       onDeclareWar: (id) => {
         void send({ type: 'DeclareWar', factionId: me ?? '', target: id }).then(async (ev) => {
-          if (ev) flash(t('status.warDeclared', { name: factionName(id) }));
+          if (ev) {
+            flash(t('status.warDeclared', { name: factionName(id) }));
+            // Phase 17a (M2): a war the player declares gets the same large card.
+            const wars = warsOn(ev, me);
+            if (wars.length) {
+              setWarAlerts(wars);
+              audio.play('war');
+            }
+          }
           await refreshDiplomacy();
           setDealOpts(await worker.dealOptions(id));
         });
@@ -3147,6 +3212,16 @@ export function App({ map, worker }: { map: MapInput; worker: Comlink.Remote<Wor
           onClose={() => setWarAlerts([])}
         />
       )}
+      {fallen.length > 0 && warAlerts.length === 0 && inGame && !handover && !cine && (
+        <RealmFallen
+          items={fallen}
+          onShow={(p) => {
+            viewRef.current?.centerOn(p.col, p.row);
+            setFallen([]);
+          }}
+          onClose={() => setFallen([])}
+        />
+      )}
       {/* The war card comes first; the attack cards follow when it is closed. */}
       {attacks.length > 0 && warAlerts.length === 0 && inGame && !handover && !cine && (
         <AttackAlerts
@@ -3159,7 +3234,13 @@ export function App({ map, worker }: { map: MapInput; worker: Comlink.Remote<Wor
           onClose={() => setAttacks([])}
         />
       )}
-      {notices.length > 0 && inGame && <Notices items={notices} onClose={() => setNotices([])} />}
+      {notices.length > 0 && inGame && (
+        <Notices
+          items={notices}
+          onClose={() => setNotices([])}
+          onShow={(p) => viewRef.current?.centerOn(p.col, p.row)}
+        />
+      )}
       {story && !dialog && !battle && inGame && !cine && (
         <StoryDialog
           story={story}

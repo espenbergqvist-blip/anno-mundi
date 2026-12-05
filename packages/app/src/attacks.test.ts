@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import type { BattleRecord } from '@anno/sim';
-import { attacksOn, warsOn } from './military.ts';
+import { attacksOn, fallenRealms, noteLosses, warsOn, type LastLosses } from './military.ts';
 
 const battle = (over: Partial<BattleRecord>): BattleRecord => ({
   type: 'Battle',
@@ -79,18 +79,72 @@ describe('declarations of war on the player (owner request)', () => {
       ],
       'byzantium',
     );
-    expect(w.map((x) => x.by)).toEqual(['pechenegs']);
-    expect(w[0]!.title).toMatch(/joins the war on the side of/);
+    // Phase 17a (M2): one card for the player's own declaration, naming the friends on each side.
+    expect(w.map((x) => x.by)).toEqual(['bulgaria']);
+    expect(w[0]!.title).toMatch(/^You have declared war on /);
+    expect(w[0]!.lines.join(' ')).toMatch(/Fighting at their side: /);
   });
-  it('ignores wars between other realms and the player’s own declarations', () => {
+  it('gives the player’s own declaration a card even when nobody joins (Phase 17a, M2)', () => {
+    const w = warsOn([{ type: 'WarDeclared', by: 'byzantium', target: 'bulgaria' }], 'byzantium');
+    expect(w).toHaveLength(1);
+    expect(w[0]!.lines.join(' ')).toMatch(/No other realm has joined/);
+    expect(w[0]!.at).not.toBeNull();
+  });
+  it('ignores wars between other realms', () => {
     expect(
       warsOn([{ type: 'WarDeclared', by: 'fatimids', target: 'zirids' }], 'byzantium'),
-    ).toEqual([]);
-    expect(
-      warsOn([{ type: 'WarDeclared', by: 'byzantium', target: 'bulgaria' }], 'byzantium'),
     ).toEqual([]);
     expect(warsOn([{ type: 'WarDeclared', by: 'bulgaria', target: 'byzantium' }], null)).toEqual(
       [],
     );
+  });
+});
+
+describe('fallen realms (Phase 17a, M8)', () => {
+  it('names who took the last town, and the place to show', () => {
+    const losses: LastLosses = {};
+    const events = [
+      {
+        type: 'SettlementCaptured' as const,
+        settlementId: 'preslav',
+        from: 'bulgaria',
+        to: 'byzantium',
+        sacked: false,
+        coin: 0,
+      },
+      { type: 'FactionDestroyed' as const, faction: 'bulgaria', reason: 'landless' as const },
+    ];
+    noteLosses(losses, events);
+    const f = fallenRealms(events, 'byzantium', losses, []);
+    expect(f).toHaveLength(1);
+    expect(f[0]!.by).toBe('byzantium');
+    expect(f[0]!.text).toMatch(/You took its last town/);
+    expect(f[0]!.met).toBe(true);
+    expect(f[0]!.at).not.toBeNull();
+  });
+  it('a realm never met, fallen to another, is a quiet notice', () => {
+    const losses: LastLosses = { zirids: { by: 'fatimids', settlement: 'kairouan' } };
+    const f = fallenRealms(
+      [{ type: 'FactionDestroyed', faction: 'zirids', reason: 'landless' }],
+      'byzantium',
+      losses,
+      [],
+    );
+    expect(f[0]!.met).toBe(false);
+    expect(f[0]!.text).toMatch(/Fatimid|took its last town/);
+  });
+  it('a ruling line that died out has no conqueror, and the player’s own end is not shown', () => {
+    const f = fallenRealms(
+      [
+        { type: 'FactionDestroyed', faction: 'georgia' },
+        { type: 'FactionDestroyed', faction: 'byzantium', reason: 'landless' },
+      ],
+      'byzantium',
+      {},
+      ['georgia'],
+    );
+    expect(f.map((x) => x.faction)).toEqual(['georgia']);
+    expect(f[0]!.by).toBeNull();
+    expect(f[0]!.text).toMatch(/ruling line has died out/);
   });
 });

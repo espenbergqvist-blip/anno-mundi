@@ -89,3 +89,67 @@ export function WarDeclarations({
     </>
   );
 }
+
+/** Phase 17a (M8): a realm that fell this turn (built by the app). */
+export interface FallenCardView {
+  faction: string;
+  name: string;
+  text: string;
+  at: { col: number; row: number } | null;
+}
+
+/**
+ * Phase 17a (M8): when a realm the player has met is destroyed, a large card with its emblem, its
+ * name and who brought it down, and "Show on the map". Realms never met get a small notice instead.
+ */
+export function RealmFallen({
+  items,
+  onShow,
+  onClose,
+}: {
+  items: FallenCardView[];
+  onShow: (at: { col: number; row: number }) => void;
+  onClose: () => void;
+}) {
+  return (
+    <section
+      className={styles.fallenDecl}
+      role="alertdialog"
+      aria-label={t('fallen.heading')}
+      data-testid="realm-fallen"
+      onKeyDown={(e) => {
+        if (e.key === 'Escape') {
+          e.stopPropagation();
+          onClose();
+        }
+      }}
+    >
+      <div className={styles.warHeading}>{t('fallen.heading')}</div>
+      {items.slice(0, 4).map((f, i) => (
+        <div key={f.faction} className={styles.warItem} data-testid={`realm-fallen-${i}`}>
+          <div className={styles.fallenMark}>
+            <RealmMark id={f.faction} size={64} />
+          </div>
+          <div className={styles.fallenName}>{f.name}</div>
+          <div className={styles.warLine}>{f.text}</div>
+          {f.at && (
+            <button type="button" className={styles.button} onClick={() => onShow(f.at!)}>
+              {t('attack.show')}
+            </button>
+          )}
+        </div>
+      ))}
+      <div className={styles.warButtons}>
+        <button
+          type="button"
+          className={styles.primary}
+          onClick={onClose}
+          data-testid="realm-fallen-close"
+          autoFocus
+        >
+          {t('fallen.ok')}
+        </button>
+      </div>
+    </section>
+  );
+}
