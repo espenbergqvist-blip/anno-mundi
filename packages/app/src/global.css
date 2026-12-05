@@ -59,6 +59,16 @@ body,
 }
 
 /* Interface size (Phase 8 settings): every panel and window scales; the map does not. */
-.app > :not(.mapHost) {
+.app > :not(.mapHost):not(.rallyFlag) {
   zoom: var(--ui-scale, 1);
+}
+/* Owner request (Phase 17c-3): the flag where a town's rally point was just set; the pole's foot
+   stands on the tile (placed by App each frame). */
+.rallyFlag {
+  position: absolute;
+  left: -3px;
+  top: -29px;
+  pointer-events: none;
+  z-index: 5;
+  will-change: transform;
 }

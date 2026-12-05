@@ -55,6 +55,7 @@ import { isNorthernRow, isSnowy } from './climate.ts';
 import { DEFAULT_WEATHER_RULES, weatherLosses } from './military/weather.ts';
 import { movementOf } from './military/armyCommands.ts';
 import { currentSnow, settlementsOn } from './military/movement.ts';
+import { findPath } from './military/path.ts';
 import type { ArmyState } from './military/state.ts';
 import type { World } from './economy/world.ts';
 import { destroyLandless } from './factionEnd.ts';
@@ -609,6 +610,8 @@ export function resolveTurn(world: World, stateIn: GameState, rngIn: RngState): 
   // 6. Recruitment: as many queue items progress as the settlement has recruitment slots.
   // Ships are launched into the harbour's fleet after the settlements are settled (Phase 6b).
   const launched: [string, string][] = [];
+  // Owner request (Phase 17c-3): land troops trained in a town with a rally point march there.
+  const rallied: { sid: string; unit: string; event: number }[] = [];
   for (const id of ids) {
     const st = settlements[id]!;
     // Phase 17b (N4): training stops while the town is besieged.
@@ -627,6 +630,8 @@ export function resolveTurn(world: World, stateIn: GameState, rngIn: RngState): 
       }
       const unit = world.units[item.unit];
       if (unit?.tags.includes('naval')) launched.push([id, unit.id]);
+      else if (unit && st.rally?.owner === st.owner)
+        rallied.push({ sid: id, unit: unit.id, event: events.length });
       else if (unit) st.garrison.push({ unit: unit.id, men: unit.men });
       events.push({ type: 'UnitRecruited', settlementId: id, owner: st.owner, unit: item.unit });
     }
@@ -762,6 +767,67 @@ export function resolveTurn(world: World, stateIn: GameState, rngIn: RngState): 
     }
     state = { ...state, meta: { ...state.meta, nextArmyId: nextId } };
   }
+  // Owner request (Phase 17c-3): the new troops set out for their town's rally point. They join an
+  // army in the town that is bound for the same place, or form a new one; with no way there (or
+  // another army standing in the town) they stay in the garrison.
+  if (rallied.length && world.map) {
+    let nextId = state.meta.nextArmyId;
+    for (const r of rallied) {
+      const st = settlements[r.sid]!;
+      const home = world.settlementTile[r.sid]!;
+      const goal = st.rally!.tile;
+      const men = world.units[r.unit]!.men;
+      const here = sortedIds(armies).find((aid) => armies[aid]!.tile === home);
+      const ev = events[r.event] as Extract<GameEvent, { type: 'UnitRecruited' }>;
+      const bound = here ? armies[here]! : null;
+      if (bound) {
+        const sameWay =
+          bound.owner === st.owner &&
+          bound.plan?.[bound.plan.length - 1] === goal &&
+          bound.units.length < world.army.maxUnits;
+        if (sameWay) {
+          armies = {
+            ...armies,
+            [here!]: { ...bound, units: [...bound.units, { unit: r.unit, men, exp: 0 }] },
+          };
+          events[r.event] = { ...ev, rally: 'marching' };
+        } else {
+          st.garrison.push({ unit: r.unit, men });
+          events[r.event] = { ...ev, rally: 'stayed' };
+        }
+        continue;
+      }
+      const path = findPath(world, { ...state, settlements, armies }, st.owner, home, goal);
+      if (!path || path.tiles.length === 0) {
+        st.garrison.push({ unit: r.unit, men });
+        events[r.event] = { ...ev, rally: 'stayed' };
+        continue;
+      }
+      const goalTown = settlementsOn(world, goal).find(
+        (sid) => settlements[sid]?.owner === st.owner,
+      );
+      const armyId = `army_${nextId++}`;
+      // (A new record: the working one may be shared with an earlier step and frozen.)
+      armies = {
+        ...armies,
+        [armyId]: {
+          id: armyId,
+          owner: st.owner,
+          tile: home,
+          units: [{ unit: r.unit, men, exp: 0 }],
+          captain: { command: world.army.captainCommand[0] ?? 1 },
+          general: null,
+          landed: false,
+          movement: 0,
+          plan: path.tiles,
+          // A rally point in another own town: the troops join its garrison there.
+          ...(goalTown ? { garrisonAt: goalTown } : {}),
+        },
+      };
+      events[r.event] = { ...ev, rally: 'marching' };
+    }
+    state = { ...state, meta: { ...state.meta, nextArmyId: nextId } };
+  }
   // Conquest unrest fades.
   for (const id of ids) {
     const c = settlements[id]!.conquest;
@@ -790,6 +856,11 @@ export function resolveTurn(world: World, stateIn: GameState, rngIn: RngState): 
     // used to be written back one by one and the missing ones deleted; the same armies in the
     // same order.)
     if (moved.state.armies !== armies) armies = { ...moved.state.armies };
+    // Owner request (Phase 17c-3): an army that marched into its town's garrison.
+    if (moved.stop === 'garrisoned')
+      for (const sid of stableIds(settlements))
+        if (moved.state.settlements[sid] !== settlements[sid])
+          settlements[sid] = moved.state.settlements[sid]!;
   }
 
   // Order shown to players reflects the new state.

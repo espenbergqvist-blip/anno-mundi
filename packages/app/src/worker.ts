@@ -765,6 +765,7 @@ function settlementDetail(id: string) {
             blocked: moveCapitalCheck(world, s, st.owner, id),
           }
         : null,
+    rally: mine ? rallyView(id) : null,
     policy: mine
       ? {
           own: policiesOf(s, st.owner).towns[id] ?? null,
@@ -1096,6 +1097,28 @@ function planOf(a: {
   };
 }
 
+/**
+ * Owner request (Phase 17c-3): the town's rally point and the road its new troops would take now
+ * (the march itself is planned again when they are trained).
+ */
+function rallyView(id: string) {
+  const s = game();
+  const st = s.settlements[id];
+  const home = world.settlementTile[id];
+  if (!st?.rally || st.rally.owner !== st.owner || home === undefined || !world.map) return null;
+  const goal = st.rally.tile;
+  const path = findPath(world, s, st.owner, home, goal);
+  const regionTown = world.map.regionSettlement[world.map.region[goal] ?? 0];
+  const garrison = st.garrison.length ? st.garrison : [{ unit: '' }];
+  const full = movementOf(world, garrison);
+  return {
+    ...colRow(goal),
+    near: regionTown ? (settlementById.get(regionTown)?.name ?? regionTown) : '',
+    tiles: path ? path.tiles.map(colRow) : [],
+    stepTurns: path ? turnsAlong(path.costs, full, full) : [],
+  };
+}
+
 function planRoute(armyId: string, col: number, row: number) {
   const s = game();
   const a = s.armies[armyId];
@@ -1130,6 +1153,8 @@ function planRoute(armyId: string, col: number, row: number) {
     /** Adjacent already: the attack can be ordered right away. */
     adjacentNow: target !== null && path.tiles.length === 1,
     target: target ? { ...target, ownerName: nameOfFaction(target.owner) } : null,
+    /** Owner request (Phase 17c-3): the route ends in an own town, whose garrison it joins. */
+    ownTown: town && townOwner === me ? (settlementById.get(town)?.name ?? town) : null,
     turns: stepTurns.at(-1) ?? 1,
   };
 }

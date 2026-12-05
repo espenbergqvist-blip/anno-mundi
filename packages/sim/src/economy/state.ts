@@ -63,6 +63,11 @@ export interface SettlementState {
    * `totalTurns`.
    */
   flood?: { turnsLeft: number; totalTurns: number; orderBp: number; growthBp: number };
+  /**
+   * Owner request (Phase 17c-3): where newly trained land troops march, set by the realm that held
+   * the town then (a new owner does not inherit it).
+   */
+  rally?: { tile: number; owner: string };
   /** The character governing the settlement (Phase 4). */
   governor: string | null;
   /** The governor's effect, recomputed when assigned and every year. */

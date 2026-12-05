@@ -21,7 +21,14 @@ export type GameEvent =
   | { type: 'Bankruptcy'; factionId: string; desertedUnit: string | null }
   | { type: 'BuildingCompleted'; settlementId: string; owner: string; chain: string; level: number }
   | { type: 'TierUp'; settlementId: string; owner: string; tier: number }
-  | { type: 'UnitRecruited'; settlementId: string; owner: string; unit: string }
+  | {
+      type: 'UnitRecruited';
+      settlementId: string;
+      owner: string;
+      unit: string;
+      /** Owner request (Phase 17c-3): sent towards the town's rally point, or kept (no way there). */
+      rally?: 'marching' | 'stayed';
+    }
   | { type: 'ArmyEmbarked'; armyId: string; fleetId: string; owner: string }
   /** Owner request: a fleet sailed onto another of the realm's fleets and joined it. */
   | { type: 'FleetsMerged'; fleetId: string; mergedId: string; owner: string }

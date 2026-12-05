@@ -21,6 +21,8 @@ export interface EconomyActions {
   onShowCharacter?: ((id: string) => void) | undefined;
   /** Owner request (December 2026): move the realm's capital here. */
   onMakeCapital?: (() => void) | undefined;
+  /** Owner request (Phase 17c-3): new troops stay home again. */
+  onClearRally?: (() => void) | undefined;
   /** Owner request (December 2026): open Diplomacy with this settlement's realm selected. */
   onNegotiate?: ((factionId: string, name: string) => void) | undefined;
   /** Phase 15b: this town's policy (null: follow the realm's), the realm's default, and the spending share. */

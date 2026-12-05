@@ -2237,5 +2237,14 @@
   "summary.lostBeyond": "Your fleet sailed into waters beyond its ships and was lost: {ships} ships, {crew} sailors and {troops} soldiers.",
   "list.and": " and ",
   "newGame.historicalMaps": "Historical starting maps",
-  "newGame.historicalMapsNote": "Each realm starts knowing only the world its people knew in 1000; the rest is blank until explored or learned from others. Fixed for this game."
+  "newGame.historicalMapsNote": "Each realm starts knowing only the world its people knew in 1000; the rest is blank until explored or learned from others. Fixed for this game.",
+  "rally.none": "New troops stay in the garrison. Right-click the map to send them somewhere.",
+  "rally.near": "New troops march to near {place}",
+  "rally.somewhere": "New troops march to the rally point",
+  "rally.noRoad": "no road there now: they will stay",
+  "rally.clear": "Keep them home",
+  "rally.set": "Newly trained troops will march there.",
+  "rally.marching": "It sets out for the rally point.",
+  "rally.stayed": "It stays in the garrison: no free road to the rally point.",
+  "army.joinsGarrison": "The troops will join the garrison of {town} when they get there."
 }

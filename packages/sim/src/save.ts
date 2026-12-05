@@ -35,6 +35,8 @@ const ArmySaveSchema = z
     general: z.string().nullable(),
     landed: z.boolean(),
     plan: z.array(z.number().int().min(0)).max(2000).optional(),
+    /** Owner request (Phase 17c-3): the own town whose garrison it joins on arrival. */
+    garrisonAt: z.string().optional(),
     movement: z.number().int().min(0),
     /** Phase 17b (N9): turns of recent defeats. */
     defeats: z.array(z.number().int().min(0)).max(50).optional(),
@@ -184,6 +186,10 @@ export const GameStateSchema = z
             .optional(),
           techBonus: z.record(z.string(), z.number().int()).optional(),
           dormant: z.boolean().optional(),
+          rally: z
+            .object({ tile: z.number().int().min(0), owner: z.string() })
+            .strict()
+            .optional(),
         })
         .strict(),
     ),

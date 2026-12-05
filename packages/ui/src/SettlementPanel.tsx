@@ -299,6 +299,31 @@ export function SettlementPanel({ s, econ: e, actions, onClose }: SettlementPane
               </button>
             </div>
           )}
+          {mine && (
+            // Owner request (Phase 17c-3): where newly trained troops go.
+            <div className={styles.taxRow} data-testid="rally">
+              {e.rally ? (
+                <>
+                  <span>
+                    {e.rally.near ? t('rally.near', { place: e.rally.near }) : t('rally.somewhere')}
+                    {e.rally.tiles.length === 0 ? ` · ${t('rally.noRoad')}` : ''}
+                  </span>
+                  {actions.onClearRally && (
+                    <button
+                      type="button"
+                      className={styles.chip}
+                      onClick={actions.onClearRally}
+                      data-testid="rally-clear"
+                    >
+                      {t('rally.clear')}
+                    </button>
+                  )}
+                </>
+              ) : (
+                <span className={styles.note}>{t('rally.none')}</span>
+              )}
+            </div>
+          )}
           <Hover
             label={t('econ.faiths')}
             value={e.religions

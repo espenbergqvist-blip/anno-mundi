@@ -369,10 +369,13 @@ function summaryLines(
           lines.push({
             kind: 'unit',
             mine: true,
-            text: t('summary.unit', {
-              settlement: nameOf(e.settlementId),
-              unit: unitById.get(e.unit)?.name ?? e.unit,
-            }),
+            text:
+              t('summary.unit', {
+                settlement: nameOf(e.settlementId),
+                unit: unitById.get(e.unit)?.name ?? e.unit,
+              }) +
+              // Owner request (Phase 17c-3): sent to the rally point, or kept home.
+              (e.rally ? ` ${t(e.rally === 'marching' ? 'rally.marching' : 'rally.stayed')}` : ''),
           });
         break;
       case 'TierUp': {
@@ -690,6 +693,11 @@ export function App({ map, worker }: { map: MapInput; worker: Comlink.Remote<Wor
   );
   const riverKeyRef = useRef('');
   const hostRef = useRef<HTMLDivElement>(null);
+  /** Owner request (Phase 17c-3): the small flag shown for a moment where a rally point is set. */
+  const [rallyFlag, setRallyFlag] = useState<{ col: number; row: number; key: number } | null>(
+    null,
+  );
+  const rallyFlagRef = useRef<HTMLDivElement>(null);
   const viewRef = useRef<MapView | null>(null);
   const [game, setGame] = useState<WorkerGameView | null>(null);
   // Emblems follow the calendar (Latin realms take up coats of arms in the 12th century).
@@ -1778,8 +1786,16 @@ export function App({ map, worker }: { map: MapInput; worker: Comlink.Remote<Wor
         return;
       }
       if (plan.movePath.length === 0) return;
-      const ok = await send({ type: 'MoveArmy', factionId: me ?? '', armyId, path: plan.movePath });
+      const ok = await send({
+        type: 'MoveArmy',
+        factionId: me ?? '',
+        armyId,
+        path: plan.movePath,
+        // Owner request (Phase 17c-3): ordered into an own town, the troops join its garrison.
+        ...(plan.ownTown ? { garrison: true } : {}),
+      });
       viewRef.current?.setPathPreview(null);
+      if (ok && plan.ownTown) flash(t('army.joinsGarrison', { town: plan.ownTown }));
       // Owner request: stopped by an enemy army's zone on the way? Say so: it can still attack.
       if (ok && !plan.target) {
         const near = await worker.adjacentEnemies(armyId);
@@ -1884,6 +1900,22 @@ export function App({ map, worker }: { map: MapInput; worker: Comlink.Remote<Wor
       if (agent?.mine && agentSel) void moveAgent(agentSel, c.col, c.row);
       else if (army?.isMine && armySel) void orderArmy(armySel, c.col, c.row);
       else if (fleet?.isMine && fleetSel) void orderFleet(fleetSel, c.col, c.row);
+      else if (selected && econ?.id === selected && econ.isMine && game?.playerFactionId) {
+        // Owner request (Phase 17c-3): right-click with an own town selected sets where its newly
+        // trained troops march; right-clicking the town itself clears it.
+        const own = c.kind === 'settlement' && c.id === selected;
+        void send({
+          type: 'SetRally',
+          factionId: game.playerFactionId,
+          settlementId: selected,
+          tile: own ? null : c.row * map.cols + c.col,
+        }).then((r) => {
+          if (r && !own) {
+            flash(t('rally.set'));
+            setRallyFlag({ col: c.col, row: c.row, key: Date.now() });
+          }
+        });
+      }
       return;
     }
     if (c.button !== 0) return;
@@ -1894,13 +1926,21 @@ export function App({ map, worker }: { map: MapInput; worker: Comlink.Remote<Wor
     setAgentSel(c.kind === 'agent' ? c.id : null);
   };
 
-  /** Shows the selected army's standing march order (if any) when nothing else is previewed. */
+  /**
+   * Shows the selected army's standing march order (if any) when nothing else is previewed; or the
+   * selected town's road to its rally point (owner request, Phase 17c-3).
+   */
   const showPlan = useCallback(() => {
     const p = army?.isMine ? army.plan : null;
+    const rally = !armySel && !fleetSel && !agentSel && econ?.id === selected ? econ?.rally : null;
     viewRef.current?.setPathPreview(
-      p ? { tiles: p.tiles, reachable: 0, attack: false, turns: p.stepTurns } : null,
+      p
+        ? { tiles: p.tiles, reachable: 0, attack: false, turns: p.stepTurns }
+        : rally && rally.tiles.length
+          ? { tiles: rally.tiles, reachable: 0, attack: false, turns: rally.stepTurns }
+          : null,
     );
-  }, [army]);
+  }, [army, armySel, fleetSel, agentSel, econ, selected]);
   useEffect(() => {
     showPlan();
   }, [showPlan]);
@@ -2382,6 +2422,8 @@ export function App({ map, worker }: { map: MapInput; worker: Comlink.Remote<Wor
     return {
       onTax: (rate) => void send({ type: 'SetTaxRate', factionId: me, settlementId: sid, rate }),
       onMakeCapital: () => void send({ type: 'MoveCapital', factionId: me, settlementId: sid }),
+      onClearRally: () =>
+        void send({ type: 'SetRally', factionId: me, settlementId: sid, tile: null }),
       // Phase 15b: town policies.
       onPolicy: (policy) =>
         void send({
@@ -3178,10 +3220,42 @@ export function App({ map, worker }: { map: MapInput; worker: Comlink.Remote<Wor
     return () => window.clearTimeout(id);
   }, [screen, tour, endTour]);
   const inGame = screen === 'game';
+  // Owner request (Phase 17c-3): the rally flag stays on its tile as the camera moves, then fades.
+  useEffect(() => {
+    if (!rallyFlag) return;
+    const FLAG_MS = 1600;
+    const start = performance.now();
+    let frame = 0;
+    const step = () => {
+      const el = rallyFlagRef.current;
+      const v = viewRef.current;
+      const age = performance.now() - start;
+      if (age >= FLAG_MS) {
+        setRallyFlag(null);
+        return;
+      }
+      if (el && v) {
+        const p = v.screenPositionOfTile(rallyFlag.col, rallyFlag.row);
+        el.style.transform = `translate(${p.x}px, ${p.y}px)`;
+        el.style.opacity = String(Math.min(1, (FLAG_MS - age) / 400));
+      }
+      frame = requestAnimationFrame(step);
+    };
+    frame = requestAnimationFrame(step);
+    return () => cancelAnimationFrame(frame);
+  }, [rallyFlag]);
 
   return (
     <div className="app">
       <div className="mapHost" ref={hostRef} />
+      {rallyFlag && (
+        <div className="rallyFlag" ref={rallyFlagRef} key={rallyFlag.key} data-testid="rally-flag">
+          <svg width="22" height="30" viewBox="0 0 22 30" aria-hidden="true">
+            <line x1="3" y1="2" x2="3" y2="29" stroke="#3a2a14" strokeWidth="2" />
+            <path d="M4 3 L20 8 L4 13 Z" fill="#c8a03a" stroke="#3a2a14" strokeWidth="1" />
+          </svg>
+        </div>
+      )}
       {screen === 'title' && dialog !== 'roll' && (
         <TitleScreen
           continueLabel={continueInfo}

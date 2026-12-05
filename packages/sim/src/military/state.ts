@@ -24,6 +24,8 @@ export interface ArmyState {
   plan?: number[];
   /** Movement left this turn, hundredths of a point. */
   movement: number;
+  /** Owner request (Phase 17c-3): the own town whose garrison it joins when it gets there. */
+  garrisonAt?: string;
   /** Phase 17b (N9): turns of its recent defeats (within `battle.wearinessTurns`), oldest first. */
   defeats?: number[];
 }

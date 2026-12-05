@@ -12,6 +12,7 @@ import {
 import {
   FLEET_COMMAND_SCHEMAS,
   isFleetCommand,
+  isSea,
   validateFleetCommand,
   type FleetCommand,
 } from './military/fleets.ts';
@@ -102,6 +103,19 @@ export const MoveCapitalSchema = z
   .object({ type: z.literal('MoveCapital'), factionId: Id, settlementId: Id })
   .strict();
 
+/**
+ * Owner request (Phase 17c-3): where the town's newly trained land troops march (a land tile), or
+ * null to keep them in the garrison.
+ */
+export const SetRallySchema = z
+  .object({
+    type: z.literal('SetRally'),
+    factionId: Id,
+    settlementId: Id,
+    tile: z.number().int().min(0).nullable(),
+  })
+  .strict();
+
 export const CommandSchema = z.discriminatedUnion('type', [
   EndTurnSchema,
   SetTaxRateSchema,
@@ -111,6 +125,7 @@ export const CommandSchema = z.discriminatedUnion('type', [
   RecruitUnitSchema,
   CancelRecruitSchema,
   MoveCapitalSchema,
+  SetRallySchema,
   ...ARMY_COMMAND_SCHEMAS,
   ...COMBAT_COMMAND_SCHEMAS,
   ProposePeaceSchema,
@@ -263,6 +278,13 @@ function validateEconomyCommand(
       return cmd.index < st.recruitQueue.length ? null : 'no such queued unit';
     case 'MoveCapital':
       return moveCapitalCheck(world, state, cmd.factionId, cmd.settlementId);
+    case 'SetRally': {
+      if (cmd.tile === null) return null;
+      const map = world.map;
+      if (!map || cmd.tile >= map.cols * map.rows) return 'not on the map';
+      if (isSea(world, cmd.tile)) return 'troops cannot gather at sea';
+      return cmd.tile === world.settlementTile[cmd.settlementId] ? 'that is the town itself' : null;
+    }
   }
 }
 
@@ -354,6 +376,14 @@ function applyEconomyCommand(
   switch (cmd.type) {
     case 'SetTaxRate':
       return withChanges({ ...st, taxRate: cmd.rate }, 0);
+    case 'SetRally': {
+      const { rally: _old, ...rest } = st;
+      void _old;
+      return withChanges(
+        cmd.tile === null ? rest : { ...rest, rally: { tile: cmd.tile, owner: cmd.factionId } },
+        0,
+      );
+    }
     case 'MoveCapital': {
       const factions = sameKeysAs(
         {

@@ -35,6 +35,8 @@ export const MoveArmySchema = z
     factionId: Id,
     armyId: Id,
     path: z.array(z.number().int().min(0)).min(1).max(2000),
+    /** Owner request (Phase 17c-3): the path ends in an own town; join its garrison on arrival. */
+    garrison: z.boolean().optional(),
   })
   .strict();
 export const GarrisonArmySchema = z
@@ -183,6 +185,11 @@ export function validateArmyCommand(
         if (!areAdjacent(world, prev, t)) return 'the path is not continuous';
         prev = t;
       }
+      if (cmd.garrison) {
+        const sid = settlementAtTile(world, prev);
+        if (!sid || state.settlements[sid]?.owner !== cmd.factionId)
+          return 'only an own town can take the army into its garrison';
+      }
       return null;
     }
   }
@@ -197,7 +204,7 @@ export const ZOC_ATTACK_MOVEMENT = 1;
 export interface MoveOutcome {
   state: GameState;
   /** Why the army stopped. */
-  stop: 'arrived' | 'movement' | 'zoc' | 'blocked' | 'contact' | 'merged';
+  stop: 'arrived' | 'movement' | 'zoc' | 'blocked' | 'contact' | 'merged' | 'garrisoned';
   /** Enemy army or settlement the army is now next to and was heading for. */
   contact: { armyId?: string; settlementId?: string } | null;
 }
@@ -234,6 +241,13 @@ export function moveArmy(
   let stop: MoveOutcome['stop'] = 'arrived';
   let contact: MoveOutcome['contact'] = null;
   let mergeInto: string | null = null;
+  // Owner request (Phase 17c-3): ordered into an own town, the army joins its garrison on arrival.
+  const joinAt =
+    army.garrisonAt && state.settlements[army.garrisonAt]?.owner === army.owner
+      ? army.garrisonAt
+      : null;
+  const joinTile = joinAt ? world.settlementTile[joinAt] : undefined;
+  let joined = false;
   // Index of the first step not yet taken (what is left becomes the army's standing order).
   let taken = 0;
   for (let i = 0; i < path.length; i++) {
@@ -245,6 +259,15 @@ export function moveArmy(
     const dc = dcRaw > 1 ? -1 : dcRaw < -1 ? 1 : dcRaw;
     const dr = nr - r;
     const other = armyAt.get(next);
+    if (other !== undefined && next === joinTile && i === path.length - 1) {
+      // Another own army stands in the town: walk in past it, into the garrison.
+      const cost = moveStepCost(world, state, snow, c, r, dc, dr);
+      if (state.armies[other]!.owner === army.owner && cost !== IMPASSABLE && cost <= movement)
+        joined = true;
+      else stop = state.armies[other]!.owner === army.owner ? 'movement' : 'blocked';
+      if (joined) taken = i + 1;
+      break;
+    }
     if (other !== undefined) {
       const o = state.armies[other]!;
       if (
@@ -305,6 +328,26 @@ export function moveArmy(
         break;
       }
     }
+  }
+  if (joinAt && (joined || (tile === joinTile && taken === path.length))) {
+    const st = state.settlements[joinAt]!;
+    const armies = { ...state.armies };
+    delete armies[armyId];
+    return {
+      state: {
+        ...state,
+        armies,
+        settlements: {
+          ...state.settlements,
+          [joinAt]: {
+            ...st,
+            garrison: [...st.garrison, ...army.units.map((u) => ({ unit: u.unit, men: u.men }))],
+          },
+        },
+      },
+      stop: 'garrisoned',
+      contact: null,
+    };
   }
   if (mergeInto) {
     const target = state.armies[mergeInto]!;
@@ -436,8 +479,20 @@ export function applyArmyCommand(world: World, state: GameState, cmd: ArmyComman
         armies: { ...state.armies, [id]: army },
       };
     }
-    case 'MoveArmy':
-      return moveArmy(world, state, cmd.armyId, cmd.path).state;
+    case 'MoveArmy': {
+      // Owner request (Phase 17c-3): a new order replaces the old one, garrison wish included.
+      const { garrisonAt: _old, ...army } = state.armies[cmd.armyId]!;
+      void _old;
+      const target = cmd.garrison ? settlementAtTile(world, cmd.path[cmd.path.length - 1]!) : null;
+      const ordered = {
+        ...state,
+        armies: sameKeysAs(
+          { ...state.armies, [cmd.armyId]: target ? { ...army, garrisonAt: target } : army },
+          state.armies,
+        ),
+      };
+      return moveArmy(world, ordered, cmd.armyId, cmd.path).state;
+    }
     case 'GarrisonArmy': {
       const army = state.armies[cmd.armyId]!;
       const sid = settlementAtTile(world, army.tile)!;
