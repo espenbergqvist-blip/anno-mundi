@@ -277,6 +277,49 @@ function applyLosses(
 }
 
 /** Moves a beaten army to the free neighbouring tile farthest from the winner; null when surrounded. */
+/** Phase 17b (N9): the army's defeats still weighing on it this turn (and the one just taken). */
+function recentDefeats(world: World, state: GameState, army: ArmyState): number[] {
+  const since = state.meta.turn - world.battle.wearinessTurns;
+  return (army.defeats ?? []).filter((t) => t > since);
+}
+
+/** An army's leadership in battle, less the morale its recent defeats have cost it (N9). */
+function fightLead(
+  world: World,
+  state: GameState,
+  army: ArmyState,
+): { command: number; morale: number; leaderPct: number } {
+  const lead = leadershipOf(world, state, army);
+  const weary = recentDefeats(world, state, army).length * world.battle.wearinessMorale;
+  return { ...lead, leaderPct: lead.leaderPct ?? 0, morale: lead.morale - weary };
+}
+
+/**
+ * Phase 17b (owner request N9): a beaten army's survivors after the defeat. An army beaten
+ * `battle.defeatsToBreak` times in one turn breaks (its men killed, scattered or taken captive,
+ * never executed) unless it has more than `battle.hugeArmyMen`; otherwise stragglers scatter for
+ * each earlier recent defeat. Returns null when the army is gone.
+ */
+export function afterDefeat(
+  world: World,
+  state: GameState,
+  army: ArmyState,
+  left: readonly ArmyUnit[],
+): { units: ArmyUnit[]; defeats: number[] } | null {
+  const b = world.battle;
+  const turn = state.meta.turn;
+  const earlier = recentDefeats(world, state, army);
+  const defeats = [...earlier, turn];
+  const today = defeats.filter((t) => t === turn).length;
+  const men = left.reduce((n, u) => n + u.men, 0);
+  if (today >= b.defeatsToBreak && men <= b.hugeArmyMen) return null;
+  const pct = Math.min(b.scatterMaxPct, earlier.length * b.scatterPctPerDefeat);
+  const units = left
+    .map((u) => ({ ...u, men: u.men - Math.trunc((u.men * pct) / 100) }))
+    .filter((u) => u.men > 0);
+  return units.length ? { units, defeats } : null;
+}
+
 function retreatTile(world: World, state: GameState, army: ArmyState, from: number): number | null {
   const map = world.map!;
   const zoc = hostileZocLazy(world, state, army.owner);
@@ -635,7 +678,7 @@ export function battleInputs(
         state,
         a.owner,
         aUnits,
-        leadershipOf(world, state, a),
+        fightLead(world, state, a),
         cmd.stance,
         d.tile,
       ),
@@ -644,7 +687,7 @@ export function battleInputs(
         state,
         d.owner,
         dUnits,
-        leadershipOf(world, state, d),
+        fightLead(world, state, d),
         aiStance(aMen, dMen),
         d.tile,
       ),
@@ -672,7 +715,7 @@ export function battleInputs(
         state,
         besieger.owner,
         besieger.units,
-        leadershipOf(world, state, besieger),
+        fightLead(world, state, besieger),
         aiStance(0, 1),
         besieger.tile,
       ),
@@ -704,7 +747,7 @@ export function battleInputs(
       state,
       army.owner,
       aUnits,
-      leadershipOf(world, state, army),
+      fightLead(world, state, army),
       cmd.stance,
       tile,
     ),
@@ -713,7 +756,7 @@ export function battleInputs(
       state,
       st.owner,
       dUnits,
-      insideArmy ? leadershipOf(world, state, insideArmy) : garrisonLead(world, state, st),
+      insideArmy ? fightLead(world, state, insideArmy) : garrisonLead(world, state, st),
       aiStance(aMen, dMen),
       tile,
     ),
@@ -794,17 +837,24 @@ export function applyCombatCommand(
     // Each beaten army falls back in turn (by its place in the battle), so later ones see the
     // tiles taken by earlier ones.
     losers.forEach((x, i) => {
-      const left = applyLosses(x.units, loseLoss[i]!, 0);
-      if (!left.length) {
+      const beaten = afterDefeat(world, s, x, applyLosses(x.units, loseLoss[i]!, 0));
+      if (!beaten) {
         delete s.armies[x.id];
         if (i === 0) outcome = 'destroyed';
         return;
       }
-      const spot = retreatTile(world, s, { ...x, units: left }, winnerTile);
+      const spot = retreatTile(world, s, { ...x, units: beaten.units }, winnerTile);
       if (spot === null) {
         delete s.armies[x.id];
         if (i === 0) outcome = 'destroyed';
-      } else s.armies[x.id] = { ...x, units: left, tile: spot, movement: 0 };
+      } else
+        s.armies[x.id] = {
+          ...x,
+          units: beaten.units,
+          defeats: beaten.defeats,
+          tile: spot,
+          movement: 0,
+        };
     });
     // Lift any siege held by a beaten army.
     for (const loser of losers) {
@@ -856,12 +906,21 @@ export function applyCombatCommand(
     let s: GameState = { ...state, rng: r.rng, armies: { ...state.armies } };
     let outcome: BattleRecord['outcome'] = 'held';
     if (gWon) {
-      const spot = newB.length ? retreatTile(world, s, { ...besieger, units: newB }, tile) : null;
-      if (spot === null) {
+      const beaten = afterDefeat(world, s, besieger, newB);
+      const spot = beaten
+        ? retreatTile(world, s, { ...besieger, units: beaten.units }, tile)
+        : null;
+      if (spot === null || !beaten) {
         delete s.armies[besieger.id];
         outcome = 'destroyed';
       } else {
-        s.armies[besieger.id] = { ...besieger, units: newB, tile: spot, movement: 0 };
+        s.armies[besieger.id] = {
+          ...besieger,
+          units: beaten.units,
+          defeats: beaten.defeats,
+          tile: spot,
+          movement: 0,
+        };
         outcome = 'retreat';
       }
     } else s.armies[besieger.id] = { ...besieger, units: newB };
@@ -991,9 +1050,17 @@ export function applyCombatCommand(
     if (!left.length) delete s.armies[other.id];
     else if (aWon) s.armies[other.id] = { ...other, units: left, movement: 0 };
     else {
-      const spot = retreatTile(world, s, { ...other, units: left }, tile);
-      if (spot === null) delete s.armies[other.id];
-      else s.armies[other.id] = { ...other, units: left, tile: spot, movement: 0 };
+      const beaten = afterDefeat(world, s, other, left);
+      const spot = beaten ? retreatTile(world, s, { ...other, units: beaten.units }, tile) : null;
+      if (spot === null || !beaten) delete s.armies[other.id];
+      else
+        s.armies[other.id] = {
+          ...other,
+          units: beaten.units,
+          defeats: beaten.defeats,
+          tile: spot,
+          movement: 0,
+        };
     }
   }
   const gLoss = r.defenderLosses.slice(0, gUnits.length);
@@ -1042,6 +1109,8 @@ export function applyCombatCommand(
       ],
     };
   }
+  // Phase 17b (N9): a beaten storming army may break; if it does, the siege ends with it.
+  const beaten = newA.length ? afterDefeat(world, s, army, newA) : null;
   s = {
     ...s,
     settlements: {
@@ -1050,14 +1119,22 @@ export function applyCombatCommand(
         ...s.settlements[cmd.settlementId]!,
         garrison: newG,
         // A storm uses up the change of mind (Phase 17a, M6): no second storm this turn.
-        siege: newA.length && st.siege ? withoutFresh(st.siege) : null,
+        siege: beaten && st.siege ? withoutFresh(st.siege) : null,
       },
     },
   };
-  if (newA.length) {
-    const spot = retreatTile(world, s, { ...army, units: newA }, tile);
+  if (!beaten) delete s.armies[army.id];
+  else {
+    const spot = retreatTile(world, s, { ...army, units: beaten.units }, tile);
     if (spot === null) delete s.armies[army.id];
-    else s.armies[army.id] = { ...army, units: newA, tile: spot, movement: 0 };
+    else
+      s.armies[army.id] = {
+        ...army,
+        units: beaten.units,
+        defeats: beaten.defeats,
+        tile: spot,
+        movement: 0,
+      };
   }
   return {
     state: s,

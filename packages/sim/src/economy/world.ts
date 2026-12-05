@@ -270,6 +270,12 @@ export const DEFAULT_BATTLE_RULES: BattleRules = {
   mountedDamagePct: 450,
   leaderPctPerCommand: 4,
   mountedToughnessPct: 300,
+  defeatsToBreak: 3,
+  hugeArmyMen: 2400,
+  wearinessTurns: 4,
+  wearinessMorale: 2,
+  scatterPctPerDefeat: 10,
+  scatterMaxPct: 40,
 };
 export const DEFAULT_SIEGE_RULES: SiegeRules = {
   wallPct: [100, 120, 140, 170, 200, 220],

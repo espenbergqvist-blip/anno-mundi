@@ -747,6 +747,30 @@
     "value": 10,
     "why": "The winner's mounted survivors kill this percent of their men among routing enemies (brief §6 pursuit)."
   },
+  "battle.defeatsToBreak": {
+    "value": 3,
+    "why": "Phase 17b (owner request N9): an army beaten this many times in one turn breaks and is gone (men killed, scattered or taken captive, never executed), unless it is huge. The owner asked for 3."
+  },
+  "battle.hugeArmyMen": {
+    "value": 2400,
+    "why": "Phase 17b (N9): an army with more men than this after its third defeat in a turn falls back instead of breaking. About 15 full units: only the very largest hosts hold together after three defeats."
+  },
+  "battle.wearinessTurns": {
+    "value": 4,
+    "why": "Phase 17b (N9): a defeat weighs on an army for this many turns (two years at two turns a year), lowering morale and scattering stragglers."
+  },
+  "battle.wearinessMorale": {
+    "value": 2,
+    "why": "Phase 17b (N9): morale points lost per recent defeat. Each point lowers a unit's rout threshold by 3%, so a twice-beaten army routs about 12% sooner."
+  },
+  "battle.scatterPctPerDefeat": {
+    "value": 10,
+    "why": "Phase 17b (N9): after a defeat, survivors of an army already beaten recently scatter: this percent of its men per earlier recent defeat. Before, a beaten army kept about half its men every time and took a dozen defeats to finish."
+  },
+  "battle.scatterMaxPct": {
+    "value": 40,
+    "why": "Phase 17b (N9): the most of its men an army can lose to scattering after one defeat."
+  },
   "battle.previewResolves": {
     "value": 200,
     "why": "Player battle preview: number of resolves with derived seeds (brief §6)."

@@ -55,6 +55,13 @@ export interface BattleRules {
   /** Extra damage per point of the leader's Command, in percent (owner request, Phase 4). */
   leaderPctPerCommand: number;
   mountedToughnessPct: number;
+  /** Phase 17b (N9): beaten armies break. */
+  defeatsToBreak: number;
+  hugeArmyMen: number;
+  wearinessTurns: number;
+  wearinessMorale: number;
+  scatterPctPerDefeat: number;
+  scatterMaxPct: number;
 }
 
 export function battleRulesFrom(balance: Balance): BattleRules {
@@ -79,6 +86,12 @@ export function battleRulesFrom(balance: Balance): BattleRules {
     mountedDamagePct: v('battle.mountedDamagePct') as number,
     leaderPctPerCommand: v('battle.leaderPctPerCommand') as number,
     mountedToughnessPct: v('battle.mountedToughnessPct') as number,
+    defeatsToBreak: v('battle.defeatsToBreak') as number,
+    hugeArmyMen: v('battle.hugeArmyMen') as number,
+    wearinessTurns: v('battle.wearinessTurns') as number,
+    wearinessMorale: v('battle.wearinessMorale') as number,
+    scatterPctPerDefeat: v('battle.scatterPctPerDefeat') as number,
+    scatterMaxPct: v('battle.scatterMaxPct') as number,
   };
 }
 

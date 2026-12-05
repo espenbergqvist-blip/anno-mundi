@@ -6,7 +6,7 @@ import type { GameState } from '../state.ts';
 import { SETTLEMENT_ROW, testGame, testWorld } from '../testing/fixtures.ts';
 import { applyCommands, processTurn } from '../turn.ts';
 import { warKey } from './armyCommands.ts';
-import { validateCombatCommand, wallPctOf } from './combat.ts';
+import { afterDefeat, validateCombatCommand, wallPctOf } from './combat.ts';
 import type { ArmyState } from './state.ts';
 
 const world = testWorld();
@@ -438,5 +438,71 @@ describe('joint sieges (owner request, Phase 7)', () => {
     s = { ...s, armies };
     const r = processTurn(world, s, [{ type: 'EndTurn', playerId: 'p1' }], s.rng);
     expect(r.state.settlements['dd']!.siege?.armyId).toBe('second');
+  });
+});
+
+describe('beaten armies break (Phase 17b, owner request N9)', () => {
+  const army = (defeats: number[], units = heavy(4)): ArmyState => ({
+    id: 'x',
+    owner: 'beta',
+    tile: T(101, 195),
+    units,
+    captain: { command: 1 },
+    general: null,
+    landed: false,
+    movement: 0,
+    defeats,
+  });
+  const turnOf = (s: GameState) => s.meta.turn;
+
+  it('the first defeat only records it; the survivors stay whole', () => {
+    const s = setup([]);
+    const r = afterDefeat(world, s, army([]), heavy(4));
+    expect(r!.units).toEqual(heavy(4));
+    expect(r!.defeats).toEqual([turnOf(s)]);
+  });
+
+  it('a second recent defeat scatters 10% of the survivors', () => {
+    const s = setup([]);
+    const r = afterDefeat(world, s, army([turnOf(s)]), heavy(4));
+    expect(r!.units.every((u) => u.men === 108)).toBe(true);
+  });
+
+  it('a third defeat in one turn breaks the army, unless it is huge', () => {
+    const s = setup([]);
+    const t = turnOf(s);
+    expect(afterDefeat(world, s, army([t, t]), heavy(4))).toBeNull();
+    // 25 units of 120 men = 3,000 men, more than battle.hugeArmyMen: it falls back instead.
+    expect(afterDefeat(world, s, army([t, t]), heavy(25))).not.toBeNull();
+  });
+
+  it('defeats older than battle.wearinessTurns no longer count', () => {
+    const s = { ...setup([]), meta: { ...setup([]).meta, turn: 20 } };
+    const r = afterDefeat(world, s, army([10, 12]), heavy(4));
+    expect(r!.units).toEqual(heavy(4));
+    expect(r!.defeats).toEqual([20]);
+  });
+
+  it('an army beaten three times in one turn is gone (a field battle)', () => {
+    const s0 = setup([
+      { id: 'big', units: heavy(12) },
+      { id: 'small', owner: 'beta', tile: T(101, 195), units: heavy(3) },
+    ]);
+    const t = s0.meta.turn;
+    const s = {
+      ...s0,
+      armies: { ...s0.armies, small: { ...s0.armies['small']!, defeats: [t, t] } },
+    };
+    const r = applyCommands(world, s, [
+      {
+        type: 'AttackArmy',
+        factionId: 'alpha',
+        armyId: 'big',
+        targetArmyId: 'small',
+        stance: 'aggressive',
+      },
+    ]);
+    expect(r.events.find((e) => e.type === 'Battle')).toMatchObject({ winner: 'attacker' });
+    expect(r.state.armies['small']).toBeUndefined();
   });
 });

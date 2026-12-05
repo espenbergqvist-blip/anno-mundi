@@ -22,4 +22,6 @@ export interface ArmyState {
   plan?: number[];
   /** Movement left this turn, hundredths of a point. */
   movement: number;
+  /** Phase 17b (N9): turns of its recent defeats (within `battle.wearinessTurns`), oldest first. */
+  defeats?: number[];
 }

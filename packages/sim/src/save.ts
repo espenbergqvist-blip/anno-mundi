@@ -34,6 +34,8 @@ const ArmySaveSchema = z
     landed: z.boolean(),
     plan: z.array(z.number().int().min(0)).max(2000).optional(),
     movement: z.number().int().min(0),
+    /** Phase 17b (N9): turns of recent defeats. */
+    defeats: z.array(z.number().int().min(0)).max(50).optional(),
   })
   .strict();
 
