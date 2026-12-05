@@ -1725,40 +1725,82 @@ export async function createMapView3D(host: HTMLElement, opts: MapViewOptions): 
   return view;
 }
 
-/** A route as a ribbon on the ground, coloured by turn; red at the end of an attack. */
-/** Phase 17a (M5): a sand and rock causeway along each segment, just above the water. */
+/**
+ * Phase 17a (M5), redrawn at the owner's request: Adam's Bridge as a broken chain of low sand
+ * shoals in pale shallow water, not a built causeway. Shapes vary by a fixed hash (display only).
+ */
 function causewayMesh(
   segments: readonly (readonly [number, number, number, number])[],
   f: HeightField,
 ): THREE.Object3D {
   const group = new THREE.Group();
-  const sand = new THREE.MeshStandardMaterial({ color: 0xd2c08e, roughness: 0.95 });
-  const rock = new THREE.MeshStandardMaterial({ color: 0x7b7262, roughness: 1 });
+  const shallows = new THREE.MeshStandardMaterial({
+    color: 0xa8cdb8,
+    roughness: 0.4,
+    transparent: true,
+    opacity: 0.16,
+    depthWrite: false,
+  });
+  const wet = new THREE.MeshStandardMaterial({ color: 0xbca983, roughness: 0.9 });
+  const dry = new THREE.MeshStandardMaterial({ color: 0xe6d6ac, roughness: 1 });
+  const hash = (seed: number, i: number) =>
+    ((((seed * 9301 + i * 49297 + 233) % 233280) + 233280) % 233280) / 233280;
+  const blob = new THREE.SphereGeometry(1, 16, 8);
+  // A flat disc whose edge fades out, for the shallows.
+  const disc = new THREE.CircleGeometry(1, 28);
+  disc.rotateX(-Math.PI / 2);
   for (const [x1, z1, x2, z2] of segments) {
-    const a = new THREE.Vector3(x1, Math.max(0, heightAt(f, x1, z1)) + 0.02, z1);
-    const b = new THREE.Vector3(x2, Math.max(0, heightAt(f, x2, z2)) + 0.02, z2);
+    const y = (x: number, z: number) => Math.max(0, heightAt(f, x, z));
+    const a = new THREE.Vector3(x1, y(x1, z1), z1);
+    const b = new THREE.Vector3(x2, y(x2, z2), z2);
     const seg = new THREE.Vector3().subVectors(b, a);
-    const len = seg.length();
-    const bank = new THREE.Mesh(new THREE.BoxGeometry(0.34, 0.05, len + 0.2), sand);
-    bank.position.copy(a).addScaledVector(seg, 0.5);
-    bank.lookAt(b.x, bank.position.y, b.z);
-    group.add(bank);
-    // Stones along both edges, at fixed places (display only).
-    for (let i = 0; i < 6; i++) {
-      const t = (i + 0.5) / 6;
-      const side = i % 2 ? 0.17 : -0.17;
-      const stone = new THREE.Mesh(new THREE.DodecahedronGeometry(0.05 + (i % 3) * 0.012), rock);
-      stone.position.copy(a).addScaledVector(seg, t);
-      stone.position.x += (side * -seg.z) / Math.max(0.001, len);
-      stone.position.z += (side * seg.x) / Math.max(0.001, len);
-      stone.position.y += 0.03;
-      group.add(stone);
+    const len = Math.max(0.001, seg.length());
+    const angle = Math.atan2(seg.x, seg.z);
+    const seed = Math.abs(Math.round(x1 * 73 + z1 * 151 + x2 * 37 + z2 * 89));
+    const along = (t: number, off: number) => {
+      const c = new THREE.Vector3().copy(a).addScaledVector(seg, t);
+      c.x += (off * seg.z) / len;
+      c.z += (-off * seg.x) / len;
+      return c;
+    };
+    // The shallows: overlapping pale patches that fade into the sea (no hard edge).
+    for (let i = 0; i < 7; i++) {
+      const c = along((i + 0.5) / 7, (hash(seed, i + 51) - 0.5) * 0.12);
+      const patch = new THREE.Mesh(disc, shallows);
+      patch.scale.set(
+        0.42 + 0.14 * hash(seed, i + 61),
+        1,
+        (len / 7) * (1.6 + 0.6 * hash(seed, i + 71)),
+      );
+      patch.rotation.y = angle;
+      patch.position.set(c.x, 0.008 + i * 0.0004, c.z);
+      patch.renderOrder = 2;
+      group.add(patch);
+    }
+    // Long, thin sand bars with gaps between them, as on the real Adam's Bridge.
+    for (let i = 0; i < 7; i++) {
+      const c = along((i + 0.25 + 0.5 * hash(seed, i)) / 7, (hash(seed, i + 11) - 0.5) * 0.14);
+      const rx = (len / 7) * (0.35 + 0.55 * hash(seed, i + 23));
+      const rz = 0.035 + 0.05 * hash(seed, i + 37);
+      const turn = (hash(seed, i + 43) - 0.5) * 0.5;
+      for (const [mat, grow, lift] of [
+        [wet, 1.25, 0.012],
+        [dry, 1, 0.02],
+      ] as const) {
+        const shoal = new THREE.Mesh(blob, mat);
+        // Long along the chain, narrow across it, and barely above the sea.
+        shoal.scale.set(rz * grow, 0.012, rx * grow);
+        shoal.rotation.y = angle + turn;
+        shoal.position.set(c.x, lift, c.z);
+        group.add(shoal);
+      }
     }
   }
   group.userData['x'] = segments[0]?.[0] ?? 0;
   return group;
 }
 
+/** A route as a ribbon on the ground, coloured by turn; red at the end of an attack. */
 function pathMesh(path: PathPreview, f: HeightField, cols: number): THREE.Object3D {
   const TURN = [0xfff1a8, 0x9fe0ff, 0xc8a8ff, 0xffb37a, 0x9cf0a6];
   const group = new THREE.Group();

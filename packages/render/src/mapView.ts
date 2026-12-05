@@ -137,7 +137,7 @@ export interface MapView {
   setSnow(levels: SnowLevels): void;
   /**
    * Phase 17a (M5): land bridges that still stand, as line segments [x1, y1, x2, y2] in tile units
-   * (tile centres at +0.5); drawn as a sand and rock causeway. An empty list removes them.
+   * (tile centres at +0.5); drawn as a chain of sand shoals in shallow water. An empty list removes them.
    */
   setCauseways?(segments: readonly (readonly [number, number, number, number])[]): void;
   /**
@@ -1095,27 +1095,71 @@ export async function createMapView(host: HTMLElement, opts: MapViewOptions): Pr
       for (const [x1, y1, x2, y2] of causeways) {
         const a = { x: (x1 + shift) * cam.ppt, y: y1 * cam.ppt };
         const b = { x: (x2 + shift) * cam.ppt, y: y2 * cam.ppt };
-        // Wet rock under a band of sand, with stones dotted along it.
-        causewayLayer
-          .moveTo(a.x, a.y)
-          .lineTo(b.x, b.y)
-          .stroke({ color: '#6f6656', width: w * 1.5, cap: 'round' });
-        causewayLayer
-          .moveTo(a.x, a.y)
-          .lineTo(b.x, b.y)
-          .stroke({ color: '#d8c79a', width: w, cap: 'round' });
-        for (let i = 1; i < 4; i++) {
-          const t = i / 4;
+        // Adam's Bridge as it looks from above: pale shallows with a broken chain of low sand
+        // shoals, not a built causeway. Sizes and offsets vary by a fixed hash (display only).
+        const dx = b.x - a.x;
+        const dy = b.y - a.y;
+        const len = Math.max(1, Math.hypot(dx, dy));
+        const nx = -dy / len;
+        const ny = dx / len;
+        const angle = Math.atan2(dy, dx);
+        const seed = Math.abs(Math.round(x1 * 73 + y1 * 151 + x2 * 37 + y2 * 89));
+        const at = (t: number, off: number) => ({
+          x: a.x + dx * t + nx * off,
+          y: a.y + dy * t + ny * off,
+        });
+        // Pale shallows: overlapping faint patches, so the edge fades into the sea.
+        for (let i = 0; i < 7; i++) {
+          const c = at((i + 0.5) / 7, (shoalHash(seed, i + 51) - 0.5) * w * 0.25);
+          const rx = (len / 7) * (1.6 + 0.6 * shoalHash(seed, i + 71));
+          const ry = w * (0.85 + 0.3 * shoalHash(seed, i + 61));
           causewayLayer
-            .circle(
-              a.x + (b.x - a.x) * t,
-              a.y + (b.y - a.y) * t + (i % 2 ? w * 0.18 : -w * 0.18),
-              w * 0.16,
-            )
-            .fill({ color: '#8a7f6a' });
+            .poly(ellipsePoints(c.x, c.y, rx, ry, Math.cos(angle), Math.sin(angle)))
+            .fill({ color: '#a8cdb8', alpha: 0.14 });
+        }
+        // Long, thin sand bars with gaps between them, as on the real Adam's Bridge.
+        for (let i = 0; i < 7; i++) {
+          const c = at(
+            (i + 0.25 + 0.5 * shoalHash(seed, i)) / 7,
+            (shoalHash(seed, i + 11) - 0.5) * w * 0.3,
+          );
+          const rx = (len / 7) * (0.35 + 0.55 * shoalHash(seed, i + 23));
+          const ry = w * (0.08 + 0.1 * shoalHash(seed, i + 37));
+          const turn = angle + (shoalHash(seed, i + 43) - 0.5) * 0.5;
+          const cos = Math.cos(turn);
+          const sin = Math.sin(turn);
+          // Wet sand rim, then the dry crest of the bar.
+          causewayLayer
+            .poly(ellipsePoints(c.x, c.y, rx * 1.2, ry * 1.5, cos, sin))
+            .fill({ color: '#bfae84', alpha: 0.85 });
+          causewayLayer.poly(ellipsePoints(c.x, c.y, rx, ry, cos, sin)).fill({ color: '#eadcb4' });
         }
       }
     }
+  }
+
+  /** A fixed pseudo-random number in [0, 1) for shoal shapes (display only). */
+  function shoalHash(seed: number, i: number): number {
+    return ((((seed * 9301 + i * 49297 + 233) % 233280) + 233280) % 233280) / 233280;
+  }
+
+  /** The corners of a rotated ellipse, as a flat list of points. */
+  function ellipsePoints(
+    cx: number,
+    cy: number,
+    rx: number,
+    ry: number,
+    cos: number,
+    sin: number,
+  ): number[] {
+    const pts: number[] = [];
+    for (let k = 0; k < 14; k++) {
+      const u = (k / 14) * Math.PI * 2;
+      const ex = Math.cos(u) * rx;
+      const ey = Math.sin(u) * ry;
+      pts.push(cx + ex * cos - ey * sin, cy + ex * sin + ey * cos);
+    }
+    return pts;
   }
 
   // ---- Path preview ----

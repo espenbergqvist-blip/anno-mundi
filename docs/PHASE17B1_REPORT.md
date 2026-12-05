@@ -62,6 +62,8 @@ Plan: `docs/PHASE17_PLAN.md`. Branch: `phase-17b`. Built and tested on 5 Decembe
   - The same fault hid the defenders when you chose to besiege a garrisoned town; that is fixed too.
   - A browser test checks both sides.
 
+- **Your request: Adam's Bridge looks like geography, not a built bridge.** The straight sand road with stones is gone. Both maps now draw what the place looks like: a broken chain of low sandbars, with gaps, in pale shallow water that fades into the sea. Pictures: `docs/mockups/phase17b/adams_bridge_3d.png` and `adams_bridge_2d.png`. Armies still walk across until 1480; only the look changed.
+
 ## How the win rates changed (N2, N3)
 New tool: `npm run battle-balance`. It runs every night on GitHub.
 - It fights standard match-ups 400 times each, with the old rules and the new.
