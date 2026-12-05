@@ -12,7 +12,9 @@ declare global {
 function collectErrors(page: Page): string[] {
   const errors: string[] = [];
   page.on('console', (m) => {
-    if (m.type() === 'error') errors.push(m.text());
+    // Firefox reports work that a page reload cancels (the test's own reload) as an error.
+    if (m.type() === 'error' && !m.text().includes('Navigated away from page'))
+      errors.push(m.text());
   });
   page.on('pageerror', (e) => errors.push(e.message));
   return errors;

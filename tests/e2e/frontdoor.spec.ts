@@ -56,7 +56,10 @@ test('title → choose a realm → tour → game, with music following the realm
   const a = await audioState(page);
   expect(a.unlocked).toBe(true);
   expect(a.events).toContain('seal');
-  await expect.poll(async () => (await audioState(page)).barsScheduled).toBeGreaterThan(0);
+  // Slow CI machines (Firefox on GitHub) take longer than the default 5 s to start the music.
+  await expect
+    .poll(async () => (await audioState(page)).barsScheduled, { timeout: 20_000 })
+    .toBeGreaterThan(0);
   expect(errors).toEqual([]);
 });
 
