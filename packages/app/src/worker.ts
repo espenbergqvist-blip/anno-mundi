@@ -192,6 +192,8 @@ export interface WorkerGameView {
   besieged: string[];
   /** Phase 14b: who besieges each of those (the siege camp's colours on the 3D map). */
   besiegers: Record<string, string>;
+  /** Phase 17b-2 (N10): content and rioting towns the player can see. */
+  moods: Record<string, 'content' | 'riot'>;
   /** Not yet settled (Phase 7): hidden on the map. */
   dormant: string[];
   /** Each realm's capital now (it can be moved: owner request, December 2026). */
@@ -538,6 +540,8 @@ function view(): WorkerGameView {
   const believed = me && seen ? knownOwners(world, s, me, seen) : null;
   const besieged: string[] = [];
   const besiegers: Record<string, string> = {};
+  const moods: Record<string, 'content' | 'riot'> = {};
+  const contentBp = world.rules.orderContentBp ?? 11500;
   let mySiege = false;
   let myPlague = false;
   for (const id of stableIds(s.settlements)) {
@@ -551,6 +555,13 @@ function view(): WorkerGameView {
     if (st.siege && (!seen || st.owner === me || (tile !== undefined && seen[tile] === 1))) {
       besieged.push(id);
       besiegers[id] = st.siege.by;
+    }
+    if (
+      st.owner !== 'independent' &&
+      (!seen || st.owner === me || (tile !== undefined && seen[tile] === 1))
+    ) {
+      if (st.rioting) moods[id] = 'riot';
+      else if (st.order >= contentBp && !st.siege) moods[id] = 'content';
     }
   }
   // Income and upkeep per turn, for the human players' realms only: the top bar shows the
@@ -622,6 +633,7 @@ function view(): WorkerGameView {
     independentNames,
     besieged,
     besiegers,
+    moods,
     dormant: sortedIds(s.settlements).filter((id) => s.settlements[id]!.dormant),
     music: {
       atWar: me !== null && s.wars.some((w) => w.split('|').includes(me)),
@@ -757,6 +769,7 @@ function settlementDetail(id: string) {
     rioting: st.rioting,
     order: {
       total: ob['total']!,
+      contentBp: world.rules.orderContentBp ?? 11500,
       parts: ORDER_PART_SIGNS.map(([key, sign]) => ({
         key,
         value: sign * (ob[key] ?? 0),

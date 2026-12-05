@@ -40,6 +40,15 @@ const SHOTS: {
   { name: 'sacked', where: at(22.95, 40.64), ppt: 300, gfx: { ruins: 0.3 } },
   { name: 'rebuilding', where: at(22.95, 40.64), ppt: 300, gfx: { ruins: 4 } },
   { name: 'siege_camp', where: at(22.95, 40.64), ppt: 220, gfx: { siege: 'thessaloniki' } },
+  // Phase 17b-2 (N10): a rioting town and a content one.
+  { name: 'riot', where: at(22.95, 40.64), ppt: 220, gfx: { moods: { thessaloniki: 'riot' } } },
+  { name: 'riot_far', where: at(22.95, 40.64), ppt: 40, gfx: { moods: { thessaloniki: 'riot' } } },
+  {
+    name: 'content',
+    where: at(22.95, 40.64),
+    ppt: 260,
+    gfx: { moods: { thessaloniki: 'content' } },
+  },
   { name: 'troubled', where: at(22.95, 40.64), ppt: 200, gfx: { prosperity: 0 } },
   { name: 'thriving', where: at(22.95, 40.64), ppt: 200, gfx: { prosperity: 3 } },
   { name: 'balkans_close', where: at(22.3, 43.4), ppt: 160 },
@@ -239,6 +248,7 @@ try {
           ruins: null,
           prosperity: null,
           siege: null,
+          moods: {},
         }),
       );
     console.log(s.name);

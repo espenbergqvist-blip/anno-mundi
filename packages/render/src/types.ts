@@ -22,6 +22,8 @@ export interface MapInput {
   reliefPerTile?: number;
 }
 
+export type TownMood = 'content' | 'riot';
+
 export interface Marker {
   id: string;
   col: number;
@@ -35,6 +37,9 @@ export interface Marker {
   besieged?: boolean;
   /** Phase 14b: the besieger's colour (the siege camp's pennants on the 3D map). */
   siegeColor?: string;
+  /** Phase 17b-2 (N10): a content town (bunting, warm lights, cheerful sounds) or a rioting one
+   * (fires, smoke, an unrest mark, an angry crowd). Unset: an ordinary town. */
+  mood?: TownMood;
   /** Just changed hands: a ring flashes in this colour (the new owner's) for a few seconds. */
   flash?: string;
   /** 3D map (Phase 10): what the town looks like. */

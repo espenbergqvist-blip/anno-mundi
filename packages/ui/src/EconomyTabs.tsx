@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { siegeFoodText, t } from './i18n.ts';
+import { orderLabel, siegeFoodText, t } from './i18n.ts';
 import { UnitIcon } from './UnitIcon.tsx';
 import styles from './ui.module.css';
 import type { SettlementEconomyView } from './views.ts';
@@ -36,13 +36,6 @@ export interface EconomyActions {
 
 const pct = (bp: number) => (bp / 100).toFixed(bp % 100 === 0 ? 0 : 1);
 const signed = (n: number) => (n > 0 ? `+${n}` : `${n}`);
-
-function orderLabel(total: number): string {
-  if (total >= 8000) return t('econ.order.normal');
-  if (total >= 6000) return t('econ.order.slow');
-  if (total >= 3000) return t('econ.order.riot');
-  return t('econ.order.revolt');
-}
 
 function NotMine({ e }: { e: SettlementEconomyView }) {
   if (e.isMine) return null;
@@ -134,7 +127,7 @@ export function EconomyTab({ e, actions }: { e: SettlementEconomyView; actions: 
         <span className={orderClass} data-testid="order-total">
           {pct(e.order.total)}%
         </span>{' '}
-        <small>{orderLabel(e.order.total)}</small>
+        <small>{orderLabel(e.order)}</small>
       </h3>
       <table className={styles.breakdown}>
         <tbody>

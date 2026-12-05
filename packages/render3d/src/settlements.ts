@@ -2053,6 +2053,32 @@ function details(
     );
     out.push(part(box(0.07, 0.004, 0.004), DARK_WOOD, [dx, y + 0.04, dz], -a, [1, 1, 1], 0, 0.5));
   }
+  // Phase 17b-2 (owner request): a carpenter's yard: stacked planks and a ladder leaning on them.
+  if ((b['carpenter'] ?? 0) > 0) {
+    const [dx, y, dz, a] = spot(R * 1.2);
+    for (let i = 0; i < 3; i++)
+      out.push(part(box(0.05, 0.004, 0.012), LOG, [dx, y + 0.002 + i * 0.004, dz], -a));
+    out.push(
+      part(
+        box(0.003, 0.045, 0.003),
+        DARK_WOOD,
+        [dx + 0.012, y + 0.02, dz - 0.008],
+        -a,
+        [1, 1, 1],
+        0,
+        0.35,
+      ),
+      part(
+        box(0.003, 0.045, 0.003),
+        DARK_WOOD,
+        [dx + 0.012, y + 0.02, dz + 0.008],
+        -a,
+        [1, 1, 1],
+        0,
+        0.35,
+      ),
+    );
+  }
   // Mines: a headframe and spoil heaps.
   if ((b['mines'] ?? 0) > 0) {
     const [dx, y, dz, a] = spot(R * 1.7);
@@ -2431,7 +2457,7 @@ type UniqueKind = 'hold' | 'hall' | 'school' | 'shrine' | 'water' | 'fields' | '
  */
 export function uniqueKind(chain: string): UniqueKind | null {
   const ordinary =
-    /^(core_government|walls|farms|markets|roads|ports|mines|health|learning|barracks|archery|stables|siege_works|elephant_stables|worship_|landmark_)/;
+    /^(core_government|walls|farms|markets|roads|ports|mines|health|learning|barracks|archery|stables|siege_works|carpenter|elephant_stables|worship_|landmark_)/;
   if (ordinary.test(chain)) return null;
   const has = (...w: string[]) => w.some((x) => chain.includes(x));
   if (has('naust', 'harbour', 'dhow')) return 'harbour';

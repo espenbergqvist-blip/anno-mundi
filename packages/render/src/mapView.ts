@@ -682,7 +682,7 @@ export async function createMapView(host: HTMLElement, opts: MapViewOptions): Pr
   // ---- Sieges and captures (owner request, Phase 7) ----
   interface AlertSprite {
     g: Graphics;
-    kind: 'siege' | 'ripple' | 'flash';
+    kind: 'siege' | 'ripple' | 'flash' | 'riot' | 'content';
   }
   const alertPool: AlertSprite[] = [];
   const flashStart = new Map<string, number>();
@@ -715,13 +715,53 @@ export async function createMapView(host: HTMLElement, opts: MapViewOptions): Pr
   function rippleContext(r: number): GraphicsContext {
     return new GraphicsContext().circle(0, 0, r).stroke({ color: '#ff4a2e', width: 3 });
   }
+  /** Phase 17b-2 (N10): a rioting town: an orange ring and a flame above it. */
+  function riotContext(r: number): GraphicsContext {
+    const ctx = new GraphicsContext();
+    ctx.circle(0, 0, r).stroke({ color: '#ff9a2e', width: 3 });
+    const y = -r - 4;
+    const flame = (s: number) => [
+      0,
+      y - 16 * s,
+      7 * s,
+      y - 4 * s,
+      4 * s,
+      y + 2 * s,
+      -4 * s,
+      y + 2 * s,
+      -7 * s,
+      y - 4 * s,
+    ];
+    ctx.poly(flame(1)).fill({ color: '#d2401c' }).stroke({ color: '#1b1b1b', width: 1.5 });
+    ctx.poly(flame(0.55).map((v, i) => (i % 2 ? v + 3 : v))).fill({ color: '#ffd27a' });
+    return ctx;
+  }
+  /** Phase 17b-2 (N10): a content town: a string of bunting above it. */
+  function contentContext(r: number): GraphicsContext {
+    const ctx = new GraphicsContext();
+    const y = -r - 5;
+    const w = r + 4;
+    ctx
+      .moveTo(-w, y - 4)
+      .quadraticCurveTo(0, y + 4, w, y - 4)
+      .stroke({ color: '#3b2a1a', width: 1.5 });
+    const colours = ['#c4342c', '#e8ba40', '#3460aa', '#468c48', '#ece6d6'];
+    for (let i = 0; i < 5; i++) {
+      const k = (i + 0.5) / 5;
+      const x = -w + 2 * w * k;
+      const top = y - 4 + 8 * k * (1 - k) * 2 - 1;
+      ctx.poly([x - 3, top, x + 3, top, x, top + 6]).fill({ color: colours[i]! });
+    }
+    return ctx;
+  }
   const siegeContexts = new Map<string, GraphicsContext>();
   function layoutAlerts(range: LayoutRange, sizeStep: number): void {
     let n = 0;
     const now = performance.now();
     for (const m of markers) {
       const flashing = m.flash !== undefined && now - (flashStart.get(m.id) ?? now) < FLASH_MS;
-      if (!m.besieged && !flashing) continue;
+      const mood = m.besieged ? undefined : m.mood;
+      if (!m.besieged && !flashing && !mood) continue;
       const x = m.col + 0.5;
       const first = x + Math.ceil((range.left - x) / map.cols) * map.cols;
       // Never smaller than 12 px, so a siege is visible even far out.
@@ -731,6 +771,7 @@ export async function createMapView(host: HTMLElement, opts: MapViewOptions): Pr
         const gy = (m.row + 0.5) * cam.ppt;
         const kinds: AlertSprite['kind'][] = [];
         if (m.besieged) kinds.push('siege', 'ripple');
+        if (mood) kinds.push(mood);
         if (flashing) kinds.push('flash');
         for (const kind of kinds) {
           let a = alertPool[n];
@@ -752,7 +793,14 @@ export async function createMapView(host: HTMLElement, opts: MapViewOptions): Pr
             const key = `${kind}|${r}`;
             let ctx = siegeContexts.get(key);
             if (!ctx) {
-              ctx = kind === 'siege' ? siegeContext(r) : rippleContext(r);
+              ctx =
+                kind === 'siege'
+                  ? siegeContext(r)
+                  : kind === 'riot'
+                    ? riotContext(r)
+                    : kind === 'content'
+                      ? contentContext(r)
+                      : rippleContext(r);
               siegeContexts.set(key, ctx);
             }
             a.g.context = ctx;
@@ -779,6 +827,10 @@ export async function createMapView(host: HTMLElement, opts: MapViewOptions): Pr
         a.g.alpha = 1 - phase;
       } else if (a.kind === 'siege') {
         a.g.alpha = 0.8 + 0.2 * Math.sin(now / 200);
+      } else if (a.kind === 'riot') {
+        a.g.alpha = 0.75 + 0.25 * Math.sin(now / 330);
+      } else if (a.kind === 'content') {
+        // Still.
       } else {
         const t = (now - (flashStart.get(a.g.label) ?? now)) / FLASH_MS;
         if (t >= 1) expired = true;
@@ -1603,6 +1655,8 @@ export async function createMapView(host: HTMLElement, opts: MapViewOptions): Pr
       const now = performance.now();
       return {
         siege: markers.filter((m) => m.besieged).map((m) => m.id),
+        content: markers.filter((m) => !m.besieged && m.mood === 'content').map((m) => m.id),
+        riot: markers.filter((m) => !m.besieged && m.mood === 'riot').map((m) => m.id),
         flash: markers
           .filter((m) => m.flash && now - (flashStart.get(m.id) ?? now) < FLASH_MS)
           .map((m) => m.id),

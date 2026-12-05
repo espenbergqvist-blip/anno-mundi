@@ -100,6 +100,8 @@ export function listenerFor(
   season: 'summer' | 'winter' | null,
   winterSeverity: number,
   armies: readonly { col: number; row: number }[],
+  /** Phase 17b-2 (N10): content and rioting towns in sight. */
+  moods: Readonly<Record<string, 'content' | 'riot'>> = {},
 ): Listener {
   const halfW = Math.max(2, Math.min(60, cam.screenW / cam.ppt / 2));
   const halfH = Math.max(2, Math.min(40, cam.screenH / cam.ppt / 2));
@@ -180,7 +182,17 @@ export function listenerFor(
   const towns = settlementPositions.flatMap((s) => {
     const p = nearOf(s.col + 0.5, s.row + 0.5);
     return p.near > 0.05
-      ? [{ id: s.id, pan: p.pan, near: p.near, tier: s.tier, port: s.port, faith: s.faith }]
+      ? [
+          {
+            id: s.id,
+            pan: p.pan,
+            near: p.near,
+            tier: s.tier,
+            port: s.port,
+            faith: s.faith,
+            ...(moods[s.id] ? { mood: moods[s.id] } : {}),
+          },
+        ]
       : [];
   });
   const near = armies.flatMap((a) => {

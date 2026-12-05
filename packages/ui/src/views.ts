@@ -71,6 +71,8 @@ export interface FactionSummaryView {
 
 export interface OrderView {
   total: number;
+  /** Phase 17b-2 (N10): at or above this the town is content (balance `order.contentBp`). */
+  contentBp?: number;
   /** Signed contributions in basis points, in display order. */
   parts: { key: string; value: number; sub?: { label: string; value: number }[] }[];
 }

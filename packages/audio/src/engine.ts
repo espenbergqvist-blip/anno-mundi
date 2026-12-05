@@ -414,7 +414,15 @@ export function createAudio(baseUrl: string): AudioApi {
   let lastSacred = -1e9;
   let raining = false;
   let weatherAt = 0;
-  const LOOP_STAND_IN: Partial<Record<LoopId, string>> = { amb_desert_wind: 'amb_wind' };
+  const LOOP_STAND_IN: Partial<Record<LoopId, string>> = {
+    amb_desert_wind: 'amb_wind',
+    // Phase 17b-2 (N10): the crowd recording, livelier for a content town and deeper for a riot.
+    amb_cheer: 'amb_market',
+    amb_riot: 'amb_market',
+    amb_fire: 'amb_campfire',
+  };
+  /** Playback speed of a borrowed loop (pitch and pace with it). */
+  const LOOP_RATE: Partial<Record<LoopId, number>> = { amb_cheer: 1.1, amb_riot: 0.82 };
   function loopVoice(id: LoopId): LoopVoice {
     let v = loops.get(id);
     if (!v) {
@@ -446,8 +454,10 @@ export function createAudio(baseUrl: string): AudioApi {
       const target = mix[id];
       if (!target && !loops.has(id)) continue;
       const v = loopVoice(id);
-      const g = target?.gain ?? 0;
-      v.gain.gain.setTargetAtTime(g * v.norm, now, 1.2);
+      // A riot surges: its roar swells and falls every few seconds (display only).
+      const surge = id === 'amb_riot' ? 0.7 + 0.3 * Math.sin((now * Math.PI * 2) / 5.5) : 1;
+      const g = (target?.gain ?? 0) * surge;
+      v.gain.gain.setTargetAtTime(g * v.norm, now, id === 'amb_riot' ? 0.6 : 1.2);
       v.pan.pan.setTargetAtTime(target?.pan ?? 0, now, 0.8);
       if (g > 0) {
         v.quietSince = 0;
@@ -462,6 +472,7 @@ export function createAudio(baseUrl: string): AudioApi {
             const src = ctx.createBufferSource();
             src.buffer = r.buf;
             src.loop = true;
+            src.playbackRate.value = LOOP_RATE[id] ?? 1;
             src.connect(v.gain);
             // Start somewhere inside the loop so repeats do not line up.
             src.start(ctx.currentTime, Math.random() * r.buf.duration);

@@ -688,6 +688,8 @@ export const UNIT_TAGS = [
   'bodyguard',
   /** Phase 17b (N12): raised in any settlement from the first turn, with no building. */
   'peasant',
+  /** Phase 17b-2 (owner request): scaling ladders: light siege equipment, at foot speed. */
+  'ladders',
 ] as const;
 
 export const UnitSchema = z

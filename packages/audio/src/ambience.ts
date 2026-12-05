@@ -27,6 +27,10 @@ export const LOOPS = [
   'amb_gulls',
   'amb_march',
   'amb_campfire',
+  // Phase 17b-2 (N10): content towns' cheerful crowd; rioting towns' angry crowd and fires.
+  'amb_cheer',
+  'amb_riot',
+  'amb_fire',
 ] as const;
 export type LoopId = (typeof LOOPS)[number];
 
@@ -67,6 +71,8 @@ export interface Listener {
     tier: number;
     port: boolean;
     faith: string;
+    /** Phase 17b-2 (N10): a content or a rioting town. */
+    mood?: 'content' | 'riot';
   }[];
   /** Armies on the move in view: pan and nearness. */
   armies: readonly { pan: number; near: number }[];
@@ -144,6 +150,20 @@ export function ambienceMix(l: Listener): Partial<Record<LoopId, LoopTarget>> {
     const port = towns.find((t) => t.port);
     if (port) put('amb_ship', 0.45 * closeness * port.near, port.pan);
     if (out.amb_market) out.amb_market.pan = pan;
+  }
+  // Phase 17b-2 (N10): content towns sound cheerful; rioting towns roar, with fires crackling.
+  // A riot carries further than a market: it is heard from province zoom.
+  for (const mood of ['content', 'riot'] as const) {
+    const these = l.towns.filter((t) => t.mood === mood && t.near > 0.05);
+    if (!these.length) continue;
+    const w = these.reduce((s, t) => s + t.near * (0.5 + t.tier / 6), 0);
+    const p = these.reduce((s, t) => s + t.pan * t.near * (0.5 + t.tier / 6), 0) / w;
+    if (mood === 'content') put('amb_cheer', 0.45 * closeness * Math.min(1, w), p);
+    else {
+      const reach = Math.max(closeness, 0.5 * nearness);
+      put('amb_riot', 0.6 * reach * Math.min(1, w), p);
+      put('amb_fire', 0.35 * reach * Math.min(1, w), p);
+    }
   }
 
   // Armies close in: marching feet and horses, from their side.

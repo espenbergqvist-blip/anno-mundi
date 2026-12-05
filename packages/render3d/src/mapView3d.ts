@@ -25,6 +25,7 @@ import { loadGroundTextures } from './groundTextures.ts';
 import { setTownSurfaces } from './townSurfaces.ts';
 import { Marches, type Ground, type MarchPoint } from './marching.ts';
 import { siegeCamp } from './siegeCamp.ts';
+import { townMood } from './townMood.ts';
 import { makePost } from './post.ts';
 import { makeSky } from './sky.ts';
 import { swayTime } from './geometry.ts';
@@ -328,6 +329,8 @@ export async function createMapView3D(host: HTMLElement, opts: MapViewOptions): 
     string,
     { obj: THREE.Object3D; kind: 'siege' | 'flash'; start: number }
   >();
+  /** Phase 17b-2 (N10): content towns' bunting and rioting towns' fires (and a pulsing ring). */
+  const moodObjs = new Map<string, { obj: THREE.Object3D; mood: 'content' | 'riot' }>();
   let scrollPct = 100;
   let minimap: HTMLCanvasElement | null = null;
   let minimapBase: HTMLCanvasElement | null = null;
@@ -778,6 +781,8 @@ export async function createMapView3D(host: HTMLElement, opts: MapViewOptions): 
   let debugRuins: number | null = null;
   let debugProsperity: number | null = null;
   let debugSiege: string | null = null;
+  /** Screenshots: towns shown content or rioting whatever their order. */
+  let debugMoods: Record<string, 'content' | 'riot'> = {};
   let realMarkers: readonly Marker[] = [];
   function placeAll(): void {
     const showModels = cam.dist < MODEL_DIST;
@@ -840,6 +845,7 @@ export async function createMapView3D(host: HTMLElement, opts: MapViewOptions): 
       o.obj.scale.setScalar(unitScale);
     }
     for (const [, a] of alertObjs) a.obj.position.x = wrapX(a.obj.userData['x'] as number);
+    for (const [, a] of moodObjs) a.obj.position.x = wrapX(a.obj.userData['x'] as number);
     if (pathObj)
       pathObj.position.x =
         wrapX(pathObj.userData['x'] as number) - (pathObj.userData['x'] as number);
@@ -1138,6 +1144,15 @@ export async function createMapView3D(host: HTMLElement, opts: MapViewOptions): 
         }
       } else if (now - a.start > 4000) a.obj.visible = false;
     }
+    // A rioting town's ring pulses more slowly than a siege's, and steps back close in.
+    for (const [, a] of moodObjs) {
+      if (a.mood !== 'riot') continue;
+      const ring = a.obj.children[0] as THREE.Mesh | undefined;
+      if (!ring) continue;
+      ring.scale.setScalar(1 + ((Math.sin(now / 420) + 1) / 2) * 0.35);
+      const close = Math.min(1, Math.max(0, (cam.dist - MODEL_DIST * 0.35) / (MODEL_DIST * 0.5)));
+      (ring.material as THREE.MeshBasicMaterial).opacity = 0.15 + close * 0.6;
+    }
     if (dirty) {
       // Cleared first: the steps below may ask for another pass (work spread over frames).
       dirty = false;
@@ -1248,6 +1263,8 @@ export async function createMapView3D(host: HTMLElement, opts: MapViewOptions): 
       prosperity?: number | null;
       /** Screenshots: show this town under siege (null: as it is). */
       siege?: string | null;
+      /** Screenshots: show these towns content or rioting. */
+      moods?: Record<string, 'content' | 'riot'>;
     }): void;
   } = {
     /** Tests and measuring: switch parts of the graphics on and off. */
@@ -1268,8 +1285,9 @@ export async function createMapView3D(host: HTMLElement, opts: MapViewOptions): 
         terrain.uniforms.uFogOn.value = 0;
         water.uniforms.uFogOn.value = 0;
       }
-      if (o.siege !== undefined) {
-        debugSiege = o.siege;
+      if (o.siege !== undefined || o.moods !== undefined) {
+        if (o.siege !== undefined) debugSiege = o.siege;
+        if (o.moods !== undefined) debugMoods = o.moods;
         view.setMarkers(realMarkers);
       }
       if (o.ruins !== undefined || o.prosperity !== undefined) {
@@ -1312,11 +1330,14 @@ export async function createMapView3D(host: HTMLElement, opts: MapViewOptions): 
     setMarkers(given) {
       realMarkers = given;
       // Screenshots only (debugGfx siege): one town shown under siege.
-      const list = debugSiege
+      const sieged = debugSiege
         ? given.map((m) =>
             m.id === debugSiege ? { ...m, besieged: true, siegeColor: '#8c2d22' } : m,
           )
         : given;
+      const list = Object.keys(debugMoods).length
+        ? sieged.map((m) => (debugMoods[m.id] ? { ...m, mood: debugMoods[m.id] } : m))
+        : sieged;
       rebuildSmoke(list);
       wildlife.setTowns(list);
       markers = [...list];
@@ -1378,6 +1399,33 @@ export async function createMapView3D(host: HTMLElement, opts: MapViewOptions): 
           alertObjs.delete(m.id);
         }
       }
+      // Phase 17b-2 (N10): content and rioting towns (a siege's camp takes the place of the mood).
+      for (const m of list) {
+        const o = markerObjs.get(m.id)!;
+        const want = m.besieged ? undefined : m.mood;
+        const has = moodObjs.get(m.id);
+        if (has && has.mood === want) continue;
+        if (has) {
+          fxRoot.remove(has.obj);
+          moodObjs.delete(m.id);
+        }
+        if (!want) continue;
+        let seed = 7;
+        for (const ch of m.id) seed = (seed * 31 + ch.charCodeAt(0)) >>> 0;
+        const holder = want === 'riot' ? siegeRing(0xff9a2e) : new THREE.Group();
+        holder.position.set(o.x, o.y + 0.08, o.z);
+        holder.userData['x'] = o.x;
+        const dress = townMood(field, o.x, o.z, townRadius(m.look?.tier ?? 2), want, seed);
+        dress.position.set(-o.x, -(o.y + 0.08), -o.z);
+        holder.add(dress);
+        fxRoot.add(holder);
+        moodObjs.set(m.id, { obj: holder, mood: want });
+      }
+      for (const [id, a] of moodObjs)
+        if (!markerObjs.has(id)) {
+          fxRoot.remove(a.obj);
+          moodObjs.delete(id);
+        }
       signs.set(list);
       dots = signs;
       dirty = true;
@@ -1704,7 +1752,15 @@ export async function createMapView3D(host: HTMLElement, opts: MapViewOptions): 
       const siege: string[] = [];
       const flash: string[] = [];
       for (const [id, a] of alertObjs) (a.kind === 'siege' ? siege : flash).push(id);
-      return { siege: siege.sort(), flash: flash.sort() };
+      const content: string[] = [];
+      const riot: string[] = [];
+      for (const [id, a] of moodObjs) (a.mood === 'riot' ? riot : content).push(id);
+      return {
+        siege: siege.sort(),
+        flash: flash.sort(),
+        content: content.sort(),
+        riot: riot.sort(),
+      };
     },
     getCamera() {
       return { cx: cam.tx, cy: cam.tz, ppt: ppt(), screenW: width, screenH: height };

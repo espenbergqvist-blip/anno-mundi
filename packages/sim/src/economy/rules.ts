@@ -38,6 +38,8 @@ export interface EconomyRules {
   cultureDifferenceBp: number;
   squalorFactor: number;
   orderThresholdsBp: readonly number[];
+  /** Phase 17b-2 (N10): order at or above this is content (display only: sounds and looks). */
+  orderContentBp?: number;
   riotChancePerBp: number;
   revoltChancePerBp: number;
   revoltDefectBp: number;
@@ -88,6 +90,7 @@ const KEYS: Readonly<Record<keyof EconomyRules, string>> = {
   cultureDifferenceBp: 'order.cultureDifferenceBp',
   squalorFactor: 'order.squalorFactor',
   orderThresholdsBp: 'order.thresholdsBp',
+  orderContentBp: 'order.contentBp',
   riotChancePerBp: 'order.riotChancePerBp',
   revoltChancePerBp: 'order.revoltChancePerBp',
   revoltDefectBp: 'order.revoltDefectBp',

@@ -81,11 +81,12 @@ export function movementOf(world: World, units: readonly { unit: string }[]): nu
   let mp = Infinity;
   for (const u of units) {
     const tags = world.units[u.unit]?.tags ?? [];
-    const speed = tags.includes('siege')
-      ? siege
-      : tags.includes('cavalry') || tags.includes('camel')
-        ? cav
-        : inf;
+    const speed =
+      tags.includes('siege') && !tags.includes('ladders')
+        ? siege
+        : tags.includes('cavalry') || tags.includes('camel')
+          ? cav
+          : inf;
     mp = Math.min(mp, speed);
   }
   return Number.isFinite(mp) ? mp : inf;

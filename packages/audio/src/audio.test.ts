@@ -230,6 +230,33 @@ describe('ambience', () => {
     expect(m.amb_ship?.pan).toBeCloseTo(0.8, 5);
   });
 
+  it('content towns sound cheerful close in; rioting towns roar and burn, heard from further out (N10)', () => {
+    const town = (id: string, pan: number, mood?: 'content' | 'riot') => ({
+      id,
+      pan,
+      near: 1,
+      tier: 4,
+      port: false,
+      faith: 'latin_christianity',
+      ...(mood ? { mood } : {}),
+    });
+    const calm = ambienceMix(listener({ ppt: 30, towns: [town('a', 0)] }));
+    expect(calm.amb_cheer).toBeUndefined();
+    expect(calm.amb_riot).toBeUndefined();
+    const happy = ambienceMix(listener({ ppt: 30, towns: [town('a', -0.6, 'content')] }));
+    expect(happy.amb_cheer?.gain).toBeGreaterThan(0.2);
+    expect(happy.amb_cheer?.pan).toBeCloseTo(-0.6, 5);
+    const riot = ambienceMix(listener({ ppt: 30, towns: [town('a', 0.5, 'riot')] }));
+    expect(riot.amb_riot?.gain).toBeGreaterThan(0.3);
+    expect(riot.amb_fire?.pan).toBeCloseTo(0.5, 5);
+    // At province zoom a riot is heard, a content town is not.
+    const province = ambienceMix(
+      listener({ ppt: 14, towns: [town('a', 0, 'riot'), town('b', 0, 'content')] }),
+    );
+    expect(province.amb_riot?.gain).toBeGreaterThan(0.1);
+    expect(province.amb_cheer).toBeUndefined();
+  });
+
   it('winter in the north brings the winter wind and quietens the birds; the south has summer', () => {
     const land = { ...quietLand, forest: 0.8 };
     const winter = ambienceMix(listener({ ppt: 16, season: 'winter', winterSeverity: 3, land }));

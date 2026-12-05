@@ -1770,6 +1770,33 @@
     }
   },
   {
+    "id": "carpenter",
+    "name": "Carpenter",
+    "category": "military",
+    "levels": [
+      {
+        "level": 1,
+        "name": "Carpenter’s workshop",
+        "minTier": 1,
+        "cost": 250,
+        "years": 1,
+        "effects": []
+      }
+    ],
+    "cityOnly": false,
+    "castleOnly": false,
+    "coastal": false,
+    "requiresResource": [],
+    "requiresReligion": null,
+    "requiresCulture": null,
+    "nameByCulture": {},
+    "provenance": {
+      "status": "invented",
+      "sourceIds": [],
+      "note": "Phase 17b-2 (owner request): a simple workshop any town or village can build, to make ladders for sieges. Game structure and values; name original."
+    }
+  },
+  {
     "id": "elephant_stables",
     "name": "Elephant stables",
     "category": "military",

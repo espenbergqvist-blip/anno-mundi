@@ -25,6 +25,7 @@ const ROLE_KEYS = new Set([
   'archery',
   'stables',
   'siege_works',
+  'carpenter',
   'elephant_stables',
   'landmark',
   'unique',

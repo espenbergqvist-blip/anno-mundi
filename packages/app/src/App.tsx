@@ -940,7 +940,9 @@ export function App({ map, worker }: { map: MapInput; worker: Comlink.Remote<Wor
 
   // Markers follow current owners; only the scenario's settlements take part.
   const ownersKey = game ? scenario.settlements.map((id) => game.owners[id]).join() : '';
-  const besiegedKey = game ? `${game.besieged.join()}|${game.dormant.join()}` : '';
+  const besiegedKey = game
+    ? `${game.besieged.join()}|${game.dormant.join()}|${Object.entries(game.moods).join()}`
+    : '';
   // Owner request (Phase 7): sieges and captures must be obvious. Owners are compared turn to turn:
   // a city that changed hands flashes in its new owner's colour, and the player is told plainly.
   const prevOwners = useRef<{
@@ -1053,6 +1055,7 @@ export function App({ map, worker }: { map: MapInput; worker: Comlink.Remote<Wor
               rank: s.tier,
               besieged: besieged.has(id),
               ...(game.besiegers[id] ? { siegeColor: factionColor(game.besiegers[id]) } : {}),
+              ...(game.moods[id] ? { mood: game.moods[id] } : {}),
               ...(flashes[id] ? { flash: flashes[id] } : {}),
               look: withCapital(liveLook(id, now[id]), capitals.has(id)),
               ...(capitals.has(id) ? { emblem: emblemUrl(owner) } : {}),
@@ -2964,6 +2967,7 @@ export function App({ map, worker }: { map: MapInput; worker: Comlink.Remote<Wor
           g?.season ?? null,
           g?.winterSeverity ?? 0,
           scr === 'game' ? armiesRef.current : [],
+          scr === 'game' ? (g?.moods ?? {}) : {},
         ),
         scr === 'title' ? TITLE_LOOPS : undefined,
       );

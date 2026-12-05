@@ -16,6 +16,7 @@ export type {
   SettlementLook,
   TradeRouteView,
   RoadView,
+  TownMood,
 } from './types.ts';
 export { TERRAIN_COLORS, OPEN_OCEAN, RIVER, rgb } from './palette.ts';
 export { drawMinimapBase } from './minimap.ts';

@@ -201,3 +201,42 @@ describe('siege works before storming (N5)', () => {
     expect(stormNeeds(world, small, 'siege', 'dd')).toMatchObject({ perTurn: 1, turns: 3 });
   });
 });
+
+describe('ladder parties (owner request, Phase 17b-2)', () => {
+  const w: World = {
+    ...world,
+    units: {
+      ...world.units,
+      lw_ladders: { ...world.units['lw_levy']!, id: 'lw_ladders', tags: ['siege', 'ladders'] },
+      lw_ram: { ...world.units['lw_levy']!, id: 'lw_ram', tags: ['siege'] },
+    },
+  };
+  const withWalls = (s: GameState, walls: number): GameState => ({
+    ...s,
+    settlements: {
+      ...s.settlements,
+      dd: { ...s.settlements['dd']!, buildings: { ...s.settlements['dd']!.buildings, walls } },
+    },
+  });
+
+  it('count as one siege work each: enough for a palisade at once, not for stone walls', () => {
+    const s = {
+      ...besieged(),
+      armies: { siege: army('siege', { units: [...men(2), ...men(1, 'lw_ladders')] }) },
+    };
+    expect(stormNeeds(w, withWalls(s, 1), 'siege', 'dd')).toMatchObject({ have: 1, turns: 0 });
+    // Three small units: one work a turn (ladders don't make a siege train).
+    expect(stormNeeds(w, s, 'siege', 'dd')).toMatchObject({ have: 1, perTurn: 1, turns: 2 });
+    const ram = {
+      ...s,
+      armies: { siege: army('siege', { units: [...men(2), ...men(1, 'lw_ram')] }) },
+    };
+    expect(stormNeeds(w, ram, 'siege', 'dd')).toMatchObject({ have: 2, perTurn: 2 });
+  });
+
+  it('march at foot speed, unlike engines', async () => {
+    const { movementOf } = await import('../../packages/sim/src/military/armyCommands.ts');
+    expect(movementOf(w, [{ unit: 'lw_ladders' }])).toBe(movementOf(w, [{ unit: 'lw_levy' }]));
+    expect(movementOf(w, [{ unit: 'lw_ram' }])).toBeLessThan(movementOf(w, [{ unit: 'lw_levy' }]));
+  });
+});

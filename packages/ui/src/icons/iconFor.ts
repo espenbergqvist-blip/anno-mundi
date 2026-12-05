@@ -94,6 +94,7 @@ const BUILDING_BY_ID: Record<string, string> = {
   archery: 'bld_archery',
   stables: 'bld_stables',
   siege_works: 'bld_siege_works',
+  carpenter: 'bld_carpenter',
   elephant_stables: 'bld_elephant_stables',
   // Cultural buildings (one per culture group)
   latin_cathedral_chapter: 'bld_cathedral',
@@ -315,6 +316,7 @@ export function iconForUnit(def: UnitLike): string {
     if (/lance/.test(text)) return 'unit_camel_lancer';
     return 'unit_camel';
   }
+  if (tag('ladders')) return 'unit_ladder';
   if (tag('siege')) {
     if (/ram\b|ram and/.test(text)) return 'unit_ram';
     if (/trebuchet|manjan|mangonel|stone-thrower/.test(text)) return 'unit_trebuchet';

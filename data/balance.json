@@ -183,6 +183,10 @@
     "value": [8000, 6000, 3000],
     "why": "Normal at 80%+, growth halved 60–79%, riots 30–59%, revolt below 30% (brief §5.5)."
   },
+  "order.contentBp": {
+    "value": 11500,
+    "why": "Phase 17b-2 (N10): a town at or above this order is content: cheerful sounds, bunting and warm lights on the map. Display only. Order often runs above 100%; in a 30-turn computer game about a fifth of towns are this calm (median about 104%)."
+  },
   "order.riotChancePerBp": {
     "value": 100,
     "why": "Riot chance in hundredths of the order shortfall below 60% (order 30% → 30% riot chance)."
@@ -842,6 +846,10 @@
   "siege.equipmentNeeded": {
     "value": [0, 1, 2, 3, 4, 5],
     "why": "Phase 17b (N5): siege works needed to storm a defended town, by wall level 0–5: palisades need ladders (1), timber walls rams (2), stone walls towers (3), large stone walls and bastions engines (4–5)."
+  },
+  "siege.equipmentPerLadderUnit": {
+    "value": 1,
+    "why": "Phase 17b-2 (owner request): each ladder party at the walls counts as this many siege works: enough on its own for a palisade (1); stone walls (3) still need a few turns of siege works or real engines."
   },
   "siege.equipmentPerSiegeUnit": {
     "value": 2,

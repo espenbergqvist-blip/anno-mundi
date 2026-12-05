@@ -8,7 +8,7 @@ import {
   buildingKey,
 } from './BuildingIcon.tsx';
 import type { EconomyActions } from './EconomyTabs.tsx';
-import { siegeFoodText, t } from './i18n.ts';
+import { orderLabel, siegeFoodText, t } from './i18n.ts';
 import { UnitIcon, unitKind } from './UnitIcon.tsx';
 import { RealmMark } from './emblems/RealmMark.tsx';
 import { Icon } from './icons/Icon.tsx';
@@ -20,13 +20,6 @@ import type { SettlementEconomyView, SettlementView } from './views.ts';
 
 const pct = (bp: number) => (bp / 100).toFixed(bp % 100 === 0 ? 0 : 1);
 const signed = (n: number) => (n > 0 ? `+${n}` : `${n}`);
-
-function orderLabel(total: number): string {
-  if (total >= 8000) return t('econ.order.normal');
-  if (total >= 6000) return t('econ.order.slow');
-  if (total >= 3000) return t('econ.order.riot');
-  return t('econ.order.revolt');
-}
 
 /** A headline number whose breakdown appears when the mouse rests on it. */
 function Hover({
@@ -229,7 +222,7 @@ export function SettlementPanel({ s, econ: e, actions, onClose }: SettlementPane
                 title={t('econ.order')}
                 term="order"
                 total={`${pct(e.order.total)}%`}
-                note={orderLabel(e.order.total)}
+                note={orderLabel(e.order)}
                 lines={e.order.parts.map((p) => ({
                   label: t(`econ.order.${p.key}`),
                   term: p.key,
