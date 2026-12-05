@@ -52,6 +52,13 @@ You listed 31 changes: small fixes, bigger rule changes, and four large features
 
 ## Part 17b — Noticeable updates
 
+**Owner decisions (5 December 2026):**
+- **17b is built in two parts.** Each gets its own playtest and approval.
+  - **17b-1, war:** N2, N3, N4, N5, N9, N12 and N13.
+  - **17b-2, world and wealth:** N1, N6, N7, N8, N10 and N11. The wealth measurements (N11) are taken after 17b-1's war changes.
+- **N1 target confirmed:** per playable culture (31 cultures), 2 more unique buildings, 2 more traits and 3 more unique units.
+- **N7:** troops get used to the cold after 3 winters (recommended; no objection).
+
 | ID | What changes | Where | New numbers | Tests | Save format |
 |---|---|---|---|---|---|
 | **N1** Culture flair | Per culture of a playable realm: **+2 unique buildings, +2 traits, +3 unique units** (target; the owner may change it). Tiwanaku catches up first. Where several realms share a culture (the five Latin realms; Chola and Chalukyas), units and buildings go to the narrower regional culture so they differ. Grounded history, provenance, respectful names, icons (M1), encyclopedia entries. | `data/buildings`, `data/traits`, `data/units`, locales | unit and building stats in data | data validation; every new unit has an icon and a test-built roster | none |
