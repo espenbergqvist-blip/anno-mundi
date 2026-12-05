@@ -934,3 +934,38 @@ Notes for `docs/HISTORY_NOTES.md`. Everything below is model knowledge — needs
 - **Qullqa storehouses** [U]: *qullqa* (also *qollqa*, *colca*) is Quechua. Storehouse rows are best known from the Inka period, with earlier storage at highland centres. An Aymara term may suit Tiwanaku better and needs research.
 - **Mallku:** an Aymara title for a lord over several *ayllus* (kin communities).
 - **Defender of the Pukara:** see pukara above.
+
+## Phase 17c-1: the Yellow River's changing course (J1)
+
+**Sources opened for this phase:**
+- *Song shi* 91 (河渠一), Wikisource;
+- *Yuan shi* 66, Wikisource (Siku Quanshu text);
+- *Ming shi* 83, Wikisource;
+- Wikipedia: "Changes in the course of the Yellow River", 黄河改道 (Chinese), and the short articles on the 1048, 1194, 1344, 1391 and 1494 floods.
+
+Not opened: Ling Zhang's work on the 1048–1128 floods (the link redirected), and Britannica (refused).
+
+**What the game does.** The river below Zhengzhou is no longer drawn from the modern map, which shows the course of 1855. It runs on one of eight courses (`data/map/river_courses.json`), and dated world events switch between them.
+
+All line points (the places the river passes, about 1° accuracy) are **model knowledge — needs verification**. The events are attested in the sources above unless marked [U].
+
+| From | Course | Event | Notes |
+|---|---|---|---|
+| (1000) | Eastern Han course: Puyang, Liaocheng, Yucheng, to the sea near Lijin | — | [U] The 1034 Henglong breach split the river north of this line for 1034–1048. Not modelled. |
+| 1048 | Northern Flow: Daming, Enzhou, Jizhou, Qianning, to the sea near Tianjin | Shanghu breach (*Song shi* 91: the gap was 557 paces wide) | The "over a million dead" in English Wikipedia is weakly sourced, so no figure is used. [U] The Eastern Flow (1060–1099, a second branch to the sea near Wudi) is left out: the game has one course at a time. |
+| 1128 | Southern course past Juye and Jinxiang into the Si and the Huai | Du Chong breaks the dikes at Huazhou (not Huayuankou, which is the 1938 breach) | [U] The line below Jinxiang, past Xuzhou to Huai'an, is model knowledge. Part of the flow stayed in the north until about 1194: in 1168, six parts went to the new channel and four to the old. |
+| 1194 | Past Caozhou to Xuzhou and the Huai | Yangwu breach | [U] Historians disagree: the traditional count (Hu Wei) makes 1194 a "great shift", while modern work dates the southern course from 1128. The game keeps both, as two steps. |
+| 1344 | North into the Huitong canal, then (in the game) to the sea by the Ji river near Lijin | Baimao breach (*Yuan shi* 66) | [U] Where the river reached the sea in 1344–1351 is unclear in the sources read. Chinese Wikipedia says the main current entered the Grand Canal and then turned south to the Huai. The game's line is a stand-in. |
+| 1351 | Back past Lankao, Cao and Dangshan to Xuzhou and the Huai | Jia Lu's works (150,000 labourers and 20,000 soldiers, *Yuan shi* 66) | No flood: breaches were closed. |
+| 1391 | South past Chenzhou and Yingshang into the Huai at Shouzhou | Heiyangshan breach in Yuanwu (*Ming shi* 83) | |
+| 1495 | Past Guide (Shangqiu), Xuzhou and Suqian into the Huai | Liu Daxia closes the Zhangqiu and Huanglinggang breaches; the works ended in the first month of 1495 (*Ming shi* 83) | No flood. [U] The Taihang dike is often credited to him but is not named in *Ming shi* 83. The river kept this course until 1855. |
+
+**Left out on purpose:**
+- the Eastern Flow (1060–1099) as a second branch;
+- the Mongol breach of the Cunjin dike in 1234 (the river went into the Guo and the Huai);
+- the breaches of 1286–1298;
+- the 1489 breaches that sent water north to Zhangqiu.
+
+Each could become its own course if wanted.
+
+**Human cost.** The sources give no reliable death toll per town. A flooded town loses 15% of its people (`rivers.floodDeathsBp`, estimated), and its order and growth suffer for 5 years.

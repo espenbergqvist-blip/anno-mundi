@@ -45,6 +45,8 @@ import { runMapChecks } from './lib/mapChecks.ts';
 import { runRegionBake } from './bake-regions.ts';
 
 const CACHE = join(ROOT, 'tools', '.cache');
+/** Phase 17c-1 (J1): east of this longitude the Yellow River's course comes from river_courses.json. */
+const YELLOW_RIVER_CUT_LON = 113.7;
 const NE = 'https://raw.githubusercontent.com/nvkelso/natural-earth-vector/master/geojson/';
 const SOURCES = [
   {
@@ -361,9 +363,17 @@ async function main(): Promise<void> {
         : g.type === 'MultiLineString'
           ? (g.coordinates as number[][][])
           : [];
+    // Phase 17c-1 (J1): the Yellow River below Zhengzhou changes course over the centuries, so
+    // its lower stretch comes from data/map/river_courses.json by year, not from the modern line.
+    const props = f.properties ?? {};
+    const yellow = props['name'] === 'Huang' || props['name_en'] === 'Yellow';
     for (const line of lines) {
       let prev: [number, number] | null = null;
       for (const p of line) {
+        if (yellow && p[0]! > YELLOW_RIVER_CUT_LON) {
+          prev = null;
+          continue;
+        }
         const cur: [number, number] = [
           Math.round((p[0]! + 180) / TILE_DEG),
           Math.round((TOP_LAT - p[1]!) / TILE_DEG),

@@ -501,6 +501,31 @@ export const LandBridgeSchema = z
 export type LandBridge = z.infer<typeof LandBridgeSchema>;
 export const LandBridgeFileSchema = z.array(LandBridgeSchema);
 
+/** Phase 17c-1 (J1): a river that changes course; each course a line of [lon, lat] points from a date. */
+export const RiverCourseSchema = z
+  .object({
+    id: IdSchema,
+    /** First year of this course; the first course of a river starts at or before 1000. */
+    fromYear: z.number().int().min(900).max(1600),
+    name: z.string().min(3),
+    points: z.array(z.tuple([z.number().min(-180).max(180), z.number().min(-60).max(72)])).min(2),
+    why: z.string().min(20),
+    provenance: ProvenanceSchema,
+  })
+  .strict();
+export const MovingRiverSchema = z
+  .object({
+    id: IdSchema,
+    name: z.string().min(3),
+    courses: z.array(RiverCourseSchema).min(2),
+  })
+  .strict()
+  .refine((r) => r.courses.some((c) => c.fromYear <= 1000), {
+    message: 'a moving river needs a course in force in 1000',
+  });
+export type MovingRiverData = z.infer<typeof MovingRiverSchema>;
+export const RiverCourseFileSchema = z.array(MovingRiverSchema);
+
 export const RegionOverrideSchema = z
   .object({
     tile: z.tuple([z.number().int().min(0).max(1439), z.number().int().min(0).max(511)]),
@@ -792,6 +817,7 @@ export const WorldEventSchema = z
       'polynesian',
       'mongolSplit',
       'bridgeBreach',
+      'riverShift',
     ]),
     title: z.string().min(3),
     text: z.string().min(40),

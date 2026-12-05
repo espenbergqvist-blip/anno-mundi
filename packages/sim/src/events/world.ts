@@ -14,6 +14,7 @@ import { generateFamily, type LifeState } from '../characters/life.ts';
 import type { World } from '../economy/world.ts';
 import { startWar } from '../military/war.ts';
 import { launchShip } from '../military/fleets.ts';
+import { bankTiles } from '../military/riverCourses.ts';
 import { IMPASSABLE, bridgeOpen, bridgeTiles, enterCost, tileOf } from '../military/movement.ts';
 import { rollBp, type RngState } from '../rng.ts';
 import type { GameState } from '../state.ts';
@@ -33,7 +34,8 @@ export interface WorldEventDef {
     | 'atlanticContact'
     | 'polynesian'
     | 'mongolSplit'
-    | 'bridgeBreach';
+    | 'bridgeBreach'
+    | 'riverShift';
   title: string;
   text: string;
   yearFrom: number;
@@ -53,7 +55,9 @@ export const EMPTY_HISTORY: HistoryState = { flags: [], plague: {} };
 
 export type WorldEventLog =
   | { type: 'WorldEvent'; event: string; faction: string | null; settlement: string | null }
-  | { type: 'PlagueSpread'; settlementId: string; owner: string };
+  | { type: 'PlagueSpread'; settlementId: string; owner: string }
+  /** Phase 17c-1 (J1): a town on a river's new course was flooded; `dead` people were lost. */
+  | { type: 'RiverFlood'; settlementId: string; owner: string; dead: number };
 
 const history = (s: GameState): HistoryState => s.history ?? EMPTY_HISTORY;
 const hasFlag = (s: GameState, f: string) => history(s).flags.includes(f);
@@ -115,6 +119,7 @@ export function worldEventEligible(world: World, s: GameState, def: WorldEventDe
     case 'mongolSplit':
       return mongolSplitDue(s, def);
     case 'bridgeBreach':
+    case 'riverShift':
       return true;
   }
 }
@@ -394,6 +399,22 @@ export function fireWorldEvent(
       }
       break;
     }
+    case 'riverShift': {
+      // Phase 17c-1 (J1): the river runs its new course from this year (movement and both maps read
+      // the year); towns along the new stretch are flooded unless the change was a closing of breaches.
+      if (p['flood'] !== false) {
+        const r = riverFlood(world, s, str(p, 'river'), str(p, 'course'));
+        s = r.state;
+        events.push(...r.events);
+      }
+      events.unshift({
+        type: 'WorldEvent',
+        event: def.id,
+        faction: null,
+        settlement: (p['settlement'] as string | undefined) ?? null,
+      });
+      break;
+    }
     case 'bridgeBreach': {
       // Phase 17a (M5): the land bridge is sea from this year (movement reads the year); an army
       // standing on it wades to the nearest free shore.
@@ -408,6 +429,61 @@ export function fireWorldEvent(
     }
   }
   return { state: s, events, rng };
+}
+
+/**
+ * Floods the towns near the stretch of a river's course that is new compared with the course before:
+ * a share of the people die, and order and growth suffer for some years (Phase 17c-1, J1).
+ */
+export function riverFlood(
+  world: World,
+  s: GameState,
+  riverId: string,
+  courseId: string,
+): { state: GameState; events: WorldEventLog[] } {
+  const events: WorldEventLog[] = [];
+  const map = world.map;
+  const river = map?.movingRivers?.find((r) => r.id === riverId);
+  const at = river ? river.courses.findIndex((c) => c.id === courseId) : -1;
+  if (!map || !river || at <= 0) return { state: s, events };
+  const r = world.rules;
+  const before = new Set(river.courses[at - 1]!.edges);
+  const fresh = river.courses[at]!.edges.filter((e) => !before.has(e));
+  const banks = bankTiles(fresh, map.cols, map.flags.length);
+  const reach = r.floodReachTiles ?? 0;
+  const near = (tile: number) => {
+    const c = tile % map.cols;
+    const row = Math.floor(tile / map.cols);
+    return banks.some((b) => {
+      const dc = Math.abs((b % map.cols) - c);
+      return (
+        Math.min(dc, map.cols - dc) <= reach && Math.abs(Math.floor(b / map.cols) - row) <= reach
+      );
+    });
+  };
+  const turns = Math.max(1, (r.floodYears ?? 0) * s.meta.pacing);
+  let settlements = s.settlements;
+  for (const id of stableIds(s.settlements)) {
+    const st = s.settlements[id]!;
+    const tile = world.settlementTile[id];
+    if (st.dormant || tile === undefined || !near(tile)) continue;
+    const dead = Math.trunc((st.population * (r.floodDeathsBp ?? 0)) / 10000);
+    settlements = {
+      ...settlements,
+      [id]: {
+        ...st,
+        population: Math.max(1, st.population - dead),
+        flood: {
+          turnsLeft: turns,
+          totalTurns: turns,
+          orderBp: r.floodOrderBp ?? 0,
+          growthBp: r.floodGrowthBp ?? 0,
+        },
+      },
+    };
+    events.push({ type: 'RiverFlood', settlementId: id, owner: st.owner, dead });
+  }
+  return { state: settlements === s.settlements ? s : { ...s, settlements }, events };
 }
 
 /** Armies on a closed land bridge move to the nearest free land tile (ties: lowest tile index). */

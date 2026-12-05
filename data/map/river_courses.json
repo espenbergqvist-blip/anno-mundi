@@ -1,0 +1,484 @@
+[
+  {
+    "id": "huang_he",
+    "name": "Yellow River (Huang He)",
+    "courses": [
+      {
+        "id": "huang_he_1000",
+        "fromYear": 900,
+        "name": "The Eastern Han course, to the sea near Lijin",
+        "points": [
+          [
+            113.617,
+            34.954
+          ],
+          [
+            114.5,
+            35.6
+          ],
+          [
+            115.0,
+            35.8
+          ],
+          [
+            116.0,
+            36.45
+          ],
+          [
+            116.6,
+            36.9
+          ],
+          [
+            117.4,
+            37.15
+          ],
+          [
+            118.0,
+            37.4
+          ],
+          [
+            118.7,
+            37.6
+          ],
+          [
+            119.1,
+            37.75
+          ]
+        ],
+        "why": "The course in force in 1000: the Eastern Han line set by Wang Jing about 70 CE, past Puyang, Liaocheng and Yucheng to the sea near Lijin.",
+        "provenance": {
+          "status": "estimated",
+          "sourceIds": [],
+          "note": "[U] The 1034 Henglong breach may have pushed the line north for 1034–1048; not modelled. Sources opened (Phase 17c-1): Song shi 91, Yuan shi 66, Ming shi 83 (Wikisource); Wikipedia 'Changes in the course of the Yellow River' and 黄河改道. Line points are model knowledge (about 1° accuracy) — needs verification."
+        }
+      },
+      {
+        "id": "huang_he_1048",
+        "fromYear": 1048,
+        "name": "The Northern Flow, to the sea near Tianjin",
+        "points": [
+          [
+            113.617,
+            34.954
+          ],
+          [
+            114.5,
+            35.6
+          ],
+          [
+            115.0,
+            35.8
+          ],
+          [
+            115.2,
+            36.3
+          ],
+          [
+            115.7,
+            37.05
+          ],
+          [
+            115.6,
+            37.55
+          ],
+          [
+            116.3,
+            38.1
+          ],
+          [
+            116.8,
+            38.6
+          ],
+          [
+            117.3,
+            38.85
+          ],
+          [
+            117.7,
+            38.95
+          ]
+        ],
+        "why": "1048: the Shanghu breach near Puyang sends the river north past Daming, Enzhou and Jizhou to the sea near Tianjin (Song shi 91).",
+        "provenance": {
+          "status": "estimated",
+          "sourceIds": [],
+          "note": "Well attested. [U] The Eastern Flow of 1060–1099 (a second branch to the sea near Wudi) is left out: one course at a time. Sources opened (Phase 17c-1): Song shi 91, Yuan shi 66, Ming shi 83 (Wikisource); Wikipedia 'Changes in the course of the Yellow River' and 黄河改道. Line points are model knowledge (about 1° accuracy) — needs verification."
+        }
+      },
+      {
+        "id": "huang_he_1128",
+        "fromYear": 1128,
+        "name": "The southern course by the Si and the Huai",
+        "points": [
+          [
+            113.617,
+            34.954
+          ],
+          [
+            114.5,
+            35.6
+          ],
+          [
+            115.1,
+            35.3
+          ],
+          [
+            115.5,
+            35.55
+          ],
+          [
+            116.1,
+            35.4
+          ],
+          [
+            116.3,
+            35.1
+          ],
+          [
+            116.8,
+            34.7
+          ],
+          [
+            117.2,
+            34.25
+          ],
+          [
+            118.0,
+            34.3
+          ],
+          [
+            118.3,
+            33.95
+          ],
+          [
+            119.0,
+            33.6
+          ],
+          [
+            119.8,
+            33.95
+          ],
+          [
+            120.2,
+            34.2
+          ]
+        ],
+        "why": "1128: the Kaifeng governor Du Chong breaks the dikes at Huazhou to stop the Jin; the river turns south-east past Juye and Jinxiang into the Si and the Huai.",
+        "provenance": {
+          "status": "estimated",
+          "sourceIds": [],
+          "note": "Well attested as an event. [U] The line below Jinxiang (past Xuzhou to Huai'an) is model knowledge; the northern channel kept part of the flow until about 1194. Sources opened (Phase 17c-1): Song shi 91, Yuan shi 66, Ming shi 83 (Wikisource); Wikipedia 'Changes in the course of the Yellow River' and 黄河改道. Line points are model knowledge (about 1° accuracy) — needs verification."
+        }
+      },
+      {
+        "id": "huang_he_1194",
+        "fromYear": 1194,
+        "name": "The Yangwu breach, past Caozhou to Xuzhou",
+        "points": [
+          [
+            113.617,
+            34.954
+          ],
+          [
+            113.95,
+            35.05
+          ],
+          [
+            114.4,
+            35.05
+          ],
+          [
+            115.45,
+            35.25
+          ],
+          [
+            116.1,
+            34.8
+          ],
+          [
+            117.2,
+            34.25
+          ],
+          [
+            118.0,
+            34.3
+          ],
+          [
+            118.3,
+            33.95
+          ],
+          [
+            119.0,
+            33.6
+          ],
+          [
+            119.8,
+            33.95
+          ],
+          [
+            120.2,
+            34.2
+          ]
+        ],
+        "why": "1194: a breach at Yangwu floods east towards Fengqiu; the river leaves its northern channels and runs past Caozhou to Xuzhou and the Huai.",
+        "provenance": {
+          "status": "estimated",
+          "sourceIds": [],
+          "note": "[U] The traditional count makes 1194 a 'great shift'; modern historians date the southern course from 1128. Both are kept, as two steps. Sources opened (Phase 17c-1): Song shi 91, Yuan shi 66, Ming shi 83 (Wikisource); Wikipedia 'Changes in the course of the Yellow River' and 黄河改道. Line points are model knowledge (about 1° accuracy) — needs verification."
+        }
+      },
+      {
+        "id": "huang_he_1344",
+        "fromYear": 1344,
+        "name": "The Baimao breach, north to the canal and the Ji",
+        "points": [
+          [
+            113.617,
+            34.954
+          ],
+          [
+            113.95,
+            35.05
+          ],
+          [
+            114.4,
+            35.05
+          ],
+          [
+            115.0,
+            34.95
+          ],
+          [
+            115.55,
+            34.85
+          ],
+          [
+            116.3,
+            35.1
+          ],
+          [
+            116.6,
+            35.4
+          ],
+          [
+            116.3,
+            35.95
+          ],
+          [
+            116.9,
+            36.6
+          ],
+          [
+            117.5,
+            37.0
+          ],
+          [
+            118.1,
+            37.35
+          ],
+          [
+            118.7,
+            37.6
+          ],
+          [
+            119.1,
+            37.75
+          ]
+        ],
+        "why": "1344: the river breaks north through the Baimao dike in Cao county, floods Jining and runs into the Huitong canal towards Anshan (Yuan shi 66).",
+        "provenance": {
+          "status": "estimated",
+          "sourceIds": [],
+          "note": "Well attested as an event. [U] Where it reached the sea in 1344–1351 is not clear in the sources read; the line by the Ji river to the sea near Lijin is model knowledge. Sources opened (Phase 17c-1): Song shi 91, Yuan shi 66, Ming shi 83 (Wikisource); Wikipedia 'Changes in the course of the Yellow River' and 黄河改道. Line points are model knowledge (about 1° accuracy) — needs verification."
+        }
+      },
+      {
+        "id": "huang_he_1351",
+        "fromYear": 1351,
+        "name": "Jia Lu's course, past Xuzhou to the Huai",
+        "points": [
+          [
+            113.617,
+            34.954
+          ],
+          [
+            113.95,
+            35.05
+          ],
+          [
+            114.35,
+            34.85
+          ],
+          [
+            114.8,
+            34.8
+          ],
+          [
+            115.55,
+            34.85
+          ],
+          [
+            116.35,
+            34.4
+          ],
+          [
+            117.2,
+            34.25
+          ],
+          [
+            118.0,
+            34.3
+          ],
+          [
+            118.3,
+            33.95
+          ],
+          [
+            119.0,
+            33.6
+          ],
+          [
+            119.8,
+            33.95
+          ],
+          [
+            120.2,
+            34.2
+          ]
+        ],
+        "why": "1351: Jia Lu's works close the Baimao breach and return the river to its old course, south into the Huai and east to the sea (Yuan shi 66).",
+        "provenance": {
+          "status": "estimated",
+          "sourceIds": [],
+          "note": "Well attested. [U] Line past Lankao, Cao and Dangshan is model knowledge. Sources opened (Phase 17c-1): Song shi 91, Yuan shi 66, Ming shi 83 (Wikisource); Wikipedia 'Changes in the course of the Yellow River' and 黄河改道. Line points are model knowledge (about 1° accuracy) — needs verification."
+        }
+      },
+      {
+        "id": "huang_he_1391",
+        "fromYear": 1391,
+        "name": "The Heiyangshan breach, south by the Ying to the Huai",
+        "points": [
+          [
+            113.617,
+            34.954
+          ],
+          [
+            113.85,
+            35.05
+          ],
+          [
+            114.35,
+            34.88
+          ],
+          [
+            114.9,
+            33.7
+          ],
+          [
+            114.9,
+            33.45
+          ],
+          [
+            115.6,
+            33.15
+          ],
+          [
+            116.25,
+            32.6
+          ],
+          [
+            116.5,
+            32.6
+          ],
+          [
+            117.55,
+            32.9
+          ],
+          [
+            118.6,
+            33.3
+          ],
+          [
+            119.0,
+            33.6
+          ],
+          [
+            119.8,
+            33.95
+          ],
+          [
+            120.2,
+            34.2
+          ]
+        ],
+        "why": "1391: the river breaks at Heiyangshan in Yuanwu, passes north of Kaifeng and runs south past Chenzhou and Yingshang into the Huai at Shouzhou (Ming shi 83).",
+        "provenance": {
+          "status": "estimated",
+          "sourceIds": [],
+          "note": "Well attested. [U] Line points are model knowledge. Sources opened (Phase 17c-1): Song shi 91, Yuan shi 66, Ming shi 83 (Wikisource); Wikipedia 'Changes in the course of the Yellow River' and 黄河改道. Line points are model knowledge (about 1° accuracy) — needs verification."
+        }
+      },
+      {
+        "id": "huang_he_1495",
+        "fromYear": 1495,
+        "name": "Liu Daxia's course, past Shangqiu and Xuzhou",
+        "points": [
+          [
+            113.617,
+            34.954
+          ],
+          [
+            113.95,
+            35.05
+          ],
+          [
+            114.35,
+            34.85
+          ],
+          [
+            114.8,
+            34.8
+          ],
+          [
+            115.65,
+            34.4
+          ],
+          [
+            116.35,
+            34.4
+          ],
+          [
+            117.2,
+            34.25
+          ],
+          [
+            118.0,
+            34.3
+          ],
+          [
+            118.3,
+            33.95
+          ],
+          [
+            119.0,
+            33.6
+          ],
+          [
+            119.8,
+            33.95
+          ],
+          [
+            120.2,
+            34.2
+          ]
+        ],
+        "why": "1494–95: Liu Daxia closes the Zhangqiu and Huanglinggang breaches; the river is held to one course past Guide (Shangqiu), Xuzhou and Suqian into the Huai (Ming shi 83). It kept this line until 1855.",
+        "provenance": {
+          "status": "estimated",
+          "sourceIds": [],
+          "note": "Well attested; the works ended in the first month of 1495. [U] The Taihang dike is not named in Ming shi 83. Sources opened (Phase 17c-1): Song shi 91, Yuan shi 66, Ming shi 83 (Wikisource); Wikipedia 'Changes in the course of the Yellow River' and 黄河改道. Line points are model knowledge (about 1° accuracy) — needs verification."
+        }
+      }
+    ]
+  }
+]

@@ -32,6 +32,7 @@ import {
   settlementsOn,
 } from './movement.ts';
 import { nearestOpenTile } from './trespass.ts';
+import { riverMapIn } from './riverCourses.ts';
 import type { ArmyState, ArmyUnit } from './state.ts';
 import { landOpen, movementOf } from './armyCommands.ts';
 
@@ -279,6 +280,7 @@ export function wallPctOf(world: World, siege: SiegeRules, st: SettlementState):
 
 function battlefield(
   world: World,
+  state: GameState,
   from: number,
   to: number,
   wallPct: number,
@@ -293,7 +295,14 @@ function battlefield(
   const dr = Math.floor(to / cols) - fr;
   return {
     terrain: map.terrainKeys[map.terrain[to]!] ?? 'plains',
-    riverCrossing: crossesRiver(map, fc, fr, dc, dr),
+    // Phase 17c-1 (J1): the rivers as they run this year.
+    riverCrossing: crossesRiver(
+      riverMapIn(map, dateOfTurn(state.meta.turn, state.meta.pacing, state.meta.startYear).year),
+      fc,
+      fr,
+      dc,
+      dr,
+    ),
     wallPct,
     ...(wallLevel > 0 && wallPct > 100 ? { wallLevel } : {}),
   };
@@ -800,7 +809,7 @@ export function battleInputs(
         aiStance(aMen, dMen),
         d.tile,
       ),
-      field: battlefield(world, a.tile, d.tile, 100),
+      field: battlefield(world, state, a.tile, d.tile, 100),
     };
   }
   if (cmd.type === 'Sally') {
@@ -828,7 +837,7 @@ export function battleInputs(
         aiStance(0, 1),
         besieger.tile,
       ),
-      field: battlefield(world, tile, besieger.tile, 100),
+      field: battlefield(world, state, tile, besieger.tile, 100),
     };
   }
   const army = state.armies[cmd.armyId];
@@ -873,7 +882,14 @@ export function battleInputs(
       aiStance(aMen, dMen),
       tile,
     ),
-    field: battlefield(world, army.tile, tile, wallPct, open ? 0 : effect(world, st, 'wallLevel')),
+    field: battlefield(
+      world,
+      state,
+      army.tile,
+      tile,
+      wallPct,
+      open ? 0 : effect(world, st, 'wallLevel'),
+    ),
   };
 }
 

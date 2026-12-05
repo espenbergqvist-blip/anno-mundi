@@ -13,6 +13,9 @@ import {
   FactionFileSchema,
   MapMetaSchema,
   LandBridgeFileSchema,
+  RiverCourseFileSchema,
+  movingRivers,
+  WATER_TERRAINS,
   landBridgeTiles,
   ReligionFileSchema,
   ResourceFileSchema,
@@ -58,6 +61,7 @@ import {
 import balanceJson from '../../../data/balance.json';
 import metaJson from '../../../data/map/tiles.meta.json';
 import landBridgesJson from '../../../data/map/land_bridges.json';
+import riverCoursesJson from '../../../data/map/river_courses.json';
 import regionsJson from '../../../data/map/regions.json';
 import resourcesJson from '../../../data/resources.json';
 import sourcesJson from '../../../data/sources.json';
@@ -208,6 +212,8 @@ export const balance = BalanceSchema.parse(balanceJson);
 export const mapMeta = MapMetaSchema.parse(metaJson);
 /** Phase 17a (M5): land bridges as raw records (for the renderers) and as tile indices (for the rules). */
 export const landBridges = LandBridgeFileSchema.parse(landBridgesJson);
+/** Phase 17c-1 (J1): rivers that change course, as raw records and as tile edges. */
+export const riverCourses = RiverCourseFileSchema.parse(riverCoursesJson);
 
 interface RegionsFile {
   regions: {
@@ -269,7 +275,15 @@ const settlementTiles = Object.fromEntries(
 export function addMap(world: World, map: WorldMap): World {
   return withMap(
     world,
-    { ...map, landBridges: map.landBridges ?? landBridgeTiles(landBridges, map.cols) },
+    {
+      ...map,
+      landBridges: map.landBridges ?? landBridgeTiles(landBridges, map.cols),
+      movingRivers:
+        map.movingRivers ??
+        movingRivers(riverCourses, map.cols, map.rows, (t) =>
+          WATER_TERRAINS.has(map.terrain[t] ?? 0),
+        ),
+    },
     settlementTiles,
   );
 }

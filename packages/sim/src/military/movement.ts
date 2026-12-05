@@ -3,6 +3,7 @@
  * Integer costs in hundredths of a movement point; no trigonometry: the
  * east–west scaling uses the baked rowWidthPct table.
  */
+import { riverMapIn } from './riverCourses.ts';
 import { isNorthernRow, isSnowy, snowLevels, snowShift } from '../climate.ts';
 import { dateOfTurn } from '../calendar.ts';
 import type { World, WorldMap } from '../economy/world.ts';
@@ -139,7 +140,17 @@ export function riverCost(
   dr: number,
 ): number {
   const map = world.map!;
-  if (!crossesRiver(map, fromCol, fromRow, dc, dr)) return 0;
+  // Phase 17c-1 (J1): the rivers as they run this year.
+  if (
+    !crossesRiver(
+      riverMapIn(map, dateOfTurn(state.meta.turn, state.meta.pacing, state.meta.startYear).year),
+      fromCol,
+      fromRow,
+      dc,
+      dr,
+    )
+  )
+    return 0;
   const from = tileOf(map, fromCol, fromRow);
   const to = tileOf(map, fromCol + dc, fromRow + dr);
   if (topRoads(world, state, from) || topRoads(world, state, to)) return 0;

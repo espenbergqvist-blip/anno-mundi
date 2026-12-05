@@ -46,6 +46,12 @@ export interface EconomyRules {
   realmUpkeepMaxPct?: number;
   /** Phase 17b-2 (N11): building price by level, percent of the data's price (levels 1, 2, …). */
   levelCostPct?: readonly number[];
+  /** Phase 17c-1 (J1): a river's change of course (see events/world.ts `riverShift`). */
+  floodDeathsBp?: number;
+  floodOrderBp?: number;
+  floodGrowthBp?: number;
+  floodYears?: number;
+  floodReachTiles?: number;
   riotChancePerBp: number;
   revoltChancePerBp: number;
   revoltDefectBp: number;
@@ -101,6 +107,11 @@ const KEYS: Readonly<Record<keyof EconomyRules, string>> = {
   realmUpkeepFreeTowns: 'economy.realmUpkeepFreeTowns',
   realmUpkeepMaxPct: 'economy.realmUpkeepMaxPct',
   levelCostPct: 'construction.levelCostPct',
+  floodDeathsBp: 'rivers.floodDeathsBp',
+  floodOrderBp: 'rivers.floodOrderBp',
+  floodGrowthBp: 'rivers.floodGrowthBp',
+  floodYears: 'rivers.floodYears',
+  floodReachTiles: 'rivers.floodReachTiles',
   riotChancePerBp: 'order.riotChancePerBp',
   revoltChancePerBp: 'order.revoltChancePerBp',
   revoltDefectBp: 'order.revoltDefectBp',

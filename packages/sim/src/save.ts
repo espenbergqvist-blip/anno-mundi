@@ -172,6 +172,15 @@ export const GameStateSchema = z
             .strict()
             .nullable(),
           blockaded: z.boolean().optional(),
+          flood: z
+            .object({
+              turnsLeft: z.number().int().min(1),
+              totalTurns: z.number().int().min(1),
+              orderBp: z.number().int().min(0),
+              growthBp: z.number().int().min(0),
+            })
+            .strict()
+            .optional(),
           techBonus: z.record(z.string(), z.number().int()).optional(),
           dormant: z.boolean().optional(),
         })
@@ -836,6 +845,16 @@ export const MIGRATIONS: Readonly<
     const meta = state['meta'] as Json;
     const migrated: Json = { ...state, meta: { ...meta, saveVersion: 19 } };
     return { ...save, saveVersion: 19, state: migrated, stateHash: hashState(migrated) };
+  },
+  /**
+   * v19 → v20 (Phase 17c-1): a town flooded when the Yellow River changed course remembers the harm
+   * for some years (J1). Optional and absent in older saves, so only the version changes.
+   */
+  19: (save) => {
+    const state = save['state'] as Json;
+    const meta = state['meta'] as Json;
+    const migrated: Json = { ...state, meta: { ...meta, saveVersion: 20 } };
+    return { ...save, saveVersion: 20, state: migrated, stateHash: hashState(migrated) };
   },
   16: (save) => {
     const state = save['state'] as Json;

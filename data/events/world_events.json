@@ -482,5 +482,140 @@
       "sourceIds": [],
       "note": "[U] Traditional account of a cyclone breaking the causeway in 1480; disputed by historians; date chosen by the owner (Phase 17a, M5). Model knowledge — needs verification."
     }
+  },
+  {
+    "id": "huang_he_1048",
+    "kind": "riverShift",
+    "title": "The Yellow River breaks at Shanghu",
+    "text": "The Yellow River broke its dike at Shanghu, near Puyang, through a gap of more than five hundred paces. It left the channel it had followed for a thousand years and turned north, across the plain of Hebei, to reach the sea near Tianjin. Fields and villages along its new path were lost, and many people with them.",
+    "yearFrom": 1048,
+    "yearTo": 1049,
+    "chancePerYearBp": 10000,
+    "params": {
+      "river": "huang_he",
+      "course": "huang_he_1048",
+      "settlement": "daming"
+    },
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "Well attested (Song shi 91). The death toll is not known reliably. Sources opened: Song shi 91, Yuan shi 66, Ming shi 83 (Wikisource); Wikipedia 'Changes in the course of the Yellow River' and 黄河改道."
+    }
+  },
+  {
+    "id": "huang_he_1128",
+    "kind": "riverShift",
+    "title": "The dikes of the Yellow River are cut",
+    "text": "To stop the Jin armies, the governor of Kaifeng ordered the dikes of the Yellow River broken near Huazhou. The river poured south-east across the plain into the Si and the Huai, and drowned the land between. The Jin advance was slowed; the people of the plain paid for it.",
+    "yearFrom": 1128,
+    "yearTo": 1129,
+    "chancePerYearBp": 10000,
+    "params": {
+      "river": "huang_he",
+      "course": "huang_he_1128",
+      "settlement": "caozhou"
+    },
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "Well attested as an event; the governor was Du Chong. No reliable death toll in the sources read. Sources opened: Song shi 91, Yuan shi 66, Ming shi 83 (Wikisource); Wikipedia 'Changes in the course of the Yellow River' and 黄河改道."
+    }
+  },
+  {
+    "id": "huang_he_1194",
+    "kind": "riverShift",
+    "title": "The Yellow River breaks at Yangwu",
+    "text": "At Yangwu the Yellow River broke its banks again and flooded east towards Fengqiu. Its old northern channels fell dry, and the whole river now ran south-east, past Caozhou and Xuzhou, into the Huai.",
+    "yearFrom": 1194,
+    "yearTo": 1195,
+    "chancePerYearBp": 10000,
+    "params": {
+      "river": "huang_he",
+      "course": "huang_he_1194",
+      "settlement": "kaifeng"
+    },
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "[U] The traditional count makes 1194 a great shift; modern historians date the southern course from 1128. Sources opened: Song shi 91, Yuan shi 66, Ming shi 83 (Wikisource); Wikipedia 'Changes in the course of the Yellow River' and 黄河改道."
+    }
+  },
+  {
+    "id": "huang_he_1344",
+    "kind": "riverShift",
+    "title": "The Yellow River breaks the Baimao dike",
+    "text": "In the summer rains the Yellow River broke north through the Baimao dike, then through the Jin dike. The water spread over Jining and the lands of the Grand Canal, threatening the salt works and the grain ships. The flooding would last for years.",
+    "yearFrom": 1344,
+    "yearTo": 1345,
+    "chancePerYearBp": 10000,
+    "params": {
+      "river": "huang_he",
+      "course": "huang_he_1344",
+      "settlement": "caozhou"
+    },
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "Well attested (Yuan shi 66). [U] Where the river reached the sea in 1344–1351 is unclear. Sources opened: Song shi 91, Yuan shi 66, Ming shi 83 (Wikisource); Wikipedia 'Changes in the course of the Yellow River' and 黄河改道."
+    }
+  },
+  {
+    "id": "huang_he_1351",
+    "kind": "riverShift",
+    "title": "Jia Lu turns the Yellow River back",
+    "text": "Under the minister Jia Lu, a hundred and fifty thousand labourers and twenty thousand soldiers closed the Baimao breach. Within the year the Yellow River returned to its old course, south into the Huai and east to the sea. The heavy levies left bitter memories along the river.",
+    "yearFrom": 1351,
+    "yearTo": 1352,
+    "chancePerYearBp": 10000,
+    "params": {
+      "river": "huang_he",
+      "course": "huang_he_1351",
+      "settlement": "xuzhou",
+      "flood": false
+    },
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "Well attested (Yuan shi 66: workforce and dates). No flood: a closing of breaches. Sources opened: Song shi 91, Yuan shi 66, Ming shi 83 (Wikisource); Wikipedia 'Changes in the course of the Yellow River' and 黄河改道."
+    }
+  },
+  {
+    "id": "huang_he_1391",
+    "kind": "riverShift",
+    "title": "The Yellow River breaks at Heiyangshan",
+    "text": "The Yellow River rose and broke at Heiyangshan in Yuanwu. It passed north of Kaifeng and turned south, past Chenzhou and Yingshang, into the Huai at Shouzhou. The land from Kaifeng to Fengyang was flooded, and the old channel past Xuzhou silted up.",
+    "yearFrom": 1391,
+    "yearTo": 1392,
+    "chancePerYearBp": 10000,
+    "params": {
+      "river": "huang_he",
+      "course": "huang_he_1391",
+      "settlement": "chenzhou"
+    },
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "Well attested (Ming shi 83). Sources opened: Song shi 91, Yuan shi 66, Ming shi 83 (Wikisource); Wikipedia 'Changes in the course of the Yellow River' and 黄河改道."
+    }
+  },
+  {
+    "id": "huang_he_1495",
+    "kind": "riverShift",
+    "title": "Liu Daxia closes the breaches",
+    "text": "After years of breaches that sent the river north into the Grand Canal, Liu Daxia's works closed the gaps at Zhangqiu and Huanglinggang. The Yellow River was held to one course, past Shangqiu, Xuzhou and Suqian, into the Huai and the sea.",
+    "yearFrom": 1495,
+    "yearTo": 1496,
+    "chancePerYearBp": 10000,
+    "params": {
+      "river": "huang_he",
+      "course": "huang_he_1495",
+      "settlement": "songzhou",
+      "flood": false
+    },
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "Well attested (Ming shi 83); works ended in the first month of 1495. No flood: a closing of breaches. Sources opened: Song shi 91, Yuan shi 66, Ming shi 83 (Wikisource); Wikipedia 'Changes in the course of the Yellow River' and 黄河改道."
+    }
   }
 ]

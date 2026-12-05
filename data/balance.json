@@ -199,6 +199,26 @@
     "value": 11500,
     "why": "Phase 17b-2 (N10): a town at or above this order is content: cheerful sounds, bunting and warm lights on the map. Display only. Order often runs above 100%; in a 30-turn computer game about a fifth of towns are this calm (median about 104%)."
   },
+  "rivers.floodDeathsBp": {
+    "value": 1500,
+    "why": "Phase 17c-1 (J1): share of the people lost in a town on the river's new course when it breaks its banks (basis points). Sober and estimated: the sources give no reliable toll per town (the 1048 'over a million' is weakly sourced)."
+  },
+  "rivers.floodOrderBp": {
+    "value": 2000,
+    "why": "Phase 17c-1 (J1): order lost in a flooded town when the river changes course (basis points), fading evenly over rivers.floodYears: lost fields, refugees, unrest."
+  },
+  "rivers.floodGrowthBp": {
+    "value": 100,
+    "why": "Phase 17c-1 (J1): growth lost each year in a flooded town (basis points; normal growth is about 50), fading over rivers.floodYears: silted fields and hunger."
+  },
+  "rivers.floodYears": {
+    "value": 5,
+    "why": "Phase 17c-1 (J1): years over which the harm of a change of course fades. The 1344 flooding lasted about seven years before Jia Lu's repair."
+  },
+  "rivers.floodReachTiles": {
+    "value": 1,
+    "why": "Phase 17c-1 (J1): towns within this many tiles (about 28 km) of the river’s new stretch are flooded. 2 reached towns 70 km away (Kaifeng in 1128, which the sources do not name)."
+  },
   "order.riotChancePerBp": {
     "value": 100,
     "why": "Riot chance in hundredths of the order shortfall below 60% (order 30% → 30% riot chance)."

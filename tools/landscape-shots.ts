@@ -30,6 +30,8 @@ const SHOTS: {
   gfx?: Record<string, unknown>;
   season?: Season;
   snow?: [number, number];
+  /** Phase 17c-1: draw the moving rivers as they ran in this year. */
+  riverYear?: number;
   /** Camera turn (radians), when not looking north. */
   yaw?: number;
   /** Plays the cinematic these events bring, over years before and after (Phase 14b). */
@@ -48,6 +50,42 @@ const SHOTS: {
     where: at(22.95, 40.64),
     ppt: 260,
     gfx: { moods: { thessaloniki: 'content' } },
+  },
+  // Phase 17c-1 (J1): the Yellow River's courses.
+  {
+    name: 'yellow_river_1000',
+    where: at(116.6, 36.6),
+    ppt: 80,
+    riverYear: 1000,
+    gfx: { clouds: false, fog: false },
+  },
+  {
+    name: 'yellow_river_1048',
+    where: at(116.0, 37.3),
+    ppt: 80,
+    riverYear: 1048,
+    gfx: { clouds: false, fog: false },
+  },
+  {
+    name: 'yellow_river_1128',
+    where: at(116.8, 34.9),
+    ppt: 80,
+    riverYear: 1128,
+    gfx: { clouds: false, fog: false },
+  },
+  {
+    name: 'yellow_river_1391',
+    where: at(115.6, 33.6),
+    ppt: 80,
+    riverYear: 1391,
+    gfx: { clouds: false, fog: false },
+  },
+  {
+    name: 'yellow_river_1495',
+    where: at(116.4, 34.5),
+    ppt: 80,
+    riverYear: 1495,
+    gfx: { clouds: false, fog: false },
   },
   { name: 'troubled', where: at(22.95, 40.64), ppt: 200, gfx: { prosperity: 0 } },
   { name: 'thriving', where: at(22.95, 40.64), ppt: 200, gfx: { prosperity: 3 } },
@@ -201,6 +239,12 @@ try {
         list,
       );
     }
+    if (s.riverYear !== undefined)
+      await page.evaluate(
+        (y) =>
+          (window as unknown as { __anno: { riverYear(y: number): void } }).__anno.riverYear(y),
+        s.riverYear,
+      );
     type Gfx = { __anno: { view: { debugGfx(o: Record<string, unknown>): void } } };
     if (s.gfx)
       await page.evaluate((g) => (window as unknown as Gfx).__anno.view.debugGfx(g), s.gfx);

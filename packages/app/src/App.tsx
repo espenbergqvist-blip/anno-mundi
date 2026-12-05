@@ -19,7 +19,16 @@ import {
   type MapView,
   type SettlementLook,
 } from '@anno/render';
-import { type BattleRecord, type Command, type GameEvent } from '@anno/sim';
+import {
+  applyCourses,
+  bankTiles,
+  courseIn,
+  movingRivers,
+  WATER_TERRAINS,
+  type BattleRecord,
+  type Command,
+  type GameEvent,
+} from '@anno/sim';
 import {
   AgentPanel,
   ArmyPanel,
@@ -200,6 +209,7 @@ import {
   unitById,
   achievementDefs,
   achievementById,
+  riverCourses,
 } from './staticData.ts';
 import { courtLines, diplomacyLines } from './court.ts';
 import { pickCinematic } from './cinematics.ts';
@@ -670,6 +680,15 @@ function initialScreen(): Screen {
 }
 
 export function App({ map, worker }: { map: MapInput; worker: Comlink.Remote<WorkerApi> }) {
+  // Phase 17c-1 (J1): rivers that change course, as tile edges on this map.
+  const riverTracks = useMemo(
+    () =>
+      movingRivers(riverCourses, map.cols, map.rows, (t) =>
+        WATER_TERRAINS.has(map.terrain[t] ?? 0),
+      ),
+    [map],
+  );
+  const riverKeyRef = useRef('');
   const hostRef = useRef<HTMLDivElement>(null);
   const viewRef = useRef<MapView | null>(null);
   const [game, setGame] = useState<WorkerGameView | null>(null);
@@ -904,6 +923,22 @@ export function App({ map, worker }: { map: MapInput; worker: Comlink.Remote<Wor
         screenPositionOfAgent: (id: string) => v.screenPositionOfAgent(id),
         screenPositionOfTile: (col: number, row: number) => v.screenPositionOfTile(col, row),
         alerts: () => v.alerts(),
+        /** Phase 17c-1: draws the moving rivers as they ran in a year (pictures only; the next turn resets). */
+        riverYear: (year: number) => {
+          applyCourses(
+            map.flags,
+            riverTracks,
+            year,
+            map.flagBits.riverEast,
+            map.flagBits.riverSouth,
+          );
+          riverKeyRef.current = '';
+          v.refreshRivers?.(
+            riverTracks.flatMap((r) =>
+              r.courses.flatMap((c) => bankTiles(c.edges, map.cols, map.flags.length)),
+            ),
+          );
+        },
         /** Phase 13b: opens the battle page of a record (screenshots and checks). */
         showBattle: (rec: BattleRecord, me: string | null, turn = 0) =>
           setReport(battleReport(rec, me, turn)),
@@ -1139,7 +1174,23 @@ export function App({ map, worker }: { map: MapInput; worker: Comlink.Remote<Wor
     viewRef.current?.setSeason?.(game.season);
     // Phase 17a (M5): the causeway to Sri Lanka, until the sea breaks it.
     viewRef.current?.setCauseways?.(game.causeways);
-  }, [game, mapReady]);
+    // Phase 17c-1 (J1): rivers that change course run where they ran in this year.
+    const key = riverTracks.map((r) => courseIn(r, game.year).id).join('|');
+    if (key !== riverKeyRef.current) {
+      riverKeyRef.current = key;
+      applyCourses(
+        map.flags,
+        riverTracks,
+        game.year,
+        map.flagBits.riverEast,
+        map.flagBits.riverSouth,
+      );
+      const tiles = riverTracks.flatMap((r) =>
+        r.courses.flatMap((c) => bankTiles(c.edges, map.cols, map.flags.length)),
+      );
+      viewRef.current?.refreshRivers?.(tiles);
+    }
+  }, [game, mapReady, map, riverTracks]);
 
   // First game on page load (the New game dialog opens over it to choose a faction), or the
   // save that brought us here from the other scenario.

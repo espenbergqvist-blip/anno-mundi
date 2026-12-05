@@ -760,7 +760,13 @@ export async function createMapView3D(host: HTMLElement, opts: MapViewOptions): 
         chunkRoot.add(c.under);
       }
       if (c.under) c.under.visible = wantUnder;
-      if ((wantNear && !c.near) || (wantTrees && !c.trees) || (wantUnder && !c.under)) dirty = true; // more to build next frame
+      if (
+        (wantNear && !c.near) ||
+        (wantTrees && !c.trees) ||
+        (wantUnder && !c.under) ||
+        (!c.rivers && d < NEAR_LOD * 1.8)
+      )
+        dirty = true; // more to build next frame
       c.far.position.x = offset;
       c.far.visible = !(wantNear && c.near);
       if (c.near) {
@@ -1531,6 +1537,16 @@ export async function createMapView3D(host: HTMLElement, opts: MapViewOptions): 
     },
     setSelectedArmy(id) {
       selectedArmy = id;
+      dirty = true;
+    },
+    refreshRivers() {
+      // Phase 17c-1 (J1): rebuilt from the map's flags as chunks come near again.
+      for (const c of chunks) {
+        if (!c.rivers) continue;
+        chunkRoot.remove(c.rivers);
+        if (c.rivers instanceof THREE.Mesh) c.rivers.geometry.dispose();
+        c.rivers = null;
+      }
       dirty = true;
     },
     setCauseways(list) {

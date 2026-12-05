@@ -557,5 +557,40 @@
     "scene": "voyage",
     "setting": "south_asia",
     "ship": "indian"
+  },
+  {
+    "event": "huang_he_1048",
+    "scene": "river",
+    "setting": "east_asia"
+  },
+  {
+    "event": "huang_he_1128",
+    "scene": "river",
+    "setting": "east_asia"
+  },
+  {
+    "event": "huang_he_1194",
+    "scene": "river",
+    "setting": "east_asia"
+  },
+  {
+    "event": "huang_he_1344",
+    "scene": "river",
+    "setting": "east_asia"
+  },
+  {
+    "event": "huang_he_1351",
+    "scene": "workshop",
+    "setting": "east_asia"
+  },
+  {
+    "event": "huang_he_1391",
+    "scene": "river",
+    "setting": "east_asia"
+  },
+  {
+    "event": "huang_he_1495",
+    "scene": "workshop",
+    "setting": "east_asia"
   }
 ]

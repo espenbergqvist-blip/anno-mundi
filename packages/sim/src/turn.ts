@@ -765,6 +765,12 @@ export function resolveTurn(world: World, stateIn: GameState, rngIn: RngState): 
     const c = settlements[id]!.conquest;
     if (c)
       settlements[id]!.conquest = c.turnsLeft > 1 ? { ...c, turnsLeft: c.turnsLeft - 1 } : null;
+    // Phase 17c-1 (J1): so does the harm of a flood.
+    const f = settlements[id]!.flood;
+    if (f) {
+      if (f.turnsLeft > 1) settlements[id]!.flood = { ...f, turnsLeft: f.turnsLeft - 1 };
+      else delete settlements[id]!.flood;
+    }
   }
   // Movement is restored for the next turn.
   for (const aid of sortedIds(armies))

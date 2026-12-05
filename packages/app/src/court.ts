@@ -152,6 +152,17 @@ export function courtLines(
         });
         break;
       }
+      case 'RiverFlood':
+        if (e.owner === me)
+          lines.push({
+            kind: 'succession',
+            mine: true,
+            text: t('summary.riverFlood', {
+              name: settlementById.get(e.settlementId)?.name ?? e.settlementId,
+              n: e.dead,
+            }),
+          });
+        break;
       case 'PlagueSpread':
         if (e.owner === me)
           lines.push({

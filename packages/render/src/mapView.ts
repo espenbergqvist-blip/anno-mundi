@@ -141,6 +141,11 @@ export interface MapView {
    */
   setCauseways?(segments: readonly (readonly [number, number, number, number])[]): void;
   /**
+   * Phase 17c-1 (J1): the map's river flags changed (a river changed course) around these tiles;
+   * redraw the rivers there.
+   */
+  refreshRivers?(tiles: readonly number[]): void;
+  /**
    * Phase 14a (3D map): the season for the colour grade and the weather (display only). The game
    * has summer and winter turns (null in one-turn-a-year games); spring and autumn are previews.
    */
@@ -305,6 +310,7 @@ export async function createMapView(host: HTMLElement, opts: MapViewOptions): Pr
     }
     return tex;
   }
+  const retired: Texture[] = [];
   // The far level is cheap: build it all up front so there is never a blank chunk.
   const chunkCols = Math.ceil(map.cols / CHUNK);
   const chunkRows = Math.ceil(map.rows / CHUNK);
@@ -406,6 +412,9 @@ export async function createMapView(host: HTMLElement, opts: MapViewOptions): Pr
       sprite.height = Math.round((ch.cy * CHUNK + rowsInChunk) * cam.ppt) - y0;
     });
     for (let n = chunks.length; n < spritePool.length; n++) spritePool[n]!.visible = false;
+    // Textures replaced by refreshRivers go once no sprite shows them.
+    for (let i = retired.length - 1; i >= 0; i--)
+      if (!inUse.has(retired[i]!)) retired.splice(i, 1)[0]!.destroy(true);
     layoutSnow(chunks);
     layoutPolitical(chunks);
   }
@@ -1582,6 +1591,29 @@ export async function createMapView(host: HTMLElement, opts: MapViewOptions): Pr
     },
     setCauseways(list) {
       causeways = list;
+      layoutDirty = true;
+    },
+    refreshRivers(changed) {
+      const keys = new Set<number>();
+      for (const t of changed)
+        keys.add(
+          Math.floor(Math.floor(t / map.cols) / CHUNK) * 4096 + Math.floor((t % map.cols) / CHUNK),
+        );
+      for (const k of [...keys].sort((a, b) => a - b)) {
+        const wx = k % 4096;
+        const cy = Math.floor(k / 4096);
+        for (const lod of ['far', 'mid', 'near'] as const) {
+          const key = keyOf(wx, cy, lod);
+          const old = textures.get(key);
+          if (!old) continue;
+          textures.delete(key);
+          const order = lruOrder[lod];
+          const i = order.indexOf(key);
+          if (i >= 0) order.splice(i, 1);
+          retired.push(old);
+        }
+        create(wx, cy, 'far');
+      }
       layoutDirty = true;
     },
     setSnow(levels) {

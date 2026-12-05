@@ -1,6 +1,6 @@
 {
-  "bakedOn": "2026-11-29",
-  "sha": "d43cb5f2a720c02a",
+  "bakedOn": "2026-12-05",
+  "sha": "e66593f23fcaacd8",
   "landTiles": 234055,
   "waterTiles": 503225,
   "islandRuleTiles": 1586,
@@ -217,7 +217,7 @@
     "dahlak",
     "kisimani_mafia"
   ],
-  "riverEdges": 14189,
+  "riverEdges": 14156,
   "terrainCounts": {
     "deep_ocean": 428586,
     "shallow_sea": 49537,

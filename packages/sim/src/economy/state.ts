@@ -58,6 +58,11 @@ export interface SettlementState {
   } | null;
   /** Recent conquest: an order penalty fading over totalTurns (brief §5.9 Occupy/Sack). */
   conquest: { turnsLeft: number; totalTurns: number; orderBp: number } | null;
+  /**
+   * Phase 17c-1 (J1): the river changed course over the town. Order and growth suffer, fading over
+   * `totalTurns`.
+   */
+  flood?: { turnsLeft: number; totalTurns: number; orderBp: number; growthBp: number };
   /** The character governing the settlement (Phase 4). */
   governor: string | null;
   /** The governor's effect, recomputed when assigned and every year. */

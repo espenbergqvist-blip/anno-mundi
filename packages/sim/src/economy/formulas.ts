@@ -222,6 +222,12 @@ export function squalorBp(rules: EconomyRules, population: number, healthBp: num
   return Math.trunc((population * rules.squalorPerThousandBp * reduced) / (1000 * 10000));
 }
 
+/** What is left of a flood's harm to a town (Phase 17c-1): fading evenly over its turns. */
+export function floodLeft(st: SettlementState, part: 'orderBp' | 'growthBp'): number {
+  const f = st.flood;
+  return f ? Math.trunc((f[part] * f.turnsLeft) / Math.max(1, f.totalTurns)) : 0;
+}
+
 /** Growth per year in basis points of population (brief §5.4); halved when order is 60–79%. */
 export function growthBpYear(world: World, st: SettlementState): number {
   const r = world.rules;
@@ -229,7 +235,8 @@ export function growthBpYear(world: World, st: SettlementState): number {
     r.growthBaseBp +
     effect(world, st, 'growthBp') +
     (r.growthTaxBp[st.taxRate] ?? 0) -
-    squalorBp(r, st.population, effect(world, st, 'healthBp'));
+    squalorBp(r, st.population, effect(world, st, 'healthBp')) -
+    floodLeft(st, 'growthBp');
   const [normal = 8000] = r.orderThresholdsBp;
   if (g > 0 && st.order < normal) g = Math.trunc(g / 2);
   return g;
@@ -259,6 +266,8 @@ export interface OrderBreakdown {
   culture: number;
   bankruptcy: number;
   conquest: number;
+  /** Phase 17c-1 (J1): the river's change of course. */
+  flood: number;
   /** The governor's traits (Phase 4). */
   governor: number;
   /** Standing with the faith's authority (Phase 5). */
@@ -316,6 +325,7 @@ export function orderBreakdown(
         (st.conquest.orderBp * st.conquest.turnsLeft) / Math.max(1, st.conquest.totalTurns),
       )
     : 0;
+  const flood = floodLeft(st, 'orderBp');
   const governor = st.governorBonus?.orderBp ?? 0;
   const raw =
     r.orderBaseBp +
@@ -329,7 +339,8 @@ export function orderBreakdown(
     distance -
     culture -
     bankruptcy -
-    conquest;
+    conquest -
+    flood;
   return {
     base: r.orderBaseBp,
     garrison,
@@ -341,6 +352,7 @@ export function orderBreakdown(
     culture,
     bankruptcy,
     conquest,
+    flood,
     governor,
     standing,
     total: Math.max(0, Math.min(20000, raw)),

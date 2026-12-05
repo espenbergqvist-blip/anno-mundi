@@ -257,3 +257,15 @@ describe('winters in the snow (Phase 17b-2)', () => {
     expect(r.save.state.armies).toEqual(raw.state.armies);
   });
 });
+
+describe('floods of a changing river (Phase 17c-1)', () => {
+  it('a format 19 save loads as format 20 with its towns unchanged', () => {
+    const raw = fixture(19);
+    const r = readSave(raw, ctx);
+    expect(r.ok).toBe(true);
+    if (!r.ok) return;
+    expect(r.migratedFrom).toBe(19);
+    expect(r.save.saveVersion).toBe(SAVE_VERSION);
+    expect(r.save.state.settlements).toEqual(raw.state.settlements);
+  });
+});

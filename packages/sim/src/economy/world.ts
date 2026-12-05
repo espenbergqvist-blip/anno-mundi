@@ -72,6 +72,8 @@ export interface WorldMap {
   riverSouthFlag: number;
   /** Phase 17a (M5): water tiles armies may walk until a year (data/map/land_bridges.json). */
   landBridges?: readonly LandBridgeTiles[];
+  /** Phase 17c-1 (J1): rivers that change course by year (data/map/river_courses.json); see riverCourses.ts. */
+  movingRivers?: readonly MovingRiver[];
 }
 
 /** A land bridge as tile indices: open on foot (and closed to ships) before `untilYear`. */
@@ -101,6 +103,7 @@ export interface ResourceInfo {
   id: string;
   baseValue: number;
 }
+import type { MovingRiver } from '../military/riverCourses.ts';
 import { compareIds, sortedIds, stableIds } from '../util/sortedIds.ts';
 import type { EconomyRules } from './rules.ts';
 

@@ -696,6 +696,7 @@ const ORDER_PART_SIGNS: readonly [string, 1 | -1][] = [
   ['culture', -1],
   ['bankruptcy', -1],
   ['conquest', -1],
+  ['flood', -1],
   ['governor', 1],
   ['standing', 1],
 ];

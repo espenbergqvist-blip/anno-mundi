@@ -5,8 +5,10 @@ import {
   FLAG,
   MAP_COLS,
   MAP_ROWS,
+  WATER_TERRAINS,
   armyRulesFrom,
   landBridgeTiles,
+  movingRivers,
   characterRulesFrom,
   agentRulesFrom,
   fogRulesFrom,
@@ -70,6 +72,9 @@ export function loadWorld(scenarioId = 'regional_slice'): { world: World; data: 
     riverEastFlag: FLAG.riverEast,
     riverSouthFlag: FLAG.riverSouth,
     landBridges: landBridgeTiles(data.landBridges, MAP_COLS),
+    movingRivers: movingRivers(data.riverCourses, MAP_COLS, MAP_ROWS, (t) =>
+      WATER_TERRAINS.has(layers.terrain[t] ?? 0),
+    ),
   };
   const settlementTiles: Record<string, [number, number]> = {};
   for (const [id, t] of Object.entries(meta.settlements)) settlementTiles[id] = [t.col, t.row];
