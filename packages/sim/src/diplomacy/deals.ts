@@ -10,6 +10,7 @@ import { dateOfTurn } from '../calendar.ts';
 import type { Balance } from '../data/schemas.ts';
 import { capitalOf, settlementIncomeYear } from '../economy/formulas.ts';
 import type { World } from '../economy/world.ts';
+import { shareKnowledge } from '../knowledge.ts';
 import { endWar, isLosing, startWar, yearsAtWar } from '../military/war.ts';
 import type { GameState } from '../state.ts';
 import { sortedIds, stableIds } from '../util/sortedIds.ts';
@@ -474,6 +475,8 @@ export function applyDeal(
         break;
       case 'mapInfo':
         s = withRelation(s, proposer, receiver, (r) => ({ ...r, mapInfo: true }));
+        // Phase 17c-3 (J3): the maps change hands: each learns everything the other knows.
+        s = shareKnowledge(world, s, proposer, receiver);
         break;
       case 'payment': {
         const to = item.from === proposer ? receiver : proposer;

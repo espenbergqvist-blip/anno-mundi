@@ -269,3 +269,16 @@ describe('floods of a changing river (Phase 17c-1)', () => {
     expect(r.save.state.settlements).toEqual(raw.state.settlements);
   });
 });
+
+describe('starting maps of the known world (Phase 17c-3)', () => {
+  it('a format 20 save loads as format 21, everyone still knowing everything', () => {
+    const raw = fixture(20);
+    const r = readSave(raw, ctx);
+    expect(r.ok).toBe(true);
+    if (!r.ok) return;
+    expect(r.migratedFrom).toBe(20);
+    expect(r.save.saveVersion).toBe(SAVE_VERSION);
+    expect(r.save.state.knowledge).toBeUndefined();
+    expect(r.save.state.settlements).toEqual(raw.state.settlements);
+  });
+});

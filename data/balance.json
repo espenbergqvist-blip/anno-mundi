@@ -727,6 +727,18 @@
     "value": [600, 1000, 300, 500],
     "why": "Phase 17b-2 (N7): men lost each turn in the snow in a cold or harsh winter, basis points: [tropical or desert troops in a cold winter, in a harsh one, troops from warm lands in a cold winter, in a harsh one]. Troops from temperate, cold and steppe lands don't suffer. Estimated, owner request."
   },
+  "knowledge.startRadiusKm": {
+    "value": 500,
+    "why": "Phase 17c-3 (J3): with historical starting maps, a realm knows the land within this distance of its own towns in 1000 (its neighbours), on top of what its culture knew (data/knowledge/known_1000.json). About two weeks' travel. Estimated."
+  },
+  "knowledge.tradeLandSteps": {
+    "value": 2,
+    "why": "Phase 17c-3 (J3): with historical starting maps, a realm knows the towns its towns trade with by land up to this many regions away (merchants carry knowledge of where they trade; owner decision: historical reach). Longer chains are covered by the culture's known areas. Estimated."
+  },
+  "knowledge.tradeSeaTiles": {
+    "value": 60,
+    "why": "Phase 17c-3 (J3): … and by sea along the coasts up to this many sea tiles (about 1,700 km); routes across open ocean never count. Estimated."
+  },
   "attrition.coldSeaLat": {
     "value": 55,
     "why": "Phase 17c-2 (J4): troops aboard ships at or beyond this latitude, north or south, feel the winter like troops in the snow (same losses, same getting used to it). It covers the Norse route (Iceland, Greenland, Labrador) and the Bering Strait; crews are used to the sea and are left alone. Estimated, owner's brief (cold losses on both northern routes)."

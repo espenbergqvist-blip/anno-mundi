@@ -561,6 +561,56 @@ export const OceanBasinSchema = z
 export type OceanBasinData = z.infer<typeof OceanBasinSchema>;
 export const OceanRoutesFileSchema = z.array(OceanBasinSchema);
 
+/**
+ * Phase 17c-3 (J3): what each people knew of the world in 1000. `areas` are broad parts of the world
+ * as boxes; `knownBy` says which culture groups, regional cultures or realms knew which areas
+ * (their own lands, neighbours, trade, pilgrimage and embassy routes); `pilgrimage` lists the holy
+ * places every realm of a faith knows. Each realm also knows the land around its own towns and its
+ * trade partners' towns (rules in balance.json `knowledge.*`).
+ */
+const KnowledgeBox = z.tuple([
+  z.number().int().min(-90).max(90),
+  z.number().int().min(-90).max(90),
+  z.number().int().min(-180).max(180),
+  z.number().int().min(-180).max(180),
+]);
+export const KnowledgeFileSchema = z
+  .object({
+    areas: z.array(
+      z
+        .object({
+          id: IdSchema,
+          name: z.string().min(3),
+          /** [latMin, latMax, lonMin, lonMax] in whole degrees; lonMin > lonMax crosses 180°. */
+          boxes: z.array(KnowledgeBox).min(1),
+        })
+        .strict(),
+    ),
+    knownBy: z.array(
+      z
+        .object({
+          /** A culture group, a regional culture or a realm. */
+          who: IdSchema,
+          areas: z.array(IdSchema).min(1),
+          why: z.string().min(20),
+          provenance: ProvenanceSchema,
+        })
+        .strict(),
+    ),
+    pilgrimage: z.array(
+      z
+        .object({
+          religion: IdSchema,
+          settlements: z.array(IdSchema).min(1),
+          why: z.string().min(20),
+          provenance: ProvenanceSchema,
+        })
+        .strict(),
+    ),
+  })
+  .strict();
+export type KnowledgeData = z.infer<typeof KnowledgeFileSchema>;
+
 export const RegionOverrideSchema = z
   .object({
     tile: z.tuple([z.number().int().min(0).max(1439), z.number().int().min(0).max(511)]),

@@ -41,6 +41,8 @@ import {
   characterRulesFrom,
   agentRulesFrom,
   fogRulesFrom,
+  knowledgeRulesFrom,
+  KnowledgeFileSchema,
   diplomacyRulesFrom,
   attitudeRulesFrom,
   religionRulesFrom,
@@ -65,6 +67,7 @@ import metaJson from '../../../data/map/tiles.meta.json';
 import landBridgesJson from '../../../data/map/land_bridges.json';
 import riverCoursesJson from '../../../data/map/river_courses.json';
 import oceanRoutesJson from '../../../data/map/ocean_routes.json';
+import knowledgeJson from '../../../data/knowledge/known_1000.json';
 import regionsJson from '../../../data/map/regions.json';
 import resourcesJson from '../../../data/resources.json';
 import sourcesJson from '../../../data/sources.json';
@@ -218,6 +221,7 @@ export const landBridges = LandBridgeFileSchema.parse(landBridgesJson);
 /** Phase 17c-1 (J1): rivers that change course, as raw records and as tile edges. */
 export const riverCourses = RiverCourseFileSchema.parse(riverCoursesJson);
 export const oceanRoutes = OceanRoutesFileSchema.parse(oceanRoutesJson);
+export const knowledge1000 = KnowledgeFileSchema.parse(knowledgeJson);
 
 interface RegionsFile {
   regions: {
@@ -325,6 +329,8 @@ export function buildGameWorld(map: WorldMap | null = null): World {
     governor: governorRulesFrom(balance),
     agents: agentRulesFrom(balance, agentRecruit),
     fog: fogRulesFrom(balance),
+    knowledgeRules: knowledgeRulesFrom(balance),
+    knowledge: knowledge1000,
     diplomacy: diplomacyRulesFrom(balance),
     attitude: attitudeRulesFrom(balanceArray('diplomacy.attitudeModifiers')),
     memory: memoryRulesFrom(balance),

@@ -10,6 +10,7 @@
  * Contact is mutual: either side's reach is enough.
  */
 import { deepLaneOpen } from '../military/oceans.ts';
+import { knownRealms } from '../knowledge.ts';
 import { canSailDeep, type World } from '../economy/world.ts';
 import type { GameState } from '../state.ts';
 import { compareIds, stableIds } from '../util/sortedIds.ts';
@@ -130,6 +131,9 @@ function computeReach(world: World, state: GameState, faction: string, fast: boo
   }
   out.delete(faction);
   out.delete('independent');
+  // Phase 17c-3 (J3): no contact with a realm one has never heard of.
+  const known = knownRealms(world, state, faction);
+  if (known) for (const o of [...out]) if (!known.has(o)) out.delete(o);
   return out;
 }
 

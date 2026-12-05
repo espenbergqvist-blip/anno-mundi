@@ -32,6 +32,7 @@ import {
   yearsAtWar,
   type BattleSideInput,
   deepLaneOpen,
+  knowsSettlement,
   type Command,
   type GameEvent,
   type GameState,
@@ -337,6 +338,7 @@ export function planMilitary(
             o &&
             o !== faction &&
             o !== 'independent' &&
+            knowsSettlement(world, s, faction, n) &&
             !s.wars.includes(o < faction ? `${o}|${faction}` : `${faction}|${o}`) &&
             willingToAttack(s, faction, o, fdata.personality)
           )
@@ -383,7 +385,10 @@ export function planMilitary(
     )
       hostileLists.push(held);
   }
-  const targets = mergeInIdOrder(hostileLists).filter((id) => !s.settlements[id]!.dormant);
+  // Phase 17c-3 (J3): never a town the realm doesn't know of.
+  const targets = mergeInIdOrder(hostileLists).filter(
+    (id) => !s.settlements[id]!.dormant && knowsSettlement(world, s, faction, id),
+  );
   const placedTargets = targets.filter((t) => world.settlementTile[t] !== undefined);
   // Phase 15a: places our ambitions name (armies are drawn to them).
   const ambitionPlaces = new Set(ambitionTargets(world, s, faction));

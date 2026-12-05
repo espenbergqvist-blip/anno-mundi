@@ -21,6 +21,7 @@ import {
   LandBridgeFileSchema,
   RiverCourseFileSchema,
   OceanRoutesFileSchema,
+  KnowledgeFileSchema,
   RegionOverridesFileSchema,
   RegionPolygonsFileSchema,
   StoryEventFileSchema,
@@ -86,6 +87,7 @@ export interface GameData {
   landBridges: z.infer<typeof LandBridgeFileSchema>;
   riverCourses: z.infer<typeof RiverCourseFileSchema>;
   oceanRoutes: z.infer<typeof OceanRoutesFileSchema>;
+  knowledge: z.infer<typeof KnowledgeFileSchema>;
   regionOverrides: z.infer<typeof RegionOverridesFileSchema>;
   regionPolygons: z.infer<typeof RegionPolygonsFileSchema>;
   cultures: Culture[];
@@ -126,6 +128,7 @@ export function loadData(): GameData {
     landBridges: parseFile(join(DATA, 'map', 'land_bridges.json'), LandBridgeFileSchema),
     riverCourses: parseFile(join(DATA, 'map', 'river_courses.json'), RiverCourseFileSchema),
     oceanRoutes: parseFile(join(DATA, 'map', 'ocean_routes.json'), OceanRoutesFileSchema),
+    knowledge: parseFile(join(DATA, 'knowledge', 'known_1000.json'), KnowledgeFileSchema),
     regionPolygons: parseFile(
       join(DATA, 'map', 'region_polygons.geojson'),
       RegionPolygonsFileSchema,

@@ -9,6 +9,7 @@ import { evictTrespassers } from './military/trespass.ts';
 import { afterBattle, applyPostCommand, isPostCommand, refreshPosts } from './characters/posts.ts';
 import { runTriggers } from './characters/traits.ts';
 import { updateIntel } from './fog.ts';
+import { learnFromSight } from './knowledge.ts';
 import { applyDeal, isHuman, itemProblem, valueDeal } from './diplomacy/deals.ts';
 import { changeReputation, tradeAllowed, withRelation } from './diplomacy/relations.ts';
 import { onWarDeclared, turnlyDiplomacy, yearlyDiplomacy } from './diplomacy/upkeep.ts';
@@ -921,7 +922,11 @@ export function resolveTurn(world: World, stateIn: GameState, rngIn: RngState): 
     events.flatMap((e) => (e.type === 'FactionDestroyed' ? [e.faction] : [])),
   );
   events.push(...outcome.events);
-  const settled = updateIntel(world, { ...outcome.state, rng: worldTurn.rng });
+  // Phase 17c-3 (J3): realms learn the lands they see.
+  const settled = updateIntel(
+    world,
+    learnFromSight(world, { ...outcome.state, rng: worldTurn.rng }),
+  );
   const date = dateOfTurn(nextTurn, pacing, state.meta.startYear);
   events.push({
     type: 'TurnStarted',

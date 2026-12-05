@@ -25,6 +25,8 @@ import { parseCondition, type Cond } from '../characters/conditions.ts';
 import { DEFAULT_GOVERNOR_RULES, type GovernorRules } from '../characters/posts.ts';
 import { DEFAULT_AGENT_RULES, type AgentRules } from '../agents/agents.ts';
 import { DEFAULT_FOG_RULES, type FogRules } from '../fog.ts';
+import type { KnowledgeRules } from '../knowledge.ts';
+import type { KnowledgeData } from '../data/schemas.ts';
 import { DEFAULT_DIPLOMACY_RULES, type DiplomacyRules } from '../diplomacy/deals.ts';
 import { DEFAULT_ATTITUDE_RULES, type AttitudeRules } from '../diplomacy/attitude.ts';
 import { DEFAULT_RELIGION_RULES, type ReligionRules } from '../religion/religion.ts';
@@ -170,6 +172,10 @@ export interface World {
   governor: GovernorRules;
   agents: AgentRules;
   fog: FogRules;
+  /** Phase 17c-3 (J3): starting maps of the known world (balance.json `knowledge.*`). */
+  knowledgeRules?: KnowledgeRules;
+  /** Phase 17c-3 (J3): what each people knew in 1000 (data/knowledge/known_1000.json). */
+  knowledge?: KnowledgeData;
   diplomacy: DiplomacyRules;
   attitude: AttitudeRules;
   /** Rulers with memory (Phase 15a). */
@@ -252,6 +258,8 @@ export interface WorldInput {
   governor?: GovernorRules;
   agents?: AgentRules;
   fog?: FogRules;
+  knowledgeRules?: KnowledgeRules;
+  knowledge?: KnowledgeData;
   diplomacy?: DiplomacyRules;
   attitude?: AttitudeRules;
   memory?: MemoryRules;
@@ -511,6 +519,8 @@ export function buildWorld(input: WorldInput): World {
     governor: input.governor ?? DEFAULT_GOVERNOR_RULES,
     agents: input.agents ?? DEFAULT_AGENT_RULES,
     fog: input.fog ?? DEFAULT_FOG_RULES,
+    ...(input.knowledgeRules ? { knowledgeRules: input.knowledgeRules } : {}),
+    ...(input.knowledge ? { knowledge: input.knowledge } : {}),
     diplomacy: input.diplomacy ?? DEFAULT_DIPLOMACY_RULES,
     attitude: input.attitude ?? DEFAULT_ATTITUDE_RULES,
     memory: input.memory ?? DEFAULT_MEMORY_RULES,

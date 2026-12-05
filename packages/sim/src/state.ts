@@ -21,12 +21,13 @@ import type { HistoryState } from './events/world.ts';
 import type { AmbitionState } from './events/ambitions.ts';
 import type { CrisisState } from './events/crises.ts';
 import type { PolicyState } from './policy.ts';
+import type { KnownLands } from './knowledge.ts';
 import type { Campaign, Outcome } from './victory.ts';
 
 export const DIFFICULTIES = ['easy', 'normal', 'hard', 'very_hard'] as const;
 export type Difficulty = (typeof DIFFICULTIES)[number];
 
-export const SAVE_VERSION = 20;
+export const SAVE_VERSION = 21;
 
 export interface PlayerSlot {
   id: string;
@@ -62,6 +63,8 @@ export interface GameState {
     outcome?: Outcome;
     /** Hot-seat (Phase 8): whose turn it is when saved (index into `players`). */
     activePlayer?: number;
+    /** Phase 17c-3 (J3): realms start knowing only the world their people knew (New game option). */
+    historicalMaps?: boolean;
   };
   /** Rule numbers copied from balance.json at game start, so a save replays with its own rules. */
   rules: {
@@ -117,4 +120,6 @@ export interface GameState {
   crises: CrisisState;
   /** Town policies of human realms (Phase 15b). */
   policies: PolicyState;
+  /** Phase 17c-3 (J3): what each realm knows of the world; absent = everyone knows everything. */
+  knowledge?: Record<string, KnownLands>;
 }

@@ -1,3 +1,4 @@
+import { startingKnowledge } from './knowledge.ts';
 import type { Pacing } from './calendar.ts';
 import { rollWinterSeverity, validateSeverityWeights } from './climate.ts';
 import { initialCharacters } from './characters/life.ts';
@@ -33,6 +34,11 @@ export interface NewGameConfig {
   campaign?: Campaign;
   /** Difficulty (Phase 7): computer income bonus and aggression; default Normal. */
   difficulty?: { level: Difficulty; aiIncomePct: number; aiAggressionPct: number };
+  /**
+   * Phase 17c-3 (J3): realms start knowing only the world their people knew in 1000 (needs the map
+   * and `world.knowledge`). Fixed for the game.
+   */
+  historicalMaps?: boolean;
 }
 
 /** The culture's cheapest infantry unit recruitable from barracks level 1, used for starting garrisons. */
@@ -150,6 +156,7 @@ export function newGame(world: World, config: NewGameConfig): GameState {
       nextFleetId: 1,
       campaign: config.campaign ?? 'long',
       humanFactions: config.players.flatMap((p) => (p.factionId ? [p.factionId] : [])),
+      ...(config.historicalMaps ? { historicalMaps: true } : {}),
     },
     rules: {
       winterSeverityBp: [...config.winterSeverityBp],
@@ -196,7 +203,11 @@ export function newGame(world: World, config: NewGameConfig): GameState {
   const fleets: GameState['fleets'] = {};
   for (const id of sortedIds(placed.fleets))
     fleets[id] = { ...placed.fleets[id]!, movement: world.army.fleetMovement };
-  return { ...placed, fleets };
+  placed = { ...placed, fleets };
+  // Phase 17c-3 (J3): starting maps of the known world.
+  if (config.historicalMaps && world.map && world.knowledge)
+    placed = { ...placed, knowledge: startingKnowledge(world, placed, world.knowledge) };
+  return placed;
 }
 
 /**

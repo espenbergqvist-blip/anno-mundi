@@ -47,6 +47,7 @@ export * from './diplomacy/upkeep.ts';
 export * from './diplomacy/reach.ts';
 export * from './events/story.ts';
 export * from './military/fleets.ts';
+export * from './knowledge.ts';
 export {
   basinOpenTo,
   beyondShips,

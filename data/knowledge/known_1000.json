@@ -1,0 +1,546 @@
+{
+  "areas": [
+    {
+      "id": "europe_west",
+      "name": "Western Europe",
+      "boxes": [[35, 61, -11, 16]]
+    },
+    {
+      "id": "europe_north",
+      "name": "Scandinavia and the Baltic",
+      "boxes": [[53, 72, 4, 33]]
+    },
+    {
+      "id": "europe_east",
+      "name": "Eastern Europe and the Rus",
+      "boxes": [[44, 63, 14, 50]]
+    },
+    {
+      "id": "norse_atlantic",
+      "name": "The Norse North Atlantic (Faroes, Iceland, Greenland)",
+      "boxes": [[58, 72, -56, -5]]
+    },
+    {
+      "id": "vinland",
+      "name": "Vínland (Newfoundland and Labrador)",
+      "boxes": [[46, 60, -66, -52]]
+    },
+    {
+      "id": "mediterranean",
+      "name": "The Mediterranean",
+      "boxes": [[30, 46, -7, 37]]
+    },
+    {
+      "id": "balkans_anatolia",
+      "name": "The Balkans, Anatolia and the Caucasus",
+      "boxes": [[35, 48, 13, 50]]
+    },
+    {
+      "id": "near_east",
+      "name": "Syria, Mesopotamia and Arabia",
+      "boxes": [[12, 38, 32, 60]]
+    },
+    {
+      "id": "egypt_nile",
+      "name": "Egypt, Nubia and Ethiopia",
+      "boxes": [[3, 32, 22, 44]]
+    },
+    {
+      "id": "maghreb",
+      "name": "The Maghreb",
+      "boxes": [[26, 38, -18, 12]]
+    },
+    {
+      "id": "sahara_sahel",
+      "name": "The Sahara and the Sahel",
+      "boxes": [[10, 30, -18, 20]]
+    },
+    {
+      "id": "west_africa",
+      "name": "The West African forest and coast",
+      "boxes": [[3, 13, -18, 12]]
+    },
+    {
+      "id": "east_africa_coast",
+      "name": "The Swahili coast and its islands",
+      "boxes": [[-27, 12, 30, 52]]
+    },
+    {
+      "id": "southern_africa",
+      "name": "Southern Africa",
+      "boxes": [[-35, -10, 10, 42]]
+    },
+    {
+      "id": "iran_central_asia",
+      "name": "Iran and Central Asia",
+      "boxes": [[24, 46, 44, 80]]
+    },
+    {
+      "id": "steppe_west",
+      "name": "The western steppe",
+      "boxes": [[42, 56, 28, 62]]
+    },
+    {
+      "id": "steppe_east",
+      "name": "The eastern steppe and Mongolia",
+      "boxes": [[38, 56, 60, 126]]
+    },
+    {
+      "id": "india",
+      "name": "India and Sri Lanka",
+      "boxes": [
+        [5, 36, 60, 80],
+        [5, 28, 80, 93]
+      ]
+    },
+    {
+      "id": "indian_ocean",
+      "name": "The sea routes of the Indian Ocean",
+      "boxes": [[-12, 26, 40, 100]]
+    },
+    {
+      "id": "tibet",
+      "name": "Tibet and the Himalaya",
+      "boxes": [[26, 38, 76, 104]]
+    },
+    {
+      "id": "china",
+      "name": "China",
+      "boxes": [[18, 43, 97, 126]]
+    },
+    {
+      "id": "korea_japan",
+      "name": "Korea and Japan",
+      "boxes": [[30, 46, 124, 147]]
+    },
+    {
+      "id": "southeast_asia",
+      "name": "Southeast Asia and the islands",
+      "boxes": [[-11, 26, 92, 128]]
+    },
+    {
+      "id": "mesoamerica",
+      "name": "Mesoamerica",
+      "boxes": [[12, 26, -107, -85]]
+    },
+    {
+      "id": "caribbean",
+      "name": "The Caribbean",
+      "boxes": [[9, 28, -87, -58]]
+    },
+    {
+      "id": "amazon",
+      "name": "The Amazon and the Orinoco",
+      "boxes": [[-15, 10, -76, -44]]
+    },
+    {
+      "id": "andes",
+      "name": "The Andes and the Pacific coast of South America",
+      "boxes": [[-28, 2, -83, -63]]
+    },
+    {
+      "id": "north_america_east",
+      "name": "Eastern North America",
+      "boxes": [[25, 52, -100, -60]]
+    },
+    {
+      "id": "north_america_west",
+      "name": "Western North America",
+      "boxes": [[30, 60, -126, -100]]
+    },
+    {
+      "id": "arctic_america",
+      "name": "The American Arctic",
+      "boxes": [[58, 72, -170, -60]]
+    },
+    {
+      "id": "polynesia",
+      "name": "Western Polynesia (Tonga, Samoa, Fiji, ʻUvea)",
+      "boxes": [
+        [-25, -8, 175, 180],
+        [-25, -8, -180, -165]
+      ]
+    },
+    {
+      "id": "east_polynesia",
+      "name": "Eastern Polynesia (the Cook and Society Islands, the Marquesas)",
+      "boxes": [[-28, -7, -165, -135]]
+    }
+  ],
+  "knownBy": [
+    {
+      "who": "latin_west",
+      "areas": [
+        "europe_west",
+        "europe_north",
+        "europe_east",
+        "mediterranean",
+        "balkans_anatolia",
+        "maghreb",
+        "near_east"
+      ],
+      "why": "Latin Christendom knew Europe, the Mediterranean and its shores, Byzantium and the road to Jerusalem from trade, pilgrimage and embassies; beyond the Near East its knowledge thinned into legend.",
+      "provenance": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "[U] Broad areas chosen by hand. Model knowledge — needs verification."
+      }
+    },
+    {
+      "who": "norse_gaelic",
+      "areas": [
+        "europe_west",
+        "europe_north",
+        "europe_east",
+        "norse_atlantic",
+        "mediterranean",
+        "balkans_anatolia"
+      ],
+      "why": "Norse sailors and traders knew the North Atlantic islands, the British Isles, the Baltic, the river roads of the Rus to Constantinople (the Varangian guard) and the Mediterranean.",
+      "provenance": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "[U] Broad areas chosen by hand. Model knowledge — needs verification."
+      }
+    },
+    {
+      "who": "norse",
+      "areas": ["vinland"],
+      "why": "The Norse of Greenland had reached Vínland about 1000 (the Vínland sagas; L'Anse aux Meadows).",
+      "provenance": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "[U] Broad areas chosen by hand. Model knowledge — needs verification."
+      }
+    },
+    {
+      "who": "slavic_carpathian",
+      "areas": ["europe_east", "europe_north", "europe_west", "balkans_anatolia", "steppe_west"],
+      "why": "The Slavic and Carpathian peoples knew eastern and central Europe, the Baltic, the steppe to the south-east and Byzantium.",
+      "provenance": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "[U] Broad areas chosen by hand. Model knowledge — needs verification."
+      }
+    },
+    {
+      "who": "byzantine_caucasus",
+      "areas": [
+        "balkans_anatolia",
+        "mediterranean",
+        "near_east",
+        "europe_east",
+        "europe_west",
+        "steppe_west",
+        "egypt_nile",
+        "iran_central_asia"
+      ],
+      "why": "Byzantium kept embassies and trade with Rome and the West, the Rus and the steppe peoples, the caliphates, Egypt and Persia.",
+      "provenance": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "[U] Broad areas chosen by hand. Model knowledge — needs verification."
+      }
+    },
+    {
+      "who": "arab_andalusi",
+      "areas": [
+        "mediterranean",
+        "maghreb",
+        "near_east",
+        "egypt_nile",
+        "sahara_sahel",
+        "iran_central_asia",
+        "balkans_anatolia",
+        "east_africa_coast",
+        "india",
+        "indian_ocean",
+        "southeast_asia"
+      ],
+      "why": "The Islamic world's merchants, pilgrims and geographers (al-Masʿudi, Ibn Hawqal) knew lands from al-Andalus to India, the Sahara routes, the Swahili coast and the sea route to Southeast Asia.",
+      "provenance": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "[U] Broad areas chosen by hand. Model knowledge — needs verification."
+      }
+    },
+    {
+      "who": "arab",
+      "areas": ["west_africa"],
+      "why": "Arab geographers of about 1000 described Ghana and the gold trade of the West African Sahel.",
+      "provenance": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "[U] Broad areas chosen by hand. Model knowledge — needs verification."
+      }
+    },
+    {
+      "who": "persianate_turkic",
+      "areas": [
+        "iran_central_asia",
+        "near_east",
+        "india",
+        "steppe_west",
+        "steppe_east",
+        "balkans_anatolia",
+        "egypt_nile",
+        "china",
+        "tibet"
+      ],
+      "why": "Persian and Turkic lands sat on the Silk Roads, with knowledge of India, the steppe, the caliphate's lands and China.",
+      "provenance": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "[U] Broad areas chosen by hand. Model knowledge — needs verification."
+      }
+    },
+    {
+      "who": "steppe",
+      "areas": ["steppe_west", "steppe_east", "iran_central_asia", "china", "europe_east", "tibet"],
+      "why": "The steppe peoples moved and traded across the whole steppe and knew its settled neighbours: Persia, China and the Rus.",
+      "provenance": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "[U] Broad areas chosen by hand. Model knowledge — needs verification."
+      }
+    },
+    {
+      "who": "sahelian",
+      "areas": ["sahara_sahel", "west_africa", "maghreb", "egypt_nile"],
+      "why": "The Sahel's kingdoms traded across the Sahara with the Maghreb; Muslim rulers and merchants knew the road to Egypt and Mecca.",
+      "provenance": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "[U] Broad areas chosen by hand. Model knowledge — needs verification."
+      }
+    },
+    {
+      "who": "nile_horn",
+      "areas": ["egypt_nile", "near_east", "east_africa_coast", "mediterranean"],
+      "why": "Nubia and Ethiopia knew Egypt, the Red Sea and Arabia, the Horn's coasts and, through their churches, Alexandria and Jerusalem.",
+      "provenance": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "[U] Broad areas chosen by hand. Model knowledge — needs verification."
+      }
+    },
+    {
+      "who": "swahili_southern",
+      "areas": ["east_africa_coast", "southern_africa", "indian_ocean", "near_east", "india"],
+      "why": "The Swahili coast traded by the monsoon with Arabia, Persia and India, and inland towards the gold of the south.",
+      "provenance": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "[U] Broad areas chosen by hand. Model knowledge — needs verification."
+      }
+    },
+    {
+      "who": "south_asia",
+      "areas": [
+        "india",
+        "tibet",
+        "iran_central_asia",
+        "indian_ocean",
+        "southeast_asia",
+        "near_east",
+        "east_africa_coast"
+      ],
+      "why": "Indian merchants and pilgrims knew the subcontinent, Tibet and Central Asia, the Indian Ocean trade from Arabia and East Africa to Southeast Asia.",
+      "provenance": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "[U] Broad areas chosen by hand. Model knowledge — needs verification."
+      }
+    },
+    {
+      "who": "east_asia",
+      "areas": [
+        "china",
+        "korea_japan",
+        "tibet",
+        "southeast_asia",
+        "steppe_east",
+        "india",
+        "iran_central_asia"
+      ],
+      "why": "The Song and their neighbours knew East Asia, the steppe, Tibet, the southern seas and, through Buddhist pilgrims and the Silk Roads, India and Central Asia.",
+      "provenance": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "[U] Broad areas chosen by hand. Model knowledge — needs verification."
+      }
+    },
+    {
+      "who": "southeast_asia",
+      "areas": ["southeast_asia", "china", "india", "indian_ocean"],
+      "why": "Southeast Asian kingdoms traded with China and India across the southern seas.",
+      "provenance": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "[U] Broad areas chosen by hand. Model knowledge — needs verification."
+      }
+    },
+    {
+      "who": "mesoamerica",
+      "areas": ["mesoamerica", "caribbean"],
+      "why": "Mesoamerican peoples traded across Mesoamerica and along the Caribbean coasts.",
+      "provenance": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "[U] Broad areas chosen by hand. Model knowledge — needs verification."
+      }
+    },
+    {
+      "who": "andes",
+      "areas": ["andes"],
+      "why": "The Andean peoples knew the Andes and the Pacific coast of South America.",
+      "provenance": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "[U] Broad areas chosen by hand. Model knowledge — needs verification."
+      }
+    },
+    {
+      "who": "north_american",
+      "areas": ["north_america_east", "north_america_west"],
+      "why": "Trade networks (shell, copper, turquoise) linked the peoples of North America across the continent.",
+      "provenance": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "[U] Broad areas chosen by hand. Model knowledge — needs verification."
+      }
+    },
+    {
+      "who": "caribbean_amazonian",
+      "areas": ["caribbean", "amazon"],
+      "why": "Caribbean and Amazonian peoples travelled by canoe between the islands and along the great rivers.",
+      "provenance": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "[U] Broad areas chosen by hand. Model knowledge — needs verification."
+      }
+    },
+    {
+      "who": "polynesian",
+      "areas": ["polynesia", "east_polynesia"],
+      "why": "Polynesian navigators kept voyaging ties across Western Polynesia and to the islands of the east.",
+      "provenance": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "[U] Broad areas chosen by hand. Model knowledge — needs verification."
+      }
+    }
+  ],
+  "pilgrimage": [
+    {
+      "religion": "latin_christianity",
+      "settlements": ["rome", "jerusalem", "santiago"],
+      "why": "Rome, Jerusalem and Santiago de Compostela were the great pilgrimages of Latin Christendom.",
+      "provenance": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "[U] Model knowledge — needs verification."
+      }
+    },
+    {
+      "religion": "eastern_orthodox",
+      "settlements": ["constantinople", "jerusalem"],
+      "why": "Constantinople and Jerusalem drew Orthodox pilgrims.",
+      "provenance": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "[U] Model knowledge — needs verification."
+      }
+    },
+    {
+      "religion": "miaphysite",
+      "settlements": ["jerusalem", "alexandria", "dvin"],
+      "why": "Jerusalem, Alexandria and the Armenian church's seats drew the miaphysite churches.",
+      "provenance": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "[U] Model knowledge — needs verification."
+      }
+    },
+    {
+      "religion": "church_of_the_east",
+      "settlements": ["jerusalem", "baghdad"],
+      "why": "Jerusalem, and Baghdad, the patriarch's seat, for the Church of the East.",
+      "provenance": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "[U] Model knowledge — needs verification."
+      }
+    },
+    {
+      "religion": "sunni_islam",
+      "settlements": ["mecca", "medina", "jerusalem"],
+      "why": "The hajj to Mecca and Medina, and Jerusalem.",
+      "provenance": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "[U] Model knowledge — needs verification."
+      }
+    },
+    {
+      "religion": "shia_islam",
+      "settlements": ["mecca", "medina", "kufa", "jerusalem"],
+      "why": "The hajj, and the shrines of Iraq near Kufa.",
+      "provenance": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "[U] Model knowledge — needs verification."
+      }
+    },
+    {
+      "religion": "ibadi_islam",
+      "settlements": ["mecca", "medina"],
+      "why": "The hajj to Mecca and Medina.",
+      "provenance": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "[U] Model knowledge — needs verification."
+      }
+    },
+    {
+      "religion": "judaism",
+      "settlements": ["jerusalem", "baghdad"],
+      "why": "Jerusalem, and the academies of Babylonia near Baghdad.",
+      "provenance": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "[U] Model knowledge — needs verification."
+      }
+    },
+    {
+      "religion": "hinduism",
+      "settlements": ["varanasi", "puri", "somnath", "mathura"],
+      "why": "Varanasi, Puri, Somnath and Mathura were great places of pilgrimage.",
+      "provenance": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "[U] Model knowledge — needs verification."
+      }
+    },
+    {
+      "religion": "buddhism",
+      "settlements": ["nalanda", "anuradhapura", "lhasa"],
+      "why": "The holy places of the Buddha's life and the great monasteries (Nalanda, near Bodh Gaya), and Anuradhapura's relics.",
+      "provenance": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "[U] Model knowledge — needs verification."
+      }
+    },
+    {
+      "religion": "chinese_religion",
+      "settlements": ["luoyang", "kaifeng"],
+      "why": "The old capitals and sacred mountains of China.",
+      "provenance": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "[U] Model knowledge — needs verification."
+      }
+    }
+  ]
+}

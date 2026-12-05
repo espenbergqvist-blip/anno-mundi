@@ -450,6 +450,24 @@ export function crossReferenceProblems(data: GameData): string[] {
       if (!cultureIds.has(o.culture))
         problems.push(`technology ${t.id}: unknown origin culture "${o.culture}"`);
   }
+  // Phase 17c-3 (J3): the knowledge of 1000 names real areas, cultures, realms, faiths and towns.
+  {
+    const k = data.knowledge;
+    const areaIds = new Set(k.areas.map((a) => a.id));
+    dupes([...areaIds], 'knowledge area');
+    const townIds = new Set(data.settlements.map((s) => s.id));
+    for (const e of k.knownBy) {
+      if (!cultureIds.has(e.who) && !factionIds.has(e.who))
+        problems.push(`knowledge: "${e.who}" is neither a culture nor a realm`);
+      for (const a of e.areas)
+        if (!areaIds.has(a)) problems.push(`knowledge ${e.who}: unknown area "${a}"`);
+    }
+    for (const p of k.pilgrimage) {
+      if (!religionIds.has(p.religion)) problems.push(`knowledge: unknown faith "${p.religion}"`);
+      for (const sid of p.settlements)
+        if (!townIds.has(sid)) problems.push(`knowledge ${p.religion}: unknown town "${sid}"`);
+    }
+  }
   // Phase 17c-2 (J4): an ocean basin's key is a real technology or real cultures.
   dupes(
     data.oceanRoutes.map((b) => b.id),

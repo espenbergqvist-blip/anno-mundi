@@ -61,6 +61,7 @@ export const GameStateSchema = z
         nextFleetId: z.number().int().min(1),
         campaign: z.enum(['short', 'long']).optional(),
         activePlayer: z.number().int().min(0).max(7).optional(),
+        historicalMaps: z.boolean().optional(),
         humanFactions: z.array(z.string()).optional(),
         outcome: z
           .object({
@@ -337,6 +338,17 @@ export const GameStateSchema = z
         steps: z.record(z.string(), z.record(z.string(), z.number().int().min(0))),
       })
       .strict(),
+    knowledge: z
+      .record(
+        z.string(),
+        z
+          .object({
+            regions: z.string().regex(/^[A-Za-z0-9+/]*$/),
+            sea: z.string().regex(/^[A-Za-z0-9+/]*$/),
+          })
+          .strict(),
+      )
+      .optional(),
     policies: z.record(
       z.string(),
       z
@@ -855,6 +867,16 @@ export const MIGRATIONS: Readonly<
     const meta = state['meta'] as Json;
     const migrated: Json = { ...state, meta: { ...meta, saveVersion: 20 } };
     return { ...save, saveVersion: 20, state: migrated, stateHash: hashState(migrated) };
+  },
+  /**
+   * v20 → v21 (Phase 17c-3): what each realm knows of the world (J3). Older games had no starting
+   * maps, so everyone keeps knowing everything: only the version changes.
+   */
+  20: (save) => {
+    const state = save['state'] as Json;
+    const meta = state['meta'] as Json;
+    const migrated: Json = { ...state, meta: { ...meta, saveVersion: 21 } };
+    return { ...save, saveVersion: 21, state: migrated, stateHash: hashState(migrated) };
   },
   16: (save) => {
     const state = save['state'] as Json;
