@@ -680,6 +680,8 @@ export const UNIT_TAGS = [
   'naval',
   /** A leader's own guard: never recruited; comes with a character who takes the field. */
   'bodyguard',
+  /** Phase 17b (N12): raised in any settlement from the first turn, with no building. */
+  'peasant',
 ] as const;
 
 export const UnitSchema = z
@@ -701,7 +703,8 @@ export const UnitSchema = z
     turns: z.number().int().min(1).max(4),
     tags: z.array(z.enum(UNIT_TAGS)).min(1),
     /** [buildingChainId, minimum level]. */
-    recruitFrom: z.tuple([IdSchema, z.number().int().min(1).max(6)]),
+    /** [building chain, level]; level 0 = no building needed (Phase 17b peasants). */
+    recruitFrom: z.tuple([IdSchema, z.number().int().min(0).max(6)]),
     /** Later-era units: recruitable from this year (Phase 6b; Phase 7 technology replaces it). */
     fromYear: z.number().int().optional(),
     /** Needs this technology (Phase 7). */

@@ -137,25 +137,26 @@ export function decideEconomy(
     const understrength = st.garrison.length + st.recruitQueue.length < target;
     if ((lowOrder || understrength) && st.recruitQueue.length === 0 && budget.spend()) {
       const strongest = atWar && !lowOrder;
-      const choice = unitsOfCulture(world, faction.culture)
-        .filter(
-          (u) =>
-            (strongest
-              ? !u.tags.includes('siege') && !u.tags.includes('naval')
-              : u.tags.includes('infantry')) &&
-            u.cost <= militaryMoney &&
-            u.upkeep <= margin &&
-            checkRecruit(
-              world,
-              st,
-              u.id,
-              dateOfTurn(state.meta.turn, state.meta.pacing, state.meta.startYear).year,
-              state.factions[factionId]?.techs ?? [],
-            ).ok,
-        )
-        .sort(
-          (a, b) => (strongest ? b.cost - a.cost : a.cost - b.cost) || (a.id < b.id ? -1 : 1),
-        )[0];
+      const options = unitsOfCulture(world, faction.culture).filter(
+        (u) =>
+          (strongest
+            ? !u.tags.includes('siege') && !u.tags.includes('naval')
+            : u.tags.includes('infantry')) &&
+          u.cost <= militaryMoney &&
+          u.upkeep <= margin &&
+          checkRecruit(
+            world,
+            st,
+            u.id,
+            dateOfTurn(state.meta.turn, state.meta.pacing, state.meta.startYear).year,
+            state.factions[factionId]?.techs ?? [],
+          ).ok,
+      );
+      // Phase 17b (N12): peasants only when nothing better can be raised here.
+      const trained = options.filter((u) => !u.tags.includes('peasant'));
+      const choice = (trained.length ? trained : options).sort(
+        (a, b) => (strongest ? b.cost - a.cost : a.cost - b.cost) || (a.id < b.id ? -1 : 1),
+      )[0];
       if (choice) {
         commands.push({ type: 'RecruitUnit', factionId, settlementId: id, unit: choice.id });
         militaryMoney -= choice.cost;

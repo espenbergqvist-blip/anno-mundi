@@ -4,6 +4,7 @@ import {
   t,
   type AttackAlertView,
   type BattleReportView,
+  type NoticeView,
   type SummaryLineView,
   type WarAlertView,
 } from '@anno/ui';
@@ -455,5 +456,21 @@ export function fallenRealms(
       met: met.includes(e.faction) || by === me,
     });
   }
+  return out;
+}
+
+/**
+ * Phase 17b (N13): notices for the player's armies that were walked out of a realm they had no
+ * right to be in (peace made, access ended, a town changed hands, or a retreat with no other way).
+ */
+export function evictedNotices(events: readonly GameEvent[], me: string | null): NoticeView[] {
+  const out: NoticeView[] = [];
+  for (const e of events)
+    if (e.type === 'ArmyEvicted' && e.owner === me)
+      out.push({
+        kind: 'evicted',
+        text: t('notice.evicted', { realm: e.realm ? factionName(e.realm) : '' }),
+        at: { col: e.to % MAP_COLS, row: Math.floor(e.to / MAP_COLS) },
+      });
   return out;
 }

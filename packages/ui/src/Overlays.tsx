@@ -262,7 +262,7 @@ export function TurnSummary({
 /** Plain notices for sieges and captures (owner request, Phase 7). */
 export interface NoticeView {
   /** 'taken': a town that changed hands between other realms, within the player's sight (Phase 17a). */
-  kind: 'lost' | 'won' | 'siege' | 'taken' | 'fallen';
+  kind: 'lost' | 'won' | 'siege' | 'taken' | 'fallen' | 'evicted';
   text: string;
   /** Phase 17a (M9): where "Show on the map" goes. */
   at?: { col: number; row: number } | null;

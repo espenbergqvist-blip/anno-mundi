@@ -208,6 +208,7 @@ import {
   attacksOn,
   battleReport,
   fallenRealms,
+  evictedNotices,
   militaryLines,
   noteLosses,
   warsOn,
@@ -1464,10 +1465,13 @@ export function App({ map, worker }: { map: MapInput; worker: Comlink.Remote<Wor
           : [];
         setFallen(fell.filter((f) => f.met));
         const quiet = fell.filter((f) => !f.met);
-        if (quiet.length)
+        // Phase 17b (N13): the player's armies walked out of realms they may not enter.
+        const evicted = resolved ? evictedNotices(r.events, r.view.playerFactionId) : [];
+        if (quiet.length || evicted.length)
           setNotices((n) => [
             ...n,
             ...quiet.slice(0, 3).map((f) => ({ kind: 'fallen' as const, text: f.text, at: f.at })),
+            ...evicted,
           ]);
         if (fell.some((f) => f.met)) audio.play('capture');
         if (hits.length || wars.length) {

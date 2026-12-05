@@ -301,5 +301,28 @@
       "sourceIds": [],
       "note": "Generic culture-group roster (Phase 6a; full rosters in Phase 6b). Unit type and role: model knowledge — needs verification. Stats, cost and upkeep are invented for game balance."
     }
+  },
+  {
+    "id": "se_peasants",
+    "name": "Villagers",
+    "culture": "southeast_asia",
+    "men": 160,
+    "attack": 3,
+    "defence": 2,
+    "armour": 1,
+    "morale": 3,
+    "missile": 0,
+    "charge": 1,
+    "upkeep": 40,
+    "cost": 120,
+    "turns": 1,
+    "tags": ["infantry", "levy", "peasant"],
+    "recruitFrom": ["core_government", 0],
+    "description": "Rice farmers called from the villages, armed with knives, staves and bamboo spears.",
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "Phase 17b (N12): untrained local folk raised in an emergency. Unit type: model knowledge — needs verification. Stats, cost and upkeep are invented for game balance: clearly worse than the culture's levy."
+    }
   }
 ]

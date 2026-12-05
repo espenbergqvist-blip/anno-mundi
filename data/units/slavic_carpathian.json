@@ -346,5 +346,28 @@
       "sourceIds": [],
       "note": "game unit: a leader's guard (owner request, Phase 4); never recruited"
     }
+  },
+  {
+    "id": "sc_peasants",
+    "name": "Peasants",
+    "culture": "slavic_carpathian",
+    "men": 160,
+    "attack": 3,
+    "defence": 2,
+    "armour": 1,
+    "morale": 3,
+    "missile": 0,
+    "charge": 1,
+    "upkeep": 40,
+    "cost": 120,
+    "turns": 1,
+    "tags": ["infantry", "levy", "peasant"],
+    "recruitFrom": ["core_government", 0],
+    "description": "Village households called out with axes, scythes and hunting spears to defend their district.",
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "Phase 17b (N12): untrained local folk raised in an emergency. Unit type: model knowledge — needs verification. Stats, cost and upkeep are invented for game balance: clearly worse than the culture's levy."
+    }
   }
 ]

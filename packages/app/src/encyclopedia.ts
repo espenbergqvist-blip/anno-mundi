@@ -139,7 +139,9 @@ function unitEntries(): EncyclopediaEntryView[] {
           label: t('ency.recruitFrom'),
           value: u.tags.includes('bodyguard')
             ? t('ency.bodyguard')
-            : t('ency.buildingLevel', { name: buildingName(chain), level }),
+            : level === 0
+              ? t('ency.anyTown')
+              : t('ency.buildingLevel', { name: buildingName(chain), level }),
         },
       ];
       if (u.requiresTech)

@@ -190,8 +190,11 @@ export function crossReferenceProblems(data: GameData): string[] {
       problems.push(`unit ${u.id}: culture "${u.culture}" does not exist`);
     const c = chains.get(u.recruitFrom[0]);
     if (!c) problems.push(`unit ${u.id}: recruits from unknown chain "${u.recruitFrom[0]}"`);
-    else if (!c.levels[u.recruitFrom[1] - 1])
+    else if (u.recruitFrom[1] > 0 && !c.levels[u.recruitFrom[1] - 1])
       problems.push(`unit ${u.id}: ${c.id} has no level ${u.recruitFrom[1]}`);
+    // Level 0 (no building) is only for peasants (Phase 17b, N12).
+    if (u.recruitFrom[1] === 0 && !u.tags.includes('peasant'))
+      problems.push(`unit ${u.id}: only peasants are raised without a building`);
     const culture = data.cultures.find((x) => x.id === u.culture);
     if (culture && u.tags.includes('cavalry') && !culture.hasHorses && !culture.hasCamels)
       problems.push(`unit ${u.id}: cavalry for a culture without horses or camels`);

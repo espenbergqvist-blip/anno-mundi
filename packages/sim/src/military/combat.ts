@@ -31,7 +31,7 @@ import {
   currentSnow,
 } from './movement.ts';
 import type { ArmyState, ArmyUnit } from './state.ts';
-import { movementOf } from './armyCommands.ts';
+import { landOpen, movementOf } from './armyCommands.ts';
 
 /**
  * Owner request (Phase 12b): movement an attacker keeps after a battle it won. A battle costs
@@ -286,7 +286,7 @@ function retreatTile(world: World, state: GameState, army: ArmyState, from: numb
   const r = Math.floor(army.tile / map.cols);
   const fc = from % map.cols;
   const fr = Math.floor(from / map.cols);
-  let best: { tile: number; d: number } | null = null;
+  let best: { tile: number; d: number; open: boolean } | null = null;
   for (let dr = -1; dr <= 1; dr++) {
     for (let dc = -1; dc <= 1; dc++) {
       if ((dr === 0 && dc === 0) || r + dr < 0 || r + dr >= map.rows) continue;
@@ -300,7 +300,15 @@ function retreatTile(world: World, state: GameState, army: ArmyState, from: numb
         Math.min(tcRaw, map.cols - tcRaw),
         Math.abs(Math.floor(t / map.cols) - fr),
       );
-      if (!best || d > best.d || (d === best.d && t < best.tile)) best = { tile: t, d };
+      // Phase 17b (N13): land the army may enter first; trespass only when there is no other way
+      // (the turn's end then walks it out).
+      const open = landOpen(world, state, army.owner, t);
+      if (
+        !best ||
+        (open && !best.open) ||
+        (open === best.open && (d > best.d || (d === best.d && t < best.tile)))
+      )
+        best = { tile: t, d, open };
     }
   }
   return best?.tile ?? null;

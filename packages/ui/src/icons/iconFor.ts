@@ -308,6 +308,7 @@ export function iconForUnit(def: UnitLike): string {
   const text = `${def.name ?? ''} ${id}`.toLowerCase();
   if (tag('naval')) return firstMatch(text, SHIP_KEYWORDS) ?? 'unit_galley';
   if (tag('bodyguard')) return tag('cavalry') ? 'unit_guard_horse' : 'unit_guard_foot';
+  if (tag('peasant')) return 'unit_peasant';
   if (tag('elephant')) return tag('missile') ? 'unit_elephant_archer' : 'unit_elephant';
   if (tag('camel')) {
     if (tag('missile') || /archer/.test(text)) return 'unit_camel_archer';

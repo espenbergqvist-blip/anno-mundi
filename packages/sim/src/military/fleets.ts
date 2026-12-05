@@ -18,6 +18,7 @@ import {
   tileOf,
 } from './movement.ts';
 import { record } from './combat.ts';
+import { landOpen } from './armyCommands.ts';
 import type { ArmyState } from './state.ts';
 
 export interface FleetShip {
@@ -297,6 +298,9 @@ export function validateFleetCommand(
       const sid = settlementAt.get(cmd.tile);
       if (sid !== undefined && state.settlements[sid]!.owner !== cmd.factionId)
         return 'attack the settlement after landing beside it';
+      // Phase 17b (N13): no landing in a realm the army may not enter.
+      if (!landOpen(world, state, cmd.factionId, cmd.tile))
+        return 'you may not land there: you have no military access to that realm';
       return null;
     }
   }

@@ -44,4 +44,6 @@ export type GameEvent =
   | { type: 'WarDeclared'; by: string; target: string }
   | { type: 'PeaceMade'; a: string; b: string }
   | { type: 'PeaceRefused'; by: string; target: string }
-  | { type: 'IndependentBand'; settlementId: string; armyId: string };
+  | { type: 'IndependentBand'; settlementId: string; armyId: string }
+  /** Phase 17b (N13): an army in a realm it may not enter walked out to the nearest open tile. */
+  | { type: 'ArmyEvicted'; armyId: string; owner: string; realm: string; to: number };

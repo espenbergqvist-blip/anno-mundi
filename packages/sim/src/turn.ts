@@ -5,6 +5,7 @@ import { DEFAULT_MEMORY_RULES, forget, newRulerForgets, remember } from './diplo
 import { dateOfTurn } from './calendar.ts';
 import { yearlyLife, type LifeState } from './characters/life.ts';
 import { moveArmy } from './military/armyCommands.ts';
+import { evictTrespassers } from './military/trespass.ts';
 import { afterBattle, applyPostCommand, isPostCommand, refreshPosts } from './characters/posts.ts';
 import { runTriggers } from './characters/traits.ts';
 import { updateIntel } from './fog.ts';
@@ -850,10 +851,13 @@ export function resolveTurn(world: World, stateIn: GameState, rngIn: RngState): 
   // Owner request (Phase 6a): realms left without a settlement are destroyed.
   const landless = destroyLandless(world, ambitions.state);
   events.push(...landless.events);
+  // Phase 17b (N13): armies left in a realm they may not enter walk out.
+  const evicted = evictTrespassers(world, landless.state);
+  events.push(...evicted.events);
   // Victory, defeat and the campaign's end (Phase 7).
   const outcome = checkOutcome(
     world,
-    landless.state,
+    evicted.state,
     // Every realm destroyed this turn: its dynasty ended, or it lost its last settlement.
     events.flatMap((e) => (e.type === 'FactionDestroyed' ? [e.faction] : [])),
   );

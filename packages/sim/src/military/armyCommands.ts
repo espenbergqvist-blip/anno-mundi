@@ -351,6 +351,8 @@ export function landingTile(
       const t = (r + dr) * map.cols + ((((c + dc) % map.cols) + map.cols) % map.cols);
       if (armyAt.has(t) || settlementAtTile(world, t)) continue;
       if (stepCost(world, { north: -1, south: -1 }, c, r, dc, dr) === IMPASSABLE) continue;
+      // Phase 17b (N13): not in a realm the army may not enter.
+      if (!landOpen(world, state, faction, t)) continue;
       return t;
     }
   }
