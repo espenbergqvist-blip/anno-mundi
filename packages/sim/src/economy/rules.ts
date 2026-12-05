@@ -40,6 +40,12 @@ export interface EconomyRules {
   orderThresholdsBp: readonly number[];
   /** Phase 17b-2 (N10): order at or above this is content (display only: sounds and looks). */
   orderContentBp?: number;
+  /** Phase 17b-2 (N11): upkeep that grows with the size of the realm (see `realmSizeUpkeep`). */
+  realmUpkeepPctPerTown?: number;
+  realmUpkeepFreeTowns?: number;
+  realmUpkeepMaxPct?: number;
+  /** Phase 17b-2 (N11): building price by level, percent of the data's price (levels 1, 2, …). */
+  levelCostPct?: readonly number[];
   riotChancePerBp: number;
   revoltChancePerBp: number;
   revoltDefectBp: number;
@@ -91,6 +97,10 @@ const KEYS: Readonly<Record<keyof EconomyRules, string>> = {
   squalorFactor: 'order.squalorFactor',
   orderThresholdsBp: 'order.thresholdsBp',
   orderContentBp: 'order.contentBp',
+  realmUpkeepPctPerTown: 'economy.realmUpkeepPctPerTown',
+  realmUpkeepFreeTowns: 'economy.realmUpkeepFreeTowns',
+  realmUpkeepMaxPct: 'economy.realmUpkeepMaxPct',
+  levelCostPct: 'construction.levelCostPct',
   riotChancePerBp: 'order.riotChancePerBp',
   revoltChancePerBp: 'order.revoltChancePerBp',
   revoltDefectBp: 'order.revoltDefectBp',

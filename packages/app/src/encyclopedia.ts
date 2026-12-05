@@ -6,6 +6,7 @@
 import type { Provenance } from '@anno/sim';
 import { effectText, t, type EncyclopediaEntryView, type EncyclopediaSectionView } from '@anno/ui';
 import {
+  balanceArray,
   buildings,
   cultures,
   factionById,
@@ -17,6 +18,11 @@ import {
   units,
 } from './staticData.ts';
 
+/** Phase 17b-2 (N11): top building levels cost more than their listed price. */
+const levelCost = (cost: number, level: number) => {
+  const pct = balanceArray('construction.levelCostPct');
+  return Math.trunc((cost * (pct[Math.min(level, pct.length) - 1] ?? 100)) / 100);
+};
 const cultureName = (id: string) => cultures.find((c) => c.id === id)?.name ?? id;
 const religionName = (id: string) => religions.find((r) => r.id === id)?.name ?? id;
 const buildingName = (id: string) => buildings.find((b) => b.id === id)?.name ?? id;
@@ -183,7 +189,11 @@ function buildingEntries(): EncyclopediaEntryView[] {
           ...b.levels.map((l) => ({
             label: t('ency.level', { n: l.level, name: l.name }),
             value: [
-              t('ency.levelCost', { cost: l.cost, years: l.years, tier: l.minTier }),
+              t('ency.levelCost', {
+                cost: levelCost(l.cost, l.level),
+                years: l.years,
+                tier: l.minTier,
+              }),
               l.requiresTech ? t('ency.needsTechShort', { name: techName(l.requiresTech) }) : '',
               ...l.effects.map((e) => effectText(e.kind, e.value)),
             ]

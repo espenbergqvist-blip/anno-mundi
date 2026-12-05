@@ -178,6 +178,16 @@ export function TopBar({
                             value: signed(-faction.parts.armies),
                             bad: faction.parts.armies > 0,
                           },
+                          ...(faction.parts.size
+                            ? [
+                                {
+                                  label: t('explain.realmSize'),
+                                  term: 'upkeep',
+                                  value: signed(-faction.parts.size),
+                                  bad: true,
+                                },
+                              ]
+                            : []),
                           ...(faction.parts.agents
                             ? [
                                 {

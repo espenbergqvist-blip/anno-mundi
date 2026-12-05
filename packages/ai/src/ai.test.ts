@@ -59,6 +59,53 @@ describe('economy AI', () => {
     });
   });
 
+  it('a rich realm keeps more soldiers, and the harder computer more still (N11)', () => {
+    const s = testGame(world, 1, null);
+    const recruits = (state: GameState) =>
+      decideEconomy(world, state, 'alpha', settings, new Budget(1000)).filter(
+        (c) => c.type === 'RecruitUnit',
+      ).length;
+    // Every town already at its usual strength: tier + the peacetime extra.
+    const full = (state: GameState, extra: number): GameState => {
+      const settlements = { ...state.settlements };
+      for (const id of Object.keys(settlements).sort()) {
+        const st = settlements[id]!;
+        if (st.owner !== 'alpha') continue;
+        const n = st.tier + settings.peaceGarrisonExtra + extra;
+        settlements[id] = {
+          ...st,
+          buildings: { ...st.buildings, barracks: 3 },
+          garrison: Array.from(
+            { length: n },
+            () => st.garrison[0] ?? { unit: 'lw_spear', men: 100 },
+          ),
+        };
+      }
+      return { ...state, settlements };
+    };
+    const income = { lastIncome: 500, lastExpenses: 0 };
+    const poor = full(
+      {
+        ...s,
+        factions: { ...s.factions, alpha: { ...s.factions['alpha']!, ...income, treasury: 2000 } },
+      },
+      0,
+    );
+    expect(recruits(poor)).toBe(0);
+    // Ten years of income saved: three steps of wealth.
+    const rich = {
+      ...poor,
+      factions: {
+        ...poor.factions,
+        alpha: { ...poor.factions['alpha']!, treasury: 10 * 500 * poor.meta.pacing * 10 },
+      },
+    };
+    expect(recruits(rich)).toBeGreaterThan(0);
+    // Very hard keeps two more units per town even when poor.
+    const hard = { ...poor, rules: { ...poor.rules, difficulty: 'very_hard' as const } };
+    expect(recruits(hard)).toBeGreaterThan(0);
+  });
+
   it('falls back to taxes only when its work budget runs out', () => {
     const s = testGame(world, 1, null);
     const cmds = decideEconomy(world, s, 'alpha', settings, new Budget(0));

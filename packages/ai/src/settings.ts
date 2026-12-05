@@ -25,6 +25,8 @@ export function aiSettingsFrom(balance: Balance): AiSettings {
     richTreasuryYears: num('ai.richTreasuryYears'),
     richGarrisonBonus: num('ai.richGarrisonBonus'),
     shipsPerRealm: num('ai.shipsPerRealm'),
+    richMaxSteps: num('ai.richMaxSteps'),
+    garrisonExtraByDifficulty: balance['ai.garrisonExtraByDifficulty']!.value as number[],
   };
 }
 
@@ -49,9 +51,11 @@ export function militarySettingsFrom(balance: Balance): MilitarySettings {
     armyActionsPerTurn: v('ai.armyActionsPerTurn') as number[],
     targetsCap: v('ai.budget.military.targetsScored') as number,
     maxWars: v('ai.maxWars') as number,
+    maxWarsByDifficulty: v('ai.maxWarsByDifficulty') as number[],
     attackMinBp: v('ai.attackMinBpByDifficulty') as number[],
     assaultMaxWallPct: v('ai.assaultMaxWallPctByDifficulty') as number[],
     fieldArmyPerSettlements: v('ai.fieldArmyPerSettlements') as number,
+    fieldArmyPerSettlementsByDifficulty: v('ai.fieldArmyPerSettlementsByDifficulty') as number[],
     fleetHuntTiles: v('ai.fleetHuntTiles') as number,
     fleetAttackRatioPct: v('ai.fleetAttackRatioPct') as number,
     pathNodes: v('ai.budget.regional.pathNodes') as number,

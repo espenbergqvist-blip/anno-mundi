@@ -40,6 +40,7 @@ import { acceptsPeace, endWar, recordWar } from './military/war.ts';
 import { basicInfantry } from './newGame.ts';
 import {
   garrisonUpkeepYear,
+  realmSizeUpkeep,
   grownPopulation,
   orderBreakdown,
   perTurn,
@@ -461,6 +462,9 @@ export function resolveTurn(world: World, stateIn: GameState, rngIn: RngState): 
   // 2. Income and upkeep (per faction, in id order).
   const income: Record<string, number> = {};
   const expenses: Record<string, number> = {};
+  /** Phase 17b-2 (N11): garrison and army upkeep, and settlements held, for realm-size upkeep. */
+  const military: Record<string, number> = {};
+  const towns: Record<string, number> = {};
   // (Speed pass: whether two realms may trade is asked once per pair, not once per trade link.)
   const tradeMemo = new Map<string, Map<string, boolean>>();
   const canTrade = (a: string, b: string): boolean => {
@@ -480,8 +484,10 @@ export function resolveTurn(world: World, stateIn: GameState, rngIn: RngState): 
         pacing,
         turn,
       );
-    expenses[st.owner] =
-      (expenses[st.owner] ?? 0) + perTurn(garrisonUpkeepYear(world, st), pacing, turn);
+    const garrisonCost = perTurn(garrisonUpkeepYear(world, st), pacing, turn);
+    expenses[st.owner] = (expenses[st.owner] ?? 0) + garrisonCost;
+    military[st.owner] = (military[st.owner] ?? 0) + garrisonCost;
+    if (!st.dormant) towns[st.owner] = (towns[st.owner] ?? 0) + 1;
   }
   // Difficulty (Phase 7): computer realms earn a bonus on their income.
   const humans = new Set(state.players.map((p) => p.factionId));
@@ -494,8 +500,12 @@ export function resolveTurn(world: World, stateIn: GameState, rngIn: RngState): 
     const a = armies[aid]!;
     if (a.owner === 'independent') continue;
     const yearly = a.units.reduce((sum, u) => sum + (world.units[u.unit]?.upkeep ?? 0), 0);
-    expenses[a.owner] = (expenses[a.owner] ?? 0) + perTurn(yearly, pacing, turn);
+    const armyCost = perTurn(yearly, pacing, turn);
+    expenses[a.owner] = (expenses[a.owner] ?? 0) + armyCost;
+    military[a.owner] = (military[a.owner] ?? 0) + armyCost;
   }
+  for (const f of sortedIds(military))
+    expenses[f] = expenses[f]! + realmSizeUpkeep(world.rules, towns[f] ?? 0, military[f]!);
   for (const f of sortedIds(factions)) {
     income[f] = (income[f] ?? 0) + (agentTurn.coin[f] ?? 0);
     expenses[f] = (expenses[f] ?? 0) + perTurn(agentUpkeepYear(world, state, f), pacing, turn);

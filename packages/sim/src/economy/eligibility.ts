@@ -14,6 +14,17 @@ export type BuildCheck =
  * Whether the next level of a building chain can be queued in a settlement,
  * counting levels already queued (brief §5.2–5.3).
  */
+/**
+ * What a building level costs: its price in the data, raised for the top levels by
+ * `construction.levelCostPct` (Phase 17b-2, N11: a money sink for rich realms).
+ */
+export function buildingLevelCost(world: World, chainId: string, level: number): number {
+  const base = world.buildings[chainId]?.levels[level - 1]?.cost ?? 0;
+  const pct =
+    world.rules.levelCostPct?.[Math.min(level, world.rules.levelCostPct.length) - 1] ?? 100;
+  return Math.trunc((base * pct) / 100);
+}
+
 export function checkBuild(
   world: World,
   st: SettlementState,
@@ -87,7 +98,13 @@ export function checkBuild(
     return fail(`needs tier ${lv.minTier}`);
   }
   if (st.buildQueue.length >= world.rules.buildQueueMax) return fail('queue full');
-  return { ok: true, chain: chainId, level, cost: lv.cost, turns: buildTurns(lv.years, pacing) };
+  return {
+    ok: true,
+    chain: chainId,
+    level,
+    cost: buildingLevelCost(world, chainId, level),
+    turns: buildTurns(lv.years, pacing),
+  };
 }
 
 /** Why a second faith's temple cannot be built (Phase 17a, M10). */

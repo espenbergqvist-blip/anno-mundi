@@ -71,11 +71,15 @@ export interface MilitarySettings {
   /** Phase 13a: the military planner's own work-unit cap per realm per turn. */
   targetsCap: number;
   maxWars: number;
+  /** Phase 17b-2 (N11): wars at once by difficulty (replaces `maxWars` when given). */
+  maxWarsByDifficulty?: readonly number[];
   /** Win chance (bp) needed to attack, by difficulty [Easy, Normal, Hard, Very hard]. */
   attackMinBp: readonly number[];
   /** Highest wall multiplier the AI storms rather than besieges, by difficulty. */
   assaultMaxWallPct: readonly number[];
   fieldArmyPerSettlements: number;
+  /** Phase 17b-2 (N11): settlements per field army by difficulty (replaces the single value). */
+  fieldArmyPerSettlementsByDifficulty?: readonly number[];
   /** Phase 17a (M12): a fleet hunts weaker enemy fleets this many tiles away. */
   fleetHuntTiles: number;
   /** A fleet attacks an enemy fleet only with this much of its strength, percent. */
@@ -313,7 +317,10 @@ export function planMilitary(
   const solvent =
     fs.treasury >= fs.lastExpenses * settings.declareWarReserveTurns &&
     fs.lastIncome >= fs.lastExpenses;
-  if (years >= settings.warGraceYears && wars < settings.maxWars && owned.length > 0 && solvent) {
+  const maxWars = settings.maxWarsByDifficulty
+    ? byDifficulty(settings.maxWarsByDifficulty, s.rules.difficulty)
+    : settings.maxWars;
+  if (years >= settings.warGraceYears && wars < maxWars && owned.length > 0 && solvent) {
     // Difficulty (Phase 7): aggression scales how readily computer realms declare war.
     const chance = Math.trunc(
       ((settings.declareWarChanceBp[PERSONALITY_ORDER.indexOf(fdata.personality)] ?? 0) *
@@ -396,7 +403,10 @@ export function planMilitary(
   // 3. Field armies: form one from the strongest garrison when there are targets and too few armies.
   const armies = () => armiesOf(s.armies, faction);
   if (targets.length > 0) {
-    const wanted = Math.max(1, Math.ceil(owned.length / settings.fieldArmyPerSettlements));
+    const perArmy = settings.fieldArmyPerSettlementsByDifficulty
+      ? byDifficulty(settings.fieldArmyPerSettlementsByDifficulty, s.rules.difficulty)
+      : settings.fieldArmyPerSettlements;
+    const wanted = Math.max(1, Math.ceil(owned.length / Math.max(1, perArmy)));
     if (armies().length < wanted) {
       const source = owned
         .filter((id) => s.settlements[id]!.garrison.length >= 3 && !s.settlements[id]!.siege)

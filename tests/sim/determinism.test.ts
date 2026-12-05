@@ -4,7 +4,7 @@ import { hashState, processTurn, replayHash, type Command, type GameState } from
 import { testGame, testWorld } from '../../packages/sim/src/testing/fixtures.ts';
 
 /** Update only with an explanation in the commit message. */
-const GOLDEN_HASH_SEED1_100_TURNS = 'd5665687317819a7';
+const GOLDEN_HASH_SEED1_100_TURNS = 'fd75ab4b0e9c9b87';
 
 const world = testWorld();
 

@@ -15,7 +15,7 @@ import {
   validateFleetCommand,
   type FleetCommand,
 } from './military/fleets.ts';
-import { checkBuild, checkRecruit } from './economy/eligibility.ts';
+import { buildingLevelCost, checkBuild, checkRecruit } from './economy/eligibility.ts';
 import { capitalOf } from './economy/formulas.ts';
 import type { World } from './economy/world.ts';
 import {
@@ -407,7 +407,7 @@ function applyEconomyCommand(
     }
     case 'DemolishBuilding': {
       const level = st.buildings[cmd.chain]!;
-      const cost = world.buildings[cmd.chain]?.levels[level - 1]?.cost ?? 0;
+      const cost = buildingLevelCost(world, cmd.chain, level);
       const buildings = { ...st.buildings };
       if (level <= 1) delete buildings[cmd.chain];
       else buildings[cmd.chain] = level - 1;

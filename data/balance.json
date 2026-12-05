@@ -103,6 +103,18 @@
     "value": 400,
     "why": "Ports trade with ports up to this sea-route length in tiles (0.25° tiles)."
   },
+  "economy.realmUpkeepPctPerTown": {
+    "value": 2,
+    "why": "Phase 17b-2 (N11): a big realm pays more to keep its soldiers (longer roads, more officials, pay that travels further): each settlement beyond economy.realmUpkeepFreeTowns adds this percent to garrison and army upkeep. A money sink against wealth snowballing (owner request)."
+  },
+  "economy.realmUpkeepFreeTowns": {
+    "value": 8,
+    "why": "Phase 17b-2 (N11): settlements a realm can hold before its soldiers' upkeep starts to grow. Most starting realms hold fewer, so small realms are untouched."
+  },
+  "economy.realmUpkeepMaxPct": {
+    "value": 60,
+    "why": "Phase 17b-2 (N11): the most that realm size adds to soldiers' upkeep, percent (reached at 38 settlements)."
+  },
   "economy.freeGarrisonSlots": {
     "value": [1, 2],
     "why": "Free unit upkeep slots for a city and a castle before building effects (brief §5.4)."
@@ -202,6 +214,10 @@
   "construction.queueMax": {
     "value": 6,
     "why": "Building queue length (brief §5.3)."
+  },
+  "construction.levelCostPct": {
+    "value": [100, 100, 110, 130, 160, 200],
+    "why": "Phase 17b-2 (N11): the top levels of a building cost more than their listed price: level 3 +10%, level 4 +30%, level 5 +60%, level 6 double. A money sink for rich realms (owner request: wealth snowballs)."
   },
   "construction.demolishRefundPct": {
     "value": 20,
@@ -1039,9 +1055,25 @@
     "value": 2,
     "why": "Rich AI realms keep 2 more units per settlement, turning hoarded coin into armies."
   },
+  "ai.richMaxSteps": {
+    "value": 3,
+    "why": "Phase 17b-2 (N11): a computer realm with 3, 6 or 9+ years of income saved keeps 1, 2 or 3 times ai.richGarrisonBonus more units in each town, so hoarded wealth turns into soldiers and upkeep (long-run measurement: the richest realms sat on hundreds of years of the median realm's income)."
+  },
   "ai.peaceGarrisonExtra": {
     "value": 1,
     "why": "At peace the AI keeps tier + 1 units per settlement when it can afford them, so wars do not start against empty walls."
+  },
+  "ai.garrisonExtraByDifficulty": {
+    "value": [0, 0, 1, 2],
+    "why": "Phase 17b-2 (N11): extra garrison units a computer realm keeps in each town at Easy, Normal, Hard and Very hard, so the harder computer keeps larger standing forces (owner request: a hungrier enemy; Easy stays gentle)."
+  },
+  "ai.maxWarsByDifficulty": {
+    "value": [2, 2, 3, 3],
+    "why": "Phase 17b-2 (N11): wars a computer realm will fight at once at Easy, Normal, Hard and Very hard (ai.maxWars was 2 for all)."
+  },
+  "ai.fieldArmyPerSettlementsByDifficulty": {
+    "value": [3, 3, 2, 2],
+    "why": "Phase 17b-2 (N11): a computer realm forms one field army per this many settlements at Easy, Normal, Hard and Very hard, so Hard and Very hard press their wars with more armies."
   },
   "ai.fieldArmyPerSettlements": {
     "value": 3,

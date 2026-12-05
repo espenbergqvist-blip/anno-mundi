@@ -48,12 +48,14 @@ import {
   tradeAllowed,
   tradeLinks,
   checkRecruit,
+  buildingLevelCost,
   dateOfTurn,
   knownOwners,
   stanceOf,
   mayStormAfterBesieging,
   seaBattleSides,
   garrisonUpkeepYear,
+  realmSizeUpkeep,
   growthBpYear,
   hashState,
   makeSave,
@@ -183,7 +185,7 @@ export interface WorkerGameView {
       incomePerTurn: number;
       expensesPerTurn: number;
       /** Phase 12b: where the money comes from and goes, per turn (they add up to the totals). */
-      parts: { towns: number; garrisons: number; armies: number; agents: number };
+      parts: { towns: number; garrisons: number; armies: number; agents: number; size: number };
     }
   >;
   owners: Record<string, string>;
@@ -572,7 +574,8 @@ function view(): WorkerGameView {
     const f = p.factionId;
     if (!f || !s.factions[f] || factions[f]) continue;
     const canTrade = (a: string, b: string) => tradeAllowed(s, a, b);
-    const parts = { towns: 0, garrisons: 0, armies: 0, agents: 0 };
+    const parts = { towns: 0, garrisons: 0, armies: 0, agents: 0, size: 0 };
+    let held = 0;
     for (const id of settlementsOf(s.settlements, f)) {
       const town = perTurn(
         settlementIncomeYear(world, s.settlements, id, canTrade, s.factions).net,
@@ -588,6 +591,7 @@ function view(): WorkerGameView {
       expenses[f] = (expenses[f] ?? 0) + garrison;
       parts.towns += town;
       parts.garrisons += garrison;
+      if (!s.settlements[id]!.dormant) held++;
     }
     // Field armies and agents cost upkeep too.
     for (const aid of armiesOf(s.armies, f)) {
@@ -599,6 +603,9 @@ function view(): WorkerGameView {
       expenses[f] = (expenses[f] ?? 0) + cost;
       parts.armies += cost;
     }
+    // Phase 17b-2 (N11): a big realm pays more for its soldiers.
+    parts.size = realmSizeUpkeep(world.rules, held, parts.garrisons + parts.armies);
+    expenses[f] = (expenses[f] ?? 0) + parts.size;
     parts.agents = perTurn(agentUpkeepYear(world, s, f), s.meta.pacing, s.meta.turn);
     expenses[f] = (expenses[f] ?? 0) + parts.agents;
     factions[f] = {
@@ -798,9 +805,7 @@ function settlementDetail(id: string) {
       effects: effectsOf(c, st.buildings[c]!),
       // Tear-down (owner request, Phase 8): the refund, or why it cannot be torn down.
       demolishRefund: Math.trunc(
-        ((world.buildings[c]?.levels[st.buildings[c]! - 1]?.cost ?? 0) *
-          world.rules.demolishRefundPct) /
-          100,
+        (buildingLevelCost(world, c, st.buildings[c]!) * world.rules.demolishRefundPct) / 100,
       ),
       demolishBlocked: demolishCheck(world, st, c),
     })),
@@ -835,7 +840,7 @@ function settlementDetail(id: string) {
             category: buildingById.get(o.chain)?.category ?? 'economy',
             effects: effectsOf(o.chain, o.level),
             ok: o.ok && s.factions[st.owner]!.treasury >= o.cost,
-            cost: o.ok ? o.cost : (buildingById.get(o.chain)?.levels[o.level - 1]?.cost ?? 0),
+            cost: o.ok ? o.cost : buildingLevelCost(world, o.chain, o.level),
             turns: o.ok ? o.turns : 0,
             reason: o.ok
               ? s.factions[st.owner]!.treasury >= o.cost

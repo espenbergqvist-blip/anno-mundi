@@ -1866,6 +1866,7 @@
   "explain.garrisons": "Garrisons",
   "explain.armies": "Armies in the field",
   "explain.agents": "Agents",
+  "explain.realmSize": "Size of the realm (soldiers cost more)",
   "explain.net": "Per turn",
   "explain.treasury": "Treasury",
   "explain.parts": "Where it comes from",

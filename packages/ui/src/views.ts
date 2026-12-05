@@ -66,7 +66,8 @@ export interface FactionSummaryView {
   incomePerTurn: number;
   expensesPerTurn: number;
   /** Phase 12b: per-turn sources of the income and expenses. */
-  parts?: { towns: number; garrisons: number; armies: number; agents: number } | undefined;
+  parts?:
+    { towns: number; garrisons: number; armies: number; agents: number; size?: number } | undefined;
 }
 
 export interface OrderView {

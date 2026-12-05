@@ -201,6 +201,21 @@ export function garrisonUpkeepYear(world: World, st: SettlementState): number {
   return costs.slice(free).reduce((a, b) => a + b, 0);
 }
 
+/**
+ * Phase 17b-2 (N11): a big realm pays more to keep its soldiers: each settlement beyond the first
+ * `realmUpkeepFreeTowns` adds `realmUpkeepPctPerTown` percent to garrison and army upkeep, up to
+ * `realmUpkeepMaxPct`. Returns the extra upkeep on `military` (the same period as `military`).
+ */
+export function realmSizeUpkeep(rules: EconomyRules, towns: number, military: number): number {
+  const per = rules.realmUpkeepPctPerTown ?? 0;
+  if (per <= 0 || military <= 0) return 0;
+  const pct = Math.min(
+    rules.realmUpkeepMaxPct ?? 0,
+    Math.max(0, towns - (rules.realmUpkeepFreeTowns ?? 0)) * per,
+  );
+  return Math.trunc((military * pct) / 100);
+}
+
 /** Squalor in basis points of growth per year: rises with population, reduced by health buildings. */
 export function squalorBp(rules: EconomyRules, population: number, healthBp: number): number {
   const reduced = 10000 - Math.min(healthBp, 9000);

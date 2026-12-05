@@ -10,6 +10,7 @@ import {
   dateOfTurn,
 } from '@anno/sim';
 import { shipToBuild } from './fleetAi.ts';
+import { byDifficulty } from './militaryAi.ts';
 import type { Budget } from './budget.ts';
 import { BUILD_PRIORITY, ORDER_FIXES } from './priorities.ts';
 
@@ -30,6 +31,10 @@ export interface AiSettings {
   richGarrisonBonus: number;
   /** Ships a realm at war keeps (Phase 6b fleets); 0 = none. */
   shipsPerRealm?: number;
+  /** Phase 17b-2 (N11): steps of wealth that each add `richGarrisonBonus` garrison units. */
+  richMaxSteps?: number;
+  /** Phase 17b-2 (N11): more garrison units at Easy, Normal, Hard and Very hard. */
+  garrisonExtraByDifficulty?: readonly number[];
 }
 
 /** Which priority slot a chain belongs to ('worship' for any place-of-worship chain, 'unique' for unique buildings). */
@@ -67,11 +72,20 @@ export function decideEconomy(
   // Yearly surplus from last turn's books; new units must leave it at zero or above.
   const pacing = state.meta.pacing;
   let margin = (fs.lastIncome - fs.lastExpenses) * pacing;
-  const rich =
-    fs.lastIncome > 0 && fs.treasury > fs.lastIncome * pacing * settings.richTreasuryYears;
+  // Phase 17b-2 (N11): the richer a realm (in steps of `richTreasuryYears` of income saved), the
+  // more soldiers it keeps, up to `richMaxSteps` steps, so wealth turns into armies and upkeep.
+  const yearIncome = fs.lastIncome * pacing;
+  const richSteps =
+    yearIncome > 0
+      ? Math.min(
+          settings.richMaxSteps ?? 1,
+          Math.floor(fs.treasury / (yearIncome * settings.richTreasuryYears)),
+        )
+      : 0;
   const extra =
     (atWar ? settings.warGarrisonExtra : settings.peaceGarrisonExtra) +
-    (rich ? settings.richGarrisonBonus : 0);
+    richSteps * settings.richGarrisonBonus +
+    byDifficulty(settings.garrisonExtraByDifficulty ?? [0], state.rules.difficulty);
   const owned = settlementsOf(state.settlements, factionId);
 
   for (const id of owned) {
