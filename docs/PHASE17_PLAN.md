@@ -87,6 +87,11 @@ You listed 31 changes: small fixes, bigger rule changes, and four large features
   - **17c-3:** J3, the starting maps of the known world.
 - **J3:** "Historical starting maps" is a choice at New game, on by default. It is fixed for that game and can't be switched later.
 - **J4:** the ocean-crossing ship technology can never be reached before **1300** (absolute earliest). Research decides how soon after.
+- **J4 details (5 December 2026, all the recommended options):**
+  - The existing **Ocean navigation** opens the Atlantic. Latin West realms invent it about **1350**; others get it later by contact, never before 1300.
+  - A fleet ordered into forbidden waters is **warned, then lost** ("These waters are beyond your ships").
+  - **Atlantic contact** fires on the first real crossing of the open Atlantic. The Norse route doesn't count.
+  - **Tuʻi Tonga** goes in a new **Oceania** region on the title screen.
 
 | ID | What changes | Where | New numbers | Tests | Save format |
 |---|---|---|---|---|---|
