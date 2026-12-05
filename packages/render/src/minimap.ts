@@ -16,6 +16,12 @@ export function drawMinimapBase(map: MapInput): HTMLCanvasElement {
 }
 
 /**
+ * Phase 17c-3 (J3): the colour of land and sea never known: pale blank vellum, lighter than any
+ * desert, so the edge of the known world reads even at the widest zoom (the 3D map matches it).
+ */
+export const UNCHARTED_RGB: readonly [number, number, number] = [228, 219, 196];
+
+/**
  * Phase 17c-3 (J3): land and sea the realm has never heard of, as blank parchment over the minimap
  * (fog value 2); null when nothing is unknown.
  */
@@ -28,9 +34,9 @@ export function paintUnknown(fog: Uint8Array | null, cols: number, rows: number)
   const img = ctx.createImageData(cols, rows);
   for (let i = 0; i < fog.length; i++) {
     if (fog[i] !== 2) continue;
-    img.data[i * 4] = 201;
-    img.data[i * 4 + 1] = 186;
-    img.data[i * 4 + 2] = 150;
+    img.data[i * 4] = UNCHARTED_RGB[0];
+    img.data[i * 4 + 1] = UNCHARTED_RGB[1];
+    img.data[i * 4 + 2] = UNCHARTED_RGB[2];
     img.data[i * 4 + 3] = 255;
   }
   ctx.putImageData(img, 0, 0);

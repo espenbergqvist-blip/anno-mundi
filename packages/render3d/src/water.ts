@@ -2,6 +2,7 @@
  * Sea and lakes (Phase 10): one water surface at height 0, coloured by depth (turquoise shallows
  * to dark ocean), with moving waves, sun glints, a sky reflection and foam along the shore.
  */
+import { UNCHARTED_GLSL } from './terrain.ts';
 import * as THREE from 'three';
 import type { MapInput } from '@anno/render';
 import type { HeightField } from './heights.ts';
@@ -206,17 +207,15 @@ void main() {
     col = mix(veiled, col, smoothstep(0.45, 0.95, vis));
   }
   float alpha = mix(mix(0.55, 0.98, smoothstep(0.004, 0.12, d)), 1.0, uPaper);
-  // Phase 17c-3 (J3): never-known sea is blank parchment, like never-known land.
-  if (uFogOn > 0.0) {
-    float known = smoothstep(0.08, 0.3, texture(uFog, uv).r);
-    col = mix(vec3(0.58, 0.49, 0.32), col, known);
-    alpha = mix(1.0, alpha, known);
-  }
+  // Phase 17c-3 (J3): never-known sea is blank parchment, the same flat colour as the land.
+  float known = uFogOn > 0.0 ? smoothstep(0.08, 0.3, texture(uFog, uv).r) : 1.0;
+  alpha = mix(1.0, alpha, known);
   alpha = max(alpha, foam);
   float dist = length(uCam - vW);
   col = mix(col, uHaze, smoothstep(uHazeNear, uHazeFar, dist) * (1.0 - uPaper));
   gl_FragColor = vec4(col, alpha);
   #include <colorspace_fragment>
+  gl_FragColor.rgb = mix(${UNCHARTED_GLSL}, gl_FragColor.rgb, known);
 }`,
   });
   // Wide enough to fill the view beyond the map's north and south edges.

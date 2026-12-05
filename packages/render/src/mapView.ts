@@ -21,7 +21,7 @@ import {
   type Lod,
 } from './camera.ts';
 import { paintChunk } from './chunkPainter.ts';
-import { drawMinimapBase, drawMinimapView, minimapToTile, paintUnknown } from './minimap.ts';
+import { drawMinimapBase, drawMinimapView, minimapToTile, paintUnknown, UNCHARTED_RGB } from './minimap.ts';
 import {
   NO_SNOW_LEVELS,
   paintPoliticalChunk,
@@ -1562,9 +1562,9 @@ export async function createMapView(host: HTMLElement, opts: MapViewOptions): Pr
           if (vis[i] === 1) continue;
           if (vis[i] === 2) {
             // Phase 17c-3 (J3): never known: blank, uncharted parchment, nothing beneath shows.
-            img.data[i * 4] = 201;
-            img.data[i * 4 + 1] = 186;
-            img.data[i * 4 + 2] = 150;
+            img.data[i * 4] = UNCHARTED_RGB[0];
+            img.data[i * 4 + 1] = UNCHARTED_RGB[1];
+            img.data[i * 4 + 2] = UNCHARTED_RGB[2];
             img.data[i * 4 + 3] = 255;
           } else img.data[i * 4 + 3] = 95;
         }

@@ -11,6 +11,9 @@ import { placeholderGround } from './groundTextures.ts';
 import { CLOUD_GLSL, CLOUD_HEIGHT, cloudShade, cloudTime, paperMix } from './clouds.ts';
 import { fxTime, SEASON_GLSL, seasonW, weatherShow, weatherTime } from './seasons.ts';
 
+/** Phase 17c-3 (J3): the one flat colour of never-known land and sea (output space; 2D: UNCHARTED_RGB). */
+export const UNCHARTED_GLSL = 'vec3(0.894, 0.859, 0.769)';
+
 export const CHUNK = 32;
 
 /** Natural ground colours by terrain (original palette, Phase 10). */
@@ -330,6 +333,17 @@ int regionAt(vec2 tc) {
 }`,
       )
       .replace(
+        '#include <dithering_fragment>',
+        `#include <dithering_fragment>
+// Phase 17c-3 (J3): never-known land is blank parchment of one flat colour, after the light, so
+// neither the relief nor the coast shows (the sea uses the same colour, water.ts).
+if (uFogOn > 0.0) {
+  vec2 tcK = vec2(mod(vWPos.x, uCols), clamp(vWPos.z, 0.0, uRows - 0.001));
+  float knownK = smoothstep(0.08, 0.3, texture(uFog, tcK / vec2(uCols, uRows)).r);
+  gl_FragColor.rgb = mix(${UNCHARTED_GLSL}, gl_FragColor.rgb, knownK);
+}`,
+      )
+      .replace(
         '#include <color_fragment>',
         `#include <color_fragment>
 {
@@ -621,9 +635,6 @@ int regionAt(vec2 tc) {
     // On the parchment: unseen lands are simply older, darker paper.
     veiled = mix(veiled, mix(diffuseColor.rgb, vec3(g), 0.5) * vec3(0.8, 0.74, 0.64), uPaper);
     diffuseColor.rgb = mix(veiled, diffuseColor.rgb, smoothstep(0.45, 0.95, vis));
-    // Never known: blank, uncharted parchment; only the light on the ground's shape remains.
-    vec3 blank = vec3(0.58, 0.49, 0.32) * (0.94 + 0.12 * vnoise(vWPos.xz * 0.6 + 3.0));
-    diffuseColor.rgb = mix(blank, diffuseColor.rgb, smoothstep(0.08, 0.3, vis));
   }
 }`,
       );
