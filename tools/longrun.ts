@@ -27,6 +27,9 @@ const seedStart = Number(arg('seed-start', 1));
 const outDir = arg('out', 'longrun-report');
 const scenarioId = arg('scenario', 'regional_slice');
 const pacing = Number(arg('pacing', 2)) as 1 | 2;
+/** Phase 17b-2 (N11): easy, normal, hard or very_hard (computer bonuses as in a new game). */
+const difficulty = arg('difficulty', 'normal') as 'easy' | 'normal' | 'hard' | 'very_hard';
+const DIFFICULTIES = ['easy', 'normal', 'hard', 'very_hard'] as const;
 /** Brief §10 Phase 7: gunpowder counts as reaching the Mediterranean when a realm holding one of these has it. */
 const MEDITERRANEAN = [
   'constantinople',
@@ -104,7 +107,69 @@ interface SeedResult {
   wars: number;
   settlementsHeld: Record<string, number>;
   treasuries: Record<string, number>;
+  /** Phase 17b-2 (N11): the playable realms' wealth every 25 turns (medians, and the richest). */
+  wealth: WealthSample[];
   invariantFailures: string[];
+}
+
+interface WealthSample {
+  turn: number;
+  year: number;
+  realms: number;
+  /** Yearly income and upkeep, coin (median over living playable realms). */
+  income: number;
+  expenses: number;
+  treasury: number;
+  /** Treasury in years of income (median). */
+  treasuryYears: number;
+  richestTreasury: number;
+  richestRealm: string;
+  /** Men under arms: armies in the field and garrisons (median). */
+  armyMen: number;
+  fieldMen: number;
+}
+
+const median = (xs: number[]) => {
+  const s = [...xs].sort((a, b) => a - b);
+  return s.length ? s[Math.floor(s.length / 2)]! : 0;
+};
+
+function wealthOf(s: GameState, t: number): WealthSample {
+  const realms = scenario.playableFactions.filter((f) => !!s.factions[f]);
+  const field: Record<string, number> = {};
+  const garrison: Record<string, number> = {};
+  for (const id of sortedIds(s.armies)) {
+    const a = s.armies[id]!;
+    field[a.owner] = (field[a.owner] ?? 0) + a.units.reduce((n, u) => n + u.men, 0);
+  }
+  for (const id of sortedIds(s.settlements)) {
+    const st = s.settlements[id]!;
+    garrison[st.owner] = (garrison[st.owner] ?? 0) + st.garrison.reduce((n, u) => n + u.men, 0);
+  }
+  let richest = '';
+  for (const f of realms)
+    if (!richest || s.factions[f]!.treasury > s.factions[richest]!.treasury) richest = f;
+  const p = s.meta.pacing;
+  return {
+    turn: t,
+    year: s.meta.startYear + Math.floor(s.meta.turn / p),
+    realms: realms.length,
+    income: median(realms.map((f) => s.factions[f]!.lastIncome * p)),
+    expenses: median(realms.map((f) => s.factions[f]!.lastExpenses * p)),
+    treasury: median(realms.map((f) => s.factions[f]!.treasury)),
+    treasuryYears:
+      Math.round(
+        median(
+          realms.map(
+            (f) => (s.factions[f]!.treasury * 10) / Math.max(1, s.factions[f]!.lastIncome * p),
+          ),
+        ),
+      ) / 10,
+    richestTreasury: richest ? s.factions[richest]!.treasury : 0,
+    richestRealm: richest,
+    armyMen: median(realms.map((f) => (field[f] ?? 0) + (garrison[f] ?? 0))),
+    fieldMen: median(realms.map((f) => field[f] ?? 0)),
+  };
 }
 
 function invariants(s: GameState): string[] {
@@ -143,6 +208,17 @@ for (let seed = seedStart; seed < seedStart + seeds; seed++) {
     winterSeverityBp: winter,
     players: [{ id: 'p1', factionId: null }],
     startingTreasury: scenario.startingTreasury,
+    difficulty: {
+      level: difficulty,
+      aiIncomePct:
+        (data.balance['difficulty.aiIncomePct']!.value as number[])[
+          DIFFICULTIES.indexOf(difficulty)
+        ] ?? 0,
+      aiAggressionPct:
+        (data.balance['difficulty.aiAggressionPct']!.value as number[])[
+          DIFFICULTIES.indexOf(difficulty)
+        ] ?? 100,
+    },
   });
   const r: SeedResult = {
     seed,
@@ -189,6 +265,7 @@ for (let seed = seedStart; seed < seedStart + seeds; seed++) {
     wars: 0,
     settlementsHeld: {},
     treasuries: {},
+    wealth: [wealthOf(s, 0)],
     invariantFailures: [],
   };
   const workSum: Record<string, number> = {};
@@ -272,6 +349,7 @@ for (let seed = seedStart; seed < seedStart + seeds; seed++) {
       }
     }
     s = res.state;
+    if (t % 25 === 24) r.wealth.push(wealthOf(s, t + 1));
     if (t % 25 === 24) r.invariantFailures.push(...invariants(s).map((m) => `turn ${t + 1}: ${m}`));
   }
   r.finalHash = hashState(s);
@@ -323,7 +401,7 @@ for (let seed = seedStart; seed < seedStart + seeds; seed++) {
 }
 
 mkdirSync(outDir, { recursive: true });
-const tag = `seeds-${seedStart}-${seedStart + seeds - 1}`;
+const tag = `seeds-${seedStart}-${seedStart + seeds - 1}${difficulty === 'normal' ? '' : `-${difficulty}`}`;
 writeFileSync(join(outDir, `${tag}.json`), JSON.stringify(results, null, 2) + '\n');
 const md = [
   `# Long-run report (${tag}, ${turns} turns each, ${scenario.name}, all AI)`,
@@ -333,6 +411,17 @@ const md = [
   ...results.map(
     (r) =>
       `| ${r.seed} | ${r.worstTurnMs} | ${r.buildingsCompleted} | ${r.tierUps} | ${r.riots} | ${r.revolts} | ${r.wars} | ${r.battles} | ${r.captures} | ${r.firstCaptureTurn ?? '—'} | ${r.invariantFailures.length} | \`${r.finalHash}\` |`,
+  ),
+  '',
+  `## Wealth of the playable realms (${difficulty}; medians, coin per year)`,
+  '',
+  '| Seed | Turn | Year | Realms | Income | Upkeep and costs | Treasury | Treasury (years of income) | Richest | Men under arms | In the field |',
+  '|---|---|---|---|---|---|---|---|---|---|---|',
+  ...results.flatMap((r) =>
+    r.wealth.map(
+      (w) =>
+        `| ${r.seed} | ${w.turn} | ${w.year} | ${w.realms} | ${w.income} | ${w.expenses} | ${w.treasury} | ${w.treasuryYears} | ${w.richestTreasury} (${w.richestRealm}) | ${w.armyMen} | ${w.fieldMen} |`,
+    ),
   ),
   '',
 ].join('\n');
