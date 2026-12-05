@@ -5,7 +5,6 @@ import {
   FLAG,
   MAP_COLS,
   MAP_ROWS,
-  NO_SNOW,
   armyRulesFrom,
   characterRulesFrom,
   agentRulesFrom,
