@@ -592,5 +592,17 @@
     "event": "huang_he_1495",
     "scene": "workshop",
     "setting": "east_asia"
+  },
+  {
+    "event": "tonga_kalia",
+    "scene": "voyage",
+    "setting": "polynesia",
+    "ship": "voyaging_canoe",
+    "motif": "green"
+  },
+  {
+    "event": "tonga_inasi",
+    "scene": "tribute",
+    "setting": "polynesia"
   }
 ]

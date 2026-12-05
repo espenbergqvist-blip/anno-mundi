@@ -845,6 +845,8 @@ export const WORLD_REGIONS = [
   'southeast_asia',
   'steppe',
   'americas',
+  // Phase 17c-2 (owner request J4): the Pacific, for the Tuʻi Tonga.
+  'oceania',
 ] as const;
 export const WorldRegionSchema = z.enum(WORLD_REGIONS);
 export type WorldRegion = z.infer<typeof WorldRegionSchema>;

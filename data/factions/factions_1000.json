@@ -1209,7 +1209,7 @@
         "script": "Latn"
       }
     ],
-    "tier": "ai_major",
+    "tier": "playable",
     "culture": "polynesian",
     "religion": "polynesian_oceanic",
     "religionSubtype": null,
@@ -1224,7 +1224,7 @@
     "provenance": {
       "status": "estimated",
       "sourceIds": [],
-      "note": "model knowledge — needs verification; [U] primogeniture for Polynesian chiefdoms per HISTORY_NOTES §1"
+      "note": "model knowledge — needs verification; [U] primogeniture for Polynesian chiefdoms per HISTORY_NOTES §1; playable from Phase 17c-2 (owner request J4), see HISTORY_NOTES \"Phase 17c-2: Tuʻi Tonga\""
     }
   },
   {

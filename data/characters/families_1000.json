@@ -3540,5 +3540,86 @@
       "sourceIds": [],
       "note": "[U] heir by matrilineal succession (a sister's son); name generated from the Makurian king list; model knowledge — needs verification"
     }
+  },
+  {
+    "id": "tonga_afulunga",
+    "faction": "tonga",
+    "name": "ʻAfulunga",
+    "female": false,
+    "birthYear": 958,
+    "deathYear": null,
+    "father": null,
+    "mother": null,
+    "spouse": null,
+    "role": "ruler",
+    "heir": false,
+    "attributes": {
+      "command": 4,
+      "administration": 4,
+      "piety": 7,
+      "influence": 6,
+      "renown": 1
+    },
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "[U] ʻAfulunga, 9th Tuʻi Tonga in the traditional list; no dates are known, and some reckonings place Momo (10th) already around 1000; birth year estimated; model knowledge — needs verification"
+    },
+    "traits": [
+      {
+        "id": "tt_sacred_descent",
+        "level": 1
+      }
+    ]
+  },
+  {
+    "id": "tonga_momo",
+    "faction": "tonga",
+    "name": "Momo",
+    "female": false,
+    "birthYear": 980,
+    "deathYear": null,
+    "father": "tonga_afulunga",
+    "mother": null,
+    "spouse": "tonga_nua",
+    "role": "family",
+    "heir": true,
+    "attributes": {
+      "command": 5,
+      "administration": 5,
+      "piety": 5,
+      "influence": 6,
+      "renown": 0
+    },
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "[U] Momo, 10th Tuʻi Tonga, held his court at Heketā; tradition places the start of Tongan expansion in his reign; father–son link with ʻAfulunga assumed; birth year estimated; model knowledge — needs verification"
+    }
+  },
+  {
+    "id": "tonga_nua",
+    "faction": "tonga",
+    "name": "Nua",
+    "female": true,
+    "birthYear": 984,
+    "deathYear": null,
+    "father": null,
+    "mother": null,
+    "spouse": "tonga_momo",
+    "role": "family",
+    "heir": false,
+    "attributes": {
+      "command": 2,
+      "administration": 4,
+      "piety": 5,
+      "influence": 5,
+      "renown": 0
+    },
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "[U] Nua, wife of Momo and mother of Tuʻitātui in tradition, said to be a daughter of the chief Loʻau; birth year estimated; model knowledge — needs verification"
+    }
   }
 ]

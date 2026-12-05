@@ -344,5 +344,74 @@
       "sourceIds": [],
       "note": "Phase 17b N1 culture flair. Unit type and role: model knowledge — needs verification; stats invented for game balance. pukara is the Aymara and Quechua word for a hilltop fort; hillforts multiplied in the highlands after about 1100."
     }
+  },
+  {
+    "id": "polynesian_sling_warriors",
+    "name": "Sling warriors",
+    "culture": "polynesian",
+    "men": 120,
+    "attack": 5,
+    "defence": 4,
+    "armour": 2,
+    "morale": 8,
+    "missile": 9,
+    "charge": 2,
+    "upkeep": 95,
+    "cost": 360,
+    "turns": 1,
+    "tags": ["infantry", "missile", "light"],
+    "recruitFrom": ["archery", 1],
+    "description": "Young warriors with braided-fibre slings who open a fight with volleys of stones before the clubs and spears close.",
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "Phase 17c-2 culture flair. Unit type and role: model knowledge — needs verification; stats invented for game balance. Slings are recorded in Tonga, Samoa and elsewhere in Polynesia; how much they were used around 1000 is [U]."
+    }
+  },
+  {
+    "id": "polynesian_canoe_raiders",
+    "name": "Canoe-borne warriors",
+    "culture": "polynesian",
+    "men": 120,
+    "attack": 8,
+    "defence": 5,
+    "armour": 3,
+    "morale": 9,
+    "missile": 0,
+    "charge": 6,
+    "upkeep": 100,
+    "cost": 380,
+    "turns": 1,
+    "tags": ["infantry", "light"],
+    "recruitFrom": ["ports", 1],
+    "description": "Crews of the voyaging canoes who paddle and sail by day and land on a beach ready to fight with clubs and short spears.",
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "Phase 17c-2 culture flair. Unit type and role: model knowledge — needs verification; stats invented for game balance. The same people crewed canoes and fought ashore; separate ship crews and landing parties are a game simplification."
+    }
+  },
+  {
+    "id": "polynesian_chiefly_club_bearers",
+    "name": "Chiefly club bearers",
+    "culture": "polynesian",
+    "men": 110,
+    "attack": 12,
+    "defence": 10,
+    "armour": 6,
+    "morale": 14,
+    "missile": 0,
+    "charge": 8,
+    "upkeep": 220,
+    "cost": 860,
+    "turns": 2,
+    "tags": ["infantry", "heavy", "elite"],
+    "recruitFrom": ["barracks", 3],
+    "description": "Renowned fighters of a high chief's household, carrying heavy carved hardwood clubs and fighting at the chief's side.",
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "Phase 17c-2 culture flair. Unit type and role: model knowledge — needs verification; stats invented for game balance. Carved hardwood clubs of many forms are known from Tonga, Fiji and Samoa; the household guard as a unit is a game simplification."
+    }
   }
 ]

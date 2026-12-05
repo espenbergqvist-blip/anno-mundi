@@ -3037,5 +3037,181 @@
       "sourceIds": [],
       "note": "model knowledge — needs verification"
     }
+  },
+  {
+    "id": "tonga_haamonga",
+    "factions": ["tonga"],
+    "era": "early",
+    "title": "The Gateway at Heketā",
+    "text": "Raise ceremonial grounds in the island towns and the great stone gateway of the royal compound, the Haʻamonga ʻa Maui.",
+    "steps": [
+      {
+        "title": "Ceremonial grounds in two towns",
+        "needs": [
+          {
+            "kind": "building",
+            "chain": "polynesian_marae",
+            "level": 1,
+            "count": 2
+          }
+        ]
+      },
+      {
+        "title": "The Haʻamonga ʻa Maui",
+        "needs": [
+          {
+            "kind": "building",
+            "chain": "landmark_tonga",
+            "level": 1,
+            "count": 1
+          }
+        ]
+      }
+    ],
+    "reward": {
+      "reputation": 10,
+      "bonus": [
+        {
+          "kind": "orderBp",
+          "value": 200
+        }
+      ]
+    },
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "model knowledge — needs verification. [U] The trilithon is dated c. 1100 or c. 1200 in different accounts."
+    }
+  },
+  {
+    "id": "tonga_kalia_fleet",
+    "factions": ["tonga"],
+    "era": "early",
+    "title": "The Fleet of Kalia",
+    "text": "Build canoe sheds and a fleet of double-hulled canoes able to carry the people of the Tuʻi Tonga across the open sea.",
+    "steps": [
+      {
+        "title": "Canoe sheds in two towns",
+        "needs": [
+          {
+            "kind": "building",
+            "chain": "polynesian_canoe_harbour",
+            "level": 1,
+            "count": 2
+          }
+        ]
+      },
+      {
+        "title": "A fleet of four",
+        "needs": [
+          {
+            "kind": "ships",
+            "count": 4
+          }
+        ]
+      }
+    ],
+    "reward": {
+      "incomeTurns": 2,
+      "bonus": [
+        {
+          "kind": "tradeBp",
+          "value": 400
+        }
+      ]
+    },
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "model knowledge — needs verification"
+    }
+  },
+  {
+    "id": "tonga_sea_realm",
+    "factions": ["tonga"],
+    "era": "middle",
+    "title": "Lord of the Islands",
+    "text": "Bring the islands of Samoa, ʻUvea, Futuna and Niue under the Tuʻi Tonga, by marriage, tribute or war.",
+    "steps": [
+      {
+        "title": "Two islands beyond Tonga",
+        "needs": [
+          {
+            "kind": "holdsSome",
+            "settlements": ["upolu", "savaii", "tutuila", "manua", "uvea", "futuna", "niue"],
+            "count": 2
+          }
+        ]
+      },
+      {
+        "title": "Four islands beyond Tonga",
+        "needs": [
+          {
+            "kind": "holdsSome",
+            "settlements": ["upolu", "savaii", "tutuila", "manua", "uvea", "futuna", "niue"],
+            "count": 4
+          }
+        ]
+      }
+    ],
+    "reward": {
+      "incomeTurns": 3,
+      "reputation": 10,
+      "bonus": [
+        {
+          "kind": "tradeBp",
+          "value": 300
+        }
+      ]
+    },
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "model knowledge — needs verification. [U] How far Tongan rule reached is debated: tribute, marriage ties or rule; the 'maritime empire' is usually placed c. 1200–1500, and Tongan settlement on ʻUvea is dated to the 15th century."
+    }
+  },
+  {
+    "id": "tonga_lapaha",
+    "factions": ["tonga"],
+    "era": "late",
+    "title": "The Court at Lapaha",
+    "text": "Make Tongatapu a great royal centre by the lagoon, fed by rich gardens and the first fruits of every island.",
+    "steps": [
+      {
+        "title": "Rich gardens in three towns",
+        "needs": [
+          {
+            "kind": "building",
+            "chain": "farms",
+            "level": 2,
+            "count": 3
+          }
+        ]
+      },
+      {
+        "title": "A great royal centre",
+        "needs": [
+          {
+            "kind": "cityTier",
+            "tier": 3,
+            "count": 1
+          }
+        ]
+      }
+    ],
+    "reward": {
+      "incomeTurns": 2,
+      "bonus": [
+        {
+          "kind": "farmBp",
+          "value": 500
+        }
+      ]
+    },
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "model knowledge — needs verification. [U] The court moved from Heketā to Lapaha (Muʻa) under the 12th Tuʻi Tonga, Talatama, in tradition."
+    }
   }
 ]

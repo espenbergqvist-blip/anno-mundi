@@ -368,5 +368,79 @@
       "sourceIds": [],
       "note": "Phase 17b N1 culture flair; original trait written for this game; flavour from model knowledge of the culture — needs verification"
     }
+  },
+  {
+    "id": "polynesian_orator",
+    "category": "personal",
+    "levels": [
+      {
+        "level": 1,
+        "label": "Orator",
+        "effects": {
+          "influence": 1
+        }
+      },
+      {
+        "level": 2,
+        "label": "Voice of the Chiefs",
+        "effects": {
+          "influence": 1,
+          "governorOrderBp": 200
+        }
+      }
+    ],
+    "opposes": [],
+    "triggers": [
+      {
+        "when": "yearly",
+        "if": "influence >= 4",
+        "chanceBp": 400,
+        "gain": 1
+      }
+    ],
+    "cultures": ["polynesian"],
+    "description": "locale:trait.polynesian_orator.desc",
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "Phase 17c-2 culture flair for the Polynesian culture (Tuʻi Tonga made playable); original trait written for this game; flavour from model knowledge of the culture — needs verification. Ceremonial orators speak for high chiefs (matāpule in Tonga, tulāfale in Samoa)"
+    }
+  },
+  {
+    "id": "polynesian_tufunga_patron",
+    "category": "governance",
+    "levels": [
+      {
+        "level": 1,
+        "label": "Patron of Craftsmen",
+        "effects": {
+          "administration": 1
+        }
+      },
+      {
+        "level": 2,
+        "label": "Patron of the Master Builders",
+        "effects": {
+          "administration": 1,
+          "governorIncomeBp": 300
+        }
+      }
+    ],
+    "opposes": [],
+    "triggers": [
+      {
+        "when": "governor",
+        "if": "governor.built >= 1",
+        "chanceBp": 800,
+        "gain": 1
+      }
+    ],
+    "cultures": ["polynesian"],
+    "description": "locale:trait.polynesian_tufunga_patron.desc",
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "Phase 17c-2 culture flair for the Polynesian culture (Tuʻi Tonga made playable); original trait written for this game; flavour from model knowledge of the culture — needs verification. tufunga (Tongan, Samoan; tohunga in Māori) are master craftsmen such as canoe and house builders"
+    }
   }
 ]
