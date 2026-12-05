@@ -14,7 +14,9 @@ Built and tested on 5 December 2026:
 - cold at sea for troops from warm lands north of 55° N in a cold winter;
 - Tuʻi Tonga playable (subagent work, merged): ruling family, landmark, 3 traits, 2 realm events, card and tour, 4 ambitions, Polynesian culture flair; new Oceania region (music reuses the Americas palette).
 
-No save format change (crossings are history flags). Report: `docs/PHASE17C2_REPORT.md`; playtest: `docs/PLAYTEST_PHASE_17C2.md`.
+No save format change (crossings are history flags).
+
+**Approved by the owner on 5 December 2026, tagged `phase-17c-2`, merged to `main` and deployed.** Report: `docs/PHASE17C2_REPORT.md`; playtest: `docs/PLAYTEST_PHASE_17C2.md`.
 
 ---
 
