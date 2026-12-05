@@ -15,7 +15,7 @@ Other changes:
 - **Save format 18** (army `defeats`, siege `hunger`), with a migration and a format-17 fixture.
 - **Golden hash changed on purpose** to `99758a6b295ed24a` (only the save version differs).
 - **New tool:** `npm run battle-balance` (nightly).
-- **Finding:** the new matchups barely move the field results, because surplus damage is lost in the resolver. This is put to the owner as a question. Report: `docs/PHASE17B1_REPORT.md`; playtest: `docs/PLAYTEST_PHASE_17B1.md`. Waiting for the owner's approval.
+- **Finding:** the new matchups barely move the field results, because surplus damage is lost in the resolver. This is put to the owner as a question. Also: Adam's Bridge redrawn as sand shoals in shallow water (owner request). **Approved by the owner on 5 December 2026, tagged `phase-17b-1`, merged to `main` and deployed.** Owner's question 1 (damage carrying over in battle) taken as the recommended yes, the first job of 17b-2. Report: `docs/PHASE17B1_REPORT.md`; playtest: `docs/PLAYTEST_PHASE_17B1.md`.
 
 **Phase 17a — The owner's list, part 1: the minor fixes M1–M14** (`docs/PHASE17_PROMPT.md`). Started 5 December 2026 on the `phase-17a` branch; Phase 17 split into 17a (minor fixes), 17b (noticeable updates N1–N13) and 17c (major changes J1–J4). The owner was away during the build and asked for the recommended option on every question:
 - existing second-faith temples stay;
