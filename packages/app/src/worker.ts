@@ -157,6 +157,8 @@ export interface WorkerGameView {
    */
   revision: number;
   winterSeverity: number;
+  /** Phase 17a (M4): this turn's snow levels per hemisphere (with the winter's shift). */
+  snow: { north: number; south: number };
   playerFactionId: string | null;
   /** Hot-seat (Phase 8): every human player and whose turn it is. */
   hotseat: {
@@ -573,6 +575,7 @@ function view(): WorkerGameView {
     seed: s.meta.seed,
     revision,
     winterSeverity: s.meta.winterSeverity,
+    snow: currentSnow(s),
     playerFactionId: playerFaction(),
     hotseat: {
       players: game().players.map((p) => ({
@@ -1411,6 +1414,7 @@ const api = {
       pacing,
       startYear: balanceNumber('calendar.startYear'),
       winterSeverityBp: balanceArray('climate.winterSeverityBp'),
+      snowShiftMax: balanceNumber('climate.snowShiftMax'),
       players: [factionId, ...others].map((f, i) => ({ id: `p${i + 1}`, factionId: f })),
       startingTreasury: scenario.startingTreasury,
     });

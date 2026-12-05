@@ -3,7 +3,7 @@
  * Integer costs in hundredths of a movement point; no trigonometry: the
  * east–west scaling uses the baked rowWidthPct table.
  */
-import { isNorthernRow, isSnowy, snowLevels } from '../climate.ts';
+import { isNorthernRow, isSnowy, snowLevels, snowShift } from '../climate.ts';
 import { dateOfTurn } from '../calendar.ts';
 import type { World, WorldMap } from '../economy/world.ts';
 import type { GameState } from '../state.ts';
@@ -57,7 +57,9 @@ export function enterCost(world: World, tile: number): number {
 /** Snow levels for the current turn (north/south), from the season and the turn's winter severity. */
 export function currentSnow(state: GameState): { north: number; south: number } {
   const d = dateOfTurn(state.meta.turn, state.meta.pacing, state.meta.startYear);
-  return snowLevels(d.season, state.meta.winterSeverity);
+  // Phase 17a (M4): each winter's snowline lies a little north or south of the usual one.
+  const shift = snowShift(state.meta.seed, state.meta.turn, state.rules.snowShiftMax ?? 0);
+  return snowLevels(d.season, state.meta.winterSeverity, shift);
 }
 
 /** A tile's flags; 0 off the top or bottom of the map (columns wrap). */

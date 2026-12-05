@@ -67,6 +67,11 @@ export interface GameState {
   rules: {
     /** Weights in basis points for [mild, normal, cold, harsh] winters. */
     winterSeverityBp: number[];
+    /**
+     * Phase 17a (M4): the largest shift of the snowline from one winter to the next, in tenths of
+     * a severity (balance.json `climate.snowShiftMax`).
+     */
+    snowShiftMax?: number;
     /** Difficulty chosen at New game (Phase 7, owner request). */
     difficulty: Difficulty;
     /** Extra income for computer realms, percent (brief §5.15: +0, +15, +30). */

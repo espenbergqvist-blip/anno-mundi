@@ -73,6 +73,7 @@ export const GameStateSchema = z
     rules: z
       .object({
         winterSeverityBp: z.array(z.number().int().min(0)).length(4),
+        snowShiftMax: z.number().int().min(0).max(9).optional(),
         difficulty: z.enum(['easy', 'normal', 'hard', 'very_hard']),
         aiIncomePct: z.number().int().min(0).max(100),
         aiAggressionPct: z.number().int().min(10).max(300),
@@ -807,12 +808,19 @@ export const MIGRATIONS: Readonly<
   },
   /**
    * v16 → v17 (Phase 17a): a siege may remember the armies that began it this turn, so they can
-   * still storm. Older saves have none, which is right: they were saved between turns.
+   * still storm. Older saves have none, which is right: they were saved between turns. Snowlines
+   * now shift a little each winter: older games take the shift of new ones (4 tenths, balance.json
+   * `climate.snowShiftMax` when this was written).
    */
   16: (save) => {
     const state = save['state'] as Json;
     const meta = state['meta'] as Json;
-    const migrated: Json = { ...state, meta: { ...meta, saveVersion: 17 } };
+    const rules = state['rules'] as Json;
+    const migrated: Json = {
+      ...state,
+      meta: { ...meta, saveVersion: 17 },
+      rules: { ...rules, snowShiftMax: 4 },
+    };
     return { ...save, saveVersion: 17, state: migrated, stateHash: hashState(migrated) };
   },
   /** v6 → v7: realm events (Phase 6b) start with none fired and none pending. */

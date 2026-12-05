@@ -3,6 +3,14 @@
     "value": 1000,
     "why": "Campaign starts in 1000 CE (brief §1–2)."
   },
+  "climate.snowWobbleTiles": {
+    "value": 8,
+    "why": "Phase 17a (owner request: the snow in Central Asia was one straight line every year): the snowline bends north and south by up to this many tiles (8 = 2° of latitude) along a smooth, fixed waviness, so it follows the land instead of one row of the map. Large enough to be seen at the normal zoom, small enough to keep each climate's snow where it belongs."
+  },
+  "climate.snowShiftMax": {
+    "value": 4,
+    "why": "Phase 17a (owner request: the snowline should not lie in the same place every year): each winter the snowline lies up to 4 tenths of a severity north or south of the usual line for its kind of winter (about 1° of latitude on the Central Asian steppe), taken from the game's seed and the turn so no other roll changes."
+  },
   "climate.winterSeverityBp": {
     "value": [2000, 4500, 2500, 1000],
     "why": "Chance in basis points of a mild, normal, cold or harsh winter each half-year. Cold or harsh (35%) brings snow to Britain, northern France and northern Japan; harsh (10%) reaches about 35° latitude. Owner request, 28 Nov 2026."

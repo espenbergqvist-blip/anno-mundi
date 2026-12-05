@@ -19,7 +19,7 @@ import {
   type MapView,
   type SettlementLook,
 } from '@anno/render';
-import { snowLevels, type BattleRecord, type Command, type GameEvent } from '@anno/sim';
+import { type BattleRecord, type Command, type GameEvent } from '@anno/sim';
 import {
   AgentPanel,
   ArmyPanel,
@@ -1130,7 +1130,7 @@ export function App({ map, worker }: { map: MapInput; worker: Comlink.Remote<Wor
   // Snow follows the season: the hemisphere in winter shows this turn's severity.
   useEffect(() => {
     if (!game) return;
-    viewRef.current?.setSnow(snowLevels(game.season, game.winterSeverity));
+    viewRef.current?.setSnow(game.snow);
     // Phase 14a: the season's colours and weather on the 3D map (display only).
     viewRef.current?.setSeason?.(game.season);
   }, [game, mapReady]);

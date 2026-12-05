@@ -24,6 +24,8 @@ export interface NewGameConfig {
   startYear: number;
   /** balance.json `climate.winterSeverityBp`. */
   winterSeverityBp: readonly number[];
+  /** balance.json `climate.snowShiftMax` (Phase 17a); none when left out. */
+  snowShiftMax?: number;
   players: PlayerSlot[];
   /** Starting coin per faction (scenario file). */
   startingTreasury: Readonly<Record<string, number>>;
@@ -151,6 +153,7 @@ export function newGame(world: World, config: NewGameConfig): GameState {
     },
     rules: {
       winterSeverityBp: [...config.winterSeverityBp],
+      ...(config.snowShiftMax ? { snowShiftMax: config.snowShiftMax } : {}),
       difficulty: config.difficulty?.level ?? 'normal',
       aiIncomePct: config.difficulty?.aiIncomePct ?? 0,
       aiAggressionPct: config.difficulty?.aiAggressionPct ?? 100,

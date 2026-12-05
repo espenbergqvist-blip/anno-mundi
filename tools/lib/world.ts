@@ -22,7 +22,7 @@ import {
   warRulesFrom,
   buildWorld,
   economyRulesFrom,
-  snowTier,
+  snowTiers,
   type World,
   type WorldMap,
   techRulesFrom,
@@ -41,12 +41,13 @@ export function loadWorld(scenarioId = 'regional_slice'): { world: World; data: 
     seaLanes: [string, string, number][];
   };
   const { layers, meta } = loadBakedMap();
-  const tiers = new Uint8Array(layers.terrain.length).fill(NO_SNOW);
-  for (let row = 0; row < MAP_ROWS; row++)
-    for (let col = 0; col < MAP_COLS; col++) {
-      const i = row * MAP_COLS + col;
-      tiers[i] = snowTier(layers.climate[i]!, meta.terrain[layers.terrain[i]!] ?? '', row);
-    }
+  // Snow tiers as the game bakes them (Phase 17a: with the snowline's waviness).
+  const tiers = snowTiers(
+    layers.climate,
+    layers.terrain,
+    meta.terrain,
+    data.balance['climate.snowWobbleTiles']!.value as number,
+  );
   const regionSettlement: (string | null)[] = [null];
   const regionType: string[] = ['none'];
   for (const r of regions.regions) {
