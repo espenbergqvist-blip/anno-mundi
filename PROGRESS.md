@@ -17,7 +17,7 @@ Owner requests during the phase (5 December 2026):
 - rally points: with a town selected, a right-click on the map sets where its newly trained land troops march (a small flag shows for a moment; the road shows while the town is selected); a right-click on the town itself stops it;
 - an army ordered into an own town joins its garrison when it gets there.
 
-Report: `docs/PHASE17C3_REPORT.md`; playtest: `docs/PLAYTEST_PHASE_17C3.md`. Waiting for the owner's approval.
+**Approved by the owner on 5 December 2026, tagged `phase-17c-3`, merged to `main` and deployed.** Report: `docs/PHASE17C3_REPORT.md`; playtest: `docs/PLAYTEST_PHASE_17C3.md`.
 
 ---
 
