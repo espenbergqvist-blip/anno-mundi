@@ -70,6 +70,10 @@ export interface BattleRules {
   fearMorale: readonly number[];
   /** Phase 17b (N2): foot with at most this armour counts as unarmoured against missiles. */
   unarmouredMaxArmour: number;
+  /** Phase 17b-2: share (percent) of the blows beyond a destroyed company that reach the next. */
+  carryOverPct: number;
+  /** Phase 17b-2: 1 = each company faces the enemy company opposite it; 0 = all strike the first. */
+  faceOpposite: number;
 }
 
 export function battleRulesFrom(balance: Balance): BattleRules {
@@ -103,6 +107,8 @@ export function battleRulesFrom(balance: Balance): BattleRules {
     wallMissilePct: v('siege.wallMissilePct') as number[],
     fearMorale: v('battle.fearMorale') as number[],
     unarmouredMaxArmour: v('battle.unarmouredMaxArmour') as number,
+    carryOverPct: v('battle.carryOverPct') as number,
+    faceOpposite: v('battle.faceOpposite') as number,
   };
 }
 
@@ -214,6 +220,26 @@ function rand(rng: RngState, lo: number, hi: number): [number, RngState] {
 }
 
 /** Picks the target: the first standing enemy in line order (melee front, then flanks, then missile, then the rest). */
+/** The enemy company opposite the given place in our line (wrapping round), or null. */
+function facing(front: readonly Fighter[], slot: number): Fighter | null {
+  for (let k = 0; k < front.length; k++) {
+    const e = front[(slot + k) % front.length]!;
+    if (!e.routed && e.men > 0) return e;
+  }
+  return null;
+}
+
+/** The standing companies in the order blows reach them: foot, then horse, then missile troops. */
+function lineOrder(fs: readonly Fighter[]): Fighter[] {
+  const rank = (e: Fighter) => (!e.mounted && !e.missile ? 0 : e.mounted ? 1 : 2);
+  const standing = fs.filter((f) => !f.routed && f.men > 0);
+  // A stable sort keeps the order the companies were listed in within each rank.
+  return standing
+    .map((f, i) => ({ f, i, r: rank(f) }))
+    .sort((x, y) => x.r - y.r || x.i - y.i)
+    .map((x) => x.f);
+}
+
 function target(enemies: readonly Fighter[], forMissile: boolean): Fighter | null {
   let best: Fighter | null = null;
   let bestRank = 99;
@@ -336,11 +362,16 @@ export function resolveBattle(
       const mine = side === 'A' ? A : D;
       const theirs = side === 'A' ? D : A;
       const mult = sideMult(side);
+      // Phase 17b-2: with `battle.faceOpposite` on, companies face the enemy company opposite them
+      // in the line instead of all striking the first one, so each matchup is fought out.
+      const front = rules.faceOpposite ? lineOrder(theirs) : [];
+      let slot = 0;
       for (const f of mine) {
         if (f.routed || f.men <= 0) continue;
+        const mySlot = slot++;
         // Missile phase.
         if (f.missile) {
-          const t = target(theirs, true);
+          const t = facing(front, mySlot) ?? target(theirs, true);
           if (t) {
             let r: number;
             [r, rng] = rand(rng, lo, hi);
@@ -362,7 +393,7 @@ export function resolveBattle(
           if (f.mounted && open && round <= 3) continue;
         }
         // Melee (and charge on the first round).
-        const t = target(theirs, false);
+        const t = facing(front, mySlot) ?? target(theirs, false);
         if (!t) continue;
         let r: number;
         [r, rng] = rand(rng, lo, hi);
@@ -401,9 +432,22 @@ export function resolveBattle(
       }
     }
     // Apply casualties simultaneously, then morale.
-    for (const [f, k] of kills) {
-      const taken = f.mounted ? Math.trunc((k * 100) / rules.mountedToughnessPct) : k;
-      f.men = Math.max(0, f.men - taken);
+    // Phase 17b-2 (owner decision): blows that destroy a company carry on into the next one in
+    // the line (front, then flanks, then the rest), less `battle.carryOverPct`, instead of being lost.
+    for (const fs of [A, D]) {
+      let carry = 0;
+      for (const f of lineOrder(fs)) {
+        const k = (kills.get(f) ?? 0) + carry;
+        carry = 0;
+        if (k <= 0) continue;
+        const taken = f.mounted ? Math.trunc((k * 100) / rules.mountedToughnessPct) : k;
+        if (taken > f.men) {
+          const spare = taken - f.men;
+          const asKills = f.mounted ? Math.trunc((spare * rules.mountedToughnessPct) / 100) : spare;
+          carry = Math.trunc((asKills * rules.carryOverPct) / 100);
+          f.men = 0;
+        } else f.men -= taken;
+      }
     }
     for (const fs of [A, D]) {
       const sideLost =

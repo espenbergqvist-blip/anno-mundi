@@ -19,13 +19,15 @@ const seeds = Number(process.argv[2] ?? 400);
 const { data } = loadWorld('world_1000');
 const units = new Map<string, Unit>(data.units.map((u) => [u.id, u]));
 const after = battleRulesFrom(data.balance);
-// The rules before 17b: no charge-into-light or unarmoured bonus, camels ×1.2 without fear,
-// elephants −2 morale, no archers' bonus on walls.
+// The rules before 17b: spears ×1.5 against horse, no charge-into-light or unarmoured bonus, camels ×1.2 without fear,
+// elephants −2 morale, no archers' bonus on walls, and blows beyond a destroyed company lost.
 const before: BattleRules = {
   ...after,
-  matchupPct: [...after.matchupPct.slice(0, 4), 100, 100, 120],
+  matchupPct: [150, ...after.matchupPct.slice(1, 4), 100, 100, 120],
   fearMorale: [2, 0],
   wallMissilePct: after.wallMissilePct.map(() => 0),
+  carryOverPct: 0,
+  faceOpposite: 0,
 };
 
 const side = (ids: string[]): BattleSideInput => ({

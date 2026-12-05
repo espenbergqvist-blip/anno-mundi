@@ -176,6 +176,55 @@ describe('battle resolver (brief §6, §10 Phase 3)', () => {
     });
   });
 
+  describe('companies face each other, and blows carry over (Phase 17b-2)', () => {
+    const horse = Array<string>(2).fill('bc_kavallarioi');
+    const holdWith = (change: Partial<typeof rules>) => {
+      for (let k = 1; k <= 30; k++) {
+        let wins = 0;
+        for (let s = 0; s < 60; s++)
+          if (
+            resolveBattle(
+              { ...rules, ...change },
+              side(horse),
+              side(Array<string>(k).fill('bc_peasants')),
+              plains,
+              seedRng(s),
+            ).winner === 'attacker'
+          )
+            wins++;
+        if (wins <= 30) return k;
+      }
+      return 31;
+    };
+
+    it('more peasants are needed to stop heavy horse than under the old rule', () => {
+      expect(holdWith({})).toBeGreaterThan(holdWith({ faceOpposite: 0, carryOverPct: 0 }));
+    });
+
+    it('a company destroyed by the first blows passes the rest on to the next one', () => {
+      // Twelve companies of heavy foot against one weak company in front of a second one.
+      const big = side(Array<string>(12).fill('bc_skoutatoi'));
+      const two: BattleSideInput = {
+        ...side(['bc_peasants', 'bc_peasants']),
+        units: [
+          { unit: U('bc_peasants'), men: 5, exp: 0 },
+          { unit: U('bc_peasants'), men: 160, exp: 0 },
+        ],
+      };
+      const second = (carryOverPct: number) =>
+        resolveBattle({ ...rules, faceOpposite: 0, carryOverPct }, big, two, plains, seedRng(4))
+          .strength[1]!.defender;
+      // Less strength left after the first round: the surplus reached the second company.
+      expect(second(75)).toBeLessThan(second(0));
+    });
+
+    it('stays deterministic', () => {
+      const a = resolveBattle(rules, side(ARMY), side(ARMY.slice(0, 5)), plains, seedRng(12));
+      const b = resolveBattle(rules, side(ARMY), side(ARMY.slice(0, 5)), plains, seedRng(12));
+      expect(b).toEqual(a);
+    });
+  });
+
   it('archers on higher walls shoot down more of the attackers (Phase 17b, N3)', () => {
     const attackers = side(Array<string>(8).fill('bc_skoutatoi'));
     const archers = side(Array<string>(4).fill('bc_toxotai'));

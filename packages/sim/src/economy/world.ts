@@ -260,7 +260,7 @@ export const DEFAULT_BATTLE_RULES: BattleRules = {
   missileDivisor: 20,
   chargeDivisor: 10,
   randomPct: [80, 120],
-  matchupPct: [150, 150, 120, 70, 140, 125, 120],
+  matchupPct: [190, 150, 120, 70, 140, 125, 120],
   flankCapPct: 25,
   forestCoverPct: 30,
   riverAttackPct: 80,
@@ -279,6 +279,8 @@ export const DEFAULT_BATTLE_RULES: BattleRules = {
   wallMissilePct: [0, 10, 15, 20, 25, 30],
   fearMorale: [3, 1],
   unarmouredMaxArmour: 2,
+  carryOverPct: 75,
+  faceOpposite: 1,
 };
 export const DEFAULT_SIEGE_RULES: SiegeRules = {
   wallPct: [100, 120, 140, 170, 200, 220],

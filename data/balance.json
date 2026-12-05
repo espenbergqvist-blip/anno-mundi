@@ -720,8 +720,16 @@
     "why": "Each unit's damage in a round is scaled by a random percent in this range."
   },
   "battle.matchupPct": {
-    "value": [150, 150, 120, 70, 140, 125, 120],
-    "why": "The troop matchup table, damage in percent: [0] spears vs cavalry, [1] cavalry vs foot archers, [2] heavy vs light infantry, [3] mounted units in jungle, marsh or mountains (brief §6); Phase 17b (N2): [4] a cavalry charge into light or levy foot without spears, [5] missiles against foot with little armour (see battle.unarmouredMaxArmour), [6] camels against horses (was fixed at 120). Estimated."
+    "value": [190, 150, 120, 70, 140, 125, 120],
+    "why": "The troop matchup table, damage in percent: [0] spears vs cavalry (150 until Phase 17b-2; raised to 190 when companies began to face each other, so spears still beat equal-cost cavalry, brief §6), [1] cavalry vs foot archers, [2] heavy vs light infantry, [3] mounted units in jungle, marsh or mountains (brief §6); Phase 17b (N2): [4] a cavalry charge into light or levy foot without spears, [5] missiles against foot with little armour (see battle.unarmouredMaxArmour), [6] camels against horses (was fixed at 120). Estimated."
+  },
+  "battle.carryOverPct": {
+    "value": 75,
+    "why": "Phase 17b-2 (owner decision): when a company is destroyed, this share of the blows still falling on it reach the next company in the line, instead of being lost. Before, all of it was lost, so harder-hitting troops and the troop matchups barely changed results. Estimated."
+  },
+  "battle.faceOpposite": {
+    "value": 1,
+    "why": "Phase 17b-2 (owner decision): 1 = each company fights the enemy company opposite it in the line (foot, then horse, then missile troops; wrapping round when one side has more), so spears meet horse, archers shoot at what faces them, and matchups are fought out. 0 = the old rule: every company strikes the first enemy company."
   },
   "battle.fearMorale": {
     "value": [3, 1],
