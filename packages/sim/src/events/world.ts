@@ -9,6 +9,7 @@
  * - diffusion: technologies (tech/tech.ts).
  * `fireWorldEvent` applies an event without the roll or the condition (for the test harness).
  */
+import { learnArea, realmsInArea } from '../knowledge.ts';
 import { dateOfTurn } from '../calendar.ts';
 import { generateFamily, type LifeState } from '../characters/life.ts';
 import type { World } from '../economy/world.ts';
@@ -360,6 +361,18 @@ export function fireWorldEvent(
         };
       }
       s = { ...s, settlements };
+      // Phase 17c-3 (J3): with starting maps, the voyagers learn the lands they reached, and the
+      // peoples there learn where the strangers came from.
+      const area = p['learnArea'];
+      if (f && typeof area === 'string' && s.knowledge) {
+        s = learnArea(world, s, f, area);
+        const home = list(p, 'ports').find((x) => s.settlements[x]?.owner === f);
+        const homeTile = home ? world.settlementTile[home] : undefined;
+        const told = [...new Set([area, ...list(p, 'toldAreas')])];
+        const hearers = [...new Set(told.flatMap((a) => realmsInArea(world, s, a)))].sort();
+        if (homeTile !== undefined)
+          for (const r of hearers) if (r !== f) s = learnArea(world, s, r, null, [homeTile]);
+      }
       events.push({ type: 'WorldEvent', event: def.id, faction: f, settlement: null });
       break;
     }

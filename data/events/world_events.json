@@ -418,7 +418,9 @@
         "london",
         "rouen"
       ],
-      "americasLossPct": 35
+      "americasLossPct": 35,
+      "learnArea": "caribbean",
+      "toldAreas": ["mesoamerica"]
     },
     "provenance": {
       "status": "estimated",

@@ -467,6 +467,14 @@ export function crossReferenceProblems(data: GameData): string[] {
       for (const sid of p.settlements)
         if (!townIds.has(sid)) problems.push(`knowledge ${p.religion}: unknown town "${sid}"`);
     }
+    // A world event that teaches an area (the Atlantic contact) names a real one.
+    for (const e of data.worldEvents) {
+      const params = e.params as Record<string, unknown> | undefined;
+      const named = [params?.['learnArea'], ...((params?.['toldAreas'] as unknown[]) ?? [])];
+      for (const a of named)
+        if (a !== undefined && (typeof a !== 'string' || !areaIds.has(a)))
+          problems.push(`world event ${e.id}: unknown knowledge area "${String(a)}"`);
+    }
   }
   // Phase 17c-2 (J4): an ocean basin's key is a real technology or real cultures.
   dupes(

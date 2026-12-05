@@ -482,6 +482,43 @@ export function learnFromSight(world: World, state: GameState): GameState {
   return next ? { ...state, knowledge: next } : state;
 }
 
+/**
+ * Phase 17c-3 (J3): a realm learns a whole area of the knowledge data (the land a voyage reached),
+ * and the given tiles; unchanged without starting maps or for a realm without them.
+ */
+export function learnArea(
+  world: World,
+  state: GameState,
+  faction: string,
+  areaId: string | null,
+  tiles: readonly number[] = [],
+): GameState {
+  const k = state.knowledge?.[faction];
+  if (!k || !world.map) return state;
+  const d = decoded(world, k);
+  const g = new Growing(world, d.regions.slice(), d.sea.slice());
+  const part = areaId && world.knowledge ? areaParts(world, world.knowledge).get(areaId) : null;
+  for (const r of part?.regions ?? []) g.region(r);
+  for (const c of part?.cells ?? []) g.cell(c);
+  for (const t of tiles) g.tile(t);
+  return g.changed ? { ...state, knowledge: { ...state.knowledge, [faction]: g.done() } } : state;
+}
+
+/** The realms holding a town in an area of the knowledge data (sorted). */
+export function realmsInArea(world: World, state: GameState, areaId: string): string[] {
+  const part = world.knowledge ? areaParts(world, world.knowledge).get(areaId) : null;
+  if (!part || !world.map) return [];
+  const regions = new Set(part.regions);
+  const out = new Set<string>();
+  for (const sid of stableIds(state.settlements)) {
+    const t = world.settlementTile[sid];
+    if (t !== undefined && regions.has(world.map.region[t] ?? 0))
+      out.add(state.settlements[sid]!.owner);
+  }
+  out.delete('independent');
+  return [...out].sort();
+}
+
 /** Trading maps: each realm learns everything the other knows. */
 export function shareKnowledge(world: World, state: GameState, a: string, b: string): GameState {
   const known = state.knowledge;

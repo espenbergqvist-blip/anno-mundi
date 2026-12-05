@@ -9,8 +9,12 @@ import {
 import {
   contactsOf,
   decodeBits,
+  fireWorldEvent,
+  realmsInArea,
+  seedRng,
   encodeBits,
   knownTiles,
+  knowsRealm,
   knowsSettlement,
   knowsTile,
   learnFromSight,
@@ -120,6 +124,32 @@ describe('starting maps of the known world', { timeout: 300_000 }, () => {
       expect(knows(traded, f, 'santiago')).toBe(true);
     }
     expect(knows(traded, 'leon', 'cholula')).toBe(false);
+  });
+
+  it('teaches both sides of the Atlantic about each other when contact comes', () => {
+    const crossed: GameState = {
+      ...s,
+      meta: { ...s.meta, turn: 640 },
+      history: { ...s.history, flags: [...s.history.flags, 'crossed:atlantic:leon'] },
+    };
+    // The voyagers reach the islands (all independent in 1000); the Mesoamerican realms hear of them.
+    expect(realmsInArea(world, crossed, 'caribbean')).toEqual([]);
+    const hearers = realmsInArea(world, crossed, 'mesoamerica');
+    expect(hearers).toContain('toltec');
+    const islandTown = 'magua';
+    expect(knows(crossed, 'leon', islandTown)).toBe(false);
+    expect(knows(crossed, hearers[0]!, 'santiago')).toBe(false);
+    const fired = fireWorldEvent(
+      world,
+      crossed,
+      world.worldEvents['atlantic_contact']!,
+      seedRng(1),
+    ).state;
+    expect(knows(fired, 'leon', islandTown)).toBe(true);
+    expect(knows(fired, hearers[0]!, 'santiago')).toBe(true);
+    // (Diplomatic contact still needs reach; knowing of León is the knowledge's part.)
+    expect(knowsRealm(world, fired, 'toltec', 'leon')).toBe(true);
+    expect(knowsRealm(world, crossed, 'toltec', 'leon')).toBe(false);
   });
 
   it('allows no contact with realms a realm has never heard of', () => {

@@ -10,7 +10,12 @@ Built and tested on 5 December 2026:
 - knowledge per realm by region (land) and 2° square (sea), kept in the save (format 21, migration, fixture `save_v20.json`); start: the culture's areas, the faith's pilgrimage towns, 500 km around the realm's towns, the near ends of its trade routes;
 - realms learn what their towns, armies, fleets and agents see each turn; sharing maps hands over everything; no contact with realms never heard of; the computer declares war on and besieges only towns it knows;
 - the interface: never-known land and sea drawn as flat pale vellum in 2D, 3D and the minimap, with no outlines, names, markers, rivers, trees or hover card; "Historical starting maps" in the chooser and the New game window;
-- the long run takes `--historical-maps` and reports how much of the world realms know.
+- the long run takes `--historical-maps` and reports how much of the world realms know;
+- Atlantic contact teaches the voyagers the Caribbean, and Mesoamerica's realms the strangers' port.
+
+Owner requests during the phase (5 December 2026):
+- rally points: with a town selected, a right-click on the map sets where its newly trained land troops march (a small flag shows for a moment; the road shows while the town is selected); a right-click on the town itself stops it;
+- an army ordered into an own town joins its garrison when it gets there.
 
 Report: `docs/PHASE17C3_REPORT.md`; playtest: `docs/PLAYTEST_PHASE_17C3.md`. Waiting for the owner's approval.
 
