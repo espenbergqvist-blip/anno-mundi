@@ -613,13 +613,17 @@ int regionAt(vec2 tc) {
   // Fog of war: what the realm cannot see is muted, cooler and a little darker, like land seen
   // through haze; the relief and the land's own colours still show.
   if (uFogOn > 0.0) {
+    // The fog texture: 1 in sight, about 0.4 known but out of sight, 0 never known (Phase 17c-3).
     float vis = texture(uFog, uv).r;
     float g = dot(diffuseColor.rgb, vec3(0.3, 0.55, 0.15));
     float mist = 0.9 + 0.2 * vnoise(vWPos.xz * 0.35 + 7.0);
     vec3 veiled = mix(diffuseColor.rgb, vec3(g), 0.6) * vec3(0.74, 0.77, 0.84) * mist + vec3(0.025, 0.03, 0.045);
     // On the parchment: unseen lands are simply older, darker paper.
     veiled = mix(veiled, mix(diffuseColor.rgb, vec3(g), 0.5) * vec3(0.8, 0.74, 0.64), uPaper);
-    diffuseColor.rgb = mix(veiled, diffuseColor.rgb, smoothstep(0.0, 1.0, vis));
+    diffuseColor.rgb = mix(veiled, diffuseColor.rgb, smoothstep(0.45, 0.95, vis));
+    // Never known: blank, uncharted parchment; only the light on the ground's shape remains.
+    vec3 blank = vec3(0.58, 0.49, 0.32) * (0.94 + 0.12 * vnoise(vWPos.xz * 0.6 + 3.0));
+    diffuseColor.rgb = mix(blank, diffuseColor.rgb, smoothstep(0.08, 0.3, vis));
   }
 }`,
       );

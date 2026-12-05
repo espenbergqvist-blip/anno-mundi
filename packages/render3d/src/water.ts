@@ -203,9 +203,15 @@ void main() {
     float g = dot(col, vec3(0.3, 0.55, 0.15));
     vec3 veiled = mix(col, vec3(g), 0.5) * vec3(0.72, 0.76, 0.84) + vec3(0.02, 0.025, 0.04);
     veiled = mix(veiled, mix(col, vec3(g), 0.45) * vec3(0.82, 0.78, 0.7), uPaper);
-    col = mix(veiled, col, vis);
+    col = mix(veiled, col, smoothstep(0.45, 0.95, vis));
   }
   float alpha = mix(mix(0.55, 0.98, smoothstep(0.004, 0.12, d)), 1.0, uPaper);
+  // Phase 17c-3 (J3): never-known sea is blank parchment, like never-known land.
+  if (uFogOn > 0.0) {
+    float known = smoothstep(0.08, 0.3, texture(uFog, uv).r);
+    col = mix(vec3(0.58, 0.49, 0.32), col, known);
+    alpha = mix(1.0, alpha, known);
+  }
   alpha = max(alpha, foam);
   float dist = length(uCam - vW);
   col = mix(col, uHaze, smoothstep(uHazeNear, uHazeFar, dist) * (1.0 - uPaper));

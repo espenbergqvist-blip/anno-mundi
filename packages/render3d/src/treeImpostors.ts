@@ -208,7 +208,9 @@ ${SEASON_GLSL}`,
     float vis = texture2D(uFog, vec2(mod(vBbWorld.x, uTiles.x), vBbWorld.z) / uTiles).r;
     float g = dot(diffuseColor.rgb, vec3(0.3, 0.55, 0.15));
     vec3 veiled = mix(diffuseColor.rgb, vec3(g), 0.6) * vec3(0.74, 0.77, 0.84) * 0.9 + vec3(0.025, 0.03, 0.045);
-    diffuseColor.rgb = mix(veiled, diffuseColor.rgb, smoothstep(0.0, 1.0, vis));
+    diffuseColor.rgb = mix(veiled, diffuseColor.rgb, smoothstep(0.45, 0.95, vis));
+    // Phase 17c-3 (J3): no trees on never-known land.
+    if (vis < 0.2) discard;
   }`,
       );
   };

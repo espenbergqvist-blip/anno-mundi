@@ -2235,5 +2235,7 @@
   "fleet.beyondWarn": "These waters are beyond your ships: the fleet would be lost. Right-click again to sail anyway.",
   "fleet.lostBeyond": "These waters were beyond your ships: the fleet was lost with all aboard.",
   "summary.lostBeyond": "Your fleet sailed into waters beyond its ships and was lost: {ships} ships, {crew} sailors and {troops} soldiers.",
-  "list.and": " and "
+  "list.and": " and ",
+  "newGame.historicalMaps": "Historical starting maps",
+  "newGame.historicalMapsNote": "Each realm starts knowing only the world its people knew in 1000; the rest is blank until explored or learned from others. Fixed for this game."
 }

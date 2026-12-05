@@ -147,7 +147,7 @@ import {
   unitById,
 } from './staticData.ts';
 import { factionColor, INDEPENDENT_COLOR, setColourBlind } from './colors.ts';
-import { seenBy } from './workerVis.ts';
+import { knowsTown, mapKnowledge, seenBy } from './workerVis.ts';
 import { chronicleStart, chronicleView, recordChronicle } from './chronicle.ts';
 import { achievementFacts, humanRealms, metAchievements } from './achievements.ts';
 import type { HallFacts } from './hall.ts';
@@ -198,6 +198,8 @@ export interface WorkerGameView {
   moods: Record<string, 'content' | 'riot'>;
   /** Not yet settled (Phase 7): hidden on the map. */
   dormant: string[];
+  /** Phase 17c-3 (J3): towns the player's realm has never heard of: hidden completely. */
+  unknown: string[];
   /** Each realm's capital now (it can be moved: owner request, December 2026). */
   capitals: string[];
   /** The player's campaign goal and progress (Phase 7). */
@@ -642,6 +644,7 @@ function view(): WorkerGameView {
     besiegers,
     moods,
     dormant: sortedIds(s.settlements).filter((id) => s.settlements[id]!.dormant),
+    unknown: me ? sortedIds(s.settlements).filter((id) => !knowsTown(world, s, me, id)) : [],
     music: {
       atWar: me !== null && s.wars.some((w) => w.split('|').includes(me)),
       siege: mySiege,
@@ -1490,6 +1493,8 @@ const api = {
     campaign: Campaign = 'long',
     /** Hot-seat (Phase 8): the realms of further human players, in play order. */
     others: string[] = [],
+    /** Phase 17c-3 (J3): starting maps of the known world (fixed for the game). */
+    historicalMaps = false,
   ): WorkerGameView {
     const level = Math.max(0, DIFFICULTIES.indexOf(difficulty));
     turnStart = newGame(world, {
@@ -1507,6 +1512,7 @@ const api = {
       snowShiftMax: balanceNumber('climate.snowShiftMax'),
       players: [factionId, ...others].map((f, i) => ({ id: `p${i + 1}`, factionId: f })),
       startingTreasury: scenario.startingTreasury,
+      historicalMaps,
     });
     current = turnStart;
     pending = [];
@@ -1681,8 +1687,8 @@ const api = {
   fog(): Uint8Array | null {
     const me = playerFaction();
     if (!me) return null;
-    // A copy: the remembered array stays here for the other views.
-    const vis = seenBy(world, game(), me).slice();
+    // Phase 17c-3: 1 in sight, 0 known, 2 never known (a fresh array, so it can be transferred).
+    const vis = mapKnowledge(world, game(), me);
     return Comlink.transfer(vis, [vis.buffer as ArrayBuffer]);
   },
   /**
@@ -1784,6 +1790,8 @@ const api = {
       for (const l of tradeLinks(world, s.settlements, id, canTrade)) {
         const key = id < l.to ? `${id}|${l.to}` : `${l.to}|${id}`;
         if (seen.has(key)) continue;
+        // Phase 17c-3: no route to a town the player has never heard of.
+        if (me && !knowsTown(world, s, me, l.to)) continue;
         seen.add(key);
         const other = s.settlements[l.to]!;
         out.push({
@@ -1817,6 +1825,7 @@ const api = {
     for (const a of stableIds(world.neighbours))
       for (const b of world.neighbours[a] ?? []) {
         if (b <= a || s.settlements[a]?.dormant || s.settlements[b]?.dormant) continue;
+        if (me && (!knowsTown(world, s, me, a) || !knowsTown(world, s, me, b))) continue;
         out.push({ a, b, level: Math.min(level(a), level(b)) });
       }
     return out;

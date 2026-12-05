@@ -847,8 +847,11 @@ export function App({ map, worker }: { map: MapInput; worker: Comlink.Remote<Wor
       difficulty: 'easy' | 'normal' | 'hard' | 'very_hard' = 'normal',
       campaign: 'short' | 'long' = 'long',
       others: string[] = [],
+      historicalMaps = false,
     ) => {
-      setGame(await worker.newGame(seed, pacing, factionId, difficulty, campaign, others));
+      setGame(
+        await worker.newGame(seed, pacing, factionId, difficulty, campaign, others, historicalMaps),
+      );
       lastTurn.current = null;
       setHandover(null);
       setEndSeen(false);
@@ -974,7 +977,10 @@ export function App({ map, worker }: { map: MapInput; worker: Comlink.Remote<Wor
   }, [map, settings.map]);
 
   // Markers follow current owners; only the scenario's settlements take part.
-  const ownersKey = game ? scenario.settlements.map((id) => game.owners[id]).join() : '';
+  // Phase 17c-3: what the player knows only grows, so the count of unknown towns marks a change.
+  const ownersKey = game
+    ? `${scenario.settlements.map((id) => game.owners[id]).join()}|${game.unknown.length}`
+    : '';
   const besiegedKey = game
     ? `${game.besieged.join()}|${game.dormant.join()}|${Object.entries(game.moods).join()}`
     : '';
@@ -1054,7 +1060,8 @@ export function App({ map, worker }: { map: MapInput; worker: Comlink.Remote<Wor
     if (!game || !mapReady) return;
     let live = true;
     const besieged = new Set(game.besieged);
-    const dormant = new Set(game.dormant);
+    // Phase 17c-3: towns never heard of are hidden like unsettled ones.
+    const dormant = new Set([...game.dormant, ...game.unknown]);
     const capitals = new Set(game.capitals);
     void (
       is3d
@@ -1151,9 +1158,10 @@ export function App({ map, worker }: { map: MapInput; worker: Comlink.Remote<Wor
     const colors: (string | null)[] = new Array(regions.regions.length + 1).fill(null);
     // Phase 12b: in colour-blind mode realms also carry a pattern on the political map.
     const patterns: (number | null)[] = new Array(regions.regions.length + 1).fill(null);
+    const unknown = new Set(game.unknown);
     for (const id of scenario.settlements) {
       const idx = regionIndexOf.get(id);
-      if (!idx) continue;
+      if (!idx || unknown.has(id)) continue;
       const owner = game.owners[id] ?? 'independent';
       colors[idx] = factionColor(owner);
       patterns[idx] = factionPattern(owner);
@@ -1639,6 +1647,8 @@ export function App({ map, worker }: { map: MapInput; worker: Comlink.Remote<Wor
     });
     void worker.fog().then((vis) => {
       // Phase 11: the title screen and the realm choice show the whole world.
+      const whole = screenRef.current === 'title' || screenRef.current === 'choose';
+      if (live) fogRef.current = whole ? null : vis;
       if (live)
         viewRef.current?.setFog(
           screenRef.current === 'title' || screenRef.current === 'choose' ? null : vis,
@@ -1897,10 +1907,14 @@ export function App({ map, worker }: { map: MapInput; worker: Comlink.Remote<Wor
 
   // Live route preview while an own army is selected.
   const hoverSeq = useRef(0);
+  /** Phase 17c-3: the player's map knowledge per tile (1 seen, 0 known, 2 never known). */
+  const fogRef = useRef<Uint8Array | null>(null);
   const [hoverRegion, setHoverRegion] = useState(0);
   hoverRef.current = (tile) => {
     const seq = ++hoverSeq.current;
-    setHoverRegion(tile ? (map.region[tile.row * map.cols + tile.col] ?? 0) : 0);
+    const at = tile ? tile.row * map.cols + tile.col : -1;
+    // Phase 17c-3: land the realm has never heard of has no name.
+    setHoverRegion(tile && fogRef.current?.[at] !== 2 ? (map.region[at] ?? 0) : 0);
     if (tile && agentSel && agent?.mine && agent.movement > 0) {
       void worker.planAgentRoute(agentSel, tile.col, tile.row).then((plan) => {
         if (seq !== hoverSeq.current) return;
@@ -3116,7 +3130,15 @@ export function App({ map, worker }: { map: MapInput; worker: Comlink.Remote<Wor
       const lead = c.factions[0]!;
       setTutorial(null);
       await withLoading(() =>
-        startGame(c.seed, c.pacing, lead, c.difficulty, c.campaign, c.factions.slice(1)),
+        startGame(
+          c.seed,
+          c.pacing,
+          lead,
+          c.difficulty,
+          c.campaign,
+          c.factions.slice(1),
+          c.historicalMaps,
+        ),
       );
       setPolitical(false);
       const card = realmCards.get(lead);
@@ -3661,12 +3683,12 @@ export function App({ map, worker }: { map: MapInput; worker: Comlink.Remote<Wor
           defaultFaction={game?.playerFactionId ?? scenario.defaultFaction}
           defaultPacing={settings.pacing}
           onTutorial={startTutorial}
-          onStart={(seed, pacing, factionId, difficulty, campaign, others) => {
+          onStart={(seed, pacing, factionId, difficulty, campaign, others, historicalMaps) => {
             setDialog(null);
             setTutorial(null);
             setScreen('game');
             setPolitical(false);
-            void startGame(seed, pacing, factionId, difficulty, campaign, others);
+            void startGame(seed, pacing, factionId, difficulty, campaign, others, historicalMaps);
           }}
           onCancel={() => setDialog(null)}
         />

@@ -220,6 +220,8 @@ export interface NewGameDialogProps {
     campaign: 'short' | 'long',
     /** Hot-seat (Phase 8): realms of players 2…n. */
     others: string[],
+    /** Phase 17c-3 (J3): realms start knowing only the world their people knew. */
+    historicalMaps: boolean,
   ) => void;
   onCancel: () => void;
 }
@@ -241,6 +243,7 @@ export function NewGameDialog({
   const [faction, setFaction] = useState<string>(defaultFaction);
   const [difficulty, setDifficulty] = useState<'easy' | 'normal' | 'hard' | 'very_hard'>('normal');
   const [campaign, setCampaign] = useState<'short' | 'long'>('long');
+  const [historicalMaps, setHistoricalMaps] = useState(true);
   const [humans, setHumans] = useState(1);
   const [others, setOthers] = useState<string[]>([]);
   const othersList = Array.from({ length: humans - 1 }, (_, i) => {
@@ -263,6 +266,7 @@ export function NewGameDialog({
               difficulty,
               campaign,
               faction === '' ? [] : othersList.filter(Boolean),
+              historicalMaps,
             );
         }}
       >
@@ -388,6 +392,16 @@ export function NewGameDialog({
           <option value="short">{t('campaign.short')}</option>
         </select>
         <p className={styles.note}>{t(`campaign.${campaign}.note`)}</p>
+        <label>
+          <input
+            type="checkbox"
+            checked={historicalMaps}
+            onChange={(e) => setHistoricalMaps(e.target.checked)}
+            data-testid="historical-maps"
+          />{' '}
+          {t('newGame.historicalMaps')}
+        </label>
+        <p className={styles.note}>{t('newGame.historicalMapsNote')}</p>
         <label htmlFor="difficulty">{t('newGame.difficulty')}</label>
         <select
           id="difficulty"

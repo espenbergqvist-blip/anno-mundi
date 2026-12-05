@@ -119,6 +119,8 @@ export interface ChooserStart {
   pacing: 1 | 2;
   seed: number;
   tour: boolean;
+  /** Phase 17c-3 (J3): realms start knowing only the world their people knew (on by default). */
+  historicalMaps: boolean;
 }
 
 export interface RealmChooserProps {
@@ -161,6 +163,7 @@ export function RealmChooser(p: RealmChooserProps) {
   const [sort, setSort] = useState<'name' | 'difficulty' | 'size'>('name');
   const [difficulty, setDifficulty] = useState<GameDifficulty>('normal');
   const [campaign, setCampaign] = useState<'short' | 'long'>('long');
+  const [historicalMaps, setHistoricalMaps] = useState(true);
   const [pacing, setPacing] = useState<1 | 2>(p.defaultPacing);
   const [seed, setSeed] = useState(String(p.defaultSeed));
   const [tour, setTour] = useState(true);
@@ -222,6 +225,7 @@ export function RealmChooser(p: RealmChooserProps) {
       pacing,
       seed: Number(seed),
       tour: !p.hotseat && tour,
+      historicalMaps,
     });
   const name = (id: string | null) =>
     p.realms.find((r) => r.id === id)?.name ?? t('front.seatEmpty');
@@ -467,6 +471,15 @@ export function RealmChooser(p: RealmChooserProps) {
               <option value="long">{t('campaign.long')}</option>
               <option value="short">{t('campaign.short')}</option>
             </select>
+          </label>
+          <label className={fd.check} title={t('newGame.historicalMapsNote')}>
+            <input
+              type="checkbox"
+              checked={historicalMaps}
+              onChange={(e) => setHistoricalMaps(e.target.checked)}
+              data-testid="chooser-historical-maps"
+            />
+            {t('newGame.historicalMaps')}
           </label>
           {!p.hotseat && (
             <label className={fd.check}>

@@ -15,12 +15,35 @@ export function drawMinimapBase(map: MapInput): HTMLCanvasElement {
   return base;
 }
 
+/**
+ * Phase 17c-3 (J3): land and sea the realm has never heard of, as blank parchment over the minimap
+ * (fog value 2); null when nothing is unknown.
+ */
+export function paintUnknown(fog: Uint8Array | null, cols: number, rows: number): HTMLCanvasElement | null {
+  if (!fog || !fog.includes(2)) return null;
+  const c = document.createElement('canvas');
+  c.width = cols;
+  c.height = rows;
+  const ctx = c.getContext('2d')!;
+  const img = ctx.createImageData(cols, rows);
+  for (let i = 0; i < fog.length; i++) {
+    if (fog[i] !== 2) continue;
+    img.data[i * 4] = 201;
+    img.data[i * 4 + 1] = 186;
+    img.data[i * 4 + 2] = 150;
+    img.data[i * 4 + 3] = 255;
+  }
+  ctx.putImageData(img, 0, 0);
+  return c;
+}
+
 export function drawMinimapView(
   canvas: HTMLCanvasElement,
   base: HTMLCanvasElement,
   snow: HTMLCanvasElement | null,
   cam: Camera,
   world: WorldSize,
+  unknown: HTMLCanvasElement | null = null,
 ): void {
   const ctx = canvas.getContext('2d');
   if (!ctx) return;
@@ -29,6 +52,7 @@ export function drawMinimapView(
   ctx.imageSmoothingEnabled = true;
   ctx.drawImage(base, 0, 0, canvas.width, canvas.height);
   if (snow) ctx.drawImage(snow, 0, 0, canvas.width, canvas.height);
+  if (unknown) ctx.drawImage(unknown, 0, 0, canvas.width, canvas.height);
   const left = ((viewLeft(cam) % world.cols) + world.cols) % world.cols;
   const w = Math.min(world.cols, cam.screenW / cam.ppt);
   const h = cam.screenH / cam.ppt;

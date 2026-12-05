@@ -16,7 +16,7 @@ import type {
   SnowLevels,
   TradeRouteView,
 } from '@anno/render';
-import { defaultCameraKey, drawMinimapBase } from '@anno/render';
+import { defaultCameraKey, drawMinimapBase, paintUnknown } from '@anno/render';
 import { buildHeights, groundAt, heightAt, type HeightField } from './heights.ts';
 import { buildChunkGeometry, CHUNK, makeOverlays, makeTerrainMaterial } from './terrain.ts';
 import { makeDepthTexture, makeWater } from './water.ts';
@@ -41,7 +41,7 @@ import { agentModel, armyModel } from './armies.ts';
 import { forestFor } from './forests.ts';
 import { linkTreeFog, linkTreeSeasons } from './treeImpostors.ts';
 import { Atmosphere } from './atmosphere.ts';
-import { riverMesh } from './rivers.ts';
+import { linkRiverFog, riverMesh } from './rivers.ts';
 import { tradeRoutes, tradeTime } from './trade.ts';
 
 const MIN_DIST = 2.2;
@@ -168,6 +168,7 @@ export async function createMapView3D(host: HTMLElement, opts: MapViewOptions): 
   const overlays = makeOverlays(map);
   const terrain = makeTerrainMaterial(map, overlays, makeReliefTexture(field));
   linkTreeFog(terrain.uniforms.uFog, terrain.uniforms.uFogOn, map.cols, map.rows);
+  linkRiverFog(terrain.uniforms.uFog.value, terrain.uniforms.uFogOn, map.cols, map.rows);
   linkTreeSeasons(terrain.uniforms);
   // The photographed ground materials arrive after the map is shown (art upgrade, step 1).
   void loadGroundTextures()
@@ -334,6 +335,8 @@ export async function createMapView3D(host: HTMLElement, opts: MapViewOptions): 
   let scrollPct = 100;
   let minimap: HTMLCanvasElement | null = null;
   let minimapBase: HTMLCanvasElement | null = null;
+  /** Phase 17c-3: never-known land, blank on the minimap. */
+  let minimapUnknown: HTMLCanvasElement | null = null;
 
   // ---- camera state ----
   const cam = { tx: cols / 2, tz: rows / 2, dist: 40, yaw: 0, tilt: 0 };
@@ -986,6 +989,7 @@ export async function createMapView3D(host: HTMLElement, opts: MapViewOptions): 
     if (!ctx) return;
     minimapBase ??= drawMinimapBase(map);
     ctx.drawImage(minimapBase, 0, 0, minimap.width, minimap.height);
+    if (minimapUnknown) ctx.drawImage(minimapUnknown, 0, 0, minimap.width, minimap.height);
     // The view's footprint: where the screen corners meet the ground.
     const corners = [
       [0, 0],
@@ -1603,12 +1607,15 @@ export async function createMapView3D(host: HTMLElement, opts: MapViewOptions): 
       dirty = true;
     },
     setFog(visible) {
+      minimapUnknown = paintUnknown(visible, cols, rows);
       if (!visible) {
         terrain.uniforms.uFogOn.value = 0;
         water.uniforms.uFogOn.value = 0;
       } else {
         const img = overlays.fog.image.data as Uint8Array;
-        for (let i = 0; i < visible.length; i++) img[i] = visible[i] ? 255 : 0;
+        // 255 in sight, 100 known but out of sight, 0 never known (Phase 17c-3).
+        for (let i = 0; i < visible.length; i++)
+          img[i] = visible[i] === 1 ? 255 : visible[i] === 2 ? 0 : 100;
         overlays.fog.needsUpdate = true;
         terrain.uniforms.uFogOn.value = 1;
         water.uniforms.uFogOn.value = 1;

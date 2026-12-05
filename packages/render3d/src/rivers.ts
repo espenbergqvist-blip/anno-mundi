@@ -15,6 +15,45 @@ const RIVER_MAT = new THREE.MeshStandardMaterial({
   emissive: 0x0b2440,
   emissiveIntensity: 0.35,
 });
+/** Phase 17c-3 (J3): the fog of war, so rivers vanish on never-known land (see `linkRiverFog`). */
+const riverFog = {
+  uFog: { value: null as THREE.Texture | null },
+  uFogOn: { value: 0 },
+  uTiles: { value: new THREE.Vector2(1, 1) },
+};
+RIVER_MAT.onBeforeCompile = (shader) => {
+  Object.assign(shader.uniforms, riverFog);
+  shader.vertexShader = shader.vertexShader
+    .replace('#include <common>', '#include <common>\nvarying vec3 vRiverW;')
+    .replace(
+      '#include <project_vertex>',
+      '#include <project_vertex>\nvRiverW = (modelMatrix * vec4(transformed, 1.0)).xyz;',
+    );
+  shader.fragmentShader = shader.fragmentShader
+    .replace(
+      '#include <common>',
+      '#include <common>\nvarying vec3 vRiverW;\nuniform sampler2D uFog;\nuniform float uFogOn;\nuniform vec2 uTiles;',
+    )
+    .replace(
+      '#include <dithering_fragment>',
+      `#include <dithering_fragment>
+  if (uFogOn > 0.0 && texture2D(uFog, vec2(mod(vRiverW.x, uTiles.x), vRiverW.z) / uTiles).r < 0.2) discard;`,
+    );
+};
+RIVER_MAT.customProgramCacheKey = () => 'river-fog';
+
+/** Shares the map's fog of war with the rivers (the same texture and switch as the ground). */
+export function linkRiverFog(
+  fog: THREE.Texture,
+  fogOn: { value: number },
+  cols: number,
+  rows: number,
+): void {
+  riverFog.uFog.value = fog;
+  riverFog.uFogOn = fogOn;
+  riverFog.uTiles.value.set(cols, rows);
+}
+
 const HALF = 0.06;
 /** Corner-cutting passes (Chaikin): each rounds the corners a little more. */
 const SMOOTHING = 4;

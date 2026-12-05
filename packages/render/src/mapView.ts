@@ -21,7 +21,7 @@ import {
   type Lod,
 } from './camera.ts';
 import { paintChunk } from './chunkPainter.ts';
-import { drawMinimapBase, drawMinimapView, minimapToTile } from './minimap.ts';
+import { drawMinimapBase, drawMinimapView, minimapToTile, paintUnknown } from './minimap.ts';
 import {
   NO_SNOW_LEVELS,
   paintPoliticalChunk,
@@ -111,7 +111,10 @@ export interface MapView {
   /** Agents on the map (Phase 4). */
   setAgents(agents: readonly AgentMarker[]): void;
   setSelectedAgent(id: string | null): void;
-  /** Fog of war: one byte per tile (1 = in sight), or null for no fog. */
+  /**
+   * Fog of war: one byte per tile (1 = in sight, 0 = known but out of sight, 2 = never known:
+   * hidden completely, Phase 17c-3), or null for no fog.
+   */
   setFog(visible: Uint8Array | null): void;
   /** Screen position of an agent (tests). */
   screenPositionOfAgent(id: string): { x: number; y: number } | null;
@@ -872,7 +875,8 @@ export async function createMapView(host: HTMLElement, opts: MapViewOptions): Pr
       Math.round(-(viewLeft(cam) - originX) * cam.ppt),
       Math.round(-viewTop(cam) * cam.ppt),
     );
-    if (minimap && minimapBase) drawMinimapView(minimap, minimapBase, minimapSnow, cam, world);
+    if (minimap && minimapBase)
+      drawMinimapView(minimap, minimapBase, minimapSnow, cam, world, minimapUnknown);
   }
 
   function screenOf(p: { gx: number; gy: number }): { x: number; y: number } {
@@ -1309,6 +1313,8 @@ export async function createMapView(host: HTMLElement, opts: MapViewOptions): Pr
   // ---- Minimap ----
   let minimap: HTMLCanvasElement | null = null;
   let minimapBase: HTMLCanvasElement | null = null;
+  /** Phase 17c-3: never-known land, blank on the minimap. */
+  let minimapUnknown: HTMLCanvasElement | null = null;
   let minimapDrag = false;
   const minimapMove = (e: PointerEvent) => {
     if (!minimap || (!minimapDrag && e.type === 'pointermove')) return;
@@ -1545,13 +1551,23 @@ export async function createMapView(host: HTMLElement, opts: MapViewOptions): Pr
     setFog(vis) {
       fogTexture?.destroy(true);
       fogTexture = null;
+      minimapUnknown = paintUnknown(vis, map.cols, map.rows);
       if (vis && vis.length === map.cols * map.rows) {
         const c = document.createElement('canvas');
         c.width = map.cols;
         c.height = map.rows;
         const ctx = c.getContext('2d')!;
         const img = ctx.createImageData(map.cols, map.rows);
-        for (let i = 0; i < vis.length; i++) if (!vis[i]) img.data[i * 4 + 3] = 95;
+        for (let i = 0; i < vis.length; i++) {
+          if (vis[i] === 1) continue;
+          if (vis[i] === 2) {
+            // Phase 17c-3 (J3): never known: blank, uncharted parchment, nothing beneath shows.
+            img.data[i * 4] = 201;
+            img.data[i * 4 + 1] = 186;
+            img.data[i * 4 + 2] = 150;
+            img.data[i * 4 + 3] = 255;
+          } else img.data[i * 4 + 3] = 95;
+        }
         ctx.putImageData(img, 0, 0);
         fogTexture = Texture.from(c);
         fogTexture.source.scaleMode = 'nearest';
