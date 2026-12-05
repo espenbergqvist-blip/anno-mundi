@@ -292,13 +292,13 @@ export interface BattleReportView {
     owner?: string;
     name: string;
     color: string;
-    units: { name: string; men: number; lost: number; tags?: string[] }[];
+    units: { unit?: string; name: string; men: number; lost: number; tags?: string[] }[];
   };
   defender: {
     owner?: string;
     name: string;
     color: string;
-    units: { name: string; men: number; lost: number; tags?: string[] }[];
+    units: { unit?: string; name: string; men: number; lost: number; tags?: string[] }[];
   };
   strength: { attacker: number; defender: number }[];
   /**

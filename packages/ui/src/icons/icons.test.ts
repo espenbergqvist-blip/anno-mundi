@@ -114,11 +114,17 @@ describe('every entity has a fitting icon', () => {
       if (u.tags.includes('naval'))
         expect([
           'unit_galley',
+          'unit_great_galley',
           'unit_longship',
           'unit_cog',
           'unit_junk',
+          'unit_jong',
+          'unit_paddle_ship',
           'unit_dhow',
           'unit_canoe',
+          'unit_double_canoe',
+          'unit_raft',
+          'unit_river_boat',
         ]).toContain(g);
       // tags alone (UnitIcon without a name) also find a glyph
       expect(iconForUnit({ tags: u.tags }), u.id).not.toBe(GENERIC_GLYPH);
@@ -137,6 +143,8 @@ describe('every entity has a fitting icon', () => {
       for (const m of readFileSync(join(src, f), 'utf8').matchAll(/<UnitIcon\b[^>]*\/>/g)) {
         seen++;
         expect(m[0], f).toMatch(/\bname=/);
+        // Phase 17a (M1): and its id, whose culture picks the kind of bow.
+        expect(m[0], f).toMatch(/\bunit=/);
       }
     expect(seen).toBeGreaterThanOrEqual(6);
   });
@@ -154,6 +162,65 @@ describe('every entity has a fitting icon', () => {
     expect(by('st_horse_archers')).toBe('unit_horse_archer');
     expect(by('aa_camel_riders')).toBe('unit_camel');
     expect(by('lw_household_knights')).toBe('unit_guard_horse');
+  });
+
+  it('units: each kind of troop gets its own drawing (Phase 17a, M1)', () => {
+    const by = (id: string) => iconForUnit(units.find((u) => u.id === id)!);
+    // Bows: the long self bow, the composite bow of the steppe and the Islamic lands, the plain bow.
+    expect(by('lw_longbowmen')).toBe('unit_longbow');
+    expect(by('gaelic_welsh_bowmen')).toBe('unit_longbow');
+    expect(by('pt_khurasani_archers')).toBe('unit_composite_bow');
+    expect(by('bc_toxotai')).toBe('unit_composite_bow');
+    expect(by('st_foot_archers')).toBe('unit_composite_bow');
+    expect(by('lw_militia_archers')).toBe('unit_archer');
+    expect(by('me_dart_throwers')).toBe('unit_atlatl');
+    expect(by('an_bola_hunters')).toBe('unit_bola');
+    // Gunpowder and fire.
+    expect(by('ea_fire_lance_infantry')).toBe('unit_fire_lance');
+    expect(by('chinese_fire_arrow_archers')).toBe('unit_fire_arrow');
+    expect(by('aa_naffatun')).toBe('unit_fire');
+    // Foot weapons.
+    const named = (re: RegExp) => units.filter((u) => re.test(u.name));
+    for (const u of named(/flail/i)) expect(iconForUnit(u), u.id).toBe('unit_flail');
+    for (const u of named(/halberd|polearm|billmen/i))
+      expect(iconForUnit(u), u.id).toBe('unit_halberd');
+    for (const u of named(/obsidian/i)) expect(iconForUnit(u), u.id).toBe('unit_obsidian_club');
+    for (const u of named(/^(?!.*obsidian).*(club|macana|toa)/i))
+      expect(iconForUnit(u), u.id).toBe('unit_club');
+    for (const u of named(/sword-and-shield/i))
+      expect(iconForUnit(u), u.id).toBe('unit_sword_shield');
+    for (const u of named(/horse-cutting/i))
+      expect(iconForUnit(u), u.id).toBe('unit_two_hand_sword');
+    // Mounts.
+    expect(by('nh_camel_archers')).toBe('unit_camel_archer');
+    expect(by('sh_desert_camel_lancers')).toBe('unit_camel_lancer');
+    for (const u of named(/howdah|elephant-borne archers/i))
+      expect(iconForUnit(u), u.id).toBe('unit_elephant_archer');
+    for (const u of named(/jinete|zan[aā]ta javelin|javelin pony/i))
+      expect(iconForUnit(u), u.id).toBe('unit_javelin_cav');
+    // Engines and ships.
+    for (const u of named(/trebuchet|manjan/i)) expect(iconForUnit(u), u.id).toBe('unit_trebuchet');
+    expect(by('bc_dromon')).toBe('unit_great_galley');
+    expect(by('nh_river_boats')).toBe('unit_river_boat');
+    expect(by('ao_double_canoe')).toBe('unit_double_canoe');
+    expect(by('an_balsa_rafts')).toBe('unit_raft');
+    expect(by('se_jong')).toBe('unit_jong');
+    expect(by('ea_paddle_warship')).toBe('unit_paddle_ship');
+  });
+
+  it('units: a name that says a weapon never gets a generic drawing', () => {
+    const WEAPON: [RegExp, string[]][] = [
+      [/crossbow/i, ['unit_crossbow', 'unit_wagon']],
+      [/axe/i, ['unit_axe']],
+      [/sling/i, ['unit_sling']],
+      [/javelin/i, ['unit_javelin', 'unit_javelin_cav']],
+      [/\bmace/i, ['unit_mace']],
+      [/handgun|hand-gun/i, ['unit_gun']],
+    ];
+    for (const u of units)
+      for (const [re, ok] of WEAPON)
+        if (re.test(u.name) && !u.tags.includes('naval'))
+          expect(ok, u.id).toContain(iconForUnit(u));
   });
 
   it('resources: each has its own icon', () => {

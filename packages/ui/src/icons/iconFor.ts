@@ -239,30 +239,54 @@ export interface UnitLike {
 }
 
 const SHIP_KEYWORDS: ReadonlyArray<readonly [RegExp, string]> = [
+  [/double canoe|double-hulled/, 'unit_double_canoe'],
+  [/raft/, 'unit_raft'],
+  [/\bjong\b/, 'unit_jong'],
+  [/paddle/, 'unit_paddle_ship'],
+  [/dromon|great galley|great warship/, 'unit_great_galley'],
+  [/nile boat|river boat/, 'unit_river_boat'],
   [/longship|knarr|lodya/, 'unit_longship'],
-  [/junk|paddle/, 'unit_junk'],
-  [/\bcog\b|transport ship|qarib/, 'unit_cog'],
-  [/dhow|mtepe|jong|nile boat/, 'unit_dhow'],
-  [/canoe|piragua|raft|river boat|war boat/, 'unit_canoe'],
-  [/galley|dromon|chelandion|shini|warship|war ship/, 'unit_galley'],
+  [/junk/, 'unit_junk'],
+  [/\bcog\b|transport ship|qarib|\btransport\b/, 'unit_cog'],
+  [/dhow|mtepe/, 'unit_dhow'],
+  [/canoe|piragua|war boat/, 'unit_canoe'],
+  [/galley|chelandion|shini|warship|war ship/, 'unit_galley'],
 ];
 
 const MISSILE_KEYWORDS: ReadonlyArray<readonly [RegExp, string]> = [
   [/war-wagon|war wagon/, 'unit_wagon'],
   [/handgun|hand-gun|pishchal/, 'unit_gun'],
-  [/naphtha|naff|fire lance|fire-arrow|fire arrow/, 'unit_fire'],
+  [/fire lance/, 'unit_fire_lance'],
+  [/fire-arrow|fire arrow/, 'unit_fire_arrow'],
+  [/naphtha|naff/, 'unit_fire'],
   [/crossbow/, 'unit_crossbow'],
   [/sling/, 'unit_sling'],
+  [/bola/, 'unit_bola'],
+  [/atlatl|spear-thrower|dart/, 'unit_atlatl'],
+  [/longbow|long bow|welsh|bamboo bow/, 'unit_longbow'],
   [
-    /javelin|dart|spear-thrower|atlatl|bola|kern|almog|psiloi|marine|sea raider|expedition|river warrior|canoe warrior|dhow crew/,
+    /javelin|kern|almog|psiloi|marine|sea raider|expedition|river warrior|canoe warrior|dhow crew/,
     'unit_javelin',
   ],
 ];
 
+/**
+ * Cultures whose bow was the composite (recurved) bow: the steppe, the Islamic and Persianate
+ * lands, Byzantium and the Caucasus, Rus' and China (by the unit id's culture prefix).
+ */
+const COMPOSITE_BOW_PREFIX =
+  /^(aa|pt|st|bc|ea|sc)_|^(kurdish|caucasian|persian|arab|turkic|mongolic|chinese|korean)_/;
+
 const FOOT_KEYWORDS: ReadonlyArray<readonly [RegExp, string]> = [
   [/axe|varangian|housecarl|huscarl|galloglass|lucht tighe/, 'unit_axe'],
-  [/halberd|polearm|menavl|bill/, 'unit_pike'],
-  [/club|mace|flail|macana|toa\b/, 'unit_mace'],
+  [/halberd|polearm|\bbill/, 'unit_halberd'],
+  [/menavl|long spear|\bpike/, 'unit_pike'],
+  [/flail/, 'unit_flail'],
+  [/obsidian/, 'unit_obsidian_club'],
+  [/club|macana|\btoa\b/, 'unit_club'],
+  [/mace/, 'unit_mace'],
+  [/horse-cutting|two-hand|great sword|greatsword/, 'unit_two_hand_sword'],
+  [/sword-and-shield|sword and shield/, 'unit_sword_shield'],
   [/sword|khadga|saber|sabre|macuahuitl/, 'unit_sword'],
 ];
 
@@ -274,27 +298,51 @@ function firstMatch(
   return undefined;
 }
 
-/** The glyph for a unit, from its tags and (where it helps) its name and id. */
+/**
+ * The glyph for a unit, from its tags and (where it helps) its name and id (Phase 17a, M1: a
+ * drawing for each kind of troop — bow, weapon, mount and ship type — not only for each arm).
+ */
 export function iconForUnit(def: UnitLike): string {
   const tag = (x: string) => def.tags.includes(x);
-  const text = `${def.name ?? ''} ${def.id ?? ''}`.toLowerCase();
+  const id = (def.id ?? '').toLowerCase();
+  const text = `${def.name ?? ''} ${id}`.toLowerCase();
   if (tag('naval')) return firstMatch(text, SHIP_KEYWORDS) ?? 'unit_galley';
   if (tag('bodyguard')) return tag('cavalry') ? 'unit_guard_horse' : 'unit_guard_foot';
-  if (tag('elephant')) return 'unit_elephant';
-  if (tag('camel')) return 'unit_camel';
-  if (tag('siege')) return /ram\b|ram and/.test(text) ? 'unit_ram' : 'unit_siege';
+  if (tag('elephant')) return tag('missile') ? 'unit_elephant_archer' : 'unit_elephant';
+  if (tag('camel')) {
+    if (tag('missile') || /archer/.test(text)) return 'unit_camel_archer';
+    if (/lance/.test(text)) return 'unit_camel_lancer';
+    return 'unit_camel';
+  }
+  if (tag('siege')) {
+    if (/ram\b|ram and/.test(text)) return 'unit_ram';
+    if (/trebuchet|manjan|mangonel|stone-thrower/.test(text)) return 'unit_trebuchet';
+    return 'unit_siege';
+  }
   if (tag('cavalry')) {
-    if (tag('missile'))
-      return /javelin|jinete|zan[aā]ta/.test(text) ? 'unit_light_cav' : 'unit_horse_archer';
-    if (tag('light')) return 'unit_light_cav';
+    if (tag('missile')) {
+      if (/javelin|jinete|zan[aā]ta/.test(text)) return 'unit_javelin_cav';
+      return tag('heavy') || /armoured|heavy/.test(text)
+        ? 'unit_heavy_horse_archer'
+        : 'unit_horse_archer';
+    }
+    if (tag('light')) return /lance|spear/.test(text) ? 'unit_lancer' : 'unit_light_cav';
     if (tag('heavy') || tag('elite')) return 'unit_heavy_cav';
     return 'unit_lancer';
   }
-  if (tag('missile')) return firstMatch(text, MISSILE_KEYWORDS) ?? 'unit_archer';
+  if (tag('missile')) {
+    const m = firstMatch(text, MISSILE_KEYWORDS);
+    if (m) return m;
+    return COMPOSITE_BOW_PREFIX.test(id) || /khur[aā]s[aā]n|toxot|turk/.test(text)
+      ? 'unit_composite_bow'
+      : 'unit_archer';
+  }
   const foot = firstMatch(text, FOOT_KEYWORDS);
   if (foot) return foot;
   if (tag('spear')) return tag('levy') ? 'unit_levy' : 'unit_spear';
   if (tag('levy')) return 'unit_levy';
+  // Armoured or picked foot without a named weapon: sword and shield; others the plain sword.
+  if (tag('heavy') || tag('elite')) return 'unit_sword_shield';
   if (tag('infantry')) return 'unit_sword';
   return GENERIC_GLYPH;
 }

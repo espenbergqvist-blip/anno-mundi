@@ -67,14 +67,17 @@ export function UnitIcon({
   tags,
   size = 18,
   name,
+  unit,
 }: {
   tags: readonly string[];
   size?: number;
   /** The unit's name, when known: picks a more specific glyph (e.g. crossbow, axe, ship type). */
   name?: string;
+  /** Phase 17a (M1): the unit's id, when known: its culture picks the kind of bow. */
+  unit?: string | undefined;
 }) {
   const kind = unitKind(tags);
-  const glyph = iconForUnit({ tags, name });
+  const glyph = iconForUnit({ tags, name, id: unit });
   return (
     <svg
       className={styles.unitIcon}

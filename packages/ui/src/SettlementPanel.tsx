@@ -483,7 +483,7 @@ export function SettlementPanel({ s, econ: e, actions, onClose }: SettlementPane
             {e.garrison.map((g, i) => (
               <Tile
                 key={`${g.unit}${i}`}
-                icon={<UnitIcon tags={g.tags ?? []} size={20} name={g.name} />}
+                icon={<UnitIcon tags={g.tags ?? []} size={20} name={g.name} unit={g.unit} />}
                 badge={g.men}
                 selected={picked.has(i)}
                 title={g.name}
@@ -506,7 +506,7 @@ export function SettlementPanel({ s, econ: e, actions, onClose }: SettlementPane
                 {e.recruitQueue.map((q, i) => (
                   <Tile
                     key={`r${i}`}
-                    icon={<UnitIcon tags={q.tags ?? []} size={20} name={q.name} />}
+                    icon={<UnitIcon tags={q.tags ?? []} size={20} name={q.name} unit={q.unit} />}
                     badge={t('city.turnsShort', { n: q.turnsLeft })}
                     corner="⚒"
                     progress={progressOf(q.turnsLeft, q.totalTurns, true)}
@@ -556,7 +556,7 @@ export function SettlementPanel({ s, econ: e, actions, onClose }: SettlementPane
                 {e.recruitOptions.map((o) => (
                   <Tile
                     key={o.unit}
-                    icon={<UnitIcon tags={o.tags} size={20} name={o.name} />}
+                    icon={<UnitIcon tags={o.tags} size={20} name={o.name} unit={o.unit} />}
                     dim={!o.ok}
                     title={o.name}
                     info={

@@ -86,6 +86,7 @@ export function battleReport(e: BattleRecord, me: string | null, turn = 0): Batt
   const story = battleProse(e, words);
   const units = (list: BattleRecord['attackerUnits']) =>
     list.map((u) => ({
+      unit: u.unit,
       name: unitById.get(u.unit)?.name ?? u.unit,
       men: u.men,
       lost: u.lost,
