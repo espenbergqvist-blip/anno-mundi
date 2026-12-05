@@ -3870,5 +3870,115 @@
       "sourceIds": [],
       "note": "recurring event for every realm (Phase 15b pacing); not a specific historical episode; event text is original"
     }
+  },
+  {
+    "id": "tonga_kalia",
+    "faction": "tonga",
+    "title": "A great double canoe",
+    "text": "The master canoe builders of Tongatapu have finished a great kalia, a double-hulled voyaging canoe that can carry a hundred people across the open sea.",
+    "yearFrom": 1000,
+    "yearTo": 1250,
+    "chancePerYearBp": 1200,
+    "once": true,
+    "conditions": [],
+    "choices": [
+      {
+        "id": "voyage",
+        "label": "Sail it to the islands of the north",
+        "effects": [
+          {
+            "kind": "treasury",
+            "value": -400
+          },
+          {
+            "kind": "reputation",
+            "value": 5
+          },
+          {
+            "kind": "trait",
+            "who": "ruler",
+            "trait": "tt_island_marriages",
+            "gain": 1
+          }
+        ],
+        "ai": 60
+      },
+      {
+        "id": "court",
+        "label": "Keep it for the court's own voyages",
+        "effects": [
+          {
+            "kind": "standing",
+            "value": 5
+          },
+          {
+            "kind": "buildingLevel",
+            "settlement": "capital",
+            "chain": "ports"
+          }
+        ],
+        "ai": 40
+      }
+    ],
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "Tongan kalia double canoes, said to carry up to about 100 people; model knowledge — needs verification; event text is original"
+    }
+  },
+  {
+    "id": "tonga_inasi",
+    "faction": "tonga",
+    "title": "The first fruits",
+    "text": "After the yam harvest the chiefs of Haʻapai and Vavaʻu bring the first fruits to the Tuʻi Tonga, offered through the sacred ruler to the gods.",
+    "yearFrom": 1000,
+    "yearTo": 1500,
+    "chancePerYearBp": 1000,
+    "once": true,
+    "conditions": [],
+    "choices": [
+      {
+        "id": "ceremony",
+        "label": "Receive them with full ceremony",
+        "effects": [
+          {
+            "kind": "treasury",
+            "value": -300
+          },
+          {
+            "kind": "standing",
+            "value": 8
+          },
+          {
+            "kind": "trait",
+            "who": "ruler",
+            "trait": "tt_sacred_descent",
+            "gain": 1
+          }
+        ],
+        "ai": 60
+      },
+      {
+        "id": "share",
+        "label": "Share the food among the people",
+        "effects": [
+          {
+            "kind": "population",
+            "settlement": "capital",
+            "pct": 3
+          },
+          {
+            "kind": "reputation",
+            "value": 3
+          }
+        ],
+        "ai": 40
+      }
+    ],
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "[U] the ʻinasi first-fruits offering is described from the 18th century; how far back it goes is uncertain; model knowledge — needs verification; event text is original"
+    }
   }
 ]

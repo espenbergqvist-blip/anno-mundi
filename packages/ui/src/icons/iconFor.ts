@@ -146,6 +146,8 @@ const BUILDING_BY_ID: Record<string, string> = {
   landmark_toltec: 'wor_pyramid',
   landmark_chichen: 'wor_pyramid',
   landmark_tiwanaku: 'wor_andean_gate',
+  // The Haʻamonga ʻa Maui is a trilithon gateway: the monolithic gateway glyph fits it.
+  landmark_tonga: 'wor_andean_gate',
   // Regional buildings (one per culture)
   north_indian_stepwell: 'bld_stepwell',
   dravidian_merchant_guild_hall: 'bld_loggia',
@@ -256,6 +258,9 @@ const BUILDING_BY_ID: Record<string, string> = {
   central_mexican_telpochcalli_school: 'bld_barracks',
   andes_llama_caravan_pastures: 'res_wool',
   andes_qullqa_granary: 'bld_granary',
+  // Phase 17c-2: Polynesian culture flair.
+  polynesian_canoe_harbour: 'bld_shipyard',
+  polynesian_tapa_workshop: 'bld_workshop',
 };
 
 const BUILDING_BY_CATEGORY: Record<string, string> = {

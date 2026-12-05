@@ -1404,5 +1404,47 @@
       "sourceIds": [],
       "note": "model knowledge — needs verification; [U] the Zirid seat c. 1000 was the palace city of Ṣabra al-Manṣūriyya beside Kairouan; [U] the Hammadid branch's split is dated 1007–1015"
     }
+  },
+  {
+    "factionId": "tonga",
+    "region": "oceania",
+    "history": [
+      "The Tuʻi Tonga are the sacred rulers of Tonga; tradition says the first of the line, ʻAhoʻeitu, was a son of the sky god Tangaloa.",
+      "From Tongatapu they lead the chiefs of Haʻapai and Vavaʻu, who honour them with the first fruits of the harvest.",
+      "Around 1000 great double-hulled canoes link Tonga with Samoa, ʻUvea, Futuna and Fiji through marriage, exchange and war."
+    ],
+    "strengths": [
+      "A sacred ruler honoured by every chief",
+      "Kalia double canoes that cross the open ocean",
+      "Ties of marriage and exchange across western Polynesia"
+    ],
+    "dangers": [
+      "Three small island groups far from one another",
+      "Proud neighbours in Samoa and Fiji",
+      "Few people and little land to feed an army"
+    ],
+    "difficulty": 4,
+    "difficultyNote": "Small and scattered; it can only grow across the sea",
+    "playStyle": "diplomacy",
+    "ambition": "Carry the authority of the Tuʻi Tonga across the sea to Samoa, ʻUvea and Futuna, and raise the great stone gateway on Tongatapu.",
+    "tour": [
+      {
+        "settlement": "tongatapu",
+        "caption": "Tongatapu is the seat of the Tuʻi Tonga, a low, fertile island with a wide lagoon and gardens of yams."
+      },
+      {
+        "settlement": "haapai",
+        "caption": "Haʻapai is a chain of small coral islands in the middle of the realm, home of skilled seafarers."
+      },
+      {
+        "settlement": "vavau",
+        "caption": "Vavaʻu is the northern island group, with a deep sheltered harbour that looks toward Samoa."
+      }
+    ],
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "model knowledge — needs verification; [U] the line's start (c. 900–950) and the extent of Tongan influence around 1000 are uncertain; the 'maritime empire' is usually placed c. 1200–1500; see HISTORY_NOTES Phase 17c-2"
+    }
   }
 ]

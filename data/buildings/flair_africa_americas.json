@@ -532,5 +532,107 @@
       "sourceIds": [],
       "note": "Phase 17b N1 culture flair; qullqa (Quechua; also qollqa, colca), storehouses for food and cloth; best known from the Inka period, with earlier storage at highland centres [U]; building type model knowledge — needs verification; effects invented for game balance"
     }
+  },
+  {
+    "id": "polynesian_canoe_harbour",
+    "name": "Canoe sheds",
+    "category": "unique",
+    "levels": [
+      {
+        "level": 1,
+        "name": "Canoe sheds",
+        "minTier": 1,
+        "cost": 700,
+        "years": 2,
+        "effects": [
+          {
+            "kind": "tradeBp",
+            "value": 600
+          }
+        ]
+      },
+      {
+        "level": 2,
+        "name": "Great canoe yards",
+        "minTier": 2,
+        "cost": 1500,
+        "years": 3,
+        "effects": [
+          {
+            "kind": "tradeBp",
+            "value": 1000
+          },
+          {
+            "kind": "distanceCutBp",
+            "value": 500
+          }
+        ]
+      }
+    ],
+    "cityOnly": false,
+    "castleOnly": false,
+    "coastal": true,
+    "requiresResource": [],
+    "requiresReligion": null,
+    "requiresCulture": "polynesian",
+    "nameByCulture": {},
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "Phase 17c-2 culture flair for the Polynesian culture (Tuʻi Tonga made playable); sheds and beaches where master builders (tufunga in Tonga and Samoa) built and kept double-hulled voyaging canoes; building type model knowledge — needs verification; effects invented for game balance"
+    }
+  },
+  {
+    "id": "polynesian_tapa_workshop",
+    "name": "Bark-cloth workshops",
+    "category": "unique",
+    "levels": [
+      {
+        "level": 1,
+        "name": "Bark-cloth workshops",
+        "minTier": 1,
+        "cost": 600,
+        "years": 1,
+        "effects": [
+          {
+            "kind": "taxBp",
+            "value": 300
+          },
+          {
+            "kind": "tradeBp",
+            "value": 300
+          }
+        ]
+      },
+      {
+        "level": 2,
+        "name": "Houses of bark cloth and fine mats",
+        "minTier": 2,
+        "cost": 1300,
+        "years": 2,
+        "effects": [
+          {
+            "kind": "taxBp",
+            "value": 500
+          },
+          {
+            "kind": "tradeBp",
+            "value": 500
+          }
+        ]
+      }
+    ],
+    "cityOnly": false,
+    "castleOnly": false,
+    "coastal": false,
+    "requiresResource": [],
+    "requiresReligion": null,
+    "requiresCulture": "polynesian",
+    "nameByCulture": {},
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "Phase 17c-2 culture flair for the Polynesian culture (Tuʻi Tonga made playable); bark cloth (tapa; ngatu in Tonga, siapo in Samoa) and fine mats were made by women's work groups and exchanged as valuables between chiefly families; building type model knowledge — needs verification; effects invented for game balance"
+    }
   }
 ]

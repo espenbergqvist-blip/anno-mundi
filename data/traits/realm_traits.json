@@ -3622,5 +3622,114 @@
       "sourceIds": [],
       "note": "original trait written for this game (Phase 6b); flavour drawn from model knowledge of the culture — needs verification"
     }
+  },
+  {
+    "id": "tt_sacred_descent",
+    "category": "faith",
+    "levels": [
+      {
+        "level": 1,
+        "label": "Descendant of Tangaloa",
+        "effects": {
+          "piety": 1
+        }
+      },
+      {
+        "level": 2,
+        "label": "Sacred Lord of Tonga",
+        "effects": {
+          "piety": 2,
+          "influence": 1
+        }
+      }
+    ],
+    "opposes": [],
+    "triggers": [
+      {
+        "when": "yearly",
+        "if": "ruler == 1 && piety >= 4",
+        "chanceBp": 400,
+        "gain": 1
+      }
+    ],
+    "factions": ["tonga"],
+    "description": "locale:trait.tt_sacred_descent.desc",
+    "provenance": {
+      "status": "invented",
+      "sourceIds": [],
+      "note": "original trait written for this game (Phase 17c-2); flavour drawn from model knowledge of the culture — needs verification. In Tongan tradition the first Tuʻi Tonga, ʻAhoʻeitu, was a son of the sky god Tangaloa ʻEitumatupuʻa"
+    }
+  },
+  {
+    "id": "tt_inasi_keeper",
+    "category": "governance",
+    "levels": [
+      {
+        "level": 1,
+        "label": "Receiver of the ʻInasi",
+        "effects": {
+          "administration": 1
+        }
+      },
+      {
+        "level": 2,
+        "label": "Lord of the First Fruits",
+        "effects": {
+          "governorIncomeBp": 400
+        }
+      }
+    ],
+    "opposes": [],
+    "triggers": [
+      {
+        "when": "governor",
+        "if": "governor.order >= 6000",
+        "chanceBp": 800,
+        "gain": 1
+      }
+    ],
+    "factions": ["tonga"],
+    "description": "locale:trait.tt_inasi_keeper.desc",
+    "provenance": {
+      "status": "invented",
+      "sourceIds": [],
+      "note": "original trait written for this game (Phase 17c-2); flavour drawn from model knowledge of the culture — needs verification. The ʻinasi was the yearly offering of first fruits to the Tuʻi Tonga at Muʻa; it is described from the 18th century (Cook saw one in 1777), its age is [U]"
+    }
+  },
+  {
+    "id": "tt_island_marriages",
+    "category": "personal",
+    "levels": [
+      {
+        "level": 1,
+        "label": "Maker of Marriages",
+        "effects": {
+          "influence": 1
+        }
+      },
+      {
+        "level": 2,
+        "label": "Weaver of Island Ties",
+        "effects": {
+          "influence": 2
+        }
+      }
+    ],
+    "opposes": [],
+    "triggers": [
+      {
+        "when": "yearly",
+        "if": "ruler == 1 && influence >= 4",
+        "chanceBp": 400,
+        "gain": 1
+      }
+    ],
+    "factions": ["tonga"],
+    "description": "locale:trait.tt_island_marriages.desc",
+    "provenance": {
+      "status": "invented",
+      "sourceIds": [],
+      "note": "original trait written for this game (Phase 17c-2); flavour drawn from model knowledge of the culture — needs verification. Marriages between the Tuʻi Tonga line and chiefly families of Samoa and Fiji are a theme of the traditions; details [U]"
+    }
   }
 ]

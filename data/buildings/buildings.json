@@ -4638,5 +4638,42 @@
       "sourceIds": [],
       "note": "the Akapana and Kalasasaya [U] dates differ from 1000 for some; building type model knowledge — needs verification; effects invented"
     }
+  },
+  {
+    "id": "landmark_tonga",
+    "name": "Haʻamonga ʻa Maui",
+    "category": "unique",
+    "levels": [
+      {
+        "level": 1,
+        "name": "Haʻamonga ʻa Maui",
+        "minTier": 3,
+        "cost": 3000,
+        "years": 4,
+        "effects": [
+          {
+            "kind": "orderBp",
+            "value": 400
+          },
+          {
+            "kind": "distanceCutBp",
+            "value": 1000
+          }
+        ]
+      }
+    ],
+    "cityOnly": false,
+    "castleOnly": false,
+    "coastal": false,
+    "requiresResource": [],
+    "requiresReligion": null,
+    "requiresCulture": null,
+    "nameByCulture": {},
+    "requiresFaction": "tonga",
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "the coral-limestone trilithon at Niutōua, Tongatapu, traditionally the gateway to the royal compound of Heketā; ascribed to the 11th Tuʻi Tonga, Tuʻitātui; [U] dated c. 1100 or c. 1200 (13th century) in different accounts (en.wikipedia.org pages opened Phase 17c-2, see HISTORY_NOTES); model knowledge — needs verification; effects invented (a court that receives distant chiefs)"
+    }
   }
 ]

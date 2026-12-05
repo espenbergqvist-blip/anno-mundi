@@ -1,5 +1,5 @@
 /**
- * The adaptive score (Phase 11): eleven regional palettes and a composer that writes the music
+ * The adaptive score (Phase 11): eleven regional palettes (Oceania shares the Americas one) and a composer that writes the music
  * one bar at a time. Pure functions only, so the music is testable in Node; `engine.ts` plays it.
  *
  * Layers: base (drone or ostinato), rhythm, melody, tension and triumph. The mood sets how loud
@@ -20,6 +20,7 @@ export const REGIONS = [
   'southeast_asia',
   'steppe',
   'americas',
+  'oceania',
 ] as const;
 export type Region = (typeof REGIONS)[number];
 
@@ -105,6 +106,22 @@ const kitBig: Record<string, PercId> = {
 };
 
 const S = (n: number) => n;
+
+const AMERICAS: Palette = {
+  region: 'americas',
+  tonic: 164.81,
+  scale: [0, 3, 5, 7, 10],
+  bpm: 80,
+  steps: 16,
+  base: { kind: 'ostinato', inst: 'woodblock', degrees: [0, 0, 2, 0, 3, 0, 2, 0] },
+  melody: ['quena', 'quena', 'harp'],
+  rhythms: ['x-x-x---x-x-x---', 'x---x-xx--x-x---', 'x-xx-x--x-------'],
+  ornament: false,
+  peace: { steps: 'D...R...D...R...', kit: kitMid },
+  war: { steps: 'D.D.R.D.D.DDR.D.', kit: kitMid },
+  tension: 'droneBow',
+  triumph: ['conch', 'conch'],
+};
 
 export const PALETTES: Readonly<Record<Region, Palette>> = {
   latin_europe: {
@@ -260,21 +277,11 @@ export const PALETTES: Readonly<Record<Region, Palette>> = {
     tension: 'droneBow',
     triumph: ['horn', 'horn'],
   },
-  americas: {
-    region: 'americas',
-    tonic: 164.81,
-    scale: [0, 3, 5, 7, 10],
-    bpm: 80,
-    steps: 16,
-    base: { kind: 'ostinato', inst: 'woodblock', degrees: [0, 0, 2, 0, 3, 0, 2, 0] },
-    melody: ['quena', 'quena', 'harp'],
-    rhythms: ['x-x-x---x-x-x---', 'x---x-xx--x-x---', 'x-xx-x--x-------'],
-    ornament: false,
-    peace: { steps: 'D...R...D...R...', kit: kitMid },
-    war: { steps: 'D.D.R.D.D.DDR.D.', kit: kitMid },
-    tension: 'droneBow',
-    triumph: ['conch', 'conch'],
-  },
+  americas: AMERICAS,
+  // Phase 17c-2 (J4): Oceania has no palette of its own yet; it reuses the Americas palette
+  // (pentatonic flutes over a struck ostinato, conch calls), which suits the Pacific best of those
+  // there are. A palette of its own (slit drums, nose flute, chant) is a later idea.
+  oceania: { ...AMERICAS, region: 'oceania' },
 };
 
 /** Culture group (data/cultures) → musical region. */

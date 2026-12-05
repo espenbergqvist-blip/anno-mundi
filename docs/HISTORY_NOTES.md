@@ -969,3 +969,34 @@ All line points (the places the river passes, about 1° accuracy) are **model kn
 Each could become its own course if wanted.
 
 **Human cost.** The sources give no reliable death toll per town. A flooded town loses 15% of its people (`rivers.floodDeathsBp`, estimated), and its order and growth suffer for 5 years.
+
+## Phase 17c-2: Tuʻi Tonga
+
+Owner request J4: the Tuʻi Tonga (faction `tonga`) becomes a playable realm, in a new title-screen world region, **Oceania**.
+
+**Sources opened for this phase** (English Wikipedia, read through a summarising fetch; used to check names and the order of the king list, nothing is marked `documented`):
+- https://en.wikipedia.org/wiki/Tuʻi_Tonga (the Laufilitonga king list; ʻAhoʻeitu "around 900 AD"; Momo, 10th, court at Heketā, start of the "maritime empire"; Tuʻitātui, 11th, "around 1100 AD"; Talatama, 12th, moved the residence to Lapaha; Talakaifaiki, 15th, "around 1250", lost Samoa; Kauʻulufonua I, 24th, "around 1470")
+- https://en.wikipedia.org/wiki/Haʻamonga_ʻa_Maui (built by Tuʻitātui; "13th century" and "around 1200 AD" both given; gateway to Heketā at Niutōua)
+- https://en.wikipedia.org/wiki/Tongan_Empire (expansion "around 950 CE"; height "1200–1500"; kalia double canoes "could carry up to 100 men"; ʻinasi first-fruits ceremony at Muʻa, seen by Cook in 1777; Takalaua killed 1535)
+
+Everything else is model knowledge — needs verification. All new data is `estimated` (traits `invented`).
+
+**What was added.**
+- Faction `tonga` is now `playable` and listed in `world_1000` (three towns: Tongatapu, Haʻapai, Vavaʻu). Starting treasury unchanged (1100).
+- Realm traits: *Descendant of Tangaloa / Sacred Lord of Tonga* (`tt_sacred_descent`), *Receiver of the ʻInasi / Lord of the First Fruits* (`tt_inasi_keeper`), *Maker of Marriages / Weaver of Island Ties* (`tt_island_marriages`).
+- Landmark: **Haʻamonga ʻa Maui** (`landmark_tonga`), the coral-limestone trilithon at Niutōua.
+- Realm events: *A great double canoe* (`tonga_kalia`), *The first fruits* (`tonga_inasi`), with Polynesian pictures.
+- Realm card (region `oceania`), four ambitions (*The Gateway at Heketā*, *The Fleet of Kalia*, *Lord of the Islands*, *The Court at Lapaha*).
+- Ruling family in 1000: ʻAfulunga (ruler), his heir Momo, and Momo's wife Nua.
+- Culture flair for the Polynesian culture, as the other cultures of playable realms got in Phase 17b-2: *Canoe sheds* and *Bark-cloth workshops*; the traits *Orator* (matāpule, tulāfale) and *Patron of Craftsmen* (tufunga); the units *Sling warriors*, *Canoe-borne warriors* and *Chiefly club bearers*. These are open to every Polynesian realm (also Viti and Tuʻi Manuʻa).
+- Music: Oceania reuses the Americas palette for now.
+
+**[U] items and alternatives.**
+- [U] **Who rules in 1000.** The Tuʻi Tonga list has no firm dates before the 15th century. With ʻAhoʻeitu around 900–950 and Tuʻitātui around 1100, the 9th (ʻAfulunga) or 10th (Momo) fits 1000. The game takes ʻAfulunga as ruler and Momo as heir; a father–son link is assumed. Alternative: Momo as ruler in 1000, with Tuʻitātui as heir.
+- [U] **Nua**, Momo's wife and mother of Tuʻitātui, is said in tradition to be a daughter of the chief Loʻau. Model knowledge.
+- [U] **Date of the Haʻamonga ʻa Maui:** c. 1100 (king-list reckoning) or c. 1200 / 13th century (the monument's own article). Either way it is after 1000, so it is something the player builds, not a starting building.
+- [U] **The "maritime empire".** Usually placed c. 1200–1500. Scholars disagree whether Tongan power over Samoa, ʻUvea, Futuna and Niue was rule, tribute, or ties of marriage and exchange. The ambition *Lord of the Islands* lets the player do any of these. Tongan settlement and forts on ʻUvea date to the 15th century.
+- [U] **The Tuʻi Haʻatakalaua split.** It is dated around 1470 in the king-list article and after Takalaua's killing in 1535 in the empire article. The game does not model it.
+- [U] **The ʻinasi.** It is described only from the 18th century; its age is unknown.
+- [U] **Slings.** Slings are recorded in Tonga and Samoa, but how much they were used around 1000 is unknown.
+- **Words.** Endonyms carry the ʻokina (U+02BB) and macrons: Tuʻi Tonga, Haʻapai, Vavaʻu, ʻUvea, Niutōua, Heketā, matāpule, tulāfale. The realm is called a sacred chiefdom or realm, never a "tribe".
