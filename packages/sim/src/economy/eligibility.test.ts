@@ -18,6 +18,28 @@ describe('building eligibility', () => {
     expect(checkBuild(world, withQueued, 'aa', 'farms', 2)).toMatchObject({ ok: true, level: 2 });
   });
 
+  it('allows one faith’s place of worship per city (Phase 17a, M10)', () => {
+    const dd = game.settlements['dd']!;
+    expect(checkBuild(world, dd, 'dd', 'worship_jewish', 2)).toMatchObject({ ok: true });
+    const withMosque = { ...dd, buildings: { ...dd.buildings, worship_sunni: 1 } };
+    expect(checkBuild(world, withMosque, 'dd', 'worship_jewish', 2)).toMatchObject({
+      ok: false,
+      reason: 'a place of worship of another faith stands here',
+    });
+    expect(checkBuild(world, withMosque, 'dd', 'worship_latin', 2)).toMatchObject({ ok: false });
+    // The same faith's temple can still grow.
+    expect(checkBuild(world, withMosque, 'dd', 'worship_sunni', 2)).toMatchObject({
+      ok: true,
+      level: 2,
+    });
+    // A queued temple counts too.
+    const queued = {
+      ...dd,
+      buildQueue: [{ chain: 'worship_latin', level: 1, turnsLeft: 2, cost: 100 }],
+    };
+    expect(checkBuild(world, queued, 'dd', 'worship_sunni', 2)).toMatchObject({ ok: false });
+  });
+
   it('enforces coast, resources, faith, tier, technology and queue limits', () => {
     expect(checkBuild(world, bb, 'bb', 'ports', 2)).toMatchObject({
       ok: false,

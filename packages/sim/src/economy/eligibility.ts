@@ -49,6 +49,10 @@ export function checkBuild(
   }
   if (chain.requiresReligion && !st.religion[chain.requiresReligion])
     return fail('that faith is not present');
+  // Owner request (Phase 17a, M10): one faith's place of worship per city. Another faith's temple,
+  // built or queued, closes this one; temples already standing in old saves are left alone.
+  if (chain.requiresReligion && otherFaithTemple(world, st, chain.requiresReligion))
+    return fail(OTHER_FAITH);
   if (chain.requiresCulture && !inCulture(world, culture?.id ?? '', chain.requiresCulture))
     return fail('belongs to another culture');
   if (chain.requiresFaction) {
@@ -84,6 +88,19 @@ export function checkBuild(
   }
   if (st.buildQueue.length >= world.rules.buildQueueMax) return fail('queue full');
   return { ok: true, chain: chainId, level, cost: lv.cost, turns: buildTurns(lv.years, pacing) };
+}
+
+/** Why a second faith's temple cannot be built (Phase 17a, M10). */
+export const OTHER_FAITH = 'a place of worship of another faith stands here';
+
+/** Whether a city has (or is building) a place of worship of a faith other than `religion`. */
+export function otherFaithTemple(world: World, st: SettlementState, religion: string): boolean {
+  const other = (c: string) => {
+    const r = world.buildings[c]?.requiresReligion;
+    return !!r && r !== religion;
+  };
+  for (const c of stableIds(st.buildings)) if ((st.buildings[c] ?? 0) > 0 && other(c)) return true;
+  return st.buildQueue.some((q) => other(q.chain));
 }
 
 /** Every chain id with its build check, for the UI and the AI (sorted by id). */
