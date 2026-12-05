@@ -73,6 +73,9 @@ interface SeedResult {
   /** Phase 15a: ambition steps and fulfilled ambitions; crises as `id@turn: stage`. */
   ambitionSteps: number;
   ambitionsDone: number;
+  /** Phase 17c-2 (J4): ocean voyages: first Ocean navigation, voyage events, fleets lost beyond their waters. */
+  oceans: string[];
+  lostBeyond: number;
   crises: string[];
   /** Phase 15b: quiet turns, collapses and the largest realm's share in 1350. */
   pacing: PacingResult | null;
@@ -239,6 +242,8 @@ for (let seed = seedStart; seed < seedStart + seeds; seed++) {
     stories: 0,
     ambitionSteps: 0,
     ambitionsDone: 0,
+    oceans: [],
+    lostBeyond: 0,
     crises: [],
     pacing: null,
     seaBattles: 0,
@@ -325,6 +330,22 @@ for (let seed = seedStart; seed < seedStart + seeds; seed++) {
       else if (e.type === 'StoryResolved') r.stories++;
       else if (e.type === 'AmbitionStep') r.ambitionSteps++;
       else if (e.type === 'AmbitionDone') r.ambitionsDone++;
+      else if (e.type === 'FleetStorm' && e.beyond) r.lostBeyond++;
+      else if (
+        e.type === 'TechAcquired' &&
+        e.tech === 'ocean_navigation' &&
+        !r.oceans.some((x) => x.startsWith('ocean_navigation'))
+      )
+        r.oceans.push(
+          `ocean_navigation@${res.state.meta.startYear + Math.floor(res.state.meta.turn / res.state.meta.pacing)} (${e.faction})`,
+        );
+      else if (
+        e.type === 'WorldEvent' &&
+        (e.event === 'atlantic_contact' || e.event.startsWith('settle_'))
+      )
+        r.oceans.push(
+          `${e.event}@${res.state.meta.startYear + Math.floor(res.state.meta.turn / res.state.meta.pacing)} (${e.faction ?? '—'})`,
+        );
       else if (e.type === 'CrisisWarning')
         r.crises.push(
           `${e.crisis}@${t + 1}: warned (${e.threatened.length} threatened, ${e.called.length} called)`,
@@ -396,7 +417,7 @@ for (let seed = seedStart; seed < seedStart + seeds; seed++) {
   r.avgTurnMsPer100 = r.avgTurnMsPer100.map((x) => Math.round(x));
   results.push(r);
   console.log(
-    `seed ${seed}: ${turns} turns, worst turn ${r.worstTurnMs} ms (turn ${r.worstTurnAt}), average per 100 turns ${r.avgTurnMsPer100.join('/')} ms, wars ${r.wars}, battles ${r.battles}, captures ${r.captures} (first turn ${r.firstCaptureTurn ?? '—'}), riots ${r.riots}, revolts ${r.revolts}, invariant failures ${r.invariantFailures.length}; successions ${r.successions}, dynasties ended ${r.dynastiesEnded.join(' ') || 'none'}, realms conquered ${r.realmsConquered.join(' ') || 'none'}, living characters ${r.livingCharacters}, agents recruited ${r.agentsRecruited}, agent actions ${r.agentActions} (${r.agentSuccesses} succeeded), deals ${r.deals}, sanctioned wars ${r.sanctionedWars}, realm events ${r.stories}, sea battles ${r.seaBattles}, blockades ${r.blockades}, fleets at end ${r.fleetsAtEnd}, AI budget (highest realm average) ${r.maxAvgBudgetPct}% (${r.maxAvgBudgetRealm}), memory ${r.memoryMb} MB (live heap ${r.liveHeapMb ?? '—'} MB), save ${r.saveKb} KB, gunpowder in the Mediterranean ${r.gunpowderMedYear ?? 'not yet'}, largest realm ${r.maxSharePct}% (${r.maxShareRealm}), playable alive at turn 100 ${r.playableAliveAt100Pct ?? '—'}%, alliances at end ${r.alliances}; ambition steps ${r.ambitionSteps}, ambitions fulfilled ${r.ambitionsDone}; crises ${r.crises.join('; ') || 'none'}; quiet turns per 100 ${r.pacing?.quietPctPer100.join('/')}%, longest quiet stretch (median) ${r.pacing?.medianLongestQuiet}, collapses ${r.pacing?.collapses.length} (${r.pacing?.collapses.join(' ') || 'none'}), largest realm in ${r.pacing?.shareAtYear?.year ?? 1350} ${r.pacing?.shareAtYear ? `${r.pacing.shareAtYear.pct}% (${r.pacing.shareAtYear.realm})` : '—'}`,
+    `seed ${seed}: ${turns} turns, worst turn ${r.worstTurnMs} ms (turn ${r.worstTurnAt}), average per 100 turns ${r.avgTurnMsPer100.join('/')} ms, wars ${r.wars}, battles ${r.battles}, captures ${r.captures} (first turn ${r.firstCaptureTurn ?? '—'}), riots ${r.riots}, revolts ${r.revolts}, invariant failures ${r.invariantFailures.length}; successions ${r.successions}, dynasties ended ${r.dynastiesEnded.join(' ') || 'none'}, realms conquered ${r.realmsConquered.join(' ') || 'none'}, living characters ${r.livingCharacters}, agents recruited ${r.agentsRecruited}, agent actions ${r.agentActions} (${r.agentSuccesses} succeeded), deals ${r.deals}, sanctioned wars ${r.sanctionedWars}, realm events ${r.stories}, sea battles ${r.seaBattles}, blockades ${r.blockades}, fleets at end ${r.fleetsAtEnd}, AI budget (highest realm average) ${r.maxAvgBudgetPct}% (${r.maxAvgBudgetRealm}), memory ${r.memoryMb} MB (live heap ${r.liveHeapMb ?? '—'} MB), save ${r.saveKb} KB, gunpowder in the Mediterranean ${r.gunpowderMedYear ?? 'not yet'}, largest realm ${r.maxSharePct}% (${r.maxShareRealm}), playable alive at turn 100 ${r.playableAliveAt100Pct ?? '—'}%, alliances at end ${r.alliances}; ambition steps ${r.ambitionSteps}, ambitions fulfilled ${r.ambitionsDone}; oceans ${r.oceans.join(' ') || 'none'}, fleets lost beyond their waters ${r.lostBeyond}; crises ${r.crises.join('; ') || 'none'}; quiet turns per 100 ${r.pacing?.quietPctPer100.join('/')}%, longest quiet stretch (median) ${r.pacing?.medianLongestQuiet}, collapses ${r.pacing?.collapses.length} (${r.pacing?.collapses.join(' ') || 'none'}), largest realm in ${r.pacing?.shareAtYear?.year ?? 1350} ${r.pacing?.shareAtYear ? `${r.pacing.shareAtYear.pct}% (${r.pacing.shareAtYear.realm})` : '—'}`,
   );
 }
 

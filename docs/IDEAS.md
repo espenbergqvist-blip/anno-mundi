@@ -31,3 +31,7 @@ Ideas that are out of scope for the current phase. Each needs owner approval bef
 - **A new guided tutorial in your own realm** (Phase 17 J2): dropped by the owner on 5 December 2026; the Phase 8 tutorial stays.
 - **Green banks and river mist follow a moved river at once** (Phase 17c-1): the 3D map's watered-bank tint and river mist are worked out when the map opens, so after the Yellow River moves they follow only after a reload.
 - **More Yellow River courses** (Phase 17c-1): the Eastern Flow branch (1060–1099), the Mongol breach of 1234, and the breaches of 1286–1298 and 1489 could each become a course.
+- **Computer realms send real exploring fleets across the Atlantic** (Phase 17c-2): today their crossing from 1450 happens inside the Atlantic contact event.
+- **A "Sail anyway?" pop-up** instead of the second right-click into waters beyond your ships (Phase 17c-2), if the owner prefers it.
+- **Oceania's own music palette** (Phase 17c-2): it reuses the Americas one.
+- **Polynesian voyages to South America** (Phase 17c-2): the sweet potato suggests contact before 1500; it could become an event.

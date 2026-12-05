@@ -1000,3 +1000,13 @@ Everything else is model knowledge — needs verification. All new data is `esti
 - [U] **The ʻinasi.** It is described only from the 18th century; its age is unknown.
 - [U] **Slings.** Slings are recorded in Tonga and Samoa, but how much they were used around 1000 is unknown.
 - **Words.** Endonyms carry the ʻokina (U+02BB) and macrons: Tuʻi Tonga, Haʻapai, Vavaʻu, ʻUvea, Niutōua, Heketā, matāpule, tulāfale. The realm is called a sacred chiefdom or realm, never a "tribe".
+
+## Phase 17c-2: the routes to the Americas (J4)
+All points below are model knowledge — needs verification; nothing here is `documented`.
+
+- **The open Atlantic is closed until Ocean navigation.** No realm between 1000 and the late 15th century is known to have crossed the open Atlantic and returned, except along the Norse chain of short legs (Norway, Faroes, Iceland, Greenland, Labrador, Newfoundland; L'Anse aux Meadows about 1000). The game draws the closed water as a box (60° S–72° N, 75° W–12° W); only its open water, more than 400 km from land, is closed, so the Norse legs stay open. `[U]` The box edges are a game choice.
+- **Ocean navigation from 1350 for the Latin West** (owner's decision, never before 1300). Iberian and Genoese voyages reached the Canaries in the 1330s–1340s, and the Azores appear on 14th-century charts; Portuguese voyages into the open Atlantic grew in the 15th century. `[U]` Alternative: 1420 (Madeira and the Azores settled), the earlier game value.
+- **Atlantic contact needs a real crossing**: a fleet of a realm holding Ocean navigation sailing open water west of 35° W. Computer realms with the technology and an Atlantic port may make their own crossing from 1450 (the earlier rule). The Norse route never counts. `[U]` 35° W is a game choice (roughly mid-ocean, west of the Azores).
+- **The open Pacific is for Polynesian navigators only.** Polynesians settled East Polynesia, Rapa Nui (about 1150–1200) and Aotearoa (about 1250–1300) in these centuries; the sweet potato suggests contact with South America before 1500 (`[U]` debated). No Asian crossing of the Pacific is attested before 1500. The box covers 150° E eastward to 75° W, from 60° S to 62° N, leaving the Asian seas and the Bering Strait open. `[U]` Box edges are a game choice.
+- **The Bering route** (Chukotka to Alaska) is coastal water and open to all; peoples crossed the strait throughout the period (`[U]` scale of contact).
+- **Cold at sea:** troops from warm lands aboard ships north of 55° N (or south of 55° S) in a cold winter suffer like troops in the snow. `[U]` The latitude is a game choice.

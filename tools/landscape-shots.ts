@@ -20,6 +20,16 @@ const PORT = portArg > 0 ? Number(process.argv[portArg + 1]) : 4175;
 /** Tile column and row from longitude and latitude (0.25° tiles from 72° N). */
 const at = (lon: number, lat: number): [number, number] => [(lon + 180) * 4, (72 - lat) * 4];
 
+/** A straight route of tiles between two points, red from step `dangerFrom` (pictures only). */
+function straightRoute(a: [number, number], b: [number, number], dangerFrom: number) {
+  const n = Math.max(Math.abs(b[0] - a[0]), Math.abs(b[1] - a[1]));
+  const tiles = Array.from({ length: n }, (_, i) => ({
+    col: Math.round(a[0] + ((b[0] - a[0]) * (i + 1)) / n),
+    row: Math.round(a[1] + ((b[1] - a[1]) * (i + 1)) / n),
+  }));
+  return { tiles, reachable: 40, dangerFrom };
+}
+
 type Season = 'spring' | 'summer' | 'autumn' | 'winter';
 /** A shot may preview a season (display only): the season's colours and its snow (north, south). */
 const SHOTS: {
@@ -38,6 +48,8 @@ const SHOTS: {
   cinematic?: { events: unknown[]; years?: [number, number] };
   /** Fleets to show instead of the game's armies (pictures only; such shots go last). */
   fleets?: { col: number; row: number; color: string; group: string; culture: string }[];
+  /** Phase 17c-2: a route preview to draw (pictures only). */
+  path?: { tiles: { col: number; row: number }[]; reachable: number; dangerFrom?: number };
 }[] = [
   { name: 'sacked', where: at(22.95, 40.64), ppt: 300, gfx: { ruins: 0.3 } },
   { name: 'rebuilding', where: at(22.95, 40.64), ppt: 300, gfx: { ruins: 4 } },
@@ -50,6 +62,13 @@ const SHOTS: {
     where: at(22.95, 40.64),
     ppt: 260,
     gfx: { moods: { thessaloniki: 'content' } },
+  },
+  // Phase 17c-2 (J4): a fleet off Portugal ordered across the open Atlantic without the ships for it.
+  {
+    name: 'atlantic_beyond',
+    where: at(-24, 36),
+    ppt: 14,
+    path: straightRoute(at(-9.6, 38.6), at(-45, 30), 22),
   },
   // Phase 17c-1 (J1): the Yellow River's courses.
   {
@@ -239,6 +258,16 @@ try {
         list,
       );
     }
+    if (s.path)
+      await page.evaluate(
+        (p) =>
+          (
+            window as unknown as {
+              __anno: { view: { setPathPreview(p: unknown): void } };
+            }
+          ).__anno.view.setPathPreview({ ...p, attack: false }),
+        s.path,
+      );
     if (s.riverYear !== undefined)
       await page.evaluate(
         (y) =>

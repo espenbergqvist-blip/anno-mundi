@@ -1,6 +1,23 @@
 # PROGRESS
 
 ## Current phase
+**Phase 17c-2 — The owner's list, part 3b: the routes to the Americas (J4)** (`docs/PHASE17_PROMPT.md`). Started 5 December 2026 on the `phase-17c-2` branch.
+
+Owner decisions: Ocean navigation opens the Atlantic (Latin West about 1350, never before 1300); forbidden waters warn, then the fleet is lost; Atlantic contact on the first real crossing (the Norse route doesn't count); Tuʻi Tonga in a new Oceania region.
+
+Built and tested on 5 December 2026:
+- `data/map/ocean_routes.json`: the open Atlantic needs Ocean navigation, the open Pacific Polynesian navigators; coastal water (the Norse and Bering routes) stays open;
+- route-finding and the computer avoid waters beyond a realm's ships; the player's route preview shows them red, the first right-click warns, a second sails, and the fleet is lost there;
+- deep army sea lanes and diplomatic reach follow the same rule;
+- Ocean navigation: Latin West from 1350, never before 1300 (`earliestYear`, checked by the data schema);
+- Atlantic contact fires on the first real crossing (west of 35° W); computer realms may make their own from 1450; the Polynesian settling events need Polynesian voyagers;
+- cold at sea for troops from warm lands north of 55° N in a cold winter;
+- Tuʻi Tonga playable (subagent work, merged): ruling family, landmark, 3 traits, 2 realm events, card and tour, 4 ambitions, Polynesian culture flair; new Oceania region (music reuses the Americas palette).
+
+No save format change (crossings are history flags). Report: `docs/PHASE17C2_REPORT.md`; playtest: `docs/PLAYTEST_PHASE_17C2.md`.
+
+---
+
 **Phase 17c-1 — The owner's list, part 3a: the Yellow River (J1)** (`docs/PHASE17_PROMPT.md`). Started 5 December 2026 on the `phase-17c-1` branch.
 
 Owner decisions:
@@ -392,6 +409,7 @@ Plan: `docs/PHASE17_PLAN.md`. Built and tested on 5 December 2026.
 | 2026-11-29 | River crossings cost `army.riverCrossingCost` (600) extra movement instead of ending movement; free where the region city on either bank has Highways (top roads); an army with full movement can always take one step (owner; changes brief §5.8) | Owner report: armies stuck at rivers and unable to turn back |
 
 ## Balance changes log
+- 2026-12-05 (Phase 17c-2): new `attrition.coldSeaLat` 55 (cold at sea); `ocean_navigation` Latin West origin 1420 → 1350 with `earliestYear` 1300; `atlantic_contact` window 1450 → 1300 (first real crossing; computer realms from `aiFromYear` 1450).
 - 2026-12-05 (Phase 17c-1): new `rivers.floodDeathsBp` 1500, `rivers.floodOrderBp` 2000, `rivers.floodGrowthBp` 100, `rivers.floodYears` 5, `rivers.floodReachTiles` 1 (2 reached towns 70 km away, such as Kaifeng in 1128, which the sources don't name).
 - 2026-12-05 (Phase 17b-2): `battle.faceOpposite` 1 and `battle.carryOverPct` 75 (blows carry over); spears vs horse 190 to keep brief §6; `sea.stormChanceBp` [40, 250], `sea.stormSeasons`, `sea.stormSinkBp` 2500, `sea.stormLossBp` 1500 (N6); `attrition.coldBp` [600,1000,300,500], `coldTownPct` 25, `acclimatiseWinters` 3, `sandstormChanceBp` [300,600], `sandstormLossBp` [200,800] (N7, N8); `order.contentBp` 11500 (N10; 9500 marked almost every town content); `economy.realmUpkeepPctPerTown` 2, `realmUpkeepFreeTowns` 8, `realmUpkeepMaxPct` 60, `construction.levelCostPct` [100,100,110,130,160,200], `ai.richMaxSteps` 3, `ai.garrisonExtraByDifficulty` [0,0,1,2], `ai.maxWarsByDifficulty` [2,2,3,3], `ai.fieldArmyPerSettlementsByDifficulty` [3,3,2,2] (N11: median treasury on Normal 2.9 → 1.0 years of income); siege works: war elephants count like siege engines (owner request).
 - 2026-12-05 (Phase 17b-1): new `battle.defeatsToBreak` 3, `hugeArmyMen` 2400, `wearinessTurns` 4, `wearinessMorale` 2, `scatterPctPerDefeat` 10, `scatterMaxPct` 40 (N9); `siege.storeFarmBpPerYear` 4000, `storesLessPctByTier` [0,0,0,0,0,50,100], `insideArmyUse` 1, `hungerMorale` 1, `surrenderAfterTurns` 4 (N4); `siege.equipmentNeeded` [0..5], `equipmentPerSiegeUnit` 2 (N5); `siege.wallMissilePct` [0,10,15,20,25,30] (N3; first tried up to 60, which made archer garrisons all but untakeable); `battle.matchupPct` gains charge-vs-light 140, missiles-vs-unarmoured 125, camels-vs-horse 120 (was in code); `battle.fearMorale` [3, 1] (elephants were 2); `battle.unarmouredMaxArmour` 2 (N2). Siege stores now come from the farming bonus instead of the farms level (same result for farms alone).
