@@ -6,6 +6,7 @@ import {
   MAP_COLS,
   MAP_ROWS,
   armyRulesFrom,
+  landBridgeTiles,
   characterRulesFrom,
   agentRulesFrom,
   fogRulesFrom,
@@ -68,6 +69,7 @@ export function loadWorld(scenarioId = 'regional_slice'): { world: World; data: 
     openOceanTens: Math.ceil((data.balance['map.openOceanKm']!.value as number) / 10),
     riverEastFlag: FLAG.riverEast,
     riverSouthFlag: FLAG.riverSouth,
+    landBridges: landBridgeTiles(data.landBridges, MAP_COLS),
   };
   const settlementTiles: Record<string, [number, number]> = {};
   for (const [id, t] of Object.entries(meta.settlements)) settlementTiles[id] = [t.col, t.row];

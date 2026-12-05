@@ -1133,6 +1133,8 @@ export function App({ map, worker }: { map: MapInput; worker: Comlink.Remote<Wor
     viewRef.current?.setSnow(game.snow);
     // Phase 14a: the season's colours and weather on the 3D map (display only).
     viewRef.current?.setSeason?.(game.season);
+    // Phase 17a (M5): the causeway to Sri Lanka, until the sea breaks it.
+    viewRef.current?.setCauseways?.(game.causeways);
   }, [game, mapReady]);
 
   // First game on page load (the New game dialog opens over it to choose a faction), or the

@@ -9,6 +9,7 @@ import { mayEnter } from '../diplomacy/relations.ts';
 import { armiesByTile } from '../indexes.ts';
 import {
   IMPASSABLE,
+  bridgeTiles,
   currentSnow,
   enterCost,
   isHostile,
@@ -296,10 +297,13 @@ export function landComponents(world: World): Int32Array {
   if (hit) return hit;
   const n = map.cols * map.rows;
   const label = new Int32Array(n);
+  // Land bridges join their shores here whatever the year (a pre-check only: the search decides).
+  const bridges = bridgeTiles(map);
+  const blocked = (t: number) => enterCost(world, t) === IMPASSABLE && !bridges.has(t);
   const stack: number[] = [];
   let next = 0;
   for (let t0 = 0; t0 < n; t0++) {
-    if (label[t0] !== 0 || enterCost(world, t0) === IMPASSABLE) continue;
+    if (label[t0] !== 0 || blocked(t0)) continue;
     next++;
     label[t0] = next;
     stack.push(t0);
@@ -311,7 +315,7 @@ export function landComponents(world: World): Int32Array {
         if (r + dr < 0 || r + dr >= map.rows) continue;
         for (let dc = -1; dc <= 1; dc++) {
           const u = tileOf(map, c + dc, r + dr);
-          if (label[u] !== 0 || enterCost(world, u) === IMPASSABLE) continue;
+          if (label[u] !== 0 || blocked(u)) continue;
           label[u] = next;
           stack.push(u);
         }

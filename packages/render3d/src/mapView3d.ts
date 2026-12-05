@@ -261,6 +261,9 @@ export async function createMapView3D(host: HTMLElement, opts: MapViewOptions): 
   selRing.visible = false;
   fxRoot.add(selRing);
   let pathObj: THREE.Object3D | null = null;
+  /** Phase 17a (M5): land bridges that still stand. */
+  let causewayObj: THREE.Object3D | null = null;
+  let causewayKey = '';
   let tradeObj: THREE.Object3D | null = null;
   let tradeX = 0;
   let tradeList: readonly TradeRouteView[] | null = null;
@@ -840,6 +843,9 @@ export async function createMapView3D(host: HTMLElement, opts: MapViewOptions): 
     if (pathObj)
       pathObj.position.x =
         wrapX(pathObj.userData['x'] as number) - (pathObj.userData['x'] as number);
+    if (causewayObj)
+      causewayObj.position.x =
+        wrapX(causewayObj.userData['x'] as number) - (causewayObj.userData['x'] as number);
     // Trade routes thicken in steps as the camera pulls back, and take the copy of the world
     // nearest the camera.
     const widen = Math.max(1, 2 ** Math.round(Math.log2(Math.max(1, cam.dist / 18))));
@@ -1479,6 +1485,20 @@ export async function createMapView3D(host: HTMLElement, opts: MapViewOptions): 
       selectedArmy = id;
       dirty = true;
     },
+    setCauseways(list) {
+      const key = JSON.stringify(list);
+      if (key === causewayKey) return;
+      causewayKey = key;
+      if (causewayObj) {
+        fxRoot.remove(causewayObj);
+        causewayObj = null;
+      }
+      if (list.length) {
+        causewayObj = causewayMesh(list, field);
+        fxRoot.add(causewayObj);
+      }
+      dirty = true;
+    },
     setPathPreview(path: PathPreview | null) {
       if (pathObj) {
         fxRoot.remove(pathObj);
@@ -1706,6 +1726,39 @@ export async function createMapView3D(host: HTMLElement, opts: MapViewOptions): 
 }
 
 /** A route as a ribbon on the ground, coloured by turn; red at the end of an attack. */
+/** Phase 17a (M5): a sand and rock causeway along each segment, just above the water. */
+function causewayMesh(
+  segments: readonly (readonly [number, number, number, number])[],
+  f: HeightField,
+): THREE.Object3D {
+  const group = new THREE.Group();
+  const sand = new THREE.MeshStandardMaterial({ color: 0xd2c08e, roughness: 0.95 });
+  const rock = new THREE.MeshStandardMaterial({ color: 0x7b7262, roughness: 1 });
+  for (const [x1, z1, x2, z2] of segments) {
+    const a = new THREE.Vector3(x1, Math.max(0, heightAt(f, x1, z1)) + 0.02, z1);
+    const b = new THREE.Vector3(x2, Math.max(0, heightAt(f, x2, z2)) + 0.02, z2);
+    const seg = new THREE.Vector3().subVectors(b, a);
+    const len = seg.length();
+    const bank = new THREE.Mesh(new THREE.BoxGeometry(0.34, 0.05, len + 0.2), sand);
+    bank.position.copy(a).addScaledVector(seg, 0.5);
+    bank.lookAt(b.x, bank.position.y, b.z);
+    group.add(bank);
+    // Stones along both edges, at fixed places (display only).
+    for (let i = 0; i < 6; i++) {
+      const t = (i + 0.5) / 6;
+      const side = i % 2 ? 0.17 : -0.17;
+      const stone = new THREE.Mesh(new THREE.DodecahedronGeometry(0.05 + (i % 3) * 0.012), rock);
+      stone.position.copy(a).addScaledVector(seg, t);
+      stone.position.x += (side * -seg.z) / Math.max(0.001, len);
+      stone.position.z += (side * seg.x) / Math.max(0.001, len);
+      stone.position.y += 0.03;
+      group.add(stone);
+    }
+  }
+  group.userData['x'] = segments[0]?.[0] ?? 0;
+  return group;
+}
+
 function pathMesh(path: PathPreview, f: HeightField, cols: number): THREE.Object3D {
   const TURN = [0xfff1a8, 0x9fe0ff, 0xc8a8ff, 0xffb37a, 0x9cf0a6];
   const group = new THREE.Group();

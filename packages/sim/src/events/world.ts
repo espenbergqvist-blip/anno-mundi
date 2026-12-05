@@ -14,6 +14,7 @@ import { generateFamily, type LifeState } from '../characters/life.ts';
 import type { World } from '../economy/world.ts';
 import { startWar } from '../military/war.ts';
 import { launchShip } from '../military/fleets.ts';
+import { IMPASSABLE, bridgeOpen, bridgeTiles, enterCost, tileOf } from '../military/movement.ts';
 import { rollBp, type RngState } from '../rng.ts';
 import type { GameState } from '../state.ts';
 import { startingTechs } from '../tech/tech.ts';
@@ -31,7 +32,8 @@ export interface WorldEventDef {
     | 'treasureFleets'
     | 'atlanticContact'
     | 'polynesian'
-    | 'mongolSplit';
+    | 'mongolSplit'
+    | 'bridgeBreach';
   title: string;
   text: string;
   yearFrom: number;
@@ -112,6 +114,8 @@ export function worldEventEligible(world: World, s: GameState, def: WorldEventDe
       return !!s.settlements[str(def.params, 'settlement')]?.dormant;
     case 'mongolSplit':
       return mongolSplitDue(s, def);
+    case 'bridgeBreach':
+      return true;
   }
 }
 
@@ -390,8 +394,54 @@ export function fireWorldEvent(
       }
       break;
     }
+    case 'bridgeBreach': {
+      // Phase 17a (M5): the land bridge is sea from this year (movement reads the year); an army
+      // standing on it wades to the nearest free shore.
+      s = offBridges(world, s);
+      events.push({
+        type: 'WorldEvent',
+        event: def.id,
+        faction: null,
+        settlement: (p['settlement'] as string | undefined) ?? null,
+      });
+      break;
+    }
   }
   return { state: s, events, rng };
+}
+
+/** Armies on a closed land bridge move to the nearest free land tile (ties: lowest tile index). */
+function offBridges(world: World, s: GameState): GameState {
+  const map = world.map;
+  if (!map) return s;
+  const bridges = bridgeTiles(map);
+  const year = yearOf(s);
+  const taken = new Set(stableIds(s.armies).map((id) => s.armies[id]!.tile));
+  let armies = s.armies;
+  for (const id of stableIds(s.armies)) {
+    const a = s.armies[id]!;
+    if (!bridges.has(a.tile) || bridgeOpen(map, a.tile, year)) continue;
+    const c = a.tile % map.cols;
+    const r = Math.floor(a.tile / map.cols);
+    let to: number | null = null;
+    for (let d = 1; d <= 6 && to === null; d++) {
+      const ring: number[] = [];
+      for (let dr = -d; dr <= d; dr++)
+        for (let dc = -d; dc <= d; dc++) {
+          if (Math.max(Math.abs(dr), Math.abs(dc)) !== d) continue;
+          if (r + dr < 0 || r + dr >= map.rows) continue;
+          const t = tileOf(map, c + dc, r + dr);
+          if (!taken.has(t) && !bridges.has(t) && enterCost(world, t) !== IMPASSABLE) ring.push(t);
+        }
+      ring.sort((x, y) => x - y);
+      to = ring[0] ?? null;
+    }
+    if (to === null) continue;
+    taken.delete(a.tile);
+    taken.add(to);
+    armies = { ...armies, [id]: { ...a, tile: to } };
+  }
+  return armies === s.armies ? s : { ...s, armies };
 }
 
 function infect(s: GameState, sid: string, years: number): GameState {

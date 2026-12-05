@@ -5,6 +5,7 @@ import { ambitionsView, crisisStoriesView } from './workerAmbitions.ts';
 import { prosperity } from './prosperity.ts';
 import { walkedRoute } from './trails.ts';
 import { isIdle } from './idle.ts';
+import { causewaySegments, type Segment } from './causeway.ts';
 import * as Comlink from 'comlink';
 import { gunzipSync, gzipSync, strFromU8, strToU8 } from 'fflate';
 import {
@@ -29,6 +30,9 @@ import {
   buildOptions,
   findPath,
   currentSnow,
+  IMPASSABLE,
+  enterCost,
+  tileOf,
   moveStepCost,
   chebyshev,
   isHostile,
@@ -127,6 +131,7 @@ import {
   buildGameWorld,
   buildingById,
   factionById,
+  landBridges,
   mapMeta,
   regionSettlement,
   regionTypes,
@@ -159,6 +164,8 @@ export interface WorkerGameView {
   winterSeverity: number;
   /** Phase 17a (M4): this turn's snow levels per hemisphere (with the winter's shift). */
   snow: { north: number; south: number };
+  /** Phase 17a (M5): causeway segments of land bridges that still stand (tile units). */
+  causeways: readonly Segment[];
   playerFactionId: string | null;
   /** Hot-seat (Phase 8): every human player and whose turn it is. */
   hotseat: {
@@ -399,6 +406,26 @@ function standingOf(
 }
 
 /** Phase 17a (M13): how we stand with another realm, for the label beside Negotiate. */
+const causewayCache = new Map<string, Segment[]>();
+/** Causeway segments of the land bridges still standing in `year` (Phase 17a, M5). */
+function causewaysIn(year: number | undefined): Segment[] {
+  const map = world.map;
+  if (!map || year === undefined) return [];
+  const out: Segment[] = [];
+  for (const b of landBridges) {
+    if (year >= b.untilYear) continue;
+    let segs = causewayCache.get(b.id);
+    if (!segs) {
+      segs = causewaySegments(b.tiles, (c, r) =>
+        r >= 0 && r < map.rows ? enterCost(world, tileOf(map, c, r)) !== IMPASSABLE : false,
+      );
+      causewayCache.set(b.id, segs);
+    }
+    out.push(...segs);
+  }
+  return out;
+}
+
 function relationTo(s: GameState, me: string | null, other: string): string | null {
   if (!me || other === me || other === 'independent' || !factionById.has(other)) return null;
   if (overlordOf(s, other) === me) return 'yourVassal';
@@ -576,6 +603,7 @@ function view(): WorkerGameView {
     revision,
     winterSeverity: s.meta.winterSeverity,
     snow: currentSnow(s),
+    causeways: causewaysIn(currentSnow(s).year),
     playerFactionId: playerFaction(),
     hotseat: {
       players: game().players.map((p) => ({

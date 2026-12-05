@@ -12,6 +12,8 @@ import {
   CultureFileSchema,
   FactionFileSchema,
   MapMetaSchema,
+  LandBridgeFileSchema,
+  landBridgeTiles,
   ReligionFileSchema,
   ResourceFileSchema,
   ScenarioSchema,
@@ -55,6 +57,7 @@ import {
 } from '@anno/sim';
 import balanceJson from '../../../data/balance.json';
 import metaJson from '../../../data/map/tiles.meta.json';
+import landBridgesJson from '../../../data/map/land_bridges.json';
 import regionsJson from '../../../data/map/regions.json';
 import resourcesJson from '../../../data/resources.json';
 import sourcesJson from '../../../data/sources.json';
@@ -203,6 +206,8 @@ export const scenario = (() => {
 })();
 export const balance = BalanceSchema.parse(balanceJson);
 export const mapMeta = MapMetaSchema.parse(metaJson);
+/** Phase 17a (M5): land bridges as raw records (for the renderers) and as tile indices (for the rules). */
+export const landBridges = LandBridgeFileSchema.parse(landBridgesJson);
 
 interface RegionsFile {
   regions: {
@@ -262,7 +267,11 @@ const settlementTiles = Object.fromEntries(
 
 /** A world built before the map arrived, with the map added (speed pass: not built twice). */
 export function addMap(world: World, map: WorldMap): World {
-  return withMap(world, map, settlementTiles);
+  return withMap(
+    world,
+    { ...map, landBridges: map.landBridges ?? landBridgeTiles(landBridges, map.cols) },
+    settlementTiles,
+  );
 }
 
 /** The static world of the chosen scenario, for the simulation (map optional for economy-only use). */

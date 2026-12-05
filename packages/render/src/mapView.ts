@@ -136,6 +136,11 @@ export interface MapView {
   /** Shows snow for the given levels, cross-fading from the previous ones. */
   setSnow(levels: SnowLevels): void;
   /**
+   * Phase 17a (M5): land bridges that still stand, as line segments [x1, y1, x2, y2] in tile units
+   * (tile centres at +0.5); drawn as a sand and rock causeway. An empty list removes them.
+   */
+  setCauseways?(segments: readonly (readonly [number, number, number, number])[]): void;
+  /**
    * Phase 14a (3D map): the season for the colour grade and the weather (display only). The game
    * has summer and winter turns (null in one-turn-a-year games); spring and autumn are previews.
    */
@@ -224,6 +229,7 @@ export async function createMapView(host: HTMLElement, opts: MapViewOptions): Pr
   const snowGroup = new Container();
   snowGroup.addChild(snowLayers[0], snowLayers[1]);
   const pathLayer = new Graphics();
+  const causewayLayer = new Graphics();
   const armyLayer = new Container();
   const agentLayer = new Container();
   const fogLayer = new Container();
@@ -233,6 +239,7 @@ export async function createMapView(host: HTMLElement, opts: MapViewOptions): Pr
     tiles,
     politicalLayer,
     snowGroup,
+    causewayLayer,
     fogLayer,
     alertLayer,
     markerLayer,
@@ -793,6 +800,7 @@ export async function createMapView(host: HTMLElement, opts: MapViewOptions): Pr
       layoutAgents(range);
       layoutFog(range);
       layoutPath(range);
+      layoutCauseways(range);
       layoutKey = key;
       layoutDirty = false;
     } else if (armiesGliding || glides.size) {
@@ -1073,6 +1081,41 @@ export async function createMapView(host: HTMLElement, opts: MapViewOptions): Pr
       }
     }
     for (let k = n; k < fogSprites.length; k++) fogSprites[k]!.visible = false;
+  }
+
+  // ---- Land bridges (Phase 17a, M5) ----
+  let causeways: readonly (readonly [number, number, number, number])[] = [];
+  function layoutCauseways(range: LayoutRange): void {
+    causewayLayer.clear();
+    if (causeways.length === 0) return;
+    const w = Math.max(2, cam.ppt * 0.45);
+    const kFirst = Math.ceil((range.left - map.cols - 1) / map.cols);
+    for (let k = kFirst; k * map.cols < range.right; k++) {
+      const shift = k * map.cols - originX;
+      for (const [x1, y1, x2, y2] of causeways) {
+        const a = { x: (x1 + shift) * cam.ppt, y: y1 * cam.ppt };
+        const b = { x: (x2 + shift) * cam.ppt, y: y2 * cam.ppt };
+        // Wet rock under a band of sand, with stones dotted along it.
+        causewayLayer
+          .moveTo(a.x, a.y)
+          .lineTo(b.x, b.y)
+          .stroke({ color: '#6f6656', width: w * 1.5, cap: 'round' });
+        causewayLayer
+          .moveTo(a.x, a.y)
+          .lineTo(b.x, b.y)
+          .stroke({ color: '#d8c79a', width: w, cap: 'round' });
+        for (let i = 1; i < 4; i++) {
+          const t = i / 4;
+          causewayLayer
+            .circle(
+              a.x + (b.x - a.x) * t,
+              a.y + (b.y - a.y) * t + (i % 2 ? w * 0.18 : -w * 0.18),
+              w * 0.16,
+            )
+            .fill({ color: '#8a7f6a' });
+        }
+      }
+    }
   }
 
   // ---- Path preview ----
@@ -1439,6 +1482,10 @@ export async function createMapView(host: HTMLElement, opts: MapViewOptions): Pr
               scale: patternScale(),
             }
           : null;
+      layoutDirty = true;
+    },
+    setCauseways(list) {
+      causeways = list;
       layoutDirty = true;
     },
     setSnow(levels) {

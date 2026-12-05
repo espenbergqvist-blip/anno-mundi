@@ -37,6 +37,7 @@ describe('world events (Phase 7, brief §5.12)', { timeout: 60_000 }, () => {
         'little_ice_age',
         'mongol_successors',
         'norman_adventurers',
+        'rama_setu_breach',
         'rise_of_mali',
         'rise_of_mongols',
         'schism_1054',

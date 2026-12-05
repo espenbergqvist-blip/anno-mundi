@@ -69,6 +69,31 @@ export interface WorldMap {
   regionType?: readonly string[];
   riverEastFlag: number;
   riverSouthFlag: number;
+  /** Phase 17a (M5): water tiles armies may walk until a year (data/map/land_bridges.json). */
+  landBridges?: readonly LandBridgeTiles[];
+}
+
+/** A land bridge as tile indices: open on foot (and closed to ships) before `untilYear`. */
+export interface LandBridgeTiles {
+  id: string;
+  tiles: readonly number[];
+  untilYear: number;
+}
+
+/** data/map/land_bridges.json records → tile indices on a map `cols` wide. */
+export function landBridgeTiles(
+  bridges: readonly {
+    id: string;
+    tiles: readonly (readonly [number, number])[];
+    untilYear: number;
+  }[],
+  cols: number,
+): LandBridgeTiles[] {
+  return bridges.map((b) => ({
+    id: b.id,
+    tiles: b.tiles.map(([c, r]) => r * cols + c),
+    untilYear: b.untilYear,
+  }));
 }
 
 export interface ResourceInfo {

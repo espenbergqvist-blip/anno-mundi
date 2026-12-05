@@ -54,12 +54,42 @@ export function enterCost(world: World, tile: number): number {
   return cost === undefined ? IMPASSABLE : cost;
 }
 
+/**
+ * What a step's cost depends on besides the map: this turn's snow levels and (Phase 17a, M5) the
+ * year, which says whether a land bridge is still open. Without a year every bridge is closed.
+ */
+export interface StepConditions {
+  north: number;
+  south: number;
+  year?: number;
+}
+
 /** Snow levels for the current turn (north/south), from the season and the turn's winter severity. */
-export function currentSnow(state: GameState): { north: number; south: number } {
+export function currentSnow(state: GameState): StepConditions {
   const d = dateOfTurn(state.meta.turn, state.meta.pacing, state.meta.startYear);
   // Phase 17a (M4): each winter's snowline lies a little north or south of the usual one.
   const shift = snowShift(state.meta.seed, state.meta.turn, state.rules.snowShiftMax ?? 0);
-  return snowLevels(d.season, state.meta.winterSeverity, shift);
+  return { ...snowLevels(d.season, state.meta.winterSeverity, shift), year: d.year };
+}
+
+const bridgeTables = new WeakMap<WorldMap, ReadonlyMap<number, number>>();
+
+/** Land-bridge tiles → the year they close (Phase 17a, M5). */
+export function bridgeTiles(map: WorldMap): ReadonlyMap<number, number> {
+  let t = bridgeTables.get(map);
+  if (!t) {
+    const m = new Map<number, number>();
+    for (const b of map.landBridges ?? []) for (const tile of b.tiles) m.set(tile, b.untilYear);
+    bridgeTables.set(map, (t = m));
+  }
+  return t;
+}
+
+/** Is this tile a land bridge that can still be walked in `year`? */
+export function bridgeOpen(map: WorldMap, tile: number, year: number | undefined): boolean {
+  if (year === undefined) return false;
+  const until = bridgeTiles(map).get(tile);
+  return until !== undefined && year < until;
 }
 
 /** A tile's flags; 0 off the top or bottom of the map (columns wrap). */
@@ -120,7 +150,7 @@ export function riverCost(
 export function moveStepCost(
   world: World,
   state: GameState,
-  snow: { north: number; south: number },
+  snow: StepConditions,
   fromCol: number,
   fromRow: number,
   dc: number,
@@ -138,7 +168,7 @@ export function moveStepCost(
  */
 export function stepCost(
   world: World,
-  snow: { north: number; south: number },
+  snow: StepConditions,
   fromCol: number,
   fromRow: number,
   dc: number,
@@ -149,7 +179,11 @@ export function stepCost(
   if (row < 0 || row >= map.rows) return IMPASSABLE;
   const to = tileOf(map, fromCol + dc, row);
   let cost = enterCost(world, to);
-  if (cost === IMPASSABLE) return IMPASSABLE;
+  if (cost === IMPASSABLE) {
+    // Phase 17a (M5): a land bridge is walked like open plains while it stands.
+    if (!bridgeOpen(map, to, snow.year)) return IMPASSABLE;
+    cost = world.army.terrainCost[0] ?? 100;
+  }
   const width = map.rowWidthPct[row] ?? 100;
   if (dr === 0) cost = Math.trunc((cost * width) / 100);
   else if (dc !== 0) cost = Math.trunc((cost * (100 + width)) / 200);

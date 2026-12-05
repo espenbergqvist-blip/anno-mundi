@@ -597,3 +597,12 @@ All five crises (`data/crises/crises.json`) are `estimated` from model knowledge
 - **Plague losses.** A stricken town loses 15% of its people a year at Normal (Hard 17%, Very hard 20%, Easy 9%) for the plague's three years; this approaches the often-cited third of Europe's people. Estimates for the Black Death range from about 25% to over 50%; the game sits at the lower end, because losses also fall on towns the plague reaches late. Care for the sick (60% of the losses) and quarantine (Ragusa's 30- and 40-day isolation is from 1377, after the first wave) are game abstractions.
 - **Crusader States (`latin_jerusalem`) [U].** One realm stands for the Kingdom of Jerusalem, the County of Edessa, the Principality of Antioch and the County of Tripoli. It allows women to rule, because heiresses such as Melisende held the crown of Jerusalem. Alternative: separate counties, or male rule as in most Latin realms.
 - **Submission to the Mongols.** Many cities and rulers that submitted kept their lands and paid tribute; many that resisted were destroyed. The game reduces this to tribute and peace, or war.
+
+## Phase 17a: Adam's Bridge (Rama Setu)
+
+`data/map/land_bridges.json` and the world event `rama_setu_breach` are `estimated` from model knowledge and need verification.
+
+- **The walkable causeway [U].** A popular tradition says that people could walk across the chain of shoals between Rameswaram and Mannar until a cyclone broke it in 1480. It is often traced to temple records. Historians and geologists dispute two things: that it was ever walkable in historical times, and the date. The game follows the owner's choice: open on foot until 1480, then sea.
+- **Alternatives.** (1) No land crossing at all; the shoals were only ever crossed by boat. (2) A crossing at low tide only, for small parties.
+- **Ships.** Before 1480, ships may not sail through the two bridge tiles, so they go round Sri Lanka. After 1480 the strait is open to fleets. In reality the shoals stayed too shallow for large ships long after that.
+- **Map.** On the game's map, the crossing is two water tiles: the Pamban channel (mainland to Rameswaram island) and Adam's Bridge (island to Mannar).

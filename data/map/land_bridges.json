@@ -1,0 +1,17 @@
+[
+  {
+    "id": "rama_setu",
+    "name": "Adam's Bridge (Rama Setu)",
+    "tiles": [
+      [1036, 250],
+      [1039, 251]
+    ],
+    "untilYear": 1480,
+    "why": "Two water tiles join the mainland, Rameswaram island and Mannar on the baked map: the Pamban channel and the shoal chain of Adam's Bridge. Armies may walk them until the owner's date of 1480; ships must sail round Sri Lanka until then.",
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "[U] Tradition (often traced to temple records) says the causeway was walkable until a cyclone broke it in 1480; historians dispute both the walkable causeway and the date. Date chosen by the owner. Model knowledge — needs verification."
+    }
+  }
+]

@@ -9,7 +9,14 @@ import { canSailDeep, type World } from '../economy/world.ts';
 import type { GameEvent } from '../events.ts';
 import type { GameState } from '../state.ts';
 import { sortedIds, stableIds } from '../util/sortedIds.ts';
-import { isHostile, occupancy, settlementsOn, tileOf } from './movement.ts';
+import {
+  bridgeOpen,
+  currentSnow,
+  isHostile,
+  occupancy,
+  settlementsOn,
+  tileOf,
+} from './movement.ts';
 import { record } from './combat.ts';
 import type { ArmyState } from './state.ts';
 
@@ -96,6 +103,11 @@ export function isSea(world: World, tile: number): boolean {
   return isWaterKey(map.terrainKeys[map.terrain[tile] ?? 0] ?? '');
 }
 
+/** A sea tile a fleet may sail this turn: not a land bridge that still stands (Phase 17a, M5). */
+export function sailable(world: World, state: GameState, tile: number): boolean {
+  return isSea(world, tile) && !bridgeOpen(world.map!, tile, currentSnow(state).year);
+}
+
 /** Open ocean (brief §4): sailable only with deep-water skill. Old maps without distances have none. */
 export function isOpenOcean(world: World, tile: number): boolean {
   const map = world.map!;
@@ -173,6 +185,8 @@ export function findSeaPath(
 ): { tiles: number[]; costs: number[] } | null {
   const map = world.map;
   if (!map || start === goal || !isSea(world, goal)) return null;
+  const year = currentSnow(state).year;
+  if (bridgeOpen(map, goal, year)) return null;
   const deep = canSailDeep(world, faction, state);
   const others = fleetAt(state);
   const cols = map.cols;
@@ -209,7 +223,7 @@ export function findSeaPath(
       for (let dc = -1; dc <= 1; dc++) {
         if ((dr === 0 && dc === 0) || r + dr < 0 || r + dr >= map.rows) continue;
         const n = tileOf(map, c + dc, r + dr);
-        if (closed.has(n) || !isSea(world, n)) continue;
+        if (closed.has(n) || !isSea(world, n) || bridgeOpen(map, n, year)) continue;
         if (!deep && isOpenOcean(world, n)) continue;
         const o = others.get(n);
         if (o !== undefined && state.fleets[o]!.owner !== faction && n !== goal) continue;
@@ -247,6 +261,7 @@ export function validateFleetCommand(
       for (const t of cmd.path) {
         if (chebyshev(world, prev, t) !== 1) return 'the route is not continuous';
         if (!isSea(world, t)) return 'fleets sail only on the sea';
+        if (!sailable(world, state, t)) return 'a land bridge blocks the way: sail round it';
         if (!canSailDeep(world, f.owner, state) && isOpenOcean(world, t))
           return 'that route crosses open ocean: your people lack deep-water skill';
         prev = t;

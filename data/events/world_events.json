@@ -464,5 +464,23 @@
       "sourceIds": [],
       "note": "brief §5.12: Aotearoa settled about 1250–1300 [U] dates debated; conditional force, never a script; model knowledge — needs verification"
     }
+  },
+  {
+    "id": "rama_setu_breach",
+    "kind": "bridgeBreach",
+    "title": "The sea breaks Adam's Bridge",
+    "text": "A great storm tears through the chain of shoals between Rameswaram and Mannar. Where travellers once crossed on foot from India to Lanka, the sea now runs, and the crossing can be made only by boat.",
+    "yearFrom": 1480,
+    "yearTo": 1481,
+    "chancePerYearBp": 10000,
+    "params": {
+      "bridge": "rama_setu",
+      "settlement": "rameswaram"
+    },
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "[U] Traditional account of a cyclone breaking the causeway in 1480; disputed by historians; date chosen by the owner (Phase 17a, M5). Model knowledge — needs verification."
+    }
   }
 ]

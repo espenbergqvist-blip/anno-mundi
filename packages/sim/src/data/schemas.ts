@@ -486,6 +486,21 @@ export const NamedSeaSchema = z
   .strict();
 export const NamedSeasFileSchema = z.array(NamedSeaSchema);
 
+/** Phase 17a (M5): water tiles armies may walk until a year; ships may not cross them until then. */
+export const LandBridgeSchema = z
+  .object({
+    id: IdSchema,
+    name: z.string().min(3),
+    /** [col, row] on the baked map; each must be water. */
+    tiles: z.array(z.tuple([z.number().int().min(0), z.number().int().min(0)])).min(1),
+    untilYear: z.number().int().min(1000).max(1600),
+    why: z.string().min(20),
+    provenance: ProvenanceSchema,
+  })
+  .strict();
+export type LandBridge = z.infer<typeof LandBridgeSchema>;
+export const LandBridgeFileSchema = z.array(LandBridgeSchema);
+
 export const RegionOverrideSchema = z
   .object({
     tile: z.tuple([z.number().int().min(0).max(1439), z.number().int().min(0).max(511)]),
@@ -767,6 +782,7 @@ export const WorldEventSchema = z
       'atlanticContact',
       'polynesian',
       'mongolSplit',
+      'bridgeBreach',
     ]),
     title: z.string().min(3),
     text: z.string().min(40),

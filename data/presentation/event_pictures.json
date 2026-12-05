@@ -551,5 +551,11 @@
     "scene": "river",
     "setting": "latin",
     "ownSetting": true
+  },
+  {
+    "event": "rama_setu_breach",
+    "scene": "voyage",
+    "setting": "south_asia",
+    "ship": "indian"
   }
 ]
