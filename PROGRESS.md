@@ -1,6 +1,19 @@
 # PROGRESS
 
 ## Current phase
+**Phase 17a — The owner's list, part 1: the minor fixes M1–M14** (`docs/PHASE17_PROMPT.md`). Started 5 December 2026 on the `phase-17a` branch; Phase 17 split into 17a (minor fixes), 17b (noticeable updates N1–N13) and 17c (major changes J1–J4). The owner was away during the build and asked for the recommended option on every question:
+- existing second-faith temples stay;
+- save names like `1043-Summer-Byzantium`;
+- the rules and both maps use the same snow;
+- Adam's Bridge is walkable until 1480 and ships go round;
+- a town is idle when something is allowed, ignoring cost.
+
+Plan: `docs/PHASE17_PLAN.md`. Built and tested on 5 December 2026.
+- **Save format 17** (siege `fresh`, `rules.snowShiftMax`), with a migration and a format-16 fixture.
+- **Golden hash changed on purpose** to `31156dc7e950bf39` (only the save version differs).
+
+Report: `docs/PHASE17A_REPORT.md`; playtest: `docs/PLAYTEST_PHASE_17A.md`. Waiting for the owner's approval.
+
 **Phase 16b — Ready for the world, part 2: ready for players** (Build Prompt v3, Pillars F7 and H). Started 3 December 2026 on the `phase-16b` branch. Owner decisions: about 30 achievements, all visible; games enter the Hall of Chronicles at their end or when the player chooses; the owner sits beside each newcomer in the playtests; build first (part 1), then pause for the playtests and fix their findings (part 2). Plan: `docs/PHASE16_PLAN.md` (16b section). **Part 1 built and tested on 3 December 2026:** 35 achievements, the Hall of Chronicles, screenshot tests (22 windows and screens compared with approved pictures; 8 map views pictured and checked to draw), sound tests with a fairer loudness rule, the playtest kit (`docs/playtest/`), and two owner bug reports (the empty-garrison line; unit icons in training, 97 unit types). Also fixed: the worker now plays the scenario named in the address; quick turns can no longer save the same turn twice and skip one. **Part 1 approved by the owner on 3 December 2026, tagged `phase-16b-part1`, merged to `main` and deployed.** Part 2 (the owner's playtests and their fixes) follows. Report: `docs/PHASE16B_REPORT.md`; playtest: `docs/PLAYTEST_PHASE_16B.md`.
 
 **Phase 16a — Ready for the world, part 1: safe and installable** (Build Prompt v3, Pillar G). Started 3 December 2026 on the `phase-16a` branch; Phase 16 split into 16a and 16b by owner decision. Owner decisions: error reports as a prefilled GitHub issue the player sends; device checks on the owner's Mac only (Chrome, Firefox, WebKit); no desktop app for now. Plan: `docs/PHASE16_PLAN.md`. Built and tested on 3 December 2026: rolling autosaves with recovery, install and offline play, problem reports, faster first start, Firefox and WebKit checks, credits roll. **Approved by the owner on 3 December 2026, tagged `phase-16a`, merged to `main` and deployed.** The credit in the roll stays "The Anno Mundi project" until the owner chooses otherwise. Report: `docs/PHASE16A_REPORT.md`; playtest: `docs/PLAYTEST_PHASE_16A.md`.
