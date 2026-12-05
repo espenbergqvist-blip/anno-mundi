@@ -1,0 +1,874 @@
+[
+  {
+    "id": "greek_xenon",
+    "name": "Xenōn",
+    "category": "unique",
+    "levels": [
+      {
+        "level": 1,
+        "name": "Xenōn",
+        "minTier": 2,
+        "cost": 850,
+        "years": 2,
+        "effects": [
+          {
+            "kind": "healthBp",
+            "value": 600
+          },
+          {
+            "kind": "orderBp",
+            "value": 100
+          }
+        ]
+      },
+      {
+        "level": 2,
+        "name": "Monastic xenōn",
+        "minTier": 3,
+        "cost": 1900,
+        "years": 3,
+        "effects": [
+          {
+            "kind": "healthBp",
+            "value": 1200
+          },
+          {
+            "kind": "growthBp",
+            "value": 25
+          },
+          {
+            "kind": "orderBp",
+            "value": 150
+          }
+        ]
+      }
+    ],
+    "cityOnly": false,
+    "castleOnly": false,
+    "coastal": false,
+    "requiresResource": [],
+    "requiresReligion": null,
+    "requiresCulture": "greek",
+    "nameByCulture": {},
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "Hospital-hostels (xenōnes) run by churches, monasteries and the court, such as the one attached to the Pantokratōr monastery in Constantinople (12th century). Phase 17b N1 culture flair. Building type: model knowledge — needs verification. Effects and costs invented for game balance."
+    }
+  },
+  {
+    "id": "greek_kommerkion",
+    "name": "Kommerkion",
+    "category": "unique",
+    "levels": [
+      {
+        "level": 1,
+        "name": "Customs post",
+        "minTier": 2,
+        "cost": 900,
+        "years": 2,
+        "effects": [
+          {
+            "kind": "tradeBp",
+            "value": 1000
+          },
+          {
+            "kind": "taxBp",
+            "value": 200
+          }
+        ]
+      },
+      {
+        "level": 2,
+        "name": "Kommerkion",
+        "minTier": 3,
+        "cost": 2000,
+        "years": 3,
+        "effects": [
+          {
+            "kind": "tradeBp",
+            "value": 1800
+          },
+          {
+            "kind": "taxBp",
+            "value": 400
+          }
+        ]
+      }
+    ],
+    "cityOnly": false,
+    "castleOnly": false,
+    "coastal": false,
+    "requiresResource": [],
+    "requiresReligion": null,
+    "requiresCulture": "greek",
+    "nameByCulture": {},
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "The kommerkion, the imperial duty on goods in trade, collected by kommerkiarioi at ports and frontier posts. Phase 17b N1 culture flair. Building type: model knowledge — needs verification. Effects and costs invented for game balance."
+    }
+  },
+  {
+    "id": "caucasian_tower_stronghold",
+    "name": "Tower-houses",
+    "category": "unique",
+    "levels": [
+      {
+        "level": 1,
+        "name": "Watchtower",
+        "minTier": 2,
+        "cost": 800,
+        "years": 2,
+        "effects": [
+          {
+            "kind": "orderBp",
+            "value": 150
+          },
+          {
+            "kind": "garrisonSlots",
+            "value": 1
+          }
+        ]
+      },
+      {
+        "level": 2,
+        "name": "Tower-house village",
+        "minTier": 3,
+        "cost": 1700,
+        "years": 3,
+        "effects": [
+          {
+            "kind": "orderBp",
+            "value": 250
+          },
+          {
+            "kind": "garrisonSlots",
+            "value": 1
+          },
+          {
+            "kind": "farmBp",
+            "value": 500
+          }
+        ]
+      }
+    ],
+    "cityOnly": false,
+    "castleOnly": false,
+    "coastal": false,
+    "requiresResource": [],
+    "requiresReligion": null,
+    "requiresCulture": "caucasian",
+    "nameByCulture": {},
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "Stone defensive towers of the Caucasus highlands, best known from Svaneti; dating of surviving towers is debated [U]. Phase 17b N1 culture flair. Building type: model knowledge — needs verification. Effects and costs invented for game balance."
+    }
+  },
+  {
+    "id": "caucasian_marani",
+    "name": "Marani",
+    "category": "unique",
+    "levels": [
+      {
+        "level": 1,
+        "name": "Marani",
+        "minTier": 2,
+        "cost": 800,
+        "years": 2,
+        "effects": [
+          {
+            "kind": "farmBp",
+            "value": 1000
+          },
+          {
+            "kind": "tradeBp",
+            "value": 500
+          }
+        ]
+      },
+      {
+        "level": 2,
+        "name": "Great marani",
+        "minTier": 3,
+        "cost": 1800,
+        "years": 3,
+        "effects": [
+          {
+            "kind": "farmBp",
+            "value": 2000
+          },
+          {
+            "kind": "tradeBp",
+            "value": 1000
+          }
+        ]
+      }
+    ],
+    "cityOnly": false,
+    "castleOnly": false,
+    "coastal": false,
+    "requiresResource": [],
+    "requiresReligion": null,
+    "requiresCulture": "caucasian",
+    "nameByCulture": {},
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "The marani, a wine cellar where wine is made and kept in great clay jars (qvevri) buried in the ground; winemaking was common to Georgia and Armenia. Phase 17b N1 culture flair. Building type: model knowledge — needs verification. Effects and costs invented for game balance."
+    }
+  },
+  {
+    "id": "arab_dar_al_tiraz_workshop",
+    "name": "Dār al-Ṭirāz",
+    "category": "unique",
+    "levels": [
+      {
+        "level": 1,
+        "name": "Ṭirāz workshop",
+        "minTier": 2,
+        "cost": 900,
+        "years": 2,
+        "effects": [
+          {
+            "kind": "tradeBp",
+            "value": 1000
+          },
+          {
+            "kind": "taxBp",
+            "value": 200
+          }
+        ]
+      },
+      {
+        "level": 2,
+        "name": "Dār al-Ṭirāz",
+        "minTier": 3,
+        "cost": 2000,
+        "years": 3,
+        "effects": [
+          {
+            "kind": "tradeBp",
+            "value": 1800
+          },
+          {
+            "kind": "taxBp",
+            "value": 400
+          },
+          {
+            "kind": "orderBp",
+            "value": 100
+          }
+        ]
+      }
+    ],
+    "cityOnly": false,
+    "castleOnly": false,
+    "coastal": false,
+    "requiresResource": [],
+    "requiresReligion": null,
+    "requiresCulture": "arab",
+    "nameByCulture": {},
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "State textile workshops weaving inscribed ṭirāz cloth for the court and as robes of honour; well known under the Fatimids in Egypt. Phase 17b N1 culture flair. Building type: model knowledge — needs verification. Effects and costs invented for game balance."
+    }
+  },
+  {
+    "id": "arab_barid_station",
+    "name": "Barīd relay station",
+    "category": "unique",
+    "levels": [
+      {
+        "level": 1,
+        "name": "Barīd relay station",
+        "minTier": 2,
+        "cost": 800,
+        "years": 2,
+        "effects": [
+          {
+            "kind": "distanceCutBp",
+            "value": 1000
+          },
+          {
+            "kind": "orderBp",
+            "value": 100
+          }
+        ]
+      },
+      {
+        "level": 2,
+        "name": "Barīd post house",
+        "minTier": 3,
+        "cost": 1800,
+        "years": 3,
+        "effects": [
+          {
+            "kind": "distanceCutBp",
+            "value": 1500
+          },
+          {
+            "kind": "orderBp",
+            "value": 150
+          },
+          {
+            "kind": "roadLevel",
+            "value": 1
+          }
+        ]
+      }
+    ],
+    "cityOnly": false,
+    "castleOnly": false,
+    "coastal": false,
+    "requiresResource": [],
+    "requiresReligion": null,
+    "requiresCulture": "arab",
+    "nameByCulture": {},
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "The barīd, the state relay post of mounts and couriers carrying official letters and reports; its strength varied by dynasty and period [U]. Phase 17b N1 culture flair. Building type: model knowledge — needs verification. Effects and costs invented for game balance."
+    }
+  },
+  {
+    "id": "andalusi_paper_workshop",
+    "name": "Paper workshop",
+    "category": "unique",
+    "levels": [
+      {
+        "level": 1,
+        "name": "Paper workshop",
+        "minTier": 2,
+        "cost": 850,
+        "years": 2,
+        "effects": [
+          {
+            "kind": "techDiffusionBp",
+            "value": 300
+          },
+          {
+            "kind": "tradeBp",
+            "value": 500
+          }
+        ]
+      },
+      {
+        "level": 2,
+        "name": "Paper mills",
+        "minTier": 3,
+        "cost": 1900,
+        "years": 3,
+        "effects": [
+          {
+            "kind": "techDiffusionBp",
+            "value": 600
+          },
+          {
+            "kind": "tradeBp",
+            "value": 1000
+          }
+        ]
+      }
+    ],
+    "cityOnly": false,
+    "castleOnly": false,
+    "coastal": false,
+    "requiresResource": [],
+    "requiresReligion": null,
+    "requiresCulture": "andalusi",
+    "nameByCulture": {},
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "Paper making in al-Andalus, famous at Shāṭiba (Xàtiva) by the 12th century, feeding the copyists and booksellers (warrāqūn). Phase 17b N1 culture flair. Building type: model knowledge — needs verification. Effects and costs invented for game balance."
+    }
+  },
+  {
+    "id": "andalusi_arsenal_harbour",
+    "name": "Dār al-Ṣināʿa",
+    "category": "unique",
+    "levels": [
+      {
+        "level": 1,
+        "name": "Arsenal",
+        "minTier": 2,
+        "cost": 900,
+        "years": 2,
+        "effects": [
+          {
+            "kind": "recruitSlots",
+            "value": 1
+          },
+          {
+            "kind": "tradeBp",
+            "value": 500
+          }
+        ]
+      },
+      {
+        "level": 2,
+        "name": "Dār al-Ṣināʿa",
+        "minTier": 3,
+        "cost": 2000,
+        "years": 3,
+        "effects": [
+          {
+            "kind": "recruitSlots",
+            "value": 1
+          },
+          {
+            "kind": "tradeBp",
+            "value": 1000
+          },
+          {
+            "kind": "garrisonSlots",
+            "value": 1
+          }
+        ]
+      }
+    ],
+    "cityOnly": false,
+    "castleOnly": false,
+    "coastal": true,
+    "requiresResource": [],
+    "requiresReligion": null,
+    "requiresCulture": "andalusi",
+    "nameByCulture": {},
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "Naval arsenals (dār al-ṣināʿa) of the Umayyad caliphate and later rulers, for example at Almería, Tortosa and Seville. Phase 17b N1 culture flair. Building type: model knowledge — needs verification. Effects and costs invented for game balance."
+    }
+  },
+  {
+    "id": "berber_ribat_fortress",
+    "name": "Ribāṭ",
+    "category": "unique",
+    "levels": [
+      {
+        "level": 1,
+        "name": "Ribāṭ",
+        "minTier": 2,
+        "cost": 900,
+        "years": 2,
+        "effects": [
+          {
+            "kind": "orderBp",
+            "value": 200
+          },
+          {
+            "kind": "garrisonSlots",
+            "value": 1
+          }
+        ]
+      },
+      {
+        "level": 2,
+        "name": "Great ribāṭ",
+        "minTier": 3,
+        "cost": 1900,
+        "years": 3,
+        "effects": [
+          {
+            "kind": "orderBp",
+            "value": 300
+          },
+          {
+            "kind": "garrisonSlots",
+            "value": 1
+          },
+          {
+            "kind": "conversionBp",
+            "value": 150
+          }
+        ]
+      }
+    ],
+    "cityOnly": false,
+    "castleOnly": false,
+    "coastal": false,
+    "requiresResource": [],
+    "requiresReligion": null,
+    "requiresCulture": "berber",
+    "nameByCulture": {},
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "Fortified lodges (ribāṭ) for devout volunteers guarding a frontier or coast, such as those of Monastir and Sousse in Ifrīqiya. Phase 17b N1 culture flair. Building type: model knowledge — needs verification. Effects and costs invented for game balance."
+    }
+  },
+  {
+    "id": "berber_dar_al_sikka",
+    "name": "Dār al-Sikka",
+    "category": "unique",
+    "levels": [
+      {
+        "level": 1,
+        "name": "Mint",
+        "minTier": 2,
+        "cost": 900,
+        "years": 2,
+        "effects": [
+          {
+            "kind": "taxBp",
+            "value": 500
+          },
+          {
+            "kind": "tradeBp",
+            "value": 500
+          }
+        ]
+      },
+      {
+        "level": 2,
+        "name": "Gold mint",
+        "minTier": 3,
+        "cost": 2000,
+        "years": 3,
+        "effects": [
+          {
+            "kind": "taxBp",
+            "value": 1000
+          },
+          {
+            "kind": "tradeBp",
+            "value": 800
+          }
+        ]
+      }
+    ],
+    "cityOnly": false,
+    "castleOnly": false,
+    "coastal": false,
+    "requiresResource": [],
+    "requiresReligion": null,
+    "requiresCulture": "berber",
+    "nameByCulture": {},
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "The mint (dār al-sikka); gold dinars struck from Saharan gold, notably under the Almoravids, circulated widely around the Mediterranean. Phase 17b N1 culture flair. Building type: model knowledge — needs verification. Effects and costs invented for game balance."
+    }
+  },
+  {
+    "id": "persian_rasadkhana",
+    "name": "Raṣadkhāna",
+    "category": "unique",
+    "levels": [
+      {
+        "level": 1,
+        "name": "Astronomers' house",
+        "minTier": 3,
+        "cost": 1500,
+        "years": 3,
+        "effects": [
+          {
+            "kind": "techDiffusionBp",
+            "value": 500
+          }
+        ]
+      },
+      {
+        "level": 2,
+        "name": "Raṣadkhāna",
+        "minTier": 4,
+        "cost": 3000,
+        "years": 4,
+        "effects": [
+          {
+            "kind": "techDiffusionBp",
+            "value": 1000
+          },
+          {
+            "kind": "orderBp",
+            "value": 100
+          }
+        ]
+      }
+    ],
+    "cityOnly": false,
+    "castleOnly": false,
+    "coastal": false,
+    "requiresResource": [],
+    "requiresReligion": null,
+    "requiresCulture": "persian",
+    "nameByCulture": {},
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "Observatories under court patronage: one in Baghdad under the Buyid Sharaf al-Dawla (late 10th century), and the great observatory at Marāgha (1259). Phase 17b N1 culture flair. Building type: model knowledge — needs verification. Effects and costs invented for game balance."
+    }
+  },
+  {
+    "id": "persian_bazaar",
+    "name": "Bāzār",
+    "category": "unique",
+    "levels": [
+      {
+        "level": 1,
+        "name": "Bāzār",
+        "minTier": 2,
+        "cost": 900,
+        "years": 2,
+        "effects": [
+          {
+            "kind": "tradeBp",
+            "value": 1200
+          }
+        ]
+      },
+      {
+        "level": 2,
+        "name": "Roofed bāzār",
+        "minTier": 3,
+        "cost": 2000,
+        "years": 3,
+        "effects": [
+          {
+            "kind": "tradeBp",
+            "value": 2200
+          },
+          {
+            "kind": "orderBp",
+            "value": 100
+          }
+        ]
+      }
+    ],
+    "cityOnly": false,
+    "castleOnly": false,
+    "coastal": false,
+    "requiresResource": [],
+    "requiresReligion": null,
+    "requiresCulture": "persian",
+    "nameByCulture": {},
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "The roofed market street of Iranian cities, with its domed crossing (chahārsū), guild rows and caravan inns. Phase 17b N1 culture flair. Building type: model knowledge — needs verification. Effects and costs invented for game balance."
+    }
+  },
+  {
+    "id": "nubian_scriptorium_school",
+    "name": "Old Nubian scriptorium",
+    "category": "unique",
+    "levels": [
+      {
+        "level": 1,
+        "name": "Monastic scriptorium",
+        "minTier": 2,
+        "cost": 800,
+        "years": 2,
+        "effects": [
+          {
+            "kind": "techDiffusionBp",
+            "value": 300
+          },
+          {
+            "kind": "orderBp",
+            "value": 100
+          }
+        ]
+      },
+      {
+        "level": 2,
+        "name": "Old Nubian scriptorium",
+        "minTier": 3,
+        "cost": 1800,
+        "years": 3,
+        "effects": [
+          {
+            "kind": "techDiffusionBp",
+            "value": 600
+          },
+          {
+            "kind": "orderBp",
+            "value": 150
+          },
+          {
+            "kind": "conversionBp",
+            "value": 100
+          }
+        ]
+      }
+    ],
+    "cityOnly": false,
+    "castleOnly": false,
+    "coastal": false,
+    "requiresResource": [],
+    "requiresReligion": null,
+    "requiresCulture": "nubian",
+    "nameByCulture": {},
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "Monastic copying of books in Greek, Coptic and Old Nubian, known from finds at Qaṣr Ibrīm and elsewhere. Phase 17b N1 culture flair. Building type: model knowledge — needs verification. Effects and costs invented for game balance."
+    }
+  },
+  {
+    "id": "nubian_pottery_kiln",
+    "name": "Pottery workshops",
+    "category": "unique",
+    "levels": [
+      {
+        "level": 1,
+        "name": "Pottery workshop",
+        "minTier": 2,
+        "cost": 800,
+        "years": 2,
+        "effects": [
+          {
+            "kind": "tradeBp",
+            "value": 800
+          },
+          {
+            "kind": "taxBp",
+            "value": 200
+          }
+        ]
+      },
+      {
+        "level": 2,
+        "name": "Painted-ware potteries",
+        "minTier": 3,
+        "cost": 1800,
+        "years": 3,
+        "effects": [
+          {
+            "kind": "tradeBp",
+            "value": 1500
+          },
+          {
+            "kind": "taxBp",
+            "value": 400
+          }
+        ]
+      }
+    ],
+    "cityOnly": false,
+    "castleOnly": false,
+    "coastal": false,
+    "requiresResource": [],
+    "requiresReligion": null,
+    "requiresCulture": "nubian",
+    "nameByCulture": {},
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "Wheel-made painted pottery of Christian Nubia, produced at large workshops such as Faras. Phase 17b N1 culture flair. Building type: model knowledge — needs verification. Effects and costs invented for game balance."
+    }
+  },
+  {
+    "id": "turko_persian_madrasa_school",
+    "name": "Madrasa",
+    "category": "unique",
+    "levels": [
+      {
+        "level": 1,
+        "name": "Madrasa",
+        "minTier": 2,
+        "cost": 900,
+        "years": 2,
+        "effects": [
+          {
+            "kind": "orderBp",
+            "value": 150
+          },
+          {
+            "kind": "techDiffusionBp",
+            "value": 200
+          }
+        ]
+      },
+      {
+        "level": 2,
+        "name": "Great madrasa",
+        "minTier": 3,
+        "cost": 2000,
+        "years": 3,
+        "effects": [
+          {
+            "kind": "orderBp",
+            "value": 250
+          },
+          {
+            "kind": "techDiffusionBp",
+            "value": 400
+          },
+          {
+            "kind": "conversionBp",
+            "value": 150
+          }
+        ]
+      }
+    ],
+    "cityOnly": false,
+    "castleOnly": false,
+    "coastal": false,
+    "requiresResource": [],
+    "requiresReligion": null,
+    "requiresCulture": "turko_persian",
+    "nameByCulture": {},
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "Endowed colleges of law and religious learning, spread widely under Seljuk patronage from the 1060s; earlier madrasas stood in Khurāsān and Transoxiana. Phase 17b N1 culture flair. Building type: model knowledge — needs verification. Effects and costs invented for game balance."
+    }
+  },
+  {
+    "id": "turko_persian_maydan",
+    "name": "Maydān",
+    "category": "unique",
+    "levels": [
+      {
+        "level": 1,
+        "name": "Maydān",
+        "minTier": 2,
+        "cost": 850,
+        "years": 2,
+        "effects": [
+          {
+            "kind": "orderBp",
+            "value": 200
+          },
+          {
+            "kind": "taxBp",
+            "value": 200
+          }
+        ]
+      },
+      {
+        "level": 2,
+        "name": "Royal maydān",
+        "minTier": 3,
+        "cost": 1900,
+        "years": 3,
+        "effects": [
+          {
+            "kind": "orderBp",
+            "value": 300
+          },
+          {
+            "kind": "taxBp",
+            "value": 400
+          }
+        ]
+      }
+    ],
+    "cityOnly": false,
+    "castleOnly": false,
+    "coastal": false,
+    "requiresResource": [],
+    "requiresReligion": null,
+    "requiresCulture": "turko_persian",
+    "nameByCulture": {},
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "The great open square beside a ruler's palace, used for polo, parades, reviews of troops and markets. Phase 17b N1 culture flair. Building type: model knowledge — needs verification. Effects and costs invented for game balance."
+    }
+  }
+]

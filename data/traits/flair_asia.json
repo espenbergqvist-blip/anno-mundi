@@ -1,0 +1,668 @@
+[
+  {
+    "id": "chinese_learning_of_the_way",
+    "category": "governance",
+    "levels": [
+      {
+        "level": 1,
+        "label": "Follower of the Learning of the Way",
+        "effects": {
+          "administration": 1
+        }
+      },
+      {
+        "level": 2,
+        "label": "Teacher of the Classics",
+        "effects": {
+          "administration": 1,
+          "influence": 1
+        }
+      }
+    ],
+    "opposes": [],
+    "triggers": [
+      {
+        "when": "yearly",
+        "if": "administration >= 5",
+        "chanceBp": 300,
+        "gain": 1
+      }
+    ],
+    "cultures": ["chinese"],
+    "description": "locale:trait.chinese_learning_of_the_way.desc",
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "Phase 17b N1 culture flair: original trait written for this game; flavour from model knowledge of the culture — needs verification; effects invented for game balance."
+    }
+  },
+  {
+    "id": "chinese_river_fleet_captain",
+    "category": "military",
+    "levels": [
+      {
+        "level": 1,
+        "label": "Captain of River Fleets",
+        "effects": {
+          "command": 1
+        }
+      },
+      {
+        "level": 2,
+        "label": "Victor on the Great River",
+        "effects": {
+          "command": 1,
+          "morale": 1
+        }
+      }
+    ],
+    "opposes": [],
+    "triggers": [
+      {
+        "when": "battle",
+        "if": "battle.sea == 1 && battle.won == 1",
+        "chanceBp": 2500,
+        "gain": 1
+      }
+    ],
+    "cultures": ["chinese"],
+    "description": "locale:trait.chinese_river_fleet_captain.desc",
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "Phase 17b N1 culture flair: original trait written for this game; flavour from model knowledge of the culture — needs verification; effects invented for game balance."
+    }
+  },
+  {
+    "id": "japanese_zen_student",
+    "category": "faith",
+    "levels": [
+      {
+        "level": 1,
+        "label": "Student of Zen",
+        "effects": {
+          "piety": 1
+        }
+      },
+      {
+        "level": 2,
+        "label": "Patron of the Zen Temples",
+        "effects": {
+          "piety": 1,
+          "influence": 1
+        }
+      }
+    ],
+    "opposes": [],
+    "triggers": [
+      {
+        "when": "yearly",
+        "if": "piety >= 4",
+        "chanceBp": 300,
+        "gain": 1
+      }
+    ],
+    "cultures": ["japanese"],
+    "description": "locale:trait.japanese_zen_student.desc",
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "Phase 17b N1 culture flair: original trait written for this game; flavour from model knowledge of the culture — needs verification; effects invented for game balance."
+    }
+  },
+  {
+    "id": "japanese_land_steward",
+    "category": "governance",
+    "levels": [
+      {
+        "level": 1,
+        "label": "Land Steward (jitō)",
+        "effects": {
+          "administration": 1
+        }
+      },
+      {
+        "level": 2,
+        "label": "Provincial Constable (shugo)",
+        "effects": {
+          "administration": 1,
+          "governorIncomeBp": 300
+        }
+      }
+    ],
+    "opposes": [],
+    "triggers": [
+      {
+        "when": "governor",
+        "if": "governor.order >= 6000",
+        "chanceBp": 800,
+        "gain": 1
+      }
+    ],
+    "cultures": ["japanese"],
+    "description": "locale:trait.japanese_land_steward.desc",
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "Phase 17b N1 culture flair: original trait written for this game; flavour from model knowledge of the culture — needs verification; effects invented for game balance."
+    }
+  },
+  {
+    "id": "korean_generals_council",
+    "category": "military",
+    "levels": [
+      {
+        "level": 1,
+        "label": "Member of the Generals' Council",
+        "effects": {
+          "command": 1
+        }
+      },
+      {
+        "level": 2,
+        "label": "Master of the Generals' Council",
+        "effects": {
+          "command": 1,
+          "influence": 1
+        }
+      }
+    ],
+    "opposes": [],
+    "triggers": [
+      {
+        "when": "battle",
+        "if": "battle.won == 1 && battle.attacker == 1",
+        "chanceBp": 1500,
+        "gain": 1
+      }
+    ],
+    "cultures": ["korean"],
+    "description": "locale:trait.korean_generals_council.desc",
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "Phase 17b N1 culture flair: original trait written for this game; flavour from model knowledge of the culture — needs verification; effects invented for game balance."
+    }
+  },
+  {
+    "id": "korean_seon_disciple",
+    "category": "faith",
+    "levels": [
+      {
+        "level": 1,
+        "label": "Disciple of Seon",
+        "effects": {
+          "piety": 1
+        }
+      },
+      {
+        "level": 2,
+        "label": "Lay Master of Seon",
+        "effects": {
+          "piety": 1,
+          "lifespan": 2
+        }
+      }
+    ],
+    "opposes": [],
+    "triggers": [
+      {
+        "when": "yearly",
+        "if": "piety >= 4",
+        "chanceBp": 300,
+        "gain": 1
+      }
+    ],
+    "cultures": ["korean"],
+    "description": "locale:trait.korean_seon_disciple.desc",
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "Phase 17b N1 culture flair: original trait written for this game; flavour from model knowledge of the culture — needs verification; effects invented for game balance."
+    }
+  },
+  {
+    "id": "mongolic_khitan_script_writer",
+    "category": "personal",
+    "levels": [
+      {
+        "level": 1,
+        "label": "Writer of the Khitan Script",
+        "effects": {
+          "influence": 1
+        }
+      },
+      {
+        "level": 2,
+        "label": "Scholar of Two Scripts",
+        "effects": {
+          "influence": 1,
+          "administration": 1
+        }
+      }
+    ],
+    "opposes": [],
+    "triggers": [
+      {
+        "when": "yearly",
+        "if": "influence >= 4",
+        "chanceBp": 300,
+        "gain": 1
+      }
+    ],
+    "cultures": ["mongolic"],
+    "description": "locale:trait.mongolic_khitan_script_writer.desc",
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "Phase 17b N1 culture flair: original trait written for this game; flavour from model knowledge of the culture — needs verification; effects invented for game balance."
+    }
+  },
+  {
+    "id": "mongolic_falconer",
+    "category": "personal",
+    "levels": [
+      {
+        "level": 1,
+        "label": "Keeper of Falcons",
+        "effects": {
+          "renown": 1
+        }
+      },
+      {
+        "level": 2,
+        "label": "Master of the White Falcons",
+        "effects": {
+          "renown": 1,
+          "command": 1
+        }
+      }
+    ],
+    "opposes": [],
+    "triggers": [
+      {
+        "when": "yearly",
+        "if": "age >= 20",
+        "chanceBp": 300,
+        "gain": 1
+      }
+    ],
+    "cultures": ["mongolic"],
+    "description": "locale:trait.mongolic_falconer.desc",
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "Phase 17b N1 culture flair: original trait written for this game; flavour from model knowledge of the culture — needs verification; effects invented for game balance."
+    }
+  },
+  {
+    "id": "mainland_sea_hospital_founder",
+    "category": "governance",
+    "levels": [
+      {
+        "level": 1,
+        "label": "Friend of the Sick",
+        "effects": {
+          "administration": 1
+        }
+      },
+      {
+        "level": 2,
+        "label": "Builder of Hospitals",
+        "effects": {
+          "administration": 1,
+          "governorOrderBp": 200
+        }
+      }
+    ],
+    "opposes": [],
+    "triggers": [
+      {
+        "when": "governor",
+        "if": "governor.squalor >= 1500 && governor.rioting == 0",
+        "chanceBp": 800,
+        "gain": 1
+      }
+    ],
+    "cultures": ["mainland_sea"],
+    "description": "locale:trait.mainland_sea_hospital_founder.desc",
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "Phase 17b N1 culture flair: original trait written for this game; flavour from model knowledge of the culture — needs verification; effects invented for game balance."
+    }
+  },
+  {
+    "id": "mainland_sea_royal_preceptor",
+    "category": "personal",
+    "levels": [
+      {
+        "level": 1,
+        "label": "Pupil of the Royal Preceptor",
+        "effects": {
+          "influence": 1
+        }
+      },
+      {
+        "level": 2,
+        "label": "Learned in the Śāstras",
+        "effects": {
+          "influence": 1,
+          "piety": 1
+        }
+      }
+    ],
+    "opposes": [],
+    "triggers": [
+      {
+        "when": "yearly",
+        "if": "influence >= 4",
+        "chanceBp": 300,
+        "gain": 1
+      }
+    ],
+    "cultures": ["mainland_sea"],
+    "description": "locale:trait.mainland_sea_royal_preceptor.desc",
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "Phase 17b N1 culture flair: original trait written for this game; flavour from model knowledge of the culture — needs verification; effects invented for game balance."
+    }
+  },
+  {
+    "id": "malay_javanese_shadow_play_patron",
+    "category": "personal",
+    "levels": [
+      {
+        "level": 1,
+        "label": "Patron of the Shadow Plays",
+        "effects": {
+          "influence": 1
+        }
+      },
+      {
+        "level": 2,
+        "label": "Beloved of the Puppet Masters",
+        "effects": {
+          "influence": 1,
+          "renown": 1
+        }
+      }
+    ],
+    "opposes": [],
+    "triggers": [
+      {
+        "when": "yearly",
+        "if": "age >= 25",
+        "chanceBp": 300,
+        "gain": 1
+      }
+    ],
+    "cultures": ["malay_javanese"],
+    "description": "locale:trait.malay_javanese_shadow_play_patron.desc",
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "Phase 17b N1 culture flair: original trait written for this game; flavour from model knowledge of the culture — needs verification; effects invented for game balance."
+    }
+  },
+  {
+    "id": "malay_javanese_monsoon_knower",
+    "category": "personal",
+    "levels": [
+      {
+        "level": 1,
+        "label": "Knower of the Monsoons",
+        "effects": {
+          "influence": 1
+        }
+      },
+      {
+        "level": 2,
+        "label": "Friend of Many Ports",
+        "effects": {
+          "influence": 1,
+          "governorIncomeBp": 300
+        }
+      }
+    ],
+    "opposes": [],
+    "triggers": [
+      {
+        "when": "yearly",
+        "if": "atWar == 0 && influence >= 4",
+        "chanceBp": 400,
+        "gain": 1
+      }
+    ],
+    "cultures": ["malay_javanese"],
+    "description": "locale:trait.malay_javanese_monsoon_knower.desc",
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "Phase 17b N1 culture flair: original trait written for this game; flavour from model knowledge of the culture — needs verification; effects invented for game balance."
+    }
+  },
+  {
+    "id": "vietic_truc_lam_follower",
+    "category": "faith",
+    "levels": [
+      {
+        "level": 1,
+        "label": "Follower of Trúc Lâm",
+        "effects": {
+          "piety": 1
+        }
+      },
+      {
+        "level": 2,
+        "label": "Lay Master of Thiền",
+        "effects": {
+          "piety": 1,
+          "influence": 1
+        }
+      }
+    ],
+    "opposes": [],
+    "triggers": [
+      {
+        "when": "yearly",
+        "if": "piety >= 5",
+        "chanceBp": 400,
+        "gain": 1
+      }
+    ],
+    "cultures": ["vietic"],
+    "description": "locale:trait.vietic_truc_lam_follower.desc",
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "Phase 17b N1 culture flair: original trait written for this game; flavour from model knowledge of the culture — needs verification; effects invented for game balance."
+    }
+  },
+  {
+    "id": "vietic_reed_ambusher",
+    "category": "military",
+    "levels": [
+      {
+        "level": 1,
+        "label": "Ambusher in the Reeds",
+        "effects": {
+          "command": 1
+        }
+      },
+      {
+        "level": 2,
+        "label": "Victor against Great Odds",
+        "effects": {
+          "command": 1,
+          "morale": 1
+        }
+      }
+    ],
+    "opposes": [],
+    "triggers": [
+      {
+        "when": "battle",
+        "if": "battle.won == 1 && battle.decisive == 1 && battle.odds < 80",
+        "chanceBp": 1000,
+        "gain": 1
+      }
+    ],
+    "cultures": ["vietic"],
+    "description": "locale:trait.vietic_reed_ambusher.desc",
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "Phase 17b N1 culture flair: original trait written for this game; flavour from model knowledge of the culture — needs verification; effects invented for game balance."
+    }
+  },
+  {
+    "id": "north_indian_boat_fleet_commander",
+    "category": "military",
+    "levels": [
+      {
+        "level": 1,
+        "label": "Commander of the Boat Fleet",
+        "effects": {
+          "command": 1
+        }
+      },
+      {
+        "level": 2,
+        "label": "Lord of the River Fleets",
+        "effects": {
+          "command": 1,
+          "morale": 1
+        }
+      }
+    ],
+    "opposes": [],
+    "triggers": [
+      {
+        "when": "battle",
+        "if": "battle.sea == 1 && battle.won == 1",
+        "chanceBp": 2500,
+        "gain": 1
+      }
+    ],
+    "cultures": ["north_indian"],
+    "description": "locale:trait.north_indian_boat_fleet_commander.desc",
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "Phase 17b N1 culture flair: original trait written for this game; flavour from model knowledge of the culture — needs verification; effects invented for game balance."
+    }
+  },
+  {
+    "id": "north_indian_statecraft_student",
+    "category": "governance",
+    "levels": [
+      {
+        "level": 1,
+        "label": "Student of Statecraft",
+        "effects": {
+          "administration": 1
+        }
+      },
+      {
+        "level": 2,
+        "label": "Master of the Nītiśāstra",
+        "effects": {
+          "administration": 1,
+          "governorIncomeBp": 300
+        }
+      }
+    ],
+    "opposes": [],
+    "triggers": [
+      {
+        "when": "governor",
+        "if": "governor.order >= 6500",
+        "chanceBp": 800,
+        "gain": 1
+      }
+    ],
+    "cultures": ["north_indian"],
+    "description": "locale:trait.north_indian_statecraft_student.desc",
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "Phase 17b N1 culture flair: original trait written for this game; flavour from model knowledge of the culture — needs verification; effects invented for game balance."
+    }
+  },
+  {
+    "id": "dravidian_tevaram_singer",
+    "category": "faith",
+    "levels": [
+      {
+        "level": 1,
+        "label": "Singer of the Tēvāram",
+        "effects": {
+          "piety": 1
+        }
+      },
+      {
+        "level": 2,
+        "label": "Patron of the Temple Singers",
+        "effects": {
+          "piety": 1,
+          "influence": 1
+        }
+      }
+    ],
+    "opposes": [],
+    "triggers": [
+      {
+        "when": "yearly",
+        "if": "piety >= 4",
+        "chanceBp": 400,
+        "gain": 1
+      }
+    ],
+    "cultures": ["dravidian"],
+    "description": "locale:trait.dravidian_tevaram_singer.desc",
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "Phase 17b N1 culture flair: original trait written for this game; flavour from model knowledge of the culture — needs verification; effects invented for game balance."
+    }
+  },
+  {
+    "id": "dravidian_horse_importer",
+    "category": "military",
+    "levels": [
+      {
+        "level": 1,
+        "label": "Buyer of Horses from Overseas",
+        "effects": {
+          "command": 1
+        }
+      },
+      {
+        "level": 2,
+        "label": "Master of Imported Horses",
+        "effects": {
+          "command": 1,
+          "morale": 1
+        }
+      }
+    ],
+    "opposes": [],
+    "triggers": [
+      {
+        "when": "battle",
+        "if": "battle.won == 1 && battle.cavalryPct >= 30",
+        "chanceBp": 1500,
+        "gain": 1
+      }
+    ],
+    "cultures": ["dravidian"],
+    "description": "locale:trait.dravidian_horse_importer.desc",
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "Phase 17b N1 culture flair: original trait written for this game; flavour from model knowledge of the culture — needs verification; effects invented for game balance."
+    }
+  }
+]

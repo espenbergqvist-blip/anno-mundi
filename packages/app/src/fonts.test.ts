@@ -91,7 +91,7 @@ const KNOWN_GAPS = new Set([0x0294, 0x0263, 0x0325]);
  * and dots below from transliterations (ō, ḥ, ṣ, ṭ), Vietnamese tone marks, and modifier letters
  * (ʻ ʼ ʾ ʿ). Checked 2 December 2026; Atkinson Hyperlegible Next lacks the same letters but İ.
  */
-const ATKINSON_GAPS = 'ĩĭİŋŌōŏũŭơưǎǐǪǫɣʔʷʹʻʼʾʿ̥ḌḍḗḤḥḷḻṃṅṇṉṓṛṟṢṣṬṭẒạảấầẩậằẸẹếềệịỌọốồổộớờợủứừữựỶ';
+const ATKINSON_GAPS = 'ĩĭİŋŌōŏũŭơưǎǐǪǫɣʔʷʹʻʼʾʿ̥ḌḍḗḤḥḷḻṃṅṇṉṓṛṟṢṣṬṭẒạảấầẩậằẸẹếềệịỌọốồổộớờợủứừửữựỶ';
 
 describe('the typefaces cover the data', () => {
   const book = codePoints(join(ROOT, 'packages/app/src/fonts/Alegreya.ttf'));

@@ -1,0 +1,372 @@
+[
+  {
+    "id": "mande_donso_initiate",
+    "category": "military",
+    "levels": [
+      {
+        "level": 1,
+        "label": "Initiate of the Hunters",
+        "effects": {
+          "command": 1
+        }
+      },
+      {
+        "level": 2,
+        "label": "Master Hunter",
+        "effects": {
+          "command": 1,
+          "renown": 1
+        }
+      }
+    ],
+    "opposes": [],
+    "triggers": [
+      {
+        "when": "battle",
+        "if": "battle.won == 1 && battle.missilePct >= 30",
+        "chanceBp": 1500,
+        "gain": 1
+      }
+    ],
+    "cultures": ["mande"],
+    "description": "locale:trait.mande_donso_initiate.desc",
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "Phase 17b N1 culture flair; original trait written for this game; flavour from model knowledge of the culture — needs verification. [U] age of the donso associations before 1500"
+    }
+  },
+  {
+    "id": "mande_kafutigi",
+    "category": "governance",
+    "levels": [
+      {
+        "level": 1,
+        "label": "Head of a Kafu",
+        "effects": {
+          "administration": 1
+        }
+      },
+      {
+        "level": 2,
+        "label": "Respected Kafutigi",
+        "effects": {
+          "administration": 1,
+          "governorOrderBp": 200
+        }
+      }
+    ],
+    "opposes": [],
+    "triggers": [
+      {
+        "when": "governor",
+        "if": "governor.order >= 6000",
+        "chanceBp": 800,
+        "gain": 1
+      }
+    ],
+    "cultures": ["mande"],
+    "description": "locale:trait.mande_kafutigi.desc",
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "Phase 17b N1 culture flair; original trait written for this game; flavour from model knowledge of the culture — needs verification"
+    }
+  },
+  {
+    "id": "central_sudanic_galadima",
+    "category": "governance",
+    "levels": [
+      {
+        "level": 1,
+        "label": "Warden of the Western March",
+        "effects": {
+          "administration": 1
+        }
+      },
+      {
+        "level": 2,
+        "label": "Galadima",
+        "effects": {
+          "administration": 1,
+          "governorOrderBp": 200
+        }
+      }
+    ],
+    "opposes": [],
+    "triggers": [
+      {
+        "when": "governor",
+        "if": "governor.order >= 7000",
+        "chanceBp": 800,
+        "gain": 1
+      }
+    ],
+    "cultures": ["central_sudanic"],
+    "description": "locale:trait.central_sudanic_galadima.desc",
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "Phase 17b N1 culture flair; original trait written for this game; flavour from model knowledge of the culture — needs verification. [U] galadima is a Kanuri title best known from Bornu after 1400"
+    }
+  },
+  {
+    "id": "central_sudanic_patron_of_scholars",
+    "category": "faith",
+    "levels": [
+      {
+        "level": 1,
+        "label": "Patron of Scholars",
+        "effects": {
+          "piety": 1
+        }
+      },
+      {
+        "level": 2,
+        "label": "Friend of the Learned",
+        "effects": {
+          "piety": 1,
+          "influence": 1
+        }
+      }
+    ],
+    "opposes": [],
+    "triggers": [
+      {
+        "when": "yearly",
+        "if": "piety >= 5",
+        "chanceBp": 500,
+        "gain": 1
+      }
+    ],
+    "cultures": ["central_sudanic"],
+    "description": "locale:trait.central_sudanic_patron_of_scholars.desc",
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "Phase 17b N1 culture flair; original trait written for this game; flavour from model knowledge of the culture — needs verification"
+    }
+  },
+  {
+    "id": "maya_batab",
+    "category": "governance",
+    "levels": [
+      {
+        "level": 1,
+        "label": "Batab",
+        "effects": {
+          "administration": 1
+        }
+      },
+      {
+        "level": 2,
+        "label": "Trusted Batab",
+        "effects": {
+          "administration": 1,
+          "governorOrderBp": 200
+        }
+      }
+    ],
+    "opposes": [],
+    "triggers": [
+      {
+        "when": "governor",
+        "if": "governor.order >= 6000",
+        "chanceBp": 800,
+        "gain": 1
+      }
+    ],
+    "cultures": ["maya"],
+    "description": "locale:trait.maya_batab.desc",
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "Phase 17b N1 culture flair; original trait written for this game; flavour from model knowledge of the culture — needs verification. batab (Yucatec) is the lord of a town, recorded in early colonial sources"
+    }
+  },
+  {
+    "id": "maya_polom_patron",
+    "category": "governance",
+    "levels": [
+      {
+        "level": 1,
+        "label": "Friend of the P'olom Traders",
+        "effects": {
+          "administration": 1
+        }
+      },
+      {
+        "level": 2,
+        "label": "Patron of the Coastal Markets",
+        "effects": {
+          "administration": 1,
+          "governorIncomeBp": 400
+        }
+      }
+    ],
+    "opposes": [],
+    "triggers": [
+      {
+        "when": "governor",
+        "if": "governor.built >= 1",
+        "chanceBp": 800,
+        "gain": 1
+      }
+    ],
+    "cultures": ["maya"],
+    "description": "locale:trait.maya_polom_patron.desc",
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "Phase 17b N1 culture flair; original trait written for this game; flavour from model knowledge of the culture — needs verification. [U] p'olom (Yucatec, travelling merchant), also spelled ppolom"
+    }
+  },
+  {
+    "id": "central_mexican_tlacochcalcatl",
+    "category": "military",
+    "levels": [
+      {
+        "level": 1,
+        "label": "Keeper of the Armoury of Darts",
+        "effects": {
+          "command": 1
+        }
+      },
+      {
+        "level": 2,
+        "label": "Tlacochcalcatl",
+        "effects": {
+          "command": 1,
+          "morale": 1
+        }
+      }
+    ],
+    "opposes": [],
+    "triggers": [
+      {
+        "when": "battle",
+        "if": "battle.won == 1 && battle.missilePct >= 30",
+        "chanceBp": 1500,
+        "gain": 1
+      }
+    ],
+    "cultures": ["central_mexican"],
+    "description": "locale:trait.central_mexican_tlacochcalcatl.desc",
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "Phase 17b N1 culture flair; original trait written for this game; flavour from model knowledge of the culture — needs verification. [U] tlacochcalcatl is a Nahuatl military title known from Aztec-period sources"
+    }
+  },
+  {
+    "id": "central_mexican_calpolli_elder",
+    "category": "governance",
+    "levels": [
+      {
+        "level": 1,
+        "label": "Respected in the Calpolli",
+        "effects": {
+          "influence": 1
+        }
+      },
+      {
+        "level": 2,
+        "label": "Elder of the Calpolli",
+        "effects": {
+          "influence": 1,
+          "governorOrderBp": 200
+        }
+      }
+    ],
+    "opposes": [],
+    "triggers": [
+      {
+        "when": "governor",
+        "if": "governor.order >= 6000",
+        "chanceBp": 800,
+        "gain": 1
+      }
+    ],
+    "cultures": ["central_mexican"],
+    "description": "locale:trait.central_mexican_calpolli_elder.desc",
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "Phase 17b N1 culture flair; original trait written for this game; flavour from model knowledge of the culture — needs verification"
+    }
+  },
+  {
+    "id": "an_mallku",
+    "category": "governance",
+    "levels": [
+      {
+        "level": 1,
+        "label": "Lord of the Ayllus",
+        "effects": {
+          "administration": 1
+        }
+      },
+      {
+        "level": 2,
+        "label": "Mallku",
+        "effects": {
+          "administration": 1,
+          "governorOrderBp": 200
+        }
+      }
+    ],
+    "opposes": [],
+    "triggers": [
+      {
+        "when": "governor",
+        "if": "governor.order >= 6000",
+        "chanceBp": 800,
+        "gain": 1
+      }
+    ],
+    "cultures": ["andes"],
+    "description": "locale:trait.an_mallku.desc",
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "Phase 17b N1 culture flair; original trait written for this game; flavour from model knowledge of the culture — needs verification. mallku is an Aymara title for a lord of several ayllus (kin communities)"
+    }
+  },
+  {
+    "id": "an_pukara_defender",
+    "category": "military",
+    "levels": [
+      {
+        "level": 1,
+        "label": "Defender of the Pukara",
+        "effects": {
+          "command": 1
+        }
+      },
+      {
+        "level": 2,
+        "label": "Keeper of the Hill Forts",
+        "effects": {
+          "command": 1,
+          "morale": 1
+        }
+      }
+    ],
+    "opposes": [],
+    "triggers": [
+      {
+        "when": "battle",
+        "if": "battle.won == 1 && battle.attacker == 0",
+        "chanceBp": 1500,
+        "gain": 1
+      }
+    ],
+    "cultures": ["andes"],
+    "description": "locale:trait.an_pukara_defender.desc",
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "Phase 17b N1 culture flair; original trait written for this game; flavour from model knowledge of the culture — needs verification"
+    }
+  }
+]

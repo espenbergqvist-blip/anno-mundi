@@ -1,0 +1,594 @@
+[
+  {
+    "id": "greek_embassy_master",
+    "category": "personal",
+    "levels": [
+      {
+        "level": 1,
+        "label": "Skilled Envoy",
+        "effects": {
+          "influence": 1
+        }
+      },
+      {
+        "level": 2,
+        "label": "Master of Embassies",
+        "effects": {
+          "influence": 2,
+          "renown": 1
+        }
+      }
+    ],
+    "opposes": [],
+    "triggers": [
+      {
+        "when": "yearly",
+        "if": "ruler == 1 && atWar == 0",
+        "chanceBp": 500,
+        "gain": 1
+      }
+    ],
+    "cultures": ["greek"],
+    "description": "locale:trait.greek_embassy_master.desc",
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "original trait written for this game (Phase 17b N1); flavour drawn from model knowledge of the culture — needs verification"
+    }
+  },
+  {
+    "id": "greek_droungarios",
+    "category": "military",
+    "levels": [
+      {
+        "level": 1,
+        "label": "Captain of Fire-Siphons",
+        "effects": {
+          "command": 1
+        }
+      },
+      {
+        "level": 2,
+        "label": "Droungarios of the Fleet",
+        "effects": {
+          "command": 1,
+          "morale": 1
+        }
+      }
+    ],
+    "opposes": [],
+    "triggers": [
+      {
+        "when": "battle",
+        "if": "battle.sea == 1 && battle.won == 1",
+        "chanceBp": 1500,
+        "gain": 1
+      }
+    ],
+    "cultures": ["greek"],
+    "description": "locale:trait.greek_droungarios.desc",
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "original trait written for this game (Phase 17b N1); flavour drawn from model knowledge of the culture — needs verification"
+    }
+  },
+  {
+    "id": "caucasian_holy_land_pilgrim",
+    "category": "faith",
+    "levels": [
+      {
+        "level": 1,
+        "label": "Pilgrim to the Holy Places",
+        "effects": {
+          "piety": 1
+        }
+      },
+      {
+        "level": 2,
+        "label": "Benefactor of Monasteries Abroad",
+        "effects": {
+          "piety": 2,
+          "influence": 1
+        }
+      }
+    ],
+    "opposes": [],
+    "triggers": [
+      {
+        "when": "yearly",
+        "if": "piety >= 6",
+        "chanceBp": 300,
+        "gain": 1
+      }
+    ],
+    "cultures": ["caucasian"],
+    "description": "locale:trait.caucasian_holy_land_pilgrim.desc",
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "original trait written for this game (Phase 17b N1); flavour drawn from model knowledge of the culture — needs verification"
+    }
+  },
+  {
+    "id": "caucasian_pass_warden",
+    "category": "military",
+    "levels": [
+      {
+        "level": 1,
+        "label": "Holder of the Passes",
+        "effects": {
+          "command": 1
+        }
+      },
+      {
+        "level": 2,
+        "label": "Warden of the Mountain Gates",
+        "effects": {
+          "command": 1,
+          "morale": 1
+        }
+      }
+    ],
+    "opposes": [],
+    "triggers": [
+      {
+        "when": "battle",
+        "if": "battle.won == 1 && battle.attacker == 0",
+        "chanceBp": 1500,
+        "gain": 1
+      }
+    ],
+    "cultures": ["caucasian"],
+    "description": "locale:trait.caucasian_pass_warden.desc",
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "original trait written for this game (Phase 17b N1); flavour drawn from model knowledge of the culture — needs verification"
+    }
+  },
+  {
+    "id": "arab_muhtasib",
+    "category": "governance",
+    "levels": [
+      {
+        "level": 1,
+        "label": "Friend of the Muḥtasib",
+        "effects": {
+          "governorIncomeBp": 200
+        }
+      },
+      {
+        "level": 2,
+        "label": "Keeper of the Ḥisba",
+        "effects": {
+          "governorIncomeBp": 300,
+          "governorOrderBp": 100
+        }
+      }
+    ],
+    "opposes": [],
+    "triggers": [
+      {
+        "when": "governor",
+        "if": "governor.order >= 6000",
+        "chanceBp": 600,
+        "gain": 1
+      }
+    ],
+    "cultures": ["arab"],
+    "description": "locale:trait.arab_muhtasib.desc",
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "original trait written for this game (Phase 17b N1); flavour drawn from model knowledge of the culture — needs verification"
+    }
+  },
+  {
+    "id": "arab_amir_al_hajj",
+    "category": "faith",
+    "levels": [
+      {
+        "level": 1,
+        "label": "Has Made the Ḥajj",
+        "effects": {
+          "piety": 1
+        }
+      },
+      {
+        "level": 2,
+        "label": "Amīr al-Ḥajj",
+        "effects": {
+          "piety": 2,
+          "renown": 1
+        }
+      }
+    ],
+    "opposes": [],
+    "triggers": [
+      {
+        "when": "yearly",
+        "if": "piety >= 5",
+        "chanceBp": 400,
+        "gain": 1
+      }
+    ],
+    "cultures": ["arab"],
+    "description": "locale:trait.arab_amir_al_hajj.desc",
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "original trait written for this game (Phase 17b N1); flavour drawn from model knowledge of the culture — needs verification"
+    }
+  },
+  {
+    "id": "andalusi_astronomer",
+    "category": "personal",
+    "levels": [
+      {
+        "level": 1,
+        "label": "Student of the Stars",
+        "effects": {
+          "administration": 1
+        }
+      },
+      {
+        "level": 2,
+        "label": "Maker of Astrolabes",
+        "effects": {
+          "administration": 1,
+          "influence": 1
+        }
+      }
+    ],
+    "opposes": [],
+    "triggers": [
+      {
+        "when": "yearly",
+        "if": "administration >= 5",
+        "chanceBp": 400,
+        "gain": 1
+      }
+    ],
+    "cultures": ["andalusi"],
+    "description": "locale:trait.andalusi_astronomer.desc",
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "original trait written for this game (Phase 17b N1); flavour drawn from model knowledge of the culture — needs verification"
+    }
+  },
+  {
+    "id": "andalusi_dhimma_protector",
+    "category": "governance",
+    "levels": [
+      {
+        "level": 1,
+        "label": "Protector of the Dhimma",
+        "effects": {
+          "governorOrderBp": 150
+        }
+      },
+      {
+        "level": 2,
+        "label": "Tolerant Governor",
+        "effects": {
+          "governorOrderBp": 250,
+          "influence": 1
+        }
+      }
+    ],
+    "opposes": [],
+    "triggers": [
+      {
+        "when": "governor",
+        "if": "governor.faithMatch == 0",
+        "chanceBp": 600,
+        "gain": 1
+      }
+    ],
+    "cultures": ["andalusi"],
+    "description": "locale:trait.andalusi_dhimma_protector.desc",
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "original trait written for this game (Phase 17b N1); flavour drawn from model knowledge of the culture — needs verification"
+    }
+  },
+  {
+    "id": "berber_caravan_guide",
+    "category": "personal",
+    "levels": [
+      {
+        "level": 1,
+        "label": "Knows the Desert Wells",
+        "effects": {
+          "influence": 1
+        }
+      },
+      {
+        "level": 2,
+        "label": "Master of the Caravan Roads",
+        "effects": {
+          "influence": 1,
+          "governorIncomeBp": 200
+        }
+      }
+    ],
+    "opposes": [],
+    "triggers": [
+      {
+        "when": "yearly",
+        "if": "influence >= 4",
+        "chanceBp": 400,
+        "gain": 1
+      }
+    ],
+    "cultures": ["berber"],
+    "description": "locale:trait.berber_caravan_guide.desc",
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "original trait written for this game (Phase 17b N1); flavour drawn from model knowledge of the culture — needs verification"
+    }
+  },
+  {
+    "id": "berber_war_drums",
+    "category": "military",
+    "levels": [
+      {
+        "level": 1,
+        "label": "Drummer of the Host",
+        "effects": {
+          "morale": 1
+        }
+      },
+      {
+        "level": 2,
+        "label": "Master of the War Drums",
+        "effects": {
+          "morale": 1,
+          "command": 1
+        }
+      }
+    ],
+    "opposes": [],
+    "triggers": [
+      {
+        "when": "battle",
+        "if": "battle.won == 1 && battle.attacker == 0",
+        "chanceBp": 1500,
+        "gain": 1
+      }
+    ],
+    "cultures": ["berber"],
+    "description": "locale:trait.berber_war_drums.desc",
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "original trait written for this game (Phase 17b N1); flavour drawn from model knowledge of the culture — needs verification"
+    }
+  },
+  {
+    "id": "persian_nowruz_host",
+    "category": "personal",
+    "levels": [
+      {
+        "level": 1,
+        "label": "Keeper of Nowruz",
+        "effects": {
+          "influence": 1
+        }
+      },
+      {
+        "level": 2,
+        "label": "Host of the New Year Court",
+        "effects": {
+          "influence": 1,
+          "renown": 1
+        }
+      }
+    ],
+    "opposes": [],
+    "triggers": [
+      {
+        "when": "yearly",
+        "if": "ruler == 1 && influence >= 4",
+        "chanceBp": 500,
+        "gain": 1
+      }
+    ],
+    "cultures": ["persian"],
+    "description": "locale:trait.persian_nowruz_host.desc",
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "original trait written for this game (Phase 17b N1); flavour drawn from model knowledge of the culture — needs verification"
+    }
+  },
+  {
+    "id": "persian_chawgan_player",
+    "category": "personal",
+    "levels": [
+      {
+        "level": 1,
+        "label": "Rider of the Polo Field",
+        "effects": {
+          "command": 1
+        }
+      },
+      {
+        "level": 2,
+        "label": "Master of Chawgān",
+        "effects": {
+          "command": 1,
+          "renown": 1
+        }
+      }
+    ],
+    "opposes": [],
+    "triggers": [
+      {
+        "when": "yearly",
+        "if": "age <= 40",
+        "chanceBp": 300,
+        "gain": 1
+      }
+    ],
+    "cultures": ["persian"],
+    "description": "locale:trait.persian_chawgan_player.desc",
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "original trait written for this game (Phase 17b N1); flavour drawn from model knowledge of the culture — needs verification"
+    }
+  },
+  {
+    "id": "nubian_old_nubian_scribe",
+    "category": "personal",
+    "levels": [
+      {
+        "level": 1,
+        "label": "Reader of Old Nubian",
+        "effects": {
+          "administration": 1
+        }
+      },
+      {
+        "level": 2,
+        "label": "Learned in Three Tongues",
+        "effects": {
+          "administration": 1,
+          "influence": 1
+        }
+      }
+    ],
+    "opposes": [],
+    "triggers": [
+      {
+        "when": "yearly",
+        "if": "administration >= 5",
+        "chanceBp": 400,
+        "gain": 1
+      }
+    ],
+    "cultures": ["nubian"],
+    "description": "locale:trait.nubian_old_nubian_scribe.desc",
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "original trait written for this game (Phase 17b N1); flavour drawn from model knowledge of the culture — needs verification"
+    }
+  },
+  {
+    "id": "nubian_cataract_warden",
+    "category": "military",
+    "levels": [
+      {
+        "level": 1,
+        "label": "Guard of the Cataracts",
+        "effects": {
+          "command": 1
+        }
+      },
+      {
+        "level": 2,
+        "label": "Warden of the River Frontier",
+        "effects": {
+          "command": 1,
+          "morale": 1
+        }
+      }
+    ],
+    "opposes": [],
+    "triggers": [
+      {
+        "when": "battle",
+        "if": "battle.won == 1 && battle.attacker == 0",
+        "chanceBp": 1500,
+        "gain": 1
+      }
+    ],
+    "cultures": ["nubian"],
+    "description": "locale:trait.nubian_cataract_warden.desc",
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "original trait written for this game (Phase 17b N1); flavour drawn from model knowledge of the culture — needs verification"
+    }
+  },
+  {
+    "id": "turko_persian_atabeg",
+    "category": "governance",
+    "levels": [
+      {
+        "level": 1,
+        "label": "Tutor of a Prince",
+        "effects": {
+          "administration": 1
+        }
+      },
+      {
+        "level": 2,
+        "label": "Atabeg",
+        "effects": {
+          "administration": 1,
+          "influence": 1
+        }
+      }
+    ],
+    "opposes": [],
+    "triggers": [
+      {
+        "when": "yearly",
+        "if": "age >= 40 && ruler == 0",
+        "chanceBp": 300,
+        "gain": 1
+      }
+    ],
+    "cultures": ["turko_persian"],
+    "description": "locale:trait.turko_persian_atabeg.desc",
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "original trait written for this game (Phase 17b N1); flavour drawn from model knowledge of the culture — needs verification"
+    }
+  },
+  {
+    "id": "turko_persian_feigned_flight",
+    "category": "military",
+    "levels": [
+      {
+        "level": 1,
+        "label": "Skilled in the Feigned Flight",
+        "effects": {
+          "command": 1
+        }
+      },
+      {
+        "level": 2,
+        "label": "Master of the Feigned Flight",
+        "effects": {
+          "command": 1,
+          "morale": 1
+        }
+      }
+    ],
+    "opposes": [],
+    "triggers": [
+      {
+        "when": "battle",
+        "if": "battle.won == 1 && battle.cavalryPct >= 50",
+        "chanceBp": 1500,
+        "gain": 1
+      }
+    ],
+    "cultures": ["turko_persian"],
+    "description": "locale:trait.turko_persian_feigned_flight.desc",
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "original trait written for this game (Phase 17b N1); flavour drawn from model knowledge of the culture — needs verification"
+    }
+  }
+]

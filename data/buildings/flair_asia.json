@@ -1,0 +1,964 @@
+[
+  {
+    "id": "chinese_maritime_trade_harbour",
+    "name": "Maritime trade office",
+    "category": "unique",
+    "levels": [
+      {
+        "level": 1,
+        "name": "Maritime trade office",
+        "minTier": 2,
+        "cost": 1000,
+        "years": 2,
+        "effects": [
+          {
+            "kind": "tradeBp",
+            "value": 1000
+          }
+        ]
+      },
+      {
+        "level": 2,
+        "name": "Superintendency of Maritime Trade",
+        "minTier": 3,
+        "cost": 1600,
+        "years": 3,
+        "effects": [
+          {
+            "kind": "tradeBp",
+            "value": 1500
+          },
+          {
+            "kind": "taxBp",
+            "value": 300
+          }
+        ]
+      }
+    ],
+    "cityOnly": false,
+    "castleOnly": false,
+    "coastal": true,
+    "requiresResource": [],
+    "requiresReligion": null,
+    "requiresCulture": "chinese",
+    "nameByCulture": {},
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "Phase 17b N1 culture flair. Song maritime trade superintendencies (shìbó sī) at Guangzhou, Mingzhou, Quanzhou and other ports, which taxed and licensed sea trade. Model knowledge — needs verification; effects and costs invented for game balance."
+    }
+  },
+  {
+    "id": "chinese_huimin_pharmacy",
+    "name": "Huìmín pharmacy",
+    "category": "unique",
+    "levels": [
+      {
+        "level": 1,
+        "name": "State pharmacy",
+        "minTier": 2,
+        "cost": 800,
+        "years": 2,
+        "effects": [
+          {
+            "kind": "healthBp",
+            "value": 400
+          },
+          {
+            "kind": "growthBp",
+            "value": 100
+          }
+        ]
+      },
+      {
+        "level": 2,
+        "name": "Huìmín pharmacy bureau",
+        "minTier": 3,
+        "cost": 1400,
+        "years": 3,
+        "effects": [
+          {
+            "kind": "healthBp",
+            "value": 700
+          },
+          {
+            "kind": "growthBp",
+            "value": 200
+          },
+          {
+            "kind": "orderBp",
+            "value": 100
+          }
+        ]
+      }
+    ],
+    "cityOnly": false,
+    "castleOnly": false,
+    "coastal": false,
+    "requiresResource": [],
+    "requiresReligion": null,
+    "requiresCulture": "chinese",
+    "nameByCulture": {},
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "Phase 17b N1 culture flair. Song government pharmacies selling prepared medicines at set prices, from the 1070s; the name Huìmín jú came later [U]. Model knowledge — needs verification; effects and costs invented for game balance."
+    }
+  },
+  {
+    "id": "japanese_kokuga_hall",
+    "name": "Provincial office",
+    "category": "unique",
+    "levels": [
+      {
+        "level": 1,
+        "name": "Provincial office (kokuga)",
+        "minTier": 2,
+        "cost": 900,
+        "years": 2,
+        "effects": [
+          {
+            "kind": "orderBp",
+            "value": 300
+          },
+          {
+            "kind": "taxBp",
+            "value": 200
+          }
+        ]
+      },
+      {
+        "level": 2,
+        "name": "Provincial headquarters",
+        "minTier": 3,
+        "cost": 1500,
+        "years": 3,
+        "effects": [
+          {
+            "kind": "orderBp",
+            "value": 400
+          },
+          {
+            "kind": "taxBp",
+            "value": 400
+          }
+        ]
+      }
+    ],
+    "cityOnly": false,
+    "castleOnly": false,
+    "coastal": false,
+    "requiresResource": [],
+    "requiresReligion": null,
+    "requiresCulture": "japanese",
+    "nameByCulture": {},
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "Phase 17b N1 culture flair. The kokuga, provincial government offices staffed by resident local officials (zaichō kanjin). Model knowledge — needs verification; effects and costs invented for game balance."
+    }
+  },
+  {
+    "id": "japanese_swordsmith_workshop",
+    "name": "Swordsmiths' workshop",
+    "category": "unique",
+    "levels": [
+      {
+        "level": 1,
+        "name": "Swordsmiths' forge",
+        "minTier": 2,
+        "cost": 900,
+        "years": 2,
+        "effects": [
+          {
+            "kind": "tradeBp",
+            "value": 600
+          }
+        ]
+      },
+      {
+        "level": 2,
+        "name": "Famed sword school",
+        "minTier": 3,
+        "cost": 1500,
+        "years": 3,
+        "effects": [
+          {
+            "kind": "tradeBp",
+            "value": 1000
+          },
+          {
+            "kind": "recruitSlots",
+            "value": 1
+          }
+        ]
+      }
+    ],
+    "cityOnly": false,
+    "castleOnly": false,
+    "coastal": false,
+    "requiresResource": [],
+    "requiresReligion": null,
+    "requiresCulture": "japanese",
+    "nameByCulture": {},
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "Phase 17b N1 culture flair. Sword-making schools such as those of Bizen and Yamashiro; swords were exported to Ming China in the fifteenth century. Model knowledge — needs verification; effects and costs invented for game balance."
+    }
+  },
+  {
+    "id": "korean_sanseong_fortress",
+    "name": "Mountain fortress",
+    "category": "unique",
+    "levels": [
+      {
+        "level": 1,
+        "name": "Mountain fortress (sanseong)",
+        "minTier": 2,
+        "cost": 900,
+        "years": 2,
+        "effects": [
+          {
+            "kind": "garrisonSlots",
+            "value": 1
+          },
+          {
+            "kind": "orderBp",
+            "value": 200
+          }
+        ]
+      },
+      {
+        "level": 2,
+        "name": "Great mountain fortress",
+        "minTier": 3,
+        "cost": 1600,
+        "years": 3,
+        "effects": [
+          {
+            "kind": "garrisonSlots",
+            "value": 2
+          },
+          {
+            "kind": "orderBp",
+            "value": 300
+          }
+        ]
+      }
+    ],
+    "cityOnly": false,
+    "castleOnly": false,
+    "coastal": false,
+    "requiresResource": [],
+    "requiresReligion": null,
+    "requiresCulture": "korean",
+    "nameByCulture": {},
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "Phase 17b N1 culture flair. Korean mountain fortresses (sanseong) where people and garrisons took refuge from invaders. Model knowledge — needs verification; effects and costs invented for game balance."
+    }
+  },
+  {
+    "id": "korean_post_station",
+    "name": "Post station",
+    "category": "unique",
+    "levels": [
+      {
+        "level": 1,
+        "name": "Post station (yeok)",
+        "minTier": 1,
+        "cost": 700,
+        "years": 2,
+        "effects": [
+          {
+            "kind": "distanceCutBp",
+            "value": 500
+          },
+          {
+            "kind": "tradeBp",
+            "value": 300
+          }
+        ]
+      },
+      {
+        "level": 2,
+        "name": "Post-road office",
+        "minTier": 3,
+        "cost": 1400,
+        "years": 3,
+        "effects": [
+          {
+            "kind": "distanceCutBp",
+            "value": 1000
+          },
+          {
+            "kind": "tradeBp",
+            "value": 500
+          }
+        ]
+      }
+    ],
+    "cityOnly": false,
+    "castleOnly": false,
+    "coastal": false,
+    "requiresResource": [],
+    "requiresReligion": null,
+    "requiresCulture": "korean",
+    "nameByCulture": {},
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "Phase 17b N1 culture flair. The Goryeo network of post stations (yeok) along official roads, with horses and relay staff. Model knowledge — needs verification; effects and costs invented for game balance."
+    }
+  },
+  {
+    "id": "mongolic_herding_pastures",
+    "name": "Herding office",
+    "category": "unique",
+    "levels": [
+      {
+        "level": 1,
+        "name": "Herding office (qúnmù)",
+        "minTier": 1,
+        "cost": 800,
+        "years": 2,
+        "effects": [
+          {
+            "kind": "farmBp",
+            "value": 600
+          },
+          {
+            "kind": "growthBp",
+            "value": 100
+          }
+        ]
+      },
+      {
+        "level": 2,
+        "name": "Great herding office",
+        "minTier": 3,
+        "cost": 1500,
+        "years": 3,
+        "effects": [
+          {
+            "kind": "farmBp",
+            "value": 1000
+          },
+          {
+            "kind": "recruitSlots",
+            "value": 1
+          }
+        ]
+      }
+    ],
+    "cityOnly": false,
+    "castleOnly": false,
+    "coastal": false,
+    "requiresResource": [],
+    "requiresReligion": null,
+    "requiresCulture": "mongolic",
+    "nameByCulture": {},
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "Phase 17b N1 culture flair. Liao state herding offices (qúnmù) that kept the great horse herds of the dynasty. Model knowledge — needs verification; effects and costs invented for game balance."
+    }
+  },
+  {
+    "id": "mongolic_nabo_camp",
+    "name": "Seasonal camp",
+    "category": "unique",
+    "levels": [
+      {
+        "level": 1,
+        "name": "Seasonal camp (nàbō)",
+        "minTier": 2,
+        "cost": 900,
+        "years": 2,
+        "effects": [
+          {
+            "kind": "orderBp",
+            "value": 300
+          },
+          {
+            "kind": "distanceCutBp",
+            "value": 500
+          }
+        ]
+      },
+      {
+        "level": 2,
+        "name": "Great seasonal camp",
+        "minTier": 3,
+        "cost": 1600,
+        "years": 3,
+        "effects": [
+          {
+            "kind": "orderBp",
+            "value": 400
+          },
+          {
+            "kind": "distanceCutBp",
+            "value": 1000
+          }
+        ]
+      }
+    ],
+    "cityOnly": false,
+    "castleOnly": false,
+    "coastal": false,
+    "requiresResource": [],
+    "requiresReligion": null,
+    "requiresCulture": "mongolic",
+    "nameByCulture": {},
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "Phase 17b N1 culture flair. The nàbō, the seasonal camps through which the Liao court moved each year and did state business. Model knowledge — needs verification; effects and costs invented for game balance."
+    }
+  },
+  {
+    "id": "mainland_sea_arogyasala_hall",
+    "name": "Hospital",
+    "category": "unique",
+    "levels": [
+      {
+        "level": 1,
+        "name": "Hospital (ārogyaśālā)",
+        "minTier": 2,
+        "cost": 900,
+        "years": 2,
+        "effects": [
+          {
+            "kind": "healthBp",
+            "value": 400
+          },
+          {
+            "kind": "growthBp",
+            "value": 100
+          }
+        ]
+      },
+      {
+        "level": 2,
+        "name": "Royal hospital",
+        "minTier": 3,
+        "cost": 1500,
+        "years": 3,
+        "effects": [
+          {
+            "kind": "healthBp",
+            "value": 700
+          },
+          {
+            "kind": "orderBp",
+            "value": 200
+          }
+        ]
+      }
+    ],
+    "cityOnly": false,
+    "castleOnly": false,
+    "coastal": false,
+    "requiresResource": [],
+    "requiresReligion": null,
+    "requiresCulture": "mainland_sea",
+    "nameByCulture": {},
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "Phase 17b N1 culture flair. Hospitals founded by Jayavarman VII in the late twelfth century and recorded in their foundation inscriptions. Model knowledge — needs verification; effects and costs invented for game balance."
+    }
+  },
+  {
+    "id": "mainland_sea_vahnigrha_rest_house",
+    "name": "Rest house with fire",
+    "category": "unique",
+    "levels": [
+      {
+        "level": 1,
+        "name": "Rest house (vahnigṛha)",
+        "minTier": 1,
+        "cost": 700,
+        "years": 2,
+        "effects": [
+          {
+            "kind": "distanceCutBp",
+            "value": 500
+          },
+          {
+            "kind": "tradeBp",
+            "value": 300
+          }
+        ]
+      },
+      {
+        "level": 2,
+        "name": "Royal road rest houses",
+        "minTier": 3,
+        "cost": 1400,
+        "years": 3,
+        "effects": [
+          {
+            "kind": "distanceCutBp",
+            "value": 900
+          },
+          {
+            "kind": "tradeBp",
+            "value": 500
+          }
+        ]
+      }
+    ],
+    "cityOnly": false,
+    "castleOnly": false,
+    "coastal": false,
+    "requiresResource": [],
+    "requiresReligion": null,
+    "requiresCulture": "mainland_sea",
+    "nameByCulture": {},
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "Phase 17b N1 culture flair. Stone rest houses with fire (vahnigṛha) along the royal roads of Angkor under Jayavarman VII. Model knowledge — needs verification; effects and costs invented for game balance."
+    }
+  },
+  {
+    "id": "malay_javanese_subak_terraces",
+    "name": "Subak terraces",
+    "category": "unique",
+    "levels": [
+      {
+        "level": 1,
+        "name": "Subak water society",
+        "minTier": 1,
+        "cost": 800,
+        "years": 2,
+        "effects": [
+          {
+            "kind": "farmBp",
+            "value": 800
+          },
+          {
+            "kind": "growthBp",
+            "value": 100
+          }
+        ]
+      },
+      {
+        "level": 2,
+        "name": "Great subak terraces",
+        "minTier": 3,
+        "cost": 1400,
+        "years": 3,
+        "effects": [
+          {
+            "kind": "farmBp",
+            "value": 1200
+          },
+          {
+            "kind": "orderBp",
+            "value": 200
+          }
+        ]
+      }
+    ],
+    "cityOnly": false,
+    "castleOnly": false,
+    "coastal": false,
+    "requiresResource": [],
+    "requiresReligion": null,
+    "requiresCulture": "malay_javanese",
+    "nameByCulture": {},
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "Phase 17b N1 culture flair. Subak, the farmers' water societies of Bali that share irrigation water through temples, named in inscriptions from the eleventh century [U]. Model knowledge — needs verification; effects and costs invented for game balance."
+    }
+  },
+  {
+    "id": "malay_javanese_pepper_gardens",
+    "name": "Pepper gardens",
+    "category": "unique",
+    "levels": [
+      {
+        "level": 1,
+        "name": "Pepper gardens",
+        "minTier": 2,
+        "cost": 900,
+        "years": 2,
+        "effects": [
+          {
+            "kind": "tradeBp",
+            "value": 800
+          },
+          {
+            "kind": "farmBp",
+            "value": 300
+          }
+        ]
+      },
+      {
+        "level": 2,
+        "name": "Great pepper estates",
+        "minTier": 3,
+        "cost": 1500,
+        "years": 3,
+        "effects": [
+          {
+            "kind": "tradeBp",
+            "value": 1300
+          },
+          {
+            "kind": "farmBp",
+            "value": 400
+          }
+        ]
+      }
+    ],
+    "cityOnly": false,
+    "castleOnly": false,
+    "coastal": false,
+    "requiresResource": [],
+    "requiresReligion": null,
+    "requiresCulture": "malay_javanese",
+    "nameByCulture": {},
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "Phase 17b N1 culture flair. Pepper grown for export in Sumatra and Java, a trade that grew strongly from the thirteenth century [U]. Model knowledge — needs verification; effects and costs invented for game balance."
+    }
+  },
+  {
+    "id": "vietic_don_dien_fields",
+    "name": "Military farm colony",
+    "category": "unique",
+    "levels": [
+      {
+        "level": 1,
+        "name": "Military farm colony (đồn điền)",
+        "minTier": 1,
+        "cost": 800,
+        "years": 2,
+        "effects": [
+          {
+            "kind": "farmBp",
+            "value": 600
+          },
+          {
+            "kind": "garrisonSlots",
+            "value": 1
+          }
+        ]
+      },
+      {
+        "level": 2,
+        "name": "Great đồn điền",
+        "minTier": 3,
+        "cost": 1400,
+        "years": 3,
+        "effects": [
+          {
+            "kind": "farmBp",
+            "value": 900
+          },
+          {
+            "kind": "garrisonSlots",
+            "value": 2
+          }
+        ]
+      }
+    ],
+    "cityOnly": false,
+    "castleOnly": false,
+    "coastal": false,
+    "requiresResource": [],
+    "requiresReligion": null,
+    "requiresCulture": "vietic",
+    "nameByCulture": {},
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "Phase 17b N1 culture flair. Đồn điền, colonies where soldiers farmed new land, much used by the Lê kings in the fifteenth century [U]. Model knowledge — needs verification; effects and costs invented for game balance."
+    }
+  },
+  {
+    "id": "vietic_pagoda_temple",
+    "name": "Pagoda",
+    "category": "unique",
+    "levels": [
+      {
+        "level": 1,
+        "name": "Village pagoda (chùa)",
+        "minTier": 1,
+        "cost": 700,
+        "years": 2,
+        "effects": [
+          {
+            "kind": "orderBp",
+            "value": 200
+          },
+          {
+            "kind": "conversionBp",
+            "value": 100
+          }
+        ]
+      },
+      {
+        "level": 2,
+        "name": "Royal pagoda",
+        "minTier": 3,
+        "cost": 1400,
+        "years": 3,
+        "effects": [
+          {
+            "kind": "orderBp",
+            "value": 300
+          },
+          {
+            "kind": "conversionBp",
+            "value": 100
+          },
+          {
+            "kind": "techDiffusionBp",
+            "value": 200
+          }
+        ]
+      }
+    ],
+    "cityOnly": false,
+    "castleOnly": false,
+    "coastal": false,
+    "requiresResource": [],
+    "requiresReligion": null,
+    "requiresCulture": "vietic",
+    "nameByCulture": {},
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "Phase 17b N1 culture flair. Buddhist pagodas (chùa) founded and endowed under the Lý and Trần kings, centres of learning as well as worship. Model knowledge — needs verification; effects and costs invented for game balance."
+    }
+  },
+  {
+    "id": "north_indian_weavers_workshop",
+    "name": "Weavers' quarter",
+    "category": "unique",
+    "levels": [
+      {
+        "level": 1,
+        "name": "Weavers' quarter",
+        "minTier": 2,
+        "cost": 900,
+        "years": 2,
+        "effects": [
+          {
+            "kind": "tradeBp",
+            "value": 800
+          }
+        ]
+      },
+      {
+        "level": 2,
+        "name": "Fine-cloth workshops",
+        "minTier": 3,
+        "cost": 1500,
+        "years": 3,
+        "effects": [
+          {
+            "kind": "tradeBp",
+            "value": 1200
+          },
+          {
+            "kind": "taxBp",
+            "value": 300
+          }
+        ]
+      }
+    ],
+    "cityOnly": false,
+    "castleOnly": false,
+    "coastal": false,
+    "requiresResource": [],
+    "requiresReligion": null,
+    "requiresCulture": "north_indian",
+    "nameByCulture": {},
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "Phase 17b N1 culture flair. Weaving of fine cotton cloth in Bengal and the Ganges plain, famed in overseas trade. Model knowledge — needs verification; effects and costs invented for game balance."
+    }
+  },
+  {
+    "id": "north_indian_river_ghat",
+    "name": "River landing",
+    "category": "unique",
+    "levels": [
+      {
+        "level": 1,
+        "name": "River landing (ghāṭ)",
+        "minTier": 1,
+        "cost": 700,
+        "years": 2,
+        "effects": [
+          {
+            "kind": "tradeBp",
+            "value": 500
+          },
+          {
+            "kind": "conversionBp",
+            "value": 100
+          }
+        ]
+      },
+      {
+        "level": 2,
+        "name": "Great ghāṭs",
+        "minTier": 3,
+        "cost": 1400,
+        "years": 3,
+        "effects": [
+          {
+            "kind": "tradeBp",
+            "value": 900
+          },
+          {
+            "kind": "conversionBp",
+            "value": 150
+          },
+          {
+            "kind": "growthBp",
+            "value": 100
+          }
+        ]
+      }
+    ],
+    "cityOnly": false,
+    "castleOnly": false,
+    "coastal": false,
+    "requiresResource": [],
+    "requiresReligion": null,
+    "requiresCulture": "north_indian",
+    "nameByCulture": {},
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "Phase 17b N1 culture flair. Stepped landings (ghāṭ) on the Ganges and its branches, for boats, bathing and pilgrims. Model knowledge — needs verification; effects and costs invented for game balance."
+    }
+  },
+  {
+    "id": "dravidian_temple_treasury",
+    "name": "Temple treasury",
+    "category": "unique",
+    "levels": [
+      {
+        "level": 1,
+        "name": "Temple storehouse (bhaṇḍāram)",
+        "minTier": 2,
+        "cost": 900,
+        "years": 2,
+        "effects": [
+          {
+            "kind": "taxBp",
+            "value": 300
+          },
+          {
+            "kind": "orderBp",
+            "value": 200
+          }
+        ]
+      },
+      {
+        "level": 2,
+        "name": "Great temple treasury",
+        "minTier": 3,
+        "cost": 1600,
+        "years": 3,
+        "effects": [
+          {
+            "kind": "taxBp",
+            "value": 500
+          },
+          {
+            "kind": "orderBp",
+            "value": 300
+          },
+          {
+            "kind": "growthBp",
+            "value": 100
+          }
+        ]
+      }
+    ],
+    "cityOnly": false,
+    "castleOnly": false,
+    "coastal": false,
+    "requiresResource": [],
+    "requiresReligion": null,
+    "requiresCulture": "dravidian",
+    "nameByCulture": {},
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "Phase 17b N1 culture flair. South Indian temple treasuries took gifts and deposits and lent to village assemblies at interest, as temple inscriptions record. Model knowledge — needs verification; effects and costs invented for game balance."
+    }
+  },
+  {
+    "id": "dravidian_ghatika_school",
+    "name": "Ghaṭikā college",
+    "category": "unique",
+    "levels": [
+      {
+        "level": 1,
+        "name": "Ghaṭikā",
+        "minTier": 2,
+        "cost": 900,
+        "years": 2,
+        "effects": [
+          {
+            "kind": "techDiffusionBp",
+            "value": 300
+          },
+          {
+            "kind": "orderBp",
+            "value": 100
+          }
+        ]
+      },
+      {
+        "level": 2,
+        "name": "Great ghaṭikā",
+        "minTier": 3,
+        "cost": 1500,
+        "years": 3,
+        "effects": [
+          {
+            "kind": "techDiffusionBp",
+            "value": 500
+          },
+          {
+            "kind": "orderBp",
+            "value": 200
+          },
+          {
+            "kind": "conversionBp",
+            "value": 100
+          }
+        ]
+      }
+    ],
+    "cityOnly": false,
+    "castleOnly": false,
+    "coastal": false,
+    "requiresResource": [],
+    "requiresReligion": null,
+    "requiresCulture": "dravidian",
+    "nameByCulture": {},
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "Phase 17b N1 culture flair. Ghaṭikās, colleges of Sanskrit learning attached to temples, such as those of the Western Cāḷukya Deccan. Model knowledge — needs verification; effects and costs invented for game balance."
+    }
+  }
+]

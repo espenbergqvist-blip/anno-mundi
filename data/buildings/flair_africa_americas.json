@@ -1,0 +1,536 @@
+[
+  {
+    "id": "mande_numu_smiths_workshop",
+    "name": "Smiths' forges",
+    "category": "unique",
+    "levels": [
+      {
+        "level": 1,
+        "name": "Smiths' forges",
+        "minTier": 2,
+        "cost": 900,
+        "years": 2,
+        "effects": [
+          {
+            "kind": "taxBp",
+            "value": 300
+          },
+          {
+            "kind": "garrisonSlots",
+            "value": 1
+          }
+        ]
+      },
+      {
+        "level": 2,
+        "name": "Ward of the numu",
+        "minTier": 3,
+        "cost": 1800,
+        "years": 3,
+        "effects": [
+          {
+            "kind": "taxBp",
+            "value": 500
+          },
+          {
+            "kind": "garrisonSlots",
+            "value": 1
+          },
+          {
+            "kind": "recruitSlots",
+            "value": 1
+          }
+        ]
+      }
+    ],
+    "cityOnly": false,
+    "castleOnly": false,
+    "coastal": false,
+    "requiresResource": [],
+    "requiresReligion": null,
+    "requiresCulture": "mande",
+    "nameByCulture": {},
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "Phase 17b N1 culture flair; the numu, the Mande smiths, a hereditary group of iron-workers who made tools and weapons [U] details of their standing varied; building type model knowledge — needs verification; effects invented for game balance"
+    }
+  },
+  {
+    "id": "mande_kafu_council_hall",
+    "name": "Kafu council house",
+    "category": "unique",
+    "levels": [
+      {
+        "level": 1,
+        "name": "Kafu council house",
+        "minTier": 1,
+        "cost": 700,
+        "years": 2,
+        "effects": [
+          {
+            "kind": "orderBp",
+            "value": 150
+          },
+          {
+            "kind": "taxBp",
+            "value": 200
+          }
+        ]
+      },
+      {
+        "level": 2,
+        "name": "Seat of the kafutigi",
+        "minTier": 3,
+        "cost": 1500,
+        "years": 3,
+        "effects": [
+          {
+            "kind": "orderBp",
+            "value": 300
+          },
+          {
+            "kind": "taxBp",
+            "value": 300
+          }
+        ]
+      }
+    ],
+    "cityOnly": false,
+    "castleOnly": false,
+    "coastal": false,
+    "requiresResource": [],
+    "requiresReligion": null,
+    "requiresCulture": "mande",
+    "nameByCulture": {},
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "Phase 17b N1 culture flair; the kafu, a Mande district of villages under a kafutigi (district head) [U] the term is best known from later periods; building type model knowledge — needs verification; effects invented for game balance"
+    }
+  },
+  {
+    "id": "central_sudanic_caravan_hall",
+    "name": "Salt-caravan station",
+    "category": "unique",
+    "levels": [
+      {
+        "level": 1,
+        "name": "Salt-caravan station",
+        "minTier": 2,
+        "cost": 900,
+        "years": 2,
+        "effects": [
+          {
+            "kind": "tradeBp",
+            "value": 1000
+          }
+        ]
+      },
+      {
+        "level": 2,
+        "name": "Station on the Bilma road",
+        "minTier": 3,
+        "cost": 1800,
+        "years": 3,
+        "effects": [
+          {
+            "kind": "tradeBp",
+            "value": 1800
+          },
+          {
+            "kind": "taxBp",
+            "value": 300
+          }
+        ]
+      }
+    ],
+    "cityOnly": false,
+    "castleOnly": false,
+    "coastal": false,
+    "requiresResource": [],
+    "requiresReligion": null,
+    "requiresCulture": "central_sudanic",
+    "nameByCulture": {},
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "Phase 17b N1 culture flair; stations for the caravans that carried salt from Bilma and Kawar and linked Kanem with the Fezzan; building type model knowledge — needs verification; effects invented for game balance"
+    }
+  },
+  {
+    "id": "central_sudanic_horse_pastures",
+    "name": "Royal horse pastures",
+    "category": "unique",
+    "levels": [
+      {
+        "level": 1,
+        "name": "Royal horse pastures",
+        "minTier": 1,
+        "cost": 700,
+        "years": 2,
+        "effects": [
+          {
+            "kind": "garrisonSlots",
+            "value": 1
+          },
+          {
+            "kind": "orderBp",
+            "value": 100
+          }
+        ]
+      },
+      {
+        "level": 2,
+        "name": "Studs of the mai",
+        "minTier": 3,
+        "cost": 1600,
+        "years": 3,
+        "effects": [
+          {
+            "kind": "garrisonSlots",
+            "value": 1
+          },
+          {
+            "kind": "recruitSlots",
+            "value": 1
+          },
+          {
+            "kind": "orderBp",
+            "value": 150
+          }
+        ]
+      }
+    ],
+    "cityOnly": false,
+    "castleOnly": false,
+    "coastal": false,
+    "requiresResource": [],
+    "requiresReligion": null,
+    "requiresCulture": "central_sudanic",
+    "nameByCulture": {},
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "Phase 17b N1 culture flair; pastures where the rulers of Kanem kept and bred the horses of their cavalry, many imported from North Africa; building type model knowledge — needs verification; effects invented for game balance"
+    }
+  },
+  {
+    "id": "maya_popol_naj",
+    "name": "Popol naj",
+    "category": "unique",
+    "levels": [
+      {
+        "level": 1,
+        "name": "Popol naj",
+        "minTier": 1,
+        "cost": 700,
+        "years": 2,
+        "effects": [
+          {
+            "kind": "orderBp",
+            "value": 200
+          }
+        ]
+      },
+      {
+        "level": 2,
+        "name": "Council house of the lords",
+        "minTier": 3,
+        "cost": 1500,
+        "years": 3,
+        "effects": [
+          {
+            "kind": "orderBp",
+            "value": 350
+          },
+          {
+            "kind": "taxBp",
+            "value": 300
+          }
+        ]
+      }
+    ],
+    "cityOnly": false,
+    "castleOnly": false,
+    "coastal": false,
+    "requiresResource": [],
+    "requiresReligion": null,
+    "requiresCulture": "maya",
+    "nameByCulture": {},
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "Phase 17b N1 culture flair; popol naj (Yucatec, mat house), the council house where lords met; [U] spelling popol na / popol naj; building type model knowledge — needs verification; effects invented for game balance"
+    }
+  },
+  {
+    "id": "maya_coastal_salt_works",
+    "name": "Salt beds",
+    "category": "unique",
+    "levels": [
+      {
+        "level": 1,
+        "name": "Salt beds",
+        "minTier": 1,
+        "cost": 700,
+        "years": 2,
+        "effects": [
+          {
+            "kind": "tradeBp",
+            "value": 800
+          }
+        ]
+      },
+      {
+        "level": 2,
+        "name": "Great salt beds",
+        "minTier": 2,
+        "cost": 1500,
+        "years": 3,
+        "effects": [
+          {
+            "kind": "tradeBp",
+            "value": 1400
+          },
+          {
+            "kind": "taxBp",
+            "value": 300
+          }
+        ]
+      }
+    ],
+    "cityOnly": false,
+    "castleOnly": false,
+    "coastal": true,
+    "requiresResource": [],
+    "requiresReligion": null,
+    "requiresCulture": "maya",
+    "nameByCulture": {},
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "Phase 17b N1 culture flair; the coastal salt beds of northern Yucatán, whose salt was traded widely across Mesoamerica; building type model knowledge — needs verification; effects invented for game balance"
+    }
+  },
+  {
+    "id": "central_mexican_chinampa_dyke",
+    "name": "Chinampa fields",
+    "category": "unique",
+    "levels": [
+      {
+        "level": 1,
+        "name": "Chinampa fields",
+        "minTier": 1,
+        "cost": 800,
+        "years": 2,
+        "effects": [
+          {
+            "kind": "farmBp",
+            "value": 1200
+          },
+          {
+            "kind": "growthBp",
+            "value": 25
+          }
+        ]
+      },
+      {
+        "level": 2,
+        "name": "Dyked chinampa district",
+        "minTier": 3,
+        "cost": 1700,
+        "years": 3,
+        "effects": [
+          {
+            "kind": "farmBp",
+            "value": 2200
+          },
+          {
+            "kind": "growthBp",
+            "value": 50
+          }
+        ]
+      }
+    ],
+    "cityOnly": false,
+    "castleOnly": false,
+    "coastal": false,
+    "requiresResource": [],
+    "requiresReligion": null,
+    "requiresCulture": "central_mexican",
+    "nameByCulture": {},
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "Phase 17b N1 culture flair; chinampas (Nahuatl chināmitl), raised garden plots built in the shallow lakes of the Basin of Mexico [U] their extent before the 1300s is debated; building type model knowledge — needs verification; effects invented for game balance"
+    }
+  },
+  {
+    "id": "central_mexican_telpochcalli_school",
+    "name": "Telpochcalli",
+    "category": "unique",
+    "levels": [
+      {
+        "level": 1,
+        "name": "Telpochcalli",
+        "minTier": 2,
+        "cost": 800,
+        "years": 2,
+        "effects": [
+          {
+            "kind": "recruitSlots",
+            "value": 1
+          },
+          {
+            "kind": "orderBp",
+            "value": 100
+          }
+        ]
+      },
+      {
+        "level": 2,
+        "name": "House of youth of every ward",
+        "minTier": 3,
+        "cost": 1700,
+        "years": 3,
+        "effects": [
+          {
+            "kind": "recruitSlots",
+            "value": 1
+          },
+          {
+            "kind": "garrisonSlots",
+            "value": 1
+          },
+          {
+            "kind": "orderBp",
+            "value": 200
+          }
+        ]
+      }
+    ],
+    "cityOnly": false,
+    "castleOnly": false,
+    "coastal": false,
+    "requiresResource": [],
+    "requiresReligion": null,
+    "requiresCulture": "central_mexican",
+    "nameByCulture": {},
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "Phase 17b N1 culture flair; the telpochcalli (Nahuatl, house of youth), where young men of a ward were trained for work and war; known from Aztec-period sources [U]; building type model knowledge — needs verification; effects invented for game balance"
+    }
+  },
+  {
+    "id": "andes_llama_caravan_pastures",
+    "name": "Llama caravan pastures",
+    "category": "unique",
+    "levels": [
+      {
+        "level": 1,
+        "name": "Llama pastures",
+        "minTier": 1,
+        "cost": 700,
+        "years": 2,
+        "effects": [
+          {
+            "kind": "tradeBp",
+            "value": 700
+          },
+          {
+            "kind": "farmBp",
+            "value": 300
+          }
+        ]
+      },
+      {
+        "level": 2,
+        "name": "Caravan corrals",
+        "minTier": 2,
+        "cost": 1500,
+        "years": 3,
+        "effects": [
+          {
+            "kind": "tradeBp",
+            "value": 1300
+          },
+          {
+            "kind": "farmBp",
+            "value": 500
+          }
+        ]
+      }
+    ],
+    "cityOnly": false,
+    "castleOnly": false,
+    "coastal": false,
+    "requiresResource": [],
+    "requiresReligion": null,
+    "requiresCulture": "andes",
+    "nameByCulture": {},
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "Phase 17b N1 culture flair; high pastures and corrals for llama herds, whose caravans carried goods between the altiplano, the valleys and the coast; building type model knowledge — needs verification; effects invented for game balance"
+    }
+  },
+  {
+    "id": "andes_qullqa_granary",
+    "name": "Qullqa storehouses",
+    "category": "unique",
+    "levels": [
+      {
+        "level": 1,
+        "name": "Qullqa storehouses",
+        "minTier": 2,
+        "cost": 800,
+        "years": 2,
+        "effects": [
+          {
+            "kind": "farmBp",
+            "value": 500
+          },
+          {
+            "kind": "orderBp",
+            "value": 150
+          }
+        ]
+      },
+      {
+        "level": 2,
+        "name": "Hillside rows of qullqa",
+        "minTier": 3,
+        "cost": 1800,
+        "years": 3,
+        "effects": [
+          {
+            "kind": "farmBp",
+            "value": 900
+          },
+          {
+            "kind": "orderBp",
+            "value": 250
+          },
+          {
+            "kind": "growthBp",
+            "value": 50
+          }
+        ]
+      }
+    ],
+    "cityOnly": false,
+    "castleOnly": false,
+    "coastal": false,
+    "requiresResource": [],
+    "requiresReligion": null,
+    "requiresCulture": "andes",
+    "nameByCulture": {},
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "Phase 17b N1 culture flair; qullqa (Quechua; also qollqa, colca), storehouses for food and cloth; best known from the Inka period, with earlier storage at highland centres [U]; building type model knowledge — needs verification; effects invented for game balance"
+    }
+  }
+]

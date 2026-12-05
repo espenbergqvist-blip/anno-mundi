@@ -1,0 +1,944 @@
+[
+  {
+    "id": "english_wool_staple",
+    "name": "Wool staple",
+    "category": "unique",
+    "levels": [
+      {
+        "level": 1,
+        "name": "Wool market",
+        "minTier": 2,
+        "cost": 800,
+        "years": 2,
+        "effects": [
+          {
+            "kind": "tradeBp",
+            "value": 1000
+          },
+          {
+            "kind": "taxBp",
+            "value": 200
+          }
+        ]
+      },
+      {
+        "level": 2,
+        "name": "Staple town",
+        "minTier": 3,
+        "cost": 1700,
+        "years": 2,
+        "effects": [
+          {
+            "kind": "tradeBp",
+            "value": 1800
+          },
+          {
+            "kind": "taxBp",
+            "value": 400
+          }
+        ]
+      }
+    ],
+    "cityOnly": false,
+    "castleOnly": false,
+    "coastal": false,
+    "requiresResource": [],
+    "requiresReligion": null,
+    "requiresCulture": "english",
+    "nameByCulture": {},
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "building type: wool markets and the staple towns through which English wool was taxed and exported; model knowledge — needs verification; effects invented for game balance"
+    }
+  },
+  {
+    "id": "english_shire_court",
+    "name": "Shire court",
+    "category": "unique",
+    "levels": [
+      {
+        "level": 1,
+        "name": "Hundred moot",
+        "minTier": 1,
+        "cost": 500,
+        "years": 1,
+        "effects": [
+          {
+            "kind": "orderBp",
+            "value": 200
+          }
+        ]
+      },
+      {
+        "level": 2,
+        "name": "Shire court",
+        "minTier": 2,
+        "cost": 1100,
+        "years": 2,
+        "effects": [
+          {
+            "kind": "orderBp",
+            "value": 300
+          },
+          {
+            "kind": "taxBp",
+            "value": 300
+          }
+        ]
+      }
+    ],
+    "cityOnly": false,
+    "castleOnly": false,
+    "coastal": false,
+    "requiresResource": [],
+    "requiresReligion": null,
+    "requiresCulture": "english",
+    "nameByCulture": {},
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "building type: the courts of the hundred and the shire, where the sheriff held pleas and collected royal dues; model knowledge — needs verification; effects invented for game balance"
+    }
+  },
+  {
+    "id": "frankish_fair_grounds",
+    "name": "Fair grounds",
+    "category": "unique",
+    "levels": [
+      {
+        "level": 1,
+        "name": "Fair ground",
+        "minTier": 2,
+        "cost": 900,
+        "years": 2,
+        "effects": [
+          {
+            "kind": "tradeBp",
+            "value": 1200
+          }
+        ]
+      },
+      {
+        "level": 2,
+        "name": "Great fair",
+        "minTier": 3,
+        "cost": 1800,
+        "years": 2,
+        "effects": [
+          {
+            "kind": "tradeBp",
+            "value": 2000
+          },
+          {
+            "kind": "taxBp",
+            "value": 300
+          }
+        ]
+      }
+    ],
+    "cityOnly": false,
+    "castleOnly": false,
+    "coastal": false,
+    "requiresResource": [],
+    "requiresReligion": null,
+    "requiresCulture": "frankish",
+    "nameByCulture": {},
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "building type: the cycle of great trade fairs, as in Champagne, under the protection of a count; model knowledge — needs verification; effects invented for game balance"
+    }
+  },
+  {
+    "id": "frankish_bailliage",
+    "name": "Bailliage",
+    "category": "unique",
+    "levels": [
+      {
+        "level": 1,
+        "name": "Prévôté",
+        "minTier": 1,
+        "cost": 600,
+        "years": 1,
+        "effects": [
+          {
+            "kind": "taxBp",
+            "value": 300
+          },
+          {
+            "kind": "orderBp",
+            "value": 100
+          }
+        ]
+      },
+      {
+        "level": 2,
+        "name": "Bailliage",
+        "minTier": 2,
+        "cost": 1300,
+        "years": 2,
+        "effects": [
+          {
+            "kind": "taxBp",
+            "value": 500
+          },
+          {
+            "kind": "orderBp",
+            "value": 200
+          }
+        ]
+      }
+    ],
+    "cityOnly": false,
+    "castleOnly": false,
+    "coastal": false,
+    "requiresResource": [],
+    "requiresReligion": null,
+    "requiresCulture": "frankish",
+    "nameByCulture": {},
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "building type: royal prévôts and the salaried baillis and sénéchaux who governed the royal domain; model knowledge — needs verification; effects invented for game balance"
+    }
+  },
+  {
+    "id": "german_hanse_kontor",
+    "name": "Hanse kontor",
+    "category": "unique",
+    "levels": [
+      {
+        "level": 1,
+        "name": "Merchants' hall",
+        "minTier": 2,
+        "cost": 900,
+        "years": 2,
+        "effects": [
+          {
+            "kind": "tradeBp",
+            "value": 1200
+          }
+        ]
+      },
+      {
+        "level": 2,
+        "name": "Hanseatic kontor",
+        "minTier": 3,
+        "cost": 1800,
+        "years": 2,
+        "effects": [
+          {
+            "kind": "tradeBp",
+            "value": 2000
+          },
+          {
+            "kind": "taxBp",
+            "value": 300
+          }
+        ]
+      }
+    ],
+    "cityOnly": false,
+    "castleOnly": false,
+    "coastal": false,
+    "requiresResource": [],
+    "requiresReligion": null,
+    "requiresCulture": "german",
+    "nameByCulture": {},
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "building type: the halls and trading houses of the Hanse merchants and their league of towns; model knowledge — needs verification; effects invented for game balance"
+    }
+  },
+  {
+    "id": "german_mining_works",
+    "name": "Mining works",
+    "category": "unique",
+    "levels": [
+      {
+        "level": 1,
+        "name": "Mining camp",
+        "minTier": 1,
+        "cost": 600,
+        "years": 1,
+        "effects": [
+          {
+            "kind": "taxBp",
+            "value": 300
+          },
+          {
+            "kind": "growthBp",
+            "value": 25
+          }
+        ]
+      },
+      {
+        "level": 2,
+        "name": "Bergstadt",
+        "minTier": 2,
+        "cost": 1300,
+        "years": 2,
+        "effects": [
+          {
+            "kind": "taxBp",
+            "value": 500
+          },
+          {
+            "kind": "growthBp",
+            "value": 50
+          }
+        ]
+      }
+    ],
+    "cityOnly": false,
+    "castleOnly": false,
+    "coastal": false,
+    "requiresResource": ["silver", "copper", "iron"],
+    "requiresReligion": null,
+    "requiresCulture": "german",
+    "nameByCulture": {},
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "building type: mining towns with their own mining law, such as Goslar and Freiberg; model knowledge — needs verification; effects invented for game balance"
+    }
+  },
+  {
+    "id": "iberian_mesta_pastures",
+    "name": "Mesta pastures",
+    "category": "unique",
+    "levels": [
+      {
+        "level": 1,
+        "name": "Sheep walk",
+        "minTier": 1,
+        "cost": 500,
+        "years": 1,
+        "effects": [
+          {
+            "kind": "farmBp",
+            "value": 600
+          },
+          {
+            "kind": "tradeBp",
+            "value": 500
+          }
+        ]
+      },
+      {
+        "level": 2,
+        "name": "Mesta pastures",
+        "minTier": 2,
+        "cost": 1200,
+        "years": 2,
+        "effects": [
+          {
+            "kind": "farmBp",
+            "value": 800
+          },
+          {
+            "kind": "tradeBp",
+            "value": 1000
+          }
+        ]
+      }
+    ],
+    "cityOnly": false,
+    "castleOnly": false,
+    "coastal": false,
+    "requiresResource": [],
+    "requiresReligion": null,
+    "requiresCulture": "iberian",
+    "nameByCulture": {},
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "building type: transhumant sheep-walks (cañadas) and the herders’ association of the Mesta; model knowledge — needs verification; effects invented for game balance"
+    }
+  },
+  {
+    "id": "iberian_encomienda_castle",
+    "name": "Encomienda castle",
+    "category": "unique",
+    "levels": [
+      {
+        "level": 1,
+        "name": "Encomienda house",
+        "minTier": 1,
+        "cost": 600,
+        "years": 1,
+        "effects": [
+          {
+            "kind": "orderBp",
+            "value": 200
+          },
+          {
+            "kind": "garrisonSlots",
+            "value": 1
+          }
+        ]
+      },
+      {
+        "level": 2,
+        "name": "Commandery castle",
+        "minTier": 2,
+        "cost": 1300,
+        "years": 2,
+        "effects": [
+          {
+            "kind": "orderBp",
+            "value": 300
+          },
+          {
+            "kind": "garrisonSlots",
+            "value": 1
+          },
+          {
+            "kind": "conversionBp",
+            "value": 150
+          }
+        ]
+      }
+    ],
+    "cityOnly": false,
+    "castleOnly": false,
+    "coastal": false,
+    "requiresResource": [],
+    "requiresReligion": null,
+    "requiresCulture": "iberian",
+    "nameByCulture": {},
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "building type: frontier castles and lands held by the commanders of the military orders; model knowledge — needs verification; effects invented for game balance"
+    }
+  },
+  {
+    "id": "italian_arsenal_harbour",
+    "name": "Arsenal",
+    "category": "unique",
+    "levels": [
+      {
+        "level": 1,
+        "name": "Shipwrights' yard",
+        "minTier": 2,
+        "cost": 900,
+        "years": 2,
+        "effects": [
+          {
+            "kind": "recruitSlots",
+            "value": 1
+          },
+          {
+            "kind": "tradeBp",
+            "value": 500
+          }
+        ]
+      },
+      {
+        "level": 2,
+        "name": "Arsenale",
+        "minTier": 3,
+        "cost": 1900,
+        "years": 3,
+        "effects": [
+          {
+            "kind": "recruitSlots",
+            "value": 1
+          },
+          {
+            "kind": "tradeBp",
+            "value": 800
+          },
+          {
+            "kind": "garrisonSlots",
+            "value": 1
+          }
+        ]
+      }
+    ],
+    "cityOnly": false,
+    "castleOnly": false,
+    "coastal": true,
+    "requiresResource": [],
+    "requiresReligion": null,
+    "requiresCulture": "italian",
+    "nameByCulture": {},
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "building type: state shipyards such as the Arsenale of Venice; model knowledge — needs verification; effects invented for game balance"
+    }
+  },
+  {
+    "id": "italian_studium_school",
+    "name": "Studium",
+    "category": "unique",
+    "levels": [
+      {
+        "level": 1,
+        "name": "Studium",
+        "minTier": 3,
+        "cost": 1400,
+        "years": 3,
+        "effects": [
+          {
+            "kind": "techDiffusionBp",
+            "value": 500
+          }
+        ]
+      },
+      {
+        "level": 2,
+        "name": "Studium generale",
+        "minTier": 4,
+        "cost": 2800,
+        "years": 3,
+        "effects": [
+          {
+            "kind": "techDiffusionBp",
+            "value": 800
+          },
+          {
+            "kind": "orderBp",
+            "value": 100
+          }
+        ]
+      }
+    ],
+    "cityOnly": false,
+    "castleOnly": false,
+    "coastal": false,
+    "requiresResource": [],
+    "requiresReligion": null,
+    "requiresCulture": "italian",
+    "nameByCulture": {},
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "building type: schools of law and medicine such as Bologna and Padua; model knowledge — needs verification; effects invented for game balance"
+    }
+  },
+  {
+    "id": "norse_kaupang",
+    "name": "Kaupang",
+    "category": "unique",
+    "levels": [
+      {
+        "level": 1,
+        "name": "Kaupang",
+        "minTier": 1,
+        "cost": 500,
+        "years": 1,
+        "effects": [
+          {
+            "kind": "tradeBp",
+            "value": 800
+          }
+        ]
+      },
+      {
+        "level": 2,
+        "name": "Kaupstaðr",
+        "minTier": 2,
+        "cost": 1100,
+        "years": 2,
+        "effects": [
+          {
+            "kind": "tradeBp",
+            "value": 1400
+          },
+          {
+            "kind": "taxBp",
+            "value": 200
+          }
+        ]
+      }
+    ],
+    "cityOnly": false,
+    "castleOnly": false,
+    "coastal": false,
+    "requiresResource": [],
+    "requiresReligion": null,
+    "requiresCulture": "norse",
+    "nameByCulture": {},
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "building type: seasonal market places and the chartered market towns that grew from them; model knowledge — needs verification; effects invented for game balance"
+    }
+  },
+  {
+    "id": "norse_varde_beacon",
+    "name": "Beacon chain",
+    "category": "unique",
+    "levels": [
+      {
+        "level": 1,
+        "name": "Beacon cairn",
+        "minTier": 1,
+        "cost": 400,
+        "years": 1,
+        "effects": [
+          {
+            "kind": "orderBp",
+            "value": 100
+          },
+          {
+            "kind": "garrisonSlots",
+            "value": 1
+          }
+        ]
+      },
+      {
+        "level": 2,
+        "name": "Beacon chain",
+        "minTier": 2,
+        "cost": 1000,
+        "years": 2,
+        "effects": [
+          {
+            "kind": "orderBp",
+            "value": 200
+          },
+          {
+            "kind": "garrisonSlots",
+            "value": 1
+          }
+        ]
+      }
+    ],
+    "cityOnly": false,
+    "castleOnly": false,
+    "coastal": true,
+    "requiresResource": [],
+    "requiresReligion": null,
+    "requiresCulture": "norse",
+    "nameByCulture": {},
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "building type: coastal warning beacons (varða, varde) linked to the levy; model knowledge — needs verification; effects invented for game balance"
+    }
+  },
+  {
+    "id": "magyar_salt_chamber",
+    "name": "Salt chamber",
+    "category": "unique",
+    "levels": [
+      {
+        "level": 1,
+        "name": "Salt house",
+        "minTier": 2,
+        "cost": 800,
+        "years": 2,
+        "effects": [
+          {
+            "kind": "taxBp",
+            "value": 400
+          }
+        ]
+      },
+      {
+        "level": 2,
+        "name": "Royal salt chamber",
+        "minTier": 3,
+        "cost": 1700,
+        "years": 2,
+        "effects": [
+          {
+            "kind": "taxBp",
+            "value": 700
+          },
+          {
+            "kind": "tradeBp",
+            "value": 500
+          }
+        ]
+      }
+    ],
+    "cityOnly": false,
+    "castleOnly": false,
+    "coastal": false,
+    "requiresResource": [],
+    "requiresReligion": null,
+    "requiresCulture": "magyar",
+    "nameByCulture": {},
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "building type: royal salt houses (sókamara) through which the crown sold salt as a monopoly; model knowledge — needs verification; effects invented for game balance"
+    }
+  },
+  {
+    "id": "magyar_hospes_charter",
+    "name": "Hospes settlement",
+    "category": "unique",
+    "levels": [
+      {
+        "level": 1,
+        "name": "Hospes village",
+        "minTier": 1,
+        "cost": 500,
+        "years": 1,
+        "effects": [
+          {
+            "kind": "growthBp",
+            "value": 50
+          },
+          {
+            "kind": "farmBp",
+            "value": 600
+          }
+        ]
+      },
+      {
+        "level": 2,
+        "name": "Hospes town",
+        "minTier": 2,
+        "cost": 1200,
+        "years": 2,
+        "effects": [
+          {
+            "kind": "growthBp",
+            "value": 75
+          },
+          {
+            "kind": "farmBp",
+            "value": 800
+          },
+          {
+            "kind": "taxBp",
+            "value": 300
+          }
+        ]
+      }
+    ],
+    "cityOnly": false,
+    "castleOnly": false,
+    "coastal": false,
+    "requiresResource": [],
+    "requiresReligion": null,
+    "requiresCulture": "magyar",
+    "nameByCulture": {},
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "building type: settlements of invited foreign settlers (hospites) under privilege charters; model knowledge — needs verification; effects invented for game balance"
+    }
+  },
+  {
+    "id": "east_slavic_detinets_fortress",
+    "name": "Detinets",
+    "category": "unique",
+    "levels": [
+      {
+        "level": 1,
+        "name": "Detinets",
+        "minTier": 1,
+        "cost": 600,
+        "years": 1,
+        "effects": [
+          {
+            "kind": "orderBp",
+            "value": 200
+          },
+          {
+            "kind": "garrisonSlots",
+            "value": 1
+          }
+        ]
+      },
+      {
+        "level": 2,
+        "name": "Stone kremlin",
+        "minTier": 2,
+        "cost": 1400,
+        "years": 2,
+        "effects": [
+          {
+            "kind": "orderBp",
+            "value": 300
+          },
+          {
+            "kind": "garrisonSlots",
+            "value": 1
+          },
+          {
+            "kind": "wallLevel",
+            "value": 1
+          }
+        ]
+      }
+    ],
+    "cityOnly": false,
+    "castleOnly": false,
+    "coastal": false,
+    "requiresResource": [],
+    "requiresReligion": null,
+    "requiresCulture": "east_slavic",
+    "nameByCulture": {},
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "building type: the inner citadel of a Rus’ town, later called the kremlin; model knowledge — needs verification; effects invented for game balance"
+    }
+  },
+  {
+    "id": "east_slavic_pogost",
+    "name": "Pogost",
+    "category": "unique",
+    "levels": [
+      {
+        "level": 1,
+        "name": "Pogost",
+        "minTier": 1,
+        "cost": 500,
+        "years": 1,
+        "effects": [
+          {
+            "kind": "taxBp",
+            "value": 300
+          }
+        ]
+      },
+      {
+        "level": 2,
+        "name": "Pogost and fair",
+        "minTier": 2,
+        "cost": 1100,
+        "years": 2,
+        "effects": [
+          {
+            "kind": "taxBp",
+            "value": 400
+          },
+          {
+            "kind": "tradeBp",
+            "value": 800
+          }
+        ]
+      }
+    ],
+    "cityOnly": false,
+    "castleOnly": false,
+    "coastal": false,
+    "requiresResource": [],
+    "requiresReligion": null,
+    "requiresCulture": "east_slavic",
+    "nameByCulture": {},
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "building type: rural collecting stations for tribute and dues, later the centres of parishes; model knowledge — needs verification; effects invented for game balance"
+    }
+  },
+  {
+    "id": "south_slavic_mining_works",
+    "name": "Mining town",
+    "category": "unique",
+    "levels": [
+      {
+        "level": 1,
+        "name": "Mine camp",
+        "minTier": 1,
+        "cost": 600,
+        "years": 1,
+        "effects": [
+          {
+            "kind": "taxBp",
+            "value": 300
+          }
+        ]
+      },
+      {
+        "level": 2,
+        "name": "Mining town",
+        "minTier": 2,
+        "cost": 1300,
+        "years": 2,
+        "effects": [
+          {
+            "kind": "taxBp",
+            "value": 500
+          },
+          {
+            "kind": "tradeBp",
+            "value": 600
+          }
+        ]
+      }
+    ],
+    "cityOnly": false,
+    "castleOnly": false,
+    "coastal": false,
+    "requiresResource": ["silver", "copper", "iron"],
+    "requiresReligion": null,
+    "requiresCulture": "south_slavic",
+    "nameByCulture": {},
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "building type: silver-mining towns such as Novo Brdo and Srebrenica, worked by Saxon miners under their own law; model knowledge — needs verification; effects invented for game balance"
+    }
+  },
+  {
+    "id": "south_slavic_lavra_church",
+    "name": "Lavra",
+    "category": "unique",
+    "levels": [
+      {
+        "level": 1,
+        "name": "Metochion",
+        "minTier": 1,
+        "cost": 500,
+        "years": 1,
+        "effects": [
+          {
+            "kind": "orderBp",
+            "value": 100
+          },
+          {
+            "kind": "conversionBp",
+            "value": 150
+          }
+        ]
+      },
+      {
+        "level": 2,
+        "name": "Lavra",
+        "minTier": 2,
+        "cost": 1200,
+        "years": 2,
+        "effects": [
+          {
+            "kind": "orderBp",
+            "value": 200
+          },
+          {
+            "kind": "conversionBp",
+            "value": 200
+          },
+          {
+            "kind": "techDiffusionBp",
+            "value": 200
+          }
+        ]
+      }
+    ],
+    "cityOnly": false,
+    "castleOnly": false,
+    "coastal": false,
+    "requiresResource": [],
+    "requiresReligion": null,
+    "requiresCulture": "south_slavic",
+    "nameByCulture": {},
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "building type: great monasteries and their dependent houses (metochia), centres of Slavonic letters; model knowledge — needs verification; effects invented for game balance"
+    }
+  }
+]

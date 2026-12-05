@@ -628,3 +628,309 @@ All values are `estimated` from model knowledge and need verification.
   - Ethiopia is `warm` (highlands), not tropical.
 - **Cold and troops from warm lands.** Armies from warm lands did suffer in northern winters, but losses depended far more on supply, clothing and shelter than on origin. The game's rule (up to 10% a turn, none after three winters) is a game abstraction.
 - **Sandstorms.** Caravans and armies feared sandstorms, and desert peoples knew how to shelter from them. Real losses to sandstorms alone were usually smaller than to thirst and heat, which the game already counts as summer desert attrition.
+
+## Phase 17b-2: culture flair (N1)
+
+All new units, buildings and traits are `estimated` from model knowledge and need verification. Stats are invented for game balance. Uncertain items are marked [U] with alternatives.
+
+#### N1 culture flair — Europe: notes for HISTORY_NOTES.md
+
+All new units, buildings and traits are `estimated` (traits `invented`), from model knowledge — needs verification. No source was opened. Stats, costs and effects are invented for game balance.
+
+#### English
+- Arrayed Longbowmen (from 1300) [U]: commissions of array are attested from the late 13th century; the longbow's battlefield prominence is usually dated to the 1330s (the group's Longbowmen use 1330). Alternative: from 1330.
+- Hobelars (from 1290) [U]: usually tied to the Irish and Scottish wars around 1296–1300. Alternative: 1296.
+- Anglo-Norman Knights (from 1066).
+- Shire court: hundred and shire courts are pre-Conquest and continued after it; the level names are simplifications.
+- Wool staple: the staple system dates from the 1310s–1360s (Calais from 1363); building levels have no start year, so it is available from 1000. [U]
+- Trait "Lord of the Staple" shares that anachronism for early starts. [U]
+
+#### Frankish
+- Francs-archers (from 1448): ordinance of Charles VII, 1448. Many served as crossbowmen too; shown as archers. [U]
+- Coustiliers (from 1445): the compagnies d'ordonnance of 1445; the weapon (coustille) is described differently by different writers. [U]
+- Routier Company (from 1150) [U]: hired companies (routiers, Brabançons, cotereaux) are prominent from the later 12th century. Alternative: 1170.
+- Fair grounds: modelled on the Champagne fairs (12th–13th c.); level names generic.
+- Bailliage: royal baillis from Philip II (c. 1190); prévôts earlier. Available from 1000. [U]
+- Trait "Keeper of the Oriflamme": the banner of Saint-Denis carried by French kings from the 12th century.
+
+#### German
+- Landsknecht Pikemen (from 1486) [U]: Maximilian's landsknechts are usually dated 1486–1487.
+- Town Halberdiers (from 1300) [U]: the halberd spreads in the 14th century; alternative 1320.
+- Reisige (from 1300) [U]: the term covers mounted retainers broadly in the 14th–15th c.
+- Mining works: needs silver, copper or iron in the settlement. Goslar (Rammelsberg) and Freiberg (from 1168) are the models.
+- Hanse kontor: the Hanse as a league is a 13th–14th-century development; available from 1000. [U]
+- Trait "Prince of the Empire": the closed estate of imperial princes forms from c. 1180. [U]
+
+#### Iberian
+- Knights of the Military Orders (from 1158): Calatrava 1158, Santiago 1170, Alcántara c. 1176.
+- Concejo Foot Militia and Ballesteros: no start year (town militias and crossbowmen are present throughout).
+- Mesta pastures: the Honrado Concejo de la Mesta was chartered in 1273; transhumance is older. [U]
+- Encomienda castle: commanderies of the orders, from the late 12th century; available from 1000. [U]
+- Trait "Lord of the Three Laws": "ley" in medieval Castilian could mean a religion; the phrase is a game label, not a quotation. Triggers when governing a settlement whose faith differs from the realm's.
+- Trait "Almirante of the Sea": the Castilian admiralty dates from the mid-13th century. [U]
+
+#### Italian
+- Carroccio Guard (from 1039): the Milanese carroccio is traditionally dated to Archbishop Aribert, 1039. [U]
+- Schioppo Hand-Gunners: gated by the hand_cannon technology rather than a year.
+- Great Galley (from 1290) [U]: the Venetian galea grossa for trade convoys is usually dated to the 1290s. Capacity 4 (a transport-warship), weaker in combat than the War Galley.
+- Arsenal: the Venetian Arsenale is traditionally dated 1104. Coastal only.
+- Studium: Bologna is traditionally dated 1088; Padua 1222.
+- Trait "Patron of Humanists": humanism is a 14th–15th-century movement; the trait can appear earlier in game. [U]
+
+#### Norse (realm: Denmark)
+- Herremænd (from 1150) [U]: armoured mounted service replacing the ship-levy develops under the Valdemars (late 12th–13th c.). Alternative: 1170.
+- Kalmar Union Crossbowmen (from 1397): the Kalmar Union, 1397.
+- Skeið Longship: a large warship type named in saga and skaldic sources; no start year.
+- Kaupang / Kaupstaðr: Old Norse names for a market place and a market town.
+- Beacon chain (varða / varde): coastal warning beacons linked to the levy; dating uncertain. Coastal only. [U]
+- Trait "Lord of the Sound Toll": the Øresund toll was introduced c. 1429; the trait does not name the Sound in its description so it reads as a general ship toll. [U]
+- Trait "Remembered on Rune-Stones": raising rune-stones peaks in the late 10th and 11th centuries and fades after c. 1100. [U]
+
+#### Magyar
+- Huszár Light Lancers (from 1440) [U]: early hussars appear in Hungarian service in the first half of the 15th century, possibly of Serbian origin. Alternative: 1458 (Matthias).
+- Black Army Pavise Infantry (from 1458): Matthias Corvinus' standing army, 1458–1490.
+- Castle Warriors (várjobbágyok, castle folk): the royal county-castle system of the 11th–13th c.; no end year is set.
+- Salt chamber (sókamara): royal salt monopoly, attested from the 12th–13th c. [U]
+- Hospes settlement: hospites (foreign settlers with privileges, e.g. Saxons in Transylvania, the Szepes towns) from the 12th c. [U]
+- Trait "Palatine of the Realm" (nádor) and "Bán of the Southern Marches" (the banates of Macsó, Szörény and others, 13th–15th c.).
+
+#### East Slavic
+- Ushkuiniki Axemen (from 1320) [U]: Novgorodian ushkuiniki are most active c. 1320–1400. Recruited at a port.
+- Pomeshchik Horse Archers (from 1480) [U]: pomestie grants spread after the annexation of Novgorod (1478); alternative 1485.
+- Porok Stone-Thrower Crew: "porok" is the chronicle word for a stone-throwing engine; no start year.
+- Detinets / Stone kremlin: timber-and-earth citadels early; stone kremlins later (Novgorod 14th–15th c.). The level-2 wall bonus is a simplification. [U]
+- Pogost: the tribute-collecting stations associated with Olga's reforms (10th c.); later parish centres. [U]
+- Trait "Reads Birch-Bark Letters": Novgorod's birch-bark documents, 11th–15th c.
+
+#### South Slavic (realm: Bulgaria)
+- Pronija Lancers (from 1300) [U]: pronija in Serbia from the late 13th / early 14th c.; Bulgarian equivalents are less well attested. Alternative: Serbian-only flavour.
+- Boyar Macemen [U]: flanged maces (buzdovan, šestoper) are widespread in the late medieval Balkans; the unit type is a game simplification.
+- Highland Bowmen: generic upland foot archers.
+- Mining town: Novo Brdo and Srebrenica, worked by Saxon miners, 13th–15th c. Needs silver, copper or iron.
+- Lavra / Metochion: Athonite and Rila-type monasteries with dependent houses.
+- Trait "Keeper of the Zakonik": Dušan's law code, 1349 (Serbian); Bulgaria had other law traditions. [U]
+- Trait "Hero of the Gusle Songs": gusle epic singing is attested in writing mainly from the 16th c.; its medieval roots are probable but uncertain. [U]
+
+#### N1 culture flair: Byzantium, West Asia, North and North-East Africa: history notes
+
+Notes for `docs/HISTORY_NOTES.md`. Every item below is model knowledge and needs verification. No source was opened. All stats, costs and effects are invented for game balance. Provenance in the data is `estimated` throughout.
+
+#### Greek (Byzantium)
+
+- **Xenōn** (building): hospital-hostels run by churches, monasteries and the court. The Pantokratōr xenōn (1136) is the best-known example. Level 2 is called "Monastic xenōn" because many were attached to monasteries.
+- **Kommerkion** (building): the duty on goods in trade, about a tenth of their value, collected by the kommerkiarioi. [U] The rate and how it was collected changed over the period.
+- **Tourkopouloi Horse Archers** (`fromYear` 1080): Turks in imperial service, many of them baptised. [U] The term is attested from the Komnenian period on. Its earliest use may be later than 1080; alternatives are 1090 or 1120.
+- **Tzangratores Crossbowmen** (`fromYear` 1200): from *tzangra*, the crossbow. [U] Byzantine armies used the crossbow widely only after contact with Latin armies. Alternatives are 1180 or 1260.
+- **Archontopouloi** (`fromYear` 1081): the regiment Alexios I raised from the sons of fallen officers. [U] Whether they fought mounted or on foot is unclear. Here they are armoured foot. The alternative is heavy cavalry at stables level 3.
+- Traits: **Master of Embassies** (Byzantine diplomacy with gifts, titles and ceremony). **Droungarios of the Fleet** (the commander of the imperial fleet; ships with siphons of liquid fire).
+
+#### Caucasian (Georgia; also Armenia and Vaspurakan)
+
+- **Tower-houses** (building): the stone towers of Svaneti and other highland valleys. [U] Most surviving towers are hard to date: estimates run from the 9th to the 13th century, with some later.
+- **Marani** (building): a wine cellar with buried qvevri jars. This practice is ancient and continuous in Georgia, and Armenian winemaking was similar.
+- **Qipchaq Horse Archers** (`fromYear` 1118): David IV settled Qipchaq families in Georgia. The figure of about 40,000 families is the traditional one. [U] The exact year is given as 1118 to 1120.
+- **Alan Lancers**: Alans from the north Caucasus, allied with the Georgian royal house and related to it by marriage; David Soslan, Tamar's consort, was an Alan. [U] Their equipment as lancers is assumed.
+- **Mtieli Mountain Spearmen**: from *mtieli*, "mountaineer" (plural *mtielni*). This is a generic highland levy, and its equipment is assumed. [U]
+- Traits: **Pilgrim to the Holy Places** (Georgian and Armenian monasteries in Jerusalem, at Iviron on Mount Athos and at Sinai). **Warden of the Mountain Gates** (defence of passes such as Darial).
+
+#### Arab (Fatimids; also Hamdanids, Oman and others)
+
+- **Dār al-Ṭirāz** (building): state workshops weaving inscribed cloth. They are well known in Fatimid Egypt.
+- **Barīd relay station** (building): the state post. [U] The barīd was strongest under the Abbasids and was restored by the Mamluks after 1260. How well it worked under the Fatimids is uncertain. The alternative is to tie the building to a later date by a technology.
+- **Ḥujariyya Cavalry**: the Fatimid palace regiment of young men bought as slaves and trained in barrack chambers (*ḥujar*). The description is kept factual. [U] Whether they fought mainly as cavalry is assumed.
+- **Ḥarrāqa Fire Galley**: a ship that threw naphtha, used on the Nile and at sea.
+- **Armenian Archers** (`fromYear` 1074): Badr al-Jamālī arrived with Armenian troops in 1074. [U] That they were mainly foot archers is assumed.
+- Traits: **Keeper of the Ḥisba** (the muḥtasib, or market inspector). **Amīr al-Ḥajj** (the leader of the pilgrim caravan).
+
+#### Andalusi (Córdoba)
+
+- **Paper workshop** (building): paper from Shāṭiba (Xàtiva) is attested by the 12th century. [U] Paper making in al-Andalus may have begun in the 10th or 11th century.
+- **Dār al-Ṣināʿa** (coastal building): the naval arsenals at Almería, Tortosa, Seville and elsewhere.
+- **Nasrid Javelin Horse** (`fromYear` 1238): the light horse of Nasrid Granada, the origin of the Castilian *jinete* style.
+- **Baḥriyyūn Marines**: sailors from the Andalusi coasts, such as those of Pechina and Almería. The name is a generic term ("seafarers"). [U]
+- **ʿArrāda Crew**: a light stone-thrower, smaller than the manjanīq.
+- Traits: **Maker of Astrolabes** (the astronomers of Córdoba and Toledo, such as al-Zarqālī). **Tolerant Governor** (the protection owed to Jewish and Christian subjects, the *dhimma*).
+
+#### Berber (Zirids; also Almoravids and others)
+
+- **Ribāṭ** (building): fortified lodges for devout volunteers, such as those at Monastir and Sousse.
+- **Dār al-Sikka** (building): the mint. Almoravid gold dinars, struck from Saharan gold, circulated widely.
+- **Lamṭ-Shield Spearmen**: the lamṭ shield, made of antelope hide, was famed in the Sahara. Almoravid armies fought in close formations. [U] Lamṭ shields were valued over a wide area; how far all the ranks carried them is uncertain.
+- **Kutāma Horsemen**: the Kutāma Berbers, the core of the early Fatimid army.
+- **Ghuzz Horse Archers** (`fromYear` 1180): Turkish (Ghuzz) soldiers in Almohad service. [U] They are often linked to Ayyubid troops in the Maghrib after about 1172. Alternatives are 1170 or 1190.
+- Traits: **Master of the Caravan Roads** (the trans-Saharan routes). **Master of the War Drums** (drums of the Almoravid army, as at al-Zallāqa in 1086).
+
+#### Persian (Buyids; also Ziyarids and Shirvanshahs)
+
+- **Raṣadkhāna** (building): Sharaf al-Dawla's observatory in Baghdad (about 988) and the Marāgha observatory (1259).
+- **Bāzār** (building): the roofed market street with its domed crossing (*chahārsū*).
+- **Tīrandāz Archers**: *tīrandāz* means "archer" in Persian. This is a generic unit.
+- **Naqqābūn Sappers**: mining under walls was standard siege practice.
+- **Dihqān Horsemen**: [U] the dihqāns' military role had declined by 1000. An alternative is to rename the unit "Daylamī-led horse" or to limit it to frontier provinces.
+- Traits: **Host of the New Year Court** (Nowruz celebrated at the Buyid courts). **Master of Chawgān** (polo).
+
+#### Nubian (Makuria; also Alodia)
+
+- **Old Nubian scriptorium** (building): texts in Greek, Coptic and Old Nubian, as found at Qaṣr Ibrīm.
+- **Pottery workshops** (building): Christian Nubian painted pottery, such as that of Faras.
+- **Royal Bowmen of Dongola**: Nubia's fame for archery is long-standing. [U] An elite royal archer corps is assumed.
+- **Nubian Sword-and-Shield Men**: [U] the equipment is generic and assumed.
+- **Nubian Camel Lancers**: [U] it is uncertain whether Nubians fought from camels with lances. The alternative is to drop this unit, or to change it to horse lancers at stables level 3.
+- Traits: **Learned in Three Tongues** (Greek, Coptic and Old Nubian). **Warden of the River Frontier** (the cataracts).
+- The fortified "castle-houses" of late Makuria (12th to 15th century) were considered for the building but left out, because buildings cannot be tied to a date.
+
+#### Turko-Persian (Ghaznavids and Karakhanids; also Seljuks, Ottomans, Timurids and the Ilkhanate)
+
+- The data has no way to restrict a unit to one realm (units have no `requiresFaction`). The only route would be to recruit from a realm-only building, and such a building is a once-per-realm landmark. So all new content is given to the culture as a whole, and it fits all six realms of the culture.
+- **Madrasa** (building): Seljuk patronage spread madrasas from the 1060s. Earlier ones already existed in Khurāsān and Transoxiana.
+- **Maydān** (building): the open square used for polo, parades and markets. Ghazni had one, and so did Seljuk Isfahan.
+- **Jāndār Mace Guard**: the *jāndār* guards of Seljuk and Ghaznavid rulers. [U] That they carried maces is assumed.
+- **Charkh-andāz Crossbowmen** (`fromYear` 1150): [U] when the *charkh* (a heavy crossbow) was adopted in the eastern Islamic lands is uncertain. Alternatives are 1100 or 1200.
+- **Ghāzī Volunteers**: frontier volunteers of Khurāsān and Transoxiana.
+- Traits: **Atabeg** (a guardian and tutor of a prince; a Seljuk institution from the 1090s). **Master of the Feigned Flight** (a steppe tactic).
+
+#### N1 culture flair: East, South-East and South Asia and the steppe — history notes
+
+To be merged into `docs/HISTORY_NOTES.md`. All content in `data/units/flair_asia.json`,
+`data/buildings/flair_asia.json` and `data/traits/flair_asia.json` is `estimated` from model
+knowledge and needs verification. No source was opened; none is cited. Stats, costs and effects
+are invented for game balance. Traits are original to this game.
+
+#### Shared culture: dravidian (Chola and Chalukyas)
+
+Units have no per-realm restriction in the schema (only buildings have `requiresFaction`, and
+that makes a building a once-per-realm landmark). So the shared culture gets the standard target,
+and the content is split in theme so each realm has something of its own:
+
+- Tamil country (Chola): Villigaḷ archers, Kudiraiccēvagar horse, temple treasury, Tēvāram singer.
+- Deccan (Chalukyas): Sāmanta light horse, ghaṭikā college; the horse-import trait fits both.
+
+Alternative [U]: a per-realm unit restriction (`requiresFaction` on units) would allow truly
+separate rosters; that needs a schema and eligibility change.
+
+#### Uncertain choices [U]
+
+#### Chinese (Song)
+- [U] Archery-society militia: the gōngjiàn shè of the Hebei frontier as an organised militia in
+  the 11th century. Alternative: treat them as a generic frontier militia.
+- [U] Fire-bomb trebuchet crew: when gunpowder bombs of each kind (paper, pottery, iron-cased)
+  came into regular siege use. Gated by the `gunpowder_bombs` technology, not a year.
+- [U] Huìmín pharmacy: state pharmacies date from the 1070s; the name Huìmín jú came later.
+  Alternative name: the Imperial Pharmacy (Tàiyī jú shúyào suǒ).
+- Maritime trade office: shìbó sī superintendencies at Guangzhou, Mingzhou, Quanzhou and others.
+
+#### Japanese
+- [U] Ashigaru foot spearmen from 1460: ashigaru existed earlier; their mass use is dated to the
+  Ōnin War (1467–1477). Alternative: 1330s (Nanbokuchō wars).
+- [U] Sea-lord war boats from 1350: kaizoku-shū as organised naval lords (the Murakami best known).
+  Alternative: 1300.
+- [U] Land steward trait: jitō and shugo date from 1185; the trait has no year gate, so an
+  11th-century character may gain it. Alternative label: provincial governor's deputy (mokudai).
+- Swordsmiths' workshop: Bizen and Yamashiro schools; sword exports to Ming in the 15th century.
+
+#### Korean (Goryeo)
+- [U] Guards of the Two Armies: structure of the Two Armies and Six Divisions (igun yugwi).
+- [U] Hwatong handgunners from 1377: date of the Office of Gunpowder Weapons (Hwatong Dogam) and how
+  widely hand weapons were issued. Alternative: requires `hand_cannon`.
+- [U] Spiked war ship (gwaseon): design and the evidence for blades on the hull are thin.
+- Post stations (yeok); mountain fortresses (sanseong); Jungbang council after 1170; Seon revival
+  around 1200.
+
+#### Mongolic (Liao)
+- [U] Outrider scouts (lánzǐ jūn) as a distinct body.
+- [U] Barded lancers: how common horse armour was in Liao armies.
+- [U] Southern prefecture crossbowmen: crossbow troops among Liao southern-circuit levies.
+- Herding offices (qúnmù); seasonal camps (nàbō); Khitan large and small scripts (920s);
+  gyrfalcon hunting at the spring camps.
+
+#### Mainland South-East Asia (Khmer)
+- [U] Elephant ballista crew and wheeled ballista crew from 1180: the Bayon reliefs are the main
+  evidence and may show idealised weapons.
+- [U] Lake war boats: the naval battle of 1177 on the Great Lake is the main example.
+- Hospitals (ārogyaśālā) and rest houses with fire (vahnigṛha) of Jayavarman VII; the counts in
+  the inscriptions are not used in game.
+
+#### Malay and Javanese (Srivijaya)
+- [U] Cetbang war jong: date and origin of the cetbang (gated by the `cannon` technology).
+- [U] Subak terraces: Bali; the earliest inscriptional mention is dated here to the 11th century.
+- [U] Pepper gardens: the growth of the export trade is dated to the 13th century onward.
+- Wayang patron trait: wayang is mentioned in Old Javanese texts from the 9th–11th centuries [U].
+- The culture has no horses, so no cavalry was added.
+
+#### Vietic (Đại Cồ Việt)
+- [U] Thần cơ handgunners from 1390: date and form of the thần cơ guns (also needs `hand_cannon`).
+- [U] Thiên tử quân guard: the brow marking is reported for the Lý guard.
+- [U] Military farm colonies (đồn điền): best known under the Lê in the 15th century; earlier use
+  is likely.
+- Trúc Lâm school founded by Trần Nhân Tông (1299); river fleets on the Bạch Đằng (1288).
+
+#### North Indian (Pāla)
+- [U] Pāik foot spearmen: the term is best attested later; its use for this era is assumed.
+- [U] Nau-bala river boats: size and use of Pāla river fleets.
+- Pādarakṣa elephant guards; weavers of Bengal; ghāṭs on the Ganges; nītiśāstra.
+
+#### Dravidian (Chola and Chalukyas)
+- [U] Villigaḷ archers and Kudiraiccēvagar horse as named Cōḻa regiments.
+- [U] Horse imports by sea are better attested in the 13th century than in 1000.
+- Temple treasuries lending to village assemblies; ghaṭikā colleges of the Western Cāḷukya Deccan.
+
+#### N1 culture flair — West Africa and the Americas: history notes
+
+Notes for `docs/HISTORY_NOTES.md`. Everything below is model knowledge — needs verification. No source was opened for this batch; all provenance is `estimated`, and every stat and effect is invented for game balance.
+
+#### General
+
+- **Military organisation is thinly evidenced** for Kanem (before Bornu), the Toltec state at Tollan (Tula) and Tiwanaku. Most named ranks and terms below are known from later periods (Mali for the Mande, Bornu after 1400 for Kanem, Aztec-period sources for central Mexico, Inka-period and colonial sources for the Andes). They are used here as reasonable stand-ins, marked [U].
+- **Andes:** the `andes` culture has no regional sub-culture, so everything added for it is shared by Tiwanaku, Chimor, Sicán and Muisca. Content leans to the highlands (Tiwanaku). Alternative: split off an `altiplano` regional culture for Tiwanaku later.
+- **No horses in the Americas before 1492.** No mounted units were added there. Llamas appear only as pack animals: the llama caravan pastures building and the existing realm trait.
+
+#### Mande (Ghana)
+
+- **Donso hunters** [U]: *donso* (pl. *donsow*) is the Mande word for hunter. Hunters' associations are well attested in later centuries, but their organisation before 1500 is uncertain. Alternative: plain "Mande bowmen".
+- **Farin's horsemen** [U]: *farin* / *farba* is a Mali-period title for a provincial commander. Its use in Ghana-era Wagadu is unknown. Alternative: "Wagadu noble horse".
+- **Court sword-bearers:** based on the eleventh-century Arabic description of the Ghana court, with pages bearing shields and gold-mounted swords. That description was recalled from memory: the source was not opened, so it must be verified before being cited.
+- **Smiths' forges (numu):** the *numu* are the Mande smiths, a hereditary occupational group. [U] Their social standing varied by period and place; the game treats them only as producers of tools and arms.
+- **Kafu council house** [U]: *kafu* is a Mande territorial district under a *kafutigi*. The term is best known from Mali and later. Alternative: "village elders' hall".
+- **Traits:** *Initiate of the Hunters* [U] (donso, see above); *Kafutigi* [U] (as above).
+
+#### Central Sudanic (Kanem)
+
+- **Evidence is thin.** Kanem's army before the Bornu period is known mainly from a few Arabic geographers and later Bornu chronicles. The make-up of its infantry is not documented.
+- **Kanembu spearmen** [U]: assumed spear-and-hide-shield infantry.
+- **Kanembu javelin horsemen** [U]: light cavalry with javelins, assumed for the Lake Chad region.
+- **Birni gate archers:** a game coinage. *Birni* is the Kanuri word for a walled town.
+- **Salt-caravan station:** the salt of Bilma and Kawar and the road north to the Fezzan are well known in outline. Their volume before 1500 is uncertain.
+- **Royal horse pastures:** Kanem imported horses from North Africa and bred its own. The details of royal studs are assumed.
+- **Galadima** [U]: a Kanuri title for the governor of the western provinces, best known from Bornu after 1400. Alternative: "Kaigama" (a commander's title), also attested later.
+- **Patron of Scholars:** Kanem's rulers were Muslim from the late eleventh century. A hostel for students from Kanem in Cairo is recalled from memory for the thirteenth century [U], and the trait text deliberately avoids naming it.
+
+#### Maya (Chichen Itzá)
+
+- **Coastal canoe warriors:** large trading canoes around Yucatán are well known. Their use for raids is an assumption.
+- **Canul obsidian-club warriors** [U]: colonial-era Yucatec accounts remember the Ah Canul as fighters from the Gulf coast hired by Mayapán. Their origin, arms and dates are uncertain; `fromYear` 1220 marks the Mayapán period. Alternative: drop the name and call them "Gulf-coast hired warriors".
+- **Itzá dart-and-shield warriors:** based on the warrior figures carved on Chichen Itzá's colonnades (spear-thrower, darts, round shield). Their military organisation is unknown.
+- **Popol naj** [U]: the "mat house", a council house. The spelling varies (*popol na*, *popol naj*).
+- **Salt beds:** salt from the northern Yucatán coast was a major trade good. The building is coastal-only, and Chichen's ports (Isla Cerritos, Champotón) can build it.
+- **Batab:** a Yucatec title for the lord of a town, recorded in early colonial sources.
+- **P'olom** [U]: *p'olom* / *ppolom* means a travelling merchant in Yucatec.
+
+#### Central Mexican (Toltec)
+
+- **Ichcahuipilli spearmen:** *ichcahuipilli* is the Nahuatl word for quilted cotton armour, known mainly from Aztec-period sources. [U] Its use in Toltec times is assumed.
+- **Chichimeca bowmen** [U]: *Chichimeca* was a broad Nahuatl name for many northern peoples. It was sometimes used dismissively, but many ruling houses (including those claiming Toltec descent) proudly claimed Chichimeca ancestry. The game uses it in that second, respectful sense. Alternative: "Northern bowmen".
+- **Tequihuahqueh veterans** [U]: *tequihuah* (pl. *tequihuahqueh*) is a Nahuatl rank for warriors who had taken several captives, known from Aztec-period sources. The spelling and its use before the 1400s are uncertain.
+- **Chinampa fields** [U]: chinampas in the Basin of Mexico. How far they extended before the 1300s is debated, and Tollan itself lay outside the lake basin. The id contains "dyke" only so that the 3D map gives it the water form.
+- **Telpochcalli** [U]: the "house of youth" where a ward's young men trained for labour and war, known from Aztec-period sources.
+- **Tlacochcalcatl** [U]: a Nahuatl military title ("he of the house of darts"), known from the Aztec period.
+- **Calpolli elder:** the *calpolli* was a ward or kin district of a Nahua town.
+
+#### Andes (Tiwanaku, also Chimor, Sicán, Muisca)
+
+- **Evidence for Tiwanaku's military is very thin.** Archaeologists debate whether Tiwanaku expanded by force, by trade and religion, or by colonies. All three units are reasonable guesses, not reconstructions.
+- **Bronze-axe warriors** [U]: tin and arsenical bronze were worked in the south-central Andes, but their military use is assumed.
+- **Long spear companies** [U]: long spears are recorded for later Andean armies.
+- **Pukara slingers:** *pukara* (Aymara/Quechua) means a hilltop fort. Hillforts multiplied in the highlands after Tiwanaku's decline (about 1100 onward).
+- **Llama caravan pastures:** llama caravans linked the altiplano with the valleys and the Pacific coast (for example Moquegua and San Pedro de Atacama). This is well established in outline.
+- **Qullqa storehouses** [U]: *qullqa* (also *qollqa*, *colca*) is Quechua. Storehouse rows are best known from the Inka period, with earlier storage at highland centres. An Aymara term may suit Tiwanaku better and needs research.
+- **Mallku:** an Aymara title for a lord over several *ayllus* (kin communities).
+- **Defender of the Pukara:** see pukara above.

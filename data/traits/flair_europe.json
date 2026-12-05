@@ -1,0 +1,666 @@
+[
+  {
+    "id": "english_wool_merchant_friend",
+    "category": "governance",
+    "levels": [
+      {
+        "level": 1,
+        "label": "Friend of the Wool Merchants",
+        "effects": {
+          "administration": 1
+        }
+      },
+      {
+        "level": 2,
+        "label": "Lord of the Staple",
+        "effects": {
+          "administration": 1,
+          "governorIncomeBp": 400
+        }
+      }
+    ],
+    "opposes": [],
+    "triggers": [
+      {
+        "when": "governor",
+        "if": "governor.order >= 6000",
+        "chanceBp": 800,
+        "gain": 1
+      }
+    ],
+    "cultures": ["english"],
+    "description": "locale:trait.english_wool_merchant_friend.desc",
+    "provenance": {
+      "status": "invented",
+      "sourceIds": [],
+      "note": "original trait written for this game (Phase 17b N1); flavour drawn from model knowledge — needs verification"
+    }
+  },
+  {
+    "id": "english_archer_captain",
+    "category": "military",
+    "levels": [
+      {
+        "level": 1,
+        "label": "Captain of Archers",
+        "effects": {
+          "command": 1
+        }
+      },
+      {
+        "level": 2,
+        "label": "Master of the Massed Bows",
+        "effects": {
+          "command": 1,
+          "morale": 1
+        }
+      }
+    ],
+    "opposes": [],
+    "triggers": [
+      {
+        "when": "battle",
+        "if": "battle.won == 1 && battle.missilePct >= 30",
+        "chanceBp": 1500,
+        "gain": 1
+      }
+    ],
+    "cultures": ["english"],
+    "description": "locale:trait.english_archer_captain.desc",
+    "provenance": {
+      "status": "invented",
+      "sourceIds": [],
+      "note": "original trait written for this game (Phase 17b N1); flavour drawn from model knowledge — needs verification"
+    }
+  },
+  {
+    "id": "frankish_learned_master",
+    "category": "governance",
+    "levels": [
+      {
+        "level": 1,
+        "label": "Learned in the Schools",
+        "effects": {
+          "administration": 1
+        }
+      },
+      {
+        "level": 2,
+        "label": "Master of the University",
+        "effects": {
+          "administration": 1,
+          "influence": 1
+        }
+      }
+    ],
+    "opposes": [],
+    "triggers": [
+      {
+        "when": "yearly",
+        "if": "administration >= 5",
+        "chanceBp": 500,
+        "gain": 1
+      }
+    ],
+    "cultures": ["frankish"],
+    "description": "locale:trait.frankish_learned_master.desc",
+    "provenance": {
+      "status": "invented",
+      "sourceIds": [],
+      "note": "original trait written for this game (Phase 17b N1); flavour drawn from model knowledge — needs verification"
+    }
+  },
+  {
+    "id": "frankish_oriflamme_keeper",
+    "category": "military",
+    "levels": [
+      {
+        "level": 1,
+        "label": "Bearer of the Royal Banner",
+        "effects": {
+          "command": 1
+        }
+      },
+      {
+        "level": 2,
+        "label": "Keeper of the Oriflamme",
+        "effects": {
+          "command": 1,
+          "morale": 1
+        }
+      }
+    ],
+    "opposes": [],
+    "triggers": [
+      {
+        "when": "battle",
+        "if": "battle.won == 1 && battle.attacker == 0",
+        "chanceBp": 1500,
+        "gain": 1
+      }
+    ],
+    "cultures": ["frankish"],
+    "description": "locale:trait.frankish_oriflamme_keeper.desc",
+    "provenance": {
+      "status": "invented",
+      "sourceIds": [],
+      "note": "original trait written for this game (Phase 17b N1); flavour drawn from model knowledge — needs verification"
+    }
+  },
+  {
+    "id": "german_hanse_alderman",
+    "category": "governance",
+    "levels": [
+      {
+        "level": 1,
+        "label": "Friend of the Merchant Towns",
+        "effects": {
+          "administration": 1
+        }
+      },
+      {
+        "level": 2,
+        "label": "Alderman of the Hanse",
+        "effects": {
+          "administration": 1,
+          "governorIncomeBp": 400
+        }
+      }
+    ],
+    "opposes": [],
+    "triggers": [
+      {
+        "when": "governor",
+        "if": "governor.order >= 6000",
+        "chanceBp": 800,
+        "gain": 1
+      }
+    ],
+    "cultures": ["german"],
+    "description": "locale:trait.german_hanse_alderman.desc",
+    "provenance": {
+      "status": "invented",
+      "sourceIds": [],
+      "note": "original trait written for this game (Phase 17b N1); flavour drawn from model knowledge — needs verification"
+    }
+  },
+  {
+    "id": "german_imperial_prince",
+    "category": "personal",
+    "levels": [
+      {
+        "level": 1,
+        "label": "Holder of Imperial Fiefs",
+        "effects": {
+          "influence": 1
+        }
+      },
+      {
+        "level": 2,
+        "label": "Prince of the Empire",
+        "effects": {
+          "influence": 2
+        }
+      }
+    ],
+    "opposes": [],
+    "triggers": [
+      {
+        "when": "yearly",
+        "if": "ruler == 1 && influence >= 4",
+        "chanceBp": 500,
+        "gain": 1
+      }
+    ],
+    "cultures": ["german"],
+    "description": "locale:trait.german_imperial_prince.desc",
+    "provenance": {
+      "status": "invented",
+      "sourceIds": [],
+      "note": "original trait written for this game (Phase 17b N1); flavour drawn from model knowledge — needs verification"
+    }
+  },
+  {
+    "id": "iberian_aljama_protector",
+    "category": "governance",
+    "levels": [
+      {
+        "level": 1,
+        "label": "Protector of the Aljamas",
+        "effects": {
+          "administration": 1
+        }
+      },
+      {
+        "level": 2,
+        "label": "Lord of the Three Laws",
+        "effects": {
+          "administration": 1,
+          "governorOrderBp": 200
+        }
+      }
+    ],
+    "opposes": [],
+    "triggers": [
+      {
+        "when": "governor",
+        "if": "governor.faithMatch == 0",
+        "chanceBp": 800,
+        "gain": 1
+      }
+    ],
+    "cultures": ["iberian"],
+    "description": "locale:trait.iberian_aljama_protector.desc",
+    "provenance": {
+      "status": "invented",
+      "sourceIds": [],
+      "note": "original trait written for this game (Phase 17b N1); flavour drawn from model knowledge — needs verification"
+    }
+  },
+  {
+    "id": "iberian_almirante",
+    "category": "military",
+    "levels": [
+      {
+        "level": 1,
+        "label": "Galley Captain",
+        "effects": {
+          "command": 1
+        }
+      },
+      {
+        "level": 2,
+        "label": "Almirante of the Sea",
+        "effects": {
+          "command": 2
+        }
+      }
+    ],
+    "opposes": [],
+    "triggers": [
+      {
+        "when": "battle",
+        "if": "battle.sea == 1 && battle.won == 1",
+        "chanceBp": 2500,
+        "gain": 1
+      }
+    ],
+    "cultures": ["iberian"],
+    "description": "locale:trait.iberian_almirante.desc",
+    "provenance": {
+      "status": "invented",
+      "sourceIds": [],
+      "note": "original trait written for this game (Phase 17b N1); flavour drawn from model knowledge — needs verification"
+    }
+  },
+  {
+    "id": "italian_lover_of_letters",
+    "category": "personal",
+    "levels": [
+      {
+        "level": 1,
+        "label": "Lover of Letters",
+        "effects": {
+          "influence": 1
+        }
+      },
+      {
+        "level": 2,
+        "label": "Patron of Humanists",
+        "effects": {
+          "influence": 1,
+          "renown": 1
+        }
+      }
+    ],
+    "opposes": [],
+    "triggers": [
+      {
+        "when": "yearly",
+        "if": "administration >= 5",
+        "chanceBp": 500,
+        "gain": 1
+      }
+    ],
+    "cultures": ["italian"],
+    "description": "locale:trait.italian_lover_of_letters.desc",
+    "provenance": {
+      "status": "invented",
+      "sourceIds": [],
+      "note": "original trait written for this game (Phase 17b N1); flavour drawn from model knowledge — needs verification"
+    }
+  },
+  {
+    "id": "italian_podesta",
+    "category": "governance",
+    "levels": [
+      {
+        "level": 1,
+        "label": "Podestà of a Commune",
+        "effects": {
+          "administration": 1
+        }
+      },
+      {
+        "level": 2,
+        "label": "Podestà and Just Judge",
+        "effects": {
+          "administration": 1,
+          "governorOrderBp": 200
+        }
+      }
+    ],
+    "opposes": [],
+    "triggers": [
+      {
+        "when": "governor",
+        "if": "governor.order >= 6500",
+        "chanceBp": 800,
+        "gain": 1
+      }
+    ],
+    "cultures": ["italian"],
+    "description": "locale:trait.italian_podesta.desc",
+    "provenance": {
+      "status": "invented",
+      "sourceIds": [],
+      "note": "original trait written for this game (Phase 17b N1); flavour drawn from model knowledge — needs verification"
+    }
+  },
+  {
+    "id": "norse_rune_stone_raiser",
+    "category": "personal",
+    "levels": [
+      {
+        "level": 1,
+        "label": "Carver of Runes",
+        "effects": {
+          "renown": 1
+        }
+      },
+      {
+        "level": 2,
+        "label": "Remembered on Rune-Stones",
+        "effects": {
+          "renown": 1,
+          "influence": 1
+        }
+      }
+    ],
+    "opposes": [],
+    "triggers": [
+      {
+        "when": "yearly",
+        "if": "age >= 30",
+        "chanceBp": 300,
+        "gain": 1
+      }
+    ],
+    "cultures": ["norse"],
+    "description": "locale:trait.norse_rune_stone_raiser.desc",
+    "provenance": {
+      "status": "invented",
+      "sourceIds": [],
+      "note": "original trait written for this game (Phase 17b N1); flavour drawn from model knowledge — needs verification"
+    }
+  },
+  {
+    "id": "norse_sound_toll_lord",
+    "category": "governance",
+    "levels": [
+      {
+        "level": 1,
+        "label": "Keeper of the Toll-Booth",
+        "effects": {
+          "administration": 1
+        }
+      },
+      {
+        "level": 2,
+        "label": "Lord of the Sound Toll",
+        "effects": {
+          "administration": 1,
+          "governorIncomeBp": 400
+        }
+      }
+    ],
+    "opposes": [],
+    "triggers": [
+      {
+        "when": "governor",
+        "if": "governor.order >= 6000",
+        "chanceBp": 800,
+        "gain": 1
+      }
+    ],
+    "cultures": ["norse"],
+    "description": "locale:trait.norse_sound_toll_lord.desc",
+    "provenance": {
+      "status": "invented",
+      "sourceIds": [],
+      "note": "original trait written for this game (Phase 17b N1); flavour drawn from model knowledge — needs verification"
+    }
+  },
+  {
+    "id": "magyar_palatine",
+    "category": "governance",
+    "levels": [
+      {
+        "level": 1,
+        "label": "Judge of the Royal Court",
+        "effects": {
+          "administration": 1
+        }
+      },
+      {
+        "level": 2,
+        "label": "Palatine of the Realm",
+        "effects": {
+          "administration": 1,
+          "influence": 1
+        }
+      }
+    ],
+    "opposes": [],
+    "triggers": [
+      {
+        "when": "yearly",
+        "if": "administration >= 5",
+        "chanceBp": 500,
+        "gain": 1
+      }
+    ],
+    "cultures": ["magyar"],
+    "description": "locale:trait.magyar_palatine.desc",
+    "provenance": {
+      "status": "invented",
+      "sourceIds": [],
+      "note": "original trait written for this game (Phase 17b N1); flavour drawn from model knowledge — needs verification"
+    }
+  },
+  {
+    "id": "magyar_border_ban",
+    "category": "military",
+    "levels": [
+      {
+        "level": 1,
+        "label": "Captain of a Border Castle",
+        "effects": {
+          "command": 1
+        }
+      },
+      {
+        "level": 2,
+        "label": "Bán of the Southern Marches",
+        "effects": {
+          "command": 1,
+          "morale": 1
+        }
+      }
+    ],
+    "opposes": [],
+    "triggers": [
+      {
+        "when": "battle",
+        "if": "battle.won == 1 && battle.attacker == 0",
+        "chanceBp": 1500,
+        "gain": 1
+      }
+    ],
+    "cultures": ["magyar"],
+    "description": "locale:trait.magyar_border_ban.desc",
+    "provenance": {
+      "status": "invented",
+      "sourceIds": [],
+      "note": "original trait written for this game (Phase 17b N1); flavour drawn from model knowledge — needs verification"
+    }
+  },
+  {
+    "id": "east_slavic_birchbark_writer",
+    "category": "governance",
+    "levels": [
+      {
+        "level": 1,
+        "label": "Reads Birch-Bark Letters",
+        "effects": {
+          "administration": 1
+        }
+      },
+      {
+        "level": 2,
+        "label": "Keeper of the Registers",
+        "effects": {
+          "administration": 1,
+          "governorIncomeBp": 300
+        }
+      }
+    ],
+    "opposes": [],
+    "triggers": [
+      {
+        "when": "governor",
+        "if": "governor.built >= 1",
+        "chanceBp": 800,
+        "gain": 1
+      }
+    ],
+    "cultures": ["east_slavic"],
+    "description": "locale:trait.east_slavic_birchbark_writer.desc",
+    "provenance": {
+      "status": "invented",
+      "sourceIds": [],
+      "note": "original trait written for this game (Phase 17b N1); flavour drawn from model knowledge — needs verification"
+    }
+  },
+  {
+    "id": "east_slavic_ushkuinik_leader",
+    "category": "military",
+    "levels": [
+      {
+        "level": 1,
+        "label": "River Captain",
+        "effects": {
+          "command": 1
+        }
+      },
+      {
+        "level": 2,
+        "label": "Leader of the Ushkui Boats",
+        "effects": {
+          "command": 1,
+          "morale": 1
+        }
+      }
+    ],
+    "opposes": [],
+    "triggers": [
+      {
+        "when": "battle",
+        "if": "battle.won == 1 && battle.attacker == 1",
+        "chanceBp": 1500,
+        "gain": 1
+      }
+    ],
+    "cultures": ["east_slavic"],
+    "description": "locale:trait.east_slavic_ushkuinik_leader.desc",
+    "provenance": {
+      "status": "invented",
+      "sourceIds": [],
+      "note": "original trait written for this game (Phase 17b N1); flavour drawn from model knowledge — needs verification"
+    }
+  },
+  {
+    "id": "south_slavic_law_keeper",
+    "category": "governance",
+    "levels": [
+      {
+        "level": 1,
+        "label": "Learned in the Law",
+        "effects": {
+          "administration": 1
+        }
+      },
+      {
+        "level": 2,
+        "label": "Keeper of the Zakonik",
+        "effects": {
+          "administration": 1,
+          "governorOrderBp": 200
+        }
+      }
+    ],
+    "opposes": [],
+    "triggers": [
+      {
+        "when": "governor",
+        "if": "governor.order >= 7000",
+        "chanceBp": 800,
+        "gain": 1
+      }
+    ],
+    "cultures": ["south_slavic"],
+    "description": "locale:trait.south_slavic_law_keeper.desc",
+    "provenance": {
+      "status": "invented",
+      "sourceIds": [],
+      "note": "original trait written for this game (Phase 17b N1); flavour drawn from model knowledge — needs verification"
+    }
+  },
+  {
+    "id": "south_slavic_praised_in_song",
+    "category": "personal",
+    "levels": [
+      {
+        "level": 1,
+        "label": "Praised in Song",
+        "effects": {
+          "renown": 1
+        }
+      },
+      {
+        "level": 2,
+        "label": "Hero of the Gusle Songs",
+        "effects": {
+          "renown": 1,
+          "influence": 1
+        }
+      }
+    ],
+    "opposes": [],
+    "triggers": [
+      {
+        "when": "yearly",
+        "if": "renown >= 1",
+        "chanceBp": 400,
+        "gain": 1
+      }
+    ],
+    "cultures": ["south_slavic"],
+    "description": "locale:trait.south_slavic_praised_in_song.desc",
+    "provenance": {
+      "status": "invented",
+      "sourceIds": [],
+      "note": "original trait written for this game (Phase 17b N1); flavour drawn from model knowledge — needs verification"
+    }
+  }
+]
