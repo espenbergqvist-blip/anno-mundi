@@ -98,6 +98,25 @@ test('2 turns per year alternates seasons across 10 years', async ({ page }) => 
   await expect(page.getByTestId('date')).toHaveText('Summer 1010 CE');
 });
 
+test('the short campaign plays in turns of a year and a half (Phase 17d)', async ({ page }) => {
+  test.setTimeout(300_000);
+  await ready(page);
+  await page.getByRole('button', { name: 'New game' }).click();
+  await page.getByTestId('faction-byzantium').check();
+  await page.getByTestId('seed').fill('43');
+  await page.getByTestId('campaign').selectOption('short');
+  await expect(page.getByTestId('pacing')).toBeDisabled();
+  await expect(page.getByTestId('pacing')).toHaveValue('18m');
+  await page.getByTestId('start-game').click();
+  await expect(page.getByTestId('status')).toContainText('seed 43)');
+  await expect(page.getByTestId('turn')).toHaveText('Turn 0 · 1 turn per 18 months');
+  await expect(page.getByTestId('date')).toHaveText('Summer 1000 CE');
+  await endTurns(page, 1);
+  await expect(page.getByTestId('date')).toHaveText('Winter 1001 CE');
+  await endTurns(page, 1);
+  await expect(page.getByTestId('date')).toHaveText('Summer 1003 CE');
+});
+
 test('clicking a settlement shows its data and provenance', async ({ page }) => {
   const errors = collectErrors(page);
   await ready(page);
