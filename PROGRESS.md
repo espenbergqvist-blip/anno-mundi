@@ -15,6 +15,8 @@ Built and tested on 5 December 2026:
 - an army ordered into its own town's garrison walks there on the map (2D and 3D) instead of vanishing;
 - the Thames runs on along its estuary to the open sea: the source line stopped at Gravesend, two map squares short of the coast (`data/map/river_mouths.json`, traced by the map bake; only those two river edges changed).
 
+Long run: two whole short campaigns (334 turns each, world, to 1500), no invariant failures. Report: `docs/PHASE17D_REPORT.md`; playtest: `docs/PLAYTEST_PHASE_17D.md`.
+
 ---
 
 **Phase 17c-3 — The owner's list, part 3c: starting maps of the known world (J3)** (`docs/PHASE17_PROMPT.md`). Started 5 December 2026 on the `phase-17c-3` branch.
