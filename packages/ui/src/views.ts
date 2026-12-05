@@ -253,6 +253,8 @@ export interface BattleSideView {
 }
 
 export interface BattlePreviewView {
+  /** Phase 17a (M6): the army began the siege this turn; it may only storm now. */
+  stormOnly?: boolean;
   reason: string | null;
   /** False when no fight happens (an empty settlement, or a siege without assault). */
   battle: boolean;

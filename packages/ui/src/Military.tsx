@@ -288,7 +288,7 @@ export function BattleDialog({
   onCancel: () => void;
 }) {
   const [stance, setStance] = useState<StanceView>('balanced');
-  const [assault, setAssault] = useState(!p.walled);
+  const [assault, setAssault] = useState(!p.walled || !!p.stormOnly);
   const [onCapture, setCapture] = useState<'occupy' | 'sack'>('occupy');
   const isTown = target.kind === 'settlement';
   const besiegeOnly = isTown && p.walled && !assault;
@@ -342,7 +342,12 @@ export function BattleDialog({
             </>
           )}
         </p>
-        {isTown && p.walled && (
+        {isTown && p.walled && p.stormOnly && (
+          <p className={styles.note} data-testid="storm-only">
+            {t('battle.stormAfterSiege')}
+          </p>
+        )}
+        {isTown && p.walled && !p.stormOnly && (
           <fieldset className={styles.choice}>
             <legend>{t('battle.how')}</legend>
             <label>

@@ -139,6 +139,7 @@ export const GameStateSchema = z
               suppliesLeft: z.number().int().min(0),
               equipment: z.number().int().min(0),
               joined: z.array(z.string()).optional(),
+              fresh: z.object({ turn: z.number().int(), armies: z.array(z.string()) }).optional(),
             })
             .strict()
             .nullable(),
@@ -803,6 +804,16 @@ export const MIGRATIONS: Readonly<
     const meta = state['meta'] as Json;
     const migrated: Json = { ...state, meta: { ...meta, saveVersion: 16 }, policies: {} };
     return { ...save, saveVersion: 16, state: migrated, stateHash: hashState(migrated) };
+  },
+  /**
+   * v16 → v17 (Phase 17a): a siege may remember the armies that began it this turn, so they can
+   * still storm. Older saves have none, which is right: they were saved between turns.
+   */
+  16: (save) => {
+    const state = save['state'] as Json;
+    const meta = state['meta'] as Json;
+    const migrated: Json = { ...state, meta: { ...meta, saveVersion: 17 } };
+    return { ...save, saveVersion: 17, state: migrated, stateHash: hashState(migrated) };
   },
   /** v6 → v7: realm events (Phase 6b) start with none fired and none pending. */
   6: (save) => {

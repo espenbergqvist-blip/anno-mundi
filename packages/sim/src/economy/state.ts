@@ -48,6 +48,11 @@ export interface SettlementState {
     equipment: number;
     /** Further armies that joined the siege (owner request, Phase 7); they storm the walls together. */
     joined?: string[];
+    /**
+     * Owner request (Phase 17a, M6): the armies that began or joined the siege this turn. They may
+     * still storm the walls this turn (a change of mind); storming uses it up.
+     */
+    fresh?: { turn: number; armies: string[] };
   } | null;
   /** Recent conquest: an order penalty fading over totalTurns (brief §5.9 Occupy/Sack). */
   conquest: { turnsLeft: number; totalTurns: number; orderBp: number } | null;

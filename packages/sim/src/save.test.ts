@@ -220,3 +220,15 @@ describe('town policies (Phase 15b)', () => {
     expect(r.save.state.policies).toEqual({});
   });
 });
+
+describe('storming after besieging (Phase 17a)', () => {
+  it('a format 16 save loads as format 17 with its sieges unchanged', () => {
+    const raw = fixture(16);
+    const r = readSave(raw, ctx);
+    expect(r.ok).toBe(true);
+    if (!r.ok) return;
+    expect(r.migratedFrom).toBe(16);
+    expect(r.save.saveVersion).toBe(SAVE_VERSION);
+    expect(r.save.state.settlements).toEqual(raw.state.settlements);
+  });
+});

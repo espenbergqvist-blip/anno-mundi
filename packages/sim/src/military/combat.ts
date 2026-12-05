@@ -297,6 +297,37 @@ function retreatTile(world: World, state: GameState, army: ArmyState, from: numb
   return best?.tile ?? null;
 }
 
+/**
+ * Owner request (Phase 17a, M6): an army that began or joined a siege this turn may change its mind
+ * and storm the walls the same turn, as long as it has not stormed since.
+ */
+export function mayStormAfterBesieging(
+  state: GameState,
+  armyId: string,
+  cmd: CombatCommand,
+): boolean {
+  if (cmd.type !== 'AttackSettlement' || !cmd.assault) return false;
+  const fresh = state.settlements[cmd.settlementId]?.siege?.fresh;
+  return !!fresh && fresh.turn === state.meta.turn && fresh.armies.includes(armyId);
+}
+
+function withoutFresh(
+  siegeState: NonNullable<SettlementState['siege']>,
+): NonNullable<SettlementState['siege']> {
+  const { fresh: _fresh, ...rest } = siegeState;
+  return rest;
+}
+
+/** The armies that began or joined a siege this turn, with one more. */
+function freshWith(
+  siegeState: NonNullable<SettlementState['siege']>,
+  turn: number,
+  armyId: string,
+): { turn: number; armies: string[] } {
+  const now = siegeState.fresh?.turn === turn ? siegeState.fresh.armies : [];
+  return { turn, armies: now.includes(armyId) ? now : [...now, armyId] };
+}
+
 function settlementTileOf(world: World, id: string): number | undefined {
   return world.settlementTile[id];
 }
@@ -318,7 +349,8 @@ export function validateCombatCommand(
   const army = state.armies[cmd.armyId];
   if (!army) return 'unknown army';
   if (army.owner !== cmd.factionId) return 'not your army';
-  if (army.movement <= 0) return 'no movement left this turn';
+  if (army.movement <= 0 && !mayStormAfterBesieging(state, army.id, cmd))
+    return 'no movement left this turn';
   if (cmd.type === 'AttackArmy') {
     const target = state.armies[cmd.targetArmyId];
     if (!target) return 'unknown target army';
@@ -862,7 +894,14 @@ export function applyCombatCommand(
           ...state,
           settlements: {
             ...state.settlements,
-            [cmd.settlementId]: { ...st, siege: { ...st.siege, joined } },
+            [cmd.settlementId]: {
+              ...st,
+              siege: {
+                ...st.siege,
+                joined,
+                fresh: freshWith(st.siege, state.meta.turn, army.id),
+              },
+            },
           },
           armies: { ...state.armies, [army.id]: { ...army, movement: 0 } },
         },
@@ -884,7 +923,13 @@ export function applyCombatCommand(
       siege.supplyYears * pacing + Math.trunc(((st.buildings['farms'] ?? 0) * pacing) / 2);
     const settled: SettlementState = {
       ...st,
-      siege: { armyId: army.id, by: army.owner, suppliesLeft: supplies, equipment: 0 },
+      siege: {
+        armyId: army.id,
+        by: army.owner,
+        suppliesLeft: supplies,
+        equipment: 0,
+        fresh: { turn: state.meta.turn, armies: [army.id] },
+      },
     };
     return {
       state: {
@@ -986,7 +1031,8 @@ export function applyCombatCommand(
       [cmd.settlementId]: {
         ...s.settlements[cmd.settlementId]!,
         garrison: newG,
-        siege: newA.length ? st.siege : null,
+        // A storm uses up the change of mind (Phase 17a, M6): no second storm this turn.
+        siege: newA.length && st.siege ? withoutFresh(st.siege) : null,
       },
     },
   };

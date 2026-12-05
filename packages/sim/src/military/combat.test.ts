@@ -6,7 +6,7 @@ import type { GameState } from '../state.ts';
 import { SETTLEMENT_ROW, testGame, testWorld } from '../testing/fixtures.ts';
 import { applyCommands, processTurn } from '../turn.ts';
 import { warKey } from './armyCommands.ts';
-import { wallPctOf } from './combat.ts';
+import { validateCombatCommand, wallPctOf } from './combat.ts';
 import type { ArmyState } from './state.ts';
 
 const world = testWorld();
@@ -216,6 +216,69 @@ describe('sieges and capture', () => {
     expect(starvedAt).toBe(5);
     expect(men()).toBeLessThan(start);
     expect(s.settlements['dd']!.siege!.equipment).toBeGreaterThanOrEqual(5);
+  });
+
+  it('an army that began a siege this turn may still storm it, once (Phase 17a, M6)', () => {
+    const besiege = {
+      type: 'AttackSettlement' as const,
+      factionId: 'alpha',
+      armyId: 'siege',
+      settlementId: 'dd',
+      stance: 'balanced' as const,
+      assault: false,
+      onCapture: 'occupy' as const,
+    };
+    const storm = { ...besiege, assault: true };
+    // A big garrison, so the storm fails and the siege goes on.
+    const strong = walled();
+    const dd = strong.settlements['dd']!;
+    let s: GameState = {
+      ...strong,
+      settlements: {
+        ...strong.settlements,
+        dd: { ...dd, garrison: Array.from({ length: 12 }, () => ({ unit: 'aa_levy', men: 400 })) },
+      },
+    };
+    s = applyCommands(world, s, [besiege]).state;
+    expect(s.armies['siege']!.movement).toBe(0);
+    expect(validateCombatCommand(world, s, storm)).toBeNull();
+    // Besieging again is still refused: only storming is a change of mind.
+    expect(validateCombatCommand(world, s, besiege)).toBe('no movement left this turn');
+    const r = applyCommands(world, s, [storm]);
+    expect(r.events.some((e) => e.type === 'Battle')).toBe(true);
+    s = r.state;
+    expect(s.settlements['dd']!.owner).toBe('beta');
+    // The storm used it up: no second storm this turn.
+    if (s.armies['siege']) expect(validateCombatCommand(world, s, storm)).not.toBeNull();
+    expect(s.settlements['dd']!.siege?.fresh).toBeUndefined();
+  });
+
+  it('the change of mind lasts only for the turn the siege began (Phase 17a, M6)', () => {
+    let s = walled();
+    s = applyCommands(world, s, [
+      {
+        type: 'AttackSettlement',
+        factionId: 'alpha',
+        armyId: 'siege',
+        settlementId: 'dd',
+        stance: 'balanced',
+        assault: false,
+        onCapture: 'occupy',
+      },
+    ]).state;
+    s = processTurn(world, s, [{ type: 'EndTurn', playerId: 'p1' }], s.rng).state;
+    const spent = { ...s, armies: { ...s.armies, siege: { ...s.armies['siege']!, movement: 0 } } };
+    expect(
+      validateCombatCommand(world, spent, {
+        type: 'AttackSettlement',
+        factionId: 'alpha',
+        armyId: 'siege',
+        settlementId: 'dd',
+        stance: 'balanced',
+        assault: true,
+        onCapture: 'occupy',
+      }),
+    ).toBe('no movement left this turn');
   });
 
   it('a siege lifts when the besieging army leaves', () => {

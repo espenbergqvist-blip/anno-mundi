@@ -44,6 +44,7 @@ import {
   dateOfTurn,
   knownOwners,
   stanceOf,
+  mayStormAfterBesieging,
   garrisonUpkeepYear,
   growthBpYear,
   hashState,
@@ -1150,8 +1151,14 @@ function battlePreview(o: BattleOrder) {
   const defenderOwner =
     inp?.defender.owner ??
     (o.kind === 'army' ? (s.armies[o.targetArmyId]?.owner ?? '') : (st?.owner ?? ''));
+  // Phase 17a (M6): an army that began the siege this turn has no movement left, but may storm.
+  const stormOnly =
+    o.kind === 'settlement' &&
+    (s.armies[o.armyId]?.movement ?? 1) <= 0 &&
+    mayStormAfterBesieging(s, o.armyId, orderCommand(me, { ...o, assault: true }, 'balanced'));
   return {
     reason,
+    stormOnly,
     battle: inp !== null,
     attacker: {
       owner: attackerOwner,

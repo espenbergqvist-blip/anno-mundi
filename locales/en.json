@@ -256,6 +256,7 @@
   "battle.besiege": "Besiege (starve them out)",
   "battle.keepSiege": "Keep up the siege",
   "battle.assault": "Storm the walls now",
+  "battle.stormAfterSiege": "Your army began this siege this turn. It can still change its mind and storm the walls now.",
   "battle.stance": "Battle plan",
   "battle.stance.aggressive": "Aggressive",
   "battle.stance.balanced": "Balanced",
