@@ -351,6 +351,45 @@ async function main(): Promise<void> {
     if (!(flags[i]! & flag)) riverEdges++;
     flags[i]! |= flag;
   };
+  /** Marks the tile edges along one line of [lon, lat] points (the Yellow River's lower course is left out). */
+  const trace = (line: number[][], yellow: boolean) => {
+    let prev: [number, number] | null = null;
+    for (const p of line) {
+      if (yellow && p[0]! > YELLOW_RIVER_CUT_LON) {
+        prev = null;
+        continue;
+      }
+      const cur: [number, number] = [
+        Math.round((p[0]! + 180) / TILE_DEG),
+        Math.round((TOP_LAT - p[1]!) / TILE_DEG),
+      ];
+      if (cur[1] < 1 || cur[1] > MAP_ROWS - 1) {
+        prev = null;
+        continue;
+      }
+      if (prev) {
+        let [ci, cj] = prev;
+        while (ci !== cur[0] || cj !== cur[1]) {
+          const di = cur[0] - ci;
+          const dj = cur[1] - cj;
+          if (Math.abs(di) >= Math.abs(dj)) {
+            const ni = ci + Math.sign(di);
+            // horizontal edge between tile rows cj-1 and cj, at tile column min(ci, ni)
+            const col = wrapCol(Math.min(ci, ni));
+            setEdge(tileIndex(col, cj - 1), FLAG.riverSouth, tileIndex(col, cj));
+            ci = ni;
+          } else {
+            const nj = cj + Math.sign(dj);
+            // vertical edge between tile columns ci-1 and ci, at tile row min(cj, nj)
+            const row = Math.min(cj, nj);
+            setEdge(tileIndex(wrapCol(ci - 1), row), FLAG.riverEast, tileIndex(wrapCol(ci), row));
+            cj = nj;
+          }
+        }
+      }
+      prev = cur;
+    }
+  };
   for (const f of features(
     'ne_50m_rivers_lake_centerlines.geojson',
     (p) => Number(p['scalerank'] ?? 99) <= maxRank,
@@ -367,45 +406,10 @@ async function main(): Promise<void> {
     // its lower stretch comes from data/map/river_courses.json by year, not from the modern line.
     const props = f.properties ?? {};
     const yellow = props['name'] === 'Huang' || props['name_en'] === 'Yellow';
-    for (const line of lines) {
-      let prev: [number, number] | null = null;
-      for (const p of line) {
-        if (yellow && p[0]! > YELLOW_RIVER_CUT_LON) {
-          prev = null;
-          continue;
-        }
-        const cur: [number, number] = [
-          Math.round((p[0]! + 180) / TILE_DEG),
-          Math.round((TOP_LAT - p[1]!) / TILE_DEG),
-        ];
-        if (cur[1] < 1 || cur[1] > MAP_ROWS - 1) {
-          prev = null;
-          continue;
-        }
-        if (prev) {
-          let [ci, cj] = prev;
-          while (ci !== cur[0] || cj !== cur[1]) {
-            const di = cur[0] - ci;
-            const dj = cur[1] - cj;
-            if (Math.abs(di) >= Math.abs(dj)) {
-              const ni = ci + Math.sign(di);
-              // horizontal edge between tile rows cj-1 and cj, at tile column min(ci, ni)
-              const col = wrapCol(Math.min(ci, ni));
-              setEdge(tileIndex(col, cj - 1), FLAG.riverSouth, tileIndex(col, cj));
-              ci = ni;
-            } else {
-              const nj = cj + Math.sign(dj);
-              // vertical edge between tile columns ci-1 and ci, at tile row min(cj, nj)
-              const row = Math.min(cj, nj);
-              setEdge(tileIndex(wrapCol(ci - 1), row), FLAG.riverEast, tileIndex(wrapCol(ci), row));
-              cj = nj;
-            }
-          }
-        }
-        prev = cur;
-      }
-    }
+    for (const line of lines) trace(line, yellow);
   }
+  // Phase 17d (owner request): river mouths that the source lines leave short of the coast.
+  for (const m of data.riverMouths) trace(m.points, false);
 
   // ---- 8. Write outputs ----
   const layers: MapLayers = {

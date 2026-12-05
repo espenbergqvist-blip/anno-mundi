@@ -1,0 +1,22 @@
+[
+  {
+    "id": "thames_estuary",
+    "name": "Thames estuary",
+    "points": [
+      [
+        0.424502,
+        51.465644
+      ],
+      [
+        1.0,
+        51.5
+      ]
+    ],
+    "why": "The Natural Earth line of the Thames ends near Gravesend, but on the baked map the next two squares east (the Essex and north Kent shore of the estuary) are land, so the river stopped short of the sea. This stretch carries it along the estuary to the open water off Foulness (owner request, Phase 17d).",
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "[U] Line from model knowledge of the estuary (it widens east of Gravesend and meets the North Sea between Foulness and the Isle of Sheppey, about 0.8–0.9° E) — needs verification."
+    }
+  }
+]

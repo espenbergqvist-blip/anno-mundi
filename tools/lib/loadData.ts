@@ -20,6 +20,7 @@ import {
   NamedSeasFileSchema,
   LandBridgeFileSchema,
   RiverCourseFileSchema,
+  RiverMouthFileSchema,
   OceanRoutesFileSchema,
   KnowledgeFileSchema,
   RegionOverridesFileSchema,
@@ -86,6 +87,7 @@ export interface GameData {
   /** Phase 17a (M5). */
   landBridges: z.infer<typeof LandBridgeFileSchema>;
   riverCourses: z.infer<typeof RiverCourseFileSchema>;
+  riverMouths: z.infer<typeof RiverMouthFileSchema>;
   oceanRoutes: z.infer<typeof OceanRoutesFileSchema>;
   knowledge: z.infer<typeof KnowledgeFileSchema>;
   regionOverrides: z.infer<typeof RegionOverridesFileSchema>;
@@ -127,6 +129,7 @@ export function loadData(): GameData {
     namedSeas: parseFile(join(DATA, 'map', 'named_seas.json'), NamedSeasFileSchema),
     landBridges: parseFile(join(DATA, 'map', 'land_bridges.json'), LandBridgeFileSchema),
     riverCourses: parseFile(join(DATA, 'map', 'river_courses.json'), RiverCourseFileSchema),
+    riverMouths: parseFile(join(DATA, 'map', 'river_mouths.json'), RiverMouthFileSchema),
     oceanRoutes: parseFile(join(DATA, 'map', 'ocean_routes.json'), OceanRoutesFileSchema),
     knowledge: parseFile(join(DATA, 'knowledge', 'known_1000.json'), KnowledgeFileSchema),
     regionPolygons: parseFile(
