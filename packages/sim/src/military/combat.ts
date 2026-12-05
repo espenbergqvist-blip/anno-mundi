@@ -101,8 +101,6 @@ export interface SiegeRules {
   equipmentNeeded: readonly number[];
   /** Phase 17b (N5): siege works each siege unit at the walls counts as. */
   equipmentPerSiegeUnit: number;
-  /** Phase 17b-2 (owner request): each ladder party counts as this many siege works. */
-  equipmentPerLadderUnit?: number;
   occupyOrderBp: number;
   sackOrderBp: number;
   conquestYears: number;
@@ -134,7 +132,6 @@ export function siegeRulesFrom(balance: Balance): SiegeRules {
     surrenderAfterTurns: v('siege.surrenderAfterTurns') as number,
     equipmentNeeded: v('siege.equipmentNeeded') as number[],
     equipmentPerSiegeUnit: v('siege.equipmentPerSiegeUnit') as number,
-    equipmentPerLadderUnit: v('siege.equipmentPerLadderUnit') as number,
     occupyOrderBp: v('capture.occupyOrderBp') as number,
     sackOrderBp: v('capture.sackOrderBp') as number,
     conquestYears: v('capture.conquestYears') as number,
@@ -639,13 +636,7 @@ export function siegeWorksPerTurn(
   force: readonly ArmyState[],
 ): number {
   const units = force.flatMap((a) => a.units);
-  // Ladder parties carry their ladders; they don't make a camp a siege train.
-  const big =
-    units.length >= 8 ||
-    units.some((u) => {
-      const tags = world.units[u.unit]?.tags ?? [];
-      return tags.includes('siege') && !tags.includes('ladders');
-    });
+  const big = units.length >= 8 || units.some((u) => world.units[u.unit]?.tags.includes('siege'));
   return siege.equipmentPerTurn[big ? 1 : 0] ?? 1;
 }
 
@@ -677,14 +668,15 @@ export function stormNeeds(
     );
   if (!defended) return null;
   const force = stormingArmies(world, state, settlementId, armyId);
-  const tagsOf = (u: { unit: string }) => world.units[u.unit]?.tags ?? [];
-  const brought = force.flatMap((a) => a.units).filter((u) => tagsOf(u).includes('siege'));
-  const ladders = brought.filter((u) => tagsOf(u).includes('ladders')).length;
-  const engines = brought.length - ladders;
-  const have =
-    (st.siege?.equipment ?? 0) +
-    engines * siege.equipmentPerSiegeUnit +
-    ladders * (siege.equipmentPerLadderUnit ?? 1);
+  // Siege engines and artillery (tag `siege`) and war elephants, which batter gates (owner
+  // request, Phase 17b-2), let an army storm sooner; infantry and horse alone must besiege first.
+  const engines = force
+    .flatMap((a) => a.units)
+    .filter((u) => {
+      const tags = world.units[u.unit]?.tags ?? [];
+      return tags.includes('siege') || tags.includes('elephant');
+    }).length;
+  const have = (st.siege?.equipment ?? 0) + engines * siege.equipmentPerSiegeUnit;
   const perTurn = siegeWorksPerTurn(world, siege, force);
   const turns = have >= needed ? 0 : Math.ceil((needed - have) / Math.max(1, perTurn));
   return { wallLevel, needed, have, perTurn, turns };

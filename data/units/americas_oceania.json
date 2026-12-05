@@ -322,28 +322,5 @@
       "sourceIds": [],
       "note": "Phase 17b (N12): untrained local folk raised in an emergency. Unit type: model knowledge — needs verification. Stats, cost and upkeep are invented for game balance: clearly worse than the culture's levy."
     }
-  },
-  {
-    "id": "ao_ladder_party",
-    "name": "Ladder Party",
-    "culture": "americas_oceania",
-    "men": 80,
-    "attack": 3,
-    "defence": 2,
-    "armour": 1,
-    "morale": 4,
-    "missile": 0,
-    "charge": 0,
-    "upkeep": 50,
-    "cost": 200,
-    "turns": 1,
-    "tags": ["siege", "ladders"],
-    "recruitFrom": ["carpenter", 1],
-    "description": "Carpenters and labourers who make scaling ladders and wicker shields close to the walls and carry them forward. Enough to climb a palisade; against stone walls they help, but cannot do it alone.",
-    "provenance": {
-      "status": "estimated",
-      "sourceIds": [],
-      "note": "Phase 17b-2 (owner request): scaling ladders, the simplest siege equipment, used in every region. Unit type: model knowledge — needs verification. Stats, cost and upkeep are invented for game balance."
-    }
   }
 ]

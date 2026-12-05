@@ -202,41 +202,37 @@ describe('siege works before storming (N5)', () => {
   });
 });
 
-describe('ladder parties (owner request, Phase 17b-2)', () => {
+describe('who may storm at once (owner request, Phase 17b-2)', () => {
   const w: World = {
     ...world,
     units: {
       ...world.units,
-      lw_ladders: { ...world.units['lw_levy']!, id: 'lw_ladders', tags: ['siege', 'ladders'] },
-      lw_ram: { ...world.units['lw_levy']!, id: 'lw_ram', tags: ['siege'] },
+      lw_elephant: { ...world.units['lw_levy']!, id: 'lw_elephant', tags: ['elephant', 'heavy'] },
+      lw_trebuchet: { ...world.units['lw_levy']!, id: 'lw_trebuchet', tags: ['siege'] },
     },
   };
-  const withWalls = (s: GameState, walls: number): GameState => ({
-    ...s,
-    settlements: {
-      ...s.settlements,
-      dd: { ...s.settlements['dd']!, buildings: { ...s.settlements['dd']!.buildings, walls } },
-    },
-  });
-
-  it('count as one siege work each: enough for a palisade at once, not for stone walls', () => {
-    const s = {
-      ...besieged(),
-      armies: { siege: army('siege', { units: [...men(2), ...men(1, 'lw_ladders')] }) },
-    };
-    expect(stormNeeds(w, withWalls(s, 1), 'siege', 'dd')).toMatchObject({ have: 1, turns: 0 });
-    // Three small units: one work a turn (ladders don't make a siege train).
-    expect(stormNeeds(w, s, 'siege', 'dd')).toMatchObject({ have: 1, perTurn: 1, turns: 2 });
-    const ram = {
+  const palisade = (units: ArmyState['units']): GameState => {
+    const s = besieged({ equipment: 0 });
+    const dd = s.settlements['dd']!;
+    return {
       ...s,
-      armies: { siege: army('siege', { units: [...men(2), ...men(1, 'lw_ram')] }) },
+      armies: { siege: army('siege', { units }) },
+      settlements: { ...s.settlements, dd: { ...dd, buildings: { ...dd.buildings, walls: 1 } } },
     };
-    expect(stormNeeds(w, ram, 'siege', 'dd')).toMatchObject({ have: 2, perTurn: 2 });
+  };
+
+  it('infantry and horse alone must besiege a walled, defended town for a turn first', () => {
+    const need = stormNeeds(w, palisade(men(20)), 'siege', 'dd')!;
+    expect(need.have).toBe(0);
+    expect(need.turns).toBeGreaterThanOrEqual(1);
+    expect(validateCombatCommand(w, palisade(men(20)), storm)).not.toBeNull();
   });
 
-  it('march at foot speed, unlike engines', async () => {
-    const { movementOf } = await import('../../packages/sim/src/military/armyCommands.ts');
-    expect(movementOf(w, [{ unit: 'lw_ladders' }])).toBe(movementOf(w, [{ unit: 'lw_levy' }]));
-    expect(movementOf(w, [{ unit: 'lw_ram' }])).toBeLessThan(movementOf(w, [{ unit: 'lw_levy' }]));
+  it('war elephants or siege engines may storm it at once', () => {
+    for (const unit of ['lw_elephant', 'lw_trebuchet']) {
+      const s = palisade([...men(3), ...men(1, unit)]);
+      expect(stormNeeds(w, s, 'siege', 'dd')!.turns).toBe(0);
+      expect(validateCombatCommand(w, s, storm)).toBeNull();
+    }
   });
 });

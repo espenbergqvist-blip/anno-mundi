@@ -306,7 +306,6 @@ export const DEFAULT_SIEGE_RULES: SiegeRules = {
   surrenderAfterTurns: 4,
   equipmentNeeded: [0, 1, 2, 3, 4, 5],
   equipmentPerSiegeUnit: 2,
-  equipmentPerLadderUnit: 1,
   occupyOrderBp: 1500,
   sackOrderBp: 4000,
   conquestYears: 5,

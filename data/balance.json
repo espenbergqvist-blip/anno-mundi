@@ -847,13 +847,9 @@
     "value": [0, 1, 2, 3, 4, 5],
     "why": "Phase 17b (N5): siege works needed to storm a defended town, by wall level 0–5: palisades need ladders (1), timber walls rams (2), stone walls towers (3), large stone walls and bastions engines (4–5)."
   },
-  "siege.equipmentPerLadderUnit": {
-    "value": 1,
-    "why": "Phase 17b-2 (owner request): each ladder party at the walls counts as this many siege works: enough on its own for a palisade (1); stone walls (3) still need a few turns of siege works or real engines."
-  },
   "siege.equipmentPerSiegeUnit": {
     "value": 2,
-    "why": "Phase 17b (N5): each siege unit (engines, engineers) at the walls counts as this many siege works, so a siege train can storm sooner."
+    "why": "Phase 17b (N5): each siege unit (engines, engineers, artillery) or war-elephant company at the walls counts as this many siege works, so they can storm sooner; infantry and horse alone must always besiege for at least a turn (owner request)."
   },
   "siege.supplyYears": {
     "value": 2,

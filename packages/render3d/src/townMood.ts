@@ -53,16 +53,16 @@ export function townMood(
   if (mood === 'content') {
     // A tall pole in the square, with strings of small flags running down to the edge of town.
     const y0 = groundAt(field, x, z);
-    const top = y0 + 0.07 * K;
-    parts.push(part(cyl(0.0016 * K, 0.002 * K, 0.07 * K, 5), POLE, [x, y0 + 0.035 * K, z]));
-    const strings = 5;
+    const top = y0 + 0.11 * K;
+    parts.push(part(cyl(0.0022 * K, 0.0028 * K, 0.11 * K, 5), POLE, [x, y0 + 0.055 * K, z]));
+    const strings = 7;
     for (let s = 0; s < strings; s++) {
       const a = (s / strings) * Math.PI * 2 + unit(seed, s) * 0.5;
-      const ex = x + Math.cos(a) * radius * 0.7;
-      const ez = z + Math.sin(a) * radius * 0.7;
+      const ex = x + Math.cos(a) * radius * 0.85;
+      const ez = z + Math.sin(a) * radius * 0.85;
       if (!land(ex, ez)) continue;
-      const ey = groundAt(field, ex, ez) + 0.025 * K;
-      const flags = 9;
+      const ey = groundAt(field, ex, ez) + 0.05 * K;
+      const flags = 8;
       for (let f = 1; f <= flags; f++) {
         const k = f / (flags + 1);
         // The string sags a little in the middle.
@@ -72,18 +72,18 @@ export function townMood(
         const py = top + (ey - top) * k - sag;
         parts.push(
           part(
-            cone(0.003 * K, 0.007 * K, 3),
+            cone(0.008 * K, 0.017 * K, 3),
             BUNTING[(f + s) % BUNTING.length]!,
             [px, py, pz],
             a,
-            [1, 1, 0.35],
+            [1, 1, 0.4],
             Math.PI,
           ),
         );
       }
       // A post and a lantern where the string ends.
-      parts.push(part(cyl(0.0012 * K, 0.0014 * K, 0.025 * K, 5), POLE, [ex, ey - 0.0125 * K, ez]));
-      glow.push(part(box(0.004 * K, 0.005 * K, 0.004 * K), LANTERN, [ex, ey + 0.002 * K, ez]));
+      parts.push(part(cyl(0.0018 * K, 0.002 * K, 0.05 * K, 5), POLE, [ex, ey - 0.025 * K, ez]));
+      glow.push(part(box(0.009 * K, 0.011 * K, 0.009 * K), LANTERN, [ex, ey + 0.006 * K, ez]));
     }
     // A soft warm light over the town.
     const light = new THREE.Mesh(
@@ -91,7 +91,7 @@ export function townMood(
       new THREE.MeshBasicMaterial({
         color: 0xffc070,
         transparent: true,
-        opacity: 0.13,
+        opacity: 0.2,
         blending: THREE.AdditiveBlending,
         depthWrite: false,
       }),
@@ -110,7 +110,7 @@ export function townMood(
       const pz = z + Math.sin(a) * d;
       if (!land(px, pz)) continue;
       const y = groundAt(field, px, pz);
-      const big = 0.8 + unit(seed, i + 30) * 0.5;
+      const big = 1.8 + unit(seed, i + 30) * 0.9;
       parts.push(part(cyl(0.016 * K * big, 0.018 * K * big, 0.002 * K, 8), ASH, [px, y, pz]));
       glow.push(
         part(cone(0.009 * K * big, 0.026 * K * big, 6), FIRE, [px, y + 0.013 * K * big, pz]),
