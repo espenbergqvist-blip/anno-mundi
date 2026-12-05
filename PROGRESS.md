@@ -16,7 +16,7 @@ Other changes:
 - **Save format 19** (units count their `winters`), with a migration and a format-18 fixture.
 - **Golden hash changed on purpose** to `fd75ab4b0e9c9b87` (save version, then building prices by level).
 
-Waiting for the owner's approval. Report: `docs/PHASE17B2_REPORT.md`; playtest: `docs/PLAYTEST_PHASE_17B2.md`.
+**Approved by the owner on 5 December 2026, tagged `phase-17b-2`, merged to `main` and deployed.** Report: `docs/PHASE17B2_REPORT.md`; playtest: `docs/PLAYTEST_PHASE_17B2.md`.
 
 **Phase 17b-1 — The owner's list, part 2a: war (N2, N3, N4, N5, N9, N12, N13)** (`docs/PHASE17_PROMPT.md`). Started 5 December 2026 on the `phase-17b` branch. Owner decisions: 17b in two parts (war first, then world and wealth); N1 target 2 buildings, 2 traits and 3 units per playable culture (in 17b-2); troops acclimatise after 3 winters (N7, in 17b-2). Plan: `docs/PHASE17_PLAN.md`. Built and tested on 5 December 2026:
 - peasants in every town;
