@@ -16,10 +16,10 @@ export function drawMinimapBase(map: MapInput): HTMLCanvasElement {
 }
 
 /**
- * Phase 17c-3 (J3): the colour of land and sea never known: pale blank vellum, lighter than any
- * desert, so the edge of the known world reads even at the widest zoom (the 3D map matches it).
+ * Phase 17c-3 (J3): the colour of land and sea never known: black (owner request, 5 December
+ * 2026; first pale vellum), the same on the big map, the minimap and the 3D map.
  */
-export const UNCHARTED_RGB: readonly [number, number, number] = [228, 219, 196];
+export const UNCHARTED_RGB: readonly [number, number, number] = [0, 0, 0];
 
 /**
  * Phase 17c-3 (J3): land and sea the realm has never heard of, as blank parchment over the minimap

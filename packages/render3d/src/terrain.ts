@@ -12,7 +12,7 @@ import { CLOUD_GLSL, CLOUD_HEIGHT, cloudShade, cloudTime, paperMix } from './clo
 import { fxTime, SEASON_GLSL, seasonW, weatherShow, weatherTime } from './seasons.ts';
 
 /** Phase 17c-3 (J3): the one flat colour of never-known land and sea (output space; 2D: UNCHARTED_RGB). */
-export const UNCHARTED_GLSL = 'vec3(0.894, 0.859, 0.769)';
+export const UNCHARTED_GLSL = 'vec3(0.0)';
 
 export const CHUNK = 32;
 
