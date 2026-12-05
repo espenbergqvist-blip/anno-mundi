@@ -165,4 +165,9 @@ export interface PathPreview {
   attack: boolean;
   /** Turn on which each tile is reached (1 = this turn); each turn gets its own colour. */
   turns?: readonly number[];
+  /**
+   * Phase 17c-2 (J4): from this step on the waters are beyond the realm's ships (drawn red): the
+   * fleet would be lost there.
+   */
+  dangerFrom?: number;
 }

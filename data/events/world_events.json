@@ -402,10 +402,11 @@
     "kind": "atlanticContact",
     "title": "Across the Atlantic",
     "text": "Ships with ocean-going skill cross the Atlantic and return. New crops travel east. Diseases unknown in the Americas travel west, and the epidemics that follow devastate the peoples there.",
-    "yearFrom": 1450,
+    "yearFrom": 1300,
     "yearTo": 1500,
     "chancePerYearBp": 1000,
     "params": {
+      "aiFromYear": 1450,
       "ports": [
         "santiago",
         "seville",
@@ -422,7 +423,7 @@
     "provenance": {
       "status": "estimated",
       "sourceIds": [],
-      "note": "brief §5.12: only after Ocean Navigation plus an Atlantic port; never a scripted 1492; presented soberly; conditional force, never a script; model knowledge — needs verification"
+      "note": "brief §5.12: only after Ocean Navigation plus an Atlantic port; never a scripted 1492; presented soberly; conditional force, never a script. Phase 17c-2 (owner): fires on the first real crossing of the open Atlantic (a fleet with Ocean navigation west of 35° W); the Norse route does not count; computer realms with the technology and an Atlantic port may make their own crossing from 1450; model knowledge — needs verification"
     }
   },
   {

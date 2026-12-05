@@ -3,6 +3,8 @@
  * preview, and what a right-click means for a selected fleet.
  */
 import {
+  basinOpenTo,
+  beyondShipsOf,
   canSailDeep,
   diffusionChance,
   eraOf,
@@ -68,7 +70,10 @@ export function fleetDetail(
     movement: Math.trunc(f.movement / 100),
     fullMovement: Math.trunc(world.army.fleetMovement / 100),
     capacity: fleetCapacity(world, f),
-    deepWater: canSailDeep(world, f.owner),
+    deepWater: canSailDeep(world, f.owner, s),
+    closedOceans: (world.map?.oceans?.basins ?? [])
+      .filter((b) => !basinOpenTo(world, s, f.owner, b))
+      .map((b) => b.id),
     inPort: port ? (settlementById.get(port)?.name ?? port) : null,
     ships: f.ships.map((sh) => ({
       unit: sh.unit,
@@ -107,6 +112,11 @@ export function fleetOrder(
       merge?: boolean;
       /** Phase 17a (M12): sails up to this enemy fleet, to attack it on arrival. */
       attack?: string;
+      /**
+       * Phase 17c-2 (J4): the only way there crosses waters beyond the realm's ships, from this step;
+       * the fleet would be lost there.
+       */
+      dangerFrom?: number;
     }
   | { kind: 'attack'; command: Command; target: string; targetOwnerName: string }
   | { kind: 'land'; command: Command }
@@ -158,8 +168,12 @@ export function fleetOrder(
       };
     return { kind: 'none', reason: f.carrying ? 'landBeside' : 'notSea' };
   }
-  const route = findSeaPath(world, s, f.owner, f.tile, tile);
+  // Phase 17c-2 (J4): if the only way is through waters beyond the realm's ships, show it, in red.
+  const safe = findSeaPath(world, s, f.owner, f.tile, tile);
+  const route = safe ?? findSeaPath(world, s, f.owner, f.tile, tile, 60000, true);
   if (!route) return { kind: 'none', reason: 'noRoute' };
+  const closedTo = safe ? null : beyondShipsOf(world, s, f.owner);
+  const dangerFrom = closedTo ? route.tiles.findIndex(closedTo) : -1;
   let left = f.movement;
   let reachable = 0;
   for (const c of route.costs) {
@@ -173,6 +187,7 @@ export function fleetOrder(
     tiles: route.tiles.map((t) => ({ col: t % cols, row: Math.floor(t / cols) })),
     reachable,
     ...(ownTarget ? { merge: true } : {}),
+    ...(dangerFrom >= 0 ? { dangerFrom } : {}),
   };
 }
 

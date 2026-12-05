@@ -526,6 +526,41 @@ export const MovingRiverSchema = z
 export type MovingRiverData = z.infer<typeof MovingRiverSchema>;
 export const RiverCourseFileSchema = z.array(MovingRiverSchema);
 
+/**
+ * Phase 17c-2 (J4): an ocean basin whose open water (beyond `map.openOceanKm` from land) no ship may
+ * enter without the basin's key: a technology, or a seafaring culture. Coastal water stays open.
+ */
+export const OceanBasinSchema = z
+  .object({
+    id: IdSchema,
+    name: z.string().min(3),
+    /** Boxes of whole degrees [latMin, latMax, lonMin, lonMax]; lonMin > lonMax crosses 180°. */
+    boxes: z
+      .array(
+        z.tuple([
+          z.number().int().min(-90).max(90),
+          z.number().int().min(-90).max(90),
+          z.number().int().min(-180).max(180),
+          z.number().int().min(-180).max(180),
+        ]),
+      )
+      .min(1),
+    /** Realms holding this technology may sail it. */
+    tech: IdSchema.optional(),
+    /** Realms of these cultures (groups or regional cultures) may sail it. */
+    cultures: z.array(IdSchema).optional(),
+    /** A legal voyage this far west (whole degrees) across its open water is a real crossing. */
+    crossingWestOfLon: z.number().int().min(-180).max(180).optional(),
+    why: z.string().min(20),
+    provenance: ProvenanceSchema,
+  })
+  .strict()
+  .refine((b) => b.tech !== undefined || (b.cultures?.length ?? 0) > 0, {
+    message: 'an ocean basin needs a technology or cultures that may sail it',
+  });
+export type OceanBasinData = z.infer<typeof OceanBasinSchema>;
+export const OceanRoutesFileSchema = z.array(OceanBasinSchema);
+
 export const RegionOverrideSchema = z
   .object({
     tile: z.tuple([z.number().int().min(0).max(1439), z.number().int().min(0).max(511)]),
@@ -782,12 +817,23 @@ export const TechnologySchema = z
     byEvent: z.boolean().optional(),
     /** Spread rate in percent of normal (guarded military knowledge spreads slowly). */
     spreadPct: z.number().int().min(1).max(200).optional(),
+    /**
+     * Phase 17c-2 (J4): no realm invents it or learns it before this year, whatever its contacts
+     * (the ocean-going ships: never before 1300, by the owner's decision).
+     */
+    earliestYear: z.number().int().optional(),
     provenance: ProvenanceSchema,
   })
   .strict()
   .refine((t) => t.holders1000.length > 0 || t.origins.length > 0 || t.byEvent === true, {
     message: 'a technology needs holders in 1000, an origin, or an event that grants it',
-  });
+  })
+  .refine(
+    (t) =>
+      t.earliestYear === undefined ||
+      (t.holders1000.length === 0 && t.origins.every((o) => o.year >= t.earliestYear!)),
+    { message: 'a technology with an earliest year can have no holders or origins before it' },
+  );
 export type Technology = z.infer<typeof TechnologySchema>;
 export const TechnologyFileSchema = z.array(TechnologySchema);
 

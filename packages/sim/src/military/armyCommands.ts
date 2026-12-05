@@ -2,6 +2,7 @@ import { z } from 'zod';
 import { canSailDeep, type World } from '../economy/world.ts';
 import { inContact } from '../diplomacy/reach.ts';
 import { fleetCapacity, harbourTile } from './fleets.ts';
+import { deepLaneOpen } from './oceans.ts';
 import type { GameState } from '../state.ts';
 import { sameKeysAs, sortedIds } from '../util/sortedIds.ts';
 import { startWar } from './war.ts';
@@ -163,6 +164,9 @@ export function validateArmyCommand(
       if (!lane) return 'no sea lane to that port';
       if (lane.deep && !canSailDeep(world, cmd.factionId, state))
         return 'that route crosses open ocean: your people lack deep-water skill';
+      // Phase 17c-2 (J4): the open Atlantic and Pacific need their own key.
+      if (lane.deep && !deepLaneOpen(world, state, cmd.factionId, from, cmd.toSettlement))
+        return 'these waters are beyond your ships';
       if (lane.tiles > world.sailTilesPerTurn) return 'too far to sail in one turn';
       const dest = state.settlements[cmd.toSettlement];
       if (!dest) return 'unknown destination';

@@ -1,0 +1,30 @@
+[
+  {
+    "id": "atlantic",
+    "name": "The open Atlantic",
+    "boxes": [[-60, 72, -75, -12]],
+    "tech": "ocean_navigation",
+    "crossingWestOfLon": -35,
+    "why": "Before ocean-going ships, rigging and navigation (the game's Ocean navigation), no realm crossed the open Atlantic and came back. The box covers the ocean between Europe and Africa and the Americas; only its open water is closed, so the Norse can still sail Iceland, Greenland and Newfoundland in short coastal legs. A voyage of a realm holding Ocean navigation into open water west of 35° W is a real crossing and brings Atlantic contact.",
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "[U] Box edges chosen so the Norse coastal chain (Faroes, Iceland, Greenland, Labrador, Newfoundland) stays outside open water and every other route from the Old World to the Americas crosses it; owner decision (Phase 17c-2). Model knowledge — needs verification."
+    }
+  },
+  {
+    "id": "pacific",
+    "name": "The open Pacific",
+    "boxes": [
+      [-60, 62, 150, 180],
+      [-60, 62, -180, -75]
+    ],
+    "cultures": ["polynesian"],
+    "why": "Only Polynesian navigators, reading stars, swells and birds, crossed the open Pacific between 1000 and 1500; they reached Rapa Nui and Aotearoa in these centuries. Everyone else keeps to coastal waters here: the Bering Strait and the Aleutian coasts north of 62° N and the Asian seas west of 150° E stay as they are.",
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "[U] Box edges chosen to cover East Polynesia and the ocean between Asia and the Americas while leaving the Asian marginal seas and the Bering route open; no Asian crossing of the Pacific before 1500 is attested. Model knowledge — needs verification."
+    }
+  }
+]

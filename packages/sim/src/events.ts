@@ -40,6 +40,8 @@ export type GameEvent =
       crewLost: number;
       troopsLost: number;
       lostAll: boolean;
+      /** Phase 17c-2 (J4): lost in waters beyond the realm's ships, not to a chance storm. */
+      beyond?: boolean;
     }
   | {
       /** Phase 17b-2: an army lost men to the cold (N7) or a sandstorm (N8). */

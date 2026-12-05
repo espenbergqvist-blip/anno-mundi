@@ -67,6 +67,7 @@ import {
   isFleetCommand,
   launchShip,
   seaStorms,
+  seaCold,
 } from './military/fleets.ts';
 import type { GameEvent } from './events.ts';
 import { nextInt, rollBp, type RngState } from './rng.ts';
@@ -870,6 +871,10 @@ export function resolveTurn(world: World, stateIn: GameState, rngIn: RngState): 
   const storms = seaStorms(world, after);
   after = storms.state;
   events.push(...storms.events);
+  // Phase 17c-2 (J4): the cold of the northern routes, for troops aboard.
+  const cold = seaCold(world, after);
+  after = cold.state;
+  events.push(...cold.events);
   const turnly = turnlyDiplomacy(after);
   after = turnly.state;
   events.push(...turnly.events);

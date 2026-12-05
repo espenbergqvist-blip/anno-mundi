@@ -31,7 +31,7 @@ import {
   stormNeeds,
   yearsAtWar,
   type BattleSideInput,
-  canSailDeep,
+  deepLaneOpen,
   type Command,
   type GameEvent,
   type GameState,
@@ -578,7 +578,7 @@ export function planMilitary(
             (l) =>
               l.to === t &&
               l.tiles <= world.sailTilesPerTurn &&
-              (!l.deep || canSailDeep(world, faction, s)),
+              (!l.deep || deepLaneOpen(world, s, faction, here, t)),
           );
           if (lane && issue({ type: 'SailArmy', factionId: faction, armyId: aid, toSettlement: t }))
             return false;

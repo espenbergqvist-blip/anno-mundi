@@ -479,7 +479,7 @@
   "fleet.board": "Board a fleet",
   "fleet.boardRow": "{ships} ships, room for {capacity} units",
   "fleet.boardButton": "Board",
-  "fleet.noRoute": "No sea route there (open ocean needs deep-water skill).",
+  "fleet.noRoute": "No sea route there.",
   "fleet.notSea": "Fleets sail only on the sea.",
   "fleet.landBeside": "Land the army on the shore right beside the fleet.",
   "summary.seaBattle": "Sea battle: {attacker} against {defender}; {winner} won.",
@@ -2222,5 +2222,12 @@
   "report.privacy": "No names, save names, addresses or file paths are included. The seed and fingerprint let us replay your game exactly.",
   "report.download": "Download this save",
   "report.send": "Open a GitHub issue",
-  "report.notice": "Something went wrong."
+  "report.notice": "Something went wrong.",
+  "fleet.closedOceans": "{list}: beyond your ships",
+  "ocean.atlantic": "the open Atlantic",
+  "ocean.pacific": "the open Pacific",
+  "fleet.beyondWarn": "These waters are beyond your ships: the fleet would be lost. Right-click again to sail anyway.",
+  "fleet.lostBeyond": "These waters were beyond your ships: the fleet was lost with all aboard.",
+  "summary.lostBeyond": "Your fleet sailed into waters beyond its ships and was lost: {ships} ships, {crew} sailors and {troops} soldiers.",
+  "list.and": " and "
 }

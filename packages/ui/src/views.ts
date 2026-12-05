@@ -503,6 +503,8 @@ export interface FleetView {
   fullMovement: number;
   capacity: number;
   deepWater: boolean;
+  /** Phase 17c-2 (J4): ocean basins whose open water is beyond this realm's ships (ids). */
+  closedOceans: string[];
   inPort: string | null;
   ships: {
     unit: string;

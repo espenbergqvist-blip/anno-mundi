@@ -176,12 +176,15 @@ export function militaryLines(
           lines.push({
             kind: 'battle',
             mine: true,
-            text: t(e.lostAll ? 'summary.stormAll' : 'summary.storm', {
-              sunk: e.sunk,
-              ships: e.ships,
-              crew: e.crewLost,
-              troops: e.troopsLost,
-            }),
+            text: t(
+              e.beyond ? 'summary.lostBeyond' : e.lostAll ? 'summary.stormAll' : 'summary.storm',
+              {
+                sunk: e.sunk,
+                ships: e.ships,
+                crew: e.crewLost,
+                troops: e.troopsLost,
+              },
+            ),
           });
         break;
       case 'WeatherLoss':

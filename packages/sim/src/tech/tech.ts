@@ -186,6 +186,7 @@ export function yearlyTech(
   // Inventions: realms of the origin culture gain the technology from its year.
   for (const t of stableIds(world.technologies)) {
     const tech = world.technologies[t]!;
+    if (year < (tech.earliestYear ?? -Infinity)) continue;
     for (const f of sortedIds(factions)) {
       if ((factions[f]!.techs ?? []).includes(t)) continue;
       const culture = world.factions[f]?.culture ?? '';
@@ -203,6 +204,7 @@ export function yearlyTech(
     const ctx: TechContext = { ...techContext(world, before, f), holders };
     for (const t of stableIds(world.technologies)) {
       if ((factions[f]!.techs ?? []).includes(t)) continue;
+      if (year < (world.technologies[t]!.earliestYear ?? -Infinity)) continue;
       const { bp } = diffusionChance(world, before, f, t, ctx);
       if (bp <= 0) continue;
       const [hit, r] = rollBp(rng, bp);

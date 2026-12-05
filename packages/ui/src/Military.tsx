@@ -586,7 +586,17 @@ export function FleetPanel({ f, onClose }: { f: FleetView; onClose: () => void }
             : t('fleet.empty')}
         </dd>
         <dt>{t('fleet.ocean')}</dt>
-        <dd>{f.deepWater ? t('fleet.deepYes') : t('fleet.deepNo')}</dd>
+        <dd>
+          {f.deepWater ? t('fleet.deepYes') : t('fleet.deepNo')}
+          {f.deepWater && f.closedOceans.length > 0 && (
+            <>
+              {' · '}
+              {t('fleet.closedOceans', {
+                list: f.closedOceans.map((o) => t(`ocean.${o}`)).join(t('list.and')),
+              })}
+            </>
+          )}
+        </dd>
       </dl>
       <ul className={styles.list}>
         {f.ships.map((sh, i) => (

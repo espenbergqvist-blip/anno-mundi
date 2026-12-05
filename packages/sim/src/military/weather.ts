@@ -25,6 +25,8 @@ export interface WeatherRules {
   sandstormChanceBp: readonly number[];
   /** Men lost in a sandstorm, bp: [desert or steppe troops, everyone else]. */
   sandstormLossBp: readonly number[];
+  /** Phase 17c-2 (J4): troops aboard ships at or beyond this latitude (north or south) feel the winter. */
+  coldSeaLat?: number;
 }
 
 export const DEFAULT_WEATHER_RULES: WeatherRules = {

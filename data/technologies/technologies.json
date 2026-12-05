@@ -133,13 +133,14 @@
     "origins": [
       {
         "culture": "latin_west",
-        "year": 1420
+        "year": 1350
       },
       {
         "culture": "east_asia",
         "year": 1400
       }
     ],
+    "earliestYear": 1300,
     "effects": [
       {
         "kind": "deepWater",
@@ -154,7 +155,7 @@
     "provenance": {
       "status": "estimated",
       "sourceIds": [],
-      "note": "[U] grants deep-water skill; Portuguese and Ming voyages c. 1400–1420; model knowledge — needs verification"
+      "note": "[U] grants deep-water skill and (Phase 17c-2) opens the open Atlantic; Latin West from 1350 by the owner's decision (Atlantic island voyages: the Canaries 1336-ish, the Azores sighted in the 14th century), Ming voyages c. 1400; never before 1300 (owner); model knowledge — needs verification"
     }
   },
   {

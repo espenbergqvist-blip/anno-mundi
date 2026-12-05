@@ -14,6 +14,8 @@ import {
   MapMetaSchema,
   LandBridgeFileSchema,
   RiverCourseFileSchema,
+  OceanRoutesFileSchema,
+  oceanBasins,
   movingRivers,
   WATER_TERRAINS,
   landBridgeTiles,
@@ -62,6 +64,7 @@ import balanceJson from '../../../data/balance.json';
 import metaJson from '../../../data/map/tiles.meta.json';
 import landBridgesJson from '../../../data/map/land_bridges.json';
 import riverCoursesJson from '../../../data/map/river_courses.json';
+import oceanRoutesJson from '../../../data/map/ocean_routes.json';
 import regionsJson from '../../../data/map/regions.json';
 import resourcesJson from '../../../data/resources.json';
 import sourcesJson from '../../../data/sources.json';
@@ -214,6 +217,7 @@ export const mapMeta = MapMetaSchema.parse(metaJson);
 export const landBridges = LandBridgeFileSchema.parse(landBridgesJson);
 /** Phase 17c-1 (J1): rivers that change course, as raw records and as tile edges. */
 export const riverCourses = RiverCourseFileSchema.parse(riverCoursesJson);
+export const oceanRoutes = OceanRoutesFileSchema.parse(oceanRoutesJson);
 
 interface RegionsFile {
   regions: {
@@ -283,6 +287,7 @@ export function addMap(world: World, map: WorldMap): World {
         movingRivers(riverCourses, map.cols, map.rows, (t) =>
           WATER_TERRAINS.has(map.terrain[t] ?? 0),
         ),
+      oceans: map.oceans ?? oceanBasins(oceanRoutes, map.cols, map.rows),
     },
     settlementTiles,
   );

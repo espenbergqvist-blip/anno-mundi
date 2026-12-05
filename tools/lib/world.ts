@@ -9,6 +9,7 @@ import {
   armyRulesFrom,
   landBridgeTiles,
   movingRivers,
+  oceanBasins,
   characterRulesFrom,
   agentRulesFrom,
   fogRulesFrom,
@@ -75,6 +76,7 @@ export function loadWorld(scenarioId = 'regional_slice'): { world: World; data: 
     movingRivers: movingRivers(data.riverCourses, MAP_COLS, MAP_ROWS, (t) =>
       WATER_TERRAINS.has(layers.terrain[t] ?? 0),
     ),
+    oceans: oceanBasins(data.oceanRoutes, MAP_COLS, MAP_ROWS),
   };
   const settlementTiles: Record<string, [number, number]> = {};
   for (const [id, t] of Object.entries(meta.settlements)) settlementTiles[id] = [t.col, t.row];

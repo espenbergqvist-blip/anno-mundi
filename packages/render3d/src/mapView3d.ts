@@ -1897,7 +1897,9 @@ function pathMesh(path: PathPreview, f: HeightField, cols: number): THREE.Object
     p.y = Math.max(0, heightAt(f, p.x, p.z)) + 0.08;
     const turn = path.turns?.[i] ?? (i < path.reachable ? 1 : 2);
     const end = i === pts.length - 1;
-    const color = end && path.attack ? 0xff3b2f : (TURN[(turn - 1) % TURN.length] ?? 0xffffff);
+    const deadly = path.dangerFrom !== undefined && i >= path.dangerFrom;
+    const color =
+      (end && path.attack) || deadly ? 0xff3b2f : (TURN[(turn - 1) % TURN.length] ?? 0xffffff);
     const dot = new THREE.Mesh(
       new THREE.SphereGeometry(end ? 0.22 : 0.12, 10, 8),
       new THREE.MeshBasicMaterial({ color, depthTest: false, transparent: true, opacity: 0.95 }),

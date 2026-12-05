@@ -1225,6 +1225,8 @@ export async function createMapView(host: HTMLElement, opts: MapViewOptions): Pr
 
   // ---- Path preview ----
   let path: PathPreview | null = null;
+  /** Phase 17c-2 (J4): waters beyond the realm's ships. */
+  const DANGER = '#d33b2c';
   function layoutPath(range: LayoutRange): void {
     pathLayer.clear();
     if (!path || path.tiles.length === 0) return;
@@ -1247,11 +1249,12 @@ export async function createMapView(host: HTMLElement, opts: MapViewOptions): Pr
       // A trail joining the steps, coloured by turn, under the dots.
       for (let i = 1; i < path.tiles.length; i++) {
         const turn = path.turns?.[i] ?? (i < path.reachable ? 1 : 2);
+        const deadly = path.dangerFrom !== undefined && i >= path.dangerFrom;
         pathLayer
           .moveTo((xs[i - 1]! + 0.5 + shift) * cam.ppt, (path.tiles[i - 1]!.row + 0.5) * cam.ppt)
           .lineTo((xs[i]! + 0.5 + shift) * cam.ppt, (path.tiles[i]!.row + 0.5) * cam.ppt)
           .stroke({
-            color: TURN_COLORS[(turn - 1) % TURN_COLORS.length]!,
+            color: deadly ? DANGER : TURN_COLORS[(turn - 1) % TURN_COLORS.length]!,
             width: Math.max(2, r * 0.8),
             alpha: 0.85,
           });
@@ -1272,9 +1275,10 @@ export async function createMapView(host: HTMLElement, opts: MapViewOptions): Pr
           // Each turn of the march has its own colour; the stop at the end of a turn is drawn larger.
           const turn = path!.turns?.[i] ?? (i < path!.reachable ? 1 : 2);
           const endOfTurn = last || (path!.turns?.[i + 1] ?? turn) !== turn;
+          const deadly = path!.dangerFrom !== undefined && i >= path!.dangerFrom;
           pathLayer
             .circle(gx, gy, endOfTurn ? r * 1.5 : r)
-            .fill({ color: TURN_COLORS[(turn - 1) % TURN_COLORS.length]! })
+            .fill({ color: deadly ? DANGER : TURN_COLORS[(turn - 1) % TURN_COLORS.length]! })
             .stroke({ color: '#1b1b1b', width: endOfTurn ? 2 : 1.2 });
         }
       });

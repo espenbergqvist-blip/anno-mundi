@@ -74,6 +74,8 @@ export interface WorldMap {
   landBridges?: readonly LandBridgeTiles[];
   /** Phase 17c-1 (J1): rivers that change course by year (data/map/river_courses.json); see riverCourses.ts. */
   movingRivers?: readonly MovingRiver[];
+  /** Phase 17c-2 (J4): ocean basins closed to ships without their key (data/map/ocean_routes.json). */
+  oceans?: OceanBasins;
 }
 
 /** A land bridge as tile indices: open on foot (and closed to ships) before `untilYear`. */
@@ -104,6 +106,7 @@ export interface ResourceInfo {
   baseValue: number;
 }
 import type { MovingRiver } from '../military/riverCourses.ts';
+import type { OceanBasins } from '../military/oceans.ts';
 import { compareIds, sortedIds, stableIds } from '../util/sortedIds.ts';
 import type { EconomyRules } from './rules.ts';
 

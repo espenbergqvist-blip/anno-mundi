@@ -5,7 +5,7 @@
  */
 import { z } from 'zod';
 import { resolveBattle, type BattleSideInput, type Stance } from '../battle/resolver.ts';
-import { canSailDeep, type World } from '../economy/world.ts';
+import type { World } from '../economy/world.ts';
 import type { GameEvent } from '../events.ts';
 import type { GameState } from '../state.ts';
 import { sortedIds, stableIds } from '../util/sortedIds.ts';
@@ -23,6 +23,8 @@ import {
 } from './movement.ts';
 import { record } from './combat.ts';
 import { landOpen } from './armyCommands.ts';
+import { beyondShipsOf, crossingBasin, crossingFlag } from './oceans.ts';
+import { DEFAULT_WEATHER_RULES, weatherLosses } from './weather.ts';
 import type { ArmyState } from './state.ts';
 
 export interface FleetShip {
@@ -113,11 +115,7 @@ export function sailable(world: World, state: GameState, tile: number): boolean 
   return isSea(world, tile) && !bridgeOpen(world.map!, tile, currentSnow(state).year);
 }
 
-/** Open ocean (brief §4): sailable only with deep-water skill. Old maps without distances have none. */
-export function isOpenOcean(world: World, tile: number): boolean {
-  const map = world.map!;
-  return !!map.distLand && (map.distLand[tile] ?? 0) >= (map.openOceanTens ?? 255);
-}
+export { isOpenOcean } from './oceans.ts';
 
 export function chebyshev(world: World, a: number, b: number): number {
   const cols = world.map!.cols;
@@ -177,8 +175,10 @@ function fleetAt(state: GameState): Map<number, string> {
 }
 
 /**
- * Cheapest sea route for a fleet (A*, deterministic). Other realms' fleets block; open ocean only
- * with deep-water skill. Returns tiles from the first step to the goal, or null.
+ * Cheapest sea route for a fleet (A*, deterministic). Other realms' fleets block; waters beyond the
+ * realm's ships (open ocean without deep-water skill, closed ocean basins: Phase 17c-2) are avoided
+ * unless `beyond` is set, which the player's route preview uses to show (and warn of) the only way
+ * there. Returns tiles from the first step to the goal, or null.
  */
 export function findSeaPath(
   world: World,
@@ -187,12 +187,13 @@ export function findSeaPath(
   start: number,
   goal: number,
   maxExpansions = 60000,
+  beyond = false,
 ): { tiles: number[]; costs: number[] } | null {
   const map = world.map;
   if (!map || start === goal || !isSea(world, goal)) return null;
   const year = currentSnow(state).year;
   if (bridgeOpen(map, goal, year)) return null;
-  const deep = canSailDeep(world, faction, state);
+  const closedTo = beyondShipsOf(world, state, faction);
   const others = fleetAt(state);
   const cols = map.cols;
   const gc = goal % cols;
@@ -229,7 +230,7 @@ export function findSeaPath(
         if ((dr === 0 && dc === 0) || r + dr < 0 || r + dr >= map.rows) continue;
         const n = tileOf(map, c + dc, r + dr);
         if (closed.has(n) || !isSea(world, n) || bridgeOpen(map, n, year)) continue;
-        if (!deep && isOpenOcean(world, n)) continue;
+        if (!beyond && closedTo(n)) continue;
         const o = others.get(n);
         if (o !== undefined && state.fleets[o]!.owner !== faction && n !== goal) continue;
         const ng = g.get(t)! + seaStep(world, t, n);
@@ -267,8 +268,7 @@ export function validateFleetCommand(
         if (chebyshev(world, prev, t) !== 1) return 'the route is not continuous';
         if (!isSea(world, t)) return 'fleets sail only on the sea';
         if (!sailable(world, state, t)) return 'a land bridge blocks the way: sail round it';
-        if (!canSailDeep(world, f.owner, state) && isOpenOcean(world, t))
-          return 'that route crosses open ocean: your people lack deep-water skill';
+        // Phase 17c-2 (J4): waters beyond the realm's ships are not refused; the fleet is lost there.
         prev = t;
       }
       return null;
@@ -320,6 +320,8 @@ export function applyFleetCommand(
   switch (cmd.type) {
     case 'MoveFleet': {
       const others = fleetAt(state);
+      const closedTo = beyondShipsOf(world, state, f.owner);
+      const crossings = new Set<string>();
       let tile = f.tile;
       let movement = f.movement;
       let taken = 0;
@@ -358,13 +360,49 @@ export function applyFleetCommand(
         movement -= cost;
         tile = t;
         taken++;
+        // Phase 17c-2 (J4): waters beyond the realm's ships swallow the fleet and all aboard.
+        if (closedTo(t)) {
+          delete fleets[f.id];
+          const crew = f.ships.reduce((n, sh) => n + sh.men, 0);
+          const troops = (f.carrying?.units ?? []).reduce((n, u) => n + u.men, 0);
+          return {
+            state: { ...state, fleets },
+            events: [
+              {
+                type: 'FleetStorm',
+                fleetId: f.id,
+                owner: f.owner,
+                tile: t,
+                sunk: f.ships.length,
+                ships: f.ships.length,
+                crewLost: crew,
+                troopsLost: troops,
+                lostAll: true,
+                beyond: true,
+              },
+            ],
+          };
+        }
+        // A legal voyage into the far open water of a basin is a real crossing (Atlantic contact).
+        const crossed = crossingBasin(world, t);
+        if (crossed) crossings.add(crossingFlag(crossed.id, f.owner));
       }
       const rest = cmd.path.slice(taken);
       const moved: FleetState = { ...f, tile, movement };
       if (rest.length && movement < 141) moved.plan = rest;
       else delete moved.plan;
       fleets[f.id] = moved;
-      return { state: { ...state, fleets }, events: [] };
+      const flags = state.history.flags;
+      const fresh = [...crossings].filter((x) => !flags.includes(x));
+      if (!fresh.length) return { state: { ...state, fleets }, events: [] };
+      return {
+        state: {
+          ...state,
+          fleets,
+          history: { ...state.history, flags: [...flags, ...fresh].sort() },
+        },
+        events: [],
+      };
     }
     case 'EmbarkArmy': {
       const armies = { ...state.armies };
@@ -700,6 +738,45 @@ export function seaStorms(
     });
   }
   return fleets === state.fleets ? { state, events } : { state: { ...state, fleets }, events };
+}
+
+/**
+ * Phase 17c-2 (J4): troops aboard ships in cold northern or southern waters (the Norse and Bering
+ * routes) suffer the winter like troops in the snow (N7): those from warm lands lose men, until
+ * they are used to it. Crews are left alone.
+ */
+export function seaCold(world: World, state: GameState): { state: GameState; events: GameEvent[] } {
+  const rules = world.army.weather ?? DEFAULT_WEATHER_RULES;
+  const lat0 = rules.coldSeaLat;
+  const map = world.map;
+  if (!map || lat0 === undefined) return { state, events: [] };
+  const aboard: Record<string, ArmyState> = {};
+  const fleetOf = new Map<string, string>();
+  for (const id of sortedIds(state.fleets)) {
+    const c = state.fleets[id]!.carrying;
+    if (!c) continue;
+    aboard[c.id] = { ...c, tile: state.fleets[id]!.tile };
+    fleetOf.set(c.id, id);
+  }
+  if (!fleetOf.size) return { state, events: [] };
+  const season = dateOfTurn(state.meta.turn, state.meta.pacing, state.meta.startYear).season;
+  const northRow = (TOP_LAT - lat0) * TILES_PER_DEG;
+  const southRow = (TOP_LAT + lat0) * TILES_PER_DEG;
+  const events = weatherLosses(world, rules, state.meta, aboard, (a) => {
+    const row = Math.floor(a.tile / map.cols);
+    // Seasons are named for the north; the south has winter in the northern summer.
+    const cold =
+      (row <= northRow && season !== 'summer') || (row >= southRow && season !== 'winter');
+    return { onSnow: cold, winterTurn: season !== 'summer', desert: false, inOwnTown: false };
+  });
+  if (!events.length) return { state, events };
+  const fleets = { ...state.fleets };
+  for (const [aid, fid] of fleetOf) {
+    const f = fleets[fid]!;
+    const a = aboard[aid];
+    fleets[fid] = { ...f, carrying: a ? { ...a, tile: f.carrying!.tile } : null };
+  }
+  return { state: { ...state, fleets }, events };
 }
 
 export const EMPTY_FLEETS: Record<string, FleetState> = {};

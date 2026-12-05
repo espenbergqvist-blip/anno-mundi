@@ -161,6 +161,7 @@ export function armyRulesFrom(balance: Balance): ArmyRules {
       acclimatiseWinters: get('attrition.acclimatiseWinters') as number,
       sandstormChanceBp: get('attrition.sandstormChanceBp') as number[],
       sandstormLossBp: get('attrition.sandstormLossBp') as number[],
+      coldSeaLat: get('attrition.coldSeaLat') as number,
     },
     captainCommand: get('army.captainCommand') as number[],
   };

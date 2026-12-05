@@ -450,6 +450,17 @@ export function crossReferenceProblems(data: GameData): string[] {
       if (!cultureIds.has(o.culture))
         problems.push(`technology ${t.id}: unknown origin culture "${o.culture}"`);
   }
+  // Phase 17c-2 (J4): an ocean basin's key is a real technology or real cultures.
+  dupes(
+    data.oceanRoutes.map((b) => b.id),
+    'ocean basin',
+  );
+  for (const b of data.oceanRoutes) {
+    if (b.tech && !techIds.has(b.tech))
+      problems.push(`ocean basin ${b.id}: unknown technology "${b.tech}"`);
+    for (const c of b.cultures ?? [])
+      if (!cultureIds.has(c)) problems.push(`ocean basin ${b.id}: unknown culture "${c}"`);
+  }
   for (const u of data.units)
     if (u.requiresTech && !techIds.has(u.requiresTech))
       problems.push(`unit ${u.id}: unknown technology "${u.requiresTech}"`);

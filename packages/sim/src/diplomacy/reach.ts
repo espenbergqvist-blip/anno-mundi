@@ -9,6 +9,7 @@
  *   stay in contact.
  * Contact is mutual: either side's reach is enough.
  */
+import { deepLaneOpen } from '../military/oceans.ts';
 import { canSailDeep, type World } from '../economy/world.ts';
 import type { GameState } from '../state.ts';
 import { compareIds, stableIds } from '../util/sortedIds.ts';
@@ -121,6 +122,8 @@ function computeReach(world: World, state: GameState, faction: string, fast: boo
     const seaTiles = r.reachSeaTiles * (1 + harbour);
     for (const lane of world.seaLanes[sid] ?? []) {
       if (lane.tiles > seaTiles || (lane.deep && !deep)) continue;
+      // Phase 17c-2 (J4): not across the open Atlantic or Pacific without their key.
+      if (lane.deep && !deepLaneOpen(world, state, faction, sid, lane.to)) continue;
       const o = ownerOf(lane.to);
       if (o) out.add(o);
     }

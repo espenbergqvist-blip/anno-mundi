@@ -129,6 +129,8 @@ describe('world events (Phase 7, brief §5.12)', { timeout: 60_000 }, () => {
           techs: [...(base.factions['leon']!.techs ?? []), 'ocean_navigation'],
         },
       },
+      // Phase 17c-2 (J4): contact needs a real crossing.
+      history: { ...base.history, flags: [...base.history.flags, 'crossed:atlantic:leon'].sort() },
     };
     const r = fire(s, 'atlantic_contact');
     expect(r.state.factions['leon']!.techs).toContain('new_world_crops');

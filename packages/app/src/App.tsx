@@ -1792,6 +1792,8 @@ export function App({ map, worker }: { map: MapInput; worker: Comlink.Remote<Wor
     [worker, flash, orderFor, openBattle, send, me],
   );
 
+  /** Phase 17c-2 (J4): the dangerous voyage the player was warned about (fleet:col:row). */
+  const dangerArmed = useRef<string | null>(null);
   /** Right-click with a fleet selected: sail, attack an adjacent enemy fleet, or land the army. */
   const orderFleet = useCallback(
     async (fleetId: string, col: number, row: number) => {
@@ -1800,6 +1802,17 @@ export function App({ map, worker }: { map: MapInput; worker: Comlink.Remote<Wor
         flash(t(o.reason === 'notAtWar' ? 'battle.notAtWar' : `fleet.${o.reason}`, { owner: '' }));
         return;
       }
+      // Phase 17c-2 (J4): waters beyond the realm's ships. Warn first; a second right-click on
+      // the same place sails anyway (and the fleet is lost there).
+      if (o.kind === 'move' && o.dangerFrom !== undefined) {
+        const key = `${fleetId}:${col}:${row}`;
+        if (dangerArmed.current !== key) {
+          dangerArmed.current = key;
+          flash(t('fleet.beyondWarn'));
+          return;
+        }
+      }
+      dangerArmed.current = null;
       // Phase 17a (M12): attacking a fleet opens the attack window with the odds, as on land.
       const attackWindow = async (target: string, ownerName: string) =>
         openBattle(
@@ -1812,6 +1825,11 @@ export function App({ map, worker }: { map: MapInput; worker: Comlink.Remote<Wor
       }
       const events = await send(o.command);
       viewRef.current?.setPathPreview(null);
+      if (events?.some((e) => e.type === 'FleetStorm' && e.beyond)) {
+        setFleetSel(null);
+        flash(t('fleet.lostBeyond'));
+        return;
+      }
       // Joined another fleet: keep the joined fleet selected.
       const merged = events?.find((e) => e.type === 'FleetsMerged');
       if (merged && merged.type === 'FleetsMerged') {
@@ -1897,7 +1915,12 @@ export function App({ map, worker }: { map: MapInput; worker: Comlink.Remote<Wor
         if (seq !== hoverSeq.current) return;
         viewRef.current?.setPathPreview(
           o.kind === 'move'
-            ? { tiles: o.tiles, reachable: o.reachable, attack: o.attack !== undefined }
+            ? {
+                tiles: o.tiles,
+                reachable: o.reachable,
+                attack: o.attack !== undefined,
+                ...(o.dangerFrom !== undefined ? { dangerFrom: o.dangerFrom } : {}),
+              }
             : null,
         );
       });

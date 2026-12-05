@@ -115,7 +115,10 @@ export function worldEventEligible(world: World, s: GameState, def: WorldEventDe
     case 'atlanticContact':
       return atlanticPower(world, s, def) !== null;
     case 'polynesian':
-      return !!s.settlements[str(def.params, 'settlement')]?.dormant;
+      // Phase 17c-2 (J4): only a real voyage settles the island, so voyagers must exist.
+      return (
+        !!s.settlements[str(def.params, 'settlement')]?.dormant && voyagersOf(world, s) !== null
+      );
     case 'mongolSplit':
       return mongolSplitDue(s, def);
     case 'bridgeBreach':
@@ -134,15 +137,47 @@ function treasurePower(world: World, s: GameState, def: WorldEventDef): string |
   return null;
 }
 
+/**
+ * The realm that brings Atlantic contact (Phase 17c-2, J4): the first whose fleet really crossed the
+ * open Atlantic; failing that, from `aiFromYear`, a computer realm with Ocean navigation and an
+ * Atlantic port (its own expedition). Human realms must sail across themselves.
+ */
 function atlanticPower(world: World, s: GameState, def: WorldEventDef): string | null {
+  const crossed = history(s).flags.find((f) => f.startsWith('crossed:atlantic:'));
+  if (crossed) return crossed.split(':')[2] ?? null;
+  if (yearOf(s) < num(def.params, 'aiFromYear', 1450)) return null;
+  const humans = new Set(s.players.map((p) => p.factionId));
   const ports = list(def.params, 'ports');
   for (const f of sortedIds(s.factions))
     if (
+      !humans.has(f) &&
       (s.factions[f]!.techs ?? []).includes('ocean_navigation') &&
       ports.some((p) => s.settlements[p]?.owner === f)
     )
       return f;
   return null;
+}
+
+/** The Polynesian voyagers who settle new islands: the first Polynesian realm still standing. */
+function voyagersOf(world: World, s: GameState): string | null {
+  return (
+    sortedIds(s.factions).find(
+      (f) =>
+        world.factions[f]?.religion === 'polynesian_oceanic' &&
+        inCulture(world, world.factions[f]?.culture ?? '', 'americas_oceania'),
+    ) ?? null
+  );
+}
+
+/** Chance per turn: a real crossing of the Atlantic brings contact at once. */
+function perTurnChance(s: GameState, def: WorldEventDef): number {
+  if (def.chancePerYearBp >= 10000) return 10000;
+  if (
+    def.kind === 'atlanticContact' &&
+    history(s).flags.some((f) => f.startsWith('crossed:atlantic:'))
+  )
+    return 10000;
+  return Math.max(1, Math.trunc(def.chancePerYearBp / s.meta.pacing));
 }
 
 function mongolSplitDue(s: GameState, def: WorldEventDef): boolean {
@@ -332,11 +367,7 @@ export function fireWorldEvent(
       const sid = str(p, 'settlement');
       const st = s.settlements[sid];
       if (!st) break;
-      const voyagers = sortedIds(s.factions).find(
-        (f) =>
-          world.factions[f]?.religion === 'polynesian_oceanic' &&
-          inCulture(world, world.factions[f]?.culture ?? '', 'americas_oceania'),
-      );
+      const voyagers = voyagersOf(world, s);
       const unit = list(p, 'units')[0];
       s = {
         ...s,
@@ -602,11 +633,7 @@ export function resolveWorldEvents(
     // Phase 15a: an event that a crisis brings about does not fire by itself.
     if (crisisOfEvent(world, id)) continue;
     if (!worldEventEligible(world, s, def)) continue;
-    const perTurn =
-      def.chancePerYearBp >= 10000
-        ? 10000
-        : Math.max(1, Math.trunc(def.chancePerYearBp / s.meta.pacing));
-    const [hit, r] = rollBp(rng, perTurn);
+    const [hit, r] = rollBp(rng, perTurnChance(s, def));
     rng = r;
     if (!hit) continue;
     const f = fireWorldEvent(world, s, def, rng);

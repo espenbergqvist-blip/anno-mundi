@@ -47,6 +47,18 @@ export * from './diplomacy/upkeep.ts';
 export * from './diplomacy/reach.ts';
 export * from './events/story.ts';
 export * from './military/fleets.ts';
+export {
+  basinOpenTo,
+  beyondShips,
+  beyondShipsOf,
+  crossingFlag,
+  deepLaneOpen,
+  hasCrossed,
+  oceanBasins,
+  openBasinOf,
+  type OceanBasin,
+  type OceanBasins,
+} from './military/oceans.ts';
 export * from './military/trespass.ts';
 export * from './tech/tech.ts';
 export * from './events/world.ts';
