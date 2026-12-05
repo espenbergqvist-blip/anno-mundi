@@ -4,7 +4,7 @@
  * shown before acting (`agentChance`) and rolled with the same function.
  */
 import { z } from 'zod';
-import { dateOfTurn } from '../calendar.ts';
+import { dateOfTurn, turnsForYears } from '../calendar.ts';
 import type { Balance } from '../data/schemas.ts';
 import { effect, perTurn } from '../economy/formulas.ts';
 import type { World } from '../economy/world.ts';
@@ -534,7 +534,7 @@ function applySuccess(
     }
     case 'bribeSettlement': {
       const st = state.settlements[cmd.targetId]!;
-      const turns = world.siege.conquestYears * state.meta.pacing;
+      const turns = turnsForYears(world.siege.conquestYears, state.meta.pacing);
       return {
         ...state,
         settlements: {

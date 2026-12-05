@@ -2,6 +2,7 @@
  * Owner requests (December 2026): moving the capital, and communication technologies that cut
  * the cost of distance from it.
  */
+import { turnsForYears } from '../calendar.ts';
 import { describe, expect, it } from 'vitest';
 import { applyCommands, validateCommand } from '../index.ts';
 import { testGame, testWorld } from '../testing/fixtures.ts';
@@ -43,7 +44,8 @@ describe('moving the capital', () => {
       ...moved,
       meta: {
         ...moved.meta,
-        turn: moved.meta.turn + world.rules.capitalMoveCooldownYears * moved.meta.pacing,
+        turn:
+          moved.meta.turn + turnsForYears(world.rules.capitalMoveCooldownYears, moved.meta.pacing),
       },
     };
     expect(validateCommand(world, later, move('aa'))).toBeNull();

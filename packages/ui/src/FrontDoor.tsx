@@ -504,11 +504,14 @@ export function RealmChooser(p: RealmChooserProps) {
             <div className={fd.moreBox}>
               <label>
                 {t('newGame.pacing')}
+                {/* Phase 17d: the short campaign always plays in turns of a year and a half. */}
                 <select
-                  value={pacing}
+                  value={campaign === 'short' ? '18m' : pacing}
+                  disabled={campaign === 'short'}
                   onChange={(e) => setPacing(Number(e.target.value) as 1 | 2)}
                   data-testid="chooser-pacing"
                 >
+                  {campaign === 'short' && <option value="18m">{t('top.pacing.18m')}</option>}
                   <option value={2}>{t('top.pacing.2')}</option>
                   <option value={1}>{t('top.pacing.1')}</option>
                 </select>

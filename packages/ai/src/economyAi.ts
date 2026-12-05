@@ -1,13 +1,14 @@
 import {
+  type BuildCheck,
   buildOptions,
   checkRecruit,
+  type Command,
+  dateOfTurn,
+  type GameState,
+  perTurnToYearly,
   settlementsOf,
   unitsOfCulture,
-  type BuildCheck,
-  type Command,
-  type GameState,
   type World,
-  dateOfTurn,
 } from '@anno/sim';
 import { shipToBuild } from './fleetAi.ts';
 import { byDifficulty } from './militaryAi.ts';
@@ -71,10 +72,10 @@ export function decideEconomy(
   const priority = BUILD_PRIORITY[faction.personality];
   // Yearly surplus from last turn's books; new units must leave it at zero or above.
   const pacing = state.meta.pacing;
-  let margin = (fs.lastIncome - fs.lastExpenses) * pacing;
+  let margin = perTurnToYearly(fs.lastIncome - fs.lastExpenses, pacing);
   // Phase 17b-2 (N11): the richer a realm (in steps of `richTreasuryYears` of income saved), the
   // more soldiers it keeps, up to `richMaxSteps` steps, so wealth turns into armies and upkeep.
-  const yearIncome = fs.lastIncome * pacing;
+  const yearIncome = perTurnToYearly(fs.lastIncome, pacing);
   const richSteps =
     yearIncome > 0
       ? Math.min(

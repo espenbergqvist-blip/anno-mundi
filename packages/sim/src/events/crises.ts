@@ -13,7 +13,13 @@
  * submits pays tribute and is left in peace; quarantine slows the plague and care lessens it.
  */
 import { z } from 'zod';
-import { dateOfTurn } from '../calendar.ts';
+import {
+  dateOfTurn,
+  opensYear,
+  perTurnToYearly,
+  turnsForYears,
+  yearlyPerTurn,
+} from '../calendar.ts';
 import type { Crisis } from '../data/schemas.ts';
 import { pairKey, withRelation } from '../diplomacy/relations.ts';
 import type { World } from '../economy/world.ts';
@@ -356,7 +362,9 @@ function outbreak(
       if (!s.factions[f] || f === power) continue;
       if (effectOf(c, prepared[f]) === 'submit') {
         const yearly = Math.trunc(
-          (Math.max(0, s.factions[f]!.lastIncome) * s.meta.pacing * rules.tributePct) / 100,
+          (perTurnToYearly(Math.max(0, s.factions[f]!.lastIncome), s.meta.pacing) *
+            rules.tributePct) /
+            100,
         );
         const year = yearOf(s);
         s = withRelation(s, f, power, (r) => ({
@@ -391,7 +399,7 @@ function outbreak(
       [c.id]: {
         ...runs(s)[c.id]!,
         stage: 'raging',
-        nextTurn: s.meta.turn + c.ragingYears * s.meta.pacing,
+        nextTurn: s.meta.turn + turnsForYears(c.ragingYears, s.meta.pacing),
         power,
       },
     },
@@ -442,7 +450,7 @@ export function warnCrisis(
       [id]: {
         stage: 'warned',
         warnedTurn: turn,
-        nextTurn: turn + c.warningYears * s.meta.pacing,
+        nextTurn: turn + turnsForYears(c.warningYears, s.meta.pacing),
         threatened,
         called,
         prepared: {},
@@ -482,7 +490,7 @@ export function resolveCrises(
   const events: (CrisisEvent | WorldEventLog)[] = [];
   const year = yearOf(s);
   const turn = s.meta.turn;
-  const newYear = turn % s.meta.pacing === 0;
+  const newYear = opensYear(turn, s.meta.pacing);
   for (const id of stableIds(world.crises)) {
     const c = world.crises[id]!;
     const run = runs(s)[id];
@@ -491,7 +499,7 @@ export function resolveCrises(
       const perTurn =
         c.chancePerYearBp >= 10000
           ? 10000
-          : Math.max(1, Math.trunc(c.chancePerYearBp / s.meta.pacing));
+          : Math.max(1, yearlyPerTurn(c.chancePerYearBp, s.meta.pacing));
       // The last year of the window: the warning comes for certain.
       const [hit, r] = rollBp(rng, year === c.yearTo ? 10000 : perTurn);
       rng = r;
@@ -524,7 +532,8 @@ export function resolveCrises(
           [id]: {
             ...run,
             stage: next,
-            nextTurn: turn + (next === 'aftermath' ? c.aftermathYears * s.meta.pacing : 0),
+            nextTurn:
+              turn + (next === 'aftermath' ? turnsForYears(c.aftermathYears, s.meta.pacing) : 0),
           },
         },
       };

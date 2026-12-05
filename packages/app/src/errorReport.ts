@@ -23,7 +23,7 @@ export interface ReportContext {
   map: string;
   scenario: string;
   seed: number | null;
-  pacing: number | null;
+  pacing: number | string | null;
   turn: number | null;
   realm: string | null;
   stateHash: string | null;

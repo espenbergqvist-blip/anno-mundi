@@ -1,5 +1,5 @@
 /**
- * npm run longrun -- --seeds 20 [--turns 200] [--seed-start 1] [--out longrun-report] [--scenario world_1000]
+ * npm run longrun -- --seeds 20 [--turns 200] [--seed-start 1] [--out longrun-report] [--scenario world_1000] [--pacing 1|2|18m] [--campaign short]
  * Plays all-AI games on a scenario (default: the regional slice) and writes a JSON + Markdown report
  * (brief §10.2). Each seed is independent, so CI runs one seed per job.
  */
@@ -13,13 +13,16 @@ import {
   playTurn,
 } from '@anno/ai';
 import {
+  dateOfTurn,
   hashState,
   isSea,
   knowsSettlement,
   makeSave,
   newGame,
+  perTurnToYearly,
   sortedIds,
   type GameState,
+  type Pacing,
 } from '@anno/sim';
 import { gzipSync, strToU8 } from 'fflate';
 import { loadWorld } from './lib/world.ts';
@@ -34,7 +37,11 @@ const turns = Number(arg('turns', 200));
 const seedStart = Number(arg('seed-start', 1));
 const outDir = arg('out', 'longrun-report');
 const scenarioId = arg('scenario', 'regional_slice');
-const pacing = Number(arg('pacing', 2)) as 1 | 2;
+/** `--pacing 1`, `2` or `18m` (a year and a half, the short campaign's turns; Phase 17d). */
+const pacingArg = arg('pacing', 2);
+const pacing: Pacing = pacingArg === '18m' ? '18m' : (Number(pacingArg) as 1 | 2);
+/** Phase 17d: `--campaign short` plays in turns of a year and a half. */
+const campaign = arg('campaign', 'long') === 'short' ? 'short' : 'long';
 /** Phase 17b-2 (N11): easy, normal, hard or very_hard (computer bonuses as in a new game). */
 const difficulty = arg('difficulty', 'normal') as 'easy' | 'normal' | 'hard' | 'very_hard';
 const DIFFICULTIES = ['easy', 'normal', 'hard', 'very_hard'] as const;
@@ -170,16 +177,18 @@ function wealthOf(s: GameState, t: number): WealthSample {
   const p = s.meta.pacing;
   return {
     turn: t,
-    year: s.meta.startYear + Math.floor(s.meta.turn / p),
+    year: dateOfTurn(s.meta.turn, p, s.meta.startYear).year,
     realms: realms.length,
-    income: median(realms.map((f) => s.factions[f]!.lastIncome * p)),
-    expenses: median(realms.map((f) => s.factions[f]!.lastExpenses * p)),
+    income: median(realms.map((f) => perTurnToYearly(s.factions[f]!.lastIncome, p))),
+    expenses: median(realms.map((f) => perTurnToYearly(s.factions[f]!.lastExpenses, p))),
     treasury: median(realms.map((f) => s.factions[f]!.treasury)),
     treasuryYears:
       Math.round(
         median(
           realms.map(
-            (f) => (s.factions[f]!.treasury * 10) / Math.max(1, s.factions[f]!.lastIncome * p),
+            (f) =>
+              (s.factions[f]!.treasury * 10) /
+              Math.max(1, perTurnToYearly(s.factions[f]!.lastIncome, p)),
           ),
         ),
       ) / 10,
@@ -242,6 +251,7 @@ for (let seed = seedStart; seed < seedStart + seeds; seed++) {
     scenarioId: scenario.id,
     seed,
     pacing,
+    campaign,
     startYear: 1000,
     winterSeverityBp: winter,
     players: [{ id: 'p1', factionId: null }],
@@ -340,12 +350,13 @@ for (let seed = seedStart; seed < seedStart + seeds; seed++) {
         const o = st.settlements[sid]?.owner;
         return !!o && (st.factions[o]?.techs ?? []).includes('gunpowder_bombs');
       });
-      if (hit) r.gunpowderMedYear = st.meta.startYear + Math.floor(st.meta.turn / st.meta.pacing);
+      if (hit)
+        r.gunpowderMedYear = dateOfTurn(st.meta.turn, st.meta.pacing, st.meta.startYear).year;
     }
     // Phase 17c-3: the first Old World realm (not Norse) to know an American town, and the reverse.
     if (historicalMaps && (t + 1) % 10 === 0) {
       const st = res.state;
-      const year = st.meta.startYear + Math.floor(st.meta.turn / st.meta.pacing);
+      const year = dateOfTurn(st.meta.turn, st.meta.pacing, st.meta.startYear).year;
       const tag = (k: string) => r.knowledge.some((x) => x.startsWith(k));
       for (const f of sortedIds(st.factions)) {
         if (f === 'rebels' || !st.knowledge?.[f]) continue;
@@ -368,7 +379,7 @@ for (let seed = seedStart; seed < seedStart + seeds; seed++) {
     }
     pacingTracker.observe(
       t + 1,
-      res.state.meta.startYear + Math.floor(res.state.meta.turn / res.state.meta.pacing),
+      dateOfTurn(res.state.meta.turn, res.state.meta.pacing, res.state.meta.startYear).year,
       res.state,
       res.events,
     );
@@ -390,14 +401,14 @@ for (let seed = seedStart; seed < seedStart + seeds; seed++) {
         !r.oceans.some((x) => x.startsWith('ocean_navigation'))
       )
         r.oceans.push(
-          `ocean_navigation@${res.state.meta.startYear + Math.floor(res.state.meta.turn / res.state.meta.pacing)} (${e.faction})`,
+          `ocean_navigation@${dateOfTurn(res.state.meta.turn, res.state.meta.pacing, res.state.meta.startYear).year} (${e.faction})`,
         );
       else if (
         e.type === 'WorldEvent' &&
         (e.event === 'atlantic_contact' || e.event.startsWith('settle_'))
       )
         r.oceans.push(
-          `${e.event}@${res.state.meta.startYear + Math.floor(res.state.meta.turn / res.state.meta.pacing)} (${e.faction ?? '—'})`,
+          `${e.event}@${dateOfTurn(res.state.meta.turn, res.state.meta.pacing, res.state.meta.startYear).year} (${e.faction ?? '—'})`,
         );
       else if (e.type === 'CrisisWarning')
         r.crises.push(

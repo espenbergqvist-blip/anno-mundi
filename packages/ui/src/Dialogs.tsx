@@ -425,12 +425,15 @@ export function NewGameDialog({
           data-testid="seed"
         />
         <label htmlFor="pacing">{t('newGame.pacing')}</label>
+        {/* Phase 17d: the short campaign always plays in turns of a year and a half. */}
         <select
           id="pacing"
-          value={pacing}
+          value={campaign === 'short' ? '18m' : pacing}
+          disabled={campaign === 'short'}
           onChange={(e) => setPacing(Number(e.target.value) as 1 | 2)}
           data-testid="pacing"
         >
+          {campaign === 'short' && <option value="18m">{t('top.pacing.18m')}</option>}
           <option value={2}>{t('top.pacing.2')}</option>
           <option value={1}>{t('top.pacing.1')}</option>
         </select>

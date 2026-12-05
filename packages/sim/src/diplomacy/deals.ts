@@ -6,7 +6,7 @@
  */
 import { giftGratitude, remember } from './memory.ts';
 import { z } from 'zod';
-import { dateOfTurn } from '../calendar.ts';
+import { dateOfTurn, turnsForYears } from '../calendar.ts';
 import type { Balance } from '../data/schemas.ts';
 import { capitalOf, settlementIncomeYear } from '../economy/formulas.ts';
 import type { World } from '../economy/world.ts';
@@ -454,7 +454,7 @@ export function applyDeal(
           stance: 'ceasefire',
           sinceTurn: turn,
           lastWarTurn: turn,
-          ceasefireUntil: turn + world.diplomacy.ceasefireYears * s.meta.pacing,
+          ceasefireUntil: turn + turnsForYears(world.diplomacy.ceasefireYears, s.meta.pacing),
         }));
         break;
       case 'alliance':

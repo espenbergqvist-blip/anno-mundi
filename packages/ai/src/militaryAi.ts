@@ -5,7 +5,7 @@
  * Commands are applied to a working copy as they are chosen, so later
  * decisions see earlier moves and battles exactly as the game will.
  */
-import { ambitionTargets } from '@anno/sim';
+import { ambitionTargets, yearsOfTurns } from '@anno/sim';
 import {
   acceptsPeace,
   applyCommandsStep,
@@ -293,7 +293,7 @@ export function planMilitary(
     state.rng,
     (state.meta.turn * 7919 + faction.length * 104729 + faction.charCodeAt(0)) >>> 0,
   );
-  const years = Math.trunc(state.meta.turn / state.meta.pacing);
+  const years = yearsOfTurns(state.meta.turn, state.meta.pacing);
   const myWars = s.wars
     .filter((w) => w.split('|').includes(faction))
     .map((w) => w.split('|').find((f) => f !== faction)!);

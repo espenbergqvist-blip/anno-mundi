@@ -3,7 +3,7 @@
  * §6 resolver). Every function is pure and draws randomness from state.rng.
  */
 import { z } from 'zod';
-import { dateOfTurn } from '../calendar.ts';
+import { dateOfTurn, type Pacing, turnsForYears } from '../calendar.ts';
 import type { Balance } from '../data/schemas.ts';
 import type { World } from '../economy/world.ts';
 import { effect } from '../economy/formulas.ts';
@@ -524,8 +524,8 @@ function capture(
     taxRate: 1,
     siege: null,
     conquest: {
-      turnsLeft: siege.conquestYears * pacing,
-      totalTurns: siege.conquestYears * pacing,
+      turnsLeft: turnsForYears(siege.conquestYears, pacing),
+      totalTurns: turnsForYears(siege.conquestYears, pacing),
       orderBp: sack ? siege.sackOrderBp : siege.occupyOrderBp,
     },
   };
@@ -1394,11 +1394,17 @@ export function siegeStores(
   world: World,
   siege: SiegeRules,
   st: SettlementState,
-  pacing: number,
+  pacing: Pacing,
 ): number {
   const farm = Math.max(0, effect(world, st, 'farmBp'));
   const tiers = siege.storesLessPctByTier;
   const less = tiers[Math.max(0, Math.min(tiers.length - 1, st.tier))] ?? 0;
+  // Phase 17d: turns of a year and a half hold two thirds as many turns of food.
+  if (pacing === '18m') {
+    const hundredths =
+      siege.supplyYears * 100 + Math.trunc((farm * 100) / siege.storeFarmBpPerYear) - less;
+    return Math.max(1, Math.trunc((hundredths * 2) / 300));
+  }
   return Math.max(
     1,
     siege.supplyYears * pacing +

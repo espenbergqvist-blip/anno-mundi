@@ -10,7 +10,7 @@ import type { GameEvent } from '../events.ts';
 import type { GameState } from '../state.ts';
 import { sortedIds, stableIds } from '../util/sortedIds.ts';
 import { deriveRng, rollBp, seedRng } from '../rng.ts';
-import { dateOfTurn } from '../calendar.ts';
+import { dateOfTurn, halfYearsPerTurn } from '../calendar.ts';
 import { TILES_PER_DEG, TOP_LAT } from '../data/mapFormat.ts';
 import { alliesOf } from '../diplomacy/relations.ts';
 import {
@@ -668,7 +668,8 @@ export function seaStorms(
     const open = map.terrainKeys[map.terrain[f.tile]!] === 'deep_ocean';
     let bp = chance[open ? 1 : 0] ?? 0;
     // One-year turns face two half-years of weather.
-    if (pacing === 1) bp *= 2;
+    // (A year and a half: three.)
+    bp *= halfYearsPerTurn(pacing);
     const lat = Math.floor(
       (TOP_LAT * TILES_PER_DEG - Math.floor(f.tile / map.cols)) / TILES_PER_DEG,
     );

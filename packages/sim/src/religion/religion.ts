@@ -3,7 +3,7 @@
  * religious authority of a faction's faith, and Sanctioned Wars.
  */
 import { z } from 'zod';
-import { dateOfTurn } from '../calendar.ts';
+import { dateOfTurn, turnsForYears } from '../calendar.ts';
 import { convert } from '../agents/agents.ts';
 import { effectiveAttrs } from '../characters/traits.ts';
 import type { Balance } from '../data/schemas.ts';
@@ -325,7 +325,7 @@ export function declareSanctionedWar(
     target,
     targetOwner: owner,
     declaredTurn: s.meta.turn,
-    endsTurn: s.meta.turn + world.religion.sanctionedYears * s.meta.pacing,
+    endsTurn: s.meta.turn + turnsForYears(world.religion.sanctionedYears, s.meta.pacing),
     joiners: [],
     left: [],
   };

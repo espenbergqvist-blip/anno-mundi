@@ -7,6 +7,7 @@
  * Both use a random stream derived from the game seed and the turn, so the turn's own stream is
  * untouched (like storms at sea, N6).
  */
+import { type Pacing } from '../calendar.ts';
 import type { HomeClimate } from '../data/schemas.ts';
 import type { World } from '../economy/world.ts';
 import type { GameEvent } from '../events.ts';
@@ -96,13 +97,17 @@ export interface ArmyWeather {
 export function weatherLosses(
   world: World,
   rules: WeatherRules,
-  meta: { seed: number; turn: number; pacing: number; winterSeverity: number },
+  meta: { seed: number; turn: number; pacing: Pacing; winterSeverity: number },
   armies: Record<string, ArmyState>,
   where: (army: ArmyState) => ArmyWeather,
 ): GameEvent[] {
   const events: GameEvent[] = [];
   let rng: RngState = deriveRng(seedRng(meta.seed), (meta.turn * 2246822519 + 0x5a4d) >>> 0);
-  const sandChance = rules.sandstormChanceBp[meta.pacing === 1 ? 1 : 0] ?? 0;
+  // [a season's chance, a year's]; a year and a half: one and a half years' chance (Phase 17d).
+  const sandChance =
+    meta.pacing === '18m'
+      ? Math.trunc(((rules.sandstormChanceBp[1] ?? 0) * 3) / 2)
+      : (rules.sandstormChanceBp[meta.pacing === 1 ? 1 : 0] ?? 0);
   for (const aid of sortedIds(armies)) {
     const a = armies[aid]!;
     const w = where(a);

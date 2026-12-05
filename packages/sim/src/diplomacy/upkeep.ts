@@ -3,7 +3,7 @@
  * a declaration of war sets off (broken treaties, allies called, vassals and
  * overlords drawn in).
  */
-import { dateOfTurn } from '../calendar.ts';
+import { dateOfTurn, perTurnToYearly } from '../calendar.ts';
 import type { World } from '../economy/world.ts';
 import { startWar } from '../military/war.ts';
 import type { GameState } from '../state.ts';
@@ -203,7 +203,10 @@ export function yearlyDiplomacy(
     // Vassal tribute.
     if (r.stance === 'overlordship' && r.overlord) {
       const vassal = r.overlord === a ? b : a;
-      const yearly = Math.max(0, (factions[vassal]?.lastIncome ?? 0) * s0.meta.pacing);
+      const yearly = Math.max(
+        0,
+        perTurnToYearly(factions[vassal]?.lastIncome ?? 0, s0.meta.pacing),
+      );
       const tribute = Math.trunc((yearly * world.diplomacy.vassalTributePct) / 100);
       if (tribute > 0 && pay(vassal, r.overlord, tribute))
         events.push({

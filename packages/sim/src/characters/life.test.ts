@@ -1,3 +1,4 @@
+import type { Pacing } from '../calendar.ts';
 import { describe, expect, it } from 'vitest';
 import type { World } from '../economy/world.ts';
 import { seedRng } from '../rng.ts';
@@ -201,7 +202,7 @@ describe('family life', () => {
   });
 
   it('ageing follows the calendar year, not the turn: deaths fall in the same year at either pacing', () => {
-    const deathYear = (pacing: 1 | 2) => {
+    const deathYear = (pacing: Pacing) => {
       let s = { ...testGame(base), meta: { ...testGame(base).meta, pacing } };
       const id = s.courts['alpha']!.ruler!;
       const c = s.characters[id]!;
