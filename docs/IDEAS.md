@@ -29,3 +29,5 @@ Ideas that are out of scope for the current phase. Each needs owner approval bef
 - **Several build and training slots for the computer** (found in Phase 17b-2, N11). The richest trade realms (usually the Buyids) still hoard millions, because the computer can build one thing and train one company per town per turn.
 - **Storms and sandstorms drawn on the map** (Phase 17b-2, N6/N8): today they appear only in the turn summary and the Chronicle.
 - **A new guided tutorial in your own realm** (Phase 17 J2): dropped by the owner on 5 December 2026; the Phase 8 tutorial stays.
+- **Green banks and river mist follow a moved river at once** (Phase 17c-1): the 3D map's watered-bank tint and river mist are worked out when the map opens, so after the Yellow River moves they follow only after a reload.
+- **More Yellow River courses** (Phase 17c-1): the Eastern Flow branch (1060–1099), the Mongol breach of 1234, and the breaches of 1286–1298 and 1489 could each become a course.

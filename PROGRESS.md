@@ -1,6 +1,27 @@
 # PROGRESS
 
 ## Current phase
+**Phase 17c-1 — The owner's list, part 3a: the Yellow River (J1)** (`docs/PHASE17_PROMPT.md`). Started 5 December 2026 on the `phase-17c-1` branch.
+
+Owner decisions:
+- 17c in three parts (the Yellow River, then the routes to the Americas, then the starting maps);
+- J2 (new tutorial) dropped;
+- starting maps chosen at New game;
+- ship technology no earlier than 1300.
+
+Built and tested on 5 December 2026:
+- eight dated courses of the Yellow River (1048, 1128, 1194, 1344, 1351, 1391, 1495), with flooded towns, an event card and a Chronicle line;
+- movement, crossings and battles follow the year's course;
+- both maps redraw it.
+
+Found and fixed: rivers on the 3D map faced down and were never visible; they now show and wind.
+
+Other changes:
+- **Save format 20** (a flooded town's harm), with a migration and a format-19 fixture.
+- **Golden hash changed on purpose** to `273b8d5cf1cd5463` (save version only).
+
+Waiting for the owner's approval. Report: `docs/PHASE17C1_REPORT.md`; playtest: `docs/PLAYTEST_PHASE_17C1.md`.
+
 **Phase 17b-2 — The owner's list, part 2b: world and wealth (N1, N6, N7, N8, N10, N11)** (`docs/PHASE17_PROMPT.md`). Started 5 December 2026 on the `phase-17b-2` branch. Built and tested on 5 December 2026:
 - blows carry over in battle (owner's answer to the 17b-1 question);
 - culture flair: 62 buildings, 62 traits and 93 units for the 31 cultures of playable realms;
@@ -371,6 +392,7 @@ Plan: `docs/PHASE17_PLAN.md`. Built and tested on 5 December 2026.
 | 2026-11-29 | River crossings cost `army.riverCrossingCost` (600) extra movement instead of ending movement; free where the region city on either bank has Highways (top roads); an army with full movement can always take one step (owner; changes brief §5.8) | Owner report: armies stuck at rivers and unable to turn back |
 
 ## Balance changes log
+- 2026-12-05 (Phase 17c-1): new `rivers.floodDeathsBp` 1500, `rivers.floodOrderBp` 2000, `rivers.floodGrowthBp` 100, `rivers.floodYears` 5, `rivers.floodReachTiles` 1 (2 reached towns 70 km away, such as Kaifeng in 1128, which the sources don't name).
 - 2026-12-05 (Phase 17b-2): `battle.faceOpposite` 1 and `battle.carryOverPct` 75 (blows carry over); spears vs horse 190 to keep brief §6; `sea.stormChanceBp` [40, 250], `sea.stormSeasons`, `sea.stormSinkBp` 2500, `sea.stormLossBp` 1500 (N6); `attrition.coldBp` [600,1000,300,500], `coldTownPct` 25, `acclimatiseWinters` 3, `sandstormChanceBp` [300,600], `sandstormLossBp` [200,800] (N7, N8); `order.contentBp` 11500 (N10; 9500 marked almost every town content); `economy.realmUpkeepPctPerTown` 2, `realmUpkeepFreeTowns` 8, `realmUpkeepMaxPct` 60, `construction.levelCostPct` [100,100,110,130,160,200], `ai.richMaxSteps` 3, `ai.garrisonExtraByDifficulty` [0,0,1,2], `ai.maxWarsByDifficulty` [2,2,3,3], `ai.fieldArmyPerSettlementsByDifficulty` [3,3,2,2] (N11: median treasury on Normal 2.9 → 1.0 years of income); siege works: war elephants count like siege engines (owner request).
 - 2026-12-05 (Phase 17b-1): new `battle.defeatsToBreak` 3, `hugeArmyMen` 2400, `wearinessTurns` 4, `wearinessMorale` 2, `scatterPctPerDefeat` 10, `scatterMaxPct` 40 (N9); `siege.storeFarmBpPerYear` 4000, `storesLessPctByTier` [0,0,0,0,0,50,100], `insideArmyUse` 1, `hungerMorale` 1, `surrenderAfterTurns` 4 (N4); `siege.equipmentNeeded` [0..5], `equipmentPerSiegeUnit` 2 (N5); `siege.wallMissilePct` [0,10,15,20,25,30] (N3; first tried up to 60, which made archer garrisons all but untakeable); `battle.matchupPct` gains charge-vs-light 140, missiles-vs-unarmoured 125, camels-vs-horse 120 (was in code); `battle.fearMorale` [3, 1] (elephants were 2); `battle.unarmouredMaxArmour` 2 (N2). Siege stores now come from the farming bonus instead of the farms level (same result for farms alone).
 - 2026-12-03 (Phase 15b): new `policy.*` (reserve 5 turns of expenses; tax aims grow 0 / fortify 1 / money 3 / order 0; tax lowered below 70% order; "make money" raises tax only above 90%; "keep order" trains below 80%; "fortify" keeps tier + 3 units). Ten recurring realm events (`data/events/realm_events.json`, `recurring_*`, 2–4% a year each) so the later centuries stay eventful (before, every realm event ended by 1200). Policy towns build anything useful after the policy's own wishes.
