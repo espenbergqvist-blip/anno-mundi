@@ -20,27 +20,15 @@
       "nextDealId": 1,
       "nextFleetId": 1,
       "campaign": "long",
-      "humanFactions": [
-        "alpha"
-      ]
+      "humanFactions": ["alpha"]
     },
     "rules": {
-      "winterSeverityBp": [
-        2000,
-        4500,
-        2500,
-        1000
-      ],
+      "winterSeverityBp": [2000, 4500, 2500, 1000],
       "difficulty": "normal",
       "aiIncomePct": 0,
       "aiAggressionPct": 100
     },
-    "rng": [
-      741965919,
-      209966353,
-      317010830,
-      2471663970
-    ],
+    "rng": [741965919, 209966353, 317010830, 2471663970],
     "players": [
       {
         "id": "p1",
