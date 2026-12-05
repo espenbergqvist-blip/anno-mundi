@@ -71,6 +71,7 @@ import {
   type GameEvent,
   type Stance,
   type GameState,
+  type ArmyState,
   type Season,
   type Pacing,
   contactsOf,
@@ -255,6 +256,8 @@ let scars: Record<string, number> = {};
  * by id, as tile lists from where they stood to where they stand.
  */
 let trails: Record<string, number[]> = {};
+/** Phase 17a (M3): armies that merged into another since the map last showed them (display only). */
+let ghosts: Record<string, ArmyState> = {};
 
 /** Notes the routes walked from `before` to `after` under the given move orders. */
 function noteTrails(
@@ -278,6 +281,21 @@ function noteTrails(
   };
   for (const id of sortedIds(after.armies))
     note(id, before.armies[id]?.tile, after.armies[id]!.tile, before.armies[id]?.plan);
+  // Phase 17a (M3): an army that joined another this time walked to it before it merged. It is
+  // kept as a ghost (display only) so the map walks it there instead of making it vanish.
+  ghosts = {};
+  for (const c of orders) {
+    if (c.type !== 'MoveArmy') continue;
+    const was = before.armies[c.armyId];
+    if (!was || after.armies[c.armyId]) continue;
+    const end = c.path[c.path.length - 1];
+    const joined = sortedIds(after.armies).some(
+      (o) => after.armies[o]!.tile === end && after.armies[o]!.owner === was.owner,
+    );
+    if (end === undefined || !joined) continue;
+    note(c.armyId, was.tile, end);
+    if (trails[c.armyId]) ghosts[c.armyId] = { ...was, tile: end };
+  }
   for (const id of sortedIds(after.fleets))
     note(id, before.fleets[id]?.tile, after.fleets[id]!.tile, before.fleets[id]?.plan);
 }
@@ -857,38 +875,42 @@ function trailOf(id: string): { trail?: { col: number; row: number }[] } {
 function armyMarkers() {
   const s = game();
   const seen = visibleArmyIds(world, s, playerFaction());
-  return sortedIds(s.armies)
-    .filter((id) => seen.has(id))
-    .map((id) => {
-      const a = s.armies[id]!;
-      return {
-        id,
-        owner: a.owner,
-        ...colRow(a.tile),
-        color: colorOf(a.owner),
-        units: a.units.length,
-        spent: a.movement <= 0,
-        royal: !!a.general && !!s.characters[a.general]?.family,
-        // 3D map (Phase 10): soldiers dress by the owner's culture; riders when mostly mounted.
-        culture: world.factions[a.owner]?.culture ?? '',
-        group: groupOf(world, world.factions[a.owner]?.culture ?? ''),
-        mountedPct: a.units.length
-          ? Math.round(
-              (100 *
-                a.units.filter((u) => {
-                  const tags = unitById.get(u.unit)?.tags ?? [];
-                  return (
-                    tags.includes('cavalry') || tags.includes('camel') || tags.includes('elephant')
-                  );
-                }).length) /
-                a.units.length,
-            )
-          : 0,
-        // What the army is made of, in order (3D figures by kind of troop).
-        kinds: a.units.map((u) => figureKind(unitById.get(u.unit)?.tags ?? [])),
-        ...trailOf(id),
-      };
-    });
+  const me = playerFaction();
+  const vis = me ? seenBy(world, s, me) : null;
+  // Merged armies walk to the army they joined (only where the player can see).
+  const ghostIds = sortedIds(ghosts).filter((id) => !vis || vis[ghosts[id]!.tile] === 1);
+  const armyOf = (id: string) => s.armies[id] ?? ghosts[id]!;
+  return [...sortedIds(s.armies).filter((id) => seen.has(id)), ...ghostIds].map((id) => {
+    const a = armyOf(id);
+    return {
+      ...(s.armies[id] ? {} : { ghost: true }),
+      id,
+      owner: a.owner,
+      ...colRow(a.tile),
+      color: colorOf(a.owner),
+      units: a.units.length,
+      spent: a.movement <= 0,
+      royal: !!a.general && !!s.characters[a.general]?.family,
+      // 3D map (Phase 10): soldiers dress by the owner's culture; riders when mostly mounted.
+      culture: world.factions[a.owner]?.culture ?? '',
+      group: groupOf(world, world.factions[a.owner]?.culture ?? ''),
+      mountedPct: a.units.length
+        ? Math.round(
+            (100 *
+              a.units.filter((u) => {
+                const tags = unitById.get(u.unit)?.tags ?? [];
+                return (
+                  tags.includes('cavalry') || tags.includes('camel') || tags.includes('elephant')
+                );
+              }).length) /
+              a.units.length,
+          )
+        : 0,
+      // What the army is made of, in order (3D figures by kind of troop).
+      kinds: a.units.map((u) => figureKind(unitById.get(u.unit)?.tags ?? [])),
+      ...trailOf(id),
+    };
+  });
 }
 
 /** The kind of figure that stands for a unit on the 3D map. */
@@ -1399,6 +1421,7 @@ const api = {
     chronicle = chronicleStart(turnStart, []);
     scars = {};
     trails = {};
+    ghosts = {};
     active = 0;
     revision++;
     return view();

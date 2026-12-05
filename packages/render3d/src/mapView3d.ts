@@ -560,6 +560,8 @@ export async function createMapView3D(host: HTMLElement, opts: MapViewOptions): 
       lift: number,
     ) => {
       for (const [id, o] of objs) {
+        // A merged army walking to the one it joined cannot be picked (Phase 17a).
+        if (o.obj.userData['ghost']) continue;
         const s = project(o.x, o.y + lift * o.obj.scale.y, o.z);
         if (!s.on) continue;
         const d = Math.hypot(s.x - px, s.y - py) * weight;
@@ -1390,6 +1392,35 @@ export async function createMapView3D(host: HTMLElement, opts: MapViewOptions): 
       // Armies standing in a town are drawn at its south-east edge, where the town does not hide them.
       const towns = new Map(markers.map((m) => [`${m.col},${m.row}`, m]));
       for (const a of list) {
+        // Phase 17a (M3): an army that merged into another walks there, then leaves the map.
+        if (a.ghost) {
+          const old = armyObjs.get(a.id);
+          if (!old || old.obj.userData['ghost']) continue;
+          const trail = a.trail;
+          const from = old.obj.userData['tile'] as string | undefined;
+          const gone = () => {
+            armyRoot.remove(old.obj);
+            if (armyObjs.get(a.id) === old) armyObjs.delete(a.id);
+            dirty = true;
+          };
+          old.obj.userData['ghost'] = true;
+          if (!trail || trail.length < 2 || from !== `${trail[0]!.col},${trail[0]!.row}`) {
+            marches.stop(a.id);
+            gone();
+            continue;
+          }
+          const pts: MarchPoint[] = [
+            { x: old.x, z: old.z, tile: trail[0]!.row * cols + trail[0]!.col },
+          ];
+          for (let i = 1; i < trail.length; i++) {
+            const t = trail[i]!;
+            let tx = t.col + 0.5;
+            tx += Math.round((pts[pts.length - 1]!.x - tx) / cols) * cols;
+            pts.push({ x: tx, z: t.row + 0.5, tile: t.row * cols + t.col });
+          }
+          marches.start(a.id, old.obj, old, pts, false, performance.now() / 1000, gone);
+          continue;
+        }
         const town = a.fleet ? undefined : towns.get(`${a.col},${a.row}`);
         const off = town ? townRadius(town.look?.tier ?? 2) * 0.75 + 0.2 : 0;
         const x = a.col + 0.5 + off;

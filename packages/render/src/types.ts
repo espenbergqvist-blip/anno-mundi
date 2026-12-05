@@ -122,6 +122,11 @@ export interface ArmyMarker {
   kinds?: readonly (
     'spear' | 'infantry' | 'archer' | 'cavalry' | 'horseArcher' | 'camel' | 'elephant' | 'siege'
   )[];
+  /**
+   * Phase 17a (M3): an army that has just merged into another. It is shown only while it walks its
+   * trail to the army it joined, then disappears.
+   */
+  ghost?: boolean;
   /** Phase 14b: the route walked since the map last showed it, from the old tile to `col`/`row`. */
   trail?: readonly { col: number; row: number }[];
   /** Phase 14b: the owner's emblem as an image URL, shown on the army's banner (3D map). */

@@ -795,6 +795,9 @@ export async function createMapView(host: HTMLElement, opts: MapViewOptions): Pr
       layoutPath(range);
       layoutKey = key;
       layoutDirty = false;
+    } else if (armiesGliding || glides.size) {
+      // Phase 17a (M3): only the armies move while one glides.
+      layoutArmies(range);
     }
     worldGroup.position.set(
       Math.round(-(viewLeft(cam) - originX) * cam.ppt),
@@ -907,6 +910,32 @@ export async function createMapView(host: HTMLElement, opts: MapViewOptions): Pr
     armyLayer.addChild(as.flag, as.count);
     return as;
   }
+  // Phase 17a (M3): where each army was last drawn, and the glides under way.
+  const armyAt = new Map<string, { col: number; row: number }>();
+  const glides = new Map<
+    string,
+    { pts: { col: number; row: number }[]; t0: number; ms: number; key: string }
+  >();
+  /** Where a gliding army is now (fractional tile), or null when it is not gliding. */
+  function glideAt(id: string, now: number): { col: number; row: number } | null {
+    const g = glides.get(id);
+    if (!g) return null;
+    const k = Math.min(1, (now - g.t0) / g.ms);
+    if (k >= 1) {
+      glides.delete(id);
+      return null;
+    }
+    const f = k * (g.pts.length - 1);
+    const i = Math.min(g.pts.length - 2, Math.floor(f));
+    const a = g.pts[i]!;
+    const b = g.pts[i + 1]!;
+    let dc = b.col - a.col;
+    if (dc > map.cols / 2) dc -= map.cols;
+    if (dc < -map.cols / 2) dc += map.cols;
+    const u = f - i;
+    return { col: a.col + dc * u, row: a.row + (b.row - a.row) * u };
+  }
+  let armiesGliding = false;
   const settlementTiles = new Set<string>();
   function layoutArmies(range: LayoutRange): void {
     armyPlaced.length = 0;
@@ -914,12 +943,18 @@ export async function createMapView(host: HTMLElement, opts: MapViewOptions): Pr
     for (const m of markers) settlementTiles.add(`${m.col},${m.row}`);
     const size = Math.max(12, Math.min(22, Math.round(cam.ppt * 0.9)));
     let n = 0;
+    const now = performance.now();
+    let gliding = false;
     for (const a of armies) {
+      const g = glideAt(a.id, now);
+      if (g) gliding = true;
+      else if (a.ghost) continue;
       // Armies standing in a settlement are drawn up-left of its dot so both stay clickable.
-      const inTown = settlementTiles.has(`${a.col},${a.row}`);
+      const inTown = !g && settlementTiles.has(`${a.col},${a.row}`);
       const ox = inTown ? -size * 0.8 : 0;
       const oy = inTown ? -size * 0.8 : -size * 0.3;
-      const x = a.col + 0.5;
+      const x = (g ? g.col : a.col) + 0.5;
+      const ry = g ? g.row : a.row;
       const first = x + Math.ceil((range.left - x) / map.cols) * map.cols;
       for (let wx = first; wx < range.right; wx += map.cols) {
         const as = armyPool[n] ?? newArmySprite();
@@ -927,7 +962,7 @@ export async function createMapView(host: HTMLElement, opts: MapViewOptions): Pr
         const ctx = armyContext(a.color, isSel, size, a.royal ?? false, a.fleet ?? false);
         if (as.flag.context !== ctx) as.flag.context = ctx;
         const gx = (wx - originX) * cam.ppt + ox;
-        const gy = (a.row + 0.5) * cam.ppt + oy;
+        const gy = (ry + 0.5) * cam.ppt + oy;
         as.flag.position.set(gx, gy);
         as.flag.alpha = a.spent && !isSel ? 0.6 : 1;
         as.flag.visible = true;
@@ -938,10 +973,11 @@ export async function createMapView(host: HTMLElement, opts: MapViewOptions): Pr
         }
         as.count.position.set(gx, gy);
         as.count.visible = true;
-        armyPlaced.push({ id: a.id, gx, gy });
+        if (!a.ghost) armyPlaced.push({ id: a.id, gx, gy });
         n++;
       }
     }
+    armiesGliding = gliding;
     for (let k = n; k < armyPool.length; k++) {
       armyPool[k]!.flag.visible = false;
       armyPool[k]!.count.visible = false;
@@ -1288,7 +1324,7 @@ export async function createMapView(host: HTMLElement, opts: MapViewOptions): Pr
     }
     stepSnowFade(now);
     animateAlerts(now);
-    if (cameraMoved || layoutDirty || texturesPending) {
+    if (cameraMoved || layoutDirty || texturesPending || glides.size) {
       frame();
       cameraMoved = false;
       warmPending = true;
@@ -1312,7 +1348,30 @@ export async function createMapView(host: HTMLElement, opts: MapViewOptions): Pr
       layoutDirty = true;
     },
     setArmies(list) {
-      armies = list;
+      // Phase 17a (M3): armies glide along the route they walked (and merged armies walk to the
+      // army they joined, then vanish), instead of jumping to their new tile.
+      const now = performance.now();
+      for (const a of list) {
+        const t = a.trail;
+        const was = armyAt.get(a.id);
+        if (
+          t &&
+          t.length >= 2 &&
+          was &&
+          was.col === t[0]!.col &&
+          was.row === t[0]!.row &&
+          (glides.get(a.id)?.key ?? '') !== JSON.stringify(t)
+        )
+          glides.set(a.id, {
+            pts: t.map((p) => ({ col: p.col, row: p.row })),
+            t0: now,
+            ms: Math.min(2500, Math.max(600, (t.length - 1) * 250)),
+            key: JSON.stringify(t),
+          });
+      }
+      for (const a of list) if (!a.ghost) armyAt.set(a.id, { col: a.col, row: a.row });
+      // A ghost is shown only while it walks.
+      armies = list.filter((a) => !a.ghost || glides.has(a.id));
       layoutDirty = true;
     },
     setSelectedArmy(id) {

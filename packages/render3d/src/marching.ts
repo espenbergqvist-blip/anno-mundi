@@ -66,6 +66,8 @@ interface March {
   fleet: boolean;
   boat: THREE.Object3D | null;
   nextPuff: number;
+  /** Phase 17a (M3): called when the march ends (a merged army is then taken off the map). */
+  onDone?: () => void;
 }
 
 const BOAT = (() => {
@@ -198,14 +200,15 @@ export class Marches {
     pts: MarchPoint[],
     fleet: boolean,
     now: number,
+    onDone?: () => void,
   ): void {
     this.stop(id);
-    if (pts.length < 2) return;
+    if (pts.length < 2) return onDone?.();
     const cum = [0];
     for (let i = 1; i < pts.length; i++)
       cum.push(cum[i - 1]! + Math.hypot(pts[i]!.x - pts[i - 1]!.x, pts[i]!.z - pts[i - 1]!.z));
     const length = cum[cum.length - 1]!;
-    if (length < 0.05) return;
+    if (length < 0.05) return onDone?.();
     const sec = Math.min(MAX_SEC, Math.max(MIN_SEC, (pts.length - 1) * SEC_PER_TILE));
     this.marches.set(id, {
       obj,
@@ -218,6 +221,7 @@ export class Marches {
       fleet,
       boat: null,
       nextPuff: 0,
+      ...(onDone ? { onDone } : {}),
     });
     this.step(this.marches.get(id)!, now);
   }
@@ -338,5 +342,6 @@ export class Marches {
     m.obj.rotation.y = 0;
     if (m.boat) m.obj.remove(m.boat);
     m.boat = null;
+    m.onDone?.();
   }
 }
