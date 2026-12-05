@@ -10,7 +10,7 @@
  * `fireWorldEvent` applies an event without the roll or the condition (for the test harness).
  */
 import { learnArea, realmsInArea } from '../knowledge.ts';
-import { dateOfTurn } from '../calendar.ts';
+import { dateOfTurn, turnsForYears, yearlyPerTurn } from '../calendar.ts';
 import { generateFamily, type LifeState } from '../characters/life.ts';
 import type { World } from '../economy/world.ts';
 import { startWar } from '../military/war.ts';
@@ -178,7 +178,7 @@ function perTurnChance(s: GameState, def: WorldEventDef): number {
     history(s).flags.some((f) => f.startsWith('crossed:atlantic:'))
   )
     return 10000;
-  return Math.max(1, Math.trunc(def.chancePerYearBp / s.meta.pacing));
+  return Math.max(1, yearlyPerTurn(def.chancePerYearBp, s.meta.pacing));
 }
 
 function mongolSplitDue(s: GameState, def: WorldEventDef): boolean {
@@ -505,7 +505,7 @@ export function riverFlood(
       );
     });
   };
-  const turns = Math.max(1, (r.floodYears ?? 0) * s.meta.pacing);
+  const turns = Math.max(1, turnsForYears(r.floodYears ?? 0, s.meta.pacing));
   let settlements = s.settlements;
   for (const id of stableIds(s.settlements)) {
     const st = s.settlements[id]!;
@@ -566,14 +566,14 @@ function offBridges(world: World, s: GameState): GameState {
 
 function infect(s: GameState, sid: string, years: number): GameState {
   const h = history(s);
-  const until = s.meta.turn + years * s.meta.pacing;
+  const until = s.meta.turn + turnsForYears(years, s.meta.pacing);
   return {
     ...s,
     history: {
       ...h,
       plague: {
         ...h.plague,
-        [sid]: { untilTurn: until, immuneUntilTurn: until + 30 * s.meta.pacing },
+        [sid]: { untilTurn: until, immuneUntilTurn: until + turnsForYears(30, s.meta.pacing) },
       },
     },
   };
@@ -607,7 +607,10 @@ function plagueTurn(world: World, sIn: GameState, def: WorldEventDef | undefined
     const lossPct = c.basePct ?? baseLoss;
     // lossPct (percent) × c.lossPct (percent × percent): divide by 100 three times.
     const loss = Math.trunc(
-      (st.population * lossPct * c.lossPct) / (100 * 100 * 100 * s.meta.pacing),
+      yearlyPerTurn(
+        Math.trunc((st.population * lossPct * c.lossPct) / (100 * 100 * 100)),
+        s.meta.pacing,
+      ),
     );
     settlements[sid] = { ...st, population: Math.max(50, st.population - loss) };
   }
@@ -622,7 +625,10 @@ function plagueTurn(world: World, sIn: GameState, def: WorldEventDef | undefined
       if (!s.settlements[n] || s.settlements[n]!.dormant) continue;
       if (cur && cur.immuneUntilTurn > turn) continue;
       const into = careOf(s.settlements[n]!.owner).spreadPct;
-      const [hit, r] = rollBp(rng, Math.trunc((spreadBp * into) / (100 * s.meta.pacing)));
+      const [hit, r] = rollBp(
+        rng,
+        yearlyPerTurn(Math.trunc((spreadBp * into) / 100), s.meta.pacing),
+      );
       rng = r;
       if (!hit) continue;
       s = infect(s, n, years);

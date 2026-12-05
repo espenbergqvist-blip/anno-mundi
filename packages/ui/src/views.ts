@@ -7,7 +7,8 @@ export interface GameView {
   turn: number;
   year: number;
   season: Season;
-  pacing: 1 | 2;
+  /** 1 or 2 turns a year, or '18m': a year and a half (Phase 17d, the short campaign). */
+  pacing: 1 | 2 | '18m';
   seed: number;
   /** Goes up whenever the game state changes. */
   revision: number;

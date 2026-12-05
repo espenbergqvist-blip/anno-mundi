@@ -1,7 +1,7 @@
 /**
  * Victory, defeat and the final score (Phase 7; brief §5.14). The campaign is chosen at New game
  * (owner decision; Long by default):
- * - Short (to 1250): 40 settlements including the realm's 3 heartland settlements, or 2 of its
+ * - Short (to 1500 in 18-month turns, Phase 17d; was 1250): 40 settlements including the realm's 3 heartland settlements, or 2 of its
  *   named historical rivals eliminated.
  * - Long (to 1500): 100 settlements, or 4 of the 8 Great Cities, and survive.
  * - At the end year every surviving realm is scored and ranked.
@@ -25,7 +25,11 @@ export const GREAT_CITIES = [
   'yasodharapura',
   'thanjavur',
 ] as const;
-export const CAMPAIGN_END: Record<Campaign, number> = { short: 1250, long: 1500 };
+/**
+ * Owner decision (Phase 17d): both campaigns run to 1500; the short one in turns of a year and a
+ * half (and with its smaller goal), so it has about a third as many turns as the long one.
+ */
+export const CAMPAIGN_END: Record<Campaign, number> = { short: 1500, long: 1500 };
 
 export interface Outcome {
   kind: 'victory' | 'defeat' | 'ended';

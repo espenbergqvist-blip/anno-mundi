@@ -97,7 +97,10 @@ describe('economy AI', () => {
       ...poor,
       factions: {
         ...poor.factions,
-        alpha: { ...poor.factions['alpha']!, treasury: 10 * 500 * poor.meta.pacing * 10 },
+        alpha: {
+          ...poor.factions['alpha']!,
+          treasury: 10 * 500 * (poor.meta.pacing as number) * 10,
+        },
       },
     };
     expect(recruits(rich)).toBeGreaterThan(0);

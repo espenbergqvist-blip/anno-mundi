@@ -3,6 +3,7 @@
  * declared by command; peace is proposed and accepted by rule when the
  * receiving side is losing or war-weary.
  */
+import { yearsOfTurns } from '../calendar.ts';
 import { z } from 'zod';
 import type { Balance } from '../data/schemas.ts';
 import type { GameState } from '../state.ts';
@@ -104,7 +105,7 @@ export function isLosing(
 
 export function yearsAtWar(state: GameState, a: string, b: string): number {
   const w = state.warInfo[warKeyOf(a, b)];
-  return w ? Math.trunc((state.meta.turn - w.sinceTurn) / state.meta.pacing) : 0;
+  return w ? yearsOfTurns(state.meta.turn - w.sinceTurn, state.meta.pacing) : 0;
 }
 
 /**

@@ -1022,3 +1022,8 @@ All points below are model knowledge — needs verification; nothing here is `do
 - **Pilgrimage:** Latin Christians know Rome, Jerusalem and Santiago; Orthodox Christians Constantinople and Jerusalem; Muslims Mecca and Medina (Shiʿa also the shrines near Kufa); Jews Jerusalem and Baghdad; Hindus Varanasi, Puri, Somnath and Mathura; Buddhists Nalanda, Anuradhapura and Lhasa. `[U]` Lhasa as a Buddhist pilgrimage town in 1000 is early (the Jokhang is 7th century, the great pilgrimages later).
 - **Knowledge only grows**: by sight (towns, armies, fleets, agents), and when two realms trade maps (both learn all the other knows).
 - **Atlantic contact teaches both sides** (with starting maps): the realm that makes contact learns the Caribbean (where the first late-15th-century voyages landed), and the realms of the Caribbean and Mesoamerica learn of the port the strangers sailed from. `[U]` Mesoamerica hearing of the strangers at once is a game simplification; news spread over years.
+
+## Phase 17d: the Thames estuary
+Model knowledge — needs verification. The data is `data/map/river_mouths.json` (`estimated`, `[U]`).
+
+- **The Thames reaches the sea.** The Natural Earth river line ends near Gravesend (about 0.42° E), where the river widens into its estuary. On the baked map (squares a quarter of a degree wide) the Essex and north Kent shores of the estuary are land, so the river stopped two squares short of open water. The added stretch runs east along 51.5° N to 1.0° E, past Southend and Sheppey to the North Sea off Foulness. `[U]` Alternative: open the estuary as sea squares instead; not done, because it would take land from the Essex and Kent shores.

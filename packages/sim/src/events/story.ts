@@ -7,7 +7,7 @@
  */
 import { capitalOf } from '../economy/formulas.ts';
 import { z } from 'zod';
-import { dateOfTurn } from '../calendar.ts';
+import { dateOfTurn, yearlyPerTurn } from '../calendar.ts';
 import type { StoryCondition, StoryEffect, StoryEvent } from '../data/schemas.ts';
 import type { World } from '../economy/world.ts';
 import { changeTrait, effectiveAttrs } from '../characters/traits.ts';
@@ -285,7 +285,7 @@ export function resolveStories(
       const perTurn =
         ev.chancePerYearBp >= 10000
           ? 10000
-          : Math.max(1, Math.trunc(ev.chancePerYearBp / state.meta.pacing));
+          : Math.max(1, yearlyPerTurn(ev.chancePerYearBp, state.meta.pacing));
       const [hit, r] = rollBp(rng, perTurn);
       rng = r;
       if (!hit) continue;

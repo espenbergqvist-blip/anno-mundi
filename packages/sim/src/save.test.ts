@@ -281,4 +281,16 @@ describe('starting maps of the known world (Phase 17c-3)', () => {
     expect(r.save.state.knowledge).toBeUndefined();
     expect(r.save.state.settlements).toEqual(raw.state.settlements);
   });
+
+  it('a format 21 save loads as format 22 with its calendar unchanged', () => {
+    const raw = fixture(21);
+    const r = readSave(raw, ctx);
+    expect(r.ok).toBe(true);
+    if (!r.ok) return;
+    expect(r.migratedFrom).toBe(21);
+    expect(r.save.saveVersion).toBe(SAVE_VERSION);
+    expect(r.save.pacing).toBe(2);
+    expect(r.save.state.meta.pacing).toBe(2);
+    expect(r.save.state.settlements).toEqual(raw.state.settlements);
+  });
 });

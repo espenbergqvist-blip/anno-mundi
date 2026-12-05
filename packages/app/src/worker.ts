@@ -99,6 +99,8 @@ import {
   moveCapitalCheck,
   warnCrisis,
   policiesOf,
+  turnsForYears,
+  halfYearsPerTurn,
 } from '@anno/sim';
 import {
   dealOptions,
@@ -313,6 +315,29 @@ function noteTrails(
     if (end === undefined || !joined) continue;
     note(c.armyId, was.tile, end);
     if (trails[c.armyId]) ghosts[c.armyId] = { ...was, tile: end };
+  }
+  // Owner request (Phase 17c-3): an army that marched into its town's garrison walks in too,
+  // whether by the order just given or by its standing march at the end of the turn.
+  for (const id of sortedIds(before.armies)) {
+    const was = before.armies[id]!;
+    if (after.armies[id] || ghosts[id]) continue;
+    const order = orders.find(
+      (c): c is Extract<Command, { type: 'MoveArmy' }> =>
+        c.type === 'MoveArmy' && c.armyId === id && c.garrison === true,
+    );
+    const end = order
+      ? order.path[order.path.length - 1]
+      : was.garrisonAt
+        ? world.settlementTile[was.garrisonAt]
+        : undefined;
+    const town = end === undefined ? undefined : settlementAt(end);
+    if (end === undefined || !town || after.settlements[town]?.owner !== was.owner) continue;
+    // Only if its men are there now (not an army that fell on the way).
+    const men = (st: GameState['settlements'][string] | undefined) =>
+      (st?.garrison ?? []).reduce((n, u) => n + u.men, 0);
+    if (men(after.settlements[town]) <= men(before.settlements[town])) continue;
+    note(id, was.tile, end, was.plan);
+    if (trails[id]) ghosts[id] = { ...was, tile: end };
   }
   for (const id of sortedIds(after.fleets))
     note(id, before.fleets[id]?.tile, after.fleets[id]!.tile, before.fleets[id]?.plan);
@@ -822,7 +847,7 @@ function settlementDetail(id: string) {
       turnsLeft: q.turnsLeft,
       totalTurns: Math.max(
         q.turnsLeft,
-        (buildingById.get(q.chain)?.levels[q.level - 1]?.years ?? 1) * pacing,
+        turnsForYears(buildingById.get(q.chain)?.levels[q.level - 1]?.years ?? 1, pacing),
       ),
       category: buildingById.get(q.chain)?.category ?? 'economy',
       effects: effectsOf(q.chain, q.level),
@@ -1750,8 +1775,9 @@ const api = {
       if (!seen) continue;
       // Ruins after a sack (Phase 14a), in years, so both pacings rebuild at the same speed.
       const sacked =
-        scars[id] !== undefined && (s.meta.turn - scars[id]) / s.meta.pacing < 10
-          ? (s.meta.turn - scars[id]) / s.meta.pacing
+        scars[id] !== undefined &&
+        ((s.meta.turn - scars[id]) * halfYearsPerTurn(s.meta.pacing)) / 2 < 10
+          ? ((s.meta.turn - scars[id]) * halfYearsPerTurn(s.meta.pacing)) / 2
           : undefined;
       out[id] = {
         tier: st.tier,

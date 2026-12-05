@@ -15,6 +15,7 @@ import {
   severityOf,
   sortedIds,
   type GameState,
+  turnsForYears,
 } from '@anno/sim';
 import { loadWorld } from '../../tools/lib/world.ts';
 
@@ -35,7 +36,7 @@ describe('era crises (Phase 15a)', { timeout: 60_000 }, () => {
   /** The state moved to the start of a year (crisis windows are by year). */
   const atYear = (s: GameState, year: number): GameState => ({
     ...s,
-    meta: { ...s.meta, turn: (year - 1000) * s.meta.pacing },
+    meta: { ...s.meta, turn: turnsForYears(year - 1000, s.meta.pacing) },
   });
   /** Moves to a crisis's last window year, where the warning comes for certain. */
   const warned = (s: GameState, id: string) => {

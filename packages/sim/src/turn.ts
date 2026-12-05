@@ -881,8 +881,9 @@ export function resolveTurn(world: World, stateIn: GameState, rngIn: RngState): 
     players: state.players.map((p) => ({ ...p })),
     nextCharacterId: state.meta.nextCharacterId,
   };
-  if (yearNext > yearNow) {
-    const lived = yearlyLife(world, life, yearNext, rng);
+  // Phase 17d: a turn of a year and a half may cross two New Years; each year is lived in turn.
+  for (let year = yearNow + 1; year <= yearNext; year++) {
+    const lived = yearlyLife(world, life, year, rng);
     rng = lived.rng;
     events.push(...lived.events);
     // Governors: yearly governor traits, then this year's building count starts again.
@@ -893,7 +894,7 @@ export function resolveTurn(world: World, stateIn: GameState, rngIn: RngState): 
         const owner = world.factions[st.owner];
         const ob = orderBreakdown(world, life.settlements, life.factions, id);
         const vars = {
-          age: yearNext - gov.birthYear,
+          age: year - gov.birthYear,
           'governor.order': st.order,
           'governor.taxRate': st.taxRate,
           'governor.rioting': st.rioting ? 1 : 0,
@@ -950,7 +951,7 @@ export function resolveTurn(world: World, stateIn: GameState, rngIn: RngState): 
   const turnly = turnlyDiplomacy(after);
   after = turnly.state;
   events.push(...turnly.events);
-  if (newYear) {
+  for (let year = yearNow + 1; year <= yearNext; year++) {
     const yearly = yearlyDiplomacy(world, after);
     after = yearlyStanding(world, yearlyConversion(world, yearly.state));
     events.push(...yearly.events);
@@ -960,8 +961,8 @@ export function resolveTurn(world: World, stateIn: GameState, rngIn: RngState): 
   // Technology (Phase 7): inventions and diffusion once a year; effects follow owners every turn.
   let techState = holy.state;
   let techRng = holy.rng;
-  if (newYear) {
-    const tech = yearlyTech(world, techState, yearNext, techRng);
+  for (let year = yearNow + 1; year <= yearNext; year++) {
+    const tech = yearlyTech(world, techState, year, techRng);
     techState = tech.state;
     techRng = tech.rng;
     events.push(...tech.events);

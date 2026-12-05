@@ -527,6 +527,23 @@ export type MovingRiverData = z.infer<typeof MovingRiverSchema>;
 export const RiverCourseFileSchema = z.array(MovingRiverSchema);
 
 /**
+ * Phase 17d (owner request): a river's last stretch to the sea, where the Natural Earth line stops
+ * short of the coast of the baked map (whose coast is a quarter of a degree coarse). Traced by the
+ * map bake like any river.
+ */
+export const RiverMouthSchema = z
+  .object({
+    id: IdSchema,
+    name: z.string().min(3),
+    /** [lon, lat] from the end of the source line to the sea. */
+    points: z.array(z.tuple([z.number().min(-180).max(180), z.number().min(-60).max(72)])).min(2),
+    why: z.string().min(20),
+    provenance: ProvenanceSchema,
+  })
+  .strict();
+export const RiverMouthFileSchema = z.array(RiverMouthSchema);
+
+/**
  * Phase 17c-2 (J4): an ocean basin whose open water (beyond `map.openOceanKm` from land) no ship may
  * enter without the basin's key: a technology, or a seafaring culture. Coastal water stays open.
  */

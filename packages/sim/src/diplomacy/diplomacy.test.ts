@@ -1,3 +1,4 @@
+import { turnsForYears } from '../calendar.ts';
 import fc from 'fast-check';
 import { describe, expect, it } from 'vitest';
 import type { Command } from '../commands.ts';
@@ -66,7 +67,7 @@ describe('every diplomatic item can be proposed and executed (brief §10 Phase 5
     const c = propose(easy, atWar, [{ kind: 'ceasefire' }]).state;
     expect(stanceOf(c, 'alpha', 'beta')).toBe('ceasefire');
     expect(relationOf(c, 'alpha', 'beta').ceasefireUntil).toBe(
-      atWar.meta.turn + 4 * atWar.meta.pacing,
+      atWar.meta.turn + turnsForYears(4, atWar.meta.pacing),
     );
   });
 

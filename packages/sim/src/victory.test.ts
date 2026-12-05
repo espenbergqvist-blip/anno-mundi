@@ -22,8 +22,9 @@ describe('victory, defeat and score', () => {
   it('the campaign is recorded and progress is measured', () => {
     const s = start('short');
     expect(s.meta.campaign).toBe('short');
+    expect(s.meta.pacing).toBe('18m');
     const g = goalProgress(world, s, 'alpha');
-    expect(g).toMatchObject({ campaign: 'short', endYear: 1250, settlementsNeeded: 40 });
+    expect(g).toMatchObject({ campaign: 'short', endYear: 1500, settlementsNeeded: 40 });
     expect(start('long').meta.campaign).toBe('long');
   });
 
@@ -67,7 +68,7 @@ describe('victory, defeat and score', () => {
 
   it('the campaign ends at its end year and every survivor is ranked', () => {
     const s0 = start('short');
-    const late = { ...s0, meta: { ...s0.meta, startYear: 1250 } };
+    const late = { ...s0, meta: { ...s0.meta, startYear: 1500 } };
     const r = checkOutcome(world, late, []);
     expect(r.state.meta.outcome).toMatchObject({ kind: 'ended', reason: 'short' });
     const rank = ranking(s0);

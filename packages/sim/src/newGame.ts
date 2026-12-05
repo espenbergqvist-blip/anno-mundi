@@ -30,7 +30,7 @@ export interface NewGameConfig {
   players: PlayerSlot[];
   /** Starting coin per faction (scenario file). */
   startingTreasury: Readonly<Record<string, number>>;
-  /** Campaign (Phase 7): Short (to 1250) or Long (to 1500, default). */
+  /** Campaign (Phase 7): Short or Long (both to 1500; Phase 17d: Short in turns of a year and a half). */
   campaign?: Campaign;
   /** Difficulty (Phase 7): computer income bonus and aggression; default Normal. */
   difficulty?: { level: Difficulty; aiIncomePct: number; aiAggressionPct: number };
@@ -145,7 +145,8 @@ export function newGame(world: World, config: NewGameConfig): GameState {
       saveVersion: SAVE_VERSION,
       scenarioId: config.scenarioId,
       seed: config.seed,
-      pacing: config.pacing,
+      // Owner decision (Phase 17d): the short campaign plays 1000–1500 in turns of a year and a half.
+      pacing: config.campaign === 'short' ? '18m' : config.pacing,
       startYear: config.startYear,
       turn: 0,
       winterSeverity,

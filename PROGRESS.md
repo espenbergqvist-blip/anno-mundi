@@ -1,6 +1,26 @@
 # PROGRESS
 
 ## Current phase
+**Phase 17d — Owner requests: the short campaign in turns of a year and a half; black unknown lands; troops that walk into a garrison; the Thames reaches the sea.** Started 5 December 2026 on the `phase-17d` branch.
+
+Owner decisions: the short campaign runs 1000–1500 (as the long one) with each turn a year and a half; its goal is unchanged (40 settlements with the three heartland towns, or two rivals), now by 1500.
+
+Built and tested on 5 December 2026:
+- a third turn length, 18 months: turns alternate summer and winter (summer 1000, winter 1001, summer 1003 …), 334 turns to 1500; the short campaign always uses it, the long one keeps 1 or 2 turns a year;
+- everything that counted years in turns (incomes, building times, ceasefires, sieges, plague, chances, cooldowns, the computer) goes through a few calendar helpers; for 1 and 2 turns a year the results are exactly as before (the 100-turn golden run matches; its hash changed only for the save format number);
+- yearly things (ageing, births and deaths, governors, diplomacy, standing, inventions) happen once for every New Year a turn crosses, so twice in some 18-month turns;
+- save format 22 (the new turn length), migration and fixture `save_v21.json`;
+- the chooser and the New game window show "1 turn per 18 months" (fixed) when the short campaign is picked;
+- never-known land and sea are black instead of pale vellum (2D, 3D, minimap);
+- an army ordered into its own town's garrison walks there on the map (2D and 3D) instead of vanishing;
+- the Thames runs on along its estuary to the open sea: the source line stopped at Gravesend, two map squares short of the coast (`data/map/river_mouths.json`, traced by the map bake; only those two river edges changed).
+
+Long run: two whole short campaigns (334 turns each, world, to 1500), no invariant failures.
+
+**Approved by the owner on 5 December 2026, tagged `phase-17d`, merged to `main` and deployed.** Report: `docs/PHASE17D_REPORT.md`; playtest: `docs/PLAYTEST_PHASE_17D.md`.
+
+---
+
 **Phase 17c-3 — The owner's list, part 3c: starting maps of the known world (J3)** (`docs/PHASE17_PROMPT.md`). Started 5 December 2026 on the `phase-17c-3` branch.
 
 Owner decisions: historical reach (each realm knows the world its people knew in 1000); a New game option, on by default and fixed for the game; unknown land hidden completely; land becomes known by sight and by sharing maps; the computer uses the same knowledge.
@@ -380,6 +400,7 @@ Plan: `docs/PHASE17_PLAN.md`. Built and tested on 5 December 2026.
 ## Decisions log
 | Date | Decision | Reason |
 |---|---|---|
+| 2026-12-05 | Short campaign: 1000–1500 in turns of 18 months, same goal by 1500 (owner) | Owner request: a quicker game over the whole period |
 | 2026-11-28 | Open ocean = water ≥ 400 km from land (great-circle) | Spike: a 3-tile rule made 216 of 945 Mediterranean tiles open ocean |
 | 2026-11-28 | Default pacing 1 turn per year (owner confirmed) | 1,000-turn campaigns made long tests infeasible in CI |
 | 2026-11-28 | TypeScript pinned to 6.0.3 (owner approved C1) | typescript-eslint 8.72 supports TypeScript < 6.1 |

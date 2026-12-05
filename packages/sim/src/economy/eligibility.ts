@@ -1,5 +1,6 @@
 import type { Unit } from '../data/schemas.ts';
 import { stableIds } from '../util/sortedIds.ts';
+import type { Pacing } from '../calendar.ts';
 import { buildTurns } from './formulas.ts';
 import type { SettlementState } from './state.ts';
 import type { World } from './world.ts';
@@ -30,7 +31,7 @@ export function checkBuild(
   st: SettlementState,
   settlementId: string,
   chainId: string,
-  pacing: number,
+  pacing: Pacing,
   /** Every settlement, for once-per-realm landmarks. */
   allSettlements?: Readonly<Record<string, SettlementState>>,
   /** The owner's technologies (Phase 7); levels that need one are closed without it. */
@@ -125,7 +126,7 @@ export function buildOptions(
   world: World,
   st: SettlementState,
   settlementId: string,
-  pacing: number,
+  pacing: Pacing,
   allSettlements?: Readonly<Record<string, SettlementState>>,
   techs?: readonly string[],
 ): BuildCheck[] {

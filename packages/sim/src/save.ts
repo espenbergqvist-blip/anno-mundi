@@ -1,6 +1,6 @@
 import { GRATITUDE_KINDS, GRUDGE_KINDS } from './diplomacy/memory.ts';
 import { z } from 'zod';
-import { dateOfTurn } from './calendar.ts';
+import { dateOfTurn, type Pacing } from './calendar.ts';
 import { initialCharacters } from './characters/life.ts';
 import { CommandSchema, type Command } from './commands.ts';
 import { hashState } from './hash.ts';
@@ -52,7 +52,7 @@ export const GameStateSchema = z
         saveVersion: z.number().int(),
         scenarioId: z.string().min(1),
         seed: z.number().int(),
-        pacing: z.union([z.literal(1), z.literal(2)]),
+        pacing: z.union([z.literal(1), z.literal(2), z.literal('18m')]),
         startYear: z.number().int(),
         turn: z.number().int().min(0),
         winterSeverity: z.union([z.literal(0), z.literal(1), z.literal(2), z.literal(3)]),
@@ -460,7 +460,7 @@ export const SaveFileSchema = z
     gameVersion: z.string(),
     createdAtTurn: z.number().int().min(0),
     seed: z.number().int(),
-    pacing: z.union([z.literal(1), z.literal(2)]),
+    pacing: z.union([z.literal(1), z.literal(2), z.literal('18m')]),
     stateHash: z.string().regex(/^[0-9a-f]{16}$/),
     state: z.unknown(),
     recentLog: z.array(z.array(CommandSchema)),
@@ -475,7 +475,7 @@ export interface SaveFile {
   gameVersion: string;
   createdAtTurn: number;
   seed: number;
-  pacing: 1 | 2;
+  pacing: Pacing;
   stateHash: string;
   state: GameState;
   /** Commands of the last turns (outer array = turns), for replay checks and bug reports. */
@@ -883,6 +883,16 @@ export const MIGRATIONS: Readonly<
     const meta = state['meta'] as Json;
     const migrated: Json = { ...state, meta: { ...meta, saveVersion: 21 } };
     return { ...save, saveVersion: 21, state: migrated, stateHash: hashState(migrated) };
+  },
+  /**
+   * v21 → v22 (Phase 17d): a turn may last a year and a half (the short campaign). Older games
+   * keep their one or two turns a year: only the version changes.
+   */
+  21: (save) => {
+    const state = save['state'] as Json;
+    const meta = state['meta'] as Json;
+    const migrated: Json = { ...state, meta: { ...meta, saveVersion: 22 } };
+    return { ...save, saveVersion: 22, state: migrated, stateHash: hashState(migrated) };
   },
   16: (save) => {
     const state = save['state'] as Json;

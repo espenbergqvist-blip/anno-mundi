@@ -14,6 +14,7 @@ import {
   type AmbitionNeed,
   type GameState,
   type World,
+  halfYearsPerTurn,
 } from '@anno/sim';
 import { eventPictureById, settlementById } from './staticData.ts';
 
@@ -147,7 +148,8 @@ export function crisisStoriesView(world: World, s: GameState, me: string | null)
     if (!choices.length) continue;
     const called = run.called.includes(me);
     const outbreakYear =
-      year + Math.max(0, Math.ceil((run.nextTurn - s.meta.turn) / s.meta.pacing));
+      year +
+      Math.max(0, Math.ceil(((run.nextTurn - s.meta.turn) * halfYearsPerTurn(s.meta.pacing)) / 2));
     out.push({
       key: `crisis:${id}`,
       picture: eventPictureById.get(c.worldEvent) ?? null,

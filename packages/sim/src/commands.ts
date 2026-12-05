@@ -1,5 +1,5 @@
 import { z } from 'zod';
-import { dateOfTurn } from './calendar.ts';
+import { dateOfTurn, turnsForYears } from './calendar.ts';
 import { ChooseEventSchema, validateChooseEvent, type ChooseEvent } from './events/story.ts';
 import { PrepareForCrisisSchema, prepareProblem, type PrepareForCrisis } from './events/crises.ts';
 import {
@@ -307,7 +307,8 @@ export function moveCapitalCheck(
   if (st.conquest) return 'the settlement is not yet settled under your rule';
   const r = world.rules;
   if (faction.capitalMovedTurn !== undefined) {
-    const ready = faction.capitalMovedTurn + r.capitalMoveCooldownYears * state.meta.pacing;
+    const ready =
+      faction.capitalMovedTurn + turnsForYears(r.capitalMoveCooldownYears, state.meta.pacing);
     if (state.meta.turn < ready) return 'the capital was moved too recently';
   }
   return faction.treasury >= r.capitalMoveCost ? null : 'not enough coin';

@@ -2,6 +2,7 @@
  * AI attitude (brief §5.10): −100 … +100, the sum of listed modifiers. Each
  * modifier is reported so the screen can explain the number.
  */
+import { turnsForYears } from '../calendar.ts';
 import type { World } from '../economy/world.ts';
 import type { GameState } from '../state.ts';
 import { armiesOf, settlementsOf } from '../indexes.ts';
@@ -137,7 +138,10 @@ export function attitude(
     if (r.stance === 'overlordship') add('overlordship', a.overlordship);
     if (r.stance === 'peace' || r.stance === 'ceasefire') add('peace', a.peace);
     if (r.tradeRights) add('trade', a.trade);
-    if (r.lastWarTurn !== null && s.meta.turn - r.lastWarTurn < a.recentWarYears * s.meta.pacing)
+    if (
+      r.lastWarTurn !== null &&
+      s.meta.turn - r.lastWarTurn < turnsForYears(a.recentWarYears, s.meta.pacing)
+    )
       add('recentWar', -a.recentWar);
   }
   add('marriages', Math.min(a.marriageCap, r.marriages * a.marriagePer));

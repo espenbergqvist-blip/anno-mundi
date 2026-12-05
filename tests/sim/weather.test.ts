@@ -6,6 +6,7 @@ import {
   weatherLosses,
   type ArmyWeather,
 } from '../../packages/sim/src/military/weather.ts';
+import type { Pacing } from '../../packages/sim/src/calendar.ts';
 import type { ArmyState } from '../../packages/sim/src/military/state.ts';
 import { testWorld } from '../../packages/sim/src/testing/fixtures.ts';
 
@@ -31,7 +32,7 @@ const army = (id: string, owner: string, unit: string, men = 200, winters?: numb
   landed: false,
   movement: 0,
 });
-const meta = (turn: number, winterSeverity: number, pacing = 2) => ({
+const meta = (turn: number, winterSeverity: number, pacing: Pacing = 2) => ({
   seed: 42,
   turn,
   pacing,
@@ -111,7 +112,7 @@ describe('the cold (N7)', () => {
 });
 
 describe('sandstorms (N8)', () => {
-  function count(unit: string, owner: string, turns: number, pacing = 2) {
+  function count(unit: string, owner: string, turns: number, pacing: Pacing = 2) {
     let hits = 0;
     let men = 0;
     for (let turn = 0; turn < turns; turn++) {

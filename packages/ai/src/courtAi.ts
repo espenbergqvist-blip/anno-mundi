@@ -7,28 +7,29 @@ import {
   AGENT_KINDS,
   agentCap,
   agentChance,
+  type AgentKind,
   agentsOf,
   applyCommandsStep,
   armiesOf,
   charactersOf,
-  merchantTiles,
-  newCommandBatch,
-  settlementsAround,
-  settlementsOf,
+  type Command,
   dateOfTurn,
   effectiveAttrs,
   findPath,
+  type GameEvent,
+  type GameState,
   isAlive,
   isEligible,
   lawOf,
+  merchantTiles,
+  newCommandBatch,
+  perTurnToYearly,
   postOf,
   regionRouteOpen,
   sameLandMass,
+  settlementsAround,
+  settlementsOf,
   stableIds,
-  type AgentKind,
-  type Command,
-  type GameEvent,
-  type GameState,
   type World,
 } from '@anno/sim';
 import type { Budget } from './budget.ts';
@@ -184,7 +185,10 @@ export function planAgents(
   const religion = world.factions[faction]?.religion ?? '';
 
   // Recruit one agent a turn while the treasury holds a reserve.
-  const reserve = Math.max(0, fs.lastIncome * s.meta.pacing * settings.agentReserveYears);
+  const reserve = Math.max(
+    0,
+    perTurnToYearly(fs.lastIncome, s.meta.pacing) * settings.agentReserveYears,
+  );
   for (const kind of RECRUIT_ORDER) {
     if (!budget.spend()) break;
     const have = agentsOf(s.agents, faction).filter((a) => s.agents[a]!.kind === kind).length;

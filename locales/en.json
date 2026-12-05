@@ -524,9 +524,9 @@
   "summary.techSpread": "Your people have learned {tech} from others.",
   "newGame.campaign": "Campaign",
   "campaign.long": "Long campaign (to 1500)",
-  "campaign.short": "Short campaign (to 1250)",
+  "campaign.short": "Short campaign (to 1500, 18-month turns)",
   "campaign.long.note": "Win by 1500: hold 100 settlements, or 4 of the 8 Great Cities (Constantinople, Baghdad, Cairo, Kaifeng, Córdoba, Rome, Yaśodharapura, Thanjavur), and survive. Every survivor is ranked at the end.",
-  "campaign.short.note": "Win by 1250: hold 40 settlements including your 3 heartland settlements, or bring down 2 of your historical rivals. Every survivor is ranked at the end.",
+  "campaign.short.note": "1000 to 1500 in turns of a year and a half (about 330 turns). Win by 1500: hold 40 settlements including your 3 heartland settlements, or bring down 2 of your historical rivals. Every survivor is ranked at the end.",
   "goal.chip": "Goal: {n}/{need} settlements by {year}",
   "goal.long.detail": "Long campaign: {settlements}/{need} settlements, or {great}/4 Great Cities, by {year}.",
   "goal.short.detail": "Short campaign: {settlements}/{need} settlements with {heart}/{heartNeed} heartland settlements, or {rivals}/{rivalsNeed} rivals brought down, by {year}.",
@@ -539,7 +539,7 @@
   "end.reason.rivals": "The historical rivals have fallen.",
   "end.reason.destroyed": "Your realm has lost its last settlement, or its dynasty has ended. You can watch the world go on.",
   "end.reason.long": "The year 1500 has come. Every surviving realm is ranked.",
-  "end.reason.short": "The year 1250 has come. Every surviving realm is ranked.",
+  "end.reason.short": "The year 1500 has come. Every surviving realm is ranked.",
   "end.ranking": "Final ranking (settlements, people, treasury, technologies, standing, buildings)",
   "end.yourRank": "Your realm: rank {rank}, score {score}.",
   "end.continue": "Keep playing",
@@ -2246,5 +2246,6 @@
   "rally.set": "Newly trained troops will march there.",
   "rally.marching": "It sets out for the rally point.",
   "rally.stayed": "It stays in the garrison: no free road to the rally point.",
-  "army.joinsGarrison": "The troops will join the garrison of {town} when they get there."
+  "army.joinsGarrison": "The troops will join the garrison of {town} when they get there.",
+  "top.pacing.18m": "1 turn per 18 months"
 }

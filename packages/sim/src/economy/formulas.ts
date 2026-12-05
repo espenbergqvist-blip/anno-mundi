@@ -11,6 +11,7 @@ import type { EconomyRules } from './rules.ts';
 import type { FactionState, GarrisonUnit, SettlementState } from './state.ts';
 import { canSailDeep, stepsFrom, type World } from './world.ts';
 import { cultureKinship } from '../culture.ts';
+import { turnsForYears, type Pacing } from '../calendar.ts';
 
 type EffectKind = z.infer<typeof EffectSchema>['kind'];
 
@@ -24,11 +25,14 @@ export function effect(world: World, st: SettlementState, kind: EffectKind): num
 
 /**
  * Splits a yearly amount over the turns of a year without losing coin: the
- * first (amount mod pacing) turns of the year get one extra unit.
+ * first (amount mod pacing) turns of the year get one extra unit. A turn of a year and a half
+ * (Phase 17d) gets its share of the running total, so two such turns give exactly three years.
  */
-export function perTurn(yearly: number, pacing: number, turn: number): number {
+export function perTurn(yearly: number, pacing: Pacing, turn: number): number {
   const sign = yearly < 0 ? -1 : 1;
   const abs = Math.abs(yearly);
+  if (pacing === '18m')
+    return sign * (Math.trunc((abs * 3 * (turn + 1)) / 2) - Math.trunc((abs * 3 * turn) / 2));
   const base = Math.trunc(abs / pacing);
   const extra = turn % pacing < abs % pacing ? 1 : 0;
   return sign * (base + extra);
@@ -246,7 +250,7 @@ export function growthBpYear(world: World, st: SettlementState): number {
 export function grownPopulation(
   world: World,
   st: SettlementState,
-  pacing: number,
+  pacing: Pacing,
   turn: number,
 ): number {
   const yearly = Math.trunc((st.population * growthBpYear(world, st)) / 10000);
@@ -378,7 +382,7 @@ export function revoltChanceBp(rules: EconomyRules, order: number): number {
   return Math.min(10000, Math.trunc(((revoltBelow - order) * rules.revoltChancePerBp) / 100));
 }
 
-/** Build time in turns for a building level: years × pacing. */
-export function buildTurns(years: number, pacing: number): number {
-  return Math.max(1, years * pacing);
+/** Build time in turns for a building level: years × pacing (a year and a half: rounded up). */
+export function buildTurns(years: number, pacing: Pacing): number {
+  return Math.max(1, turnsForYears(years, pacing));
 }
