@@ -28,3 +28,4 @@ Ideas that are out of scope for the current phase. Each needs owner approval bef
 - **An "altiplano" regional culture for Tiwanaku** (found in Phase 17b-2, N1). Tiwanaku shares the Andean culture with Chimor, Sicán and Muisca, so its new units and buildings are shared too, and it has 3 unique buildings against 4 for most cultures. A narrower culture would let it have its own.
 - **Several build and training slots for the computer** (found in Phase 17b-2, N11). The richest trade realms (usually the Buyids) still hoard millions, because the computer can build one thing and train one company per town per turn.
 - **Storms and sandstorms drawn on the map** (Phase 17b-2, N6/N8): today they appear only in the turn summary and the Chronicle.
+- **A new guided tutorial in your own realm** (Phase 17 J2): dropped by the owner on 5 December 2026; the Phase 8 tutorial stays.

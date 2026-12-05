@@ -79,6 +79,15 @@ You listed 31 changes: small fixes, bigger rule changes, and four large features
 
 ## Part 17c — Major changes
 
+**Owner decisions (5 December 2026):**
+- **J2 (new tutorial) is dropped.** The Phase 8 tutorial stays as it is.
+- **17c is built in three parts**, each with its own playtest and approval:
+  - **17c-1:** J1, the Yellow River;
+  - **17c-2:** J4, the routes to the Americas;
+  - **17c-3:** J3, the starting maps of the known world.
+- **J3:** "Historical starting maps" is a choice at New game, on by default. It is fixed for that game and can't be switched later.
+- **J4:** the ocean-crossing ship technology can never be reached before **1300** (absolute earliest). Research decides how soon after.
+
 | ID | What changes | Where | New numbers | Tests | Save format |
 |---|---|---|---|---|---|
 | **J1** Yellow River | Research its course changes 1000–1500 in real sources. Candidates to verify: 1048, 1128, 1194, 1344, 1391, 1494. For each supported change, bake the course before and after as extra river-edge sets. A dated world event switches the course: people in the flooded towns die (a share), food and order suffer for some years, there's an event card and a sober Chronicle entry. Movement and crossings follow the live course, and both maps rebuild the affected river drawings. | `tools/bake-map.ts` (extra river layers), new `data/map/river_courses.json`, `sim/military/movement.ts`, `events/world.ts`, renderers | `rivers.floodDeathsBp`, `rivers.floodOrderPenalty`, `rivers.floodYears` | the switch happens at the right year; movement uses the new course; deterministic | +1 (current course per river) |
