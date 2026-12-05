@@ -41,7 +41,7 @@ const DIFFICULTIES = ['easy', 'normal', 'hard', 'very_hard'] as const;
 /** Phase 17c-3 (J3): play with starting maps of the known world (`--historical-maps`). */
 const historicalMaps = process.argv.includes('--historical-maps');
 /** Towns that mark the Americas and the Old World, for the knowledge facts. */
-const AMERICAS_MARK = ['cholula', 'tiwanaku', 'cahokia'];
+const AMERICAS_MARK = ['cholula', 'tiwanaku', 'cahokia', 'magua'];
 const OLD_WORLD_MARK = ['rome', 'cairo', 'kaifeng', 'baghdad'];
 /** Brief §10 Phase 7: gunpowder counts as reaching the Mediterranean when a realm holding one of these has it. */
 const MEDITERRANEAN = [
