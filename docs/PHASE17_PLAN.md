@@ -92,6 +92,7 @@ You listed 31 changes: small fixes, bigger rule changes, and four large features
   - A fleet ordered into forbidden waters is **warned, then lost** ("These waters are beyond your ships").
   - **Atlantic contact** fires on the first real crossing of the open Atlantic. The Norse route doesn't count.
   - **Tuʻi Tonga** goes in a new **Oceania** region on the title screen.
+- **J3 detail (5 December 2026):** historical reach. Each realm starts knowing its own lands and neighbours, its trade partners' lands, its pilgrimage routes (Mecca, Rome, Jerusalem, Bodh Gaya and others) and the lands of its known embassies. Nobody in the Old World knows the Americas, and nobody in the Americas knows the Old World.
 
 | ID | What changes | Where | New numbers | Tests | Save format |
 |---|---|---|---|---|---|
