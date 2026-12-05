@@ -117,6 +117,8 @@ export interface SettlementEconomyView {
   ownerColor: string;
   independentName: string | null;
   isMine: boolean;
+  /** Phase 17a (M13): our relation with a foreign owner (a stance, or 'yourVassal' / 'yourOverlord'); null for our own and Independent towns. */
+  relation?: string | null;
   /** The realm's capital now (it can be moved). */
   isCapital?: boolean;
   /** Making this the capital (owner request, December 2026): cost, and why not when blocked. */

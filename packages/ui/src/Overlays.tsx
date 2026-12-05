@@ -273,7 +273,12 @@ export function Notices({ items, onClose }: { items: NoticeView[]; onClose: () =
           {n.text}
         </div>
       ))}
-      <button type="button" className={styles.linkButton} onClick={onClose}>
+      <button
+        type="button"
+        className={styles.dismissButton}
+        onClick={onClose}
+        data-testid="notices-dismiss"
+      >
         {t('notice.dismiss')}
       </button>
     </div>

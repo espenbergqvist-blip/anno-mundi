@@ -4,6 +4,7 @@ import { advisorFacts, advisorHints, pickCounsellor } from './advisor.ts';
 import { ambitionsView, crisisStoriesView } from './workerAmbitions.ts';
 import { prosperity } from './prosperity.ts';
 import { walkedRoute } from './trails.ts';
+import { isIdle } from './idle.ts';
 import * as Comlink from 'comlink';
 import { gunzipSync, gzipSync, strFromU8, strToU8 } from 'fflate';
 import {
@@ -42,6 +43,7 @@ import {
   checkRecruit,
   dateOfTurn,
   knownOwners,
+  stanceOf,
   garrisonUpkeepYear,
   growthBpYear,
   hashState,
@@ -374,6 +376,14 @@ function standingOf(
   };
 }
 
+/** Phase 17a (M13): how we stand with another realm, for the label beside Negotiate. */
+function relationTo(s: GameState, me: string | null, other: string): string | null {
+  if (!me || other === me || other === 'independent' || !factionById.has(other)) return null;
+  if (overlordOf(s, other) === me) return 'yourVassal';
+  if (overlordOf(s, me) === other) return 'yourOverlord';
+  return stanceOf(s, me, other);
+}
+
 /** The nearest settlement's name to a tile (outliner and idle lists). */
 function nearestName(tile: number): string {
   let near = '';
@@ -452,7 +462,7 @@ function outliner() {
         name: settlementById.get(id)?.name ?? id,
         tier: st.tier,
         population: st.population,
-        idle: st.buildQueue.length === 0,
+        idle: isIdle(world, s, id),
         besieged: st.siege !== null && st.siege !== undefined,
         rioting: st.rioting,
         // Phase 15b: the town runs itself on a policy.
@@ -576,7 +586,7 @@ function view(): WorkerGameView {
       ? sortedIds(s.settlements)
           .filter((id) => {
             const st = s.settlements[id]!;
-            return st.owner === me && !st.dormant && st.buildQueue.length === 0;
+            return st.owner === me && !st.dormant && isIdle(world, s, id);
           })
           .map((id) => ({
             id,
@@ -667,6 +677,8 @@ function settlementDetail(id: string) {
     ownerColor: owner?.color ?? '#8a8a8a',
     independentName: st.independentName,
     isMine: mine,
+    // Owner request (Phase 17a, M13): our relation with a foreign town's realm, beside Negotiate.
+    relation: relationTo(s, playerFaction(), st.owner),
     isCapital: capitalOf(world, s.factions, st.owner) === id,
     // Moving the capital here (owner request, December 2026): its cost, and why not, if not.
     capitalMove:

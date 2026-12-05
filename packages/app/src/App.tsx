@@ -136,6 +136,7 @@ import {
 import { browserName, buildReport, issueUrl, lastError, onError } from './errorReport.ts';
 import {
   AUTOSAVE_SLOTS,
+  defaultSaveName,
   deleteHall,
   deleteSave,
   getHall,
@@ -669,6 +670,18 @@ export function App({ map, worker }: { map: MapInput; worker: Comlink.Remote<Wor
   const [econ, setEcon] = useState<SettlementDetail | null>(null);
   const [screen, setScreen] = useState<Screen>(initialScreen);
   const [dialog, setDialog] = useState<Dialog>(() => (initialScreen() === 'game' ? 'new' : null));
+  // Phase 17a (M14): the names already saved, so a new save's default name is never one of them.
+  const [saveSlots, setSaveSlots] = useState<string[] | null>(null);
+  useEffect(() => {
+    if (dialog !== 'save') return setSaveSlots(null);
+    let live = true;
+    void listSaves()
+      .then((all) => live && setSaveSlots(all.map((x) => x.slot)))
+      .catch(() => live && setSaveSlots([]));
+    return () => {
+      live = false;
+    };
+  }, [dialog]);
   const [achNotice, setAchNotice] = useState<{ id: string; title: string; who: string | null }[]>(
     [],
   );
@@ -3420,9 +3433,15 @@ export function App({ map, worker }: { map: MapInput; worker: Comlink.Remote<Wor
       {dialog === 'encyclopedia' && (
         <Encyclopedia sections={encyclopedia()} onClose={() => setDialog(null)} />
       )}
-      {dialog === 'save' && game && (
+      {dialog === 'save' && game && saveSlots && (
         <SaveDialog
-          defaultName={`${game.year}${game.season ? '-' + game.season : ''}`}
+          defaultName={defaultSaveName(
+            game.year,
+            game.season ? t(`top.season.${game.season}`) : null,
+            game.playerFactionId ? nameOfFaction(game.playerFactionId) : null,
+            saveSlots,
+          )}
+          taken={saveSlots}
           onSave={(s) => void doSave(s)}
           onCancel={() => setDialog(null)}
         />

@@ -127,3 +127,20 @@ export async function putAutosave(save: Omit<StoredSave, 'slot'>): Promise<boole
   const back = await getSave(AUTOSAVE_SLOTS[0]);
   return !!back && sameBytes(back.bytes, save.bytes);
 }
+
+/**
+ * Phase 17a (M14): the default name for a new save, `{year}-{season}-{realm}` (for example
+ * `1043-Summer-Byzantium`); at one turn a year there is no season, so `1043-Byzantium`. If that
+ * name is taken, `-2`, `-3` … is added, so a save is never overwritten by accident.
+ */
+export function defaultSaveName(
+  year: number,
+  season: string | null,
+  realm: string | null,
+  taken: readonly string[],
+): string {
+  const base = [String(year), season, realm].filter((x): x is string => !!x).join('-');
+  const used = new Set(taken);
+  if (!used.has(base)) return base;
+  for (let n = 2; ; n++) if (!used.has(`${base}-${n}`)) return `${base}-${n}`;
+}

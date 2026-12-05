@@ -33,14 +33,18 @@ function Modal({
 
 export function SaveDialog({
   defaultName,
+  taken = [],
   onSave,
   onCancel,
 }: {
   defaultName: string;
+  /** Phase 17a (M14): names already in use, to warn before one is replaced. */
+  taken?: readonly string[];
   onSave: (slot: string) => void;
   onCancel: () => void;
 }) {
   const [name, setName] = useState(defaultName);
+  const replaces = taken.includes(name.trim());
   const input = useRef<HTMLInputElement>(null);
   useEffect(() => input.current?.select(), []);
   const submit = () => name.trim() && onSave(name.trim());
@@ -61,6 +65,11 @@ export function SaveDialog({
           onChange={(e) => setName(e.target.value)}
           data-testid="save-name"
         />
+        {replaces && (
+          <p className={styles.note} data-testid="save-replaces">
+            {t('save.replaces')}
+          </p>
+        )}
         <div className={styles.dialogButtons}>
           <button type="button" className={styles.button} onClick={onCancel}>
             {t('dialog.cancel')}

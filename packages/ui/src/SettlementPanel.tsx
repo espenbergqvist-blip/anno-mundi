@@ -131,21 +131,35 @@ export function SettlementPanel({ s, econ: e, actions, onClose }: SettlementPane
         </span>
       </h2>
       {e && (
-        <p className={styles.cityOwner}>
-          <RealmMark id={e.owner} color={e.ownerColor} size={20} />
-          {owner} · {typeName}
-          {e.rioting && <b className={styles.bad}> · {t('econ.rioting')}</b>}
-          {!mine && !e.independentName && e.owner !== 'independent' && actions.onNegotiate && (
-            <button
-              type="button"
-              className={`${styles.button} ${styles.negotiate}`}
-              onClick={() => actions.onNegotiate?.(e.owner, e.ownerName)}
-              data-testid="negotiate"
-            >
-              {t('settlement.negotiate')}
-            </button>
+        <div className={styles.cityOwner}>
+          <span className={styles.cityOwnerText}>
+            <RealmMark id={e.owner} color={e.ownerColor} size={20} />
+            {owner} · {typeName}
+            {e.rioting && <b className={styles.bad}> · {t('econ.rioting')}</b>}
+          </span>
+          {!mine && !e.independentName && e.owner !== 'independent' && (
+            <span className={styles.cityRelation}>
+              {e.relation && (
+                <span
+                  className={`${styles.relationChip} ${styles[`relation_${e.relation}`] ?? ''}`}
+                  data-testid="relation"
+                >
+                  {t(`relation.${e.relation}`)}
+                </span>
+              )}
+              {actions.onNegotiate && (
+                <button
+                  type="button"
+                  className={`${styles.button} ${styles.negotiate}`}
+                  onClick={() => actions.onNegotiate?.(e.owner, e.ownerName)}
+                  data-testid="negotiate"
+                >
+                  {t('settlement.negotiate')}
+                </button>
+              )}
+            </span>
           )}
-        </p>
+        </div>
       )}
       {!e ? (
         <p className={styles.note}>…</p>
