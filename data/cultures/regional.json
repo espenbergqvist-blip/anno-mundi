@@ -10,6 +10,7 @@
     "hasCamels": false,
     "hasElephants": false,
     "deepWater": false,
+    "homeClimate": "temperate",
     "uniqueBuilding": "frankish_royal_abbey",
     "group": "latin_west",
     "provenance": {
@@ -29,6 +30,7 @@
     "hasCamels": false,
     "hasElephants": false,
     "deepWater": false,
+    "homeClimate": "temperate",
     "uniqueBuilding": "german_pfalz",
     "group": "latin_west",
     "provenance": {
@@ -48,6 +50,7 @@
     "hasCamels": false,
     "hasElephants": false,
     "deepWater": false,
+    "homeClimate": "warm",
     "uniqueBuilding": "italian_merchant_loggia",
     "group": "latin_west",
     "provenance": {
@@ -67,6 +70,7 @@
     "hasCamels": false,
     "hasElephants": false,
     "deepWater": false,
+    "homeClimate": "warm",
     "uniqueBuilding": "iberian_repopulation_charter",
     "group": "latin_west",
     "provenance": {
@@ -86,6 +90,7 @@
     "hasCamels": false,
     "hasElephants": false,
     "deepWater": false,
+    "homeClimate": "temperate",
     "uniqueBuilding": "english_burh",
     "group": "latin_west",
     "provenance": {
@@ -105,6 +110,7 @@
     "hasCamels": false,
     "hasElephants": false,
     "deepWater": true,
+    "homeClimate": "cold",
     "uniqueBuilding": "norse_naust",
     "group": "norse_gaelic",
     "provenance": {
@@ -124,6 +130,7 @@
     "hasCamels": false,
     "hasElephants": false,
     "deepWater": false,
+    "homeClimate": "temperate",
     "uniqueBuilding": "gaelic_bardic_school",
     "group": "norse_gaelic",
     "provenance": {
@@ -143,6 +150,7 @@
     "hasCamels": false,
     "hasElephants": false,
     "deepWater": false,
+    "homeClimate": "cold",
     "uniqueBuilding": "west_slavic_ducal_palatium",
     "group": "slavic_carpathian",
     "provenance": {
@@ -162,6 +170,7 @@
     "hasCamels": false,
     "hasElephants": false,
     "deepWater": false,
+    "homeClimate": "cold",
     "uniqueBuilding": "east_slavic_veche_square",
     "group": "slavic_carpathian",
     "provenance": {
@@ -181,6 +190,7 @@
     "hasCamels": false,
     "hasElephants": false,
     "deepWater": false,
+    "homeClimate": "temperate",
     "uniqueBuilding": "south_slavic_glagolitic_school",
     "group": "slavic_carpathian",
     "provenance": {
@@ -200,6 +210,7 @@
     "hasCamels": false,
     "hasElephants": false,
     "deepWater": false,
+    "homeClimate": "temperate",
     "uniqueBuilding": "magyar_ispan_castle",
     "group": "slavic_carpathian",
     "provenance": {
@@ -219,6 +230,7 @@
     "hasCamels": false,
     "hasElephants": false,
     "deepWater": false,
+    "homeClimate": "warm",
     "uniqueBuilding": "greek_theme_fortress",
     "group": "byzantine_caucasus",
     "provenance": {
@@ -238,6 +250,7 @@
     "hasCamels": false,
     "hasElephants": false,
     "deepWater": false,
+    "homeClimate": "temperate",
     "uniqueBuilding": "caucasian_monastic_academy",
     "group": "byzantine_caucasus",
     "provenance": {
@@ -257,6 +270,7 @@
     "hasCamels": true,
     "hasElephants": false,
     "deepWater": false,
+    "homeClimate": "warm",
     "uniqueBuilding": "andalusi_munya",
     "protectedMinorities": true,
     "group": "arab_andalusi",
@@ -277,6 +291,7 @@
     "hasCamels": true,
     "hasElephants": false,
     "deepWater": false,
+    "homeClimate": "desert",
     "uniqueBuilding": "berber_agadir",
     "protectedMinorities": true,
     "group": "arab_andalusi",
@@ -297,6 +312,7 @@
     "hasCamels": true,
     "hasElephants": false,
     "deepWater": false,
+    "homeClimate": "desert",
     "uniqueBuilding": "arab_bimaristan",
     "protectedMinorities": true,
     "group": "arab_andalusi",
@@ -317,6 +333,7 @@
     "hasCamels": true,
     "hasElephants": false,
     "deepWater": false,
+    "homeClimate": "warm",
     "uniqueBuilding": "persian_qanat",
     "protectedMinorities": true,
     "group": "persianate_turkic",
@@ -337,6 +354,7 @@
     "hasCamels": true,
     "hasElephants": true,
     "deepWater": false,
+    "homeClimate": "warm",
     "uniqueBuilding": "turko_persian_palace_guard",
     "protectedMinorities": true,
     "group": "persianate_turkic",
@@ -357,6 +375,7 @@
     "hasCamels": true,
     "hasElephants": false,
     "deepWater": false,
+    "homeClimate": "steppe",
     "uniqueBuilding": "turkic_steppe_seasonal_pastures",
     "group": "steppe",
     "provenance": {
@@ -376,6 +395,7 @@
     "hasCamels": true,
     "hasElephants": false,
     "deepWater": false,
+    "homeClimate": "steppe",
     "uniqueBuilding": "mongolic_dual_chancellery",
     "group": "steppe",
     "provenance": {
@@ -395,6 +415,7 @@
     "hasCamels": true,
     "hasElephants": false,
     "deepWater": false,
+    "homeClimate": "tropical",
     "uniqueBuilding": "mande_gold_market",
     "group": "sahelian",
     "provenance": {
@@ -414,6 +435,7 @@
     "hasCamels": true,
     "hasElephants": false,
     "deepWater": false,
+    "homeClimate": "desert",
     "uniqueBuilding": "central_sudanic_birni_walls",
     "group": "sahelian",
     "provenance": {
@@ -433,6 +455,7 @@
     "hasCamels": true,
     "hasElephants": false,
     "deepWater": false,
+    "homeClimate": "desert",
     "uniqueBuilding": "nubian_saqiya_fields",
     "group": "nile_horn",
     "provenance": {
@@ -452,6 +475,7 @@
     "hasCamels": true,
     "hasElephants": false,
     "deepWater": false,
+    "homeClimate": "warm",
     "uniqueBuilding": "ethiopian_amba_stronghold",
     "group": "nile_horn",
     "provenance": {
@@ -471,6 +495,7 @@
     "hasCamels": false,
     "hasElephants": false,
     "deepWater": true,
+    "homeClimate": "tropical",
     "uniqueBuilding": "swahili_dhow_harbour",
     "group": "swahili_southern",
     "provenance": {
@@ -490,6 +515,7 @@
     "hasCamels": false,
     "hasElephants": false,
     "deepWater": false,
+    "homeClimate": "warm",
     "uniqueBuilding": "southern_bantu_hill_enclosure",
     "group": "swahili_southern",
     "provenance": {
@@ -509,6 +535,7 @@
     "hasCamels": false,
     "hasElephants": true,
     "deepWater": false,
+    "homeClimate": "tropical",
     "uniqueBuilding": "north_indian_stepwell",
     "group": "south_asia",
     "provenance": {
@@ -528,6 +555,7 @@
     "hasCamels": false,
     "hasElephants": true,
     "deepWater": true,
+    "homeClimate": "tropical",
     "uniqueBuilding": "dravidian_merchant_guild_hall",
     "group": "south_asia",
     "provenance": {
@@ -547,6 +575,7 @@
     "hasCamels": false,
     "hasElephants": false,
     "deepWater": false,
+    "homeClimate": "temperate",
     "uniqueBuilding": "chinese_examination_hall",
     "group": "east_asia",
     "provenance": {
@@ -566,6 +595,7 @@
     "hasCamels": false,
     "hasElephants": false,
     "deepWater": false,
+    "homeClimate": "temperate",
     "uniqueBuilding": "japanese_shoen_estate",
     "group": "east_asia",
     "provenance": {
@@ -585,6 +615,7 @@
     "hasCamels": false,
     "hasElephants": false,
     "deepWater": false,
+    "homeClimate": "temperate",
     "uniqueBuilding": "korean_celadon_kiln",
     "group": "east_asia",
     "provenance": {
@@ -604,6 +635,7 @@
     "hasCamels": false,
     "hasElephants": false,
     "deepWater": false,
+    "homeClimate": "cold",
     "uniqueBuilding": "tibetan_gompa",
     "group": "east_asia",
     "provenance": {
@@ -623,6 +655,7 @@
     "hasCamels": false,
     "hasElephants": true,
     "deepWater": false,
+    "homeClimate": "tropical",
     "uniqueBuilding": "mainland_sea_temple_mountain",
     "group": "southeast_asia",
     "provenance": {
@@ -642,6 +675,7 @@
     "hasCamels": false,
     "hasElephants": true,
     "deepWater": false,
+    "homeClimate": "tropical",
     "uniqueBuilding": "vietic_dyke_works",
     "group": "southeast_asia",
     "provenance": {
@@ -661,6 +695,7 @@
     "hasCamels": false,
     "hasElephants": true,
     "deepWater": true,
+    "homeClimate": "tropical",
     "uniqueBuilding": "malay_javanese_entrepot",
     "group": "southeast_asia",
     "provenance": {
@@ -680,6 +715,7 @@
     "hasCamels": false,
     "hasElephants": false,
     "deepWater": false,
+    "homeClimate": "tropical",
     "uniqueBuilding": "maya_sacbe",
     "group": "mesoamerica",
     "provenance": {
@@ -699,6 +735,7 @@
     "hasCamels": false,
     "hasElephants": false,
     "deepWater": false,
+    "homeClimate": "warm",
     "uniqueBuilding": "central_mexican_artisans_quarter",
     "group": "mesoamerica",
     "provenance": {
@@ -718,6 +755,7 @@
     "hasCamels": false,
     "hasElephants": false,
     "deepWater": false,
+    "homeClimate": "temperate",
     "uniqueBuilding": "north_american_great_house",
     "group": "americas_oceania",
     "provenance": {
@@ -737,6 +775,7 @@
     "hasCamels": false,
     "hasElephants": false,
     "deepWater": false,
+    "homeClimate": "tropical",
     "uniqueBuilding": "caribbean_amazonian_dark_earth",
     "group": "americas_oceania",
     "provenance": {
@@ -756,6 +795,7 @@
     "hasCamels": false,
     "hasElephants": false,
     "deepWater": true,
+    "homeClimate": "tropical",
     "uniqueBuilding": "polynesian_marae",
     "group": "americas_oceania",
     "provenance": {
@@ -775,6 +815,7 @@
     "hasCamels": false,
     "hasElephants": false,
     "deepWater": false,
+    "homeClimate": "cold",
     "uniqueBuilding": "finnic_fur_market",
     "group": "slavic_carpathian",
     "provenance": {
@@ -794,6 +835,7 @@
     "hasCamels": false,
     "hasElephants": false,
     "deepWater": false,
+    "homeClimate": "cold",
     "uniqueBuilding": "baltic_amber_workshop",
     "group": "slavic_carpathian",
     "provenance": {
@@ -813,6 +855,7 @@
     "hasCamels": false,
     "hasElephants": false,
     "deepWater": false,
+    "homeClimate": "temperate",
     "uniqueBuilding": "brythonic_llys",
     "group": "norse_gaelic",
     "provenance": {
@@ -832,6 +875,7 @@
     "hasCamels": false,
     "hasElephants": false,
     "deepWater": false,
+    "homeClimate": "temperate",
     "uniqueBuilding": "kurdish_zozan_pastures",
     "protectedMinorities": true,
     "group": "persianate_turkic",
@@ -852,6 +896,7 @@
     "hasCamels": true,
     "hasElephants": false,
     "deepWater": false,
+    "homeClimate": "desert",
     "uniqueBuilding": "songhai_river_harbour",
     "group": "sahelian",
     "provenance": {
@@ -871,6 +916,7 @@
     "hasCamels": false,
     "hasElephants": false,
     "deepWater": false,
+    "homeClimate": "tropical",
     "uniqueBuilding": "yoruba_bead_workshop",
     "group": "sahelian",
     "provenance": {

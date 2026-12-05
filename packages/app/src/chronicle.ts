@@ -80,6 +80,7 @@ export const CHRONICLE_KINDS = [
   'winter',
   'outcome',
   'ambition',
+  'storm',
 ] as const;
 export type ChronicleKind = (typeof CHRONICLE_KINDS)[number];
 
@@ -272,6 +273,10 @@ export function recordChronicle(
           add(entry);
         break;
       }
+      case 'FleetStorm':
+        // Phase 17b (N6): only the storms that cost a realm ships, in its own Chronicle.
+        if (e.sunk > 0) forEach([e.owner], { kind: 'storm', a: e.owner, n: e.sunk });
+        break;
       case 'SiegeBegun':
         if (capitalOf(before, e.owner) === e.settlementId)
           forEach([e.owner, e.by], {

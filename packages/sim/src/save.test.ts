@@ -245,3 +245,15 @@ describe('defeats and hunger (Phase 17b-1)', () => {
     expect(r.save.state.armies).toEqual(raw.state.armies);
   });
 });
+
+describe('winters in the snow (Phase 17b-2)', () => {
+  it('a format 18 save loads as format 19 with its armies unchanged', () => {
+    const raw = fixture(18);
+    const r = readSave(raw, ctx);
+    expect(r.ok).toBe(true);
+    if (!r.ok) return;
+    expect(r.migratedFrom).toBe(18);
+    expect(r.save.saveVersion).toBe(SAVE_VERSION);
+    expect(r.save.state.armies).toEqual(raw.state.armies);
+  });
+});

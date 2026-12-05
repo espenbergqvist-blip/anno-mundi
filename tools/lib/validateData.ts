@@ -164,6 +164,9 @@ export function crossReferenceProblems(data: GameData): string[] {
     if (!g) problems.push(`culture ${c.id}: group "${c.group}" does not exist`);
     else if (g.group) problems.push(`culture ${c.id}: group "${c.group}" is itself in a group`);
   }
+  // Phase 17b (N7): every culture says what climate its people are used to.
+  for (const c of data.cultures)
+    if (!c.homeClimate) problems.push(`culture ${c.id}: homeClimate is missing`);
   for (const c of data.cultures) {
     if (c.uniqueBuilding && !chains.has(c.uniqueBuilding))
       problems.push(`culture ${c.id}: unique building "${c.uniqueBuilding}" does not exist`);

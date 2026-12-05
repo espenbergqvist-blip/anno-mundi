@@ -1,3 +1,4 @@
+import type { WeatherRules } from '../military/weather.ts';
 import { DEFAULT_MEMORY_RULES, type MemoryRules } from '../diplomacy/memory.ts';
 import { DEFAULT_AMBITION_RULES, type AmbitionRules } from '../events/ambitions.ts';
 import { DEFAULT_CRISIS_RULES, type CrisisRules } from '../events/crises.ts';
@@ -196,6 +197,15 @@ export interface ArmyRules {
   riverCrossingCost: number;
   /** Fleet movement per turn (hundredths; a sea step costs 100, a diagonal 141). */
   fleetMovement: number;
+  /** Phase 17b (N6): storm chance per fleet per half-year, basis points, [coastal water, open sea]. */
+  stormChanceBp?: readonly number[];
+  /** Phase 17b (N6): storm seasons, six numbers each: lat min, lat max, lon min, lon max (whole degrees), season (0 summer, 1 winter), chance in percent. */
+  stormSeasons?: readonly number[];
+  /** Phase 17b (N6): in a storm, each ship sinks with this chance (bp); men aboard lose this share (bp). */
+  stormSinkBp?: number;
+  stormLossBp?: number;
+  /** Phase 17b-2 (N7, N8): cold and sandstorms. Missing = the defaults in `military/weather.ts`. */
+  weather?: WeatherRules;
   /**
    * Owner request (Phase 12b): a battle won by the attacker costs this percent of the army's full
    * movement, and the army keeps the rest: it may march on or attack again in the same turn.

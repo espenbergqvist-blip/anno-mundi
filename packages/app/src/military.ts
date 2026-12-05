@@ -170,6 +170,34 @@ export function militaryLines(
             }),
           });
         break;
+      case 'FleetStorm':
+        // Phase 17b (N6): the owner hears of its own fleets' storms.
+        if (involves(e.owner))
+          lines.push({
+            kind: 'battle',
+            mine: true,
+            text: t(e.lostAll ? 'summary.stormAll' : 'summary.storm', {
+              sunk: e.sunk,
+              ships: e.ships,
+              crew: e.crewLost,
+              troops: e.troopsLost,
+            }),
+          });
+        break;
+      case 'WeatherLoss':
+        // Phase 17b-2 (N7, N8): the owner hears what the cold or a sandstorm cost its army.
+        if (involves(e.owner))
+          lines.push({
+            kind: 'battle',
+            mine: true,
+            text: t(
+              `summary.${e.kind === 'cold' ? 'cold' : 'sandstorm'}${e.lostAll ? 'All' : ''}`,
+              {
+                men: e.men,
+              },
+            ),
+          });
+        break;
       case 'PortBlockaded':
         if (involves(e.owner))
           lines.push({

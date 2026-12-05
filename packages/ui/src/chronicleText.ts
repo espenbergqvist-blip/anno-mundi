@@ -87,6 +87,7 @@ export const CHRONICLE_VARIANTS: Readonly<Record<string, number>> = {
   fell: 2,
   'world.generic': 1,
   winter: 2,
+  storm: 2,
   'outcome.victory': 1,
   'outcome.defeat': 1,
   'outcome.ended': 1,

@@ -683,6 +683,26 @@
     "value": [300, 500],
     "why": "Attrition per turn outside own territory: on snow or in summer desert; 5% when the winter is cold or harsh (brief §5.8: 2–5%)."
   },
+  "attrition.coldBp": {
+    "value": [600, 1000, 300, 500],
+    "why": "Phase 17b-2 (N7): men lost each turn in the snow in a cold or harsh winter, basis points: [tropical or desert troops in a cold winter, in a harsh one, troops from warm lands in a cold winter, in a harsh one]. Troops from temperate, cold and steppe lands don't suffer. Estimated, owner request."
+  },
+  "attrition.coldTownPct": {
+    "value": 25,
+    "why": "Phase 17b-2 (N7): inside a town of their own realm, troops shelter from the cold and lose only this percent of the full rate."
+  },
+  "attrition.acclimatiseWinters": {
+    "value": 3,
+    "why": "Phase 17b-2 (N7): after this many winters in the snow, troops from warm lands are used to the cold (owner decision, 5 Dec 2026)."
+  },
+  "attrition.sandstormChanceBp": {
+    "value": [300, 600],
+    "why": "Phase 17b-2 (N8): chance of a sandstorm striking an army in the desert, basis points per turn: [half-year turns, one-year turns]. About one army-season in 33. Estimated."
+  },
+  "attrition.sandstormLossBp": {
+    "value": [200, 800],
+    "why": "Phase 17b-2 (N8): men lost in a sandstorm, basis points: [troops from desert or steppe lands, who know how to weather one, everyone else]. Estimated."
+  },
   "army.captainCommand": {
     "value": [1, 3],
     "why": "Auto-generated captains get Command in this range (rolled); named generals arrive in Phase 4."
@@ -1110,6 +1130,25 @@
   "diplomacy.reachKmPerMarket": {
     "value": 100,
     "why": "Development extends reach: each market level of the settlement adds this distance (merchants carry news and envoys)."
+  },
+  "sea.stormChanceBp": {
+    "value": [40, 250],
+    "why": "Phase 17b (N6): chance (basis points) that a fleet is caught by a storm in half a year: [in coastal or shallow water, on the open ocean]. Doubled for one-year turns. A fleet in a friendly harbour is safe. Estimated."
+  },
+  "sea.stormSeasons": {
+    "value": [
+      0, 25, 45, 100, 0, 300, 5, 30, 105, 135, 0, 250, 40, 72, -60, 10, 1, 300, 53, 66, 10, 30, 1,
+      200, 30, 46, -6, 36, 1, 200, 10, 30, -95, -60, 0, 250
+    ],
+    "why": "Phase 17b (N6): storm seasons, six numbers each (latitude min, max; longitude min, max; season 0 summer or 1 winter; chance in percent of the usual): the summer monsoon of the Arabian Sea and Bay of Bengal ×3; summer typhoons in the South China Sea ×2.5; the winter North Atlantic and North Sea ×3; the winter Baltic ×2; the winter Mediterranean (the closed sailing season) ×2; Caribbean hurricanes in summer ×2.5. Estimated."
+  },
+  "sea.stormSinkBp": {
+    "value": 2500,
+    "why": "Phase 17b (N6): in a storm, each ship of the fleet sinks with this chance (basis points). Estimated."
+  },
+  "sea.stormLossBp": {
+    "value": 1500,
+    "why": "Phase 17b (N6): in a storm, the crews of ships that stay afloat, and any troops aboard, lose this share of their men (basis points); troops also lose the share of the fleet that sank. Estimated."
   },
   "army.fleetMovement": {
     "value": 4000,

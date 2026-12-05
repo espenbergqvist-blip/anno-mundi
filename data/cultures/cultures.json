@@ -10,6 +10,7 @@
     "hasCamels": false,
     "hasElephants": false,
     "deepWater": false,
+    "homeClimate": "temperate",
     "uniqueBuilding": "latin_cathedral_chapter",
     "provenance": {
       "status": "estimated",
@@ -28,6 +29,7 @@
     "hasCamels": false,
     "hasElephants": false,
     "deepWater": true,
+    "homeClimate": "cold",
     "uniqueBuilding": "norse_thing_site",
     "provenance": {
       "status": "estimated",
@@ -46,6 +48,7 @@
     "hasCamels": false,
     "hasElephants": false,
     "deepWater": false,
+    "homeClimate": "cold",
     "uniqueBuilding": "slavic_gord_market",
     "provenance": {
       "status": "estimated",
@@ -64,6 +67,7 @@
     "hasCamels": false,
     "hasElephants": false,
     "deepWater": false,
+    "homeClimate": "warm",
     "uniqueBuilding": "byzantine_imperial_workshop",
     "provenance": {
       "status": "estimated",
@@ -82,6 +86,7 @@
     "hasCamels": true,
     "hasElephants": false,
     "deepWater": false,
+    "homeClimate": "desert",
     "uniqueBuilding": "andalusi_qaysariyya",
     "provenance": {
       "status": "estimated",
@@ -101,6 +106,7 @@
     "hasCamels": true,
     "hasElephants": true,
     "deepWater": false,
+    "homeClimate": "warm",
     "uniqueBuilding": "persianate_caravanserai",
     "provenance": {
       "status": "estimated",
@@ -120,6 +126,7 @@
     "hasCamels": true,
     "hasElephants": false,
     "deepWater": false,
+    "homeClimate": "steppe",
     "uniqueBuilding": "steppe_ordu",
     "provenance": {
       "status": "estimated",
@@ -138,6 +145,7 @@
     "hasCamels": true,
     "hasElephants": false,
     "deepWater": false,
+    "homeClimate": "desert",
     "uniqueBuilding": "sahelian_market_town",
     "provenance": {
       "status": "estimated",
@@ -156,6 +164,7 @@
     "hasCamels": true,
     "hasElephants": false,
     "deepWater": false,
+    "homeClimate": "desert",
     "uniqueBuilding": "nile_rock_church",
     "provenance": {
       "status": "estimated",
@@ -174,6 +183,7 @@
     "hasCamels": false,
     "hasElephants": false,
     "deepWater": true,
+    "homeClimate": "tropical",
     "uniqueBuilding": "swahili_stone_town",
     "provenance": {
       "status": "estimated",
@@ -192,6 +202,7 @@
     "hasCamels": false,
     "hasElephants": true,
     "deepWater": true,
+    "homeClimate": "tropical",
     "uniqueBuilding": "south_asia_temple_tank",
     "provenance": {
       "status": "estimated",
@@ -210,6 +221,7 @@
     "hasCamels": false,
     "hasElephants": false,
     "deepWater": false,
+    "homeClimate": "temperate",
     "uniqueBuilding": "east_asia_granary",
     "provenance": {
       "status": "estimated",
@@ -228,6 +240,7 @@
     "hasCamels": false,
     "hasElephants": true,
     "deepWater": true,
+    "homeClimate": "tropical",
     "uniqueBuilding": "southeast_asia_baray",
     "provenance": {
       "status": "estimated",
@@ -246,6 +259,7 @@
     "hasCamels": false,
     "hasElephants": false,
     "deepWater": false,
+    "homeClimate": "tropical",
     "uniqueBuilding": "mesoamerica_ballcourt",
     "provenance": {
       "status": "estimated",
@@ -264,6 +278,7 @@
     "hasCamels": false,
     "hasElephants": false,
     "deepWater": false,
+    "homeClimate": "cold",
     "uniqueBuilding": "andes_terraces",
     "provenance": {
       "status": "estimated",
@@ -282,6 +297,7 @@
     "hasCamels": false,
     "hasElephants": false,
     "deepWater": true,
+    "homeClimate": "tropical",
     "uniqueBuilding": "oceania_ceremonial_mound",
     "provenance": {
       "status": "estimated",

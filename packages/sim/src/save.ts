@@ -26,6 +26,8 @@ const ArmySaveSchema = z
           men: z.number().int().min(0),
           exp: z.number().int().min(0).max(9),
           guardOf: z.string().optional(),
+          /** Phase 17b (N7): winters spent in the snow, up to acclimatisation. */
+          winters: z.number().int().min(0).max(99).optional(),
         })
         .strict(),
     ),
@@ -824,6 +826,16 @@ export const MIGRATIONS: Readonly<
     const meta = state['meta'] as Json;
     const migrated: Json = { ...state, meta: { ...meta, saveVersion: 18 } };
     return { ...save, saveVersion: 18, state: migrated, stateHash: hashState(migrated) };
+  },
+  /**
+   * v18 → v19 (Phase 17b-2): troops count the winters they spent in the snow (N7). The count is
+   * optional and starts at none, so only the version changes.
+   */
+  18: (save) => {
+    const state = save['state'] as Json;
+    const meta = state['meta'] as Json;
+    const migrated: Json = { ...state, meta: { ...meta, saveVersion: 19 } };
+    return { ...save, saveVersion: 19, state: migrated, stateHash: hashState(migrated) };
   },
   16: (save) => {
     const state = save['state'] as Json;

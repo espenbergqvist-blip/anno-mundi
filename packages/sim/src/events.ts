@@ -29,6 +29,28 @@ export type GameEvent =
   | { type: 'SeaBattle'; attacker: string; defender: string; winner: string }
   | { type: 'FleetDestroyed'; fleetId: string; owner: string; armyLost: string | null }
   | { type: 'PortBlockaded'; settlementId: string; owner: string }
+  /** Phase 17b (N6): a fleet caught by a storm at sea. */
+  | {
+      type: 'FleetStorm';
+      fleetId: string;
+      owner: string;
+      tile: number;
+      sunk: number;
+      ships: number;
+      crewLost: number;
+      troopsLost: number;
+      lostAll: boolean;
+    }
+  | {
+      /** Phase 17b-2: an army lost men to the cold (N7) or a sandstorm (N8). */
+      type: 'WeatherLoss';
+      kind: 'cold' | 'sand';
+      armyId: string;
+      owner: string;
+      tile: number;
+      men: number;
+      lostAll: boolean;
+    }
   | CombatEvent
   | LifeEvent
   | StoryEventLog

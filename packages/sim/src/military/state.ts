@@ -5,6 +5,8 @@ export interface ArmyUnit {
   exp: number;
   /** A leader's guard: the character it protects (Phase 4). */
   guardOf?: string;
+  /** Phase 17b (N7): winters spent in the snow; troops from warm lands get used to the cold. */
+  winters?: number;
 }
 
 export interface ArmyState {

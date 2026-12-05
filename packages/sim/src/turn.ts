@@ -50,6 +50,7 @@ import {
 } from './economy/formulas.ts';
 import type { FactionState, SettlementState } from './economy/state.ts';
 import { isNorthernRow, isSnowy } from './climate.ts';
+import { DEFAULT_WEATHER_RULES, weatherLosses } from './military/weather.ts';
 import { movementOf } from './military/armyCommands.ts';
 import { currentSnow, settlementsOn } from './military/movement.ts';
 import type { ArmyState } from './military/state.ts';
@@ -59,7 +60,13 @@ import { applyChooseEvent, resolveStories } from './events/story.ts';
 import { refreshTechBonus, yearlyTech } from './tech/tech.ts';
 import { resolveWorldEvents } from './events/world.ts';
 import { checkOutcome } from './victory.ts';
-import { applyFleetCommand, fleetUpkeep, isFleetCommand, launchShip } from './military/fleets.ts';
+import {
+  applyFleetCommand,
+  fleetUpkeep,
+  isFleetCommand,
+  launchShip,
+  seaStorms,
+} from './military/fleets.ts';
 import type { GameEvent } from './events.ts';
 import { nextInt, rollBp, type RngState } from './rng.ts';
 import type { GameState } from './state.ts';
@@ -650,6 +657,27 @@ export function resolveTurn(world: World, stateIn: GameState, rngIn: RngState): 
       if (units.length) armies[aid] = { ...a, units };
       else delete armies[aid];
     }
+    // Phase 17b-2: the cold hurts troops from warm lands (N7), sandstorms strike in the desert (N8).
+    events.push(
+      ...weatherLosses(
+        world,
+        world.army.weather ?? DEFAULT_WEATHER_RULES,
+        { ...state.meta, pacing },
+        armies,
+        (a) => {
+          const row = Math.floor(a.tile / map.cols);
+          const level = isNorthernRow(row) ? snow.north : snow.south;
+          return {
+            onSnow: isSnowy(map.snowTier[a.tile] ?? 255, level),
+            winterTurn: date.season !== 'summer',
+            desert: map.terrainKeys[map.terrain[a.tile]!] === 'desert',
+            inOwnTown: settlementsOn(world, a.tile).some(
+              (sid) => settlements[sid]?.owner === a.owner,
+            ),
+          };
+        },
+      ),
+    );
   }
   // Sieges: lift abandoned ones, build equipment, starve garrisons out of supplies (brief §5.9).
   {
@@ -822,6 +850,10 @@ export function resolveTurn(world: World, stateIn: GameState, rngIn: RngState): 
   const fleetTurn = fleetUpkeep(world, after);
   after = fleetTurn.state;
   events.push(...fleetTurn.events);
+  // Phase 17b (N6): storms at sea, where the fleets ended their voyages.
+  const storms = seaStorms(world, after);
+  after = storms.state;
+  events.push(...storms.events);
   const turnly = turnlyDiplomacy(after);
   after = turnly.state;
   events.push(...turnly.events);

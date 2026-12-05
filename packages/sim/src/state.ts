@@ -26,7 +26,7 @@ import type { Campaign, Outcome } from './victory.ts';
 export const DIFFICULTIES = ['easy', 'normal', 'hard', 'very_hard'] as const;
 export type Difficulty = (typeof DIFFICULTIES)[number];
 
-export const SAVE_VERSION = 18;
+export const SAVE_VERSION = 19;
 
 export interface PlayerSlot {
   id: string;

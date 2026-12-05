@@ -542,6 +542,10 @@ export const RegionPolygonsFileSchema = z
   .strict();
 export type RegionPolygonsFile = z.infer<typeof RegionPolygonsFileSchema>;
 
+/** Phase 17b (N7): home climates of cultures. */
+export const HOME_CLIMATES = ['tropical', 'warm', 'temperate', 'cold', 'desert', 'steppe'] as const;
+export type HomeClimate = (typeof HOME_CLIMATES)[number];
+
 export const CultureSchema = z
   .object({
     id: IdSchema,
@@ -554,6 +558,8 @@ export const CultureSchema = z
     hasCamels: z.boolean(),
     hasElephants: z.boolean(),
     deepWater: z.boolean(),
+    /** Phase 17b (N7): the climate its people are used to; warm, tropical and desert peoples suffer in snow. */
+    homeClimate: z.enum(HOME_CLIMATES).optional(),
     /** Unique building chain id; null until the culture's content is written (Phase 6b for the full world). */
     uniqueBuilding: IdSchema.nullable(),
     /** Phase 9: the culture group (one of the 16 original cultures) this regional culture belongs to. */

@@ -9,6 +9,10 @@ import { canSailDeep, type World } from '../economy/world.ts';
 import type { GameEvent } from '../events.ts';
 import type { GameState } from '../state.ts';
 import { sortedIds, stableIds } from '../util/sortedIds.ts';
+import { deriveRng, rollBp, seedRng } from '../rng.ts';
+import { dateOfTurn } from '../calendar.ts';
+import { TILES_PER_DEG, TOP_LAT } from '../data/mapFormat.ts';
+import { alliesOf } from '../diplomacy/relations.ts';
 import {
   bridgeOpen,
   currentSnow,
@@ -586,6 +590,116 @@ export function fleetUpkeep(
     }
   }
   return { state: { ...s, settlements }, events };
+}
+
+/**
+ * Phase 17b (owner request N6): storms at sea. Each fleet away from a friendly harbour may be
+ * caught by a storm: rare in coastal water, more likely on the open ocean, and several times
+ * more likely in the storm seasons (`sea.stormSeasons`). Ships sink, crews and troops aboard are
+ * lost. The rolls come from the game's seed and the turn, not from the turn's random stream.
+ */
+export function seaStorms(
+  world: World,
+  state: GameState,
+): { state: GameState; events: GameEvent[] } {
+  const rules = world.army;
+  const chance = rules.stormChanceBp;
+  if (!world.map || !chance?.length) return { state, events: [] };
+  const map = world.map;
+  const pacing = state.meta.pacing;
+  const season = dateOfTurn(state.meta.turn, pacing, state.meta.startYear).season;
+  const seasons = rules.stormSeasons ?? [];
+  const sinkBp = rules.stormSinkBp ?? 0;
+  const lossBp = rules.stormLossBp ?? 0;
+  // Harbours of each realm and its allies are safe.
+  const harbours = new Map<number, string[]>();
+  for (const sid of stableIds(state.settlements)) {
+    const h = harbourTile(world, sid);
+    if (h === null) continue;
+    const list = harbours.get(h) ?? [];
+    list.push(state.settlements[sid]!.owner);
+    harbours.set(h, list);
+  }
+  let rng = deriveRng(seedRng(state.meta.seed), (state.meta.turn * 2654435761 + 0x57041) >>> 0);
+  let fleets = state.fleets;
+  const events: GameEvent[] = [];
+  for (const id of sortedIds(state.fleets)) {
+    const f = state.fleets[id]!;
+    const owners = harbours.get(f.tile);
+    if (owners?.some((o) => o === f.owner || alliesOf(state, f.owner).includes(o))) continue;
+    const open = map.terrainKeys[map.terrain[f.tile]!] === 'deep_ocean';
+    let bp = chance[open ? 1 : 0] ?? 0;
+    // One-year turns face two half-years of weather.
+    if (pacing === 1) bp *= 2;
+    const lat = Math.floor(
+      (TOP_LAT * TILES_PER_DEG - Math.floor(f.tile / map.cols)) / TILES_PER_DEG,
+    );
+    const lon = Math.floor((f.tile % map.cols) / TILES_PER_DEG) - 180;
+    for (let i = 0; i + 5 < seasons.length; i += 6) {
+      const inArea =
+        lat >= seasons[i]! &&
+        lat <= seasons[i + 1]! &&
+        lon >= seasons[i + 2]! &&
+        lon <= seasons[i + 3]!;
+      const inSeason = season === null || (season === 'summer' ? 0 : 1) === seasons[i + 4];
+      if (inArea && inSeason) {
+        bp = Math.trunc((bp * seasons[i + 5]!) / 100);
+        break;
+      }
+    }
+    let hit: boolean;
+    [hit, rng] = rollBp(rng, Math.min(10000, bp));
+    if (!hit) continue;
+    const ships: FleetShip[] = [];
+    let sunk = 0;
+    let crewLost = 0;
+    for (const ship of f.ships) {
+      let sinks: boolean;
+      [sinks, rng] = rollBp(rng, sinkBp);
+      if (sinks) {
+        sunk++;
+        crewLost += ship.men;
+        continue;
+      }
+      const lost = Math.trunc((ship.men * lossBp) / 10000);
+      crewLost += lost;
+      if (ship.men - lost > 0) ships.push({ ...ship, men: ship.men - lost });
+    }
+    // Troops aboard lose the usual share, and the share of the fleet that went down.
+    let carrying = f.carrying;
+    let troopsLost = 0;
+    if (carrying) {
+      const shareBp = Math.min(
+        10000,
+        lossBp + Math.trunc((sunk * 10000) / Math.max(1, f.ships.length)),
+      );
+      const units = carrying.units
+        .map((u) => {
+          const k = Math.trunc((u.men * shareBp) / 10000);
+          troopsLost += k;
+          return { ...u, men: u.men - k };
+        })
+        .filter((u) => u.men > 0);
+      carrying = units.length && ships.length ? { ...carrying, units } : null;
+      if (!carrying) troopsLost = f.carrying!.units.reduce((t, u) => t + u.men, 0);
+    }
+    const next = { ...fleets };
+    if (ships.length === 0) delete next[id];
+    else next[id] = { ...f, ships, carrying };
+    fleets = next;
+    events.push({
+      type: 'FleetStorm',
+      fleetId: id,
+      owner: f.owner,
+      tile: f.tile,
+      sunk,
+      ships: f.ships.length,
+      crewLost,
+      troopsLost,
+      lostAll: ships.length === 0,
+    });
+  }
+  return fleets === state.fleets ? { state, events } : { state: { ...state, fleets }, events };
 }
 
 export const EMPTY_FLEETS: Record<string, FleetState> = {};

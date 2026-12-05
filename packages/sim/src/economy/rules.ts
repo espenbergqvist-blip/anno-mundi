@@ -125,8 +125,19 @@ export function armyRulesFrom(balance: Balance): ArmyRules {
     snowCostPct: get('army.snowCostPct') as number,
     riverCrossingCost: get('army.riverCrossingCost') as number,
     fleetMovement: get('army.fleetMovement') as number,
+    stormChanceBp: get('sea.stormChanceBp') as number[],
+    stormSeasons: get('sea.stormSeasons') as number[],
+    stormSinkBp: get('sea.stormSinkBp') as number,
+    stormLossBp: get('sea.stormLossBp') as number,
     battleCostPct: get('army.battleCostPct') as number,
     attritionBp: get('army.attritionBp') as number[],
+    weather: {
+      coldBp: get('attrition.coldBp') as number[],
+      coldTownPct: get('attrition.coldTownPct') as number,
+      acclimatiseWinters: get('attrition.acclimatiseWinters') as number,
+      sandstormChanceBp: get('attrition.sandstormChanceBp') as number[],
+      sandstormLossBp: get('attrition.sandstormLossBp') as number[],
+    },
     captainCommand: get('army.captainCommand') as number[],
   };
 }

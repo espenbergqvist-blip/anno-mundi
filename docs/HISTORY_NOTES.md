@@ -615,3 +615,16 @@ All values are `estimated` from model knowledge and need verification.
 - **Siege works by wall level.** Ladders for palisades, rams for timber walls, towers for stone, engines (mangonels, trebuchets) for the greatest walls. In reality the choice depended on the ground, the era and the engineers available, not only on the wall.
 - **Camels and horses [U].** Horses unused to camels are said to shy from their sight and smell; ancient writers tell it of Cyrus at Sardis. How strong the effect was in medieval battles is uncertain; the game gives it a small morale cost (1 point).
 - **Archers on walls.** Height, cover and prepared stocks of missiles made defenders' archery more telling; the bonus grows with the wall (10% for a palisade to 30% for bastions).
+
+## Phase 17b-2: storms, cold and sandstorms
+
+All values are `estimated` from model knowledge and need verification.
+
+- **Storm seasons at sea.** Summer typhoons in the western Pacific and South China Sea; the summer monsoon in the Arabian Sea and Bay of Bengal, when Indian Ocean sailors avoided the open sea; winter gales in the North Atlantic, the North Sea and Baltic; the closed winter sailing season of the Mediterranean (roughly November to March); summer hurricanes in the Caribbean. The game draws each as a box of latitude and longitude, which is coarse.
+- **Home climates [U].** Every culture is given one of six home climates (tropical, warm, temperate, cold, desert, steppe) for the cold and sandstorm rules. These are broad simplifications of large and varied regions. Debatable choices:
+  - the Andes are `cold` because their heartland is the high plateau, though many Andean peoples lived in warm valleys and on the coast;
+  - Persian and Byzantine lands are `warm`, though Anatolia, Armenia and the Iranian plateau have hard winters;
+  - Kurdish and Caucasian peoples are `temperate`; mountain peoples are used to snow;
+  - Ethiopia is `warm` (highlands), not tropical.
+- **Cold and troops from warm lands.** Armies from warm lands did suffer in northern winters, but losses depended far more on supply, clothing and shelter than on origin. The game's rule (up to 10% a turn, none after three winters) is a game abstraction.
+- **Sandstorms.** Caravans and armies feared sandstorms, and desert peoples knew how to shelter from them. Real losses to sandstorms alone were usually smaller than to thirst and heat, which the game already counts as summer desert attrition.
