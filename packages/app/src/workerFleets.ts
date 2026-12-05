@@ -105,8 +105,11 @@ export function fleetOrder(
       reachable: number;
       /** Sails onto one of the realm's own fleets and joins it. */
       merge?: boolean;
+      /** Phase 17a (M12): sails up to this enemy fleet, to attack it on arrival. */
+      attack?: string;
     }
-  | { kind: 'attack' | 'land'; command: Command }
+  | { kind: 'attack'; command: Command; target: string; targetOwnerName: string }
+  | { kind: 'land'; command: Command }
   | { kind: 'none'; reason: string } {
   const f = s.fleets[fleetId];
   if (!f) return { kind: 'none', reason: 'no fleet' };
@@ -119,11 +122,33 @@ export function fleetOrder(
   if (enemy && !ownTarget) {
     const e = s.fleets[enemy]!;
     if (!isHostile(s, f.owner, e.owner)) return { kind: 'none', reason: 'notAtWar' };
+    const command: Command = {
+      type: 'AttackFleet',
+      factionId: f.owner,
+      fleetId,
+      targetFleetId: enemy,
+    };
+    const targetOwnerName = world.factions[e.owner]?.name ?? e.owner;
     if (chebyshev(world, f.tile, tile) <= 1)
-      return {
-        kind: 'attack',
-        command: { type: 'AttackFleet', factionId: f.owner, fleetId, targetFleetId: enemy },
-      };
+      return { kind: 'attack', command, target: enemy, targetOwnerName };
+    // Phase 17a (M12): further off, sail up beside it first (the route stops one tile short).
+    const route = findSeaPath(world, s, f.owner, f.tile, tile);
+    if (!route || route.tiles.length < 2) return { kind: 'none', reason: 'noRoute' };
+    const tiles = route.tiles.slice(0, -1);
+    let left = f.movement;
+    let reachable = 0;
+    for (const c of route.costs.slice(0, -1)) {
+      if (c > left) break;
+      left -= c;
+      reachable++;
+    }
+    return {
+      kind: 'move',
+      command: { type: 'MoveFleet', factionId: f.owner, fleetId, path: tiles },
+      tiles: tiles.map((t) => ({ col: t % cols, row: Math.floor(t / cols) })),
+      reachable,
+      attack: enemy,
+    };
   }
   if (!isSea(world, tile)) {
     if (f.carrying && chebyshev(world, f.tile, tile) <= 1)

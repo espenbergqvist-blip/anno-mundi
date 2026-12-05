@@ -75,6 +75,10 @@ export interface MilitarySettings {
   /** Highest wall multiplier the AI storms rather than besieges, by difficulty. */
   assaultMaxWallPct: readonly number[];
   fieldArmyPerSettlements: number;
+  /** Phase 17a (M12): a fleet hunts weaker enemy fleets this many tiles away. */
+  fleetHuntTiles: number;
+  /** A fleet attacks an enemy fleet only with this much of its strength, percent. */
+  fleetAttackRatioPct: number;
   pathNodes: number;
   /** Weighted A* for computer searches (`ai.pathHeuristicPct`); default 100 (exact). */
   pathHeuristicPct?: number;

@@ -305,12 +305,13 @@ export interface BattleReportView {
    * Phase 13b (battle pages): what the diagram replays, copied from the battle record. Optional
    * so a report without them still opens (the diagram then shows only the start and the end).
    */
-  kind?: 'field' | 'assault' | 'sally' | 'relief';
+  kind?: 'field' | 'assault' | 'sally' | 'relief' | 'sea';
   terrain?: string | null;
   river?: boolean;
   rounds?: number;
   decisive?: boolean;
-  outcome?: 'retreat' | 'destroyed' | 'captured-settlement' | 'held' | 'siege-begun';
+  outcome?:
+    'retreat' | 'destroyed' | 'captured-settlement' | 'held' | 'siege-begun' | 'sunk' | 'withdrew';
   /** The record's events, each with a short caption for the diagram's timeline. */
   events?: { kind: string; side: 'attacker' | 'defender'; round: number; caption: string }[];
   /** Armies at the start, for looking up their generals (null for a garrison). */

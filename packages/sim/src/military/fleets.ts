@@ -4,12 +4,13 @@
  * sea battles resolved like land battles. Open-ocean tiles need a deep-water culture.
  */
 import { z } from 'zod';
-import { resolveBattle, type BattleSideInput } from '../battle/resolver.ts';
+import { resolveBattle, type BattleSideInput, type Stance } from '../battle/resolver.ts';
 import { canSailDeep, type World } from '../economy/world.ts';
 import type { GameEvent } from '../events.ts';
 import type { GameState } from '../state.ts';
 import { sortedIds, stableIds } from '../util/sortedIds.ts';
 import { isHostile, occupancy, settlementsOn, tileOf } from './movement.ts';
+import { record } from './combat.ts';
 import type { ArmyState } from './state.ts';
 
 export interface FleetShip {
@@ -42,7 +43,14 @@ export const MoveFleetSchema = z
   })
   .strict();
 export const AttackFleetSchema = z
-  .object({ type: z.literal('AttackFleet'), factionId: Id, fleetId: Id, targetFleetId: Id })
+  .object({
+    type: z.literal('AttackFleet'),
+    factionId: Id,
+    fleetId: Id,
+    targetFleetId: Id,
+    /** Phase 17a (M12): the attacker's stance, chosen in the attack window (balanced if absent). */
+    stance: z.enum(['aggressive', 'balanced', 'defensive', 'hold']).optional(),
+  })
   .strict();
 export const EmbarkArmySchema = z
   .object({ type: z.literal('EmbarkArmy'), factionId: Id, armyId: Id, fleetId: Id })
@@ -360,8 +368,43 @@ export function applyFleetCommand(
       };
     }
     case 'AttackFleet':
-      return seaBattle(world, state, f.id, cmd.targetFleetId);
+      return seaBattle(world, state, f.id, cmd.targetFleetId, cmd.stance ?? 'balanced');
   }
+}
+
+/**
+ * Who fights whom in a sea battle (Phase 17a: shared with the attack window's odds): the ships as
+ * units, on open water. Null if either fleet is gone.
+ */
+export function seaBattleSides(
+  world: World,
+  state: GameState,
+  attackerId: string,
+  defenderId: string,
+  stance: Stance = 'balanced',
+): {
+  attacker: BattleSideInput;
+  defender: BattleSideInput;
+  field: { terrain: 'plains'; riverCrossing: false; wallPct: 100 };
+} | null {
+  const a = state.fleets[attackerId];
+  const d = state.fleets[defenderId];
+  if (!a || !d) return null;
+  const side = (fl: FleetState, st: Stance): BattleSideInput => ({
+    owner: fl.owner,
+    units: fl.ships.flatMap((s) => {
+      const unit = world.units[s.unit];
+      return unit ? [{ unit, men: s.men, exp: 0 }] : [];
+    }),
+    command: 2,
+    stance: st,
+    homeSoil: false,
+  });
+  return {
+    attacker: side(a, stance),
+    defender: side(d, 'balanced'),
+    field: { terrain: 'plains', riverCrossing: false, wallPct: 100 },
+  };
 }
 
 /** A sea battle: ships fight as units; losses sink ships; a destroyed fleet loses its army. */
@@ -370,26 +413,12 @@ export function seaBattle(
   state: GameState,
   attackerId: string,
   defenderId: string,
+  stance: Stance = 'balanced',
 ): { state: GameState; events: GameEvent[] } {
   const a = state.fleets[attackerId]!;
   const d = state.fleets[defenderId]!;
-  const side = (fl: FleetState): BattleSideInput => ({
-    owner: fl.owner,
-    units: fl.ships.flatMap((s) => {
-      const unit = world.units[s.unit];
-      return unit ? [{ unit, men: s.men, exp: 0 }] : [];
-    }),
-    command: 2,
-    stance: 'balanced',
-    homeSoil: false,
-  });
-  const r = resolveBattle(
-    world.battle,
-    side(a),
-    side(d),
-    { terrain: 'plains', riverCrossing: false, wallPct: 100 },
-    state.rng,
-  );
+  const inp = seaBattleSides(world, state, attackerId, defenderId, stance)!;
+  const r = resolveBattle(world.battle, inp.attacker, inp.defender, inp.field, state.rng);
   const after = (fl: FleetState, losses: number[]): FleetState | null => {
     const ships = fl.ships
       .map((s, i) => ({ ...s, men: s.men - (losses[i] ?? 0) }))
@@ -422,6 +451,24 @@ export function seaBattle(
     defender: d.owner,
     winner: r.winner === 'attacker' ? a.owner : d.owner,
   });
+  // Phase 17a (M12): a full battle record, so the report and the battle page open as on land.
+  const loserGone = r.winner === 'attacker' ? !nd : !na;
+  const crews = (fl: FleetState) => fl.ships.map((s) => ({ unit: s.unit, men: s.men, exp: 0 }));
+  events.unshift(
+    record(
+      'sea',
+      d.tile,
+      a.owner,
+      d.owner,
+      null,
+      null,
+      null,
+      crews(a).filter((u) => world.units[u.unit]),
+      crews(d).filter((u) => world.units[u.unit]),
+      r,
+      loserGone ? 'sunk' : 'withdrew',
+    ),
+  );
   return { state: { ...state, fleets, rng: r.rng }, events };
 }
 

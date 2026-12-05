@@ -260,6 +260,47 @@ describe('fleets (Phase 6b)', () => {
     });
   });
 
+  it('a sea battle leaves a full battle record for the report (Phase 17a, M12)', () => {
+    const fleet = (id: string, owner: string, col: number, ships: number) => ({
+      id,
+      owner,
+      tile: T(col, 203),
+      ships: Array.from({ length: ships }, () => ship()),
+      movement: 4000,
+      carrying: null,
+    });
+    const s = withFleets(
+      testGame(world),
+      { big: fleet('big', 'alpha', 110, 6), small: fleet('small', 'beta', 111, 1) },
+      ['alpha|beta'],
+    );
+    const r = applyCommands(world, s, [
+      {
+        type: 'AttackFleet',
+        factionId: 'alpha',
+        fleetId: 'big',
+        targetFleetId: 'small',
+        stance: 'aggressive',
+      },
+    ]);
+    const rec = r.events.find((e) => e.type === 'Battle');
+    expect(rec).toMatchObject({
+      kind: 'sea',
+      attacker: 'alpha',
+      defender: 'beta',
+      winner: 'attacker',
+      tile: T(111, 203),
+    });
+    // Sunk when the beaten fleet is gone, otherwise it drew off.
+    expect(rec?.type === 'Battle' && rec.outcome).toBe(
+      r.state.fleets['small'] ? 'withdrew' : 'sunk',
+    );
+    if (rec?.type === 'Battle') {
+      expect(rec.attackerUnits).toHaveLength(6);
+      expect(rec.defenderUnits).toHaveLength(1);
+    }
+  });
+
   it('a recruited ship puts to sea at the end of the turn', () => {
     const s0 = testGame(world);
     const s = {

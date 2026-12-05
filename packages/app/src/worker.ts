@@ -45,6 +45,7 @@ import {
   knownOwners,
   stanceOf,
   mayStormAfterBesieging,
+  seaBattleSides,
   garrisonUpkeepYear,
   growthBpYear,
   hashState,
@@ -1059,10 +1060,16 @@ function planRoute(armyId: string, col: number, row: number) {
 
 type BattleOrder =
   | { kind: 'army'; armyId: string; targetArmyId: string }
+  /** Phase 17a (M12): one fleet attacking another. */
+  | { kind: 'fleet'; fleetId: string; targetFleetId: string }
   | { kind: 'settlement'; armyId: string; settlementId: string; assault: boolean }
   | { kind: 'sally'; settlementId: string };
 
-function orderCommand(me: string, o: BattleOrder, stance: Stance): CombatCommand {
+function orderCommand(
+  me: string,
+  o: Exclude<BattleOrder, { kind: 'fleet' }>,
+  stance: Stance,
+): CombatCommand {
   if (o.kind === 'army')
     return {
       type: 'AttackArmy',
@@ -1085,10 +1092,66 @@ function orderCommand(me: string, o: BattleOrder, stance: Stance): CombatCommand
 }
 
 /** Everything the pre-battle dialog shows: both sides, the ground, and the odds per stance. */
+/** Phase 17a (M12): the attack window for a fleet attacking a fleet: both fleets and the odds. */
+function fleetPreview(o: Extract<BattleOrder, { kind: 'fleet' }>, me: string) {
+  const s = game();
+  const a = s.fleets[o.fleetId];
+  const d = s.fleets[o.targetFleetId];
+  if (!a || !d) return null;
+  const cmd: Command = {
+    type: 'AttackFleet',
+    factionId: me,
+    fleetId: o.fleetId,
+    targetFleetId: o.targetFleetId,
+  };
+  const check = applyCommands(world, s, [cmd]).events.find((e) => e.type === 'CommandRejected');
+  const reason = check && check.type === 'CommandRejected' ? check.reason : null;
+  const odds = STANCES.map((stance, i) => {
+    const inp = reason ? null : seaBattleSides(world, s, o.fleetId, o.targetFleetId, stance);
+    if (!inp) return { stance, winBp: null, attackerLoss: 0, defenderLoss: 0 };
+    const p = previewBattle(
+      world.battle,
+      inp.attacker,
+      inp.defender,
+      inp.field,
+      s.rng,
+      (s.meta.turn * 31 + i + 1) >>> 0,
+      PREVIEW_RESOLVES,
+    );
+    return {
+      stance,
+      winBp: p.attackerWinBp,
+      attackerLoss: p.attackerLoss,
+      defenderLoss: p.defenderLoss,
+    };
+  });
+  const side = (owner: string, ships: readonly { unit: string; men: number }[]) => ({
+    owner,
+    name: nameOfFaction(owner),
+    color: colorOf(owner),
+    units: unitRows(ships),
+    leader: null,
+  });
+  return {
+    reason,
+    stormOnly: false,
+    battle: true,
+    attacker: side(a.owner, a.ships),
+    defender: side(d.owner, d.ships),
+    terrain: 'sea' as string | null,
+    river: false,
+    wallPct: 100,
+    walled: false,
+    siege: null,
+    odds,
+  };
+}
+
 function battlePreview(o: BattleOrder) {
   const s = game();
   const me = playerFaction();
   if (!me) return null;
+  if (o.kind === 'fleet') return fleetPreview(o, me);
   const st = o.kind === 'army' ? null : s.settlements[o.settlementId];
   const wallPct = st ? wallPctOf(world, world.siege, st) : 100;
   const base = orderCommand(me, o, 'balanced');

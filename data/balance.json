@@ -871,6 +871,14 @@
     "value": [1, 2, 3, 3],
     "why": "Phase 13a: how many times an army may act in one turn while it has movement left (march then attack, or attack again after a victory, which costs a quarter of its movement: army.battleCostPct), at Easy, Normal, Hard and Very hard. Easy keeps one action; three at Normal let a realm at war take a dozen towns of a passive player in ten years, so Normal has two."
   },
+  "ai.fleetHuntTiles": {
+    "value": 40,
+    "why": "Phase 17a (owner request: naval battles must happen): a fleet at war hunts a clearly weaker enemy fleet up to this many tiles away, about one turn of sailing (army.fleetMovement 4000 = 40 open-sea tiles), so the chase can end in a fight next turn instead of drifting across oceans."
+  },
+  "ai.fleetAttackRatioPct": {
+    "value": 130,
+    "why": "Phase 6b, moved into balance.json in Phase 17a: a computer fleet attacks or hunts an enemy fleet only when its strength (crew × attack, defence and missile) is at least 130% of the enemy's, so it seeks fights it should win and does not throw ships away."
+  },
   "ai.maxWars": {
     "value": 2,
     "why": "AI factions avoid being in more than this many wars (brief §5.15)."

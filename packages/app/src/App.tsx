@@ -1630,7 +1630,12 @@ export function App({ map, worker }: { map: MapInput; worker: Comlink.Remote<Wor
     async (order: BattleOrder, title: string) => {
       const preview = await worker.battlePreview(order);
       if (!preview) return;
-      const kind = order.kind === 'army' ? 'army' : order.kind === 'sally' ? 'sally' : 'settlement';
+      const kind =
+        order.kind === 'army' || order.kind === 'fleet'
+          ? 'army'
+          : order.kind === 'sally'
+            ? 'sally'
+            : 'settlement';
       setBattle({ order, target: { kind, title }, preview });
     },
     [worker],
@@ -1735,6 +1740,16 @@ export function App({ map, worker }: { map: MapInput; worker: Comlink.Remote<Wor
         flash(t(o.reason === 'notAtWar' ? 'battle.notAtWar' : `fleet.${o.reason}`, { owner: '' }));
         return;
       }
+      // Phase 17a (M12): attacking a fleet opens the attack window with the odds, as on land.
+      const attackWindow = async (target: string, ownerName: string) =>
+        openBattle(
+          { kind: 'fleet', fleetId, targetFleetId: target },
+          t('battle.titleFleet', { owner: ownerName }),
+        );
+      if (o.kind === 'attack') {
+        await attackWindow(o.target, o.targetOwnerName);
+        return;
+      }
       const events = await send(o.command);
       viewRef.current?.setPathPreview(null);
       // Joined another fleet: keep the joined fleet selected.
@@ -1743,8 +1758,14 @@ export function App({ map, worker }: { map: MapInput; worker: Comlink.Remote<Wor
         setFleetSel(merged.fleetId);
         flash(t('fleet.merged'));
       } else if (o.kind === 'move' && o.merge && events) flash(t('fleet.mergeLater'));
+      // Sailed up to an enemy fleet: attack it now if there is movement left.
+      if (o.kind === 'move' && o.attack && events) {
+        const again = await worker.fleetOrder(fleetId, col, row);
+        if (again.kind === 'attack') await attackWindow(again.target, again.targetOwnerName);
+        else flash(t('fleet.attackLater'));
+      }
     },
-    [worker, send, flash],
+    [worker, send, flash, openBattle],
   );
 
   const moveAgent = useCallback(
@@ -1815,7 +1836,9 @@ export function App({ map, worker }: { map: MapInput; worker: Comlink.Remote<Wor
       void worker.fleetOrder(fleetSel, tile.col, tile.row).then((o) => {
         if (seq !== hoverSeq.current) return;
         viewRef.current?.setPathPreview(
-          o.kind === 'move' ? { tiles: o.tiles, reachable: o.reachable, attack: false } : null,
+          o.kind === 'move'
+            ? { tiles: o.tiles, reachable: o.reachable, attack: o.attack !== undefined }
+            : null,
         );
       });
       return;
@@ -1860,17 +1883,25 @@ export function App({ map, worker }: { map: MapInput; worker: Comlink.Remote<Wor
               targetArmyId: o.targetArmyId,
               stance: c.stance,
             }
-          : o.kind === 'sally'
-            ? { type: 'Sally', factionId: f, settlementId: o.settlementId, stance: c.stance }
-            : {
-                type: 'AttackSettlement',
+          : o.kind === 'fleet'
+            ? {
+                type: 'AttackFleet',
                 factionId: f,
-                armyId: o.armyId,
-                settlementId: o.settlementId,
+                fleetId: o.fleetId,
+                targetFleetId: o.targetFleetId,
                 stance: c.stance,
-                assault: c.assault,
-                onCapture: c.onCapture,
-              };
+              }
+            : o.kind === 'sally'
+              ? { type: 'Sally', factionId: f, settlementId: o.settlementId, stance: c.stance }
+              : {
+                  type: 'AttackSettlement',
+                  factionId: f,
+                  armyId: o.armyId,
+                  settlementId: o.settlementId,
+                  stance: c.stance,
+                  assault: c.assault,
+                  onCapture: c.onCapture,
+                };
       const events = await send(cmd);
       if (!events) return;
       const fought = events.find((e) => e.type === 'Battle');

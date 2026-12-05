@@ -54,6 +54,17 @@ function Scenery({ terrain, seed }: { terrain: string | null; seed: number }) {
   const items: ReactNode[] = spots.map((p, i) => {
     const k = `s${i}`;
     switch (g) {
+      case 'sea':
+        // Phase 17a (M12): waves for a fight at sea.
+        return (
+          <path
+            key={k}
+            d={`M${p.x - 14} ${p.y}q3.5 -4 7 0t7 0t7 0t7 0`}
+            fill="none"
+            stroke={WATER}
+            strokeWidth={1.6}
+          />
+        );
       case 'hills':
         return (
           <g key={k}>

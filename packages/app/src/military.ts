@@ -72,7 +72,8 @@ export function battleReport(e: BattleRecord, me: string | null, turn = 0): Batt
   const place = e.settlement ? nameOf(e.settlement) : placeName(e.tile);
   const attacker = factionName(e.attacker);
   const defender = factionName(e.defender);
-  const ground = groundAt(e.tile);
+  // Phase 17a (M12): a sea fight is told on open water.
+  const ground = e.kind === 'sea' ? { terrain: 'sea', river: false } : groundAt(e.tile);
   const words = {
     place,
     attacker,
@@ -156,18 +157,7 @@ export function militaryLines(
         });
         break;
       }
-      case 'SeaBattle':
-        if (involves(e.attacker, e.defender))
-          lines.push({
-            kind: 'battle',
-            mine: true,
-            text: t('summary.seaBattle', {
-              attacker: factionName(e.attacker),
-              defender: factionName(e.defender),
-              winner: factionName(e.winner),
-            }),
-          });
-        break;
+      // (Sea battles: since Phase 17a their battle record gives the line and the report.)
       case 'FleetDestroyed':
         if (involves(e.owner))
           lines.push({

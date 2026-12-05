@@ -1,6 +1,7 @@
 /**
  * Fleet AI (Phase 6b): realms at war keep a small fleet. Each turn every fleet attacks a clearly
- * weaker enemy fleet beside it, or sails towards the nearest enemy harbour to blockade it.
+ * weaker enemy fleet beside it, hunts one within reach (Phase 17a), or sails towards the nearest
+ * enemy harbour to blockade it.
  * Work is capped in deterministic units (one route search per fleet, from the shared budget).
  */
 import {
@@ -48,7 +49,7 @@ export function decideFleets(
       return (
         isHostile(state, faction, e.owner) &&
         chebyshev(world, f.tile, e.tile) <= 1 &&
-        fleetStrength(world, f) * 100 >= fleetStrength(world, e) * 130
+        fleetStrength(world, f) * 100 >= fleetStrength(world, e) * settings.fleetAttackRatioPct
       );
     });
     if (prey) {
@@ -56,6 +57,39 @@ export function decideFleets(
       continue;
     }
     if (!atWarWith.length || !budget.spend()) continue;
+    // 1b. Phase 17a (M12): hunt the nearest clearly weaker enemy fleet within reach, sailing up
+    // beside it (the attack follows when alongside).
+    let quarry: FleetState | null = null;
+    let near = settings.fleetHuntTiles + 1;
+    for (const o of stableIds(state.fleets)) {
+      const e = state.fleets[o]!;
+      if (!isHostile(state, faction, e.owner)) continue;
+      const d = chebyshev(world, f.tile, e.tile);
+      if (d >= near || d <= 1) continue;
+      if (fleetStrength(world, f) * 100 < fleetStrength(world, e) * settings.fleetAttackRatioPct)
+        continue;
+      near = d;
+      quarry = e;
+    }
+    if (quarry) {
+      const chase = findSeaPath(
+        world,
+        state,
+        faction,
+        f.tile,
+        quarry.tile,
+        Math.trunc(settings.pathNodes / 4),
+      );
+      if (chase && chase.tiles.length >= 2) {
+        out.push({
+          type: 'MoveFleet',
+          factionId: faction,
+          fleetId: id,
+          path: chase.tiles.slice(0, -1),
+        });
+        continue;
+      }
+    }
     // 2. Blockade the nearest enemy harbour (by distance from the fleet).
     let goal: number | null = null;
     let best = Number.MAX_SAFE_INTEGER;

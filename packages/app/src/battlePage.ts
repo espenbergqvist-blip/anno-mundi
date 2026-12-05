@@ -79,6 +79,7 @@ export function battleName(e: BattleRecord, w: BattleWords): string {
       params,
     );
   if (e.kind === 'sally') return pick('bpage.name.sally', w.seed, 0, params);
+  if (e.kind === 'sea') return pick('bpage.name.sea', w.seed, 0, params);
   if (e.kind === 'relief')
     return pick(
       e.winner === 'attacker' ? 'bpage.name.relief' : 'bpage.name.reliefFailed',

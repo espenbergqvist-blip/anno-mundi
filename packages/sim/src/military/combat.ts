@@ -129,7 +129,8 @@ export interface BattleRecord {
   attackerArmy: string | null;
   defenderArmy: string | null;
   settlement: string | null;
-  kind: 'field' | 'assault' | 'sally' | 'relief';
+  /** 'sea': fleet against fleet (Phase 17a, M12). */
+  kind: 'field' | 'assault' | 'sally' | 'relief' | 'sea';
   winner: 'attacker' | 'defender';
   decisive: boolean;
   rounds: number;
@@ -138,7 +139,15 @@ export interface BattleRecord {
   strength: { attacker: number; defender: number }[];
   events: BattleEvent[];
   /** What happened afterwards. */
-  outcome: 'retreat' | 'destroyed' | 'captured-settlement' | 'held' | 'siege-begun';
+  outcome:
+    | 'retreat'
+    | 'destroyed'
+    | 'captured-settlement'
+    | 'held'
+    | 'siege-begun'
+    /** At sea (Phase 17a): the losing fleet was sunk, or it drew off. */
+    | 'sunk'
+    | 'withdrew';
   /** Armies that joined from next to the battle (owner request, December 2026). */
   joined?: { armyId: string; owner: string; side: 'attacker' | 'defender' }[];
 }
@@ -314,7 +323,8 @@ export function mayStormAfterBesieging(
 function withoutFresh(
   siegeState: NonNullable<SettlementState['siege']>,
 ): NonNullable<SettlementState['siege']> {
-  const { fresh: _fresh, ...rest } = siegeState;
+  const rest = { ...siegeState };
+  delete rest.fresh;
   return rest;
 }
 
@@ -440,7 +450,7 @@ function capture(
   };
 }
 
-function record(
+export function record(
   kind: BattleRecord['kind'],
   tile: number,
   attacker: string,

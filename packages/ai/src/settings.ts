@@ -52,6 +52,8 @@ export function militarySettingsFrom(balance: Balance): MilitarySettings {
     attackMinBp: v('ai.attackMinBpByDifficulty') as number[],
     assaultMaxWallPct: v('ai.assaultMaxWallPctByDifficulty') as number[],
     fieldArmyPerSettlements: v('ai.fieldArmyPerSettlements') as number,
+    fleetHuntTiles: v('ai.fleetHuntTiles') as number,
+    fleetAttackRatioPct: v('ai.fleetAttackRatioPct') as number,
     pathNodes: v('ai.budget.regional.pathNodes') as number,
     pathHeuristicPct: v('ai.pathHeuristicPct') as number,
     aiResolves: v('battle.aiResolves') as number,
