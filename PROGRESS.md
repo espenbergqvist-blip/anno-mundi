@@ -12,7 +12,7 @@ Plan: `docs/PHASE17_PLAN.md`. Built and tested on 5 December 2026.
 - **Save format 17** (siege `fresh`, `rules.snowShiftMax`), with a migration and a format-16 fixture.
 - **Golden hash changed on purpose** to `31156dc7e950bf39` (only the save version differs).
 
-Report: `docs/PHASE17A_REPORT.md`; playtest: `docs/PLAYTEST_PHASE_17A.md`. Waiting for the owner's approval.
+**Approved by the owner on 5 December 2026, tagged `phase-17a`, merged to `main` and deployed.** Report: `docs/PHASE17A_REPORT.md`; playtest: `docs/PLAYTEST_PHASE_17A.md`.
 
 **Phase 16b — Ready for the world, part 2: ready for players** (Build Prompt v3, Pillars F7 and H). Started 3 December 2026 on the `phase-16b` branch. Owner decisions: about 30 achievements, all visible; games enter the Hall of Chronicles at their end or when the player chooses; the owner sits beside each newcomer in the playtests; build first (part 1), then pause for the playtests and fix their findings (part 2). Plan: `docs/PHASE16_PLAN.md` (16b section). **Part 1 built and tested on 3 December 2026:** 35 achievements, the Hall of Chronicles, screenshot tests (22 windows and screens compared with approved pictures; 8 map views pictured and checked to draw), sound tests with a fairer loudness rule, the playtest kit (`docs/playtest/`), and two owner bug reports (the empty-garrison line; unit icons in training, 97 unit types). Also fixed: the worker now plays the scenario named in the address; quick turns can no longer save the same turn twice and skip one. **Part 1 approved by the owner on 3 December 2026, tagged `phase-16b-part1`, merged to `main` and deployed.** Part 2 (the owner's playtests and their fixes) follows. Report: `docs/PHASE16B_REPORT.md`; playtest: `docs/PLAYTEST_PHASE_16B.md`.
 
