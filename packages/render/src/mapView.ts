@@ -21,7 +21,13 @@ import {
   type Lod,
 } from './camera.ts';
 import { paintChunk } from './chunkPainter.ts';
-import { drawMinimapBase, drawMinimapView, minimapToTile, paintUnknown, UNCHARTED_RGB } from './minimap.ts';
+import {
+  drawMinimapBase,
+  drawMinimapView,
+  minimapToTile,
+  paintUnknown,
+  UNCHARTED_RGB,
+} from './minimap.ts';
 import {
   NO_SNOW_LEVELS,
   paintPoliticalChunk,

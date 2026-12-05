@@ -3,13 +3,7 @@
  * screen asks for it six times (the game view, armies, agents, fleets, the fog itself, the 3D
  * towns); it is a byte per map tile, stamped around every settlement, army, fleet and agent.
  */
-import {
-  knownTiles,
-  knowsSettlement,
-  visibleTiles,
-  type GameState,
-  type World,
-} from '@anno/sim';
+import { knownTiles, knowsSettlement, visibleTiles, type GameState, type World } from '@anno/sim';
 
 const cache = new WeakMap<GameState, Map<string, Uint8Array>>();
 

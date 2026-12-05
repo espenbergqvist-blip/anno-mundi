@@ -12,7 +12,15 @@ import {
   militarySettingsFrom,
   playTurn,
 } from '@anno/ai';
-import { hashState, isSea, makeSave, newGame, sortedIds, type GameState } from '@anno/sim';
+import {
+  hashState,
+  isSea,
+  knowsSettlement,
+  makeSave,
+  newGame,
+  sortedIds,
+  type GameState,
+} from '@anno/sim';
 import { gzipSync, strToU8 } from 'fflate';
 import { loadWorld } from './lib/world.ts';
 import { PacingTracker, type PacingResult } from './lib/pacing.ts';
@@ -30,6 +38,11 @@ const pacing = Number(arg('pacing', 2)) as 1 | 2;
 /** Phase 17b-2 (N11): easy, normal, hard or very_hard (computer bonuses as in a new game). */
 const difficulty = arg('difficulty', 'normal') as 'easy' | 'normal' | 'hard' | 'very_hard';
 const DIFFICULTIES = ['easy', 'normal', 'hard', 'very_hard'] as const;
+/** Phase 17c-3 (J3): play with starting maps of the known world (`--historical-maps`). */
+const historicalMaps = process.argv.includes('--historical-maps');
+/** Towns that mark the Americas and the Old World, for the knowledge facts. */
+const AMERICAS_MARK = ['cholula', 'tiwanaku', 'cahokia'];
+const OLD_WORLD_MARK = ['rome', 'cairo', 'kaifeng', 'baghdad'];
 /** Brief §10 Phase 7: gunpowder counts as reaching the Mediterranean when a realm holding one of these has it. */
 const MEDITERRANEAN = [
   'constantinople',
@@ -76,6 +89,8 @@ interface SeedResult {
   /** Phase 17c-2 (J4): ocean voyages: first Ocean navigation, voyage events, fleets lost beyond their waters. */
   oceans: string[];
   lostBeyond: number;
+  /** Phase 17c-3 (J3): average share of the known world's towns per realm (start → end), first crossings of knowledge. */
+  knowledge: string[];
   crises: string[];
   /** Phase 15b: quiet turns, collapses and the largest realm's share in 1350. */
   pacing: PacingResult | null;
@@ -201,6 +216,26 @@ function invariants(s: GameState): string[] {
   return out;
 }
 
+/** Average percentage of all towns a living realm knows (100 without starting maps). */
+function knownTownsPct(st: GameState): number {
+  const realms = sortedIds(st.factions).filter((f) => f !== 'rebels' && st.knowledge?.[f]);
+  if (!realms.length) return 100;
+  const towns = sortedIds(st.settlements);
+  let sum = 0;
+  for (const f of realms)
+    sum += towns.filter((sid) => knowsSettlement(world, st, f, sid)).length / towns.length;
+  return Math.round((sum * 100) / realms.length);
+}
+const isAmerican = (f: string) => {
+  const c = world.factions[f]?.culture ?? '';
+  const g = world.cultures[c]?.group ?? c;
+  return ['mesoamerica', 'andes', 'americas_oceania'].includes(g) && c !== 'polynesian';
+};
+const isNorse = (f: string) => {
+  const c = world.factions[f]?.culture ?? '';
+  return (world.cultures[c]?.group ?? c) === 'norse_gaelic';
+};
+
 const results: SeedResult[] = [];
 for (let seed = seedStart; seed < seedStart + seeds; seed++) {
   let s = newGame(world, {
@@ -211,6 +246,7 @@ for (let seed = seedStart; seed < seedStart + seeds; seed++) {
     winterSeverityBp: winter,
     players: [{ id: 'p1', factionId: null }],
     startingTreasury: scenario.startingTreasury,
+    ...(historicalMaps ? { historicalMaps: true } : {}),
     difficulty: {
       level: difficulty,
       aiIncomePct:
@@ -223,6 +259,7 @@ for (let seed = seedStart; seed < seedStart + seeds; seed++) {
         ] ?? 100,
     },
   });
+  const knowledgeStartPct = knownTownsPct(s);
   const r: SeedResult = {
     seed,
     turns,
@@ -244,6 +281,7 @@ for (let seed = seedStart; seed < seedStart + seeds; seed++) {
     ambitionsDone: 0,
     oceans: [],
     lostBeyond: 0,
+    knowledge: [],
     crises: [],
     pacing: null,
     seaBattles: 0,
@@ -303,6 +341,21 @@ for (let seed = seedStart; seed < seedStart + seeds; seed++) {
         return !!o && (st.factions[o]?.techs ?? []).includes('gunpowder_bombs');
       });
       if (hit) r.gunpowderMedYear = st.meta.startYear + Math.floor(st.meta.turn / st.meta.pacing);
+    }
+    // Phase 17c-3: the first Old World realm (not Norse) to know an American town, and the reverse.
+    if (historicalMaps && (t + 1) % 10 === 0) {
+      const st = res.state;
+      const year = st.meta.startYear + Math.floor(st.meta.turn / st.meta.pacing);
+      const tag = (k: string) => r.knowledge.some((x) => x.startsWith(k));
+      for (const f of sortedIds(st.factions)) {
+        if (f === 'rebels' || !st.knowledge?.[f]) continue;
+        const american = isAmerican(f);
+        const marks = american ? OLD_WORLD_MARK : AMERICAS_MARK;
+        const key = american ? 'americas_know_old_world' : 'old_world_knows_americas';
+        if (tag(key) || (!american && isNorse(f))) continue;
+        const m = marks.find((sid) => !!st.settlements[sid] && knowsSettlement(world, st, f, sid));
+        if (m) r.knowledge.push(`${key}@${year} (${f}: ${m})`);
+      }
     }
     if (t + 1 === 100) {
       const playable = scenario.playableFactions;
@@ -381,6 +434,7 @@ for (let seed = seedStart; seed < seedStart + seeds; seed++) {
   for (const f of sortedIds(s.factions)) r.treasuries[f] = s.factions[f]!.treasury;
   r.alliances = Object.values(s.relations).filter((x) => x.stance === 'alliance').length;
   r.fleetsAtEnd = Object.keys(s.fleets).length;
+  if (historicalMaps) r.knowledge.unshift(`towns known ${knowledgeStartPct}%→${knownTownsPct(s)}%`);
   r.memoryMb = Math.round(process.memoryUsage().rss / 1048576);
   r.saveKb = Math.round(
     gzipSync(strToU8(JSON.stringify(makeSave(s, [], 'longrun'))), { level: 6 }).length / 1024,
@@ -417,7 +471,7 @@ for (let seed = seedStart; seed < seedStart + seeds; seed++) {
   r.avgTurnMsPer100 = r.avgTurnMsPer100.map((x) => Math.round(x));
   results.push(r);
   console.log(
-    `seed ${seed}: ${turns} turns, worst turn ${r.worstTurnMs} ms (turn ${r.worstTurnAt}), average per 100 turns ${r.avgTurnMsPer100.join('/')} ms, wars ${r.wars}, battles ${r.battles}, captures ${r.captures} (first turn ${r.firstCaptureTurn ?? '—'}), riots ${r.riots}, revolts ${r.revolts}, invariant failures ${r.invariantFailures.length}; successions ${r.successions}, dynasties ended ${r.dynastiesEnded.join(' ') || 'none'}, realms conquered ${r.realmsConquered.join(' ') || 'none'}, living characters ${r.livingCharacters}, agents recruited ${r.agentsRecruited}, agent actions ${r.agentActions} (${r.agentSuccesses} succeeded), deals ${r.deals}, sanctioned wars ${r.sanctionedWars}, realm events ${r.stories}, sea battles ${r.seaBattles}, blockades ${r.blockades}, fleets at end ${r.fleetsAtEnd}, AI budget (highest realm average) ${r.maxAvgBudgetPct}% (${r.maxAvgBudgetRealm}), memory ${r.memoryMb} MB (live heap ${r.liveHeapMb ?? '—'} MB), save ${r.saveKb} KB, gunpowder in the Mediterranean ${r.gunpowderMedYear ?? 'not yet'}, largest realm ${r.maxSharePct}% (${r.maxShareRealm}), playable alive at turn 100 ${r.playableAliveAt100Pct ?? '—'}%, alliances at end ${r.alliances}; ambition steps ${r.ambitionSteps}, ambitions fulfilled ${r.ambitionsDone}; oceans ${r.oceans.join(' ') || 'none'}, fleets lost beyond their waters ${r.lostBeyond}; crises ${r.crises.join('; ') || 'none'}; quiet turns per 100 ${r.pacing?.quietPctPer100.join('/')}%, longest quiet stretch (median) ${r.pacing?.medianLongestQuiet}, collapses ${r.pacing?.collapses.length} (${r.pacing?.collapses.join(' ') || 'none'}), largest realm in ${r.pacing?.shareAtYear?.year ?? 1350} ${r.pacing?.shareAtYear ? `${r.pacing.shareAtYear.pct}% (${r.pacing.shareAtYear.realm})` : '—'}`,
+    `seed ${seed}: ${turns} turns, worst turn ${r.worstTurnMs} ms (turn ${r.worstTurnAt}), average per 100 turns ${r.avgTurnMsPer100.join('/')} ms, wars ${r.wars}, battles ${r.battles}, captures ${r.captures} (first turn ${r.firstCaptureTurn ?? '—'}), riots ${r.riots}, revolts ${r.revolts}, invariant failures ${r.invariantFailures.length}; successions ${r.successions}, dynasties ended ${r.dynastiesEnded.join(' ') || 'none'}, realms conquered ${r.realmsConquered.join(' ') || 'none'}, living characters ${r.livingCharacters}, agents recruited ${r.agentsRecruited}, agent actions ${r.agentActions} (${r.agentSuccesses} succeeded), deals ${r.deals}, sanctioned wars ${r.sanctionedWars}, realm events ${r.stories}, sea battles ${r.seaBattles}, blockades ${r.blockades}, fleets at end ${r.fleetsAtEnd}, AI budget (highest realm average) ${r.maxAvgBudgetPct}% (${r.maxAvgBudgetRealm}), memory ${r.memoryMb} MB (live heap ${r.liveHeapMb ?? '—'} MB), save ${r.saveKb} KB, gunpowder in the Mediterranean ${r.gunpowderMedYear ?? 'not yet'}, largest realm ${r.maxSharePct}% (${r.maxShareRealm}), playable alive at turn 100 ${r.playableAliveAt100Pct ?? '—'}%, alliances at end ${r.alliances}; ambition steps ${r.ambitionSteps}, ambitions fulfilled ${r.ambitionsDone}; oceans ${r.oceans.join(' ') || 'none'}, fleets lost beyond their waters ${r.lostBeyond}; knowledge ${r.knowledge.join(' ') || 'all known'}; crises ${r.crises.join('; ') || 'none'}; quiet turns per 100 ${r.pacing?.quietPctPer100.join('/')}%, longest quiet stretch (median) ${r.pacing?.medianLongestQuiet}, collapses ${r.pacing?.collapses.length} (${r.pacing?.collapses.join(' ') || 'none'}), largest realm in ${r.pacing?.shareAtYear?.year ?? 1350} ${r.pacing?.shareAtYear ? `${r.pacing.shareAtYear.pct}% (${r.pacing.shareAtYear.realm})` : '—'}`,
   );
 }
 

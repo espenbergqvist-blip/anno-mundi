@@ -25,7 +25,11 @@ export const UNCHARTED_RGB: readonly [number, number, number] = [228, 219, 196];
  * Phase 17c-3 (J3): land and sea the realm has never heard of, as blank parchment over the minimap
  * (fog value 2); null when nothing is unknown.
  */
-export function paintUnknown(fog: Uint8Array | null, cols: number, rows: number): HTMLCanvasElement | null {
+export function paintUnknown(
+  fog: Uint8Array | null,
+  cols: number,
+  rows: number,
+): HTMLCanvasElement | null {
   if (!fog || !fog.includes(2)) return null;
   const c = document.createElement('canvas');
   c.width = cols;

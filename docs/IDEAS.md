@@ -35,3 +35,6 @@ Ideas that are out of scope for the current phase. Each needs owner approval bef
 - **A "Sail anyway?" pop-up** instead of the second right-click into waters beyond your ships (Phase 17c-2), if the owner prefers it.
 - **Oceania's own music palette** (Phase 17c-2): it reuses the Americas one.
 - **Polynesian voyages to South America** (Phase 17c-2): the sweet potato suggests contact before 1500; it could become an event.
+- **An old-map look for the unknown** (Phase 17c-3): the never-known world is plain pale vellum; it could carry "terra incognita" lettering, faint compass lines or drawn sea creatures. Art work, for the owner to decide.
+- **Hearsay** (Phase 17c-3): knowing that a far town exists (China's name in Europe, Ghana's gold in al-Andalus) without knowing the way there: a name and a rough place, no outline.
+- **Computer explorers** (Phase 17c-3): the computer learns land only by sight and by sharing maps, so its far horizons grow slowly; scouting armies or fleets sent to the edge of the known world would make it curious.
