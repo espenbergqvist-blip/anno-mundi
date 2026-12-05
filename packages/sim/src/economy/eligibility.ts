@@ -185,6 +185,8 @@ export function checkRecruit(
     };
   const owner = world.factions[st.owner];
   if (!owner) return { ok: false, reason: 'independent settlements do not recruit' };
+  // Phase 17b (N4): a besieged town can't raise troops; its queue waits for the siege to end.
+  if (st.siege) return { ok: false, reason: 'the town is besieged' };
   if (!inCulture(world, owner.culture, unit.culture))
     return { ok: false, reason: "not in this faction's roster" };
   if (unit.tags.includes('bodyguard')) return { ok: false, reason: 'comes only with a leader' };

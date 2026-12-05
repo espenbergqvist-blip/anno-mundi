@@ -8,7 +8,7 @@ import {
   buildingKey,
 } from './BuildingIcon.tsx';
 import type { EconomyActions } from './EconomyTabs.tsx';
-import { t } from './i18n.ts';
+import { siegeFoodText, t } from './i18n.ts';
 import { UnitIcon, unitKind } from './UnitIcon.tsx';
 import { RealmMark } from './emblems/RealmMark.tsx';
 import { Icon } from './icons/Icon.tsx';
@@ -340,7 +340,7 @@ export function SettlementPanel({ s, econ: e, actions, onClose }: SettlementPane
               <b>{t('garrison.siege', { by: e.siege.byName })}</b> ·{' '}
               <small>
                 {t('garrison.siegeInfo', {
-                  supplies: e.siege.suppliesLeft,
+                  food: siegeFoodText(e.siege),
                   equipment: e.siege.equipment,
                 })}
               </small>

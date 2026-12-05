@@ -36,6 +36,8 @@ export interface Battlefield {
   riverCrossing: boolean;
   /** Defender wall multiplier in hundredths (100 = no walls). */
   wallPct: number;
+  /** Phase 17b (N3): the walls' level (0–5), for archers on the walls; 0 or absent in the field. */
+  wallLevel?: number;
 }
 
 export interface BattleRules {
@@ -62,6 +64,12 @@ export interface BattleRules {
   wearinessMorale: number;
   scatterPctPerDefeat: number;
   scatterMaxPct: number;
+  /** Phase 17b (N3): extra damage for defending missile troops on walls, percent, by wall level. */
+  wallMissilePct: readonly number[];
+  /** Phase 17b (N2): morale opposing horses lose to [elephants, camels]. */
+  fearMorale: readonly number[];
+  /** Phase 17b (N2): foot with at most this armour counts as unarmoured against missiles. */
+  unarmouredMaxArmour: number;
 }
 
 export function battleRulesFrom(balance: Balance): BattleRules {
@@ -92,15 +100,21 @@ export function battleRulesFrom(balance: Balance): BattleRules {
     wearinessMorale: v('battle.wearinessMorale') as number,
     scatterPctPerDefeat: v('battle.scatterPctPerDefeat') as number,
     scatterMaxPct: v('battle.scatterMaxPct') as number,
+    wallMissilePct: v('siege.wallMissilePct') as number[],
+    fearMorale: v('battle.fearMorale') as number[],
+    unarmouredMaxArmour: v('battle.unarmouredMaxArmour') as number,
   };
 }
 
 /** Events a narrative can be written from (original templates in the locale file). */
 export type BattleEventKind =
+  | 'wallArchers'
   | 'volleys'
   | 'charge'
   | 'spearsHeld'
   | 'elephantsScaredHorse'
+  | 'camelsScaredHorse'
+  | 'rodeDown'
   | 'flanked'
   | 'wallsHeld'
   | 'riverHeld'
@@ -238,8 +252,16 @@ export function resolveBattle(
   const events: BattleEvent[] = [];
   const strength = [{ attacker: strengthOf(A), defender: strengthOf(D) }];
   const [lo = 80, hi = 120] = rules.randomPct;
-  const [spearVsCav = 150, cavVsMissile = 150, heavyVsLight = 120, roughMounted = 70] =
-    rules.matchupPct;
+  const [
+    spearVsCav = 150,
+    cavVsMissile = 150,
+    heavyVsLight = 120,
+    roughMounted = 70,
+    chargeVsLight = 100,
+    missileVsUnarmoured = 100,
+    camelVsHorse = 120,
+  ] = rules.matchupPct;
+  const [elephantFear = 2, camelFear = 0] = rules.fearMorale;
   const rough = ROUGH.has(field.terrain);
   const open = OPEN.has(field.terrain);
   const cover = COVER.has(field.terrain) ? rules.forestCoverPct : 0;
@@ -261,19 +283,39 @@ export function resolveBattle(
     if (flankA > 0) events.push({ kind: 'flanked', side: 'attacker', round: 1 });
     if (flankD > 0) events.push({ kind: 'flanked', side: 'defender', round: 1 });
   }
-  // Elephants lower opposing cavalry morale.
-  if (A.some((f) => f.elephant)) for (const f of D) if (f.mounted && !f.elephant) f.morale -= 2;
-  if (D.some((f) => f.elephant)) for (const f of A) if (f.mounted && !f.elephant) f.morale -= 2;
+  // Elephants lower opposing cavalry morale; camels unsettle horses (Phase 17b, N2).
+  if (A.some((f) => f.elephant))
+    for (const f of D) if (f.mounted && !f.elephant) f.morale -= elephantFear;
+  if (D.some((f) => f.elephant))
+    for (const f of A) if (f.mounted && !f.elephant) f.morale -= elephantFear;
   if (A.some((f) => f.elephant) && D.some((f) => f.mounted && !f.elephant))
     events.push({ kind: 'elephantsScaredHorse', side: 'attacker', round: 1 });
   if (D.some((f) => f.elephant) && A.some((f) => f.mounted && !f.elephant))
     events.push({ kind: 'elephantsScaredHorse', side: 'defender', round: 1 });
+  const horse = (f: Fighter) => f.mounted && !f.elephant && !f.camel;
+  if (camelFear > 0) {
+    if (A.some((f) => f.camel) && D.some(horse)) {
+      for (const f of D) if (horse(f)) f.morale -= camelFear;
+      events.push({ kind: 'camelsScaredHorse', side: 'attacker', round: 1 });
+    }
+    if (D.some((f) => f.camel) && A.some(horse)) {
+      for (const f of A) if (horse(f)) f.morale -= camelFear;
+      events.push({ kind: 'camelsScaredHorse', side: 'defender', round: 1 });
+    }
+  }
 
   const kills = new Map<Fighter, number>();
   const hit = (f: Fighter, n: number) => kills.set(f, (kills.get(f) ?? 0) + n);
   let rounds = 0;
   let missileKillsA = 0;
   let missileKillsD = 0;
+
+  // Phase 17b (owner request N3): archers, crossbowmen and slingers shoot better from walls.
+  const wallLevel = field.wallPct > 100 ? (field.wallLevel ?? 0) : 0;
+  const wallMissile =
+    rules.wallMissilePct[Math.max(0, Math.min(rules.wallMissilePct.length - 1, wallLevel))] ?? 0;
+  if (wallMissile > 0 && D.some((f) => f.missile))
+    events.push({ kind: 'wallArchers', side: 'defender', round: 1 });
 
   /** Damage multiplier (percent) for one side's attacks this round. */
   const sideMult = (side: 'A' | 'D') => {
@@ -308,6 +350,10 @@ export function resolveBattle(
             );
             // Horse archers in the open skirmish for 3 rounds instead of closing.
             if (f.mounted && open && round <= 3) k = Math.trunc((k * 3) / 2);
+            if (side === 'D' && wallMissile > 0) k = Math.trunc((k * (100 + wallMissile)) / 100);
+            // Phase 17b (N2): arrows tell most on foot with little armour.
+            if (!t.mounted && t.u.armour <= rules.unarmouredMaxArmour)
+              k = Math.trunc((k * missileVsUnarmoured) / 100);
             hit(t, k);
             if (side === 'A') missileKillsA += k;
             else missileKillsD += k;
@@ -326,7 +372,7 @@ export function resolveBattle(
         if (f.heavy && !f.mounted && t.light && !t.mounted)
           pct = Math.trunc((pct * heavyVsLight) / 100);
         if (f.mounted && rough) pct = Math.trunc((pct * roughMounted) / 100);
-        if (f.camel && t.mounted && !t.elephant) pct = Math.trunc((pct * 120) / 100);
+        if (f.camel && t.mounted && !t.elephant) pct = Math.trunc((pct * camelVsHorse) / 100);
         if (f.mounted) pct = Math.trunc((pct * rules.mountedDamagePct) / 100);
         const guard = t.u.defence + t.u.armour + 2;
         const attack =
@@ -336,6 +382,7 @@ export function resolveBattle(
           let charge = Math.trunc(
             (f.men * f.u.charge * r * pct) / (rules.chargeDivisor * guard * 100 * 100),
           );
+          const by = side === 'A' ? 'attacker' : 'defender';
           if (t.spear) {
             charge = Math.trunc(charge / 2);
             events.push({
@@ -343,8 +390,11 @@ export function resolveBattle(
               side: side === 'A' ? 'defender' : 'attacker',
               round,
             });
-          } else
-            events.push({ kind: 'charge', side: side === 'A' ? 'attacker' : 'defender', round });
+          } else if (t.light && !t.mounted && chargeVsLight !== 100) {
+            // Phase 17b (N2): a charge rides down light foot.
+            charge = Math.trunc((charge * chargeVsLight) / 100);
+            events.push({ kind: 'rodeDown', side: by, round });
+          } else events.push({ kind: 'charge', side: by, round });
           k += charge;
         }
         hit(t, k);
@@ -463,4 +513,81 @@ function dedupe(events: BattleEvent[]): BattleEvent[] {
 
 export function makeResolver(rules: BattleRules): BattleResolver {
   return { resolve: (a, d, f, rng) => resolveBattle(rules, a, d, f, rng) };
+}
+
+/** Phase 17b (owner request N2): a troop matchup that favours one side, in the preview's words. */
+export type MatchupKind =
+  | 'spearsVsHorse'
+  | 'horseVsArchers'
+  | 'heavyVsLight'
+  | 'chargeVsLight'
+  | 'missilesVsUnarmoured'
+  | 'elephantsVsHorse'
+  | 'camelsVsHorse'
+  | 'archersOnWalls';
+
+export interface Matchup {
+  kind: MatchupKind;
+  /** The side the matchup favours. */
+  side: 'attacker' | 'defender';
+}
+
+/**
+ * The main troop matchups between two sides, from what each side brings (no dice): the effects
+ * the resolver applies, for the battle preview and the battle page. Each kind at most once per
+ * side, in a fixed order.
+ */
+export function matchups(
+  rules: BattleRules,
+  attacker: BattleSideInput,
+  defender: BattleSideInput,
+  field: Battlefield,
+): Matchup[] {
+  const A = fighters(attacker).filter((f) => !f.routed);
+  const D = fighters(defender).filter((f) => !f.routed);
+  const [, , , , chargeVsLight = 100, missileVsUnarmoured = 100] = rules.matchupPct;
+  const [elephantFear = 0, camelFear = 0] = rules.fearMorale;
+  const horse = (f: Fighter) => f.mounted && !f.elephant && !f.camel;
+  const lightFoot = (f: Fighter) => f.light && !f.mounted;
+  const tests: [MatchupKind, (me: Fighter[], them: Fighter[], side: 'A' | 'D') => boolean][] = [
+    ['spearsVsHorse', (me, them) => me.some((f) => f.spear) && them.some((f) => f.mounted)],
+    [
+      'horseVsArchers',
+      (me, them) => me.some((f) => f.mounted) && them.some((f) => f.missile && !f.mounted),
+    ],
+    ['heavyVsLight', (me, them) => me.some((f) => f.heavy && !f.mounted) && them.some(lightFoot)],
+    [
+      'chargeVsLight',
+      (me, them) =>
+        chargeVsLight > 100 &&
+        me.some((f) => f.mounted && f.u.charge > 0) &&
+        them.some((f) => lightFoot(f) && !f.spear),
+    ],
+    [
+      'missilesVsUnarmoured',
+      (me, them) =>
+        missileVsUnarmoured > 100 &&
+        me.some((f) => f.missile) &&
+        them.some((f) => !f.mounted && f.u.armour <= rules.unarmouredMaxArmour),
+    ],
+    [
+      'elephantsVsHorse',
+      (me, them) => elephantFear > 0 && me.some((f) => f.elephant) && them.some(horse),
+    ],
+    ['camelsVsHorse', (me, them) => camelFear > 0 && me.some((f) => f.camel) && them.some(horse)],
+    [
+      'archersOnWalls',
+      (me, _them, side) =>
+        side === 'D' &&
+        field.wallPct > 100 &&
+        (rules.wallMissilePct[field.wallLevel ?? 0] ?? 0) > 0 &&
+        me.some((f) => f.missile),
+    ],
+  ];
+  const out: Matchup[] = [];
+  for (const [kind, test] of tests) {
+    if (test(A, D, 'A')) out.push({ kind, side: 'attacker' });
+    if (test(D, A, 'D')) out.push({ kind, side: 'defender' });
+  }
+  return out;
 }

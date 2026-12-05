@@ -103,3 +103,15 @@ jobs:
           pattern: phase7-seed-*
           path: phase7-reports
       - run: npm run phase7-check -- phase7-reports
+
+  # Phase 17b (N2, N3): win rates of standard match-ups before and after the troop matchups.
+  battle-balance:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      - run: npm ci
+      - run: npm run battle-balance

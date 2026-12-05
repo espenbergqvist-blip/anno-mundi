@@ -96,7 +96,16 @@ const total = (u: BattleRecord['attackerUnits'], k: 'men' | 'lost') =>
   u.reduce((n, x) => n + x[k], 0);
 
 /** Event kinds that open the fight; told in the order they happened, as the budget allows. */
-const EARLY = ['flanked', 'volleys', 'charge', 'elephantsScaredHorse', 'spearsHeld'] as const;
+const EARLY = [
+  'wallArchers',
+  'flanked',
+  'volleys',
+  'charge',
+  'elephantsScaredHorse',
+  'camelsScaredHorse',
+  'rodeDown',
+  'spearsHeld',
+] as const;
 
 /**
  * The turning points in 3 to 6 sentences: who brought how many, who joined, the key events by

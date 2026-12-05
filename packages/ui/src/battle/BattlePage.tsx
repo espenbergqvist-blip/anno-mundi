@@ -398,6 +398,8 @@ function glyph(kind: string, x: number, y: number): string {
   switch (kind) {
     case 'wallsHeld':
       return `M${x - 6} ${y + 5}v-8h3v2h2v-2h2v2h2v-2h3v8z`;
+    case 'wallArchers':
+      return `M${x - 6} ${y + 6}v-5h12v5M${x - 3} ${y - 1}l4 -7M${x + 1} ${y - 8}l-2 0.5M${x + 1} ${y - 8}l0.5 2`;
     case 'riverHeld':
       return `M${x - 7} ${y - 2}q3.5 -3 7 0t7 0M${x - 7} ${y + 3}q3.5 -3 7 0t7 0`;
     case 'spearsHeld':

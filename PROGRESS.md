@@ -1,6 +1,22 @@
 # PROGRESS
 
 ## Current phase
+**Phase 17b-1 — The owner's list, part 2a: war (N2, N3, N4, N5, N9, N12, N13)** (`docs/PHASE17_PROMPT.md`). Started 5 December 2026 on the `phase-17b` branch. Owner decisions: 17b in two parts (war first, then world and wealth); N1 target 2 buildings, 2 traits and 3 units per playable culture (in 17b-2); troops acclimatise after 3 winters (N7, in 17b-2). Plan: `docs/PHASE17_PLAN.md`. Built and tested on 5 December 2026:
+- peasants in every town;
+- no trespassing;
+- armies that break after repeated defeats;
+- starving towns that surrender;
+- siege works needed by wall level;
+- archers stronger on walls;
+- troop matchups explained in the battle window;
+- the owner's bug report: the battle window said "No troops." for the attacker when no fight happens.
+
+Other changes:
+- **Save format 18** (army `defeats`, siege `hunger`), with a migration and a format-17 fixture.
+- **Golden hash changed on purpose** to `99758a6b295ed24a` (only the save version differs).
+- **New tool:** `npm run battle-balance` (nightly).
+- **Finding:** the new matchups barely move the field results, because surplus damage is lost in the resolver. This is put to the owner as a question. Report: `docs/PHASE17B1_REPORT.md`; playtest: `docs/PLAYTEST_PHASE_17B1.md`. Waiting for the owner's approval.
+
 **Phase 17a — The owner's list, part 1: the minor fixes M1–M14** (`docs/PHASE17_PROMPT.md`). Started 5 December 2026 on the `phase-17a` branch; Phase 17 split into 17a (minor fixes), 17b (noticeable updates N1–N13) and 17c (major changes J1–J4). The owner was away during the build and asked for the recommended option on every question:
 - existing second-faith temples stay;
 - save names like `1043-Summer-Byzantium`;
@@ -338,6 +354,7 @@ Plan: `docs/PHASE17_PLAN.md`. Built and tested on 5 December 2026.
 | 2026-11-29 | River crossings cost `army.riverCrossingCost` (600) extra movement instead of ending movement; free where the region city on either bank has Highways (top roads); an army with full movement can always take one step (owner; changes brief §5.8) | Owner report: armies stuck at rivers and unable to turn back |
 
 ## Balance changes log
+- 2026-12-05 (Phase 17b-1): new `battle.defeatsToBreak` 3, `hugeArmyMen` 2400, `wearinessTurns` 4, `wearinessMorale` 2, `scatterPctPerDefeat` 10, `scatterMaxPct` 40 (N9); `siege.storeFarmBpPerYear` 4000, `storesLessPctByTier` [0,0,0,0,0,50,100], `insideArmyUse` 1, `hungerMorale` 1, `surrenderAfterTurns` 4 (N4); `siege.equipmentNeeded` [0..5], `equipmentPerSiegeUnit` 2 (N5); `siege.wallMissilePct` [0,10,15,20,25,30] (N3; first tried up to 60, which made archer garrisons all but untakeable); `battle.matchupPct` gains charge-vs-light 140, missiles-vs-unarmoured 125, camels-vs-horse 120 (was in code); `battle.fearMorale` [3, 1] (elephants were 2); `battle.unarmouredMaxArmour` 2 (N2). Siege stores now come from the farming bonus instead of the farms level (same result for farms alone).
 - 2026-12-03 (Phase 15b): new `policy.*` (reserve 5 turns of expenses; tax aims grow 0 / fortify 1 / money 3 / order 0; tax lowered below 70% order; "make money" raises tax only above 90%; "keep order" trains below 80%; "fortify" keeps tier + 3 units). Ten recurring realm events (`data/events/realm_events.json`, `recurring_*`, 2–4% a year each) so the later centuries stay eventful (before, every realm event ended by 1200). Policy towns build anything useful after the policy's own wishes.
 - 2026-12-03 (Phase 15a): new `memory.*` (grudges, gratitude, fading by temperament; `diplomacy.grievanceDecay` removed), `ambition.eraYears` [1000, 1150, 1350], `crisis.*` (severity by difficulty 60/100/115/130, care 60%, quarantine 30%, fortify +2 units a town, tribute 20% for 10 years, crusade +2 units and +10/−3 standing), `ai.ambitionTargetPullTiles` 8, `ai.ambitionWarBonusPct` 50.
 - 2026-11-29 (Phase 7): `tech.*` diffusion (base 50, partner 300, border 500, war 300, learning 100/level capped 600, eras need 2 techs); gunpowder spreads at 2–6% of normal (guarded), diffusion needs contact; `difficulty.aiIncomePct` [0,0,15,30], `difficulty.aiAggressionPct` [70,100,115,130]; attitude: schism −15, treasure fleet +15.

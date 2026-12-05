@@ -23,3 +23,14 @@ export function t(key: string, params: Readonly<Record<string, string | number>>
 export function hasKey(key: string): boolean {
   return key in strings;
 }
+
+/** Phase 17b (N4): "Food lasts 3 more turns", or how soon a starving town gives in. */
+export function siegeFoodText(siege: { suppliesLeft: number; surrenderIn: number }): string {
+  if (siege.suppliesLeft > 0)
+    return siege.suppliesLeft === 1
+      ? t('siege.foodOne')
+      : t('siege.food', { turns: siege.suppliesLeft });
+  return siege.surrenderIn === 1
+    ? t('siege.starvingOne')
+    : t('siege.starving', { turns: siege.surrenderIn });
+}

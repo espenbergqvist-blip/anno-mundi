@@ -185,6 +185,9 @@ export interface SiegeView {
   byName: string;
   suppliesLeft: number;
   equipment: number;
+  /** Phase 17b (N4): turns gone hungry, and turns until a hungry town surrenders. */
+  hunger: number;
+  surrenderIn: number;
   /** The player's garrison can sally against the besiegers. */
   canSally: boolean;
 }
@@ -264,7 +267,17 @@ export interface BattlePreviewView {
   river: boolean;
   wallPct: number;
   walled: boolean;
-  siege: { by: string; suppliesLeft: number; equipment: number } | null;
+  siege: {
+    by: string;
+    suppliesLeft: number;
+    equipment: number;
+    hunger: number;
+    surrenderIn: number;
+  } | null;
+  /** Phase 17b (N5): siege works the walls need before they can be stormed; null when none. */
+  stormNeeds?: { needed: number; have: number; turns: number } | null;
+  /** Phase 17b (N2): troop matchups that favour a side; `mine` when they favour the player. */
+  matchups?: { kind: string; mine: boolean }[];
   odds: { stance: StanceView; winBp: number | null; attackerLoss: number; defenderLoss: number }[];
 }
 

@@ -249,6 +249,16 @@ export function militaryLines(
           text: t('summary.starvation', { settlement: nameOf(e.settlementId), lost: e.lost }),
         });
         break;
+      case 'Surrendered':
+        lines.push({
+          kind: 'capture',
+          ...about(e.to, e.from),
+          text: t('summary.surrendered', {
+            settlement: nameOf(e.settlementId),
+            by: factionName(e.to),
+          }),
+        });
+        break;
       case 'IndependentBand':
         lines.push({
           kind: 'band',

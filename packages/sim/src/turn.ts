@@ -592,7 +592,8 @@ export function resolveTurn(world: World, stateIn: GameState, rngIn: RngState): 
   const launched: [string, string][] = [];
   for (const id of ids) {
     const st = settlements[id]!;
-    if (st.owner === 'independent' || st.recruitQueue.length === 0) continue;
+    // Phase 17b (N4): training stops while the town is besieged.
+    if (st.owner === 'independent' || st.recruitQueue.length === 0 || st.siege) continue;
     const slots = Math.max(1, effect(world, st, 'recruitSlots'));
     const remaining = [];
     for (let i = 0; i < st.recruitQueue.length; i++) {
@@ -655,6 +656,11 @@ export function resolveTurn(world: World, stateIn: GameState, rngIn: RngState): 
     const sieged = resolveSieges(world, world.siege, { ...state, settlements, armies });
     for (const sid of stableIds(sieged.state.settlements))
       settlements[sid] = sieged.state.settlements[sid]!;
+    // Phase 17b (N4): armies inside starve, and march out when their town surrenders.
+    if (sieged.state.armies !== armies) {
+      for (const aid of sortedIds(armies)) if (!sieged.state.armies[aid]) delete armies[aid];
+      for (const aid of sortedIds(sieged.state.armies)) armies[aid] = sieged.state.armies[aid]!;
+    }
     events.push(...sieged.events);
   }
   // Independent bands appear near restless settlements (brief §5.5), at most one per region.

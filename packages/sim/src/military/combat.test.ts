@@ -241,6 +241,13 @@ describe('sieges and capture', () => {
     };
     s = applyCommands(world, s, [besiege]).state;
     expect(s.armies['siege']!.movement).toBe(0);
+    // Phase 17b (N5): stone walls need siege works first; here the camp already has them.
+    expect(validateCombatCommand(world, s, storm)).toMatch(/the walls need \d siege works/);
+    const sd = s.settlements['dd']!;
+    s = {
+      ...s,
+      settlements: { ...s.settlements, dd: { ...sd, siege: { ...sd.siege!, equipment: 5 } } },
+    };
     expect(validateCombatCommand(world, s, storm)).toBeNull();
     // Besieging again is still refused: only storming is a change of mind.
     expect(validateCombatCommand(world, s, besiege)).toBe('no movement left this turn');
@@ -305,7 +312,15 @@ describe('sieges and capture', () => {
     const dd = s.settlements['dd']!;
     s = {
       ...s,
-      settlements: { ...s.settlements, dd: { ...dd, garrison: [{ unit: 'aa_levy', men: 20 }] } },
+      settlements: {
+        ...s.settlements,
+        dd: {
+          ...dd,
+          garrison: [{ unit: 'aa_levy', men: 20 }],
+          // Phase 17b (N5): the walls need siege works; a siege has built them.
+          siege: { armyId: 'siege', by: 'alpha', suppliesLeft: 4, equipment: 5 },
+        },
+      },
     };
     const popBefore = s.settlements['dd']!.population;
     const coinBefore = s.factions['alpha']!.treasury;

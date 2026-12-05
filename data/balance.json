@@ -720,8 +720,16 @@
     "why": "Each unit's damage in a round is scaled by a random percent in this range."
   },
   "battle.matchupPct": {
-    "value": [150, 150, 120, 70],
-    "why": "Spear vs cavalry, cavalry vs missile, heavy vs light infantry, mounted units in jungle/marsh/mountains (brief §6)."
+    "value": [150, 150, 120, 70, 140, 125, 120],
+    "why": "The troop matchup table, damage in percent: [0] spears vs cavalry, [1] cavalry vs foot archers, [2] heavy vs light infantry, [3] mounted units in jungle, marsh or mountains (brief §6); Phase 17b (N2): [4] a cavalry charge into light or levy foot without spears, [5] missiles against foot with little armour (see battle.unarmouredMaxArmour), [6] camels against horses (was fixed at 120). Estimated."
+  },
+  "battle.fearMorale": {
+    "value": [3, 1],
+    "why": "Phase 17b (N2): morale opposing horses lose to [0] elephants (was 2) and [1] camels, whose sight and smell unsettle horses unused to them. Estimated."
+  },
+  "battle.unarmouredMaxArmour": {
+    "value": 2,
+    "why": "Phase 17b (N2): foot with at most this armour count as unarmoured: missiles do battle.matchupPct[5] damage to them. About 60 of the 290 foot units."
   },
   "battle.flankCapPct": {
     "value": 25,
@@ -799,13 +807,45 @@
     "value": [1, 2],
     "why": "Equipment points a besieging army builds per turn: 1, or 2 with 8+ units or any siege unit (brief §5.9: by army size and culture)."
   },
+  "siege.wallMissilePct": {
+    "value": [0, 10, 15, 20, 25, 30],
+    "why": "Phase 17b (N3): defending archers, crossbowmen and slingers shooting from walls deal this much more damage (percent), by wall level 0–5. Height, cover and prepared stocks of missiles; higher walls help more. Estimated."
+  },
+  "siege.equipmentNeeded": {
+    "value": [0, 1, 2, 3, 4, 5],
+    "why": "Phase 17b (N5): siege works needed to storm a defended town, by wall level 0–5: palisades need ladders (1), timber walls rams (2), stone walls towers (3), large stone walls and bastions engines (4–5)."
+  },
+  "siege.equipmentPerSiegeUnit": {
+    "value": 2,
+    "why": "Phase 17b (N5): each siege unit (engines, engineers) at the walls counts as this many siege works, so a siege train can storm sooner."
+  },
   "siege.supplyYears": {
     "value": 2,
     "why": "Base supplies last this many years, converted to turns by pacing (brief §5.9: base 4 turns-equivalent at 2 turns per year)."
   },
   "siege.starvationBp": {
     "value": 1000,
-    "why": "Once supplies run out, the garrison loses this share of its men each turn (brief §5.9: 10%)."
+    "why": "Once food runs out, the garrison and any army inside lose this share of their men each turn (brief §5.9: 10%; Phase 17b N4: armies inside starve too)."
+  },
+  "siege.storeFarmBpPerYear": {
+    "value": 4000,
+    "why": "Phase 17b (N4): every this many basis points of farming bonus (farms, granaries, irrigation) add a year of food stores. Farms level 1 (+20%) adds half a year, as the old farms rule did."
+  },
+  "siege.storesLessPctByTier": {
+    "value": [0, 0, 0, 0, 0, 50, 100],
+    "why": "Phase 17b (N4): by settlement tier (index = tier 0–6), a big town's many mouths use up this share of a year of stores sooner: tier 5 half a year, tier 6 a whole year. Estimated."
+  },
+  "siege.insideArmyUse": {
+    "value": 1,
+    "why": "Phase 17b (N4): each army sheltering inside a besieged town eats this many extra turns of stores per turn."
+  },
+  "siege.hungerMorale": {
+    "value": 1,
+    "why": "Phase 17b (N4): defenders lose this much morale in battle for each turn they have gone hungry."
+  },
+  "siege.surrenderAfterTurns": {
+    "value": 4,
+    "why": "Phase 17b (N4): a town that has gone hungry this many turns surrenders to the besieger (occupied, not sacked). Losing 10% a turn, about a third of the garrison has starved or slipped away by then."
   },
   "capture.occupyOrderBp": {
     "value": 1500,

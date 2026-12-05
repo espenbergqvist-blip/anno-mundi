@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { t } from './i18n.ts';
+import { siegeFoodText, t } from './i18n.ts';
 import { UnitIcon } from './UnitIcon.tsx';
 import styles from './ui.module.css';
 import type { SettlementEconomyView } from './views.ts';
@@ -308,7 +308,7 @@ export function GarrisonTab({ e, actions }: { e: SettlementEconomyView; actions:
           <br />
           <small>
             {t('garrison.siegeInfo', {
-              supplies: e.siege.suppliesLeft,
+              food: siegeFoodText(e.siege),
               equipment: e.siege.equipment,
             })}
           </small>

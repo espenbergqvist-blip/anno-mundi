@@ -30,6 +30,7 @@
     "provenance-report": "tsx tools/provenance-report.ts",
     "measure-pan": "tsx tools/measure-pan.ts",
     "longrun": "tsx tools/longrun.ts",
+    "battle-balance": "tsx tools/battle-balance.ts",
     "phase7-check": "tsx tools/phase7-check.ts",
     "bake-relief": "tsx tools/bake-relief.ts",
     "bench": "tsx tools/bench.ts",

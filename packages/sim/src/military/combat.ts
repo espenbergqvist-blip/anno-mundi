@@ -10,7 +10,7 @@ import { effect } from '../economy/formulas.ts';
 import type { GameState, SettlementState } from '../state.ts';
 import { leadershipOf } from '../characters/posts.ts';
 import { activeSanctionedWarAgainst } from '../religion/religion.ts';
-import { stableIds } from '../util/sortedIds.ts';
+import { sortedIds, stableIds } from '../util/sortedIds.ts';
 import { armiesByTile } from '../indexes.ts';
 import { alliesOf } from '../diplomacy/relations.ts';
 import {
@@ -29,7 +29,9 @@ import {
   tileOf,
   IMPASSABLE,
   currentSnow,
+  settlementsOn,
 } from './movement.ts';
+import { nearestOpenTile } from './trespass.ts';
 import type { ArmyState, ArmyUnit } from './state.ts';
 import { landOpen, movementOf } from './armyCommands.ts';
 
@@ -85,6 +87,20 @@ export interface SiegeRules {
   equipmentPerTurn: readonly number[];
   supplyYears: number;
   starvationBp: number;
+  /** Phase 17b (N4): farming bonus (basis points) worth a year of food stores. */
+  storeFarmBpPerYear: number;
+  /** Phase 17b (N4): percent of a year of stores a big town uses up sooner, by tier. */
+  storesLessPctByTier: readonly number[];
+  /** Phase 17b (N4): extra turns of stores each army inside eats per turn. */
+  insideArmyUse: number;
+  /** Phase 17b (N4): defenders' morale lost per hungry turn. */
+  hungerMorale: number;
+  /** Phase 17b (N4): hungry turns after which a town surrenders. */
+  surrenderAfterTurns: number;
+  /** Phase 17b (N5): siege works needed to storm a defended town, by wall level. */
+  equipmentNeeded: readonly number[];
+  /** Phase 17b (N5): siege works each siege unit at the walls counts as. */
+  equipmentPerSiegeUnit: number;
   occupyOrderBp: number;
   sackOrderBp: number;
   conquestYears: number;
@@ -109,6 +125,13 @@ export function siegeRulesFrom(balance: Balance): SiegeRules {
     equipmentPerTurn: v('siege.equipmentPerTurn') as number[],
     supplyYears: v('siege.supplyYears') as number,
     starvationBp: v('siege.starvationBp') as number,
+    storeFarmBpPerYear: v('siege.storeFarmBpPerYear') as number,
+    storesLessPctByTier: v('siege.storesLessPctByTier') as number[],
+    insideArmyUse: v('siege.insideArmyUse') as number,
+    hungerMorale: v('siege.hungerMorale') as number,
+    surrenderAfterTurns: v('siege.surrenderAfterTurns') as number,
+    equipmentNeeded: v('siege.equipmentNeeded') as number[],
+    equipmentPerSiegeUnit: v('siege.equipmentPerSiegeUnit') as number,
     occupyOrderBp: v('capture.occupyOrderBp') as number,
     sackOrderBp: v('capture.sackOrderBp') as number,
     conquestYears: v('capture.conquestYears') as number,
@@ -157,7 +180,9 @@ export type CombatEvent =
   | { type: 'SiegeBegun'; settlementId: string; by: string; owner: string }
   | { type: 'SiegeJoined'; settlementId: string; by: string; armyId: string }
   | { type: 'SiegeLifted'; settlementId: string; by: string }
-  | { type: 'Starvation'; settlementId: string; owner: string; lost: number }
+  | { type: 'Starvation'; settlementId: string; owner: string; lost: number; hunger: number }
+  /** Phase 17b (N4): a starving town opened its gates to the besieger. */
+  | { type: 'Surrendered'; settlementId: string; from: string; to: string }
   | {
       type: 'SettlementCaptured';
       settlementId: string;
@@ -213,6 +238,12 @@ function holyMorale(
   return activeSanctionedWarAgainst(state, owner, against) ? world.religion.joinMorale : 0;
 }
 
+/** Phase 17b (N4): a starving town's defenders fight with less heart. */
+function hungry<T extends { morale: number }>(siege: SiegeRules, st: SettlementState, lead: T): T {
+  const hunger = st.siege?.hunger ?? 0;
+  return hunger ? { ...lead, morale: lead.morale - hunger * siege.hungerMorale } : lead;
+}
+
 /** A garrison fighting on its own is led by the settlement's governor, if it has one. */
 function garrisonLead(
   world: World,
@@ -246,7 +277,13 @@ export function wallPctOf(world: World, siege: SiegeRules, st: SettlementState):
   return Math.max(siege.wallFloorPct, reduced);
 }
 
-function battlefield(world: World, from: number, to: number, wallPct: number): Battlefield {
+function battlefield(
+  world: World,
+  from: number,
+  to: number,
+  wallPct: number,
+  wallLevel = 0,
+): Battlefield {
   const map = world.map!;
   const cols = map.cols;
   const fc = from % cols;
@@ -258,6 +295,7 @@ function battlefield(world: World, from: number, to: number, wallPct: number): B
     terrain: map.terrainKeys[map.terrain[to]!] ?? 'plains',
     riverCrossing: crossesRiver(map, fc, fr, dc, dr),
     wallPct,
+    ...(wallLevel > 0 && wallPct > 100 ? { wallLevel } : {}),
   };
 }
 
@@ -434,6 +472,11 @@ export function validateCombatCommand(
     !alliesOf(state, army.owner).includes(st.siege.by)
   )
     return 'another realm is already besieging it';
+  if (cmd.assault) {
+    const need = stormNeeds(world, state, army.id, cmd.settlementId);
+    if (need && need.turns > 0)
+      return `the walls need ${need.needed} siege works and you have ${need.have}: besiege for ${need.turns} more turn${need.turns === 1 ? '' : 's'}, or bring siege engines`;
+  }
   return null;
 }
 
@@ -573,6 +616,67 @@ export function stormingArmies(
   return [commander, ...others];
 }
 
+/** What storming a defended, walled town takes (Phase 17b, N5); null when nothing is needed. */
+export interface StormNeeds {
+  wallLevel: number;
+  /** Siege works the wall level needs. */
+  needed: number;
+  /** Works built in the siege camp plus those the siege units at the walls count for. */
+  have: number;
+  /** Works the camp builds each turn. */
+  perTurn: number;
+  /** Turns of siege before the walls can be stormed (0 when ready now). */
+  turns: number;
+}
+
+/** Siege works the camp of these armies builds each turn (brief §5.9: by army size and siege units). */
+export function siegeWorksPerTurn(
+  world: World,
+  siege: SiegeRules,
+  force: readonly ArmyState[],
+): number {
+  const units = force.flatMap((a) => a.units);
+  const big = units.length >= 8 || units.some((u) => world.units[u.unit]?.tags.includes('siege'));
+  return siege.equipmentPerTurn[big ? 1 : 0] ?? 1;
+}
+
+/**
+ * Phase 17b (owner request N5): walls can't be stormed without siege works: ladders for a
+ * palisade, rams for timber, towers for stone, engines for the greatest walls. The camp builds
+ * them during the siege; siege units brought to the walls count too. An open gate (a spy's
+ * infiltration) or an empty town needs none.
+ */
+export function stormNeeds(
+  world: World,
+  state: GameState,
+  armyId: string,
+  settlementId: string,
+): StormNeeds | null {
+  const siege = world.siege;
+  const st = state.settlements[settlementId];
+  const tile = world.settlementTile[settlementId];
+  const army = state.armies[armyId];
+  if (!st || tile === undefined || !army) return null;
+  const wallLevel = Math.max(0, Math.min(siege.wallPct.length - 1, effect(world, st, 'wallLevel')));
+  const needed = siege.equipmentNeeded[Math.min(wallLevel, siege.equipmentNeeded.length - 1)] ?? 0;
+  if (needed <= 0) return null;
+  if (st.infiltrated?.by === army.owner && st.infiltrated.untilTurn >= state.meta.turn) return null;
+  const defended =
+    st.garrison.length > 0 ||
+    (armiesByTile(state.armies).get(tile) ?? []).some(
+      (id) => state.armies[id]!.owner !== army.owner,
+    );
+  if (!defended) return null;
+  const force = stormingArmies(world, state, settlementId, armyId);
+  const engines = force
+    .flatMap((a) => a.units)
+    .filter((u) => world.units[u.unit]?.tags.includes('siege')).length;
+  const have = (st.siege?.equipment ?? 0) + engines * siege.equipmentPerSiegeUnit;
+  const perTurn = siegeWorksPerTurn(world, siege, force);
+  const turns = have >= needed ? 0 : Math.ceil((needed - have) / Math.max(1, perTurn));
+  return { wallLevel, needed, have, perTurn, turns };
+}
+
 /**
  * Owner request (December 2026): who fights a field battle. Besides the attacking army and its
  * target, every army standing next to either of them joins: on the attacker's side the
@@ -706,7 +810,7 @@ export function battleInputs(
         state,
         st.owner,
         gUnits,
-        garrisonLead(world, state, st),
+        hungry(siege, st, garrisonLead(world, state, st)),
         cmd.stance,
         besieger.tile,
       ),
@@ -756,11 +860,15 @@ export function battleInputs(
       state,
       st.owner,
       dUnits,
-      insideArmy ? fightLead(world, state, insideArmy) : garrisonLead(world, state, st),
+      hungry(
+        siege,
+        st,
+        insideArmy ? fightLead(world, state, insideArmy) : garrisonLead(world, state, st),
+      ),
       aiStance(aMen, dMen),
       tile,
     ),
-    field: battlefield(world, army.tile, tile, wallPct),
+    field: battlefield(world, army.tile, tile, wallPct, open ? 0 : effect(world, st, 'wallLevel')),
   };
 }
 
@@ -995,9 +1103,7 @@ export function applyCombatCommand(
             : [],
       };
     }
-    const pacing = state.meta.pacing;
-    const supplies =
-      siege.supplyYears * pacing + Math.trunc(((st.buildings['farms'] ?? 0) * pacing) / 2);
+    const supplies = siegeStores(world, siege, st, state.meta.pacing);
     const settled: SettlementState = {
       ...st,
       siege: {
@@ -1209,30 +1315,115 @@ export function resolveSieges(world: World, siege: SiegeRules, state: GameState)
       continue;
     }
     const force = [army, ...(cur.joined ?? []).map((id) => s.armies[id]!).filter(Boolean)];
-    const units = force.flatMap((a) => a.units);
-    const big = units.length >= 8 || units.some((u) => world.units[u.unit]?.tags.includes('siege'));
-    const equipment = cur.equipment + (siege.equipmentPerTurn[big ? 1 : 0] ?? 1);
+    const equipment = cur.equipment + siegeWorksPerTurn(world, siege, force);
+    // Phase 17b (N4): the garrison and any of the owner's armies sheltering inside share the stores.
+    // A plain scan (`sortedIds`): the turn hands in its working army list, which a cached index
+    // would seal.
+    const inside = sortedIds(s.armies).filter(
+      (id) => s.armies[id]!.tile === tile && s.armies[id]!.owner === st.owner,
+    );
     let garrison = st.garrison;
     let suppliesLeft = cur.suppliesLeft;
-    if (suppliesLeft > 0) suppliesLeft--;
+    let hunger = cur.hunger ?? 0;
+    let armies = s.armies;
+    if (suppliesLeft > 0)
+      suppliesLeft = Math.max(0, suppliesLeft - 1 - inside.length * siege.insideArmyUse);
     else {
+      hunger++;
       let lost = 0;
-      garrison = st.garrison
-        .map((g) => {
-          const k = Math.max(1, Math.trunc((g.men * siege.starvationBp) / 10000));
-          lost += Math.min(k, g.men);
-          return { ...g, men: g.men - k };
-        })
-        .filter((g) => g.men > 0);
-      events.push({ type: 'Starvation', settlementId: sid, owner: st.owner, lost });
+      const starve = <T extends { men: number }>(list: readonly T[]): T[] =>
+        list
+          .map((g) => {
+            const k = Math.max(1, Math.trunc((g.men * siege.starvationBp) / 10000));
+            lost += Math.min(k, g.men);
+            return { ...g, men: g.men - k };
+          })
+          .filter((g) => g.men > 0);
+      garrison = starve(st.garrison);
+      for (const id of [...inside].sort())
+        armies = { ...armies, [id]: { ...armies[id]!, units: starve(armies[id]!.units) } };
+      events.push({ type: 'Starvation', settlementId: sid, owner: st.owner, lost, hunger });
     }
     s = {
       ...s,
+      armies,
       settlements: {
         ...s.settlements,
-        [sid]: { ...st, garrison, siege: { ...cur, equipment, suppliesLeft } },
+        [sid]: {
+          ...st,
+          garrison,
+          siege: { ...cur, equipment, suppliesLeft, ...(hunger ? { hunger } : {}) },
+        },
       },
     };
+    if (hunger >= siege.surrenderAfterTurns) {
+      const done = surrender(world, siege, s, sid, cur.armyId, inside);
+      s = done.state;
+      events.push(...done.events);
+    }
   }
   return { state: s, events };
+}
+
+/**
+ * Phase 17b (N4): turns of food a town holds when a siege begins: a base, more for farms and
+ * granaries (its farming bonus), less for a big town's many mouths. At least one turn.
+ */
+export function siegeStores(
+  world: World,
+  siege: SiegeRules,
+  st: SettlementState,
+  pacing: number,
+): number {
+  const farm = Math.max(0, effect(world, st, 'farmBp'));
+  const tiers = siege.storesLessPctByTier;
+  const less = tiers[Math.max(0, Math.min(tiers.length - 1, st.tier))] ?? 0;
+  return Math.max(
+    1,
+    siege.supplyYears * pacing +
+      Math.trunc((farm * pacing) / siege.storeFarmBpPerYear) -
+      Math.trunc((less * pacing) / 100),
+  );
+}
+
+/**
+ * Phase 17b (N4): a starving town opens its gates. The besieger occupies it (never sacks); the
+ * owner's armies inside march out under terms to the nearest ground they may stand on, or go
+ * home if there is none. No one is harmed.
+ */
+function surrender(
+  world: World,
+  siege: SiegeRules,
+  state: GameState,
+  settlementId: string,
+  armyId: string,
+  inside: readonly string[],
+): Applied {
+  const from = state.settlements[settlementId]!.owner;
+  const taken = capture(world, siege, state, settlementId, armyId, false);
+  let s = taken.state;
+  const tile = world.settlementTile[settlementId]!;
+  const used = new Set(sortedIds(s.armies).map((id) => s.armies[id]!.tile));
+  for (const id of [...inside].sort()) {
+    const a = s.armies[id]!;
+    const foreignTown = (t: number) =>
+      settlementsOn(world, t).some((sid) => s.settlements[sid]!.owner !== a.owner);
+    const to = nearestOpenTile(world, s, a.owner, tile, used, foreignTown);
+    const armies = { ...s.armies };
+    if (to === null) delete armies[id];
+    else {
+      used.add(to);
+      const moved = { ...a, tile: to };
+      delete moved.plan;
+      armies[id] = moved;
+    }
+    s = { ...s, armies };
+  }
+  return {
+    state: s,
+    events: [
+      { type: 'Surrendered', settlementId, from, to: s.armies[armyId]!.owner },
+      ...taken.events,
+    ],
+  };
 }

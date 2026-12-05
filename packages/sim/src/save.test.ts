@@ -232,3 +232,16 @@ describe('storming after besieging (Phase 17a)', () => {
     expect(r.save.state.settlements).toEqual(raw.state.settlements);
   });
 });
+
+describe('defeats and hunger (Phase 17b-1)', () => {
+  it('a format 17 save loads as format 18 with its armies and towns unchanged', () => {
+    const raw = fixture(17);
+    const r = readSave(raw, ctx);
+    expect(r.ok).toBe(true);
+    if (!r.ok) return;
+    expect(r.migratedFrom).toBe(17);
+    expect(r.save.saveVersion).toBe(SAVE_VERSION);
+    expect(r.save.state.settlements).toEqual(raw.state.settlements);
+    expect(r.save.state.armies).toEqual(raw.state.armies);
+  });
+});

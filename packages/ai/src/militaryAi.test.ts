@@ -189,9 +189,14 @@ describe('armies act more than once a turn (Phase 13a)', () => {
   });
 
   it('on Easy besieges a walled town it would storm on Normal', () => {
-    const walled = (difficulty: GameState['rules']['difficulty']) => {
+    const walled = (difficulty: GameState['rules']['difficulty'], works = 1) => {
       const s = raid();
-      const cc = { ...s.settlements['cc']!, techBonus: { wallLevel: 1 } }; // palisade, ×1.2
+      // Palisade, ×1.2; Phase 17b (N5): storming it needs a siege work, here already built.
+      const cc = {
+        ...s.settlements['cc']!,
+        techBonus: { wallLevel: 1 },
+        siege: { armyId: 'a1', by: 'alpha', suppliesLeft: 4, equipment: works },
+      };
       const plan = planMilitary(
         world,
         { ...s, rules: { ...s.rules, difficulty }, settlements: { ...s.settlements, cc } },
@@ -203,7 +208,26 @@ describe('armies act more than once a turn (Phase 13a)', () => {
       return order?.type === 'AttackSettlement' ? order.assault : null;
     };
     expect(walled('normal')).toBe(true);
-    expect(walled('easy')).toBe(false);
+    expect(walled('easy')).toBe(null); // keeps up the siege
+  });
+
+  it('besieges walls it lacks the siege works for, even when it would win the storm (N5)', () => {
+    const s = raid();
+    // A small garrison it would easily beat.
+    const cc = {
+      ...s.settlements['cc']!,
+      techBonus: { wallLevel: 1 },
+      garrison: [{ unit: 'lw_levy', men: 20 }],
+    };
+    const plan = planMilitary(
+      world,
+      { ...s, settlements: { ...s.settlements, cc } },
+      'alpha',
+      base,
+      budgets(),
+    );
+    const order = plan.commands.find((c) => c.type === 'AttackSettlement');
+    expect(order?.type === 'AttackSettlement' && order.assault).toBe(false);
   });
 
   it('is deterministic', () => {

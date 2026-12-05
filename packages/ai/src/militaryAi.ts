@@ -28,6 +28,7 @@ import {
   stableIds,
   stanceOf,
   wallPctOf,
+  stormNeeds,
   yearsAtWar,
   type BattleSideInput,
   canSailDeep,
@@ -529,8 +530,12 @@ export function planMilitary(
             assault,
             onCapture,
           });
-        if (wall <= 100) return chance >= attackMin && attack('balanced', true);
-        if (wall <= assaultMax && chance >= attackMin) return attack('aggressive', true);
+        // Phase 17b (N5): walls can't be stormed until the siege works are ready; until then the
+        // army besieges, and hunger may open the gates first (N4).
+        const need = stormNeeds(world, s, aid, t);
+        const ready = !need || need.turns === 0;
+        if (ready && wall <= 100) return chance >= attackMin && attack('balanced', true);
+        if (ready && wall <= assaultMax && chance >= attackMin) return attack('aggressive', true);
         if (!st.siege) {
           attack('balanced', false);
           return false; // a siege ends the army's turn

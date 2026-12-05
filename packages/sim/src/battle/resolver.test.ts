@@ -6,6 +6,7 @@ import { balance } from '../testing/fixtures.ts';
 import { estimateBattle, previewBattle } from './preview.ts';
 import {
   battleRulesFrom,
+  matchups,
   resolveBattle,
   type BattleSideInput,
   type Battlefield,
@@ -88,6 +89,128 @@ describe('battle resolver (brief §6, §10 Phase 3)', () => {
       )
         wins++;
     expect(wins).toBeGreaterThan(120);
+  });
+
+  describe('troop matchups (Phase 17b, N2)', () => {
+    /** Total losses of one side over 40 seeds, with the matchup table changed at one place. */
+    const losses = (
+      a: string[],
+      d: string[],
+      who: 'attacker' | 'defender',
+      change: Partial<typeof rules> = {},
+    ) => {
+      let n = 0;
+      for (let seed = 0; seed < 40; seed++) {
+        const r = resolveBattle({ ...rules, ...change }, side(a), side(d), plains, seedRng(seed));
+        n += (who === 'attacker' ? r.attackerLosses : r.defenderLosses).reduce((t, x) => t + x, 0);
+      }
+      return n;
+    };
+    const table = (i: number, v: number) => {
+      const m = [...rules.matchupPct];
+      m[i] = v;
+      return { matchupPct: m };
+    };
+    const cav = Array<string>(4).fill('bc_kavallarioi');
+    const peasants = Array<string>(4).fill('bc_peasants');
+
+    it('a charge rides down light foot', () => {
+      expect(rules.matchupPct[4]).toBeGreaterThan(100);
+      // A small troop of light horse: its charge alone does not destroy the company it hits.
+      const troop: BattleSideInput = {
+        ...side(['bc_trapezitai']),
+        units: [{ unit: U('bc_trapezitai'), men: 20, exp: 0 }],
+      };
+      const firstClash = (change: Partial<typeof rules>) =>
+        resolveBattle({ ...rules, ...change }, troop, side(peasants), plains, seedRng(3))
+          .strength[1]!.defender;
+      // The peasants have less strength left after the first round when the charge rides them down.
+      expect(firstClash({})).toBeLessThan(firstClash(table(4, 100)));
+      const r = resolveBattle(rules, side(cav), side(peasants), plains, seedRng(1));
+      expect(r.events.some((e) => e.kind === 'rodeDown' && e.side === 'attacker')).toBe(true);
+    });
+
+    it('missiles tell most on unarmoured foot', () => {
+      const archers = Array<string>(4).fill('bc_toxotai');
+      expect(rules.matchupPct[5]).toBeGreaterThan(100);
+      expect(losses(archers, peasants, 'defender')).toBeGreaterThan(
+        losses(archers, peasants, 'defender', table(5, 100)),
+      );
+      // Armoured foot are not affected.
+      const armoured = Array<string>(4).fill('bc_skoutatoi');
+      expect(U('bc_skoutatoi').armour).toBeGreaterThan(rules.unarmouredMaxArmour);
+      expect(losses(archers, armoured, 'defender')).toBe(
+        losses(archers, armoured, 'defender', table(5, 100)),
+      );
+    });
+
+    it('camels and elephants unsettle horses', () => {
+      const camels = Array<string>(4).fill('aa_camel_riders');
+      const horse = Array<string>(4).fill('bc_trapezitai');
+      expect(losses(camels, horse, 'attacker')).toBeLessThan(
+        losses(camels, horse, 'attacker', { fearMorale: [rules.fearMorale[0]!, 0] }),
+      );
+      const r = resolveBattle(rules, side(camels), side(horse), plains, seedRng(2));
+      expect(r.events).toContainEqual({ kind: 'camelsScaredHorse', side: 'attacker', round: 1 });
+      expect(rules.fearMorale[0]).toBeGreaterThan(2);
+    });
+
+    it('names the main matchups for the preview, each once per side', () => {
+      const a = side(['bc_skoutatoi', 'bc_kavallarioi', 'bc_toxotai']);
+      const d = side(['bc_peasants', 'bc_trapezitai', 'aa_camel_riders']);
+      const m = matchups(rules, a, d, plains);
+      expect(m).toContainEqual({ kind: 'spearsVsHorse', side: 'attacker' });
+      expect(m).toContainEqual({ kind: 'chargeVsLight', side: 'attacker' });
+      expect(m).toContainEqual({ kind: 'missilesVsUnarmoured', side: 'attacker' });
+      expect(m).toContainEqual({ kind: 'horseVsArchers', side: 'defender' });
+      expect(m).toContainEqual({ kind: 'camelsVsHorse', side: 'defender' });
+      expect(m).not.toContainEqual({ kind: 'archersOnWalls', side: 'defender' });
+      const keys = m.map((x) => `${x.kind}/${x.side}`);
+      expect(new Set(keys).size).toBe(keys.length);
+      const walls = matchups(rules, a, side(['bc_toxotai']), {
+        ...plains,
+        wallPct: 140,
+        wallLevel: 2,
+      });
+      expect(walls).toContainEqual({ kind: 'archersOnWalls', side: 'defender' });
+    });
+  });
+
+  it('archers on higher walls shoot down more of the attackers (Phase 17b, N3)', () => {
+    const attackers = side(Array<string>(8).fill('bc_skoutatoi'));
+    const archers = side(Array<string>(4).fill('bc_toxotai'));
+    const lost = (wallLevel: number) => {
+      let n = 0;
+      for (let s = 0; s < 50; s++) {
+        const r = resolveBattle(
+          rules,
+          attackers,
+          archers,
+          { ...plains, wallPct: 140, wallLevel },
+          seedRng(s),
+        );
+        // The attackers' strength after the first exchange (later rounds blur it).
+        n += r.strength[1]!.attacker;
+      }
+      return n;
+    };
+    expect(rules.wallMissilePct[0]).toBe(0);
+    // Less strength left is more harm done; higher walls never help less.
+    expect(lost(5)).toBeLessThan(lost(0));
+    expect(lost(5)).toBeLessThanOrEqual(lost(3));
+    expect(lost(3)).toBeLessThanOrEqual(lost(1));
+    expect(lost(1)).toBeLessThanOrEqual(lost(0));
+    const r = resolveBattle(
+      rules,
+      attackers,
+      archers,
+      { ...plains, wallPct: 140, wallLevel: 2 },
+      seedRng(1),
+    );
+    expect(r.events).toContainEqual({ kind: 'wallArchers', side: 'defender', round: 1 });
+    // Without walls there is no bonus, whatever the level says.
+    const field = resolveBattle(rules, attackers, archers, { ...plains, wallLevel: 3 }, seedRng(1));
+    expect(field.events.some((e) => e.kind === 'wallArchers')).toBe(false);
   });
 
   it('walls and river crossings favour the defender', () => {

@@ -606,3 +606,12 @@ All five crises (`data/crises/crises.json`) are `estimated` from model knowledge
 - **Alternatives.** (1) No land crossing at all; the shoals were only ever crossed by boat. (2) A crossing at low tide only, for small parties.
 - **Ships.** Before 1480, ships may not sail through the two bridge tiles, so they go round Sri Lanka. After 1480 the strait is open to fleets. In reality the shoals stayed too shallow for large ships long after that.
 - **Map.** On the game's map, the crossing is two water tiles: the Pamban channel (mainland to Rameswaram island) and Adam's Bridge (island to Mannar).
+
+## Phase 17b-1: sieges and troop matchups
+
+All values are `estimated` from model knowledge and need verification.
+
+- **Starving a town out.** Most medieval sieges ended by surrender or negotiation, not by storm; hunger and disease were the besieger's main weapons. The game's stores (two years, more with farms and granaries, less for the biggest towns) and surrender after 4 hungry turns are abstractions. Surrender is always on terms: the town is occupied, never sacked, and armies inside march out unharmed.
+- **Siege works by wall level.** Ladders for palisades, rams for timber walls, towers for stone, engines (mangonels, trebuchets) for the greatest walls. In reality the choice depended on the ground, the era and the engineers available, not only on the wall.
+- **Camels and horses [U].** Horses unused to camels are said to shy from their sight and smell; ancient writers tell it of Cyrus at Sardis. How strong the effect was in medieval battles is uncertain; the game gives it a small morale cost (1 point).
+- **Archers on walls.** Height, cover and prepared stocks of missiles made defenders' archery more telling; the bonus grows with the wall (10% for a palisade to 30% for bastions).

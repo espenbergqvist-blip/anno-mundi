@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { CharacterPortrait } from './portraits/PortraitOf.tsx';
-import { t } from './i18n.ts';
+import { siegeFoodText, t } from './i18n.ts';
 import { UnitIcon } from './UnitIcon.tsx';
 import { RealmMark } from './emblems/RealmMark.tsx';
 import { Tip } from './tips/Tip.tsx';
@@ -288,7 +288,9 @@ export function BattleDialog({
   onCancel: () => void;
 }) {
   const [stance, setStance] = useState<StanceView>('balanced');
-  const [assault, setAssault] = useState(!p.walled || !!p.stormOnly);
+  // Phase 17b (N5): walls without enough siege works can't be stormed yet.
+  const blocked = !!p.stormNeeds && p.stormNeeds.turns > 0;
+  const [assault, setAssault] = useState((!p.walled || !!p.stormOnly) && !blocked);
   const [onCapture, setCapture] = useState<'occupy' | 'sack'>('occupy');
   const isTown = target.kind === 'settlement';
   const besiegeOnly = isTown && p.walled && !assault;
@@ -327,6 +329,18 @@ export function BattleDialog({
             </section>
           ))}
         </div>
+        {!besiegeOnly && p.battle && p.matchups && p.matchups.length > 0 && (
+          <div data-testid="battle-matchups">
+            <b>{t('matchup.title')}</b>
+            <ul className={styles.matchups}>
+              {p.matchups.slice(0, 4).map((m) => (
+                <li key={`${m.kind}-${m.mine}`} className={m.mine ? styles.good : styles.bad}>
+                  {t(`matchup.${m.kind}.${m.mine ? 'mine' : 'theirs'}`)}
+                </li>
+              ))}
+            </ul>
+          </div>
+        )}
         <p className={styles.note}>
           {p.terrain && t('battle.ground', { terrain: t(`terrain.${p.terrain}`) })}
           {p.river && <> · {t('battle.river')}</>}
@@ -336,13 +350,22 @@ export function BattleDialog({
               {' '}
               ·{' '}
               {t('battle.siegeState', {
-                supplies: p.siege.suppliesLeft,
+                food: siegeFoodText(p.siege),
                 equipment: p.siege.equipment,
               })}
             </>
           )}
         </p>
-        {isTown && p.walled && p.stormOnly && (
+        {isTown && blocked && p.stormNeeds && (
+          <p className={styles.note} data-testid="storm-needs">
+            {t(p.stormNeeds.turns === 1 ? 'battle.needWorksOne' : 'battle.needWorks', {
+              needed: p.stormNeeds.needed,
+              have: p.stormNeeds.have,
+              turns: p.stormNeeds.turns,
+            })}
+          </p>
+        )}
+        {isTown && p.walled && p.stormOnly && !blocked && (
           <p className={styles.note} data-testid="storm-only">
             {t('battle.stormAfterSiege')}
           </p>
@@ -355,7 +378,12 @@ export function BattleDialog({
               {p.siege ? t('battle.keepSiege') : t('battle.besiege')}
             </label>
             <label>
-              <input type="radio" checked={assault} onChange={() => setAssault(true)} />{' '}
+              <input
+                type="radio"
+                checked={assault}
+                disabled={blocked}
+                onChange={() => setAssault(true)}
+              />{' '}
               {t('battle.assault')}
             </label>
           </fieldset>

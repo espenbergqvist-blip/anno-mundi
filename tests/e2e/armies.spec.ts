@@ -75,6 +75,26 @@ test('at war with Bulgaria: form an army, march, and storm a settlement', async 
   }
   await expect(dialog).toBeVisible();
   await expect(dialog).toContainText('Attack Sredets');
+  // Phase 17b (N5): the walls need siege works first. Besiege, then storm once they are built.
+  await expect(page.getByTestId('storm-needs')).toContainText('siege works');
+  await page.getByText('Besiege (starve them out)').first().click();
+  await page.getByTestId('battle-go').click();
+  await expect(dialog).toBeHidden();
+  for (let turn = 0; turn < 6; turn++) {
+    const before = await page.getByTestId('turn').textContent();
+    await page.getByTestId('end-turn').click();
+    await expect(page.getByTestId('turn')).not.toHaveText(before ?? '');
+    // A realm event may ask a question meanwhile; leave it for later.
+    await page.waitForTimeout(800);
+    const later = page.getByRole('button', { name: 'Decide later' });
+    if (await later.isVisible()) await later.click();
+    const sp = await settlementPos(page, 'sredets');
+    await page.mouse.click(sp!.x, sp!.y, { button: 'right' });
+    await expect(dialog).toBeVisible();
+    if ((await page.getByTestId('storm-needs').count()) === 0) break;
+    await page.keyboard.press('Escape');
+    await expect(dialog).toBeHidden();
+  }
   await page.getByText('Storm the walls now').click();
   await expect(page.getByTestId('battle-odds')).toContainText('chance of victory');
   await page.getByTestId('battle-go').click();
@@ -144,12 +164,20 @@ test('a besieged city shows a siege ring on the map (owner request, Phase 7)', a
   await expect(dialog).toBeVisible();
   await expect(dialog).toContainText('Attack Sredets');
   await page.getByText('Besiege (starve them out)').first().click();
+  // Owner report (Phase 17b): with no fight to preview, both sides still list their troops.
+  await expect(dialog.locator('section').first()).not.toContainText('No troops.');
+  await expect(dialog.locator('section').nth(1)).not.toContainText('No troops.');
   await page.getByTestId('battle-go').click();
   await expect
     .poll(() =>
       page.evaluate(() => (window as unknown as { __anno: AnnoHooks }).__anno.alerts().siege),
     )
     .toContain('sredets');
+  await page.keyboard.press('Escape');
+  // Phase 17b (N4): the town shows how long its food lasts.
+  const town = await settlementPos(page, 'sredets');
+  await page.mouse.click(town!.x, town!.y);
+  await expect(page.getByTestId('siege-box').first()).toContainText(/Food lasts \d+ more turn/);
   await page.keyboard.press('Escape');
   await settlementPos(page, 'sredets');
   await page.waitForTimeout(300);

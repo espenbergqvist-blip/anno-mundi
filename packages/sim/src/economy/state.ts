@@ -53,6 +53,8 @@ export interface SettlementState {
      * still storm the walls this turn (a change of mind); storming uses it up.
      */
     fresh?: { turn: number; armies: string[] };
+    /** Phase 17b (N4): turns the town has gone without food; it surrenders at `siege.surrenderAfterTurns`. */
+    hunger?: number;
   } | null;
   /** Recent conquest: an order penalty fading over totalTurns (brief §5.9 Occupy/Sack). */
   conquest: { turnsLeft: number; totalTurns: number; orderBp: number } | null;

@@ -5,10 +5,13 @@ import { battleName, battleProse, battleSeed, eventCaption, variants } from './b
 import { battleReport } from './military.ts';
 
 const KINDS: BattleEventKind[] = [
+  'wallArchers',
   'volleys',
   'charge',
   'spearsHeld',
   'elephantsScaredHorse',
+  'camelsScaredHorse',
+  'rodeDown',
   'flanked',
   'wallsHeld',
   'riverHeld',

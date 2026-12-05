@@ -143,6 +143,7 @@ export const GameStateSchema = z
               equipment: z.number().int().min(0),
               joined: z.array(z.string()).optional(),
               fresh: z.object({ turn: z.number().int(), armies: z.array(z.string()) }).optional(),
+              hunger: z.number().int().min(0).optional(),
             })
             .strict()
             .nullable(),
@@ -814,6 +815,16 @@ export const MIGRATIONS: Readonly<
    * now shift a little each winter: older games take the shift of new ones (4 tenths, balance.json
    * `climate.snowShiftMax` when this was written).
    */
+  /**
+   * v17 → v18 (Phase 17b-1): armies remember their recent defeats (N9) and sieges count hungry
+   * turns (N4). Both are optional and start empty, so only the version changes.
+   */
+  17: (save) => {
+    const state = save['state'] as Json;
+    const meta = state['meta'] as Json;
+    const migrated: Json = { ...state, meta: { ...meta, saveVersion: 18 } };
+    return { ...save, saveVersion: 18, state: migrated, stateHash: hashState(migrated) };
+  },
   16: (save) => {
     const state = save['state'] as Json;
     const meta = state['meta'] as Json;

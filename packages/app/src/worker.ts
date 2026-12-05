@@ -39,6 +39,9 @@ import {
   movementOf,
   previewBattle,
   wallPctOf,
+  stormNeeds,
+  matchups,
+  type SettlementState,
   warKey,
   yearsAtWar,
   agentUpkeepYear,
@@ -844,10 +847,8 @@ function settlementDetail(id: string) {
     faithPressure: faithView(world, s, id)?.pressure ?? [],
     siege: st.siege
       ? {
-          by: st.siege.by,
           byName: factionById.get(st.siege.by)?.name ?? st.siege.by,
-          suppliesLeft: st.siege.suppliesLeft,
-          equipment: st.siege.equipment,
+          ...siegeFood(st.siege),
           canSally: mine && st.garrison.length > 0,
         }
       : null,
@@ -1200,6 +1201,18 @@ function fleetPreview(o: Extract<BattleOrder, { kind: 'fleet' }>, me: string) {
   };
 }
 
+/** Phase 17b (N4): what the siege window says about food and hunger. */
+function siegeFood(siege: NonNullable<SettlementState['siege']>) {
+  const hunger = siege.hunger ?? 0;
+  return {
+    by: siege.by,
+    suppliesLeft: siege.suppliesLeft,
+    equipment: siege.equipment,
+    hunger,
+    surrenderIn: Math.max(1, world.siege.surrenderAfterTurns - hunger),
+  };
+}
+
 function battlePreview(o: BattleOrder) {
   const s = game();
   const me = playerFaction();
@@ -1207,6 +1220,10 @@ function battlePreview(o: BattleOrder) {
   if (o.kind === 'fleet') return fleetPreview(o, me);
   const st = o.kind === 'army' ? null : s.settlements[o.settlementId];
   const wallPct = st ? wallPctOf(world, world.siege, st) : 100;
+  // Phase 17b (N5): walls without enough siege works can only be besieged; preview that instead.
+  const need = o.kind === 'settlement' ? stormNeeds(world, s, o.armyId, o.settlementId) : null;
+  const stormBlocked = !!need && need.turns > 0;
+  if (stormBlocked && o.kind === 'settlement') o = { ...o, assault: false };
   const base = orderCommand(me, o, 'balanced');
   const check = applyCommands(world, s, [base]).events.find((e) => e.type === 'CommandRejected');
   const reason = check && check.type === 'CommandRejected' ? check.reason : null;
@@ -1275,12 +1292,25 @@ function battlePreview(o: BattleOrder) {
   return {
     reason,
     stormOnly,
+    stormNeeds: need ? { needed: need.needed, have: need.have, turns: need.turns } : null,
+    // Phase 17b (N2): the troop matchups that will tell, in plain words in the window.
+    matchups: inp
+      ? matchups(world.battle, inp.attacker, inp.defender, inp.field).map((m) => ({
+          kind: m.kind,
+          mine: (m.side === 'attacker' ? inp.attacker.owner : inp.defender.owner) === me,
+        }))
+      : [],
     battle: inp !== null,
     attacker: {
       owner: attackerOwner,
       name: nameOfFaction(attackerOwner),
       color: colorOf(attackerOwner),
-      units: sideRows(inp?.attacker),
+      // No fight (an empty town, or a siege without assault): still list the attacking troops.
+      units: inp
+        ? sideRows(inp.attacker)
+        : o.kind === 'sally'
+          ? unitRows(st?.garrison ?? [])
+          : unitRows(s.armies[o.armyId]?.units ?? []),
       leader: leaderOf(
         inp?.attacker,
         o.kind === 'sally' ? leaderName(undefined, o.settlementId) : leaderName(attackerArmy),
@@ -1290,7 +1320,22 @@ function battlePreview(o: BattleOrder) {
       owner: defenderOwner,
       name: nameOfFaction(defenderOwner),
       color: colorOf(defenderOwner),
-      units: sideRows(inp?.defender),
+      // No fight: list who holds the place (the garrison and any army inside) or the target army.
+      units: inp
+        ? sideRows(inp.defender)
+        : o.kind === 'army'
+          ? unitRows(s.armies[o.targetArmyId]?.units ?? [])
+          : o.kind === 'sally'
+            ? unitRows(s.armies[st?.siege?.armyId ?? '']?.units ?? [])
+            : unitRows([
+                ...(st?.garrison ?? []),
+                ...sortedIds(s.armies)
+                  .map((id) => s.armies[id]!)
+                  .filter(
+                    (a) => a.tile === world.settlementTile[o.settlementId] && a.owner === st?.owner,
+                  )
+                  .flatMap((a) => a.units),
+              ]),
       leader: leaderOf(
         inp?.defender,
         defenderArmy
@@ -1304,9 +1349,7 @@ function battlePreview(o: BattleOrder) {
     river: inp?.field.riverCrossing ?? false,
     wallPct,
     walled: wallPct > 100,
-    siege: st?.siege
-      ? { by: st.siege.by, suppliesLeft: st.siege.suppliesLeft, equipment: st.siege.equipment }
-      : null,
+    siege: st?.siege ? siegeFood(st.siege) : null,
     odds,
   };
 }
