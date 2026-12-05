@@ -1,6 +1,23 @@
 # PROGRESS
 
 ## Current phase
+**Phase 17b-2 — The owner's list, part 2b: world and wealth (N1, N6, N7, N8, N10, N11)** (`docs/PHASE17_PROMPT.md`). Started 5 December 2026 on the `phase-17b-2` branch. Built and tested on 5 December 2026:
+- blows carry over in battle (owner's answer to the 17b-1 question);
+- culture flair: 62 buildings, 62 traits and 93 units for the 31 cultures of playable realms;
+- storms at sea, cold for troops from warm lands (used to it after 3 winters), sandstorms;
+- content and rioting towns on both maps and in sound;
+- upkeep that grows with realm size, pricier top building levels, and a hungrier computer on Hard and Very hard.
+
+Owner requests during the build:
+- infantry and horse alone must besiege a walled, defended town for at least a turn, while siege engines and war elephants may storm at once;
+- a ladder-party and carpenter's-workshop idea was built and then removed at the owner's request.
+
+Other changes:
+- **Save format 19** (units count their `winters`), with a migration and a format-18 fixture.
+- **Golden hash changed on purpose** to `fd75ab4b0e9c9b87` (save version, then building prices by level).
+
+Waiting for the owner's approval. Report: `docs/PHASE17B2_REPORT.md`; playtest: `docs/PLAYTEST_PHASE_17B2.md`.
+
 **Phase 17b-1 — The owner's list, part 2a: war (N2, N3, N4, N5, N9, N12, N13)** (`docs/PHASE17_PROMPT.md`). Started 5 December 2026 on the `phase-17b` branch. Owner decisions: 17b in two parts (war first, then world and wealth); N1 target 2 buildings, 2 traits and 3 units per playable culture (in 17b-2); troops acclimatise after 3 winters (N7, in 17b-2). Plan: `docs/PHASE17_PLAN.md`. Built and tested on 5 December 2026:
 - peasants in every town;
 - no trespassing;
@@ -354,6 +371,7 @@ Plan: `docs/PHASE17_PLAN.md`. Built and tested on 5 December 2026.
 | 2026-11-29 | River crossings cost `army.riverCrossingCost` (600) extra movement instead of ending movement; free where the region city on either bank has Highways (top roads); an army with full movement can always take one step (owner; changes brief §5.8) | Owner report: armies stuck at rivers and unable to turn back |
 
 ## Balance changes log
+- 2026-12-05 (Phase 17b-2): `battle.faceOpposite` 1 and `battle.carryOverPct` 75 (blows carry over); spears vs horse 190 to keep brief §6; `sea.stormChanceBp` [40, 250], `sea.stormSeasons`, `sea.stormSinkBp` 2500, `sea.stormLossBp` 1500 (N6); `attrition.coldBp` [600,1000,300,500], `coldTownPct` 25, `acclimatiseWinters` 3, `sandstormChanceBp` [300,600], `sandstormLossBp` [200,800] (N7, N8); `order.contentBp` 11500 (N10; 9500 marked almost every town content); `economy.realmUpkeepPctPerTown` 2, `realmUpkeepFreeTowns` 8, `realmUpkeepMaxPct` 60, `construction.levelCostPct` [100,100,110,130,160,200], `ai.richMaxSteps` 3, `ai.garrisonExtraByDifficulty` [0,0,1,2], `ai.maxWarsByDifficulty` [2,2,3,3], `ai.fieldArmyPerSettlementsByDifficulty` [3,3,2,2] (N11: median treasury on Normal 2.9 → 1.0 years of income); siege works: war elephants count like siege engines (owner request).
 - 2026-12-05 (Phase 17b-1): new `battle.defeatsToBreak` 3, `hugeArmyMen` 2400, `wearinessTurns` 4, `wearinessMorale` 2, `scatterPctPerDefeat` 10, `scatterMaxPct` 40 (N9); `siege.storeFarmBpPerYear` 4000, `storesLessPctByTier` [0,0,0,0,0,50,100], `insideArmyUse` 1, `hungerMorale` 1, `surrenderAfterTurns` 4 (N4); `siege.equipmentNeeded` [0..5], `equipmentPerSiegeUnit` 2 (N5); `siege.wallMissilePct` [0,10,15,20,25,30] (N3; first tried up to 60, which made archer garrisons all but untakeable); `battle.matchupPct` gains charge-vs-light 140, missiles-vs-unarmoured 125, camels-vs-horse 120 (was in code); `battle.fearMorale` [3, 1] (elephants were 2); `battle.unarmouredMaxArmour` 2 (N2). Siege stores now come from the farming bonus instead of the farms level (same result for farms alone).
 - 2026-12-03 (Phase 15b): new `policy.*` (reserve 5 turns of expenses; tax aims grow 0 / fortify 1 / money 3 / order 0; tax lowered below 70% order; "make money" raises tax only above 90%; "keep order" trains below 80%; "fortify" keeps tier + 3 units). Ten recurring realm events (`data/events/realm_events.json`, `recurring_*`, 2–4% a year each) so the later centuries stay eventful (before, every realm event ended by 1200). Policy towns build anything useful after the policy's own wishes.
 - 2026-12-03 (Phase 15a): new `memory.*` (grudges, gratitude, fading by temperament; `diplomacy.grievanceDecay` removed), `ambition.eraYears` [1000, 1150, 1350], `crisis.*` (severity by difficulty 60/100/115/130, care 60%, quarantine 30%, fortify +2 units a town, tribute 20% for 10 years, crusade +2 units and +10/−3 standing), `ai.ambitionTargetPullTiles` 8, `ai.ambitionWarBonusPct` 50.
