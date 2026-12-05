@@ -20,7 +20,7 @@ Other changes:
 - **Save format 20** (a flooded town's harm), with a migration and a format-19 fixture.
 - **Golden hash changed on purpose** to `273b8d5cf1cd5463` (save version only).
 
-Waiting for the owner's approval. Report: `docs/PHASE17C1_REPORT.md`; playtest: `docs/PLAYTEST_PHASE_17C1.md`.
+**Approved by the owner on 5 December 2026, tagged `phase-17c-1`, merged to `main` and deployed.** Report: `docs/PHASE17C1_REPORT.md`; playtest: `docs/PLAYTEST_PHASE_17C1.md`.
 
 **Phase 17b-2 — The owner's list, part 2b: world and wealth (N1, N6, N7, N8, N10, N11)** (`docs/PHASE17_PROMPT.md`). Started 5 December 2026 on the `phase-17b-2` branch. Built and tested on 5 December 2026:
 - blows carry over in battle (owner's answer to the 17b-1 question);
