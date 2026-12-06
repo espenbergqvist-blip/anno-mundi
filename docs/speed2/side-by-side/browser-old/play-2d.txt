@@ -1,0 +1,5 @@
+making a late game (100 turns, headless)…
+{"loadMs":649,"newGameMs":239,"order0Ms":72,"endTurnShowsEarlyMs":236,"endTurnAgainEarlyMs":238,"loadLateSaveMs":219,"orderLateMs":42,"endTurnShowsLateMs":508,"endTurnAgainLateMs":509,"diplomacyMs":144,"ledgerMs":23,"chronicleMs":17,"exportSaveMs":132,"pageHeapMb":257}
+{"loadMs":587,"newGameMs":268,"order0Ms":75,"endTurnShowsEarlyMs":235,"endTurnAgainEarlyMs":237,"loadLateSaveMs":228,"orderLateMs":40,"endTurnShowsLateMs":515,"endTurnAgainLateMs":517,"diplomacyMs":146,"ledgerMs":21,"chronicleMs":16,"exportSaveMs":133,"pageHeapMb":257}
+{"loadMs":613,"newGameMs":244,"order0Ms":80,"endTurnShowsEarlyMs":239,"endTurnAgainEarlyMs":241,"loadLateSaveMs":226,"orderLateMs":45,"endTurnShowsLateMs":502,"endTurnAgainLateMs":504,"diplomacyMs":145,"ledgerMs":19,"chronicleMs":17,"exportSaveMs":122,"pageHeapMb":228}
+{"median":{"loadMs":613,"newGameMs":244,"order0Ms":75,"endTurnShowsEarlyMs":236,"endTurnAgainEarlyMs":238,"loadLateSaveMs":226,"orderLateMs":42,"endTurnShowsLateMs":508,"endTurnAgainLateMs":509,"diplomacyMs":145,"ledgerMs":21,"chronicleMs":17,"exportSaveMs":132,"pageHeapMb":257},"map":"2d","runs":3,"lateTurns":100}

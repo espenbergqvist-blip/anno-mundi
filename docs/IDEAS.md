@@ -38,3 +38,9 @@ Ideas that are out of scope for the current phase. Each needs owner approval bef
 - **An old-map look for the unknown** (Phase 17c-3): the never-known world is plain pale vellum; it could carry "terra incognita" lettering, faint compass lines or drawn sea creatures. Art work, for the owner to decide.
 - **Hearsay** (Phase 17c-3): knowing that a far town exists (China's name in Europe, Ghana's gold in al-Andalus) without knowing the way there: a name and a rough place, no outline.
 - **Computer explorers** (Phase 17c-3): the computer learns land only by sight and by sharing maps, so its far horizons grow slowly; scouting armies or fleets sent to the edge of the known world would make it curious.
+- **Speed pass 2 leftovers** (December 2026; none of these were exact enough, or small enough, to do without risk):
+  - *Contacts on the screen:* after each order the worker rebuilds who you are in contact with (about 12 ms of the 35 ms an order costs). It is tied to fog and diplomacy in many places; remembering it per state record would need care.
+  - *Autosave:* the fingerprint and compression of a whole-world save take about 165 ms in the background after each turn. A faster hash with the same output, or saving only every other turn, would free the worker sooner.
+  - *Agent routes:* agents ask for the same routes many times a turn; a cache keyed on start, goal, season, year and budget would cut a few per cent of a computer turn.
+  - *War planning:* still about a third of a late computer turn, mostly route searches to targets. Searching once from each army to all targets (one flood instead of one search per target) could halve it, but it can pick different routes when two are equally good, so it would change games.
+  - *Computer realms in parallel:* realms plan independently; planning them in several workers and merging in a fixed order would use all cores. A large change.

@@ -1,6 +1,17 @@
 # PROGRESS
 
 ## Current phase
+**Speed pass 2** (owner request, 6 December 2026; branch `speed-pass-2`; report: `docs/SPEED_PASS_2_REPORT.md`; playtest: `docs/PLAYTEST_SPEED_PASS_2.md`). The game plays out exactly as before: 9 recorded 150-turn games give identical fingerprints after every turn; same save version, saves unchanged.
+- computer turns 1.2–1.3× faster in the whole world (150 turns, seed 1: 66.0 s → 51.2 s), late turns 1.3–1.5×, the slowest turn 1.4–1.8×; regional slice 1.22×;
+- browser: End turn after 100 turns 0.53 s → 0.46 s; loading a turn-100 save 0.31 s → 0.19 s; first order 77 → 56 ms;
+- what changed: route searches work out step costs once per search and remember dead ends within a state; lookup tables are reused when nothing they depend on changed; the sea route search uses a heap; the state fingerprint is worked out without building the text; music notes are made in a worker;
+- new tools: `npm run compare-hashes`, `npm run measure-play`, `tools/speed2-*.sh` (bench options for turn length, short campaign, historical maps, per-turn fingerprints, memory);
+- 843 unit tests and 63 browser tests pass; two 334-turn short campaigns with 0 invariant failures;
+- the owner asked for no approval step: merged to `main`, tagged `speed-pass-2` and deployed once every check passed.
+- Simplification logged: the first baseline was measured while the Mac ran at about half speed (even untouched code looked twice as fast afterwards); all reported numbers come from a side-by-side rerun of old and new code (`tools/speed2-side-by-side.sh`, results in `docs/speed2/side-by-side/`). The first baseline's fingerprints remain the reference.
+
+---
+
 **Phase 17d — Owner requests: the short campaign in turns of a year and a half; black unknown lands; troops that walk into a garrison; the Thames reaches the sea.** Started 5 December 2026 on the `phase-17d` branch.
 
 Owner decisions: the short campaign runs 1000–1500 (as the long one) with each turn a year and a half; its goal is unchanged (40 settlements with the three heartland towns, or two rivals), now by 1500.
@@ -357,6 +368,20 @@ Plan: `docs/PHASE17_PLAN.md`. Built and tested on 5 December 2026.
 | Phase 2: AI turn, regional slice | < 3 s | 8 ms worst |
 | Phase 2: 50-turn save | < 1 MB gzipped | 6.3 KB |
 | Console errors during smoke tests | 0 | 0 |
+
+## Speed pass 2 measurements (6 December 2026, owner's Mac, Node 26; old and new code run one after the other; browser: Playwright's Chromium with the M4 GPU)
+| Measure | Before | After |
+|---|---|---|
+| Whole world, 150 computer turns, seed 1 (median of 3) | 66.0 s | 51.2 s |
+| Whole world: turns 120–150 average / slowest turn | 0.57 s / 0.90 s | 0.40 s / 0.55 s |
+| Short campaign (18-month turns), 150 turns | 104.7 s | 91.7 s |
+| Whole world, 1 turn a year, 150 turns / slowest turn | 91.3 s / 1.42 s | 70.5 s / 0.77 s |
+| Whole world, seeds 2 / 3 / 4 (historical maps) | 60.7 / 61.7 / 71.1 s | 50.7 / 50.2 / 55.0 s |
+| Regional slice, 150 turns, seeds 1 / 2 / 3 | 12.1 / 13.9 / 13.5 s | 10.0 / 11.3 / 11.0 s |
+| Browser 3D: End turn, first 12 turns / after 100 turns | 0.25 s / 0.53 s | 0.24 s / 0.46 s |
+| Browser 3D: load a turn-100 save / first order | 0.31 s / 77 ms | 0.19 s / 56 ms |
+| Browser: page load / panning / page memory | 1.40 s / 60 fps / 468 MB | 1.38 s / 60 fps / 468 MB |
+| State hash after every turn of 9 games | — | identical to before |
 
 ## Speed pass measurements (1 December 2026, owner's Mac, Node 26; browser: Playwright's Chromium with the M4 GPU, 3D map)
 | Measure | Before | After |
