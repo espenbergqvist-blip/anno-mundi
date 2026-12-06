@@ -8,6 +8,7 @@ import {
   currentSnow,
   isHostile,
   mayEnter,
+  bestRoadPct,
   moveStepCost,
   occupancy,
   riverCost,
@@ -97,7 +98,15 @@ export function findPathReference(
         )
       : map.rowWidthPct;
   const minWidth = Math.min(...widths);
-  const minCost = Math.min(...world.army.terrainCost);
+  // Roads (owner request, 6 December 2026): the estimate allows for the cheapest road step.
+  const minCost = Math.max(
+    1,
+    Math.trunc(
+      (Math.min(...world.army.terrainCost) *
+        (rivers && heuristicPct <= 100 ? bestRoadPct(world) : 100)) /
+        100,
+    ),
+  );
   const ew = Math.max(1, Math.trunc((minCost * minWidth) / 100));
   const diag = Math.max(1, Math.trunc((minCost * (100 + minWidth)) / 200));
   const h = (t: number) => {

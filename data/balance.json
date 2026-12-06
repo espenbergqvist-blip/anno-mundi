@@ -704,8 +704,8 @@
     "why": "Units per army (brief §5.8)."
   },
   "army.movementPoints": {
-    "value": [1200, 1800, 800],
-    "why": "Movement per turn in hundredths: infantry 12, cavalry 18, siege 8; an army moves at its slowest unit (brief §5.8)."
+    "value": [1000, 1500, 700],
+    "why": "Movement per turn in hundredths: infantry 10, cavalry 15, siege 7; an army moves at its slowest unit (brief §5.8). Owner request (6 December 2026): about a sixth shorter than before (12, 18, 8), now that roads speed up marching (army.roadStepCostPct); infantry crosses five plains squares a turn."
   },
   "army.battleCostPct": {
     "value": 25,
@@ -1191,9 +1191,13 @@
     "value": 1,
     "why": "A river that already ends in a lake is carried on to the sea only if the sea is this close: farther, the lake is taken to be where it ends (a larger value joined Lake Nicaragua's river to the Pacific)."
   },
+  "army.roadStepCostPct": {
+    "value": [85, 70, 55],
+    "why": "Owner request (6 December 2026): roads speed up marching. A step into a region whose city has Cart tracks, a Paved road or a Highway costs this percent of its usual movement, so an army goes about 18%, 43% and 80% farther there in a turn. Roads of any owner count (they are on the ground); only armies, not agents."
+  },
   "army.riverCrossingCost": {
-    "value": 600,
-    "why": "Crossing a river costs this much extra movement (half a turn for infantry), unless the region's city has the highest roads (Highway), which give a quick crossing. Owner request (Phase 6a): rivers are slow, not a dead stop; brief §5.8's 'ford or bridge' exception is the top road level."
+    "value": 500,
+    "why": "Crossing a river costs this much extra movement (half a turn for infantry; 600 before marching was shortened on 6 December 2026), unless the region's city has the highest roads (Highway), which give a quick crossing. Owner request (Phase 6a): rivers are slow, not a dead stop; brief §5.8's 'ford or bridge' exception is the top road level."
   },
   "ai.pathHeuristicPct": {
     "value": 150,

@@ -207,6 +207,11 @@ export interface ArmyRules {
   snowCostPct: number;
   /** Extra movement to cross a river, unless the region's city has the top road level. */
   riverCrossingCost: number;
+  /**
+   * Owner request (6 December 2026): roads speed up marching. A step into a region whose city has
+   * roads of level 1, 2, 3 costs this percent of its usual movement. Missing = roads do not.
+   */
+  roadStepCostPct?: readonly number[];
   /** Fleet movement per turn (hundredths; a sea step costs 100, a diagonal 141). */
   fleetMovement: number;
   /** Phase 17b (N6): storm chance per fleet per half-year, basis points, [coastal water, open sea]. */

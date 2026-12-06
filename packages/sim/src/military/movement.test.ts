@@ -13,7 +13,7 @@ import {
 import { applyCommands, processTurn } from '../turn.ts';
 import { tradeLinks } from '../economy/formulas.ts';
 import { ZOC_ATTACK_MOVEMENT, moveArmy, movementOf, warKey } from './armyCommands.ts';
-import { IMPASSABLE, hostileZoc, stepCost } from './movement.ts';
+import { IMPASSABLE, hostileZoc, moveStepCost, stepCost } from './movement.ts';
 import { findPath, landComponents, sameLandMass } from './path.ts';
 import type { ArmyState } from './state.ts';
 
@@ -69,9 +69,9 @@ describe('movement costs (brief §4 row width, §5.8 terrain)', () => {
     );
   });
 
-  it('an army moves at its slowest unit: infantry 12, cavalry 18', () => {
-    expect(movementOf(world, [{ unit: 'lw_knights' }])).toBe(1800);
-    expect(movementOf(world, [{ unit: 'lw_knights' }, { unit: 'lw_levy' }])).toBe(1200);
+  it('an army moves at its slowest unit: infantry 10, cavalry 15', () => {
+    expect(movementOf(world, [{ unit: 'lw_knights' }])).toBe(1500);
+    expect(movementOf(world, [{ unit: 'lw_knights' }, { unit: 'lw_levy' }])).toBe(1000);
   });
 });
 
@@ -205,8 +205,35 @@ describe('rivers, merging and garrisons', () => {
     const start = withArmies(testGame(riverWorld), [{ id: 'mine', tile: T(101, 194) }]);
     const quick = moveArmy(riverWorld, withRoads(start, 3), 'mine', path6);
     expect(quick.state.armies['mine']!.tile).toBe(T(107, 194));
+    // Paved roads: the crossing still costs half a turn; the cheaper steps give one more square.
     const slow = moveArmy(riverWorld, withRoads(start, 2), 'mine', path6);
-    expect(slow.state.armies['mine']!.tile).toBe(T(104, 194));
+    expect(slow.state.armies['mine']!.tile).toBe(T(105, 194));
+    const none = moveArmy(riverWorld, withRoads(start, 0), 'mine', path6);
+    expect(none.state.armies['mine']!.tile).toBe(T(104, 194));
+  });
+
+  it('roads speed up marching: each road level makes a step cheaper (owner request)', () => {
+    const s = withArmies(testGame(world), []);
+    const plain = moveStepCost(world, s, noSnow, 101, 196, 1, 0);
+    const pct = world.army.roadStepCostPct!;
+    for (const level of [1, 2, 3])
+      expect(moveStepCost(world, withRoads(s, level), noSnow, 101, 196, 1, 0)).toBe(
+        Math.trunc((plain * pct[level - 1]!) / 100),
+      );
+    // Agents travel as before.
+    expect(stepCost(world, noSnow, 101, 196, 1, 0)).toBe(plain);
+  });
+
+  it('on a Highway an army marches farther in a turn, and the route planner finds it', () => {
+    const path = Array.from({ length: 12 }, (_, d) => T(101 + d, 196));
+    const start = withArmies(testGame(world), [{ id: 'mine', tile: T(100, 196) }]);
+    const plainMove = moveArmy(world, start, 'mine', path).state.armies['mine']!.tile;
+    const roadMove = moveArmy(world, withRoads(start, 3), 'mine', path).state.armies['mine']!.tile;
+    expect(roadMove).toBeGreaterThan(plainMove);
+    const s = withArmies(testGame(world), []);
+    const a = findPath(world, s, 'alpha', T(100, 196), T(110, 196))!;
+    const b = findPath(world, withRoads(s, 3), 'alpha', T(100, 196), T(110, 196))!;
+    expect(b.costs.reduce((x, y) => x + y, 0)).toBeLessThan(a.costs.reduce((x, y) => x + y, 0));
   });
 
   it("the route planner counts the crossing in each step's cost", () => {
@@ -293,7 +320,7 @@ describe('upkeep and attrition at the end of turn', () => {
   it('armies pay full upkeep and get their movement back', () => {
     const s = withArmies(testGame(world), [{ id: 'mine', tile: T(101), movement: 0 }]);
     const r = processTurn(world, s, [{ type: 'EndTurn', playerId: 'p1' }], s.rng);
-    expect(r.state.armies['mine']!.movement).toBe(1200);
+    expect(r.state.armies['mine']!.movement).toBe(1000);
     const noArmy = processTurn(
       world,
       { ...s, armies: {} },
