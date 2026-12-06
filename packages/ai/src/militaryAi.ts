@@ -5,7 +5,7 @@
  * Commands are applied to a working copy as they are chosen, so later
  * decisions see earlier moves and battles exactly as the game will.
  */
-import { ambitionTargets, yearsOfTurns } from '@anno/sim';
+import { ambitionTargets, byLevel, humanRealm, yearsOfTurns } from '@anno/sim';
 import {
   acceptsPeace,
   applyCommandsStep,
@@ -328,22 +328,26 @@ export function planMilitary(
         aggression) /
         100,
     );
+    // Owner request (6 December 2026): by difficulty, computer realms single out a human neighbour
+    // (more likely to declare war, with less of an edge, and the human realm ranked higher).
+    const humanPct = byLevel(world.rules.aiTargetHumanPct, s.rules.difficulty, 100);
+    const neighbours = new Set<string>();
+    for (const id of owned)
+      for (const n of world.neighbours[id] ?? []) {
+        const o = s.settlements[n]?.owner;
+        if (
+          o &&
+          o !== faction &&
+          o !== 'independent' &&
+          knowsSettlement(world, s, faction, n) &&
+          !s.wars.includes(o < faction ? `${o}|${faction}` : `${faction}|${o}`) &&
+          willingToAttack(s, faction, o, fdata.personality)
+        )
+          neighbours.add(o);
+      }
+    const nearHuman = [...neighbours].some((o) => humanRealm(s, o));
     const [roll] = nextInt(rng, 10000);
-    if (roll < chance) {
-      const neighbours = new Set<string>();
-      for (const id of owned)
-        for (const n of world.neighbours[id] ?? []) {
-          const o = s.settlements[n]?.owner;
-          if (
-            o &&
-            o !== faction &&
-            o !== 'independent' &&
-            knowsSettlement(world, s, faction, n) &&
-            !s.wars.includes(o < faction ? `${o}|${faction}` : `${faction}|${o}`) &&
-            willingToAttack(s, faction, o, fdata.personality)
-          )
-            neighbours.add(o);
-        }
+    if (roll < (nearHuman ? Math.trunc((chance * humanPct) / 100) : chance)) {
       const total = factionStrength(world, s, faction);
       // Phase 13a: the test is made at the shared front (brief §5.15 "near the front"), with
       // the target's strength there thinned by the other wars it fights (opportunism), and
@@ -363,9 +367,11 @@ export function planMilitary(
           1,
           Math.trunc((front.theirs * 100) / (100 + settings.enemyWarDiscountPct * theirWars)),
         );
-        if (front.mine * factor < theirs * settings.declareWarStrengthPct) continue;
+        const pct = humanRealm(s, f) ? humanPct : 100;
+        if (front.mine * factor * pct < theirs * settings.declareWarStrengthPct * 100) continue;
         const score = Math.trunc(
-          (front.mine * (wanted.has(f) ? 100 + settings.ambitionWarBonusPct : 100)) / theirs,
+          (front.mine * (wanted.has(f) ? 100 + settings.ambitionWarBonusPct : 100) * pct) /
+            (theirs * 100),
         );
         if (!best || score > best.score) best = { f, score };
       }

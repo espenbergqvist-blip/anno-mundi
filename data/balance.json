@@ -1040,8 +1040,8 @@
     "why": "AI factions avoid being in more than this many wars (brief §5.15)."
   },
   "ai.attackMinBpByDifficulty": {
-    "value": [7500, 6000, 5500, 5000],
-    "why": "Computer armies attack, assault or sally at an estimated win chance of at least this, at Easy, Normal, Hard and Very hard (brief §5.15: 60% at Normal). Phase 13a: Easy waits for 75% so a gentler game stays gentle; Hard and Very hard take closer fights."
+    "value": [8000, 6000, 5000, 4500],
+    "why": "Computer armies attack, assault or sally at an estimated win chance of at least this, at Easy, Normal, Hard and Very hard (brief §5.15: 60% at Normal). Owner request (6 December 2026): Easy and Normal, and Hard and Very hard, played almost alike (measured: a middling player kept 148%, 126%, 72% and 63% of their towns over 50 years, and faced 0.2 to 2 wars). Was 75%, 60%, 55%, 50%."
   },
   "ai.assaultMaxWallPctByDifficulty": {
     "value": [100, 130, 140, 150],
@@ -1104,12 +1104,12 @@
     "why": "Phase 17b-2 (N11): extra garrison units a computer realm keeps in each town at Easy, Normal, Hard and Very hard, so the harder computer keeps larger standing forces (owner request: a hungrier enemy; Easy stays gentle)."
   },
   "ai.maxWarsByDifficulty": {
-    "value": [2, 2, 3, 3],
-    "why": "Phase 17b-2 (N11): wars a computer realm will fight at once at Easy, Normal, Hard and Very hard (ai.maxWars was 2 for all)."
+    "value": [1, 2, 3, 4],
+    "why": "Wars a computer realm will fight at once at Easy, Normal, Hard and Very hard. Owner request (6 December 2026): Easy and Normal, and Hard and Very hard, played almost alike (measured: a middling player kept 148%, 126%, 72% and 63% of their towns over 50 years, and faced 0.2 to 2 wars). Was 2, 2, 3, 3 (Phase 17b-2)."
   },
   "ai.fieldArmyPerSettlementsByDifficulty": {
-    "value": [3, 3, 2, 2],
-    "why": "Phase 17b-2 (N11): a computer realm forms one field army per this many settlements at Easy, Normal, Hard and Very hard, so Hard and Very hard press their wars with more armies."
+    "value": [4, 3, 2, 2],
+    "why": "A computer realm forms one field army per this many settlements at Easy, Normal, Hard and Very hard. Owner request (6 December 2026): Easy and Normal, and Hard and Very hard, played almost alike (measured: a middling player kept 148%, 126%, 72% and 63% of their towns over 50 years, and faced 0.2 to 2 wars). Was 3, 3, 2, 2."
   },
   "ai.fieldArmyPerSettlements": {
     "value": 3,
@@ -1251,12 +1251,12 @@
     "why": "A computer realm at war keeps up to this many ships (transports first, then warships), enough to carry an army and blockade a port without draining the treasury."
   },
   "difficulty.aiIncomePct": {
-    "value": [0, 0, 15, 30],
-    "why": "Extra income for computer realms at Easy, Normal, Hard and Very hard (brief §5.15: +0%, +15%, +30%; Easy adds none)."
+    "value": [-20, 0, 30, 60],
+    "why": "Computer realms' income, percent more (or less) than normal, at Easy, Normal, Hard and Very hard. Owner request (6 December 2026): Easy and Normal, and Hard and Very hard, played almost alike (measured: a middling player kept 148%, 126%, 72% and 63% of their towns over 50 years, and faced 0.2 to 2 wars). Was 0, 0, 15, 30 (brief §5.15)."
   },
   "difficulty.aiAggressionPct": {
-    "value": [60, 100, 140, 180],
-    "why": "How readily computer realms declare war and demand vassalage at Easy, Normal, Hard and Very hard, percent of normal (brief §5.15 'diplomatic aggression'). Phase 13a: widened from 70/100/115/130, which changed little; aggression now also moves the war strength test (ai.aggressionThresholdPct); attack and assault thresholds are set per difficulty (ai.attackMinBpByDifficulty, ai.assaultMaxWallPctByDifficulty)."
+    "value": [40, 100, 170, 250],
+    "why": "How readily computer realms declare war (on anyone) and demand vassalage at Easy, Normal, Hard and Very hard, percent of normal (brief §5.15 'diplomatic aggression'). Owner request (6 December 2026): Easy and Normal, and Hard and Very hard, played almost alike (measured: a middling player kept 148%, 126%, 72% and 63% of their towns over 50 years, and faced 0.2 to 2 wars). Was 60, 100, 140, 180."
   },
   "tech.baseBp": {
     "value": 50,
@@ -1285,5 +1285,25 @@
   "tech.eraTechs": {
     "value": 2,
     "why": "A realm enters an era once its year has come and it holds this many of that era's technologies (brief §5.13: year and technologies)."
+  },
+  "difficulty.playerIncomePct": {
+    "value": [25, 0, 0, -15],
+    "why": "The human realms' income, percent more (or less) than normal, at Easy, Normal, Hard and Very hard. Owner request (6 December 2026): Easy and Normal, and Hard and Very hard, played almost alike (measured: a middling player kept 148%, 126%, 72% and 63% of their towns over 50 years, and faced 0.2 to 2 wars)."
+  },
+  "difficulty.playerRecruitCostPct": {
+    "value": [75, 100, 100, 100],
+    "why": "What a human realm pays to recruit soldiers, percent of the usual, at Easy, Normal, Hard and Very hard. Owner request (6 December 2026): Easy and Normal, and Hard and Very hard, played almost alike (measured: a middling player kept 148%, 126%, 72% and 63% of their towns over 50 years, and faced 0.2 to 2 wars)."
+  },
+  "difficulty.playerStartCoinPct": {
+    "value": [200, 100, 85, 60],
+    "why": "A human realm's starting coin, percent of the scenario's, at Easy, Normal, Hard and Very hard. Owner request (6 December 2026): Easy and Normal, and Hard and Very hard, played almost alike (measured: a middling player kept 148%, 126%, 72% and 63% of their towns over 50 years, and faced 0.2 to 2 wars)."
+  },
+  "difficulty.aiTargetHumanPct": {
+    "value": [40, 100, 175, 250],
+    "why": "How much computer realms single out a human neighbour when choosing whom to fight, percent (100 = like any other realm): it scales the chance of declaring war when a human realm borders them, the strength they need at the shared front, and the human realm's place among the targets. At Easy, Normal, Hard and Very hard. Owner request (6 December 2026): Easy and Normal, and Hard and Very hard, played almost alike (measured: a middling player kept 148%, 126%, 72% and 63% of their towns over 50 years, and faced 0.2 to 2 wars)."
+  },
+  "war.humanPeaceYearsPct": {
+    "value": [50, 100, 150, 200],
+    "why": "Years at war before a computer realm takes a human realm's offer of peace (war.peaceMinYears and war.wearinessYears), percent of the usual, at Easy, Normal, Hard and Very hard; a computer realm that is losing still takes it. Owner request (6 December 2026): Easy and Normal, and Hard and Very hard, played almost alike (measured: a middling player kept 148%, 126%, 72% and 63% of their towns over 50 years, and faced 0.2 to 2 wars)."
   }
 }

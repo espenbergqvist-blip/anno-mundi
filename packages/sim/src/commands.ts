@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import { byLevel, humanRealm } from './difficulty.ts';
 import { dateOfTurn, turnsForYears } from './calendar.ts';
 import { ChooseEventSchema, validateChooseEvent, type ChooseEvent } from './events/story.ts';
 import { PrepareForCrisisSchema, prepareProblem, type PrepareForCrisis } from './events/crises.ts';
@@ -147,7 +148,12 @@ export function recruitCost(world: World, state: GameState, faction: string, bas
   const joined = state.sanctionedWars.some(
     (w) => w.joiners.includes(faction) && w.endsTurn >= state.meta.turn,
   );
-  return joined ? Math.trunc((base * (100 - world.religion.joinRecruitPct)) / 100) : base;
+  const cost = joined ? Math.trunc((base * (100 - world.religion.joinRecruitPct)) / 100) : base;
+  // Owner request (6 December 2026): a human realm's soldiers cost less on Easy.
+  if (!humanRealm(state, faction)) return cost;
+  return Math.trunc(
+    (cost * byLevel(world.rules.playerRecruitCostPct, state.rules.difficulty, 100)) / 100,
+  );
 }
 
 /**

@@ -1,4 +1,5 @@
 import { resolveAmbitions } from './events/ambitions.ts';
+import { byLevel } from './difficulty.ts';
 import { applyPrepareForCrisis, resolveCrises } from './events/crises.ts';
 import { applySetPolicy, applySetPolicySpend } from './policy.ts';
 import { DEFAULT_MEMORY_RULES, forget, newRulerForgets, remember } from './diplomacy/memory.ts';
@@ -495,9 +496,13 @@ export function resolveTurn(world: World, stateIn: GameState, rngIn: RngState): 
   // Difficulty (Phase 7): computer realms earn a bonus on their income.
   const humans = new Set(state.players.map((p) => p.factionId));
   const bonus = state.rules.aiIncomePct ?? 0;
-  if (bonus > 0)
-    for (const f of sortedIds(income))
-      if (!humans.has(f)) income[f] = income[f]! + Math.trunc((income[f]! * bonus) / 100);
+  // Owner request (6 December 2026): the human realms' own income changes with difficulty too, and
+  // the computer's may be lower than normal (Easy).
+  const playerBonus = byLevel(world.rules.playerIncomePct, state.rules.difficulty, 0);
+  for (const f of sortedIds(income)) {
+    const pct = humans.has(f) ? playerBonus : bonus;
+    if (pct !== 0) income[f] = Math.max(0, income[f]! + Math.trunc((income[f]! * pct) / 100));
+  }
   // Armies in the field pay full upkeep (free slots apply to garrisons only).
   for (const aid of sortedIds(armies)) {
     const a = armies[aid]!;

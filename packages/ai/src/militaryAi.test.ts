@@ -121,10 +121,23 @@ describe('war declarations at the front (Phase 13a)', () => {
 describe('difficulty moves the thresholds (Phase 13a)', () => {
   it('Normal keeps 1.3×, 60% and ×1.3 walls; Hard and Very hard lower the bars; Easy raises them', () => {
     const levels = balance['difficulty.aiAggressionPct']!.value as number[];
-    expect(levels.map((a) => aggressionFactorPct(base, a))).toEqual([80, 100, 120, 140]);
+    expect(levels.map((a) => aggressionFactorPct(base, a))).toEqual([70, 100, 135, 175]);
     const all = ['easy', 'normal', 'hard', 'very_hard'];
-    expect(all.map((d) => byDifficulty(base.attackMinBp, d))).toEqual([7500, 6000, 5500, 5000]);
+    expect(all.map((d) => byDifficulty(base.attackMinBp, d))).toEqual([8000, 6000, 5000, 4500]);
     expect(all.map((d) => byDifficulty(base.assaultMaxWallPct, d))).toEqual([100, 130, 140, 150]);
+  });
+
+  it('on Very hard a human neighbour is singled out: an even border is enough (owner request)', () => {
+    const even = border(4, 4, 2);
+    const human = (d: GameState['rules']['difficulty']): GameState => ({
+      ...even,
+      players: [{ id: 'p1', factionId: 'beta' }],
+      rules: { ...even.rules, difficulty: d },
+    });
+    expect(declares(human('normal'))).toBe(false);
+    expect(declares(human('very_hard'))).toBe(true);
+    // A computer neighbour on Very hard (same aggression) is not.
+    expect(declares({ ...even, rules: { ...even.rules, difficulty: 'very_hard' } })).toBe(false);
   });
 
   it('a border 1.2× in our favour is not enough on Normal but is on Hard', () => {

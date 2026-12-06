@@ -65,6 +65,15 @@ export interface EconomyRules {
   /** Scale on every unit's recruitment cost and yearly upkeep, in percent (Phase 3 balance). */
   unitCostPct: number;
   unitUpkeepPct: number;
+  /**
+   * Owner request (6 December 2026), by difficulty [Easy, Normal, Hard, Very hard]: the human realms'
+   * income (+/− percent), recruitment cost (percent) and starting coin (percent), and how much
+   * computer realms favour a human realm as a war target (percent; 100 = like any other).
+   */
+  playerIncomePct: readonly number[];
+  playerRecruitCostPct: readonly number[];
+  playerStartCoinPct: readonly number[];
+  aiTargetHumanPct: readonly number[];
 }
 
 const KEYS: Readonly<Record<keyof EconomyRules, string>> = {
@@ -85,6 +94,10 @@ const KEYS: Readonly<Record<keyof EconomyRules, string>> = {
   freeGarrisonSlots: 'economy.freeGarrisonSlots',
   unitCostPct: 'economy.unitCostPct',
   unitUpkeepPct: 'economy.unitUpkeepPct',
+  playerIncomePct: 'difficulty.playerIncomePct',
+  playerRecruitCostPct: 'difficulty.playerRecruitCostPct',
+  playerStartCoinPct: 'difficulty.playerStartCoinPct',
+  aiTargetHumanPct: 'difficulty.aiTargetHumanPct',
   bankruptcyTurns: 'economy.bankruptcyTurns',
   bankruptcyOrderBp: 'economy.bankruptcyOrderBp',
   growthBaseBp: 'growth.baseBp',

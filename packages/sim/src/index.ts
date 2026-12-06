@@ -8,6 +8,7 @@ export * from './replay.ts';
 export * from './rng.ts';
 export * from './save.ts';
 export * from './state.ts';
+export * from './difficulty.ts';
 export * from './turn.ts';
 export * from './util/sortedIds.ts';
 export { forgetDerived, setVerifyCaches } from './util/verify.ts';

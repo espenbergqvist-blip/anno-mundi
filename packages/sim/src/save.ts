@@ -82,7 +82,7 @@ export const GameStateSchema = z
         winterSeverityBp: z.array(z.number().int().min(0)).length(4),
         snowShiftMax: z.number().int().min(0).max(9).optional(),
         difficulty: z.enum(['easy', 'normal', 'hard', 'very_hard']),
-        aiIncomePct: z.number().int().min(0).max(100),
+        aiIncomePct: z.number().int().min(-100).max(200),
         aiAggressionPct: z.number().int().min(10).max(300),
       })
       .strict(),
