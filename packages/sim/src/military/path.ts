@@ -6,6 +6,7 @@
 import type { World } from '../economy/world.ts';
 import type { GameState } from '../state.ts';
 import { mayEnter } from '../diplomacy/relations.ts';
+import { verifyingCaches } from '../util/verify.ts';
 import { armiesByTile } from '../indexes.ts';
 import {
   IMPASSABLE,
@@ -48,6 +49,8 @@ interface Scratch {
   /** Binary heap of (priority, tile), smallest first; ties by tile. */
   heapF: Float64Array;
   heapT: Int32Array;
+  /** Tiles expanded by the current search, in order (for remembering a dead end). */
+  closedList: Int32Array;
 }
 let scratch: Scratch | null = null;
 
@@ -61,6 +64,7 @@ function scratchFor(n: number): Scratch {
       gen: 0,
       heapF: new Float64Array(1 << 15),
       heapT: new Int32Array(1 << 15),
+      closedList: new Int32Array(1 << 15),
     };
   scratch.gen += 2;
   if (scratch.gen > 0xfffffff0) {
@@ -72,7 +76,52 @@ function scratchFor(n: number): Scratch {
     scratch.heapF = new Float64Array(1 << 15);
     scratch.heapT = new Int32Array(1 << 15);
   }
+  if (scratch.closedList.length > 1 << 20) scratch.closedList = new Int32Array(1 << 15);
   return scratch;
+}
+
+/**
+ * Dead ends (speed pass 2). A search that finds no route has expanded every tile its army can
+ * reach (`area`, the start excluded): no tile beside the area is a goal it can enter. A later
+ * search for the same realm in the same state (same armies, towns and treaties) whose first steps
+ * all lead into that area, and whose goal is not beside the area or the start, would expand the
+ * same area and find nothing either: it returns null at once. In verify mode the full search runs
+ * as well and must agree.
+ */
+interface DeadEnds {
+  armies: GameState['armies'];
+  settlements: GameState['settlements'];
+  relations: GameState['relations'];
+  wars: GameState['wars'];
+  areas: Set<number>[];
+}
+const deadEnds = new WeakMap<GameState, Map<string, DeadEnds>>();
+
+function deadEndsFor(state: GameState, key: string, create: boolean): DeadEnds | null {
+  let byKey = deadEnds.get(state);
+  let d = byKey?.get(key);
+  // A state's records are never changed in place; if they were, forget what was learnt.
+  if (
+    d &&
+    (d.armies !== state.armies ||
+      d.settlements !== state.settlements ||
+      d.relations !== state.relations ||
+      d.wars !== state.wars)
+  ) {
+    byKey!.delete(key);
+    d = undefined;
+  }
+  if (d || !create) return d ?? null;
+  if (!byKey) deadEnds.set(state, (byKey = new Map()));
+  d = {
+    armies: state.armies,
+    settlements: state.settlements,
+    relations: state.relations,
+    wars: state.wars,
+    areas: [],
+  };
+  byKey.set(key, d);
+  return d;
 }
 
 /**
@@ -170,118 +219,193 @@ export function findPath(
   if (!goalOk) return null;
 
   const step = stepCoster(world, state, snow, rivers);
-  const sc = scratchFor(cols * rows);
-  const g = sc.g;
-  const parent = sc.parent;
-  const stamp = sc.stamp;
-  const OPEN = sc.gen;
-  const CLOSED = sc.gen + 1;
-  let heapF = sc.heapF;
-  let heapT = sc.heapT;
-  let size = 0;
-  const push = (f: number, t: number): void => {
-    if (size === heapT.length) {
-      const nf = new Float64Array(size * 2);
-      nf.set(heapF);
-      const nt = new Int32Array(size * 2);
-      nt.set(heapT);
-      heapF = sc.heapF = nf;
-      heapT = sc.heapT = nt;
+  // Speed pass 2: a goal that a remembered dead end proves out of reach.
+  const deadKey = `${faction}|${rivers ? 1 : 0}`;
+  const known = deadEndsFor(state, deadKey, false);
+  if (known) {
+    const sc0 = start % cols;
+    const sr0 = Math.floor(start / cols);
+    /** Can the goal be entered from `from` (a tile of the area, or the start)? */
+    const entersGoal = (from: number): boolean => {
+      const fc = from % cols;
+      const fr = Math.floor(from / cols);
+      const dcRaw = gc - fc;
+      const dc = dcRaw > 1 ? dcRaw - cols : dcRaw < -1 ? dcRaw + cols : dcRaw;
+      return step(fc, fr, dc, gr - fr) !== IMPASSABLE;
+    };
+    for (const area of known.areas) {
+      // Every first step from the start must lead into the area.
+      let inside = true;
+      for (let dr = -1; dr <= 1 && inside; dr++) {
+        if (sr0 + dr < 0 || sr0 + dr >= rows) continue;
+        for (let dc = -1; dc <= 1; dc++) {
+          if (dr === 0 && dc === 0) continue;
+          const n = tileOf(map, sc0 + dc, sr0 + dr);
+          if (n === goal || blocked(n) || step(sc0, sr0, dc, dr) === IMPASSABLE) {
+            if (n === goal && step(sc0, sr0, dc, dr) !== IMPASSABLE) inside = false;
+            continue;
+          }
+          if (!area.has(n)) {
+            inside = false;
+            break;
+          }
+        }
+      }
+      if (!inside || area.has(goal)) continue;
+      // The goal must not be beside the area (or the start) where it can be entered.
+      let beside = false;
+      for (let dr = -1; dr <= 1 && !beside; dr++) {
+        if (gr + dr < 0 || gr + dr >= rows) continue;
+        for (let dc = -1; dc <= 1; dc++) {
+          if (dr === 0 && dc === 0) continue;
+          const m = tileOf(map, gc + dc, gr + dr);
+          if ((m === start || area.has(m)) && entersGoal(m)) {
+            beside = true;
+            break;
+          }
+        }
+      }
+      if (beside) continue;
+      if (!verifyingCaches()) return null;
+      const full = searchFrom(true);
+      if (full !== null) throw new Error('route search: a remembered dead end hid a route');
+      return null;
     }
-    let i = size++;
-    while (i > 0) {
-      const p = (i - 1) >> 1;
-      const pf = heapF[p]!;
-      if (pf < f || (pf === f && heapT[p]! <= t)) break;
-      heapF[i] = pf;
-      heapT[i] = heapT[p]!;
-      i = p;
-    }
-    heapF[i] = f;
-    heapT[i] = t;
-  };
-  /** Removes and returns the tile with the smallest (priority, tile). */
-  const pop = (): number => {
-    const top = heapT[0]!;
-    size--;
-    if (size > 0) {
-      const f = heapF[size]!;
-      const t = heapT[size]!;
-      let i = 0;
-      for (;;) {
-        const l = 2 * i + 1;
-        if (l >= size) break;
-        const r = l + 1;
-        let m = l;
-        if (
-          r < size &&
-          (heapF[r]! < heapF[l]! || (heapF[r]! === heapF[l]! && heapT[r]! < heapT[l]!))
-        )
-          m = r;
-        const mf = heapF[m]!;
-        if (!(mf < f || (mf === f && heapT[m]! < t))) break;
-        heapF[i] = mf;
-        heapT[i] = heapT[m]!;
-        i = m;
+  }
+  return searchFrom(false);
+
+  function searchFrom(checking: boolean): PathResult | null {
+    const map = world.map!;
+    const sc = scratchFor(cols * rows);
+    const g = sc.g;
+    const parent = sc.parent;
+    const stamp = sc.stamp;
+    const OPEN = sc.gen;
+    const CLOSED = sc.gen + 1;
+    let heapF = sc.heapF;
+    let heapT = sc.heapT;
+    let size = 0;
+    const push = (f: number, t: number): void => {
+      if (size === heapT.length) {
+        const nf = new Float64Array(size * 2);
+        nf.set(heapF);
+        const nt = new Int32Array(size * 2);
+        nt.set(heapT);
+        heapF = sc.heapF = nf;
+        heapT = sc.heapT = nt;
+      }
+      let i = size++;
+      while (i > 0) {
+        const p = (i - 1) >> 1;
+        const pf = heapF[p]!;
+        if (pf < f || (pf === f && heapT[p]! <= t)) break;
+        heapF[i] = pf;
+        heapT[i] = heapT[p]!;
+        i = p;
       }
       heapF[i] = f;
       heapT[i] = t;
-    }
-    return top;
-  };
-  g[start] = 0;
-  stamp[start] = OPEN;
-  push(Math.trunc((h(start) * heuristicPct) / 100), start);
-  let expanded = 0;
-  while (size > 0) {
-    const t = pop();
-    if (stamp[t] === CLOSED) continue;
-    if (t === goal) break;
-    stamp[t] = CLOSED;
-    if (++expanded > maxExpansions) return null;
-    const c = t % cols;
-    const r = Math.floor(t / cols);
-    const gt = g[t]!;
-    for (let dr = -1; dr <= 1; dr++) {
-      if (r + dr < 0 || r + dr >= rows) continue;
-      for (let dc = -1; dc <= 1; dc++) {
-        if (dr === 0 && dc === 0) continue;
-        const n = tileOf(map, c + dc, r + dr);
-        if (stamp[n] === CLOSED || blocked(n)) continue;
-        const cost = step(c, r, dc, dr);
-        if (cost === IMPASSABLE) continue;
-        const ng = gt + cost;
-        if (stamp[n] !== OPEN || ng < g[n]!) {
-          g[n] = ng;
-          stamp[n] = OPEN;
-          parent[n] = t;
-          push(ng + Math.trunc((h(n) * heuristicPct) / 100), n);
+    };
+    /** Removes and returns the tile with the smallest (priority, tile). */
+    const pop = (): number => {
+      const top = heapT[0]!;
+      size--;
+      if (size > 0) {
+        const f = heapF[size]!;
+        const t = heapT[size]!;
+        let i = 0;
+        for (;;) {
+          const l = 2 * i + 1;
+          if (l >= size) break;
+          const r = l + 1;
+          let m = l;
+          if (
+            r < size &&
+            (heapF[r]! < heapF[l]! || (heapF[r]! === heapF[l]! && heapT[r]! < heapT[l]!))
+          )
+            m = r;
+          const mf = heapF[m]!;
+          if (!(mf < f || (mf === f && heapT[m]! < t))) break;
+          heapF[i] = mf;
+          heapT[i] = heapT[m]!;
+          i = m;
+        }
+        heapF[i] = f;
+        heapT[i] = t;
+      }
+      return top;
+    };
+    g[start] = 0;
+    stamp[start] = OPEN;
+    push(Math.trunc((h(start) * heuristicPct) / 100), start);
+    let expanded = 0;
+    let closedList = sc.closedList;
+    while (size > 0) {
+      const t = pop();
+      if (stamp[t] === CLOSED) continue;
+      if (t === goal) break;
+      stamp[t] = CLOSED;
+      if (++expanded > maxExpansions) return null;
+      if (expanded > closedList.length) {
+        const grown = new Int32Array(closedList.length * 2);
+        grown.set(closedList);
+        closedList = sc.closedList = grown;
+      }
+      closedList[expanded - 1] = t;
+      const c = t % cols;
+      const r = Math.floor(t / cols);
+      const gt = g[t]!;
+      for (let dr = -1; dr <= 1; dr++) {
+        if (r + dr < 0 || r + dr >= rows) continue;
+        for (let dc = -1; dc <= 1; dc++) {
+          if (dr === 0 && dc === 0) continue;
+          const n = tileOf(map, c + dc, r + dr);
+          if (stamp[n] === CLOSED || blocked(n)) continue;
+          const cost = step(c, r, dc, dr);
+          if (cost === IMPASSABLE) continue;
+          const ng = gt + cost;
+          if (stamp[n] !== OPEN || ng < g[n]!) {
+            g[n] = ng;
+            stamp[n] = OPEN;
+            parent[n] = t;
+            push(ng + Math.trunc((h(n) * heuristicPct) / 100), n);
+          }
         }
       }
     }
+    // The goal was reached only if a route to it was recorded (it is never expanded itself).
+    if (stamp[goal] !== OPEN) {
+      // Every reachable tile was expanded: remember the area as a dead end (start excluded).
+      if (!checking && rivers) {
+        const area = new Set<number>();
+        for (let i = 0; i < expanded; i++) if (closedList[i] !== start) area.add(closedList[i]!);
+        deadEndsFor(state, deadKey, true)!.areas.push(area);
+      }
+      return null;
+    }
+    const tiles: number[] = [];
+    for (let t = goal; t !== start; t = parent[t]!) tiles.push(t);
+    tiles.reverse();
+    // Movement cost of each step (river crossings included), and whether it crosses a river.
+    const costs: number[] = [];
+    const riverSteps: boolean[] = [];
+    let prev = start;
+    for (const t of tiles) {
+      const c = prev % cols;
+      const r = Math.floor(prev / cols);
+      const dcRaw = (t % cols) - c;
+      const dc = dcRaw > 1 ? -1 : dcRaw < -1 ? 1 : dcRaw;
+      const dr = Math.floor(t / cols) - r;
+      costs.push(
+        rivers
+          ? moveStepCost(world, state, snow, c, r, dc, dr)
+          : stepCost(world, snow, c, r, dc, dr),
+      );
+      riverSteps.push(rivers && riverCost(world, state, c, r, dc, dr) > 0);
+      prev = t;
+    }
+    return { tiles, costs, rivers: riverSteps, expanded };
   }
-  // The goal was reached only if a route to it was recorded (it is never expanded itself).
-  if (stamp[goal] !== OPEN) return null;
-  const tiles: number[] = [];
-  for (let t = goal; t !== start; t = parent[t]!) tiles.push(t);
-  tiles.reverse();
-  // Movement cost of each step (river crossings included), and whether it crosses a river.
-  const costs: number[] = [];
-  const riverSteps: boolean[] = [];
-  let prev = start;
-  for (const t of tiles) {
-    const c = prev % cols;
-    const r = Math.floor(prev / cols);
-    const dcRaw = (t % cols) - c;
-    const dc = dcRaw > 1 ? -1 : dcRaw < -1 ? 1 : dcRaw;
-    const dr = Math.floor(t / cols) - r;
-    costs.push(
-      rivers ? moveStepCost(world, state, snow, c, r, dc, dr) : stepCost(world, snow, c, r, dc, dr),
-    );
-    riverSteps.push(rivers && riverCost(world, state, c, r, dc, dr) > 0);
-    prev = t;
-  }
-  return { tiles, costs, rivers: riverSteps, expanded };
 }
 
 const componentCache = new WeakMap<object, Int32Array>();
