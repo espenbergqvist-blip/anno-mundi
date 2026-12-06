@@ -191,6 +191,12 @@ Plan: `docs/PHASE17_PLAN.md`. Built and tested on 5 December 2026.
   - UI: top bar with date/season/turn, End Turn (button or Enter), settlement panel with per-field provenance badges, new game (seed, pacing), save/load to IndexedDB with autosave, debug overlay (F3).
   - CI workflow (lint, types, data, tests with coverage, build, size budget, browser smoke test, deploy to Pages) and nightly placeholder.
 
+- **Old-chart map edge, rivers and small-island landings (owner request, 6 December 2026; approved):**
+  - Never-known ground is an old chart (parchment, inked edge lines, sea creatures and "Terra incognita"), with a smooth edge, in the 3D and 2D maps and the minimap; roads, rivers and trees fade out under it.
+  - Map bake: rivers that stopped short of the coast now reach it (39 carried, 26 broken stretches joined, 7 end inland as in reality; Yellow River cut and Jordan left whole). 133 river edges added.
+  - Map bake: 15 towns with no land square beside them (Lakeba, Awal, Birsay, Cozumel, …) get one landing square.
+  - Fleets: right-clicking a town with a loaded fleet lands the army beside it, sailing up first if needed (Tutuila's landing square was hidden under its marker).
+
 ## Playtest changes (owner, 28 November 2026)
 - End turn moved from Enter to **T** (Enter was too easy to hit by accident).
 - Default pacing is now **6-month turns** (2 per year); 1 per year stays available.
@@ -477,6 +483,7 @@ Plan: `docs/PHASE17_PLAN.md`. Built and tested on 5 December 2026.
 | 2026-11-29 | River crossings cost `army.riverCrossingCost` (600) extra movement instead of ending movement; free where the region city on either bank has Highways (top roads); an army with full movement can always take one step (owner; changes brief §5.8) | Owner report: armies stuck at rivers and unable to turn back |
 
 ## Balance changes log
+- 2026-12-06 (owner request): new `map.riverJoinSteps` 2, `map.riverMouthSteps` 8, `map.riverLakeSeaSteps` 1 (rivers reach the sea in the map bake).
 - 2026-12-05 (Phase 17c-3): new `knowledge.startRadiusKm` 500, `knowledge.tradeLandSteps` 2, `knowledge.tradeSeaTiles` 60 (what a realm knows at the start besides its culture's areas).
 - 2026-12-05 (Phase 17c-2): new `attrition.coldSeaLat` 55 (cold at sea); `ocean_navigation` Latin West origin 1420 → 1350 with `earliestYear` 1300; `atlantic_contact` window 1450 → 1300 (first real crossing; computer realms from `aiFromYear` 1450).
 - 2026-12-05 (Phase 17c-1): new `rivers.floodDeathsBp` 1500, `rivers.floodOrderBp` 2000, `rivers.floodGrowthBp` 100, `rivers.floodYears` 5, `rivers.floodReachTiles` 1 (2 reached towns 70 km away, such as Kaifeng in 1128, which the sources don't name).

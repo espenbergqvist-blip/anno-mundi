@@ -16,10 +16,11 @@ export function drawMinimapBase(map: MapInput): HTMLCanvasElement {
 }
 
 /**
- * Phase 17c-3 (J3): the colour of land and sea never known: black (owner request, 5 December
- * 2026; first pale vellum), the same on the big map, the minimap and the 3D map.
+ * Phase 17c-3 (J3): the colour of land and sea never known on the minimap and under the 2D map's
+ * chart layer: parchment (owner request, 6 December 2026: an old chart; before that black, and
+ * first pale vellum). The big maps draw the full chart (uncharted.ts).
  */
-export const UNCHARTED_RGB: readonly [number, number, number] = [0, 0, 0];
+export const UNCHARTED_RGB: readonly [number, number, number] = [206, 186, 142];
 
 /**
  * Phase 17c-3 (J3): land and sea the realm has never heard of, as blank parchment over the minimap

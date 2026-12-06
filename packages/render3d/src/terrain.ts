@@ -5,14 +5,11 @@
  * tint with borders, and the fog of war.
  */
 import * as THREE from 'three';
-import type { MapInput } from '@anno/render';
+import { BEAST_CELL_H, BEAST_CELL_W, beastAtlas, unchartedGlsl, type MapInput } from '@anno/render';
 import type { HeightField } from './heights.ts';
 import { placeholderGround } from './groundTextures.ts';
 import { CLOUD_GLSL, CLOUD_HEIGHT, cloudShade, cloudTime, paperMix } from './clouds.ts';
 import { fxTime, SEASON_GLSL, seasonW, weatherShow, weatherTime } from './seasons.ts';
-
-/** Phase 17c-3 (J3): the one flat colour of never-known land and sea (output space; 2D: UNCHARTED_RGB). */
-export const UNCHARTED_GLSL = 'vec3(0.0)';
 
 export const CHUNK = 32;
 
@@ -47,6 +44,12 @@ export interface TerrainOverlays {
   snow: THREE.DataTexture;
   /** Nearness to a river per tile (255 = on a river; filtered), for the river mist. */
   river: THREE.DataTexture;
+  /** Owner request (6 December 2026): what the realm knows, softened (`knownField`; filtered). */
+  known: THREE.DataTexture;
+  /** One drawing at most per grid cell over never-known ground (`beastGrid`). */
+  beastGrid: THREE.DataTexture;
+  /** The sheet of old-chart drawings (`beastAtlas`). */
+  beastAtlas: THREE.Texture;
 }
 
 export function makeOverlays(map: MapInput): TerrainOverlays {
@@ -85,7 +88,37 @@ export function makeOverlays(map: MapInput): TerrainOverlays {
   const snow = new THREE.DataTexture(snowBytes, map.cols, map.rows, THREE.RedFormat);
   snow.magFilter = snow.minFilter = THREE.NearestFilter;
   snow.needsUpdate = true;
-  return { region, palette, fog, snow, river: riverTexture(map) };
+  const known = new THREE.DataTexture(
+    new Uint8Array(n).fill(255),
+    map.cols,
+    map.rows,
+    THREE.RedFormat,
+  );
+  known.magFilter = known.minFilter = THREE.LinearFilter;
+  known.wrapS = THREE.RepeatWrapping;
+  known.needsUpdate = true;
+  const gx = Math.ceil(map.cols / BEAST_CELL_W);
+  const gy = Math.ceil(map.rows / BEAST_CELL_H);
+  const beastGrid = new THREE.DataTexture(new Uint8Array(gx * gy * 4), gx, gy, THREE.RGBAFormat);
+  beastGrid.magFilter = beastGrid.minFilter = THREE.NearestFilter;
+  beastGrid.needsUpdate = true;
+  const atlas = new THREE.CanvasTexture(beastAtlas());
+  atlas.flipY = false;
+  atlas.premultiplyAlpha = false;
+  atlas.colorSpace = THREE.NoColorSpace;
+  atlas.minFilter = THREE.LinearMipmapLinearFilter;
+  atlas.magFilter = THREE.LinearFilter;
+  atlas.anisotropy = 4;
+  return {
+    region,
+    palette,
+    fog,
+    snow,
+    river: riverTexture(map),
+    known,
+    beastGrid,
+    beastAtlas: atlas,
+  };
 }
 
 /** River tiles at full strength and their neighbours at half, for the river mist (Phase 14a). */
@@ -145,6 +178,9 @@ export interface TerrainUniforms {
   uPalette: { value: THREE.Texture };
   uPaletteW: { value: number };
   uFog: { value: THREE.Texture };
+  uKnown: { value: THREE.Texture };
+  uBeastGrid: { value: THREE.Texture };
+  uBeastAtlas: { value: THREE.Texture };
   uSnow: { value: THREE.Texture };
   uNoise: { value: THREE.Texture };
   /** Relief shading (relief.ts): slopes, occlusion, prominence. */
@@ -211,6 +247,9 @@ export function makeTerrainMaterial(
     uPalette: { value: o.palette },
     uPaletteW: { value: o.palette.image.width },
     uFog: { value: o.fog },
+    uKnown: { value: o.known },
+    uBeastGrid: { value: o.beastGrid },
+    uBeastAtlas: { value: o.beastAtlas },
     uSnow: { value: o.snow },
     uNoise: { value: noiseTexture() },
     uRelief: { value: relief },
@@ -291,6 +330,7 @@ vec2 gDetailN = vec2(0.0);
 float h21(vec2 p) { return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
 // Value noise from a small tiling texture (one filtered fetch; mipmaps calm it far away).
 float vnoise(vec2 p) { return texture(uNoise, (p + 0.5) / 256.0).r; }
+${unchartedGlsl(true)}
 uniform float uCloudTime, uCloudShade, uPaper;
 uniform vec3 uSunDir;
 ${CLOUD_GLSL}
@@ -335,12 +375,13 @@ int regionAt(vec2 tc) {
       .replace(
         '#include <dithering_fragment>',
         `#include <dithering_fragment>
-// Phase 17c-3 (J3): never-known land is blank parchment of one flat colour, after the light, so
-// neither the relief nor the coast shows (the sea uses the same colour, water.ts).
+// Never-known land is an old chart (owner request, 6 December 2026): parchment after the light,
+// so neither the relief nor the coast shows, behind a smooth inked edge, with drawings on it (the
+// sea draws the same, water.ts; render/src/uncharted.ts).
 if (uFogOn > 0.0) {
   vec2 tcK = vec2(mod(vWPos.x, uCols), clamp(vWPos.z, 0.0, uRows - 0.001));
-  float knownK = smoothstep(0.08, 0.3, texture(uFog, tcK / vec2(uCols, uRows)).r);
-  gl_FragColor.rgb = mix(${UNCHARTED_GLSL}, gl_FragColor.rgb, knownK);
+  float coverK;
+  gl_FragColor.rgb = uncharted(gl_FragColor.rgb, tcK, coverK);
 }`,
       )
       .replace(

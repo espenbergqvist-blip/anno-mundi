@@ -15,7 +15,11 @@ const RIVER_MAT = new THREE.MeshStandardMaterial({
   emissive: 0x0b2440,
   emissiveIntensity: 0.35,
 });
-/** Phase 17c-3 (J3): the fog of war, so rivers vanish on never-known land (see `linkRiverFog`). */
+/**
+ * Phase 17c-3 (J3): what the realm knows, so rivers vanish on never-known land (see
+ * `linkRiverFog`). Since the old-chart look (6 December 2026) this is the softened field the chart's
+ * edge follows (`knownField`), so rivers stop just inside the inked edge.
+ */
 const riverFog = {
   uFog: { value: null as THREE.Texture | null },
   uFogOn: { value: 0 },
@@ -37,12 +41,12 @@ RIVER_MAT.onBeforeCompile = (shader) => {
     .replace(
       '#include <dithering_fragment>',
       `#include <dithering_fragment>
-  if (uFogOn > 0.0 && texture2D(uFog, vec2(mod(vRiverW.x, uTiles.x), vRiverW.z) / uTiles).r < 0.2) discard;`,
+  if (uFogOn > 0.0 && texture2D(uFog, vec2(mod(vRiverW.x, uTiles.x), vRiverW.z) / uTiles).r < 0.62) discard;`,
     );
 };
 RIVER_MAT.customProgramCacheKey = () => 'river-fog';
 
-/** Shares the map's fog of war with the rivers (the same texture and switch as the ground). */
+/** Shares what the realm knows with the rivers (the ground's softened field and fog switch). */
 export function linkRiverFog(
   fog: THREE.Texture,
   fogOn: { value: number },

@@ -1,8 +1,8 @@
 {
-  "bakedOn": "2026-12-05",
-  "sha": "52df0d3184e28758",
-  "landTiles": 234055,
-  "waterTiles": 503225,
+  "bakedOn": "2026-12-06",
+  "sha": "e2cc9cf0dab50472",
+  "landTiles": 234070,
+  "waterTiles": 503210,
   "islandRuleTiles": 1586,
   "forcedLandTiles": [
     {
@@ -186,6 +186,111 @@
       "lat": -22.375,
       "lon": 166.375,
       "why": "settlement kanaky"
+    },
+    {
+      "col": 707,
+      "row": 52,
+      "lat": 58.875,
+      "lon": -3.125,
+      "why": "landing place beside birsay"
+    },
+    {
+      "col": 702,
+      "row": 71,
+      "lat": 54.125,
+      "lon": -4.375,
+      "why": "landing place beside peel"
+    },
+    {
+      "col": 1237,
+      "row": 175,
+      "lat": 28.125,
+      "lon": 129.375,
+      "why": "landing place beside amami"
+    },
+    {
+      "col": 922,
+      "row": 184,
+      "lat": 25.875,
+      "lon": 50.625,
+      "why": "landing place beside awal"
+    },
+    {
+      "col": 372,
+      "row": 205,
+      "lat": 20.625,
+      "lon": -86.875,
+      "why": "landing place beside cozumel"
+    },
+    {
+      "col": 1205,
+      "row": 264,
+      "lat": 5.875,
+      "lon": 121.375,
+      "why": "landing place beside sulu"
+    },
+    {
+      "col": 1233,
+      "row": 302,
+      "lat": -3.625,
+      "lon": 128.375,
+      "why": "landing place beside ambon"
+    },
+    {
+      "col": 1240,
+      "row": 306,
+      "lat": -4.625,
+      "lon": 130.125,
+      "why": "landing place beside banda"
+    },
+    {
+      "col": 879,
+      "row": 309,
+      "lat": -5.375,
+      "lon": 39.875,
+      "why": "landing place beside mtambwe"
+    },
+    {
+      "col": 160,
+      "row": 323,
+      "lat": -8.875,
+      "lon": -139.875,
+      "why": "landing place beside nuku_hiva"
+    },
+    {
+      "col": 897,
+      "row": 337,
+      "lat": -12.375,
+      "lon": 44.375,
+      "why": "landing place beside sima"
+    },
+    {
+      "col": 900,
+      "row": 338,
+      "lat": -12.625,
+      "lon": 45.125,
+      "why": "landing place beside dembeni"
+    },
+    {
+      "col": 1393,
+      "row": 359,
+      "lat": -17.875,
+      "lon": 168.375,
+      "why": "landing place beside efate"
+    },
+    {
+      "col": 5,
+      "row": 360,
+      "lat": -18.125,
+      "lon": -178.625,
+      "why": "landing place beside lakeba"
+    },
+    {
+      "col": 181,
+      "row": 380,
+      "lat": -23.125,
+      "lon": -134.625,
+      "why": "landing place beside mangareva"
     }
   ],
   "settlementsOnIslandRuleTiles": [
@@ -217,20 +322,300 @@
     "dahlak",
     "kisimani_mafia"
   ],
-  "riverEdges": 14158,
+  "riverEdges": 14291,
+  "riverMouths": {
+    "systems": 147,
+    "joined": 26,
+    "reachedSea": 80,
+    "endInLake": 19,
+    "leftWhole": 2,
+    "carried": [
+      {
+        "lat": 71.25,
+        "lon": 150,
+        "squares": 1,
+        "to": "sea"
+      },
+      {
+        "lat": 69.25,
+        "lon": -135.25,
+        "squares": 1,
+        "to": "sea"
+      },
+      {
+        "lat": 68.5,
+        "lon": 160.75,
+        "squares": 5,
+        "to": "sea"
+      },
+      {
+        "lat": 62.75,
+        "lon": -164.5,
+        "squares": 1,
+        "to": "sea"
+      },
+      {
+        "lat": 67.5,
+        "lon": 78.5,
+        "squares": 5,
+        "to": "sea"
+      },
+      {
+        "lat": 67,
+        "lon": 171,
+        "squares": 8,
+        "to": "sea"
+      },
+      {
+        "lat": 66.75,
+        "lon": 69,
+        "squares": 1,
+        "to": "sea"
+      },
+      {
+        "lat": 66.5,
+        "lon": -95.75,
+        "squares": 3,
+        "to": "sea"
+      },
+      {
+        "lat": 64.75,
+        "lon": 40.5,
+        "squares": 1,
+        "to": "sea"
+      },
+      {
+        "lat": 60.75,
+        "lon": -162,
+        "squares": 3,
+        "to": "sea"
+      },
+      {
+        "lat": 60.75,
+        "lon": -144.75,
+        "squares": 3,
+        "to": "sea"
+      },
+      {
+        "lat": 57,
+        "lon": -92.75,
+        "squares": 1,
+        "to": "sea"
+      },
+      {
+        "lat": 49.25,
+        "lon": -123,
+        "squares": 1,
+        "to": "sea"
+      },
+      {
+        "lat": 54.25,
+        "lon": 19,
+        "squares": 1,
+        "to": "sea"
+      },
+      {
+        "lat": 53.25,
+        "lon": -60.25,
+        "squares": 2,
+        "to": "sea"
+      },
+      {
+        "lat": 53.5,
+        "lon": 9.75,
+        "squares": 5,
+        "to": "sea"
+      },
+      {
+        "lat": 53,
+        "lon": 140.75,
+        "squares": 2,
+        "to": "sea"
+      },
+      {
+        "lat": 52.25,
+        "lon": -81.75,
+        "squares": 1,
+        "to": "sea"
+      },
+      {
+        "lat": 46.25,
+        "lon": -123.25,
+        "squares": 3,
+        "to": "sea"
+      },
+      {
+        "lat": 51.5,
+        "lon": -78.75,
+        "squares": 1,
+        "to": "sea"
+      },
+      {
+        "lat": 49.5,
+        "lon": 0.5,
+        "squares": 1,
+        "to": "sea"
+      },
+      {
+        "lat": 46,
+        "lon": -73.25,
+        "squares": 5,
+        "to": "lake"
+      },
+      {
+        "lat": 45,
+        "lon": -0.5,
+        "squares": 3,
+        "to": "sea"
+      },
+      {
+        "lat": 41.25,
+        "lon": -74,
+        "squares": 3,
+        "to": "sea"
+      },
+      {
+        "lat": 39,
+        "lon": -8.75,
+        "squares": 2,
+        "to": "sea"
+      },
+      {
+        "lat": 32,
+        "lon": -115,
+        "squares": 2,
+        "to": "sea"
+      },
+      {
+        "lat": 39,
+        "lon": -77,
+        "squares": 2,
+        "to": "sea"
+      },
+      {
+        "lat": 30.75,
+        "lon": -88,
+        "squares": 2,
+        "to": "sea"
+      },
+      {
+        "lat": 29,
+        "lon": -95.5,
+        "squares": 1,
+        "to": "sea"
+      },
+      {
+        "lat": 32,
+        "lon": 120,
+        "squares": 6,
+        "to": "sea"
+      },
+      {
+        "lat": 21.75,
+        "lon": 73,
+        "squares": 1,
+        "to": "sea"
+      },
+      {
+        "lat": -0.25,
+        "lon": 109.25,
+        "squares": 1,
+        "to": "sea"
+      },
+      {
+        "lat": -1.75,
+        "lon": -52.25,
+        "squares": 7,
+        "to": "sea"
+      },
+      {
+        "lat": -2.75,
+        "lon": -49.75,
+        "squares": 6,
+        "to": "sea"
+      },
+      {
+        "lat": -7.25,
+        "lon": 139.25,
+        "squares": 2,
+        "to": "sea"
+      },
+      {
+        "lat": -34,
+        "lon": -58.5,
+        "squares": 1,
+        "to": "sea"
+      },
+      {
+        "lat": -17.5,
+        "lon": 123.5,
+        "squares": 1,
+        "to": "sea"
+      },
+      {
+        "lat": -35.5,
+        "lon": 139.25,
+        "squares": 1,
+        "to": "sea"
+      },
+      {
+        "lat": -50,
+        "lon": -69,
+        "squares": 2,
+        "to": "sea"
+      }
+    ],
+    "inland": [
+      {
+        "lat": 70,
+        "lon": 92.25,
+        "edges": 61
+      },
+      {
+        "lat": 69,
+        "lon": 118,
+        "edges": 125
+      },
+      {
+        "lat": 41.75,
+        "lon": -120.5,
+        "edges": 49
+      },
+      {
+        "lat": 35.5,
+        "lon": 77.5,
+        "edges": 100
+      },
+      {
+        "lat": 34.25,
+        "lon": 90.75,
+        "edges": 66
+      },
+      {
+        "lat": 31.25,
+        "lon": 61.5,
+        "edges": 49
+      },
+      {
+        "lat": -12.75,
+        "lon": 16.25,
+        "edges": 79
+      }
+    ]
+  },
   "terrainCounts": {
-    "deep_ocean": 428586,
-    "shallow_sea": 49537,
-    "coastal_water": 23821,
+    "deep_ocean": 428573,
+    "shallow_sea": 49530,
+    "coastal_water": 23826,
     "lake": 1281,
-    "plains": 20912,
-    "grassland": 22106,
+    "plains": 20915,
+    "grassland": 22109,
     "steppe": 24803,
-    "desert": 38618,
+    "desert": 38619,
     "forest": 54984,
-    "jungle": 13406,
-    "hills": 28625,
-    "mountains": 18554,
+    "jungle": 13408,
+    "hills": 28628,
+    "mountains": 18557,
     "high_mountains": 205,
     "marsh": 551,
     "tundra": 8036,
@@ -261,7 +646,7 @@
     {
       "id": "persian_gulf",
       "name": "Persian Gulf",
-      "waterTiles": 344,
+      "waterTiles": 343,
       "openOceanTiles": 0,
       "mustHaveNoOpenOcean": true
     },

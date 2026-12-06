@@ -1179,6 +1179,18 @@
     "value": 6,
     "why": "Natural Earth rivers with scalerank up to this value are baked as river edges."
   },
+  "map.riverJoinSteps": {
+    "value": 2,
+    "why": "A river stretch that ends at most this many tile edges from another river is joined to it: lines of one river, or a tributary and its river, can end a corner or two apart once snapped to tile corners (owner request, December 2026)."
+  },
+  "map.riverMouthSteps": {
+    "value": 8,
+    "why": "A river that ends short of the coast is carried along tile edges to the sea (or the lake it drains into) if that is at most this many edges (about 220 km) away: the source lines end at the real coast, the map's coast is in quarter-degree squares. Farther than that, the river is taken to end inland (owner request, December 2026)."
+  },
+  "map.riverLakeSeaSteps": {
+    "value": 1,
+    "why": "A river that already ends in a lake is carried on to the sea only if the sea is this close: farther, the lake is taken to be where it ends (a larger value joined Lake Nicaragua's river to the Pacific)."
+  },
   "army.riverCrossingCost": {
     "value": 600,
     "why": "Crossing a river costs this much extra movement (half a turn for infantry), unless the region's city has the highest roads (Highway), which give a quick crossing. Owner request (Phase 6a): rivers are slow, not a dead stop; brief §5.8's 'ford or bridge' exception is the top road level."

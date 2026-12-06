@@ -16,7 +16,13 @@ import type {
   SnowLevels,
   TradeRouteView,
 } from '@anno/render';
-import { defaultCameraKey, drawMinimapBase, paintUnknown } from '@anno/render';
+import {
+  beastGrid,
+  defaultCameraKey,
+  drawMinimapBase,
+  knownField,
+  paintUnknown,
+} from '@anno/render';
 import { buildHeights, groundAt, heightAt, type HeightField } from './heights.ts';
 import { buildChunkGeometry, CHUNK, makeOverlays, makeTerrainMaterial } from './terrain.ts';
 import { makeDepthTexture, makeWater } from './water.ts';
@@ -167,8 +173,8 @@ export async function createMapView3D(host: HTMLElement, opts: MapViewOptions): 
   // ---- terrain ----
   const overlays = makeOverlays(map);
   const terrain = makeTerrainMaterial(map, overlays, makeReliefTexture(field));
-  linkTreeFog(terrain.uniforms.uFog, terrain.uniforms.uFogOn, map.cols, map.rows);
-  linkRiverFog(terrain.uniforms.uFog.value, terrain.uniforms.uFogOn, map.cols, map.rows);
+  linkTreeFog(terrain.uniforms.uFog, terrain.uniforms.uFogOn, map.cols, map.rows, overlays.known);
+  linkRiverFog(overlays.known, terrain.uniforms.uFogOn, map.cols, map.rows);
   linkTreeSeasons(terrain.uniforms);
   // The photographed ground materials arrive after the map is shown (art upgrade, step 1).
   void loadGroundTextures()
@@ -205,7 +211,7 @@ export async function createMapView3D(host: HTMLElement, opts: MapViewOptions): 
 
   // ---- water ----
   const depthTex = makeDepthTexture(field);
-  const water = makeWater(map, depthTex, overlays.fog, terrain.uniforms.uNoise.value);
+  const water = makeWater(map, depthTex, overlays, terrain.uniforms.uNoise.value);
   water.uniforms.uSun.value.copy(sunDir);
   terrain.uniforms.uSunDir.value.copy(sunDir);
   const clouds = makeClouds(terrain.uniforms.uNoise.value, sunDir);
@@ -273,6 +279,8 @@ export async function createMapView3D(host: HTMLElement, opts: MapViewOptions): 
   let borderMeshes: THREE.Mesh[] = [];
   // Roads and the travellers on the trade routes (owner request).
   const roads = new RoadNetwork(map, field);
+  // Roads stop where never-known ground begins, like the rivers (owner request, 6 December 2026).
+  roads.linkKnown(overlays.known, terrain.uniforms.uFogOn);
   fxRoot.add(roads.group);
   const traffic = new Traffic(field, cols);
   fxRoot.add(traffic.group);
@@ -1617,6 +1625,12 @@ export async function createMapView3D(host: HTMLElement, opts: MapViewOptions): 
         for (let i = 0; i < visible.length; i++)
           img[i] = visible[i] === 1 ? 255 : visible[i] === 2 ? 0 : 100;
         overlays.fog.needsUpdate = true;
+        // The old-chart look of never-known ground (owner request, 6 December 2026).
+        (overlays.known.image.data as Uint8Array).set(knownField(visible, cols, rows));
+        overlays.known.needsUpdate = true;
+        const grid = beastGrid(visible, cols, rows);
+        (overlays.beastGrid.image.data as Uint8Array).set(grid.data);
+        overlays.beastGrid.needsUpdate = true;
         terrain.uniforms.uFogOn.value = 1;
         water.uniforms.uFogOn.value = 1;
       }

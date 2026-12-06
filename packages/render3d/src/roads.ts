@@ -64,6 +64,11 @@ export class RoadNetwork {
   private twin: THREE.Mesh | null = null;
   private dirtyMesh = false;
   private readonly material: THREE.ShaderMaterial;
+  /** What the realm knows (the ground's softened field) and the fog switch; see `linkKnown`. */
+  private readonly known = {
+    uKnown: { value: null as THREE.Texture | null },
+    uFogOn: { value: 0 },
+  };
   // Search scratch (reused).
   private readonly g: Float64Array;
   private readonly from: Int32Array;
@@ -89,32 +94,54 @@ export class RoadNetwork {
       depthWrite: false,
       side: THREE.DoubleSide,
       vertexColors: true,
-      uniforms: { uWidth: roadWidth, uLift: roadLift, uShow: roadShow },
+      uniforms: {
+        uWidth: roadWidth,
+        uLift: roadLift,
+        uShow: roadShow,
+        uKnown: this.known.uKnown,
+        uTiles: { value: new THREE.Vector2(map.cols, map.rows) },
+        uFogOn: this.known.uFogOn,
+      },
       vertexShader: `
 attribute vec3 side;
 uniform float uWidth, uLift;
 varying vec3 vColor;
 varying float vEdge;
+varying vec2 vRoadW;
 void main() {
   // side.xy: the direction across the road; side.z: this level's width factor.
   vec3 p = position + vec3(side.x * uWidth * side.z, uLift, side.y * uWidth * side.z);
   vColor = color;
   vEdge = abs(side.x) + abs(side.y) > 0.0 ? 1.0 : 0.0;
+  vRoadW = (modelMatrix * vec4(p, 1.0)).xz;
   gl_Position = projectionMatrix * modelViewMatrix * vec4(p, 1.0);
 }`,
       fragmentShader: `
-uniform float uShow;
+uniform float uShow, uFogOn;
+uniform sampler2D uKnown;
+uniform vec2 uTiles;
 varying vec3 vColor;
 varying float vEdge;
+varying vec2 vRoadW;
 void main() {
   // Soft verges: the road fades into the land at its edges.
   // Kept faint (owner request, December 2026): roads should sit in the land, not over it.
   float a = (1.0 - vEdge * vEdge * 0.9) * 0.5 * uShow;
+  // Never-known ground (owner request, 6 December 2026): the road fades out just inside the
+  // chart's inked edge.
+  if (uFogOn > 0.0)
+    a *= smoothstep(0.62, 0.75, texture2D(uKnown, vec2(mod(vRoadW.x, uTiles.x), vRoadW.y) / uTiles).r);
   if (a < 0.01) discard;
   gl_FragColor = vec4(vColor, a);
   #include <colorspace_fragment>
 }`,
     });
+  }
+
+  /** Shares the ground's softened knowledge field and fog switch, so roads stop where it does. */
+  linkKnown(known: THREE.Texture, fogOn: { value: number }): void {
+    this.known.uKnown.value = known;
+    this.material.uniforms['uFogOn'] = fogOn;
   }
 
   private key(a: string, b: string): string {

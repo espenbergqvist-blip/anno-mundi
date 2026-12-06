@@ -2,7 +2,8 @@
  * Sea and lakes (Phase 10): one water surface at height 0, coloured by depth (turquoise shallows
  * to dark ocean), with moving waves, sun glints, a sky reflection and foam along the shore.
  */
-import { UNCHARTED_GLSL } from './terrain.ts';
+import { unchartedGlsl } from '@anno/render';
+import type { TerrainOverlays } from './terrain.ts';
 import * as THREE from 'three';
 import type { MapInput } from '@anno/render';
 import type { HeightField } from './heights.ts';
@@ -76,6 +77,9 @@ export interface WaterUniforms {
   uDepth: { value: THREE.Texture };
   uFog: { value: THREE.Texture };
   uFogOn: { value: number };
+  uKnown: { value: THREE.Texture };
+  uBeastGrid: { value: THREE.Texture };
+  uBeastAtlas: { value: THREE.Texture };
   uSun: { value: THREE.Vector3 };
   uCam: { value: THREE.Vector3 };
   uHaze: { value: THREE.Color };
@@ -92,9 +96,10 @@ export interface WaterUniforms {
 export function makeWater(
   map: MapInput,
   depth: THREE.Texture,
-  fog: THREE.Texture,
+  overlays: TerrainOverlays,
   noise: THREE.Texture,
 ): { mesh: THREE.Mesh; uniforms: WaterUniforms } {
+  const fog = overlays.fog;
   const uniforms: WaterUniforms = {
     uTime: { value: 0 },
     uCols: { value: map.cols },
@@ -102,6 +107,9 @@ export function makeWater(
     uDepth: { value: depth },
     uFog: { value: fog },
     uFogOn: { value: 0 },
+    uKnown: { value: overlays.known },
+    uBeastGrid: { value: overlays.beastGrid },
+    uBeastAtlas: { value: overlays.beastAtlas },
     uSun: { value: new THREE.Vector3(0.4, 0.8, 0.3).normalize() },
     uCam: { value: new THREE.Vector3() },
     uHaze: { value: new THREE.Color(0xa9c3d6) },
@@ -132,6 +140,7 @@ uniform vec3 uSun, uCam, uHaze, uSkyTop;
 uniform float uCloudTime, uCloudShade, uPaper;
 varying vec3 vW;
 float vnoise(vec2 p) { return texture(uNoise, (p + 0.5) / 256.0).r; }
+${unchartedGlsl(true)}
 ${CLOUD_GLSL}
 float waveFine = 1.0;
 // Wind waves in three octaves drifting in different directions: their slopes, from the wave
@@ -207,15 +216,17 @@ void main() {
     col = mix(veiled, col, smoothstep(0.45, 0.95, vis));
   }
   float alpha = mix(mix(0.55, 0.98, smoothstep(0.004, 0.12, d)), 1.0, uPaper);
-  // Phase 17c-3 (J3): never-known sea is blank parchment, the same flat colour as the land.
-  float known = uFogOn > 0.0 ? smoothstep(0.08, 0.3, texture(uFog, uv).r) : 1.0;
-  alpha = mix(1.0, alpha, known);
   alpha = max(alpha, foam);
   float dist = length(uCam - vW);
   col = mix(col, uHaze, smoothstep(uHazeNear, uHazeFar, dist) * (1.0 - uPaper));
   gl_FragColor = vec4(col, alpha);
   #include <colorspace_fragment>
-  gl_FragColor.rgb = mix(${UNCHARTED_GLSL}, gl_FragColor.rgb, known);
+  // Never-known sea: the same old chart as the land (terrain.ts), opaque where it covers.
+  if (uFogOn > 0.0) {
+    float coverW;
+    gl_FragColor.rgb = uncharted(gl_FragColor.rgb, tc, coverW);
+    gl_FragColor.a = mix(gl_FragColor.a, 1.0, coverW);
+  }
 }`,
   });
   // Wide enough to fill the view beyond the map's north and south edges.

@@ -1862,6 +1862,14 @@ export function App({ map, worker }: { map: MapInput; worker: Comlink.Remote<Wor
         setFleetSel(merged.fleetId);
         flash(t('fleet.merged'));
       } else if (o.kind === 'move' && o.merge && events) flash(t('fleet.mergeLater'));
+      // Sailed up beside a town: land the army now if the fleet got there this turn.
+      if (o.kind === 'move' && o.landAt !== undefined && events) {
+        const again = await worker.fleetOrder(fleetId, col, row);
+        if (again.kind === 'land') {
+          await send(again.command);
+          setFleetSel(null);
+        } else flash(t('fleet.landLater'));
+      }
       // Sailed up to an enemy fleet: attack it now if there is movement left.
       if (o.kind === 'move' && o.attack && events) {
         const again = await worker.fleetOrder(fleetId, col, row);
