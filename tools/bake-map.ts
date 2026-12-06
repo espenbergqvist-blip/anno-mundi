@@ -42,6 +42,7 @@ import {
 } from './lib/geo.ts';
 import { DATA, ROOT, bal, loadData } from './lib/loadData.ts';
 import { runMapChecks } from './lib/mapChecks.ts';
+import { extendRiverMouths } from './lib/riverMouths.ts';
 import { runRegionBake } from './bake-regions.ts';
 
 const CACHE = join(ROOT, 'tools', '.cache');
@@ -211,6 +212,39 @@ async function main(): Promise<void> {
       flags[i]! |= FLAG.forcedLand;
       forced.push({ tile: i, why: `settlement ${id}` });
     }
+  }
+  // Owner request (6 December 2026): a town on a speck of an island could not be invaded, because
+  // an army lands beside a town, never on it. Each town with no land square directly beside it gets
+  // one: the neighbouring water square with the most real land in it (ties: east, south, west,
+  // north), never another town's square or a strait kept open.
+  const keptWater = new Set(
+    data.regionOverrides
+      .filter((o) => o.force === 'water')
+      .map((o) => tileIndex(o.tile[0], o.tile[1])),
+  );
+  for (const [i, id] of [...settlementTiles].sort((a, b) => a[0] - b[0])) {
+    const col = i % MAP_COLS;
+    const row = Math.floor(i / MAP_COLS);
+    const sides = (
+      [
+        [1, 0],
+        [0, 1],
+        [-1, 0],
+        [0, -1],
+      ] as const
+    )
+      .filter(([, dr]) => row + dr >= 0 && row + dr < MAP_ROWS)
+      .map(([dc, dr]) => tileIndex(wrapCol(col + dc), row + dr));
+    if (sides.some((j) => land[j])) continue;
+    let pick = -1;
+    for (const j of sides) {
+      if (settlementTiles.has(j) || keptWater.has(j)) continue;
+      if (pick === -1 || landCount[j]! > landCount[pick]!) pick = j;
+    }
+    if (pick === -1) continue;
+    land[pick] = 1;
+    flags[pick]! |= FLAG.forcedLand;
+    forced.push({ tile: pick, why: `landing place beside ${id}` });
   }
 
   // ---- 3. Elevation statistics from ETOPO (land cells only for land tiles) ----
@@ -410,6 +444,47 @@ async function main(): Promise<void> {
   }
   // Phase 17d (owner request): river mouths that the source lines leave short of the coast.
   for (const m of data.riverMouths) trace(m.points, false);
+  // Owner request (6 December 2026): every river reaches the sea or the lake it drains into; broken
+  // stretches are joined (tools/lib/riverMouths.ts). Left whole: the Yellow River (its lower course
+  // comes by year) and the Jordan (the Dead Sea is not water on this map).
+  const kind = new Uint8Array(MAP_TILES);
+  const mountainIds = new Set([T('mountains'), T('high_mountains')]);
+  for (let i = 0; i < MAP_TILES; i++)
+    kind[i] = !land[i] ? (terrain[i] === T('lake') ? 2 : 1) : mountainIds.has(terrain[i]!) ? 3 : 0;
+  const near = (ci: number, cj: number, lon: number, lat: number, dLon: number, dLat: number) =>
+    Math.abs(ci * TILE_DEG - 180 - lon) <= dLon && Math.abs(TOP_LAT - cj * TILE_DEG - lat) <= dLat;
+  // Joining one stretch can leave the next to fix, so the pass repeats until nothing changes.
+  const runMouths = () =>
+    extendRiverMouths(
+      flags,
+      kind,
+      MAP_COLS,
+      MAP_ROWS,
+      {
+        joinSteps: B('map.riverJoinSteps'),
+        maxSteps: B('map.riverMouthSteps'),
+        lakeSeaSteps: B('map.riverLakeSeaSteps'),
+      },
+      (ci, cj) =>
+        near(ci, cj, YELLOW_RIVER_CUT_LON, 34.9, 1, 1.5) || near(ci, cj, 35.55, 31.5, 0.75, 0.75),
+    );
+  const mouths = runMouths();
+  for (let pass = 0; pass < 4; pass++) {
+    const more = runMouths();
+    if (!more.joined && !more.fixed.length) break;
+    mouths.joined += more.joined;
+    mouths.fixed.push(...more.fixed);
+    mouths.inland = more.inland;
+    mouths.reachedSea = more.reachedSea;
+    mouths.endInLake = more.endInLake;
+    mouths.systems = more.systems;
+  }
+  riverEdges = 0;
+  for (let i = 0; i < MAP_TILES; i++)
+    riverEdges += (flags[i]! & FLAG.riverEast ? 1 : 0) + (flags[i]! & FLAG.riverSouth ? 1 : 0);
+  log(
+    `rivers: ${mouths.systems} systems; ${mouths.joined} broken stretches joined; ${mouths.fixed.length} carried to the water; ${mouths.inland.length} end inland`,
+  );
 
   // ---- 8. Write outputs ----
   const layers: MapLayers = {
@@ -479,6 +554,24 @@ async function main(): Promise<void> {
       )
       .map((s) => s.id),
     riverEdges,
+    riverMouths: {
+      systems: mouths.systems,
+      joined: mouths.joined,
+      reachedSea: mouths.reachedSea,
+      endInLake: mouths.endInLake,
+      leftWhole: mouths.left,
+      carried: mouths.fixed.map((f) => ({
+        lat: TOP_LAT - f.from[1] * TILE_DEG,
+        lon: f.from[0] * TILE_DEG - 180,
+        squares: f.steps,
+        to: f.to,
+      })),
+      inland: mouths.inland.map((x) => ({
+        lat: TOP_LAT - x.at[1] * TILE_DEG,
+        lon: x.at[0] * TILE_DEG - 180,
+        edges: x.edges,
+      })),
+    },
     terrainCounts,
     seas,
     checks,
@@ -521,6 +614,8 @@ async function main(): Promise<void> {
     '## Totals',
     '',
     `Land tiles ${landTotal} · water tiles ${MAP_TILES - landTotal} · river edges ${riverEdges}`,
+    '',
+    `Rivers: ${mouths.systems} systems; ${mouths.joined} broken stretches joined to their river; ${mouths.fixed.length} carried to the sea or their lake (1–${Math.max(0, ...mouths.fixed.map((f) => f.steps))} squares); ${mouths.inland.length} end inland (listed in \`bake_report.json\`).`,
     '',
     '| Terrain | Tiles |',
     '|---|---|',

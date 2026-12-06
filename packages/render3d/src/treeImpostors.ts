@@ -50,6 +50,8 @@ const uniforms = {
   // The terrain's fog of war (shared uniform objects, so switching it updates both).
   uFog: { value: null as THREE.Texture | null },
   uFogOn: { value: 0 },
+  // What the realm knows, softened (the chart's edge follows it; owner request, 6 December 2026).
+  uKnown: { value: null as THREE.Texture | null },
   uTiles: { value: new THREE.Vector2(1, 1) },
   // Seasons (Phase 14a): the terrain's snow and the shared season uniforms (linkTreeSeasons).
   uSnow: { value: null as THREE.Texture | null },
@@ -71,7 +73,9 @@ export function linkTreeFog(
   fogOn: { value: number },
   cols: number,
   rows: number,
+  known: THREE.Texture,
 ): void {
+  uniforms.uKnown.value = known;
   uniforms.uFog = fog;
   uniforms.uFogOn = fogOn;
   uniforms.uTiles.value.set(cols, rows);
@@ -163,7 +167,7 @@ export function impostorMaterials(): {
       .replace(
         '#include <common>',
         `#include <common>
-uniform sampler2D uColour, uShape, uFog, uSnow, uNoise;
+uniform sampler2D uColour, uShape, uFog, uKnown, uSnow, uNoise;
 uniform float uFogOn, uSnowNorth, uSnowSouth, uEquatorRow, uCols, uRows;
 uniform vec2 uTiles;
 varying vec2 vBbUv;
@@ -209,8 +213,9 @@ ${SEASON_GLSL}`,
     float g = dot(diffuseColor.rgb, vec3(0.3, 0.55, 0.15));
     vec3 veiled = mix(diffuseColor.rgb, vec3(g), 0.6) * vec3(0.74, 0.77, 0.84) * 0.9 + vec3(0.025, 0.03, 0.045);
     diffuseColor.rgb = mix(veiled, diffuseColor.rgb, smoothstep(0.45, 0.95, vis));
-    // Phase 17c-3 (J3): no trees on never-known land.
-    if (vis < 0.2) discard;
+    // Phase 17c-3 (J3): no trees on never-known land; since the old-chart look, none just
+    // inside its inked edge either.
+    if (texture2D(uKnown, vec2(mod(vBbWorld.x, uTiles.x), vBbWorld.z) / uTiles).r < 0.62) discard;
   }`,
       );
   };

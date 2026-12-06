@@ -21,13 +21,8 @@ import {
   type Lod,
 } from './camera.ts';
 import { paintChunk } from './chunkPainter.ts';
-import {
-  drawMinimapBase,
-  drawMinimapView,
-  minimapToTile,
-  paintUnknown,
-  UNCHARTED_RGB,
-} from './minimap.ts';
+import { drawMinimapBase, drawMinimapView, minimapToTile, paintUnknown } from './minimap.ts';
+import { createChartLayer } from './chartLayer.ts';
 import {
   NO_SNOW_LEVELS,
   paintPoliticalChunk,
@@ -247,6 +242,8 @@ export async function createMapView(host: HTMLElement, opts: MapViewOptions): Pr
   const armyLayer = new Container();
   const agentLayer = new Container();
   const fogLayer = new Container();
+  /** Owner request (6 December 2026): never-known ground as an old chart (chartLayer.ts). */
+  const chart = createChartLayer(map.cols, map.rows);
   /** Sieges and fresh captures, drawn over the city dots and animated (owner request, Phase 7). */
   const alertLayer = new Container();
   worldGroup.addChild(
@@ -255,6 +252,7 @@ export async function createMapView(host: HTMLElement, opts: MapViewOptions): Pr
     snowGroup,
     causewayLayer,
     fogLayer,
+    chart.container,
     alertLayer,
     markerLayer,
     pathLayer,
@@ -1152,6 +1150,8 @@ export async function createMapView(host: HTMLElement, opts: MapViewOptions): Pr
       }
     }
     for (let k = n; k < fogSprites.length; k++) fogSprites[k]!.visible = false;
+    const firstCopy = Math.floor(range.left / map.cols);
+    chart.layout(firstCopy, Math.ceil(range.right / map.cols) - firstCopy, originX, cam.ppt);
   }
 
   // ---- Land bridges (Phase 17a, M5) ----
@@ -1558,22 +1558,16 @@ export async function createMapView(host: HTMLElement, opts: MapViewOptions): Pr
       fogTexture?.destroy(true);
       fogTexture = null;
       minimapUnknown = paintUnknown(vis, map.cols, map.rows);
+      chart.setFog(vis);
       if (vis && vis.length === map.cols * map.rows) {
         const c = document.createElement('canvas');
         c.width = map.cols;
         c.height = map.rows;
         const ctx = c.getContext('2d')!;
         const img = ctx.createImageData(map.cols, map.rows);
-        for (let i = 0; i < vis.length; i++) {
-          if (vis[i] === 1) continue;
-          if (vis[i] === 2) {
-            // Phase 17c-3 (J3): never known: blank, uncharted parchment, nothing beneath shows.
-            img.data[i * 4] = UNCHARTED_RGB[0];
-            img.data[i * 4 + 1] = UNCHARTED_RGB[1];
-            img.data[i * 4 + 2] = UNCHARTED_RGB[2];
-            img.data[i * 4 + 3] = 255;
-          } else img.data[i * 4 + 3] = 95;
-        }
+        // Out of sight: darkened. Never known: the chart layer covers it (and its smooth edge may
+        // leave a sliver of a never-known tile showing, darkened like the rest).
+        for (let i = 0; i < vis.length; i++) if (vis[i] !== 1) img.data[i * 4 + 3] = 95;
         ctx.putImageData(img, 0, 0);
         fogTexture = Texture.from(c);
         fogTexture.source.scaleMode = 'nearest';
@@ -1735,6 +1729,7 @@ export async function createMapView(host: HTMLElement, opts: MapViewOptions): Pr
       window.removeEventListener('keydown', onKeyDown);
       window.removeEventListener('keyup', onKeyUp);
       window.removeEventListener('blur', onBlur);
+      chart.destroy();
       app.destroy(true, { children: true });
       for (const t of textures.values()) t.destroy(true);
       for (const c of dotContexts.values()) c.destroy();

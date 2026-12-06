@@ -17,7 +17,9 @@ import {
   inCulture,
   isHostile,
   isSea,
+  landOpen,
   sortedIds,
+  validateFleetCommand,
   type Command,
   type GameState,
   type World,
@@ -117,6 +119,8 @@ export function fleetOrder(
        * the fleet would be lost there.
        */
       dangerFrom?: number;
+      /** Sails up beside this land square (a town), to land the army there on arrival. */
+      landAt?: number;
     }
   | { kind: 'attack'; command: Command; target: string; targetOwnerName: string }
   | { kind: 'land'; command: Command }
@@ -161,12 +165,39 @@ export function fleetOrder(
     };
   }
   if (!isSea(world, tile)) {
-    if (f.carrying && chebyshev(world, f.tile, tile) <= 1)
+    if (!f.carrying) return { kind: 'none', reason: 'notSea' };
+    // Owner request (6 December 2026): on an island no bigger than a town, its marker hides the one
+    // square an army can land on. A right-click on a town (or on land not beside the fleet) lands the
+    // army on a free square beside it, or sails up to one first.
+    const spots = landingSpots(world, s, f.owner, fleetId, tile);
+    const here = spots.find((t) => chebyshev(world, f.tile, t) <= 1);
+    if (here !== undefined)
       return {
         kind: 'land',
-        command: { type: 'DisembarkArmy', factionId: f.owner, fleetId, tile },
+        command: { type: 'DisembarkArmy', factionId: f.owner, fleetId, tile: here },
       };
-    return { kind: 'none', reason: f.carrying ? 'landBeside' : 'notSea' };
+    let best: { tiles: number[]; costs: number[] } | null = null;
+    for (const spot of spots)
+      for (const sea of around(world, spot).filter((t) => isSea(world, t))) {
+        if (best && chebyshev(world, f.tile, sea) > best.tiles.length) continue;
+        const r = findSeaPath(world, s, f.owner, f.tile, sea);
+        if (r && (!best || r.tiles.length < best.tiles.length)) best = r;
+      }
+    if (!best) return { kind: 'none', reason: 'landBeside' };
+    let left = f.movement;
+    let reachable = 0;
+    for (const c of best.costs) {
+      if (c > left) break;
+      left -= c;
+      reachable++;
+    }
+    return {
+      kind: 'move',
+      command: { type: 'MoveFleet', factionId: f.owner, fleetId, path: best.tiles },
+      tiles: best.tiles.map((t) => ({ col: t % cols, row: Math.floor(t / cols) })),
+      reachable,
+      landAt: tile,
+    };
   }
   // Phase 17c-2 (J4): if the only way is through waters beyond the realm's ships, show it, in red.
   const safe = findSeaPath(world, s, f.owner, f.tile, tile);
@@ -189,6 +220,53 @@ export function fleetOrder(
     ...(ownTarget ? { merge: true } : {}),
     ...(dangerFrom >= 0 ? { dangerFrom } : {}),
   };
+}
+
+/** The squares around a tile (wrapping east–west; none off the top or bottom of the map). */
+function around(world: World, tile: number): number[] {
+  const cols = world.map!.cols;
+  const rows = world.map!.rows;
+  const col = tile % cols;
+  const row = Math.floor(tile / cols);
+  const out: number[] = [];
+  for (let dr = -1; dr <= 1; dr++)
+    for (let dc = -1; dc <= 1; dc++) {
+      if ((!dr && !dc) || row + dr < 0 || row + dr >= rows) continue;
+      out.push((row + dr) * cols + ((((col + dc) % cols) + cols) % cols));
+    }
+  return out;
+}
+
+/**
+ * Where the fleet's army could land for a right-click on a land square: the square itself if the
+ * army may land there, otherwise the free land squares around it (a town's square never takes a
+ * landing). Sorted by square, so the choice is the same every time.
+ */
+function landingSpots(
+  world: World,
+  s: GameState,
+  owner: string,
+  fleetId: string,
+  tile: number,
+): number[] {
+  const towns = new Set(Object.values(world.settlementTile));
+  const armies = new Set(Object.values(s.armies).map((a) => a.tile));
+  const ok = (t: number) => {
+    if (isSea(world, t) || towns.has(t) || armies.has(t)) return false;
+    if (!landOpen(world, s, owner, t)) return false;
+    // The validator also checks the fleet is beside the square; test it as if it were.
+    const err = validateFleetCommand(world, s, {
+      type: 'DisembarkArmy',
+      factionId: owner,
+      fleetId,
+      tile: t,
+    });
+    return err === null || err === 'land beside the fleet';
+  };
+  if (ok(tile)) return [tile];
+  return around(world, tile)
+    .filter(ok)
+    .sort((a, b) => a - b);
 }
 
 /** Fleets an army could board now: own, in its port's harbour or alongside, with room. */
