@@ -199,6 +199,9 @@ Plan: `docs/PHASE17_PLAN.md`. Built and tested on 5 December 2026.
 
 - **Roads speed up marching (owner request, 6 December 2026; approved):** a step into a region whose city has Cart tracks, a Paved road or a Highway costs 85%, 70% or 55% of its usual movement (armies only; any owner's roads). Base marching is about a sixth shorter (infantry 10, cavalry 15, siege 7; river crossing 5). The player's exact route search allows for roads in its estimate; the computer's weighted search does not, so computer turns stay as fast (side by side, 60 turns: average turn the same, last turns about 10% slower).
 
+- **Two landing squares beside every town by the water (owner request, 6 December 2026; approved):** map bake rule `map.landingSquaresMin` 2; 22 more towns get land (Tutuila, Upolu, Savaiʻi, Tahiti, Rarotonga, Niue, Vavaʻu, Haʻapai, ʻUvea, Futuna, Anakena, Hagåtña, Yap, Pohnpei, Kosrae, Kavieng, Wailua, Sado, Tsushima, Malé, Kisimani Mafia, Tinganes), 37 in all. Hall browser test given 60 s to place a game (it ran past 15 s on GitHub while the autosave packed).
+- **Difficulty levels spread apart (owner request, 6 December 2026; approved):** player income, recruitment and starting coin by level; computer income, aggression, wars at once, attack odds and field armies widened; on Hard and Very hard computer realms single out a human neighbour and take a human realm's peace later. Measured (6 realms × 2 seeds, 50 years, a computer-played stand-in at Normal skill): towns kept 147% / 83% / 53% / 27% (before 148 / 126 / 72 / 63); wars declared on the player 0 / 0.8 / 2.0 / 3.2 (before 0.2 / 0.4 / 1.7 / 2.0). The "after" runs include the shorter marching.
+
 ## Playtest changes (owner, 28 November 2026)
 - End turn moved from Enter to **T** (Enter was too easy to hit by accident).
 - Default pacing is now **6-month turns** (2 per year); 1 per year stays available.
@@ -485,6 +488,7 @@ Plan: `docs/PHASE17_PLAN.md`. Built and tested on 5 December 2026.
 | 2026-11-29 | River crossings cost `army.riverCrossingCost` (600) extra movement instead of ending movement; free where the region city on either bank has Highways (top roads); an army with full movement can always take one step (owner; changes brief §5.8) | Owner report: armies stuck at rivers and unable to turn back |
 
 ## Balance changes log
+- 2026-12-06 (owner request): new `map.landingSquaresMin` 2; difficulty: `difficulty.aiIncomePct` [0,0,15,30] → [-20,0,30,60], `difficulty.aiAggressionPct` [60,100,140,180] → [40,100,170,250], `ai.maxWarsByDifficulty` [2,2,3,3] → [1,2,3,4], `ai.attackMinBpByDifficulty` [7500,6000,5500,5000] → [8000,6000,5000,4500], `ai.fieldArmyPerSettlementsByDifficulty` [3,3,2,2] → [4,3,2,2]; new `difficulty.playerIncomePct` [25,0,0,-15], `difficulty.playerRecruitCostPct` [75,100,100,100], `difficulty.playerStartCoinPct` [200,100,85,60], `difficulty.aiTargetHumanPct` [40,100,175,250], `war.humanPeaceYearsPct` [50,100,150,200].
 - 2026-12-06 (owner request): new `army.roadStepCostPct` [85, 70, 55]; `army.movementPoints` [1200, 1800, 800] → [1000, 1500, 700]; `army.riverCrossingCost` 600 → 500.
 - 2026-12-06 (owner request): new `map.riverJoinSteps` 2, `map.riverMouthSteps` 8, `map.riverLakeSeaSteps` 1 (rivers reach the sea in the map bake).
 - 2026-12-05 (Phase 17c-3): new `knowledge.startRadiusKm` 500, `knowledge.tradeLandSteps` 2, `knowledge.tradeSeaTiles` 60 (what a realm knows at the start besides its culture's areas).
