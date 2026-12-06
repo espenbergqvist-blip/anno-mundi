@@ -149,9 +149,14 @@ if (isChromium) {
     if (/\/audio\//.test(urls.get(e.requestId) ?? '')) titleSound += e.encodedDataLength;
   });
   const t0 = Date.now();
-  await loadPage.goto('http://localhost:4174/');
-  await loadPage.waitForSelector('[data-testid="title-screen"]');
-  const ms = Date.now() - t0;
+  // Speed pass 2: a first load that never shows the title is reported, not a crash that loses
+  // the pan results above.
+  const shown = await loadPage
+    .goto('http://localhost:4174/')
+    .then(() => loadPage.waitForSelector('[data-testid="title-screen"]', { timeout: 60_000 }))
+    .then(() => true)
+    .catch(() => false);
+  const ms = shown ? Date.now() - t0 : Infinity;
   results.push(
     `${ms < 8000 ? 'PASS' : 'FAIL'}  first load at 50 Mbit/s, empty cache: ${(ms / 1000).toFixed(2)} s until the title screen shows`,
   );

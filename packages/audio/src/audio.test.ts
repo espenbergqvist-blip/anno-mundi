@@ -37,7 +37,7 @@ import {
   type Listener,
 } from './ambience.ts';
 import { RECIPES, SOUND_EVENTS, stingCue } from './sfx.ts';
-import { normaliseGain, measureLevels, sliderGain } from './engine.ts';
+import { normaliseGain, measureLevels, measureLevelsInSlices, sliderGain } from './engine.ts';
 import { WORLD_REGIONS } from '../../sim/src/data/schemas.ts';
 
 /** Estimated pitch by autocorrelation over a window after the attack. */
@@ -382,5 +382,19 @@ describe('interface sounds', () => {
     const m = measureLevels(stereo);
     expect(m.rms).toBeCloseTo(0.5, 6);
     expect(m.peak).toBeCloseTo(0.9, 6);
+  });
+
+  it('measures loudness a slice at a time with exactly the same result (speed pass 2)', async () => {
+    let x = 12345;
+    const noise = (n: number) =>
+      Float32Array.from({ length: n }, () => {
+        x = (x * 1103515245 + 12345) % 2147483648;
+        return x / 2147483648 - 0.5;
+      });
+    const left = noise(100_003);
+    const right = noise(100_003);
+    const buf = { numberOfChannels: 2, getChannelData: (c: number) => (c === 0 ? left : right) };
+    for (const slice of [2048, 16384, 1 << 18])
+      expect(await measureLevelsInSlices(buf, slice)).toEqual(measureLevels(buf));
   });
 });

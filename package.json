@@ -35,7 +35,9 @@
     "bake-relief": "tsx tools/bake-relief.ts",
     "bench": "tsx tools/bench.ts",
     "measure-startup": "tsx tools/measure-startup.ts",
-    "measure-download": "tsx tools/measure-download.ts"
+    "measure-download": "tsx tools/measure-download.ts",
+    "compare-hashes": "tsx tools/compare-hashes.ts",
+    "measure-play": "tsx tools/measure-play.ts"
   },
   "devDependencies": {
     "@eslint/js": "10.0.1",

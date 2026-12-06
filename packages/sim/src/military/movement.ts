@@ -174,6 +174,63 @@ export function moveStepCost(
 }
 
 /**
+ * `moveStepCost` (or `stepCost`, for agents) with everything that holds for a whole route search
+ * worked out once (speed pass 2): the terrain cost table, this year's rivers, the snow levels and,
+ * per region, whether its city has the highest roads. A search asks for a step cost hundreds of
+ * thousands of times a turn; the answers are exactly those of `moveStepCost` and `stepCost`.
+ */
+export function stepCoster(
+  world: World,
+  state: GameState,
+  snow: StepConditions,
+  rivers: boolean,
+): (fromCol: number, fromRow: number, dc: number, dr: number) => number {
+  const map = world.map!;
+  const costs = costTable(world);
+  const terrain = map.terrain;
+  const cols = map.cols;
+  const rows = map.rows;
+  const widths = map.rowWidthPct;
+  const snowTier = map.snowTier;
+  const snowPct = world.army.snowCostPct;
+  const bridgeCost = world.army.terrainCost[0] ?? 100;
+  const crossing = world.army.riverCrossingCost;
+  const year = rivers
+    ? dateOfTurn(state.meta.turn, state.meta.pacing, state.meta.startYear).year
+    : undefined;
+  const riverMap = rivers ? riverMapIn(map, year) : map;
+  // Per region: 0 = not looked at yet, 1 = top roads, 2 = not.
+  const roads = new Uint8Array(map.regionSettlement.length + 1);
+  const top = (tile: number): boolean => {
+    const idx = map.region[tile] ?? 0;
+    if (idx >= roads.length) return topRoads(world, state, tile);
+    let v = roads[idx]!;
+    if (v === 0) roads[idx] = v = topRoads(world, state, tile) ? 1 : 2;
+    return v === 1;
+  };
+  return (fromCol, fromRow, dc, dr) => {
+    const row = fromRow + dr;
+    if (row < 0 || row >= rows) return IMPASSABLE;
+    const col = fromCol + dc;
+    const to = row * cols + (((col % cols) + cols) % cols);
+    let cost = costs[terrain[to]!];
+    if (cost === undefined || cost === IMPASSABLE) {
+      if (!bridgeOpen(map, to, snow.year)) return IMPASSABLE;
+      cost = bridgeCost;
+    }
+    const width = widths[row] ?? 100;
+    if (dr === 0) cost = Math.trunc((cost * width) / 100);
+    else if (dc !== 0) cost = Math.trunc((cost * (100 + width)) / 200);
+    const level = isNorthernRow(row) ? snow.north : snow.south;
+    if (isSnowy(snowTier[to] ?? 255, level)) cost = Math.trunc((cost * snowPct) / 100);
+    cost = Math.max(1, cost);
+    if (!rivers || !crossesRiver(riverMap, fromCol, fromRow, dc, dr)) return cost;
+    if (top(tileOf(map, fromCol, fromRow)) || top(to)) return cost;
+    return cost + crossing;
+  };
+}
+
+/**
  * Cost of one step (dc, dr ∈ {-1,0,1}) from a tile: base terrain cost of the
  * destination, × row width east–west (brief §4), × snow multiplier.
  */

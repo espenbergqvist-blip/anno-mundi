@@ -10,7 +10,7 @@ import type { SettlementState } from './economy/state.ts';
 import type { World } from './economy/world.ts';
 import type { ArmyState } from './military/state.ts';
 import { stableIds } from './util/sortedIds.ts';
-import { derivedCache, remembered, sameList } from './util/verify.ts';
+import { derivedCache, remembered, sameList, verifyingCaches } from './util/verify.ts';
 
 type Settlements = Readonly<Record<string, SettlementState>>;
 type Armies = Readonly<Record<string, ArmyState>>;
@@ -28,6 +28,64 @@ function sameIndex(
   return true;
 }
 
+/**
+ * Speed pass 2: the last lookup worked out for one kind of index, with what it was worked out from
+ * (each entry's id and the one value the lookup depends on, such as its owner).
+ */
+interface Carried<V> {
+  ids: readonly string[];
+  keys: unknown[];
+  value: V;
+}
+
+/**
+ * `remembered`, for an index that depends on one value of each entry (`keyOf`). A record not seen
+ * before often differs from the last one only in things the index ignores (an army moved but no
+ * army changed hands): when it has the same ids and the same values, the last index is the answer.
+ * In verify mode the index is worked out afresh as well and must be equal.
+ */
+function rememberedIndex<R extends object, E, V>(
+  cache: WeakMap<object, V>,
+  last: { c?: Carried<V> },
+  record: R,
+  entries: Readonly<Record<string, E>>,
+  keyOf: (entry: E) => unknown,
+  build: () => V,
+  same: (a: V, b: V) => boolean,
+  what: string,
+): V {
+  return remembered(
+    cache,
+    record,
+    () => {
+      const ids = stableIds(entries);
+      const prev = last.c;
+      if (prev && (prev.ids === ids || sameList(prev.ids, ids))) {
+        let ok = true;
+        for (let i = 0; i < ids.length; i++)
+          if (keyOf(entries[ids[i]!]!) !== prev.keys[i]) {
+            ok = false;
+            break;
+          }
+        if (ok) {
+          if (verifyingCaches() && !same(prev.value, build()))
+            throw new Error(`${what}: a carried index differs from a fresh one`);
+          return prev.value;
+        }
+      }
+      const value = build();
+      const keys = new Array<unknown>(ids.length);
+      for (let i = 0; i < ids.length; i++) keys[i] = keyOf(entries[ids[i]!]!);
+      last.c = { ids, keys, value };
+      return value;
+    },
+    same,
+    what,
+  );
+}
+
+const ownerOf = (e: { owner: string }) => e.owner;
+
 function byOwner(
   record: Readonly<Record<string, { owner: string }>>,
 ): Map<string, readonly string[]> {
@@ -43,28 +101,29 @@ function byOwner(
 }
 
 const settlementOwners = derivedCache<object, Map<string, readonly string[]>>();
+const settlementOwnersLast: { c?: Carried<Map<string, readonly string[]>> } = {};
 
 /** The settlements a realm holds, in id order (shared and frozen: do not change it). */
 export function settlementsOf(settlements: Settlements, faction: string): readonly string[] {
-  return (
-    remembered(
-      settlementOwners,
-      settlements,
-      () => byOwner(settlements),
-      sameIndex,
-      'settlements by owner',
-    ).get(faction) ?? NONE
-  );
+  return settlementsByOwner(settlements).get(faction) ?? NONE;
 }
 
 const armyOwners = derivedCache<object, Map<string, readonly string[]>>();
+const armyOwnersLast: { c?: Carried<Map<string, readonly string[]>> } = {};
 
 /** A realm's armies, in id order (shared and frozen). Only for an armies record that is complete. */
 export function armiesOf(armies: Armies, faction: string): readonly string[] {
   return (
-    remembered(armyOwners, armies, () => byOwner(armies), sameIndex, 'armies by owner').get(
-      faction,
-    ) ?? NONE
+    rememberedIndex(
+      armyOwners,
+      armyOwnersLast,
+      armies,
+      armies,
+      ownerOf,
+      () => byOwner(armies),
+      sameIndex,
+      'armies by owner',
+    ).get(faction) ?? NONE
   );
 }
 
@@ -72,9 +131,12 @@ export function armiesOf(armies: Armies, faction: string): readonly string[] {
 export function settlementsByOwner(
   settlements: Settlements,
 ): ReadonlyMap<string, readonly string[]> {
-  return remembered(
+  return rememberedIndex(
     settlementOwners,
+    settlementOwnersLast,
     settlements,
+    settlements,
+    ownerOf,
     () => byOwner(settlements),
     sameIndex,
     'settlements by owner',
@@ -82,15 +144,19 @@ export function settlementsByOwner(
 }
 
 const armyTileIndex = derivedCache<object, Map<number, readonly string[]>>();
+const armyTileLast: { c?: Carried<Map<number, readonly string[]>> } = {};
 
 /**
  * The armies standing on each tile, in id order (shared and frozen). Only for an armies record
  * that is complete (a state the caller was handed), never one still being edited.
  */
 export function armiesByTile(armies: Armies): ReadonlyMap<number, readonly string[]> {
-  return remembered(
+  return rememberedIndex(
     armyTileIndex,
+    armyTileLast,
     armies,
+    armies,
+    (a) => a.tile,
     () => {
       const out = new Map<number, string[]>();
       for (const id of stableIds(armies)) {
@@ -108,6 +174,7 @@ export function armiesByTile(armies: Armies): ReadonlyMap<number, readonly strin
 }
 
 const characterFactions = derivedCache<object, Map<string, readonly string[]>>();
+const characterFactionsLast: { c?: Carried<Map<string, readonly string[]>> } = {};
 
 /** The characters (living and dead) who serve a realm, in id order (shared and frozen). */
 export function charactersOf(
@@ -115,9 +182,12 @@ export function charactersOf(
   faction: string,
 ): readonly string[] {
   return (
-    remembered(
+    rememberedIndex(
       characterFactions,
+      characterFactionsLast,
       characters,
+      characters,
+      (c) => c.faction,
       () => {
         const out = new Map<string, string[]>();
         for (const id of stableIds(characters)) {
@@ -136,6 +206,7 @@ export function charactersOf(
 }
 
 const agentOwners = derivedCache<object, Map<string, readonly string[]>>();
+const agentOwnersLast: { c?: Carried<Map<string, readonly string[]>> } = {};
 
 /** A realm's agents, in id order (shared and frozen). */
 export function agentsOf(
@@ -143,21 +214,32 @@ export function agentsOf(
   owner: string,
 ): readonly string[] {
   return (
-    remembered(agentOwners, agents, () => byOwner(agents), sameIndex, 'agents by owner').get(
-      owner,
-    ) ?? NONE
+    rememberedIndex(
+      agentOwners,
+      agentOwnersLast,
+      agents,
+      agents,
+      ownerOf,
+      () => byOwner(agents),
+      sameIndex,
+      'agents by owner',
+    ).get(owner) ?? NONE
   );
 }
 
 const merchantTileSets = derivedCache<object, Set<number>>();
+const merchantTilesLast: { c?: Carried<Set<number>> } = {};
 
 /** The tiles a merchant (of any realm) stands on. */
 export function merchantTiles(
   agents: Readonly<Record<string, { kind: string; tile: number }>>,
 ): ReadonlySet<number> {
-  return remembered(
+  return rememberedIndex(
     merchantTileSets,
+    merchantTilesLast,
     agents,
+    agents,
+    (a) => (a.kind === 'merchant' ? a.tile : -1),
     () => {
       const out = new Set<number>();
       for (const id of stableIds(agents))

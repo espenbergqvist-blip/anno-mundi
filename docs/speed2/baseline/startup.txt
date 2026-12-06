@@ -1,0 +1,3 @@
+chromium, 5 runs
+cold: first picture 322/306/339/309/308 ms (median 309), title shown 669/622/689/625/621 ms (median 625), title ready 1691/1628/1738/1658/1639 ms (median 1658)
+warm: first picture 237/219/218/251/212 ms (median 219), title shown 475/484/512/506/495 ms (median 495), title ready 1411/1491/1468/1458/1442 ms (median 1458)

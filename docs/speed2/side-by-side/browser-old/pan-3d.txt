@@ -1,0 +1,5 @@
+chromium · GPU: ANGLE (Apple, ANGLE Metal Renderer: Apple M4, Unspecified Version) · CPU throttle ×1 · capped at 60 fps like a 60 Hz display · 3D map
+PASS  mid zoom (10 px/tile): 59.94005994005994 fps average, worst frame 30.099999999999454 ms, 600 frames
+PASS  near zoom (24 px/tile): 60.065762516511256 fps average, worst frame 26.200000000000728 ms, 601 frames
+PASS  first load at 50 Mbit/s, empty cache: 2.74 s until the title screen shows
+PASS  sound loaded on the title screen: 0.00 MB (limit 3 MB)
