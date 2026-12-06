@@ -8,6 +8,10 @@
 import { describe, expect, it } from 'vitest';
 import {
   currentSnow,
+  findSeaPath,
+  harbourTile,
+  nextInt,
+  seedRng,
   moveStepCost,
   newGame,
   stableIds,
@@ -16,6 +20,7 @@ import {
   type GameState,
 } from '@anno/sim';
 import { loadWorld } from '../../tools/lib/world.ts';
+import { findSeaPathReference } from './seaPathReference.ts';
 
 const { world, data } = loadWorld();
 const scenario = data.scenarios.find((s) => s.id === 'world_1000')!;
@@ -71,4 +76,37 @@ describe('step costs worked out once per route search', () => {
         }
       expect(checked).toBeGreaterThan(1_000_000);
     });
+});
+
+describe('the sea route search with a heap', () => {
+  it('gives exactly the routes of the search it replaced', () => {
+    const s = start;
+    const ports = stableIds(world.settlementTile)
+      .filter((id) => world.settlements[id]?.isPort)
+      .map((id) => harbourTile(world, id))
+      .filter((t): t is number => t !== null && t !== undefined);
+    const realms = stableIds(s.factions);
+    let rng = seedRng(77);
+    const pick = (n: number) => {
+      const [v, next] = nextInt(rng, n);
+      rng = next;
+      return v;
+    };
+    let found = 0;
+    for (let i = 0; i < 150; i++) {
+      const a = ports[pick(ports.length)]!;
+      // Mostly nearby harbours (as fleets sail), some far away.
+      const b =
+        i % 5 === 0
+          ? ports[pick(ports.length)]!
+          : ports[(ports.indexOf(a) + 1 + pick(8)) % ports.length]!;
+      const f = realms[pick(realms.length)]!;
+      const budget = i % 7 === 0 ? 2000 : 60000;
+      const beyond = i % 3 === 0;
+      const fast = findSeaPath(world, s, f, a, b, budget, beyond);
+      expect(fast).toEqual(findSeaPathReference(world, s, f, a, b, budget, beyond));
+      if (fast) found++;
+    }
+    expect(found).toBeGreaterThan(50);
+  }, 60_000);
 });

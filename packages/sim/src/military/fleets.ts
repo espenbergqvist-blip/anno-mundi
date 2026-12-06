@@ -206,19 +206,57 @@ export function findSeaPath(
   };
   const g = new Map<number, number>([[start, 0]]);
   const parent = new Map<number, number>();
-  const open: [number, number][] = [[h(start), start]];
+  // Speed pass 2: the open list is a binary heap ordered by (priority, tile), so each step takes
+  // the same entry the scan of the whole list used to take (the smallest priority, then the
+  // smallest tile), without scanning thousands of entries on a long voyage.
+  const heapF: number[] = [];
+  const heapT: number[] = [];
+  const push = (f: number, t: number): void => {
+    let i = heapF.length;
+    heapF.push(f);
+    heapT.push(t);
+    while (i > 0) {
+      const p = (i - 1) >> 1;
+      if (heapF[p]! < f || (heapF[p]! === f && heapT[p]! <= t)) break;
+      heapF[i] = heapF[p]!;
+      heapT[i] = heapT[p]!;
+      i = p;
+    }
+    heapF[i] = f;
+    heapT[i] = t;
+  };
+  const pop = (): number => {
+    const top = heapT[0]!;
+    const f = heapF.pop()!;
+    const t = heapT.pop()!;
+    const size = heapF.length;
+    if (size > 0) {
+      let i = 0;
+      for (;;) {
+        const l = 2 * i + 1;
+        if (l >= size) break;
+        const r = l + 1;
+        let m = l;
+        if (
+          r < size &&
+          (heapF[r]! < heapF[l]! || (heapF[r]! === heapF[l]! && heapT[r]! < heapT[l]!))
+        )
+          m = r;
+        if (!(heapF[m]! < f || (heapF[m]! === f && heapT[m]! < t))) break;
+        heapF[i] = heapF[m]!;
+        heapT[i] = heapT[m]!;
+        i = m;
+      }
+      heapF[i] = f;
+      heapT[i] = t;
+    }
+    return top;
+  };
+  push(h(start), start);
   const closed = new Set<number>();
   let expanded = 0;
-  while (open.length) {
-    // Small open lists: a sorted array keeps this simple and deterministic.
-    let bi = 0;
-    for (let i = 1; i < open.length; i++)
-      if (
-        open[i]![0] < open[bi]![0] ||
-        (open[i]![0] === open[bi]![0] && open[i]![1] < open[bi]![1])
-      )
-        bi = i;
-    const [, t] = open.splice(bi, 1)[0]!;
+  while (heapF.length) {
+    const t = pop();
     if (closed.has(t)) continue;
     if (t === goal) break;
     closed.add(t);
@@ -237,7 +275,7 @@ export function findSeaPath(
         if (ng < (g.get(n) ?? Infinity)) {
           g.set(n, ng);
           parent.set(n, t);
-          open.push([ng + h(n), n]);
+          push(ng + h(n), n);
         }
       }
   }
