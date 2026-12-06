@@ -17,7 +17,7 @@ test('the world scenario opens by default, plays a turn, and the slice can be ch
   await page.getByTestId('faction-chola').check();
   // Phase 7: difficulty is chosen in the New game window.
   await page.getByTestId('difficulty').selectOption('hard');
-  await expect(page.getByText('15% more income')).toBeVisible();
+  await expect(page.getByText('30% more and are far more warlike')).toBeVisible();
   await page.getByTestId('start-game').click();
   await expect(page.getByTestId('faction')).toContainText('Chola', { timeout: 30_000 });
   // Phase 7: the Technology window lists the era and every technology.
