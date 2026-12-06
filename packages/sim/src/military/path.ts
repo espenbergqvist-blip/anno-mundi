@@ -17,6 +17,7 @@ import {
   riverCost,
   settlementTiles,
   stepCost,
+  stepCoster,
   tileOf,
 } from './movement.ts';
 
@@ -168,6 +169,7 @@ export function findPath(
   })();
   if (!goalOk) return null;
 
+  const step = stepCoster(world, state, snow, rivers);
   const sc = scratchFor(cols * rows);
   const g = sc.g;
   const parent = sc.parent;
@@ -246,9 +248,7 @@ export function findPath(
         if (dr === 0 && dc === 0) continue;
         const n = tileOf(map, c + dc, r + dr);
         if (stamp[n] === CLOSED || blocked(n)) continue;
-        const cost = rivers
-          ? moveStepCost(world, state, snow, c, r, dc, dr)
-          : stepCost(world, snow, c, r, dc, dr);
+        const cost = step(c, r, dc, dr);
         if (cost === IMPASSABLE) continue;
         const ng = gt + cost;
         if (stamp[n] !== OPEN || ng < g[n]!) {
