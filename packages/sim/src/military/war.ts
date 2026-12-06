@@ -4,6 +4,7 @@
  * receiving side is losing or war-weary.
  */
 import { yearsOfTurns } from '../calendar.ts';
+import { byLevel, humanRealm } from '../difficulty.ts';
 import { z } from 'zod';
 import type { Balance } from '../data/schemas.ts';
 import type { GameState } from '../state.ts';
@@ -21,6 +22,11 @@ export interface WarRules {
   peaceMinYears: number;
   wearinessYears: number;
   losingLossPct: number;
+  /**
+   * Owner request (6 December 2026): years before a computer realm takes a human realm's offer of
+   * peace, in percent of the usual, by difficulty [Easy, Normal, Hard, Very hard].
+   */
+  humanPeaceYearsPct?: readonly number[];
 }
 
 export function warRulesFrom(balance: Balance): WarRules {
@@ -29,6 +35,7 @@ export function warRulesFrom(balance: Balance): WarRules {
     peaceMinYears: v('war.peaceMinYears'),
     wearinessYears: v('war.wearinessYears'),
     losingLossPct: v('war.losingLossPct'),
+    humanPeaceYearsPct: balance['war.humanPeaceYearsPct']!.value as number[],
   };
 }
 
@@ -121,6 +128,11 @@ export function acceptsPeace(
 ): boolean {
   if (state.players.some((p) => p.factionId === receiver)) return false;
   const years = yearsAtWar(state, receiver, proposer);
-  if (years < rules.peaceMinYears) return false;
-  return isLosing(rules, state, receiver, proposer) || years >= rules.wearinessYears;
+  // Owner request (6 December 2026): against a human realm the computer holds out longer on the
+  // harder levels (and gives in sooner on Easy).
+  const pct = humanRealm(state, proposer)
+    ? byLevel(rules.humanPeaceYearsPct, state.rules.difficulty, 100)
+    : 100;
+  if (years * 100 < rules.peaceMinYears * pct) return false;
+  return isLosing(rules, state, receiver, proposer) || years * 100 >= rules.wearinessYears * pct;
 }

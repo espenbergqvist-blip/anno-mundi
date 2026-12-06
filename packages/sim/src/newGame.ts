@@ -1,4 +1,5 @@
 import { startingKnowledge } from './knowledge.ts';
+import { byLevel } from './difficulty.ts';
 import type { Pacing } from './calendar.ts';
 import { rollWinterSeverity, validateSeverityWeights } from './climate.ts';
 import { initialCharacters } from './characters/life.ts';
@@ -135,6 +136,14 @@ export function newGame(world: World, config: NewGameConfig): GameState {
     if (p.factionId !== null && !factions[p.factionId])
       throw new Error(`player faction ${p.factionId} holds nothing in this scenario`);
   }
+  // Owner request (6 December 2026): a human realm starts with more coin on Easy, less on Very hard.
+  const startPct = byLevel(world.rules.playerStartCoinPct, config.difficulty?.level, 100);
+  for (const p of config.players)
+    if (p.factionId && factions[p.factionId] && startPct !== 100)
+      factions[p.factionId] = {
+        ...factions[p.factionId]!,
+        treasury: Math.trunc((factions[p.factionId]!.treasury * startPct) / 100),
+      };
   for (const id of world.settlementIds)
     settlements[id]!.order = orderBreakdown(world, settlements, factions, id).total;
   const people = initialCharacters(world, sortedIds(factions), config.startYear, rngAfterWinter);

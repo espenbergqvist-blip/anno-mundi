@@ -101,6 +101,7 @@ import {
   policiesOf,
   turnsForYears,
   halfYearsPerTurn,
+  recruitCost,
 } from '@anno/sim';
 import {
   dealOptions,
@@ -917,12 +918,14 @@ function settlementDetail(id: string) {
             dateOfTurn(s.meta.turn, s.meta.pacing, s.meta.startYear).year,
             s.factions[st.owner]?.techs ?? [],
           );
-          const affordable = s.factions[st.owner]!.treasury >= u.cost;
+          // What this realm pays (less on Easy, or when joining a sanctioned war).
+          const price = recruitCost(world, s, st.owner, u.cost);
+          const affordable = s.factions[st.owner]!.treasury >= price;
           return {
             unit: u.id,
             name: u.name,
             men: u.men,
-            cost: u.cost,
+            cost: price,
             upkeep: u.upkeep,
             turns: u.turns,
             tags: [...u.tags],
