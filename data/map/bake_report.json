@@ -1,8 +1,8 @@
 {
   "bakedOn": "2026-12-06",
-  "sha": "e2cc9cf0dab50472",
-  "landTiles": 234070,
-  "waterTiles": 503210,
+  "sha": "8b348c3c7b8cccfc",
+  "landTiles": 234102,
+  "waterTiles": 503178,
   "islandRuleTiles": 1586,
   "forcedLandTiles": [
     {
@@ -188,6 +188,13 @@
       "why": "settlement kanaky"
     },
     {
+      "col": 693,
+      "row": 39,
+      "lat": 62.125,
+      "lon": -6.625,
+      "why": "landing place beside tinganes"
+    },
+    {
       "col": 707,
       "row": 52,
       "lat": 58.875,
@@ -202,10 +209,31 @@
       "why": "landing place beside peel"
     },
     {
+      "col": 1274,
+      "row": 135,
+      "lat": 38.125,
+      "lon": 138.625,
+      "why": "landing place beside sado"
+    },
+    {
+      "col": 1236,
+      "row": 151,
+      "lat": 34.125,
+      "lon": 129.125,
+      "why": "landing place beside tsushima"
+    },
+    {
       "col": 1237,
       "row": 175,
       "lat": 28.125,
       "lon": 129.375,
+      "why": "landing place beside amami"
+    },
+    {
+      "col": 1238,
+      "row": 174,
+      "lat": 28.375,
+      "lon": 129.625,
       "why": "landing place beside amami"
     },
     {
@@ -216,6 +244,20 @@
       "why": "landing place beside awal"
     },
     {
+      "col": 921,
+      "row": 183,
+      "lat": 26.125,
+      "lon": 50.375,
+      "why": "landing place beside awal"
+    },
+    {
+      "col": 81,
+      "row": 200,
+      "lat": 21.875,
+      "lon": -159.625,
+      "why": "landing place beside wailua"
+    },
+    {
       "col": 372,
       "row": 205,
       "lat": 20.625,
@@ -223,11 +265,60 @@
       "why": "landing place beside cozumel"
     },
     {
+      "col": 1299,
+      "row": 233,
+      "lat": 13.625,
+      "lon": 144.875,
+      "why": "landing place beside hagatna"
+    },
+    {
+      "col": 1273,
+      "row": 249,
+      "lat": 9.625,
+      "lon": 138.375,
+      "why": "landing place beside yap"
+    },
+    {
+      "col": 1354,
+      "row": 260,
+      "lat": 6.875,
+      "lon": 158.625,
+      "why": "landing place beside pohnpei"
+    },
+    {
       "col": 1205,
       "row": 264,
       "lat": 5.875,
       "lon": 121.375,
       "why": "landing place beside sulu"
+    },
+    {
+      "col": 1204,
+      "row": 263,
+      "lat": 6.125,
+      "lon": 121.125,
+      "why": "landing place beside sulu"
+    },
+    {
+      "col": 1373,
+      "row": 266,
+      "lat": 5.375,
+      "lon": 163.375,
+      "why": "landing place beside kosrae"
+    },
+    {
+      "col": 1015,
+      "row": 271,
+      "lat": 4.125,
+      "lon": 73.875,
+      "why": "landing place beside male"
+    },
+    {
+      "col": 1324,
+      "row": 299,
+      "lat": -2.875,
+      "lon": 151.125,
+      "why": "landing place beside kavieng"
     },
     {
       "col": 1233,
@@ -244,6 +335,13 @@
       "why": "landing place beside banda"
     },
     {
+      "col": 1239,
+      "row": 307,
+      "lat": -4.875,
+      "lon": 129.875,
+      "why": "landing place beside banda"
+    },
+    {
       "col": 879,
       "row": 309,
       "lat": -5.375,
@@ -251,10 +349,31 @@
       "why": "landing place beside mtambwe"
     },
     {
+      "col": 878,
+      "row": 309,
+      "lat": -5.375,
+      "lon": 39.625,
+      "why": "landing place beside mtambwe"
+    },
+    {
+      "col": 878,
+      "row": 319,
+      "lat": -7.875,
+      "lon": 39.625,
+      "why": "landing place beside kisimani_mafia"
+    },
+    {
       "col": 160,
       "row": 323,
       "lat": -8.875,
       "lon": -139.875,
+      "why": "landing place beside nuku_hiva"
+    },
+    {
+      "col": 159,
+      "row": 324,
+      "lat": -9.125,
+      "lon": -140.125,
       "why": "landing place beside nuku_hiva"
     },
     {
@@ -265,6 +384,13 @@
       "why": "landing place beside sima"
     },
     {
+      "col": 898,
+      "row": 337,
+      "lat": -12.375,
+      "lon": 44.625,
+      "why": "landing place beside sima"
+    },
+    {
       "col": 900,
       "row": 338,
       "lat": -12.625,
@@ -272,10 +398,66 @@
       "why": "landing place beside dembeni"
     },
     {
+      "col": 901,
+      "row": 339,
+      "lat": -12.875,
+      "lon": 45.375,
+      "why": "landing place beside dembeni"
+    },
+    {
+      "col": 16,
+      "row": 341,
+      "lat": -13.375,
+      "lon": -175.875,
+      "why": "landing place beside uvea"
+    },
+    {
+      "col": 31,
+      "row": 342,
+      "lat": -13.625,
+      "lon": -172.125,
+      "why": "landing place beside savaii"
+    },
+    {
+      "col": 33,
+      "row": 344,
+      "lat": -14.125,
+      "lon": -171.625,
+      "why": "landing place beside upolu"
+    },
+    {
+      "col": 8,
+      "row": 345,
+      "lat": -14.375,
+      "lon": -177.875,
+      "why": "landing place beside futuna"
+    },
+    {
+      "col": 38,
+      "row": 345,
+      "lat": -14.375,
+      "lon": -170.375,
+      "why": "landing place beside tutuila"
+    },
+    {
+      "col": 123,
+      "row": 359,
+      "lat": -17.875,
+      "lon": -149.125,
+      "why": "landing place beside tahiti"
+    },
+    {
       "col": 1393,
       "row": 359,
       "lat": -17.875,
       "lon": 168.375,
+      "why": "landing place beside efate"
+    },
+    {
+      "col": 1392,
+      "row": 358,
+      "lat": -17.625,
+      "lon": 168.125,
       "why": "landing place beside efate"
     },
     {
@@ -286,11 +468,53 @@
       "why": "landing place beside lakeba"
     },
     {
+      "col": 25,
+      "row": 362,
+      "lat": -18.625,
+      "lon": -173.625,
+      "why": "landing place beside vavau"
+    },
+    {
+      "col": 41,
+      "row": 364,
+      "lat": -19.125,
+      "lon": -169.625,
+      "why": "landing place beside niue"
+    },
+    {
+      "col": 23,
+      "row": 367,
+      "lat": -19.875,
+      "lon": -174.125,
+      "why": "landing place beside haapai"
+    },
+    {
+      "col": 80,
+      "row": 373,
+      "lat": -21.375,
+      "lon": -159.875,
+      "why": "landing place beside rarotonga"
+    },
+    {
       "col": 181,
       "row": 380,
       "lat": -23.125,
       "lon": -134.625,
       "why": "landing place beside mangareva"
+    },
+    {
+      "col": 180,
+      "row": 381,
+      "lat": -23.375,
+      "lon": -134.875,
+      "why": "landing place beside mangareva"
+    },
+    {
+      "col": 282,
+      "row": 397,
+      "lat": -27.375,
+      "lon": -109.375,
+      "why": "landing place beside anakena"
     }
   ],
   "settlementsOnIslandRuleTiles": [
@@ -604,18 +828,18 @@
     ]
   },
   "terrainCounts": {
-    "deep_ocean": 428573,
-    "shallow_sea": 49530,
-    "coastal_water": 23826,
+    "deep_ocean": 428512,
+    "shallow_sea": 49525,
+    "coastal_water": 23860,
     "lake": 1281,
-    "plains": 20915,
-    "grassland": 22109,
+    "plains": 20917,
+    "grassland": 22111,
     "steppe": 24803,
-    "desert": 38619,
-    "forest": 54984,
-    "jungle": 13408,
-    "hills": 28628,
-    "mountains": 18557,
+    "desert": 38620,
+    "forest": 54985,
+    "jungle": 13413,
+    "hills": 28636,
+    "mountains": 18570,
     "high_mountains": 205,
     "marsh": 551,
     "tundra": 8036,
@@ -646,7 +870,7 @@
     {
       "id": "persian_gulf",
       "name": "Persian Gulf",
-      "waterTiles": 343,
+      "waterTiles": 342,
       "openOceanTiles": 0,
       "mustHaveNoOpenOcean": true
     },
