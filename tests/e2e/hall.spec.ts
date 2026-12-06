@@ -53,7 +53,11 @@ test('the Hall keeps a game with its Chronicle; old saves survive the upgrade', 
   await page.keyboard.press('Escape');
   await page.getByTestId('chronicle-button').click();
   await page.getByTestId('chronicle-hall').click();
-  await expect(page.getByTestId('chronicle-hall')).toContainText('Placed in the Hall');
+  // Placing waits for the game worker, which may still be packing the turn's autosave: about a
+  // second here, but GitHub's machines ran past the usual 15 seconds (6 December 2026).
+  await expect(page.getByTestId('chronicle-hall')).toContainText('Placed in the Hall', {
+    timeout: 60_000,
+  });
   await page.getByTestId('chronicle-close').click();
 
   // From the title screen.
