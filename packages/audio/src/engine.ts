@@ -155,6 +155,42 @@ export function measureLevels(buf: {
   return { rms: Math.sqrt(s / Math.max(1, n)), peak };
 }
 
+/**
+ * `measureLevels`, a slice at a time (speed pass 2): a long recording is a few million samples,
+ * which in one go held up a frame of the map. The same sums in the same order, so the same answer.
+ */
+export async function measureLevelsInSlices(
+  buf: { numberOfChannels: number; getChannelData(c: number): Float32Array },
+  slice = 1 << 18,
+): Promise<{ rms: number; peak: number }> {
+  const pause = () => new Promise<void>((done) => setTimeout(done, 0));
+  const ch = buf.getChannelData(0);
+  let s = 0;
+  let n = 0;
+  for (let from = 0; from < ch.length; from += slice) {
+    const to = Math.min(ch.length, from + slice);
+    // Every 16th value from the start, as `measureLevels` (slices are a multiple of 16).
+    for (let i = from; i < to; i += 16) {
+      s += ch[i]! * ch[i]!;
+      n++;
+    }
+    if (to < ch.length) await pause();
+  }
+  let peak = 0;
+  for (let c = 0; c < buf.numberOfChannels; c++) {
+    const d = buf.getChannelData(c);
+    for (let from = 0; from < d.length; from += slice) {
+      const to = Math.min(d.length, from + slice);
+      for (let i = from; i < to; i++) {
+        const a = Math.abs(d[i]!);
+        if (a > peak) peak = a;
+      }
+      await pause();
+    }
+  }
+  return { rms: Math.sqrt(s / Math.max(1, n)), peak };
+}
+
 interface MusicPlayer {
   region: Region;
   bus: GainNode;
@@ -214,7 +250,7 @@ export function createAudio(baseUrl: string): AudioApi {
         const res = await fetch(`${baseUrl}${rec.file}`);
         if (!res.ok) return null;
         const buf = await ctx.decodeAudioData(await res.arrayBuffer());
-        const { rms, peak } = measureLevels(buf);
+        const { rms, peak } = await measureLevelsInSlices(buf);
         return { buf, norm: normaliseGain(rms, rec.loop ? 'loop' : 'shot', peak) };
       } catch {
         return null;
@@ -353,14 +389,48 @@ export function createAudio(baseUrl: string): AudioApi {
     p.bus.gain.setTargetAtTime(0, ctx.currentTime, 1.0);
     setTimeout(() => p.bus.disconnect(), 6000);
   }
+  // Speed pass 2: notes made ahead are made in a worker when the browser has one (the same code,
+  // so the same samples); a note needed at once is still made here.
+  let synth: Worker | null | undefined;
+  const asked = new Map<string, { inst: InstrumentId; freq: number; len: number }>();
+  function synthWorker(): Worker | null {
+    if (synth !== undefined) return synth;
+    try {
+      synth = new Worker(new URL('./noteWorker.ts', import.meta.url), { type: 'module' });
+      synth.onmessage = (e: MessageEvent<{ key: string; samples: Float32Array }>) => {
+        asked.delete(e.data.key);
+        if (ctx && !notes.has(e.data.key)) notes.set(e.data.key, toBuffer(e.data.samples));
+      };
+      synth.onerror = () => {
+        // Without the worker, notes are made here as before.
+        synth?.terminate();
+        synth = null;
+        for (const job of asked.values()) prerender.push(job);
+        asked.clear();
+        if (!prerendering) setTimeout(pumpPrerender, 0);
+      };
+    } catch {
+      synth = null;
+    }
+    return synth;
+  }
   function queuePrerender(evs: NoteEvent[]): void {
+    const w = typeof Worker === 'undefined' ? null : synthWorker();
     for (const e of evs)
       if (e.inst && e.freq) {
         const l = naturalLength(e.inst) ?? e.len;
-        if (!notes.has(noteKey(e.inst, e.freq, l)))
-          prerender.push({ inst: e.inst, freq: e.freq, len: e.len });
+        const key = noteKey(e.inst, e.freq, l);
+        if (notes.has(key) || asked.has(key)) continue;
+        if (w) {
+          asked.set(key, { inst: e.inst, freq: e.freq, len: e.len });
+          w.postMessage({ key, inst: e.inst, freq: e.freq, len: l });
+        } else prerender.push({ inst: e.inst, freq: e.freq, len: e.len });
       }
-    if (!prerendering) pumpPrerender();
+    if (!prerendering && prerender.length) {
+      // Never inside the click or frame that asked: the music starts later anyway.
+      prerendering = true;
+      setTimeout(pumpPrerender, 0);
+    }
   }
   function pumpPrerender(): void {
     const next = prerender.shift();
