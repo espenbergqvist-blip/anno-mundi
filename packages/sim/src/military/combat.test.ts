@@ -51,8 +51,9 @@ describe('field battles', () => {
     ]);
     const battle = r.events.find((e) => e.type === 'Battle');
     expect(battle).toMatchObject({ winner: 'attacker', attacker: 'alpha', defender: 'beta' });
-    // Owner request (Phase 12b): the winner keeps 12 − 3 = 9 movement to march on or attack again.
-    expect(r.state.armies['big']!.movement).toBe(900);
+    // Owner request (Phase 12b): the winner (which had 12 movement) spends a quarter of a full turn's
+    // 10 and keeps 9.5 to march on or attack again.
+    expect(r.state.armies['big']!.movement).toBe(950);
     expect(r.state.armies['big']!.units[0]!.exp).toBe(1);
     const small = r.state.armies['small'];
     if (small) expect(small.tile).not.toBe(T(101, 195));
@@ -343,7 +344,7 @@ describe('sieges and capture', () => {
       { culture: 'arab_andalusi', by: 'alpha', untilYear: 1020 },
     ]);
     expect(r.state.armies['siege']!.tile).toBe(T(130));
-    expect(r.state.armies['siege']!.movement).toBe(900);
+    expect(r.state.armies['siege']!.movement).toBe(950);
     expect(orderBreakdown(world, r.state.settlements, r.state.factions, 'dd').conquest).toBe(4000);
     expect(r.events.some((e) => e.type === 'SettlementCaptured' && e.sacked)).toBe(true);
   });

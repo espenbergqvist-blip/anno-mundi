@@ -117,6 +117,27 @@ export function crossesRiver(
   return ((flagsAt(map, fromCol, sr) | flagsAt(map, fromCol + dc, sr)) & S) !== 0;
 }
 
+/** The road level (0 = none) of the city whose region holds this tile. */
+function roadLevelAt(world: World, state: GameState, tile: number): number {
+  const map = world.map!;
+  const sid = map.regionSettlement[map.region[tile] ?? 0];
+  return sid ? (state.settlements[sid]?.buildings['roads'] ?? 0) : 0;
+}
+
+/**
+ * Owner request (6 December 2026): roads speed up marching. A step into a region whose city has
+ * roads costs `army.roadStepCostPct` of its usual movement for that road level (at least 1).
+ */
+export function withRoads(world: World, cost: number, level: number): number {
+  const pct = level > 0 ? world.army.roadStepCostPct?.[level - 1] : undefined;
+  return pct === undefined ? cost : Math.max(1, Math.trunc((cost * pct) / 100));
+}
+
+/** The cheapest a step may become on roads, percent (for route-search distance estimates). */
+export function bestRoadPct(world: World): number {
+  return Math.min(100, ...(world.army.roadStepCostPct ?? []));
+}
+
 /** Does this tile's region belong to a city with the highest road level (a quick river crossing)? */
 function topRoads(world: World, state: GameState, tile: number): boolean {
   const map = world.map!;
@@ -157,7 +178,10 @@ export function riverCost(
   return world.army.riverCrossingCost;
 }
 
-/** Full cost of a step for an army: terrain, width and snow (`stepCost`) plus any river crossing. */
+/**
+ * Full cost of a step for an army: terrain, width and snow (`stepCost`), less on roads in the region
+ * stepped into, plus any river crossing.
+ */
 export function moveStepCost(
   world: World,
   state: GameState,
@@ -168,9 +192,12 @@ export function moveStepCost(
   dr: number,
 ): number {
   const base = stepCost(world, snow, fromCol, fromRow, dc, dr);
-  return base === IMPASSABLE
-    ? IMPASSABLE
-    : base + riverCost(world, state, fromCol, fromRow, dc, dr);
+  if (base === IMPASSABLE) return IMPASSABLE;
+  const to = tileOf(world.map!, fromCol + dc, fromRow + dr);
+  return (
+    withRoads(world, base, roadLevelAt(world, state, to)) +
+    riverCost(world, state, fromCol, fromRow, dc, dr)
+  );
 }
 
 /**
@@ -201,6 +228,16 @@ export function stepCoster(
   const riverMap = rivers ? riverMapIn(map, year) : map;
   // Per region: 0 = not looked at yet, 1 = top roads, 2 = not.
   const roads = new Uint8Array(map.regionSettlement.length + 1);
+  // Per region: road level + 1 (0 = not looked at yet); only armies march faster on roads.
+  const roadLevels = new Uint8Array(map.regionSettlement.length + 1);
+  const roadsOn = rivers && (world.army.roadStepCostPct?.length ?? 0) > 0;
+  const levelAt = (tile: number): number => {
+    const idx = map.region[tile] ?? 0;
+    if (idx >= roadLevels.length) return roadLevelAt(world, state, tile);
+    let v = roadLevels[idx]!;
+    if (v === 0) roadLevels[idx] = v = roadLevelAt(world, state, tile) + 1;
+    return v - 1;
+  };
   const top = (tile: number): boolean => {
     const idx = map.region[tile] ?? 0;
     if (idx >= roads.length) return topRoads(world, state, tile);
@@ -224,6 +261,7 @@ export function stepCoster(
     const level = isNorthernRow(row) ? snow.north : snow.south;
     if (isSnowy(snowTier[to] ?? 255, level)) cost = Math.trunc((cost * snowPct) / 100);
     cost = Math.max(1, cost);
+    if (roadsOn) cost = withRoads(world, cost, levelAt(to));
     if (!rivers || !crossesRiver(riverMap, fromCol, fromRow, dc, dr)) return cost;
     if (top(tileOf(map, fromCol, fromRow)) || top(to)) return cost;
     return cost + crossing;

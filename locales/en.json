@@ -959,7 +959,7 @@
   "effect.orderBp": "+{pct}% public order",
   "effect.conversionBp": "+{pct}% a year towards its faith",
   "effect.mineCoin": "+{n} coin a year from mining",
-  "effect.roadLevel": "roads of level {n} (more trade partners, faster trade)",
+  "effect.roadLevel": "roads of level {n} (more trade partners, faster trade, armies march faster)",
   "effect.portLevel": "harbour of level {n} (sea trade; ships)",
   "effect.wallLevel": "walls of level {n} (defenders fight much better)",
   "effect.garrisonSlots": "+{n} garrison units kept free of upkeep",

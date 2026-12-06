@@ -10,6 +10,7 @@ import { verifyingCaches } from '../util/verify.ts';
 import { armiesByTile } from '../indexes.ts';
 import {
   IMPASSABLE,
+  bestRoadPct,
   bridgeTiles,
   currentSnow,
   enterCost,
@@ -166,7 +167,16 @@ export function findPath(
         )
       : map.rowWidthPct;
   const minWidth = Math.min(...widths);
-  const minCost = Math.min(...world.army.terrainCost);
+  // Roads make army steps cheaper (owner request, 6 December 2026): the exact search's estimate
+  // allows for the best road; the computer's weighted search (already approximate) does not.
+  const minCost = Math.max(
+    1,
+    Math.trunc(
+      (Math.min(...world.army.terrainCost) *
+        (rivers && heuristicPct <= 100 ? bestRoadPct(world) : 100)) /
+        100,
+    ),
+  );
   const ew = Math.max(1, Math.trunc((minCost * minWidth) / 100));
   const diag = Math.max(1, Math.trunc((minCost * (100 + minWidth)) / 200));
   const h = (t: number) => {

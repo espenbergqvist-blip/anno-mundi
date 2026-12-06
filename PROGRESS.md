@@ -197,6 +197,8 @@ Plan: `docs/PHASE17_PLAN.md`. Built and tested on 5 December 2026.
   - Map bake: 15 towns with no land square beside them (Lakeba, Awal, Birsay, Cozumel, …) get one landing square.
   - Fleets: right-clicking a town with a loaded fleet lands the army beside it, sailing up first if needed (Tutuila's landing square was hidden under its marker).
 
+- **Roads speed up marching (owner request, 6 December 2026; approved):** a step into a region whose city has Cart tracks, a Paved road or a Highway costs 85%, 70% or 55% of its usual movement (armies only; any owner's roads). Base marching is about a sixth shorter (infantry 10, cavalry 15, siege 7; river crossing 5). The player's exact route search allows for roads in its estimate; the computer's weighted search does not, so computer turns stay as fast (side by side, 60 turns: average turn the same, last turns about 10% slower).
+
 ## Playtest changes (owner, 28 November 2026)
 - End turn moved from Enter to **T** (Enter was too easy to hit by accident).
 - Default pacing is now **6-month turns** (2 per year); 1 per year stays available.
@@ -483,6 +485,7 @@ Plan: `docs/PHASE17_PLAN.md`. Built and tested on 5 December 2026.
 | 2026-11-29 | River crossings cost `army.riverCrossingCost` (600) extra movement instead of ending movement; free where the region city on either bank has Highways (top roads); an army with full movement can always take one step (owner; changes brief §5.8) | Owner report: armies stuck at rivers and unable to turn back |
 
 ## Balance changes log
+- 2026-12-06 (owner request): new `army.roadStepCostPct` [85, 70, 55]; `army.movementPoints` [1200, 1800, 800] → [1000, 1500, 700]; `army.riverCrossingCost` 600 → 500.
 - 2026-12-06 (owner request): new `map.riverJoinSteps` 2, `map.riverMouthSteps` 8, `map.riverLakeSeaSteps` 1 (rivers reach the sea in the map bake).
 - 2026-12-05 (Phase 17c-3): new `knowledge.startRadiusKm` 500, `knowledge.tradeLandSteps` 2, `knowledge.tradeSeaTiles` 60 (what a realm knows at the start besides its culture's areas).
 - 2026-12-05 (Phase 17c-2): new `attrition.coldSeaLat` 55 (cold at sea); `ocean_navigation` Latin West origin 1420 → 1350 with `earliestYear` 1300; `atlantic_contact` window 1450 → 1300 (first real crossing; computer realms from `aiFromYear` 1450).
