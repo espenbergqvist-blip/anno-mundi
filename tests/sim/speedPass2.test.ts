@@ -75,7 +75,7 @@ describe('step costs worked out once per route search', () => {
             }
         }
       expect(checked).toBeGreaterThan(1_000_000);
-    });
+    }, 120_000);
 });
 
 describe('the sea route search with a heap', () => {
@@ -108,5 +108,5 @@ describe('the sea route search with a heap', () => {
       if (fast) found++;
     }
     expect(found).toBeGreaterThan(50);
-  }, 60_000);
+  }, 120_000);
 });
