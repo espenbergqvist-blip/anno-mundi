@@ -1191,6 +1191,10 @@
     "value": 1,
     "why": "A river that already ends in a lake is carried on to the sea only if the sea is this close: farther, the lake is taken to be where it ends (a larger value joined Lake Nicaragua's river to the Pacific)."
   },
+  "map.landingSquaresMin": {
+    "value": 2,
+    "why": "Owner request (6 December 2026): every town by the water has at least this many free land squares beside it, so an army can land and attack it even on a speck of an island (with one, an enemy army standing on it blocked any landing). The map bake adds them from the neighbouring water squares with the most real land in them."
+  },
   "army.roadStepCostPct": {
     "value": [85, 70, 55],
     "why": "Owner request (6 December 2026): roads speed up marching. A step into a region whose city has Cart tracks, a Paved road or a Highway costs this percent of its usual movement, so an army goes about 18%, 43% and 80% farther there in a turn. Roads of any owner count (they are on the ground); only armies, not agents."

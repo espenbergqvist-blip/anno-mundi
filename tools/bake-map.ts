@@ -214,37 +214,49 @@ async function main(): Promise<void> {
     }
   }
   // Owner request (6 December 2026): a town on a speck of an island could not be invaded, because
-  // an army lands beside a town, never on it. Each town with no land square directly beside it gets
-  // one: the neighbouring water square with the most real land in it (ties: east, south, west,
-  // north), never another town's square or a strait kept open.
+  // an army lands beside a town, never on it. Each town by the water gets at least
+  // `map.landingSquaresMin` free land squares beside it (an enemy army on the only one would block
+  // a landing again), one of them directly beside it: the neighbouring water squares with the most
+  // real land in them (ties: east, south, west, north, then the corners), never another town's
+  // square or a strait kept open.
   const keptWater = new Set(
     data.regionOverrides
       .filter((o) => o.force === 'water')
       .map((o) => tileIndex(o.tile[0], o.tile[1])),
   );
+  const landingMin = B('map.landingSquaresMin');
+  const ORDER = [
+    [1, 0],
+    [0, 1],
+    [-1, 0],
+    [0, -1],
+    [1, 1],
+    [-1, 1],
+    [-1, -1],
+    [1, -1],
+  ] as const;
   for (const [i, id] of [...settlementTiles].sort((a, b) => a[0] - b[0])) {
     const col = i % MAP_COLS;
     const row = Math.floor(i / MAP_COLS);
-    const sides = (
-      [
-        [1, 0],
-        [0, 1],
-        [-1, 0],
-        [0, -1],
-      ] as const
-    )
-      .filter(([, dr]) => row + dr >= 0 && row + dr < MAP_ROWS)
-      .map(([dc, dr]) => tileIndex(wrapCol(col + dc), row + dr));
-    if (sides.some((j) => land[j])) continue;
-    let pick = -1;
-    for (const j of sides) {
-      if (settlementTiles.has(j) || keptWater.has(j)) continue;
-      if (pick === -1 || landCount[j]! > landCount[pick]!) pick = j;
-    }
-    if (pick === -1) continue;
-    land[pick] = 1;
-    flags[pick]! |= FLAG.forcedLand;
-    forced.push({ tile: pick, why: `landing place beside ${id}` });
+    const around = ORDER.filter(([, dr]) => row + dr >= 0 && row + dr < MAP_ROWS).map(
+      ([dc, dr]) => ({ j: tileIndex(wrapCol(col + dc), row + dr), side: dc === 0 || dr === 0 }),
+    );
+    if (around.every(({ j }) => land[j])) continue; // not by the water
+    const free = () => around.filter(({ j }) => land[j] && !settlementTiles.has(j));
+    const add = (onlySides: boolean) => {
+      let pick = -1;
+      for (const { j, side } of around) {
+        if (land[j] || settlementTiles.has(j) || keptWater.has(j) || (onlySides && !side)) continue;
+        if (pick === -1 || landCount[j]! > landCount[pick]!) pick = j;
+      }
+      if (pick === -1) return false;
+      land[pick] = 1;
+      flags[pick]! |= FLAG.forcedLand;
+      forced.push({ tile: pick, why: `landing place beside ${id}` });
+      return true;
+    };
+    if (!around.some(({ j, side }) => side && land[j])) add(true);
+    while (free().length < landingMin && add(false));
   }
 
   // ---- 3. Elevation statistics from ETOPO (land cells only for land tiles) ----
