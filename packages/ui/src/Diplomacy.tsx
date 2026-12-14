@@ -437,7 +437,9 @@ function RealmPanel({
             </button>{' '}
             <small className={styles.bad}>
               {row.stance !== 'neutral' ? t('diplomacy.breaksTreaty') : ''}
-            </small>
+            </small>{' '}
+            {/* Review Q15: say what a declaration can bring. */}
+            <small>{t('diplomacy.warWarning')}</small>
           </p>
         ) : (
           <p>
@@ -474,10 +476,19 @@ function DealBuilder({
   const [payFrom, setPayFrom] = useState<'me' | 'them'>('me');
   const [amount, setAmount] = useState(500);
   const [years, setYears] = useState(0);
+  // Review B7: a marriage pairs one man and one woman, so only matching partners are offered.
+  const partnersFor = (a: string) => {
+    const me = options.mySingles.find((c) => c.id === a);
+    return me ? options.theirSingles.filter((c) => c.female !== me.female) : [];
+  };
+  const firstMine =
+    options.mySingles.find((c) => partnersFor(c.id).length > 0) ?? options.mySingles[0];
   const [marry, setMarry] = useState({
-    a: options.mySingles[0]?.id ?? '',
-    b: options.theirSingles[0]?.id ?? '',
+    a: firstMine?.id ?? '',
+    b: partnersFor(firstMine?.id ?? '')[0]?.id ?? '',
   });
+  const partners = partnersFor(marry.a);
+  const sexMark = (female: boolean) => (female ? '♀' : '♂');
   const [town, setTown] = useState({
     give: options.myTowns[0]?.id ?? '',
     ask: options.theirTowns[0]?.id ?? '',
@@ -605,27 +616,33 @@ function DealBuilder({
           {t('deal.add')}
         </button>
       </div>
-      {options.mySingles.length > 0 && options.theirSingles.length > 0 && (
+      {firstMine && partnersFor(firstMine.id).length > 0 && (
         <div className={styles.postRow}>
           <span>{t('deal.marriage')}:</span>
-          <select value={marry.a} onChange={(e) => setMarry({ ...marry, a: e.target.value })}>
+          <select
+            value={marry.a}
+            onChange={(e) =>
+              setMarry({ a: e.target.value, b: partnersFor(e.target.value)[0]?.id ?? '' })
+            }
+          >
             {options.mySingles.map((c) => (
               <option key={c.id} value={c.id}>
-                {c.name} ({c.age})
+                {sexMark(c.female)} {c.name} ({c.age})
               </option>
             ))}
           </select>
           <span>×</span>
           <select value={marry.b} onChange={(e) => setMarry({ ...marry, b: e.target.value })}>
-            {options.theirSingles.map((c) => (
+            {partners.map((c) => (
               <option key={c.id} value={c.id}>
-                {c.name} ({c.age})
+                {sexMark(c.female)} {c.name} ({c.age})
               </option>
             ))}
           </select>
           <button
             type="button"
             className={styles.smallButton}
+            disabled={!marry.b}
             onClick={() => toggle({ kind: 'marriage', a: marry.a, b: marry.b })}
           >
             {t('deal.add')}

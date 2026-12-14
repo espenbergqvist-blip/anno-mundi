@@ -632,7 +632,16 @@ export function resolveAgents(
       if (st && faith)
         settlements[sid!] = {
           ...st,
-          religion: convert(st.religion, faith, a.skill * world.agents.clericConversionBpPerSkill),
+          // Review B11: the rate is per year, split over the turns of a year like income.
+          religion: convert(
+            st.religion,
+            faith,
+            perTurn(
+              a.skill * world.agents.clericConversionBpPerSkill,
+              state.meta.pacing,
+              state.meta.turn,
+            ),
+          ),
         };
     }
   }

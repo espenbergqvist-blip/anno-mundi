@@ -159,7 +159,7 @@ export function TurnSummary({
           className={styles.summaryLink}
           onClick={() => onOpenReport(l.reportIndex!)}
         >
-          {t('report.open')}
+          {t('summary.openBattle')}
         </button>
       </>
     ) : (

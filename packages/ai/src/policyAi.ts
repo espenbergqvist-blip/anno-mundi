@@ -11,8 +11,10 @@ import {
   dateOfTurn,
   policiesOf,
   policyOf,
+  settlementIncomeYear,
   settlementsOf,
   unitsOfCulture,
+  yearlyPerTurn,
   type Balance,
   type BuildCheck,
   type Command,
@@ -98,10 +100,10 @@ export function planPolicies(
   const share = policiesOf(s, faction).spendPct;
   // Spending: a share of the turn's income, never below the reserve.
   const reserve = Math.max(0, fs.lastExpenses) * settings.reserveTurns;
-  let money = Math.min(
-    Math.trunc((Math.max(0, fs.lastIncome) * share) / 100),
-    Math.max(0, fs.treasury - reserve),
-  );
+  // Review B1 (14 December 2026): before the first turn there is no last income yet, so
+  // automation built nothing on turn one. Estimate it from the towns instead.
+  const income = fs.lastIncome > 0 ? fs.lastIncome : firstTurnIncome(world, s, faction);
+  let money = Math.min(Math.trunc((income * share) / 100), Math.max(0, fs.treasury - reserve));
   let margin = fs.lastIncome - fs.lastExpenses;
   const techs = fs.techs ?? [];
   const year = dateOfTurn(s.meta.turn, s.meta.pacing, s.meta.startYear).year;
@@ -179,4 +181,12 @@ export function planPolicies(
   if (short && towns[0])
     notes.push({ settlement: towns[0], policy: policyOf(s, faction, towns[0])!, kind: 'noMoney' });
   return { commands, notes };
+}
+
+/** Income a realm will earn this turn, for the turn before any income was recorded. */
+function firstTurnIncome(world: World, s: GameState, faction: string): number {
+  let yearly = 0;
+  for (const id of settlementsOf(s.settlements, faction))
+    yearly += settlementIncomeYear(world, s.settlements, id, undefined, s.factions).net;
+  return Math.max(0, yearlyPerTurn(yearly, s.meta.pacing));
 }

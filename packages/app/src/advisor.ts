@@ -166,7 +166,9 @@ export function advisorFacts(world: World, s: GameState, me: string): AdvisorFac
     for (const tid of towns) {
       const tile = world.settlementTile[tid];
       if (tile === undefined || chebyshev(world, a.tile, tile) > THREAT_TILES) continue;
-      threats.push({ town: townName(tid), townId: tid, owner: ownerName(a.owner) });
+      // Review B5: one line per threatened town, however many armies stand near it.
+      if (!threats.some((x) => x.townId === tid))
+        threats.push({ town: townName(tid), townId: tid, owner: ownerName(a.owner) });
       break;
     }
   }

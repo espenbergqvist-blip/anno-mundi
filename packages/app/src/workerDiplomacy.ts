@@ -182,7 +182,10 @@ export function dealOptions(world: World, s: GameState, me: string | null, targe
     myTowns: towns(me),
     theirTowns: towns(target),
     thirdParties,
-    theirAllies: alliesOf(s, target).map((f) => ({ id: f, name: factionName(f) })),
+    // Review B8: never offer to break their alliance with yourself.
+    theirAllies: alliesOf(s, target)
+      .filter((f) => f !== me)
+      .map((f) => ({ id: f, name: factionName(f) })),
     myAllies: alliesOf(s, me).map((f) => ({ id: f, name: factionName(f) })),
   };
 }

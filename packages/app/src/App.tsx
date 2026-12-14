@@ -134,6 +134,7 @@ import {
   setPortraitYear,
   setRulerSource,
   type RulerInfo,
+  setKeyNames,
 } from '@anno/ui';
 import {
   applyUpdate,
@@ -825,6 +826,14 @@ export function App({ map, worker }: { map: MapInput; worker: Comlink.Remote<Wor
   const [keyMap, setKeyMap] = useState<KeyMap>(loadKeyMap);
   const keyMapRef = useRef(keyMap);
   keyMapRef.current = keyMap;
+  // Review Q17: texts that name a key ({key.diplomacy}) follow the player's own keys.
+  useMemo(
+    () =>
+      setKeyNames(
+        Object.fromEntries(Object.entries(keyMap).map(([id, k]) => [id, keyLabel(k as string)])),
+      ),
+    [keyMap],
+  );
   const keysFromSettings = useRef(false);
   useEffect(() => installFocusManager(), []);
   const [stats, setStats] = useState<StatsView>({ avgFps: 0, worstFrameMs: 0, ppt: 0 });
@@ -1527,7 +1536,16 @@ export function App({ map, worker }: { map: MapInput; worker: Comlink.Remote<Wor
         setSummary(buildSummary(r.view));
         const hits = resolved ? attacksOn(r.events, r.view.playerFactionId, r.view.turn) : [];
         setAttacks(hits);
-        const wars = resolved ? warsOn(r.events, r.view.playerFactionId) : [];
+        // Review B4: the turn replays the player's own orders, so a war they declared during the turn
+        // (already shown on its card then) is not announced a second time.
+        const wars = resolved
+          ? warsOn(
+              r.events.filter(
+                (e) => !(e.type === 'WarDeclared' && e.by === r.view.playerFactionId),
+              ),
+              r.view.playerFactionId,
+            )
+          : [];
         setWarAlerts(wars);
         // Phase 17a (M8): realms the player had met get a large card; others a small notice.
         const fell = resolved
@@ -1559,6 +1577,10 @@ export function App({ map, worker }: { map: MapInput; worker: Comlink.Remote<Wor
       // to go first and hold the map, the panels and the End turn button back while it packed.
       const packed = worker.save(__GAME_VERSION__);
       window.setTimeout(() => void autosave(packed), AUTOSAVE_DELAY_MS);
+    } catch (err) {
+      // Review Q19: say so plainly; the error report still opens from the rethrow.
+      flash(t('status.turnFailed'));
+      throw err;
     } finally {
       setBusy(false);
     }
@@ -2807,6 +2829,11 @@ export function App({ map, worker }: { map: MapInput; worker: Comlink.Remote<Wor
     if (screenRef.current !== 'game') return;
     // Phase 12b: Escape closes an open tooltip card before anything else.
     if (e.key === 'Escape' && closeTopTip()) return;
+    // Review Q18: Escape closes the Idle list too.
+    if (e.key === 'Escape' && showIdle && !dialog && !battle && !report) {
+      setShowIdle(false);
+      return;
+    }
     handleGameKey(e, {
       map: keyMapRef.current,
       dialog,

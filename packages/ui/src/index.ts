@@ -34,7 +34,7 @@ export {
   TurnSummary,
 } from './Overlays.tsx';
 export type { EconomyActions } from './EconomyTabs.tsx';
-export { t, hasKey, setPseudoLocale } from './i18n.ts';
+export { t, hasKey, setPseudoLocale, setKeyNames } from './i18n.ts';
 export { KeysWindow, type KeyRowView } from './Keys.tsx';
 export { Encyclopedia } from './Encyclopedia.tsx';
 export type * from './views.ts';

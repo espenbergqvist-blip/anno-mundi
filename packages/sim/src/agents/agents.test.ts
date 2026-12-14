@@ -6,6 +6,7 @@ import { battleInputs } from '../military/combat.ts';
 import { seedRng } from '../rng.ts';
 import type { GameState } from '../state.ts';
 import { SETTLEMENT_ROW, testGame, testWorld } from '../testing/fixtures.ts';
+import { perTurn } from '../economy/formulas.ts';
 import { applyCommands, processTurn } from '../turn.ts';
 import {
   DEFAULT_AGENT_RULES,
@@ -378,8 +379,10 @@ describe('passive agents', () => {
     const s = withAgents([agent('c', 'cleric', T(130), 'alpha', 5)]);
     const r = processTurn(world, s, [{ type: 'EndTurn', playerId: 'p1' }], s.rng).state;
     const shares = r.settlements['dd']!.religion;
+    // Review B11: the yearly rate is split over the turns of the year.
     expect(shares['latin_christianity']).toBe(
-      1500 + 5 * DEFAULT_AGENT_RULES.clericConversionBpPerSkill,
+      1500 +
+        perTurn(5 * DEFAULT_AGENT_RULES.clericConversionBpPerSkill, s.meta.pacing, s.meta.turn),
     );
     expect(Object.values(shares).reduce((a, b) => a + b, 0)).toBe(10000);
   });

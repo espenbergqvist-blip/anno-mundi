@@ -39,6 +39,8 @@ import {
   eraOf,
   goalProgress,
   GREAT_CITIES,
+  isSnowy,
+  settlementsOf,
   sortedIds,
   type ChronicleEntry,
   type GameEvent,
@@ -171,7 +173,9 @@ export function recordChronicle(
   for (const e of events) {
     switch (e.type) {
       case 'TurnStarted':
-        if (e.winterSeverity >= 3) add({ kind: 'winter' });
+        // Review B14: a hard winter is written only for a realm with land that can see snow.
+        if (e.winterSeverity >= 3 && humans.some((h) => feelsWinter(world, after, h)))
+          add({ kind: 'winter' });
         break;
       case 'Succession':
         if (isHuman(e.faction))
@@ -496,4 +500,13 @@ export function chronicleView(
     settlements,
     labels,
   };
+}
+
+/** Does any town of this realm lie where snow can ever fall? */
+function feelsWinter(world: World, s: GameState, faction: string): boolean {
+  if (!world.map) return true;
+  return settlementsOf(s.settlements, faction).some((id) => {
+    const tile = world.settlementTile[id];
+    return tile !== undefined && isSnowy(world.map!.snowTier[tile] ?? 255, 255);
+  });
 }
