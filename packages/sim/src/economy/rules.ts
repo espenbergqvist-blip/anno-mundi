@@ -78,6 +78,9 @@ export interface EconomyRules {
   aiDeclareMarginPct: readonly number[];
   /** Owner request (14 December 2026): years a starting war on a human realm is a ceasefire, by level. */
   startCeasefireYears: readonly number[];
+  /** Design review, batch 4: quiet turns before a human realm is offered a small decision (0 = never). */
+  quietTurnsBeforeNudge: number;
+  nudgeRegionalWeight: number;
 }
 
 const KEYS: Readonly<Record<keyof EconomyRules, string>> = {
@@ -104,6 +107,8 @@ const KEYS: Readonly<Record<keyof EconomyRules, string>> = {
   aiTargetHumanPct: 'difficulty.aiTargetHumanPct',
   aiDeclareMarginPct: 'difficulty.aiDeclareMarginPct',
   startCeasefireYears: 'difficulty.startCeasefireYears',
+  quietTurnsBeforeNudge: 'events.quietTurnsBeforeNudge',
+  nudgeRegionalWeight: 'events.nudgeRegionalWeight',
   bankruptcyTurns: 'economy.bankruptcyTurns',
   bankruptcyOrderBp: 'economy.bankruptcyOrderBp',
   growthBaseBp: 'growth.baseBp',

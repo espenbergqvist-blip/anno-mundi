@@ -565,6 +565,17 @@ export interface OutcomeView {
   year: number;
   reason: string;
   ranking: { faction: string; name: string; score: number }[];
+  /** Design review, batch 4: the player's score in its six parts. */
+  parts?: {
+    settlements: number;
+    people: number;
+    treasury: number;
+    learning: number;
+    standing: number;
+    buildings: number;
+  } | null;
+  /** A realm to try next (a rival, else the nearest playable realm). */
+  neighbour?: { id: string; name: string } | null;
 }
 
 /** Encyclopedia (Phase 8): generated from the data files. */

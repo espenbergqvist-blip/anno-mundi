@@ -604,5 +604,98 @@
     "event": "tonga_inasi",
     "scene": "tribute",
     "setting": "polynesia"
+  },
+  {
+    "event": "region_fair_charter",
+    "scene": "market",
+    "setting": "latin"
+  },
+  {
+    "event": "region_thing_assembly",
+    "scene": "assembly",
+    "setting": "norse"
+  },
+  {
+    "event": "region_furs",
+    "scene": "market",
+    "setting": "slavic",
+    "motif": "furs"
+  },
+  {
+    "event": "region_monastery_land",
+    "scene": "worship_building",
+    "setting": "byzantine",
+    "motif": "monastery",
+    "faith": "christian"
+  },
+  {
+    "event": "region_waterwheels",
+    "scene": "river",
+    "setting": "islamic_west"
+  },
+  {
+    "event": "region_caravanserai",
+    "scene": "caravan",
+    "setting": "persia",
+    "motif": "camels"
+  },
+  {
+    "event": "region_pastures",
+    "scene": "fields",
+    "setting": "steppe",
+    "motif": "herds"
+  },
+  {
+    "event": "region_salt_caravans",
+    "scene": "caravan",
+    "setting": "sahel",
+    "motif": "camels"
+  },
+  {
+    "event": "region_river_channels",
+    "scene": "river",
+    "setting": "nubia"
+  },
+  {
+    "event": "region_monsoon_ships",
+    "scene": "harbour",
+    "setting": "malay",
+    "ship": "dhow",
+    "ownSetting": true
+  },
+  {
+    "event": "region_temple_endowment",
+    "scene": "worship_building",
+    "setting": "south_asia",
+    "faith": "hindu"
+  },
+  {
+    "event": "region_granary",
+    "scene": "fields",
+    "setting": "east_asia",
+    "motif": "grain"
+  },
+  {
+    "event": "region_reservoir",
+    "scene": "river",
+    "setting": "khmer"
+  },
+  {
+    "event": "region_plaza_market",
+    "scene": "market",
+    "setting": "mesoamerica",
+    "motif": "obsidian"
+  },
+  {
+    "event": "region_terraces",
+    "scene": "fields",
+    "setting": "andes",
+    "motif": "llamas"
+  },
+  {
+    "event": "region_voyagers",
+    "scene": "voyage",
+    "setting": "polynesia",
+    "ship": "voyaging_canoe"
   }
 ]

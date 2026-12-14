@@ -51,3 +51,4 @@ Ideas that are out of scope for the current phase. Each needs owner approval bef
   - *The money that matters:* lasting things to spend coin on (endowing a landmark, sponsoring a caravan, paying a neighbour's debts for influence). Design with the owner first.
   - *Computer sea invasions* planned over two or three turns (today the computer sails only within one lane).
   - *Labels that never hide (review 8b):* an enemy capital, or the target of the selected army, always shows its name on the map, even when other names crowd it out.
+  - *More regional decisions (batch 4 follow-up):* today one `region_*` decision per culture group, so a quiet realm sees the same one again after a few quiet stretches; add 4–6 per region, split by era.

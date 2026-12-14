@@ -2903,3 +2903,12 @@ input[type='radio'] {
   margin: 0 0 8px;
   line-height: 1.35;
 }
+
+/* Design review, batch 4: the end screen's verdict line, in the Chronicle's voice. */
+.verdict {
+  font-family: var(--serif);
+  font-style: italic;
+  font-size: 1.05rem;
+  line-height: 1.4;
+  margin: 0.4rem 0 0.8rem;
+}

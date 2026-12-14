@@ -584,6 +584,8 @@ export function SettingsDialog({
   preview,
   onPreview,
   onReport,
+  nudge,
+  onNudge,
 }: {
   value: SettingsView;
   onChange: (v: SettingsView) => void;
@@ -600,6 +602,9 @@ export function SettingsDialog({
   onPreview?: (id: string | null) => void;
   /** Phase 16a: opens the problem report. */
   onReport?: () => void;
+  /** Design review, batch 4: quiet-turn decisions for the player's realm (kept in the save). */
+  nudge?: boolean | undefined;
+  onNudge?: ((on: boolean) => void) | undefined;
 }) {
   return (
     <Modal title={t('settings.title')} onCancel={onClose}>
@@ -669,6 +674,20 @@ export function SettingsDialog({
           onChange={(e) => onChange({ ...value, advisor: e.target.checked })}
           data-testid="set-advisor"
         />
+        {onNudge && nudge !== undefined && (
+          <>
+            <label htmlFor="set-nudge" title={t('settings.nudgeHint')}>
+              {t('settings.nudge')}
+            </label>
+            <input
+              id="set-nudge"
+              type="checkbox"
+              checked={nudge}
+              onChange={(e) => onNudge(e.target.checked)}
+              data-testid="set-nudge"
+            />
+          </>
+        )}
         <label htmlFor="set-scroll">{t('settings.scroll')}</label>
         <select
           id="set-scroll"

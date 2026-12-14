@@ -1,7 +1,13 @@
 import { z } from 'zod';
 import { byLevel, humanRealm } from './difficulty.ts';
 import { dateOfTurn, turnsForYears } from './calendar.ts';
-import { ChooseEventSchema, validateChooseEvent, type ChooseEvent } from './events/story.ts';
+import {
+  ChooseEventSchema,
+  SetEventNudgeSchema,
+  validateChooseEvent,
+  type ChooseEvent,
+  type SetEventNudge,
+} from './events/story.ts';
 import { PrepareForCrisisSchema, prepareProblem, type PrepareForCrisis } from './events/crises.ts';
 import {
   SetPolicySchema,
@@ -136,6 +142,7 @@ export const CommandSchema = z.discriminatedUnion('type', [
   AnswerOfferSchema,
   ...RELIGION_COMMAND_SCHEMAS,
   ChooseEventSchema,
+  SetEventNudgeSchema,
   ...FLEET_COMMAND_SCHEMAS,
   PrepareForCrisisSchema,
   SetPolicySchema,
@@ -187,6 +194,7 @@ export function validateCommand(world: World, state: GameState, cmd: Command): s
     return validateDealCommand(world, state, cmd);
   if (isReligionCommand(cmd)) return validateReligionCommand(world, state, cmd);
   if (cmd.type === 'ChooseEvent') return validateChooseEvent(world, state, cmd);
+  if (cmd.type === 'SetEventNudge') return state.factions[cmd.factionId] ? null : 'unknown realm';
   if (cmd.type === 'PrepareForCrisis') return prepareProblem(world, state, cmd);
   if (cmd.type === 'SetPolicy') return setPolicyProblem(world, state, cmd);
   if (cmd.type === 'SetPolicySpend') return state.factions[cmd.factionId] ? null : 'unknown realm';
@@ -213,6 +221,7 @@ type EconomyCommand = Exclude<
   | AnswerOffer
   | ReligionCommand
   | ChooseEvent
+  | SetEventNudge
   | PrepareForCrisis
   | SetPolicy
   | SetPolicySpend

@@ -3259,7 +3259,8 @@
       "status": "estimated",
       "sourceIds": [],
       "note": "recurring event for every realm (Phase 15b pacing); not a specific historical episode; event text is original"
-    }
+    },
+    "nudge": true
   },
   {
     "id": "recurring_lean_harvest",
@@ -3323,7 +3324,8 @@
       "status": "estimated",
       "sourceIds": [],
       "note": "recurring event for every realm (Phase 15b pacing); not a specific historical episode; event text is original"
-    }
+    },
+    "nudge": true
   },
   {
     "id": "recurring_merchants",
@@ -3396,7 +3398,8 @@
       "status": "estimated",
       "sourceIds": [],
       "note": "recurring event for every realm (Phase 15b pacing); not a specific historical episode; event text is original"
-    }
+    },
+    "nudge": true
   },
   {
     "id": "recurring_scholar",
@@ -3465,7 +3468,8 @@
       "status": "estimated",
       "sourceIds": [],
       "note": "recurring event for every realm (Phase 15b pacing); not a specific historical episode; event text is original"
-    }
+    },
+    "nudge": true
   },
   {
     "id": "recurring_land_dispute",
@@ -3533,7 +3537,8 @@
       "status": "estimated",
       "sourceIds": [],
       "note": "recurring event for every realm (Phase 15b pacing); not a specific historical episode; event text is original"
-    }
+    },
+    "nudge": true
   },
   {
     "id": "recurring_fire",
@@ -3601,7 +3606,8 @@
       "status": "estimated",
       "sourceIds": [],
       "note": "recurring event for every realm (Phase 15b pacing); not a specific historical episode; event text is original"
-    }
+    },
+    "nudge": true
   },
   {
     "id": "recurring_unpaid_captains",
@@ -3673,7 +3679,8 @@
       "status": "estimated",
       "sourceIds": [],
       "note": "recurring event for every realm (Phase 15b pacing); not a specific historical episode; event text is original"
-    }
+    },
+    "nudge": true
   },
   {
     "id": "recurring_heir_education",
@@ -3739,7 +3746,8 @@
       "status": "estimated",
       "sourceIds": [],
       "note": "recurring event for every realm (Phase 15b pacing); not a specific historical episode; event text is original"
-    }
+    },
+    "nudge": true
   },
   {
     "id": "recurring_pilgrims",
@@ -3805,7 +3813,8 @@
       "status": "estimated",
       "sourceIds": [],
       "note": "recurring event for every realm (Phase 15b pacing); not a specific historical episode; event text is original"
-    }
+    },
+    "nudge": true
   },
   {
     "id": "recurring_floods",
@@ -3869,7 +3878,8 @@
       "status": "estimated",
       "sourceIds": [],
       "note": "recurring event for every realm (Phase 15b pacing); not a specific historical episode; event text is original"
-    }
+    },
+    "nudge": true
   },
   {
     "id": "tonga_kalia",
@@ -3979,6 +3989,802 @@
       "status": "estimated",
       "sourceIds": [],
       "note": "[U] the ʻinasi first-fruits offering is described from the 18th century; how far back it goes is uncertain; model knowledge — needs verification; event text is original"
+    }
+  },
+  {
+    "id": "region_fair_charter",
+    "faction": null,
+    "cultures": ["latin_west"],
+    "title": "A charter for the fair",
+    "text": "The townspeople of the capital ask for a royal charter for a yearly fair, with protection for traders on the roads. The chancery wants a fee for the seal; the guilds want it waived.",
+    "yearFrom": 1000,
+    "yearTo": 1500,
+    "chancePerYearBp": 150,
+    "once": false,
+    "nudge": true,
+    "conditions": [],
+    "choices": [
+      {
+        "id": "grant",
+        "label": "Grant the charter freely",
+        "effects": [
+          {
+            "kind": "buildingLevel",
+            "settlement": "capital",
+            "chain": "markets"
+          },
+          {
+            "kind": "treasury",
+            "value": -400
+          }
+        ],
+        "ai": 60
+      },
+      {
+        "id": "fee",
+        "label": "Grant it for a fee",
+        "effects": [
+          {
+            "kind": "treasury",
+            "value": 400
+          },
+          {
+            "kind": "reputation",
+            "value": -1
+          }
+        ],
+        "ai": 40
+      }
+    ],
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "[U] yearly chartered fairs spread across Latin Europe from the 11th century; model knowledge — needs verification; event text is original"
+    }
+  },
+  {
+    "id": "region_thing_assembly",
+    "faction": null,
+    "cultures": ["norse_gaelic"],
+    "title": "The assembly meets",
+    "text": "The free farmers gather at the assembly place to settle feuds and hear the law spoken. They expect the ruler to come in person, and to bring gifts.",
+    "yearFrom": 1000,
+    "yearTo": 1500,
+    "chancePerYearBp": 150,
+    "once": false,
+    "nudge": true,
+    "conditions": [],
+    "choices": [
+      {
+        "id": "attend",
+        "label": "Attend and judge the feuds",
+        "effects": [
+          {
+            "kind": "trait",
+            "who": "ruler",
+            "trait": "just_judge",
+            "gain": 1
+          },
+          {
+            "kind": "treasury",
+            "value": -200
+          },
+          {
+            "kind": "reputation",
+            "value": 1
+          }
+        ],
+        "ai": 60
+      },
+      {
+        "id": "steward",
+        "label": "Send a steward in your place",
+        "effects": [
+          {
+            "kind": "reputation",
+            "value": -1
+          }
+        ],
+        "ai": 40
+      }
+    ],
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "[U] law assemblies (thing, ting, oireachtas) in the Norse and Gaelic world; model knowledge — needs verification; event text is original"
+    }
+  },
+  {
+    "id": "region_furs",
+    "faction": null,
+    "cultures": ["slavic_carpathian"],
+    "title": "Furs from the northern forests",
+    "text": "Trappers come down the rivers with sable and squirrel pelts. The court could buy the whole catch to sell on to foreign merchants, or leave the forests to the villages that work them.",
+    "yearFrom": 1000,
+    "yearTo": 1500,
+    "chancePerYearBp": 150,
+    "once": false,
+    "nudge": true,
+    "conditions": [],
+    "choices": [
+      {
+        "id": "buy",
+        "label": "Buy the catch and sell it on",
+        "effects": [
+          {
+            "kind": "treasury",
+            "value": 500
+          }
+        ],
+        "ai": 60
+      },
+      {
+        "id": "villages",
+        "label": "Confirm the villages' forest rights",
+        "effects": [
+          {
+            "kind": "population",
+            "settlement": "capital",
+            "pct": 4
+          },
+          {
+            "kind": "reputation",
+            "value": 1
+          }
+        ],
+        "ai": 40
+      }
+    ],
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "[U] the fur trade of the forest zone, carried south and east by river; model knowledge — needs verification; event text is original"
+    }
+  },
+  {
+    "id": "region_monastery_land",
+    "faction": null,
+    "cultures": ["byzantine_caucasus"],
+    "title": "A monastery asks for land",
+    "text": "The abbot of a respected monastery asks for an estate near the capital, promising prayers for the ruler and bread for the poor in hard years. The tax officials object that the land would pay nothing.",
+    "yearFrom": 1000,
+    "yearTo": 1500,
+    "chancePerYearBp": 150,
+    "once": false,
+    "nudge": true,
+    "conditions": [],
+    "choices": [
+      {
+        "id": "endow",
+        "label": "Grant the estate",
+        "effects": [
+          {
+            "kind": "standing",
+            "value": 3
+          },
+          {
+            "kind": "treasury",
+            "value": -400
+          }
+        ],
+        "ai": 55
+      },
+      {
+        "id": "refuse",
+        "label": "Keep the land on the tax rolls",
+        "effects": [
+          {
+            "kind": "treasury",
+            "value": 200
+          },
+          {
+            "kind": "standing",
+            "value": -1
+          }
+        ],
+        "ai": 45
+      }
+    ],
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "[U] grants of land to monasteries and the fiscal disputes they caused, in Byzantium and Georgia; model knowledge — needs verification; event text is original"
+    }
+  },
+  {
+    "id": "region_waterwheels",
+    "faction": null,
+    "cultures": ["arab_andalusi"],
+    "title": "The water-wheel builders",
+    "text": "Engineers offer to set new water-wheels and channels along the river to water the orchards and fields around the capital. The landowners would gladly let the treasury pay.",
+    "yearFrom": 1000,
+    "yearTo": 1500,
+    "chancePerYearBp": 150,
+    "once": false,
+    "nudge": true,
+    "conditions": [],
+    "choices": [
+      {
+        "id": "fund",
+        "label": "Pay for the channels",
+        "effects": [
+          {
+            "kind": "buildingLevel",
+            "settlement": "capital",
+            "chain": "farms"
+          },
+          {
+            "kind": "treasury",
+            "value": -500
+          }
+        ],
+        "ai": 60
+      },
+      {
+        "id": "owners",
+        "label": "Leave it to the landowners",
+        "effects": [
+          {
+            "kind": "treasury",
+            "value": 200
+          }
+        ],
+        "ai": 40
+      }
+    ],
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "[U] irrigation with water-wheels and channels in al-Andalus and North Africa; model knowledge — needs verification; event text is original"
+    }
+  },
+  {
+    "id": "region_caravanserai",
+    "faction": null,
+    "cultures": ["persianate_turkic"],
+    "title": "A caravanserai on the road",
+    "text": "Merchants ask for a walled inn on the road to the capital, where caravans can rest safely. A wealthy trader offers to build it himself if he may keep the fees.",
+    "yearFrom": 1000,
+    "yearTo": 1500,
+    "chancePerYearBp": 150,
+    "once": false,
+    "nudge": true,
+    "conditions": [],
+    "choices": [
+      {
+        "id": "build",
+        "label": "Build it at the treasury's cost",
+        "effects": [
+          {
+            "kind": "buildingLevel",
+            "settlement": "capital",
+            "chain": "roads"
+          },
+          {
+            "kind": "treasury",
+            "value": -500
+          }
+        ],
+        "ai": 55
+      },
+      {
+        "id": "trader",
+        "label": "Let the trader build it",
+        "effects": [
+          {
+            "kind": "treasury",
+            "value": 300
+          },
+          {
+            "kind": "reputation",
+            "value": -1
+          }
+        ],
+        "ai": 45
+      }
+    ],
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "[U] caravanserais along the roads of Iran and Central Asia; model knowledge — needs verification; event text is original"
+    }
+  },
+  {
+    "id": "region_pastures",
+    "faction": null,
+    "cultures": ["steppe"],
+    "title": "The summer pastures",
+    "text": "Two clans quarrel over who may graze the high summer pastures first. The elders ask for a ruling before the herds move.",
+    "yearFrom": 1000,
+    "yearTo": 1500,
+    "chancePerYearBp": 150,
+    "once": false,
+    "nudge": true,
+    "conditions": [],
+    "choices": [
+      {
+        "id": "custom",
+        "label": "Divide the pastures by old custom",
+        "effects": [
+          {
+            "kind": "reputation",
+            "value": 2
+          },
+          {
+            "kind": "treasury",
+            "value": -200
+          }
+        ],
+        "ai": 55
+      },
+      {
+        "id": "strong",
+        "label": "Favour the stronger clan",
+        "effects": [
+          {
+            "kind": "treasury",
+            "value": 300
+          },
+          {
+            "kind": "reputation",
+            "value": -2
+          }
+        ],
+        "ai": 45
+      }
+    ],
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "[U] seasonal pasture rights among steppe peoples; model knowledge — needs verification; event text is original"
+    }
+  },
+  {
+    "id": "region_salt_caravans",
+    "faction": null,
+    "cultures": ["sahelian"],
+    "title": "Salt caravans from the north",
+    "text": "Camel caravans have crossed the desert with slabs of salt and wait outside the capital. Their leaders ask for lower tolls; the court's officials say the gold trade can bear more.",
+    "yearFrom": 1000,
+    "yearTo": 1500,
+    "chancePerYearBp": 150,
+    "once": false,
+    "nudge": true,
+    "conditions": [],
+    "choices": [
+      {
+        "id": "lower",
+        "label": "Lower the tolls",
+        "effects": [
+          {
+            "kind": "buildingLevel",
+            "settlement": "capital",
+            "chain": "markets"
+          },
+          {
+            "kind": "treasury",
+            "value": -200
+          }
+        ],
+        "ai": 50
+      },
+      {
+        "id": "hold",
+        "label": "Hold the tolls high",
+        "effects": [
+          {
+            "kind": "treasury",
+            "value": 600
+          },
+          {
+            "kind": "reputation",
+            "value": -1
+          }
+        ],
+        "ai": 50
+      }
+    ],
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "[U] the trans-Saharan exchange of salt for gold through the Sahel; model knowledge — needs verification; event text is original"
+    }
+  },
+  {
+    "id": "region_river_channels",
+    "faction": null,
+    "cultures": ["nile_horn"],
+    "title": "A dispute over the channels",
+    "text": "Farmers along the river quarrel over who may open the channels first when the water rises. They ask the court to dig new channels so that all are served.",
+    "yearFrom": 1000,
+    "yearTo": 1500,
+    "chancePerYearBp": 150,
+    "once": false,
+    "nudge": true,
+    "conditions": [],
+    "choices": [
+      {
+        "id": "dig",
+        "label": "Dig new channels",
+        "effects": [
+          {
+            "kind": "buildingLevel",
+            "settlement": "capital",
+            "chain": "farms"
+          },
+          {
+            "kind": "treasury",
+            "value": -400
+          }
+        ],
+        "ai": 60
+      },
+      {
+        "id": "leave",
+        "label": "Let them settle it",
+        "effects": [
+          {
+            "kind": "population",
+            "settlement": "capital",
+            "pct": -3
+          }
+        ],
+        "ai": 40
+      }
+    ],
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "[U] river irrigation and its disputes in Nubia and the highlands; model knowledge — needs verification; event text is original"
+    }
+  },
+  {
+    "id": "region_monsoon_ships",
+    "faction": null,
+    "cultures": ["swahili_southern"],
+    "title": "Ships waiting for the monsoon",
+    "text": "Foreign ships lie in the harbour, waiting for the winds to turn. Their captains ask for lodging and fair prices; the harbour master would rather charge them double.",
+    "yearFrom": 1000,
+    "yearTo": 1500,
+    "chancePerYearBp": 150,
+    "once": false,
+    "nudge": true,
+    "conditions": [],
+    "choices": [
+      {
+        "id": "host",
+        "label": "Welcome them at fair prices",
+        "effects": [
+          {
+            "kind": "reputation",
+            "value": 2
+          },
+          {
+            "kind": "treasury",
+            "value": -200
+          }
+        ],
+        "ai": 50
+      },
+      {
+        "id": "fees",
+        "label": "Charge full harbour fees",
+        "effects": [
+          {
+            "kind": "treasury",
+            "value": 500
+          },
+          {
+            "kind": "reputation",
+            "value": -1
+          }
+        ],
+        "ai": 50
+      }
+    ],
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "[U] monsoon sailing seasons in the Indian Ocean trade of the Swahili coast; model knowledge — needs verification; event text is original"
+    }
+  },
+  {
+    "id": "region_temple_endowment",
+    "faction": null,
+    "cultures": ["south_asia"],
+    "title": "A temple endowment",
+    "text": "A guild of merchants offers to endow a temple near the capital, with a tank and lamps, if the court grants them freedom from some dues. The revenue officers advise against it.",
+    "yearFrom": 1000,
+    "yearTo": 1500,
+    "chancePerYearBp": 150,
+    "once": false,
+    "nudge": true,
+    "conditions": [],
+    "choices": [
+      {
+        "id": "grant",
+        "label": "Accept the endowment",
+        "effects": [
+          {
+            "kind": "standing",
+            "value": 3
+          },
+          {
+            "kind": "treasury",
+            "value": -300
+          }
+        ],
+        "ai": 55
+      },
+      {
+        "id": "dues",
+        "label": "Keep the dues",
+        "effects": [
+          {
+            "kind": "treasury",
+            "value": 400
+          },
+          {
+            "kind": "reputation",
+            "value": -1
+          }
+        ],
+        "ai": 45
+      }
+    ],
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "[U] merchant guild endowments to temples recorded in South Indian inscriptions; model knowledge — needs verification; event text is original"
+    }
+  },
+  {
+    "id": "region_granary",
+    "faction": null,
+    "cultures": ["east_asia"],
+    "title": "The granary report",
+    "text": "Officials report that the state granaries are full after a good harvest. They propose keeping the grain against a bad year; others suggest selling it while prices are high.",
+    "yearFrom": 1000,
+    "yearTo": 1500,
+    "chancePerYearBp": 150,
+    "once": false,
+    "nudge": true,
+    "conditions": [],
+    "choices": [
+      {
+        "id": "keep",
+        "label": "Keep the grain in store",
+        "effects": [
+          {
+            "kind": "population",
+            "settlement": "capital",
+            "pct": 4
+          },
+          {
+            "kind": "treasury",
+            "value": -200
+          }
+        ],
+        "ai": 55
+      },
+      {
+        "id": "sell",
+        "label": "Sell the surplus",
+        "effects": [
+          {
+            "kind": "treasury",
+            "value": 600
+          },
+          {
+            "kind": "population",
+            "settlement": "capital",
+            "pct": -2
+          }
+        ],
+        "ai": 45
+      }
+    ],
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "[U] state granaries to steady grain prices in China and its neighbours; model knowledge — needs verification; event text is original"
+    }
+  },
+  {
+    "id": "region_reservoir",
+    "faction": null,
+    "cultures": ["southeast_asia"],
+    "title": "Reservoirs and rice",
+    "text": "The water masters ask for labour to deepen the great reservoir before the dry season. The court can pay for workers, or call the villages to give their labour.",
+    "yearFrom": 1000,
+    "yearTo": 1500,
+    "chancePerYearBp": 150,
+    "once": false,
+    "nudge": true,
+    "conditions": [],
+    "choices": [
+      {
+        "id": "pay",
+        "label": "Pay for the work",
+        "effects": [
+          {
+            "kind": "buildingLevel",
+            "settlement": "capital",
+            "chain": "farms"
+          },
+          {
+            "kind": "treasury",
+            "value": -500
+          }
+        ],
+        "ai": 55
+      },
+      {
+        "id": "labour",
+        "label": "Call on the villages",
+        "effects": [
+          {
+            "kind": "buildingLevel",
+            "settlement": "capital",
+            "chain": "farms"
+          },
+          {
+            "kind": "reputation",
+            "value": -2
+          }
+        ],
+        "ai": 45
+      }
+    ],
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "[U] reservoirs and water management at Angkor and elsewhere in mainland Southeast Asia; model knowledge — needs verification; event text is original"
+    }
+  },
+  {
+    "id": "region_plaza_market",
+    "faction": null,
+    "cultures": ["mesoamerica"],
+    "title": "Traders at the plaza",
+    "text": "Long-distance traders arrive with cacao, cotton and obsidian, and ask for a place in the great plaza. The court can open the market to them, or take its share in goods.",
+    "yearFrom": 1000,
+    "yearTo": 1500,
+    "chancePerYearBp": 150,
+    "once": false,
+    "nudge": true,
+    "conditions": [],
+    "choices": [
+      {
+        "id": "open",
+        "label": "Open the market to them",
+        "effects": [
+          {
+            "kind": "buildingLevel",
+            "settlement": "capital",
+            "chain": "markets"
+          },
+          {
+            "kind": "treasury",
+            "value": -200
+          }
+        ],
+        "ai": 50
+      },
+      {
+        "id": "share",
+        "label": "Take a share in goods",
+        "effects": [
+          {
+            "kind": "treasury",
+            "value": 500
+          },
+          {
+            "kind": "reputation",
+            "value": -1
+          }
+        ],
+        "ai": 50
+      }
+    ],
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "[U] long-distance trade and plaza markets in Mesoamerica; model knowledge — needs verification; event text is original"
+    }
+  },
+  {
+    "id": "region_terraces",
+    "faction": null,
+    "cultures": ["andes"],
+    "title": "Terraces on the slopes",
+    "text": "The heads of the farming communities propose cutting new terraces on the slopes above the capital. They ask for food and drink for the workers while they build.",
+    "yearFrom": 1000,
+    "yearTo": 1500,
+    "chancePerYearBp": 150,
+    "once": false,
+    "nudge": true,
+    "conditions": [],
+    "choices": [
+      {
+        "id": "feast",
+        "label": "Feed the workers and build",
+        "effects": [
+          {
+            "kind": "buildingLevel",
+            "settlement": "capital",
+            "chain": "farms"
+          },
+          {
+            "kind": "treasury",
+            "value": -400
+          }
+        ],
+        "ai": 60
+      },
+      {
+        "id": "herds",
+        "label": "Send the herds to trade instead",
+        "effects": [
+          {
+            "kind": "treasury",
+            "value": 400
+          }
+        ],
+        "ai": 40
+      }
+    ],
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "[U] agricultural terraces and community labour in the Andes; model knowledge — needs verification; event text is original"
+    }
+  },
+  {
+    "id": "region_voyagers",
+    "faction": null,
+    "cultures": ["americas_oceania"],
+    "title": "The voyagers return",
+    "text": "A long voyage has returned with news of distant shores and goods for exchange. The navigators ask the court to support another journey; the elders would keep the canoes and crews at home.",
+    "yearFrom": 1000,
+    "yearTo": 1500,
+    "chancePerYearBp": 150,
+    "once": false,
+    "nudge": true,
+    "conditions": [],
+    "choices": [
+      {
+        "id": "support",
+        "label": "Support another voyage",
+        "effects": [
+          {
+            "kind": "treasury",
+            "value": -300
+          },
+          {
+            "kind": "reputation",
+            "value": 2
+          }
+        ],
+        "ai": 50
+      },
+      {
+        "id": "home",
+        "label": "Keep the crews at home",
+        "effects": [
+          {
+            "kind": "population",
+            "settlement": "capital",
+            "pct": 3
+          }
+        ],
+        "ai": 50
+      }
+    ],
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "[U] long-distance voyaging in Polynesia and coastal trade in the Americas; model knowledge — needs verification; event text is original"
     }
   }
 ]
