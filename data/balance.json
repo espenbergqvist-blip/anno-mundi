@@ -1318,6 +1318,10 @@
     "value": [200, 100, 85, 60],
     "why": "A human realm's starting coin, percent of the scenario's, at Easy, Normal, Hard and Very hard. Owner request (6 December 2026): Easy and Normal, and Hard and Very hard, played almost alike (measured: a middling player kept 148%, 126%, 72% and 63% of their towns over 50 years, and faced 0.2 to 2 wars)."
   },
+  "difficulty.startCeasefireYears": {
+    "value": [10, 3, 0, 0],
+    "why": "Years that a war of the year 1000 between a human realm and a computer realm starts as a ceasefire instead, at Easy, Normal, Hard and Very hard (0 = the war goes on, as in history). Owner request (14 December 2026): León, at war with the Caliphate of Córdoba from the first turn, lost every town within 14 years even on Easy (3 of 3 seeds, playing the fortify policy). The computer never attacks during a ceasefire; afterwards the two are neutral and the old enemy may declare again. Normal matches the general 3-year grace on new wars."
+  },
   "difficulty.aiDeclareMarginPct": {
     "value": [160, 130, 110, 80],
     "why": "Strength a computer realm needs where it meets a realm before declaring war on it, percent of that realm's strength there, at Easy, Normal, Hard and Very hard (Normal 130% = brief §5.15's 1.3×). Owner decision (14 December 2026, design review): Hard attacks only when ahead; Very hard is both stronger (more income and troops) and bold, attacking even while weaker, so it is clearly the hardest. (First tried the other way round, Hard 80 and Very hard 110: a passive realm then lost more towns on Hard than on Very hard.) Before, aggression and the focus on human realms also cut the margin, so on Very hard a neighbour declared on a human with about 30% of their strength and then lost."
