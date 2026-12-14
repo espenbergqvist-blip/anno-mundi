@@ -22,7 +22,8 @@ const start = (human: string, level: Difficulty) =>
     difficulty: { level, aiIncomePct: 0, aiAggressionPct: 100 },
   });
 
-describe('starting wars on the easier levels', () => {
+// Each case builds a whole world game (slow on CI machines).
+describe('starting wars on the easier levels', { timeout: 60_000 }, () => {
   it('León starts in a 10-year ceasefire with Córdoba on Easy, 3 years on Normal', () => {
     const easy = start('leon', 'easy');
     expect(stanceOf(easy, 'leon', 'cordoba')).toBe('ceasefire');

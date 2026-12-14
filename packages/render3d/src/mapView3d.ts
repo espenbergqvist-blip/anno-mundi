@@ -573,7 +573,17 @@ export async function createMapView3D(host: HTMLElement, opts: MapViewOptions): 
     for (const b of labelBoxes) {
       if (px >= b.x0 && px <= b.x1 && py >= b.y0 && py <= b.y1) {
         const m = markers.find((x) => x.id === b.id);
-        if (m) return { kind: 'settlement', id: m.id, col: m.col, row: m.row, button };
+        const g = groundPoint(px, py);
+        const under = g ? tileOfPoint(g) : null;
+        if (m)
+          return {
+            kind: 'settlement',
+            id: m.id,
+            col: m.col,
+            row: m.row,
+            button,
+            ...(under ? { under: { col: under.col, row: under.row } } : {}),
+          };
       }
     }
     let best: { kind: 'army' | 'agent' | 'settlement'; id: string; d: number } | null = null;

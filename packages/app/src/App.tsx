@@ -1953,7 +1953,9 @@ export function App({ map, worker }: { map: MapInput; worker: Comlink.Remote<Wor
     if (c.button === 2) {
       if (agent?.mine && agentSel) void moveAgent(agentSel, c.col, c.row);
       else if (army?.isMine && armySel) void orderArmy(armySel, c.col, c.row);
-      else if (fleet?.isMine && fleetSel) void orderFleet(fleetSel, c.col, c.row);
+      // (A town's name plate may lie over open water: a fleet sails to the tile under the pointer.)
+      else if (fleet?.isMine && fleetSel)
+        void orderFleet(fleetSel, c.under?.col ?? c.col, c.under?.row ?? c.row);
       else if (selected && econ?.id === selected && econ.isMine && game?.playerFactionId) {
         // Owner request (Phase 17c-3): right-click with an own town selected sets where its newly
         // trained troops march; right-clicking the town itself clears it.

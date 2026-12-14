@@ -1400,7 +1400,9 @@ export async function createMapView(host: HTMLElement, opts: MapViewOptions): Pr
       if (opts.onClick) {
         const t = tileAt(p.x, p.y);
         // A click right on a city dot always means the city, even with an army standing in it.
-        const onDot = hitTest(p.x, p.y, 7) ?? labelHit(p.x, p.y);
+        const dot = hitTest(p.x, p.y, 7);
+        const plate = dot ? null : labelHit(p.x, p.y);
+        const onDot = dot ?? plate;
         const agent = onDot ? null : agentHit(p.x, p.y);
         const army = onDot || agent ? null : armyHit(p.x, p.y);
         const town = onDot ?? (agent || army ? null : hitTest(p.x, p.y));
@@ -1419,6 +1421,7 @@ export async function createMapView(host: HTMLElement, opts: MapViewOptions): Pr
             col: at.col,
             row: at.row,
             button: e.button,
+            ...(plate && t ? { under: { col: t.col, row: t.row } } : {}),
           });
       } else if (e.button === 0) opts.onSelect?.(hitTest(p.x, p.y) ?? labelHit(p.x, p.y));
     }

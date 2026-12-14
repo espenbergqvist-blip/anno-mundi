@@ -155,6 +155,11 @@ export interface MapClick {
   col: number;
   row: number;
   button: number;
+  /**
+   * Design review, batch 3: set when the town was hit by its name plate: the tile actually under
+   * the pointer (a fleet sails there, since a name plate may lie over open water).
+   */
+  under?: { col: number; row: number };
 }
 
 /** A planned route: tiles in order; the first `reachable` are reachable this turn. */
