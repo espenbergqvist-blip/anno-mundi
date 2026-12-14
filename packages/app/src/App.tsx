@@ -767,6 +767,8 @@ export function App({ map, worker }: { map: MapInput; worker: Comlink.Remote<Wor
   const [tutorial, setTutorial] = useState<TutorialState | null>(null);
   // Review 4a: the opening card's ambitions (titles); null once dismissed or in other games.
   const [opening, setOpening] = useState<string[] | null>(null);
+  // Design review, batch 4: achievement titles earned during this campaign, for the end screen.
+  const earnedThisGame = useRef<string[]>([]);
   const turnRef = useRef(0);
   const tutorialHit = useCallback((sig: TutorialSignal) => {
     setTutorial((tu) => (tu ? tutorialSignal(tu, turnRef.current, sig) : tu));
@@ -1458,6 +1460,9 @@ export function App({ map, worker }: { map: MapInput; worker: Comlink.Remote<Wor
         });
         if (got.earned.length) {
           saveEarned(got.store);
+          earnedThisGame.current.push(
+            ...got.earned.map((e) => achievementById.get(e.id)?.title ?? e.id),
+          );
           const several = r.view.hotseat.players.filter((p) => p.factionId).length > 1;
           setAchNotice((old) => [
             ...old,
@@ -2688,6 +2693,7 @@ export function App({ map, worker }: { map: MapInput; worker: Comlink.Remote<Wor
   const doLoad = useCallback(
     async (slot: string) => {
       setOpening(null);
+      earnedThisGame.current = [];
       const stored = await getSave(slot);
       if (!stored) {
         setDialog(null);
@@ -3257,6 +3263,7 @@ export function App({ map, worker }: { map: MapInput; worker: Comlink.Remote<Wor
         ),
       );
       setPolitical(false);
+      earnedThisGame.current = [];
       // Review 4a: a single-player campaign opens with "Your chronicle begins".
       if (c.factions.length === 1) {
         const a = await worker.ambitions().catch(() => null);
@@ -3487,10 +3494,27 @@ export function App({ map, worker }: { map: MapInput; worker: Comlink.Remote<Wor
         <EndScreen
           outcome={game.outcome}
           me={game.playerFactionId}
+          realmName={factionById.get(game.playerFactionId ?? '')?.name}
+          earned={earnedThisGame.current}
           onContinue={() => setEndSeen(true)}
           onNewGame={() => {
             setEndSeen(true);
             setDialog('new');
+          }}
+          onChronicle={() => {
+            setEndSeen(true);
+            void openChronicle();
+          }}
+          onHall={() => {
+            setEndSeen(true);
+            void openHall();
+          }}
+          onTryNeighbour={(id) => {
+            setEndSeen(true);
+            setHotseatChoice(false);
+            setChoice(id);
+            setPolitical(true);
+            setScreen('choose');
           }}
         />
       )}
@@ -3807,6 +3831,11 @@ export function App({ map, worker }: { map: MapInput; worker: Comlink.Remote<Wor
         <SettingsDialog
           value={settings}
           onChange={changeSettings}
+          nudge={inGame && game?.playerFactionId ? game.nudgeOn : undefined}
+          onNudge={(on) =>
+            game?.playerFactionId &&
+            void send({ type: 'SetEventNudge', factionId: game.playerFactionId, on })
+          }
           sound={audioSettings}
           onSound={changeAudio}
           regions={REGIONS.map((id) => ({ id, name: t(`region.${id}`) }))}

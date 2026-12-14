@@ -60,7 +60,7 @@ import { findPath } from './military/path.ts';
 import type { ArmyState } from './military/state.ts';
 import type { World } from './economy/world.ts';
 import { destroyLandless } from './factionEnd.ts';
-import { applyChooseEvent, resolveStories } from './events/story.ts';
+import { applyChooseEvent, applySetEventNudge, resolveStories } from './events/story.ts';
 import { refreshTechBonus, yearlyTech } from './tech/tech.ts';
 import { resolveWorldEvents } from './events/world.ts';
 import { checkOutcome } from './victory.ts';
@@ -200,6 +200,8 @@ export function applyCommandsStep(
       const r = applyChooseEvent(world, s, cmd);
       s = r.state;
       events.push(...r.events);
+    } else if (cmd.type === 'SetEventNudge') {
+      s = applySetEventNudge(s, cmd);
     } else if (cmd.type === 'SetPolicy') {
       s = applySetPolicy(s, cmd);
     } else if (cmd.type === 'SetPolicySpend') {

@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { newGame } from './newGame.ts';
 import { testWorld } from './testing/fixtures.ts';
 import { processTurn } from './turn.ts';
-import { checkOutcome, goalProgress, ranking, scoreOf } from './victory.ts';
+import { checkOutcome, goalProgress, ranking, scoreOf, scoreParts } from './victory.ts';
 
 /** Phase 7 (brief §5.14): victory and defeat trigger correctly; the final ranking scores survivors. */
 describe('victory, defeat and score', () => {
@@ -75,5 +75,14 @@ describe('victory, defeat and score', () => {
     expect(rank.map((x) => x.faction).sort()).toEqual(['alpha', 'beta']);
     expect(rank[0]!.score).toBeGreaterThanOrEqual(rank[1]!.score);
     expect(scoreOf(s0, 'alpha')).toBeGreaterThan(0);
+  });
+
+  it('the score is the sum of its six parts; a fallen realm scores nothing', () => {
+    const s0 = start('long');
+    const p = scoreParts(s0, 'alpha');
+    const sum = p.settlements + p.people + p.treasury + p.learning + p.standing + p.buildings;
+    expect(sum).toBe(scoreOf(s0, 'alpha'));
+    expect(p.settlements % 100).toBe(0);
+    expect(Object.values(scoreParts(s0, 'nobody')).every((v) => v === 0)).toBe(true);
   });
 });

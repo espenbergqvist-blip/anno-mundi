@@ -991,6 +991,14 @@
     "value": 130,
     "why": "A side counts as losing when its men lost exceed the enemy's by this percent, or it has lost a settlement in the war."
   },
+  "events.quietTurnsBeforeNudge": {
+    "value": 4,
+    "why": "Design review, batch 4 (owner: go ahead with the review's recommendations): a human realm at peace that has had no decision for this many turns is offered one small decision from its region's set (events marked `nudge`). The review measured quiet turns at 45–54% of all turns, with quiet stretches of 8–12 turns. 0 switches the nudge off for everyone; a player can also switch it off in Settings."
+  },
+  "events.nudgeRegionalWeight": {
+    "value": 3,
+    "why": "Design review, batch 4: when a quiet-turn decision is drawn, an event of the realm's own region (made for at most 3 culture groups, or for the realm itself) is this many times as likely as an everyday event every realm can have. With 1, Ghana drew only everyday events in 40 turns (1 regional event among 11)."
+  },
   "ai.warGraceYears": {
     "value": 3,
     "why": "AI factions do not declare wars during the first years of a campaign, so the opening is about building."

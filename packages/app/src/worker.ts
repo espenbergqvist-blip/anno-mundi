@@ -95,7 +95,9 @@ import {
   DIFFICULTIES,
   type Difficulty,
   goalProgress,
-  GREAT_CITIES,
+  greatCitiesFor,
+  scoreParts,
+  type ScoreParts,
   ranking,
   type Campaign,
   type Outcome,
@@ -210,6 +212,8 @@ export interface WorkerGameView {
   /** Each realm's capital now (it can be moved: owner request, December 2026). */
   capitals: string[];
   /** The player's campaign goal and progress (Phase 7). */
+  /** Design review, batch 4: quiet-turn decisions are on for the player's realm. */
+  nudgeOn: boolean;
   goal:
     (ReturnType<typeof goalProgress> & { rivalNames: string[]; greatCityNames: string[] }) | null;
   /** Realms in diplomatic contact with the player (the turn summary's "Near me" filter). */
@@ -228,7 +232,14 @@ export interface WorkerGameView {
     { id: string; name: string; female: boolean; birthYear: number; traits: string[] }
   >;
   /** Victory, defeat or the campaign's end, once reached; with the final ranking. */
-  outcome: (Outcome & { ranking: { faction: string; name: string; score: number }[] }) | null;
+  outcome:
+    | (Outcome & {
+        ranking: { faction: string; name: string; score: number }[];
+        /** Design review, batch 4: the player's score in parts, and a neighbour to try next. */
+        parts: ScoreParts | null;
+        neighbour: { id: string; name: string } | null;
+      })
+    | null;
 }
 
 let world = buildGameWorld();
@@ -687,11 +698,12 @@ function view(): WorkerGameView {
     }),
     rulers: rulersOf(s),
     // Review 4a: the rivals and Great Cities by name, for the opening card.
+    nudgeOn: me ? !(s.story?.nudgeOff ?? []).includes(me) : true,
     goal: me
       ? {
           ...goalProgress(world, s, me),
           rivalNames: (world.factions[me]?.rivals ?? []).map(nameOfFaction),
-          greatCityNames: GREAT_CITIES.map((c) => settlementById.get(c)?.name ?? c),
+          greatCityNames: greatCitiesFor(world, me).map((c) => settlementById.get(c)?.name ?? c),
         }
       : null,
     contacts: me ? contactsOf(world, s, me) : [],
@@ -713,6 +725,8 @@ function view(): WorkerGameView {
       ? {
           ...s.meta.outcome,
           ranking: ranking(s).map((r) => ({ ...r, name: nameOfFaction(r.faction) })),
+          parts: me ? scoreParts(s, me) : null,
+          neighbour: me ? neighbourToTry(me) : null,
         }
       : null,
   };
@@ -1053,6 +1067,31 @@ function governorView(settlementId: string, owner: string) {
   const st = s.settlements[settlementId];
   const g = st && st.owner === owner && st.governor ? s.characters[st.governor] : undefined;
   return g && g.deathYear === null ? characterView(world, s, g, playerFaction()) : null;
+}
+
+/**
+ * Design review, batch 4: a realm to try after this campaign: a playable rival, else the playable
+ * realm whose capital is nearest this one's (the map wraps east–west).
+ */
+function neighbourToTry(me: string): { id: string; name: string } | null {
+  const playable = (f: string) => f !== me && world.factions[f]?.tier === 'playable';
+  const rival = (world.factions[me]?.rivals ?? []).find(playable);
+  if (rival) return { id: rival, name: nameOfFaction(rival) };
+  const cols = world.map?.cols ?? 1;
+  const at = (f: string) => world.settlementTile[world.factions[f]?.capital ?? ''];
+  const home = at(me);
+  if (home === undefined) return null;
+  let best: { id: string; d: number } | null = null;
+  for (const f of sortedIds(world.factions)) {
+    const t = at(f);
+    if (!playable(f) || t === undefined) continue;
+    const dc0 = Math.abs((t % cols) - (home % cols));
+    const dc = Math.min(dc0, cols - dc0);
+    const dr = Math.floor(t / cols) - Math.floor(home / cols);
+    const d = dc * dc + dr * dr;
+    if (!best || d < best.d) best = { id: f, d };
+  }
+  return best ? { id: best.id, name: nameOfFaction(best.id) } : null;
 }
 
 function armyDetail(id: string) {

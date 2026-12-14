@@ -424,6 +424,11 @@ export const StoryEventSchema = z
     yearTo: z.number().int(),
     chancePerYearBp: z.number().int().min(1).max(10000),
     once: z.boolean(),
+    /**
+     * Design review, batch 4: the event may also be offered to a human realm after several quiet
+     * turns (`events.quietTurnsBeforeNudge`), besides its own yearly chance.
+     */
+    nudge: z.boolean().optional(),
     conditions: z.array(StoryConditionSchema),
     choices: z
       .array(

@@ -14,7 +14,7 @@ import { changeTrait, effectiveAttrs } from '../characters/traits.ts';
 import { changeReputation } from '../diplomacy/relations.ts';
 import { remember } from '../diplomacy/memory.ts';
 import { changeStanding } from '../religion/religion.ts';
-import { rollBp, type RngState } from '../rng.ts';
+import { nextInt, rollBp, type RngState } from '../rng.ts';
 import type { GameState } from '../state.ts';
 import { sortedIds, stableIds } from '../util/sortedIds.ts';
 import { inCulture } from '../culture.ts';
@@ -33,6 +33,13 @@ export interface StoryState {
   fired: Record<string, string[]>;
   /** Choices waiting for a human player. */
   pending: PendingStory[];
+  /**
+   * Design review, batch 4: the turn each human realm was last offered a decision, or was last at
+   * war (a turn at war is not quiet). Absent = the start of the game.
+   */
+  lastOffer?: Record<string, number>;
+  /** Human realms that switched the quiet-turn decisions off (Settings). */
+  nudgeOff?: string[];
 }
 
 export const ChooseEventSchema = z
@@ -45,9 +52,32 @@ export const ChooseEventSchema = z
   .strict();
 export type ChooseEvent = z.infer<typeof ChooseEventSchema>;
 
+/** Design review, batch 4: a player switches the quiet-turn decisions on or off for their realm. */
+export const SetEventNudgeSchema = z
+  .object({
+    type: z.literal('SetEventNudge'),
+    factionId: z.string(),
+    on: z.boolean(),
+  })
+  .strict();
+export type SetEventNudge = z.infer<typeof SetEventNudgeSchema>;
+
+export function applySetEventNudge(state: GameState, cmd: SetEventNudge): GameState {
+  const story = state.story ?? EMPTY_STORY;
+  const off = (story.nudgeOff ?? []).filter((f) => f !== cmd.factionId);
+  if (!cmd.on) off.push(cmd.factionId);
+  off.sort();
+  const next: StoryState = { ...story, nudgeOff: off };
+  if (!off.length) delete next.nudgeOff;
+  return { ...state, story: next };
+}
+
 export type StoryEventLog =
   | { type: 'StoryOffered'; faction: string; event: string; key: string }
   | { type: 'StoryResolved'; faction: string; event: string; choice: string; byDefault: boolean };
+
+/** Design review, batch 4: an event for at most this many culture groups counts as regional. */
+const REGIONAL_GROUPS = 3;
 
 /** Turns a human has to answer before the first choice is taken. */
 const ANSWER_TURNS = 2;
@@ -296,12 +326,14 @@ export function resolveStories(
       if (isHuman(state, faction)) {
         const key = `${ev.id}:${faction}:${turn}`;
         story = {
+          ...story,
           fired,
           pending: [
             ...story.pending,
             { key, event: ev.id, faction, turn, expiresTurn: turn + ANSWER_TURNS },
           ],
         };
+        story = { ...story, lastOffer: { ...story.lastOffer, [faction]: turn } };
         state = { ...state, story };
         events.push({ type: 'StoryOffered', faction, event: ev.id, key });
       } else {
@@ -312,6 +344,48 @@ export function resolveStories(
       }
     }
   }
+  // Design review, batch 4: a human realm with nothing to decide for several quiet turns is
+  // offered one small decision from its region's set.
+  const quiet = world.rules.quietTurnsBeforeNudge ?? 0;
+  const weight = Math.max(1, world.rules.nudgeRegionalWeight ?? 1);
+  if (quiet > 0)
+    for (const faction of sortedIds(state.factions)) {
+      if (!isHuman(state, faction) || story.nudgeOff?.includes(faction)) continue;
+      if (state.wars.some((k) => k.split('|').includes(faction))) {
+        story = { ...story, lastOffer: { ...story.lastOffer, [faction]: turn } };
+        continue;
+      }
+      if (story.pending.some((p) => p.faction === faction)) continue;
+      if (turn - (story.lastOffer?.[faction] ?? 0) < quiet) continue;
+      state = { ...state, story };
+      // Events of the realm's own region (a few culture groups, or the realm itself) are more
+      // likely than the everyday events every realm can have (`events.nudgeRegionalWeight`).
+      const pool: string[] = [];
+      for (const id of stableIds(world.stories)) {
+        const e = world.stories[id]!;
+        if (!e.nudge || !eligible(world, state, e, faction, year)) continue;
+        const regional = e.faction !== null || (e.cultures?.length ?? 0) <= REGIONAL_GROUPS;
+        for (let k = 0; k < (regional ? weight : 1); k++) pool.push(id);
+      }
+      if (pool.length === 0) continue;
+      const [i, r] = nextInt(rng, pool.length);
+      rng = r;
+      const ev = world.stories[pool[i]!]!;
+      const key = `${ev.id}:${faction}:${turn}`;
+      story = {
+        ...story,
+        fired: ev.once
+          ? { ...story.fired, [faction]: [...(story.fired[faction] ?? []), ev.id] }
+          : story.fired,
+        pending: [
+          ...story.pending,
+          { key, event: ev.id, faction, turn, expiresTurn: turn + ANSWER_TURNS },
+        ],
+        lastOffer: { ...story.lastOffer, [faction]: turn },
+      };
+      events.push({ type: 'StoryOffered', faction, event: ev.id, key });
+    }
+  state = { ...state, story };
   return { state, events, rng };
 }
 

@@ -140,3 +140,60 @@ describe('realm events with choices (Phase 6b)', () => {
     expect(u.settlements[cap]!.garrison.length).toBe(s.settlements[cap]!.garrison.length + 2);
   });
 });
+
+describe('quiet-turn decisions (design review, batch 4)', () => {
+  const quietWorld = () => {
+    const w = worldWith([ev('e_nudge', 'alpha', { chancePerYearBp: 1, once: false, nudge: true })]);
+    return { ...w, rules: { ...w.rules, quietTurnsBeforeNudge: 4 } };
+  };
+  const run = (
+    world: ReturnType<typeof quietWorld>,
+    s0: ReturnType<typeof testGame>,
+    n: number,
+  ) => {
+    let s = s0;
+    const offered: number[] = [];
+    for (let i = 0; i < n; i++) {
+      const r = processTurn(world, s, [end], s.rng);
+      if (r.events.some((e) => e.type === 'StoryOffered' && e.event === 'e_nudge'))
+        offered.push(r.state.meta.turn);
+      s = r.state;
+      // Answer at once, so the next quiet stretch can begin.
+      for (const p of s.story.pending)
+        s = applyCommands(world, s, [
+          { type: 'ChooseEvent', factionId: 'alpha', key: p.key, choice: 'gain' },
+        ]).state;
+    }
+    return { s, offered };
+  };
+
+  it('a human realm at peace is offered a nudge decision after 4 quiet turns', () => {
+    const world = quietWorld();
+    const s0 = { ...testGame(world, 1, 'alpha'), wars: [] };
+    const { offered } = run(world, s0, 10);
+    expect(offered[0]).toBe(4);
+    expect(offered[1]).toBe(8);
+  });
+
+  it('switched off in Settings, or at war, no nudge comes', () => {
+    const world = quietWorld();
+    const base = { ...testGame(world, 1, 'alpha'), wars: [] };
+    const off = applyCommands(world, base, [
+      { type: 'SetEventNudge', factionId: 'alpha', on: false },
+    ]).state;
+    expect(off.story.nudgeOff).toEqual(['alpha']);
+    expect(run(world, off, 10).offered).toEqual([]);
+    const back = applyCommands(world, off, [
+      { type: 'SetEventNudge', factionId: 'alpha', on: true },
+    ]).state;
+    expect(back.story.nudgeOff).toBeUndefined();
+    const atWar = { ...base, wars: ['alpha|beta'] };
+    expect(run(world, atWar, 6).offered).toEqual([]);
+  });
+
+  it('is off for everyone when the balance value is 0', () => {
+    const w = quietWorld();
+    const world = { ...w, rules: { ...w.rules, quietTurnsBeforeNudge: 0 } };
+    expect(run(world, { ...testGame(world, 1, 'alpha'), wars: [] }, 8).offered).toEqual([]);
+  });
+});

@@ -324,6 +324,8 @@ export const GameStateSchema = z
             })
             .strict(),
         ),
+        lastOffer: z.record(z.string(), z.number().int()).optional(),
+        nudgeOff: z.array(z.string()).optional(),
       })
       .strict(),
     history: z
