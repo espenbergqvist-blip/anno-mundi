@@ -27,6 +27,7 @@ export function aiSettingsFrom(balance: Balance): AiSettings {
     shipsPerRealm: num('ai.shipsPerRealm'),
     richMaxSteps: num('ai.richMaxSteps'),
     garrisonExtraByDifficulty: balance['ai.garrisonExtraByDifficulty']!.value as number[],
+    disbandReserveTurns: num('ai.disbandReserveTurns'),
   };
 }
 
@@ -44,7 +45,6 @@ export function militarySettingsFrom(balance: Balance): MilitarySettings {
     enemyWarDiscountPct: v('ai.enemyWarDiscountPct') as number,
     declareWarMinTotalPct: v('ai.declareWarMinTotalPct') as number,
     declareWarReserveTurns: v('ai.declareWarReserveTurns') as number,
-    aggressionThresholdPct: v('ai.aggressionThresholdPct') as number,
     independentTargetPenaltyTiles: v('ai.independentTargetPenaltyTiles') as number,
     ambitionTargetPullTiles: v('ai.ambitionTargetPullTiles') as number,
     ambitionWarBonusPct: v('ai.ambitionWarBonusPct') as number,
@@ -91,5 +91,6 @@ export function diplomacySettingsFrom(balance: Balance): DiplomacySettings {
     marriageChanceBp: num('ai.marriageChanceBp'),
     vassalStrengthPct: num('ai.vassalStrengthPct'),
     humanOfferChanceBp: num('ai.humanOfferChanceBp'),
+    peaceOfferPaymentTurns: num('ai.peaceOfferPaymentTurns'),
   };
 }

@@ -24,7 +24,8 @@ export interface RealmPolicies {
 }
 export type PolicyState = Record<string, RealmPolicies>;
 
-export const DEFAULT_SPEND_PCT = 50;
+/** Design review (14 December 2026): was 50, which left automated realms sitting on unspent coin. */
+export const DEFAULT_SPEND_PCT = 75;
 export const NO_POLICIES: RealmPolicies = { default: null, towns: {}, spendPct: DEFAULT_SPEND_PCT };
 
 export const SetPolicySchema = z

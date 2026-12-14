@@ -11,7 +11,7 @@ describe('town policies', () => {
 
   it('no policy at the start; half the income to spend', () => {
     expect(policyOf(s0, 'alpha', 'aa')).toBeNull();
-    expect(policiesOf(s0, 'alpha').spendPct).toBe(50);
+    expect(policiesOf(s0, 'alpha').spendPct).toBe(75);
   });
 
   it('a realm default covers every town; a town may have its own or none', () => {

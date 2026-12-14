@@ -74,6 +74,10 @@ export interface BattleRules {
   carryOverPct: number;
   /** Phase 17b-2: 1 = each company faces the enemy company opposite it; 0 = all strike the first. */
   faceOpposite: number;
+  /** Design review (14 December 2026): attackers' blows are divided by this (percent) when the defender holds hills or mountains. */
+  highGroundPct?: number;
+  /** Design review (14 December 2026): extra damage per experience point of a company, percent. */
+  expDamagePct?: number;
 }
 
 export function battleRulesFrom(balance: Balance): BattleRules {
@@ -109,6 +113,8 @@ export function battleRulesFrom(balance: Balance): BattleRules {
     unarmouredMaxArmour: v('battle.unarmouredMaxArmour') as number,
     carryOverPct: v('battle.carryOverPct') as number,
     faceOpposite: v('battle.faceOpposite') as number,
+    highGroundPct: v('battle.highGroundPct') as number,
+    expDamagePct: v('battle.expDamagePct') as number,
   };
 }
 
@@ -172,11 +178,13 @@ interface Fighter {
   elephant: boolean;
   camel: boolean;
   morale: number;
+  exp: number;
 }
 
 const ROUGH = new Set(['jungle', 'marsh', 'mountains', 'high_mountains']);
 const COVER = new Set(['forest', 'jungle']);
 const OPEN = new Set(['plains', 'grassland', 'steppe', 'desert', 'tundra']);
+const HIGH = new Set(['hills', 'mountains', 'high_mountains']);
 
 function fighters(side: BattleSideInput): Fighter[] {
   return side.units.map((b) => {
@@ -193,6 +201,7 @@ function fighters(side: BattleSideInput): Fighter[] {
       light: t.includes('light') || t.includes('levy'),
       elephant: t.includes('elephant'),
       camel: t.includes('camel'),
+      exp: b.exp,
       morale:
         b.unit.morale +
         side.command +
@@ -352,6 +361,9 @@ export function resolveBattle(
     pct = Math.trunc((pct * (100 + (side === 'A' ? flankA : flankD))) / 100);
     if (side === 'A' && field.riverCrossing) pct = Math.trunc((pct * rules.riverAttackPct) / 100);
     if (side === 'A' && field.wallPct > 100) pct = Math.trunc((pct * 100) / field.wallPct);
+    // Design review: the defender holding high ground is harder to reach.
+    if (side === 'A' && HIGH.has(field.terrain) && (rules.highGroundPct ?? 100) > 100)
+      pct = Math.trunc((pct * 100) / rules.highGroundPct!);
     return pct;
   };
 
@@ -369,6 +381,8 @@ export function resolveBattle(
       for (const f of mine) {
         if (f.routed || f.men <= 0) continue;
         const mySlot = slot++;
+        // Design review: veterans strike harder, not only stand longer.
+        const fm = Math.trunc((mult * (100 + f.exp * (rules.expDamagePct ?? 0))) / 100);
         // Missile phase.
         if (f.missile) {
           const t = facing(front, mySlot) ?? target(theirs, true);
@@ -376,7 +390,7 @@ export function resolveBattle(
             let r: number;
             [r, rng] = rand(rng, lo, hi);
             let k = Math.trunc(
-              (f.men * f.u.missile * r * mult * (100 - cover)) /
+              (f.men * f.u.missile * r * fm * (100 - cover)) /
                 (rules.missileDivisor * (2 * t.u.armour + 2) * 100 * 100 * 100),
             );
             // Horse archers in the open skirmish for 3 rounds instead of closing.
@@ -397,7 +411,7 @@ export function resolveBattle(
         if (!t) continue;
         let r: number;
         [r, rng] = rand(rng, lo, hi);
-        let pct = mult;
+        let pct = fm;
         if (f.spear && t.mounted) pct = Math.trunc((pct * spearVsCav) / 100);
         if (f.mounted && t.missile && !t.mounted) pct = Math.trunc((pct * cavVsMissile) / 100);
         if (f.heavy && !f.mounted && t.light && !t.mounted)
