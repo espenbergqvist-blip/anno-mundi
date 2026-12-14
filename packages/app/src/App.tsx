@@ -2829,8 +2829,15 @@ export function App({ map, worker }: { map: MapInput; worker: Comlink.Remote<Wor
     if (screenRef.current !== 'game') return;
     // Phase 12b: Escape closes an open tooltip card before anything else.
     if (e.key === 'Escape' && closeTopTip()) return;
-    // Review Q18: Escape closes the Idle list too.
-    if (e.key === 'Escape' && showIdle && !dialog && !battle && !report) {
+    // Review Q18: Escape closes the Idle list too, once nothing is selected.
+    if (
+      e.key === 'Escape' &&
+      showIdle &&
+      !dialog &&
+      !battle &&
+      !report &&
+      !(selected || armySel || agentSel || fleetSel)
+    ) {
       setShowIdle(false);
       return;
     }
