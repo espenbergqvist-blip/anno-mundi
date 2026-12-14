@@ -76,6 +76,8 @@ export interface EconomyRules {
   aiTargetHumanPct: readonly number[];
   /** Review (14 December 2026): strength a computer realm needs at the front to declare war, by level (percent). */
   aiDeclareMarginPct: readonly number[];
+  /** Owner request (14 December 2026): years a starting war on a human realm is a ceasefire, by level. */
+  startCeasefireYears: readonly number[];
 }
 
 const KEYS: Readonly<Record<keyof EconomyRules, string>> = {
@@ -101,6 +103,7 @@ const KEYS: Readonly<Record<keyof EconomyRules, string>> = {
   playerStartCoinPct: 'difficulty.playerStartCoinPct',
   aiTargetHumanPct: 'difficulty.aiTargetHumanPct',
   aiDeclareMarginPct: 'difficulty.aiDeclareMarginPct',
+  startCeasefireYears: 'difficulty.startCeasefireYears',
   bankruptcyTurns: 'economy.bankruptcyTurns',
   bankruptcyOrderBp: 'economy.bankruptcyOrderBp',
   growthBaseBp: 'growth.baseBp',

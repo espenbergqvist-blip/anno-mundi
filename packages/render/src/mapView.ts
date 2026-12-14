@@ -887,6 +887,19 @@ export async function createMapView(host: HTMLElement, opts: MapViewOptions): Pr
     return { x: p.gx + worldGroup.position.x, y: p.gy + worldGroup.position.y };
   }
 
+  /** Review 8a (14 December 2026): the town whose shown name plate is under the pointer. */
+  function labelHit(x: number, y: number): string | null {
+    for (let k = 0; k < placed.length; k++) {
+      const l = markerPool[k]?.label;
+      if (!l?.visible) continue;
+      const s = screenOf({ gx: l.x, gy: l.y });
+      const half = l.width / 2 + 2;
+      if (x >= s.x - half && x <= s.x + half && y >= s.y - 1 && y <= s.y + l.height + 1)
+        return placed[k]!.id;
+    }
+    return null;
+  }
+
   function hitTest(x: number, y: number, radius = HIT_RADIUS_PX): string | null {
     let best: string | null = null;
     let bestD = radius * radius;
@@ -1387,7 +1400,7 @@ export async function createMapView(host: HTMLElement, opts: MapViewOptions): Pr
       if (opts.onClick) {
         const t = tileAt(p.x, p.y);
         // A click right on a city dot always means the city, even with an army standing in it.
-        const onDot = hitTest(p.x, p.y, 7);
+        const onDot = hitTest(p.x, p.y, 7) ?? labelHit(p.x, p.y);
         const agent = onDot ? null : agentHit(p.x, p.y);
         const army = onDot || agent ? null : armyHit(p.x, p.y);
         const town = onDot ?? (agent || army ? null : hitTest(p.x, p.y));
@@ -1407,7 +1420,7 @@ export async function createMapView(host: HTMLElement, opts: MapViewOptions): Pr
             row: at.row,
             button: e.button,
           });
-      } else if (e.button === 0) opts.onSelect?.(hitTest(p.x, p.y));
+      } else if (e.button === 0) opts.onSelect?.(hitTest(p.x, p.y) ?? labelHit(p.x, p.y));
     }
   };
   const onWheel = (e: WheelEvent) => {

@@ -8,7 +8,7 @@ import {
   type Standing,
 } from './digest.ts';
 import styles from './ui.module.css';
-import type { GameView, StatsView, SummaryLineView } from './views.ts';
+import type { GameView, GoalView, StatsView, SummaryLineView } from './views.ts';
 import { EventPicture } from './illustrations/EventPicture.tsx';
 
 export function StatusLine({ message }: { message: string | null }) {
@@ -118,6 +118,23 @@ function storedFilter(): ElsewhereFilter {
   }
 }
 
+/** Review 3d: the order of the player's own summary lines (others follow in their own order). */
+const MINE_ORDER: readonly SummaryLineView['kind'][] = [
+  'capture',
+  'war',
+  'revolt',
+  'siege',
+  'battle',
+  'starvation',
+  'bankruptcy',
+  'riot',
+  'succession',
+  'peace',
+  'agent',
+];
+/** Review 3d: this many completed buildings or more are folded into one line. */
+const FOLD_BUILDINGS = 3;
+
 export function TurnSummary({
   title,
   lines,
@@ -125,11 +142,14 @@ export function TurnSummary({
   onOpenReport,
   contacts,
   standing,
+  onShowPlace,
 }: {
   title: string;
   lines: SummaryLineView[];
   onClose: () => void;
   onOpenReport?: ((index: number) => void) | undefined;
+  /** Review 3e: show the town a line is about. */
+  onShowPlace?: ((settlementId: string) => void) | undefined;
   /** Realms in contact with the player; "Near me" shows news about them (Phase 9 follow-up). */
   contacts?: readonly string[] | undefined;
   /** Phase 13b: enemies, friends and neighbours, to rank "while you waited". */
@@ -151,21 +171,50 @@ export function TurnSummary({
         <EventPicture picture={l.picture} title={l.text} />
         {l.text}
       </>
-    ) : l.reportIndex !== undefined && onOpenReport ? (
-      <>
-        {l.text}{' '}
-        <button
-          type="button"
-          className={styles.summaryLink}
-          onClick={() => onOpenReport(l.reportIndex!)}
-        >
-          {t('summary.openBattle')}
-        </button>
-      </>
     ) : (
-      l.text
+      <>
+        {l.text}
+        {l.reportIndex !== undefined && onOpenReport && (
+          <>
+            {' '}
+            <button
+              type="button"
+              className={styles.summaryLink}
+              onClick={() => onOpenReport(l.reportIndex!)}
+            >
+              {t('summary.openBattle')}
+            </button>
+          </>
+        )}
+        {l.at && onShowPlace && (
+          <>
+            {' '}
+            <button
+              type="button"
+              className={styles.summaryLink}
+              onClick={() => onShowPlace(l.at!)}
+              data-testid="summary-show"
+            >
+              {t('summary.show')}
+            </button>
+          </>
+        )}
+      </>
     );
-  const mine = lines.filter((l) => l.mine);
+  // Review 3d (14 December 2026): the player's own news, what matters most first (towns lost or
+  // taken, wars, revolts, sieges, battles), and routine completions folded into one line.
+  const rank = (l: SummaryLineView) => {
+    const i = MINE_ORDER.indexOf(l.kind);
+    return i < 0 ? MINE_ORDER.length : i;
+  };
+  const mineAll = lines
+    .filter((l) => l.mine)
+    .map((l, i) => ({ l, i }))
+    .sort((a, b) => rank(a.l) - rank(b.l) || a.i - b.i)
+    .map((x) => x.l);
+  const built = mineAll.filter((l) => l.kind === 'building');
+  const foldBuilt = built.length >= FOLD_BUILDINGS;
+  const mine = foldBuilt ? mineAll.filter((l) => l.kind !== 'building') : mineAll;
   // Phase 13b (owner decision): "while you waited", ranked by how much it matters to the player.
   const st: Standing = {
     enemies: standing?.enemies ?? [],
@@ -216,6 +265,18 @@ export function TurnSummary({
             {body(l)}
           </li>
         ))}
+        {foldBuilt && (
+          <li className={styles.line_building} data-testid="summary-built">
+            <details>
+              <summary>{t('summary.builtMany', { n: built.length })}</summary>
+              <ul className={styles.summaryList}>
+                {built.map((l, i) => (
+                  <li key={i}>{body(l)}</li>
+                ))}
+              </ul>
+            </details>
+          </li>
+        )}
       </ul>
       {allOthers.length > 0 && (
         <>
@@ -491,6 +552,93 @@ export function TutorialCard({
             {t('tutorial.hide')}
           </button>
         )}
+      </div>
+    </aside>
+  );
+}
+
+/**
+ * Review 4a (14 December 2026): "Your chronicle begins", the opening card of a new campaign: the
+ * ways to win, the named rivals, the ambitions, and a one-click standing order for the towns.
+ */
+export function OpeningCard({
+  goal,
+  ambitions,
+  idle,
+  onGovernors,
+  onAmbitions,
+  onClose,
+}: {
+  goal: GoalView;
+  ambitions: string[];
+  /** Towns building nothing (the button is offered when there are several). */
+  idle: number;
+  onGovernors: () => void;
+  onAmbitions: () => void;
+  onClose: () => void;
+}) {
+  const [delegated, setDelegated] = useState(false);
+  const rivals = goal.rivalNames ?? [];
+  return (
+    <aside
+      className={styles.openingCard}
+      aria-label={t('opening.title')}
+      data-testid="opening-card"
+    >
+      <h3>{t('opening.title')}</h3>
+      <p>{t('opening.winBy', { year: goal.endYear })}</p>
+      <ul className={styles.tutorialSteps}>
+        <li>
+          {goal.campaign === 'short' && goal.heartlandNeeded > 0
+            ? t('opening.winTownsHeart', {
+                need: goal.settlementsNeeded,
+                heart: goal.heartlandNeeded,
+              })
+            : t('opening.winTowns', { need: goal.settlementsNeeded })}
+        </li>
+        {goal.campaign === 'long' ? (
+          <li>
+            {t('opening.winGreat', {
+              need: goal.greatCitiesNeeded,
+              cities: (goal.greatCityNames ?? []).join(', '),
+            })}
+          </li>
+        ) : (
+          goal.rivalsNeeded > 0 && <li>{t('opening.winRivals', { need: goal.rivalsNeeded })}</li>
+        )}
+      </ul>
+      {rivals.length > 0 && <p>{t('opening.rivals', { names: rivals.join(', ') })}</p>}
+      {ambitions.length > 0 && (
+        <p>
+          {t('opening.ambitions', { names: ambitions.join(' · ') })}{' '}
+          <button type="button" className={styles.summaryLink} onClick={onAmbitions}>
+            {t('opening.seeAmbitions')}
+          </button>
+        </p>
+      )}
+      <div className={styles.dialogButtons}>
+        {idle > 3 && (
+          <button
+            type="button"
+            className={styles.smallButton}
+            disabled={delegated}
+            onClick={() => {
+              onGovernors();
+              setDelegated(true);
+            }}
+            data-testid="opening-governors"
+          >
+            {delegated ? t('opening.governorsDone') : t('opening.governors')}
+          </button>
+        )}
+        <button
+          type="button"
+          className={styles.primary}
+          onClick={onClose}
+          data-testid="opening-close"
+        >
+          {t('opening.begin')}
+        </button>
       </div>
     </aside>
   );

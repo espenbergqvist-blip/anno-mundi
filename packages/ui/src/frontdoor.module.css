@@ -775,3 +775,12 @@
   max-width: 100px;
   text-align: center;
 }
+
+/* Review 4b: the level's and campaign's notes under the two selects. */
+.optionNote {
+  flex-basis: 100%;
+  margin: 0.2rem 0 0.4rem;
+  font-size: 0.82rem;
+  line-height: 1.35;
+  opacity: 0.85;
+}

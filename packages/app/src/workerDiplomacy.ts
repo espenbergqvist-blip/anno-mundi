@@ -202,10 +202,40 @@ export function dealPreview(
   const problems = items.map((i) => itemProblem(world, s, me, target, i));
   const v = valueDeal(world, s, me, target, items);
   const human = s.players.some((p) => p.factionId === target);
+  // Review 3b (14 December 2026): why they would say yes or no, and the coin that would tip a
+  // refusal (searched with the same rule the computer uses; none if no amount within the
+  // treasury would do, or the deal is blocked for another reason).
+  let tipCoin: number | null = null;
+  const blocked = problems.some((p) => p !== null);
+  if (!human && !v.accepts && !blocked) {
+    const purse = Math.max(0, s.factions[me]?.treasury ?? 0);
+    const paid = (amount: number) =>
+      valueDeal(world, s, me, target, [...items, { kind: 'payment', from: me, amount, years: 0 }])
+        .accepts;
+    if (purse > 0 && paid(purse)) {
+      let lo = 0;
+      let hi = purse;
+      while (hi - lo > 1) {
+        const mid = Math.trunc((lo + hi) / 2);
+        if (paid(mid)) hi = mid;
+        else lo = mid;
+      }
+      tipCoin = hi;
+    }
+  }
   return {
     problems,
     likelihood: human ? null : v.likelihood,
     attitude: v.attitude,
+    worth: human
+      ? null
+      : {
+          items: v.parts.map((p) => p.value),
+          attitude: v.attitude * world.diplomacy.attitudeWeight,
+          fear: v.fear,
+          total: v.total - world.diplomacy.acceptThreshold,
+        },
+    tipCoin,
     reason: validateCommand(world, s, { type: 'ProposeDeal', factionId: me, target, items }),
   };
 }

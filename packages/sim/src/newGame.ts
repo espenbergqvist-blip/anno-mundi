@@ -1,6 +1,6 @@
 import { startingKnowledge } from './knowledge.ts';
 import { byLevel } from './difficulty.ts';
-import type { Pacing } from './calendar.ts';
+import { turnsForYears, type Pacing } from './calendar.ts';
 import { rollWinterSeverity, validateSeverityWeights } from './climate.ts';
 import { initialCharacters } from './characters/life.ts';
 import { raiseGuard } from './characters/posts.ts';
@@ -227,8 +227,30 @@ export function newGame(world: World, config: NewGameConfig): GameState {
 export function startingDiplomacy(world: World, s0: GameState): GameState {
   let s = s0;
   const present = (f: string) => !!s.factions[f];
+  // Owner request (14 December 2026): on the easier levels a war of 1000 on a human realm starts
+  // as a ceasefire, so a small realm such as León has time to build before the old enemy can strike.
+  // Only when the human realm is the smaller of the two (by people): a war the human is winning,
+  // such as Byzantium's against Bulgaria, goes on as in history.
+  const humans = new Set(s.meta.humanFactions ?? []);
+  const truceYears = byLevel(world.rules.startCeasefireYears, s.rules.difficulty, 0);
+  const people = (f: string) =>
+    sortedIds(s.settlements).reduce(
+      (n, id) => n + (s.settlements[id]!.owner === f ? s.settlements[id]!.population : 0),
+      0,
+    );
+  const humanSmaller = (a: string, b: string) =>
+    humans.has(a) !== humans.has(b) &&
+    (humans.has(a) ? people(a) < people(b) : people(b) < people(a));
   for (const t of world.startingTreaties) {
     if (!present(t.a) || !present(t.b)) continue;
+    if (t.stance === 'war' && truceYears > 0 && humanSmaller(t.a, t.b)) {
+      s = withRelation(s, t.a, t.b, (r) => ({
+        ...r,
+        stance: 'ceasefire',
+        ceasefireUntil: s.meta.turn + turnsForYears(truceYears, s.meta.pacing),
+      }));
+      continue;
+    }
     if (t.stance === 'war') {
       s = startWar(s, t.a, t.b);
       continue;

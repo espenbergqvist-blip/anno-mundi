@@ -57,6 +57,7 @@ import {
   garrisonUpkeepYear,
   realmSizeUpkeep,
   growthBpYear,
+  growthBreakdown,
   hashState,
   makeSave,
   trimScars,
@@ -67,6 +68,8 @@ import {
   orderBreakdown,
   perTurn,
   readSave,
+  revoltChanceBp,
+  riotChanceBp,
   settlementIncomeYear,
   sortedIds,
   policyOf,
@@ -92,6 +95,7 @@ import {
   DIFFICULTIES,
   type Difficulty,
   goalProgress,
+  GREAT_CITIES,
   ranking,
   type Campaign,
   type Outcome,
@@ -206,7 +210,8 @@ export interface WorkerGameView {
   /** Each realm's capital now (it can be moved: owner request, December 2026). */
   capitals: string[];
   /** The player's campaign goal and progress (Phase 7). */
-  goal: ReturnType<typeof goalProgress> | null;
+  goal:
+    (ReturnType<typeof goalProgress> & { rivalNames: string[]; greatCityNames: string[] }) | null;
   /** Realms in diplomatic contact with the player (the turn summary's "Near me" filter). */
   contacts: string[];
   /** Phase 13b: who matters most to the player, for ranking "while you waited". */
@@ -681,7 +686,14 @@ function view(): WorkerGameView {
       return c && s.settlements[c]?.owner === f ? [c] : [];
     }),
     rulers: rulersOf(s),
-    goal: me ? goalProgress(world, s, me) : null,
+    // Review 4a: the rivals and Great Cities by name, for the opening card.
+    goal: me
+      ? {
+          ...goalProgress(world, s, me),
+          rivalNames: (world.factions[me]?.rivals ?? []).map(nameOfFaction),
+          greatCityNames: GREAT_CITIES.map((c) => settlementById.get(c)?.name ?? c),
+        }
+      : null,
     contacts: me ? contactsOf(world, s, me) : [],
     standing: me ? standingOf(s, me) : { enemies: [], friends: [], neighbours: [] },
     idle: me
@@ -803,11 +815,25 @@ function settlementDetail(id: string) {
     tier: st.tier,
     population: st.population,
     growthBpYear: growthBpYear(world, st),
+    growthParts: (() => {
+      const g = growthBreakdown(world, st);
+      return [
+        { key: 'base', value: g.base },
+        { key: 'buildings', value: g.buildings },
+        { key: 'tax', value: g.tax },
+        { key: 'squalor', value: -g.squalor },
+        { key: 'flood', value: -g.flood },
+        { key: 'lowOrder', value: -g.lowOrder },
+      ].filter((p) => p.value !== 0);
+    })(),
     taxRate: st.taxRate,
     rioting: st.rioting,
     order: {
       total: ob['total']!,
       contentBp: world.rules.orderContentBp ?? 11500,
+      // Review 3c (14 December 2026): the chance of a riot and of a revolt at the next turn.
+      riotBp: st.owner === 'independent' ? 0 : riotChanceBp(world.rules, ob['total']!),
+      revoltBp: st.owner === 'independent' ? 0 : revoltChanceBp(world.rules, ob['total']!),
       parts: ORDER_PART_SIGNS.map(([key, sign]) => ({
         key,
         value: sign * (ob[key] ?? 0),
@@ -1019,6 +1045,14 @@ function unitRows(units: readonly { unit: string; men: number; exp?: number }[])
     exp: u.exp ?? 0,
     tags: [...(unitById.get(u.unit)?.tags ?? [])],
   }));
+}
+
+/** Review B3 (14 December 2026): the governor who led a town's own defence, if still alive and in office. */
+function governorView(settlementId: string, owner: string) {
+  const s = game();
+  const st = s.settlements[settlementId];
+  const g = st && st.owner === owner && st.governor ? s.characters[st.governor] : undefined;
+  return g && g.deathYear === null ? characterView(world, s, g, playerFaction()) : null;
 }
 
 function armyDetail(id: string) {
@@ -1624,6 +1658,7 @@ const api = {
     );
   },
   armyDetail,
+  governorView,
   outliner,
   /** Phase 15b: the advisor's counsellor and hints for the player's realm. */
   advisor: () => {

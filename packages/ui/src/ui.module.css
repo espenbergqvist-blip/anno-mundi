@@ -2874,3 +2874,32 @@ input[type='radio'] {
   padding-left: 1.2rem;
   font-size: 0.9em;
 }
+
+/* Review 8c: an empty row held open in the offer list. */
+.gapRow {
+  visibility: hidden;
+}
+
+/* Review 4a: the opening card of a new campaign (shaped like the tutorial card, a little wider). */
+.openingCard {
+  position: absolute;
+  top: calc(var(--topbar-h, 52px) + 12px);
+  left: 16px;
+  width: min(380px, calc(100vw / var(--ui-scale, 1) - 32px));
+  background: rgba(var(--bar-rgb), 0.95);
+  color: var(--ink-light);
+  border: 1px solid var(--gold);
+  border-radius: 6px;
+  padding: 12px 14px;
+  box-shadow: 0 6px 24px rgba(0, 0, 0, 0.5);
+  font-family: var(--serif);
+  z-index: 15;
+}
+.openingCard h3 {
+  margin: 0 0 6px;
+  color: var(--gold);
+}
+.openingCard p {
+  margin: 0 0 8px;
+  line-height: 1.35;
+}

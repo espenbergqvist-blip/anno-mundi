@@ -75,6 +75,9 @@ export interface OrderView {
   total: number;
   /** Phase 17b-2 (N10): at or above this the town is content (balance `order.contentBp`). */
   contentBp?: number;
+  /** Review 3c: chance (bp) of a riot and of a revolt at the next turn. */
+  riotBp?: number;
+  revoltBp?: number;
   /** Signed contributions in basis points, in display order. */
   parts: { key: string; value: number; sub?: { label: string; value: number }[] }[];
 }
@@ -144,6 +147,8 @@ export interface SettlementEconomyView {
   tier: number;
   population: number;
   growthBpYear: number;
+  /** Review 3a: the parts of the yearly growth (bp), for the population card. */
+  growthParts?: { key: string; value: number }[];
   taxRate: 0 | 1 | 2 | 3;
   rioting: boolean;
   order: OrderView;
@@ -345,6 +350,8 @@ export interface BattleReportView {
   /** Armies at the start, for looking up their generals (null for a garrison). */
   attackerArmy?: string | null;
   defenderArmy?: string | null;
+  /** Review B3: the town fought over, so its governor can be named when its own garrison defended. */
+  settlement?: string | null;
   /** The player's own battle: the full page with the diagram and commanders (owner decision). */
   full?: boolean;
   /** Display seed (turn and tile), for the diagram's scenery. */
@@ -396,6 +403,8 @@ export interface SummaryLineView {
     | 'agent';
   /** Battle lines open their report when clicked. */
   reportIndex?: number;
+  /** Review 3e (14 December 2026): the town the line is about; clicking it shows the town. */
+  at?: string;
   text: string;
   mine: boolean;
   /** Realms the line concerns (for the "Elsewhere" filter). */
@@ -500,6 +509,9 @@ export interface AgentView {
   ownerColor: string;
   mine: boolean;
   skill: number;
+  /** Review 9: a merchant's yearly earnings where it stands, and its yearly upkeep. */
+  tradeYear?: number;
+  upkeepYear?: number;
   movement: number;
   fullMovement: number;
   options: AgentActionView[];
@@ -541,6 +553,9 @@ export interface GoalView {
   rivalsNeeded: number;
   greatCities: number;
   greatCitiesNeeded: number;
+  /** Review 4a: names, for the opening card. */
+  rivalNames?: string[];
+  greatCityNames?: string[];
 }
 
 /** Victory, defeat or the campaign's end (Phase 7). */

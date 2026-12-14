@@ -25,6 +25,7 @@ export {
   Handover,
   CreditsWindow,
   TutorialCard,
+  OpeningCard,
   IdleSettlements,
   type TutorialView,
   type CreditRowView,
