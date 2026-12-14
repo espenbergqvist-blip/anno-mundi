@@ -13,12 +13,14 @@ import {
   deriveRng,
   effectiveAttrs,
   isHuman,
+  isLosing,
   itemProblem,
   nextInt,
   relationOf,
   stableIds,
   stanceOf,
   valueDeal,
+  yearsAtWar,
   type Command,
   type DealItem,
   type GameState,
@@ -36,6 +38,11 @@ export interface DiplomacySettings {
   marriageChanceBp: number;
   vassalStrengthPct: number;
   humanOfferChanceBp: number;
+  /**
+   * Owner decision (14 December 2026): a computer realm losing a war with a human realm offers
+   * peace, adding this many turns of its income as a one-off payment when it can afford it.
+   */
+  peaceOfferPaymentTurns?: number;
 }
 
 function strength(world: World, s: GameState, f: string): number {
@@ -92,6 +99,23 @@ export function decideDiplomacy(
     if (deals >= settings.dealsPerTurn) break;
     const stance = stanceOf(state, faction, o);
     if (stance === 'war') {
+      // Owner decision (14 December 2026): losing to a human realm, past the shortest war, the
+      // computer asks for peace itself (sometimes with coin) instead of waiting to be asked.
+      if (
+        isHuman(state, o) &&
+        isLosing(world.war, state, faction, o) &&
+        yearsAtWar(state, faction, o) >= world.war.peaceMinYears
+      ) {
+        const fs = state.factions[faction]!;
+        const pay = Math.trunc(Math.max(0, fs.lastIncome) * (settings.peaceOfferPaymentTurns ?? 0));
+        offer(
+          o,
+          pay > 0 && fs.treasury >= pay
+            ? [{ kind: 'peace' }, { kind: 'payment', from: faction, amount: pay, years: 0 }]
+            : [{ kind: 'peace' }],
+        );
+        continue;
+      }
       // Demand overlordship of a much weaker enemy.
       if (
         // Difficulty (Phase 7): more aggressive realms demand vassalage from closer rivals.

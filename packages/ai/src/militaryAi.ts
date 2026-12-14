@@ -59,8 +59,6 @@ export interface MilitarySettings {
   declareWarMinTotalPct: number;
   /** Phase 13a: declare only with this many turns of expenses in the treasury and no deficit. */
   declareWarReserveTurns: number;
-  /** Phase 13a: share of difficulty aggression (above or below 100) applied to the war strength test. */
-  aggressionThresholdPct: number;
   /** Phase 13a: Independent targets count as this many tiles further away. */
   independentTargetPenaltyTiles: number;
   /** Phase 15a: places its ambitions name count as this many tiles nearer. */
@@ -159,14 +157,6 @@ export function frontStrength(
     if (near(a.tile)) theirs += strengthOf(world, a.units);
   }
   return { mine, theirs };
-}
-
-/** Difficulty aggression applied to a threshold: 100 at Normal (Phase 13a). */
-export function aggressionFactorPct(settings: MilitarySettings, aggressionPct: number): number {
-  return Math.max(
-    1,
-    100 + Math.trunc(((aggressionPct - 100) * settings.aggressionThresholdPct) / 100),
-  );
 }
 
 /** A per-difficulty balance value [Easy, Normal, Hard, Very hard]; Normal when unknown (Phase 13a). */
@@ -350,9 +340,15 @@ export function planMilitary(
     if (roll < (nearHuman ? Math.trunc((chance * humanPct) / 100) : chance)) {
       const total = factionStrength(world, s, faction);
       // Phase 13a: the test is made at the shared front (brief §5.15 "near the front"), with
-      // the target's strength there thinned by the other wars it fights (opportunism), and
-      // the 1.3× margin moved by difficulty aggression.
-      const factor = aggressionFactorPct(settings, aggression);
+      // the target's strength there thinned by the other wars it fights (opportunism).
+      // Owner decision (14 December 2026): the margin needed is set per level and is the same
+      // against anyone: Hard is bold (attacks while weaker), Very hard is strong but attacks only
+      // when ahead. Aggression and the human focus change how often and whom, not the margin.
+      const margin = byLevel(
+        world.rules.aiDeclareMarginPct,
+        s.rules.difficulty,
+        settings.declareWarStrengthPct,
+      );
       let best: { f: string; score: number } | null = null;
       // Phase 15a: the realms holding what our ambitions name are the likelier targets.
       const wanted = new Set(
@@ -368,7 +364,7 @@ export function planMilitary(
           Math.trunc((front.theirs * 100) / (100 + settings.enemyWarDiscountPct * theirWars)),
         );
         const pct = humanRealm(s, f) ? humanPct : 100;
-        if (front.mine * factor * pct < theirs * settings.declareWarStrengthPct * 100) continue;
+        if (front.mine * 100 < theirs * margin) continue;
         const score = Math.trunc(
           (front.mine * (wanted.has(f) ? 100 + settings.ambitionWarBonusPct : 100) * pct) /
             (theirs * 100),

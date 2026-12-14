@@ -31,17 +31,17 @@ describe('perTurn', () => {
 
 describe('tax, farming, corruption', () => {
   it('tax follows population × base × factor × modifiers (brief §5.4)', () => {
-    // 2000 pop × 0.07 coin = 140 at Normal; Low 60%, Very High 180%.
-    expect(taxYear(rules, 2000, 1, 0, false)).toBe(140);
-    expect(taxYear(rules, 2000, 0, 0, false)).toBe(84);
-    expect(taxYear(rules, 2000, 3, 0, false)).toBe(252);
-    expect(taxYear(rules, 2000, 1, 5000, false)).toBe(210);
-    expect(taxYear(rules, 2000, 1, 0, true)).toBe(84); // castles 60%
+    // 2000 pop × 0.095 coin = 190 at Normal; Low 60%, Very High 180% (design review, 14 December 2026).
+    expect(taxYear(rules, 2000, 1, 0, false)).toBe(190);
+    expect(taxYear(rules, 2000, 0, 0, false)).toBe(114);
+    expect(taxYear(rules, 2000, 3, 0, false)).toBe(342);
+    expect(taxYear(rules, 2000, 1, 5000, false)).toBe(285);
+    expect(taxYear(rules, 2000, 1, 0, true)).toBe(114); // castles 60%
   });
 
   it('farming scales with farm effect', () => {
     expect(farmYear(rules, 10000, 0)).toBe(0);
-    expect(farmYear(rules, 10000, 10000)).toBe(300);
+    expect(farmYear(rules, 10000, 10000)).toBe(600);
   });
 
   it('corruption grows per step and is capped at 40%', () => {
@@ -120,7 +120,7 @@ describe('growth and squalor', () => {
   it('growth is base + buildings + tax − squalor, halved below 80% order', () => {
     const st = { ...game.settlements['bb']!, order: 10000 };
     const g = growthBpYear(world, st);
-    expect(g).toBe(50 - squalorBp(rules, st.population, 0));
+    expect(g).toBe(90 - squalorBp(rules, st.population, 0));
     expect(growthBpYear(world, { ...st, order: 7000 })).toBe(Math.trunc(g / 2));
     expect(growthBpYear(world, { ...st, taxRate: 3 })).toBeLessThan(g);
   });

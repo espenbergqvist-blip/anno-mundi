@@ -8,7 +8,7 @@ import { convert } from '../agents/agents.ts';
 import { effectiveAttrs } from '../characters/traits.ts';
 import type { Balance } from '../data/schemas.ts';
 import type { World } from '../economy/world.ts';
-import { capitalOf, majorityReligion } from '../economy/formulas.ts';
+import { capitalOf, effect, majorityReligion } from '../economy/formulas.ts';
 import { rollBp, type RngState } from '../rng.ts';
 import type { GameState } from '../state.ts';
 import { sortedIds, stableIds } from '../util/sortedIds.ts';
@@ -26,6 +26,8 @@ export interface ReligionRules {
   tradeBp: number;
   /** Most of a settlement's people that can change faith in one year (bp). */
   maxYearBp: number;
+  /** Share of a building's own conversion effect (`conversionBp`) that applies, percent. */
+  buildingConversionPct: number;
   /** Standing: yearly change per point of the ruler's Piety above 5. */
   standingPerPiety: number;
   /** Standing drifts back towards 0 by this much each year. */
@@ -59,6 +61,7 @@ export const DEFAULT_RELIGION_RULES: ReligionRules = {
   governorPietyBp: 5,
   tradeBp: 3,
   maxYearBp: 300,
+  buildingConversionPct: 20,
   standingPerPiety: 3,
   standingDecay: 2,
   standingAttackFaith: 20,
@@ -80,6 +83,7 @@ export const RELIGION_KEYS: readonly (keyof ReligionRules)[] = [
   'governorPietyBp',
   'tradeBp',
   'maxYearBp',
+  'buildingConversionPct',
   'standingPerPiety',
   'standingDecay',
   'standingAttackFaith',
@@ -125,6 +129,11 @@ export function faithPressure(
         source: 'worship',
       });
   }
+  // Design review (14 December 2026): the conversion effect of monasteries, schools and the like
+  // (in the data and the encyclopedia, but never applied) pulls towards the owner's faith.
+  const ownerFaith = world.factions[st.owner]?.religion;
+  const built = Math.trunc((effect(world, st, 'conversionBp') * r.buildingConversionPct) / 100);
+  if (ownerFaith && built > 0) out.push({ faith: ownerFaith, bp: built, source: 'building' });
   for (const n of world.neighbours[id] ?? []) {
     const ns = s.settlements[n];
     if (!ns) continue;

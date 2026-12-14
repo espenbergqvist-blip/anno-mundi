@@ -48,8 +48,8 @@
     "why": "Population cap for castle tiers 1–5: Palisade Fort, Stronghold, Castle, Fortress, Citadel (brief §5.2)."
   },
   "economy.baseTaxPerPopMilli": {
-    "value": 70,
-    "why": "Coin per 1000 population per year at Normal tax before modifiers (pop 2000 → 140 coin/year). 100 let the largest empires build most chains within a few years (Phase 2 balance run)."
+    "value": 95,
+    "why": "Owner decision (14 December 2026, design review: income about half from people, half from trade). Was 70, when trade made about 72% of a median town's income and tax 20%. Coin per 1000 population per year at Normal tax before modifiers (pop 2000 → 140 coin/year). 100 let the largest empires build most chains within a few years (Phase 2 balance run). Measured at the 1000 start (1,039 owned towns): people (tax and farming) 39% and trade 60% of income before; 52% and 48% after, total income +10%. A first try (tax 150, farming 80, trade 15) gave 63/36 and +37% coin, which would have made idle treasuries worse."
   },
   "economy.taxFactorPct": {
     "value": [60, 100, 140, 180],
@@ -64,8 +64,8 @@
     "why": "Castles earn less trade than cities (brief §5.2)."
   },
   "economy.farmCoinPerPopMilli": {
-    "value": 30,
-    "why": "Farming surplus coin per 1000 population per year at farmBp 10000."
+    "value": 60,
+    "why": "Owner decision (14 December 2026, design review: income about half from people, half from trade). Was 30 (farming was about 2% of income; a level-2 farm took about 133 years to pay back). Farming surplus coin per 1000 population per year at farmBp 10000. Measured at the 1000 start (1,039 owned towns): people (tax and farming) 39% and trade 60% of income before; 52% and 48% after, total income +10%. A first try (tax 150, farming 80, trade 15) gave 63/36 and +37% coin, which would have made idle treasuries worse."
   },
   "economy.corruptionPerStepBp": {
     "value": 400,
@@ -76,8 +76,8 @@
     "why": "Corruption capped at 40% of income (brief §5.4)."
   },
   "economy.tradeBaseCoin": {
-    "value": 25,
-    "why": "Base coin per year a trade link earns before market, road and resource modifiers. 40 made trade exceed tax for most factions (Phase 2 balance run)."
+    "value": 18,
+    "why": "Owner decision (14 December 2026, design review: income about half from people, half from trade). Was 25. Base coin per year a trade link earns before market, road and resource modifiers. 40 made trade exceed tax for most factions (Phase 2 balance run). Measured at the 1000 start (1,039 owned towns): people (tax and farming) 39% and trade 60% of income before; 52% and 48% after, total income +10%. A first try (tax 150, farming 80, trade 15) gave 63/36 and +37% coin, which would have made idle treasuries worse."
   },
   "economy.tradeLinkMaxSteps": {
     "value": 1,
@@ -136,8 +136,8 @@
     "why": "Order penalty in every settlement of a bankrupt faction for the turn of desertion."
   },
   "growth.baseBp": {
-    "value": 50,
-    "why": "Base population growth 0.5% per year (brief §5.4)."
+    "value": 90,
+    "why": "Base population growth 0.9% per year. Design review (14 December 2026): at 0.5% (brief §5.4) a median town took about 130 turns to reach size 3, so Market 2, Road 2, Port 2 and the landmarks stayed locked for most of a game and growth buildings showed no visible effect."
   },
   "growth.taxBp": {
     "value": [50, 0, -50, -100],
@@ -372,8 +372,8 @@
     "why": "Chance that a successful action raises the agent's skill by 1."
   },
   "agent.deathOnFailBp": {
-    "value": [0, 2500, 5000, 2000, 0],
-    "why": "Chance that a failed action costs the agent's life (diplomat, spy, assassin, merchant, cleric); envoys and clerics are protected by custom."
+    "value": [1500, 2500, 5000, 2000, 0],
+    "why": "Design review (14 December 2026): a diplomat now has a 15% chance to be lost on a failed bribe (was 0, so bribing had no risk). Chance that a failed action costs the agent's life (diplomat, spy, assassin, merchant, cleric); envoys and clerics are protected by custom."
   },
   "agent.bribeArmy": {
     "value": [2000, 600, 80],
@@ -388,8 +388,8 @@
     "why": "Bribe a settlement: chance = 15% + 6% per skill − 1.5% per 100 garrison men, clamped 5–95%."
   },
   "agent.bribeSettlementCostPerPop": {
-    "value": 200,
-    "why": "Coin per 1000 population paid when a bribe of a settlement is attempted."
+    "value": 600,
+    "why": "Design review (14 December 2026): was 200 (280 coin for a town of 1,400, with no risk), the cheapest way to take a town. Coin per 1000 population paid when a bribe of a settlement is attempted."
   },
   "agent.infiltrate": {
     "value": [4000, 500, 500],
@@ -416,8 +416,8 @@
     "why": "Buy out a rival merchant: chance = 30% + 5% per own skill − 5% per target skill."
   },
   "agent.merchantIncomePct": {
-    "value": 60,
-    "why": "A merchant in a settlement with resources earns yearly (sum of resource values) × (5 + skill) × 60% ÷ 10 coin."
+    "value": 200,
+    "why": "Design review (14 December 2026): was 60, which lost money in about 99% of towns at skill 2 against 100 coin a year of upkeep. A merchant in a settlement with resources earns yearly (sum of resource values) × (5 + skill) × 60% ÷ 10 coin."
   },
   "agent.clericConversionBpPerSkill": {
     "value": 20,
@@ -639,6 +639,10 @@
     "value": 5,
     "why": "A governor pulls 0.05% a year per point of Piety towards the faction's faith."
   },
+  "religion.buildingConversionPct": {
+    "value": 20,
+    "why": "Design review (14 December 2026, owner: switch it on at modest strength): 124 buildings and techs carry a conversion effect (100-350 bp a year) that was never applied. A fifth of it applies, towards the owner's faith: a 200 bp building pulls 0.4% a year, like one level of a place of worship (religion.worshipPerLevelBp 40)."
+  },
   "religion.tradeBp": {
     "value": 3,
     "why": "Each trade partner of another majority faith pulls 0.03% a year (weak, brief §5.11)."
@@ -827,9 +831,17 @@
     "value": 80,
     "why": "Attacker damage when attacking across a river (defender bonus, brief §6). Applied in Phase 3 when the battle tile is across a river edge."
   },
+  "battle.highGroundPct": {
+    "value": 115,
+    "why": "Design review (14 December 2026): a defender on hills or mountains takes the attacker's blows divided by 1.15. Before, hills gave the defender nothing, so the map's high ground did not matter in battle."
+  },
+  "battle.expDamagePct": {
+    "value": 2,
+    "why": "Design review (14 December 2026): each experience point adds 2% to a company's blows (up to +18% at 9). Before, experience only raised morale, so veterans fought no harder."
+  },
   "battle.stancePct": {
-    "value": [115, 110, 100, 100, 90, 85, 90, 100],
-    "why": "Damage dealt and taken (percent) for Aggressive, Balanced, Defensive and Hold Position, as [dealt, taken] pairs."
+    "value": [115, 110, 100, 100, 90, 85, 90, 80],
+    "why": "Design review (14 December 2026): Hold the line takes 80% (was 100%), so it is the safest stance; before, Defensive (deals 90, takes 85) always beat it. Damage dealt and taken (percent) for Aggressive, Balanced, Defensive and Hold Position, as [dealt, taken] pairs."
   },
   "battle.routBasePct": {
     "value": 10,
@@ -1007,10 +1019,6 @@
     "value": 4,
     "why": "Phase 13a: declare war only with a treasury of at least two turns of expenses and income at or above expenses, so more wars do not mean more bankruptcies."
   },
-  "ai.aggressionThresholdPct": {
-    "value": 50,
-    "why": "Phase 13a: half of a difficulty's aggression above or below Normal moves the war strength test (130% at Normal, about 108% at Hard, 93% at Very hard, 163% at Easy)."
-  },
   "ai.independentTargetPenaltyTiles": {
     "value": 15,
     "why": "Phase 13a: armies prefer enemy realms to unclaimed land: an Independent settlement counts as 15 tiles further away when choosing a target (armies chased Independents three times as often as enemies)."
@@ -1052,8 +1060,8 @@
     "why": "At war: share of treasury for buildings, military and reserve (brief §5.15)."
   },
   "ai.agentMinChanceBp": {
-    "value": 4000,
-    "why": "The AI tries an agent action only at a 40% chance or better (60% blocked every action of a new agent in long runs)."
+    "value": 3500,
+    "why": "Design review (14 December 2026): was 4000; computer realms recruited about 1,700 agents per 200 turns but acted only 300-410 times. 3000 was tried first and gave 8 times as many actions (about 1,560 per 150 turns), too many. The AI tries an agent action only at a 40% chance or better (60% blocked every action of a new agent in long runs)."
   },
   "ai.agentReserveYears": {
     "value": 1,
@@ -1075,6 +1083,10 @@
     "value": 300,
     "why": "An AI realm demands overlordship of an enemy it outmatches three to one."
   },
+  "ai.peaceOfferPaymentTurns": {
+    "value": 2,
+    "why": "Owner decision (14 December 2026, design review): a computer realm losing a war with a human realm (past war.peaceMinYears) offers peace through the normal offer card, adding 2 turns of its income as a one-off payment when its treasury allows. Before, the computer never offered a human peace; wars ended only when the human asked."
+  },
   "ai.humanOfferChanceBp": {
     "value": 2500,
     "why": "AI offers to a human player are rationed: a 25% chance when it has one, and one open offer at a time."
@@ -1091,6 +1103,10 @@
     "value": 2,
     "why": "Rich AI realms keep 2 more units per settlement, turning hoarded coin into armies."
   },
+  "ai.disbandReserveTurns": {
+    "value": 4,
+    "why": "Design review (14 December 2026): when a computer realm spends more than it earns and its treasury would run out within 4 turns, it disbands field-army units, costliest first, until its books balance. Before, it went bankrupt and lost one unit a turn to desertion, often for 20 turns in a row (469-676 bankruptcies per 200-turn world game), leaving towns unguarded."
+  },
   "ai.richMaxSteps": {
     "value": 3,
     "why": "Phase 17b-2 (N11): a computer realm with 3, 6 or 9+ years of income saved keeps 1, 2 or 3 times ai.richGarrisonBonus more units in each town, so hoarded wealth turns into soldiers and upkeep (long-run measurement: the richest realms sat on hundreds of years of the median realm's income)."
@@ -1100,8 +1116,8 @@
     "why": "At peace the AI keeps tier + 1 units per settlement when it can afford them, so wars do not start against empty walls."
   },
   "ai.garrisonExtraByDifficulty": {
-    "value": [0, 0, 1, 2],
-    "why": "Phase 17b-2 (N11): extra garrison units a computer realm keeps in each town at Easy, Normal, Hard and Very hard, so the harder computer keeps larger standing forces (owner request: a hungrier enemy; Easy stays gentle)."
+    "value": [0, 0, 1, 3],
+    "why": "Owner decision (14 December 2026, design review): Very hard keeps 3 (was 2), the stronger computer. Phase 17b-2 (N11): extra garrison units a computer realm keeps in each town at Easy, Normal, Hard and Very hard, so the harder computer keeps larger standing forces (owner request: a hungrier enemy; Easy stays gentle)."
   },
   "ai.maxWarsByDifficulty": {
     "value": [1, 2, 3, 4],
@@ -1251,8 +1267,8 @@
     "why": "A computer realm at war keeps up to this many ships (transports first, then warships), enough to carry an army and blockade a port without draining the treasury."
   },
   "difficulty.aiIncomePct": {
-    "value": [-20, 0, 30, 60],
-    "why": "Computer realms' income, percent more (or less) than normal, at Easy, Normal, Hard and Very hard. Owner request (6 December 2026): Easy and Normal, and Hard and Very hard, played almost alike (measured: a middling player kept 148%, 126%, 72% and 63% of their towns over 50 years, and faced 0.2 to 2 wars). Was 0, 0, 15, 30 (brief §5.15)."
+    "value": [-20, 0, 30, 75],
+    "why": "Computer realms' income, percent more (or less) than normal, at Easy, Normal, Hard and Very hard. Owner decision (14 December 2026, design review): Very hard makes the computer stronger rather than more reckless, so its income went from +60% to +75%. Owner request (6 December 2026): Easy and Normal, and Hard and Very hard, played almost alike (measured: a middling player kept 148%, 126%, 72% and 63% of their towns over 50 years, and faced 0.2 to 2 wars). Was 0, 0, 15, 30 (brief §5.15)."
   },
   "difficulty.aiAggressionPct": {
     "value": [40, 100, 170, 250],
@@ -1278,6 +1294,10 @@
     "value": 100,
     "why": "Each school (learning building) level in the realm adds this chance (brief §5.13 learning bonus)."
   },
+  "tech.buildingDiffusionPct": {
+    "value": 25,
+    "why": "Design review (14 December 2026, owner: switch it on at modest strength): 41 buildings carry a learning effect (100-2000 bp) that was never applied. A quarter of it adds to the realm's learning bonus, inside tech.learningCapBp, so a 400 bp building counts like one school level (tech.learningPerLevelBp 100)."
+  },
   "tech.learningCapBp": {
     "value": 600,
     "why": "The learning bonus is capped so large realms do not absorb everything at once."
@@ -1298,9 +1318,13 @@
     "value": [200, 100, 85, 60],
     "why": "A human realm's starting coin, percent of the scenario's, at Easy, Normal, Hard and Very hard. Owner request (6 December 2026): Easy and Normal, and Hard and Very hard, played almost alike (measured: a middling player kept 148%, 126%, 72% and 63% of their towns over 50 years, and faced 0.2 to 2 wars)."
   },
+  "difficulty.aiDeclareMarginPct": {
+    "value": [160, 130, 110, 80],
+    "why": "Strength a computer realm needs where it meets a realm before declaring war on it, percent of that realm's strength there, at Easy, Normal, Hard and Very hard (Normal 130% = brief §5.15's 1.3×). Owner decision (14 December 2026, design review): Hard attacks only when ahead; Very hard is both stronger (more income and troops) and bold, attacking even while weaker, so it is clearly the hardest. (First tried the other way round, Hard 80 and Very hard 110: a passive realm then lost more towns on Hard than on Very hard.) Before, aggression and the focus on human realms also cut the margin, so on Very hard a neighbour declared on a human with about 30% of their strength and then lost."
+  },
   "difficulty.aiTargetHumanPct": {
     "value": [40, 100, 175, 250],
-    "why": "How much computer realms single out a human neighbour when choosing whom to fight, percent (100 = like any other realm): it scales the chance of declaring war when a human realm borders them, the strength they need at the shared front, and the human realm's place among the targets. At Easy, Normal, Hard and Very hard. Owner request (6 December 2026): Easy and Normal, and Hard and Very hard, played almost alike (measured: a middling player kept 148%, 126%, 72% and 63% of their towns over 50 years, and faced 0.2 to 2 wars)."
+    "why": "How much computer realms single out a human neighbour when choosing whom to fight, percent (100 = like any other realm): it scales the chance of declaring war when a human realm borders them and the human realm's place among the targets (since 14 December 2026 no longer the strength they need: see difficulty.aiDeclareMarginPct). At Easy, Normal, Hard and Very hard. Owner request (6 December 2026): Easy and Normal, and Hard and Very hard, played almost alike (measured: a middling player kept 148%, 126%, 72% and 63% of their towns over 50 years, and faced 0.2 to 2 wars)."
   },
   "war.humanPeaceYearsPct": {
     "value": [50, 100, 150, 200],

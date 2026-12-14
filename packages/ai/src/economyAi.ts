@@ -7,6 +7,7 @@ import {
   type GameState,
   perTurnToYearly,
   settlementsOf,
+  sortedIds,
   unitsOfCulture,
   type World,
 } from '@anno/sim';
@@ -36,6 +37,11 @@ export interface AiSettings {
   richMaxSteps?: number;
   /** Phase 17b-2 (N11): more garrison units at Easy, Normal, Hard and Very hard. */
   garrisonExtraByDifficulty?: readonly number[];
+  /**
+   * Review (14 December 2026): when the books are in the red and the treasury would run out within
+   * this many turns, field-army units are disbanded (costliest first) until the books balance.
+   */
+  disbandReserveTurns?: number;
 }
 
 /** Which priority slot a chain belongs to ('worship' for any place-of-worship chain, 'unique' for unique buildings). */
@@ -88,6 +94,39 @@ export function decideEconomy(
     richSteps * settings.richGarrisonBonus +
     byDifficulty(settings.garrisonExtraByDifficulty ?? [0], state.rules.difficulty);
   const owned = settlementsOf(state.settlements, factionId);
+
+  // Review (14 December 2026): a realm heading for bankruptcy pays off soldiers itself, instead
+  // of losing one unit a turn to desertion for twenty turns while its towns go unguarded.
+  const perTurnMargin = fs.lastIncome - fs.lastExpenses;
+  if (
+    settings.disbandReserveTurns !== undefined &&
+    perTurnMargin < 0 &&
+    fs.treasury + perTurnMargin * settings.disbandReserveTurns < 0
+  ) {
+    const units: { armyId: string; index: number; upkeep: number }[] = [];
+    for (const aid of sortedIds(state.armies)) {
+      const a = state.armies[aid]!;
+      if (a.owner !== factionId) continue;
+      a.units.forEach((u, index) =>
+        units.push({ armyId: aid, index, upkeep: world.units[u.unit]?.upkeep ?? 0 }),
+      );
+    }
+    units.sort(
+      (a, b) =>
+        b.upkeep - a.upkeep ||
+        (a.armyId < b.armyId ? -1 : a.armyId > b.armyId ? 1 : b.index - a.index),
+    );
+    const gone: { armyId: string; index: number }[] = [];
+    for (const u of units) {
+      if (margin >= 0 || u.upkeep <= 0) break;
+      gone.push(u);
+      margin += u.upkeep;
+    }
+    // Highest index first within an army, so earlier indexes stay valid as units leave.
+    gone.sort((a, b) => (a.armyId < b.armyId ? -1 : a.armyId > b.armyId ? 1 : b.index - a.index));
+    for (const g of gone)
+      commands.push({ type: 'DisbandUnit', factionId, armyId: g.armyId, index: g.index });
+  }
 
   for (const id of owned) {
     const st = state.settlements[id]!;

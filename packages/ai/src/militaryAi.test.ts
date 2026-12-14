@@ -7,7 +7,6 @@ import { MAP_COLS, type GameState } from '@anno/sim';
 import { SETTLEMENT_ROW, balance, testGame, testWorld } from '../../sim/src/testing/fixtures.ts';
 import { Budget } from './budget.ts';
 import {
-  aggressionFactorPct,
   armyActionsFor,
   byDifficulty,
   factionStrength,
@@ -120,30 +119,35 @@ describe('war declarations at the front (Phase 13a)', () => {
 
 describe('difficulty moves the thresholds (Phase 13a)', () => {
   it('Normal keeps 1.3×, 60% and ×1.3 walls; Hard and Very hard lower the bars; Easy raises them', () => {
-    const levels = balance['difficulty.aiAggressionPct']!.value as number[];
-    expect(levels.map((a) => aggressionFactorPct(base, a))).toEqual([70, 100, 135, 175]);
+    expect(balance['difficulty.aiDeclareMarginPct']!.value).toEqual([160, 130, 110, 80]);
     const all = ['easy', 'normal', 'hard', 'very_hard'];
     expect(all.map((d) => byDifficulty(base.attackMinBp, d))).toEqual([8000, 6000, 5000, 4500]);
     expect(all.map((d) => byDifficulty(base.assaultMaxWallPct, d))).toEqual([100, 130, 140, 150]);
   });
 
-  it('on Very hard a human neighbour is singled out: an even border is enough (owner request)', () => {
-    const even = border(4, 4, 2);
-    const human = (d: GameState['rules']['difficulty']): GameState => ({
-      ...even,
-      players: [{ id: 'p1', factionId: 'beta' }],
-      rules: { ...even.rules, difficulty: d },
+  it('Very hard is bold, Hard attacks only when ahead (owner decision, 14 December 2026)', () => {
+    const at = (s: GameState, d: GameState['rules']['difficulty']): GameState => ({
+      ...s,
+      rules: { ...s.rules, difficulty: d, aiAggressionPct: 10000 },
     });
-    expect(declares(human('normal'))).toBe(false);
-    expect(declares(human('very_hard'))).toBe(true);
-    // A computer neighbour on Very hard (same aggression) is not.
-    expect(declares({ ...even, rules: { ...even.rules, difficulty: 'very_hard' } })).toBe(false);
+    // An even border: enough on Very hard (80%), not on Normal (130%) or Hard (110%).
+    const even = border(4, 4, 2);
+    expect(declares(at(even, 'very_hard'))).toBe(true);
+    expect(declares(at(even, 'normal'))).toBe(false);
+    expect(declares(at(even, 'hard'))).toBe(false);
+    // 5 against 4 (1.25×): enough on Hard, still not on Normal.
+    const ahead = border(5, 4, 2);
+    expect(declares(at(ahead, 'hard'))).toBe(true);
+    expect(declares(at(ahead, 'normal'))).toBe(false);
   });
 
-  it('a border 1.2× in our favour is not enough on Normal but is on Hard', () => {
-    // 6 levies against 5: 1.2×, under Normal's 1.3×, over Hard's 1.3 / 1.2 ≈ 1.08×.
-    expect(declares(border(6, 5, 1, 100))).toBe(false);
-    expect(declares(border(6, 5, 1, 140))).toBe(true);
+  it('the margin is the same against a human realm and a computer one', () => {
+    const even = border(4, 4, 2);
+    const hard = { ...even.rules, difficulty: 'hard' as const, aiAggressionPct: 10000 };
+    expect(declares({ ...even, rules: hard, players: [{ id: 'p1', factionId: 'beta' }] })).toBe(
+      false,
+    );
+    expect(declares({ ...even, rules: hard })).toBe(false);
   });
 });
 

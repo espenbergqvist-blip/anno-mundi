@@ -18,6 +18,7 @@ import { sortedIds, stableIds } from '../util/sortedIds.ts';
 import { contactsOf } from '../diplomacy/reach.ts';
 import { inCulture } from '../culture.ts';
 import { settlementsOf } from '../indexes.ts';
+import { effect } from '../economy/formulas.ts';
 
 export interface TechRules {
   baseBp: number;
@@ -26,6 +27,8 @@ export interface TechRules {
   warBp: number;
   learningPerLevelBp: number;
   learningCapBp: number;
+  /** Share of buildings' own learning effect (`techDiffusionBp`) that applies, percent (inside the cap). */
+  buildingDiffusionPct: number;
   /** Technologies of an era a realm needs (with the year) to enter that era. */
   eraTechs: number;
 }
@@ -36,6 +39,7 @@ export const DEFAULT_TECH_RULES: TechRules = {
   warBp: 300,
   learningPerLevelBp: 100,
   learningCapBp: 600,
+  buildingDiffusionPct: 25,
   eraTechs: 2,
 };
 export const TECH_KEYS: readonly (keyof TechRules)[] = [
@@ -45,6 +49,7 @@ export const TECH_KEYS: readonly (keyof TechRules)[] = [
   'warBp',
   'learningPerLevelBp',
   'learningCapBp',
+  'buildingDiffusionPct',
   'eraTechs',
 ];
 
@@ -101,6 +106,8 @@ export interface TechContext {
   enemies: Set<string>;
   reach: Set<string>;
   learningLevels: number;
+  /** Design review (14 December 2026): the realm's summed `techDiffusionBp` building effects. */
+  diffusionBp: number;
   /**
    * Speed pass: every realm holding each technology (in id order), worked out once for the state
    * by the yearly spread, which asks about every realm and technology in turn.
@@ -112,9 +119,11 @@ export function techContext(world: World, state: GameState, faction: string): Te
   const partners = new Set<string>();
   const neighbours = new Set<string>();
   let learningLevels = 0;
+  let diffusionBp = 0;
   for (const sid of settlementsOf(state.settlements, faction)) {
     const st = state.settlements[sid]!;
     learningLevels += st.buildings['learning'] ?? 0;
+    diffusionBp += effect(world, st, 'techDiffusionBp');
     for (const link of world.tradeLinks[sid] ?? []) {
       const o = state.settlements[link.to]?.owner;
       if (o && o !== faction && o !== 'independent') partners.add(o);
@@ -131,7 +140,7 @@ export function techContext(world: World, state: GameState, faction: string): Te
     if (b === faction) enemies.add(a!);
   }
   const reach = new Set(contactsOf(world, state, faction));
-  return { partners, neighbours, enemies, reach, learningLevels };
+  return { partners, neighbours, enemies, reach, learningLevels, diffusionBp };
 }
 
 /** The chance (bp per year) that `faction` picks up `tech` now, and why. */
@@ -156,7 +165,13 @@ export function diffusionChance(
   // Without any contact with a holder, a technology does not cross the world on its own.
   const contact = partners > 0 || border || war || holders.some((h) => ctx.reach.has(h));
   if (!contact) return none;
-  const learning = Math.min(r.learningCapBp, ctx.learningLevels * r.learningPerLevelBp);
+  // Design review (14 December 2026): universities, observatories and the like add their own
+  // learning effect (in the data and the encyclopedia, but never applied), within the same cap.
+  const learning = Math.min(
+    r.learningCapBp,
+    ctx.learningLevels * r.learningPerLevelBp +
+      Math.trunc(((ctx.diffusionBp ?? 0) * r.buildingDiffusionPct) / 100),
+  );
   const raw =
     r.baseBp +
     partners * r.perPartnerBp +

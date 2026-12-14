@@ -74,6 +74,8 @@ export interface EconomyRules {
   playerRecruitCostPct: readonly number[];
   playerStartCoinPct: readonly number[];
   aiTargetHumanPct: readonly number[];
+  /** Review (14 December 2026): strength a computer realm needs at the front to declare war, by level (percent). */
+  aiDeclareMarginPct: readonly number[];
 }
 
 const KEYS: Readonly<Record<keyof EconomyRules, string>> = {
@@ -98,6 +100,7 @@ const KEYS: Readonly<Record<keyof EconomyRules, string>> = {
   playerRecruitCostPct: 'difficulty.playerRecruitCostPct',
   playerStartCoinPct: 'difficulty.playerStartCoinPct',
   aiTargetHumanPct: 'difficulty.aiTargetHumanPct',
+  aiDeclareMarginPct: 'difficulty.aiDeclareMarginPct',
   bankruptcyTurns: 'economy.bankruptcyTurns',
   bankruptcyOrderBp: 'economy.bankruptcyOrderBp',
   growthBaseBp: 'growth.baseBp',
