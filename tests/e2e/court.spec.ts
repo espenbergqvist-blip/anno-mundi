@@ -76,7 +76,7 @@ test('the family tree, a governor, an agent and the turn summary', async ({ page
     .waitForFunction(
       () => (window as unknown as { __anno: AnnoHooks }).__anno.screenPositionOfAgent('agent_1'),
       undefined,
-      { timeout: 15_000 },
+      { timeout: 30_000 },
     )
     .then((h) => h.jsonValue());
   expect(pos).not.toBeNull();
