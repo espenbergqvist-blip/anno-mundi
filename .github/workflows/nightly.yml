@@ -1,11 +1,11 @@
 # Long headless simulations (brief §10.2): one seed per job, 200 all-AI turns
-# on the regional slice. Runs nightly and can be started by hand from the
-# Actions tab ("Run workflow"). Reports are uploaded as artifacts.
+# on the regional slice. Started by hand from the Actions tab ("Run workflow").
+# Reports are uploaded as artifacts.
 name: Nightly long runs
 
+# Owner request (14 December 2026): no longer scheduled (failure emails every night); started
+# by hand from the Actions tab, and by Claude after large changes.
 on:
-  schedule:
-    - cron: '17 3 * * *'
   workflow_dispatch:
 
 permissions:

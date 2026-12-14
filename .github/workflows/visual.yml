@@ -1,13 +1,12 @@
 # Phase 16b: screenshot tests. Every window and screen is compared with the approved pictures in
 # tests/visual/; map views at each graphics level are pictured (kept as "map-views") and checked
-# to draw. Runs nightly, and by hand from the Actions
-# tab ("Run workflow"). Choosing "refresh" instead takes new pictures and commits them to the
+# to draw. Runs by hand from the Actions tab ("Run workflow"). Choosing "refresh" instead takes new pictures and commits them to the
 # branch it was started on: use it after a deliberate change to the look, then check the pictures.
 name: Screenshot tests
 
+# Owner request (14 December 2026): no longer scheduled (failure emails every night); started
+# by hand from the Actions tab, and by Claude after large changes.
 on:
-  schedule:
-    - cron: '41 4 * * *'
   workflow_dispatch:
     inputs:
       refresh:
