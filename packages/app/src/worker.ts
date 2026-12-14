@@ -2019,7 +2019,31 @@ const api = {
   },
   /** Phase 12b: adds the interface's message lines for a turn to the ledger. */
   addLedger(entries: LedgerEntry[]): void {
-    ledger = trimLedger([...ledger, ...entries], game().meta.turn);
+    // Review B9: with historical starting maps, news about realms the player has neither met nor
+    // seen a town of stays out of their ledger.
+    const s = game();
+    const known = new Map<string, boolean>();
+    const knows = (me: string, realm: string): boolean => {
+      const k = `${me}|${realm}`;
+      let v = known.get(k);
+      if (v === undefined) {
+        v =
+          realm === me ||
+          contactsOf(world, s, me).includes(realm) ||
+          settlementsOf(s.settlements, realm).some((id) => knowsTown(world, s, me, id));
+        known.set(k, v);
+      }
+      return v;
+    };
+    const kept = entries.filter(
+      (e) =>
+        e.mine ||
+        e.global ||
+        !s.knowledge?.[e.faction] ||
+        !e.realms?.length ||
+        e.realms.some((r) => knows(e.faction, r)),
+    );
+    ledger = trimLedger([...ledger, ...kept], s.meta.turn);
   },
   /** Phase 12b: the ledger lines of one realm, oldest first. */
   ledgerOf(faction: string): (LedgerEntry & { year: number; season: Season })[] {

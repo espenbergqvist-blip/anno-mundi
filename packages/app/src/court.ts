@@ -32,6 +32,14 @@ export function courtLines(
   labels: EventLabels,
 ): SummaryLineView[] {
   const name = (id: string | null | undefined) => (id ? (labels.characters[id] ?? id) : '?');
+  // Review B6: name what the agent acted on (a town, a person, an army or another agent).
+  const agentTarget = (action: string, id: string, owner: string): string => {
+    const town = settlementById.get(id);
+    if (town) return town.name;
+    if (labels.characters[id]) return labels.characters[id]!;
+    if (action === 'bribeArmy') return factionName(owner);
+    return t('agent.ofRealm', { owner: factionName(owner) });
+  };
   const lines: SummaryLineView[] = [];
   // Phase 15b: what the towns on a policy did. Tax steps are gathered into one line each, and
   // only the first few towns' buildings and recruits are listed, so a large realm's summary stays short.
@@ -329,7 +337,10 @@ export function courtLines(
             text: t('summary.agent', {
               owner: factionName(e.owner),
               kind: t(`agent.kind.${agentKindOf(e.action)}`),
-              action: t(`agent.action.${e.action}`, { target: '', building: '' }).trim(),
+              action: t(`agent.action.${e.action}`, {
+                target: agentTarget(e.action, e.targetId, e.targetOwner),
+                building: t('agent.aBuilding'),
+              }),
               result: t(
                 e.success
                   ? 'summary.agentSuccess'

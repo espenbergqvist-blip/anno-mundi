@@ -421,7 +421,7 @@
   },
   "agent.clericConversionBpPerSkill": {
     "value": 20,
-    "why": "Each turn a cleric moves 0.2% per skill point of a settlement's people to its faith."
+    "why": "Each year a cleric moves 0.2% per skill point of a settlement's people to its faith, split over the turns of the year (review B11: it used to apply every turn, so it ran twice as fast with 2 turns a year)."
   },
   "fog.sightTiles": {
     "value": [10, 8, 6, 12, 10],

@@ -408,6 +408,11 @@ export function BattleDialog({
                 </label>
               );
             })}
+            {/* Review Q16: say so when the plan cannot change who wins. */}
+            {p.odds.length > 1 &&
+              p.odds.every((o) => o.winBp !== null && o.winBp === p.odds[0]!.winBp) && (
+                <small data-testid="stance-same">{t('battle.stanceSame')}</small>
+              )}
           </fieldset>
         )}
         {isTown && (

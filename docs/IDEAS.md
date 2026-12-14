@@ -44,3 +44,9 @@ Ideas that are out of scope for the current phase. Each needs owner approval bef
   - *Agent routes:* agents ask for the same routes many times a turn; a cache keyed on start, goal, season, year and budget would cut a few per cent of a computer turn.
   - *War planning:* still about a third of a late computer turn, mostly route searches to targets. Searching once from each army to all targets (one flood instead of one search per target) could halve it, but it can pick different routes when two are equally good, so it would change games.
   - *Computer realms in parallel:* realms plan independently; planning them in several workers and merging in a fixed order would use all cores. A large change.
+- **From the design review of 14 December 2026** (`docs/REVIEW_2026-12-14.md`, §4 "Bigger bets"; each would be its own phase):
+  - *Regional chronicles:* event sets per region and era (West Africa, Indian Ocean, Andes, steppe…; 1000–1150, 1150–1300, 1300–1500), 6–10 short decisions each, plus a "quiet turn nudge" so no human realm goes more than about 4 turns without a decision. Needs history notes and `[U]` marks.
+  - *A fair finish for everyone:* Great City lists per region (5 of today's 8 are Mediterranean), ambitions that count toward the score, one achievement per region.
+  - *A real ending:* the end screen gives a verdict line, the score parts, the achievements earned this run, and buttons for the Chronicle, the Hall and "try a neighbour on Hard".
+  - *The money that matters:* lasting things to spend coin on (endowing a landmark, sponsoring a caravan, paying a neighbour's debts for influence). Design with the owner first.
+  - *Computer sea invasions* planned over two or three turns (today the computer sails only within one lane).

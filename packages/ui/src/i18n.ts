@@ -11,11 +11,22 @@ export function setPseudoLocale(mode: 'long' | null): void {
   pseudo = mode;
 }
 
+/**
+ * Review Q17: texts name keys as {key.diplomacy}, filled from the player's own key map, so a
+ * rebound key never leaves stale help text. The app sets the names whenever the map changes.
+ */
+let keyNames: Readonly<Record<string, string>> = {};
+export function setKeyNames(names: Readonly<Record<string, string>>): void {
+  keyNames = names;
+}
+
 /** Looks up a player-facing string and fills {placeholders}. Missing keys show the key itself. */
 export function t(key: string, params: Readonly<Record<string, string | number>> = {}): string {
   const template = strings[key] ?? key;
-  const out = template.replace(/\{(\w+)\}/g, (_, name: string) =>
-    String(params[name] ?? `{${name}}`),
+  const out = template.replace(/\{([\w.]+)\}/g, (_, name: string) =>
+    name.startsWith('key.')
+      ? (keyNames[name.slice(4)] ?? name.slice(4, 5).toUpperCase())
+      : String(params[name] ?? `{${name}}`),
   );
   return pseudo === 'long' ? `⟦${out}${'~'.repeat(Math.ceil(out.length * 0.4))}⟧` : out;
 }

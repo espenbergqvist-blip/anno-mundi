@@ -338,18 +338,21 @@ export function SettlementPanel({ s, econ: e, actions, onClose }: SettlementPane
                 <span>{pct(r.bp)}%</span>
               </div>
             ))}
-            {e.faithPressure && e.faithPressure.length > 0 && (
+            {/* Review Q7: pulls too small to show as a number are left out. */}
+            {e.faithPressure && e.faithPressure.some((p) => Number(pct(p.bp)) !== 0) && (
               <>
                 <b>{t('faith.pressure')}</b>
-                {e.faithPressure.map((p, i) => (
-                  <div key={i}>
-                    {t('faith.pull', {
-                      faith: p.faith,
-                      pct: pct(p.bp),
-                      source: t(`faith.source.${p.source}`),
-                    })}
-                  </div>
-                ))}
+                {e.faithPressure
+                  .filter((p) => Number(pct(p.bp)) !== 0)
+                  .map((p, i) => (
+                    <div key={i}>
+                      {t('faith.pull', {
+                        faith: p.faith,
+                        pct: pct(p.bp),
+                        source: t(`faith.source.${p.source}`),
+                      })}
+                    </div>
+                  ))}
               </>
             )}
           </Hover>
@@ -681,6 +684,8 @@ function BuildingInfo({
           ))}
         </ul>
       )}
+      {/* Review Q8: the cost line used to run straight on from the description. */}
+      {extra && !(effects && effects.length > 0) && <br />}
       {extra && <small>{extra}</small>}
     </>
   );
