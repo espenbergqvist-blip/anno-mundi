@@ -568,6 +568,14 @@ export async function createMapView3D(host: HTMLElement, opts: MapViewOptions): 
   function pick(px: number, py: number, button: number): MapClick | null {
     // The nearest thing under the pointer wins (armies and agents slightly preferred, since they
     // stand on top of towns); a plain tile otherwise.
+    // Review 8a (14 December 2026): a town's name plate counts as the town (it wins over an army
+    // standing on the town, so the town can always be clicked or targeted by its name).
+    for (const b of labelBoxes) {
+      if (px >= b.x0 && px <= b.x1 && py >= b.y0 && py <= b.y1) {
+        const m = markers.find((x) => x.id === b.id);
+        if (m) return { kind: 'settlement', id: m.id, col: m.col, row: m.row, button };
+      }
+    }
     let best: { kind: 'army' | 'agent' | 'settlement'; id: string; d: number } | null = null;
     const radius = Math.max(14, Math.min(40, ppt() * 0.6));
     const scan = (
@@ -920,6 +928,8 @@ export async function createMapView3D(host: HTMLElement, opts: MapViewOptions): 
     return p;
   }
   const labelPool: HTMLSpanElement[] = [];
+  /** Review 8a: where each shown name plate is on screen, for picking. */
+  let labelBoxes: { id: string; x0: number; y0: number; x1: number; y1: number }[] = [];
   function layoutLabels(): void {
     const show = ppt() >= 9;
     const wanted: { m: Marker; x: number; y: number; prio: number }[] = [];
@@ -938,12 +948,12 @@ export async function createMapView3D(host: HTMLElement, opts: MapViewOptions): 
         });
       }
     wanted.sort((a, b) => b.prio - a.prio);
-    const boxes: { x0: number; y0: number; x1: number; y1: number }[] = [];
+    const boxes: { id: string; x0: number; y0: number; x1: number; y1: number }[] = [];
     let n = 0;
     for (const w of wanted) {
       if (n >= 220) break;
       const wpx = w.m.label.length * 7 + 14 + (w.m.emblem ? 18 : 0);
-      const box = { x0: w.x - wpx / 2, y0: w.y, x1: w.x + wpx / 2, y1: w.y + 18 };
+      const box = { id: w.m.id, x0: w.x - wpx / 2, y0: w.y, x1: w.x + wpx / 2, y1: w.y + 18 };
       if (boxes.some((b) => box.x0 < b.x1 && box.x1 > b.x0 && box.y0 < b.y1 && box.y1 > b.y0))
         continue;
       boxes.push(box);
@@ -988,6 +998,7 @@ export async function createMapView3D(host: HTMLElement, opts: MapViewOptions): 
       n++;
     }
     for (let k = n; k < labelPool.length; k++) labelPool[k]!.style.display = 'none';
+    labelBoxes = boxes;
   }
 
   // ---- minimap ----

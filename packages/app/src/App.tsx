@@ -79,6 +79,7 @@ import {
   CreditsRoll,
   CreditsWindow,
   TutorialCard,
+  OpeningCard,
   UpdateBanner,
   RecoverDialog,
   ReportDialog,
@@ -360,6 +361,7 @@ function summaryLines(
           const name = buildingById.get(e.chain)?.levels[e.level - 1]?.name ?? e.chain;
           lines.push({
             kind: 'building',
+            at: e.settlementId,
             mine: true,
             text: t('summary.building', { settlement: nameOf(e.settlementId), building: name }),
           });
@@ -369,6 +371,7 @@ function summaryLines(
         if (e.owner === me)
           lines.push({
             kind: 'unit',
+            at: e.settlementId,
             mine: true,
             text:
               t('summary.unit', {
@@ -383,6 +386,7 @@ function summaryLines(
         const type = settlementById.get(e.settlementId)?.type ?? 'city';
         lines.push({
           kind: 'tier',
+          at: e.settlementId,
           mine: e.owner === me,
           realms: [e.owner],
           text: t('summary.tier', {
@@ -395,6 +399,7 @@ function summaryLines(
       case 'Riot':
         lines.push({
           kind: 'riot',
+          at: e.settlementId,
           mine: e.owner === me,
           realms: [e.owner],
           text: t('summary.riot', {
@@ -406,6 +411,7 @@ function summaryLines(
       case 'Revolt':
         lines.push({
           kind: 'revolt',
+          at: e.settlementId,
           mine: e.from === me || e.to === me,
           realms: [e.from, e.to],
           text:
@@ -759,6 +765,8 @@ export function App({ map, worker }: { map: MapInput; worker: Comlink.Remote<Wor
   const [showIdle, setShowIdle] = useState(false);
   // Tutorial (Phase 8): progress through the first 5 turns; display only.
   const [tutorial, setTutorial] = useState<TutorialState | null>(null);
+  // Review 4a: the opening card's ambitions (titles); null once dismissed or in other games.
+  const [opening, setOpening] = useState<string[] | null>(null);
   const turnRef = useRef(0);
   const tutorialHit = useCallback((sig: TutorialSignal) => {
     setTutorial((tu) => (tu ? tutorialSignal(tu, turnRef.current, sig) : tu));
@@ -1438,6 +1446,7 @@ export function App({ map, worker }: { map: MapInput; worker: Comlink.Remote<Wor
       const r = await worker.endTurn();
       // Phase 17a (M8): who took each realm's last town, and whom the player had met before the turn.
       const metBefore = gameRef.current?.contacts ?? [];
+      const unknownBefore = new Set(gameRef.current?.unknown ?? []);
       noteLosses(lastLosses.current, r.events);
       // Phase 16b: achievements met this turn; new ones are kept in this browser and announced.
       if (Object.values(r.achievements).some((x) => x.length)) {
@@ -1499,13 +1508,22 @@ export function App({ map, worker }: { map: MapInput; worker: Comlink.Remote<Wor
         const last = lastTurn.current;
         if (!last) return null;
         const reports: BattleReportView[] = [];
+        // Review B9 (14 December 2026): with historical starting maps, no news from places and
+        // realms the player has not heard of.
+        const unknown = new Set(v.unknown);
+        const known = (realm: string) =>
+          v.contacts.includes(realm) || !unknown.has(factionById.get(realm)?.capital ?? '');
+        const heard = (l: SummaryLineView) =>
+          l.mine ||
+          l.global ||
+          (l.at ? !unknown.has(l.at) : !l.realms?.length || l.realms.some(known));
         return {
           title: t('summary.title', { date: dateText(v) }),
           lines: [
             ...summaryLines(last.events, v.playerFactionId, reports, last.turn),
             ...courtLines(last.events, v.playerFactionId, last.labels),
             ...diplomacyLines(last.events, v.playerFactionId, nameOf),
-          ],
+          ].filter(heard),
           reports,
         };
       };
@@ -1549,7 +1567,13 @@ export function App({ map, worker }: { map: MapInput; worker: Comlink.Remote<Wor
         setWarAlerts(wars);
         // Phase 17a (M8): realms the player had met get a large card; others a small notice.
         const fell = resolved
-          ? fallenRealms(r.events, r.view.playerFactionId, lastLosses.current, metBefore)
+          ? fallenRealms(
+              r.events,
+              r.view.playerFactionId,
+              lastLosses.current,
+              metBefore,
+              unknownBefore,
+            )
           : [];
         setFallen(fell.filter((f) => f.met));
         const quiet = fell.filter((f) => !f.met);
@@ -2661,6 +2685,7 @@ export function App({ map, worker }: { map: MapInput; worker: Comlink.Remote<Wor
 
   const doLoad = useCallback(
     async (slot: string) => {
+      setOpening(null);
       const stored = await getSave(slot);
       if (!stored) {
         setDialog(null);
@@ -3070,11 +3095,16 @@ export function App({ map, worker }: { map: MapInput; worker: Comlink.Remote<Wor
     let live = true;
     const look = (id: string | null | undefined) =>
       id ? worker.armyDetail(id).then((d) => d?.general ?? null) : Promise.resolve(null);
-    void Promise.all([look(report.attackerArmy), look(report.defenderArmy)]).then(
-      ([attacker, defender]) => {
-        if (live) setReportGenerals({ attacker, defender });
-      },
-    );
+    // Review B3: a town's own garrison was led by its governor (or an unnamed captain).
+    const lookDefender = () =>
+      report.defenderArmy
+        ? look(report.defenderArmy)
+        : report.settlement && report.defender.owner
+          ? worker.governorView(report.settlement, report.defender.owner)
+          : Promise.resolve(null);
+    void Promise.all([look(report.attackerArmy), lookDefender()]).then(([attacker, defender]) => {
+      if (live) setReportGenerals({ attacker, defender });
+    });
     return () => {
       live = false;
     };
@@ -3225,13 +3255,23 @@ export function App({ map, worker }: { map: MapInput; worker: Comlink.Remote<Wor
         ),
       );
       setPolitical(false);
+      // Review 4a: a single-player campaign opens with "Your chronicle begins".
+      if (c.factions.length === 1) {
+        const a = await worker.ambitions().catch(() => null);
+        setOpening(
+          (a?.rows ?? [])
+            .filter((r) => r.open)
+            .slice(0, 4)
+            .map((r) => r.title),
+        );
+      } else setOpening(null);
       const card = realmCards.get(lead);
       if (c.tour && card && card.tour.length) {
         setTour({ faction: lead, stops: card.tour, index: 0 });
         setScreen('tour');
       } else setScreen('game');
     },
-    [startGame, withLoading],
+    [startGame, withLoading, worker],
   );
 
   // The tour of the realm: the camera visits each place while its caption shows.
@@ -3301,6 +3341,7 @@ export function App({ map, worker }: { map: MapInput; worker: Comlink.Remote<Wor
       {screen === 'title' && dialog !== 'roll' && (
         <TitleScreen
           continueLabel={continueInfo}
+          onTutorial={startTutorial}
           onContinue={() => void withLoading(() => doLoad(AUTOSAVE), 1500)}
           onNew={() => {
             setHotseatChoice(false);
@@ -3518,6 +3559,7 @@ export function App({ map, worker }: { map: MapInput; worker: Comlink.Remote<Wor
           lines={summary.lines}
           onClose={() => setSummary(null)}
           onOpenReport={(i) => setReport(summary.reports[i] ?? null)}
+          onShowPlace={(id) => pickSettlement(id)}
           contacts={game?.contacts}
           standing={game?.standing}
         />
@@ -3598,6 +3640,26 @@ export function App({ map, worker }: { map: MapInput; worker: Comlink.Remote<Wor
           v={tutorialView(tutorial, game.turn)}
           onHide={() => setTutorial({ ...tutorial, hidden: true })}
           onFinish={() => setTutorial(null)}
+        />
+      )}
+      {opening && game?.goal && !tutorial && !handover && inGame && !cine && (
+        <OpeningCard
+          goal={game.goal}
+          ambitions={opening}
+          idle={game.idle.length}
+          onGovernors={() =>
+            void send({
+              type: 'SetPolicy',
+              factionId: game.playerFactionId ?? '',
+              settlementId: null,
+              policy: 'grow',
+            })
+          }
+          onAmbitions={() => {
+            setOpening(null);
+            void openAmbitions();
+          }}
+          onClose={() => setOpening(null)}
         />
       )}
       {errorNotice && !problem && (

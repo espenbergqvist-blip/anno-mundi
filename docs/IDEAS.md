@@ -50,3 +50,4 @@ Ideas that are out of scope for the current phase. Each needs owner approval bef
   - *A real ending:* the end screen gives a verdict line, the score parts, the achievements earned this run, and buttons for the Chronicle, the Hall and "try a neighbour on Hard".
   - *The money that matters:* lasting things to spend coin on (endowing a landmark, sponsoring a caravan, paying a neighbour's debts for influence). Design with the owner first.
   - *Computer sea invasions* planned over two or three turns (today the computer sails only within one lane).
+  - *Labels that never hide (review 8b):* an enemy capital, or the target of the selected army, always shows its name on the map, even when other names crowd it out.

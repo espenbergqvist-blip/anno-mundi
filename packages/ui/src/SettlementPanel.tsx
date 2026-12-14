@@ -192,19 +192,37 @@ export function SettlementPanel({ s, econ: e, actions, onClose }: SettlementPane
             </div>
           )}
           <div className={styles.statGrid}>
-            <div className={styles.stat}>
-              <small>
-                <Icon name={STAT_GLYPHS.people} size={14} className={styles.statIcon} />
-                {t('econ.population')}
-              </small>
-              <b>{e.population.toLocaleString('en')}</b>
-              <small className={e.growthBpYear < 0 ? styles.bad : styles.good}>
-                {t('econ.growthValue', {
-                  sign: e.growthBpYear >= 0 ? '+' : '',
-                  pct: pct(e.growthBpYear),
-                })}
-              </small>
-            </div>
+            {/* Review 3a: why the town grows or shrinks, part by part. */}
+            <Tip
+              className={styles.hoverInfo}
+              testId="growth-headline"
+              label={`${t('econ.population')} ${e.population}`}
+              card={
+                <Breakdown
+                  title={t('econ.growth')}
+                  total={`${e.growthBpYear >= 0 ? '+' : ''}${pct(e.growthBpYear)}%`}
+                  lines={(e.growthParts ?? []).map((p) => ({
+                    label: t(`econ.growth.${p.key}`),
+                    value: `${signed(Number(pct(p.value)))}%`,
+                    bad: p.value < 0,
+                  }))}
+                />
+              }
+            >
+              <div className={styles.stat}>
+                <small>
+                  <Icon name={STAT_GLYPHS.people} size={14} className={styles.statIcon} />
+                  {t('econ.population')}
+                </small>
+                <b>{e.population.toLocaleString('en')}</b>
+                <small className={e.growthBpYear < 0 ? styles.bad : styles.good}>
+                  {t('econ.growthValue', {
+                    sign: e.growthBpYear >= 0 ? '+' : '',
+                    pct: pct(e.growthBpYear),
+                  })}
+                </small>
+              </div>
+            </Tip>
             <Hover
               icon={STAT_GLYPHS.order}
               label={t('econ.order')}
@@ -222,7 +240,15 @@ export function SettlementPanel({ s, econ: e, actions, onClose }: SettlementPane
                 title={t('econ.order')}
                 term="order"
                 total={`${pct(e.order.total)}%`}
-                note={orderLabel(e.order)}
+                note={
+                  orderLabel(e.order) +
+                  (e.order.riotBp
+                    ? ` · ${t('econ.riotChance', { pct: pct(e.order.riotBp) })}`
+                    : '') +
+                  (e.order.revoltBp
+                    ? ` · ${t('econ.revoltChance', { pct: pct(e.order.revoltBp) })}`
+                    : '')
+                }
                 lines={e.order.parts.map((p) => ({
                   label: t(`econ.order.${p.key}`),
                   term: p.key,

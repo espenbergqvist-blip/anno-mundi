@@ -67,6 +67,28 @@ function Icon({ name }: { name: string }) {
   );
 }
 
+/**
+ * Review 4c (14 December 2026): the chip shows the nearest way to win: towns, Great Cities (long
+ * campaign) or rivals brought down (short campaign), whichever is furthest along.
+ */
+function goalChipText(goal: GoalView): string {
+  const ahead = (n: number, need: number) =>
+    need > 0 && n * goal.settlementsNeeded > goal.settlements * need;
+  if (goal.campaign === 'long' && ahead(goal.greatCities, goal.greatCitiesNeeded))
+    return t('goal.chipGreat', {
+      n: goal.greatCities,
+      need: goal.greatCitiesNeeded,
+      year: goal.endYear,
+    });
+  if (goal.campaign === 'short' && ahead(goal.rivalsEliminated, goal.rivalsNeeded))
+    return t('goal.chipRivals', {
+      n: goal.rivalsEliminated,
+      need: goal.rivalsNeeded,
+      year: goal.endYear,
+    });
+  return t('goal.chip', { n: goal.settlements, need: goal.settlementsNeeded, year: goal.endYear });
+}
+
 export function TopBar({
   game,
   faction,
@@ -133,11 +155,7 @@ export function TopBar({
             year: goal.endYear,
           })}
         >
-          {t('goal.chip', {
-            n: goal.settlements,
-            need: goal.settlementsNeeded,
-            year: goal.endYear,
-          })}
+          {goalChipText(goal)}
         </span>
       )}
       <span className={styles.factionBox} data-testid="faction">

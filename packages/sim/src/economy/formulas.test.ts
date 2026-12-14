@@ -8,6 +8,7 @@ import {
   garrisonUpkeepYear,
   grownPopulation,
   growthBpYear,
+  growthBreakdown,
   majorityReligion,
   orderBreakdown,
   perTurn,
@@ -123,6 +124,18 @@ describe('growth and squalor', () => {
     expect(g).toBe(90 - squalorBp(rules, st.population, 0));
     expect(growthBpYear(world, { ...st, order: 7000 })).toBe(Math.trunc(g / 2));
     expect(growthBpYear(world, { ...st, taxRate: 3 })).toBeLessThan(g);
+  });
+
+  it('the growth breakdown adds up to the growth, with the low-order loss shown', () => {
+    const st = { ...game.settlements['bb']!, order: 10000 };
+    for (const v of [st, { ...st, order: 7000 }, { ...st, taxRate: 3 as const }]) {
+      const b = growthBreakdown(world, v);
+      expect(b.base + b.buildings + b.tax - b.squalor - b.flood - b.lowOrder).toBe(b.total);
+      expect(b.total).toBe(growthBpYear(world, v));
+    }
+    expect(growthBreakdown(world, st).lowOrder).toBe(0);
+    const low = growthBreakdown(world, { ...st, order: 7000 });
+    expect(low.lowOrder).toBe(growthBreakdown(world, st).total - low.total);
   });
 
   it('castles stop at their population cap and population never drops below 1', () => {

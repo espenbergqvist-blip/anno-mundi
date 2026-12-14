@@ -15,6 +15,8 @@ export interface TitleScreenProps {
   continueLabel: string | null;
   onContinue: () => void;
   onNew: () => void;
+  /** Review 4d (14 December 2026): the tutorial straight from the title menu. */
+  onTutorial?: (() => void) | undefined;
   onHotseat: () => void;
   onLoad: () => void;
   onSettings: () => void;
@@ -62,6 +64,7 @@ export function TitleScreen(p: TitleScreenProps) {
         {p.continueLabel !== null &&
           item(t('front.continue'), p.onContinue, 'continue', p.continueLabel)}
         {item(t('front.new'), p.onNew, 'new', t('front.newHint'))}
+        {p.onTutorial && item(t('tutorial.start'), p.onTutorial, 'tutorial')}
         {item(t('front.hotseat'), p.onHotseat, 'hotseat', t('front.hotseatHint'))}
         {item(t('front.load'), p.onLoad, 'load')}
         <div className={fd.menuRow}>
@@ -472,6 +475,10 @@ export function RealmChooser(p: RealmChooserProps) {
               <option value="short">{t('campaign.short')}</option>
             </select>
           </label>
+          {/* Review 4b (14 December 2026): what the level and the campaign mean, under the choices. */}
+          <p className={fd.optionNote} data-testid="chooser-notes">
+            {t(`difficulty.${difficulty}.note`)} {t(`campaign.${campaign}.note`)}
+          </p>
           <label className={fd.check} title={t('newGame.historicalMapsNote')}>
             <input
               type="checkbox"

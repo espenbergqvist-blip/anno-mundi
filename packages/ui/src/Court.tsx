@@ -323,6 +323,14 @@ export function AgentPanel({
         <dd>{a.skill} / 10</dd>
         <dt>{t('army.movement')}</dt>
         <dd>{movePct}%</dd>
+        {a.tradeYear !== undefined && (
+          <>
+            <dt>{t('agent.trade')}</dt>
+            <dd data-testid="merchant-trade">
+              {t('agent.tradeValue', { coin: a.tradeYear, upkeep: a.upkeepYear ?? 0 })}
+            </dd>
+          </>
+        )}
       </dl>
       <p className={styles.note}>{t(`agent.about.${a.kind}`)}</p>
       {a.mine && <p className={styles.note}>{t('agent.howTo')}</p>}

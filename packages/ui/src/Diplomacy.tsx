@@ -60,11 +60,17 @@ export interface DealOptionsView {
   myAllies: { id: string; name: string }[];
 }
 
+const sgn = (n: number) => (n > 0 ? `+${n}` : `${n}`);
+
 export interface DealPreviewView {
   problems: (string | null)[];
   likelihood: 'unlikely' | 'possible' | 'likely' | null;
   attitude: number;
   reason: string | null;
+  /** Review 3b: what the deal is worth to them, item by item, with attitude and fear (computer realms). */
+  worth?: { items: number[]; attitude: number; fear: number; total: number } | null;
+  /** Review 3b: coin added to the offer that would turn a refusal into a yes, if any. */
+  tipCoin?: number | null;
 }
 
 export interface OfferView {
@@ -473,6 +479,9 @@ function DealBuilder({
   actions: DiplomacyActions;
 }) {
   const [items, setItems] = useState<DealItemInput[]>([]);
+  // Review 8c: the most items the offer has held since it was last sent (rows kept open).
+  const [rows, setRows] = useState(0);
+  useEffect(() => setRows((r) => Math.max(r, items.length)), [items.length]);
   const [payFrom, setPayFrom] = useState<'me' | 'them'>('me');
   const [amount, setAmount] = useState(500);
   const [years, setYears] = useState(0);
@@ -730,7 +739,7 @@ function DealBuilder({
           ))}
         </div>
       )}
-      {items.length > 0 && (
+      {(items.length > 0 || rows > 0) && (
         <>
           <h4>{t('deal.yourOffer')}</h4>
           <ul className={styles.list} data-testid="deal-items">
@@ -751,19 +760,46 @@ function DealBuilder({
                 </button>
               </li>
             ))}
+            {/* Review 8c (14 December 2026): removing an item keeps the list's height, so the
+                controls above do not slide under the pointer in a scrolled window. */}
+            {Array.from({ length: Math.max(0, rows - items.length) }, (_, k) => (
+              <li key={`gap${k}`} aria-hidden="true" className={styles.gapRow}>
+                &nbsp;
+              </li>
+            ))}
           </ul>
           <p className={styles.odds} data-testid="deal-likelihood">
             {preview?.likelihood
               ? t(`deal.likelihood.${preview.likelihood}`)
               : t('deal.humanDecides')}
           </p>
+          {preview?.worth && (
+            <p className={styles.odds} data-testid="deal-worth">
+              <small>
+                {t('deal.worth', { total: sgn(preview.worth.total) })}{' '}
+                {[
+                  ...items.map(
+                    (i, k) => `${itemText(i, row)} ${sgn(preview.worth!.items[k] ?? 0)}`,
+                  ),
+                  `${t('deal.worthAttitude')} ${sgn(preview.worth.attitude)}`,
+                  ...(preview.worth.fear
+                    ? [`${t('deal.worthFear')} ${sgn(preview.worth.fear)}`]
+                    : []),
+                ].join(' · ')}
+                {preview.tipCoin
+                  ? ` ${t('deal.tip', { coin: preview.tipCoin.toLocaleString('en') })}`
+                  : ''}
+              </small>
+            </p>
+          )}
           <button
             type="button"
             className={styles.primary}
-            disabled={!!preview?.reason}
+            disabled={!!preview?.reason || items.length === 0}
             onClick={() => {
               actions.onPropose(row.id, items);
               setItems([]);
+              setRows(0);
             }}
             data-testid="deal-propose"
           >

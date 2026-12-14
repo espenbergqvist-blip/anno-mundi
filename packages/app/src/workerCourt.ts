@@ -14,6 +14,7 @@ import {
   isAlive,
   isEligible,
   lawOf,
+  merchantIncomeYear,
   postOf,
   sortedIds,
   validateCommand,
@@ -325,6 +326,13 @@ export function agentDetail(world: World, s: GameState, id: string, me: string |
     ownerColor: colorOf(a.owner),
     mine,
     skill: a.skill,
+    // Review 9 (14 December 2026): what a merchant earns where it stands, against its upkeep.
+    ...(a.kind === 'merchant'
+      ? {
+          tradeYear: merchantIncomeYear(world, a),
+          upkeepYear: world.agents.upkeepByKind[AGENT_KINDS.indexOf(a.kind)] ?? 0,
+        }
+      : {}),
     movement: a.movement,
     fullMovement: world.agents.movementPoints,
     ...colRow(a.tile),

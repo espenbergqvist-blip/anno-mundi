@@ -234,16 +234,37 @@ export function floodLeft(st: SettlementState, part: 'orderBp' | 'growthBp'): nu
 
 /** Growth per year in basis points of population (brief §5.4); halved when order is 60–79%. */
 export function growthBpYear(world: World, st: SettlementState): number {
+  return growthBreakdown(world, st).total;
+}
+
+/** Review 3a (14 December 2026): the parts of a town's yearly growth (bp), for its breakdown card. */
+export function growthBreakdown(
+  world: World,
+  st: SettlementState,
+): {
+  base: number;
+  buildings: number;
+  tax: number;
+  squalor: number;
+  flood: number;
+  /** Growth lost because order is below the normal line (growth is halved). */
+  lowOrder: number;
+  total: number;
+} {
   const r = world.rules;
-  let g =
-    r.growthBaseBp +
-    effect(world, st, 'growthBp') +
-    (r.growthTaxBp[st.taxRate] ?? 0) -
-    squalorBp(r, st.population, effect(world, st, 'healthBp')) -
-    floodLeft(st, 'growthBp');
+  const base = r.growthBaseBp;
+  const buildings = effect(world, st, 'growthBp');
+  const tax = r.growthTaxBp[st.taxRate] ?? 0;
+  const squalor = squalorBp(r, st.population, effect(world, st, 'healthBp'));
+  const flood = floodLeft(st, 'growthBp');
+  let g = base + buildings + tax - squalor - flood;
   const [normal = 8000] = r.orderThresholdsBp;
-  if (g > 0 && st.order < normal) g = Math.trunc(g / 2);
-  return g;
+  let lowOrder = 0;
+  if (g > 0 && st.order < normal) {
+    lowOrder = g - Math.trunc(g / 2);
+    g -= lowOrder;
+  }
+  return { base, buildings, tax, squalor, flood, lowOrder, total: g };
 }
 
 /** Population after one turn of growth, respecting the castle cap; never below 1. */

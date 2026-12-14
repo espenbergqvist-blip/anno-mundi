@@ -124,6 +124,7 @@ export function battleReport(e: BattleRecord, me: string | null, turn = 0): Batt
     events: e.events.map((x) => ({ ...x, caption: eventCaption(x, attacker, defender) })),
     attackerArmy: e.attackerArmy,
     defenderArmy: e.defenderArmy,
+    settlement: e.settlement,
     seed: words.seed,
   };
 }
@@ -205,6 +206,7 @@ export function militaryLines(
         if (involves(e.owner))
           lines.push({
             kind: 'battle',
+            at: e.settlementId,
             mine: true,
             text: t('summary.blockade', { name: nameOf(e.settlementId) }),
           });
@@ -212,6 +214,7 @@ export function militaryLines(
       case 'SettlementCaptured':
         lines.push({
           kind: 'capture',
+          at: e.settlementId,
           ...about(e.from, e.to),
           text: t(e.sacked ? 'summary.sack' : 'summary.capture', {
             to: factionName(e.to),
@@ -249,6 +252,7 @@ export function militaryLines(
       case 'SiegeBegun':
         lines.push({
           kind: 'siege',
+          at: e.settlementId,
           ...about(e.by, e.owner),
           text: t('summary.siegeBegun', {
             by: factionName(e.by),
@@ -259,6 +263,7 @@ export function militaryLines(
       case 'SiegeJoined':
         lines.push({
           kind: 'siege',
+          at: e.settlementId,
           ...about(e.by),
           text: t('summary.siegeJoined', {
             by: factionName(e.by),
@@ -269,6 +274,7 @@ export function militaryLines(
       case 'SiegeLifted':
         lines.push({
           kind: 'siege',
+          at: e.settlementId,
           ...about(e.by),
           text: t('summary.siegeLifted', { settlement: nameOf(e.settlementId) }),
         });
@@ -276,6 +282,7 @@ export function militaryLines(
       case 'Starvation':
         lines.push({
           kind: 'starvation',
+          at: e.settlementId,
           ...about(e.owner),
           text: t('summary.starvation', { settlement: nameOf(e.settlementId), lost: e.lost }),
         });
@@ -283,6 +290,7 @@ export function militaryLines(
       case 'Surrendered':
         lines.push({
           kind: 'capture',
+          at: e.settlementId,
           ...about(e.to, e.from),
           text: t('summary.surrendered', {
             settlement: nameOf(e.settlementId),
@@ -293,6 +301,7 @@ export function militaryLines(
       case 'IndependentBand':
         lines.push({
           kind: 'band',
+          at: e.settlementId,
           mine: false,
           text: t('summary.band', { settlement: nameOf(e.settlementId) }),
         });
@@ -471,12 +480,22 @@ export function fallenRealms(
   me: string | null,
   losses: Readonly<LastLosses>,
   met: readonly string[],
+  /** Review B9: towns the player has not heard of (historical starting maps). */
+  unknown: ReadonlySet<string> = new Set(),
 ): FallenView[] {
   const out: FallenView[] = [];
   for (const e of events) {
     if (e.type !== 'FactionDestroyed' || e.faction === me) continue;
     const loss = e.reason === 'landless' ? losses[e.faction] : undefined;
     const by = loss && loss.by !== 'independent' ? loss.by : null;
+    // Review B9 (14 December 2026): no news of a realm the player has neither met nor heard of.
+    const capital = factionById.get(e.faction)?.capital ?? '';
+    const heardOf =
+      met.includes(e.faction) ||
+      by === me ||
+      (loss ? !unknown.has(loss.settlement) : false) ||
+      (capital !== '' && !unknown.has(capital));
+    if (!heardOf) continue;
     const place =
       (loss && mapMeta.settlements[loss.settlement]) ||
       mapMeta.settlements[factionById.get(e.faction)?.capital ?? ''];

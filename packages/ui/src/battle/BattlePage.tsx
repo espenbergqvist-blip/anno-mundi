@@ -585,15 +585,22 @@ function Commander({
   side,
   general,
   men,
+  garrison = false,
 }: {
   side: BattleReportView['attacker'];
   general: CharacterView | null | undefined;
   men: number;
+  /** Review B3: the town's own garrison defended: its governor led it, never the distant ruler. */
+  garrison?: boolean;
 }) {
-  const ruler = general ? null : rulerOf(side.owner);
+  const ruler = general || garrison ? null : rulerOf(side.owner);
   const face = general ? personOf(general) : ruler;
   const who = general ? general.name : ruler ? (rulerName(side.owner) ?? '') : '';
-  const role = general ? t('bpage.general') : ruler ? t('bpage.ruler') : t('bpage.noLeader');
+  const role = general
+    ? t(garrison ? 'bpage.governor' : 'bpage.general')
+    : ruler
+      ? t('bpage.ruler')
+      : t(garrison ? 'bpage.garrison' : 'bpage.noLeader');
   return (
     <div className={styles.bpCommander} data-testid="battle-commander">
       {face ? (
@@ -770,7 +777,12 @@ export function BattleReport({
             {full && (
               <div className={styles.bpCommanders}>
                 <Commander side={r.attacker} general={generals?.attacker} men={men('attacker')} />
-                <Commander side={r.defender} general={generals?.defender} men={men('defender')} />
+                <Commander
+                  side={r.defender}
+                  general={generals?.defender}
+                  men={men('defender')}
+                  garrison={!r.defenderArmy && !!r.settlement}
+                />
               </div>
             )}
             <h3 className={styles.sectionTitle}>{t('bpage.turning')}</h3>
