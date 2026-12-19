@@ -1,6 +1,19 @@
 # PROGRESS
 
 ## Current phase
+**Multiplayer** (owner request, 19 December 2026; branch `multiplayer`; playtest: `docs/PLAYTEST_MULTIPLAYER.md`). Owner decisions: a small relay on Cloudflare's free plan (1A); an absent player's realm is played by the computer (2A); online, everyone gives orders at the same time with live updates (3A).
+- Title → **Multiplayer** → Host an online game / Host a saved game / Join an online game / Same computer (the old Hot-seat entry is now "Same computer").
+- Every laptop runs the same game; the host puts every order in one sequence and sends it to all, keeps the turn clock (2 min, 5 min or none) and says when the turn resolves. Fingerprints are compared after every turn; a laptop that differs is sent the host's game.
+- One player per realm: greyed out in the lobby (and on one computer), refused by the rules (`seats.ts`: `seatsProblem`, `ownershipProblem`, checked in `newGame` and on every order in the worker).
+- Disconnects: the player is shown "away", the computer leads their realm for the turns they miss (`playTurn(…, away)`), they rejoin by the same link (seat token) and get the host's game. A host whose network drops reconnects with its key.
+- Saves: save format 23 (player names, `meta.session`), migration and fixture `save_v22.json`. Every laptop autosaves; "Host a saved game" lets each player claim their old seat.
+- Relay: `packages/relay` (room logic shared by the Cloudflare adapter and a stand-in relay for development and tests, `npm run relay`); published by `.github/workflows/relay.yml` once the owner adds the Cloudflare secrets; the site learns its address from the repository variable `RELAY_URL`.
+- No new dependency: the relay's WebSocket server for tests is written on Node's own `http`; Cloudflare's publishing tool runs only in its workflow.
+- Golden hash 1c0fb70f8b19c860 → 68b4503c746073e1: only the save format number changed (checked by recomputing with format 22).
+- Tests: rules (seats, ownership, absent realms, save migration), relay over real WebSockets, a headless three-laptop game of 20 turns (time limit, drop and rejoin, a save continued under a new code), browser tests with three browsers online and two players on one computer.
+
+---
+
 **Speed pass 2** (owner request, 6 December 2026; branch `speed-pass-2`; report: `docs/SPEED_PASS_2_REPORT.md`; playtest: `docs/PLAYTEST_SPEED_PASS_2.md`). The game plays out exactly as before: 9 recorded 150-turn games give identical fingerprints after every turn; same save version, saves unchanged.
 - computer turns 1.2–1.3× faster in the whole world (150 turns, seed 1: 66.0 s → 51.2 s), late turns 1.3–1.5×, the slowest turn 1.4–1.8×; regional slice 1.22×;
 - browser: End turn after 100 turns 0.53 s → 0.46 s; loading a turn-100 save 0.31 s → 0.19 s; first order 77 → 56 ms;

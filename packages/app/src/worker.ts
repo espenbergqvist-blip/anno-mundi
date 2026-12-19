@@ -2124,6 +2124,11 @@ const api = {
     if (!turnStart) throw new Error('no game running');
     return resolveTurn(new Set(away));
   },
+  /** Multiplayer: the seats (ids, realms, names) and the turn, without building a whole view. */
+  seats(): { players: GameState['players']; turn: number } {
+    const g = game();
+    return { players: g.players.map((p) => ({ ...p })), turn: g.meta.turn };
+  },
   /** Multiplayer, online: this laptop plays `index` in `players` (its view and its orders). */
   setSeat(index: number | null): WorkerGameView | null {
     seat = index;

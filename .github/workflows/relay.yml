@@ -1,0 +1,34 @@
+# Multiplayer (19 December 2026): publishes the relay (packages/relay) to Cloudflare when it
+# changes on main, or by hand. Needs the repository secrets CLOUDFLARE_API_TOKEN and
+# CLOUDFLARE_ACCOUNT_ID; without them it does nothing.
+name: Relay
+
+on:
+  push:
+    branches: [main]
+    paths: ['packages/relay/**', '.github/workflows/relay.yml']
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    env:
+      CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+      CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: .nvmrc
+      - name: Publish the relay
+        if: env.CLOUDFLARE_API_TOKEN != '' && env.CLOUDFLARE_ACCOUNT_ID != ''
+        working-directory: packages/relay
+        # Cloudflare's own publishing tool, pinned (released 3 December 2026); not a dependency of the game.
+        run: npx --yes wrangler@4.171.0 deploy
+      - name: Not set up yet
+        if: env.CLOUDFLARE_API_TOKEN == '' || env.CLOUDFLARE_ACCOUNT_ID == ''
+        run: echo "The Cloudflare secrets are not set; the relay was not published."

@@ -1,0 +1,141 @@
+/* Multiplayer (19 December 2026): the join form, the lobby box and the players bar. */
+
+.panel {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  z-index: 45;
+  width: min(440px, 92vw);
+  padding: 22px 26px;
+  background: var(--vellum, #efe3c4);
+  color: var(--ink);
+  border-radius: 6px;
+  box-shadow: var(--frame-shadow);
+  font-family: var(--book);
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+.panel h2 {
+  margin: 0;
+  font-family: var(--display);
+}
+.panel label {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  font-size: 14px;
+}
+.panel input {
+  font: inherit;
+  font-size: 18px;
+  padding: 6px 8px;
+  background: var(--input-bg);
+  border: 1px solid #b59a62;
+  border-radius: 3px;
+  color: var(--ink);
+}
+.code {
+  letter-spacing: 0.25em;
+  text-transform: uppercase;
+}
+.row {
+  display: flex;
+  gap: 10px;
+  justify-content: space-between;
+  align-items: center;
+}
+.problem {
+  margin: 0;
+  color: #8a1c12;
+  font-size: 14px;
+}
+.note {
+  margin: 0;
+  font-size: 13px;
+  opacity: 0.8;
+}
+.lobby {
+  font-size: 14px;
+  border: 1px solid rgba(var(--line-rgb), 0.35);
+  border-radius: 4px;
+  padding: 8px 10px;
+  margin-top: 8px;
+}
+.invite {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  flex-wrap: wrap;
+}
+.invite code {
+  font-size: 18px;
+  letter-spacing: 0.2em;
+  font-weight: 700;
+}
+.seatList {
+  list-style: none;
+  margin: 6px 0 0;
+  padding: 0;
+}
+.seatList li {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  justify-content: space-between;
+  padding: 2px 0;
+}
+.away {
+  opacity: 0.55;
+}
+.dot {
+  display: inline-block;
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  margin-right: 6px;
+  border: 1px solid rgba(0, 0, 0, 0.4);
+}
+
+/* In the game: who is still giving orders, and the time left. */
+.bar {
+  position: absolute;
+  top: calc(var(--topbar-h, 44px) + 6px);
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 22;
+  display: flex;
+  gap: 12px;
+  align-items: center;
+  padding: 4px 12px;
+  background: rgba(30, 22, 12, 0.82);
+  color: #f3e6c4;
+  border-radius: 14px;
+  font-family: var(--book);
+  font-size: 13px;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.35);
+}
+.bar ul {
+  display: flex;
+  gap: 10px;
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+.bar li {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  white-space: nowrap;
+}
+.done {
+  opacity: 0.6;
+}
+.clock {
+  font-variant-numeric: tabular-nums;
+  font-weight: 700;
+}
+.clockLow {
+  color: #ff9a7a;
+}

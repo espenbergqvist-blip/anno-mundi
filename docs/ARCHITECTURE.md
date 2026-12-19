@@ -939,3 +939,14 @@ No game rule changed: `packages/sim` and `packages/ai` are untouched, the golden
 - `.github/workflows/visual.yml`: nightly and by hand it compares; started by hand with `refresh` it takes new pictures on GitHub's Linux machine and commits them to the branch. Pictures are only approved from that machine (fonts and software drawing differ on a Mac).
 
 **Playtest kit** (`docs/playtest/`): README, recruiting note, observation script, note sheet, player's form, findings template.
+
+## 43. Multiplayer implementation notes (19 December 2026)
+- **Lockstep, host-sequenced.** Each laptop's worker holds the whole game. `HostSession` (`packages/app/src/net/session.ts`) applies every order (its own and the guests') through one queue and broadcasts each accepted one as `seq`; guests apply the sequence in order (`GuestSession`). The `resolve` message is sent from the same queue, so every order applied before it reaches the guests first. All laptops then run `worker.resolveOnline(away)`.
+- **Ownership.** `worker.command(cmd, playerId)` refuses orders that are not for the player's realm (`ownershipProblem` in `packages/sim/src/seats.ts`) before applying them; `newGame` refuses two players on one realm (`seatsProblem`).
+- **Clock.** The host's main thread keeps the deadline (`Clock`); nothing in sim or ai reads time. The limit is stored in `meta.session.turnLimitSec` so a saved game keeps it. Timer expiry ends every unfinished turn. On one computer, App keeps a per-player countdown that starts after the hand-over screen.
+- **Absent players.** A seat with no connection counts as done; its realm goes in `away`, and `playTurn` lets the computer lead it for that turn only (the seat stays the player's).
+- **Checks and repair.** After the start and every resolve each guest sends `worker.sharedHash()` (fingerprint without `activePlayer`, which differs per laptop); a mismatch, a refused `seq`, or a rejoin makes the host send `worker.snapshot()` (turn-start save + orders so far, gzipped, base64 in 500 000-character parts), restored by `worker.restore`.
+- **Relay.** `packages/relay/src/room.ts` (admit, route, arrival/departure notices; at most 7 guests; ~1 MB messages; host key for reconnecting). `cloudflare.ts`: one Durable Object per game code, WebSocket hibernation, origin allow-list (`ALLOWED_ORIGINS` in `wrangler.toml`), only the host key stored, deleted when the room empties. `local.ts`: the same rooms on `node:http` with a hand-written RFC 6455 frame reader.
+- **Versions.** A guest whose game version differs from the host's is refused (determinism needs identical builds).
+- **Privacy.** The relay sees game messages and the typed display names; no other personal data is sent. Seat tokens and the last name typed live in `localStorage`.
+

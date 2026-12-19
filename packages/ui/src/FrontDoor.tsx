@@ -7,6 +7,12 @@ import { t } from './i18n.ts';
 import { RealmMark } from './emblems/RealmMark.tsx';
 import { RulerPortrait, rulerName } from './portraits/PortraitOf.tsx';
 import fd from './frontdoor.module.css';
+import {
+  LobbyBox,
+  type LobbyOptionsView,
+  type OnlineLobbyProps,
+  type TurnLimitSec,
+} from './Multiplayer.tsx';
 
 // ---- title ----
 
@@ -17,7 +23,8 @@ export interface TitleScreenProps {
   onNew: () => void;
   /** Review 4d (14 December 2026): the tutorial straight from the title menu. */
   onTutorial?: (() => void) | undefined;
-  onHotseat: () => void;
+  /** Multiplayer (19 December 2026): online, or several players on this computer. */
+  onMultiplayer: () => void;
   onLoad: () => void;
   onSettings: () => void;
   onEncyclopedia: () => void;
@@ -65,7 +72,7 @@ export function TitleScreen(p: TitleScreenProps) {
           item(t('front.continue'), p.onContinue, 'continue', p.continueLabel)}
         {item(t('front.new'), p.onNew, 'new', t('front.newHint'))}
         {p.onTutorial && item(t('tutorial.start'), p.onTutorial, 'tutorial')}
-        {item(t('front.hotseat'), p.onHotseat, 'hotseat', t('front.hotseatHint'))}
+        {item(t('mp.title'), p.onMultiplayer, 'multiplayer', t('mp.titleHint'))}
         {item(t('front.load'), p.onLoad, 'load')}
         <div className={fd.menuRow}>
           {item(t('front.settings'), p.onSettings, 'settings')}
@@ -124,10 +131,23 @@ export interface ChooserStart {
   tour: boolean;
   /** Phase 17c-3 (J3): realms start knowing only the world their people knew (on by default). */
   historicalMaps: boolean;
+  /** Multiplayer: each player's time for a turn, in seconds (0 = no limit). */
+  turnLimitSec: TurnLimitSec;
+}
+
+/** Multiplayer online: the lobby inside the chooser. */
+export interface OnlineChooserProps extends OnlineLobbyProps {
+  onPick: (realm: string) => void;
+  /** Host only: the options changed. */
+  onOptions?: (o: LobbyOptionsView) => void;
+  canStart: boolean;
+  onBegin: () => void;
 }
 
 export interface RealmChooserProps {
   hotseat: boolean;
+  /** Multiplayer online (19 December 2026): the lobby; realms other players hold are greyed. */
+  online?: OnlineChooserProps | undefined;
   realms: RealmChoiceView[];
   /** The realm shown on the card (the map click or list choice). */
   selected: string | null;
@@ -171,6 +191,35 @@ export function RealmChooser(p: RealmChooserProps) {
   const [seed, setSeed] = useState(String(p.defaultSeed));
   const [tour, setTour] = useState(true);
   const [more, setMore] = useState(false);
+  const [turnLimit, setTurnLimit] = useState<TurnLimitSec>(0);
+  const online = p.online;
+  const guest = online?.role === 'guest';
+  const lobby = online?.lobby ?? null;
+  const resumed = lobby?.resumed ?? false;
+  // A guest sees the host's choices; the host's choices go to the guests.
+  const shown: LobbyOptionsView =
+    guest && lobby
+      ? lobby.options
+      : {
+          difficulty,
+          campaign,
+          pacing,
+          seed: Number(seed) || 0,
+          historicalMaps,
+          turnLimitSec: turnLimit,
+        };
+  const onOptions = online?.onOptions;
+  useEffect(() => {
+    if (online?.role === 'host' && /^\d{1,9}$/.test(seed))
+      onOptions?.({
+        difficulty,
+        campaign,
+        pacing,
+        seed: Number(seed),
+        historicalMaps,
+        turnLimitSec: turnLimit,
+      });
+  }, [online?.role, onOptions, difficulty, campaign, pacing, seed, historicalMaps, turnLimit]);
   // Hot-seat: one seat per player; clicking a realm fills the active seat.
   const [seats, setSeats] = useState<(string | null)[]>([p.selected, null]);
   const [active, setActive] = useState(0);
@@ -206,6 +255,21 @@ export function RealmChooser(p: RealmChooserProps) {
     );
   const realm = p.realms.find((r) => r.id === p.selected) ?? null;
   const pick = (id: string) => p.onSelect(id);
+  // Each realm has one player: realms held by another seat are greyed out (multiplayer).
+  const takenBy = new Map<string, string>();
+  if (online && lobby)
+    lobby.seats.forEach((st, i) => {
+      if (st.realm && i !== lobby.you) takenBy.set(st.realm, st.name || String(i + 1));
+    });
+  else if (p.hotseat)
+    seats.forEach((r, i) => {
+      if (r && i !== active) takenBy.set(r, t('newGame.hotseatPlayer', { n: i + 1 }));
+    });
+  const onPick = online?.onPick;
+  useEffect(() => {
+    if (p.selected && onPick && !resumed) onPick(p.selected);
+    // Only a new choice is sent.
+  }, [p.selected]);
   // Hot-seat: whatever is chosen (list or map) fills the active seat, then the next seat is active.
   useEffect(() => {
     const id = p.selected;
@@ -218,9 +282,13 @@ export function RealmChooser(p: RealmChooserProps) {
   }, [p.selected]);
   const seatsFull = seats.every((x) => x !== null);
   const validSeed = /^\d{1,9}$/.test(seed);
-  const canStart = validSeed && (p.hotseat ? seatsFull : realm !== null);
-  const start = () =>
-    canStart &&
+  const canStart = online ? online.canStart : validSeed && (p.hotseat ? seatsFull : realm !== null);
+  const start = () => {
+    if (online) {
+      if (online.canStart) online.onBegin();
+      return;
+    }
+    if (!canStart) return;
     p.onStart({
       factions: p.hotseat ? (seats as string[]) : [realm!.id],
       difficulty,
@@ -229,7 +297,9 @@ export function RealmChooser(p: RealmChooserProps) {
       seed: Number(seed),
       tour: !p.hotseat && tour,
       historicalMaps,
+      turnLimitSec: p.hotseat ? turnLimit : 0,
     });
+  };
   const name = (id: string | null) =>
     p.realms.find((r) => r.id === id)?.name ?? t('front.seatEmpty');
 
@@ -246,7 +316,9 @@ export function RealmChooser(p: RealmChooserProps) {
           >
             ‹ {t('front.back')}
           </button>
-          <h2>{p.hotseat ? t('front.hotseat') : t('front.chooseRealm')}</h2>
+          <h2>
+            {online ? t('mp.lobbyTitle') : p.hotseat ? t('mp.local') : t('front.chooseRealm')}
+          </h2>
           <p className={fd.hint}>{t('front.chooseHint')}</p>
         </header>
         <div className={fd.filters}>
@@ -307,6 +379,10 @@ export function RealmChooser(p: RealmChooserProps) {
                 onClick={() => pick(r.id)}
                 data-testid={`realm-${r.id}`}
                 data-sound="select"
+                disabled={takenBy.has(r.id) || resumed}
+                title={
+                  takenBy.has(r.id) ? t('mp.takenBy', { name: takenBy.get(r.id)! }) : undefined
+                }
               >
                 <RealmMark id={r.id} color={r.color} size={28} />
                 <span className={fd.realmName}>
@@ -405,7 +481,9 @@ export function RealmChooser(p: RealmChooserProps) {
           <p className={fd.empty}>{t('front.noRealm')}</p>
         )}
 
-        {p.hotseat && (
+        {online && <LobbyBox {...online} />}
+
+        {p.hotseat && !online && (
           <div className={fd.seats} data-testid="seats">
             <h3>{t('front.players')}</h3>
             {seats.map((s, i) => (
@@ -453,7 +531,8 @@ export function RealmChooser(p: RealmChooserProps) {
           <label>
             {t('newGame.difficulty')}
             <select
-              value={difficulty}
+              value={shown.difficulty}
+              disabled={guest || resumed}
               onChange={(e) => setDifficulty(e.target.value as GameDifficulty)}
               data-testid="chooser-difficulty"
             >
@@ -467,7 +546,8 @@ export function RealmChooser(p: RealmChooserProps) {
           <label>
             {t('newGame.campaign')}
             <select
-              value={campaign}
+              value={shown.campaign}
+              disabled={guest || resumed}
               onChange={(e) => setCampaign(e.target.value as 'short' | 'long')}
               data-testid="chooser-campaign"
             >
@@ -477,18 +557,34 @@ export function RealmChooser(p: RealmChooserProps) {
           </label>
           {/* Review 4b (14 December 2026): what the level and the campaign mean, under the choices. */}
           <p className={fd.optionNote} data-testid="chooser-notes">
-            {t(`difficulty.${difficulty}.note`)} {t(`campaign.${campaign}.note`)}
+            {t(`difficulty.${shown.difficulty}.note`)} {t(`campaign.${shown.campaign}.note`)}
           </p>
+          {(p.hotseat || online) && (
+            <label>
+              {t('mp.turnLimit')}
+              <select
+                value={shown.turnLimitSec}
+                disabled={guest || resumed}
+                onChange={(e) => setTurnLimit(Number(e.target.value) as TurnLimitSec)}
+                data-testid="chooser-turn-limit"
+              >
+                <option value={0}>{t('mp.limitNone')}</option>
+                <option value={120}>{t('mp.limit2')}</option>
+                <option value={300}>{t('mp.limit5')}</option>
+              </select>
+            </label>
+          )}
           <label className={fd.check} title={t('newGame.historicalMapsNote')}>
             <input
               type="checkbox"
-              checked={historicalMaps}
+              checked={shown.historicalMaps}
+              disabled={guest || resumed}
               onChange={(e) => setHistoricalMaps(e.target.checked)}
               data-testid="chooser-historical-maps"
             />
             {t('newGame.historicalMaps')}
           </label>
-          {!p.hotseat && (
+          {!p.hotseat && !online && (
             <label className={fd.check}>
               <input
                 type="checkbox"
@@ -507,7 +603,7 @@ export function RealmChooser(p: RealmChooserProps) {
           >
             {more ? '▾' : '▸'} {t('front.more')}
           </button>
-          {more && (
+          {more && !guest && !resumed && (
             <div className={fd.moreBox}>
               <label>
                 {t('newGame.pacing')}
@@ -532,27 +628,31 @@ export function RealmChooser(p: RealmChooserProps) {
                   data-testid="chooser-seed"
                 />
               </label>
-              <button
-                type="button"
-                className={fd.linkButton}
-                onClick={p.onMoreOptions}
-                data-testid="chooser-classic"
-              >
-                {t('front.classic')}
-              </button>
+              {!online && (
+                <button
+                  type="button"
+                  className={fd.linkButton}
+                  onClick={p.onMoreOptions}
+                  data-testid="chooser-classic"
+                >
+                  {t('front.classic')}
+                </button>
+              )}
             </div>
           )}
         </div>
-        <button
-          type="button"
-          className={fd.begin}
-          disabled={!canStart}
-          onClick={start}
-          data-testid="chooser-start"
-          data-sound="seal"
-        >
-          {t('front.begin')}
-        </button>
+        {!guest && (
+          <button
+            type="button"
+            className={fd.begin}
+            disabled={!canStart}
+            onClick={start}
+            data-testid="chooser-start"
+            data-sound="seal"
+          >
+            {t('front.begin')}
+          </button>
+        )}
       </section>
     </div>
   );

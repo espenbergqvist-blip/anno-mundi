@@ -52,3 +52,8 @@ Ideas that are out of scope for the current phase. Each needs owner approval bef
   - *Computer sea invasions* planned over two or three turns (today the computer sails only within one lane).
   - *Labels that never hide (review 8b):* an enemy capital, or the target of the selected army, always shows its name on the map, even when other names crowd it out.
   - *More regional decisions (batch 4 follow-up):* today one `region_*` decision per culture group, so a quiet realm sees the same one again after a few quiet stretches; add 4–6 per region, split by era.
+- **From multiplayer (19 December 2026):**
+  - *Chat between players* inside the game (today, players talk by their own voice or chat app).
+  - *Turns in order for realms at war with each other* (everyone else at once), if racing to a town ever feels unfair.
+  - *Hidden information online:* every laptop holds the whole game (so all compute the same result); a player with the browser's developer tools could read what fog hides. Sending each player only their own view from the host would close this, at the cost of rebuilding how every screen gets its data.
+  - *The host's laptop closing for good mid-turn:* today the guests wait, and someone hosts again from their latest autosave (orders of the unfinished turn are lost). The host could hand the game to a guest automatically.

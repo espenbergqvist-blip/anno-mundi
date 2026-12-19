@@ -96,8 +96,10 @@ export {
   type RealmChoiceView,
   type RealmCardView,
   type ChooserStart,
+  type OnlineChooserProps,
   type VignetteView,
 } from './FrontDoor.tsx';
+export * from './Multiplayer.tsx';
 export { CreditsRoll, type CreditsRollSection } from './CreditsRoll.tsx';
 export { HallWindow, type HallRowView } from './Hall.tsx';
 export { AchievementNotice, AchievementsWindow, type AchievementRowView } from './Achievements.tsx';
