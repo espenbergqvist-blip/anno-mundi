@@ -1,3 +1,4 @@
+import type { SessionInfo } from './seats.ts';
 import type { Pacing } from './calendar.ts';
 import type { WinterSeverity } from './climate.ts';
 import type { FactionState, SettlementState } from './economy/state.ts';
@@ -27,12 +28,14 @@ import type { Campaign, Outcome } from './victory.ts';
 export const DIFFICULTIES = ['easy', 'normal', 'hard', 'very_hard'] as const;
 export type Difficulty = (typeof DIFFICULTIES)[number];
 
-export const SAVE_VERSION = 22;
+export const SAVE_VERSION = 23;
 
 export interface PlayerSlot {
   id: string;
   /** null = observer (no faction). */
   factionId: string | null;
+  /** Multiplayer (19 December 2026): the name the player typed, if any (shown to the others). */
+  name?: string;
 }
 
 export interface GameState {
@@ -65,6 +68,8 @@ export interface GameState {
     activePlayer?: number;
     /** Phase 17c-3 (J3): realms start knowing only the world their people knew (New game option). */
     historicalMaps?: boolean;
+    /** Multiplayer (save format 23): online or on one computer, and the turn time limit. */
+    session?: SessionInfo;
   };
   /** Rule numbers copied from balance.json at game start, so a save replays with its own rules. */
   rules: {

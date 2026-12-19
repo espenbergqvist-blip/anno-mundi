@@ -293,4 +293,16 @@ describe('starting maps of the known world (Phase 17c-3)', () => {
     expect(r.save.state.meta.pacing).toBe(2);
     expect(r.save.state.settlements).toEqual(raw.state.settlements);
   });
+
+  it('a format 22 save loads as format 23, with no session and unnamed players', () => {
+    const raw = fixture(22);
+    const r = readSave(raw, ctx);
+    expect(r.ok).toBe(true);
+    if (!r.ok) return;
+    expect(r.migratedFrom).toBe(22);
+    expect(r.save.saveVersion).toBe(SAVE_VERSION);
+    expect(r.save.state.meta.session).toBeUndefined();
+    expect(r.save.state.players).toEqual(raw.state.players);
+    expect(r.save.state.settlements).toEqual(raw.state.settlements);
+  });
 });
