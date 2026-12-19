@@ -65,6 +65,13 @@ export const GameStateSchema = z
         activePlayer: z.number().int().min(0).max(7).optional(),
         historicalMaps: z.boolean().optional(),
         humanFactions: z.array(z.string()).optional(),
+        session: z
+          .object({
+            mode: z.enum(['online', 'local']),
+            turnLimitSec: z.union([z.literal(0), z.literal(120), z.literal(300)]),
+          })
+          .strict()
+          .optional(),
         outcome: z
           .object({
             kind: z.enum(['victory', 'defeat', 'ended']),
@@ -88,7 +95,15 @@ export const GameStateSchema = z
       .strict(),
     rng: z.tuple([U32, U32, U32, U32]),
     players: z
-      .array(z.object({ id: z.string().min(1), factionId: z.string().nullable() }).strict())
+      .array(
+        z
+          .object({
+            id: z.string().min(1),
+            factionId: z.string().nullable(),
+            name: z.string().max(24).optional(),
+          })
+          .strict(),
+      )
       .min(1),
     factions: z.record(
       z.string(),
@@ -895,6 +910,17 @@ export const MIGRATIONS: Readonly<
     const meta = state['meta'] as Json;
     const migrated: Json = { ...state, meta: { ...meta, saveVersion: 22 } };
     return { ...save, saveVersion: 22, state: migrated, stateHash: hashState(migrated) };
+  },
+  /**
+   * v22 → v23 (multiplayer, 19 December 2026): players may carry a name, and a game may record how
+   * it is played (online or on one computer) and its turn time limit. Older games have neither:
+   * only the version changes (a hot-seat game is a game on one computer without a limit).
+   */
+  22: (save) => {
+    const state = save['state'] as Json;
+    const meta = state['meta'] as Json;
+    const migrated: Json = { ...state, meta: { ...meta, saveVersion: 23 } };
+    return { ...save, saveVersion: 23, state: migrated, stateHash: hashState(migrated) };
   },
   16: (save) => {
     const state = save['state'] as Json;

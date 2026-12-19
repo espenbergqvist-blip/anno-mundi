@@ -36,6 +36,11 @@ export function playTurn(
   military?: MilitarySettings,
   court?: CourtSettings,
   diplomacy?: DiplomacySettings,
+  /**
+   * Multiplayer (19 December 2026): human realms whose player is away this turn (disconnected);
+   * the computer leads them for this turn. Every laptop must be given the same set.
+   */
+  away: ReadonlySet<string> = new Set(),
 ): PlayTurnResult {
   // The turn is played once, step by step (speed pass, December 2026): each realm's orders are
   // applied as they are chosen and the state they arrive at is the result. (Before, the finished
@@ -44,7 +49,7 @@ export function playTurn(
   const turn = new TurnInProgress(world, state);
   turn.apply(playerCommands.filter((c) => c.type !== 'EndTurn'));
   const humans = new Set(
-    state.players.map((p) => p.factionId).filter((f): f is string => f !== null),
+    state.players.map((p) => p.factionId).filter((f): f is string => f !== null && !away.has(f)),
   );
   const aiWork: Record<string, number> = {};
   for (const f of stableIds(turn.state.factions)) {

@@ -138,3 +138,27 @@ describe('economy AI', () => {
     for (const f of Object.values(s.factions)) expect(f.negativeTurns).toBe(0);
   });
 });
+
+describe('multiplayer: an absent player (19 December 2026)', () => {
+  it('the computer leads the realm of a player who is away, and only for that turn', () => {
+    const world = testWorld();
+    const s = testGame(world, 1, 'alpha');
+    const end: Command[] = [{ type: 'EndTurn', playerId: 'p1' }];
+    const here = playTurn(world, s, end, settings);
+    expect(here.aiWork['alpha']).toBeUndefined();
+    const away = playTurn(
+      world,
+      s,
+      end,
+      settings,
+      undefined,
+      undefined,
+      undefined,
+      undefined,
+      new Set(['alpha']),
+    );
+    expect(away.aiWork['alpha']).toBeDefined();
+    // The seat stays the player's.
+    expect(away.state.players).toEqual(s.players);
+  });
+});

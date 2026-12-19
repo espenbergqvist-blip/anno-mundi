@@ -4,6 +4,7 @@ export * from './commands.ts';
 export * from './events.ts';
 export * from './hash.ts';
 export * from './newGame.ts';
+export * from './seats.ts';
 export * from './replay.ts';
 export * from './rng.ts';
 export * from './save.ts';

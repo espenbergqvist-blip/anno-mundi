@@ -39,6 +39,9 @@ jobs:
           COVERAGE_RUN: '1'
       - name: Build and size budget
         run: npm run build
+        env:
+          # Multiplayer: the relay's address (a repository variable, set once the relay is up).
+          VITE_RELAY_URL: ${{ vars.RELAY_URL }}
       - name: Package site for GitHub Pages
         if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
         uses: actions/upload-pages-artifact@v5

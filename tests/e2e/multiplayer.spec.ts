@@ -1,0 +1,129 @@
+import { expect, test, type Browser, type Page } from '@playwright/test';
+
+/**
+ * Multiplayer (19 December 2026): three browsers play one online game through the stand-in relay
+ * (started by the Playwright config on port 8788), and two players share one computer.
+ */
+const RELAY = 'ws://localhost:8788';
+const BASE = `/?scenario=regional_slice&relay=${encodeURIComponent(RELAY)}`;
+
+function collectErrors(page: Page): string[] {
+  const errors: string[] = [];
+  page.on('pageerror', (e) => errors.push(e.message));
+  page.on('console', (m) => {
+    if (m.type() === 'error') errors.push(m.text());
+  });
+  return errors;
+}
+
+async function newPage(browser: Browser): Promise<Page> {
+  const ctx = await browser.newContext();
+  return ctx.newPage();
+}
+
+const sharedHash = (page: Page) =>
+  page.evaluate(() =>
+    (window as unknown as { __anno: { sharedHash(): Promise<string> } }).__anno.sharedHash(),
+  );
+
+test('three players host, join and play an online game in step', async ({ browser }) => {
+  test.setTimeout(300_000);
+  const host = await newPage(browser);
+  const errors = collectErrors(host);
+  await host.goto(BASE);
+  await expect(host.getByTestId('title-screen')).toBeVisible({ timeout: 30_000 });
+  await host.getByTestId('title-multiplayer').click();
+  await host.getByTestId('mp-host').click();
+  await host.getByTestId('mp-host-name').fill('Ada');
+  await host.getByTestId('mp-host-go').click();
+  const code = (await host.getByTestId('mp-invite-code').textContent({ timeout: 30_000 }))!.trim();
+  expect(code).toMatch(/^[A-Z2-9]{6}$/);
+
+  // Two friends follow the invite link.
+  const guests: Page[] = [];
+  for (const name of ['Bea', 'Cid']) {
+    const g = await newPage(browser);
+    errors.push(...collectErrors(g));
+    await g.goto(`${BASE}&join=${code}`);
+    await expect(g.getByTestId('mp-code')).toHaveValue(code, { timeout: 30_000 });
+    await g.getByTestId('mp-name').fill(name);
+    await g.getByTestId('mp-join-go').click();
+    await expect(g.getByTestId('mp-lobby')).toBeVisible({ timeout: 30_000 });
+    guests.push(g);
+  }
+  const [bea, cid] = guests as [Page, Page];
+  await expect(host.getByTestId('mp-seats')).toContainText('Cid', { timeout: 15_000 });
+
+  // The host sets a time limit; the guests see it but cannot change it.
+  await host.getByTestId('chooser-turn-limit').selectOption('120');
+  await expect(bea.getByTestId('chooser-turn-limit')).toHaveValue('120');
+  await expect(bea.getByTestId('chooser-turn-limit')).toBeDisabled();
+  await expect(bea.getByTestId('chooser-start')).toHaveCount(0);
+
+  // Each realm has one player: the host's realm is greyed out for the others.
+  await host.getByTestId('realm-byzantium').click();
+  await expect(bea.getByTestId('realm-byzantium')).toBeDisabled();
+  await bea.getByTestId('realm-fatimids').click();
+  await expect(cid.getByTestId('realm-fatimids')).toBeDisabled();
+  await cid.getByTestId('realm-bulgaria').click();
+  await expect(host.getByTestId('mp-seats')).toContainText('Bulgaria');
+  const begin = host.getByTestId('chooser-start');
+  await expect(begin).toBeEnabled();
+  await begin.click();
+
+  // Everyone is in the game, each in their own realm, with the players bar and the clock.
+  const all = [host, bea, cid];
+  const realms = ['Byzantine', 'Fatimid', 'Bulgaria'];
+  for (const [i, p] of all.entries()) {
+    await expect(p.getByTestId('faction')).toContainText(realms[i]!, { timeout: 60_000 });
+    await expect(p.getByTestId('mp-bar')).toBeVisible();
+    await expect(p.getByTestId('mp-clock')).toBeVisible();
+  }
+  await expect(host.getByTestId('mp-player-1')).toHaveAttribute('data-state', 'playing');
+
+  // A player cannot give orders for another player's realm.
+  const steal = await bea.evaluate(() =>
+    (window as unknown as { __anno: { send(c: unknown): Promise<unknown> } }).__anno.send({
+      type: 'SetPolicy',
+      factionId: 'byzantium',
+      settlementId: null,
+      policy: 'grow',
+    }),
+  );
+  expect(steal).toBe(null);
+
+  // Bea ends her turn: the host sees it; the turn waits for the others.
+  await bea.getByTestId('end-turn').click();
+  await expect(host.getByTestId('mp-player-1')).toHaveAttribute('data-state', 'done');
+  await expect(bea.getByTestId('mp-waiting-others')).toBeVisible();
+  await expect(host.getByTestId('turn')).toContainText('Turn 0');
+  await host.getByTestId('end-turn').click();
+  await cid.getByTestId('end-turn').click();
+  for (const p of all)
+    await expect(p.getByTestId('turn')).toContainText('Turn 1', { timeout: 60_000 });
+
+  // The three games are the same.
+  await expect.poll(async () => new Set(await Promise.all(all.map(sharedHash))).size).toBe(1);
+  expect(errors.filter((e) => !/favicon|ResizeObserver/.test(e))).toEqual([]);
+  await Promise.all(all.map((p) => p.context().close()));
+});
+
+test('two players on one computer: realms greyed, a turn clock', async ({ page }) => {
+  test.setTimeout(120_000);
+  await page.goto('/?scenario=regional_slice');
+  await expect(page.getByTestId('title-screen')).toBeVisible({ timeout: 30_000 });
+  await page.getByTestId('title-multiplayer').click({ timeout: 30_000 });
+  await page.getByTestId('mp-local').click();
+  await page.getByTestId('realm-venice').click();
+  await expect(page.getByTestId('realm-venice')).toBeDisabled();
+  await page.getByTestId('realm-cordoba').click();
+  await page.getByTestId('chooser-turn-limit').selectOption('120');
+  await page.getByTestId('chooser-start').click();
+  await expect(page.getByTestId('faction')).toContainText('Venice', { timeout: 60_000 });
+  await expect(page.getByTestId('mp-clock')).toContainText(/^⏳ (2:00|1:5\d)$/);
+  await page.getByTestId('end-turn').click();
+  await expect(page.getByTestId('handover')).toBeVisible();
+  await page.getByTestId('handover-ready').click();
+  await expect(page.getByTestId('faction')).toContainText('Córdoba');
+  await expect(page.getByTestId('mp-clock')).toBeVisible();
+});

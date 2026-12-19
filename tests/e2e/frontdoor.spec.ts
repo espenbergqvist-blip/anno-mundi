@@ -93,15 +93,19 @@ test('Continue goes straight back into the autosaved game', async ({ page }) => 
 test('hot-seat seats fill from the list; sound settings are kept', async ({ page }) => {
   test.setTimeout(90_000);
   await page.goto('/?scenario=regional_slice');
-  await page.getByTestId('title-hotseat').click();
+  await page.getByTestId('title-multiplayer').click();
+  await page.getByTestId('mp-local').click();
   const start = page.getByTestId('chooser-start');
   await expect(start).toBeDisabled();
   await page.getByTestId('realm-byzantium').click();
+  // Multiplayer: a realm another seat holds is greyed out.
+  await expect(page.getByTestId('realm-byzantium')).toBeDisabled();
   await page.getByTestId('realm-bulgaria').click();
   await expect(page.getByTestId('seats')).toContainText('Byzantine');
   await expect(page.getByTestId('seats')).toContainText('Bulgaria');
   await expect(start).toBeEnabled();
   await page.getByTestId('chooser-back').click();
+  await page.getByTestId('mp-back').click();
   // Settings → Sound from the title.
   await page.getByTestId('title-settings').click();
   await expect(page.getByTestId('sound-settings')).toBeVisible();

@@ -2,7 +2,12 @@ import { defineConfig } from 'vitest/config';
 
 export default defineConfig({
   test: {
-    include: ['packages/*/src/**/*.test.ts', 'tests/sim/**/*.test.ts', 'tools/**/*.test.ts'],
+    include: [
+      'packages/*/src/**/*.test.ts',
+      'tests/sim/**/*.test.ts',
+      'tests/multiplayer/**/*.test.ts',
+      'tools/**/*.test.ts',
+    ],
     environment: 'node',
     setupFiles: ['tests/setup/verify.ts'],
     coverage: {

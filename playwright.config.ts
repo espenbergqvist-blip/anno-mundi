@@ -108,10 +108,20 @@ export default defineConfig({
     ...otherEngines,
     ...visual,
   ],
-  webServer: {
-    command: 'npx vite preview --config packages/app/vite.config.ts --port 4173 --strictPort',
-    url: 'http://localhost:4173',
-    reuseExistingServer: !process.env['CI'],
-    timeout: 60_000,
-  },
+  webServer: [
+    {
+      command: 'npx vite preview --config packages/app/vite.config.ts --port 4173 --strictPort',
+      url: 'http://localhost:4173',
+      reuseExistingServer: !process.env['CI'],
+      timeout: 60_000,
+    },
+    {
+      // Multiplayer (19 December 2026): the stand-in relay for the online tests.
+      command: 'npx tsx tools/relay-local.ts',
+      env: { RELAY_PORT: '8788' },
+      url: 'http://localhost:8788',
+      reuseExistingServer: !process.env['CI'],
+      timeout: 30_000,
+    },
+  ],
 });

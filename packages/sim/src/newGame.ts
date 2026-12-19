@@ -18,6 +18,7 @@ import { launchShip } from './military/fleets.ts';
 import { refreshTechBonus, startingTechs } from './tech/tech.ts';
 import type { Campaign } from './victory.ts';
 import { inCulture } from './culture.ts';
+import { seatsProblem, type SessionInfo } from './seats.ts';
 
 export interface NewGameConfig {
   scenarioId: string;
@@ -40,6 +41,8 @@ export interface NewGameConfig {
    * and `world.knowledge`). Fixed for the game.
    */
   historicalMaps?: boolean;
+  /** Multiplayer (19 December 2026): online or on one computer, and the turn time limit. */
+  session?: SessionInfo;
 }
 
 /** The culture's cheapest infantry unit recruitable from barracks level 1, used for starting garrisons. */
@@ -109,6 +112,9 @@ export function initialSettlement(
 
 export function newGame(world: World, config: NewGameConfig): GameState {
   if (config.players.length === 0) throw new Error('at least one player slot is required');
+  // Multiplayer: every realm has at most one player.
+  const seats = seatsProblem(config.players);
+  if (seats) throw new Error(`players: ${seats}`);
   const weightsProblem = validateSeverityWeights(config.winterSeverityBp);
   if (weightsProblem) throw new Error(`winterSeverityBp: ${weightsProblem}`);
   const [winterSeverity, rngAfterWinter] = rollWinterSeverity(
@@ -167,6 +173,7 @@ export function newGame(world: World, config: NewGameConfig): GameState {
       campaign: config.campaign ?? 'long',
       humanFactions: config.players.flatMap((p) => (p.factionId ? [p.factionId] : [])),
       ...(config.historicalMaps ? { historicalMaps: true } : {}),
+      ...(config.session ? { session: { ...config.session } } : {}),
     },
     rules: {
       winterSeverityBp: [...config.winterSeverityBp],

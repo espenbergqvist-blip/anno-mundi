@@ -89,6 +89,13 @@ import {
   type AdvisorView,
   IdleSettlements,
   Handover,
+  HostForm,
+  JoinForm,
+  MultiplayerMenu,
+  PlayersBar,
+  useCountdown,
+  type LobbyOptionsView,
+  type LobbyView,
   NewGameDialog,
   SaveDialog,
   SettlementPanel,
@@ -191,6 +198,25 @@ import {
 import { handleGameKey } from './keyboard.ts';
 import { focusFirstIn, installFocusManager } from './focus.ts';
 import { loadRelief } from './mapData.ts';
+import {
+  browserClock,
+  GuestSession,
+  HostSession,
+  type Hooks,
+  type Notice,
+  type TurnStatus,
+} from './net/session.ts';
+import { cleanCode, connect, isGameCode, newGameCode, newSecret } from './net/link.ts';
+import {
+  inviteLink,
+  keepName,
+  relayUrl,
+  savedName,
+  tokenFor,
+  workerEngine,
+  type CommandResult,
+  type ResolveResult,
+} from './multiplayer.ts';
 import { setColourBlind } from './colors.ts';
 import {
   buildingById,
@@ -682,10 +708,16 @@ const TITLE_STOPS = [
 
 /** World sounds on the title screen: wind, sea and gulls only, so the first page stays light. */
 const TITLE_LOOPS = ['amb_wind', 'amb_ocean', 'amb_gulls', 'amb_desert_wind'] as const;
-type Screen = 'title' | 'choose' | 'tour' | 'game';
+type Screen = 'title' | 'choose' | 'tour' | 'game' | 'mp' | 'mpHost' | 'mpJoin';
+
+/** Multiplayer online (19 December 2026): this laptop's session. */
+type Net =
+  | { role: 'host'; session: HostSession<CommandResult, ResolveResult>; code: string; key: string }
+  | { role: 'guest'; session: GuestSession<CommandResult, ResolveResult>; code: string };
 /** Straight into the game when the address asks for it (tests, the tutorial, a scenario switch). */
 function initialScreen(): Screen {
   const q = new URLSearchParams(window.location.search);
+  if (q.has('join')) return 'mpJoin';
   return q.has('notitle') || q.has('tutorial') || q.has('resume') ? 'game' : 'title';
 }
 
@@ -733,6 +765,22 @@ export function App({ map, worker }: { map: MapInput; worker: Comlink.Remote<Wor
   /** Where the licence window returns to: the credits roll or Settings (Phase 16a). */
   const creditsBack = useRef<Dialog>('settings');
   const [hotseatChoice, setHotseatChoice] = useState(false);
+  // Multiplayer online (19 December 2026).
+  const netRef = useRef<Net | null>(null);
+  const [netRole, setNetRole] = useState<'host' | 'guest' | null>(null);
+  const [netCode, setNetCode] = useState('');
+  const [lobby, setLobby] = useState<LobbyView | null>(null);
+  const [netProblem, setNetProblem] = useState<string | null>(null);
+  const [netBusy, setNetBusy] = useState(false);
+  const [turnStatus, setTurnStatus] = useState<{ s: TurnStatus; at: number } | null>(null);
+  /** "Host a saved game": the next game loaded opens a lobby instead of starting. */
+  const [hostingSaved, setHostingSaved] = useState(false);
+  const hostingSavedRef = useRef(false);
+  hostingSavedRef.current = hostingSaved;
+  const [mpName, setMpName] = useState(savedName);
+  const mpNameRef = useRef(mpName);
+  mpNameRef.current = mpName;
+  const hostOnlineRef = useRef(async (_name: string, _resumed: boolean) => {});
   const [choice, setChoice] = useState<string | null>(null);
   const [tour, setTour] = useState<{
     faction: string;
@@ -875,9 +923,20 @@ export function App({ map, worker }: { map: MapInput; worker: Comlink.Remote<Wor
       campaign: 'short' | 'long' = 'long',
       others: string[] = [],
       historicalMaps = false,
+      /** Multiplayer on one computer: the turn time limit (seconds, 0 = none). */
+      turnLimitSec: 0 | 120 | 300 = 0,
     ) => {
       setGame(
-        await worker.newGame(seed, pacing, factionId, difficulty, campaign, others, historicalMaps),
+        await worker.newGame(
+          seed,
+          pacing,
+          factionId,
+          difficulty,
+          campaign,
+          others,
+          historicalMaps,
+          others.length ? { session: { mode: 'local', turnLimitSec } } : {},
+        ),
       );
       lastTurn.current = null;
       setHandover(null);
@@ -976,6 +1035,10 @@ export function App({ map, worker }: { map: MapInput; worker: Comlink.Remote<Wor
           const tile = mapMeta.settlements[id];
           if (tile) v.centerOn(tile.col, tile.row);
         },
+        /** Multiplayer (checks): the game's fingerprint, the same on every laptop of a game. */
+        sharedHash: () => worker.sharedHash(),
+        /** Multiplayer (checks): gives an order the way the interface does (through the host online). */
+        send: (cmd: Command) => sendRef.current(cmd),
         /** Phase 15a: announces a crisis now, so its card can be seen (checks and screenshots). */
         crisis: async (id: string) => {
           const v = await worker.debugWarnCrisis(id);
@@ -1440,19 +1503,20 @@ export function App({ map, worker }: { map: MapInput; worker: Comlink.Remote<Wor
 
   const playCineRef = useRef(playCinematic);
   playCineRef.current = playCinematic;
-  const endTurn = useCallback(async () => {
-    if (busy || !game) return;
-    setBusy(true);
-    audio.play('endTurn');
-    try {
-      const r = await worker.endTurn();
+  /** What follows a resolved turn (or a hot-seat hand-over): summaries, notices, the autosave. */
+  const finishTurn = useCallback(
+    async (r: Awaited<ReturnType<WorkerApi['endTurn']>>) => {
+      const before = gameRef.current;
       // Phase 17a (M8): who took each realm's last town, and whom the player had met before the turn.
       const metBefore = gameRef.current?.contacts ?? [];
       const unknownBefore = new Set(gameRef.current?.unknown ?? []);
       noteLosses(lastLosses.current, r.events);
       // Phase 16b: achievements met this turn; new ones are kept in this browser and announced.
-      if (Object.values(r.achievements).some((x) => x.length)) {
-        const got = recordEarned(r.achievements, {
+      // Online, each laptop keeps only its own player's achievements and Hall entries.
+      const mineOnly = netRef.current ? r.view.playerFactionId : null;
+      const earnedNow = mineOnly ? { [mineOnly]: r.achievements[mineOnly] ?? [] } : r.achievements;
+      if (Object.values(earnedNow).some((x) => x.length)) {
+        const got = recordEarned(earnedNow, {
           year: r.view.year,
           turn: r.view.turn,
           difficulty: r.difficulty,
@@ -1477,7 +1541,7 @@ export function App({ map, worker }: { map: MapInput; worker: Comlink.Remote<Wor
       // Phase 16b: a campaign that has just ended enters the Hall of Chronicles, for every player.
       if (outcomeArrived(gameRef.current?.outcome, r.view.outcome))
         for (const p of r.view.hotseat.players)
-          if (p.factionId)
+          if (p.factionId && (!mineOnly || p.factionId === mineOnly))
             void placeInHall(p.factionId, r.view.outcome).then(
               (ok) =>
                 ok &&
@@ -1600,12 +1664,29 @@ export function App({ map, worker }: { map: MapInput; worker: Comlink.Remote<Wor
         }
       }
       // Phase 14b: one great moment of the turn, if any, gets a short flight (3D, Settings switch).
-      if (resolved && !r.handover && is3d && settings.cinematics)
-        playCinematic(game, r.view, r.events, r.labels);
+      if (resolved && !r.handover && is3d && settings.cinematics && before)
+        playCinematic(before, r.view, r.events, r.labels);
       // The autosave follows once the screen has asked for its new picture (speed pass): it used
       // to go first and hold the map, the panels and the End turn button back while it packed.
       const packed = worker.save(__GAME_VERSION__);
       window.setTimeout(() => void autosave(packed), AUTOSAVE_DELAY_MS);
+    },
+    [worker, autosave, is3d, settings.cinematics, playCinematic, flash],
+  );
+
+  const endTurn = useCallback(async () => {
+    if (busy || !game) return;
+    // Online: this player is done; the host resolves the turn when everyone is (or time is up).
+    const net = netRef.current;
+    if (net) {
+      audio.play('endTurn');
+      net.session.endTurn();
+      return;
+    }
+    setBusy(true);
+    audio.play('endTurn');
+    try {
+      await finishTurn(await worker.endTurn());
     } catch (err) {
       // Review Q19: say so plainly; the error report still opens from the rethrow.
       flash(t('status.turnFailed'));
@@ -1613,7 +1694,7 @@ export function App({ map, worker }: { map: MapInput; worker: Comlink.Remote<Wor
     } finally {
       setBusy(false);
     }
-  }, [busy, game, worker, autosave, is3d, settings.cinematics, playCinematic]);
+  }, [busy, game, worker, finishTurn, flash]);
 
   // Phase 12b: a wax seal presses where a confirming order was given (build, recruit, treaty, war).
   const lastPointer = useRef({ x: 0, y: 0 });
@@ -1631,7 +1712,9 @@ export function App({ map, worker }: { map: MapInput; worker: Comlink.Remote<Wor
 
   const send = useCallback(
     async (cmd: Command): Promise<GameEvent[] | null> => {
-      const r = await worker.command(cmd);
+      // Online, the order goes through the host, which puts it in everyone's sequence.
+      const net = netRef.current;
+      const r = net ? await net.session.submit(cmd) : await worker.command(cmd);
       if (r.ok) {
         noteLosses(lastLosses.current, r.events);
         setGame(r.view);
@@ -1652,6 +1735,9 @@ export function App({ map, worker }: { map: MapInput; worker: Comlink.Remote<Wor
     },
     [worker, flash, tutorialHit],
   );
+
+  const sendRef = useRef(send);
+  sendRef.current = send;
 
   // ---- Armies (Phase 3) ----
   const me = game?.playerFactionId ?? null;
@@ -2640,6 +2726,13 @@ export function App({ map, worker }: { map: MapInput; worker: Comlink.Remote<Wor
       setSelected(null);
       setArmySel(null);
       setSummary(null);
+      // Multiplayer: a saved game to host opens the lobby, where each player claims their seat.
+      if (hostingSavedRef.current) {
+        setHostingSaved(false);
+        setDialog(null);
+        await hostOnlineRef.current(mpNameRef.current, true);
+        return null;
+      }
       // Phase 11: a load from the title screen goes straight into the game, at the realm's capital.
       viewRef.current?.stopFlight?.();
       setScreen('game');
@@ -3260,6 +3353,7 @@ export function App({ map, worker }: { map: MapInput; worker: Comlink.Remote<Wor
           c.campaign,
           c.factions.slice(1),
           c.historicalMaps,
+          c.turnLimitSec,
         ),
       );
       setPolitical(false);
@@ -3282,6 +3376,266 @@ export function App({ map, worker }: { map: MapInput; worker: Comlink.Remote<Wor
     },
     [startGame, withLoading, worker],
   );
+
+  // ---- Multiplayer online (19 December 2026) ----
+
+  /** A reason from the relay or the host, in plain words. */
+  const netReason = useCallback((reason: string): string => {
+    const known: Record<string, string> = {
+      version: 'mp.r.version',
+      full: 'mp.r.full',
+      'game full': 'mp.r.full',
+      'no game with this code': 'mp.r.noGame',
+      'code in use': 'mp.r.codeInUse',
+      'that seat is taken': 'mp.r.seatTaken',
+      'another player has this realm': 'mp.r.realmTaken',
+      'no connection': 'mp.r.noConnection',
+      'not your realm': 'mp.r.notYourRealm',
+      'you have ended your turn': 'mp.r.ended',
+      'the host did not answer': 'mp.r.noAnswer',
+      'the host is away': 'mp.r.hostAway',
+    };
+    return known[reason] ? t(known[reason]) : reason;
+  }, []);
+
+  /** Everything a new or received game needs before play (as `startGame` does). */
+  const enterOnlineGame = useCallback(async () => {
+    const v = await worker.view();
+    setGame(v);
+    lastTurn.current = null;
+    setHandover(null);
+    setEndSeen(false);
+    setSelected(null);
+    setArmySel(null);
+    setSummary(null);
+    setOpening(null);
+    setTutorial(null);
+    earnedThisGame.current = [];
+    setPolitical(false);
+    setNetProblem(null);
+    viewRef.current?.stopFlight?.();
+    setScreen('game');
+    const cap = v.playerFactionId
+      ? mapMeta.settlements[factionById.get(v.playerFactionId)?.capital ?? '']
+      : undefined;
+    if (cap) viewRef.current?.centerOn(cap.col, cap.row, 10);
+    flash(t('mp.n.started'));
+  }, [worker, flash]);
+
+  const leaveOnline = useCallback(() => {
+    netRef.current?.session.close();
+    netRef.current = null;
+    setNetRole(null);
+    setLobby(null);
+    setTurnStatus(null);
+    setNetProblem(null);
+  }, []);
+
+  // The session's hooks reach the newest functions through a ref.
+  const netHooksRef = useRef<Hooks<CommandResult, ResolveResult>>({});
+  netHooksRef.current = {
+    lobby: (l) => setLobby(l),
+    started: () => void enterOnlineGame(),
+    applied: (r) => {
+      if (r.ok) setGame(r.view);
+    },
+    status: (st) => setTurnStatus({ s: st, at: Date.now() }),
+    resolved: (r) => {
+      setBusy(true);
+      void finishTurn(r).finally(() => setBusy(false));
+    },
+    notice: (n: Notice) => {
+      if (n.kind === 'refused') {
+        setNetProblem(netReason(n.reason));
+        return;
+      }
+      if (n.kind === 'lost') {
+        void reconnectRef.current();
+        return;
+      }
+      if (n.kind === 'hostLeft') setNetProblem(t('mp.n.hostLeft'));
+      if (n.kind === 'hostBack') setNetProblem(null);
+      flash(t(`mp.n.${n.kind}`, 'name' in n ? { name: n.name } : {}));
+    },
+  };
+  const netHooks: Hooks<CommandResult, ResolveResult> = useMemo(
+    () => ({
+      lobby: (l) => netHooksRef.current.lobby?.(l),
+      started: () => netHooksRef.current.started?.(),
+      applied: (r, by) => netHooksRef.current.applied?.(r, by),
+      status: (st) => netHooksRef.current.status?.(st),
+      resolved: (r) => netHooksRef.current.resolved?.(r),
+      notice: (n) => netHooksRef.current.notice?.(n),
+    }),
+    [],
+  );
+
+  /** After a dropped connection: tries again a few times, then says so. */
+  const reconnectRef = useRef(async () => {});
+  reconnectRef.current = async () => {
+    const net = netRef.current;
+    const url = relayUrl();
+    if (!net || !url) return;
+    setNetProblem(t('mp.n.reconnecting'));
+    for (let attempt = 0; attempt < 10; attempt++) {
+      await new Promise((r) => setTimeout(r, 1500 + attempt * 1000));
+      if (netRef.current !== net) return;
+      try {
+        const link =
+          net.role === 'host'
+            ? await connect(url, net.code, 'host', net.key)
+            : await connect(url, net.code, 'guest');
+        net.session.relink(link);
+        setNetProblem(null);
+        flash(t('mp.n.reconnected'));
+        return;
+      } catch {
+        // The network is still down: try again.
+      }
+    }
+    setNetProblem(t('mp.n.lost'));
+  };
+
+  /** Opens a game for others to join: a new one, or the saved game just loaded (`resumed`). */
+  const hostOnline = useCallback(
+    async (name: string, resumed: boolean) => {
+      const url = relayUrl();
+      if (!url) return;
+      keepName(name);
+      setMpName(name);
+      setNetBusy(true);
+      setNetProblem(null);
+      try {
+        const key = newSecret();
+        let code = newGameCode();
+        let link;
+        // A code already in use (very rare) is simply replaced.
+        for (let i = 0; ; i++) {
+          try {
+            link = await connect(url, code, 'host', key);
+            break;
+          } catch (e) {
+            if (i >= 3 || (e as Error).message !== 'code in use') throw e;
+            code = newGameCode();
+          }
+        }
+        const seats = resumed ? await worker.seats() : null;
+        const saved = resumed ? (await worker.view()).hotseat.session : null;
+        const session = new HostSession<CommandResult, ResolveResult>({
+          link,
+          engine: workerEngine(worker),
+          hooks: netHooks,
+          version: __GAME_VERSION__,
+          clock: browserClock,
+          hostName: name,
+          options: {
+            difficulty: 'normal',
+            campaign: 'long',
+            pacing: settings.pacing,
+            seed: randomSeed(),
+            historicalMaps: true,
+            turnLimitSec: saved?.turnLimitSec ?? 0,
+          },
+          realmOk: (id) => factionById.has(id) && realmChoices.some((r) => r.id === id),
+          ...(seats ? { resumed: seats.players } : {}),
+        });
+        netRef.current = { role: 'host', session, code, key };
+        setNetRole('host');
+        setNetCode(code);
+        setLobby(session.lobbyFor(session.mySeat));
+        setHotseatChoice(false);
+        setChoice(null);
+        setPolitical(true);
+        setScreen('choose');
+      } catch (e) {
+        setNetProblem(netReason((e as Error).message));
+      } finally {
+        setNetBusy(false);
+      }
+    },
+    [worker, netHooks, netReason, settings.pacing],
+  );
+
+  const joinOnline = useCallback(
+    async (typed: string, name: string) => {
+      const url = relayUrl();
+      const code = cleanCode(typed);
+      if (!url) return;
+      if (!isGameCode(code)) {
+        setNetProblem(t('mp.r.badCode'));
+        return;
+      }
+      keepName(name);
+      setMpName(name);
+      setNetBusy(true);
+      setNetProblem(null);
+      try {
+        const link = await connect(url, code, 'guest');
+        const session = new GuestSession<CommandResult, ResolveResult>({
+          link,
+          engine: workerEngine(worker),
+          hooks: netHooks,
+          version: __GAME_VERSION__,
+          name,
+          token: tokenFor(code, newSecret),
+          clock: browserClock,
+        });
+        netRef.current = { role: 'guest', session, code };
+        setNetRole('guest');
+        setNetCode(code);
+        setHotseatChoice(false);
+        setChoice(null);
+        setPolitical(true);
+        setScreen('choose');
+        // The join link is used once: a reload does not join again.
+        const u = new URL(window.location.href);
+        if (u.searchParams.has('join')) {
+          u.searchParams.delete('join');
+          window.history.replaceState(null, '', u.toString());
+        }
+      } catch (e) {
+        setNetProblem(netReason((e as Error).message));
+      } finally {
+        setNetBusy(false);
+      }
+    },
+    [worker, netHooks, netReason],
+  );
+
+  hostOnlineRef.current = hostOnline;
+  const hostSetOptions = useCallback((o: LobbyOptionsView) => {
+    const n = netRef.current;
+    if (n?.role === 'host') n.session.setOptions(o);
+  }, []);
+  const netPick = useCallback((realm: string) => {
+    const n = netRef.current;
+    if (!n) return;
+    if (n.role === 'host') setNetProblem(n.session.pick(realm));
+    else {
+      setNetProblem(null);
+      n.session.pick(realm);
+    }
+  }, []);
+  const netClaim = useCallback((seat: number) => {
+    const n = netRef.current;
+    if (!n) return;
+    if (n.role === 'host') setNetProblem(n.session.claim(seat));
+    else {
+      setNetProblem(null);
+      n.session.claim(seat);
+    }
+  }, []);
+  const netBegin = useCallback(() => {
+    const n = netRef.current;
+    if (n?.role !== 'host') return;
+    void withLoading(() => n.session.start(), 800).catch((e: unknown) =>
+      setNetProblem(String((e as Error).message)),
+    );
+  }, [withLoading]);
+  // Leaving to the title ends the online session.
+  useEffect(() => {
+    if (screen === 'title' && netRef.current) leaveOnline();
+  }, [screen, leaveOnline]);
 
   // The tour of the realm: the camera visits each place while its caption shows.
   const endTour = useCallback(() => {
@@ -3311,6 +3665,29 @@ export function App({ map, worker }: { map: MapInput; worker: Comlink.Remote<Wor
     return () => window.clearTimeout(id);
   }, [screen, tour, endTour]);
   const inGame = screen === 'game';
+
+  // Multiplayer: the time left this turn, online (the host's clock) or on one computer.
+  const onlineLeft = useCountdown(
+    netRole && turnStatus ? turnStatus.s.msLeft : null,
+    turnStatus?.at ?? 0,
+  );
+  const localLimit =
+    !netRole && game?.hotseat.session?.mode === 'local' ? game.hotseat.session.turnLimitSec : 0;
+  const localKey = game ? `${game.turn}:${game.hotseat.active}` : '';
+  const [localStart, setLocalStart] = useState<number | null>(null);
+  const waitingHandover = handover !== null;
+  useEffect(() => {
+    // Each player's clock starts when they take the computer (after the hand-over screen).
+    setLocalStart(localLimit && inGame && !waitingHandover ? Date.now() : null);
+  }, [localKey, localLimit, inGame, waitingHandover]);
+  const localLeft = useCountdown(localStart === null ? null : localLimit * 1000, localStart ?? 0);
+  const timeUpFor = useRef('');
+  useEffect(() => {
+    if (localLeft !== 0 || localStart === null || timeUpFor.current === localKey) return;
+    timeUpFor.current = localKey;
+    flash(t('mp.n.timeUp'));
+    void endTurn();
+  }, [localLeft, localStart, localKey, flash, endTurn]);
   // Owner request (Phase 17c-3): the rally flag stays on its tile as the camera moves, then fades.
   useEffect(() => {
     if (!rallyFlag) return;
@@ -3358,11 +3735,9 @@ export function App({ map, worker }: { map: MapInput; worker: Comlink.Remote<Wor
             setPolitical(true);
             setScreen('choose');
           }}
-          onHotseat={() => {
-            setHotseatChoice(true);
-            setChoice(null);
-            setPolitical(true);
-            setScreen('choose');
+          onMultiplayer={() => {
+            setNetProblem(null);
+            setScreen('mp');
           }}
           onLoad={() => void openLoad()}
           onSettings={() => setDialog('settings')}
@@ -3375,9 +3750,89 @@ export function App({ map, worker }: { map: MapInput; worker: Comlink.Remote<Wor
           onInstall={pwa.canInstall ? () => void install() : null}
         />
       )}
+      {screen === 'mp' && (
+        <MultiplayerMenu
+          onlineReady={relayUrl() !== null}
+          onHost={() => {
+            setHostingSaved(false);
+            setNetProblem(null);
+            setScreen('mpHost');
+          }}
+          onHostSaved={() => {
+            setHostingSaved(true);
+            setNetProblem(null);
+            setScreen('mpHost');
+          }}
+          onJoin={() => {
+            setNetProblem(null);
+            setScreen('mpJoin');
+          }}
+          onLocal={() => {
+            setHotseatChoice(true);
+            setChoice(null);
+            setPolitical(true);
+            setScreen('choose');
+          }}
+          onBack={() => setScreen('title')}
+        />
+      )}
+      {screen === 'mpHost' && (
+        <HostForm
+          name={mpName}
+          busy={netBusy}
+          problem={netProblem}
+          onHost={(name) => {
+            if (hostingSaved) {
+              keepName(name);
+              setMpName(name);
+              void openLoad();
+            } else void hostOnline(name, false);
+          }}
+          onBack={() => {
+            setHostingSaved(false);
+            setScreen('mp');
+          }}
+        />
+      )}
+      {screen === 'mpJoin' && (
+        <JoinForm
+          code={new URLSearchParams(window.location.search).get('join') ?? ''}
+          name={mpName}
+          busy={netBusy}
+          problem={netProblem}
+          onJoin={(code, name) => void joinOnline(code, name)}
+          onBack={() => {
+            setNetProblem(null);
+            setScreen('mp');
+          }}
+        />
+      )}
       {screen === 'choose' && (
         <RealmChooser
           hotseat={hotseatChoice}
+          online={
+            netRole
+              ? {
+                  role: netRole,
+                  code: netCode,
+                  inviteLink: inviteLink(netCode),
+                  lobby,
+                  realmName: (id) => factionById.get(id)?.name ?? id,
+                  realmColor: (id) => factionColor(id),
+                  onClaim: netClaim,
+                  problem: netProblem,
+                  onPick: netPick,
+                  ...(netRole === 'host' ? { onOptions: hostSetOptions } : {}),
+                  canStart:
+                    netRole === 'host' &&
+                    !!lobby &&
+                    (
+                      netRef.current as Extract<Net, { role: 'host' }> | null
+                    )?.session.canStart() === true,
+                  onBegin: netBegin,
+                }
+              : undefined
+          }
           realms={realmChoices}
           selected={choice}
           onSelect={setChoice}
@@ -3386,7 +3841,10 @@ export function App({ map, worker }: { map: MapInput; worker: Comlink.Remote<Wor
           onStart={(c) => void beginChronicle(c)}
           onBack={() => {
             setPolitical(false);
-            setScreen('title');
+            if (netRef.current) {
+              leaveOnline();
+              setScreen('mp');
+            } else setScreen(hotseatChoice ? 'mp' : 'title');
           }}
           onMoreOptions={() => setDialog('new')}
           onTutorial={startTutorial}
@@ -3479,6 +3937,24 @@ export function App({ map, worker }: { map: MapInput; worker: Comlink.Remote<Wor
         <ArmyPanel key={army.id} a={army} actions={armyActions} onClose={() => setArmySel(null)} />
       )}
       {fleet && !army && <FleetPanel key={fleet.id} f={fleet} onClose={() => setFleetSel(null)} />}
+      {inGame && !handover && game && netRole && turnStatus && (
+        <PlayersBar
+          players={turnStatus.s.players
+            .filter((x) => x.realm !== null)
+            .map((x) => ({
+              name: x.name || (factionById.get(x.realm!)?.name ?? x.realm!),
+              realm: factionById.get(x.realm!)?.name ?? x.realm!,
+              color: factionColor(x.realm!),
+              state: !x.here ? 'away' : x.ended ? 'done' : 'playing',
+              you: x.seat === game.hotseat.seat,
+            }))}
+          secondsLeft={onlineLeft}
+          waiting={turnStatus.s.players[game.hotseat.seat ?? -1]?.ended === true}
+        />
+      )}
+      {inGame && !handover && game && !netRole && localLimit > 0 && (
+        <PlayersBar players={[]} secondsLeft={localLeft} waiting={false} />
+      )}
       {handover && inGame && (
         <Handover
           name={handover.name}
