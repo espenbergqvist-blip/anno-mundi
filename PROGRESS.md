@@ -10,6 +10,7 @@
 - Relay: `packages/relay` (room logic shared by the Cloudflare adapter and a stand-in relay for development and tests, `npm run relay`); published by `.github/workflows/relay.yml` once the owner adds the Cloudflare secrets; the site learns its address from the repository variable `RELAY_URL`.
 - No new dependency: the relay's WebSocket server for tests is written on Node's own `http`; Cloudflare's publishing tool runs only in its workflow.
 - Golden hash 1c0fb70f8b19c860 → 68b4503c746073e1: only the save format number changed (checked by recomputing with format 22).
+- **Live 19 December 2026:** merged to `main` and deployed (owner's go-ahead). The relay runs on the owner's Cloudflare account at `wss://anno-mundi-relay.anno-relay.workers.dev`, published from the development laptop with `wrangler login` (no API token; `relay.yml` stays idle until Cloudflare secrets are added). Repository variable `RELAY_URL` holds the address. Checked on the live site: two browsers hosted, joined and played a turn with identical games. Waiting for the owner's playtest and "approved" (then tag `multiplayer`).
 - Tests: rules (seats, ownership, absent realms, save migration), relay over real WebSockets, a headless three-laptop game of 20 turns (time limit, drop and rejoin, a save continued under a new code), browser tests with three browsers online and two players on one computer.
 
 ---
