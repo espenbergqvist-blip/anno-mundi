@@ -8,7 +8,7 @@
   z-index: 45;
   width: min(440px, 92vw);
   padding: 22px 26px;
-  background: var(--vellum, #efe3c4);
+  background: var(--parchment);
   color: var(--ink);
   border-radius: 6px;
   box-shadow: var(--frame-shadow);
@@ -138,4 +138,17 @@
 }
 .clockLow {
   color: #ff9a7a;
+}
+
+.lead {
+  margin: 0;
+  font-size: 15px;
+}
+.or {
+  border-top: 1px solid rgba(var(--line-rgb), 0.35);
+  padding-top: 10px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  align-items: flex-start;
 }

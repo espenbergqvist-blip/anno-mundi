@@ -25,7 +25,10 @@ export function MultiplayerMenu(p: MultiplayerMenuProps) {
     <button
       type="button"
       className={fd.menuItem}
-      onClick={onClick}
+      // The second click of a double-click on "Multiplayer" lands here: it is ignored.
+      onClick={(e) => {
+        if (e.detail <= 1) onClick();
+      }}
       data-testid={`mp-${id}`}
       data-sound="open"
       disabled={off}
@@ -70,6 +73,8 @@ export function MultiplayerMenu(p: MultiplayerMenuProps) {
 // ---- joining ----
 
 export interface JoinFormProps {
+  /** For a player without a code: start their own game instead. */
+  onHostInstead?: (() => void) | undefined;
   code: string;
   name: string;
   busy: boolean;
@@ -93,6 +98,7 @@ export function JoinForm(p: JoinFormProps) {
       }}
     >
       <h2>{t('mp.join')}</h2>
+      <p className={mp.lead}>{t('mp.joinLead')}</p>
       <label htmlFor={`${id}-code`}>
         {t('mp.code')}
         <input
@@ -101,6 +107,7 @@ export function JoinForm(p: JoinFormProps) {
           value={code}
           autoComplete="off"
           spellCheck={false}
+          placeholder="K7QX2M"
           onChange={(e) => setCode(e.target.value)}
           data-testid="mp-code"
         />
@@ -135,6 +142,19 @@ export function JoinForm(p: JoinFormProps) {
           {p.busy ? t('mp.joining') : t('mp.joinGo')}
         </button>
       </div>
+      {p.onHostInstead && (
+        <div className={mp.or}>
+          <span className={mp.note}>{t('mp.noCode')}</span>
+          <button
+            type="button"
+            className={fd.linkButton}
+            onClick={p.onHostInstead}
+            data-testid="mp-host-instead"
+          >
+            {t('mp.hostInstead')}
+          </button>
+        </div>
+      )}
     </form>
   );
 }
@@ -161,6 +181,7 @@ export function HostForm(p: HostFormProps) {
       }}
     >
       <h2>{t('mp.host')}</h2>
+      <p className={mp.lead}>{t('mp.hostLead')}</p>
       <label htmlFor={`${id}-name`}>
         {t('mp.yourName')}
         <input

@@ -3801,6 +3801,11 @@ export function App({ map, worker }: { map: MapInput; worker: Comlink.Remote<Wor
           busy={netBusy}
           problem={netProblem}
           onJoin={(code, name) => void joinOnline(code, name)}
+          onHostInstead={() => {
+            setNetProblem(null);
+            setHostingSaved(false);
+            setScreen('mpHost');
+          }}
           onBack={() => {
             setNetProblem(null);
             setScreen('mp');

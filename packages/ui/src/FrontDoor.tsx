@@ -51,7 +51,10 @@ export function TitleScreen(p: TitleScreenProps) {
     <button
       type="button"
       className={fd.menuItem}
-      onClick={onClick}
+      // The second click of a double-click opens nothing new (the next menu appears in place).
+      onClick={(e) => {
+        if (e.detail <= 1) onClick();
+      }}
       data-testid={`title-${id}`}
       data-sound="open"
       disabled={disabled}

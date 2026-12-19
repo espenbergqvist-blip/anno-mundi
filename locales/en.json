@@ -2309,12 +2309,12 @@
   "top.pacing.18m": "1 turn per 18 months",
   "mp.title": "Multiplayer",
   "mp.titleHint": "Play with friends: online, or on this computer",
-  "mp.host": "Host an online game",
-  "mp.hostHint": "Start a game and invite friends on their own computers",
+  "mp.host": "Host a game (start one)",
+  "mp.hostHint": "Start a new online game, then send your friends the code",
   "mp.hostSaved": "Host a saved game",
   "mp.hostSavedHint": "Carry on an online game you saved",
-  "mp.join": "Join an online game",
-  "mp.joinHint": "Use the code or link a friend sent you",
+  "mp.join": "Join a friend’s game",
+  "mp.joinHint": "A friend is hosting and has sent you a code or link",
   "mp.local": "Same computer",
   "mp.localHint": "Several players take turns on this computer",
   "mp.noRelay": "Online play is not set up on this copy of the game yet.",
@@ -2370,5 +2370,9 @@
   "mp.n.lost": "Your connection is lost. Reload the page and join again with the same code to get your seat back.",
   "mp.n.reconnecting": "Connection lost. Reconnecting…",
   "mp.n.reconnected": "Reconnected.",
-  "mp.n.timeUp": "Time is up: your turn ends with the orders you have given."
+  "mp.n.timeUp": "Time is up: your turn ends with the orders you have given.",
+  "mp.joinLead": "Type the six-letter code your friend sent you, or open the link they sent.",
+  "mp.hostLead": "You will get a code to send to your friends. Each of you then chooses a realm, and you begin the game.",
+  "mp.noCode": "No code? Start a game yourself:",
+  "mp.hostInstead": "Host a new game instead"
 }

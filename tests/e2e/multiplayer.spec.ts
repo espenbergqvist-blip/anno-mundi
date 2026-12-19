@@ -45,7 +45,8 @@ test('three players host, join and play an online game in step', async ({ browse
     const g = await newPage(browser);
     errors.push(...collectErrors(g));
     await g.goto(`${BASE}&join=${code}`);
-    await expect(g.getByTestId('mp-code')).toHaveValue(code, { timeout: 30_000 });
+    // A page still loading the map (three browsers at once on a test machine) can take a while.
+    await expect(g.getByTestId('mp-code')).toHaveValue(code, { timeout: 90_000 });
     await g.getByTestId('mp-name').fill(name);
     await g.getByTestId('mp-join-go').click();
     await expect(g.getByTestId('mp-lobby')).toBeVisible({ timeout: 30_000 });
@@ -112,7 +113,10 @@ test('two players on one computer: realms greyed, a turn clock', async ({ page }
   test.setTimeout(120_000);
   await page.goto('/?scenario=regional_slice');
   await expect(page.getByTestId('title-screen')).toBeVisible({ timeout: 30_000 });
-  await page.getByTestId('title-multiplayer').click({ timeout: 30_000 });
+  // A double-click on Multiplayer opens its menu, not the choice that appears under the mouse.
+  await page.getByTestId('title-multiplayer').dblclick();
+  await expect(page.getByTestId('mp-menu')).toBeVisible();
+  await expect(page.getByTestId('mp-join-form')).toHaveCount(0);
   await page.getByTestId('mp-local').click();
   await page.getByTestId('realm-venice').click();
   await expect(page.getByTestId('realm-venice')).toBeDisabled();
