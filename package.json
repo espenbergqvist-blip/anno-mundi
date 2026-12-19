@@ -37,7 +37,8 @@
     "measure-startup": "tsx tools/measure-startup.ts",
     "measure-download": "tsx tools/measure-download.ts",
     "compare-hashes": "tsx tools/compare-hashes.ts",
-    "measure-play": "tsx tools/measure-play.ts"
+    "measure-play": "tsx tools/measure-play.ts",
+    "relay": "tsx tools/relay-local.ts"
   },
   "devDependencies": {
     "@eslint/js": "10.0.1",

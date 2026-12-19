@@ -6,8 +6,8 @@
  * Pure and deterministic: no clocks. The turn time limit is kept in `meta.session` for the
  * interface; when a player's time runs out, the session simply ends that player's turn.
  */
-import type { Command } from './commands.ts';
-import { validateCommand } from './commands.ts';
+import { z } from 'zod';
+import { CommandSchema, validateCommand, type Command } from './commands.ts';
 import type { World } from './economy/world.ts';
 import type { GameState, PlayerSlot } from './state.ts';
 
@@ -47,22 +47,35 @@ export function commandFaction(state: GameState, cmd: Command): string | null {
 }
 
 /**
- * Validates an order given by one player: the player must exist and hold a realm, and the order
- * must be for that realm (or end that player's own turn). Then the usual rules apply.
+ * Whether one player may give this order at all: the player must exist and hold a realm, and the
+ * order must be for that realm (or end that player's own turn). Null when allowed.
  */
+export function ownershipProblem(state: GameState, playerId: string, cmd: Command): string | null {
+  const player = state.players.find((p) => p.id === playerId);
+  if (!player) return `unknown player ${playerId}`;
+  if (cmd.type === 'EndTurn') return cmd.playerId === playerId ? null : 'not your turn to end';
+  if (player.factionId === null) return 'you have no realm';
+  return cmd.factionId === player.factionId ? null : 'not your realm';
+}
+
+/** `ownershipProblem`, then the usual rules. */
 export function validatePlayerCommand(
   world: World,
   state: GameState,
   playerId: string,
   cmd: Command,
 ): string | null {
-  const player = state.players.find((p) => p.id === playerId);
-  if (!player) return `unknown player ${playerId}`;
-  if (cmd.type === 'EndTurn') {
-    if (cmd.playerId !== playerId) return 'not your turn to end';
-  } else {
-    if (player.factionId === null) return 'you have no realm';
-    if (cmd.factionId !== player.factionId) return 'not your realm';
-  }
-  return validateCommand(world, state, cmd);
+  return ownershipProblem(state, playerId, cmd) ?? validateCommand(world, state, cmd);
+}
+
+/** Multiplayer: an order received from another laptop, checked for shape (null if malformed). */
+export function parseCommand(raw: unknown): Command | null {
+  const r = CommandSchema.safeParse(raw);
+  return r.success ? r.data : null;
+}
+
+/** Multiplayer: a list of orders received from another laptop (null if any is malformed). */
+export function parseCommands(raw: unknown): Command[] | null {
+  const r = z.array(CommandSchema).safeParse(raw);
+  return r.success ? r.data : null;
 }

@@ -19,6 +19,10 @@ import {
   policySettingsFrom,
 } from '@anno/ai';
 import {
+  MAX_NAME_LENGTH,
+  ownershipProblem,
+  type SessionInfo,
+  parseCommands,
   demolishCheck,
   FLAG,
   MAP_COLS,
@@ -183,8 +187,19 @@ export interface WorkerGameView {
   playerFactionId: string | null;
   /** Hot-seat (Phase 8): every human player and whose turn it is. */
   hotseat: {
-    players: { id: string; factionId: string | null; name: string; color: string }[];
+    /** `player`: the name the person typed (multiplayer), if any. */
+    players: {
+      id: string;
+      factionId: string | null;
+      name: string;
+      color: string;
+      player?: string;
+    }[];
     active: number;
+    /** Multiplayer (19 December 2026): online or one computer, and the turn time limit. */
+    session: SessionInfo | null;
+    /** Online: the seat this laptop plays. */
+    seat: number | null;
   };
   /** The human players' realms (speed pass: income is no longer added up for every realm). */
   factions: Record<
@@ -273,6 +288,11 @@ const PREVIEW_RESOLVES = balanceNumber('battle.previewResolves');
 const SAVE_GZIP_LEVEL = 4;
 /** Hot-seat (Phase 8): the index of the human whose turn it is, in `players`. */
 let active = 0;
+/**
+ * Multiplayer (19 December 2026): the seat this laptop plays in an online game (then `active`
+ * never moves), or null on one computer.
+ */
+let seat: number | null = null;
 
 /** State at the start of the current turn, the player's commands so far, and the result of applying them. */
 let turnStart: GameState | null = null;
@@ -676,8 +696,11 @@ function view(): WorkerGameView {
         factionId: p.factionId,
         name: p.factionId ? nameOfFaction(p.factionId) : 'Observer',
         color: p.factionId ? colorOf(p.factionId) : INDEPENDENT_COLOR,
+        ...(p.name ? { player: p.name } : {}),
       })),
       active,
+      session: s.meta.session ?? null,
+      seat,
     },
     factions,
     owners,
@@ -1576,6 +1599,89 @@ function migrationContext() {
   return { world, scenarioId: scenario.id, startingTreasury: scenario.startingTreasury };
 }
 
+/**
+ * Plays the rest of the turn: each human realm's town policies, then the computer's realms (and
+ * the realms of absent players), then the end of the turn.
+ */
+function resolveTurn(away: ReadonlySet<string>) {
+  if (!turnStart) throw new Error('no game running');
+  const players = game().players;
+  {
+    // Phase 15b: each human realm's town policies become ordinary commands, with their reasons.
+    const policyNotes: PolicyNoteView[] = [];
+    let planned = game();
+    for (const p of players) {
+      if (!p.factionId) continue;
+      const plan = planPolicies(world, planned, p.factionId, policySettings);
+      if (!plan.commands.length && !plan.notes.length) continue;
+      pending.push(...plan.commands);
+      planned = applyCommands(world, planned, plan.commands).state;
+      for (const n of plan.notes)
+        policyNotes.push({
+          faction: p.factionId,
+          town: settlementById.get(n.settlement)?.name ?? n.settlement,
+          policy: n.policy,
+          kind: n.kind,
+          what:
+            n.kind === 'built' && n.what
+              ? (world.buildings[n.what]?.levels[(n.level ?? 1) - 1]?.name ??
+                world.buildings[n.what]?.name ??
+                n.what)
+              : n.kind === 'recruit' && n.what
+                ? (world.units[n.what]?.name ?? n.what)
+                : '',
+        });
+    }
+    const r = playTurn(
+      world,
+      turnStart,
+      [...pending, ...players.map((p) => ({ type: 'EndTurn' as const, playerId: p.id }))],
+      aiSettings,
+      undefined,
+      militarySettings,
+      courtSettings,
+      diplomacySettings,
+      away,
+    );
+    // Phase 13b: the Chronicle notes what this turn changed (display only, outside the state).
+    chronicle.push(...recordChronicle(world, turnStart, r.state, r.events));
+    chronicle.push(...chronicleStart(r.state, chronicle));
+    noteScars(r.events, turnStart.meta.turn);
+    scars = trimScars(scars, r.state.meta.turn);
+    // Phase 14b: everyone's marches this turn, from where the map shows them now (the players'
+    // own orders were already shown as they were given; the log begins with them).
+    noteTrails(game(), r.state, r.log.slice(pending.length), true);
+    turnStart = r.state;
+    current = r.state;
+    revision++;
+    pending = [];
+    log.push(r.log);
+    const live = r.state.players.filter((p) => p.factionId !== null).length;
+    // Online, each laptop keeps its own seat; on one computer the first live player goes next.
+    active =
+      seat ??
+      Math.max(
+        0,
+        r.state.players.findIndex((p) => p.factionId !== null),
+      );
+    return {
+      view: view(),
+      events: r.events,
+      aiWork: r.aiWork,
+      labels: { ...labelsFor(r.events), policy: policyNotes },
+      handover: seat === null && live > 1,
+      difficulty: r.state.rules.difficulty,
+      // Every human realm that took part, including one that fell this turn (Phase 16b).
+      achievements: Object.fromEntries(
+        humanRealms(r.state, players).map((f) => [
+          f,
+          metAchievements(achievementDefs, achievementFacts(world, r.state, f), r.events, f),
+        ]),
+      ),
+    };
+  }
+}
+
 const api = {
   /** Receives the decoded map from the main thread (sent once, before the first game). */
   init(parts: {
@@ -1621,6 +1727,8 @@ const api = {
     others: string[] = [],
     /** Phase 17c-3 (J3): starting maps of the known world (fixed for the game). */
     historicalMaps = false,
+    /** Multiplayer (19 December 2026): the players' names by seat, and how the game is played. */
+    extra: { names?: (string | null)[]; session?: SessionInfo; seat?: number } = {},
   ): WorkerGameView {
     const level = Math.max(0, DIFFICULTIES.indexOf(difficulty));
     turnStart = newGame(world, {
@@ -1636,7 +1744,11 @@ const api = {
       startYear: balanceNumber('calendar.startYear'),
       winterSeverityBp: balanceArray('climate.winterSeverityBp'),
       snowShiftMax: balanceNumber('climate.snowShiftMax'),
-      players: [factionId, ...others].map((f, i) => ({ id: `p${i + 1}`, factionId: f })),
+      players: [factionId, ...others].map((f, i) => {
+        const name = extra.names?.[i]?.trim().slice(0, MAX_NAME_LENGTH);
+        return { id: `p${i + 1}`, factionId: f, ...(name ? { name } : {}) };
+      }),
+      ...(extra.session ? { session: extra.session } : {}),
       startingTreasury: scenario.startingTreasury,
       historicalMaps,
     });
@@ -1648,7 +1760,8 @@ const api = {
     scars = {};
     trails = {};
     ghosts = {};
-    active = 0;
+    seat = extra.seat ?? null;
+    active = seat ?? 0;
     revision++;
     return view();
   },
@@ -1657,10 +1770,17 @@ const api = {
   /** Applies one player command immediately (so the screen updates) and keeps it for the turn's log. */
   command(
     cmd: Command,
+    /** Multiplayer: the player who gave the order (another laptop's); by default the one here. */
+    playerId?: string,
   ):
     | { ok: true; view: WorkerGameView; events: GameEvent[]; labels: EventLabels }
     | { ok: false; reason: string } {
     const before = game();
+    // Multiplayer (19 December 2026): an order is only for the realm of the player who gave it.
+    const by = playerId ?? before.players[active]?.id;
+    if (!by) return { ok: false, reason: 'no player' };
+    const problem = ownershipProblem(before, by, cmd);
+    if (problem) return { ok: false, reason: problem };
     const r = applyCommands(world, before, [cmd]);
     const rejected = r.events.find((e) => e.type === 'CommandRejected');
     if (rejected && rejected.type === 'CommandRejected')
@@ -1994,74 +2114,80 @@ const api = {
         difficulty: game().rules.difficulty,
       };
     }
-    // Phase 15b: each human realm's town policies become ordinary commands, with their reasons.
-    const policyNotes: PolicyNoteView[] = [];
-    let planned = game();
-    for (const p of players) {
-      if (!p.factionId) continue;
-      const plan = planPolicies(world, planned, p.factionId, policySettings);
-      if (!plan.commands.length && !plan.notes.length) continue;
-      pending.push(...plan.commands);
-      planned = applyCommands(world, planned, plan.commands).state;
-      for (const n of plan.notes)
-        policyNotes.push({
-          faction: p.factionId,
-          town: settlementById.get(n.settlement)?.name ?? n.settlement,
-          policy: n.policy,
-          kind: n.kind,
-          what:
-            n.kind === 'built' && n.what
-              ? (world.buildings[n.what]?.levels[(n.level ?? 1) - 1]?.name ??
-                world.buildings[n.what]?.name ??
-                n.what)
-              : n.kind === 'recruit' && n.what
-                ? (world.units[n.what]?.name ?? n.what)
-                : '',
-        });
-    }
-    const r = playTurn(
-      world,
-      turnStart,
-      [...pending, ...players.map((p) => ({ type: 'EndTurn' as const, playerId: p.id }))],
-      aiSettings,
-      undefined,
-      militarySettings,
-      courtSettings,
-      diplomacySettings,
-    );
-    // Phase 13b: the Chronicle notes what this turn changed (display only, outside the state).
-    chronicle.push(...recordChronicle(world, turnStart, r.state, r.events));
-    chronicle.push(...chronicleStart(r.state, chronicle));
-    noteScars(r.events, turnStart.meta.turn);
-    scars = trimScars(scars, r.state.meta.turn);
-    // Phase 14b: everyone's marches this turn, from where the map shows them now (the players'
-    // own orders were already shown as they were given; the log begins with them).
-    noteTrails(game(), r.state, r.log.slice(pending.length), true);
-    turnStart = r.state;
-    current = r.state;
+    return resolveTurn(new Set());
+  },
+  /**
+   * Multiplayer, online (19 December 2026): every laptop resolves the turn when the host says so,
+   * with the same set of absent realms (the computer leads them this turn).
+   */
+  resolveOnline(away: string[]): ReturnType<typeof resolveTurn> {
+    if (!turnStart) throw new Error('no game running');
+    return resolveTurn(new Set(away));
+  },
+  /** Multiplayer, online: this laptop plays `index` in `players` (its view and its orders). */
+  setSeat(index: number | null): WorkerGameView | null {
+    seat = index;
+    if (index !== null) active = index;
     revision++;
-    pending = [];
-    log.push(r.log);
-    const live = r.state.players.filter((p) => p.factionId !== null).length;
-    active = Math.max(
-      0,
-      r.state.players.findIndex((p) => p.factionId !== null),
-    );
-    return {
-      view: view(),
-      events: r.events,
-      aiWork: r.aiWork,
-      labels: { ...labelsFor(r.events), policy: policyNotes },
-      handover: live > 1,
-      difficulty: r.state.rules.difficulty,
-      // Every human realm that took part, including one that fell this turn (Phase 16b).
-      achievements: Object.fromEntries(
-        humanRealms(r.state, players).map((f) => [
-          f,
-          metAchievements(achievementDefs, achievementFacts(world, r.state, f), r.events, f),
-        ]),
+    return turnStart ? view() : null;
+  },
+  /**
+   * Multiplayer: the game's fingerprint, the same on every laptop whatever seat each plays (so
+   * laptops can check they still agree).
+   */
+  sharedHash(): string {
+    return hashState(game());
+  },
+  /**
+   * Multiplayer: the state at the start of this turn and the orders given since, gzipped, so a
+   * laptop that joins or rejoins arrives at exactly the same game (`restore`).
+   */
+  snapshot(gameVersion: string): Uint8Array {
+    if (!turnStart) throw new Error('no game running');
+    const bytes = gzipSync(
+      strToU8(
+        JSON.stringify({
+          save: makeSave(turnStart, log, gameVersion, undefined, ledger, chronicle, scars),
+          pending,
+        }),
       ),
-    };
+      { level: SAVE_GZIP_LEVEL },
+    );
+    return Comlink.transfer(bytes, [bytes.buffer as ArrayBuffer]);
+  },
+  /** Multiplayer: takes on a game sent by the host (`snapshot`), playing `index` in `players`. */
+  restore(
+    bytes: Uint8Array,
+    index: number,
+  ): { ok: true; view: WorkerGameView } | { ok: false; reason: string } {
+    let raw: { save: unknown; pending: unknown };
+    try {
+      raw = JSON.parse(strFromU8(gunzipSync(bytes))) as { save: unknown; pending: unknown };
+    } catch {
+      return { ok: false, reason: 'the game sent by the host is damaged' };
+    }
+    const r = readSave(raw.save, migrationContext());
+    if (!r.ok) return r;
+    if (r.save.state.meta.scenarioId !== scenario.id)
+      return { ok: false, reason: 'the host plays another scenario' };
+    const orders = parseCommands(raw.pending);
+    if (!orders) return { ok: false, reason: 'the orders sent by the host are damaged' };
+    const after = applyCommands(world, r.save.state, orders);
+    if (after.events.some((e) => e.type === 'CommandRejected'))
+      return { ok: false, reason: 'the orders sent by the host do not fit the game' };
+    turnStart = r.save.state;
+    current = after.state;
+    pending = [...orders];
+    log = r.save.recentLog;
+    ledger = r.save.ledger;
+    chronicle = [...r.save.chronicle, ...chronicleStart(r.save.state, r.save.chronicle)];
+    scars = { ...r.save.scars };
+    trails = {};
+    ghosts = {};
+    seat = index;
+    active = index;
+    revision++;
+    return { ok: true, view: view() };
   },
   /**
    * Gzipped save bytes of the current state, including commands given this turn (they are
@@ -2201,6 +2327,8 @@ const api = {
     current = turnStart;
     pending = [];
     active = Math.min(r.save.state.meta.activePlayer ?? 0, r.save.state.players.length - 1);
+    // An online game loaded here is hosted again: the host says which seat this laptop plays.
+    seat = null;
     log = r.save.recentLog;
     ledger = r.save.ledger;
     chronicle = [...r.save.chronicle, ...chronicleStart(r.save.state, r.save.chronicle)];
