@@ -59,7 +59,13 @@ export function checkBuild(
   ) {
     return fail('needs a mineral resource');
   }
-  if (chain.requiresReligion && !st.religion[chain.requiresReligion])
+  // Owner request (Dec 2026): the realm's own faith may always raise a place of worship in a city
+  // with none (the one-faith rule below still applies), even where nobody yet follows it.
+  if (
+    chain.requiresReligion &&
+    !st.religion[chain.requiresReligion] &&
+    chain.requiresReligion !== owner?.religion
+  )
     return fail('that faith is not present');
   // Owner request (Phase 17a, M10): one faith's place of worship per city. Another faith's temple,
   // built or queued, closes this one; temples already standing in old saves are left alone.

@@ -27,6 +27,20 @@ describe('building eligibility', () => {
       reason: 'a place of worship of another faith stands here',
     });
     expect(checkBuild(world, withMosque, 'dd', 'worship_latin', 2)).toMatchObject({ ok: false });
+    // The realm's own faith may build where nobody follows it yet (owner request, Dec 2026),
+    // but not beside another faith's place of worship.
+    const conquered = { ...aa, owner: 'beta' };
+    expect(conquered.religion['sunni_islam'] ?? 0).toBe(0);
+    expect(checkBuild(world, conquered, 'aa', 'worship_sunni', 2)).toMatchObject({ ok: true });
+    expect(checkBuild(world, conquered, 'aa', 'worship_jewish', 2)).toMatchObject({
+      ok: false,
+      reason: 'that faith is not present',
+    });
+    const withChurch = { ...conquered, buildings: { ...conquered.buildings, worship_latin: 1 } };
+    expect(checkBuild(world, withChurch, 'aa', 'worship_sunni', 2)).toMatchObject({
+      ok: false,
+      reason: 'a place of worship of another faith stands here',
+    });
     // The same faith's temple can still grow.
     expect(checkBuild(world, withMosque, 'dd', 'worship_sunni', 2)).toMatchObject({
       ok: true,
