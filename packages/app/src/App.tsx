@@ -205,6 +205,7 @@ import {
   type Hooks,
   type Notice,
   type TurnStatus,
+  TURN_OVER,
 } from './net/session.ts';
 import { cleanCode, connect, isGameCode, newGameCode, newSecret } from './net/link.ts';
 import {
@@ -3391,7 +3392,7 @@ export function App({ map, worker }: { map: MapInput; worker: Comlink.Remote<Wor
       'another player has this realm': 'mp.r.realmTaken',
       'no connection': 'mp.r.noConnection',
       'not your realm': 'mp.r.notYourRealm',
-      'you have ended your turn': 'mp.r.ended',
+      [TURN_OVER]: 'mp.r.turnOver',
       'the host did not answer': 'mp.r.noAnswer',
       'the host is away': 'mp.r.hostAway',
     };
@@ -3977,10 +3978,15 @@ export function App({ map, worker }: { map: MapInput; worker: Comlink.Remote<Wor
           realmName={factionById.get(game.playerFactionId ?? '')?.name}
           earned={earnedThisGame.current}
           onContinue={() => setEndSeen(true)}
-          onNewGame={() => {
-            setEndSeen(true);
-            setDialog('new');
-          }}
+          // Online, a new game or another realm would start a game on this laptop alone.
+          onNewGame={
+            netRole
+              ? undefined
+              : () => {
+                  setEndSeen(true);
+                  setDialog('new');
+                }
+          }
           onChronicle={() => {
             setEndSeen(true);
             void openChronicle();
@@ -3989,13 +3995,17 @@ export function App({ map, worker }: { map: MapInput; worker: Comlink.Remote<Wor
             setEndSeen(true);
             void openHall();
           }}
-          onTryNeighbour={(id) => {
-            setEndSeen(true);
-            setHotseatChoice(false);
-            setChoice(id);
-            setPolitical(true);
-            setScreen('choose');
-          }}
+          onTryNeighbour={
+            netRole
+              ? undefined
+              : (id) => {
+                  setEndSeen(true);
+                  setHotseatChoice(false);
+                  setChoice(id);
+                  setPolitical(true);
+                  setScreen('choose');
+                }
+          }
         />
       )}
       {warAlerts.length > 0 && inGame && !handover && !cine && (

@@ -48,7 +48,8 @@ export function EndScreen({
   /** Titles of the achievements earned during this campaign. */
   earned?: readonly string[];
   onContinue: () => void;
-  onNewGame: () => void;
+  /** Left out online (owner request, 22 December 2026): a new game there would not be online. */
+  onNewGame?: (() => void) | undefined;
   onChronicle?: (() => void) | undefined;
   onHall?: (() => void) | undefined;
   onTryNeighbour?: ((factionId: string) => void) | undefined;
@@ -120,9 +121,16 @@ export function EndScreen({
           >
             {t('end.continue')}
           </button>{' '}
-          <button type="button" className={styles.button} onClick={onNewGame}>
-            {t('top.newGame')}
-          </button>
+          {onNewGame && (
+            <button
+              type="button"
+              className={styles.button}
+              onClick={onNewGame}
+              data-testid="end-new-game"
+            >
+              {t('top.newGame')}
+            </button>
+          )}
         </p>
         <p>
           {onChronicle && (
