@@ -9,6 +9,8 @@ import {
   agentChance,
   type AgentKind,
   agentsOf,
+  armiesByTile,
+  compareIds,
   applyCommandsStep,
   armiesOf,
   charactersOf,
@@ -203,22 +205,23 @@ export function planAgents(
       break;
   }
 
-  for (const aid of stableIds(s.agents)) {
+  // Speed pass 3: the realm's own agents (in id order), not every agent in the world. Agents never
+  // change hands, so this is the list the old walk over every agent kept.
+  for (const aid of agentsOf(s.agents, faction)) {
     const agent = s.agents[aid];
     if (!agent || agent.owner !== faction || agent.movement <= 0) continue;
     if (!budget.spend()) break;
     // 1. Act on anything worthwhile within reach.
     const tries: Command[] = [];
     if (agent.kind === 'diplomat') {
-      for (const id of stableIds(s.armies))
-        if (cheb(world, s.armies[id]!.tile, agent.tile) <= 1)
-          tries.push({
-            type: 'AgentAction',
-            factionId: faction,
-            agentId: aid,
-            action: 'bribeArmy',
-            targetId: id,
-          });
+      for (const id of armiesAround(world, s, agent.tile))
+        tries.push({
+          type: 'AgentAction',
+          factionId: faction,
+          agentId: aid,
+          action: 'bribeArmy',
+          targetId: id,
+        });
       for (const id of settlementsAround(world, agent.tile))
         if (s.settlements[id])
           tries.push({
@@ -229,9 +232,9 @@ export function planAgents(
             targetId: id,
           });
     } else if (agent.kind === 'assassin') {
-      for (const id of stableIds(s.armies)) {
+      for (const id of armiesAround(world, s, agent.tile)) {
         const g = s.armies[id]!.general;
-        if (g && cheb(world, s.armies[id]!.tile, agent.tile) <= 1)
+        if (g)
           tries.push({
             type: 'AgentAction',
             factionId: faction,
@@ -291,6 +294,27 @@ export function planAgents(
       issue({ type: 'MoveAgent', factionId: faction, agentId: aid, path: path.tiles });
   }
   return { commands: out, state: s, events };
+}
+
+/**
+ * The armies on a tile and the eight around it (columns wrap), in id order: the armies within
+ * distance 1. Speed pass 3: from the armies-by-tile lookup instead of testing every army.
+ */
+function armiesAround(world: World, s: GameState, tile: number): string[] {
+  const map = world.map!;
+  const byTile = armiesByTile(s.armies);
+  const col = tile % map.cols;
+  const row = Math.floor(tile / map.cols);
+  const out: string[] = [];
+  for (let dr = -1; dr <= 1; dr++) {
+    if (row + dr < 0 || row + dr >= map.rows) continue;
+    for (let dc = -1; dc <= 1; dc++) {
+      const t = (row + dr) * map.cols + ((((col + dc) % map.cols) + map.cols) % map.cols);
+      const ids = byTile.get(t);
+      if (ids) out.push(...ids);
+    }
+  }
+  return out.sort(compareIds);
 }
 
 /** Where an idle agent should go (a tile), or null to stay. */

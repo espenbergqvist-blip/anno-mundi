@@ -65,7 +65,7 @@ import {
 } from './characters/posts.ts';
 import type { GameState } from './state.ts';
 import { replacedOne, sameKeysAs } from './util/sortedIds.ts';
-import { forgetDerived } from './util/verify.ts';
+import { replacedInPlace } from './indexes.ts';
 
 const Id = z.string().min(1);
 
@@ -374,8 +374,8 @@ function applyEconomyCommand(
       // out from their old contents.
       (state.settlements as Record<string, typeof st>)[cmd.settlementId] = settlement;
       (state.factions as Record<string, typeof faction>)[cmd.factionId] = paid;
-      forgetDerived(state.settlements);
-      forgetDerived(state.factions);
+      replacedInPlace(state.settlements, cmd.settlementId, st);
+      replacedInPlace(state.factions, cmd.factionId, faction);
       return state;
     }
     const settlements = replacedOne(

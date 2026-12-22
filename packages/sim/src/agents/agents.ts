@@ -18,9 +18,8 @@ import {
 import { rollBp, type RngState } from '../rng.ts';
 import type { GameState } from '../state.ts';
 import { replacedOne, sortedIds, stableIds } from '../util/sortedIds.ts';
-import { forgetDerived } from '../util/verify.ts';
 import type { CommandBatch } from '../commands.ts';
-import { agentsOf, postsOf, settlementsOf } from '../indexes.ts';
+import { agentsOf, postsOf, replacedInPlace, settlementsOf } from '../indexes.ts';
 import { effectiveAttrs } from '../characters/traits.ts';
 import { namesOf } from '../culture.ts';
 
@@ -460,7 +459,7 @@ export function applyAgentCommand(
       // worked out from its old contents (speed pass: a computer realm moves all its agents one
       // after another, and each move used to copy the record of every agent in the world).
       (state.agents as Record<string, AgentState>)[agent.id] = moved;
-      forgetDerived(state.agents);
+      replacedInPlace(state.agents, agent.id, agent);
       return { state, events: [] };
     }
     const agents = replacedOne({ ...state.agents, [agent.id]: moved }, state.agents, agent.id);

@@ -62,8 +62,8 @@ export function derivedCache<K extends object, V>(kind: 'index' | 'keep' = 'inde
  * private copy that nothing else has seen): everything remembered about it is dropped and worked
  * out afresh when next asked for, exactly as for a new copy.
  */
-export function forgetDerived(record: object): void {
-  for (const cache of derived) cache.delete(record);
+export function forgetDerived(record: object, keep?: ReadonlySet<object>): void {
+  for (const cache of derived) if (!keep?.has(cache)) cache.delete(record);
   changes.delete(record);
 }
 

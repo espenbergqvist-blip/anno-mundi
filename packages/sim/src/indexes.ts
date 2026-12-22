@@ -10,7 +10,14 @@ import type { SettlementState } from './economy/state.ts';
 import type { World } from './economy/world.ts';
 import type { ArmyState } from './military/state.ts';
 import { stableIds } from './util/sortedIds.ts';
-import { changeOf, derivedCache, remembered, sameList, verifyingCaches } from './util/verify.ts';
+import {
+  changeOf,
+  derivedCache,
+  forgetDerived,
+  remembered,
+  sameList,
+  verifyingCaches,
+} from './util/verify.ts';
 
 type Settlements = Readonly<Record<string, SettlementState>>;
 type Armies = Readonly<Record<string, ArmyState>>;
@@ -56,6 +63,7 @@ function rememberedIndex<R extends object, E, V>(
   /** Speed pass 3: the index with one entry's value moved from `before` to `after`. */
   patch?: (index: V, id: string, before: unknown, after: unknown) => V,
 ): V {
+  if (!kinds.has(cache)) kinds.set(cache, { keyOf: keyOf as (e: unknown) => unknown, patch });
   return remembered(
     cache,
     record,
@@ -94,6 +102,37 @@ function rememberedIndex<R extends object, E, V>(
     same,
     what,
   );
+}
+
+/** Each id-list index's key function and patch, by its cache (filled on first use). */
+const kinds = new Map<
+  WeakMap<object, unknown>,
+  {
+    keyOf: (e: unknown) => unknown;
+    patch: ((index: never, id: string, before: unknown, after: unknown) => unknown) | undefined;
+  }
+>();
+
+/**
+ * Speed pass 3: `forgetDerived` for a record in which one entry, `id`, was just replaced in place
+ * (a command batch's own copy). The lookups that do not depend on what changed are kept, and those
+ * that can be patched are; everything else worked out from the record is dropped as before.
+ */
+export function replacedInPlace(record: object, id: string, before: unknown): void {
+  const after = (record as Record<string, unknown>)[id];
+  const keep = new Set<object>();
+  for (const [cache, kind] of kinds) {
+    const index = cache.get(record);
+    if (index === undefined) continue;
+    const kb = kind.keyOf(before);
+    const ka = kind.keyOf(after);
+    if (kb === ka) keep.add(cache);
+    else if (kind.patch) {
+      cache.set(record, kind.patch(index as never, id, kb, ka));
+      keep.add(cache);
+    }
+  }
+  forgetDerived(record, keep);
 }
 
 /**
