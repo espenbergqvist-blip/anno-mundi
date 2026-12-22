@@ -20,6 +20,7 @@ import {
 } from '@anno/ai';
 import {
   MAX_NAME_LENGTH,
+  OTHER_FAITH,
   ownershipProblem,
   type SessionInfo,
   parseCommands,
@@ -924,7 +925,10 @@ function settlementDetail(id: string) {
               o.ok ||
               (o.reason !== 'fully built' &&
                 o.reason !== 'belongs to another culture' &&
-                o.reason !== 'that faith is not present'),
+                o.reason !== 'that faith is not present' &&
+                // Owner request (22 December 2026): once a faith's place of worship stands (or is
+                // being built), other faiths' places of worship are not listed at all.
+                o.reason !== OTHER_FAITH),
           )
           .map((o) => ({
             chain: o.chain,
