@@ -15,6 +15,19 @@
 
 ---
 
+**Bug fixes, 22 December 2026** (owner's list of 8; branch `fixes-dec22`; playtest: `docs/PLAYTEST_FIXES_DEC22.md`).
+1. "You won" after one turn: not only online. Byzantium (46 towns) started past the short campaign's 40, and Song (114 towns, 5 Great Cities) past the long one's goals. Goals now grow with the realm's start: towns = the larger of 40/100 and the start + 20/50; Great Cities = the larger of 4 and the start + 2 (`victory.ts`). Test: no realm starts having won.
+2. New game: one choice, **Turn length** (6 or 18 months), always 1000–1500. One turn a year and the default-pacing setting are gone; old saves with it still load.
+3. A town with a place of worship no longer lists other faiths' places of worship.
+4. Online, the end screen offers no New game or Try a neighbour.
+5. Online, orders may still be given after End turn until the turn is worked out (the player stays done); a late order is refused, not carried into the next turn.
+6. Starting maps: the map's leftover islands worldwide are one region, so knowing one taught all; land without a town is now known square by square. Data: Canaries, Madagascar, Antilles and the steppe's eastern Europe corrected (`HISTORY_NOTES.md`). Games with historical maps play differently from here on (as intended).
+7. A card opens when another realm proposes a deal (Accept, Decline, Open diplomacy, Decide later).
+8. Online, an open Diplomacy window is brought up to date when another player's order arrives.
+- 899 unit tests pass; browser tests updated (pacing controls removed; the online test now sends an offer after End turn).
+
+---
+
 **Speed pass 2** (owner request, 6 December 2026; branch `speed-pass-2`; report: `docs/SPEED_PASS_2_REPORT.md`; playtest: `docs/PLAYTEST_SPEED_PASS_2.md`). The game plays out exactly as before: 9 recorded 150-turn games give identical fingerprints after every turn; same save version, saves unchanged.
 - computer turns 1.2–1.3× faster in the whole world (150 turns, seed 1: 66.0 s → 51.2 s), late turns 1.3–1.5×, the slowest turn 1.4–1.8×; regional slice 1.22×;
 - browser: End turn after 100 turns 0.53 s → 0.46 s; loading a turn-100 save 0.31 s → 0.19 s; first order 77 → 56 ms;
