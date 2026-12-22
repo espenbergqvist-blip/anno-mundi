@@ -56,6 +56,7 @@ export {
   type WarAlertView,
   type FallenCardView,
 } from './WarAlert.tsx';
+export { OfferAlerts } from './OfferAlert.tsx';
 export { Term, TermText, Breakdown, parseTermLinks, type BreakdownLine } from './tips/Term.tsx';
 export { Outliner, sortSettlements, type OutlinerView, type OutlinerKind } from './Outliner.tsx';
 export { Ledger, filterLedger, LEDGER_GROUPS, type LedgerLineView } from './Ledger.tsx';

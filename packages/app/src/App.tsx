@@ -60,6 +60,7 @@ import {
   type OutlinerView,
   AttackAlerts,
   WarDeclarations,
+  OfferAlerts,
   RealmFallen,
   type AttackAlertView,
   type WarAlertView,
@@ -1505,6 +1506,20 @@ export function App({ map, worker }: { map: MapInput; worker: Comlink.Remote<Wor
   const playCineRef = useRef(playCinematic);
   playCineRef.current = playCinematic;
   /** What follows a resolved turn (or a hot-seat hand-over): summaries, notices, the autosave. */
+  // Owner request (22 December 2026): an offer from another realm opens a card, once.
+  const [offerAlerts, setOfferAlerts] = useState<OfferView[]>([]);
+  const seenOffers = useRef(new Set<string>());
+  const checkOffers = useCallback(async () => {
+    const list = await worker.offers();
+    setOffers(list);
+    // By sender and expiry too: offer ids start again in a new game.
+    const key = (o: OfferView) => `${o.id}|${o.from}|${o.expiresYear}`;
+    const fresh = list.filter((o) => !seenOffers.current.has(key(o)));
+    for (const o of fresh) seenOffers.current.add(key(o));
+    const open = new Set(list.map((o) => o.id));
+    setOfferAlerts((a) => [...a.filter((o) => open.has(o.id)), ...fresh]);
+  }, [worker]);
+
   const finishTurn = useCallback(
     async (r: Awaited<ReturnType<WorkerApi['endTurn']>>) => {
       const before = gameRef.current;
@@ -1671,8 +1686,9 @@ export function App({ map, worker }: { map: MapInput; worker: Comlink.Remote<Wor
       // to go first and hold the map, the panels and the End turn button back while it packed.
       const packed = worker.save(__GAME_VERSION__);
       window.setTimeout(() => void autosave(packed), AUTOSAVE_DELAY_MS);
+      void checkOffers();
     },
-    [worker, autosave, is3d, settings.cinematics, playCinematic, flash],
+    [worker, autosave, is3d, settings.cinematics, playCinematic, flash, checkOffers],
   );
 
   const endTurn = useCallback(async () => {
@@ -3438,7 +3454,16 @@ export function App({ map, worker }: { map: MapInput; worker: Comlink.Remote<Wor
     lobby: (l) => setLobby(l),
     started: () => void enterOnlineGame(),
     applied: (r) => {
-      if (r.ok) setGame(r.view);
+      if (!r.ok) return;
+      setGame(r.view);
+      // Owner request (22 December 2026): another player's proposal, answer or war shows at once:
+      // a card for a new offer, and an open Diplomacy window brought up to date.
+      void checkOffers();
+      if (dialog === 'diplomacy') {
+        void worker.relations().then(setRelations);
+        void worker.sanctioned().then(setSanctioned);
+        if (realm) void worker.dealOptions(realm).then(setDealOpts);
+      }
     },
     status: (st) => setTurnStatus({ s: st, at: Date.now() }),
     resolved: (r) => {
@@ -4022,6 +4047,27 @@ export function App({ map, worker }: { map: MapInput; worker: Comlink.Remote<Wor
           onClose={() => setWarAlerts([])}
         />
       )}
+      {offerAlerts.length > 0 &&
+        warAlerts.length === 0 &&
+        fallen.length === 0 &&
+        attacks.length === 0 &&
+        dialog !== 'diplomacy' &&
+        inGame &&
+        !handover &&
+        !cine && (
+          <OfferAlerts
+            items={offerAlerts}
+            onAnswer={(id, accept) => {
+              setOfferAlerts((a) => a.filter((o) => o.id !== id));
+              diplomacyActions.onAnswer(id, accept);
+            }}
+            onDiplomacy={() => {
+              setOfferAlerts([]);
+              void openDiplomacy();
+            }}
+            onClose={() => setOfferAlerts([])}
+          />
+        )}
       {fallen.length > 0 && warAlerts.length === 0 && inGame && !handover && !cine && (
         <RealmFallen
           items={fallen}
