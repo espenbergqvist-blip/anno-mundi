@@ -15,6 +15,15 @@
 
 ---
 
+**Speed pass 3** (owner request, 22 December 2026; branch `speed-pass-3`; report: `docs/SPEED_PASS_3_REPORT.md`; playtest: `docs/PLAYTEST_SPEED_PASS_3.md`). The owner chose items 1–8 of the speed investigation. The game plays out exactly as before: 6 recorded 150-turn games give identical fingerprints after every turn, after every step; same save version.
+- Computer turns 1.17× faster in the whole world (seed 1: 53.7 s → 45.8 s; turns 120–150: 457 → 395 ms); regional slice unchanged.
+- Browser, late game (old and new builds alternated): End turn 2.22 → 1.85 s, an order 279 → 122 ms, Diplomacy 727 → 603 ms. 3D panning: a fifth less work per frame.
+- What changed: remembered lookups are patched when an order replaces one army, town, realm or agent (`replacedOne`, `replacedInPlace`); army orders read armies by tile (`occupancyOf`) and only hostile armies; `alliesOf` from one table per state; trait checks by occasion; computer agents look at neighbouring tiles only; the Diplomacy list and the contact check use towns by owner; the 3D map writes town names, marker matrices and sign positions only when they change.
+- Not fully done (in `docs/IDEAS.md`): the first Diplomacy opening is still slower than later ones (map drawing, not shader warm-up); panning at CPU ×4 could not be confirmed against the target on this busy Mac.
+- 897 unit tests pass; data, lint and types pass.
+
+---
+
 **Speed pass 2** (owner request, 6 December 2026; branch `speed-pass-2`; report: `docs/SPEED_PASS_2_REPORT.md`; playtest: `docs/PLAYTEST_SPEED_PASS_2.md`). The game plays out exactly as before: 9 recorded 150-turn games give identical fingerprints after every turn; same save version, saves unchanged.
 - computer turns 1.2–1.3× faster in the whole world (150 turns, seed 1: 66.0 s → 51.2 s), late turns 1.3–1.5×, the slowest turn 1.4–1.8×; regional slice 1.22×;
 - browser: End turn after 100 turns 0.53 s → 0.46 s; loading a turn-100 save 0.31 s → 0.19 s; first order 77 → 56 ms;

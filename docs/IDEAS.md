@@ -57,3 +57,6 @@ Ideas that are out of scope for the current phase. Each needs owner approval bef
   - *Turns in order for realms at war with each other* (everyone else at once), if racing to a town ever feels unfair.
   - *Hidden information online:* every laptop holds the whole game (so all compute the same result); a player with the browser's developer tools could read what fog hides. Sending each player only their own view from the host would close this, at the cost of rebuilding how every screen gets its data.
   - *The host's laptop closing for good mid-turn:* today the guests wait, and someone hosts again from their latest autosave (orders of the unfinished turn are lost). The host could hand the game to a guest automatically.
+- **Speed pass 3 leftovers (22 December 2026):**
+  - *The first Diplomacy opening:* about 130 ms of screen work against 52–60 ms for later ones; the extra is drawing the 3D map behind the window. Pausing the map's redraw while a full window covers it would remove it.
+  - *3D panning on slow processors:* three.js still visits and draws every small map object each frame (a third of a frame at CPU ×4). Merging town models, army figures and markers into a few instanced meshes per kind would cut it further.
