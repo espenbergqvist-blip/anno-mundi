@@ -16,6 +16,7 @@ import type { GameState } from '../state.ts';
 import { compareIds, stableIds } from '../util/sortedIds.ts';
 import { derivedCache, verifyingCaches } from '../util/verify.ts';
 import { pairKey } from './relations.ts';
+import { settlementsOf } from '../indexes.ts';
 
 /**
  * Integer distance in km between two settlements: octile distance in tiles, east–west scaled by
@@ -98,9 +99,10 @@ function computeReach(world: World, state: GameState, faction: string, fast: boo
   const r = world.diplomacy;
   const deep = canSailDeep(world, faction, state);
   const ownerOf = (sid: string) => state.settlements[sid]?.owner;
-  for (const sid of stableIds(state.settlements)) {
+  // Speed pass 3: the realm's own settlements from the lookup by owner (in id order), not a walk
+  // over every settlement in the world.
+  for (const sid of settlementsOf(state.settlements, faction)) {
     const st = state.settlements[sid]!;
-    if (st.owner !== faction) continue;
     const km =
       r.reachKm +
       (st.buildings['roads'] ?? 0) * r.reachKmPerRoad +

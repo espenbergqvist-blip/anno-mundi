@@ -1,5 +1,6 @@
 /** Phase 5 views for the worker: relations, deals, offers, religion and Sanctioned Wars. */
 import {
+  settlementsOf,
   alliesOf,
   attitude,
   authorityOf,
@@ -84,7 +85,7 @@ export function relationsView(world: World, s: GameState, me: string | null) {
   const auth = authorityOf(world, myFaith);
   const rows = sortedIds(s.factions)
     .filter((f) => f !== me && f !== 'independent')
-    .filter((f) => sortedIds(s.settlements).some((id) => s.settlements[id]!.owner === f))
+    .filter((f) => settlementsOf(s.settlements, f).length > 0)
     // Owner request (Phase 6b): only realms within diplomatic reach are listed.
     .filter((f) => inContact(world, s, me, f))
     .map((f) => {
@@ -127,7 +128,7 @@ export function relationsView(world: World, s: GameState, me: string | null) {
           r.ceasefireUntil !== null
             ? dateOfTurn(r.ceasefireUntil, s.meta.pacing, s.meta.startYear).year
             : null,
-        settlements: sortedIds(s.settlements).filter((id) => s.settlements[id]!.owner === f).length,
+        settlements: settlementsOf(s.settlements, f).length,
         allies: alliesOf(s, f).map(factionName),
       };
     })
