@@ -77,6 +77,40 @@ export function traitAllowed(
   return true;
 }
 
+type Compiled = World['traits'][string]['compiled'][number];
+const triggerLists = new WeakMap<World, Map<string, { id: string; triggers: Compiled[] }[]>>();
+
+/** The traits (in id order) with a trigger for `when`, each with those triggers in order. */
+function triggersFor(world: World, when: string): readonly { id: string; triggers: Compiled[] }[] {
+  let byWhen = triggerLists.get(world);
+  if (!byWhen) triggerLists.set(world, (byWhen = new Map()));
+  let list = byWhen.get(when);
+  if (!list) {
+    list = [];
+    for (const id of stableIds(world.traits)) {
+      const triggers = world.traits[id]!.compiled.filter((t) => t.when === when);
+      if (triggers.length) list.push({ id, triggers });
+    }
+    byWhen.set(when, list);
+  }
+  return list;
+}
+
+const allowedCache = new WeakMap<World, Map<string, boolean>>();
+
+/** `traitAllowed` for a trait and a realm: it depends only on the character's realm. */
+function allowedFor(world: World, traitId: string, faction: string): boolean {
+  let m = allowedCache.get(world);
+  if (!m) allowedCache.set(world, (m = new Map()));
+  const key = `${traitId}|${faction}`;
+  let v = m.get(key);
+  if (v === undefined) {
+    v = traitAllowed(world, world.traits[traitId]!, { faction } as CharacterState);
+    m.set(key, v);
+  }
+  return v;
+}
+
 /** Gains (+1) or loses (−1) a level of a trait. Gaining a trait first wears down an opposing one. */
 export function changeTrait(
   world: World,
@@ -134,10 +168,11 @@ export function runTriggers(
     }
     return ownVars;
   };
-  for (const id of stableIds(world.traits)) {
-    const allowed = traitAllowed(world, world.traits[id]!, ch);
-    for (const trig of world.traits[id]!.compiled) {
-      if (trig.when !== when) continue;
+  // Speed pass 3: only the traits with a trigger for this occasion, each with those triggers (the
+  // others were skipped without a roll); whether the trait is allowed is remembered per realm.
+  for (const { id, triggers } of triggersFor(world, when)) {
+    const allowed = allowedFor(world, id, ch.faction);
+    for (const trig of triggers) {
       if (trig.gain > 0 && !allowed) continue;
       if (!evalCondition(trig.cond, own())) continue;
       const [hit, r] = rollBp(rng, trig.chanceBp);
