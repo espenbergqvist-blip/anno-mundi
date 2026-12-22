@@ -10,7 +10,7 @@ import type { SettlementState } from './economy/state.ts';
 import type { World } from './economy/world.ts';
 import type { ArmyState } from './military/state.ts';
 import { stableIds } from './util/sortedIds.ts';
-import { derivedCache, remembered, sameList, verifyingCaches } from './util/verify.ts';
+import { changeOf, derivedCache, remembered, sameList, verifyingCaches } from './util/verify.ts';
 
 type Settlements = Readonly<Record<string, SettlementState>>;
 type Armies = Readonly<Record<string, ArmyState>>;
@@ -53,11 +53,23 @@ function rememberedIndex<R extends object, E, V>(
   build: () => V,
   same: (a: V, b: V) => boolean,
   what: string,
+  /** Speed pass 3: the index with one entry's value moved from `before` to `after`. */
+  patch?: (index: V, id: string, before: unknown, after: unknown) => V,
 ): V {
   return remembered(
     cache,
     record,
     () => {
+      // Speed pass 3: a copy with one entry replaced (`replacedOne`) of a record whose index is
+      // known: look at that entry only.
+      const carried = carriedOver(cache, entries, keyOf, patch, 8);
+      if (carried !== undefined) {
+        if (verifyingCaches() && !same(carried, build()))
+          throw new Error(
+            `${what}: an index carried over a replaced entry differs from a fresh one`,
+          );
+        return carried;
+      }
       const ids = stableIds(entries);
       const prev = last.c;
       if (prev && (prev.ids === ids || sameList(prev.ids, ids))) {
@@ -82,6 +94,55 @@ function rememberedIndex<R extends object, E, V>(
     same,
     what,
   );
+}
+
+/**
+ * The index of `entries` from the index of the record it was copied from with one entry replaced
+ * (following up to `depth` such copies back to one whose index is remembered), or undefined.
+ */
+function carriedOver<E, V>(
+  cache: WeakMap<object, V>,
+  entries: Readonly<Record<string, E>>,
+  keyOf: (entry: E) => unknown,
+  patch: ((index: V, id: string, before: unknown, after: unknown) => V) | undefined,
+  depth: number,
+): V | undefined {
+  const change = changeOf(entries);
+  if (!change) return undefined;
+  const from = change.from as Readonly<Record<string, E>>;
+  let prev = cache.get(from);
+  if (prev === undefined) {
+    if (depth <= 0) return undefined;
+    prev = carriedOver(cache, from, keyOf, patch, depth - 1);
+    if (prev === undefined) return undefined;
+    cache.set(from, prev);
+  }
+  const before = keyOf(from[change.id]!);
+  const after = keyOf(entries[change.id]!);
+  if (before === after) return prev;
+  return patch ? patch(prev, change.id, before, after) : undefined;
+}
+
+/** An id-list index with one id moved from the list under `before` to the list under `after`. */
+function moveId<K>(
+  index: ReadonlyMap<K, readonly string[]>,
+  id: string,
+  before: unknown,
+  after: unknown,
+): Map<K, readonly string[]> {
+  const out = new Map(index);
+  const from = index.get(before as K) ?? NONE;
+  const rest = from.filter((x) => x !== id);
+  if (rest.length) out.set(before as K, Object.freeze(rest));
+  else out.delete(before as K);
+  const to = index.get(after as K);
+  if (!to) out.set(after as K, Object.freeze([id]));
+  else {
+    let i = 0;
+    while (i < to.length && to[i]! < id) i++;
+    out.set(after as K, Object.freeze([...to.slice(0, i), id, ...to.slice(i)]));
+  }
+  return out;
 }
 
 const ownerOf = (e: { owner: string }) => e.owner;
@@ -127,6 +188,7 @@ export function armiesByOwner(armies: Armies): ReadonlyMap<string, readonly stri
     () => byOwner(armies),
     sameIndex,
     'armies by owner',
+    moveId,
   );
 }
 
@@ -143,6 +205,7 @@ export function settlementsByOwner(
     () => byOwner(settlements),
     sameIndex,
     'settlements by owner',
+    moveId,
   );
 }
 
@@ -173,6 +236,7 @@ export function armiesByTile(armies: Armies): ReadonlyMap<number, readonly strin
     },
     (a, b) => a.size === b.size && [...a].every(([k, v]) => !!b.get(k) && sameList(v, b.get(k)!)),
     'armies by tile',
+    moveId,
   );
 }
 
@@ -204,6 +268,7 @@ export function charactersOf(
       },
       sameIndex,
       'characters by faction',
+      moveId,
     ).get(faction) ?? NONE
   );
 }
@@ -226,6 +291,7 @@ export function agentsOf(
       () => byOwner(agents),
       sameIndex,
       'agents by owner',
+      moveId,
     ).get(owner) ?? NONE
   );
 }

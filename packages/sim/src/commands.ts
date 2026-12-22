@@ -64,7 +64,7 @@ import {
   type PostCommand,
 } from './characters/posts.ts';
 import type { GameState } from './state.ts';
-import { sameKeysAs } from './util/sortedIds.ts';
+import { replacedOne, sameKeysAs } from './util/sortedIds.ts';
 import { forgetDerived } from './util/verify.ts';
 
 const Id = z.string().min(1);
@@ -378,11 +378,16 @@ function applyEconomyCommand(
       forgetDerived(state.factions);
       return state;
     }
-    const settlements = sameKeysAs(
+    const settlements = replacedOne(
       { ...state.settlements, [cmd.settlementId]: settlement },
       state.settlements,
+      cmd.settlementId,
     );
-    const factions = sameKeysAs({ ...state.factions, [cmd.factionId]: paid }, state.factions);
+    const factions = replacedOne(
+      { ...state.factions, [cmd.factionId]: paid },
+      state.factions,
+      cmd.factionId,
+    );
     if (batch) {
       batch.own.add(settlements);
       batch.own.add(factions);

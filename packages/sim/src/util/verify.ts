@@ -64,6 +64,22 @@ export function derivedCache<K extends object, V>(kind: 'index' | 'keep' = 'inde
  */
 export function forgetDerived(record: object): void {
   for (const cache of derived) cache.delete(record);
+  changes.delete(record);
+}
+
+/**
+ * Speed pass 3: copies made by `replacedOne` (sortedIds.ts), with the record each was copied
+ * from and the one entry replaced. Dropped with the record's lookups when it is edited in place.
+ */
+const changes = new WeakMap<object, { from: object; id: string }>();
+
+export function noteChange(copy: object, from: object, id: string): void {
+  if (!changes.has(copy)) changes.set(copy, { from, id });
+}
+
+/** The record `copy` was made from by `replacedOne`, and the entry that was replaced. */
+export function changeOf(copy: object): { from: object; id: string } | undefined {
+  return changes.get(copy);
 }
 
 /**
@@ -72,6 +88,7 @@ export function forgetDerived(record: object): void {
  */
 export function forgetIndexes(record: object): void {
   for (const cache of indexes) cache.delete(record);
+  changes.delete(record);
 }
 
 export function sameList(a: ArrayLike<unknown>, b: ArrayLike<unknown>): boolean {

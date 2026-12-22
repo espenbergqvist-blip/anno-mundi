@@ -17,7 +17,7 @@ import {
 } from '../military/movement.ts';
 import { rollBp, type RngState } from '../rng.ts';
 import type { GameState } from '../state.ts';
-import { sameKeysAs, sortedIds, stableIds } from '../util/sortedIds.ts';
+import { replacedOne, sortedIds, stableIds } from '../util/sortedIds.ts';
 import { forgetDerived } from '../util/verify.ts';
 import type { CommandBatch } from '../commands.ts';
 import { agentsOf, postsOf, settlementsOf } from '../indexes.ts';
@@ -463,7 +463,7 @@ export function applyAgentCommand(
       forgetDerived(state.agents);
       return { state, events: [] };
     }
-    const agents = sameKeysAs({ ...state.agents, [agent.id]: moved }, state.agents);
+    const agents = replacedOne({ ...state.agents, [agent.id]: moved }, state.agents, agent.id);
     if (batch) batch.own.add(agents);
     return { state: { ...state, agents }, events: [] };
   }

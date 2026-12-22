@@ -6,7 +6,7 @@
  * reused only when the record's keys are exactly the same, in the same insertion order, as when it
  * was cached, so a record changed in place is always re-sorted. Callers get a fresh copy.
  */
-import { sameList, verifyingCaches } from './verify.ts';
+import { noteChange, sameList, verifyingCaches } from './verify.ts';
 
 const cache = new WeakMap<object, { keys: string[]; sorted: string[] }>();
 
@@ -73,6 +73,17 @@ export function sameKeysAs<T extends object>(copy: T, original: object): T {
     }
     stable.set(copy, hit);
   }
+  return copy;
+}
+
+/**
+ * Speed pass 3: `sameKeysAs` for a copy in which exactly one existing entry, `id`, was replaced.
+ * Lookups worked out from `original` can then be carried over to the copy by looking at that one
+ * entry (see `rememberedIndex` in indexes.ts) instead of every entry.
+ */
+export function replacedOne<T extends object>(copy: T, original: object, id: string): T {
+  sameKeysAs(copy, original);
+  if (Object.prototype.hasOwnProperty.call(original, id)) noteChange(copy, original, id);
   return copy;
 }
 

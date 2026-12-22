@@ -4,7 +4,7 @@ import { inContact } from '../diplomacy/reach.ts';
 import { fleetCapacity, harbourTile } from './fleets.ts';
 import { deepLaneOpen } from './oceans.ts';
 import type { GameState } from '../state.ts';
-import { sameKeysAs, sortedIds } from '../util/sortedIds.ts';
+import { replacedOne, sortedIds } from '../util/sortedIds.ts';
 import { startWar } from './war.ts';
 import {
   IMPASSABLE,
@@ -372,7 +372,10 @@ export function moveArmy(
   if (keep) moved.plan = rest;
   else delete moved.plan;
   return {
-    state: { ...state, armies: sameKeysAs({ ...state.armies, [armyId]: moved }, state.armies) },
+    state: {
+      ...state,
+      armies: replacedOne({ ...state.armies, [armyId]: moved }, state.armies, armyId),
+    },
     stop,
     contact,
   };
@@ -486,9 +489,10 @@ export function applyArmyCommand(world: World, state: GameState, cmd: ArmyComman
       const target = cmd.garrison ? settlementAtTile(world, cmd.path[cmd.path.length - 1]!) : null;
       const ordered = {
         ...state,
-        armies: sameKeysAs(
+        armies: replacedOne(
           { ...state.armies, [cmd.armyId]: target ? { ...army, garrisonAt: target } : army },
           state.armies,
+          cmd.armyId,
         ),
       };
       return moveArmy(world, ordered, cmd.armyId, cmd.path).state;
