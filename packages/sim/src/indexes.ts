@@ -113,17 +113,20 @@ const armyOwnersLast: { c?: Carried<Map<string, readonly string[]>> } = {};
 
 /** A realm's armies, in id order (shared and frozen). Only for an armies record that is complete. */
 export function armiesOf(armies: Armies, faction: string): readonly string[] {
-  return (
-    rememberedIndex(
-      armyOwners,
-      armyOwnersLast,
-      armies,
-      armies,
-      ownerOf,
-      () => byOwner(armies),
-      sameIndex,
-      'armies by owner',
-    ).get(faction) ?? NONE
+  return armiesByOwner(armies).get(faction) ?? NONE;
+}
+
+/** Every realm's armies (see `armiesOf`), by owner. */
+export function armiesByOwner(armies: Armies): ReadonlyMap<string, readonly string[]> {
+  return rememberedIndex(
+    armyOwners,
+    armyOwnersLast,
+    armies,
+    armies,
+    ownerOf,
+    () => byOwner(armies),
+    sameIndex,
+    'armies by owner',
   );
 }
 

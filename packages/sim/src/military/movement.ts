@@ -10,6 +10,7 @@ import type { World, WorldMap } from '../economy/world.ts';
 import type { GameState } from '../state.ts';
 import { compareIds, sortedIds, stableIds } from '../util/sortedIds.ts';
 import { remembered, sameList, sameMap } from '../util/verify.ts';
+import { armiesByOwner, armiesByTile } from '../indexes.ts';
 
 /** Terrain keys in the order of the `army.terrainCost` balance list. */
 export const LAND_COST_ORDER = [
@@ -350,6 +351,8 @@ export function hostileZocLazy(
   world: World,
   state: GameState,
   faction: string,
+  /** Speed pass 3: the armies record is complete (not a working copy edited in place). */
+  complete = false,
 ): { has(tile: number): boolean } {
   const map = world.map!;
   const hostile = new Map<string, boolean>();
@@ -359,10 +362,17 @@ export function hostileZocLazy(
     return h;
   };
   const foeArmyTiles = new Set<number>();
-  for (const id of sortedIds(state.armies)) {
-    const a = state.armies[id]!;
-    if (foe(a.owner)) foeArmyTiles.add(a.tile);
-  }
+  if (complete) {
+    // Speed pass 3: by owner (a remembered lookup), so only hostile realms' armies are visited.
+    for (const [owner, ids] of armiesByOwner(state.armies)) {
+      if (!foe(owner)) continue;
+      for (const id of ids) foeArmyTiles.add(state.armies[id]!.tile);
+    }
+  } else
+    for (const id of sortedIds(state.armies)) {
+      const a = state.armies[id]!;
+      if (foe(a.owner)) foeArmyTiles.add(a.tile);
+    }
   return {
     has(tile: number): boolean {
       const col = tile % map.cols;
@@ -407,9 +417,12 @@ export function settlementTiles(
 ): { at: ReadonlyMap<number, string>; has: Uint8Array | null } {
   let byState = coveredBy.get(world);
   if (!byState) coveredBy.set(world, (byState = new WeakMap()));
+  // Speed pass 3: remembered by the record's id list, which copies with the same keys share
+  // (`sameKeysAs`), so a copied settlements record is not checked again town by town.
+  const ids = stableIds(state.settlements);
   const covers = remembered(
     byState,
-    state.settlements,
+    ids,
     () => stableIds(world.settlementTile).every((id) => state.settlements[id] !== undefined),
     (a, b) => a === b,
     'settlement coverage',
@@ -482,8 +495,52 @@ export function settlementsAround(world: World, tile: number): string[] {
 export function occupancy(
   world: World,
   state: GameState,
-): { armyAt: ReadonlyMap<number, string>; settlementAt: ReadonlyMap<number, string> } {
+): { armyAt: ArmyAt; settlementAt: ReadonlyMap<number, string> } {
   const armyAt = new Map<number, string>();
   for (const id of sortedIds(state.armies)) armyAt.set(state.armies[id]!.tile, id);
   return { armyAt, settlementAt: settlementTiles(world, state).at };
+}
+
+/**
+ * `occupancy` for a state whose armies record is complete and will not be edited in place (army
+ * orders and marches; not the battle and siege steps, which edit their working copy). Speed pass
+ * 3: answered from the remembered armies-by-tile lookup instead of a map of every army built
+ * afresh for each move.
+ */
+export function occupancyOf(
+  world: World,
+  state: GameState,
+): { armyAt: ArmyAt; settlementAt: ReadonlyMap<number, string> } {
+  return {
+    armyAt: armyAtOf(armiesByTile(state.armies)),
+    settlementAt: settlementTiles(world, state).at,
+  };
+}
+
+/** The army standing on a tile: the last in id order when several share it. */
+export interface ArmyAt {
+  get(tile: number): string | undefined;
+  has(tile: number): boolean;
+}
+
+const armyAtCache = new WeakMap<ReadonlyMap<number, readonly string[]>, ArmyAt>();
+
+/**
+ * Speed pass 3: answered from the remembered armies-by-tile lookup instead of a map of every army
+ * built afresh for each move. The answer is the one the old map gave: it was filled in id order,
+ * so the last army in id order on a tile was the one it kept.
+ */
+function armyAtOf(byTile: ReadonlyMap<number, readonly string[]>): ArmyAt {
+  let hit = armyAtCache.get(byTile);
+  if (!hit) {
+    hit = {
+      get: (tile) => {
+        const ids = byTile.get(tile);
+        return ids ? ids[ids.length - 1] : undefined;
+      },
+      has: (tile) => byTile.has(tile),
+    };
+    armyAtCache.set(byTile, hit);
+  }
+  return hit;
 }

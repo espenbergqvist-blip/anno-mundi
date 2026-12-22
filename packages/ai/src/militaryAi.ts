@@ -25,7 +25,6 @@ import {
   previewBattle,
   regionRouteOpen,
   sameLandMass,
-  stableIds,
   stanceOf,
   wallPctOf,
   stormNeeds,
@@ -216,6 +215,40 @@ function cheb(world: World, a: number, b: number): number {
     Math.min(dcRaw, cols - dcRaw),
     Math.abs(Math.floor(a / cols) - Math.floor(b / cols)),
   );
+}
+
+/**
+ * The first hostile army, in id order, on one of the eight tiles around `tile` (columns wrap).
+ * Speed pass 3: looked up by tile instead of testing every army in the world; the answer is the
+ * one that test gave (the smallest id among the hostile armies at distance 1).
+ */
+function adjacentFoeOf(
+  world: World,
+  s: GameState,
+  faction: string,
+  tile: number,
+): string | undefined {
+  const map = world.map!;
+  const byTile = armiesByTile(s.armies);
+  const col = tile % map.cols;
+  const row = Math.floor(tile / map.cols);
+  let best: string | undefined;
+  for (let dr = -1; dr <= 1; dr++) {
+    if (row + dr < 0 || row + dr >= map.rows) continue;
+    for (let dc = -1; dc <= 1; dc++) {
+      if (dr === 0 && dc === 0) continue;
+      const t = (row + dr) * map.cols + ((((col + dc) % map.cols) + map.cols) % map.cols);
+      for (const oid of byTile.get(t) ?? []) {
+        if (best !== undefined && oid >= best) break;
+        const o = s.armies[oid]!;
+        if (o.owner !== faction && isHostile(s, faction, o.owner)) {
+          best = oid;
+          break;
+        }
+      }
+    }
+  }
+  return best;
 }
 
 /** Win chance: analytic estimate, refined with a few real resolves only for close calls (brief §5.15). */
@@ -442,14 +475,7 @@ export function planMilitary(
     const mySide = side(world, faction, army.units);
     // Adjacent enemy armies: attack if favourable.
     // (The distance is tested first: it is the cheapest test and nearly always fails.)
-    const adjacentFoe = stableIds(s.armies).find((oid) => {
-      const o = s.armies[oid]!;
-      return (
-        cheb(world, o.tile, army.tile) === 1 &&
-        o.owner !== faction &&
-        isHostile(s, faction, o.owner)
-      );
-    });
+    const adjacentFoe = adjacentFoeOf(world, s, faction, army.tile);
     if (adjacentFoe) {
       const foe = s.armies[adjacentFoe]!;
       // Armies next to the battle join it on both sides (owner request, December 2026).

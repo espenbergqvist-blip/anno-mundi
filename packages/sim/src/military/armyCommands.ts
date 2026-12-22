@@ -12,7 +12,7 @@ import {
   currentSnow,
   hostileZocLazy,
   isHostile,
-  occupancy,
+  occupancyOf,
   stepCost,
   settlementsOn,
 } from './movement.ts';
@@ -130,7 +130,7 @@ export function validateArmyCommand(
       return 'no such garrison units';
     const tile = world.settlementTile[cmd.settlementId];
     if (tile === undefined) return 'settlement is not on the map';
-    const { armyAt } = occupancy(world, state);
+    const { armyAt } = occupancyOf(world, state);
     const here = armyAt.get(tile);
     const already = here ? state.armies[here]!.units.length : 0;
     if (here && state.armies[here]!.owner !== cmd.factionId)
@@ -233,8 +233,8 @@ export function moveArmy(
   const map = world.map!;
   const army = state.armies[armyId]!;
   const snow = currentSnow(state);
-  const zoc = hostileZocLazy(world, state, army.owner);
-  const { armyAt, settlementAt } = occupancy(world, state);
+  const zoc = hostileZocLazy(world, state, army.owner, true);
+  const { armyAt, settlementAt } = occupancyOf(world, state);
   let tile = army.tile;
   let movement = army.movement;
   const full = movementOf(world, army.units);
@@ -387,7 +387,7 @@ export function landingTile(
 ): number | null {
   const tile = world.settlementTile[port];
   if (tile === undefined) return null;
-  const { armyAt } = occupancy(world, state);
+  const { armyAt } = occupancyOf(world, state);
   if (state.settlements[port]!.owner === faction) return armyAt.has(tile) ? null : tile;
   const map = world.map!;
   const c = tile % map.cols;
@@ -441,7 +441,7 @@ export function applyArmyCommand(world: World, state: GameState, cmd: ArmyComman
         .filter((_, i) => picked.has(i))
         .map((g) => ({ unit: g.unit, men: g.men, exp: 0 }));
       const garrison = st.garrison.filter((_, i) => !picked.has(i));
-      const { armyAt } = occupancy(world, state);
+      const { armyAt } = occupancyOf(world, state);
       const here = armyAt.get(tile);
       const settlements = { ...state.settlements, [cmd.settlementId]: { ...st, garrison } };
       if (here) {

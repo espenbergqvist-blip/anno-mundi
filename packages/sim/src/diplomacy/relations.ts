@@ -6,6 +6,7 @@
 import type { GameState } from '../state.ts';
 import type { Memory } from './memory.ts';
 import { sortedIds } from '../util/sortedIds.ts';
+import { derivedCache, remembered, sameList } from '../util/verify.ts';
 
 export type DiplomaticStance =
   'war' | 'neutral' | 'ceasefire' | 'peace' | 'alliance' | 'overlordship';
@@ -107,18 +108,43 @@ export function vassalsOf(state: GameState, overlord: string): string[] {
   return out;
 }
 
-export function alliesOf(state: GameState, f: string): string[] {
-  const out: string[] = [];
-  for (const key of sortedIds(state.relations)) {
-    const [a, b] = key.split('|') as [string, string];
-    if (
-      (a === f || b === f) &&
-      state.relations[key]!.stance === 'alliance' &&
-      !state.wars.includes(key)
-    )
-      out.push(a === f ? b : a);
-  }
-  return out;
+export function alliesOf(state: GameState, f: string): readonly string[] {
+  return alliances(state).get(f) ?? NO_ALLIES;
+}
+
+const NO_ALLIES: readonly string[] = Object.freeze([]);
+const allianceMaps = derivedCache<object, WeakMap<object, Map<string, readonly string[]>>>();
+
+/**
+ * Every realm's allies, each list in the order of the relation keys (as the old one-realm scan
+ * gave them). Speed pass 3: worked out once per relations record and wars list, instead of a
+ * scan of every pair of realms, splitting each key, for every question.
+ */
+function alliances(state: GameState): ReadonlyMap<string, readonly string[]> {
+  let byWars = allianceMaps.get(state.relations);
+  if (!byWars) allianceMaps.set(state.relations, (byWars = new WeakMap()));
+  return remembered(
+    byWars,
+    state.wars,
+    () => {
+      const out = new Map<string, string[]>();
+      const add = (f: string, ally: string) => {
+        const list = out.get(f);
+        if (list) list.push(ally);
+        else out.set(f, [ally]);
+      };
+      for (const key of sortedIds(state.relations)) {
+        if (state.relations[key]!.stance !== 'alliance' || state.wars.includes(key)) continue;
+        const [a, b] = key.split('|') as [string, string];
+        add(a, b);
+        add(b, a);
+      }
+      for (const list of out.values()) Object.freeze(list);
+      return out as Map<string, readonly string[]>;
+    },
+    (x, y) => x.size === y.size && [...x].every(([k, v]) => sameList(v, y.get(k) ?? [])),
+    'alliances',
+  );
 }
 
 /** May `mover`'s armies enter `owner`'s land without being at war? */
