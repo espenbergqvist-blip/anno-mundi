@@ -306,6 +306,15 @@ describe('multiplayer online, three laptops', { timeout: 300_000 }, () => {
           'two players done',
         );
         expect(L.H.resolved).toBe(resolvedBy);
+        // Owner request (22 December 2026): having ended their turn, the host and A may still
+        // give orders while B thinks; they stay done.
+        const later = L.H.engine.state();
+        const [lh, la] = await Promise.all([
+          host.submit(taxOrder(later, REALMS[0]!, turn + 1)),
+          a.submit(taxOrder(later, REALMS[1]!, turn + 1)),
+        ]);
+        expect([lh.ok, la.ok]).toEqual([true, true]);
+        expect(L.H.status?.players.filter((p) => p.ended).length).toBe(2);
         clock.fire(); // B's time runs out: the turn ends with B's orders so far.
       }
       resolvedBy++;

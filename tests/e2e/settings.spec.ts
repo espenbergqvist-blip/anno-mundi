@@ -1,9 +1,7 @@
 import { expect, test } from '@playwright/test';
 
 /** Phase 8: settings apply at once and are remembered by this browser. */
-test('settings: interface size, colour-blind palette and default pacing are remembered', async ({
-  page,
-}) => {
+test('settings: interface size and colour-blind palette are remembered', async ({ page }) => {
   test.setTimeout(180_000);
   const errors: string[] = [];
   page.on('pageerror', (e) => errors.push(e.message));
@@ -15,7 +13,6 @@ test('settings: interface size, colour-blind palette and default pacing are reme
   await page.getByTestId('settings-button').click();
   await page.getByTestId('set-ui').selectOption('130');
   await page.getByTestId('set-cb').selectOption('on');
-  await page.getByTestId('set-pacing').selectOption('1');
   await page.getByTestId('set-scroll').selectOption('200');
   const scale = await page.evaluate(() =>
     document.documentElement.style.getPropertyValue('--ui-scale'),
@@ -41,9 +38,9 @@ test('settings: interface size, colour-blind palette and default pacing are reme
   await page.screenshot({ path: 'test-results/settings-130-panel.png' });
   await page.getByTestId('encyclopedia-button').click();
   await page.getByTestId('encyclopedia').getByRole('button', { name: 'Close' }).click();
-  // Remembered after a reload; the New game window preselects the chosen pacing.
+  // Remembered after a reload.
   await page.reload({ waitUntil: 'domcontentloaded' });
-  await expect(page.getByTestId('pacing')).toHaveValue('1', { timeout: 60_000 });
+  await expect(page.getByTestId('start-game')).toBeVisible({ timeout: 60_000 });
   expect(
     await page.evaluate(() => document.documentElement.style.getPropertyValue('--ui-scale')),
   ).toBe('1.3');

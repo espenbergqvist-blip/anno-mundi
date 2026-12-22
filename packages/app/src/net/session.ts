@@ -12,6 +12,9 @@
 import { parseCommand, TURN_LIMITS, type Command, type TurnLimit } from '@anno/sim';
 import { fromBase64, toBase64, type Link, type RelayEvent } from './link.ts';
 
+/** Why an order is refused that reached the host after its turn was worked out. */
+export const TURN_OVER = 'the turn has already ended';
+
 export type GameDifficulty = 'easy' | 'normal' | 'hard' | 'very_hard';
 
 export interface LobbyOptions {
@@ -373,11 +376,15 @@ export class HostSession<C extends { ok: boolean }, R> {
   /** The host's own order: applied here, then sent to everyone. */
   submit(cmd: Command): Promise<C> {
     const me = this.mySeat;
+    const turn = this.turnNo;
     return this.queue.run(async () => {
       const seat = me === null ? undefined : this.seats[me];
       if (!seat || this.phase !== 'playing')
         return { ok: false, reason: 'not in a game' } as unknown as C;
-      if (seat.ended) return { ok: false, reason: 'you have ended your turn' } as unknown as C;
+      // Owner request (22 December 2026): a player who has ended their turn may still give orders
+      // until the turn is worked out; an order that arrives after that is refused, not carried
+      // into the next turn.
+      if (this.turnNo !== turn) return { ok: false, reason: TURN_OVER } as unknown as C;
       const player = await this.playerId(me!);
       const r = await this.o.engine.command(cmd, player);
       if (r.ok) this.broadcast({ k: 'seq', player, n: 0, cmd });
@@ -523,10 +530,12 @@ export class HostSession<C extends { ok: boolean }, R> {
       case 'cmd': {
         const cmd = parseCommand(m.cmd);
         if (!cmd) return this.send(e.from, { k: 'rej', n: m.n, reason: 'unreadable order' });
+        // The turn this order was given in: noted on arrival, checked in the queue (see submit).
+        const turn = this.turnNo;
         void this.queue.run(async () => {
           if (this.phase !== 'playing') return;
-          if (seat.ended)
-            return this.send(e.from, { k: 'rej', n: m.n, reason: 'you have ended your turn' });
+          if (this.turnNo !== turn)
+            return this.send(e.from, { k: 'rej', n: m.n, reason: TURN_OVER });
           const player = await this.playerId(i);
           const r = await this.o.engine.command(cmd, player);
           if (!r.ok) {
@@ -685,11 +694,8 @@ export class GuestSession<C extends { ok: boolean }, R> {
 
   /** Sends an order to the host; the answer comes once the host has put it in the sequence. */
   submit(cmd: Command): Promise<C> {
-    if (!this.inGame || this.ended)
-      return Promise.resolve({
-        ok: false,
-        reason: this.ended ? 'you have ended your turn' : 'not in a game',
-      } as unknown as C);
+    if (!this.inGame)
+      return Promise.resolve({ ok: false, reason: 'not in a game' } as unknown as C);
     const n = ++this.n;
     return new Promise<C>((done) => {
       const timer = this.o.clock.later(() => {

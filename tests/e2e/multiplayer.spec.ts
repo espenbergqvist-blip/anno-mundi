@@ -98,6 +98,25 @@ test('three players host, join and play an online game in step', async ({ browse
   await expect(host.getByTestId('mp-player-1')).toHaveAttribute('data-state', 'done');
   await expect(bea.getByTestId('mp-waiting-others')).toBeVisible();
   await expect(host.getByTestId('turn')).toContainText('Turn 0');
+  // Owner requests (22 December 2026): having ended her turn, Bea may still give orders; her offer
+  // to share maps reaches the host at once, as a card and in an open Diplomacy window.
+  await host.getByTestId('diplomacy-button').click();
+  await expect(host.getByTestId('diplomacy')).toBeVisible();
+  const offered = await bea.evaluate(() =>
+    (window as unknown as { __anno: { send(c: unknown): Promise<unknown> } }).__anno.send({
+      type: 'ProposeDeal',
+      factionId: 'fatimids',
+      target: 'byzantium',
+      items: [{ kind: 'mapInfo' }],
+    }),
+  );
+  expect(offered).not.toBe(null);
+  await expect(host.getByTestId('offers')).toContainText('Fatimid', { timeout: 30_000 });
+  await host.keyboard.press('Escape');
+  await expect(host.getByTestId('offer-alerts')).toBeVisible();
+  await expect(host.getByTestId('offer-alerts')).toContainText('Fatimid');
+  await host.getByTestId('offer-later').click();
+  await expect(host.getByTestId('offer-alerts')).toHaveCount(0);
   await host.getByTestId('end-turn').click();
   await cid.getByTestId('end-turn').click();
   for (const p of all)

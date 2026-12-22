@@ -1,9 +1,11 @@
 /**
  * Victory, defeat and the final score (Phase 7; brief §5.14). The campaign is chosen at New game
  * (owner decision; Long by default):
- * - Short (to 1500 in 18-month turns, Phase 17d; was 1250): 40 settlements including the realm's 3 heartland settlements, or 2 of its
- *   named historical rivals eliminated.
- * - Long (to 1500): 100 settlements, or 4 of the realm's 8 nearest Great Cities, and survive.
+ * - Short (to 1500 in 18-month turns, Phase 17d; was 1250): 40 settlements (more for a realm that
+ *   starts larger, see `SETTLEMENT_GOAL`) including the realm's 3 heartland settlements, or 2 of
+ *   its named historical rivals eliminated.
+ * - Long (to 1500): 100 settlements (more for a large realm), or 4 of the realm's 8 nearest Great
+ *   Cities (more for a realm that starts with several), and survive.
  * - At the end year every surviving realm is scored and ranked.
  * - Defeat: all settlements lost, or the dynasty ends (the realm is destroyed).
  * The game may continue after a victory; the outcome is recorded once.
@@ -135,6 +137,49 @@ export interface Outcome {
 
 export type VictoryEvent = { type: 'CampaignOutcome'; outcome: Outcome };
 
+/**
+ * Owner bug report (22 December 2026): Byzantium won the short campaign after one turn, because it
+ * starts with 46 settlements and the goal was 40 (Song started past the long campaign's goals
+ * too). A realm's goals are now measured from where it starts: the settlement goal is the base
+ * goal or the starting count plus a fixed growth, whichever is larger, and the Great City goal is
+ * 4 or the number held at the start plus 2 (at most all 8). Realms that start below the old goals
+ * keep them unchanged.
+ */
+export const SETTLEMENT_GOAL: Record<Campaign, { base: number; growth: number }> = {
+  short: { base: 40, growth: 20 },
+  long: { base: 100, growth: 50 },
+};
+export const GREAT_CITIES_GROWTH = 2;
+
+const startCache = new WeakMap<World, Map<string, number>>();
+/** Settlements each realm holds at the start of the campaign (from the world's data, so fixed). */
+function startingCount(world: World, faction: string): number {
+  let by = startCache.get(world);
+  if (!by) {
+    by = new Map();
+    for (const id of stableIds(world.settlements)) {
+      const o = world.settlements[id]!.owner1000;
+      by.set(o, (by.get(o) ?? 0) + 1);
+    }
+    startCache.set(world, by);
+  }
+  return by.get(faction) ?? 0;
+}
+
+/** How many settlements `faction` must hold to win this campaign. */
+export function settlementsNeeded(world: World, campaign: Campaign, faction: string): number {
+  const g = SETTLEMENT_GOAL[campaign];
+  return Math.max(g.base, startingCount(world, faction) + g.growth);
+}
+
+/** How many of its Great Cities `faction` must hold to win the long campaign. */
+export function greatCitiesNeeded(world: World, faction: string): number {
+  const atStart = greatCitiesFor(world, faction).filter(
+    (c) => world.settlements[c]?.owner1000 === faction,
+  ).length;
+  return Math.min(GREAT_CITIES_EACH, Math.max(GREAT_CITIES_NEEDED, atStart + GREAT_CITIES_GROWTH));
+}
+
 const held = (s: GameState, f: string) =>
   stableIds(s.settlements).filter((id) => s.settlements[id]!.owner === f);
 
@@ -152,24 +197,25 @@ export function goalProgress(world: World, s: GameState, faction: string) {
     campaign,
     endYear: CAMPAIGN_END[campaign],
     settlements: mine.length,
-    settlementsNeeded: campaign === 'short' ? 40 : 100,
+    settlementsNeeded: settlementsNeeded(world, campaign, faction),
     heartlandHeld: heart.filter((h) => s.settlements[h]?.owner === faction).length,
     heartlandNeeded: heart.length,
     rivalsEliminated: rivals.filter((r) => !s.factions[r]).length,
     rivalsNeeded: needRivals,
     greatCities: greatHeld.length,
-    greatCitiesNeeded: GREAT_CITIES_NEEDED,
+    greatCitiesNeeded: greatCitiesNeeded(world, faction),
   };
 }
 
 function won(world: World, s: GameState, faction: string): string | null {
   const g = goalProgress(world, s, faction);
   if (g.campaign === 'short') {
-    if (g.settlements >= 40 && g.heartlandHeld >= g.heartlandNeeded) return 'settlements';
+    if (g.settlements >= g.settlementsNeeded && g.heartlandHeld >= g.heartlandNeeded)
+      return 'settlements';
     if (g.rivalsNeeded > 0 && g.rivalsEliminated >= g.rivalsNeeded) return 'rivals';
     return null;
   }
-  if (g.settlements >= 100) return 'settlements';
+  if (g.settlements >= g.settlementsNeeded) return 'settlements';
   if (g.greatCities >= g.greatCitiesNeeded) return 'greatCities';
   return null;
 }

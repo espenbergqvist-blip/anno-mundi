@@ -48,12 +48,15 @@
     {
       "id": "maghreb",
       "name": "The Maghreb",
-      "boxes": [[26, 38, -18, 12]]
+      "boxes": [[26, 38, -12, 12]]
     },
     {
       "id": "sahara_sahel",
       "name": "The Sahara and the Sahel",
-      "boxes": [[10, 30, -18, 20]]
+      "boxes": [
+        [10, 26, -18, 20],
+        [26, 30, -12, 20]
+      ]
     },
     {
       "id": "west_africa",
@@ -63,7 +66,15 @@
     {
       "id": "east_africa_coast",
       "name": "The Swahili coast and its islands",
-      "boxes": [[-27, 12, 30, 52]]
+      "boxes": [
+        [-27, -3, 30, 42],
+        [-3, 12, 30, 52]
+      ]
+    },
+    {
+      "id": "madagascar",
+      "name": "Madagascar and the Comoros",
+      "boxes": [[-27, -11, 42, 52]]
     },
     {
       "id": "southern_africa",
@@ -296,8 +307,18 @@
     },
     {
       "who": "steppe",
-      "areas": ["steppe_west", "steppe_east", "iran_central_asia", "china", "europe_east", "tibet"],
-      "why": "The steppe peoples moved and traded across the whole steppe and knew its settled neighbours: Persia, China and the Rus.",
+      "areas": ["steppe_west", "steppe_east", "iran_central_asia", "china", "tibet"],
+      "why": "The steppe peoples moved and traded across the whole steppe and knew its settled neighbours: Persia and China.",
+      "provenance": {
+        "status": "estimated",
+        "sourceIds": [],
+        "note": "[U] Broad areas chosen by hand. Model knowledge — needs verification."
+      }
+    },
+    {
+      "who": "turkic_steppe",
+      "areas": ["europe_east"],
+      "why": "The Turkic peoples of the western steppe (Pechenegs, Oghuz, Kimeks, Volga Bulgars) traded and fought with the Rus and their neighbours; the Khitan and Jurchen far to the east did not (owner check, 22 December 2026).",
       "provenance": {
         "status": "estimated",
         "sourceIds": [],
@@ -326,7 +347,14 @@
     },
     {
       "who": "swahili_southern",
-      "areas": ["east_africa_coast", "southern_africa", "indian_ocean", "near_east", "india"],
+      "areas": [
+        "east_africa_coast",
+        "madagascar",
+        "southern_africa",
+        "indian_ocean",
+        "near_east",
+        "india"
+      ],
       "why": "The Swahili coast traded by the monsoon with Arabia, Persia and India, and inland towards the gold of the south.",
       "provenance": {
         "status": "estimated",
@@ -382,8 +410,8 @@
     },
     {
       "who": "mesoamerica",
-      "areas": ["mesoamerica", "caribbean"],
-      "why": "Mesoamerican peoples traded across Mesoamerica and along the Caribbean coasts.",
+      "areas": ["mesoamerica"],
+      "why": "Mesoamerican peoples traded across Mesoamerica and by canoe along its Caribbean coast; contact with the Antilles is doubtful (owner check, 22 December 2026).",
       "provenance": {
         "status": "estimated",
         "sourceIds": [],

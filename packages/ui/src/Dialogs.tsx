@@ -208,8 +208,6 @@ export interface NewGameDialogProps {
   defaultSeed: number;
   factions: PlayableFactionView[];
   defaultFaction: string;
-  /** Settings (Phase 8): the pacing preselected. */
-  defaultPacing?: 1 | 2;
   /** Phase 8: starts the guided tutorial. */
   onTutorial?: () => void;
   onStart: (
@@ -233,13 +231,13 @@ export function NewGameDialog({
   defaultSeed,
   factions,
   defaultFaction,
-  defaultPacing,
   onTutorial,
   onStart,
   onCancel,
 }: NewGameDialogProps) {
   const [seed, setSeed] = useState(String(defaultSeed));
-  const [pacing, setPacing] = useState<1 | 2>(defaultPacing ?? 2);
+  // Owner request (22 December 2026): the turn length is the campaign's (6 or 18 months).
+  const pacing = 2 as const;
   const [faction, setFaction] = useState<string>(defaultFaction);
   const [difficulty, setDifficulty] = useState<'easy' | 'normal' | 'hard' | 'very_hard'>('normal');
   const [campaign, setCampaign] = useState<'short' | 'long'>('long');
@@ -424,19 +422,6 @@ export function NewGameDialog({
           onChange={(e) => setSeed(e.target.value)}
           data-testid="seed"
         />
-        <label htmlFor="pacing">{t('newGame.pacing')}</label>
-        {/* Phase 17d: the short campaign always plays in turns of a year and a half. */}
-        <select
-          id="pacing"
-          value={campaign === 'short' ? '18m' : pacing}
-          disabled={campaign === 'short'}
-          onChange={(e) => setPacing(Number(e.target.value) as 1 | 2)}
-          data-testid="pacing"
-        >
-          {campaign === 'short' && <option value="18m">{t('top.pacing.18m')}</option>}
-          <option value={2}>{t('top.pacing.2')}</option>
-          <option value={1}>{t('top.pacing.1')}</option>
-        </select>
         <div className={styles.dialogButtons}>
           <button type="button" className={styles.button} onClick={onCancel}>
             {t('dialog.cancel')}
@@ -734,16 +719,6 @@ export function SettingsDialog({
           onChange={(e) => onChange({ ...value, readableFont: e.target.checked })}
           data-testid="set-font"
         />
-        <label htmlFor="set-pacing">{t('settings.pacing')}</label>
-        <select
-          id="set-pacing"
-          value={value.pacing}
-          onChange={(e) => onChange({ ...value, pacing: e.target.value === '1' ? 1 : 2 })}
-          data-testid="set-pacing"
-        >
-          <option value={2}>{t('top.pacing.2')}</option>
-          <option value={1}>{t('top.pacing.1')}</option>
-        </select>
       </div>
       {sound && onSound && (
         <SoundSettings
