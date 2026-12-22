@@ -89,6 +89,8 @@ export class TownSigns {
   private readonly rim = new Map<SignKind, THREE.InstancedMesh>();
   private list: { kind: SignKind; size: number; index: number }[] = [];
   private readonly m = new THREE.Matrix4();
+  /** Each sign's last x, y, z and scale (see `place`); emptied when the signs are made again. */
+  private last = new Float64Array(0);
 
   constructor() {
     this.group.renderOrder = 2;
@@ -96,6 +98,7 @@ export class TownSigns {
 
   /** Rebuilds the signs for these markers (in the same order as the positions given later). */
   set(markers: readonly Marker[]): void {
+    this.last = new Float64Array(0);
     for (const im of [...this.fill.values(), ...this.rim.values()]) {
       this.group.remove(im);
       im.dispose();
@@ -137,9 +140,28 @@ export class TownSigns {
 
   /** Places the signs: `pos(i)` gives marker i's x, y, z; `scale` keeps them a steady size on screen. */
   place(pos: (i: number) => [number, number, number] | null, scale: number): void {
+    // Speed pass 3: only signs that moved or changed size are written, and the instance lists are
+    // sent to the graphics card again only when one of their signs changed.
+    if (this.last.length !== this.list.length * 4)
+      this.last = new Float64Array(this.list.length * 4).fill(NaN);
+    const changed = new Set<THREE.InstancedMesh>();
     this.list.forEach((e, i) => {
       const p = pos(i);
       if (!p) return;
+      const j = i * 4;
+      if (
+        this.last[j] === p[0] &&
+        this.last[j + 1] === p[1] &&
+        this.last[j + 2] === p[2] &&
+        this.last[j + 3] === scale
+      )
+        return;
+      this.last[j] = p[0];
+      this.last[j + 1] = p[1];
+      this.last[j + 2] = p[2];
+      this.last[j + 3] = scale;
+      changed.add(this.rim.get(e.kind)!);
+      changed.add(this.fill.get(e.kind)!);
       const s = e.size * scale;
       this.m.makeScale(s * RIM, 1, s * RIM);
       this.m.setPosition(p[0], p[1] + 0.06, p[2]);
@@ -148,8 +170,7 @@ export class TownSigns {
       this.m.setPosition(p[0], p[1] + 0.08, p[2]);
       this.fill.get(e.kind)!.setMatrixAt(e.index, this.m);
     });
-    for (const im of [...this.fill.values(), ...this.rim.values()])
-      im.instanceMatrix.needsUpdate = true;
+    for (const im of changed) im.instanceMatrix.needsUpdate = true;
   }
 
   set visible(v: boolean) {

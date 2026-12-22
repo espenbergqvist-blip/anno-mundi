@@ -824,8 +824,14 @@ export async function createMapView3D(host: HTMLElement, opts: MapViewOptions): 
     let builds = 2;
     const reach = cam.dist * 1.6 + 12;
     for (const [, o] of markerObjs) {
-      o.obj.position.x = wrapX(o.x);
-      o.obj.visible = showModels;
+      // Speed pass 3: a marker's matrix is worked out again only when it moves to another copy of
+      // the world (three.js recomposed all 1,500 every frame), and only markers with a model built
+      // are shown (an empty one draws nothing, but three.js visited it every frame).
+      const px = wrapX(o.x);
+      if (o.obj.position.x !== px) {
+        o.obj.position.x = px;
+        o.obj.updateMatrix();
+      }
       // Build town models near the view, a few per frame.
       if (showModels && !o.obj.userData['built']) {
         const near = Math.hypot(wrapX(o.x) - cam.tx, o.z - cam.tz) < reach;
@@ -849,6 +855,7 @@ export async function createMapView3D(host: HTMLElement, opts: MapViewOptions): 
           } else dirty = true;
         }
       }
+      o.obj.visible = showModels && o.obj.userData['built'] === true;
     }
     if (dots) {
       dots.visible = !showModels && !cinematic;
@@ -938,6 +945,12 @@ export async function createMapView3D(host: HTMLElement, opts: MapViewOptions): 
     return p;
   }
   const labelPool: HTMLSpanElement[] = [];
+  /**
+   * Speed pass 3: what each pooled label currently shows, kept here so a frame touches the page
+   * only where something changed (reading `dataset` and rewriting styles for hundreds of labels
+   * every frame was a third of a pan frame's work on a slow processor).
+   */
+  const labelState: { t: string; k: string; x: number; y: number; on: boolean }[] = [];
   /** Review 8a: where each shown name plate is on screen, for picking. */
   let labelBoxes: { id: string; x0: number; y0: number; x1: number; y1: number }[] = [];
   function layoutLabels(): void {
@@ -974,11 +987,13 @@ export async function createMapView3D(host: HTMLElement, opts: MapViewOptions): 
           'position:absolute;transform:translateX(-50%);white-space:nowrap;font-size:12px;line-height:15px;padding:0 5px;border-radius:3px;border:1px solid rgba(0,0,0,0.55);';
         labelLayer.appendChild(el);
         labelPool.push(el);
+        labelState.push({ t: '', k: '', x: NaN, y: NaN, on: true });
       }
+      const st = labelState[n]!;
       // Phase 12a: capitals carry their realm's emblem on the name plate.
       const want = `${w.m.emblem ?? ''}|${w.m.label}`;
-      if (el.dataset['t'] !== want) {
-        el.dataset['t'] = want;
+      if (st.t !== want) {
+        st.t = want;
         el.textContent = '';
         if (w.m.emblem) {
           const img = document.createElement('img');
@@ -989,14 +1004,22 @@ export async function createMapView3D(host: HTMLElement, opts: MapViewOptions): 
         }
         el.appendChild(document.createTextNode(w.m.label));
       }
-      el.style.left = `${Math.round(w.x)}px`;
-      el.style.top = `${Math.round(w.y)}px`;
+      const x = Math.round(w.x);
+      const y = Math.round(w.y);
+      if (st.x !== x) {
+        st.x = x;
+        el.style.left = `${x}px`;
+      }
+      if (st.y !== y) {
+        st.y = y;
+        el.style.top = `${y}px`;
+      }
       // A nameplate in the owner's colour, so who holds a town is clear at every zoom.
       // (Styles change only when the label's owner, selection or rank changes: rewriting them
       // every frame for hundreds of labels costs frames.)
       const key = `${w.m.color}|${w.m.id === selected ? 1 : 0}|${w.m.major ? 1 : 0}`;
-      if (el.dataset['k'] !== key) {
-        el.dataset['k'] = key;
+      if (st.k !== key) {
+        st.k = key;
         const plate = plateColours(w.m.color);
         el.style.background = plate.bg;
         el.style.color = plate.fg;
@@ -1004,10 +1027,17 @@ export async function createMapView3D(host: HTMLElement, opts: MapViewOptions): 
         el.style.outline = w.m.id === selected ? '2px solid #ffd76a' : 'none';
         el.style.fontWeight = w.m.major ? 'bold' : 'normal';
       }
-      el.style.display = 'block';
+      if (!st.on) {
+        st.on = true;
+        el.style.display = 'block';
+      }
       n++;
     }
-    for (let k = n; k < labelPool.length; k++) labelPool[k]!.style.display = 'none';
+    for (let k = n; k < labelPool.length; k++)
+      if (labelState[k]!.on) {
+        labelState[k]!.on = false;
+        labelPool[k]!.style.display = 'none';
+      }
     labelBoxes = boxes;
   }
 
@@ -1399,6 +1429,8 @@ export async function createMapView3D(host: HTMLElement, opts: MapViewOptions): 
         obj.userData['key'] = key;
         obj.userData['marker'] = m;
         obj.position.set(x, y, z);
+        obj.matrixAutoUpdate = false;
+        obj.updateMatrix();
         settlementRoot.add(obj);
         markerObjs.set(m.id, { obj, x, z, y });
       }
