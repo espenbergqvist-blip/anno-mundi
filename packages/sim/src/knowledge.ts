@@ -100,6 +100,13 @@ export interface KnowledgeIndex {
   regionTile: Int32Array;
   /** Per region: the sea squares it touches, and those beside them (its coasts). */
   regionCells: readonly (readonly number[])[];
+  /**
+   * Per region: 1 when its land is known square by square, like the sea (regions without a town:
+   * remote islands, ice, deserts). Owner bug report (22 December 2026): the map's leftover islands
+   * all over the world form one "Remote islands" region, so a realm that knew one of them knew
+   * them all.
+   */
+  bySquare: Uint8Array;
 }
 
 const indexCache = new WeakMap<WorldMap, KnowledgeIndex>();
@@ -155,7 +162,9 @@ export function knowledgeIndex(world: World): KnowledgeIndex {
     }
     regionCells.push([...near].sort((a, b) => a - b));
   }
-  const idx = { regionCount, cellCols, cellRows, regionTile, regionCells };
+  const bySquare = new Uint8Array(regionCount);
+  for (let r = 1; r < regionCount; r++) if (!map.regionSettlement[r]) bySquare[r] = 1;
+  const idx = { regionCount, cellCols, cellRows, regionTile, regionCells, bySquare };
   indexCache.set(map, idx);
   return idx;
 }
@@ -186,12 +195,21 @@ export function limitedKnowledge(state: GameState, faction: string): boolean {
   return !!state.knowledge?.[faction];
 }
 
-/** Does the realm know this tile? Land by its region, sea (and land outside regions) by its square. */
+/**
+ * The region by which a tile's land is known, or 0 when the tile is known by its square (sea, land
+ * outside regions, and regions without a town).
+ */
+function knownByRegion(world: World, tile: number): number {
+  const r = world.map!.region[tile] ?? 0;
+  return r && !knowledgeIndex(world).bySquare[r] ? r : 0;
+}
+
+/** Does the realm know this tile? Land by its region, the rest by its square. */
 export function knowsTile(world: World, state: GameState, faction: string, tile: number): boolean {
   const k = state.knowledge?.[faction];
   if (!k || !world.map) return true;
   const d = decoded(world, k);
-  const r = world.map.region[tile] ?? 0;
+  const r = knownByRegion(world, tile);
   return r ? has(d.regions, r) : has(d.sea, cellOf(world.map, tile));
 }
 
@@ -243,9 +261,11 @@ export function knownTiles(world: World, state: GameState, faction: string): Uin
   const map = world.map;
   if (!k || !map) return null;
   const d = decoded(world, k);
+  const bySquare = knowledgeIndex(world).bySquare;
   const out = new Uint8Array(map.cols * map.rows);
   for (let t = 0; t < out.length; t++) {
-    const r = map.region[t] ?? 0;
+    const r0 = map.region[t] ?? 0;
+    const r = bySquare[r0] ? 0 : r0;
     out[t] = (r ? has(d.regions, r) : has(d.sea, cellOf(map, t))) ? 1 : 0;
   }
   return out;
@@ -263,7 +283,7 @@ class Growing {
     public changed = false,
   ) {}
   region(r: number): void {
-    if (r <= 0 || has(this.regions, r)) return;
+    if (r <= 0 || has(this.regions, r) || knowledgeIndex(this.world).bySquare[r]) return;
     set(this.regions, r);
     this.changed = true;
     for (const c of knowledgeIndex(this.world).regionCells[r] ?? []) this.cell(c);
@@ -274,7 +294,7 @@ class Growing {
     this.changed = true;
   }
   tile(t: number): void {
-    const r = this.world.map!.region[t] ?? 0;
+    const r = knownByRegion(this.world, t);
     if (r) this.region(r);
     else this.cell(cellOf(this.world.map!, t));
   }
