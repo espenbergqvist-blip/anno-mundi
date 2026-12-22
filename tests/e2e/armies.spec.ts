@@ -13,7 +13,6 @@ async function start(page: Page, seed: number) {
   await page.waitForFunction(() => Boolean((window as unknown as { __anno?: unknown }).__anno));
   await page.getByTestId('faction-byzantium').check();
   await page.getByTestId('seed').fill(String(seed));
-  await page.getByTestId('pacing').selectOption('2');
   await page.getByTestId('start-game').click();
   await expect(page.getByTestId('status')).toContainText(`seed ${seed})`);
 }

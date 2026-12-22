@@ -3531,7 +3531,7 @@ export function App({ map, worker }: { map: MapInput; worker: Comlink.Remote<Wor
           options: {
             difficulty: 'normal',
             campaign: 'long',
-            pacing: settings.pacing,
+            pacing: 2,
             seed: randomSeed(),
             historicalMaps: true,
             turnLimitSec: saved?.turnLimitSec ?? 0,
@@ -3553,7 +3553,7 @@ export function App({ map, worker }: { map: MapInput; worker: Comlink.Remote<Wor
         setNetBusy(false);
       }
     },
-    [worker, netHooks, netReason, settings.pacing],
+    [worker, netHooks, netReason],
   );
 
   const joinOnline = useCallback(
@@ -3842,7 +3842,6 @@ export function App({ map, worker }: { map: MapInput; worker: Comlink.Remote<Wor
           selected={choice}
           onSelect={setChoice}
           defaultSeed={randomSeed()}
-          defaultPacing={settings.pacing}
           onStart={(c) => void beginChronicle(c)}
           onBack={() => {
             setPolitical(false);
@@ -4371,7 +4370,6 @@ export function App({ map, worker }: { map: MapInput; worker: Comlink.Remote<Wor
           defaultSeed={randomSeed()}
           factions={playableFactions}
           defaultFaction={game?.playerFactionId ?? scenario.defaultFaction}
-          defaultPacing={settings.pacing}
           onTutorial={startTutorial}
           onStart={(seed, pacing, factionId, difficulty, campaign, others, historicalMaps) => {
             setDialog(null);

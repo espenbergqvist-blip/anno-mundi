@@ -156,7 +156,6 @@ export interface RealmChooserProps {
   selected: string | null;
   onSelect: (id: string) => void;
   defaultSeed: number;
-  defaultPacing: 1 | 2;
   onStart: (s: ChooserStart) => void;
   onBack: () => void;
   onMoreOptions: () => void;
@@ -190,7 +189,9 @@ export function RealmChooser(p: RealmChooserProps) {
   const [difficulty, setDifficulty] = useState<GameDifficulty>('normal');
   const [campaign, setCampaign] = useState<'short' | 'long'>('long');
   const [historicalMaps, setHistoricalMaps] = useState(true);
-  const [pacing, setPacing] = useState<1 | 2>(p.defaultPacing);
+  // Owner request (22 December 2026): the turn length is the campaign's (6 or 18 months); the
+  // one-turn-a-year option is gone. A long campaign always plays two turns a year.
+  const pacing = 2 as const;
   const [seed, setSeed] = useState(String(p.defaultSeed));
   const [tour, setTour] = useState(true);
   const [more, setMore] = useState(false);
@@ -608,20 +609,6 @@ export function RealmChooser(p: RealmChooserProps) {
           </button>
           {more && !guest && !resumed && (
             <div className={fd.moreBox}>
-              <label>
-                {t('newGame.pacing')}
-                {/* Phase 17d: the short campaign always plays in turns of a year and a half. */}
-                <select
-                  value={campaign === 'short' ? '18m' : pacing}
-                  disabled={campaign === 'short'}
-                  onChange={(e) => setPacing(Number(e.target.value) as 1 | 2)}
-                  data-testid="chooser-pacing"
-                >
-                  {campaign === 'short' && <option value="18m">{t('top.pacing.18m')}</option>}
-                  <option value={2}>{t('top.pacing.2')}</option>
-                  <option value={1}>{t('top.pacing.1')}</option>
-                </select>
-              </label>
               <label>
                 {t('newGame.seed')}
                 <input
