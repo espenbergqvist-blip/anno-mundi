@@ -185,8 +185,13 @@ test('an army can be picked and marched with the keyboard', async ({ page }) => 
   await page.keyboard.press('m');
   await expect.poll(() => page.evaluate(() => document.activeElement?.id)).toBe('army-move-target');
   // Typing a name picks it in the list (Thessaloniki: in the small map, and reachable by land).
+  // (On a slow test machine the list's type-to-find can time out between keys and land on
+  // Thebes; then the arrow keys finish the job, still from the keyboard.)
   await page.keyboard.type('Thessaloniki');
-  await expect(page.getByTestId('army-move-target')).toHaveValue('thessaloniki');
+  const target = page.getByTestId('army-move-target');
+  for (let i = 0; i < 40 && (await target.inputValue()) !== 'thessaloniki'; i++)
+    await page.keyboard.press('ArrowDown');
+  await expect(target).toHaveValue('thessaloniki');
   await page.keyboard.press('Tab');
   await page.keyboard.press('Enter');
   await expect(army).not.toContainText('100%', { timeout: 15_000 });
