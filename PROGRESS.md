@@ -15,6 +15,11 @@
 
 ---
 
+**Fixes, 23 December 2026** (owner's list of 2; branch `fixes-dec23`; playtest: `docs/PLAYTEST_FIXES_DEC23.md`). Pushed live at the owner's request without a separate approval step.
+1. *When can I storm?* The siege box of a besieged town, the Outliner line of a besieging army and the attack window now show the siege works built and needed, and the turns until the walls can be stormed ("can storm the walls in 2 turns", "ready to storm the walls"). Before, this showed only after trying to storm. Display only: game rules unchanged.
+2. *Sending coin in multiplayer.* Cause: diplomacy (and so payments) was limited to realms "in contact", and two players' realms far apart (most pairs on the world map) never saw each other in Diplomacy. Rule change: the human players of one game are always in contact with one another. Realms run by the computer are unchanged, so single-player games play out exactly as before. Also: Propose explains why it is greyed out; "You pay 300 coin" replaces "you pays"; the amount box can be cleared while typing. Online play between players already in contact was tested and already worked.
+Tests: a rules test (Denmark and Song as two players can deal); browser tests for the storm countdown and for coin between two players on one computer.
+
 **Bug fixes, 22 December 2026** (owner's list of 8; branch `fixes-dec22`; playtest: `docs/PLAYTEST_FIXES_DEC22.md`). Live and approved by the owner on 22 December 2026 (tag `fixes-dec22`).
 1. "You won" after one turn: not only online. Byzantium (46 towns) started past the short campaign's 40, and Song (114 towns, 5 Great Cities) past the long one's goals. Goals now grow with the realm's start: towns = the larger of 40/100 and the start + 20/50; Great Cities = the larger of 4 and the start + 2 (`victory.ts`). Test: no realm starts having won.
 2. New game: one choice, **Turn length** (6 or 18 months), always 1000–1500. One turn a year and the default-pacing setting are gone; old saves with it still load.

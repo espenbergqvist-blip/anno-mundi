@@ -149,4 +149,23 @@ test('two players on one computer: realms greyed, a turn clock', async ({ page }
   await page.getByTestId('handover-ready').click();
   await expect(page.getByTestId('faction')).toContainText('Córdoba');
   await expect(page.getByTestId('mp-clock')).toBeVisible();
+
+  // Owner request (23 December 2026): players can send each other coin, however far apart.
+  const coin = async () => Number(await page.getByTestId('treasury').getAttribute('data-value'));
+  await page.getByTestId('diplomacy-button').click();
+  await page.getByTestId('realm-venice').click();
+  const deal = page.getByTestId('deal-builder');
+  await deal.getByRole('spinbutton').fill('300');
+  await deal.getByRole('button', { name: 'Add' }).first().click();
+  await expect(page.getByTestId('deal-items')).toContainText('You pay 300 coin now');
+  await expect(page.getByTestId('deal-blocked')).toHaveCount(0);
+  await page.getByTestId('deal-propose').click();
+  await expect(page.getByTestId('offers')).toHaveCount(0);
+  await page.keyboard.press('Escape');
+  await page.getByTestId('end-turn').click();
+  await page.getByTestId('handover-ready').click();
+  await expect(page.getByTestId('faction')).toContainText('Venice');
+  const venice = await coin();
+  await page.locator('[data-testid^=offer-accept-]').first().click();
+  await expect.poll(coin).toBe(venice + 300);
 });

@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { orderLabel, siegeFoodText, t } from './i18n.ts';
+import { orderLabel, siegeFoodText, stormLine, t } from './i18n.ts';
 import { UnitIcon } from './UnitIcon.tsx';
 import styles from './ui.module.css';
 import type { SettlementEconomyView } from './views.ts';
@@ -306,6 +306,8 @@ export function GarrisonTab({ e, actions }: { e: SettlementEconomyView; actions:
               food: siegeFoodText(e.siege),
               equipment: e.siege.equipment,
             })}
+            <br />
+            <span data-testid="storm-in">{stormLine(e.siege)}</span>
           </small>
           {e.siege.canSally && actions.onSally && (
             <p>

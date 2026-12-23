@@ -8,7 +8,7 @@ import {
   buildingKey,
 } from './BuildingIcon.tsx';
 import type { EconomyActions } from './EconomyTabs.tsx';
-import { orderLabel, siegeFoodText, t } from './i18n.ts';
+import { orderLabel, siegeFoodText, stormLine, t } from './i18n.ts';
 import { UnitIcon, unitKind } from './UnitIcon.tsx';
 import { RealmMark } from './emblems/RealmMark.tsx';
 import { Icon } from './icons/Icon.tsx';
@@ -390,6 +390,8 @@ export function SettlementPanel({ s, econ: e, actions, onClose }: SettlementPane
                   food: siegeFoodText(e.siege),
                   equipment: e.siege.equipment,
                 })}
+                <br />
+                <span data-testid="storm-in">{stormLine(e.siege)}</span>
               </small>
               {e.siege.canSally && actions.onSally && (
                 <button type="button" className={styles.smallButton} onClick={actions.onSally}>

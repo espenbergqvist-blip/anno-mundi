@@ -365,6 +365,11 @@ export function BattleDialog({
             })}
           </p>
         )}
+        {isTown && !blocked && p.stormNeeds && (
+          <p className={styles.note} data-testid="storm-ready">
+            {t('battle.stormReady', { needed: p.stormNeeds.needed, have: p.stormNeeds.have })}
+          </p>
+        )}
         {isTown && p.walled && p.stormOnly && !blocked && (
           <p className={styles.note} data-testid="storm-only">
             {t('battle.stormAfterSiege')}

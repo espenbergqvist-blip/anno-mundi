@@ -3,7 +3,7 @@
  * player commands in one list, with what needs attention marked. Clicking a line jumps there.
  */
 import { useState } from 'react';
-import { t } from './i18n.ts';
+import { stormInText, t } from './i18n.ts';
 import { Icon } from './icons/Icon.tsx';
 import { iconForAgent } from './icons/iconFor.ts';
 import styles from './ui.module.css';
@@ -21,6 +21,8 @@ export interface OutlinerView {
     units: number;
     near: string;
     status: 'sieging' | 'marching' | 'idle' | 'moved';
+    /** Besieging armies: turns until the walls can be stormed (0: now). */
+    stormIn?: number;
   })[];
   fleets: (Place & {
     ships: number;
@@ -167,7 +169,8 @@ export function Outliner({
                 a,
                 'unit_spear',
                 a.name || t('outliner.army'),
-                t('outliner.armyDetail', { men: a.men.toLocaleString('en'), near: a.near }),
+                t('outliner.armyDetail', { men: a.men.toLocaleString('en'), near: a.near }) +
+                  (a.stormIn === undefined ? '' : ` · ${stormInText(a.stormIn, true)}`),
                 a.status === 'idle'
                   ? [{ key: 'idle', glyph: 'status_movement' }]
                   : a.status === 'sieging'
