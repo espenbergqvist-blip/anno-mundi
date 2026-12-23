@@ -208,6 +208,14 @@ export interface SiegeView {
   /** Phase 17b (N4): turns gone hungry, and turns until a hungry town surrenders. */
   hunger: number;
   surrenderIn: number;
+  /**
+   * Owner request (23 December 2026): turns until the besiegers have siege works enough to storm
+   * the walls (0: they may storm now), and the works the walls need.
+   */
+  stormIn?: number;
+  worksNeeded?: number;
+  /** The player leads this siege. */
+  byYou?: boolean;
   /** The player's garrison can sally against the besiegers. */
   canSally: boolean;
 }

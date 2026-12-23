@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { contactsOf, inContact, newGame } from '@anno/sim';
+import { contactsOf, inContact, newGame, validateCommand } from '@anno/sim';
 import { loadWorld } from '../../tools/lib/world.ts';
 
 /** Owner request (Phase 6b): diplomacy reaches only realms within range, growing with development. */
@@ -22,6 +22,27 @@ describe('diplomatic reach on the whole world', { timeout: 60_000 }, () => {
     expect(known).not.toContain('japan');
     expect(inContact(world, s, 'denmark', 'song')).toBe(false);
     expect(s.relations['denmark|japan']?.tradeRights ?? false).toBe(false);
+  });
+
+  it('two players of one game can always deal, wherever their realms lie', () => {
+    // Owner request (23 December 2026): sending coin between distant players failed.
+    const players = [
+      { id: 'p1', factionId: 'denmark' },
+      { id: 'p2', factionId: 'song' },
+    ];
+    const two = { ...s, players };
+    expect(inContact(world, two, 'denmark', 'song')).toBe(true);
+    expect(contactsOf(world, two, 'song')).toContain('denmark');
+    // Realms run by the computer are unchanged.
+    expect(inContact(world, two, 'denmark', 'japan')).toBe(false);
+    const pay = {
+      type: 'ProposeDeal' as const,
+      factionId: 'denmark',
+      target: 'song',
+      items: [{ kind: 'payment' as const, from: 'denmark', amount: 100, years: 0 }],
+    };
+    expect(validateCommand(world, s, pay)).toBe('you have no contact with that realm');
+    expect(validateCommand(world, two, pay)).toBe(null);
   });
 
   it('realms with a treaty stay in contact, and the faithful know their authority', () => {

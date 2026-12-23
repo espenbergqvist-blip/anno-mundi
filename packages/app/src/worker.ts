@@ -528,10 +528,13 @@ function outliner() {
   const me = playerFaction();
   if (!me) return null;
   const at = (tile: number) => ({ col: tile % MAP_COLS, row: Math.floor(tile / MAP_COLS) });
-  const sieging = new Set<string>();
+  // Each besieging army, with the turns until the walls can be stormed.
+  const sieging = new Map<string, number>();
   for (const sid of sortedIds(s.settlements)) {
     const siege = s.settlements[sid]!.siege;
-    if (siege) [siege.armyId, ...(siege.joined ?? [])].forEach((a) => sieging.add(a));
+    if (!siege) continue;
+    const { stormIn } = stormCountdown(s, sid);
+    [siege.armyId, ...(siege.joined ?? [])].forEach((a) => sieging.set(a, stormIn));
   }
   const armies = sortedIds(s.armies)
     .filter((id) => s.armies[id]!.owner === me && s.armies[id]!.units.length > 0)
@@ -551,6 +554,7 @@ function outliner() {
         units: a.units.length,
         near: nearestName(a.tile),
         status,
+        ...(sieging.has(id) ? { stormIn: sieging.get(id)! } : {}),
         ...at(a.tile),
       };
     });
@@ -965,6 +969,8 @@ function settlementDetail(id: string) {
       ? {
           byName: factionById.get(st.siege.by)?.name ?? st.siege.by,
           ...siegeFood(st.siege),
+          ...stormCountdown(s, id),
+          byYou: st.siege.by === playerFaction(),
           canSally: mine && st.garrison.length > 0,
         }
       : null,
@@ -1386,6 +1392,16 @@ function siegeFood(siege: NonNullable<SettlementState['siege']>) {
     hunger,
     surrenderIn: Math.max(1, world.siege.surrenderAfterTurns - hunger),
   };
+}
+
+/**
+ * Owner request (23 December 2026): how long until the besiegers have siege works enough to storm
+ * the walls. 0 means they may storm now.
+ */
+function stormCountdown(s: GameState, sid: string): { stormIn: number; worksNeeded: number } {
+  const siege = s.settlements[sid]?.siege;
+  const need = siege ? stormNeeds(world, s, siege.armyId, sid) : null;
+  return { stormIn: need?.turns ?? 0, worksNeeded: need?.needed ?? 0 };
 }
 
 function battlePreview(o: BattleOrder) {

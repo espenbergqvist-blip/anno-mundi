@@ -483,7 +483,9 @@ function DealBuilder({
   const [rows, setRows] = useState(0);
   useEffect(() => setRows((r) => Math.max(r, items.length)), [items.length]);
   const [payFrom, setPayFrom] = useState<'me' | 'them'>('me');
-  const [amount, setAmount] = useState(500);
+  // Owner request (23 December 2026): the field may be empty while typing a new amount.
+  const [amountText, setAmountText] = useState('500');
+  const amount = Math.max(1, Math.trunc(Number(amountText) || 0));
   const [years, setYears] = useState(0);
   // Review B7: a marriage pairs one man and one woman, so only matching partners are offered.
   const partnersFor = (a: string) => {
@@ -598,8 +600,8 @@ function DealBuilder({
           type="number"
           min={1}
           step={100}
-          value={amount}
-          onChange={(e) => setAmount(Math.max(1, Number(e.target.value) || 1))}
+          value={amountText}
+          onChange={(e) => setAmountText(e.target.value)}
           className={styles.numberInput}
           aria-label={t('deal.amount')}
         />
@@ -792,6 +794,12 @@ function DealBuilder({
               </small>
             </p>
           )}
+          {/* Owner request (23 December 2026): say why an offer can't be sent. */}
+          {preview?.reason && items.length > 0 && (
+            <p className={styles.bad} data-testid="deal-blocked">
+              {t('deal.blocked', { reason: preview.reason })}
+            </p>
+          )}
           <button
             type="button"
             className={styles.primary}
@@ -826,25 +834,27 @@ function same(a: DealItemInput, b: DealItemInput) {
 
 function itemText(i: DealItemInput, row: RelationRowView): string {
   const who = (f: string) => (f === ME ? t('diplomacy.you') : f === row.id ? row.name : f);
+  // Owner request (23 December 2026): "You pay", not "you pays".
+  const key = (k: string, f: string) => (f === ME ? `${k}You` : k);
   switch (i.kind) {
     case 'access':
       return t('deal.item.access', { grantor: who(i.grantor) });
     case 'payment':
-      return t(i.years === 0 ? 'deal.item.paymentOnce' : 'deal.item.paymentYearly', {
+      return t(key(i.years === 0 ? 'deal.item.paymentOnce' : 'deal.item.paymentYearly', i.from), {
         from: who(i.from),
         amount: i.amount,
         years: i.years,
       });
     case 'overlordship':
-      return t('deal.item.overlordship', { overlord: who(i.overlord) });
+      return t(key('deal.item.overlordship', i.overlord), { overlord: who(i.overlord) });
     case 'marriage':
       return t('deal.item.marriageShort');
     case 'settlement':
-      return t('deal.item.settlementShort', { from: who(i.from) });
+      return t(key('deal.item.settlementShort', i.from), { from: who(i.from) });
     case 'joinWar':
-      return t('deal.item.joinWarShort', { who: who(i.who) });
+      return t(key('deal.item.joinWarShort', i.who), { who: who(i.who) });
     case 'breakAlliance':
-      return t('deal.item.breakAllianceShort', { who: who(i.who) });
+      return t(key('deal.item.breakAllianceShort', i.who), { who: who(i.who) });
     default:
       return t(`deal.item.${i.kind}`);
   }

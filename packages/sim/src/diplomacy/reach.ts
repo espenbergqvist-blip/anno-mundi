@@ -142,6 +142,10 @@ function computeReach(world: World, state: GameState, faction: string, fast: boo
 /** Are these two realms in contact (may they see and deal with each other)? */
 export function inContact(world: World, state: GameState, a: string, b: string): boolean {
   if (a === b) return true;
+  // Owner request (23 December 2026): the players of one game know each other wherever their
+  // realms lie, so they can always deal (send coin, make treaties) with one another.
+  if (state.players.some((p) => p.factionId === a) && state.players.some((p) => p.factionId === b))
+    return true;
   const key = pairKey(a, b);
   if (state.wars.includes(key)) return true;
   const rel = state.relations[key];

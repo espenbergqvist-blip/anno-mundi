@@ -94,6 +94,8 @@ test('at war with Bulgaria: form an army, march, and storm a settlement', async 
     await page.keyboard.press('Escape');
     await expect(dialog).toBeHidden();
   }
+  // Owner request (23 December 2026): the window says when the walls are ready.
+  await expect(page.getByTestId('storm-ready')).toContainText('the walls are ready to be stormed');
   await page.getByText('Storm the walls now').click();
   await expect(page.getByTestId('battle-odds')).toContainText('chance of victory');
   await page.getByTestId('battle-go').click();
@@ -177,6 +179,10 @@ test('a besieged city shows a siege ring on the map (owner request, Phase 7)', a
   const town = await settlementPos(page, 'sredets');
   await page.mouse.click(town!.x, town!.y);
   await expect(page.getByTestId('siege-box').first()).toContainText(/Food lasts \d+ more turn/);
+  // Owner request (23 December 2026): and how long until the walls can be stormed.
+  await expect(page.getByTestId('storm-in').first()).toContainText(
+    /Siege works \d+ of \d+ needed · can storm the walls (in \d+ turns|next turn)/,
+  );
   await page.keyboard.press('Escape');
   await settlementPos(page, 'sredets');
   await page.waitForTimeout(300);
