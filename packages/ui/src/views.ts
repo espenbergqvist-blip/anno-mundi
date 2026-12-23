@@ -214,6 +214,8 @@ export interface SiegeView {
    */
   stormIn?: number;
   worksNeeded?: number;
+  worksHave?: number;
+  worksPerTurn?: number;
   /** The player leads this siege. */
   byYou?: boolean;
   /** The player's garrison can sally against the besiegers. */
@@ -303,7 +305,7 @@ export interface BattlePreviewView {
     surrenderIn: number;
   } | null;
   /** Phase 17b (N5): siege works the walls need before they can be stormed; null when none. */
-  stormNeeds?: { needed: number; have: number; turns: number } | null;
+  stormNeeds?: { needed: number; have: number; turns: number; perTurn?: number } | null;
   /** Phase 17b (N2): troop matchups that favour a side; `mine` when they favour the player. */
   matchups?: { kind: string; mine: boolean }[];
   odds: { stance: StanceView; winBp: number | null; attackerLoss: number; defenderLoss: number }[];

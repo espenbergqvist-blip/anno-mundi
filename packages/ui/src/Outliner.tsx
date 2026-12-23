@@ -3,7 +3,8 @@
  * player commands in one list, with what needs attention marked. Clicking a line jumps there.
  */
 import { useState } from 'react';
-import { stormInText, t } from './i18n.ts';
+import { t } from './i18n.ts';
+import { StormMark, stormSummary, type StormInfo } from './StormBadge.tsx';
 import { Icon } from './icons/Icon.tsx';
 import { iconForAgent } from './icons/iconFor.ts';
 import styles from './ui.module.css';
@@ -21,8 +22,8 @@ export interface OutlinerView {
     units: number;
     near: string;
     status: 'sieging' | 'marching' | 'idle' | 'moved';
-    /** Besieging armies: turns until the walls can be stormed (0: now). */
-    stormIn?: number;
+    /** Besieging armies: siege works and turns until the walls can be stormed. */
+    storm?: { stormIn: number; worksNeeded: number; worksHave: number; worksPerTurn: number };
   })[];
   fleets: (Place & {
     ships: number;
@@ -110,6 +111,8 @@ export function Outliner({
     label: string,
     detail: string,
     flags: { key: string; glyph: string }[],
+    // Owner request (23 December 2026): a besieging army shows when it can storm the walls.
+    storm?: StormInfo | undefined,
   ) => (
     <li key={p.id}>
       <button
@@ -123,6 +126,11 @@ export function Outliner({
           {label}
           <small>{detail}</small>
         </span>
+        {storm && (
+          <span title={stormSummary(storm)} data-testid={`outliner-storm-${p.id}`}>
+            <StormMark info={storm} size={15} />
+          </span>
+        )}
         {flags.map((f) => (
           <Icon
             key={f.key}
@@ -169,8 +177,7 @@ export function Outliner({
                 a,
                 'unit_spear',
                 a.name || t('outliner.army'),
-                t('outliner.armyDetail', { men: a.men.toLocaleString('en'), near: a.near }) +
-                  (a.stormIn === undefined ? '' : ` · ${stormInText(a.stormIn, true)}`),
+                t('outliner.armyDetail', { men: a.men.toLocaleString('en'), near: a.near }),
                 a.status === 'idle'
                   ? [{ key: 'idle', glyph: 'status_movement' }]
                   : a.status === 'sieging'
@@ -178,6 +185,13 @@ export function Outliner({
                     : a.status === 'marching'
                       ? [{ key: 'marching', glyph: 'status_movement' }]
                       : [],
+                a.storm && {
+                  turns: a.storm.stormIn,
+                  have: a.storm.worksHave,
+                  needed: a.storm.worksNeeded,
+                  perTurn: a.storm.worksPerTurn,
+                  byYou: true,
+                },
               ),
             )}
           </ul>

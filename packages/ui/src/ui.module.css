@@ -2912,3 +2912,28 @@ input[type='radio'] {
   line-height: 1.4;
   margin: 0.4rem 0 0.8rem;
 }
+
+/* Owner request (23 December 2026): when the walls can be stormed, as a picture. */
+.stormWait,
+.stormReady {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  padding: 2px 7px 2px 4px;
+  border-radius: 12px;
+  border: 1px solid currentColor;
+  line-height: 1;
+  vertical-align: middle;
+  white-space: nowrap;
+}
+.stormWait {
+  color: var(--warn);
+}
+.stormReady {
+  color: var(--good);
+  padding-right: 3px;
+}
+.stormWait b {
+  font-size: 15px;
+  color: var(--text);
+}

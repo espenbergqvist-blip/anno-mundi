@@ -529,12 +529,12 @@ function outliner() {
   if (!me) return null;
   const at = (tile: number) => ({ col: tile % MAP_COLS, row: Math.floor(tile / MAP_COLS) });
   // Each besieging army, with the turns until the walls can be stormed.
-  const sieging = new Map<string, number>();
+  const sieging = new Map<string, ReturnType<typeof stormCountdown>>();
   for (const sid of sortedIds(s.settlements)) {
     const siege = s.settlements[sid]!.siege;
     if (!siege) continue;
-    const { stormIn } = stormCountdown(s, sid);
-    [siege.armyId, ...(siege.joined ?? [])].forEach((a) => sieging.set(a, stormIn));
+    const storm = stormCountdown(s, sid);
+    [siege.armyId, ...(siege.joined ?? [])].forEach((a) => sieging.set(a, storm));
   }
   const armies = sortedIds(s.armies)
     .filter((id) => s.armies[id]!.owner === me && s.armies[id]!.units.length > 0)
@@ -554,7 +554,7 @@ function outliner() {
         units: a.units.length,
         near: nearestName(a.tile),
         status,
-        ...(sieging.has(id) ? { stormIn: sieging.get(id)! } : {}),
+        ...(sieging.has(id) ? { storm: sieging.get(id)! } : {}),
         ...at(a.tile),
       };
     });
@@ -1398,10 +1398,15 @@ function siegeFood(siege: NonNullable<SettlementState['siege']>) {
  * Owner request (23 December 2026): how long until the besiegers have siege works enough to storm
  * the walls. 0 means they may storm now.
  */
-function stormCountdown(s: GameState, sid: string): { stormIn: number; worksNeeded: number } {
+function stormCountdown(s: GameState, sid: string) {
   const siege = s.settlements[sid]?.siege;
   const need = siege ? stormNeeds(world, s, siege.armyId, sid) : null;
-  return { stormIn: need?.turns ?? 0, worksNeeded: need?.needed ?? 0 };
+  return {
+    stormIn: need?.turns ?? 0,
+    worksNeeded: need?.needed ?? 0,
+    worksHave: need?.have ?? 0,
+    worksPerTurn: need?.perTurn ?? 0,
+  };
 }
 
 function battlePreview(o: BattleOrder) {
@@ -1483,7 +1488,9 @@ function battlePreview(o: BattleOrder) {
   return {
     reason,
     stormOnly,
-    stormNeeds: need ? { needed: need.needed, have: need.have, turns: need.turns } : null,
+    stormNeeds: need
+      ? { needed: need.needed, have: need.have, turns: need.turns, perTurn: need.perTurn }
+      : null,
     // Phase 17b (N2): the troop matchups that will tell, in plain words in the window.
     matchups: inp
       ? matchups(world.battle, inp.attacker, inp.defender, inp.field).map((m) => ({

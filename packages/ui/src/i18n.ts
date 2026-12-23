@@ -46,28 +46,6 @@ export function orderLabel(order: { total: number; contentBp?: number }): string
   return t('econ.order.revolt');
 }
 
-/**
- * Owner request (23 December 2026): when the walls can be stormed. `mine` words it for the
- * besieger ("you can storm"), otherwise for the town's side ("the besiegers can storm").
- */
-export function stormInText(turns: number, mine: boolean): string {
-  const who = mine ? 'mine' : 'theirs';
-  if (turns <= 0) return t(`siege.stormNow.${who}`);
-  return turns === 1 ? t(`siege.stormInOne.${who}`) : t(`siege.stormIn.${who}`, { turns });
-}
-
-/** The siege window's line on siege works and when the walls can be stormed. */
-export function stormLine(siege: {
-  equipment: number;
-  stormIn?: number;
-  worksNeeded?: number;
-  byYou?: boolean;
-}): string {
-  const when = stormInText(siege.stormIn ?? 0, !!siege.byYou);
-  if (!siege.worksNeeded) return when.charAt(0).toUpperCase() + when.slice(1);
-  return `${t('siege.works', { have: Math.min(siege.equipment, siege.worksNeeded), needed: siege.worksNeeded })} · ${when}`;
-}
-
 export function siegeFoodText(siege: { suppliesLeft: number; surrenderIn: number }): string {
   if (siege.suppliesLeft > 0)
     return siege.suppliesLeft === 1

@@ -75,7 +75,11 @@ test('at war with Bulgaria: form an army, march, and storm a settlement', async 
   await expect(dialog).toBeVisible();
   await expect(dialog).toContainText('Attack Sredets');
   // Phase 17b (N5): the walls need siege works first. Besiege, then storm once they are built.
-  await expect(page.getByTestId('storm-needs')).toContainText('siege works');
+  // Owner request (23 December 2026): an hourglass with the turns left; its card explains.
+  const mark = page.getByTestId('battle-dialog').getByTestId('storm-mark');
+  await expect(mark).toHaveAttribute('data-turns', /^[1-9]\d*$/);
+  await page.getByTestId('battle-dialog').getByTestId('storm-in').hover();
+  await expect(page.getByTestId('storm-in-card')).toContainText('Siege works built');
   await page.getByText('Besiege (starve them out)').first().click();
   await page.getByTestId('battle-go').click();
   await expect(dialog).toBeHidden();
@@ -90,12 +94,12 @@ test('at war with Bulgaria: form an army, march, and storm a settlement', async 
     const sp = await settlementPos(page, 'sredets');
     await page.mouse.click(sp!.x, sp!.y, { button: 'right' });
     await expect(dialog).toBeVisible();
-    if ((await page.getByTestId('storm-needs').count()) === 0) break;
+    if ((await mark.getAttribute('data-turns')) === '0') break;
     await page.keyboard.press('Escape');
     await expect(dialog).toBeHidden();
   }
   // Owner request (23 December 2026): the window says when the walls are ready.
-  await expect(page.getByTestId('storm-ready')).toContainText('the walls are ready to be stormed');
+  await expect(mark).toHaveAttribute('data-turns', '0');
   await page.getByText('Storm the walls now').click();
   await expect(page.getByTestId('battle-odds')).toContainText('chance of victory');
   await page.getByTestId('battle-go').click();
@@ -179,9 +183,13 @@ test('a besieged city shows a siege ring on the map (owner request, Phase 7)', a
   const town = await settlementPos(page, 'sredets');
   await page.mouse.click(town!.x, town!.y);
   await expect(page.getByTestId('siege-box').first()).toContainText(/Food lasts \d+ more turn/);
-  // Owner request (23 December 2026): and how long until the walls can be stormed.
-  await expect(page.getByTestId('storm-in').first()).toContainText(
-    /Siege works \d+ of \d+ needed · can storm the walls (in \d+ turns|next turn)/,
+  // Owner request (23 December 2026): and, as an hourglass, how long until it can be stormed.
+  const box = page.getByTestId('siege-box').first();
+  await expect(box.getByTestId('storm-mark')).toHaveAttribute('data-turns', /^[1-9]\d*$/);
+  await box.getByTestId('storm-in').hover();
+  await expect(page.getByTestId('storm-in-card').first()).toContainText('Storming the walls');
+  await expect(page.getByTestId('storm-in-card').first()).toContainText(
+    /Siege works built\s*\d+ \/ \d+/,
   );
   await page.keyboard.press('Escape');
   await settlementPos(page, 'sredets');

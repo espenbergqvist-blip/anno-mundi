@@ -4,6 +4,7 @@ import { siegeFoodText, t } from './i18n.ts';
 import { UnitIcon } from './UnitIcon.tsx';
 import { RealmMark } from './emblems/RealmMark.tsx';
 import { Tip } from './tips/Tip.tsx';
+import { StormBadge } from './StormBadge.tsx';
 import { Breakdown, signed, Term } from './tips/Term.tsx';
 import styles from './ui.module.css';
 import type {
@@ -295,6 +296,18 @@ export function BattleDialog({
   const isTown = target.kind === 'settlement';
   const besiegeOnly = isTown && p.walled && !assault;
   const odds = p.odds.find((o) => o.stance === stance);
+  // Owner request (23 December 2026): when the walls can be stormed, as an hourglass badge.
+  const storm = p.stormNeeds && (
+    <StormBadge
+      info={{
+        turns: p.stormNeeds.turns,
+        have: p.stormNeeds.have,
+        needed: p.stormNeeds.needed,
+        perTurn: p.stormNeeds.perTurn ?? 0,
+        byYou: true,
+      }}
+    />
+  );
   return (
     <div className={styles.backdrop} role="dialog" aria-modal="true" aria-label={target.title}>
       <div className={styles.dialogWide} data-testid="battle-dialog">
@@ -345,6 +358,7 @@ export function BattleDialog({
           {p.terrain && t('battle.ground', { terrain: t(`terrain.${p.terrain}`) })}
           {p.river && <> · {t('battle.river')}</>}
           {p.walled && <> · {t('battle.walls', { pct: p.wallPct })}</>}
+          {isTown && p.walled && p.stormOnly && storm && <> · {storm}</>}
           {p.siege && (
             <>
               {' '}
@@ -356,20 +370,6 @@ export function BattleDialog({
             </>
           )}
         </p>
-        {isTown && blocked && p.stormNeeds && (
-          <p className={styles.note} data-testid="storm-needs">
-            {t(p.stormNeeds.turns === 1 ? 'battle.needWorksOne' : 'battle.needWorks', {
-              needed: p.stormNeeds.needed,
-              have: p.stormNeeds.have,
-              turns: p.stormNeeds.turns,
-            })}
-          </p>
-        )}
-        {isTown && !blocked && p.stormNeeds && (
-          <p className={styles.note} data-testid="storm-ready">
-            {t('battle.stormReady', { needed: p.stormNeeds.needed, have: p.stormNeeds.have })}
-          </p>
-        )}
         {isTown && p.walled && p.stormOnly && !blocked && (
           <p className={styles.note} data-testid="storm-only">
             {t('battle.stormAfterSiege')}
@@ -391,6 +391,7 @@ export function BattleDialog({
               />{' '}
               {t('battle.assault')}
             </label>
+            {storm}
           </fieldset>
         )}
         {!besiegeOnly && p.battle && (
