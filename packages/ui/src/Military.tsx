@@ -267,9 +267,6 @@ export function ArmyPanel({
           </ul>
         </>
       )}
-      {a.isMine && actions.onSaveArmyTemplate && (
-        <SaveArmyTemplate onSave={actions.onSaveArmyTemplate} />
-      )}
     </aside>
   );
 }
@@ -292,7 +289,7 @@ export function BattleDialog({
   // Phase 17b (N5): walls without enough siege works can't be stormed yet.
   const blocked = !!p.stormNeeds && p.stormNeeds.turns > 0;
   const [assault, setAssault] = useState((!p.walled || !!p.stormOnly) && !blocked);
-  const [onCapture, setCapture] = useState<'occupy' | 'sack'>('occupy');
+  const [onCapture, setCapture] = useState<'occupy' | 'sack' | 'massacre'>('occupy');
   const isTown = target.kind === 'settlement';
   const besiegeOnly = isTown && p.walled && !assault;
   const odds = p.odds.find((o) => o.stance === stance);
@@ -440,6 +437,21 @@ export function BattleDialog({
               />{' '}
               {t('battle.sack')}
             </label>
+            {/* Owner request (23 December 2026). */}
+            <label title={t('battle.massacreHint')}>
+              <input
+                type="radio"
+                checked={onCapture === 'massacre'}
+                onChange={() => setCapture('massacre')}
+                data-testid="capture-massacre"
+              />{' '}
+              {t('battle.massacre')}
+            </label>
+            {onCapture === 'massacre' && (
+              <small className={styles.bad} data-testid="massacre-warning">
+                {t('battle.massacreHint')}
+              </small>
+            )}
           </fieldset>
         )}
         {!besiegeOnly && odds && odds.winBp !== null && (
@@ -623,51 +635,5 @@ export function FleetPanel({ f, onClose }: { f: FleetView; onClose: () => void }
         <p className={styles.note}>{t(f.carrying ? 'fleet.hintCarrying' : 'fleet.hint')}</p>
       )}
     </aside>
-  );
-}
-
-/** Phase 15b: name and keep this army's make-up as a template. */
-function SaveArmyTemplate({ onSave }: { onSave: (name: string) => void }) {
-  const [naming, setNaming] = useState(false);
-  const [name, setName] = useState('');
-  const [done, setDone] = useState(false);
-  if (!naming)
-    return (
-      <p>
-        <button
-          type="button"
-          className={styles.linkButton}
-          onClick={() => setNaming(true)}
-          data-testid="army-template-save"
-        >
-          {t('template.saveArmy')}
-        </button>
-        {done && <small className={styles.note}> {t('template.savedArmy')}</small>}
-      </p>
-    );
-  return (
-    <form
-      className={styles.moveTo}
-      onSubmit={(ev) => {
-        ev.preventDefault();
-        onSave(name);
-        setNaming(false);
-        setName('');
-        setDone(true);
-      }}
-    >
-      <input
-        value={name}
-        onChange={(ev) => setName(ev.target.value)}
-        placeholder={t('template.namePlaceholder')}
-        aria-label={t('template.name')}
-        maxLength={40}
-        autoFocus
-        data-testid="army-template-name"
-      />
-      <button type="submit" className={styles.smallButton} data-testid="army-template-ok">
-        {t('template.save')}
-      </button>
-    </form>
   );
 }

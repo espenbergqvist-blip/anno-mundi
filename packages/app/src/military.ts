@@ -216,12 +216,15 @@ export function militaryLines(
           kind: 'capture',
           at: e.settlementId,
           ...about(e.from, e.to),
-          text: t(e.sacked ? 'summary.sack' : 'summary.capture', {
-            to: factionName(e.to),
-            from: factionName(e.from),
-            settlement: nameOf(e.settlementId),
-            coin: e.coin,
-          }),
+          text: t(
+            e.massacred ? 'summary.massacre' : e.sacked ? 'summary.sack' : 'summary.capture',
+            {
+              to: factionName(e.to),
+              from: factionName(e.from),
+              settlement: nameOf(e.settlementId),
+              coin: e.coin,
+            },
+          ),
         });
         break;
       case 'WarDeclared':

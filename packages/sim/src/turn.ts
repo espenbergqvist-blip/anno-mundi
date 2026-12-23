@@ -248,14 +248,20 @@ export function applyCommandsStep(
           // Sacking costs reputation (brief §5.10). The loser remembers the town taken, and a sack
           // longer; a town won back puts right the memory of losing it (Phase 15a).
           const mem = world.memory ?? DEFAULT_MEMORY_RULES;
-          if (e.sacked) s = changeReputation(s, e.to, -world.diplomacy.sackRep);
+          // Owner request (23 December 2026): a massacre costs far more, and is remembered longer.
+          if (e.sacked)
+            s = changeReputation(
+              s,
+              e.to,
+              -(e.massacred ? world.diplomacy.massacreRep : world.diplomacy.sackRep),
+            );
           s = remember(
             world,
             s,
             e.from,
             e.to,
             e.sacked ? 'sacked' : 'landTaken',
-            e.sacked ? mem.sacked : mem.landTaken,
+            e.massacred ? mem.massacred : e.sacked ? mem.sacked : mem.landTaken,
             e.settlementId,
           );
           s = forget(s, e.to, e.from, 'landTaken', e.settlementId);

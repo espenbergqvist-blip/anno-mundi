@@ -270,8 +270,6 @@ export interface ArmyActions {
   /** Phase 12b: march to a settlement without the mouse (the same order as a right-click). */
   moveTargets?: { id: string; name: string }[] | undefined;
   onMoveTo?: ((settlementId: string) => void) | undefined;
-  /** Phase 15b: keep this army's make-up as a template ("recruit to template" in a town). */
-  onSaveArmyTemplate?: ((name: string) => void) | undefined;
 }
 
 export type StanceView = 'aggressive' | 'balanced' | 'defensive' | 'hold';
@@ -321,7 +319,7 @@ export interface BattleChoice {
   stance: StanceView;
   /** Settlements only: storm the walls now (true) or besiege (false). */
   assault: boolean;
-  onCapture: 'occupy' | 'sack';
+  onCapture: 'occupy' | 'sack' | 'massacre';
 }
 
 export interface BattleReportView {

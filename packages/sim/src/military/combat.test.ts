@@ -5,6 +5,7 @@ import { orderBreakdown } from '../economy/formulas.ts';
 import type { GameState } from '../state.ts';
 import { SETTLEMENT_ROW, testGame, testWorld } from '../testing/fixtures.ts';
 import { applyCommands, processTurn } from '../turn.ts';
+import { memoriesOf } from '../diplomacy/memory.ts';
 import { warKey } from './armyCommands.ts';
 import { afterDefeat, validateCombatCommand, wallPctOf } from './combat.ts';
 import type { ArmyState } from './state.ts';
@@ -347,6 +348,60 @@ describe('sieges and capture', () => {
     expect(r.state.armies['siege']!.movement).toBe(950);
     expect(orderBreakdown(world, r.state.settlements, r.state.factions, 'dd').conquest).toBe(4000);
     expect(r.events.some((e) => e.type === 'SettlementCaptured' && e.sacked)).toBe(true);
+  });
+
+  // Owner request (23 December 2026).
+  it('Massacre sacks the town, kills nine in ten of its people, and is remembered long and bitterly', () => {
+    let s = walled();
+    const dd = s.settlements['dd']!;
+    s = {
+      ...s,
+      settlements: {
+        ...s.settlements,
+        dd: {
+          ...dd,
+          garrison: [{ unit: 'aa_levy', men: 20 }],
+          siege: { armyId: 'siege', by: 'alpha', suppliesLeft: 4, equipment: 5 },
+        },
+      },
+    };
+    const popBefore = s.settlements['dd']!.population;
+    const coinBefore = s.factions['alpha']!.treasury;
+    const repBefore = s.reputation['alpha'] ?? 0;
+    const attack = (onCapture: 'sack' | 'massacre') =>
+      applyCommands(world, s, [
+        {
+          type: 'AttackSettlement',
+          factionId: 'alpha',
+          armyId: 'siege',
+          settlementId: 'dd',
+          stance: 'aggressive',
+          assault: true,
+          onCapture,
+        },
+      ]);
+    const r = attack('massacre');
+    const sacked = attack('sack');
+    const after = r.state.settlements['dd']!;
+    expect(after.owner).toBe('alpha');
+    expect(after.population).toBe(popBefore - Math.trunc((popBefore * 9000) / 10000));
+    // The same coin as a sack; a small order penalty (few are left to rise).
+    expect(r.state.factions['alpha']!.treasury - coinBefore).toBe(
+      sacked.state.factions['alpha']!.treasury - coinBefore,
+    );
+    expect(orderBreakdown(world, r.state.settlements, r.state.factions, 'dd').conquest).toBe(1000);
+    expect(r.state.sackMemory).toEqual([
+      { culture: 'arab_andalusi', by: 'alpha', untilYear: 1060 },
+    ]);
+    expect(r.events.some((e) => e.type === 'SettlementCaptured' && e.sacked && e.massacred)).toBe(
+      true,
+    );
+    // Far more reputation lost than for a sack, and a deeper grudge in the victim.
+    expect(r.state.reputation['alpha']).toBe(repBefore - 20);
+    expect(sacked.state.reputation['alpha']).toBe(repBefore - 5);
+    const grudge = (st: GameState) =>
+      memoriesOf(st, dd.owner, 'alpha').reduce((n, m) => n + Math.abs(m.amount), 0);
+    expect(grudge(r.state)).toBeGreaterThan(grudge(sacked.state));
   });
 
   it('Occupy keeps the population and has a smaller, fading order penalty', () => {

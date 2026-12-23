@@ -39,6 +39,8 @@ export interface MemoryRules {
   treatyBroken: number;
   landTaken: number;
   sacked: number;
+  /** Owner request (23 December 2026): a town's people massacred (stored as a `sacked` memory). */
+  massacred: number;
   /** A ruler or general killed by the other's assassin; an assassin caught trying. */
   assassination: number;
   assassinCaught: number;
@@ -66,6 +68,7 @@ export const DEFAULT_MEMORY_RULES: MemoryRules = {
   treatyBroken: 15,
   landTaken: 15,
   sacked: 30,
+  massacred: 80,
   assassination: 30,
   assassinCaught: 20,
   defended: 25,

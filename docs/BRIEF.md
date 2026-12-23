@@ -37,7 +37,7 @@ These were chosen by the project owner or set by default. Items marked (changed)
 8. **Hosting:** free static hosting on GitHub Pages, deployed automatically by GitHub Actions. No backend server and no accounts.
 9. **Language:** English UI, with every player-facing string stored in locale files so translation is possible later.
 10. **Pacing (changed):** 1 turn per year by default, so the 1000–1500 campaign is 500 turns. A 2-turns-per-year option (Summer, Winter; 1,000 turns) is available for players who want seasonal detail. Section 5.1 explains how winter works in each mode.
-11. **Content tone:** when a settlement is captured, the options are Occupy and Sack. There is no extermination option. This is a deliberate design choice for respectful representation.
+11. **Content tone:** when a settlement is captured, the options are Occupy and Sack. There is no extermination option. This is a deliberate design choice for respectful representation. *(Owner change, 23 December 2026: a third option, "Massacre the inhabitants", was added at the owner's request, worded soberly and with heavy costs. See PROGRESS.md.)*
 12. **Working title:** "Anno Mundi" (rename freely; it must not resemble any Total War trademark).
 13. **Provenance reality (new):** the agent cannot open the printed reference works listed in `data/sources.json`. Most historical fields will therefore start as `estimated` with the note "model knowledge — needs verification". That is expected and honest. Where the agent has web access, it may cite an online page it actually opened.
 
@@ -314,7 +314,7 @@ Agents are recruited from specific buildings, cost upkeep, and are capped per fa
 - **Equipment points** accrue each turn by army size and culture: ladders, rams, siege towers, mining/sapping, traction trebuchets (East Asia, Middle East and Europe in the 1000s), counterweight trebuchets (technology), and later gunpowder bombards.
 - **Assault** is auto-resolved with a defender wall multiplier: Palisade ×1.2, Timber ×1.4, Stone ×1.7, Large Stone ×2.0, Bastion ×2.2. Each equipment point lowers it by a configured amount, floor ×1.1. A spy opening the gates removes it.
 - The defender may sally (normal field battle) or wait for relief; a relief army fights with the garrison joining.
-- **Capture:** Occupy (small order penalty) or Sack (large coin gain, 20% population loss, big order and reputation penalty, and the victims' culture group remembers it in diplomacy for 20 years). There is deliberately no extermination option.
+- **Capture:** Occupy (small order penalty) or Sack (large coin gain, 20% population loss, big order and reputation penalty, and the victims' culture group remembers it in diplomacy for 20 years). There is deliberately no extermination option. *(Owner change, 23 December 2026: a massacre option now exists; see PROGRESS.md.)*
 
 ### 5.10 Diplomacy (changed)
 

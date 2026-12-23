@@ -22,6 +22,7 @@ import {
   type Policy,
   type World,
 } from '@anno/sim';
+import { worshipPleases } from './economyAi.ts';
 
 export interface PolicySettings {
   /** The treasury is never taken below this many turns of expenses. */
@@ -134,7 +135,11 @@ export function planPolicies(
       // The policy's own wishes first, then anything else useful (as the computer does).
       const rank = (chain: string) => {
         const slot = slotOf(world, chain);
-        if (slot === 'worship' && world.buildings[chain]?.requiresReligion !== realm.religion)
+        if (
+          slot === 'worship' &&
+          (world.buildings[chain]?.requiresReligion !== realm.religion ||
+            !worshipPleases(world, st, realm.religion))
+        )
           return -1;
         const i = wishes.indexOf(slot);
         return i >= 0 ? i : wishes.length;

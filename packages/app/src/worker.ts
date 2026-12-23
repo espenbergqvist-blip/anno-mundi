@@ -1,5 +1,4 @@
 /// <reference lib="webworker" />
-import { missingUnits } from './templates.ts';
 import { advisorFacts, advisorHints, pickCounsellor } from './advisor.ts';
 import { ambitionsView, crisisStoriesView } from './workerAmbitions.ts';
 import { prosperity } from './prosperity.ts';
@@ -762,16 +761,24 @@ function view(): WorkerGameView {
 
 /** What a building level does, for the hover card (owner request). */
 function effectsOf(chain: string, level: number): { kind: string; value: number }[] {
-  return (buildingById.get(chain)?.levels[level - 1]?.effects ?? []).map((e) => ({
-    kind: e.kind,
-    value: e.value,
-  }));
+  const b = buildingById.get(chain);
+  // Owner request (23 December 2026): a place of worship's order depends on who follows its faith.
+  const worship = b?.category === 'religion' && !!b.requiresReligion;
+  return (b?.levels[level - 1]?.effects ?? []).map((e) =>
+    worship && e.kind === 'orderBp'
+      ? {
+          kind: 'orderBpWorship',
+          value: Math.trunc((e.value * world.religion.worshipFollowerOrderPct) / 100),
+        }
+      : { kind: e.kind, value: e.value },
+  );
 }
 
 const ORDER_PART_SIGNS: readonly [string, 1 | -1][] = [
   ['base', 1],
   ['garrison', 1],
   ['buildings', 1],
+  ['worship', 1],
   ['faith', 1],
   ['tax', 1],
   ['squalor', -1],
@@ -865,6 +872,7 @@ function settlementDetail(id: string) {
         { key: 'tax', value: g.tax },
         { key: 'squalor', value: -g.squalor },
         { key: 'flood', value: -g.flood },
+        { key: 'size', value: g.size },
         { key: 'lowOrder', value: -g.lowOrder },
       ].filter((p) => p.value !== 0);
     })(),
@@ -1899,50 +1907,6 @@ const api = {
     current = warnCrisis(world, current, id).state;
     revision++;
     return view();
-  },
-  /**
-   * Phase 15b, templates: the commands that would put a building order (or the units an army
-   * template still needs) into a town's queues, checked one after another, and what is skipped and why.
-   */
-  templatePlan: (
-    sid: string,
-    kind: 'build' | 'army',
-    items: readonly string[],
-  ): { commands: Command[]; skipped: { name: string; reason: string }[] } => {
-    const me = playerFaction();
-    let s = game();
-    const st = s.settlements[sid];
-    const commands: Command[] = [];
-    const skipped: { name: string; reason: string }[] = [];
-    if (!me || !st || st.owner !== me) return { commands, skipped };
-    const wanted =
-      kind === 'build'
-        ? items
-        : missingUnits(items, [
-            ...st.garrison.map((g) => g.unit),
-            ...st.recruitQueue.map((q) => q.unit),
-          ]);
-    for (const item of wanted) {
-      const cmd: Command =
-        kind === 'build'
-          ? { type: 'QueueBuilding', factionId: me, settlementId: sid, chain: item }
-          : { type: 'RecruitUnit', factionId: me, settlementId: sid, unit: item };
-      const r = applyCommands(world, s, [cmd]);
-      const no = r.events.find((e) => e.type === 'CommandRejected');
-      if (no && no.type === 'CommandRejected')
-        skipped.push({
-          name:
-            kind === 'build'
-              ? (world.buildings[item]?.name ?? item)
-              : (world.units[item]?.name ?? item),
-          reason: no.reason,
-        });
-      else {
-        commands.push(cmd);
-        s = r.state;
-      }
-    }
-    return { commands, skipped };
   },
   /** Phase 15a: the Ambitions window. */
   ambitions: () => ambitionsView(world, game(), playerFaction()),

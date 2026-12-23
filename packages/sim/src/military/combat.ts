@@ -65,7 +65,8 @@ export const AttackSettlementSchema = z
     stance: StanceSchema,
     /** For a walled settlement: false starts (or keeps) a siege, true assaults now. */
     assault: z.boolean(),
-    onCapture: z.enum(['occupy', 'sack']),
+    /** Owner request (23 December 2026): 'massacre' sacks the town and kills most of its people. */
+    onCapture: z.enum(['occupy', 'sack', 'massacre']),
   })
   .strict();
 export const SallySchema = z
@@ -108,6 +109,10 @@ export interface SiegeRules {
   sackCoinPerPopMilli: number;
   sackPopulationBp: number;
   sackMemoryYears: number;
+  /** Owner request (23 December 2026): the massacre option. */
+  massacrePopulationBp: number;
+  massacreOrderBp: number;
+  massacreMemoryYears: number;
   experiencePerWin: number;
   /** Armies that may join each side of a field battle from next to it (owner request, December 2026). */
   reinforceMaxArmies: number;
@@ -139,6 +144,9 @@ export function siegeRulesFrom(balance: Balance): SiegeRules {
     sackCoinPerPopMilli: v('capture.sackCoinPerPopMilli') as number,
     sackPopulationBp: v('capture.sackPopulationBp') as number,
     sackMemoryYears: v('capture.sackMemoryYears') as number,
+    massacrePopulationBp: v('capture.massacrePopulationBp') as number,
+    massacreOrderBp: v('capture.massacreOrderBp') as number,
+    massacreMemoryYears: v('capture.massacreMemoryYears') as number,
     experiencePerWin: v('battle.experiencePerWin') as number,
     reinforceMaxArmies: v('battle.reinforceMaxArmies') as number,
   };
@@ -190,6 +198,8 @@ export type CombatEvent =
       from: string;
       to: string;
       sacked: boolean;
+      /** Owner request (23 December 2026): most of the people were killed (also `sacked`). */
+      massacred?: true;
       coin: number;
     };
 
@@ -494,15 +504,22 @@ interface Applied {
   events: CombatEvent[];
 }
 
-/** Captures a settlement: new owner, army moves in, Occupy or Sack effects (brief §5.9). */
+export type CaptureMode = 'occupy' | 'sack' | 'massacre';
+
+/**
+ * Captures a settlement: new owner, army moves in, Occupy or Sack effects (brief §5.9). Owner
+ * request (23 December 2026): a massacre sacks the town and kills most of its people.
+ */
 function capture(
   world: World,
   siege: SiegeRules,
   state: GameState,
   settlementId: string,
   armyId: string,
-  sack: boolean,
+  mode: CaptureMode,
 ): Applied {
+  const sack = mode !== 'occupy';
+  const massacre = mode === 'massacre';
   const army = state.armies[armyId]!;
   const st = state.settlements[settlementId]!;
   const tile = world.settlementTile[settlementId]!;
@@ -510,9 +527,8 @@ function capture(
   const pacing = state.meta.pacing;
   const date = dateOfTurn(state.meta.turn, pacing, state.meta.startYear);
   const coin = sack ? Math.trunc((st.population * siege.sackCoinPerPopMilli) / 1000) : 0;
-  const population = sack
-    ? st.population - Math.trunc((st.population * siege.sackPopulationBp) / 10000)
-    : st.population;
+  const lostBp = massacre ? siege.massacrePopulationBp : sack ? siege.sackPopulationBp : 0;
+  const population = st.population - Math.trunc((st.population * lostBp) / 10000);
   const settled: SettlementState = {
     ...st,
     owner: army.owner,
@@ -526,7 +542,7 @@ function capture(
     conquest: {
       turnsLeft: turnsForYears(siege.conquestYears, pacing),
       totalTurns: turnsForYears(siege.conquestYears, pacing),
-      orderBp: sack ? siege.sackOrderBp : siege.occupyOrderBp,
+      orderBp: massacre ? siege.massacreOrderBp : sack ? siege.sackOrderBp : siege.occupyOrderBp,
     },
   };
   const factions = { ...state.factions };
@@ -536,7 +552,11 @@ function capture(
   const sackMemory = sack
     ? [
         ...state.sackMemory,
-        { culture, by: army.owner, untilYear: date.year + siege.sackMemoryYears },
+        {
+          culture,
+          by: army.owner,
+          untilYear: date.year + (massacre ? siege.massacreMemoryYears : siege.sackMemoryYears),
+        },
       ]
     : state.sackMemory;
   return {
@@ -548,7 +568,15 @@ function capture(
       armies: { ...state.armies, [armyId]: { ...army, tile } },
     },
     events: [
-      { type: 'SettlementCaptured', settlementId, from, to: army.owner, sacked: sack, coin },
+      {
+        type: 'SettlementCaptured',
+        settlementId,
+        from,
+        to: army.owner,
+        sacked: sack,
+        ...(massacre ? { massacred: true as const } : {}),
+        coin,
+      },
     ],
   };
 }
@@ -1156,7 +1184,7 @@ export function applyCombatCommand(
   let s: GameState = { ...state, armies: { ...state.armies } };
   if (dUnits.length === 0) {
     s.armies[army.id] = { ...army, movement: movementAfterVictory(world, army) };
-    const cap = capture(world, siege, s, cmd.settlementId, army.id, cmd.onCapture === 'sack');
+    const cap = capture(world, siege, s, cmd.settlementId, army.id, cmd.onCapture);
     return { state: cap.state, events: cap.events };
   }
   const inp = battleInputs(world, siege, s, cmd)!;
@@ -1215,7 +1243,7 @@ export function applyCombatCommand(
         [cmd.settlementId]: { ...s.settlements[cmd.settlementId]!, garrison: [] },
       },
     };
-    const cap = capture(world, siege, s, cmd.settlementId, army.id, cmd.onCapture === 'sack');
+    const cap = capture(world, siege, s, cmd.settlementId, army.id, cmd.onCapture);
     return {
       state: cap.state,
       events: [
@@ -1427,7 +1455,7 @@ function surrender(
   inside: readonly string[],
 ): Applied {
   const from = state.settlements[settlementId]!.owner;
-  const taken = capture(world, siege, state, settlementId, armyId, false);
+  const taken = capture(world, siege, state, settlementId, armyId, 'occupy');
   let s = taken.state;
   const tile = world.settlementTile[settlementId]!;
   const used = new Set(sortedIds(s.armies).map((id) => s.armies[id]!.tile));

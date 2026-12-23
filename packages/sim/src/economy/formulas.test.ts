@@ -15,7 +15,9 @@ import {
   revoltChanceBp,
   riotChanceBp,
   settlementIncomeYear,
+  sizeGrowthBp,
   squalorBp,
+  squalorOrderBp,
   taxYear,
   tradeLinks,
 } from './formulas.ts';
@@ -121,7 +123,8 @@ describe('growth and squalor', () => {
   it('growth is base + buildings + tax − squalor, halved below 80% order', () => {
     const st = { ...game.settlements['bb']!, order: 10000 };
     const g = growthBpYear(world, st);
-    expect(g).toBe(90 - squalorBp(rules, st.population, 0));
+    const raw = 90 - squalorBp(rules, st.population, 0);
+    expect(g).toBe(raw + sizeGrowthBp(rules, st.population, raw));
     expect(growthBpYear(world, { ...st, order: 7000 })).toBe(Math.trunc(g / 2));
     expect(growthBpYear(world, { ...st, taxRate: 3 })).toBeLessThan(g);
   });
@@ -130,12 +133,36 @@ describe('growth and squalor', () => {
     const st = { ...game.settlements['bb']!, order: 10000 };
     for (const v of [st, { ...st, order: 7000 }, { ...st, taxRate: 3 as const }]) {
       const b = growthBreakdown(world, v);
-      expect(b.base + b.buildings + b.tax - b.squalor - b.flood - b.lowOrder).toBe(b.total);
+      expect(b.base + b.buildings + b.tax - b.squalor - b.flood + b.size - b.lowOrder).toBe(
+        b.total,
+      );
       expect(b.total).toBe(growthBpYear(world, v));
     }
     expect(growthBreakdown(world, st).lowOrder).toBe(0);
     const low = growthBreakdown(world, { ...st, order: 7000 });
     expect(low.lowOrder).toBe(growthBreakdown(world, st).total - low.total);
+  });
+
+  // Owner request (23 December 2026): all else equal, small towns grow faster than large ones.
+  it('a town of 2,500 grows faster than one of 5,000, and 15,000 slower still', () => {
+    expect(sizeGrowthBp(rules, 5000, 90)).toBe(0); // the reference size: unchanged
+    expect(sizeGrowthBp(rules, 2500, 90)).toBe(30); // 1.33×
+    expect(sizeGrowthBp(rules, 15000, 90)).toBe(-45); // 0.5×
+    expect(sizeGrowthBp(rules, 30000, 90)).toBe(-65); // 0.29×
+    expect(sizeGrowthBp(rules, 2500, -50)).toBe(0); // shrinking is not sped up
+    const st = { ...game.settlements['bb']!, order: 10000 };
+    const rate = (population: number) => growthBpYear(world, { ...st, population });
+    expect(rate(2500)).toBeGreaterThan(rate(5000));
+    expect(rate(5000)).toBeGreaterThan(rate(15000));
+  });
+
+  // Owner request (23 December 2026): order lost to squalor grows with the square of population.
+  it('squalor costs a 15,000 city 25 times the order of a 3,000 town, capped at 40%', () => {
+    expect(squalorOrderBp(rules, 3000, 0)).toBe(99);
+    expect(squalorOrderBp(rules, 15000, 0)).toBe(2499);
+    expect(squalorOrderBp(rules, 40000, 0)).toBe(4000);
+    expect(squalorOrderBp(rules, 15000, 5000)).toBe(1249); // health buildings halve it
+    expect(squalorOrderBp(rules, 1_000_000, 9000)).toBe(4000);
   });
 
   it('castles stop at their population cap and population never drops below 1', () => {
