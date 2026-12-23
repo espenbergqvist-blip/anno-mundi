@@ -16,7 +16,7 @@
  * - peace       a, b = the two realms
  * - ally        a = the ally, b = whom it joined, c = against whom
  * - holyWar     a = who called it, b = its faith, settlement = the target
- * - captured    a = taker, b = former owner, settlement; n = 1 if sacked
+ * - captured    a = taker, b = former owner, settlement; n = 1 if sacked, 2 if massacred
  * - siege       a = besieger, b = owner, settlement (a capital)
  * - battle      a = attacker, b = defender, c = winner, n = men on the field, settlement?
  * - revolt      a = former owner, b = new owner, settlement
@@ -267,7 +267,7 @@ export function recordChronicle(
           a: e.to,
           b: e.from,
           settlement: e.settlementId,
-          n: e.sacked ? 1 : 0,
+          n: e.massacred ? 2 : e.sacked ? 1 : 0,
         };
         if (isHuman(e.to) || isHuman(e.from)) forEach([e.to, e.from], entry);
         else if (

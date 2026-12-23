@@ -331,6 +331,9 @@ export const DEFAULT_SIEGE_RULES: SiegeRules = {
   sackCoinPerPopMilli: 400,
   sackPopulationBp: 2000,
   sackMemoryYears: 20,
+  massacrePopulationBp: 9000,
+  massacreOrderBp: 1000,
+  massacreMemoryYears: 60,
   experiencePerWin: 1,
   reinforceMaxArmies: 4,
 };

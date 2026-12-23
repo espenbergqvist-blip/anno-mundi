@@ -36,7 +36,14 @@ export interface EconomyRules {
   capitalMoveCooldownYears: number;
   faithMaxBp: number;
   cultureDifferenceBp: number;
-  squalorFactor: number;
+  /**
+   * Owner request (23 December 2026): order lost to squalor grows with the square of population:
+   * thousandths of a basis point per (thousand people)², and the most it can take.
+   */
+  squalorOrderMilliPerKSq: number;
+  squalorOrderMaxBp: number;
+  /** Owner request (23 December 2026): the town size at which growth is neither sped nor slowed. */
+  growthSizeRefPop: number;
   orderThresholdsBp: readonly number[];
   /** Phase 17b-2 (N10): order at or above this is content (display only: sounds and looks). */
   orderContentBp?: number;
@@ -124,7 +131,9 @@ const KEYS: Readonly<Record<keyof EconomyRules, string>> = {
   capitalMoveCooldownYears: 'capital.moveCooldownYears',
   faithMaxBp: 'order.faithMaxBp',
   cultureDifferenceBp: 'order.cultureDifferenceBp',
-  squalorFactor: 'order.squalorFactor',
+  squalorOrderMilliPerKSq: 'order.squalorMilliPerThousandSq',
+  squalorOrderMaxBp: 'order.squalorMaxBp',
+  growthSizeRefPop: 'growth.sizeRefPop',
   orderThresholdsBp: 'order.thresholdsBp',
   orderContentBp: 'order.contentBp',
   realmUpkeepPctPerTown: 'economy.realmUpkeepPctPerTown',

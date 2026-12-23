@@ -44,6 +44,20 @@ export interface AiSettings {
   disbandReserveTurns?: number;
 }
 
+/**
+ * Owner request (23 December 2026): a place of worship pleases its own faithful and angers the
+ * rest, so it only helps order where enough of the people share its faith.
+ */
+export function worshipPleases(
+  world: World,
+  st: { religion: Readonly<Record<string, number>> },
+  faith: string,
+): boolean {
+  const share = st.religion[faith] ?? 0;
+  const r = world.religion;
+  return share * r.worshipFollowerOrderPct > (10000 - share) * r.worshipOtherOrderPct;
+}
+
 /** Which priority slot a chain belongs to ('worship' for any place-of-worship chain, 'unique' for unique buildings). */
 function slotOf(world: World, chainId: string): string {
   const c = world.buildings[chainId];
@@ -168,7 +182,11 @@ export function decideEconomy(
       const wantOrder = st.order < 8000;
       const rank = (o: { chain: string }) => {
         const slot = slotOf(world, o.chain);
-        if (slot === 'worship' && world.buildings[o.chain]?.requiresReligion !== faction.religion)
+        if (
+          slot === 'worship' &&
+          (world.buildings[o.chain]?.requiresReligion !== faction.religion ||
+            !worshipPleases(world, st, faction.religion))
+        )
           return 999;
         const fix = wantOrder ? ORDER_FIXES.indexOf(slot) : -1;
         if (fix >= 0) return fix - 100;

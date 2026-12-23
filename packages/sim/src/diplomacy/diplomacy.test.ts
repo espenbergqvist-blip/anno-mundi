@@ -22,7 +22,8 @@ import {
   stanceOf,
   tradeAllowed,
 } from './relations.ts';
-import { yearlyConversion, chooseTarget } from '../religion/religion.ts';
+import { yearlyConversion, chooseTarget, neighbourPullBp } from '../religion/religion.ts';
+import { worshipOrderBp } from '../economy/formulas.ts';
 
 const base = testWorld();
 // The tests make beta (the AI) agreeable or not by setting the acceptance threshold.
@@ -408,6 +409,30 @@ describe('religion', () => {
     const before = s.settlements['dd']!.religion['latin_christianity'] ?? 0;
     for (let y = 0; y < 5; y++) s = yearlyConversion(world, s);
     expect(s.settlements['dd']!.religion['latin_christianity'] ?? 0).toBeGreaterThan(before);
+  });
+});
+
+// Owner requests (23 December 2026).
+describe('neighbours by size and places of worship by faith', () => {
+  it('a great city pulls three times as hard as a village, a city twice', () => {
+    const r = world.religion;
+    const pull = (type: string, tier: number) => neighbourPullBp(r, { type, tier });
+    expect([1, 2, 3, 4, 5, 6].map((t) => pull('city', t))).toEqual([10, 10, 20, 20, 30, 30]);
+    expect(pull('castle', 5)).toBe(10);
+  });
+
+  it('a church pleases its faithful three times over and angers the rest', () => {
+    const dd = game().settlements['dd']!;
+    const town = (latin: number) => ({
+      ...dd,
+      buildings: { worship_latin: 3 }, // a cathedral, listed +5% order
+      religion: { latin_christianity: latin, sunni_islam: 10000 - latin },
+    });
+    expect(worshipOrderBp(world, town(10000))).toEqual({ listed: 500, order: 1500 });
+    expect(worshipOrderBp(world, town(0))).toEqual({ listed: 500, order: -500 });
+    // The owner's example: 90% of another faith, 10% of the church's: worse than the old +5%.
+    expect(worshipOrderBp(world, town(1000)).order).toBe(150 - 450);
+    expect(worshipOrderBp(world, { ...dd, buildings: {} })).toEqual({ listed: 0, order: 0 });
   });
 });
 

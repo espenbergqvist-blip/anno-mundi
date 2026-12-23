@@ -143,9 +143,13 @@
     "value": [50, 0, -50, -100],
     "why": "Growth change per year at Low, Normal, High, Very High tax."
   },
+  "growth.sizeRefPop": {
+    "value": 5000,
+    "why": "Owner request (23 December 2026): small towns grow faster than large ones, all else equal. Growth is multiplied by 2 x 5000 / (population + 5000): 2,500 people 1.33x, 5,000 1x, 15,000 0.5x, 30,000 0.29x. Conquering is easier with the massacre option and small towns; large cities pay in growth."
+  },
   "growth.squalorPerThousandBp": {
     "value": 15,
-    "why": "Squalor per 1000 population, basis points per year of growth lost and ×10 order lost (12000 pop → 1.8% growth, −18% order before health buildings)."
+    "why": "Squalor per 1000 population, basis points per year of growth lost (12000 pop → 1.8% growth before health buildings). Order lost to squalor is order.squalorMilliPerThousandSq since 23 December 2026."
   },
   "order.baseBp": {
     "value": 10000,
@@ -187,9 +191,13 @@
     "value": 1500,
     "why": "Order lost when the settlement's culture differs from the owner's (brief §5.5)."
   },
-  "order.squalorFactor": {
-    "value": 10,
-    "why": "Order lost per basis point of squalor."
+  "order.squalorMilliPerThousandSq": {
+    "value": 11111,
+    "why": "Owner request (23 December 2026): order lost to squalor grows with the square of population, so big cities are much harder to keep: thousandths of a basis point per (thousand people) squared. 3,000 people lose about 1% order, 15,000 about 25%, before health buildings (which cut it by up to 90%). Replaces the old flat 10 basis points of order per basis point of growth squalor."
+  },
+  "order.squalorMaxBp": {
+    "value": 4000,
+    "why": "Owner choice (23 December 2026, 'strong'): squalor takes at most 40% order, so the great cities (Constantinople, Baghdad) are hard to hold but not doomed to revolt."
   },
   "order.thresholdsBp": {
     "value": [8000, 6000, 3000],
@@ -499,6 +507,10 @@
     "value": 5,
     "why": "Reputation lost for sacking a settlement (brief §5.10)."
   },
+  "diplomacy.massacreRep": {
+    "value": 20,
+    "why": "Owner request (23 December 2026): reputation lost with every realm for massacring a town's people (four times a sack)."
+  },
   "diplomacy.assassinRep": {
     "value": 10,
     "why": "Reputation lost when an assassin is caught (brief §5.10)."
@@ -530,6 +542,10 @@
   "memory.sacked": {
     "value": 30,
     "why": "A town sacked: a 30-point grudge (as the old sack grievance), forgotten if the town is won back."
+  },
+  "memory.massacred": {
+    "value": 80,
+    "why": "Owner request (23 December 2026): the realm whose town was massacred bears an 80-point grudge (a sack is 30), forgotten only if the town is won back."
   },
   "memory.assassination": {
     "value": 30,
@@ -631,9 +647,25 @@
     "value": 40,
     "why": "Each level of a place of worship moves 0.4% of a settlement's people to its faith each year (brief §5.11)."
   },
-  "religion.neighbourBp": {
-    "value": 15,
-    "why": "Each neighbouring settlement pulls up to 0.15% a year towards its majority faith (scaled by that faith's share there)."
+  "religion.neighbourSmallBp": {
+    "value": 10,
+    "why": "Owner request (23 December 2026): a neighbouring village or town pulls up to 0.1% a year towards its majority faith (scaled by that faith's share there). Castles count as small. Before: every neighbour 0.15%."
+  },
+  "religion.neighbourMiddleBp": {
+    "value": 20,
+    "why": "Owner request (23 December 2026): a neighbouring large town or city pulls up to 0.2% a year."
+  },
+  "religion.neighbourGreatBp": {
+    "value": 30,
+    "why": "Owner request (23 December 2026): a neighbouring great city or metropolis pulls up to 0.3% a year: big cities spread their faith."
+  },
+  "religion.worshipFollowerOrderPct": {
+    "value": 300,
+    "why": "Owner request (23 December 2026): places of worship are much stronger for their own faithful: among the share of people of the building's faith, it gives three times its listed order (a cathedral, listed +5%, gives +15% in a town wholly of its faith)."
+  },
+  "religion.worshipOtherOrderPct": {
+    "value": 100,
+    "why": "Owner request (23 December 2026): among the people of other faiths, a place of worship costs its listed order instead of giving it. A town 90% of faith X with a church of faith Y: +15% x 10% - 5% x 90% = -3% (before: +5%)."
   },
   "religion.governorPietyBp": {
     "value": 5,
@@ -962,6 +994,18 @@
   "capture.sackPopulationBp": {
     "value": 2000,
     "why": "Population lost in a sack (brief §5.9: 20%)."
+  },
+  "capture.massacrePopulationBp": {
+    "value": 9000,
+    "why": "Owner request (23 December 2026): the massacre option kills nine in ten of the people (the town is also sacked for its wealth). Few are left to rise against the conqueror, and few to tax or grow."
+  },
+  "capture.massacreOrderBp": {
+    "value": 1000,
+    "why": "Owner request (23 December 2026): order penalty after a massacre, fading over the conquest period. Small (as occupying): the survivors are too few and too cowed to rise. The cost is the lost people, coin and growth, and the hatred of other realms."
+  },
+  "capture.massacreMemoryYears": {
+    "value": 60,
+    "why": "The victims' culture group remembers a massacre in diplomacy for this many years (three times a sack)."
   },
   "capture.sackMemoryYears": {
     "value": 20,

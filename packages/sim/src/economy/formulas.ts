@@ -5,7 +5,7 @@
  */
 import type { EffectSchema } from '../data/schemas.ts';
 import type { z } from 'zod';
-import { maxKey } from '../util/sortedIds.ts';
+import { maxKey, sortedIds } from '../util/sortedIds.ts';
 import { buildingEffects } from '../indexes.ts';
 import type { EconomyRules } from './rules.ts';
 import type { FactionState, GarrisonUnit, SettlementState } from './state.ts';
@@ -226,6 +226,30 @@ export function squalorBp(rules: EconomyRules, population: number, healthBp: num
   return Math.trunc((population * rules.squalorPerThousandBp * reduced) / (1000 * 10000));
 }
 
+/**
+ * Owner request (23 December 2026): order lost to squalor, in basis points. It grows with the
+ * square of population, so a city five times larger suffers twenty-five times the squalor
+ * (3,000 people about 1%, 15,000 about 25% before health buildings), up to a ceiling. Health
+ * buildings cut it as before.
+ */
+export function squalorOrderBp(rules: EconomyRules, population: number, healthBp: number): number {
+  const reduced = 10000 - Math.min(healthBp, 9000);
+  const k = Math.trunc(population / 10); // tens of people, so the square stays a safe integer
+  const raw = Math.trunc((k * k * rules.squalorOrderMilliPerKSq) / (10000 * 1000));
+  return Math.min(rules.squalorOrderMaxBp, Math.trunc((raw * reduced) / 10000));
+}
+
+/**
+ * Owner request (23 December 2026): small towns grow faster and large ones slower, all else equal.
+ * Growth is multiplied by 2R / (population + R), R = `growth.sizeRefPop`: half again as fast at
+ * half that size, half as fast at three times it.
+ */
+export function sizeGrowthBp(rules: EconomyRules, population: number, growthBp: number): number {
+  if (growthBp <= 0) return 0;
+  const ref = rules.growthSizeRefPop;
+  return Math.trunc((growthBp * 2 * ref) / (Math.max(0, population) + ref)) - growthBp;
+}
+
 /** What is left of a flood's harm to a town (Phase 17c-1): fading evenly over its turns. */
 export function floodLeft(st: SettlementState, part: 'orderBp' | 'growthBp'): number {
   const f = st.flood;
@@ -247,6 +271,8 @@ export function growthBreakdown(
   tax: number;
   squalor: number;
   flood: number;
+  /** Faster growth in a small town (positive), slower in a large one (negative). */
+  size: number;
   /** Growth lost because order is below the normal line (growth is halved). */
   lowOrder: number;
   total: number;
@@ -258,13 +284,15 @@ export function growthBreakdown(
   const squalor = squalorBp(r, st.population, effect(world, st, 'healthBp'));
   const flood = floodLeft(st, 'growthBp');
   let g = base + buildings + tax - squalor - flood;
+  const size = sizeGrowthBp(r, st.population, g);
+  g += size;
   const [normal = 8000] = r.orderThresholdsBp;
   let lowOrder = 0;
   if (g > 0 && st.order < normal) {
     lowOrder = g - Math.trunc(g / 2);
     g -= lowOrder;
   }
-  return { base, buildings, tax, squalor, flood, lowOrder, total: g };
+  return { base, buildings, tax, squalor, flood, size, lowOrder, total: g };
 }
 
 /** Population after one turn of growth, respecting the castle cap; never below 1. */
@@ -280,10 +308,45 @@ export function grownPopulation(
   return Math.max(1, pop);
 }
 
+/**
+ * Owner request (23 December 2026): the order a town's places of worship give. Among the people
+ * of the building's faith it gives `worshipFollowerOrderPct` of its listed order; among the rest
+ * it costs `worshipOtherOrderPct` of it. `listed` is the plain sum of their listed order, which
+ * the ordinary building total leaves out.
+ */
+export function worshipOrderBp(
+  world: World,
+  st: SettlementState,
+): { listed: number; order: number } {
+  const r = world.religion;
+  let listed = 0;
+  let order = 0;
+  for (const chain of sortedIds(st.buildings)) {
+    const b = world.buildings[chain];
+    if (b?.category !== 'religion' || !b.requiresReligion) continue;
+    const lv = b.levels[st.buildings[chain]! - 1];
+    if (!lv) continue;
+    const value = lv.effects.reduce((n, e) => (e.kind === 'orderBp' ? n + e.value : n), 0);
+    if (value === 0) continue;
+    const share = st.religion[b.requiresReligion] ?? 0;
+    listed += value;
+    order += Math.trunc(
+      (value * (r.worshipFollowerOrderPct * share - r.worshipOtherOrderPct * (10000 - share))) /
+        (100 * 10000),
+    );
+  }
+  return { listed, order };
+}
+
 export interface OrderBreakdown {
   base: number;
   garrison: number;
   buildings: number;
+  /**
+   * Owner request (23 December 2026): places of worship, weighed by who follows their faith
+   * (much more order among the faithful, less among the rest). Not part of `buildings`.
+   */
+  worship: number;
   faith: number;
   squalor: number;
   distance: number;
@@ -314,7 +377,8 @@ export function orderBreakdown(
   const owner = world.factions[st.owner];
   const men = st.garrison.reduce((sum, g: GarrisonUnit) => sum + g.men, 0);
   const garrison = Math.min(r.garrisonCapBp, men * r.garrisonPerManBp);
-  const buildings = effect(world, st, 'orderBp');
+  const { listed: worshipListed, order: worship } = worshipOrderBp(world, st);
+  const buildings = effect(world, st, 'orderBp') - worshipListed;
   const rulerReligion = owner?.religion ?? majorityReligion(st.religion);
   const share = st.religion[rulerReligion] ?? 0;
   let faith = Math.trunc((r.faithMaxBp * (2 * share - 10000)) / 10000);
@@ -323,7 +387,7 @@ export function orderBreakdown(
     faith = Math.trunc(faith / 2);
   // Standing with the faith's authority (brief §5.11): good standing gives order.
   const standing = owner ? (factions[owner.id]?.standing ?? 0) * world.religion.standingOrderBp : 0;
-  const squalor = squalorBp(r, st.population, effect(world, st, 'healthBp')) * r.squalorFactor;
+  const squalor = squalorOrderBp(r, st.population, effect(world, st, 'healthBp'));
   let distance = 0;
   let tax = 0;
   let culture = 0;
@@ -356,6 +420,7 @@ export function orderBreakdown(
     r.orderBaseBp +
     garrison +
     buildings +
+    worship +
     faith +
     governor +
     standing +
@@ -370,6 +435,7 @@ export function orderBreakdown(
     base: r.orderBaseBp,
     garrison,
     buildings,
+    worship,
     faith,
     squalor,
     distance,

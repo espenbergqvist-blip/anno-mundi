@@ -94,6 +94,8 @@ export interface DiplomacyRules {
   joinWarCost: number;
   breakTreatyRep: readonly number[];
   sackRep: number;
+  /** Owner request (23 December 2026): reputation lost for a massacre. */
+  massacreRep: number;
   assassinRep: number;
   vassalTributePct: number;
   ceasefireYears: number;
@@ -125,6 +127,7 @@ export const DEFAULT_DIPLOMACY_RULES: DiplomacyRules = {
   joinWarCost: 400,
   breakTreatyRep: [15, 25, 35, 40],
   sackRep: 5,
+  massacreRep: 20,
   assassinRep: 10,
   vassalTributePct: 15,
   ceasefireYears: 4,
@@ -154,6 +157,7 @@ export const DIPLOMACY_KEYS: readonly (keyof DiplomacyRules)[] = [
   'joinWarCost',
   'breakTreatyRep',
   'sackRep',
+  'massacreRep',
   'assassinRep',
   'vassalTributePct',
   'ceasefireYears',

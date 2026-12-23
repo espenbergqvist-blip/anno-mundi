@@ -100,6 +100,9 @@ test('at war with Bulgaria: form an army, march, and storm a settlement', async 
   }
   // Owner request (23 December 2026): the window says when the walls are ready.
   await expect(mark).toHaveAttribute('data-turns', '0');
+  // Owner request (23 December 2026): a third choice if the town falls, with a plain warning.
+  await page.getByTestId('capture-massacre').check();
+  await expect(page.getByTestId('massacre-warning')).toContainText('Nine in ten');
   await page.getByText('Storm the walls now').click();
   await expect(page.getByTestId('battle-odds')).toContainText('chance of victory');
   await page.getByTestId('battle-go').click();

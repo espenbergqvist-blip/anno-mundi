@@ -70,6 +70,7 @@ export const CHRONICLE_VARIANTS: Readonly<Record<string, number>> = {
   holyWar: 2,
   'captured.plain': 3,
   'captured.sacked': 2,
+  'captured.massacred': 2,
   siege: 2,
   battle: 3,
   revolt: 2,
@@ -122,7 +123,7 @@ export function variantKey(e: Pick<ChronicleEntryView, 'kind' | 'a' | 'n'>): str
     case 'married':
       return `married.${e.a === 'heir' ? 'heir' : 'ruler'}`;
     case 'captured':
-      return e.n ? 'captured.sacked' : 'captured.plain';
+      return e.n === 2 ? 'captured.massacred' : e.n ? 'captured.sacked' : 'captured.plain';
     case 'plague':
       return (e.n ?? 1) > 1 ? 'plague.many' : 'plague.one';
     case 'goal':

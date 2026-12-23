@@ -321,7 +321,7 @@ export interface BattleChoice {
   stance: StanceView;
   /** Settlements only: storm the walls now (true) or besiege (false). */
   assault: boolean;
-  onCapture: 'occupy' | 'sack';
+  onCapture: 'occupy' | 'sack' | 'massacre';
 }
 
 export interface BattleReportView {

@@ -34,7 +34,7 @@ The project owner cannot code and has about 10 hours a week. You make technical 
 9. **Data integrity:** never delete or bulk-rewrite data files without saying so in the phase report.
 10. **Long runs** (> 10 minutes) belong in the nightly workflow, never the per-push one.
 11. **IP:** never copy names, text, stats, trait wording, images, icons, music or UI layouts from the Total War series or any commercial game. Generic historical terms are fine.
-12. **Respectful representation:** no "savage", "primitive", "barbarian" (except attributed quotation), dismissive "tribe", or "pagan" as a category. Endonyms with correct diacritics. Sober tone on violence, slavery and epidemics. No extermination option, no execution of prisoners.
+12. **Respectful representation:** no "savage", "primitive", "barbarian" (except attributed quotation), dismissive "tribe", or "pagan" as a category. Endonyms with correct diacritics. Sober tone on violence, slavery and epidemics. No execution of prisoners. The owner chose (23 December 2026) to allow one massacre option when a town is taken: it is worded soberly, never glorified, and carries heavy costs (people, growth, reputation, long memory).
 
 ## End of every phase
 Deployed playable build · all tests green · updated `PROGRESS.md` · `docs/PLAYTEST_PHASE_N.md` click-through checklist · plain-English phase report (built, how to playtest, test results, performance vs brief §10, known issues, deviations, next plan). Then stop until the owner writes "approved".

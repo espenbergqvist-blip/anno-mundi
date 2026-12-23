@@ -762,16 +762,24 @@ function view(): WorkerGameView {
 
 /** What a building level does, for the hover card (owner request). */
 function effectsOf(chain: string, level: number): { kind: string; value: number }[] {
-  return (buildingById.get(chain)?.levels[level - 1]?.effects ?? []).map((e) => ({
-    kind: e.kind,
-    value: e.value,
-  }));
+  const b = buildingById.get(chain);
+  // Owner request (23 December 2026): a place of worship's order depends on who follows its faith.
+  const worship = b?.category === 'religion' && !!b.requiresReligion;
+  return (b?.levels[level - 1]?.effects ?? []).map((e) =>
+    worship && e.kind === 'orderBp'
+      ? {
+          kind: 'orderBpWorship',
+          value: Math.trunc((e.value * world.religion.worshipFollowerOrderPct) / 100),
+        }
+      : { kind: e.kind, value: e.value },
+  );
 }
 
 const ORDER_PART_SIGNS: readonly [string, 1 | -1][] = [
   ['base', 1],
   ['garrison', 1],
   ['buildings', 1],
+  ['worship', 1],
   ['faith', 1],
   ['tax', 1],
   ['squalor', -1],
@@ -865,6 +873,7 @@ function settlementDetail(id: string) {
         { key: 'tax', value: g.tax },
         { key: 'squalor', value: -g.squalor },
         { key: 'flood', value: -g.flood },
+        { key: 'size', value: g.size },
         { key: 'lowOrder', value: -g.lowOrder },
       ].filter((p) => p.value !== 0);
     })(),

@@ -18,8 +18,20 @@ import type { SanctionedWar } from './state.ts';
 export interface ReligionRules {
   /** Conversion per year (bp) per level of a place of worship, towards its faith. */
   worshipPerLevelBp: number;
-  /** Conversion per year (bp) from each neighbouring settlement, scaled by its majority faith's share. */
-  neighbourBp: number;
+  /**
+   * Conversion per year (bp) from each neighbouring settlement, scaled by its majority faith's
+   * share. Owner request (23 December 2026): by the neighbour's size: villages and towns, large
+   * towns and cities, great cities and metropolises (castles count as small).
+   */
+  neighbourSmallBp: number;
+  neighbourMiddleBp: number;
+  neighbourGreatBp: number;
+  /**
+   * Owner request (23 December 2026): a place of worship's order, in percent of its listed value,
+   * for the share of the people who follow its faith, and the order it costs among the rest.
+   */
+  worshipFollowerOrderPct: number;
+  worshipOtherOrderPct: number;
   /** Conversion per year (bp) per point of a governor's Piety, towards the faction's faith. */
   governorPietyBp: number;
   /** Conversion per year (bp) per trade partner of another majority faith. */
@@ -57,7 +69,11 @@ export interface ReligionRules {
 
 export const DEFAULT_RELIGION_RULES: ReligionRules = {
   worshipPerLevelBp: 40,
-  neighbourBp: 15,
+  neighbourSmallBp: 10,
+  neighbourMiddleBp: 20,
+  neighbourGreatBp: 30,
+  worshipFollowerOrderPct: 300,
+  worshipOtherOrderPct: 100,
   governorPietyBp: 5,
   tradeBp: 3,
   maxYearBp: 300,
@@ -79,7 +95,11 @@ export const DEFAULT_RELIGION_RULES: ReligionRules = {
 
 export const RELIGION_KEYS: readonly (keyof ReligionRules)[] = [
   'worshipPerLevelBp',
-  'neighbourBp',
+  'neighbourSmallBp',
+  'neighbourMiddleBp',
+  'neighbourGreatBp',
+  'worshipFollowerOrderPct',
+  'worshipOtherOrderPct',
   'governorPietyBp',
   'tradeBp',
   'maxYearBp',
@@ -111,6 +131,15 @@ export function religionRulesFrom(balance: Balance): ReligionRules {
 
 const yearOf = (s: GameState) => dateOfTurn(s.meta.turn, s.meta.pacing, s.meta.startYear).year;
 
+/**
+ * Owner request (23 December 2026): how strongly a neighbour pulls towards its faith, by its size
+ * (city tiers 1–2, 3–4, 5–6; castles count as small).
+ */
+export function neighbourPullBp(r: ReligionRules, ns: { type: string; tier: number }): number {
+  if (ns.type !== 'city' || ns.tier <= 2) return r.neighbourSmallBp;
+  return ns.tier <= 4 ? r.neighbourMiddleBp : r.neighbourGreatBp;
+}
+
 /** Faith pressure on one settlement this year: bp towards each faith, with the reasons. */
 export function faithPressure(
   world: World,
@@ -139,7 +168,11 @@ export function faithPressure(
     if (!ns) continue;
     const faith = majorityReligion(ns.religion);
     const share = ns.religion[faith] ?? 0;
-    out.push({ faith, bp: Math.trunc((r.neighbourBp * share) / 10000), source: 'neighbour' });
+    out.push({
+      faith,
+      bp: Math.trunc((neighbourPullBp(r, ns) * share) / 10000),
+      source: 'neighbour',
+    });
   }
   const gov = st.governor ? s.characters[st.governor] : undefined;
   const faith = world.factions[st.owner]?.religion;

@@ -292,7 +292,7 @@ export function BattleDialog({
   // Phase 17b (N5): walls without enough siege works can't be stormed yet.
   const blocked = !!p.stormNeeds && p.stormNeeds.turns > 0;
   const [assault, setAssault] = useState((!p.walled || !!p.stormOnly) && !blocked);
-  const [onCapture, setCapture] = useState<'occupy' | 'sack'>('occupy');
+  const [onCapture, setCapture] = useState<'occupy' | 'sack' | 'massacre'>('occupy');
   const isTown = target.kind === 'settlement';
   const besiegeOnly = isTown && p.walled && !assault;
   const odds = p.odds.find((o) => o.stance === stance);
@@ -440,6 +440,21 @@ export function BattleDialog({
               />{' '}
               {t('battle.sack')}
             </label>
+            {/* Owner request (23 December 2026). */}
+            <label title={t('battle.massacreHint')}>
+              <input
+                type="radio"
+                checked={onCapture === 'massacre'}
+                onChange={() => setCapture('massacre')}
+                data-testid="capture-massacre"
+              />{' '}
+              {t('battle.massacre')}
+            </label>
+            {onCapture === 'massacre' && (
+              <small className={styles.bad} data-testid="massacre-warning">
+                {t('battle.massacreHint')}
+              </small>
+            )}
           </fieldset>
         )}
         {!besiegeOnly && odds && odds.winBp !== null && (
