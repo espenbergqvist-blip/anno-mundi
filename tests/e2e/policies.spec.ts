@@ -1,6 +1,6 @@
 import { expect, test, type Page } from '@playwright/test';
 
-/** Phase 15b: town policies, the realm-wide default, and building templates. */
+/** Phase 15b: town policies and the realm-wide default (templates removed, 23 December 2026). */
 async function clickSettlement(page: Page, id: string) {
   await expect(async () => {
     await page.evaluate((sid) => window.__anno!.centerOn(sid), id);
@@ -13,9 +13,7 @@ async function clickSettlement(page: Page, id: string) {
   }).toPass({ timeout: 15_000 });
 }
 
-test('a town gets a policy, a building queue becomes a template, and the summary says what towns did', async ({
-  page,
-}) => {
+test('a town gets a policy, and the summary says what towns did', async ({ page }) => {
   test.setTimeout(150_000);
   const errors: string[] = [];
   page.on('console', (m) => {
@@ -42,18 +40,8 @@ test('a town gets a policy, a building queue becomes a template, and the summary
   await expect(panel.getByTestId('policy-realm')).toHaveValue('grow');
   await expect(panel.getByTestId('policy-spend')).toBeVisible();
 
-  // A building queue saved as a template, then applied again.
-  await panel.locator('button[data-testid^="build-"]').first().click();
-  await expect(panel.getByTestId('queued-build-0')).toBeVisible();
-  await panel.getByTestId('template-save-build').click();
-  await panel.getByTestId('template-name').fill('Test plan');
-  await panel.getByTestId('template-name-ok').click();
-  await expect(panel.getByTestId('template-pick')).toContainText('Build: Test plan');
-  await panel.getByTestId('queued-build-0').click();
-  await expect(panel.getByTestId('queued-build-0')).toHaveCount(0);
-  await panel.getByTestId('template-apply').click();
-  await expect(panel.getByTestId('template-result')).toContainText('Queued 1');
-  await expect(panel.getByTestId('queued-build-0')).toBeVisible();
+  // Owner request (23 December 2026): no templates box any more.
+  await expect(panel.getByTestId('templates')).toHaveCount(0);
   if (process.env['PHASE15_SHOTS'])
     await panel.screenshot({ path: 'docs/mockups/phase15b/policy_panel.png' });
 
@@ -71,8 +59,5 @@ test('a town gets a policy, a building queue becomes a template, and the summary
   if (process.env['PHASE15_SHOTS'])
     await summary.screenshot({ path: 'docs/mockups/phase15b/policy_summary.png' });
 
-  // Templates outlive the game: they are kept in this browser.
-  const kept = await page.evaluate(() => window.localStorage.getItem('anno-mundi.templates'));
-  expect(kept).toContain('Test plan');
   expect(errors).toEqual([]);
 });

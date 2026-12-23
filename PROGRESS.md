@@ -15,6 +15,8 @@
 
 ---
 
+**Templates removed, 23 December 2026** (owner request: "it just clutters up the screen"). The Templates box in the town window and "Save this army's make-up as a template…" in the army panel are gone, with the code behind them (`packages/app/src/templates.ts` and its test). Templates already saved stay unused in the browser's storage; nothing else changes.
+
 **Conquest, city size and faith, 23 December 2026** (owner requests; branch `massacre-and-cities`; playtest: `docs/PLAYTEST_CONQUEST_DEC23.md`). Goal: conquering foreign lands is easier, at a cost to long-term growth.
 1. *Massacre option.* A third choice when a town falls (after Occupy and Sack): "Massacre the inhabitants". The town is sacked (same coin) and 90% of its people are killed. Its conquest order penalty is small (10%, as occupying, fading over 5 years). Reputation −20 with every realm (sack −5); the victim realm keeps an 80-point grudge (sack 30); the victims' culture group remembers it 60 years (sack 20). The chronicle and turn summary say so plainly. The computer never chooses it. CLAUDE.md rule 12 (no extermination option) was changed at the owner's request, keeping sober wording.
 2. *Squalor grows with the square of population* (order only). Owner choice "strong": 3,000 people lose about 1% order, 15,000 about 25%, at most 40%; health buildings still cut it by up to 90%. Before, squalor cost a flat 1.5% order per 1,000 people (3,000: 4.5%; 15,000: 22.5%; 40,000: 60%). So towns under about 13,500 people are calmer than before, and the cap makes the very largest cities (25,000+) somewhat easier than before. Balance: `order.squalorFactor` removed; `order.squalorMilliPerThousandSq` and `order.squalorMaxBp` added.
