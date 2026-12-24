@@ -85,6 +85,11 @@ export interface Hooks<C, R> {
   status?(s: TurnStatus): void;
   resolved?(result: R): void;
   notice?(n: Notice): void;
+  /**
+   * Owner request (24 December 2026): the host has been gone long enough and this guest is next
+   * in line: connect as host with `plan.key` and carry on with `HostSession` (`takeover: plan`).
+   */
+  succeed?(plan: Succession): void;
 }
 
 export interface Clock {
@@ -121,7 +126,33 @@ type H2G =
   | { k: 'seq'; player: string; n: number; cmd: Command }
   | { k: 'rej'; n: number; reason: string }
   | { k: 'status'; status: TurnStatus }
-  | { k: 'resolve'; turn: number; away: string[] };
+  | { k: 'resolve'; turn: number; away: string[] }
+  /**
+   * Owner request (24 December 2026): what a guest needs to carry the game on if the host leaves
+   * for good: the room's host key and every seat's name, realm and token.
+   */
+  | { k: 'heirs'; key: string; host: number; seats: HeirSeat[] };
+
+/** One seat as a guest taking over the game needs it. */
+export interface HeirSeat {
+  name: string;
+  realm: string | null;
+  token: string | null;
+}
+
+/** What a guest needs to become the host (see GuestSession, `succeed`). */
+export interface Succession {
+  key: string;
+  seats: HeirSeat[];
+  /** The seat of the guest taking over. */
+  mySeat: number;
+}
+
+/**
+ * Owner request (24 December 2026): how long the guests wait for a host who has gone before one
+ * of them takes over: the first in seat order after `wait`, the next `step` later, and so on.
+ */
+export const SUCCESSION_MS = { wait: 20_000, step: 8_000 } as const;
 
 const isObj = (x: unknown): x is Record<string, unknown> => typeof x === 'object' && x !== null;
 const str = (x: unknown, max = 200): x is string => typeof x === 'string' && x.length <= max;
@@ -210,6 +241,15 @@ export interface HostOptions<C extends { ok: boolean }, R> {
   realmOk: (id: string) => boolean;
   /** A saved game being continued: its players (seats, realms and names are fixed). */
   resumed?: { id: string; factionId: string | null; name?: string }[];
+  /**
+   * Owner request (24 December 2026): the room's host key and this laptop's own seat token, sent
+   * to the guests so one of them can carry the game on if the host leaves, and so this laptop
+   * gets its seat back as a guest.
+   */
+  key?: string;
+  hostToken?: string;
+  /** A game under way taken over from a host who left (see `Succession`). */
+  takeover?: Succession;
 }
 
 export class HostSession<C extends { ok: boolean }, R> {
@@ -233,7 +273,18 @@ export class HostSession<C extends { ok: boolean }, R> {
     this.options = o.options;
     this.queue = new Queue((e) => console.error('multiplayer (host):', e));
     this.resumed = !!o.resumed;
-    if (o.resumed) {
+    if (o.takeover) {
+      const t = o.takeover;
+      this.seats = t.seats.map((s, i) => ({
+        name: s.name,
+        realm: s.realm,
+        conn: i === t.mySeat ? 'host' : null,
+        token: s.token,
+        host: i === t.mySeat,
+        ended: false,
+      }));
+      this.phase = 'playing';
+    } else if (o.resumed) {
       this.seats = o.resumed.map((p) => ({
         name: p.name ?? '',
         realm: p.factionId,
@@ -248,7 +299,7 @@ export class HostSession<C extends { ok: boolean }, R> {
           name: cleanName(o.hostName),
           realm: null,
           conn: 'host',
-          token: null,
+          token: o.hostToken ?? null,
           host: true,
           ended: false,
         },
@@ -322,7 +373,12 @@ export class HostSession<C extends { ok: boolean }, R> {
     if (!s || s.conn !== null) return 'that seat is taken';
     const mine = this.mySeat;
     if (mine !== null) Object.assign(this.seats[mine]!, { conn: null, host: false });
-    Object.assign(s, { conn: 'host', host: true, name: s.name || cleanName(this.o.hostName) });
+    Object.assign(s, {
+      conn: 'host',
+      host: true,
+      name: s.name || cleanName(this.o.hostName),
+      token: this.o.hostToken ?? s.token,
+    });
     this.sendLobby();
     return null;
   }
@@ -369,6 +425,30 @@ export class HostSession<C extends { ok: boolean }, R> {
     });
     this.o.hooks.started?.();
     await this.beginTurn();
+  }
+
+  /**
+   * Owner request (24 December 2026): carries on a game taken over from a host who left. This
+   * laptop's game is the one everyone continues; the turn starts again with a fresh clock, and
+   * the players coming back are sent this game.
+   */
+  async resume(): Promise<void> {
+    if (!this.o.takeover) throw new Error('not a takeover');
+    await this.queue.run(async () => {
+      this.turnNo = await this.o.engine.turn();
+      this.hashes.set(this.turnNo, await this.o.engine.hash());
+    });
+    await this.beginTurn();
+  }
+
+  private heirs(): H2G | null {
+    if (!this.o.key) return null;
+    return {
+      k: 'heirs',
+      key: this.o.key,
+      host: this.mySeat ?? -1,
+      seats: this.seats.map((s) => ({ name: s.name, realm: s.realm, token: s.token })),
+    };
   }
 
   // ---- playing ----
@@ -440,6 +520,8 @@ export class HostSession<C extends { ok: boolean }, R> {
     const st = this.status();
     this.o.hooks.status?.(st);
     this.broadcast({ k: 'status', status: st });
+    const heirs = this.phase === 'playing' ? this.heirs() : null;
+    if (heirs) this.broadcast(heirs);
     const done = this.seats.every((s) => s.ended || s.realm === null || s.conn === null);
     // A game in which every player's realm has fallen stays where it is.
     const live = this.seats.some((s) => s.realm !== null);
@@ -644,6 +726,8 @@ export interface GuestOptions<C extends { ok: boolean }, R> {
   /** Kept by this laptop for this game, so the player gets their seat back after a drop. */
   token: string;
   clock: Clock;
+  /** How long to wait for a host who has gone (tests shorten it). */
+  successionMs?: { wait: number; step: number };
 }
 
 export class GuestSession<C extends { ok: boolean }, R> {
@@ -657,6 +741,10 @@ export class GuestSession<C extends { ok: boolean }, R> {
   private parts: string[] = [];
   private inGame = false;
   private readonly o: GuestOptions<C, R>;
+  /** Owner request (24 December 2026): the host's last word on how to carry the game on. */
+  private heirs: { key: string; host: number; seats: HeirSeat[] } | null = null;
+  private lastStatus: TurnStatus | null = null;
+  private successionTimer: unknown = null;
 
   constructor(o: GuestOptions<C, R>) {
     this.o = { ...o };
@@ -725,9 +813,11 @@ export class GuestSession<C extends { ok: boolean }, R> {
     if (e.t === 'hostLeft') {
       this.failOrders('the host is away');
       this.o.hooks.notice?.({ kind: 'hostLeft' });
+      this.awaitSuccession();
       return;
     }
     if (e.t === 'hostBack') {
+      this.cancelSuccession();
       this.o.hooks.notice?.({ kind: 'hostBack' });
       this.hello();
       return;
@@ -804,10 +894,15 @@ export class GuestSession<C extends { ok: boolean }, R> {
         w.done({ ok: false, reason: m.reason } as unknown as C);
         return;
       }
+      case 'heirs':
+        if (typeof m.key === 'string' && Array.isArray(m.seats))
+          this.heirs = { key: m.key, host: int(m.host) ? m.host : -1, seats: m.seats };
+        return;
       case 'status':
         void this.queue.run(async () => {
           // A status from before this laptop's last resolve is out of date.
           if (m.status.turn < this.turnNo) return;
+          this.lastStatus = m.status;
           const mine = m.status.players[this.seat ?? -1];
           this.ended = mine?.ended ?? false;
           this.o.hooks.status?.(m.status);
@@ -830,12 +925,53 @@ export class GuestSession<C extends { ok: boolean }, R> {
     }
   }
 
+  /**
+   * Owner request (24 December 2026): what this laptop needs to become the host, once the host
+   * has shared it (null before the game has begun).
+   */
+  succession(): Succession | null {
+    if (!this.heirs || !this.inGame || this.seat === null) return null;
+    return { key: this.heirs.key, seats: this.heirs.seats, mySeat: this.seat };
+  }
+
+  /**
+   * The host has gone: the players still here wait, then the first in seat order takes over; if
+   * that one cannot (or is gone too), the next tries a little later. A host coming back first
+   * cancels it.
+   */
+  private awaitSuccession(): void {
+    this.cancelSuccession();
+    const plan = this.succession();
+    if (!plan || !this.o.hooks.succeed) return;
+    // The players who were here at the last word from the host, the host's own seat left out.
+    const here = (this.lastStatus?.players ?? [])
+      .filter((p) => p.here && p.seat !== this.heirs!.host)
+      .map((p) => p.seat);
+    const rank = Math.max(0, here.indexOf(plan.mySeat));
+    const ms = this.o.successionMs ?? SUCCESSION_MS;
+    this.successionTimer = this.o.clock.later(
+      () => {
+        this.successionTimer = null;
+        this.o.hooks.succeed?.(plan);
+      },
+      ms.wait + rank * ms.step,
+    );
+  }
+
+  private cancelSuccession(): void {
+    if (this.successionTimer !== null) this.o.clock.cancel(this.successionTimer);
+    this.successionTimer = null;
+  }
+
   idle(): Promise<unknown> {
     return this.queue.idle();
   }
 
-  close(): void {
+  /** Leaves the game. `quiet`: handing over to a new session (taking over as host), so no notice. */
+  close(quiet = false): void {
+    this.cancelSuccession();
     this.failOrders('left the game');
+    if (quiet) this.o.link.onClose = () => {};
     this.o.link.close();
   }
 }

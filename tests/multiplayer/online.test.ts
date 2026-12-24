@@ -400,4 +400,132 @@ describe('multiplayer online, three laptops', { timeout: 300_000 }, () => {
     a.close();
     b.close();
   });
+
+  // Owner request (24 December 2026): the game outlives its host.
+  it('when the host leaves, a player takes over and the old host comes back as a player', async () => {
+    const code = 'MPHXRS';
+    const key = newSecret();
+    const tokens = { H: newSecret(), A: newSecret(), B: newSecret() };
+    const H = player();
+    const A = player();
+    const B = player();
+    const host = new HostSession({
+      link: await connect(url, code, 'host', key),
+      engine: H.engine,
+      hooks: hooksFor(H),
+      version: VERSION,
+      clock: realClock,
+      hostName: 'Host',
+      options: { ...OPTIONS, turnLimitSec: 0 },
+      realmOk: (id) => scenario.playableFactions.includes(id),
+      key,
+      hostToken: tokens.H,
+    });
+    // What the app does when told to take over (see App.tsx, takeOverRef).
+    let newHost: HostSession<CmdResult, Resolved> | null = null;
+    const guest = async (p: Player, name: string, token: string) => {
+      const g: GuestSession<CmdResult, Resolved> = new GuestSession<CmdResult, Resolved>({
+        link: await connect(url, code, 'guest'),
+        engine: p.engine,
+        hooks: {
+          ...hooksFor(p),
+          started: () => void p.notices.push('started'),
+          succeed: (plan) =>
+            void (async () => {
+              p.notices.push('succeed');
+              let link;
+              try {
+                link = await connect(url, code, 'host', plan.key);
+              } catch {
+                return;
+              }
+              const h = new HostSession<CmdResult, Resolved>({
+                link,
+                engine: p.engine,
+                hooks: hooksFor(p),
+                version: VERSION,
+                clock: realClock,
+                hostName: name,
+                options: { ...OPTIONS, turnLimitSec: 0 },
+                realmOk: () => false,
+                key: plan.key,
+                hostToken: token,
+                takeover: plan,
+              });
+              g.close(true);
+              await h.resume();
+              newHost = h;
+            })(),
+        },
+        version: VERSION,
+        name,
+        token,
+        clock: realClock,
+        successionMs: { wait: 300, step: 3000 },
+      });
+      return g;
+    };
+    const a = await guest(A, 'Anna', tokens.A);
+    const b = await guest(B, 'Bo', tokens.B);
+    await until(() => host.seats.length === 3, 'both guests in the lobby');
+    expect(host.pick(REALMS[0]!)).toBe(null);
+    a.pick(REALMS[1]!);
+    b.pick(REALMS[2]!);
+    await until(() => host.canStart(), 'every seat has a realm');
+    await host.start();
+    await until(
+      () => A.notices.includes('started') && B.notices.includes('started'),
+      'the guests have the game',
+    );
+    // One turn with the host.
+    host.endTurn();
+    a.endTurn();
+    b.endTurn();
+    await until(() => A.resolved === 1 && B.resolved === 1, 'turn 1 everywhere');
+    await until(() => a.succession() !== null && b.succession() !== null, 'succession shared');
+
+    // The host closes the game. Anna (first in seat order) takes over; Bo does not.
+    host.close();
+    await until(() => newHost !== null, 'Anna is the host');
+    const nh = newHost as unknown as HostSession<CmdResult, Resolved>;
+    await until(() => B.notices.includes('hostBack'), 'Bo sees a host again');
+    await until(() => nh.status().players[2]!.here, 'Bo back in his seat');
+    expect(B.notices).not.toContain('succeed');
+    expect(nh.mySeat).toBe(1);
+    expect(nh.status().players[0]!.here).toBe(false); // the old host is away
+
+    // The game goes on: Anna and Bo play a turn; the computer leads the old host's realm.
+    await Promise.all([nh.idle(), b.idle()]);
+    const s = A.engine.state();
+    const [okA, okB] = await Promise.all([
+      nh.submit(taxOrder(s, REALMS[1]!, 2)),
+      b.submit(taxOrder(s, REALMS[2]!, 2)),
+    ]);
+    expect([okA.ok, okB.ok]).toEqual([true, true]);
+    nh.endTurn();
+    b.endTurn();
+    await until(() => A.resolved === 2 && B.resolved === 2, 'turn 2 without the old host');
+    await Promise.all([nh.idle(), b.idle()]);
+    expect(await B.engine.hash()).toBe(await A.engine.hash());
+
+    // The old host comes back as a player, to their own seat, and is sent the game.
+    const H2 = player();
+    const back = new GuestSession<CmdResult, Resolved>({
+      link: await connect(url, code, 'guest'),
+      engine: H2.engine,
+      hooks: { ...hooksFor(H2), started: () => void H2.notices.push('started') },
+      version: VERSION,
+      name: 'Host',
+      token: tokens.H,
+      clock: realClock,
+    });
+    await until(() => nh.status().players[0]!.here, 'the old host back in seat 0');
+    await until(() => H2.notices.includes('started'), 'the old host has the game');
+    await Promise.all([nh.idle(), back.idle()]);
+    expect(await H2.engine.hash()).toBe(await A.engine.hash());
+    expect(back.seat).toBe(0);
+    nh.close();
+    b.close();
+    back.close();
+  });
 });

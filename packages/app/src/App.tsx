@@ -198,6 +198,7 @@ import {
   HostSession,
   type Hooks,
   type Notice,
+  type Succession,
   type TurnStatus,
   TURN_OVER,
 } from './net/session.ts';
@@ -3427,6 +3428,7 @@ export function App({ map, worker }: { map: MapInput; worker: Comlink.Remote<Wor
       setBusy(true);
       void finishTurn(r).finally(() => setBusy(false));
     },
+    succeed: (plan) => void takeOverRef.current(plan),
     notice: (n: Notice) => {
       if (n.kind === 'refused') {
         setNetProblem(netReason(n.reason));
@@ -3449,9 +3451,59 @@ export function App({ map, worker }: { map: MapInput; worker: Comlink.Remote<Wor
       status: (st) => netHooksRef.current.status?.(st),
       resolved: (r) => netHooksRef.current.resolved?.(r),
       notice: (n) => netHooksRef.current.notice?.(n),
+      succeed: (plan) => netHooksRef.current.succeed?.(plan),
     }),
     [],
   );
+
+  /**
+   * Owner request (24 December 2026): the host has gone for good and this player is next in line:
+   * this laptop becomes the host, under the same code, and everyone carries on with its game.
+   */
+  const takeOverRef = useRef(async (_plan: Succession) => {});
+  takeOverRef.current = async (plan: Succession) => {
+    const net = netRef.current;
+    const url = relayUrl();
+    if (!net || net.role !== 'guest' || !url) return;
+    let link;
+    try {
+      link = await connect(url, net.code, 'host', plan.key);
+    } catch {
+      // Another player took over first (or the host came back): this laptop stays a guest.
+      return;
+    }
+    if (netRef.current !== net) {
+      link.close();
+      return;
+    }
+    const lobbyOptions = net.session.lobby?.options;
+    const session = new HostSession<CommandResult, ResolveResult>({
+      link,
+      engine: workerEngine(worker),
+      hooks: netHooks,
+      version: __GAME_VERSION__,
+      clock: browserClock,
+      hostName: mpName,
+      options: lobbyOptions ?? {
+        difficulty: 'normal',
+        campaign: 'long',
+        pacing: 2,
+        seed: randomSeed(),
+        historicalMaps: true,
+        turnLimitSec: 0,
+      },
+      realmOk: () => false,
+      key: plan.key,
+      hostToken: tokenFor(net.code, newSecret),
+      takeover: plan,
+    });
+    netRef.current = { role: 'host', session, code: net.code, key: plan.key };
+    net.session.close(true);
+    setNetRole('host');
+    setNetProblem(null);
+    await session.resume();
+    flash(t('mp.n.youHost'));
+  };
 
   /** After a dropped connection: tries again a few times, then says so. */
   const reconnectRef = useRef(async () => {});
@@ -3472,7 +3524,31 @@ export function App({ map, worker }: { map: MapInput; worker: Comlink.Remote<Wor
         setNetProblem(null);
         flash(t('mp.n.reconnected'));
         return;
-      } catch {
+      } catch (e) {
+        // Owner request (24 December 2026): while this host was away another player took over;
+        // this laptop comes back as a guest, to its own seat.
+        if (net.role === 'host' && (e as Error).message === 'code in use') {
+          try {
+            const link = await connect(url, net.code, 'guest');
+            net.session.close();
+            const session = new GuestSession<CommandResult, ResolveResult>({
+              link,
+              engine: workerEngine(worker),
+              hooks: netHooks,
+              version: __GAME_VERSION__,
+              name: mpName,
+              token: tokenFor(net.code, newSecret),
+              clock: browserClock,
+            });
+            netRef.current = { role: 'guest', session, code: net.code };
+            setNetRole('guest');
+            setNetProblem(null);
+            flash(t('mp.n.nowGuest'));
+            return;
+          } catch {
+            // Try again below.
+          }
+        }
         // The network is still down: try again.
       }
     }
@@ -3521,6 +3597,9 @@ export function App({ map, worker }: { map: MapInput; worker: Comlink.Remote<Wor
           },
           realmOk: (id) => factionById.has(id) && realmChoices.some((r) => r.id === id),
           ...(seats ? { resumed: seats.players } : {}),
+          // Owner request (24 December 2026): shared with the players so the game outlives the host.
+          key,
+          hostToken: tokenFor(code, newSecret),
         });
         netRef.current = { role: 'host', session, code, key };
         setNetRole('host');
