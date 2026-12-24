@@ -15,6 +15,9 @@
 
 ---
 
+**Online games outlive their host, 24 December 2026** (owner report: "once the host leaves the entire game ends and no one can play it again"; playtest: `docs/PLAYTEST_HOST_LEAVES.md`). Before, the guests waited for the host for ever. Now, once the game has begun, the host's laptop quietly shares the room's host key and the seats with the players. If the host is gone for about 20 seconds, the first player still connected (in seat order) takes over as host under the same code; the next one tries 8 seconds later if that fails (the relay lets only one in). The game carries on from the new host's copy (the others are brought up to date from it), the turn starts again with a fresh clock, and the computer plays the old host's realm. The old host can come back as an ordinary player to their own seat (join with the same code; a laptop that only lost its connection switches to player by itself). No relay change was needed. Limit: if every player leaves, the room is forgotten; continuing later still goes through a saved game (Multiplayer → host the loaded save).
+Tests: a three-laptop test over real connections (host leaves, Anna takes over, Bo plays on, the old host returns to seat 0, identical games), and the three-browser test now closes the host and plays a turn on.
+
 **Templates removed, 23 December 2026** (owner request: "it just clutters up the screen"). The Templates box in the town window and "Save this army's make-up as a template…" in the army panel are gone, with the code behind them (`packages/app/src/templates.ts` and its test). Templates already saved stay unused in the browser's storage; nothing else changes.
 
 **Conquest, city size and faith, 23 December 2026** (owner requests; branch `massacre-and-cities`; playtest: `docs/PLAYTEST_CONQUEST_DEC23.md`). Goal: conquering foreign lands is easier, at a cost to long-term growth.

@@ -125,7 +125,24 @@ test('three players host, join and play an online game in step', async ({ browse
   // The three games are the same.
   await expect.poll(async () => new Set(await Promise.all(all.map(sharedHash))).size).toBe(1);
   expect(errors.filter((e) => !/favicon|ResizeObserver/.test(e))).toEqual([]);
-  await Promise.all(all.map((p) => p.context().close()));
+
+  // Owner request (24 December 2026): the host closes the game; after a short wait Bea (first in
+  // seat order) takes over, and Bea and Cid play on while the computer leads the host's realm.
+  await host.context().close();
+  await expect(bea.getByTestId('status')).toContainText('you are now the host', {
+    timeout: 60_000,
+  });
+  await expect(cid.getByTestId('mp-player-0')).toHaveAttribute('data-state', 'away', {
+    timeout: 30_000,
+  });
+  await bea.getByTestId('end-turn').click();
+  await cid.getByTestId('end-turn').click();
+  for (const p of [bea, cid])
+    await expect(p.getByTestId('turn')).toContainText('Turn 2', { timeout: 60_000 });
+  await expect
+    .poll(async () => new Set(await Promise.all([bea, cid].map(sharedHash))).size)
+    .toBe(1);
+  await Promise.all([bea, cid].map((p) => p.context().close()));
 });
 
 test('two players on one computer: realms greyed, a turn clock', async ({ page }) => {
