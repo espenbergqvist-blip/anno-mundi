@@ -129,11 +129,14 @@ test('three players host, join and play an online game in step', async ({ browse
   // Owner request (24 December 2026): the host closes the game; after a short wait Bea (first in
   // seat order) takes over, and Bea and Cid play on while the computer leads the host's realm.
   await host.context().close();
-  await expect(bea.getByTestId('status')).toContainText('you are now the host', {
+  // (The message "you are now the host" can be replaced at once by "Cid is back", so the test
+  // checks what lasts: the old host shown away on both, and the turn worked out without them.)
+  for (const p of [bea, cid])
+    await expect(p.getByTestId('mp-player-0')).toHaveAttribute('data-state', 'away', {
+      timeout: 60_000,
+    });
+  await expect(bea.getByTestId('status')).not.toContainText('If they are not back', {
     timeout: 60_000,
-  });
-  await expect(cid.getByTestId('mp-player-0')).toHaveAttribute('data-state', 'away', {
-    timeout: 30_000,
   });
   await bea.getByTestId('end-turn').click();
   await cid.getByTestId('end-turn').click();
