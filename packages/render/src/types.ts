@@ -20,6 +20,11 @@ export interface MapInput {
   /** 3D map only (Phase 10): elevation and depth, `reliefPerTile` samples per tile edge (see tools/bake-relief.ts). */
   relief?: Uint8Array;
   reliefPerTile?: number;
+  /** 3D map only (Phase 18a): the drawn shoreline (tools/bake-coast.ts) and mountain detail. */
+  coast?: Uint8Array;
+  mountains?: Uint8Array;
+  /** Where towns stand, so the drawn ground is level and rivers pass outside their walls. */
+  sites?: readonly { col: number; row: number; great?: boolean }[];
 }
 
 export type TownMood = 'content' | 'riot';

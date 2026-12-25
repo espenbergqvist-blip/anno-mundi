@@ -59,11 +59,16 @@ ${CLOUD_GLSL}
 void main() {
   float c = cloudCover(vW.xz);
   if (c < 0.01 || uShow < 0.01) discard;
+  // Billows and wisps: the soft bank is eaten away from its edges by finer and finer noise.
+  vec2 q = vW.xz + vec2(uCloudTime * 0.25, uCloudTime * 0.08);
+  float billow = vnoise(q * 0.42) * 0.42 + vnoise(q * 0.97 + 11.0) * 0.28 + vnoise(q * 2.1 + 23.0) * 0.18 + vnoise(q * 4.6 + 5.0) * 0.12;
+  c = smoothstep(0.0, 0.75, c * 1.15 - (1.0 - billow) * 0.85);
+  if (c < 0.01) discard;
   // Lit from the sun's side, greyer underneath and away from it.
   float toward = cloudCover(vW.xz + normalize(uSun.xz) * 1.6);
-  float lit = clamp(0.75 + (c - toward) * 1.4, 0.45, 1.05);
+  float lit = clamp(0.62 + (c - toward) * 0.8 + (billow - 0.5) * 1.3, 0.35, 1.05);
   vec3 col = mix(vec3(0.58, 0.63, 0.7), vec3(1.0, 0.98, 0.95), lit);
-  gl_FragColor = vec4(col, c * 0.82 * uShow);
+  gl_FragColor = vec4(col, c * 0.72 * uShow);
   #include <colorspace_fragment>
 }`,
   });

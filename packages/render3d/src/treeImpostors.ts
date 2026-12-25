@@ -178,8 +178,7 @@ ${SEASON_GLSL}`,
       .replace(
         '#include <map_fragment>',
         `${COVERAGE}\n  vec3 bbCol = texture2D(uColour, vBbUv).rgb;
-  bbCol = mix(vec3(dot(bbCol, vec3(0.299, 0.587, 0.114))), bbCol, 1.25);
-  diffuseColor.rgb *= bbCol * 1.3;`,
+  diffuseColor.rgb *= mix(vec3(dot(bbCol, vec3(0.299, 0.587, 0.114))), bbCol, 0.86) * 1.02;`,
       )
       .replace(
         '#include <normal_fragment_begin>',
@@ -203,8 +202,8 @@ ${SEASON_GLSL}`,
       float flake = vnoise(vBbWorld.xz * 40.0 + vBbWorld.y * 23.0);
       // On the lit tops of the branches; the dark hollows inside the crown stay dark.
       float lit = smoothstep(0.03, 0.16, dot(bbCol, vec3(0.3, 0.59, 0.11)));
-      float lying = snow * smoothstep(0.25, 0.7, up + (flake - 0.5) * 0.7) * lit;
-      diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.9, 0.93, 0.98), lying * 0.75);
+      float lying = snow * smoothstep(0.45, 0.95, up + (flake - 0.5) * 0.8) * lit;
+      diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.72, 0.76, 0.82), lying * 0.6);
     }
   }
   // Fog of war, as on the terrain: unseen land is muted, cooler and a little darker.

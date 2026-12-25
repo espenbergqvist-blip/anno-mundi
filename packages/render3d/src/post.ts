@@ -24,7 +24,8 @@ void main() {
 }`;
 
 const fragmentShader = `
-uniform sampler2D tScene;
+uniform sampler2D tScene, tShade;
+uniform float uShade;
 uniform vec2 uTexel;
 uniform float uFocus, uVignette, uSaturation, uContrast, uAspect;
 uniform vec3 uWarm, uCool;
@@ -37,6 +38,11 @@ const vec2 DISC[12] = vec2[12](
 );
 void main() {
   vec3 col = texture2D(tScene, vUv).rgb;
+  // Contact shade: corners, the feet of walls and trees, narrow valleys.
+  if (uShade > 0.0) {
+    float s = texture2D(tShade, vUv).r;
+    col *= mix(vec3(1.0), mix(vec3(0.16, 0.18, 0.26), vec3(1.0), s), uShade);
+  }
   // Depth of field (owner request, December 2026: much gentler): the screen is sharp except for a
   // faint softening toward the far horizon at the top, and only when zoomed right in.
   if (uFocus > 0.001) {
@@ -63,6 +69,55 @@ void main() {
   #include <colorspace_fragment>
 }`;
 
+/** Ambient occlusion from the depth picture alone, at half size, then softened across. */
+const shadeFragment = `
+uniform highp sampler2D tDepth;
+uniform vec2 uTexel, uProj;
+uniform float uNear, uFar, uRadius;
+varying vec2 vUv;
+float depthAt(vec2 uv) {
+  float z = texture2D(tDepth, uv).r;
+  return uNear * uFar / (uFar - z * (uFar - uNear));
+}
+vec3 posAt(vec2 uv) { float d = depthAt(uv); return vec3((uv * 2.0 - 1.0) * uProj * d, -d); }
+void main() {
+  vec3 p = posAt(vUv);
+  if (-p.z > uFar * 0.6) { gl_FragColor = vec4(1.0); return; }
+  // The surface's direction, from whichever neighbours lie on the same surface.
+  vec3 r = posAt(vUv + vec2(uTexel.x, 0.0)) - p, l = p - posAt(vUv - vec2(uTexel.x, 0.0));
+  vec3 t = posAt(vUv + vec2(0.0, uTexel.y)) - p, b = p - posAt(vUv - vec2(0.0, uTexel.y));
+  vec3 n = normalize(cross(abs(r.z) < abs(l.z) ? r : l, abs(t.z) < abs(b.z) ? t : b));
+  float spin = fract(52.9829189 * fract(dot(gl_FragCoord.xy, vec2(0.06711056, 0.00583715)))) * 6.2831853;
+  vec2 reach = uRadius / (uProj * -p.z) * 0.5;
+  float sum = 0.0;
+  for (int i = 0; i < 12; i++) {
+    float k = (float(i) + 0.5) / 12.0;
+    float a = spin + float(i) * 2.39996;
+    vec3 v = posAt(vUv + vec2(cos(a), sin(a)) * reach * sqrt(k)) - p;
+    float vv = dot(v, v);
+    float near = max(0.0, 1.0 - vv / (uRadius * uRadius));
+    sum += near * near * max(0.0, dot(v, n) / sqrt(vv + 1e-6) - 0.14);
+  }
+  gl_FragColor = vec4(vec3(clamp(1.0 - sum / 12.0 * 3.4, 0.0, 1.0)), 1.0);
+}`;
+const softenFragment = `
+uniform sampler2D tShade;
+uniform highp sampler2D tDepth;
+uniform vec2 uTexel;
+uniform float uNear, uFar;
+varying vec2 vUv;
+float depthAt(vec2 uv) { return uNear * uFar / (uFar - texture2D(tDepth, uv).r * (uFar - uNear)); }
+void main() {
+  float d = depthAt(vUv), sum = 0.0, all = 0.0;
+  for (int y = -2; y < 2; y++) for (int x = -2; x < 2; x++) {
+    vec2 uv = vUv + (vec2(float(x), float(y)) + 0.5) * uTexel;
+    float w = 1.0 / (1.0 + abs(depthAt(uv) - d) / d * 220.0);
+    sum += texture2D(tShade, uv).r * w;
+    all += w;
+  }
+  gl_FragColor = vec4(vec3(sum / all), 1.0);
+}`;
+
 export interface PostChain {
   render(): void;
   /** Canvas size in CSS pixels and the render scale (image pixels per CSS pixel). */
@@ -86,15 +141,39 @@ export function makePost(
     type: THREE.HalfFloatType,
     samples,
     depthBuffer: true,
+    depthTexture: new THREE.DepthTexture(1, 1, THREE.UnsignedIntType),
   });
+  const shadeA = new THREE.WebGLRenderTarget(1, 1, { depthBuffer: false });
+  const shadeB = new THREE.WebGLRenderTarget(1, 1, { depthBuffer: false });
+  const shadeU = {
+    tDepth: { value: target.depthTexture },
+    tShade: { value: shadeA.texture },
+    uTexel: { value: new THREE.Vector2() },
+    uProj: { value: new THREE.Vector2() },
+    uNear: { value: 0.1 },
+    uFar: { value: 100 },
+    uRadius: { value: 0.3 },
+  };
+  const pass = (fragment: string) =>
+    new THREE.ShaderMaterial({
+      uniforms: shadeU,
+      vertexShader,
+      fragmentShader: fragment,
+      depthTest: false,
+      depthWrite: false,
+    });
+  const shadeMat = pass(shadeFragment);
+  const softenMat = pass(softenFragment);
   const uniforms = {
     tScene: { value: target.texture },
+    tShade: { value: shadeB.texture },
+    uShade: { value: 1 },
     uTexel: { value: new THREE.Vector2(1 / 1024, 1 / 1024) },
     uFocus: { value: 0 },
-    uVignette: { value: 0.32 },
+    uVignette: { value: 0.2 },
     uSaturation: { value: 1.05 },
     uContrast: { value: 1.06 },
-    uWarm: { value: new THREE.Vector3(1.04, 1.0, 0.94) },
+    uWarm: { value: new THREE.Vector3(1.03, 1.0, 0.965) },
     uCool: { value: new THREE.Vector3(0.93, 0.98, 1.08) },
     uAspect: { value: 1.6 },
   };
@@ -105,7 +184,10 @@ export function makePost(
     depthTest: false,
     depthWrite: false,
   });
-  const quad = new THREE.Mesh(new THREE.PlaneGeometry(2, 2), material);
+  const quad = new THREE.Mesh<THREE.PlaneGeometry, THREE.Material>(
+    new THREE.PlaneGeometry(2, 2),
+    material,
+  );
   quad.frustumCulled = false;
   const quadScene = new THREE.Scene();
   quadScene.add(quad);
@@ -125,6 +207,23 @@ export function makePost(
       renderer.toneMapping = THREE.NoToneMapping;
       renderer.setRenderTarget(target);
       renderer.render(scene, camera);
+      // Contact shade shows where buildings, trees and slopes are large enough to see it.
+      uniforms.uShade.value = Math.min(1, Math.max(0, (75 - dist) / 30));
+      if (uniforms.uShade.value > 0) {
+        const c = camera as THREE.PerspectiveCamera;
+        const t = Math.tan((c.fov * Math.PI) / 360);
+        shadeU.uProj.value.set(t * c.aspect, t);
+        shadeU.uNear.value = c.near;
+        shadeU.uFar.value = c.far;
+        shadeU.uRadius.value = Math.min(0.5, Math.max(0.06, dist * 0.022));
+        quad.material = shadeMat;
+        renderer.setRenderTarget(shadeA);
+        renderer.render(quadScene, quadCam);
+        quad.material = softenMat;
+        renderer.setRenderTarget(shadeB);
+        renderer.render(quadScene, quadCam);
+        quad.material = material;
+      }
       renderer.toneMapping = tm;
       renderer.setRenderTarget(null);
       renderer.render(quadScene, quadCam);
@@ -133,6 +232,10 @@ export function makePost(
       const w = Math.max(1, Math.round(width * scale));
       const h = Math.max(1, Math.round(height * scale));
       target.setSize(w, h);
+      const [hw, hh] = [Math.max(1, w >> 1), Math.max(1, h >> 1)];
+      shadeA.setSize(hw, hh);
+      shadeB.setSize(hw, hh);
+      shadeU.uTexel.value.set(1 / hw, 1 / hh);
       uniforms.uTexel.value.set(1 / w, 1 / h);
       uniforms.uAspect.value = width / Math.max(1, height);
     },
@@ -152,6 +255,10 @@ export function makePost(
     },
     dispose() {
       target.dispose();
+      shadeA.dispose();
+      shadeB.dispose();
+      shadeMat.dispose();
+      softenMat.dispose();
       material.dispose();
       quad.geometry.dispose();
     },
