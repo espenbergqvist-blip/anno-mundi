@@ -24,6 +24,8 @@
     "bake-map": "tsx tools/bake-map.ts",
     "bake-regions": "tsx tools/bake-regions.ts",
     "bake-trees": "tsx tools/bake-trees.ts",
+    "bake-mountains": "tsx tools/bake-mountains.ts",
+    "bake-coast": "tsx tools/bake-coast.ts",
     "fetch-town-textures": "tsx tools/fetch-town-textures.ts",
     "landscape-shots": "tsx tools/landscape-shots.ts",
     "check-map": "tsx tools/check-map.ts",

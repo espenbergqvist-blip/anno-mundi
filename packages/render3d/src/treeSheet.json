@@ -4,43 +4,68 @@
   "elevations": [0.35, 1],
   "variants": [
     {
-      "name": "fir_a",
-      "half": 0.556,
+      "name": "spruce_a",
+      "half": 0.589,
       "centre": 0.5
     },
     {
-      "name": "fir_b",
-      "half": 0.58,
+      "name": "spruce_b",
+      "half": 0.64,
+      "centre": 0.5
+    },
+    {
+      "name": "stone_pine",
+      "half": 0.746,
       "centre": 0.5
     },
     {
       "name": "cypress",
-      "half": 0.51,
+      "half": 0.528,
       "centre": 0.5
     },
     {
-      "name": "broadleaf_a",
-      "half": 0.758,
+      "name": "oak_a",
+      "half": 0.807,
       "centre": 0.5
     },
     {
-      "name": "broadleaf_b",
-      "half": 0.839,
+      "name": "oak_b",
+      "half": 0.725,
+      "centre": 0.5
+    },
+    {
+      "name": "beech",
+      "half": 0.645,
+      "centre": 0.5
+    },
+    {
+      "name": "birch",
+      "half": 0.562,
       "centre": 0.5
     },
     {
       "name": "olive",
-      "half": 0.994,
+      "half": 0.837,
       "centre": 0.5
     },
     {
       "name": "acacia",
-      "half": 0.941,
+      "half": 0.913,
+      "centre": 0.5
+    },
+    {
+      "name": "jungle_a",
+      "half": 0.824,
+      "centre": 0.5
+    },
+    {
+      "name": "jungle_b",
+      "half": 0.729,
       "centre": 0.5
     },
     {
       "name": "palm",
-      "half": 0.654,
+      "half": 0.658,
       "centre": 0.5
     },
     {
