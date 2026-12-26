@@ -5,6 +5,7 @@
  */
 import { useState } from 'react';
 import { t } from './i18n.ts';
+import { RulingSections, type RulingOrder, type RulingSectionView } from './Rulings.tsx';
 import { effectText } from './SettlementPanel.tsx';
 import styles from './ui.module.css';
 
@@ -111,6 +112,8 @@ export interface ReligionView {
     seat: string;
     status: string;
   }[];
+  /** Phase 18d: what divides the faithful, and the crown's answers. */
+  rulings: RulingSectionView[];
 }
 
 const signed = (n: number) => (n > 0 ? `+${n}` : n < 0 ? `−${-n}` : '0');
@@ -129,12 +132,14 @@ function why(o: FaithOptionView): string | null {
 export function ReligionWindow({
   v,
   onAction,
+  onRuling,
   onShowTown,
   onFaithMap,
   onClose,
 }: {
   v: ReligionView;
   onAction: (action: string, target?: string, answer?: string) => void;
+  onRuling: (o: RulingOrder) => void;
   onShowTown: (id: string) => void;
   onFaithMap: () => void;
   onClose: () => void;
@@ -380,6 +385,8 @@ export function ReligionWindow({
             ))}
           </ul>
         </section>
+
+        <RulingSections sections={v.rulings} onRuling={onRuling} />
 
         {v.figures.length > 0 && (
           <section className={styles.ambition} data-testid="faith-figures">

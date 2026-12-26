@@ -110,6 +110,8 @@ export interface FactionState {
   standing?: number;
   /** Phase 18b: order in every town from a blessing, a censure or an absent ruler (bp). */
   faithOrderBp?: number;
+  /** Phase 18d (R11): the faith the crown follows, once a ruler has changed it. */
+  religion?: string;
   /** Technologies held (Phase 7; brief §5.13), sorted. */
   techs?: string[];
   /** The realm's capital when moved by its ruler (owner request, December 2026); absent: the historical one. */

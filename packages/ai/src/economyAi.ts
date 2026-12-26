@@ -10,6 +10,7 @@ import {
   sortedIds,
   unitsOfCulture,
   type World,
+  religionOf,
 } from '@anno/sim';
 import { shipToBuild } from './fleetAi.ts';
 import { byDifficulty } from './militaryAi.ts';
@@ -108,6 +109,7 @@ export function decideEconomy(
     richSteps * settings.richGarrisonBonus +
     byDifficulty(settings.garrisonExtraByDifficulty ?? [0], state.rules.difficulty);
   const owned = settlementsOf(state.settlements, factionId);
+  const faith = religionOf(world, state, factionId)!;
 
   // Review (14 December 2026): a realm heading for bankruptcy pays off soldiers itself, instead
   // of losing one unit a turn to desertion for twenty turns while its towns go unguarded.
@@ -172,6 +174,7 @@ export function decideEconomy(
         state.meta.pacing,
         state.settlements,
         state.factions[factionId]?.techs ?? [],
+        fs.religion,
       )) {
         if (!budget.spend()) break;
         options.push(option);
@@ -184,8 +187,8 @@ export function decideEconomy(
         const slot = slotOf(world, o.chain);
         if (
           slot === 'worship' &&
-          (world.buildings[o.chain]?.requiresReligion !== faction.religion ||
-            !worshipPleases(world, st, faction.religion))
+          (world.buildings[o.chain]?.requiresReligion !== faith ||
+            !worshipPleases(world, st, faith))
         )
           return 999;
         const fix = wantOrder ? ORDER_FIXES.indexOf(slot) : -1;

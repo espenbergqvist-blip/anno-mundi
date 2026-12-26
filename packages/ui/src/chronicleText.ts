@@ -101,6 +101,14 @@ export const CHRONICLE_VARIANTS: Readonly<Record<string, number>> = {
   'holySite.sacked': 2,
   'pilgrimage.home': 2,
   'pilgrimage.ill': 2,
+  'holyWarEnd.won': 2,
+  'holyWarEnd.failed': 2,
+  'holyWarEnd.agreed': 2,
+  'movement.came': 2,
+  'movement.church': 2,
+  rival: 2,
+  healed: 2,
+  converted: 2,
 };
 /** Ways of opening a year: `chronicle.firstOfYear.<1..n>` ("In the year 1006" …). */
 export const YEAR_OPENERS = 3;
@@ -142,6 +150,10 @@ export function variantKey(e: Pick<ChronicleEntryView, 'kind' | 'a' | 'b' | 'n'>
       return e.n ? 'holySite.sacked' : 'holySite.taken';
     case 'pilgrimage':
       return e.a === 'ill' ? 'pilgrimage.ill' : 'pilgrimage.home';
+    case 'holyWarEnd':
+      return `holyWarEnd.${e.b === 'won' || e.b === 'agreed' ? e.b : 'failed'}`;
+    case 'movement':
+      return e.n ? 'movement.church' : 'movement.came';
     case 'goal':
       return `goal.${e.a ?? 'settlements'}`;
     case 'outcome':
@@ -246,7 +258,14 @@ export function entryClause(e: ChronicleEntryView, v: ChronicleView): string {
     case 'ambition':
       params['what'] = v.labels[`ambition:${e.a}`] ?? e.a ?? '';
       break;
+    case 'movement':
+      params['what'] = v.labels[`movement:${e.a}`] ?? e.a ?? '';
+      break;
+    case 'converted':
+      params['what'] = v.labels[`faith:${e.b}`] ?? e.b ?? '';
+      break;
     case 'leader':
+    case 'rival':
     case 'censured':
       params['office'] = v.labels[`office:${e.a}`] ?? e.a ?? '';
       break;

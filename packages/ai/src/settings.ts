@@ -47,6 +47,7 @@ export function militarySettingsFrom(balance: Balance): MilitarySettings {
     declareWarReserveTurns: v('ai.declareWarReserveTurns') as number,
     independentTargetPenaltyTiles: v('ai.independentTargetPenaltyTiles') as number,
     ambitionTargetPullTiles: v('ai.ambitionTargetPullTiles') as number,
+    holyTargetPullTiles: v('ai.holyTargetPullTiles') as number,
     ambitionWarBonusPct: v('ai.ambitionWarBonusPct') as number,
     armyActionsPerTurn: v('ai.armyActionsPerTurn') as number[],
     targetsCap: v('ai.budget.military.targetsScored') as number,
@@ -93,5 +94,6 @@ export function diplomacySettingsFrom(balance: Balance): DiplomacySettings {
     humanOfferChanceBp: num('ai.humanOfferChanceBp'),
     peaceOfferPaymentTurns: num('ai.peaceOfferPaymentTurns'),
     faith: { standingGoal: num('ai.faithStandingGoal'), spendPct: num('ai.faithSpendPct') },
+    rulings: { spendPct: num('ai.faithSpendPct'), convertBp: num('ai.faithConvertBp') },
   };
 }

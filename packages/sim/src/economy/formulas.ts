@@ -12,6 +12,7 @@ import type { FactionState, GarrisonUnit, SettlementState } from './state.ts';
 import { canSailDeep, stepsFrom, type World } from './world.ts';
 import { cultureKinship } from '../culture.ts';
 import { turnsForYears, type Pacing } from '../calendar.ts';
+import { religionOf } from '../religion/realmReligion.ts';
 
 type EffectKind = z.infer<typeof EffectSchema>['kind'];
 
@@ -386,7 +387,7 @@ export function orderBreakdown(
   const garrison = Math.min(r.garrisonCapBp, men * r.garrisonPerManBp);
   const { listed: worshipListed, order: worship } = worshipOrderBp(world, st);
   const buildings = effect(world, st, 'orderBp') - worshipListed;
-  const rulerReligion = owner?.religion ?? majorityReligion(st.religion);
+  const rulerReligion = religionOf(world, { factions }, st.owner) ?? majorityReligion(st.religion);
   const share = st.religion[rulerReligion] ?? 0;
   let faith = Math.trunc((r.faithMaxBp * (2 * share - 10000)) / 10000);
   // Protected-minority customs (e.g. dhimmi status) halve the cost of other faiths (brief §5.11).

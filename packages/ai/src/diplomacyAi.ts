@@ -29,9 +29,11 @@ import {
   armiesOf,
   charactersOf,
   settlementsOf,
+  religionOf,
 } from '@anno/sim';
 import type { Budget } from './budget.ts';
 import type { FaithSettings } from './faithAi.ts';
+import type { RulingSettings } from './rulingsAi.ts';
 
 export interface DiplomacySettings {
   dealsPerTurn: number;
@@ -46,6 +48,8 @@ export interface DiplomacySettings {
   peaceOfferPaymentTurns?: number;
   /** Phase 18b: how computer rulers deal with religion (absent: not at all). */
   faith?: FaithSettings;
+  /** Phase 18d: answers to calls, movements, claimants and other faiths. */
+  rulings?: RulingSettings;
 }
 
 function strength(world: World, s: GameState, f: string): number {
@@ -66,6 +70,7 @@ export function decideDiplomacy(
   const fdata = world.factions[faction];
   if (!fdata || !state.factions[faction]) return [];
   const out: Command[] = [];
+  const faith = religionOf(world, state, faction)!;
   let rng = deriveRng(
     state.rng,
     (state.meta.turn * 6151 + faction.length * 31 + faction.charCodeAt(0)) >>> 0,
@@ -154,7 +159,7 @@ export function decideDiplomacy(
     const groom = single(faction, false);
     if (groom) {
       for (const o of stableIds(state.factions)) {
-        if (o === faction || world.factions[o]?.religion !== fdata.religion) continue;
+        if (o === faction || religionOf(world, state, o) !== faith) continue;
         if (!inContact(world, state, faction, o)) continue;
         if (stanceOf(state, faction, o) === 'war') continue;
         const bride = single(o, true);
@@ -165,37 +170,58 @@ export function decideDiplomacy(
     }
   }
 
+  const ruler = state.courts[faction]?.ruler
+    ? state.characters[state.courts[faction]!.ruler!]
+    : undefined;
   // Sanctioned Wars: devout and expansionist realms answer calls of their faith.
   const wars = state.wars.filter((w) => w.split('|').includes(faction)).length;
   for (const w of state.sanctionedWars) {
-    if (wars >= 2 || !budget.spend()) break;
-    if (w.religion !== fdata.religion || w.joiners.includes(faction) || w.left.includes(faction))
-      continue;
-    if (w.targetOwner === faction) continue;
-    if (fdata.personality !== 'devout' && fdata.personality !== 'expansionist') continue;
+    const fighting =
+      w.targetOwner !== 'independent' && stanceOf(state, faction, w.targetOwner) === 'war';
+    if (wars >= (fighting ? 4 : 2)) continue;
+    if (!budget.spend()) break;
+    if (w.religion !== faith || w.joiners.includes(faction) || w.left.includes(faction)) continue;
+    if (w.targetOwner === faction || w.spoils || w.answers[faction] === 'refuse') continue;
+    // Phase 18d: one who promised keeps his word when he can.
+    const promised = w.answers[faction] === 'promise';
+    // The devout, the ambitious, pious rulers, and any who already fight the holder.
+    const willing =
+      promised ||
+      fighting ||
+      fdata.personality === 'devout' ||
+      fdata.personality === 'expansionist' ||
+      (ruler !== undefined &&
+        effectiveAttrs(world, ruler).piety >= world.religion.rulerPietyToCall);
+    if (!willing) continue;
     const tile = world.settlementTile[w.target];
-    const close = owned.some((id) => (world.neighbours[id] ?? []).includes(w.target));
+    const close =
+      fighting ||
+      owned.some((id) =>
+        (world.neighbours[id] ?? []).some(
+          (n) =>
+            n === w.target ||
+            (w.targetOwner !== 'independent' && state.settlements[n]?.owner === w.targetOwner),
+        ),
+      );
     if (tile === undefined || !close) continue;
     out.push({ type: 'JoinSanctionedWar', factionId: faction, warId: w.id });
     break;
   }
 
   // A very pious ruler of a faith without an authority may call one himself.
-  const ruler = state.courts[faction]?.ruler
-    ? state.characters[state.courts[faction]!.ruler!]
-    : undefined;
-  const hasAuthority = world.authorities.some((a) => a.religion === fdata.religion);
+  const hasAuthority = world.authorities.some((a) => a.religion === faith);
   if (
     !hasAuthority &&
     ruler &&
     fdata.personality === 'devout' &&
     effectiveAttrs(world, ruler).piety >= world.religion.rulerPietyToCall &&
-    !state.sanctionedWars.some((w) => w.religion === fdata.religion) &&
+    !state.sanctionedWars.some((w) => w.religion === faith && !w.spoils) &&
+    (state.faith.callReady[faith] ?? 0) <= state.meta.turn &&
     wars < 2 &&
     budget.spend() &&
     roll(world.religion.sanctionedChanceBp)
   ) {
-    const target = chooseTarget(world, state, fdata.religion);
+    const target = chooseTarget(world, state, faith);
     if (target && state.settlements[target]?.owner !== faction)
       out.push({ type: 'DeclareSanctionedWar', factionId: faction, settlementId: target });
   }

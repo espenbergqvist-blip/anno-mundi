@@ -518,5 +518,25 @@
       "sourceIds": [],
       "note": "form of religious authority, simplified for the game; model knowledge — needs verification"
     }
+  },
+  {
+    "religion": "reformed_church",
+    "form": "council",
+    "institution": "the assembly of preachers",
+    "riteName": "A day of prayer",
+    "riteText": "the towns stop work to pray and to hear the word",
+    "relics": false,
+    "figures": {
+      "preacher": "Preacher",
+      "scholar": "Translator",
+      "mystic": "Contemplative",
+      "healer": "Healer",
+      "reformer": "Reformer"
+    },
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "modelled on the Hussite assemblies; model knowledge — needs verification"
+    }
   }
 ]

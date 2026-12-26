@@ -1,0 +1,65 @@
+[
+  {
+    "office": "abbasid_caliphate",
+    "id": "cordoba_caliph",
+    "title": "Caliph",
+    "name": "Hishām II",
+    "birthYear": 966,
+    "seat": "cordoba",
+    "realm": "cordoba",
+    "cultures": null,
+    "fromYear": 929,
+    "toYear": 1031,
+    "chancePerYearBp": 0,
+    "atStart": true,
+    "names": ["Muḥammad", "Sulaymān", "ʿAbd al-Raḥmān"],
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "the Umayyad caliphs of Córdoba, 929–1031; model knowledge — needs verification"
+    },
+    "ifSeatLost": false
+  },
+  {
+    "office": "papacy_office",
+    "id": "avignon_claim",
+    "title": "Pope",
+    "name": "Clement",
+    "birthYear": 1342,
+    "seat": "arles",
+    "realm": null,
+    "cultures": null,
+    "fromYear": 1378,
+    "toYear": 1417,
+    "chancePerYearBp": 1500,
+    "atStart": false,
+    "names": ["Benedict"],
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "the papal schism of 1378–1417, with a second court at Avignon; model knowledge — needs verification"
+    },
+    "ifSeatLost": false
+  },
+  {
+    "id": "cairo_abbasids",
+    "office": "abbasid_caliphate",
+    "title": "Caliph",
+    "name": "al-Mustanṣir",
+    "birthYear": 1210,
+    "seat": "cairo",
+    "realm": null,
+    "cultures": null,
+    "fromYear": 1100,
+    "toYear": 1500,
+    "chancePerYearBp": 3000,
+    "atStart": false,
+    "ifSeatLost": true,
+    "names": ["al-Ḥākim", "al-Mustakfī", "al-Wāthiq"],
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "the Abbasid line kept at Cairo from 1261 after the fall of Baghdad; model knowledge — needs verification"
+    }
+  }
+]

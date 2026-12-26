@@ -381,6 +381,45 @@ export function crossReferenceProblems(data: GameData): string[] {
     for (const c of x.cultures ?? [])
       if (!cultureIds.has(c)) problems.push(`religious order ${x.id}: unknown culture "${c}"`);
   }
+  // Phase 18d: calls, movements and claimants name real towns, faiths, offices and realms.
+  dupes(
+    data.holyCalls.map((x) => x.id),
+    'call to holy war',
+  );
+  dupes(
+    data.movementDefs.map((x) => x.id),
+    'movement',
+  );
+  dupes(
+    data.claimants.map((x) => x.id),
+    'claimant',
+  );
+  const eventById = new Map(data.worldEvents.map((e) => [e.id, e]));
+  for (const x of data.holyCalls) {
+    if (!data.authorities.some((a) => a.religion === x.religion && a.callsWars !== false))
+      problems.push(`call ${x.id}: no office of "${x.religion}" calls holy wars`);
+    for (const id of x.targets)
+      if (!byId.has(id)) problems.push(`call ${x.id}: "${id}" is not a settlement`);
+    if (x.host && eventById.get(x.host)?.kind !== 'spawn')
+      problems.push(`call ${x.id}: host "${x.host}" is not a world event that brings a realm`);
+  }
+  for (const x of data.movementDefs) {
+    if (!religionIds.has(x.religion))
+      problems.push(`movement ${x.id}: unknown religion "${x.religion}"`);
+    if (x.breaksAway && !religionIds.has(x.breaksAway))
+      problems.push(`movement ${x.id}: unknown religion "${x.breaksAway}"`);
+    for (const id of x.origins)
+      if (!byId.has(id)) problems.push(`movement ${x.id}: "${id}" is not a settlement`);
+  }
+  for (const x of data.claimants) {
+    if (!data.authorities.some((a) => a.id === x.office))
+      problems.push(`claimant ${x.id}: unknown office "${x.office}"`);
+    if (!byId.has(x.seat)) problems.push(`claimant ${x.id}: "${x.seat}" is not a settlement`);
+    if (x.realm && !factionIds.has(x.realm))
+      problems.push(`claimant ${x.id}: unknown realm "${x.realm}"`);
+    for (const c of x.cultures ?? [])
+      if (!cultureIds.has(c)) problems.push(`claimant ${x.id}: unknown culture "${c}"`);
+  }
   // Realm events (Phase 6b): every reference exists; each playable faction has at least 2.
   const unitIds = new Set(data.units.map((u) => u.id));
   dupes(
@@ -577,7 +616,6 @@ function allTextFiles(dir: string): string[] {
 /** The effects each kind of crisis can offer (anything else would do nothing). */
 const CRISIS_FITS: Record<string, readonly string[]> = {
   horde: ['none', 'fortify', 'submit'],
-  crusade: ['none', 'fortify', 'answer'],
   plague: ['none', 'care', 'quarantine'],
   cold: ['none', 'granaries'],
 };
@@ -590,7 +628,6 @@ export function crisisProblems(data: GameData, summary: string[]): string[] {
   const problems: string[] = [];
   const events = new Map(data.worldEvents.map((e) => [e.id, e]));
   const units = new Set(data.units.map((u) => u.id));
-  const faiths = new Set(data.religions.map((r) => r.id));
   const seen = new Set<string>();
   const wrapped = new Set<string>();
   for (const c of data.crises) {
@@ -604,7 +641,6 @@ export function crisisProblems(data: GameData, summary: string[]): string[] {
     wrapped.add(c.worldEvent);
     const wantKind = {
       horde: 'spawn',
-      crusade: 'spawn',
       plague: 'blackDeath',
       cold: 'littleIceAge',
     }[c.kind];
@@ -612,8 +648,6 @@ export function crisisProblems(data: GameData, summary: string[]): string[] {
       problems.push(`${where}: a ${c.kind} crisis needs a ${wantKind} world event, not ${ev.kind}`);
     for (const u of c.reinforce ?? [])
       if (!units.has(u)) problems.push(`${where}: unknown unit ${u}`);
-    for (const r of [...(c.spareReligions ?? []), ...(c.callReligions ?? [])])
-      if (!faiths.has(r)) problems.push(`${where}: unknown religion ${r}`);
     const ids = new Set<string>();
     for (const ch of c.choices) {
       if (ids.has(ch.id)) problems.push(`${where}: duplicate choice ${ch.id}`);
@@ -623,12 +657,10 @@ export function crisisProblems(data: GameData, summary: string[]): string[] {
           `${where}: choice ${ch.id} (${ch.effect}) does nothing in a ${c.kind} crisis`,
         );
     }
-    const roles = c.callReligions ? (['threatened', 'called'] as const) : (['threatened'] as const);
+    const roles = ['threatened'] as const;
     for (const role of roles)
       if (!c.choices.some((x) => x.role === role && x.costIncomeTurns === 0))
         problems.push(`${where}: no free choice for ${role} realms`);
-    if (!c.callReligions && c.choices.some((x) => x.role === 'called'))
-      problems.push(`${where}: choices for called realms, but no faith is called`);
     if (c.kind === 'plague' && !c.plagueLossPct)
       problems.push(`${where}: plague needs plagueLossPct`);
     if (c.kind === 'cold' && !c.preparedBonus?.length)

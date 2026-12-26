@@ -15,6 +15,8 @@ import {
   faithForms,
   holySites,
   religions,
+  claimants,
+  movementDefs,
   religiousOrders,
   settlementById,
   sources,
@@ -144,6 +146,20 @@ function religionEntries(): EncyclopediaEntryView[] {
         {
           label: t('ency.orders'),
           value: list(religiousOrders.filter((x) => x.religion === r.id).map((x) => x.name)),
+        },
+        {
+          label: t('ency.movements'),
+          value: list(
+            movementDefs.filter((x) => x.religion === r.id).map((x) => `${x.name} (${x.fromYear})`),
+          ),
+        },
+        {
+          label: t('ency.claimants'),
+          value: list(
+            claimants
+              .filter((x) => authorities.find((a) => a.id === x.office)?.religion === r.id)
+              .map((x) => `${x.title} ${x.name} (${settlementById.get(x.seat)?.name ?? x.seat})`),
+          ),
         },
         {
           label: t('ency.realms'),

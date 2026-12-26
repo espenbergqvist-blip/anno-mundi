@@ -14,6 +14,9 @@ import type {
   FaithForm,
   HolySite,
   ReligiousOrder,
+  HolyCall,
+  MovementDef,
+  Claimant,
   StoryEvent,
   StartingFleet,
   Technology,
@@ -190,6 +193,10 @@ export interface World {
   faithForms: readonly FaithForm[];
   holySites: readonly HolySite[];
   religiousOrders: readonly ReligiousOrder[];
+  /** Phase 18d: calls to holy war, movements and rival claimants. */
+  holyCalls: readonly HolyCall[];
+  movementDefs: readonly MovementDef[];
+  claimants: readonly Claimant[];
   faith: FaithRules;
   /** Realm events by id (data/events, Phase 6b). */
   stories: Readonly<Record<string, StoryEvent>>;
@@ -282,6 +289,9 @@ export interface WorldInput {
   faithForms?: readonly FaithForm[];
   holySites?: readonly HolySite[];
   religiousOrders?: readonly ReligiousOrder[];
+  holyCalls?: readonly HolyCall[];
+  movementDefs?: readonly MovementDef[];
+  claimants?: readonly Claimant[];
   faith?: FaithRules;
   stories?: readonly StoryEvent[];
   startingFleets?: readonly StartingFleet[];
@@ -550,6 +560,9 @@ export function buildWorld(input: WorldInput): World {
     faithForms: input.faithForms ?? [],
     holySites: input.holySites ?? [],
     religiousOrders: input.religiousOrders ?? [],
+    holyCalls: input.holyCalls ?? [],
+    movementDefs: input.movementDefs ?? [],
+    claimants: input.claimants ?? [],
     faith: input.faith ?? DEFAULT_FAITH_RULES,
     stories: byId(input.stories ?? []),
     startingFleets: input.startingFleets ?? [],

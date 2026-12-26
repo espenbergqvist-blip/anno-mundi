@@ -53,7 +53,6 @@ describe('era crises (Phase 15a)', { timeout: 60_000 }, () => {
   it('the data holds the five crises, each wrapping a world event', () => {
     expect(sortedIds(world.crises)).toEqual([
       'cold_crisis',
-      'crusade_crisis',
       'mongol_crisis',
       'plague_crisis',
       'seljuk_crisis',
@@ -205,24 +204,6 @@ describe('era crises (Phase 15a)', { timeout: 60_000 }, () => {
     const over = resolveCrises(world, { ...r.state, meta: { ...r.state.meta, turn: end } }, r.rng);
     expect(over.events).toContainEqual({ type: 'CrisisEnded', crisis: 'mongol_crisis' });
     expect(over.state.crises['mongol_crisis']!.stage).toBe('over');
-  });
-
-  it('the crusade spares Latin and Orthodox realms, calls the Latin ones, and pays standing', () => {
-    const w = warned(game(), 'crusade_crisis');
-    const run = w.state.crises['crusade_crisis']!;
-    for (const f of run.threatened)
-      expect(['latin_christianity', 'eastern_orthodox']).not.toContain(world.factions[f]!.religion);
-    expect(run.called.length).toBeGreaterThan(3);
-    for (const f of run.called) expect(world.factions[f]!.religion).toBe('latin_christianity');
-    const out = brokenOut(game(), 'crusade_crisis');
-    expect(out.state.factions['latin_jerusalem']).toBeDefined();
-    const after = out.state.crises['crusade_crisis']!;
-    for (const f of after.called) {
-      const before = w.state.factions[f]!.standing ?? 0;
-      const now = out.state.factions[f]!.standing ?? 0;
-      if (after.prepared[f] === 'answer') expect(now).toBeGreaterThan(before);
-      else expect(now).toBeLessThan(before);
-    }
   });
 
   it('plague: care lessens the losses and quarantine slows the spread', () => {

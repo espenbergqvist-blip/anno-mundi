@@ -36,6 +36,8 @@ export function checkBuild(
   allSettlements?: Readonly<Record<string, SettlementState>>,
   /** The owner's technologies (Phase 7); levels that need one are closed without it. */
   techs?: readonly string[],
+  /** The faith the owner's crown took, when it changed (Phase 18d). */
+  crownFaith?: string,
 ): BuildCheck {
   const chain = world.buildings[chainId];
   const queued = st.buildQueue.filter((q) => q.chain === chainId).length;
@@ -64,7 +66,7 @@ export function checkBuild(
   if (
     chain.requiresReligion &&
     !st.religion[chain.requiresReligion] &&
-    chain.requiresReligion !== owner?.religion
+    chain.requiresReligion !== (crownFaith ?? owner?.religion)
   )
     return fail('that faith is not present');
   // Owner request (Phase 17a, M10): one faith's place of worship per city. Another faith's temple,
@@ -136,9 +138,10 @@ export function buildOptions(
   pacing: Pacing,
   allSettlements?: Readonly<Record<string, SettlementState>>,
   techs?: readonly string[],
+  crownFaith?: string,
 ): BuildCheck[] {
-  return candidateChains(world, settlementId, st.owner).map((c) =>
-    checkBuild(world, st, settlementId, c, pacing, allSettlements, techs),
+  return candidateChains(world, settlementId, st.owner, crownFaith).map((c) =>
+    checkBuild(world, st, settlementId, c, pacing, allSettlements, techs, crownFaith),
   );
 }
 
@@ -149,10 +152,15 @@ const candidates = new WeakMap<World, Map<string, readonly string[]>>();
  * only on the settlement's place and the owner's culture, so it is worked out once for each
  * settlement and owner (speed pass: the computer asks for every town every turn).
  */
-function candidateChains(world: World, settlementId: string, owner: string): readonly string[] {
+function candidateChains(
+  world: World,
+  settlementId: string,
+  owner: string,
+  crownFaith?: string,
+): readonly string[] {
   let byKey = candidates.get(world);
   if (!byKey) candidates.set(world, (byKey = new Map()));
-  const key = `${settlementId}|${owner}`;
+  const key = `${settlementId}|${owner}|${crownFaith ?? ''}`;
   const hit = byKey.get(key);
   if (hit) return hit;
   // Owner request (Phase 6b): a city away from water never lists harbour buildings.
@@ -168,7 +176,11 @@ function candidateChains(world: World, settlementId: string, owner: string): rea
         const b = world.buildings[c]!;
         if (b.requiresFaction && b.requiresFaction !== owner) return false;
         // Phase 18b: a great foundation is raised only by rulers of its faith.
-        if (b.oncePerRealm && b.requiresReligion !== world.factions[owner]?.religion) return false;
+        if (
+          b.oncePerRealm &&
+          b.requiresReligion !== (crownFaith ?? world.factions[owner]?.religion)
+        )
+          return false;
         return !b.requiresCulture || inCulture(world, culture ?? '', b.requiresCulture);
       })
       // Owner request (Phase 8): never list what this settlement can never build: mines without

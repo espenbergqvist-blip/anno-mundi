@@ -9,5 +9,13 @@ export function isIdle(world: World, s: GameState, id: string): boolean {
   const st = s.settlements[id];
   if (!st || st.buildQueue.length > 0) return false;
   const techs = s.factions[st.owner]?.techs ?? [];
-  return buildOptions(world, st, id, s.meta.pacing, s.settlements, techs).some((o) => o.ok);
+  return buildOptions(
+    world,
+    st,
+    id,
+    s.meta.pacing,
+    s.settlements,
+    techs,
+    s.factions[st.owner]?.religion,
+  ).some((o) => o.ok);
 }

@@ -155,6 +155,7 @@ function isIslam(religion: string): boolean {
 function isChristian(religion: string): boolean {
   return (
     religion === 'latin_christianity' ||
+    religion === 'reformed_church' ||
     religion === 'eastern_orthodox' ||
     religion === 'miaphysite' ||
     religion === 'church_of_the_east'
@@ -168,7 +169,7 @@ function isChristian(religion: string): boolean {
 export function isLatinRealm(
   input: Pick<EmblemInput, 'cultureGroup' | 'region' | 'religion'>,
 ): boolean {
-  if (input.religion !== 'latin_christianity') return false;
+  if (input.religion !== 'latin_christianity' && input.religion !== 'reformed_church') return false;
   if (input.cultureGroup) return LATIN_GROUPS.has(input.cultureGroup);
   return input.region !== null && LATIN_REGIONS.has(input.region);
 }

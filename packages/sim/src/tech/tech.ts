@@ -20,6 +20,7 @@ import { contactsOf } from '../diplomacy/reach.ts';
 import { inCulture } from '../culture.ts';
 import { settlementsOf } from '../indexes.ts';
 import { effect } from '../economy/formulas.ts';
+import { rulingBonus } from '../religion/rulings.ts';
 
 export interface TechRules {
   baseBp: number;
@@ -237,6 +238,7 @@ export function refreshTechBonus(world: World, state: GameState): GameState {
   let changed = false;
   const byOwner = new Map<string, Record<string, number>>();
   const towns = townFaithBonus(world, state);
+  const ruled = rulingBonus(world, state);
   for (const sid of stableIds(settlements)) {
     const st = settlements[sid]!;
     const bonus: Record<string, number> = {};
@@ -260,6 +262,9 @@ export function refreshTechBonus(world: World, state: GameState): GameState {
     // Phase 18b: religious figures and learned pilgrims, in their own towns.
     const here = towns.get(sid);
     if (here) for (const k of sortedIds(here)) bonus[k] = (bonus[k] ?? 0) + here[k]!;
+    // Phase 18d: movements, and policy towards other faiths.
+    const rule = ruled.get(sid);
+    if (rule) for (const k of sortedIds(rule)) bonus[k] = (bonus[k] ?? 0) + rule[k]!;
     const empty = sortedIds(bonus).length === 0;
     const same = JSON.stringify(st.techBonus ?? {}) === JSON.stringify(empty ? {} : bonus);
     if (same) continue;

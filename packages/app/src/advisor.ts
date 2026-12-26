@@ -8,6 +8,13 @@ import {
   buildOptions,
   chebyshev,
   effectiveAttrs,
+  faithOf,
+  leaderOf,
+  majorityReligion,
+  movementDef,
+  movementOrder,
+  policyTo,
+  religionOf,
   isAlive,
   isHostile,
   policiesOf,
@@ -18,7 +25,7 @@ import {
 } from '@anno/sim';
 import { characterView, visibleArmyIds } from './workerCourt.ts';
 import { ambitionsView, crisisStoriesView } from './workerAmbitions.ts';
-import { factionById, settlementById } from './staticData.ts';
+import { factionById, religionById, settlementById } from './staticData.ts';
 
 /** What the hints are made from (gathered from the game state by `advisorFacts`). */
 export interface AdvisorFacts {
@@ -38,6 +45,13 @@ export interface AdvisorFacts {
   hasHeir: boolean;
   towns: number;
   usesPolicies: boolean;
+  /** Phase 18d: matters of faith that need the ruler's eye, by what they are about. */
+  faith: {
+    id: string;
+    kind: 'holyWar' | 'censure' | 'movement' | 'minority';
+    params: Record<string, string>;
+    town?: string;
+  }[];
 }
 
 export interface AdvisorHint {
@@ -107,6 +121,14 @@ export function advisorHints(f: AdvisorFacts): AdvisorHint[] {
     });
   for (const c of f.crises)
     out.push({ id: `crisis:${c}`, urgency: 75, key: 'advisor.crisis', params: { title: c } });
+  for (const x of f.faith)
+    out.push({
+      id: `faith:${x.id}`,
+      urgency: { holyWar: 82, censure: 72, movement: 45, minority: 42 }[x.kind],
+      key: `advisor.faith.${x.kind}`,
+      params: x.params,
+      ...(x.town ? { settlement: x.town } : {}),
+    });
   if (!f.hasHeir) out.push({ id: 'heir', urgency: 60, key: 'advisor.heir', params: {} });
   if (f.idle.length)
     out.push({
@@ -144,6 +166,61 @@ const townName = (id: string) => settlementById.get(id)?.name ?? id;
 const ownerName = (id: string) =>
   id === 'independent' ? 'independent' : (factionById.get(id)?.name ?? id);
 
+/** Phase 18d: holy wars aimed here, a warning from the faith, unanswered movements, uneasy minorities. */
+function faithMatters(
+  world: World,
+  s: GameState,
+  me: string,
+  towns: readonly string[],
+): AdvisorFacts['faith'] {
+  const out: AdvisorFacts['faith'] = [];
+  for (const w of s.sanctionedWars)
+    if (w.targetOwner === me && !w.spoils && !w.defences.length)
+      out.push({
+        id: `war:${w.id}`,
+        kind: 'holyWar',
+        params: { town: townName(w.target) },
+        town: w.target,
+      });
+  const standing = s.factions[me]!.standing ?? 0;
+  const led = leaderOf(world, s, me);
+  if (
+    led?.office.censures &&
+    led.office.holder !== me &&
+    standing < 0 &&
+    standing <= world.faith.warnAt + 10
+  )
+    out.push({ id: 'censure', kind: 'censure', params: { leader: led.leader.name } });
+  for (const m of faithOf(s).movements) {
+    if (m.broken || m.answers[me]) continue;
+    const at = sortedIds(m.towns).find(
+      (t) => s.settlements[t]?.owner === me && movementOrder(world, s, m, t) < 0,
+    );
+    if (at)
+      out.push({
+        id: `movement:${m.id}`,
+        kind: 'movement',
+        params: { name: movementDef(world, m.id)?.name ?? m.id, town: townName(at) },
+        town: at,
+      });
+  }
+  const crown = religionOf(world, s, me);
+  const line = (world.rules.orderThresholdsBp[1] ?? 6000) + RESTLESS_MARGIN_BP;
+  for (const t of towns) {
+    const st = s.settlements[t]!;
+    const faith = majorityReligion(st.religion);
+    if (st.order >= line || faith === crown || policyTo(s, me, faith) === 'protected') continue;
+    out.push({
+      id: `minority:${faith}`,
+      kind: 'minority',
+      params: { town: townName(t), faith: religionById.get(faith)?.name ?? faith },
+      town: t,
+    });
+    break;
+  }
+  return out;
+}
+
 /** Gathers the facts for the player's realm. */
 export function advisorFacts(world: World, s: GameState, me: string): AdvisorFacts | null {
   const f = s.factions[me];
@@ -178,7 +255,7 @@ export function advisorFacts(world: World, s: GameState, me: string): AdvisorFac
     .filter((id) => {
       const st = s.settlements[id]!;
       if (st.buildQueue.length) return false;
-      return buildOptions(world, st, id, s.meta.pacing, s.settlements, techs).some(
+      return buildOptions(world, st, id, s.meta.pacing, s.settlements, techs, f.religion).some(
         (o) => o.ok && o.cost <= f.treasury,
       );
     })
@@ -206,6 +283,7 @@ export function advisorFacts(world: World, s: GameState, me: string): AdvisorFac
     nearAmbitions: near,
     hasHeir: !!s.courts[me]?.heir,
     towns: towns.length,
+    faith: faithMatters(world, s, me, towns),
     usesPolicies: p.default !== null || Object.keys(p.towns).length > 0,
   };
 }

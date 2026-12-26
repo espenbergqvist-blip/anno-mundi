@@ -66,3 +66,43 @@ test('a realm without a religious leader sees its own institutions', async ({ pa
   if (process.env['PHASE18_SHOTS'])
     await win.screenshot({ path: 'docs/mockups/phase18b/religion_window_chola.png' });
 });
+
+/** Phase 18d: rulings on people of other faiths, rival leaders and the churches, by mouse. */
+test('a ruler decides on other faiths and on who leads his own', async ({ page }) => {
+  test.setTimeout(150_000);
+  const errors: string[] = [];
+  page.on('console', (m) => {
+    if (m.type() === 'error') errors.push(m.text());
+  });
+  page.on('pageerror', (e) => errors.push(e.message));
+  await page.goto('/?notitle=1');
+  await expect(page.getByTestId('date')).toContainText('1000 CE', { timeout: 30_000 });
+  await page.getByTestId('faction-cordoba').check();
+  await page.getByTestId('start-game').click();
+  await expect(page.getByTestId('faction')).toContainText('Córdoba', { timeout: 30_000 });
+  await page.getByTestId('religion-button').click();
+  const win = page.getByTestId('religion');
+  // Two caliphs from the start, and Córdoba looks to its own.
+  const claims = win.getByTestId('faith-claimants');
+  await expect(claims).toContainText('Hishām II');
+  await expect(claims.getByTestId('ruling-abbasid_caliphate-cordoba_caliph')).toHaveAttribute(
+    'aria-pressed',
+    'true',
+  );
+  // People of another faith: protect them, and see it in force.
+  const policies = win.getByTestId('faith-policies');
+  const row = policies.locator('details').first();
+  if ((await row.getAttribute('open')) === null) await row.locator('summary').click();
+  const protect = row.getByRole('button', { name: 'Protect', exact: true });
+  await expect(protect).toHaveAttribute('aria-pressed', 'false');
+  await protect.click();
+  await expect(protect).toHaveAttribute('aria-pressed', 'true');
+  await expect(row).toContainText('protected by the crown');
+  await expect(row.getByRole('button', { name: 'Tax separately' })).toBeDisabled();
+  expect(await win.locator('text=/rulings\\.|rulingCard\\.|religion\\./').count()).toBe(0);
+  if (process.env['PHASE18_SHOTS']) {
+    await policies.scrollIntoViewIfNeeded();
+    await win.screenshot({ path: 'docs/mockups/phase18d/religion_window_cordoba.png' });
+  }
+  expect(errors).toEqual([]);
+});

@@ -15,6 +15,7 @@ const calm: AdvisorFacts = {
   hasHeir: true,
   towns: 3,
   usesPolicies: false,
+  faith: [],
 };
 
 describe('advisor hints (Phase 15b)', () => {

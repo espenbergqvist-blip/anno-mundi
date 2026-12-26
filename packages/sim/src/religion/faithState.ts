@@ -24,6 +24,33 @@ export interface FaithLeader {
 export const ACCESS = ['open', 'taxed', 'closed'] as const;
 export type SiteAccess = (typeof ACCESS)[number];
 
+/** Phase 18d (R11): how a ruler treats the people of another faith, kindest first. */
+export const FAITH_POLICIES = ['protected', 'tolerated', 'taxed', 'restricted', 'pressed'] as const;
+export type FaithPolicy = (typeof FAITH_POLICIES)[number];
+
+/** Phase 18d (R9): how a ruler answers a movement. */
+export const MOVEMENT_ANSWERS = ['tolerate', 'debate', 'reform', 'suppress', 'adopt'] as const;
+export type MovementAnswer = (typeof MOVEMENT_ANSWERS)[number];
+
+/** A religious movement alive in the world (R9); its story is in `data/faith/movements.json`. */
+export interface Movement {
+  id: string;
+  sinceYear: number;
+  /** Support in each town it has reached, 1–100 percent of the faithful there. */
+  towns: Record<string, number>;
+  /** How each realm that met it has answered. */
+  answers: Record<string, MovementAnswer>;
+  /** It has become a church of its own. */
+  broken: boolean;
+}
+
+/** Someone who also claims a religious office (R10). */
+export interface Rival {
+  id: string;
+  title: string;
+  leader: FaithLeader;
+}
+
 export interface StandingCause {
   kind: string;
   amount: number;
@@ -53,6 +80,16 @@ export interface RealmFaith {
   relicAt: string | null;
   /** The ruler is away on pilgrimage. */
   journey: { site: string; returnsTurn: number } | null;
+  /** Policy towards other faiths; a faith not named here is tolerated (R11). */
+  policies: Record<string, FaithPolicy>;
+  /** The turn each policy was set. */
+  policySince: Record<string, number>;
+  /** Faiths once pressed to convert, and until which turn they remember it. */
+  wronged: Record<string, number>;
+  /** The claimant this realm holds to be the true leader; null: the holder of the seat. */
+  recognises: string | null;
+  /** When the crown last changed its faith, and from which. */
+  converted: { from: string; turn: number } | null;
 }
 
 export const FIGURE_KINDS = ['preacher', 'scholar', 'mystic', 'healer', 'reformer'] as const;
@@ -81,6 +118,18 @@ export interface FaithState {
   /** Towns a cleric has calmed, and until which turn. */
   calm: Record<string, number>;
   nextFigure: number;
+  /** Movements, by the order they arose. */
+  movements: Movement[];
+  /** Rome and Constantinople: how strained they are, and whether they have broken (R10). */
+  schism: { tension: number; broken: boolean };
+  /** Other claimants of an office. */
+  rivals: Record<string, Rival[]>;
+  /** How much an office's word weighs, 0–100. */
+  prestige: Record<string, number>;
+  /** The first turn each faith's people would answer another call to arms. */
+  callReady: Record<string, number>;
+  /** Historical calls that have been made. */
+  called: string[];
 }
 
 export const EMPTY_FAITH: FaithState = {
@@ -90,6 +139,12 @@ export const EMPTY_FAITH: FaithState = {
   figures: [],
   calm: {},
   nextFigure: 1,
+  movements: [],
+  schism: { tension: 0, broken: false },
+  rivals: {},
+  prestige: {},
+  callReady: {},
+  called: [],
 };
 
 export const NEW_REALM_FAITH: RealmFaith = {
@@ -105,4 +160,9 @@ export const NEW_REALM_FAITH: RealmFaith = {
   escortUntil: 0,
   relicAt: null,
   journey: null,
+  policies: {},
+  policySince: {},
+  wronged: {},
+  recognises: null,
+  converted: null,
 };

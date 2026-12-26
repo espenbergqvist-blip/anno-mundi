@@ -16,6 +16,11 @@
  * - peace       a, b = the two realms
  * - ally        a = the ally, b = whom it joined, c = against whom
  * - holyWar     a = who called it, b = its faith, settlement = the target
+ * - holyWarEnd  a = the victor or who called it, b = 'won' | 'failed' | 'agreed', settlement
+ * - movement    a = the movement, settlement (it reached a town), or n = 1 (it became a church)
+ * - rival       a = the office, name = the claimant, settlement = his seat
+ * - healed      a = who called the council that mended the schism
+ * - converted   a = the realm, b = its new faith
  * - captured    a = taker, b = former owner, settlement; n = 1 if sacked, 2 if massacred
  * - siege       a = besieger, b = owner, settlement (a capital)
  * - battle      a = attacker, b = defender, c = winner, n = men on the field, settlement?
@@ -51,7 +56,9 @@ import {
   type GameState,
   type World,
   warKeyOf,
+  religionOf,
 } from '@anno/sim';
+import { religionById } from './staticData.ts';
 import type { ChroniclePerson, ChronicleView } from '@anno/ui';
 
 /** A battle with at least this many men on the field counts as a great battle (display only). */
@@ -91,6 +98,11 @@ export const CHRONICLE_KINDS = [
   'censured',
   'holySite',
   'pilgrimage',
+  'holyWarEnd',
+  'movement',
+  'rival',
+  'healed',
+  'converted',
 ] as const;
 export type ChronicleKind = (typeof CHRONICLE_KINDS)[number];
 
@@ -269,6 +281,48 @@ export function recordChronicle(
           settlement: e.target,
         });
         break;
+      case 'SanctionedWarEnded': {
+        const entry = {
+          kind: 'holyWarEnd',
+          a: e.winner ?? e.by,
+          b: e.success ? 'won' : e.agreed ? 'agreed' : 'failed',
+          settlement: e.target,
+        };
+        for (const h of humans)
+          if (
+            religionOf(world, after, h) === e.religion ||
+            h === e.targetOwner ||
+            h === e.winner ||
+            e.shares[h]
+          )
+            add({ ...entry, realm: h });
+        break;
+      }
+      case 'MovementBegan':
+      case 'MovementSpread':
+        if (isHuman(e.owner))
+          add({
+            kind: 'movement',
+            realm: e.owner,
+            a: e.movement,
+            settlement: e.settlementId,
+            n: 0,
+          });
+        break;
+      case 'MovementBroke':
+        add({ kind: 'movement', a: e.movement, b: e.to, n: 1 });
+        break;
+      case 'RivalAppeared':
+        for (const h of humans)
+          if (religionOf(world, after, h) === e.religion)
+            add({ kind: 'rival', realm: h, a: e.office, name: e.name, settlement: e.seat });
+        break;
+      case 'SchismHealed':
+        add({ kind: 'healed', a: e.by });
+        break;
+      case 'RealmConverted':
+        forEach([e.faction], { kind: 'converted', a: e.faction, b: e.to });
+        break;
       case 'SettlementCaptured': {
         const entry = {
           kind: 'captured',
@@ -350,7 +404,7 @@ export function recordChronicle(
         // Phase 18b: told in the Chronicles of the realms of that faith.
         const faith = world.authorities.find((x) => x.id === e.office)?.religion;
         for (const h of humans)
-          if (world.factions[h]?.religion === faith && e.from)
+          if (religionOf(world, after, h) === faith && e.from)
             add({
               kind: 'leader',
               realm: h,
@@ -529,6 +583,15 @@ export function chronicleView(
       labels[`ambition:${e.a}`] = world.ambitions[e.a]?.title ?? e.a;
     else if ((e.kind === 'leader' || e.kind === 'censured') && e.a)
       labels[`office:${e.a}`] = world.authorities.find((x) => x.id === e.a)?.name ?? e.a;
+    else if (e.kind === 'rival' && e.a)
+      labels[`office:${e.a}`] = world.authorities.find((x) => x.id === e.a)?.name ?? e.a;
+    else if (e.kind === 'movement' && e.a)
+      labels[`movement:${e.a}`] = world.movementDefs.find((x) => x.id === e.a)?.name ?? e.a;
+    else if (e.kind === 'holyWarEnd' && e.a) {
+      const office = world.authorities.find((x) => x.id === e.a);
+      if (office) realms[e.a] = office.name;
+    } else if (e.kind === 'converted' && e.b)
+      labels[`faith:${e.b}`] = religionById.get(e.b)?.name ?? e.b;
     else if ((e.kind === 'holySite' || e.kind === 'pilgrimage') && e.c)
       labels[`site:${e.c}`] = world.holySites.find((x) => x.id === e.c)?.name ?? e.c;
     else if (e.kind === 'world' && e.a)

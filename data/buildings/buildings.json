@@ -786,6 +786,76 @@
     }
   },
   {
+    "id": "worship_reformed",
+    "name": "Places of worship (reformed church)",
+    "category": "religion",
+    "levels": [
+      {
+        "level": 1,
+        "name": "Meeting house",
+        "minTier": 1,
+        "cost": 300,
+        "years": 1,
+        "effects": [
+          {
+            "kind": "orderBp",
+            "value": 150
+          },
+          {
+            "kind": "conversionBp",
+            "value": 100
+          }
+        ]
+      },
+      {
+        "level": 2,
+        "name": "Preaching church",
+        "minTier": 2,
+        "cost": 900,
+        "years": 2,
+        "effects": [
+          {
+            "kind": "orderBp",
+            "value": 300
+          },
+          {
+            "kind": "conversionBp",
+            "value": 200
+          }
+        ]
+      },
+      {
+        "level": 3,
+        "name": "Great preaching church",
+        "minTier": 4,
+        "cost": 2600,
+        "years": 4,
+        "effects": [
+          {
+            "kind": "orderBp",
+            "value": 500
+          },
+          {
+            "kind": "conversionBp",
+            "value": 350
+          }
+        ]
+      }
+    ],
+    "cityOnly": false,
+    "castleOnly": false,
+    "coastal": false,
+    "requiresResource": [],
+    "requiresReligion": "reformed_church",
+    "requiresCulture": null,
+    "nameByCulture": {},
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "preaching halls such as the Bethlehem Chapel in Prague (1391); model knowledge — needs verification"
+    }
+  },
+  {
     "id": "worship_orthodox",
     "name": "Places of worship (eastern orthodox)",
     "category": "religion",
@@ -5604,6 +5674,43 @@
       "status": "estimated",
       "sourceIds": [],
       "note": "a fire of the highest grade; model knowledge — needs verification; effect invented"
+    }
+  },
+  {
+    "id": "foundation_reformed_church",
+    "name": "House of scripture",
+    "category": "unique",
+    "levels": [
+      {
+        "level": 1,
+        "name": "House of scripture",
+        "minTier": 3,
+        "cost": 2200,
+        "years": 4,
+        "effects": [
+          {
+            "kind": "techDiffusionBp",
+            "value": 500
+          },
+          {
+            "kind": "orderBp",
+            "value": 200
+          }
+        ]
+      }
+    ],
+    "cityOnly": false,
+    "castleOnly": false,
+    "coastal": false,
+    "requiresResource": [],
+    "requiresReligion": "reformed_church",
+    "requiresCulture": null,
+    "oncePerRealm": true,
+    "nameByCulture": {},
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "a school where scripture is translated and copied; effect invented; model knowledge — needs verification"
     }
   }
 ]

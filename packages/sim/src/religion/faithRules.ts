@@ -137,6 +137,149 @@ export const DEFAULT_FAITH_RULES = {
   debateConversionBp: 300 as number,
   /** Extra standing for doing what the head of the faith personally wishes for. */
   wishStanding: 6 as number,
+  // ---- Phase 18d: holy wars, movements, schism and mixed faiths ----
+  /** Percent of a year’s income a realm pays instead of marching to a holy war. */
+  payIncomePct: 30 as number,
+  /** Standing gained by paying for a holy war. */
+  payStanding: 8 as number,
+  /** Years a realm that promised to join a holy war has to keep its word. */
+  promiseYears: 2 as number,
+  /** Standing for a promise to join, and lost by breaking it. */
+  promiseStanding: [3, 12] as readonly number[],
+  /** Standing lost by refusing or ignoring a call, where the faith has a leader. */
+  refuseStanding: 5 as number,
+  /** Years after which silence counts as a refusal. */
+  answerYears: 1 as number,
+  /** Contribution to a holy war: a battle won, a town taken, the goal itself taken, coin paid. */
+  scorePoints: [10, 20, 40, 15] as readonly number[],
+  /** Coin shared among those who took part in a successful holy war, by contribution. */
+  spoilsCoin: 6000 as number,
+  /** Companies of volunteers who join a realm that answers a call. */
+  volunteerUnits: 2 as number,
+  /** Years a great host needs to gather and reach a far country. */
+  hostYears: 2 as number,
+  /** More companies in the host for each realm that joined or paid. */
+  hostExtraUnits: 2 as number,
+  /** Years before a faith calls again after a success, and after a failure: people grow tired of holy wars. */
+  fatigueYears: [14, 22] as readonly number[],
+  /** Yearly chance that the leaders of a holy war turn to another goal. */
+  turnAsideBp: 500 as number,
+  /** Yearly chance that two leaders of a holy war quarrel. */
+  quarrelBp: 900 as number,
+  /** Grudge between two leaders who quarrel. */
+  quarrelGrudge: 12 as number,
+  /** Men each army of a holy war loses a year far from home: hunger, sickness and the road. */
+  supplyLossBp: 400 as number,
+  /** Tiles from the nearest own town at which an army counts as far from home. */
+  supplyTiles: 25 as number,
+  /** Chance that offering open roads to the holy place ends the war, and added while the attackers have won nothing. */
+  settleBp: [2000, 2000] as readonly number[],
+  /** Percent of a year’s income to fortify the town a holy war is aimed at. */
+  fortifyPct: 30 as number,
+  /** Companies added to its garrison. */
+  fortifyUnits: 3 as number,
+  /** Chance that a rival of the same faith agrees to a truce while a holy war threatens. */
+  truceBp: 5500 as number,
+  /** Chance that a petition for a holy war is heard, and added per point of standing. */
+  petitionBp: [1500, 80] as readonly number[],
+  /** A new leader’s prestige; gained by a successful holy war; lost by a failed one; lost when a rival appears. */
+  prestige: [60, 20, 25, 15] as readonly number[],
+  /** Years the victor has to decide what becomes of the town. */
+  spoilsYears: 2 as number,
+  /** Standing for giving the town to another realm of the faith, or returning it to its former owner. */
+  spoilsStanding: [15, -8] as readonly number[],
+  /** Percent of a year’s income the former owner pays for a town returned. */
+  ransomPct: 50 as number,
+  /** Support (percent) a movement has in the town where it begins. */
+  movementStart: 20 as number,
+  /** Weight of each cause: rich clergy, a ruler out of favour, learning, heavy tax, disaster, a gifted preacher. */
+  movementCause: [25, 20, 20, 20, 25, 30] as readonly number[],
+  /** Percent of support a movement gains a year before causes and the ruler’s answer. */
+  movementGrowth: 4 as number,
+  /** Yearly change of support when the ruler tolerates, debates, reforms, suppresses or adopts it. */
+  movementAnswer: [0, -5, -7, -10, 6] as readonly number[],
+  /** Yearly chance that a strong movement reaches a neighbouring town of the same faith. */
+  movementSpreadBp: 1200 as number,
+  /** Support at which a movement can spread to other towns. */
+  movementStrong: 40 as number,
+  /** Years after which a movement’s first fire fades. */
+  movementLife: 60 as number,
+  /** Order lost in a town wholly behind a movement the clergy oppose. */
+  movementUnrestBp: 900 as number,
+  /** Cost of each answer in percent of a year’s income. */
+  movementCost: [0, 20, 50, 10, 20] as readonly number[],
+  /** Standing with the faith for each answer, when it is given. */
+  movementStanding: [0, 2, -4, 4, -15] as readonly number[],
+  /** More order lost where a movement is suppressed by force. */
+  suppressOrderBp: 500 as number,
+  /** Reputation lost by suppressing a movement. */
+  suppressReputation: 4 as number,
+  /** Order gained in affected towns by honest reform. */
+  reformOrderBp: 300 as number,
+  /** The first year a strong movement may break away as a church of its own. */
+  breakYear: 1370 as number,
+  /** Yearly chance of a break once conditions allow it. */
+  breakBp: 800 as number,
+  /** Towns with strong support a movement needs before it can break away. */
+  breakTowns: 4 as number,
+  /** Tension between Rome and Constantinople in 1000 (0 to 100). */
+  schismStart: 28 as number,
+  /** Tension grows by this much a year, and again while a Latin and an Orthodox realm are at war. */
+  schismDrift: 1 as number,
+  /** Tension from which the two churches may break. */
+  schismBreakAt: 70 as number,
+  /** Yearly chance of a break for each point of tension above that. */
+  schismBreakBp: 150 as number,
+  /** Tension a ruler adds or removes by taking a side. */
+  schismShift: 8 as number,
+  /** Chance that a council of union heals the break, and added per point of standing. */
+  unionBp: [800, 40] as readonly number[],
+  /** Yearly chance that a rival claimant appears when an elected leader’s prestige is low. */
+  rivalBp: 150 as number,
+  /** Prestige below which rivals appear. */
+  rivalPrestige: 35 as number,
+  /** Attitude lost between realms that recognise different leaders. */
+  rivalAttitude: 10 as number,
+  /** Percent of standing kept when a realm changes whom it recognises. */
+  switchStanding: 50 as number,
+  /** Chance that a council ends a rivalry, and added per point of standing. */
+  councilBp: [1500, 60] as readonly number[],
+  /** Percent of a year’s income to call a council. */
+  councilPct: 60 as number,
+  /** Support a movement loses in a town when a cleric answers it in debate. */
+  clericDebate: 15 as number,
+  /** Years before the policy towards a faith can be changed again. */
+  policyYears: 5 as number,
+  /** Order in a town wholly of another faith under each policy: protected, tolerated, taxed separately, restricted, pressed to convert. */
+  policyOrderBp: [400, 0, -300, -800, -2000] as readonly number[],
+  /** Tax under each policy, by the share of that faith in the town. */
+  policyTaxBp: [0, 0, 800, -200, -1200] as readonly number[],
+  /** Learning under each policy. */
+  policyLearningBp: [400, 100, 0, -400, -1000] as readonly number[],
+  /** Growth under each policy: people leave where they are pressed. */
+  policyGrowthBp: [10, 0, 0, -10, -50] as readonly number[],
+  /** Pull towards the ruler’s faith a year under each policy, by the share of that faith in the town. */
+  policyConversionBp: [0, 0, 20, 40, 120] as readonly number[],
+  /** Attitude of realms of that faith towards the ruler under each policy. */
+  policyAttitude: [6, 0, -3, -8, -20] as readonly number[],
+  /** Standing with the ruler’s own faith a year for each policy. */
+  policyStanding: [-1, 0, 0, 0, 1] as readonly number[],
+  /** Years a people pressed to convert remembers it. */
+  wrongYears: 25 as number,
+  /** Order lost in a town wholly of a people once pressed to convert. */
+  wrongOrderBp: 700 as number,
+  /** Share of the realm’s people who must follow a faith before the ruler can take it. */
+  convertShareBp: 3000 as number,
+  /** Years of upheaval after a ruler changes faith. */
+  convertYears: 10 as number,
+  /** Order lost everywhere at the start of that upheaval; it fades. */
+  convertOrderBp: 1500 as number,
+  /** Grudge held by realms of the faith the ruler left. */
+  convertGrudge: 20 as number,
+  /** Years before the crown can change faith again. */
+  convertCooldown: 40 as number,
+  /** Reputation lost by changing faith. */
+  convertReputation: 10 as number,
 };
 export type FaithRules = typeof DEFAULT_FAITH_RULES;
 

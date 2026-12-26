@@ -51,6 +51,9 @@ import {
   FaithFormFileSchema,
   HolySiteFileSchema,
   ReligiousOrderFileSchema,
+  HolyCallFileSchema,
+  MovementFileSchema,
+  ClaimantFileSchema,
   faithRulesFrom,
   AgentRecruitFileSchema,
   governorRulesFrom,
@@ -84,6 +87,9 @@ import authoritiesJson from '../../../data/authorities/authorities.json';
 import faithFormsJson from '../../../data/faith/forms.json';
 import holySitesJson from '../../../data/faith/holy_sites.json';
 import religiousOrdersJson from '../../../data/faith/orders.json';
+import holyCallsJson from '../../../data/faith/calls.json';
+import movementsJson from '../../../data/faith/movements.json';
+import claimantsJson from '../../../data/faith/claimants.json';
 import worldEventsJson from '../../../data/events/world_events.json';
 import eventPicturesJson from '../../../data/presentation/event_pictures.json';
 import cinematicsJson from '../../../data/presentation/cinematics.json';
@@ -179,6 +185,9 @@ export const authorities = ReligiousAuthorityFileSchema.parse(authoritiesJson);
 export const faithForms = FaithFormFileSchema.parse(faithFormsJson);
 export const holySites = HolySiteFileSchema.parse(holySitesJson);
 export const religiousOrders = ReligiousOrderFileSchema.parse(religiousOrdersJson);
+export const holyCalls = HolyCallFileSchema.parse(holyCallsJson);
+export const movementDefs = MovementFileSchema.parse(movementsJson);
+export const claimants = ClaimantFileSchema.parse(claimantsJson);
 /** Realm events (Phase 6b). */
 export const stories = Object.keys(glob.events)
   .sort()
@@ -350,6 +359,9 @@ export function buildGameWorld(map: WorldMap | null = null): World {
     faithForms,
     holySites,
     religiousOrders,
+    holyCalls,
+    movementDefs,
+    claimants,
     faith: faithRulesFrom(balance),
     stories,
     startingFleets,
