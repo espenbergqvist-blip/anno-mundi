@@ -22,6 +22,7 @@
 - Also mended: the level numbers on building icons were light on cream in the dark look and could not be read.
 - The rules did not change: every file in `packages/sim`, `packages/ai` and `data` is byte for byte the same as before this part.
 - Speed on this Mac, old and new in turn, three rounds after the last change: 58–60 fps in both; worst frame 26–39 ms new, 27–52 ms old. An earlier build of this part stuttered once (270 ms) because it made a dozen armies in one picture; it now stops after 3 ms. Title shown after about 0.50 s, as before.
+- The map used to stop for about 90 ms (about 370 ms on a processor slowed four times) some seconds after loading, when it drew all 3,810 roads at once; this was already so before Phase 18e. The roads are now drawn a little in each picture. On the slowed processor with Medium graphics: 58 fps, worst frame 56 ms, at middle zoom, and 54 fps, 50 ms, close in (before this part 59 fps, 38 ms and 55 fps, 53 ms, with the pause just outside the measured time).
 - Known limits: the weather squall shows only over the player's own forces; on a screen narrower than about 2,150 px at 100% the top bar still takes two rows.
 
 **Part 18c: towns, famous buildings, life** (branch `phase-18c`; playtest `docs/PLAYTEST_PHASE_18c.md`; pictures and full figures `docs/mockups/phase18c/`; notes `docs/ARCHITECTURE.md` §47).
