@@ -5,7 +5,7 @@
  */
 import { chromium } from '@playwright/test';
 import { preview } from 'vite';
-import { mkdirSync } from 'node:fs';
+import { mkdirSync, readdirSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { ROOT } from './lib/loadData.ts';
 
@@ -19,6 +19,69 @@ const PORT = portArg > 0 ? Number(process.argv[portArg + 1]) : 4175;
 
 /** Tile column and row from longitude and latitude (0.25° tiles from 72° N). */
 const at = (lon: number, lat: number): [number, number] => [(lon + 180) * 4, (72 - lat) * 4];
+
+/** Every settlement of the year 1000, as the map's markers (pictures of places out of sight). */
+interface TownData {
+  id: string;
+  name: string;
+  lon: number;
+  lat: number;
+  type: string;
+  tier: number;
+  culture: string;
+  religionShares: Record<string, number>;
+  startingBuildings: [string, number][];
+  isPort: boolean;
+  wallLevel: number;
+  isCapital: boolean;
+  greatCity: boolean;
+}
+const readData = (f: string) => JSON.parse(readFileSync(join(ROOT, 'data', f), 'utf8')) as unknown;
+const DATA = (readdirSync(join(ROOT, 'data/settlements'), { recursive: true }) as string[])
+  .filter((f) => f.endsWith('.json'))
+  .flatMap((f) => readData(join('settlements', f)) as TownData[]);
+const GROUPS = new Map(
+  (readData('cultures/regional.json') as { id: string; group: string }[]).map((c) => [
+    c.id,
+    c.group,
+  ]),
+);
+const TOWNS = new Map(DATA.map((t) => [t.id, at(t.lon, t.lat)] as const));
+const MARKERS = DATA.map((t) => ({
+  id: t.id,
+  col: Math.floor(at(t.lon, t.lat)[0]),
+  row: Math.floor(at(t.lon, t.lat)[1]),
+  label: t.name,
+  color: '#7a3b2e',
+  major: t.isCapital || t.greatCity,
+  look: {
+    group: GROUPS.get(t.culture) ?? t.culture,
+    culture: t.culture,
+    tier: t.tier,
+    castle: t.type === 'castle',
+    walls: t.wallLevel,
+    port: t.isPort,
+    capital: t.isCapital,
+    greatCity: t.greatCity,
+    religion: Object.keys(t.religionShares).reduce((a, b) =>
+      t.religionShares[b]! > t.religionShares[a]! ? b : a,
+    ),
+    buildings: Object.fromEntries(t.startingBuildings),
+  },
+}));
+const town = (id: string): [number, number] => {
+  const t = TOWNS.get(id);
+  if (!t) throw new Error(`no settlement ${id}`);
+  return t;
+};
+/** Phase 18c: towns and famous places close by, in a year of the game. */
+const place = (id: string, ppt = 260, year?: number) => ({
+  name: `c18_${id}${year ? `_${year}` : ''}${ppt < 200 ? '_mid' : ''}`,
+  where: town(id),
+  ppt,
+  all: true,
+  gfx: { fog: false, clouds: false, ...(year ? { year } : {}) },
+});
 
 /** A straight route of tiles between two points, red from step `dangerFrom` (pictures only). */
 function straightRoute(a: [number, number], b: [number, number], dangerFrom: number) {
@@ -36,6 +99,8 @@ const SHOTS: {
   name: string;
   where: [number, number];
   ppt: number;
+  /** Shows every settlement of the year 1000, in sight or not (Phase 18c). */
+  all?: boolean;
   /** Display switches for the shot (see debugGfx in the 3D view), reset afterwards. */
   gfx?: Record<string, unknown>;
   season?: Season;
@@ -143,7 +208,70 @@ const SHOTS: {
   { name: 'p18_england', where: at(-1.0, 52.2), ppt: 40, gfx: { fog: false } },
   { name: 'p18_norway', where: at(8.0, 61.0), ppt: 40, gfx: { fog: false } },
   { name: 'p18_india', where: at(80.5, 25.6), ppt: 40, gfx: { fog: false } },
+  // Phase 18c: towns of every kind of country, and famous places in their time.
+  ...[
+    'constantinople',
+    'rome',
+    'kyiv',
+    'cordoba',
+    'cairo',
+    'jerusalem',
+    'mecca',
+    'baghdad',
+    'kairouan',
+    'kaifeng',
+    'heiankyo',
+    'lhasa',
+    'varanasi',
+    'mataram',
+    'chichenitza',
+    'cholula',
+    'cahokia',
+    'pachacamac',
+    'otuken',
+    'aksum',
+    'ife',
+    'venice',
+    'nidaros',
+    'regensburg',
+    'novgorod',
+    'thessaloniki',
+    'damascus',
+    'nishapur',
+    'koumbisaleh',
+    'chaco',
+    'uluru',
+    'taputapuatea',
+    'yanzhou',
+    'puri',
+    'izumo',
+    'gyeongju',
+    'milan',
+    'zaragoza',
+    'winchester',
+  ].map((id) => place(id)),
+  place('paris', 260, 1300),
+  place('cologne', 260, 1350),
+  place('florence', 260, 1450),
+  place('kyiv', 260, 1100),
+  place('samarkand', 260, 1450),
+  place('thanjavur', 260, 1100),
+  place('madurai', 260, 1250),
+  place('bagan', 260, 1150),
+  place('yasodharapura', 230, 1200),
+  place('jenne', 260, 1300),
+  place('great_zimbabwe', 260, 1300),
+  place('kilwa', 260, 1400),
+  place('kaifeng', 260, 1100),
+  place('constantinople', 90),
+  place('jerusalem', 90),
+  place('mecca', 90),
+  place('kaifeng', 90),
+  place('cholula', 90),
   { name: 'p18_alps_winter', where: at(9.5, 46.2), ppt: 40, season: 'winter', snow: [1, -1] },
+  { name: 'c18_novgorod_winter', where: at(31.3, 58.5), ppt: 200, season: 'winter', snow: [2, -1] },
+  { name: 'c18_regensburg_winter', where: at(12.1, 49), ppt: 200, season: 'winter', snow: [1, -1] },
+  { name: 'c18_regensburg_autumn', where: at(12.1, 49), ppt: 200, season: 'autumn' },
   { name: 'p18_const_winter', where: at(28.9, 40.9), ppt: 60, season: 'winter', snow: [1, -1] },
   // Seasons and weather (Phase 14a task 5).
   {
@@ -260,6 +388,7 @@ try {
     );
   // The first picture is taken twice: the game's own opening (camera, fog of war) can still
   // override the first settings.
+  let allShown = false;
   const wanted = SHOTS.filter((s) => !ONLY || ONLY.includes(s.name));
   for (const s of [...wanted.slice(0, 1), ...wanted]) {
     await page.evaluate(
@@ -284,6 +413,16 @@ try {
           ),
         [s.where[0], s.where[1], s.ppt, s.yaw] as const,
       );
+    if (s.all && !allShown) {
+      allShown = true;
+      await page.evaluate(
+        (l) =>
+          (
+            window as unknown as { __anno: { view: { setMarkers(l: unknown[]): void } } }
+          ).__anno.view.setMarkers(l),
+        MARKERS as unknown[],
+      );
+    }
     if (s.fleets) {
       const list = s.fleets.map((f, i) => ({
         ...f,
@@ -366,6 +505,8 @@ try {
           prosperity: null,
           siege: null,
           moods: {},
+          year: null,
+          clouds: true,
         }),
       );
     console.log(s.name);

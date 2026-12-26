@@ -1,0 +1,222 @@
+/** Phase 18c: town plans, landmarks of the right time, and the people on the roads. */
+import { describe, expect, it } from 'vitest';
+import * as THREE from 'three';
+import { readdirSync, readFileSync } from 'node:fs';
+import { join } from 'node:path';
+import type { Marker } from '@anno/render';
+import regional from '../../../data/cultures/regional.json';
+import { settlementModel } from './settlements.ts';
+import type { HeightField } from './heights.ts';
+import { LANDMARKS, landmarksOf, landmarkStage, PILGRIM_TOWNS } from './landmarks.ts';
+import { HOUSE_CAP, TownPlan, type Family, type PlanInput } from './townPlan.ts';
+import { trackOf, Wayfarers } from './wayfarers.ts';
+
+const W = 80;
+const land = (height: (x: number, z: number) => number): HeightField => {
+  const y = new Float32Array(W * W);
+  const water = new Uint8Array(W * W);
+  for (let r = 0; r < W; r++)
+    for (let c = 0; c < W; c++) {
+      y[r * W + c] = height(c / 2, r / 2);
+      water[r * W + c] = y[r * W + c]! < 0 ? 1 : 0;
+    }
+  return { w: W, h: W, per: 2, y, water };
+};
+const flat = land(() => 0.1);
+
+const root = join(import.meta.dirname, '../../../data/settlements');
+const ids = new Set(
+  (readdirSync(root, { recursive: true }) as string[])
+    .filter((f) => f.endsWith('.json'))
+    .flatMap((f) => JSON.parse(readFileSync(join(root, f), 'utf8')) as { id: string }[])
+    .map((s) => s.id),
+);
+
+const marker = (id: string, look: Partial<NonNullable<Marker['look']>> = {}): Marker => ({
+  id,
+  col: 20,
+  row: 20,
+  label: 'Test',
+  color: '#aa3344',
+  major: true,
+  look: {
+    group: 'latin_west',
+    culture: 'frankish',
+    tier: 4,
+    castle: false,
+    walls: 2,
+    port: false,
+    capital: false,
+    greatCity: false,
+    religion: 'catholic',
+    buildings: {},
+    ...look,
+  },
+});
+
+/** Every number of a model is finite; returns its vertices and size. */
+function measure(o: THREE.Object3D): { n: number; box: THREE.Box3 } {
+  let n = 0;
+  o.traverse((m) => {
+    if (!(m instanceof THREE.Mesh)) return;
+    for (const a of Object.values((m.geometry as THREE.BufferGeometry).attributes))
+      for (const v of a.array as Float32Array)
+        if (!Number.isFinite(v)) throw new Error('a broken number');
+    n += (m.geometry as THREE.BufferGeometry).attributes.position!.count;
+  });
+  return { n, box: new THREE.Box3().setFromObject(o) };
+}
+
+/** A small repeatable stream of numbers. */
+const stream = (seed: number) => () => {
+  seed = (seed * 16807) % 2147483647;
+  return seed / 2147483647;
+};
+const input = (family: Family, tier: number, seed: number, x: Partial<PlanInput> = {}) => ({
+  family,
+  R: 0.2 + tier * 0.03,
+  tier,
+  walled: true,
+  r: stream(seed),
+  dry: () => true,
+  core: 0.05,
+  ...x,
+});
+
+describe('town plans', () => {
+  const families: Family[] = ['radial', 'street', 'grid', 'yards', 'camp'];
+  it('keep every house inside the edge, on dry land and off the walls', () => {
+    for (const family of families)
+      for (let tier = 1; tier <= 6; tier++)
+        for (const seed of [11, 222, 3333]) {
+          const dry = (x: number) => x < 0.12;
+          const plan = new TownPlan(input(family, tier, seed, { dry }));
+          plan.settle(1, 1);
+          expect(plan.plots.length, `${family} ${tier}`).toBeGreaterThan(2);
+          expect(plan.plots.length).toBeLessThanOrEqual(HOUSE_CAP[tier - 1]! * 1.35 + 1);
+          let over = 0;
+          for (const p of plan.plots) {
+            expect(p.x).toBeLessThan(0.12);
+            const d = Math.hypot(p.x, p.z);
+            const edge = plan.edge(Math.atan2(p.z, p.x));
+            // In the wall itself: never. Beyond it: suburbs at the gates, never far.
+            if (Math.abs(d - edge) < 0.004) over++;
+            expect(d, `${family} ${tier}`).toBeLessThan(edge + 0.16);
+          }
+          expect(over, `${family} ${tier}`).toBe(0);
+        }
+  });
+
+  it('differ from town to town but never change for the same town', () => {
+    const lay = (seed: number) => {
+      const p = new TownPlan(input('radial', 4, seed));
+      p.settle(1, 1);
+      return JSON.stringify([p.gates, p.plots]);
+    };
+    expect(lay(5)).toBe(lay(5));
+    expect(lay(5)).not.toBe(lay(6));
+  });
+
+  it('open gates towards the roads', () => {
+    const roads = [0.4, 2.6, 4.7];
+    const plan = new TownPlan(input('radial', 5, 9, { roads }));
+    for (const a of roads)
+      expect(Math.min(...plan.gates.map((g) => Math.abs(Math.sin((g - a) / 2))))).toBeLessThan(
+        0.06,
+      );
+  });
+});
+
+describe('town models', () => {
+  it('build in every culture and size, by the sea and on slopes', () => {
+    const coast = land((x) => (x > 20.6 ? -0.2 : 0.1));
+    const slope = land((x, z) => 0.2 + x * 0.02 + Math.sin(z) * 0.05);
+    for (const c of regional as unknown as { id: string; group: string }[]) {
+      let last = 0;
+      for (const tier of [1, 3, 6]) {
+        const m = marker('some_town', { culture: c.id, group: c.group, tier, port: tier === 3 });
+        const { n, box } = measure(settlementModel(m, tier === 3 ? coast : slope, 20.5, 20.5));
+        expect(n, `${c.id} ${tier}`).toBeGreaterThan(200);
+        // Never so heavy that a screen full of towns slows a small computer.
+        expect(n, `${c.id} ${tier}`).toBeLessThan(90000);
+        expect(box.max.x - box.min.x, `${c.id} ${tier}`).toBeLessThan(4.5);
+        if (tier === 6) expect(n, c.id).toBeGreaterThan(last * 0.8);
+        last = n;
+      }
+    }
+  }, 60_000);
+
+  it('are lighter on Low graphics', () => {
+    const at = (low: boolean) =>
+      measure(settlementModel(marker('rome'), flat, 20.5, 20.5, { low })).n;
+    expect(at(true)).toBeLessThanOrEqual(at(false));
+  });
+});
+
+describe('landmarks', () => {
+  it('belong to real settlements and build without broken numbers', () => {
+    for (const [id, list] of Object.entries(LANDMARKS)) {
+      expect(ids.has(id), id).toBe(true);
+      for (const l of list) {
+        const o = new THREE.Group();
+        for (const g of l.build()) o.add(new THREE.Mesh(g));
+        const { n, box } = measure(o);
+        expect(n, id).toBeGreaterThan(0);
+        expect(n, id).toBeLessThan(30000);
+        // Within the room it asked for (a little over is a flight of steps or an eave).
+        const far = Math.max(-box.min.x, box.max.x, -box.min.z, box.max.z);
+        expect(far, id).toBeLessThan(l.r * 1.7);
+      }
+    }
+  });
+
+  it('show only in their own time', () => {
+    const count = (id: string, year: number, faith = 'catholic') =>
+      landmarksOf(id, year, faith).length;
+    // Nothing whose first year lies ahead is ever shown.
+    for (const [id, list] of Object.entries(LANDMARKS))
+      for (const l of list)
+        if (l.from !== undefined && l.from > 1000)
+          expect(landmarksOf(id, 1000, l.faiths?.[0] ?? 'catholic'), id).not.toContain(l);
+    expect(count('yasodharapura', 1200)).toBeGreaterThan(count('yasodharapura', 1000));
+    expect(landmarkStage('samarkand', 1000)).not.toBe(landmarkStage('samarkand', 1450));
+    expect(landmarkStage('no_such_town', 1000)).toBe('');
+  });
+
+  it('put at most one building at the heart of a town', () => {
+    for (const id of Object.keys(LANDMARKS))
+      for (const year of [1000, 1100, 1200, 1300, 1400, 1500])
+        for (const faith of ['catholic', 'orthodox', 'sunni', 'hindu'])
+          expect(
+            landmarksOf(id, year, faith).filter((l) => l.at === 'centre').length,
+          ).toBeLessThanOrEqual(1);
+  });
+});
+
+describe('people on the roads', () => {
+  const road = (n = 40) => Array.from({ length: n }, (_, i) => [i * 0.25, 10] as const);
+  it('walk the last stretch to the gate only', () => {
+    const t = trackOf({ pts: road(), kind: 'pilgrims', count: 2, gate: 0.6, seed: 0.2 })!;
+    expect(t.to).toBeCloseTo(9.75 - 0.6);
+    expect(t.to - t.from).toBeLessThanOrEqual(5.0001);
+    // Towns too close together: no room to walk.
+    expect(trackOf({ pts: road(4), kind: 'pilgrims', count: 2, gate: 0.6, seed: 0.2 })).toBeNull();
+  });
+
+  it('are shown near the camera, fewer on Low, none when hidden', () => {
+    const w = new Wayfarers(flat, 40);
+    w.setWays([{ pts: road(), kind: 'pilgrims', count: 4, gate: 0.6, seed: 0.2 }]);
+    w.update(10, 7, 10, 12, true, false);
+    const all = w.shown;
+    w.update(10, 7, 10, 12, true, true);
+    expect(all).toBeGreaterThan(w.shown);
+    expect(w.shown).toBeGreaterThan(0);
+    w.update(10, 7, 10, 12, false, false);
+    expect(w.shown).toBe(0);
+    w.dispose();
+  });
+
+  it('go only to towns that exist', () => {
+    for (const id of Object.keys(PILGRIM_TOWNS)) expect(ids.has(id), id).toBe(true);
+  });
+});

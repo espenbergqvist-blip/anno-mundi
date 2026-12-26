@@ -10,6 +10,7 @@
  */
 import * as THREE from 'three';
 import { SURFACE, type RGB } from './geometry.ts';
+import { SEASON_GLSL, seasonW } from './seasons.ts';
 import t0 from '../assets/town/0_plaster.jpg?url';
 import t1 from '../assets/town/1_tiles.jpg?url';
 import t2 from '../assets/town/2_thatch.jpg?url';
@@ -34,11 +35,15 @@ export const S = {
   mud: 6,
   slate: 7,
   brick: 8,
+  /** Growing things (fields, garden trees): no photograph; they turn with the seasons. */
+  field: -1,
+  /** Bare hills and rocks: no photograph and no rows of tiles. */
+  land: -2,
 } as const;
 /** Roofing surfaces: shown only on sloping faces (a wall painted a roof's colour stays plain). */
 const ROOFING = [S.tiles, S.thatch, S.slate];
 /** How many photograph repeats per model unit, per layer (bigger: finer grain). */
-const FREQ = [55, 45, 40, 50, 60, 45, 45, 70];
+const FREQ = [90, 105, 80, 95, 110, 75, 105, 130];
 
 function hsv(c: RGB): { h: number; s: number; v: number } {
   const [r, g, b] = c.map((x) => (c[0] > 1 || c[1] > 1 || c[2] > 1 ? x / 255 : x)) as [
@@ -98,6 +103,32 @@ export function slot(kind: Parameters<typeof surfaceFor>[0], c: RGB): RGB {
   const copy = [c[0], c[1], c[2]] as const;
   SURFACE.set(copy, surfaceFor(kind, c));
   return copy;
+}
+
+/** The land's snow and seasons, shared by `linkTownSeasons` (Phase 18c). */
+const seasons: Record<string, { value: unknown }> = {
+  uSnow: { value: null },
+  uSnowNorth: { value: -1 },
+  uSnowSouth: { value: -1 },
+  uEquatorRow: { value: 0 },
+  uCols: { value: 1 },
+  uRows: { value: 1 },
+  uNoise: { value: null },
+  uSeasonW: seasonW,
+  uWeatherTime: { value: 0 },
+  uFxTime: { value: 0 },
+  uWeatherShow: { value: 0 },
+};
+
+/**
+ * Shares the terrain's snow and seasons with the towns (its uniform objects, so everything blends
+ * together): snow lies on roofs and fields where it lies on the ground, and fields turn with the
+ * year. Call before the first town is drawn.
+ */
+export function linkTownSeasons(t: Readonly<Record<string, unknown>>): void {
+  for (const k of Object.keys(seasons))
+    if (k.startsWith('uSnow') || ['uEquatorRow', 'uCols', 'uRows', 'uNoise'].includes(k))
+      seasons[k] = t[k] as { value: unknown };
 }
 
 const uniforms = {
@@ -166,21 +197,40 @@ export function withTownSurfaces(m: THREE.MeshStandardMaterial, scale: number): 
   const base = m.onBeforeCompile;
   m.onBeforeCompile = (s, r) => {
     base.call(m, s, r);
-    Object.assign(s.uniforms, uniforms);
+    Object.assign(s.uniforms, uniforms, seasons);
     s.vertexShader = s.vertexShader
       .replace(
         '#include <common>',
-        '#include <common>\nattribute float surf;\nvarying float vSurf;',
+        `#include <common>
+attribute float surf;
+varying float vSurf;
+varying float vSnowed;
+uniform sampler2D uSnow, uNoise;
+uniform float uSnowNorth, uSnowSouth, uEquatorRow, uCols, uRows;
+float vnoise(vec2 p) { return texture(uNoise, (p + 0.5) / 256.0).r; }
+${SEASON_GLSL}`,
       )
-      .replace('#include <begin_vertex>', '#include <begin_vertex>\nvSurf = surf;');
+      .replace(
+        '#include <begin_vertex>',
+        `#include <begin_vertex>
+vSurf = surf;
+{
+  vec3 tw = (modelMatrix * vec4(transformed, 1.0)).xyz;
+  vSnowed = seasonalSnow(vec2(mod(tw.x, uCols), tw.z), tw.xz);
+  if (surf < -0.5 && surf > -1.5) vColor.rgb = seasonGrade(vColor.rgb, 72.0 - tw.z / 4.0, 1.0, 0.0, 0.5);
+}`,
+      );
     s.fragmentShader = s.fragmentShader
+      // (Bare hills have no rows of tiles.)
+      .replace('float roof = ', 'float roof = step(-1.5, vSurf) * ')
       .replace(
         '#include <common>',
         `#include <common>
 uniform highp sampler2DArray uTown;
 uniform float uTownMean[${LAYERS}];
 uniform float uTownOn;
-varying float vSurf;`,
+varying float vSurf;
+varying float vSnowed;`,
       )
       .replace(
         '#include <color_fragment>',
@@ -209,11 +259,16 @@ if (uTownOn > 0.5 && vSurf > 0.5) {
     float rel = pow(clamp(lum / max(uTownMean[layer], 0.02), 0.3, 2.0), 1.5);
     // Mostly the grain, a little of the photograph's own hue.
     vec3 hue = tex / max(lum, 0.02);
-    vec3 detail = rel * mix(vec3(1.0), hue, 0.5);
+    vec3 detail = rel * mix(vec3(1.0), hue, 0.16);
     diffuseColor.rgb = mix(diffuseColor.rgb, diffuseColor.rgb * detail, apply);
     // Fired clay weathers to a softer, browner red than its painted colour.
-    if (layer == 1) diffuseColor.rgb = mix(vec3(dot(diffuseColor.rgb, vec3(0.3, 0.55, 0.15))), diffuseColor.rgb, mix(1.0, 0.72, apply));
+    if (layer == 1) diffuseColor.rgb = mix(vec3(dot(diffuseColor.rgb, vec3(0.3, 0.55, 0.15))), diffuseColor.rgb, mix(1.0, 0.78, apply));
   }
+}
+if (vSnowed > 0.0) {
+  // Snow lies on roofs, wall tops and fields; walls and trodden streets show through.
+  float lie = vSnowed * smoothstep(0.35, 0.75, vWN.y) * (vWN.y > 0.985 && vSurf > -0.5 ? 0.55 : 0.8);
+  diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.8, 0.84, 0.9), lie);
 }`,
       );
   };

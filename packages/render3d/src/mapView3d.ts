@@ -15,6 +15,7 @@ import type {
   PathPreview,
   SnowLevels,
   TradeRouteView,
+  RoadView,
 } from '@anno/render';
 import {
   beastGrid,
@@ -29,7 +30,7 @@ import { makeDepthTexture, makeWater, waveTexture } from './water.ts';
 import { makeLandTextures, refreshLandTextures } from './shore.ts';
 import { makeReliefTexture } from './relief.ts';
 import { loadGroundTextures } from './groundTextures.ts';
-import { setTownSurfaces } from './townSurfaces.ts';
+import { linkTownSeasons, setTownSurfaces } from './townSurfaces.ts';
 import { Marches, type Ground, type MarchPoint } from './marching.ts';
 import { siegeCamp } from './siegeCamp.ts';
 import { townMood } from './townMood.ts';
@@ -44,6 +45,8 @@ import { Traffic } from './merchants.ts';
 import { Wildlife } from './wildlife.ts';
 import { cloudShade, cloudShow, cloudTime, makeClouds, paperMix } from './clouds.ts';
 import { settlementModel, siegeRing, townRadius } from './settlements.ts';
+import { landmarkStage, PILGRIM_TOWNS } from './landmarks.ts';
+import { Wayfarers, type Way } from './wayfarers.ts';
 import { agentModel, armyModel } from './armies.ts';
 import { besideTown, clearOfWalls } from './standing.ts';
 import { forestFor } from './forests.ts';
@@ -198,6 +201,7 @@ export async function createMapView3D(host: HTMLElement, opts: MapViewOptions): 
     rows: map.rows,
   });
   linkTreeSeasons(terrain.uniforms);
+  linkTownSeasons(terrain.uniforms as unknown as Record<string, unknown>);
   // The photographed ground materials arrive after the map is shown (art upgrade, step 1).
   void loadGroundTextures()
     .then((g) => {
@@ -340,6 +344,43 @@ export async function createMapView3D(host: HTMLElement, opts: MapViewOptions): 
     terrain.uniforms.uFogOn,
   );
   fxRoot.add(wildlife.group);
+  // Phase 18c: pilgrims and market carts on the roads near towns.
+  const wayfarers = new Wayfarers(field, cols);
+  fxRoot.add(wayfarers.group);
+  let roadList: readonly RoadView[] = [];
+  let waysStale = false;
+  let waysBuilt = 0;
+  function rebuildWays(): void {
+    waysStale = false;
+    const byId = new Map(markers.map((m) => [m.id, m]));
+    const now = debugYear ?? year;
+    const list: Way[] = [];
+    roadList.forEach((r, i) => {
+      for (const [from, to] of [
+        [r.a, r.b],
+        [r.b, r.a],
+      ] as const) {
+        const m = byId.get(to);
+        if (!m || m.besieged || byId.get(from)?.besieged) continue;
+        const holy = (PILGRIM_TOWNS[to] ?? Infinity) <= now;
+        const market = m.look?.buildings?.['markets'] ?? 0;
+        if (!holy && !market) continue;
+        const pts = roads.pathBetween(from, to);
+        if (!pts) {
+          waysStale = true;
+          continue;
+        }
+        const gate = townRadius(m.look?.tier ?? 2) * 0.96;
+        const seed = (i * 0.377) % 1;
+        if (holy) list.push({ pts, kind: 'pilgrims', count: 2, gate, seed });
+        if (market)
+          list.push({ pts, kind: 'market', count: market >= 3 ? 2 : 1, gate, seed: seed + 0.31 });
+      }
+    });
+    wayfarers.setWays(list);
+  }
+  /** Phase 18c: the player's system asks for less motion: life on the map stands still. */
+  const calm = window.matchMedia?.('(prefers-reduced-motion: reduce)');
   let trafficRoutes: readonly TradeRouteView[] = [];
   let trafficStale = false;
   let trafficBuilt = 0;
@@ -880,6 +921,48 @@ export async function createMapView3D(host: HTMLElement, opts: MapViewOptions): 
   /** Screenshots: towns shown content or rioting whatever their order. */
   let debugMoods: Record<string, 'content' | 'riot'> = {};
   let realMarkers: readonly Marker[] = [];
+  /** Phase 18c: the game year (famous buildings stand only in their time). */
+  let year = 1000;
+  let debugYear: number | null = null;
+  /** Phase 18c: the directions of each town's roads, for its gates. */
+  const roadsOf = new Map<string, number[]>();
+  /** Town models kept at once: beyond this, those far from the view are let go. */
+  const MODELS_KEPT = 420;
+  let modelsBuilt = 0;
+  /** Lets a town's model go (it is built again when the camera comes near). */
+  function dropModel(o: { obj: THREE.Object3D }): void {
+    if (o.obj.userData['built'] !== true) return;
+    for (const c of [...o.obj.children]) {
+      if (c.userData['town'] !== true) continue;
+      o.obj.remove(c);
+      c.traverse((k) => {
+        if (k instanceof THREE.Mesh) (k.geometry as THREE.BufferGeometry).dispose();
+      });
+    }
+    o.obj.userData['built'] = false;
+    modelsBuilt--;
+  }
+  function trimModels(): void {
+    if (modelsBuilt <= MODELS_KEPT) return;
+    const far = [...markerObjs.values()]
+      .filter((o) => o.obj.userData['built'] === true)
+      .map((o) => ({ o, d: Math.hypot(wrapX(o.x) - cam.tx, o.z - cam.tz) }))
+      .sort((a, b) => b.d - a.d);
+    const reach = cam.dist * 1.6 + 12;
+    for (const { o, d } of far) {
+      if (modelsBuilt <= MODELS_KEPT * 0.8 || d < reach * 1.15) break;
+      dropModel(o);
+    }
+  }
+  /** Shows famous buildings as they stood in the year now shown. */
+  function restage(before: number): void {
+    const now = debugYear ?? year;
+    if (now === before) return;
+    waysStale = true;
+    for (const [id, o] of markerObjs)
+      if (landmarkStage(id, before) !== landmarkStage(id, now)) dropModel(o);
+    dirty = true;
+  }
   function placeAll(): void {
     const showModels = cam.dist < MODEL_DIST;
     const waiting: { o: { obj: THREE.Object3D; x: number; z: number }; d: number }[] = [];
@@ -919,13 +1002,19 @@ export async function createMapView3D(host: HTMLElement, opts: MapViewOptions): 
                 ...(debugProsperity === null ? {} : { prosperity: debugProsperity }),
               },
             };
-        const model = settlementModel(m, field, o.x, o.z);
+        const model = settlementModel(m, field, o.x, o.z, {
+          year: debugYear ?? year,
+          roads: roadsOf.get(m.id),
+          low: isLow(),
+        });
         model.userData['town'] = true;
         o.obj.add(model);
         o.obj.userData['built'] = true;
+        modelsBuilt++;
         o.obj.visible = true;
       }
       if (n < waiting.length) dirty = true;
+      else trimModels();
     }
     if (dots) {
       dots.visible = !showModels && !cinematic;
@@ -1286,8 +1375,9 @@ export async function createMapView3D(host: HTMLElement, opts: MapViewOptions): 
     water.uniforms.uTime.value = now / 1000;
     riverTime.value = now / 1000;
     cloudTime.value = now / 1000;
-    swayTime.value = now / 1000;
-    smokeTime.value = now / 1000;
+    const lifeT = calm?.matches ? 40 : now / 1000;
+    swayTime.value = lifeT;
+    smokeTime.value = lifeT;
     if (marches.active) {
       marches.update(now / 1000, smokeScale.value);
       marches.group.position.x = Math.round((cam.tx - cols / 2) / cols) * cols;
@@ -1301,13 +1391,19 @@ export async function createMapView3D(host: HTMLElement, opts: MapViewOptions): 
       politicalOn || cinematic ? 0 : 1 - paperMix.value,
     );
     // Roads are routed a few at a time; travellers walk their routes close in.
-    if (roads.work(3)) trafficStale = true;
+    if (roads.work(3)) trafficStale = waysStale = true;
     if (trafficStale && now - trafficBuilt > 700) {
       trafficBuilt = now;
       rebuildTraffic();
     }
-    traffic.update(now / 1000, cam.tx, cam.tz, Math.max(14, cam.dist * 1.3), cam.dist < 75);
-    wildlife.update(now / 1000, cam.tx, cam.tz, cam.dist, !politicalOn);
+    if (waysStale && cam.dist < 45 && now - waysBuilt > 900) {
+      waysBuilt = now;
+      rebuildWays();
+    }
+    traffic.update(lifeT, cam.tx, cam.tz, Math.max(14, cam.dist * 1.3), cam.dist < 75);
+    wayfarers.update(lifeT, cam.tx, cam.tz, Math.max(8, cam.dist), cam.dist < 38, isLow());
+    wildlife.setStill(calm?.matches === true);
+    wildlife.update(lifeT, cam.tx, cam.tz, cam.dist, !politicalOn);
     tradeTime.value = now / 1000;
     const pulse = (Math.sin(now / 260) + 1) / 2;
     for (const [, a] of alertObjs) {
@@ -1401,9 +1497,10 @@ export async function createMapView3D(host: HTMLElement, opts: MapViewOptions): 
         z: m.row + 0.5,
         // A freshly sacked town (Phase 14a) still smoulders: more smoke for a year and a half.
         count:
-          Math.min(5, Math.max(1, (m.look?.tier ?? 2) - 1)) +
+          Math.min(7, Math.max(1, Math.round(((m.look?.tier ?? 2) - 1) * 1.4))) +
           ((m.look?.sackedYearsAgo ?? 99) < 1.5 ? 4 : 0),
         seed: i * 131 + m.col * 7 + m.row,
+        spread: townRadius(m.look?.tier ?? 2) * 0.8,
       }));
     const key = sources.map((s) => `${s.x},${s.z},${s.count}`).join(';');
     if (key === smokeKey) return;
@@ -1440,6 +1537,8 @@ export async function createMapView3D(host: HTMLElement, opts: MapViewOptions): 
       trees?: boolean;
       shadows?: boolean;
       fog?: boolean;
+      /** Screenshots: famous buildings as they stood in this year (null: the game's year). */
+      year?: number | null;
       /** Screenshots: show every town as sacked this many years ago (null: as they are). */
       ruins?: number | null;
       prosperity?: number | null;
@@ -1478,11 +1577,12 @@ export async function createMapView3D(host: HTMLElement, opts: MapViewOptions): 
         if (o.ruins !== undefined) debugRuins = o.ruins;
         if (o.prosperity !== undefined) debugProsperity = o.prosperity;
         // Build every town again with (or without) the ruins.
-        for (const [, mo] of markerObjs) {
-          if (!mo.obj.userData['built']) continue;
-          for (const c of [...mo.obj.children]) if (c.userData['town']) mo.obj.remove(c);
-          mo.obj.userData['built'] = false;
-        }
+        for (const [, mo] of markerObjs) dropModel(mo);
+      }
+      if (o.year !== undefined) {
+        const before = debugYear ?? year;
+        debugYear = o.year;
+        restage(before);
       }
       dirty = true;
     },
@@ -1525,9 +1625,11 @@ export async function createMapView3D(host: HTMLElement, opts: MapViewOptions): 
       rebuildSmoke(list);
       wildlife.setTowns(list);
       markers = [...list];
+      waysStale = true;
       const keep = new Set(list.map((m) => m.id));
       for (const [id, o] of markerObjs)
         if (!keep.has(id)) {
+          dropModel(o);
           settlementRoot.remove(o.obj);
           markerObjs.delete(id);
         }
@@ -1538,7 +1640,10 @@ export async function createMapView3D(host: HTMLElement, opts: MapViewOptions): 
         const old = markerObjs.get(m.id);
         const key = `${m.color}|${JSON.stringify(m.look ?? null)}|${m.major}`;
         if (old && old.obj.userData['key'] === key) continue;
-        if (old) settlementRoot.remove(old.obj);
+        if (old) {
+          dropModel(old);
+          settlementRoot.remove(old.obj);
+        }
         // The model itself is built when the camera comes near (see placeAll).
         const obj = new THREE.Group();
         obj.userData['key'] = key;
@@ -1754,6 +1859,11 @@ export async function createMapView3D(host: HTMLElement, opts: MapViewOptions): 
       nearCache.length = 0;
       dirty = true;
     },
+    setYear(now) {
+      const before = debugYear ?? year;
+      year = now;
+      restage(before);
+    },
     setCauseways(list) {
       const key = JSON.stringify(list);
       if (key === causewayKey) return;
@@ -1930,6 +2040,29 @@ export async function createMapView3D(host: HTMLElement, opts: MapViewOptions): 
     },
     setRoads(list) {
       roads.setRoads(list);
+      roadList = list;
+      waysStale = true;
+      // Phase 18c: a town's gates open towards its neighbours.
+      const at = new Map<string, Set<number>>();
+      for (const v of list) {
+        let dx = v.to.col - v.from.col;
+        if (dx > cols / 2) dx -= cols;
+        if (dx < -cols / 2) dx += cols;
+        const a = Math.round(Math.atan2(v.to.row - v.from.row, dx) * 50) / 50;
+        const b = Math.round(Math.atan2(v.from.row - v.to.row, -dx) * 50) / 50;
+        for (const [id, t] of [
+          [v.a, a],
+          [v.b, b],
+        ] as const)
+          at.set(id, (at.get(id) ?? new Set<number>()).add(t));
+      }
+      for (const [id, set] of at) {
+        const next = [...set].sort((p, q) => p - q);
+        if (roadsOf.get(id)?.join() === next.join()) continue;
+        roadsOf.set(id, next);
+        const o = markerObjs.get(id);
+        if (o) dropModel(o);
+      }
       dirty = true;
     },
     setTradeTraffic(routes) {
@@ -1997,6 +2130,7 @@ export async function createMapView3D(host: HTMLElement, opts: MapViewOptions): 
       cancelAnimationFrame(raf);
       atmosphere.dispose();
       wildlife.dispose();
+      wayfarers.dispose();
       ro.disconnect();
       window.removeEventListener('keydown', onKeyDown);
       window.removeEventListener('keyup', onKeyUp);

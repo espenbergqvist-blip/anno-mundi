@@ -186,6 +186,9 @@ export class Traffic {
    */
   update(t: number, camX: number, camZ: number, radius: number, show: boolean): void {
     let nl = 0;
+    // Close in the caravans are nearer the size of the towns' own people (Phase 18c); farther out
+    // they stay large enough to follow.
+    const walk = 0.8 + 0.8 * Math.min(1, Math.max(0, (radius - 14) / 24));
     this.seaN.fill(0);
     this.wakes.begin();
     if (show) {
@@ -223,14 +226,20 @@ export class Traffic {
             dz = -dz;
           }
           const yaw = Math.atan2(-dz, dx);
+          let sz = z;
           if (path.sea) {
+            // Ships that share a stretch of water keep a little apart.
+            const off = (((path.seed * 7.3 + k * 0.41) % 1) - 0.5) * 0.3 * Math.min(1, d);
+            const len = Math.hypot(dx, dz) || 1;
+            x += (-dz / len) * off;
+            sz += (dx / len) * off;
             const im = this.sea[path.ship]!;
             const n = this.seaN[path.ship]!;
             if (n >= im.instanceMatrix.count) continue;
             const kind = TRADER_KINDS[path.ship]!;
             const sc = TRADER_SCALE[kind];
             const bob = Math.sin(t * 1.7 + k + path.seed) * 0.004;
-            this.p.set(x, (kind === 'trader' ? 0.004 : -0.006) + bob, z);
+            this.p.set(x, (kind === 'trader' ? 0.004 : -0.006) + bob, sz);
             // A gentle roll and pitch on the swell.
             this.e.set(
               Math.sin(t * 1.3 + k * 2 + path.seed * 5) * 0.05,
@@ -242,14 +251,14 @@ export class Traffic {
             this.m.compose(this.p, this.q, this.s.set(sc, sc, sc));
             im.setMatrixAt(n, this.m);
             this.seaN[path.ship] = n + 1;
-            this.wakes.add(x, z, yaw, SPEED_SEA, 0.3);
+            this.wakes.add(x, sz, yaw, SPEED_SEA, 0.3);
           } else {
             if (nl >= MAX) continue;
             // A walking bob.
             const step = Math.abs(Math.sin(t * 9 + k * 2 + path.seed)) * 0.004;
             this.p.set(x, Math.max(0.004, groundAt(this.f, x, z)) + step, z);
             this.q.setFromAxisAngle(this.up, yaw);
-            this.m.compose(this.p, this.q, this.s.set(1.6, 1.6, 1.6));
+            this.m.compose(this.p, this.q, this.s.set(walk, walk, walk));
             this.land.setMatrixAt(nl++, this.m);
           }
         }

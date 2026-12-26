@@ -2,7 +2,7 @@
  * Settlements on the 3D map (Phase 10): small towns built from simple shapes, in the architecture
  * of their culture group, coloured by their regional culture, growing with their size. The main
  * religious building follows the town's faith; capitals have a palace or keep; walls, harbours
- * and the realm's banner show; the eight Great Cities have their own landmarks.
+ * and the realm's banner show; famous places have their own landmarks (landmarks.ts).
  * Everything is original and generated in code.
  */
 import * as THREE from 'three';
@@ -24,15 +24,45 @@ import {
   STUPA,
   type RGB,
   cloth,
-  lin,
   swayMaterial,
 } from './geometry.ts';
+import { riverAt } from './landform.ts';
 import { named, S, slot, withTownSurfaces } from './townSurfaces.ts';
+import { Pen } from './pen.ts';
+import { TownPlan } from './townPlan.ts';
+import { landmarksOf } from './landmarks.ts';
+import {
+  C,
+  church,
+  domed,
+  gompa,
+  hall,
+  mosque,
+  nagara,
+  pagoda,
+  precinct,
+  put,
+  templeCourt,
+  vimana,
+} from './landmarkKits.ts';
+import {
+  drawFields,
+  drawGround,
+  drawHarbour,
+  drawHouse,
+  drawPalm,
+  drawStreets,
+  drawTrees,
+  drawWalls,
+  drawYards,
+  familyOf,
+  type FieldKind,
+} from './townBuild.ts';
 
 type Parts = THREE.BufferGeometry[];
 
 /** Architecture families (one or more per culture group). */
-type Style =
+export type Style =
   | 'latin'
   | 'norse'
   | 'slavic'
@@ -59,7 +89,7 @@ type Style =
   | 'polynesian'
   | 'aboriginal';
 
-interface Pal {
+export interface Pal {
   wall: RGB;
   wall2: RGB;
   roof: RGB;
@@ -97,23 +127,23 @@ const P = (
 // Colours (sRGB 0–255). Shared tones first.
 const LIME: RGB = named([236, 230, 214], S.plaster);
 const CREAM: RGB = named([222, 210, 182], S.plaster);
-const OCHRE: RGB = named([196, 160, 104], S.mud);
-const MUD: RGB = named([176, 120, 78], S.mud);
-const MUD_LIGHT: RGB = named([204, 160, 112], S.mud);
-const TERRACOTTA: RGB = named([172, 82, 52], S.tiles);
+const OCHRE: RGB = named([200, 174, 132], S.plaster);
+const MUD: RGB = named([176, 134, 96], S.mud);
+const MUD_LIGHT: RGB = named([200, 168, 128], S.mud);
+const TERRACOTTA: RGB = named([142, 100, 78], S.tiles);
 const SLATE: RGB = named([86, 92, 104], S.slate);
-const THATCH: RGB = named([160, 132, 78], S.thatch);
-const THATCH_DARK: RGB = named([122, 98, 58], S.thatch);
+const THATCH: RGB = named([152, 132, 96], S.thatch);
+const THATCH_DARK: RGB = named([122, 104, 76], S.thatch);
 const TURF: RGB = named([92, 110, 64], S.none);
 const LOG: RGB = named([112, 78, 48], S.planks);
 const DARK_WOOD: RGB = named([70, 48, 32], S.planks);
 const GREY_STONE: RGB = named([150, 146, 138], S.stone);
-const SANDSTONE: RGB = named([196, 156, 112], S.stone);
-const RED_SANDSTONE: RGB = named([170, 92, 70], S.stone);
-const BRICK: RGB = named([160, 92, 66], S.brick);
+const SANDSTONE: RGB = named([196, 168, 130], S.stone);
+const RED_SANDSTONE: RGB = named([172, 116, 92], S.stone);
+const BRICK: RGB = named([158, 116, 92], S.brick);
 const LEAD: RGB = [120, 128, 136];
-const GOLD: RGB = [214, 172, 64];
-const TURQUOISE: RGB = [58, 150, 160];
+const GOLD: RGB = [194, 160, 84];
+const TURQUOISE: RGB = [80, 142, 146];
 const GREEN_TILE: RGB = named([70, 120, 90], S.tiles);
 const GREY_TILE: RGB = named([104, 110, 116], S.tiles);
 const RED_LACQUER: RGB = [164, 44, 36];
@@ -134,7 +164,7 @@ const CULTURE: Record<string, { style: Style; pal: Pal }> = {
       CREAM,
       [232, 220, 196],
       TERRACOTTA,
-      [150, 70, 46],
+      [126, 90, 72],
       GREY_STONE,
       DARK_WOOD,
       [70, 120, 100],
@@ -148,7 +178,7 @@ const CULTURE: Record<string, { style: Style; pal: Pal }> = {
       OCHRE,
       [214, 182, 140],
       TERRACOTTA,
-      [184, 96, 60],
+      [154, 112, 86],
       [200, 186, 160],
       LOG,
       TERRACOTTA,
@@ -162,7 +192,7 @@ const CULTURE: Record<string, { style: Style; pal: Pal }> = {
       LIME,
       CREAM,
       TERRACOTTA,
-      [190, 104, 62],
+      [160, 118, 90],
       SANDSTONE,
       LOG,
       TERRACOTTA,
@@ -256,7 +286,7 @@ const CULTURE: Record<string, { style: Style; pal: Pal }> = {
       CREAM,
       LIME,
       TERRACOTTA,
-      [190, 104, 62],
+      [160, 118, 90],
       [196, 182, 160],
       LOG,
       BRICK,
@@ -385,15 +415,15 @@ const CULTURE: Record<string, { style: Style; pal: Pal }> = {
   yoruba: {
     style: 'sahel',
     pal: P(
-      [160, 92, 62],
-      [180, 110, 74],
+      named([158, 118, 94], S.mud),
+      named([172, 132, 106], S.mud),
       THATCH,
       THATCH_DARK,
       MUD,
       LOG,
       MUD,
       [40, 60, 140],
-      [150, 96, 66],
+      [146, 110, 84],
     ),
   },
   nubian: {
@@ -476,7 +506,7 @@ const CULTURE: Record<string, { style: Style; pal: Pal }> = {
       [206, 200, 190],
       [150, 146, 140],
       GREY_TILE,
-      [190, 150, 60],
+      THATCH_DARK,
       GREY_STONE,
       RED_LACQUER,
       GREY_TILE,
@@ -680,7 +710,6 @@ function rng(seed: string): () => number {
 /** Towns are modelled at this fraction of their shown size. */
 export const TOWN_SCALE = 2.2;
 const RADIUS = [0.2, 0.26, 0.32, 0.38, 0.44, 0.5];
-const HOUSES = [5, 8, 12, 17, 23, 30];
 
 /** A town's shown radius in tiles (for placing armies at its edge). */
 export function townRadius(tier: number): number {
@@ -688,198 +717,172 @@ export function townRadius(tier: number): number {
 }
 
 // ---------------------------------------------------------------------------------------------
-// Houses
-
-function house(
-  style: Style,
-  pal: Pal,
-  r: () => number,
-  at: [number, number, number],
-  rot: number,
-  s: number,
-): Parts {
-  const [x, y, z] = at;
-  const w = (0.045 + r() * 0.03) * s;
-  const d = (0.035 + r() * 0.02) * s;
-  const h = (0.03 + r() * 0.02) * s;
-  const wallC = r() < 0.75 ? pal.wall : pal.wall2;
-  const roofC = r() < 0.8 ? pal.roof : pal.roof2;
-  const out: Parts = [];
-  // The house front, for doors and windows (box-shaped houses only): its height.
-  let front = 0;
-  switch (style) {
-    case 'latin':
-    case 'slavic':
-    case 'byzantine': {
-      const tall = r() < 0.3 ? 1.6 : 1;
-      out.push(part(box(w, h * tall, d), wallC, [x, y, z], rot));
-      const roofH = style === 'byzantine' ? h * 0.35 : style === 'slavic' ? h * 0.9 : h * 0.7;
-      out.push(part(gable(w * 1.08, d * 1.15, roofH), roofC, [x, y + h * tall, z], rot));
-      front = h * tall;
-      // A chimney on some houses of the colder lands.
-      if (style !== 'byzantine' && r() < 0.45) {
-        const [cx, cz] = turn(rot, w * 0.28, d * 0.18);
-        out.push(
-          part(
-            box(w * 0.1, roofH * 0.9, w * 0.1),
-            pal.stone,
-            [x + cx, y + h * tall + roofH * 0.25, z + cz],
-            rot,
-          ),
-        );
-      }
-      break;
-    }
-    case 'norse': {
-      const L = w * 1.8;
-      out.push(part(box(L, h * 0.7, d), wallC, [x, y, z], rot));
-      out.push(part(gable(L * 1.02, d * 1.25, h * 0.75), roofC, [x, y + h * 0.7, z], rot));
-      break;
-    }
-    case 'islamic':
-    case 'persian':
-    case 'swahili':
-    case 'indian':
-    case 'dravidian':
-    case 'tibetan':
-    case 'meso':
-    case 'pueblo': {
-      const tall = style === 'tibetan' ? 1.4 : r() < 0.35 ? 1.5 : 1;
-      out.push(part(box(w, h * tall, d), wallC, [x, y, z], rot));
-      front = h * tall;
-      // Parapet line, or a small dome on some houses of the dry lands.
-      out.push(
-        part(
-          box(w * 1.02, h * 0.12, d * 1.02),
-          style === 'tibetan' ? pal.wall2 : pal.wall2,
-          [x, y + h * tall, z],
-          rot,
-        ),
-      );
-      if (style === 'persian' && r() < 0.25)
-        out.push(
-          part(cyl(w * 0.08, w * 0.08, h * 0.9), pal.wall2, [x + w * 0.3, y + h * tall, z], rot),
-        );
-      if (style === 'pueblo' && r() < 0.5)
-        out.push(part(box(w * 0.6, h, d * 0.6), wallC, [x, y + h * tall, z], rot));
-      break;
-    }
-    case 'sahel':
-    case 'nubian': {
-      if (r() < 0.45) {
-        // Round house with a conical thatch, or a granary.
-        const rr = w * 0.45;
-        out.push(part(cyl(rr, rr, h, 9), wallC, [x, y, z]));
-        out.push(
-          part(cone(rr * 1.25, h * 0.9, 9), style === 'nubian' ? pal.wall : roofC, [x, y + h, z]),
-        );
-      } else {
-        out.push(part(box(w, h, d), wallC, [x, y, z], rot));
-        if (style === 'nubian' && r() < 0.5)
-          out.push(part(dome(w * 0.28, 8), pal.wall, [x, y + h, z]));
-        else out.push(part(box(w * 1.02, h * 0.1, d * 1.02), pal.wall2, [x, y + h, z], rot));
-      }
-      break;
-    }
-    case 'ethiopian':
-    case 'bantu':
-    case 'amazonian':
-    case 'aboriginal': {
-      const rr = w * (style === 'amazonian' && r() < 0.2 ? 0.9 : 0.45);
-      const hh = style === 'aboriginal' ? h * 0.5 : h;
-      out.push(part(cyl(rr, rr, hh, 9), wallC, [x, y, z]));
-      out.push(
-        part(cone(rr * 1.3, hh * (style === 'amazonian' ? 1.6 : 1.1), 9), roofC, [x, y + hh, z]),
-      );
-      break;
-    }
-    case 'steppe': {
-      const rr = w * 0.42;
-      out.push(part(cyl(rr, rr, h * 0.6, 10), wallC, [x, y, z]));
-      out.push(
-        part(cone(rr * 1.05, h * 0.45, 10), r() < 0.85 ? pal.roof : pal.roof2, [x, y + h * 0.6, z]),
-      );
-      break;
-    }
-    case 'chinese':
-    case 'japanese': {
-      out.push(part(box(w, h, d), wallC, [x, y, z], rot));
-      front = h;
-      out.push(part(eaveRoof(w * 1.25, d * 1.35, h * 0.6), pal.roof, [x, y + h, z], rot));
-      break;
-    }
-    case 'seasia': {
-      // A house on stilts with a steep thatched roof.
-      const post = h * 0.6;
-      for (const [px, pz] of [
-        [-1, -1],
-        [1, -1],
-        [-1, 1],
-        [1, 1],
-      ] as const)
-        out.push(
-          part(
-            box(w * 0.06, post, w * 0.06),
-            pal.wood,
-            [x + px * w * 0.4, y, z + pz * d * 0.4],
-            rot,
-          ),
-        );
-      out.push(part(box(w, h * 0.7, d), wallC, [x, y + post, z], rot));
-      out.push(part(gable(w * 1.15, d * 1.3, h * 1.1), roofC, [x, y + post + h * 0.7, z], rot));
-      break;
-    }
-    case 'andes': {
-      out.push(part(box(w, h * 0.8, d), wallC, [x, y, z], rot));
-      front = h * 0.8;
-      out.push(part(hip(w * 1.1, d * 1.15, h * 0.9), roofC, [x, y + h * 0.8, z], rot));
-      break;
-    }
-    case 'mound': {
-      out.push(part(box(w, h * 0.7, d), wallC, [x, y, z], rot));
-      out.push(part(hip(w * 1.15, d * 1.2, h * 0.9), roofC, [x, y + h * 0.7, z], rot));
-      break;
-    }
-    case 'polynesian': {
-      out.push(part(box(w * 1.2, h * 0.35, d), pal.wood, [x, y, z], rot));
-      out.push(part(gable(w * 1.3, d * 1.4, h * 0.95), roofC, [x, y + h * 0.35, z], rot));
-      break;
-    }
-  }
-  if (front > 0) {
-    // A door and windows on the front, windows on the back (owner request, December 2026: more
-    // detail close in). Upper windows on taller houses.
-    const DOOR: RGB = [64, 44, 30];
-    const PANE: RGB = [46, 40, 36];
-    const at = (lx: number, ly: number, lz: number, g: THREE.BufferGeometry, c: RGB) => {
-      const [ox, oz] = turn(rot, lx, lz);
-      out.push(part(g, c, [x + ox, y + ly, z + oz], rot));
-    };
-    const fz = d / 2 + 0.0012;
-    at(-w * 0.18, 0, fz, box(w * 0.17, front * 0.5, 0.002), DOOR);
-    const rows = front > h * 1.3 ? 2 : 1;
-    for (let row = 0; row < rows; row++) {
-      const wy = front * (rows === 2 ? 0.3 + row * 0.38 : 0.5);
-      for (const lx of row === 0 ? [w * 0.22] : [-w * 0.22, w * 0.22])
-        at(lx, wy, fz, box(w * 0.12, front * 0.15, 0.002), PANE);
-      for (const lx of [-w * 0.22, w * 0.22])
-        at(lx, wy, -fz, box(w * 0.12, front * 0.15, 0.002), PANE);
-    }
-  }
-  return out;
-}
-
-/** A local offset (lx along the house, lz across it) turned by `rot` about the vertical. */
-function turn(rot: number, lx: number, lz: number): [number, number] {
-  const c = Math.cos(rot);
-  const s = Math.sin(rot);
-  return [lx * c + lz * s, -lx * s + lz * c];
-}
-
-// ---------------------------------------------------------------------------------------------
 // Religious buildings, by faith and culture
 
+/**
+ * The town's main house of worship, `s` its size (1: a good-sized town's). Most come from the
+ * landmark kits (Phase 18c), in the manner of the region; the rest are simpler shapes.
+ */
 function worship(look: SettlementLook, style: Style, pal: Pal, s: number, culture: string): Parts {
+  return (
+    worshipKit(look, style, pal, s, culture) ??
+    scaled(plainWorship(look, style, pal, 1, culture), 0.72 * s)
+  );
+}
+
+function scaled(parts: Parts, k: number): Parts {
+  return put(parts, 0, 0, 0, 0, k);
+}
+
+function worshipKit(
+  look: SettlementLook,
+  style: Style,
+  pal: Pal,
+  s: number,
+  culture: string,
+): Parts | null {
+  const rel = look.religion;
+  const big = s > 0.95;
+  if (rel === 'latin_christianity' || (rel === 'judaism' && style === 'latin')) {
+    if (style === 'norse' || (style === 'slavic' && !big)) {
+      const wood = culture === 'gaelic' || culture === 'brythonic' ? pal.stone : pal.wood;
+      const out = church({
+        L: 0.074 * s,
+        W: 0.036 * s,
+        H: 0.024 * s,
+        towers: 'none',
+        wall: wood,
+        roof: pal.roof2,
+      });
+      if (culture === 'gaelic')
+        // A round tower beside the church.
+        out.push(
+          part(cyl(0.0052 * s, 0.0068 * s, 0.07 * s, 10), GREY_STONE, [0.02 * s, 0, 0.03 * s]),
+          part(cone(0.0062 * s, 0.011 * s, 10), GREY_STONE, [0.02 * s, 0.07 * s, 0.03 * s]),
+        );
+      else
+        out.push(
+          part(box(0.013 * s, 0.043 * s, 0.013 * s), wood, [0.04 * s, 0, 0]),
+          part(hip(0.0145 * s, 0.0145 * s, 0.014 * s), pal.roof2, [0.04 * s, 0.043 * s, 0]),
+        );
+      return out;
+    }
+    const south = culture === 'italian' || culture === 'iberian';
+    return church({
+      L: 0.105 * s,
+      W: 0.046 * s,
+      H: 0.031 * s,
+      wall: pal.stone,
+      roof: culture === 'english' ? C.lead : culture === 'frankish' ? SLATE : pal.roof2,
+      towers:
+        culture === 'italian'
+          ? 'apart'
+          : big && culture === 'german'
+            ? 'west2'
+            : big && culture === 'english'
+              ? 'cross'
+              : 'front',
+      spire: culture === 'english' || culture === 'iberian' ? 'flat' : 'cone',
+      transept: big && !south,
+    });
+  }
+  if (
+    rel === 'eastern_orthodox' ||
+    rel === 'church_of_the_east' ||
+    (rel === 'miaphysite' && culture !== 'ethiopian')
+  ) {
+    const cauc = culture === 'caucasian';
+    return domed({
+      W: 0.056 * s,
+      H: (cauc ? 0.042 : 0.034) * s,
+      wall:
+        style === 'slavic'
+          ? big
+            ? LIME
+            : LOG
+          : culture === 'nubian'
+            ? pal.wall
+            : cauc
+              ? pal.stone
+              : BRICK,
+      dome:
+        style === 'slavic'
+          ? big
+            ? pal.dome
+            : LOG
+          : cauc
+            ? pal.stone
+            : culture === 'nubian'
+              ? pal.wall
+              : C.tile,
+      domes: style === 'slavic' && big ? 5 : 1,
+      onion: style === 'slavic',
+      cone: cauc,
+    });
+  }
+  if (rel === 'sunni_islam' || rel === 'shia_islam' || rel === 'ibadi_islam') {
+    if (style === 'sahel' || style === 'swahili' || style === 'seasia' || style === 'steppe')
+      return null;
+    const west = culture === 'andalusi' || culture === 'berber';
+    const east = style === 'persian';
+    const plain = rel === 'ibadi_islam';
+    const minar = west ? ('square' as const) : east ? ('ringed' as const) : ('round' as const);
+    return mosque({
+      W: 0.094 * s,
+      D: 0.082 * s,
+      H: 0.018 * s,
+      wall: pal.wall2,
+      roof: culture === 'andalusi' ? pal.roof : culture === 'berber' ? GREEN_TILE : pal.roof,
+      dome: east && big ? TURQUOISE : pal.wall,
+      ridges: west ? 5 : 0,
+      domes: west ? 0 : 1,
+      iwan: east && big,
+      minarets: plain ? [] : [{ x: 0.42, z: 0.44, h: (big ? 0.085 : 0.066) * s, kind: minar }],
+    });
+  }
+  if (rel === 'hinduism' || rel === 'jainism') {
+    if (style === 'indian') return nagara(0.098 * s, pal.stone, big ? 2 : 1, big);
+    if (style === 'dravidian')
+      return big ? templeCourt(0.088 * s, 0.075 * s, pal.stone, 1) : vimana(0.07 * s, pal.stone);
+    return null;
+  }
+  if (rel === 'buddhism' && style === 'tibetan') return gompa(0.062 * s, 0.042 * s, big ? 2 : 1);
+  if ((style === 'chinese' || style === 'japanese') && big) {
+    const korean = culture === 'korean';
+    return [
+      ...hall(0.066 * s, 0.032 * s, {
+        roof: pal.roof,
+        terraces: 1,
+        double: s > 1.15,
+        wood: pal.wood,
+      }),
+      ...put(
+        pagoda({
+          h: 0.1 * s,
+          tiers: style === 'japanese' ? 3 : korean ? 5 : 7,
+          sides: style === 'japanese' || korean ? 4 : 8,
+          w: 0.026 * s,
+          wall: style === 'japanese' ? DARK_WOOD : korean ? GREY_STONE : BRICK,
+          roof: pal.roof,
+          eave: style === 'japanese' ? 1.95 : 1.4,
+          taper: 0.3,
+        }),
+        0.056 * s,
+        0,
+        0.004,
+      ),
+    ];
+  }
+  return null;
+}
+
+function plainWorship(
+  look: SettlementLook,
+  style: Style,
+  pal: Pal,
+  s: number,
+  culture: string,
+): Parts {
   const out: Parts = [];
   const rel = look.religion;
   const k = s; // scale with town size
@@ -1343,31 +1346,69 @@ function seat(style: Style, pal: Pal, s: number, castle: boolean): Parts {
   const out: Parts = [];
   const k = s;
   switch (style) {
+    case 'byzantine': {
+      if (!castle) {
+        // Halls round a court, a domed throne room and a gallery.
+        const W = 0.09 * k;
+        out.push(...precinct(W * 1.1, W, 0.014 * k, pal.stone, 0.004));
+        out.push(part(box(W * 0.95, 0.024 * k, W * 0.26), pal.wall, [0, 0, -W * 0.3]));
+        out.push(part(gable(W * 0.97, W * 0.3, 0.01 * k), pal.roof, [0, 0.024 * k, -W * 0.3]));
+        for (const s of [1, -1]) {
+          out.push(part(box(W * 0.2, 0.018 * k, W * 0.55), pal.wall2, [s * W * 0.36, 0, W * 0.12]));
+          out.push(
+            part(
+              gable(W * 0.57, W * 0.24, 0.008 * k),
+              pal.roof,
+              [s * W * 0.36, 0.018 * k, W * 0.12],
+              Math.PI / 2,
+            ),
+          );
+        }
+        out.push(part(cyl(W * 0.13, W * 0.13, 0.034 * k, 8), pal.stone, [0, 0, -W * 0.24]));
+        out.push(part(dome(W * 0.14, 14), C.lead, [0, 0.034 * k, -W * 0.24]));
+        break;
+      }
+      return seat('latin', pal, s, castle);
+    }
     case 'latin':
     case 'norse':
-    case 'slavic':
-    case 'byzantine': {
-      // A stone keep with corner turrets (a wooden hall in the north if not a castle).
-      const W = (castle ? 0.09 : 0.07) * k;
-      const H = (castle ? 0.11 : 0.08) * k;
-      out.push(part(box(W, H, W), style === 'norse' && !castle ? DARK_WOOD : pal.stone, [0, 0, 0]));
-      for (const [dx, dz] of [
-        [-1, -1],
-        [1, -1],
-        [-1, 1],
-        [1, 1],
-      ] as const) {
-        out.push(
-          part(cyl(W * 0.14, W * 0.14, H * 1.2, 8), pal.stone, [dx * W * 0.5, 0, dz * W * 0.5]),
-        );
-        out.push(
-          part(cone(W * 0.17, H * 0.35, 8), style === 'slavic' ? pal.roof2 : SLATE, [
-            dx * W * 0.5,
-            H * 1.2,
-            dz * W * 0.5,
-          ]),
-        );
+    case 'slavic': {
+      const stone = style === 'norse' && !castle ? DARK_WOOD : pal.stone;
+      const cap = style === 'slavic' ? pal.roof2 : pal.roof;
+      if (castle) {
+        // A keep in its own ring of walls with round corner towers.
+        const W = 0.092 * k;
+        const H = 0.024 * k;
+        out.push(...precinct(W, W, H, stone, 0.006));
+        for (const [dx, dz] of [
+          [-1, -1],
+          [1, -1],
+          [-1, 1],
+          [1, 1],
+        ] as const) {
+          out.push(
+            part(cyl(W * 0.1, W * 0.115, H * 1.5, 10), stone, [dx * W * 0.5, 0, dz * W * 0.5]),
+          );
+          out.push(part(cone(W * 0.125, H * 0.75, 10), cap, [dx * W * 0.5, H * 1.5, dz * W * 0.5]));
+        }
+        out.push(part(box(W * 0.36, H * 2.5, W * 0.32), stone, [-W * 0.12, 0, -W * 0.14]));
+        out.push(part(box(W * 0.4, H * 0.16, W * 0.36), stone, [-W * 0.12, H * 2.5, -W * 0.14]));
+        out.push(part(box(W * 0.4, H * 0.7, W * 0.2), pal.wall, [W * 0.2, 0, W * 0.26]));
+        out.push(part(gable(W * 0.42, W * 0.24, H * 0.5), cap, [W * 0.2, H * 0.7, W * 0.26]));
+        break;
       }
+      // A great hall with its tower and yard.
+      const W = 0.076 * k;
+      const H = 0.026 * k;
+      out.push(...precinct(W * 1.2, W, H * 0.42, stone, 0.004));
+      out.push(part(box(W * 0.95, H, W * 0.34), stone, [0, 0, -W * 0.24]));
+      out.push(part(gable(W * 0.98, W * 0.4, H * 0.75), cap, [0, H, -W * 0.24]));
+      out.push(part(box(W * 0.24, H * 2, W * 0.24), stone, [W * 0.42, 0, -W * 0.22]));
+      out.push(part(hip(W * 0.28, W * 0.28, H * 0.85), cap, [W * 0.42, H * 2, -W * 0.22]));
+      out.push(part(box(W * 0.24, H * 0.6, W * 0.5), pal.wall, [-W * 0.42, 0, W * 0.16]));
+      out.push(
+        part(gable(W * 0.52, W * 0.28, H * 0.42), cap, [-W * 0.42, H * 0.6, W * 0.16], Math.PI / 2),
+      );
       break;
     }
     case 'islamic':
@@ -1377,31 +1418,35 @@ function seat(style: Style, pal: Pal, s: number, castle: boolean): Parts {
     case 'swahili':
     case 'indian':
     case 'dravidian': {
-      // A walled palace (or a kasbah tower for a castle).
-      const W = 0.1 * k;
-      out.push(part(box(W, 0.04 * k, W), pal.wall2, [0, 0, 0]));
-      out.push(part(box(W * 0.5, 0.08 * k, W * 0.5), pal.wall, [0, 0, 0]));
-      for (const [dx, dz] of [
-        [-1, -1],
-        [1, 1],
-      ] as const)
+      // A walled palace: a domed hall across the back of its court, rooms down the sides; a
+      // castle has a stout corner tower as well.
+      const W = 0.096 * k;
+      const h = 0.021 * k;
+      out.push(...precinct(W, W, h * 0.82, pal.wall2, 0.005));
+      out.push(part(box(W * 0.9, h, W * 0.26), pal.wall, [0, 0, -W * 0.34]));
+      out.push(part(box(W * 0.3, h * 1.45, W * 0.3), pal.wall, [0, 0, -W * 0.32]));
+      out.push(part(box(W * 0.13, h * 0.95, 0.0016), [58, 48, 42], [0, 0, -W * 0.169]));
+      if (style !== 'sahel')
+        out.push(part(dome(W * 0.125, 14), pal.dome, [0, h * 1.45, -W * 0.32]));
+      for (const s of [1, -1])
+        out.push(part(box(W * 0.16, h * 0.72, W * 0.6), pal.wall, [s * W * 0.4, 0, W * 0.1]));
+      out.push(part(box(W * 0.16, 0.0024, W * 0.3), WATER, [0, 0, W * 0.12]));
+      if (castle)
         out.push(
           part(
-            cyl(W * 0.12, W * 0.16, castle ? 0.11 * k : 0.07 * k, 4),
-            pal.wall,
-            [dx * W * 0.45, 0, dz * W * 0.45],
+            cyl(W * 0.15, W * 0.19, 0.062 * k, 4),
+            pal.wall2,
+            [W * 0.42, 0, W * 0.42],
             Math.PI / 4,
           ),
         );
-      if (style === 'indian' || style === 'dravidian')
-        out.push(part(dome(W * 0.14, 8), pal.dome, [0, 0.08 * k, 0]));
       break;
     }
     case 'chinese':
     case 'japanese':
     case 'tibetan': {
       // A palace hall on a raised terrace (or a stepped fortress for Tibet).
-      const W = 0.12 * k;
+      const W = 0.086 * k;
       if (style === 'tibetan') {
         for (let i = 0; i < 3; i++)
           out.push(
@@ -1415,13 +1460,7 @@ function seat(style: Style, pal: Pal, s: number, castle: boolean): Parts {
       }
       out.push(part(box(W * 1.2, 0.015 * k, W * 0.8), GREY_STONE, [0, 0, 0]));
       out.push(part(box(W, 0.035 * k, W * 0.55), pal.wood, [0, 0.015 * k, 0]));
-      out.push(
-        part(
-          eaveRoof(W * 1.35, W * 0.85, 0.035 * k),
-          style === 'chinese' && pal.roof2[0] > 150 ? pal.roof2 : pal.roof,
-          [0, 0.05 * k, 0],
-        ),
-      );
+      out.push(part(eaveRoof(W * 1.35, W * 0.85, 0.035 * k), pal.roof, [0, 0.05 * k, 0]));
       if (castle && style === 'japanese') {
         out.push(part(box(W * 0.5, 0.03 * k, W * 0.4), LIME, [0, 0.085 * k, 0]));
         out.push(part(eaveRoof(W * 0.7, W * 0.55, 0.025 * k), pal.roof, [0, 0.115 * k, 0]));
@@ -1470,233 +1509,11 @@ function seat(style: Style, pal: Pal, s: number, castle: boolean): Parts {
   return out;
 }
 
-function walls(style: Style, pal: Pal, R: number, level: number): Parts {
-  const out: Parts = [];
-  const h = 0.028 + level * 0.012;
-  const palisade = [
-    'norse',
-    'steppe',
-    'mound',
-    'amazonian',
-    'polynesian',
-    'seasia',
-    'ethiopian',
-  ].includes(style);
-  const mud = ['sahel', 'nubian', 'swahili'].includes(style);
-  const color = palisade ? LOG : mud ? pal.wall : style === 'bantu' ? pal.stone : pal.stone;
-  if (style === 'chinese' || style === 'japanese') {
-    // A square city wall with corner towers and gatehouses.
-    const S = R * 1.05;
-    for (const [dx, dz, w, d] of [
-      [0, -S, S * 2, 0.02],
-      [0, S, S * 2, 0.02],
-      [-S, 0, 0.02, S * 2],
-      [S, 0, 0.02, S * 2],
-    ] as const)
-      out.push(part(box(w, h, d), GREY_STONE, [dx, 0, dz]));
-    for (const [dx, dz] of [
-      [-S, -S],
-      [S, -S],
-      [-S, S],
-      [S, S],
-      [0, S],
-      [0, -S],
-    ] as const) {
-      out.push(part(box(0.05, h * 1.4, 0.05), GREY_STONE, [dx, 0, dz]));
-      out.push(part(eaveRoof(0.07, 0.07, 0.025), pal.roof, [dx, h * 1.4, dz]));
-    }
-    return out;
-  }
-  const n = Math.max(10, Math.round(R * 60));
-  const towerEvery = palisade ? 4 : 3;
-  for (let i = 0; i < n; i++) {
-    const a = (i / n) * Math.PI * 2;
-    const a2 = ((i + 1) / n) * Math.PI * 2;
-    const x0 = Math.cos(a) * R;
-    const z0 = Math.sin(a) * R;
-    const x1 = Math.cos(a2) * R;
-    const z1 = Math.sin(a2) * R;
-    const len = Math.hypot(x1 - x0, z1 - z0);
-    const mx = (x0 + x1) / 2;
-    const mz = (z0 + z1) / 2;
-    const rot = -Math.atan2(z1 - z0, x1 - x0);
-    if (palisade) {
-      out.push(part(box(len, h * 0.9, 0.012), color, [mx, 0, mz], rot));
-    } else {
-      out.push(part(box(len * 1.02, h, 0.016), color, [mx, 0, mz], rot));
-    }
-    if (i % towerEvery === 0) {
-      if (palisade) out.push(part(box(0.03, h * 1.5, 0.03), LOG, [x0, 0, z0], rot));
-      else {
-        out.push(part(cyl(0.022, 0.026, h * 1.4, 8), color, [x0, 0, z0]));
-        if (style === 'latin' || style === 'slavic')
-          out.push(
-            part(cone(0.03, h * 0.6, 8), style === 'slavic' ? pal.roof2 : SLATE, [x0, h * 1.4, z0]),
-          );
-      }
-    }
-  }
-  return out;
-}
-
-// ---------------------------------------------------------------------------------------------
-// Harbours and boats
-
-function boat(style: Style, pal: Pal, at: [number, number, number], rot: number): Parts {
-  const out: Parts = [];
-  const [x, y, z] = at;
-  const hull = style === 'norse' ? DARK_WOOD : LOG;
-  out.push(part(box(0.11, 0.015, 0.03), hull, [x, y, z], rot));
-  if (style === 'amazonian' || style === 'polynesian' || style === 'mound' || style === 'meso')
-    return out;
-  out.push(part(cyl(0.002, 0.002, 0.08, 4), DARK_WOOD, [x, y + 0.015, z], rot));
-  const sail: RGB =
-    style === 'norse'
-      ? [170, 50, 40]
-      : style === 'chinese' || style === 'japanese'
-        ? [170, 120, 70]
-        : [232, 224, 204];
-  if (
-    style === 'islamic' ||
-    style === 'persian' ||
-    style === 'swahili' ||
-    style === 'indian' ||
-    style === 'dravidian'
-  )
-    out.push(part(cone(0.035, 0.07, 3), sail, [x, y + 0.03, z], rot, [1, 1, 0.12]));
-  else out.push(part(box(0.004, 0.05, 0.06), sail, [x, y + 0.035, z], rot + Math.PI / 2));
-  void pal;
-  return out;
-}
-
-// ---------------------------------------------------------------------------------------------
-// Great Cities (owner decision, Phase 7: the eight cities of the Long campaign)
-
-function landmark(id: string, pal: Pal): Parts | null {
-  const out: Parts = [];
-  switch (id) {
-    case 'constantinople': {
-      // A vast domed church with half-domes, and the land walls.
-      out.push(part(box(0.2, 0.08, 0.17), [196, 160, 130], [0, 0, 0]));
-      out.push(part(cyl(0.07, 0.07, 0.03, 20), [196, 160, 130], [0, 0.08, 0]));
-      out.push(part(dome(0.08, 20), LEAD, [0, 0.11, 0]));
-      out.push(part(dome(0.05, 14), LEAD, [0.08, 0.08, 0]));
-      out.push(part(dome(0.05, 14), LEAD, [-0.08, 0.08, 0]));
-      return out;
-    }
-    case 'baghdad': {
-      // The Round City: concentric walls around a green dome.
-      for (let i = 0; i < 28; i++) {
-        const a = (i / 28) * Math.PI * 2;
-        out.push(
-          part(
-            box(0.06, 0.04, 0.015),
-            pal.wall2,
-            [Math.cos(a) * 0.25, 0, Math.sin(a) * 0.25],
-            -a + Math.PI / 2,
-          ),
-        );
-      }
-      out.push(part(box(0.09, 0.06, 0.09), pal.wall, [0, 0, 0]));
-      out.push(part(dome(0.06, 16), GREEN_TILE, [0, 0.06, 0]));
-      return out;
-    }
-    case 'cairo': {
-      // A congregational mosque with several minarets, and the Nile palaces.
-      out.push(part(box(0.2, 0.05, 0.16), LIME, [0, 0, 0]));
-      out.push(part(dome(0.05, 14), SANDSTONE, [0, 0.05, 0]));
-      for (const [dx, dz] of [
-        [-0.09, -0.07],
-        [0.09, -0.07],
-        [0.09, 0.07],
-      ] as const) {
-        out.push(part(cyl(0.012, 0.016, 0.17, 10), LIME, [dx, 0, dz]));
-        out.push(part(cone(0.013, 0.03, 10), SANDSTONE, [dx, 0.17, dz]));
-      }
-      return out;
-    }
-    case 'kaifeng': {
-      // A tall brick pagoda and a palace hall.
-      for (let i = 0; i < 11; i++) {
-        const sc = 1 - i * 0.05;
-        out.push(part(cyl(0.035 * sc, 0.035 * sc, 0.025, 8), [120, 100, 80], [0.1, i * 0.03, 0]));
-        out.push(part(cyl(0.05 * sc, 0.05 * sc, 0.005, 8), GREY_TILE, [0.1, i * 0.03 + 0.025, 0]));
-      }
-      out.push(part(box(0.16, 0.04, 0.09), RED_LACQUER, [-0.08, 0, 0]));
-      out.push(part(eaveRoof(0.22, 0.14, 0.05), [200, 160, 60], [-0.08, 0.04, 0]));
-      return out;
-    }
-    case 'cordoba': {
-      // A great mosque: a long hall of many roofs and a square minaret.
-      for (let i = 0; i < 6; i++)
-        out.push(
-          part(gable(0.04, 0.22, 0.025), TERRACOTTA, [-0.1 + i * 0.04, 0.05, 0], Math.PI / 2),
-        );
-      out.push(part(box(0.24, 0.05, 0.22), CREAM, [0, 0, 0]));
-      out.push(part(box(0.04, 0.2, 0.04), SANDSTONE, [0.15, 0, 0.12]));
-      out.push(part(dome(0.02, 8), GOLD, [0.15, 0.2, 0.12]));
-      return out;
-    }
-    case 'rome': {
-      // A great basilica and the ruined amphitheatre.
-      out.push(part(box(0.22, 0.07, 0.08), CREAM, [0, 0, 0]));
-      out.push(part(gable(0.22, 0.09, 0.04), TERRACOTTA, [0, 0.07, 0]));
-      for (let i = 0; i < 20; i++) {
-        const a = (i / 20) * Math.PI * 2;
-        const hh = i % 5 === 0 ? 0.03 : 0.07;
-        out.push(
-          part(
-            box(0.035, hh, 0.02),
-            [200, 186, 160],
-            [0.25 + Math.cos(a) * 0.1, 0, 0.2 + Math.sin(a) * 0.07],
-            -a + Math.PI / 2,
-          ),
-        );
-      }
-      return out;
-    }
-    case 'yasodharapura': {
-      // A great temple-mountain with five towers and a moat.
-      out.push(part(box(0.5, 0.004, 0.5), [60, 110, 140], [0, 0, 0]));
-      for (let i = 0; i < 4; i++)
-        out.push(
-          part(box(0.34 - i * 0.07, 0.03, 0.34 - i * 0.07), [150, 140, 118], [0, i * 0.03, 0]),
-        );
-      out.push(part(PRANG, [150, 140, 118], [0, 0.12, 0], 0, [0.05, 0.12, 0.05]));
-      for (const [dx, dz] of [
-        [-1, -1],
-        [1, -1],
-        [-1, 1],
-        [1, 1],
-      ] as const)
-        out.push(part(PRANG, [150, 140, 118], [dx * 0.08, 0.09, dz * 0.08], 0, [0.03, 0.08, 0.03]));
-      return out;
-    }
-    case 'thanjavur': {
-      // The great vimana: a tall stepped pyramidal tower.
-      out.push(part(box(0.18, 0.04, 0.18), [206, 176, 130], [0, 0, 0]));
-      for (let i = 0; i < 12; i++)
-        out.push(
-          part(
-            box(0.14 - i * 0.01, 0.022, 0.14 - i * 0.01),
-            i % 2 ? [214, 186, 140] : [196, 164, 120],
-            [0, 0.04 + i * 0.022, 0],
-          ),
-        );
-      out.push(part(dome(0.025, 10), GOLD, [0, 0.304, 0]));
-      return out;
-    }
-  }
-  return null;
-}
-
 // ---------------------------------------------------------------------------------------------
 
 // ---------------------------------------------------------------------------------------------
 // Phase 10b: what the town has built, and each culture's own details around it
 
-type FieldKind =
-  'strips' | 'paddy' | 'terrace' | 'oasis' | 'millet' | 'chinampa' | 'milpa' | 'taro' | 'herd';
 const FIELD: Record<string, FieldKind> = {
   chinese: 'paddy',
   japanese: 'paddy',
@@ -1727,14 +1544,8 @@ const FIELD: Record<string, FieldKind> = {
   turkic_steppe: 'herd',
   mongolic: 'herd',
 };
-const WHEAT: RGB = [200, 172, 92];
 const GREEN_FIELD: RGB = [110, 142, 62];
-const PLOUGH: RGB = [124, 96, 62];
-const PADDY: RGB = [96, 160, 130];
-const PADDY2: RGB = [120, 176, 104];
-const WATER: RGB = [70, 120, 150];
-const MILLET: RGB = [194, 162, 84];
-const PALM_GREEN: RGB = [70, 120, 56];
+const WATER: RGB = [80, 112, 122];
 const AWNINGS: RGB[] = [
   [200, 60, 50],
   [230, 180, 60],
@@ -1743,10 +1554,6 @@ const AWNINGS: RGB[] = [
   [170, 80, 150],
 ];
 
-const palm = (x: number, y: number, z: number, h = 0.06): Parts => [
-  part(cyl(0.003, 0.005, h, 5), LOG, [x, y, z]),
-  part(cone(0.026, 0.012, 6), PALM_GREEN, [x, y + h, z]),
-];
 const animal = (c: RGB, x: number, y: number, z: number, rot: number, k = 1): Parts => [
   part(box(0.016 * k, 0.008 * k, 0.007 * k), c, [x, y + 0.006 * k, z], rot),
   part(
@@ -1756,103 +1563,6 @@ const animal = (c: RGB, x: number, y: number, z: number, rot: number, k = 1): Pa
     rot,
   ),
 ];
-
-function field(
-  kind: FieldKind,
-  x: number,
-  y: number,
-  z: number,
-  rot: number,
-  sz: number,
-  r: () => number,
-): Parts {
-  const out: Parts = [];
-  const flat = (w: number, d: number, c: RGB, ox = 0, oz = 0, h = 0.003) => {
-    const cx = x + ox * Math.cos(rot) + oz * Math.sin(rot);
-    const cz = z - ox * Math.sin(rot) + oz * Math.cos(rot);
-    out.push(part(box(w, h, d), c, [cx, y, cz], rot));
-  };
-  switch (kind) {
-    case 'strips':
-      for (let i = 0; i < 3; i++)
-        flat(
-          sz,
-          sz / 3.3,
-          [WHEAT, GREEN_FIELD, PLOUGH][Math.floor(r() * 3)]!,
-          0,
-          ((i - 1) * sz) / 3,
-        );
-      break;
-    case 'paddy':
-      for (let i = 0; i < 2; i++)
-        for (let j = 0; j < 2; j++)
-          flat(
-            sz / 2.2,
-            sz / 2.2,
-            (i + j) % 2 ? PADDY : PADDY2,
-            ((i - 0.5) * sz) / 2,
-            ((j - 0.5) * sz) / 2,
-          );
-      break;
-    case 'terrace':
-      for (let i = 0; i < 3; i++)
-        flat(
-          sz * (1 - i * 0.25),
-          sz * 0.3,
-          i % 2 ? GREEN_FIELD : [130, 150, 70],
-          0,
-          (i - 1) * sz * 0.22,
-          0.006 + i * 0.006,
-        );
-      break;
-    case 'oasis':
-      flat(sz, sz * 0.7, GREEN_FIELD);
-      out.push(...palm(x - sz * 0.3, y, z), ...palm(x + sz * 0.3, y, z + sz * 0.2));
-      break;
-    case 'millet':
-      out.push(part(cyl(sz * 0.45, sz * 0.45, 0.003, 10), MILLET, [x, y, z]));
-      if (r() < 0.5)
-        out.push(
-          part(cyl(0.008, 0.009, 0.012, 7), MUD, [x + sz * 0.5, y, z]),
-          part(cone(0.012, 0.01, 7), THATCH, [x + sz * 0.5, y + 0.012, z]),
-        );
-      break;
-    case 'chinampa':
-      for (let i = 0; i < 4; i++)
-        flat(sz, sz / 7, i % 2 ? WATER : GREEN_FIELD, 0, ((i - 1.5) * sz) / 5);
-      break;
-    case 'milpa':
-      flat(sz, sz * 0.8, [150, 130, 80]);
-      for (let i = 0; i < 6; i++)
-        out.push(
-          part(
-            cone(0.006, 0.014, 4),
-            [80, 140, 50],
-            [x + (r() - 0.5) * sz * 0.8, y + 0.003, z + (r() - 0.5) * sz * 0.6],
-          ),
-        );
-      break;
-    case 'taro':
-      flat(sz * 0.7, sz * 0.7, [70, 120, 70]);
-      flat(sz * 0.3, sz * 0.3, WATER, sz * 0.5, 0);
-      break;
-    case 'herd':
-      for (let i = 0; i < 5; i++) {
-        const sheep = r() < 0.6;
-        out.push(
-          ...animal(
-            sheep ? [230, 226, 214] : [120, 84, 52],
-            x + (r() - 0.5) * sz,
-            y,
-            z + (r() - 0.5) * sz,
-            r() * 6.28,
-          ),
-        );
-      }
-      break;
-  }
-  return out;
-}
 
 const VINE: Set<string> = new Set([
   'italian',
@@ -1902,49 +1612,39 @@ function details(
   gy: (dx: number, dz: number) => number,
   seaDir: number,
   wet: (dx: number, dz: number) => boolean,
+  plan: TownPlan,
+  pen: Pen,
   id = '',
 ): Parts {
   const out: Parts = [];
   const b = look.buildings ?? {};
-  const seen = !!look.buildings;
-  const tier = Math.min(6, Math.max(1, look.tier));
-  // Angles around the town, away from the water.
-  const dry = (a: number) =>
-    seaDir < 0 || Math.abs(Math.atan2(Math.sin(a - seaDir), Math.cos(a - seaDir))) > 0.9;
-  // A place on dry land around the town (null when the town is hemmed in by water).
-  const spot = (d: number): [number, number, number, number] => {
-    for (let k = 0; k < 24; k++) {
-      const a = r() * Math.PI * 2;
-      const dd = d * (k < 12 ? 1 : 0.8);
-      const dx = Math.cos(a) * dd;
-      const dz = Math.sin(a) * dd;
-      if (!dry(a) || wet(dx, dz)) continue;
-      return [dx, gy(dx, dz), dz, a];
-    }
-    return [NaN, 0, 0, 0];
+  // A free place at about `d` from the middle (inside the edge when d < R), found by the plan so
+  // nothing stands in the way of anything else (null numbers when the town is hemmed in).
+  const spot = (d: number, rad = 0.034): [number, number, number, number] => {
+    const p = plan.spot(d < R ? (d / R) * 0.94 : d / R, rad);
+    return p ? [p.x, gy(p.x, p.z), p.z, p.a] : [NaN, 0, 0, 0];
   };
-  // Fields: more with each farm level (towns out of sight show the fields of 1000).
-  const farms = seen ? (b['farms'] ?? 0) : tier >= 2 ? 1 : 0;
-  const kind = FIELD[culture] ?? 'strips';
-  // Prosperity (Phase 14a): a thriving town works more land, a troubled one leaves some fallow.
+  // Kept free for building work, whether or not there is any: the houses never shift for it.
+  const site = spot(R * 0.5, 0.022);
   const thrive = look.prosperity ?? 1;
-  const nFields = Math.max(1, (farms > 0 ? 2 + farms * 3 : 1) + (thrive - 1) * 2);
-  for (let i = 0; i < nFields; i++) {
-    const [dx, y, dz, a] = spot(R * (1.2 + r() * 0.8));
-    out.push(...field(kind, dx, y + 0.001, dz, -a + (r() - 0.5) * 0.5, 0.07 + r() * 0.04, r));
-  }
   // Market stalls in the square; a covered market or caravanserai at higher levels.
   const markets = b['markets'] ?? 0;
   const stalls = markets * 3 + (markets > 0 || thrive >= 2 ? Math.max(0, thrive - 1) * 2 : 0);
-  for (let i = 0; i < stalls; i++) {
-    const a = (i / stalls) * Math.PI * 2 + r() * 0.3;
-    const dx = Math.cos(a) * R * 0.38;
-    const dz = Math.sin(a) * R * 0.38;
-    const y = gy(dx, dz);
-    out.push(part(box(0.018, 0.01, 0.014), LOG, [dx, y, dz], -a));
-    out.push(
-      part(gable(0.022, 0.018, 0.008), AWNINGS[i % AWNINGS.length]!, [dx, y + 0.01, dz], -a),
-    );
+  if (stalls > 0) {
+    const sq = plan.spot(0.3, 0.02 + Math.min(12, stalls) * 0.0021);
+    if (sq)
+      for (let i = 0; i < stalls; i++) {
+        const a = i * 2.399963;
+        const d = (0.012 + Math.min(12, stalls) * 0.0021) * Math.sqrt((i + 0.4) / stalls);
+        const x = sq.x + Math.cos(a) * d;
+        const z = sq.z + Math.sin(a) * d;
+        const y = gy(x, z);
+        const c = AWNINGS[i % AWNINGS.length]!;
+        const rot = Math.floor(r() * 4) * 0.785;
+        pen.foot = NaN;
+        pen.box([x, y, z], 0.0076, 0.0034, 0.004, rot, LOG);
+        pen.gable([x, y + 0.0066, z], 0.009, 0.0066, 0.0024, rot, c, c, 0.0004);
+      }
   }
   if (markets >= 2) {
     const [dx, y, dz, a] = spot(R * 0.62);
@@ -1960,26 +1660,6 @@ function details(
     } else {
       out.push(part(box(0.09, 0.025, 0.035), pal.wall2, [dx, y, dz], -a));
       out.push(part(gable(0.09, 0.04, 0.02), pal.roof, [dx, y + 0.025, dz], -a));
-    }
-  }
-  // Roads leading out (paved from level 2).
-  const roads = b['roads'] ?? 0;
-  for (let i = 0; i < (roads > 0 ? 3 : 0); i++) {
-    const a = (i / 3) * Math.PI * 2 + 0.4;
-    if (!dry(a)) continue;
-    for (let k = 0; k < 6; k++) {
-      const d = R * (0.35 + k * 0.28);
-      const dx = Math.cos(a) * d;
-      const dz = Math.sin(a) * d;
-      if (wet(dx, dz)) break;
-      out.push(
-        part(
-          box(R * 0.3, 0.003, 0.01 + roads * 0.003),
-          roads >= 2 ? [150, 146, 136] : [140, 118, 84],
-          [dx, gy(dx, dz) + 0.002, dz],
-          -a,
-        ),
-      );
     }
   }
   // Military buildings.
@@ -2109,11 +1789,7 @@ function details(
   const health = b['health'] ?? 0;
   if (health >= 1)
     for (let i = 0; i < 2 + health; i++) {
-      const a = r() * Math.PI * 2;
-      const d = R * (0.25 + r() * 0.4);
-      const dx = Math.cos(a) * d;
-      const dz = Math.sin(a) * d;
-      const y = gy(dx, dz);
+      const [dx, y, dz] = spot(R * (0.25 + r() * 0.4), 0.012);
       out.push(part(cyl(0.009, 0.01, 0.01, 8), pal.stone, [dx, y, dz]));
       out.push(part(cyl(0.006, 0.006, 0.002, 8), WATER, [dx, y + 0.009, dz]));
       out.push(
@@ -2189,7 +1865,7 @@ function details(
   }
   // Building work: scaffolding beside the square.
   if (look.constructing) {
-    const [dx, y, dz, a] = spot(R * 0.5);
+    const [dx, y, dz, a] = site;
     for (const [ox, oz] of [
       [-0.015, -0.015],
       [0.015, -0.015],
@@ -2216,7 +1892,7 @@ function details(
   }
   if (OLIVE.has(culture))
     for (let i = 0; i < 5; i++) {
-      const [dx, y, dz] = spot(R * (1.3 + r() * 0.5));
+      const [dx, y, dz] = spot(R * (1.3 + r() * 0.5), 0.012);
       out.push(
         part(cyl(0.002, 0.003, 0.012, 4), LOG, [dx, y, dz]),
         part(new THREE.IcosahedronGeometry(0.012, 0), [126, 140, 104], [dx, y + 0.016, dz]),
@@ -2224,20 +1900,26 @@ function details(
     }
   if (PALMS.has(culture))
     for (let i = 0; i < 5; i++) {
-      const [dx, y, dz] = spot(R * (1.15 + r() * 0.6));
-      out.push(...palm(dx, y, dz));
+      const [dx, y, dz] = spot(R * (1.15 + r() * 0.6), 0.008);
+      if (Number.isFinite(dx)) drawPalm(pen, [dx, y, dz], 0.03 + r() * 0.014);
     }
   if (HAY.has(culture))
     for (let i = 0; i < 4; i++) {
-      const [dx, y, dz] = spot(R * (1.3 + r() * 0.5));
+      const [dx, y, dz] = spot(R * (1.3 + r() * 0.5), 0.012);
       out.push(part(cone(0.008, 0.012, 7), [214, 186, 100], [dx, y, dz]));
     }
   if (BAOBAB.has(culture))
     for (let i = 0; i < 2; i++) {
       const [dx, y, dz] = spot(R * (1.4 + r() * 0.5));
       out.push(
-        part(cyl(0.008, 0.011, 0.04, 7), [140, 120, 104], [dx, y, dz]),
-        part(cyl(0.03, 0.025, 0.008, 8), [86, 116, 56], [dx, y + 0.04, dz]),
+        part(cyl(0.0045, 0.0075, 0.026, 8), [136, 118, 102], [dx, y, dz]),
+        part(
+          new THREE.IcosahedronGeometry(0.015, 1),
+          [98, 112, 62],
+          [dx, y + 0.031, dz],
+          0,
+          [1.25, 0.42, 1.25],
+        ),
       );
     }
   switch (culture) {
@@ -2308,14 +1990,14 @@ function details(
     case 'maya': {
       // White causeways (sacbeob) leading out of the town.
       for (const a of [0.8, 3.6]) {
-        if (!dry(a)) continue;
-        for (let k = 0; k < 5; k++) {
-          const d = R * (1.05 + k * 0.3);
-          const dx = Math.cos(a) * d;
-          const dz = Math.sin(a) * d;
-          if (wet(dx, dz)) break;
-          out.push(part(box(R * 0.32, 0.005, 0.02), [232, 226, 206], [dx, gy(dx, dz), dz], -a));
+        const line: [number, number][] = [];
+        for (let d = R * 0.7; d < R * 2.4; d += 0.03) {
+          const at: [number, number] = [Math.cos(a) * d, Math.sin(a) * d];
+          if (wet(at[0], at[1])) break;
+          line.push(at);
         }
+        pen.foot = NaN;
+        if (line.length > 4) pen.strip(line, 0.015, gy, 0.0036, [214, 206, 184]);
       }
       break;
     }
@@ -2376,7 +2058,7 @@ function details(
     }
     case 'andes':
       for (let i = 0; i < 4; i++) {
-        const [dx, y, dz] = spot(R * (1.3 + r() * 0.5));
+        const [dx, y, dz] = spot(R * (1.3 + r() * 0.5), 0.012);
         out.push(...animal([200, 178, 140], dx, y, dz, r() * 6.28));
       }
       break;
@@ -2618,8 +2300,24 @@ const TOWN_MAT = swayMaterial(
 );
 withTownSurfaces(TOWN_MAT, TOWN_SCALE);
 
+/** What the map knows of a town beyond its marker (Phase 18c). */
+export interface TownSetting {
+  /** The game year: landmarks show only while they stand. */
+  year?: number;
+  /** Directions of the roads to its neighbours (radians, x east and z south): its gates. */
+  roads?: readonly number[] | undefined;
+  /** Low graphics (the ground is drawn coarser there). */
+  low?: boolean;
+}
+
 /** Builds a settlement model, sitting on the terrain around (x, z). */
-export function settlementModel(m: Marker, f: HeightField, x: number, z: number): THREE.Object3D {
+export function settlementModel(
+  m: Marker,
+  f: HeightField,
+  x: number,
+  z: number,
+  setting: TownSetting = {},
+): THREE.Object3D {
   const look: SettlementLook = m.look ?? {
     group: 'latin_west',
     culture: 'frankish',
@@ -2632,102 +2330,75 @@ export function settlementModel(m: Marker, f: HeightField, x: number, z: number)
     religion: 'latin_christianity',
   };
   const { style, pal } = cultureOf(look, m.col, m.row);
+  // Separate streams of seeded numbers: a new farm must not move the houses.
   const r = rng(m.id);
+  const rPlan = rng(`${m.id}:plan`);
+  const rHouse = rng(`${m.id}:houses`);
+  const rLand = rng(`${m.id}:land`);
   const y0 = groundAt(f, x, z);
   // Towns are modelled small and shown TOWN_SCALE times larger, so they read at campaign zoom.
+  const land = landMesh(f, setting.low ? 1 : 0.5);
   const gy = (dx: number, dz: number) =>
-    (groundAt(f, x + dx * TOWN_SCALE, z + dz * TOWN_SCALE) - y0) / TOWN_SCALE;
+    (land(x + dx * TOWN_SCALE, z + dz * TOWN_SCALE) - y0) / TOWN_SCALE;
+  const form = f.form;
+  // Buildable ground: clear of the sea and of the rivers' banks.
+  const dryAt = (dx: number, dz: number) => {
+    const wx = x + dx * TOWN_SCALE;
+    const wz = z + dz * TOWN_SCALE;
+    return heightAt(f, wx, wz) > 0.012 && !(form && riverAt(form, wx, wz) > 0.86);
+  };
   const tier = Math.min(6, Math.max(1, look.tier));
   const R = RADIUS[tier - 1]!;
-  const s = 0.8 + tier * 0.12;
+  const culture = CULTURE[look.culture] ? look.culture : (GROUP_DEFAULT[look.group] ?? '');
+  const b = look.buildings ?? {};
+  const thrive = look.prosperity ?? 1;
   const parts: Parts = [];
+  const pen = new Pen();
   // After a sack (Phase 14a): fresh ruins, fading as the town rebuilds over about eight years.
   const ruin = sackRuin(look.sackedYearsAgo);
-  if (ruin > 0)
-    parts.push(part(cyl(R * 0.95, R * 0.97, 0.003, 28), scorch(pal.ground, ruin), [0, -0.0005, 0]));
-  // The town's ground: a patch of trodden earth or paving.
-  // A patch of trodden ground or paving under bigger towns (villages sit on the open land).
-  if (tier >= 3) {
-    // Warm, worn paving or earth rather than a flat grey (graphics pass).
-    const g = pal.ground;
-    const warm: RGB = [
-      Math.round(g[0] * 0.55 + 150 * 0.45),
-      Math.round(g[1] * 0.55 + 126 * 0.45),
-      Math.round(g[2] * 0.55 + 96 * 0.45),
-    ];
-    parts.push(part(cyl(R * 0.8, R * 0.82, 0.004, 28), warm, [0, -0.002, 0]));
-  }
-  // Centre: the Great City landmark, or the main religious building.
-  const culture = CULTURE[look.culture] ? look.culture : (GROUP_DEFAULT[look.group] ?? '');
-  const lm = look.greatCity ? landmark(m.id, pal) : null;
-  // What is built (owner request, December 2026): the house of worship grows with its level
-  // (shrine, church, cathedral), and the seat of power with the government building.
-  const built = look.buildings;
-  const worshipLevel = built
+  const wallLevel = look.castle ? Math.max(1, look.walls) : look.walls;
+
+  // What stands at the centre: a famous place's own building, or the main house of worship, which
+  // grows with its level (owner request, December 2026).
+  const marks = landmarksOf(m.id, setting.year ?? 1000, look.religion);
+  const heart = marks.find((l) => l.at === 'centre');
+  const worshipLevel = look.buildings
     ? Math.max(
         0,
-        ...Object.keys(built)
+        ...Object.keys(b)
           .filter((k) => k.startsWith('worship_'))
-          .map((k) => built[k] ?? 0),
+          .map((k) => b[k] ?? 0),
       )
     : -1;
-  const worshipScale = worshipLevel < 0 ? 1 : ([0.5, 0.72, 1, 1.32][worshipLevel] ?? 1.32);
-  const govLevel = built ? (built['core_government'] ?? 0) : -1;
-  const centre = lm ?? worship(look, style, pal, s * worshipScale, culture);
-  const cy0 = gy(0, 0);
-  centre.forEach((g) => g.translate(0, cy0, 0));
-  parts.push(...centre);
-  // The seat of power: capitals and castles.
-  if (look.capital || look.castle || tier >= 5 || govLevel >= 3) {
-    const a = r() * Math.PI * 2;
-    const dx = Math.cos(a) * R * 0.55;
-    const dz = Math.sin(a) * R * 0.55;
-    // A residence, palace or imperial court: larger with each government level (capitals at least a palace).
-    const gl = govLevel < 0 ? 0 : Math.max(govLevel, look.capital ? 4 : 0);
-    const seatScale = govLevel < 0 ? 1 : 0.7 + gl * 0.1;
-    const seatParts = seat(style, pal, s * seatScale, look.castle);
-    const yy = gy(dx, dz);
-    seatParts.forEach((g) => g.translate(dx, yy, dz));
-    parts.push(...seatParts);
-  }
-  // Streets of trodden earth or paving leading out from the centre to the gates (towns of size 2+).
-  if (tier >= 2) {
-    const streets = tier >= 5 ? 6 : tier >= 3 ? 4 : 3;
-    const turnA = r() * Math.PI;
-    for (let i = 0; i < streets; i++) {
-      const a = turnA + (i / streets) * Math.PI * 2;
-      for (let k = 0; k < 4; k++) {
-        const d = R * (0.22 + k * 0.22);
-        const dx = Math.cos(a) * d;
-        const dz = Math.sin(a) * d;
-        parts.push(
-          part(
-            box(R * 0.24, 0.002, 0.016 + tier * 0.002),
-            tier >= 4 ? PAVING : DIRT,
-            [dx, gy(dx, dz) + 0.0005, dz],
-            -a,
-          ),
-        );
-      }
-    }
-  }
-  // Houses on rings around the centre.
-  const n = HOUSES[tier - 1]!;
-  for (let i = 0; i < n; i++) {
-    const a = r() * Math.PI * 2;
-    const d = R * (0.35 + 0.62 * Math.sqrt(r()));
-    const dx = Math.cos(a) * d;
-    const dz = Math.sin(a) * d;
-    const rot = style === 'chinese' || style === 'japanese' ? 0 : -a + (r() - 0.5) * 0.6;
-    const hp = house(style, pal, r, [dx, gy(dx, dz), dz], rot, s);
-    // Burnt shells after a sack (chosen without drawing from `r`, so the town keeps its plan).
-    if (ruin > 0 && unit(m.id, i) < ruin * 0.6)
-      parts.push(...burnt(hp, gy(dx, dz), [dx, dz], m.id, i));
-    else parts.push(...hp);
-  }
-  // Walls (castles always have some), at their current level.
-  const wallLevel = look.castle ? Math.max(1, look.walls) : look.walls;
-  if (wallLevel > 0) parts.push(...walls(style, pal, R * 1.08, wallLevel));
+  const worshipSize =
+    (0.56 + tier * 0.1) * (worshipLevel < 0 ? 1 : ([0.6, 0.8, 1, 1.24][worshipLevel] ?? 1.24));
+  const middle = heart ? heart.build() : worship(look, style, pal, worshipSize, culture);
+  // A landmark never takes more room than its town has.
+  const fit = heart ? Math.min(1, (R * 0.62) / heart.r) : 1;
+  if (fit < 1) put(middle, 0, 0, 0, 0, fit);
+  const core = heart ? heart.r * fit * 0.92 : 0.026 + 0.034 * worshipSize;
+
+  const family = familyOf(style, tier);
+  const plan = new TownPlan({
+    family,
+    R,
+    tier,
+    walled: wallLevel > 0,
+    r: rPlan,
+    dry: dryAt,
+    roads: setting.roads,
+    core: Math.min(core, R * 0.6),
+    order: ORDER[culture] ?? 0,
+  });
+  /** Stands finished parts on the ground at a place, shaded towards their feet. */
+  const stand = (list: Parts, dx: number, dz: number, rot = 0): void => {
+    const y = gy(dx, dz);
+    for (const g of list) groundShade(g, () => 0);
+    parts.push(...put(list, dx, y, dz, rot));
+  };
+  const facing = family === 'grid' ? 0 : EAST.has(look.religion) ? 0 : (rPlan() - 0.5) * 0.5;
+  stand(middle, 0, 0, facing);
+
   // Which way is the water (for the harbour, and to keep fields off it)?
   let seaDir = -1;
   {
@@ -2745,74 +2416,228 @@ export function settlementModel(m: Marker, f: HeightField, x: number, z: number)
       }
     }
   }
-  const b = look.buildings ?? {};
-  // A harbour on the side facing the water: more piers and ships with each port level.
-  if (look.port && seaDir >= 0) {
-    const level = Math.max(1, b['ports'] ?? 1);
-    const sea = -y0 / TOWN_SCALE;
-    for (let i = 0; i < Math.min(3, level); i++) {
-      const a = seaDir + (i - (Math.min(3, level) - 1) / 2) * 0.35;
-      const dx = Math.cos(a);
-      const dz = Math.sin(a);
-      parts.push(
-        part(box(0.1, 0.008, 0.018), LOG, [dx * (R + 0.05), sea + 0.006, dz * (R + 0.05)], -a),
-      );
-      parts.push(...boat(style, pal, [dx * (R + 0.15), sea + 0.004, dz * (R + 0.15) + 0.04], -a));
+  // The other famous buildings.
+  for (const l of marks) {
+    if (l === heart) continue;
+    const k = l.at === 'inside' ? Math.min(1, (R * 0.42) / l.r) : 1;
+    if (l.at === 'shore') {
+      // On the nearest water's edge, sea or river, facing it.
+      let best = { a: 0, d: Infinity };
+      for (let i = 0; i < 48; i++) {
+        const a = (i / 48) * Math.PI * 2;
+        for (let d = R * 0.3; d < Math.min(best.d, R * 2.6); d += 0.012)
+          if (!dryAt(Math.cos(a) * d, Math.sin(a) * d)) best = { a, d };
+      }
+      if (best.d < Infinity) {
+        const dx = Math.cos(best.a) * (best.d - 0.014);
+        const dz = Math.sin(best.a) * (best.d - 0.014);
+        plan.taken.push({ x: dx, z: dz, r: l.r * 0.6 });
+        stand(l.build(), dx, dz, Math.PI / 2 - best.a);
+        continue;
+      }
     }
-    // Prosperity (Phase 14a): more boats lying off the quay in a thriving port.
-    const moored = Math.max(0, (look.prosperity ?? 1) - 1) * 2;
-    for (let i = 0; i < moored; i++) {
-      const a = seaDir + (unit(m.id, 40 + i) - 0.5) * 1.1;
-      const d = R + 0.24 + unit(m.id, 50 + i) * 0.14;
-      parts.push(
-        ...boat(
-          style,
-          pal,
-          [Math.cos(a) * d, sea + 0.004, Math.sin(a) * d],
-          -a + unit(m.id, 60 + i),
-        ),
-      );
-    }
-    if (level >= 3) {
-      // A lighthouse at the harbour mouth.
-      const dx = Math.cos(seaDir + 0.7) * (R + 0.06);
-      const dz = Math.sin(seaDir + 0.7) * (R + 0.06);
-      parts.push(part(cyl(0.012, 0.016, 0.11, 8), pal.stone, [dx, gy(dx, dz), dz]));
-      parts.push(part(cyl(0.01, 0.01, 0.015, 8), [255, 214, 120], [dx, gy(dx, dz) + 0.11, dz]));
-    }
+    const p = plan.spot(l.at === 'inside' ? 0.62 : 1.3, l.r * k * 0.86);
+    if (!p) continue;
+    // (Their fronts look south, towards the way the map is usually seen.)
+    const rot = family === 'grid' ? 0 : (rPlan() - 0.5) * 0.7;
+    stand(put(l.build(), 0, 0, 0, 0, k), p.x, p.z, rot);
+  }
+  // The seat of power: capitals and castles, larger with each government level.
+  const govLevel = look.buildings ? (b['core_government'] ?? 0) : -1;
+  if (look.capital || look.castle || tier >= 5 || govLevel >= 3) {
+    const gl = govLevel < 0 ? 0 : Math.max(govLevel, look.capital ? 4 : 0);
+    const size = (0.62 + tier * 0.05) * (govLevel < 0 ? 1 : 0.7 + gl * 0.1);
+    const p = plan.spot(family === 'grid' ? 0.5 : 0.7, 0.056 * size);
+    if (p) stand(seat(style, pal, size, look.castle), p.x, p.z, family === 'grid' ? 0 : -p.a);
   }
   // Water at a point or anywhere within a small reach of it (a field's or yard's size).
-  const wet = (dx: number, dz: number) => {
-    for (const [ox, oz] of [
-      [0, 0],
-      [0.14, 0],
-      [-0.14, 0],
-      [0, 0.14],
-      [0, -0.14],
-    ] as const)
-      if (heightAt(f, x + (dx + ox) * TOWN_SCALE, z + (dz + oz) * TOWN_SCALE) < 0.006) return true;
-    return false;
-  };
+  const wet = (dx: number, dz: number) =>
+    !dryAt(dx, dz) ||
+    !dryAt(dx + 0.05, dz) ||
+    !dryAt(dx - 0.05, dz) ||
+    !dryAt(dx, dz + 0.05) ||
+    !dryAt(dx, dz - 0.05);
   // Rebuilding after a sack shows scaffolding, as building work does.
   const lookNow = ruin > 0.05 && ruin < 0.9 ? { ...look, constructing: true } : look;
-  parts.push(...details(lookNow, style, culture, pal, R, r, gy, seaDir, wet, m.id));
+  const extra = details(lookNow, style, culture, pal, R, r, gy, seaDir, wet, plan, pen, m.id);
+  for (const g of extra) groundShade(g, gy);
+  parts.push(...extra);
+
+  // The houses fill what room is left; more of them in a thriving town, fewer in a troubled one.
+  plan.settle(1, 0.88 + thrive * 0.1);
+  const city = Math.max(0, Math.min(1, (tier - 2) / 3.2));
+  plan.plots.forEach((p, i) => {
+    const near = 1 - Math.min(1, Math.hypot(p.x, p.z) / R);
+    drawHouse(pen, style, culture, pal, p, gy, rHouse, {
+      city: p.suburb ? city * 0.2 : city * (0.45 + near * 0.75),
+      burnt: ruin > 0 && unit(m.id, i) < ruin * 0.62,
+    });
+  });
+  drawYards(pen, plan, style, gy);
+  // The town's ground: worn earth or paving inside the walls, and its streets, better laid with
+  // each level of roads.
+  const ground: RGB = ruin > 0 ? scorch(pal.ground, ruin) : worn(pal.ground);
+  if ((tier >= 3 && wallLevel > 0) || ruin > 0) drawGround(pen, plan, gy, ground);
+  const roads = b['roads'] ?? 0;
+  if (tier >= 2 || roads > 0)
+    drawStreets(
+      pen,
+      plan,
+      gy,
+      roads >= 2 || tier >= 5 ? PAVED : EARTH_ROAD,
+      roads > 0 ? (roads >= 2 ? C.stone : C.earth) : null,
+    );
+  if (wallLevel > 0)
+    drawWalls(pen, plan, style, pal, gy, {
+      level: wallLevel,
+      ...(m.id === 'constantinople' && seaDir >= 0 ? { double: true, sea: seaDir } : {}),
+    });
+
+  // Fields: more with each farm level (towns out of sight show the fields of 1000).
+  const farms = look.buildings ? (b['farms'] ?? 0) : tier >= 2 ? 1 : 0;
+  const kind = FIELD[culture] ?? 'strips';
+  const nFields =
+    style === 'aboriginal' ? 0 : Math.max(1, (farms > 0 ? 2 + farms * 2 : 1) + (thrive - 1) * 2);
+  const free = (dx: number, dz: number) =>
+    dryAt(dx, dz) &&
+    Math.hypot(dx, dz) > plan.edge(Math.atan2(dz, dx)) + 0.03 &&
+    plan.fromStreet(dx, dz) > 0.006 &&
+    plan.clear(dx, dz, 0) &&
+    plan.plots.every((p) => !p.suburb || Math.hypot(p.x - dx, p.z - dz) > 0.024);
+  const tilled: [number, number][] = [];
+  for (let i = 0, tries = 0; i < nFields && tries < nFields * 14; tries++) {
+    const a = rLand() * Math.PI * 2;
+    const size = 0.115 + rLand() * 0.045;
+    const d = plan.edge(a) + size * 0.72 + 0.03 + (tries / (nFields * 14)) * R * 0.9;
+    const dx = Math.cos(a) * d;
+    const dz = Math.sin(a) * d;
+    if (!free(dx, dz) || tilled.some((q) => Math.hypot(q[0] - dx, q[1] - dz) < size * 1.35))
+      continue;
+    tilled.push([dx, dz]);
+    drawFields(pen, kind, [dx, dz], -a + (rLand() - 0.5) * 0.6, size, gy, free, rLand);
+    i++;
+  }
+  // Trees in the gardens and lanes.
+  const dryLand = ['islamic', 'persian', 'sahel', 'nubian', 'pueblo', 'steppe'].includes(style);
+  if (style !== 'steppe' && ruin < 0.6)
+    drawTrees(
+      pen,
+      plan,
+      gy,
+      Math.round((family === 'yards' ? 10 : 6) + tier * (family === 'yards' ? 7 : 4)),
+      dryLand,
+      rLand,
+    );
+
+  // A harbour on the side facing the water: more piers and ships with each port level, and more
+  // boats in a thriving port (Phase 14a).
+  if (look.port && seaDir >= 0) {
+    const level = Math.max(1, b['ports'] ?? (tier >= 5 ? 2 : 1));
+    const sea = -y0 / TOWN_SCALE;
+    drawHarbour(
+      pen,
+      style,
+      plan,
+      seaDir,
+      sea,
+      Math.min(3, level),
+      1 + level * 2 + Math.max(0, thrive - 1) * 3,
+      pal.stone,
+      gy,
+      rng(`${m.id}:harbour`),
+    );
+    if (level >= 3) {
+      // A lighthouse at the harbour mouth.
+      const a = seaDir + 0.7;
+      const d = plan.edge(a) + 0.03;
+      const lx = Math.cos(a) * d;
+      const lz = Math.sin(a) * d;
+      const ly = gy(lx, lz);
+      pen.foot = ly;
+      pen.drum([lx, ly - 0.006, lz], 0.0105, 0.0072, 0.07, 10, pal.stone, pal.stone);
+      pen.drum([lx, ly + 0.064, lz], 0.0052, 0.0052, 0.007, 8, [255, 214, 120]);
+      pen.drum([lx, ly + 0.071, lz], 0.0072, 0, 0.0056, 8, C.lead);
+    }
+  }
   // The realm's banner over the centre.
   const banner = new THREE.Color(m.color);
   const bannerRGB: RGB = [banner.r, banner.g, banner.b];
-  const poleH = 0.12 + tier * 0.03;
-  parts.push(part(cyl(0.003, 0.003, poleH, 5), DARK_WOOD, [R * 0.15, cy0, -R * 0.15]));
+  const poleH = 0.1 + tier * 0.02;
+  const px = Math.min(core, R * 0.6) * 0.92;
+  const py = gy(px, -px * 0.5);
+  parts.push(part(cyl(0.0016, 0.0016, poleH, 5), DARK_WOOD, [px, py, -px * 0.5]));
   parts.push(
-    cloth(box(0.002, 0.035, 0.06), bannerRGB, [R * 0.15, cy0 + poleH - 0.04, -R * 0.15 + 0.03]),
+    cloth(box(0.0016, 0.024, 0.042), bannerRGB, [px, py + poleH - 0.026, -px * 0.5 + 0.021]),
   );
-  const geometry = mergeParts(parts);
-  groundShade(geometry);
-  const mesh = new THREE.Mesh(geometry, TOWN_MAT);
+  const drawn = pen.geometry();
+  if (drawn) parts.push(drawn);
+  const mesh = new THREE.Mesh(mergeParts(parts), TOWN_MAT);
   mesh.castShadow = true;
   mesh.receiveShadow = true;
   mesh.scale.setScalar(TOWN_SCALE);
   const group = new THREE.Group();
   group.add(mesh);
   return group;
+}
+
+/** How regular each people laid out its lanes (0 crooked … 1 straight). */
+const ORDER: Record<string, number> = {
+  andes: 0.8,
+  central_mexican: 0.9,
+  dravidian: 0.6,
+  north_indian: 0.2,
+  german: 0.25,
+};
+/** Faiths whose houses of worship are shown lying the same way everywhere. */
+const EAST: ReadonlySet<string> = new Set([
+  'latin_christianity',
+  'eastern_orthodox',
+  'miaphysite',
+  'church_of_the_east',
+]);
+const EARTH_ROAD: RGB = [158, 134, 100];
+const PAVED: RGB = named([164, 154, 134], S.stone);
+
+/**
+ * The height of the land as it is drawn: the near ground's own triangles (terrain.ts builds one
+ * vertex every `step` samples), so fields, streets and walls lie on it exactly instead of on the
+ * smoother true height, which it cuts across on slopes.
+ */
+export function landMesh(f: HeightField, step: number): (x: number, z: number) => number {
+  const known = new Map<number, number>();
+  const cell = step / f.per;
+  const off = 0.5 / f.per;
+  const at = (i: number, j: number): number => {
+    const key = j * 100_003 + i;
+    let y = known.get(key);
+    if (y === undefined) known.set(key, (y = groundAt(f, i * cell + off, j * cell + off)));
+    return y;
+  };
+  return (x, z) => {
+    const fx = (x - off) / cell;
+    const fz = (z - off) / cell;
+    const i = Math.floor(fx);
+    const j = Math.floor(fz);
+    const u = fx - i;
+    const v = fz - j;
+    const b = at(i + 1, j);
+    const c = at(i, j + 1);
+    if (u + v <= 1) {
+      const a = at(i, j);
+      return a + (b - a) * u + (c - a) * v;
+    }
+    const d = at(i + 1, j + 1);
+    return d + (c - d) * (1 - u) + (b - d) * (1 - v);
+  };
+}
+
+/** The colour of trodden ground: the culture's own, warmed and worn. */
+function worn(g: RGB): RGB {
+  return [
+    Math.round(g[0] * 0.55 + 152 * 0.45),
+    Math.round(g[1] * 0.55 + 132 * 0.45),
+    Math.round(g[2] * 0.55 + 100 * 0.45),
+  ];
 }
 
 /** How ruined a town is (1: just sacked, 0: rebuilt), from the years since its sack. Exported for tests. */
@@ -2843,60 +2668,20 @@ function unit(id: string, i: number): number {
 }
 
 /**
- * A house burnt in a sack: its walls stand at half height, blackened, the roof fallen in, with
- * rubble around it. `base` is the ground height and `at` the house's place.
- */
-function burnt(house: Parts, base: number, at: [number, number], id: string, i: number): Parts {
-  const out: Parts = [];
-  const char = lin(CHAR);
-  for (const g of house) {
-    const pos = g.getAttribute('position');
-    const col = g.getAttribute('color');
-    // (Linear colour: char is so dark that even a little of the old colour shows through.)
-    // Charred: no photographed surface (its hue would bring the tiles' red back).
-    const surf = g.getAttribute('surf');
-    for (let k = 0; k < pos.count; k++) {
-      pos.setY(k, base + (pos.getY(k) - base) * 0.38);
-      if (surf) surf.setX(k, 0);
-      col.setXYZ(
-        k,
-        col.getX(k) * 0.03 + char[0] * 0.97,
-        col.getY(k) * 0.03 + char[1] * 0.97,
-        col.getZ(k) * 0.03 + char[2] * 0.97,
-      );
-    }
-    g.computeVertexNormals();
-    out.push(g);
-  }
-  for (let k = 0; k < 3; k++) {
-    const a = unit(id, i * 7 + k) * Math.PI * 2;
-    const d = 0.02 + unit(id, i * 11 + k) * 0.02;
-    out.push(
-      part(
-        box(0.008, 0.004, 0.006),
-        k === 0 ? CHAR : GREY_STONE,
-        [at[0] + Math.cos(a) * d, base, at[1] + Math.sin(a) * d],
-        a,
-      ),
-    );
-  }
-  return out;
-}
-
-/**
  * Soft shade where walls meet the ground (graphics pass): the lower part of every wall, tower and
  * house side is darker, as light is blocked near the ground, which settles the buildings into the
  * land. Upward-facing surfaces (roofs, the town's ground) keep their colour.
  */
-function groundShade(g: THREE.BufferGeometry): void {
+function groundShade(g: THREE.BufferGeometry, gy: (x: number, z: number) => number): void {
   const pos = g.getAttribute('position');
   const nrm = g.getAttribute('normal');
   const col = g.getAttribute('color');
-  if (!pos || !nrm || !col) return;
+  if (!pos || !nrm || !col || !pos.count || !Number.isFinite(pos.getX(0))) return;
+  const foot = gy(pos.getX(0), pos.getZ(0));
   for (let i = 0; i < pos.count; i++) {
     if (nrm.getY(i) > 0.85) continue;
-    const t = Math.min(1, Math.max(0, pos.getY(i) / 0.05));
-    const k = 0.58 + 0.42 * t * t * (3 - 2 * t);
+    const t = Math.min(1, Math.max(0, (pos.getY(i) - foot) / 0.022));
+    const k = 0.6 + 0.4 * t * t * (3 - 2 * t);
     col.setXYZ(i, col.getX(i) * k, col.getY(i) * k, col.getZ(i) * k);
   }
   col.needsUpdate = true;

@@ -19,6 +19,8 @@ export interface SmokeSource {
   /** Number of chimneys (1–5). */
   count: number;
   seed: number;
+  /** How far from the middle the chimneys stand (world units; default a small town's). */
+  spread?: number;
 }
 
 const PUFFS = 7;
@@ -30,9 +32,9 @@ export function buildSmoke(sources: readonly SmokeSource[]): THREE.Points | null
     for (let c = 0; c < s.count; c++) {
       // Chimneys scattered over the town (in the town's footprint, drawn 2.2 times larger).
       const a = ((s.seed * 7919 + c * 2654435761) % 6283) / 1000;
-      const r = 0.08 + (((s.seed * 31 + c * 17) % 100) / 100) * 0.3;
+      const r = (s.spread ?? 0.38) * (0.2 + (((s.seed * 31 + c * 37) % 100) / 100) * 0.8);
       for (let p = 0; p < PUFFS; p++) {
-        pos.push(s.x + Math.cos(a) * r, s.y + 0.1, s.z + Math.sin(a) * r);
+        pos.push(s.x + Math.cos(a) * r, s.y + 0.06, s.z + Math.sin(a) * r);
         seed.push(c * 0.37 + p / PUFFS + ((s.seed % 97) / 97) * 0.13);
       }
     }
@@ -53,13 +55,13 @@ void main() {
   vLife = life;
   vec3 p = position;
   // Rising, slowing as it cools, and leaning away with the wind.
-  p.y += sqrt(life) * 0.45;
+  p.y += sqrt(life) * 0.42;
   p.x += life * life * 0.35 + sin(seed * 40.0 + life * 3.0) * 0.03;
   p.z += life * 0.12;
   vec4 mv = modelViewMatrix * vec4(p, 1.0);
   gl_Position = projectionMatrix * mv;
   // World size over distance, in pixels (uScale: pixels per world unit at distance 1).
-  gl_PointSize = (0.05 + life * 0.22) * uScale / max(0.1, -mv.z);
+  gl_PointSize = (0.025 + life * 0.15) * uScale / max(0.1, -mv.z);
 }`,
     fragmentShader: `
 uniform float uShow;

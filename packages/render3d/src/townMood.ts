@@ -26,7 +26,7 @@ const FIRE: RGB = [255, 140, 50];
 const FIRE_CORE: RGB = [255, 214, 120];
 const ASH: RGB = [48, 42, 38];
 /** Drawn larger than life, like the towns and the siege camps. */
-const K = 2.6;
+const K = 1.5;
 
 function unit(seed: number, i: number): number {
   let h = (seed * 2654435761 + i * 40503) >>> 0;
@@ -53,16 +53,16 @@ export function townMood(
   if (mood === 'content') {
     // A tall pole in the square, with strings of small flags running down to the edge of town.
     const y0 = groundAt(field, x, z);
-    const top = y0 + 0.11 * K;
-    parts.push(part(cyl(0.0022 * K, 0.0028 * K, 0.11 * K, 5), POLE, [x, y0 + 0.055 * K, z]));
+    const top = y0 + 0.19 * K;
+    parts.push(part(cyl(0.0022 * K, 0.0028 * K, 0.19 * K, 5), POLE, [x, y0, z]));
     const strings = 7;
     for (let s = 0; s < strings; s++) {
       const a = (s / strings) * Math.PI * 2 + unit(seed, s) * 0.5;
       const ex = x + Math.cos(a) * radius * 0.85;
       const ez = z + Math.sin(a) * radius * 0.85;
       if (!land(ex, ez)) continue;
-      const ey = groundAt(field, ex, ez) + 0.05 * K;
-      const flags = 8;
+      const ey = groundAt(field, ex, ez) + 0.075 * K;
+      const flags = 13;
       for (let f = 1; f <= flags; f++) {
         const k = f / (flags + 1);
         // The string sags a little in the middle.
@@ -82,16 +82,23 @@ export function townMood(
         );
       }
       // A post and a lantern where the string ends.
-      parts.push(part(cyl(0.0018 * K, 0.002 * K, 0.05 * K, 5), POLE, [ex, ey - 0.025 * K, ez]));
+      parts.push(part(cyl(0.0018 * K, 0.002 * K, 0.075 * K, 5), POLE, [ex, ey - 0.075 * K, ez]));
       glow.push(part(box(0.009 * K, 0.011 * K, 0.009 * K), LANTERN, [ex, ey + 0.006 * K, ez]));
     }
     // A soft warm light over the town.
+    // (brightest in the square, fading out before the walls)
+    const disc = new THREE.CircleGeometry(radius * 1.1, 32);
+    const glowC = new Float32Array(disc.getAttribute('position').count * 3);
+    glowC.set([1, 1, 1]);
+    disc.setAttribute('color', new THREE.BufferAttribute(glowC, 3));
     const light = new THREE.Mesh(
-      new THREE.CircleGeometry(radius * 0.95, 32),
+      disc,
       new THREE.MeshBasicMaterial({
-        color: 0xffc070,
+        color: 0xffb868,
+        vertexColors: true,
+        depthTest: false,
         transparent: true,
-        opacity: 0.2,
+        opacity: 0.3,
         blending: THREE.AdditiveBlending,
         depthWrite: false,
       }),
