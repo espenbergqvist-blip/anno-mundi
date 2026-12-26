@@ -19,8 +19,15 @@ import {
   isReligionCommand,
   resolveSanctionedWars,
   yearlyConversion,
-  yearlyStanding,
 } from './religion/religion.ts';
+import {
+  applyFaithCommand,
+  isFaithCommand,
+  siteTaken,
+  turnlyFaith,
+  yearlyFaith,
+  yearlyStanding,
+} from './religion/faith.ts';
 import {
   agentUpkeepYear,
   applyAgentCommand,
@@ -210,6 +217,10 @@ export function applyCommandsStep(
       const r = applyPrepareForCrisis(world, s, cmd);
       s = r.state;
       events.push(...r.events);
+    } else if (isFaithCommand(cmd)) {
+      const r = applyFaithCommand(world, s, cmd);
+      s = r.state;
+      events.push(...r.events);
     } else if (isReligionCommand(cmd)) {
       const r = applyReligionCommand(world, s, cmd);
       s = r.state;
@@ -266,6 +277,10 @@ export function applyCommandsStep(
           );
           s = forget(s, e.to, e.from, 'landTaken', e.settlementId);
           s = forget(s, e.to, e.from, 'sacked', e.settlementId);
+          // Phase 18b (R4): the faithful everywhere take note when a holy town falls.
+          const holy = siteTaken(world, s, e);
+          s = holy.state;
+          extra.push(...holy.events);
         }
       }
       events.push(...r.events, ...extra);
@@ -964,12 +979,21 @@ export function resolveTurn(world: World, stateIn: GameState, rngIn: RngState): 
   const turnly = turnlyDiplomacy(after);
   after = turnly.state;
   events.push(...turnly.events);
+  let faithRng = rngAfter;
   for (let year = yearNow + 1; year <= yearNext; year++) {
     const yearly = yearlyDiplomacy(world, after);
     after = yearlyStanding(world, yearlyConversion(world, yearly.state));
     events.push(...yearly.events);
+    // Phase 18b: leaders of the faiths, censures, religious figures and pilgrims.
+    const lived = yearlyFaith(world, after, year, faithRng);
+    after = lived.state;
+    faithRng = lived.rng;
+    events.push(...lived.events);
   }
-  const holy = resolveSanctionedWars(world, after, newYear, rngAfter);
+  const home = turnlyFaith(world, after, faithRng);
+  after = home.state;
+  events.push(...home.events);
+  const holy = resolveSanctionedWars(world, after, newYear, home.rng);
   events.push(...holy.events);
   // Technology (Phase 7): inventions and diffusion once a year; effects follow owners every turn.
   let techState = holy.state;

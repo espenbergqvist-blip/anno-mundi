@@ -350,6 +350,37 @@ export function crossReferenceProblems(data: GameData): string[] {
     if (a.holder && !factionIds.has(a.holder))
       problems.push(`authority ${a.id}: unknown holder "${a.holder}"`);
   }
+  // Phase 18b: religious life. Every faith has its form of authority; every reference exists.
+  dupes(
+    data.holySites.map((x) => x.id),
+    'holy site',
+  );
+  dupes(
+    data.religiousOrders.map((x) => x.id),
+    'religious order',
+  );
+  dupes(
+    data.faithForms.map((x) => x.religion),
+    'form of faith',
+  );
+  for (const r of religionIds)
+    if (!data.faithForms.some((x) => x.religion === r))
+      problems.push(`data/faith/forms.json: no form for religion "${r}"`);
+  for (const a of data.authorities)
+    for (const t of a.refuges ?? [])
+      if (!byId.has(t)) problems.push(`authority ${a.id}: refuge "${t}" is not a settlement`);
+  for (const x of data.holySites) {
+    if (!byId.has(x.settlement))
+      problems.push(`holy site ${x.id}: "${x.settlement}" is not a settlement`);
+    for (const r of x.faiths)
+      if (!religionIds.has(r)) problems.push(`holy site ${x.id}: unknown religion "${r}"`);
+  }
+  for (const x of data.religiousOrders) {
+    if (!religionIds.has(x.religion))
+      problems.push(`religious order ${x.id}: unknown religion "${x.religion}"`);
+    for (const c of x.cultures ?? [])
+      if (!cultureIds.has(c)) problems.push(`religious order ${x.id}: unknown culture "${c}"`);
+  }
   // Realm events (Phase 6b): every reference exists; each playable faction has at least 2.
   const unitIds = new Set(data.units.map((u) => u.id));
   dupes(

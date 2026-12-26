@@ -18,6 +18,7 @@ export const GRUDGE_KINDS = [
   'sacked',
   'assassination',
   'event',
+  'holySite',
   'old',
 ] as const;
 export const GRATITUDE_KINDS = ['defended', 'gift', 'landGiven'] as const;

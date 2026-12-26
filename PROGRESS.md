@@ -3,7 +3,20 @@
 ## Current phase
 **Phase 18, "Faith and Splendour"** (owner request, 26 December 2026; prompt `docs/PHASE18_PROMPT.md`, plan `docs/PHASE18_PLAN.md`). Five parts, each stopping for the owner's "approved": 18a land, water, light · 18b religious leaders and holy sites · 18c towns and landmarks · 18d holy wars and reform · 18e armies, ships, effects.
 
-**Part 18a: land, water, light** (branch `phase-18a`; playtest `docs/PLAYTEST_PHASE_18a.md`; pictures `docs/mockups/phase18a/`; notes `docs/ARCHITECTURE.md` §44). The owner saw the Constantinople prototype and said to finish it for the whole world and put it on the website (26 December 2026). Waiting for "approved".
+**Part 18b: leaders, holy sites, pilgrimage** (branch `phase-18b`; playtest `docs/PLAYTEST_PHASE_18b.md`; pictures `docs/mockups/phase18b/`; notes `docs/ARCHITECTURE.md` §45).
+- R1 leaders: nine religious offices (four extended, five new) with a named, living holder: age, nature, Piety, a wish, succession, elections that realms can support with coin, exile and captivity when the seat is lost.
+- R2 faiths without one leader: seven forms of authority (head, council, monasteries, temples, royal cult, oracles, ancestors), each with its own rite and words. Every realm now has a standing.
+- R3 Religion window (top bar or X) with standing, causes, 18 actions, censure in three steps and the way back; map of faiths (Q).
+- R4–R5: 80 holy sites; pilgrims worked out per road once a year (coin, order, faith, learning, plague); access policy; escorts; the ruler's own pilgrimage; damage and grudges after a sack.
+- R6–R7: preachers, scholars, mystics, healers and reformers; clerics can calm a town and hold a debate; relics; 39 religious orders; one great foundation per faith.
+- Computer rulers use all of it. Setting: Cards about religion (all, important, my realm only).
+- **Save format 24** (`faith` in the state), with a migration and a format-23 fixture. Golden hash f96d327e482aac71 → 6d497e5c95563e41 on purpose: new state and new rules.
+- Balance, old against new rules, computer-only games of 100 turns (seeds 1 and 4): wars 109 → 94 and 99 → 106; towns taken 584 → 574 and 526 → 552; bankruptcies 8 → 12 and 42 → 18; median income a turn 8,548 → 6,754 and 5,986 → 7,960. No faith gained or lost more than a few per cent of the world's people, except Shia Islam, which held on better in one game. Speed: 370 → 352 and 351 → 357 ms a turn.
+- Simplified: a leader remembers realms through standing (kept by half by a successor), not through a separate memory; candidates in an election are "a friend of realm X", not named cardinals.
+- Conflict with the brief, settled by the plan: §7.6 (no real religious figures as clickable pieces). Leaders appear by name in windows only, never on the map.
+- Known limits: independent towns (Mecca in 1000) keep no accounts, so their pilgrims show no coin; most history is `estimated`.
+
+**Part 18a: land, water, light** (branch `phase-18a`; playtest `docs/PLAYTEST_PHASE_18a.md`; pictures `docs/mockups/phase18a/`; notes `docs/ARCHITECTURE.md` §44). The owner saw the Constantinople prototype and said to finish it for the whole world and put it on the website (26 December 2026). The owner then asked (26 December 2026) for all five parts to be built and published without stopping between them. **Live 26 December 2026.**
 - G1 terrain, G2 coasts, G3 rivers and sea, G4 trees, G5 light, G6 borders and roads: done, worldwide.
 - Rules untouched: nothing changed in `packages/sim`, `packages/ai` or `/data`; three 150-turn games (seeds 1–3) identical after every turn, old against new; golden hash and save format (23) unchanged.
 - Speed: on the owner's M4 the same or better than before (High, 60 Hz: about 57 and 53 fps, measured in turns with the old version on a busy Mac). Start-up is no slower (four alternate sets of five on a busy Mac: title shown after about 1.2–1.3 s, old version 1.2–1.9 s). Without a graphics chip (the browser tests) the first version was over twice as slow on the ground and failed its test: the ground shader was lightened, Low got a truly lighter ground, and Automatic now turns to Low by itself on a computer that cannot keep up. The 3D browser test then took 2.5 min against 3.4 for the old version. New tool: `npm run measure-soft`.

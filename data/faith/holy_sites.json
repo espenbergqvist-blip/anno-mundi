@@ -1,0 +1,1051 @@
+[
+  {
+    "id": "aksum_zion",
+    "name": "the church of Our Lady Mary of Zion",
+    "settlement": "aksum",
+    "faiths": ["miaphysite"],
+    "rank": 3,
+    "fromYear": null,
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "[U] Ethiopian coronation church; its condition in 1000 is uncertain; model knowledge — needs verification"
+    }
+  },
+  {
+    "id": "angkor_temples",
+    "name": "the temples of Yaśodharapura",
+    "settlement": "yasodharapura",
+    "faiths": ["buddhism", "hinduism"],
+    "rank": 2,
+    "fromYear": null,
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "Angkor; model knowledge — needs verification"
+    }
+  },
+  {
+    "id": "anuradhapura_bodhi",
+    "name": "the great stūpas and the Bodhi tree",
+    "settlement": "anuradhapura",
+    "faiths": ["buddhism"],
+    "rank": 2,
+    "fromYear": null,
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "city plundered by the Cholas in 993; model knowledge — needs verification"
+    }
+  },
+  {
+    "id": "arkona_svantevit",
+    "name": "the temple of Svantevit",
+    "settlement": "arkona",
+    "faiths": ["slavic_baltic_traditions"],
+    "rank": 3,
+    "fromYear": null,
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "destroyed by the Danes in 1168; model knowledge — needs verification"
+    }
+  },
+  {
+    "id": "armagh_patrick",
+    "name": "the church of Saint Patrick",
+    "settlement": "armagh",
+    "faiths": ["latin_christianity"],
+    "rank": 1,
+    "fromYear": null,
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "chief church of Ireland; model knowledge — needs verification"
+    }
+  },
+  {
+    "id": "bagan_shwezigon",
+    "name": "the Shwezigon pagoda",
+    "settlement": "bagan",
+    "faiths": ["buddhism"],
+    "rank": 2,
+    "fromYear": 1090,
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "completed about 1090; model knowledge — needs verification"
+    }
+  },
+  {
+    "id": "bari_nicholas",
+    "name": "the shrine of Saint Nicholas",
+    "settlement": "bari",
+    "faiths": ["latin_christianity", "eastern_orthodox"],
+    "rank": 2,
+    "fromYear": 1087,
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "relics brought from Myra in 1087; model knowledge — needs verification"
+    }
+  },
+  {
+    "id": "bodhgaya_tree",
+    "name": "the seat of awakening",
+    "settlement": "bodhgaya",
+    "faiths": ["buddhism"],
+    "rank": 3,
+    "fromYear": null,
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "Bodh Gaya; model knowledge — needs verification"
+    }
+  },
+  {
+    "id": "burkhan_khaldun",
+    "name": "the mountain at the head of the Onon",
+    "settlement": "onon",
+    "faiths": ["tengri_steppe"],
+    "rank": 2,
+    "fromYear": null,
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "[U] Burkhan Khaldun; importance before the 12th century uncertain; model knowledge — needs verification"
+    }
+  },
+  {
+    "id": "cahokia_mounds",
+    "name": "the great mound of Cahokia",
+    "settlement": "cahokia",
+    "faiths": ["north_american_traditions"],
+    "rank": 3,
+    "fromYear": null,
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "the great mound begun around 950–1050; model knowledge — needs verification"
+    }
+  },
+  {
+    "id": "canterbury_becket",
+    "name": "the shrine of Saint Thomas",
+    "settlement": "canterbury",
+    "faiths": ["latin_christianity"],
+    "rank": 2,
+    "fromYear": 1173,
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "Thomas Becket killed 1170, canonised 1173; model knowledge — needs verification"
+    }
+  },
+  {
+    "id": "chaco_great_houses",
+    "name": "the great houses of Chaco",
+    "settlement": "chaco",
+    "faiths": ["north_american_traditions"],
+    "rank": 3,
+    "fromYear": null,
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "roads and great kivas; model knowledge — needs verification"
+    }
+  },
+  {
+    "id": "chichen_cenote",
+    "name": "the sacred well of Chichén Itzá",
+    "settlement": "chichenitza",
+    "faiths": ["mesoamerican_religion"],
+    "rank": 3,
+    "fromYear": null,
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "offerings in the cenote; model knowledge — needs verification"
+    }
+  },
+  {
+    "id": "chidambaram_nataraja",
+    "name": "the hall of the dancing Śiva",
+    "settlement": "chidambaram",
+    "faiths": ["hinduism"],
+    "rank": 2,
+    "fromYear": null,
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "patronised by the Cholas; model knowledge — needs verification"
+    }
+  },
+  {
+    "id": "cholula_pyramid",
+    "name": "the great pyramid of Cholula",
+    "settlement": "cholula",
+    "faiths": ["mesoamerican_religion"],
+    "rank": 3,
+    "fromYear": null,
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "[U] the great pyramid, possibly already partly abandoned by 1000; the pilgrimage of Quetzalcoatl centred on a newer pyramid after about 1200; model knowledge — needs verification"
+    }
+  },
+  {
+    "id": "cologne_kings",
+    "name": "the shrine of the Three Kings",
+    "settlement": "cologne",
+    "faiths": ["latin_christianity"],
+    "rank": 2,
+    "fromYear": 1164,
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "relics brought from Milan in 1164; model knowledge — needs verification"
+    }
+  },
+  {
+    "id": "constantinople_relics",
+    "name": "the churches and relics of Constantinople",
+    "settlement": "constantinople",
+    "faiths": ["latin_christianity", "eastern_orthodox"],
+    "rank": 3,
+    "fromYear": null,
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "Hagia Sophia and the relic churches; model knowledge — needs verification"
+    }
+  },
+  {
+    "id": "cozumel_ixchel",
+    "name": "the island shrine of Ix Chel",
+    "settlement": "cozumel",
+    "faiths": ["mesoamerican_religion"],
+    "rank": 2,
+    "fromYear": null,
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "[U] pilgrimage known mainly from the Postclassic; model knowledge — needs verification"
+    }
+  },
+  {
+    "id": "dagon_shwedagon",
+    "name": "the hill of the hair relics",
+    "settlement": "dagon",
+    "faiths": ["buddhism"],
+    "rank": 2,
+    "fromYear": null,
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "[U] Shwedagon; early history uncertain; model knowledge — needs verification"
+    }
+  },
+  {
+    "id": "damascus_mosque",
+    "name": "the Great Mosque of Damascus",
+    "settlement": "damascus",
+    "faiths": ["sunni_islam"],
+    "rank": 1,
+    "fromYear": null,
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "Umayyad Mosque; model knowledge — needs verification"
+    }
+  },
+  {
+    "id": "dunhuang_caves",
+    "name": "the caves of the thousand Buddhas",
+    "settlement": "dunhuang",
+    "faiths": ["buddhism"],
+    "rank": 1,
+    "fromYear": null,
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "Mogao; model knowledge — needs verification"
+    }
+  },
+  {
+    "id": "dvin_echmiadzin",
+    "name": "the mother church of Armenia",
+    "settlement": "dvin",
+    "faiths": ["miaphysite"],
+    "rank": 2,
+    "fromYear": null,
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "Etchmiadzin, at Vagharshapat near Dvin; model knowledge — needs verification"
+    }
+  },
+  {
+    "id": "dwarka_krishna",
+    "name": "the shrine of Dvārakā",
+    "settlement": "dwarka",
+    "faiths": ["hinduism"],
+    "rank": 2,
+    "fromYear": null,
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "one of the four dhams; model knowledge — needs verification"
+    }
+  },
+  {
+    "id": "ghana_grove",
+    "name": "the sacred grove of the king’s town",
+    "settlement": "koumbisaleh",
+    "faiths": ["west_african_traditional"],
+    "rank": 2,
+    "fromYear": null,
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "described by al-Bakri, 1068; model knowledge — needs verification"
+    }
+  },
+  {
+    "id": "gyeongju_bulguksa",
+    "name": "the temples of Gyeongju",
+    "settlement": "gyeongju",
+    "faiths": ["buddhism"],
+    "rank": 2,
+    "fromYear": null,
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "Bulguksa and Seokguram; model knowledge — needs verification"
+    }
+  },
+  {
+    "id": "hengshan_mountain",
+    "name": "the southern sacred mountain",
+    "settlement": "hengzhou",
+    "faiths": ["buddhism", "chinese_religion"],
+    "rank": 1,
+    "fromYear": null,
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "Mount Heng; model knowledge — needs verification"
+    }
+  },
+  {
+    "id": "hilla_karbala",
+    "name": "the shrine of al-Ḥusayn",
+    "settlement": "anbar_iraq",
+    "faiths": ["shia_islam"],
+    "rank": 3,
+    "fromYear": null,
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "[U] Karbala, attached to the nearest town in the game; model knowledge — needs verification"
+    }
+  },
+  {
+    "id": "ife_groves",
+    "name": "the sacred groves of Ifẹ̀",
+    "settlement": "ife",
+    "faiths": ["west_african_traditional"],
+    "rank": 3,
+    "fromYear": null,
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "centre of Yoruba sacred kingship; model knowledge — needs verification"
+    }
+  },
+  {
+    "id": "izumo_shrine",
+    "name": "the great shrine of Izumo",
+    "settlement": "izumo",
+    "faiths": ["shinto_buddhist"],
+    "rank": 2,
+    "fromYear": null,
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "Izumo Taisha; model knowledge — needs verification"
+    }
+  },
+  {
+    "id": "jerba_mosques",
+    "name": "the mosques of Jerba",
+    "settlement": "jerba",
+    "faiths": ["ibadi_islam", "judaism"],
+    "rank": 1,
+    "fromYear": null,
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "[U] Ibadi mosques; the island’s ancient synagogue; model knowledge — needs verification"
+    }
+  },
+  {
+    "id": "jerusalem_holy_city",
+    "name": "the Holy City of Jerusalem",
+    "settlement": "jerusalem",
+    "faiths": [
+      "church_of_the_east",
+      "eastern_orthodox",
+      "ibadi_islam",
+      "judaism",
+      "latin_christianity",
+      "miaphysite",
+      "shia_islam",
+      "sunni_islam"
+    ],
+    "rank": 3,
+    "fromYear": null,
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "holy to Jews, Christians and Muslims; model knowledge — needs verification"
+    }
+  },
+  {
+    "id": "kairouan_mosque",
+    "name": "the Great Mosque of Kairouan",
+    "settlement": "kairouan",
+    "faiths": ["sunni_islam"],
+    "rank": 1,
+    "fromYear": null,
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "leading sanctuary of the Maghrib; model knowledge — needs verification"
+    }
+  },
+  {
+    "id": "kapilavastu_birthplace",
+    "name": "the birthplace at Lumbinī",
+    "settlement": "kapilavastu",
+    "faiths": ["buddhism"],
+    "rank": 1,
+    "fromYear": null,
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "Lumbini, near Kapilavastu; model knowledge — needs verification"
+    }
+  },
+  {
+    "id": "kii_mountains",
+    "name": "the mountains of Kumano and Kōya",
+    "settlement": "kii",
+    "faiths": ["shinto_buddhist"],
+    "rank": 3,
+    "fromYear": null,
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "Kumano shrines and Mount Koya; model knowledge — needs verification"
+    }
+  },
+  {
+    "id": "kufa_ali",
+    "name": "the shrine of ʿAlī near Kufa",
+    "settlement": "kufa",
+    "faiths": ["shia_islam", "sunni_islam"],
+    "rank": 3,
+    "fromYear": null,
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "Najaf, beside Kufa; model knowledge — needs verification"
+    }
+  },
+  {
+    "id": "kushinagar_stupa",
+    "name": "the place of the final passing",
+    "settlement": "kushinagar",
+    "faiths": ["buddhism"],
+    "rank": 1,
+    "fromYear": null,
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "Kushinagar; model knowledge — needs verification"
+    }
+  },
+  {
+    "id": "kyiv_caves",
+    "name": "the Monastery of the Caves",
+    "settlement": "kyiv",
+    "faiths": ["eastern_orthodox"],
+    "rank": 2,
+    "fromYear": 1051,
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "founded about 1051; model knowledge — needs verification"
+    }
+  },
+  {
+    "id": "lhasa_jokhang",
+    "name": "the Jokhang of Lhasa",
+    "settlement": "lhasa",
+    "faiths": ["buddhism"],
+    "rank": 3,
+    "fromYear": null,
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "Lhasa; model knowledge — needs verification"
+    }
+  },
+  {
+    "id": "mapungubwe_hill",
+    "name": "the rain-making hill",
+    "settlement": "mapungubwe",
+    "faiths": ["bantu_traditions"],
+    "rank": 2,
+    "fromYear": null,
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "rain-making before the royal settlement of the 13th century; model knowledge — needs verification"
+    }
+  },
+  {
+    "id": "mataram_temples",
+    "name": "the temples of central Java",
+    "settlement": "mataram",
+    "faiths": ["buddhism", "hinduism"],
+    "rank": 1,
+    "fromYear": null,
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "[U] Prambanan and Borobudur, largely left behind by 1000; model knowledge — needs verification"
+    }
+  },
+  {
+    "id": "mathura_krishna",
+    "name": "the shrines of Mathurā",
+    "settlement": "mathura",
+    "faiths": ["hinduism", "jainism"],
+    "rank": 1,
+    "fromYear": null,
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "plundered by Mahmud in 1018; model knowledge — needs verification"
+    }
+  },
+  {
+    "id": "mecca_sanctuary",
+    "name": "the Sacred Mosque of Mecca",
+    "settlement": "mecca",
+    "faiths": ["ibadi_islam", "shia_islam", "sunni_islam"],
+    "rank": 3,
+    "fromYear": null,
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "the goal of the hajj; only Muslims enter; model knowledge — needs verification"
+    }
+  },
+  {
+    "id": "medina_mosque",
+    "name": "the Prophet’s Mosque in Medina",
+    "settlement": "medina",
+    "faiths": ["ibadi_islam", "shia_islam", "sunni_islam"],
+    "rank": 2,
+    "fromYear": null,
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "second sanctuary of Islam; model knowledge — needs verification"
+    }
+  },
+  {
+    "id": "mylapore_thomas",
+    "name": "the tomb of Saint Thomas",
+    "settlement": "mylapore",
+    "faiths": ["church_of_the_east", "latin_christianity"],
+    "rank": 1,
+    "fromYear": null,
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "traditional tomb of the Apostle Thomas; model knowledge — needs verification"
+    }
+  },
+  {
+    "id": "nara_temples",
+    "name": "the great temples of Nara",
+    "settlement": "nara",
+    "faiths": ["shinto_buddhist"],
+    "rank": 2,
+    "fromYear": null,
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "Todai-ji and Kofuku-ji; model knowledge — needs verification"
+    }
+  },
+  {
+    "id": "nidaros_olav",
+    "name": "the shrine of Saint Olav",
+    "settlement": "nidaros",
+    "faiths": ["latin_christianity"],
+    "rank": 2,
+    "fromYear": 1031,
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "Olav Haraldsson died 1030, venerated from 1031; model knowledge — needs verification"
+    }
+  },
+  {
+    "id": "nizwa_mosque",
+    "name": "the learned mosques of Nizwa",
+    "settlement": "nizwa",
+    "faiths": ["ibadi_islam"],
+    "rank": 1,
+    "fromYear": null,
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "centre of Ibadi learning; model knowledge — needs verification"
+    }
+  },
+  {
+    "id": "nri_shrine",
+    "name": "the shrine of Nri",
+    "settlement": "nri",
+    "faiths": ["west_african_traditional"],
+    "rank": 2,
+    "fromYear": null,
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "[U] ritual authority of the eze Nri; model knowledge — needs verification"
+    }
+  },
+  {
+    "id": "ohrid_clement",
+    "name": "the churches of Ohrid",
+    "settlement": "ohrid",
+    "faiths": ["eastern_orthodox"],
+    "rank": 1,
+    "fromYear": null,
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "Clement and Naum; model knowledge — needs verification"
+    }
+  },
+  {
+    "id": "otuken_forest",
+    "name": "the sacred land of Ötüken",
+    "settlement": "otuken",
+    "faiths": ["tengri_steppe"],
+    "rank": 3,
+    "fromYear": null,
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "sacred centre of the Türk empires; model knowledge — needs verification"
+    }
+  },
+  {
+    "id": "pachacamac_oracle",
+    "name": "the oracle of Pachacamac",
+    "settlement": "pachacamac",
+    "faiths": ["andean_religion"],
+    "rank": 3,
+    "fromYear": null,
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "coastal oracle and pilgrimage centre; model knowledge — needs verification"
+    }
+  },
+  {
+    "id": "polonnaruwa_tooth",
+    "name": "the temple of the Tooth",
+    "settlement": "polonnaruwa",
+    "faiths": ["buddhism"],
+    "rank": 2,
+    "fromYear": 1070,
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "tooth relic housed here from the late 11th century; model knowledge — needs verification"
+    }
+  },
+  {
+    "id": "prayaga_confluence",
+    "name": "the meeting of the rivers",
+    "settlement": "prayaga",
+    "faiths": ["hinduism"],
+    "rank": 2,
+    "fromYear": null,
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "confluence of Ganga and Yamuna; model knowledge — needs verification"
+    }
+  },
+  {
+    "id": "puri_jagannath",
+    "name": "the temple of Jagannātha",
+    "settlement": "puri",
+    "faiths": ["hinduism"],
+    "rank": 2,
+    "fromYear": null,
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "older shrine; the present temple is of the 12th century; model knowledge — needs verification"
+    }
+  },
+  {
+    "id": "pushkar_lake",
+    "name": "the lake of Pushkar",
+    "settlement": "pushkar",
+    "faiths": ["hinduism"],
+    "rank": 1,
+    "fromYear": null,
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "lake sacred to Brahma; model knowledge — needs verification"
+    }
+  },
+  {
+    "id": "qom_masuma",
+    "name": "the shrine of Fāṭima al-Maʿṣūma",
+    "settlement": "qom",
+    "faiths": ["shia_islam"],
+    "rank": 1,
+    "fromYear": null,
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "shrine at Qom; model knowledge — needs verification"
+    }
+  },
+  {
+    "id": "rameswaram_temple",
+    "name": "the shrine of Rāmeśvaram",
+    "settlement": "rameswaram",
+    "faiths": ["hinduism"],
+    "rank": 2,
+    "fromYear": null,
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "southern dham; model knowledge — needs verification"
+    }
+  },
+  {
+    "id": "rome_apostles",
+    "name": "the tombs of the Apostles",
+    "settlement": "rome",
+    "faiths": ["latin_christianity"],
+    "rank": 3,
+    "fromYear": null,
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "tombs of Peter and Paul; model knowledge — needs verification"
+    }
+  },
+  {
+    "id": "samye_monastery",
+    "name": "the first monastery of Tibet",
+    "settlement": "samye",
+    "faiths": ["buddhism"],
+    "rank": 1,
+    "fromYear": null,
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "Samye; model knowledge — needs verification"
+    }
+  },
+  {
+    "id": "sanjan_fire",
+    "name": "the fire of Sanjan",
+    "settlement": "sanjan",
+    "faiths": ["zoroastrianism"],
+    "rank": 1,
+    "fromYear": null,
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "[U] fire of the Parsi settlers; model knowledge — needs verification"
+    }
+  },
+  {
+    "id": "santiago_shrine",
+    "name": "the shrine of Saint James",
+    "settlement": "santiago",
+    "faiths": ["latin_christianity"],
+    "rank": 3,
+    "fromYear": null,
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "pilgrimage to Compostela, sacked 997 and rebuilt; model knowledge — needs verification"
+    }
+  },
+  {
+    "id": "shravanabelagola_colossus",
+    "name": "the colossus of Bāhubali",
+    "settlement": "shravanabelagola",
+    "faiths": ["jainism"],
+    "rank": 3,
+    "fromYear": null,
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "carved about 981; model knowledge — needs verification"
+    }
+  },
+  {
+    "id": "somnath_temple",
+    "name": "the temple of Somnātha",
+    "settlement": "somnath",
+    "faiths": ["hinduism"],
+    "rank": 2,
+    "fromYear": null,
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "raided by Mahmud of Ghazna about 1025; model knowledge — needs verification"
+    }
+  },
+  {
+    "id": "srirangam_temple",
+    "name": "the island temple of Śrīraṅgam",
+    "settlement": "uraiyur",
+    "faiths": ["hinduism"],
+    "rank": 2,
+    "fromYear": null,
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "Srirangam, beside Uraiyur; model knowledge — needs verification"
+    }
+  },
+  {
+    "id": "taishan_mountain",
+    "name": "Mount Tai and the temple of Confucius",
+    "settlement": "yanzhou",
+    "faiths": ["chinese_religion"],
+    "rank": 3,
+    "fromYear": null,
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "the emperor Zhenzong sacrificed on Mount Tai in 1008; model knowledge — needs verification"
+    }
+  },
+  {
+    "id": "taputapuatea_marae",
+    "name": "the marae of Taputapuātea",
+    "settlement": "taputapuatea",
+    "faiths": ["polynesian_oceanic"],
+    "rank": 3,
+    "fromYear": null,
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "[U] inter-island centre; form in 1000 uncertain; model knowledge — needs verification"
+    }
+  },
+  {
+    "id": "thessaloniki_demetrios",
+    "name": "the church of Saint Demetrios",
+    "settlement": "thessaloniki",
+    "faiths": ["eastern_orthodox"],
+    "rank": 1,
+    "fromYear": null,
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "myron-giving tomb and yearly fair; model knowledge — needs verification"
+    }
+  },
+  {
+    "id": "tiberias_sages",
+    "name": "the tombs of the sages",
+    "settlement": "tiberias",
+    "faiths": ["judaism"],
+    "rank": 2,
+    "fromYear": null,
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "tombs of Jewish sages in Galilee; model knowledge — needs verification"
+    }
+  },
+  {
+    "id": "tirupati_hill",
+    "name": "the hill shrine of Veṅkaṭeśvara",
+    "settlement": "tirupati",
+    "faiths": ["hinduism"],
+    "rank": 2,
+    "fromYear": null,
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "Tirumala; model knowledge — needs verification"
+    }
+  },
+  {
+    "id": "tiwanaku_gateway",
+    "name": "the temples of Tiwanaku",
+    "settlement": "tiwanaku",
+    "faiths": ["andean_religion"],
+    "rank": 3,
+    "fromYear": null,
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "ceremonial centre in decline around 1000; model knowledge — needs verification"
+    }
+  },
+  {
+    "id": "tongatapu_langi",
+    "name": "the royal tombs of Tonga",
+    "settlement": "tongatapu",
+    "faiths": ["polynesian_oceanic"],
+    "rank": 2,
+    "fromYear": 1300,
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "[U] langi tombs, mostly after 1200; model knowledge — needs verification"
+    }
+  },
+  {
+    "id": "tours_martin",
+    "name": "the shrine of Saint Martin",
+    "settlement": "tours",
+    "faiths": ["latin_christianity"],
+    "rank": 1,
+    "fromYear": null,
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "major Frankish shrine; model knowledge — needs verification"
+    }
+  },
+  {
+    "id": "tus_rida",
+    "name": "the shrine of ʿAlī al-Riḍā",
+    "settlement": "tus",
+    "faiths": ["shia_islam", "sunni_islam"],
+    "rank": 2,
+    "fromYear": null,
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "Mashhad, beside Tus; model knowledge — needs verification"
+    }
+  },
+  {
+    "id": "uluru_country",
+    "name": "Uluru",
+    "settlement": "uluru",
+    "faiths": ["aboriginal_traditions"],
+    "rank": 3,
+    "fromYear": null,
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "sacred to the Aṉangu; model knowledge — needs verification"
+    }
+  },
+  {
+    "id": "uppsala_temple",
+    "name": "the great hall at Uppsala",
+    "settlement": "sigtuna",
+    "faiths": ["norse_traditional"],
+    "rank": 3,
+    "fromYear": null,
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "Gamla Uppsala, near Sigtuna; described by Adam of Bremen in the 1070s; model knowledge — needs verification"
+    }
+  },
+  {
+    "id": "varanasi_kashi",
+    "name": "Kāśī, the city of Śiva",
+    "settlement": "varanasi",
+    "faiths": ["buddhism", "hinduism"],
+    "rank": 3,
+    "fromYear": null,
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "Varanasi; nearby Sarnath is a great Buddhist site; model knowledge — needs verification"
+    }
+  },
+  {
+    "id": "wadi_natrun_monasteries",
+    "name": "the desert monasteries",
+    "settlement": "wadi_natrun",
+    "faiths": ["miaphysite"],
+    "rank": 2,
+    "fromYear": null,
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "monasteries of Scetis; model knowledge — needs verification"
+    }
+  },
+  {
+    "id": "wutai_mountain",
+    "name": "Mount Wutai",
+    "settlement": "daizhou",
+    "faiths": ["buddhism", "chinese_religion"],
+    "rank": 3,
+    "fromYear": null,
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "attached to Daizhou; model knowledge — needs verification"
+    }
+  },
+  {
+    "id": "yazd_fires",
+    "name": "the sacred fires near Yazd",
+    "settlement": "yazd",
+    "faiths": ["zoroastrianism"],
+    "rank": 2,
+    "fromYear": null,
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "[U] fires of Fars moved to the Yazd plain; date uncertain; model knowledge — needs verification"
+    }
+  },
+  {
+    "id": "zimbabwe_enclosure",
+    "name": "the stone sanctuaries of Great Zimbabwe",
+    "settlement": "great_zimbabwe",
+    "faiths": ["bantu_traditions"],
+    "rank": 3,
+    "fromYear": 1200,
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "[U] religious use is debated; model knowledge — needs verification"
+    }
+  }
+]

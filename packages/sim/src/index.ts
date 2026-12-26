@@ -68,4 +68,7 @@ export * from './events/world.ts';
 export * from './victory.ts';
 export * from './religion/religion.ts';
 export type * from './religion/state.ts';
+export * from './religion/faith.ts';
+export * from './religion/faithRules.ts';
+export * from './religion/faithState.ts';
 export * from './culture.ts';

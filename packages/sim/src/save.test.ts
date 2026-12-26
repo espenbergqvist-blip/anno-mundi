@@ -305,4 +305,21 @@ describe('starting maps of the known world (Phase 17c-3)', () => {
     expect(r.save.state.players).toEqual(raw.state.players);
     expect(r.save.state.settlements).toEqual(raw.state.settlements);
   });
+
+  it('a format 23 save loads as format 24, with religious life begun', () => {
+    const raw = fixture(23);
+    const r = readSave(raw, ctx);
+    expect(r.ok).toBe(true);
+    if (!r.ok) return;
+    expect(r.migratedFrom).toBe(23);
+    expect(r.save.saveVersion).toBe(SAVE_VERSION);
+    const faith = r.save.state.faith;
+    expect(faith.figures).toEqual([]);
+    expect(faith.realms).toEqual({});
+    // The test world has no religious offices; realms still have a standing with their faith.
+    for (const f of Object.keys(r.save.state.factions))
+      if (world.factions[f]) expect(r.save.state.factions[f]!.standing).toBeTypeOf('number');
+    expect(r.save.state.wars).toEqual(raw.state.wars);
+    expect(r.save.state.meta.turn).toBe(raw.state.meta.turn);
+  });
 });

@@ -31,7 +31,7 @@ export const AGENT_ACTIONS = {
   spy: ['infiltrate', 'counter'],
   assassin: ['assassinate', 'sabotage'],
   merchant: ['buyOut'],
-  cleric: [],
+  cleric: ['calm', 'debate'],
 } as const satisfies Record<AgentKind, readonly string[]>;
 export type AgentActionKind =
   | 'bribeArmy'
@@ -40,7 +40,9 @@ export type AgentActionKind =
   | 'counter'
   | 'assassinate'
   | 'sabotage'
-  | 'buyOut';
+  | 'buyOut'
+  | 'calm'
+  | 'debate';
 
 export interface AgentState {
   id: string;
@@ -88,6 +90,8 @@ export const DEFAULT_AGENT_RULES: AgentRules = {
     assassinate: [2500, 600, 300],
     sabotage: [3000, 500, 300],
     buyOut: [3000, 500, 500],
+    calm: [4500, 500, 200],
+    debate: [3500, 500, 400],
   },
   bribeArmyCostPerMan: 4,
   bribeSettlementCostPerPop: 200,
@@ -132,6 +136,8 @@ export function agentRulesFrom(
       assassinate: list('agent.assassinate'),
       sabotage: list('agent.sabotage'),
       buyOut: list('agent.buyOut'),
+      calm: list('agent.calm'),
+      debate: list('agent.debate'),
     },
     bribeArmyCostPerMan: num('agent.bribeArmyCostPerMan'),
     bribeSettlementCostPerPop: num('agent.bribeSettlementCostPerPop'),
@@ -176,6 +182,8 @@ export const AgentActionSchema = z
       'assassinate',
       'sabotage',
       'buyOut',
+      'calm',
+      'debate',
     ]),
     /** Army, settlement, agent or character id, by action. */
     targetId: Id,
@@ -260,6 +268,26 @@ function targetOf(
       }
       return { tile, owner: st.owner, penalty: effect(world, st, 'wallLevel') };
     }
+    // Phase 18b (R6): clerics calm their own ruler's towns and debate in any town.
+    case 'calm':
+    case 'debate': {
+      const st = state.settlements[cmd.targetId];
+      const tile = world.settlementTile[cmd.targetId];
+      if (!st || st.dormant || tile === undefined) return 'no such settlement';
+      if (cmd.action === 'calm')
+        return {
+          tile,
+          owner: st.owner,
+          penalty: Math.trunc(Math.max(0, 10000 - st.order) / 500),
+        };
+      const faith = world.factions[state.agents[cmd.agentId]?.owner ?? '']?.religion;
+      let worship = 0;
+      for (const c of stableIds(st.buildings)) {
+        const b = world.buildings[c];
+        if (b?.requiresReligion && b.requiresReligion !== faith) worship += st.buildings[c]!;
+      }
+      return { tile, owner: st.owner, penalty: worship };
+    }
     case 'counter':
     case 'buyOut': {
       const ag = state.agents[cmd.targetId];
@@ -296,7 +324,15 @@ export function agentChance(
   if (!world.map) return { reason: 'no map loaded' };
   const t = targetOf(world, state, cmd);
   if (typeof t === 'string') return { reason: t };
-  if (t.owner === agent.owner) return { reason: 'that is your own' };
+  if (cmd.action === 'calm') {
+    if (t.owner !== agent.owner) return { reason: 'only a town of your own' };
+    if ((state.faith.calm[cmd.targetId] ?? 0) > state.meta.turn)
+      return { reason: 'the town is already calmed' };
+  } else if (cmd.action === 'debate') {
+    const faith = world.factions[agent.owner]?.religion ?? '';
+    if ((state.settlements[cmd.targetId]!.religion[faith] ?? 0) >= 9500)
+      return { reason: 'the town already shares your faith' };
+  } else if (t.owner === agent.owner) return { reason: 'that is your own' };
   if (cheb(world, agent.tile, t.tile) > 1)
     return { reason: 'the agent must stand next to the target' };
   if (
@@ -550,6 +586,22 @@ function applySuccess(
             conquest: { turnsLeft: turns, totalTurns: turns, orderBp: world.siege.occupyOrderBp },
           },
         },
+      };
+    }
+    case 'calm': {
+      const until = state.meta.turn + turnsForYears(world.faith.calmYears, state.meta.pacing);
+      return {
+        ...state,
+        faith: { ...state.faith, calm: { ...state.faith.calm, [cmd.targetId]: until } },
+      };
+    }
+    case 'debate': {
+      const st = state.settlements[cmd.targetId]!;
+      const faith = world.factions[owner]!.religion;
+      const religion = convert(st.religion, faith, world.faith.debateConversionBp);
+      return {
+        ...state,
+        settlements: { ...state.settlements, [cmd.targetId]: { ...st, religion } },
       };
     }
     case 'infiltrate': {

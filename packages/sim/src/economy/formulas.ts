@@ -151,8 +151,10 @@ export interface IncomeBreakdown {
   trade: number;
   farming: number;
   mining: number;
+  /** Phase 18b: pilgrims at a holy site or relic (untouched by corruption: it is spent in the town). */
+  pilgrims: number;
   corruption: number;
-  /** tax + trade + farming + mining − corruption, per year. */
+  /** tax + trade + farming + mining + pilgrims − corruption, per year. */
   net: number;
 }
 
@@ -164,7 +166,7 @@ export function settlementIncomeYear(
   canTrade?: (a: string, b: string) => boolean,
   factions?: Readonly<Record<string, FactionState>>,
 ): IncomeBreakdown {
-  const zero = { tax: 0, trade: 0, farming: 0, mining: 0, corruption: 0, net: 0 };
+  const zero = { tax: 0, trade: 0, farming: 0, mining: 0, pilgrims: 0, corruption: 0, net: 0 };
   const st = settlements[id];
   if (!st || st.owner === 'independent' || st.rioting) return zero;
   const r = world.rules;
@@ -193,7 +195,8 @@ export function settlementIncomeYear(
     Math.trunc((corruptionBp(r, steps) * left) / 10000) - (gov?.corruptionCutBp ?? 0),
   );
   const corruption = Math.trunc((gross * corrBp) / 10000);
-  return { tax, trade, farming, mining, corruption, net: gross - corruption };
+  const pilgrims = st.pilgrimCoin ?? 0;
+  return { tax, trade, farming, mining, pilgrims, corruption, net: gross + pilgrims - corruption };
 }
 
 /** Yearly upkeep of a garrison after free slots (free slots cover the costliest units first). */
@@ -360,6 +363,10 @@ export interface OrderBreakdown {
   governor: number;
   /** Standing with the faith's authority (Phase 5). */
   standing: number;
+  /** Phase 18b: a holy site, relic or religious figure in the town. */
+  holy: number;
+  /** Phase 18b: a blessing, a censure or the ruler's absence, everywhere in the realm. */
+  church: number;
   /** Clamped to 0–20000 basis points (0–200%). */
   total: number;
 }
@@ -416,6 +423,8 @@ export function orderBreakdown(
     : 0;
   const flood = floodLeft(st, 'orderBp');
   const governor = st.governorBonus?.orderBp ?? 0;
+  const holy = st.holyOrderBp ?? 0;
+  const church = owner ? (factions[owner.id]?.faithOrderBp ?? 0) : 0;
   const raw =
     r.orderBaseBp +
     garrison +
@@ -424,6 +433,8 @@ export function orderBreakdown(
     faith +
     governor +
     standing +
+    holy +
+    church +
     tax -
     squalor -
     distance -
@@ -446,6 +457,8 @@ export function orderBreakdown(
     flood,
     governor,
     standing,
+    holy,
+    church,
     total: Math.max(0, Math.min(20000, raw)),
   };
 }

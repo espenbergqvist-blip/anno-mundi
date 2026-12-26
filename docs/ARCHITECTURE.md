@@ -967,3 +967,11 @@ Display only, in `packages/render3d`, `packages/render` types and the app's map 
 - **Texture units.** The ground shader is close to WebGL's guaranteed 16 textures: mountain height is in the relief texture's alpha and river nearness in the coast texture. Reuse a channel before adding a texture.
 - **Town models** are built nearest first, at least two a frame and more while under 5 ms.
 - **Pictures:** `npm run landscape-shots -- --bare --only p18_…` and `npx tsx tools/picture-pairs.ts <before> <after> <out>`.
+
+## 45. Phase 18b implementation notes (26 December 2026): religious life
+- **Where:** rules in `packages/sim/src/religion/faith.ts` (state `faithState.ts`, numbers `faithRules.ts` from `faith.*` in `balance.json`); computer rulers in `packages/ai/src/faithAi.ts`; views in `packages/app/src/workerFaith.ts`; window in `packages/ui/src/Religion.tsx`; data in `data/authorities` and `data/faith`.
+- **One measure:** `FactionState.standing` (−100 to 100) for every realm: with the head of its faith (`leaderOf`), or with its institutions. `standingParts` serves both the rules and the screen, so the reasons shown always add up. Use `changeStanding(s, f, n, cause)`; the last eight causes are kept.
+- **Offices:** `authorityOf` is the office that may call a holy war; `leaderOf` is the one a realm looks to. An office with a `holder` realm mirrors that realm's ruler.
+- **One command:** `FaithAction` with an `action`. Uncertain results use `deriveRng` with a salt of realm, action, target and turn, so order of play between online players does not matter.
+- **Cached on towns and realms:** `pilgrimCoin` (each New Year), `holyOrderBp` and `faithOrderBp` (each turn, `refreshFaith`), so income and order stay cheap to read.
+- **Order in a turn:** yearly standing → `yearlyFaith` (leaders, censures, figures, repairs, pilgrims) → `turnlyFaith` (returns, cached order) → holy wars → technology bonus.

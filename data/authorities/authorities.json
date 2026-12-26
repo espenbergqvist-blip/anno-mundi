@@ -10,7 +10,16 @@
       "status": "estimated",
       "sourceIds": [],
       "note": "bishops of Rome; model knowledge — needs verification"
-    }
+    },
+    "title": "Pope",
+    "succession": "elected",
+    "cultures": null,
+    "callsWars": true,
+    "censures": true,
+    "fromYear": null,
+    "first": null,
+    "names": [],
+    "refuges": ["benevento", "salerno", "lyon", "ravenna"]
   },
   {
     "id": "ecumenical_patriarchate",
@@ -22,8 +31,51 @@
     "provenance": {
       "status": "estimated",
       "sourceIds": [],
-      "note": "patriarchs of Constantinople; Byzantine holy-war ideas were contested and seldom formal; model knowledge — needs verification"
-    }
+      "note": "patriarchs of Constantinople; the see may have stood empty from 998 to 1001 [U], so Sergios II (1001–1019) stands in for it at the start; Byzantine holy-war ideas were contested and seldom formal; model knowledge — needs verification"
+    },
+    "title": "Patriarch",
+    "succession": "appointed",
+    "cultures": null,
+    "callsWars": true,
+    "censures": true,
+    "fromYear": null,
+    "first": {
+      "name": "Sergios II",
+      "birthYear": 940,
+      "sinceYear": 1000,
+      "temper": "worldly",
+      "piety": 6
+    },
+    "names": [
+      "Eustathios",
+      "Alexios",
+      "Michael Keroularios",
+      "Konstantinos Leichoudes",
+      "Ioannes Xiphilinos",
+      "Kosmas",
+      "Eustratios",
+      "Nikolaos",
+      "Ioannes",
+      "Leon",
+      "Theodotos",
+      "Loukas",
+      "Michael",
+      "Georgios",
+      "Manouel",
+      "Germanos",
+      "Arsenios",
+      "Ioseph",
+      "Athanasios",
+      "Ioannes Glykys",
+      "Isaias",
+      "Kallistos",
+      "Philotheos",
+      "Neilos",
+      "Antonios",
+      "Matthaios",
+      "Euthymios"
+    ],
+    "refuges": ["nicaea", "thessaloniki", "trebizond", "kyiv"]
   },
   {
     "id": "abbasid_caliphate",
@@ -36,7 +88,41 @@
       "status": "estimated",
       "sourceIds": [],
       "note": "in 1000 the Abbasid caliph in Baghdad lived under Buyid control but kept religious authority among Sunnis; model knowledge — needs verification"
-    }
+    },
+    "title": "Caliph",
+    "succession": "hereditary",
+    "cultures": null,
+    "callsWars": true,
+    "censures": false,
+    "fromYear": null,
+    "first": {
+      "name": "al-Qādir",
+      "birthYear": 947,
+      "sinceYear": 991,
+      "temper": "scholarly",
+      "piety": 8
+    },
+    "names": [
+      "al-Qāʾim",
+      "al-Muqtadī",
+      "al-Mustaẓhir",
+      "al-Mustarshid",
+      "al-Rāshid",
+      "al-Muqtafī",
+      "al-Mustanjid",
+      "al-Mustaḍīʾ",
+      "al-Nāṣir",
+      "al-Ẓāhir",
+      "al-Mustanṣir",
+      "al-Mustaʿṣim",
+      "al-Ḥākim",
+      "al-Mustakfī",
+      "al-Wāthiq",
+      "al-Muʿtaḍid",
+      "al-Mutawakkil",
+      "al-Mustaʿīn"
+    ],
+    "refuges": ["cairo", "damascus", "aleppo", "mosul"]
   },
   {
     "id": "fatimid_imamate",
@@ -49,6 +135,215 @@
       "status": "estimated",
       "sourceIds": [],
       "note": "Ismaili imamate held by the Fatimid caliphs (brief §5.11); model knowledge — needs verification"
+    },
+    "title": "Imam-Caliph",
+    "succession": "hereditary",
+    "cultures": null,
+    "callsWars": true,
+    "censures": false,
+    "fromYear": null,
+    "first": null,
+    "names": [],
+    "refuges": ["alexandria", "mahdia"]
+  },
+  {
+    "id": "coptic_papacy",
+    "name": "the Coptic Papacy",
+    "religion": "miaphysite",
+    "seat": "alexandria",
+    "holder": null,
+    "callTerm": "an appeal by the Coptic Pope",
+    "title": "Pope of Alexandria",
+    "succession": "elected",
+    "cultures": ["nubian", "ethiopian"],
+    "callsWars": false,
+    "censures": true,
+    "fromYear": null,
+    "first": {
+      "name": "Philotheos",
+      "birthYear": 935,
+      "sinceYear": 979,
+      "temper": "worldly",
+      "piety": 5
+    },
+    "names": [
+      "Zacharias",
+      "Shenouda",
+      "Christodoulos",
+      "Cyril",
+      "Michael",
+      "Macarius",
+      "Gabriel",
+      "Michael",
+      "John",
+      "Mark",
+      "John",
+      "Cyril",
+      "Athanasius",
+      "John",
+      "Theodosius",
+      "John",
+      "Benjamin",
+      "Peter",
+      "Mark",
+      "Matthew",
+      "Gabriel"
+    ],
+    "refuges": ["wadi_natrun", "cairo", "faras"],
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "popes of Alexandria; Nubian and Ethiopian bishops were consecrated by them; Philotheos, 979–1003; model knowledge — needs verification"
+    }
+  },
+  {
+    "id": "armenian_catholicosate",
+    "name": "the Armenian Catholicosate",
+    "religion": "miaphysite",
+    "seat": "ani",
+    "holder": null,
+    "callTerm": "an appeal by the Catholicos",
+    "title": "Catholicos",
+    "succession": "elected",
+    "cultures": ["caucasian"],
+    "callsWars": false,
+    "censures": true,
+    "fromYear": null,
+    "first": {
+      "name": "Sargis",
+      "birthYear": 945,
+      "sinceYear": 992,
+      "temper": "gentle",
+      "piety": 7
+    },
+    "names": [
+      "Petros",
+      "Khachik",
+      "Grigor",
+      "Barsegh",
+      "Grigor Pahlavuni",
+      "Nerses the Gracious",
+      "Grigor",
+      "Hovhannes",
+      "Konstandin",
+      "Hakob",
+      "Grigor of Anavarza",
+      "Mkhitar",
+      "Mesrop",
+      "Poghos",
+      "Kirakos"
+    ],
+    "refuges": ["dvin", "van", "kars"],
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "Armenian catholicoi, resident at Ani from 992; Sargis I 992–1019; model knowledge — needs verification"
+    }
+  },
+  {
+    "id": "church_east_patriarchate",
+    "name": "the Patriarchate of the Church of the East",
+    "religion": "church_of_the_east",
+    "seat": "baghdad",
+    "holder": null,
+    "callTerm": "an appeal by the Catholicos-Patriarch",
+    "title": "Catholicos-Patriarch",
+    "succession": "elected",
+    "cultures": null,
+    "callsWars": false,
+    "censures": false,
+    "fromYear": null,
+    "first": {
+      "name": "Yoḥannan",
+      "birthYear": 940,
+      "sinceYear": 1000,
+      "temper": "gentle",
+      "piety": 7
+    },
+    "names": [
+      "Yoḥannan bar Nazuk",
+      "Ishoʿyahb",
+      "Eliya",
+      "Yoḥannan",
+      "Sabrishoʿ",
+      "ʿAbdishoʿ",
+      "Makkikha",
+      "Eliya",
+      "Barsawma",
+      "ʿAbdishoʿ",
+      "Ishoʿyahb",
+      "Yahballaha",
+      "Sabrishoʿ",
+      "Denḥa",
+      "Yahballaha",
+      "Timotheos"
+    ],
+    "refuges": ["arbil", "mosul", "maragha"],
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "[U] catholicos-patriarchs resident in Baghdad under the caliphs; the holder in 1000 is a reasonable choice; model knowledge — needs verification"
+    }
+  },
+  {
+    "id": "sakya_school",
+    "name": "the Sakya school",
+    "religion": "buddhism",
+    "seat": "lhatse",
+    "holder": null,
+    "callTerm": "an appeal by the Sakya throne-holder",
+    "title": "Throne-holder of Sakya",
+    "succession": "lineage",
+    "cultures": ["tibetan"],
+    "callsWars": false,
+    "censures": false,
+    "fromYear": 1073,
+    "first": {
+      "name": "Khön Könchok Gyelpo",
+      "birthYear": 1034,
+      "sinceYear": 1073,
+      "temper": "scholarly",
+      "piety": 8
+    },
+    "names": [
+      "Sachen Künga Nyingpo",
+      "Sönam Tsemo",
+      "Drakpa Gyeltsen",
+      "Sakya Paṇḍita",
+      "Drogön Chögyel Phakpa",
+      "Dharmapāla Rakṣita",
+      "Zangpo Pel",
+      "Khetsün",
+      "Künga Gyeltsen",
+      "Sönam Lodrö"
+    ],
+    "refuges": ["samye", "lhasa"],
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "Sakya monastery founded 1073 in western Tsang, placed here at nearby Lhatse; office passed within the Khön family; model knowledge — needs verification"
+    }
+  },
+  {
+    "id": "ibadi_imamate",
+    "name": "the Ibāḍī Imamate",
+    "religion": "ibadi_islam",
+    "seat": "nizwa",
+    "holder": "oman_imamate",
+    "callTerm": "a call by the Imam",
+    "title": "Imam",
+    "succession": "elected",
+    "cultures": null,
+    "callsWars": false,
+    "censures": false,
+    "fromYear": null,
+    "first": null,
+    "names": [],
+    "refuges": ["rustaq", "sohar"],
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "[U] Ibadi imams were chosen by leading scholars and could be removed; whether an imam sat in the year 1000 is uncertain; model knowledge — needs verification"
     }
   }
 ]

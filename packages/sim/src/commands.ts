@@ -46,6 +46,12 @@ import {
   type ProposeDeal,
 } from './diplomacy/deals.ts';
 import {
+  FaithActionSchema,
+  isFaithCommand,
+  validateFaithCommand,
+  type FaithActionCommand,
+} from './religion/faith.ts';
+import {
   RELIGION_COMMAND_SCHEMAS,
   isReligionCommand,
   validateReligionCommand,
@@ -141,6 +147,7 @@ export const CommandSchema = z.discriminatedUnion('type', [
   ProposeDealSchema,
   AnswerOfferSchema,
   ...RELIGION_COMMAND_SCHEMAS,
+  FaithActionSchema,
   ChooseEventSchema,
   SetEventNudgeSchema,
   ...FLEET_COMMAND_SCHEMAS,
@@ -192,6 +199,7 @@ export function validateCommand(world: World, state: GameState, cmd: Command): s
   if (isAgentCommand(cmd)) return validateAgentCommand(world, state, cmd);
   if (cmd.type === 'ProposeDeal' || cmd.type === 'AnswerOffer')
     return validateDealCommand(world, state, cmd);
+  if (isFaithCommand(cmd)) return validateFaithCommand(world, state, cmd);
   if (isReligionCommand(cmd)) return validateReligionCommand(world, state, cmd);
   if (cmd.type === 'ChooseEvent') return validateChooseEvent(world, state, cmd);
   if (cmd.type === 'SetEventNudge') return state.factions[cmd.factionId] ? null : 'unknown realm';
@@ -220,6 +228,7 @@ type EconomyCommand = Exclude<
   | ProposeDeal
   | AnswerOffer
   | ReligionCommand
+  | FaithActionCommand
   | ChooseEvent
   | SetEventNudge
   | PrepareForCrisis

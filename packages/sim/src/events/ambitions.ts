@@ -197,7 +197,7 @@ function pay(world: World, sIn: GameState, f: string, a: Ambition): GameState {
     s = { ...s, factions: { ...s.factions, [f]: { ...fs, treasury: fs.treasury + coin } } };
   }
   if (r.reputation) s = changeReputation(s, f, r.reputation);
-  if (r.standing) s = changeStanding(s, f, r.standing);
+  if (r.standing) s = changeStanding(s, f, r.standing, 'ambition');
   return s;
 }
 

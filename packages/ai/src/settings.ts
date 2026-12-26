@@ -92,5 +92,6 @@ export function diplomacySettingsFrom(balance: Balance): DiplomacySettings {
     vassalStrengthPct: num('ai.vassalStrengthPct'),
     humanOfferChanceBp: num('ai.humanOfferChanceBp'),
     peaceOfferPaymentTurns: num('ai.peaceOfferPaymentTurns'),
+    faith: { standingGoal: num('ai.faithStandingGoal'), spendPct: num('ai.faithSpendPct') },
   };
 }

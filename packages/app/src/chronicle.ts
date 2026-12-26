@@ -33,6 +33,10 @@
  * - winter      (a harsh winter)
  * - outcome     a = 'victory' | 'defeat' | 'ended', b = the realm, c = the reason
  * - ambition    a = the ambition fulfilled (Phase 15a)
+ * - leader      a = the religious office, name = its new holder; b = the realm that backed them (18b)
+ * - censured    a = the religious office; n = 2 excommunicated, 3 interdict
+ * - holySite    a = taker, b = former owner, c = the holy site; n = 1 if sacked
+ * - pilgrimage  a = 'home' | 'ill', c = the holy site
  */
 import {
   dateOfTurn,
@@ -83,6 +87,10 @@ export const CHRONICLE_KINDS = [
   'outcome',
   'ambition',
   'storm',
+  'leader',
+  'censured',
+  'holySite',
+  'pilgrimage',
 ] as const;
 export type ChronicleKind = (typeof CHRONICLE_KINDS)[number];
 
@@ -338,6 +346,45 @@ export function recordChronicle(
         if (isHuman(e.owner) && e.tier >= GREAT_CITY_TIER)
           add({ kind: 'city', realm: e.owner, settlement: e.settlementId, n: e.tier });
         break;
+      case 'LeaderChosen': {
+        // Phase 18b: told in the Chronicles of the realms of that faith.
+        const faith = world.authorities.find((x) => x.id === e.office)?.religion;
+        for (const h of humans)
+          if (world.factions[h]?.religion === faith && e.from)
+            add({
+              kind: 'leader',
+              realm: h,
+              a: e.office,
+              name: e.name,
+              ...(e.favours ? { b: e.favours } : {}),
+            });
+        break;
+      }
+      case 'Censured':
+        if (isHuman(e.faction) && e.level >= 2)
+          add({ kind: 'censured', realm: e.faction, a: e.office, n: e.level });
+        break;
+      case 'HolySiteTaken':
+        if ((world.holySites.find((x) => x.id === e.site)?.rank ?? 1) >= 2)
+          forEach([e.from, e.to], {
+            kind: 'holySite',
+            a: e.to,
+            b: e.from,
+            c: e.site,
+            settlement: e.settlementId,
+            n: e.sacked ? 1 : 0,
+          });
+        break;
+      case 'RulerReturned':
+      case 'RulerLostOnRoad':
+        if (isHuman(e.faction))
+          add({
+            kind: 'pilgrimage',
+            realm: e.faction,
+            a: e.type === 'RulerReturned' ? 'home' : 'ill',
+            c: e.site,
+          });
+        break;
       case 'AmbitionDone':
         if (isHuman(e.faction)) add({ kind: 'ambition', realm: e.faction, a: e.ambition });
         break;
@@ -480,6 +527,10 @@ export function chronicleView(
       labels[`tech:${e.a}`] = world.technologies[e.a]?.name ?? e.a;
     else if (e.kind === 'ambition' && e.a)
       labels[`ambition:${e.a}`] = world.ambitions[e.a]?.title ?? e.a;
+    else if ((e.kind === 'leader' || e.kind === 'censured') && e.a)
+      labels[`office:${e.a}`] = world.authorities.find((x) => x.id === e.a)?.name ?? e.a;
+    else if ((e.kind === 'holySite' || e.kind === 'pilgrimage') && e.c)
+      labels[`site:${e.c}`] = world.holySites.find((x) => x.id === e.c)?.name ?? e.c;
     else if (e.kind === 'world' && e.a)
       labels[`world:${e.a}`] = world.worldEvents[e.a]?.title ?? e.a;
     else if (e.kind === 'story' && e.a) {

@@ -8,6 +8,7 @@
  * and Ocean Navigation grants deep-water skill. Eras need both the year and that era's
  * technologies.
  */
+import { faithBonus, townFaithBonus } from '../religion/faith.ts';
 import { ambitionBonus } from '../events/ambitions.ts';
 import { crisisBonus } from '../events/crises.ts';
 import type { Technology } from '../data/schemas.ts';
@@ -235,6 +236,7 @@ export function refreshTechBonus(world: World, state: GameState): GameState {
   const settlements = { ...state.settlements };
   let changed = false;
   const byOwner = new Map<string, Record<string, number>>();
+  const towns = townFaithBonus(world, state);
   for (const sid of stableIds(settlements)) {
     const st = settlements[sid]!;
     const bonus: Record<string, number> = {};
@@ -249,9 +251,15 @@ export function refreshTechBonus(world: World, state: GameState): GameState {
       // Phase 15a: crises too (granaries while one rages; the survivors' aftermath).
       const crisis = crisisBonus(world, state, st.owner);
       for (const k of sortedIds(crisis)) realm[k] = (realm[k] ?? 0) + crisis[k]!;
+      // Phase 18b: religious orders and church lands.
+      const holy = faithBonus(world, state, st.owner);
+      for (const k of sortedIds(holy)) realm[k] = (realm[k] ?? 0) + holy[k]!;
       byOwner.set(st.owner, realm);
     }
     for (const k of sortedIds(realm)) bonus[k] = (bonus[k] ?? 0) + realm[k]!;
+    // Phase 18b: religious figures and learned pilgrims, in their own towns.
+    const here = towns.get(sid);
+    if (here) for (const k of sortedIds(here)) bonus[k] = (bonus[k] ?? 0) + here[k]!;
     const empty = sortedIds(bonus).length === 0;
     const same = JSON.stringify(st.techBonus ?? {}) === JSON.stringify(empty ? {} : bonus);
     if (same) continue;

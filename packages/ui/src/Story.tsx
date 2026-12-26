@@ -6,8 +6,10 @@ import styles from './ui.module.css';
 
 export interface StoryView {
   key: string;
+  /** Plain text, or a locale key after "@" filled with `params` (Phase 18b). */
   title: string;
   text: string;
+  params?: Record<string, string | number>;
   turnsLeft: number;
   /** Phase 15a (crises): a line under the text, e.g. who is threatened and when. */
   note?: { key: string; params: Record<string, string | number> } | null;
@@ -31,12 +33,18 @@ export function StoryDialog({
   onChoose: (choice: string) => void;
   onLater: () => void;
 }) {
+  const say = (x: string) => (x.startsWith('@') ? t(x.slice(1), story.params) : x);
   return (
-    <div className={styles.storyCard} role="dialog" aria-label={story.title} data-testid="story">
+    <div
+      className={styles.storyCard}
+      role="dialog"
+      aria-label={say(story.title)}
+      data-testid="story"
+    >
       <div>
-        {story.picture && <EventPicture picture={story.picture} title={story.title} />}
-        <h2>{story.title}</h2>
-        <p className={styles.storyText}>{story.text}</p>
+        {story.picture && <EventPicture picture={story.picture} title={say(story.title)} />}
+        <h2>{say(story.title)}</h2>
+        <p className={styles.storyText}>{say(story.text)}</p>
         {story.note && <p className={styles.note}>{t(story.note.key, story.note.params)}</p>}
         <div className={styles.storyChoices}>
           {story.choices.map((c) => (
@@ -48,7 +56,7 @@ export function StoryDialog({
               disabled={c.disabled}
               data-testid={`story-choice-${c.id}`}
             >
-              <b>{c.label}</b>
+              <b>{say(c.label)}</b>
               <small>
                 {c.effects.length
                   ? c.effects.map((e) => t(e.key, e.params)).join(' · ')
@@ -58,9 +66,14 @@ export function StoryDialog({
           ))}
         </div>
         <p className={styles.note}>
-          {t('story.later', { n: story.turnsLeft })}{' '}
-          <button type="button" className={styles.linkButton} onClick={onLater}>
-            {t('story.decideLater')}
+          {story.choices.length > 0 && `${t('story.later', { n: story.turnsLeft })} `}
+          <button
+            type="button"
+            className={story.choices.length ? styles.linkButton : styles.button}
+            onClick={onLater}
+            data-testid="story-later"
+          >
+            {t(story.choices.length ? 'story.decideLater' : 'settlement.close')}
           </button>
         </p>
       </div>

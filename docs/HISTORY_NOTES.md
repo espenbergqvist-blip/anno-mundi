@@ -1042,3 +1042,17 @@ Model knowledge — needs verification; nothing here is `documented`. Every row 
 - **Madagascar and the Comoros** were inside "the Swahili coast", so Nubia, Ethiopia, every Indian kingdom and every Arab realm knew them. They are now a separate area known only to the Swahili coast and the southern Bantu (Kilwa, Mogadishu, Mapungubwe). Alternative: also Southeast Asia, for the Austronesian settlers of Madagascar (whose ties had probably faded by 1000).
 - **The Antilles:** the Maya and the peoples of central Mexico no longer know Cuba, Hispaniola and the Lesser Antilles. Their canoe trade ran along the mainland coast, and contact with the islands is doubtful.
 - **The Rus and eastern Europe** are known to the Turkic steppe peoples (Pechenegs, Oghuz, Kimeks, Volga Bulgars, and the Tarim Turks with them), no longer to the Khitan (Liao) and Jurchen of Manchuria.
+
+## Phase 18b: religious offices, holy sites and orders (26 December 2026)
+The data (`data/authorities`, `data/faith`) is `estimated`; most of it is model knowledge — needs verification. A few points were checked against pages that were opened (Fordham's lists of patriarchs, Wikipedia); that is not strong enough for `documented`.
+
+- **Patriarch of Constantinople.** Fordham's list (https://sourcebooks.web.fordham.edu/byzantium/texts/byzpatcp.asp) has Sisinnios II ending in August 998 and Sergios II beginning in 1001. `[U]` The see may have stood empty in 1000; the game lets Sergios II hold it from the start.
+- **Coptic Pope of Alexandria:** Philotheos, 979–1003 (https://sourcebooks.web.fordham.edu/byzantium/texts/byzpatalex.asp).
+- **The Abbasid caliph** al-Qādir (991–1031) begins as "captive", living under the Shia Buyids who had installed him.
+- **The Armenian Catholicos** begins at Ani (seat from 992), after Argina.
+- **Sakya** begins in 1073 (one page says 1071).
+- **Tonga's royal tombs** begin in 1300 in the game `[U]`: the great tomb Paepaeotelea dates to about 1300–1400; earlier ones are possible.
+- **Cholula** `[U]`: the great pyramid may have been partly abandoned by 1000; the pilgrimage of Quetzalcoatl centred on a newer pyramid after about 1200.
+- **Order dates** follow the usual foundation years (Hospitallers 1113 as a hospital order, military later). `[U]` The Ibāḍī learned circles are placed at 1018.
+- **How a faith is led** is simplified to seven forms. Real authority was mixed: scholars mattered beside the caliph, and monasteries beside the patriarch.
+- **Names of later leaders** are drawn from typical names, in historical order where known, and do not claim that those people held office in the player's game.

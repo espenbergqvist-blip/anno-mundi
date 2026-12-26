@@ -4675,5 +4675,935 @@
       "sourceIds": [],
       "note": "the coral-limestone trilithon at Niutōua, Tongatapu, traditionally the gateway to the royal compound of Heketā; ascribed to the 11th Tuʻi Tonga, Tuʻitātui; [U] dated c. 1100 or c. 1200 (13th century) in different accounts (en.wikipedia.org pages opened Phase 17c-2, see HISTORY_NOTES); model knowledge — needs verification; effects invented (a court that receives distant chiefs)"
     }
+  },
+  {
+    "id": "foundation_aboriginal_traditions",
+    "name": "Great gathering ground",
+    "category": "unique",
+    "levels": [
+      {
+        "level": 1,
+        "name": "Great gathering ground",
+        "minTier": 3,
+        "cost": 2200,
+        "years": 4,
+        "effects": [
+          {
+            "kind": "orderBp",
+            "value": 300
+          },
+          {
+            "kind": "growthBp",
+            "value": 10
+          }
+        ]
+      }
+    ],
+    "cityOnly": false,
+    "castleOnly": false,
+    "coastal": false,
+    "requiresResource": [],
+    "requiresReligion": "aboriginal_traditions",
+    "requiresCulture": null,
+    "oncePerRealm": true,
+    "nameByCulture": {},
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "a ground where many peoples meet for ceremony; model knowledge — needs verification; effect invented"
+    }
+  },
+  {
+    "id": "foundation_andean_religion",
+    "name": "Oracle temple",
+    "category": "unique",
+    "levels": [
+      {
+        "level": 1,
+        "name": "Oracle temple",
+        "minTier": 3,
+        "cost": 2200,
+        "years": 4,
+        "effects": [
+          {
+            "kind": "orderBp",
+            "value": 300
+          },
+          {
+            "kind": "growthBp",
+            "value": 10
+          }
+        ]
+      }
+    ],
+    "cityOnly": false,
+    "castleOnly": false,
+    "coastal": false,
+    "requiresResource": [],
+    "requiresReligion": "andean_religion",
+    "requiresCulture": null,
+    "oncePerRealm": true,
+    "nameByCulture": {},
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "a temple whose oracle drew travellers, as at Pachacamac; model knowledge — needs verification; effect invented"
+    }
+  },
+  {
+    "id": "foundation_bantu_traditions",
+    "name": "Rain shrine",
+    "category": "unique",
+    "levels": [
+      {
+        "level": 1,
+        "name": "Rain shrine",
+        "minTier": 3,
+        "cost": 2200,
+        "years": 4,
+        "effects": [
+          {
+            "kind": "orderBp",
+            "value": 300
+          },
+          {
+            "kind": "growthBp",
+            "value": 10
+          }
+        ]
+      }
+    ],
+    "cityOnly": false,
+    "castleOnly": false,
+    "coastal": false,
+    "requiresResource": [],
+    "requiresReligion": "bantu_traditions",
+    "requiresCulture": null,
+    "oncePerRealm": true,
+    "nameByCulture": {},
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "a shrine where rain is asked for; model knowledge — needs verification; effect invented"
+    }
+  },
+  {
+    "id": "foundation_buddhism",
+    "name": "Great monastic university",
+    "category": "unique",
+    "levels": [
+      {
+        "level": 1,
+        "name": "Great monastic university",
+        "minTier": 3,
+        "cost": 2200,
+        "years": 4,
+        "effects": [
+          {
+            "kind": "conversionBp",
+            "value": 60
+          },
+          {
+            "kind": "techDiffusionBp",
+            "value": 400
+          }
+        ]
+      }
+    ],
+    "cityOnly": false,
+    "castleOnly": false,
+    "coastal": false,
+    "requiresResource": [],
+    "requiresReligion": "buddhism",
+    "requiresCulture": null,
+    "oncePerRealm": true,
+    "nameByCulture": {},
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "a monastic university, as at Nālandā and Vikramaśīla; model knowledge — needs verification; effect invented"
+    }
+  },
+  {
+    "id": "foundation_chinese_religion",
+    "name": "Imperial altar",
+    "category": "unique",
+    "levels": [
+      {
+        "level": 1,
+        "name": "Imperial altar",
+        "minTier": 3,
+        "cost": 2200,
+        "years": 4,
+        "effects": [
+          {
+            "kind": "orderBp",
+            "value": 400
+          }
+        ]
+      }
+    ],
+    "cityOnly": false,
+    "castleOnly": false,
+    "coastal": false,
+    "requiresResource": [],
+    "requiresReligion": "chinese_religion",
+    "requiresCulture": null,
+    "oncePerRealm": true,
+    "nameByCulture": {},
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "an altar for the rites of the state; model knowledge — needs verification; effect invented"
+    }
+  },
+  {
+    "id": "foundation_church_of_the_east",
+    "name": "School of the Church",
+    "category": "unique",
+    "levels": [
+      {
+        "level": 1,
+        "name": "School of the Church",
+        "minTier": 3,
+        "cost": 2200,
+        "years": 4,
+        "effects": [
+          {
+            "kind": "techDiffusionBp",
+            "value": 500
+          },
+          {
+            "kind": "orderBp",
+            "value": 200
+          }
+        ]
+      }
+    ],
+    "cityOnly": false,
+    "castleOnly": false,
+    "coastal": false,
+    "requiresResource": [],
+    "requiresReligion": "church_of_the_east",
+    "requiresCulture": null,
+    "oncePerRealm": true,
+    "nameByCulture": {},
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "a school of theology and medicine, as once at Nisibis; model knowledge — needs verification; effect invented"
+    }
+  },
+  {
+    "id": "foundation_eastern_orthodox",
+    "name": "Imperial monastery",
+    "category": "unique",
+    "levels": [
+      {
+        "level": 1,
+        "name": "Imperial monastery",
+        "minTier": 3,
+        "cost": 2200,
+        "years": 4,
+        "effects": [
+          {
+            "kind": "techDiffusionBp",
+            "value": 500
+          },
+          {
+            "kind": "orderBp",
+            "value": 200
+          }
+        ]
+      }
+    ],
+    "cityOnly": false,
+    "castleOnly": false,
+    "coastal": false,
+    "requiresResource": [],
+    "requiresReligion": "eastern_orthodox",
+    "requiresCulture": null,
+    "oncePerRealm": true,
+    "nameByCulture": {},
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "a richly endowed monastery, as on Athos; model knowledge — needs verification; effect invented"
+    }
+  },
+  {
+    "id": "foundation_hinduism",
+    "name": "Temple college",
+    "category": "unique",
+    "levels": [
+      {
+        "level": 1,
+        "name": "Temple college",
+        "minTier": 3,
+        "cost": 2200,
+        "years": 4,
+        "effects": [
+          {
+            "kind": "orderBp",
+            "value": 200
+          },
+          {
+            "kind": "tradeBp",
+            "value": 400
+          }
+        ]
+      }
+    ],
+    "cityOnly": false,
+    "castleOnly": false,
+    "coastal": false,
+    "requiresResource": [],
+    "requiresReligion": "hinduism",
+    "requiresCulture": null,
+    "oncePerRealm": true,
+    "nameByCulture": {},
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "a college kept by temple lands; model knowledge — needs verification; effect invented"
+    }
+  },
+  {
+    "id": "foundation_ibadi_islam",
+    "name": "House of the learned circle",
+    "category": "unique",
+    "levels": [
+      {
+        "level": 1,
+        "name": "House of the learned circle",
+        "minTier": 3,
+        "cost": 2200,
+        "years": 4,
+        "effects": [
+          {
+            "kind": "techDiffusionBp",
+            "value": 800
+          }
+        ]
+      }
+    ],
+    "cityOnly": false,
+    "castleOnly": false,
+    "coastal": false,
+    "requiresResource": [],
+    "requiresReligion": "ibadi_islam",
+    "requiresCulture": null,
+    "oncePerRealm": true,
+    "nameByCulture": {},
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "a home for the learned circle that guided the community; model knowledge — needs verification; effect invented"
+    }
+  },
+  {
+    "id": "foundation_jainism",
+    "name": "Manuscript library",
+    "category": "unique",
+    "levels": [
+      {
+        "level": 1,
+        "name": "Manuscript library",
+        "minTier": 3,
+        "cost": 2200,
+        "years": 4,
+        "effects": [
+          {
+            "kind": "conversionBp",
+            "value": 60
+          },
+          {
+            "kind": "techDiffusionBp",
+            "value": 400
+          }
+        ]
+      }
+    ],
+    "cityOnly": false,
+    "castleOnly": false,
+    "coastal": false,
+    "requiresResource": [],
+    "requiresReligion": "jainism",
+    "requiresCulture": null,
+    "oncePerRealm": true,
+    "nameByCulture": {},
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "a temple library (bhaṇḍāra); model knowledge — needs verification; effect invented"
+    }
+  },
+  {
+    "id": "foundation_judaism",
+    "name": "Yeshiva",
+    "category": "unique",
+    "levels": [
+      {
+        "level": 1,
+        "name": "Yeshiva",
+        "minTier": 3,
+        "cost": 2200,
+        "years": 4,
+        "effects": [
+          {
+            "kind": "techDiffusionBp",
+            "value": 800
+          }
+        ]
+      }
+    ],
+    "cityOnly": false,
+    "castleOnly": false,
+    "coastal": false,
+    "requiresResource": [],
+    "requiresReligion": "judaism",
+    "requiresCulture": null,
+    "oncePerRealm": true,
+    "nameByCulture": {},
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "an academy of rabbinic learning; model knowledge — needs verification; effect invented"
+    }
+  },
+  {
+    "id": "foundation_latin_christianity",
+    "name": "Great abbey",
+    "category": "unique",
+    "levels": [
+      {
+        "level": 1,
+        "name": "Great abbey",
+        "minTier": 3,
+        "cost": 2200,
+        "years": 4,
+        "effects": [
+          {
+            "kind": "techDiffusionBp",
+            "value": 500
+          },
+          {
+            "kind": "orderBp",
+            "value": 200
+          }
+        ]
+      }
+    ],
+    "cityOnly": false,
+    "castleOnly": false,
+    "coastal": false,
+    "requiresResource": [],
+    "requiresReligion": "latin_christianity",
+    "requiresCulture": null,
+    "oncePerRealm": true,
+    "nameByCulture": {},
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "learning and prayer under one roof, as at Cluny; model knowledge — needs verification; effect invented"
+    }
+  },
+  {
+    "id": "foundation_mesoamerican_religion",
+    "name": "Ceremonial school",
+    "category": "unique",
+    "levels": [
+      {
+        "level": 1,
+        "name": "Ceremonial school",
+        "minTier": 3,
+        "cost": 2200,
+        "years": 4,
+        "effects": [
+          {
+            "kind": "orderBp",
+            "value": 200
+          },
+          {
+            "kind": "tradeBp",
+            "value": 400
+          }
+        ]
+      }
+    ],
+    "cityOnly": false,
+    "castleOnly": false,
+    "coastal": false,
+    "requiresResource": [],
+    "requiresReligion": "mesoamerican_religion",
+    "requiresCulture": null,
+    "oncePerRealm": true,
+    "nameByCulture": {},
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "a school for the children of priests and lords; model knowledge — needs verification; effect invented"
+    }
+  },
+  {
+    "id": "foundation_miaphysite",
+    "name": "Desert monastery",
+    "category": "unique",
+    "levels": [
+      {
+        "level": 1,
+        "name": "Desert monastery",
+        "minTier": 3,
+        "cost": 2200,
+        "years": 4,
+        "effects": [
+          {
+            "kind": "techDiffusionBp",
+            "value": 500
+          },
+          {
+            "kind": "orderBp",
+            "value": 200
+          }
+        ]
+      }
+    ],
+    "cityOnly": false,
+    "castleOnly": false,
+    "coastal": false,
+    "requiresResource": [],
+    "requiresReligion": "miaphysite",
+    "requiresCulture": null,
+    "oncePerRealm": true,
+    "nameByCulture": {},
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "a monastery of the desert tradition; model knowledge — needs verification; effect invented"
+    }
+  },
+  {
+    "id": "foundation_norse_traditional",
+    "name": "Great assembly hall",
+    "category": "unique",
+    "levels": [
+      {
+        "level": 1,
+        "name": "Great assembly hall",
+        "minTier": 3,
+        "cost": 2200,
+        "years": 4,
+        "effects": [
+          {
+            "kind": "techDiffusionBp",
+            "value": 800
+          }
+        ]
+      }
+    ],
+    "cityOnly": false,
+    "castleOnly": false,
+    "coastal": false,
+    "requiresResource": [],
+    "requiresReligion": "norse_traditional",
+    "requiresCulture": null,
+    "oncePerRealm": true,
+    "nameByCulture": {},
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "a hall for the yearly feasts and offerings; model knowledge — needs verification; effect invented"
+    }
+  },
+  {
+    "id": "foundation_north_american_traditions",
+    "name": "Great plaza of ceremonies",
+    "category": "unique",
+    "levels": [
+      {
+        "level": 1,
+        "name": "Great plaza of ceremonies",
+        "minTier": 3,
+        "cost": 2200,
+        "years": 4,
+        "effects": [
+          {
+            "kind": "techDiffusionBp",
+            "value": 800
+          }
+        ]
+      }
+    ],
+    "cityOnly": false,
+    "castleOnly": false,
+    "coastal": false,
+    "requiresResource": [],
+    "requiresReligion": "north_american_traditions",
+    "requiresCulture": null,
+    "oncePerRealm": true,
+    "nameByCulture": {},
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "a plaza where many towns gather; model knowledge — needs verification; effect invented"
+    }
+  },
+  {
+    "id": "foundation_polynesian_oceanic",
+    "name": "Voyagers’ marae",
+    "category": "unique",
+    "levels": [
+      {
+        "level": 1,
+        "name": "Voyagers’ marae",
+        "minTier": 3,
+        "cost": 2200,
+        "years": 4,
+        "effects": [
+          {
+            "kind": "orderBp",
+            "value": 300
+          },
+          {
+            "kind": "growthBp",
+            "value": 10
+          }
+        ]
+      }
+    ],
+    "cityOnly": false,
+    "castleOnly": false,
+    "coastal": false,
+    "requiresResource": [],
+    "requiresReligion": "polynesian_oceanic",
+    "requiresCulture": null,
+    "oncePerRealm": true,
+    "nameByCulture": {},
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "a marae that bound distant islands together; model knowledge — needs verification; effect invented"
+    }
+  },
+  {
+    "id": "foundation_shia_islam",
+    "name": "House of knowledge",
+    "category": "unique",
+    "levels": [
+      {
+        "level": 1,
+        "name": "House of knowledge",
+        "minTier": 3,
+        "cost": 2200,
+        "years": 4,
+        "effects": [
+          {
+            "kind": "techDiffusionBp",
+            "value": 500
+          },
+          {
+            "kind": "orderBp",
+            "value": 200
+          }
+        ]
+      }
+    ],
+    "cityOnly": false,
+    "castleOnly": false,
+    "coastal": false,
+    "requiresResource": [],
+    "requiresReligion": "shia_islam",
+    "requiresCulture": null,
+    "oncePerRealm": true,
+    "nameByCulture": {},
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "a library and teaching house, as in Fatimid Cairo; model knowledge — needs verification; effect invented"
+    }
+  },
+  {
+    "id": "foundation_shinto_buddhist",
+    "name": "Provincial great temple",
+    "category": "unique",
+    "levels": [
+      {
+        "level": 1,
+        "name": "Provincial great temple",
+        "minTier": 3,
+        "cost": 2200,
+        "years": 4,
+        "effects": [
+          {
+            "kind": "conversionBp",
+            "value": 60
+          },
+          {
+            "kind": "techDiffusionBp",
+            "value": 400
+          }
+        ]
+      }
+    ],
+    "cityOnly": false,
+    "castleOnly": false,
+    "coastal": false,
+    "requiresResource": [],
+    "requiresReligion": "shinto_buddhist",
+    "requiresCulture": null,
+    "oncePerRealm": true,
+    "nameByCulture": {},
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "a temple complex with its shrines; model knowledge — needs verification; effect invented"
+    }
+  },
+  {
+    "id": "foundation_slavic_baltic_traditions",
+    "name": "Oracle sanctuary",
+    "category": "unique",
+    "levels": [
+      {
+        "level": 1,
+        "name": "Oracle sanctuary",
+        "minTier": 3,
+        "cost": 2200,
+        "years": 4,
+        "effects": [
+          {
+            "kind": "orderBp",
+            "value": 300
+          },
+          {
+            "kind": "growthBp",
+            "value": 10
+          }
+        ]
+      }
+    ],
+    "cityOnly": false,
+    "castleOnly": false,
+    "coastal": false,
+    "requiresResource": [],
+    "requiresReligion": "slavic_baltic_traditions",
+    "requiresCulture": null,
+    "oncePerRealm": true,
+    "nameByCulture": {},
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "a sanctuary with an oracle, as at Arkona; model knowledge — needs verification; effect invented"
+    }
+  },
+  {
+    "id": "foundation_south_american_lowland_traditions",
+    "name": "Great round plaza",
+    "category": "unique",
+    "levels": [
+      {
+        "level": 1,
+        "name": "Great round plaza",
+        "minTier": 3,
+        "cost": 2200,
+        "years": 4,
+        "effects": [
+          {
+            "kind": "orderBp",
+            "value": 300
+          },
+          {
+            "kind": "growthBp",
+            "value": 10
+          }
+        ]
+      }
+    ],
+    "cityOnly": false,
+    "castleOnly": false,
+    "coastal": false,
+    "requiresResource": [],
+    "requiresReligion": "south_american_lowland_traditions",
+    "requiresCulture": null,
+    "oncePerRealm": true,
+    "nameByCulture": {},
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "a plaza ringed by roads and houses; model knowledge — needs verification; effect invented"
+    }
+  },
+  {
+    "id": "foundation_sunni_islam",
+    "name": "Endowed madrasa",
+    "category": "unique",
+    "levels": [
+      {
+        "level": 1,
+        "name": "Endowed madrasa",
+        "minTier": 3,
+        "cost": 2200,
+        "years": 4,
+        "effects": [
+          {
+            "kind": "techDiffusionBp",
+            "value": 500
+          },
+          {
+            "kind": "orderBp",
+            "value": 200
+          }
+        ]
+      }
+    ],
+    "cityOnly": false,
+    "castleOnly": false,
+    "coastal": false,
+    "requiresResource": [],
+    "requiresReligion": "sunni_islam",
+    "requiresCulture": null,
+    "oncePerRealm": true,
+    "nameByCulture": {},
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "a college kept by a pious endowment (waqf); common from the 11th century; model knowledge — needs verification; effect invented"
+    }
+  },
+  {
+    "id": "foundation_tengri_steppe",
+    "name": "Mountain of offerings",
+    "category": "unique",
+    "levels": [
+      {
+        "level": 1,
+        "name": "Mountain of offerings",
+        "minTier": 3,
+        "cost": 2200,
+        "years": 4,
+        "effects": [
+          {
+            "kind": "orderBp",
+            "value": 400
+          }
+        ]
+      }
+    ],
+    "cityOnly": false,
+    "castleOnly": false,
+    "coastal": false,
+    "requiresResource": [],
+    "requiresReligion": "tengri_steppe",
+    "requiresCulture": null,
+    "oncePerRealm": true,
+    "nameByCulture": {},
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "a sacred mountain where rulers make offerings; model knowledge — needs verification; effect invented"
+    }
+  },
+  {
+    "id": "foundation_uralic_traditions",
+    "name": "Great sacred grove",
+    "category": "unique",
+    "levels": [
+      {
+        "level": 1,
+        "name": "Great sacred grove",
+        "minTier": 3,
+        "cost": 2200,
+        "years": 4,
+        "effects": [
+          {
+            "kind": "orderBp",
+            "value": 300
+          },
+          {
+            "kind": "growthBp",
+            "value": 10
+          }
+        ]
+      }
+    ],
+    "cityOnly": false,
+    "castleOnly": false,
+    "coastal": false,
+    "requiresResource": [],
+    "requiresReligion": "uralic_traditions",
+    "requiresCulture": null,
+    "oncePerRealm": true,
+    "nameByCulture": {},
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "a grove where many villages gather; model knowledge — needs verification; effect invented"
+    }
+  },
+  {
+    "id": "foundation_west_african_traditional",
+    "name": "Royal ancestral shrine",
+    "category": "unique",
+    "levels": [
+      {
+        "level": 1,
+        "name": "Royal ancestral shrine",
+        "minTier": 3,
+        "cost": 2200,
+        "years": 4,
+        "effects": [
+          {
+            "kind": "orderBp",
+            "value": 400
+          }
+        ]
+      }
+    ],
+    "cityOnly": false,
+    "castleOnly": false,
+    "coastal": false,
+    "requiresResource": [],
+    "requiresReligion": "west_african_traditional",
+    "requiresCulture": null,
+    "oncePerRealm": true,
+    "nameByCulture": {},
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "a shrine of the royal ancestors; model knowledge — needs verification; effect invented"
+    }
+  },
+  {
+    "id": "foundation_zoroastrianism",
+    "name": "Victorious fire",
+    "category": "unique",
+    "levels": [
+      {
+        "level": 1,
+        "name": "Victorious fire",
+        "minTier": 3,
+        "cost": 2200,
+        "years": 4,
+        "effects": [
+          {
+            "kind": "techDiffusionBp",
+            "value": 800
+          }
+        ]
+      }
+    ],
+    "cityOnly": false,
+    "castleOnly": false,
+    "coastal": false,
+    "requiresResource": [],
+    "requiresReligion": "zoroastrianism",
+    "requiresCulture": null,
+    "oncePerRealm": true,
+    "nameByCulture": {},
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "a fire of the highest grade; model knowledge — needs verification; effect invented"
+    }
   }
 ]
