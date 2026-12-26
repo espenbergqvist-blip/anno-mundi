@@ -207,7 +207,7 @@ export interface SettlementEconomyView {
   governorCandidates?: CandidateView[];
   agentOptions?: AgentOptionView[];
   /** Phase 5: this year's pull towards each faith, and why. */
-  faithPressure?: { faith: string; bp: number; source: string }[];
+  faithPressure?: FaithPullView[];
 }
 
 export interface SiegeView {
@@ -497,6 +497,14 @@ export interface CandidateView {
   administration: number;
 }
 
+/** One pull on a town's faith this year (bp); for clerics, how many are at work and their title. */
+export interface FaithPullView {
+  faith: string;
+  bp: number;
+  source: string;
+  people?: { n: number; kind: string | null };
+}
+
 export interface AgentOptionView {
   kind: 'diplomat' | 'spy' | 'assassin' | 'merchant' | 'cleric';
   clericName: string | null;
@@ -527,6 +535,9 @@ export interface AgentView {
   ownerColor: string;
   mine: boolean;
   skill: number;
+  age: number;
+  /** A cleric's work: the town, the people won over a year (bp), and whether the town has room. */
+  mission?: { town: string; bp: number; room: boolean; places: number; most: number } | null;
   /** Review 9: a merchant's yearly earnings where it stands, and its yearly upkeep. */
   tradeYear?: number;
   upkeepYear?: number;
@@ -557,6 +568,8 @@ export interface FleetView {
     tags: string[];
   }[];
   carrying: { id: string; units: number; men: number } | null;
+  /** The voyage under way: the squares still to sail, and the turn each is reached (own fleets). */
+  plan: { tiles: { col: number; row: number }[]; stepTurns: number[] } | null;
 }
 
 /** Campaign goal progress (Phase 7). */

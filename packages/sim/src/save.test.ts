@@ -324,6 +324,28 @@ describe('starting maps of the known world (Phase 17c-3)', () => {
     expect(r.save.state.meta.turn).toBe(raw.state.meta.turn);
   });
 
+  it('a format 26 save loads as format 27: agents in service have an age, and years left', () => {
+    const raw = fixture(26);
+    const r = readSave(raw, ctx);
+    expect(r.ok).toBe(true);
+    if (!r.ok) return;
+    expect(r.migratedFrom).toBe(26);
+    expect(r.save.saveVersion).toBe(SAVE_VERSION);
+    const agents = r.save.state.agents;
+    expect(Object.keys(agents)).toEqual(['agent_1', 'agent_2', 'agent_3']);
+    // Saved after five half-years: the summer of 1002 has passed.
+    expect(Object.values(agents).map((a) => 1002 - a.birthYear)).toEqual([30, 34, 38]);
+    expect(Object.values(agents).map((a) => a.lifespan)).toEqual([55, 68, 60]);
+    for (const id of Object.keys(agents)) expect(agents[id]).toMatchObject(raw.state.agents[id]);
+    const next = processTurn(
+      world,
+      r.save.state,
+      [{ type: 'EndTurn', playerId: 'p1' }],
+      r.save.state.rng,
+    ).state;
+    expect(Object.keys(next.agents)).toHaveLength(3);
+  });
+
   it('a format 25 save loads as format 26: a town massacred lately is petrified for the rest of 8 years', () => {
     const raw = fixture(25);
     const r = readSave(raw, ctx);

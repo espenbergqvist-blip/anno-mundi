@@ -62,3 +62,13 @@ export function siegeFoodText(siege: { suppliesLeft: number; surrenderIn: number
     ? t('siege.starvingOne')
     : t('siege.starving', { turns: siege.surrenderIn });
 }
+
+/** "place of worship", "governor", or for priests their title and number: "Priest × 2". */
+export function faithSource(p: {
+  source: string;
+  people?: { n: number; kind: string | null };
+}): string {
+  if (!p.people) return t(`faith.source.${p.source}`);
+  const kind = p.people.kind ?? t('agent.kind.cleric');
+  return p.people.n === 1 ? kind : t('faith.source.clerics', { kind, n: p.people.n });
+}

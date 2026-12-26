@@ -341,6 +341,19 @@ export function courtLines(
             text: t('summary.relative', { name: name(e.characterId) }),
           });
         break;
+      // Owner request (26 December 2026): an agent of ours has died of old age.
+      case 'AgentDied':
+        if (e.owner === me)
+          lines.push({
+            kind: 'agent',
+            mine: true,
+            text: t('summary.agentDied', {
+              name: e.name,
+              kind: t(`agent.kind.${e.kind}`).toLowerCase(),
+              age: e.age,
+            }),
+          });
+        break;
       case 'AgentResult':
         if (e.owner === me || e.targetOwner === me)
           lines.push({

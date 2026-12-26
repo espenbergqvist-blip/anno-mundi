@@ -139,6 +139,7 @@ import {
   fleetOrder,
   techView,
 } from './workerFleets.ts';
+import { turnsAlong } from './turnsAlong.ts';
 import {
   agentDetail,
   agentMarkers,
@@ -1269,24 +1270,6 @@ function armyDetail(id: string) {
  * Plans an order for the army towards a tile: a move, a merge, or a move that
  * ends next to a target to attack. Never changes the game.
  */
-/** Which turn the army reaches each step of a route: 1 = this turn (owner request: coloured by turn). */
-/** The turn in which each step is reached (river crossings are part of each step's cost). */
-function turnsAlong(costs: readonly number[], left0: number, full: number): number[] {
-  let left = left0;
-  let turn = 1;
-  const out: number[] = [];
-  for (const c of costs) {
-    // A dearer step waits for next turn, unless the army still has its full movement.
-    if (c > left && left < full) {
-      turn++;
-      left = full;
-    }
-    left = Math.max(0, left - c);
-    out.push(turn);
-  }
-  return out;
-}
-
 /** The army's standing march order, as tiles with the turn each is reached. */
 function planOf(a: {
   tile: number;

@@ -22,6 +22,13 @@ import type { CommandBatch } from '../commands.ts';
 import { agentsOf, postsOf, replacedInPlace, settlementsOf } from '../indexes.ts';
 import { effectiveAttrs } from '../characters/traits.ts';
 import { namesOf } from '../culture.ts';
+import {
+  agentYears,
+  clericPlaces,
+  clericWork,
+  worshipLevel,
+  type AgentDiedEvent,
+} from './clerics.ts';
 import { religionOf } from '../religion/realmReligion.ts';
 
 export const AGENT_KINDS = ['diplomat', 'spy', 'assassin', 'merchant', 'cleric'] as const;
@@ -54,6 +61,9 @@ export interface AgentState {
   skill: number;
   tile: number;
   movement: number;
+  /** Owner request (26 December 2026): agents age, and die of old age (see clerics.ts). */
+  birthYear: number;
+  lifespan: number;
 }
 
 export interface AgentRules {
@@ -70,7 +80,14 @@ export interface AgentRules {
   bribeSettlementCostPerPop: number;
   infiltrateTurns: number;
   merchantIncomePct: number;
-  clericConversionBpPerSkill: number;
+  /** A cleric wins this over a year (bp) for every `clericSkillStep` points of skill. */
+  clericConversionBp: number;
+  clericSkillStep: number;
+  /** Most clerics of one faith at work in a town. */
+  clericsPerTownMax: number;
+  /** Age at recruitment and natural lifespan, [from, to] years. */
+  recruitAge: readonly number[];
+  lifespan: readonly number[];
   /** Building that recruits each kind: [chain or 'worship', level]. */
   recruitFrom: Readonly<Record<AgentKind, readonly [string, number]>>;
 }
@@ -98,7 +115,11 @@ export const DEFAULT_AGENT_RULES: AgentRules = {
   bribeSettlementCostPerPop: 200,
   infiltrateTurns: 2,
   merchantIncomePct: 60,
-  clericConversionBpPerSkill: 20,
+  clericConversionBp: 10,
+  clericSkillStep: 2,
+  clericsPerTownMax: 3,
+  recruitAge: [25, 40],
+  lifespan: [50, 75],
   recruitFrom: {
     diplomat: ['core_government', 2],
     spy: ['markets', 2],
@@ -144,7 +165,11 @@ export function agentRulesFrom(
     bribeSettlementCostPerPop: num('agent.bribeSettlementCostPerPop'),
     infiltrateTurns: num('agent.infiltrateTurns'),
     merchantIncomePct: num('agent.merchantIncomePct'),
-    clericConversionBpPerSkill: num('agent.clericConversionBpPerSkill'),
+    clericConversionBp: num('agent.clericConversionBp'),
+    clericSkillStep: num('agent.clericSkillStep'),
+    clericsPerTownMax: num('agent.clericsPerTownMax'),
+    recruitAge: list('agent.recruitAge'),
+    lifespan: list('agent.lifespan'),
     recruitFrom,
   };
 }
@@ -222,6 +247,27 @@ export function agentCap(world: World, state: GameState, faction: string): numbe
   return 1 + Math.trunc(held / Math.max(1, world.agents.capPerSettlements));
 }
 
+/**
+ * How many agents of a kind a realm may keep. Clerics (owner request, 26 December 2026): at least
+ * as many as there is room for in its towns with a place of worship of its faith.
+ */
+export function recruitCap(
+  world: World,
+  state: GameState,
+  faction: string,
+  kind: AgentKind,
+): number {
+  const cap = agentCap(world, state, faction);
+  const faith = kind === 'cleric' ? religionOf(world, state, faction) : undefined;
+  if (!faith) return cap;
+  let room = 0;
+  for (const id of settlementsOf(state.settlements, faction)) {
+    const st = state.settlements[id]!;
+    if (worshipLevel(world, st, faith) > 0) room += clericPlaces(world, st, faith);
+  }
+  return Math.max(cap, room);
+}
+
 function meetsRecruit(
   world: World,
   state: GameState,
@@ -231,13 +277,7 @@ function meetsRecruit(
   const st = state.settlements[settlementId]!;
   const [chain, level] = world.agents.recruitFrom[kind];
   if (chain === 'worship') {
-    const religion = religionOf(world, state, st.owner);
-    const worship = stableIds(world.buildings).find(
-      (b) =>
-        world.buildings[b]!.category === 'religion' &&
-        world.buildings[b]!.requiresReligion === religion,
-    );
-    return worship !== undefined && (st.buildings[worship] ?? 0) >= level;
+    return worshipLevel(world, st, religionOf(world, state, st.owner)) >= level;
   }
   return (st.buildings[chain] ?? 0) >= level;
 }
@@ -384,8 +424,8 @@ export function validateAgentCommand(
     const have = agentsOf(state.agents, cmd.factionId).filter(
       (a) => state.agents[a]!.kind === cmd.kind,
     ).length;
-    if (have >= agentCap(world, state, cmd.factionId))
-      return `at most ${agentCap(world, state, cmd.factionId)} of this kind`;
+    const cap = recruitCap(world, state, cmd.factionId, cmd.kind);
+    if (have >= cap) return `at most ${cap} of this kind`;
     return state.factions[cmd.factionId]!.treasury >= world.agents.costByKind[kindIndex(cmd.kind)]!
       ? null
       : 'not enough coin';
@@ -408,6 +448,7 @@ export function validateAgentCommand(
 }
 
 export type AgentEvent =
+  | AgentDiedEvent
   | {
       type: 'AgentRecruited';
       agentId: string;
@@ -450,6 +491,12 @@ export function applyAgentCommand(
       skill: world.agents.startSkill,
       tile: world.settlementTile[cmd.settlementId]!,
       movement: 0,
+      ...agentYears(
+        world.agents,
+        state.rng,
+        state.meta.nextAgentId,
+        dateOfTurn(state.meta.turn, state.meta.pacing, state.meta.startYear).year,
+      ),
     };
     return {
       state: {
@@ -687,25 +734,13 @@ export function resolveAgents(
     if (a.kind === 'merchant') {
       const earned = perTurn(merchantIncomeYear(world, a), state.meta.pacing, state.meta.turn);
       if (earned) coin[a.owner] = (coin[a.owner] ?? 0) + earned;
-    } else if (a.kind === 'cleric') {
-      const sid = settlementsOn(world, a.tile)[0];
-      const faith = religionOf(world, state, a.owner);
-      const st = sid ? settlements[sid] : undefined;
-      if (st && faith)
-        settlements[sid!] = {
-          ...st,
-          // Review B11: the rate is per year, split over the turns of a year like income.
-          religion: convert(
-            st.religion,
-            faith,
-            perTurn(
-              a.skill * world.agents.clericConversionBpPerSkill,
-              state.meta.pacing,
-              state.meta.turn,
-            ),
-          ),
-        };
     }
+  }
+  for (const w of clericWork(world, state)) {
+    const st = settlements[w.town]!;
+    // Review B11: the rate is per year, split over the turns of a year like income.
+    const bp = perTurn(w.bp, state.meta.pacing, state.meta.turn);
+    if (bp) settlements[w.town] = { ...st, religion: convert(st.religion, w.faith, bp) };
   }
   for (const sid of stableIds(settlements)) {
     const inf = settlements[sid]!.infiltrated;

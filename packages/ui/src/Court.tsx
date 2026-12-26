@@ -305,8 +305,7 @@ export function AgentPanel({
           p={{
             id: a.id,
             female: false,
-            // Agents have no recorded age: a seasoned agent is drawn older.
-            age: 26 + a.skill * 3,
+            age: a.age,
             faction: a.owner,
             rank: 'agent',
           }}
@@ -321,6 +320,8 @@ export function AgentPanel({
       <dl className={styles.facts}>
         <dt>{t('agent.skill')}</dt>
         <dd>{a.skill} / 10</dd>
+        <dt>{t('agent.age')}</dt>
+        <dd data-testid="agent-age">{a.age}</dd>
         <dt>{t('army.movement')}</dt>
         <dd>{movePct}%</dd>
         {a.tradeYear !== undefined && (
@@ -332,6 +333,23 @@ export function AgentPanel({
           </>
         )}
       </dl>
+      {a.mission && (
+        <p className={styles.note} data-testid="agent-mission">
+          {t(
+            !a.mission.room
+              ? 'agent.mission.full'
+              : a.mission.places < a.mission.most
+                ? 'agent.mission.more'
+                : 'agent.mission.works',
+            {
+              town: a.mission.town,
+              pct: a.mission.bp / 100,
+              places: a.mission.places,
+              most: a.mission.most,
+            },
+          )}
+        </p>
+      )}
       <p className={styles.note}>{t(`agent.about.${a.kind}`)}</p>
       {a.mine && <p className={styles.note}>{t('agent.howTo')}</p>}
       {a.mine && (

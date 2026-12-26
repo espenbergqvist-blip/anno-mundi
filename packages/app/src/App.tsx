@@ -1369,14 +1369,19 @@ export function App({ map, worker }: { map: MapInput; worker: Comlink.Remote<Wor
 
   // The selected fleet, and fleets the selected army could board (Phase 6b).
   useEffect(() => {
+    let live = true;
     if (!game || !fleetSel) {
       setFleet(null);
       return;
     }
     void worker.fleetDetail(fleetSel).then((f) => {
+      if (!live) return;
       setFleet(f);
       if (!f) setFleetSel(null);
     });
+    return () => {
+      live = false;
+    };
   }, [game, fleetSel, worker]);
   useEffect(() => {
     if (!game || !armySel) {
@@ -2158,11 +2163,17 @@ export function App({ map, worker }: { map: MapInput; worker: Comlink.Remote<Wor
   };
 
   /**
-   * Shows the selected army's standing march order (if any) when nothing else is previewed; or the
+   * Shows the selected army's or fleet's standing order (if any) when nothing else is previewed; or the
    * selected town's road to its rally point (owner request, Phase 17c-3).
    */
   const showPlan = useCallback(() => {
-    const p = army?.isMine ? army.plan : null;
+    const p = fleetSel
+      ? fleet?.id === fleetSel && fleet.isMine
+        ? fleet.plan
+        : null
+      : army?.isMine
+        ? army.plan
+        : null;
     const rally = !armySel && !fleetSel && !agentSel && econ?.id === selected ? econ?.rally : null;
     viewRef.current?.setPathPreview(
       p
@@ -2171,18 +2182,28 @@ export function App({ map, worker }: { map: MapInput; worker: Comlink.Remote<Wor
           ? { tiles: rally.tiles, reachable: 0, attack: false, turns: rally.stepTurns }
           : null,
     );
-  }, [army, armySel, fleetSel, agentSel, econ, selected]);
+  }, [army, armySel, fleet, fleetSel, agentSel, econ, selected]);
+  /** The square under the pointer, and whether a sea route to an earlier one is being worked out. */
+  const hoverTile = useRef<{ col: number; row: number } | null>(null);
+  const seaBusy = useRef(false);
+  const hoverSeq = useRef(0);
   useEffect(() => {
-    showPlan();
-  }, [showPlan]);
+    // (A route still being worked out for the earlier selection is dropped.)
+    hoverSeq.current++;
+    // A fleet just selected, or changed by an order or a new turn: the line to the square under
+    // the pointer, without waiting for the pointer to move.
+    if (fleetSel && fleet?.id === fleetSel && fleet.isMine && hoverTile.current)
+      hoverRef.current(hoverTile.current);
+    else showPlan();
+  }, [showPlan, fleet, fleetSel]);
 
   // Live route preview while an own army is selected.
-  const hoverSeq = useRef(0);
   /** Phase 17c-3: the player's map knowledge per tile (1 seen, 0 known, 2 never known). */
   const fogRef = useRef<Uint8Array | null>(null);
   const [hoverRegion, setHoverRegion] = useState(0);
   hoverRef.current = (tile) => {
     const seq = ++hoverSeq.current;
+    hoverTile.current = tile;
     const at = tile ? tile.row * map.cols + tile.col : -1;
     // Phase 17c-3: land the realm has never heard of has no name.
     setHoverRegion(tile && fogRef.current?.[at] !== 2 ? (map.region[at] ?? 0) : 0);
@@ -2195,20 +2216,32 @@ export function App({ map, worker }: { map: MapInput; worker: Comlink.Remote<Wor
       });
       return;
     }
-    if (tile && fleetSel && fleet?.isMine && fleet.movement > 0) {
-      void worker.fleetOrder(fleetSel, tile.col, tile.row).then((o) => {
-        if (seq !== hoverSeq.current) return;
-        viewRef.current?.setPathPreview(
-          o.kind === 'move'
-            ? {
-                tiles: o.tiles,
-                reachable: o.reachable,
-                attack: o.attack !== undefined,
-                ...(o.dangerFrom !== undefined ? { dangerFrom: o.dangerFrom } : {}),
-              }
-            : null,
-        );
-      });
+    // Owner report (26 December 2026): as for an army, the line shows whether or not the fleet has
+    // movement left. One route at a time: far voyages take a while to work out, and the squares the
+    // pointer has left meanwhile are skipped (they used to queue up, and the line lagged behind).
+    if (tile && fleetSel && fleet?.isMine) {
+      if (seaBusy.current) return;
+      seaBusy.current = true;
+      void worker
+        .fleetOrder(fleetSel, tile.col, tile.row)
+        .then((o) => {
+          if (seq !== hoverSeq.current) return;
+          if (o.kind === 'none') showPlan();
+          else
+            viewRef.current?.setPathPreview({
+              tiles: o.tiles,
+              reachable: 0,
+              turns: o.kind === 'move' ? o.stepTurns : [1],
+              attack: o.kind === 'attack' || (o.kind === 'move' && o.attack !== undefined),
+              ...(o.kind === 'move' && o.dangerFrom !== undefined
+                ? { dangerFrom: o.dangerFrom }
+                : {}),
+            });
+        })
+        .finally(() => {
+          seaBusy.current = false;
+          if (seq !== hoverSeq.current) hoverRef.current(hoverTile.current);
+        });
       return;
     }
     if (!tile || !armySel || !army?.isMine) {

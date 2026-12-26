@@ -35,6 +35,7 @@ import {
   isAgentCommand,
   resolveAgents,
 } from './agents/agents.ts';
+import { agentDeaths } from './agents/clerics.ts';
 import { rollWinterSeverity } from './climate.ts';
 import {
   type Command,
@@ -1000,6 +1001,10 @@ export function resolveTurn(world: World, stateIn: GameState, rngIn: RngState): 
   events.push(...turnly.events);
   let faithRng = rngAfter;
   for (let year = yearNow + 1; year <= yearNext; year++) {
+    // Owner request (26 December 2026): agents die of old age.
+    const old = agentDeaths(after, year);
+    after = old.state;
+    events.push(...old.events);
     const yearly = yearlyDiplomacy(world, after);
     after = yearlyStanding(world, yearlyConversion(world, yearly.state));
     events.push(...yearly.events);

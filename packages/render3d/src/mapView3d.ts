@@ -784,6 +784,8 @@ export async function createMapView3D(host: HTMLElement, opts: MapViewOptions): 
   });
   canvas.addEventListener('pointerleave', () => {
     pendingHover = null;
+    // (Coming back to the same square counts as a new one.)
+    lastHoverKey = '';
     opts.onHover?.(null);
   });
   canvas.addEventListener(
@@ -1102,9 +1104,19 @@ export async function createMapView3D(host: HTMLElement, opts: MapViewOptions): 
       a.obj.position.x = wrapX(a.obj.userData['x'] as number);
       a.obj.visible = markerObjs.get(id)?.obj.visible ?? false;
     }
-    if (pathObj)
+    if (pathObj) {
       pathObj.position.x =
         wrapX(pathObj.userData['x'] as number) - (pathObj.userData['x'] as number);
+      // Owner report (26 December 2026): the line keeps its thickness on screen when zoomed out (it
+      // thinned to nothing just where long voyages are planned).
+      const thick = Math.min(12, Math.max(1, cam.dist / PATH_DIST));
+      if (pathObj.userData['thick'] !== thick) {
+        pathObj.userData['thick'] = thick;
+        for (const o of pathObj.children)
+          if (o.userData['bar']) o.scale.set(thick, 1, thick);
+          else o.scale.setScalar(thick);
+      }
+    }
     if (causewayObj)
       causewayObj.position.x =
         wrapX(causewayObj.userData['x'] as number) - (causewayObj.userData['x'] as number);
@@ -2298,6 +2310,9 @@ function causewayMesh(
   return group;
 }
 
+/** Camera distance up to which a route is drawn at its plain thickness. */
+const PATH_DIST = 45;
+
 /** A route as a ribbon on the ground, coloured by turn; red at the end of an attack. */
 function pathMesh(path: PathPreview, f: HeightField, cols: number): THREE.Object3D {
   const TURN = [0xfff1a8, 0x9fe0ff, 0xc8a8ff, 0xffb37a, 0x9cf0a6];
@@ -2344,6 +2359,7 @@ function pathMesh(path: PathPreview, f: HeightField, cols: number): THREE.Object
       bar.position.copy(a).addScaledVector(seg, 0.5);
       bar.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), seg.normalize());
       bar.renderOrder = 6;
+      bar.userData['bar'] = true;
       group.add(bar);
     }
   }

@@ -6,6 +6,7 @@ import {
   authorityOf,
   dateOfTurn,
   effectiveAttrs,
+  clericWork,
   faithPressure,
   isSanctionedTarget,
   itemProblem,
@@ -296,11 +297,21 @@ export function faithView(world: World, s: GameState, id: string) {
   const st = s.settlements[id];
   if (!st) return null;
   return {
-    pressure: faithPressure(world, s, id).map((p) => ({
-      faith: religionById.get(p.faith)?.name ?? p.faith,
-      bp: p.bp,
-      source: p.source,
-    })),
+    pressure: [
+      // Owner request (26 December 2026): the priests here, under their own faith's name for them; first,
+      // since the ruler can do something about them.
+      ...clericWork(world, s, id).map((w) => ({
+        faith: religionById.get(w.faith)?.name ?? w.faith,
+        bp: w.bp,
+        source: 'cleric',
+        people: { n: w.working.length, kind: religionById.get(w.faith)?.clericName ?? null },
+      })),
+      ...faithPressure(world, s, id).map((p) => ({
+        faith: religionById.get(p.faith)?.name ?? p.faith,
+        bp: p.bp,
+        source: p.source,
+      })),
+    ],
     ownerStanding: s.factions[st.owner]?.standing ?? null,
   };
 }

@@ -25,6 +25,8 @@ describe('fog of war', () => {
           skill: 2,
           tile: T(120, 190),
           movement: 0,
+          birthYear: 970,
+          lifespan: 70,
         },
       },
     };

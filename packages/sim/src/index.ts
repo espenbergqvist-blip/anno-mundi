@@ -38,6 +38,7 @@ export * from './characters/traits.ts';
 export * from './characters/conditions.ts';
 export * from './characters/posts.ts';
 export * from './agents/agents.ts';
+export * from './agents/clerics.ts';
 export * from './fog.ts';
 export * from './diplomacy/relations.ts';
 export * from './diplomacy/deals.ts';

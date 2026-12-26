@@ -31,7 +31,7 @@ async function clickSettlement(page: Page, id: string) {
 }
 
 test('the family tree, a governor, an agent and the turn summary', async ({ page }) => {
-  test.setTimeout(120_000);
+  test.setTimeout(180_000);
   const errors: string[] = [];
   page.on('pageerror', (e) => errors.push(e.message));
   page.on('console', (m) => {
@@ -83,6 +83,21 @@ test('the family tree, a governor, an agent and the turn summary', async ({ page
   await page.keyboard.press('Escape');
   await page.mouse.click(pos!.x, pos!.y);
   await expect(page.getByTestId('agent-panel')).toContainText('Merchant');
+
+  // Owner request (26 December 2026): a priest at work shows as a pull in the town's Faiths card,
+  // and its own panel tells its age and what it brings.
+  await clickSettlement(page, 'thessaloniki');
+  await page.getByTestId('recruit-agent-cleric').click();
+  await expect(page.getByTestId('status')).toContainText('new agent');
+  await page.getByTestId('faiths').hover();
+  await expect(page.getByText(/towards .* \+0\.1% \(priest\)/).first()).toBeVisible();
+  if (process.env['SHOT']) {
+    await page.waitForTimeout(600);
+    await page.screenshot({ path: process.env['SHOT'] });
+  }
+  await page.getByRole('button', { name: /Cleric · Thessaloniki/ }).click();
+  await expect(page.getByTestId('agent-mission')).toContainText('Works in Thessaloniki: +0.1%');
+  await expect(page.getByTestId('agent-age')).toHaveText(/^(2[5-9]|3\d|40)$/);
 
   // Two turns pass without errors.
   for (let i = 0; i < 2; i++) {

@@ -21,7 +21,8 @@ const world = testWorld();
 const T = (col: number, row = SETTLEMENT_ROW) => row * MAP_COLS + col;
 
 function agent(id: string, kind: AgentKind, tile: number, owner = 'alpha', skill = 2): AgentState {
-  return { id, owner, kind, name: id, skill, tile, movement: 1800 };
+  const years = { birthYear: 970, lifespan: 70 };
+  return { id, owner, kind, name: id, skill, tile, movement: 1800, ...years };
 }
 
 function withAgents(list: AgentState[], wars = [warKey('alpha', 'beta')]): GameState {
@@ -376,13 +377,13 @@ describe('passive agents', () => {
   });
 
   it('a cleric moves people to its faith; shares still sum to 100%', () => {
+    // Owner request (26 December 2026): 0.1% a year for every 2 points of skill.
     const s = withAgents([agent('c', 'cleric', T(130), 'alpha', 5)]);
     const r = processTurn(world, s, [{ type: 'EndTurn', playerId: 'p1' }], s.rng).state;
     const shares = r.settlements['dd']!.religion;
     // Review B11: the yearly rate is split over the turns of the year.
     expect(shares['latin_christianity']).toBe(
-      1500 +
-        perTurn(5 * DEFAULT_AGENT_RULES.clericConversionBpPerSkill, s.meta.pacing, s.meta.turn),
+      1500 + perTurn(2 * DEFAULT_AGENT_RULES.clericConversionBp, s.meta.pacing, s.meta.turn),
     );
     expect(Object.values(shares).reduce((a, b) => a + b, 0)).toBe(10000);
   });

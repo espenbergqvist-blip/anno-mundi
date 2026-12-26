@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { orderLabel, siegeFoodText, t } from './i18n.ts';
+import { faithSource, orderLabel, siegeFoodText, t } from './i18n.ts';
 import { StormBadge } from './StormBadge.tsx';
 import { UnitIcon } from './UnitIcon.tsx';
 import styles from './ui.module.css';
@@ -190,7 +190,7 @@ export function EconomyTab({ e, actions }: { e: SettlementEconomyView; actions: 
               {t('faith.pull', {
                 faith: p.faith,
                 pct: pct(p.bp),
-                source: t(`faith.source.${p.source}`),
+                source: faithSource(p),
               })}
             </div>
           ))}

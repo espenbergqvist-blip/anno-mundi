@@ -109,6 +109,8 @@ export interface MapView {
   setSelectedArmy(id: string | null): void;
   /** Draws a planned route, or clears it with null. */
   setPathPreview(path: PathPreview | null): void;
+  /** Tests: how much of a route preview is drawn (0 = none). */
+  debugPath?(): number;
   /** Agents on the map (Phase 4). */
   setAgents(agents: readonly AgentMarker[]): void;
   setSelectedAgent(id: string | null): void;
@@ -1564,6 +1566,7 @@ export async function createMapView(host: HTMLElement, opts: MapViewOptions): Pr
       path = p;
       layoutDirty = true;
     },
+    debugPath: () => path?.tiles.length ?? 0,
     setAgents(list) {
       agents = list;
       layoutDirty = true;

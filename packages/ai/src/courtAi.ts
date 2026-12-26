@@ -9,6 +9,8 @@ import {
   agentChance,
   type AgentKind,
   agentsOf,
+  clericPlaces,
+  clericTown,
   armiesByTile,
   compareIds,
   applyCommandsStep,
@@ -297,7 +299,7 @@ export function planAgents(
     }
     if (acted || !s.agents[aid]) continue;
     // 2. Otherwise go where the agent is useful.
-    const goal = destination(world, s, faction, agent.kind, religion);
+    const goal = destination(world, s, faction, aid, agent.kind, religion);
     if (goal === null || cheb(world, goal, agent.tile) <= 1) continue;
     // No route can cross the sea: do not search for one.
     if (!sameLandMass(world, agent.tile, goal)) continue;
@@ -344,6 +346,7 @@ function destination(
   world: World,
   s: GameState,
   faction: string,
+  aid: string,
   kind: AgentKind,
   religion: string,
 ): number | null {
@@ -358,8 +361,16 @@ function destination(
     return rich.length ? world.settlementTile[rich[0]!]! : null;
   }
   if (kind === 'cleric') {
+    // Owner request (26 December 2026): a town has room for a few clerics only; the rest go on.
+    const there: Record<string, number> = {};
+    for (const other of agentsOf(s.agents, faction)) {
+      const a = s.agents[other]!;
+      const town = other !== aid && a.kind === 'cleric' ? clericTown(world, s, a.tile) : null;
+      if (town !== null) there[town] = (there[town] ?? 0) + 1;
+    }
     const mixed = ownTowns
       .filter((id) => (s.settlements[id]!.religion[religion] ?? 0) < 8000)
+      .filter((id) => (there[id] ?? 0) < clericPlaces(world, s.settlements[id]!, religion))
       .sort(
         (a, b) =>
           (s.settlements[a]!.religion[religion] ?? 0) -

@@ -154,7 +154,8 @@ export function harbourTile(world: World, settlementId: string): number | null {
 }
 
 /** Cost of one sea step: 100 straight, 141 diagonal. */
-function seaStep(world: World, a: number, b: number): number {
+/** Movement one step at sea costs: more on the slant. */
+export function seaStep(world: World, a: number, b: number): number {
   const cols = world.map!.cols;
   return a % cols !== b % cols && Math.floor(a / cols) !== Math.floor(b / cols) ? 141 : 100;
 }

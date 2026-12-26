@@ -6,8 +6,12 @@ import {
   AGENT_ACTIONS,
   AGENT_KINDS,
   MAP_COLS,
-  agentCap,
+  agentAge,
   agentChance,
+  clericBpYear,
+  clericPlaces,
+  clericTown,
+  clericWork,
   dateOfTurn,
   effectiveAttrs,
   findPath,
@@ -16,10 +20,12 @@ import {
   lawOf,
   merchantIncomeYear,
   postOf,
+  recruitCap,
   sortedIds,
   validateCommand,
   type AgentActionKind,
   type AgentKind,
+  type AgentState,
   type CharacterState,
   type Command,
   type GameState,
@@ -247,6 +253,23 @@ export function agentMarkers(world: World, s: GameState, me: string | null) {
     }));
 }
 
+/** The town a cleric works in, the people it wins there a year (bp), and whether there is room. */
+function missionOf(world: World, s: GameState, a: AgentState) {
+  const town = clericTown(world, s, a.tile);
+  if (town === null) return null;
+  const work = clericWork(world, s, town).find(
+    (w) => w.working.includes(a.id) || w.idle.includes(a.id),
+  );
+  if (!work) return null;
+  return {
+    town: settlementById.get(town)?.name ?? town,
+    bp: clericBpYear(world.agents, a.skill),
+    room: work.working.includes(a.id),
+    places: clericPlaces(world, s.settlements[town]!, work.faith),
+    most: world.agents.clericsPerTownMax,
+  };
+}
+
 /** Everything within an agent's reach that it could act on, with the chance of each. */
 export function agentDetail(world: World, s: GameState, id: string, me: string | null) {
   const a = s.agents[id];
@@ -336,6 +359,9 @@ export function agentDetail(world: World, s: GameState, id: string, me: string |
     ownerColor: colorOf(a.owner),
     mine,
     skill: a.skill,
+    age: agentAge(s, a),
+    // Owner request (26 December 2026): where a cleric works, and what it brings.
+    ...(a.kind === 'cleric' ? { mission: missionOf(world, s, a) } : {}),
     // Review 9 (14 December 2026): what a merchant earns where it stands, against its upkeep.
     ...(a.kind === 'merchant'
       ? {
@@ -388,7 +414,7 @@ export function agentOptions(world: World, s: GameState, settlementId: string, m
       clericName: agentKindName(world, s, me, kind),
       cost: world.agents.costByKind[AGENT_KINDS.indexOf(kind)] ?? 0,
       upkeep: world.agents.upkeepByKind[AGENT_KINDS.indexOf(kind)] ?? 0,
-      cap: agentCap(world, s, me),
+      cap: recruitCap(world, s, me, kind),
       ok: reason === null,
       reason,
     };

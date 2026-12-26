@@ -401,7 +401,7 @@
   },
   "agent.capPerSettlements": {
     "value": 3,
-    "why": "Agents of each kind per faction: 1 plus 1 for every 3 settlements (brief §5.7: capped by settlement count)."
+    "why": "Agents of each kind per faction: 1 plus 1 for every 3 settlements (brief §5.7: capped by settlement count). Clerics: or as many as there is room for in the realm’s towns with a place of worship, if that is more (owner request, 26 December 2026)."
   },
   "agent.skillGainBp": {
     "value": 3000,
@@ -455,9 +455,25 @@
     "value": 200,
     "why": "Design review (14 December 2026): was 60, which lost money in about 99% of towns at skill 2 against 100 coin a year of upkeep. A merchant in a settlement with resources earns yearly (sum of resource values) × (5 + skill) × 60% ÷ 10 coin."
   },
-  "agent.clericConversionBpPerSkill": {
-    "value": 20,
-    "why": "Each year a cleric moves 0.2% per skill point of a settlement's people to its faith, split over the turns of the year (review B11: it used to apply every turn, so it ran twice as fast with 2 turns a year)."
+  "agent.clericConversionBp": {
+    "value": 10,
+    "why": "Owner request (26 December 2026): a cleric wins over 0.1% of a town’s people a year for every agent.clericSkillStep points of skill, anywhere on the town’s land, on top of the other pulls on its faith; split over the turns of the year. Before: 0.2% per point, but only on the town’s own square."
+  },
+  "agent.clericSkillStep": {
+    "value": 2,
+    "why": "Owner request (26 December 2026): points of a cleric’s skill for each step of agent.clericConversionBp (skill 2: 0.1% a year, 10: 0.5%)."
+  },
+  "agent.clericsPerTownMax": {
+    "value": 3,
+    "why": "Owner request (26 December 2026): a town has room for one cleric of a faith, one more per level of that faith’s place of worship, and at most this many."
+  },
+  "agent.recruitAge": {
+    "value": [25, 40],
+    "why": "Owner request (26 December 2026): agents age and die naturally. Age range of a new agent."
+  },
+  "agent.lifespan": {
+    "value": [50, 75],
+    "why": "Owner request (26 December 2026): age range at which an agent dies of old age: 10 to 50 years of service, 30 on average (60 turns of six months)."
   },
   "fog.sightTiles": {
     "value": [10, 8, 6, 12, 10],

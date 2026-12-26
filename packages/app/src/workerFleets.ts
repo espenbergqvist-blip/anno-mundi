@@ -18,15 +18,19 @@ import {
   isHostile,
   isSea,
   landOpen,
+  seaStep,
+  settlementsOn,
   sortedIds,
   validateFleetCommand,
   type Command,
+  type FleetState,
   type GameState,
   type World,
 } from '@anno/sim';
 import { seenBy } from './workerVis.ts';
 import { factionById, settlementById, unitById } from './staticData.ts';
 import { factionColor } from './colors.ts';
+import { turnsAlong } from './turnsAlong.ts';
 
 const nameOfFaction = (f: string) => factionById.get(f)?.name ?? f;
 
@@ -92,8 +96,76 @@ export function fleetDetail(
           men: f.carrying.units.reduce((n, u) => n + u.men, 0),
         }
       : null,
-    plan: f.plan?.length ? f.plan.map((t) => ({ col: t % cols, row: Math.floor(t / cols) })) : null,
+    // (Foreign fleets keep their destination to themselves.)
+    plan: mine && f.plan?.length ? voyage(world, f.tile, f.plan, 0, cols) : null,
   };
+}
+
+/** A route's squares, with the turn in which the fleet reaches each. */
+function voyage(world: World, from: number, path: readonly number[], left: number, cols: number) {
+  const costs = path.map((t, i) => seaStep(world, i === 0 ? from : path[i - 1]!, t));
+  return {
+    tiles: path.map((t) => ({ col: t % cols, row: Math.floor(t / cols) })),
+    stepTurns: turnsAlong(costs, left, world.army.fleetMovement),
+  };
+}
+
+/**
+ * Which body of water each square belongs to (0 = land), worked out once per map: a lake or an
+ * enclosed sea can't be reached from the ocean, and searching every square of the sea to find that
+ * out took over a second. (Land bridges are ignored: they can only close a way, never open one.)
+ */
+const waters = new WeakMap<object, Uint16Array>();
+function watersOf(world: World): Uint16Array {
+  const map = world.map!;
+  const known = waters.get(map);
+  if (known) return known;
+  const { cols, rows } = map;
+  const out = new Uint16Array(cols * rows);
+  const queue = new Int32Array(cols * rows);
+  let body = 0;
+  for (let start = 0; start < out.length; start++) {
+    if (out[start] || !isSea(world, start)) continue;
+    out[start] = ++body;
+    let head = 0;
+    let tail = 0;
+    queue[tail++] = start;
+    while (head < tail) {
+      const t = queue[head++]!;
+      const col = t % cols;
+      const row = Math.floor(t / cols);
+      for (let dr = -1; dr <= 1; dr++) {
+        if (row + dr < 0 || row + dr >= rows) continue;
+        for (let dc = -1; dc <= 1; dc++) {
+          const n = (row + dr) * cols + ((col + dc + cols) % cols);
+          if (out[n] || !isSea(world, n)) continue;
+          out[n] = body;
+          queue[tail++] = n;
+        }
+      }
+    }
+  }
+  waters.set(map, out);
+  return out;
+}
+
+/**
+ * The water a fleet sails to for a square on land: a port's harbour, or else the water beside the
+ * square nearest to the fleet. Null when there is none it could reach.
+ */
+function waterBeside(world: World, s: GameState, f: FleetState, tile: number): number | null {
+  const body = watersOf(world);
+  const taken = new Set(Object.values(s.fleets).map((x) => x.tile));
+  const free = (t: number) => body[t] === body[f.tile] && (t === f.tile || !taken.has(t));
+  const port = settlementsOn(world, tile)
+    .map((sid) => harbourTile(world, sid))
+    .find((t) => t !== null);
+  if (port !== undefined && port !== null && free(port)) return port;
+  return (
+    around(world, tile)
+      .filter(free)
+      .sort((a, b) => chebyshev(world, f.tile, a) - chebyshev(world, f.tile, b) || a - b)[0] ?? null
+  );
 }
 
 /** What a right-click at (col, row) means for the selected fleet, with a route for previews. */
@@ -109,7 +181,8 @@ export function fleetOrder(
       kind: 'move';
       command: Command;
       tiles: { col: number; row: number }[];
-      reachable: number;
+      /** The turn in which each square is reached (1 = this turn), as for armies. */
+      stepTurns: number[];
       /** Sails onto one of the realm's own fleets and joins it. */
       merge?: boolean;
       /** Phase 17a (M12): sails up to this enemy fleet, to attack it on arrival. */
@@ -122,12 +195,26 @@ export function fleetOrder(
       /** Sails up beside this land square (a town), to land the army there on arrival. */
       landAt?: number;
     }
-  | { kind: 'attack'; command: Command; target: string; targetOwnerName: string }
-  | { kind: 'land'; command: Command }
+  | {
+      kind: 'attack';
+      command: Command;
+      target: string;
+      targetOwnerName: string;
+      tiles: { col: number; row: number }[];
+    }
+  | { kind: 'land'; command: Command; tiles: { col: number; row: number }[] }
   | { kind: 'none'; reason: string } {
   const f = s.fleets[fleetId];
   if (!f) return { kind: 'none', reason: 'no fleet' };
   const tile = row * cols + col;
+  const at = (t: number) => ({ col: t % cols, row: Math.floor(t / cols) });
+  const sail = (path: readonly number[]) => voyage(world, f.tile, path, f.movement, cols);
+  // The whole sea may be searched: a voyage across an ocean is no less a route than one along a
+  // coast (the computer's own searches stay capped).
+  const all = world.map!.cols * world.map!.rows;
+  const reaches = (t: number) => watersOf(world)[t] === watersOf(world)[f.tile];
+  const seaPath = (t: number, beyond = false) =>
+    reaches(t) ? findSeaPath(world, s, f.owner, f.tile, t, all, beyond) : null;
   const enemy = sortedIds(s.fleets).find((id) => s.fleets[id]!.tile === tile && id !== fleetId);
   // Owner request: right-click one of your own fleets to sail there and join it.
   const ownTarget = enemy && s.fleets[enemy]!.owner === f.owner ? s.fleets[enemy]! : null;
@@ -144,28 +231,26 @@ export function fleetOrder(
     };
     const targetOwnerName = world.factions[e.owner]?.name ?? e.owner;
     if (chebyshev(world, f.tile, tile) <= 1)
-      return { kind: 'attack', command, target: enemy, targetOwnerName };
+      return { kind: 'attack', command, target: enemy, targetOwnerName, tiles: [at(tile)] };
     // Phase 17a (M12): further off, sail up beside it first (the route stops one tile short).
-    const route = findSeaPath(world, s, f.owner, f.tile, tile);
+    const route = seaPath(tile);
     if (!route || route.tiles.length < 2) return { kind: 'none', reason: 'noRoute' };
     const tiles = route.tiles.slice(0, -1);
-    let left = f.movement;
-    let reachable = 0;
-    for (const c of route.costs.slice(0, -1)) {
-      if (c > left) break;
-      left -= c;
-      reachable++;
-    }
     return {
       kind: 'move',
       command: { type: 'MoveFleet', factionId: f.owner, fleetId, path: tiles },
-      tiles: tiles.map((t) => ({ col: t % cols, row: Math.floor(t / cols) })),
-      reachable,
+      ...sail(tiles),
       attack: enemy,
     };
   }
   if (!isSea(world, tile)) {
-    if (!f.carrying) return { kind: 'none', reason: 'notSea' };
+    if (!f.carrying) {
+      // Owner report (26 December 2026): a port or a stretch of coast means the water beside it.
+      const beside = waterBeside(world, s, f, tile);
+      if (beside === null) return { kind: 'none', reason: 'notSea' };
+      if (beside === f.tile) return { kind: 'none', reason: 'here' };
+      return fleetOrder(world, s, fleetId, beside % cols, Math.floor(beside / cols), cols);
+    }
     // Owner request (6 December 2026): on an island no bigger than a town, its marker hides the one
     // square an army can land on. A right-click on a town (or on land not beside the fleet) lands the
     // army on a free square beside it, or sails up to one first.
@@ -175,48 +260,33 @@ export function fleetOrder(
       return {
         kind: 'land',
         command: { type: 'DisembarkArmy', factionId: f.owner, fleetId, tile: here },
+        tiles: [at(here)],
       };
     let best: { tiles: number[]; costs: number[] } | null = null;
     for (const spot of spots)
       for (const sea of around(world, spot).filter((t) => isSea(world, t))) {
         if (best && chebyshev(world, f.tile, sea) > best.tiles.length) continue;
-        const r = findSeaPath(world, s, f.owner, f.tile, sea);
+        const r = seaPath(sea);
         if (r && (!best || r.tiles.length < best.tiles.length)) best = r;
       }
     if (!best) return { kind: 'none', reason: 'landBeside' };
-    let left = f.movement;
-    let reachable = 0;
-    for (const c of best.costs) {
-      if (c > left) break;
-      left -= c;
-      reachable++;
-    }
     return {
       kind: 'move',
       command: { type: 'MoveFleet', factionId: f.owner, fleetId, path: best.tiles },
-      tiles: best.tiles.map((t) => ({ col: t % cols, row: Math.floor(t / cols) })),
-      reachable,
+      ...sail(best.tiles),
       landAt: tile,
     };
   }
   // Phase 17c-2 (J4): if the only way is through waters beyond the realm's ships, show it, in red.
-  const safe = findSeaPath(world, s, f.owner, f.tile, tile);
-  const route = safe ?? findSeaPath(world, s, f.owner, f.tile, tile, 60000, true);
-  if (!route) return { kind: 'none', reason: 'noRoute' };
-  const closedTo = safe ? null : beyondShipsOf(world, s, f.owner);
-  const dangerFrom = closedTo ? route.tiles.findIndex(closedTo) : -1;
-  let left = f.movement;
-  let reachable = 0;
-  for (const c of route.costs) {
-    if (c > left) break;
-    left -= c;
-    reachable++;
-  }
+  const beyondShips = beyondShipsOf(world, s, f.owner);
+  const safe = beyondShips(tile) ? null : seaPath(tile);
+  const route = safe ?? seaPath(tile, true);
+  if (!route) return { kind: 'none', reason: tile === f.tile ? 'here' : 'noRoute' };
+  const dangerFrom = safe ? -1 : route.tiles.findIndex(beyondShips);
   return {
     kind: 'move',
     command: { type: 'MoveFleet', factionId: f.owner, fleetId, path: route.tiles },
-    tiles: route.tiles.map((t) => ({ col: t % cols, row: Math.floor(t / cols) })),
-    reachable,
+    ...sail(route.tiles),
     ...(ownTarget ? { merge: true } : {}),
     ...(dangerFrom >= 0 ? { dangerFrom } : {}),
   };

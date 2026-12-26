@@ -538,6 +538,8 @@ export const GameStateSchema = z
           skill: z.number().int().min(0).max(10),
           tile: z.number().int().min(0),
           movement: z.number().int().min(0),
+          birthYear: z.number().int(),
+          lifespan: z.number().int().min(0),
         })
         .strict(),
     ),
@@ -1118,6 +1120,30 @@ export const MIGRATIONS: Readonly<
     }
     const migrated: Json = { ...state, meta: { ...meta, saveVersion: 26 }, settlements };
     return { ...save, saveVersion: 26, state: migrated, stateHash: hashState(migrated) };
+  },
+  /**
+   * v26 → v27 (owner request, 26 December 2026): agents age. Those already in service are 30 to 44
+   * years old and will live to between 55 and 75, by their number.
+   */
+  26: (save) => {
+    const state = save['state'] as Json;
+    const meta = state['meta'] as Json;
+    const old = state['agents'] as Record<string, Json>;
+    const year = dateOfTurn(
+      meta['turn'] as number,
+      meta['pacing'] as Pacing,
+      meta['startYear'] as number,
+    ).year;
+    const agents: Record<string, Json> = {};
+    sortedIds(old).forEach((id, i) => {
+      agents[id] = {
+        ...old[id]!,
+        birthYear: year - 30 - ((i * 4) % 15),
+        lifespan: 55 + ((i * 13) % 21),
+      };
+    });
+    const migrated: Json = { ...state, meta: { ...meta, saveVersion: 27 }, agents };
+    return { ...save, saveVersion: 27, state: migrated, stateHash: hashState(migrated) };
   },
   16: (save) => {
     const state = save['state'] as Json;

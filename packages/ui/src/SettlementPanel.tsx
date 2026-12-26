@@ -8,7 +8,7 @@ import {
   buildingKey,
 } from './BuildingIcon.tsx';
 import type { EconomyActions } from './EconomyTabs.tsx';
-import { orderLabel, siegeFoodText, t } from './i18n.ts';
+import { faithSource, orderLabel, siegeFoodText, t } from './i18n.ts';
 import { StormBadge } from './StormBadge.tsx';
 import { UnitIcon, unitKind } from './UnitIcon.tsx';
 import { RealmMark } from './emblems/RealmMark.tsx';
@@ -414,7 +414,7 @@ export function SettlementPanel({ s, econ: e, actions, onClose }: SettlementPane
                       {t('faith.pull', {
                         faith: p.faith,
                         pct: pct(p.bp),
-                        source: t(`faith.source.${p.source}`),
+                        source: faithSource(p),
                       })}
                     </div>
                   ))}

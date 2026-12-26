@@ -4,6 +4,7 @@ interface Anno {
   screenPositionOfArmy: (id: string) => { x: number; y: number } | null;
   screenPositionOfTile: (col: number, row: number) => { x: number; y: number };
   centerOn: (id: string) => void;
+  view: { debugPath: () => number };
 }
 
 /** Phase 6b: the Byzantine fleet lies at Constantinople; select it, read its panel, sail it. */
@@ -36,6 +37,30 @@ test('a fleet can be selected and sailed', async ({ page }) => {
   );
   await page.mouse.click(sea.x, sea.y, { button: 'right' });
   await expect(panel).not.toHaveText(before ?? '', { timeout: 5000 });
+  // Owner report (26 December 2026): the line to where the fleet can go always shows, as an army's
+  // does: also once its movement is spent, and for a port as for open water.
+  const line = () =>
+    page.evaluate(() => (window as unknown as { __anno: Anno }).__anno.view.debugPath());
+  const hover = async (col: number, row: number) => {
+    await page.mouse.move(700, 60);
+    const at = await page.evaluate(
+      ([c, r]) => (window as unknown as { __anno: Anno }).__anno.screenPositionOfTile(c!, r!),
+      [col, row],
+    );
+    await page.mouse.move(at.x, at.y, { steps: 3 });
+    return at;
+  };
+  await hover(850, 118); // the Black Sea
+  await expect.poll(line).toBeGreaterThan(5);
+  // Sail to and fro until no movement is left.
+  for (let i = 0; i < 6 && !/Movement left\s*0 /.test((await panel.innerText()) ?? ''); i++) {
+    const to = await hover(i % 2 ? 834 : 850, i % 2 ? 125 : 118);
+    await page.mouse.click(to.x, to.y, { button: 'right' });
+    await page.waitForTimeout(700);
+  }
+  await expect(panel).toContainText(/Movement left\s*0/);
+  await hover(834, 125);
+  await expect.poll(line).toBeGreaterThan(0);
   expect(errors).toEqual([]);
 });
 
