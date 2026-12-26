@@ -258,8 +258,10 @@ try {
         ).__anno.view.setGraphics(g),
       process.argv[level + 1]!,
     );
-  for (const s of SHOTS) {
-    if (ONLY && !ONLY.includes(s.name)) continue;
+  // The first picture is taken twice: the game's own opening (camera, fog of war) can still
+  // override the first settings.
+  const wanted = SHOTS.filter((s) => !ONLY || ONLY.includes(s.name));
+  for (const s of [...wanted.slice(0, 1), ...wanted]) {
     await page.evaluate(
       ([c, r, p]) =>
         (
