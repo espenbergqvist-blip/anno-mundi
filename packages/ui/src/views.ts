@@ -87,6 +87,7 @@ export interface IncomeView {
   trade: number;
   farming: number;
   mining: number;
+  pilgrims: number;
   corruption: number;
   upkeep: number;
   net: number;

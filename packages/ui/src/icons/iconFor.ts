@@ -279,7 +279,11 @@ export type BuildingIconSource = 'chain' | 'religion' | 'category' | 'generic';
 export function resolveBuildingIcon(def: BuildingLike): { glyph: string; via: BuildingIconSource } {
   const byId = BUILDING_BY_ID[def.id];
   if (byId && has(byId)) return { glyph: byId, via: 'chain' };
-  const religion = def.requiresReligion ?? WORSHIP_CHAIN_RELIGION[def.id];
+  const religion =
+    def.requiresReligion ??
+    WORSHIP_CHAIN_RELIGION[def.id] ??
+    // Phase 18b: each faith's great foundation is named after the faith.
+    (def.id.startsWith('foundation_') ? def.id.slice('foundation_'.length) : undefined);
   const rel = religion ? WORSHIP_BY_RELIGION[religion] : undefined;
   if (rel) return { glyph: rel, via: 'religion' };
   const cat = def.category ? BUILDING_BY_CATEGORY[def.category] : undefined;

@@ -290,8 +290,12 @@ export function agentDetail(world: World, s: GameState, id: string, me: string |
     const allowed = AGENT_ACTIONS[a.kind] as readonly AgentActionKind[];
     for (const sid of sortedIds(world.settlementTile)) {
       const st = s.settlements[sid];
-      if (!st || st.owner === a.owner || !near(world.settlementTile[sid]!)) continue;
+      if (!st || !near(world.settlementTile[sid]!)) continue;
       const name = settlementById.get(sid)?.name ?? sid;
+      // Phase 18b: clerics work in towns, their own ruler's too.
+      if (allowed.includes('calm') && st.owner === a.owner) add('calm', sid, name);
+      if (allowed.includes('debate')) add('debate', sid, name);
+      if (st.owner === a.owner) continue;
       if (allowed.includes('bribeSettlement')) add('bribeSettlement', sid, name);
       if (allowed.includes('infiltrate')) add('infiltrate', sid, name);
       if (allowed.includes('sabotage'))

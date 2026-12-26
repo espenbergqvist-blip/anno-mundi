@@ -73,8 +73,9 @@ export function checkBuild(
     return fail(OTHER_FAITH);
   if (chain.requiresCulture && !inCulture(world, culture?.id ?? '', chain.requiresCulture))
     return fail('belongs to another culture');
-  if (chain.requiresFaction) {
-    if (chain.requiresFaction !== st.owner) return fail('a landmark of another realm');
+  if (chain.requiresFaction && chain.requiresFaction !== st.owner)
+    return fail('a landmark of another realm');
+  if (chain.requiresFaction || chain.oncePerRealm) {
     // A landmark is built once in the realm (counting one already queued).
     const elsewhere =
       !!allSettlements &&
@@ -166,6 +167,8 @@ function candidateChains(world: World, settlementId: string, owner: string): rea
       .filter((c) => {
         const b = world.buildings[c]!;
         if (b.requiresFaction && b.requiresFaction !== owner) return false;
+        // Phase 18b: a great foundation is raised only by rulers of its faith.
+        if (b.oncePerRealm && b.requiresReligion !== world.factions[owner]?.religion) return false;
         return !b.requiresCulture || inCulture(world, culture ?? '', b.requiresCulture);
       })
       // Owner request (Phase 8): never list what this settlement can never build: mines without

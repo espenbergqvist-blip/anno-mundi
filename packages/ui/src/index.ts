@@ -86,6 +86,7 @@ export { eventPictureSvg } from './illustrations/illustration.ts';
 export type { EventPicture as EventPictureSpec } from './illustrations/settings.ts';
 export { FleetPanel } from './Military.tsx';
 export { TechWindow, type TechView } from './Tech.tsx';
+export { ReligionWindow, FaithLegend, type ReligionView } from './Religion.tsx';
 export { AmbitionsWindow, type AmbitionsView } from './Ambitions.tsx';
 export { EndScreen } from './EndScreen.tsx';
 export {

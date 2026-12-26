@@ -48,6 +48,10 @@ import {
   religionRulesFrom,
   TreatyFileSchema,
   ReligiousAuthorityFileSchema,
+  FaithFormFileSchema,
+  HolySiteFileSchema,
+  ReligiousOrderFileSchema,
+  faithRulesFrom,
   AgentRecruitFileSchema,
   governorRulesFrom,
   battleRulesFrom,
@@ -77,6 +81,9 @@ import retinueJson from '../../../data/traits/retinue.json';
 import agentsJson from '../../../data/agents/agents.json';
 import treatiesJson from '../../../data/diplomacy/treaties_1000.json';
 import authoritiesJson from '../../../data/authorities/authorities.json';
+import faithFormsJson from '../../../data/faith/forms.json';
+import holySitesJson from '../../../data/faith/holy_sites.json';
+import religiousOrdersJson from '../../../data/faith/orders.json';
 import worldEventsJson from '../../../data/events/world_events.json';
 import eventPicturesJson from '../../../data/presentation/event_pictures.json';
 import cinematicsJson from '../../../data/presentation/cinematics.json';
@@ -169,6 +176,9 @@ export const retinue = RetinueFileSchema.parse(retinueJson);
 export const agentRecruit = AgentRecruitFileSchema.parse(agentsJson);
 export const treaties = TreatyFileSchema.parse(treatiesJson);
 export const authorities = ReligiousAuthorityFileSchema.parse(authoritiesJson);
+export const faithForms = FaithFormFileSchema.parse(faithFormsJson);
+export const holySites = HolySiteFileSchema.parse(holySitesJson);
+export const religiousOrders = ReligiousOrderFileSchema.parse(religiousOrdersJson);
 /** Realm events (Phase 6b). */
 export const stories = Object.keys(glob.events)
   .sort()
@@ -337,6 +347,10 @@ export function buildGameWorld(map: WorldMap | null = null): World {
     religion: religionRulesFrom(balance),
     startingTreaties: treaties,
     authorities,
+    faithForms,
+    holySites,
+    religiousOrders,
+    faith: faithRulesFrom(balance),
     stories,
     startingFleets,
     technologies,

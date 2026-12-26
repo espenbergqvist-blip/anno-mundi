@@ -8,6 +8,8 @@ import {
   stories,
   technologies,
   ambitions,
+  faithForms,
+  holySites,
   crises,
   worldEvents,
   eventPictureById,
@@ -23,6 +25,12 @@ const factionName = (id: string) =>
 const storyById = new Map(stories.map((x) => [x.id, x]));
 const worldEventById = new Map(worldEvents.map((x) => [x.id, x]));
 const techById = new Map(technologies.map((x) => [x.id, x]));
+const officeById = new Map(authorities.map((x) => [x.id, x]));
+const siteById = new Map(holySites.map((x) => [x.id, x]));
+const figureTitle = (
+  faith: string,
+  kind: 'preacher' | 'scholar' | 'mystic' | 'healer' | 'reformer',
+) => faithForms.find((x) => x.religion === faith)?.figures[kind] ?? kind;
 const ambitionById = new Map(ambitions.map((x) => [x.id, x]));
 const crisisById = new Map(crises.map((x) => [x.id, x]));
 
@@ -366,6 +374,7 @@ function agentKindOf(action: string): string {
   if (action === 'bribeArmy' || action === 'bribeSettlement') return 'diplomat';
   if (action === 'infiltrate' || action === 'counter') return 'spy';
   if (action === 'assassinate' || action === 'sabotage') return 'assassin';
+  if (action === 'calm' || action === 'debate') return 'cleric';
   return 'merchant';
 }
 
@@ -455,6 +464,110 @@ export function diplomacyLines(
             kind: 'war',
             mine: true,
             text: t('summary.ceasefireEnded', { a: factionName(e.a), b: factionName(e.b) }),
+          });
+        break;
+      // Phase 18b: religious life.
+      case 'LeaderChosen': {
+        const o = officeById.get(e.office);
+        lines.push({
+          kind: 'succession',
+          mine: factionById.get(me ?? '')?.religion === o?.religion,
+          global: true,
+          text: t(
+            !e.from ? 'summary.leaderFirst' : e.favours ? 'summary.leaderFriend' : 'summary.leader',
+            {
+              office: o?.name ?? e.office,
+              title: o?.title ?? '',
+              name: e.name,
+              from: e.from,
+              realm: e.favours ? factionName(e.favours) : '',
+            },
+          ),
+        });
+        break;
+      }
+      case 'LeaderMoved': {
+        const o = officeById.get(e.office);
+        lines.push({
+          kind: 'succession',
+          mine: factionById.get(me ?? '')?.religion === o?.religion,
+          global: true,
+          text: t(`summary.leaderMoved.${e.status}`, {
+            office: o?.name ?? e.office,
+            title: o?.title ?? '',
+            seat: townName(e.seat),
+          }),
+        });
+        break;
+      }
+      case 'OfficeEnded':
+        lines.push({
+          kind: 'succession',
+          mine: factionById.get(me ?? '')?.religion === officeById.get(e.office)?.religion,
+          global: true,
+          text: t('summary.officeEnded', { office: officeById.get(e.office)?.name ?? e.office }),
+        });
+        break;
+      case 'Censured':
+      case 'CensureLifted':
+        lines.push({
+          kind: 'succession',
+          mine: e.faction === me,
+          realms: [e.faction],
+          text: t(e.type === 'Censured' ? `summary.censured.${e.level}` : 'summary.censureLifted', {
+            office: officeById.get(e.office)?.name ?? e.office,
+            realm: factionName(e.faction),
+          }),
+        });
+        break;
+      case 'FigureAppeared':
+        if (e.owner === me)
+          lines.push({
+            kind: 'succession',
+            mine: true,
+            text: t('summary.figure', {
+              name: e.name,
+              title: figureTitle(e.faith, e.kind),
+              town: townName(e.settlementId),
+            }),
+          });
+        break;
+      case 'HolySiteTaken': {
+        const site = siteById.get(e.site);
+        lines.push({
+          kind: 'war',
+          mine: mine(e.from, e.to),
+          realms: [e.from, e.to],
+          global: (site?.rank ?? 1) >= 3,
+          text: t(e.sacked ? 'summary.siteSacked' : 'summary.siteTaken', {
+            site: site?.name ?? e.site,
+            town: townName(e.settlementId),
+            realm: factionName(e.to),
+          }),
+        });
+        break;
+      }
+      case 'RulerReturned':
+      case 'RulerLostOnRoad':
+        lines.push({
+          kind: 'succession',
+          mine: e.faction === me,
+          realms: [e.faction],
+          text: t(e.type === 'RulerReturned' ? 'summary.rulerReturned' : 'summary.rulerIll', {
+            realm: factionName(e.faction),
+            site: siteById.get(e.site)?.name ?? e.site,
+          }),
+        });
+        break;
+      case 'FaithDone':
+        // Only what has an uncertain result is told: the rest the player has just ordered.
+        if (e.faction === me && (e.action === 'rite' || e.action === 'mediate'))
+          lines.push({
+            kind: 'succession',
+            mine: true,
+            text: t(`summary.${e.action}.${e.good ? 'good' : 'bad'}`, {
+              who: e.target ? factionName(e.target) : '',
+            }),
           });
         break;
       case 'SanctionedWarDeclared':

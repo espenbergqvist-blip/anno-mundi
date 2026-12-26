@@ -1,6 +1,7 @@
 /// <reference lib="webworker" />
 import { advisorFacts, advisorHints, pickCounsellor } from './advisor.ts';
 import { ambitionsView, crisisStoriesView } from './workerAmbitions.ts';
+import { faithMap, faithStoriesView, religionView } from './workerFaith.ts';
 import { prosperity } from './prosperity.ts';
 import { walkedRoute } from './trails.ts';
 import { isIdle } from './idle.ts';
@@ -789,6 +790,8 @@ const ORDER_PART_SIGNS: readonly [string, 1 | -1][] = [
   ['flood', -1],
   ['governor', 1],
   ['standing', 1],
+  ['holy', 1],
+  ['church', 1],
 ];
 
 /** Phase 12b: which buildings (and technologies) give a town its order, largest first. */
@@ -896,6 +899,7 @@ function settlementDetail(id: string) {
       trade: pt(inc.trade),
       farming: pt(inc.farming),
       mining: pt(inc.mining),
+      pilgrims: pt(inc.pilgrims),
       corruption: pt(inc.corruption),
       upkeep: pt(upkeep),
       net: pt(inc.net) - pt(upkeep),
@@ -1896,6 +1900,8 @@ const api = {
     ...storiesView(world, game(), playerFaction()),
     // Phase 15a: crises waiting for the player's choice, as cards of the same kind.
     ...crisisStoriesView(world, game(), playerFaction()),
+    // Phase 18b: religious life, last (the pop-up setting may hide some).
+    ...faithStoriesView(world, game(), playerFaction()),
   ],
   /**
    * Phase 15a, for checks and screenshots only: announces a crisis now, as if its year had come
@@ -1910,6 +1916,9 @@ const api = {
   },
   /** Phase 15a: the Ambitions window. */
   ambitions: () => ambitionsView(world, game(), playerFaction()),
+  /** Phase 18b: the Religion window, and the faith most people follow in every town. */
+  religion: () => religionView(world, game(), playerFaction()),
+  faithMap: () => faithMap(world, game()),
 
   court: (faction?: string) =>
     courtView(world, game(), faction ?? playerFaction() ?? '', playerFaction()),

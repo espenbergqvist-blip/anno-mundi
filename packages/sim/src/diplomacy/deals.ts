@@ -406,7 +406,18 @@ function itemValue(
       return -d.vassalPenalty + Math.max(0, ratio100 - 100) * 10;
     }
     case 'marriage':
-      return d.marriageValue + Math.max(0, att) * 2;
+      // Phase 18b (R3): a dispensation from the head of the faith makes the match worth more.
+      return (
+        Math.trunc(
+          (d.marriageValue *
+            (100 +
+              ((s.faith.realms[proposer]?.dispensationUntil ?? 0) > s.meta.turn
+                ? world.faith.dispensationValue
+                : 0))) /
+            100,
+        ) +
+        Math.max(0, att) * 2
+      );
     case 'settlement': {
       const v = settlementValue(world, s, item.settlementId);
       return item.from === receiver ? -Math.trunc((v * 15) / 10) : v;

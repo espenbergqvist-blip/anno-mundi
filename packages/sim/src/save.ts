@@ -13,6 +13,8 @@ import { DealItemSchema } from './diplomacy/deals.ts';
 import { emptyRelation } from './diplomacy/relations.ts';
 import { SAVE_VERSION, type GameState } from './state.ts';
 import { POLICIES } from './policy.ts';
+import { startFaith } from './religion/faith.ts';
+import { ACCESS, EMPTY_FAITH, FIGURE_KINDS, TEMPERS } from './religion/faithState.ts';
 
 const ArmySaveSchema = z
   .object({
@@ -40,6 +42,68 @@ const ArmySaveSchema = z
     movement: z.number().int().min(0),
     /** Phase 17b (N9): turns of recent defeats. */
     defeats: z.array(z.number().int().min(0)).max(50).optional(),
+  })
+  .strict();
+
+/** Phase 18b: religious life. */
+const Turn = z.number().int().min(0);
+const FaithSaveSchema = z
+  .object({
+    leaders: z.record(
+      z.string(),
+      z
+        .object({
+          name: z.string().min(1),
+          birthYear: z.number().int(),
+          sinceYear: z.number().int(),
+          temper: z.enum(TEMPERS),
+          piety: z.number().int().min(0).max(20),
+          seat: z.string(),
+          status: z.enum(['free', 'captive', 'exiled']),
+          nth: z.number().int().min(0),
+          favours: z.string().nullable(),
+          ruler: z.string().nullable(),
+        })
+        .strict(),
+    ),
+    realms: z.record(
+      z.string(),
+      z
+        .object({
+          causes: z.array(
+            z.object({ kind: z.string(), amount: z.number().int(), turn: Turn }).strict(),
+          ),
+          used: z.record(z.string(), Turn),
+          censure: z.number().int().min(0).max(3),
+          bishops: z.boolean(),
+          access: z.enum(ACCESS),
+          orders: z.array(z.string()),
+          backing: z.number().int().min(0),
+          blessedUntil: Turn,
+          dispensationUntil: Turn,
+          escortUntil: Turn,
+          relicAt: z.string().nullable(),
+          journey: z.object({ site: z.string(), returnsTurn: Turn }).strict().nullable(),
+        })
+        .strict(),
+    ),
+    damage: z.record(z.string(), z.number().int().min(1).max(100)),
+    figures: z.array(
+      z
+        .object({
+          id: z.string(),
+          kind: z.enum(FIGURE_KINDS),
+          name: z.string(),
+          faith: z.string(),
+          place: z.string(),
+          sinceTurn: Turn,
+          untilTurn: Turn,
+          stance: z.enum(['new', 'support', 'host', 'ignore']),
+        })
+        .strict(),
+    ),
+    calm: z.record(z.string(), Turn),
+    nextFigure: z.number().int().min(1),
   })
   .strict();
 
@@ -115,6 +179,7 @@ export const GameStateSchema = z
           lastIncome: z.number().int(),
           lastExpenses: z.number().int(),
           standing: z.number().int().min(-100).max(100).optional(),
+          faithOrderBp: z.number().int().optional(),
           techs: z.array(z.string()).optional(),
           capital: z.string().min(1).optional(),
           capitalMovedTurn: z.number().int().min(0).optional(),
@@ -201,6 +266,8 @@ export const GameStateSchema = z
             .optional(),
           techBonus: z.record(z.string(), z.number().int()).optional(),
           dormant: z.boolean().optional(),
+          pilgrimCoin: z.number().int().min(1).optional(),
+          holyOrderBp: z.number().int().optional(),
           rally: z
             .object({ tile: z.number().int().min(0), owner: z.string() })
             .strict()
@@ -310,6 +377,7 @@ export const GameStateSchema = z
         })
         .strict(),
     ),
+    faith: FaithSaveSchema,
     sanctionedWars: z.array(
       z
         .object({
@@ -921,6 +989,20 @@ export const MIGRATIONS: Readonly<
     const meta = state['meta'] as Json;
     const migrated: Json = { ...state, meta: { ...meta, saveVersion: 23 } };
     return { ...save, saveVersion: 23, state: migrated, stateHash: hashState(migrated) };
+  },
+  /**
+   * v23 → v24 (Phase 18b): religious life arrives. With the world at hand, every office gets the
+   * holder it would have this year, holy sites their pilgrims, and every realm a standing;
+   * without it (a bare file check) religious life starts empty.
+   */
+  23: (save, ctx) => {
+    const state = save['state'] as Json;
+    const meta = state['meta'] as Json;
+    const bare = { ...state, meta: { ...meta, saveVersion: 24 }, faith: EMPTY_FAITH };
+    const migrated = ctx
+      ? (startFaith(ctx.world, bare as unknown as GameState) as unknown as Json)
+      : (bare as Json);
+    return { ...save, saveVersion: 24, state: migrated, stateHash: hashState(migrated) };
   },
   16: (save) => {
     const state = save['state'] as Json;

@@ -161,6 +161,11 @@ export function attitude(
     add('treasureFleet', a.treasureFleet);
   if (fa && fb && fa.religion === fb.religion)
     add('standing', Math.trunc((s.factions[toward]?.standing ?? 0) / a.standingDiv));
+  // Phase 18b (R3): the faithful keep their distance from an excommunicated ruler.
+  if (fa && fb && fa.religion === fb.religion) {
+    const censure = s.faith.realms[toward]?.censure ?? 0;
+    if (censure >= 2) add('censured', -world.faith.censureAttitude * (censure - 1));
+  }
   const total = Math.max(
     -100,
     Math.min(

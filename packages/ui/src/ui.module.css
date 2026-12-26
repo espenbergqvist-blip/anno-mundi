@@ -218,6 +218,22 @@
   font-size: 11px;
   opacity: 0.75;
 }
+.list .townPick {
+  width: auto;
+  max-width: 200px;
+  flex: none;
+}
+.list .smallButton {
+  flex: none;
+}
+.list .smallButton:disabled {
+  opacity: 0.45;
+}
+.faithLegend {
+  composes: legend;
+  max-height: calc(100vh - 330px);
+  overflow: auto;
+}
 .legendToggle {
   composes: button;
   position: absolute;

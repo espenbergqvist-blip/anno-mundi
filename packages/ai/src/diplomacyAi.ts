@@ -31,6 +31,7 @@ import {
   settlementsOf,
 } from '@anno/sim';
 import type { Budget } from './budget.ts';
+import type { FaithSettings } from './faithAi.ts';
 
 export interface DiplomacySettings {
   dealsPerTurn: number;
@@ -43,6 +44,8 @@ export interface DiplomacySettings {
    * peace, adding this many turns of its income as a one-off payment when it can afford it.
    */
   peaceOfferPaymentTurns?: number;
+  /** Phase 18b: how computer rulers deal with religion (absent: not at all). */
+  faith?: FaithSettings;
 }
 
 function strength(world: World, s: GameState, f: string): number {

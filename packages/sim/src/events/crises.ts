@@ -388,8 +388,8 @@ function outbreak(
   for (const f of run.called) {
     if (!s.factions[f]) continue;
     const e = effectOf(c, prepared[f]);
-    if (e === 'answer') s = changeStanding(s, f, rules.answerStanding);
-    else s = changeStanding(s, f, -rules.stayStanding);
+    if (e === 'answer') s = changeStanding(s, f, rules.answerStanding, 'holyWar');
+    else s = changeStanding(s, f, -rules.stayStanding, 'stayedHome');
   }
   events.push({ type: 'CrisisOutbreak', crisis: c.id, power });
   s = {

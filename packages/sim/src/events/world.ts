@@ -22,6 +22,7 @@ import type { GameState } from '../state.ts';
 import { startingTechs } from '../tech/tech.ts';
 import { sortedIds, stableIds } from '../util/sortedIds.ts';
 import { inCulture } from '../culture.ts';
+import { pilgrimLinks } from '../religion/faith.ts';
 import { crisisOfEvent, plagueCare } from './crises.ts';
 
 export interface WorldEventDef {
@@ -629,6 +630,17 @@ function plagueTurn(world: World, sIn: GameState, def: WorldEventDef | undefined
         rng,
         yearlyPerTurn(Math.trunc((spreadBp * into) / 100), s.meta.pacing),
       );
+      rng = r;
+      if (!hit) continue;
+      s = infect(s, n, years);
+      events.push({ type: 'PlagueSpread', settlementId: n, owner: s.settlements[n]!.owner });
+    }
+    // Phase 18b (R5): pilgrims carry it to the holy sites they travel to.
+    for (const n of pilgrimLinks(world, s, sid)) {
+      const cur = history(s).plague[n];
+      if (cur && cur.immuneUntilTurn > turn) continue;
+      const into = careOf(s.settlements[n]!.owner).spreadPct;
+      const [hit, r] = rollBp(rng, Math.trunc((world.faith.pilgrimPlagueBp * into) / 100));
       rng = r;
       if (!hit) continue;
       s = infect(s, n, years);

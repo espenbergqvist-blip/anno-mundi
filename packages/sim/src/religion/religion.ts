@@ -14,6 +14,7 @@ import type { GameState } from '../state.ts';
 import { sortedIds, stableIds } from '../util/sortedIds.ts';
 import { startWar } from '../military/war.ts';
 import type { SanctionedWar } from './state.ts';
+import { faithOf, figureEffect, pilgrimPull, shiftStanding, sitesNow } from './faith.ts';
 
 export interface ReligionRules {
   /** Conversion per year (bp) per level of a place of worship, towards its faith. */
@@ -188,6 +189,11 @@ export function faithPressure(
     const f = majorityReligion(other.religion);
     if (f !== majorityReligion(st.religion)) out.push({ faith: f, bp: r.tradeBp, source: 'trade' });
   }
+  // Phase 18b: pilgrims at a holy site, and a preacher in the town.
+  for (const p of pilgrimPull(world, s, id)) out.push({ ...p, source: 'pilgrims' });
+  for (const x of faithOf(s).figures)
+    if (x.place === id && x.kind === 'preacher')
+      out.push({ faith: x.faith, bp: figureEffect(world, x).value, source: 'preacher' });
   return out.filter((p) => p.bp > 0);
 }
 
@@ -212,46 +218,14 @@ export function yearlyConversion(world: World, s: GameState): GameState {
   return { ...s, settlements };
 }
 
-/** The authority of a faith, if it has one. */
+/** The office that may call a holy war for a faith, if it has one. */
 export function authorityOf(world: World, religion: string) {
-  return world.authorities.find((a) => a.religion === religion) ?? null;
+  return world.authorities.find((a) => a.religion === religion && a.callsWars !== false) ?? null;
 }
 
-/** Yearly standing: the ruler's Piety, places of worship, drift towards 0. */
-export function yearlyStanding(world: World, s: GameState): GameState {
-  const r = world.religion;
-  const factions = { ...s.factions };
-  for (const f of sortedIds(factions)) {
-    const religion = world.factions[f]?.religion;
-    if (!religion || !authorityOf(world, religion)) continue;
-    const ruler = s.courts[f]?.ruler ? s.characters[s.courts[f]!.ruler!] : undefined;
-    const piety = ruler ? effectiveAttrs(world, ruler).piety : 5;
-    let worship = 0;
-    for (const id of stableIds(s.settlements)) {
-      const st = s.settlements[id]!;
-      if (st.owner !== f) continue;
-      for (const chain of sortedIds(st.buildings))
-        if (world.buildings[chain]?.requiresReligion === religion) worship += st.buildings[chain]!;
-    }
-    const now = factions[f]!.standing ?? 0;
-    const drift = now > 0 ? -r.standingDecay : now < 0 ? r.standingDecay : 0;
-    const next =
-      now + (piety - 5) * r.standingPerPiety + Math.min(5, Math.trunc(worship / 2)) + drift;
-    factions[f] = { ...factions[f]!, standing: Math.max(-100, Math.min(100, next)) };
-  }
-  return { ...s, factions };
-}
-
-export function changeStanding(s: GameState, f: string, delta: number): GameState {
-  const fs = s.factions[f];
-  if (!fs) return s;
-  return {
-    ...s,
-    factions: {
-      ...s.factions,
-      [f]: { ...fs, standing: Math.max(-100, Math.min(100, (fs.standing ?? 0) + delta)) },
-    },
-  };
+/** Changes a realm's standing with its faith; `cause` is shown in the Religion window. */
+export function changeStanding(s: GameState, f: string, delta: number, cause = 'event'): GameState {
+  return shiftStanding(s, f, delta, cause);
 }
 
 // ---- Sanctioned Wars ----
@@ -431,7 +405,7 @@ export function applyReligionCommand(
         : w,
     ),
   };
-  s = changeStanding(s, cmd.factionId, -world.religion.standingJoin);
+  s = changeStanding(s, cmd.factionId, -world.religion.standingJoin, 'turnedBack');
   return {
     state: s,
     events: [{ type: 'SanctionedWarLeft', warId: war.id, faction: cmd.factionId, deserted }],
@@ -452,7 +426,7 @@ function joinWar(
     ),
   };
   if (war.targetOwner !== 'independent') s = startWar(s, f, war.targetOwner);
-  s = changeStanding(s, f, world.religion.standingJoin);
+  s = changeStanding(s, f, world.religion.standingJoin, 'holyWar');
   return { state: s, event: { type: 'SanctionedWarJoined', warId, faction: f } };
 }
 
@@ -509,6 +483,7 @@ export function resolveSanctionedWars(
   if (!newYear) return { state: s, events, rng };
   // Authorities call new Sanctioned Wars.
   for (const auth of world.authorities) {
+    if (auth.callsWars === false || !faithOf(s).leaders[auth.id]) continue;
     if (s.sanctionedWars.some((w) => w.religion === auth.religion)) continue;
     const target = chooseTarget(world, s, auth.religion);
     if (!target) continue;
@@ -519,7 +494,6 @@ export function resolveSanctionedWars(
     s = d.state;
     events.push(d.event);
   }
-  void yearOf;
   return { state: s, events, rng };
 }
 
@@ -542,9 +516,11 @@ export function chooseTarget(world: World, s: GameState, religion: string): stri
       const cap = capitalOf(world, s.factions, f);
       if (cap && s.settlements[cap]?.owner === f) candidates.add(cap);
     }
-  return (
-    [...candidates].sort(
-      (a, b) => s.settlements[b]!.population - s.settlements[a]!.population || (a < b ? -1 : 1),
-    )[0] ?? null
-  );
+  // Phase 18b: a holy site in other hands weighs as much as many more people.
+  const holy = new Map<string, number>();
+  for (const x of sitesNow(world, yearOf(s)))
+    if (x.faiths.includes(religion))
+      holy.set(x.settlement, (holy.get(x.settlement) ?? 0) + x.rank * world.faith.siteTargetPeople);
+  const worth = (id: string) => s.settlements[id]!.population + (holy.get(id) ?? 0);
+  return [...candidates].sort((a, b) => worth(b) - worth(a) || (a < b ? -1 : 1))[0] ?? null;
 }
