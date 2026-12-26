@@ -27,6 +27,7 @@ const ROLE_KEYS = new Set([
   'siege_works',
   'elephant_stables',
   'landmark',
+  'foundation',
   'unique',
 ]);
 
@@ -35,6 +36,7 @@ export function buildingKey(chain: string, category?: string): string {
   if (ROLE_KEYS.has(chain)) return chain;
   if (category === 'religion' || chain.startsWith('worship')) return 'religion';
   if (chain.startsWith('landmark_')) return 'landmark';
+  if (chain.startsWith('foundation_')) return 'foundation';
   if (category === 'unique') return 'unique';
   if (category === 'learning') return 'learning';
   return 'core_government';

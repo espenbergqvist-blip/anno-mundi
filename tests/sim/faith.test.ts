@@ -2,7 +2,9 @@ import { beforeAll, describe, expect, it } from 'vitest';
 import {
   applyCommands,
   attitude,
+  buildOptions,
   changeStanding,
+  checkBuild,
   chooseTarget,
   electionOdds,
   EMPTY_FAITH,
@@ -509,14 +511,51 @@ describe('religious life (Phase 18b)', { timeout: 60_000 }, () => {
       );
     });
 
-    it('every faith has a form of its own and one great foundation', () => {
+    it('every faith has a form of its own and a great foundation', () => {
       for (const r of data.religions) {
         expect(
           world.faithForms.some((x) => x.religion === r.id),
           r.id,
         ).toBe(true);
-        expect(world.buildings[`foundation_${r.id}`]?.oncePerRealm, r.id).toBe(true);
+        expect(world.buildings[`foundation_${r.id}`]?.greatFoundation, r.id).toBe(true);
       }
+    });
+
+    // Owner request (26 December 2026): not one in the realm, but one in every town.
+    it('a great foundation can be raised in every town of the realm that is large enough', () => {
+      const large = settlementsOf(base.settlements, 'france').filter(
+        (id) => base.settlements[id]!.tier >= 3,
+      );
+      expect(large.length).toBeGreaterThan(1);
+      const chain = 'foundation_latin_christianity';
+      let s = rich(base, 'france');
+      for (const settlementId of large) {
+        const r = applyCommands(world, s, [
+          { type: 'QueueBuilding', factionId: 'france', settlementId, chain },
+        ]);
+        expect(r.events.filter((e) => e.type === 'CommandRejected')).toEqual([]);
+        s = r.state;
+      }
+      for (const id of large)
+        expect(s.settlements[id]!.buildQueue.filter((q) => q.chain === chain)).toHaveLength(1);
+      // Only once in each town, and never by a ruler of another faith.
+      const options = (id: string, crown: string) =>
+        buildOptions(world, s.settlements[id]!, id, 2, s.settlements, [], crown);
+      expect(options(large[0]!, 'latin_christianity').find((o) => o.chain === chain)).toMatchObject(
+        { ok: false, reason: 'fully built' },
+      );
+      expect(options(large[0]!, 'sunni_islam').some((o) => o.chain === chain)).toBe(false);
+      // A realm's own landmark is still built once.
+      const landmark = 'landmark_france';
+      const built = {
+        ...s.settlements,
+        [large[0]!]: {
+          ...s.settlements[large[0]!]!,
+          buildings: { ...s.settlements[large[0]!]!.buildings, [landmark]: 1 },
+        },
+      };
+      const second = checkBuild(world, built[large[1]!]!, large[1]!, landmark, 2, built);
+      expect(second).toMatchObject({ ok: false, reason: 'already built elsewhere in the realm' });
     });
   });
 
