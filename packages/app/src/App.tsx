@@ -44,6 +44,9 @@ import {
   type NoticeView,
   TechWindow,
   AmbitionsWindow,
+  FaithLegend,
+  ReligionWindow,
+  type ReligionView,
   type AmbitionsView,
   Ledger,
   type LedgerLineView,
@@ -259,7 +262,8 @@ import type {
   WorkerApi,
   WorkerGameView,
 } from './worker.ts';
-import { factionColor, factionPattern } from './colors.ts';
+import { factionColor, factionPattern, faithColor, faithPattern } from './colors.ts';
+import { faithCardCommand, rulingCommand } from './faithCards.ts';
 import {
   audio,
   commandSound,
@@ -290,6 +294,7 @@ type Dialog =
   | 'family'
   | 'tech'
   | 'ambitions'
+  | 'religion'
   | 'ledger'
   | 'chronicle'
   | 'encyclopedia'
@@ -470,7 +475,10 @@ function summaryLines(
   return lines;
 }
 
+/** A new game's seed; `?seed=` in the address fixes it (tests of online games). */
 function randomSeed(): number {
+  const fixed = Number(new URLSearchParams(window.location.search).get('seed'));
+  if (Number.isInteger(fixed) && fixed > 0) return fixed;
   return Math.floor(Math.random() * 1_000_000_000);
 }
 
@@ -828,6 +836,10 @@ export function App({ map, worker }: { map: MapInput; worker: Comlink.Remote<Wor
   const [busy, setBusy] = useState(false);
   const [mapReady, setMapReady] = useState(false);
   const [political, setPolitical] = useState(false);
+  // Phase 18b: the faith map (instead of the political one), and what it shows.
+  const [faithView, setFaithView] = useState(false);
+  const [faiths, setFaiths] = useState<{ town: string; faith: string }[]>([]);
+  const [religion, setReligion] = useState<ReligionView | null>(null);
   const [summary, setSummary] = useState<{
     title: string;
     lines: SummaryLineView[];
@@ -1266,8 +1278,37 @@ export function App({ map, worker }: { map: MapInput; worker: Comlink.Remote<Wor
       patterns[idx] = factionPattern(owner);
     }
     viewRef.current?.setRealmColors?.(colors);
-    viewRef.current?.setPolitical(political ? colors : null, political ? patterns : null);
-  }, [ownersKey, political, mapReady, is3d, settings.colourBlind]);
+    if (faithView) {
+      colors.fill(null);
+      patterns.fill(null);
+      for (const x of faiths) {
+        const idx = regionIndexOf.get(x.town);
+        if (!idx || unknown.has(x.town)) continue;
+        colors[idx] = faithColor(x.faith);
+        patterns[idx] = settings.colourBlind ? faithPattern(x.faith) : null;
+      }
+    }
+    const tinted = political || faithView;
+    viewRef.current?.setPolitical(tinted ? colors : null, tinted ? patterns : null);
+  }, [ownersKey, political, faithView, faiths, mapReady, is3d, settings.colourBlind]);
+  useEffect(() => {
+    if (!faithView || !game) return;
+    void worker.faithMap().then(setFaiths);
+  }, [faithView, game, worker]);
+  const faithRows = useMemo(() => {
+    const unknown = new Set(game?.unknown ?? []);
+    const count = new Map<string, number>();
+    for (const x of faiths)
+      if (!unknown.has(x.town)) count.set(x.faith, (count.get(x.faith) ?? 0) + 1);
+    return [...count]
+      .sort((a, b) => b[1] - a[1] || (a[0] < b[0] ? -1 : 1))
+      .map(([id, towns]) => ({
+        id,
+        towns,
+        name: religionById.get(id)?.name ?? id,
+        color: faithColor(id),
+      }));
+  }, [faiths, game?.unknown]);
 
   useEffect(() => {
     viewRef.current?.setSelected(selected);
@@ -1350,7 +1391,13 @@ export function App({ map, worker }: { map: MapInput; worker: Comlink.Remote<Wor
     if (!game) return;
     void worker.stories().then(setStories);
   }, [game, worker]);
-  const story = stories.find((x) => !storyLater.includes(x.key)) ?? null;
+  // Phase 18b: how many cards about religious life the player wants (Settings).
+  const wanted = (x: StoryView & { weight?: string }) =>
+    !x.weight ||
+    x.weight === 'mine' ||
+    settings.faithCards === 'all' ||
+    (settings.faithCards === 'important' && x.weight === 'important');
+  const story = stories.find((x) => !storyLater.includes(x.key) && wanted(x)) ?? null;
 
   // Phase 15b: the advisor's hints, refreshed after every change; dismissed ones stay hidden
   // while their situation lasts (a hint's id names its situation).
@@ -1582,7 +1629,7 @@ export function App({ map, worker }: { map: MapInput; worker: Comlink.Remote<Wor
           const lines = [
             ...summaryLines(r.events, p.factionId, []),
             ...courtLines(r.events, p.factionId, r.labels),
-            ...diplomacyLines(r.events, p.factionId, nameOf),
+            ...diplomacyLines(r.events, p.factionId, nameOf, r.labels.faiths?.[p.factionId]),
           ];
           for (const l of lines)
             entries.push({
@@ -1615,7 +1662,12 @@ export function App({ map, worker }: { map: MapInput; worker: Comlink.Remote<Wor
           lines: [
             ...summaryLines(last.events, v.playerFactionId, reports, last.turn),
             ...courtLines(last.events, v.playerFactionId, last.labels),
-            ...diplomacyLines(last.events, v.playerFactionId, nameOf),
+            ...diplomacyLines(
+              last.events,
+              v.playerFactionId,
+              nameOf,
+              last.labels.faiths?.[v.playerFactionId ?? ''],
+            ),
           ].filter(heard),
           reports,
         };
@@ -2419,6 +2471,15 @@ export function App({ map, worker }: { map: MapInput; worker: Comlink.Remote<Wor
     setDialog('tech');
   }, [worker]);
 
+  const openReligion = useCallback(async () => {
+    setReligion(await worker.religion());
+    setDialog('religion');
+  }, [worker]);
+  // Keep the open Religion window up to date after each order.
+  useEffect(() => {
+    if (dialog === 'religion') void worker.religion().then(setReligion);
+  }, [game, dialog, worker]);
+
   const openAmbitions = useCallback(async () => {
     setAmbitions(await worker.ambitions());
     setDialog('ambitions');
@@ -2854,6 +2915,7 @@ export function App({ map, worker }: { map: MapInput; worker: Comlink.Remote<Wor
         void endTurn();
         break;
       case 'political':
+        setFaithView(false);
         setPolitical((p) => !p);
         break;
       case 'trade':
@@ -2873,6 +2935,12 @@ export function App({ map, worker }: { map: MapInput; worker: Comlink.Remote<Wor
         break;
       case 'ambitions':
         if (mine) void openAmbitions();
+        break;
+      case 'religion':
+        if (mine) void openReligion();
+        break;
+      case 'faithMap':
+        setFaithView((v) => !v);
         break;
       case 'ledger':
         if (mine) void openLedger();
@@ -3175,6 +3243,7 @@ export function App({ map, worker }: { map: MapInput; worker: Comlink.Remote<Wor
       dialog === 'family' ||
       dialog === 'tech' ||
       dialog === 'ambitions' ||
+      dialog === 'religion' ||
       dialog === 'ledger' ||
       dialog === 'chronicle' ||
       dialog === 'encyclopedia'
@@ -3971,7 +4040,10 @@ export function App({ map, worker }: { map: MapInput; worker: Comlink.Remote<Wor
           goal={game?.goal ?? null}
           faction={factionSummary}
           political={political}
-          onTogglePolitical={() => setPolitical((p) => !p)}
+          onTogglePolitical={() => {
+            setFaithView(false);
+            setPolitical((p) => !p);
+          }}
           busy={busy}
           onEndTurn={() => void endTurn()}
           onSave={() => setDialog('save')}
@@ -3982,6 +4054,7 @@ export function App({ map, worker }: { map: MapInput; worker: Comlink.Remote<Wor
           onFamily={() => void openFamily()}
           onTech={() => void openTech()}
           onAmbitions={() => void openAmbitions()}
+          onReligion={() => void openReligion()}
           onLedger={() => void openLedger()}
           onChronicle={() => void openChronicle()}
           onEncyclopedia={() => setDialog('encyclopedia')}
@@ -4159,14 +4232,15 @@ export function App({ map, worker }: { map: MapInput; worker: Comlink.Remote<Wor
           story={story}
           onChoose={(choice) =>
             void send(
-              story.key.startsWith('crisis:')
-                ? {
-                    type: 'PrepareForCrisis',
-                    factionId: me ?? '',
-                    crisis: story.key.slice('crisis:'.length),
-                    choice,
-                  }
-                : { type: 'ChooseEvent', factionId: me ?? '', key: story.key, choice },
+              faithCardCommand(story.key, choice, me ?? '') ??
+                (story.key.startsWith('crisis:')
+                  ? {
+                      type: 'PrepareForCrisis',
+                      factionId: me ?? '',
+                      crisis: story.key.slice('crisis:'.length),
+                      choice,
+                    }
+                  : { type: 'ChooseEvent', factionId: me ?? '', key: story.key, choice }),
             )
           }
           onLater={() => setStoryLater((l) => [...l, story.key])}
@@ -4240,6 +4314,39 @@ export function App({ map, worker }: { map: MapInput; worker: Comlink.Remote<Wor
       )}
       {debug && game && <DebugOverlay game={game} stats={stats} hash={debugHash} />}
       {dialog === 'tech' && techs && <TechWindow v={techs} onClose={() => setDialog(null)} />}
+      {faithView && inGame && !cine && (
+        <FaithLegend rows={faithRows} onClose={() => setFaithView(false)} />
+      )}
+      {dialog === 'religion' && religion && (
+        <ReligionWindow
+          v={religion}
+          onAction={(action, target, answer) =>
+            void send({
+              type: 'FaithAction',
+              factionId: me ?? '',
+              action: action as 'donate',
+              ...(target ? { target } : {}),
+              ...(answer ? { answer: answer as 'support' } : {}),
+            })
+          }
+          onRuling={(o) =>
+            void send(rulingCommand(o, me ?? '')).then((events) => {
+              // What had an uncertain result is told at once, in the turn summary's words.
+              const told = events ? diplomacyLines(events, me, nameOf) : [];
+              if (told.length) flash(told.map((l) => l.text).join(' '));
+            })
+          }
+          onShowTown={(id) => {
+            setDialog(null);
+            pickSettlement(id);
+          }}
+          onFaithMap={() => {
+            setDialog(null);
+            setFaithView(true);
+          }}
+          onClose={() => setDialog(null)}
+        />
+      )}
       {dialog === 'ambitions' && ambitions && (
         <AmbitionsWindow v={ambitions} onClose={() => setDialog(null)} />
       )}

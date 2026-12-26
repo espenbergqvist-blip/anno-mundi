@@ -1,0 +1,171 @@
+[
+  {
+    "id": "crusade_first",
+    "religion": "latin_christianity",
+    "fromYear": 1090,
+    "toYear": 1100,
+    "chancePerYearBp": 3000,
+    "targets": ["jerusalem", "antioch", "edessa"],
+    "host": "first_crusade",
+    "certain": true,
+    "reason": "the loss of the road to Jerusalem",
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "First Crusade, called at Clermont in 1095; model knowledge — needs verification"
+    }
+  },
+  {
+    "id": "crusade_second",
+    "religion": "latin_christianity",
+    "fromYear": 1144,
+    "toYear": 1150,
+    "chancePerYearBp": 1500,
+    "targets": ["edessa", "damascus", "jerusalem"],
+    "host": "first_crusade",
+    "certain": false,
+    "reason": "the danger to the holy places",
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "Second Crusade, 1147–1149; model knowledge — needs verification"
+    }
+  },
+  {
+    "id": "crusade_third",
+    "religion": "latin_christianity",
+    "fromYear": 1187,
+    "toYear": 1192,
+    "chancePerYearBp": 2500,
+    "targets": ["jerusalem", "acre"],
+    "host": "first_crusade",
+    "certain": false,
+    "reason": "the loss of Jerusalem",
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "Third Crusade, 1189–1192; model knowledge — needs verification"
+    }
+  },
+  {
+    "id": "crusade_fourth_fifth",
+    "religion": "latin_christianity",
+    "fromYear": 1198,
+    "toYear": 1229,
+    "chancePerYearBp": 900,
+    "targets": ["jerusalem", "alexandria", "cairo"],
+    "host": "first_crusade",
+    "certain": false,
+    "reason": "the recovery of Jerusalem",
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "Fourth to Sixth Crusades; model knowledge — needs verification"
+    }
+  },
+  {
+    "id": "crusade_later",
+    "religion": "latin_christianity",
+    "fromYear": 1245,
+    "toYear": 1272,
+    "chancePerYearBp": 700,
+    "targets": ["cairo", "jerusalem", "tunis"],
+    "host": "first_crusade",
+    "certain": false,
+    "reason": "the recovery of Jerusalem",
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "crusades of Louis IX, 1248 and 1270; model knowledge — needs verification"
+    }
+  },
+  {
+    "id": "crusade_danube",
+    "religion": "latin_christianity",
+    "fromYear": 1390,
+    "toYear": 1445,
+    "chancePerYearBp": 500,
+    "targets": ["sredets", "varna", "adrianople"],
+    "host": null,
+    "certain": false,
+    "reason": "the danger on the Danube",
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "Nicopolis 1396, Varna 1444; model knowledge — needs verification"
+    }
+  },
+  {
+    "id": "crusade_iberia",
+    "religion": "latin_christianity",
+    "fromYear": 1063,
+    "toYear": 1250,
+    "chancePerYearBp": 250,
+    "targets": [
+      "toledo",
+      "zaragoza",
+      "lisbon",
+      "cordoba",
+      "valencia",
+      "seville",
+      "almeria",
+      "tortosa"
+    ],
+    "host": null,
+    "certain": false,
+    "reason": "the frontier in Iberia",
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "campaigns granted crusade privileges, from Barbastro (1064, debated) to Seville (1248); model knowledge — needs verification"
+    }
+  },
+  {
+    "id": "crusade_baltic",
+    "religion": "latin_christianity",
+    "fromYear": 1147,
+    "toYear": 1290,
+    "chancePerYearBp": 250,
+    "targets": ["arkona", "apuole", "kernave", "varbola", "daugmale", "truso"],
+    "host": null,
+    "certain": false,
+    "reason": "the northern frontier",
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "Wendish crusade 1147 and Baltic crusades; model knowledge — needs verification"
+    }
+  },
+  {
+    "id": "jihad_levant",
+    "religion": "sunni_islam",
+    "fromYear": 1128,
+    "toYear": 1192,
+    "chancePerYearBp": 600,
+    "targets": ["edessa", "jerusalem", "antioch"],
+    "host": null,
+    "certain": false,
+    "reason": "the recovery of Jerusalem",
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "Zengi, Nūr al-Dīn and Saladin; the counter-crusade; model knowledge — needs verification"
+    }
+  },
+  {
+    "id": "almohad_iberia",
+    "religion": "sunni_islam",
+    "fromYear": 1147,
+    "toYear": 1212,
+    "chancePerYearBp": 400,
+    "targets": ["toledo", "lisbon", "zaragoza"],
+    "host": null,
+    "certain": false,
+    "reason": "the frontier in al-Andalus",
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "Almohad campaigns in Iberia; model knowledge — needs verification"
+    }
+  }
+]

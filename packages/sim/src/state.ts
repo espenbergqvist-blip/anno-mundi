@@ -7,6 +7,7 @@ import type { AgentState } from './agents/agents.ts';
 import type { DealOffer } from './diplomacy/deals.ts';
 import type { Relation } from './diplomacy/relations.ts';
 import type { SanctionedWar } from './religion/state.ts';
+import type { FaithState } from './religion/faithState.ts';
 import type { ArmyState } from './military/state.ts';
 import type { WarRecord } from './military/war.ts';
 import type { RngState } from './rng.ts';
@@ -28,7 +29,7 @@ import type { Campaign, Outcome } from './victory.ts';
 export const DIFFICULTIES = ['easy', 'normal', 'hard', 'very_hard'] as const;
 export type Difficulty = (typeof DIFFICULTIES)[number];
 
-export const SAVE_VERSION = 23;
+export const SAVE_VERSION = 25;
 
 export interface PlayerSlot {
   id: string;
@@ -113,6 +114,8 @@ export interface GameState {
   /** Deals waiting for a human player's answer. */
   offers: DealOffer[];
   sanctionedWars: SanctionedWar[];
+  /** Phase 18b: religious leaders, realms' religious life, holy sites and figures. */
+  faith: FaithState;
   /** Realm events: which have fired, and choices waiting for human players (Phase 6b). */
   story: StoryState;
   /** Fleets at sea or in harbour (Phase 6b). */

@@ -1,6 +1,8 @@
 /// <reference lib="webworker" />
 import { advisorFacts, advisorHints, pickCounsellor } from './advisor.ts';
 import { ambitionsView, crisisStoriesView } from './workerAmbitions.ts';
+import { faithMap, faithStoriesView, religionView } from './workerFaith.ts';
+import { faithLegacy } from './workerRulings.ts';
 import { prosperity } from './prosperity.ts';
 import { walkedRoute } from './trails.ts';
 import { isIdle } from './idle.ts';
@@ -18,6 +20,7 @@ import {
   policySettingsFrom,
 } from '@anno/ai';
 import {
+  religionOf,
   MAX_NAME_LENGTH,
   OTHER_FAITH,
   ownershipProblem,
@@ -255,6 +258,8 @@ export interface WorkerGameView {
         /** Design review, batch 4: the player's score in parts, and a neighbour to try next. */
         parts: ScoreParts | null;
         neighbour: { id: string; name: string } | null;
+        /** Phase 18d: how the realm's religious life is remembered. */
+        legacy: { key: string; params?: Record<string, string | number> } | null;
       })
     | null;
 }
@@ -763,6 +768,7 @@ function view(): WorkerGameView {
           ranking: ranking(s).map((r) => ({ ...r, name: nameOfFaction(r.faction) })),
           parts: me ? scoreParts(s, me) : null,
           neighbour: me ? neighbourToTry(me) : null,
+          legacy: me ? faithLegacy(world, s, me) : null,
         }
       : null,
   };
@@ -798,6 +804,8 @@ const ORDER_PART_SIGNS: readonly [string, 1 | -1][] = [
   ['flood', -1],
   ['governor', 1],
   ['standing', 1],
+  ['holy', 1],
+  ['church', 1],
 ];
 
 /** Phase 12b: which buildings (and technologies) give a town its order, largest first. */
@@ -905,6 +913,7 @@ function settlementDetail(id: string) {
       trade: pt(inc.trade),
       farming: pt(inc.farming),
       mining: pt(inc.mining),
+      pilgrims: pt(inc.pilgrims),
       corruption: pt(inc.corruption),
       upkeep: pt(upkeep),
       net: pt(inc.net) - pt(upkeep),
@@ -940,7 +949,15 @@ function settlementDetail(id: string) {
       cost: q.cost,
     })),
     buildOptions: mine
-      ? buildOptions(world, st, id, pacing, s.settlements, s.factions[st.owner]?.techs ?? [])
+      ? buildOptions(
+          world,
+          st,
+          id,
+          pacing,
+          s.settlements,
+          s.factions[st.owner]?.techs ?? [],
+          s.factions[st.owner]?.religion,
+        )
           .filter(
             (o) =>
               o.ok ||
@@ -1605,6 +1622,8 @@ export interface EventLabels {
   characters: Record<string, string>;
   traits: Record<string, string>;
   retinue: Record<string, string>;
+  /** Phase 18d: the faith each human realm's crown holds now. */
+  faiths?: Record<string, string>;
   /** Phase 15b: what each automated town did this turn, and why (its policy). */
   policy?: PolicyNoteView[];
 }
@@ -1619,7 +1638,12 @@ export interface PolicyNoteView {
 
 function labelsFor(events: readonly GameEvent[]): EventLabels {
   const s = game();
-  const out: EventLabels = { characters: {}, traits: {}, retinue: {} };
+  const faiths: Record<string, string> = {};
+  for (const p of s.players) {
+    const faith = p.factionId ? religionOf(world, s, p.factionId) : undefined;
+    if (faith) faiths[p.factionId!] = faith;
+  }
+  const out: EventLabels = { characters: {}, traits: {}, retinue: {}, faiths };
   const person = (id: string | null | undefined) => {
     if (id && s.characters[id]) out.characters[id] = s.characters[id]!.name;
   };
@@ -1905,6 +1929,8 @@ const api = {
     ...storiesView(world, game(), playerFaction()),
     // Phase 15a: crises waiting for the player's choice, as cards of the same kind.
     ...crisisStoriesView(world, game(), playerFaction()),
+    // Phase 18b: religious life, last (the pop-up setting may hide some).
+    ...faithStoriesView(world, game(), playerFaction()),
   ],
   /**
    * Phase 15a, for checks and screenshots only: announces a crisis now, as if its year had come
@@ -1919,6 +1945,9 @@ const api = {
   },
   /** Phase 15a: the Ambitions window. */
   ambitions: () => ambitionsView(world, game(), playerFaction()),
+  /** Phase 18b: the Religion window, and the faith most people follow in every town. */
+  religion: () => religionView(world, game(), playerFaction()),
+  faithMap: () => faithMap(world, game()),
 
   court: (faction?: string) =>
     courtView(world, game(), faction ?? playerFaction() ?? '', playerFaction()),

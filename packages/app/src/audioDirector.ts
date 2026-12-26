@@ -66,6 +66,10 @@ export function commandSound(cmd: Command): SoundEvent {
   if (type === 'RecruitUnit' || type === 'RecruitAgent') return 'recruit';
   if (type === 'SetTaxRate') return 'coins';
   if (type === 'DeclareWar') return 'war';
+  // Phase 18d: marching sounds like war, coin like coin, and a ruling is sealed.
+  if (type === 'JoinSanctionedWar' || type === 'DeclareSanctionedWar') return 'war';
+  if (cmd.type === 'FaithRuling')
+    return cmd.choice === 'pay' ? 'coins' : cmd.ruling === 'spoils' ? 'treaty' : 'seal';
   if (type === 'AttackArmy' || type === 'AttackSettlement' || type === 'Sally') return 'siege';
   if (/^(Move|Sail)/.test(type)) return 'order';
   if (/Peace|Deal|Offer/.test(type)) return 'treaty';

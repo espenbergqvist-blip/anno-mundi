@@ -27,7 +27,7 @@ and army.
 
 ## Part 18a: land, water, light
 
-Status: G1–G6 done (26 December 2026), waiting for the owner's approval.
+Status: G1–G6 done (26 December 2026), live 26 December 2026.
 
 | ID | What changes | Files | Tests |
 |---|---|---|---|

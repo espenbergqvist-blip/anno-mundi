@@ -25,6 +25,8 @@ export interface Settings {
   theme: 'lacquer' | 'vellum' | 'clean';
   /** Phase 15b: the advisor's hints (on by default; the tutorial game keeps its checklist). */
   advisor: boolean;
+  /** Phase 18b: cards about religious life: all, important ones only, or only the player's realm. */
+  faithCards: 'all' | 'important' | 'mine';
   /** Phase 16a: offer to report problems (off by default: the player must opt in). */
   offerReports: boolean;
 }
@@ -40,6 +42,7 @@ export const DEFAULT_SETTINGS: Settings = {
   cinematics: true,
   theme: 'lacquer',
   advisor: true,
+  faithCards: 'important',
   offerReports: false,
 };
 const KEY = 'anno-mundi.settings';
@@ -62,6 +65,8 @@ export function loadSettings(): Settings {
       cinematics: v.cinematics !== false,
       theme: (['lacquer', 'vellum', 'clean'] as const).find((x) => x === v.theme) ?? 'lacquer',
       advisor: v.advisor !== false,
+      faithCards:
+        (['all', 'important', 'mine'] as const).find((x) => x === v.faithCards) ?? 'important',
       offerReports: v.offerReports === true,
     };
   } catch {

@@ -22,7 +22,9 @@ import type { GameState } from '../state.ts';
 import { startingTechs } from '../tech/tech.ts';
 import { sortedIds, stableIds } from '../util/sortedIds.ts';
 import { inCulture } from '../culture.ts';
+import { pilgrimLinks } from '../religion/faith.ts';
 import { crisisOfEvent, plagueCare } from './crises.ts';
+import { religionOf } from '../religion/realmReligion.ts';
 
 export interface WorldEventDef {
   id: string;
@@ -107,6 +109,8 @@ export function worldEventEligible(world: World, s: GameState, def: WorldEventDe
     case 'spawn':
       return spawnSite(world, s, def) !== null;
     case 'schism':
+      // Phase 18d (R10): the break comes from the strain between the churches (religion/rulings).
+      return false;
     case 'littleIceAge':
       return true;
     case 'blackDeath':
@@ -164,7 +168,7 @@ function voyagersOf(world: World, s: GameState): string | null {
   return (
     sortedIds(s.factions).find(
       (f) =>
-        world.factions[f]?.religion === 'polynesian_oceanic' &&
+        religionOf(world, s, f) === 'polynesian_oceanic' &&
         inCulture(world, world.factions[f]?.culture ?? '', 'americas_oceania'),
     ) ?? null
   );
@@ -198,7 +202,7 @@ function mongolSplitDue(s: GameState, def: WorldEventDef): boolean {
 // Effects
 
 /** A new realm takes a settlement, with a treasury, an army, a ruling family and its wars. */
-function emerge(
+export function emerge(
   world: World,
   sIn: GameState,
   faction: string,
@@ -634,6 +638,17 @@ function plagueTurn(world: World, sIn: GameState, def: WorldEventDef | undefined
       s = infect(s, n, years);
       events.push({ type: 'PlagueSpread', settlementId: n, owner: s.settlements[n]!.owner });
     }
+    // Phase 18b (R5): pilgrims carry it to the holy sites they travel to.
+    for (const n of pilgrimLinks(world, s, sid)) {
+      const cur = history(s).plague[n];
+      if (cur && cur.immuneUntilTurn > turn) continue;
+      const into = careOf(s.settlements[n]!.owner).spreadPct;
+      const [hit, r] = rollBp(rng, Math.trunc((world.faith.pilgrimPlagueBp * into) / 100));
+      rng = r;
+      if (!hit) continue;
+      s = infect(s, n, years);
+      events.push({ type: 'PlagueSpread', settlementId: n, owner: s.settlements[n]!.owner });
+    }
   }
   return { state: s, events, rng };
 }
@@ -651,6 +666,8 @@ export function resolveWorldEvents(
     const def = world.worldEvents[id]!;
     // Phase 15a: an event that a crisis brings about does not fire by itself.
     if (crisisOfEvent(world, id)) continue;
+    // Phase 18d: nor one that only a call to holy war brings about.
+    if (world.holyCalls.some((c) => c.host === id)) continue;
     if (!worldEventEligible(world, s, def)) continue;
     const [hit, r] = rollBp(rng, perTurnChance(s, def));
     rng = r;

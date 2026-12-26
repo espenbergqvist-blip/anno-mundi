@@ -2,6 +2,7 @@ import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import type { Command } from './commands.ts';
 import {
+  GameStateSchema,
   LEDGER_TURNS,
   makeSave,
   readSave,
@@ -304,5 +305,50 @@ describe('starting maps of the known world (Phase 17c-3)', () => {
     expect(r.save.state.meta.session).toBeUndefined();
     expect(r.save.state.players).toEqual(raw.state.players);
     expect(r.save.state.settlements).toEqual(raw.state.settlements);
+  });
+
+  it('a format 23 save loads as format 24, with religious life begun', () => {
+    const raw = fixture(23);
+    const r = readSave(raw, ctx);
+    expect(r.ok).toBe(true);
+    if (!r.ok) return;
+    expect(r.migratedFrom).toBe(23);
+    expect(r.save.saveVersion).toBe(SAVE_VERSION);
+    const faith = r.save.state.faith;
+    expect(faith.figures).toEqual([]);
+    expect(faith.realms).toEqual({});
+    // The test world has no religious offices; realms still have a standing with their faith.
+    for (const f of Object.keys(r.save.state.factions))
+      if (world.factions[f]) expect(r.save.state.factions[f]!.standing).toBeTypeOf('number');
+    expect(r.save.state.wars).toEqual(raw.state.wars);
+    expect(r.save.state.meta.turn).toBe(raw.state.meta.turn);
+  });
+
+  it('a format 24 save loads as format 25: holy wars under way go on, the scripted crusade is gone', () => {
+    const raw = fixture(24);
+    const r = readSave(raw, ctx);
+    expect(r.ok).toBe(true);
+    if (!r.ok) return;
+    expect(r.migratedFrom).toBe(24);
+    expect(r.save.saveVersion).toBe(SAVE_VERSION);
+    const s = r.save.state;
+    expect(s.sanctionedWars).toHaveLength(1);
+    expect(s.sanctionedWars[0]).toMatchObject({
+      ...raw.state.sanctionedWars[0],
+      answers: { alpha: 'join' },
+      score: {},
+      defences: [],
+      spoils: null,
+    });
+    // The churches had broken, and the First Crusade had been: neither happens again.
+    expect(s.faith.schism).toEqual({ tension: 100, broken: true });
+    expect(s.faith.called).toEqual(['crusade_first']);
+    expect(s.crises['crusade_crisis']).toBeUndefined();
+    expect(s.settlements).toEqual(raw.state.settlements);
+    expect(s.wars).toEqual(raw.state.wars);
+    // And the game goes on from there.
+    const next = processTurn(world, s, [{ type: 'EndTurn', playerId: 'p1' }], s.rng).state;
+    expect(next.meta.turn).toBe(s.meta.turn + 1);
+    expect(GameStateSchema.safeParse(next).success).toBe(true);
   });
 });

@@ -157,3 +157,42 @@ export function colourBlindAssignment(): ReadonlyMap<string, { color: string; pa
   safe ??= safeAssignment();
   return safe;
 }
+
+/**
+ * Phase 18b: the faith map. Related faiths have related colours; none stands for good or bad.
+ * In colour-blind mode each faith also carries a pattern (its place in this list).
+ */
+const FAITH_COLOR: Readonly<Record<string, string>> = {
+  latin_christianity: '#d9b13b',
+  reformed_church: '#a3a06b',
+  eastern_orthodox: '#a8502e',
+  miaphysite: '#7a3b52',
+  church_of_the_east: '#c98a6a',
+  sunni_islam: '#3f8f58',
+  shia_islam: '#1f6d6a',
+  ibadi_islam: '#86ad4d',
+  judaism: '#4a6fb5',
+  zoroastrianism: '#d8662f',
+  hinduism: '#e0893a',
+  jainism: '#e6cf8a',
+  buddhism: '#b8483e',
+  chinese_religion: '#c7a15c',
+  shinto_buddhist: '#d47a8d',
+  tengri_steppe: '#6fa8c9',
+  norse_traditional: '#5a7088',
+  slavic_baltic_traditions: '#7d9a6b',
+  uralic_traditions: '#94b3ac',
+  west_african_traditional: '#8c5fa3',
+  bantu_traditions: '#b18ac0',
+  mesoamerican_religion: '#2f9aa0',
+  andean_religion: '#5f4c9a',
+  north_american_traditions: '#a37b4c',
+  polynesian_oceanic: '#3c7fc0',
+  aboriginal_traditions: '#c4562f',
+  south_american_lowland_traditions: '#5d8a34',
+};
+const FAITH_IDS = Object.keys(FAITH_COLOR).sort();
+export const faithColor = (id: string): string => FAITH_COLOR[id] ?? INDEPENDENT_COLOR;
+export function faithPattern(id: string): number {
+  return Math.max(0, FAITH_IDS.indexOf(id)) % PATTERN_COUNT;
+}

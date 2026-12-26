@@ -46,11 +46,17 @@ import {
   type ProposeDeal,
 } from './diplomacy/deals.ts';
 import {
+  FaithActionSchema,
+  isFaithCommand,
+  validateFaithCommand,
+  type FaithActionCommand,
+} from './religion/faith.ts';
+import {
   RELIGION_COMMAND_SCHEMAS,
   isReligionCommand,
   validateReligionCommand,
   type ReligionCommand,
-} from './religion/religion.ts';
+} from './religion/holyWar.ts';
 import {
   AGENT_COMMAND_SCHEMAS,
   isAgentCommand,
@@ -66,6 +72,12 @@ import {
 import type { GameState } from './state.ts';
 import { replacedOne, sameKeysAs } from './util/sortedIds.ts';
 import { replacedInPlace } from './indexes.ts';
+import {
+  type FaithRuling,
+  FaithRulingSchema,
+  isFaithRuling,
+  validateFaithRuling,
+} from './religion/rulings.ts';
 
 const Id = z.string().min(1);
 
@@ -141,6 +153,8 @@ export const CommandSchema = z.discriminatedUnion('type', [
   ProposeDealSchema,
   AnswerOfferSchema,
   ...RELIGION_COMMAND_SCHEMAS,
+  FaithActionSchema,
+  FaithRulingSchema,
   ChooseEventSchema,
   SetEventNudgeSchema,
   ...FLEET_COMMAND_SCHEMAS,
@@ -192,6 +206,8 @@ export function validateCommand(world: World, state: GameState, cmd: Command): s
   if (isAgentCommand(cmd)) return validateAgentCommand(world, state, cmd);
   if (cmd.type === 'ProposeDeal' || cmd.type === 'AnswerOffer')
     return validateDealCommand(world, state, cmd);
+  if (isFaithCommand(cmd)) return validateFaithCommand(world, state, cmd);
+  if (isFaithRuling(cmd)) return validateFaithRuling(world, state, cmd);
   if (isReligionCommand(cmd)) return validateReligionCommand(world, state, cmd);
   if (cmd.type === 'ChooseEvent') return validateChooseEvent(world, state, cmd);
   if (cmd.type === 'SetEventNudge') return state.factions[cmd.factionId] ? null : 'unknown realm';
@@ -220,6 +236,8 @@ type EconomyCommand = Exclude<
   | ProposeDeal
   | AnswerOffer
   | ReligionCommand
+  | FaithActionCommand
+  | FaithRuling
   | ChooseEvent
   | SetEventNudge
   | PrepareForCrisis
@@ -268,6 +286,7 @@ function validateEconomyCommand(
         state.meta.pacing,
         state.settlements,
         state.factions[st.owner]?.techs ?? [],
+        state.factions[st.owner]?.religion,
       );
       if (!check.ok) return check.reason;
       return faction.treasury >= check.cost ? null : 'not enough coin';
@@ -430,6 +449,7 @@ function applyEconomyCommand(
         state.meta.pacing,
         state.settlements,
         state.factions[st.owner]?.techs ?? [],
+        state.factions[st.owner]?.religion,
       );
       if (!check.ok) throw new Error(check.reason);
       return withChanges(

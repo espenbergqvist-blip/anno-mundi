@@ -80,6 +80,11 @@ export function EndScreen({
                 : null}
           </p>
         )}
+        {outcome.legacy && (
+          <p className={styles.note} data-testid="end-legacy">
+            {t(outcome.legacy.key, { ...outcome.legacy.params, realm: realmName ?? '' })}
+          </p>
+        )}
         {outcome.parts && (
           <>
             <h3 className={styles.sectionTitle}>{t('end.parts')}</h3>

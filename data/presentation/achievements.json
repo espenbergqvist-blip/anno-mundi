@@ -337,6 +337,64 @@
     }
   },
   {
+    "id": "holy_war_won",
+    "group": "war",
+    "title": "The vow fulfilled",
+    "text": "Take the goal of a holy war yourself.",
+    "condition": {
+      "kind": "holyWarWon"
+    }
+  },
+  {
+    "id": "spoils_given",
+    "group": "peace",
+    "title": "Not for land",
+    "text": "After a holy war, give the town away, return it, or found a new realm there.",
+    "condition": {
+      "kind": "spoils",
+      "choices": ["give", "return", "newRealm"]
+    }
+  },
+  {
+    "id": "holy_peace",
+    "group": "peace",
+    "title": "Open roads",
+    "text": "End a holy war against you by opening the holy places.",
+    "condition": {
+      "kind": "holyPeace"
+    }
+  },
+  {
+    "id": "royal_pilgrim",
+    "group": "court",
+    "title": "There and home again",
+    "text": "See your ruler return from a pilgrimage.",
+    "condition": {
+      "kind": "pilgrimage"
+    }
+  },
+  {
+    "id": "protector",
+    "group": "realm",
+    "title": "Under the crown’s protection",
+    "text": "Protect the people of another faith.",
+    "condition": {
+      "kind": "ruling",
+      "ruling": "policy",
+      "choice": "protected"
+    }
+  },
+  {
+    "id": "one_voice",
+    "group": "peace",
+    "title": "One voice again",
+    "text": "Settle a disputed office with a council.",
+    "condition": {
+      "kind": "ruling",
+      "ruling": "council"
+    }
+  },
+  {
     "id": "victory",
     "group": "peace",
     "title": "The chronicle complete",

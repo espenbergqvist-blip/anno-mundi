@@ -100,7 +100,7 @@
   {
     "id": "schism_1054",
     "kind": "schism",
-    "title": "The Schism of 1054",
+    "title": "The break between Rome and Constantinople",
     "text": "Legates of Rome and the Patriarch of Constantinople excommunicate one another. Latin and Orthodox Christians grow more distrustful of each other.",
     "yearFrom": 1054,
     "yearTo": 1054,
@@ -109,7 +109,7 @@
     "provenance": {
       "status": "estimated",
       "sourceIds": [],
-      "note": "brief §5.12; conditional force, never a script; model knowledge — needs verification"
+      "note": "the excommunications of 1054; since Phase 18d it follows from the strain between the churches, not from the date; model knowledge — needs verification"
     }
   },
   {
@@ -143,7 +143,7 @@
     "provenance": {
       "status": "estimated",
       "sourceIds": [],
-      "note": "Phase 15a: brought about only by the crusade crisis (data/crises); First Crusade 1096–1099; model knowledge — needs verification"
+      "note": "brought about by the call `crusade_first` (data/faith/calls.json); First Crusade 1096–1099; model knowledge — needs verification"
     }
   },
   {

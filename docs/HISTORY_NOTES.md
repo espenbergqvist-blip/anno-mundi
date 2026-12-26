@@ -1042,3 +1042,31 @@ Model knowledge — needs verification; nothing here is `documented`. Every row 
 - **Madagascar and the Comoros** were inside "the Swahili coast", so Nubia, Ethiopia, every Indian kingdom and every Arab realm knew them. They are now a separate area known only to the Swahili coast and the southern Bantu (Kilwa, Mogadishu, Mapungubwe). Alternative: also Southeast Asia, for the Austronesian settlers of Madagascar (whose ties had probably faded by 1000).
 - **The Antilles:** the Maya and the peoples of central Mexico no longer know Cuba, Hispaniola and the Lesser Antilles. Their canoe trade ran along the mainland coast, and contact with the islands is doubtful.
 - **The Rus and eastern Europe** are known to the Turkic steppe peoples (Pechenegs, Oghuz, Kimeks, Volga Bulgars, and the Tarim Turks with them), no longer to the Khitan (Liao) and Jurchen of Manchuria.
+
+## Phase 18b: religious offices, holy sites and orders (26 December 2026)
+The data (`data/authorities`, `data/faith`) is `estimated`; most of it is model knowledge — needs verification. A few points were checked against pages that were opened (Fordham's lists of patriarchs, Wikipedia); that is not strong enough for `documented`.
+
+- **Patriarch of Constantinople.** Fordham's list (https://sourcebooks.web.fordham.edu/byzantium/texts/byzpatcp.asp) has Sisinnios II ending in August 998 and Sergios II beginning in 1001. `[U]` The see may have stood empty in 1000; the game lets Sergios II hold it from the start.
+- **Coptic Pope of Alexandria:** Philotheos, 979–1003 (https://sourcebooks.web.fordham.edu/byzantium/texts/byzpatalex.asp).
+- **The Abbasid caliph** al-Qādir (991–1031) begins as "captive", living under the Shia Buyids who had installed him.
+- **The Armenian Catholicos** begins at Ani (seat from 992), after Argina.
+- **Sakya** begins in 1073 (one page says 1071).
+- **Tonga's royal tombs** begin in 1300 in the game `[U]`: the great tomb Paepaeotelea dates to about 1300–1400; earlier ones are possible.
+- **Cholula** `[U]`: the great pyramid may have been partly abandoned by 1000; the pilgrimage of Quetzalcoatl centred on a newer pyramid after about 1200.
+- **Order dates** follow the usual foundation years (Hospitallers 1113 as a hospital order, military later). `[U]` The Ibāḍī learned circles are placed at 1018.
+- **How a faith is led** is simplified to seven forms. Real authority was mixed: scholars mattered beside the caliph, and monasteries beside the patriarch.
+- **Names of later leaders** are drawn from typical names, in historical order where known, and do not claim that those people held office in the player's game.
+
+## Phase 18d: holy wars, movements, schism, claimants (26 December 2026)
+All of `data/faith/calls.json`, `movements.json` and `claimants.json` is `estimated` (model knowledge — needs verification).
+
+- **Holy wars of every faith follow one set of rules.** The game's word is "holy war" for the player and "Sanctioned War" in the rules; each authority keeps its own term in its call. Realms of any faith may answer, pay, promise or decline.
+- **1054** `[U]`: the mutual excommunications of 1054 were not seen at the time as a final break; historians place the estrangement anywhere from the 9th century to 1204. The game therefore lets strain grow by the year; the break usually comes in the 1040s–1060s, and rulers can hasten it, delay it or mend it.
+- **Unions of Lyon (1274) and Florence (1439)** did not last. The game lets a council succeed, as a "what if".
+- **The movement of 1140 in the south of France**: scholars disagree on whether a "Cathar church" existed as an organised body. The game uses the name its people gave themselves in sources, the "Good Christians".
+- **Neutral names** are used where the usual name began as an insult (Lollards: "The Bible-men").
+- **The reformed church** (from about 1370, rare) is an invention built from the Lollard and Hussite movements: the game asks what might have happened had one of them become a lasting church before 1500. Its provenance is marked so.
+- **Córdoba's caliphate** claimed the title from 929 to 1031; the Fatimids' own claim is handled as the Shia imamate. **The Abbasid line at Cairo** (from 1261) appears if Baghdad is lost to the faith.
+- **Avignon**: the town is not in the game, so the second papal court (1378–1417) sits at Arles.
+- **Policy towards other faiths** is one scale of five for every realm. Real arrangements (dhimma, the status of Jews in Latin Europe, Song rules for monasteries) differed widely; the names are plain descriptions, not legal terms. Pressing people to convert has only costs in order, tax, learning and growth, and is remembered for a generation.
+- No ruler is offered the execution of religious opponents. Forbidding a movement closes its meetings; preachers leave.

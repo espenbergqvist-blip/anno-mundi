@@ -11,6 +11,12 @@ import type {
   Faction,
   Names,
   ReligiousAuthority,
+  FaithForm,
+  HolySite,
+  ReligiousOrder,
+  HolyCall,
+  MovementDef,
+  Claimant,
   StoryEvent,
   StartingFleet,
   Technology,
@@ -29,6 +35,7 @@ import type { KnowledgeRules } from '../knowledge.ts';
 import type { KnowledgeData } from '../data/schemas.ts';
 import { DEFAULT_DIPLOMACY_RULES, type DiplomacyRules } from '../diplomacy/deals.ts';
 import { DEFAULT_ATTITUDE_RULES, type AttitudeRules } from '../diplomacy/attitude.ts';
+import { DEFAULT_FAITH_RULES, type FaithRules } from '../religion/faithRules.ts';
 import { DEFAULT_RELIGION_RULES, type ReligionRules } from '../religion/religion.ts';
 import { DEFAULT_TECH_RULES, type TechRules } from '../tech/tech.ts';
 import type { WorldEventDef } from '../events/world.ts';
@@ -182,6 +189,15 @@ export interface World {
   memory: MemoryRules;
   startingTreaties: readonly Treaty[];
   authorities: readonly ReligiousAuthority[];
+  /** Phase 18b: how authority works in each faith, holy sites and religious orders (data/faith). */
+  faithForms: readonly FaithForm[];
+  holySites: readonly HolySite[];
+  religiousOrders: readonly ReligiousOrder[];
+  /** Phase 18d: calls to holy war, movements and rival claimants. */
+  holyCalls: readonly HolyCall[];
+  movementDefs: readonly MovementDef[];
+  claimants: readonly Claimant[];
+  faith: FaithRules;
   /** Realm events by id (data/events, Phase 6b). */
   stories: Readonly<Record<string, StoryEvent>>;
   /** Fleets of 1000 (data/fleets). */
@@ -270,6 +286,13 @@ export interface WorldInput {
   memory?: MemoryRules;
   startingTreaties?: readonly Treaty[];
   authorities?: readonly ReligiousAuthority[];
+  faithForms?: readonly FaithForm[];
+  holySites?: readonly HolySite[];
+  religiousOrders?: readonly ReligiousOrder[];
+  holyCalls?: readonly HolyCall[];
+  movementDefs?: readonly MovementDef[];
+  claimants?: readonly Claimant[];
+  faith?: FaithRules;
   stories?: readonly StoryEvent[];
   startingFleets?: readonly StartingFleet[];
   technologies?: readonly Technology[];
@@ -534,6 +557,13 @@ export function buildWorld(input: WorldInput): World {
     memory: input.memory ?? DEFAULT_MEMORY_RULES,
     startingTreaties: input.startingTreaties ?? [],
     authorities: input.authorities ?? [],
+    faithForms: input.faithForms ?? [],
+    holySites: input.holySites ?? [],
+    religiousOrders: input.religiousOrders ?? [],
+    holyCalls: input.holyCalls ?? [],
+    movementDefs: input.movementDefs ?? [],
+    claimants: input.claimants ?? [],
+    faith: input.faith ?? DEFAULT_FAITH_RULES,
     stories: byId(input.stories ?? []),
     startingFleets: input.startingFleets ?? [],
     technologies: byId(input.technologies ?? []),

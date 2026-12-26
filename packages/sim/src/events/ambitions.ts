@@ -13,9 +13,12 @@ import { groupOf } from '../culture.ts';
 import { alliesOf, changeReputation, vassalsOf } from '../diplomacy/relations.ts';
 import type { World } from '../economy/world.ts';
 import { settlementsOf } from '../indexes.ts';
+import { faithOf, sitesNow } from '../religion/faith.ts';
 import { authorityOf, changeStanding } from '../religion/religion.ts';
+import { policyTo, realmShares } from '../religion/rulings.ts';
 import type { GameState } from '../state.ts';
 import { sortedIds, stableIds } from '../util/sortedIds.ts';
+import { religionOf } from '../religion/realmReligion.ts';
 
 export interface AmbitionState {
   /** What each realm held when its ambitions were first seen (for "twice the realm" and the like). */
@@ -66,8 +69,9 @@ const coastal = (world: World, s: GameState, f: string) =>
 export function ambitionsOf(world: World, s: GameState, f: string): Ambition[] {
   const all = stableIds(world.ambitions).map((id) => world.ambitions[id]!);
   const own = all.filter((a) => a.factions?.includes(f));
-  if (own.length >= 2) return own;
-  const religion = world.factions[f]?.religion ?? '';
+  // Phase 18d: ambitions of faith are open to every realm beside its own.
+  if (own.length >= 2) return [...own, ...all.filter((a) => a.eligible === 'every')];
+  const religion = religionOf(world, s, f) ?? '';
   const generic = all.filter((a) => {
     if (a.factions) return false;
     if (a.eligible === 'coastal') return coastal(world, s, f);
@@ -143,6 +147,25 @@ export function needProgress(
       };
     case 'standing':
       return { have: s.factions[f]?.standing ?? 0, want: n.atLeast };
+    case 'holySites': {
+      const faith = religionOf(world, s, f)!;
+      return {
+        have: sitesNow(world, dateOfTurn(s.meta.turn, s.meta.pacing, s.meta.startYear).year).filter(
+          (x) =>
+            s.settlements[x.settlement]?.owner === f &&
+            x.faiths.includes(faith) &&
+            !faithOf(s).damage[x.id],
+        ).length,
+        want: n.count,
+      };
+    }
+    case 'protected': {
+      const crown = religionOf(world, s, f)!;
+      const share = realmShares(s, f)
+        .filter((x) => x.faith !== crown && policyTo(s, f, x.faith) === 'protected')
+        .reduce((sum, x) => sum + x.share, 0);
+      return { have: Math.trunc(share / 100), want: n.pct };
+    }
     case 'tech':
       return { have: (s.factions[f]?.techs ?? []).includes(n.tech) ? 1 : 0, want: 1 };
     case 'cultureLands': {
@@ -197,7 +220,7 @@ function pay(world: World, sIn: GameState, f: string, a: Ambition): GameState {
     s = { ...s, factions: { ...s.factions, [f]: { ...fs, treasury: fs.treasury + coin } } };
   }
   if (r.reputation) s = changeReputation(s, f, r.reputation);
-  if (r.standing) s = changeStanding(s, f, r.standing);
+  if (r.standing) s = changeStanding(s, f, r.standing, 'ambition');
   return s;
 }
 

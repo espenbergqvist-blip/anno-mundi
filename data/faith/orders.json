@@ -1,0 +1,877 @@
+[
+  {
+    "id": "academies",
+    "name": "the scholars’ academies",
+    "religion": "chinese_religion",
+    "cultures": null,
+    "kind": "scholarly",
+    "fromYear": null,
+    "costPct": 70,
+    "asks": "libraries and land",
+    "effects": [
+      {
+        "kind": "techDiffusionBp",
+        "value": 200
+      }
+    ],
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "Song academies; model knowledge — needs verification"
+    }
+  },
+  {
+    "id": "antonian_monks",
+    "name": "monks of Saint Antony",
+    "religion": "miaphysite",
+    "cultures": null,
+    "kind": "monastic",
+    "fromYear": null,
+    "costPct": 60,
+    "asks": "desert land and safe roads for grain",
+    "effects": [
+      {
+        "kind": "orderBp",
+        "value": 150
+      }
+    ],
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "monasteries of the Egyptian desert; model knowledge — needs verification"
+    }
+  },
+  {
+    "id": "assembly_priests",
+    "name": "the keepers of the feasts",
+    "religion": "norse_traditional",
+    "cultures": null,
+    "kind": "royal",
+    "fromYear": null,
+    "costPct": 40,
+    "asks": "a tenth of the harvest feast",
+    "effects": [
+      {
+        "kind": "orderBp",
+        "value": 150
+      }
+    ],
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "[U] chieftain-priests; Swedish practice uncertain; model knowledge — needs verification"
+    }
+  },
+  {
+    "id": "athonites",
+    "name": "monks of the Holy Mountain",
+    "religion": "eastern_orthodox",
+    "cultures": null,
+    "kind": "monastic",
+    "fromYear": null,
+    "costPct": 60,
+    "asks": "grants of land and freedom from the governor",
+    "effects": [
+      {
+        "kind": "orderBp",
+        "value": 150
+      }
+    ],
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "Great Lavra founded 963; model knowledge — needs verification"
+    }
+  },
+  {
+    "id": "benedictines",
+    "name": "Benedictine monks",
+    "religion": "latin_christianity",
+    "cultures": null,
+    "kind": "monastic",
+    "fromYear": null,
+    "costPct": 60,
+    "asks": "land for abbeys and freedom from local lords",
+    "effects": [
+      {
+        "kind": "growthBp",
+        "value": 4
+      },
+      {
+        "kind": "orderBp",
+        "value": 100
+      }
+    ],
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "Benedictine and Cluniac houses; model knowledge — needs verification"
+    }
+  },
+  {
+    "id": "chan_monks",
+    "name": "the meditation schools",
+    "religion": "buddhism",
+    "cultures": ["chinese", "korean", "vietic", "mongolic"],
+    "kind": "monastic",
+    "fromYear": null,
+    "costPct": 60,
+    "asks": "mountain land free of tax",
+    "effects": [
+      {
+        "kind": "orderBp",
+        "value": 150
+      }
+    ],
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "Chan, Seon and Thien; model knowledge — needs verification"
+    }
+  },
+  {
+    "id": "chishtiyya",
+    "name": "the Chishtiyya",
+    "religion": "sunni_islam",
+    "cultures": ["north_indian", "dravidian", "turko_persian"],
+    "kind": "sufi",
+    "fromYear": 1192,
+    "costPct": 50,
+    "asks": "leave to feed the poor and hold gatherings of devotional music (samāʿ)",
+    "effects": [
+      {
+        "kind": "conversionBp",
+        "value": 100
+      }
+    ],
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "Muʿin al-Din at Ajmer; model knowledge — needs verification"
+    }
+  },
+  {
+    "id": "cistercians",
+    "name": "Cistercian monks",
+    "religion": "latin_christianity",
+    "cultures": null,
+    "kind": "monastic",
+    "fromYear": 1098,
+    "costPct": 70,
+    "asks": "empty land to clear and wool to sell",
+    "effects": [
+      {
+        "kind": "farmBp",
+        "value": 400
+      }
+    ],
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "Cîteaux founded 1098; model knowledge — needs verification"
+    }
+  },
+  {
+    "id": "dawa_network",
+    "name": "the missionary network (daʿwa)",
+    "religion": "shia_islam",
+    "cultures": null,
+    "kind": "scholarly",
+    "fromYear": null,
+    "costPct": 70,
+    "asks": "houses of learning and safe letters",
+    "effects": [
+      {
+        "kind": "conversionBp",
+        "value": 100
+      },
+      {
+        "kind": "techDiffusionBp",
+        "value": 100
+      }
+    ],
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "Fatimid daʿwa; model knowledge — needs verification"
+    }
+  },
+  {
+    "id": "debre_monks",
+    "name": "monks of the high monasteries",
+    "religion": "miaphysite",
+    "cultures": ["ethiopian"],
+    "kind": "monastic",
+    "fromYear": null,
+    "costPct": 60,
+    "asks": "mountain land and leave to teach",
+    "effects": [
+      {
+        "kind": "conversionBp",
+        "value": 100
+      }
+    ],
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "Debre Damo and its daughters; model knowledge — needs verification"
+    }
+  },
+  {
+    "id": "digambaras",
+    "name": "the ascetics of the South",
+    "religion": "jainism",
+    "cultures": null,
+    "kind": "monastic",
+    "fromYear": null,
+    "costPct": 50,
+    "asks": "rest-houses in the merchant towns",
+    "effects": [
+      {
+        "kind": "tradeBp",
+        "value": 200
+      }
+    ],
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "Jain ascetic orders; model knowledge — needs verification"
+    }
+  },
+  {
+    "id": "dominicans",
+    "name": "Dominican friars",
+    "religion": "latin_christianity",
+    "cultures": null,
+    "kind": "mendicant",
+    "fromYear": 1216,
+    "costPct": 50,
+    "asks": "schools, and leave to preach and to examine what people believe",
+    "effects": [
+      {
+        "kind": "techDiffusionBp",
+        "value": 150
+      },
+      {
+        "kind": "conversionBp",
+        "value": 50
+      }
+    ],
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "approved 1216; model knowledge — needs verification"
+    }
+  },
+  {
+    "id": "eagle_jaguar",
+    "name": "the warrior brotherhoods",
+    "religion": "mesoamerican_religion",
+    "cultures": null,
+    "kind": "military",
+    "fromYear": null,
+    "costPct": 60,
+    "asks": "houses beside the temples",
+    "effects": [
+      {
+        "kind": "garrisonSlots",
+        "value": 1
+      }
+    ],
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "[U] eagle and jaguar imagery at Tula and Chichen Itza; model knowledge — needs verification"
+    }
+  },
+  {
+    "id": "forest_monks",
+    "name": "the forest monks",
+    "religion": "buddhism",
+    "cultures": ["dravidian", "mainland_sea"],
+    "kind": "monastic",
+    "fromYear": null,
+    "costPct": 50,
+    "asks": "forest land and quiet",
+    "effects": [
+      {
+        "kind": "conversionBp",
+        "value": 50
+      },
+      {
+        "kind": "healthBp",
+        "value": 300
+      }
+    ],
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "forest-dwelling communities of Lanka and mainland Southeast Asia; model knowledge — needs verification"
+    }
+  },
+  {
+    "id": "franciscans",
+    "name": "Franciscan friars",
+    "religion": "latin_christianity",
+    "cultures": null,
+    "kind": "mendicant",
+    "fromYear": 1209,
+    "costPct": 50,
+    "asks": "leave to preach and beg in every town",
+    "effects": [
+      {
+        "kind": "orderBp",
+        "value": 200
+      }
+    ],
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "approved 1209; model knowledge — needs verification"
+    }
+  },
+  {
+    "id": "hospitallers",
+    "name": "Knights Hospitaller",
+    "religion": "latin_christianity",
+    "cultures": null,
+    "kind": "military",
+    "fromYear": 1113,
+    "costPct": 90,
+    "asks": "castles and hospices on the pilgrim roads",
+    "effects": [
+      {
+        "kind": "healthBp",
+        "value": 500
+      },
+      {
+        "kind": "garrisonSlots",
+        "value": 1
+      }
+    ],
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "recognised by the Pope as a hospital order in 1113; its military role grew later in the century; model knowledge — needs verification"
+    }
+  },
+  {
+    "id": "ibadi_circles",
+    "name": "the circles of students (ʿazzāba)",
+    "religion": "ibadi_islam",
+    "cultures": null,
+    "kind": "scholarly",
+    "fromYear": 1018,
+    "costPct": 50,
+    "asks": "teaching houses in the oases",
+    "effects": [
+      {
+        "kind": "orderBp",
+        "value": 150
+      },
+      {
+        "kind": "tradeBp",
+        "value": 150
+      }
+    ],
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "[U] councils organised in the early 11th century; model knowledge — needs verification"
+    }
+  },
+  {
+    "id": "initiation_societies",
+    "name": "the initiation societies",
+    "religion": "west_african_traditional",
+    "cultures": null,
+    "kind": "royal",
+    "fromYear": null,
+    "costPct": 40,
+    "asks": "groves no one else may enter",
+    "effects": [
+      {
+        "kind": "orderBp",
+        "value": 150
+      }
+    ],
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "[U] initiation societies; early forms uncertain; model knowledge — needs verification"
+    }
+  },
+  {
+    "id": "madrasa_scholars",
+    "name": "endowed scholars",
+    "religion": "sunni_islam",
+    "cultures": null,
+    "kind": "scholarly",
+    "fromYear": 1065,
+    "costPct": 70,
+    "asks": "endowed colleges",
+    "effects": [
+      {
+        "kind": "techDiffusionBp",
+        "value": 150
+      },
+      {
+        "kind": "taxBp",
+        "value": 100
+      }
+    ],
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "Nizamiyya colleges from 1065; model knowledge — needs verification"
+    }
+  },
+  {
+    "id": "mound_keepers",
+    "name": "the ceremonial societies",
+    "religion": "north_american_traditions",
+    "cultures": null,
+    "kind": "royal",
+    "fromYear": null,
+    "costPct": 40,
+    "asks": "feasts at every season",
+    "effects": [
+      {
+        "kind": "growthBp",
+        "value": 4
+      }
+    ],
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "[U] ceremonial societies; early forms uncertain; model knowledge — needs verification"
+    }
+  },
+  {
+    "id": "naqshbandiyya",
+    "name": "the Naqshbandiyya",
+    "religion": "sunni_islam",
+    "cultures": null,
+    "kind": "sufi",
+    "fromYear": 1390,
+    "costPct": 60,
+    "asks": "a voice in the bazaar and at court",
+    "effects": [
+      {
+        "kind": "tradeBp",
+        "value": 200
+      },
+      {
+        "kind": "orderBp",
+        "value": 100
+      }
+    ],
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "Bahaʾ al-Din Naqshband, died 1389; model knowledge — needs verification"
+    }
+  },
+  {
+    "id": "nath_yogis",
+    "name": "the Nāth yogis",
+    "religion": "hinduism",
+    "cultures": ["north_indian"],
+    "kind": "monastic",
+    "fromYear": 1150,
+    "costPct": 40,
+    "asks": "shelters on the pilgrim roads",
+    "effects": [
+      {
+        "kind": "healthBp",
+        "value": 400
+      }
+    ],
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "[U] Gorakhnath’s dates are uncertain; model knowledge — needs verification"
+    }
+  },
+  {
+    "id": "navigator_priests",
+    "name": "the navigator-priests",
+    "religion": "polynesian_oceanic",
+    "cultures": null,
+    "kind": "scholarly",
+    "fromYear": null,
+    "costPct": 40,
+    "asks": "canoes and a place in council",
+    "effects": [
+      {
+        "kind": "tradeBp",
+        "value": 250
+      }
+    ],
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "[U] priestly and navigational specialists; model knowledge — needs verification"
+    }
+  },
+  {
+    "id": "oracle_priests",
+    "name": "the temple priests of Rügen",
+    "religion": "slavic_baltic_traditions",
+    "cultures": null,
+    "kind": "royal",
+    "fromYear": null,
+    "costPct": 40,
+    "asks": "a third of the spoils",
+    "effects": [
+      {
+        "kind": "garrisonSlots",
+        "value": 1
+      }
+    ],
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "Arkona’s temple kept 300 horsemen, says Saxo Grammaticus; model knowledge — needs verification"
+    }
+  },
+  {
+    "id": "oracle_servants",
+    "name": "servants of the oracles",
+    "religion": "andean_religion",
+    "cultures": null,
+    "kind": "royal",
+    "fromYear": null,
+    "costPct": 50,
+    "asks": "cloth, llamas and safe roads",
+    "effects": [
+      {
+        "kind": "tradeBp",
+        "value": 250
+      }
+    ],
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "[U] oracle networks; form around 1000 uncertain; model knowledge — needs verification"
+    }
+  },
+  {
+    "id": "pure_land",
+    "name": "the Pure Land teachers",
+    "religion": "shinto_buddhist",
+    "cultures": null,
+    "kind": "mendicant",
+    "fromYear": 1175,
+    "costPct": 40,
+    "asks": "leave to teach ordinary people",
+    "effects": [
+      {
+        "kind": "orderBp",
+        "value": 200
+      }
+    ],
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "Honen, from 1175; model knowledge — needs verification"
+    }
+  },
+  {
+    "id": "qadiriyya",
+    "name": "the Qādiriyya",
+    "religion": "sunni_islam",
+    "cultures": null,
+    "kind": "sufi",
+    "fromYear": 1170,
+    "costPct": 50,
+    "asks": "lodges and quiet",
+    "effects": [
+      {
+        "kind": "orderBp",
+        "value": 200
+      }
+    ],
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "followers of ʿAbd al-Qadir al-Jilani, died 1166; model knowledge — needs verification"
+    }
+  },
+  {
+    "id": "quanzhen",
+    "name": "the Way of Complete Reality",
+    "religion": "chinese_religion",
+    "cultures": null,
+    "kind": "monastic",
+    "fromYear": 1167,
+    "costPct": 50,
+    "asks": "temples free of tax",
+    "effects": [
+      {
+        "kind": "orderBp",
+        "value": 150
+      },
+      {
+        "kind": "healthBp",
+        "value": 200
+      }
+    ],
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "Quanzhen Daoism, founded about 1167; model knowledge — needs verification"
+    }
+  },
+  {
+    "id": "rain_makers",
+    "name": "the rain-makers",
+    "religion": "bantu_traditions",
+    "cultures": null,
+    "kind": "royal",
+    "fromYear": null,
+    "costPct": 40,
+    "asks": "cattle for the hilltop shrines",
+    "effects": [
+      {
+        "kind": "farmBp",
+        "value": 300
+      }
+    ],
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "rain-making specialists; model knowledge — needs verification"
+    }
+  },
+  {
+    "id": "ribat_brothers",
+    "name": "brothers of the ribāṭ",
+    "religion": "sunni_islam",
+    "cultures": null,
+    "kind": "military",
+    "fromYear": null,
+    "costPct": 70,
+    "asks": "frontier forts and a share of alms",
+    "effects": [
+      {
+        "kind": "garrisonSlots",
+        "value": 1
+      }
+    ],
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "ribats of the Maghrib and other frontiers; model knowledge — needs verification"
+    }
+  },
+  {
+    "id": "scholastic_monks",
+    "name": "the great study monasteries",
+    "religion": "buddhism",
+    "cultures": ["north_indian", "malay_javanese", "turkic_steppe", "tibetan"],
+    "kind": "scholarly",
+    "fromYear": null,
+    "costPct": 70,
+    "asks": "villages to feed thousands of students",
+    "effects": [
+      {
+        "kind": "techDiffusionBp",
+        "value": 150
+      }
+    ],
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "Nalanda, Vikramashila; model knowledge — needs verification"
+    }
+  },
+  {
+    "id": "shaiva_mathas",
+    "name": "the Śaiva maṭhas",
+    "religion": "hinduism",
+    "cultures": null,
+    "kind": "monastic",
+    "fromYear": null,
+    "costPct": 60,
+    "asks": "villages to feed their schools",
+    "effects": [
+      {
+        "kind": "techDiffusionBp",
+        "value": 100
+      },
+      {
+        "kind": "orderBp",
+        "value": 100
+      }
+    ],
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "mathas patronised by the Kalachuris and Cholas; model knowledge — needs verification"
+    }
+  },
+  {
+    "id": "srivaishnavas",
+    "name": "the Śrīvaiṣṇava teachers",
+    "religion": "hinduism",
+    "cultures": ["dravidian"],
+    "kind": "scholarly",
+    "fromYear": 1100,
+    "costPct": 60,
+    "asks": "temple offices open to more people",
+    "effects": [
+      {
+        "kind": "orderBp",
+        "value": 200
+      }
+    ],
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "followers of Ramanuja, traditionally died 1137; model knowledge — needs verification"
+    }
+  },
+  {
+    "id": "studites",
+    "name": "the city monasteries",
+    "religion": "eastern_orthodox",
+    "cultures": null,
+    "kind": "monastic",
+    "fromYear": null,
+    "costPct": 60,
+    "asks": "workshops, hospitals and a voice at court",
+    "effects": [
+      {
+        "kind": "techDiffusionBp",
+        "value": 100
+      },
+      {
+        "kind": "healthBp",
+        "value": 300
+      }
+    ],
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "Stoudios monastery and imperial foundations; model knowledge — needs verification"
+    }
+  },
+  {
+    "id": "suhrawardiyya",
+    "name": "the Suhrawardiyya",
+    "religion": "sunni_islam",
+    "cultures": null,
+    "kind": "sufi",
+    "fromYear": 1200,
+    "costPct": 60,
+    "asks": "lodges on the caravan roads",
+    "effects": [
+      {
+        "kind": "tradeBp",
+        "value": 300
+      }
+    ],
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "Baghdad, about 1200; model knowledge — needs verification"
+    }
+  },
+  {
+    "id": "templars",
+    "name": "Knights Templar",
+    "religion": "latin_christianity",
+    "cultures": null,
+    "kind": "military",
+    "fromYear": 1129,
+    "costPct": 90,
+    "asks": "castles, tax freedom and the right to answer only to the Pope",
+    "effects": [
+      {
+        "kind": "taxBp",
+        "value": 200
+      },
+      {
+        "kind": "garrisonSlots",
+        "value": 1
+      }
+    ],
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "approved 1129, suppressed 1312; model knowledge — needs verification"
+    }
+  },
+  {
+    "id": "tendai_shingon",
+    "name": "the great mountain temples",
+    "religion": "shinto_buddhist",
+    "cultures": null,
+    "kind": "monastic",
+    "fromYear": null,
+    "costPct": 70,
+    "asks": "estates, and patience with their armed monks",
+    "effects": [
+      {
+        "kind": "garrisonSlots",
+        "value": 1
+      },
+      {
+        "kind": "techDiffusionBp",
+        "value": 100
+      }
+    ],
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "Enryaku-ji and Koya; model knowledge — needs verification"
+    }
+  },
+  {
+    "id": "white_horse_keepers",
+    "name": "keepers of the sacred herds",
+    "religion": "tengri_steppe",
+    "cultures": null,
+    "kind": "royal",
+    "fromYear": null,
+    "costPct": 40,
+    "asks": "pasture for the consecrated horses",
+    "effects": [
+      {
+        "kind": "orderBp",
+        "value": 150
+      }
+    ],
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "[U] consecrated animals of the steppe; model knowledge — needs verification"
+    }
+  },
+  {
+    "id": "zen_monks",
+    "name": "the Zen monasteries",
+    "religion": "shinto_buddhist",
+    "cultures": null,
+    "kind": "monastic",
+    "fromYear": 1191,
+    "costPct": 60,
+    "asks": "monasteries in the great towns",
+    "effects": [
+      {
+        "kind": "tradeBp",
+        "value": 200
+      },
+      {
+        "kind": "techDiffusionBp",
+        "value": 100
+      }
+    ],
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "Eisai returned 1191; model knowledge — needs verification"
+    }
+  }
+]

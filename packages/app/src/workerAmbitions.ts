@@ -65,6 +65,12 @@ function needLine(world: World, s: GameState, me: string, n: AmbitionNeed) {
     case 'standing':
       line = { key: 'ambition.need.standing', params: { n: n.atLeast } };
       break;
+    case 'holySites':
+      line = { key: 'ambition.need.holySites', params: { n: n.count } };
+      break;
+    case 'protected':
+      line = { key: 'ambition.need.protected', params: { n: n.pct } };
+      break;
     case 'tech':
       line = {
         key: 'ambition.need.tech',

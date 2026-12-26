@@ -22,6 +22,7 @@ export interface BuildingLike {
 /** Each place-of-worship chain gets its faith's own architecture. */
 const WORSHIP_BY_RELIGION: Record<string, string> = {
   latin_christianity: 'wor_spire',
+  reformed_church: 'wor_meeting_house',
   eastern_orthodox: 'wor_cupola',
   miaphysite: 'wor_conical',
   church_of_the_east: 'wor_east_church',
@@ -52,6 +53,7 @@ const WORSHIP_BY_RELIGION: Record<string, string> = {
 /** The religion a place-of-worship chain serves, from its id (worship_sunni → sunni_islam…). */
 export const WORSHIP_CHAIN_RELIGION: Record<string, string> = {
   worship_latin: 'latin_christianity',
+  worship_reformed: 'reformed_church',
   worship_orthodox: 'eastern_orthodox',
   worship_miaphysite: 'miaphysite',
   worship_church_of_the_east: 'church_of_the_east',
@@ -279,7 +281,11 @@ export type BuildingIconSource = 'chain' | 'religion' | 'category' | 'generic';
 export function resolveBuildingIcon(def: BuildingLike): { glyph: string; via: BuildingIconSource } {
   const byId = BUILDING_BY_ID[def.id];
   if (byId && has(byId)) return { glyph: byId, via: 'chain' };
-  const religion = def.requiresReligion ?? WORSHIP_CHAIN_RELIGION[def.id];
+  const religion =
+    def.requiresReligion ??
+    WORSHIP_CHAIN_RELIGION[def.id] ??
+    // Phase 18b: each faith's great foundation is named after the faith.
+    (def.id.startsWith('foundation_') ? def.id.slice('foundation_'.length) : undefined);
   const rel = religion ? WORSHIP_BY_RELIGION[religion] : undefined;
   if (rel) return { glyph: rel, via: 'religion' };
   const cat = def.category ? BUILDING_BY_CATEGORY[def.category] : undefined;

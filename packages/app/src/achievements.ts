@@ -132,6 +132,30 @@ function met(
       return events.some((e) => e.type === 'Succession' && e.faction === me && e.from !== null);
     case 'crisisEnded':
       return f.alive && events.some((e) => e.type === 'CrisisEnded');
+    case 'holyWarWon':
+      return events.some((e) => e.type === 'SanctionedWarEnded' && e.success && e.winner === me);
+    case 'pilgrimage':
+      return events.some((e) => e.type === 'RulerReturned' && e.faction === me);
+    case 'spoils':
+      return events.some(
+        (e) =>
+          e.type === 'SpoilsSettled' &&
+          e.faction === me &&
+          (c.choices as string[]).includes(e.choice),
+      );
+    case 'holyPeace':
+      return events.some(
+        (e) => e.type === 'SanctionedWarEnded' && e.agreed && e.targetOwner === me,
+      );
+    case 'ruling':
+      return events.some(
+        (e) =>
+          e.type === 'RulingDone' &&
+          e.faction === me &&
+          e.good &&
+          e.ruling === c.ruling &&
+          (c.choice === undefined || e.choice === c.choice),
+      );
     case 'victory':
       return events.some(
         (e) =>
