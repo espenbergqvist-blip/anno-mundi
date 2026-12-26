@@ -13,9 +13,12 @@ import { SEASON_GLSL, seasonW, weatherShow, weatherTime, fxTime } from './season
 import { swayTime } from './geometry.ts';
 
 const N = 2600;
+const pxPerUnit = { value: 100 };
 
 export class Precipitation {
-  readonly mesh: THREE.LineSegments;
+  readonly mesh = new THREE.Group();
+  private readonly rain: THREE.LineSegments;
+  private readonly flakes: THREE.Points;
   private readonly show = { value: 0 };
   private readonly at = { value: new THREE.Vector3() };
   private readonly span = { value: 20 };
@@ -39,35 +42,38 @@ export class Precipitation {
     g.setAttribute('position', new THREE.BufferAttribute(seed, 3));
     g.setAttribute('aEnd', new THREE.BufferAttribute(end, 1));
     const unused = { value: 0 };
-    const material = new THREE.ShaderMaterial({
-      transparent: true,
-      depthWrite: false,
-      uniforms: {
-        uNoise: { value: noise },
-        uSeasonW: seasonW,
-        uWeatherTime: weatherTime,
-        uFxTime: fxTime,
-        uWeatherShow: weatherShow,
-        uAt: this.at,
-        uSpan: this.span,
-        uSnowing: this.snow,
-        uDry: this.dry,
-        uShow: this.show,
-        uClock: this.clock,
-        uSnow: { value: null },
-        uSnowNorth: unused,
-        uSnowSouth: unused,
-        uEquatorRow: { value: equatorRow },
-        uCols: { value: cols },
-        uRows: { value: rows },
-      },
-      vertexShader: /* glsl */ `
+    const make = (flakes: boolean) =>
+      new THREE.ShaderMaterial({
+        defines: flakes ? { FLAKES: '' } : {},
+        transparent: true,
+        depthWrite: false,
+        uniforms: {
+          uNoise: { value: noise },
+          uSeasonW: seasonW,
+          uWeatherTime: weatherTime,
+          uFxTime: fxTime,
+          uWeatherShow: weatherShow,
+          uAt: this.at,
+          uSpan: this.span,
+          uSnowing: this.snow,
+          uDry: this.dry,
+          uShow: this.show,
+          uClock: this.clock,
+          uPx: pxPerUnit,
+          uSnow: { value: null },
+          uSnowNorth: unused,
+          uSnowSouth: unused,
+          uEquatorRow: { value: equatorRow },
+          uCols: { value: cols },
+          uRows: { value: rows },
+        },
+        vertexShader: /* glsl */ `
 attribute float aEnd;
 uniform sampler2D uNoise;
 uniform sampler2D uSnow;
 uniform float uSnowNorth, uSnowSouth, uEquatorRow, uCols, uRows;
 uniform vec3 uAt;
-uniform float uSpan, uSnowing, uDry, uShow, uClock;
+uniform float uSpan, uSnowing, uDry, uShow, uClock, uPx;
 varying float vA;
 float vnoise(vec2 p) { return texture2D(uNoise, (p + 0.5) / 256.0).r; }
 ${SEASON_GLSL}
@@ -76,56 +82,94 @@ void main() {
   vec2 home = position.xy * uSpan;
   vec2 xz = uAt.xz + mod(home - uAt.xz, uSpan) - uSpan * 0.5;
   float h = uSpan * 0.3;
-  float speed = mix(2.6, 0.32, uSnowing) * (0.8 + 0.4 * position.x);
-  float y = h * (1.0 - fract(position.z + uClock * speed / 3.0));
-  float len = mix(0.034, 0.006, uSnowing) * uSpan * 0.42;
+#ifdef FLAKES
+  float kind = 1.0, much = uSnowing;
+#else
+  float kind = 0.0, much = 1.0 - uSnowing;
+#endif
+  float speed = mix(2.6, 0.32, kind) * (0.8 + 0.4 * position.x);
+  float y = uAt.y - 0.1 + h * (1.0 - fract(position.z + uClock * speed / 3.0));
+  float len = mix(0.034, 0.0, kind) * uSpan * 0.42;
   vec3 p = vec3(xz.x, y, xz.y);
-  p.x += mix(y * 0.12, sin(uClock * 0.9 + position.x * 40.0) * 0.12, uSnowing);
+  p.x += mix((y - uAt.y) * 0.12, sin(uClock * 0.9 + position.x * 40.0) * 0.12, kind);
   p += aEnd * vec3(0.12, 1.0, 0.0) * len;
   float wx = weatherAt(xz, (uEquatorRow - xz.y) / 4.0, uDry);
   float edge = 1.0 - smoothstep(0.32, 0.5, length((xz - uAt.xz) / uSpan));
-  vA = smoothstep(0.05, 0.6, wx) * edge * uShow * uWeatherShow;
+  vA = smoothstep(0.05, 0.6, wx) * edge * uShow * uWeatherShow * much;
+#ifdef FLAKES
+  // Near flakes larger; never so small that they flicker.
+  float dist = length((viewMatrix * vec4(p, 1.0)).xyz);
+  gl_PointSize = clamp(uPx * 0.055 / dist, 2.5, 9.0) * (0.7 + 0.6 * position.y);
+#endif
   gl_Position = vA < 0.01 ? vec4(2.0, 2.0, 2.0, 1.0) : projectionMatrix * viewMatrix * vec4(p, 1.0);
 }`,
-      fragmentShader: /* glsl */ `
+        fragmentShader: /* glsl */ `
 uniform float uSnowing;
 varying float vA;
 void main() {
-  gl_FragColor = vec4(mix(vec3(0.62, 0.68, 0.74), vec3(0.95), uSnowing), vA * mix(0.34, 0.8, uSnowing));
+#ifdef FLAKES
+  float r = length(gl_PointCoord - 0.5) * 2.0;
+  gl_FragColor = vec4(vec3(0.97), vA * 0.85 * (1.0 - smoothstep(0.35, 1.0, r)));
+#else
+  gl_FragColor = vec4(vec3(0.62, 0.68, 0.74), vA * 0.34);
+#endif
   #include <colorspace_fragment>
 }`,
-    });
-    this.mesh = new THREE.LineSegments(g, material);
-    this.mesh.frustumCulled = false;
-    this.mesh.renderOrder = 6;
+      });
+    this.rain = new THREE.LineSegments(g, make(false));
+    // Snow falls as soft round flakes: one for each drop.
+    const f = new THREE.BufferGeometry();
+    f.setAttribute(
+      'position',
+      new THREE.BufferAttribute(
+        seed.filter((_, i) => i % 6 < 3),
+        3,
+      ),
+    );
+    f.setAttribute('aEnd', new THREE.BufferAttribute(new Float32Array(N), 1));
+    this.flakes = new THREE.Points(f, make(true));
+    for (const o of [this.rain, this.flakes]) {
+      o.frustumCulled = false;
+      o.renderOrder = 6;
+      this.mesh.add(o);
+    }
     this.mesh.visible = false;
   }
 
   /** `ground`: what lies under the camera (0 plain land or sea, 1 dry, 2 snow). */
-  update(now: number, x: number, z: number, dist: number, ground: 0 | 1 | 2, on: boolean): void {
+  update(
+    now: number,
+    at: { x: number; y: number; z: number },
+    dist: number,
+    ground: 0 | 1 | 2,
+    on: boolean,
+  ): void {
     const dt = this.last < 0 ? 0 : Math.min(0.1, now - this.last);
     this.last = now;
     this.clock.value += dt;
     const near = on ? 1 - Math.min(1, Math.max(0, (dist - 26) / 16)) : 0;
     this.show.value = near;
     this.mesh.visible = near > 0.01;
-    this.at.value.set(x, 0, z);
+    this.at.value.set(at.x, at.y, at.z);
     this.span.value = Math.min(60, Math.max(9, dist * 1.7));
     const k = Math.min(1, dt * 1.2);
     this.snow.value += ((ground === 2 ? 1 : 0) - this.snow.value) * k;
+    this.rain.visible = this.snow.value < 0.98;
+    this.flakes.visible = this.snow.value > 0.02;
     this.dry.value += ((ground === 1 ? 1 : 0) - this.dry.value) * k;
   }
 
   dispose(): void {
-    this.mesh.geometry.dispose();
-    (this.mesh.material as THREE.Material).dispose();
+    for (const o of [this.rain, this.flakes]) {
+      o.geometry.dispose();
+      (o.material as THREE.Material).dispose();
+    }
   }
 }
 
 export type Struck = 'storm' | 'sand' | 'cold';
 
 const PUFF_MAT = new Map<Struck, THREE.ShaderMaterial>();
-const pxPerUnit = { value: 100 };
 /** Screen pixels per world unit at distance 1 (as for smoke). */
 export function setSquallScale(v: number): void {
   pxPerUnit.value = v;

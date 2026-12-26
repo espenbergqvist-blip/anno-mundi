@@ -143,6 +143,8 @@ export interface ArmyMarker {
   trail?: readonly { col: number; row: number }[];
   /** Phase 18e: struck by the weather this turn: a storm at sea, a sandstorm, a blizzard (3D map). */
   struck?: 'storm' | 'sand' | 'cold';
+  /** Phase 18e: the faith whose holy war the army's realm has joined (a pennant on its standard). */
+  holy?: string;
   /** Phase 14b: the owner's emblem as an image URL, shown on the army's banner (3D map). */
   emblem?: string;
 }

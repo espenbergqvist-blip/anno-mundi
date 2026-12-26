@@ -33,7 +33,13 @@ export function eventPictureSvg(pic: EventPicture, width = 420, label = ''): str
   };
   const body = SCENES[pic.scene](c);
   const clip = p.id('clip');
+  // Phase 18e: one light over the whole scene, from the upper left, falling away at the corners.
+  const glow = p.id('glow');
+  p.defs.push(
+    `<radialGradient id="${glow}" cx="0.36" cy="0.18" r="0.95"><stop offset="0" stop-color="#fff4d0" stop-opacity="0.26"/><stop offset="0.45" stop-color="#fff4d0" stop-opacity="0"/><stop offset="1" stop-color="#1c0f06" stop-opacity="0.4"/></radialGradient>`,
+  );
+  const light = `<rect x="${X0}" y="${Y0}" width="${X1 - X0}" height="${Y1 - Y0}" fill="url(#${glow})"/>`;
   const height = Math.round((width * H) / W);
   const aria = label ? ` aria-label="${esc(label)}"` : '';
-  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${W} ${H}" width="${width}" height="${height}" role="img"${aria}><defs><clipPath id="${clip}"><rect x="${X0}" y="${Y0}" width="${X1 - X0}" height="${Y1 - Y0}"/></clipPath>${p.defs.join('')}</defs>${frame(c)}<g clip-path="url(#${clip})">${body}</g><rect x="${X0}" y="${Y0}" width="${X1 - X0}" height="${Y1 - Y0}" fill="none" stroke="${INK}" stroke-width="0.8"/>${corners(c)}</svg>`;
+  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${W} ${H}" width="${width}" height="${height}" role="img"${aria}><defs><clipPath id="${clip}"><rect x="${X0}" y="${Y0}" width="${X1 - X0}" height="${Y1 - Y0}"/></clipPath>${p.defs.join('')}</defs>${frame(c)}<g clip-path="url(#${clip})">${body}${light}</g><rect x="${X0}" y="${Y0}" width="${X1 - X0}" height="${Y1 - Y0}" fill="none" stroke="${INK}" stroke-width="0.8"/>${corners(c)}</svg>`;
 }

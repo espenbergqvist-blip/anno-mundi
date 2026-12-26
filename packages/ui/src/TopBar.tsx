@@ -128,6 +128,7 @@ export function TopBar({
         Number(getComputedStyle(document.documentElement).getPropertyValue('--ui-scale')) || 1;
       const h = Math.round(el.getBoundingClientRect().height / scale);
       document.documentElement.style.setProperty('--topbar-h', `${h}px`);
+      el.dataset['tight'] = el.getBoundingClientRect().width / scale < 2150 ? '1' : '0';
     });
     ro.observe(el);
     return () => ro.disconnect();
@@ -140,8 +141,9 @@ export function TopBar({
         {season}
         {t('top.year', { year: game.year })}
       </span>
-      <span className={styles.turnNo} data-testid="turn">
-        {t('top.turn', { turn: game.turn })} · {t(`top.pacing.${game.pacing}`)}
+      <span className={styles.turnNo} data-testid="turn" title={t(`top.pacing.${game.pacing}`)}>
+        {t('top.turn', { turn: game.turn })}
+        <span className={styles.pace}> · {t(`top.pacing.${game.pacing}`)}</span>
       </span>
       {goal && (
         <span

@@ -124,6 +124,57 @@ export function lazyArmy(a: ArmyMarker): THREE.Group {
   return g;
 }
 
+const CROSS_FAITHS: ReadonlySet<string> = new Set([
+  'latin_christianity',
+  'eastern_orthodox',
+  'miaphysite',
+  'church_of_the_east',
+  'reformed_church',
+]);
+/** The plain colour of a holy war's pennant, where the faith is not shown by a cross. */
+const PENNANT: Readonly<Record<string, RGB>> = {
+  sunni_islam: [46, 116, 72],
+  shia_islam: [38, 98, 84],
+  ibadi_islam: [70, 124, 88],
+  hinduism: [222, 128, 44],
+  buddhism: [226, 176, 62],
+  jainism: [232, 214, 150],
+  shinto_buddhist: [216, 210, 196],
+  chinese_religion: [206, 166, 58],
+  tengri_steppe: [84, 146, 196],
+};
+
+/**
+ * Phase 18e: the long pennant an army flies under its realm's flag while its realm takes part in
+ * a holy war: white with a red cross for the Christian churches, one plain colour for other faiths.
+ */
+export function pennant(faith: string, y: number): THREE.BufferGeometry[] {
+  const cross = CROSS_FAITHS.has(faith);
+  const field: RGB = cross ? [236, 230, 214] : (PENNANT[faith] ?? [226, 206, 150]);
+  // A long cloth, narrowing to its tip.
+  const g = new THREE.BoxGeometry(0.0026, 0.034, 0.17, 1, 1, 10);
+  const p = g.getAttribute('position');
+  for (let i = 0; i < p.count; i++) p.setY(i, p.getY(i) * (1 - 0.8 * ((p.getZ(i) + 0.085) / 0.17)));
+  const out = [cloth(g, field, [0, y, 0.085])];
+  if (cross)
+    for (const [h, w] of [
+      [0.022, 0.005],
+      [0.005, 0.02],
+    ] as const) {
+      // Its own small ripple is that of the cloth beneath it.
+      const bar = cloth(
+        new THREE.BoxGeometry(0.0044, h, w),
+        [168, 40, 36],
+        [0, y + (h < w ? 0.0025 : 0), 0.026],
+      );
+      const wave = bar.getAttribute('wave');
+      const at = bar.getAttribute('position');
+      for (let i = 0; i < wave.count; i++) wave.setX(i, at.getZ(i) / 0.17);
+      out.push(bar);
+    }
+  return out;
+}
+
 export function armyModel(a: ArmyMarker, low = false): THREE.Group {
   const banner = rgbOf(a.color);
   const parts: THREE.BufferGeometry[] = [];
@@ -170,6 +221,7 @@ export function armyModel(a: ArmyMarker, low = false): THREE.Group {
   const geometry = mergeFigures(parts);
   const flagGeometry = mergeFigures([
     cloth(new THREE.BoxGeometry(0.003, 0.07, 0.11, 1, 1, 8), banner, [0, poleH - 0.04, 0.055]),
+    ...(a.holy ? pennant(a.holy, poleH - 0.112) : []),
   ]);
   if (a.spent)
     for (const geo of [geometry, flagGeometry]) {

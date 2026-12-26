@@ -141,12 +141,11 @@ const SHEEP_COATS: RGB[] = [
   [236, 230, 214],
   [120, 100, 84],
 ];
-const HULLS: RGB[] = [
-  [96, 66, 42],
-  [74, 56, 40],
-  [120, 84, 52],
-  [70, 82, 90],
-  [140, 60, 44],
+const HULLS: readonly RGB[] = [
+  [255, 250, 240],
+  [232, 214, 196],
+  [206, 214, 222],
+  [236, 190, 168],
 ];
 
 const Herd = { Horse: 0, Cattle: 1, Sheep: 2 } as const;
@@ -500,7 +499,8 @@ export class Wildlife {
             heading = Math.atan2(-Math.cos(a) * dir, -Math.sin(a) * dir);
             speed = 0.08 * bt.circuit * 8;
           }
-          const bob = Math.sin(t * 1.6 + bt.seed * 30) * 0.003;
+          // (Riding high enough that the swell never washes over the open hull.)
+          const bob = 0.009 + Math.sin(t * 1.6 + bt.seed * 30) * 0.003;
           this.e.set(
             Math.sin(t * 1.2 + bt.seed * 17) * 0.08,
             heading,

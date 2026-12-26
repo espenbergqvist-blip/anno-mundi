@@ -16,7 +16,7 @@ import {
 } from '../packages/ui/src/portraits/portrait.ts';
 
 const ROOT = join(import.meta.dirname, '..');
-const OUT = join(ROOT, 'docs/mockups/phase13a');
+const OUT = process.argv[2] ?? join(ROOT, 'docs/mockups/phase13a');
 
 function readArray(path: string): unknown[] {
   const j: unknown = JSON.parse(readFileSync(path, 'utf8'));

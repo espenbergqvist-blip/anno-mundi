@@ -1429,8 +1429,7 @@ export async function createMapView3D(host: HTMLElement, opts: MapViewOptions): 
       (((Math.floor(cam.tx) % cols) + cols) % cols);
     falling.update(
       now / 1000,
-      cam.tx,
-      cam.tz,
+      { x: cam.tx, y: groundAt(field, cam.tx, cam.tz), z: cam.tz },
       cam.dist,
       marchGround(under),
       !isLow() && !calm?.matches && !politicalOn && !cinematic,

@@ -1070,6 +1070,10 @@ function armyMarkers() {
   // Merged armies walk to the army they joined (only where the player can see).
   const ghostIds = sortedIds(ghosts).filter((id) => !vis || vis[ghosts[id]!.tile] === 1);
   const armyOf = (id: string) => s.armies[id] ?? ghosts[id]!;
+  // Phase 18e: who marches in a holy war (public knowledge) carries its pennant.
+  const holy = new Map<string, string>();
+  for (const w of s.sanctionedWars)
+    if (!w.spoils) for (const f of w.joiners) if (!holy.has(f)) holy.set(f, w.religion);
   return [...sortedIds(s.armies).filter((id) => seen.has(id)), ...ghostIds].map((id) => {
     const a = armyOf(id);
     return {
@@ -1080,6 +1084,7 @@ function armyMarkers() {
       color: colorOf(a.owner),
       units: a.units.length,
       spent: a.movement <= 0,
+      ...(holy.has(a.owner) ? { holy: holy.get(a.owner)! } : {}),
       royal: !!a.general && !!s.characters[a.general]?.family,
       // 3D map (Phase 10): soldiers dress by the owner's culture; riders when mostly mounted.
       culture: world.factions[a.owner]?.culture ?? '',

@@ -101,6 +101,7 @@ const HOSTS = [
     row: 116,
     color: '#b03a2e',
     group: 'latin_west',
+    holy: 'latin_christianity',
     units: 12,
     kinds: [...FOOT, 'cavalry', 'cavalry', 'siege'],
   },
@@ -417,7 +418,7 @@ const SHOTS: {
   },
   {
     name: 'e18_rain',
-    where: at(-1, 53),
+    where: at(27, 43.6),
     ppt: 60,
     season: 'winter',
     snow: [-1, -1],
@@ -425,29 +426,12 @@ const SHOTS: {
   },
   {
     name: 'e18_snowfall',
-    where: at(31.3, 58.5),
+    where: at(27, 47),
     ppt: 60,
     season: 'winter',
     snow: [2, -1],
     gfx: { fog: false },
   },
-  ...(
-    [
-      [-1, 51.5],
-      [3, 48],
-      [10, 50],
-      [20, 47],
-      [30, 50],
-      [37, 55],
-    ] as const
-  ).map(([lon, lat], i) => ({
-    name: `e18_front_${i}`,
-    where: at(lon, lat),
-    ppt: 60,
-    season: 'winter' as const,
-    snow: [i > 3 ? 1 : -1, -1] as [number, number],
-    gfx: { fog: false },
-  })),
   // A dromon, a cog, an outrigger canoe and a Polynesian outrigger in the Aegean, side by side.
   {
     name: 'ships_gallery',
