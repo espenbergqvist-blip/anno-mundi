@@ -9,7 +9,7 @@
 import * as THREE from 'three';
 import { groundAt, type HeightField } from './heights.ts';
 import { box, cone, cyl, mergeParts, part, type RGB } from './geometry.ts';
-import { shipGeometry, type Ship } from './armies.ts';
+import { shipGeometry, traderGeometry, type Ship } from './ships.ts';
 import { Wakes } from './wakes.ts';
 
 /**
@@ -33,7 +33,7 @@ const MERCHANT_SHIP: Readonly<Record<string, Trader>> = {
 const TRADER_KINDS: readonly Trader[] = ['trader', 'cog', 'longship', 'dhow', 'junk', 'outrigger'];
 /** Model scale per kind, so they come out about the same length (about 0.3 world units). */
 const TRADER_SCALE: Readonly<Record<Trader, number>> = {
-  trader: 1.8,
+  trader: 1.75,
   cog: 1.05,
   longship: 0.85,
   dhow: 0.95,
@@ -88,20 +88,6 @@ function caravanGeometry(): THREE.BufferGeometry {
     ].map(([x, z]) => part(box(0.005, 0.02, 0.005), mule, [x!, 0.01, z!])),
     part(box(0.032, 0.016, 0.03), pack, [-0.02, 0.047, 0]),
     part(box(0.012, 0.012, 0.034), bale, [-0.03, 0.058, 0]),
-  ]);
-}
-
-function traderGeometry(): THREE.BufferGeometry {
-  const hull: RGB = [96, 66, 40];
-  const sail: RGB = [226, 214, 186];
-  // A small trading ship, bow at +x.
-  return mergeParts([
-    part(box(0.12, 0.022, 0.04), hull, [0, 0.008, 0]),
-    part(cone(0.02, 0.03, 4), hull, [0.07, 0.008, 0], 0, [1, 1, 1], 0, -Math.PI / 2),
-    part(box(0.04, 0.012, 0.03), [120, 84, 50], [-0.04, 0.025, 0]),
-    part(cyl(0.002, 0.002, 0.1, 4), [80, 58, 36], [0.005, 0.06, 0]),
-    part(box(0.004, 0.06, 0.07), sail, [0.008, 0.07, 0]),
-    part(box(0.03, 0.006, 0.012), [170, 140, 90], [-0.01, 0.022, 0]),
   ]);
 }
 

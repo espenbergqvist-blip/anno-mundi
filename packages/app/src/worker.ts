@@ -218,6 +218,8 @@ export interface WorkerGameView {
   besieged: string[];
   /** Phase 14b: who besieges each of those (the siege camp's colours on the 3D map). */
   besiegers: Record<string, string>;
+  /** Phase 18e: siege works ready before each besieged town, in per cent (the camp on the map). */
+  siegeWorks: Record<string, number>;
   /** Phase 17b-2 (N10): content and rioting towns the player can see. */
   moods: Record<string, 'content' | 'riot'>;
   /** Not yet settled (Phase 7): hidden on the map. */
@@ -610,6 +612,7 @@ function view(): WorkerGameView {
   const believed = me && seen ? knownOwners(world, s, me, seen) : null;
   const besieged: string[] = [];
   const besiegers: Record<string, string> = {};
+  const siegeWorks: Record<string, number> = {};
   const moods: Record<string, 'content' | 'riot'> = {};
   const contentBp = world.rules.orderContentBp ?? 11500;
   let mySiege = false;
@@ -625,6 +628,11 @@ function view(): WorkerGameView {
     if (st.siege && (!seen || st.owner === me || (tile !== undefined && seen[tile] === 1))) {
       besieged.push(id);
       besiegers[id] = st.siege.by;
+      const storm = stormCountdown(s, id);
+      siegeWorks[id] =
+        storm.stormIn === 0 || storm.worksNeeded <= 0
+          ? 100
+          : Math.min(99, Math.trunc((storm.worksHave * 100) / storm.worksNeeded));
     }
     if (
       st.owner !== 'independent' &&
@@ -711,6 +719,7 @@ function view(): WorkerGameView {
     independentNames,
     besieged,
     besiegers,
+    siegeWorks,
     moods,
     dormant: sortedIds(s.settlements).filter((id) => s.settlements[id]!.dormant),
     unknown: me ? sortedIds(s.settlements).filter((id) => !knowsTown(world, s, me, id)) : [],

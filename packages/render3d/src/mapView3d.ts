@@ -32,7 +32,8 @@ import { makeReliefTexture } from './relief.ts';
 import { loadGroundTextures } from './groundTextures.ts';
 import { linkTownSeasons, setTownSurfaces } from './townSurfaces.ts';
 import { Marches, type Ground, type MarchPoint } from './marching.ts';
-import { siegeCamp } from './siegeCamp.ts';
+import { siegeCamp, siegeStage } from './siegeCamp.ts';
+import { Precipitation, setSquallScale } from './weatherFx.ts';
 import { townMood } from './townMood.ts';
 import { makePost } from './post.ts';
 import { makeSky } from './sky.ts';
@@ -47,7 +48,7 @@ import { cloudShade, cloudShow, cloudTime, makeClouds, paperMix } from './clouds
 import { settlementModel, siegeRing, townRadius } from './settlements.ts';
 import { landmarkStage, PILGRIM_TOWNS } from './landmarks.ts';
 import { Wayfarers, type Way } from './wayfarers.ts';
-import { agentModel, armyModel } from './armies.ts';
+import { agentModel, lazyArmy } from './armies.ts';
 import { besideTown, clearOfWalls } from './standing.ts';
 import { forestFor } from './forests.ts';
 import { linkTreeFog, linkTreeSeasons } from './treeImpostors.ts';
@@ -336,6 +337,14 @@ export async function createMapView3D(host: HTMLElement, opts: MapViewOptions): 
   };
   const marches = new Marches(map, field, marchGround);
   fxRoot.add(marches.group);
+  // Phase 18e: rain and snow falling under the weather fronts, close in.
+  const falling = new Precipitation(
+    terrain.uniforms.uNoise.value,
+    cols,
+    map.rows,
+    terrain.uniforms.uEquatorRow.value,
+  );
+  fxRoot.add(falling.mesh);
   // Birds, herds and fishing boats, close in (Phase 14b).
   const wildlife = new Wildlife(
     map,
@@ -918,6 +927,7 @@ export async function createMapView3D(host: HTMLElement, opts: MapViewOptions): 
   let treesOff = false;
   let debugProsperity: number | null = null;
   let debugSiege: string | null = null;
+  let debugWorks = 60;
   /** Screenshots: towns shown content or rioting whatever their order. */
   let debugMoods: Record<string, 'content' | 'riot'> = {};
   let realMarkers: readonly Marker[] = [];
@@ -941,6 +951,13 @@ export async function createMapView3D(host: HTMLElement, opts: MapViewOptions): 
     }
     o.obj.userData['built'] = false;
     modelsBuilt--;
+  }
+  /** Takes an army off the map and frees its figures (their materials are shared). */
+  function dropArmy(obj: THREE.Object3D): void {
+    armyRoot.remove(obj);
+    obj.traverse((k) => {
+      if (k instanceof THREE.Mesh) (k.geometry as THREE.BufferGeometry).dispose();
+    });
   }
   function trimModels(): void {
     if (modelsBuilt <= MODELS_KEPT) return;
@@ -1028,9 +1045,16 @@ export async function createMapView3D(host: HTMLElement, opts: MapViewOptions): 
       }
     }
     // Armies, fleets and agents grow when zoomed out so they stay readable.
-    const unitScale = Math.min(10, Math.max(2, cam.dist / 9));
+    const unitScale = Math.min(10, Math.max(2, cam.dist / 7.5));
+    // Phase 18e: armies build themselves as they come into view, a few in each picture.
+    let builds = 12;
     for (const [, o] of armyObjs) {
       o.obj.position.x = wrapX(o.x);
+      const build = o.obj.userData['build'] as ((low: boolean) => void) | undefined;
+      if (build && Math.hypot(o.obj.position.x - cam.tx, o.z - cam.tz) < cam.dist * 2.2 + 8) {
+        if (builds-- > 0) build(isLow());
+        else dirty = true;
+      }
       o.obj.scale.setScalar(unitScale);
       // Phase 14b: the flag faces the camera (its faces look along its local x).
       const flag = o.obj.userData['flag'] as THREE.Object3D | undefined;
@@ -1124,12 +1148,18 @@ export async function createMapView3D(host: HTMLElement, opts: MapViewOptions): 
         const o = markerObjs.get(m.id);
         if (!o) continue;
         if (!show && m.id !== selected && !m.major) continue;
-        const s = project(o.x, o.y + 0.1, o.z);
+        // Phase 18e: close in, the name stands clear of the town, below its near edge.
+        const below = cam.dist < MODEL_DIST ? townRadius(m.look?.tier ?? 2) * 1.04 : 0;
+        const s = project(
+          o.x + Math.sin(cam.yaw) * below,
+          o.y + (below ? 0 : 0.1),
+          o.z + Math.cos(cam.yaw) * below,
+        );
         if (!s.on || s.x < -60 || s.x > width + 60 || s.y < -20 || s.y > height + 20) continue;
         wanted.push({
           m,
           x: s.x,
-          y: s.y + 8,
+          y: s.y + (below ? 3 : 8),
           prio: (m.id === selected ? 1000 : 0) + (m.major ? 100 : 0) + (m.rank ?? 0),
         });
       }
@@ -1394,6 +1424,18 @@ export async function createMapView3D(host: HTMLElement, opts: MapViewOptions): 
       cam.dist,
       politicalOn || cinematic ? 0 : 1 - paperMix.value,
     );
+    const under =
+      Math.min(map.rows - 1, Math.max(0, Math.floor(cam.tz))) * cols +
+      (((Math.floor(cam.tx) % cols) + cols) % cols);
+    falling.update(
+      now / 1000,
+      cam.tx,
+      cam.tz,
+      cam.dist,
+      marchGround(under),
+      !isLow() && !calm?.matches && !politicalOn && !cinematic,
+    );
+    setSquallScale(smokeScale.value);
     // Roads are routed a few at a time; travellers walk their routes close in.
     if (roads.work(3)) trafficStale = waysStale = true;
     if (trafficStale && now - trafficBuilt > 700) {
@@ -1548,6 +1590,7 @@ export async function createMapView3D(host: HTMLElement, opts: MapViewOptions): 
       prosperity?: number | null;
       /** Screenshots: show this town under siege (null: as it is). */
       siege?: string | null;
+      siegeWorks?: number;
       /** Screenshots: show these towns content or rioting. */
       moods?: Record<string, 'content' | 'riot'>;
     }): void;
@@ -1574,6 +1617,7 @@ export async function createMapView3D(host: HTMLElement, opts: MapViewOptions): 
       }
       if (o.siege !== undefined || o.moods !== undefined) {
         if (o.siege !== undefined) debugSiege = o.siege;
+        if (o.siegeWorks !== undefined) debugWorks = o.siegeWorks;
         if (o.moods !== undefined) debugMoods = o.moods;
         view.setMarkers(realMarkers);
       }
@@ -1620,7 +1664,9 @@ export async function createMapView3D(host: HTMLElement, opts: MapViewOptions): 
       // Screenshots only (debugGfx siege): one town shown under siege.
       const sieged = debugSiege
         ? given.map((m) =>
-            m.id === debugSiege ? { ...m, besieged: true, siegeColor: '#8c2d22' } : m,
+            m.id === debugSiege
+              ? { ...m, besieged: true, siegeColor: '#8c2d22', siegeWorks: debugWorks }
+              : m,
           )
         : given;
       const list = Object.keys(debugMoods).length
@@ -1662,7 +1708,8 @@ export async function createMapView3D(host: HTMLElement, opts: MapViewOptions): 
       for (const m of list) {
         const o = markerObjs.get(m.id)!;
         const has = alertObjs.get(m.id);
-        if (m.besieged && (!has || has.kind !== 'siege')) {
+        const stage = siegeStage(m.siegeWorks ?? 60);
+        if (m.besieged && (!has || has.kind !== 'siege' || has.obj.userData['works'] !== stage)) {
           if (has) fxRoot.remove(has.obj);
           const ring = siegeRing(0xff4a2e);
           ring.position.set(o.x, o.y + 0.08, o.z);
@@ -1677,7 +1724,9 @@ export async function createMapView3D(host: HTMLElement, opts: MapViewOptions): 
             townRadius(m.look?.tier ?? 2),
             m.siegeColor ?? '#7a2a22',
             seed,
+            m.siegeWorks,
           );
+          ring.userData['works'] = stage;
           camp.position.set(-o.x, -(o.y + 0.08), -o.z);
           ring.add(camp);
           fxRoot.add(ring);
@@ -1735,7 +1784,7 @@ export async function createMapView3D(host: HTMLElement, opts: MapViewOptions): 
       for (const [id, o] of armyObjs)
         if (!keep.has(id)) {
           marches.stop(id);
-          armyRoot.remove(o.obj);
+          dropArmy(o.obj);
           armyObjs.delete(id);
         }
       // Armies in a town are drawn on dry ground beside its walls, fleets afloat beside them.
@@ -1748,7 +1797,7 @@ export async function createMapView3D(host: HTMLElement, opts: MapViewOptions): 
           const trail = a.trail;
           const from = old.obj.userData['tile'] as string | undefined;
           const gone = () => {
-            armyRoot.remove(old.obj);
+            dropArmy(old.obj);
             if (armyObjs.get(a.id) === old) armyObjs.delete(a.id);
             dirty = true;
           };
@@ -1810,9 +1859,9 @@ export async function createMapView3D(host: HTMLElement, opts: MapViewOptions): 
         const start = old ? { x: old.x, z: old.z, y: old.y } : null;
         if (old) {
           marches.stop(a.id);
-          armyRoot.remove(old.obj);
+          dropArmy(old.obj);
         }
-        const obj = armyModel(a);
+        const obj = lazyArmy(a);
         obj.userData['key'] = key;
         obj.userData['tile'] = `${a.col},${a.row}`;
         obj.position.set(x, y, z);
@@ -2133,6 +2182,7 @@ export async function createMapView3D(host: HTMLElement, opts: MapViewOptions): 
     destroy() {
       cancelAnimationFrame(raf);
       atmosphere.dispose();
+      falling.dispose();
       wildlife.dispose();
       wayfarers.dispose();
       ro.disconnect();

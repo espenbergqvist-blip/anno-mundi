@@ -1343,6 +1343,8 @@ export function drawHarbour(
   stone: RGB,
   gy: Ground,
   u: () => number,
+  /** Phase 18e: draws a ship of the town's culture under sail (else a plain boat is drawn). */
+  underSail?: (at: P3, rot: number, k: number) => void,
 ): void {
   // Where the land ends in a direction (beyond the wall).
   const shoreline = (a: number): number => {
@@ -1417,6 +1419,10 @@ export function drawHarbour(
     const d = Math.max(plan.edge(a), shoreline(a)) + 0.13 + u() * 0.12;
     const x = Math.cos(a) * d;
     const z = Math.sin(a) * d;
-    if (!plan.i.dry(x, z)) drawBoat(pen, style, [x, sea, z], u() * TAU, 0.8 + u() * 0.4, u() < 0.6);
+    if (plan.i.dry(x, z)) continue;
+    const rot = u() * TAU;
+    const k = 0.8 + u() * 0.4;
+    if (u() < 0.6 && underSail) underSail([x, sea, z], rot, k);
+    else drawBoat(pen, style, [x, sea, z], rot, k, false);
   }
 }

@@ -7,6 +7,7 @@
  */
 import * as THREE from 'three';
 import type { Marker, SettlementLook } from '@anno/render';
+import { ship, shipKindFor } from './ships.ts';
 import { groundAt, heightAt, type HeightField } from './heights.ts';
 import {
   box,
@@ -2533,6 +2534,8 @@ export function settlementModel(
       rLand,
     );
 
+  const banner = new THREE.Color(m.color);
+  const bannerRGB: RGB = [banner.r, banner.g, banner.b];
   // A harbour on the side facing the water: more piers and ships with each port level, and more
   // boats in a thriving port (Phase 14a).
   if (look.port && seaDir >= 0) {
@@ -2549,6 +2552,17 @@ export function settlementModel(
       pal.stone,
       gy,
       rng(`${m.id}:harbour`),
+      setting.low
+        ? undefined
+        : (at, rot, k) => {
+            const s = 0.36 * k;
+            const place = new THREE.Matrix4()
+              .makeRotationY(rot)
+              .scale(new THREE.Vector3(s, s, s))
+              .setPosition(at[0], at[1], at[2]);
+            for (const g of ship(shipKindFor(look.group, culture), bannerRGB, 0, 0))
+              parts.push(g.applyMatrix4(place));
+          },
     );
     if (level >= 3) {
       // A lighthouse at the harbour mouth.
@@ -2564,8 +2578,6 @@ export function settlementModel(
     }
   }
   // The realm's banner over the centre.
-  const banner = new THREE.Color(m.color);
-  const bannerRGB: RGB = [banner.r, banner.g, banner.b];
   const poleH = 0.1 + tier * 0.02;
   const px = Math.min(core, R * 0.6) * 0.92;
   const py = gy(px, -px * 0.5);
