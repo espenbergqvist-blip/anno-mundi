@@ -104,7 +104,7 @@ export function drawHouse(
         for (const k of f === 0 && s === 1 ? [0.26] : [-0.27, 0.23]) {
           const a = wd * k - 0.0018;
           const b = wd * k + 0.0018;
-          pen.quad(
+          pen.fine.quad(
             local(a * s, y0, z),
             local(b * s, y0, z),
             local(b * s, y0 + 0.0042, z),
@@ -116,7 +116,14 @@ export function drawHouse(
       if (s === 1) {
         const a = -wd * 0.2 - 0.0022;
         const b = -wd * 0.2 + 0.0022;
-        pen.quad(local(a, 0, z), local(b, 0, z), local(b, 0.008, z), local(a, 0.008, z), DARK, 0.8);
+        pen.fine.quad(
+          local(a, 0, z),
+          local(b, 0, z),
+          local(b, 0.008, z),
+          local(a, 0.008, z),
+          DARK,
+          0.8,
+        );
       }
     }
   };
@@ -153,7 +160,7 @@ export function drawHouse(
           for (const k of [-0.48, -0.05, 0.44]) {
             const a = w * k - 0.0008;
             const b = w * k + 0.0012;
-            pen.quad(
+            pen.fine.quad(
               local(a * s, 0, z),
               local(b * s, 0, z),
               local(b * s, h, z),
@@ -161,7 +168,7 @@ export function drawHouse(
               BEAM,
             );
           }
-          pen.quad(
+          pen.fine.quad(
             local(-w * 0.5 * s, h * 0.52, z),
             local(w * 0.5 * s, h * 0.52, z),
             local(w * 0.5 * s, h * 0.6, z),
@@ -424,7 +431,7 @@ export function drawYards(pen: Pen, plan: TownPlan, style: Style, gy: Ground): v
       const z1 = y.z + Math.sin(b) * y.r;
       const g = gy((x0 + x1) / 2, (z0 + z1) / 2);
       pen.foot = g;
-      pen.box(
+      pen.fine.box(
         [(x0 + x1) / 2, g - 0.002, (z0 + z1) / 2],
         Math.hypot(x1 - x0, z1 - z0),
         0.0062,
@@ -707,9 +714,18 @@ function line(
           top0 + (top1 - top0) * u + dy,
           o0[2] + (o1[2] - o0[2]) * u - oz * s,
         ];
-        face(pen, P(u0, 0, 0), P(u1, 0, 0), P(u1, 0.0036, 0), P(u0, 0.0036, 0), [ox, 0, oz], c, k);
         face(
-          pen,
+          pen.fine,
+          P(u0, 0, 0),
+          P(u1, 0, 0),
+          P(u1, 0.0036, 0),
+          P(u0, 0.0036, 0),
+          [ox, 0, oz],
+          c,
+          k,
+        );
+        face(
+          pen.fine,
           P(u0, 0, 0.002),
           P(u1, 0, 0.002),
           P(u1, 0.0036, 0.002),
@@ -719,7 +735,7 @@ function line(
           k,
         );
         face(
-          pen,
+          pen.fine,
           P(u0, 0.0036, 0.002),
           P(u1, 0.0036, 0.002),
           P(u1, 0.0036, 0),
@@ -736,7 +752,7 @@ function line(
         const u = (q + 0.5) / nM;
         const x = n.x + (m.x - n.x) * u;
         const z = n.z + (m.z - n.z) * u;
-        pen.drum(
+        pen.fine.drum(
           [x, top0 + (top1 - top0) * u - 0.001, z],
           0.0026,
           0,
@@ -1212,7 +1228,7 @@ export function drawTrees(
     if (plan.plots.some((p) => Math.hypot(p.x - x, p.z - z) < p.d * 0.5 + 0.008)) continue;
     const r = 0.0052 + u() * 0.0042;
     pen.foot = NaN;
-    pen.tree([x, gy(x, z), z], r, r * 2.1, dryLand ? TREE_DRY : TREE, DARK, 0.85 + u() * 0.35);
+    pen.fine.tree([x, gy(x, z), z], r, r * 2.1, dryLand ? TREE_DRY : TREE, DARK, 0.85 + u() * 0.35);
     done++;
   }
 }

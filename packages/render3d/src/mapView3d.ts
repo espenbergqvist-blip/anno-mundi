@@ -45,7 +45,7 @@ import { TownSigns } from './townSigns.ts';
 import { Traffic } from './merchants.ts';
 import { Wildlife } from './wildlife.ts';
 import { cloudShade, cloudShow, cloudTime, makeClouds, paperMix } from './clouds.ts';
-import { settlementModel, siegeRing, townRadius } from './settlements.ts';
+import { settlementModel, siegeRing, townDetail, townRadius } from './settlements.ts';
 import { landmarkStage, PILGRIM_TOWNS } from './landmarks.ts';
 import { Wayfarers, type Way } from './wayfarers.ts';
 import { agentModel, lazyArmy } from './armies.ts';
@@ -959,6 +959,11 @@ export async function createMapView3D(host: HTMLElement, opts: MapViewOptions): 
       if (k instanceof THREE.Mesh) (k.geometry as THREE.BufferGeometry).dispose();
     });
   }
+  // If the browser takes the graphics chip away (a sleeping laptop), towns are made afresh after.
+  renderer.domElement.addEventListener('webglcontextlost', () => {
+    for (const [, o] of markerObjs) dropModel(o);
+    dirty = true;
+  });
   function trimModels(): void {
     if (modelsBuilt <= MODELS_KEPT) return;
     const far = [...markerObjs.values()]
@@ -984,6 +989,7 @@ export async function createMapView3D(host: HTMLElement, opts: MapViewOptions): 
     const showModels = cam.dist < MODEL_DIST;
     const waiting: { o: { obj: THREE.Object3D; x: number; z: number }; d: number }[] = [];
     const reach = cam.dist * 1.6 + 12;
+    const fine = ppt() > 36;
     for (const [, o] of markerObjs) {
       // Speed pass 3: a marker's matrix is worked out again only when it moves to another copy of
       // the world (three.js recomposed all 1,500 every frame), and only markers with a model built
@@ -998,6 +1004,10 @@ export async function createMapView3D(host: HTMLElement, opts: MapViewOptions): 
         if (d < reach) waiting.push({ o, d });
       }
       o.obj.visible = showModels && o.obj.userData['built'] === true;
+      if (o.obj.visible && o.obj.userData['fine'] !== fine) {
+        o.obj.userData['fine'] = fine;
+        for (const c of o.obj.children) if (c.userData['town'] === true) townDetail(c, fine);
+      }
     }
     // Build town models near the view, nearest first, a few per frame (at least two, and more
     // while there is time), so the towns the player is looking at never wait for distant ones.
@@ -1005,8 +1015,10 @@ export async function createMapView3D(host: HTMLElement, opts: MapViewOptions): 
       waiting.sort((a, b) => a.d - b.d);
       const began = performance.now();
       let n = 0;
+      // (Counted in corners too: sending a big city to the graphics chip takes time of its own.)
+      let corners = 0;
       for (const { o } of waiting) {
-        if (n >= 2 && performance.now() - began > 5) break;
+        if (n >= 1 && (corners > 45_000 || (n >= 2 && performance.now() - began > 4))) break;
         n++;
         const mk = o.obj.userData['marker'] as Marker;
         const m = !mk.look
@@ -1025,8 +1037,21 @@ export async function createMapView3D(host: HTMLElement, opts: MapViewOptions): 
           low: isLow(),
         });
         model.userData['town'] = true;
+        // Nothing reads a town's shape again once the graphics chip has it: free the copy.
+        model.traverse((k) => {
+          if (!(k instanceof THREE.Mesh)) return;
+          const g = k.geometry as THREE.BufferGeometry;
+          corners += g.getAttribute('position').count;
+          if (!g.boundingSphere) g.computeBoundingSphere();
+          for (const a of Object.values(g.attributes))
+            (a as THREE.BufferAttribute).onUpload(function (this: { array: unknown }) {
+              this.array = null;
+            } as unknown as () => void);
+        });
         o.obj.add(model);
         o.obj.userData['built'] = true;
+        o.obj.userData['fine'] = fine;
+        townDetail(model, fine);
         modelsBuilt++;
         o.obj.visible = true;
       }

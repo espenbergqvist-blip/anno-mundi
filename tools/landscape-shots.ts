@@ -305,6 +305,12 @@ const SHOTS: {
   place('great_zimbabwe', 260, 1300),
   place('kilwa', 260, 1400),
   place('kaifeng', 260, 1100),
+  place('venice', 260, 1000),
+  place('venice', 260, 1200),
+  place('khajuraho', 260, 1000),
+  place('khajuraho', 260, 1100),
+  place('mainz', 260, 1000),
+  place('mainz', 260, 1200),
   ...(
     [
       ['england', -1, 52.3],

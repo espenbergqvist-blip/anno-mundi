@@ -14,6 +14,25 @@
 - Two computer-only games played on to 1450 (seeds 1 and 4) end in a valid state: 10 and 8 holy wars reached their goal (of about 50 called in each), the movements began near their historical dates, the churches parted in 1043 and 1044 and were reconciled twice in one game, and a reformed church came about once (1440). Late turns took about 1.2 s (not compared with 18b).
 - Simplified: each realm decides for its whole land, not town by town; a ruler of a single town gathers no volunteers; Avignon's court sits at Arles, since Avignon is not in the game.
 
+**Part 18e: armies, ships, effects, windows** (branch `phase-18e`; playtest `docs/PLAYTEST_PHASE_18e.md`; pictures `docs/mockups/phase18e/`; notes `docs/ARCHITECTURE.md` §48).
+- G10 people, horses, camels, elephants and engines with proper proportions, dressed by culture and kind of troop; legs step on the march; more figures for larger armies; a standard with the realm's colour and a number plate. Armies of realms in a holy war fly a second pennant (a cross for the Christian churches, one plain colour for other faiths).
+- G11 eight kinds of ship with curved hulls and filled sails, small traders and fishing boats, wakes. The siege camp grows with the siege works in the rules: timber, then ladders and screens, a stone-thrower, a ram, and towers when all is ready.
+- G12 rain and snow under the weather fronts already on the map; a squall, dust or cold over the player's own forces when the rules say weather struck them. Off on Low (fronts), with reduced motion and on the political map. No gore.
+- G13 portraits and event pictures painted with light and shade in the same manuscript style; town names stand below the town; the top bar, side panels and small map take less room; small text never falls below about 10.5 real pixels.
+- Also mended: the level numbers on building icons were light on cream in the dark look and could not be read.
+- The rules did not change: every file in `packages/sim`, `packages/ai` and `data` is byte for byte the same as before this part.
+- Speed on this Mac, old and new in turn, three rounds after the last change: 58–60 fps in both; worst frame 26–39 ms new, 27–52 ms old. An earlier build of this part stuttered once (270 ms) because it made a dozen armies in one picture; it now stops after 3 ms. Title shown after about 0.50 s, as before.
+- Known limits: the weather squall shows only over the player's own forces; on a screen narrower than about 2,150 px at 100% the top bar still takes two rows.
+
+**Part 18c: towns, famous buildings, life** (branch `phase-18c`; playtest `docs/PLAYTEST_PHASE_18c.md`; pictures and full figures `docs/mockups/phase18c/`; notes `docs/ARCHITECTURE.md` §47).
+- G7 every town has its own plan by people, size, land and coast: walls with gates where the roads arrive, streets, close-packed quarters, houses outside the gates, fields, harbours. Snow, field colours and fog of war now reach the towns.
+- G8 147 settlements have famous buildings of their own, made in code; those begun after 1000 wait for their year. All dates are model knowledge `[U]`. No holy persons are shown; Mecca is architecture only.
+- G9 pilgrims and ox carts on the roads near towns, half as many on Low, standing still with reduced motion.
+- The rules did not change: golden hash unchanged within this part, `packages/sim`, `packages/ai` and `data` untouched.
+- Speed against 18a on this Mac (middle of four rounds in turn): High 60 → 60 fps far and middle; with the processor slowed four times Medium 35 → 36 far and 60 → 58 middle, Low 41 → 42 and 60 → 60. While other heavy work ran, the new build was often slower zoomed out (36 against 51 fps on High). Memory on High about 610 MB against 800 MB.
+- Great buildings on a slope now stand on a terrace (the court at Mecca had half sunk into the hill).
+- Known limits: Venice is an ordinary coastal town, not a city on islands, and its tower comes too early; Baghdad's great mosque keeps one form; when a new great building appears its town is laid out afresh; from the farthest view towns of one region look alike.
+
 **Part 18b: leaders, holy sites, pilgrimage** (branch `phase-18b`; playtest `docs/PLAYTEST_PHASE_18b.md`; pictures `docs/mockups/phase18b/`; notes `docs/ARCHITECTURE.md` §45).
 - R1 leaders: nine religious offices (four extended, five new) with a named, living holder: age, nature, Piety, a wish, succession, elections that realms can support with coin, exile and captivity when the seat is lost.
 - R2 faiths without one leader: seven forms of authority (head, council, monasteries, temples, royal cult, oracles, ancestors), each with its own rite and words. Every realm now has a standing.

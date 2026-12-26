@@ -205,19 +205,26 @@ export const LANDMARKS: Readonly<Record<string, readonly Landmark[]>> = {
     inside(0.05, () => rotunda()),
   ],
   venice: [
-    centre(0.085, () =>
-      join(
-        domed({ W: 0.082, H: 0.036, domes: 5, wall: C.brick }),
-        put(
-          [
-            part(box(0.018, 0.12, 0.018), C.brick, [0, 0, 0]),
-            part(cone(0.0135, 0.03, 4), C.greenTile, [0, 0.12, 0], Math.PI / 4),
-          ],
-          0.075,
-          0,
-          0.045,
+    // The five-domed church was finished in the 1090s; a plainer one stood before it.
+    centre(0.07, () => domed({ W: 0.06, H: 0.03, domes: 1, wall: C.brick, dome: C.tile }), {
+      until: 1093,
+    }),
+    centre(
+      0.085,
+      () =>
+        join(
+          domed({ W: 0.082, H: 0.036, domes: 5, wall: C.brick }),
+          put(
+            [
+              part(box(0.018, 0.12, 0.018), C.brick, [0, 0, 0]),
+              part(cone(0.0135, 0.03, 4), C.greenTile, [0, 0.12, 0], Math.PI / 4),
+            ],
+            0.075,
+            0,
+            0.045,
+          ),
         ),
-      ),
+      { from: 1094 },
     ),
   ],
   paris: [
@@ -328,17 +335,21 @@ export const LANDMARKS: Readonly<Record<string, readonly Landmark[]>> = {
     ),
   ],
   mainz: [
-    centre(0.11, () =>
-      church({
-        L: 0.17,
-        W: 0.066,
-        H: 0.048,
-        towers: 'cross',
-        spire: 'cone',
-        transept: true,
-        wall: C.red,
-        roof: C.slate,
-      }),
+    centre(0.09, oldMinster({ wall: C.red }), { until: 1136 }),
+    centre(
+      0.11,
+      () =>
+        church({
+          L: 0.17,
+          W: 0.066,
+          H: 0.048,
+          towers: 'cross',
+          spire: 'cone',
+          transept: true,
+          wall: C.red,
+          roof: C.slate,
+        }),
+      { from: 1137 },
     ),
   ],
   speyer: [
@@ -359,13 +370,20 @@ export const LANDMARKS: Readonly<Record<string, readonly Landmark[]>> = {
     ),
   ],
   cluny: [
-    centre(0.11, () =>
-      church({ L: 0.17, W: 0.062, H: 0.046, towers: 'cross', spire: 'needle', transept: true }),
+    centre(0.09, oldMinster({ transept: true }), { until: 1129 }),
+    centre(
+      0.11,
+      () =>
+        church({ L: 0.17, W: 0.062, H: 0.046, towers: 'cross', spire: 'needle', transept: true }),
+      { from: 1130 },
     ),
   ],
   tours: [
-    centre(0.1, () =>
-      church({ L: 0.15, W: 0.06, H: 0.044, towers: 'front', transept: true, roof: C.slate }),
+    centre(0.08, oldMinster({ L: 0.1 }), { until: 1013 }),
+    centre(
+      0.1,
+      () => church({ L: 0.15, W: 0.06, H: 0.044, towers: 'front', transept: true, roof: C.slate }),
+      { from: 1014 },
     ),
   ],
   santiago: [
@@ -703,16 +721,28 @@ export const LANDMARKS: Readonly<Record<string, readonly Landmark[]>> = {
         ),
       ),
     ),
-    inside(0.05, () =>
-      join(
-        rotunda(0.026),
-        put(
-          church({ L: 0.036, W: 0.03, H: 0.022, towers: 'front', spire: 'flat', wall: C.sand }),
-          -0.034,
-          0,
-          0,
+    inside(
+      0.05,
+      () =>
+        join(
+          rotunda(0.026),
+          put(church({ L: 0.036, W: 0.03, H: 0.022, towers: 'none', wall: C.sand }), -0.034, 0, 0),
         ),
-      ),
+      { until: 1159 },
+    ),
+    inside(
+      0.05,
+      () =>
+        join(
+          rotunda(0.026),
+          put(
+            church({ L: 0.036, W: 0.03, H: 0.022, towers: 'front', spire: 'flat', wall: C.sand }),
+            -0.034,
+            0,
+            0,
+          ),
+        ),
+      { from: 1160 },
     ),
   ],
   tiberias: [
@@ -847,8 +877,7 @@ export const LANDMARKS: Readonly<Record<string, readonly Landmark[]>> = {
         H: 0.028,
         domes: 1,
         wall: C.brick,
-        dome: C.turquoise,
-        iwan: true,
+        dome: C.brick,
         minarets: [{ x: 0.4, z: 0.6, h: 0.13, kind: 'ringed' }],
       }),
     ),
@@ -893,16 +922,14 @@ export const LANDMARKS: Readonly<Record<string, readonly Landmark[]>> = {
     ),
   ],
   qom: [
-    centre(0.07, () =>
-      join(shrine(0.036, C.mud, C.turquoise), precinct(0.1, 0.1, 0.014, C.mud, 0.005)),
-    ),
+    centre(0.07, () => join(shrine(0.036, C.mud, C.lime), precinct(0.1, 0.1, 0.014, C.mud, 0.005))),
   ],
   tus: [
     centre(0.08, () =>
       join(
-        shrine(0.044, C.brick, C.turquoise),
+        shrine(0.044, C.brick, C.brick),
         precinct(0.12, 0.12, 0.016, C.brick, 0.006),
-        put(minaret('ringed', 0.085, C.brick, C.turquoise), 0.042, 0, 0.042),
+        put(minaret('ringed', 0.085, C.brick), 0.042, 0, 0.042),
       ),
     ),
   ],
@@ -978,9 +1005,8 @@ export const LANDMARKS: Readonly<Record<string, readonly Landmark[]>> = {
         D: 0.14,
         H: 0.028,
         domes: 1,
-        iwan: true,
         wall: C.brick,
-        dome: C.turquoise,
+        dome: C.brick,
       }),
     ),
   ],
@@ -1287,11 +1313,16 @@ export const LANDMARKS: Readonly<Record<string, readonly Landmark[]>> = {
     inside(0.04, () => stupa(0.02, 'dome', C.red, 2)),
   ],
   khajuraho: [
-    centre(0.13, temple(0.16, C.sand, 3, true)),
-    inside(0.075, temple(0.11, C.sand, 2, true)),
-    inside(0.062, temple(0.09, C.sand, 2)),
+    centre(0.09, temple(0.12, C.sand, 2, true), { until: 1029 }),
+    centre(0.1, temple(0.13, C.sand, 3, true), { from: 1030 }),
+    inside(0.055, temple(0.085, C.sand, 2, true)),
+    inside(0.05, temple(0.075, C.sand, 2)),
   ],
-  bhubaneswar: [centre(0.13, temple(0.17, C.sand, 3)), inside(0.045, temple(0.09, C.sand, 1))],
+  bhubaneswar: [
+    centre(0.075, temple(0.1, C.sand, 1), { until: 1059 }),
+    centre(0.13, temple(0.17, C.sand, 3), { from: 1060 }),
+    inside(0.045, temple(0.09, C.sand, 1)),
+  ],
   puri: [
     centre(0.055, temple(0.08, C.sand, 1), { until: 1160 }),
     centre(
@@ -1891,7 +1922,10 @@ export const LANDMARKS: Readonly<Record<string, readonly Landmark[]>> = {
     ),
   ],
   etowah: [centre(0.085, () => mound(0.13, 0.044, 2))],
-  moundville: [centre(0.08, () => mound(0.12, 0.04, 1)), inside(0.04, () => mound(0.06, 0.02, 1))],
+  moundville: [
+    centre(0.08, () => mound(0.12, 0.04, 1), { from: 1120 }),
+    inside(0.04, () => mound(0.06, 0.02, 1), { from: 1120 }),
+  ],
   chaco: [centre(0.1, () => greatHouse(0.092)), outside(0.06, () => greatHouse(0.05))],
   chichenitza: [
     centre(0.095, () =>
@@ -1973,21 +2007,24 @@ export const LANDMARKS: Readonly<Record<string, readonly Landmark[]>> = {
     ),
   ],
   mitla: [
-    centre(0.07, () =>
-      join(
-        ...[0, 1, 2].map((i) =>
-          put(
-            [
-              part(box(0.07, 0.008, 0.02), C.pale, [0, 0, -0.04]),
-              part(box(0.064, 0.013, 0.016), C.sand, [0, 0.008, -0.04]),
-            ],
-            0,
-            0,
-            0,
-            (i * Math.PI) / 2,
+    centre(
+      0.07,
+      () =>
+        join(
+          ...[0, 1, 2].map((i) =>
+            put(
+              [
+                part(box(0.07, 0.008, 0.02), C.pale, [0, 0, -0.04]),
+                part(box(0.064, 0.013, 0.016), C.sand, [0, 0.008, -0.04]),
+              ],
+              0,
+              0,
+              0,
+              (i * Math.PI) / 2,
+            ),
           ),
         ),
-      ),
+      { from: 1200 },
     ),
   ],
   cozumel: [
