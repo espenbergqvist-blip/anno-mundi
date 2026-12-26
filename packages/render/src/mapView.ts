@@ -144,6 +144,8 @@ export interface MapView {
    * (tile centres at +0.5); drawn as a chain of sand shoals in shallow water. An empty list removes them.
    */
   setCauseways?(segments: readonly (readonly [number, number, number, number])[]): void;
+  /** Phase 18c: the game year, for famous buildings that stand only in some years (3D map). */
+  setYear?(year: number): void;
   /**
    * Phase 17c-1 (J1): the map's river flags changed (a river changed course) around these tiles;
    * redraw the rivers there.

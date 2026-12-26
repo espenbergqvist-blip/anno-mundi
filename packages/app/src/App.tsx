@@ -1314,6 +1314,7 @@ export function App({ map, worker }: { map: MapInput; worker: Comlink.Remote<Wor
     viewRef.current?.setSeason?.(game.season);
     // Phase 17a (M5): the causeway to Sri Lanka, until the sea breaks it.
     viewRef.current?.setCauseways?.(game.causeways);
+    viewRef.current?.setYear?.(game.year); // (Phase 18c: famous buildings of the time)
     // Phase 17c-1 (J1): rivers that change course run where they ran in this year.
     const key = riverTracks.map((r) => courseIn(r, game.year).id).join('|');
     if (key !== riverKeyRef.current) {

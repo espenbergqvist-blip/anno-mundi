@@ -403,6 +403,12 @@ export class Wildlife {
     this.low = low;
   }
 
+  /** Less motion asked for: the herds and boats stand still and no birds hang in the air. */
+  setStill(still: boolean): void {
+    this.still = still;
+  }
+  private still = false;
+
   private seen(tile: number): boolean {
     return this.fogOn.value === 0 || (this.fog[tile] ?? 0) > 127;
   }
@@ -450,7 +456,7 @@ export class Wildlife {
           const dirX = Math.cos(drift);
           const dirZ = Math.cos(drift * 0.77 + 1.3) * 0.77;
           const heading = Math.atan2(-dirZ, dirX);
-          const spread = h.kind === Herd.Sheep ? 0.1 : h.kind === Herd.Horse ? 0.22 : 0.17;
+          const spread = h.kind === Herd.Sheep ? 0.09 : h.kind === Herd.Horse ? 0.2 : 0.15;
           for (let k = 0; k < h.n && na[h.kind]! < MAX_ANIMALS; k++) {
             const hs = hash(h.tile * 53 + k);
             const ang = hs * Math.PI * 2;
@@ -462,7 +468,7 @@ export class Wildlife {
             const y = groundAt(this.f, x, z);
             if (y < 0.012) continue;
             const yaw = heading + (hash(h.tile * 61 + k) - 0.5) * 2.2 + Math.sin(own * 0.5) * 0.3;
-            const sc = (h.kind === Herd.Sheep ? 1.4 : 1.5) * (0.9 + hs * 0.2) * herdGrow;
+            const sc = (h.kind === Herd.Sheep ? 0.95 : 1) * (0.9 + hs * 0.2) * herdGrow;
             this.q.setFromAxisAngle(THREE.Object3D.DEFAULT_UP, yaw);
             this.m.compose(this.p.set(x, y, z), this.q, this.s.set(sc, sc, sc));
             const n = na[h.kind]!;
@@ -472,7 +478,7 @@ export class Wildlife {
             na[h.kind] = n + 1;
           }
         }
-        for (const fl of this.flocks.get(b) ?? []) {
+        for (const fl of this.still ? [] : (this.flocks.get(b) ?? [])) {
           const fx = wrap(fl.x);
           if (!near(fx, fl.z) || !this.seen(fl.tile)) continue;
           const ground = groundAt(this.f, fl.x, fl.z);

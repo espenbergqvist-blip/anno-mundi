@@ -987,3 +987,11 @@ Display only, in `packages/render3d`, `packages/render` types and the app's map 
 - **Achievements and Chronicle** read the events only; `EventLabels.faiths` carries each human realm's present faith to the text layer.
 - **Save format 25**, migration `MIGRATIONS[24]`, fixture `tests/fixtures/save_v24.json` (made with the 18b code).
 - `?seed=` in the address fixes a new game's seed (for tests of online games).
+
+## 47. Phase 18c implementation notes (26 December 2026): towns, landmarks, life
+
+- Display only: `packages/render3d`. `townPlan.ts` lays out a town from its id, culture, size, land and roads (the same town always gives the same plan); `townBuild.ts` draws it with the pen of `pen.ts`; `settlements.ts` joins the pieces.
+- `landmarks.ts` holds the famous buildings as kits, each with the year it appears (`landmarkStage`). When a stage changes, the map drops that town's model and builds it again.
+- Town materials share the ground's season, snow and fog values (`linkTownSeasons`), so roofs and fields follow the land.
+- `wayfarers.ts` moves pilgrims and carts along the drawn roads from the clock alone; nothing is simulated.
+- A town's shapes are freed from the page's memory once the graphics chip has them; `MODELS_KEPT` limits how many towns stay built.
