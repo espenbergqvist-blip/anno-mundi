@@ -1,7 +1,7 @@
 # PROGRESS
 
 ## Current phase
-**Phase 18, "Faith and Splendour"** (owner request, 26 December 2026; prompt `docs/PHASE18_PROMPT.md`, plan `docs/PHASE18_PLAN.md`). Five parts, each stopping for the owner's "approved": 18a land, water, light · 18b religious leaders and holy sites · 18c towns and landmarks · 18d holy wars and reform · 18e armies, ships, effects.
+**Phase 18, "Faith and Splendour"** (owner request, 26 December 2026; prompt `docs/PHASE18_PROMPT.md`, plan `docs/PHASE18_PLAN.md`). **All five parts are live (26 December 2026)**: the owner asked for them to be finished and published overnight without stopping between parts. Tags `phase-18a` to `phase-18e`. The five parts: 18a land, water, light · 18b religious leaders and holy sites · 18c towns and landmarks · 18d holy wars and reform · 18e armies, ships, effects.
 
 **Part 18d: holy wars, reform, schism** (branch `phase-18d`; playtest `docs/PLAYTEST_PHASE_18d.md`; pictures `docs/mockups/phase18d/`; notes `docs/ARCHITECTURE.md` §46).
 - R8 holy wars are campaigns: a cause and a goal, a card to answer (march, send coin, promise, decline), volunteers, passage through friendly lands, long roads, quarrels, turning aside, a count of what each realm did, spoils shared by it, and the victor's choice for the town (keep, new realm, give, return). The defender can fortify, seek a truce, open the holy places or call on his own faith. Rulers in good standing can ask for one.
