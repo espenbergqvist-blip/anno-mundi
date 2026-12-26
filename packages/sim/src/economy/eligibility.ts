@@ -87,7 +87,7 @@ export function checkBuild(
           ((allSettlements[id]!.buildings[chainId] ?? 0) > 0 ||
             allSettlements[id]!.buildQueue.some((q) => q.chain === chainId)),
       );
-    if (elsewhere) return fail('already built elsewhere in the realm');
+    if (elsewhere) return fail(BUILT_ELSEWHERE);
   }
   if (chainId === 'stables' && culture && !culture.hasHorses && !culture.hasCamels)
     return fail('no horses or camels');
@@ -116,6 +116,9 @@ export function checkBuild(
     turns: buildTurns(lv.years, pacing),
   };
 }
+
+/** Why a building allowed once in a realm (a landmark, a great foundation) cannot be built again. */
+export const BUILT_ELSEWHERE = 'already built elsewhere in the realm';
 
 /** Why a second faith's temple cannot be built (Phase 17a, M10). */
 export const OTHER_FAITH = 'a place of worship of another faith stands here';

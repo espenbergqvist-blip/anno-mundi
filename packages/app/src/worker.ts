@@ -22,6 +22,7 @@ import {
 import {
   religionOf,
   MAX_NAME_LENGTH,
+  BUILT_ELSEWHERE,
   OTHER_FAITH,
   ownershipProblem,
   type SessionInfo,
@@ -968,7 +969,10 @@ function settlementDetail(id: string) {
                 o.reason !== 'that faith is not present' &&
                 // Owner request (22 December 2026): once a faith's place of worship stands (or is
                 // being built), other faiths' places of worship are not listed at all.
-                o.reason !== OTHER_FAITH),
+                o.reason !== OTHER_FAITH &&
+                // Owner request (26 December 2026): a building allowed once in the realm is not
+                // listed in the other towns once it stands (or is being built) in one.
+                o.reason !== BUILT_ELSEWHERE),
           )
           .map((o) => ({
             chain: o.chain,
