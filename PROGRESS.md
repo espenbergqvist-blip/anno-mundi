@@ -9,7 +9,9 @@
 - R9 seventeen movements with visible causes and five answers; two of them may become a reformed church from about 1370. R10 the churches of Rome and Constantinople drift apart year by year; rulers can calm, sharpen or mend it; rival claimants whom each realm recognises or not. R11 five policies towards people of other faiths; a ruler may take a faith many of his people hold, at a price.
 - R12 computer rulers use all of it within the same effort limit. R13 two ambitions open to every realm, six achievements, Chronicle, turn summary, advisor, encyclopedia, sounds, a line at the end of the campaign.
 - **Save format 25**, with a migration and a format-24 fixture. Golden hash 6d497e5c95563e41 → 73864a0caea190f6 on purpose: new state and new rules.
-- BALANCE_LINE
+- Balance, 18b against 18d, computer-only games of 220 turns (seeds 1 and 4): wars 230 → 238 and 244 → 255; towns taken 1,169 → 1,170 and 1,162 → 1,310; bankruptcies 84 → 177 and 96 → 87; riots 362 → 95 and 245 → 151. Of the 177 bankruptcies 105 are one realm, Gascony, reduced to a single small town whose court costs more than it earns; landless realms did the same before.
+- Speed of a computer turn, run side by side: first 60 turns 242 → 250, 244 → 263 and 322 → 333 ms (seeds 1, 4, 7); 220 turns 1,105 → 1,064 and 1,030 → 1,120 ms. The worst is 9% slower (the limit was 10%).
+- Holy wars that reach their goal are rare in computer-only games: none to two in the first century.
 - Simplified: each realm decides for its whole land, not town by town; a ruler of a single town gathers no volunteers; Avignon's court sits at Arles, since Avignon is not in the game.
 
 **Part 18b: leaders, holy sites, pilgrimage** (branch `phase-18b`; playtest `docs/PLAYTEST_PHASE_18b.md`; pictures `docs/mockups/phase18b/`; notes `docs/ARCHITECTURE.md` §45).
