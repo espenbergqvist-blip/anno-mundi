@@ -68,6 +68,10 @@ test('at war with Bulgaria: form an army, march, and storm a settlement', async 
     const before = await page.getByTestId('turn').textContent();
     await page.getByTestId('end-turn').click();
     await expect(page.getByTestId('turn')).not.toHaveText(before ?? '');
+    // A realm event may ask a question meanwhile, over the town; leave it for later.
+    await page.waitForTimeout(800);
+    const later = page.getByRole('button', { name: 'Decide later' });
+    if (await later.isVisible()) await later.click();
     const sp = await settlementPos(page, 'sredets');
     await page.mouse.click(sp!.x, sp!.y, { button: 'right' });
     await page.waitForTimeout(1500);
@@ -165,6 +169,10 @@ test('a besieged city shows a siege ring on the map (owner request, Phase 7)', a
     const before = await page.getByTestId('turn').textContent();
     await page.getByTestId('end-turn').click();
     await expect(page.getByTestId('turn')).not.toHaveText(before ?? '');
+    // A realm event may ask a question meanwhile, over the town; leave it for later.
+    await page.waitForTimeout(800);
+    const later = page.getByRole('button', { name: 'Decide later' });
+    if (await later.isVisible()) await later.click();
     const sp = await settlementPos(page, 'sredets');
     await page.mouse.click(sp!.x, sp!.y, { button: 'right' });
     await page.waitForTimeout(1500);
