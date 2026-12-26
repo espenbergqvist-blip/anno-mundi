@@ -33,6 +33,7 @@ import {
   settlementsOf,
   stableIds,
   type World,
+  religionOf,
 } from '@anno/sim';
 import type { Budget } from './budget.ts';
 import type { Plan } from './militaryAi.ts';
@@ -184,7 +185,7 @@ export function planAgents(
   const fs = s.factions[faction];
   if (!fs) return { commands: out, state: s, events };
   const owned = settlementsOf(s.settlements, faction);
-  const religion = world.factions[faction]?.religion ?? '';
+  const religion = religionOf(world, s, faction) ?? '';
 
   // Recruit one agent a turn while the treasury holds a reserve.
   const reserve = Math.max(
@@ -262,6 +263,27 @@ export function planAgents(
             action: 'counter',
             targetId: id,
           });
+    } else if (agent.kind === 'cleric') {
+      // Phase 18b: calm an uneasy town of one's own, or argue the faith's case where few hold it.
+      for (const id of settlementsAround(world, agent.tile)) {
+        const st = s.settlements[id];
+        if (!st || st.owner !== faction) continue;
+        const action =
+          st.order < 7000
+            ? 'calm'
+            : (st.religion[religion] ?? 0) < 7000 ||
+                s.faith.movements.some((m) => (m.towns[id] ?? 0) >= 40)
+              ? 'debate'
+              : null;
+        if (action)
+          tries.push({
+            type: 'AgentAction',
+            factionId: faction,
+            agentId: aid,
+            action,
+            targetId: id,
+          });
+      }
     }
     let acted = false;
     for (const cmd of tries) {

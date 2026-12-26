@@ -455,6 +455,7 @@ export interface SettingsView {
   graphics: 'auto' | 'high' | 'medium' | 'low';
   /** Phase 14b: the camera flies to great moments (3D map). */
   cinematics: boolean;
+  faithCards: 'all' | 'important' | 'mine';
   /** Phase 12a: the look of the interface. */
   theme: 'lacquer' | 'vellum' | 'clean';
   /** Phase 15b: a courtier's hints (on by default). */
@@ -641,6 +642,19 @@ export function SettingsDialog({
             />
           </>
         )}
+        <label htmlFor="set-faith-cards">{t('settings.faithCards')}</label>
+        <select
+          id="set-faith-cards"
+          value={value.faithCards}
+          onChange={(e) =>
+            onChange({ ...value, faithCards: e.target.value as SettingsView['faithCards'] })
+          }
+          data-testid="set-faith-cards"
+        >
+          <option value="all">{t('settings.faithCards.all')}</option>
+          <option value="important">{t('settings.faithCards.important')}</option>
+          <option value="mine">{t('settings.faithCards.mine')}</option>
+        </select>
         <label htmlFor="set-reports" title={t('settings.offerReportsHint')}>
           {t('settings.offerReports')}
         </label>

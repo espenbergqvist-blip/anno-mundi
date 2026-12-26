@@ -24,6 +24,7 @@ import {
   type Command,
   type GameState,
   type World,
+  religionOf,
 } from '@anno/sim';
 import { seenBy } from './workerVis.ts';
 import { factionById, religionById, settlementById } from './staticData.ts';
@@ -218,9 +219,14 @@ export function candidates(
     );
 }
 
-export function agentKindName(world: World, faction: string, kind: AgentKind): string | null {
+export function agentKindName(
+  world: World,
+  s: GameState,
+  faction: string,
+  kind: AgentKind,
+): string | null {
   if (kind !== 'cleric') return null;
-  const religion = world.factions[faction]?.religion;
+  const religion = religionOf(world, s, faction);
   return religion ? (religionById.get(religion)?.clericName ?? null) : null;
 }
 
@@ -290,8 +296,12 @@ export function agentDetail(world: World, s: GameState, id: string, me: string |
     const allowed = AGENT_ACTIONS[a.kind] as readonly AgentActionKind[];
     for (const sid of sortedIds(world.settlementTile)) {
       const st = s.settlements[sid];
-      if (!st || st.owner === a.owner || !near(world.settlementTile[sid]!)) continue;
+      if (!st || !near(world.settlementTile[sid]!)) continue;
       const name = settlementById.get(sid)?.name ?? sid;
+      // Phase 18b: clerics work in towns, their own ruler's too.
+      if (allowed.includes('calm') && st.owner === a.owner) add('calm', sid, name);
+      if (allowed.includes('debate')) add('debate', sid, name);
+      if (st.owner === a.owner) continue;
       if (allowed.includes('bribeSettlement')) add('bribeSettlement', sid, name);
       if (allowed.includes('infiltrate')) add('infiltrate', sid, name);
       if (allowed.includes('sabotage'))
@@ -319,7 +329,7 @@ export function agentDetail(world: World, s: GameState, id: string, me: string |
   return {
     id: a.id,
     kind: a.kind,
-    clericName: agentKindName(world, a.owner, a.kind),
+    clericName: agentKindName(world, s, a.owner, a.kind),
     name: a.name,
     owner: a.owner,
     ownerName: factionName(a.owner),
@@ -375,7 +385,7 @@ export function agentOptions(world: World, s: GameState, settlementId: string, m
     const reason = validateCommand(world, s, cmd);
     return {
       kind,
-      clericName: agentKindName(world, me, kind),
+      clericName: agentKindName(world, s, me, kind),
       cost: world.agents.costByKind[AGENT_KINDS.indexOf(kind)] ?? 0,
       upkeep: world.agents.upkeepByKind[AGENT_KINDS.indexOf(kind)] ?? 0,
       cap: agentCap(world, s, me),

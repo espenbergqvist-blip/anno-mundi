@@ -93,6 +93,22 @@ export const CHRONICLE_VARIANTS: Readonly<Record<string, number>> = {
   'outcome.defeat': 1,
   'outcome.ended': 1,
   ambition: 2,
+  'leader.new': 2,
+  'leader.friend': 2,
+  'censured.2': 2,
+  'censured.3': 2,
+  'holySite.taken': 2,
+  'holySite.sacked': 2,
+  'pilgrimage.home': 2,
+  'pilgrimage.ill': 2,
+  'holyWarEnd.won': 2,
+  'holyWarEnd.failed': 2,
+  'holyWarEnd.agreed': 2,
+  'movement.came': 2,
+  'movement.church': 2,
+  rival: 2,
+  healed: 2,
+  converted: 2,
 };
 /** Ways of opening a year: `chronicle.firstOfYear.<1..n>` ("In the year 1006" …). */
 export const YEAR_OPENERS = 3;
@@ -114,7 +130,7 @@ const seedOf = (e: ChronicleEntryView) =>
   phraseSeed(e.turn, e.kind, e.realm, e.a, e.b, e.c, e.settlement, e.character, e.n);
 
 /** The locale key family of an entry: kind plus sub-kind where the kind has several. */
-export function variantKey(e: Pick<ChronicleEntryView, 'kind' | 'a' | 'n'>): string {
+export function variantKey(e: Pick<ChronicleEntryView, 'kind' | 'a' | 'b' | 'n'>): string {
   switch (e.kind) {
     case 'reign':
       return `reign.${e.a ?? 'start'}`;
@@ -126,6 +142,18 @@ export function variantKey(e: Pick<ChronicleEntryView, 'kind' | 'a' | 'n'>): str
       return e.n === 2 ? 'captured.massacred' : e.n ? 'captured.sacked' : 'captured.plain';
     case 'plague':
       return (e.n ?? 1) > 1 ? 'plague.many' : 'plague.one';
+    case 'leader':
+      return e.b ? 'leader.friend' : 'leader.new';
+    case 'censured':
+      return e.n === 3 ? 'censured.3' : 'censured.2';
+    case 'holySite':
+      return e.n ? 'holySite.sacked' : 'holySite.taken';
+    case 'pilgrimage':
+      return e.a === 'ill' ? 'pilgrimage.ill' : 'pilgrimage.home';
+    case 'holyWarEnd':
+      return `holyWarEnd.${e.b === 'won' || e.b === 'agreed' ? e.b : 'failed'}`;
+    case 'movement':
+      return e.n ? 'movement.church' : 'movement.came';
     case 'goal':
       return `goal.${e.a ?? 'settlements'}`;
     case 'outcome':
@@ -229,6 +257,21 @@ export function entryClause(e: ChronicleEntryView, v: ChronicleView): string {
       break;
     case 'ambition':
       params['what'] = v.labels[`ambition:${e.a}`] ?? e.a ?? '';
+      break;
+    case 'movement':
+      params['what'] = v.labels[`movement:${e.a}`] ?? e.a ?? '';
+      break;
+    case 'converted':
+      params['what'] = v.labels[`faith:${e.b}`] ?? e.b ?? '';
+      break;
+    case 'leader':
+    case 'rival':
+    case 'censured':
+      params['office'] = v.labels[`office:${e.a}`] ?? e.a ?? '';
+      break;
+    case 'holySite':
+    case 'pilgrimage':
+      params['site'] = v.labels[`site:${e.c}`] ?? e.c ?? '';
       break;
     case 'building':
       params['what'] = v.labels[`building:${e.a}:${e.n ?? 1}`] ?? e.a ?? '';

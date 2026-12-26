@@ -22,6 +22,7 @@ import {
   withRelation,
   type Relation,
 } from './relations.ts';
+import { religionOf } from '../religion/realmReligion.ts';
 
 export type DiplomacyEvent =
   | { type: 'TreatyBroken'; by: string; with: string; treaty: string }
@@ -81,8 +82,8 @@ export function onWarDeclared(
   s = remember(world, s, target, by, 'warDeclared', mem.warDeclared);
   if (broken) s = remember(world, s, target, by, 'treatyBroken', mem.treatyBroken);
   // Attacking a realm of the same faith costs standing with the faith's authority.
-  if (world.factions[by]?.religion === world.factions[target]?.religion)
-    s = changeStanding(s, by, -world.religion.standingAttackFaith);
+  if (religionOf(world, s, by) === religionOf(world, s, target))
+    s = changeStanding(s, by, -world.religion.standingAttackFaith, 'attackedFaithful');
   s = startWar(s, by, target);
   // Defenders' friends: the overlord protects its vassal; vassals follow their overlord; allies are called.
   const helpers: { f: string; forced: boolean }[] = [];

@@ -15,10 +15,13 @@ import { SAVE_VERSION, type Difficulty, type GameState, type PlayerSlot } from '
 import { sortedIds, stableIds } from './util/sortedIds.ts';
 import { inContact } from './diplomacy/reach.ts';
 import { launchShip } from './military/fleets.ts';
+import { EMPTY_FAITH } from './religion/faithState.ts';
+import { startFaith } from './religion/faith.ts';
 import { refreshTechBonus, startingTechs } from './tech/tech.ts';
 import type { Campaign } from './victory.ts';
 import { inCulture } from './culture.ts';
 import { seatsProblem, type SessionInfo } from './seats.ts';
+import { religionOf } from './religion/realmReligion.ts';
 
 export interface NewGameConfig {
   scenarioId: string;
@@ -204,6 +207,7 @@ export function newGame(world: World, config: NewGameConfig): GameState {
     ambitions: { baseline: {}, steps: {} },
     crises: {},
     policies: {},
+    faith: EMPTY_FAITH,
   };
   let placed = placeRoyals(world, startingDiplomacy(world, start), config.startYear);
   // Fleets of 1000 (Phase 6b), in the harbours of ports the realm holds.
@@ -215,7 +219,8 @@ export function newGame(world: World, config: NewGameConfig): GameState {
   const withTech: GameState['factions'] = {};
   for (const f of sortedIds(placed.factions))
     withTech[f] = { ...placed.factions[f]!, techs: startingTechs(world, f) };
-  placed = refreshTechBonus(world, { ...placed, factions: withTech });
+  // Phase 18b: religious leaders, holy sites and the first year's pilgrims.
+  placed = refreshTechBonus(world, startFaith(world, { ...placed, factions: withTech }));
   // Fleets of 1000 are ready to sail on the first turn.
   const fleets: GameState['fleets'] = {};
   for (const id of sortedIds(placed.fleets))
@@ -285,7 +290,7 @@ export function startingDiplomacy(world: World, s0: GameState): GameState {
     }
   const factions = { ...s.factions };
   for (const f of ids)
-    if (world.authorities.some((a) => a.religion === world.factions[f]?.religion))
+    if (world.authorities.some((a) => a.religion === religionOf(world, s, f)))
       factions[f] = { ...factions[f]!, standing: 0 };
   return { ...s, factions };
 }

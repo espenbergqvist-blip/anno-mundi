@@ -189,3 +189,84 @@ test('two players on one computer: realms greyed, a turn clock', async ({ page }
   await page.locator('[data-testid^=offer-accept-]').first().click();
   await expect.poll(coin).toBe(venice + 300);
 });
+
+/** Phase 18d: a holy war online. One player calls it, one marches, one declines; all games agree. */
+test('three players answer one holy war, each for their own realm', async ({ browser }) => {
+  test.setTimeout(420_000);
+  const send = (page: Page, cmd: unknown) =>
+    page.evaluate(
+      (c) =>
+        (window as unknown as { __anno: { send(x: unknown): Promise<unknown> } }).__anno.send(c),
+      cmd,
+    );
+  const host = await newPage(browser);
+  const errors = collectErrors(host);
+  // Whether the Patriarch agrees is a matter of chance: this start is one where he does.
+  await host.goto(`${BASE}&seed=8`);
+  await expect(host.getByTestId('title-screen')).toBeVisible({ timeout: 30_000 });
+  await host.getByTestId('title-multiplayer').click();
+  await host.getByTestId('mp-host').click();
+  await host.getByTestId('mp-host-name').fill('Ada');
+  await host.getByTestId('mp-host-go').click();
+  const code = (await host.getByTestId('mp-invite-code').textContent({ timeout: 30_000 }))!.trim();
+  const guests: Page[] = [];
+  for (const name of ['Bea', 'Cid']) {
+    const g = await newPage(browser);
+    errors.push(...collectErrors(g));
+    await g.goto(`${BASE}&join=${code}`);
+    await expect(g.getByTestId('mp-code')).toHaveValue(code, { timeout: 90_000 });
+    await g.getByTestId('mp-name').fill(name);
+    await g.getByTestId('mp-join-go').click();
+    await expect(g.getByTestId('mp-lobby')).toBeVisible({ timeout: 30_000 });
+    guests.push(g);
+  }
+  const [bea, cid] = guests as [Page, Page];
+  await host.getByTestId('realm-byzantium').click();
+  await bea.getByTestId('realm-rus').click();
+  await cid.getByTestId('realm-bulgaria').click();
+  await expect(host.getByTestId('mp-seats')).toContainText('Bulgaria');
+  await host.getByTestId('chooser-start').click();
+  const all = [host, bea, cid];
+  for (const p of all) await expect(p.getByTestId('mp-bar')).toBeVisible({ timeout: 60_000 });
+  await expect(cid.getByTestId('faction')).toContainText('Bulgaria', { timeout: 60_000 });
+
+  await send(host, {
+    type: 'FaithRuling',
+    factionId: 'byzantium',
+    ruling: 'petition',
+    target: 'hims',
+  });
+  // Both others are asked, each for their own realm; the caller is not.
+  for (const p of [bea, cid])
+    await expect(p.getByTestId('story')).toContainText('A call for', { timeout: 30_000 });
+  await expect(host.getByTestId('story')).toHaveCount(0);
+  // Nobody answers for someone else.
+  expect(
+    await send(bea, {
+      type: 'FaithRuling',
+      factionId: 'bulgaria',
+      ruling: 'answerCall',
+      target: 'sw_1',
+      choice: 'refuse',
+    }),
+  ).toBe(null);
+  await bea.getByTestId('story-choice-join').click();
+  await cid.getByTestId('story-choice-refuse').click();
+  for (const p of [bea, cid]) await expect(p.getByTestId('story')).toHaveCount(0);
+  // Everyone sees who marches and who declined.
+  await host.getByTestId('religion-button').click();
+  const wars = host.getByTestId('faith-wars');
+  await expect(wars).toContainText(/Marching:.*Rus/, { timeout: 30_000 });
+  await expect(wars).toContainText(/Declined:.*Bulgaria/);
+  if (process.env['PHASE18_SHOTS'])
+    await host
+      .getByTestId('religion')
+      .screenshot({ path: 'docs/mockups/phase18d/holy_war_online.png' });
+  await host.keyboard.press('Escape');
+  for (const p of all) await p.getByTestId('end-turn').click();
+  for (const p of all)
+    await expect(p.getByTestId('turn')).toContainText('Turn 1', { timeout: 60_000 });
+  await expect.poll(async () => new Set(await Promise.all(all.map(sharedHash))).size).toBe(1);
+  expect(errors.filter((e) => !/favicon|ResizeObserver/.test(e))).toEqual([]);
+  await Promise.all(all.map((p) => p.context().close()));
+});

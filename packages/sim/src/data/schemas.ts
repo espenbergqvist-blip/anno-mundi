@@ -325,11 +325,181 @@ export const ReligiousAuthoritySchema = z
     holder: IdSchema.nullable(),
     /** The faith's own term for a sanctioned war, used in descriptions. */
     callTerm: z.string().min(1),
+    /** Phase 18b (R1): the holder's title, and how the office passes on. */
+    title: z.string().min(1).optional(),
+    succession: z.enum(['elected', 'appointed', 'hereditary', 'lineage']).optional(),
+    /** Only realms of these cultures (or culture groups) follow it; absent or null: the whole faith. */
+    cultures: z.array(IdSchema).nullable().optional(),
+    /** False: this office never calls a holy war (absent: it may). */
+    callsWars: z.boolean().optional(),
+    /** It warns, excommunicates and lays interdicts. */
+    censures: z.boolean().optional(),
+    /** The office does not exist before this year. */
+    fromYear: z.number().int().nullable().optional(),
+    /** The holder at the start (null: the ruler of the realm that holds it). */
+    first: z
+      .object({
+        name: z.string().min(1),
+        birthYear: z.number().int(),
+        sinceYear: z.number().int(),
+        temper: z.enum(['gentle', 'zealous', 'worldly', 'scholarly']),
+        piety: z.number().int().min(0).max(10),
+      })
+      .strict()
+      .nullable()
+      .optional(),
+    /** Names in office for later holders, in order. */
+    names: z.array(z.string().min(1)).optional(),
+    /** Towns the holder may flee to. */
+    refuges: z.array(IdSchema).optional(),
     provenance: ProvenanceSchema,
   })
   .strict();
 export type ReligiousAuthority = z.infer<typeof ReligiousAuthoritySchema>;
 export const ReligiousAuthorityFileSchema = z.array(ReligiousAuthoritySchema);
+
+/** Phase 18b (R2): how religious authority works in a faith. */
+export const FaithFormSchema = z
+  .object({
+    religion: IdSchema,
+    form: z.enum([
+      'head',
+      'council',
+      'monasteries',
+      'temples',
+      'royal_cult',
+      'oracles',
+      'ancestors',
+    ]),
+    /** Whose goodwill the ruler's standing measures. */
+    institution: z.string().min(1),
+    riteName: z.string().min(1),
+    riteText: z.string().min(1),
+    /** Relics were historically important in this faith. */
+    relics: z.boolean(),
+    /** What each kind of religious figure is called. */
+    figures: z
+      .object({
+        preacher: z.string().min(1),
+        scholar: z.string().min(1),
+        mystic: z.string().min(1),
+        healer: z.string().min(1),
+        reformer: z.string().min(1),
+      })
+      .strict(),
+    provenance: ProvenanceSchema,
+  })
+  .strict();
+export type FaithForm = z.infer<typeof FaithFormSchema>;
+export const FaithFormFileSchema = z.array(FaithFormSchema);
+
+/** Phase 18b (R4): a holy site, attached to a town. */
+export const HolySiteSchema = z
+  .object({
+    id: IdSchema,
+    name: z.string().min(1),
+    settlement: IdSchema,
+    faiths: z.array(IdSchema).min(1),
+    /** 1 regional, 2 great, 3 one of the holiest places of a faith. */
+    rank: z.number().int().min(1).max(3),
+    fromYear: z.number().int().nullable(),
+    provenance: ProvenanceSchema,
+  })
+  .strict();
+export type HolySite = z.infer<typeof HolySiteSchema>;
+export const HolySiteFileSchema = z.array(HolySiteSchema);
+
+/** Phase 18b (R7): a religious order a realm can give a home. */
+export const ReligiousOrderSchema = z
+  .object({
+    id: IdSchema,
+    name: z.string().min(1),
+    religion: IdSchema,
+    cultures: z.array(IdSchema).nullable(),
+    kind: z.enum(['monastic', 'mendicant', 'military', 'sufi', 'scholarly', 'royal']),
+    fromYear: z.number().int().nullable(),
+    /** Its foundation, in percent of a year's income. */
+    costPct: z.number().int().min(1).max(200),
+    /** What it asks of the ruler, in plain words. */
+    asks: z.string().min(1),
+    /** Lasting effects in every town of the realm. */
+    effects: z.array(z.lazy(() => EffectSchema)).min(1),
+    provenance: ProvenanceSchema,
+  })
+  .strict();
+export type ReligiousOrder = z.infer<typeof ReligiousOrderSchema>;
+export const ReligiousOrderFileSchema = z.array(ReligiousOrderSchema);
+
+/** Phase 18d (R8): a call to a holy war that history knew, tied to its conditions. */
+export const HolyCallSchema = z
+  .object({
+    id: IdSchema,
+    religion: IdSchema,
+    fromYear: z.number().int(),
+    toYear: z.number().int(),
+    chancePerYearBp: z.number().int().min(1).max(10000),
+    /** Towns it may aim at, best first; only one that is not held by the faith. */
+    targets: z.array(IdSchema).min(1),
+    /** The world event that brings a great host from afar, if any. */
+    host: IdSchema.nullable(),
+    /** It comes for certain in the last year of its window, if a target remains. */
+    certain: z.boolean(),
+    reason: z.string().min(1),
+    provenance: ProvenanceSchema,
+  })
+  .strict()
+  .refine((c) => c.fromYear <= c.toYear, { message: 'fromYear must not exceed toYear' });
+export type HolyCall = z.infer<typeof HolyCallSchema>;
+export const HolyCallFileSchema = z.array(HolyCallSchema);
+
+/** Phase 18d (R9): a religious movement, described by what it asked for. */
+export const MovementSchema = z
+  .object({
+    id: IdSchema,
+    name: z.string().min(1),
+    religion: IdSchema,
+    kind: z.enum(['reform', 'dissent', 'devotion', 'doctrine']),
+    fromYear: z.number().int(),
+    toYear: z.number().int(),
+    chancePerYearBp: z.number().int().min(1).max(10000),
+    origins: z.array(IdSchema).min(1),
+    text: z.string().min(1),
+    /** Effects in a town wholly behind it. */
+    effects: z.array(z.lazy(() => EffectSchema)).min(1),
+    /** The faith it may become, if it breaks away. */
+    breaksAway: IdSchema.nullable(),
+    provenance: ProvenanceSchema,
+  })
+  .strict()
+  .refine((c) => c.fromYear <= c.toYear, { message: 'fromYear must not exceed toYear' });
+export type MovementDef = z.infer<typeof MovementSchema>;
+export const MovementFileSchema = z.array(MovementSchema);
+
+/** Phase 18d (R10): a second claimant of a religious office that history knew. */
+export const ClaimantSchema = z
+  .object({
+    id: IdSchema,
+    office: IdSchema,
+    title: z.string().min(1),
+    name: z.string().min(1),
+    birthYear: z.number().int(),
+    seat: IdSchema,
+    /** The realm that upholds the claim while it holds the seat, if any. */
+    realm: IdSchema.nullable(),
+    /** Realms of these cultures recognise it from the first. */
+    cultures: z.array(IdSchema).nullable(),
+    fromYear: z.number().int(),
+    toYear: z.number().int(),
+    chancePerYearBp: z.number().int().min(0).max(10000),
+    atStart: z.boolean(),
+    /** It appears when the office's own seat is no longer in the faith's hands. */
+    ifSeatLost: z.boolean(),
+    names: z.array(z.string().min(1)),
+    provenance: ProvenanceSchema,
+  })
+  .strict();
+export type Claimant = z.infer<typeof ClaimantSchema>;
+export const ClaimantFileSchema = z.array(ClaimantSchema);
 
 /** Where an event effect or condition applies: the realm's capital, or a named settlement. */
 const StoryPlace = z.union([z.literal('capital'), IdSchema]);
@@ -789,6 +959,8 @@ export const BuildingChainSchema = z
     /** Needs one of these resources in the settlement (mines). */
     requiresResource: z.array(IdSchema),
     requiresReligion: IdSchema.nullable(),
+    /** Phase 18b: built once in a realm (the great religious foundations). */
+    oncePerRealm: z.boolean().optional(),
     requiresCulture: IdSchema.nullable(),
     /** A realm landmark (Phase 6b): only this faction may build it, at most once in the realm. */
     requiresFaction: IdSchema.optional(),
@@ -1209,6 +1381,17 @@ export const AchievementConditionSchema = z.discriminatedUnion('kind', [
   z.object({ kind: z.literal('marriage') }).strict(),
   z.object({ kind: z.literal('succession') }).strict(),
   z.object({ kind: z.literal('crisisEnded') }).strict(),
+  /** Phase 18d: a holy war's goal taken by the realm; and rulings on matters of faith. */
+  z.object({ kind: z.literal('holyWarWon') }).strict(),
+  z.object({ kind: z.literal('pilgrimage') }).strict(),
+  z
+    .object({
+      kind: z.literal('spoils'),
+      choices: z.array(z.enum(['keep', 'give', 'return', 'newRealm'])).min(1),
+    })
+    .strict(),
+  z.object({ kind: z.literal('holyPeace') }).strict(),
+  z.object({ kind: z.literal('ruling'), ruling: IdSchema, choice: IdSchema.optional() }).strict(),
   z
     .object({
       kind: z.literal('victory'),
@@ -1269,6 +1452,10 @@ export const AmbitionNeedSchema = z.discriminatedUnion('kind', [
     })
     .strict(),
   z.object({ kind: z.literal('standing'), atLeast: z.number().int().min(-100).max(100) }).strict(),
+  /** Phase 18d: hold this many undamaged holy sites of the crown's faith. */
+  z.object({ kind: z.literal('holySites'), count: z.number().int().min(1) }).strict(),
+  /** Phase 18d: this percent of the people hold other faiths under the crown's protection. */
+  z.object({ kind: z.literal('protected'), pct: z.number().int().min(1).max(100) }).strict(),
   z.object({ kind: z.literal('tech'), tech: IdSchema }).strict(),
   /** Hold this percent of all settlements of the realm's own culture group. */
   z.object({ kind: z.literal('cultureLands'), pct: z.number().int().min(1).max(100) }).strict(),
@@ -1282,7 +1469,7 @@ export const AmbitionSchema = z
     /** The realms it belongs to; absent: a generic ambition. */
     factions: z.array(IdSchema).min(1).optional(),
     /** Generic only: which realms it fits. */
-    eligible: z.enum(['any', 'coastal', 'authority']).optional(),
+    eligible: z.enum(['any', 'coastal', 'authority', 'every']).optional(),
     era: z.enum(AMBITION_ERAS),
     title: z.string().min(1),
     text: z.string().min(1),
@@ -1314,7 +1501,7 @@ export const AmbitionFileSchema = z.array(AmbitionSchema);
  * event breaks out with effects that depend on the preparation, rages for some years and leaves
  * an aftermath. Owner decision: historically brutal, scaled by difficulty.
  */
-export const CRISIS_KINDS = ['horde', 'crusade', 'plague', 'cold'] as const;
+export const CRISIS_KINDS = ['horde', 'plague', 'cold'] as const;
 export const CRISIS_EFFECTS = [
   'none',
   'fortify',
@@ -1322,7 +1509,6 @@ export const CRISIS_EFFECTS = [
   'quarantine',
   'care',
   'granaries',
-  'answer',
 ] as const;
 export const CrisisSchema = z
   .object({
@@ -1350,16 +1536,12 @@ export const CrisisSchema = z
         maxLat: z.number(),
       })
       .strict(),
-    /** Realms of these faiths in the region are not threatened (e.g. crusaders' co-religionists). */
-    spareReligions: z.array(IdSchema).optional(),
-    /** Realms of these faiths anywhere are called to join (the crusades). */
-    callReligions: z.array(IdSchema).optional(),
     choices: z
       .array(
         z
           .object({
             id: IdSchema,
-            role: z.enum(['threatened', 'called']),
+            role: z.enum(['threatened']),
             effect: z.enum(CRISIS_EFFECTS),
             title: z.string().min(1),
             text: z.string().min(1),

@@ -27,6 +27,7 @@ import {
   temperamentOf,
   groupOf,
   type EventPictureRow,
+  religionOf,
 } from '@anno/sim';
 import { eventPictureById, factionById, religionById, settlementById } from './staticData.ts';
 import { factionColor } from './colors.ts';
@@ -81,7 +82,7 @@ const yearOf = (s: GameState) => dateOfTurn(s.meta.turn, s.meta.pacing, s.meta.s
 
 export function relationsView(world: World, s: GameState, me: string | null) {
   if (!me) return null;
-  const myFaith = world.factions[me]?.religion ?? '';
+  const myFaith = religionOf(world, s, me) ?? '';
   const auth = authorityOf(world, myFaith);
   const rows = sortedIds(s.factions)
     .filter((f) => f !== me && f !== 'independent')
@@ -96,7 +97,7 @@ export function relationsView(world: World, s: GameState, me: string | null) {
         id: f,
         name: factionName(f),
         color: colorOf(f),
-        religion: religionById.get(world.factions[f]?.religion ?? '')?.name ?? '',
+        religion: religionById.get(religionOf(world, s, f) ?? '')?.name ?? '',
         stance,
         overlord: r.stance === 'overlordship' ? r.overlord : null,
         attitude: theirs.total,
@@ -305,7 +306,7 @@ export function faithView(world: World, s: GameState, id: string) {
 }
 
 export function sanctionedView(world: World, s: GameState, me: string | null) {
-  const myFaith = me ? world.factions[me]?.religion : undefined;
+  const myFaith = me ? religionOf(world, s, me) : undefined;
   const wars = s.sanctionedWars.map((w) => {
     const auth = world.authorities.find((a) => a.id === w.by);
     return {

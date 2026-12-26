@@ -146,7 +146,7 @@ export function EconomyTab({ e, actions }: { e: SettlementEconomyView; actions: 
           <h3 className={styles.sectionTitle}>{t('econ.income')}</h3>
           <table className={styles.breakdown} data-testid="income">
             <tbody>
-              {(['tax', 'trade', 'farming', 'mining'] as const).map((k) =>
+              {(['tax', 'trade', 'farming', 'mining', 'pilgrims'] as const).map((k) =>
                 e.income[k] ? (
                   <tr key={k}>
                     <td>{t(`econ.income.${k}`)}</td>

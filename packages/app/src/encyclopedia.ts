@@ -6,12 +6,18 @@
 import type { Provenance } from '@anno/sim';
 import { effectText, t, type EncyclopediaEntryView, type EncyclopediaSectionView } from '@anno/ui';
 import {
+  authorities,
   balanceArray,
   buildings,
   cultures,
   factionById,
   factions,
+  faithForms,
+  holySites,
   religions,
+  claimants,
+  movementDefs,
+  religiousOrders,
   settlementById,
   sources,
   technologies,
@@ -117,6 +123,44 @@ function religionEntries(): EncyclopediaEntryView[] {
           value: r.placeOfWorshipChain ? buildingName(r.placeOfWorshipChain) : '—',
         },
         { label: t('ency.authority'), value: r.authority ? realmName(r.authority) : '—' },
+        // Phase 18b: how the faith is led, its holy places and its orders.
+        {
+          label: t('ency.form'),
+          value: (() => {
+            const f = faithForms.find((x) => x.religion === r.id);
+            return f ? t(`religion.form.${f.form}`, { institution: f.institution }) : '—';
+          })(),
+        },
+        {
+          label: t('ency.office'),
+          value: list(authorities.filter((a) => a.religion === r.id).map((a) => a.name)),
+        },
+        {
+          label: t('ency.holySites'),
+          value: list(
+            holySites
+              .filter((x) => x.faiths.includes(r.id))
+              .map((x) => `${x.name} (${settlementById.get(x.settlement)?.name ?? x.settlement})`),
+          ),
+        },
+        {
+          label: t('ency.orders'),
+          value: list(religiousOrders.filter((x) => x.religion === r.id).map((x) => x.name)),
+        },
+        {
+          label: t('ency.movements'),
+          value: list(
+            movementDefs.filter((x) => x.religion === r.id).map((x) => `${x.name} (${x.fromYear})`),
+          ),
+        },
+        {
+          label: t('ency.claimants'),
+          value: list(
+            claimants
+              .filter((x) => authorities.find((a) => a.id === x.office)?.religion === r.id)
+              .map((x) => `${x.title} ${x.name} (${settlementById.get(x.seat)?.name ?? x.seat})`),
+          ),
+        },
         {
           label: t('ency.realms'),
           value: list(factions.filter((f) => f.religion === r.id).map((f) => f.name)),

@@ -7,7 +7,9 @@ import type { VictoryEvent } from './victory.ts';
 import type { TraitEvent } from './characters/traits.ts';
 import type { AgentEvent } from './agents/agents.ts';
 import type { DiplomacyEvent } from './diplomacy/upkeep.ts';
-import type { ReligionEvent } from './religion/religion.ts';
+import type { FaithEvent } from './religion/faith.ts';
+import type { ReligionEvent } from './religion/holyWar.ts';
+import type { RulingEvent } from './religion/rulings.ts';
 import type { CombatEvent } from './military/combat.ts';
 import type { AmbitionEvent } from './events/ambitions.ts';
 import type { CrisisEvent } from './events/crises.ts';
@@ -70,6 +72,8 @@ export type GameEvent =
   | AgentEvent
   | DiplomacyEvent
   | ReligionEvent
+  | FaithEvent
+  | RulingEvent
   | AmbitionEvent
   | CrisisEvent
   | { type: 'WarDeclared'; by: string; target: string }

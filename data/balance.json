@@ -627,18 +627,6 @@
     "value": 10,
     "why": "Tribute to a new power runs for 10 years; afterwards the realms are simply at peace."
   },
-  "crisis.answerUnits": {
-    "value": 2,
-    "why": "Each realm that answers the call to the crusade adds two units to the crusader host."
-  },
-  "crisis.answerStanding": {
-    "value": 10,
-    "why": "Answering the call raises standing with the faith's authority by 10."
-  },
-  "crisis.stayStanding": {
-    "value": 3,
-    "why": "Ignoring the call lowers standing by 3: a small cost, since many rulers stayed home."
-  },
   "diplomacy.attitudeModifiers": {
     "value": [20, 10, 4, 20, 10, 25, 15, 10, 5, 10, 30, 40, 15, 10, 5, 10, 15, 15],
     "why": "Attitude modifiers in order: shared religion, shared culture, border friction per neighbouring pair, its cap, a much stronger other, alliance, overlordship, peace, trade rights, per marriage, marriage cap, at war, recent war, recent-war years, reputation divisor, standing divisor (brief §5.10). Phase 7 adds two: the Schism of 1054 between Latin and Orthodox realms (−15), and the goodwill of Indian Ocean realms toward a treasure-fleet power (+15)."
@@ -1385,5 +1373,581 @@
   "war.humanPeaceYearsPct": {
     "value": [50, 100, 150, 200],
     "why": "Years at war before a computer realm takes a human realm's offer of peace (war.peaceMinYears and war.wearinessYears), percent of the usual, at Easy, Normal, Hard and Very hard; a computer realm that is losing still takes it. Owner request (6 December 2026): Easy and Normal, and Hard and Very hard, played almost alike (measured: a middling player kept 148%, 126%, 72% and 63% of their towns over 50 years, and faced 0.2 to 2 wars)."
+  },
+  "faith.standingDecayPct": {
+    "value": 20,
+    "why": "Standing fades by a fifth of itself a year (at least `religion.standingDecay`), so it must be kept up and cannot sit at 100 for ever."
+  },
+  "faith.siteStandingCap": {
+    "value": 6,
+    "why": "Holding undamaged holy sites of the ruler's own faith earns up to this much standing a year (one point per rank)."
+  },
+  "faith.damagedSitePenalty": {
+    "value": 3,
+    "why": "A damaged holy site in the realm's care costs this much standing a year until it is repaired."
+  },
+  "faith.bishopsStanding": {
+    "value": 4,
+    "why": "Appointing bishops oneself costs this much standing a year: the investiture quarrel."
+  },
+  "faith.bishopsTaxBp": {
+    "value": 400,
+    "why": "Appointing bishops brings 4% more tax: church lands serve the crown."
+  },
+  "faith.orderStanding": {
+    "value": 1,
+    "why": "Each religious order with a home in the realm adds one standing a year (up to three orders)."
+  },
+  "faith.warnAt": {
+    "value": -40,
+    "why": "At this standing the head of the faith warns the ruler; a year later comes excommunication."
+  },
+  "faith.interdictAt": {
+    "value": -70,
+    "why": "At this standing an excommunicated realm is put under interdict."
+  },
+  "faith.liftAt": {
+    "value": -20,
+    "why": "Above this standing a censure is lifted."
+  },
+  "faith.censureOrderBp": {
+    "value": [0, 100, 600, 1200],
+    "why": "Order lost in every town: none, warned 1%, excommunicated 6%, interdict 12%."
+  },
+  "faith.censureAttitude": {
+    "value": 15,
+    "why": "Attitude lost with realms of the same faith while excommunicated (twice under interdict): vassals and allies waver."
+  },
+  "faith.siteOrderBp": {
+    "value": 200,
+    "why": "Order a holy site gives its town per rank, when the town's owner shares its faith."
+  },
+  "faith.pilgrimCoinPerTown": {
+    "value": 4,
+    "why": "Coin a year each town of the faithful within reach sends to a holy site."
+  },
+  "faith.pilgrimCap": {
+    "value": [150, 450, 1200],
+    "why": "Most coin a year a site of rank 1, 2 or 3 can bring its town, so holy sites help but never replace trade."
+  },
+  "faith.pilgrimReach": {
+    "value": [80, 200, 600],
+    "why": "Distance in tiles at which half the pilgrims still come, by rank: great shrines draw the whole world, small ones the neighbourhood."
+  },
+  "faith.taxedPct": {
+    "value": [60, 150],
+    "why": "With a toll on other faiths: percent of their pilgrims who still come, and percent of coin each brings."
+  },
+  "faith.pilgrimConversionBp": {
+    "value": 15,
+    "why": "Pull towards a site's faith each year in its town per rank, while pilgrims come."
+  },
+  "faith.pilgrimLearningBp": {
+    "value": 40,
+    "why": "Learning a site's town gains per rank while pilgrims come: travellers bring ideas."
+  },
+  "faith.pilgrimPlagueBp": {
+    "value": 150,
+    "why": "Chance each turn that plague in a town of the faithful travels with pilgrims to a holy site."
+  },
+  "faith.escortPct": {
+    "value": 30,
+    "why": "Hospices and guards on the roads bring this many percent more pilgrims."
+  },
+  "faith.siteSackDamage": {
+    "value": 60,
+    "why": "Damage a sack does to a holy site (0 to 100)."
+  },
+  "faith.siteRepairYear": {
+    "value": 4,
+    "why": "Damage the faithful repair by themselves each year."
+  },
+  "faith.siteRepairCost": {
+    "value": 12,
+    "why": "Coin to repair one point of damage, per rank."
+  },
+  "faith.siteGrudge": {
+    "value": [4, 10],
+    "why": "Grudge per rank that every realm of a faith holds when its holy site falls to another faith, or is sacked."
+  },
+  "faith.siteTakenStanding": {
+    "value": [5, 5, 10],
+    "why": "Standing per rank: won by taking a site back for the faith, lost by losing one, lost by sacking one of one's own faith."
+  },
+  "faith.siteTargetPeople": {
+    "value": 6000,
+    "why": "A lost holy site counts as this many more people per rank when a faith chooses the target of a holy war."
+  },
+  "faith.leaderChangeStandingPct": {
+    "value": 50,
+    "why": "A new head of the faith remembers only this share of what the last one held for or against each realm."
+  },
+  "faith.favourStanding": {
+    "value": 25,
+    "why": "Standing gained by the realm whose candidate is chosen."
+  },
+  "faith.rivalStanding": {
+    "value": 8,
+    "why": "Standing lost by realms at war with the new leader's patron."
+  },
+  "faith.neutralWeight": {
+    "value": 1500,
+    "why": "Weight of a candidate who owes nobody anything, in coin: what backers must outbid."
+  },
+  "faith.leaderAge": {
+    "value": [48, 70],
+    "why": "A newly chosen leader is between these ages (the second is not reached)."
+  },
+  "faith.leaderDeathBp": {
+    "value": [100, 400, 1000, 2200],
+    "why": "Chance a leader dies each year: under 60, under 70, under 80, older."
+  },
+  "faith.exileBp": {
+    "value": 6000,
+    "why": "Chance that a leader flees rather than submits when a ruler of another faith takes the seat."
+  },
+  "faith.costPct": {
+    "value": [40, 60, 20, 30, 10, 20, 30, 0, 80, 25, 50, 70, 30],
+    "why": "Cost of each action in percent of a year's income: gift, endowment, invitation, rite, recognition, dispensation, mediation, bishops, penance, escorts, backing a candidate, relic, pilgrimage."
+  },
+  "faith.minCost": {
+    "value": 150,
+    "why": "No religious action costs less than this many coin."
+  },
+  "faith.cooldownYears": {
+    "value": [5, 4, 12, 6, 20, 10, 8, 5, 2, 10, 3, 40, 15],
+    "why": "Years before the same action can be used again, in the same order."
+  },
+  "faith.giftStanding": {
+    "value": 10,
+    "why": "Standing from a gift."
+  },
+  "faith.endowStanding": {
+    "value": 6,
+    "why": "Standing from endowing a house in a town."
+  },
+  "faith.endowConversionBp": {
+    "value": 500,
+    "why": "Share of a town's people won by a new house there."
+  },
+  "faith.needStanding": {
+    "value": [20, 40, 20, 30, 30, 20],
+    "why": "Standing needed for: a blessing (faiths with a head), recognition, a dispensation, mediation, a relic, backing a candidate."
+  },
+  "faith.blessedOrderBp": {
+    "value": 400,
+    "why": "Order in every town while a rite's goodwill lasts."
+  },
+  "faith.blessedYears": {
+    "value": 4,
+    "why": "Years a successful rite is remembered."
+  },
+  "faith.riteBadBp": {
+    "value": [0, 2500, 4000],
+    "why": "Chance of an ill omen: ordinary rites, rites of Heaven and kingship, oracles."
+  },
+  "faith.riteBadStanding": {
+    "value": 8,
+    "why": "Standing lost by an ill omen."
+  },
+  "faith.recognitionReputation": {
+    "value": 10,
+    "why": "Reputation from having one's title recognised."
+  },
+  "faith.dispensationYears": {
+    "value": 6,
+    "why": "Years a marriage dispensation lasts."
+  },
+  "faith.dispensationValue": {
+    "value": 60,
+    "why": "Percent added to the worth of a marriage while it lasts."
+  },
+  "faith.mediateBp": {
+    "value": 3000,
+    "why": "Chance a mediated peace is accepted at no standing; each point of standing adds 50."
+  },
+  "faith.journeyYears": {
+    "value": 2,
+    "why": "Years a ruler's pilgrimage takes."
+  },
+  "faith.journeyDeathBp": {
+    "value": 300,
+    "why": "Chance that the ruler dies on the road."
+  },
+  "faith.journeyOrderBp": {
+    "value": 200,
+    "why": "Order lost while the ruler is away."
+  },
+  "faith.journeyStanding": {
+    "value": 20,
+    "why": "Standing on the ruler's return."
+  },
+  "faith.relicOrderBp": {
+    "value": 300,
+    "why": "Order a great relic gives its town."
+  },
+  "faith.relicCoin": {
+    "value": 120,
+    "why": "Coin a year pilgrims bring to a relic."
+  },
+  "faith.maxOrders": {
+    "value": 3,
+    "why": "Religious orders a realm can house at once."
+  },
+  "faith.expelStanding": {
+    "value": 12,
+    "why": "Standing lost by expelling an order."
+  },
+  "faith.figureChanceBp": {
+    "value": 1200,
+    "why": "Chance a year that a religious figure appears in a faith, before learning and era are counted."
+  },
+  "faith.figureMaxPerFaith": {
+    "value": 2,
+    "why": "Most religious figures of one faith alive at once."
+  },
+  "faith.figureYears": {
+    "value": [8, 20],
+    "why": "Years a figure is active (the second is not reached)."
+  },
+  "faith.figureEffectBp": {
+    "value": [60, 200, 150, 400, 100],
+    "why": "Yearly pull of a preacher, learning from a scholar, order from a mystic, health from a healer, unrest from an unanswered reformer."
+  },
+  "faith.figureSupportPct": {
+    "value": 200,
+    "why": "A supported figure's effect, percent."
+  },
+  "faith.figureSupportCost": {
+    "value": 200,
+    "why": "Coin to support a figure."
+  },
+  "faith.figureStanding": {
+    "value": [2, 1, 0, -5],
+    "why": "Standing for supporting a figure, hosting one at court, ignoring one, or banning one."
+  },
+  "ai.faithStandingGoal": {
+    "value": 15,
+    "why": "Computer rulers give to their faith when standing falls below this, higher for the devout."
+  },
+  "ai.faithSpendPct": {
+    "value": 35,
+    "why": "Largest share of its treasury a computer realm spends on one religious action."
+  },
+  "agent.calm": {
+    "value": [4500, 500, 200],
+    "why": "A cleric calming a town of one’s own: 45% plus 5% per skill, less 2% per 5% of missing order."
+  },
+  "agent.debate": {
+    "value": [3500, 500, 400],
+    "why": "A cleric debating in public: 35% plus 5% per skill, less 4% per level of the town’s own places of worship."
+  },
+  "faith.calmOrderBp": {
+    "value": 600,
+    "why": "Order a cleric’s calming brings a town."
+  },
+  "faith.calmYears": {
+    "value": 3,
+    "why": "Years a cleric’s calming lasts."
+  },
+  "faith.debateConversionBp": {
+    "value": 300,
+    "why": "Share of a town’s people won by a successful public debate."
+  },
+  "faith.wishStanding": {
+    "value": 6,
+    "why": "Extra standing for doing what the head of the faith personally wishes for."
+  },
+  "faith.payIncomePct": {
+    "value": 30,
+    "why": "Percent of a year’s income a realm pays instead of marching to a holy war."
+  },
+  "faith.payStanding": {
+    "value": 8,
+    "why": "Standing gained by paying for a holy war."
+  },
+  "faith.promiseYears": {
+    "value": 2,
+    "why": "Years a realm that promised to join a holy war has to keep its word."
+  },
+  "faith.promiseStanding": {
+    "value": [3, 12],
+    "why": "Standing for a promise to join, and lost by breaking it."
+  },
+  "faith.refuseStanding": {
+    "value": 5,
+    "why": "Standing lost by refusing or ignoring a call, where the faith has a leader."
+  },
+  "faith.answerYears": {
+    "value": 1,
+    "why": "Years after which silence counts as a refusal."
+  },
+  "faith.scorePoints": {
+    "value": [10, 20, 40, 15],
+    "why": "Contribution to a holy war: a battle won, a town taken, the goal itself taken, coin paid."
+  },
+  "faith.spoilsCoin": {
+    "value": 6000,
+    "why": "Coin shared among those who took part in a successful holy war, by contribution."
+  },
+  "faith.volunteerUnits": {
+    "value": 2,
+    "why": "Companies of volunteers who join a realm that answers a call; a realm of two towns gathers one, and a realm of a single town none, so small realms are not ruined by their upkeep."
+  },
+  "faith.hostYears": {
+    "value": 2,
+    "why": "Years a great host needs to gather and reach a far country."
+  },
+  "faith.hostExtraUnits": {
+    "value": 2,
+    "why": "More companies in the host for each realm that joined or paid."
+  },
+  "faith.fatigueYears": {
+    "value": [14, 22],
+    "why": "Years before a faith calls again after a success, and after a failure: people grow tired of holy wars."
+  },
+  "faith.turnAsideBp": {
+    "value": 500,
+    "why": "Yearly chance that the leaders of a holy war turn to another goal."
+  },
+  "faith.quarrelBp": {
+    "value": 900,
+    "why": "Yearly chance that two leaders of a holy war quarrel."
+  },
+  "faith.quarrelGrudge": {
+    "value": 12,
+    "why": "Grudge between two leaders who quarrel."
+  },
+  "faith.supplyLossBp": {
+    "value": 400,
+    "why": "Men each army of a holy war loses a year far from home: hunger, sickness and the road."
+  },
+  "faith.supplyTiles": {
+    "value": 25,
+    "why": "Tiles from the nearest own town at which an army counts as far from home."
+  },
+  "faith.settleBp": {
+    "value": [2000, 2000],
+    "why": "Chance that offering open roads to the holy place ends the war, and added while the attackers have won nothing."
+  },
+  "faith.fortifyPct": {
+    "value": 30,
+    "why": "Percent of a year’s income to fortify the town a holy war is aimed at."
+  },
+  "faith.fortifyUnits": {
+    "value": 3,
+    "why": "Companies added to its garrison."
+  },
+  "faith.truceBp": {
+    "value": 5500,
+    "why": "Chance that a rival of the same faith agrees to a truce while a holy war threatens."
+  },
+  "faith.petitionBp": {
+    "value": [1500, 80],
+    "why": "Chance that a petition for a holy war is heard, and added per point of standing."
+  },
+  "faith.prestige": {
+    "value": [60, 20, 25, 15],
+    "why": "A new leader’s prestige; gained by a successful holy war; lost by a failed one; lost when a rival appears."
+  },
+  "faith.spoilsYears": {
+    "value": 2,
+    "why": "Years the victor has to decide what becomes of the town."
+  },
+  "faith.spoilsStanding": {
+    "value": [15, -8],
+    "why": "Standing for giving the town to another realm of the faith, or returning it to its former owner."
+  },
+  "faith.ransomPct": {
+    "value": 50,
+    "why": "Percent of a year’s income the former owner pays for a town returned."
+  },
+  "faith.movementStart": {
+    "value": 20,
+    "why": "Support (percent) a movement has in the town where it begins."
+  },
+  "faith.movementCause": {
+    "value": [25, 20, 20, 20, 25, 30],
+    "why": "Weight of each cause: rich clergy, a ruler out of favour, learning, heavy tax, disaster, a gifted preacher."
+  },
+  "faith.movementGrowth": {
+    "value": 4,
+    "why": "Percent of support a movement gains a year before causes and the ruler’s answer."
+  },
+  "faith.movementAnswer": {
+    "value": [0, -5, -7, -10, 6],
+    "why": "Yearly change of support when the ruler tolerates, debates, reforms, suppresses or adopts it."
+  },
+  "faith.movementSpreadBp": {
+    "value": 1200,
+    "why": "Yearly chance that a strong movement reaches a neighbouring town of the same faith."
+  },
+  "faith.movementStrong": {
+    "value": 40,
+    "why": "Support at which a movement can spread to other towns."
+  },
+  "faith.movementLife": {
+    "value": 60,
+    "why": "Years after which a movement’s first fire fades."
+  },
+  "faith.movementUnrestBp": {
+    "value": 900,
+    "why": "Order lost in a town wholly behind a movement the clergy oppose."
+  },
+  "faith.movementCost": {
+    "value": [0, 20, 50, 10, 20],
+    "why": "Cost of each answer in percent of a year’s income."
+  },
+  "faith.movementStanding": {
+    "value": [0, 2, -4, 4, -15],
+    "why": "Standing with the faith for each answer, when it is given."
+  },
+  "faith.suppressOrderBp": {
+    "value": 500,
+    "why": "More order lost where a movement is suppressed by force."
+  },
+  "faith.suppressReputation": {
+    "value": 4,
+    "why": "Reputation lost by suppressing a movement."
+  },
+  "faith.reformOrderBp": {
+    "value": 300,
+    "why": "Order gained in affected towns by honest reform."
+  },
+  "faith.breakYear": {
+    "value": 1370,
+    "why": "The first year a strong movement may break away as a church of its own."
+  },
+  "faith.breakBp": {
+    "value": 800,
+    "why": "Yearly chance of a break once conditions allow it."
+  },
+  "faith.breakTowns": {
+    "value": 4,
+    "why": "Towns with strong support a movement needs before it can break away."
+  },
+  "faith.schismStart": {
+    "value": 28,
+    "why": "Tension between Rome and Constantinople in 1000 (0 to 100)."
+  },
+  "faith.schismDrift": {
+    "value": 1,
+    "why": "Tension grows by this much a year, and again while a Latin and an Orthodox realm are at war."
+  },
+  "faith.schismBreakAt": {
+    "value": 70,
+    "why": "Tension from which the two churches may break."
+  },
+  "faith.schismBreakBp": {
+    "value": 150,
+    "why": "Yearly chance of a break for each point of tension above that."
+  },
+  "faith.schismShift": {
+    "value": 8,
+    "why": "Tension a ruler adds or removes by taking a side."
+  },
+  "faith.unionBp": {
+    "value": [800, 40],
+    "why": "Chance that a council of union heals the break, and added per point of standing."
+  },
+  "faith.rivalBp": {
+    "value": 150,
+    "why": "Yearly chance that a rival claimant appears when an elected leader’s prestige is low."
+  },
+  "faith.rivalPrestige": {
+    "value": 35,
+    "why": "Prestige below which rivals appear."
+  },
+  "faith.rivalAttitude": {
+    "value": 10,
+    "why": "Attitude lost between realms that recognise different leaders."
+  },
+  "faith.switchStanding": {
+    "value": 50,
+    "why": "Percent of standing kept when a realm changes whom it recognises."
+  },
+  "faith.councilBp": {
+    "value": [1500, 60],
+    "why": "Chance that a council ends a rivalry, and added per point of standing."
+  },
+  "faith.councilPct": {
+    "value": 60,
+    "why": "Percent of a year’s income to call a council."
+  },
+  "faith.policyYears": {
+    "value": 5,
+    "why": "Years before the policy towards a faith can be changed again."
+  },
+  "faith.policyOrderBp": {
+    "value": [400, 0, -300, -800, -2000],
+    "why": "Order in a town wholly of another faith under each policy: protected, tolerated, taxed separately, restricted, pressed to convert."
+  },
+  "faith.policyTaxBp": {
+    "value": [0, 0, 800, -200, -1200],
+    "why": "Tax under each policy, by the share of that faith in the town."
+  },
+  "faith.policyLearningBp": {
+    "value": [400, 100, 0, -400, -1000],
+    "why": "Learning under each policy."
+  },
+  "faith.policyGrowthBp": {
+    "value": [10, 0, 0, -10, -50],
+    "why": "Growth under each policy: people leave where they are pressed."
+  },
+  "faith.policyConversionBp": {
+    "value": [0, 0, 20, 40, 120],
+    "why": "Pull towards the ruler’s faith a year under each policy, by the share of that faith in the town."
+  },
+  "faith.policyAttitude": {
+    "value": [6, 0, -3, -8, -20],
+    "why": "Attitude of realms of that faith towards the ruler under each policy."
+  },
+  "faith.policyStanding": {
+    "value": [-1, 0, 0, 0, 1],
+    "why": "Standing with the ruler’s own faith a year for each policy."
+  },
+  "faith.wrongYears": {
+    "value": 25,
+    "why": "Years a people pressed to convert remembers it."
+  },
+  "faith.wrongOrderBp": {
+    "value": 700,
+    "why": "Order lost in a town wholly of a people once pressed to convert."
+  },
+  "faith.convertShareBp": {
+    "value": 3000,
+    "why": "Share of the realm’s people who must follow a faith before the ruler can take it."
+  },
+  "faith.convertYears": {
+    "value": 10,
+    "why": "Years of upheaval after a ruler changes faith."
+  },
+  "faith.convertOrderBp": {
+    "value": 1500,
+    "why": "Order lost everywhere at the start of that upheaval; it fades."
+  },
+  "faith.convertGrudge": {
+    "value": 20,
+    "why": "Grudge held by realms of the faith the ruler left."
+  },
+  "faith.convertCooldown": {
+    "value": 40,
+    "why": "Years before the crown can change faith again."
+  },
+  "faith.convertReputation": {
+    "value": 10,
+    "why": "Reputation lost by changing faith."
+  },
+  "ai.faithConvertBp": {
+    "value": 60,
+    "why": "Yearly chance that a computer ruler takes the faith of most of the realm’s people."
+  },
+  "faith.clericDebate": {
+    "value": 15,
+    "why": "Support a movement loses in a town when a cleric looks into it and answers it in debate."
+  },
+  "ai.holyTargetPullTiles": {
+    "value": 20,
+    "why": "Phase 18d: the goal of a holy war a computer realm has joined counts as 20 tiles nearer when its armies choose where to march, so those who take the vow really go."
   }
 }

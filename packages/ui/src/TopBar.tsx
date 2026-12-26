@@ -28,6 +28,8 @@ export interface TopBarProps {
   onTech?: (() => void) | undefined;
   /** Phase 15a: opens the Ambitions window. */
   onAmbitions?: (() => void) | undefined;
+  /** Phase 18b: opens the Religion window. */
+  onReligion?: (() => void) | undefined;
   /** Phase 12b: the message ledger. */
   onLedger?: (() => void) | undefined;
   /** Phase 13b: the Chronicle. */
@@ -104,6 +106,7 @@ export function TopBar({
   onFamily,
   onTech,
   onAmbitions,
+  onReligion,
   onLedger,
   onChronicle,
   onEncyclopedia,
@@ -303,6 +306,17 @@ export function TopBar({
           data-testid="ambitions-button"
         >
           {t('top.ambitions')}
+        </button>
+      )}
+      {faction && onReligion && (
+        <button
+          type="button"
+          className={styles.button}
+          onClick={onReligion}
+          title={t('top.religionHint')}
+          data-testid="religion-button"
+        >
+          {t('top.religion')}
         </button>
       )}
       {faction && onLedger && (

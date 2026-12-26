@@ -9,7 +9,7 @@ import type { World } from '../economy/world.ts';
 import { effect } from '../economy/formulas.ts';
 import type { GameState, SettlementState } from '../state.ts';
 import { leadershipOf } from '../characters/posts.ts';
-import { activeSanctionedWarAgainst } from '../religion/religion.ts';
+import { activeSanctionedWarAgainst } from '../religion/holyWar.ts';
 import { sortedIds, stableIds } from '../util/sortedIds.ts';
 import { armiesByTile } from '../indexes.ts';
 import { alliesOf } from '../diplomacy/relations.ts';

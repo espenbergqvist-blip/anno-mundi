@@ -9,6 +9,8 @@ import { armiesOf, settlementsOf } from '../indexes.ts';
 import { pairKey, relationOf } from './relations.ts';
 import { memoryParts } from './memory.ts';
 import { cultureKinship, inCulture } from '../culture.ts';
+import { religionOf } from '../religion/realmReligion.ts';
+import { FAITH_POLICIES } from '../religion/faithState.ts';
 
 export interface AttitudeRules {
   religion: number;
@@ -117,8 +119,10 @@ export function attitude(
   };
   const fa = world.factions[of];
   const fb = world.factions[toward];
+  const ra = religionOf(world, s, of);
+  const rb = religionOf(world, s, toward);
   if (fa && fb) {
-    add('religion', fa.religion === fb.religion ? a.religion : 0);
+    add('religion', ra === rb ? a.religion : 0);
     // Phase 9: the same culture counts fully, the same culture group half.
     const kin = cultureKinship(world, fa.culture, fb.culture);
     add('culture', kin === 2 ? a.culture : kin === 1 ? Math.trunc(a.culture / 2) : 0);
@@ -150,7 +154,7 @@ export function attitude(
   // World events (Phase 7): the Schism of 1054; the goodwill of treasure-fleet diplomacy.
   const flags = s.history?.flags ?? [];
   if (fa && fb && flags.includes('schism')) {
-    const pair = [fa.religion, fb.religion].sort().join('|');
+    const pair = [ra, rb].sort().join('|');
     if (pair === 'eastern_orthodox|latin_christianity') add('schism', -a.schism);
   }
   if (
@@ -159,8 +163,25 @@ export function attitude(
     TREASURE_CULTURES.some((c) => inCulture(world, fa.culture, c))
   )
     add('treasureFleet', a.treasureFleet);
-  if (fa && fb && fa.religion === fb.religion)
+  if (fa && fb && ra === rb)
     add('standing', Math.trunc((s.factions[toward]?.standing ?? 0) / a.standingDiv));
+  // Phase 18b (R3): the faithful keep their distance from an excommunicated ruler.
+  if (fa && fb && ra === rb) {
+    const censure = s.faith.realms[toward]?.censure ?? 0;
+    if (censure >= 2) add('censured', -world.faith.censureAttitude * (censure - 1));
+  }
+  // Phase 18d: rulers who hold different leaders to be the true one; how the other ruler treats
+  // the people of this realm's faith.
+  if (fa && fb) {
+    if (ra === rb && s.factions[of] && s.factions[toward]) {
+      const mine = s.faith.realms[of]?.recognises ?? null;
+      const theirs = s.faith.realms[toward]?.recognises ?? null;
+      if (mine !== theirs) add('claimant', -world.faith.rivalAttitude);
+    }
+    const policy = s.faith.realms[toward]?.policies[ra ?? ''];
+    if (policy && ra !== rb)
+      add('faithPolicy', world.faith.policyAttitude[FAITH_POLICIES.indexOf(policy)] ?? 0);
+  }
   const total = Math.max(
     -100,
     Math.min(

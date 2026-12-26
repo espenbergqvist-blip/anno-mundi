@@ -161,6 +161,29 @@ function cases(c: AchievementCondition): {
         yes: [{}, [ev({ type: 'CrisisEnded', crisis: 'c' })]],
         no: [{ alive: false }, [ev({ type: 'CrisisEnded', crisis: 'c' })]],
       };
+    case 'holyWarWon': {
+      const end = (winner: string) => ev({ type: 'SanctionedWarEnded', success: true, winner });
+      return { yes: [{}, [end(ME)]], no: [{}, [end('enemy')]] };
+    }
+    case 'pilgrimage':
+      return {
+        yes: [{}, [ev({ type: 'RulerReturned', faction: ME })]],
+        no: [{}, [ev({ type: 'RulerLostOnRoad', faction: ME })]],
+      };
+    case 'spoils': {
+      const settle = (choice: string) => ev({ type: 'SpoilsSettled', faction: ME, choice });
+      return { yes: [{}, [settle(c.choices[0]!)]], no: [{}, [settle('keep')]] };
+    }
+    case 'holyPeace': {
+      const end = (agreed: boolean) =>
+        ev({ type: 'SanctionedWarEnded', success: false, agreed, targetOwner: ME });
+      return { yes: [{}, [end(true)]], no: [{}, [end(false)]] };
+    }
+    case 'ruling': {
+      const done = (good: boolean) =>
+        ev({ type: 'RulingDone', faction: ME, ruling: c.ruling, choice: c.choice ?? null, good });
+      return { yes: [{}, [done(true)]], no: [{}, [done(false)]] };
+    }
     case 'victory': {
       const win = ev({ type: 'CampaignOutcome', outcome: { kind: 'victory', faction: ME } });
       return c.difficulty

@@ -87,6 +87,7 @@ export interface IncomeView {
   trade: number;
   farming: number;
   mining: number;
+  pilgrims: number;
   corruption: number;
   upkeep: number;
   net: number;
@@ -584,6 +585,8 @@ export interface OutcomeView {
   } | null;
   /** A realm to try next (a rival, else the nearest playable realm). */
   neighbour?: { id: string; name: string } | null;
+  /** Phase 18d: how the realm's religious life is remembered. */
+  legacy?: { key: string; params?: Record<string, string | number> } | null;
 }
 
 /** Encyclopedia (Phase 8): generated from the data files. */

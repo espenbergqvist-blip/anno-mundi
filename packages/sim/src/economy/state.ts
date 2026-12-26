@@ -82,6 +82,10 @@ export interface SettlementState {
   dormant?: boolean;
   /** Effects of the owner's technologies (Phase 7), recomputed at the end of each turn. */
   techBonus?: Record<string, number>;
+  /** Phase 18b: coin a year from pilgrims, worked out each New Year. */
+  pilgrimCoin?: number;
+  /** Phase 18b: order from a holy site, a relic or a religious figure here (bp). */
+  holyOrderBp?: number;
 }
 
 export interface GovernorBonus {
@@ -104,6 +108,10 @@ export interface FactionState {
   lastExpenses: number;
   /** Standing with the religious authority of the faction's faith, −100 … +100 (brief §5.11, Phase 5). */
   standing?: number;
+  /** Phase 18b: order in every town from a blessing, a censure or an absent ruler (bp). */
+  faithOrderBp?: number;
+  /** Phase 18d (R11): the faith the crown follows, once a ruler has changed it. */
+  religion?: string;
   /** Technologies held (Phase 7; brief §5.13), sorted. */
   techs?: string[];
   /** The realm's capital when moved by its ruler (owner request, December 2026); absent: the historical one. */

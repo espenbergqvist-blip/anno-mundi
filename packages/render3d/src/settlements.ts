@@ -886,7 +886,7 @@ function plainWorship(
   const out: Parts = [];
   const rel = look.religion;
   const k = s; // scale with town size
-  const christianWest = rel === 'latin_christianity';
+  const christianWest = rel === 'latin_christianity' || rel === 'reformed_church';
   if (christianWest || (rel === 'judaism' && style === 'latin')) {
     // Cathedral or parish church: nave, roof, west tower (Italy: a free-standing campanile).
     const L = 0.16 * k;

@@ -250,7 +250,7 @@ export function chooseAttire(a: AttireInput): { head: Headwear; dress: Dress; je
     }
     // -------------------------------------------------------- Slavic & Magyar
     case 'slavic_carpathian': {
-      const latin = a.religion === 'latin_christianity';
+      const latin = a.religion === 'latin_christianity' || a.religion === 'reformed_church';
       if (a.rank === 'general')
         return {
           head: latin

@@ -1,0 +1,433 @@
+[
+  {
+    "id": "gregorian_reform",
+    "name": "The reform of the Church",
+    "religion": "latin_christianity",
+    "kind": "reform",
+    "fromYear": 1046,
+    "toYear": 1120,
+    "chancePerYearBp": 900,
+    "origins": ["rome", "cluny"],
+    "text": "Reformers want clergy free of lords and of the purchase of offices.",
+    "effects": [
+      {
+        "kind": "orderBp",
+        "value": 200
+      },
+      {
+        "kind": "techDiffusionBp",
+        "value": 200
+      }
+    ],
+    "breaksAway": null,
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "the reform associated with Gregory VII; model knowledge — needs verification"
+    }
+  },
+  {
+    "id": "good_christians",
+    "name": "The “Good Christians”",
+    "religion": "latin_christianity",
+    "kind": "dissent",
+    "fromYear": 1140,
+    "toYear": 1230,
+    "chancePerYearBp": 500,
+    "origins": ["toulouse", "milan"],
+    "text": "Preachers who live simply teach that the clergy have lost their way.",
+    "effects": [
+      {
+        "kind": "growthBp",
+        "value": 10
+      }
+    ],
+    "breaksAway": null,
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "the people later called Cathars; how organised they were is debated; model knowledge — needs verification"
+    }
+  },
+  {
+    "id": "poor_of_lyon",
+    "name": "The Poor of Lyon",
+    "religion": "latin_christianity",
+    "kind": "dissent",
+    "fromYear": 1173,
+    "toYear": 1300,
+    "chancePerYearBp": 500,
+    "origins": ["lyon", "milan"],
+    "text": "Laypeople give up their goods, read scripture in their own tongue and preach.",
+    "effects": [
+      {
+        "kind": "techDiffusionBp",
+        "value": 200
+      }
+    ],
+    "breaksAway": null,
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "Waldensians, from about 1173; model knowledge — needs verification"
+    }
+  },
+  {
+    "id": "mendicant_preaching",
+    "name": "The preaching friars’ revival",
+    "religion": "latin_christianity",
+    "kind": "devotion",
+    "fromYear": 1209,
+    "toYear": 1300,
+    "chancePerYearBp": 900,
+    "origins": ["spoleto", "bologna", "florence", "paris"],
+    "text": "Friars preach in market squares and live from alms.",
+    "effects": [
+      {
+        "kind": "orderBp",
+        "value": 300
+      },
+      {
+        "kind": "conversionBp",
+        "value": 30
+      }
+    ],
+    "breaksAway": null,
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "Franciscans and Dominicans; model knowledge — needs verification"
+    }
+  },
+  {
+    "id": "lollards",
+    "name": "The Bible-men",
+    "religion": "latin_christianity",
+    "kind": "dissent",
+    "fromYear": 1377,
+    "toYear": 1430,
+    "chancePerYearBp": 700,
+    "origins": ["oxford", "london", "lincoln"],
+    "text": "Followers of an Oxford scholar want scripture in the people’s own language.",
+    "effects": [
+      {
+        "kind": "techDiffusionBp",
+        "value": 300
+      }
+    ],
+    "breaksAway": "reformed_church",
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "Lollards, after John Wyclif; model knowledge — needs verification"
+    }
+  },
+  {
+    "id": "chalice_movement",
+    "name": "The movement of the chalice",
+    "religion": "latin_christianity",
+    "kind": "dissent",
+    "fromYear": 1402,
+    "toYear": 1470,
+    "chancePerYearBp": 1000,
+    "origins": ["prague", "plzen"],
+    "text": "Preachers call for a poorer clergy, and for the cup to be shared with all.",
+    "effects": [
+      {
+        "kind": "orderBp",
+        "value": 200
+      },
+      {
+        "kind": "techDiffusionBp",
+        "value": 300
+      }
+    ],
+    "breaksAway": "reformed_church",
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "Hussites, from about 1402; model knowledge — needs verification"
+    }
+  },
+  {
+    "id": "conciliar_movement",
+    "name": "The conciliar movement",
+    "religion": "latin_christianity",
+    "kind": "reform",
+    "fromYear": 1378,
+    "toYear": 1449,
+    "chancePerYearBp": 700,
+    "origins": ["paris", "cologne", "bologna"],
+    "text": "Scholars argue that a general council stands above a pope.",
+    "effects": [
+      {
+        "kind": "techDiffusionBp",
+        "value": 300
+      }
+    ],
+    "breaksAway": null,
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "conciliarism; model knowledge — needs verification"
+    }
+  },
+  {
+    "id": "devotio_moderna",
+    "name": "The new devotion",
+    "religion": "latin_christianity",
+    "kind": "devotion",
+    "fromYear": 1380,
+    "toYear": 1490,
+    "chancePerYearBp": 700,
+    "origins": ["utrecht", "bruges", "cologne"],
+    "text": "Small houses of men and women copy books and teach a quiet inward faith.",
+    "effects": [
+      {
+        "kind": "techDiffusionBp",
+        "value": 300
+      }
+    ],
+    "breaksAway": null,
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "Devotio Moderna; model knowledge — needs verification"
+    }
+  },
+  {
+    "id": "hesychasm",
+    "name": "The way of stillness",
+    "religion": "eastern_orthodox",
+    "kind": "devotion",
+    "fromYear": 1330,
+    "toYear": 1450,
+    "chancePerYearBp": 900,
+    "origins": ["thessaloniki", "constantinople", "preslav"],
+    "text": "Monks teach a prayer of stillness, and scholars dispute what it can reach.",
+    "effects": [
+      {
+        "kind": "orderBp",
+        "value": 200
+      },
+      {
+        "kind": "conversionBp",
+        "value": 20
+      }
+    ],
+    "breaksAway": null,
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "Hesychast movement; Gregory Palamas; model knowledge — needs verification"
+    }
+  },
+  {
+    "id": "bogomils",
+    "name": "The Bogomils",
+    "religion": "eastern_orthodox",
+    "kind": "dissent",
+    "fromYear": 1000,
+    "toYear": 1200,
+    "chancePerYearBp": 500,
+    "origins": ["philippopolis", "skopje", "sredets", "constantinople"],
+    "text": "Village preachers reject the wealth of the Church and of the lords.",
+    "effects": [
+      {
+        "kind": "growthBp",
+        "value": 10
+      }
+    ],
+    "breaksAway": null,
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "Bogomils, from the 10th century; model knowledge — needs verification"
+    }
+  },
+  {
+    "id": "ashari_learning",
+    "name": "The scholars’ renewal",
+    "religion": "sunni_islam",
+    "kind": "reform",
+    "fromYear": 1060,
+    "toYear": 1150,
+    "chancePerYearBp": 900,
+    "origins": ["baghdad", "nishapur", "isfahan"],
+    "text": "New colleges join law, theology and the inward path.",
+    "effects": [
+      {
+        "kind": "techDiffusionBp",
+        "value": 400
+      }
+    ],
+    "breaksAway": null,
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "madrasas and al-Ghazālī’s synthesis; model knowledge — needs verification"
+    }
+  },
+  {
+    "id": "almohad_doctrine",
+    "name": "The doctrine of unity",
+    "religion": "sunni_islam",
+    "kind": "doctrine",
+    "fromYear": 1121,
+    "toYear": 1200,
+    "chancePerYearBp": 900,
+    "origins": ["aghmat", "tarudant", "fez"],
+    "text": "A preacher from the Atlas calls for a strict teaching of God’s oneness.",
+    "effects": [
+      {
+        "kind": "orderBp",
+        "value": 200
+      },
+      {
+        "kind": "conversionBp",
+        "value": 30
+      }
+    ],
+    "breaksAway": null,
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "Almohads, Ibn Tūmart; model knowledge — needs verification"
+    }
+  },
+  {
+    "id": "sufi_paths",
+    "name": "The Sufi paths",
+    "religion": "sunni_islam",
+    "kind": "devotion",
+    "fromYear": 1150,
+    "toYear": 1400,
+    "chancePerYearBp": 900,
+    "origins": ["baghdad", "pushkar", "iconium", "dhillika", "bukhara"],
+    "text": "Teachers of the inward path gather followers in lodges, with music and poetry.",
+    "effects": [
+      {
+        "kind": "orderBp",
+        "value": 200
+      },
+      {
+        "kind": "conversionBp",
+        "value": 50
+      }
+    ],
+    "breaksAway": null,
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "the great Sufi orders; model knowledge — needs verification"
+    }
+  },
+  {
+    "id": "bhakti",
+    "name": "The songs of devotion",
+    "religion": "hinduism",
+    "kind": "devotion",
+    "fromYear": 1100,
+    "toYear": 1500,
+    "chancePerYearBp": 700,
+    "origins": ["thanjavur", "uraiyur", "kalyani", "manyakheta", "varanasi"],
+    "text": "Poets of every rank sing to their god in the people’s own languages.",
+    "effects": [
+      {
+        "kind": "orderBp",
+        "value": 300
+      },
+      {
+        "kind": "growthBp",
+        "value": 10
+      }
+    ],
+    "breaksAway": null,
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "Bhakti movements, among them the Vīraśaivas; model knowledge — needs verification"
+    }
+  },
+  {
+    "id": "kamakura_buddhism",
+    "name": "The new schools",
+    "religion": "shinto_buddhist",
+    "kind": "reform",
+    "fromYear": 1175,
+    "toYear": 1300,
+    "chancePerYearBp": 1000,
+    "origins": ["heiankyo", "musashi", "nara"],
+    "text": "Teachers offer ways open to all: a simple prayer, a single text, or sitting in silence.",
+    "effects": [
+      {
+        "kind": "orderBp",
+        "value": 200
+      },
+      {
+        "kind": "techDiffusionBp",
+        "value": 200
+      }
+    ],
+    "breaksAway": null,
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "Pure Land, Zen and Nichiren schools; model knowledge — needs verification"
+    }
+  },
+  {
+    "id": "neo_confucian",
+    "name": "The learning of the Way",
+    "religion": "chinese_religion",
+    "kind": "reform",
+    "fromYear": 1060,
+    "toYear": 1300,
+    "chancePerYearBp": 900,
+    "origins": ["luoyang", "hangzhou", "jianzhou", "fuzhou", "kaifeng"],
+    "text": "Scholars return to the old texts to ask how a person and a state become good.",
+    "effects": [
+      {
+        "kind": "techDiffusionBp",
+        "value": 400
+      },
+      {
+        "kind": "orderBp",
+        "value": 200
+      }
+    ],
+    "breaksAway": null,
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "Neo-Confucianism: the Cheng brothers and Zhu Xi; model knowledge — needs verification"
+    }
+  },
+  {
+    "id": "gelug_reform",
+    "name": "The virtuous way",
+    "religion": "buddhism",
+    "kind": "reform",
+    "fromYear": 1395,
+    "toYear": 1480,
+    "chancePerYearBp": 1200,
+    "origins": ["lhasa", "lhatse"],
+    "text": "A scholar calls monks back to strict rules and long study.",
+    "effects": [
+      {
+        "kind": "techDiffusionBp",
+        "value": 300
+      },
+      {
+        "kind": "orderBp",
+        "value": 200
+      }
+    ],
+    "breaksAway": null,
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "Tsongkhapa’s reform, from which the Gelug school grew; model knowledge — needs verification"
+    }
+  }
+]

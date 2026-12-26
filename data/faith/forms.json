@@ -1,0 +1,542 @@
+[
+  {
+    "religion": "aboriginal_traditions",
+    "form": "ancestors",
+    "institution": "the elders",
+    "riteName": "A great ceremony",
+    "riteText": "peoples gather to sing the country",
+    "relics": false,
+    "figures": {
+      "preacher": "Songman",
+      "scholar": "Law elder",
+      "mystic": "Seer",
+      "healer": "Healer",
+      "reformer": "Voice of renewal"
+    },
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "[U] form of religious authority, simplified for the game; model knowledge — needs verification"
+    }
+  },
+  {
+    "religion": "andean_religion",
+    "form": "oracles",
+    "institution": "the great oracles",
+    "riteName": "A question to the oracle",
+    "riteText": "the ruler sends gifts and asks the oracle about the year to come",
+    "relics": false,
+    "figures": {
+      "preacher": "Travelling priest",
+      "scholar": "Keeper of cords and memory",
+      "mystic": "Seer",
+      "healer": "Healer",
+      "reformer": "Voice of renewal"
+    },
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "[U] form of religious authority, simplified for the game; model knowledge — needs verification"
+    }
+  },
+  {
+    "religion": "bantu_traditions",
+    "form": "ancestors",
+    "institution": "the ancestral shrines and rain-makers",
+    "riteName": "The rain ceremony",
+    "riteText": "rain-makers and elders ask the ancestors for a good season",
+    "relics": false,
+    "figures": {
+      "preacher": "Praise-singer",
+      "scholar": "Keeper of histories",
+      "mystic": "Diviner",
+      "healer": "Healer",
+      "reformer": "Voice of renewal"
+    },
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "[U] form of religious authority, simplified for the game; model knowledge — needs verification"
+    }
+  },
+  {
+    "religion": "buddhism",
+    "form": "monasteries",
+    "institution": "the great monasteries",
+    "riteName": "A great ordination",
+    "riteText": "hundreds take vows under the ruler’s patronage",
+    "relics": true,
+    "figures": {
+      "preacher": "Travelling teacher",
+      "scholar": "Scholar-monk",
+      "mystic": "Meditation master",
+      "healer": "Healing monk",
+      "reformer": "Reforming abbot"
+    },
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "form of religious authority, simplified for the game; model knowledge — needs verification"
+    }
+  },
+  {
+    "religion": "chinese_religion",
+    "form": "royal_cult",
+    "institution": "the rites of Heaven and the scholars",
+    "riteName": "The sacrifice to Heaven",
+    "riteText": "the ruler offers at the altar of Heaven for the whole land",
+    "relics": false,
+    "figures": {
+      "preacher": "Daoist priest",
+      "scholar": "Classical scholar",
+      "mystic": "Mountain recluse",
+      "healer": "Healing Daoist",
+      "reformer": "Reforming scholar"
+    },
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "form of religious authority, simplified for the game; model knowledge — needs verification"
+    }
+  },
+  {
+    "religion": "church_of_the_east",
+    "form": "head",
+    "institution": "the Church",
+    "riteName": "A blessing from the Church",
+    "riteText": "the bishops bless the ruler",
+    "relics": false,
+    "figures": {
+      "preacher": "Travelling missionary",
+      "scholar": "Learned translator",
+      "mystic": "Hermit",
+      "healer": "Physician-monk",
+      "reformer": "Reforming abbot"
+    },
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "form of religious authority, simplified for the game; model knowledge — needs verification"
+    }
+  },
+  {
+    "religion": "eastern_orthodox",
+    "form": "head",
+    "institution": "the Church",
+    "riteName": "A blessing from the Church",
+    "riteText": "the clergy bless the ruler before the icons",
+    "relics": true,
+    "figures": {
+      "preacher": "Wandering monk",
+      "scholar": "Learned theologian",
+      "mystic": "Hesychast hermit",
+      "healer": "Holy healer",
+      "reformer": "Reforming abbot"
+    },
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "form of religious authority, simplified for the game; model knowledge — needs verification"
+    }
+  },
+  {
+    "religion": "hinduism",
+    "form": "temples",
+    "institution": "the great temples",
+    "riteName": "A great temple festival",
+    "riteText": "the gods are carried in procession and the temples open their stores",
+    "relics": false,
+    "figures": {
+      "preacher": "Hymn-singing saint",
+      "scholar": "Commentator on the texts",
+      "mystic": "Yogi",
+      "healer": "Revered ascetic",
+      "reformer": "Bhakti teacher"
+    },
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "form of religious authority, simplified for the game; model knowledge — needs verification"
+    }
+  },
+  {
+    "religion": "ibadi_islam",
+    "form": "council",
+    "institution": "the council of scholars",
+    "riteName": "A council of scholars",
+    "riteText": "leading scholars meet and give their judgement on the ruler’s conduct",
+    "relics": false,
+    "figures": {
+      "preacher": "Preacher",
+      "scholar": "Jurist",
+      "mystic": "Ascetic",
+      "healer": "Revered elder",
+      "reformer": "Renewer of the faith"
+    },
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "form of religious authority, simplified for the game; model knowledge — needs verification"
+    }
+  },
+  {
+    "religion": "jainism",
+    "form": "monasteries",
+    "institution": "the ascetic orders",
+    "riteName": "A gathering of ascetics",
+    "riteText": "monks and lay followers meet and fast together",
+    "relics": false,
+    "figures": {
+      "preacher": "Wandering teacher",
+      "scholar": "Scholar-monk",
+      "mystic": "Ascetic",
+      "healer": "Revered nun",
+      "reformer": "Reforming teacher"
+    },
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "form of religious authority, simplified for the game; model knowledge — needs verification"
+    }
+  },
+  {
+    "religion": "judaism",
+    "form": "council",
+    "institution": "the academies",
+    "riteName": "A gathering of the academies",
+    "riteText": "the heads of the academies answer the questions of the day",
+    "relics": false,
+    "figures": {
+      "preacher": "Preacher",
+      "scholar": "Talmud scholar",
+      "mystic": "Mystic",
+      "healer": "Revered teacher",
+      "reformer": "Reforming teacher"
+    },
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "form of religious authority, simplified for the game; model knowledge — needs verification"
+    }
+  },
+  {
+    "religion": "latin_christianity",
+    "form": "head",
+    "institution": "the Church",
+    "riteName": "A blessing from the Church",
+    "riteText": "the clergy bless the ruler before the people",
+    "relics": true,
+    "figures": {
+      "preacher": "Wandering preacher",
+      "scholar": "Learned doctor",
+      "mystic": "Mystic",
+      "healer": "Holy healer",
+      "reformer": "Reforming abbot"
+    },
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "form of religious authority, simplified for the game; model knowledge — needs verification"
+    }
+  },
+  {
+    "religion": "mesoamerican_religion",
+    "form": "temples",
+    "institution": "the temple priesthoods",
+    "riteName": "The turning of the calendar",
+    "riteText": "priests mark the turning of the count of days with offerings",
+    "relics": false,
+    "figures": {
+      "preacher": "Travelling priest",
+      "scholar": "Calendar priest",
+      "mystic": "Seer",
+      "healer": "Healer",
+      "reformer": "Reforming priest"
+    },
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "form of religious authority, simplified for the game; model knowledge — needs verification"
+    }
+  },
+  {
+    "religion": "miaphysite",
+    "form": "head",
+    "institution": "the Church",
+    "riteName": "A blessing from the Church",
+    "riteText": "the bishops bless the ruler at the great feast",
+    "relics": true,
+    "figures": {
+      "preacher": "Wandering monk",
+      "scholar": "Learned theologian",
+      "mystic": "Desert hermit",
+      "healer": "Holy healer",
+      "reformer": "Reforming abbot"
+    },
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "form of religious authority, simplified for the game; model knowledge — needs verification"
+    }
+  },
+  {
+    "religion": "norse_traditional",
+    "form": "council",
+    "institution": "the sacrificial feasts and assemblies",
+    "riteName": "A great sacrificial feast",
+    "riteText": "the people gather at the great hall for the seasonal feast",
+    "relics": false,
+    "figures": {
+      "preacher": "Skald",
+      "scholar": "Law-speaker",
+      "mystic": "Seeress",
+      "healer": "Healing woman",
+      "reformer": "Voice of renewal"
+    },
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "form of religious authority, simplified for the game; model knowledge — needs verification"
+    }
+  },
+  {
+    "religion": "north_american_traditions",
+    "form": "council",
+    "institution": "the ceremonial societies",
+    "riteName": "A great gathering",
+    "riteText": "towns gather at the mounds and great houses for the ceremony of the season",
+    "relics": false,
+    "figures": {
+      "preacher": "Travelling singer",
+      "scholar": "Sky-watcher",
+      "mystic": "Seer",
+      "healer": "Healer",
+      "reformer": "Voice of renewal"
+    },
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "[U] form of religious authority, simplified for the game; model knowledge — needs verification"
+    }
+  },
+  {
+    "religion": "polynesian_oceanic",
+    "form": "ancestors",
+    "institution": "the priests of the marae",
+    "riteName": "A great rite at the marae",
+    "riteText": "the chiefs’ line is recited and offerings are laid at the marae",
+    "relics": false,
+    "figures": {
+      "preacher": "Orator",
+      "scholar": "Keeper of genealogies",
+      "mystic": "Seer",
+      "healer": "Healer",
+      "reformer": "Voice of renewal"
+    },
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "[U] form of religious authority, simplified for the game; model knowledge — needs verification"
+    }
+  },
+  {
+    "religion": "shia_islam",
+    "form": "head",
+    "institution": "the imams and scholars",
+    "riteName": "The sermon in the ruler’s name",
+    "riteText": "the ruler is named in the Friday sermon",
+    "relics": false,
+    "figures": {
+      "preacher": "Missionary (dāʿī)",
+      "scholar": "Jurist",
+      "mystic": "Mystic",
+      "healer": "Revered ascetic",
+      "reformer": "Renewer of the faith"
+    },
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "form of religious authority, simplified for the game; model knowledge — needs verification"
+    }
+  },
+  {
+    "religion": "shinto_buddhist",
+    "form": "monasteries",
+    "institution": "the great temples and shrines",
+    "riteName": "A great rite at temple and shrine",
+    "riteText": "monks chant and shrines make offerings for the realm",
+    "relics": false,
+    "figures": {
+      "preacher": "Nembutsu teacher",
+      "scholar": "Scholar-monk",
+      "mystic": "Mountain ascetic",
+      "healer": "Healing monk",
+      "reformer": "Founder of a new school"
+    },
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "form of religious authority, simplified for the game; model knowledge — needs verification"
+    }
+  },
+  {
+    "religion": "slavic_baltic_traditions",
+    "form": "oracles",
+    "institution": "the temple oracles",
+    "riteName": "A question to the oracle",
+    "riteText": "the priests lead the sacred horse across the spears and read its steps",
+    "relics": false,
+    "figures": {
+      "preacher": "Travelling priest",
+      "scholar": "Keeper of songs",
+      "mystic": "Seer",
+      "healer": "Healer",
+      "reformer": "Voice of renewal"
+    },
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "[U] form of religious authority, simplified for the game; model knowledge — needs verification"
+    }
+  },
+  {
+    "religion": "south_american_lowland_traditions",
+    "form": "ancestors",
+    "institution": "the elders and healers",
+    "riteName": "A great feast of the ancestors",
+    "riteText": "villages gather to dance and remember the dead",
+    "relics": false,
+    "figures": {
+      "preacher": "Singer",
+      "scholar": "Keeper of songs",
+      "mystic": "Seer",
+      "healer": "Healer",
+      "reformer": "Voice of renewal"
+    },
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "[U] form of religious authority, simplified for the game; model knowledge — needs verification"
+    }
+  },
+  {
+    "religion": "sunni_islam",
+    "form": "head",
+    "institution": "the scholars and the caliph",
+    "riteName": "The sermon in the ruler’s name",
+    "riteText": "the ruler is named in the Friday sermon in every great mosque",
+    "relics": false,
+    "figures": {
+      "preacher": "Popular preacher",
+      "scholar": "Jurist",
+      "mystic": "Sufi master",
+      "healer": "Revered ascetic",
+      "reformer": "Renewer of the faith"
+    },
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "form of religious authority, simplified for the game; model knowledge — needs verification"
+    }
+  },
+  {
+    "religion": "tengri_steppe",
+    "form": "royal_cult",
+    "institution": "the favour of Heaven",
+    "riteName": "An offering to Eternal Heaven",
+    "riteText": "the ruler offers milk and horses on the high ground",
+    "relics": false,
+    "figures": {
+      "preacher": "Travelling shaman",
+      "scholar": "Keeper of genealogies",
+      "mystic": "Seer",
+      "healer": "Healing shaman",
+      "reformer": "Voice of renewal"
+    },
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "form of religious authority, simplified for the game; model knowledge — needs verification"
+    }
+  },
+  {
+    "religion": "uralic_traditions",
+    "form": "ancestors",
+    "institution": "the sacred groves",
+    "riteName": "An offering in the sacred grove",
+    "riteText": "families gather in the grove to share a meal with the spirits",
+    "relics": false,
+    "figures": {
+      "preacher": "Singer",
+      "scholar": "Keeper of songs",
+      "mystic": "Seer",
+      "healer": "Healer",
+      "reformer": "Voice of renewal"
+    },
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "[U] form of religious authority, simplified for the game; model knowledge — needs verification"
+    }
+  },
+  {
+    "religion": "west_african_traditional",
+    "form": "royal_cult",
+    "institution": "the royal rites and priesthoods",
+    "riteName": "The royal rites",
+    "riteText": "the ruler renews the bond with the ancestors and the land",
+    "relics": false,
+    "figures": {
+      "preacher": "Travelling priest",
+      "scholar": "Keeper of histories",
+      "mystic": "Diviner",
+      "healer": "Healer",
+      "reformer": "Voice of renewal"
+    },
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "[U] form of religious authority, simplified for the game; model knowledge — needs verification"
+    }
+  },
+  {
+    "religion": "zoroastrianism",
+    "form": "council",
+    "institution": "the priesthood",
+    "riteName": "A gathering of priests",
+    "riteText": "the priests tend the great fires for the realm",
+    "relics": false,
+    "figures": {
+      "preacher": "Travelling priest",
+      "scholar": "Keeper of the texts",
+      "mystic": "Fire-keeper",
+      "healer": "Revered priest",
+      "reformer": "Reforming priest"
+    },
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "form of religious authority, simplified for the game; model knowledge — needs verification"
+    }
+  },
+  {
+    "religion": "reformed_church",
+    "form": "council",
+    "institution": "the assembly of preachers",
+    "riteName": "A day of prayer",
+    "riteText": "the towns stop work to pray and to hear the word",
+    "relics": false,
+    "figures": {
+      "preacher": "Preacher",
+      "scholar": "Translator",
+      "mystic": "Contemplative",
+      "healer": "Healer",
+      "reformer": "Reformer"
+    },
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "modelled on the Hussite assemblies; model knowledge — needs verification"
+    }
+  }
+]

@@ -362,5 +362,19 @@
       "sourceIds": [],
       "note": "added in Phase 6a (not in the brief's list) so that Amazonian, Atlantic-coast and Patagonian peoples are not folded into Andean or North American categories; model knowledge — needs verification"
     }
+  },
+  {
+    "id": "reformed_church",
+    "name": "Reformed Church",
+    "subtypes": [],
+    "clericName": "preacher",
+    "placeOfWorshipChain": "worship_reformed",
+    "authority": null,
+    "minorityOnly": false,
+    "provenance": {
+      "status": "estimated",
+      "sourceIds": [],
+      "note": "a neutral name for a church that breaks from Rome in the game, no earlier than about 1370; the Hussite churches of Bohemia are the nearest case; model knowledge — needs verification"
+    }
   }
 ]
