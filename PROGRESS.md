@@ -1,7 +1,20 @@
 # PROGRESS
 
 ## Current phase
-**Multiplayer** (owner request, 19 December 2026; branch `multiplayer`; playtest: `docs/PLAYTEST_MULTIPLAYER.md`). Owner decisions: a small relay on Cloudflare's free plan (1A); an absent player's realm is played by the computer (2A); online, everyone gives orders at the same time with live updates (3A).
+**Phase 18, "Faith and Splendour"** (owner request, 26 December 2026; prompt `docs/PHASE18_PROMPT.md`, plan `docs/PHASE18_PLAN.md`). Five parts, each stopping for the owner's "approved": 18a land, water, light · 18b religious leaders and holy sites · 18c towns and landmarks · 18d holy wars and reform · 18e armies, ships, effects.
+
+**Part 18a: land, water, light** (branch `phase-18a`; playtest `docs/PLAYTEST_PHASE_18a.md`; pictures `docs/mockups/phase18a/`; notes `docs/ARCHITECTURE.md` §44). The owner saw the Constantinople prototype and said to finish it for the whole world and put it on the website (26 December 2026). Waiting for "approved".
+- G1 terrain, G2 coasts, G3 rivers and sea, G4 trees, G5 light, G6 borders and roads: done, worldwide.
+- Rules untouched: nothing changed in `packages/sim`, `packages/ai` or `/data`; three 150-turn games (seeds 1–3) identical after every turn, old against new; golden hash and save format (23) unchanged.
+- Speed: on the owner's M4 the same or better than before (High, 60 Hz: about 57 and 53 fps, measured in turns with the old version on a busy Mac). Start-up is no slower (four alternate sets of five on a busy Mac: title shown after about 1.2–1.3 s, old version 1.2–1.9 s). Without a graphics chip (the browser tests) the first version was over twice as slow on the ground and failed its test: the ground shader was lightened, Low got a truly lighter ground, and Automatic now turns to Low by itself on a computer that cannot keep up. The 3D browser test then took 2.5 min against 3.4 for the old version. New tool: `npm run measure-soft`.
+- Memory: three flights round the world stay level (geometry 95 MB, before 117); woods left far behind are now freed.
+- Not tested: a real 2019 laptop.
+- Simplified: gentle depth of field kept as it was; shadows reach the camera's surroundings, and beyond that the relief shading does the work.
+- Known faults: some springs are short straight strokes; level ground round mountain towns can look like a smooth patch; the ground texture's repeat can be seen faintly on Low; borders over rough ground waver a little.
+
+---
+
+**Before Phase 18: Multiplayer** (owner request, 19 December 2026; branch `multiplayer`; playtest: `docs/PLAYTEST_MULTIPLAYER.md`). Owner decisions: a small relay on Cloudflare's free plan (1A); an absent player's realm is played by the computer (2A); online, everyone gives orders at the same time with live updates (3A).
 - Title → **Multiplayer** → Host an online game / Host a saved game / Join an online game / Same computer (the old Hot-seat entry is now "Same computer").
 - Every laptop runs the same game; the host puts every order in one sequence and sends it to all, keeps the turn clock (2 min, 5 min or none) and says when the turn resolves. Fingerprints are compared after every turn; a laptop that differs is sent the host's game.
 - One player per realm: greyed out in the lobby (and on one computer), refused by the rules (`seats.ts`: `seatsProblem`, `ownershipProblem`, checked in `newGame` and on every order in the worker).

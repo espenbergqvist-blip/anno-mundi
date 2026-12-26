@@ -23,9 +23,10 @@ import {
   knownField,
   paintUnknown,
 } from '@anno/render';
-import { buildHeights, groundAt, heightAt, type HeightField } from './heights.ts';
+import { buildHeights, groundAt, heightAt, setRivers, type HeightField } from './heights.ts';
 import { buildChunkGeometry, CHUNK, makeOverlays, makeTerrainMaterial } from './terrain.ts';
-import { makeDepthTexture, makeWater } from './water.ts';
+import { makeDepthTexture, makeWater, waveTexture } from './water.ts';
+import { makeLandTextures, refreshLandTextures } from './shore.ts';
 import { makeReliefTexture } from './relief.ts';
 import { loadGroundTextures } from './groundTextures.ts';
 import { setTownSurfaces } from './townSurfaces.ts';
@@ -44,10 +45,11 @@ import { Wildlife } from './wildlife.ts';
 import { cloudShade, cloudShow, cloudTime, makeClouds, paperMix } from './clouds.ts';
 import { settlementModel, siegeRing, townRadius } from './settlements.ts';
 import { agentModel, armyModel } from './armies.ts';
+import { besideTown, clearOfWalls } from './standing.ts';
 import { forestFor } from './forests.ts';
 import { linkTreeFog, linkTreeSeasons } from './treeImpostors.ts';
 import { Atmosphere } from './atmosphere.ts';
-import { linkRiverFog, riverMesh } from './rivers.ts';
+import { linkRivers, riverMesh, riverMin, riverTime } from './rivers.ts';
 import { tradeRoutes, tradeTime } from './trade.ts';
 
 const MIN_DIST = 2.2;
@@ -88,6 +90,13 @@ interface Chunk {
   rivers: THREE.Object3D | null;
 }
 
+/** True when the browser says it draws on the processor (no usable graphics chip). */
+function softwareDrawn(gl: WebGLRenderingContext | WebGL2RenderingContext): boolean {
+  const ext = gl.getExtension('WEBGL_debug_renderer_info');
+  const name = ext ? String(gl.getParameter(ext.UNMASKED_RENDERER_WEBGL)) : '';
+  return /swiftshader|llvmpipe|softpipe|software|basic render/i.test(name);
+}
+
 export async function createMapView3D(host: HTMLElement, opts: MapViewOptions): Promise<MapView> {
   const map: MapInput = opts.map;
   const cols = map.cols;
@@ -102,7 +111,7 @@ export async function createMapView3D(host: HTMLElement, opts: MapViewOptions): 
   renderer.setPixelRatio(Math.min(2, window.devicePixelRatio || 1));
   renderer.outputColorSpace = THREE.SRGBColorSpace;
   renderer.toneMapping = THREE.NeutralToneMapping;
-  renderer.toneMappingExposure = 1.0;
+  renderer.toneMappingExposure = 1.14;
   renderer.shadowMap.enabled = true;
   renderer.shadowMap.type = THREE.PCFSoftShadowMap;
   const canvas = renderer.domElement;
@@ -118,9 +127,9 @@ export async function createMapView3D(host: HTMLElement, opts: MapViewOptions): 
   scene.background = new THREE.Color(0x8fb2cf);
   scene.fog = new THREE.Fog(haze, 200, 900);
   const camera = new THREE.PerspectiveCamera(FOV, 1, 0.05, 3000);
-  const hemi = new THREE.HemisphereLight(0xd6e6f5, 0x5a4a30, 1.25);
+  const hemi = new THREE.HemisphereLight(0xcfe2f7, 0x6b5c40, 1.7);
   scene.add(hemi);
-  const sun = new THREE.DirectionalLight(0xfff1dc, 2.4);
+  const sun = new THREE.DirectionalLight(0xffedd2, 3.3);
   sun.castShadow = true;
   sun.shadow.mapSize.set(2048, 2048);
   sun.shadow.bias = -0.0004;
@@ -169,12 +178,25 @@ export async function createMapView3D(host: HTMLElement, opts: MapViewOptions): 
     }
   }
   const sunDir = new THREE.Vector3(-0.55, 0.62, 0.48).normalize();
+  // The shadow camera's own right and up (as three.js aims it), to move it by whole pixels.
+  const shadowU = new THREE.Vector3(0, 1, 0).cross(sunDir).normalize();
+  const shadowV = new THREE.Vector3().crossVectors(sunDir, shadowU).normalize();
+  const shadowAt = new THREE.Vector3();
 
   // ---- terrain ----
   const overlays = makeOverlays(map);
-  const terrain = makeTerrainMaterial(map, overlays, makeReliefTexture(field));
+  const landTex = makeLandTextures(field.form!, map.mountains);
+  const terrain = makeTerrainMaterial(map, overlays, makeReliefTexture(field), landTex);
   linkTreeFog(terrain.uniforms.uFog, terrain.uniforms.uFogOn, map.cols, map.rows, overlays.known);
-  linkRiverFog(overlays.known, terrain.uniforms.uFogOn, map.cols, map.rows);
+  linkRivers({
+    known: overlays.known,
+    sight: overlays.fog,
+    fogOn: terrain.uniforms.uFogOn,
+    waves: waveTexture(terrain.uniforms.uNoise.value),
+    sun: sunDir,
+    cols: map.cols,
+    rows: map.rows,
+  });
   linkTreeSeasons(terrain.uniforms);
   // The photographed ground materials arrive after the map is shown (art upgrade, step 1).
   void loadGroundTextures()
@@ -184,7 +206,7 @@ export async function createMapView3D(host: HTMLElement, opts: MapViewOptions): 
       terrain.uniforms.uGroundMean.value = g.means;
       terrain.uniforms.uGroundOn.value = 1;
       dirty = true;
-      if (graphics !== 'low') townSurfaces(true);
+      if (!isLow()) townSurfaces(true);
     })
     .catch((e: unknown) => console.warn('ground textures not loaded', e));
   // Photographed building surfaces for the towns (Phase 14a): after the ground, and not on Low.
@@ -208,10 +230,20 @@ export async function createMapView3D(host: HTMLElement, opts: MapViewOptions): 
       chunks.push({ cx, cy, far, near: null, trees: null, under: null, rivers: null });
     }
   const nearCache: Chunk[] = [];
+  const treeCache: Chunk[] = [];
+  /** Removes a chunk's plants and frees their buffers (their shared shapes stay). */
+  function freeWoods(g: THREE.Object3D): void {
+    chunkRoot.remove(g);
+    g.traverse((o) => {
+      if (!(o instanceof THREE.InstancedMesh)) return;
+      if ((o.geometry as THREE.BufferGeometry).getAttribute('aFrame')) o.geometry.dispose();
+      o.dispose();
+    });
+  }
 
   // ---- water ----
   const depthTex = makeDepthTexture(field);
-  const water = makeWater(map, depthTex, overlays, terrain.uniforms.uNoise.value);
+  const water = makeWater(map, depthTex, overlays, terrain.uniforms.uNoise.value, landTex);
   water.uniforms.uSun.value.copy(sunDir);
   terrain.uniforms.uSunDir.value.copy(sunDir);
   const clouds = makeClouds(terrain.uniforms.uNoise.value, sunDir);
@@ -458,9 +490,20 @@ export async function createMapView3D(host: HTMLElement, opts: MapViewOptions): 
     // Keep the matrices current: picking and labels project with them before the next render.
     camera.updateMatrixWorld();
     // Shadows follow the view at close range.
-    const span = Math.min(60, cam.dist * 1.4);
-    sun.position.set(cam.tx + sunDir.x * 80, ty + sunDir.y * 80, cam.tz + sunDir.z * 80);
-    sun.target.position.set(cam.tx, ty, cam.tz);
+    const span = 2 ** (Math.ceil(Math.log2(Math.min(64, cam.dist * 1.25)) * 2) / 2);
+    // The shadow picture moves in whole pixels of its own, so shadow edges stay still while panning.
+    const cell = (2 * span) / sun.shadow.mapSize.x;
+    shadowAt.set(cam.tx, ty, cam.tz);
+    const u = Math.round(shadowAt.dot(shadowU) / cell) * cell;
+    const v = Math.round(shadowAt.dot(shadowV) / cell) * cell;
+    const n = shadowAt.dot(sunDir);
+    shadowAt
+      .set(0, 0, 0)
+      .addScaledVector(shadowU, u)
+      .addScaledVector(shadowV, v)
+      .addScaledVector(sunDir, n);
+    sun.position.copy(shadowAt).addScaledVector(sunDir, 80);
+    sun.target.position.copy(shadowAt);
     const sc = sun.shadow.camera;
     sc.left = -span;
     sc.right = span;
@@ -478,13 +521,14 @@ export async function createMapView3D(host: HTMLElement, opts: MapViewOptions): 
     water.mesh.position.x = cam.tx;
     post.setDistance(cam.dist);
     // Border ribbons keep about the same width on screen at every zoom.
-    borderWidth.value = Math.max(0.035, cam.dist * 0.0032);
+    borderWidth.value = Math.max(0.09, cam.dist * 0.0075);
     // Realm patterns (colour-blind mode): about a dozen pixels a period, doubling in steps so the
     // pattern zooms with the land between steps.
     terrain.uniforms.uPatternTiles.value =
       2 ** Math.round(Math.log2(Math.max(0.25, cam.dist * 0.012)));
     borderLift.value = 0.015 + cam.dist * 0.004;
-    roadWidth.value = Math.min(0.17, Math.max(0.016, cam.dist * 0.0012));
+    riverMin.value = cam.dist * 0.0011;
+    roadWidth.value = Math.min(0.2, Math.max(0.026, cam.dist * 0.0014));
     roadLift.value = 0.01 + cam.dist * 0.003;
     sky.position.copy(camera.position);
     sky.scale.setScalar(camera.far * 0.9);
@@ -498,7 +542,7 @@ export async function createMapView3D(host: HTMLElement, opts: MapViewOptions): 
     cloudShow.value = politicalOn
       ? 0
       : smoothstep(24, 60, cam.dist) * (1 - smoothstep(110, 240, cam.dist));
-    cloudShade.value = politicalOn || graphics === 'low' ? 0 : 1;
+    cloudShade.value = politicalOn || isLow() ? 0 : 1;
     dirty = true;
   }
 
@@ -757,8 +801,12 @@ export async function createMapView3D(host: HTMLElement, opts: MapViewOptions): 
       const wantNear = d < NEAR_LOD + CHUNK * 0.7;
       if (wantNear && !c.near && budget-- > 0) {
         // Twice the samples, with smooth curves between them: rounded coasts, islands and ridges.
-        c.near = new THREE.Mesh(buildChunkGeometry(map, field, c.cx, c.cy, 0.5), terrain.material);
+        c.near = new THREE.Mesh(
+          buildChunkGeometry(map, field, c.cx, c.cy, isLow() ? 1 : 0.5),
+          terrain.material,
+        );
         c.near.receiveShadow = true;
+        c.near.castShadow = !isLow();
         chunkRoot.add(c.near);
         nearCache.push(c);
         if (nearCache.length > 40) {
@@ -773,16 +821,27 @@ export async function createMapView3D(host: HTMLElement, opts: MapViewOptions): 
       if (!c.rivers && d < NEAR_LOD * 1.8 && budget > 0) {
         budget--;
         // An empty group marks a chunk without rivers, so it is not checked again.
-        c.rivers = riverMesh(map, field, c.cx, c.cy, CHUNK) ?? new THREE.Group();
+        c.rivers = riverMesh(field, c.cx, c.cy, CHUNK) ?? new THREE.Group();
         chunkRoot.add(c.rivers);
       }
-      const wantTrees = d < TREE_DIST + CHUNK * 0.7;
+      const wantTrees = !treesOff && d < TREE_DIST + CHUNK * 0.7;
       if (wantTrees && !c.trees && budget-- > 0) {
-        c.trees = forestFor(map, field, c.cx, c.cy, CHUNK);
+        c.trees = forestFor(map, field, c.cx, c.cy, CHUNK, false, isLow() ? 0.5 : 1);
         chunkRoot.add(c.trees);
+        treeCache.push(c);
+        // Woods left far behind are let go (Phase 18a), so a long journey never fills the memory.
+        for (let i = 0; treeCache.length > 48 && i < treeCache.length; i++) {
+          const old = treeCache[i]!;
+          if (old === c || old.trees?.visible) continue;
+          if (old.trees) freeWoods(old.trees);
+          if (old.under) freeWoods(old.under);
+          old.trees = null;
+          old.under = null;
+          treeCache.splice(i--, 1);
+        }
       }
       if (c.trees) c.trees.visible = wantTrees;
-      const wantUnder = graphics !== 'low' && d < SMALL_DIST + CHUNK * 0.6;
+      const wantUnder = !isLow() && d < SMALL_DIST + CHUNK * 0.6;
       if (wantUnder && !c.under && budget === BUILDS_PER_FRAME) {
         budget = 0; // undergrowth builds alone in its frame
         c.under = forestFor(map, field, c.cx, c.cy, CHUNK, true);
@@ -814,6 +873,8 @@ export async function createMapView3D(host: HTMLElement, opts: MapViewOptions): 
   // ---- markers ----
   /** Screenshots only (debugGfx): every town shown as sacked this many years ago. */
   let debugRuins: number | null = null;
+  /** Measuring only (debugGfx): draw no trees. */
+  let treesOff = false;
   let debugProsperity: number | null = null;
   let debugSiege: string | null = null;
   /** Screenshots: towns shown content or rioting whatever their order. */
@@ -821,7 +882,7 @@ export async function createMapView3D(host: HTMLElement, opts: MapViewOptions): 
   let realMarkers: readonly Marker[] = [];
   function placeAll(): void {
     const showModels = cam.dist < MODEL_DIST;
-    let builds = 2;
+    const waiting: { o: { obj: THREE.Object3D; x: number; z: number }; d: number }[] = [];
     const reach = cam.dist * 1.6 + 12;
     for (const [, o] of markerObjs) {
       // Speed pass 3: a marker's matrix is worked out again only when it moves to another copy of
@@ -832,30 +893,39 @@ export async function createMapView3D(host: HTMLElement, opts: MapViewOptions): 
         o.obj.position.x = px;
         o.obj.updateMatrix();
       }
-      // Build town models near the view, a few per frame.
       if (showModels && !o.obj.userData['built']) {
-        const near = Math.hypot(wrapX(o.x) - cam.tx, o.z - cam.tz) < reach;
-        if (near) {
-          if (builds-- > 0) {
-            const mk = o.obj.userData['marker'] as Marker;
-            const m = !mk.look
-              ? mk
-              : {
-                  ...mk,
-                  look: {
-                    ...mk.look,
-                    ...(debugRuins === null ? {} : { sackedYearsAgo: debugRuins }),
-                    ...(debugProsperity === null ? {} : { prosperity: debugProsperity }),
-                  },
-                };
-            const model = settlementModel(m, field, o.x, o.z);
-            model.userData['town'] = true;
-            o.obj.add(model);
-            o.obj.userData['built'] = true;
-          } else dirty = true;
-        }
+        const d = Math.hypot(px - cam.tx, o.z - cam.tz);
+        if (d < reach) waiting.push({ o, d });
       }
       o.obj.visible = showModels && o.obj.userData['built'] === true;
+    }
+    // Build town models near the view, nearest first, a few per frame (at least two, and more
+    // while there is time), so the towns the player is looking at never wait for distant ones.
+    if (waiting.length) {
+      waiting.sort((a, b) => a.d - b.d);
+      const began = performance.now();
+      let n = 0;
+      for (const { o } of waiting) {
+        if (n >= 2 && performance.now() - began > 5) break;
+        n++;
+        const mk = o.obj.userData['marker'] as Marker;
+        const m = !mk.look
+          ? mk
+          : {
+              ...mk,
+              look: {
+                ...mk.look,
+                ...(debugRuins === null ? {} : { sackedYearsAgo: debugRuins }),
+                ...(debugProsperity === null ? {} : { prosperity: debugProsperity }),
+              },
+            };
+        const model = settlementModel(m, field, o.x, o.z);
+        model.userData['town'] = true;
+        o.obj.add(model);
+        o.obj.userData['built'] = true;
+        o.obj.visible = true;
+      }
+      if (n < waiting.length) dirty = true;
     }
     if (dots) {
       dots.visible = !showModels && !cinematic;
@@ -887,7 +957,11 @@ export async function createMapView3D(host: HTMLElement, opts: MapViewOptions): 
       o.obj.scale.setScalar(unitScale);
     }
     for (const [, a] of alertObjs) a.obj.position.x = wrapX(a.obj.userData['x'] as number);
-    for (const [, a] of moodObjs) a.obj.position.x = wrapX(a.obj.userData['x'] as number);
+    // (A town's festival or riot never shows before the town itself.)
+    for (const [id, a] of moodObjs) {
+      a.obj.position.x = wrapX(a.obj.userData['x'] as number);
+      a.obj.visible = markerObjs.get(id)?.obj.visible ?? false;
+    }
     if (pathObj)
       pathObj.position.x =
         wrapX(pathObj.userData['x'] as number) - (pathObj.userData['x'] as number);
@@ -1102,8 +1176,41 @@ export async function createMapView3D(host: HTMLElement, opts: MapViewOptions): 
   // Graphics level (Settings): 'auto' is the full look with the render scale following the frame
   // rate; the fixed levels trade detail for speed.
   let graphics: 'auto' | 'high' | 'medium' | 'low' = 'auto';
+  /**
+   * Phase 18a: on a computer that cannot keep up at all, 'auto' turns to the Low picture by
+   * itself: at once when the browser draws without a graphics chip, else after two groups of
+   * slow frames in a row (not for a single stall while something loads).
+   */
+  let struggling = softwareDrawn(renderer.getContext());
+  let groupFrames = 0;
+  let groupSlow = 0;
+  let slowGroups = 0;
+  const isLow = () => graphics === 'low' || (graphics === 'auto' && struggling);
+  function watchSpeed(frameMs: number): void {
+    if (graphics !== 'auto' || struggling) return;
+    groupFrames++;
+    if (frameMs > 120) groupSlow++;
+    if (groupFrames < 8) return;
+    slowGroups = groupSlow >= 4 ? slowGroups + 1 : 0;
+    groupFrames = groupSlow = 0;
+    if (slowGroups < 2) return;
+    struggling = true;
+    applyGraphics();
+  }
+  /** The lighter shaders of the Low level (and back). */
+  function setLite(on: boolean): void {
+    for (const m of [terrain.material, water.mesh.material as THREE.Material]) {
+      m.defines ??= {};
+      if ('LITE' in m.defines === on) continue;
+      if (on) m.defines['LITE'] = 1;
+      else delete m.defines['LITE'];
+      m.needsUpdate = true;
+    }
+    for (const c of chunks) if (c.near) c.near.castShadow = !on;
+  }
   function applyGraphics(): void {
-    const low = graphics === 'low';
+    const low = isLow();
+    setLite(low);
     post.setQuality(low ? 'low' : 'high');
     clouds.visible = !low;
     cloudShade.value = low ? 0 : 1;
@@ -1126,8 +1233,10 @@ export async function createMapView3D(host: HTMLElement, opts: MapViewOptions): 
         ? maxScale
         : graphics === 'medium'
           ? Math.min(maxScale, 1.25)
-          : graphics === 'low'
-            ? 1
+          : low
+            ? struggling
+              ? minScale
+              : 1
             : Math.min(maxScale, 1.5);
     scaleCeiling = maxScale;
     resize();
@@ -1140,6 +1249,7 @@ export async function createMapView3D(host: HTMLElement, opts: MapViewOptions): 
       due = Math.max(due + minFrameMs, now);
     }
     worst = Math.max(worst, now - last);
+    watchSpeed(now - last);
     if (autoScale) adaptScale(now - last);
     last = now;
     frames++;
@@ -1174,6 +1284,7 @@ export async function createMapView3D(host: HTMLElement, opts: MapViewOptions): 
       pendingHover = null;
     }
     water.uniforms.uTime.value = now / 1000;
+    riverTime.value = now / 1000;
     cloudTime.value = now / 1000;
     swayTime.value = now / 1000;
     smokeTime.value = now / 1000;
@@ -1326,6 +1437,8 @@ export async function createMapView3D(host: HTMLElement, opts: MapViewOptions): 
       borders?: boolean;
       water?: boolean;
       terrain?: boolean;
+      trees?: boolean;
+      shadows?: boolean;
       fog?: boolean;
       /** Screenshots: show every town as sacked this many years ago (null: as they are). */
       ruins?: number | null;
@@ -1350,6 +1463,8 @@ export async function createMapView3D(host: HTMLElement, opts: MapViewOptions): 
       if (o.borders !== undefined) for (const m of borderMeshes) m.visible = o.borders;
       if (o.water !== undefined) water.mesh.visible = o.water;
       if (o.terrain !== undefined) chunkRoot.visible = o.terrain;
+      if (o.trees !== undefined) treesOff = !o.trees;
+      if (o.shadows !== undefined) sun.castShadow = o.shadows;
       if (o.fog === false) {
         terrain.uniforms.uFogOn.value = 0;
         water.uniforms.uFogOn.value = 0;
@@ -1514,7 +1629,7 @@ export async function createMapView3D(host: HTMLElement, opts: MapViewOptions): 
           armyRoot.remove(o.obj);
           armyObjs.delete(id);
         }
-      // Armies standing in a town are drawn at its south-east edge, where the town does not hide them.
+      // Armies in a town are drawn on dry ground beside its walls, fleets afloat beside them.
       const towns = new Map(markers.map((m) => [`${m.col},${m.row}`, m]));
       for (const a of list) {
         // Phase 17a (M3): an army that merged into another walks there, then leaves the map.
@@ -1546,10 +1661,29 @@ export async function createMapView3D(host: HTMLElement, opts: MapViewOptions): 
           marches.start(a.id, old.obj, old, pts, false, performance.now() / 1000, gone);
           continue;
         }
-        const town = a.fleet ? undefined : towns.get(`${a.col},${a.row}`);
-        const off = town ? townRadius(town.look?.tier ?? 2) * 0.75 + 0.2 : 0;
-        const x = a.col + 0.5 + off;
-        const z = a.row + 0.5 + off;
+        const town = towns.get(`${a.col},${a.row}`);
+        const { x, z } = town
+          ? besideTown(
+              field,
+              a.col + 0.5,
+              a.row + 0.5,
+              townRadius(town.look?.tier ?? 2),
+              a.fleet ?? false,
+            )
+          : clearOfWalls(
+              field,
+              a.col + 0.5,
+              a.row + 0.5,
+              a.fleet ?? false,
+              [-1, 0, 1].flatMap((dr) =>
+                [-1, 0, 1].flatMap((dc) => {
+                  const m = towns.get(`${a.col + dc},${a.row + dr}`);
+                  return m
+                    ? [{ x: m.col + 0.5, z: m.row + 0.5, walls: townRadius(m.look?.tier ?? 2) }]
+                    : [];
+                }),
+              ),
+            );
         const y = groundAt(field, x, z);
         const key = JSON.stringify(a);
         const old = armyObjs.get(a.id);
@@ -1605,13 +1739,19 @@ export async function createMapView3D(host: HTMLElement, opts: MapViewOptions): 
       dirty = true;
     },
     refreshRivers() {
-      // Phase 17c-1 (J1): rebuilt from the map's flags as chunks come near again.
-      for (const c of chunks) {
-        if (!c.rivers) continue;
-        chunkRoot.remove(c.rivers);
-        if (c.rivers instanceof THREE.Mesh) c.rivers.geometry.dispose();
-        c.rivers = null;
-      }
+      // Phase 17c-1 (J1): rebuilt from the map's flags as chunks come near again; since Phase 18a
+      // the valleys move with the rivers, so the ground near the camera is built again too.
+      setRivers(map, field);
+      refreshLandTextures(landTex, field.form!);
+      for (const c of chunks)
+        for (const k of ['rivers', 'near', 'trees', 'under'] as const) {
+          const o = c[k];
+          if (!o) continue;
+          chunkRoot.remove(o);
+          if (o instanceof THREE.Mesh) (o.geometry as THREE.BufferGeometry).dispose();
+          c[k] = null;
+        }
+      nearCache.length = 0;
       dirty = true;
     },
     setCauseways(list) {
@@ -1766,8 +1906,6 @@ export async function createMapView3D(host: HTMLElement, opts: MapViewOptions): 
     },
     setRealmColors(regionColors) {
       fillPalette(regionColors);
-      // Smooth border ribbons replace the shader's tile-stepped lines (graphics pass).
-      terrain.uniforms.uBorders.value = 0;
       const key = regionColors.join(',');
       if (key !== borderKey) {
         borderKey = key;

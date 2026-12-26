@@ -63,17 +63,18 @@ const NORMAL_FS = /* glsl */ `
   varying vec2 vUv;
   varying float vDepth;
   uniform sampler2D uMap;
-  uniform float uHasMap;
+  uniform float uHasMap, uGrown;
   void main() {
     float a = uHasMap > 0.5 ? texture2D(uMap, vUv).a : 1.0;
     if (a < 0.5) discard;
-    vec3 n = normalize(vN) * (gl_FrontFacing ? 1.0 : -1.0);
+    vec3 n = normalize(vN) * (gl_FrontFacing || uGrown > 0.5 ? 1.0 : -1.0);
     if (n.z < 0.0) n = reflect(n, vec3(0.0, 0.0, 1.0)); // a cut-out only ever faces the camera
     float ao = 0.68 + 0.32 * smoothstep(0.15, 0.85, vDepth);
     gl_FragColor = vec4(n.xy * 0.5 + 0.5, ao, 1.0);
   }`;
 
 function loadModel(url: string): Promise<THREE.Group> {
+  if (url.startsWith('grow:')) return Promise.resolve(grow(JSON.parse(url.slice(5)) as Species));
   if (url.startsWith('proc:palm:')) {
     const [bark, leaf] = url.slice('proc:palm:'.length).split('|') as [string, string];
     const tl = new THREE.TextureLoader();
@@ -89,6 +90,146 @@ function seq(seed: number): () => number {
     s = (Math.imul(s, 1664525) + 1013904223) >>> 0;
     return s / 4294967296;
   };
+}
+
+/** A tree grown here from leaves (Phase 18a): full crowns, one species for each climate. */
+export interface Species {
+  seed: number;
+  /** Crown masses: middle (x, y, z) and radii (x, y, z), with the whole tree about 10 high. */
+  crown: [number, number, number, number, number, number][];
+  /** Tiers of drooping boughs instead of masses: from this height up, this wide at the foot. */
+  spire?: { from: number; width: number; tiers: number };
+  leaves: number;
+  leaf: number;
+  /** Leaf colour (sRGB 0–255), and how far single leaves stray from it. */
+  green: [number, number, number];
+  vary?: number;
+  trunk: { height: number; radius: number; colour: [number, number, number]; lean?: number };
+}
+function grow(sp: Species): THREE.Group {
+  const rnd = seq(sp.seed);
+  const g = new THREE.Group();
+  const P: number[] = [];
+  const N: number[] = [];
+  const C: number[] = [];
+  const base = new THREE.Color().setRGB(
+    sp.green[0] / 255,
+    sp.green[1] / 255,
+    sp.green[2] / 255,
+    THREE.SRGBColorSpace,
+  );
+  const vary = sp.vary ?? 0.22;
+  const top = Math.max(...sp.crown.map((c) => c[1] + c[4]), sp.spire ? 10 : 0);
+  const low = Math.min(...sp.crown.map((c) => c[1] - c[4]), sp.spire?.from ?? 99);
+  const put = (p: THREE.Vector3, n: THREE.Vector3, size: number, droop: number, deep: number) => {
+    // A small pointed leaf (two triangles), facing roughly outward.
+    const f = n
+      .clone()
+      .add(new THREE.Vector3(rnd() - 0.5, rnd() - 0.5, rnd() - 0.5).multiplyScalar(1.1))
+      .normalize();
+    const u = new THREE.Vector3(rnd() - 0.5, rnd() - 0.5 - droop, rnd() - 0.5).cross(f).normalize();
+    const v = f.clone().cross(u);
+    const [a, b] = [size * (0.75 + rnd() * 0.5), size * (0.42 + rnd() * 0.25)];
+    const q = [
+      p.clone().addScaledVector(v, a),
+      p.clone().addScaledVector(u, b),
+      p.clone().addScaledVector(v, -a),
+      p.clone().addScaledVector(u, -b),
+    ];
+    // Lighter towards the top and the outside, darker inside and beneath.
+    const h = (p.y - low) / Math.max(0.1, top - low);
+    const k = (0.6 + 0.5 * h) * (0.72 + 0.28 * deep) * (1 + (rnd() - 0.5) * 2 * vary);
+    const warm = 1 + (rnd() - 0.5) * vary * 1.2;
+    for (const i of [0, 1, 2, 0, 2, 3]) {
+      P.push(q[i]!.x, q[i]!.y, q[i]!.z);
+      N.push(n.x, n.y, n.z);
+      C.push(base.r * k * warm, base.g * k, base.b * k * (2 - warm));
+    }
+  };
+  if (sp.spire) {
+    const { from, width, tiers } = sp.spire;
+    for (let i = 0; i < sp.leaves; i++) {
+      const t = Math.pow(rnd(), 1.35);
+      const y = from + t * (10 - from);
+      const step = (t * tiers) % 1;
+      const reach = width * (1 - t) * (1.12 - 0.42 * step) + 0.12;
+      const a = rnd() * Math.PI * 2;
+      const out = Math.sqrt(0.35 + 0.65 * rnd());
+      // Boughs: denser along some directions, so the outline is feathered.
+      const bough = 0.82 + 0.18 * Math.cos(a * 7 + Math.floor(t * tiers) * 2.4);
+      const r = reach * out * bough;
+      const p = new THREE.Vector3(Math.cos(a) * r, y - r * 0.28, Math.sin(a) * r);
+      put(p, new THREE.Vector3(Math.cos(a), 0.55, Math.sin(a)).normalize(), sp.leaf, 0.5, out);
+    }
+  } else {
+    const share = sp.crown.map((c) => c[3] * c[4] + c[4] * c[5] + c[3] * c[5]);
+    const all = share.reduce((a, b) => a + b, 0);
+    sp.crown.forEach(([cx, cy, cz, rx, ry, rz], ci) => {
+      const n = Math.round((sp.leaves * share[ci]!) / all);
+      for (let i = 0; i < n; i++) {
+        const y = rnd() * 2 - 1;
+        const a = rnd() * Math.PI * 2;
+        const s = Math.sqrt(1 - y * y);
+        const d = new THREE.Vector3(Math.cos(a) * s, y, Math.sin(a) * s);
+        // Lumps on the crown, so its outline is uneven like a real one.
+        const lump =
+          1 +
+          0.13 * Math.sin(d.x * 7 + ci) * Math.sin(d.y * 6 + ci * 2) +
+          0.07 * Math.sin(d.z * 11);
+        const out = 0.72 + 0.32 * Math.sqrt(rnd());
+        const p = new THREE.Vector3(
+          cx + d.x * rx * lump * out,
+          cy + d.y * ry * lump * out,
+          cz + d.z * rz * lump * out,
+        );
+        put(p, new THREE.Vector3(d.x / rx, d.y / ry, d.z / rz).normalize(), sp.leaf, 0, out);
+      }
+    });
+  }
+  const leaves = new THREE.BufferGeometry();
+  leaves.setAttribute('position', new THREE.Float32BufferAttribute(P, 3));
+  leaves.setAttribute('normal', new THREE.Float32BufferAttribute(N, 3));
+  leaves.setAttribute('color', new THREE.Float32BufferAttribute(C, 3));
+  leaves.setAttribute(
+    'uv',
+    new THREE.Float32BufferAttribute(new Float32Array((P.length / 3) * 2), 2),
+  );
+  const leafMat = new THREE.MeshStandardMaterial({ vertexColors: true, side: THREE.DoubleSide });
+  leafMat.name = 'grown_leaves';
+  g.add(new THREE.Mesh(leaves, leafMat));
+  // A dark heart fills each mass, so no sky shows through the middle of the crown.
+  const heart = new THREE.MeshStandardMaterial({ color: base.clone().multiplyScalar(0.42) });
+  heart.name = 'grown_heart';
+  for (const [cx, cy, cz, rx, ry, rz] of sp.crown) {
+    const m = new THREE.Mesh(new THREE.SphereGeometry(1, 16, 12), heart);
+    m.position.set(cx, cy, cz);
+    m.scale.set(rx * 0.74, ry * 0.74, rz * 0.74);
+    g.add(m);
+  }
+  if (sp.spire) {
+    const { from, width } = sp.spire;
+    const m = new THREE.Mesh(new THREE.ConeGeometry(width * 0.62, (10 - from) * 0.88, 14), heart);
+    m.position.y = from + (10 - from) * 0.4;
+    g.add(m);
+  }
+  const t = sp.trunk;
+  const bark = new THREE.MeshStandardMaterial({
+    color: new THREE.Color().setRGB(
+      t.colour[0] / 255,
+      t.colour[1] / 255,
+      t.colour[2] / 255,
+      THREE.SRGBColorSpace,
+    ),
+  });
+  bark.name = 'grown_bark';
+  const trunk = new THREE.Mesh(
+    new THREE.CylinderGeometry(t.radius * 0.6, t.radius * 1.25, t.height, 9),
+    bark,
+  );
+  trunk.position.set((t.lean ?? 0) * 0.5, t.height / 2, 0);
+  trunk.rotation.z = -Math.atan((t.lean ?? 0) / t.height);
+  g.add(trunk);
+  return g;
 }
 
 /**
@@ -139,10 +280,10 @@ function palm(bark: THREE.Texture, leafTex: THREE.Texture): THREE.Group {
   leafMat.name = 'palm_leaves';
   const verts: number[] = [];
   const uvs: number[] = [];
-  const N = 12;
+  const N = 26;
   for (let f = 0; f < N; f++) {
     const yaw = (f / N) * Math.PI * 2 + rnd() * 0.3;
-    const rise = f % 2 === 0 ? 0.55 : 0.15; // upper and lower crown
+    const rise = [0.95, 0.5, 0.1][f % 3]!; // upper, middle and lower crown
     const len = 3.4 + rnd() * 0.9;
     const dir = new THREE.Vector3(Math.cos(yaw), 0, Math.sin(yaw));
     const side = new THREE.Vector3(-dir.z, 0, dir.x);
@@ -165,7 +306,7 @@ function palm(bark: THREE.Texture, leafTex: THREE.Texture): THREE.Group {
           .addScaledVector(side, sgn * leaflet)
           .addScaledVector(ahead, 0.35)
           .add(new THREE.Vector3(0, -0.35 * leaflet, 0));
-        const w = ahead.clone().multiplyScalar(0.1);
+        const w = ahead.clone().multiplyScalar(0.17);
         const a = p.clone().sub(w);
         const b = p.clone().add(w);
         verts.push(a.x, a.y, a.z, b.x, b.y, b.z, tip.x, tip.y, tip.z);
@@ -261,6 +402,7 @@ async function bake(variants: BakeVariant[], frame: number): Promise<BakeResult>
         m,
         new THREE.MeshBasicMaterial({
           map: src.map,
+          vertexColors: src.vertexColors,
           color: src.color.clone().multiply(tint),
           alphaTest: 0.5,
           side: THREE.DoubleSide,
@@ -275,6 +417,7 @@ async function bake(variants: BakeVariant[], frame: number): Promise<BakeResult>
           uniforms: {
             uMap: { value: src.map },
             uHasMap: { value: src.map ? 1 : 0 },
+            uGrown: { value: src.name.startsWith('grown') ? 1 : 0 },
             uCentre: { value: sphere.center },
             uRadius: { value: sphere.radius },
           },

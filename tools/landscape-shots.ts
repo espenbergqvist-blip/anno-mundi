@@ -123,6 +123,28 @@ const SHOTS: {
   { name: 'nile_close', where: at(31.2, 27.2), ppt: 160 },
   { name: 'forest_close', where: at(25.5, 46.5), ppt: 160 },
   { name: 'constantinople_near', where: at(28.9, 41.0), ppt: 48 },
+  // Phase 18a: the prototype place and the regions the graphics are judged by (far, middle, close).
+  { name: 'p18_const_far', where: at(28.9, 40.6), ppt: 9, gfx: { fog: false } },
+  { name: 'p18_const_mid', where: at(28.9, 40.8), ppt: 22, gfx: { fog: false } },
+  { name: 'p18_const_near', where: at(28.9, 40.9), ppt: 60, gfx: { fog: false } },
+  { name: 'p18_const_close', where: at(28.9, 40.9), ppt: 170, gfx: { fog: false } },
+  { name: 'p18_alps', where: at(9.5, 46.2), ppt: 40, gfx: { fog: false } },
+  { name: 'p18_nile', where: at(31.1, 29.4), ppt: 40, gfx: { fog: false } },
+  { name: 'p18_aegean', where: at(25.2, 37.6), ppt: 44, gfx: { fog: false } },
+  { name: 'p18_himalaya', where: at(85.0, 28.4), ppt: 30, gfx: { fog: false } },
+  { name: 'p18_china', where: at(114.3, 34.2), ppt: 40, gfx: { fog: false } },
+  { name: 'p18_japan', where: at(136.5, 35.3), ppt: 40, gfx: { fog: false } },
+  { name: 'p18_java', where: at(110.5, -7.3), ppt: 40, gfx: { fog: false } },
+  { name: 'p18_mali', where: at(-5.0, 14.0), ppt: 40, gfx: { fog: false } },
+  { name: 'p18_andes', where: at(-71.9, -13.5), ppt: 40, gfx: { fog: false } },
+  { name: 'p18_mexico', where: at(-98.8, 19.4), ppt: 40, gfx: { fog: false } },
+  { name: 'p18_polynesia', where: at(-175.0, -20.5), ppt: 40, gfx: { fog: false } },
+  { name: 'p18_steppe', where: at(68.0, 47.0), ppt: 40, gfx: { fog: false } },
+  { name: 'p18_england', where: at(-1.0, 52.2), ppt: 40, gfx: { fog: false } },
+  { name: 'p18_norway', where: at(8.0, 61.0), ppt: 40, gfx: { fog: false } },
+  { name: 'p18_india', where: at(80.5, 25.6), ppt: 40, gfx: { fog: false } },
+  { name: 'p18_alps_winter', where: at(9.5, 46.2), ppt: 40, season: 'winter', snow: [1, -1] },
+  { name: 'p18_const_winter', where: at(28.9, 40.9), ppt: 60, season: 'winter', snow: [1, -1] },
   // Seasons and weather (Phase 14a task 5).
   {
     name: 'seasons_balkans_summer',
@@ -221,8 +243,25 @@ try {
   await page.getByTestId('start-game').click();
   await page.waitForSelector('[data-testid="start-game"]', { state: 'detached' });
   await page.waitForTimeout(2500);
-  for (const s of SHOTS) {
-    if (ONLY && !ONLY.includes(s.name)) continue;
+  // --bare: the map alone, without the interface; --graphics low|medium|high: that level.
+  if (process.argv.includes('--bare'))
+    await page.addStyleTag({
+      content:
+        'body *{visibility:hidden!important} canvas[aria-label="World map"]{visibility:visible!important}',
+    });
+  const level = process.argv.indexOf('--graphics');
+  if (level > 0)
+    await page.evaluate(
+      (g) =>
+        (
+          window as unknown as { __anno: { view: { setGraphics(g: string): void } } }
+        ).__anno.view.setGraphics(g),
+      process.argv[level + 1]!,
+    );
+  // The first picture is taken twice: the game's own opening (camera, fog of war) can still
+  // override the first settings.
+  const wanted = SHOTS.filter((s) => !ONLY || ONLY.includes(s.name));
+  for (const s of [...wanted.slice(0, 1), ...wanted]) {
     await page.evaluate(
       ([c, r, p]) =>
         (
@@ -312,6 +351,11 @@ try {
       );
       // The flight takes 3.2 s.
       await page.waitForTimeout(4000);
+    }
+    // (The game sets the fog again as the camera moves: lifted once more for the picture.)
+    if (s.gfx?.['fog'] === false) {
+      await page.evaluate(() => (window as unknown as Gfx).__anno.view.debugGfx({ fog: false }));
+      await page.waitForTimeout(150);
     }
     await page.screenshot({ path: join(OUT, `${s.name}.png`) });
     if (s.cinematic) await page.keyboard.press('Escape');

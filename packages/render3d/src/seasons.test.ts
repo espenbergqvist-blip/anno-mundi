@@ -1,5 +1,4 @@
 import { describe, expect, it } from 'vitest';
-import type { MapInput } from '@anno/render';
 import {
   Blend,
   displaySeason,
@@ -11,7 +10,6 @@ import {
   SNOW_BLEND_MS,
 } from './seasons.ts';
 import { auroraStrength } from './atmosphere.ts';
-import { riverNearness } from './terrain.ts';
 
 describe('seasons on the 3D map', () => {
   it('one-turn-a-year games show summer', () => {
@@ -97,25 +95,5 @@ describe('seasons on the 3D map', () => {
     expect(auroraStrength(1, 45, 30)).toBe(0);
     expect(auroraStrength(1, 68, 200)).toBe(0);
     expect(auroraStrength(0.5, 68, 30)).toBeCloseTo(0.5, 9);
-  });
-
-  it('river mist lies on river tiles and their neighbours', () => {
-    const cols = 6;
-    const rows = 4;
-    const flags = new Uint8Array(cols * rows);
-    flags[1 * cols + 2] = 1; // river east of (2,1)
-    const map = {
-      cols,
-      rows,
-      flags,
-      flagBits: { riverEast: 1, riverSouth: 2 },
-    } as unknown as MapInput;
-    const m = riverNearness(map);
-    expect(m[1 * cols + 2]).toBe(255);
-    expect(m[1 * cols + 3]).toBe(255);
-    expect(m[0 * cols + 2]).toBe(110);
-    expect(m[2 * cols + 4]).toBe(110);
-    expect(m[3 * cols + 2]).toBe(0);
-    expect(m[1 * cols + 0]).toBe(0);
   });
 });

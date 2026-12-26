@@ -1,20 +1,31 @@
 import { describe, expect, it } from 'vitest';
 import type { MapInput } from '@anno/render';
 import { buildHeights } from './heights.ts';
-import { riverLines, riverMesh, smoothLine } from './rivers.ts';
+import { riverAt } from './landform.ts';
+import { buildRivers, riverHalf, TOWN_CLEAR } from './riverNetwork.ts';
+import { riverMesh } from './rivers.ts';
 
-/** A small plain with one river: east along row 10 for 8 tiles, then a step south, then east. */
-function riverMap(): MapInput {
+const SEA = 0;
+const PLAINS = 4;
+
+/**
+ * A small plain with the sea along its east side (columns 20 and on) and one river: east along row
+ * 10 for 8 tiles, a step south, then east to the sea; a tributary joins from the north at x = 6.
+ */
+function riverMap(sites: MapInput['sites'] = []): MapInput {
   const cols = 32;
   const rows = 32;
   const flags = new Uint8Array(cols * rows);
   for (let c = 2; c < 10; c++) flags[9 * cols + c] = 2; // south edges of row 9 = the line z = 10
   flags[10 * cols + 9] = 1; // east edge of (9, 10): the step from z = 10 to z = 11
-  for (let c = 10; c < 16; c++) flags[10 * cols + c] = 2; // the line z = 11
+  for (let c = 10; c < 20; c++) flags[10 * cols + c] = 2; // the line z = 11
+  for (let r = 7; r < 10; r++) flags[r * cols + 5]! |= 1; // the tributary, x = 6 from z = 7 to 10
+  const terrain = new Uint8Array(cols * rows).fill(PLAINS);
+  for (let r = 0; r < rows; r++) for (let c = 20; c < cols; c++) terrain[r * cols + c] = SEA;
   return {
     cols,
     rows,
-    terrain: new Uint8Array(cols * rows).fill(4),
+    terrain,
     flags,
     distLand: new Uint8Array(cols * rows),
     terrainKeys: ['deep_ocean', 'shallow_sea', 'coastal_water', 'lake', 'plains'],
@@ -24,37 +35,59 @@ function riverMap(): MapInput {
     noSnow: 255,
     equatorRow: 200,
     region: new Uint16Array(cols * rows),
+    sites: sites!,
   };
 }
 
 describe('rivers on the 3D map', () => {
-  it('joins the edges of a river into one line from end to end', () => {
-    const lines = riverLines(riverMap(), 0, 0, 32);
-    expect(lines).toHaveLength(1);
-    const line = lines[0]!;
-    expect(line).toHaveLength(16);
-    expect([line[0], line[line.length - 1]]).toEqual([
-      [2, 10],
-      [16, 11],
-    ]);
+  it('run from spring to sea as one stream, with tributaries joining it', () => {
+    const rivers = buildRivers(riverMap());
+    expect(rivers).toHaveLength(2);
+    const [main, side] = [rivers.find((r) => r.mouth)!, rivers.find((r) => !r.mouth)!];
+    // Downstream: from the west to the coast at x = 20.
+    expect(main.pts[0]).toEqual([2, 10]);
+    const [ex, ez] = main.pts.at(-1)!;
+    expect(Math.hypot(ex - 20, ez - 11)).toBeLessThan(0.35);
+    expect(side.pts[0]).toEqual([6, 7]);
+    // The tributary ends on the main stream as it is drawn.
+    const [x, z] = side.pts.at(-1)!;
+    expect(Math.min(...main.pts.map((p) => Math.hypot(p[0] - x, p[1] - z)))).toBeLessThan(0.02);
   });
 
-  it('rounds the corners but keeps the ends', () => {
-    const line: [number, number][] = [
-      [0, 0],
-      [1, 0],
-      [1, 1],
-    ];
-    const smooth = smoothLine(line, 2);
-    expect(smooth[0]).toEqual([0, 0]);
-    expect(smooth[smooth.length - 1]).toEqual([1, 1]);
-    expect(smooth).not.toContainEqual([1, 0]);
+  it('grow wider downstream', () => {
+    const main = buildRivers(riverMap()).find((r) => r.mouth)!;
+    for (let i = 1; i < main.half.length; i++)
+      expect(main.half[i]!).toBeGreaterThanOrEqual(main.half[i - 1]! - 1e-9);
+    expect(riverHalf(100)).toBeGreaterThan(riverHalf(4));
   });
 
-  it('faces up, so it is seen from above', () => {
+  it('keep outside the walls of a town they pass', () => {
+    const site = { col: 13, row: 10 };
+    for (const r of buildRivers(riverMap([site])))
+      for (const [x, z] of r.pts)
+        expect(Math.hypot(x - 13.5, z - 10.5)).toBeGreaterThan(TOWN_CLEAR - 0.05);
+  });
+
+  it('lie in a valley and face up, so they are seen from above', () => {
     const map = riverMap();
-    const mesh = riverMesh(map, buildHeights(map), 0, 0, 32)!;
-    const normals = mesh.geometry.getAttribute('normal');
-    for (let i = 0; i < normals.count; i++) expect(normals.getY(i)).toBeGreaterThan(0.9);
+    const f = buildHeights(map);
+    expect(riverAt(f.form!, 5, 10)).toBeGreaterThan(0.6);
+    expect(riverAt(f.form!, 5, 14)).toBe(0);
+    const mesh = riverMesh(f, 0, 0, 32)!;
+    expect(mesh.geometry.getIndex()!.count).toBeGreaterThan(100);
+    const side = mesh.geometry.getAttribute('side');
+    const flow = mesh.geometry.getAttribute('flow');
+    const pos = mesh.geometry.getAttribute('position');
+    const idx = mesh.geometry.getIndex()!;
+    const at = (k: number): [number, number] => {
+      const i = idx.getX(k);
+      const w = side.getZ(i) * flow.getX(i);
+      return [pos.getX(i) + side.getX(i) * w, pos.getZ(i) + side.getY(i) * w];
+    };
+    for (let k = 0; k < idx.count; k += 3) {
+      const [a, b, c] = [at(k), at(k + 1), at(k + 2)];
+      // Counter-clockwise seen from above (x east, z south).
+      expect((b[1] - a[1]) * (c[0] - a[0]) - (b[0] - a[0]) * (c[1] - a[1])).toBeGreaterThan(-1e-7);
+    }
   });
 });

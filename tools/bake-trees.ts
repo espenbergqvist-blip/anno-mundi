@@ -12,7 +12,7 @@ import { mkdirSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { ROOT } from './lib/loadData.ts';
 import { polyHavenModel } from './lib/polyhaven.ts';
-import type { BakeResult, BakeVariant } from './treebake/bake.ts';
+import type { BakeResult, BakeVariant, Species } from './treebake/bake.ts';
 
 /** One frame's side in pixels. Trees are at most about 60 px tall on screen. */
 const FRAME = 128;
@@ -28,21 +28,156 @@ interface Variant extends Omit<BakeVariant, 'url'> {
  * The variants, by the kind of vegetation the map asks for. Tints keep the greens of the
  * different photographs close to each other.
  */
+const grown = (name: string, sp: Species): Variant => ({
+  name,
+  model: `grow:${JSON.stringify(sp)}`,
+  nodes: [],
+});
 const VARIANTS: Variant[] = [
-  { name: 'fir_a', model: 'fir_tree_01', nodes: ['fir_tree_01_a_LOD0'], tint: [0.62, 0.86, 0.74] },
-  { name: 'fir_b', model: 'fir_tree_01', nodes: ['fir_tree_01_b_LOD0'], tint: [0.62, 0.86, 0.74] },
-  {
-    name: 'cypress',
-    model: 'fir_tree_01',
-    nodes: ['fir_tree_01_a_LOD0'],
-    squeeze: 0.42,
-    tint: [0.62, 0.86, 0.74],
-  },
-  { name: 'broadleaf_a', model: 'tree_small_02', nodes: [] },
-  { name: 'broadleaf_b', model: 'island_tree_01', nodes: [], dropMaterials: [] },
-  { name: 'olive', model: 'island_tree_02', nodes: [] },
-  { name: 'acacia', model: 'jacaranda_tree', nodes: [] },
-  { name: 'palm', model: 'proc:palm', nodes: [] },
+  // Grown here from leaves (Phase 18a), a species for each climate.
+  grown('spruce_a', {
+    seed: 11,
+    crown: [],
+    spire: { from: 0.7, width: 2.1, tiers: 9 },
+    leaves: 5200,
+    leaf: 0.3,
+    green: [62, 88, 58],
+    trunk: { height: 2, radius: 0.16, colour: [84, 66, 50] },
+  }),
+  grown('spruce_b', {
+    seed: 23,
+    crown: [],
+    spire: { from: 1.0, width: 2.6, tiers: 7 },
+    leaves: 5200,
+    leaf: 0.33,
+    green: [70, 94, 56],
+    trunk: { height: 2, radius: 0.18, colour: [92, 70, 52] },
+  }),
+  grown('stone_pine', {
+    seed: 31,
+    leaves: 4200,
+    leaf: 0.3,
+    green: [78, 104, 52],
+    crown: [
+      [0, 8.3, 0, 3.4, 1.25, 3.3],
+      [1.4, 7.7, 0.8, 2.1, 0.95, 1.9],
+      [-1.5, 7.8, -0.6, 2.0, 0.95, 2.0],
+    ],
+    trunk: { height: 7.6, radius: 0.24, colour: [128, 88, 62], lean: 0.4 },
+  }),
+  grown('cypress', {
+    seed: 41,
+    leaves: 3800,
+    leaf: 0.26,
+    green: [54, 78, 48],
+    crown: [
+      [0, 4.2, 0, 1.0, 3.7, 1.0],
+      [0, 7.4, 0, 0.62, 2.6, 0.62],
+    ],
+    trunk: { height: 1.4, radius: 0.16, colour: [96, 74, 56] },
+  }),
+  grown('oak_a', {
+    seed: 53,
+    leaves: 6400,
+    leaf: 0.33,
+    green: [92, 122, 52],
+    crown: [
+      [0, 6.4, 0, 3.0, 2.9, 3.0],
+      [2.3, 5.4, 0.7, 2.1, 1.9, 2.1],
+      [-2.2, 5.6, -0.6, 2.2, 2.0, 2.1],
+      [0.2, 5.0, 2.2, 2.0, 1.8, 1.9],
+      [-0.3, 7.9, -0.8, 2.0, 1.7, 2.0],
+    ],
+    trunk: { height: 4, radius: 0.42, colour: [104, 82, 62] },
+  }),
+  grown('oak_b', {
+    seed: 67,
+    leaves: 6000,
+    leaf: 0.32,
+    green: [80, 112, 48],
+    crown: [
+      [0.3, 6.2, 0, 2.7, 3.0, 2.6],
+      [-1.9, 5.2, 0.9, 2.1, 1.9, 2.0],
+      [1.7, 4.8, -1.4, 1.9, 1.7, 1.9],
+      [0.6, 8.2, 0.5, 1.7, 1.5, 1.7],
+    ],
+    trunk: { height: 3.6, radius: 0.38, colour: [98, 80, 62] },
+  }),
+  grown('beech', {
+    seed: 71,
+    leaves: 5600,
+    leaf: 0.3,
+    green: [104, 134, 56],
+    crown: [
+      [0, 6.0, 0, 2.2, 3.6, 2.2],
+      [0.8, 4.2, 0.7, 1.9, 2.0, 1.8],
+      [-0.8, 4.6, -0.5, 1.8, 2.1, 1.9],
+    ],
+    trunk: { height: 3, radius: 0.3, colour: [128, 120, 108] },
+  }),
+  grown('birch', {
+    seed: 83,
+    leaves: 3400,
+    leaf: 0.27,
+    green: [128, 148, 70],
+    crown: [
+      [0, 6.6, 0, 1.5, 3.2, 1.5],
+      [0.5, 4.6, 0.4, 1.3, 1.6, 1.2],
+    ],
+    trunk: { height: 5.4, radius: 0.15, colour: [214, 208, 194] },
+  }),
+  grown('olive', {
+    seed: 97,
+    leaves: 4400,
+    leaf: 0.3,
+    green: [122, 134, 92],
+    crown: [
+      [0, 6.2, 0, 3.3, 2.5, 3.1],
+      [2.4, 5.4, 0.8, 2.2, 1.8, 2.0],
+      [-2.3, 5.8, 0.4, 2.2, 1.9, 2.2],
+    ],
+    trunk: { height: 4.2, radius: 0.5, colour: [120, 108, 92], lean: 0.6 },
+  }),
+  grown('acacia', {
+    seed: 101,
+    leaves: 3600,
+    leaf: 0.3,
+    green: [112, 122, 58],
+    crown: [
+      [0, 8.2, 0, 4.3, 0.9, 4.1],
+      [2.4, 7.4, 1.0, 2.4, 0.7, 2.2],
+      [-2.6, 7.6, -0.9, 2.4, 0.7, 2.4],
+    ],
+    trunk: { height: 7.4, radius: 0.24, colour: [112, 90, 66], lean: 0.7 },
+  }),
+  grown('jungle_a', {
+    seed: 113,
+    leaves: 6800,
+    leaf: 0.36,
+    green: [58, 100, 46],
+    crown: [
+      [0, 7.6, 0, 3.1, 2.1, 3.1],
+      [2.2, 6.7, 1.2, 2.4, 1.6, 2.3],
+      [-2.2, 6.9, -0.7, 2.5, 1.7, 2.4],
+      [0.2, 5.6, -2.1, 2.0, 1.5, 2.0],
+      [-0.6, 5.2, 2.1, 1.9, 1.5, 1.9],
+    ],
+    trunk: { height: 6, radius: 0.3, colour: [130, 116, 96] },
+  }),
+  grown('jungle_b', {
+    seed: 127,
+    leaves: 6200,
+    leaf: 0.4,
+    green: [76, 118, 44],
+    crown: [
+      [0, 6.4, 0, 2.6, 2.9, 2.6],
+      [1.8, 4.9, -0.9, 2.1, 1.8, 2.0],
+      [-1.7, 4.6, 1.0, 2.1, 1.9, 2.1],
+      [0.4, 8.4, 0.2, 1.8, 1.4, 1.8],
+    ],
+    trunk: { height: 4, radius: 0.32, colour: [112, 96, 78] },
+  }),
+  { name: 'palm', model: 'proc:palm', nodes: [], tint: [1.25, 1.2, 1.1] },
   { name: 'shrub_a', model: 'searsia_lucida', nodes: ['searsia_lucida_b_LOD0'] },
   { name: 'shrub_b', model: 'searsia_lucida', nodes: ['searsia_lucida_c_LOD0'] },
   { name: 'shrub_d', model: 'searsia_lucida', nodes: ['searsia_lucida_a_LOD0'] },
@@ -64,8 +199,9 @@ if (only) {
 
 const paths = new Map<string, string>();
 for (const v of VARIANTS)
-  if (!v.model.startsWith('proc:') && !paths.has(v.model))
+  if (!/^(proc|grow):/.test(v.model) && !paths.has(v.model))
     paths.set(v.model, await polyHavenModel(v.model));
+if (!paths.has('tree_small_02')) paths.set('tree_small_02', await polyHavenModel('tree_small_02'));
 // The palm is built from photographed bark and leaves (Poly Haven, CC0).
 const tex = (id: string, file: string): string =>
   `/@fs${join(paths.get(id)!, '..', 'textures', file)}`;
@@ -87,7 +223,11 @@ try {
   await page.goto('http://localhost:4199/index.html');
   await page.waitForFunction(() => (window as unknown as { ready?: boolean }).ready === true);
   const specs: BakeVariant[] = VARIANTS.map((v) => ({
-    url: v.model === 'proc:palm' ? PALM : `/@fs${paths.get(v.model)!}`,
+    url: v.model.startsWith('grow:')
+      ? v.model
+      : v.model === 'proc:palm'
+        ? PALM
+        : `/@fs${paths.get(v.model)!}`,
     nodes: v.nodes,
     ...(v.dropMaterials ? { dropMaterials: v.dropMaterials } : {}),
     ...(v.tint ? { tint: v.tint } : {}),

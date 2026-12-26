@@ -1,7 +1,7 @@
 /**
  * Realm borders on the 3D map as smooth ribbons (graphics pass, December 2026). The frontier
  * between two realms is traced along the tile edges, the edges are chained into lines, and each
- * line is rounded (Chaikin's corner cutting), so borders curve across the land instead of running
+ * line is drawn as one flowing curve, so borders sweep across the land instead of running
  * in tile steps. Each side of a frontier is drawn in its own realm's colour; the ribbons lie on
  * the ground and keep the same width on screen at every zoom (the shader widens them with the
  * camera distance).
@@ -125,25 +125,41 @@ export function buildBorders(
     lines.push({ pts, left, right, closed });
   }
 
-  // Round each line: three rounds of corner cutting (open lines keep their end points, which lie
-  // on junctions shared with other lines).
-  const chaikin = (pts: [number, number][], closed: boolean): [number, number][] => {
-    let p = pts;
-    for (let it = 0; it < 3; it++) {
-      const out: [number, number][] = [];
-      const n = closed ? p.length - 1 : p.length;
-      if (!closed) out.push(p[0]!);
-      for (let i = 0; i < (closed ? n : n - 1); i++) {
-        const a = p[i]!;
+  // Round each line. The middles of the tile edges already lie on a straight slope where the tiles
+  // make a staircase; a few averaging passes then draw it as one flowing curve. It never leaves the
+  // two rows of tiles it divides. Open lines keep their ends, on junctions shared with others.
+  const flowing = (pts: [number, number][], closed: boolean): [number, number][] => {
+    let p: [number, number][] = [];
+    if (!closed) p.push(pts[0]!);
+    for (let i = 0; i < pts.length - 1; i++)
+      p.push([(pts[i]![0] + pts[i + 1]![0]) / 2, (pts[i]![1] + pts[i + 1]![1]) / 2]);
+    if (!closed) p.push(pts[pts.length - 1]!);
+    const n = p.length;
+    for (let it = 0; it < 3; it++)
+      p = p.map((q, i) => {
+        if (!closed && (i === 0 || i === n - 1)) return q;
+        const a = p[(i - 1 + n) % n]!;
         const b = p[(i + 1) % n]!;
-        out.push([a[0] * 0.75 + b[0] * 0.25, a[1] * 0.75 + b[1] * 0.25]);
-        out.push([a[0] * 0.25 + b[0] * 0.75, a[1] * 0.25 + b[1] * 0.75]);
+        return [(a[0] + 2 * q[0] + b[0]) / 4, (a[1] + 2 * q[1] + b[1]) / 4];
+      });
+    // Fine points on a curve through them.
+    const out: [number, number][] = [];
+    const at = (i: number) => (closed ? p[(i + n) % n]! : p[Math.min(n - 1, Math.max(0, i))]!);
+    const last = closed ? n : n - 1;
+    for (let i = 0; i < last; i++)
+      for (let k = 0; k < 5; k++) {
+        const t = k / 5;
+        const [a, b, c, d] = [at(i - 1), at(i), at(i + 1), at(i + 2)];
+        const cr = (q: 0 | 1) =>
+          0.5 *
+          (2 * b[q] +
+            (c[q] - a[q]) * t +
+            (2 * a[q] - 5 * b[q] + 4 * c[q] - d[q]) * t * t +
+            (3 * b[q] - a[q] - 3 * c[q] + d[q]) * t * t * t);
+        out.push([cr(0), cr(1)]);
       }
-      if (closed) out.push(out[0]!);
-      else out.push(p[p.length - 1]!);
-      p = out;
-    }
-    return p;
+    out.push(closed ? out[0]! : p[n - 1]!);
+    return out;
   };
 
   const P: number[] = [];
@@ -151,7 +167,7 @@ export function buildBorders(
   const C: number[] = [];
   const I: number[] = [];
   for (const line of lines) {
-    const pts = chaikin(line.pts, line.closed);
+    const pts = flowing(line.pts, line.closed);
     if (pts.length < 2) continue;
     const cl = palette[line.left]!;
     const cr = palette[line.right]!;
@@ -215,15 +231,20 @@ void main() {
   vec3 p = position + vec3(side.x, uLift, side.y * 1.0) * vec3(uWidth, 1.0, uWidth);
   vColor = color;
   vEdge = side.z;
-  gl_Position = projectionMatrix * modelViewMatrix * vec4(p, 1.0);
+  vec4 e = modelViewMatrix * vec4(p, 1.0);
+  // Drawn as if a little nearer, so ridges and tree tops do not cut the line into dashes.
+  e.xyz *= 0.972;
+  gl_Position = projectionMatrix * e;
 }`,
     fragmentShader: `
 varying vec3 vColor;
 varying float vEdge;
 void main() {
   // Bright along the seam, a little darker and softer toward the outer edge.
-  vec3 c = mix(vColor * 0.95 + 0.03, vColor * 0.6, vEdge);
-  gl_FragColor = vec4(c, 0.85 - 0.4 * vEdge * vEdge);
+  // (A thin firm line, then a wash of the realm's colour that fades inland.)
+  float line = 1.0 - smoothstep(0.26, 0.36, vEdge);
+  vec3 c = mix(vColor * 0.8, vColor * 1.05 + 0.03, line);
+  gl_FragColor = vec4(c, mix(0.42 * (1.0 - vEdge) * (1.0 - vEdge * 0.5), 0.92, line));
   #include <colorspace_fragment>
 }`,
   });

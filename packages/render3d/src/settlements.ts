@@ -2737,10 +2737,9 @@ export function settlementModel(m: Marker, f: HeightField, x: number, z: number)
       const a = (k / 16) * Math.PI * 2;
       const px = x + Math.cos(a) * reach;
       const pz = z + Math.sin(a) * reach;
-      const raw =
-        f.y[Math.floor(pz * f.per) * f.w + (((Math.floor(px * f.per) % f.w) + f.w) % f.w)];
+      const raw = heightAt(f, px, pz);
       const hy = groundAt(f, px, pz);
-      if (raw !== undefined && raw < 0 && hy <= bestY) {
+      if (raw < 0 && hy <= bestY) {
         bestY = hy;
         seaDir = a;
       }

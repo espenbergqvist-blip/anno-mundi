@@ -114,7 +114,9 @@ void main() {
   vColor = color;
   vEdge = abs(side.x) + abs(side.y) > 0.0 ? 1.0 : 0.0;
   vRoadW = (modelMatrix * vec4(p, 1.0)).xz;
-  gl_Position = projectionMatrix * modelViewMatrix * vec4(p, 1.0);
+  vec4 e = modelViewMatrix * vec4(p, 1.0);
+  e.xyz *= 0.9965; // (just clear of the ground's coarser mesh)
+  gl_Position = projectionMatrix * e;
 }`,
       fragmentShader: `
 uniform float uShow, uFogOn;
@@ -126,7 +128,9 @@ varying vec2 vRoadW;
 void main() {
   // Soft verges: the road fades into the land at its edges.
   // Kept faint (owner request, December 2026): roads should sit in the land, not over it.
-  float a = (1.0 - vEdge * vEdge * 0.9) * 0.5 * uShow;
+  // Worn unevenly, with a trodden middle and ragged verges (Phase 18a).
+  float wear = fract(sin(dot(floor(vRoadW * 26.0), vec2(127.1, 311.7))) * 43758.5453);
+  float a = (1.0 - smoothstep(0.35 + 0.4 * wear, 1.0, vEdge)) * (0.5 + 0.16 * wear) * uShow;
   // Never-known ground (owner request, 6 December 2026): the road fades out just inside the
   // chart's inked edge.
   if (uFogOn > 0.0)
@@ -314,8 +318,15 @@ void main() {
       if (t === start) break;
     }
     tiles.reverse();
-    // Round the route (corner cutting), keeping its two ends in the towns.
-    let p = tiles;
+    // A road never runs ruler-straight: it wanders a little with the lie of the land, then is
+    // rounded (corner cutting), keeping its two ends in the towns.
+    let p = tiles.map(([x, z], i): [number, number] => {
+      const k = Math.min(1, Math.min(i, tiles.length - 1 - i) / 2) * 0.3;
+      return [
+        x + k * (Math.sin(z * 1.31 + x * 0.47) + 0.5 * Math.sin(z * 2.9 - x * 1.3)),
+        z + k * (Math.sin(x * 1.17 - z * 0.53) + 0.5 * Math.sin(x * 2.7 + z * 1.1)),
+      ];
+    });
     for (let it = 0; it < 3; it++) {
       if (p.length < 3) break;
       const out: [number, number][] = [p[0]!];
@@ -377,10 +388,10 @@ void main() {
     const colour = (level: number): [number, number, number, number] =>
       // Linear colours (shown brighter on screen): pale stone, packed earth, worn track.
       level >= 2
-        ? [0.22, 0.2, 0.16, 1.3]
+        ? [0.42, 0.38, 0.31, 1.35]
         : level === 1
-          ? [0.13, 0.1, 0.065, 1.0]
-          : [0.12, 0.095, 0.065, 0.7];
+          ? [0.34, 0.25, 0.155, 1.05]
+          : [0.3, 0.215, 0.13, 0.75];
     for (const [k, r] of this.routes) {
       if (!r) continue;
       const [cr, cg, cb, wf] = colour(this.levels.get(k) ?? 0);

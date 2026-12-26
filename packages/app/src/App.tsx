@@ -191,7 +191,7 @@ import {
 } from './keymap.ts';
 import { handleGameKey } from './keyboard.ts';
 import { focusFirstIn, installFocusManager } from './focus.ts';
-import { loadRelief } from './mapData.ts';
+import { loadLandShape } from './mapData.ts';
 import {
   browserClock,
   GuestSession,
@@ -975,10 +975,15 @@ export function App({ map, worker }: { map: MapInput; worker: Comlink.Remote<Wor
         const r3 = await import('@anno/render3d');
         if (r3.isWebGL2Available()) {
           try {
-            const relief = await loadRelief();
+            const shape = await loadLandShape();
+            const sites = Object.entries(mapMeta.settlements).map(([id, t]) => ({
+              col: t.col,
+              row: t.row,
+              great: settlementById.get(id)?.greatCity ?? false,
+            }));
             return await r3.createMapView3D(host, {
               ...viewOpts,
-              map: { ...map, relief, reliefPerTile: 2 },
+              map: { ...map, ...shape, reliefPerTile: 2, sites },
             });
           } catch (err) {
             // Never leave the player without a map: fall back to 2D and say why.

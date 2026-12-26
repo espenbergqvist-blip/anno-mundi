@@ -1,16 +1,18 @@
 /**
- * Heights for the 3D map (Phase 10). The relief bake stores one byte per sample (see
- * tools/bake-relief.ts); this turns it into world units, where one tile is one unit.
- * Heights are exaggerated, as campaign maps do, so that mountains read at a glance.
+ * Heights for the 3D map (Phase 10; reshaped in Phase 18a). The relief bake stores one byte per
+ * sample (see tools/bake-relief.ts); this turns it into world units, where one tile is one unit.
+ * Heights are exaggerated, as campaign maps do, so that mountains read at a glance. The shape of
+ * the coast, the mountains and the valleys is put together in landform.ts.
  */
 import type { MapInput } from '@anno/render';
+import { AMP_MAX, COAST_PER, landHeight, MOUNT_SIZE, type Landform } from './landform.ts';
+import { buildRivers, stampRivers, type River } from './riverNetwork.ts';
 
-/** World units per metre above sea level (a 4,000 m range rises one tile). */
-export const LAND_SCALE = 1 / 4000;
+/** World units per metre above sea level (a 3,000 m range rises one tile). */
+export const LAND_SCALE = 1 / 3000;
 /** Lowest land stands this far above the water so coasts never flood. */
 export const LAND_MIN = 0.025;
-/** Sea floor: just below the water at the shore, down to SEA_DEPTH in the deep ocean. */
-export const SEA_SHELF = 0.04;
+/** Sea floor in the deep ocean. */
 export const SEA_DEPTH = 0.9;
 
 export function decodeMetres(b: number): number {
@@ -24,124 +26,223 @@ export function decodeMetres(b: number): number {
 
 const WATER_KEYS = new Set(['deep_ocean', 'shallow_sea', 'coastal_water', 'lake']);
 
+/** How far the river-cut detail rises, by terrain (in tiles, from ravine to ridge). */
+const RELIEF: Record<string, number> = {
+  hills: 0.34,
+  mountains: 1.05,
+  high_mountains: 1.45,
+  tundra: 0.06,
+  forest: 0.06,
+  jungle: 0.06,
+  grassland: 0.04,
+  steppe: 0.05,
+  plains: 0.03,
+  desert: 0.07,
+  ice: 0.12,
+};
+
 export interface HeightField {
   /** Samples per row and rows (relief grid). */
   w: number;
   h: number;
   per: number;
-  /** World-unit height per sample (water samples are below 0). */
+  /** World-unit height per sample, without the mountain detail (water samples are below 0). */
   y: Float32Array;
-  /** 1 where the sample's tile is water. */
+  /** 1 where the sample is drawn as water. */
   water: Uint8Array;
+  /** The full shape of the land (absent in small test fields, which use `y` alone). */
+  form?: Landform;
+  /** The rivers as they run now. */
+  rivers?: River[];
 }
 
-/** Builds world-unit heights from the relief bytes and the tiles (which decide land and water). */
+/** Box blur of a grid that wraps east–west, `rad` samples each way (running sums). */
+export function boxBlur(src: Float32Array, w: number, h: number, rad: number): Float32Array {
+  const tmp = new Float32Array(src.length);
+  const out = new Float32Array(src.length);
+  const n = rad * 2 + 1;
+  for (let y = 0; y < h; y++) {
+    const r = y * w;
+    let sum = 0;
+    for (let d = -rad; d <= rad; d++) sum += src[r + ((d + w) % w)]!;
+    for (let x = 0; x < w; x++) {
+      tmp[r + x] = sum / n;
+      sum += src[r + ((x + rad + 1) % w)]! - src[r + ((x - rad + w) % w)]!;
+    }
+  }
+  // Row by row (in memory order): each column's running sum in one array.
+  const col = new Float64Array(w);
+  for (let d = -rad; d <= rad; d++) {
+    const r = Math.min(h - 1, Math.max(0, d)) * w;
+    for (let x = 0; x < w; x++) col[x]! += tmp[r + x]!;
+  }
+  for (let y = 0; y < h; y++) {
+    const r = y * w;
+    const add = Math.min(h - 1, y + rad + 1) * w;
+    const sub = Math.max(0, y - rad) * w;
+    for (let x = 0; x < w; x++) {
+      out[r + x] = col[x]! / n;
+      col[x]! += tmp[add + x]! - tmp[sub + x]!;
+    }
+  }
+  return out;
+}
+
+/** The shoreline drawn from the tiles alone, when the baked one is missing (tests, old builds). */
+function coastFromTiles(wet: Uint8Array, cols: number, rows: number): Uint8Array {
+  const W = cols * COAST_PER;
+  const out = new Uint8Array(W * rows * COAST_PER);
+  const at = (c: number, r: number) =>
+    wet[Math.min(rows - 1, Math.max(0, r)) * cols + ((c + cols) % cols)]! ? -1 : 1;
+  for (let y = 0; y < rows * COAST_PER; y++)
+    for (let x = 0; x < W; x++) {
+      const tx = (x + 0.5) / COAST_PER - 0.5;
+      const ty = (y + 0.5) / COAST_PER - 0.5;
+      const c = Math.floor(tx);
+      const r = Math.floor(ty);
+      const u = tx - c;
+      const v = ty - r;
+      const s =
+        (at(c, r) * (1 - u) + at(c + 1, r) * u) * (1 - v) +
+        (at(c, r + 1) * (1 - u) + at(c + 1, r + 1) * u) * v;
+      out[y * W + x] = Math.round(128 + s * 127);
+    }
+  return out;
+}
+
+/** Builds the land from the relief bytes, the drawn shoreline and the tiles. */
 export function buildHeights(map: MapInput): HeightField {
+  const { cols, rows } = map;
   const per = map.reliefPerTile ?? 2;
-  const w = map.cols * per;
-  const h = map.rows * per;
+  const w = cols * per;
+  const h = rows * per;
   const relief = map.relief;
-  const isWater = map.terrainKeys.map((k) => WATER_KEYS.has(k));
-  const y = new Float32Array(w * h);
-  const water = new Uint8Array(w * h);
-  const tileWater = (col: number, row: number) =>
-    isWater[
-      map.terrain[
-        Math.min(map.rows - 1, Math.max(0, row)) * map.cols + ((col + map.cols) % map.cols)
-      ]!
-    ] === true;
-  const metres = (sx: number, sy: number) => (relief ? decodeMetres(relief[sy * w + sx]!) : 0);
-  // Land or water per sample: the tile decides, except along coasts, where the real elevation
-  // draws the shoreline at sample resolution (about 14 km).
-  for (let row = 0; row < map.rows; row++)
-    for (let col = 0; col < map.cols; col++) {
-      const wet = tileWater(col, row);
-      let coast = false;
-      for (let dr = -1; dr <= 1 && !coast; dr++)
-        for (let dc = -1; dc <= 1; dc++) if (tileWater(col + dc, row + dr) !== wet) coast = true;
-      let best = -1;
-      let bestM = wet ? Infinity : -Infinity;
-      let kept = 0;
-      for (let a = 0; a < per; a++)
-        for (let b = 0; b < per; b++) {
-          const sx = col * per + b;
-          const sy = row * per + a;
-          const m = metres(sx, sy);
-          // Land tiles give up a corner only to clearly deep water; sea tiles gain only clear land.
-          const sampleWet = coast ? (wet ? m < 20 : m < -150) : wet;
-          water[sy * w + sx] = sampleWet ? 1 : 0;
-          if (sampleWet === wet) kept++;
-          if (wet ? m < bestM : m > bestM) {
-            bestM = m;
-            best = sy * w + sx;
-          }
-        }
-      // A land tile the elevation would drown (a small island) stays wholly land, so every place
-      // an army can stand looks like land; a sea tile keeps at least its deepest sample as water.
-      if (kept === 0 && !wet)
-        for (let a = 0; a < per; a++)
-          for (let b = 0; b < per; b++) water[(row * per + a) * w + col * per + b] = 0;
-      else if (kept === 0 && best >= 0) water[best] = 1;
-    }
+  const wetKey = map.terrainKeys.map((k) => WATER_KEYS.has(k));
+  const wet = new Uint8Array(cols * rows);
+  for (let i = 0; i < wet.length; i++) wet[i] = wetKey[map.terrain[i]!] ? 1 : 0;
+  let coast: Uint8Array;
+  if (map.coast) {
+    // 0–63 with the shore at 32, spread to bytes with the shore at 128.
+    const lut = new Uint8Array(256);
+    for (let i = 0; i < 64; i++)
+      lut[i] = Math.max(0, Math.min(255, Math.round(128 + ((i - 32) / 31) * 127)));
+    coast = new Uint8Array(map.coast.length);
+    for (let i = 0; i < coast.length; i++) coast[i] = lut[map.coast[i]!]!;
+  } else coast = coastFromTiles(wet, cols, rows);
+
+  // A town stands on dry ground out to its walls, however ragged the shore beside it.
+  for (const t of map.sites ?? []) {
+    const n = COAST_PER;
+    for (let dz = -n; dz < 2 * n; dz++)
+      for (let dx = -n; dx < 2 * n; dx++) {
+        const ex = (dx + 0.5) / n - 0.5;
+        const ez = (dz + 0.5) / n - 0.5;
+        // (Uneven, each town in its own way, so a small island is not a disc.)
+        const a = Math.atan2(ez, ex);
+        const own = t.col * 1.7 + t.row * 2.3;
+        const d =
+          Math.hypot(ex, ez) - 0.13 * Math.sin(a * 2 + own) - 0.1 * Math.sin(a * 5 + own * 3);
+        const v = 128 + Math.round(110 * Math.min(1, ((t.great ? 1.45 : 1.08) - d) * 2.2));
+        const zz = t.row * n + dz;
+        if (v <= 128 || zz < 0 || zz >= rows * n) continue;
+        const i = zz * cols * n + ((t.col * n + dx + cols * n) % (cols * n));
+        if (coast[i]! < v) coast[i] = v;
+      }
+  }
+
+  // Elevation and depth as two sheets, each carried on under the other so they meet at the shore.
+  const metres = new Float32Array(256);
+  for (let b = 0; b < 256; b++) metres[b] = decodeMetres(b);
+  const rough = new Float32Array(w * h);
+  const landRaw = new Float32Array(w * h);
+  const depthRaw = new Float32Array(w * h);
+  const roughOf = map.terrainKeys.map((k) => RELIEF[k] ?? 0);
   for (let sy = 0; sy < h; sy++)
     for (let sx = 0; sx < w; sx++) {
       const i = sy * w + sx;
-      const m = metres(sx, sy);
-      if (water[i]) {
-        const depth = Math.max(0, -m);
-        y[i] = -SEA_SHELF - Math.sqrt(depth / 11000) * SEA_DEPTH;
-      } else {
-        y[i] = LAND_MIN + Math.max(0, m) * LAND_SCALE;
-      }
+      const t = Math.floor(sy / per) * cols + Math.floor(sx / per);
+      const m = relief ? metres[relief[i]!]! : 0;
+      landRaw[i] = LAND_MIN + Math.max(0, m) * LAND_SCALE;
+      depthRaw[i] = wet[t] ? Math.sqrt(Math.max(0, -m) / 11000) * SEA_DEPTH : 0;
+      rough[i] = roughOf[map.terrain[t]!]!;
     }
-  // Coasts: blur heights near the shore so coastlines follow smooth curves instead of tile
-  // squares, then make sure every land tile still shows land and every water tile water.
-  const blur = (src: Float32Array, rad: number): Float32Array => {
-    const tmp = new Float32Array(src.length);
-    const dst = new Float32Array(src.length);
-    const n = rad * 2 + 1;
-    for (let sy = 0; sy < h; sy++)
-      for (let sx = 0; sx < w; sx++) {
-        let sum = 0;
-        for (let d = -rad; d <= rad; d++) sum += src[sy * w + ((sx + d + w) % w)]!;
-        tmp[sy * w + sx] = sum / n;
+  const depth = boxBlur(depthRaw, w, h, 2);
+  const roughSoft = boxBlur(boxBlur(rough, w, h, 1), w, h, 1);
+  const land = landRaw;
+  const amp = new Uint8Array(w * h);
+  for (let i = 0; i < amp.length; i++)
+    amp[i] = Math.min(255, Math.round((roughSoft[i]! / AMP_MAX) * 255));
+  // Towns stand on level ground: the slope eases to the height of the town's own spot.
+  const centres = (map.sites ?? []).map((s) => {
+    const x = (s.col + 0.5) * per;
+    const z = (s.row + 0.5) * per;
+    let sum = 0;
+    let n = 0;
+    for (let dz = -1; dz <= 0; dz++)
+      for (let dx = -1; dx <= 0; dx++) {
+        sum += landRaw[Math.min(h - 1, Math.max(0, z + dz)) * w + ((x + dx + w) % w)]!;
+        n++;
       }
-    for (let sy = 0; sy < h; sy++)
-      for (let sx = 0; sx < w; sx++) {
-        let sum = 0;
-        for (let d = -rad; d <= rad; d++)
-          sum += tmp[Math.min(h - 1, Math.max(0, sy + d)) * w + sx]!;
-        dst[sy * w + sx] = sum / n;
+    return { x, z, y: sum / n, great: s.great ?? false };
+  });
+  for (const c of centres) {
+    const R = 2.4 * per;
+    for (let dz = -Math.ceil(R); dz <= R; dz++)
+      for (let dx = -Math.ceil(R); dx <= R; dx++) {
+        const d = Math.hypot(dx + 0.5, dz + 0.5) / per;
+        const k = 1 - Math.min(1, Math.max(0, (d - (c.great ? 1.3 : 0.95)) / 0.8));
+        const zz = c.z + dz;
+        if (k <= 0 || zz < 0 || zz >= h) continue;
+        const i = zz * w + ((c.x + dx + w) % w);
+        const e = k * k * (3 - 2 * k);
+        amp[i] = Math.round(amp[i]! * (1 - e));
+        land[i] = land[i]! + (c.y - land[i]!) * e * 0.85;
       }
-    return dst;
+  }
+  const form: Landform = {
+    cols,
+    rows,
+    land,
+    depth,
+    amp,
+    coast,
+    river: new Uint8Array(cols * rows * COAST_PER * COAST_PER),
+    mount: map.mountains ?? new Uint8Array(MOUNT_SIZE * MOUNT_SIZE).fill(76),
+    per,
   };
-  const soft = blur(y, 2);
-  const light = blur(y, 1);
-  const out = new Float32Array(y.length);
-  for (let sy = 0; sy < h; sy++)
-    for (let sx = 0; sx < w; sx++) {
-      const i = sy * w + sx;
-      // Near a shore (within two samples of the other kind): the soft field; elsewhere a light touch.
-      let coast = false;
-      for (let dy = -2; dy <= 2 && !coast; dy++)
-        for (let dx = -2; dx <= 2; dx++) {
-          const j = Math.min(h - 1, Math.max(0, sy + dy)) * w + ((sx + dx + w) % w);
-          if (water[j] !== water[i]) {
-            coast = true;
-            break;
-          }
-        }
-      out[i] = coast ? soft[i]! : (light[i]! + y[i]!) / 2;
-      if (!water[i] && !coast) out[i] = Math.max(LAND_MIN, out[i]!);
-    }
-  // Each sample stays on its side of the water line, so the shore follows the samples.
-  for (let i = 0; i < out.length; i++)
-    out[i] = water[i] ? Math.min(out[i]!, -0.008) : Math.max(out[i]!, 0.008);
-  return { w, h, per, y: out, water };
+  const f: HeightField = {
+    w,
+    h,
+    per,
+    y: new Float32Array(w * h),
+    water: new Uint8Array(w * h),
+    form,
+  };
+  setRivers(map, f);
+  return f;
 }
 
-/** Height at a world point (bilinear between samples; x wraps east–west). */
+/** Works the rivers out from the map's flags again, with their valleys (a river changed course). */
+export function setRivers(map: MapInput, f: HeightField): void {
+  const l = f.form;
+  if (!l) return;
+  f.rivers = buildRivers(map);
+  l.river.fill(0);
+  stampRivers(f.rivers, l);
+  for (let sy = 0; sy < f.h; sy++)
+    for (let sx = 0; sx < f.w; sx++) {
+      const i = sy * f.w + sx;
+      const x = (sx + 0.5) / f.per;
+      const z = (sy + 0.5) / f.per;
+      const y = landHeight(l, x, z, false);
+      f.y[i] = y;
+      f.water[i] = y < 0 ? 1 : 0;
+    }
+}
+
+/** Height at a world point (x wraps east–west). */
 export function heightAt(f: HeightField, x: number, z: number): number {
+  if (f.form) return landHeight(f.form, x, z);
   const fx = x * f.per - 0.5;
   const fz = Math.min(f.h - 1, Math.max(0, z * f.per - 0.5));
   const x0 = Math.floor(fx);

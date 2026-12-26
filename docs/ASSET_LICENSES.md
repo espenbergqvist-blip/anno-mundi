@@ -52,6 +52,10 @@ Skipped on purpose: objects whose display may be sensitive to the communities th
 | chimu_tapestry_cat: "Tapestry Panel with Spotted Cat" (Chimú, 12th–15th century), The Metropolitan Museum of Art | https://www.metmuseum.org/art/collection/search/307909 | CC0 | Loading-screen picture (Phase 11) | No (credited anyway) | 2026-12-02 |
 | mexica_temple_model: "Temple Model" (Mexica (Aztec), 1400–1521), The Metropolitan Museum of Art | https://www.metmuseum.org/art/collection/search/316871 | CC0 | Loading-screen picture (Phase 11) | No (credited anyway) | 2026-12-02 |
 
+## Phase 18a (26 December 2026)
+
+No new outside material. The drawn coastline (`coast.bin.gz`) is worked out from NOAA ETOPO 2022 and our own tiles; the mountain detail (`mountains.bin`) is made by our own erosion program; the new trees are grown by our own program from the Poly Haven bark and leaf textures already listed above.
+
 ## Sound recordings (Phase 11)
 
 MP3 copies made by Wikimedia Commons from the original uploads. Where the uploader recorded it themselves ("own work"), the CC0 or public-domain mark is the uploader's own declaration.

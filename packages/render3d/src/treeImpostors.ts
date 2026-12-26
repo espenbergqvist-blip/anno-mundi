@@ -111,6 +111,7 @@ const VERT_PARS = /* glsl */ `
   attribute vec3 aFrame;
   varying vec2 vBbUv;
   varying vec3 vBbWorld;
+  varying vec4 vBbTree;
 `;
 /** Replaces project_vertex: places the card and chooses its photograph. */
 const VERT_PROJECT = /* glsl */ `
@@ -131,7 +132,10 @@ const VERT_PROJECT = /* glsl */ `
   vec3 bbRight = vec3(viewMatrix[0][0], viewMatrix[1][0], viewMatrix[2][0]);
   vec3 bbUp = vec3(viewMatrix[0][1], viewMatrix[1][1], viewMatrix[2][1]);
   float bbSize = aFrame.y * bbH;
-  vBbWorld = bbCentre + (bbRight * position.x + bbUp * position.y) * bbSize;
+  // Each tree's own shade of green, and noise of its own to ruffle its outline.
+  vBbTree = vec4(fract(sin(dot(bbBase.xz, vec2(12.99, 78.23))) * 4375.85), fract(sin(dot(bbBase.xz, vec2(39.35, 11.14))) * 2461.41), position.xy);
+  float bbWide = length(instanceMatrix[0].xyz) / max(bbH, 0.0001);
+  vBbWorld = bbCentre + (bbRight * position.x * bbWide + bbUp * position.y) * bbSize;
   vec4 mvPosition = viewMatrix * vec4(vBbWorld, 1.0);
   gl_Position = projectionMatrix * mvPosition;
 `;
@@ -172,14 +176,19 @@ uniform float uFogOn, uSnowNorth, uSnowSouth, uEquatorRow, uCols, uRows;
 uniform vec2 uTiles;
 varying vec2 vBbUv;
 varying vec3 vBbWorld;
+varying vec4 vBbTree;
 float vnoise(vec2 p) { return texture(uNoise, (p + 0.5) / 256.0).r; }
 ${SEASON_GLSL}`,
       )
       .replace(
         '#include <map_fragment>',
-        `${COVERAGE}\n  vec3 bbCol = texture2D(uColour, vBbUv).rgb;
-  bbCol = mix(vec3(dot(bbCol, vec3(0.299, 0.587, 0.114))), bbCol, 1.25);
-  diffuseColor.rgb *= bbCol * 1.3;`,
+        `// A leafy, uneven outline and gaps of shade inside the crown, still there from far off.
+  float ruffle = vnoise(vBbTree.zw * 5.0 + vBbTree.xy * 200.0) * 0.6 + vnoise(vBbTree.zw * 12.0 + vBbTree.yx * 170.0) * 0.4;
+${COVERAGE.replace('(bbShape.b - 0.5)', '(bbShape.b - 0.5 + (ruffle - 0.62) * 0.55)')}
+  vec3 bbCol = texture2D(uColour, vBbUv).rgb;
+  bbCol *= 0.62 + 0.76 * ruffle;
+  bbCol *= mix(vec3(0.74, 0.8, 0.8), vec3(1.2, 1.12, 0.92), vBbTree.x);
+  diffuseColor.rgb *= mix(vec3(dot(bbCol, vec3(0.299, 0.587, 0.114))), bbCol, 0.86) * 1.02;`,
       )
       .replace(
         '#include <normal_fragment_begin>',
@@ -203,8 +212,8 @@ ${SEASON_GLSL}`,
       float flake = vnoise(vBbWorld.xz * 40.0 + vBbWorld.y * 23.0);
       // On the lit tops of the branches; the dark hollows inside the crown stay dark.
       float lit = smoothstep(0.03, 0.16, dot(bbCol, vec3(0.3, 0.59, 0.11)));
-      float lying = snow * smoothstep(0.25, 0.7, up + (flake - 0.5) * 0.7) * lit;
-      diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.9, 0.93, 0.98), lying * 0.75);
+      float lying = snow * smoothstep(0.45, 0.95, up + (flake - 0.5) * 0.8) * lit;
+      diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.72, 0.76, 0.82), lying * 0.6);
     }
   }
   // Fog of war, as on the terrain: unseen land is muted, cooler and a little darker.

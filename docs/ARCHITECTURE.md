@@ -954,3 +954,16 @@ No game rule changed: `packages/sim` and `packages/ai` are untouched, the golden
 - **Versions.** A guest whose game version differs from the host's is refused (determinism needs identical builds).
 - **Privacy.** The relay sees game messages and the typed display names; no other personal data is sent. Seat tokens and the last name typed live in `localStorage`.
 
+## 44. Phase 18a implementation notes (26 December 2026): land, water, light
+Display only, in `packages/render3d`, `packages/render` types and the app's map loading. `sim`, `ai`, `/data` and the save format are untouched.
+
+- **One land surface** (`landform.ts`). `landHeight(l, x, z)` is used by the ground mesh, by picking and to stand objects on. It joins the real elevation, the drawn shoreline, the mountain detail (scaled per tile by `amp`), river valleys and level ground under towns.
+- **Shoreline** (`tools/bake-coast.ts`, `shore.ts`). `coast.bin.gz` holds 4 samples per tile edge, from ETOPO, held so that the middle of every tile is on its own side (tested). Ground and water decide land or sea per pixel from the same texture (`uCoast`: R shore, G river nearness).
+- **Mountains** (`tools/bake-mountains.ts`). A 512² tile carved by a stream-power erosion model, repeated every 14.4 tiles so it meets itself at 180°, and laid down bent by slow waves (`BEND`) so no pattern shows. The shader and `mountAt` must bend alike.
+- **Rivers** (`riverNetwork.ts`, `rivers.ts`). River edges are joined upstream from their mouths into streams; width grows with the edges gathered; points are kept outside town walls. When a river moves (`refreshRivers`), valleys and chunks are rebuilt.
+- **Beside towns** (`standing.ts`). `besideTown` and `clearOfWalls` choose where armies and fleets are drawn. Their tile is unchanged.
+- **Trees.** Tree variants are grown leaf by leaf in `tools/treebake/bake.ts` (`grow()`), placed by climate, height, river, shore and town in `forests.ts`; each has its own tint and ruffled outline in the shader.
+- **Light** (`post.ts`). Ambient occlusion from the depth texture at half size with a depth-aware blur, faded out with distance; not on Low. Shadow maps move in whole pixels.
+- **Texture units.** The ground shader is close to WebGL's guaranteed 16 textures: mountain height is in the relief texture's alpha and river nearness in the coast texture. Reuse a channel before adding a texture.
+- **Town models** are built nearest first, at least two a frame and more while under 5 ms.
+- **Pictures:** `npm run landscape-shots -- --bare --only p18_…` and `npx tsx tools/picture-pairs.ts <before> <after> <out>`.

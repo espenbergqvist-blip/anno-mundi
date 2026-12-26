@@ -170,10 +170,7 @@ float weatherAt(vec2 xz, float lat, float dry) {
 // The levels move smoothly when the season changes (a tile of tier t fades in as the level goes
 // from t − 1 to t), so the snow spreads from the coldest land outward and melts back the same way.
 // Needs uSnow, uSnowNorth, uSnowSouth, uEquatorRow, uCols, uRows.
-float seasonalSnow(vec2 tc, vec2 xz) {
-  float level = tc.y < uEquatorRow ? uSnowNorth : uSnowSouth;
-  if (level <= -1.0) return 0.0;
-  vec2 g = tc - 0.5;
+float snowTiles(vec2 g, float level) {
   vec2 g0 = floor(g);
   vec2 gf = g - g0;
   float s00 = 0.0, s10 = 0.0, s01 = 0.0, s11 = 0.0;
@@ -184,9 +181,23 @@ float seasonalSnow(vec2 tc, vec2 xz) {
     float on = tr < 254.5 ? clamp(level + 1.0 - tr, 0.0, 1.0) : 0.0;
     if (k == 0) s00 = on; else if (k == 1) s10 = on; else if (k == 2) s01 = on; else s11 = on;
   }
-  float covered = mix(mix(s00, s10, gf.x), mix(s01, s11, gf.x), gf.y);
-  float edge = vnoise(xz * 1.6) * 0.6 + vnoise(xz * 5.0) * 0.4;
-  return smoothstep(0.38, 0.62, covered + (edge - 0.5) * 0.55);
+  return mix(mix(s00, s10, gf.x), mix(s01, s11, gf.x), gf.y);
+}
+float seasonalSnow(vec2 tc, vec2 xz) {
+  float level = tc.y < uEquatorRow ? uSnowNorth : uSnowSouth;
+  if (level <= -1.0) return 0.0;
+  // Read a little to one side and the other (Phase 18a), so the edge is a wandering belt where
+  // the snow thins out in drifts, not a cut line.
+  vec2 way = vec2(vnoise(xz * 0.7 + 17.0), vnoise(xz * 0.7 + 71.0)) * 1.6 - 0.8;
+#ifdef LITE
+  float covered = snowTiles(tc - 0.5 + way * 0.6, level);
+#else
+  float covered = (snowTiles(tc - 0.5 + way, level) + snowTiles(tc - 0.5 - way * 0.8, level)) * 0.5;
+#endif
+  if (covered <= 0.0) return 0.0;
+  if (covered >= 1.0) return 1.0;
+  float drift = vnoise(xz * 1.6) * 0.4 + vnoise(xz * 5.0) * 0.35 + vnoise(xz * 17.0) * 0.25;
+  return smoothstep(0.3, 0.75, covered + (drift - 0.5) * 0.9);
 }
 // Rain and overcast beneath a front: the land a little darker and greyer.
 vec3 underWeather(vec3 c, float wx) {
