@@ -164,6 +164,7 @@ export function colourBlindAssignment(): ReadonlyMap<string, { color: string; pa
  */
 const FAITH_COLOR: Readonly<Record<string, string>> = {
   latin_christianity: '#d9b13b',
+  reformed_church: '#a3a06b',
   eastern_orthodox: '#a8502e',
   miaphysite: '#7a3b52',
   church_of_the_east: '#c98a6a',

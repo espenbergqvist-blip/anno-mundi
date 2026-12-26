@@ -21,6 +21,7 @@ import {
   type GameState,
   type Policy,
   type World,
+  religionOf,
 } from '@anno/sim';
 import { worshipPleases } from './economyAi.ts';
 
@@ -98,6 +99,7 @@ export function planPolicies(
     (id) => policyOf(s, faction, id) !== null,
   );
   if (!towns.length) return { commands, notes };
+  const faith = religionOf(world, s, faction)!;
   const share = policiesOf(s, faction).spendPct;
   // Spending: a share of the turn's income, never below the reserve.
   const reserve = Math.max(0, fs.lastExpenses) * settings.reserveTurns;
@@ -137,14 +139,13 @@ export function planPolicies(
         const slot = slotOf(world, chain);
         if (
           slot === 'worship' &&
-          (world.buildings[chain]?.requiresReligion !== realm.religion ||
-            !worshipPleases(world, st, realm.religion))
+          (world.buildings[chain]?.requiresReligion !== faith || !worshipPleases(world, st, faith))
         )
           return -1;
         const i = wishes.indexOf(slot);
         return i >= 0 ? i : wishes.length;
       };
-      const options = buildOptions(world, st, id, s.meta.pacing, s.settlements, techs)
+      const options = buildOptions(world, st, id, s.meta.pacing, s.settlements, techs, fs.religion)
         .filter((o): o is Extract<BuildCheck, { ok: true }> => o.ok && rank(o.chain) >= 0)
         .sort((a, b) => rank(a.chain) - rank(b.chain) || (a.chain < b.chain ? -1 : 1));
       const best = options.find((o) => o.cost <= money);

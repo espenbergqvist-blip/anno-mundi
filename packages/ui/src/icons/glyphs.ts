@@ -335,6 +335,9 @@ const WORSHIP: Record<string, string> = {
     a(CROSS(17, 0.6, 3.4, 2.8)) +
     GROUND,
   /** Eastern Orthodox: cupolas on drums, crowned with crosses. */
+  // A plain gabled meeting house with tall windows and an open book over the door (Phase 18d).
+  wor_meeting_house:
+    '<path d="M4 21V11l8-6 8 6v10z" fill="currentColor" fill-opacity=".18" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/><path d="M7 21v-6.5M17 21v-6.5M10 21v-4.5h4V21M8.6 11.6c1.3-.7 2.5-.6 3.4.2.9-.8 2.1-.9 3.4-.2v2.5c-1.3-.6-2.5-.5-3.4.3-.9-.8-2.1-.9-3.4-.3zM12 11.8v2.6" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/>',
   wor_cupola:
     k(
       R(3.5, 13.2, 17, 6.8),

@@ -21,6 +21,7 @@ import { refreshTechBonus, startingTechs } from './tech/tech.ts';
 import type { Campaign } from './victory.ts';
 import { inCulture } from './culture.ts';
 import { seatsProblem, type SessionInfo } from './seats.ts';
+import { religionOf } from './religion/realmReligion.ts';
 
 export interface NewGameConfig {
   scenarioId: string;
@@ -289,7 +290,7 @@ export function startingDiplomacy(world: World, s0: GameState): GameState {
     }
   const factions = { ...s.factions };
   for (const f of ids)
-    if (world.authorities.some((a) => a.religion === world.factions[f]?.religion))
+    if (world.authorities.some((a) => a.religion === religionOf(world, s, f)))
       factions[f] = { ...factions[f]!, standing: 0 };
   return { ...s, factions };
 }

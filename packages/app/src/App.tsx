@@ -262,6 +262,7 @@ import type {
   WorkerGameView,
 } from './worker.ts';
 import { factionColor, factionPattern, faithColor, faithPattern } from './colors.ts';
+import { faithCardCommand, rulingCommand } from './faithCards.ts';
 import {
   audio,
   commandSound,
@@ -473,7 +474,10 @@ function summaryLines(
   return lines;
 }
 
+/** A new game's seed; `?seed=` in the address fixes it (tests of online games). */
 function randomSeed(): number {
+  const fixed = Number(new URLSearchParams(window.location.search).get('seed'));
+  if (Number.isInteger(fixed) && fixed > 0) return fixed;
   return Math.floor(Math.random() * 1_000_000_000);
 }
 
@@ -1616,7 +1620,7 @@ export function App({ map, worker }: { map: MapInput; worker: Comlink.Remote<Wor
           const lines = [
             ...summaryLines(r.events, p.factionId, []),
             ...courtLines(r.events, p.factionId, r.labels),
-            ...diplomacyLines(r.events, p.factionId, nameOf),
+            ...diplomacyLines(r.events, p.factionId, nameOf, r.labels.faiths?.[p.factionId]),
           ];
           for (const l of lines)
             entries.push({
@@ -1649,7 +1653,12 @@ export function App({ map, worker }: { map: MapInput; worker: Comlink.Remote<Wor
           lines: [
             ...summaryLines(last.events, v.playerFactionId, reports, last.turn),
             ...courtLines(last.events, v.playerFactionId, last.labels),
-            ...diplomacyLines(last.events, v.playerFactionId, nameOf),
+            ...diplomacyLines(
+              last.events,
+              v.playerFactionId,
+              nameOf,
+              last.labels.faiths?.[v.playerFactionId ?? ''],
+            ),
           ].filter(heard),
           reports,
         };
@@ -4207,22 +4216,15 @@ export function App({ map, worker }: { map: MapInput; worker: Comlink.Remote<Wor
           story={story}
           onChoose={(choice) =>
             void send(
-              story.key.startsWith('faith:figure:')
-                ? {
-                    type: 'FaithAction',
-                    factionId: me ?? '',
-                    action: 'figure',
-                    target: story.key.slice('faith:figure:'.length),
-                    answer: choice as 'support',
-                  }
-                : story.key.startsWith('crisis:')
+              faithCardCommand(story.key, choice, me ?? '') ??
+                (story.key.startsWith('crisis:')
                   ? {
                       type: 'PrepareForCrisis',
                       factionId: me ?? '',
                       crisis: story.key.slice('crisis:'.length),
                       choice,
                     }
-                  : { type: 'ChooseEvent', factionId: me ?? '', key: story.key, choice },
+                  : { type: 'ChooseEvent', factionId: me ?? '', key: story.key, choice }),
             )
           }
           onLater={() => setStoryLater((l) => [...l, story.key])}
@@ -4309,6 +4311,13 @@ export function App({ map, worker }: { map: MapInput; worker: Comlink.Remote<Wor
               action: action as 'donate',
               ...(target ? { target } : {}),
               ...(answer ? { answer: answer as 'support' } : {}),
+            })
+          }
+          onRuling={(o) =>
+            void send(rulingCommand(o, me ?? '')).then((events) => {
+              // What had an uncertain result is told at once, in the turn summary's words.
+              const told = events ? diplomacyLines(events, me, nameOf) : [];
+              if (told.length) flash(told.map((l) => l.text).join(' '));
             })
           }
           onShowTown={(id) => {

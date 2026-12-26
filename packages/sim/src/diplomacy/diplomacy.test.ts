@@ -22,7 +22,9 @@ import {
   stanceOf,
   tradeAllowed,
 } from './relations.ts';
-import { yearlyConversion, chooseTarget, neighbourPullBp } from '../religion/religion.ts';
+import { yearlyConversion, neighbourPullBp } from '../religion/religion.ts';
+import { chooseTarget } from '../religion/holyWar.ts';
+import type { SanctionedWar } from '../religion/state.ts';
 import { worshipOrderBp } from '../economy/formulas.ts';
 
 const base = testWorld();
@@ -452,6 +454,26 @@ describe('Sanctioned War (brief §10 Phase 5)', () => {
     ],
   };
 
+  const call = (target: string, targetOwner: string, joiners: string[]): SanctionedWar => ({
+    id: 'sw_x',
+    by: 'see',
+    religion: 'latin_christianity',
+    target,
+    targetOwner,
+    declaredTurn: 0,
+    endsTurn: 12,
+    joiners,
+    left: [],
+    reason: 'border',
+    call: null,
+    answers: Object.fromEntries(joiners.map((j) => [j, 'join' as const])),
+    score: {},
+    hostTurn: null,
+    aside: null,
+    defences: [],
+    spoils: null,
+  });
+
   it('can be declared, joined and resolved, with rewards', () => {
     let s = game();
     // cc next door (Independent) is mostly of another faith: a lawful target.
@@ -465,19 +487,7 @@ describe('Sanctioned War (brief §10 Phase 5)', () => {
     // Force a declaration: the authority's yearly roll is random, so declare directly.
     s = {
       ...s,
-      sanctionedWars: [
-        {
-          id: 'sw_x',
-          by: 'see',
-          religion: 'latin_christianity',
-          target: 'dd',
-          targetOwner: 'beta',
-          declaredTurn: 0,
-          endsTurn: 12,
-          joiners: [],
-          left: [],
-        },
-      ],
+      sanctionedWars: [call('dd', 'beta', [])],
     };
     const coin = s.factions['alpha']!.treasury;
     s = applyCommands(w, s, [
@@ -491,13 +501,19 @@ describe('Sanctioned War (brief §10 Phase 5)', () => {
       settlements: { ...s.settlements, dd: { ...s.settlements['dd']!, owner: 'alpha' } },
     };
     const r = processTurn(w, s, [{ type: 'EndTurn', playerId: 'p1' }], s.rng);
-    expect(r.events).toContainEqual({
-      type: 'SanctionedWarEnded',
-      warId: 'sw_x',
-      success: true,
+    expect(r.events).toContainEqual(
+      expect.objectContaining({
+        type: 'SanctionedWarEnded',
+        warId: 'sw_x',
+        success: true,
+        winner: 'alpha',
+      }),
+    );
+    // Phase 18d: it stays until the victor has settled what becomes of the town.
+    expect(r.state.sanctionedWars[0]!.spoils).toMatchObject({
       winner: 'alpha',
+      formerOwner: 'beta',
     });
-    expect(r.state.sanctionedWars).toHaveLength(0);
     expect(r.state.factions['alpha']!.treasury).toBeGreaterThan(coin);
   });
 
@@ -505,19 +521,7 @@ describe('Sanctioned War (brief §10 Phase 5)', () => {
     let s = game();
     s = {
       ...s,
-      sanctionedWars: [
-        {
-          id: 'sw_x',
-          by: 'see',
-          religion: 'latin_christianity',
-          target: 'dd',
-          targetOwner: 'beta',
-          declaredTurn: 0,
-          endsTurn: 12,
-          joiners: ['alpha'],
-          left: [],
-        },
-      ],
+      sanctionedWars: [call('dd', 'beta', ['alpha'])],
     };
     s = {
       ...s,
@@ -544,19 +548,7 @@ describe('Sanctioned War (brief §10 Phase 5)', () => {
   it('only realms of the faith may join', () => {
     const s = {
       ...game(),
-      sanctionedWars: [
-        {
-          id: 'sw_x',
-          by: 'see',
-          religion: 'latin_christianity',
-          target: 'cc',
-          targetOwner: 'independent',
-          declaredTurn: 0,
-          endsTurn: 12,
-          joiners: [],
-          left: [],
-        },
-      ],
+      sanctionedWars: [call('cc', 'independent', [])],
     };
     const r = applyCommands(w, s, [
       { type: 'JoinSanctionedWar', factionId: 'beta', warId: 'sw_x' },

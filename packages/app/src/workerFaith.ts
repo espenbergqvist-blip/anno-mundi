@@ -33,8 +33,10 @@ import {
   type GameState,
   type HolySite,
   type World,
+  religionOf,
 } from '@anno/sim';
 import type { ReligionView, StoryView } from '@anno/ui';
+import { rulingCards, rulingSections } from './workerRulings.ts';
 import { factionById, religionById, settlementById } from './staticData.ts';
 
 const town = (id: string) => settlementById.get(id)?.name ?? id;
@@ -76,7 +78,8 @@ export function religionView(world: World, s: GameState, me: string | null): Rel
   if (!me || !fd || !s.factions[me]) return null;
   const year = yearOf(s);
   const rf = realmFaith(s, me);
-  const form = formOf(world, fd.religion);
+  const myFaith = religionOf(world, s, me)!;
+  const form = formOf(world, myFaith);
   const led = leaderOf(world, s, me);
   const mine = settlementsOf(s.settlements, me);
 
@@ -112,7 +115,7 @@ export function religionView(world: World, s: GameState, me: string | null): Rel
       .map((id) => ({
         id,
         name: town(id),
-        share: s.settlements[id]!.religion[fd.religion] ?? 0,
+        share: s.settlements[id]!.religion[myFaith] ?? 0,
       }))
       .sort((a, b) => a.share - b.share || (a.name < b.name ? -1 : 1));
     return { ...option(a, mine[0]), towns };
@@ -149,7 +152,7 @@ export function religionView(world: World, s: GameState, me: string | null): Rel
       town: town(x.settlement),
       holder: holder === 'independent' ? null : realm(holder),
       mine: holder === me,
-      ours: x.faiths.includes(fd.religion),
+      ours: x.faiths.includes(religionOf(world, s, me)!),
       faiths: x.faiths.map(faithName),
       rank: x.rank,
       damage,
@@ -162,7 +165,7 @@ export function religionView(world: World, s: GameState, me: string | null): Rel
         .map(([f]) => realm(f)),
       open: siteOpenTo(world, s, me, x),
       repair: holder === me && damage > 0 ? option('repair', x.id) : null,
-      journey: x.faiths.includes(fd.religion) ? option('journey', x.id) : null,
+      journey: x.faiths.includes(religionOf(world, s, me)!) ? option('journey', x.id) : null,
     };
   };
   const sites = sitesNow(world, year)
@@ -215,8 +218,8 @@ export function religionView(world: World, s: GameState, me: string | null): Rel
 
   return {
     faith: {
-      id: fd.religion,
-      name: faithName(fd.religion),
+      id: myFaith,
+      name: faithName(myFaith),
       form: form?.form ?? 'council',
       institution: form?.institution ?? '',
       riteName: form?.riteName ?? '',
@@ -271,7 +274,7 @@ export function religionView(world: World, s: GameState, me: string | null): Rel
         name: x.name,
         title: figureTitle(world, x),
         faith: faithName(x.faith),
-        ours: x.faith === fd.religion,
+        ours: x.faith === religionOf(world, s, me),
         place: town(x.place),
         settlement: x.place,
         stance: x.stance,
@@ -280,6 +283,7 @@ export function religionView(world: World, s: GameState, me: string | null): Rel
         answers: FIGURE_ANSWERS.map((a) => ({ answer: a, ...option('figure', x.id, a) })),
       })),
     others,
+    rulings: rulingSections(world, s, me),
   };
 }
 
@@ -332,7 +336,7 @@ export function faithStoriesView(
     });
   for (const x of faithOf(s).figures) {
     if (x.stance !== 'new' || s.settlements[x.place]?.owner !== me) continue;
-    const ours = x.faith === fd.religion;
+    const ours = x.faith === religionOf(world, s, me);
     out.push({
       key: `faith:figure:${x.id}`,
       weight: 'mine',
@@ -361,6 +365,7 @@ export function faithStoriesView(
       })),
     });
   }
+  out.push(...rulingCards(world, s, me));
   const news = (id: string, weight: 'important' | 'all') => {
     const o = world.authorities.find((a) => a.id === id)!;
     const l = faithOf(s).leaders[id]!;

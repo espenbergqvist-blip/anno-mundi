@@ -152,6 +152,17 @@ export function mayEnter(state: GameState, mover: string, owner: string): boolea
   if (mover === owner || owner === 'independent') return true;
   const key = pairKey(mover, owner);
   if (state.wars.includes(key)) return true;
+  // Phase 18d (R8): realms that march, pay or have promised let a holy war's armies pass.
+  if (
+    state.sanctionedWars.length &&
+    state.sanctionedWars.some(
+      (w) =>
+        !w.spoils &&
+        w.joiners.includes(mover) &&
+        ['join', 'pay', 'promise'].includes(w.answers[owner] ?? ''),
+    )
+  )
+    return true;
   const r = state.relations[key];
   if (!r) return false;
   return r.stance === 'alliance' || r.stance === 'overlordship' || r.access.includes(owner);

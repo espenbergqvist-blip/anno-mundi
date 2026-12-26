@@ -3,6 +3,15 @@
 ## Current phase
 **Phase 18, "Faith and Splendour"** (owner request, 26 December 2026; prompt `docs/PHASE18_PROMPT.md`, plan `docs/PHASE18_PLAN.md`). Five parts, each stopping for the owner's "approved": 18a land, water, light · 18b religious leaders and holy sites · 18c towns and landmarks · 18d holy wars and reform · 18e armies, ships, effects.
 
+**Part 18d: holy wars, reform, schism** (branch `phase-18d`; playtest `docs/PLAYTEST_PHASE_18d.md`; pictures `docs/mockups/phase18d/`; notes `docs/ARCHITECTURE.md` §46).
+- R8 holy wars are campaigns: a cause and a goal, a card to answer (march, send coin, promise, decline), volunteers, passage through friendly lands, long roads, quarrels, turning aside, a count of what each realm did, spoils shared by it, and the victor's choice for the town (keep, new realm, give, return). The defender can fortify, seek a truce, open the holy places or call on his own faith. Rulers in good standing can ask for one.
+- **Data removed on purpose:** the scripted crusade crisis of Phase 15a (`crusade_crisis` in `data/crises/crises.json`). Ten historical calls in `data/faith/calls.json` replace it, each tied to who holds its goal, so the two never run together.
+- R9 seventeen movements with visible causes and five answers; two of them may become a reformed church from about 1370. R10 the churches of Rome and Constantinople drift apart year by year; rulers can calm, sharpen or mend it; rival claimants whom each realm recognises or not. R11 five policies towards people of other faiths; a ruler may take a faith many of his people hold, at a price.
+- R12 computer rulers use all of it within the same effort limit. R13 two ambitions open to every realm, six achievements, Chronicle, turn summary, advisor, encyclopedia, sounds, a line at the end of the campaign.
+- **Save format 25**, with a migration and a format-24 fixture. Golden hash 6d497e5c95563e41 → 73864a0caea190f6 on purpose: new state and new rules.
+- BALANCE_LINE
+- Simplified: each realm decides for its whole land, not town by town; a ruler of a single town gathers no volunteers; Avignon's court sits at Arles, since Avignon is not in the game.
+
 **Part 18b: leaders, holy sites, pilgrimage** (branch `phase-18b`; playtest `docs/PLAYTEST_PHASE_18b.md`; pictures `docs/mockups/phase18b/`; notes `docs/ARCHITECTURE.md` §45).
 - R1 leaders: nine religious offices (four extended, five new) with a named, living holder: age, nature, Piety, a wish, succession, elections that realms can support with coin, exile and captivity when the seat is lost.
 - R2 faiths without one leader: seven forms of authority (head, council, monasteries, temples, royal cult, oracles, ancestors), each with its own rite and words. Every realm now has a standing.

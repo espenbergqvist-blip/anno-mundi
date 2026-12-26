@@ -26,6 +26,7 @@ import {
   type FigureAnswer,
   type GameState,
   type World,
+  religionOf,
 } from '@anno/sim';
 import type { Budget } from './budget.ts';
 
@@ -54,6 +55,7 @@ export function decideFaith(
   const towns = settlementsOf(s.settlements, f);
   if (!fd || !s.factions[f] || !towns.length) return [];
   const out: FaithActionCommand[] = [];
+  const faith = religionOf(world, s, f)!;
   const rf = realmFaith(s, f);
   const rid = s.courts[f]?.ruler;
   const ruler = rid ? s.characters[rid] : undefined;
@@ -83,7 +85,7 @@ export function decideFaith(
   // Religious figures who wait for an answer.
   for (const x of faithOf(s).figures) {
     if (x.stance !== 'new' || s.settlements[x.place]?.owner !== f) continue;
-    const ours = x.faith === fd.religion;
+    const ours = x.faith === faith;
     if (!ours) act('figure', x.id, devout && x.kind === 'preacher' ? 'ban' : 'ignore');
     else if (devout && act('figure', x.id, 'support')) continue;
     else act('figure', x.id, x.kind === 'scholar' || x.kind === 'reformer' ? 'host' : 'ignore');
@@ -118,7 +120,7 @@ export function decideFaith(
   const wish = wishOf(world, s, f);
   if (standing < goal && wish && wish !== 'endow' && wish !== 'grantOrder') act(wish);
   if (standing < goal && !act('donate')) {
-    const other = towns.find((id) => (s.settlements[id]!.religion[fd.religion] ?? 0) < 7000);
+    const other = towns.find((id) => (s.settlements[id]!.religion[faith] ?? 0) < 7000);
     act('endow', other ?? towns[0]);
   }
   // A worldly ruler in good standing takes the bishops into his own hand, and gives way in time.

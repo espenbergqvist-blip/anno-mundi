@@ -123,6 +123,11 @@ describe('Chronicle text (Phase 13b)', () => {
       'winter',
       'outcome',
       'ambition',
+      'holyWarEnd',
+      'movement',
+      'rival',
+      'healed',
+      'converted',
     ];
     const v = view([]);
     for (const kind of kinds) {

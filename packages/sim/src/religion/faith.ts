@@ -26,6 +26,7 @@ import { sortedIds, stableIds } from '../util/sortedIds.ts';
 import {
   ACCESS,
   EMPTY_FAITH,
+  FAITH_POLICIES,
   FIGURE_ANSWERS,
   FIGURE_KINDS,
   NEW_REALM_FAITH,
@@ -36,13 +37,15 @@ import {
   type RealmFaith,
   type SiteAccess,
 } from './faithState.ts';
+import { rulingOrder, startRulings, upheavalBp } from './rulings.ts';
+import { religionOf } from './realmReligion.ts';
 
 const yearOf = (s: GameState) => dateOfTurn(s.meta.turn, s.meta.pacing, s.meta.startYear).year;
 export const faithOf = (s: GameState): FaithState => s.faith ?? EMPTY_FAITH;
 export const realmFaith = (s: GameState, f: string): RealmFaith =>
   faithOf(s).realms[f] ?? NEW_REALM_FAITH;
 
-function withRealm(s: GameState, f: string, change: Partial<RealmFaith>): GameState {
+export function withRealm(s: GameState, f: string, change: Partial<RealmFaith>): GameState {
   const faith = faithOf(s);
   return {
     ...s,
@@ -69,9 +72,9 @@ export function formOf(world: World, religion: string): FaithForm | null {
   return world.faithForms.find((x) => x.religion === religion) ?? null;
 }
 
-const follows = (world: World, a: ReligiousAuthority, f: string): boolean => {
+export const follows = (world: World, s: GameState, a: ReligiousAuthority, f: string): boolean => {
   const fd = world.factions[f];
-  if (!fd || fd.religion !== a.religion) return false;
+  if (!fd || religionOf(world, s, f) !== a.religion) return false;
   return !a.cultures || a.cultures.some((c) => inCulture(world, fd.culture, c));
 };
 
@@ -82,8 +85,12 @@ export function leaderOf(
   f: string,
 ): { office: ReligiousAuthority; leader: FaithLeader } | null {
   for (const office of world.authorities) {
-    const leader = faithOf(s).leaders[office.id];
-    if (leader && follows(world, office, f)) return { office, leader };
+    const holder = faithOf(s).leaders[office.id];
+    if (!holder || !follows(world, s, office, f)) continue;
+    // Phase 18d (R10): a realm may hold another claimant to be the true leader.
+    const claim = realmFaith(s, f).recognises;
+    const rival = claim ? faithOf(s).rivals[office.id]?.find((x) => x.id === claim) : undefined;
+    return { office, leader: rival?.leader ?? holder };
   }
   return null;
 }
@@ -138,10 +145,15 @@ function yearLeader(
   };
 }
 
-const heldByFaith = (world: World, s: GameState, town: string, religion: string): boolean => {
+export const heldByFaith = (
+  world: World,
+  s: GameState,
+  town: string,
+  religion: string,
+): boolean => {
   const st = s.settlements[town];
   if (!st) return false;
-  return (world.factions[st.owner]?.religion ?? majorityReligion(st.religion)) === religion;
+  return (religionOf(world, s, st.owner) ?? majorityReligion(st.religion)) === religion;
 };
 
 const seatFor = (s: GameState, office: ReligiousAuthority): string =>
@@ -170,7 +182,7 @@ export function startFaith(world: World, s: GameState): GameState {
   for (const f of sortedIds(factions))
     if (world.factions[f] && factions[f]!.standing === undefined)
       factions[f] = { ...factions[f]!, standing: 0 };
-  const next = { ...s, factions, faith: { ...EMPTY_FAITH, leaders } };
+  const next = startRulings(world, { ...s, factions, faith: { ...EMPTY_FAITH, leaders } });
   return refreshFaith(world, yearlyPilgrims(world, next));
 }
 
@@ -185,6 +197,7 @@ export function standingParts(
   const r = world.religion;
   const q = world.faith;
   const fd = world.factions[f];
+  const faith = religionOf(world, s, f);
   const now = s.factions[f]?.standing ?? 0;
   const rf = realmFaith(s, f);
   const parts: { kind: string; value: number }[] = [];
@@ -201,12 +214,11 @@ export function standingParts(
   for (const id of towns) {
     const st = s.settlements[id]!;
     for (const chain of sortedIds(st.buildings))
-      if (world.buildings[chain]?.requiresReligion === fd?.religion)
-        worship += st.buildings[chain]!;
+      if (world.buildings[chain]?.requiresReligion === faith) worship += st.buildings[chain]!;
   }
   for (const site of sitesNow(world, yearOf(s))) {
     if (s.settlements[site.settlement]?.owner !== f) continue;
-    if (!fd || !site.faiths.includes(fd.religion)) continue;
+    if (!fd || !site.faiths.includes(religionOf(world, s, f)!)) continue;
     if ((faithOf(s).damage[site.id] ?? 0) > 0) harmed++;
     else held += site.rank;
   }
@@ -217,11 +229,16 @@ export function standingParts(
   add('bishops', rf.bishops ? -q.bishopsStanding : 0);
   let figures = 0;
   for (const x of faithOf(s).figures)
-    if (s.settlements[x.place]?.owner === f && x.faith === fd?.religion) {
+    if (s.settlements[x.place]?.owner === f && x.faith === faith) {
       if (x.stance === 'host') figures++;
       if (x.kind === 'reformer' && x.stance === 'support') figures++;
     }
   add('figures', figures);
+  // Phase 18d: the clergy watch how other faiths are treated.
+  let policy = 0;
+  for (const x of sortedIds(rf.policies))
+    policy += q.policyStanding[FAITH_POLICIES.indexOf(rf.policies[x]!)] ?? 0;
+  add('policy', Math.max(-3, Math.min(3, policy)));
   const fade = Math.max(r.standingDecay, Math.trunc((Math.abs(now) * q.standingDecayPct) / 100));
   add('fading', now > 0 ? -Math.min(now, fade) : Math.min(-now, fade));
   return parts;
@@ -284,7 +301,7 @@ export function pilgrimRoutes(world: World, s: GameState, only?: string): Pilgri
     if (only && site.id !== only) continue;
     const holder = s.settlements[site.settlement]?.owner;
     if (!holder) continue;
-    const holderFaith = world.factions[holder]?.religion ?? null;
+    const holderFaith = religionOf(world, s, holder) ?? null;
     const policy = realmFaith(s, holder);
     const whole = 100 - (faithOf(s).damage[site.id] ?? 0);
     const reach = q.pilgrimReach[site.rank - 1] ?? 100;
@@ -438,6 +455,8 @@ export function realmFaithOrder(
   if (rf.blessedUntil > s.meta.turn) parts.push({ kind: 'blessed', value: q.blessedOrderBp });
   if (rf.censure > 0) parts.push({ kind: 'censure', value: -(q.censureOrderBp[rf.censure] ?? 0) });
   if (rf.journey) parts.push({ kind: 'away', value: -q.journeyOrderBp });
+  const upheaval = upheavalBp(world, s, f);
+  if (upheaval) parts.push({ kind: 'converted', value: upheaval });
   return parts;
 }
 
@@ -451,7 +470,7 @@ export function refreshFaith(world: World, s: GameState): GameState {
   for (const site of sitesNow(world, yearOf(s))) {
     const st = s.settlements[site.settlement];
     if (!st) continue;
-    const ownerFaith = world.factions[st.owner]?.religion ?? majorityReligion(st.religion);
+    const ownerFaith = religionOf(world, s, st.owner) ?? majorityReligion(st.religion);
     if (!site.faiths.includes(ownerFaith)) continue;
     add(
       site.settlement,
@@ -468,6 +487,15 @@ export function refreshFaith(world: World, s: GameState): GameState {
   }
   for (const id of sortedIds(faithOf(s).calm))
     if (faithOf(s).calm[id]! > s.meta.turn && s.settlements[id]) add(id, q.calmOrderBp);
+  // Phase 18d: movements, and the crown's policy towards other faiths.
+  const ruled = new Set(faithOf(s).movements.flatMap((m) => sortedIds(m.towns)));
+  for (const f of sortedIds(faithOf(s).realms)) {
+    const rf = faithOf(s).realms[f]!;
+    if (sortedIds(rf.policies).length || sortedIds(rf.wronged).length)
+      for (const id of settlementsOf(s.settlements, f)) ruled.add(id);
+  }
+  for (const id of [...ruled].sort())
+    if (s.settlements[id]) for (const p of rulingOrder(world, s, id)) add(id, p.value);
   const settlements = { ...s.settlements };
   let changed = false;
   for (const id of stableIds(s.settlements)) {
@@ -544,8 +572,8 @@ export function siteTaken(
   let s = s0;
   const events: FaithEvent[] = [];
   const q = world.faith;
-  const newFaith = world.factions[e.to]?.religion;
-  const oldFaith = world.factions[e.from]?.religion;
+  const newFaith = religionOf(world, s, e.to);
+  const oldFaith = religionOf(world, s, e.from);
   for (const site of sitesAt(world, e.settlementId, yearOf(s))) {
     const lost = !newFaith || !site.faiths.includes(newFaith);
     if (e.sacked) {
@@ -567,7 +595,7 @@ export function siteTaken(
     if (lost || e.sacked) {
       const grudge = (q.siteGrudge[e.sacked ? 1 : 0] ?? 0) * site.rank;
       for (const f of stableIds(s.factions)) {
-        const faith = world.factions[f]?.religion;
+        const faith = religionOf(world, s, f);
         if (f === e.to || !faith || !site.faiths.includes(faith)) continue;
         if (settlementsOf(s.settlements, f).length === 0) continue;
         s = remember(world, s, f, e.to, 'holySite', grudge, e.settlementId);
@@ -595,7 +623,7 @@ function pickBacked(
 ): { favours: string | null; rng: RngState } {
   const list = stableIds(s.factions).filter(
     (f) =>
-      follows(world, office, f) &&
+      follows(world, s, office, f) &&
       realmFaith(s, f).backing > 0 &&
       settlementsOf(s.settlements, f).length > 0,
   );
@@ -619,7 +647,7 @@ export function electionOdds(
   const office = world.authorities.find((a) => a.id === officeId);
   if (!office || office.succession !== 'elected') return [];
   const list = stableIds(s.factions).filter(
-    (f) => follows(world, office, f) && realmFaith(s, f).backing > 0,
+    (f) => follows(world, s, office, f) && realmFaith(s, f).backing > 0,
   );
   const total = list.reduce((t, f) => t + realmFaith(s, f).backing, world.faith.neutralWeight);
   return [
@@ -650,7 +678,7 @@ function newLeader(
   } else if (office.succession === 'appointed') {
     // The ruler who holds the seat names his own man, if they share the faith.
     const owner = s.settlements[old.seat]?.owner ?? '';
-    favours = world.factions[owner]?.religion === office.religion ? owner : null;
+    favours = religionOf(world, s, owner) === office.religion ? owner : null;
   }
   const ruler = office.holder ? (s.courts[office.holder]?.ruler ?? null) : null;
   const c = ruler ? s.characters[ruler] : undefined;
@@ -691,7 +719,7 @@ function newLeader(
   s = { ...s, faith: { ...faithOf(s), leaders: { ...faithOf(s).leaders, [office.id]: next } } };
   // A new head of the faith judges rulers afresh, in part.
   for (const f of stableIds(s.factions)) {
-    if (!follows(world, office, f) || f === office.holder) continue;
+    if (!follows(world, s, office, f) || f === office.holder) continue;
     const now = s.factions[f]!.standing ?? 0;
     const kept = Math.trunc((now * q.leaderChangeStandingPct) / 100);
     if (kept !== now) s = shiftStanding(s, f, kept - now, 'newLeader');
@@ -1051,7 +1079,7 @@ export const isFaithCommand = (cmd: { type: string }): cmd is FaithActionCommand
 const GUESSED_TOWN_INCOME = 300;
 const costIndex = (a: FaithActionKind) => (COSTED as readonly string[]).indexOf(a);
 /** A year's income; before the first accounts, a rough guess from the realm's size. */
-const yearIncome = (s: GameState, f: string) =>
+export const yearIncome = (s: GameState, f: string) =>
   s.factions[f]?.lastIncome
     ? Math.max(0, perTurnToYearly(s.factions[f]!.lastIncome, s.meta.pacing))
     : settlementsOf(s.settlements, f).length * GUESSED_TOWN_INCOME;
@@ -1096,7 +1124,7 @@ export function ordersFor(world: World, s: GameState, f: string): readonly Relig
   return world.religiousOrders.filter(
     (o) =>
       fd &&
-      o.religion === fd.religion &&
+      o.religion === religionOf(world, s, f) &&
       (o.fromYear === null || o.fromYear <= year) &&
       (!o.cultures || o.cultures.some((c) => inCulture(world, fd.culture, c))),
   );
@@ -1105,11 +1133,11 @@ export function ordersFor(world: World, s: GameState, f: string): readonly Relig
 /** Whether a realm's people may travel to a site now. */
 export function siteOpenTo(world: World, s: GameState, f: string, site: HolySite): boolean {
   const holder = s.settlements[site.settlement]?.owner;
-  const faith = world.factions[f]?.religion;
+  const faith = religionOf(world, s, f);
   if (!holder || !faith || !site.faiths.includes(faith)) return false;
   if (holder === f) return true;
   if (s.wars.includes(warKeyOf(f, holder))) return false;
-  return world.factions[holder]?.religion === faith || realmFaith(s, holder).access !== 'closed';
+  return religionOf(world, s, holder) === faith || realmFaith(s, holder).access !== 'closed';
 }
 
 export function validateFaithCommand(
@@ -1122,7 +1150,7 @@ export function validateFaithCommand(
   if (!fd || !s.factions[f]) return 'unknown faction';
   const q = world.faith;
   const rf = realmFaith(s, f);
-  const form = formOf(world, fd.religion);
+  const form = formOf(world, religionOf(world, s, f)!);
   const led = leaderOf(world, s, f);
   const standing = s.factions[f]!.standing ?? 0;
   const [blessing = 0, recognise = 0, dispense = 0, mediate = 0, relic = 0, back = 0] =
@@ -1216,7 +1244,7 @@ export function validateFaithCommand(
 }
 
 /** A small whole number from a text, so each realm's and action's roll differs. */
-function salt(text: string): number {
+export function salt(text: string): number {
   let n = 7;
   for (let i = 0; i < text.length; i++) n = (n * 31 + text.charCodeAt(i)) % 1000003;
   return n;
@@ -1245,7 +1273,7 @@ export function applyFaithCommand(
       ...(costIndex(cmd.action) >= 0 ? { [cmd.action]: s.meta.turn } : {}),
     },
   });
-  const religion = world.factions[f]!.religion;
+  const religion = religionOf(world, s, f)!;
   const rf = realmFaith(s, f);
   const rng = deriveRng(s.rng, salt(`${f}|${cmd.action}|${cmd.target ?? ''}|${s.meta.turn}`));
   const until = (years: number) => s.meta.turn + turnsForYears(years, s.meta.pacing);
@@ -1381,7 +1409,7 @@ export function applyFaithCommand(
         for (const site of sitesNow(world, yearOf(s))) {
           if (s.settlements[site.settlement]?.owner !== f) continue;
           for (const g of stableIds(s.factions)) {
-            const gf = world.factions[g]?.religion;
+            const gf = religionOf(world, s, g);
             if (
               g !== f &&
               gf &&

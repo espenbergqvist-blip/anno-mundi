@@ -9,6 +9,8 @@ import {
   technologies,
   ambitions,
   faithForms,
+  movementDefs,
+  religions,
   holySites,
   crises,
   worldEvents,
@@ -31,6 +33,8 @@ const figureTitle = (
   faith: string,
   kind: 'preacher' | 'scholar' | 'mystic' | 'healer' | 'reformer',
 ) => faithForms.find((x) => x.religion === faith)?.figures[kind] ?? kind;
+const movementName = (id: string) => movementDefs.find((x) => x.id === id)?.name ?? id;
+const faithName = (id: string) => religions.find((x) => x.id === id)?.name ?? id;
 const ambitionById = new Map(ambitions.map((x) => [x.id, x]));
 const crisisById = new Map(crises.map((x) => [x.id, x]));
 
@@ -383,6 +387,8 @@ export function diplomacyLines(
   events: readonly GameEvent[],
   me: string | null,
   townName: (id: string) => string,
+  /** The faith the crown holds now (it may have changed since the start). */
+  myFaith: string | undefined = factionById.get(me ?? '')?.religion,
 ): SummaryLineView[] {
   const lines: SummaryLineView[] = [];
   const mine = (...fs: string[]) => me !== null && fs.includes(me);
@@ -503,7 +509,7 @@ export function diplomacyLines(
       case 'OfficeEnded':
         lines.push({
           kind: 'succession',
-          mine: factionById.get(me ?? '')?.religion === officeById.get(e.office)?.religion,
+          mine: myFaith === officeById.get(e.office)?.religion,
           global: true,
           text: t('summary.officeEnded', { office: officeById.get(e.office)?.name ?? e.office }),
         });
@@ -606,9 +612,134 @@ export function diplomacyLines(
           kind: 'war',
           mine: e.winner === me,
           realms: e.winner ? [e.winner] : [],
-          text: e.success
-            ? t('summary.sanctionedWon', { winner: factionName(e.winner ?? '') })
-            : t('summary.sanctionedFailed'),
+          text: t(
+            e.success
+              ? 'summary.sanctionedWon'
+              : e.agreed
+                ? 'summary.sanctionedAgreed'
+                : 'summary.sanctionedFailed',
+            {
+              winner: factionName(e.winner ?? ''),
+              owner: factionName(e.targetOwner),
+              target: townName(e.target),
+            },
+          ),
+        });
+        if (me && e.shares[me])
+          lines.push({
+            kind: 'income',
+            mine: true,
+            text: t('summary.holyShare', { n: e.shares[me]! }),
+          });
+        break;
+      case 'CallAnswered':
+        // Silence is told, so that nobody loses standing without knowing why.
+        if (e.faction === me && e.answer === 'silent')
+          lines.push({ kind: 'war', mine: true, text: t('summary.callSilent') });
+        break;
+      case 'HolyWarTurned':
+        lines.push({
+          kind: 'war',
+          mine: e.newOwner === me,
+          realms: [e.newOwner],
+          text: t('summary.holyTurned', { from: townName(e.from), to: townName(e.to) }),
+        });
+        break;
+      case 'HolyWarQuarrel':
+        lines.push({
+          kind: 'war',
+          mine: mine(e.a, e.b),
+          realms: [e.a, e.b],
+          text: t('summary.holyQuarrel', { a: factionName(e.a), b: factionName(e.b) }),
+        });
+        break;
+      case 'SpoilsSettled':
+        lines.push({
+          kind: 'war',
+          mine: mine(e.faction, e.to ?? ''),
+          realms: e.to ? [e.faction, e.to] : [e.faction],
+          text: t(`summary.spoils.${e.choice}`, {
+            who: factionName(e.faction),
+            town: townName(e.settlementId),
+            to: factionName(e.to ?? ''),
+          }),
+        });
+        break;
+      case 'HolyDefence':
+        if (e.faction === me && (e.what === 'truce' || e.what === 'negotiate'))
+          lines.push({
+            kind: 'war',
+            mine: true,
+            text: t(`summary.defence.${e.what}.${e.good ? 'good' : 'bad'}`, {
+              who: factionName(e.other ?? ''),
+            }),
+          });
+        break;
+      case 'RulingDone': {
+        const chancy =
+          e.ruling === 'petition' ||
+          e.ruling === 'council' ||
+          (e.ruling === 'schism' && e.choice === 'union');
+        // A success has its own message; only a failure needs telling.
+        if (e.faction === me && chancy && !e.good)
+          lines.push({
+            kind: 'succession',
+            mine: true,
+            text: t(`summary.ruling.${e.ruling}.bad`, { town: townName(e.target) }),
+          });
+        break;
+      }
+      case 'MovementBegan':
+      case 'MovementSpread':
+        if (e.owner === me || (e.type === 'MovementBegan' && e.religion === myFaith))
+          lines.push({
+            kind: 'succession',
+            mine: e.owner === me,
+            text: t(e.type === 'MovementBegan' ? 'summary.movementBegan' : 'summary.movementCame', {
+              name: movementName(e.movement),
+              town: townName(e.settlementId),
+            }),
+          });
+        break;
+      case 'MovementBroke':
+        lines.push({
+          kind: 'succession',
+          mine: e.from === myFaith,
+          global: true,
+          text: t('summary.movementBroke', { name: movementName(e.movement), to: faithName(e.to) }),
+        });
+        break;
+      case 'SchismHealed':
+        lines.push({
+          kind: 'succession',
+          mine: e.by === me,
+          global: true,
+          text: t('summary.schismHealed', { who: factionName(e.by) }),
+        });
+        break;
+      case 'RivalAppeared':
+      case 'RivalryEnded':
+        lines.push({
+          kind: 'succession',
+          mine: e.religion === myFaith,
+          global: true,
+          text: t(e.type === 'RivalAppeared' ? 'summary.rival' : 'summary.rivalEnded', {
+            office: officeById.get(e.office)?.name ?? e.office,
+            name: e.name,
+            ...(e.type === 'RivalAppeared' ? { title: e.title, town: townName(e.seat) } : {}),
+          }),
+        });
+        break;
+      case 'RealmConverted':
+        lines.push({
+          kind: 'succession',
+          mine: e.faction === me,
+          realms: [e.faction],
+          text: t('summary.converted', {
+            realm: factionName(e.faction),
+            from: faithName(e.from),
+            to: faithName(e.to),
+          }),
         });
         break;
       default:

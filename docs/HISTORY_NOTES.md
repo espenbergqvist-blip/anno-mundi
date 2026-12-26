@@ -1056,3 +1056,17 @@ The data (`data/authorities`, `data/faith`) is `estimated`; most of it is model 
 - **Order dates** follow the usual foundation years (Hospitallers 1113 as a hospital order, military later). `[U]` The Ibāḍī learned circles are placed at 1018.
 - **How a faith is led** is simplified to seven forms. Real authority was mixed: scholars mattered beside the caliph, and monasteries beside the patriarch.
 - **Names of later leaders** are drawn from typical names, in historical order where known, and do not claim that those people held office in the player's game.
+
+## Phase 18d: holy wars, movements, schism, claimants (26 December 2026)
+All of `data/faith/calls.json`, `movements.json` and `claimants.json` is `estimated` (model knowledge — needs verification).
+
+- **Holy wars of every faith follow one set of rules.** The game's word is "holy war" for the player and "Sanctioned War" in the rules; each authority keeps its own term in its call. Realms of any faith may answer, pay, promise or decline.
+- **1054** `[U]`: the mutual excommunications of 1054 were not seen at the time as a final break; historians place the estrangement anywhere from the 9th century to 1204. The game therefore lets strain grow by the year; the break usually comes in the 1040s–1060s, and rulers can hasten it, delay it or mend it.
+- **Unions of Lyon (1274) and Florence (1439)** did not last. The game lets a council succeed, as a "what if".
+- **The movement of 1140 in the south of France**: scholars disagree on whether a "Cathar church" existed as an organised body. The game uses the name its people gave themselves in sources, the "Good Christians".
+- **Neutral names** are used where the usual name began as an insult (Lollards: "The Bible-men").
+- **The reformed church** (from about 1370, rare) is an invention built from the Lollard and Hussite movements: the game asks what might have happened had one of them become a lasting church before 1500. Its provenance is marked so.
+- **Córdoba's caliphate** claimed the title from 929 to 1031; the Fatimids' own claim is handled as the Shia imamate. **The Abbasid line at Cairo** (from 1261) appears if Baghdad is lost to the faith.
+- **Avignon**: the town is not in the game, so the second papal court (1378–1417) sits at Arles.
+- **Policy towards other faiths** is one scale of five for every realm. Real arrangements (dhimma, the status of Jews in Latin Europe, Song rules for monasteries) differed widely; the names are plain descriptions, not legal terms. Pressing people to convert has only costs in order, tax, learning and growth, and is remembered for a generation.
+- No ruler is offered the execution of religious opponents. Forbidding a movement closes its meetings; preachers leave.

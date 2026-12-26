@@ -4,7 +4,7 @@
  * 1. **warning**: in its window, the crisis may be announced (a yearly chance). The realms that
  *    hold land in its region are threatened; for the crusades, realms of the calling faith are
  *    called. Each chooses how to prepare: computer realms at once, players with a command.
- * 2. **outbreak**, `warningYears` later: the world event fires (a new power, the crusader host,
+ * 2. **outbreak**, `warningYears` later: the world event fires (a new power,
  *    the plague, the cold) and the preparations take effect.
  * 3. **raging** for `ragingYears`: a horde is reinforced each year; the plague rages and spreads.
  * 4. **aftermath** for `aftermathYears`: the survivors' bonus, if any.
@@ -26,7 +26,6 @@ import type { World } from '../economy/world.ts';
 import { settlementsOf } from '../indexes.ts';
 import { startWar } from '../military/war.ts';
 import { rollBp, type RngState } from '../rng.ts';
-import { changeStanding } from '../religion/religion.ts';
 import { DIFFICULTIES, type GameState } from '../state.ts';
 import { sortedIds, stableIds } from '../util/sortedIds.ts';
 import { fireWorldEvent, type WorldEventLog } from './world.ts';
@@ -38,7 +37,7 @@ export interface CrisisRun {
   warnedTurn: number;
   /** The turn the next stage begins. */
   nextTurn: number;
-  /** Realms threatened, and realms called (crusades), when it was announced. */
+  /** Realms threatened when it was announced (`called`: kept for old saves, always empty now). */
   threatened: string[];
   called: string[];
   /** Each realm's choice (a realm without one has not chosen yet). */
@@ -81,10 +80,6 @@ export interface CrisisRules {
   /** Submit: yearly tribute to the new power, percent of the realm's yearly income, and for how many years. */
   tributePct: number;
   tributeYears: number;
-  /** Crusade: units the host gains per realm that answers the call, and the standing it earns or loses. */
-  answerUnits: number;
-  answerStanding: number;
-  stayStanding: number;
 }
 export const DEFAULT_CRISIS_RULES: CrisisRules = {
   severityPct: [60, 100, 115, 130],
@@ -93,9 +88,6 @@ export const DEFAULT_CRISIS_RULES: CrisisRules = {
   fortifyUnits: 2,
   tributePct: 20,
   tributeYears: 10,
-  answerUnits: 2,
-  answerStanding: 10,
-  stayStanding: 3,
 };
 export function crisisRulesFrom(balance: Record<string, { value: unknown }>): CrisisRules {
   const out = { ...DEFAULT_CRISIS_RULES } as Record<string, unknown>;
@@ -136,21 +128,9 @@ export function crisisRealms(
   for (const sid of stableIds(s.settlements)) {
     const st = s.settlements[sid]!;
     if (st.dormant || st.owner === 'independent' || !inRegion(world, c, sid)) continue;
-    const faith = world.factions[st.owner]?.religion ?? '';
-    if (c.spareReligions?.includes(faith)) continue;
     threatened.add(st.owner);
   }
-  const called: string[] = [];
-  if (c.callReligions)
-    for (const f of sortedIds(s.factions))
-      if (
-        f !== 'independent' &&
-        !threatened.has(f) &&
-        c.callReligions.includes(world.factions[f]?.religion ?? '') &&
-        settlementsOf(s.settlements, f).length > 0
-      )
-        called.push(f);
-  return { threatened: [...threatened].sort(), called };
+  return { threatened: [...threatened].sort(), called: [] };
 }
 
 /** The choices open to a realm in a running crisis, or none. */
@@ -352,11 +332,6 @@ function outbreak(
     if (def.kind === 'spawn') power = (def.params['faction'] as string) ?? null;
   }
   if (power && s.factions[power]) {
-    // The crusader host grows with every realm that answered the call.
-    const answered = preparedWith(world, s, c.id, 'answer').length;
-    const units = (def?.params['units'] as string[] | undefined) ?? [];
-    const extra = Math.trunc((answered * rules.answerUnits * severityOf(world, s)) / 100);
-    if (extra && units.length) s = reinforce(world, s, power, units, extra);
     // Threatened realms that did not submit face the new power; those that did pay tribute.
     for (const f of run.threatened) {
       if (!s.factions[f] || f === power) continue;
@@ -383,13 +358,6 @@ function outbreak(
         }));
       } else if (!s.wars.includes(pairKey(f, power))) s = startWar(s, power, f);
     }
-  }
-  // Called realms: standing gained by answering, a little lost by staying home.
-  for (const f of run.called) {
-    if (!s.factions[f]) continue;
-    const e = effectOf(c, prepared[f]);
-    if (e === 'answer') s = changeStanding(s, f, rules.answerStanding, 'holyWar');
-    else s = changeStanding(s, f, -rules.stayStanding, 'stayedHome');
   }
   events.push({ type: 'CrisisOutbreak', crisis: c.id, power });
   s = {

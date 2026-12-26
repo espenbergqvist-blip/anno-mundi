@@ -11,6 +11,9 @@ import {
   FaithFormFileSchema,
   HolySiteFileSchema,
   ReligiousOrderFileSchema,
+  HolyCallFileSchema,
+  MovementFileSchema,
+  ClaimantFileSchema,
   TreatyFileSchema,
   RetinueFileSchema,
   TraitFileSchema,
@@ -111,6 +114,9 @@ export interface GameData {
   faithForms: z.infer<typeof FaithFormFileSchema>;
   holySites: z.infer<typeof HolySiteFileSchema>;
   religiousOrders: z.infer<typeof ReligiousOrderFileSchema>;
+  holyCalls: z.infer<typeof HolyCallFileSchema>;
+  movementDefs: z.infer<typeof MovementFileSchema>;
+  claimants: z.infer<typeof ClaimantFileSchema>;
   stories: z.infer<typeof StoryEventFileSchema>;
   startingFleets: z.infer<typeof StartingFleetFileSchema>;
   technologies: z.infer<typeof TechnologyFileSchema>;
@@ -187,6 +193,9 @@ export function loadData(): GameData {
     faithForms: parseFile(join(DATA, 'faith', 'forms.json'), FaithFormFileSchema),
     holySites: parseFile(join(DATA, 'faith', 'holy_sites.json'), HolySiteFileSchema),
     religiousOrders: parseFile(join(DATA, 'faith', 'orders.json'), ReligiousOrderFileSchema),
+    holyCalls: parseFile(join(DATA, 'faith', 'calls.json'), HolyCallFileSchema),
+    movementDefs: parseFile(join(DATA, 'faith', 'movements.json'), MovementFileSchema),
+    claimants: parseFile(join(DATA, 'faith', 'claimants.json'), ClaimantFileSchema),
   };
 }
 

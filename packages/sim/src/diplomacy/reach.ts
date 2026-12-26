@@ -17,6 +17,7 @@ import { compareIds, stableIds } from '../util/sortedIds.ts';
 import { derivedCache, verifyingCaches } from '../util/verify.ts';
 import { pairKey } from './relations.ts';
 import { settlementsOf } from '../indexes.ts';
+import { religionOf } from '../religion/realmReligion.ts';
 
 /**
  * Integer distance in km between two settlements: octile distance in tiles, east–west scaled by
@@ -152,8 +153,8 @@ export function inContact(world: World, state: GameState, a: string, b: string):
   if (rel && (rel.stance !== 'neutral' || rel.marriages > 0)) return true;
   for (const auth of world.authorities)
     if (
-      (auth.holder === a && world.factions[b]?.religion === auth.religion) ||
-      (auth.holder === b && world.factions[a]?.religion === auth.religion)
+      (auth.holder === a && religionOf(world, state, b) === auth.religion) ||
+      (auth.holder === b && religionOf(world, state, a) === auth.religion)
     )
       return true;
   return reachedBy(world, state, a).has(b) || reachedBy(world, state, b).has(a);

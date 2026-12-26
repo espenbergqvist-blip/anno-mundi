@@ -22,6 +22,7 @@ export interface BuildingLike {
 /** Each place-of-worship chain gets its faith's own architecture. */
 const WORSHIP_BY_RELIGION: Record<string, string> = {
   latin_christianity: 'wor_spire',
+  reformed_church: 'wor_meeting_house',
   eastern_orthodox: 'wor_cupola',
   miaphysite: 'wor_conical',
   church_of_the_east: 'wor_east_church',
@@ -52,6 +53,7 @@ const WORSHIP_BY_RELIGION: Record<string, string> = {
 /** The religion a place-of-worship chain serves, from its id (worship_sunni → sunni_islam…). */
 export const WORSHIP_CHAIN_RELIGION: Record<string, string> = {
   worship_latin: 'latin_christianity',
+  worship_reformed: 'reformed_church',
   worship_orthodox: 'eastern_orthodox',
   worship_miaphysite: 'miaphysite',
   worship_church_of_the_east: 'church_of_the_east',

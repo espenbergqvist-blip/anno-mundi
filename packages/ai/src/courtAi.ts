@@ -33,6 +33,7 @@ import {
   settlementsOf,
   stableIds,
   type World,
+  religionOf,
 } from '@anno/sim';
 import type { Budget } from './budget.ts';
 import type { Plan } from './militaryAi.ts';
@@ -184,7 +185,7 @@ export function planAgents(
   const fs = s.factions[faction];
   if (!fs) return { commands: out, state: s, events };
   const owned = settlementsOf(s.settlements, faction);
-  const religion = world.factions[faction]?.religion ?? '';
+  const religion = religionOf(world, s, faction) ?? '';
 
   // Recruit one agent a turn while the treasury holds a reserve.
   const reserve = Math.max(
@@ -268,7 +269,12 @@ export function planAgents(
         const st = s.settlements[id];
         if (!st || st.owner !== faction) continue;
         const action =
-          st.order < 7000 ? 'calm' : (st.religion[religion] ?? 0) < 7000 ? 'debate' : null;
+          st.order < 7000
+            ? 'calm'
+            : (st.religion[religion] ?? 0) < 7000 ||
+                s.faith.movements.some((m) => (m.towns[id] ?? 0) >= 40)
+              ? 'debate'
+              : null;
         if (action)
           tries.push({
             type: 'AgentAction',

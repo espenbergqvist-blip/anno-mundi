@@ -62,6 +62,8 @@ export interface MilitarySettings {
   independentTargetPenaltyTiles: number;
   /** Phase 15a: places its ambitions name count as this many tiles nearer. */
   ambitionTargetPullTiles: number;
+  /** Phase 18d: the goal of a holy war it has joined counts as this many tiles nearer. */
+  holyTargetPullTiles: number;
   /** Phase 15a: a neighbour holding a place its ambitions name scores this much higher as a war target, percent. */
   ambitionWarBonusPct: number;
   /** Phase 13a: actions an army may take in one turn while it has movement left, by difficulty. */
@@ -420,6 +422,14 @@ export function planMilitary(
     )
       hostileLists.push(held);
   }
+  // Phase 18d (R12): the goals of the holy wars it has joined, even where no lord holds them.
+  const holyGoals = new Set(
+    s.sanctionedWars.filter((w) => !w.spoils && w.joiners.includes(faction)).map((w) => w.target),
+  );
+  if (!(aggressive && years >= settings.warGraceYears)) {
+    const free = [...holyGoals].sort().filter((t) => s.settlements[t]?.owner === 'independent');
+    if (free.length) hostileLists.push(free);
+  }
   // Phase 17c-3 (J3): never a town the realm doesn't know of.
   const targets = mergeInIdOrder(hostileLists).filter(
     (id) => !s.settlements[id]!.dormant && knowsSettlement(world, s, faction, id),
@@ -529,6 +539,7 @@ export function planMilitary(
       const d = dc > dr ? dc : dr;
       let key = owner === 'independent' ? d + settings.independentTargetPenaltyTiles : d;
       if (ambitionPlaces.has(t)) key -= settings.ambitionTargetPullTiles;
+      if (holyGoals.has(t)) key -= settings.holyTargetPullTiles;
       let i = ranked.length;
       if (i === 3 && (key > ranked[2]!.k || (key === ranked[2]!.k && t > ranked[2]!.t))) continue;
       while (

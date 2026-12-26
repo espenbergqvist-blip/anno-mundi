@@ -975,3 +975,15 @@ Display only, in `packages/render3d`, `packages/render` types and the app's map 
 - **One command:** `FaithAction` with an `action`. Uncertain results use `deriveRng` with a salt of realm, action, target and turn, so order of play between online players does not matter.
 - **Cached on towns and realms:** `pilgrimCoin` (each New Year), `holyOrderBp` and `faithOrderBp` (each turn, `refreshFaith`), so income and order stay cheap to read.
 - **Order in a turn:** yearly standing → `yearlyFaith` (leaders, censures, figures, repairs, pilgrims) → `turnlyFaith` (returns, cached order) → holy wars → technology bonus.
+
+## 46. Phase 18d implementation notes (26 December 2026): holy wars, movements, schism, policy
+- **Where:** `packages/sim/src/religion/holyWar.ts` (holy wars), `rulings.ts` (movements, schism, claimants, policy, conversion), `realmReligion.ts`; computer rulers in `packages/ai/src/rulingsAi.ts`; views and cards in `packages/app/src/workerRulings.ts` and `faithCards.ts`; window part in `packages/ui/src/Rulings.tsx`; data in `data/faith/{calls,movements,claimants}.json`.
+- **The crown's faith can change.** Never read `world.factions[f].religion` in rules or views: use `religionOf(world, state, f)`.
+- **One command:** `FaithRuling` with a `ruling` (answerCall, petition, defend, spoils, movement, schism, recognise, council, policy, convert), a `target` and sometimes a `choice` and an `other`. Uncertain results use `deriveRng` with a salt, as in 18b. `JoinSanctionedWar`, `LeaveSanctionedWar` and `DeclareSanctionedWar` stay for marching, turning back and rulers who call a war themselves.
+- **A holy war** (`SanctionedWar`) keeps its reason, answers, score per realm, defences, the turn a host arrives, and `spoils` while the victor decides. Deeds are counted from the turn's own events (`countDeeds`). It ends by its goal falling, by agreement, or by time.
+- **History's calls** replace the scripted crusade crisis of Phase 15a. A call fires only when its goal is not held by the caller's faith; `certain` ones fire by the last year of their window. A host realm (`first_crusade`) comes only with a call, never by its date alone.
+- **The window is one shape:** sections → matters → choices, each with its cost, reason and hint from the rules. Cards reuse the same choices, so a card can never offer what the window would refuse.
+- **Order, tax, learning and pull** from movements and policies are cached with 18b's holy order (`refreshFaith`).
+- **Achievements and Chronicle** read the events only; `EventLabels.faiths` carries each human realm's present faith to the text layer.
+- **Save format 25**, migration `MIGRATIONS[24]`, fixture `tests/fixtures/save_v24.json` (made with the 18b code).
+- `?seed=` in the address fixes a new game's seed (for tests of online games).

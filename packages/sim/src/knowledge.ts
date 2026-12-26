@@ -14,6 +14,7 @@ import type { GameState } from './state.ts';
 import { inCulture } from './culture.ts';
 import { sortedIds, stableIds } from './util/sortedIds.ts';
 import { sharesMap } from './diplomacy/relations.ts';
+import { religionOf } from './religion/realmReligion.ts';
 
 /** What one realm knows: bit sets of regions and of sea squares, base64. */
 export interface KnownLands {
@@ -388,7 +389,7 @@ export function startingKnowledge(
     if (f === 'independent') continue;
     const g = emptyGrowing(world);
     const culture = world.factions[f]?.culture ?? '';
-    const religion = world.factions[f]?.religion ?? '';
+    const religion = religionOf(world, state, f) ?? '';
     for (const entry of data.knownBy) {
       if (entry.who !== f && !inCulture(world, culture, entry.who)) continue;
       for (const a of entry.areas) {

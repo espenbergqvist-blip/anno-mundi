@@ -13,6 +13,7 @@ import { planAgents, planCourt, type CourtSettings } from './courtAi.ts';
 import { decideDiplomacy, type DiplomacySettings } from './diplomacyAi.ts';
 import { decideFaith } from './faithAi.ts';
 import { decideFleets } from './fleetAi.ts';
+import { decideRulings } from './rulingsAi.ts';
 
 export interface PlayTurnResult {
   state: GameState;
@@ -60,6 +61,8 @@ export function playTurn(
     turn.apply(decideEconomy(world, turn.state, f, settings, budget));
     if (diplomacy) turn.apply(decideDiplomacy(world, turn.state, f, diplomacy, budget));
     if (diplomacy?.faith) turn.apply(decideFaith(world, turn.state, f, diplomacy.faith, budget));
+    if (diplomacy?.rulings)
+      turn.apply(decideRulings(world, turn.state, f, diplomacy.rulings, budget));
     if (court) {
       const plan = planCourt(world, turn.state, f, court, budget);
       turn.take(plan.commands, plan.state, plan.events);
