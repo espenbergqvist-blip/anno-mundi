@@ -77,7 +77,7 @@ export function checkBuild(
     return fail('belongs to another culture');
   if (chain.requiresFaction && chain.requiresFaction !== st.owner)
     return fail('a landmark of another realm');
-  if (chain.requiresFaction) {
+  if (chain.requiresFaction || chain.oncePerRealm) {
     // A landmark is built once in the realm (counting one already queued).
     const elsewhere =
       !!allSettlements &&
@@ -177,7 +177,7 @@ function candidateChains(
         if (b.requiresFaction && b.requiresFaction !== owner) return false;
         // Phase 18b: a great foundation is raised only by rulers of its faith.
         if (
-          b.greatFoundation &&
+          b.oncePerRealm &&
           b.requiresReligion !== (crownFaith ?? world.factions[owner]?.religion)
         )
           return false;

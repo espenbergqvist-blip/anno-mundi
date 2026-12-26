@@ -959,11 +959,8 @@ export const BuildingChainSchema = z
     /** Needs one of these resources in the settlement (mines). */
     requiresResource: z.array(IdSchema),
     requiresReligion: IdSchema.nullable(),
-    /**
-     * Phase 18b: a great religious foundation, raised only by rulers of its faith. Owner request
-     * (26 December 2026): one in every town that is large enough, no longer one in the realm.
-     */
-    greatFoundation: z.boolean().optional(),
+    /** Phase 18b: built once in a realm (the great religious foundations). */
+    oncePerRealm: z.boolean().optional(),
     requiresCulture: IdSchema.nullable(),
     /** A realm landmark (Phase 6b): only this faction may build it, at most once in the realm. */
     requiresFaction: IdSchema.optional(),
