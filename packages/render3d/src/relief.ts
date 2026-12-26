@@ -16,7 +16,9 @@ export function makeReliefTexture(f: HeightField): THREE.DataTexture {
   const { w, h } = f;
   // Land heights only (the sea floor would shade the coasts).
   const land = new Float32Array(w * h);
-  for (let i = 0; i < land.length; i++) land[i] = Math.max(0, f.y[i]!);
+  // (The land's own height carried on under the water, so lakes and coasts have no dark rim.)
+  const from = f.form?.land ?? f.y;
+  for (let i = 0; i < land.length; i++) land[i] = Math.max(0, from[i]!);
   const near = boxBlur(land, w, h, 2);
   const wide = boxBlur(land, w, h, 7);
   const data = new Uint8Array(w * h * 4);

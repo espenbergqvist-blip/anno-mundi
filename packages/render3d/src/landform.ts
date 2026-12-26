@@ -17,11 +17,11 @@ export const MOUNT_TILES = 14.4; // (100 repeats round the world, so it meets it
  * of times, so the same peak never stands in a visible row. The shader does the same (shore.ts).
  */
 export const BEND = {
-  ax: 2.6,
+  ax: 1.5,
   fx: 0.23,
-  az: 2.9,
+  az: 1.4,
   fz: (2 * Math.PI * 47) / 1440,
-  bz: 1.7,
+  bz: 2.4,
   gz: (2 * Math.PI * 19) / 1440,
 };
 /** The mountain tile's usual height (0–1): detail rises and falls around it. */
@@ -148,7 +148,7 @@ export function landHeight(l: Landform, x: number, z: number, detail = true): nu
   const rv = riverAt(l, x, z);
   const amp = (sampleGrid(l.amp, w, h, l.per, x, z) / 255) * AMP_MAX;
   // (A river in high mountains runs in a narrow gorge, in low country in a broad vale.)
-  const bed = smooth(0.05 + 0.45 * Math.min(1, amp), 0.75 + 0.15 * Math.min(1, amp), rv);
+  const bed = smooth(0.05 + 0.67 * Math.min(1, amp * 1.4), 0.75 + 0.2 * Math.min(1, amp * 1.4), rv);
   if (detail) {
     if (amp > 0.002) {
       const m = mountAt(l, x, z) * amp;

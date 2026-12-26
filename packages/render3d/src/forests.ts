@@ -175,14 +175,14 @@ export function forestFor(
       const key = map.terrainKeys[map.terrain[i]!] ?? '';
       const grove = noise(c * 0.31 + 3, r * 0.31 + 7);
       let count = 0;
-      if (key === 'forest') count = 30;
-      else if (key === 'jungle') count = 34;
-      else if (key === 'grassland') count = grove > 0.52 ? 12 : 3;
-      else if (key === 'hills') count = grove > 0.42 ? 13 : 4;
-      else if (key === 'mountains') count = 15;
+      if (key === 'forest') count = 48;
+      else if (key === 'jungle') count = 50;
+      else if (key === 'grassland') count = grove > 0.52 ? 20 : 4;
+      else if (key === 'hills') count = grove > 0.42 ? 21 : 6;
+      else if (key === 'mountains') count = 24;
       else if (key === 'high_mountains') count = 5;
       else if (key === 'marsh') count = 4;
-      else if (key === 'plains') count = grove > 0.6 ? 10 : 2;
+      else if (key === 'plains') count = grove > 0.6 ? 15 : 3;
       else if (key === 'steppe') count = lat < 20 ? 4 : grove > 0.7 ? 3 : 0;
       else if (key === 'desert') count = 7; // only beside water (below)
       if (key === 'hills' || key === 'mountains' || key === 'high_mountains')
@@ -266,9 +266,11 @@ export function forestFor(
             (lat - 40) / 22 + (y - 0.3) * 0.7 + (noise(x * 0.5 + 9, z * 0.5) - 0.5) * 0.9;
           kind = cold > 0.5 ? (hk < 0.12 ? 'birch' : 'conifer') : hk < 0.12 ? 'birch' : 'broadleaf';
         }
-        const s = 0.8 + hash(i * 17 + k) * 0.7;
+        // Many small trees and a few great ones, some broad, some narrow.
+        const s = 0.56 + hash(i * 17 + k) ** 2 * 0.6;
+        const wide = 0.86 + hash(i * 23 + k) * 0.32;
         q.setFromAxisAngle(up, hash(i * 19 + k) * Math.PI * 2);
-        m.compose(P.set(x, y, z), q, S.set(s, s, s));
+        m.compose(P.set(x, y, z), q, S.set(s * wide, s, s * wide));
         lists[kind].push(...m.elements);
       }
     }

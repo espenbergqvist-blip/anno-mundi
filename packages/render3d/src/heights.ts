@@ -135,8 +135,14 @@ export function buildHeights(map: MapInput): HeightField {
     const n = COAST_PER;
     for (let dz = -n; dz < 2 * n; dz++)
       for (let dx = -n; dx < 2 * n; dx++) {
-        const d = Math.hypot((dx + 0.5) / n - 0.5, (dz + 0.5) / n - 0.5);
-        const v = 128 + Math.round(110 * Math.min(1, ((t.great ? 1.36 : 1.1) - d) * 2.2));
+        const ex = (dx + 0.5) / n - 0.5;
+        const ez = (dz + 0.5) / n - 0.5;
+        // (Uneven, each town in its own way, so a small island is not a disc.)
+        const a = Math.atan2(ez, ex);
+        const own = t.col * 1.7 + t.row * 2.3;
+        const d =
+          Math.hypot(ex, ez) - 0.13 * Math.sin(a * 2 + own) - 0.1 * Math.sin(a * 5 + own * 3);
+        const v = 128 + Math.round(110 * Math.min(1, ((t.great ? 1.45 : 1.08) - d) * 2.2));
         const zz = t.row * n + dz;
         if (v <= 128 || zz < 0 || zz >= rows * n) continue;
         const i = zz * cols * n + ((t.col * n + dx + cols * n) % (cols * n));
@@ -177,14 +183,14 @@ export function buildHeights(map: MapInput): HeightField {
         sum += landRaw[Math.min(h - 1, Math.max(0, z + dz)) * w + ((x + dx + w) % w)]!;
         n++;
       }
-    return { x, z, y: sum / n };
+    return { x, z, y: sum / n, great: s.great ?? false };
   });
   for (const c of centres) {
     const R = 2.4 * per;
     for (let dz = -Math.ceil(R); dz <= R; dz++)
       for (let dx = -Math.ceil(R); dx <= R; dx++) {
         const d = Math.hypot(dx + 0.5, dz + 0.5) / per;
-        const k = 1 - Math.min(1, Math.max(0, (d - 1.1) / 1.2));
+        const k = 1 - Math.min(1, Math.max(0, (d - (c.great ? 1.3 : 0.95)) / 0.8));
         const zz = c.z + dz;
         if (k <= 0 || zz < 0 || zz >= h) continue;
         const i = zz * w + ((c.x + dx + w) % w);

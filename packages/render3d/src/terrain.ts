@@ -380,11 +380,13 @@ if (uFogOn > 0.0) {
   // Where this pixel lies: which side of the drawn shore, how near a river, how mountainous.
   vec2 cr = coastRiver(vec2(vWPos.x, tc.y), px);
   float S = cr.x;
+  // (Where the drawn shore says sea, the water lies open even if the coarse ground stands proud.)
+  if (S < -0.12) discard;
   float rv = cr.y;
   vec4 rel = texture(uRelief, vec2(vWPos.x / uCols, uv.y));
   float amp = rel.a * AMP_MAX;
   vec4 md = mountDetail(vWPos.xz);
-  float open_ = smoothstep(0.1, 0.6, S) * (1.0 - smoothstep(0.05 + 0.45 * min(1.0, amp), 0.75 + 0.15 * min(1.0, amp), rv));
+  float open_ = smoothstep(0.1, 0.6, S) * (1.0 - smoothstep(0.05 + 0.67 * min(1.0, amp * 1.4), 0.75 + 0.2 * min(1.0, amp * 1.4), rv));
   amp *= open_;
   vec2 rs = (rel.rg * 255.0 - 128.0) / 31.75 + md.xy * amp * 2.3;
   gReliefN = normalize(vec3(-rs.x, 1.0, -rs.y));
@@ -393,13 +395,22 @@ if (uFogOn > 0.0) {
   gLand = smoothstep(-0.03, 0.05, S);
   // Fine ground detail: soft patches and grain.
   // Detail fades out where it would be smaller than a pixel (no shimmer or stripes far away).
+#ifdef LITE
+  // The Low graphics level: the same land without its smallest detail.
+  float fine = 0.0;
+#else
   float fine = 1.0 - smoothstep(0.02, 0.06, px);
+#endif
   float mid = 1.0 - smoothstep(0.08, 0.25, px);
-  float n = vnoise(vWPos.xz * 2.3) * 0.6 + 0.3 * mix(0.5, vnoise(vWPos.xz * 9.0), mid) + 0.1 * mix(0.5, vnoise(vWPos.xz * 31.0), fine);
+  float n = vnoise(vWPos.xz * 2.3) * 0.6 + 0.3 * mix(0.5, vnoise(vWPos.xz * 9.0), mid) + 0.1 * (fine > 0.0 ? mix(0.5, vnoise(vWPos.xz * 31.0), fine) : 0.5);
   diffuseColor.rgb *= 0.86 + 0.28 * n;
   // Along the rivers of dry lands the ground is watered: a green strip (Nile, Tigris, Indus).
   float watered = smoothstep(0.1, 0.5, rv + (n - 0.5) * 0.35) * dryness(diffuseColor.rgb) * gLand;
   diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.095, 0.16, 0.045) * (0.8 + 0.4 * n), watered * 0.85);
+  // The floors of mountain valleys carry thin grass, not bare rock.
+  float stony = smoothstep(0.42, 0.55, diffuseColor.b / max(0.001, diffuseColor.r));
+  float vale = stony * (1.0 - smoothstep(0.12, 0.4, gSlope)) * (1.0 - dryness(diffuseColor.rgb)) * gLand;
+  diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.17, 0.2, 0.085) * (0.75 + 0.5 * n), vale * 0.6);
   vec3 base0 = diffuseColor.rgb;
   float dry = dryness(base0);
   float green = smoothstep(0.0, 0.06, base0.g - base0.r) * (1.0 - dry);
@@ -442,6 +453,9 @@ if (uFogOn > 0.0) {
   }
   // Lowland farmland: a faint patchwork of fields on flat green and dry-grass plains.
   float lowland = flat0 * (1.0 - smoothstep(0.35, 0.6, vWPos.y)) * (1.0 - smoothstep(0.08, 0.25, amp)) * gLand * mid * (1.0 - dry * 0.7);
+#ifdef LITE
+  lowland = 0.0;
+#endif
   if (lowland > 0.01) {
     vec2 cell = floor(vWPos.xz * vec2(5.0, 7.0) + vec2(vnoise(vWPos.xz * 0.7) * 3.0, 0.0));
     float pick = h21(cell);
@@ -538,14 +552,23 @@ if (uFogOn > 0.0) {
     for (int k = 0; k < 8; k++) {
       float w = gW[k];
       if (w < 0.04) continue;
+#ifdef LITE
+      if (w < 0.25) continue;
+      vec3 a = texture(uGroundA, vec3(p1, float(k))).rgb;
+#else
       vec3 a = mix(texture(uGroundA, vec3(p1, float(k))).rgb, texture(uGroundA, vec3(p2, float(k))).rgb, 0.45);
+#endif
       vec3 ratio = a / max(uGroundMean[k], vec3(0.02));
       float lr = dot(ratio, vec3(0.3, 0.59, 0.11));
       // Snow keeps only a little of its photograph (its dark marks would repeat).
       vec3 d = mix(vec3(lr), ratio, k == 7 ? 0.0 : 0.55);
       d = mix(vec3(1.0), d, k == 7 ? 0.35 : 1.0);
+#ifdef LITE
+      vec2 nm = vec2(0.0);
+#else
       vec2 nm = (texture(uGroundN, vec3(p1, float(k))).xy * 2.0 - 1.0) * 0.6
               + (texture(uGroundN, vec3(p2, float(k))).xy * 2.0 - 1.0) * 0.4;
+#endif
       detail += d * w;
       nsum += nm * w;
       wsum += w;
@@ -565,6 +588,9 @@ if (uFogOn > 0.0) {
     vec3 graded = seasonGrade(diffuseColor.rgb, latN, veg, 0.0, 0.5);
     diffuseColor.rgb = mix(diffuseColor.rgb, graded, gLand * (1.0 - 0.7 * snowAmt) * (1.0 - uPaper));
     float wsh = uWeatherShow * (1.0 - uPaper) * (1.0 - 0.8 * uPolitical) * gLand;
+#ifdef LITE
+    wsh = 0.0;
+#endif
     if (wsh > 0.0) {
       diffuseColor.rgb = mix(diffuseColor.rgb, underWeather(diffuseColor.rgb, weatherAt(vWPos.xz, latN, dry)), wsh);
       vec4 ws = seasonHere(latN);

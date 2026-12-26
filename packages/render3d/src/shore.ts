@@ -47,7 +47,7 @@ export function makeLandTextures(l: Landform, raw: Uint8Array | undefined): Land
     t.unpackAlignment = 1;
     t.needsUpdate = true;
   }
-  mount.anisotropy = 8;
+  mount.anisotropy = 2;
   const out = { uCoast: { value: coast }, uMount: { value: mount } };
   refreshLandTextures(out, l);
   return out;
@@ -71,9 +71,9 @@ export const SHORE_GLSL = /* glsl */ `
 uniform sampler2D uCoast;
 vec2 coastRiver(vec2 p, float px) {
   vec2 size = vec2(uCols, uRows) * ${COAST_PER.toFixed(1)};
-  vec2 cr;
-  if (px > 0.2) cr = texture(uCoast, p / vec2(uCols, uRows)).rg;
-  else {
+  vec2 cr = textureLod(uCoast, p / vec2(uCols, uRows), px > 0.2 ? log2(px * ${COAST_PER.toFixed(1)}) : 0.0).rg;
+  // (Speed: inland and out at sea, away from rivers, nothing changes from sample to sample.)
+  if (px <= 0.2 && (abs(cr.x - 0.5) < 0.42 || cr.y > 0.004)) {
     // A cubic spline through the samples (four filtered fetches): curves, no corners.
     vec2 g = p * ${COAST_PER.toFixed(1)} - 0.5;
     vec2 f = fract(g);
@@ -90,10 +90,12 @@ vec2 coastRiver(vec2 p, float px) {
   }
   float s = (cr.x * 255.0 - 128.0) / 127.0;
   // Small bays and points between the samples, only in the strip where the shore can run.
+#ifndef LITE
   if (abs(s) < 0.6 && px < 0.12) {
     float n = vnoise(p * 5.3) * 0.5 + vnoise(p * 12.7 + 9.0) * 0.3 + vnoise(p * 31.0 + 4.0) * 0.2 - 0.5;
     s += n * 0.3 * (1.0 - smoothstep(0.05, 0.12, px)) * (1.0 - smoothstep(0.3, 0.6, abs(s)));
   }
+#endif
   return vec2(s, cr.y);
 }
 `;

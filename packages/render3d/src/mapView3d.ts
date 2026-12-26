@@ -90,6 +90,13 @@ interface Chunk {
   rivers: THREE.Object3D | null;
 }
 
+/** True when the browser says it draws on the processor (no usable graphics chip). */
+function softwareDrawn(gl: WebGLRenderingContext | WebGL2RenderingContext): boolean {
+  const ext = gl.getExtension('WEBGL_debug_renderer_info');
+  const name = ext ? String(gl.getParameter(ext.UNMASKED_RENDERER_WEBGL)) : '';
+  return /swiftshader|llvmpipe|softpipe|software|basic render/i.test(name);
+}
+
 export async function createMapView3D(host: HTMLElement, opts: MapViewOptions): Promise<MapView> {
   const map: MapInput = opts.map;
   const cols = map.cols;
@@ -199,7 +206,7 @@ export async function createMapView3D(host: HTMLElement, opts: MapViewOptions): 
       terrain.uniforms.uGroundMean.value = g.means;
       terrain.uniforms.uGroundOn.value = 1;
       dirty = true;
-      if (graphics !== 'low') townSurfaces(true);
+      if (!isLow()) townSurfaces(true);
     })
     .catch((e: unknown) => console.warn('ground textures not loaded', e));
   // Photographed building surfaces for the towns (Phase 14a): after the ground, and not on Low.
@@ -223,6 +230,16 @@ export async function createMapView3D(host: HTMLElement, opts: MapViewOptions): 
       chunks.push({ cx, cy, far, near: null, trees: null, under: null, rivers: null });
     }
   const nearCache: Chunk[] = [];
+  const treeCache: Chunk[] = [];
+  /** Removes a chunk's plants and frees their buffers (their shared shapes stay). */
+  function freeWoods(g: THREE.Object3D): void {
+    chunkRoot.remove(g);
+    g.traverse((o) => {
+      if (!(o instanceof THREE.InstancedMesh)) return;
+      if ((o.geometry as THREE.BufferGeometry).getAttribute('aFrame')) o.geometry.dispose();
+      o.dispose();
+    });
+  }
 
   // ---- water ----
   const depthTex = makeDepthTexture(field);
@@ -525,7 +542,7 @@ export async function createMapView3D(host: HTMLElement, opts: MapViewOptions): 
     cloudShow.value = politicalOn
       ? 0
       : smoothstep(24, 60, cam.dist) * (1 - smoothstep(110, 240, cam.dist));
-    cloudShade.value = politicalOn || graphics === 'low' ? 0 : 1;
+    cloudShade.value = politicalOn || isLow() ? 0 : 1;
     dirty = true;
   }
 
@@ -784,9 +801,12 @@ export async function createMapView3D(host: HTMLElement, opts: MapViewOptions): 
       const wantNear = d < NEAR_LOD + CHUNK * 0.7;
       if (wantNear && !c.near && budget-- > 0) {
         // Twice the samples, with smooth curves between them: rounded coasts, islands and ridges.
-        c.near = new THREE.Mesh(buildChunkGeometry(map, field, c.cx, c.cy, 0.5), terrain.material);
+        c.near = new THREE.Mesh(
+          buildChunkGeometry(map, field, c.cx, c.cy, isLow() ? 1 : 0.5),
+          terrain.material,
+        );
         c.near.receiveShadow = true;
-        c.near.castShadow = true;
+        c.near.castShadow = !isLow();
         chunkRoot.add(c.near);
         nearCache.push(c);
         if (nearCache.length > 40) {
@@ -804,13 +824,24 @@ export async function createMapView3D(host: HTMLElement, opts: MapViewOptions): 
         c.rivers = riverMesh(field, c.cx, c.cy, CHUNK) ?? new THREE.Group();
         chunkRoot.add(c.rivers);
       }
-      const wantTrees = d < TREE_DIST + CHUNK * 0.7;
+      const wantTrees = !treesOff && d < TREE_DIST + CHUNK * 0.7;
       if (wantTrees && !c.trees && budget-- > 0) {
-        c.trees = forestFor(map, field, c.cx, c.cy, CHUNK, false, graphics === 'low' ? 0.5 : 1);
+        c.trees = forestFor(map, field, c.cx, c.cy, CHUNK, false, isLow() ? 0.5 : 1);
         chunkRoot.add(c.trees);
+        treeCache.push(c);
+        // Woods left far behind are let go (Phase 18a), so a long journey never fills the memory.
+        for (let i = 0; treeCache.length > 48 && i < treeCache.length; i++) {
+          const old = treeCache[i]!;
+          if (old === c || old.trees?.visible) continue;
+          if (old.trees) freeWoods(old.trees);
+          if (old.under) freeWoods(old.under);
+          old.trees = null;
+          old.under = null;
+          treeCache.splice(i--, 1);
+        }
       }
       if (c.trees) c.trees.visible = wantTrees;
-      const wantUnder = graphics !== 'low' && d < SMALL_DIST + CHUNK * 0.6;
+      const wantUnder = !isLow() && d < SMALL_DIST + CHUNK * 0.6;
       if (wantUnder && !c.under && budget === BUILDS_PER_FRAME) {
         budget = 0; // undergrowth builds alone in its frame
         c.under = forestFor(map, field, c.cx, c.cy, CHUNK, true);
@@ -842,6 +873,8 @@ export async function createMapView3D(host: HTMLElement, opts: MapViewOptions): 
   // ---- markers ----
   /** Screenshots only (debugGfx): every town shown as sacked this many years ago. */
   let debugRuins: number | null = null;
+  /** Measuring only (debugGfx): draw no trees. */
+  let treesOff = false;
   let debugProsperity: number | null = null;
   let debugSiege: string | null = null;
   /** Screenshots: towns shown content or rioting whatever their order. */
@@ -849,7 +882,7 @@ export async function createMapView3D(host: HTMLElement, opts: MapViewOptions): 
   let realMarkers: readonly Marker[] = [];
   function placeAll(): void {
     const showModels = cam.dist < MODEL_DIST;
-    let builds = 2;
+    const waiting: { o: { obj: THREE.Object3D; x: number; z: number }; d: number }[] = [];
     const reach = cam.dist * 1.6 + 12;
     for (const [, o] of markerObjs) {
       // Speed pass 3: a marker's matrix is worked out again only when it moves to another copy of
@@ -860,30 +893,39 @@ export async function createMapView3D(host: HTMLElement, opts: MapViewOptions): 
         o.obj.position.x = px;
         o.obj.updateMatrix();
       }
-      // Build town models near the view, a few per frame.
       if (showModels && !o.obj.userData['built']) {
-        const near = Math.hypot(wrapX(o.x) - cam.tx, o.z - cam.tz) < reach;
-        if (near) {
-          if (builds-- > 0) {
-            const mk = o.obj.userData['marker'] as Marker;
-            const m = !mk.look
-              ? mk
-              : {
-                  ...mk,
-                  look: {
-                    ...mk.look,
-                    ...(debugRuins === null ? {} : { sackedYearsAgo: debugRuins }),
-                    ...(debugProsperity === null ? {} : { prosperity: debugProsperity }),
-                  },
-                };
-            const model = settlementModel(m, field, o.x, o.z);
-            model.userData['town'] = true;
-            o.obj.add(model);
-            o.obj.userData['built'] = true;
-          } else dirty = true;
-        }
+        const d = Math.hypot(px - cam.tx, o.z - cam.tz);
+        if (d < reach) waiting.push({ o, d });
       }
       o.obj.visible = showModels && o.obj.userData['built'] === true;
+    }
+    // Build town models near the view, nearest first, a few per frame (at least two, and more
+    // while there is time), so the towns the player is looking at never wait for distant ones.
+    if (waiting.length) {
+      waiting.sort((a, b) => a.d - b.d);
+      const began = performance.now();
+      let n = 0;
+      for (const { o } of waiting) {
+        if (n >= 2 && performance.now() - began > 5) break;
+        n++;
+        const mk = o.obj.userData['marker'] as Marker;
+        const m = !mk.look
+          ? mk
+          : {
+              ...mk,
+              look: {
+                ...mk.look,
+                ...(debugRuins === null ? {} : { sackedYearsAgo: debugRuins }),
+                ...(debugProsperity === null ? {} : { prosperity: debugProsperity }),
+              },
+            };
+        const model = settlementModel(m, field, o.x, o.z);
+        model.userData['town'] = true;
+        o.obj.add(model);
+        o.obj.userData['built'] = true;
+        o.obj.visible = true;
+      }
+      if (n < waiting.length) dirty = true;
     }
     if (dots) {
       dots.visible = !showModels && !cinematic;
@@ -915,7 +957,11 @@ export async function createMapView3D(host: HTMLElement, opts: MapViewOptions): 
       o.obj.scale.setScalar(unitScale);
     }
     for (const [, a] of alertObjs) a.obj.position.x = wrapX(a.obj.userData['x'] as number);
-    for (const [, a] of moodObjs) a.obj.position.x = wrapX(a.obj.userData['x'] as number);
+    // (A town's festival or riot never shows before the town itself.)
+    for (const [id, a] of moodObjs) {
+      a.obj.position.x = wrapX(a.obj.userData['x'] as number);
+      a.obj.visible = markerObjs.get(id)?.obj.visible ?? false;
+    }
     if (pathObj)
       pathObj.position.x =
         wrapX(pathObj.userData['x'] as number) - (pathObj.userData['x'] as number);
@@ -1130,8 +1176,41 @@ export async function createMapView3D(host: HTMLElement, opts: MapViewOptions): 
   // Graphics level (Settings): 'auto' is the full look with the render scale following the frame
   // rate; the fixed levels trade detail for speed.
   let graphics: 'auto' | 'high' | 'medium' | 'low' = 'auto';
+  /**
+   * Phase 18a: on a computer that cannot keep up at all, 'auto' turns to the Low picture by
+   * itself: at once when the browser draws without a graphics chip, else after two groups of
+   * slow frames in a row (not for a single stall while something loads).
+   */
+  let struggling = softwareDrawn(renderer.getContext());
+  let groupFrames = 0;
+  let groupSlow = 0;
+  let slowGroups = 0;
+  const isLow = () => graphics === 'low' || (graphics === 'auto' && struggling);
+  function watchSpeed(frameMs: number): void {
+    if (graphics !== 'auto' || struggling) return;
+    groupFrames++;
+    if (frameMs > 120) groupSlow++;
+    if (groupFrames < 8) return;
+    slowGroups = groupSlow >= 4 ? slowGroups + 1 : 0;
+    groupFrames = groupSlow = 0;
+    if (slowGroups < 2) return;
+    struggling = true;
+    applyGraphics();
+  }
+  /** The lighter shaders of the Low level (and back). */
+  function setLite(on: boolean): void {
+    for (const m of [terrain.material, water.mesh.material as THREE.Material]) {
+      m.defines ??= {};
+      if ('LITE' in m.defines === on) continue;
+      if (on) m.defines['LITE'] = 1;
+      else delete m.defines['LITE'];
+      m.needsUpdate = true;
+    }
+    for (const c of chunks) if (c.near) c.near.castShadow = !on;
+  }
   function applyGraphics(): void {
-    const low = graphics === 'low';
+    const low = isLow();
+    setLite(low);
     post.setQuality(low ? 'low' : 'high');
     clouds.visible = !low;
     cloudShade.value = low ? 0 : 1;
@@ -1154,8 +1233,10 @@ export async function createMapView3D(host: HTMLElement, opts: MapViewOptions): 
         ? maxScale
         : graphics === 'medium'
           ? Math.min(maxScale, 1.25)
-          : graphics === 'low'
-            ? 1
+          : low
+            ? struggling
+              ? minScale
+              : 1
             : Math.min(maxScale, 1.5);
     scaleCeiling = maxScale;
     resize();
@@ -1168,6 +1249,7 @@ export async function createMapView3D(host: HTMLElement, opts: MapViewOptions): 
       due = Math.max(due + minFrameMs, now);
     }
     worst = Math.max(worst, now - last);
+    watchSpeed(now - last);
     if (autoScale) adaptScale(now - last);
     last = now;
     frames++;
@@ -1355,6 +1437,8 @@ export async function createMapView3D(host: HTMLElement, opts: MapViewOptions): 
       borders?: boolean;
       water?: boolean;
       terrain?: boolean;
+      trees?: boolean;
+      shadows?: boolean;
       fog?: boolean;
       /** Screenshots: show every town as sacked this many years ago (null: as they are). */
       ruins?: number | null;
@@ -1379,6 +1463,8 @@ export async function createMapView3D(host: HTMLElement, opts: MapViewOptions): 
       if (o.borders !== undefined) for (const m of borderMeshes) m.visible = o.borders;
       if (o.water !== undefined) water.mesh.visible = o.water;
       if (o.terrain !== undefined) chunkRoot.visible = o.terrain;
+      if (o.trees !== undefined) treesOff = !o.trees;
+      if (o.shadows !== undefined) sun.castShadow = o.shadows;
       if (o.fog === false) {
         terrain.uniforms.uFogOn.value = 0;
         water.uniforms.uFogOn.value = 0;
