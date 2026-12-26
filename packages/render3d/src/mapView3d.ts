@@ -1046,13 +1046,15 @@ export async function createMapView3D(host: HTMLElement, opts: MapViewOptions): 
     }
     // Armies, fleets and agents grow when zoomed out so they stay readable.
     const unitScale = Math.min(10, Math.max(2, cam.dist / 7.5));
-    // Phase 18e: armies build themselves as they come into view, a few in each picture.
-    let builds = 12;
+    // Phase 18e: armies build themselves as they come into view: one in each picture, and more only
+    // while there is time (a dozen at once held a picture up for over 50 ms).
+    let builds = 0;
+    const armiesBegan = performance.now();
     for (const [, o] of armyObjs) {
       o.obj.position.x = wrapX(o.x);
       const build = o.obj.userData['build'] as ((low: boolean) => void) | undefined;
       if (build && Math.hypot(o.obj.position.x - cam.tx, o.z - cam.tz) < cam.dist * 2.2 + 8) {
-        if (builds-- > 0) build(isLow());
+        if (builds++ === 0 || performance.now() - armiesBegan < 3) build(isLow());
         else dirty = true;
       }
       o.obj.scale.setScalar(unitScale);
