@@ -98,7 +98,7 @@ export function townMood(
         vertexColors: true,
         depthTest: false,
         transparent: true,
-        opacity: 0.3,
+        opacity: 0.14,
         blending: THREE.AdditiveBlending,
         depthWrite: false,
       }),

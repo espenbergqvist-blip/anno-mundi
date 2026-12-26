@@ -114,6 +114,8 @@ const seasons: Record<string, { value: unknown }> = {
   uCols: { value: 1 },
   uRows: { value: 1 },
   uNoise: { value: null },
+  uFog: { value: null },
+  uFogOn: { value: 0 },
   uSeasonW: seasonW,
   uWeatherTime: { value: 0 },
   uFxTime: { value: 0 },
@@ -127,7 +129,7 @@ const seasons: Record<string, { value: unknown }> = {
  */
 export function linkTownSeasons(t: Readonly<Record<string, unknown>>): void {
   for (const k of Object.keys(seasons))
-    if (k.startsWith('uSnow') || ['uEquatorRow', 'uCols', 'uRows', 'uNoise'].includes(k))
+    if (/^u(Snow|Fog)/.test(k) || ['uEquatorRow', 'uCols', 'uRows', 'uNoise'].includes(k))
       seasons[k] = t[k] as { value: unknown };
 }
 
@@ -205,8 +207,9 @@ export function withTownSurfaces(m: THREE.MeshStandardMaterial, scale: number): 
 attribute float surf;
 varying float vSurf;
 varying float vSnowed;
-uniform sampler2D uSnow, uNoise;
-uniform float uSnowNorth, uSnowSouth, uEquatorRow, uCols, uRows;
+varying float vVeil;
+uniform sampler2D uSnow, uNoise, uFog;
+uniform float uSnowNorth, uSnowSouth, uEquatorRow, uCols, uRows, uFogOn;
 float vnoise(vec2 p) { return texture(uNoise, (p + 0.5) / 256.0).r; }
 ${SEASON_GLSL}`,
       )
@@ -217,6 +220,9 @@ vSurf = surf;
 {
   vec3 tw = (modelMatrix * vec4(transformed, 1.0)).xyz;
   vSnowed = seasonalSnow(vec2(mod(tw.x, uCols), tw.z), tw.xz);
+  // Fog of war, as on the land: fields fade with it, buildings a little less.
+  float vis = texture(uFog, vec2(mod(tw.x, uCols), tw.z) / vec2(uCols, uRows)).r;
+  vVeil = uFogOn > 0.0 ? (1.0 - smoothstep(0.45, 0.95, vis)) * (surf < -0.5 ? 1.0 : 0.6) : 0.0;
   if (surf < -0.5 && surf > -1.5) vColor.rgb = seasonGrade(vColor.rgb, 72.0 - tw.z / 4.0, 1.0, 0.0, 0.5);
 }`,
       );
@@ -230,7 +236,8 @@ uniform highp sampler2DArray uTown;
 uniform float uTownMean[${LAYERS}];
 uniform float uTownOn;
 varying float vSurf;
-varying float vSnowed;`,
+varying float vSnowed;
+varying float vVeil;`,
       )
       .replace(
         '#include <color_fragment>',
@@ -269,6 +276,11 @@ if (vSnowed > 0.0) {
   // Snow lies on roofs, wall tops and fields; walls and trodden streets show through.
   float lie = vSnowed * smoothstep(0.35, 0.75, vWN.y) * (vWN.y > 0.985 && vSurf > -0.5 ? 0.55 : 0.8);
   diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.8, 0.84, 0.9), lie);
+}
+if (vVeil > 0.0) {
+  float grey = dot(diffuseColor.rgb, vec3(0.3, 0.55, 0.15));
+  vec3 veiled = mix(diffuseColor.rgb, vec3(grey), 0.6) * vec3(0.67, 0.69, 0.76) + vec3(0.02, 0.025, 0.035);
+  diffuseColor.rgb = mix(diffuseColor.rgb, veiled, vVeil);
 }`,
       );
   };

@@ -492,7 +492,7 @@ const CULTURE: Record<string, { style: Style; pal: Pal }> = {
       CREAM,
       [214, 180, 120],
       TERRACOTTA,
-      [210, 170, 110],
+      THATCH_DARK,
       [206, 176, 130],
       LOG,
       GOLD,
@@ -2354,6 +2354,7 @@ export function settlementModel(
   const thrive = look.prosperity ?? 1;
   const parts: Parts = [];
   const pen = new Pen();
+  pen.plain = setting.low === true;
   // After a sack (Phase 14a): fresh ruins, fading as the town rebuilds over about eight years.
   const ruin = sackRuin(look.sackedYearsAgo);
   const wallLevel = look.castle ? Math.max(1, look.walls) : look.walls;
@@ -2524,7 +2525,10 @@ export function settlementModel(
       pen,
       plan,
       gy,
-      Math.round((family === 'yards' ? 10 : 6) + tier * (family === 'yards' ? 7 : 4)),
+      Math.round(
+        ((family === 'yards' ? 10 : 6) + tier * (family === 'yards' ? 7 : 4)) *
+          (setting.low ? 0.6 : 1),
+      ),
       dryLand,
       rLand,
     );

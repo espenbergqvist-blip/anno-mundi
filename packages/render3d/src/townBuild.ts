@@ -97,7 +97,7 @@ export function drawHouse(
     pen.box([at[0], y - 0.008, at[2]], wd, h + 0.008, dp, rot, c, top, kw);
   /** Openings on the long sides: a door and a window or two on each floor. */
   const openings = (h: number, floors: number, wd = w, dp = d) => {
-    for (const s of [1, -1]) {
+    for (const s of pen.plain ? [1] : [1, -1]) {
       const z = (dp / 2 + 0.0006) * s;
       for (let f = 0; f < floors; f++) {
         const y0 = (h * (f + 0.32)) / floors;
@@ -146,7 +146,7 @@ export function drawHouse(
           kr,
         );
       else pen.gable(roofAt(h), w, d, d * steep, rot, roof, wall, 0.0028, kr);
-      if (steep > 0.5 && style === 'latin' && u() < 0.6)
+      if (steep > 0.5 && style === 'latin' && u() < 0.6 && !pen.plain)
         // Timber framing on the street front.
         for (const s of [1, -1]) {
           const z = (d / 2 + 0.0004) * s;
@@ -414,7 +414,7 @@ export function drawYards(pen: Pen, plan: TownPlan, style: Style, gy: Ground): v
   if (style !== 'bantu' && style !== 'sahel' && style !== 'ethiopian' && style !== 'mound') return;
   const c = style === 'sahel' ? MUDWALL : TIMBER;
   for (const y of plan.yards) {
-    const n = 11;
+    const n = pen.plain ? 7 : 11;
     for (let i = 0; i < n - 2; i++) {
       const a = y.rot + (i / n) * TAU;
       const b = y.rot + ((i + 1) / n) * TAU;
@@ -696,7 +696,7 @@ function line(
       c,
       k * 1.06,
     );
-    if (kind === 'stone' || kind === 'city' || (kind === 'mud' && level >= 2)) {
+    if (!pen.plain && (kind === 'stone' || kind === 'city' || (kind === 'mud' && level >= 2))) {
       // Battlements along the outer edge.
       const nM = Math.max(2, Math.round(len / 0.0125));
       for (let q = 0; q < nM; q++) {

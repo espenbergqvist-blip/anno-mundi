@@ -101,7 +101,7 @@ describe('town plans', () => {
             const edge = plan.edge(Math.atan2(p.z, p.x));
             // In the wall itself: never. Beyond it: suburbs at the gates, never far.
             if (Math.abs(d - edge) < 0.004) over++;
-            expect(d, `${family} ${tier}`).toBeLessThan(edge + 0.16);
+            expect(d, `${family} ${tier}`).toBeLessThan(edge + 0.18);
           }
           expect(over, `${family} ${tier}`).toBe(0);
         }
@@ -149,7 +149,7 @@ describe('town models', () => {
   it('are lighter on Low graphics', () => {
     const at = (low: boolean) =>
       measure(settlementModel(marker('rome'), flat, 20.5, 20.5, { low })).n;
-    expect(at(true)).toBeLessThanOrEqual(at(false));
+    expect(at(true)).toBeLessThan(at(false) * 0.85);
   });
 });
 

@@ -15,6 +15,8 @@ export class Pen {
   private col = new Float32Array(9 * 1024);
   private srf = new Float32Array(3 * 1024);
   private n = 0;
+  /** Low graphics: the smallest things (back windows, battlements, fences) are left out. */
+  plain = false;
   /** Where the building being drawn meets the ground: its sides darken softly towards it. */
   foot = NaN;
   private readonly inks = new Map<RGB, Ink>();

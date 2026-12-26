@@ -45,7 +45,7 @@ export interface Street {
 const TAU = Math.PI * 2;
 const STEPS = 72;
 /** The most houses drawn, by town size 1–6. */
-export const HOUSE_CAP = [11, 26, 90, 150, 215, 290];
+export const HOUSE_CAP = [17, 34, 90, 150, 215, 290];
 /** How much room walls, gates and the lane inside them take from the houses. */
 const WALL_ROOM = 0.026;
 
@@ -252,7 +252,9 @@ export class TownPlan {
           0,
           Math.min(1, ((x - ax) * dx + (z - az) * dz) / (dx * dx + dz * dz || 1)),
         );
-        best = Math.min(best, Math.hypot(x - ax - u * dx, z - az - u * dz) - s.w / 2);
+        const ex = x - ax - u * dx;
+        const ez = z - az - u * dz;
+        best = Math.min(best, Math.sqrt(ex * ex + ez * ez) - s.w / 2);
       }
     return best;
   }
@@ -313,8 +315,11 @@ export class TownPlan {
     const { family, tier } = this.i;
     const cap = Math.round(HOUSE_CAP[tier - 1]! * fill * (family === 'grid' ? 1.35 : 1));
     if (family === 'grid') this.wards(size, cap);
-    else if (family === 'street') this.along(size, cap);
-    else if (family === 'yards') this.households(size, cap);
+    else if (family === 'street') {
+      this.along(size, cap);
+      // Back lanes behind the street fronts, so even a small town reads as one from afar.
+      if (this.plots.length < cap) this.rows(size, cap);
+    } else if (family === 'yards') this.households(size, cap);
     else if (family === 'camp') this.tents(size, cap);
     else this.rows(size, cap);
   }
@@ -327,10 +332,12 @@ export class TownPlan {
   private add(p: Plot, cap: number, gap: number): boolean {
     if (this.plots.length >= cap || this.inWall(p.x, p.z)) return false;
     const rad = Math.min(p.w, p.d) / 2;
-    if (!this.i.dry(p.x, p.z) || !this.clear(p.x, p.z, rad * 0.9)) return false;
-    if (this.fromStreet(p.x, p.z) < rad * 0.72) return false;
-    for (const q of this.plots)
-      if (Math.hypot(p.x - q.x, p.z - q.z) < rad + Math.min(q.w, q.d) / 2 + gap) return false;
+    for (const q of this.plots) {
+      const near = rad + Math.min(q.w, q.d) / 2 + gap;
+      if (near > 0 && (p.x - q.x) ** 2 + (p.z - q.z) ** 2 < near * near) return false;
+    }
+    if (!this.clear(p.x, p.z, rad * 0.9) || this.fromStreet(p.x, p.z) < rad * 0.72) return false;
+    if (!this.i.dry(p.x, p.z)) return false;
     this.plots.push(p);
     return true;
   }

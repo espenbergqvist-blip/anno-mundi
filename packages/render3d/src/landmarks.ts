@@ -1,5 +1,5 @@
 /**
- * Famous places (Phase 18c, G8; display only): what stands in about a hundred towns that no other
+ * Famous places (Phase 18c, G8; display only): what stands in some 150 towns that no other
  * town has, keyed by settlement. Each building shows only in the years it stood (`from`, `until`),
  * so a game that begins in 1000 has no gothic cathedrals. Dates and forms are model knowledge
  * (approximate, [U]): see docs/mockups/phase18c/REPORT.md. Several places are holy to living

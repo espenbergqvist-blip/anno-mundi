@@ -263,6 +263,15 @@ const SHOTS: {
   place('great_zimbabwe', 260, 1300),
   place('kilwa', 260, 1400),
   place('kaifeng', 260, 1100),
+  ...(
+    [
+      ['england', -1, 52.3],
+      ['china', 114.5, 34.5],
+      ['india', 78.5, 11],
+      ['mali', -4, 14.5],
+      ['mexico', -98, 19],
+    ] as const
+  ).map(([n, lon, lat]) => ({ ...place('rome', 26), name: `c18_${n}_far`, where: at(lon, lat) })),
   place('constantinople', 90),
   place('jerusalem', 90),
   place('mecca', 90),

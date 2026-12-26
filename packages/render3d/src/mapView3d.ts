@@ -1297,9 +1297,13 @@ export async function createMapView3D(host: HTMLElement, opts: MapViewOptions): 
     }
     for (const c of chunks) if (c.near) c.near.castShadow = !on;
   }
+  let townsLow: boolean | null = null;
   function applyGraphics(): void {
     const low = isLow();
     setLite(low);
+    // Towns are plainer on Low: those already built are made again (Phase 18c).
+    if (townsLow !== null && townsLow !== low) for (const [, o] of markerObjs) dropModel(o);
+    townsLow = low;
     post.setQuality(low ? 'low' : 'high');
     clouds.visible = !low;
     cloudShade.value = low ? 0 : 1;
