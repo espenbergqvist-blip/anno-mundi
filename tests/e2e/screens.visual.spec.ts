@@ -181,6 +181,11 @@ test('the game windows, one by one', async ({ page }) => {
   // The end of a turn: the turn summary, and any story card that comes with it.
   await page.getByTestId('end-turn').click();
   await expect(page.getByTestId('end-turn')).toBeEnabled({ timeout: 60_000 });
+  // (The card comes a moment after the turn: without the wait it was sometimes left out.)
+  await page
+    .getByTestId('story')
+    .waitFor({ timeout: 10_000 })
+    .catch(() => {});
   if (await page.getByTestId('story').isVisible()) await panel(page, 'story');
   await closeAll(page);
   if (await page.getByTestId('turn-summary').isVisible()) await panel(page, 'turn-summary');
