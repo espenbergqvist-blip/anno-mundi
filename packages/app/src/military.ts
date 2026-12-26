@@ -537,3 +537,16 @@ export function evictedNotices(events: readonly GameEvent[], me: string | null):
       });
   return out;
 }
+
+/** Phase 18e: which of the player's armies and fleets the weather struck, and how (3D map). */
+export function struckBy(
+  events: readonly GameEvent[],
+  me: string | null,
+): Record<string, 'storm' | 'sand' | 'cold'> {
+  const out: Record<string, 'storm' | 'sand' | 'cold'> = {};
+  for (const e of events) {
+    if (e.type === 'FleetStorm' && e.owner === me && !e.beyond) out[e.fleetId] = 'storm';
+    if (e.type === 'WeatherLoss' && e.owner === me) out[e.armyId] = e.kind;
+  }
+  return out;
+}

@@ -71,7 +71,7 @@ export function drawEars(p: Pen, s: PortraitSpec): string {
 export function drawFace(p: Pen, s: PortraitSpec): string {
   const { hw, jw, chinY, chinW, eyeY, cheek, mouthY } = s.face;
   const c = CX;
-  let out = p.shape(facePath(s), s.skin.base);
+  let out = p.shape(facePath(s), s.skin.base, { mode: 'soft' });
   // Modelling: shade on the side away from the light (viewer's right).
   out += p.shape(
     d`M${c + hw - 0.1},38 C${c + hw + 0.3 + cheek},48 ${c + hw - 0.2 + cheek * 0.5},56 ${c + jw},63.5

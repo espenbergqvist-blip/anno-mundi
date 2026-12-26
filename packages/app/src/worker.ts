@@ -221,6 +221,8 @@ export interface WorkerGameView {
   besieged: string[];
   /** Phase 14b: who besieges each of those (the siege camp's colours on the 3D map). */
   besiegers: Record<string, string>;
+  /** Phase 18e: siege works ready before each besieged town, in per cent (the camp on the map). */
+  siegeWorks: Record<string, number>;
   /** Phase 17b-2 (N10): content and rioting towns the player can see. */
   moods: Record<string, 'content' | 'riot'>;
   /** Not yet settled (Phase 7): hidden on the map. */
@@ -615,6 +617,7 @@ function view(): WorkerGameView {
   const believed = me && seen ? knownOwners(world, s, me, seen) : null;
   const besieged: string[] = [];
   const besiegers: Record<string, string> = {};
+  const siegeWorks: Record<string, number> = {};
   const moods: Record<string, 'content' | 'riot'> = {};
   const contentBp = world.rules.orderContentBp ?? 11500;
   let mySiege = false;
@@ -630,6 +633,11 @@ function view(): WorkerGameView {
     if (st.siege && (!seen || st.owner === me || (tile !== undefined && seen[tile] === 1))) {
       besieged.push(id);
       besiegers[id] = st.siege.by;
+      const storm = stormCountdown(s, id);
+      siegeWorks[id] =
+        storm.stormIn === 0 || storm.worksNeeded <= 0
+          ? 100
+          : Math.min(99, Math.trunc((storm.worksHave * 100) / storm.worksNeeded));
     }
     if (
       st.owner !== 'independent' &&
@@ -716,6 +724,7 @@ function view(): WorkerGameView {
     independentNames,
     besieged,
     besiegers,
+    siegeWorks,
     moods,
     dormant: sortedIds(s.settlements).filter((id) => s.settlements[id]!.dormant),
     unknown: me ? sortedIds(s.settlements).filter((id) => !knowsTown(world, s, me, id)) : [],
@@ -1061,6 +1070,10 @@ function armyMarkers() {
   // Merged armies walk to the army they joined (only where the player can see).
   const ghostIds = sortedIds(ghosts).filter((id) => !vis || vis[ghosts[id]!.tile] === 1);
   const armyOf = (id: string) => s.armies[id] ?? ghosts[id]!;
+  // Phase 18e: who marches in a holy war (public knowledge) carries its pennant.
+  const holy = new Map<string, string>();
+  for (const w of s.sanctionedWars)
+    if (!w.spoils) for (const f of w.joiners) if (!holy.has(f)) holy.set(f, w.religion);
   return [...sortedIds(s.armies).filter((id) => seen.has(id)), ...ghostIds].map((id) => {
     const a = armyOf(id);
     return {
@@ -1071,6 +1084,7 @@ function armyMarkers() {
       color: colorOf(a.owner),
       units: a.units.length,
       spent: a.movement <= 0,
+      ...(holy.has(a.owner) ? { holy: holy.get(a.owner)! } : {}),
       royal: !!a.general && !!s.characters[a.general]?.family,
       // 3D map (Phase 10): soldiers dress by the owner's culture; riders when mostly mounted.
       culture: world.factions[a.owner]?.culture ?? '',

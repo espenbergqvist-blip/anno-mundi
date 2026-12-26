@@ -175,7 +175,15 @@ export function frontSvg(
   ].join('');
   const clip = p.id('clip');
   const frameLine = `<rect x="5.8" y="5.8" width="88.4" height="113.4" fill="none" stroke="${INK}" stroke-width="0.5"/>`;
-  const body = `${ground}<g clip-path="url(#${clip})">${figure}</g>`;
+  // Phase 18e: light falls from the upper left on the painted ground, and the figure stands off it.
+  const glow = p.id('glow');
+  const cast = p.id('cast');
+  p.defs.push(
+    `<radialGradient id="${glow}" cx="0.3" cy="0.2" r="1"><stop offset="0" stop-color="#fff6d8" stop-opacity="0.42"/><stop offset="0.5" stop-color="#fff6d8" stop-opacity="0"/><stop offset="1" stop-color="#1c0f06" stop-opacity="0.42"/></radialGradient>`,
+    `<filter id="${cast}" x="-0.2" y="-0.1" width="1.4" height="1.2"><feDropShadow dx="1.6" dy="1.2" stdDeviation="1.8" flood-color="#1c0f06" flood-opacity="0.5"/></filter>`,
+  );
+  const light = `<rect x="5.8" y="5.8" width="88.4" height="113.4" fill="url(#${glow})"/>`;
+  const body = `${ground}${light}<g clip-path="url(#${clip})"><g filter="url(#${cast})">${figure}</g></g>`;
   const defs = `<defs><clipPath id="${clip}"><rect x="5.8" y="5.8" width="88.4" height="113.4"/></clipPath>${p.defs.join('')}</defs>`;
   if (crop === 'head')
     return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="15 13 70 70" width="${size}" height="${size}" role="img">${defs}${body}<rect x="15" y="13" width="70" height="70" fill="none" stroke="#d6b157" stroke-width="2.4"/><rect x="16.6" y="14.6" width="66.8" height="66.8" fill="none" stroke="${INK}" stroke-width="0.6"/></svg>`;

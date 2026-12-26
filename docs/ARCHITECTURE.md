@@ -995,3 +995,13 @@ Display only, in `packages/render3d`, `packages/render` types and the app's map 
 - Town materials share the ground's season, snow and fog values (`linkTownSeasons`), so roofs and fields follow the land.
 - `wayfarers.ts` moves pilgrims and carts along the drawn roads from the clock alone; nothing is simulated.
 - A town's shapes are freed from the page's memory once the graphics chip has them; `MODELS_KEPT` limits how many towns stay built.
+
+## 48. Phase 18e implementation notes (26 December 2026): armies, ships, effects, windows
+
+- `soldiers.ts` builds figures from limbs; `DRESS` gives each culture group its clothes. Finished figures are stored by kind, dress, colour and variant and copied into armies. The `gait` attribute tells the shader how each point swings; `marching.ts` switches an army between the standing and walking materials.
+- `armies.ts`: `ranks` places the troops, `lazyArmy` waits until the camera comes near, and the map builds at least one army a picture and more only for 3 ms. `dropArmy` frees the shapes of an army that leaves the map.
+- `ships.ts`: hulls are lofted from ribs, sails from a grid. Harbours, trade routes and fleets use the same ships.
+- `siegeCamp.ts`: `siegeStage` turns the per cent of siege works into five stages (`WORKS_AT`).
+- `weatherFx.ts`: `Precipitation` keeps 2,600 drops in a box round the camera and shows them only where `weatherAt` (the ground's own weather) says there is a front. `squall` is the weather over one army or fleet, from `FleetStorm` and `WeatherLoss` events through `struckBy`.
+- `ArmyMarker.holy` names the faith of a holy war the owner has joined (public knowledge); `SettlementMarker.siegeWorks` the besiegers' progress. Both are display only.
+- `Pen.fill` in the portraits and event pictures lays a gradient per colour; skin uses the gentler `soft` mode.

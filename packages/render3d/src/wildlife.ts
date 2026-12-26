@@ -7,10 +7,11 @@
  * the time. A few hundred instances at most, in five instanced meshes; unseen land (fog of war)
  * stays empty, and nothing is drawn on Low graphics or when zoomed out.
  */
+import { fishingBoatGeometry } from './ships.ts';
 import * as THREE from 'three';
 import type { MapInput, Marker } from '@anno/render';
 import { groundAt, heightAt, type HeightField } from './heights.ts';
-import { box, cone, cyl, mergeParts, part, type RGB } from './geometry.ts';
+import { box, cone, mergeParts, part, type RGB } from './geometry.ts';
 import { Wakes } from './wakes.ts';
 
 /** Drawn from this camera distance in (world units); fully faded in at WILD_DIST * 0.7. */
@@ -118,30 +119,6 @@ function birdGeometry(): THREE.BufferGeometry {
   ]);
 }
 
-function boatGeometry(): THREE.BufferGeometry {
-  const hull: RGB = [255, 255, 255];
-  const inner: RGB = [150, 120, 84];
-  const cloth: RGB = [214, 200, 168];
-  return mergeParts([
-    part(box(0.07, 0.012, 0.022), hull, [0, -0.002, 0]),
-    part(cone(0.011, 0.02, 4), hull, [0.044, 0.004, 0], Math.PI / 4, [1, 1, 1], 0, -Math.PI / 2),
-    part(box(0.064, 0.003, 0.016), inner, [0, 0.009, 0]),
-    // A fisherman, seated, and a stubby mast with the sail furled on its yard.
-    part(cyl(0.004, 0.005, 0.012, 5), [120, 84, 60], [-0.016, 0.009, 0]),
-    part(new THREE.SphereGeometry(0.0035, 5, 4), [186, 148, 112], [-0.016, 0.024, 0]),
-    part(cyl(0.0012, 0.0012, 0.05, 4), [70, 52, 36], [0.01, 0.009, 0]),
-    part(cyl(0.0025, 0.0025, 0.034, 5), cloth, [0.01, 0.045, 0], 0, [1, 1, 1], Math.PI / 2),
-    // A net heaped in the stern.
-    part(
-      new THREE.IcosahedronGeometry(0.006, 0),
-      [96, 92, 70],
-      [-0.028, 0.011, 0.002],
-      0,
-      [1.4, 0.5, 1],
-    ),
-  ]);
-}
-
 // Coat colours (multiplying the white models).
 const HORSE_COATS: RGB[] = [
   [110, 72, 44],
@@ -164,12 +141,11 @@ const SHEEP_COATS: RGB[] = [
   [236, 230, 214],
   [120, 100, 84],
 ];
-const HULLS: RGB[] = [
-  [96, 66, 42],
-  [74, 56, 40],
-  [120, 84, 52],
-  [70, 82, 90],
-  [140, 60, 44],
+const HULLS: readonly RGB[] = [
+  [255, 250, 240],
+  [232, 214, 196],
+  [206, 214, 222],
+  [236, 190, 168],
 ];
 
 const Herd = { Horse: 0, Cattle: 1, Sheep: 2 } as const;
@@ -275,7 +251,7 @@ export class Wildlife {
     };
     birdMat.customProgramCacheKey = () => 'wild-birds';
     this.birds = new THREE.InstancedMesh(birdGeometry(), birdMat, MAX_BIRDS);
-    this.boatMesh = new THREE.InstancedMesh(boatGeometry(), mat, MAX_BOATS);
+    this.boatMesh = new THREE.InstancedMesh(fishingBoatGeometry(), mat, MAX_BOATS);
     this.boatMesh.castShadow = true;
     for (const im of [...this.animals, this.birds, this.boatMesh]) {
       im.count = 0;
@@ -523,7 +499,8 @@ export class Wildlife {
             heading = Math.atan2(-Math.cos(a) * dir, -Math.sin(a) * dir);
             speed = 0.08 * bt.circuit * 8;
           }
-          const bob = Math.sin(t * 1.6 + bt.seed * 30) * 0.003;
+          // (Riding high enough that the swell never washes over the open hull.)
+          const bob = 0.009 + Math.sin(t * 1.6 + bt.seed * 30) * 0.003;
           this.e.set(
             Math.sin(t * 1.2 + bt.seed * 17) * 0.08,
             heading,

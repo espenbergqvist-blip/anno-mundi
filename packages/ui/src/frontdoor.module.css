@@ -129,7 +129,7 @@
     box-shadow 0.12s ease;
 }
 .menuItem small {
-  font-size: 13px;
+  font-size: max(13px, calc(10.5px / var(--ui-scale, 1)));
   opacity: 0.75;
 }
 .menuItem:hover:not(:disabled),
@@ -142,7 +142,7 @@
 }
 .titleFoot {
   margin: 0;
-  font-size: 13px;
+  font-size: max(13px, calc(10.5px / var(--ui-scale, 1)));
   opacity: 0.75;
   text-shadow: 0 1px 2px #000;
 }
@@ -201,7 +201,7 @@
 }
 .hint {
   margin: 0;
-  font-size: 13px;
+  font-size: max(13px, calc(10.5px / var(--ui-scale, 1)));
   opacity: 0.75;
 }
 .back,
@@ -233,7 +233,7 @@
 .options select,
 .options input:not([type='checkbox']) {
   font: inherit;
-  font-size: 13px;
+  font-size: max(13px, calc(10.5px / var(--ui-scale, 1)));
   padding: 3px 4px;
   background: var(--input-bg);
   border: 1px solid #b59a62;
@@ -276,7 +276,7 @@
   flex-direction: column;
 }
 .realmName small {
-  font-size: 12px;
+  font-size: max(12px, calc(10.5px / var(--ui-scale, 1)));
   opacity: 0.7;
 }
 .swatch {
@@ -355,7 +355,7 @@
   color: var(--accent);
 }
 .provenance {
-  font-size: 11px;
+  font-size: max(11px, calc(10.5px / var(--ui-scale, 1)));
   padding: 1px 6px;
   border-radius: 8px;
   background: rgba(var(--line-rgb), 0.18);
@@ -370,7 +370,7 @@
 .columns h3,
 .seats h3 {
   margin: 10px 0 2px;
-  font-size: 13px;
+  font-size: max(13px, calc(10.5px / var(--ui-scale, 1)));
   text-transform: uppercase;
   letter-spacing: 0.08em;
   color: var(--ink-soft);
@@ -478,7 +478,7 @@
 }
 .tourRealm {
   margin: 0;
-  font-size: 13px;
+  font-size: max(13px, calc(10.5px / var(--ui-scale, 1)));
   letter-spacing: 0.08em;
   text-transform: uppercase;
   opacity: 0.8;
@@ -589,7 +589,7 @@
   line-height: 1.5;
 }
 .vignette figcaption {
-  font-size: 12px;
+  font-size: max(12px, calc(10.5px / var(--ui-scale, 1)));
   opacity: 0.65;
 }
 
@@ -700,7 +700,7 @@
   font-weight: 600;
 }
 .rollRow small {
-  font-size: 13px;
+  font-size: max(13px, calc(10.5px / var(--ui-scale, 1)));
   opacity: 0.7;
 }
 .rollNote {
@@ -770,7 +770,7 @@
   flex-direction: column;
   align-items: center;
   gap: 3px;
-  font-size: 12px;
+  font-size: max(12px, calc(10.5px / var(--ui-scale, 1)));
   line-height: 1.15;
   max-width: 100px;
   text-align: center;

@@ -175,6 +175,10 @@ void main() {
   }
 }
 
+/** Sets an army's legs going, or still again (armies.ts). */
+const walk = (obj: THREE.Object3D, on: boolean): void =>
+  (obj.userData['walk'] as ((on: boolean) => void) | undefined)?.(on);
+
 export class Marches {
   readonly group = new THREE.Group();
   private readonly marches = new Map<string, March>();
@@ -223,6 +227,7 @@ export class Marches {
       nextPuff: 0,
       ...(onDone ? { onDone } : {}),
     });
+    walk(obj, true);
     this.step(this.marches.get(id)!, now);
   }
 
@@ -333,6 +338,7 @@ export class Marches {
   }
 
   private finish(m: March): void {
+    walk(m.obj, false);
     const end = m.pts[m.pts.length - 1]!;
     m.entry.x = end.x;
     m.entry.z = end.z;

@@ -41,6 +41,26 @@ interface Route {
   b: string;
 }
 
+/** The roads' shape while it is being made: what is left to draw and how far it has come. */
+interface RoadMesh {
+  list: { pts: [number, number][]; level: number }[];
+  next: number;
+  v: number;
+  i: number;
+  P: Float32Array;
+  S: Float32Array;
+  C: Float32Array;
+  I: Uint32Array;
+}
+
+/** Linear colours (shown brighter on screen) and width: pale stone, packed earth, worn track. */
+const roadColour = (level: number): readonly [number, number, number, number] =>
+  level >= 2
+    ? [0.42, 0.38, 0.31, 1.35]
+    : level === 1
+      ? [0.34, 0.25, 0.155, 1.05]
+      : [0.3, 0.215, 0.13, 0.75];
+
 export class RoadNetwork {
   private readonly map: MapInput;
   private readonly f: HeightField;
@@ -210,11 +230,16 @@ void main() {
       const [from, to] = r.a < r.b ? [r.from, r.to] : [r.to, r.from];
       this.seaRoutes.set(this.key(r.a, r.b), this.route(from, to, this.seaCost, 10, 200, 40000));
     }
-    if (this.dirtyMesh && (!this.queue.length || performance.now() - t0 < budgetMs)) {
-      this.rebuild();
+    if (this.dirtyMesh && !this.queue.length) {
+      this.pending = this.startMesh();
       this.dirtyMesh = false;
     }
-    return this.queue.length > 0 || this.seaQueue.length > 0;
+    const drawing = this.pending !== null;
+    if (this.pending && this.drawSome(this.pending, t0 + budgetMs)) {
+      this.showMesh(this.pending);
+      this.pending = null;
+    }
+    return this.queue.length > 0 || this.seaQueue.length > 0 || drawing;
   }
 
   /** A* over the tile grid between two settlement tiles, within a box around them. */
@@ -380,23 +405,37 @@ void main() {
     return out;
   }
 
-  private rebuild(): void {
-    const P: number[] = [];
-    const S: number[] = [];
-    const C: number[] = [];
-    const I: number[] = [];
-    const colour = (level: number): [number, number, number, number] =>
-      // Linear colours (shown brighter on screen): pale stone, packed earth, worn track.
-      level >= 2
-        ? [0.42, 0.38, 0.31, 1.35]
-        : level === 1
-          ? [0.34, 0.25, 0.155, 1.05]
-          : [0.3, 0.215, 0.13, 0.75];
-    for (const [k, r] of this.routes) {
-      if (!r) continue;
-      const [cr, cg, cb, wf] = colour(this.levels.get(k) ?? 0);
-      const pts = r.pts;
-      const base = P.length / 3;
+  /** The roads' shape being made, a little in each picture (all at once held one up for 90 ms). */
+  private pending: RoadMesh | null = null;
+
+  private startMesh(): RoadMesh {
+    const list = [...this.routes].flatMap(([k, r]) =>
+      r ? [{ pts: r.pts, level: this.levels.get(k) ?? 0 }] : [],
+    );
+    let points = 0;
+    let steps = 0;
+    for (const r of list) {
+      points += r.pts.length;
+      steps += Math.max(0, r.pts.length - 1);
+    }
+    return {
+      list,
+      next: 0,
+      v: 0,
+      i: 0,
+      P: new Float32Array(points * 9),
+      S: new Float32Array(points * 9),
+      C: new Float32Array(points * 9),
+      I: new Uint32Array(steps * 12),
+    };
+  }
+
+  /** Draws roads until `until` (ms); true when all are done. */
+  private drawSome(m: RoadMesh, until: number): boolean {
+    while (m.next < m.list.length) {
+      const { pts, level } = m.list[m.next++]!;
+      const [cr, cg, cb, wf] = roadColour(level);
+      const base = m.v;
       for (let i = 0; i < pts.length; i++) {
         const [x, z] = pts[i]!;
         const u = pts[Math.max(0, i - 1)]!;
@@ -408,37 +447,49 @@ void main() {
         dz /= len;
         const y = Math.max(0.004, groundAt(this.f, x, z));
         for (const s of [1, 0, -1]) {
-          P.push(x, y, z);
-          S.push(dz * s, -dx * s, wf);
-          C.push(cr, cg, cb);
+          const o = m.v * 3;
+          m.P[o] = x;
+          m.P[o + 1] = y;
+          m.P[o + 2] = z;
+          m.S[o] = dz * s;
+          m.S[o + 1] = -dx * s;
+          m.S[o + 2] = wf;
+          m.C[o] = cr;
+          m.C[o + 1] = cg;
+          m.C[o + 2] = cb;
+          m.v++;
         }
         if (i > 0) {
           const p0 = base + (i - 1) * 3;
           const p1 = base + i * 3;
-          for (const [m, n] of [
-            [0, 1],
-            [1, 2],
-          ] as const)
-            I.push(p0 + m, p1 + m, p0 + n, p0 + n, p1 + m, p1 + n);
+          for (const e of [0, 1]) {
+            m.I.set([p0 + e, p1 + e, p0 + e + 1, p0 + e + 1, p1 + e, p1 + e + 1], m.i);
+            m.i += 6;
+          }
         }
       }
+      if (performance.now() >= until) break;
     }
+    return m.next >= m.list.length;
+  }
+
+  private showMesh(m: RoadMesh): void {
     if (this.mesh) {
       this.group.remove(this.mesh, this.twin!);
       this.mesh.geometry.dispose();
       this.mesh = this.twin = null;
     }
-    if (!I.length) return;
+    if (!m.i) return;
     const g = new THREE.BufferGeometry();
-    g.setAttribute('position', new THREE.Float32BufferAttribute(P, 3));
-    g.setAttribute('side', new THREE.Float32BufferAttribute(S, 3));
-    g.setAttribute('color', new THREE.Float32BufferAttribute(C, 3));
-    g.setIndex(I);
+    g.setAttribute('position', new THREE.BufferAttribute(m.P, 3));
+    g.setAttribute('side', new THREE.BufferAttribute(m.S, 3));
+    g.setAttribute('color', new THREE.BufferAttribute(m.C, 3));
+    g.setIndex(new THREE.BufferAttribute(m.I, 1));
     this.mesh = new THREE.Mesh(g, this.material);
     this.twin = new THREE.Mesh(g, this.material);
-    for (const m of [this.mesh, this.twin]) {
-      m.frustumCulled = false;
-      m.renderOrder = 2;
+    for (const o of [this.mesh, this.twin]) {
+      o.frustumCulled = false;
+      o.renderOrder = 2;
     }
     this.group.add(this.mesh, this.twin);
   }

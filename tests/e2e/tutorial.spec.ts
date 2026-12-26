@@ -25,6 +25,10 @@ async function endTurn(page: Page) {
   await expect(page.getByTestId('turn')).not.toHaveText(before ?? '', { timeout: 30_000 });
   const summary = page.getByTestId('turn-summary');
   if (await summary.isVisible()) await page.keyboard.press('Escape');
+  // A story card may lie over the middle of the map: put it off, as a player would.
+  const later = page.getByTestId('story-later');
+  await later.waitFor({ timeout: 3000 }).catch(() => {});
+  if (await later.isVisible()) await later.click();
 }
 
 /** Phase 8 acceptance: the tutorial walks through the first 5 turns. */

@@ -1,11 +1,23 @@
 /**
  * Siege camps (Phase 14b, display only): around a besieged town, the besiegers' tents with
- * pennants in their realm's colour, two or three siege engines facing the walls, and campfires
+ * pennants in their realm's colour, the siege works built so far (Phase 18e: timber, then ladders and
+ * screens, trebuchets, a ram, towers), and campfires
  * whose smoke rises with the towns' (same puffs, smoke.ts). Built in world units around the
  * town's centre; placed on land only.
  */
 import * as THREE from 'three';
-import { box, cloth, cone, cyl, mergeParts, part, swayMaterial, type RGB } from './geometry.ts';
+import {
+  box,
+  cloth,
+  cone,
+  cyl,
+  gable,
+  mergeParts,
+  part,
+  swayMaterial,
+  type RGB,
+} from './geometry.ts';
+import { limb, trebuchet } from './soldiers.ts';
 import { groundAt, heightAt, type HeightField } from './heights.ts';
 import { buildSmoke, type SmokeSource } from './smoke.ts';
 
@@ -17,6 +29,10 @@ const CANVAS: RGB[] = [
 ];
 const WOOD: RGB = [104, 72, 44];
 const DARK_WOOD: RGB = [74, 52, 34];
+const PLANK: RGB = [138, 104, 68];
+const HIDE: RGB = [122, 92, 66];
+const WICKER: RGB = [164, 134, 86];
+const IRON: RGB = [92, 94, 98];
 const FIRE: RGB = [255, 150, 60];
 const ASH: RGB = [60, 54, 50];
 /** Camp pieces are drawn larger than life, like the towns (which are 2.2 times larger). */
@@ -31,43 +47,209 @@ function unit(seed: number, i: number): number {
   return (h >>> 0) / 4294967296;
 }
 
-/** A trebuchet: frame, beam and counterweight, facing `toward` (radians, the walls). */
-function engine(at: [number, number, number], toward: number): THREE.BufferGeometry[] {
-  const [x, y, z] = at;
+/** Parts drawn facing +x, turned to face `toward` (radians) and moved to `at`. */
+function facing(
+  parts: THREE.BufferGeometry[],
+  at: readonly [number, number, number],
+  toward: number,
+): THREE.BufferGeometry[] {
+  const m = new THREE.Matrix4().makeRotationY(-toward).setPosition(...at);
+  for (const g of parts) g.applyMatrix4(m);
+  return parts;
+}
+
+/** A pile of cut timber: works begun but nothing standing yet. */
+function timber(s: number): THREE.BufferGeometry[] {
   const out: THREE.BufferGeometry[] = [];
-  const s = 0.9 * K;
-  const rot = -toward;
-  const local = (dx: number, dz: number): [number, number] => [
-    x + Math.cos(toward) * dx - Math.sin(toward) * dz,
-    z + Math.sin(toward) * dx + Math.cos(toward) * dz,
-  ];
-  // Two A-frames either side and the base.
-  for (const side of [-1, 1]) {
-    const [px, pz] = local(0, side * 0.014 * s);
-    out.push(part(box(0.05 * s, 0.006 * s, 0.006 * s), WOOD, [px, y, pz], rot));
-    out.push(part(box(0.006 * s, 0.05 * s, 0.006 * s), WOOD, [px, y, pz], rot));
-  }
-  // The throwing beam, raised toward the walls, and its counterweight.
-  const [bx, bz] = local(0, 0);
-  out.push(
-    part(
-      box(0.075 * s, 0.004 * s, 0.004 * s),
-      DARK_WOOD,
-      [bx, y + 0.048 * s, bz],
-      rot,
-      [1, 1, 1],
-      0,
-      0.5,
-    ),
-  );
-  const [cx, cz] = local(-0.024 * s, 0);
-  out.push(part(box(0.014 * s, 0.014 * s, 0.014 * s), DARK_WOOD, [cx, y + 0.02 * s, cz], rot));
+  for (let r = 0; r < 3; r++)
+    for (let i = 0; i < 4 - r; i++) {
+      const z = (i - (3 - r) / 2) * 0.011 * s;
+      const y = (0.0055 + r * 0.0095) * s;
+      out.push(limb([-0.04 * s, y, z], [0.04 * s, y, z], 0.0053 * s, 0.0045 * s, WOOD, 6));
+    }
   return out;
 }
 
+/** Ladders leaning on a frame. */
+function ladders(s: number): THREE.BufferGeometry[] {
+  const out: THREE.BufferGeometry[] = [];
+  for (const q of [-1, 0, 1]) {
+    const z = q * 0.034 * s;
+    for (const d of [-0.007, 0.007])
+      out.push(
+        limb(
+          [-0.03 * s, 0, z + d * s],
+          [0.012 * s, 0.1 * s, z + d * s],
+          0.0018 * s,
+          0.0018 * s,
+          WOOD,
+          4,
+        ),
+      );
+    for (let k = 1; k < 8; k++)
+      out.push(
+        limb(
+          [(-0.03 + k * 0.00525) * s, k * 0.0125 * s, z - 0.007 * s],
+          [(-0.03 + k * 0.00525) * s, k * 0.0125 * s, z + 0.007 * s],
+          0.0011 * s,
+          0.0011 * s,
+          WOOD,
+          3,
+        ),
+      );
+  }
+  out.push(
+    limb(
+      [0.012 * s, 0.092 * s, -0.05 * s],
+      [0.012 * s, 0.092 * s, 0.05 * s],
+      0.0024 * s,
+      0.0024 * s,
+      DARK_WOOD,
+      5,
+    ),
+  );
+  for (const q of [-1, 1])
+    out.push(
+      limb(
+        [0.026 * s, 0, q * 0.048 * s],
+        [0.012 * s, 0.094 * s, q * 0.048 * s],
+        0.0024 * s,
+        0.0024 * s,
+        DARK_WOOD,
+        5,
+      ),
+    );
+  return out;
+}
+
+const wheel = (x: number, z: number, r: number): THREE.BufferGeometry =>
+  part(
+    new THREE.CylinderGeometry(r, r, r * 0.35, 12),
+    DARK_WOOD,
+    [x, r, z],
+    0,
+    [1, 1, 1],
+    Math.PI / 2,
+  );
+
+/** A battering ram under its hide roof, on wheels. */
+function ram(s: number): THREE.BufferGeometry[] {
+  const out: THREE.BufferGeometry[] = [];
+  for (const x of [-0.04, 0.04])
+    for (const q of [-1, 1]) {
+      out.push(wheel(x * s, q * 0.03 * s, 0.012 * s));
+      out.push(
+        limb(
+          [x * s, 0.012 * s, q * 0.025 * s],
+          [x * s, 0.05 * s, q * 0.022 * s],
+          0.0028 * s,
+          0.0028 * s,
+          WOOD,
+          5,
+        ),
+      );
+    }
+  // The roof of hides, steep so stones roll off.
+  out.push(part(gable(0.12 * s, 0.07 * s, 0.032 * s), HIDE, [0, 0.046 * s, 0]));
+  out.push(
+    limb([-0.058 * s, 0.031 * s, 0], [0.078 * s, 0.031 * s, 0], 0.0062 * s, 0.0062 * s, WOOD, 7),
+  );
+  out.push(
+    limb([0.078 * s, 0.031 * s, 0], [0.092 * s, 0.031 * s, 0], 0.0078 * s, 0.0045 * s, IRON, 7),
+  );
+  return out;
+}
+
+/** A wheeled siege tower: storeys narrowing upward, hides on its face and a bridge to let down. */
+function tower(s: number, pennant: RGB): THREE.BufferGeometry[] {
+  const out: THREE.BufferGeometry[] = [];
+  for (const x of [-0.03, 0.03])
+    for (const q of [-1, 1]) out.push(wheel(x * s, q * 0.04 * s, 0.014 * s));
+  for (let k = 0; k < 4; k++) {
+    const w = (0.08 - k * 0.008) * s;
+    const y = (0.016 + k * 0.045) * s;
+    out.push(part(box(w, 0.043 * s, w * 0.92), k % 2 ? WOOD : PLANK, [0, y, 0]));
+    out.push(part(box(w * 1.05, 0.004 * s, w * 0.98), DARK_WOOD, [0, y + 0.042 * s, 0]));
+    // Hides over the front, and loopholes at the sides.
+    out.push(part(box(0.003 * s, 0.036 * s, w * 0.8), HIDE, [w / 2 + 0.001 * s, y + 0.003 * s, 0]));
+    for (const q of [-1, 1])
+      out.push(
+        part(box(0.008 * s, 0.014 * s, 0.002 * s), DARK_WOOD, [0, y + 0.016 * s, q * w * 0.461]),
+      );
+  }
+  const top = 0.196 * s;
+  for (const q of [-1, 1])
+    out.push(part(box(0.056 * s, 0.014 * s, 0.003 * s), WOOD, [0, top, q * 0.026 * s]));
+  // The bridge, still raised.
+  out.push(
+    limb(
+      [0.03 * s, top - 0.002 * s, 0],
+      [0.04 * s, top + 0.036 * s, 0],
+      0.0026 * s,
+      0.0026 * s,
+      DARK_WOOD,
+      4,
+    ),
+  );
+  out.push(
+    part(
+      box(0.004 * s, 0.038 * s, 0.044 * s),
+      PLANK,
+      [0.034 * s, top - 0.002 * s, 0],
+      0,
+      [1, 1, 1],
+      0,
+      -0.24,
+    ),
+  );
+  out.push(
+    limb([-0.02 * s, top, 0], [-0.02 * s, top + 0.05 * s, 0], 0.0016 * s, 0.0016 * s, DARK_WOOD, 4),
+  );
+  out.push(
+    cloth(box(0.0016 * s, 0.016 * s, 0.034 * s), pennant, [-0.02 * s, top + 0.033 * s, 0.017 * s]),
+  );
+  return out;
+}
+
+/** A wicker screen that shelters archers. */
+function mantlet(s: number): THREE.BufferGeometry[] {
+  return [
+    part(box(0.004 * s, 0.036 * s, 0.05 * s), WICKER, [0, 0.002 * s, 0], 0, [1, 1, 1], 0, 0.16),
+    limb(
+      [-0.024 * s, 0, 0.014 * s],
+      [-0.004 * s, 0.028 * s, 0.014 * s],
+      0.0016 * s,
+      0.0016 * s,
+      WOOD,
+      4,
+    ),
+    limb(
+      [-0.024 * s, 0, -0.014 * s],
+      [-0.004 * s, 0.028 * s, -0.014 * s],
+      0.0016 * s,
+      0.0016 * s,
+      WOOD,
+      4,
+    ),
+  ];
+}
+
+/** What stands ready at each stage of the siege works (0–4). Exported for tests. */
+export const siegeStage = (worksPct: number): 0 | 1 | 2 | 3 | 4 =>
+  worksPct >= 100 ? 4 : worksPct >= 67 ? 3 : worksPct >= 34 ? 2 : worksPct > 0 ? 1 : 0;
+type Work = 'timber' | 'ladders' | 'mantlet' | 'trebuchet' | 'ram' | 'tower';
+export const WORKS_AT: readonly (readonly Work[])[] = [
+  ['timber', 'timber'],
+  ['timber', 'ladders', 'mantlet', 'mantlet'],
+  ['ladders', 'mantlet', 'trebuchet', 'mantlet', 'timber'],
+  ['ladders', 'trebuchet', 'mantlet', 'ram', 'mantlet', 'trebuchet'],
+  ['ladders', 'trebuchet', 'tower', 'mantlet', 'ram', 'trebuchet', 'tower', 'ladders'],
+];
+
 /**
  * The camp around a town at world `x`, `z` with radius `radius` (world units). `color` is the
- * besiegers' colour; `seed` varies the layout. Positions are absolute (y from the ground).
+ * besiegers' colour; `seed` varies the layout; `works` is how much of the siege works the walls
+ * call for stands ready, in per cent: the camp shows it. Positions are absolute (y from the ground).
  */
 export function siegeCamp(
   field: HeightField,
@@ -76,6 +258,7 @@ export function siegeCamp(
   radius: number,
   color: string,
   seed: number,
+  works = 60,
 ): THREE.Group {
   const banner = new THREE.Color(color);
   const pennant: RGB = [banner.r * 255, banner.g * 255, banner.b * 255];
@@ -121,14 +304,52 @@ export function siegeCamp(
     // (Smoke puffs start 0.1 above their source and spread over a town-sized area: kept small.)
     smoke.push({ x: px, y: y - 0.08, z: pz, count: 1, seed: seed + i });
   }
-  // Siege engines facing the walls.
-  for (let i = 0; i < 3; i++) {
-    const a = (i / 3) * Math.PI * 2 + unit(seed, i + 300) * 1.2;
-    const d = radius * 1.12 + 0.02;
+  // The works built so far, facing the walls (Phase 18e).
+  const ready = WORKS_AT[siegeStage(works)]!;
+  ready.forEach((w, i) => {
+    const a = (i / ready.length) * Math.PI * 2 + unit(seed, i + 300) * 0.5;
+    const d = radius * 1.12 + (w === 'timber' ? 0.1 : 0.03);
+    const px = x + Math.cos(a) * d;
+    const pz = z + Math.sin(a) * d;
+    if (!land(px, pz)) return;
+    const s = K * 0.62;
+    const made =
+      w === 'timber'
+        ? timber(s)
+        : w === 'ladders'
+          ? ladders(s)
+          : w === 'mantlet'
+            ? mantlet(s * 1.2)
+            : w === 'ram'
+              ? ram(s)
+              : w === 'tower'
+                ? tower(s * 0.72, pennant)
+                : trebuchet(0, 0, s * 1.15);
+    parts.push(...facing(made, [px, groundAt(field, px, pz), pz], a + Math.PI));
+  });
+  // Sharpened stakes between the camp and the open country.
+  for (let i = 0; i < 40; i++) {
+    const a = (i / 40) * Math.PI * 2;
+    if (unit(seed, i + 400) < 0.35) continue;
+    const d = ring + 0.27;
     const px = x + Math.cos(a) * d;
     const pz = z + Math.sin(a) * d;
     if (!land(px, pz)) continue;
-    parts.push(...engine([px, groundAt(field, px, pz), pz], a + Math.PI));
+    const y = groundAt(field, px, pz);
+    for (const k of [-1, 0, 1]) {
+      const sx = px - Math.sin(a) * k * 0.022;
+      const sz = pz + Math.cos(a) * k * 0.022;
+      parts.push(
+        limb(
+          [sx, y - 0.01, sz],
+          [sx + Math.cos(a) * 0.022, y + 0.042, sz + Math.sin(a) * 0.022],
+          0.0034,
+          0.0008,
+          DARK_WOOD,
+          4,
+        ),
+      );
+    }
   }
   const g = new THREE.Group();
   if (parts.length) {

@@ -9,7 +9,7 @@ import { mkdirSync } from 'node:fs';
 import { join } from 'node:path';
 import { ROOT } from './lib/loadData.ts';
 
-const out = join(ROOT, 'docs/mockups/phase13a');
+const out = process.argv[2] ?? join(ROOT, 'docs/mockups/phase13a');
 mkdirSync(out, { recursive: true });
 
 const server = await preview({

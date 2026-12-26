@@ -42,6 +42,8 @@ export interface Marker {
   besieged?: boolean;
   /** Phase 14b: the besieger's colour (the siege camp's pennants on the 3D map). */
   siegeColor?: string;
+  /** Phase 18e: siege works ready, in per cent of what storming the walls takes (3D map). */
+  siegeWorks?: number;
   /** Phase 17b-2 (N10): a content town (bunting, warm lights, cheerful sounds) or a rioting one
    * (fires, smoke, an unrest mark, an angry crowd). Unset: an ordinary town. */
   mood?: TownMood;
@@ -139,6 +141,10 @@ export interface ArmyMarker {
   ghost?: boolean;
   /** Phase 14b: the route walked since the map last showed it, from the old tile to `col`/`row`. */
   trail?: readonly { col: number; row: number }[];
+  /** Phase 18e: struck by the weather this turn: a storm at sea, a sandstorm, a blizzard (3D map). */
+  struck?: 'storm' | 'sand' | 'cold';
+  /** Phase 18e: the faith whose holy war the army's realm has joined (a pennant on its standard). */
+  holy?: string;
   /** Phase 14b: the owner's emblem as an image URL, shown on the army's banner (3D map). */
   emblem?: string;
 }

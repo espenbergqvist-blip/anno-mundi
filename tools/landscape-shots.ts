@@ -93,6 +93,46 @@ function straightRoute(a: [number, number], b: [number, number], dangerFrom: num
   return { tiles, reachable: 40, dangerFrom };
 }
 
+const FOOT = ['spear', 'spear', 'infantry', 'infantry', 'archer'];
+/** Phase 18e: armies of five cultures side by side on the plain north of Thessaloniki. */
+const HOSTS = [
+  {
+    col: 812,
+    row: 116,
+    color: '#b03a2e',
+    group: 'latin_west',
+    holy: 'latin_christianity',
+    units: 12,
+    kinds: [...FOOT, 'cavalry', 'cavalry', 'siege'],
+  },
+  {
+    col: 813,
+    row: 117,
+    color: '#7a2a8a',
+    group: 'byzantine_caucasus',
+    units: 9,
+    kinds: [...FOOT, 'cavalry', 'cavalry'],
+    royal: true,
+  },
+  {
+    col: 814,
+    row: 116,
+    color: '#1e8449',
+    group: 'steppe',
+    units: 8,
+    kinds: ['horseArcher', 'horseArcher', 'cavalry'],
+  },
+  {
+    col: 815,
+    row: 117,
+    color: '#c98a1b',
+    group: 'south_asia',
+    units: 14,
+    kinds: [...FOOT, 'cavalry', 'elephant', 'elephant'],
+  },
+  { col: 814, row: 118, color: '#2e6da4', group: 'east_asia', units: 4, kinds: FOOT },
+];
+
 type Season = 'spring' | 'summer' | 'autumn' | 'winter';
 /** A shot may preview a season (display only): the season's colours and its snow (north, south). */
 const SHOTS: {
@@ -113,6 +153,8 @@ const SHOTS: {
   cinematic?: { events: unknown[]; years?: [number, number] };
   /** Fleets to show instead of the game's armies (pictures only; such shots go last). */
   fleets?: { col: number; row: number; color: string; group: string; culture: string }[];
+  /** Phase 18e: armies to show instead of the game's (pictures only). */
+  armies?: Record<string, unknown>[];
   /** Phase 17c-2: a route preview to draw (pictures only). */
   path?: { tiles: { col: number; row: number }[]; reachable: number; dangerFrom?: number };
 }[] = [
@@ -352,6 +394,50 @@ const SHOTS: {
   { name: 'grassland_herds', where: at(78.0, 20.0), ppt: 200, gfx: { fog: false } },
   { name: 'fishing_coast', where: at(22.95, 40.55), ppt: 240, gfx: { fog: false } },
   { name: 'trade_ships', where: at(5.0, 43.0), ppt: 120, gfx: { fog: false } },
+  // Phase 18e: armies, siege works as they grow, and the weather that strikes.
+  { name: 'e18_armies', where: [813.9, 117.3], ppt: 330, gfx: { fog: false }, armies: HOSTS },
+  { name: 'e18_armies_mid', where: [813.9, 117.3], ppt: 70, gfx: { fog: false }, armies: HOSTS },
+  { name: 'e18_armies_far', where: [813.9, 117.3], ppt: 22, gfx: { fog: false }, armies: HOSTS },
+  ...[0, 20, 50, 80, 100].map((w) => ({
+    name: `e18_siege_${w}`,
+    where: at(22.95, 40.64),
+    ppt: 300,
+    gfx: { siege: 'thessaloniki', siegeWorks: w },
+  })),
+  {
+    name: 'e18_struck',
+    where: [820.6, 130.4],
+    ppt: 220,
+    gfx: { fog: false },
+    armies: [
+      {
+        col: 820,
+        row: 130,
+        fleet: true,
+        units: 6,
+        color: '#7a2a8a',
+        group: 'byzantine_caucasus',
+        struck: 'storm',
+      },
+      { col: 822, row: 131, fleet: true, units: 2, color: '#b03a2e', group: 'latin_west' },
+    ],
+  },
+  {
+    name: 'e18_rain',
+    where: at(27, 43.6),
+    ppt: 60,
+    season: 'winter',
+    snow: [-1, -1],
+    gfx: { fog: false },
+  },
+  {
+    name: 'e18_snowfall',
+    where: at(27, 47),
+    ppt: 60,
+    season: 'winter',
+    snow: [2, -1],
+    gfx: { fog: false },
+  },
   // A dromon, a cog, an outrigger canoe and a Polynesian outrigger in the Aegean, side by side.
   {
     name: 'ships_gallery',
@@ -451,6 +537,11 @@ try {
         list,
       );
     }
+    if (s.armies)
+      await page.evaluate(
+        (l) => (window as unknown as { __anno: { view: View } }).__anno.view.setArmies(l),
+        s.armies.map((a, i) => ({ id: `shot_army_${i}`, units: 8, spent: false, ...a })),
+      );
     if (s.path)
       await page.evaluate(
         (p) =>

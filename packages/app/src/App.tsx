@@ -248,6 +248,7 @@ import {
   evictedNotices,
   militaryLines,
   noteLosses,
+  struckBy,
   warsOn,
   type FallenView,
   type LastLosses,
@@ -1096,6 +1097,8 @@ export function App({ map, worker }: { map: MapInput; worker: Comlink.Remote<Wor
   } | null>(null);
   const prevBesieged = useRef<string[]>([]);
   const [flashes, setFlashes] = useState<Record<string, string>>({});
+  // Phase 18e: the player's armies and fleets the weather struck this turn, shown on the 3D map.
+  const struckRef = useRef<Record<string, 'storm' | 'sand' | 'cold'>>({});
   const [notices, setNotices] = useState<NoticeView[]>([]);
   useEffect(() => {
     if (!game) return;
@@ -1199,7 +1202,12 @@ export function App({ map, worker }: { map: MapInput; worker: Comlink.Remote<Wor
               major: capitals.has(id) || s.greatCity,
               rank: s.tier,
               besieged: besieged.has(id),
-              ...(game.besiegers[id] ? { siegeColor: factionColor(game.besiegers[id]) } : {}),
+              ...(game.besiegers[id]
+                ? {
+                    siegeColor: factionColor(game.besiegers[id]),
+                    siegeWorks: game.siegeWorks[id] ?? 0,
+                  }
+                : {}),
               ...(game.moods[id] ? { mood: game.moods[id] } : {}),
               ...(flashes[id] ? { flash: flashes[id] } : {}),
               look: withCapital(liveLook(id, now[id]), capitals.has(id)),
@@ -1689,6 +1697,7 @@ export function App({ map, worker }: { map: MapInput; worker: Comlink.Remote<Wor
         });
       } else {
         setSummary(buildSummary(r.view));
+        struckRef.current = resolved ? struckBy(r.events, r.view.playerFactionId) : {};
         const hits = resolved ? attacksOn(r.events, r.view.playerFactionId, r.view.turn) : [];
         setAttacks(hits);
         // Review B4: the turn replays the player's own orders, so a war they declared during the turn
@@ -1852,7 +1861,13 @@ export function App({ map, worker }: { map: MapInput; worker: Comlink.Remote<Wor
         armiesRef.current = list;
         // Phase 14b: banners carry the realm's emblem on the 3D map.
         viewRef.current?.setArmies(
-          settings.map === '3d' ? list.map((a) => ({ ...a, emblem: emblemUrl(a.owner) })) : list,
+          settings.map === '3d'
+            ? list.map((a) => ({
+                ...a,
+                emblem: emblemUrl(a.owner),
+                ...(struckRef.current[a.id] ? { struck: struckRef.current[a.id] } : {}),
+              }))
+            : list,
         );
       }
     });

@@ -8,8 +8,8 @@
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: 8px;
-  padding: 8px 14px;
+  gap: 5px;
+  padding: 5px 10px;
   background: linear-gradient(to bottom, rgba(var(--bar-rgb), 0.94), rgba(var(--bar-rgb), 0.82));
   color: var(--ink-light);
   border-bottom: 1px solid var(--gold-dim);
@@ -23,12 +23,17 @@
   margin-right: 8px;
 }
 .date {
-  font-size: 18px;
-  min-width: 170px;
+  font-size: 17px;
+  min-width: 150px;
 }
 .turnNo {
-  font-size: 13px;
+  font-size: max(13px, calc(10.5px / var(--ui-scale, 1)));
   opacity: 0.75;
+}
+/* Phase 18e: on a narrower bar the game's name and the pace give way, so more of the map shows. */
+.topBar[data-tight='1'] .title,
+.topBar[data-tight='1'] .pace {
+  display: none;
 }
 .spacer {
   flex: 1;
@@ -79,7 +84,7 @@
   composes: panel;
   top: calc(var(--topbar-h, 52px) + 8px);
   right: 12px;
-  width: 394px;
+  width: 372px;
   max-height: calc(100vh / var(--ui-scale, 1) - var(--topbar-h, 52px) - 24px);
   overflow-y: auto;
   /* The height limit includes padding and border (it ran 8 px past the screen's foot). */
@@ -135,7 +140,7 @@
   margin: 0 0 10px;
 }
 .tag {
-  font-size: 12px;
+  font-size: max(12px, calc(10.5px / var(--ui-scale, 1)));
   padding: 2px 8px;
   border-radius: 10px;
   background: rgba(var(--line-rgb), 0.12);
@@ -149,7 +154,7 @@
 }
 .provRow {
   margin: 0 0 8px;
-  font-size: 13px;
+  font-size: max(13px, calc(10.5px / var(--ui-scale, 1)));
 }
 .provLabel {
   font-weight: bold;
@@ -157,7 +162,7 @@
 }
 .badge {
   display: inline-block;
-  font-size: 11px;
+  font-size: max(11px, calc(10.5px / var(--ui-scale, 1)));
   padding: 1px 6px;
   border-radius: 3px;
   margin-right: 4px;
@@ -193,9 +198,9 @@
 .legend {
   composes: panel;
   left: 12px;
-  bottom: 160px;
+  bottom: 124px;
   padding: 10px 12px;
-  font-size: 13px;
+  font-size: max(13px, calc(10.5px / var(--ui-scale, 1)));
   width: 230px;
 }
 .legend h3 {
@@ -215,7 +220,7 @@
 }
 .legendNote {
   margin: 8px 0 0;
-  font-size: 11px;
+  font-size: max(11px, calc(10.5px / var(--ui-scale, 1)));
   opacity: 0.75;
 }
 .list .townPick {
@@ -238,7 +243,7 @@
   composes: button;
   position: absolute;
   left: 12px;
-  bottom: 160px;
+  bottom: 124px;
   z-index: 5;
   background: rgba(var(--bar-rgb), 0.85);
 }
@@ -246,8 +251,8 @@
   position: absolute;
   left: 12px;
   bottom: 12px;
-  width: 360px;
-  height: 128px;
+  width: 288px;
+  height: 102px;
   border: 1px solid var(--gold-dim);
   box-shadow: 0 4px 16px rgba(0, 0, 0, 0.5);
   cursor: crosshair;
@@ -275,7 +280,7 @@
   right: 12px;
   color: var(--ink-light);
   font-family: var(--serif);
-  font-size: 13px;
+  font-size: max(13px, calc(10.5px / var(--ui-scale, 1)));
   text-shadow: 0 1px 2px #000;
   pointer-events: none;
   z-index: 4;
@@ -285,14 +290,14 @@
   bottom: 12px;
   right: 12px;
   /* Phase 12b: one line that stops short of the minimap, ending in … when the text is long. */
-  left: 390px;
+  left: 318px;
   text-align: right;
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
   color: var(--ink-light);
   font-family: var(--sans);
-  font-size: 12px;
+  font-size: max(12px, calc(10.5px / var(--ui-scale, 1)));
   opacity: 0.75;
   text-shadow: 0 1px 2px #000;
   z-index: 4;
@@ -304,7 +309,7 @@
   background: rgba(0, 0, 0, 0.75);
   color: #9fe29f;
   font-family: ui-monospace, Menlo, monospace;
-  font-size: 12px;
+  font-size: max(12px, calc(10.5px / var(--ui-scale, 1)));
   padding: 8px 10px;
   border-radius: 4px;
   z-index: 20;
@@ -394,11 +399,11 @@
 }
 .slotMeta {
   flex: 1;
-  font-size: 12px;
+  font-size: max(12px, calc(10.5px / var(--ui-scale, 1)));
   opacity: 0.75;
 }
 .note {
-  font-size: 13px;
+  font-size: max(13px, calc(10.5px / var(--ui-scale, 1)));
   opacity: 0.8;
 }
 .banner {
@@ -463,7 +468,7 @@
 .tab,
 .tabOn {
   font: inherit;
-  font-size: 13px;
+  font-size: max(13px, calc(10.5px / var(--ui-scale, 1)));
   padding: 5px 10px;
   border: 1px solid transparent;
   border-bottom: none;
@@ -485,7 +490,7 @@
 .breakdown {
   width: 100%;
   border-collapse: collapse;
-  font-size: 13px;
+  font-size: max(13px, calc(10.5px / var(--ui-scale, 1)));
 }
 .breakdown td {
   padding: 2px 0;
@@ -512,20 +517,20 @@
   border: 1px solid var(--alert-line);
   border-radius: 4px;
   padding: 6px 8px;
-  font-size: 13px;
+  font-size: max(13px, calc(10.5px / var(--ui-scale, 1)));
 }
 .taxRow {
   display: flex;
   align-items: center;
   gap: 6px;
   flex-wrap: wrap;
-  font-size: 13px;
+  font-size: max(13px, calc(10.5px / var(--ui-scale, 1)));
   margin: 6px 0;
 }
 .chip,
 .chipOn {
   font: inherit;
-  font-size: 12px;
+  font-size: max(12px, calc(10.5px / var(--ui-scale, 1)));
   padding: 3px 9px;
   border-radius: 12px;
   border: 1px solid rgba(var(--line-rgb), 0.4);
@@ -542,13 +547,13 @@
   display: grid;
   grid-template-columns: 1fr;
   gap: 2px;
-  font-size: 13px;
+  font-size: max(13px, calc(10.5px / var(--ui-scale, 1)));
 }
 .list {
   list-style: none;
   margin: 0;
   padding: 0;
-  font-size: 13px;
+  font-size: max(13px, calc(10.5px / var(--ui-scale, 1)));
 }
 .list li {
   display: flex;
@@ -565,7 +570,7 @@
 }
 .smallButton {
   font: inherit;
-  font-size: 12px;
+  font-size: max(12px, calc(10.5px / var(--ui-scale, 1)));
   padding: 3px 9px;
   border-radius: 4px;
   border: 1px solid rgba(var(--line-rgb), 0.5);
@@ -604,7 +609,7 @@
 .summaryList {
   margin: 0;
   padding-left: 18px;
-  font-size: 13px;
+  font-size: max(13px, calc(10.5px / var(--ui-scale, 1)));
 }
 .summaryList li {
   margin: 3px 0;
@@ -651,7 +656,7 @@
 .importLabel {
   display: block;
   margin-top: 12px;
-  font-size: 13px;
+  font-size: max(13px, calc(10.5px / var(--ui-scale, 1)));
 }
 
 /* ---- Armies, battles, diplomacy (Phase 3) ---- */
@@ -748,7 +753,7 @@
   flex-wrap: wrap;
 }
 .bpRound {
-  font-size: 13px;
+  font-size: max(13px, calc(10.5px / var(--ui-scale, 1)));
   min-width: 8em;
   text-align: end;
 }
@@ -769,7 +774,7 @@
   display: flex;
   gap: 8px;
   align-items: flex-start;
-  font-size: 13px;
+  font-size: max(13px, calc(10.5px / var(--ui-scale, 1)));
   border: var(--hairline);
   border-radius: var(--radius-small);
   padding: 6px;
@@ -824,7 +829,7 @@
 }
 .casualties {
   width: 100%;
-  font-size: 13px;
+  font-size: max(13px, calc(10.5px / var(--ui-scale, 1)));
   border-collapse: collapse;
 }
 .casualties th {
@@ -921,7 +926,7 @@
   text-align: center;
 }
 .attrs dt {
-  font-size: 11px;
+  font-size: max(11px, calc(10.5px / var(--ui-scale, 1)));
   opacity: 0.7;
 }
 .attrs dd {
@@ -937,7 +942,7 @@
   gap: 4px;
 }
 .traitList li {
-  font-size: 12px;
+  font-size: max(12px, calc(10.5px / var(--ui-scale, 1)));
   padding: 1px 7px;
   border-radius: 10px;
   border: 1px solid rgba(var(--line-rgb), 0.35);
@@ -982,7 +987,7 @@
   margin-bottom: 8px;
 }
 .genLabel {
-  font-size: 12px;
+  font-size: max(12px, calc(10.5px / var(--ui-scale, 1)));
   opacity: 0.65;
   margin-bottom: 3px;
 }
@@ -1011,7 +1016,7 @@
   border-color: var(--accent);
 }
 .personName {
-  font-size: 12px;
+  font-size: max(12px, calc(10.5px / var(--ui-scale, 1)));
   line-height: 1.15;
   text-align: center;
   overflow-wrap: anywhere;
@@ -1020,12 +1025,12 @@
   display: flex;
   gap: 8px;
   align-items: center;
-  font-size: 13px;
+  font-size: max(13px, calc(10.5px / var(--ui-scale, 1)));
   margin: 6px 0;
 }
 .postRow select {
   font: inherit;
-  font-size: 13px;
+  font-size: max(13px, calc(10.5px / var(--ui-scale, 1)));
   max-width: 200px;
 }
 .line_family,
@@ -1044,7 +1049,7 @@
 
 .leaderLine {
   margin: 0 0 4px;
-  font-size: 13px;
+  font-size: max(13px, calc(10.5px / var(--ui-scale, 1)));
   color: var(--ink-soft);
 }
 
@@ -1070,7 +1075,7 @@
 .realm,
 .realmOn {
   font: inherit;
-  font-size: 13px;
+  font-size: max(13px, calc(10.5px / var(--ui-scale, 1)));
   width: 100%;
   display: flex;
   align-items: center;
@@ -1095,7 +1100,7 @@
 .treaties {
   margin: 4px 0 8px;
   padding-left: 18px;
-  font-size: 13px;
+  font-size: max(13px, calc(10.5px / var(--ui-scale, 1)));
 }
 .offerBox {
   border: 1px solid var(--info);
@@ -1108,7 +1113,7 @@
   display: flex;
   align-items: center;
   gap: 6px;
-  font-size: 13px;
+  font-size: max(13px, calc(10.5px / var(--ui-scale, 1)));
   padding: 4px 0;
   border-bottom: 1px solid rgba(var(--line-rgb), 0.12);
 }
@@ -1121,7 +1126,7 @@
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(190px, 1fr));
   gap: 2px 10px;
-  font-size: 13px;
+  font-size: max(13px, calc(10.5px / var(--ui-scale, 1)));
 }
 .dealCheck {
   display: flex !important;
@@ -1141,13 +1146,13 @@
   composes: panel;
   top: calc(var(--topbar-h, 52px) + 8px);
   right: 12px;
-  width: 410px;
+  width: 380px;
   max-height: calc(100vh / var(--ui-scale, 1) - var(--topbar-h, 52px) - 24px);
   overflow-y: auto;
   /* The height limit includes padding and border (it ran 8 px past the screen's foot). */
   box-sizing: border-box;
   padding: 10px 14px 12px;
-  font-size: 13px;
+  font-size: max(13px, calc(10.5px / var(--ui-scale, 1)));
 }
 .cityName {
   margin: 0 28px 0 0;
@@ -1184,7 +1189,7 @@
   padding: 1px 8px;
   border-radius: 10px;
   border: 1px solid currentColor;
-  font-size: 12px;
+  font-size: max(12px, calc(10.5px / var(--ui-scale, 1)));
   font-weight: 600;
   white-space: nowrap;
 }
@@ -1222,7 +1227,7 @@
   min-width: 0;
 }
 .stat small {
-  font-size: 11px;
+  font-size: max(11px, calc(10.5px / var(--ui-scale, 1)));
   opacity: 0.75;
 }
 .stat b {
@@ -1250,7 +1255,7 @@
   border: 1px solid var(--gold-dim);
   border-radius: 6px;
   box-shadow: 0 6px 18px rgba(0, 0, 0, 0.35);
-  font-size: 12px;
+  font-size: max(12px, calc(10.5px / var(--ui-scale, 1)));
 }
 .hoverInfo:hover .hoverCard,
 .hoverInfo:focus .hoverCard {
@@ -1283,7 +1288,7 @@
 }
 .gridTitle {
   margin: 6px 0 2px;
-  font-size: 12px;
+  font-size: max(12px, calc(10.5px / var(--ui-scale, 1)));
   opacity: 0.75;
   font-weight: normal;
 }
@@ -1333,12 +1338,13 @@
   position: absolute;
   right: 1px;
   bottom: 0;
-  font-size: 9px;
+  font-size: max(9px, calc(10.5px / var(--ui-scale, 1)));
   line-height: 1.1;
   padding: 0 2px;
   border-radius: 3px;
-  background: rgba(253, 248, 236, 0.85);
-  color: var(--ink);
+  background: rgba(253, 248, 236, 0.92);
+  /* Dark on the cream tag in every look (the looks' own ink may be light). */
+  color: #2a1a0f;
 }
 .gridIcon {
   flex: none;
@@ -1354,7 +1360,7 @@
   opacity: 0.7;
 }
 .cityName .hoverCard {
-  font-size: 12px;
+  font-size: max(12px, calc(10.5px / var(--ui-scale, 1)));
   font-weight: normal;
   min-width: 260px;
 }
@@ -1378,7 +1384,7 @@
   border: 1px solid var(--gold-dim);
   border-radius: 6px;
   box-shadow: 0 6px 18px rgba(0, 0, 0, 0.35);
-  font-size: 12px;
+  font-size: max(12px, calc(10.5px / var(--ui-scale, 1)));
   line-height: 1.35;
   text-align: left;
   color: var(--ink);
@@ -1386,7 +1392,7 @@
 }
 .tileCard b {
   display: block;
-  font-size: 13px;
+  font-size: max(13px, calc(10.5px / var(--ui-scale, 1)));
 }
 .tileCard ul {
   margin: 3px 0 0;
@@ -1396,7 +1402,7 @@
   position: absolute;
   left: 1px;
   top: 0;
-  font-size: 10px;
+  font-size: max(10px, calc(10.5px / var(--ui-scale, 1)));
   line-height: 1;
 }
 .buildRow {
@@ -1566,7 +1572,7 @@
   margin-left: 12px;
   padding: 2px 10px;
   font: inherit;
-  font-size: 13px;
+  font-size: max(13px, calc(10.5px / var(--ui-scale, 1)));
   font-weight: bold;
   color: #fff;
   background: rgba(0, 0, 0, 0.35);
@@ -1597,7 +1603,7 @@
   padding: 2px 8px;
   border: 1px solid var(--gold-dim);
   border-radius: 10px;
-  font-size: 12px;
+  font-size: max(12px, calc(10.5px / var(--ui-scale, 1)));
   cursor: help;
   white-space: nowrap;
 }
@@ -1636,7 +1642,7 @@
 }
 .encyTab {
   font: inherit;
-  font-size: 13px;
+  font-size: max(13px, calc(10.5px / var(--ui-scale, 1)));
   padding: 4px 8px;
   border: 1px solid rgba(var(--ink-rgb), 0.3);
   border-radius: 4px;
@@ -1680,7 +1686,7 @@
   width: 100%;
   text-align: left;
   font: inherit;
-  font-size: 13px;
+  font-size: max(13px, calc(10.5px / var(--ui-scale, 1)));
   padding: 3px 6px;
   border: 0;
   background: transparent;
@@ -1773,10 +1779,10 @@
 }
 
 .topBar .button {
-  padding: 6px 10px;
+  padding: 4px 9px;
 }
 .topBar .iconButton {
-  padding: 6px 8px;
+  padding: 4px 7px;
 }
 
 /* Tear-down confirmation in the city panel (Phase 8). */
@@ -1790,14 +1796,14 @@
   border: 1px solid var(--bad);
   border-radius: 4px;
   background: rgba(170, 51, 51, 0.08);
-  font-size: 13px;
+  font-size: max(13px, calc(10.5px / var(--ui-scale, 1)));
 }
 .demolishBar span {
   flex: 1 1 100%;
 }
 .demolishYes {
   font: inherit;
-  font-size: 13px;
+  font-size: max(13px, calc(10.5px / var(--ui-scale, 1)));
   padding: 3px 10px;
   border-radius: 4px;
   border: 1px solid #7a2020;
@@ -1818,7 +1824,7 @@
 }
 .filterChip {
   font: inherit;
-  font-size: 12px;
+  font-size: max(12px, calc(10.5px / var(--ui-scale, 1)));
   padding: 2px 8px;
   border-radius: 10px;
   border: 1px solid var(--gold-dim);
@@ -1879,7 +1885,7 @@
 }
 .idleHeading {
   margin: 8px 0 2px;
-  font-size: 13px;
+  font-size: max(13px, calc(10.5px / var(--ui-scale, 1)));
   color: var(--gold-dim);
 }
 
@@ -2007,12 +2013,12 @@ input[type='radio'] {
   composes: panel;
   top: calc(var(--topbar-h, 52px) + 8px);
   left: 8px;
-  bottom: 200px;
-  width: 240px;
+  bottom: 164px;
+  width: 226px;
   display: flex;
   flex-direction: column;
   padding: 8px 0 6px;
-  font-size: 13px;
+  font-size: max(13px, calc(10.5px / var(--ui-scale, 1)));
   z-index: 4;
 }
 .outlinerTop {
@@ -2030,7 +2036,7 @@ input[type='radio'] {
   gap: 6px;
   align-items: center;
   padding: 0 12px 6px;
-  font-size: 12px;
+  font-size: max(12px, calc(10.5px / var(--ui-scale, 1)));
   color: var(--ink-soft);
   border-bottom: var(--hairline);
 }
@@ -2082,7 +2088,7 @@ input[type='radio'] {
 .outlinerRowOn small {
   display: block;
   color: var(--ink-soft);
-  font-size: 11px;
+  font-size: max(11px, calc(10.5px / var(--ui-scale, 1)));
 }
 .outlinerFlag {
   color: var(--warn);
@@ -2178,7 +2184,7 @@ input[type='radio'] {
   gap: 10px;
   width: 100%;
   text-align: left;
-  font-size: 13px;
+  font-size: max(13px, calc(10.5px / var(--ui-scale, 1)));
 }
 .keyRow kbd {
   min-width: 2.2em;
@@ -2191,7 +2197,7 @@ input[type='radio'] {
 }
 .keyMessage {
   min-height: 1.4em;
-  font-size: 13px;
+  font-size: max(13px, calc(10.5px / var(--ui-scale, 1)));
   color: var(--ink-soft);
 }
 .moveTo {
@@ -2199,7 +2205,7 @@ input[type='radio'] {
   align-items: center;
   gap: 6px;
   flex-wrap: wrap;
-  font-size: 13px;
+  font-size: max(13px, calc(10.5px / var(--ui-scale, 1)));
 }
 .moveTo select {
   flex: 1;
@@ -2301,7 +2307,7 @@ input[type='radio'] {
   color: var(--good);
 }
 .attackLosses {
-  font-size: 13px;
+  font-size: max(13px, calc(10.5px / var(--ui-scale, 1)));
   color: var(--ink-soft);
 }
 .attackButtons {
@@ -2503,14 +2509,14 @@ input[type='radio'] {
   margin: 0 0 6px 10px;
   max-width: 96px;
   text-align: center;
-  font-size: 12px;
+  font-size: max(12px, calc(10.5px / var(--ui-scale, 1)));
   line-height: 1.15;
 }
 
 /* Owner request (December 2026): negotiate with a foreign settlement's realm. */
 .negotiate {
   padding: 2px 10px;
-  font-size: 13px;
+  font-size: max(13px, calc(10.5px / var(--ui-scale, 1)));
 }
 
 /* Phase 13b: the most important news "while you waited". */
@@ -2731,7 +2737,7 @@ input[type='radio'] {
   max-height: 40vh;
   overflow: auto;
   white-space: pre-wrap;
-  font-size: 12px;
+  font-size: max(12px, calc(10.5px / var(--ui-scale, 1)));
   background: rgba(0, 0, 0, 0.25);
   padding: 8px;
   border-radius: 4px;
@@ -2796,7 +2802,7 @@ input[type='radio'] {
   flex: none;
 }
 .achNotice small {
-  font-size: 12px;
+  font-size: max(12px, calc(10.5px / var(--ui-scale, 1)));
   letter-spacing: 0.1em;
   text-transform: uppercase;
   opacity: 0.7;
@@ -2839,7 +2845,7 @@ input[type='radio'] {
   border: 1px solid rgba(0, 0, 0, 0.5);
 }
 .hallOutcome {
-  font-size: 12px;
+  font-size: max(12px, calc(10.5px / var(--ui-scale, 1)));
   letter-spacing: 0.08em;
   text-transform: uppercase;
   padding: 1px 6px;
