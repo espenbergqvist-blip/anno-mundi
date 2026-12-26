@@ -27,6 +27,8 @@ and army.
 
 ## Part 18a: land, water, light
 
+Status: G1–G6 done (26 December 2026), waiting for the owner's approval.
+
 | ID | What changes | Files | Tests |
 |---|---|---|---|
 | G1 | One land surface from real elevation plus river-cut mountain detail; rock, snow and tree line by latitude and height; arid high ground; close-up detail | `landform.ts`, `heights.ts`, `terrain.ts`, `relief.ts`, `tools/bake-mountains.ts` | `landform.test.ts`, seasons tests |
