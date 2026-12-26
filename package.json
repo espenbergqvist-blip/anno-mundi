@@ -36,6 +36,7 @@
     "phase7-check": "tsx tools/phase7-check.ts",
     "bake-relief": "tsx tools/bake-relief.ts",
     "bench": "tsx tools/bench.ts",
+    "measure-soft": "tsx tools/measure-soft.ts",
     "measure-startup": "tsx tools/measure-startup.ts",
     "measure-download": "tsx tools/measure-download.ts",
     "compare-hashes": "tsx tools/compare-hashes.ts",
