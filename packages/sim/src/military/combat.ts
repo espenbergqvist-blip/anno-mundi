@@ -113,6 +113,9 @@ export interface SiegeRules {
   massacrePopulationBp: number;
   massacreOrderBp: number;
   massacreMemoryYears: number;
+  /** Owner request (26 December 2026): the survivors are petrified: more order, and no revolt. */
+  petrifiedOrderBp: number;
+  petrifiedYears: number;
   experiencePerWin: number;
   /** Armies that may join each side of a field battle from next to it (owner request, December 2026). */
   reinforceMaxArmies: number;
@@ -147,6 +150,8 @@ export function siegeRulesFrom(balance: Balance): SiegeRules {
     massacrePopulationBp: v('capture.massacrePopulationBp') as number,
     massacreOrderBp: v('capture.massacreOrderBp') as number,
     massacreMemoryYears: v('capture.massacreMemoryYears') as number,
+    petrifiedOrderBp: v('capture.petrifiedOrderBp') as number,
+    petrifiedYears: v('capture.petrifiedYears') as number,
     experiencePerWin: v('battle.experiencePerWin') as number,
     reinforceMaxArmies: v('battle.reinforceMaxArmies') as number,
   };
@@ -544,6 +549,14 @@ function capture(
       totalTurns: turnsForYears(siege.conquestYears, pacing),
       orderBp: massacre ? siege.massacreOrderBp : sack ? siege.sackOrderBp : siege.occupyOrderBp,
     },
+    ...(massacre
+      ? {
+          petrified: {
+            turnsLeft: turnsForYears(siege.petrifiedYears, pacing),
+            orderBp: siege.petrifiedOrderBp,
+          },
+        }
+      : {}),
   };
   const factions = { ...state.factions };
   const fs = factions[army.owner]!;

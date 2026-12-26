@@ -390,6 +390,21 @@ describe('sieges and capture', () => {
       sacked.state.factions['alpha']!.treasury - coinBefore,
     );
     expect(orderBreakdown(world, r.state.settlements, r.state.factions, 'dd').conquest).toBe(1000);
+    // Owner request (26 December 2026): the survivors are petrified for 8 years: +10% order.
+    expect(after.petrified).toEqual({ turnsLeft: 8 * (s.meta.pacing as number), orderBp: 1000 });
+    const order = orderBreakdown(world, r.state.settlements, r.state.factions, 'dd');
+    expect(order.petrified).toBe(1000);
+    const { petrified: _, ...calm } = after;
+    void _;
+    const without = orderBreakdown(
+      world,
+      { ...r.state.settlements, dd: calm },
+      r.state.factions,
+      'dd',
+    );
+    expect(without.petrified).toBe(0);
+    expect(order.total - without.total).toBe(1000);
+    expect(sacked.state.settlements['dd']!.petrified).toBeUndefined();
     expect(r.state.sackMemory).toEqual([
       { culture: 'arab_andalusi', by: 'alpha', untilYear: 1060 },
     ]);

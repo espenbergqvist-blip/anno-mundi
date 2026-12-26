@@ -324,6 +324,28 @@ describe('starting maps of the known world (Phase 17c-3)', () => {
     expect(r.save.state.meta.turn).toBe(raw.state.meta.turn);
   });
 
+  it('a format 25 save loads as format 26: a town massacred lately is petrified for the rest of 8 years', () => {
+    const raw = fixture(25);
+    const r = readSave(raw, ctx);
+    expect(r.ok).toBe(true);
+    if (!r.ok) return;
+    expect(r.migratedFrom).toBe(25);
+    expect(r.save.saveVersion).toBe(SAVE_VERSION);
+    const { dd, ...others } = r.save.state.settlements;
+    // Taken three turns ago: 13 of the 16 half-years are left. The occupied town is unchanged.
+    const { dd: ddBefore, ...othersBefore } = raw.state.settlements;
+    expect(dd).toEqual({ ...ddBefore, petrified: { turnsLeft: 13, orderBp: 1000 } });
+    expect(others).toEqual(othersBefore);
+    expect(others['cc']!.conquest!.orderBp).toBe(1500);
+    const next = processTurn(
+      world,
+      r.save.state,
+      [{ type: 'EndTurn', playerId: 'p1' }],
+      r.save.state.rng,
+    ).state;
+    expect(next.settlements['dd']!.petrified!.turnsLeft).toBe(12);
+  });
+
   it('a format 24 save loads as format 25: holy wars under way go on, the scripted crusade is gone', () => {
     const raw = fixture(24);
     const r = readSave(raw, ctx);

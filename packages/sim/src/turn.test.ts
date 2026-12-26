@@ -1,5 +1,6 @@
 import fc from 'fast-check';
 import { describe, expect, it } from 'vitest';
+import { turnsForYears } from './calendar.ts';
 import type { Command } from './commands.ts';
 import { hashState } from './hash.ts';
 import { testGame, testWorld } from './testing/fixtures.ts';
@@ -264,6 +265,43 @@ describe('end-of-turn resolution', () => {
     }
     expect(revolted).toBe(true);
     expect(r.state.settlements['bb']!.owner).not.toBe('beta');
+  });
+
+  // Owner request (26 December 2026).
+  it('a massacred town is petrified: it never revolts for 8 years however low its order, then it can', () => {
+    let revoltedLater = 0;
+    for (let seed = 1; seed <= 10; seed++) {
+      let s = testGame(world, seed);
+      const orderBp = world.siege.petrifiedOrderBp;
+      const turns = turnsForYears(world.siege.petrifiedYears, s.meta.pacing);
+      expect(turns).toBe(8 * (s.meta.pacing as number));
+      // The hopeless town of the test above, massacred.
+      const bb = {
+        ...s.settlements['bb']!,
+        owner: 'beta',
+        taxRate: 3 as const,
+        garrison: [],
+        buildings: {},
+        petrified: { turnsLeft: turns, orderBp },
+      };
+      const hopeless = (g: GameState): GameState => ({
+        ...g,
+        factions: { ...g.factions, beta: { ...g.factions['beta']!, treasury: -1000000 } },
+      });
+      s = hopeless({ ...s, settlements: { ...s.settlements, bb } });
+      for (let i = 0; i < turns; i++) {
+        expect(s.settlements['bb']!.petrified).toEqual({ turnsLeft: turns - i, orderBp });
+        const next = play(s);
+        expect(next.events.some((e) => e.type === 'Revolt' && e.settlementId === 'bb')).toBe(false);
+        expect(next.state.settlements['bb']!.owner).toBe('beta');
+        s = hopeless(next.state);
+      }
+      expect(s.settlements['bb']!.petrified).toBeUndefined();
+      for (let i = 0; i < 20 && s.settlements['bb']!.owner === 'beta'; i++)
+        s = hopeless(play(s).state);
+      if (s.settlements['bb']!.owner !== 'beta') revoltedLater++;
+    }
+    expect(revoltedLater).toBeGreaterThan(0);
   });
 
   it('keeps invariants for any seed over 20 turns (property)', () => {

@@ -248,6 +248,9 @@ export function SettlementPanel({ s, econ: e, actions, onClose }: SettlementPane
                     : '') +
                   (e.order.revoltBp
                     ? ` · ${t('econ.revoltChance', { pct: pct(e.order.revoltBp) })}`
+                    : '') +
+                  (e.order.petrifiedTurns
+                    ? ` · ${t(e.order.petrifiedTurns === 1 ? 'econ.petrifiedOne' : 'econ.petrified', { n: e.order.petrifiedTurns })}`
                     : '')
                 }
                 lines={e.order.parts.map((p) => ({

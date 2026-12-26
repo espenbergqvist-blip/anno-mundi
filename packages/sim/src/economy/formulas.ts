@@ -358,6 +358,8 @@ export interface OrderBreakdown {
   culture: number;
   bankruptcy: number;
   conquest: number;
+  /** Owner request (26 December 2026): the survivors of a massacre, too frightened to rise. */
+  petrified: number;
   /** Phase 17c-1 (J1): the river's change of course. */
   flood: number;
   /** The governor's traits (Phase 4). */
@@ -422,6 +424,7 @@ export function orderBreakdown(
         (st.conquest.orderBp * st.conquest.turnsLeft) / Math.max(1, st.conquest.totalTurns),
       )
     : 0;
+  const petrified = st.petrified?.orderBp ?? 0;
   const flood = floodLeft(st, 'orderBp');
   const governor = st.governorBonus?.orderBp ?? 0;
   const holy = st.holyOrderBp ?? 0;
@@ -436,6 +439,7 @@ export function orderBreakdown(
     standing +
     holy +
     church +
+    petrified +
     tax -
     squalor -
     distance -
@@ -455,6 +459,7 @@ export function orderBreakdown(
     culture,
     bankruptcy,
     conquest,
+    petrified,
     flood,
     governor,
     standing,
@@ -481,6 +486,18 @@ export function revoltChanceBp(rules: EconomyRules, order: number): number {
   const revoltBelow = rules.orderThresholdsBp[2] ?? 3000;
   if (order >= revoltBelow) return 0;
   return Math.min(10000, Math.trunc(((revoltBelow - order) * rules.revoltChancePerBp) / 100));
+}
+
+/**
+ * A town's chance (bp) to revolt at the end of the turn: none while its people are petrified (owner
+ * request, 26 December 2026) or when it has no ruler to rise against.
+ */
+export function townRevoltChanceBp(
+  rules: EconomyRules,
+  st: Pick<SettlementState, 'owner' | 'petrified'>,
+  order: number,
+): number {
+  return st.petrified || st.owner === 'independent' ? 0 : revoltChanceBp(rules, order);
 }
 
 /** Build time in turns for a building level: years × pacing (a year and a half: rounded up). */

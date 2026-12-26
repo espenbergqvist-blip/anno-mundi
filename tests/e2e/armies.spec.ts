@@ -129,6 +129,14 @@ test('at war with Bulgaria: form an army, march, and storm a settlement', async 
   // Escape closes the page.
   await page.keyboard.press('Escape');
   await expect(report).toBeHidden();
+  // Owner request (26 December 2026): the town's survivors are petrified, and its order card says so.
+  const taken = await settlementPos(page, 'sredets');
+  await page.mouse.click(taken!.x, taken!.y);
+  // (The window unfolds as it opens: wait, so the headline doesn't move away from the pointer.)
+  await page.waitForTimeout(800);
+  await page.getByTestId('order-headline').hover();
+  await expect(page.getByText('petrified: cannot revolt for 16 more turns')).toBeVisible();
+  await expect(page.getByText('Petrified+10%')).toBeVisible();
   expect(errors).toEqual([]);
 });
 

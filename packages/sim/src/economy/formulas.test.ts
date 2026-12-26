@@ -13,6 +13,7 @@ import {
   orderBreakdown,
   perTurn,
   revoltChanceBp,
+  townRevoltChanceBp,
   riotChanceBp,
   settlementIncomeYear,
   sizeGrowthBp,
@@ -229,6 +230,11 @@ describe('public order', () => {
     expect(revoltChanceBp(rules, 3000)).toBe(0);
     expect(revoltChanceBp(rules, 0)).toBe(6000);
     expect(revoltChanceBp(rules, -99999)).toBe(10000);
+    // Owner request (26 December 2026): no revolt while petrified, however low the order.
+    expect(townRevoltChanceBp(rules, { owner: 'alpha' }, 0)).toBe(6000);
+    expect(townRevoltChanceBp(rules, { owner: 'independent' }, 0)).toBe(0);
+    const petrified = { turnsLeft: 1, orderBp: 1000 };
+    expect(townRevoltChanceBp(rules, { owner: 'alpha', petrified }, 0)).toBe(0);
   });
 
   it('majority religion and build turns', () => {

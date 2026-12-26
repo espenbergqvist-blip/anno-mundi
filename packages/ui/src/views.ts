@@ -78,6 +78,8 @@ export interface OrderView {
   /** Review 3c: chance (bp) of a riot and of a revolt at the next turn. */
   riotBp?: number;
   revoltBp?: number;
+  /** Turns left in which the survivors of a massacre can't revolt (0 = not petrified). */
+  petrifiedTurns?: number;
   /** Signed contributions in basis points, in display order. */
   parts: { key: string; value: number; sub?: { label: string; value: number }[] }[];
 }

@@ -1,10 +1,11 @@
 import { GRATITUDE_KINDS, GRUDGE_KINDS } from './diplomacy/memory.ts';
 import { z } from 'zod';
-import { dateOfTurn, type Pacing } from './calendar.ts';
+import { dateOfTurn, turnsForYears, type Pacing } from './calendar.ts';
 import { initialCharacters } from './characters/life.ts';
 import { CommandSchema, type Command } from './commands.ts';
 import { hashState } from './hash.ts';
 import { sortedIds } from './util/sortedIds.ts';
+import type { SettlementState } from './economy/state.ts';
 import type { World } from './economy/world.ts';
 import { initialSettlement, newGame } from './newGame.ts';
 import { startingTechs } from './tech/tech.ts';
@@ -273,6 +274,10 @@ export const GameStateSchema = z
             })
             .strict()
             .nullable(),
+          petrified: z
+            .object({ turnsLeft: z.number().int().min(1), orderBp: z.number().int().min(0) })
+            .strict()
+            .optional(),
           governor: z.string().nullable(),
           governorBonus: z
             .object({
@@ -1089,6 +1094,30 @@ export const MIGRATIONS: Readonly<
       })),
     };
     return { ...save, saveVersion: 25, state: migrated, stateHash: hashState(migrated) };
+  },
+  /**
+   * v25 → v26 (owner request, 26 December 2026): the survivors of a massacre are petrified for 8
+   * years. Towns massacred lately (the only conquests with a 10% order penalty) get what is left of
+   * those years. The numbers are those of the day the format changed.
+   */
+  25: (save) => {
+    const state = save['state'] as Json;
+    const meta = state['meta'] as Json;
+    const old = state['settlements'] as Record<string, Json>;
+    const settlements: Record<string, Json> = {};
+    for (const id of sortedIds(old)) {
+      const st = old[id]!;
+      const c = st['conquest'] as SettlementState['conquest'];
+      const left = c
+        ? turnsForYears(8, meta['pacing'] as Pacing) - (c.totalTurns - c.turnsLeft)
+        : 0;
+      settlements[id] =
+        c?.orderBp === 1000 && left > 0
+          ? { ...st, petrified: { turnsLeft: left, orderBp: 1000 } }
+          : st;
+    }
+    const migrated: Json = { ...state, meta: { ...meta, saveVersion: 26 }, settlements };
+    return { ...save, saveVersion: 26, state: migrated, stateHash: hashState(migrated) };
   },
   16: (save) => {
     const state = save['state'] as Json;

@@ -75,7 +75,7 @@ import {
   orderBreakdown,
   perTurn,
   readSave,
-  revoltChanceBp,
+  townRevoltChanceBp,
   riotChanceBp,
   settlementIncomeYear,
   sortedIds,
@@ -801,6 +801,7 @@ const ORDER_PART_SIGNS: readonly [string, 1 | -1][] = [
   ['culture', -1],
   ['bankruptcy', -1],
   ['conquest', -1],
+  ['petrified', 1],
   ['flood', -1],
   ['governor', 1],
   ['standing', 1],
@@ -900,7 +901,8 @@ function settlementDetail(id: string) {
       contentBp: world.rules.orderContentBp ?? 11500,
       // Review 3c (14 December 2026): the chance of a riot and of a revolt at the next turn.
       riotBp: st.owner === 'independent' ? 0 : riotChanceBp(world.rules, ob['total']!),
-      revoltBp: st.owner === 'independent' ? 0 : revoltChanceBp(world.rules, ob['total']!),
+      revoltBp: townRevoltChanceBp(world.rules, st, ob['total']!),
+      petrifiedTurns: st.petrified?.turnsLeft ?? 0,
       parts: ORDER_PART_SIGNS.map(([key, sign]) => ({
         key,
         value: sign * (ob[key] ?? 0),

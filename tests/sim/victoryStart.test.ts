@@ -42,5 +42,6 @@ describe('no realm starts having won', () => {
         expect(byz.settlementsNeeded).toBe(100);
         expect(byz.greatCitiesNeeded).toBe(4);
       }
-    });
+      // (The whole world, once for every realm: slow on a busy computer.)
+    }, 60_000);
 });

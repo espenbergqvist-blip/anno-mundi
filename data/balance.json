@@ -995,6 +995,14 @@
     "value": 60,
     "why": "The victims' culture group remembers a massacre in diplomacy for this many years (three times a sack)."
   },
+  "capture.petrifiedOrderBp": {
+    "value": 1000,
+    "why": "Owner request (26 December 2026): after a massacre the survivors are petrified: +10% public order while it lasts. It doesn't fade, and comes on top of the usual conquest penalty."
+  },
+  "capture.petrifiedYears": {
+    "value": 8,
+    "why": "Owner request (26 December 2026): a massacred town cannot revolt for at least 8 years (16 turns of six months; 6 turns of a year and a half, which is 9 years)."
+  },
   "capture.sackMemoryYears": {
     "value": 20,
     "why": "The victims' culture group remembers a sack in diplomacy for this many years (brief §5.9)."

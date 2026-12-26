@@ -54,7 +54,7 @@ import {
   grownPopulation,
   orderBreakdown,
   perTurn,
-  revoltChanceBp,
+  townRevoltChanceBp,
   riotChanceBp,
   settlementIncomeYear,
   effect,
@@ -446,7 +446,7 @@ export function resolveTurn(world: World, stateIn: GameState, rngIn: RngState): 
     if (st.owner === 'independent') continue;
     const [riot, r1] = rollBp(rng, riotChanceBp(r, st.order));
     rng = r1;
-    const [revolt, r2] = rollBp(rng, revoltChanceBp(r, st.order));
+    const [revolt, r2] = rollBp(rng, townRevoltChanceBp(r, st, st.order));
     rng = r2;
     if (revolt) {
       const from = st.owner;
@@ -867,6 +867,12 @@ export function resolveTurn(world: World, stateIn: GameState, rngIn: RngState): 
     const c = settlements[id]!.conquest;
     if (c)
       settlements[id]!.conquest = c.turnsLeft > 1 ? { ...c, turnsLeft: c.turnsLeft - 1 } : null;
+    // Owner request (26 December 2026): the fear after a massacre ends all at once.
+    const p = settlements[id]!.petrified;
+    if (p) {
+      if (p.turnsLeft > 1) settlements[id]!.petrified = { ...p, turnsLeft: p.turnsLeft - 1 };
+      else delete settlements[id]!.petrified;
+    }
     // Phase 17c-1 (J1): so does the harm of a flood.
     const f = settlements[id]!.flood;
     if (f) {

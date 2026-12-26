@@ -357,6 +357,8 @@ export const DEFAULT_SIEGE_RULES: SiegeRules = {
   massacrePopulationBp: 9000,
   massacreOrderBp: 1000,
   massacreMemoryYears: 60,
+  petrifiedOrderBp: 1000,
+  petrifiedYears: 8,
   experiencePerWin: 1,
   reinforceMaxArmies: 4,
 };

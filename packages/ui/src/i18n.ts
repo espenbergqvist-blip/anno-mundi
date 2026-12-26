@@ -37,12 +37,17 @@ export function hasKey(key: string): boolean {
 
 /** Phase 17b (N4): "Food lasts 3 more turns", or how soon a starving town gives in. */
 /** How a town's order reads: content, calm, restless, unrest or rebellious. */
-export function orderLabel(order: { total: number; contentBp?: number }): string {
+export function orderLabel(order: {
+  total: number;
+  contentBp?: number;
+  petrifiedTurns?: number;
+}): string {
   const total = order.total;
   if (order.contentBp !== undefined && total >= order.contentBp) return t('econ.order.content');
   if (total >= 8000) return t('econ.order.normal');
   if (total >= 6000) return t('econ.order.slow');
-  if (total >= 3000) return t('econ.order.riot');
+  // Petrified (after a massacre): however low the order, the town can't revolt.
+  if (total >= 3000 || order.petrifiedTurns) return t('econ.order.riot');
   return t('econ.order.revolt');
 }
 

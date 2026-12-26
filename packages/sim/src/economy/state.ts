@@ -59,6 +59,11 @@ export interface SettlementState {
   /** Recent conquest: an order penalty fading over totalTurns (brief §5.9 Occupy/Sack). */
   conquest: { turnsLeft: number; totalTurns: number; orderBp: number } | null;
   /**
+   * Owner request (26 December 2026): the town's people were massacred. While it lasts the survivors
+   * are too frightened to revolt, and order is higher by `orderBp` (it doesn't fade).
+   */
+  petrified?: { turnsLeft: number; orderBp: number };
+  /**
    * Phase 17c-1 (J1): the river changed course over the town. Order and growth suffer, fading over
    * `totalTurns`.
    */
