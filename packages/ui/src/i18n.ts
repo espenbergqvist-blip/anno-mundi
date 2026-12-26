@@ -41,13 +41,15 @@ export function orderLabel(order: {
   total: number;
   contentBp?: number;
   petrifiedTurns?: number;
+  outnumbered?: boolean;
 }): string {
   const total = order.total;
   if (order.contentBp !== undefined && total >= order.contentBp) return t('econ.order.content');
   if (total >= 8000) return t('econ.order.normal');
   if (total >= 6000) return t('econ.order.slow');
-  // Petrified (after a massacre): however low the order, the town can't revolt.
-  if (total >= 3000 || order.petrifiedTurns) return t('econ.order.riot');
+  // Petrified (after a massacre) or held by more soldiers than it has people: however low the
+  // order, the town can't revolt.
+  if (total >= 3000 || order.petrifiedTurns || order.outnumbered) return t('econ.order.riot');
   return t('econ.order.revolt');
 }
 

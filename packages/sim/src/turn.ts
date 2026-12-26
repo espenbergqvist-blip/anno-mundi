@@ -54,11 +54,14 @@ import {
   grownPopulation,
   orderBreakdown,
   perTurn,
+  revoltChanceBp,
+  soldiersInTown,
   townRevoltChanceBp,
   riotChanceBp,
   settlementIncomeYear,
   effect,
 } from './economy/formulas.ts';
+import { movePeople } from './economy/migration.ts';
 import type { FactionState, SettlementState } from './economy/state.ts';
 import { isNorthernRow, isSnowy } from './climate.ts';
 import { DEFAULT_WEATHER_RULES, weatherLosses } from './military/weather.ts';
@@ -405,7 +408,7 @@ export function processTurn(
  *   1. public order, riots and revolts
  *   2. income and upkeep per faction
  *   3. bankruptcy
- *   4. growth
+ *   4. growth, and people moving into emptied towns
  *   5. construction
  *   6. recruitment
  *   7. calendar, then the new turn's winter severity
@@ -446,7 +449,9 @@ export function resolveTurn(world: World, stateIn: GameState, rngIn: RngState): 
     if (st.owner === 'independent') continue;
     const [riot, r1] = rollBp(rng, riotChanceBp(r, st.order));
     rng = r1;
-    const [revolt, r2] = rollBp(rng, townRevoltChanceBp(r, st, st.order));
+    // (The soldiers are only counted where a revolt is possible at all.)
+    const soldiers = revoltChanceBp(r, st.order) ? soldiersInTown(world, armies, id, st) : 0;
+    const [revolt, r2] = rollBp(rng, townRevoltChanceBp(r, st, st.order, soldiers));
     rng = r2;
     if (revolt) {
       const from = st.owner;
@@ -612,6 +617,8 @@ export function resolveTurn(world: World, stateIn: GameState, rngIn: RngState): 
     const st = settlements[id]!;
     st.population = grownPopulation(world, st, pacing, turn);
   }
+  // Owner request (26 December 2026): people from the towns around move into emptied ones.
+  movePeople(world, { ...state, settlements });
 
   // 5. Construction (one slot; paused while rioting).
   for (const id of ids) {

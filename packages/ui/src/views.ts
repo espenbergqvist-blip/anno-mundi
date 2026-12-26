@@ -80,6 +80,8 @@ export interface OrderView {
   revoltBp?: number;
   /** Turns left in which the survivors of a massacre can't revolt (0 = not petrified). */
   petrifiedTurns?: number;
+  /** The ruler's soldiers in the town outnumber its people: order is low enough, but no revolt. */
+  outnumbered?: boolean;
   /** Signed contributions in basis points, in display order. */
   parts: { key: string; value: number; sub?: { label: string; value: number }[] }[];
 }
@@ -152,6 +154,8 @@ export interface SettlementEconomyView {
   growthBpYear: number;
   /** Review 3a: the parts of the yearly growth (bp), for the population card. */
   growthParts?: { key: string; value: number }[];
+  /** People a year moving in from (or away to) other towns, the largest groups first. */
+  moving?: { in: boolean; people: number; towns: { name: string; people: number }[] } | null;
   taxRate: 0 | 1 | 2 | 3;
   rioting: boolean;
   order: OrderView;

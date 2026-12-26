@@ -44,6 +44,14 @@ export interface EconomyRules {
   squalorOrderMaxBp: number;
   /** Owner request (23 December 2026): the town size at which growth is neither sped nor slowed. */
   growthSizeRefPop: number;
+  /** Owner request (26 December 2026): people moving into emptied towns (see economy/migration.ts). */
+  migrationVillagePop: number;
+  migrationCastlePct: number;
+  migrationFillPct: number;
+  migrationDrawBp: number;
+  migrationLeaveBp: number;
+  migrationForeignPct: number;
+  migrationSeaTiles: number;
   orderThresholdsBp: readonly number[];
   /** Phase 17b-2 (N10): order at or above this is content (display only: sounds and looks). */
   orderContentBp?: number;
@@ -134,6 +142,13 @@ const KEYS: Readonly<Record<keyof EconomyRules, string>> = {
   squalorOrderMilliPerKSq: 'order.squalorMilliPerThousandSq',
   squalorOrderMaxBp: 'order.squalorMaxBp',
   growthSizeRefPop: 'growth.sizeRefPop',
+  migrationVillagePop: 'migration.villagePop',
+  migrationCastlePct: 'migration.castlePct',
+  migrationFillPct: 'migration.fillPct',
+  migrationDrawBp: 'migration.drawBp',
+  migrationLeaveBp: 'migration.leaveBp',
+  migrationForeignPct: 'migration.foreignPct',
+  migrationSeaTiles: 'migration.seaTiles',
   orderThresholdsBp: 'order.thresholdsBp',
   orderContentBp: 'order.contentBp',
   realmUpkeepPctPerTown: 'economy.realmUpkeepPctPerTown',

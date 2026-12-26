@@ -207,6 +207,16 @@ export function SettlementPanel({ s, econ: e, actions, onClose }: SettlementPane
                     value: `${signed(Number(pct(p.value)))}%`,
                     bad: p.value < 0,
                   }))}
+                  // People moving into an emptied town from its neighbours, or away to one.
+                  note={
+                    e.moving &&
+                    t(e.moving.in ? 'econ.movingIn' : 'econ.movingOut', {
+                      n: e.moving.people.toLocaleString('en'),
+                      towns: e.moving.towns
+                        .map((x) => `${x.name} ${x.people.toLocaleString('en')}`)
+                        .join(', '),
+                    })
+                  }
                 />
               }
             >
@@ -222,6 +232,11 @@ export function SettlementPanel({ s, econ: e, actions, onClose }: SettlementPane
                     pct: pct(e.growthBpYear),
                   })}
                 </small>
+                {e.moving?.in && (
+                  <small className={styles.good} data-testid="moving-in">
+                    {t('econ.movingShort', { n: e.moving.people.toLocaleString('en') })}
+                  </small>
+                )}
               </div>
             </Tip>
             <Hover
@@ -251,7 +266,9 @@ export function SettlementPanel({ s, econ: e, actions, onClose }: SettlementPane
                     : '') +
                   (e.order.petrifiedTurns
                     ? ` · ${t(e.order.petrifiedTurns === 1 ? 'econ.petrifiedOne' : 'econ.petrified', { n: e.order.petrifiedTurns })}`
-                    : '')
+                    : e.order.outnumbered
+                      ? ` · ${t('econ.outnumbered')}`
+                      : '')
                 }
                 lines={e.order.parts.map((p) => ({
                   label: t(`econ.order.${p.key}`),

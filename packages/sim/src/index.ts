@@ -19,6 +19,7 @@ export * from './data/mapFormat.ts';
 export * from './economy/rules.ts';
 export * from './economy/world.ts';
 export * from './economy/formulas.ts';
+export * from './economy/migration.ts';
 export * from './economy/eligibility.ts';
 export type * from './economy/state.ts';
 export * from './military/movement.ts';

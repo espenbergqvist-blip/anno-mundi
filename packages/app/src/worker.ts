@@ -76,6 +76,9 @@ import {
   orderBreakdown,
   perTurn,
   readSave,
+  revoltChanceBp,
+  soldiersInTown,
+  migrationFlows,
   townRevoltChanceBp,
   riotChanceBp,
   settlementIncomeYear,
@@ -790,6 +793,24 @@ function effectsOf(chain: string, level: number): { kind: string; value: number 
   );
 }
 
+/** People moving into this town from others, or away from it, a year (owner request, 26 December 2026). */
+function movingView(
+  s: GameState,
+  id: string,
+): { in: boolean; people: number; towns: { name: string; people: number }[] } | null {
+  const flows = migrationFlows(world, s).filter((f) => f.to === id || f.from === id);
+  if (!flows.length) return null;
+  const into = flows[0]!.to === id;
+  const townName = (t: string) => settlementById.get(t)?.name ?? t;
+  return {
+    in: into,
+    people: flows.reduce((n, f) => n + f.people, 0),
+    towns: flows
+      .map((f) => ({ name: townName(into ? f.from : f.to), people: f.people }))
+      .sort((a, b) => b.people - a.people || (a.name < b.name ? -1 : 1)),
+  };
+}
+
 const ORDER_PART_SIGNS: readonly [string, 1 | -1][] = [
   ['base', 1],
   ['garrison', 1],
@@ -838,6 +859,7 @@ function settlementDetail(id: string) {
     string,
     number
   >;
+  const soldiers = soldiersInTown(world, s.armies, id, st);
   const inc = settlementIncomeYear(
     world,
     s.settlements,
@@ -895,6 +917,7 @@ function settlementDetail(id: string) {
         { key: 'lowOrder', value: -g.lowOrder },
       ].filter((p) => p.value !== 0);
     })(),
+    moving: mine ? movingView(s, id) : null,
     taxRate: st.taxRate,
     rioting: st.rioting,
     order: {
@@ -902,7 +925,12 @@ function settlementDetail(id: string) {
       contentBp: world.rules.orderContentBp ?? 11500,
       // Review 3c (14 December 2026): the chance of a riot and of a revolt at the next turn.
       riotBp: st.owner === 'independent' ? 0 : riotChanceBp(world.rules, ob['total']!),
-      revoltBp: townRevoltChanceBp(world.rules, st, ob['total']!),
+      revoltBp: townRevoltChanceBp(world.rules, st, ob['total']!, soldiers),
+      // Owner request (26 December 2026): the soldiers outnumber the people, who can't revolt.
+      outnumbered:
+        st.owner !== 'independent' &&
+        st.population < soldiers &&
+        revoltChanceBp(world.rules, ob['total']!) > 0,
       petrifiedTurns: st.petrified?.turnsLeft ?? 0,
       parts: ORDER_PART_SIGNS.map(([key, sign]) => ({
         key,

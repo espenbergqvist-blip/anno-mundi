@@ -151,6 +151,34 @@
     "value": 15,
     "why": "Squalor per 1000 population, basis points per year of growth lost (12000 pop → 1.8% growth before health buildings). Order lost to squalor is order.squalorMilliPerThousandSq since 23 December 2026."
   },
+  "migration.villagePop": {
+    "value": 300,
+    "why": "Owner request (26 December 2026): people move into emptied towns. People a village (city size 1) is built for; larger cities use their size limit (settlement.cityTierMinPop: 400, 2,000, 6,000 …). 300 is the median village of 1000."
+  },
+  "migration.castlePct": {
+    "value": 50,
+    "why": "People a castle is built for, as a percent of its population cap (settlement.castleTierPopCap): 300, 750, 1,500 …"
+  },
+  "migration.fillPct": {
+    "value": 50,
+    "why": "Neighbours move in until a town has this percent of the people it is built for (size 3: 1,000; size 4: 3,000); from there it grows by itself. Only one hamlet with neighbours starts the game below it, so ordinary towns are not affected."
+  },
+  "migration.drawBp": {
+    "value": 1000,
+    "why": "A town below that line draws a tenth of what it lacks a year: quick while it is nearly empty, slower as it fills."
+  },
+  "migration.leaveBp": {
+    "value": 50,
+    "why": "At most 0.5% of a town’s people leave for such towns in a year, about half its natural growth: a small effect, so neighbours hardly notice and a massacre still costs the conqueror decades."
+  },
+  "migration.foreignPct": {
+    "value": 50,
+    "why": "From a town of another realm only this percent of that may leave; none at all when the two realms are at war."
+  },
+  "migration.seaTiles": {
+    "value": 20,
+    "why": "An island town with no neighbour by land draws people from ports within this many tiles by coastal sea (Mallorca, Uvea)."
+  },
   "order.baseBp": {
     "value": 10000,
     "why": "Public order starts at 100% (brief §5.5)."

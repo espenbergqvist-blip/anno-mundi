@@ -137,6 +137,10 @@ test('at war with Bulgaria: form an army, march, and storm a settlement', async 
   await page.getByTestId('order-headline').hover();
   await expect(page.getByText('petrified: cannot revolt for 16 more turns')).toBeVisible();
   await expect(page.getByText('Petrified+10%')).toBeVisible();
+  // Owner request (26 December 2026): the emptied town draws people from the towns around it.
+  await expect(page.getByTestId('moving-in')).toContainText('a year moving in');
+  await page.getByTestId('growth-headline').hover();
+  await expect(page.getByText('fewer people than it was built for')).toBeVisible();
   expect(errors).toEqual([]);
 });
 

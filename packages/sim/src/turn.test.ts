@@ -304,6 +304,36 @@ describe('end-of-turn resolution', () => {
     expect(revoltedLater).toBeGreaterThan(0);
   });
 
+  // Owner request (26 December 2026).
+  it('a town held by more soldiers than it has people never revolts, however low its order', () => {
+    const revolts = (men: number) => {
+      let n = 0;
+      for (let seed = 1; seed <= 10; seed++) {
+        let s = testGame(world, seed);
+        const unit = Object.keys(world.units).sort()[0]!;
+        for (let i = 0; i < 12; i++) {
+          // Kept hopeless and small each turn: foreign, taxed hard, with no ruler's coin.
+          const bb = {
+            ...s.settlements['bb']!,
+            owner: 'beta',
+            taxRate: 3 as const,
+            buildings: {},
+            population: 40,
+            conquest: { turnsLeft: 2, totalTurns: 2, orderBp: 9000 },
+            garrison: [{ unit, men }],
+          };
+          s = { ...s, settlements: { ...s.settlements, bb } };
+          const next = play(s);
+          n += next.events.filter((e) => e.type === 'Revolt' && e.settlementId === 'bb').length;
+          s = next.state;
+        }
+      }
+      return n;
+    };
+    expect(revolts(41)).toBe(0);
+    expect(revolts(40)).toBeGreaterThan(0);
+  });
+
   it('keeps invariants for any seed over 20 turns (property)', () => {
     fc.assert(
       fc.property(fc.integer({ min: 0, max: 2 ** 31 }), (seed) => {

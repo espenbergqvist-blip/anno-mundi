@@ -8,6 +8,7 @@ import type { z } from 'zod';
 import { maxKey, sortedIds } from '../util/sortedIds.ts';
 import { buildingEffects } from '../indexes.ts';
 import type { EconomyRules } from './rules.ts';
+import type { ArmyState } from '../military/state.ts';
 import type { FactionState, GarrisonUnit, SettlementState } from './state.ts';
 import { canSailDeep, stepsFrom, type World } from './world.ts';
 import { cultureKinship } from '../culture.ts';
@@ -299,14 +300,20 @@ export function growthBreakdown(
   return { base, buildings, tax, squalor, flood, size, lowOrder, total: g };
 }
 
-/** Population after one turn of growth, respecting the castle cap; never below 1. */
+/**
+ * Population after one turn of growth, respecting the castle cap; never below 1. A town that grows
+ * at all gains at least one person a year (26 December 2026: below some 60 people the gain was
+ * rounded down to nothing, and the smallest places could never recover).
+ */
 export function grownPopulation(
   world: World,
   st: SettlementState,
   pacing: Pacing,
   turn: number,
 ): number {
-  const yearly = Math.trunc((st.population * growthBpYear(world, st)) / 10000);
+  const bp = growthBpYear(world, st);
+  let yearly = Math.trunc((st.population * bp) / 10000);
+  if (bp > 0 && yearly === 0 && !st.dormant) yearly = 1;
   let pop = st.population + perTurn(yearly, pacing, turn);
   if (st.type === 'castle') pop = Math.min(pop, world.rules.castleTierPopCap[st.tier - 1] ?? pop);
   return Math.max(1, pop);
@@ -490,14 +497,35 @@ export function revoltChanceBp(rules: EconomyRules, order: number): number {
 
 /**
  * A town's chance (bp) to revolt at the end of the turn: none while its people are petrified (owner
- * request, 26 December 2026) or when it has no ruler to rise against.
+ * request, 26 December 2026), when the ruler's soldiers in the town outnumber them (owner request,
+ * same day), or when it has no ruler to rise against.
  */
 export function townRevoltChanceBp(
   rules: EconomyRules,
-  st: Pick<SettlementState, 'owner' | 'petrified'>,
+  st: Pick<SettlementState, 'owner' | 'petrified' | 'population'>,
   order: number,
+  soldiers: number,
 ): number {
-  return st.petrified || st.owner === 'independent' ? 0 : revoltChanceBp(rules, order);
+  if (st.petrified || st.owner === 'independent' || st.population < soldiers) return 0;
+  return revoltChanceBp(rules, order);
+}
+
+/** The ruler's soldiers in a town: its garrison and the realm's armies standing in it. */
+export function soldiersInTown(
+  world: World,
+  armies: Readonly<Record<string, ArmyState>>,
+  id: string,
+  st: Pick<SettlementState, 'owner' | 'garrison'>,
+): number {
+  let men = st.garrison.reduce((n, g) => n + g.men, 0);
+  const tile = world.settlementTile[id];
+  if (tile === undefined) return men;
+  // (Not stableIds: the turn passes its working list, which later steps still change.)
+  for (const aid of sortedIds(armies)) {
+    const a = armies[aid]!;
+    if (a.tile === tile && a.owner === st.owner) men += a.units.reduce((n, u) => n + u.men, 0);
+  }
+  return men;
 }
 
 /** Build time in turns for a building level: years × pacing (a year and a half: rounded up). */

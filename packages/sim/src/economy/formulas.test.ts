@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { rules, testGame, testWorld } from '../testing/fixtures.ts';
+import type { ArmyState } from '../state.ts';
 import {
   buildTurns,
   corruptionBp,
@@ -17,6 +18,7 @@ import {
   riotChanceBp,
   settlementIncomeYear,
   sizeGrowthBp,
+  soldiersInTown,
   squalorBp,
   squalorOrderBp,
   taxYear,
@@ -231,10 +233,37 @@ describe('public order', () => {
     expect(revoltChanceBp(rules, 0)).toBe(6000);
     expect(revoltChanceBp(rules, -99999)).toBe(10000);
     // Owner request (26 December 2026): no revolt while petrified, however low the order.
-    expect(townRevoltChanceBp(rules, { owner: 'alpha' }, 0)).toBe(6000);
-    expect(townRevoltChanceBp(rules, { owner: 'independent' }, 0)).toBe(0);
+    const town = { owner: 'alpha', population: 1000 };
+    expect(townRevoltChanceBp(rules, town, 0, 0)).toBe(6000);
+    expect(townRevoltChanceBp(rules, { ...town, owner: 'independent' }, 0, 0)).toBe(0);
     const petrified = { turnsLeft: 1, orderBp: 1000 };
-    expect(townRevoltChanceBp(rules, { owner: 'alpha', petrified }, 0)).toBe(0);
+    expect(townRevoltChanceBp(rules, { ...town, petrified }, 0, 0)).toBe(0);
+    // Owner request (same day): no revolt while the soldiers outnumber the people.
+    expect(townRevoltChanceBp(rules, town, 0, 1000)).toBe(6000);
+    expect(townRevoltChanceBp(rules, town, 0, 1001)).toBe(0);
+  });
+
+  it('soldiers in a town: its garrison and the realm’s own armies standing in it', () => {
+    const st = { owner: 'alpha', garrison: [{ unit: 'x', men: 120 }] };
+    const tile = world.settlementTile['aa'];
+    const army = (id: string, owner: string, at: number) =>
+      ({ id, owner, tile: at, units: [{ unit: 'x', men: 300, exp: 0 }] }) as unknown as ArmyState;
+    expect(soldiersInTown(world, {}, 'aa', st)).toBe(120);
+    const at = tile ?? 0;
+    const armies = {
+      a1: army('a1', 'alpha', at),
+      a2: army('a2', 'beta', at),
+      a3: army('a3', 'alpha', at + 1),
+    };
+    expect(soldiersInTown({ ...world, settlementTile: { aa: at } }, armies, 'aa', st)).toBe(420);
+  });
+
+  it('even the smallest town grows by someone a year when it grows at all', () => {
+    const tiny = { ...game.settlements['bb']!, population: 9, order: 10000 };
+    expect(growthBpYear(world, tiny)).toBeGreaterThan(0);
+    expect(grownPopulation(world, tiny, 1, 0)).toBe(10);
+    expect(grownPopulation(world, tiny, 2, 0) + grownPopulation(world, tiny, 2, 1)).toBe(19);
+    expect(grownPopulation(world, { ...tiny, dormant: true }, 1, 0)).toBe(9);
   });
 
   it('majority religion and build turns', () => {
