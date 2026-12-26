@@ -64,6 +64,14 @@ export interface SettlementPanelProps {
  * breakdowns, and icon grids for buildings, troops and agents. Queued items
  * fill with green as they progress; click a queued item to cancel it.
  */
+/** Why people move into a town, away from it, or not at all. */
+function movingNote(population: number, m: { net: number; fillTo: number }): string {
+  const fillTo = m.fillTo.toLocaleString('en');
+  if (m.net > 0) return t('econ.movingWhyIn', { n: fillTo });
+  if (m.net < 0) return t('econ.movingWhyOut');
+  return t(population < m.fillTo ? 'econ.movingWhyNobody' : 'econ.movingWhyFull', { n: fillTo });
+}
+
 export function SettlementPanel({ s, econ: e, actions, onClose }: SettlementPanelProps) {
   const [picked, setPicked] = useState<ReadonlySet<number>>(new Set());
   const [demolishChain, setDemolish] = useState<string | null>(null);
@@ -202,21 +210,32 @@ export function SettlementPanel({ s, econ: e, actions, onClose }: SettlementPane
                 <Breakdown
                   title={t('econ.growth')}
                   total={`${e.growthBpYear >= 0 ? '+' : ''}${pct(e.growthBpYear)}%`}
-                  lines={(e.growthParts ?? []).map((p) => ({
-                    label: t(`econ.growth.${p.key}`),
-                    value: `${signed(Number(pct(p.value)))}%`,
-                    bad: p.value < 0,
-                  }))}
-                  // People moving into an emptied town from its neighbours, or away to one.
-                  note={
-                    e.moving &&
-                    t(e.moving.in ? 'econ.movingIn' : 'econ.movingOut', {
-                      n: e.moving.people.toLocaleString('en'),
-                      towns: e.moving.towns
-                        .map((x) => `${x.name} ${x.people.toLocaleString('en')}`)
-                        .join(', '),
-                    })
-                  }
+                  lines={[
+                    ...(e.growthParts ?? []).map((p) => ({
+                      label: t(`econ.growth.${p.key}`),
+                      value: `${signed(Number(pct(p.value)))}%`,
+                      bad: p.value < 0,
+                    })),
+                    // Owner request (26 December 2026): people moving between towns, in every
+                    // town's card, also when nobody moves.
+                    ...(e.moving
+                      ? [
+                          {
+                            label: t('econ.moving'),
+                            value: t('econ.movingValue', { n: signed(e.moving.net) }),
+                            bad: e.moving.net < 0,
+                          },
+                          ...e.moving.towns.map((x) => ({
+                            label: t(x.people > 0 ? 'econ.movingFrom' : 'econ.movingTo', {
+                              town: x.name,
+                            }),
+                            value: signed(x.people),
+                            bad: x.people < 0,
+                          })),
+                        ]
+                      : []),
+                  ]}
+                  note={e.moving && movingNote(e.population, e.moving)}
                 />
               }
             >
@@ -232,9 +251,14 @@ export function SettlementPanel({ s, econ: e, actions, onClose }: SettlementPane
                     pct: pct(e.growthBpYear),
                   })}
                 </small>
-                {e.moving?.in && (
-                  <small className={styles.good} data-testid="moving-in">
-                    {t('econ.movingShort', { n: e.moving.people.toLocaleString('en') })}
+                {e.moving && e.moving.net !== 0 && (
+                  <small
+                    className={e.moving.net > 0 ? styles.good : styles.bad}
+                    data-testid="moving"
+                  >
+                    {t(e.moving.net > 0 ? 'econ.movingInShort' : 'econ.movingOutShort', {
+                      n: signed(e.moving.net),
+                    })}
                   </small>
                 )}
               </div>

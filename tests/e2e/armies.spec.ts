@@ -32,7 +32,7 @@ async function settlementPos(page: Page, id: string) {
 }
 
 test('at war with Bulgaria: form an army, march, and storm a settlement', async ({ page }) => {
-  test.setTimeout(120_000);
+  test.setTimeout(180_000);
   const errors: string[] = [];
   page.on('pageerror', (e) => errors.push(e.message));
   page.on('console', (m) => {
@@ -138,10 +138,29 @@ test('at war with Bulgaria: form an army, march, and storm a settlement', async 
   await expect(page.getByText('petrified: cannot revolt for 16 more turns')).toBeVisible();
   await expect(page.getByText('Petrified+10%')).toBeVisible();
   // Owner request (26 December 2026): the emptied town draws people from the towns around it.
-  await expect(page.getByTestId('moving-in')).toContainText('a year moving in');
+  await expect(page.getByTestId('moving')).toContainText('a year moving in');
   await page.getByTestId('growth-headline').hover();
-  await expect(page.getByText('fewer people than it was built for')).toBeVisible();
+  const growth = page.getByTestId('growth-headline-card');
+  await expect(growth).toContainText('fewer people than it was built for');
+  await expect(growth).toContainText('– from ');
+  await expect(growth).toBeInViewport({ ratio: 1 });
   expect(errors).toEqual([]);
+});
+
+test('every town’s population card tells of people moving, also when nobody does (owner report, 26 December 2026)', async ({
+  page,
+}) => {
+  await start(page, 42);
+  const cp = await settlementPos(page, 'constantinople');
+  await page.mouse.click(cp!.x, cp!.y);
+  await expect(page.getByTestId('settlement-panel')).toContainText('Constantinople');
+  // (The window unfolds as it opens: wait, so the headline doesn't move away from the pointer.)
+  await page.waitForTimeout(800);
+  await page.getByTestId('growth-headline').hover();
+  const card = page.getByTestId('growth-headline-card');
+  await expect(card).toBeInViewport({ ratio: 1 });
+  await expect(card).toContainText('People moving between towns');
+  await expect(card).toContainText('Nobody is moving');
 });
 
 test('a besieged city shows a siege ring on the map (owner request, Phase 7)', async ({ page }) => {

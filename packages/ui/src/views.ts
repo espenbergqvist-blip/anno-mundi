@@ -154,8 +154,11 @@ export interface SettlementEconomyView {
   growthBpYear: number;
   /** Review 3a: the parts of the yearly growth (bp), for the population card. */
   growthParts?: { key: string; value: number }[];
-  /** People a year moving in from (or away to) other towns, the largest groups first. */
-  moving?: { in: boolean; people: number; towns: { name: string; people: number }[] } | null;
+  /**
+   * People a year moving in from (+) or away to (−) other towns, the largest groups first, and the
+   * population up to which neighbours move in.
+   */
+  moving?: { net: number; fillTo: number; towns: { name: string; people: number }[] };
   taxRate: 0 | 1 | 2 | 3;
   rioting: boolean;
   order: OrderView;

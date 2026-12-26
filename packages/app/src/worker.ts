@@ -79,6 +79,7 @@ import {
   revoltChanceBp,
   soldiersInTown,
   migrationFlows,
+  refillPopulation,
   townRevoltChanceBp,
   riotChanceBp,
   settlementIncomeYear,
@@ -793,21 +794,30 @@ function effectsOf(chain: string, level: number): { kind: string; value: number 
   );
 }
 
-/** People moving into this town from others, or away from it, a year (owner request, 26 December 2026). */
+/**
+ * People moving into this town from others (+) or away from it (−) a year, and the population up to
+ * which neighbours move in (owner request, 26 December 2026). Shown for every town, also when
+ * nobody moves; the towns themselves only for the player's own.
+ */
 function movingView(
   s: GameState,
   id: string,
-): { in: boolean; people: number; towns: { name: string; people: number }[] } | null {
-  const flows = migrationFlows(world, s).filter((f) => f.to === id || f.from === id);
-  if (!flows.length) return null;
-  const into = flows[0]!.to === id;
-  const townName = (t: string) => settlementById.get(t)?.name ?? t;
+  mine: boolean,
+): { net: number; fillTo: number; towns: { name: string; people: number }[] } {
+  const towns = migrationFlows(world, s)
+    .filter((f) => f.to === id || f.from === id)
+    .map((f) => {
+      const other = f.to === id ? f.from : f.to;
+      return {
+        name: settlementById.get(other)?.name ?? other,
+        people: f.to === id ? f.people : -f.people,
+      };
+    })
+    .sort((a, b) => Math.abs(b.people) - Math.abs(a.people) || (a.name < b.name ? -1 : 1));
   return {
-    in: into,
-    people: flows.reduce((n, f) => n + f.people, 0),
-    towns: flows
-      .map((f) => ({ name: townName(into ? f.from : f.to), people: f.people }))
-      .sort((a, b) => b.people - a.people || (a.name < b.name ? -1 : 1)),
+    net: towns.reduce((n, f) => n + f.people, 0),
+    fillTo: refillPopulation(world.rules, s.settlements[id]!),
+    towns: mine ? towns : [],
   };
 }
 
@@ -917,7 +927,7 @@ function settlementDetail(id: string) {
         { key: 'lowOrder', value: -g.lowOrder },
       ].filter((p) => p.value !== 0);
     })(),
-    moving: mine ? movingView(s, id) : null,
+    moving: movingView(s, id, mine),
     taxRate: st.taxRate,
     rioting: st.rioting,
     order: {
