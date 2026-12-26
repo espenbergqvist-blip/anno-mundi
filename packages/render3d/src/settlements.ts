@@ -709,6 +709,8 @@ function rng(seed: string): () => number {
 
 /** Towns are modelled at this fraction of their shown size. */
 export const TOWN_SCALE = 2.2;
+/** The terrace under a great building on a slope. */
+const TERRACE: RGB = [158, 146, 124];
 const RADIUS = [0.2, 0.26, 0.32, 0.38, 0.44, 0.5];
 
 /** A town's shown radius in tiles (for placing armies at its edge). */
@@ -2404,8 +2406,35 @@ export function settlementModel(
   });
   /** Stands finished parts on the ground at a place, shaded towards their feet. */
   const stand = (list: Parts, dx: number, dz: number, rot = 0): void => {
-    const y = gy(dx, dz);
+    // On a slope it stands on the highest ground beneath it, on a terrace, so that no part of a wide
+    // building or its court sinks into the hill.
+    const feet = new THREE.Box3();
+    for (const g of list) {
+      g.computeBoundingBox();
+      feet.union(g.boundingBox!);
+    }
+    const [c, s] = [Math.cos(rot), Math.sin(rot)];
+    let [lo, hi] = [gy(dx, dz), gy(dx, dz)];
+    for (let i = 0; i <= 4; i++)
+      for (let j = 0; j <= 4; j++) {
+        const lx = feet.min.x + ((feet.max.x - feet.min.x) * i) / 4;
+        const lz = feet.min.z + ((feet.max.z - feet.min.z) * j) / 4;
+        const g = gy(dx + lx * c + lz * s, dz - lx * s + lz * c);
+        lo = Math.min(lo, g);
+        hi = Math.max(hi, g);
+      }
+    const y = Math.min(hi, gy(dx, dz) + 0.05);
     for (const g of list) groundShade(g, () => 0);
+    if (y - lo > 0.004) {
+      const deep = Math.min(0.12, y - lo) + 0.004;
+      list.push(
+        part(box(feet.max.x - feet.min.x, deep, feet.max.z - feet.min.z), TERRACE, [
+          (feet.max.x + feet.min.x) / 2,
+          -deep - 0.0004,
+          (feet.max.z + feet.min.z) / 2,
+        ]),
+      );
+    }
     parts.push(...put(list, dx, y, dz, rot));
   };
   const facing = family === 'grid' ? 0 : EAST.has(look.religion) ? 0 : (rPlan() - 0.5) * 0.5;

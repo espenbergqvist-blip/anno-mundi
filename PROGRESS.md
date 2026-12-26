@@ -14,6 +14,15 @@
 - Two computer-only games played on to 1450 (seeds 1 and 4) end in a valid state: 10 and 8 holy wars reached their goal (of about 50 called in each), the movements began near their historical dates, the churches parted in 1043 and 1044 and were reconciled twice in one game, and a reformed church came about once (1440). Late turns took about 1.2 s (not compared with 18b).
 - Simplified: each realm decides for its whole land, not town by town; a ruler of a single town gathers no volunteers; Avignon's court sits at Arles, since Avignon is not in the game.
 
+**Part 18c: towns, famous buildings, life** (branch `phase-18c`; playtest `docs/PLAYTEST_PHASE_18c.md`; pictures and full figures `docs/mockups/phase18c/`; notes `docs/ARCHITECTURE.md` §47).
+- G7 every town has its own plan by people, size, land and coast: walls with gates where the roads arrive, streets, close-packed quarters, houses outside the gates, fields, harbours. Snow, field colours and fog of war now reach the towns.
+- G8 147 settlements have famous buildings of their own, made in code; those begun after 1000 wait for their year. All dates are model knowledge `[U]`. No holy persons are shown; Mecca is architecture only.
+- G9 pilgrims and ox carts on the roads near towns, half as many on Low, standing still with reduced motion.
+- The rules did not change: golden hash unchanged within this part, `packages/sim`, `packages/ai` and `data` untouched.
+- Speed against 18a on this Mac (middle of four rounds in turn): High 60 → 60 fps far and middle; with the processor slowed four times Medium 35 → 36 far and 60 → 58 middle, Low 41 → 42 and 60 → 60. While other heavy work ran, the new build was often slower zoomed out (36 against 51 fps on High). Memory on High about 610 MB against 800 MB.
+- Great buildings on a slope now stand on a terrace (the court at Mecca had half sunk into the hill).
+- Known limits: Venice is an ordinary coastal town, not a city on islands, and its tower comes too early; Baghdad's great mosque keeps one form; when a new great building appears its town is laid out afresh; from the farthest view towns of one region look alike.
+
 **Part 18b: leaders, holy sites, pilgrimage** (branch `phase-18b`; playtest `docs/PLAYTEST_PHASE_18b.md`; pictures `docs/mockups/phase18b/`; notes `docs/ARCHITECTURE.md` §45).
 - R1 leaders: nine religious offices (four extended, five new) with a named, living holder: age, nature, Piety, a wish, succession, elections that realms can support with coin, exile and captivity when the seat is lost.
 - R2 faiths without one leader: seven forms of authority (head, council, monasteries, temples, royal cult, oracles, ancestors), each with its own rite and words. Every realm now has a standing.
