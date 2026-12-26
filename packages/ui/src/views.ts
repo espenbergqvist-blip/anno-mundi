@@ -156,9 +156,9 @@ export interface SettlementEconomyView {
   growthParts?: { key: string; value: number }[];
   /**
    * People a year moving in from (+) or away to (−) other towns, the largest groups first, and the
-   * population up to which neighbours move in.
+   * population up to which neighbours move in; null when nobody moves (nothing is shown then).
    */
-  moving?: { net: number; fillTo: number; towns: { name: string; people: number }[] };
+  moving?: { net: number; fillTo: number; towns: { name: string; people: number }[] } | null;
   taxRate: 0 | 1 | 2 | 3;
   rioting: boolean;
   order: OrderView;

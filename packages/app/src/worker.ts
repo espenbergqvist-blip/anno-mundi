@@ -796,14 +796,14 @@ function effectsOf(chain: string, level: number): { kind: string; value: number 
 
 /**
  * People moving into this town from others (+) or away from it (−) a year, and the population up to
- * which neighbours move in (owner request, 26 December 2026). Shown for every town, also when
- * nobody moves; the towns themselves only for the player's own.
+ * which neighbours move in (owner request, 26 December 2026); null when nobody moves. The other
+ * towns are named only for the player's own.
  */
 function movingView(
   s: GameState,
   id: string,
   mine: boolean,
-): { net: number; fillTo: number; towns: { name: string; people: number }[] } {
+): { net: number; fillTo: number; towns: { name: string; people: number }[] } | null {
   const towns = migrationFlows(world, s)
     .filter((f) => f.to === id || f.from === id)
     .map((f) => {
@@ -814,6 +814,7 @@ function movingView(
       };
     })
     .sort((a, b) => Math.abs(b.people) - Math.abs(a.people) || (a.name < b.name ? -1 : 1));
+  if (!towns.length) return null;
   return {
     net: towns.reduce((n, f) => n + f.people, 0),
     fillTo: refillPopulation(world.rules, s.settlements[id]!),

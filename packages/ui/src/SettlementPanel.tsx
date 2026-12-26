@@ -64,14 +64,6 @@ export interface SettlementPanelProps {
  * breakdowns, and icon grids for buildings, troops and agents. Queued items
  * fill with green as they progress; click a queued item to cancel it.
  */
-/** Why people move into a town, away from it, or not at all. */
-function movingNote(population: number, m: { net: number; fillTo: number }): string {
-  const fillTo = m.fillTo.toLocaleString('en');
-  if (m.net > 0) return t('econ.movingWhyIn', { n: fillTo });
-  if (m.net < 0) return t('econ.movingWhyOut');
-  return t(population < m.fillTo ? 'econ.movingWhyNobody' : 'econ.movingWhyFull', { n: fillTo });
-}
-
 export function SettlementPanel({ s, econ: e, actions, onClose }: SettlementPanelProps) {
   const [picked, setPicked] = useState<ReadonlySet<number>>(new Set());
   const [demolishChain, setDemolish] = useState<string | null>(null);
@@ -216,8 +208,8 @@ export function SettlementPanel({ s, econ: e, actions, onClose }: SettlementPane
                       value: `${signed(Number(pct(p.value)))}%`,
                       bad: p.value < 0,
                     })),
-                    // Owner request (26 December 2026): people moving between towns, in every
-                    // town's card, also when nobody moves.
+                    // Owner request (26 December 2026): people moving between towns, left
+                    // out when nobody moves.
                     ...(e.moving
                       ? [
                           {
@@ -235,7 +227,12 @@ export function SettlementPanel({ s, econ: e, actions, onClose }: SettlementPane
                         ]
                       : []),
                   ]}
-                  note={e.moving && movingNote(e.population, e.moving)}
+                  note={
+                    e.moving &&
+                    (e.moving.net > 0
+                      ? t('econ.movingWhyIn', { n: e.moving.fillTo.toLocaleString('en') })
+                      : t('econ.movingWhyOut'))
+                  }
                 />
               }
             >
@@ -251,7 +248,7 @@ export function SettlementPanel({ s, econ: e, actions, onClose }: SettlementPane
                     pct: pct(e.growthBpYear),
                   })}
                 </small>
-                {e.moving && e.moving.net !== 0 && (
+                {e.moving && (
                   <small
                     className={e.moving.net > 0 ? styles.good : styles.bad}
                     data-testid="moving"

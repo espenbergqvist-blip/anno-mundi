@@ -130,8 +130,6 @@
   "econ.movingOutShort": "{n} a year moving out",
   "econ.movingWhyIn": "This town has far fewer people than it was built for. Its neighbours move in until it has {n}.",
   "econ.movingWhyOut": "Some of its people are leaving for emptier towns nearby.",
-  "econ.movingWhyFull": "Nobody is moving. People from the towns around move in only when a town of this size falls below {n} people.",
-  "econ.movingWhyNobody": "Below {n} people neighbours would move in, but none can now: the town is besieged, or the towns around it are enemies, besieged or too small.",
   "econ.growth.base": "Natural growth",
   "econ.growth.buildings": "Buildings and technologies",
   "econ.growth.tax": "Tax rate",

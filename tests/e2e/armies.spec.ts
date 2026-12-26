@@ -147,7 +147,7 @@ test('at war with Bulgaria: form an army, march, and storm a settlement', async 
   expect(errors).toEqual([]);
 });
 
-test('every town’s population card tells of people moving, also when nobody does (owner report, 26 December 2026)', async ({
+test('the population card says nothing of people moving when nobody does (owner request, 26 December 2026)', async ({
   page,
 }) => {
   await start(page, 42);
@@ -159,8 +159,9 @@ test('every town’s population card tells of people moving, also when nobody do
   await page.getByTestId('growth-headline').hover();
   const card = page.getByTestId('growth-headline-card');
   await expect(card).toBeInViewport({ ratio: 1 });
-  await expect(card).toContainText('People moving between towns');
-  await expect(card).toContainText('Nobody is moving');
+  await expect(card).toContainText('Natural growth');
+  await expect(card).not.toContainText('moving');
+  await expect(page.getByTestId('moving')).toHaveCount(0);
 });
 
 test('a besieged city shows a siege ring on the map (owner request, Phase 7)', async ({ page }) => {
