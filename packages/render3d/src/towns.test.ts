@@ -181,6 +181,24 @@ describe('landmarks', () => {
     expect(count('yasodharapura', 1200)).toBeGreaterThan(count('yasodharapura', 1000));
     expect(landmarkStage('samarkand', 1000)).not.toBe(landmarkStage('samarkand', 1450));
     expect(landmarkStage('no_such_town', 1000)).toBe('');
+    // Great buildings raised after the game begins replace plainer ones in their own year.
+    for (const [id, year] of [
+      ['venice', 1094],
+      ['khajuraho', 1030],
+      ['bhubaneswar', 1060],
+      ['mainz', 1137],
+      ['cluny', 1130],
+      ['paris', 1230],
+    ] as const) {
+      const heart = (y: number) =>
+        LANDMARKS[id]!.find(
+          (l) => l.at === 'centre' && (l.from ?? 0) <= y && (l.until ?? 9999) >= y,
+        );
+      expect(heart(1000), id).toBeDefined();
+      expect(heart(year - 1), id).toBe(heart(1000));
+      expect(heart(year), id).toBeDefined();
+      expect(heart(year), id).not.toBe(heart(1000));
+    }
   });
 
   it('put at most one building at the heart of a town', () => {

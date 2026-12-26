@@ -2300,6 +2300,16 @@ const TOWN_MAT = swayMaterial(
 );
 withTownSurfaces(TOWN_MAT, TOWN_SCALE);
 
+/**
+ * Draws a town with or without its finest things (windows, battlements, fences, garden trees):
+ * from far away they are smaller than a pixel and would only cost time.
+ */
+export function townDetail(town: THREE.Object3D, near: boolean): void {
+  for (const m of town.children)
+    if (m instanceof THREE.Mesh && typeof m.userData['coarse'] === 'number')
+      (m.geometry as THREE.BufferGeometry).setDrawRange(0, near ? Infinity : m.userData['coarse']);
+}
+
 /** What the map knows of a town beyond its marker (Phase 18c). */
 export interface TownSetting {
   /** The game year: landmarks show only while they stand. */
@@ -2355,6 +2365,7 @@ export function settlementModel(
   const parts: Parts = [];
   const pen = new Pen();
   pen.plain = setting.low === true;
+  pen.apart = new Pen();
   // After a sack (Phase 14a): fresh ruins, fading as the town rebuilds over about eight years.
   const ruin = sackRuin(look.sackedYearsAgo);
   const wallLevel = look.castle ? Math.max(1, look.walls) : look.walls;
@@ -2575,7 +2586,15 @@ export function settlementModel(
   );
   const drawn = pen.geometry();
   if (drawn) parts.push(drawn);
+  // The finest things last, so that from far away they can be left undrawn (see `townDetail`).
+  const fine = pen.apart.geometry();
+  if (fine) parts.push(fine);
   const mesh = new THREE.Mesh(mergeParts(parts), TOWN_MAT);
+  const all = mesh.geometry.getAttribute('position').count;
+  mesh.userData['coarse'] = all - (fine?.getAttribute('position').count ?? 0);
+  // (The merge copied what was drawn.)
+  pen.apart.free();
+  pen.free();
   mesh.castShadow = true;
   mesh.receiveShadow = true;
   mesh.scale.setScalar(TOWN_SCALE);

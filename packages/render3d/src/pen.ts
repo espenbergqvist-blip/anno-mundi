@@ -9,17 +9,56 @@ import { lin, SURFACE, type RGB } from './geometry.ts';
 export type P3 = readonly [number, number, number];
 type Ink = readonly [number, number, number, number];
 
+type Sheets = [
+  pos: Float32Array<ArrayBuffer>,
+  nrm: Float32Array<ArrayBuffer>,
+  col: Float32Array<ArrayBuffer>,
+  srf: Float32Array<ArrayBuffer>,
+];
+/** Working sheets handed on from one town to the next, so building many makes little waste. */
+const SHEETS: Sheets[] = [];
+const blank = (): Sheets => [
+  new Float32Array(9 * 4096),
+  new Float32Array(9 * 4096),
+  new Float32Array(9 * 4096),
+  new Float32Array(3 * 4096),
+];
+
 export class Pen {
-  private pos = new Float32Array(9 * 1024);
-  private nrm = new Float32Array(9 * 1024);
-  private col = new Float32Array(9 * 1024);
-  private srf = new Float32Array(3 * 1024);
+  private pos: Float32Array<ArrayBuffer>;
+  private nrm: Float32Array<ArrayBuffer>;
+  private col: Float32Array<ArrayBuffer>;
+  private srf: Float32Array<ArrayBuffer>;
   private n = 0;
   /** Low graphics: the smallest things (back windows, battlements, fences) are left out. */
   plain = false;
+  /** Where the finest things go when set apart, so they can be left undrawn from far away. */
+  apart: Pen | null = null;
+  /** The pen for the finest things (this one, unless they are set apart). */
+  get fine(): Pen {
+    if (!this.apart) return this;
+    this.apart.foot = this.foot;
+    return this.apart;
+  }
   /** Where the building being drawn meets the ground: its sides darken softly towards it. */
   foot = NaN;
   private readonly inks = new Map<RGB, Ink>();
+
+  constructor() {
+    [this.pos, this.nrm, this.col, this.srf] = SHEETS.pop() ?? blank();
+  }
+
+  /** Hands the sheets on (the pen, and geometry not yet copied by a merge, are done with). */
+  free(): void {
+    if (SHEETS.length < 4) SHEETS.push([this.pos, this.nrm, this.col, this.srf]);
+    this.n = 0;
+    [this.pos, this.nrm, this.col, this.srf] = [
+      new Float32Array(),
+      new Float32Array(),
+      new Float32Array(),
+      new Float32Array(),
+    ];
+  }
 
   /** Corners drawn so far. */
   get count(): number {
@@ -258,15 +297,16 @@ export class Pen {
         this.quad(at(i, j + 1), at(i + 1, j + 1), at(i + 1, j), at(i, j), c, k);
   }
 
+  /** What was drawn, on the pen's own sheets: merge or use it before `free`. */
   geometry(): THREE.BufferGeometry | null {
     if (!this.n) return null;
     const g = new THREE.BufferGeometry();
     const n = this.n;
-    g.setAttribute('position', new THREE.BufferAttribute(this.pos.slice(0, n * 3), 3));
-    g.setAttribute('normal', new THREE.BufferAttribute(this.nrm.slice(0, n * 3), 3));
-    g.setAttribute('color', new THREE.BufferAttribute(this.col.slice(0, n * 3), 3));
+    g.setAttribute('position', new THREE.BufferAttribute(this.pos.subarray(0, n * 3), 3));
+    g.setAttribute('normal', new THREE.BufferAttribute(this.nrm.subarray(0, n * 3), 3));
+    g.setAttribute('color', new THREE.BufferAttribute(this.col.subarray(0, n * 3), 3));
     g.setAttribute('wave', new THREE.BufferAttribute(new Float32Array(n), 1));
-    g.setAttribute('surf', new THREE.BufferAttribute(this.srf.slice(0, n), 1));
+    g.setAttribute('surf', new THREE.BufferAttribute(this.srf.subarray(0, n), 1));
     return g;
   }
 }
