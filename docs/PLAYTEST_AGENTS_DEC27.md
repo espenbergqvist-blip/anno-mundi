@@ -8,3 +8,9 @@ About 5 minutes. Use Chrome and press **Cmd+Shift+R** once on the game's page to
 4. While the priest is still walking, right-click another place: they go on from where they are.
 5. In the priest's panel, rest the mouse on **Calm the people of …** or **Hold a public debate in …**: a card says what it brings. Move the mouse away and the card goes.
 6. Watch other realms' agents after **End turn**, where you can see them: they walk too.
+
+## Calming a town (added 27 December 2026)
+
+1. Take a priest to a town of yours below 100% public order and press **Try** beside **Calm the people of …**. A new priest has about 59% in a town at 60% order (before: 39%).
+2. When it says **Success**, the town's public order is up to 6% higher straight away, without ending the turn, and stays so for three years.
+3. When it says **Failed**, nothing is lost: try again next turn.

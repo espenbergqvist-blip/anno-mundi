@@ -7,6 +7,7 @@ import { applyCommands, processTurn } from '../turn.ts';
 import {
   DEFAULT_AGENT_RULES,
   agentCap,
+  agentChance,
   agentRulesFrom,
   clericsFull,
   recruitCap,
@@ -170,6 +171,84 @@ describe('clerics at work (owner request, 26 December 2026)', () => {
       idle: ['a'],
     });
     expect(clericWork(world, game(four, 3), 'aa')).toEqual([]);
+  });
+});
+
+describe('calming a town (owner report, 27 December 2026)', () => {
+  const calm = {
+    type: 'AgentAction',
+    factionId: 'alpha',
+    agentId: 'a',
+    action: 'calm',
+    targetId: 'aa',
+  } as const;
+  const start = (pacing: GameState['meta']['pacing'] = 2): GameState => {
+    const s = game([{ ...cleric('a', T(0)), tile: world.settlementTile['aa']!, movement: 1000 }]);
+    return { ...s, meta: { ...s.meta, pacing } };
+  };
+  const seedWhere = (s: GameState, success: boolean): GameState => {
+    for (let i = 0; i < 200; i++) {
+      const at = { ...s, rng: seedRng(i) };
+      const e = applyCommands(world, at, [calm]).events.find((x) => x.type === 'AgentResult');
+      if (e?.type === 'AgentResult' && e.success === success) return at;
+    }
+    throw new Error('no such roll');
+  };
+
+  it('65%, 5% more per skill, 2% less for every 5% of missing order', () => {
+    expect(world.agents.formula.calm).toEqual([6500, 500, 200]);
+    const chance = (order: number, skill: number) => {
+      const s = start();
+      const aa = { ...s.settlements['aa']!, order };
+      const a = { ...s.agents['a']!, skill };
+      const r = agentChance(
+        world,
+        { ...s, agents: { a }, settlements: { ...s.settlements, aa } },
+        calm,
+      );
+      return 'chance' in r ? r.chance : r.reason;
+    };
+    expect([chance(10000, 2), chance(6000, 2), chance(3000, 2), chance(6000, 6)]).toEqual([
+      7500, 5900, 4700, 7900,
+    ]);
+  });
+
+  it('a success shows in the town’s order at once and lasts its full three years', () => {
+    for (const [pacing, turns] of [
+      [1, 3],
+      [2, 6],
+      ['18m', 2],
+    ] as const) {
+      const s = seedWhere(start(pacing), true);
+      let on = applyCommands(world, s, [calm]).state;
+      // The same game with the same dice, but nobody calmed the town.
+      let off: GameState = { ...s, rng: on.rng, agents: on.agents };
+      const gain = () => on.settlements['aa']!.order - off.settlements['aa']!.order;
+      const seen = [gain()];
+      for (let t = 0; t <= turns; t++) {
+        on = end(on).state;
+        off = end(off).state;
+        seen.push(gain());
+      }
+      expect(seen, String(pacing)).toEqual([...Array(turns + 1).fill(600), 0]);
+    }
+  });
+
+  it('a failure changes nothing in the town, and the cleric lives', () => {
+    const s = seedWhere(start(), false);
+    const r = applyCommands(world, s, [calm]).state;
+    expect(r.settlements['aa']).toEqual(s.settlements['aa']);
+    expect(r.agents['a']).toMatchObject({ movement: 0, skill: 2 });
+  });
+
+  it('calming again when the first has run out does not count twice', () => {
+    let s = applyCommands(world, seedWhere(start(), true), [calm]).state;
+    expect(agentChance(world, s, calm)).toEqual({ reason: 'the town is already calmed' });
+    for (let t = 0; t < 6; t++) s = end(s).state;
+    const again = seedWhere(s, true);
+    const r = applyCommands(world, again, [calm]).state;
+    expect(r.settlements['aa']!.holyOrderBp).toBe(world.faith.calmOrderBp);
+    expect(r.settlements['aa']!.order).toBeLessThanOrEqual(s.settlements['aa']!.order + 100);
   });
 });
 

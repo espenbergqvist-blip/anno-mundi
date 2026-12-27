@@ -108,6 +108,10 @@ test('the family tree, a governor, an agent and the turn summary', async ({ page
   await expect(page.getByTestId('agent-mission')).toContainText('Works in Thessaloniki: +0.1%');
   // Owner request (27 December 2026): what calming does shows only while the mouse rests on it.
   await expect(page.getByText('+6% public order')).toHaveCount(0);
+  // The panel grows a little as it opens: point at the words once they stand still.
+  await page
+    .getByTestId('agent-panel')
+    .evaluate((el) => Promise.all(el.getAnimations().map((x) => x.finished)).then(() => null));
   await page.getByTestId('agent-effect-calm').first().hover();
   await expect(page.getByTestId('agent-effect-calm-card')).toContainText(
     '+6% public order in the town for 3 years',

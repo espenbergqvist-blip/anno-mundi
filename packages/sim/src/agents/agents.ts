@@ -6,7 +6,7 @@
 import { z } from 'zod';
 import { dateOfTurn, turnsForYears } from '../calendar.ts';
 import type { Balance } from '../data/schemas.ts';
-import { effect, perTurn } from '../economy/formulas.ts';
+import { effect, orderBreakdown, perTurn } from '../economy/formulas.ts';
 import type { World } from '../economy/world.ts';
 import {
   IMPASSABLE,
@@ -109,7 +109,7 @@ export const DEFAULT_AGENT_RULES: AgentRules = {
     assassinate: [2500, 600, 300],
     sabotage: [3000, 500, 300],
     buyOut: [3000, 500, 500],
-    calm: [4500, 500, 200],
+    calm: [6500, 500, 200],
     debate: [3500, 500, 400],
   },
   bribeArmyCostPerMan: 4,
@@ -659,8 +659,18 @@ function applySuccess(
     }
     case 'calm': {
       const until = state.meta.turn + turnsForYears(world.faith.calmYears, state.meta.pacing);
+      // Owner report (27 December 2026): the town is calmer at once. It used to wait for the end of
+      // the next turn but one, which looked like a failure and cost it a turn of its years.
+      const st = state.settlements[cmd.targetId]!;
+      const settlements = {
+        ...state.settlements,
+        [cmd.targetId]: { ...st, holyOrderBp: (st.holyOrderBp ?? 0) + world.faith.calmOrderBp },
+      };
+      const order = orderBreakdown(world, settlements, state.factions, cmd.targetId).total;
+      settlements[cmd.targetId] = { ...settlements[cmd.targetId]!, order };
       return {
         ...state,
+        settlements,
         faith: { ...state.faith, calm: { ...state.faith.calm, [cmd.targetId]: until } },
       };
     }
