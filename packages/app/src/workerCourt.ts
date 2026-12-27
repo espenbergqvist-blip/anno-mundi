@@ -16,6 +16,7 @@ import {
   dateOfTurn,
   effectiveAttrs,
   findPath,
+  groupOf,
   isAlive,
   isEligible,
   lawOf,
@@ -251,6 +252,7 @@ export function agentMarkers(world: World, s: GameState, me: string | null) {
       color: colorOf(a.owner),
       mine: a.owner === me,
       spent: a.movement <= 0,
+      group: groupOf(world, world.factions[a.owner]?.culture ?? ''),
     }));
 }
 
@@ -362,7 +364,17 @@ export function agentDetail(world: World, s: GameState, id: string, me: string |
     skill: a.skill,
     age: agentAge(s, a),
     // Owner request (26 December 2026): where a cleric works, and what it brings.
-    ...(a.kind === 'cleric' ? { mission: missionOf(world, s, a) } : {}),
+    ...(a.kind === 'cleric'
+      ? {
+          mission: missionOf(world, s, a),
+          // Owner question (27 December 2026): what calming and debating do.
+          effects: {
+            order: world.faith.calmOrderBp / 100,
+            years: world.faith.calmYears,
+            won: world.faith.debateConversionBp / 100,
+          },
+        }
+      : {}),
     // Review 9 (14 December 2026): what a merchant earns where it stands, against its upkeep.
     ...(a.kind === 'merchant'
       ? {

@@ -158,6 +158,10 @@ export interface AgentMarker {
   color: string;
   kind: string;
   spent: boolean;
+  /** The owner's culture group (dress on the 3D map). */
+  group?: string;
+  /** The route walked since the map last showed them, from the old tile to `col`/`row`. */
+  trail?: readonly { col: number; row: number }[];
 }
 
 export interface MapClick {

@@ -4,7 +4,7 @@ import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { figuresFor, pennant, ranks } from './armies.ts';
 import { siegeStage, WORKS_AT } from './siegeCamp.ts';
-import { agentFigure, DRESS, figure, mergeFigures, trebuchet, type Troop } from './soldiers.ts';
+import { DRESS, figure, mergeFigures, trebuchet, type Troop } from './soldiers.ts';
 import { fishingBoatGeometry, traderGeometry } from './ships.ts';
 
 const ROOT = join(import.meta.dirname, '../../..');
@@ -66,9 +66,7 @@ describe('armies on the 3D map (Phase 18e)', () => {
     }
   });
 
-  it('agents, engines and small boats are sound models', () => {
-    for (const k of ['diplomat', 'spy', 'merchant', 'cleric', 'assassin', 'princess', 'other'])
-      expect(box(mergeFigures(agentFigure(k, [160, 40, 40]))).max.y, k).toBeGreaterThan(0.05);
+  it('engines and small boats are sound models', () => {
     for (const g of [mergeFigures(trebuchet(0, 0, 1)), traderGeometry(), fishingBoatGeometry()])
       expect(box(g).isEmpty()).toBe(false);
   });

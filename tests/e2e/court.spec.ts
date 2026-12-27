@@ -106,6 +106,13 @@ test('the family tree, a governor, an agent and the turn summary', async ({ page
   await expect(page.getByTestId('recruit-agent-spy')).toHaveCount(1);
   await priests.first().click();
   await expect(page.getByTestId('agent-mission')).toContainText('Works in Thessaloniki: +0.1%');
+  // Owner request (27 December 2026): what calming does shows only while the mouse rests on it.
+  await expect(page.getByText('+6% public order')).toHaveCount(0);
+  await page.getByTestId('agent-effect-calm').first().hover();
+  await expect(page.getByTestId('agent-effect-calm-card')).toContainText(
+    '+6% public order in the town for 3 years',
+  );
+  await page.keyboard.press('Escape');
   await expect(page.getByTestId('agent-age')).toHaveText(/^(2[5-9]|3\d|40)$/);
 
   // Two turns pass without errors.

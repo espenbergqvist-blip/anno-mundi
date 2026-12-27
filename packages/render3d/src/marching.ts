@@ -66,6 +66,8 @@ interface March {
   fleet: boolean;
   boat: THREE.Object3D | null;
   nextPuff: number;
+  /** One person on the road (an agent): no dust, and a small boat over rivers. */
+  lone: boolean;
   /** Phase 17a (M3): called when the march ends (a merged army is then taken off the map). */
   onDone?: () => void;
 }
@@ -205,6 +207,7 @@ export class Marches {
     fleet: boolean,
     now: number,
     onDone?: () => void,
+    lone = false,
   ): void {
     this.stop(id);
     if (pts.length < 2) return onDone?.();
@@ -225,6 +228,7 @@ export class Marches {
       fleet,
       boat: null,
       nextPuff: 0,
+      lone,
       ...(onDone ? { onDone } : {}),
     });
     walk(obj, true);
@@ -237,6 +241,14 @@ export class Marches {
     if (!m) return;
     this.finish(m);
     this.marches.delete(id);
+  }
+
+  /** The places someone still walking has yet to reach (empty when standing). */
+  ahead(id: string, now: number): MarchPoint[] {
+    const m = this.marches.get(id);
+    if (!m) return [];
+    const d = this.gone(m, now);
+    return m.pts.filter((_, i) => m.cum[i]! > d);
   }
 
   get active(): boolean {
@@ -277,12 +289,17 @@ export class Marches {
     this.wakes.end();
   }
 
-  private step(m: March, now: number): void {
+  /** How far along its route a march is. */
+  private gone(m: March, now: number): number {
     const k = Math.min(1, Math.max(0, (now - m.t0) / m.sec));
     // Setting off and halting gently; steady in between.
     const e =
       k < 0.15 ? (k * k) / 0.3 : k > 0.85 ? 1 - ((1 - k) * (1 - k)) / 0.3 : (k - 0.075) / 0.85;
-    const d = Math.min(m.length, Math.max(0, e * m.length));
+    return Math.min(m.length, Math.max(0, e * m.length));
+  }
+
+  private step(m: March, now: number): void {
+    const d = this.gone(m, now);
     let i = 1;
     while (i < m.cum.length - 1 && m.cum[i]! < d) i++;
     const a = m.pts[i - 1]!;
@@ -308,13 +325,14 @@ export class Marches {
     if (crossing && !m.boat) {
       m.boat = new THREE.Mesh(BOAT, BOAT_MAT);
       m.boat.position.y = 0.005;
+      if (m.lone) m.boat.scale.setScalar(0.3);
       m.obj.add(m.boat);
     } else if (!crossing && m.boat) {
       m.obj.remove(m.boat);
       m.boat = null;
     }
     // Dust and snow: puffs behind the ranks, about twenty a second.
-    if (now >= m.nextPuff && !crossing) {
+    if (now >= m.nextPuff && !crossing && !m.lone) {
       m.nextPuff = now + 0.05;
       const tile = t < 0.5 ? a.tile : b.tile;
       const g = tile >= 0 ? this.ground(tile) : 0;

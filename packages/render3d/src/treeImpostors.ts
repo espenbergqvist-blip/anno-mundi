@@ -101,6 +101,22 @@ export function linkTreeSeasons(t: {
   uniforms.uRows = t.uRows;
   uniforms.uNoise = t.uNoise;
 }
+/** Most clearings at once, and the clearings now: middle x and z, radius (world units). */
+export const CLEARINGS = 12;
+const clearings = {
+  uClear: { value: Array.from({ length: CLEARINGS }, () => new THREE.Vector3()) },
+  uClearN: { value: 0 },
+};
+/**
+ * Clearings in the woods (owner request, 27 December 2026): no tree hides an agent at work. Trees
+ * within a clearing shrink into the ground, and are back when it is gone.
+ */
+export function setClearings(list: readonly { x: number; z: number; r: number }[]): void {
+  const n = Math.min(CLEARINGS, list.length);
+  clearings.uClearN.value = n;
+  for (let i = 0; i < n; i++)
+    clearings.uClear.value[i]!.set(list[i]!.x, list[i]!.z, Math.max(0.001, list[i]!.r));
+}
 function textures(): void {
   if (uniforms.uColour.value) return;
   uniforms.uColour.value = load(colourUrl, true);
@@ -108,6 +124,8 @@ function textures(): void {
 }
 
 const VERT_PARS = /* glsl */ `
+  uniform vec3 uClear[${CLEARINGS}];
+  uniform int uClearN;
   attribute vec3 aFrame;
   varying vec2 vBbUv;
   varying vec3 vBbWorld;
@@ -132,6 +150,10 @@ const VERT_PROJECT = /* glsl */ `
   vec3 bbRight = vec3(viewMatrix[0][0], viewMatrix[1][0], viewMatrix[2][0]);
   vec3 bbUp = vec3(viewMatrix[0][1], viewMatrix[1][1], viewMatrix[2][1]);
   float bbSize = aFrame.y * bbH;
+  for (int i = 0; i < ${CLEARINGS}; i++) {
+    if (i >= uClearN) break;
+    bbSize *= smoothstep(0.75, 1.1, distance(bbBase.xz, uClear[i].xy) / uClear[i].z);
+  }
   // Each tree's own shade of green, and noise of its own to ruffle its outline.
   vBbTree = vec4(fract(sin(dot(bbBase.xz, vec2(12.99, 78.23))) * 4375.85), fract(sin(dot(bbBase.xz, vec2(39.35, 11.14))) * 2461.41), position.xy);
   float bbWide = length(instanceMatrix[0].xyz) / max(bbH, 0.0001);
@@ -141,6 +163,7 @@ const VERT_PROJECT = /* glsl */ `
 `;
 
 function patchVertex(s: THREE.WebGLProgramParametersWithUniforms): void {
+  Object.assign(s.uniforms, clearings);
   s.vertexShader = s.vertexShader
     .replace('#include <common>', `#include <common>\n${VERT_PARS}`)
     .replace('#include <project_vertex>', VERT_PROJECT)

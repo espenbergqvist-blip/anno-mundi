@@ -339,7 +339,14 @@ function noteTrails(
   trails = {};
   const paths = new Map<string, number[][]>();
   for (const c of orders) {
-    const id = c.type === 'MoveArmy' ? c.armyId : c.type === 'MoveFleet' ? c.fleetId : null;
+    const id =
+      c.type === 'MoveArmy'
+        ? c.armyId
+        : c.type === 'MoveFleet'
+          ? c.fleetId
+          : c.type === 'MoveAgent'
+            ? c.agentId
+            : null;
     if (id === null || !('path' in c)) continue;
     paths.set(id, [...(paths.get(id) ?? []), c.path]);
   }
@@ -391,6 +398,9 @@ function noteTrails(
   }
   for (const id of sortedIds(after.fleets))
     note(id, before.fleets[id]?.tile, after.fleets[id]!.tile, before.fleets[id]?.plan);
+  // Owner request (27 December 2026): agents walk too.
+  for (const id of sortedIds(after.agents))
+    note(id, before.agents[id]?.tile, after.agents[id]!.tile);
 }
 
 function noteScars(events: readonly GameEvent[], turn: number): void {
@@ -1988,7 +1998,8 @@ const api = {
     const c = game().characters[id];
     return c ? characterView(world, game(), c, playerFaction()) : null;
   },
-  agents: () => agentMarkers(world, game(), playerFaction()),
+  agents: () =>
+    agentMarkers(world, game(), playerFaction()).map((a) => ({ ...a, ...trailOf(a.id) })),
   agentDetail: (id: string) => agentDetail(world, game(), id, playerFaction()),
   planAgentRoute: (id: string, col: number, row: number) =>
     planAgentRoute(world, game(), id, col, row, playerFaction()),

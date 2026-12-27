@@ -538,6 +538,8 @@ export interface AgentView {
   age: number;
   /** A cleric's work: the town, the people won over a year (bp), and whether the town has room. */
   mission?: { town: string; bp: number; room: boolean; places: number; most: number } | null;
+  /** What a cleric's actions bring when they work. */
+  effects?: { order: number; years: number; won: number };
   /** Review 9: a merchant's yearly earnings where it stands, and its yearly upkeep. */
   tradeYear?: number;
   upkeepYear?: number;

@@ -2433,6 +2433,8 @@
   "memory.line.holySite": "Their holy place at {place} suffered by your hand ({year}).",
   "attitude.censured": "You are cut off from the faith you share",
   "agent.action.calm": "Calm the people of {target}",
+  "agent.effect.calm": "If it works: +{order}% public order in the town for {years} years.",
+  "agent.effect.debate": "If it works: {won}% of the town's people turn to your faith at once, and any religious movement there loses support.",
   "agent.action.debate": "Hold a public debate in {target}",
   "settings.faithCards": "Cards about religion",
   "settings.faithCards.all": "All",

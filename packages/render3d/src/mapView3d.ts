@@ -48,8 +48,10 @@ import { cloudShade, cloudShow, cloudTime, makeClouds, paperMix } from './clouds
 import { settlementModel, siegeRing, townDetail, townRadius } from './settlements.ts';
 import { landmarkStage, PILGRIM_TOWNS } from './landmarks.ts';
 import { Wayfarers, type Way } from './wayfarers.ts';
-import { agentModel, lazyArmy } from './armies.ts';
-import { besideTown, clearOfWalls } from './standing.ts';
+import { setClearings } from './treeImpostors.ts';
+import { agentLook, COMPANY_DIST, dressAgent } from './agentFigures.ts';
+import { lazyArmy } from './armies.ts';
+import { agentPlace, besideTown, clearOfWalls, takeSlots } from './standing.ts';
 import { forestFor } from './forests.ts';
 import { linkTreeFog, linkTreeSeasons } from './treeImpostors.ts';
 import { Atmosphere } from './atmosphere.ts';
@@ -289,6 +291,8 @@ export async function createMapView3D(host: HTMLElement, opts: MapViewOptions): 
   const armyObjs = new Map<string, { obj: THREE.Object3D; x: number; z: number; y: number }>();
   let agents: AgentMarker[] = [];
   const agentObjs = new Map<string, { obj: THREE.Object3D; x: number; z: number; y: number }>();
+  /** Each agent's place on its tile, so that several at a town do not stand in one another. */
+  const agentSlots = new Map<string, { tile: string; slot: number }>();
   let selected: string | null = null;
   let selectedArmy: string | null = null;
   let selectedAgent: string | null = null;
@@ -1097,6 +1101,7 @@ export async function createMapView3D(host: HTMLElement, opts: MapViewOptions): 
     for (const [, o] of agentObjs) {
       o.obj.position.x = wrapX(o.x);
       o.obj.scale.setScalar(unitScale);
+      (o.obj.userData['near'] as (on: boolean) => void)(cam.dist < COMPANY_DIST);
     }
     for (const [, a] of alertObjs) a.obj.position.x = wrapX(a.obj.userData['x'] as number);
     // (A town's festival or riot never shows before the town itself.)
@@ -1151,6 +1156,36 @@ export async function createMapView3D(host: HTMLElement, opts: MapViewOptions): 
       const sc = selectedArmy || selectedAgent ? 0.6 : 1.1;
       selRing.scale.set(sc, sc, sc);
     }
+  }
+
+  /** No tree hides an agent at work near the camera: a clearing opens where one stands. */
+  let cleared = 0;
+  function clearWoods(): void {
+    if (cam.dist >= COMPANY_DIST) {
+      if (cleared) setClearings([]);
+      cleared = 0;
+      return;
+    }
+    const spots: { x: number; z: number; r: number; d: number }[] = [];
+    for (const [, o] of agentObjs) {
+      const u = o.obj.userData;
+      const d = Math.hypot(wrapX(o.x) - cam.tx, o.z - cam.tz);
+      if (d > cam.dist) {
+        u['clear'] = 1;
+        continue;
+      }
+      // Opening and closing over about half a second.
+      const was = (u['clear'] as number | undefined) ?? 0;
+      const open = was + ((u['walking'] === true ? 0 : 1) - was) * 0.12;
+      u['clear'] = open;
+      const s = o.obj.scale.x;
+      // (A little nearer to the viewer than the agent: that is where a tree would hide them.)
+      if (open > 0.03)
+        spots.push({ x: wrapX(o.x) + 0.03 * s, z: o.z + 0.05 * s, r: 0.15 * s * open, d });
+    }
+    spots.sort((a, b) => a.d - b.d);
+    setClearings(spots);
+    cleared = spots.length;
   }
 
   // ---- labels ----
@@ -1489,6 +1524,7 @@ export async function createMapView3D(host: HTMLElement, opts: MapViewOptions): 
     wildlife.setStill(calm?.matches === true);
     wildlife.update(lifeT, cam.tx, cam.tz, cam.dist, !politicalOn);
     tradeTime.value = now / 1000;
+    clearWoods();
     const pulse = (Math.sin(now / 260) + 1) / 2;
     for (const [, a] of alertObjs) {
       if (a.kind === 'siege') {
@@ -1608,6 +1644,7 @@ export async function createMapView3D(host: HTMLElement, opts: MapViewOptions): 
     debugPath(): number;
     debugTrade(): number;
     debugArmies(): { id: string; x: number; z: number }[];
+    debugAgents(): { id: string; x: number; z: number; walking: boolean }[];
     debugMarches(): number;
     debugPuffs(): number;
     debugGfx(o: {
@@ -1683,6 +1720,15 @@ export async function createMapView3D(host: HTMLElement, opts: MapViewOptions): 
     /** Tests and screenshots: where the armies stand (world x/z). */
     debugArmies() {
       return [...armyObjs].map(([id, o]) => ({ id, x: o.x, z: o.z }));
+    },
+    /** Tests and screenshots: where the agents are drawn, and whether they are walking. */
+    debugAgents() {
+      return [...agentObjs].map(([id, o]) => ({
+        id,
+        x: o.x,
+        z: o.z,
+        walking: o.obj.userData['walking'] === true,
+      }));
     },
     /** Tests: how many trade routes are drawn. */
     debugTrade() {
@@ -1985,22 +2031,70 @@ export async function createMapView3D(host: HTMLElement, opts: MapViewOptions): 
       const keep = new Set(list.map((a) => a.id));
       for (const [id, o] of agentObjs)
         if (!keep.has(id)) {
+          marches.stop(id);
           agentRoot.remove(o.obj);
           agentObjs.delete(id);
         }
+      takeSlots(agentSlots, list);
+      const towns = new Map(markers.map((m) => [`${m.col},${m.row}`, m]));
+      const now = performance.now() / 1000;
       for (const a of list) {
-        const x = a.col + 0.5;
-        const z = a.row + 0.5;
-        const y = groundAt(field, x, z);
-        const key = JSON.stringify(a);
-        const old = agentObjs.get(a.id);
-        if (old && old.obj.userData['key'] === key) continue;
-        if (old) agentRoot.remove(old.obj);
-        const obj = agentModel(a);
-        obj.userData['key'] = key;
-        obj.position.set(x + 0.28, y, z - 0.22);
-        agentRoot.add(obj);
-        agentObjs.set(a.id, { obj, x: x + 0.28, z: z - 0.22, y });
+        const tile = `${a.col},${a.row}`;
+        const town = towns.get(tile);
+        const spot = agentPlace(
+          field,
+          a.col + 0.5,
+          a.row + 0.5,
+          town ? townRadius(town.look?.tier ?? 2) : 0,
+          agentSlots.get(a.id)!.slot,
+        );
+        let o = agentObjs.get(a.id);
+        const from = o?.obj.userData['tile'] as string | undefined;
+        if (!o) {
+          const obj = new THREE.Group();
+          agentRoot.add(obj);
+          o = { obj, x: spot.x, z: spot.z, y: 0 };
+          agentObjs.set(a.id, o);
+        }
+        // The same figure throughout, so that nothing but a new place ends a walk under way.
+        if (o.obj.userData['look'] !== agentLook(a)) dressAgent(o.obj, a);
+        o.obj.userData['tile'] = tile;
+        if (from === tile && marches.ahead(a.id, now).length) continue;
+        const trail = a.trail;
+        const walks =
+          from !== undefined &&
+          from !== tile &&
+          trail &&
+          trail.length >= 2 &&
+          from === `${trail[0]!.col},${trail[0]!.row}`;
+        if (!walks) {
+          marches.stop(a.id);
+          const y = groundAt(field, spot.x, spot.z);
+          Object.assign(o, { x: spot.x, z: spot.z, y });
+          o.obj.position.set(spot.x, y, spot.z);
+          continue;
+        }
+        // Owner request (27 December 2026): agents walk their route like an army. One still on the
+        // way goes on from where they are, by way of what is left of the last order.
+        const pts: MarchPoint[] = [
+          { x: o.x, z: o.z, tile: trail[0]!.row * cols + trail[0]!.col },
+          ...marches.ahead(a.id, now),
+        ];
+        const go = (x: number, z: number, t: { col: number; row: number }) => {
+          // Unwrapped across the east–west seam, so the walk takes the short way.
+          const prev = pts[pts.length - 1]!.x;
+          pts.push({
+            x: x + Math.round((prev - x) / cols) * cols,
+            z,
+            tile: t.row * cols + t.col,
+          });
+        };
+        for (const t of trail.slice(1, -1)) go(t.col + 0.5, t.row + 0.5, t);
+        go(spot.x, spot.z, a);
+        const here = { x: o.x, z: o.z, y: o.y };
+        marches.stop(a.id);
+        Object.assign(o, here);
+        marches.start(a.id, o.obj, o, pts, false, now, undefined, true);
       }
       dirty = true;
     },

@@ -21,8 +21,8 @@ import {
 } from './geometry.ts';
 
 export type Troop = NonNullable<ArmyMarker['kinds']>[number];
-type Geo = THREE.BufferGeometry;
-type V3 = readonly [number, number, number];
+export type Geo = THREE.BufferGeometry;
+export type V3 = readonly [number, number, number];
 
 const DARK: RGB = [58, 44, 32];
 const LEATHER: RGB = [104, 70, 42];
@@ -216,7 +216,7 @@ const mix = (a: RGB, b: RGB, t: number): RGB => [
 /** 0–1 or 0–255 colours to 0–255. */
 export const full = (c: RGB): RGB =>
   c[0] <= 1 && c[1] <= 1 && c[2] <= 1 ? [c[0] * 255, c[1] * 255, c[2] * 255] : c;
-const shade = (c: RGB, k: number): RGB => [
+export const shade = (c: RGB, k: number): RGB => [
   Math.min(255, c[0] * k),
   Math.min(255, c[1] * k),
   Math.min(255, c[2] * k),
@@ -246,7 +246,7 @@ export function limb(a: V3, b: V3, ra: number, rb: number, color: RGB, seg = 6):
   const m = from.add(to).multiplyScalar(0.5);
   return part(g, color, [m.x, m.y, m.z]);
 }
-const ball = (r: number, color: RGB, at: V3, sc: V3 = [1, 1, 1], seg = 8): Geo =>
+export const ball = (r: number, color: RGB, at: V3, sc: V3 = [1, 1, 1], seg = 8): Geo =>
   part(new THREE.SphereGeometry(r, sides(seg), Math.max(3, sides(seg) - 3)), color, at, 0, sc);
 
 /** Marks a part as swinging about (px, py) while the army marches. */
@@ -489,7 +489,7 @@ function shield(d: Dress, realm: RGB, x: number, y: number, z: number): Geo[] {
   }
 }
 
-interface Pose {
+export interface Pose {
   /** Feet height, or the seat's when `riding`. */
   y: number;
   riding?: boolean;
@@ -499,10 +499,19 @@ interface Pose {
   left?: V3;
   /** Steps out of time with the neighbours. */
   phase: number;
+  /** Marks the parts of an arm (side 1 right, -1 left) as moving (agentFigures.ts). */
+  moved?: (g: Geo, side: number) => Geo;
 }
 
 /** A person: legs, garment, body, arms, neck, head and headgear. */
-function person(d: Dress, realm: RGB, x: number, z: number, p: Pose, armoured: boolean): Geo[] {
+export function person(
+  d: Dress,
+  realm: RGB,
+  x: number,
+  z: number,
+  p: Pose,
+  armoured: boolean,
+): Geo[] {
   const out: Geo[] = [];
   // The realm's colour is worn as the surcoat or tunic; undersleeves and legs in the culture's cloth.
   const coat = mix(d.cloth, realm, 0.7);
@@ -578,12 +587,13 @@ function person(d: Dress, realm: RGB, x: number, z: number, p: Pose, armoured: b
       (s[1] + h[1]) / 2 - 0.0055,
       (s[2] + h[2]) / 2 + side * 0.0035,
     ];
-    out.push(
+    const parts = [
       ball(0.0056, coat, s, [1, 1, 1], 6),
       limb(s, e, 0.0048, 0.0042, armoured ? sleeve : coat),
       limb(e, h, 0.0041, 0.0031, sleeve),
       ball(0.0036, d.skin, h, [1, 1, 1], 5),
-    );
+    ];
+    out.push(...parts.map((g) => p.moved?.(g, side) ?? g));
   };
   arm(1, p.hand);
   arm(-1, p.left ?? [0.012, (p.riding ? 0 : 0.0455) + 0.012, -0.015]);
@@ -954,47 +964,6 @@ export function bearer(d: Dress, realm: RGB, x: number, z: number): Geo[] {
     { y: 0, hand: [0.0125, 0.062, 0.004], left: [0.0125, 0.05, -0.004], phase: 0.7 },
     true,
   );
-}
-
-const AGENT_COAT: Readonly<Record<string, RGB>> = {
-  diplomat: [70, 90, 160],
-  spy: [62, 60, 66],
-  merchant: [190, 150, 60],
-  cleric: [232, 226, 212],
-  assassin: [104, 36, 34],
-  princess: [170, 80, 140],
-};
-
-/** An agent: one person in a long robe of their calling, with a sash in the realm's colour. */
-export function agentFigure(kind: string, realm: RGB): Geo[] {
-  const robe = AGENT_COAT[kind] ?? [120, 120, 120];
-  const d: Dress = {
-    cloth: robe,
-    skin: [188, 142, 106],
-    head: 'hair',
-    headTone: kind === 'spy' || kind === 'assassin' ? shade(robe, 0.8) : [64, 46, 34],
-    shield: 'none',
-    hem: 1,
-    armour: 'none',
-  };
-  const s = 1.28;
-  const out = person(d, robe, 0, 0, { y: 0, hand: [0.0145, 0.056, 0.0165], phase: 0 }, false);
-  out.push(part(cyl(0.0108, 0.0108, 0.0032, 10), full(realm), [0, 0.051, 0], 0, [0.84, 1, 1.12]));
-  out.push(part(box(0.0016, 0.03, 0.0065), full(realm), [0.0092, 0.034, 0.004]));
-  // A travelling cloak over the shoulders, and a staff.
-  out.push(
-    part(
-      cyl(0.0085, 0.0165, 0.056, 9),
-      shade(robe, 0.72),
-      [-0.0042, 0.0165, 0],
-      0,
-      [0.62, 1, 1.05],
-    ),
-  );
-  out.push(limb([0.0155, 0, 0.0165], [0.0145, 0.098, 0.0165], 0.0014, 0.0014, WOOD, 5));
-  if (kind === 'merchant') out.push(ball(0.0085, LEATHER, [-0.013, 0.062, 0.002], [0.8, 1.1, 1]));
-  for (const g of out) g.scale(s, s, s);
-  return out;
 }
 
 /** Finished figures by kind, dress, colour and variant, so a new army costs a copy, not a build. */

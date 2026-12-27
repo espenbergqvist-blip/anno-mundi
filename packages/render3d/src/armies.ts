@@ -1,24 +1,15 @@
 /**
  * Armies, fleets and agents on the 3D map (Phases 10 and 18e). An army is a formation under the
  * realm's banner whose figures show what it is made of and roughly how large it is (soldiers.ts);
- * fleets are ships of their culture (ships.ts); agents are single figures in the dress of their
- * calling. Everything is built from the marker the game gives, and nothing here changes the game.
+ * fleets are ships of their culture (ships.ts); agents have their own file (agentFigures.ts). Everything is built from the marker the game gives, and nothing here changes the game.
  */
 import * as THREE from 'three';
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
-import type { AgentMarker, ArmyMarker } from '@anno/render';
+import type { ArmyMarker } from '@anno/render';
 import { cloth, cone, cyl, part, swayMaterial, type RGB } from './geometry.ts';
 import { ship, shipKindFor } from './ships.ts';
 import { squall } from './weatherFx.ts';
-import {
-  agentFigure,
-  bearer,
-  DRESS,
-  figureAt,
-  figureMaterial,
-  mergeFigures,
-  type Troop,
-} from './soldiers.ts';
+import { bearer, DRESS, figureAt, figureMaterial, mergeFigures, type Troop } from './soldiers.ts';
 
 export { SHIP, SHIP_KINDS, shipGeometry, shipKindFor, type Ship } from './ships.ts';
 
@@ -26,7 +17,7 @@ const STANDING = figureMaterial(false);
 const MARCHING = figureMaterial(true);
 const DARK: RGB = [60, 44, 30];
 
-const rgbOf = (css: string): RGB => {
+export const rgbOf = (css: string): RGB => {
   const c = new THREE.Color(css);
   // (Colours from the realm's CSS colour, kept as sRGB: `part` turns them into linear light.)
   c.convertLinearToSRGB();
@@ -333,18 +324,4 @@ function numberSprite(n: number, color: string): THREE.Sprite {
   s.scale.set(0.12, 0.075, 1);
   s.renderOrder = 7;
   return s;
-}
-
-export function agentModel(a: AgentMarker): THREE.Object3D {
-  const g = mergeFigures(agentFigure(a.kind, rgbOf(a.color)));
-  if (a.spent) {
-    const c = g.getAttribute('color');
-    for (let i = 0; i < c.count; i++)
-      c.setXYZ(i, c.getX(i) * 0.5, c.getY(i) * 0.5, c.getZ(i) * 0.5);
-  }
-  const mesh = new THREE.Mesh(g, STANDING);
-  mesh.castShadow = true;
-  const group = new THREE.Group();
-  group.add(mesh);
-  return group;
 }

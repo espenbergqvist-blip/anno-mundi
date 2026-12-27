@@ -876,8 +876,9 @@ export async function createMapView(host: HTMLElement, opts: MapViewOptions): Pr
       layoutKey = key;
       layoutDirty = false;
     } else if (armiesGliding || glides.size) {
-      // Phase 17a (M3): only the armies move while one glides.
+      // Phase 17a (M3): only the armies and agents move while one glides.
       layoutArmies(range);
+      layoutAgents(range);
     }
     worldGroup.position.set(
       Math.round(-(viewLeft(cam) - originX) * cam.ppt),
@@ -1029,6 +1030,23 @@ export async function createMapView(host: HTMLElement, opts: MapViewOptions): Pr
     const u = f - i;
     return { col: a.col + dc * u, row: a.row + (b.row - a.row) * u };
   }
+  /** Sets an army or agent gliding along `trail`, if that starts where it was last drawn. */
+  function startGlide(
+    id: string,
+    was: { col: number; row: number } | undefined,
+    trail: readonly { col: number; row: number }[] | undefined,
+  ): void {
+    if (!trail || trail.length < 2 || !was) return;
+    if (was.col !== trail[0]!.col || was.row !== trail[0]!.row) return;
+    const key = JSON.stringify(trail);
+    if (glides.get(id)?.key === key) return;
+    glides.set(id, {
+      pts: trail.map((p) => ({ col: p.col, row: p.row })),
+      t0: performance.now(),
+      ms: Math.min(2500, Math.max(600, (trail.length - 1) * 250)),
+      key,
+    });
+  }
   let armiesGliding = false;
   const settlementTiles = new Set<string>();
   function layoutArmies(range: LayoutRange): void {
@@ -1081,6 +1099,8 @@ export async function createMapView(host: HTMLElement, opts: MapViewOptions): Pr
   // ---- Agents ----
   let agents: readonly AgentMarker[] = [];
   let selectedAgent: string | null = null;
+  /** Where each agent was last drawn (they glide along their route like armies). */
+  const agentAt = new Map<string, { col: number; row: number }>();
   const agentPlaced: { id: string; gx: number; gy: number }[] = [];
   const agentPool: Graphics[] = [];
   const agentContexts = new Map<string, GraphicsContext>();
@@ -1108,8 +1128,10 @@ export async function createMapView(host: HTMLElement, opts: MapViewOptions): Pr
     agentPlaced.length = 0;
     const size = Math.max(8, Math.min(14, Math.round(cam.ppt * 0.6)));
     let n = 0;
+    const now = performance.now();
     for (const a of agents) {
-      const x = a.col + 0.5;
+      const at = glideAt(a.id, now) ?? a;
+      const x = at.col + 0.5;
       const first = x + Math.ceil((range.left - x) / map.cols) * map.cols;
       for (let wx = first; wx < range.right; wx += map.cols) {
         let g = agentPool[n];
@@ -1121,7 +1143,7 @@ export async function createMapView(host: HTMLElement, opts: MapViewOptions): Pr
         const ctx = agentContext(a.color, a.id === selectedAgent, size);
         if (g.context !== ctx) g.context = ctx;
         const gx = (wx - originX) * cam.ppt + size * 0.7;
-        const gy = (a.row + 0.5) * cam.ppt + size * 0.7;
+        const gy = (at.row + 0.5) * cam.ppt + size * 0.7;
         g.position.set(gx, gy);
         g.alpha = a.spent && a.id !== selectedAgent ? 0.6 : 1;
         g.visible = true;
@@ -1534,25 +1556,7 @@ export async function createMapView(host: HTMLElement, opts: MapViewOptions): Pr
     setArmies(list) {
       // Phase 17a (M3): armies glide along the route they walked (and merged armies walk to the
       // army they joined, then vanish), instead of jumping to their new tile.
-      const now = performance.now();
-      for (const a of list) {
-        const t = a.trail;
-        const was = armyAt.get(a.id);
-        if (
-          t &&
-          t.length >= 2 &&
-          was &&
-          was.col === t[0]!.col &&
-          was.row === t[0]!.row &&
-          (glides.get(a.id)?.key ?? '') !== JSON.stringify(t)
-        )
-          glides.set(a.id, {
-            pts: t.map((p) => ({ col: p.col, row: p.row })),
-            t0: now,
-            ms: Math.min(2500, Math.max(600, (t.length - 1) * 250)),
-            key: JSON.stringify(t),
-          });
-      }
+      for (const a of list) startGlide(a.id, armyAt.get(a.id), a.trail);
       for (const a of list) if (!a.ghost) armyAt.set(a.id, { col: a.col, row: a.row });
       // A ghost is shown only while it walks.
       armies = list.filter((a) => !a.ghost || glides.has(a.id));
@@ -1568,6 +1572,16 @@ export async function createMapView(host: HTMLElement, opts: MapViewOptions): Pr
     },
     debugPath: () => path?.tiles.length ?? 0,
     setAgents(list) {
+      const keep = new Set(list.map((a) => a.id));
+      for (const id of [...agentAt.keys()])
+        if (!keep.has(id)) {
+          agentAt.delete(id);
+          glides.delete(id);
+        }
+      for (const a of list) {
+        startGlide(a.id, agentAt.get(a.id), a.trail);
+        agentAt.set(a.id, { col: a.col, row: a.row });
+      }
       agents = list;
       layoutDirty = true;
     },

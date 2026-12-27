@@ -9,6 +9,7 @@ type Hooks = {
     getCamera(): { ppt: number };
     centerOn(c: number, r: number, ppt?: number): void;
     debugMarches(): number;
+    debugAgents(): { id: string; x: number; z: number; walking: boolean }[];
   };
 };
 const anno = (page: Page) =>
@@ -53,6 +54,7 @@ test('the 3D map: select a city, form and march an army, political view, end a t
 
   // Form an army and march it west with a right-click.
   const panel = page.getByTestId('settlement-panel');
+  await panel.getByTestId('recruit-agent-merchant').click(); // (sent on its way next turn)
   await panel.getByTestId('garrison-0').click();
   await panel.getByTestId('form-army').click();
   const army = page.getByTestId('army-panel');
@@ -106,6 +108,36 @@ test('the 3D map: select a city, form and march an army, political view, end a t
   const turn = await page.getByTestId('turn').textContent();
   await page.getByTestId('end-turn').click();
   await expect(page.getByTestId('turn')).not.toHaveText(turn ?? '', { timeout: 60_000 });
+
+  // Owner request (27 December 2026): an agent walks to where it is sent instead of jumping.
+  await page.keyboard.press('Escape');
+  const agents = () =>
+    page.evaluate(() => (window as unknown as { __anno: Hooks }).__anno.view.debugAgents());
+  await page.getByRole('button', { name: /Merchant · Constantinople/ }).click();
+  await expect(page.getByTestId('agent-panel')).toContainText('Merchant');
+  const before = (await agents()).find((x) => x.id === 'agent_1')!;
+  expect(before.walking).toBe(false);
+  await page.evaluate(() =>
+    (window as unknown as { __anno: Hooks }).__anno.view.centerOn(826, 122, 40),
+  );
+  await page.waitForTimeout(400);
+  const goal = await page.evaluate(() =>
+    (window as unknown as { __anno: Hooks }).__anno.screenPositionOfTile(823, 120),
+  );
+  await page.mouse.click(goal.x, goal.y, { button: 'right' });
+  await expect
+    .poll(async () => (await agents()).find((x) => x.id === 'agent_1')!.walking, {
+      intervals: [50],
+      timeout: 10_000,
+    })
+    .toBe(true);
+  await expect
+    .poll(async () => (await agents()).find((x) => x.id === 'agent_1')!.walking, {
+      timeout: 20_000,
+    })
+    .toBe(false);
+  const after = (await agents()).find((x) => x.id === 'agent_1')!;
+  expect(Math.hypot(after.x - before.x, after.z - before.z)).toBeGreaterThan(1);
 
   // Event cinematics (Phase 14b): a comet in 1066 and a world event, skipped by Escape and by a click.
   type Cine = { __anno: { cinematic(e: unknown[], a?: number, b?: number, ms?: number): void } };

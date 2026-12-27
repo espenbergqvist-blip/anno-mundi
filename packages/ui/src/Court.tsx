@@ -275,6 +275,17 @@ export function agentKindLabel(a: { kind: string; clericName: string | null }): 
   return a.kind === 'cleric' && a.clericName ? a.clericName : t(`agent.kind.${a.kind}`);
 }
 
+/** What an action is called; for a cleric's, resting the mouse on it tells what it brings. */
+function ActionName({ o, effects }: { o: AgentActionView; effects: AgentView['effects'] }) {
+  const name = t(`agent.action.${o.action}`, { target: o.targetName, building: o.chain ?? '' });
+  if (!effects || (o.action !== 'calm' && o.action !== 'debate')) return name;
+  return (
+    <Tip testId={`agent-effect-${o.action}`} card={t(`agent.effect.${o.action}`, effects)}>
+      {name}
+    </Tip>
+  );
+}
+
 /** Side panel for a selected agent: skill, movement, and every action within reach with its chance. */
 export function AgentPanel({
   a,
@@ -365,10 +376,7 @@ export function AgentPanel({
                   className={o.reason ? styles.dim : ''}
                 >
                   <span className={styles.grow}>
-                    {t(`agent.action.${o.action}`, {
-                      target: o.targetName,
-                      building: o.chain ?? '',
-                    })}
+                    <ActionName o={o} effects={a.effects} />
                     <br />
                     <small>
                       {o.chance !== null && t('agent.chance', { pct: Math.round(o.chance / 100) })}

@@ -75,3 +75,64 @@ export function clearOfWalls(
   }
   return { x, z };
 }
+
+/** Directions for agents beside a town, clear of the south-east, where armies stand. */
+const AGENT_TURNS = [2, 0, 3, -1, 4, -2, -3].map((k) => (k * Math.PI) / 4);
+/** Places for agents on open ground, round the middle of the tile (an army stands in it). */
+const OPEN: readonly (readonly [number, number])[] = [
+  [0.28, -0.22],
+  [-0.28, 0.24],
+  [-0.28, -0.24],
+  [0.28, 0.26],
+];
+
+/**
+ * Where an agent stands (owner request, 27 December 2026): beside the walls when at a town (`walls`
+ * above 0), or near the middle of its tile, always on dry ground, and each `slot` in a place of its
+ * own while there is room.
+ */
+export function agentPlace(
+  f: HeightField,
+  x: number,
+  z: number,
+  walls: number,
+  slot: number,
+): { x: number; z: number } {
+  const free: { x: number; z: number }[] = [];
+  const dry = (px: number, pz: number) => !f.form || shoreAt(f.form, px, pz) > 0.06;
+  if (walls > 0)
+    for (const out of [0.32, 0.72])
+      for (const a of AGENT_TURNS) {
+        const px = x + (walls + out) * Math.cos(a);
+        const pz = z + (walls + out) * Math.sin(a);
+        if (dry(px, pz)) free.push({ x: px, z: pz });
+      }
+  else for (const [dx, dz] of OPEN) if (dry(x + dx, z + dz)) free.push({ x: x + dx, z: z + dz });
+  return free[slot % Math.max(1, free.length)] ?? besideTown(f, x, z, walls, false);
+}
+
+/**
+ * Which place on its tile each agent has: those who were there keep theirs, newcomers take the
+ * first one free. `held` is kept by the caller from one call to the next.
+ */
+export function takeSlots(
+  held: Map<string, { tile: string; slot: number }>,
+  list: readonly { id: string; col: number; row: number }[],
+): void {
+  const at = new Map(list.map((a) => [a.id, `${a.col},${a.row}`]));
+  for (const [id, h] of [...held]) if (at.get(id) !== h.tile) held.delete(id);
+  const taken = new Map<string, Set<number>>();
+  const on = (tile: string) => {
+    const t = taken.get(tile) ?? new Set<number>();
+    taken.set(tile, t);
+    return t;
+  };
+  for (const h of held.values()) on(h.tile).add(h.slot);
+  for (const [id, tile] of at) {
+    if (held.has(id)) continue;
+    let slot = 0;
+    while (on(tile).has(slot)) slot++;
+    on(tile).add(slot);
+    held.set(id, { tile, slot });
+  }
+}
