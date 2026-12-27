@@ -68,10 +68,43 @@ test('the family tree, a governor, an agent and the turn summary', async ({ page
   await row.locator('select').selectOption({ index: 1 });
   await expect(row.locator('select')).not.toHaveValue('');
 
-  // A merchant from the garrison tab, selectable on the map.
+  // Owner request (27 December 2026): an agent is in training first, among the soldiers.
+  const endTurn = async () => {
+    const before = await page.getByTestId('turn').textContent();
+    await page.getByTestId('end-turn').click();
+    await expect(page.getByTestId('turn')).not.toHaveText(before ?? '', { timeout: 60_000 });
+    // The turn summary shows once no panel is open, and lies over the map and the lists.
+    const summary = page.getByTestId('turn-summary');
+    await expect(async () => {
+      if (!(await summary.isVisible())) await page.keyboard.press('Escape');
+      await expect(summary).toBeVisible({ timeout: 700 });
+    }).toPass({ timeout: 20_000 });
+    const text = await summary.innerText();
+    await summary.getByRole('button', { name: 'Close' }).click();
+    await expect(summary).toHaveCount(0);
+    return text;
+  };
+  const training = page.getByTestId('training-row');
   await page.getByTestId('recruit-agent-merchant').click();
-  await expect(page.getByTestId('status')).toContainText('new agent');
+  await expect(page.getByTestId('status')).toContainText('in training');
+  await expect(training.getByTestId('queued-unit-0')).toHaveAccessibleName(/Merchant/);
+  // Every place for priests taken by those in training: the priest symbol is gone.
+  await clickSettlement(page, 'thessaloniki');
+  for (let n = 0; n < 3; n++) {
+    await page.getByTestId('recruit-agent-cleric').click();
+    await expect(training.getByTestId(`queued-unit-${n}`)).toHaveAccessibleName(/priest/);
+  }
+  await expect(page.getByTestId('recruit-agent-cleric')).toHaveCount(0);
+  await expect(page.getByTestId('recruit-agent-spy')).toHaveCount(1);
+  if (process.env['SHOT']) await page.screenshot({ path: `${process.env['SHOT']}-training.png` });
+  const priests = page.getByRole('button', { name: /Cleric · Thessaloniki/ });
+  await expect(priests).toHaveCount(0);
+  expect(await endTurn()).toContain('Constantinople: a new merchant is ready.');
+
+  // The merchant is there now, selectable on the map.
+  await expect(priests).toHaveCount(3);
   // Wait until the new agent is drawn (slower machines take longer than a fixed pause).
+  await clickSettlement(page, 'constantinople');
   const pos = await page
     .waitForFunction(
       () => (window as unknown as { __anno: AnnoHooks }).__anno.screenPositionOfAgent('agent_1'),
@@ -87,37 +120,36 @@ test('the family tree, a governor, an agent and the turn summary', async ({ page
   // Owner request (26 December 2026): a priest at work shows as a pull in the town's Faiths card,
   // and its own panel tells its age and what it brings.
   await clickSettlement(page, 'thessaloniki');
-  await page.getByTestId('recruit-agent-cleric').click();
-  await expect(page.getByTestId('status')).toContainText('new agent');
+  await expect(training).toHaveCount(0);
   await page.getByTestId('faiths').hover();
-  await expect(page.getByText(/towards .* \+0\.1% \(priest\)/).first()).toBeVisible();
-  if (process.env['SHOT']) {
-    await page.waitForTimeout(600);
-    await page.screenshot({ path: process.env['SHOT'] });
-  }
-  // Owner request (27 December 2026): with every place taken, the priest symbol is gone.
-  await page.keyboard.press('Escape'); // closes the Faiths card, which lies over the symbols
-  const priests = page.getByRole('button', { name: /Cleric · Thessaloniki/ });
-  for (let n = 1; n < 3; n++) {
-    await page.getByTestId('recruit-agent-cleric').click();
-    await expect(priests).toHaveCount(n + 1);
-  }
-  await expect(page.getByTestId('recruit-agent-cleric')).toHaveCount(0);
-  await expect(page.getByTestId('recruit-agent-spy')).toHaveCount(1);
+  await expect(page.getByText(/towards .* \+0\.3% \(priest × 3\)/).first()).toBeVisible();
+  await page.keyboard.press('Escape'); // closes the Faiths card
   await priests.first().click();
   await expect(page.getByTestId('agent-mission')).toContainText('Works in Thessaloniki: +0.1%');
-  // Owner request (27 December 2026): what calming does shows only while the mouse rests on it.
+  // Owner request (27 December 2026): what a task brings shows only while the mouse rests on it.
   await expect(page.getByText('+6% public order')).toHaveCount(0);
   // The panel grows a little as it opens: point at the words once they stand still.
   await page
     .getByTestId('agent-panel')
     .evaluate((el) => Promise.all(el.getAnimations().map((x) => x.finished)).then(() => null));
-  await page.getByTestId('agent-effect-calm').first().hover();
-  await expect(page.getByTestId('agent-effect-calm-card')).toContainText(
-    '+6% public order in the town for 3 years',
-  );
+  await expect(page.getByTestId('agent-panel')).toContainText('Spread the word of the Lord');
+  await page.getByTestId('agent-effect-calm').hover();
+  await expect(page.getByTestId('agent-effect-calm-card')).toContainText('to +20% at most');
   await page.keyboard.press('Escape');
   await expect(page.getByTestId('agent-age')).toHaveText(/^(2[5-9]|3\d|40)$/);
+  // A task for life: chosen once, it stays chosen; choosing the other changes it.
+  const calm = page.getByTestId('agent-task-calm');
+  const spread = page.getByTestId('agent-task-spread');
+  await spread.click();
+  await expect(spread).toHaveAttribute('aria-pressed', 'true');
+  await expect(page.getByTestId('agent-mission')).toContainText('Works in Thessaloniki: +0.2%');
+  await calm.click();
+  await expect(calm).toHaveAttribute('aria-pressed', 'true');
+  await expect(spread).toHaveAttribute('aria-pressed', 'false');
+  if (process.env['SHOT']) await page.screenshot({ path: `${process.env['SHOT']}-tasks.png` });
+  await endTurn();
+  await priests.first().click();
+  await expect(calm).toHaveAttribute('aria-pressed', 'true');
 
   // Two turns pass without errors.
   for (let i = 0; i < 2; i++) {

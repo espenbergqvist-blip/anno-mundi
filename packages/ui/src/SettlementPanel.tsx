@@ -8,7 +8,7 @@ import {
   buildingKey,
 } from './BuildingIcon.tsx';
 import type { EconomyActions } from './EconomyTabs.tsx';
-import { faithSource, orderLabel, siegeFoodText, t } from './i18n.ts';
+import { agentKindLabel, faithSource, orderLabel, siegeFoodText, t } from './i18n.ts';
 import { StormBadge } from './StormBadge.tsx';
 import { UnitIcon, unitKind } from './UnitIcon.tsx';
 import { RealmMark } from './emblems/RealmMark.tsx';
@@ -599,25 +599,34 @@ export function SettlementPanel({ s, econ: e, actions, onClose }: SettlementPane
             <div className={styles.buildRow} data-testid="training-row">
               <h4 className={styles.gridTitle}>{t('city.inTraining')}</h4>
               <div className={styles.grid}>
-                {e.recruitQueue.map((q, i) => (
-                  <Tile
-                    key={`r${i}`}
-                    icon={<UnitIcon tags={q.tags ?? []} size={20} name={q.name} unit={q.unit} />}
-                    badge={t('city.turnsShort', { n: q.turnsLeft })}
-                    corner="⚒"
-                    progress={progressOf(q.turnsLeft, q.totalTurns, true)}
-                    title={q.name}
-                    info={
-                      <UnitInfo
-                        name={q.name}
-                        tags={q.tags ?? []}
-                        extra={`${t('city.recruiting', { name: q.name, left: q.turnsLeft })}${mine ? ` — ${t('city.clickCancel')}` : ''}`}
-                      />
-                    }
-                    onClick={mine ? () => actions.onCancelRecruit(i) : undefined}
-                    testId={`queued-unit-${i}`}
-                  />
-                ))}
+                {e.recruitQueue.map((q, i) => {
+                  const name = q.agent ? agentKindLabel(q.agent) : q.name;
+                  return (
+                    <Tile
+                      key={`r${i}`}
+                      icon={
+                        q.agent ? (
+                          <AgentIcon kind={q.agent.kind} />
+                        ) : (
+                          <UnitIcon tags={q.tags ?? []} size={20} name={q.name} unit={q.unit} />
+                        )
+                      }
+                      badge={t('city.turnsShort', { n: q.turnsLeft })}
+                      corner="⚒"
+                      progress={progressOf(q.turnsLeft, q.totalTurns, true)}
+                      title={name}
+                      info={
+                        <UnitInfo
+                          name={name}
+                          tags={q.tags ?? []}
+                          extra={`${t('city.recruiting', { name, left: q.turnsLeft })}${mine ? ` — ${t('city.clickCancel')}` : ''}`}
+                        />
+                      }
+                      onClick={mine ? () => actions.onCancelRecruit(i) : undefined}
+                      testId={`queued-unit-${i}`}
+                    />
+                  );
+                })}
               </div>
             </div>
           )}

@@ -14,6 +14,7 @@ import {
   type FleetState,
   type GameState,
   type World,
+  unitsInTraining,
 } from '@anno/sim';
 import type { Budget } from './budget.ts';
 import type { MilitarySettings } from './militaryAi.ts';
@@ -142,7 +143,7 @@ export function shipToBuild(
     return (
       st.owner === faction &&
       (st.buildings['ports'] ?? 0) >= 1 &&
-      st.recruitQueue.length === 0 &&
+      unitsInTraining(st) === 0 &&
       harbourTile(world, sid) !== null
     );
   });

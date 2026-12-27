@@ -9,6 +9,7 @@ import {
   agentChance,
   type AgentKind,
   agentsOf,
+  agentsHeld,
   clericPlaces,
   clericTown,
   armiesByTile,
@@ -196,8 +197,7 @@ export function planAgents(
   );
   for (const kind of RECRUIT_ORDER) {
     if (!budget.spend()) break;
-    const have = agentsOf(s.agents, faction).filter((a) => s.agents[a]!.kind === kind).length;
-    if (have >= agentCap(world, s, faction)) continue;
+    if (agentsHeld(s, faction, kind) >= agentCap(world, s, faction)) continue;
     const cost = world.agents.costByKind[AGENT_KINDS.indexOf(kind)] ?? 0;
     if (s.factions[faction]!.treasury - cost < reserve) break;
     if (
@@ -267,25 +267,20 @@ export function planAgents(
           });
     } else if (agent.kind === 'cleric') {
       // Phase 18b: calm an uneasy town of one's own, or argue the faith's case where few hold it.
-      for (const id of settlementsAround(world, agent.tile)) {
-        const st = s.settlements[id];
-        if (!st || st.owner !== faction) continue;
-        const action =
-          st.order < 7000
-            ? 'calm'
-            : (st.religion[religion] ?? 0) < 7000 ||
-                s.faith.movements.some((m) => (m.towns[id] ?? 0) >= 40)
-              ? 'debate'
-              : null;
-        if (action)
-          tries.push({
-            type: 'AgentAction',
-            factionId: faction,
-            agentId: aid,
-            action,
-            targetId: id,
-          });
-      }
+      // Its work is a standing task (27 December 2026); while there is some here, it stays.
+      const town = clericTown(world, s, agent.tile);
+      const st = town === null ? undefined : s.settlements[town];
+      const uneasy = st?.owner === faction && st.order < 7000;
+      const task = uneasy ? 'calm' : 'spread';
+      if (agent.task !== task)
+        issue({ type: 'SetAgentTask', factionId: faction, agentId: aid, task });
+      if (
+        uneasy ||
+        (st?.owner === faction &&
+          ((st.religion[religion] ?? 0) < 7000 ||
+            s.faith.movements.some((m) => (m.towns[town!] ?? 0) >= 40)))
+      )
+        continue;
     }
     let acted = false;
     for (const cmd of tries) {

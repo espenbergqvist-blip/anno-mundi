@@ -1,3 +1,4 @@
+import type { AgentKind } from '../agents/agents.ts';
 /** Tax rate index: 0 Low, 1 Normal, 2 High, 3 Very High. */
 export type TaxRate = 0 | 1 | 2 | 3;
 
@@ -10,7 +11,10 @@ export interface QueuedBuilding {
 }
 
 export interface QueuedUnit {
+  /** The unit's id (for an agent, its kind). */
   unit: string;
+  /** Owner request (27 December 2026): agents are trained too; they appear when they are ready. */
+  agent?: AgentKind;
   turnsLeft: number;
   cost: number;
 }

@@ -403,6 +403,10 @@
     "value": 3,
     "why": "Agents of each kind per faction: 1 plus 1 for every 3 settlements (brief §5.7: capped by settlement count). Clerics: or as many as there is room for in the realm’s towns with a place of worship, if that is more (owner request, 26 December 2026)."
   },
+  "agent.trainTurns": {
+    "value": 1,
+    "why": "Owner request (27 December 2026): agents are in training for a turn, like soldiers, instead of appearing at once."
+  },
   "agent.skillGainBp": {
     "value": 3000,
     "why": "Chance that a successful action raises the agent's skill by 1."
@@ -462,6 +466,10 @@
   "agent.clericSkillStep": {
     "value": 2,
     "why": "Owner request (26 December 2026): points of a cleric’s skill for each step of agent.clericConversionBp (skill 2: 0.1% a year, 10: 0.5%)."
+  },
+  "agent.clericSpreadPct": {
+    "value": 200,
+    "why": "Owner request (27 December 2026): a cleric told to spread the faith wins over twice what it otherwise does (skill 2: 0.2% of a town's people a year instead of 0.1%), percent."
   },
   "agent.clericsPerTownMax": {
     "value": 3,
@@ -1692,19 +1700,19 @@
   },
   "agent.debate": {
     "value": [3500, 500, 400],
-    "why": "A cleric debating in public: 35% plus 5% per skill, less 4% per level of the town’s own places of worship."
+    "why": "A cleric spreading its faith, each turn: the chance to argue well (a religious movement in the town loses support, and the cleric may grow in skill): 35% plus 5% per skill, less 4% per level of the town’s own places of worship."
   },
   "faith.calmOrderBp": {
     "value": 600,
     "why": "Order a cleric’s calming brings a town."
   },
+  "faith.calmMaxBp": {
+    "value": 2000,
+    "why": "Owner request (27 December 2026): clerics now calm a town every turn, and their successes add up; at most 20% public order at any one time in a town, so that it does not become too strong."
+  },
   "faith.calmYears": {
     "value": 3,
     "why": "Years a cleric’s calming lasts."
-  },
-  "faith.debateConversionBp": {
-    "value": 300,
-    "why": "Share of a town’s people won by a successful public debate."
   },
   "faith.wishStanding": {
     "value": 6,

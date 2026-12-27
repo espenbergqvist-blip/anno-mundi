@@ -11,6 +11,7 @@ import {
   unitsOfCulture,
   type World,
   religionOf,
+  unitsInTraining,
 } from '@anno/sim';
 import { shipToBuild } from './fleetAi.ts';
 import { byDifficulty } from './militaryAi.ts';
@@ -209,8 +210,8 @@ export function decideEconomy(
     // force of tier + extra units (at war: the strongest affordable unit).
     const target = st.tier + extra;
     const lowOrder = st.order < settings.orderRecruitBelowBp;
-    const understrength = st.garrison.length + st.recruitQueue.length < target;
-    if ((lowOrder || understrength) && st.recruitQueue.length === 0 && budget.spend()) {
+    const understrength = st.garrison.length + unitsInTraining(st) < target;
+    if ((lowOrder || understrength) && unitsInTraining(st) === 0 && budget.spend()) {
       const strongest = atWar && !lowOrder;
       const options = unitsOfCulture(world, faction.culture).filter(
         (u) =>

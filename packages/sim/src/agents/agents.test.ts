@@ -163,19 +163,69 @@ describe('recruiting and moving agents', () => {
       { type: 'RecruitAgent', factionId: 'alpha', settlementId: 'aa', kind: 'merchant' }, // cap: 1 + 2/3 = 1
     ]);
     expect(r.events.map((e) => (e.type === 'CommandRejected' ? e.reason : e.type))).toEqual([
-      'AgentRecruited',
       'needs markets level 2',
       'at most 1 of this kind',
     ]);
     expect(r.state.factions['alpha']!.treasury).toBe(treasury - DEFAULT_AGENT_RULES.costByKind[3]!);
-    const a = Object.values(r.state.agents)[0]!;
-    expect(a).toMatchObject({
+    // Owner request (27 December 2026): in training for a turn first, like soldiers.
+    expect(r.state.agents).toEqual({});
+    expect(r.state.settlements['aa']!.recruitQueue).toEqual([
+      {
+        unit: 'merchant',
+        agent: 'merchant',
+        turnsLeft: 1,
+        cost: DEFAULT_AGENT_RULES.costByKind[3],
+      },
+    ]);
+    const next = processTurn(world, r.state, [{ type: 'EndTurn', playerId: 'p1' }], r.state.rng);
+    expect(next.events.filter((e) => e.type === 'AgentRecruited')).toHaveLength(1);
+    expect(next.state.settlements['aa']!.recruitQueue).toEqual([]);
+    expect(Object.values(next.state.agents)).toEqual([
+      expect.objectContaining({
+        kind: 'merchant',
+        owner: 'alpha',
+        tile: T(100),
+        movement: DEFAULT_AGENT_RULES.movementPoints,
+        skill: 2,
+      }),
+    ]);
+  });
+
+  it('an agent in training can be cancelled for its coin, holds up no soldiers, and waits out a siege', () => {
+    const s = testGame(world);
+    const recruit = {
+      type: 'RecruitAgent',
+      factionId: 'alpha',
+      settlementId: 'aa',
       kind: 'merchant',
-      owner: 'alpha',
-      tile: T(100),
-      movement: 0,
-      skill: 2,
+    } as const;
+    const training = applyCommands(world, s, [recruit]).state;
+    const back = applyCommands(world, training, [
+      { type: 'CancelRecruit', factionId: 'alpha', settlementId: 'aa', index: 0 },
+    ]).state;
+    expect(back.factions['alpha']!.treasury).toBe(s.factions['alpha']!.treasury);
+    expect(back.settlements['aa']!.recruitQueue).toEqual([]);
+    const turn = (g: GameState) =>
+      processTurn(world, g, [{ type: 'EndTurn', playerId: 'p1' }], g.rng);
+    const aa = training.settlements['aa']!;
+    const unit = { unit: Object.keys(world.units).sort()[0]!, turnsLeft: 1, cost: 0 };
+    // Behind the agent in the list, yet trained in the same turn as without it.
+    const both = turn({
+      ...training,
+      settlements: {
+        ...training.settlements,
+        aa: { ...aa, recruitQueue: [...aa.recruitQueue, unit] },
+      },
     });
+    expect(both.state.settlements['aa']!.recruitQueue).toEqual([]);
+    const siege = { armyId: 'x', by: 'beta', suppliesLeft: 9, equipment: 0 };
+    const under = {
+      ...s,
+      settlements: { ...s.settlements, aa: { ...s.settlements['aa']!, siege } },
+    };
+    expect(applyCommands(world, under, [recruit]).events).toMatchObject([
+      { type: 'CommandRejected', reason: 'the town is besieged' },
+    ]);
   });
 
   it('moves along a path, ignoring zones of control, until movement runs out', () => {

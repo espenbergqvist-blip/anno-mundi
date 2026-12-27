@@ -235,9 +235,14 @@ export function checkRecruit(
   const [chain, minLevel] = unit.recruitFrom;
   if ((st.buildings[chain] ?? 0) < minLevel)
     return { ok: false, reason: `needs ${chain} level ${minLevel}` };
-  if (st.recruitQueue.length >= world.rules.recruitQueueMax)
+  if (unitsInTraining(st) >= world.rules.recruitQueueMax)
     return { ok: false, reason: 'queue full' };
   return { ok: true, unit };
+}
+
+/** Soldiers and ships in training (agents train beside them and take none of their places). */
+export function unitsInTraining(st: Pick<SettlementState, 'recruitQueue'>): number {
+  return st.recruitQueue.filter((q) => !q.agent).length;
 }
 
 const rosters = new WeakMap<World, Map<string, readonly Unit[]>>();

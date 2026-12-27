@@ -72,3 +72,8 @@ export function faithSource(p: {
   const kind = p.people.kind ?? t('agent.kind.cleric');
   return p.people.n === 1 ? kind : t('faith.source.clerics', { kind, n: p.people.n });
 }
+
+/** An agent's kind in words; a cleric is called what its faith calls it. */
+export function agentKindLabel(a: { kind: string; clericName: string | null }): string {
+  return a.kind === 'cleric' && a.clericName ? a.clericName : t(`agent.kind.${a.kind}`);
+}

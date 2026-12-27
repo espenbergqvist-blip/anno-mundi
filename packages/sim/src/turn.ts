@@ -33,9 +33,12 @@ import {
   agentUpkeepYear,
   applyAgentCommand,
   isAgentCommand,
+  enrolAgent,
   resolveAgents,
+  type AgentKind,
 } from './agents/agents.ts';
 import { agentDeaths } from './agents/clerics.ts';
+import { clericTasks } from './agents/clericTasks.ts';
 import { rollWinterSeverity } from './climate.ts';
 import {
   type Command,
@@ -417,9 +420,12 @@ export function processTurn(
 export function resolveTurn(world: World, stateIn: GameState, rngIn: RngState): TurnResult {
   const events: GameEvent[] = [];
   // Agents first: clerics move people to their faith, merchants earn, infiltrations expire.
-  const agentTurn = resolveAgents(world, stateIn);
+  // Owner request (27 December 2026): before that, each cleric's standing task.
+  const tasks = clericTasks(world, stateIn, rngIn);
+  events.push(...tasks.events);
+  const agentTurn = resolveAgents(world, tasks.state);
   let state = agentTurn.state;
-  let rng = rngIn;
+  let rng = tasks.rng;
   const r = world.rules;
   const pacing = state.meta.pacing;
   const turn = state.meta.turn;
@@ -652,6 +658,8 @@ export function resolveTurn(world: World, stateIn: GameState, rngIn: RngState): 
   // 6. Recruitment: as many queue items progress as the settlement has recruitment slots.
   // Ships are launched into the harbour's fleet after the settlements are settled (Phase 6b).
   const launched: [string, string][] = [];
+  // Owner request (27 December 2026): agents train here too, beside the soldiers.
+  const enrolled: { owner: string; sid: string; kind: AgentKind }[] = [];
   // Owner request (Phase 17c-3): land troops trained in a town with a rally point march there.
   const rallied: { sid: string; unit: string; event: number }[] = [];
   for (const id of ids) {
@@ -660,14 +668,18 @@ export function resolveTurn(world: World, stateIn: GameState, rngIn: RngState): 
     if (st.owner === 'independent' || st.recruitQueue.length === 0 || st.siege) continue;
     const slots = Math.max(1, effect(world, st, 'recruitSlots'));
     const remaining = [];
-    for (let i = 0; i < st.recruitQueue.length; i++) {
-      const item = st.recruitQueue[i]!;
-      if (i >= slots) {
+    let soldiers = 0;
+    for (const item of st.recruitQueue) {
+      if (!item.agent && soldiers++ >= slots) {
         remaining.push(item);
         continue;
       }
       if (item.turnsLeft > 1) {
         remaining.push({ ...item, turnsLeft: item.turnsLeft - 1 });
+        continue;
+      }
+      if (item.agent) {
+        enrolled.push({ owner: st.owner, sid: id, kind: item.agent });
         continue;
       }
       const unit = world.units[item.unit];
@@ -985,6 +997,12 @@ export function resolveTurn(world: World, stateIn: GameState, rngIn: RngState): 
         after = newRulerForgets(world, after, e.faction);
   // Fleets (Phase 6b): new ships put to sea, fleets regain movement, harbours are blockaded.
   for (const [sid, unit] of launched) after = launchShip(world, after, sid, unit);
+  for (const a of enrolled) {
+    if (!after.factions[a.owner]) continue;
+    const r = enrolAgent(world, after, a.owner, a.sid, a.kind);
+    after = r.state;
+    events.push(...r.events);
+  }
   const fleetTurn = fleetUpkeep(world, after);
   after = fleetTurn.state;
   events.push(...fleetTurn.events);

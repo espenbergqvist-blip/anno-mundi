@@ -115,8 +115,8 @@ export interface FaithState {
   /** Damage (0–100) of holy sites that have been harmed. */
   damage: Record<string, number>;
   figures: FaithFigure[];
-  /** Towns a cleric has calmed, and until which turn. */
-  calm: Record<string, number>;
+  /** Towns clerics have calmed: until which turn each success is felt. */
+  calm: Record<string, number[]>;
   nextFigure: number;
   /** Movements, by the order they arose. */
   movements: Movement[];

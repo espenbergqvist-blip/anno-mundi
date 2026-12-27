@@ -22,6 +22,7 @@ import {
   type Policy,
   type World,
   religionOf,
+  unitsInTraining,
 } from '@anno/sim';
 import { worshipPleases } from './economyAi.ts';
 
@@ -165,7 +166,7 @@ export function planPolicies(
     const fortify =
       policy === 'fortify' && st.garrison.length < st.tier + settings.fortifyExtraUnits;
     const calm = policy === 'order' && st.order < settings.orderRecruitBp;
-    if ((fortify || calm) && st.recruitQueue.length === 0) {
+    if ((fortify || calm) && unitsInTraining(st) === 0) {
       const unit = unitsOfCulture(world, realm.culture)
         .filter(
           (u) =>

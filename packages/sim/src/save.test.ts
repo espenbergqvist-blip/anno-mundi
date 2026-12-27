@@ -11,7 +11,7 @@ import {
   trimScars,
   type MigrationContext,
 } from './save.ts';
-import { SAVE_VERSION } from './state.ts';
+import { SAVE_VERSION, type GameState } from './state.ts';
 import { hashState } from './hash.ts';
 import { testGame, testWorld } from './testing/fixtures.ts';
 import { processTurn } from './turn.ts';
@@ -322,6 +322,55 @@ describe('starting maps of the known world (Phase 17c-3)', () => {
       if (world.factions[f]) expect(r.save.state.factions[f]!.standing).toBeTypeOf('number');
     expect(r.save.state.wars).toEqual(raw.state.wars);
     expect(r.save.state.meta.turn).toBe(raw.state.meta.turn);
+  });
+
+  it('a format 27 save loads as format 28: a town calmed by a cleric stays calm for its years', () => {
+    const raw = fixture(27);
+    expect(raw.state.faith.calm).toEqual({ aa: 11 });
+    const r = readSave(raw, ctx);
+    expect(r.ok).toBe(true);
+    if (!r.ok) return;
+    expect(r.migratedFrom).toBe(27);
+    expect(r.save.saveVersion).toBe(SAVE_VERSION);
+    expect(r.save.state.faith.calm).toEqual({ aa: [11] });
+    expect(r.save.state.agents).toEqual(raw.state.agents);
+    expect(r.save.state.settlements).toEqual(raw.state.settlements);
+    let s = r.save.state;
+    const felt: number[] = [];
+    for (let i = 0; i < 5; i++) {
+      s = processTurn(world, s, [{ type: 'EndTurn', playerId: 'p1' }], s.rng).state;
+      felt.push(s.settlements['aa']!.holyOrderBp ?? 0);
+    }
+    // Saved in turn 6, felt until turn 11.
+    expect(felt).toEqual([600, 600, 600, 600, 0]);
+  });
+
+  it('a save keeps agents in training and clerics\u2019 tasks', () => {
+    const s = testGame(world);
+    const aa = s.settlements['aa']!;
+    const state: GameState = {
+      ...s,
+      agents: {
+        a: {
+          id: 'a',
+          owner: 'alpha',
+          kind: 'cleric',
+          name: 'A',
+          skill: 2,
+          tile: world.settlementTile['aa']!,
+          movement: 0,
+          birthYear: 970,
+          lifespan: 70,
+          task: 'spread',
+        },
+      },
+      settlements: {
+        ...s.settlements,
+        aa: { ...aa, recruitQueue: [{ unit: 'spy', agent: 'spy', turnsLeft: 1, cost: 500 }] },
+      },
+    };
+    const r = readSave(JSON.parse(JSON.stringify(makeSave(state, [], 'test'))));
+    expect(r.ok && r.save.state).toEqual(state);
   });
 
   it('a format 26 save loads as format 27: agents in service have an age, and years left', () => {

@@ -342,6 +342,18 @@ export function courtLines(
           });
         break;
       // Owner request (26 December 2026): an agent of ours has died of old age.
+      case 'AgentRecruited':
+        if (e.owner === me)
+          lines.push({
+            kind: 'agent',
+            at: e.settlementId,
+            mine: true,
+            text: t('summary.agentReady', {
+              settlement: settlementById.get(e.settlementId)?.name ?? e.settlementId,
+              kind: t(`agent.kind.${e.kind}`).toLowerCase(),
+            }),
+          });
+        break;
       case 'AgentDied':
         if (e.owner === me)
           lines.push({
@@ -355,7 +367,8 @@ export function courtLines(
           });
         break;
       case 'AgentResult':
-        if (e.owner === me || e.targetOwner === me)
+        // (A cleric's standing task is done every turn: its panel tells how it goes.)
+        if (!e.standing && (e.owner === me || e.targetOwner === me))
           lines.push({
             kind: 'agent',
             mine: true,

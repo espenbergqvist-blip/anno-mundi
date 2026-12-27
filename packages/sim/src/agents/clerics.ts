@@ -54,9 +54,13 @@ export function clericTown(
   return id !== null && s.settlements[id] && !s.settlements[id].dormant ? id : null;
 }
 
-/** People a cleric of this skill wins over in a year, in basis points of the town. */
-export function clericBpYear(r: AgentRules, skill: number): number {
-  return Math.trunc(skill / Math.max(1, r.clericSkillStep)) * r.clericConversionBp;
+/**
+ * People a cleric wins over in a year, in basis points of the town: by its skill, and twice as many
+ * when its task is to spread the faith (owner request, 27 December 2026).
+ */
+export function clericBpYear(r: AgentRules, a: Pick<AgentState, 'skill' | 'task'>): number {
+  const usual = Math.trunc(a.skill / Math.max(1, r.clericSkillStep)) * r.clericConversionBp;
+  return a.task === 'spread' ? Math.trunc((usual * r.clericSpreadPct) / 100) : usual;
 }
 
 export interface ClericWork {
@@ -97,7 +101,7 @@ export function clericWork(
       out.push({
         town,
         faith,
-        bp: working.reduce((n, id) => n + clericBpYear(world.agents, s.agents[id]!.skill), 0),
+        bp: working.reduce((n, id) => n + clericBpYear(world.agents, s.agents[id]!), 0),
         working,
         idle: ids.slice(places),
       });

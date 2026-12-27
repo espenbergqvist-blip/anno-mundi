@@ -192,6 +192,8 @@ export interface SettlementEconomyView {
   garrison: { unit: string; name: string; men: number; tags?: string[] }[];
   recruitQueue: {
     unit: string;
+    /** An agent in training, not a unit. */
+    agent?: { kind: string; clericName: string | null };
     name: string;
     turnsLeft: number;
     totalTurns?: number;
@@ -525,6 +527,8 @@ export interface AgentActionView {
   reason: string | null;
 }
 
+export type ClericTaskKind = 'calm' | 'spread';
+
 export interface AgentView {
   id: string;
   kind: 'diplomat' | 'spy' | 'assassin' | 'merchant' | 'cleric';
@@ -538,8 +542,21 @@ export interface AgentView {
   age: number;
   /** A cleric's work: the town, the people won over a year (bp), and whether the town has room. */
   mission?: { town: string; bp: number; room: boolean; places: number; most: number } | null;
-  /** What a cleric's actions bring when they work. */
-  effects?: { order: number; years: number; won: number };
+  /** A cleric's two standing tasks, the one chosen, and what they bring (percent). */
+  tasks?: {
+    chosen: ClericTaskKind | null;
+    /** The faith speaks of the word of the Lord. */
+    lord: boolean;
+    calm: { chance: number | null; reason: string | null };
+    spread: { chance: number | null; reason: string | null };
+    calmNow: number;
+    calmMax: number;
+    order: number;
+    years: number;
+    /** Percent of a town's people a year without spreading the faith, and with it. */
+    usual: number;
+    doubled: number;
+  };
   /** Review 9: a merchant's yearly earnings where it stands, and its yearly upkeep. */
   tradeYear?: number;
   upkeepYear?: number;

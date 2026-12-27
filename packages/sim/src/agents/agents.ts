@@ -6,7 +6,7 @@
 import { z } from 'zod';
 import { dateOfTurn, turnsForYears } from '../calendar.ts';
 import type { Balance } from '../data/schemas.ts';
-import { effect, orderBreakdown, perTurn } from '../economy/formulas.ts';
+import { effect, perTurn } from '../economy/formulas.ts';
 import type { World } from '../economy/world.ts';
 import {
   IMPASSABLE,
@@ -40,7 +40,8 @@ export const AGENT_ACTIONS = {
   spy: ['infiltrate', 'counter'],
   assassin: ['assassinate', 'sabotage'],
   merchant: ['buyOut'],
-  cleric: ['calm', 'debate'],
+  // A cleric has a standing task instead (see clericTasks.ts).
+  cleric: [],
 } as const satisfies Record<AgentKind, readonly string[]>;
 export type AgentActionKind =
   | 'bribeArmy'
@@ -52,6 +53,13 @@ export type AgentActionKind =
   | 'buyOut'
   | 'calm'
   | 'debate';
+
+/** Owner request (27 December 2026): what a cleric does every turn until it dies. */
+export const CLERIC_TASKS = ['calm', 'spread'] as const;
+export type ClericTask = (typeof CLERIC_TASKS)[number];
+
+/** What an agent is ordered to do at once (a cleric's work is a standing task). */
+export type AgentOrderKind = Exclude<AgentActionKind, 'calm' | 'debate'>;
 
 export interface AgentState {
   id: string;
@@ -65,12 +73,16 @@ export interface AgentState {
   /** Owner request (26 December 2026): agents age, and die of old age (see clerics.ts). */
   birthYear: number;
   lifespan: number;
+  /** A cleric's standing task, once its ruler has chosen one. */
+  task?: ClericTask;
 }
 
 export interface AgentRules {
   costByKind: readonly number[];
   upkeepByKind: readonly number[];
   startSkill: number;
+  /** Turns an agent is in training. */
+  trainTurns: number;
   movementPoints: number;
   capPerSettlements: number;
   skillGainBp: number;
@@ -84,6 +96,8 @@ export interface AgentRules {
   /** A cleric wins this over a year (bp) for every `clericSkillStep` points of skill. */
   clericConversionBp: number;
   clericSkillStep: number;
+  /** What a cleric told to spread the faith wins, percent of the usual. */
+  clericSpreadPct: number;
   /** Most clerics of one faith at work in a town. */
   clericsPerTownMax: number;
   /** Age at recruitment and natural lifespan, [from, to] years. */
@@ -97,6 +111,7 @@ export const DEFAULT_AGENT_RULES: AgentRules = {
   costByKind: [400, 500, 700, 450, 350],
   upkeepByKind: [120, 150, 200, 100, 90],
   startSkill: 2,
+  trainTurns: 1,
   movementPoints: 1800,
   capPerSettlements: 3,
   skillGainBp: 3000,
@@ -118,6 +133,7 @@ export const DEFAULT_AGENT_RULES: AgentRules = {
   merchantIncomePct: 60,
   clericConversionBp: 10,
   clericSkillStep: 2,
+  clericSpreadPct: 200,
   clericsPerTownMax: 3,
   recruitAge: [25, 40],
   lifespan: [50, 75],
@@ -147,6 +163,7 @@ export function agentRulesFrom(
     costByKind: list('agent.costByKind'),
     upkeepByKind: list('agent.upkeepByKind'),
     startSkill: num('agent.startSkill'),
+    trainTurns: num('agent.trainTurns'),
     movementPoints: num('agent.movementPoints'),
     capPerSettlements: num('agent.capPerSettlements'),
     skillGainBp: num('agent.skillGainBp'),
@@ -168,6 +185,7 @@ export function agentRulesFrom(
     merchantIncomePct: num('agent.merchantIncomePct'),
     clericConversionBp: num('agent.clericConversionBp'),
     clericSkillStep: num('agent.clericSkillStep'),
+    clericSpreadPct: num('agent.clericSpreadPct'),
     clericsPerTownMax: num('agent.clericsPerTownMax'),
     recruitAge: list('agent.recruitAge'),
     lifespan: list('agent.lifespan'),
@@ -209,8 +227,6 @@ export const AgentActionSchema = z
       'assassinate',
       'sabotage',
       'buyOut',
-      'calm',
-      'debate',
     ]),
     /** Army, settlement, agent or character id, by action. */
     targetId: Id,
@@ -218,16 +234,27 @@ export const AgentActionSchema = z
     chain: Id.optional(),
   })
   .strict();
+export const SetAgentTaskSchema = z
+  .object({
+    type: z.literal('SetAgentTask'),
+    factionId: Id,
+    agentId: Id,
+    /** Null: no task. */
+    task: z.enum(CLERIC_TASKS).nullable(),
+  })
+  .strict();
 export const AGENT_COMMAND_SCHEMAS = [
   RecruitAgentSchema,
   MoveAgentSchema,
   AgentActionSchema,
+  SetAgentTaskSchema,
 ] as const;
 export type AgentCommand =
   | z.infer<typeof RecruitAgentSchema>
   | z.infer<typeof MoveAgentSchema>
-  | z.infer<typeof AgentActionSchema>;
-const AGENT_TYPES = new Set(['RecruitAgent', 'MoveAgent', 'AgentAction']);
+  | z.infer<typeof AgentActionSchema>
+  | z.infer<typeof SetAgentTaskSchema>;
+const AGENT_TYPES = new Set(['RecruitAgent', 'MoveAgent', 'AgentAction', 'SetAgentTask']);
 export function isAgentCommand(cmd: { type: string }): cmd is AgentCommand {
   return AGENT_TYPES.has(cmd.type);
 }
@@ -246,6 +273,31 @@ function cheb(world: World, a: number, b: number): number {
 export function agentCap(world: World, state: GameState, faction: string): number {
   const held = settlementsOf(state.settlements, faction).length;
   return 1 + Math.trunc(held / Math.max(1, world.agents.capPerSettlements));
+}
+
+/** Agents of a kind in training in a realm's towns, or in one of them. */
+export function agentsInTraining(
+  state: Pick<GameState, 'settlements'>,
+  faction: string,
+  kind: AgentKind,
+  only?: string,
+): number {
+  let n = 0;
+  for (const id of only === undefined ? settlementsOf(state.settlements, faction) : [only])
+    for (const q of state.settlements[id]!.recruitQueue) if (q.agent === kind) n++;
+  return n;
+}
+
+/** Agents of a kind a realm has, those in training included. */
+export function agentsHeld(
+  state: Pick<GameState, 'settlements' | 'agents'>,
+  faction: string,
+  kind: AgentKind,
+): number {
+  return (
+    agentsOf(state.agents, faction).filter((a) => state.agents[a]!.kind === kind).length +
+    agentsInTraining(state, faction, kind)
+  );
 }
 
 /**
@@ -271,7 +323,8 @@ export function recruitCap(
 
 /**
  * Owner request (27 December 2026): why a town can raise no more clerics for now, or null. Either
- * its ruler's own clerics on its land already fill its places, or the realm has all it may keep.
+ * its ruler's own clerics on its land and in training there already fill its places, or the realm
+ * has all it may keep.
  */
 export function clericsFull(world: World, state: GameState, settlementId: string): string | null {
   const st = state.settlements[settlementId]!;
@@ -280,9 +333,10 @@ export function clericsFull(world: World, state: GameState, settlementId: string
   const own = agentsOf(state.agents, st.owner).filter((a) => state.agents[a]!.kind === 'cleric');
   const places = clericPlaces(world, st, faith);
   const here = own.filter((a) => clericTown(world, state, state.agents[a]!.tile) === settlementId);
-  if (here.length >= places) return `the town has room for ${places}`;
+  const training = agentsInTraining(state, st.owner, 'cleric', settlementId);
+  if (here.length + training >= places) return `the town has room for ${places}`;
   const cap = recruitCap(world, state, st.owner, 'cleric');
-  return own.length >= cap ? `at most ${cap} of this kind` : null;
+  return agentsHeld(state, st.owner, 'cleric') >= cap ? `at most ${cap} of this kind` : null;
 }
 
 function meetsRecruit(
@@ -326,26 +380,6 @@ function targetOf(
       }
       return { tile, owner: st.owner, penalty: effect(world, st, 'wallLevel') };
     }
-    // Phase 18b (R6): clerics calm their own ruler's towns and debate in any town.
-    case 'calm':
-    case 'debate': {
-      const st = state.settlements[cmd.targetId];
-      const tile = world.settlementTile[cmd.targetId];
-      if (!st || st.dormant || tile === undefined) return 'no such settlement';
-      if (cmd.action === 'calm')
-        return {
-          tile,
-          owner: st.owner,
-          penalty: Math.trunc(Math.max(0, 10000 - st.order) / 500),
-        };
-      const faith = religionOf(world, state, state.agents[cmd.agentId]?.owner ?? '');
-      let worship = 0;
-      for (const c of stableIds(st.buildings)) {
-        const b = world.buildings[c];
-        if (b?.requiresReligion && b.requiresReligion !== faith) worship += st.buildings[c]!;
-      }
-      return { tile, owner: st.owner, penalty: worship };
-    }
     case 'counter':
     case 'buyOut': {
       const ag = state.agents[cmd.targetId];
@@ -382,17 +416,7 @@ export function agentChance(
   if (!world.map) return { reason: 'no map loaded' };
   const t = targetOf(world, state, cmd);
   if (typeof t === 'string') return { reason: t };
-  if (cmd.action === 'calm') {
-    if (t.owner !== agent.owner) return { reason: 'only a town of your own' };
-    if ((state.faith.calm[cmd.targetId] ?? 0) > state.meta.turn)
-      return { reason: 'the town is already calmed' };
-  } else if (cmd.action === 'debate') {
-    const faith = religionOf(world, state, agent.owner) ?? '';
-    // Phase 18d: a cleric may also look into a movement and answer it in debate.
-    const stirred = state.faith.movements.some((m) => (m.towns[cmd.targetId] ?? 0) > 0);
-    if (!stirred && (state.settlements[cmd.targetId]!.religion[faith] ?? 0) >= 9500)
-      return { reason: 'the town already shares your faith' };
-  } else if (t.owner === agent.owner) return { reason: 'that is your own' };
+  if (t.owner === agent.owner) return { reason: 'that is your own' };
   if (cheb(world, agent.tile, t.tile) > 1)
     return { reason: 'the agent must stand next to the target' };
   if (
@@ -434,23 +458,23 @@ export function validateAgentCommand(
     const st = state.settlements[cmd.settlementId];
     if (!st || st.owner !== cmd.factionId) return 'not your settlement';
     if (world.settlementTile[cmd.settlementId] === undefined) return 'settlement is not on the map';
+    if (st.siege) return 'the town is besieged';
     if (!meetsRecruit(world, state, cmd.settlementId, cmd.kind)) {
       const [chain, level] = world.agents.recruitFrom[cmd.kind];
       return `needs ${chain === 'worship' ? 'a place of worship' : chain} level ${level}`;
     }
     const full = cmd.kind === 'cleric' ? clericsFull(world, state, cmd.settlementId) : null;
     if (full) return full;
-    const have = agentsOf(state.agents, cmd.factionId).filter(
-      (a) => state.agents[a]!.kind === cmd.kind,
-    ).length;
     const cap = recruitCap(world, state, cmd.factionId, cmd.kind);
-    if (have >= cap) return `at most ${cap} of this kind`;
+    if (agentsHeld(state, cmd.factionId, cmd.kind) >= cap) return `at most ${cap} of this kind`;
     return state.factions[cmd.factionId]!.treasury >= world.agents.costByKind[kindIndex(cmd.kind)]!
       ? null
       : 'not enough coin';
   }
   const agent = state.agents[cmd.agentId];
   if (!agent || agent.owner !== cmd.factionId) return 'not your agent';
+  if (cmd.type === 'SetAgentTask')
+    return agent.kind === 'cleric' ? null : 'only a cleric has a standing task';
   if (cmd.type === 'MoveAgent') {
     if (agent.movement <= 0) return 'no movement left this turn';
     let prev = agent.tile;
@@ -485,11 +509,47 @@ export type AgentEvent =
       success: boolean;
       agentLost: boolean;
       chance: number;
+      /** A cleric's standing task, done at the end of a turn. */
+      standing?: true;
     };
 
 function agentName(world: World, state: GameState, owner: string, n: number): string {
   const names = namesOf(world, world.factions[owner]?.culture ?? '')?.male ?? ['Agent'];
   return names[(n * 11 + state.meta.turn) % names.length]!;
+}
+
+/** A trained agent enters its realm's service in the town that trained it, ready to travel. */
+export function enrolAgent(
+  world: World,
+  state: GameState,
+  owner: string,
+  settlementId: string,
+  kind: AgentKind,
+): { state: GameState; events: AgentEvent[] } {
+  const id = `agent_${state.meta.nextAgentId}`;
+  const agent: AgentState = {
+    id,
+    owner,
+    kind,
+    name: agentName(world, state, owner, state.meta.nextAgentId),
+    skill: world.agents.startSkill,
+    tile: world.settlementTile[settlementId]!,
+    movement: world.agents.movementPoints,
+    ...agentYears(
+      world.agents,
+      state.rng,
+      state.meta.nextAgentId,
+      dateOfTurn(state.meta.turn, state.meta.pacing, state.meta.startYear).year,
+    ),
+  };
+  return {
+    state: {
+      ...state,
+      meta: { ...state.meta, nextAgentId: state.meta.nextAgentId + 1 },
+      agents: { ...state.agents, [id]: agent },
+    },
+    events: [{ type: 'AgentRecruited', agentId: id, owner, kind, settlementId }],
+  };
 }
 
 export function applyAgentCommand(
@@ -500,46 +560,32 @@ export function applyAgentCommand(
   batch?: CommandBatch,
 ): { state: GameState; events: AgentEvent[] } {
   if (cmd.type === 'RecruitAgent') {
-    const id = `agent_${state.meta.nextAgentId}`;
+    // Owner request (27 December 2026): in training first, like soldiers.
     const cost = world.agents.costByKind[kindIndex(cmd.kind)]!;
-    const agent: AgentState = {
-      id,
-      owner: cmd.factionId,
-      kind: cmd.kind,
-      name: agentName(world, state, cmd.factionId, state.meta.nextAgentId),
-      skill: world.agents.startSkill,
-      tile: world.settlementTile[cmd.settlementId]!,
-      movement: 0,
-      ...agentYears(
-        world.agents,
-        state.rng,
-        state.meta.nextAgentId,
-        dateOfTurn(state.meta.turn, state.meta.pacing, state.meta.startYear).year,
-      ),
+    const st = state.settlements[cmd.settlementId]!;
+    const trained = {
+      ...st,
+      recruitQueue: [
+        ...st.recruitQueue,
+        { unit: cmd.kind, agent: cmd.kind, turnsLeft: world.agents.trainTurns, cost },
+      ],
     };
+    const fs = state.factions[cmd.factionId]!;
     return {
       state: {
         ...state,
-        meta: { ...state.meta, nextAgentId: state.meta.nextAgentId + 1 },
-        agents: { ...state.agents, [id]: agent },
-        factions: {
-          ...state.factions,
-          [cmd.factionId]: {
-            ...state.factions[cmd.factionId]!,
-            treasury: state.factions[cmd.factionId]!.treasury - cost,
-          },
-        },
+        settlements: { ...state.settlements, [cmd.settlementId]: trained },
+        factions: { ...state.factions, [cmd.factionId]: { ...fs, treasury: fs.treasury - cost } },
       },
-      events: [
-        {
-          type: 'AgentRecruited',
-          agentId: id,
-          owner: cmd.factionId,
-          kind: cmd.kind,
-          settlementId: cmd.settlementId,
-        },
-      ],
+      events: [],
     };
+  }
+  if (cmd.type === 'SetAgentTask') {
+    const { task: _old, ...rest } = state.agents[cmd.agentId]!;
+    void _old;
+    const next: AgentState = cmd.task ? { ...rest, task: cmd.task } : rest;
+    const agents = replacedOne({ ...state.agents, [next.id]: next }, state.agents, next.id);
+    return { state: { ...state, agents }, events: [] };
   }
   const agent = state.agents[cmd.agentId]!;
   if (cmd.type === 'MoveAgent') {
@@ -655,40 +701,6 @@ function applySuccess(
             conquest: { turnsLeft: turns, totalTurns: turns, orderBp: world.siege.occupyOrderBp },
           },
         },
-      };
-    }
-    case 'calm': {
-      const until = state.meta.turn + turnsForYears(world.faith.calmYears, state.meta.pacing);
-      // Owner report (27 December 2026): the town is calmer at once. It used to wait for the end of
-      // the next turn but one, which looked like a failure and cost it a turn of its years.
-      const st = state.settlements[cmd.targetId]!;
-      const settlements = {
-        ...state.settlements,
-        [cmd.targetId]: { ...st, holyOrderBp: (st.holyOrderBp ?? 0) + world.faith.calmOrderBp },
-      };
-      const order = orderBreakdown(world, settlements, state.factions, cmd.targetId).total;
-      settlements[cmd.targetId] = { ...settlements[cmd.targetId]!, order };
-      return {
-        ...state,
-        settlements,
-        faith: { ...state.faith, calm: { ...state.faith.calm, [cmd.targetId]: until } },
-      };
-    }
-    case 'debate': {
-      const st = state.settlements[cmd.targetId]!;
-      const faith = religionOf(world, state, owner)!;
-      const religion = convert(st.religion, faith, world.faith.debateConversionBp);
-      // Phase 18d (R9): movements in the town lose support.
-      const movements = state.faith.movements.map((m) => {
-        const { [cmd.targetId]: support, ...rest } = m.towns;
-        if (support === undefined) return m;
-        const left = support - world.faith.clericDebate;
-        return { ...m, towns: left > 0 ? { ...rest, [cmd.targetId]: left } : rest };
-      });
-      return {
-        ...state,
-        faith: { ...state.faith, movements },
-        settlements: { ...state.settlements, [cmd.targetId]: { ...st, religion } },
       };
     }
     case 'infiltrate': {

@@ -1,5 +1,6 @@
 import { GRATITUDE_KINDS, GRUDGE_KINDS } from './diplomacy/memory.ts';
 import { z } from 'zod';
+import { AGENT_KINDS, CLERIC_TASKS } from './agents/agents.ts';
 import { dateOfTurn, turnsForYears, type Pacing } from './calendar.ts';
 import { initialCharacters } from './characters/life.ts';
 import { CommandSchema, type Command } from './commands.ts';
@@ -116,7 +117,7 @@ const FaithSaveSchema = z
         })
         .strict(),
     ),
-    calm: z.record(z.string(), Turn),
+    calm: z.record(z.string(), z.array(Turn).min(1)),
     nextFigure: z.number().int().min(1),
     movements: z.array(
       z
@@ -245,6 +246,7 @@ export const GameStateSchema = z
             z
               .object({
                 unit: z.string(),
+                agent: z.enum(AGENT_KINDS).optional(),
                 turnsLeft: z.number().int().min(1),
                 cost: z.number().int().min(0),
               })
@@ -540,6 +542,7 @@ export const GameStateSchema = z
           movement: z.number().int().min(0),
           birthYear: z.number().int(),
           lifespan: z.number().int().min(0),
+          task: z.enum(CLERIC_TASKS).optional(),
         })
         .strict(),
     ),
@@ -1144,6 +1147,24 @@ export const MIGRATIONS: Readonly<
     });
     const migrated: Json = { ...state, meta: { ...meta, saveVersion: 27 }, agents };
     return { ...save, saveVersion: 27, state: migrated, stateHash: hashState(migrated) };
+  },
+  /**
+   * v27 → v28 (owner request, 27 December 2026): clerics calm a town again and again, and each
+   * success is felt for its own years. The one there was is the first of them.
+   */
+  27: (save) => {
+    const state = save['state'] as Json;
+    const meta = state['meta'] as Json;
+    const faith = state['faith'] as Json;
+    const old = faith['calm'] as Record<string, number>;
+    const calm: Record<string, number[]> = {};
+    for (const id of sortedIds(old)) calm[id] = [old[id]!];
+    const migrated: Json = {
+      ...state,
+      meta: { ...meta, saveVersion: 28 },
+      faith: { ...faith, calm },
+    };
+    return { ...save, saveVersion: 28, state: migrated, stateHash: hashState(migrated) };
   },
   16: (save) => {
     const state = save['state'] as Json;

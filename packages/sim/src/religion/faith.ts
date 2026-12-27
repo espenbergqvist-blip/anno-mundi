@@ -37,6 +37,7 @@ import {
   type RealmFaith,
   type SiteAccess,
 } from './faithState.ts';
+import { calmBpOf } from './faithRules.ts';
 import { rulingOrder, startRulings, upheavalBp } from './rulings.ts';
 import { religionOf } from './realmReligion.ts';
 
@@ -486,7 +487,7 @@ export function refreshFaith(world: World, s: GameState): GameState {
     if (at) add(at, q.relicOrderBp);
   }
   for (const id of sortedIds(faithOf(s).calm))
-    if (faithOf(s).calm[id]! > s.meta.turn && s.settlements[id]) add(id, q.calmOrderBp);
+    if (s.settlements[id]) add(id, calmBpOf(q, faithOf(s).calm[id], s.meta.turn));
   // Phase 18d: movements, and the crown's policy towards other faiths.
   const ruled = new Set(faithOf(s).movements.flatMap((m) => sortedIds(m.towns)));
   for (const f of sortedIds(faithOf(s).realms)) {
@@ -1001,9 +1002,11 @@ export function yearlyFaith(
   let s = yearlyCensures(world, lead.state, events);
   const figs = yearlyFigures(world, s, year, lead.rng, events);
   s = figs.state;
-  const calm: Record<string, number> = {};
-  for (const id of sortedIds(faithOf(s).calm))
-    if (faithOf(s).calm[id]! > s.meta.turn) calm[id] = faithOf(s).calm[id]!;
+  const calm: Record<string, number[]> = {};
+  for (const id of sortedIds(faithOf(s).calm)) {
+    const felt = faithOf(s).calm[id]!.filter((t) => t > s.meta.turn);
+    if (felt.length) calm[id] = felt;
+  }
   if (sortedIds(faithOf(s).calm).length) s = { ...s, faith: { ...faithOf(s), calm } };
   const damage: Record<string, number> = {};
   for (const id of sortedIds(faithOf(s).damage)) {

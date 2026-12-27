@@ -131,10 +131,10 @@ export const DEFAULT_FAITH_RULES = {
   figureStanding: [2, 1, 0, -5] as readonly number[],
   /** Order a cleric’s calming brings a town. */
   calmOrderBp: 600 as number,
+  /** The most order the clerics’ calming brings one town at any one time. */
+  calmMaxBp: 2000 as number,
   /** Years a cleric’s calming lasts. */
   calmYears: 3 as number,
-  /** Share of a town’s people won by a successful public debate. */
-  debateConversionBp: 300 as number,
   /** Extra standing for doing what the head of the faith personally wishes for. */
   wishStanding: 6 as number,
   // ---- Phase 18d: holy wars, movements, schism and mixed faiths ----
@@ -282,6 +282,16 @@ export const DEFAULT_FAITH_RULES = {
   convertReputation: 10 as number,
 };
 export type FaithRules = typeof DEFAULT_FAITH_RULES;
+
+/** Order a town has from its clerics' calming: every success still felt, up to the limit. */
+export function calmBpOf(
+  q: Pick<FaithRules, 'calmOrderBp' | 'calmMaxBp'>,
+  until: readonly number[] | undefined,
+  turn: number,
+): number {
+  const felt = (until ?? []).filter((t) => t > turn).length;
+  return Math.min(q.calmMaxBp, felt * q.calmOrderBp);
+}
 
 export function faithRulesFrom(balance: Balance): FaithRules {
   const out: Record<string, unknown> = {};

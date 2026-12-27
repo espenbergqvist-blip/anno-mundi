@@ -8,8 +8,10 @@ import {
   MAP_COLS,
   agentAge,
   agentChance,
+  calmBpOf,
   clericBpYear,
   clericPlaces,
+  clericTaskChance,
   clericTown,
   clericWork,
   clericsFull,
@@ -25,8 +27,9 @@ import {
   recruitCap,
   sortedIds,
   validateCommand,
-  type AgentActionKind,
+  type AgentOrderKind,
   type AgentKind,
+  type ClericTask,
   type AgentState,
   type CharacterState,
   type Command,
@@ -266,10 +269,44 @@ function missionOf(world: World, s: GameState, a: AgentState) {
   if (!work) return null;
   return {
     town: settlementById.get(town)?.name ?? town,
-    bp: clericBpYear(world.agents, a.skill),
+    bp: clericBpYear(world.agents, a),
     room: work.working.includes(a.id),
     places: clericPlaces(world, s.settlements[town]!, work.faith),
     most: world.agents.clericsPerTownMax,
+  };
+}
+
+/** Faiths whose word is "the word of the Lord"; the others spread the faith. */
+const CHRISTIAN = new Set([
+  'latin_christianity',
+  'eastern_orthodox',
+  'miaphysite',
+  'church_of_the_east',
+  'reformed_church',
+]);
+
+/** A cleric's two standing tasks where it stands: the chance each turn, or why there is no work. */
+function tasksOf(world: World, s: GameState, a: AgentState) {
+  const town = clericTown(world, s, a.tile);
+  const at = (task: ClericTask) => {
+    const est = town === null ? null : clericTaskChance(world, s, a, town, task);
+    if (est === null) return { chance: null, reason: 'no town here' };
+    return 'reason' in est
+      ? { chance: null, reason: est.reason }
+      : { chance: est.chance, reason: null };
+  };
+  return {
+    chosen: a.task ?? null,
+    lord: CHRISTIAN.has(religionOf(world, s, a.owner) ?? ''),
+    calm: at('calm'),
+    spread: at('spread'),
+    calmNow: town === null ? 0 : calmBpOf(world.faith, s.faith.calm[town], s.meta.turn) / 100,
+    calmMax: world.faith.calmMaxBp / 100,
+    order: world.faith.calmOrderBp / 100,
+    years: world.faith.calmYears,
+    // What it wins over a year without this task, and with it.
+    usual: clericBpYear(world.agents, { skill: a.skill }) / 100,
+    doubled: clericBpYear(world.agents, { skill: a.skill, task: 'spread' }) / 100,
   };
 }
 
@@ -289,7 +326,7 @@ export function agentDetail(world: World, s: GameState, id: string, me: string |
     );
   };
   const options: {
-    action: AgentActionKind;
+    action: AgentOrderKind;
     targetId: string;
     targetName: string;
     chain?: string;
@@ -297,7 +334,7 @@ export function agentDetail(world: World, s: GameState, id: string, me: string |
     cost: number;
     reason: string | null;
   }[] = [];
-  const add = (action: AgentActionKind, targetId: string, targetName: string, chain?: string) => {
+  const add = (action: AgentOrderKind, targetId: string, targetName: string, chain?: string) => {
     const cmd = {
       type: 'AgentAction' as const,
       factionId: a.owner,
@@ -319,14 +356,11 @@ export function agentDetail(world: World, s: GameState, id: string, me: string |
     });
   };
   if (mine) {
-    const allowed = AGENT_ACTIONS[a.kind] as readonly AgentActionKind[];
+    const allowed = AGENT_ACTIONS[a.kind] as readonly AgentOrderKind[];
     for (const sid of sortedIds(world.settlementTile)) {
       const st = s.settlements[sid];
       if (!st || !near(world.settlementTile[sid]!)) continue;
       const name = settlementById.get(sid)?.name ?? sid;
-      // Phase 18b: clerics work in towns, their own ruler's too.
-      if (allowed.includes('calm') && st.owner === a.owner) add('calm', sid, name);
-      if (allowed.includes('debate')) add('debate', sid, name);
       if (st.owner === a.owner) continue;
       if (allowed.includes('bribeSettlement')) add('bribeSettlement', sid, name);
       if (allowed.includes('infiltrate')) add('infiltrate', sid, name);
@@ -367,12 +401,8 @@ export function agentDetail(world: World, s: GameState, id: string, me: string |
     ...(a.kind === 'cleric'
       ? {
           mission: missionOf(world, s, a),
-          // Owner question (27 December 2026): what calming and debating do.
-          effects: {
-            order: world.faith.calmOrderBp / 100,
-            years: world.faith.calmYears,
-            won: world.faith.debateConversionBp / 100,
-          },
+          // Owner request (27 December 2026): its standing task, and what each of the two brings.
+          tasks: tasksOf(world, s, a),
         }
       : {}),
     // Review 9 (14 December 2026): what a merchant earns where it stands, against its upkeep.

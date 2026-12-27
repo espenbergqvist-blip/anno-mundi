@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { t } from './i18n.ts';
+import { agentKindLabel, t } from './i18n.ts';
 import { RealmMark } from './emblems/RealmMark.tsx';
 import { Icon } from './icons/Icon.tsx';
 import { personOf, Portrait, portraitUrl } from './portraits/PortraitOf.tsx';
@@ -8,7 +8,13 @@ import { iconForTrait } from './icons/iconFor.ts';
 import { Tip } from './tips/Tip.tsx';
 import { Breakdown, signed } from './tips/Term.tsx';
 import styles from './ui.module.css';
-import type { AgentActionView, AgentView, CharacterView, CourtView } from './views.ts';
+import type {
+  AgentActionView,
+  AgentView,
+  ClericTaskKind,
+  CharacterView,
+  CourtView,
+} from './views.ts';
 
 const ATTRS = ['command', 'administration', 'piety', 'influence'] as const;
 
@@ -271,18 +277,69 @@ export function FamilyTreeDialog({
   );
 }
 
-export function agentKindLabel(a: { kind: string; clericName: string | null }): string {
-  return a.kind === 'cleric' && a.clericName ? a.clericName : t(`agent.kind.${a.kind}`);
-}
-
-/** What an action is called; for a cleric's, resting the mouse on it tells what it brings. */
-function ActionName({ o, effects }: { o: AgentActionView; effects: AgentView['effects'] }) {
-  const name = t(`agent.action.${o.action}`, { target: o.targetName, building: o.chain ?? '' });
-  if (!effects || (o.action !== 'calm' && o.action !== 'debate')) return name;
+/**
+ * Owner request (27 December 2026): what a cleric does every turn for the rest of its life. Resting
+ * the mouse on a task tells what it brings; pressing the chosen one again ends it.
+ */
+function ClericTasks({
+  tasks,
+  room,
+  onTask,
+}: {
+  tasks: NonNullable<AgentView['tasks']>;
+  room: boolean;
+  onTask: (task: ClericTaskKind | null) => void;
+}) {
   return (
-    <Tip testId={`agent-effect-${o.action}`} card={t(`agent.effect.${o.action}`, effects)}>
-      {name}
-    </Tip>
+    <>
+      <h3 className={styles.sectionTitle}>{t('agent.tasks')}</h3>
+      <ul className={styles.list}>
+        {(['calm', 'spread'] as const).map((k) => {
+          const chosen = tasks.chosen === k;
+          const { chance, reason } = tasks[k];
+          return (
+            <li key={k}>
+              <span className={styles.grow}>
+                <Tip
+                  testId={`agent-effect-${k}`}
+                  card={t(`agent.taskEffect.${k}`, {
+                    order: tasks.order,
+                    years: tasks.years,
+                    max: tasks.calmMax,
+                    usual: tasks.usual,
+                    doubled: tasks.doubled,
+                  })}
+                >
+                  {t(k === 'spread' && tasks.lord ? 'agent.task.spreadLord' : `agent.task.${k}`)}
+                </Tip>
+                <br />
+                <small>
+                  {!room
+                    ? t('agent.taskNoRoom')
+                    : chance !== null
+                      ? k === 'spread'
+                        ? t('agent.spreadNow', { pct: tasks.doubled })
+                        : t('agent.taskChance', { pct: Math.round(chance / 100) })
+                      : reason}
+                  {k === 'calm' &&
+                    tasks.calmNow > 0 &&
+                    ` · ${t('agent.calmNow', { now: tasks.calmNow, max: tasks.calmMax })}`}
+                </small>
+              </span>
+              <button
+                type="button"
+                className={styles.smallButton}
+                aria-pressed={chosen}
+                onClick={() => onTask(chosen ? null : k)}
+                data-testid={`agent-task-${k}`}
+              >
+                {t(chosen ? 'agent.taskChosen' : 'agent.taskChoose')}
+              </button>
+            </li>
+          );
+        })}
+      </ul>
+    </>
   );
 }
 
@@ -290,10 +347,12 @@ function ActionName({ o, effects }: { o: AgentActionView; effects: AgentView['ef
 export function AgentPanel({
   a,
   onAct,
+  onTask,
   onClose,
 }: {
   a: AgentView;
   onAct: (o: AgentActionView) => void;
+  onTask: (task: ClericTaskKind | null) => void;
   onClose: () => void;
 }) {
   const movePct = Math.round((a.movement * 100) / Math.max(1, a.fullMovement));
@@ -362,8 +421,11 @@ export function AgentPanel({
         </p>
       )}
       <p className={styles.note}>{t(`agent.about.${a.kind}`)}</p>
-      {a.mine && <p className={styles.note}>{t('agent.howTo')}</p>}
-      {a.mine && (
+      {a.mine && <p className={styles.note}>{t(a.tasks ? 'agent.howToCleric' : 'agent.howTo')}</p>}
+      {a.mine && a.tasks && (
+        <ClericTasks tasks={a.tasks} room={a.mission?.room ?? true} onTask={onTask} />
+      )}
+      {a.mine && !a.tasks && (
         <>
           <h3 className={styles.sectionTitle}>{t('agent.actions')}</h3>
           {a.options.length === 0 ? (
@@ -376,7 +438,10 @@ export function AgentPanel({
                   className={o.reason ? styles.dim : ''}
                 >
                   <span className={styles.grow}>
-                    <ActionName o={o} effects={a.effects} />
+                    {t(`agent.action.${o.action}`, {
+                      target: o.targetName,
+                      building: o.chain ?? '',
+                    })}
                     <br />
                     <small>
                       {o.chance !== null && t('agent.chance', { pct: Math.round(o.chance / 100) })}

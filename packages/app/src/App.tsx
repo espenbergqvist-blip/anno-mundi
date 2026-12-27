@@ -4112,6 +4112,9 @@ export function App({ map, worker }: { map: MapInput; worker: Comlink.Remote<Wor
           key={agent.id}
           a={agent}
           onAct={(o) => void actAgent(o)}
+          onTask={(task) =>
+            void send({ type: 'SetAgentTask', factionId: me ?? '', agentId: agent.id, task })
+          }
           onClose={() => setAgentSel(null)}
         />
       )}

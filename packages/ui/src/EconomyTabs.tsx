@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { faithSource, orderLabel, siegeFoodText, t } from './i18n.ts';
+import { agentKindLabel, faithSource, orderLabel, siegeFoodText, t } from './i18n.ts';
 import { StormBadge } from './StormBadge.tsx';
 import { UnitIcon } from './UnitIcon.tsx';
 import styles from './ui.module.css';
@@ -369,7 +369,8 @@ export function GarrisonTab({ e, actions }: { e: SettlementEconomyView; actions:
             {e.recruitQueue.map((q, i) => (
               <li key={`${q.unit}${i}`}>
                 <span className={styles.grow}>
-                  {q.name} <small>({t('build.turns', { turns: q.turnsLeft })})</small>
+                  {q.agent ? agentKindLabel(q.agent) : q.name}{' '}
+                  <small>({t('build.turns', { turns: q.turnsLeft })})</small>
                 </span>
                 {e.isMine && (
                   <button

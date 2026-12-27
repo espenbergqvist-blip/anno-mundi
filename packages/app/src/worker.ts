@@ -34,6 +34,7 @@ import {
   STANCES,
   acceptsPeace,
   applyCommands,
+  calmBpOf,
   battleInputs,
   buildOptions,
   findPath,
@@ -149,6 +150,7 @@ import {
   courtView,
   planAgentRoute,
   visibleArmyIds,
+  agentKindName,
 } from './workerCourt.ts';
 import {
   addMap,
@@ -849,6 +851,7 @@ const ORDER_PART_SIGNS: readonly [string, 1 | -1][] = [
   ['flood', -1],
   ['governor', 1],
   ['standing', 1],
+  ['calm', 1],
   ['holy', 1],
   ['church', 1],
 ];
@@ -881,6 +884,9 @@ function settlementDetail(id: string) {
     string,
     number
   >;
+  // The clerics' calming has a line of its own beside the rest of religious life.
+  ob['calm'] = calmBpOf(world.faith, s.faith.calm[id], s.meta.turn);
+  ob['holy'] = (ob['holy'] ?? 0) - ob['calm'];
   const soldiers = soldiersInTown(world, s.armies, id, st);
   const inc = settlementIncomeYear(
     world,
@@ -1066,9 +1072,16 @@ function settlementDetail(id: string) {
       : null,
     recruitQueue: st.recruitQueue.map((q) => ({
       unit: q.unit,
+      // Owner request (27 December 2026): agents in training stand among the soldiers.
+      ...(q.agent
+        ? { agent: { kind: q.agent, clericName: agentKindName(world, s, st.owner, q.agent) } }
+        : {}),
       name: unitById.get(q.unit)?.name ?? q.unit,
       turnsLeft: q.turnsLeft,
-      totalTurns: Math.max(q.turnsLeft, unitById.get(q.unit)?.turns ?? 1),
+      totalTurns: Math.max(
+        q.turnsLeft,
+        q.agent ? world.agents.trainTurns : (unitById.get(q.unit)?.turns ?? 1),
+      ),
       tags: [...(unitById.get(q.unit)?.tags ?? [])],
       cost: q.cost,
     })),
