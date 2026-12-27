@@ -2934,7 +2934,9 @@ export function App({ map, worker }: { map: MapInput; worker: Comlink.Remote<Wor
   const pickIdleArmy = (id: string) => {
     const aboard = game?.idleArmies.find((x) => x.id === id)?.aboard;
     if (!aboard) {
-      void worker.armyDetail(id).then((d) => d && pickArmy(id, d));
+      // Selected at once: an order given before the worker answers must go to this army.
+      pickArmy(id);
+      void worker.armyDetail(id).then((d) => d && viewRef.current?.centerOn(d.col, d.row));
       return;
     }
     setSelected(null);
