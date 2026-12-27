@@ -497,7 +497,7 @@ What Phase 1 built differs from the plan above in these small ways:
   - `BuildingChain.requiresFaction` marks a realm landmark, built once in the realm (`checkBuild` with `allSettlements`).
 - **Fleets (`military/fleets.ts`):**
   - `state.fleets` holds `FleetState`: tile, ships, movement, `carrying` (the army aboard is off the map) and `plan`.
-  - `harbourTile` is the nearest sea tile within 3 tiles of the port. `findSeaPath` is a deterministic A* over sea tiles, open ocean only for deep-water cultures, with other realms' fleets blocking.
+  - `harbourTile` is the nearest sea tile within 3 tiles of the port. `findSeaPath` is a deterministic A* over sea tiles, open ocean only for deep-water cultures. Fleets sail past one another (since 27 December 2026); no two end a turn on the same tile, so a fleet stops at the last free tile within reach and keeps the rest of its `plan`.
   - Commands: `MoveFleet`, `AttackFleet` (the battle resolver with ships as units; a ship left with under a quarter of its crew is lost), `EmbarkArmy` and `DisembarkArmy`.
   - Recruited ships go to `launchShip`, not the garrison.
   - `fleetUpkeep` (end of turn) restores movement, continues voyages and sets `SettlementState.blockaded` when a hostile fleet lies within 2 tiles of the harbour. A blockaded harbour has no sea trade.

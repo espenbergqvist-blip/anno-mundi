@@ -1,14 +1,14 @@
 /**
  * Speed pass 2: the sea route search as it was before its open list became a heap (a scan of the
  * whole list for the smallest priority, then the smallest tile). Kept only to check that the
- * faster search returns exactly the same routes.
+ * faster search returns exactly the same routes. (Since 27 December 2026 neither goes round other
+ * fleets: they are sailed past.)
  */
 import {
   beyondShipsOf,
   bridgeOpen,
   currentSnow,
   isSea,
-  sortedIds,
   tileOf,
   type GameState,
   type World,
@@ -28,8 +28,6 @@ export function findSeaPathReference(
   const year = currentSnow(state).year;
   if (bridgeOpen(map, goal, year)) return null;
   const closedTo = beyondShipsOf(world, state, faction);
-  const others = new Map<number, string>();
-  for (const id of sortedIds(state.fleets)) others.set(state.fleets[id]!.tile, id);
   const cols = map.cols;
   const seaStep = (a: number, b: number) =>
     a % cols !== b % cols && Math.floor(a / cols) !== Math.floor(b / cols) ? 141 : 100;
@@ -67,8 +65,6 @@ export function findSeaPathReference(
         const n = tileOf(map, c + dc, r + dr);
         if (closed.has(n) || !isSea(world, n) || bridgeOpen(map, n, year)) continue;
         if (!beyond && closedTo(n)) continue;
-        const o = others.get(n);
-        if (o !== undefined && state.fleets[o]!.owner !== faction && n !== goal) continue;
         const ng = g.get(t)! + seaStep(t, n);
         if (ng < (g.get(n) ?? Infinity)) {
           g.set(n, ng);

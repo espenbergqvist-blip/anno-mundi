@@ -168,7 +168,7 @@ export function fleetMovementOf(world: World): number {
   return world.army.fleetMovement;
 }
 
-/** Fleets by tile (for blocking and contact). */
+/** Fleets by tile (no two end a turn on the same one). */
 function fleetAt(state: GameState): Map<number, string> {
   const m = new Map<number, string>();
   for (const id of sortedIds(state.fleets)) m.set(state.fleets[id]!.tile, id);
@@ -176,10 +176,11 @@ function fleetAt(state: GameState): Map<number, string> {
 }
 
 /**
- * Cheapest sea route for a fleet (A*, deterministic). Other realms' fleets block; waters beyond the
- * realm's ships (open ocean without deep-water skill, closed ocean basins: Phase 17c-2) are avoided
- * unless `beyond` is set, which the player's route preview uses to show (and warn of) the only way
- * there. Returns tiles from the first step to the goal, or null.
+ * Cheapest sea route for a fleet (A*, deterministic). Other fleets are sailed past (owner request,
+ * 27 December 2026: one ship used to close a strait). Waters beyond the realm's ships (open ocean
+ * without deep-water skill, closed ocean basins: Phase 17c-2) are avoided unless `beyond` is set,
+ * which the player's route preview uses to show (and warn of) the only way there. Returns tiles from
+ * the first step to the goal, or null.
  */
 export function findSeaPath(
   world: World,
@@ -195,7 +196,6 @@ export function findSeaPath(
   const year = currentSnow(state).year;
   if (bridgeOpen(map, goal, year)) return null;
   const closedTo = beyondShipsOf(world, state, faction);
-  const others = fleetAt(state);
   const cols = map.cols;
   const gc = goal % cols;
   const gr = Math.floor(goal / cols);
@@ -270,8 +270,6 @@ export function findSeaPath(
         const n = tileOf(map, c + dc, r + dr);
         if (closed.has(n) || !isSea(world, n) || bridgeOpen(map, n, year)) continue;
         if (!beyond && closedTo(n)) continue;
-        const o = others.get(n);
-        if (o !== undefined && state.fleets[o]!.owner !== faction && n !== goal) continue;
         const ng = g.get(t)! + seaStep(world, t, n);
         if (ng < (g.get(n) ?? Infinity)) {
           g.set(n, ng);
@@ -358,47 +356,55 @@ export function applyFleetCommand(
   const fleets = { ...state.fleets };
   switch (cmd.type) {
     case 'MoveFleet': {
+      // Owner request (27 December 2026): fleets sail past one another, whoever they belong to. Only
+      // where a fleet ends its turn must be free: it stops at the last free square within reach and
+      // keeps the rest of its voyage.
       const others = fleetAt(state);
       const closedTo = beyondShipsOf(world, state, f.owner);
       const crossings = new Set<string>();
       let tile = f.tile;
       let movement = f.movement;
+      /** Squares of the route up to where it stops, and up to where it could have come. */
       let taken = 0;
+      let reached = 0;
+      let at = f.tile;
+      let left = f.movement;
+      const passed: number[] = [];
       for (const t of cmd.path) {
+        const cost = seaStep(world, at, t);
+        if (cost > left) break;
+        left -= cost;
+        at = t;
+        reached++;
+        passed.push(t);
         const o = others.get(t);
         if (o !== undefined && o !== f.id) {
           // Owner request: sailing onto one of the realm's own fleets at the end of the route
           // joins it: all ships, the army aboard (only one fleet may carry one), the lower
           // movement left.
           const other = state.fleets[o]!;
-          const last = taken === cmd.path.length - 1;
-          const cost = seaStep(world, tile, t);
           if (
             other.owner === f.owner &&
-            last &&
-            !(other.carrying && f.carrying) &&
-            cost <= movement
+            reached === cmd.path.length &&
+            !(other.carrying && f.carrying)
           ) {
-            const joined: FleetState = {
+            fleets[o] = {
               ...other,
               ships: [...other.ships, ...f.ships],
               carrying: other.carrying ?? f.carrying,
-              movement: Math.min(other.movement, movement - cost),
+              movement: Math.min(other.movement, left),
             };
-            fleets[o] = joined;
             delete fleets[f.id];
             return {
               state: { ...state, fleets },
               events: [{ type: 'FleetsMerged', fleetId: o, mergedId: f.id, owner: f.owner }],
             };
           }
-          break;
+          continue;
         }
-        const cost = seaStep(world, tile, t);
-        if (cost > movement) break;
-        movement -= cost;
+        movement = left;
         tile = t;
-        taken++;
+        taken = reached;
         // Phase 17c-2 (J4): waters beyond the realm's ships swallow the fleet and all aboard.
         if (closedTo(t)) {
           delete fleets[f.id];
@@ -423,12 +429,14 @@ export function applyFleetCommand(
           };
         }
         // A legal voyage into the far open water of a basin is a real crossing (Atlantic contact).
-        const crossed = crossingBasin(world, t);
-        if (crossed) crossings.add(crossingFlag(crossed.id, f.owner));
+        for (const p of passed.splice(0)) {
+          const crossed = crossingBasin(world, p);
+          if (crossed) crossings.add(crossingFlag(crossed.id, f.owner));
+        }
       }
-      const rest = cmd.path.slice(taken);
       const moved: FleetState = { ...f, tile, movement };
-      if (rest.length && movement < 141) moved.plan = rest;
+      // A voyage whose last square is taken by a fleet it cannot join is over beside it.
+      if (reached < cmd.path.length) moved.plan = cmd.path.slice(taken);
       else delete moved.plan;
       fleets[f.id] = moved;
       const flags = state.history.flags;
@@ -575,6 +583,21 @@ export function seaBattle(
 // ---------------------------------------------------------------------------------------------
 // Turn upkeep
 
+/** The first free sea square beside a square (in reading order), or null. */
+function freeWaterBeside(world: World, state: GameState, tile: number): number | null {
+  const map = world.map!;
+  const others = fleetAt(state);
+  const c = tile % map.cols;
+  const r = Math.floor(tile / map.cols);
+  for (let dr = -1; dr <= 1; dr++)
+    for (let dc = -1; dc <= 1; dc++) {
+      if (r + dr < 0 || r + dr >= map.rows) continue;
+      const n = tileOf(map, c + dc, r + dr);
+      if (!others.has(n) && sailable(world, state, n)) return n;
+    }
+  return null;
+}
+
 /** A newly built ship joins the realm's fleet lying in that harbour, or forms a new fleet there. */
 export function launchShip(
   world: World,
@@ -599,8 +622,10 @@ export function launchShip(
       },
     };
   }
-  const blocked = sortedIds(state.fleets).some((id) => state.fleets[id]!.tile === tile);
-  if (blocked) return state;
+  // With another realm's fleet in the harbour, the new ship lies beside it (it used to be lost).
+  const others = fleetAt(state);
+  const berth = others.has(tile) ? freeWaterBeside(world, state, tile) : tile;
+  if (berth === null) return state;
   const id = `fleet_${state.meta.nextFleetId}`;
   return {
     ...state,
@@ -610,7 +635,7 @@ export function launchShip(
       [id]: {
         id,
         owner,
-        tile,
+        tile: berth,
         ships: [{ unit: unitId, men: unit.men }],
         movement: 0,
         carrying: null,

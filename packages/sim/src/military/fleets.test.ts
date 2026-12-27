@@ -109,6 +109,85 @@ describe('fleets (Phase 6b)', () => {
     expect(land.events[0]).toMatchObject({ type: 'CommandRejected' });
   });
 
+  describe('fleets sail past one another (owner request, 27 December 2026)', () => {
+    const fleet = (id: string, col: number, owner = 'alpha', movement = 500) => ({
+      id,
+      owner,
+      tile: T(col, 203),
+      ships: [ship()],
+      movement,
+      carrying: null,
+    });
+    const at = (s: GameState, id: string) => s.fleets[id]!.tile % MAP_COLS;
+    const send = (s: GameState, from: number, to: number) =>
+      applyCommands(world, s, [
+        {
+          type: 'MoveFleet',
+          factionId: 'alpha',
+          fleetId: 'f',
+          path: findSeaPath(world, s, 'alpha', T(from, 203), T(to, 203))!.tiles,
+        },
+      ]).state;
+
+    it('whoever they belong to, at war or not: the channel is one square wide', () => {
+      for (const [owner, wars] of [
+        ['alpha', []],
+        ['beta', []],
+        ['beta', ['alpha|beta']],
+      ] as const) {
+        const s = withFleets(
+          testGame(world),
+          { f: fleet('f', 98), other: fleet('other', 100, owner) },
+          [...wars],
+        );
+        const r = send(s, 98, 130);
+        expect(at(r, 'f'), owner).toBe(103);
+        expect(r.fleets['f']!.plan?.[0]).toBe(T(104, 203));
+        expect(r.fleets['other']).toEqual(s.fleets['other']);
+      }
+    });
+
+    it('stops short of a square where another lies, keeps its voyage and arrives', () => {
+      let s = withFleets(testGame(world), {
+        f: fleet('f', 98),
+        x: fleet('x', 103, 'beta'),
+        y: fleet('y', 102, 'beta'),
+      });
+      s = send(s, 98, 112);
+      expect(at(s, 'f')).toBe(101);
+      expect(s.fleets['f']!.movement).toBe(200);
+      expect(s.fleets['f']!.plan?.[0]).toBe(T(102, 203));
+      // The voyage goes on by itself, past both of them.
+      const turns = [];
+      for (let i = 0; i < 5 && s.fleets['f']!.plan; i++) {
+        s = fleetUpkeep(world, s).state;
+        turns.push(at(s, 'f'));
+      }
+      expect(turns.at(-1)).toBe(112);
+      expect(new Set(Object.values(s.fleets).map((x) => x.tile)).size).toBe(3);
+    });
+
+    it('a voyage to a square taken by a fleet it cannot join ends beside it', () => {
+      const s = send(
+        withFleets(testGame(world), { f: fleet('f', 98), x: fleet('x', 101, 'beta') }),
+        98,
+        101,
+      );
+      expect(at(s, 'f')).toBe(100);
+      expect(s.fleets['f']!.plan).toBeUndefined();
+    });
+
+    it("a new ship lies beside another realm's fleet in the harbour instead of being lost", () => {
+      const h = harbourTile(world, 'aa')!;
+      const s = withFleets(testGame(world), { x: { ...fleet('x', 0, 'beta'), tile: h } });
+      const r = launchShip(world, s, 'aa', 'lw_ship');
+      const mine = Object.values(r.fleets).filter((x) => x.owner === 'alpha');
+      expect(mine).toHaveLength(1);
+      expect(mine[0]!.tile).not.toBe(h);
+      expect(Math.abs((mine[0]!.tile % MAP_COLS) - (h % MAP_COLS))).toBeLessThanOrEqual(1);
+    });
+  });
+
   it('an army embarks in port, the fleet carries it, and it lands beside the fleet', () => {
     let s = withFleets(testGame(world), {
       f: {
