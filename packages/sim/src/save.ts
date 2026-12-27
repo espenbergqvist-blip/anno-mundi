@@ -1194,6 +1194,23 @@ export type LoadResult =
   | { ok: true; save: SaveFile; hashMatches: true; migratedFrom: number | null }
   | { ok: false; reason: string };
 
+/**
+ * The recent orders of a save, without those this version no longer knows (27 December 2026: an order
+ * taken out of the game made every save that remembered one unreadable). They are only a record for
+ * bug reports, outside the state: they must never keep a player from their game.
+ */
+function knownOrders(log: unknown): Command[][] {
+  if (!Array.isArray(log)) return [];
+  return log.map((turn: unknown) =>
+    Array.isArray(turn)
+      ? turn.flatMap((c: unknown) => {
+          const r = CommandSchema.safeParse(c);
+          return r.success ? [r.data] : [];
+        })
+      : [],
+  );
+}
+
 /** Validates, migrates and hash-checks a parsed save. Never throws. */
 export function readSave(raw: unknown, ctx?: MigrationContext): LoadResult {
   try {
@@ -1217,7 +1234,7 @@ export function readSave(raw: unknown, ctx?: MigrationContext): LoadResult {
       obj = step(obj, ctx);
       version = obj['saveVersion'] as number;
     }
-    const parsed = SaveFileSchema.safeParse(obj);
+    const parsed = SaveFileSchema.safeParse({ ...obj, recentLog: knownOrders(obj['recentLog']) });
     if (!parsed.success)
       return { ok: false, reason: parsed.error.issues[0]?.message ?? 'invalid save' };
     const state = GameStateSchema.safeParse(parsed.data.state);

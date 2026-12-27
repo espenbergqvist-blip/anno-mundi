@@ -109,7 +109,9 @@ export function RecoverDialog({
 }) {
   return (
     <Modal title={t('recover.title')} onCancel={onCancel}>
-      <p data-testid="recover-text">{t('recover.text', { name: slotLabel(name), reason })}</p>
+      <p data-testid="recover-text" style={{ overflowWrap: 'anywhere' }}>
+        {t('recover.text', { name: slotLabel(name), reason })}
+      </p>
       <p>
         {good
           ? t('recover.offer', { name: slotLabel(good.slot), turn: good.turn })

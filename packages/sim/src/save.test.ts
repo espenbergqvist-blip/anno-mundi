@@ -345,7 +345,27 @@ describe('starting maps of the known world (Phase 17c-3)', () => {
     expect(felt).toEqual([600, 600, 600, 600, 0]);
   });
 
-  it('a save keeps agents in training and clerics\u2019 tasks', () => {
+  it('orders that are no longer in the game never keep a save from loading', () => {
+    const raw = fixture(27);
+    const end = { type: 'EndTurn', playerId: 'p1' };
+    const order = { type: 'AgentAction', factionId: 'alpha', agentId: 'a', targetId: 'aa' };
+    raw.recentLog = [
+      [{ ...order, action: 'calm' }, end],
+      [{ ...order, action: 'debate' }, { type: 'NoSuchOrder' }, null, end],
+      'damaged',
+    ];
+    const r = readSave(raw, ctx);
+    expect(r).toMatchObject({ ok: true, migratedFrom: 27 });
+    if (!r.ok) return;
+    expect(r.save.recentLog).toEqual([[end], [end], []]);
+    expect(r.save.state.settlements).toEqual(raw.state.settlements);
+    // The same for a save of this version.
+    const now = makeSave(r.save.state, [], 'test');
+    const again = readSave({ ...now, recentLog: raw.recentLog }, ctx);
+    expect(again).toMatchObject({ ok: true, migratedFrom: null });
+  });
+
+  it('a save keeps agents in training and clerics’ tasks', () => {
     const s = testGame(world);
     const aa = s.settlements['aa']!;
     const state: GameState = {
