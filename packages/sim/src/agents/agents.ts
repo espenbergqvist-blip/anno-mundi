@@ -25,6 +25,7 @@ import { namesOf } from '../culture.ts';
 import {
   agentYears,
   clericPlaces,
+  clericTown,
   clericWork,
   worshipLevel,
   type AgentDiedEvent,
@@ -268,6 +269,22 @@ export function recruitCap(
   return Math.max(cap, room);
 }
 
+/**
+ * Owner request (27 December 2026): why a town can raise no more clerics for now, or null. Either
+ * its ruler's own clerics on its land already fill its places, or the realm has all it may keep.
+ */
+export function clericsFull(world: World, state: GameState, settlementId: string): string | null {
+  const st = state.settlements[settlementId]!;
+  const faith = religionOf(world, state, st.owner);
+  if (!faith) return null;
+  const own = agentsOf(state.agents, st.owner).filter((a) => state.agents[a]!.kind === 'cleric');
+  const places = clericPlaces(world, st, faith);
+  const here = own.filter((a) => clericTown(world, state, state.agents[a]!.tile) === settlementId);
+  if (here.length >= places) return `the town has room for ${places}`;
+  const cap = recruitCap(world, state, st.owner, 'cleric');
+  return own.length >= cap ? `at most ${cap} of this kind` : null;
+}
+
 function meetsRecruit(
   world: World,
   state: GameState,
@@ -421,6 +438,8 @@ export function validateAgentCommand(
       const [chain, level] = world.agents.recruitFrom[cmd.kind];
       return `needs ${chain === 'worship' ? 'a place of worship' : chain} level ${level}`;
     }
+    const full = cmd.kind === 'cleric' ? clericsFull(world, state, cmd.settlementId) : null;
+    if (full) return full;
     const have = agentsOf(state.agents, cmd.factionId).filter(
       (a) => state.agents[a]!.kind === cmd.kind,
     ).length;

@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
-import { applyCommands, newGame, sortedIds } from '@anno/sim';
+import { applyCommands, clericPlaces, newGame, sortedIds } from '@anno/sim';
 import { loadWorld } from '../../../tools/lib/world.ts';
-import { candidates } from './workerCourt.ts';
+import { agentOptions, candidates } from './workerCourt.ts';
 
 /** Owner request: the governor list shows only people who are free (plus this city's governor). */
 describe('governor candidates', () => {
@@ -32,5 +32,25 @@ describe('governor candidates', () => {
       pick.id,
     );
     expect(candidates(world, s1, 'byzantium', 'general').map((c) => c.id)).not.toContain(pick.id);
+  });
+
+  it('the priest symbol goes once the town has all it has room for (owner request)', () => {
+    const id = 'thessaloniki';
+    const kinds = (g: typeof s0) => agentOptions(world, g, id, 'byzantium').map((o) => o.kind);
+    let s = {
+      ...s0,
+      factions: {
+        ...s0.factions,
+        byzantium: { ...s0.factions['byzantium']!, treasury: 99999 },
+      },
+    };
+    const places = clericPlaces(world, s.settlements[id]!, 'eastern_orthodox');
+    for (let i = 0; i < places; i++) {
+      expect(kinds(s)).toContain('cleric');
+      s = applyCommands(world, s, [
+        { type: 'RecruitAgent', factionId: 'byzantium', settlementId: id, kind: 'cleric' },
+      ]).state as typeof s;
+    }
+    expect(kinds(s)).toEqual(['diplomat', 'spy', 'assassin', 'merchant']);
   });
 });

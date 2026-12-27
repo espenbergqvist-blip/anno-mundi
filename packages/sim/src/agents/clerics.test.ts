@@ -8,6 +8,7 @@ import {
   DEFAULT_AGENT_RULES,
   agentCap,
   agentRulesFrom,
+  clericsFull,
   recruitCap,
   type AgentKind,
   type AgentState,
@@ -119,6 +120,37 @@ describe('clerics at work (owner request, 26 December 2026)', () => {
       recruited++;
     }
     expect(recruited).toBe(3);
+  });
+
+  it('a town with all its places taken raises no more until one leaves its land', () => {
+    const s = game([]);
+    const church = (id: string, level: number) => {
+      const st = s.settlements[id]!;
+      return { ...st, buildings: { ...st.buildings, worship_latin: level } };
+    };
+    const at = (agents: AgentState[]): GameState => ({
+      ...s,
+      agents: Object.fromEntries(agents.map((a) => [a.id, a])),
+      factions: { ...s.factions, alpha: { ...s.factions['alpha']!, treasury: 99999 } },
+      settlements: { ...s.settlements, aa: church('aa', 1), bb: church('bb', 1) },
+    });
+    const rejected = (g: GameState) =>
+      applyCommands(world, g, [
+        { type: 'RecruitAgent', factionId: 'alpha', settlementId: 'aa', kind: 'cleric' },
+      ]).events.some((e) => e.type === 'CommandRejected');
+    const home = world.settlementTile['aa']!;
+    const [a, b] = [cleric('a', home), cleric('b', home)];
+    // A spy, or another realm's cleric, takes no place of ours.
+    const others = [cleric('spy', home, 2, 'spy'), { ...cleric('x', home), owner: 'beta' }];
+    expect(clericsFull(world, at([a, ...others]), 'aa')).toBeNull();
+    expect(clericsFull(world, at([a, b]), 'aa')).toBe('the town has room for 2');
+    expect(rejected(at([a, b]))).toBe(true);
+    // One goes to work in dd: there is room again.
+    expect(clericsFull(world, at([a, { ...b, tile: T(130) }]), 'aa')).toBeNull();
+    expect(rejected(at([a, { ...b, tile: T(130) }]))).toBe(false);
+    // The realm has all four it may keep, wherever they are.
+    const four = [a, ...['p', 'q', 'r'].map((id) => cleric(id, T(130)))];
+    expect(clericsFull(world, at(four), 'aa')).toBe('at most 4 of this kind');
   });
 
   it('the most skilled work first; the rest are idle, and a town’s work is the sum', () => {

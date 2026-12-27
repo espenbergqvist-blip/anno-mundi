@@ -12,6 +12,7 @@ import {
   clericPlaces,
   clericTown,
   clericWork,
+  clericsFull,
   dateOfTurn,
   effectiveAttrs,
   findPath,
@@ -406,7 +407,9 @@ export function planAgentRoute(
 export function agentOptions(world: World, s: GameState, settlementId: string, me: string | null) {
   const st = s.settlements[settlementId];
   if (!me || !st || st.owner !== me) return [];
-  return AGENT_KINDS.map((kind) => {
+  // Owner request (27 December 2026): no priest symbol while the town can raise no more of them.
+  const kinds = AGENT_KINDS.filter((k) => k !== 'cleric' || !clericsFull(world, s, settlementId));
+  return kinds.map((kind) => {
     const cmd: Command = { type: 'RecruitAgent', factionId: me, settlementId, kind };
     const reason = validateCommand(world, s, cmd);
     return {

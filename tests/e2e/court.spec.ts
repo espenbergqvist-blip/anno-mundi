@@ -95,7 +95,16 @@ test('the family tree, a governor, an agent and the turn summary', async ({ page
     await page.waitForTimeout(600);
     await page.screenshot({ path: process.env['SHOT'] });
   }
-  await page.getByRole('button', { name: /Cleric · Thessaloniki/ }).click();
+  // Owner request (27 December 2026): with every place taken, the priest symbol is gone.
+  await page.keyboard.press('Escape'); // closes the Faiths card, which lies over the symbols
+  const priests = page.getByRole('button', { name: /Cleric · Thessaloniki/ });
+  for (let n = 1; n < 3; n++) {
+    await page.getByTestId('recruit-agent-cleric').click();
+    await expect(priests).toHaveCount(n + 1);
+  }
+  await expect(page.getByTestId('recruit-agent-cleric')).toHaveCount(0);
+  await expect(page.getByTestId('recruit-agent-spy')).toHaveCount(1);
+  await priests.first().click();
   await expect(page.getByTestId('agent-mission')).toContainText('Works in Thessaloniki: +0.1%');
   await expect(page.getByTestId('agent-age')).toHaveText(/^(2[5-9]|3\d|40)$/);
 
