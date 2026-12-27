@@ -259,7 +259,9 @@ export interface WorkerGameView {
     name: string;
     units: number;
     near: string;
-    aboard: { fleet: string; col: number; row: number } | null;
+    col: number;
+    row: number;
+    aboard: { fleet: string } | null;
   }[];
   /** The player's agents that have not moved or acted this turn and have no standing work. */
   idleAgents: {
@@ -465,6 +467,8 @@ function idleArmiesOf(s: GameState, me: string): WorkerGameView['idleArmies'] {
     name: a.general ? (s.characters[a.general]?.name ?? '') : '',
     units: a.units.length,
     near: nearestName(tile),
+    col: tile % MAP_COLS,
+    row: Math.floor(tile / MAP_COLS),
   });
   const ashore = sortedIds(s.armies)
     .map((id) => s.armies[id]!)
@@ -482,7 +486,7 @@ function idleArmiesOf(s: GameState, me: string): WorkerGameView['idleArmies'] {
     .filter((f) => f.owner === me && waitsAboard(world, f))
     .map((f) => ({
       ...line(f.carrying!, f.tile),
-      aboard: { fleet: f.id, col: f.tile % MAP_COLS, row: Math.floor(f.tile / MAP_COLS) },
+      aboard: { fleet: f.id },
     }));
   return [...ashore, ...afloat];
 }

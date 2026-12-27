@@ -19,7 +19,11 @@ test('idle settlements list and the Elsewhere filter', async ({ page }) => {
   await button.click();
   const list = page.getByTestId('idle-list');
   await expect(list).toBeVisible();
-  const first = list.locator('button[data-testid^="idle-"]:not([data-testid^="idle-a"])').first();
+  const first = list
+    .locator(
+      'button[data-testid^="idle-"]:not([data-testid^="idle-army-"]):not([data-testid^="idle-agent-"])',
+    )
+    .first();
   const id = ((await first.getAttribute('data-testid')) ?? '').replace('idle-', '');
   await first.click();
   const panel = page.getByTestId('settlement-panel');
@@ -40,7 +44,19 @@ test('idle settlements list and the Elsewhere filter', async ({ page }) => {
   );
   await armyItems.first().click();
   await expect(page.getByTestId('army-panel')).toBeVisible();
-  await page.waitForTimeout(500);
+  // The map goes to the army at once, but its place on the screen follows with the next picture drawn:
+  // a machine without a graphics card may need longer than any fixed pause.
+  const offCentre = () =>
+    page.evaluate((id) => {
+      const anno = (
+        window as unknown as {
+          __anno: { screenPositionOfArmy(id: string): { x: number; y: number } | null };
+        }
+      ).__anno;
+      const p = anno.screenPositionOfArmy(id);
+      return p ? Math.abs(p.x - window.innerWidth / 2) : Infinity;
+    }, armyId);
+  await expect.poll(offCentre, { timeout: 15_000 }).toBeLessThan(60);
   const target = await page.evaluate((id) => {
     const anno = (
       window as unknown as {

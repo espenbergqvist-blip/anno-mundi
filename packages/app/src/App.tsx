@@ -2930,20 +2930,22 @@ export function App({ map, worker }: { map: MapInput; worker: Comlink.Remote<Wor
     if (tile) viewRef.current?.centerOn(tile.col, tile.row);
     focusFirstIn('[data-testid="settlement-panel"]');
   };
-  /** An idle army; one that is aboard is reached through its fleet. */
+  /**
+   * An idle army; one that is aboard is reached through its fleet. Selected and shown at once,
+   * without asking the worker: the map must not move under an order given right after.
+   */
   const pickIdleArmy = (id: string) => {
-    const aboard = game?.idleArmies.find((x) => x.id === id)?.aboard;
-    if (!aboard) {
-      // Selected at once: an order given before the worker answers must go to this army.
-      pickArmy(id);
-      void worker.armyDetail(id).then((d) => d && viewRef.current?.centerOn(d.col, d.row));
+    const a = game?.idleArmies.find((x) => x.id === id);
+    if (!a) return;
+    if (!a.aboard) {
+      pickArmy(id, a);
       return;
     }
     setSelected(null);
     setArmySel(null);
     setAgentSel(null);
-    setFleetSel(aboard.fleet);
-    viewRef.current?.centerOn(aboard.col, aboard.row);
+    setFleetSel(a.aboard.fleet);
+    viewRef.current?.centerOn(a.col, a.row);
   };
   const pickIdleAgent = (id: string) => {
     setSelected(null);
