@@ -893,10 +893,11 @@ No game rule changed: `packages/sim`, `packages/ai` and `/data` are untouched, t
 **Offline and install.**
 - `packages/app/public/manifest.webmanifest` and icons (`tools/make-icons.ts` draws the PNGs from `icons/icon.svg`).
 - `packages/app/sw/sw.js` is hand-written. The vite plugin `serviceWorker()` in `vite.config.ts` fills in `__VERSION__` and `__SHELL__` (every built file except art, sound and text files; the sound list `audio/*.json` is included).
-  - Pages: network first, the stored `index.html` offline.
+  - The page: the stored `index.html` of this version at once, whatever the network does (28 December 2026; before, it waited for the newest version). Never overwritten by a newer page.
+  - An update takes unchanged files (hash in the name) from what is stored and downloads only the rest.
   - Everything else: the stored copy first (`ignoreSearch`, `ignoreVary`); files with a hash in their name are never fetched again; others refresh in the background; music range requests pass through.
   - Offline and never stored: `Response.error()`, never an empty answer.
-  - A new version waits; `UpdateBanner` offers "Reload to update", which posts `skipWaiting`.
+  - A new version is stored in the background and waits; `UpdateBanner` offers "Reload to update", which posts `skipWaiting`. The next start uses it by itself (`useStoredUpdate`), unless the game is open in another tab. Test: `tests/e2e/update.spec.ts`.
 - `packages/app/src/pwa.ts`: `registerPwa()` keeps the browser's install offer (Install button on the title screen). `startServiceWorker()` runs 4 s after the page's load event, or when a map is first shown, so storing about 8.5 MB for offline play does not compete with the first start.
 
 **Error reports** (`packages/app/src/errorReport.ts`).

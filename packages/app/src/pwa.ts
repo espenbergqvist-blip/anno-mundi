@@ -39,7 +39,23 @@ export function applyUpdate(): void {
   waiting.postMessage('skipWaiting');
 }
 
+/**
+ * A new version that was stored earlier is used from the start: called before the game loads, so
+ * nothing is lost by the reload. Its files are all stored, so this takes a moment only.
+ */
+function useStoredUpdate(): void {
+  if (!import.meta.env.PROD || !navigator.serviceWorker?.controller) return;
+  void navigator.serviceWorker.getRegistration().then((reg) => {
+    if (!reg?.waiting) return;
+    navigator.serviceWorker.addEventListener('controllerchange', () => window.location.reload(), {
+      once: true,
+    });
+    reg.waiting.postMessage('skipWaitingIfAlone');
+  });
+}
+
 export function registerPwa(): void {
+  useStoredUpdate();
   window.addEventListener('beforeinstallprompt', (e) => {
     e.preventDefault();
     installPrompt = e as InstallPrompt;
