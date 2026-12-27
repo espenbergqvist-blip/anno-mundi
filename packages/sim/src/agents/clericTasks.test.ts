@@ -62,18 +62,25 @@ describe('clerics\u2019 standing tasks (owner request, 27 December 2026)', () =>
       expect(set(s, id, 'calm').events[0]).toMatchObject({ type: 'CommandRejected' });
   });
 
-  it('calming: 65%, 5% more per skill, 2% less for every 5% of missing order; own towns only', () => {
-    const at = (order: number, skill: number) =>
-      clericTaskChance(
+  it('calming: 65%, 5% more per skill, 2% less for every 5% of missing order, times the followers', () => {
+    const at = (order: number, skill: number, followers = 10000) => {
+      const s = withOrder(game(), 'aa', order);
+      const religion = { latin_christianity: followers, sunni_islam: 10000 - followers };
+      const aa = { ...s.settlements['aa']!, religion };
+      const r = clericTaskChance(
         world,
-        withOrder(game(), 'aa', order),
+        { ...s, settlements: { ...s.settlements, aa } },
         cleric('a', home, 'calm', skill),
         'aa',
         'calm',
       );
-    expect([at(10000, 2), at(6000, 2), at(3000, 2), at(6000, 6)]).toEqual(
-      [7500, 5900, 4700, 7900].map((chance) => ({ chance })),
-    );
+      return 'chance' in r ? r.chance : r.reason;
+    };
+    expect([at(10000, 2), at(6000, 2), at(3000, 2), at(6000, 6)]).toEqual([7500, 5900, 4700, 7900]);
+    // Owner request (27 December 2026): in proportion to the people of its own faith.
+    expect([at(6000, 2, 7500), at(6000, 2, 5000), at(6000, 2, 2500)]).toEqual([4425, 2950, 1475]);
+    // Never quite hopeless, never quite sure.
+    expect([at(6000, 2, 0), at(10000, 10)]).toEqual([500, 9500]);
     expect(clericTaskChance(world, game(), cleric('a', T(130)), 'dd', 'calm')).toEqual({
       reason: 'only a town of your own',
     });

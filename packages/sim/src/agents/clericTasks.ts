@@ -4,7 +4,7 @@
  * land it stands on:
  *
  * - `calm`: a success brings a town of its own realm `faith.calmOrderBp` of order for
- *   `faith.calmYears`. Successes add up, to `faith.calmMaxBp` at any one time in a town.
+ *   `faith.calmYears`; its chance is in proportion to the townspeople of its faith. Successes add up, to `faith.calmMaxBp` at any one time in a town.
  * - `spread`: it wins over twice as many people as it otherwise does, in any town (`clericBpYear`). A
  *   success is an argument won: religious movements in the town lose support.
  *
@@ -32,13 +32,13 @@ export function clericTaskChance(
 ): { chance: number } | { reason: string } {
   const st = state.settlements[town];
   if (!st || st.dormant) return { reason: 'no such settlement' };
+  const faith = religionOf(world, state, agent.owner);
+  if (!faith) return { reason: 'your realm has no faith' };
   let penalty = 0;
   if (task === 'calm') {
     if (st.owner !== agent.owner) return { reason: 'only a town of your own' };
     penalty = Math.trunc(Math.max(0, 10000 - st.order) / 500);
   } else {
-    const faith = religionOf(world, state, agent.owner);
-    if (!faith) return { reason: 'your realm has no faith' };
     for (const c of stableIds(st.buildings)) {
       const b = world.buildings[c];
       if (b?.requiresReligion && b.requiresReligion !== faith) penalty += st.buildings[c]!;
@@ -46,9 +46,12 @@ export function clericTaskChance(
   }
   const [base = 0, perSkill = 0, per = 0] =
     world.agents.formula[task === 'calm' ? 'calm' : 'debate'];
-  return {
-    chance: Math.max(500, Math.min(9500, base + agent.skill * perSkill - penalty * per)),
-  };
+  let chance = base + agent.skill * perSkill - penalty * per;
+  // Owner request (27 December 2026): only those of its own faith listen to a cleric who calms, so
+  // the chance is in proportion to their share of the town.
+  if (task === 'calm')
+    chance = Math.trunc((Math.max(0, chance) * (st.religion[faith] ?? 0)) / 10000);
+  return { chance: Math.max(500, Math.min(9500, chance)) };
 }
 
 /** End of turn, before order is worked out: every cleric at work does its standing task. */

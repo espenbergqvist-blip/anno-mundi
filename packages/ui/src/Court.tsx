@@ -319,7 +319,10 @@ function ClericTasks({
                     : chance !== null
                       ? k === 'spread'
                         ? t('agent.spreadNow', { pct: tasks.doubled })
-                        : t('agent.taskChance', { pct: Math.round(chance / 100) })
+                        : t('agent.calmChance', {
+                            pct: Math.round(chance / 100),
+                            share: tasks.followers,
+                          })
                       : reason}
                   {k === 'calm' &&
                     tasks.calmNow > 0 &&
@@ -357,7 +360,12 @@ export function AgentPanel({
 }) {
   const movePct = Math.round((a.movement * 100) / Math.max(1, a.fullMovement));
   return (
-    <aside className={styles.settlement} aria-label={t('agent.title')} data-testid="agent-panel">
+    <aside
+      className={styles.settlement}
+      aria-label={t('agent.title')}
+      data-testid="agent-panel"
+      data-agent={a.id}
+    >
       <button
         type="button"
         className={styles.close}

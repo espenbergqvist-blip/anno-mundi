@@ -115,7 +115,9 @@ test('the 3D map: select a city, form and march an army, political view, end a t
     page.evaluate(() => (window as unknown as { __anno: Hooks }).__anno.view.debugAgents());
   await page.getByRole('button', { name: /Merchant · Constantinople/ }).click();
   await expect(page.getByTestId('agent-panel')).toContainText('Merchant');
-  const before = (await agents()).find((x) => x.id === 'agent_1')!;
+  // (Every realm's agents finish training together: its number is not known beforehand.)
+  const merchant = await page.getByTestId('agent-panel').getAttribute('data-agent');
+  const before = (await agents()).find((x) => x.id === merchant)!;
   expect(before.walking).toBe(false);
   await page.evaluate(() =>
     (window as unknown as { __anno: Hooks }).__anno.view.centerOn(826, 122, 40),
@@ -126,17 +128,17 @@ test('the 3D map: select a city, form and march an army, political view, end a t
   );
   await page.mouse.click(goal.x, goal.y, { button: 'right' });
   await expect
-    .poll(async () => (await agents()).find((x) => x.id === 'agent_1')!.walking, {
+    .poll(async () => (await agents()).find((x) => x.id === merchant)!.walking, {
       intervals: [50],
       timeout: 10_000,
     })
     .toBe(true);
   await expect
-    .poll(async () => (await agents()).find((x) => x.id === 'agent_1')!.walking, {
+    .poll(async () => (await agents()).find((x) => x.id === merchant)!.walking, {
       timeout: 20_000,
     })
     .toBe(false);
-  const after = (await agents()).find((x) => x.id === 'agent_1')!;
+  const after = (await agents()).find((x) => x.id === merchant)!;
   expect(Math.hypot(after.x - before.x, after.z - before.z)).toBeGreaterThan(1);
 
   // Event cinematics (Phase 14b): a comet in 1066 and a world event, skipped by Escape and by a click.

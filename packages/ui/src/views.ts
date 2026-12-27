@@ -549,6 +549,8 @@ export interface AgentView {
     lord: boolean;
     calm: { chance: number | null; reason: string | null };
     spread: { chance: number | null; reason: string | null };
+    /** Percent of the town's people who follow its faith: calming works in proportion. */
+    followers: number;
     calmNow: number;
     calmMax: number;
     order: number;

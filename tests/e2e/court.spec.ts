@@ -105,15 +105,19 @@ test('the family tree, a governor, an agent and the turn summary', async ({ page
   await expect(priests).toHaveCount(3);
   // Wait until the new agent is drawn (slower machines take longer than a fixed pause).
   await clickSettlement(page, 'constantinople');
+  // (Every realm's agents finish training together: its number is not known beforehand.)
+  await page.getByRole('button', { name: /Merchant · Constantinople/ }).click();
+  const merchant = await page.getByTestId('agent-panel').getAttribute('data-agent');
   const pos = await page
     .waitForFunction(
-      () => (window as unknown as { __anno: AnnoHooks }).__anno.screenPositionOfAgent('agent_1'),
-      undefined,
+      (id) => (window as unknown as { __anno: AnnoHooks }).__anno.screenPositionOfAgent(id!),
+      merchant,
       { timeout: 30_000 },
     )
     .then((h) => h.jsonValue());
   expect(pos).not.toBeNull();
   await page.keyboard.press('Escape');
+  await expect(page.getByTestId('agent-panel')).toHaveCount(0);
   await page.mouse.click(pos!.x, pos!.y);
   await expect(page.getByTestId('agent-panel')).toContainText('Merchant');
 

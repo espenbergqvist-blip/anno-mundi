@@ -300,6 +300,13 @@ function tasksOf(world: World, s: GameState, a: AgentState) {
     lord: CHRISTIAN.has(religionOf(world, s, a.owner) ?? ''),
     calm: at('calm'),
     spread: at('spread'),
+    // The townspeople who follow its faith, percent: calming works in proportion.
+    followers:
+      town === null
+        ? 0
+        : Math.round(
+            (s.settlements[town]!.religion[religionOf(world, s, a.owner) ?? ''] ?? 0) / 100,
+          ),
     calmNow: town === null ? 0 : calmBpOf(world.faith, s.faith.calm[town], s.meta.turn) / 100,
     calmMax: world.faith.calmMaxBp / 100,
     order: world.faith.calmOrderBp / 100,

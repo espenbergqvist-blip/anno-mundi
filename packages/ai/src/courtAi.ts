@@ -11,6 +11,7 @@ import {
   agentsOf,
   agentsHeld,
   clericPlaces,
+  clericTaskChance,
   clericTown,
   armiesByTile,
   compareIds,
@@ -271,7 +272,10 @@ export function planAgents(
       const town = clericTown(world, s, agent.tile);
       const st = town === null ? undefined : s.settlements[town];
       const uneasy = st?.owner === faction && st.order < 7000;
-      const task = uneasy ? 'calm' : 'spread';
+      // (Where few share its faith they would not listen: it wins people over first.)
+      const est = uneasy ? clericTaskChance(world, s, agent, town!, 'calm') : null;
+      const calms = est !== null && 'chance' in est && est.chance >= settings.agentMinChanceBp;
+      const task = calms ? 'calm' : 'spread';
       if (agent.task !== task)
         issue({ type: 'SetAgentTask', factionId: faction, agentId: aid, task });
       if (

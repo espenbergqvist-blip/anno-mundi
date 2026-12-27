@@ -1696,7 +1696,7 @@
   },
   "agent.calm": {
     "value": [6500, 500, 200],
-    "why": "A cleric calming a town of one’s own: 65% plus 5% per skill, less 2% per 5% of missing order. Owner request (27 December 2026): it failed too often where it is needed (was 45%): a new cleric (skill 2) had 39% in a town at 60% order, now 59%."
+    "why": "A cleric calming a town of one’s own: 65% plus 5% per skill, less 2% per 5% of missing order, all of it times the share of the town's people who follow the cleric's faith (owner request, 27 December 2026: at half the people, half the chance). Owner request (27 December 2026): it failed too often where it is needed (was 45%): a new cleric (skill 2) had 39% in a town at 60% order, now 59%."
   },
   "agent.debate": {
     "value": [3500, 500, 400],
