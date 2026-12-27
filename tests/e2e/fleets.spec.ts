@@ -100,5 +100,13 @@ test('right-clicking a fleet with an army selected boards it', async ({ page }) 
   await page.keyboard.press('Escape');
   await page.mouse.click(fleet!.x, fleet!.y);
   await expect(page.getByTestId('fleet-panel')).toContainText('an army of');
+  // Owner request (27 December 2026): aboard a fleet without a voyage, it is among the idle armies.
+  await page.keyboard.press('Escape');
+  await expect(page.getByTestId('fleet-panel')).toHaveCount(0);
+  await page.getByTestId('idle-button').click();
+  const aboard = page.getByTestId('idle-list').getByRole('button', { name: /aboard, no voyage/ });
+  await expect(aboard).toHaveCount(1);
+  await aboard.click();
+  await expect(page.getByTestId('fleet-panel')).toContainText('an army of');
   expect(errors).toEqual([]);
 });

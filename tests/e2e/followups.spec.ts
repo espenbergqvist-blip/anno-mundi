@@ -19,7 +19,7 @@ test('idle settlements list and the Elsewhere filter', async ({ page }) => {
   await button.click();
   const list = page.getByTestId('idle-list');
   await expect(list).toBeVisible();
-  const first = list.locator('button[data-testid^="idle-"]').first();
+  const first = list.locator('button[data-testid^="idle-"]:not([data-testid^="idle-a"])').first();
   const id = ((await first.getAttribute('data-testid')) ?? '').replace('idle-', '');
   await first.click();
   const panel = page.getByTestId('settlement-panel');

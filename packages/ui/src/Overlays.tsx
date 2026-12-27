@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { t } from './i18n.ts';
+import { agentKindLabel, t } from './i18n.ts';
 import {
   DIGEST_TOP,
   DIGEST_TOP_MIN_SCORE,
@@ -644,18 +644,23 @@ export function OpeningCard({
   );
 }
 
-/** Owner requests: the player's settlements building nothing, and armies with nothing to do. */
+/** Owner requests: the player's settlements building nothing, and armies (also aboard) and agents with
+ * nothing to do. The towns come last: a large realm has many. */
 export function IdleSettlements({
   items,
   armies = [],
+  agents = [],
   onPick,
   onPickArmy,
+  onPickAgent,
   onClose,
 }: {
   items: { id: string; name: string; tier: number }[];
-  armies?: { id: string; name: string; units: number; near: string }[];
+  armies?: { id: string; name: string; units: number; near: string; aboard?: object | null }[];
+  agents?: { id: string; name: string; kind: string; clericName: string | null; near: string }[];
   onPick: (id: string) => void;
   onPickArmy?: (id: string) => void;
+  onPickAgent?: (id: string) => void;
   onClose: () => void;
 }) {
   return (
@@ -669,25 +674,6 @@ export function IdleSettlements({
         ×
       </button>
       <h3>{t('idle.title')}</h3>
-      <h4 className={styles.idleHeading}>{t('idle.settlements', { n: items.length })}</h4>
-      {items.length === 0 ? (
-        <p className={styles.note}>{t('idle.none')}</p>
-      ) : (
-        <ul className={styles.idleList}>
-          {items.map((it) => (
-            <li key={it.id}>
-              <button
-                type="button"
-                className={styles.idleItem}
-                onClick={() => onPick(it.id)}
-                data-testid={`idle-${it.id}`}
-              >
-                {it.name} <small>{t('idle.size', { tier: it.tier })}</small>
-              </button>
-            </li>
-          ))}
-        </ul>
-      )}
       <h4 className={styles.idleHeading}>{t('idle.armies', { n: armies.length })}</h4>
       {armies.length === 0 ? (
         <p className={styles.note}>{t('idle.noArmies')}</p>
@@ -704,7 +690,50 @@ export function IdleSettlements({
                 {a.name
                   ? t('idle.armyLed', { name: a.name, near: a.near })
                   : t('idle.army', { near: a.near })}{' '}
-                <small>{t('idle.units', { n: a.units })}</small>
+                <small>{t(a.aboard ? 'idle.unitsAboard' : 'idle.units', { n: a.units })}</small>
+              </button>
+            </li>
+          ))}
+        </ul>
+      )}
+      <h4 className={styles.idleHeading}>{t('idle.agents', { n: agents.length })}</h4>
+      {agents.length === 0 ? (
+        <p className={styles.note}>{t('idle.noAgents')}</p>
+      ) : (
+        <ul className={styles.idleList}>
+          {agents.map((a) => (
+            <li key={a.id}>
+              <button
+                type="button"
+                className={styles.idleItem}
+                onClick={() => onPickAgent?.(a.id)}
+                data-testid={`idle-agent-${a.id}`}
+              >
+                {t('idle.agent', { name: a.name, near: a.near })}{' '}
+                <small>
+                  {a.kind === 'cleric'
+                    ? t('idle.noTask', { kind: agentKindLabel(a) })
+                    : agentKindLabel(a)}
+                </small>
+              </button>
+            </li>
+          ))}
+        </ul>
+      )}
+      <h4 className={styles.idleHeading}>{t('idle.settlements', { n: items.length })}</h4>
+      {items.length === 0 ? (
+        <p className={styles.note}>{t('idle.none')}</p>
+      ) : (
+        <ul className={styles.idleList}>
+          {items.map((it) => (
+            <li key={it.id}>
+              <button
+                type="button"
+                className={styles.idleItem}
+                onClick={() => onPick(it.id)}
+                data-testid={`idle-${it.id}`}
+              >
+                {it.name} <small>{t('idle.size', { tier: it.tier })}</small>
               </button>
             </li>
           ))}

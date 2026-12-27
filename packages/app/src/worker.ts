@@ -5,7 +5,7 @@ import { faithMap, faithStoriesView, religionView } from './workerFaith.ts';
 import { faithLegacy } from './workerRulings.ts';
 import { prosperity } from './prosperity.ts';
 import { walkedRoute } from './trails.ts';
-import { isIdle } from './idle.ts';
+import { isIdle, isIdleAgent, waitsAboard } from './idle.ts';
 import { causewaySegments, type Segment } from './causeway.ts';
 import * as Comlink from 'comlink';
 import { gunzipSync, gzipSync, strFromU8, strToU8 } from 'fflate';
@@ -250,8 +250,27 @@ export interface WorkerGameView {
   standing: { enemies: string[]; friends: string[]; neighbours: string[] };
   /** The player's settlements with nothing in their building queue (owner request). */
   idle: { id: string; name: string; tier: number }[];
-  /** The player's armies that have not moved this turn, with no march order and no siege. */
-  idleArmies: { id: string; name: string; units: number; near: string }[];
+  /**
+   * The player's armies that have not moved this turn, with no march order and no siege; `aboard`
+   * the fleet that carries it, when that lies still without a voyage.
+   */
+  idleArmies: {
+    id: string;
+    name: string;
+    units: number;
+    near: string;
+    aboard: { fleet: string; col: number; row: number } | null;
+  }[];
+  /** The player's agents that have not moved or acted this turn and have no standing work. */
+  idleAgents: {
+    id: string;
+    name: string;
+    kind: string;
+    clericName: string | null;
+    near: string;
+    col: number;
+    row: number;
+  }[];
   /** Phase 11: what the music follows (display only). */
   music: { atWar: boolean; siege: boolean; plague: boolean };
   /** Phase 13a: each realm's ruler now, for portraits (display only). */
@@ -441,35 +460,31 @@ function idleArmiesOf(s: GameState, me: string): WorkerGameView['idleArmies'] {
     const siege = s.settlements[sid]!.siege;
     if (siege) [siege.armyId, ...(siege.joined ?? [])].forEach((a) => sieging.add(a));
   }
-  return sortedIds(s.armies)
-    .filter((id) => {
-      const a = s.armies[id]!;
-      return (
+  const line = (a: ArmyState, tile: number) => ({
+    id: a.id,
+    name: a.general ? (s.characters[a.general]?.name ?? '') : '',
+    units: a.units.length,
+    near: nearestName(tile),
+  });
+  const ashore = sortedIds(s.armies)
+    .map((id) => s.armies[id]!)
+    .filter(
+      (a) =>
         a.owner === me &&
         !a.plan?.length &&
-        !sieging.has(id) &&
+        !sieging.has(a.id) &&
         a.units.length > 0 &&
-        a.movement >= movementOf(world, a.units)
-      );
-    })
-    .map((id) => {
-      const a = s.armies[id]!;
-      let near = '';
-      let best = Infinity;
-      for (const sid of sortedIds(world.settlementTile)) {
-        const d = chebyshev(world, a.tile, world.settlementTile[sid]!);
-        if (d < best) {
-          best = d;
-          near = settlementById.get(sid)?.name ?? sid;
-        }
-      }
-      return {
-        id,
-        name: a.general ? (s.characters[a.general]?.name ?? '') : '',
-        units: a.units.length,
-        near,
-      };
-    });
+        a.movement >= movementOf(world, a.units),
+    )
+    .map((a) => ({ ...line(a, a.tile), aboard: null }));
+  const afloat = sortedIds(s.fleets)
+    .map((id) => s.fleets[id]!)
+    .filter((f) => f.owner === me && waitsAboard(world, f))
+    .map((f) => ({
+      ...line(f.carrying!, f.tile),
+      aboard: { fleet: f.id, col: f.tile % MAP_COLS, row: Math.floor(f.tile / MAP_COLS) },
+    }));
+  return [...ashore, ...afloat];
 }
 
 /**
@@ -780,6 +795,20 @@ function view(): WorkerGameView {
           }))
       : [],
     idleArmies: me ? idleArmiesOf(s, me) : [],
+    idleAgents: me
+      ? sortedIds(s.agents)
+          .map((id) => s.agents[id]!)
+          .filter((a) => a.owner === me && isIdleAgent(world, a))
+          .map((a) => ({
+            id: a.id,
+            name: a.name,
+            kind: a.kind,
+            clericName: agentKindName(world, s, me, a.kind),
+            near: nearestName(a.tile),
+            col: a.tile % MAP_COLS,
+            row: Math.floor(a.tile / MAP_COLS),
+          }))
+      : [],
     outcome: s.meta.outcome
       ? {
           ...s.meta.outcome,

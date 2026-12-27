@@ -1,4 +1,12 @@
-import { buildOptions, type GameState, type World } from '@anno/sim';
+import {
+  buildOptions,
+  fleetMovementOf,
+  merchantIncomeYear,
+  type AgentState,
+  type FleetState,
+  type GameState,
+  type World,
+} from '@anno/sim';
 
 /**
  * Phase 17a (M11): a town is idle when nothing is being built there and at least one building is
@@ -18,4 +26,23 @@ export function isIdle(world: World, s: GameState, id: string): boolean {
     techs,
     s.factions[st.owner]?.religion,
   ).some((o) => o.ok);
+}
+
+/**
+ * Owner request (27 December 2026): an agent is idle when it has neither moved nor acted this turn
+ * and has no standing work: a cleric without a task, a merchant who earns nothing where it stands.
+ */
+export function isIdleAgent(world: World, a: AgentState): boolean {
+  if (a.movement < world.agents.movementPoints) return false;
+  if (a.kind === 'cleric') return !a.task;
+  if (a.kind === 'merchant') return merchantIncomeYear(world, a) === 0;
+  return true;
+}
+
+/**
+ * Owner request (27 December 2026): an army aboard a fleet waits for orders when the fleet has no
+ * voyage planned and has not sailed this turn.
+ */
+export function waitsAboard(world: World, f: FleetState): boolean {
+  return f.carrying !== null && !f.plan?.length && f.movement >= fleetMovementOf(world);
 }

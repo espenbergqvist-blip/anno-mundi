@@ -11,3 +11,10 @@ About 5 minutes. Use Chrome and press **Cmd+Shift+R** once on the game's page to
 6. Press **End turn** a few times. The task stays chosen. With calming, the panel says how much order the town has from it now, at most +20%. The town's **Public order** card has a line **Calmed by your clergy**.
 7. Send the priest to another town: it goes on with its task there.
 8. Press **✓ Chosen** to stop it, or choose the other task.
+
+## Idle agents
+
+1. With a priest who has no task yet, press **Idle** in the top bar. You should see the priest under **Agents with nothing to do**, marked "no task chosen".
+2. Click the priest in the list. The map goes to it and its panel opens.
+3. Choose a task. The priest leaves the list, and the number on the **Idle** button goes down by one.
+4. Put an army aboard a fleet and give the fleet no voyage. The army stays under **Armies with nothing to do**, marked "aboard, no voyage"; clicking it selects the fleet. Send the fleet somewhere, and it leaves the list.

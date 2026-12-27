@@ -2930,6 +2930,27 @@ export function App({ map, worker }: { map: MapInput; worker: Comlink.Remote<Wor
     if (tile) viewRef.current?.centerOn(tile.col, tile.row);
     focusFirstIn('[data-testid="settlement-panel"]');
   };
+  /** An idle army; one that is aboard is reached through its fleet. */
+  const pickIdleArmy = (id: string) => {
+    const aboard = game?.idleArmies.find((x) => x.id === id)?.aboard;
+    if (!aboard) {
+      void worker.armyDetail(id).then((d) => d && pickArmy(id, d));
+      return;
+    }
+    setSelected(null);
+    setArmySel(null);
+    setAgentSel(null);
+    setFleetSel(aboard.fleet);
+    viewRef.current?.centerOn(aboard.col, aboard.row);
+  };
+  const pickIdleAgent = (id: string) => {
+    setSelected(null);
+    setArmySel(null);
+    setFleetSel(null);
+    setAgentSel(id);
+    const at = game?.idleAgents.find((x) => x.id === id);
+    if (at) viewRef.current?.centerOn(at.col, at.row);
+  };
   const pickArmy = (id: string, at?: { col: number; row: number }) => {
     setSelected(null);
     setFleetSel(null);
@@ -3027,14 +3048,21 @@ export function App({ map, worker }: { map: MapInput; worker: Comlink.Remote<Wor
       case 'nextIdle': {
         if (!g || !mine) break;
         const items = [
-          ...g.idle.map((x) => ({ kind: 'settlement' as const, id: x.id })),
-          ...g.idleArmies.map((x) => ({ kind: 'army' as const, id: x.id })),
+          ...g.idle.map((x) => ({ kind: 'settlement' as const, id: x.id, at: x.id })),
+          ...g.idleArmies.map((x) =>
+            x.aboard
+              ? { kind: 'fleet' as const, id: x.id, at: x.aboard.fleet }
+              : { kind: 'army' as const, id: x.id, at: x.id },
+          ),
+          ...g.idleAgents.map((x) => ({ kind: 'agent' as const, id: x.id, at: x.id })),
         ];
-        const at = items.findIndex((x) => x.id === (x.kind === 'army' ? armySel : selected));
+        const chosen = { settlement: selected, army: armySel, fleet: fleetSel, agent: agentSel };
+        const at = items.findIndex((x) => x.at === chosen[x.kind]);
         const next = cycle(items, at, 1);
-        if (!next) flash(t('idle.noArmies'));
+        if (!next) flash(t('idle.nothing'));
         else if (next.kind === 'settlement') pickSettlement(next.id);
-        else void worker.armyDetail(next.id).then((d) => d && pickArmy(next.id, d));
+        else if (next.kind === 'agent') pickIdleAgent(next.id);
+        else pickIdleArmy(next.id);
         break;
       }
       case 'moveArmy': {
@@ -4092,7 +4120,7 @@ export function App({ map, worker }: { map: MapInput; worker: Comlink.Remote<Wor
           onChronicle={() => void openChronicle()}
           onEncyclopedia={() => setDialog('encyclopedia')}
           onSettings={() => setDialog('settings')}
-          idleCount={(game?.idle.length ?? 0) + (game?.idleArmies.length ?? 0)}
+          idleCount={game ? game.idle.length + game.idleArmies.length + game.idleAgents.length : 0}
           trade={is3d ? showTrade : undefined}
           onTrade={is3d ? () => setShowTrade((v) => !v) : undefined}
           onIdle={() => setShowIdle((v) => !v)}
@@ -4515,15 +4543,9 @@ export function App({ map, worker }: { map: MapInput; worker: Comlink.Remote<Wor
         <IdleSettlements
           items={game.idle}
           armies={game.idleArmies}
-          onPickArmy={(id) => {
-            setSelected(null);
-            setFleetSel(null);
-            setAgentSel(null);
-            setArmySel(id);
-            void worker.armyDetail(id).then((d) => {
-              if (d) viewRef.current?.centerOn(d.col, d.row);
-            });
-          }}
+          agents={game.idleAgents}
+          onPickAgent={pickIdleAgent}
+          onPickArmy={pickIdleArmy}
           onPick={(id) => {
             setArmySel(null);
             setFleetSel(null);

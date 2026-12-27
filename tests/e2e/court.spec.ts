@@ -128,7 +128,14 @@ test('the family tree, a governor, an agent and the turn summary', async ({ page
   await page.getByTestId('faiths').hover();
   await expect(page.getByText(/towards .* \+0\.3% \(priest × 3\)/).first()).toBeVisible();
   await page.keyboard.press('Escape'); // closes the Faiths card
-  await priests.first().click();
+  // Owner request (27 December 2026): the Idle list names the priests without a task, not the
+  // merchant, who earns where it stands.
+  await page.getByTestId('idle-button').click();
+  const idleAgents = page.locator('button[data-testid^="idle-agent-"]');
+  await expect(idleAgents).toHaveCount(3);
+  await expect(idleAgents.first()).toContainText('near Thessaloniki priest · no task chosen');
+  if (process.env['SHOT']) await page.screenshot({ path: `${process.env['SHOT']}-idle.png` });
+  await idleAgents.first().click();
   await expect(page.getByTestId('agent-mission')).toContainText('Works in Thessaloniki: +0.1%');
   // Owner request (27 December 2026): what a task brings shows only while the mouse rests on it.
   await expect(page.getByText('+6% public order')).toHaveCount(0);
@@ -147,6 +154,9 @@ test('the family tree, a governor, an agent and the turn summary', async ({ page
   await spread.click();
   await expect(spread).toHaveAttribute('aria-pressed', 'true');
   await expect(page.getByTestId('agent-mission')).toContainText('Works in Thessaloniki: +0.2%');
+  await expect(idleAgents).toHaveCount(2);
+  await page.getByTestId('idle-button').click();
+  await expect(page.getByTestId('idle-list')).toHaveCount(0);
   await calm.click();
   await expect(calm).toHaveAttribute('aria-pressed', 'true');
   await expect(spread).toHaveAttribute('aria-pressed', 'false');
