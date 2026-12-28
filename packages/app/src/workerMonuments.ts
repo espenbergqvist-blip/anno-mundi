@@ -12,7 +12,6 @@ import {
   monumentFromYear,
   monumentReach,
   monumentUpkeepYear,
-  projectOf,
   rankIndex,
   type GameState,
   type Monument,
@@ -33,18 +32,15 @@ function holderView(id: string): WonderView['holder'] {
 /** Why the holder can't order the work now, in words the window translates. */
 function whyNot(
   world: World,
-  s: GameState,
   m: Monument,
   reason: string,
 ): { key: string; params: Record<string, string | number> } {
-  const owner = s.settlements[m.settlement]!.owner;
   const params: Record<string, string | number> = {};
   if (reason === 'year') params['year'] = monumentFromYear(world, m) ?? 0;
   if (reason === 'tech')
     params['tech'] = world.technologies[m.requiresTech ?? '']?.name ?? m.requiresTech ?? '';
   if (reason === 'fit')
     params['faiths'] = m.faiths.map((f) => religionById.get(f)?.name ?? f).join(', ');
-  if (reason === 'project') params['town'] = nameOf(projectOf(world, s.settlements, owner) ?? '');
   return { key: `wonder.why.${reason}`, params };
 }
 
@@ -86,7 +82,7 @@ function view(
       turns: c.ok ? c.turns : 0,
       ok: c.ok && rich,
       why: !c.ok
-        ? whyNot(world, s, m, c.reason)
+        ? whyNot(world, m, c.reason)
         : rich
           ? null
           : { key: 'wonder.why.coin', params: {} },

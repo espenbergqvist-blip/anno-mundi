@@ -28,7 +28,7 @@ Incomes grow about sixty times over between 1000 and 1400. A fixed price of 12,0
 |---|---|---|---|---|---|
 | W1 | Research, table of 150, sources | `docs/PHASE19_MONUMENTS.md`, `data/sources.json` | none | source links resolve | none |
 | W2 | Data and checks | `data/monuments/*.json`, `sim/data/schemas.ts`, `tools/lib/validateData.ts` | none | one per town, regional totals, card and model present | none |
-| W3 | Three stages on a track of their own | `sim/economy/monuments.ts`, `sim/turn.ts` | `monuments.cost`, `years`, `stagePct`, `sizePct` | cost, stages, pause, siege and riot, one project per realm | new town record; format 29 to 30 |
+| W3 | Three stages on a track of their own | `sim/economy/monuments.ts`, `sim/turn.ts` | `monuments.cost`, `years`, `stagePct`, `sizePct` | cost, stages, pause, siege and riot (one project per realm at first; removed by the owner on 28 December 2026) | new town record; format 29 to 30 |
 | W4 | Who can build | `sim/economy/monuments.ts` | `monuments.leadYears` | each reason in plain words | none |
 | W5 | Effects near and far, upkeep, stacking cap | `sim/economy/formulas.ts`, `end of turn` | `monuments.effect`, `reachTiles`, `stackCap`, `upkeepBp` | each kind, caps, hover breakdowns | cached effects rebuilt on load |
 | W6 | Capture, damage, repair, faith | `sim/war/*`, `sim/economy/monuments.ts` | `monuments.repairPct` | sack, massacre, repair, unfitting faith | damage flag |

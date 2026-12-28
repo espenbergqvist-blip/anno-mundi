@@ -1,13 +1,13 @@
 /**
  * Phase 19 (W8): when a computer realm works on a monument. Only at peace, with its books in order
- * and a reserve left; it finishes what it began before it starts another, and it prefers what suits
- * its faith and its character. Pure and deterministic; every town looked at costs one unit of work.
+ * and a reserve left; what it has begun comes before anything new, and it prefers what suits its
+ * faith and its character. Several may be under way at once, one order a turn (owner, 28 December
+ * 2026). Pure and deterministic; every town looked at costs one unit of work.
  */
 import {
   checkMonument,
   deriveRng,
   monumentStage,
-  projectOf,
   religionOf,
   rollBp,
   salt,
@@ -96,7 +96,6 @@ export function planMonument(
         saving: false,
       };
   }
-  if (projectOf(world, state.settlements, factionId)) return none;
   const faith = religionOf(world, state, factionId) ?? '';
   const taste = MONUMENT_TASTE[faction.personality];
   const [starts] = rollBp(

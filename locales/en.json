@@ -2975,7 +2975,6 @@
   "wonder.why.year": "It can be begun from the year {year}.",
   "wonder.why.tech": "Your realm must first learn: {tech}.",
   "wonder.why.fit": "Neither your faith and people nor the town’s fit this wonder. It belongs to: {faiths}.",
-  "wonder.why.project": "Your builders are at work on another wonder, in {town}. A realm can work on one at a time.",
   "wonder.why.coin": "You do not have enough coin yet.",
   "wonder.ce": "{year}",
   "wonder.bce": "{year} BCE",

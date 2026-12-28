@@ -5,6 +5,7 @@
 - 150 towns have a monument, raised or restored in three paid stages; each has its own model and card. Effects are local (110), regional (28) or realm-wide (12). Computer realms build them too.
 - **Prices raised** from the agreed 60,000 / 150,000 / 400,000 to 150,000 / 400,000 / 1,000,000: at the first prices nearly all stood by 1150.
 - W13: every building (228) and kind of troops (459) has its own picture; traits 63 → 290 drawings; event scenes 25 → 104.
+- **Several wonders at once** (owner, 28 December 2026): a realm may work on any number of wonders at the same time, computer realms too (they still give one such order a turn). At first it was one per realm.
 - **Save format 30**, migration and format-29 fixture. Golden hash e84ffaee66baf072 → 85ccf07783ad9b84, only from the version number.
 - Famous buildings that are now monuments no longer rise by themselves in their year.
 

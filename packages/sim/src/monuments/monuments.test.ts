@@ -100,12 +100,22 @@ describe('monuments: building', () => {
     );
     expect(after.settlements['aa']!.monument!.works!.turnsLeft).toBe(5);
   });
-  it('allows one project at a time in a realm', () => {
-    const s = applyCommands(world, rich(testGame(world)), [work('aa', 'build')]).state;
-    expect(checkMonument(world, s, 'bb', 'build')).toMatchObject({ ok: false, reason: 'project' });
-    expect(applyCommands(world, s, [work('bb', 'build')]).events).toEqual([
-      { type: 'CommandRejected', commandType: 'WorkOnMonument', reason: 'monument: project' },
-    ]);
+  it('lets a realm work on several at once, each paid for and each moving on', () => {
+    const start = rich(testGame(world));
+    const a = checkMonument(world, start, 'aa', 'build');
+    const b = checkMonument(world, start, 'bb', 'build');
+    const r = applyCommands(world, start, [work('aa', 'build'), work('bb', 'build')]);
+    expect(r.events.filter((e) => e.type === 'CommandRejected')).toEqual([]);
+    expect(start.factions['alpha']!.treasury - r.state.factions['alpha']!.treasury).toBe(
+      a.cost + b.cost,
+    );
+    const before = ['aa', 'bb'].map((id) => r.state.settlements[id]!.monument!.works!.turnsLeft);
+    const after = processTurn(world, r.state, [END], r.state.rng).state;
+    expect(['aa', 'bb'].map((id) => after.settlements[id]!.monument!.works!.turnsLeft)).toEqual(
+      before.map((n) => n - 1),
+    );
+    // One order for the same town is still enough.
+    expect(checkMonument(world, r.state, 'aa', 'build')).toMatchObject({ reason: 'working' });
   });
   it('gives the coin back only in the turn the order was given', () => {
     const start = rich(testGame(world));

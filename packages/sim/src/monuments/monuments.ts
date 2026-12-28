@@ -99,16 +99,6 @@ export function landmarkCredit(world: World, settlements: Settlements, m: Monume
   return Math.max(0, Math.trunc((paid * pct) / 100) - used);
 }
 
-/** The town where a realm has a monument stage under way, if any (one project at a time). */
-export function projectOf(world: World, settlements: Settlements, owner: string): string | null {
-  for (const m of world.monuments) {
-    const st = settlements[m.settlement];
-    const w = st?.monument?.works;
-    if (st?.owner === owner && w && w.by === owner && w.kind === 'build') return m.settlement;
-  }
-  return null;
-}
-
 export type MonumentBlock =
   | 'none' // no monument belongs to this town
   | 'finished'
@@ -119,8 +109,7 @@ export type MonumentBlock =
   | 'riot'
   | 'year'
   | 'tech'
-  | 'fit' // neither the faith nor the culture of the realm or the town fits
-  | 'project'; // the realm is at work on another monument
+  | 'fit'; // neither the faith nor the culture of the realm or the town fits
 
 export type MonumentCheck =
   | {
@@ -196,8 +185,6 @@ export function checkMonument(
   if (!monumentFits(world, state, m)) return fail('fit');
   if (st.siege) return fail('siege');
   if (st.rioting) return fail('riot');
-  const other = projectOf(world, state.settlements, st.owner);
-  if (other && other !== settlementId) return fail('project');
   const turns = Math.max(1, turnsForYears(r.stageYears[m.rank][stage - 1] ?? 1, pacing));
   return { ok: true, action, stage, cost, credit, turns };
 }

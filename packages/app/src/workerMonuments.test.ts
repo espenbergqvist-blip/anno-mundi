@@ -72,8 +72,9 @@ describe('what the player sees of the wonders', { timeout: 60_000 }, () => {
       (id) => id !== home && world.monumentAt[id],
     );
     if (second) {
+      // Work on one wonder never holds up another (owner, 28 December 2026).
       const v = townWonder(world, busy, second, me)!;
-      expect(v.next?.ok ?? false).toBe(false);
+      expect(v.next).toEqual(townWonder(world, base, second, me)!.next);
       texts(v);
     }
   });
@@ -96,7 +97,7 @@ describe('what the player sees of the wonders', { timeout: 60_000 }, () => {
 
   it('has a text for every effect and every reason', () => {
     for (const k of MONUMENT_EFFECT_KINDS) expect(hasKey(`effect.${k}`), k).toBe(true);
-    for (const k of ['year', 'tech', 'fit', 'project', 'siege', 'riot', 'coin', 'damaged'])
+    for (const k of ['year', 'tech', 'fit', 'siege', 'riot', 'coin', 'damaged'])
       expect(hasKey(`wonder.why.${k}`), k).toBe(true);
   });
 
