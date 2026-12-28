@@ -143,8 +143,6 @@ import {
   setRulerSource,
   type RulerInfo,
   setKeyNames,
-  setCardArtSources,
-  settingOfCulture,
 } from '@anno/ui';
 import {
   applyUpdate,
@@ -336,7 +334,6 @@ function settlementView(id: string, owners: Record<string, string>): SettlementV
     currentOwner: ownerView(owners[id] ?? s.owner1000),
     col: tile.col,
     row: tile.row,
-    artSetting: settingOfCulture(s.culture, cultureById.get(s.culture)?.group ?? ''),
     landForced: tile.landForced,
     fieldProvenance: { ...s.fieldProvenance },
   };
@@ -675,8 +672,6 @@ const realmChoices: RealmChoiceView[] = playableFactions.map((f) => {
 });
 
 /** Phase 11: loading-screen pictures from museum open-access collections. */
-/** Phase 19 (W13): what the drawn soldiers are drawn from. */
-setCardArtSources({ unit: (id) => unitById.get(id) ?? null });
 
 const vignetteFiles = import.meta.glob('../../../data/presentation/vignettes.json', {
   eager: true,

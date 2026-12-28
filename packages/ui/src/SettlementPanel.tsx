@@ -17,13 +17,6 @@ import { Tip } from './tips/Tip.tsx';
 import { Breakdown } from './tips/Term.tsx';
 import { STAT_GLYPHS } from './icons/iconFor.ts';
 import { WonderCard } from './monuments/Wonder.tsx';
-import {
-  BuildingPicture,
-  BuildingTile,
-  UnitPicture,
-  UnitTile,
-  type BuildingSpec,
-} from './cardArt.tsx';
 import styles from './ui.module.css';
 import type { SettlementEconomyView, SettlementView } from './views.ts';
 
@@ -76,14 +69,6 @@ export function SettlementPanel({ s, econ: e, actions, onClose }: SettlementPane
   const [picked, setPicked] = useState<ReadonlySet<number>>(new Set());
   const [demolishChain, setDemolish] = useState<string | null>(null);
   const mine = !!e?.isMine;
-  /** Phase 19 (W13): a building of this town as the pictures know it. */
-  const art = (b: { chain: string; name: string; category?: string; level: number }) => ({
-    id: b.chain,
-    name: b.name,
-    category: b.category ?? 'economy',
-    level: b.level,
-    setting: s.artSetting ?? ('latin' as const),
-  });
   const demolishing = e?.buildings.find((b) => b.chain === demolishChain) ?? null;
   const owner = e
     ? e.independentName
@@ -517,17 +502,13 @@ export function SettlementPanel({ s, econ: e, actions, onClose }: SettlementPane
               <Tile
                 key={b.chain}
                 icon={
-                  <BuildingTile
-                    b={art(b)}
-                    icon={<BuildingIcon chain={b.chain} category={b.category} />}
-                  />
+                  <BuildingIcon chain={b.chain} category={b.category} level={b.level} size={26} />
                 }
                 badge={b.level}
                 title={`${b.levelName} (${b.name})`}
                 info={
                   <BuildingInfo
                     name={b.levelName}
-                    art={art(b)}
                     chain={b.chain}
                     chainName={b.name}
                     category={b.category}
@@ -559,9 +540,11 @@ export function SettlementPanel({ s, econ: e, actions, onClose }: SettlementPane
                   <Tile
                     key={`q${i}`}
                     icon={
-                      <BuildingTile
-                        b={art(q)}
-                        icon={<BuildingIcon chain={q.chain} category={q.category} />}
+                      <BuildingIcon
+                        chain={q.chain}
+                        category={q.category}
+                        level={q.level}
+                        size={26}
                       />
                     }
                     badge={t('city.turnsShort', { n: q.turnsLeft })}
@@ -571,7 +554,6 @@ export function SettlementPanel({ s, econ: e, actions, onClose }: SettlementPane
                     info={
                       <BuildingInfo
                         name={q.levelName}
-                        art={art(q)}
                         chain={q.chain}
                         chainName={q.name}
                         category={q.category}
@@ -595,9 +577,11 @@ export function SettlementPanel({ s, econ: e, actions, onClose }: SettlementPane
                   <Tile
                     key={o.chain}
                     icon={
-                      <BuildingTile
-                        b={art(o)}
-                        icon={<BuildingIcon chain={o.chain} category={o.category} />}
+                      <BuildingIcon
+                        chain={o.chain}
+                        category={o.category}
+                        level={o.level}
+                        size={26}
                       />
                     }
                     badge={o.level}
@@ -606,7 +590,6 @@ export function SettlementPanel({ s, econ: e, actions, onClose }: SettlementPane
                     info={
                       <BuildingInfo
                         name={o.levelName}
-                        art={art(o)}
                         chain={o.chain}
                         chainName={o.name}
                         category={o.category}
@@ -631,19 +614,13 @@ export function SettlementPanel({ s, econ: e, actions, onClose }: SettlementPane
             {e.garrison.map((g, i) => (
               <Tile
                 key={`${g.unit}${i}`}
-                icon={
-                  <UnitTile
-                    unit={g.unit}
-                    icon={<UnitIcon tags={g.tags ?? []} size={20} name={g.name} unit={g.unit} />}
-                  />
-                }
+                icon={<UnitIcon tags={g.tags ?? []} size={30} name={g.name} unit={g.unit} />}
                 badge={g.men}
                 selected={picked.has(i)}
                 title={g.name}
                 info={
                   <UnitInfo
                     name={g.name}
-                    unit={g.unit}
                     tags={g.tags ?? []}
                     extra={`${t('garrison.men', { men: g.men })}${mine && actions.onFormArmy ? ` — ${t('city.clickPick')}` : ''}`}
                   />
@@ -666,12 +643,7 @@ export function SettlementPanel({ s, econ: e, actions, onClose }: SettlementPane
                         q.agent ? (
                           <AgentIcon kind={q.agent.kind} />
                         ) : (
-                          <UnitTile
-                            unit={q.unit}
-                            icon={
-                              <UnitIcon tags={q.tags ?? []} size={20} name={q.name} unit={q.unit} />
-                            }
-                          />
+                          <UnitIcon tags={q.tags ?? []} size={30} name={q.name} unit={q.unit} />
                         )
                       }
                       badge={t('city.turnsShort', { n: q.turnsLeft })}
@@ -681,7 +653,6 @@ export function SettlementPanel({ s, econ: e, actions, onClose }: SettlementPane
                       info={
                         <UnitInfo
                           name={name}
-                          unit={q.agent ? undefined : q.unit}
                           tags={q.tags ?? []}
                           extra={`${t('city.recruiting', { name, left: q.turnsLeft })}${mine ? ` — ${t('city.clickCancel')}` : ''}`}
                         />
@@ -725,18 +696,12 @@ export function SettlementPanel({ s, econ: e, actions, onClose }: SettlementPane
                 {e.recruitOptions.map((o) => (
                   <Tile
                     key={o.unit}
-                    icon={
-                      <UnitTile
-                        unit={o.unit}
-                        icon={<UnitIcon tags={o.tags} size={20} name={o.name} unit={o.unit} />}
-                      />
-                    }
+                    icon={<UnitIcon tags={o.tags} size={30} name={o.name} unit={o.unit} />}
                     dim={!o.ok}
                     title={o.name}
                     info={
                       <UnitInfo
                         name={o.name}
-                        unit={o.unit}
                         tags={o.tags}
                         extra={`${t('garrison.men', { men: o.men })} · ${t('build.cost', { coin: o.cost })} · ${t('garrison.upkeep', { coin: o.upkeep })} · ${t('build.turns', { turns: o.turns })}${o.reason ? ` · ${o.reason}` : ` — ${t('city.clickRecruit')}`}`}
                       />
@@ -808,7 +773,6 @@ export function effectText(kind: string, value: number): string {
 /** Hover card for a building: what it is and what it does (owner request). */
 function BuildingInfo({
   name,
-  art,
   chain,
   chainName,
   category,
@@ -817,8 +781,6 @@ function BuildingInfo({
   extra,
 }: {
   name: string;
-  /** Phase 19 (W13): its picture at the top of the card. */
-  art?: BuildingSpec;
   chain: string;
   chainName: string;
   category?: string | undefined;
@@ -828,7 +790,6 @@ function BuildingInfo({
 }) {
   return (
     <>
-      {art && <BuildingPicture b={art} />}
       <b>{name}</b>
       <small>
         {chainName} · {t('city.level', { n: level })}
@@ -852,18 +813,15 @@ function BuildingInfo({
 /** Hover card for a unit. */
 function UnitInfo({
   name,
-  unit,
   tags,
   extra,
 }: {
   name: string;
-  unit?: string | undefined;
   tags: readonly string[];
   extra?: string;
 }) {
   return (
     <>
-      <UnitPicture unit={unit} />
       <b>{name}</b>
       {t(`unitKind.${unitKind(tags)}`)} — {t(`unitRole.${unitKind(tags)}`)}
       {extra && (

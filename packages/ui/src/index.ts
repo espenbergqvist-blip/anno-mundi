@@ -142,4 +142,3 @@ export {
   type RulerInfo,
 } from './portraits/PortraitOf.tsx';
 export { portraitSpec, portraitSvg, type PortraitInput } from './portraits/portrait.ts';
-export { setCardArtSources, settingOfCulture } from './cardArt.tsx';

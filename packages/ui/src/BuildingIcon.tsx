@@ -7,6 +7,7 @@ import { useEffect, useRef, useState, type ReactElement, type ReactNode } from '
 import type React from 'react';
 import { Icon } from './icons/Icon.tsx';
 import { iconForAgent, iconForBuilding } from './icons/iconFor.ts';
+import { buildingPicture } from './simpleArt/chains.ts';
 import styles from './ui.module.css';
 
 /** The building roles that have their own description (locale keys `building.role.*`). */
@@ -45,12 +46,28 @@ export function buildingKey(chain: string, category?: string): string {
 export function BuildingIcon({
   chain,
   category,
+  level,
   size = 18,
 }: {
   chain: string;
   category?: string;
+  /** Which step of the building: each has its own picture (owner, 28 December 2026). */
+  level?: number;
   size?: number;
 }) {
+  const own = buildingPicture(chain, level);
+  if (own)
+    return (
+      <svg
+        className={styles.gridIcon}
+        width={size}
+        height={size}
+        viewBox="0 0 24 24"
+        fill="currentColor"
+        aria-hidden
+        dangerouslySetInnerHTML={{ __html: own }}
+      />
+    );
   const name = iconForBuilding({ id: chain, category });
   return <Icon className={styles.gridIcon} name={name} size={size} />;
 }

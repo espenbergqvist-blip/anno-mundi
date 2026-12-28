@@ -21,28 +21,28 @@ import { TRAIT_GLYPHS } from './traitGlyphs.ts';
 const r2 = (v: number): number => Math.round(v * 100) / 100;
 
 /** A closed polygon through x,y pairs. */
-function P(...xy: number[]): string {
+export function P(...xy: number[]): string {
   let d = '';
   for (let i = 0; i + 1 < xy.length; i += 2) d += `${i ? 'L' : 'M'}${r2(xy[i]!)} ${r2(xy[i + 1]!)}`;
   return `${d}Z`;
 }
 /** A rectangle. */
-const R = (x: number, y: number, w: number, h: number): string =>
+export const R = (x: number, y: number, w: number, h: number): string =>
   `M${r2(x)} ${r2(y)}h${r2(w)}v${r2(h)}h${r2(-w)}Z`;
 /** An ellipse (a circle when ry is omitted). */
-const E = (cx: number, cy: number, rx: number, ry = rx): string =>
+export const E = (cx: number, cy: number, rx: number, ry = rx): string =>
   `M${r2(cx - rx)} ${r2(cy)}a${rx} ${ry} 0 1 0 ${r2(2 * rx)} 0a${rx} ${ry} 0 1 0 ${r2(-2 * rx)} 0Z`;
 /** A dome: the top half of an ellipse standing on y = by. */
-const D = (cx: number, by: number, rx: number, ry = rx): string =>
+export const D = (cx: number, by: number, rx: number, ry = rx): string =>
   `M${r2(cx - rx)} ${r2(by)}a${rx} ${ry} 0 0 1 ${r2(2 * rx)} 0Z`;
 /** A round-headed arch (door or window): left x, top y, width w, height h. */
-const ARCH = (x: number, y: number, w: number, h: number): string =>
+export const ARCH = (x: number, y: number, w: number, h: number): string =>
   `M${r2(x)} ${r2(y + h)}V${r2(y + w / 2)}a${w / 2} ${w / 2} 0 0 1 ${r2(w)} 0V${r2(y + h)}Z`;
 /** A pointed arch. */
-const PARCH = (x: number, y: number, w: number, h: number): string =>
+export const PARCH = (x: number, y: number, w: number, h: number): string =>
   `M${r2(x)} ${r2(y + h)}V${r2(y + w * 0.62)}Q${r2(x)} ${r2(y + w * 0.12)} ${r2(x + w / 2)} ${r2(y)}Q${r2(x + w)} ${r2(y + w * 0.12)} ${r2(x + w)} ${r2(y + w * 0.62)}V${r2(y + h)}Z`;
 /** A lens (leaf, grain, petal) between two points; b is the half-width. */
-function L(x0: number, y0: number, x1: number, y1: number, b: number): string {
+export function L(x0: number, y0: number, x1: number, y1: number, b: number): string {
   const dx = x1 - x0;
   const dy = y1 - y0;
   const len = (dx * dx + dy * dy) ** 0.5 || 1;
@@ -53,7 +53,14 @@ function L(x0: number, y0: number, x1: number, y1: number, b: number): string {
   return `M${r2(x0)} ${r2(y0)}Q${r2(mx + px)} ${r2(my + py)} ${r2(x1)} ${r2(y1)}Q${r2(mx - px)} ${r2(my - py)} ${r2(x0)} ${r2(y0)}Z`;
 }
 /** A wall top with n merlons, from x0 to x1, top at yTop, standing on yBase. */
-function BATTLE(x0: number, x1: number, yTop: number, yBase: number, n: number, h: number): string {
+export function BATTLE(
+  x0: number,
+  x1: number,
+  yTop: number,
+  yBase: number,
+  n: number,
+  h: number,
+): string {
   const segs = 2 * n - 1;
   const w = (x1 - x0) / segs;
   const pts: number[] = [x0, yBase, x0, yTop];
@@ -68,31 +75,32 @@ function BATTLE(x0: number, x1: number, yTop: number, yBase: number, n: number, 
 
 const ACC = 'style="fill:var(--icon-accent,currentColor)"';
 /** Main ink, shapes unioned. */
-const m = (...d: string[]): string => `<path d="${d.join('')}"/>`;
+export const m = (...d: string[]): string => `<path d="${d.join('')}"/>`;
 /** Main ink, one outline with holes cut out (even-odd). */
-const k = (...d: string[]): string => `<path fill-rule="evenodd" d="${d.join('')}"/>`;
+export const k = (...d: string[]): string => `<path fill-rule="evenodd" d="${d.join('')}"/>`;
 /** Accent tone. */
-const a = (...d: string[]): string => `<path ${ACC} d="${d.join('')}"/>`;
+export const a = (...d: string[]): string => `<path ${ACC} d="${d.join('')}"/>`;
 /** Accent tone with holes. */
-const ak = (...d: string[]): string => `<path ${ACC} fill-rule="evenodd" d="${d.join('')}"/>`;
+export const ak = (...d: string[]): string =>
+  `<path ${ACC} fill-rule="evenodd" d="${d.join('')}"/>`;
 /** A line in the main ink. */
-const s = (d: string, w = 1.6): string =>
+export const s = (d: string, w = 1.6): string =>
   `<path fill="none" stroke="currentColor" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round" d="${d}"/>`;
 /** A line in the accent tone. */
-const sa = (d: string, w = 1.6): string =>
+export const sa = (d: string, w = 1.6): string =>
   `<path fill="none" style="stroke:var(--icon-accent,currentColor)" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round" d="${d}"/>`;
 /** A transformed group. */
-const g = (t: string, ...c: string[]): string => `<g transform="${t}">${c.join('')}</g>`;
+export const g = (t: string, ...c: string[]): string => `<g transform="${t}">${c.join('')}</g>`;
 
 // ---------------------------------------------------------------------------------------------
 // Shared parts
 // ---------------------------------------------------------------------------------------------
 
 /** The ground line every building stands on (structures end at y = 20). */
-const GROUND = m(R(1.5, 20.8, 21, 1.4));
+export const GROUND = m(R(1.5, 20.8, 21, 1.4));
 
 /** A flame, bottom centre at (cx, by), width w, height h. */
-function flame(cx: number, by: number, w: number, h: number, accent = true): string {
+export function flame(cx: number, by: number, w: number, h: number, accent = true): string {
   const d =
     'M0 0C-0.44 0 -0.56 -0.3 -0.48 -0.52C-0.38 -0.76 -0.12 -0.8 -0.04 -1C0.16 -0.84 0.1 -0.68 0.16 -0.58C0.24 -0.66 0.26 -0.76 0.24 -0.86C0.48 -0.66 0.6 -0.42 0.48 -0.2C0.38 -0.04 0.22 0 0 0Z' +
     'M0 -0.12C-0.18 -0.12 -0.24 -0.26 -0.18 -0.38C-0.12 -0.5 -0.02 -0.52 0.02 -0.64C0.14 -0.52 0.24 -0.4 0.18 -0.26C0.14 -0.16 0.08 -0.12 0 -0.12Z';
@@ -101,7 +109,7 @@ function flame(cx: number, by: number, w: number, h: number, accent = true): str
 }
 
 /** An ear of grain: stalk from (cx, by) up to (cx, ty). */
-function ear(cx: number, ty: number, by: number, sc = 1): string {
+export function ear(cx: number, ty: number, by: number, sc = 1): string {
   const out: string[] = [s(`M${cx} ${by}V${r2(ty + 2)}`, 1.3 * sc)];
   const grains: string[] = [L(cx, ty + 2.6 * sc, cx, ty, 0.55 * sc)];
   for (let i = 0; i < 3; i++) {
@@ -117,7 +125,7 @@ function ear(cx: number, ty: number, by: number, sc = 1): string {
 const HORSE_HEAD =
   'M17.6 21C17.8 15.4 18.4 11.2 16.6 7.8L16.9 4.2L14.9 6.1C13.1 5.7 11.1 6.3 9.7 8.1C8.1 10.1 6.9 12 5.3 13.8C4.7 14.6 4.9 15.8 5.9 16.2C7.4 16.7 8.8 16 10.2 15.1C11.6 14.3 12.4 15.1 12.1 17C11.8 18.8 11 20 10.6 21Z';
 const HORSE_MANE = 'M17.6 7.2C20.2 9 20.5 15 19.6 21H18.7C19.2 15.2 19.1 10.4 17.4 8.1Z';
-function horseHead(extra = ''): string {
+export function horseHead(extra = ''): string {
   return k(HORSE_HEAD, E(12.6, 9.2, 0.65), E(6.4, 14.5, 0.45), extra) + a(HORSE_MANE);
 }
 
@@ -128,7 +136,7 @@ const ELEPHANT_EAR =
   'M14.6 7.9C15 6.8 17.9 6.9 18.3 8.6C18.7 10.6 17.8 13 16.1 13.3C15 11.7 14.4 9.6 14.6 7.9Z';
 const ELEPHANT_EAR_IN =
   'M15.4 8.4C15.8 7.7 17.3 7.8 17.6 8.9C17.9 10.4 17.3 12 16.3 12.4C15.6 11.2 15.2 9.6 15.4 8.4Z';
-function elephant(): string {
+export function elephant(): string {
   return (
     k(ELEPHANT, ELEPHANT_EAR, E(19.7, 9.2, 0.55)) +
     a(ELEPHANT_EAR_IN) +
@@ -138,16 +146,16 @@ function elephant(): string {
 }
 
 /** A small cross for church finials. */
-const CROSS = (cx: number, top: number, h = 3.4, w = 2.6, t = 1.05): string =>
+export const CROSS = (cx: number, top: number, h = 3.4, w = 2.6, t = 1.05): string =>
   R(cx - t / 2, top, t, h) + R(cx - w / 2, top + h * 0.28, w, t);
 
 /** A standing person: head and shoulders (for people, family and levy). */
-const PERSON = (cx: number, top: number, sc = 1): string =>
+export const PERSON = (cx: number, top: number, sc = 1): string =>
   E(cx, top + 2.6 * sc, 2.6 * sc) +
   `M${r2(cx - 5 * sc)} ${r2(top + 13.5 * sc)}V${r2(top + 10.4 * sc)}a${5 * sc} ${4.4 * sc} 0 0 1 ${r2(10 * sc)} 0V${r2(top + 13.5 * sc)}Z`;
 
 /** Waves along y (n crests from x0, each width w). */
-function waves(x0: number, y: number, n: number, w: number, amp = 1.1): string {
+export function waves(x0: number, y: number, n: number, w: number, amp = 1.1): string {
   let d = `M${x0} ${y}`;
   for (let i = 0; i < n; i++) d += `q${w / 4} ${-amp} ${w / 2} 0t${w / 2} 0`;
   return d;

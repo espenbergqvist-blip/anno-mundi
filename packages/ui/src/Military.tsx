@@ -6,7 +6,6 @@ import { RealmMark } from './emblems/RealmMark.tsx';
 import { Tip } from './tips/Tip.tsx';
 import { StormBadge } from './StormBadge.tsx';
 import { Breakdown, signed, Term } from './tips/Term.tsx';
-import { UnitTile } from './cardArt.tsx';
 import styles from './ui.module.css';
 import type {
   ArmyActions,
@@ -37,7 +36,7 @@ function UnitList({
     <ul className={styles.list}>
       {units.map((u, i) => (
         <li key={`${u.unit}${i}`}>
-          <UnitTile unit={u.unit} icon={<UnitIcon tags={u.tags} name={u.name} unit={u.unit} />} />
+          <UnitIcon tags={u.tags} size={26} name={u.name} unit={u.unit} />
           <span className={styles.grow}>
             {u.name}
             {u.exp > 0 && <small className={styles.exp}> {'★'.repeat(Math.min(3, u.exp))}</small>}
@@ -625,7 +624,7 @@ export function FleetPanel({ f, onClose }: { f: FleetView; onClose: () => void }
       <ul className={styles.list}>
         {f.ships.map((sh, i) => (
           <li key={i}>
-            <UnitIcon tags={sh.tags} name={sh.name} unit={sh.unit} />
+            <UnitIcon tags={sh.tags} size={26} name={sh.name} unit={sh.unit} />
             <span className={styles.grow}>
               {sh.name} <small>· {t('fleet.crew', { men: sh.men, full: sh.fullMen })}</small>
             </span>

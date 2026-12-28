@@ -67,6 +67,8 @@ Wonders make towns calmer and use up some of the coin rich realms pile up late i
 
 ## Fewer shared pictures (W13)
 
+**Later the same day** the owner found the detailed building and soldier pictures too confusing; they were replaced by simple ones (`docs/mockups/simple-cards/`). What follows about buildings and soldiers describes the first version.
+
 | Cards | Different pictures before | After |
 |---|---|---|
 | 228 buildings | 100 | 228 |

@@ -1,6 +1,6 @@
 /** View models the UI renders. app builds these from sim state and static data. */
 import type { WonderView } from './monuments/view.ts';
-import type { ArtSetting, EventPicture } from './illustrations/settings.ts';
+import type { EventPicture } from './illustrations/settings.ts';
 
 export type Season = 'summer' | 'winter' | null;
 
@@ -36,8 +36,6 @@ export interface SettlementView {
   onRiver: boolean;
   isCapital: boolean;
   greatCity: boolean;
-  /** Phase 19 (W13): the style its buildings are drawn in, from the town's culture. */
-  artSetting?: ArtSetting;
   foundedYear: number | null;
   lat: number;
   lon: number;
