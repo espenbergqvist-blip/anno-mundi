@@ -2,6 +2,7 @@
  * Battles, sieges and capture on the map (brief §5.8 retreat, §5.9 sieges,
  * §6 resolver). Every function is pure and draws randomness from state.rng.
  */
+import { refreshMonuments, takenMonument, type MonumentEvent } from '../monuments/monuments.ts';
 import { z } from 'zod';
 import { dateOfTurn, type Pacing, turnsForYears } from '../calendar.ts';
 import type { Balance } from '../data/schemas.ts';
@@ -190,6 +191,7 @@ export interface BattleRecord {
 }
 
 export type CombatEvent =
+  | Extract<MonumentEvent, { type: 'MonumentTaken' }>
   | BattleRecord
   | { type: 'SiegeBegun'; settlementId: string; by: string; owner: string }
   | { type: 'SiegeJoined'; settlementId: string; by: string; armyId: string }
@@ -544,6 +546,7 @@ function capture(
     garrison: [],
     taxRate: 1,
     siege: null,
+    ...(st.monument ? { monument: takenMonument(st, sack) } : {}),
     conquest: {
       turnsLeft: turnsForYears(siege.conquestYears, pacing),
       totalTurns: turnsForYears(siege.conquestYears, pacing),
@@ -572,14 +575,17 @@ function capture(
         },
       ]
     : state.sackMemory;
+  if (settled.monument === undefined) delete settled.monument;
+  const monument = settled.monument ? world.monumentAt[settlementId] : undefined;
   return {
-    state: {
+    // Phase 19: monuments serve whoever holds their town, at once.
+    state: refreshMonuments(world, {
       ...state,
       factions,
       sackMemory,
       settlements: { ...state.settlements, [settlementId]: settled },
       armies: { ...state.armies, [armyId]: { ...army, tile } },
-    },
+    }),
     events: [
       {
         type: 'SettlementCaptured',
@@ -590,6 +596,18 @@ function capture(
         ...(massacre ? { massacred: true as const } : {}),
         coin,
       },
+      ...(monument
+        ? [
+            {
+              type: 'MonumentTaken' as const,
+              monument: monument.id,
+              settlementId,
+              from,
+              to: army.owner,
+              damaged: sack,
+            },
+          ]
+        : []),
     ],
   };
 }

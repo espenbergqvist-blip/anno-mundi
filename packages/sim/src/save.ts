@@ -1,3 +1,4 @@
+import { refreshMonuments, startingMonument } from './monuments/monuments.ts';
 import { GRATITUDE_KINDS, GRUDGE_KINDS } from './diplomacy/memory.ts';
 import { z } from 'zod';
 import { AGENT_KINDS, CLERIC_TASKS } from './agents/agents.ts';
@@ -306,6 +307,27 @@ export const GameStateSchema = z
             .optional(),
           techBonus: z.record(z.string(), z.number().int()).optional(),
           dormant: z.boolean().optional(),
+          monument: z
+            .object({
+              stage: z.union([z.literal(0), z.literal(1), z.literal(2), z.literal(3)]),
+              damaged: z.literal(true).optional(),
+              works: z
+                .object({
+                  kind: z.enum(['build', 'repair']),
+                  by: z.string(),
+                  turnsLeft: z.number().int().min(1),
+                  total: z.number().int().min(1),
+                  cost: z.number().int().min(0),
+                  credit: z.number().int().min(1).optional(),
+                  since: z.number().int().min(0),
+                })
+                .strict()
+                .optional(),
+              credited: z.number().int().min(1).optional(),
+            })
+            .strict()
+            .optional(),
+          wonderBonus: z.record(z.string(), z.number().int()).optional(),
           pilgrimCoin: z.number().int().min(1).optional(),
           holyOrderBp: z.number().int().optional(),
           rally: z
@@ -1176,6 +1198,26 @@ export const MIGRATIONS: Readonly<
     const meta = state['meta'] as Json;
     const migrated: Json = { ...state, meta: { ...meta, saveVersion: 29 } };
     return { ...save, saveVersion: 29, state: migrated, stateHash: hashState(migrated) };
+  },
+  /**
+   * v29 → v30 (Phase 19): the monuments that stood in 1000 stand at their first stage, whoever holds
+   * their town now. Nothing else changes; the others can be begun when their time comes.
+   */
+  29: (save, ctx) => {
+    const state = save['state'] as Json;
+    const meta = state['meta'] as Json;
+    const settlements = { ...(state['settlements'] as Record<string, Json>) };
+    const world = ctx?.world;
+    for (const m of world?.monuments ?? []) {
+      const monument = startingMonument(world!, m.settlement);
+      const st = settlements[m.settlement];
+      if (monument && st && !st['monument']) settlements[m.settlement] = { ...st, monument };
+    }
+    const bare: Json = { ...state, meta: { ...meta, saveVersion: 30 }, settlements };
+    const migrated = world
+      ? (refreshMonuments(world, bare as unknown as GameState) as unknown as Json)
+      : bare;
+    return { ...save, saveVersion: 30, state: migrated, stateHash: hashState(migrated) };
   },
   16: (save) => {
     const state = save['state'] as Json;

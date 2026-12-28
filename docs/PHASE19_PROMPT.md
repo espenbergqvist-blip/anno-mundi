@@ -52,6 +52,13 @@ Don't ask about these again.
 5. **History opens the door but doesn't force it.** A monument can be begun from about 25 years before its historical start. It never appears by itself and may never be built.
 6. **Monuments are never erased.** They can be damaged and repaired.
 
+**Owner's answers after the style sample (28 December 2026; they overrule anything below):**
+
+- The style of cards and models is approved for all 150.
+- Prices are **fixed and heavy**; they do not follow a realm's income. First values: local 60,000, regional 150,000, realm-wide 400,000 (after test games raised to 150,000, 400,000 and 1,000,000). Each monument has one price that never changes; local ones in the smallest towns (size in 1000) cost less. Check them in long games.
+- Monuments stand about 25% bigger on the map.
+- The realm-wide 12 are the most important monuments of the Middle Ages, none in Oceania: Hagia Sophia, Notre-Dame, Great Mosque of Córdoba, Umayyad Mosque, Great Pyramid of Giza, Lalibela, Ulugh Beg Observatory, Brihadisvara, Angkor Wat, Forbidden City, Tōdai-ji, Templo Mayor.
+
 ## 4. Research (W1)
 Study how Crusader Kings III, Europa Universalis IV and the Civilization games choose, place and pace their wonders. Learn principles only: never copy names they invented, texts, numbers, icons, pictures or layouts. A CK3 list to compare for gaps: https://ck3db.com/special-buildings. It appears to have nothing in the Americas or Oceania, so do better there.
 

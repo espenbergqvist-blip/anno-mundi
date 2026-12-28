@@ -34,6 +34,8 @@ import {
   ambitionRulesFrom,
   CrisisFileSchema,
   crisisRulesFrom,
+  monumentRulesFrom,
+  MonumentFileSchema,
   techRulesFrom,
   SettlementFileSchema,
   UnitFileSchema,
@@ -139,6 +141,10 @@ const glob = {
     eager: true,
     import: 'default',
   }) as Glob,
+  monuments: import.meta.glob('../../../data/monuments/*.json', {
+    eager: true,
+    import: 'default',
+  }) as Glob,
   crises: import.meta.glob('../../../data/crises/*.json', {
     eager: true,
     import: 'default',
@@ -208,6 +214,10 @@ export const achievementById = new Map(achievementDefs.map((a) => [a.id, a]));
 export const ambitions = files(glob.ambitions).flatMap((f) => AmbitionFileSchema.parse(f));
 /** Era crises (Phase 15a). */
 export const crises = files(glob.crises).flatMap((f) => CrisisFileSchema.parse(f));
+/** Monuments (Phase 19). */
+export const monuments = byId(files(glob.monuments).flatMap((f) => MonumentFileSchema.parse(f)));
+export const monumentById = new Map(monuments.map((m) => [m.id, m]));
+export const monumentOfTown = new Map(monuments.map((m) => [m.settlement, m]));
 /** Fleets of 1000 (Phase 6b). */
 export const startingFleets = files(glob.fleets).flatMap((f) => StartingFleetFileSchema.parse(f));
 /** Technologies (Phase 7). */
@@ -372,5 +382,7 @@ export function buildGameWorld(map: WorldMap | null = null): World {
     ambitionRules: ambitionRulesFrom(balance),
     crises,
     crisisRules: crisisRulesFrom(balance),
+    monuments,
+    monumentRules: monumentRulesFrom(balance),
   });
 }

@@ -1,0 +1,355 @@
+[
+  {
+    "id": "chan_chan",
+    "name": "Palaces of Chan Chan",
+    "localName": {
+      "lang": "es",
+      "name": "Chan Chan"
+    },
+    "settlement": "chanchan",
+    "region": "americas",
+    "rank": "local",
+    "lat": -8.106,
+    "lon": -79.074,
+    "km": 1,
+    "standing": true,
+    "begun": 850,
+    "finished": 1470,
+    "datesApprox": true,
+    "builder": "Chimú rulers",
+    "kind": "palace",
+    "faiths": ["andean_religion"],
+    "effects": {
+      "main": "mineCoin",
+      "minor": "farmBp"
+    },
+    "why": "Skilled workshops served the royal storehouses, and long canals watered the desert.",
+    "history": "The Chimú capital near the Pacific grew around great walled compounds of adobe, with plazas, storerooms and royal burial platforms. Friezes of fish, birds and waves cover the walls, fed by canals in a desert.",
+    "provenance": {
+      "status": "documented",
+      "sourceIds": ["mon_chan_chan_1"],
+      "note": "[U] Name in the Chimú language is not known. Wall heights are given differently (up to 12 m at Tschudi, more elsewhere)."
+    }
+  },
+  {
+    "id": "cholula_pyramid",
+    "name": "Great Pyramid of Cholula",
+    "localName": {
+      "lang": "nah",
+      "name": "Tlachihualtepētl"
+    },
+    "settlement": "cholula",
+    "region": "americas",
+    "rank": "local",
+    "lat": 19.0575,
+    "lon": -98.3019,
+    "km": 0,
+    "standing": true,
+    "begun": -250,
+    "finished": 750,
+    "datesApprox": true,
+    "builder": null,
+    "kind": "worship",
+    "faiths": ["mesoamerican_religion"],
+    "effects": {
+      "main": "tradeBp",
+      "minor": "orderBp"
+    },
+    "why": "Cholula was a great market town, gathered around its pyramid.",
+    "history": "Built up in stages from about the 3rd century BCE, this adobe pyramid has one of the widest bases of any ever raised. By 1000 it looked like a hill, yet it stayed sacred and people were still buried there.",
+    "provenance": {
+      "status": "documented",
+      "sourceIds": ["mon_cholula_pyramid_1"],
+      "note": "[U] Height figures vary between sources (about 25 m on the page). The later temple of Quetzalcoatl nearby is a different building. No colonial church should be shown."
+    }
+  },
+  {
+    "id": "cliff_palace",
+    "name": "Cliff Palace",
+    "localName": {
+      "lang": "en",
+      "name": "Cliff Palace"
+    },
+    "settlement": "yellow_jacket",
+    "region": "americas",
+    "rank": "local",
+    "lat": 37.1667,
+    "lon": -108.4728,
+    "km": 46,
+    "standing": false,
+    "begun": 1200,
+    "finished": 1280,
+    "datesApprox": true,
+    "builder": "Ancestral Pueblo people",
+    "kind": "city",
+    "faiths": ["north_american_traditions"],
+    "effects": {
+      "main": "wallLevel",
+      "minor": "growthBp"
+    },
+    "why": "A village tucked under the cliff was hard to reach and sheltered its stores.",
+    "history": "Around 1200 the Ancestral Pueblo people built this stone village inside a great sheltering alcove at Mesa Verde, with living rooms, granaries, towers and many kivas. They had moved away by 1300.",
+    "provenance": {
+      "status": "documented",
+      "sourceIds": ["mon_cliff_palace_1"],
+      "note": "[U] It is at Mesa Verde, roughly 50 km or more from Yellow Jacket, in the same cultural region. Yellow Jacket Pueblo itself survives only as low ruins."
+    }
+  },
+  {
+    "id": "el_castillo",
+    "name": "El Castillo",
+    "localName": {
+      "lang": "yua",
+      "name": "Kʼukʼulkaan"
+    },
+    "settlement": "chichenitza",
+    "region": "americas",
+    "rank": "local",
+    "lat": 20.6829,
+    "lon": -88.5686,
+    "km": 0,
+    "standing": true,
+    "begun": 800,
+    "finished": 1000,
+    "datesApprox": true,
+    "builder": null,
+    "kind": "worship",
+    "faiths": ["mesoamerican_religion"],
+    "effects": {
+      "main": "techDiffusionBp",
+      "minor": "prestige"
+    },
+    "why": "Its steps and shadows follow the solar year: a calendar in stone.",
+    "history": "This stepped pyramid honoured Kʼukʼulkan, the Feathered Serpent. Four great stairways lead to the temple, and near the equinoxes the evening light draws a serpent of shadows down one side.",
+    "replaces": "landmark_chichen",
+    "provenance": {
+      "status": "documented",
+      "sourceIds": ["mon_el_castillo_1"],
+      "note": "[U] Building dates span 8th to 12th century; last phase probably 900 to 1000. Whether the shadow effect was planned is unknown. Nine terraces and red paint are from memory."
+    }
+  },
+  {
+    "id": "gate_sun",
+    "name": "Gate of the Sun",
+    "localName": {
+      "lang": "es",
+      "name": "Puerta del Sol"
+    },
+    "settlement": "tiwanaku",
+    "region": "americas",
+    "rank": "local",
+    "lat": -16.5544,
+    "lon": -68.6741,
+    "km": 1,
+    "standing": true,
+    "begun": 500,
+    "finished": 950,
+    "datesApprox": true,
+    "builder": null,
+    "kind": "art",
+    "faiths": ["andean_religion"],
+    "effects": {
+      "main": "farmBp",
+      "minor": "techDiffusionBp"
+    },
+    "why": "Its people farmed the high plain with raised fields and watched the sun for the seasons.",
+    "history": "Cut from a single block of stone, this gateway at Tiwanaku bears a central figure holding staffs, with rays around the head, and rows of winged attendants. The carving may be tied to the calendar.",
+    "provenance": {
+      "status": "documented",
+      "sourceIds": ["mon_gate_sun_1"],
+      "note": "[U] Date within Tiwanaku's span is uncertain. It was found fallen and cracked, and its first position is unknown. Andesite is from memory."
+    }
+  },
+  {
+    "id": "mitla_columns",
+    "name": "Palace of the Columns",
+    "localName": {
+      "lang": "zap",
+      "name": "Lyobaa"
+    },
+    "settlement": "mitla",
+    "region": "americas",
+    "rank": "local",
+    "lat": 16.9272,
+    "lon": -96.3594,
+    "km": 12,
+    "standing": false,
+    "begun": 1300,
+    "finished": 1500,
+    "datesApprox": true,
+    "builder": "Zapotec lords",
+    "kind": "palace",
+    "faiths": ["mesoamerican_religion"],
+    "effects": {
+      "main": "buildCostBp",
+      "minor": "orderBp"
+    },
+    "why": "Masters of fitted stone here passed on a craft of great precision.",
+    "history": "Mitla, called Lyobaa or place of rest, was a sacred centre of the Zapotecs. Its great hall rested on stone columns, and its walls carry mosaics of thousands of cut stones fitted without mortar.",
+    "provenance": {
+      "status": "documented",
+      "sourceIds": ["mon_mitla_columns_1"],
+      "note": "[U] No opened page dates this hall; Late Postclassic 1300 to 1500 comes from a search snippet. Modern coordinates of the group are approximate."
+    }
+  },
+  {
+    "id": "monks_mound",
+    "name": "Monks Mound",
+    "localName": {
+      "lang": "en",
+      "name": "Monks Mound"
+    },
+    "settlement": "cahokia",
+    "region": "americas",
+    "rank": "regional",
+    "lat": 38.6607,
+    "lon": -90.0621,
+    "km": 0,
+    "standing": false,
+    "begun": 900,
+    "finished": 1200,
+    "datesApprox": true,
+    "builder": null,
+    "kind": "city",
+    "faiths": ["north_american_traditions"],
+    "effects": {
+      "main": "prestige",
+      "minor": "tradeBp"
+    },
+    "why": "The great mound and plaza marked Cahokia as a gathering place for far peoples.",
+    "history": "The people of Cahokia carried earth in baskets to build this four-terraced mound, about 30 m high, beside a vast plaza. A large building, perhaps a temple or a leader's house, stood on top.",
+    "provenance": {
+      "status": "documented",
+      "sourceIds": ["mon_monks_mound_1"],
+      "note": "[U] The original name is unknown; the modern name is used. Still being raised in 1000. Palisade and roof form are reconstructions."
+    }
+  },
+  {
+    "id": "pueblo_bonito",
+    "name": "Pueblo Bonito",
+    "localName": {
+      "lang": "es",
+      "name": "Pueblo Bonito"
+    },
+    "settlement": "chaco",
+    "region": "americas",
+    "rank": "local",
+    "lat": 36.0608,
+    "lon": -107.9617,
+    "km": 0,
+    "standing": true,
+    "begun": 850,
+    "finished": 1150,
+    "datesApprox": true,
+    "builder": "Ancestral Pueblo people",
+    "kind": "city",
+    "faiths": ["north_american_traditions"],
+    "effects": {
+      "main": "tradeBp",
+      "minor": "growthBp"
+    },
+    "why": "Roads and gatherings brought goods and people from far off to the great house.",
+    "history": "Built in stages from about 850, this great house in Chaco Canyon held some 800 rooms, up to five storeys high, with many round ceremonial kivas. It was a centre for communities across a wide region.",
+    "provenance": {
+      "status": "documented",
+      "sourceIds": ["mon_pueblo_bonito_1"],
+      "note": "[U] The Spanish name is modern; earlier names are kept by descendant communities. D-shape and sandstone are from memory."
+    }
+  },
+  {
+    "id": "pyramid_niches",
+    "name": "Pyramid of the Niches",
+    "localName": {
+      "lang": "es",
+      "name": "Pirámide de los Nichos"
+    },
+    "settlement": "tajin",
+    "region": "americas",
+    "rank": "local",
+    "lat": 20.448,
+    "lon": -97.378,
+    "km": 0,
+    "standing": true,
+    "begun": 800,
+    "finished": 900,
+    "datesApprox": true,
+    "builder": null,
+    "kind": "worship",
+    "faiths": ["mesoamerican_religion"],
+    "effects": {
+      "main": "techDiffusionBp",
+      "minor": "orderBp"
+    },
+    "why": "Its niches echo the solar year and speak of careful reckoning of time.",
+    "history": "At the heart of El Tajín, seven tiers lined with square niches, about 365 in all, match the days of the solar year. The city flourished until it burned in the early 1200s.",
+    "provenance": {
+      "status": "documented",
+      "sourceIds": ["mon_pyramid_niches_1"],
+      "note": "[U] No opened page dates the pyramid itself; 800 to 900 is an estimate within the city's peak. Height is from search snippets (18 to 20 m)."
+    }
+  },
+  {
+    "id": "sacsayhuaman",
+    "name": "Saqsaywaman",
+    "localName": {
+      "lang": "qu",
+      "name": "Saqsaywaman"
+    },
+    "settlement": "killke",
+    "region": "americas",
+    "rank": "regional",
+    "lat": -13.5078,
+    "lon": -71.9822,
+    "km": 2,
+    "standing": false,
+    "begun": 1440,
+    "finished": null,
+    "datesApprox": true,
+    "builder": "Pachakutiq and successors",
+    "kind": "fortress",
+    "faiths": ["andean_religion"],
+    "effects": {
+      "main": "wallLevel",
+      "minor": "garrisonSlots"
+    },
+    "why": "Massive stepped walls guard the hill above the city.",
+    "history": "Above Cusco, the Inka raised three tiers of walls from huge stones fitted without mortar, some well over 100 tonnes. Thousands of workers served in turns, under Pachakutiq and his successors.",
+    "provenance": {
+      "status": "documented",
+      "sourceIds": ["mon_sacsayhuaman_1"],
+      "note": "[U] Start and finish years are estimates; work may have lasted into the 1500s. Zigzag form and roofs are from memory."
+    }
+  },
+  {
+    "id": "templo_mayor",
+    "name": "Templo Mayor",
+    "localName": {
+      "lang": "nah",
+      "name": "Huēyi Teōcalli"
+    },
+    "settlement": "culhuacan",
+    "region": "americas",
+    "rank": "realm",
+    "lat": 19.4347,
+    "lon": -99.1317,
+    "km": 12,
+    "standing": false,
+    "begun": 1325,
+    "finished": 1487,
+    "datesApprox": false,
+    "builder": "Mexica rulers",
+    "kind": "worship",
+    "faiths": ["mesoamerican_religion"],
+    "effects": {
+      "main": "conversionBp",
+      "minor": "taxBp"
+    },
+    "why": "The great temple was the heart of Mexica worship and received offerings from subject towns.",
+    "history": "The Mexica began their great temple in Tenochtitlan about 1325 and enlarged it many times. Its two shrines honoured Tlaloc, god of rain, and Huitzilopochtli, god of war and the sun.",
+    "provenance": {
+      "status": "documented",
+      "sourceIds": ["mon_templo_mayor_1"],
+      "note": "Stands in Tenochtitlan, about 12 km from Culhuacan. The link is dynastic and from memory. Shrine colours are from memory."
+    }
+  }
+]

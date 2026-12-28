@@ -24,6 +24,28 @@ export interface GarrisonUnit {
   men: number;
 }
 
+/** Phase 19: a town's monument. Absent: nothing stands and nothing is begun. */
+export interface MonumentState {
+  /** Finished stages: 1 foundations (or the old building of 1000), 2 main work, 3 complete. */
+  stage: 0 | 1 | 2 | 3;
+  /** Harmed when the town was sacked: no effect until it is repaired. */
+  damaged?: true;
+  works?: {
+    kind: 'build' | 'repair';
+    /** The realm that pays; if the town changes hands, the work is lost. */
+    by: string;
+    turnsLeft: number;
+    total: number;
+    /** Coin paid (given back if the order is taken back in the same turn). */
+    cost: number;
+    /** Taken off the price for an old landmark. */
+    credit?: number;
+    since: number;
+  };
+  /** Of the old landmark's price, what has been taken off so far. */
+  credited?: number;
+}
+
 export interface SettlementState {
   /** Faction id or 'independent'. */
   owner: string;
@@ -91,6 +113,9 @@ export interface SettlementState {
   dormant?: boolean;
   /** Effects of the owner's technologies (Phase 7), recomputed at the end of each turn. */
   techBonus?: Record<string, number>;
+  /** Phase 19: the town's monument, and what all monuments add here (see `refreshMonuments`). */
+  monument?: MonumentState;
+  wonderBonus?: Record<string, number>;
   /** Phase 18b: coin a year from pilgrims, worked out each New Year. */
   pilgrimCoin?: number;
   /** Phase 18b: order from a holy site, a relic or a religious figure here (bp). */

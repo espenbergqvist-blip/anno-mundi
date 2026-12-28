@@ -1,0 +1,450 @@
+[
+  {
+    "id": "aleppo_citadel",
+    "name": "Citadel of Aleppo",
+    "localName": {
+      "lang": "ar",
+      "name": "Qalʿat Ḥalab"
+    },
+    "settlement": "aleppo",
+    "region": "middle_east",
+    "rank": "local",
+    "lat": 36.1992,
+    "lon": 37.1625,
+    "km": 0,
+    "standing": true,
+    "begun": null,
+    "finished": 1215,
+    "datesApprox": true,
+    "builder": "al-Ẓāhir Ghāzī (rebuilding)",
+    "kind": "fortress",
+    "faiths": [],
+    "effects": {
+      "main": "wallLevel",
+      "minor": "garrisonSlots"
+    },
+    "why": "A moat, stone slope and strong gate make the city far harder to take.",
+    "history": "A fortified mound in the heart of Aleppo, sacred and defended since ancient times. The Ayyubid ruler al-Ẓāhir Ghāzī rebuilt it around 1200, deepening the moat, facing the slope with stone and raising a great gateway.",
+    "provenance": {
+      "status": "documented",
+      "sourceIds": ["mon_aleppo_citadel_1"],
+      "note": "[U] The hill was fortified long before 1000, so begun is left null. 1215 is the end of Ghāzī's reign, not a recorded completion. The upper part of the gatehouse is later Mamluk work."
+    }
+  },
+  {
+    "id": "ani_walls",
+    "name": "Walls of Ani",
+    "localName": {
+      "lang": "hy",
+      "name": "Anii parispner"
+    },
+    "settlement": "ani",
+    "region": "middle_east",
+    "rank": "local",
+    "lat": 40.5075,
+    "lon": 43.5728,
+    "km": 0,
+    "standing": true,
+    "begun": 977,
+    "finished": 989,
+    "datesApprox": false,
+    "builder": "King Smbat II of the Bagratids",
+    "kind": "fortress",
+    "faiths": [],
+    "effects": {
+      "main": "wallLevel",
+      "minor": "garrisonSlots"
+    },
+    "why": "A double wall with close-set towers lets a small garrison hold the capital.",
+    "history": "King Smbat II enclosed the growing Armenian capital with new walls between 977 and 989. A double line with round towers guards the north, the one side without ravines. Later rulers and townspeople raised and strengthened them.",
+    "provenance": {
+      "status": "documented",
+      "sourceIds": ["mon_ani_walls_1", "mon_ani_walls_2"],
+      "note": "Much of what survives is later heightening, and how much of the double line and towers dates to 977-989 is not clear. The Courtauld page calls the stone basalt; it is often called tuff. The coordinates are for the site as a whole, south of the walls."
+    }
+  },
+  {
+    "id": "divrigi_mosque_hospital",
+    "name": "Divriği Mosque and Hospital",
+    "localName": {
+      "lang": "tr",
+      "name": "Divriği Ulu Camii ve Darüşşifası"
+    },
+    "settlement": "sebasteia",
+    "region": "middle_east",
+    "rank": "local",
+    "lat": 39.3713,
+    "lon": 38.1218,
+    "km": 103,
+    "standing": false,
+    "begun": 1228,
+    "finished": 1229,
+    "datesApprox": true,
+    "builder": "Aḥmad Shāh and Tūrān Malik",
+    "kind": "health",
+    "faiths": ["sunni_islam", "shia_islam", "ibadi_islam"],
+    "effects": {
+      "main": "healthBp",
+      "minor": "agentSkill"
+    },
+    "why": "A house of healing joined to the mosque cares for the sick and trains carers.",
+    "history": "The Mengujekid ruler Aḥmad Shāh built a mosque at Divriği, and Tūrān Malik founded a hospital joined to it. The stone portals carry some of the deepest and most inventive carving of the age.",
+    "provenance": {
+      "status": "documented",
+      "sourceIds": ["mon_divrigi_mosque_hospital_1", "mon_divrigi_mosque_hospital_2"],
+      "note": "[U] Divriği is in Sivas province but well over 100 km from the city, and was then a separate Mengujekid seat. The minaret is partly later work."
+    }
+  },
+  {
+    "id": "gelati_monastery",
+    "name": "Gelati Monastery",
+    "localName": {
+      "lang": "ka",
+      "name": "Gelatis monasteri"
+    },
+    "settlement": "kutaisi",
+    "region": "middle_east",
+    "rank": "local",
+    "lat": 42.2947,
+    "lon": 42.7681,
+    "km": 6,
+    "standing": false,
+    "begun": 1106,
+    "finished": 1130,
+    "datesApprox": false,
+    "builder": "King David IV",
+    "kind": "learning",
+    "faiths": ["eastern_orthodox"],
+    "effects": {
+      "main": "techDiffusionBp",
+      "minor": "conversionBp"
+    },
+    "why": "Its academy gathers scholars and copies books in the service of the church.",
+    "history": "King David IV, called the Builder, founded Gelati on a hill near Kutaisi as a monastery and academy. Scholars and scribes gathered there, and his son Demetrius I completed the great church in 1130.",
+    "provenance": {
+      "status": "documented",
+      "sourceIds": ["mon_gelati_monastery_1"],
+      "note": "The side churches and bell tower are 13th century. Roof colour and academy form in the shape field are from memory."
+    }
+  },
+  {
+    "id": "isfahan_friday_mosque",
+    "name": "Friday Mosque of Isfahan",
+    "localName": {
+      "lang": "fa",
+      "name": "Masjed-e Jāmeʿ-ye Eṣfahān"
+    },
+    "settlement": "isfahan",
+    "region": "middle_east",
+    "rank": "regional",
+    "lat": 32.6697,
+    "lon": 51.6853,
+    "km": 3,
+    "standing": true,
+    "begun": 771,
+    "finished": 1121,
+    "datesApprox": true,
+    "builder": "Abbasid, Buyid and Seljuq patrons",
+    "kind": "worship",
+    "faiths": ["sunni_islam", "shia_islam", "ibadi_islam"],
+    "effects": {
+      "main": "orderBp",
+      "minor": "buildCostBp"
+    },
+    "why": "A shared place of prayer steadies the city, and its vaults taught builders much.",
+    "history": "The city's Friday mosque grew over centuries. In the 1080s the Seljuq viziers Niẓām al-Mulk and Tāj al-Mulk added two daring brick domes, and soon four great iwans faced the courtyard, a plan copied far and wide.",
+    "provenance": {
+      "status": "documented",
+      "sourceIds": ["mon_isfahan_friday_mosque_1"],
+      "note": "[U] The building has no single date. 771 is the first mosque; 1121 marks the fire before the four-iwan rebuilding, finished in the following years. Present minarets and most tile are later."
+    }
+  },
+  {
+    "id": "krak_des_chevaliers",
+    "name": "Krak des Chevaliers",
+    "localName": {
+      "lang": "ar",
+      "name": "Qalʿat al-Ḥiṣn"
+    },
+    "settlement": "hims",
+    "region": "middle_east",
+    "rank": "regional",
+    "lat": 34.757,
+    "lon": 36.2947,
+    "km": 38,
+    "standing": false,
+    "begun": 1142,
+    "finished": 1250,
+    "datesApprox": true,
+    "builder": "Mirdasids, then Knights Hospitaller",
+    "kind": "fortress",
+    "faiths": ["latin_christianity", "sunni_islam", "shia_islam"],
+    "effects": {
+      "main": "garrisonSlots",
+      "minor": "wallLevel"
+    },
+    "why": "Deep stores and double walls let a garrison live here cheaply and safely.",
+    "history": "A castle on a hill west of Homs, begun by a Mirdasid emir and rebuilt by the Knights Hospitaller from 1142. Two rings of walls, round towers and a great sloping base made it one of the strongest castles of its age.",
+    "provenance": {
+      "status": "documented",
+      "sourceIds": ["mon_krak_des_chevaliers_1"],
+      "note": "[U] About 40 km from Homs. The finishing year is an estimate: the outer walls are 13th century. Mamluk additions came after 1271. A smaller fort of 1031 stood here first; the castle known today was begun in 1142."
+    }
+  },
+  {
+    "id": "mustansiriya",
+    "name": "Mustansiriya Madrasa",
+    "localName": {
+      "lang": "ar",
+      "name": "al-Madrasa al-Mustanṣiriyya"
+    },
+    "settlement": "baghdad",
+    "region": "middle_east",
+    "rank": "regional",
+    "lat": 33.3385,
+    "lon": 44.3896,
+    "km": 4,
+    "standing": false,
+    "begun": 1227,
+    "finished": 1233,
+    "datesApprox": false,
+    "builder": "Caliph al-Mustanṣir",
+    "kind": "learning",
+    "faiths": ["sunni_islam", "shia_islam", "ibadi_islam"],
+    "effects": {
+      "main": "techDiffusionBp",
+      "minor": "agentSkill"
+    },
+    "why": "A great library and many teachers train scholars and spread learning.",
+    "history": "Caliph al-Mustanṣir founded this college on the Tigris. The four Sunni schools of law each had a place in it, beside medicine and mathematics, a library, a hospital and lodgings for students.",
+    "provenance": {
+      "status": "documented",
+      "sourceIds": ["mon_mustansiriya_1"],
+      "note": "Founding is often given as 1227, the formal opening as 1233; the page gives both. Proportions in the shape field are estimates from memory."
+    }
+  },
+  {
+    "id": "persepolis",
+    "name": "Persepolis",
+    "localName": {
+      "lang": "fa",
+      "name": "Takht-e Jamshīd"
+    },
+    "settlement": "shiraz",
+    "region": "middle_east",
+    "rank": "local",
+    "lat": 29.935,
+    "lon": 52.89,
+    "km": 50,
+    "standing": true,
+    "begun": -519,
+    "finished": null,
+    "datesApprox": true,
+    "builder": "Darius I and his successors",
+    "kind": "palace",
+    "faiths": [],
+    "effects": {
+      "main": "prestige",
+      "minor": "pilgrimCoin"
+    },
+    "why": "Claiming the seat of ancient kings brings honour and visitors.",
+    "history": "Darius I and his heirs raised these palaces on a great stone terrace. Fire ruined them in antiquity, yet columns and reliefs stood on. The Buyid ruler ʿAḍud al-Dawla had the old writing read to him and left his own.",
+    "provenance": {
+      "status": "documented",
+      "sourceIds": ["mon_persepolis_1", "mon_persepolis_2", "mon_persepolis_3"],
+      "note": "[U] About 60 km from Shiraz. Persepolis was built c. 550 to 330 BCE; 519 BCE is the start of a great stairway. It is shown as a ruin. Capital and column details are from memory."
+    }
+  },
+  {
+    "id": "petra",
+    "name": "Petra",
+    "localName": {
+      "lang": "ar",
+      "name": "al-Batrāʾ"
+    },
+    "settlement": "ayla",
+    "region": "middle_east",
+    "rank": "local",
+    "lat": 30.3286,
+    "lon": 35.4419,
+    "km": 98,
+    "standing": true,
+    "begun": -400,
+    "finished": null,
+    "datesApprox": true,
+    "builder": "Nabataean kings",
+    "kind": "city",
+    "faiths": [],
+    "effects": {
+      "main": "tradeBp",
+      "minor": "pilgrimCoin"
+    },
+    "why": "The old caravan city recalls the trade road to the Red Sea and draws visitors.",
+    "history": "The Nabataeans carved their capital into rose sandstone north of Ayla and grew rich on caravan trade reaching the Red Sea. Tall tomb fronts cut from the cliffs still stood long after most people had left.",
+    "provenance": {
+      "status": "documented",
+      "sourceIds": ["mon_petra_1", "mon_petra_2"],
+      "note": "[U] Petra is about 100 km from Aqaba; the link is Nabataean rule and trade with Aila. Founding date is very uncertain. A nearer choice would be the island castle on Pharaoh's Island, whose first builder sources dispute."
+    }
+  },
+  {
+    "id": "sanaa_great_mosque",
+    "name": "Great Mosque of Ṣanʿāʾ",
+    "localName": {
+      "lang": "ar",
+      "name": "al-Jāmiʿ al-Kabīr bi-Ṣanʿāʾ"
+    },
+    "settlement": "sanaa",
+    "region": "middle_east",
+    "rank": "local",
+    "lat": 15.353,
+    "lon": 44.215,
+    "km": 1,
+    "standing": true,
+    "begun": 630,
+    "finished": 715,
+    "datesApprox": true,
+    "builder": "Early Muslims; enlarged by al-Walīd I",
+    "kind": "worship",
+    "faiths": ["sunni_islam", "shia_islam", "ibadi_islam"],
+    "effects": {
+      "main": "conversionBp",
+      "minor": "orderBp"
+    },
+    "why": "One of Islam's oldest mosques is a centre of teaching and calm.",
+    "history": "Tradition holds that this mosque was founded in the Prophet's lifetime, and the Umayyad caliph al-Walīd I enlarged it. Its halls reuse older stones and carry carved and painted wooden ceilings, later enriched by Queen Arwā.",
+    "provenance": {
+      "status": "documented",
+      "sourceIds": ["mon_sanaa_great_mosque_1"],
+      "note": "[U] Founding date is uncertain (about 630 to 633). The western minaret is 12th century and the courtyard pavilion 16th century. Minaret caps are described from memory."
+    }
+  },
+  {
+    "id": "sanjar_mausoleum",
+    "name": "Mausoleum of Sultan Sanjar",
+    "localName": {
+      "lang": "fa",
+      "name": "Ārāmgāh-e Solṭān Sanjar"
+    },
+    "settlement": "merv",
+    "region": "middle_east",
+    "rank": "local",
+    "lat": 37.6643,
+    "lon": 62.1637,
+    "km": 2,
+    "standing": false,
+    "begun": null,
+    "finished": 1157,
+    "datesApprox": true,
+    "builder": "Muḥammad ibn ʿAzīz of Sarakhs",
+    "kind": "tomb",
+    "faiths": ["sunni_islam", "shia_islam", "ibadi_islam"],
+    "effects": {
+      "main": "prestige",
+      "minor": "distanceCutBp"
+    },
+    "why": "The sultan's tomb recalls a realm ruled from Marv and lends it weight.",
+    "history": "The tomb of the Seljuq sultan Sanjar stood at the heart of Marv, one of the great cities of its day. A square brick hall carried a gallery and a double dome whose glazed outer shell was famous from far off.",
+    "provenance": {
+      "status": "documented",
+      "sourceIds": ["mon_sanjar_mausoleum_1"],
+      "note": "[U] 1157 is the year of Sanjar's death; start and finish are not firmly recorded. The outer dome is lost, so its exact form is a reconstruction."
+    }
+  },
+  {
+    "id": "soltaniyeh_dome",
+    "name": "Dome of Soltaniyeh",
+    "localName": {
+      "lang": "fa",
+      "name": "Gonbad-e Solṭāniyeh"
+    },
+    "settlement": "zanjan",
+    "region": "middle_east",
+    "rank": "local",
+    "lat": 36.434,
+    "lon": 48.796,
+    "km": 39,
+    "standing": false,
+    "begun": 1307,
+    "finished": 1313,
+    "datesApprox": true,
+    "builder": "Öljaitü, Ilkhan",
+    "kind": "tomb",
+    "faiths": ["sunni_islam", "shia_islam", "ibadi_islam"],
+    "effects": {
+      "main": "prestige",
+      "minor": "buildCostBp"
+    },
+    "why": "A towering dome shows a ruler's reach and advances the builder's craft.",
+    "history": "The Ilkhan Öljaitü raised this tomb in his new capital of Solṭāniyeh, near Zanjān. Its double-shelled brick dome, about 50 metres high and ringed by eight slender minarets, is a landmark in the history of building.",
+    "provenance": {
+      "status": "documented",
+      "sourceIds": ["mon_soltaniyeh_dome_1", "mon_soltaniyeh_dome_2"],
+      "note": "[U] Dates given vary between 1302 to 1312 (UNESCO, seen only in a search summary) and 1307 to 1313. The draft's 1302 is one of these. About 40 km from Zanjan."
+    }
+  },
+  {
+    "id": "sultan_han",
+    "name": "Sultan Han Caravanserai",
+    "localName": {
+      "lang": "tr",
+      "name": "Sultan Hanı"
+    },
+    "settlement": "iconium",
+    "region": "middle_east",
+    "rank": "local",
+    "lat": 38.2478,
+    "lon": 33.5467,
+    "km": 102,
+    "standing": false,
+    "begun": 1229,
+    "finished": 1229,
+    "datesApprox": false,
+    "builder": "Sultan Kayqubad I",
+    "kind": "market",
+    "faiths": [],
+    "effects": {
+      "main": "tradeBp",
+      "minor": "roadLevel"
+    },
+    "why": "A safe inn on the Konya road keeps caravans moving.",
+    "history": "Sultan Kayqubād I built this great caravanserai on the road linking Konya with Persia. Behind a carved marble portal lie a summer court with a small raised mosque and a vaulted winter hall for merchants and their animals.",
+    "provenance": {
+      "status": "documented",
+      "sourceIds": ["mon_sultan_han_1"],
+      "note": "About 100 km from Konya, towards Aksaray. Restored and extended in 1278 after a fire."
+    }
+  },
+  {
+    "id": "umayyad_mosque",
+    "name": "Umayyad Mosque",
+    "localName": {
+      "lang": "ar",
+      "name": "al-Jāmiʿ al-Umawī"
+    },
+    "settlement": "damascus",
+    "region": "middle_east",
+    "rank": "realm",
+    "lat": 33.5114,
+    "lon": 36.3067,
+    "km": 2,
+    "standing": true,
+    "begun": 706,
+    "finished": 715,
+    "datesApprox": false,
+    "builder": "Caliph al-Walīd I",
+    "kind": "worship",
+    "faiths": ["sunni_islam", "shia_islam", "ibadi_islam"],
+    "effects": {
+      "main": "techDiffusionBp",
+      "minor": "prestige"
+    },
+    "why": "Teaching circles met in its halls for centuries.",
+    "history": "Caliph al-Walīd I built this great mosque inside the walls of an ancient sacred precinct. A broad marble court, a long prayer hall and vast gold mosaics made it a model for mosques in many lands.",
+    "provenance": {
+      "status": "documented",
+      "sourceIds": ["mon_umayyad_mosque_1"],
+      "note": "Completion is given as 711 or 715. The present stone dome and much of the upper minarets are later than 1000."
+    }
+  }
+]

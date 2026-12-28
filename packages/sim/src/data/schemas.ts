@@ -924,6 +924,34 @@ export const EffectSchema = z
   .object({ kind: z.enum(EFFECT_KINDS), value: z.number().int() })
   .strict();
 
+/**
+ * Phase 19: what a monument can do. The building effects (all but recruitment places) and six kinds
+ * of their own.
+ */
+export const MONUMENT_EFFECT_KINDS = [
+  'taxBp',
+  'tradeBp',
+  'farmBp',
+  'growthBp',
+  'healthBp',
+  'orderBp',
+  'conversionBp',
+  'mineCoin',
+  'roadLevel',
+  'portLevel',
+  'wallLevel',
+  'garrisonSlots',
+  'techDiffusionBp',
+  'distanceCutBp',
+  'prestige', // goodwill of the other realms, attitude points
+  'pilgrimCoin', // coin a year from visitors
+  'agentSkill', // skill points of agents trained in the town
+  'buildCostBp', // cheaper ordinary buildings, basis points
+  'shipCostBp', // cheaper ships, basis points
+  'armyUpkeepBp', // cheaper soldiers in the town, basis points
+] as const;
+export type MonumentEffectKind = (typeof MONUMENT_EFFECT_KINDS)[number];
+
 export const BuildingLevelSchema = z
   .object({
     level: z.number().int().min(1).max(6),
@@ -1566,3 +1594,92 @@ export const CrisisSchema = z
   .refine((c) => c.yearFrom <= c.yearTo, { message: 'yearFrom must not exceed yearTo' });
 export type Crisis = z.infer<typeof CrisisSchema>;
 export const CrisisFileSchema = z.array(CrisisSchema);
+
+/** Phase 19: the regions of the monuments, with how many each has (the build fails if one is off). */
+export const MONUMENT_REGIONS = {
+  oceania: 6,
+  americas: 11,
+  sub_saharan_africa: 12,
+  north_africa: 9,
+  middle_east: 14,
+  central_asia: 8,
+  south_asia: 22,
+  southeast_asia: 11,
+  east_asia: 26,
+  europe: 31,
+} as const;
+export type MonumentRegion = keyof typeof MONUMENT_REGIONS;
+export const MONUMENT_KINDS = [
+  'worship',
+  'fortress',
+  'learning',
+  'palace',
+  'art',
+  'city',
+  'tomb',
+  'water',
+  'ruin',
+  'tower',
+  'health',
+  'market',
+  'bridge',
+  'theatre',
+] as const;
+export type MonumentRank = 'local' | 'regional' | 'realm';
+
+/** Phase 19: a great building of history that one town can raise, or already has. */
+export const MonumentSchema = z
+  .object({
+    id: IdSchema,
+    name: z.string().min(1),
+    localName: LocalNameSchema.nullable(),
+    settlement: IdSchema,
+    region: z.enum([
+      'oceania',
+      'americas',
+      'sub_saharan_africa',
+      'north_africa',
+      'middle_east',
+      'central_asia',
+      'south_asia',
+      'southeast_asia',
+      'east_asia',
+      'europe',
+    ] satisfies MonumentRegion[]),
+    /** How far it is felt: its town, the towns around, the whole realm. */
+    rank: z.enum(['local', 'regional', 'realm']),
+    lat: z.number().min(-90).max(90),
+    lon: z.number().min(-180).max(180),
+    /** From the real site to the town, kilometres. */
+    km: z.number().int().min(0).max(120),
+    /** Stood in 1000: its first stage is there at the start. */
+    standing: z.boolean(),
+    /** Years (negative: BCE); null when unknown. */
+    begun: z.number().int().nullable(),
+    finished: z.number().int().nullable(),
+    datesApprox: z.boolean(),
+    /** Who had it built; null when unknown. */
+    builder: z.string().min(1).nullable(),
+    kind: z.enum(MONUMENT_KINDS),
+    /** Faiths it fits; none: anyone may raise it. */
+    faiths: z.array(IdSchema),
+    effects: z
+      .object({
+        main: z.enum(MONUMENT_EFFECT_KINDS),
+        minor: z.enum(MONUMENT_EFFECT_KINDS).nullable(),
+      })
+      .strict(),
+    /** Why the effect fits its history. */
+    why: z.string().min(10).max(140),
+    history: z.string().min(40).max(320),
+    /** The realm landmark that was the same building (it is no longer offered). */
+    replaces: IdSchema.optional(),
+    requiresTech: IdSchema.optional(),
+    provenance: ProvenanceSchema,
+  })
+  .strict()
+  .refine((m) => m.standing || m.begun !== null || m.finished !== null, {
+    message: 'a monument not standing in 1000 needs a year',
+  });
+export type Monument = z.infer<typeof MonumentSchema>;
+export const MonumentFileSchema = z.array(MonumentSchema);

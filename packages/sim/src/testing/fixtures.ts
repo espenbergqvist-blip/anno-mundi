@@ -7,6 +7,7 @@ import {
   type Settlement,
   type Unit,
   type Culture,
+  type Monument,
 } from '../data/schemas.ts';
 import { characterRulesFrom } from '../characters/rules.ts';
 import { armyRulesFrom, economyRulesFrom, type EconomyRules } from '../economy/rules.ts';
@@ -23,6 +24,7 @@ import {
 } from '../data/mapFormat.ts';
 import { NO_SNOW } from '../climate.ts';
 import { buildWorld, type World, type WorldMap } from '../economy/world.ts';
+import { monumentRulesFrom } from '../monuments/rules.ts';
 import { newGame } from '../newGame.ts';
 import type { GameState } from '../state.ts';
 
@@ -261,7 +263,10 @@ const testNames = [
   },
 ];
 
-export function testWorld(withRules: EconomyRules = rules): World {
+export function testWorld(
+  withRules: EconomyRules = rules,
+  extra: Partial<Parameters<typeof buildWorld>[0]> = {},
+): World {
   return buildWorld({
     rules: withRules,
     settlements,
@@ -294,8 +299,38 @@ export function testWorld(withRules: EconomyRules = rules): World {
     independent: { spawnChanceBp: 0, maxPerRegion: 1 },
     names: testNames,
     characterRules: characterRulesFrom(balance),
+    ...extra,
   });
 }
+
+/** Phase 19: a monument for the test world. */
+export function testMonument(settlement: string, o: Partial<Monument> = {}): Monument {
+  return {
+    id: `m_${settlement}`,
+    name: `Monument of ${settlement}`,
+    localName: null,
+    settlement,
+    region: 'europe',
+    rank: 'local',
+    lat: 40,
+    lon: 10,
+    km: 0,
+    standing: false,
+    begun: 1000,
+    finished: 1050,
+    datesApprox: false,
+    builder: null,
+    kind: 'tower',
+    faiths: [],
+    effects: { main: 'orderBp', minor: null },
+    why: 'A test effect.',
+    history: 'A monument used by unit tests, and by nothing else in the game.',
+    provenance: est,
+    ...o,
+  };
+}
+export const monumentWorld = (monuments: Monument[]): World =>
+  testWorld(rules, { monuments, monumentRules: monumentRulesFrom(balance) });
 
 export function testGame(
   world = testWorld(),

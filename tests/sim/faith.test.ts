@@ -392,7 +392,13 @@ describe('religious life (Phase 18b)', { timeout: 60_000 }, () => {
       expect(inc.pilgrims).toBeGreaterThan(0);
       expect(inc.pilgrims).toBeLessThanOrEqual(world.faith.pilgrimCap[2]! * 3);
       expect(inc.net).toBe(
-        inc.tax + inc.trade + inc.farming + inc.mining + inc.pilgrims - inc.corruption,
+        inc.tax +
+          inc.trade +
+          inc.farming +
+          inc.mining +
+          inc.pilgrims +
+          inc.visitors -
+          inc.corruption,
       );
       expect(
         orderBreakdown(world, base.settlements, base.factions, 'jerusalem').holy,

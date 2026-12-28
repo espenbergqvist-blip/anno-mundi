@@ -17,6 +17,7 @@ import { inContact } from './diplomacy/reach.ts';
 import { launchShip } from './military/fleets.ts';
 import { EMPTY_FAITH } from './religion/faithState.ts';
 import { startFaith } from './religion/faith.ts';
+import { refreshMonuments, startingMonument } from './monuments/monuments.ts';
 import { refreshTechBonus, startingTechs } from './tech/tech.ts';
 import type { Campaign } from './victory.ts';
 import { inCulture } from './culture.ts';
@@ -87,6 +88,7 @@ export function initialSettlement(
   // Dormant (uninhabited) settlements have no garrison until they are settled (Phase 7).
   if (levy && !s.dormant)
     for (let i = 0; i < count; i++) garrison.push({ unit: levy, men: world.units[levy]!.men });
+  const monument = startingMonument(world, id);
   const religion: Record<string, number> = {};
   for (const r of sortedIds(s.religionShares)) religion[r] = s.religionShares[r]!;
   return {
@@ -110,6 +112,7 @@ export function initialSettlement(
     builtThisYear: 0,
     infiltrated: null,
     ...(s.dormant ? { dormant: true } : {}),
+    ...(monument ? { monument } : {}),
   };
 }
 
@@ -220,6 +223,7 @@ export function newGame(world: World, config: NewGameConfig): GameState {
   for (const f of sortedIds(placed.factions))
     withTech[f] = { ...placed.factions[f]!, techs: startingTechs(world, f) };
   // Phase 18b: religious leaders, holy sites and the first year's pilgrims.
+  placed = refreshMonuments(world, placed);
   placed = refreshTechBonus(world, startFaith(world, { ...placed, factions: withTech }));
   // Fleets of 1000 are ready to sail on the first turn.
   const fleets: GameState['fleets'] = {};

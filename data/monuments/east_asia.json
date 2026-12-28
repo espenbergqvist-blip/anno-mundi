@@ -1,0 +1,846 @@
+[
+  {
+    "id": "bulguksa",
+    "name": "Bulguksa",
+    "localName": {
+      "lang": "ko",
+      "name": "Bulguksa"
+    },
+    "settlement": "gyeongju",
+    "region": "east_asia",
+    "rank": "local",
+    "lat": 35.79,
+    "lon": 129.332,
+    "km": 12,
+    "standing": true,
+    "begun": 751,
+    "finished": 774,
+    "datesApprox": false,
+    "builder": "Kim Daeseong; completed by the Silla court",
+    "kind": "worship",
+    "faiths": ["buddhism"],
+    "effects": {
+      "main": "orderBp",
+      "minor": "techDiffusionBp"
+    },
+    "why": "Built for the peace of the kingdom, with fine stonework and learned monks.",
+    "history": "Begun in 751 by the minister Kim Daeseong in memory of his parents and finished by the Silla court, the temple sets out a Buddha land in stone. Its stair bridges and the pagodas Dabotap and Seokgatap are masterpieces.",
+    "provenance": {
+      "status": "documented",
+      "sourceIds": ["mon_bulguksa_1"],
+      "note": "The temple records give an earlier small temple of 528. The wooden halls today are later rebuildings."
+    }
+  },
+  {
+    "id": "cloud_rock_pagoda",
+    "name": "Cloud Rock Pagoda",
+    "localName": {
+      "lang": "zh",
+      "name": "Yúnyán Sì Tǎ"
+    },
+    "settlement": "suzhou",
+    "region": "east_asia",
+    "rank": "local",
+    "lat": 31.338,
+    "lon": 120.576,
+    "km": 6,
+    "standing": true,
+    "begun": 959,
+    "finished": 961,
+    "datesApprox": false,
+    "builder": "Built under the Wuyue rulers",
+    "kind": "worship",
+    "faiths": ["buddhism", "chinese_religion"],
+    "effects": {
+      "main": "pilgrimCoin",
+      "minor": "orderBp"
+    },
+    "why": "The temple on Tiger Hill drew visitors and was a cherished mark of the town.",
+    "history": "Built on Tiger Hill around 960, in the last years of Wuyue rule over Suzhou, this seven-storey octagonal pagoda copies timber forms in masonry. Uneven ground has made it lean, so that its top now stands more than 2 m out of true.",
+    "provenance": {
+      "status": "documented",
+      "sourceIds": [
+        "mon_cloud_rock_pagoda_1",
+        "mon_cloud_rock_pagoda_2",
+        "mon_cloud_rock_pagoda_3"
+      ],
+      "note": "Start is disputed: 959 (China Daily) or 907 (Wikipedia). The top storey was rebuilt in the 17th century. The lean grew over time."
+    }
+  },
+  {
+    "id": "dujiangyan",
+    "name": "Dujiangyan Waterworks",
+    "localName": {
+      "lang": "zh",
+      "name": "Dūjiāngyàn"
+    },
+    "settlement": "chengdu",
+    "region": "east_asia",
+    "rank": "regional",
+    "lat": 31.002,
+    "lon": 103.606,
+    "km": 58,
+    "standing": true,
+    "begun": -256,
+    "finished": null,
+    "datesApprox": true,
+    "builder": "Li Bing, governor of Shu for the state of Qin",
+    "kind": "water",
+    "faiths": [],
+    "effects": {
+      "main": "farmBp",
+      "minor": "healthBp"
+    },
+    "why": "Its channels watered the Chengdu Plain and held back the yearly floods.",
+    "history": "Around 256 BCE Li Bing of the Qin state split the Min River without damming it. A pointed levee, a spillway and a channel cut through rock control floods and water the Chengdu Plain. Much repaired, the system still works today.",
+    "provenance": {
+      "status": "documented",
+      "sourceIds": ["mon_dujiangyan_1"],
+      "note": "[U] Date of about 256 BCE is approximate and there is no single finishing year. Coordinates are from model knowledge."
+    }
+  },
+  {
+    "id": "fogong_pagoda",
+    "name": "Yingxian Wooden Pagoda",
+    "localName": {
+      "lang": "zh",
+      "name": "Yìngxiàn Mùtǎ"
+    },
+    "settlement": "yingzhou",
+    "region": "east_asia",
+    "rank": "local",
+    "lat": 39.565,
+    "lon": 113.182,
+    "km": 2,
+    "standing": false,
+    "begun": null,
+    "finished": 1056,
+    "datesApprox": true,
+    "builder": "Credited to Emperor Daozong of the Liao",
+    "kind": "worship",
+    "faiths": ["buddhism", "chinese_religion"],
+    "effects": {
+      "main": "conversionBp",
+      "minor": "prestige"
+    },
+    "why": "A vast timber shrine that showed the Liao court's devotion to Buddhism.",
+    "history": "Raised in 1056 under the Liao, this tower is built of timber with no stone core. It looks five storeys high but holds four hidden floors between them. About 67 m tall, it has stood through centuries of earthquakes.",
+    "replaces": "landmark_liao",
+    "provenance": {
+      "status": "documented",
+      "sourceIds": ["mon_fogong_pagoda_1", "mon_fogong_pagoda_2"],
+      "note": "[U] A local gazetteer credits a monk named Tian instead of the emperor. Start year unknown."
+    }
+  },
+  {
+    "id": "forbidden_city",
+    "name": "Forbidden City",
+    "localName": {
+      "lang": "zh",
+      "name": "Zǐjìnchéng"
+    },
+    "settlement": "yanjing",
+    "region": "east_asia",
+    "rank": "realm",
+    "lat": 39.916,
+    "lon": 116.391,
+    "km": 2,
+    "standing": false,
+    "begun": 1406,
+    "finished": 1420,
+    "datesApprox": false,
+    "builder": "The Yongle Emperor of the Ming",
+    "kind": "palace",
+    "faiths": [],
+    "effects": {
+      "main": "prestige",
+      "minor": "distanceCutBp"
+    },
+    "why": "The throne at the centre of a vast realm raised its standing and drew the provinces to it.",
+    "history": "The Yongle Emperor had this walled palace built when he moved the Ming capital to Beijing. It is said to have taken over a million workers. Its timber halls on marble terraces under yellow tiles served emperors for centuries.",
+    "provenance": {
+      "status": "documented",
+      "sourceIds": ["mon_forbidden_city_1"],
+      "note": "Built from 1406 to 1420. Many halls were rebuilt after fires; the shape describes the Ming layout."
+    }
+  },
+  {
+    "id": "gaocheng_observatory",
+    "name": "Gaocheng Observatory",
+    "localName": {
+      "lang": "zh",
+      "name": "Guānxīng Tái"
+    },
+    "settlement": "ruzhou",
+    "region": "east_asia",
+    "rank": "regional",
+    "lat": 34.403,
+    "lon": 113.141,
+    "km": 38,
+    "standing": false,
+    "begun": 1276,
+    "finished": 1276,
+    "datesApprox": true,
+    "builder": "Kublai Khan; Guo Shoujing and Wang Xun",
+    "kind": "learning",
+    "faiths": [],
+    "effects": {
+      "main": "techDiffusionBp",
+      "minor": "farmBp"
+    },
+    "why": "Careful measurement of the sun gave scholars and farmers a better calendar.",
+    "history": "A brick and stone observatory built under Kublai Khan by the astronomers Guo Shoujing and Wang Xun. Its tower and long ground scale measured the noon shadow of the sun, helping to fix a new and very accurate calendar.",
+    "provenance": {
+      "status": "documented",
+      "sourceIds": ["mon_gaocheng_observatory_1"],
+      "note": "[U] The site is near Dengfeng, some 60-80 km from Ruzhou (distance from memory), in the same central Henan region. If a monument inside Ruzhou is wanted, the Tang pagoda of Fengxue Temple is the alternative (not researched). Construction may have run to 1279."
+    }
+  },
+  {
+    "id": "haeinsa",
+    "name": "Haeinsa and its Woodblocks",
+    "localName": {
+      "lang": "ko",
+      "name": "Haeinsa Palman Daejanggyeong"
+    },
+    "settlement": "sangju",
+    "region": "east_asia",
+    "rank": "regional",
+    "lat": 35.8,
+    "lon": 128.1,
+    "km": 68,
+    "standing": true,
+    "begun": 802,
+    "finished": 1248,
+    "datesApprox": true,
+    "builder": "Silla court; woodblocks ordered by King Gojong",
+    "kind": "learning",
+    "faiths": ["buddhism"],
+    "effects": {
+      "main": "techDiffusionBp",
+      "minor": "conversionBp"
+    },
+    "why": "A complete, carefully carved canon served scholars and printers.",
+    "history": "Haeinsa was founded in 802 on Mount Gaya. King Gojong ordered over 80,000 printing blocks of the Buddhist canon, carved from 1237 to seek protection from Mongol attack. Moved here in 1398, they remain in airy wooden halls.",
+    "replaces": "landmark_goryeo",
+    "requiresTech": "woodblock_printing",
+    "provenance": {
+      "status": "documented",
+      "sourceIds": ["mon_haeinsa_1", "mon_haeinsa_2"],
+      "note": "[U] The blocks were carved elsewhere and reached Haeinsa in 1398. The date of the present storage halls is uncertain (renovated 1457). 1248 assumes the stated 12 years. Haeinsa is about 80-90 km from Sangju, in the same Gyeongsang region (distance from memory)."
+    }
+  },
+  {
+    "id": "iron_pagoda",
+    "name": "Iron Pagoda",
+    "localName": {
+      "lang": "zh",
+      "name": "Tiě Tǎ"
+    },
+    "settlement": "kaifeng",
+    "region": "east_asia",
+    "rank": "local",
+    "lat": 34.817,
+    "lon": 114.365,
+    "km": 5,
+    "standing": false,
+    "begun": null,
+    "finished": 1049,
+    "datesApprox": true,
+    "builder": "Emperor Renzong of the Song",
+    "kind": "worship",
+    "faiths": ["buddhism", "chinese_religion"],
+    "effects": {
+      "main": "pilgrimCoin",
+      "minor": "prestige"
+    },
+    "why": "Its relic temple in the Song capital drew worshippers and their gifts.",
+    "history": "Emperor Renzong had this pagoda built after lightning burned an earlier wooden one. Its glazed bricks in dark earthy colours look like iron from afar, which gave it its name. About 57 m tall, it has come through floods and earthquakes.",
+    "provenance": {
+      "status": "documented",
+      "sourceIds": ["mon_iron_pagoda_1"],
+      "note": "[U] Completed 1049; start year not given on the page (the earlier pagoda burned in 1044). Width of the base is from model knowledge."
+    }
+  },
+  {
+    "id": "itsukushima_shrine",
+    "name": "Itsukushima Shrine",
+    "localName": {
+      "lang": "ja",
+      "name": "Itsukushima Jinja"
+    },
+    "settlement": "aki",
+    "region": "east_asia",
+    "rank": "local",
+    "lat": 34.296,
+    "lon": 132.32,
+    "km": 20,
+    "standing": true,
+    "begun": null,
+    "finished": 1168,
+    "datesApprox": true,
+    "builder": "Taira no Kiyomori",
+    "kind": "worship",
+    "faiths": ["shinto_buddhist"],
+    "effects": {
+      "main": "tradeBp",
+      "minor": "portLevel"
+    },
+    "why": "Taira patronage tied the shrine to the busy sea lane of the Inland Sea.",
+    "history": "A shrine on the sacred island of Miyajima, said to date from the 6th century. Around 1168 Taira no Kiyomori, governor of Aki, rebuilt it grandly over the tidal flats, with a great gate standing in the sea on the way to the shrine.",
+    "provenance": {
+      "status": "documented",
+      "sourceIds": ["mon_itsukushima_shrine_1"],
+      "note": "[U] The 6th century founding is traditional. Corridor layout is from memory; the present buildings and gate are later renewals. The island is about 25 km from the provincial capital."
+    }
+  },
+  {
+    "id": "izumo_taisha",
+    "name": "Izumo Grand Shrine",
+    "localName": {
+      "lang": "ja",
+      "name": "Izumo Ōyashiro"
+    },
+    "settlement": "izumo",
+    "region": "east_asia",
+    "rank": "local",
+    "lat": 35.402,
+    "lon": 132.686,
+    "km": 38,
+    "standing": true,
+    "begun": null,
+    "finished": null,
+    "datesApprox": true,
+    "builder": null,
+    "kind": "worship",
+    "faiths": ["shinto_buddhist"],
+    "effects": {
+      "main": "prestige",
+      "minor": "orderBp"
+    },
+    "why": "One of the oldest and once the tallest of the great shrines of Japan.",
+    "history": "The great shrine of Ōkuninushi, among the oldest in Japan. A record of about 950 calls its hall the tallest building of the age, and huge triple pillar bases found in 2000 support the memory of a shrine raised high on stilts.",
+    "provenance": {
+      "status": "documented",
+      "sourceIds": ["mon_izumo_taisha_1"],
+      "note": "[U] Founding date unknown. The 48 m height and long stair are a tradition and modern reconstruction, not proven. The shrine is some 30 km from the provincial capital at Matsue."
+    }
+  },
+  {
+    "id": "kamakura_buddha",
+    "name": "Great Buddha of Kamakura",
+    "localName": {
+      "lang": "ja",
+      "name": "Kamakura Daibutsu"
+    },
+    "settlement": "musashi",
+    "region": "east_asia",
+    "rank": "local",
+    "lat": 35.317,
+    "lon": 139.536,
+    "km": 40,
+    "standing": false,
+    "begun": 1252,
+    "finished": null,
+    "datesApprox": true,
+    "builder": null,
+    "kind": "worship",
+    "faiths": ["shinto_buddhist", "buddhism"],
+    "effects": {
+      "main": "pilgrimCoin",
+      "minor": "orderBp"
+    },
+    "why": "A shared work of devotion brought comfort and unity to the eastern provinces.",
+    "history": "A great hollow bronze Amida Buddha at Kōtoku-in, cast from about 1252 with money gathered by the priest Jōkō after a wooden figure. It sat inside a large hall until storms and the tsunami of 1498 left it under the open sky.",
+    "provenance": {
+      "status": "documented",
+      "sourceIds": ["mon_kamakura_buddha_1"],
+      "note": "[U] Kamakura is in Sagami province, about 45 km from the Musashi capital; kept as the best-known eastern monument of the age. A local alternative standing in 1000 is Sensō-ji. The completion year is not recorded. The hall's look is not known."
+    }
+  },
+  {
+    "id": "leshan_buddha",
+    "name": "Leshan Giant Buddha",
+    "localName": {
+      "lang": "zh",
+      "name": "Lèshān Dàfó"
+    },
+    "settlement": "jiazhou",
+    "region": "east_asia",
+    "rank": "local",
+    "lat": 29.547,
+    "lon": 103.769,
+    "km": 2,
+    "standing": true,
+    "begun": 713,
+    "finished": 803,
+    "datesApprox": false,
+    "builder": "Begun by the monk Haitong; finished under Wei Gao",
+    "kind": "art",
+    "faiths": ["buddhism", "chinese_religion"],
+    "effects": {
+      "main": "orderBp",
+      "minor": "pilgrimCoin"
+    },
+    "why": "It was carved to protect boatmen, and people came to it for reassurance.",
+    "history": "The monk Haitong began this seated Buddha, 71 m tall, hoping it would calm the dangerous waters where rivers meet below the cliff. Work stopped and resumed more than once, and was completed in 803 under the governor Wei Gao.",
+    "provenance": {
+      "status": "documented",
+      "sourceIds": ["mon_leshan_buddha_1"],
+      "note": "The 713 start is traditional. The number of roofs on the lost pavilion is not certain."
+    }
+  },
+  {
+    "id": "longmen_grottoes",
+    "name": "Longmen Grottoes",
+    "localName": {
+      "lang": "zh",
+      "name": "Lóngmén Shíkū"
+    },
+    "settlement": "luoyang",
+    "region": "east_asia",
+    "rank": "regional",
+    "lat": 34.556,
+    "lon": 112.47,
+    "km": 7,
+    "standing": true,
+    "begun": 493,
+    "finished": 1127,
+    "datesApprox": false,
+    "builder": "Northern Wei and Tang courts, among others",
+    "kind": "worship",
+    "faiths": ["buddhism", "chinese_religion"],
+    "effects": {
+      "main": "conversionBp",
+      "minor": "pilgrimCoin"
+    },
+    "why": "Generations of patrons made these cliffs a great showcase of Buddhist devotion.",
+    "history": "Carving began when the Northern Wei moved their capital to Luoyang. Emperors, nobles and worshippers cut thousands of niches into cliffs on both banks of the Yi River. The great Buddha of Fengxian Temple, finished about 676 with Wu Zetian's support, is 17 m high.",
+    "provenance": {
+      "status": "documented",
+      "sourceIds": ["mon_longmen_grottoes_1"],
+      "note": "Carving went on in phases to 1127, so the site was standing but still being added to in 1000."
+    }
+  },
+  {
+    "id": "luoyang_bridge",
+    "name": "Luoyang Bridge",
+    "localName": {
+      "lang": "zh",
+      "name": "Luòyáng Qiáo"
+    },
+    "settlement": "quanzhou",
+    "region": "east_asia",
+    "rank": "local",
+    "lat": 24.955,
+    "lon": 118.676,
+    "km": 11,
+    "standing": false,
+    "begun": 1053,
+    "finished": 1059,
+    "datesApprox": false,
+    "builder": "Completed under the prefect Cai Xiang",
+    "kind": "bridge",
+    "faiths": [],
+    "effects": {
+      "main": "tradeBp",
+      "minor": "roadLevel"
+    },
+    "why": "It carried goods across the estuary to one of the busiest ports of the age.",
+    "history": "This long stone beam bridge crosses the Luoyang River estuary near Quanzhou. Local people began the work and the prefect Cai Xiang saw it finished in 1059. Builders reared oysters on the foundations to bind the stones together.",
+    "provenance": {
+      "status": "documented",
+      "sourceIds": ["mon_luoyang_bridge_1"],
+      "note": "Length is given differently on the page (731 m, 834 m). 1053 is the start of planning; building began in 1058."
+    }
+  },
+  {
+    "id": "phoenix_hall",
+    "name": "Phoenix Hall of Byōdō-in",
+    "localName": {
+      "lang": "ja",
+      "name": "Byōdō-in Hōōdō"
+    },
+    "settlement": "heiankyo",
+    "region": "east_asia",
+    "rank": "local",
+    "lat": 34.889,
+    "lon": 135.808,
+    "km": 14,
+    "standing": false,
+    "begun": 1052,
+    "finished": 1053,
+    "datesApprox": false,
+    "builder": "Fujiwara no Yorimichi",
+    "kind": "worship",
+    "faiths": ["shinto_buddhist", "buddhism"],
+    "effects": {
+      "main": "conversionBp",
+      "minor": "prestige"
+    },
+    "why": "A vision of paradise beside the pond, which drew people to the Pure Land teaching.",
+    "history": "Fujiwara no Yorimichi turned a family villa at Uji into a temple and in 1053 completed this hall for Amida Buddha. With wings spread beside a pond, it pictures the Pure Land paradise. It has survived since the Heian age.",
+    "replaces": "landmark_japan",
+    "provenance": {
+      "status": "documented",
+      "sourceIds": ["mon_phoenix_hall_1"],
+      "note": "The hall is at Uji, just south of Heian-kyō. Colours and roof details are from memory."
+    }
+  },
+  {
+    "id": "porcelain_tower",
+    "name": "Porcelain Tower of Nanjing",
+    "localName": {
+      "lang": "zh",
+      "name": "Dà Bào'ēn Sì Liúlí Tǎ"
+    },
+    "settlement": "jiangning",
+    "region": "east_asia",
+    "rank": "local",
+    "lat": 32.08,
+    "lon": 118.73,
+    "km": 5,
+    "standing": false,
+    "begun": 1412,
+    "finished": 1431,
+    "datesApprox": false,
+    "builder": "The Yongle Emperor of the Ming",
+    "kind": "worship",
+    "faiths": ["buddhism", "chinese_religion"],
+    "effects": {
+      "main": "prestige",
+      "minor": "pilgrimCoin"
+    },
+    "why": "Its gleaming glazed walls made the city famous and drew visitors from far away.",
+    "history": "The Yongle Emperor had this nine-storey tower built in the Temple of Gratitude, in memory of his parents. Faced with white and coloured glazed bricks, it rose about 79 m and became famous far beyond China. War destroyed it in 1856.",
+    "provenance": {
+      "status": "documented",
+      "sourceIds": ["mon_porcelain_tower_1", "mon_porcelain_tower_2", "mon_porcelain_tower_3"],
+      "note": "Finished 1428 (Sixth Tone) or 1431 (Wikipedia). The octagonal plan and base width are from model knowledge."
+    }
+  },
+  {
+    "id": "six_harmonies_pagoda",
+    "name": "Six Harmonies Pagoda",
+    "localName": {
+      "lang": "zh",
+      "name": "Liùhé Tǎ"
+    },
+    "settlement": "hangzhou",
+    "region": "east_asia",
+    "rank": "local",
+    "lat": 30.198,
+    "lon": 120.127,
+    "km": 9,
+    "standing": true,
+    "begun": 970,
+    "finished": 1165,
+    "datesApprox": false,
+    "builder": "The Wuyue court; rebuilt under the Southern Song",
+    "kind": "water",
+    "faiths": ["buddhism", "chinese_religion"],
+    "effects": {
+      "main": "portLevel",
+      "minor": "orderBp"
+    },
+    "why": "It served as a mark for boatmen and was believed to calm the fierce tides.",
+    "history": "The Wuyue rulers built it in 970 beside the Qiantang River, to calm its great tidal bore and guide boats. War destroyed it in 1121 and it was rebuilt by 1165. The octagonal tower, about 60 m tall, still watches over the river.",
+    "provenance": {
+      "status": "documented",
+      "sourceIds": ["mon_six_harmonies_pagoda_1"],
+      "note": "Standing in 970 to 1121 and from 1165. Thirteen outer eaves seen today are later (Ming and Qing); the shape shows seven, from model knowledge of the Song form."
+    }
+  },
+  {
+    "id": "thang_long_citadel",
+    "name": "Imperial Citadel of Thăng Long",
+    "localName": {
+      "lang": "vi",
+      "name": "Hoàng thành Thăng Long"
+    },
+    "settlement": "daila",
+    "region": "east_asia",
+    "rank": "regional",
+    "lat": 21.039,
+    "lon": 105.837,
+    "km": 2,
+    "standing": false,
+    "begun": 1010,
+    "finished": 1011,
+    "datesApprox": false,
+    "builder": "Emperor Lý Thái Tổ",
+    "kind": "fortress",
+    "faiths": [],
+    "effects": {
+      "main": "distanceCutBp",
+      "minor": "wallLevel"
+    },
+    "why": "A central seat of government drew the provinces closer to the throne.",
+    "history": "In 1010 Lý Thái Tổ moved his capital to Đại La, renamed it Thăng Long and built a new citadel. Ringed walls enclosed the city, the imperial quarter and the palace. Lý, Trần and Lê rulers governed Đại Việt from here.",
+    "provenance": {
+      "status": "documented",
+      "sourceIds": ["mon_thang_long_citadel_1"],
+      "note": "The surviving gate and dragon steps are Lê work (after 1428); the look of the Lý palaces is largely unknown. Roof colours are from memory."
+    }
+  },
+  {
+    "id": "three_pagodas",
+    "name": "Three Pagodas of Dali",
+    "localName": {
+      "lang": "zh",
+      "name": "Chóngshèng Sì Sāntǎ"
+    },
+    "settlement": "dali",
+    "region": "east_asia",
+    "rank": "local",
+    "lat": 25.709,
+    "lon": 100.147,
+    "km": 17,
+    "standing": true,
+    "begun": 823,
+    "finished": 950,
+    "datesApprox": true,
+    "builder": "The Nanzhao court, by tradition",
+    "kind": "worship",
+    "faiths": ["buddhism", "chinese_religion"],
+    "effects": {
+      "main": "orderBp",
+      "minor": "prestige"
+    },
+    "why": "The towers marked a court temple and gave the people a sense of protection.",
+    "history": "The tall square pagoda of Chongsheng Temple was raised in the ninth century under the Nanzhao kingdom, and two smaller octagonal ones followed about a century later. They stand between the Cang Mountains and Erhai Lake.",
+    "provenance": {
+      "status": "documented",
+      "sourceIds": ["mon_three_pagodas_1"],
+      "note": "[U] Main pagoda is dated 823 to 840 or later in the ninth century; the smaller pair only roughly. Base width is from model knowledge."
+    }
+  },
+  {
+    "id": "todaiji",
+    "name": "Tōdai-ji",
+    "localName": {
+      "lang": "ja",
+      "name": "Tōdai-ji"
+    },
+    "settlement": "nara",
+    "region": "east_asia",
+    "rank": "realm",
+    "lat": 34.689,
+    "lon": 135.84,
+    "km": 4,
+    "standing": true,
+    "begun": 743,
+    "finished": 752,
+    "datesApprox": false,
+    "builder": "Emperor Shōmu",
+    "kind": "worship",
+    "faiths": ["shinto_buddhist", "buddhism"],
+    "effects": {
+      "main": "orderBp",
+      "minor": "prestige"
+    },
+    "why": "Emperor Shōmu built it to bring peace and protection to the whole realm.",
+    "history": "Emperor Shōmu ordered a colossal bronze Buddha to protect the realm; its eyes were opened in 752. The monk Gyōki gathered support from the people. The Great Buddha Hall was among the largest wooden buildings of its age.",
+    "provenance": {
+      "status": "documented",
+      "sourceIds": ["mon_todaiji_1"],
+      "note": "The hall was burned in 1180 and rebuilt; the pagodas did not last through the whole period. Today's hall is smaller and dates to 1709. Hall dimensions are from memory."
+    }
+  },
+  {
+    "id": "urasoe_castle",
+    "name": "Urasoe Castle",
+    "localName": {
+      "lang": "ryu",
+      "name": "Urashii Gushiku"
+    },
+    "settlement": "urasoe",
+    "region": "east_asia",
+    "rank": "local",
+    "lat": 26.2475,
+    "lon": 127.7316,
+    "km": 1,
+    "standing": false,
+    "begun": 1275,
+    "finished": null,
+    "datesApprox": true,
+    "builder": "Rulers of Chūzan, traditionally from King Eiso's line",
+    "kind": "fortress",
+    "faiths": [],
+    "effects": {
+      "main": "garrisonSlots",
+      "minor": "prestige"
+    },
+    "why": "A royal stronghold above the tombs of kings keeps loyal guards and commands respect.",
+    "history": "A hilltop gusuku that was a seat of the kings of Chūzan before Shuri. It grew from the late 13th century, with tiled buildings and later a moat. Below its cliff lie the Yōdore, rock-cut royal tombs linked with King Eiso.",
+    "provenance": {
+      "status": "documented",
+      "sourceIds": ["mon_urasoe_castle_1"],
+      "note": "[U] Building dates are only late 13th to early 14th century. The extent of the upper walls is uncertain. The local name form, tomb doorways and limestone colour are from general knowledge. The stone coffins are thought to be 15th century."
+    }
+  },
+  {
+    "id": "western_xia_tombs",
+    "name": "Western Xia Imperial Tombs",
+    "localName": {
+      "lang": "zh",
+      "name": "Xixia wangling"
+    },
+    "settlement": "lingzhou",
+    "region": "east_asia",
+    "rank": "local",
+    "lat": 38.435,
+    "lon": 105.9872,
+    "km": 48,
+    "standing": false,
+    "begun": 1038,
+    "finished": 1227,
+    "datesApprox": true,
+    "builder": "Emperors of Western Xia (Tangut)",
+    "kind": "tomb",
+    "faiths": ["buddhism", "chinese_religion"],
+    "effects": {
+      "main": "prestige",
+      "minor": "orderBp"
+    },
+    "why": "Great ancestral tombs proclaim a lasting dynasty and bind its people to it.",
+    "history": "The burial ground of the Tangut emperors of Western Xia, at the foot of the Helan Mountains. Nine walled imperial mausoleums and some 250 other tombs were raised from the 11th century until the Mongol conquest of 1227. Their tall earthen mounds still stand.",
+    "provenance": {
+      "status": "documented",
+      "sourceIds": [
+        "mon_western_xia_tombs_1",
+        "mon_western_xia_tombs_2",
+        "mon_western_xia_tombs_3"
+      ],
+      "note": "[U] The tiered pagoda form is a reconstruction; sources give five or seven tiers. Tile and timber colours are from general knowledge. The span follows the dynasty, not dated building records. The coordinates mark the whole site."
+    }
+  },
+  {
+    "id": "wild_goose_pagoda",
+    "name": "Giant Wild Goose Pagoda",
+    "localName": {
+      "lang": "zh",
+      "name": "Dàyàn Tǎ"
+    },
+    "settlement": "changan",
+    "region": "east_asia",
+    "rank": "local",
+    "lat": 34.22,
+    "lon": 108.959,
+    "km": 6,
+    "standing": true,
+    "begun": 652,
+    "finished": 704,
+    "datesApprox": true,
+    "builder": "The monk Xuanzang; rebuilt under Wu Zetian",
+    "kind": "learning",
+    "faiths": ["buddhism", "chinese_religion"],
+    "effects": {
+      "main": "techDiffusionBp",
+      "minor": "conversionBp"
+    },
+    "why": "Scriptures brought from India were kept and translated here.",
+    "history": "The monk Xuanzang had it built in 652 to keep the Sanskrit texts he brought back from India. It was rebuilt under Wu Zetian and repaired around 930. Its plain square brick storeys became a lasting landmark of the old Tang capital.",
+    "provenance": {
+      "status": "documented",
+      "sourceIds": ["mon_wild_goose_pagoda_1"],
+      "note": "[U] Finished date stands for the rebuilding under Wu Zetian (about 701 to 704); the years were not on the page. A brick casing was added in 1604."
+    }
+  },
+  {
+    "id": "yellow_crane_tower",
+    "name": "Yellow Crane Tower",
+    "localName": {
+      "lang": "zh",
+      "name": "Huánghè Lóu"
+    },
+    "settlement": "ezhou",
+    "region": "east_asia",
+    "rank": "local",
+    "lat": 30.547,
+    "lon": 114.297,
+    "km": 0,
+    "standing": true,
+    "begun": 223,
+    "finished": 223,
+    "datesApprox": true,
+    "builder": "Sun Quan (traditionally)",
+    "kind": "art",
+    "faiths": [],
+    "effects": {
+      "main": "prestige",
+      "minor": "pilgrimCoin"
+    },
+    "why": "Verses written about the tower carried the town's name across the realm.",
+    "history": "A tower above the Yangzi, traditionally traced to Sun Quan's fort of 223. Poets such as Cui Hao and Li Bai made it famous. It was destroyed and rebuilt many times, and remains one of the best-known towers of China.",
+    "provenance": {
+      "status": "documented",
+      "sourceIds": ["mon_yellow_crane_tower_1"],
+      "note": "[U] The 223 date is for the fort and comes from a source written about 600 years later. The form around 1000 is not described on the opened page; the shape follows memory of Song and Yuan paintings. The present tower is modern and about 1 km from the old site."
+    }
+  },
+  {
+    "id": "yueyang_tower",
+    "name": "Yueyang Tower",
+    "localName": {
+      "lang": "zh",
+      "name": "Yueyang Lou"
+    },
+    "settlement": "baling",
+    "region": "east_asia",
+    "rank": "local",
+    "lat": 29.3847,
+    "lon": 113.0883,
+    "km": 2,
+    "standing": true,
+    "begun": null,
+    "finished": 1045,
+    "datesApprox": true,
+    "builder": "Rebuilt by the prefect Teng Zijing",
+    "kind": "art",
+    "faiths": [],
+    "effects": {
+      "main": "agentSkill",
+      "minor": "prestige"
+    },
+    "why": "Fan Zhongyan's essay on public duty schools officials and brings the tower renown.",
+    "history": "A tower on the city wall above Dongting Lake, traced to a lookout of the Three Kingdoms and famed among Tang poets. Teng Zijing rebuilt it around 1045 and asked Fan Zhongyan for an essay. Its call to worry before the world does is still learnt today.",
+    "provenance": {
+      "status": "documented",
+      "sourceIds": ["mon_yueyang_tower_1", "mon_yueyang_tower_2"],
+      "note": "[U] The rebuilding is dated 1044 to 1046. The early origin is traditional, so begun is null. The Chinese page gives only a rectangular model of the Song tower based on a painting. Storeys, roof form and colours are from general knowledge of Song and Yuan pictures."
+    }
+  },
+  {
+    "id": "yungang_grottoes",
+    "name": "Yungang Grottoes",
+    "localName": {
+      "lang": "zh",
+      "name": "Yúngāng Shíkū"
+    },
+    "settlement": "yunzhou",
+    "region": "east_asia",
+    "rank": "local",
+    "lat": 40.111,
+    "lon": 113.126,
+    "km": 15,
+    "standing": true,
+    "begun": 460,
+    "finished": 525,
+    "datesApprox": true,
+    "builder": "Northern Wei emperors and later patrons",
+    "kind": "worship",
+    "faiths": ["buddhism", "chinese_religion"],
+    "effects": {
+      "main": "pilgrimCoin",
+      "minor": "conversionBp"
+    },
+    "why": "Colossal Buddhas cut for a court showed its power and faith together.",
+    "history": "The Northern Wei court had huge Buddhas and richly carved caves cut into a sandstone cliff near its capital. Imperial work ended when the court left in 494, and private patrons carried on. Later the Liao built timber temples before the caves.",
+    "provenance": {
+      "status": "documented",
+      "sourceIds": ["mon_yungang_grottoes_1"],
+      "note": "[U] The page gives 465 as the end of the first phase; the start of about 460 is from model knowledge. Liao halls (about 1049 to 1060) later burned."
+    }
+  }
+]

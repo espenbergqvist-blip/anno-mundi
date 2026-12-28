@@ -93,6 +93,7 @@ import type { GameState } from './state.ts';
 import { forgetIndexes } from './util/verify.ts';
 import { compareIds, sameKeysAs, sortedIds, stableIds } from './util/sortedIds.ts';
 import { cultureKinship } from './culture.ts';
+import { advanceMonuments, monumentUpkeepYear, refreshMonuments } from './monuments/monuments.ts';
 import { religionOf } from './religion/realmReligion.ts';
 
 export interface TurnResult {
@@ -530,7 +531,10 @@ export function resolveTurn(world: World, stateIn: GameState, rngIn: RngState): 
         turn,
       );
     const garrisonCost = perTurn(garrisonUpkeepYear(world, st), pacing, turn);
-    expenses[st.owner] = (expenses[st.owner] ?? 0) + garrisonCost;
+    expenses[st.owner] =
+      (expenses[st.owner] ?? 0) +
+      garrisonCost +
+      perTurn(monumentUpkeepYear(world, id, st), pacing, turn);
     military[st.owner] = (military[st.owner] ?? 0) + garrisonCost;
     if (!st.dormant) towns[st.owner] = (towns[st.owner] ?? 0) + 1;
   }
@@ -654,6 +658,9 @@ export function resolveTurn(world: World, stateIn: GameState, rngIn: RngState): 
       events.push({ type: 'TierUp', settlementId: id, owner: st.owner, tier: st.tier });
     }
   }
+
+  // Phase 19: monuments are built on a track of their own.
+  events.push(...advanceMonuments(world, settlements, turn));
 
   // 6. Recruitment: as many queue items progress as the settlement has recruitment slots.
   // Ships are launched into the harbour's fleet after the settlements are settled (Phase 6b).
@@ -1050,7 +1057,7 @@ export function resolveTurn(world: World, stateIn: GameState, rngIn: RngState): 
     techRng = tech.rng;
     events.push(...tech.events);
   }
-  techState = refreshTechBonus(world, techState);
+  techState = refreshMonuments(world, refreshTechBonus(world, techState));
   // Realm events with choices (Phase 6b).
   const stories = resolveStories(world, techState, techRng);
   events.push(...stories.events);

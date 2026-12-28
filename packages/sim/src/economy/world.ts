@@ -5,6 +5,7 @@ import { DEFAULT_CRISIS_RULES, type CrisisRules } from '../events/crises.ts';
 import type {
   Ambition,
   Crisis,
+  Monument,
   BuildingChain,
   CharacterRecord,
   Culture,
@@ -38,6 +39,7 @@ import { DEFAULT_ATTITUDE_RULES, type AttitudeRules } from '../diplomacy/attitud
 import { DEFAULT_FAITH_RULES, type FaithRules } from '../religion/faithRules.ts';
 import { DEFAULT_RELIGION_RULES, type ReligionRules } from '../religion/religion.ts';
 import { DEFAULT_TECH_RULES, type TechRules } from '../tech/tech.ts';
+import type { MonumentRules } from '../monuments/rules.ts';
 import type { WorldEventDef } from '../events/world.ts';
 
 /** A trait with its trigger conditions parsed once. */
@@ -145,6 +147,12 @@ export interface World {
   settlements: Readonly<Record<string, Settlement>>;
   settlementIds: readonly string[];
   buildings: Readonly<Record<string, BuildingChain>>;
+  /** Phase 19: the monuments of the towns in play, by id, and by town; and their numbers. */
+  monuments: readonly Monument[];
+  monumentAt: Readonly<Record<string, Monument>>;
+  monumentRules?: MonumentRules;
+  /** Realm landmarks a monument has taken the place of: no longer offered. */
+  retiredLandmarks: ReadonlySet<string>;
   units: Readonly<Record<string, Unit>>;
   resources: Readonly<Record<string, ResourceInfo>>;
   cultures: Readonly<Record<string, Culture>>;
@@ -303,6 +311,8 @@ export interface WorldInput {
   crises?: readonly Crisis[];
   crisisRules?: CrisisRules;
   religion?: ReligionRules;
+  monuments?: readonly Monument[];
+  monumentRules?: MonumentRules;
 }
 
 /** Defaults matching balance.json, for worlds built without battle or siege rules (economy-only tests). */
@@ -502,7 +512,18 @@ export function buildWorld(input: WorldInput): World {
     links[id]!.sort((x, y) => compareIds(x.to, y.to) || compareIds(x.kind, y.kind));
   }
 
+  // (Without their numbers, as in small test worlds, there are no monuments.)
+  const monuments = input.monumentRules
+    ? [...(input.monuments ?? [])]
+        .filter((m) => settlements[m.settlement])
+        .sort((a, b) => compareIds(a.id, b.id))
+    : [];
+
   return {
+    monuments,
+    monumentAt: Object.fromEntries(monuments.map((m) => [m.settlement, m])),
+    ...(input.monumentRules ? { monumentRules: input.monumentRules } : {}),
+    retiredLandmarks: new Set(monuments.flatMap((m) => (m.replaces ? [m.replaces] : []))),
     rules: input.rules,
     settlements,
     settlementIds,

@@ -16,6 +16,7 @@ import {
 import { shipToBuild } from './fleetAi.ts';
 import { byDifficulty } from './militaryAi.ts';
 import type { Budget } from './budget.ts';
+import { planMonument, type MonumentAiSettings } from './monumentAi.ts';
 import { BUILD_PRIORITY, ORDER_FIXES } from './priorities.ts';
 
 export interface AiSettings {
@@ -44,6 +45,8 @@ export interface AiSettings {
    * this many turns, field-army units are disbanded (costliest first) until the books balance.
    */
   disbandReserveTurns?: number;
+  /** Phase 19: when it works on a monument (absent: never). */
+  monuments?: MonumentAiSettings;
 }
 
 /**
@@ -143,6 +146,25 @@ export function decideEconomy(
     gone.sort((a, b) => (a.armyId < b.armyId ? -1 : a.armyId > b.armyId ? 1 : b.index - a.index));
     for (const g of gone)
       commands.push({ type: 'DisbandUnit', factionId, armyId: g.armyId, index: g.index });
+  }
+
+  // Phase 19: a monument, when the realm is at peace and can afford it (or saves for it).
+  if (settings.monuments) {
+    const plan = planMonument(
+      world,
+      state,
+      factionId,
+      settings.monuments,
+      { atWar, yearIncome, yearExpenses: perTurnToYearly(fs.lastExpenses, pacing) },
+      budget,
+    );
+    if (plan.command) {
+      commands.push(plan.command);
+      const left = Math.max(0, fs.treasury - plan.spent);
+      buildMoney = Math.trunc((left * buildShare) / 10000);
+      militaryMoney = Math.trunc((left * militaryShare) / 10000);
+    } else if (plan.saving)
+      buildMoney = Math.trunc((buildMoney * settings.monuments.saveBuildPct) / 100);
   }
 
   for (const id of owned) {

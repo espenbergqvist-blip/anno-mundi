@@ -1,0 +1,387 @@
+[
+  {
+    "id": "benin_iya",
+    "name": "Walls of Benin",
+    "localName": {
+      "lang": "bin",
+      "name": "Iya"
+    },
+    "settlement": "benin_city",
+    "region": "sub_saharan_africa",
+    "rank": "local",
+    "lat": 6.34,
+    "lon": 5.62,
+    "km": 0,
+    "standing": false,
+    "begun": 1280,
+    "finished": 1460,
+    "datesApprox": true,
+    "builder": "Obas of Benin, with town wards",
+    "kind": "fortress",
+    "faiths": [],
+    "effects": {
+      "main": "wallLevel",
+      "minor": "orderBp"
+    },
+    "why": "Vast moats and ramparts guard the city and mark out its wards.",
+    "history": "The people of Benin dug great moats and raised earth ramparts by hand over centuries. Oba Oguola deepened them about 1280, and by about 1460 a huge inner rampart, some 12 km long, ringed the heart of the city.",
+    "provenance": {
+      "status": "documented",
+      "sourceIds": ["mon_benin_iya_1"],
+      "note": "[U] Earthworks in the region may go back to 800. Ring length about 12 km for the inner moat. Gatehouses and house roofs are from memory."
+    }
+  },
+  {
+    "id": "djenne_mosque",
+    "name": "Great Mosque of Djenné",
+    "localName": {
+      "lang": "ar",
+      "name": "Jāmiʿ Jinnī"
+    },
+    "settlement": "jenne",
+    "region": "sub_saharan_africa",
+    "rank": "local",
+    "lat": 13.905,
+    "lon": -4.556,
+    "km": 2,
+    "standing": false,
+    "begun": 1200,
+    "finished": 1330,
+    "datesApprox": true,
+    "builder": "Koi Konboro",
+    "kind": "worship",
+    "faiths": ["sunni_islam"],
+    "effects": {
+      "main": "orderBp",
+      "minor": "tradeBp"
+    },
+    "why": "The whole town joins to keep it, and markets gather at its foot.",
+    "history": "A chronicle says King Koi Konboro of Djenné gave up his palace for a mosque when he embraced Islam, about 1200. Built of sun-dried earth on a raised platform, it is renewed by the townspeople's plastering.",
+    "provenance": {
+      "status": "documented",
+      "sourceIds": ["mon_djenne_mosque_1"],
+      "note": "[U] The founding date is unknown, about 1200 to 1330. The original form is poorly recorded; today's three-tower front is from 1907 and should not be copied exactly."
+    }
+  },
+  {
+    "id": "djinguereber",
+    "name": "Djinguereber Mosque",
+    "localName": {
+      "lang": "ses",
+      "name": "Jingereber"
+    },
+    "settlement": "tiraqqa",
+    "region": "sub_saharan_africa",
+    "rank": "regional",
+    "lat": 16.771,
+    "lon": -3.01,
+    "km": 102,
+    "standing": false,
+    "begun": 1325,
+    "finished": 1327,
+    "datesApprox": false,
+    "builder": "Mansa Musa",
+    "kind": "worship",
+    "faiths": ["sunni_islam"],
+    "effects": {
+      "main": "conversionBp",
+      "minor": "techDiffusionBp"
+    },
+    "why": "Prayer and study here carry the faith across the Niger lands.",
+    "history": "Mansa Musa, ruler of Mali, is credited with this great mosque of Timbuktu, finished in 1327. Built mostly of earth, wood and straw, with forests of pillars, it could hold some two thousand worshippers.",
+    "provenance": {
+      "status": "documented",
+      "sourceIds": ["mon_djinguereber_1"],
+      "note": "In Timbuktu, about 100 km from the game site. The architect al-Sāḥilī story is now doubted. The local name and tower form are from memory; the building was renovated from 1570."
+    }
+  },
+  {
+    "id": "dongola_throne_hall",
+    "name": "Throne Hall of Dongola",
+    "localName": {
+      "lang": "ar",
+      "name": "Qaṣr Dunqulā"
+    },
+    "settlement": "olddongola",
+    "region": "sub_saharan_africa",
+    "rank": "local",
+    "lat": 18.225,
+    "lon": 30.746,
+    "km": 1,
+    "standing": true,
+    "begun": 800,
+    "finished": 850,
+    "datesApprox": true,
+    "builder": "Kings of Makuria",
+    "kind": "palace",
+    "faiths": ["miaphysite", "sunni_islam"],
+    "effects": {
+      "main": "distanceCutBp",
+      "minor": "prestige"
+    },
+    "why": "A seat of royal audience binds distant provinces to the crown.",
+    "history": "The kings of Christian Makuria built this two-storey hall of brick and sandstone on a rock above the Nile, probably in the ninth century, to receive guests in state. In 1317 it became a mosque.",
+    "replaces": "landmark_makuria",
+    "provenance": {
+      "status": "documented",
+      "sourceIds": ["mon_dongola_throne_hall_1"],
+      "note": "[U] The builder is not named; the date is probable only. The inner corridor plan is from memory."
+    }
+  },
+  {
+    "id": "ezana_stele",
+    "name": "Stelae of Aksum",
+    "localName": {
+      "lang": "gez",
+      "name": "Ḥawelt"
+    },
+    "settlement": "aksum",
+    "region": "sub_saharan_africa",
+    "rank": "local",
+    "lat": 14.121,
+    "lon": 38.72,
+    "km": 1,
+    "standing": true,
+    "begun": 300,
+    "finished": 400,
+    "datesApprox": true,
+    "builder": "Aksumite kings",
+    "kind": "tomb",
+    "faiths": [],
+    "effects": {
+      "main": "prestige",
+      "minor": "orderBp"
+    },
+    "why": "The stelae recall an ancient line of kings and steady the realm.",
+    "history": "The kings of Aksum marked their burials with tall shafts of single blocks of granite, carved like many-storeyed houses with false doors and windows. King Ezana's stele, about 21 m high, was never broken.",
+    "provenance": {
+      "status": "documented",
+      "sourceIds": ["mon_ezana_stele_1", "mon_ezana_stele_2"],
+      "note": "[U] Heights differ between pages: 21 m on the stele page, 24 m on the city page. The Ge'ez word Ḥawelt and the rounded top are from memory."
+    }
+  },
+  {
+    "id": "fakhr_al_din",
+    "name": "Fakhr al-Dīn Mosque",
+    "localName": {
+      "lang": "ar",
+      "name": "Masjid Fakhr al-Dīn"
+    },
+    "settlement": "mogadishu",
+    "region": "sub_saharan_africa",
+    "rank": "local",
+    "lat": 2.034,
+    "lon": 45.336,
+    "km": 3,
+    "standing": false,
+    "begun": null,
+    "finished": 1269,
+    "datesApprox": true,
+    "builder": "Sultan Fakhr al-Dīn",
+    "kind": "worship",
+    "faiths": ["sunni_islam"],
+    "effects": {
+      "main": "conversionBp",
+      "minor": "tradeBp"
+    },
+    "why": "A fine mosque in a busy port spreads the faith along trade routes.",
+    "history": "Sultan Fakhr al-Dīn's mosque of 1269 stands in the old Ḥamar Weyne quarter of Mogadishu. It is small and finely made, with marble including a carved prayer niche brought from India, and two cone-shaped domes.",
+    "provenance": {
+      "status": "documented",
+      "sourceIds": ["mon_fakhr_al_din_1"],
+      "note": "[U] Only the completion year on the inscription is known. The court, coral walls and door frames are from memory."
+    }
+  },
+  {
+    "id": "gedi",
+    "name": "Stone Town of Gedi",
+    "localName": {
+      "lang": "sw",
+      "name": "Gede"
+    },
+    "settlement": "malindi",
+    "region": "sub_saharan_africa",
+    "rank": "local",
+    "lat": -3.309,
+    "lon": 40.017,
+    "km": 15,
+    "standing": false,
+    "begun": 1100,
+    "finished": 1450,
+    "datesApprox": true,
+    "builder": null,
+    "kind": "city",
+    "faiths": [],
+    "effects": {
+      "main": "tradeBp",
+      "minor": "growthBp"
+    },
+    "why": "A thriving stone town draws ocean traders and new settlers.",
+    "history": "Gedi, near Malindi, was a Swahili town of coral-stone houses, mosques, a palace and carved pillar tombs behind its walls. It traded with lands across the Indian Ocean and flourished in the 1400s.",
+    "provenance": {
+      "status": "documented",
+      "sourceIds": ["mon_gedi_1"],
+      "note": "[U] The town is about 15 km from Malindi (from memory). Much of what survives is 15th century. No single builder is known."
+    }
+  },
+  {
+    "id": "great_enclosure",
+    "name": "Great Enclosure of Zimbabwe",
+    "localName": {
+      "lang": "sn",
+      "name": "Imba Huru"
+    },
+    "settlement": "great_zimbabwe",
+    "region": "sub_saharan_africa",
+    "rank": "regional",
+    "lat": -20.273,
+    "lon": 30.934,
+    "km": 1,
+    "standing": false,
+    "begun": 1200,
+    "finished": 1400,
+    "datesApprox": true,
+    "builder": "Rulers of Great Zimbabwe",
+    "kind": "palace",
+    "faiths": ["bantu_traditions"],
+    "effects": {
+      "main": "orderBp",
+      "minor": "prestige"
+    },
+    "why": "Walls of royal majesty show the people their ruler's standing.",
+    "history": "Shona builders raised this great oval of dry-laid granite, up to 11 m high and about 250 m round, without any mortar. Inside stand inner walls and a solid conical tower, beside the seat of a realm rich in cattle and gold.",
+    "provenance": {
+      "status": "documented",
+      "sourceIds": ["mon_great_enclosure_1"],
+      "note": "[U] The purpose of the enclosure is debated. The name Imba Huru, the chevron band and the 89 by 67 m oval are from memory."
+    }
+  },
+  {
+    "id": "kano_walls",
+    "name": "Ancient Kano City Walls",
+    "localName": {
+      "lang": "ha",
+      "name": "Ganuwar Kano"
+    },
+    "settlement": "kano",
+    "region": "sub_saharan_africa",
+    "rank": "local",
+    "lat": 12.0,
+    "lon": 8.52,
+    "km": 0,
+    "standing": false,
+    "begun": 1095,
+    "finished": 1350,
+    "datesApprox": true,
+    "builder": "Sarki Gijimasu and successors",
+    "kind": "fortress",
+    "faiths": [],
+    "effects": {
+      "main": "wallLevel",
+      "minor": "garrisonSlots"
+    },
+    "why": "Thick walls and guarded gates let the city defend itself.",
+    "history": "Sarki Gijimasu began the earthen walls of Kano about 1100, and they were finished in the mid-1300s. Some 12 m thick at the base and pierced by many gates, they enclosed houses, markets and farmland.",
+    "provenance": {
+      "status": "documented",
+      "sourceIds": ["mon_kano_walls_1"],
+      "note": "[U] Extended in the 16th century. The Hausa name, the gatehouse form and Dala hill are from memory."
+    }
+  },
+  {
+    "id": "kilwa_great_mosque",
+    "name": "Great Mosque of Kilwa",
+    "localName": {
+      "lang": "sw",
+      "name": "Msikiti Mkuu wa Kilwa"
+    },
+    "settlement": "kilwa",
+    "region": "sub_saharan_africa",
+    "rank": "local",
+    "lat": -8.958,
+    "lon": 39.522,
+    "km": 1,
+    "standing": false,
+    "begun": 1000,
+    "finished": 1330,
+    "datesApprox": true,
+    "builder": "Sultans of Kilwa",
+    "kind": "worship",
+    "faiths": ["sunni_islam"],
+    "effects": {
+      "main": "conversionBp",
+      "minor": "tradeBp"
+    },
+    "why": "The great mosque draws believers and traders from across the ocean.",
+    "history": "The merchants' city of Kilwa built its mosque of cut coral stone and greatly enlarged it under Sultan al-Ḥasan ibn Sulaymān in the early 1300s, with rows of arches and domes. Ibn Baṭṭūṭa prayed in this city in 1331.",
+    "provenance": {
+      "status": "documented",
+      "sourceIds": ["mon_kilwa_great_mosque_1", "mon_kilwa_great_mosque_2"],
+      "note": "[U] Treats the draft as the mosque only; Husuni Kubwa palace was a separate site. The first building may be 10th century. The domed grid layout is partly from memory."
+    }
+  },
+  {
+    "id": "lalibela",
+    "name": "Rock-hewn Churches of Lalibela",
+    "localName": {
+      "lang": "am",
+      "name": "Betä Giyorgis"
+    },
+    "settlement": "kubar",
+    "region": "sub_saharan_africa",
+    "rank": "realm",
+    "lat": 12.032,
+    "lon": 39.041,
+    "km": 0,
+    "standing": false,
+    "begun": 1181,
+    "finished": 1221,
+    "datesApprox": true,
+    "builder": "King Gebre Meskel Lalibela",
+    "kind": "worship",
+    "faiths": ["miaphysite"],
+    "effects": {
+      "main": "pilgrimCoin",
+      "minor": "conversionBp"
+    },
+    "why": "Pilgrims come to this new Jerusalem and bring offerings.",
+    "history": "Under the Zagwe king Lalibela, masons cut eleven churches down into solid rock, meant as a new Jerusalem. The cross-shaped Church of Saint George stands alone in its deep pit, joined to the others by passages.",
+    "provenance": {
+      "status": "documented",
+      "sourceIds": ["mon_lalibela_1", "mon_lalibela_2"],
+      "note": "[U] Dating is debated, with several phases likely. Kubar is unlocated, so the link is regional. Roof carving, proportions and stone colour are from memory."
+    }
+  },
+  {
+    "id": "loropeni",
+    "name": "Stone Enclosure of Loropéni",
+    "localName": {
+      "lang": "fr",
+      "name": "Ruines de Loropéni"
+    },
+    "settlement": "loropeni",
+    "region": "sub_saharan_africa",
+    "rank": "local",
+    "lat": 10.31,
+    "lon": -3.563,
+    "km": 2,
+    "standing": false,
+    "begun": 1000,
+    "finished": null,
+    "datesApprox": true,
+    "builder": null,
+    "kind": "fortress",
+    "faiths": [],
+    "effects": {
+      "main": "mineCoin",
+      "minor": "garrisonSlots"
+    },
+    "why": "A guarded stronghold in gold country brings in steady wealth.",
+    "history": "High stone walls about 6 m tall enclose roughly a hectare in the forests near Loropéni. Peoples of the region, probably the Lohron or Kulango, lived here, and the site is linked to the trade in gold.",
+    "provenance": {
+      "status": "documented",
+      "sourceIds": ["mon_loropeni_1"],
+      "note": "[U] Founding date unclear: at least 1,000 years old, with a peak in the 14th to 17th centuries. Builders disputed. Laterite, corners and layout are from memory. The UNESCO page refused the request."
+    }
+  }
+]

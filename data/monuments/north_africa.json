@@ -1,0 +1,290 @@
+[
+  {
+    "id": "aghlabid_basins",
+    "name": "Aghlabid Basins",
+    "localName": {
+      "lang": "ar",
+      "name": "Fisqiyyat al-Aghāliba"
+    },
+    "settlement": "kairouan",
+    "region": "north_africa",
+    "rank": "local",
+    "lat": 35.687,
+    "lon": 10.096,
+    "km": 1,
+    "standing": true,
+    "begun": 860,
+    "finished": 862,
+    "datesApprox": false,
+    "builder": "Abū Ibrāhīm Aḥmad, Aghlabid emir",
+    "kind": "water",
+    "faiths": [],
+    "effects": {
+      "main": "healthBp",
+      "minor": "growthBp"
+    },
+    "why": "Clean stored water keeps a dry city healthy and lets it grow.",
+    "history": "The Aghlabid emir Abū Ibrāhīm Aḥmad had these great open reservoirs built to water Kairouan. The larger is a 48-sided basin about 128 m across, fed by an aqueduct from hills some 36 km away.",
+    "provenance": {
+      "status": "documented",
+      "sourceIds": ["mon_aghlabid_basins_1"],
+      "note": ""
+    }
+  },
+  {
+    "id": "aghmat_hammam",
+    "name": "Great Bath of Aghmat",
+    "localName": {
+      "lang": "ar",
+      "name": "Ḥammām Aghmāt"
+    },
+    "settlement": "aghmat",
+    "region": "north_africa",
+    "rank": "local",
+    "lat": 31.422,
+    "lon": -7.801,
+    "km": 0,
+    "standing": true,
+    "begun": null,
+    "finished": 1000,
+    "datesApprox": true,
+    "builder": null,
+    "kind": "health",
+    "faiths": [],
+    "effects": {
+      "main": "healthBp",
+      "minor": "orderBp"
+    },
+    "why": "A great public bath keeps townspeople clean and content.",
+    "history": "Excavators at Aghmat uncovered one of the largest medieval bath houses of the western Islamic world. Cold, warm and hot rooms stood under brick vaults, with a domed reception hall around an eight-sided pool.",
+    "provenance": {
+      "status": "documented",
+      "sourceIds": ["mon_aghmat_hammam_1", "mon_aghmat_hammam_2"],
+      "note": "[U] Replaces the Koutoubia, which is in Marrakesh, not Aghmat. The bath is dated to the 10th century by Archaeology Magazine and to the 11th by Wikipedia."
+    }
+  },
+  {
+    "id": "bab_al_mrisa",
+    "name": "Bab al-Mrisa Sea Gate",
+    "localName": {
+      "lang": "ar",
+      "name": "Bāb al-Mrīsa"
+    },
+    "settlement": "sale",
+    "region": "north_africa",
+    "rank": "local",
+    "lat": 34.033,
+    "lon": -6.82,
+    "km": 7,
+    "standing": false,
+    "begun": 1270,
+    "finished": 1280,
+    "datesApprox": false,
+    "builder": "Abū Yūsuf Yaʿqūb, Marinid sultan",
+    "kind": "water",
+    "faiths": ["sunni_islam"],
+    "effects": {
+      "main": "portLevel",
+      "minor": "shipCostBp"
+    },
+    "why": "A walled harbour and yard shelter ships and speed their building.",
+    "history": "The Marinid sultan Abū Yūsuf Yaʿqūb built this great horseshoe gateway so that ships could pass from the Bou Regreg by canal into a sheltered shipyard inside the walls of Salé. His fleet sailed from here in 1285.",
+    "provenance": {
+      "status": "documented",
+      "sourceIds": ["mon_bab_al_mrisa_1"],
+      "note": "Replaces the Hassan Tower, which is in Rabat across the river. The page read gives no towers; the flanking bastions and carved panel are from memory. Some sources date it to 1260 to 1270."
+    }
+  },
+  {
+    "id": "great_pyramid",
+    "name": "Great Pyramid of Giza",
+    "localName": {
+      "lang": "ar",
+      "name": "al-Haram al-Akbar"
+    },
+    "settlement": "cairo",
+    "region": "north_africa",
+    "rank": "realm",
+    "lat": 29.979,
+    "lon": 31.134,
+    "km": 14,
+    "standing": true,
+    "begun": -2600,
+    "finished": -2560,
+    "datesApprox": true,
+    "builder": "Khufu",
+    "kind": "tomb",
+    "faiths": [],
+    "effects": {
+      "main": "prestige",
+      "minor": "pilgrimCoin"
+    },
+    "why": "A wonder that travellers cross the world to see lends its keeper renown.",
+    "history": "Built about 4,500 years ago as the tomb of King Khufu, it rose to about 146 m on a base some 230 m square. For nearly four thousand years few works of human hands came close to its size.",
+    "provenance": {
+      "status": "documented",
+      "sourceIds": ["mon_great_pyramid_1"],
+      "note": "[U] The state of the casing in 1000 is inferred from later stripping; the page part read does not state it directly. Only the first part of the page was read."
+    }
+  },
+  {
+    "id": "karnak",
+    "name": "Temples of Karnak",
+    "localName": {
+      "lang": "egy",
+      "name": "Ipet-sut"
+    },
+    "settlement": "qus",
+    "region": "north_africa",
+    "rank": "local",
+    "lat": 25.718,
+    "lon": 32.658,
+    "km": 24,
+    "standing": true,
+    "begun": -1970,
+    "finished": -30,
+    "datesApprox": true,
+    "builder": "Egyptian kings from Senusret I onwards",
+    "kind": "ruin",
+    "faiths": [],
+    "effects": {
+      "main": "orderBp",
+      "minor": "prestige"
+    },
+    "why": "Great works of the forebears give the people pride in their land.",
+    "history": "Some thirty Egyptian kings added to this vast temple of Amun over nearly two thousand years. Its Great Hall holds 134 huge stone columns in sixteen rows, and tall obelisks still rise above the ruined gateways.",
+    "provenance": {
+      "status": "documented",
+      "sourceIds": ["mon_karnak_1"],
+      "note": "[U] Karnak is at Luxor, well south of Qus; it is the draft and the nearest great monument, but the link to the town is regional. The end date is a convention, as work had no single finish. The endonym Ipet-sut is from memory."
+    }
+  },
+  {
+    "id": "mansourah",
+    "name": "Mansourah Mosque and Minaret",
+    "localName": {
+      "lang": "ar",
+      "name": "al-Manṣūra"
+    },
+    "settlement": "tlemcen",
+    "region": "north_africa",
+    "rank": "local",
+    "lat": 34.871,
+    "lon": -1.339,
+    "km": 3,
+    "standing": false,
+    "begun": 1302,
+    "finished": 1336,
+    "datesApprox": true,
+    "builder": "Abū Yaʿqūb Yūsuf, Marinid sultan",
+    "kind": "worship",
+    "faiths": ["sunni_islam"],
+    "effects": {
+      "main": "prestige",
+      "minor": "wallLevel"
+    },
+    "why": "A walled royal city with a soaring minaret proclaims lasting power.",
+    "history": "While besieging Tlemcen, the Marinid sultan Abū Yaʿqūb raised a whole walled town outside it, al-Manṣūra. Its great mosque had a square minaret 38 m high, with the main doorway set in its foot.",
+    "provenance": {
+      "status": "documented",
+      "sourceIds": ["mon_mansourah_1"],
+      "note": "[U] The door in the minaret's foot, the carving, roofs and ramparts in the shape are from memory. Start date is given as 1302 or 1303."
+    }
+  },
+  {
+    "id": "pharos",
+    "name": "Lighthouse of Alexandria",
+    "localName": {
+      "lang": "ar",
+      "name": "Manār al-Iskandariyya"
+    },
+    "settlement": "alexandria",
+    "region": "north_africa",
+    "rank": "regional",
+    "lat": 31.214,
+    "lon": 29.886,
+    "km": 4,
+    "standing": true,
+    "begun": -284,
+    "finished": -246,
+    "datesApprox": true,
+    "builder": "Ptolemy I and Ptolemy II",
+    "kind": "water",
+    "faiths": [],
+    "effects": {
+      "main": "portLevel",
+      "minor": "tradeBp"
+    },
+    "why": "Its light guided merchant ships safely into harbour.",
+    "history": "The Ptolemies raised this tower of pale stone to guide ships into Alexandria. Over 100 m high, it rose in three stages: square, eight-sided and round. Earthquakes damaged it for centuries until its remains went into a fort in 1480.",
+    "provenance": {
+      "status": "documented",
+      "sourceIds": ["mon_pharos_1"],
+      "note": "[U] Height estimates range from 103 to 118 m. The top had partly collapsed in 956, so it was damaged in 1000. The shape shows it whole."
+    }
+  },
+  {
+    "id": "qarawiyyin",
+    "name": "al-Qarawiyyīn Mosque",
+    "localName": {
+      "lang": "ar",
+      "name": "Jāmiʿ al-Qarawiyyīn"
+    },
+    "settlement": "fez",
+    "region": "north_africa",
+    "rank": "regional",
+    "lat": 34.064,
+    "lon": -4.973,
+    "km": 1,
+    "standing": true,
+    "begun": 857,
+    "finished": 1143,
+    "datesApprox": true,
+    "builder": "Fāṭima al-Fihrī by tradition; later emirs",
+    "kind": "learning",
+    "faiths": ["sunni_islam"],
+    "effects": {
+      "main": "techDiffusionBp",
+      "minor": "conversionBp"
+    },
+    "why": "Scholars gather here and carry learning and faith outwards.",
+    "history": "Tradition says Fāṭima al-Fihrī founded this mosque in Fez in 857 with her inheritance. Enlarged in 956 and again by the Almoravids, it became one of the great centres of learning in the Islamic west.",
+    "provenance": {
+      "status": "documented",
+      "sourceIds": ["mon_qarawiyyin_1"],
+      "note": "[U] The founding story is debated; an inscription suggests 877 and Dāwūd ibn Idrīs. The fluted gate dome is later Marinid work. Only the first part of the page was read."
+    }
+  },
+  {
+    "id": "saint_macarius",
+    "name": "Monastery of Saint Macarius",
+    "localName": {
+      "lang": "ar",
+      "name": "Dayr al-Anbā Maqār"
+    },
+    "settlement": "wadi_natrun",
+    "region": "north_africa",
+    "rank": "local",
+    "lat": 30.291,
+    "lon": 30.476,
+    "km": 13,
+    "standing": true,
+    "begun": 360,
+    "finished": null,
+    "datesApprox": true,
+    "builder": "Followers of Saint Macarius",
+    "kind": "worship",
+    "faiths": ["miaphysite"],
+    "effects": {
+      "main": "techDiffusionBp",
+      "minor": "agentSkill"
+    },
+    "why": "Its monks kept a great library, and many patriarchs came from here.",
+    "history": "Monks have prayed here since the fourth century, in the desert where Saint Macarius gathered his followers. High walls and a square keep with chapels inside guarded the community against raiders.",
+    "provenance": {
+      "status": "documented",
+      "sourceIds": ["mon_saint_macarius_1"],
+      "note": "[U] The exact founding year is unknown. The standing keep dates from 1069 to 1196 and the enclosure was once larger. The drawbridge is from memory."
+    }
+  }
+]

@@ -1,0 +1,195 @@
+[
+  {
+    "id": "ahu_nau_nau",
+    "name": "Moai of ʻAnakena",
+    "localName": {
+      "lang": "rap",
+      "name": "Moʻai o Ahu Nau Nau"
+    },
+    "settlement": "anakena",
+    "region": "oceania",
+    "rank": "local",
+    "lat": -27.0733,
+    "lon": -109.3228,
+    "km": 0,
+    "standing": false,
+    "begun": 1200,
+    "finished": 1500,
+    "datesApprox": true,
+    "builder": null,
+    "kind": "art",
+    "faiths": ["polynesian_oceanic"],
+    "effects": {
+      "main": "orderBp",
+      "minor": "prestige"
+    },
+    "why": "The ancestors watch over the lineage and hold it together.",
+    "history": "Rapa Nui chiefs had great ancestor figures carved, mostly between 1250 and 1500, and set on stone platforms facing their communities. At ʻAnakena, seven stand on Ahu Nau Nau, several crowned with red stone.",
+    "provenance": {
+      "status": "documented",
+      "sourceIds": ["mon_ahu_nau_nau_1", "mon_ahu_nau_nau_2"],
+      "note": "[U] No opened page dates Ahu Nau Nau itself; range is for moai carving generally. Palm groves in the scene are a reconstruction."
+    }
+  },
+  {
+    "id": "haamonga",
+    "name": "Haʻamonga ʻa Maui",
+    "localName": {
+      "lang": "to",
+      "name": "Haʻamonga ʻa Maui"
+    },
+    "settlement": "tongatapu",
+    "region": "oceania",
+    "rank": "local",
+    "lat": -21.1367,
+    "lon": -175.048,
+    "km": 7,
+    "standing": false,
+    "begun": 1200,
+    "finished": 1200,
+    "datesApprox": true,
+    "builder": "Tuʻitātui",
+    "kind": "art",
+    "faiths": ["polynesian_oceanic"],
+    "effects": {
+      "main": "prestige",
+      "minor": "distanceCutBp"
+    },
+    "why": "The gateway marked the seat of a ruler whose reach crossed many islands.",
+    "history": "Three great slabs of coral limestone form a gateway 5 m high, raised around 1200 by the Tuʻi Tonga Tuʻitātui with his chief Loʻau. Tradition credits the hero Māui. It likely marked the way into the royal centre.",
+    "replaces": "landmark_tonga",
+    "provenance": {
+      "status": "documented",
+      "sourceIds": ["mon_haamonga_1"],
+      "note": "[U] Purpose is debated. Use of the lintel for sighting the sun is a modern proposal. The lintel mark is from memory."
+    }
+  },
+  {
+    "id": "lelu",
+    "name": "Lelu Ruins",
+    "localName": {
+      "lang": "kos",
+      "name": "Lelu"
+    },
+    "settlement": "kosrae",
+    "region": "oceania",
+    "rank": "local",
+    "lat": 5.3325,
+    "lon": 163.025,
+    "km": 3,
+    "standing": false,
+    "begun": 1250,
+    "finished": 1500,
+    "datesApprox": true,
+    "builder": "Rulers of Kosrae",
+    "kind": "city",
+    "faiths": ["polynesian_oceanic"],
+    "effects": {
+      "main": "wallLevel",
+      "minor": "taxBp"
+    },
+    "why": "High basalt walls enclose the ruler's compounds, where the island's tribute came.",
+    "history": "On Lelu islet the rulers who united Kosrae built a walled town of basalt and coral, with compounds for nobles, sacred places and royal tombs. It was at its height in the 14th and 15th centuries.",
+    "provenance": {
+      "status": "documented",
+      "sourceIds": ["mon_lelu_1"],
+      "note": "[U] Start about 1250 comes from search snippets only. The opened page supports the 14th and 15th century peak. Heights, canals and roofs are from memory."
+    }
+  },
+  {
+    "id": "nan_madol",
+    "name": "Nan Madol",
+    "localName": {
+      "lang": "pon",
+      "name": "Nan Madol"
+    },
+    "settlement": "pohnpei",
+    "region": "oceania",
+    "rank": "regional",
+    "lat": 6.842,
+    "lon": 158.332,
+    "km": 0,
+    "standing": false,
+    "begun": 1180,
+    "finished": 1600,
+    "datesApprox": true,
+    "builder": "Saudeleur rulers",
+    "kind": "city",
+    "faiths": ["polynesian_oceanic"],
+    "effects": {
+      "main": "distanceCutBp",
+      "minor": "prestige"
+    },
+    "why": "Chiefs gathered at the rulers' island city, where one court watched over all.",
+    "history": "The Saudeleur rulers governed from some 90 stone islets built on a reef and divided by tidal canals. Walls of natural basalt columns, up to 7.5 m high, surround the royal tomb. Megalithic work began around 1180.",
+    "provenance": {
+      "status": "documented",
+      "sourceIds": ["mon_nan_madol_1"],
+      "note": "[U] Earlier islet building from the 8th or 9th century. Finishing date is nominal: the dynasty held it until about 1628."
+    }
+  },
+  {
+    "id": "piilanihale",
+    "name": "Piʻilanihale Heiau",
+    "localName": {
+      "lang": "haw",
+      "name": "Heiau o Piʻilanihale"
+    },
+    "settlement": "hana",
+    "region": "oceania",
+    "rank": "local",
+    "lat": 20.7992,
+    "lon": -156.0383,
+    "km": 6,
+    "standing": false,
+    "begun": 1300,
+    "finished": 1600,
+    "datesApprox": true,
+    "builder": null,
+    "kind": "worship",
+    "faiths": ["polynesian_oceanic"],
+    "effects": {
+      "main": "taxBp",
+      "minor": "orderBp"
+    },
+    "why": "A great temple that shows the chief's right to gather offerings and labour.",
+    "history": "The largest known heiau in Hawaiʻi is a vast platform of fitted lava stone above the Hāna coast. Its main terrace dates to the 1300s, and it was enlarged and rededicated in the 1500s, perhaps under Piʻilani's line.",
+    "provenance": {
+      "status": "documented",
+      "sourceIds": ["mon_piilanihale_1"],
+      "note": "[U] The page names no builder. The final form is partly 16th century, just after the game period. Thatched houses are a reconstruction."
+    }
+  },
+  {
+    "id": "taputapuatea",
+    "name": "Marae Taputapuātea",
+    "localName": {
+      "lang": "ty",
+      "name": "Marae Taputapuātea"
+    },
+    "settlement": "taputapuatea",
+    "region": "oceania",
+    "rank": "local",
+    "lat": -16.8361,
+    "lon": -151.3592,
+    "km": 1,
+    "standing": false,
+    "begun": 1000,
+    "finished": null,
+    "datesApprox": true,
+    "builder": null,
+    "kind": "worship",
+    "faiths": ["polynesian_oceanic"],
+    "effects": {
+      "main": "agentSkill",
+      "minor": "distanceCutBp"
+    },
+    "why": "Priests and navigators from far islands met and learned here.",
+    "history": "At Ōpoa on Raiatea, this great marae became a sacred centre for much of eastern Polynesia. Chiefs, priests and navigators met here to make offerings and share genealogy and ocean knowledge. It was rebuilt more than once.",
+    "provenance": {
+      "status": "documented",
+      "sourceIds": ["mon_taputapuatea_1"],
+      "note": "[U] Date of about 1000 is only a possibility; the visible form is from later rebuilding (14th to 18th century). Slab details are from memory."
+    }
+  }
+]

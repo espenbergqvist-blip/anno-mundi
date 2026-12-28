@@ -6,10 +6,10 @@ Every entry was looked up on at least one opened page; the full research, with s
 
 | Monument | Town | Built | In 1000 | Reach | Main effect | Also |
 |---|---|---|---|---|---|---|
-| Marae Taputapuātea | Taputapuātea | ~1000 to ? | not yet | **Realm-wide** | spread of faith | skilled agents |
 | Nan Madol | Pohnpei | ~1180 to 1600 | not yet | Regional | rule over far towns | standing with realms |
 | Haʻamonga ʻa Maui | Tongatapu | ~1200 to 1200 | not yet | Local | standing with realms | rule over far towns |
 | Lelu Ruins | Kosrae | ~1250 to 1500 | not yet | Local | stronger walls | taxes |
+| Marae Taputapuātea | Taputapuātea | ~1000 to ? | not yet | Local | skilled agents | rule over far towns |
 | Moai of ʻAnakena | Anakena | ~1200 to 1500 | not yet | Local | public order | standing with realms |
 | Piʻilanihale Heiau | Hāna | ~1300 to 1600 | not yet | Local | taxes | public order |
 
@@ -21,9 +21,9 @@ Every entry was looked up on at least one opened page; the full research, with s
 | Monks Mound | Cahokia | ~900 to 1200 | not yet | Regional | standing with realms | trade |
 | Saqsaywaman | Qusqu | ~1440 to ? | not yet | Regional | stronger walls | free garrison |
 | Cliff Palace | Yellow Jacket (46 km) | ~1200 to 1280 | not yet | Local | stronger walls | growth |
-| El Castillo | Chichen Itza | ~800 to 1000 | stands | Local | spread of faith | standing with realms |
-| Gate of the Sun | Tiwanaku | ~500 to 950 | stands | Local | coin from visitors | learning |
-| Great Pyramid of Cholula | Cholula | ~250 BCE to 750 | stands | Local | coin from visitors | trade |
+| El Castillo | Chichen Itza | ~800 to 1000 | stands | Local | learning | standing with realms |
+| Gate of the Sun | Tiwanaku | ~500 to 950 | stands | Local | farming | learning |
+| Great Pyramid of Cholula | Cholula | ~250 BCE to 750 | stands | Local | trade | public order |
 | Palace of the Columns | Mitla | ~1300 to 1500 | not yet | Local | cheaper building | public order |
 | Palaces of Chan Chan | Chan Chan | ~850 to 1470 | stands | Local | coin from workshops | farming |
 | Pueblo Bonito | Chaco Canyon | ~850 to 1150 | stands | Local | trade | growth |
@@ -57,17 +57,17 @@ Every entry was looked up on at least one opened page; the full research, with s
 | Bab al-Mrisa Sea Gate | Salā | 1270 to 1280 | not yet | Local | better harbour | cheaper ships |
 | Great Bath of Aghmat | Aghmat | ~? to 1000 | stands | Local | health | public order |
 | Mansourah Mosque and Minaret | Tlemcen | ~1302 to 1336 | not yet | Local | standing with realms | stronger walls |
-| Monastery of Saint Macarius | Wādī al-Naṭrūn | ~360 to ? | stands | Local | spread of faith | learning |
+| Monastery of Saint Macarius | Wādī al-Naṭrūn | ~360 to ? | stands | Local | learning | skilled agents |
 | Temples of Karnak | Qus | ~1970 BCE to 30 BCE | stands | Local | public order | standing with realms |
 
 ## Middle East (14)
 
 | Monument | Town | Built | In 1000 | Reach | Main effect | Also |
 |---|---|---|---|---|---|---|
-| Friday Mosque of Isfahan | Isfahan | ~771 to 1121 | stands | **Realm-wide** | public order | cheaper building |
+| Umayyad Mosque | Damascus | 706 to 715 | stands | **Realm-wide** | learning | standing with realms |
+| Friday Mosque of Isfahan | Isfahan | ~771 to 1121 | stands | Regional | public order | cheaper building |
 | Krak des Chevaliers | Ḥimṣ (38 km) | ~1142 to 1250 | not yet | Regional | free garrison | stronger walls |
 | Mustansiriya Madrasa | Baghdad | 1227 to 1233 | not yet | Regional | learning | skilled agents |
-| Umayyad Mosque | Damascus | 706 to 715 | stands | Regional | spread of faith | standing with realms |
 | Citadel of Aleppo | Aleppo | ~? to 1215 | stands | Local | stronger walls | free garrison |
 | Divriği Mosque and Hospital | Sebasteia (103 km) | ~1228 to 1229 | not yet | Local | health | skilled agents |
 | Dome of Soltaniyeh | Zanjān (39 km) | ~1307 to 1313 | not yet | Local | standing with realms | cheaper building |
@@ -84,9 +84,9 @@ Every entry was looked up on at least one opened page; the full research, with s
 | Monument | Town | Built | In 1000 | Reach | Main effect | Also |
 |---|---|---|---|---|---|---|
 | Ulugh Beg Observatory | Samarkand | ~1420 to 1428 | not yet | **Realm-wide** | learning | skilled agents |
-| Mogao Caves | Dunhuang | ~366 to 1350 | stands | Regional | coin from visitors | learning |
+| Mogao Caves | Dunhuang | ~366 to 1350 | stands | Regional | learning | trade |
 | Buddhas of Bamiyan | Bamiyan | ~544 to 644 | stands | Local | trade | coin from visitors |
-| Jokhang Temple | Lhasa | ~640 to 652 | stands | Local | public order | coin from visitors |
+| Jokhang Temple | Lhasa | ~640 to 652 | stands | Local | public order | standing with realms |
 | Kalyan Minaret | Bukhara | ? to 1127 | not yet | Local | spread of faith | trade |
 | Mausoleum of Ahmed Yasawi | Sawran | 1389 to 1405 | not yet | Local | coin from visitors | spread of faith |
 | Minaret of Jam | Mandesh (35 km) | ~? to 1194 | not yet | Local | rule over far towns | standing with realms |
@@ -97,19 +97,19 @@ Every entry was looked up on at least one opened page; the full research, with s
 | Monument | Town | Built | In 1000 | Reach | Main effect | Also |
 |---|---|---|---|---|---|---|
 | Brihadisvara Temple | Thanjavur | 1003 to 1010 | not yet | **Realm-wide** | standing with realms | taxes |
-| Gommateshwara Statue | Shravanabelagola | ~? to 981 | stands | Regional | coin from visitors | public order |
+| Gommateshwara Statue | Shravanabelagola | ~? to 981 | stands | Regional | standing with realms | public order |
 | Great Stupa of Sanchi | Vidisha | ~250 BCE to 50 | stands | Regional | spread of faith | public order |
 | Nalanda Monastery | Nalanda | ~427 to ? | stands | Regional | learning | skilled agents |
 | Qutb Minar | Dhillika | ~1199 to 1220 | not yet | Regional | standing with realms | rule over far towns |
 | Brahma Jinalaya | Lokkigundi | ? to 1007 | not yet | Local | learning | public order |
 | Dilwara Temples | Chandravati | ~? to 1031 | not yet | Local | trade | coin from visitors |
-| Gal Vihara | Pulatthinagara | ~1153 to 1186 | not yet | Local | spread of faith | public order |
+| Gal Vihara | Pulatthinagara | ~1153 to 1186 | not yet | Local | public order | standing with realms |
 | Gwalior Fort | Gopadri | ~500 to ? | stands | Local | stronger walls | free garrison |
 | Hoysaleswara Temple | Sosevur (41 km) | ~1121 to 1160 | not yet | Local | cheaper building | standing with realms |
-| Jetavanaramaya | Anuradhapura | ~276 to 305 | stands | Local | coin from visitors | standing with realms |
+| Jetavanaramaya | Anuradhapura | ~276 to 305 | stands | Local | learning | standing with realms |
 | Kailasa Temple, Ellora | Elapura | ~756 to 773 | stands | Local | standing with realms | spread of faith |
 | Kandariya Mahadeva Temple | Khajuraho | ~1025 to 1050 | not yet | Local | coin from visitors | standing with realms |
-| Konark Sun Temple | Purushottama | ~1250 to 1250 | not yet | Local | coin from visitors | spread of faith |
+| Konark Sun Temple | Purushottama | ~1250 to 1250 | not yet | Local | trade | standing with realms |
 | Lingaraja Temple | Ekamra | ~? to 1100 | not yet | Local | public order | coin from visitors |
 | Martand Sun Temple | Srinagar (54 km) | ~725 to 756 | stands | Local | standing with realms | rule over far towns |
 | Meenakshi Temple | Madurai | ~600 to 1238 | stands | Local | trade | coin from visitors |
@@ -124,14 +124,14 @@ Every entry was looked up on at least one opened page; the full research, with s
 | Monument | Town | Built | In 1000 | Reach | Main effect | Also |
 |---|---|---|---|---|---|---|
 | Angkor Wat | Yaśodharapura | ~1113 to 1150 | not yet | **Realm-wide** | standing with realms | farming |
-| Borobudur | Mataram (35 km) | ~780 to 833 | stands | Regional | coin from visitors | learning |
+| Borobudur | Mataram (35 km) | ~780 to 833 | stands | Regional | learning | standing with realms |
 | Gates and Pool of Trowulan | Watugaluh | ~1293 to 1400 | not yet | Regional | rule over far towns | taxes |
-| Ananda Temple | Bagan | ~1090 to 1105 | not yet | Local | spread of faith | public order |
+| Ananda Temple | Bagan | ~1090 to 1105 | not yet | Local | public order | learning |
 | Gunung Kawi | Bedulu | ~1050 to 1080 | not yet | Local | public order | standing with realms |
 | Muaro Jambi Temples | Malayu | ~650 to 1200 | stands | Local | learning | trade |
 | Mỹ Sơn Sanctuary | Indrapura | ~400 to 1243 | stands | Local | public order | standing with realms |
 | Phra Prang Sam Yot | Lavo | ~1200 to 1220 | not yet | Local | spread of faith | rule over far towns |
-| Shwedagon Pagoda | Dagon | ~? to 1462 | stands | Local | coin from visitors | spread of faith |
+| Shwedagon Pagoda | Dagon | ~? to 1462 | stands | Local | standing with realms | public order |
 | Vat Phou | Lingapura | ~450 to 1200 | stands | Local | farming | coin from visitors |
 | Wat Phra That Cho Hae | Phrae | ~1337 to ? | not yet | Local | public order | coin from visitors |
 
@@ -140,22 +140,22 @@ Every entry was looked up on at least one opened page; the full research, with s
 | Monument | Town | Built | In 1000 | Reach | Main effect | Also |
 |---|---|---|---|---|---|---|
 | Forbidden City | Yanjing | 1406 to 1420 | not yet | **Realm-wide** | standing with realms | rule over far towns |
-| Tōdai-ji | Nara | 743 to 752 | stands | **Realm-wide** | spread of faith | coin from visitors |
+| Tōdai-ji | Nara | 743 to 752 | stands | **Realm-wide** | public order | standing with realms |
 | Dujiangyan Waterworks | Chengdu (58 km) | ~256 BCE to ? | stands | Regional | farming | health |
 | Gaocheng Observatory | Ruzhou (38 km) | ~1276 to 1276 | not yet | Regional | learning | farming |
 | Haeinsa and its Woodblocks | Sangju (68 km) | ~802 to 1248 | stands | Regional | learning | spread of faith |
 | Imperial Citadel of Thăng Long | Đại La | 1010 to 1011 | not yet | Regional | rule over far towns | stronger walls |
 | Longmen Grottoes | Luoyang | 493 to 1127 | stands | Regional | spread of faith | coin from visitors |
-| Bulguksa | Gyeongju | 751 to 774 | stands | Local | spread of faith | coin from visitors |
+| Bulguksa | Gyeongju | 751 to 774 | stands | Local | public order | learning |
 | Cloud Rock Pagoda | Suzhou | 959 to 961 | stands | Local | coin from visitors | public order |
 | Giant Wild Goose Pagoda | Chang'an | ~652 to 704 | stands | Local | learning | spread of faith |
 | Great Buddha of Kamakura | Musashi kokufu (40 km) | ~1252 to ? | not yet | Local | coin from visitors | public order |
 | Iron Pagoda | Kaifeng | ? to 1049 | not yet | Local | coin from visitors | standing with realms |
 | Itsukushima Shrine | Aki kokufu | ~? to 1168 | stands | Local | trade | better harbour |
-| Izumo Grand Shrine | Izumo kokufu (38 km) | ~? to ? | stands | Local | coin from visitors | standing with realms |
+| Izumo Grand Shrine | Izumo kokufu (38 km) | ~? to ? | stands | Local | standing with realms | public order |
 | Leshan Giant Buddha | Jiazhou | 713 to 803 | stands | Local | public order | coin from visitors |
 | Luoyang Bridge | Quanzhou | 1053 to 1059 | not yet | Local | trade | better roads |
-| Phoenix Hall of Byōdō-in | Heian-kyō | 1052 to 1053 | not yet | Local | public order | standing with realms |
+| Phoenix Hall of Byōdō-in | Heian-kyō | 1052 to 1053 | not yet | Local | spread of faith | standing with realms |
 | Porcelain Tower of Nanjing | Jiangning | 1412 to 1431 | not yet | Local | standing with realms | coin from visitors |
 | Six Harmonies Pagoda | Hangzhou | 970 to 1165 | stands | Local | better harbour | public order |
 | Three Pagodas of Dali | Dali | ~823 to 950 | stands | Local | public order | standing with realms |
@@ -170,25 +170,25 @@ Every entry was looked up on at least one opened page; the full research, with s
 
 | Monument | Town | Built | In 1000 | Reach | Main effect | Also |
 |---|---|---|---|---|---|---|
-| Florence Cathedral Dome | Florence | 1296 to 1436 | not yet | **Realm-wide** | cheaper building | standing with realms |
-| Hagia Sophia | Constantinople | 532 to 537 | stands | **Realm-wide** | standing with realms | spread of faith |
+| Great Mosque of Córdoba | Córdoba | 785 to 988 | stands | **Realm-wide** | spread of faith | learning |
+| Hagia Sophia | Constantinople | 532 to 537 | stands | **Realm-wide** | standing with realms | public order |
+| Notre-Dame de Paris | Paris | 1163 to 1345 | not yet | **Realm-wide** | learning | spread of faith |
+| Alhambra | Ilbīra | ~1238 to 1391 | not yet | Regional | stronger walls | health |
 | Colosseum | Rome | ~72 to 80 | stands | Regional | public order | coin from visitors |
-| Great Mosque of Córdoba | Córdoba | 785 to 988 | stands | Regional | spread of faith | learning |
+| Florence Cathedral Dome | Florence | 1296 to 1436 | not yet | Regional | cheaper building | standing with realms |
 | Malbork Castle | Truso | ~1274 to 1406 | not yet | Regional | stronger walls | rule over far towns |
-| Notre-Dame de Paris | Paris | 1163 to 1345 | not yet | Regional | learning | spread of faith |
-| Saint Sophia of Kyiv | Kyiv | ~1011 to 1037 | not yet | Regional | spread of faith | learning |
-| Santiago de Compostela Cathedral | Santiago de Compostela | 1075 to 1211 | not yet | Regional | coin from visitors | better roads |
-| Alhambra | Ilbīra | ~1238 to 1391 | not yet | Local | stronger walls | health |
+| Saint Sophia of Kyiv | Kyiv | ~1011 to 1037 | not yet | Regional | learning | standing with realms |
+| Santiago de Compostela Cathedral | Santiago de Compostela | 1075 to 1211 | not yet | Regional | better roads | trade |
 | Belfry of Bruges | Bruges | ~1240 to 1487 | not yet | Local | trade | taxes |
 | Charles Bridge | Prague | 1357 to 1402 | not yet | Local | trade | better roads |
 | Chartres Cathedral | Chartres | ~1194 to 1220 | not yet | Local | coin from visitors | spread of faith |
-| Cologne Cathedral | Cologne | 1248 to 1880 | not yet | Local | coin from visitors | standing with realms |
+| Cologne Cathedral | Cologne | 1248 to 1880 | not yet | Local | trade | standing with realms |
 | Durham Cathedral | Durham | 1093 to 1133 | not yet | Local | spread of faith | stronger walls |
 | Giralda | Seville | 1184 to 1198 | not yet | Local | public order |  |
 | Leaning Tower of Pisa | Pisa | 1173 to 1372 | not yet | Local | standing with realms | coin from visitors |
 | Lincoln Cathedral | Lincoln | ~1072 to 1311 | not yet | Local | learning | standing with realms |
 | Milan Cathedral | Milan | 1386 to 1965 | not yet | Local | coin from workshops | spread of faith |
-| Nidaros Cathedral | Nidaros | ~1070 to 1300 | not yet | Local | coin from visitors | spread of faith |
+| Nidaros Cathedral | Nidaros | ~1070 to 1300 | not yet | Local | rule over far towns | standing with realms |
 | Novgorod Detinets | Novgorod | ~1044 to 1490 | not yet | Local | stronger walls | public order |
 | Old Cathedral of Coimbra | Coimbra | ~1140 to 1220 | not yet | Local | free garrison | public order |
 | Palatine Chapel | Palermo | ~1132 to 1143 | not yet | Local | skilled agents | standing with realms |

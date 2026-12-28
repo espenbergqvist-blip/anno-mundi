@@ -7,6 +7,7 @@
  * bonus applies in every town of the realm, like a technology's. Computer realms pursue the
  * places named by their open steps (packages/ai), so the player can read what they want.
  */
+import { monumentStage } from '../monuments/monuments.ts';
 import { dateOfTurn } from '../calendar.ts';
 import type { Ambition, AmbitionNeed } from '../data/schemas.ts';
 import { groupOf } from '../culture.ts';
@@ -142,7 +143,9 @@ export function needProgress(
     }
     case 'building':
       return {
-        have: mine.filter((id) => (s.settlements[id]?.buildings[n.chain] ?? 0) >= n.level).length,
+        have:
+          mine.filter((id) => (s.settlements[id]?.buildings[n.chain] ?? 0) >= n.level).length +
+          raisedInstead(world, s, f, n.chain),
         want: n.count,
       };
     case 'standing':
@@ -264,4 +267,16 @@ export function resolveAmbitions(
   }
   if (baseline !== h.baseline || steps !== h.steps) s = { ...s, ambitions: { baseline, steps } };
   return { state: s, events };
+}
+
+/**
+ * Phase 19: where a monument took the place of a realm's landmark, one new stage of it counts as
+ * the landmark for the realm's ambitions (0 or 1).
+ */
+function raisedInstead(world: World, s: GameState, f: string, chain: string): number {
+  if (!world.retiredLandmarks.has(chain)) return 0;
+  const m = world.monuments.find((x) => x.replaces === chain);
+  const st = m && s.settlements[m.settlement];
+  if (!m || !st || st.owner !== f) return 0;
+  return monumentStage(st) > (m.standing ? 1 : 0) ? 1 : 0;
 }

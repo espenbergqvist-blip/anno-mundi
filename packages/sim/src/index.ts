@@ -77,4 +77,6 @@ export * from './religion/faith.ts';
 export * from './religion/faithRules.ts';
 export * from './religion/faithState.ts';
 export * from './culture.ts';
+export * from './monuments/monuments.ts';
+export * from './monuments/rules.ts';
 export * from './religion/realmReligion.ts';

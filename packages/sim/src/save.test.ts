@@ -13,7 +13,7 @@ import {
 } from './save.ts';
 import { SAVE_VERSION, type GameState } from './state.ts';
 import { hashState } from './hash.ts';
-import { testGame, testWorld } from './testing/fixtures.ts';
+import { monumentWorld, testGame, testMonument, testWorld } from './testing/fixtures.ts';
 import { processTurn } from './turn.ts';
 
 const world = testWorld();
@@ -366,6 +366,48 @@ describe('starting maps of the known world (Phase 17c-3)', () => {
     const going = { ...r.save.state, agents: { ...r.save.state.agents, agent_2: { ...a, plan } } };
     const again = readSave(JSON.parse(JSON.stringify(makeSave(going, [], 'test'))), ctx);
     expect(again.ok && again.save.state.agents['agent_2']!.plan).toEqual(plan);
+  });
+
+  it('a format 29 save loads as format 30: the monuments of 1000 stand, nothing else changes', () => {
+    const raw = fixture(29);
+    const world = monumentWorld([
+      testMonument('aa', { standing: true, effects: { main: 'orderBp', minor: null } }),
+      testMonument('bb'),
+    ]);
+    const r = readSave(raw, { ...ctx, world });
+    expect(r).toMatchObject({ ok: true, migratedFrom: 29 });
+    if (!r.ok) return;
+    const aa = r.save.state.settlements['aa']!;
+    expect(aa.monument).toEqual({ stage: 1 });
+    expect(aa.wonderBonus).toEqual({ orderBp: 150 });
+    // The other one can be begun when its time comes; no coin was taken or given.
+    expect(r.save.state.settlements['bb']!.monument).toBeUndefined();
+    const { monument: _m, wonderBonus: _w, ...rest } = aa;
+    void [_m, _w];
+    expect({ ...r.save.state, settlements: { ...r.save.state.settlements, aa: rest } }).toEqual({
+      ...raw.state,
+      meta: { ...raw.state.meta, saveVersion: SAVE_VERSION },
+    });
+    // Works under way and damage are saved too.
+    const works = {
+      kind: 'build',
+      by: 'alpha',
+      turnsLeft: 2,
+      total: 6,
+      cost: 9,
+      since: 1,
+    } as const;
+    const busy = {
+      ...r.save.state,
+      settlements: {
+        ...r.save.state.settlements,
+        aa: { ...aa, monument: { stage: 1 as const, damaged: true as const, works, credited: 4 } },
+      },
+    };
+    const again = readSave(JSON.parse(JSON.stringify(makeSave(busy, [], 'test'))), ctx);
+    expect(again.ok && again.save.state.settlements['aa']!.monument).toEqual(
+      busy.settlements.aa.monument,
+    );
   });
 
   it('orders that are no longer in the game never keep a save from loading', () => {

@@ -196,7 +196,7 @@
       }
     ],
     "doubts": "End year is an estimate for the close of Muhammad V's reign. The town in 1000 was Madīnat Ilbīra, a short way from the hill.",
-    "rank": "local",
+    "rank": "regional",
     "region": "europe",
     "km": 1
   },
@@ -223,9 +223,9 @@
       "note": "Buddhist temple of a Bagan king"
     },
     "history": "King Kyansittha completed this white cross-shaped temple around 1105. Four tall standing Buddhas face the four directions from a solid core, and glazed clay plaques tell stories of the Buddha's earlier lives.",
-    "effectMain": "conversionBp",
-    "effectMinor": "orderBp",
-    "effectWhy": "Its images and story plaques teach the faith to all who walk its passages.",
+    "effectMain": "orderBp",
+    "effectMinor": "techDiffusionBp",
+    "effectWhy": "A great temple of the kings, whose monks taught, helps keep the peace.",
     "shape": "Symmetrical cross plan, about 88 m across with a 53 m square core and a gabled porch on each side. Two tiers of walls, then receding square terraces with small corner stupas, topped by a curved, ribbed spire and finial about 51 m high. White plastered brick, green glazed plaques around terraces, modest gilding at the tip. Dry open plain with scattered brick temples and the Ayeyarwady nearby. Outline: a white pyramid rising to one tall curved spire.",
     "sources": [
       {
@@ -497,9 +497,9 @@
       "note": "Buddhist monument of a Javanese realm where both faiths had royal patrons"
     },
     "history": "Built under the Sailendra dynasty around 800, this stepped stone mountain carries the pilgrim past carved galleries to three round terraces with 72 openwork stupas around a great central one.",
-    "effectMain": "pilgrimCoin",
-    "effectMinor": "techDiffusionBp",
-    "effectWhy": "Pilgrims walk its galleries and read its carved lessons on the way to the summit.",
+    "effectMain": "techDiffusionBp",
+    "effectMinor": "prestige",
+    "effectWhy": "Its carved galleries teach the Buddhist path step by step.",
     "shape": "Broad low stepped pyramid, about 118 by 118 m and 35 m high, on a small rise. Six square terraces with indented corners and walled galleries, then three circular terraces bearing 72 bell-shaped latticed stupas, crowned by one large plain stupa. A stair and arched gateway in the middle of each side. Dark grey andesite, no mortar. Green plain, palms and volcanoes behind. Outline: a wide squat mound bristling with small bells.",
     "sources": [
       {
@@ -620,9 +620,9 @@
       "note": "Silla royal Buddhist temple"
     },
     "history": "Begun in 751 by the minister Kim Daeseong in memory of his parents and finished by the Silla court, the temple sets out a Buddha land in stone. Its stair bridges and the pagodas Dabotap and Seokgatap are masterpieces.",
-    "effectMain": "conversionBp",
-    "effectMinor": "pilgrimCoin",
-    "effectWhy": "A temple built as a Buddha land on earth invited people to the teaching.",
+    "effectMain": "orderBp",
+    "effectMinor": "techDiffusionBp",
+    "effectWhy": "Built for the peace of the kingdom, with fine stonework and learned monks.",
     "shape": "A temple on a high stone-faced terrace on a mountain slope, much wider than tall. Two stone stair bridges with arches climb to gates in a roofed cloister. Inside, the main hall faces two stone pagodas about 8 to 10 m tall: one plain three-tiered, one ornate with stairs, railings and octagonal parts. Grey tiled roofs, red posts, green painted eaves. The unmistakable feature is the stone terrace with bridge stairways. Pine-covered Mount Toham.",
     "sources": [
       {
@@ -853,9 +853,9 @@
       "note": "Ancient sacred hill, still honoured by later peoples of the valley"
     },
     "history": "Built up in stages from about the 3rd century BCE, this adobe pyramid has one of the widest bases of any ever raised. By 1000 it looked like a hill, yet it stayed sacred and people were still buried there.",
-    "effectMain": "pilgrimCoin",
-    "effectMinor": "tradeBp",
-    "effectWhy": "The holy hill drew visitors to a city where roads and markets met.",
+    "effectMain": "tradeBp",
+    "effectMinor": "orderBp",
+    "effectWhy": "Cholula was a great market town, gathered around its pyramid.",
     "shape": "Very broad, low artificial hill, base about 300 by 315 m, rising only about 25 m above the town. Eroded adobe terraces largely covered in grass and shrubs, a few stone and plaster stairs showing, small shrine remains on the flat summit. Town of flat-roofed houses at its foot. Highland valley with snow-capped volcanoes behind. Outline: a huge flat green hill with stepped edges. No church.",
     "sources": [
       {
@@ -981,9 +981,9 @@
       "note": "Catholic cathedral holding the relics of the Three Kings"
     },
     "history": "Archbishop Konrad began this vast Gothic church in 1248 to house the relics of the Three Kings, brought from Milan in 1164. The choir was consecrated in 1322. Work stopped in 1473, leaving a great crane on the south tower for some 400 years.",
-    "effectMain": "pilgrimCoin",
+    "effectMain": "tradeBp",
     "effectMinor": "prestige",
-    "effectWhy": "The shrine of the Three Kings drew pilgrims from all over Latin Europe.",
+    "effectWhy": "Its building yard and fairs drew masons, merchants and buyers for centuries.",
     "shape": "Show the medieval, unfinished state. A very tall Gothic choir, vaults 43 m, with rounded end, radiating chapels, dense flying buttresses, pinnacles and a steep lead roof. West of it a gap and a low, partly built nave under temporary roofs. Far west, the stump of the south tower, square, about a third of its final height. Unmistakable feature: a large wooden treadwheel crane jutting from that stump. Grey-brown stone, beside the wide river Rhine.",
     "sources": [
       {
@@ -1344,9 +1344,9 @@
       "note": "Temple of the Feathered Serpent"
     },
     "history": "This stepped pyramid honoured Kʼukʼulkan, the Feathered Serpent. Four great stairways lead to the temple, and near the equinoxes the evening light draws a serpent of shadows down one side.",
-    "effectMain": "conversionBp",
+    "effectMain": "techDiffusionBp",
     "effectMinor": "prestige",
-    "effectWhy": "Crowds saw the Feathered Serpent's shadow descend, a sign that drew them to the faith.",
+    "effectWhy": "Its steps and shadows follow the solar year: a calendar in stone.",
     "shape": "Square pyramid 55 m each side, 30 m high with its temple. Nine stepped terraces, a steep central stairway on all four faces, carved serpent heads at the foot of the north stair. On top a flat-roofed square temple with columned doorway. Pale limestone, finished in plaster with red paint. Flat open plaza in low dry tropical forest. Outline: a symmetrical four-stair pyramid with a box temple on top.",
     "sources": [
       {
@@ -1366,7 +1366,7 @@
     "name": "Stelae of Aksum",
     "localName": {
       "lang": "gez",
-      "name": "Ḥawəlt"
+      "name": "Ḥawelt"
     },
     "lat": 14.121,
     "lon": 38.72,
@@ -1397,7 +1397,7 @@
         "url": "https://en.wikipedia.org/wiki/Aksum"
       }
     ],
-    "doubts": "Heights differ between pages: 21 m on the stele page, 24 m on the city page. The Ge'ez word Ḥawəlt and the rounded top are from memory.",
+    "doubts": "Heights differ between pages: 21 m on the stele page, 24 m on the city page. The Ge'ez word Ḥawelt and the rounded top are from memory.",
     "rank": "local",
     "region": "sub_saharan_africa",
     "km": 1
@@ -1476,7 +1476,7 @@
       }
     ],
     "doubts": "The lantern was finished in 1461 and the ball placed in 1469. The present façade is 19th century.",
-    "rank": "realm",
+    "rank": "regional",
     "region": "europe",
     "km": 1
   },
@@ -1585,9 +1585,9 @@
       "note": "Buddhist image shrine of a royal monastery."
     },
     "history": "Under King Parakramabahu I, four images of the Buddha were carved from one long face of granite gneiss: two seated, one standing and one reclining over 14 m long. They formed part of a great monastery of the capital.",
-    "effectMain": "conversionBp",
-    "effectMinor": "orderBp",
-    "effectWhy": "Part of a royal monastery in an age of Buddhist renewal.",
+    "effectMain": "orderBp",
+    "effectMinor": "prestige",
+    "effectWhy": "The king had its rules for the monks carved here, to end their quarrels.",
     "shape": "One long, low grey granite outcrop, cut back into a flat wall. In a row from left: large seated Buddha (4.6 m) against a carved throne back, a small cave with a lesser seated figure, a standing figure (7 m), and a reclining Buddha 14 m long, head on a bolster. The very long reclining figure is the signature. In the period, brick image houses with roofs enclosed them. Tropical dry forest.",
     "sources": [
       {
@@ -1661,9 +1661,9 @@
       "note": "Sacred gateway of Tiwanaku"
     },
     "history": "Cut from a single block of stone, this gateway at Tiwanaku bears a central figure holding staffs, with rays around the head, and rows of winged attendants. The carving may be tied to the calendar.",
-    "effectMain": "pilgrimCoin",
+    "effectMain": "farmBp",
     "effectMinor": "techDiffusionBp",
-    "effectWhy": "The sacred city drew pilgrims to its carved gates and their reckoning of the seasons.",
+    "effectWhy": "Its people farmed the high plain with raised fields and watched the sun for the seasons.",
     "shape": "One freestanding slab gateway, about 4 m wide, 3 m high and shallow, with a single rectangular doorway in the centre. Upper band carved in flat relief: a larger frontal figure with rayed head and two staffs over the door, flanked by three rows of small profile attendants. Grey-brown andesite. Stands in a sunken-walled temple platform on the high plain, lake and snowy peaks far off. Outline: a squat stone doorway with a carved top.",
     "sources": [
       {
@@ -1817,9 +1817,9 @@
       "note": "Jain colossus of Bāhubali."
     },
     "history": "Chavundaraya, minister of the Western Gangas, had this 17 m figure of Bahubali carved from a single block of granite around 981. He stands in deep meditation, vines twining up his limbs. Pilgrims bathe him in great festivals.",
-    "effectMain": "pilgrimCoin",
+    "effectMain": "prestige",
     "effectMinor": "orderBp",
-    "effectWhy": "Great bathing festivals bring Jain pilgrims and a spirit of restraint.",
+    "effectWhy": "One of the largest statues cut from a single stone, known far and wide.",
     "shape": "One colossal standing figure, about 17 m, upright and symmetrical, arms hanging straight, not touching the body below the shoulders, calm face, curled hair, unclothed, following Digambara Jain practice, to be drawn respectfully. Creepers wind round legs and arms, anthills at the feet on a lotus base. Smooth pale grey granite. On top of a bare rounded rock hill within a low walled cloister, palms and a pond below.",
     "sources": [
       {
@@ -1909,7 +1909,7 @@
       }
     ],
     "doubts": "",
-    "rank": "regional",
+    "rank": "realm",
     "region": "europe",
     "km": 0
   },
@@ -2136,8 +2136,8 @@
     },
     "history": "Justinian I had this church built in five years, to designs by Anthemius of Tralles and Isidore of Miletus. Its vast dome on pendentives seems to float above a hall of coloured marble and gold mosaic.",
     "effectMain": "prestige",
-    "effectMinor": "conversionBp",
-    "effectWhy": "The great dome of the emperors' church impressed visitors and drew them to its faith.",
+    "effectMinor": "orderBp",
+    "effectWhy": "For centuries the largest church in the world, where emperors were crowned.",
     "shape": "Near square block, width 73 : depth 82 : height 55. One broad shallow ribbed dome, about 32 m across, on a ring of small windows, braced east and west by two half domes with smaller half domes below. Heavy square buttresses on the north and south sides. Low entrance porches to the west. Pale plastered brick and stone, grey lead roofs. No minarets. The unmistakable feature is the cascade of domes. On a headland above the Bosphorus.",
     "sources": [
       {
@@ -2313,7 +2313,7 @@
       }
     ],
     "doubts": "The building has no single date. 771 is the first mosque; 1121 marks the fire before the four-iwan rebuilding, finished in the following years. Present minarets and most tile are later.",
-    "rank": "realm",
+    "rank": "regional",
     "region": "middle_east",
     "km": 3
   },
@@ -2379,9 +2379,9 @@
       "note": "One of the oldest and most honoured kami shrines"
     },
     "history": "The great shrine of Ōkuninushi, among the oldest in Japan. A record of about 950 calls its hall the tallest building of the age, and huge triple pillar bases found in 2000 support the memory of a shrine raised high on stilts.",
-    "effectMain": "pilgrimCoin",
-    "effectMinor": "prestige",
-    "effectWhy": "The gathering place of the kami drew worshippers and offerings from far away.",
+    "effectMain": "prestige",
+    "effectMinor": "orderBp",
+    "effectWhy": "One of the oldest and once the tallest of the great shrines of Japan.",
     "shape": "A square gabled shrine hall with a thick thatch or bark roof, lifted very high (tradition says up to 48 m) on nine giant pillars, each of three trunks bound together. Plain unpainted timber, a veranda with railing, crossed finials and horizontal logs on the ridge. The unmistakable feature is one enormously long, steep wooden stairway rising from the ground to the door. Sacred fenced precinct, forested mountain behind, sea shore to the west.",
     "sources": [
       {
@@ -2418,9 +2418,9 @@
       "note": "Great Buddhist stupa."
     },
     "history": "Begun by King Mahasena around 300 and finished by his son, this solid brick stupa once rose to about 120 m, among the tallest structures of the ancient world. Some 93 million baked bricks went into it.",
-    "effectMain": "pilgrimCoin",
+    "effectMain": "techDiffusionBp",
     "effectMinor": "prestige",
-    "effectWhy": "A vast relic stupa that pilgrims came to honour.",
+    "effectWhy": "A great monastery stood around it, home to thousands of learned monks.",
     "shape": "Enormous solid bell-to-hemisphere dome, about 100 m across, on three low circular ledges and a square paved terrace (about 176 m a side). Above the dome a square box, then a tall tapering ringed spire, total height near 120 m, about equal to base width plus a little. A projecting carved frontispiece at each of the four cardinal points. White plaster over red brick. Flat forested plain with reservoirs.",
     "sources": [
       {
@@ -2458,8 +2458,8 @@
     },
     "history": "King Songtsen Gampo founded this temple in Lhasa in the 7th century. Enlarged over later centuries and ringed by pilgrim paths, it became the most sacred temple of Tibetan Buddhism.",
     "effectMain": "orderBp",
-    "effectMinor": "pilgrimCoin",
-    "effectWhy": "Pilgrims circle the holiest temple of Tibet, binding the people together.",
+    "effectMinor": "prestige",
+    "effectWhy": "The heart of Lhasa, around which the town and its people gathered.",
     "shape": "Square-planned temple with a courtyard, facing west, about 1 : 1.5 : 0.4. Thick white walls sloping slightly inward, dark red-brown band under the flat roof edge, black-framed windows. Up to four storeys over the main hall, crowned by low gilded hipped roofs in Chinese and Indian manner. On the front parapet a golden wheel flanked by two kneeling deer. High Tibetan valley with a bare hill nearby and mountains. The wheel and deer under golden roofs are unmistakable.",
     "sources": [
       {
@@ -2778,9 +2778,9 @@
       "note": "A temple to Surya raised by a Hindu king."
     },
     "history": "Narasimhadeva I of the Eastern Ganga dynasty built this temple to the sun god Surya around 1250. It is shaped as his chariot, with 24 carved stone wheels and seven horses. Its main tower, about 70 m high, has since fallen.",
-    "effectMain": "pilgrimCoin",
-    "effectMinor": "conversionBp",
-    "effectWhy": "A vast chariot of the sun draws pilgrims and honours the faith of its builder.",
+    "effectMain": "tradeBp",
+    "effectMinor": "prestige",
+    "effectWhy": "Its tall tower by the shore guided ships along the coast.",
     "shape": "East-facing in one line on a high plinth carved as a chariot: a detached square dance hall in front, then the assembly hall, then the sanctum tower. The tower is a tall curving spire about 70 m high with a ribbed disc on top. The hall, about 35 m high, has a pyramidal roof in three receding tiers. Twelve huge wheels, 3 m across, on each long side; seven horses pull at the front. Reddish-brown and grey stone. Unmistakable: the giant wheels. Sandy shore, sea close by.",
     "sources": [
       {
@@ -3493,9 +3493,9 @@
       "note": "Buddhist cave temples kept by local families and rulers"
     },
     "history": "From the 4th century monks and patrons cut hundreds of cave temples into a cliff near Dūnhuáng and filled them with paintings and statues. A sealed library there kept manuscripts in several languages.",
-    "effectMain": "pilgrimCoin",
-    "effectMinor": "techDiffusionBp",
-    "effectWhy": "Painted shrines and stored books draw pilgrims and scholars.",
+    "effectMain": "techDiffusionBp",
+    "effectMinor": "tradeBp",
+    "effectWhy": "A sealed cave kept tens of thousands of manuscripts from along the Silk Roads.",
     "shape": "Long low sandy cliff, very wide and shallow, honeycombed with rows of dark doorways at several levels, linked by wooden galleries and stairs. Some entrances have timber porches with grey tiled roofs. Near the middle a tall red wooden front of stacked upturned tile roofs climbs the whole cliff, sheltering a giant seated Buddha. Desert dunes above, a stream and poplars below. The tiered red tower against the pitted cliff is unmistakable.",
     "sources": [
       {
@@ -3769,9 +3769,9 @@
       "note": "Shrine church of Saint Olav"
     },
     "history": "King Olav Kyrre began a stone church about 1070 over the resting place of his uncle, Saint Olav. Enlarged until about 1300, it became the seat of the archbishop and the greatest pilgrimage goal in the North.",
-    "effectMain": "pilgrimCoin",
-    "effectMinor": "conversionBp",
-    "effectWhy": "Saint Olav's shrine drew pilgrims from across the northern lands.",
+    "effectMain": "distanceCutBp",
+    "effectMinor": "prestige",
+    "effectWhy": "The seat of an archbishop whose care reached Iceland and Greenland.",
     "shape": "Latin cross church, about 100 x 50 m. Blue-grey and green-grey soapstone, steep roofs. Norman round arches in the transepts, pointed Gothic elsewhere. A square central tower with a tall spire. West front a broad screen with rows of statue niches between two low towers. Unmistakable feature: a separate-looking eight-sided chapel with its own pointed roof at the east end, over the saint's shrine. Beside the winding river Nidelva, wooden town, forested hills, fjord.",
     "sources": [
       {
@@ -3820,7 +3820,7 @@
       }
     ],
     "doubts": "",
-    "rank": "regional",
+    "rank": "realm",
     "region": "europe",
     "km": 1
   },
@@ -4090,9 +4090,9 @@
       "note": "A Pure Land Buddhist hall built by a court regent"
     },
     "history": "Fujiwara no Yorimichi turned a family villa at Uji into a temple and in 1053 completed this hall for Amida Buddha. With wings spread beside a pond, it pictures the Pure Land paradise. It has survived since the Heian age.",
-    "effectMain": "orderBp",
+    "effectMain": "conversionBp",
     "effectMinor": "prestige",
-    "effectWhy": "A vision of paradise beside the pond gave the court and people calm and hope.",
+    "effectWhy": "A vision of paradise beside the pond, which drew people to the Pure Land teaching.",
     "shape": "A symmetrical, very wide and shallow timber hall facing east across a pond. Central block with a double-looking hip-and-gable roof, flanked by open two-level colonnaded wings that turn forward at right angles, each corner carrying a small raised pavilion; a tail corridor runs behind. Vermilion posts, white plaster, dark grey tiles. The unmistakable feature is two gilded phoenixes on the central ridge and the outspread-wing outline mirrored in water. Gardens, low wooded hills.",
     "sources": [
       {
@@ -4532,9 +4532,9 @@
       "note": "A Coptic monastery and home of patriarchs' relics."
     },
     "history": "Monks have prayed here since the fourth century, in the desert where Saint Macarius gathered his followers. High walls and a square keep with chapels inside guarded the community against raiders.",
-    "effectMain": "conversionBp",
-    "effectMinor": "techDiffusionBp",
-    "effectWhy": "Its monks teach, copy books and strengthen the faith.",
+    "effectMain": "techDiffusionBp",
+    "effectMinor": "agentSkill",
+    "effectWhy": "Its monks kept a great library, and many patriarchs came from here.",
     "shape": "Walled desert enclosure, width 1.3 : depth 1 : height 0.15, with plain high walls about 14 m. Inside, a square three-storey keep (21 m wide, 16 m high) topped by small domes, reached by a drawbridge, and low churches with several rounded brick domes. A few palms and gardens. Sandy plaster and red brick. Unmistakable: blank wall ring with clustered small domes and one square keep. Flat open desert.",
     "sources": [
       {
@@ -4571,9 +4571,9 @@
       "note": "Orthodox metropolitan cathedral"
     },
     "history": "Built in the first decades of the 11th century and linked above all with Yaroslav the Wise, this was the chief church of Rus'. Its gold mosaics include a great Virgin at prayer. Yaroslav was buried here, and the church was a centre of learning.",
-    "effectMain": "conversionBp",
-    "effectMinor": "techDiffusionBp",
-    "effectWhy": "The chief church of Rus' spread the faith and fostered books and study.",
+    "effectMain": "techDiffusionBp",
+    "effectMinor": "prestige",
+    "effectWhy": "Prince Yaroslav kept a library and had books copied here.",
     "shape": "Broad, nearly square Byzantine church with five naves and five rounded apses on the east. Walls striped with rough granite, pink quartzite and thin red brick in pink mortar. Two tiers of open arcaded galleries wrap north, west and south. Unmistakable feature: thirteen lead-grey domes on round drums, a large central one with twelve smaller ones stepping down around it like a pyramid. No gilding or baroque tops. On a high plateau above the Dnipro.",
     "sources": [
       {
@@ -4731,9 +4731,9 @@
       "note": "Shrine of Saint James, goal of Latin pilgrims."
     },
     "history": "Begun in 1075 under Alfonso VI and Bishop Diego Peláez, this granite church shelters the reputed tomb of Saint James. It was consecrated in 1211 and marks the end of the Way of Saint James, walked by pilgrims from afar.",
-    "effectMain": "pilgrimCoin",
-    "effectMinor": "roadLevel",
-    "effectWhy": "Pilgrims on the Way of Saint James bring coin and keep the roads busy.",
+    "effectMain": "roadLevel",
+    "effectMinor": "tradeBp",
+    "effectWhy": "The roads of Saint James brought bridges, inns and trade across northern Spain.",
     "shape": "Romanesque Latin cross, width 70 : depth 97 : height 32. Long nave with aisles and galleries, wide transepts, rounded east end with several small apses. Two square west towers with low pyramid roofs, an eight sided lantern over the crossing. Round arched portals, sculpted entrance porch. Grey golden granite, red tiled roofs. The unmistakable feature is the twin towers before a long cross shaped body. Green rainy hills.",
     "sources": [
       {
@@ -4809,9 +4809,9 @@
       "note": "Buddhist relic stupa honoured by Mon and Burmese rulers"
     },
     "history": "Tradition holds that this hilltop stupa enshrines hairs of the Buddha and is very ancient. Records show King Binnya U raising it in the 1360s, and Queen Shin Saw Pu raised it to about 40 m and gilded it in the 1400s.",
-    "effectMain": "pilgrimCoin",
-    "effectMinor": "conversionBp",
-    "effectWhy": "Pilgrims climb the hill to honour the relics and give gold for the stupa.",
+    "effectMain": "prestige",
+    "effectMinor": "orderBp",
+    "effectWhy": "Its gilded spire, renewed by many rulers, was known across the Bay of Bengal.",
     "shape": "A single solid stupa on a low hill. Wide octagonal plinth ringed by small shrines, several receding terraces, then a smooth bell, a moulded band, an inverted bowl, lotus petals, a swelling banana-bud tip and a tiered metal umbrella. About 40 m tall and roughly as broad at the base. Entirely gilded, glowing against green tropical trees, with stairways up the hill and the river delta beyond. Outline: a golden bell drawn to a slender point.",
     "sources": [
       {
@@ -5171,9 +5171,9 @@
       "note": "Chief marae of eastern Polynesian voyaging peoples"
     },
     "history": "At Ōpoa on Raiatea, this great marae became a sacred centre for much of eastern Polynesia. Chiefs, priests and navigators met here to make offerings and share genealogy and ocean knowledge. It was rebuilt more than once.",
-    "effectMain": "conversionBp",
-    "effectMinor": "agentSkill",
-    "effectWhy": "Priests and navigators met here and carried its rites and knowledge across the ocean.",
+    "effectMain": "agentSkill",
+    "effectMinor": "distanceCutBp",
+    "effectWhy": "Priests and navigators from far islands met and learned here.",
     "shape": "Open rectangular courtyard about 44 by 60 m, paved with dark basalt. At one end a long raised platform faced with tall upright slabs of pale coral limestone. A few upright basalt stones stand in the court. Set on a low point jutting into a turquoise lagoon, coconut palms, steep green mountains behind, outrigger canoes on the shore. Outline: a flat stone court ending in a wall of standing slabs.",
     "sources": [
       {
@@ -5183,7 +5183,7 @@
       }
     ],
     "doubts": "Date of about 1000 is only a possibility; the visible form is from later rebuilding (14th to 18th century). Slab details are from memory.",
-    "rank": "realm",
+    "rank": "local",
     "region": "oceania",
     "km": 1
   },
@@ -5364,9 +5364,9 @@
       "note": "State temple of the Nara court"
     },
     "history": "Emperor Shōmu ordered a colossal bronze Buddha to protect the realm; its eyes were opened in 752. The monk Gyōki gathered support from the people. The Great Buddha Hall was among the largest wooden buildings of its age.",
-    "effectMain": "conversionBp",
-    "effectMinor": "pilgrimCoin",
-    "effectWhy": "The head temple of the state spread the Buddha's teaching through the provinces.",
+    "effectMain": "orderBp",
+    "effectMinor": "prestige",
+    "effectWhy": "Emperor Shōmu built it to bring peace and protection to the whole realm.",
     "shape": "A vast timber hall, eleven bays wide, about 86 m wide, 50 m deep and 47 m tall, on a low stone platform. Double-eaved hipped roof of dark grey tiles with two gilded tail-shaped ridge ornaments; red columns, white walls. In front, a walled cloister with gates, and two slender seven-storey pagodas about 100 m tall to east and west. The unmistakable feature is the huge hall between twin pagodas. Deer park, wooded hills behind.",
     "sources": [
       {
@@ -5479,9 +5479,9 @@
       "note": "The great congregational mosque of the Umayyad caliphs"
     },
     "history": "Caliph al-Walīd I built this great mosque inside the walls of an ancient sacred precinct. A broad marble court, a long prayer hall and vast gold mosaics made it a model for mosques in many lands.",
-    "effectMain": "conversionBp",
+    "effectMain": "techDiffusionBp",
     "effectMinor": "prestige",
-    "effectWhy": "The caliphs' great mosque draws the faithful and honours its rulers.",
+    "effectWhy": "Teaching circles met in its halls for centuries.",
     "shape": "Walled rectangle about 156 by 97 metres of pale limestone. Northern half an open marble courtyard with arcades and a small octagonal treasury on columns. Southern half a long prayer hall with three parallel pitched lead-grey roofs, crossed in the middle by a taller gabled transept whose front shines with green and gold mosaic. One dome on an octagonal base rises above the transept. Square stone towers serve as minarets at the corners and north side. The unmistakable feature is the gabled mosaic front beneath the single central dome, amid a dense old city.",
     "sources": [
       {
@@ -5491,7 +5491,7 @@
       }
     ],
     "doubts": "Completion is given as 711 or 715. The present stone dome and much of the upper minarets are later than 1000.",
-    "rank": "regional",
+    "rank": "realm",
     "region": "middle_east",
     "km": 2
   },
@@ -5617,7 +5617,7 @@
     "name": "Dilwara Temples",
     "localName": {
       "lang": "gu",
-      "name": "Delvāḍā nāṁ Derāṁ"
+      "name": "Delvāḍā nāṃ Derāṃ"
     },
     "lat": 24.609,
     "lon": 72.723,

@@ -541,7 +541,11 @@ export function enrolAgent(
     owner,
     kind,
     name: agentName(world, state, owner, state.meta.nextAgentId),
-    skill: world.agents.startSkill,
+    // Phase 19: a monument may teach the town's agents.
+    skill: Math.min(
+      10,
+      world.agents.startSkill + effect(world, state.settlements[settlementId]!, 'agentSkill'),
+    ),
     tile: world.settlementTile[settlementId]!,
     movement: world.agents.movementPoints,
     ...agentYears(

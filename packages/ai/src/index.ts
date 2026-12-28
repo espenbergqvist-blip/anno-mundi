@@ -13,4 +13,5 @@ export { decideMilitary, factionStrength, type MilitarySettings } from './milita
 export { decideFaith, type FaithSettings } from './faithAi.ts';
 export * from './fleetAi.ts';
 export * from './policyAi.ts';
+export { planMonument, MONUMENT_TASTE, type MonumentAiSettings } from './monumentAi.ts';
 export { decideRulings, type RulingSettings } from './rulingsAi.ts';

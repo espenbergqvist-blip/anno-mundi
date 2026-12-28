@@ -1,3 +1,4 @@
+import type { MonumentEvent } from './monuments/monuments.ts';
 import type { Season } from './calendar.ts';
 import type { LifeEvent } from './characters/life.ts';
 import type { StoryEventLog } from './events/story.ts';
@@ -63,6 +64,7 @@ export type GameEvent =
       lostAll: boolean;
     }
   | CombatEvent
+  | MonumentEvent
   | LifeEvent
   | StoryEventLog
   | TechEvent

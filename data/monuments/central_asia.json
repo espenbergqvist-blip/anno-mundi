@@ -1,0 +1,260 @@
+[
+  {
+    "id": "bamiyan_buddhas",
+    "name": "Buddhas of Bamiyan",
+    "localName": {
+      "lang": "fa",
+      "name": "Butān-e Bāmiyān"
+    },
+    "settlement": "bamiyan",
+    "region": "central_asia",
+    "rank": "local",
+    "lat": 34.832,
+    "lon": 67.8267,
+    "km": 1,
+    "standing": true,
+    "begun": 544,
+    "finished": 644,
+    "datesApprox": true,
+    "builder": null,
+    "kind": "worship",
+    "faiths": ["buddhism"],
+    "effects": {
+      "main": "tradeBp",
+      "minor": "pilgrimCoin"
+    },
+    "why": "The valley's fame draws travellers along the road to India.",
+    "history": "Two standing Buddhas, about 55 and 38 metres tall, were carved into the cliffs of Bāmiyān and finished in painted plaster. The valley was a great Buddhist centre on the caravan road between India and Central Asia.",
+    "provenance": {
+      "status": "documented",
+      "sourceIds": ["mon_bamiyan_buddhas_1"],
+      "note": "[U] The statues were destroyed in 2001. Patrons are not securely known. By 1000 the region was under Muslim rule, so upkeep by the holder is less plausible."
+    }
+  },
+  {
+    "id": "herat_musalla",
+    "name": "Musalla of Herat",
+    "localName": {
+      "lang": "fa",
+      "name": "Muṣallā-ye Harāt"
+    },
+    "settlement": "herat",
+    "region": "central_asia",
+    "rank": "local",
+    "lat": 34.3592,
+    "lon": 62.1861,
+    "km": 2,
+    "standing": false,
+    "begun": 1417,
+    "finished": 1438,
+    "datesApprox": true,
+    "builder": "Queen Gawhar Shād",
+    "kind": "learning",
+    "faiths": ["sunni_islam", "shia_islam", "ibadi_islam"],
+    "effects": {
+      "main": "orderBp",
+      "minor": "techDiffusionBp"
+    },
+    "why": "A queen's gift of prayer and study lifts the spirit of the city.",
+    "history": "Queen Gawhar Shād, wife of Shāh Rukh, built a mosque, college and tomb outside Herat. Tall tiled minarets and a blue-green dome made it a high point of Timurid art and of a court rich in learning.",
+    "provenance": {
+      "status": "documented",
+      "sourceIds": ["mon_herat_musalla_1", "mon_herat_musalla_2"],
+      "note": "[U] Completion dates differ (1432 to 1438). Most of the complex was destroyed in the 19th century, so the overall form is partly reconstruction. Ribbing of the dome is from memory."
+    }
+  },
+  {
+    "id": "jokhang",
+    "name": "Jokhang Temple",
+    "localName": {
+      "lang": "bo",
+      "name": "Jo khang"
+    },
+    "settlement": "lhasa",
+    "region": "central_asia",
+    "rank": "local",
+    "lat": 29.6531,
+    "lon": 91.0475,
+    "km": 8,
+    "standing": true,
+    "begun": 640,
+    "finished": 652,
+    "datesApprox": true,
+    "builder": "King Songtsen Gampo",
+    "kind": "worship",
+    "faiths": ["buddhism"],
+    "effects": {
+      "main": "orderBp",
+      "minor": "prestige"
+    },
+    "why": "The heart of Lhasa, around which the town and its people gathered.",
+    "history": "King Songtsen Gampo founded this temple in Lhasa in the 7th century. Enlarged over later centuries and ringed by pilgrim paths, it became the most sacred temple of Tibetan Buddhism.",
+    "provenance": {
+      "status": "documented",
+      "sourceIds": ["mon_jokhang_1"],
+      "note": "[U] The draft's Potala hill is left out: the present Potala Palace is 17th century. Upper floors were added in the 11th century; golden roofs are partly later than 1000."
+    }
+  },
+  {
+    "id": "kalyan_minaret",
+    "name": "Kalyan Minaret",
+    "localName": {
+      "lang": "fa",
+      "name": "Manār-e Kalān"
+    },
+    "settlement": "bukhara",
+    "region": "central_asia",
+    "rank": "local",
+    "lat": 39.7758,
+    "lon": 64.4142,
+    "km": 1,
+    "standing": false,
+    "begun": null,
+    "finished": 1127,
+    "datesApprox": true,
+    "builder": "Arslan Khān Muḥammad",
+    "kind": "worship",
+    "faiths": ["sunni_islam", "shia_islam", "ibadi_islam"],
+    "effects": {
+      "main": "conversionBp",
+      "minor": "tradeBp"
+    },
+    "why": "The call to prayer and a beacon for caravans.",
+    "history": "The Qarakhanid ruler Arslan Khān built this brick minaret for the Friday mosque of Bukhārā. Bands of patterned brick climb its tapering shaft to an arched lantern, seen by caravans far across the oasis.",
+    "replaces": "landmark_karakhanids",
+    "provenance": {
+      "status": "documented",
+      "sourceIds": ["mon_kalyan_minaret_1"],
+      "note": "[U] 1127 is the date of completion. The page is unclear on how much of the decoration is glazed."
+    }
+  },
+  {
+    "id": "minaret_of_jam",
+    "name": "Minaret of Jam",
+    "localName": {
+      "lang": "fa",
+      "name": "Manār-e Jām"
+    },
+    "settlement": "mandesh",
+    "region": "central_asia",
+    "rank": "local",
+    "lat": 34.3966,
+    "lon": 64.516,
+    "km": 35,
+    "standing": false,
+    "begun": null,
+    "finished": 1194,
+    "datesApprox": true,
+    "builder": "Ghurid sultan Ghiyāth al-Dīn",
+    "kind": "tower",
+    "faiths": ["sunni_islam", "shia_islam", "ibadi_islam"],
+    "effects": {
+      "main": "distanceCutBp",
+      "minor": "prestige"
+    },
+    "why": "A proud mark of royal rule carried into remote mountains.",
+    "history": "Deep in the Ghūr highlands the Ghurids raised this slender brick tower around 1190. It is covered in intricate brickwork and inscriptions naming Sultan Ghiyāth al-Dīn, with a double spiral stair inside.",
+    "provenance": {
+      "status": "documented",
+      "sourceIds": ["mon_minaret_of_jam_1"],
+      "note": "[U] Dated about 1190 to 1194. The patron and purpose are not certain; the inscription names Ghiyāth al-Dīn. Height given as 62 or 65 m. Turquoise inscription colour is from memory."
+    }
+  },
+  {
+    "id": "mogao_caves",
+    "name": "Mogao Caves",
+    "localName": {
+      "lang": "zh",
+      "name": "Mògāo Kū"
+    },
+    "settlement": "dunhuang",
+    "region": "central_asia",
+    "rank": "regional",
+    "lat": 40.0372,
+    "lon": 94.8042,
+    "km": 17,
+    "standing": true,
+    "begun": 366,
+    "finished": 1350,
+    "datesApprox": true,
+    "builder": null,
+    "kind": "art",
+    "faiths": ["buddhism", "chinese_religion"],
+    "effects": {
+      "main": "techDiffusionBp",
+      "minor": "tradeBp"
+    },
+    "why": "A sealed cave kept tens of thousands of manuscripts from along the Silk Roads.",
+    "history": "From the 4th century monks and patrons cut hundreds of cave temples into a cliff near Dūnhuáng and filled them with paintings and statues. A sealed library there kept manuscripts in several languages.",
+    "provenance": {
+      "status": "documented",
+      "sourceIds": ["mon_mogao_caves_1"],
+      "note": "[U] Digging ended in the 14th century; 1350 is an estimate. The great front had fewer storeys before later rebuilding (now nine)."
+    }
+  },
+  {
+    "id": "ulugh_beg_observatory",
+    "name": "Ulugh Beg Observatory",
+    "localName": {
+      "lang": "uz",
+      "name": "Ulugʻbek rasadxonasi"
+    },
+    "settlement": "samarkand",
+    "region": "central_asia",
+    "rank": "realm",
+    "lat": 39.675,
+    "lon": 67.005,
+    "km": 5,
+    "standing": false,
+    "begun": 1420,
+    "finished": 1428,
+    "datesApprox": true,
+    "builder": "Ulugh Beg",
+    "kind": "learning",
+    "faiths": [],
+    "effects": {
+      "main": "techDiffusionBp",
+      "minor": "agentSkill"
+    },
+    "why": "Astronomers from many places work and teach here.",
+    "history": "The Timurid prince Ulugh Beg, himself an astronomer, built a round three-storey observatory on a hill. Its giant stone arc, about 40 metres in radius, let his scholars measure the sky with rare precision.",
+    "requiresTech": "astrolabe",
+    "provenance": {
+      "status": "documented",
+      "sourceIds": ["mon_ulugh_beg_observatory_1"],
+      "note": "[U] Completion year is debated. The outer decoration and roof are reconstructions; only the lower arc and foundations survive."
+    }
+  },
+  {
+    "id": "yasawi_mausoleum",
+    "name": "Mausoleum of Ahmed Yasawi",
+    "localName": {
+      "lang": "kk",
+      "name": "Qoja Ahmet Iasaui kesenesi"
+    },
+    "settlement": "sawran",
+    "region": "central_asia",
+    "rank": "local",
+    "lat": 43.2978,
+    "lon": 68.2708,
+    "km": 30,
+    "standing": false,
+    "begun": 1389,
+    "finished": 1405,
+    "datesApprox": false,
+    "builder": "Timur",
+    "kind": "tomb",
+    "faiths": ["sunni_islam", "shia_islam", "ibadi_islam"],
+    "effects": {
+      "main": "pilgrimCoin",
+      "minor": "conversionBp"
+    },
+    "why": "Pilgrims come to honour a much loved Sufi teacher.",
+    "history": "Timur ordered this vast shrine over the grave of the Sufi poet Ahmed Yasawi in the town now called Türkistan, using craftsmen from many lands. Work stopped at his death, leaving the great portal unfinished.",
+    "provenance": {
+      "status": "documented",
+      "sourceIds": ["mon_yasawi_mausoleum_1", "mon_yasawi_mausoleum_2"],
+      "note": "The shrine is at Türkistan, about 40 km from Sauran; Sauran's bricks were reportedly used in it. Sufi life at the grave is older than this building."
+    }
+  }
+]

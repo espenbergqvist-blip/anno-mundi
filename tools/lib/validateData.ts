@@ -6,6 +6,7 @@ import {
   AchievementsFileSchema,
   RealmCardFileSchema,
   VignetteFileSchema,
+  MONUMENT_REGIONS,
   parseCondition,
 } from '@anno/sim';
 import { loadBakedMap } from './bakedMap.ts';
@@ -732,6 +733,97 @@ export interface ValidationResult {
   summary: string[];
 }
 
+const regionNeighbours = () =>
+  (
+    JSON.parse(readFileSync(join(DATA, 'map', 'regions.json'), 'utf8')) as {
+      adjacency: [string, string][];
+    }
+  ).adjacency;
+
+/** Phase 19: the monuments: one to a town, the agreed regional totals, a varied mix. */
+export function monumentProblems(
+  data: Pick<
+    GameData,
+    | 'monuments'
+    | 'settlements'
+    | 'religions'
+    | 'technologies'
+    | 'buildings'
+    | 'sources'
+    | 'holySites'
+  >,
+  summary: string[] = [],
+  adjacency: readonly (readonly [string, string])[] = [],
+): string[] {
+  const problems: string[] = [];
+  const list = data.monuments;
+  const towns = new Map(data.settlements.map((s) => [s.id, s]));
+  const faiths = new Set(data.religions.map((r) => r.id));
+  const techs = new Set(data.technologies.map((t) => t.id));
+  const chains = new Map(data.buildings.map((b) => [b.id, b]));
+  const sources = new Set(data.sources.map((s) => s.id));
+  const ids = new Set<string>();
+  const at = new Map<string, string>();
+  const count = new Map<string, number>();
+  const add = (k: string) => count.set(k, (count.get(k) ?? 0) + 1);
+  for (const m of list) {
+    const where = `monument ${m.id}`;
+    if (ids.has(m.id)) problems.push(`${where}: this id is used twice`);
+    ids.add(m.id);
+    const town = towns.get(m.settlement);
+    if (!town) problems.push(`${where}: no town "${m.settlement}"`);
+    const other = at.get(m.settlement);
+    if (other) problems.push(`${where}: ${m.settlement} already has ${other}`);
+    at.set(m.settlement, m.id);
+    for (const f of m.faiths) if (!faiths.has(f)) problems.push(`${where}: no faith "${f}"`);
+    for (const s of m.provenance.sourceIds)
+      if (!sources.has(s)) problems.push(`${where}: unknown source "${s}"`);
+    if (m.requiresTech && !techs.has(m.requiresTech))
+      problems.push(`${where}: no technology "${m.requiresTech}"`);
+    if (m.replaces && !chains.get(m.replaces)?.requiresFaction)
+      problems.push(`${where}: "${m.replaces}" is not a realm landmark`);
+    if (m.effects.main === m.effects.minor) problems.push(`${where}: the same effect twice`);
+    if (m.finished !== null && m.begun !== null && m.finished < m.begun)
+      problems.push(`${where}: finished before it was begun`);
+    if (!m.standing && (m.finished ?? 9999) < 1000)
+      problems.push(`${where}: finished before 1000, so it should be standing`);
+    // A place already counted as holy gets no second religious bonus.
+    const sacred = [m.effects.main, m.effects.minor].some(
+      (k) => k === 'conversionBp' || k === 'pilgrimCoin',
+    );
+    if (
+      sacred &&
+      data.holySites.some(
+        (h) => h.settlement === m.settlement && h.faiths.some((f) => m.faiths.includes(f)),
+      )
+    )
+      problems.push(`${where}: a religious effect in a town that is a holy site already`);
+    add(`region ${m.region}`);
+    add(`rank ${m.rank}`);
+    add(`main ${m.effects.main}`);
+    if (m.kind === 'worship') add('worship');
+  }
+  const has = (k: string) => count.get(k) ?? 0;
+  for (const [region, want] of Object.entries(MONUMENT_REGIONS))
+    if (has(`region ${region}`) !== want)
+      problems.push(`monuments: ${has(`region ${region}`)} in ${region}, ${want} are agreed`);
+  if (has('rank realm') !== 12)
+    problems.push(`monuments: ${has('rank realm')} realm-wide, 12 are agreed`);
+  if (has('worship') * 2 > list.length)
+    problems.push('monuments: more than half are places of worship');
+  for (const [k, n] of count)
+    if (k.startsWith('main ') && n * 5 > list.length)
+      problems.push(`monuments: more than a fifth have ${k.slice(5)} as their main effect`);
+  const main = new Map(list.map((m) => [m.settlement, m.effects.main]));
+  for (const [a, b] of adjacency)
+    if (main.has(a) && main.get(a) === main.get(b))
+      problems.push(`monuments: the neighbours ${a} and ${b} have the same main effect`);
+  summary.push(
+    `${list.length} monuments: ${has('rank local')} local, ${has('rank regional')} regional, ${has('rank realm')} realm-wide; ${list.filter((m) => m.standing).length} stand in 1000`,
+  );
+  return problems;
+}
+
 export function validateAll(): ValidationResult {
   const problems: string[] = [];
   const summary: string[] = [];
@@ -749,6 +841,7 @@ export function validateAll(): ValidationResult {
   problems.push(...presentationProblems(data, summary));
   problems.push(...ambitionProblems(data, summary));
   problems.push(...crisisProblems(data, summary));
+  problems.push(...monumentProblems(data, summary, regionNeighbours()));
 
   for (const file of [...allTextFiles(DATA), join(ROOT, 'locales', 'en.json')]) {
     const hits = bannedTermHits(readFileSync(file, 'utf8'));

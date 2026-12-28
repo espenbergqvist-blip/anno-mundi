@@ -1,9 +1,9 @@
 import type { Unit } from '../data/schemas.ts';
 import { stableIds } from '../util/sortedIds.ts';
 import type { Pacing } from '../calendar.ts';
-import { buildTurns } from './formulas.ts';
 import type { SettlementState } from './state.ts';
 import type { World } from './world.ts';
+import { buildTurns, cutBy, effect } from './formulas.ts';
 import { settlementsOf } from '../indexes.ts';
 import { groupOf, inCulture } from '../culture.ts';
 
@@ -112,7 +112,8 @@ export function checkBuild(
     ok: true,
     chain: chainId,
     level,
-    cost: buildingLevelCost(world, chainId, level),
+    // Phase 19: a monument's masons may make ordinary buildings cheaper here.
+    cost: cutBy(buildingLevelCost(world, chainId, level), effect(world, st, 'buildCostBp')),
     turns: buildTurns(lv.years, pacing),
   };
 }
@@ -174,6 +175,8 @@ function candidateChains(
   const list = Object.freeze(
     stableIds(world.buildings)
       .filter((c) => port || !world.buildings[c]!.coastal)
+      // Phase 19: landmarks a monument has taken the place of are not offered any more.
+      .filter((c) => !world.retiredLandmarks.has(c))
       // Other cultures' unique buildings and other realms' landmarks are not listed (Phase 6b).
       .filter((c) => {
         const b = world.buildings[c]!;

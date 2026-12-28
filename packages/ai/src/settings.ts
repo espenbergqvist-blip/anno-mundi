@@ -28,6 +28,14 @@ export function aiSettingsFrom(balance: Balance): AiSettings {
     richMaxSteps: num('ai.richMaxSteps'),
     garrisonExtraByDifficulty: balance['ai.garrisonExtraByDifficulty']!.value as number[],
     disbandReserveTurns: num('ai.disbandReserveTurns'),
+    monuments: {
+      reserveYears: num('ai.monumentReserveYears'),
+      saveYears: num('ai.monumentSaveYears'),
+      saveBuildPct: num('ai.monumentSaveBuildPct'),
+      minOrderBp: num('ai.monumentMinOrderBp'),
+      interestBp: balance['ai.monumentInterestBp']!.value as number[],
+      startChanceBp: num('ai.monumentStartChanceBp'),
+    },
   };
 }
 

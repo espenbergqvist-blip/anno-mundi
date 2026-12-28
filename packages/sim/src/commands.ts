@@ -24,7 +24,8 @@ import {
   type FleetCommand,
 } from './military/fleets.ts';
 import { buildingLevelCost, checkBuild, checkRecruit } from './economy/eligibility.ts';
-import { capitalOf } from './economy/formulas.ts';
+import { capitalOf, cutBy, effect } from './economy/formulas.ts';
+import { WorkOnMonumentSchema, monumentProblem, orderMonument } from './monuments/monuments.ts';
 import type { World } from './economy/world.ts';
 import {
   ARMY_COMMAND_SCHEMAS,
@@ -161,11 +162,20 @@ export const CommandSchema = z.discriminatedUnion('type', [
   PrepareForCrisisSchema,
   SetPolicySchema,
   SetPolicySpendSchema,
+  WorkOnMonumentSchema,
 ]);
 export type Command = z.infer<typeof CommandSchema>;
 
 /** Recruitment cost: joiners of an active Sanctioned War pay less (brief §5.11). */
-export function recruitCost(world: World, state: GameState, faction: string, base: number): number {
+export function recruitCost(
+  world: World,
+  state: GameState,
+  faction: string,
+  listed: number,
+  /** Phase 19: basis points off, as for ships built beside a famous shipyard (`shipCutBp`). */
+  cutBp = 0,
+): number {
+  const base = cutBy(listed, cutBp);
   const joined = state.sanctionedWars.some(
     (w) => w.joiners.includes(faction) && w.endsTurn >= state.meta.turn,
   );
@@ -175,6 +185,15 @@ export function recruitCost(world: World, state: GameState, faction: string, bas
   return Math.trunc(
     (cost * byLevel(world.rules.playerRecruitCostPct, state.rules.difficulty, 100)) / 100,
   );
+}
+
+/** Phase 19: what a monument takes off the price of a unit raised in a town (ships only), bp. */
+export function shipCutBp(
+  world: World,
+  st: GameState['settlements'][string],
+  unit: { tags: readonly string[] },
+): number {
+  return unit.tags.includes('naval') ? effect(world, st, 'shipCostBp') : 0;
 }
 
 /**
@@ -304,12 +323,15 @@ function validateEconomyCommand(
         state.factions[st.owner]?.techs ?? [],
       );
       if (!check.ok) return check.reason;
-      return faction.treasury >= recruitCost(world, state, cmd.factionId, check.unit.cost)
+      return faction.treasury >=
+        recruitCost(world, state, cmd.factionId, check.unit.cost, shipCutBp(world, st, check.unit))
         ? null
         : 'not enough coin';
     }
     case 'CancelRecruit':
       return cmd.index < st.recruitQueue.length ? null : 'no such queued unit';
+    case 'WorkOnMonument':
+      return monumentProblem(world, state, cmd);
     case 'MoveCapital':
       return moveCapitalCheck(world, state, cmd.factionId, cmd.settlementId);
     case 'SetRally': {
@@ -463,6 +485,10 @@ function applyEconomyCommand(
         -check.cost,
       );
     }
+    case 'WorkOnMonument': {
+      const r = orderMonument(world, state, cmd);
+      return withChanges(r.settlement, r.coin);
+    }
     case 'CancelBuilding': {
       // Cancelling also removes later queued levels of the same chain (they depended on it).
       const target = st.buildQueue[cmd.index]!;
@@ -489,7 +515,7 @@ function applyEconomyCommand(
     }
     case 'RecruitUnit': {
       const unit = world.units[cmd.unit]!;
-      const cost = recruitCost(world, state, cmd.factionId, unit.cost);
+      const cost = recruitCost(world, state, cmd.factionId, unit.cost, shipCutBp(world, st, unit));
       return withChanges(
         {
           ...st,

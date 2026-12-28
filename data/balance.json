@@ -2009,5 +2009,173 @@
   "ai.holyTargetPullTiles": {
     "value": 20,
     "why": "Phase 18d: the goal of a holy war a computer realm has joined counts as 20 tiles nearer when its armies choose where to march, so those who take the vow really go."
+  },
+  "monuments.cost": {
+    "value": [150000, 400000, 1000000],
+    "why": "Owner decision (28 December 2026): fixed, heavy prices in coin for a local, regional and realm-wide monument. 60,000, 150,000 and 400,000 were tried first: in 500-year computer games realms paid them out of hand from about 1100. At these prices a middle realm of 1100 (31,000 a year) pays 5, 13 and 32 years of income, the usual holder of such a town 2, 5 and 12."
+  },
+  "monuments.sizePct": {
+    "value": [25, 45, 70, 100, 100, 100],
+    "why": "A local monument in a small town costs less, by the town's size in 1000 (percent of the full price), so that small lands have a fair chance. The price never changes in a game. Regional and realm-wide ones always cost the full price."
+  },
+  "monuments.stageCostPct": {
+    "value": [25, 45, 30],
+    "why": "Share of the price paid when the foundations, the main work and the completion begin (sums to 100). A finished foundation is worth paying for; the main work is the heaviest."
+  },
+  "monuments.stageYearsLocal": {
+    "value": [3, 5, 4],
+    "why": "Years of work per stage of a local monument (12 in all, as the Phase 19 prompt asks): the same at every game speed."
+  },
+  "monuments.stageYearsRegional": {
+    "value": [5, 8, 5],
+    "why": "Years of work per stage of a regional monument (18 in all)."
+  },
+  "monuments.stageYearsRealm": {
+    "value": [7, 11, 7],
+    "why": "Years of work per stage of a realm-wide monument (25 in all)."
+  },
+  "monuments.stageEffectPct": {
+    "value": [15, 40, 100],
+    "why": "Share of the full effect once the foundations, the main work and the whole monument are finished: most of the reward comes with completion."
+  },
+  "monuments.upkeep": {
+    "value": [600, 1600, 4000],
+    "why": "Coin a year for a finished local, regional and realm-wide monument (less at earlier stages, by the same shares as the effect; none while damaged). Small beside the price, but real for a poor realm."
+  },
+  "monuments.repairCostPct": {
+    "value": 25,
+    "why": "Repairing a damaged monument costs a quarter of what its finished stages cost."
+  },
+  "monuments.repairYears": {
+    "value": [2, 3, 4],
+    "why": "Years of work to repair a local, regional and realm-wide monument."
+  },
+  "monuments.earlyYears": {
+    "value": 25,
+    "why": "A monument may be begun this many years before it was in history, so that a rich ruler can be early but not by centuries."
+  },
+  "monuments.reachSteps": {
+    "value": [2, 5],
+    "why": "How many regions away a local monument (only where it has a far effect) and a regional one are felt in the owner's towns. A realm-wide one is felt everywhere in the realm."
+  },
+  "monuments.minorPct": {
+    "value": 40,
+    "why": "A monument's second effect has this share of the strength it would have as the main one."
+  },
+  "monuments.capPct": {
+    "value": 150,
+    "why": "Monuments together can add at most this share of one monument's full home effect to a town, so that several near each other do not stack without limit."
+  },
+  "monuments.prestigeCap": {
+    "value": 15,
+    "why": "Most goodwill (attitude points) a realm can win from all its monuments together: less than a shared faith (20)."
+  },
+  "monuments.landmarkCreditPct": {
+    "value": 100,
+    "why": "A realm that already built the old landmark of the same building gets this share of its price off the monument."
+  },
+  "monuments.effect.orderBp": {
+    "value": [1000, 0, 300, 200],
+    "why": "Public order (bp): at home about two top places of worship (500 each). Four numbers: in its own town; in towns near a local one; in towns near a regional one; in every town for a realm-wide one."
+  },
+  "monuments.effect.taxBp": {
+    "value": [3000, 0, 600, 400],
+    "why": "Tax income (bp): at home above a top market's 2,000. Four numbers: in its own town; in towns near a local one; in towns near a regional one; in every town for a realm-wide one."
+  },
+  "monuments.effect.tradeBp": {
+    "value": [6000, 0, 1200, 800],
+    "why": "Trade income (bp): at home about two top harbours (3,000 each). Four numbers: in its own town; in towns near a local one; in towns near a regional one; in every town for a realm-wide one."
+  },
+  "monuments.effect.farmBp": {
+    "value": [8000, 0, 1500, 1000],
+    "why": "Farm income (bp): at home as much as the best farms (8,000). Four numbers: in its own town; in towns near a local one; in towns near a regional one; in every town for a realm-wide one."
+  },
+  "monuments.effect.growthBp": {
+    "value": [500, 0, 100, 60],
+    "why": "Yearly growth (bp of population): at home a little under two granaries (300 each). Four numbers: in its own town; in towns near a local one; in towns near a regional one; in every town for a realm-wide one."
+  },
+  "monuments.effect.healthBp": {
+    "value": [4000, 0, 1000, 600],
+    "why": "Cuts squalor (bp): at home as much as the best hospital (4,000). Four numbers: in its own town; in towns near a local one; in towns near a regional one; in every town for a realm-wide one."
+  },
+  "monuments.effect.conversionBp": {
+    "value": [700, 0, 150, 100],
+    "why": "Spread of the ruler's faith (bp): at home two top places of worship (350 each). Rests while the ruler's faith is not the monument's. Four numbers: in its own town; in towns near a local one; in towns near a regional one; in every town for a realm-wide one."
+  },
+  "monuments.effect.mineCoin": {
+    "value": [1300, 0, 150, 100],
+    "why": "Coin a year from workshops: at home two top mines (650 each). Four numbers: in its own town; in towns near a local one; in towns near a regional one; in every town for a realm-wide one."
+  },
+  "monuments.effect.pilgrimCoin": {
+    "value": [1500, 0, 150, 100],
+    "why": "Coin a year from visitors, untouched by corruption: a little more than workshops, as it is spent in the town. Four numbers: in its own town; in towns near a local one; in towns near a regional one; in every town for a realm-wide one."
+  },
+  "monuments.effect.garrisonSlots": {
+    "value": [4, 0, 1, 1],
+    "why": "Garrison units kept free of charge: at home a little more than the best government seat (3). Four numbers: in its own town; in towns near a local one; in towns near a regional one; in every town for a realm-wide one."
+  },
+  "monuments.effect.wallLevel": {
+    "value": [2, 0, 1, 0],
+    "why": "Wall levels: at home two; a regional fortress lends one to walled towns near it. Four numbers: in its own town; in towns near a local one; in towns near a regional one; in every town for a realm-wide one."
+  },
+  "monuments.effect.portLevel": {
+    "value": [2, 0, 1, 0],
+    "why": "Harbour levels: at home two of three; a regional one lends one to harbours near it. Four numbers: in its own town; in towns near a local one; in towns near a regional one; in every town for a realm-wide one."
+  },
+  "monuments.effect.roadLevel": {
+    "value": [2, 0, 1, 0],
+    "why": "Road levels: at home two of three; a regional one lends one to towns with roads near it. Four numbers: in its own town; in towns near a local one; in towns near a regional one; in every town for a realm-wide one."
+  },
+  "monuments.effect.distanceCutBp": {
+    "value": [2500, 1000, 2000, 1500],
+    "why": "Cuts the order and coin lost to distance from the capital (bp); its use lies in the towns around, so a local one reaches them too. Four numbers: in its own town; in towns near a local one; in towns near a regional one; in every town for a realm-wide one."
+  },
+  "monuments.effect.agentSkill": {
+    "value": [2, 0, 1, 1],
+    "why": "Skill points of agents trained in the town, on top of the usual start. Four numbers: in its own town; in towns near a local one; in towns near a regional one; in every town for a realm-wide one."
+  },
+  "monuments.effect.buildCostBp": {
+    "value": [2000, 0, 1000, 700],
+    "why": "Cuts the price of ordinary buildings (bp) in the town: a trained yard of masons. Four numbers: in its own town; in towns near a local one; in towns near a regional one; in every town for a realm-wide one."
+  },
+  "monuments.effect.shipCostBp": {
+    "value": [3000, 0, 1500, 1000],
+    "why": "Cuts the price of ships built in the town (bp). Four numbers: in its own town; in towns near a local one; in towns near a regional one; in every town for a realm-wide one."
+  },
+  "monuments.effect.armyUpkeepBp": {
+    "value": [4000, 0, 1500, 1000],
+    "why": "Cuts the upkeep of soldiers kept in the town (bp). Four numbers: in its own town; in towns near a local one; in towns near a regional one; in every town for a realm-wide one."
+  },
+  "monuments.effectByRank.techDiffusionBp": {
+    "value": [3000, 5000, 8000],
+    "why": "Learning (bp), counted once for the realm: a local one is worth a little more than the best school (2,000), a realm-wide one four of them."
+  },
+  "monuments.effectByRank.prestige": {
+    "value": [4, 7, 10],
+    "why": "Goodwill of other realms (attitude points), counted once for the realm; ten is as much as a shared culture."
+  },
+  "ai.monumentReserveYears": {
+    "value": 1,
+    "why": "Phase 19: a computer realm pays for a monument only if a year of its expenses stays in the treasury, so that none goes bankrupt over one."
+  },
+  "ai.monumentSaveYears": {
+    "value": 6,
+    "why": "A computer realm saves for a stage that costs at most six years of its income; dearer ones wait until it is richer."
+  },
+  "ai.monumentSaveBuildPct": {
+    "value": 40,
+    "why": "While it saves for a stage, a computer realm still spends this share of its usual building money, so its towns do not stand still."
+  },
+  "ai.monumentMinOrderBp": {
+    "value": 7000,
+    "why": "No monument is begun in a town near revolt (the same line at which the computer lowers taxes)."
+  },
+  "ai.monumentInterestBp": {
+    "value": [4500, 7500],
+    "why": "Phase 19: the share of monuments a computer realm would ever begin: 45%, or 75% of those that suit its character. Which ones differs from game to game (from the game's seed). Without this, rich computer realms finished nearly every monument in the world by 1500; the aim is 30 to 60% of those not standing in 1000, so that some are left for the player and for others."
+  },
+  "ai.monumentStartChanceBp": {
+    "value": 500,
+    "why": "A computer realm that could begin a new monument does so with a 5% chance a year, so they spread over the centuries instead of starting in the first possible year. Work already begun goes on without a roll."
   }
 }

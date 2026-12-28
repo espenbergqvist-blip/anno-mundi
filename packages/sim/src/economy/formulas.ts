@@ -3,7 +3,7 @@
  * maths: multiply first, divide last with Math.trunc, products below 2^53.
  * Yearly amounts are converted to per-turn amounts with perTurn().
  */
-import type { EffectSchema } from '../data/schemas.ts';
+import type { EffectSchema, MonumentEffectKind } from '../data/schemas.ts';
 import type { z } from 'zod';
 import { maxKey, sortedIds } from '../util/sortedIds.ts';
 import { buildingEffects } from '../indexes.ts';
@@ -15,14 +15,15 @@ import { cultureKinship } from '../culture.ts';
 import { turnsForYears, type Pacing } from '../calendar.ts';
 import { religionOf } from '../religion/realmReligion.ts';
 
-type EffectKind = z.infer<typeof EffectSchema>['kind'];
+type EffectKind = z.infer<typeof EffectSchema>['kind'] | MonumentEffectKind;
 
 /** Sum of an effect over a settlement's buildings (each chain counts its current level only). */
 export function effect(world: World, st: SettlementState, kind: EffectKind): number {
   // (Speed pass: a town's building totals are worked out once per building list, not per call.)
   const total = buildingEffects(world, st.buildings).get(kind) ?? 0;
   // The owner's technologies (Phase 7), cached on the settlement at the end of each turn.
-  return total + (st.techBonus?.[kind] ?? 0);
+  // Phase 19: and what the monuments add here.
+  return total + (st.techBonus?.[kind] ?? 0) + (st.wonderBonus?.[kind] ?? 0);
 }
 
 /**
@@ -155,8 +156,10 @@ export interface IncomeBreakdown {
   mining: number;
   /** Phase 18b: pilgrims at a holy site or relic (untouched by corruption: it is spent in the town). */
   pilgrims: number;
+  /** Phase 19: visitors to a monument (spent in the town too). */
+  visitors: number;
   corruption: number;
-  /** tax + trade + farming + mining + pilgrims − corruption, per year. */
+  /** tax + trade + farming + mining + pilgrims + visitors − corruption, per year. */
   net: number;
 }
 
@@ -168,7 +171,16 @@ export function settlementIncomeYear(
   canTrade?: (a: string, b: string) => boolean,
   factions?: Readonly<Record<string, FactionState>>,
 ): IncomeBreakdown {
-  const zero = { tax: 0, trade: 0, farming: 0, mining: 0, pilgrims: 0, corruption: 0, net: 0 };
+  const zero = {
+    tax: 0,
+    trade: 0,
+    farming: 0,
+    mining: 0,
+    pilgrims: 0,
+    visitors: 0,
+    corruption: 0,
+    net: 0,
+  };
   const st = settlements[id];
   if (!st || st.owner === 'independent' || st.rioting) return zero;
   const r = world.rules;
@@ -198,7 +210,22 @@ export function settlementIncomeYear(
   );
   const corruption = Math.trunc((gross * corrBp) / 10000);
   const pilgrims = st.pilgrimCoin ?? 0;
-  return { tax, trade, farming, mining, pilgrims, corruption, net: gross + pilgrims - corruption };
+  const visitors = effect(world, st, 'pilgrimCoin');
+  return {
+    tax,
+    trade,
+    farming,
+    mining,
+    pilgrims,
+    visitors,
+    corruption,
+    net: gross + pilgrims + visitors - corruption,
+  };
+}
+
+/** An amount less a share in basis points (never more than all of it). */
+export function cutBy(amount: number, bp: number): number {
+  return amount - Math.trunc((amount * Math.max(0, Math.min(10000, bp))) / 10000);
 }
 
 /** Yearly upkeep of a garrison after free slots (free slots cover the costliest units first). */
@@ -207,7 +234,9 @@ export function garrisonUpkeepYear(world: World, st: SettlementState): number {
     (world.rules.freeGarrisonSlots[st.type === 'castle' ? 1 : 0] ?? 0) +
     effect(world, st, 'garrisonSlots');
   const costs = st.garrison.map((g) => world.units[g.unit]?.upkeep ?? 0).sort((a, b) => b - a);
-  return costs.slice(free).reduce((a, b) => a + b, 0);
+  const full = costs.slice(free).reduce((a, b) => a + b, 0);
+  // Phase 19: a monument may make soldiers kept here cheaper.
+  return cutBy(full, effect(world, st, 'armyUpkeepBp'));
 }
 
 /**
@@ -377,6 +406,8 @@ export interface OrderBreakdown {
   holy: number;
   /** Phase 18b: a blessing, a censure or the ruler's absence, everywhere in the realm. */
   church: number;
+  /** Phase 19: monuments, here and within reach. */
+  wonders: number;
   /** Clamped to 0–20000 basis points (0–200%). */
   total: number;
 }
@@ -395,7 +426,8 @@ export function orderBreakdown(
   const men = st.garrison.reduce((sum, g: GarrisonUnit) => sum + g.men, 0);
   const garrison = Math.min(r.garrisonCapBp, men * r.garrisonPerManBp);
   const { listed: worshipListed, order: worship } = worshipOrderBp(world, st);
-  const buildings = effect(world, st, 'orderBp') - worshipListed;
+  const wonders = st.wonderBonus?.['orderBp'] ?? 0;
+  const buildings = effect(world, st, 'orderBp') - worshipListed - wonders;
   const rulerReligion = religionOf(world, { factions }, st.owner) ?? majorityReligion(st.religion);
   const share = st.religion[rulerReligion] ?? 0;
   let faith = Math.trunc((r.faithMaxBp * (2 * share - 10000)) / 10000);
@@ -446,6 +478,7 @@ export function orderBreakdown(
     standing +
     holy +
     church +
+    wonders +
     petrified +
     tax -
     squalor -
@@ -472,6 +505,7 @@ export function orderBreakdown(
     standing,
     holy,
     church,
+    wonders,
     total: Math.max(0, Math.min(20000, raw)),
   };
 }

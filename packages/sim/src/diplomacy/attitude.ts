@@ -10,6 +10,7 @@ import { pairKey, relationOf } from './relations.ts';
 import { memoryParts } from './memory.ts';
 import { cultureKinship, inCulture } from '../culture.ts';
 import { religionOf } from '../religion/realmReligion.ts';
+import { monumentPrestige } from '../monuments/monuments.ts';
 import { FAITH_POLICIES } from '../religion/faithState.ts';
 
 export interface AttitudeRules {
@@ -148,6 +149,8 @@ export function attitude(
     )
       add('recentWar', -a.recentWar);
   }
+  // Phase 19: great monuments win a realm respect.
+  add('monuments', monumentPrestige(world, s.settlements, toward));
   add('marriages', Math.min(a.marriageCap, r.marriages * a.marriagePer));
   // Phase 15a: what `of` remembers about `toward`, one line per kind of memory.
   for (const m of memoryParts(world, s, of, toward)) add(m.key, m.value);

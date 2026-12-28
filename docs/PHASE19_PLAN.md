@@ -14,9 +14,11 @@ Scope: `docs/PHASE19_PROMPT.md`. The full table of 150 is in `docs/PHASE19_MONUM
 | 1300 | 59,000 | 139,000 | 241,000 | 334,000 |
 | 1400 | 65,000 | 156,000 | 283,000 | 362,000 |
 
-Incomes grow about sixty times over between 1000 and 1400. A fixed price of 12,000 to 50,000 coin would be out of reach for small realms in 1000 and pocket money for everyone by 1200. So the price has to follow the builder's income.
+Incomes grow about sixty times over between 1000 and 1400. A fixed price of 12,000 to 50,000 coin would be out of reach for small realms in 1000 and pocket money for everyone by 1200. The owner chose fixed, heavy prices (28 December 2026).
 
-**Proposed price** (asked of the owner): at the start of the works the price is fixed at a number of years of the realm's own income: local 2.5, regional 4, realm-wide 6. It is never below a floor (12,000, 25,000 and 50,000 for a town of size 4; a quarter of that for size 1, up to full at size 4), and never above a ceiling that rises with the century, so a great empire doesn't pay absurd sums for a small town's monument.
+**Prices:** local 150,000, regional 400,000, realm-wide 1,000,000 coin, in three stages. Local monuments in the smaller towns (by size in 1000) cost 25, 45 or 70% of that. A monument's price never changes. The first values (60,000, 150,000 and 400,000) were tried in two 500-year games: the computer realms had finished 88 to 92 of the 150 by 1150, so nothing was heavy about them.
+
+**Two 500-year games with the final prices** (computer realms only): 35 and 37 of the 88 monuments not standing in 1000 were finished by 1500 (40% and 42%; the aim was 30 to 60%), with some in every region, and no realm went bankrupt in the years after paying for one. Of the 62 ancient ones 32 and 28 were restored.
 
 **Cards sharing a design today** (W13): 228 buildings share 100 drawings (192 of them share one); 459 units share 54; 402 character traits share 63; 119 events have 105 different recipes but only 25 scenes, so many look alike (11 use the river scene, 11 the marching army). Technologies and goods already have one each.
 
@@ -26,7 +28,7 @@ Incomes grow about sixty times over between 1000 and 1400. A fixed price of 12,0
 |---|---|---|---|---|---|
 | W1 | Research, table of 150, sources | `docs/PHASE19_MONUMENTS.md`, `data/sources.json` | none | source links resolve | none |
 | W2 | Data and checks | `data/monuments/*.json`, `sim/data/schemas.ts`, `tools/lib/validateData.ts` | none | one per town, regional totals, card and model present | none |
-| W3 | Three stages on a track of their own | `sim/economy/monuments.ts`, `sim/turn.ts` | `monuments.cost`, `years`, `floor`, `ceiling`, `stagePct`, `sizePct` | cost, stages, pause, siege and riot, one project per realm | new town record; format 29 to 30 |
+| W3 | Three stages on a track of their own | `sim/economy/monuments.ts`, `sim/turn.ts` | `monuments.cost`, `years`, `stagePct`, `sizePct` | cost, stages, pause, siege and riot, one project per realm | new town record; format 29 to 30 |
 | W4 | Who can build | `sim/economy/monuments.ts` | `monuments.leadYears` | each reason in plain words | none |
 | W5 | Effects near and far, upkeep, stacking cap | `sim/economy/formulas.ts`, `end of turn` | `monuments.effect`, `reachTiles`, `stackCap`, `upkeepBp` | each kind, caps, hover breakdowns | cached effects rebuilt on load |
 | W6 | Capture, damage, repair, faith | `sim/war/*`, `sim/economy/monuments.ts` | `monuments.repairPct` | sack, massacre, repair, unfitting faith | damage flag |

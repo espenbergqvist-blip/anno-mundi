@@ -1,0 +1,995 @@
+[
+  {
+    "id": "alhambra",
+    "name": "Alhambra",
+    "localName": {
+      "lang": "ar",
+      "name": "al-Ḥamrāʾ"
+    },
+    "settlement": "granada",
+    "region": "europe",
+    "rank": "regional",
+    "lat": 37.1775,
+    "lon": -3.59,
+    "km": 1,
+    "standing": false,
+    "begun": 1238,
+    "finished": 1391,
+    "datesApprox": true,
+    "builder": "Muhammad I ibn al-Ahmar and later Nasrid rulers",
+    "kind": "palace",
+    "faiths": ["sunni_islam", "shia_islam", "ibadi_islam"],
+    "effects": {
+      "main": "wallLevel",
+      "minor": "healthBp"
+    },
+    "why": "Strong red walls guard the hill, and its channels bring clean running water.",
+    "history": "Muhammad I began this red walled fortress on the Sabika hill in 1238. His successors added palaces around the Court of the Myrtles and the Court of the Lions, with carved plaster, tiles and running water.",
+    "provenance": {
+      "status": "documented",
+      "sourceIds": ["mon_alhambra_1"],
+      "note": "[U] End year is an estimate for the close of Muhammad V's reign. The town in 1000 was Madīnat Ilbīra, a short way from the hill."
+    }
+  },
+  {
+    "id": "belfry_bruges",
+    "name": "Belfry of Bruges",
+    "localName": {
+      "lang": "nl",
+      "name": "Belfort van Brugge"
+    },
+    "settlement": "bruges",
+    "region": "europe",
+    "rank": "local",
+    "lat": 51.208,
+    "lon": 3.225,
+    "km": 0,
+    "standing": false,
+    "begun": 1240,
+    "finished": 1487,
+    "datesApprox": true,
+    "builder": "The town of Bruges",
+    "kind": "market",
+    "faiths": [],
+    "effects": {
+      "main": "tradeBp",
+      "minor": "taxBp"
+    },
+    "why": "The cloth hall and treasury served a great trading town.",
+    "history": "Bruges raised this tower over its market hall about 1240, when cloth made it rich. It held the city's charters and treasury, and its bells rang the hours and alarms. After fires it was repaired, and an eight-sided top was added in the 1480s.",
+    "provenance": {
+      "status": "documented",
+      "sourceIds": ["mon_belfry_bruges_1"],
+      "note": "[U] Begun about 1240; the finish is the octagon of 1483 to 1487. The spire was later lost."
+    }
+  },
+  {
+    "id": "cappella_palatina",
+    "name": "Palatine Chapel",
+    "localName": {
+      "lang": "it",
+      "name": "Cappella Palatina"
+    },
+    "settlement": "palermo",
+    "region": "europe",
+    "rank": "local",
+    "lat": 38.1108,
+    "lon": 13.3536,
+    "km": 1,
+    "standing": false,
+    "begun": 1132,
+    "finished": 1143,
+    "datesApprox": true,
+    "builder": "King Roger II of Sicily",
+    "kind": "palace",
+    "faiths": ["latin_christianity", "eastern_orthodox"],
+    "effects": {
+      "main": "agentSkill",
+      "minor": "prestige"
+    },
+    "why": "A court of Greek, Arab and Latin craft trained able envoys and scholars.",
+    "history": "Roger II of Sicily had this royal chapel built in his palace from 1132. Byzantine gold mosaics meet a carved and painted wooden muqarnas ceiling with Arabic inscriptions, showing the many peoples of his court.",
+    "provenance": {
+      "status": "documented",
+      "sourceIds": ["mon_cappella_palatina_1"],
+      "note": "[U] In 1000 the town was Muslim ruled; the chapel belongs to the later Norman kingdom. Built in eight years, mosaics partly done by 1143."
+    }
+  },
+  {
+    "id": "charles_bridge",
+    "name": "Charles Bridge",
+    "localName": {
+      "lang": "cs",
+      "name": "Kamenný most"
+    },
+    "settlement": "prague",
+    "region": "europe",
+    "rank": "local",
+    "lat": 50.086,
+    "lon": 14.412,
+    "km": 1,
+    "standing": false,
+    "begun": 1357,
+    "finished": 1402,
+    "datesApprox": false,
+    "builder": "Emperor Charles IV",
+    "kind": "bridge",
+    "faiths": [],
+    "effects": {
+      "main": "tradeBp",
+      "minor": "roadLevel"
+    },
+    "why": "The stone crossing carried merchants and roads across the Vltava.",
+    "history": "Charles IV ordered this stone bridge over the Vltava in 1357, with Peter Parler's workshop directing the design. Sixteen sandstone arches carry it some 516 m between the Old Town and the Lesser Town. It was long known simply as the Stone Bridge.",
+    "provenance": {
+      "status": "documented",
+      "sourceIds": ["mon_charles_bridge_1"],
+      "note": "The attribution of the design to Parler is usual but the start of the work may predate his arrival."
+    }
+  },
+  {
+    "id": "chartres_cathedral",
+    "name": "Chartres Cathedral",
+    "localName": {
+      "lang": "fr",
+      "name": "Cathédrale Notre-Dame de Chartres"
+    },
+    "settlement": "chartres",
+    "region": "europe",
+    "rank": "local",
+    "lat": 48.448,
+    "lon": 1.488,
+    "km": 0,
+    "standing": false,
+    "begun": 1194,
+    "finished": 1220,
+    "datesApprox": true,
+    "builder": "Bishop and chapter of Chartres",
+    "kind": "worship",
+    "faiths": ["latin_christianity"],
+    "effects": {
+      "main": "pilgrimCoin",
+      "minor": "conversionBp"
+    },
+    "why": "Pilgrims came to honour the Virgin's relic kept here.",
+    "history": "After a fire in 1194 the bishop and townspeople rebuilt their church in the new Gothic manner. It guards the Sancta Camisa, a cloth revered as the Virgin's, and drew pilgrims from far away. Its stained glass and carved portals are famous.",
+    "provenance": {
+      "status": "documented",
+      "sourceIds": ["mon_chartres_cathedral_1"],
+      "note": "[U] Finished date is the vaulting (c. 1221); consecration was 1260. The tall ornate north spire (1513) is left out of the shape. The form of the earlier north tower top is from memory."
+    }
+  },
+  {
+    "id": "cologne_cathedral",
+    "name": "Cologne Cathedral",
+    "localName": {
+      "lang": "de",
+      "name": "Kölner Dom"
+    },
+    "settlement": "cologne",
+    "region": "europe",
+    "rank": "local",
+    "lat": 50.941,
+    "lon": 6.958,
+    "km": 0,
+    "standing": false,
+    "begun": 1248,
+    "finished": 1880,
+    "datesApprox": false,
+    "builder": "Archbishop Konrad von Hochstaden",
+    "kind": "worship",
+    "faiths": ["latin_christianity"],
+    "effects": {
+      "main": "tradeBp",
+      "minor": "prestige"
+    },
+    "why": "Its building yard and fairs drew masons, merchants and buyers for centuries.",
+    "history": "Archbishop Konrad began this vast Gothic church in 1248 to house the relics of the Three Kings, brought from Milan in 1164. The choir was consecrated in 1322. Work stopped in 1473, leaving a great crane on the south tower for some 400 years.",
+    "provenance": {
+      "status": "documented",
+      "sourceIds": ["mon_cologne_cathedral_1"],
+      "note": "Completed only in 1880, after the game period. The familiar twin spires did not exist between 1000 and 1500."
+    }
+  },
+  {
+    "id": "colosseum",
+    "name": "Colosseum",
+    "localName": {
+      "lang": "la",
+      "name": "Amphitheatrum Flavium"
+    },
+    "settlement": "rome",
+    "region": "europe",
+    "rank": "regional",
+    "lat": 41.8903,
+    "lon": 12.4922,
+    "km": 1,
+    "standing": true,
+    "begun": 72,
+    "finished": 80,
+    "datesApprox": true,
+    "builder": "Emperor Vespasian, completed under Titus",
+    "kind": "theatre",
+    "faiths": [],
+    "effects": {
+      "main": "orderBp",
+      "minor": "pilgrimCoin"
+    },
+    "why": "Built to gather and please the people, it still draws visitors to Rome.",
+    "history": "Vespasian began this amphitheatre and Titus opened it in AD 80 for public spectacles. Its tiers of arches held great crowds. In the Middle Ages people lived and worked in its vaults, and one family held it as a stronghold.",
+    "provenance": {
+      "status": "documented",
+      "sourceIds": ["mon_colosseum_1"],
+      "note": "[U] The outer south side fell in 1349, so the wall was still largely whole in 1000; the page does not describe its state that year. Start date given as 70 to 72."
+    }
+  },
+  {
+    "id": "drassanes",
+    "name": "Royal Shipyards of Barcelona",
+    "localName": {
+      "lang": "ca",
+      "name": "Drassanes Reials de Barcelona"
+    },
+    "settlement": "barcelona",
+    "region": "europe",
+    "rank": "local",
+    "lat": 41.375,
+    "lon": 2.1763,
+    "km": 1,
+    "standing": false,
+    "begun": 1285,
+    "finished": 1390,
+    "datesApprox": true,
+    "builder": "Peter III of Aragon and his successors",
+    "kind": "water",
+    "faiths": [],
+    "effects": {
+      "main": "shipCostBp",
+      "minor": "portLevel"
+    },
+    "why": "Covered slips let galleys be built and repaired all year, more cheaply.",
+    "history": "Gothic halls by the sea where the Crown of Aragon built and sheltered its war galleys. Peter III ordered work in the 1280s, and it grew through the 14th century. Long parallel naves let many hulls be built under one roof.",
+    "provenance": {
+      "status": "documented",
+      "sourceIds": ["mon_drassanes_1", "mon_drassanes_2", "mon_drassanes_3"],
+      "note": "[U] Start given as 1283 or 1285; an older shipyard is recorded in 1241. The pages disagree on which parts are medieval, as much was rebuilt in the late 16th century. The arches, gables and colours are from general knowledge, not the opened pages."
+    }
+  },
+  {
+    "id": "durham_cathedral",
+    "name": "Durham Cathedral",
+    "localName": {
+      "lang": "en",
+      "name": "Durham Cathedral"
+    },
+    "settlement": "durham",
+    "region": "europe",
+    "rank": "local",
+    "lat": 54.774,
+    "lon": -1.576,
+    "km": 1,
+    "standing": false,
+    "begun": 1093,
+    "finished": 1133,
+    "datesApprox": false,
+    "builder": "Bishop William of St Calais",
+    "kind": "worship",
+    "faiths": ["latin_christianity"],
+    "effects": {
+      "main": "conversionBp",
+      "minor": "wallLevel"
+    },
+    "why": "Cuthbert's shrine led the faithful, and the site guarded the northern border.",
+    "history": "Bishop William of St Calais began this great church in 1093 to shelter the shrine of Saint Cuthbert, served by Benedictine monks. Its stone rib vaults, with early pointed arches, were a bold step in building. It stands beside the bishop's castle.",
+    "provenance": {
+      "status": "documented",
+      "sourceIds": ["mon_durham_cathedral_1"],
+      "note": "The main body dates to 1093 to 1133; towers and other parts were added up to about 1490."
+    }
+  },
+  {
+    "id": "florence_dome",
+    "name": "Florence Cathedral Dome",
+    "localName": {
+      "lang": "it",
+      "name": "Cupola di Santa Maria del Fiore"
+    },
+    "settlement": "florence",
+    "region": "europe",
+    "rank": "regional",
+    "lat": 43.7731,
+    "lon": 11.2569,
+    "km": 1,
+    "standing": false,
+    "begun": 1296,
+    "finished": 1436,
+    "datesApprox": false,
+    "builder": "The city of Florence, later led by the wool guild",
+    "kind": "worship",
+    "faiths": ["latin_christianity"],
+    "effects": {
+      "main": "buildCostBp",
+      "minor": "prestige"
+    },
+    "why": "Raising the great dome taught builders new and thriftier methods.",
+    "history": "Florence began its new cathedral in 1296 on a design by Arnolfo di Cambio. From 1420 Filippo Brunelleschi raised the great eight sided dome as a double shell of brick. The church was consecrated in 1436.",
+    "provenance": {
+      "status": "documented",
+      "sourceIds": ["mon_florence_dome_1"],
+      "note": "The lantern was finished in 1461 and the ball placed in 1469. The present façade is 19th century."
+    }
+  },
+  {
+    "id": "giralda",
+    "name": "Giralda",
+    "localName": {
+      "lang": "es",
+      "name": "La Giralda"
+    },
+    "settlement": "seville",
+    "region": "europe",
+    "rank": "local",
+    "lat": 37.3862,
+    "lon": -5.9924,
+    "km": 0,
+    "standing": false,
+    "begun": 1184,
+    "finished": 1198,
+    "datesApprox": false,
+    "builder": "Almohad caliphs Abu Yaqub Yusuf and Yaqub al-Mansur",
+    "kind": "worship",
+    "faiths": ["sunni_islam", "shia_islam", "ibadi_islam"],
+    "effects": {
+      "main": "orderBp",
+      "minor": null
+    },
+    "why": "A proud landmark that called the city to prayer and marked a victory.",
+    "history": "The Almohad caliphs raised this brick minaret for Seville's great mosque, finished in 1198. Ahmad ibn Baso began it. Panels of interlaced brickwork cover its sides, and four gleaming spheres once crowned its top.",
+    "provenance": {
+      "status": "documented",
+      "sourceIds": ["mon_giralda_1"],
+      "note": "The spheres fell in 1356. The present belfry and weather vane date from 1558 to 1568 and should not be drawn."
+    }
+  },
+  {
+    "id": "great_mosque_cordoba",
+    "name": "Great Mosque of Córdoba",
+    "localName": {
+      "lang": "ar",
+      "name": "Jāmiʿ Qurṭuba"
+    },
+    "settlement": "cordoba",
+    "region": "europe",
+    "rank": "realm",
+    "lat": 37.8792,
+    "lon": -4.7794,
+    "km": 0,
+    "standing": true,
+    "begun": 785,
+    "finished": 988,
+    "datesApprox": false,
+    "builder": "Abd al-Rahman I, enlarged by his successors",
+    "kind": "worship",
+    "faiths": ["sunni_islam", "shia_islam", "ibadi_islam"],
+    "effects": {
+      "main": "conversionBp",
+      "minor": "techDiffusionBp"
+    },
+    "why": "A great house of prayer and study that drew people to the faith of its rulers.",
+    "history": "Abd al-Rahman I founded this mosque in 785. His successors enlarged it until al-Mansur's work of 987 to 988. A forest of columns carries double arches of red brick and white stone, leading to a mihrab rich in mosaic.",
+    "replaces": "landmark_cordoba",
+    "provenance": {
+      "status": "documented",
+      "sourceIds": ["mon_great_mosque_cordoba_1"],
+      "note": ""
+    }
+  },
+  {
+    "id": "hagia_sophia",
+    "name": "Hagia Sophia",
+    "localName": {
+      "lang": "el",
+      "name": "Hagía Sophía"
+    },
+    "settlement": "constantinople",
+    "region": "europe",
+    "rank": "realm",
+    "lat": 41.0083,
+    "lon": 28.98,
+    "km": 0,
+    "standing": true,
+    "begun": 532,
+    "finished": 537,
+    "datesApprox": false,
+    "builder": "Emperor Justinian I",
+    "kind": "worship",
+    "faiths": ["latin_christianity", "eastern_orthodox", "sunni_islam"],
+    "effects": {
+      "main": "prestige",
+      "minor": "orderBp"
+    },
+    "why": "For centuries the largest church in the world, where emperors were crowned.",
+    "history": "Justinian I had this church built in five years, to designs by Anthemius of Tralles and Isidore of Miletus. Its vast dome on pendentives seems to float above a hall of coloured marble and gold mosaic.",
+    "provenance": {
+      "status": "documented",
+      "sourceIds": ["mon_hagia_sophia_1"],
+      "note": "The dome was rebuilt after a collapse in 558. Minarets came after 1453."
+    }
+  },
+  {
+    "id": "leaning_tower",
+    "name": "Leaning Tower of Pisa",
+    "localName": {
+      "lang": "it",
+      "name": "Torre di Pisa"
+    },
+    "settlement": "pisa",
+    "region": "europe",
+    "rank": "local",
+    "lat": 43.7231,
+    "lon": 10.3964,
+    "km": 0,
+    "standing": false,
+    "begun": 1173,
+    "finished": 1372,
+    "datesApprox": false,
+    "builder": null,
+    "kind": "tower",
+    "faiths": ["latin_christianity"],
+    "effects": {
+      "main": "prestige",
+      "minor": "pilgrimCoin"
+    },
+    "why": "A marble tower that leans yet stands is talked of far beyond Pisa.",
+    "history": "Work on this marble bell tower for Pisa's cathedral began in 1173. The soft ground gave way and the tower began to lean, stopping work for long spells. The bell chamber was added in 1372, and the tower still stands tilted.",
+    "provenance": {
+      "status": "documented",
+      "sourceIds": ["mon_leaning_tower_1"],
+      "note": "The first architect is disputed. The page names no person or body who ordered it."
+    }
+  },
+  {
+    "id": "lincoln_cathedral",
+    "name": "Lincoln Cathedral",
+    "localName": {
+      "lang": "en",
+      "name": "Lincoln Cathedral"
+    },
+    "settlement": "lincoln",
+    "region": "europe",
+    "rank": "local",
+    "lat": 53.234,
+    "lon": -0.536,
+    "km": 1,
+    "standing": false,
+    "begun": 1072,
+    "finished": 1311,
+    "datesApprox": true,
+    "builder": "Bishop Remigius and his successors",
+    "kind": "worship",
+    "faiths": ["latin_christianity"],
+    "effects": {
+      "main": "techDiffusionBp",
+      "minor": "prestige"
+    },
+    "why": "Its cathedral school was a noted place of study, and its spire famed.",
+    "history": "Bishop Remigius began a cathedral here about 1072. After an earthquake in 1185 it was rebuilt in Gothic style. The central tower, raised by 1311, carried a lead-covered spire so tall that it was among the highest works of its age until it fell in 1548.",
+    "provenance": {
+      "status": "documented",
+      "sourceIds": ["mon_lincoln_cathedral_1"],
+      "note": "[U] Dates span the Norman church (c. 1072) to the central tower (1311); western spires came about 1420. The earthquake and school are from memory. The draft year 1088 is within the first build."
+    }
+  },
+  {
+    "id": "malbork_castle",
+    "name": "Malbork Castle",
+    "localName": {
+      "lang": "de",
+      "name": "Marienburg"
+    },
+    "settlement": "truso",
+    "region": "europe",
+    "rank": "regional",
+    "lat": 54.04,
+    "lon": 19.028,
+    "km": 28,
+    "standing": false,
+    "begun": 1274,
+    "finished": 1406,
+    "datesApprox": true,
+    "builder": "The Teutonic Order",
+    "kind": "fortress",
+    "faiths": ["latin_christianity"],
+    "effects": {
+      "main": "wallLevel",
+      "minor": "distanceCutBp"
+    },
+    "why": "From these walls the Order governed its lands in Prussia.",
+    "history": "The Teutonic Order began this brick castle on the Nogat about 1274 and made it their headquarters in 1309. Grown into three linked strongholds with a Grand Master's palace, it became the largest brick castle of its time.",
+    "provenance": {
+      "status": "documented",
+      "sourceIds": ["mon_malbork_castle_1"],
+      "note": "[U] Malbork is about 30 km from Elbląg, the town nearest the Truso site. It was built by the Order, not by the Prussians living there in 1000."
+    }
+  },
+  {
+    "id": "milan_cathedral",
+    "name": "Milan Cathedral",
+    "localName": {
+      "lang": "it",
+      "name": "Duomo di Milano"
+    },
+    "settlement": "milan",
+    "region": "europe",
+    "rank": "local",
+    "lat": 45.4642,
+    "lon": 9.1914,
+    "km": 5,
+    "standing": false,
+    "begun": 1386,
+    "finished": 1965,
+    "datesApprox": false,
+    "builder": "Archbishop Antonio da Saluzzo, backed by Gian Galeazzo Visconti",
+    "kind": "worship",
+    "faiths": ["latin_christianity"],
+    "effects": {
+      "main": "mineCoin",
+      "minor": "conversionBp"
+    },
+    "why": "The works kept the marble quarry and the masons' workshops busy for generations.",
+    "history": "Begun in 1386, this vast cathedral of brick faced with marble was backed by Gian Galeazzo Visconti, who gave it the use of the Candoglia quarry. Five broad naves rest on tall pillars. Work went on for centuries.",
+    "provenance": {
+      "status": "documented",
+      "sourceIds": ["mon_milan_cathedral_1"],
+      "note": "Far from finished in 1500: the crossing cupola was completed 1500 to 1510 and the tall central spire in 1762. The art should not show that spire."
+    }
+  },
+  {
+    "id": "nidaros_cathedral",
+    "name": "Nidaros Cathedral",
+    "localName": {
+      "lang": "non",
+      "name": "Kristskirkja"
+    },
+    "settlement": "nidaros",
+    "region": "europe",
+    "rank": "local",
+    "lat": 63.427,
+    "lon": 10.396,
+    "km": 0,
+    "standing": false,
+    "begun": 1070,
+    "finished": 1300,
+    "datesApprox": true,
+    "builder": "King Olav Kyrre",
+    "kind": "worship",
+    "faiths": ["latin_christianity"],
+    "effects": {
+      "main": "distanceCutBp",
+      "minor": "prestige"
+    },
+    "why": "The seat of an archbishop whose care reached Iceland and Greenland.",
+    "history": "King Olav Kyrre began a stone church about 1070 over the resting place of his uncle, Saint Olav. Enlarged until about 1300, it became the seat of the archbishop and the greatest pilgrimage goal in the North.",
+    "provenance": {
+      "status": "documented",
+      "sourceIds": ["mon_nidaros_cathedral_1"],
+      "note": "[U] The medieval west front and central spire are poorly known; today's are largely reconstructions. Archbishop's seat and the river setting are from memory."
+    }
+  },
+  {
+    "id": "notre_dame",
+    "name": "Notre-Dame de Paris",
+    "localName": {
+      "lang": "fr",
+      "name": "Notre-Dame de Paris"
+    },
+    "settlement": "paris",
+    "region": "europe",
+    "rank": "realm",
+    "lat": 48.853,
+    "lon": 2.35,
+    "km": 1,
+    "standing": false,
+    "begun": 1163,
+    "finished": 1345,
+    "datesApprox": false,
+    "builder": "Bishop Maurice de Sully",
+    "kind": "worship",
+    "faiths": ["latin_christianity"],
+    "effects": {
+      "main": "techDiffusionBp",
+      "minor": "conversionBp"
+    },
+    "why": "The cathedral's schools and builders spread learning from Paris.",
+    "history": "Bishop Maurice de Sully began this cathedral in 1163 on an island in the Seine. Finished in 1345, it is known for its flying buttresses, twin west towers and great rose windows of coloured glass.",
+    "provenance": {
+      "status": "documented",
+      "sourceIds": ["mon_notre_dame_1"],
+      "note": ""
+    }
+  },
+  {
+    "id": "novgorod_detinets",
+    "name": "Novgorod Detinets",
+    "localName": {
+      "lang": "ru",
+      "name": "Novgorodskij Detinec"
+    },
+    "settlement": "novgorod",
+    "region": "europe",
+    "rank": "local",
+    "lat": 58.521,
+    "lon": 31.2756,
+    "km": 0,
+    "standing": false,
+    "begun": 1044,
+    "finished": 1490,
+    "datesApprox": true,
+    "builder": "Princes, archbishops and, in 1484-1490, Muscovite builders",
+    "kind": "fortress",
+    "faiths": [],
+    "effects": {
+      "main": "wallLevel",
+      "minor": "orderBp"
+    },
+    "why": "A strong citadel round cathedral and court shelters the city and steadies it.",
+    "history": "The fortified heart of Novgorod beside the Volkhov, holding the Cathedral of Holy Wisdom and the archbishop's court. First recorded in 1044, it gained stone walls and towers from 1302 and was rebuilt in 1484-1490 with help from the archbishop's purse.",
+    "provenance": {
+      "status": "documented",
+      "sourceIds": ["mon_novgorod_detinets_1"],
+      "note": "[U] 1044 is the first mention; an earlier earth and timber work is likely but not shown, so standing is false. The red brick, tower roofs and cathedral domes are from general knowledge. The Kokui tower is later and is left out."
+    }
+  },
+  {
+    "id": "palatine_chapel",
+    "name": "Palatine Chapel of Aachen",
+    "localName": {
+      "lang": "de",
+      "name": "Aachener Pfalzkapelle"
+    },
+    "settlement": "aachen",
+    "region": "europe",
+    "rank": "local",
+    "lat": 50.775,
+    "lon": 6.084,
+    "km": 1,
+    "standing": true,
+    "begun": 792,
+    "finished": 805,
+    "datesApprox": true,
+    "builder": "Charlemagne",
+    "kind": "worship",
+    "faiths": ["latin_christianity"],
+    "effects": {
+      "main": "prestige",
+      "minor": "distanceCutBp"
+    },
+    "why": "Kings crowned at Charlemagne's chapel carried his authority across the realm.",
+    "history": "Charlemagne had this domed chapel built at his palace, designed by Odo of Metz and consecrated in 805. Its eight-sided core, marble and bronze doors recalled Roman and Byzantine splendour. German kings were crowned here for centuries.",
+    "provenance": {
+      "status": "documented",
+      "sourceIds": ["mon_palatine_chapel_1"],
+      "note": "[U] Start of work is given as about 792; other accounts say the 790s. The roof form about 1000 is uncertain. The coronation role is from memory."
+    }
+  },
+  {
+    "id": "parthenon",
+    "name": "Parthenon",
+    "localName": {
+      "lang": "grc",
+      "name": "Parthenṓn"
+    },
+    "settlement": "athens",
+    "region": "europe",
+    "rank": "local",
+    "lat": 37.9715,
+    "lon": 23.7266,
+    "km": 1,
+    "standing": true,
+    "begun": -447,
+    "finished": -432,
+    "datesApprox": false,
+    "builder": "Pericles and the Athenian people",
+    "kind": "worship",
+    "faiths": ["latin_christianity", "eastern_orthodox"],
+    "effects": {
+      "main": "conversionBp",
+      "minor": "prestige"
+    },
+    "why": "As a famed church of the Virgin it drew the faithful, even an emperor.",
+    "history": "Pericles launched this marble temple to Athena, designed by Iktinos and Kallikrates with sculpture under Pheidias. It later became a church of the Virgin, and Emperor Basil II came here as a pilgrim in 1018.",
+    "provenance": {
+      "status": "documented",
+      "sourceIds": ["mon_parthenon_1"],
+      "note": "The page gives both the late 5th and late 6th century AD for the church conversion."
+    }
+  },
+  {
+    "id": "saint_sophia_kyiv",
+    "name": "Saint Sophia of Kyiv",
+    "localName": {
+      "lang": "uk",
+      "name": "Sofiiskyi sobor"
+    },
+    "settlement": "kyiv",
+    "region": "europe",
+    "rank": "regional",
+    "lat": 50.453,
+    "lon": 30.514,
+    "km": 1,
+    "standing": false,
+    "begun": 1011,
+    "finished": 1037,
+    "datesApprox": true,
+    "builder": "Volodymyr or Yaroslav the Wise",
+    "kind": "worship",
+    "faiths": ["eastern_orthodox"],
+    "effects": {
+      "main": "techDiffusionBp",
+      "minor": "prestige"
+    },
+    "why": "Prince Yaroslav kept a library and had books copied here.",
+    "history": "Built in the first decades of the 11th century and linked above all with Yaroslav the Wise, this was the chief church of Rus'. Its gold mosaics include a great Virgin at prayer. Yaroslav was buried here, and the church was a centre of learning.",
+    "provenance": {
+      "status": "documented",
+      "sourceIds": ["mon_saint_sophia_kyiv_1"],
+      "note": "[U] Founding is disputed: 1011, 1017 or 1037 (the last may be completion)."
+    }
+  },
+  {
+    "id": "santiago_cathedral",
+    "name": "Santiago de Compostela Cathedral",
+    "localName": {
+      "lang": "gl",
+      "name": "Catedral de Santiago de Compostela"
+    },
+    "settlement": "santiago",
+    "region": "europe",
+    "rank": "regional",
+    "lat": 42.8806,
+    "lon": -8.5446,
+    "km": 0,
+    "standing": false,
+    "begun": 1075,
+    "finished": 1211,
+    "datesApprox": false,
+    "builder": "Alfonso VI and Bishop Diego Peláez",
+    "kind": "worship",
+    "faiths": ["latin_christianity"],
+    "effects": {
+      "main": "roadLevel",
+      "minor": "tradeBp"
+    },
+    "why": "The roads of Saint James brought bridges, inns and trade across northern Spain.",
+    "history": "Begun in 1075 under Alfonso VI and Bishop Diego Peláez, this granite church shelters the reputed tomb of Saint James. It was consecrated in 1211 and marks the end of the Way of Saint James, walked by pilgrims from afar.",
+    "provenance": {
+      "status": "documented",
+      "sourceIds": ["mon_santiago_cathedral_1"],
+      "note": "The tall Baroque towers and west front are later and should not be drawn. An earlier church stood on the site in 1000."
+    }
+  },
+  {
+    "id": "se_velha_coimbra",
+    "name": "Old Cathedral of Coimbra",
+    "localName": {
+      "lang": "pt",
+      "name": "Sé Velha de Coimbra"
+    },
+    "settlement": "coimbra",
+    "region": "europe",
+    "rank": "local",
+    "lat": 40.2088,
+    "lon": -8.4271,
+    "km": 0,
+    "standing": false,
+    "begun": 1140,
+    "finished": 1220,
+    "datesApprox": true,
+    "builder": "King Afonso Henriques and Bishop Miguel Salomão",
+    "kind": "worship",
+    "faiths": ["latin_christianity"],
+    "effects": {
+      "main": "garrisonSlots",
+      "minor": "orderBp"
+    },
+    "why": "With battlements like a castle, the church could shelter those who held the town.",
+    "history": "Afonso Henriques, first king of Portugal, chose to pay for a new cathedral in his capital, with strong support from Bishop Miguel Salomão. Its high battlements and narrow windows give this Romanesque church the look of a fortress.",
+    "provenance": {
+      "status": "documented",
+      "sourceIds": ["mon_se_velha_coimbra_1"],
+      "note": "[U] Replaces the draft: Batalha Monastery is far from Coimbra. Start and end years are estimates (after 1139, early 13th century). The input gives Coimbra a Baltic and Slavic faith, which looks like a data error."
+    }
+  },
+  {
+    "id": "st_marks",
+    "name": "St Mark's Basilica",
+    "localName": {
+      "lang": "it",
+      "name": "Basilica di San Marco"
+    },
+    "settlement": "venice",
+    "region": "europe",
+    "rank": "local",
+    "lat": 45.4344,
+    "lon": 12.3397,
+    "km": 1,
+    "standing": false,
+    "begun": 1063,
+    "finished": 1094,
+    "datesApprox": true,
+    "builder": "Doge Domenico I Contarini",
+    "kind": "worship",
+    "faiths": ["latin_christianity", "eastern_orthodox"],
+    "effects": {
+      "main": "pilgrimCoin",
+      "minor": "tradeBp"
+    },
+    "why": "Pilgrims came to Saint Mark's relics, and treasures from sea trade adorned it.",
+    "history": "Doge Domenico Contarini began this church, probably in 1063, to honour Saint Mark beside the doge's palace. Its five domes follow a church in Constantinople. Later generations covered it in rare marbles and gold mosaic.",
+    "provenance": {
+      "status": "documented",
+      "sourceIds": ["mon_st_marks_1"],
+      "note": "[U] Start year is probable. An earlier church of Saint Mark stood on the site in 1000. Raised domes date from the 13th century."
+    }
+  },
+  {
+    "id": "stonehenge",
+    "name": "Stonehenge",
+    "localName": {
+      "lang": "en",
+      "name": "Stonehenge"
+    },
+    "settlement": "winchester",
+    "region": "europe",
+    "rank": "local",
+    "lat": 51.179,
+    "lon": -1.826,
+    "km": 38,
+    "standing": true,
+    "begun": -3100,
+    "finished": -1600,
+    "datesApprox": true,
+    "builder": null,
+    "kind": "ruin",
+    "faiths": [],
+    "effects": {
+      "main": "prestige",
+      "minor": "pilgrimCoin"
+    },
+    "why": "An ancient wonder of Wessex that travellers and chroniclers marvelled at.",
+    "history": "Farming peoples raised this ring of great stones on Salisbury Plain in stages from about 3100 BCE. Some stones were brought from Wales. Its purpose is still debated, but it is aligned with the midsummer and midwinter sun.",
+    "provenance": {
+      "status": "documented",
+      "sourceIds": ["mon_stonehenge_1"],
+      "note": "[U] The site is about 45 km from Winchester; the link is that it lies in Wessex, whose chief town Winchester was. Purpose and phasing are debated. The solar alignment is from memory."
+    }
+  },
+  {
+    "id": "strasbourg_minster",
+    "name": "Strasbourg Minster",
+    "localName": {
+      "lang": "de",
+      "name": "Straßburger Münster"
+    },
+    "settlement": "strasbourg",
+    "region": "europe",
+    "rank": "local",
+    "lat": 48.582,
+    "lon": 7.751,
+    "km": 0,
+    "standing": false,
+    "begun": 1190,
+    "finished": 1439,
+    "datesApprox": false,
+    "builder": "Bishops and citizens of Strasbourg",
+    "kind": "worship",
+    "faiths": ["latin_christianity"],
+    "effects": {
+      "main": "prestige",
+      "minor": "buildCostBp"
+    },
+    "why": "Its masons' workshop and soaring spire were admired across the German lands.",
+    "history": "The Gothic rebuilding of the city's minster began about 1190 and ran for two and a half centuries, with the citizens in charge of much of it. Its single openwork spire, finished in 1439, reaches 142 m and is built of red Vosges sandstone.",
+    "provenance": {
+      "status": "documented",
+      "sourceIds": ["mon_strasbourg_minster_1"],
+      "note": "The page gives 1015 as the first stone of the earlier church and 1190 for the relaunch; 1190 is used here. The wider fame of the masons' lodge is from memory."
+    }
+  },
+  {
+    "id": "temple_of_concord",
+    "name": "Temple of Concordia",
+    "localName": {
+      "lang": "it",
+      "name": "Tempio della Concordia"
+    },
+    "settlement": "agrigento",
+    "region": "europe",
+    "rank": "local",
+    "lat": 37.2897,
+    "lon": 13.5933,
+    "km": 3,
+    "standing": true,
+    "begun": -450,
+    "finished": -420,
+    "datesApprox": true,
+    "builder": null,
+    "kind": "ruin",
+    "faiths": [],
+    "effects": {
+      "main": "prestige",
+      "minor": "pilgrimCoin"
+    },
+    "why": "An ancient temple still standing whole brings renown and curious visitors.",
+    "history": "Greek citizens of Akragas raised this Doric temple in the 5th century BC, on a ridge above the sea. It was turned into a church in the 6th century, which helped it survive as one of the best preserved Greek temples.",
+    "provenance": {
+      "status": "documented",
+      "sourceIds": ["mon_temple_of_concord_1"],
+      "note": "[U] Dated only to the 5th century BC; years are estimates. The builder is unknown. The name is modern usage taken from a nearby inscription."
+    }
+  },
+  {
+    "id": "wawel_castle",
+    "name": "Wawel Royal Castle",
+    "localName": {
+      "lang": "pl",
+      "name": "Zamek Królewski na Wawelu"
+    },
+    "settlement": "krakow",
+    "region": "europe",
+    "rank": "local",
+    "lat": 50.0539,
+    "lon": 19.9347,
+    "km": 1,
+    "standing": false,
+    "begun": 1038,
+    "finished": 1400,
+    "datesApprox": true,
+    "builder": "Polish rulers, above all Casimir III the Great",
+    "kind": "palace",
+    "faiths": [],
+    "effects": {
+      "main": "distanceCutBp",
+      "minor": "prestige"
+    },
+    "why": "A lasting royal seat lets the crown govern distant towns and impress its neighbours.",
+    "history": "A royal seat on a limestone hill above the Vistula. Dukes held it in the 11th century. In the 14th century Casimir III the Great raised a Gothic palace of brick and stone, and Jadwiga and Władysław Jagiełło enlarged it beside the coronation cathedral.",
+    "provenance": {
+      "status": "documented",
+      "sourceIds": ["mon_wawel_castle_1", "mon_wawel_castle_2", "mon_wawel_castle_3"],
+      "note": "[U] Some stone buildings on the hill date to about 970, but not the castle described here, so standing is false. The begun year marks when Kraków likely became a royal residence. Work went on into the mid 15th century. Roof colours are from general knowledge."
+    }
+  },
+  {
+    "id": "white_tower",
+    "name": "The White Tower",
+    "localName": {
+      "lang": "en",
+      "name": "White Tower"
+    },
+    "settlement": "london",
+    "region": "europe",
+    "rank": "local",
+    "lat": 51.508,
+    "lon": -0.076,
+    "km": 2,
+    "standing": false,
+    "begun": 1078,
+    "finished": 1100,
+    "datesApprox": true,
+    "builder": "William the Conqueror",
+    "kind": "fortress",
+    "faiths": [],
+    "effects": {
+      "main": "garrisonSlots",
+      "minor": "wallLevel"
+    },
+    "why": "A royal keep housed a standing guard over the city.",
+    "history": "William the Conqueror had this great stone keep built to hold London, with Bishop Gundulf of Rochester directing the work. It was a fortress, royal lodging and chapel in one, and was probably complete by 1100. It remains the heart of the Tower of London.",
+    "provenance": {
+      "status": "documented",
+      "sourceIds": ["mon_white_tower_1"],
+      "note": "[U] Start date 1075 to 1079; completion by about 1100 is probable, not certain."
+    }
+  }
+]

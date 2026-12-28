@@ -1,0 +1,354 @@
+[
+  {
+    "id": "ananda_temple",
+    "name": "Ananda Temple",
+    "localName": {
+      "lang": "my",
+      "name": "Ananda Hpaya"
+    },
+    "settlement": "bagan",
+    "region": "southeast_asia",
+    "rank": "local",
+    "lat": 21.1708,
+    "lon": 94.8678,
+    "km": 1,
+    "standing": false,
+    "begun": 1090,
+    "finished": 1105,
+    "datesApprox": true,
+    "builder": "Kyansittha",
+    "kind": "worship",
+    "faiths": ["buddhism"],
+    "effects": {
+      "main": "orderBp",
+      "minor": "techDiffusionBp"
+    },
+    "why": "A great temple of the kings, whose monks taught, helps keep the peace.",
+    "history": "King Kyansittha completed this white cross-shaped temple around 1105. Four tall standing Buddhas face the four directions from a solid core, and glazed clay plaques tell stories of the Buddha's earlier lives.",
+    "provenance": {
+      "status": "documented",
+      "sourceIds": ["mon_ananda_temple_1"],
+      "note": "[U] Start about 1090 is approximate. Today's full gilding of the spire dates from 1990 and should not be shown."
+    }
+  },
+  {
+    "id": "angkor_wat",
+    "name": "Angkor Wat",
+    "localName": {
+      "lang": "km",
+      "name": "Ângkôr Vôtt"
+    },
+    "settlement": "yasodharapura",
+    "region": "southeast_asia",
+    "rank": "realm",
+    "lat": 13.4125,
+    "lon": 103.8667,
+    "km": 0,
+    "standing": false,
+    "begun": 1113,
+    "finished": 1150,
+    "datesApprox": true,
+    "builder": "Suryavarman II",
+    "kind": "worship",
+    "faiths": ["hinduism", "buddhism"],
+    "effects": {
+      "main": "prestige",
+      "minor": "farmBp"
+    },
+    "why": "A royal mountain temple ringed by great waters that shows the might of the Khmer court.",
+    "history": "Suryavarman II raised this vast sandstone temple to Vishnu, perhaps also as his own memorial. Stepped galleries and five lotus towers stand for the sacred mountain, inside a moat about 190 m wide.",
+    "provenance": {
+      "status": "documented",
+      "sourceIds": ["mon_angkor_wat_1"],
+      "note": "[U] Start date is given as 1113 (reign) or 1122 (building). Finish about 1150, some carving may be later."
+    }
+  },
+  {
+    "id": "borobudur",
+    "name": "Borobudur",
+    "localName": {
+      "lang": "jv",
+      "name": "Borobudur"
+    },
+    "settlement": "mataram",
+    "region": "southeast_asia",
+    "rank": "regional",
+    "lat": -7.608,
+    "lon": 110.204,
+    "km": 35,
+    "standing": true,
+    "begun": 780,
+    "finished": 833,
+    "datesApprox": true,
+    "builder": "Sailendra dynasty",
+    "kind": "worship",
+    "faiths": ["buddhism", "hinduism"],
+    "effects": {
+      "main": "techDiffusionBp",
+      "minor": "prestige"
+    },
+    "why": "Its carved galleries teach the Buddhist path step by step.",
+    "history": "Built under the Sailendra dynasty around 800, this stepped stone mountain carries the pilgrim past carved galleries to three round terraces with 72 openwork stupas around a great central one.",
+    "provenance": {
+      "status": "documented",
+      "sourceIds": ["mon_borobudur_1"],
+      "note": "[U] Stands about 40 km from Prambanan, the game town's modern site. Prambanan (Hindu, about 850) is the closest alternative. Dates are scholarly estimates."
+    }
+  },
+  {
+    "id": "cho_hae",
+    "name": "Wat Phra That Cho Hae",
+    "localName": {
+      "lang": "th",
+      "name": "Wat Phra That Cho Hae"
+    },
+    "settlement": "phrae",
+    "region": "southeast_asia",
+    "rank": "local",
+    "lat": 18.089,
+    "lon": 100.202,
+    "km": 9,
+    "standing": false,
+    "begun": 1337,
+    "finished": null,
+    "datesApprox": true,
+    "builder": "Lithai (by tradition)",
+    "kind": "worship",
+    "faiths": ["buddhism"],
+    "effects": {
+      "main": "orderBp",
+      "minor": "pilgrimCoin"
+    },
+    "why": "The yearly wrapping of the chedi in cloth brings the valley together.",
+    "history": "On a low hill near Phrae, a gilded chedi guards relics of the Buddha. It is said to date from about 1337, under Lithai of Sukhothai. Its name recalls the fine cloth in which worshippers wrap it.",
+    "provenance": {
+      "status": "documented",
+      "sourceIds": ["mon_cho_hae_1"],
+      "note": "[U] Replaces Sukhothai, which is far from Phrae. The 1337 date and Lithai's role rest on a travel page and tradition. Coordinates are from memory. Present height and cladding may be later work."
+    }
+  },
+  {
+    "id": "gunung_kawi",
+    "name": "Gunung Kawi",
+    "localName": {
+      "lang": "ban",
+      "name": "Candi Gunung Kawi"
+    },
+    "settlement": "bedulu",
+    "region": "southeast_asia",
+    "rank": "local",
+    "lat": -8.4234,
+    "lon": 115.3123,
+    "km": 12,
+    "standing": false,
+    "begun": 1050,
+    "finished": 1080,
+    "datesApprox": true,
+    "builder": "Court of Anak Wungsu",
+    "kind": "tomb",
+    "faiths": ["hinduism", "buddhism"],
+    "effects": {
+      "main": "orderBp",
+      "minor": "prestige"
+    },
+    "why": "Honouring royal ancestors bound the people to the ruling house.",
+    "history": "Ten shrine fronts about 7 m high are cut into the rock on both banks of the Pakerisan river. They are thought to honour King Anak Wungsu and his family, or his father's house, in the 11th century.",
+    "provenance": {
+      "status": "documented",
+      "sourceIds": ["mon_gunung_kawi_1"],
+      "note": "[U] Whom each shrine honours is debated. These are memorials, not proven burials. Exact years unknown."
+    }
+  },
+  {
+    "id": "muaro_jambi",
+    "name": "Muaro Jambi Temples",
+    "localName": {
+      "lang": "ms",
+      "name": "Candi Muaro Jambi"
+    },
+    "settlement": "jambi",
+    "region": "southeast_asia",
+    "rank": "local",
+    "lat": -1.4774,
+    "lon": 103.6682,
+    "km": 0,
+    "standing": true,
+    "begun": 650,
+    "finished": 1200,
+    "datesApprox": true,
+    "builder": "Rulers of Melayu",
+    "kind": "learning",
+    "faiths": ["buddhism"],
+    "effects": {
+      "main": "techDiffusionBp",
+      "minor": "tradeBp"
+    },
+    "why": "A centre of study on a busy river brought learning and merchants together.",
+    "history": "Red-brick sanctuaries stretch for some 7 km along the Batang Hari river. They belonged to the realm of Melayu, linked with Srivijaya, and flourished for centuries as a great Buddhist centre on the sea routes.",
+    "provenance": {
+      "status": "documented",
+      "sourceIds": ["mon_muaro_jambi_1"],
+      "note": "[U] Dates given as 7th to 12th or 13th century. Channels and roofs in the shape come from memory."
+    }
+  },
+  {
+    "id": "my_son",
+    "name": "Mỹ Sơn Sanctuary",
+    "localName": {
+      "lang": "vi",
+      "name": "Thánh địa Mỹ Sơn"
+    },
+    "settlement": "indrapura",
+    "region": "southeast_asia",
+    "rank": "local",
+    "lat": 15.767,
+    "lon": 108.117,
+    "km": 30,
+    "standing": true,
+    "begun": 400,
+    "finished": 1243,
+    "datesApprox": true,
+    "builder": "Kings of Champa",
+    "kind": "worship",
+    "faiths": ["hinduism", "buddhism"],
+    "effects": {
+      "main": "orderBp",
+      "minor": "prestige"
+    },
+    "why": "Kings renewed these shrines to show that their rule had heaven's favour.",
+    "history": "Cham kings worshipped Shiva in this mountain-ringed valley from about the 4th century. Fire destroyed the early timber shrines, and later rulers rebuilt in finely carved red brick, adding towers for centuries.",
+    "provenance": {
+      "status": "documented",
+      "sourceIds": ["mon_my_son_1"],
+      "note": "[U] Mỹ Sơn is some distance from Indrapura (Đồng Dương). The Buddhist monastery of Đồng Dương, founded 875, is in the town itself and could replace it; no page on it was opened."
+    }
+  },
+  {
+    "id": "prang_sam_yot",
+    "name": "Phra Prang Sam Yot",
+    "localName": {
+      "lang": "th",
+      "name": "Phra Prang Sam Yot"
+    },
+    "settlement": "lopburi",
+    "region": "southeast_asia",
+    "rank": "local",
+    "lat": 14.8028,
+    "lon": 100.6142,
+    "km": 1,
+    "standing": false,
+    "begun": 1200,
+    "finished": 1220,
+    "datesApprox": true,
+    "builder": "Jayavarman VII",
+    "kind": "worship",
+    "faiths": ["buddhism", "hinduism"],
+    "effects": {
+      "main": "conversionBp",
+      "minor": "distanceCutBp"
+    },
+    "why": "A royal shrine that carried the court's faith and authority to a western city.",
+    "history": "Three linked towers of brick and stucco were raised at Lavo in the early 1200s, under Khmer rule. They honoured the Buddha, the bodhisattva Avalokiteśvara and Prajñāpāramitā, the perfection of wisdom.",
+    "provenance": {
+      "status": "documented",
+      "sourceIds": ["mon_prang_sam_yot_1"],
+      "note": "[U] Draft Ayutthaya (1350) is a separate city about 60 km away, so replaced. Exact finishing year is not known."
+    }
+  },
+  {
+    "id": "shwedagon",
+    "name": "Shwedagon Pagoda",
+    "localName": {
+      "lang": "my",
+      "name": "Shwedagon Zedi Daw"
+    },
+    "settlement": "dagon",
+    "region": "southeast_asia",
+    "rank": "local",
+    "lat": 16.7983,
+    "lon": 96.1497,
+    "km": 0,
+    "standing": true,
+    "begun": null,
+    "finished": 1462,
+    "datesApprox": true,
+    "builder": null,
+    "kind": "worship",
+    "faiths": ["buddhism"],
+    "effects": {
+      "main": "prestige",
+      "minor": "orderBp"
+    },
+    "why": "Its gilded spire, renewed by many rulers, was known across the Bay of Bengal.",
+    "history": "Tradition holds that this hilltop stupa enshrines hairs of the Buddha and is very ancient. Records show King Binnya U raising it in the 1360s, and Queen Shin Saw Pu raised it to about 40 m and gilded it in the 1400s.",
+    "provenance": {
+      "status": "documented",
+      "sourceIds": ["mon_shwedagon_1"],
+      "note": "[U] Founding date is traditional only. No opened page shows its form in 1000, so standing rests on tradition. The first chronicle date is 1362/63."
+    }
+  },
+  {
+    "id": "trowulan",
+    "name": "Gates and Pool of Trowulan",
+    "localName": {
+      "lang": "kaw",
+      "name": "Wilwatikta"
+    },
+    "settlement": "watugaluh",
+    "region": "southeast_asia",
+    "rank": "regional",
+    "lat": -7.542,
+    "lon": 112.391,
+    "km": 16,
+    "standing": false,
+    "begun": 1293,
+    "finished": 1400,
+    "datesApprox": true,
+    "builder": "Majapahit rulers",
+    "kind": "city",
+    "faiths": [],
+    "effects": {
+      "main": "distanceCutBp",
+      "minor": "taxBp"
+    },
+    "why": "The capital drew envoys and tribute from distant islands to one court.",
+    "history": "Trowulan holds the remains of the Majapahit capital, built of red brick. A tall split gate, a slender roofed gate and a huge walled pool show the scale of a court whose influence reached across the islands.",
+    "provenance": {
+      "status": "documented",
+      "sourceIds": ["mon_trowulan_1"],
+      "note": "[U] Founding year 1293 is the usual date for Majapahit; the opened page does not give it for the city. Individual structures are 14th century. Pool size on the page is inconsistent."
+    }
+  },
+  {
+    "id": "vat_phou",
+    "name": "Vat Phou",
+    "localName": {
+      "lang": "lo",
+      "name": "Vat Phou"
+    },
+    "settlement": "lingapura",
+    "region": "southeast_asia",
+    "rank": "local",
+    "lat": 14.8483,
+    "lon": 105.8222,
+    "km": 0,
+    "standing": true,
+    "begun": 450,
+    "finished": 1200,
+    "datesApprox": true,
+    "builder": null,
+    "kind": "worship",
+    "faiths": ["hinduism", "buddhism"],
+    "effects": {
+      "main": "farmBp",
+      "minor": "pilgrimCoin"
+    },
+    "why": "Temple, spring and reservoirs tie the holy mountain to the water of the fields.",
+    "history": "This temple climbs the foot of Phou Kao, a peak whose natural pillar was seen as a sign of Shiva. Holy sites here are very old, and Khmer rulers built stairways, terraces and halls in line with the mountain.",
+    "provenance": {
+      "status": "documented",
+      "sourceIds": ["mon_vat_phou_1"],
+      "note": "[U] Dates are broad: first stones perhaps 2nd century BCE, brick building 7th century, most visible stone work 11th to 13th century. UNESCO page refused access."
+    }
+  }
+]

@@ -1,0 +1,708 @@
+[
+  {
+    "id": "brahma_jinalaya",
+    "name": "Brahma Jinalaya",
+    "localName": {
+      "lang": "kn",
+      "name": "Brahma Jinālaya"
+    },
+    "settlement": "lakkundi",
+    "region": "south_asia",
+    "rank": "local",
+    "lat": 15.39,
+    "lon": 75.714,
+    "km": 1,
+    "standing": false,
+    "begun": null,
+    "finished": 1007,
+    "datesApprox": true,
+    "builder": "Attimabbe",
+    "kind": "worship",
+    "faiths": ["jainism", "hinduism"],
+    "effects": {
+      "main": "techDiffusionBp",
+      "minor": "orderBp"
+    },
+    "why": "Attimabbe's gifts of copied books and charity spread learning.",
+    "history": "Attimabbe, a celebrated Jain patron of the Chalukya court, had this temple built at Lakkundi in 1007. She was also honoured for her charity and for having many copies made of a sacred text for scholars.",
+    "provenance": {
+      "status": "documented",
+      "sourceIds": ["mon_brahma_jinalaya_1", "mon_brahma_jinalaya_2"],
+      "note": "[U] Replaces the draft Vijayanagara, a separate city far from Lakkundi and founded in 1336. The claims about Attimabbe's gifts rest on a thinly referenced page."
+    }
+  },
+  {
+    "id": "brihadisvara",
+    "name": "Brihadisvara Temple",
+    "localName": {
+      "lang": "ta",
+      "name": "Peruvuṭaiyār Kōyil"
+    },
+    "settlement": "thanjavur",
+    "region": "south_asia",
+    "rank": "realm",
+    "lat": 10.783,
+    "lon": 79.132,
+    "km": 1,
+    "standing": false,
+    "begun": 1003,
+    "finished": 1010,
+    "datesApprox": false,
+    "builder": "Rājarāja I",
+    "kind": "worship",
+    "faiths": ["hinduism"],
+    "effects": {
+      "main": "prestige",
+      "minor": "taxBp"
+    },
+    "why": "A royal temple that proclaimed Chola power and gathered gifts and revenues.",
+    "history": "Rājarāja I raised this great granite temple to Śiva at the Chola capital, finished in 1010. Its tower of about 63 m was a statement of royal power, and painted walls and a colossal Nandi still greet visitors.",
+    "replaces": "landmark_chola",
+    "provenance": {
+      "status": "documented",
+      "sourceIds": ["mon_brihadisvara_1"],
+      "note": ""
+    }
+  },
+  {
+    "id": "gal_vihara",
+    "name": "Gal Vihara",
+    "localName": {
+      "lang": "si",
+      "name": "Gal Vihāraya"
+    },
+    "settlement": "polonnaruwa",
+    "region": "south_asia",
+    "rank": "local",
+    "lat": 7.966,
+    "lon": 81.005,
+    "km": 3,
+    "standing": false,
+    "begun": 1153,
+    "finished": 1186,
+    "datesApprox": true,
+    "builder": "Parākramabāhu I",
+    "kind": "worship",
+    "faiths": ["buddhism"],
+    "effects": {
+      "main": "orderBp",
+      "minor": "prestige"
+    },
+    "why": "The king had its rules for the monks carved here, to end their quarrels.",
+    "history": "Under King Parakramabahu I, four images of the Buddha were carved from one long face of granite gneiss: two seated, one standing and one reclining over 14 m long. They formed part of a great monastery of the capital.",
+    "provenance": {
+      "status": "documented",
+      "sourceIds": ["mon_gal_vihara_1"],
+      "note": "[U] Exact carving years unknown; dates are the king's reign. Form of the lost image houses is uncertain."
+    }
+  },
+  {
+    "id": "gommateshwara",
+    "name": "Gommateshwara Statue",
+    "localName": {
+      "lang": "kn",
+      "name": "Gommaṭēśvara"
+    },
+    "settlement": "shravanabelagola",
+    "region": "south_asia",
+    "rank": "regional",
+    "lat": 12.854,
+    "lon": 76.485,
+    "km": 1,
+    "standing": true,
+    "begun": null,
+    "finished": 981,
+    "datesApprox": true,
+    "builder": "Cāvuṇḍarāya",
+    "kind": "worship",
+    "faiths": ["jainism"],
+    "effects": {
+      "main": "prestige",
+      "minor": "orderBp"
+    },
+    "why": "One of the largest statues cut from a single stone, known far and wide.",
+    "history": "Chavundaraya, minister of the Western Gangas, had this 17 m figure of Bahubali carved from a single block of granite around 981. He stands in deep meditation, vines twining up his limbs. Pilgrims bathe him in great festivals.",
+    "provenance": {
+      "status": "documented",
+      "sourceIds": ["mon_gommateshwara_1"],
+      "note": "[U] Sources give 981 or about 983. Cloister details are from memory."
+    }
+  },
+  {
+    "id": "gwalior_fort",
+    "name": "Gwalior Fort",
+    "localName": {
+      "lang": "sa",
+      "name": "Gopādri Durga"
+    },
+    "settlement": "gwalior",
+    "region": "south_asia",
+    "rank": "local",
+    "lat": 26.23,
+    "lon": 78.169,
+    "km": 0,
+    "standing": true,
+    "begun": 500,
+    "finished": null,
+    "datesApprox": true,
+    "builder": null,
+    "kind": "fortress",
+    "faiths": [],
+    "effects": {
+      "main": "wallLevel",
+      "minor": "garrisonSlots"
+    },
+    "why": "Sheer cliffs, ramparts and water stores made it very hard to take.",
+    "history": "A fortress has crowned this long sandstone ridge since at least the 6th century, passing through many hands. Temples, rock-cut images and reservoirs lie within, and Man Singh Tomar added a splendid tiled palace.",
+    "provenance": {
+      "status": "documented",
+      "sourceIds": ["mon_gwalior_fort_1"],
+      "note": "[U] Origins uncertain. Man Singh's palace dates from about 1486 to 1516, partly just after 1500."
+    }
+  },
+  {
+    "id": "hoysaleswara",
+    "name": "Hoysaleswara Temple",
+    "localName": {
+      "lang": "kn",
+      "name": "Hoysaḷēśvara Dēvālaya"
+    },
+    "settlement": "sosevur",
+    "region": "south_asia",
+    "rank": "local",
+    "lat": 13.213,
+    "lon": 75.995,
+    "km": 41,
+    "standing": false,
+    "begun": 1121,
+    "finished": 1160,
+    "datesApprox": true,
+    "builder": "Viṣṇuvardhana; officer Ketamalla",
+    "kind": "worship",
+    "faiths": ["hinduism"],
+    "effects": {
+      "main": "buildCostBp",
+      "minor": "prestige"
+    },
+    "why": "Its workshops of master carvers trained skilled builders for the realm.",
+    "history": "Built at the Hoysala capital under King Vishnuvardhana, whose line traced its beginnings to Sosevur. This twin temple to Śiva is wrapped in bands of soapstone carving: elephants, riders, scrolls and scenes from the epics.",
+    "provenance": {
+      "status": "documented",
+      "sourceIds": ["mon_hoysaleswara_1"],
+      "note": "[U] The real site is Halebidu, the later capital, not Angadi (Sosevūru). The link is the dynasty; the Sosevur origin story is legend. The towers are lost, so their look is inferred."
+    }
+  },
+  {
+    "id": "jetavana",
+    "name": "Jetavanaramaya",
+    "localName": {
+      "lang": "si",
+      "name": "Jētavanārāmaya"
+    },
+    "settlement": "anuradhapura",
+    "region": "south_asia",
+    "rank": "local",
+    "lat": 8.352,
+    "lon": 80.404,
+    "km": 5,
+    "standing": true,
+    "begun": 276,
+    "finished": 305,
+    "datesApprox": true,
+    "builder": "Mahāsena; Sirimeghavaṇṇa",
+    "kind": "worship",
+    "faiths": ["buddhism"],
+    "effects": {
+      "main": "techDiffusionBp",
+      "minor": "prestige"
+    },
+    "why": "A great monastery stood around it, home to thousands of learned monks.",
+    "history": "Begun by King Mahasena around 300 and finished by his son, this solid brick stupa once rose to about 120 m, among the tallest structures of the ancient world. Some 93 million baked bricks went into it.",
+    "provenance": {
+      "status": "documented",
+      "sourceIds": ["mon_jetavana_1"],
+      "note": "[U] Coordinates come from a search result, not an opened page. Original height and white finish are reconstructions. By 1000 to 1500 it was abandoned for part of the period, then restored in the 12th century."
+    }
+  },
+  {
+    "id": "kailasa",
+    "name": "Kailasa Temple, Ellora",
+    "localName": {
+      "lang": "sa",
+      "name": "Kailāsanātha"
+    },
+    "settlement": "elapura",
+    "region": "south_asia",
+    "rank": "local",
+    "lat": 20.024,
+    "lon": 75.179,
+    "km": 0,
+    "standing": true,
+    "begun": 756,
+    "finished": 773,
+    "datesApprox": true,
+    "builder": "Kṛṣṇa I (attributed)",
+    "kind": "worship",
+    "faiths": ["hinduism"],
+    "effects": {
+      "main": "prestige",
+      "minor": "conversionBp"
+    },
+    "why": "A whole temple cut from one hill made its patrons and their faith renowned.",
+    "history": "Carved downward out of a basalt hillside, mostly under the Rashtrakuta king Krishna I, this temple to Śiva evokes his mountain home, Kailāsa. Gate, halls, towers, pillars and elephants are all left in the living rock.",
+    "provenance": {
+      "status": "documented",
+      "sourceIds": ["mon_kailasa_1"],
+      "note": "[U] Attribution to Kṛṣṇa I rests on indirect evidence; work may have begun earlier and continued later."
+    }
+  },
+  {
+    "id": "kandariya",
+    "name": "Kandariya Mahadeva Temple",
+    "localName": {
+      "lang": "sa",
+      "name": "Kandarīya Mahādeva"
+    },
+    "settlement": "khajuraho",
+    "region": "south_asia",
+    "rank": "local",
+    "lat": 24.853,
+    "lon": 79.92,
+    "km": 1,
+    "standing": false,
+    "begun": 1025,
+    "finished": 1050,
+    "datesApprox": true,
+    "builder": "Vidyadhara Chandela",
+    "kind": "worship",
+    "faiths": ["hinduism"],
+    "effects": {
+      "main": "pilgrimCoin",
+      "minor": "prestige"
+    },
+    "why": "A famed temple to Śiva draws worshippers and admirers to the Chandela lands.",
+    "history": "Built for Śiva under the Chandela king Vidyādhara, this is the largest of the Khajuraho temples. Porches and halls climb like foothills to a tower ringed by 84 small spires, recalling the sacred Mount Meru.",
+    "provenance": {
+      "status": "documented",
+      "sourceIds": ["mon_kandariya_1", "mon_kandariya_2"],
+      "note": "[U] Exact year unknown; the page gives 1025 to 1050. Stone colour is from memory."
+    }
+  },
+  {
+    "id": "konark",
+    "name": "Konark Sun Temple",
+    "localName": {
+      "lang": "or",
+      "name": "Konarka Surya Mandira"
+    },
+    "settlement": "puri",
+    "region": "south_asia",
+    "rank": "local",
+    "lat": 19.8875,
+    "lon": 86.0947,
+    "km": 30,
+    "standing": false,
+    "begun": 1250,
+    "finished": 1250,
+    "datesApprox": true,
+    "builder": "King Narasimhadeva I of the Eastern Gangas",
+    "kind": "worship",
+    "faiths": ["hinduism"],
+    "effects": {
+      "main": "tradeBp",
+      "minor": "prestige"
+    },
+    "why": "Its tall tower by the shore guided ships along the coast.",
+    "history": "Narasimhadeva I of the Eastern Ganga dynasty built this temple to the sun god Surya around 1250. It is shaped as his chariot, with 24 carved stone wheels and seven horses. Its main tower, about 70 m high, has since fallen.",
+    "provenance": {
+      "status": "documented",
+      "sourceIds": ["mon_konark_1", "mon_konark_2"],
+      "note": "[U] Given as about 1250; the finishing year is not recorded on the pages read. Sources give the hall as about 30 or 39 m high. The tower's ribbed crowning disc and stone colours are from general knowledge. The settlement is Puri, about 35 km away."
+    }
+  },
+  {
+    "id": "lingaraja",
+    "name": "Lingaraja Temple",
+    "localName": {
+      "lang": "or",
+      "name": "Liṅgarāja Mandira"
+    },
+    "settlement": "bhubaneswar",
+    "region": "south_asia",
+    "rank": "local",
+    "lat": 20.238,
+    "lon": 85.834,
+    "km": 4,
+    "standing": false,
+    "begun": null,
+    "finished": 1100,
+    "datesApprox": true,
+    "builder": "Somavaṃśī kings",
+    "kind": "worship",
+    "faiths": ["hinduism"],
+    "effects": {
+      "main": "orderBp",
+      "minor": "pilgrimCoin"
+    },
+    "why": "Shared festivals at the great temple and its tank bind the town together.",
+    "history": "The great temple of Śiva at Ekāmra took its present form in the late 11th century under the Somavaṃśī kings, with later halls added. Its tall curving tower rises over a walled court of many shrines beside the Bindusāgar tank.",
+    "provenance": {
+      "status": "documented",
+      "sourceIds": ["mon_lingaraja_1"],
+      "note": "[U] Start date disputed (some claim far earlier origins). Sources give differing tower heights."
+    }
+  },
+  {
+    "id": "martand",
+    "name": "Martand Sun Temple",
+    "localName": {
+      "lang": "sa",
+      "name": "Mārtaṇḍa"
+    },
+    "settlement": "srinagar",
+    "region": "south_asia",
+    "rank": "local",
+    "lat": 33.746,
+    "lon": 75.22,
+    "km": 54,
+    "standing": true,
+    "begun": 725,
+    "finished": 756,
+    "datesApprox": true,
+    "builder": "Lalitāditya Muktāpīḍa",
+    "kind": "worship",
+    "faiths": ["hinduism"],
+    "effects": {
+      "main": "prestige",
+      "minor": "distanceCutBp"
+    },
+    "why": "A royal foundation that showed Kashmir's kings across the valley.",
+    "history": "King Lalitaditya of Kashmir raised this temple to the sun, Surya, in the 8th century. A colonnaded court of small shrines frames the tall central shrine on a plateau looking across the valley.",
+    "provenance": {
+      "status": "documented",
+      "sourceIds": ["mon_martand_1"],
+      "note": "[U] The site is near Anantnag, about 60 km from Srinagar. Reign years, the roof form and the stone type are from memory."
+    }
+  },
+  {
+    "id": "meenakshi",
+    "name": "Meenakshi Temple",
+    "localName": {
+      "lang": "ta",
+      "name": "Mīṉāṭci Cuntarēcuvarar Kōyil"
+    },
+    "settlement": "madurai",
+    "region": "south_asia",
+    "rank": "local",
+    "lat": 9.92,
+    "lon": 78.119,
+    "km": 0,
+    "standing": true,
+    "begun": 600,
+    "finished": 1238,
+    "datesApprox": true,
+    "builder": "Pāṇḍya kings (rebuilding)",
+    "kind": "worship",
+    "faiths": ["hinduism"],
+    "effects": {
+      "main": "tradeBp",
+      "minor": "pilgrimCoin"
+    },
+    "why": "Markets and streets ring the temple, and its visitors bring trade.",
+    "history": "A temple to the goddess Mīnākṣī and Śiva stood here by early medieval times. Pandya kings enlarged it around 1200, raising tall gate towers. The town's streets ring its walls like the petals of a lotus.",
+    "provenance": {
+      "status": "documented",
+      "sourceIds": ["mon_meenakshi_1"],
+      "note": "[U] Much of today's fabric and the bright towers date from after the 14th century. Early founding date is from texts and uncertain; the lotus street comparison is traditional."
+    }
+  },
+  {
+    "id": "nalanda_mahavihara",
+    "name": "Nalanda Monastery",
+    "localName": {
+      "lang": "sa",
+      "name": "Nālandā Mahāvihāra"
+    },
+    "settlement": "nalanda",
+    "region": "south_asia",
+    "rank": "regional",
+    "lat": 25.137,
+    "lon": 85.443,
+    "km": 0,
+    "standing": true,
+    "begun": 427,
+    "finished": null,
+    "datesApprox": true,
+    "builder": "Kumāragupta I (attributed)",
+    "kind": "learning",
+    "faiths": ["buddhism"],
+    "effects": {
+      "main": "techDiffusionBp",
+      "minor": "agentSkill"
+    },
+    "why": "Scholars from many lands studied here and carried learning home.",
+    "history": "Founded in the 5th century, likely under the Gupta ruler Kumāragupta I, Nalanda grew into a renowned monastery and centre of study. Scholars such as Xuanzang came from far away to learn in its brick halls.",
+    "provenance": {
+      "status": "documented",
+      "sourceIds": ["mon_nalanda_mahavihara_1"],
+      "note": "[U] Founder identification rests on a seal reading. No single completion date."
+    }
+  },
+  {
+    "id": "qutb_minar",
+    "name": "Qutb Minar",
+    "localName": {
+      "lang": "fa",
+      "name": "Quṭb Mīnār"
+    },
+    "settlement": "dhillika",
+    "region": "south_asia",
+    "rank": "regional",
+    "lat": 28.524,
+    "lon": 77.185,
+    "km": 1,
+    "standing": false,
+    "begun": 1199,
+    "finished": 1220,
+    "datesApprox": true,
+    "builder": "Quṭb al-Dīn Aibak; Iltutmish",
+    "kind": "tower",
+    "faiths": ["sunni_islam"],
+    "effects": {
+      "main": "prestige",
+      "minor": "distanceCutBp"
+    },
+    "why": "A towering sign of the new sultanate's authority, seen from far off.",
+    "history": "Qutb al-Din Aibak began this tower beside Delhi's new congregational mosque, and Iltutmish completed it. About 72 m tall today, its fluted red sandstone and bands of carved script proclaimed the new sultanate.",
+    "provenance": {
+      "status": "documented",
+      "sourceIds": ["mon_qutb_minar_1"],
+      "note": "[U] The top was damaged and rebuilt in 1368 with marble and an added storey; the original top form is uncertain. Completion year approximate."
+    }
+  },
+  {
+    "id": "rani_ki_vav",
+    "name": "Rani ki Vav",
+    "localName": {
+      "lang": "gu",
+      "name": "Rāṇī kī Vāva"
+    },
+    "settlement": "anahilapataka",
+    "region": "south_asia",
+    "rank": "local",
+    "lat": 23.859,
+    "lon": 72.102,
+    "km": 2,
+    "standing": false,
+    "begun": 1063,
+    "finished": 1083,
+    "datesApprox": true,
+    "builder": "Queen Udayamatī",
+    "kind": "water",
+    "faiths": ["hinduism"],
+    "effects": {
+      "main": "healthBp",
+      "minor": "growthBp"
+    },
+    "why": "A deep, reliable store of clean water served the city through dry months.",
+    "history": "Queen Udayamati is credited with this great stepwell at the Chaulukya capital. Seven levels of stairs and pillared pavilions lead down to the water, lined with hundreds of carved figures, many showing forms of Viṣṇu.",
+    "provenance": {
+      "status": "documented",
+      "sourceIds": ["mon_rani_ki_vav_1"],
+      "note": "[U] Start date disputed (about 1032 or 1063). The 1063 account dates from 1304."
+    }
+  },
+  {
+    "id": "rukn_e_alam",
+    "name": "Tomb of Rukn-e-Alam",
+    "localName": {
+      "lang": "fa",
+      "name": "Maqbara-yi Shāh Rukn-i ʿĀlam"
+    },
+    "settlement": "multan",
+    "region": "south_asia",
+    "rank": "local",
+    "lat": 30.199,
+    "lon": 71.471,
+    "km": 0,
+    "standing": false,
+    "begun": 1320,
+    "finished": 1324,
+    "datesApprox": false,
+    "builder": "Ghiyāth al-Dīn Tughluq",
+    "kind": "tomb",
+    "faiths": ["sunni_islam", "shia_islam"],
+    "effects": {
+      "main": "orderBp",
+      "minor": "pilgrimCoin"
+    },
+    "why": "The revered Sufi's shrine is a place of peace that draws visitors.",
+    "history": "Ghiyath al-Din Tughluq built this tomb, probably for himself, while a governor. It became the resting place of the Sufi shaykh Rukn-e-Alam. Red brick, carved wood and blue tiles rise to a great white dome.",
+    "provenance": {
+      "status": "documented",
+      "sourceIds": ["mon_rukn_e_alam_1"],
+      "note": ""
+    }
+  },
+  {
+    "id": "sanchi_stupa",
+    "name": "Great Stupa of Sanchi",
+    "localName": {
+      "lang": "sa",
+      "name": "Mahāstūpa, Kākanāya"
+    },
+    "settlement": "vidisha",
+    "region": "south_asia",
+    "rank": "regional",
+    "lat": 23.479,
+    "lon": 77.74,
+    "km": 8,
+    "standing": true,
+    "begun": -250,
+    "finished": 50,
+    "datesApprox": true,
+    "builder": "Aśoka; later donors",
+    "kind": "worship",
+    "faiths": ["buddhism"],
+    "effects": {
+      "main": "conversionBp",
+      "minor": "orderBp"
+    },
+    "why": "A relic mound whose carved gateways teach the Buddha's story to all who pass.",
+    "history": "Begun under the emperor Ashoka to hold relics of the Buddha, then enlarged and given four carved gateways. Donors included ivory carvers from nearby Vidisha. It is among India's oldest stone monuments.",
+    "provenance": {
+      "status": "documented",
+      "sourceIds": ["mon_sanchi_stupa_1"],
+      "note": "[U] Gateway dates range from about 50 BCE to the 1st century CE. The site is about 10 km from Vidisha."
+    }
+  },
+  {
+    "id": "somapura_mahavihara",
+    "name": "Somapura Mahavihara",
+    "localName": {
+      "lang": "sa",
+      "name": "Somapura Mahāvihāra"
+    },
+    "settlement": "somapura",
+    "region": "south_asia",
+    "rank": "local",
+    "lat": 25.031,
+    "lon": 88.977,
+    "km": 0,
+    "standing": true,
+    "begun": 781,
+    "finished": 821,
+    "datesApprox": true,
+    "builder": "Dharmapāla",
+    "kind": "learning",
+    "faiths": ["buddhism"],
+    "effects": {
+      "main": "conversionBp",
+      "minor": "techDiffusionBp"
+    },
+    "why": "Its monks studied and taught, carrying Buddhist learning widely.",
+    "history": "A great Pala monastery, built around 800, most likely by King Dharmapala. A huge square of 177 monks' cells surrounds a cross-shaped terraced temple faced with terracotta plaques showing animals, people and sacred figures.",
+    "replaces": "landmark_pala",
+    "provenance": {
+      "status": "documented",
+      "sourceIds": ["mon_somapura_mahavihara_1"],
+      "note": "[U] Builder may be Devapāla. The form of the central temple's top is unknown; reconstructions differ. Size of the square is from memory."
+    }
+  },
+  {
+    "id": "swayambhu",
+    "name": "Swayambhunath Stupa",
+    "localName": {
+      "lang": "new",
+      "name": "Svayambhū Mahācaitya"
+    },
+    "settlement": "lalitpur",
+    "region": "south_asia",
+    "rank": "local",
+    "lat": 27.715,
+    "lon": 85.29,
+    "km": 6,
+    "standing": true,
+    "begun": 460,
+    "finished": null,
+    "datesApprox": true,
+    "builder": "Mānadeva (traditional)",
+    "kind": "worship",
+    "faiths": ["buddhism", "hinduism"],
+    "effects": {
+      "main": "conversionBp",
+      "minor": "pilgrimCoin"
+    },
+    "why": "The valley's revered stupa draws the faithful and keeps the teaching alive.",
+    "history": "A hilltop stupa revered by the Newar Buddhists of the Kathmandu Valley, traditionally linked to King Manadeva in the 5th century. Painted eyes gaze to the four directions beneath thirteen gilded rings.",
+    "provenance": {
+      "status": "documented",
+      "sourceIds": ["mon_swayambhu_1", "mon_swayambhu_2"],
+      "note": "[U] Founding date traditional; Wikipedia cites work by Vṛsadeva with a differing date. The stupa is in the Kathmandu Valley a few kilometres from Patan, not in the town."
+    }
+  },
+  {
+    "id": "vijaya_stambha",
+    "name": "Vijaya Stambha",
+    "localName": {
+      "lang": "sa",
+      "name": "Vijaya Stambha"
+    },
+    "settlement": "chittor",
+    "region": "south_asia",
+    "rank": "local",
+    "lat": 24.888,
+    "lon": 74.645,
+    "km": 1,
+    "standing": false,
+    "begun": null,
+    "finished": 1448,
+    "datesApprox": true,
+    "builder": "Rāṇā Kumbha",
+    "kind": "art",
+    "faiths": ["hinduism"],
+    "effects": {
+      "main": "orderBp",
+      "minor": "armyUpkeepBp"
+    },
+    "why": "A monument to victory that rallied pride in the realm and its army.",
+    "history": "Rana Kumbha of Mewar completed this tower in 1448 to mark victory over the army of Malwa. Dedicated to Viṣṇu, its nine storeys are covered with carved deities, and inscriptions at the top record his line.",
+    "provenance": {
+      "status": "documented",
+      "sourceIds": ["mon_vijaya_stambha_1"],
+      "note": "[U] Start year not given on the page. Stone colour and the shape of the present dome (later repair) are from memory."
+    }
+  },
+  {
+    "id": "vimala_vasahi",
+    "name": "Dilwara Temples",
+    "localName": {
+      "lang": "gu",
+      "name": "Delvāḍā nāṃ Derāṃ"
+    },
+    "settlement": "chandravati",
+    "region": "south_asia",
+    "rank": "local",
+    "lat": 24.609,
+    "lon": 72.723,
+    "km": 18,
+    "standing": false,
+    "begun": null,
+    "finished": 1031,
+    "datesApprox": true,
+    "builder": "Vimal Śāh",
+    "kind": "worship",
+    "faiths": ["jainism", "hinduism"],
+    "effects": {
+      "main": "tradeBp",
+      "minor": "pilgrimCoin"
+    },
+    "why": "Wealthy Jain ministers and merchants paid for them; pilgrims came with trade.",
+    "history": "Vimal Shah, minister of the Chaulukya king and linked with Chandravati, built the first of these Jain temples on Mount Abu around 1031. Plain outside, they open into halls of white marble carved almost as fine as lace.",
+    "provenance": {
+      "status": "documented",
+      "sourceIds": ["mon_vimala_vasahi_1", "mon_vimala_vasahi_2"],
+      "note": "[U] Vimala Vasahi date given as 1026, 1031 or 1032. The link to Chandravatī rests on a weak source. The site is on Mount Abu, some distance from the town."
+    }
+  }
+]
