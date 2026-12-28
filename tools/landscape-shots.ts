@@ -83,6 +83,13 @@ const place = (id: string, ppt = 260, year?: number) => ({
   gfx: { fog: false, clouds: false, ...(year ? { year } : {}) },
 });
 
+/** Phase 19: a town with its monument, finished. */
+const monument = (town: string, id: string, ppt: number) => ({
+  ...place(town, ppt, 1450),
+  name: `p19_${id}`,
+  monuments: { [town]: { id, stage: 3 } },
+});
+
 /** A straight route of tiles between two points, red from step `dangerFrom` (pictures only). */
 function straightRoute(a: [number, number], b: [number, number], dangerFrom: number) {
   const n = Math.max(Math.abs(b[0] - a[0]), Math.abs(b[1] - a[1]));
@@ -141,6 +148,8 @@ const SHOTS: {
   ppt: number;
   /** Shows every settlement of the year 1000, in sight or not (Phase 18c). */
   all?: boolean;
+  /** Phase 19: monuments to show, by town (pictures only). */
+  monuments?: Record<string, { id: string; stage: number; damaged?: boolean }>;
   /** Display switches for the shot (see debugGfx in the 3D view), reset afterwards. */
   gfx?: Record<string, unknown>;
   season?: Season;
@@ -301,6 +310,12 @@ const SHOTS: {
   place('madurai', 260, 1250),
   place('bagan', 260, 1150),
   place('yasodharapura', 230, 1200),
+  monument('pisa', 'leaning_tower', 520),
+  monument('cairo', 'great_pyramid', 330),
+  monument('kubar', 'lalibela', 420),
+  monument('yasodharapura', 'angkor_wat', 330),
+  monument('yanjing', 'forbidden_city', 400),
+  monument('pohnpei', 'nan_madol', 400),
   place('jenne', 260, 1300),
   place('great_zimbabwe', 260, 1300),
   place('kilwa', 260, 1400),
@@ -524,6 +539,21 @@ try {
         MARKERS as unknown[],
       );
     }
+    // (Pictures of monuments show the map alone, without the game's windows.)
+    if (s.monuments)
+      await page.addStyleTag({
+        content: 'body *{visibility:hidden}canvas[aria-label="World map"]{visibility:visible}',
+      });
+    if (s.monuments)
+      await page.evaluate(
+        (l) =>
+          (
+            window as unknown as { __anno: { view: { setMarkers(l: unknown[]): void } } }
+          ).__anno.view.setMarkers(l),
+        MARKERS.map((m) =>
+          s.monuments![m.id] ? { ...m, look: { ...m.look, monument: s.monuments![m.id] } } : m,
+        ) as unknown[],
+      );
     if (s.fleets) {
       const list = s.fleets.map((f, i) => ({
         ...f,

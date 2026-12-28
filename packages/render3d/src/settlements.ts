@@ -32,6 +32,7 @@ import { named, S, slot, withTownSurfaces } from './townSurfaces.ts';
 import { Pen } from './pen.ts';
 import { TownPlan } from './townPlan.ts';
 import { landmarksOf } from './landmarks.ts';
+import { MONUMENT_MODELS, monumentParts } from './monuments/index.ts';
 import {
   C,
   church,
@@ -2397,7 +2398,11 @@ export function settlementModel(
 
   // What stands at the centre: a famous place's own building, or the main house of worship, which
   // grows with its level (owner request, December 2026).
-  const marks = landmarksOf(m.id, setting.year ?? 1000, look.religion);
+  const wonder = look.monument ? MONUMENT_MODELS[look.monument.id] : undefined;
+  const marks = landmarksOf(m.id, setting.year ?? 1000, look.religion, wonder?.replaces);
+  // Phase 19: the town's monument is found its place before any other famous building.
+  if (look.monument && wonder)
+    marks.unshift({ ...wonder, build: () => monumentParts(look.monument!) });
   const heart = marks.find((l) => l.at === 'centre');
   const worshipLevel = look.buildings
     ? Math.max(
@@ -2428,7 +2433,14 @@ export function settlementModel(
     order: ORDER[culture] ?? 0,
   });
   /** Stands finished parts on the ground at a place, shaded towards their feet. */
-  const stand = (list: Parts, dx: number, dz: number, rot = 0): void => {
+  const stand = (
+    list: Parts,
+    dx: number,
+    dz: number,
+    rot = 0,
+    base?: { round: RGB; k?: number },
+    level?: number,
+  ): void => {
     // On a slope it stands on the highest ground beneath it, on a terrace, so that no part of a wide
     // building or its court sinks into the hill.
     const feet = new THREE.Box3();
@@ -2446,22 +2458,34 @@ export function settlementModel(
         lo = Math.min(lo, g);
         hi = Math.max(hi, g);
       }
-    const y = Math.min(hi, gy(dx, dz) + 0.05);
+    const y = level ?? Math.min(hi, gy(dx, dz) + 0.05);
     for (const g of list) groundShade(g, () => 0);
     if (y - lo > 0.004) {
       const deep = Math.min(0.12, y - lo) + 0.004;
-      list.push(
-        part(box(feet.max.x - feet.min.x, deep, feet.max.z - feet.min.z), TERRACE, [
-          (feet.max.x + feet.min.x) / 2,
-          -deep - 0.0004,
-          (feet.max.z + feet.min.z) / 2,
-        ]),
-      );
+      const w = (feet.max.x - feet.min.x) / 2;
+      if (base)
+        list.push(
+          part(
+            cyl(w, w * 1.16, deep, 32),
+            base.round,
+            [0, -deep, (feet.max.z + feet.min.z) / 2],
+            0,
+            [1, 1, base.k ?? 1],
+          ),
+        );
+      else
+        list.push(
+          part(box(feet.max.x - feet.min.x, deep, feet.max.z - feet.min.z), TERRACE, [
+            (feet.max.x + feet.min.x) / 2,
+            -deep - 0.0004,
+            (feet.max.z + feet.min.z) / 2,
+          ]),
+        );
     }
     parts.push(...put(list, dx, y, dz, rot));
   };
   const facing = family === 'grid' ? 0 : EAST.has(look.religion) ? 0 : (rPlan() - 0.5) * 0.5;
-  stand(middle, 0, 0, facing);
+  stand(middle, 0, 0, facing, heart?.base);
 
   // Which way is the water (for the harbour, and to keep fields off it)?
   let seaDir = -1;
@@ -2483,7 +2507,9 @@ export function settlementModel(
   // The other famous buildings.
   for (const l of marks) {
     if (l === heart) continue;
-    const k = l.at === 'inside' ? Math.min(1, (R * 0.42) / l.r) : 1;
+    // (A monument may take more of the town than another famous building.)
+    const share = wonder && l === marks[0] ? 0.56 : 0.42;
+    const k = l.at === 'inside' ? Math.min(1, (R * share) / l.r) : 1;
     if (l.at === 'shore') {
       // On the nearest water's edge, sea or river, facing it.
       let best = { a: 0, d: Infinity };
@@ -2493,10 +2519,13 @@ export function settlementModel(
           if (!dryAt(Math.cos(a) * d, Math.sin(a) * d)) best = { a, d };
       }
       if (best.d < Infinity) {
-        const dx = Math.cos(best.a) * (best.d - 0.014);
-        const dz = Math.sin(best.a) * (best.d - 0.014);
+        // (On the bank, or well out in the water with its near side touching it.)
+        const d = l.sea ? best.d + l.r * 0.72 : best.d - 0.014;
+        const dx = Math.cos(best.a) * d;
+        const dz = Math.sin(best.a) * d;
         plan.taken.push({ x: dx, z: dz, r: l.r * 0.6 });
-        stand(l.build(), dx, dz, Math.PI / 2 - best.a);
+        const level = l.sea ? (0.012 - y0) / TOWN_SCALE : undefined;
+        stand(l.build(), dx, dz, Math.PI / 2 - best.a, l.base, level);
         continue;
       }
     }
@@ -2504,7 +2533,7 @@ export function settlementModel(
     if (!p) continue;
     // (Their fronts look south, towards the way the map is usually seen.)
     const rot = family === 'grid' ? 0 : (rPlan() - 0.5) * 0.7;
-    stand(put(l.build(), 0, 0, 0, 0, k), p.x, p.z, rot);
+    stand(put(l.build(), 0, 0, 0, 0, k), p.x, p.z, rot, l.base);
   }
   // The seat of power: capitals and castles, larger with each government level.
   const govLevel = look.buildings ? (b['core_government'] ?? 0) : -1;

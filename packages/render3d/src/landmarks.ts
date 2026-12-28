@@ -60,6 +60,10 @@ export interface Landmark {
   /** Takes the place of the town's ordinary house of worship. */
   worship?: boolean;
   build: () => Parts;
+  /** Phase 19: what fills the slope beneath it, if not a square terrace. */
+  base?: { round: RGB; k?: number };
+  /** Phase 19: stands out in the water, not on the bank. */
+  sea?: boolean;
 }
 
 const join = (...p: Parts[]): Parts => p.flat();
@@ -433,21 +437,25 @@ export const LANDMARKS: Readonly<Record<string, readonly Landmark[]>> = {
           roof: C.lead,
         });
         out.push(part(dome(0.016, 16), C.lead, [-0.022, 0.05, 0], 0, [1, 1.2, 0.8]));
-        // The bell tower already leans.
-        for (let i = 0; i < 7; i++)
-          out.push(
-            part(cyl(0.0095, 0.0095, 0.0105, 14), i % 2 ? C.lime : C.pale, [
-              -0.1 + i * 0.0008,
-              i * 0.0105,
-              0.026,
-            ]),
-          );
         out.push(
           part(cyl(0.021, 0.021, 0.026, 18), C.lime, [0.115, 0, 0]),
           part(cone(0.0215, 0.03, 18), C.lead, [0.115, 0.026, 0]),
         );
         return out;
       },
+      { from: 1173 },
+    ),
+    // The bell tower already leans.
+    inside(
+      0.02,
+      () =>
+        [0, 1, 2, 3, 4, 5, 6].map((i) =>
+          part(cyl(0.0095, 0.0095, 0.0105, 14), i % 2 ? C.lime : C.pale, [
+            i * 0.0008,
+            i * 0.0105,
+            0,
+          ]),
+        ),
       { from: 1173 },
     ),
   ],
@@ -2125,9 +2133,16 @@ export const LANDMARKS: Readonly<Record<string, readonly Landmark[]>> = {
 };
 
 /** The landmarks standing at a place in a year, for a town of this faith. */
-export function landmarksOf(id: string, year: number, faith: string): Landmark[] {
+export function landmarksOf(
+  id: string,
+  year: number,
+  faith: string,
+  /** Entries (by their order) whose place a monument of the game has taken (Phase 19). */
+  taken: readonly number[] = [],
+): Landmark[] {
   let centred = false;
-  return (LANDMARKS[id] ?? []).filter((l) => {
+  return (LANDMARKS[id] ?? []).filter((l, i) => {
+    if (taken.includes(i)) return false;
     if ((l.from ?? 0) > year || (l.until ?? 9999) < year) return false;
     if (l.faiths && !l.faiths.includes(faith)) return false;
     if (l.at === 'centre') {
