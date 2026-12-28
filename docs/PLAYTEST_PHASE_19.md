@@ -31,5 +31,5 @@ About 20 minutes. The rules changed in this phase. Old saves still load: ancient
 16. If a town with a wonder is sacked, the wonder is damaged and brings nothing until **Repair it** on the same card is done.
 
 ## F. New pictures on the other cards (2 min)
-17. Open a town and look at the buildings and soldiers in the lists. Each soldier has its own simple picture, and most buildings look grander with each level.
+17. Open a town and look at the buildings and soldiers in the lists. Each soldier has its own simple picture, and every building looks different at each level.
 18. Open a ruler and look at the traits, and watch the event cards as they come: far fewer share a picture.

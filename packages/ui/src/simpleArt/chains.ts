@@ -27,7 +27,7 @@ import {
   waves,
 } from '../icons/glyphs.ts';
 
-const B = 20;
+export const B = 20;
 /** A gable roof over a wall from x, w wide; the ridge at y, the eaves at y + h. */
 export const gable = (x: number, w: number, y: number, h: number, over = 0.9) =>
   P(x - over, y + h, x + w / 2, y, x + w + over, y + h);
@@ -46,7 +46,7 @@ export const swept = (cx: number, y: number, half: number, h = 2.8) =>
 /** An onion cupola standing on y. */
 export const onion = (cx: number, by: number, r: number) =>
   `M${cx - r * 0.7} ${by}C${cx - r * 1.5} ${by - r * 1.1} ${cx - r * 0.5} ${by - r * 1.7} ${cx} ${by - r * 2.6}C${cx + r * 0.5} ${by - r * 1.7} ${cx + r * 1.5} ${by - r * 1.1} ${cx + r * 0.7} ${by}Z`;
-const crown = (x: number, y: number, w: number, h: number) =>
+export const crown = (x: number, y: number, w: number, h: number) =>
   P(
     x,
     y + h,
@@ -63,9 +63,9 @@ const crown = (x: number, y: number, w: number, h: number) =>
     x + w,
     y + h,
   );
-const stake = (x: number, y: number, w = 2.1) =>
+export const stake = (x: number, y: number, w = 2.1) =>
   P(x, B, x, y + 1.7, x + w / 2, y, x + w, y + 1.7, x + w, B);
-const furrows = (n: number, x0: number, x1: number, y: number) => {
+export const furrows = (n: number, x0: number, x1: number, y: number) => {
   const cx = (x0 + x1) / 2;
   const main: string[] = [];
   const acc: string[] = [];
@@ -76,17 +76,17 @@ const furrows = (n: number, x0: number, x1: number, y: number) => {
   }
   return m(...main) + a(...acc);
 };
-const crescent = (cx: number, cy: number, r = 1.2) =>
+export const crescent = (cx: number, cy: number, r = 1.2) =>
   `M${cx - r * 0.2} ${cy - r}a${r} ${r} 0 1 0 ${r * 1.15} ${r * 1.45}a${r * 0.85} ${r * 0.85} 0 1 1 ${-r * 1.15} ${-r * 1.45}Z`;
-const minaret = (x: number, top: number, w = 2.4) =>
+export const minaret = (x: number, top: number, w = 2.4) =>
   m(
     R(x - w / 2, top + 4.2, w, B - top - 4.2),
     R(x - w / 2 - 0.6, top + 5.6, w + 1.2, 1),
     P(x - w / 2, top + 3.7, x, top, x + w / 2, top + 3.7),
   );
-const sail = (x: number, y: number, w: number, h: number) =>
+export const sail = (x: number, y: number, w: number, h: number) =>
   `M${x} ${y}Q${x + w * 1.25} ${y + h * 0.5} ${x + w * 0.2} ${y + h}L${x - w * 0.65} ${y + h}Q${x + w * 0.3} ${y + h * 0.5} ${x - w * 0.65} ${y}Z`;
-const SEA = s(waves(2, 21.6, 5, 4), 1.2);
+export const SEA = s(waves(2, 21.6, 5, 4), 1.2);
 
 export const CHAINS: Record<string, readonly string[]> = {
   core_government: [
@@ -667,9 +667,3 @@ export const CHAINS: Record<string, readonly string[]> = {
       GROUND,
   ],
 };
-
-/** The plain picture of a building at a level, or undefined where there is none of its own yet. */
-export function buildingPicture(chain: string, level = 1): string | undefined {
-  const levels = CHAINS[chain];
-  return levels?.[Math.min(Math.max(level, 1), levels.length) - 1];
-}

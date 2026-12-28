@@ -6,7 +6,7 @@
 - **Prices raised** from the agreed 60,000 / 150,000 / 400,000 to 150,000 / 400,000 / 1,000,000: at the first prices nearly all stood by 1150.
 - W13: every building (228) and kind of troops (459) got its own detailed picture (replaced the same day by simple ones, see below); traits 63 → 290 drawings; event scenes 25 → 104.
 - **Several wonders at once** (owner, 28 December 2026): a realm may work on any number of wonders at the same time, computer realms too (they still give one such order a turn). At first it was one per realm.
-- **Simple cards** (owner, 28 December 2026: the detailed building and soldier pictures of W13 were "too visually confusing"). The old plain style is back, but every one of the 459 soldiers has its own design, and the 14 ordinary building chains and the holy places of 8 faiths have a picture for each level (75). Wonder cards are unchanged. The detailed drawings were removed. Pictures: `docs/mockups/simple-cards/`. Next: the other faiths' holy places and the regional and one-of-a-kind buildings, which show their old glyph until then.
+- **Simple cards** (owner, 28 December 2026: the detailed building and soldier pictures of W13 were "too visually confusing"). The old plain style is back, but every one of the 459 soldiers has its own design, and every one of the 228 buildings has a picture for each of its levels (431, no two alike). Wonder cards are unchanged. The detailed drawings were removed. Pictures: `docs/mockups/simple-cards/`.
 - **Save format 30**, migration and format-29 fixture. Golden hash e84ffaee66baf072 → 85ccf07783ad9b84, only from the version number.
 - Famous buildings that are now monuments no longer rise by themselves in their year.
 

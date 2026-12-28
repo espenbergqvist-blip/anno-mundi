@@ -1,6 +1,6 @@
 import { readdirSync, readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
-import { buildingPicture, CHAINS } from './chains.ts';
+import { BUILDINGS, buildingPicture } from './buildings.ts';
 import { chosen, LOOKS, shared, soldierPicture } from './soldiers.ts';
 
 type Row = { id: string; levels: unknown[] };
@@ -27,15 +27,17 @@ describe('the plain card pictures', () => {
     const known = new Set(units.map((u) => u.id));
     expect(Object.keys(LOOKS).filter((id) => !known.has(id))).toEqual([]);
   });
-  it('draws each step of a building differently, one picture for each level', () => {
+  it('draws every level of every building, and no two alike', () => {
     const levels = new Map(all('buildings').map((b) => [b.id, b.levels.length]));
-    for (const [id, drawn] of Object.entries(CHAINS)) {
-      expect(drawn.length, id).toBe(levels.get(id));
+    for (const [id, n] of levels) {
+      const drawn = BUILDINGS[id] ?? [];
+      expect(drawn.length, id).toBe(n);
       for (const d of drawn) expect(sound(d), id).toBe(true);
     }
-    const every = Object.values(CHAINS).flat();
+    expect(Object.keys(BUILDINGS).filter((id) => !levels.has(id))).toEqual([]);
+    const every = Object.values(BUILDINGS).flat();
     expect(new Set(every).size).toBe(every.length);
-    expect(buildingPicture('walls', 9)).toBe(CHAINS['walls']![4]);
+    expect(buildingPicture('walls', 9)).toBe(BUILDINGS['walls']![4]);
     expect(buildingPicture('no_such_building')).toBeUndefined();
   });
 });

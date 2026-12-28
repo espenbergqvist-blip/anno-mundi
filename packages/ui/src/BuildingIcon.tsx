@@ -7,7 +7,7 @@ import { useEffect, useRef, useState, type ReactElement, type ReactNode } from '
 import type React from 'react';
 import { Icon } from './icons/Icon.tsx';
 import { iconForAgent, iconForBuilding } from './icons/iconFor.ts';
-import { buildingPicture } from './simpleArt/chains.ts';
+import { buildingPicture } from './simpleArt/buildings.ts';
 import styles from './ui.module.css';
 
 /** The building roles that have their own description (locale keys `building.role.*`). */

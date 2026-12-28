@@ -5,6 +5,8 @@
 import { readFileSync, readdirSync } from 'node:fs';
 import { chromium } from '@playwright/test';
 import { CHAINS } from '../packages/ui/src/simpleArt/chains.ts';
+import { FAITHS } from '../packages/ui/src/simpleArt/faiths.ts';
+import { REGIONS } from '../packages/ui/src/simpleArt/regions.ts';
 import { chosen, soldierPicture } from '../packages/ui/src/simpleArt/soldiers.ts';
 import { ARM, unitKind } from '../packages/ui/src/unitKind.ts';
 
@@ -15,17 +17,17 @@ const disc = (d: string, n: number, c: string) =>
   `<svg width="${n}" height="${n}" viewBox="0 0 24 24"><circle cx="12" cy="12" r="12" fill="${c}"/><circle cx="12" cy="12" r="11.1" fill="none" stroke="rgba(255,255,255,.35)" stroke-width=".9"/><g transform="translate(12 12) scale(.72) translate(-12 -12)" fill="#fff" style="color:#fff;--icon-accent:rgba(255,255,255,.66);--icon-ground:${c}">${d}</g></svg>`;
 const CSS =
   'body{background:#1d1712;color:#e3c27a;--icon-accent:#b98a4a;--icon-ground:#1d1712;font:11px sans-serif;display:grid;gap:8px;margin:12px;align-content:start;grid-auto-rows:max-content}.r{border:1px solid #4a3a28;border-radius:6px;padding:6px}.c{margin:3px}.t{display:inline-flex;width:34px;height:34px;align-items:center;justify-content:center;border:1px solid #5a4830;background:#2a2119;border-radius:4px;margin:2px}.u{text-align:center;overflow:hidden}';
+const rows = (all: Record<string, readonly string[]>) =>
+  Object.entries(all)
+    .map(
+      ([id, lv]) =>
+        `<div class="r"><b>${id}</b><div>${lv.map((d) => `<span class="c">${svg(d, 76)}</span>`).join('')}</div><div>${lv.map((d) => `<span class="t">${svg(d, 26)}</span>`).join('')}</div></div>`,
+    )
+    .join('');
 const pages: [string, string, number][] = [
-  [
-    'buildings',
-    Object.entries(CHAINS)
-      .map(
-        ([id, lv]) =>
-          `<div class="r"><b>${id}</b><div>${lv.map((d) => `<span class="c">${svg(d, 76)}</span>`).join('')}</div><div>${lv.map((d) => `<span class="t">${svg(d, 26)}</span>`).join('')}</div></div>`,
-      )
-      .join(''),
-    3,
-  ],
+  ['buildings', rows(CHAINS), 3],
+  ['faiths', rows(FAITHS), 5],
+  ['regions', rows(REGIONS), 6],
 ];
 type U = { id: string; name: string; tags: string[] };
 const units = readdirSync('data/units')
