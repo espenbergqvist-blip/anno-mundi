@@ -2103,12 +2103,12 @@
     "why": "Spread of the ruler's faith (bp): at home two top places of worship (350 each). Rests while the ruler's faith is not the monument's. Four numbers: in its own town; in towns near a local one; in towns near a regional one; in every town for a realm-wide one."
   },
   "monuments.effect.mineCoin": {
-    "value": [1300, 0, 150, 100],
-    "why": "Coin a year from workshops: at home two top mines (650 each). Four numbers: in its own town; in towns near a local one; in towns near a regional one; in every town for a realm-wide one."
+    "value": [5000, 0, 250, 200],
+    "why": "Coin a year from workshops: at home about eight top mines (650 each). Raised with the prices: a local monument of 150,000 coin should earn its price back in some thirty years, and more than its own upkeep. Four numbers: in its own town; in towns near a local one; in towns near a regional one; in every town for a realm-wide one."
   },
   "monuments.effect.pilgrimCoin": {
-    "value": [1500, 0, 150, 100],
-    "why": "Coin a year from visitors, untouched by corruption: a little more than workshops, as it is spent in the town. Four numbers: in its own town; in towns near a local one; in towns near a regional one; in every town for a realm-wide one."
+    "value": [6000, 0, 300, 200],
+    "why": "Coin a year from visitors, untouched by corruption: a little more than workshops, as it is spent in the town. Raised with the prices (at first 1,500: less than the upkeep of a realm-wide one). Four numbers: in its own town; in towns near a local one; in towns near a regional one; in every town for a realm-wide one."
   },
   "monuments.effect.garrisonSlots": {
     "value": [4, 0, 1, 1],

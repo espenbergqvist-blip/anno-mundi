@@ -222,7 +222,7 @@ describe('monuments: effects', () => {
       const b = s.settlements['aa']!;
       if (main === 'pilgrimCoin') {
         const net = (x: GameState) => settlementIncomeYear(w, x.settlements, 'aa').net;
-        expect(net(s) - net(bare)).toBe(1500);
+        expect(net(s) - net(bare)).toBe(6000);
       } else if (main === 'agentSkill') {
         const skill = (x: GameState) =>
           enrolAgent(w, x, 'alpha', 'aa', 'merchant').state.agents['agent_1']!.skill;
