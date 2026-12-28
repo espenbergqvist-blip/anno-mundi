@@ -175,6 +175,11 @@ export interface MapClick {
    * the pointer (a fleet sails there, since a name plate may lie over open water).
    */
   under?: { col: number; row: number };
+  /**
+   * Owner report (28 December 2026): set on a tile among the houses of a town drawn wider than its
+   * own tile: the town's tile. Agents sent there go into the town, not to the ground beside it.
+   */
+  town?: { col: number; row: number };
 }
 
 /** A planned route: tiles in order; the first `reachable` are reachable this turn. */

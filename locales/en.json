@@ -1740,6 +1740,7 @@
   "idle.noAgents": "Every agent is at work or has moved.",
   "idle.agent": "{name} near {near}",
   "idle.noTask": "{kind} · no task chosen",
+  "idle.noTrade": "{kind} · earns nothing here, send into a town",
   "idle.nothing": "Nothing is idle.",
   "settings.map": "Map",
   "settings.map3d": "3D",

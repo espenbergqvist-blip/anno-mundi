@@ -24,3 +24,9 @@ About 5 minutes. Use Chrome and press **Cmd+Shift+R** once on the game's page to
 1. Click a priest or merchant and right-click a town several turns away. The panel says "On its way to … : 3 more turns.", and the route stays drawn while the agent is selected.
 2. Press **End turn** without touching the agent. It has walked on, and the panel shows one turn fewer.
 3. Press **Stop here** in the panel. The agent stays where it is. Right-clicking another place instead gives it a new route.
+
+## Merchants in a city
+
+1. Zoom in on a big city, click a merchant outside it, and right-click any house inside the city, also near the walls.
+2. The merchant goes into the city. **Trade** in the panel shows what it earns, and the merchant is not in the **Idle** list.
+3. A merchant that earns nothing where it stands is in the list with "earns nothing here, send into a town".

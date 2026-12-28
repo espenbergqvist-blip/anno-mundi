@@ -713,7 +713,9 @@ export function IdleSettlements({
                 <small>
                   {a.kind === 'cleric'
                     ? t('idle.noTask', { kind: agentKindLabel(a) })
-                    : agentKindLabel(a)}
+                    : a.kind === 'merchant'
+                      ? t('idle.noTrade', { kind: agentKindLabel(a) })
+                      : agentKindLabel(a)}
                 </small>
               </button>
             </li>

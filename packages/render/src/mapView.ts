@@ -52,7 +52,9 @@ export interface MapViewOptions {
   /** Any click (left or right) with what it hit: army, settlement or plain tile. */
   onClick?: ((click: MapClick) => void) | undefined;
   /** The tile under the pointer changed (null when the pointer leaves the map). */
-  onHover?: ((tile: { col: number; row: number } | null) => void) | undefined;
+  onHover?:
+    | ((tile: { col: number; row: number; town?: { col: number; row: number } } | null) => void)
+    | undefined;
   /** Initial camera centre in tiles. */
   start?: { col: number; row: number; ppt: number } | undefined;
   /** Frame-rate cap; used by measurements to emulate a 60 Hz display. 0 = the display's own rate. */

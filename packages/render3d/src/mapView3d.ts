@@ -45,7 +45,7 @@ import { TownSigns } from './townSigns.ts';
 import { Traffic } from './merchants.ts';
 import { Wildlife } from './wildlife.ts';
 import { cloudShade, cloudShow, cloudTime, makeClouds, paperMix } from './clouds.ts';
-import { settlementModel, siegeRing, townDetail, townRadius } from './settlements.ts';
+import { settlementModel, siegeRing, townCovering, townDetail, townRadius } from './settlements.ts';
 import { landmarkStage, PILGRIM_TOWNS } from './landmarks.ts';
 import { Wayfarers, type Way } from './wayfarers.ts';
 import { setClearings } from './treeImpostors.ts';
@@ -717,7 +717,15 @@ export async function createMapView3D(host: HTMLElement, opts: MapViewOptions): 
     const p = groundPoint(px, py);
     if (!p) return null;
     const tile = tileOfPoint(p);
-    return { kind: 'tile', id: null, col: tile.col, row: tile.row, button };
+    const town = townCovering(markers, p.x, p.z, cols);
+    return {
+      kind: 'tile',
+      id: null,
+      col: tile.col,
+      row: tile.row,
+      button,
+      ...(town ? { town } : {}),
+    };
   }
 
   // ---- input ----
@@ -1473,10 +1481,11 @@ export async function createMapView3D(host: HTMLElement, opts: MapViewOptions): 
     if (pendingHover && opts.onHover) {
       const p = groundPoint(pendingHover.x, pendingHover.y);
       const t = p ? tileOfPoint(p) : null;
-      const key = t ? `${t.col},${t.row}` : '';
+      const town = p ? townCovering(markers, p.x, p.z, cols) : null;
+      const key = t ? `${t.col},${t.row},${town ? `${town.col},${town.row}` : ''}` : '';
       if (key !== lastHoverKey) {
         lastHoverKey = key;
-        opts.onHover(t);
+        opts.onHover(t && town ? { ...t, town } : t);
       }
       pendingHover = null;
     }

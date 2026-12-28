@@ -5,7 +5,7 @@ import { readdirSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import type { Marker } from '@anno/render';
 import regional from '../../../data/cultures/regional.json';
-import { settlementModel } from './settlements.ts';
+import { settlementModel, townCovering } from './settlements.ts';
 import type { HeightField } from './heights.ts';
 import { LANDMARKS, landmarksOf, landmarkStage, PILGRIM_TOWNS } from './landmarks.ts';
 import { HOUSE_CAP, TownPlan, type Family, type PlanInput } from './townPlan.ts';
@@ -236,5 +236,25 @@ describe('people on the roads', () => {
 
   it('go only to towns that exist', () => {
     for (const id of Object.keys(PILGRIM_TOWNS)) expect(ids.has(id), id).toBe(true);
+  });
+});
+
+describe('the houses of a town (owner report, 28 December 2026)', () => {
+  const big = { col: 10, row: 10, look: { tier: 6 } };
+  const small = { col: 12, row: 10, look: { tier: 1 } };
+
+  it('a big city covers the edge of the squares beside it, a small town does not', () => {
+    // 1 square from the middle of the city: on the square to its left, among its houses.
+    expect(townCovering([big, small], 9.5, 10.5, 1000)).toEqual({ col: 10, row: 10 });
+    expect(townCovering([big, small], 9.3, 10.5, 1000)).toBeNull();
+    expect(townCovering([big, small], 12.5, 11.1, 1000)).toBeNull();
+  });
+
+  it('takes the nearest town, also across the seam of the map', () => {
+    expect(townCovering([{ ...big, col: 11 }, small], 12.2, 10.5, 1000)).toEqual({
+      col: 12,
+      row: 10,
+    });
+    expect(townCovering([{ ...big, col: 0 }], 999.8, 10.5, 1000)).toEqual({ col: 0, row: 10 });
   });
 });

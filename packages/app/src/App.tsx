@@ -726,6 +726,9 @@ function initialScreen(): Screen {
   return q.has('notitle') || q.has('tutorial') || q.has('resume') ? 'game' : 'title';
 }
 
+/** The square under the pointer, and the town whose houses stand there. */
+type HoverTile = { col: number; row: number; town?: { col: number; row: number } };
+
 export function App({ map, worker }: { map: MapInput; worker: Comlink.Remote<WorkerApi> }) {
   // Phase 17c-1 (J1): rivers that change course, as tile edges on this map.
   const riverTracks = useMemo(
@@ -916,7 +919,7 @@ export function App({ map, worker }: { map: MapInput; worker: Comlink.Remote<Wor
   );
 
   const clickRef = useRef<(c: MapClick) => void>(() => {});
-  const hoverRef = useRef<(tile: { col: number; row: number } | null) => void>(() => {});
+  const hoverRef = useRef<(tile: HoverTile | null) => void>(() => {});
   const flash = useCallback((msg: string) => {
     setStatus(msg);
     window.clearTimeout(statusTimer.current);
@@ -972,7 +975,7 @@ export function App({ map, worker }: { map: MapInput; worker: Comlink.Remote<Wor
     const viewOpts = {
       map,
       onClick: (c: MapClick) => clickRef.current(c),
-      onHover: (tile: { col: number; row: number } | null) => hoverRef.current(tile),
+      onHover: (tile: HoverTile | null) => hoverRef.current(tile),
       start: cp ? { col: cp.col, row: cp.row, ppt: 10 } : undefined,
       maxFps: Number(new URLSearchParams(window.location.search).get('maxfps')) || 0,
       cameraKey: (e: KeyboardEvent): CameraKey | null => {
@@ -2138,7 +2141,9 @@ export function App({ map, worker }: { map: MapInput; worker: Comlink.Remote<Wor
     if (screen !== 'game') return;
     if (dialog || battle) return;
     if (c.button === 2) {
-      if (agent?.mine && agentSel) void moveAgent(agentSel, c.col, c.row);
+      // (Anywhere among a town's houses means the town: beside it a merchant would earn nothing.)
+      if (agent?.mine && agentSel)
+        void moveAgent(agentSel, c.town?.col ?? c.col, c.town?.row ?? c.row);
       else if (army?.isMine && armySel) void orderArmy(armySel, c.col, c.row);
       // (A town's name plate may lie over open water: a fleet sails to the tile under the pointer.)
       else if (fleet?.isMine && fleetSel)
@@ -2195,7 +2200,7 @@ export function App({ map, worker }: { map: MapInput; worker: Comlink.Remote<Wor
     );
   }, [army, armySel, fleet, fleetSel, agent, agentSel, econ, selected]);
   /** The square under the pointer, and whether a sea route to an earlier one is being worked out. */
-  const hoverTile = useRef<{ col: number; row: number } | null>(null);
+  const hoverTile = useRef<HoverTile | null>(null);
   const seaBusy = useRef(false);
   const hoverSeq = useRef(0);
   useEffect(() => {
@@ -2219,7 +2224,8 @@ export function App({ map, worker }: { map: MapInput; worker: Comlink.Remote<Wor
     // Phase 17c-3: land the realm has never heard of has no name.
     setHoverRegion(tile && fogRef.current?.[at] !== 2 ? (map.region[at] ?? 0) : 0);
     if (tile && agentSel && agent?.mine) {
-      void worker.planAgentRoute(agentSel, tile.col, tile.row).then((plan) => {
+      const to = tile.town ?? tile;
+      void worker.planAgentRoute(agentSel, to.col, to.row).then((plan) => {
         if (seq !== hoverSeq.current) return;
         viewRef.current?.setPathPreview(
           plan
