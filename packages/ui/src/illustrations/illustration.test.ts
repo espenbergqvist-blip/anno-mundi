@@ -3,6 +3,7 @@ import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { join } from 'node:path';
 import { eventPictureSvg } from './illustration.ts';
+import { EVENT_LOOK } from './lights.ts';
 import { SCENES } from './scenes.ts';
 import {
   ART_FAITHS,
@@ -69,6 +70,38 @@ describe('event pictures (Phase 13a)', () => {
         expect(svg, `${scene}/${setting}`).not.toContain('undefined');
         expect(svg, `${scene}/${setting}`).not.toContain('--');
       }
+  });
+
+  it('tells the events apart by drawing, not by colour (Phase 19, W13)', () => {
+    /** The drawing alone: no ids, no colours, no strengths of tone. */
+    const drawing = (svg: string) =>
+      svg
+        .replace(/ id="[^"]*"/g, '')
+        .replace(/url\(#[^)]*\)|href="#[^"]*"/g, '')
+        .replace(/#[0-9a-f]{3,8}\b/gi, '')
+        .replace(/ (?:[a-z]+-)?opacity="[^"]*"/g, '');
+    const seen = new Map<string, string>();
+    for (const p of pictures) {
+      const d = drawing(eventPictureSvg(p, 420, p.event));
+      expect(seen.get(d), `${p.event} is drawn like`).toBeUndefined();
+      seen.set(d, p.event);
+    }
+    // The same scene with the same subject is one composition.
+    const byComposition = new Map<string, EventPicture[]>();
+    for (const p of pictures) {
+      const key = `${p.scene}/${p.motif ?? ''}`;
+      byComposition.set(key, [...(byComposition.get(key) ?? []), p]);
+    }
+    expect(new Set(pictures.map((p) => p.scene)).size).toBeGreaterThanOrEqual(100);
+    for (const [key, list] of byComposition) {
+      expect(list.length, key).toBeLessThanOrEqual(3);
+      // Those that share one lie in different regions.
+      expect(new Set(list.map((p) => p.setting)).size, key).toBe(list.length);
+    }
+  });
+
+  it('sets light and weather only for events that exist', () => {
+    expect(Object.keys(EVENT_LOOK).filter((id) => !byEvent.has(id))).toEqual([]);
   });
 
   it('gives each picture its own ids, so several can share a page', () => {

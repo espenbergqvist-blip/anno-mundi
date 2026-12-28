@@ -12,6 +12,8 @@
  * no React, no DOM.
  */
 
+import { TRAIT_GLYPHS } from './traitGlyphs.ts';
+
 // ---------------------------------------------------------------------------------------------
 // A small path toolkit. Numbers are rounded to two decimals so the markup stays short.
 // ---------------------------------------------------------------------------------------------
@@ -2647,6 +2649,7 @@ export const GLYPHS: Readonly<Record<string, string>> = {
   ...RESOURCES,
   ...TECHS,
   ...TRAITS,
+  ...TRAIT_GLYPHS,
   ...AGENTS,
   ...STATS,
   ...STATUSES,
@@ -2662,6 +2665,7 @@ export const GLYPH_GROUPS: ReadonlyArray<readonly [string, readonly string[]]> =
   ['Resources', Object.keys(RESOURCES)],
   ['Technologies', Object.keys(TECHS)],
   ['Traits', Object.keys(TRAITS)],
+  ['More traits', Object.keys(TRAIT_GLYPHS)],
   ['Agents', Object.keys(AGENTS)],
   ['Stats', Object.keys(STATS)],
   ['Statuses', Object.keys(STATUSES)],

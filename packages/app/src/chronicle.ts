@@ -29,6 +29,8 @@
  * - era         a = the era reached
  * - tech        a = the technology invented
  * - building    a = chain, n = level, settlement
+ * - wonder      a = whose, b = the monument, c = 'begun' | 'finished' | 'repaired' | 'damaged' | 'taken',
+ *               settlement
  * - city        settlement, n = tier (a town grew great)
  * - goal        a = 'settlements' | 'greatCities' | 'heartland' | 'rivals'; n = count;
  *               b = '25' | '50' | '75' for settlements
@@ -85,6 +87,7 @@ export const CHRONICLE_KINDS = [
   'era',
   'tech',
   'building',
+  'wonder',
   'city',
   'goal',
   'story',
@@ -170,6 +173,17 @@ export function recordChronicle(
       add({ ...e, realm: f });
     }
   };
+  const wonderEntry = (
+    e: { monument: string; settlementId: string },
+    owner: string,
+    how: string,
+  ): Omit<ChronicleEntry, 'turn'> => ({
+    kind: 'wonder',
+    a: owner,
+    b: e.monument,
+    c: how,
+    settlement: e.settlementId,
+  });
   const nameOf = (id: string) => after.characters[id]?.name ?? before.characters[id]?.name ?? id;
   const capitalOf = (s: GameState, f: string) =>
     s.factions[f]?.capital ?? world.factions[f]?.capital ?? null;
@@ -396,6 +410,22 @@ export function recordChronicle(
             settlement: e.settlementId,
           });
         break;
+      case 'MonumentBegun': {
+        // The first work on it only: the later stages of the same building are in the turn report.
+        const m = world.monumentAt[e.settlementId];
+        if (isHuman(e.owner) && e.stage === (m?.standing ? 2 : 1))
+          forEach([e.owner], wonderEntry(e, e.owner, 'begun'));
+        break;
+      }
+      case 'MonumentStage':
+        if (e.stage === 3) forEach([e.owner], wonderEntry(e, e.owner, 'finished'));
+        break;
+      case 'MonumentRepaired':
+        forEach([e.owner], wonderEntry(e, e.owner, 'repaired'));
+        break;
+      case 'MonumentTaken':
+        forEach([e.from, e.to], wonderEntry(e, e.to, e.damaged ? 'damaged' : 'taken'));
+        break;
       case 'TierUp':
         if (isHuman(e.owner) && e.tier >= GREAT_CITY_TIER)
           add({ kind: 'city', realm: e.owner, settlement: e.settlementId, n: e.tier });
@@ -573,7 +603,9 @@ export function chronicleView(
     } else realmName(e.b);
     if (e.settlement && world.settlements[e.settlement])
       settlements[e.settlement] = world.settlements[e.settlement]!.name;
-    if (e.kind === 'building' && e.a) {
+    if (e.kind === 'wonder' && e.b)
+      labels[`wonder:${e.b}`] = world.monuments.find((m) => m.id === e.b)?.name ?? e.b;
+    else if (e.kind === 'building' && e.a) {
       const b = world.buildings[e.a];
       const lvl = b?.levels[(e.n ?? 1) - 1];
       labels[`building:${e.a}:${e.n ?? 1}`] = lvl?.name ?? b?.name ?? e.a;

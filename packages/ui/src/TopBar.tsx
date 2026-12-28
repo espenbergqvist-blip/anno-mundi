@@ -30,6 +30,8 @@ export interface TopBarProps {
   onAmbitions?: (() => void) | undefined;
   /** Phase 18b: opens the Religion window. */
   onReligion?: (() => void) | undefined;
+  /** Phase 19: opens the Wonders window. */
+  onWonders?: (() => void) | undefined;
   /** Phase 12b: the message ledger. */
   onLedger?: (() => void) | undefined;
   /** Phase 13b: the Chronicle. */
@@ -107,6 +109,7 @@ export function TopBar({
   onTech,
   onAmbitions,
   onReligion,
+  onWonders,
   onLedger,
   onChronicle,
   onEncyclopedia,
@@ -207,6 +210,16 @@ export function TopBar({
                                   label: t('explain.realmSize'),
                                   term: 'upkeep',
                                   value: signed(-faction.parts.size),
+                                  bad: true,
+                                },
+                              ]
+                            : []),
+                          ...(faction.parts.wonders
+                            ? [
+                                {
+                                  label: t('explain.wonders'),
+                                  term: 'upkeep',
+                                  value: signed(-faction.parts.wonders),
                                   bad: true,
                                 },
                               ]
@@ -319,6 +332,17 @@ export function TopBar({
           data-testid="religion-button"
         >
           {t('top.religion')}
+        </button>
+      )}
+      {onWonders && (
+        <button
+          type="button"
+          className={styles.button}
+          onClick={onWonders}
+          title={t('top.wondersHint')}
+          data-testid="wonders-button"
+        >
+          {t('top.wonders')}
         </button>
       )}
       {faction && onLedger && (

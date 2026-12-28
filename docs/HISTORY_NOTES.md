@@ -1070,3 +1070,193 @@ All of `data/faith/calls.json`, `movements.json` and `claimants.json` is `estima
 - **Avignon**: the town is not in the game, so the second papal court (1378–1417) sits at Arles.
 - **Policy towards other faiths** is one scale of five for every realm. Real arrangements (dhimma, the status of Jews in Latin Europe, Song rules for monasteries) differed widely; the names are plain descriptions, not legal terms. Pressing people to convert has only costs in order, tax, learning and growth, and is remembered for a generation.
 - No ruler is offered the execution of religious opponents. Forbidding a movement closes its meetings; preachers leave.
+
+## Phase 19: the 150 wonders (28 December 2026)
+Every monument was looked up on at least one opened page (`data/sources.json`; full notes in `docs/phase19/research.json`). `~` in the game marks an uncertain year. What is uncertain `[U]`, region by region; "from memory" means model knowledge, not a source.
+
+- **Drawings and models** `[U]`: lost roofs, colours, towers and side buildings are drawn from model knowledge. They are pictures of a likely state between 1000 and 1500, not plans.
+- **Real place and game town**: where the building stands outside its game town, the card gives the distance.
+
+### Oceania
+
+- **Moai of ʻAnakena** `[U]`: No opened page dates Ahu Nau Nau itself; range is for moai carving generally. Palm groves in the scene are a reconstruction.
+- **Haʻamonga ʻa Maui** `[U]`: Purpose is debated. Use of the lintel for sighting the sun is a modern proposal. The lintel mark is from memory.
+- **Lelu Ruins** `[U]`: Start about 1250 comes from search snippets only. The opened page supports the 14th and 15th century peak. Heights, canals and roofs are from memory.
+- **Nan Madol** `[U]`: Earlier islet building from the 8th or 9th century. Finishing date is nominal: the dynasty held it until about 1628.
+- **Piʻilanihale Heiau** `[U]`: The page names no builder. The final form is partly 16th century, just after the game period. Thatched houses are a reconstruction.
+- **Marae Taputapuātea** `[U]`: Date of about 1000 is only a possibility; the visible form is from later rebuilding (14th to 18th century). Slab details are from memory.
+
+### Americas
+
+- **Palaces of Chan Chan** `[U]`: Name in the Chimú language is not known. Wall heights are given differently (up to 12 m at Tschudi, more elsewhere).
+- **Great Pyramid of Cholula** `[U]`: Height figures vary between sources (about 25 m on the page). The later temple of Quetzalcoatl nearby is a different building. No colonial church should be shown.
+- **Cliff Palace** `[U]`: It is at Mesa Verde, roughly 50 km or more from Yellow Jacket, in the same cultural region. Yellow Jacket Pueblo itself survives only as low ruins.
+- **El Castillo** `[U]`: Building dates span 8th to 12th century; last phase probably 900 to 1000. Whether the shadow effect was planned is unknown. Nine terraces and red paint are from memory.
+- **Gate of the Sun** `[U]`: Date within Tiwanaku's span is uncertain. It was found fallen and cracked, and its first position is unknown. Andesite is from memory.
+- **Palace of the Columns** `[U]`: No opened page dates this hall; Late Postclassic 1300 to 1500 comes from a search snippet. Modern coordinates of the group are approximate.
+- **Monks Mound** `[U]`: The original name is unknown; the modern name is used. Still being raised in 1000. Palisade and roof form are reconstructions.
+- **Pueblo Bonito** `[U]`: The Spanish name is modern; earlier names are kept by descendant communities. D-shape and sandstone are from memory.
+- **Pyramid of the Niches** `[U]`: No opened page dates the pyramid itself; 800 to 900 is an estimate within the city's peak. Height is from search snippets (18 to 20 m).
+- **Saqsaywaman** `[U]`: Start and finish years are estimates; work may have lasted into the 1500s. Zigzag form and roofs are from memory.
+- **Templo Mayor** `[U]`: Stands in Tenochtitlan, about 12 km from Culhuacan. The link is dynastic and from memory. Shrine colours are from memory.
+
+### Sub-Saharan Africa
+
+- **Walls of Benin** `[U]`: Earthworks in the region may go back to 800. Ring length about 12 km for the inner moat. Gatehouses and house roofs are from memory.
+- **Great Mosque of Djenné** `[U]`: The founding date is unknown, about 1200 to 1330. The original form is poorly recorded; today's three-tower front is from 1907 and should not be copied exactly.
+- **Djinguereber Mosque** `[U]`: In Timbuktu, about 100 km from the game site. The architect al-Sāḥilī story is now doubted. The local name and tower form are from memory; the building was renovated from 1570.
+- **Throne Hall of Dongola** `[U]`: The builder is not named; the date is probable only. The inner corridor plan is from memory.
+- **Stelae of Aksum** `[U]`: Heights differ between pages: 21 m on the stele page, 24 m on the city page. The Ge'ez word Ḥawelt and the rounded top are from memory.
+- **Fakhr al-Dīn Mosque** `[U]`: Only the completion year on the inscription is known. The court, coral walls and door frames are from memory.
+- **Stone Town of Gedi** `[U]`: The town is about 15 km from Malindi (from memory). Much of what survives is 15th century. No single builder is known.
+- **Great Enclosure of Zimbabwe** `[U]`: The purpose of the enclosure is debated. The name Imba Huru, the chevron band and the 89 by 67 m oval are from memory.
+- **Ancient Kano City Walls** `[U]`: Extended in the 16th century. The Hausa name, the gatehouse form and Dala hill are from memory.
+- **Great Mosque of Kilwa** `[U]`: Treats the draft as the mosque only; Husuni Kubwa palace was a separate site. The first building may be 10th century. The domed grid layout is partly from memory.
+- **Rock-hewn Churches of Lalibela** `[U]`: Dating is debated, with several phases likely. Kubar is unlocated, so the link is regional. Roof carving, proportions and stone colour are from memory.
+- **Stone Enclosure of Loropéni** `[U]`: Founding date unclear: at least 1,000 years old, with a peak in the 14th to 17th centuries. Builders disputed. Laterite, corners and layout are from memory. The UNESCO page refused the request.
+
+### North Africa
+
+- **Great Bath of Aghmat** `[U]`: Replaces the Koutoubia, which is in Marrakesh, not Aghmat. The bath is dated to the 10th century by Archaeology Magazine and to the 11th by Wikipedia.
+- **Bab al-Mrisa Sea Gate** `[U]`: Replaces the Hassan Tower, which is in Rabat across the river. The page read gives no towers; the flanking bastions and carved panel are from memory. Some sources date it to 1260 to 1270.
+- **Great Pyramid of Giza** `[U]`: The state of the casing in 1000 is inferred from later stripping; the page part read does not state it directly. Only the first part of the page was read.
+- **Temples of Karnak** `[U]`: Karnak is at Luxor, well south of Qus; it is the draft and the nearest great monument, but the link to the town is regional. The end date is a convention, as work had no single finish. The endonym Ipet-sut is from memory.
+- **Mansourah Mosque and Minaret** `[U]`: The door in the minaret's foot, the carving, roofs and ramparts in the shape are from memory. Start date is given as 1302 or 1303.
+- **Lighthouse of Alexandria** `[U]`: Height estimates range from 103 to 118 m. The top had partly collapsed in 956, so it was damaged in 1000. The shape shows it whole.
+- **al-Qarawiyyīn Mosque** `[U]`: The founding story is debated; an inscription suggests 877 and Dāwūd ibn Idrīs. The fluted gate dome is later Marinid work. Only the first part of the page was read.
+- **Monastery of Saint Macarius** `[U]`: The exact founding year is unknown. The standing keep dates from 1069 to 1196 and the enclosure was once larger. The drawbridge is from memory.
+
+### Middle East
+
+- **Citadel of Aleppo** `[U]`: The hill was fortified long before 1000, so begun is left null. 1215 is the end of Ghāzī's reign, not a recorded completion. The upper part of the gatehouse is later Mamluk work.
+- **Walls of Ani** `[U]`: Much of what survives is later heightening, and how much of the double line and towers dates to 977-989 is not clear. The Courtauld page calls the stone basalt; it is often called tuff. The coordinates are for the site as a whole, south of the walls.
+- **Divriği Mosque and Hospital** `[U]`: Divriği is in Sivas province but well over 100 km from the city, and was then a separate Mengujekid seat. The minaret is partly later work.
+- **Gelati Monastery** `[U]`: The side churches and bell tower are 13th century. Roof colour and academy form in the shape field are from memory.
+- **Friday Mosque of Isfahan** `[U]`: The building has no single date. 771 is the first mosque; 1121 marks the fire before the four-iwan rebuilding, finished in the following years. Present minarets and most tile are later.
+- **Krak des Chevaliers** `[U]`: About 40 km from Homs. The finishing year is an estimate: the outer walls are 13th century. Mamluk additions came after 1271. A smaller fort of 1031 stood here first; the castle known today was begun in 1142.
+- **Mustansiriya Madrasa** `[U]`: Founding is often given as 1227, the formal opening as 1233; the page gives both. Proportions in the shape field are estimates from memory.
+- **Persepolis** `[U]`: About 60 km from Shiraz. Persepolis was built c. 550 to 330 BCE; 519 BCE is the start of a great stairway. It is shown as a ruin. Capital and column details are from memory.
+- **Petra** `[U]`: Petra is about 100 km from Aqaba; the link is Nabataean rule and trade with Aila. Founding date is very uncertain. A nearer choice would be the island castle on Pharaoh's Island, whose first builder sources dispute.
+- **Great Mosque of Ṣanʿāʾ** `[U]`: Founding date is uncertain (about 630 to 633). The western minaret is 12th century and the courtyard pavilion 16th century. Minaret caps are described from memory.
+- **Mausoleum of Sultan Sanjar** `[U]`: 1157 is the year of Sanjar's death; start and finish are not firmly recorded. The outer dome is lost, so its exact form is a reconstruction.
+- **Dome of Soltaniyeh** `[U]`: Dates given vary between 1302 to 1312 (UNESCO, seen only in a search summary) and 1307 to 1313. The draft's 1302 is one of these. About 40 km from Zanjan.
+- **Sultan Han Caravanserai** `[U]`: About 100 km from Konya, towards Aksaray. Restored and extended in 1278 after a fire.
+- **Umayyad Mosque** `[U]`: Completion is given as 711 or 715. The present stone dome and much of the upper minarets are later than 1000.
+
+### Central Asia
+
+- **Buddhas of Bamiyan** `[U]`: The statues were destroyed in 2001. Patrons are not securely known. By 1000 the region was under Muslim rule, so upkeep by the holder is less plausible.
+- **Musalla of Herat** `[U]`: Completion dates differ (1432 to 1438). Most of the complex was destroyed in the 19th century, so the overall form is partly reconstruction. Ribbing of the dome is from memory.
+- **Jokhang Temple** `[U]`: The draft's Potala hill is left out: the present Potala Palace is 17th century. Upper floors were added in the 11th century; golden roofs are partly later than 1000.
+- **Kalyan Minaret** `[U]`: 1127 is the date of completion. The page is unclear on how much of the decoration is glazed.
+- **Minaret of Jam** `[U]`: Dated about 1190 to 1194. The patron and purpose are not certain; the inscription names Ghiyāth al-Dīn. Height given as 62 or 65 m. Turquoise inscription colour is from memory.
+- **Mogao Caves** `[U]`: Digging ended in the 14th century; 1350 is an estimate. The great front had fewer storeys before later rebuilding (now nine).
+- **Ulugh Beg Observatory** `[U]`: Completion year is debated. The outer decoration and roof are reconstructions; only the lower arc and foundations survive.
+- **Mausoleum of Ahmed Yasawi** `[U]`: The shrine is at Türkistan, about 40 km from Sauran; Sauran's bricks were reportedly used in it. Sufi life at the grave is older than this building.
+
+### South Asia
+
+- **Brahma Jinalaya** `[U]`: Replaces the draft Vijayanagara, a separate city far from Lakkundi and founded in 1336. The claims about Attimabbe's gifts rest on a thinly referenced page.
+- **Gal Vihara** `[U]`: Exact carving years unknown; dates are the king's reign. Form of the lost image houses is uncertain.
+- **Gommateshwara Statue** `[U]`: Sources give 981 or about 983. Cloister details are from memory.
+- **Gwalior Fort** `[U]`: Origins uncertain. Man Singh's palace dates from about 1486 to 1516, partly just after 1500.
+- **Hoysaleswara Temple** `[U]`: The real site is Halebidu, the later capital, not Angadi (Sosevūru). The link is the dynasty; the Sosevur origin story is legend. The towers are lost, so their look is inferred.
+- **Jetavanaramaya** `[U]`: Coordinates come from a search result, not an opened page. Original height and white finish are reconstructions. By 1000 to 1500 it was abandoned for part of the period, then restored in the 12th century.
+- **Kailasa Temple, Ellora** `[U]`: Attribution to Kṛṣṇa I rests on indirect evidence; work may have begun earlier and continued later.
+- **Kandariya Mahadeva Temple** `[U]`: Exact year unknown; the page gives 1025 to 1050. Stone colour is from memory.
+- **Konark Sun Temple** `[U]`: Given as about 1250; the finishing year is not recorded on the pages read. Sources give the hall as about 30 or 39 m high. The tower's ribbed crowning disc and stone colours are from general knowledge. The settlement is Puri, about 35 km away.
+- **Lingaraja Temple** `[U]`: Start date disputed (some claim far earlier origins). Sources give differing tower heights.
+- **Martand Sun Temple** `[U]`: The site is near Anantnag, about 60 km from Srinagar. Reign years, the roof form and the stone type are from memory.
+- **Meenakshi Temple** `[U]`: Much of today's fabric and the bright towers date from after the 14th century. Early founding date is from texts and uncertain; the lotus street comparison is traditional.
+- **Nalanda Monastery** `[U]`: Founder identification rests on a seal reading. No single completion date.
+- **Qutb Minar** `[U]`: The top was damaged and rebuilt in 1368 with marble and an added storey; the original top form is uncertain. Completion year approximate.
+- **Rani ki Vav** `[U]`: Start date disputed (about 1032 or 1063). The 1063 account dates from 1304.
+- **Great Stupa of Sanchi** `[U]`: Gateway dates range from about 50 BCE to the 1st century CE. The site is about 10 km from Vidisha.
+- **Somapura Mahavihara** `[U]`: Builder may be Devapāla. The form of the central temple's top is unknown; reconstructions differ. Size of the square is from memory.
+- **Swayambhunath Stupa** `[U]`: Founding date traditional; Wikipedia cites work by Vṛsadeva with a differing date. The stupa is in the Kathmandu Valley a few kilometres from Patan, not in the town.
+- **Vijaya Stambha** `[U]`: Start year not given on the page. Stone colour and the shape of the present dome (later repair) are from memory.
+- **Dilwara Temples** `[U]`: Vimala Vasahi date given as 1026, 1031 or 1032. The link to Chandravatī rests on a weak source. The site is on Mount Abu, some distance from the town.
+
+### Southeast Asia
+
+- **Ananda Temple** `[U]`: Start about 1090 is approximate. Today's full gilding of the spire dates from 1990 and should not be shown.
+- **Angkor Wat** `[U]`: Start date is given as 1113 (reign) or 1122 (building). Finish about 1150, some carving may be later.
+- **Borobudur** `[U]`: Stands about 40 km from Prambanan, the game town's modern site. Prambanan (Hindu, about 850) is the closest alternative. Dates are scholarly estimates.
+- **Wat Phra That Cho Hae** `[U]`: Replaces Sukhothai, which is far from Phrae. The 1337 date and Lithai's role rest on a travel page and tradition. Coordinates are from memory. Present height and cladding may be later work.
+- **Gunung Kawi** `[U]`: Whom each shrine honours is debated. These are memorials, not proven burials. Exact years unknown.
+- **Muaro Jambi Temples** `[U]`: Dates given as 7th to 12th or 13th century. Channels and roofs in the shape come from memory.
+- **Mỹ Sơn Sanctuary** `[U]`: Mỹ Sơn is some distance from Indrapura (Đồng Dương). The Buddhist monastery of Đồng Dương, founded 875, is in the town itself and could replace it; no page on it was opened.
+- **Phra Prang Sam Yot** `[U]`: Draft Ayutthaya (1350) is a separate city about 60 km away, so replaced. Exact finishing year is not known.
+- **Shwedagon Pagoda** `[U]`: Founding date is traditional only. No opened page shows its form in 1000, so standing rests on tradition. The first chronicle date is 1362/63.
+- **Gates and Pool of Trowulan** `[U]`: Founding year 1293 is the usual date for Majapahit; the opened page does not give it for the city. Individual structures are 14th century. Pool size on the page is inconsistent.
+- **Vat Phou** `[U]`: Dates are broad: first stones perhaps 2nd century BCE, brick building 7th century, most visible stone work 11th to 13th century. UNESCO page refused access.
+
+### East Asia
+
+- **Bulguksa** `[U]`: The temple records give an earlier small temple of 528. The wooden halls today are later rebuildings.
+- **Cloud Rock Pagoda** `[U]`: Start is disputed: 959 (China Daily) or 907 (Wikipedia). The top storey was rebuilt in the 17th century. The lean grew over time.
+- **Dujiangyan Waterworks** `[U]`: Date of about 256 BCE is approximate and there is no single finishing year. Coordinates are from model knowledge.
+- **Yingxian Wooden Pagoda** `[U]`: A local gazetteer credits a monk named Tian instead of the emperor. Start year unknown.
+- **Forbidden City** `[U]`: Built from 1406 to 1420. Many halls were rebuilt after fires; the shape describes the Ming layout.
+- **Gaocheng Observatory** `[U]`: The site is near Dengfeng, some 60-80 km from Ruzhou (distance from memory), in the same central Henan region. If a monument inside Ruzhou is wanted, the Tang pagoda of Fengxue Temple is the alternative (not researched). Construction may have run to 1279.
+- **Haeinsa and its Woodblocks** `[U]`: The blocks were carved elsewhere and reached Haeinsa in 1398. The date of the present storage halls is uncertain (renovated 1457). 1248 assumes the stated 12 years. Haeinsa is about 80-90 km from Sangju, in the same Gyeongsang region (distance from memory).
+- **Iron Pagoda** `[U]`: Completed 1049; start year not given on the page (the earlier pagoda burned in 1044). Width of the base is from model knowledge.
+- **Itsukushima Shrine** `[U]`: The 6th century founding is traditional. Corridor layout is from memory; the present buildings and gate are later renewals. The island is about 25 km from the provincial capital.
+- **Izumo Grand Shrine** `[U]`: Founding date unknown. The 48 m height and long stair are a tradition and modern reconstruction, not proven. The shrine is some 30 km from the provincial capital at Matsue.
+- **Great Buddha of Kamakura** `[U]`: Kamakura is in Sagami province, about 45 km from the Musashi capital; kept as the best-known eastern monument of the age. A local alternative standing in 1000 is Sensō-ji. The completion year is not recorded. The hall's look is not known.
+- **Leshan Giant Buddha** `[U]`: The 713 start is traditional. The number of roofs on the lost pavilion is not certain.
+- **Longmen Grottoes** `[U]`: Carving went on in phases to 1127, so the site was standing but still being added to in 1000.
+- **Luoyang Bridge** `[U]`: Length is given differently on the page (731 m, 834 m). 1053 is the start of planning; building began in 1058.
+- **Phoenix Hall of Byōdō-in** `[U]`: The hall is at Uji, just south of Heian-kyō. Colours and roof details are from memory.
+- **Porcelain Tower of Nanjing** `[U]`: Finished 1428 (Sixth Tone) or 1431 (Wikipedia). The octagonal plan and base width are from model knowledge.
+- **Six Harmonies Pagoda** `[U]`: Standing in 970 to 1121 and from 1165. Thirteen outer eaves seen today are later (Ming and Qing); the shape shows seven, from model knowledge of the Song form.
+- **Imperial Citadel of Thăng Long** `[U]`: The surviving gate and dragon steps are Lê work (after 1428); the look of the Lý palaces is largely unknown. Roof colours are from memory.
+- **Three Pagodas of Dali** `[U]`: Main pagoda is dated 823 to 840 or later in the ninth century; the smaller pair only roughly. Base width is from model knowledge.
+- **Tōdai-ji** `[U]`: The hall was burned in 1180 and rebuilt; the pagodas did not last through the whole period. Today's hall is smaller and dates to 1709. Hall dimensions are from memory.
+- **Urasoe Castle** `[U]`: Building dates are only late 13th to early 14th century. The extent of the upper walls is uncertain. The local name form, tomb doorways and limestone colour are from general knowledge. The stone coffins are thought to be 15th century.
+- **Western Xia Imperial Tombs** `[U]`: The tiered pagoda form is a reconstruction; sources give five or seven tiers. Tile and timber colours are from general knowledge. The span follows the dynasty, not dated building records. The coordinates mark the whole site.
+- **Giant Wild Goose Pagoda** `[U]`: Finished date stands for the rebuilding under Wu Zetian (about 701 to 704); the years were not on the page. A brick casing was added in 1604.
+- **Yellow Crane Tower** `[U]`: The 223 date is for the fort and comes from a source written about 600 years later. The form around 1000 is not described on the opened page; the shape follows memory of Song and Yuan paintings. The present tower is modern and about 1 km from the old site.
+- **Yueyang Tower** `[U]`: The rebuilding is dated 1044 to 1046. The early origin is traditional, so begun is null. The Chinese page gives only a rectangular model of the Song tower based on a painting. Storeys, roof form and colours are from general knowledge of Song and Yuan pictures.
+- **Yungang Grottoes** `[U]`: The page gives 465 as the end of the first phase; the start of about 460 is from model knowledge. Liao halls (about 1049 to 1060) later burned.
+
+### Europe
+
+- **Alhambra** `[U]`: End year is an estimate for the close of Muhammad V's reign. The town in 1000 was Madīnat Ilbīra, a short way from the hill.
+- **Belfry of Bruges** `[U]`: Begun about 1240; the finish is the octagon of 1483 to 1487. The spire was later lost.
+- **Palatine Chapel** `[U]`: In 1000 the town was Muslim ruled; the chapel belongs to the later Norman kingdom. Built in eight years, mosaics partly done by 1143.
+- **Charles Bridge** `[U]`: The attribution of the design to Parler is usual but the start of the work may predate his arrival.
+- **Chartres Cathedral** `[U]`: Finished date is the vaulting (c. 1221); consecration was 1260. The tall ornate north spire (1513) is left out of the shape. The form of the earlier north tower top is from memory.
+- **Cologne Cathedral** `[U]`: Completed only in 1880, after the game period. The familiar twin spires did not exist between 1000 and 1500.
+- **Colosseum** `[U]`: The outer south side fell in 1349, so the wall was still largely whole in 1000; the page does not describe its state that year. Start date given as 70 to 72.
+- **Royal Shipyards of Barcelona** `[U]`: Start given as 1283 or 1285; an older shipyard is recorded in 1241. The pages disagree on which parts are medieval, as much was rebuilt in the late 16th century. The arches, gables and colours are from general knowledge, not the opened pages.
+- **Durham Cathedral** `[U]`: The main body dates to 1093 to 1133; towers and other parts were added up to about 1490.
+- **Florence Cathedral Dome** `[U]`: The lantern was finished in 1461 and the ball placed in 1469. The present façade is 19th century.
+- **Giralda** `[U]`: The spheres fell in 1356. The present belfry and weather vane date from 1558 to 1568 and should not be drawn.
+- **Hagia Sophia** `[U]`: The dome was rebuilt after a collapse in 558. Minarets came after 1453.
+- **Leaning Tower of Pisa** `[U]`: The first architect is disputed. The page names no person or body who ordered it.
+- **Lincoln Cathedral** `[U]`: Dates span the Norman church (c. 1072) to the central tower (1311); western spires came about 1420. The earthquake and school are from memory. The draft year 1088 is within the first build.
+- **Malbork Castle** `[U]`: Malbork is about 30 km from Elbląg, the town nearest the Truso site. It was built by the Order, not by the Prussians living there in 1000.
+- **Milan Cathedral** `[U]`: Far from finished in 1500: the crossing cupola was completed 1500 to 1510 and the tall central spire in 1762. The art should not show that spire.
+- **Nidaros Cathedral** `[U]`: The medieval west front and central spire are poorly known; today's are largely reconstructions. Archbishop's seat and the river setting are from memory.
+- **Novgorod Detinets** `[U]`: 1044 is the first mention; an earlier earth and timber work is likely but not shown, so standing is false. The red brick, tower roofs and cathedral domes are from general knowledge. The Kokui tower is later and is left out.
+- **Palatine Chapel of Aachen** `[U]`: Start of work is given as about 792; other accounts say the 790s. The roof form about 1000 is uncertain. The coronation role is from memory.
+- **Parthenon** `[U]`: The page gives both the late 5th and late 6th century AD for the church conversion.
+- **Saint Sophia of Kyiv** `[U]`: Founding is disputed: 1011, 1017 or 1037 (the last may be completion).
+- **Santiago de Compostela Cathedral** `[U]`: The tall Baroque towers and west front are later and should not be drawn. An earlier church stood on the site in 1000.
+- **Old Cathedral of Coimbra** `[U]`: Replaces the draft: Batalha Monastery is far from Coimbra. Start and end years are estimates (after 1139, early 13th century). The input gives Coimbra a Baltic and Slavic faith, which looks like a data error.
+- **St Mark's Basilica** `[U]`: Start year is probable. An earlier church of Saint Mark stood on the site in 1000. Raised domes date from the 13th century.
+- **Stonehenge** `[U]`: The site is about 45 km from Winchester; the link is that it lies in Wessex, whose chief town Winchester was. Purpose and phasing are debated. The solar alignment is from memory.
+- **Strasbourg Minster** `[U]`: The page gives 1015 as the first stone of the earlier church and 1190 for the relaunch; 1190 is used here. The wider fame of the masons' lodge is from memory.
+- **Temple of Concordia** `[U]`: Dated only to the 5th century BC; years are estimates. The builder is unknown. The name is modern usage taken from a nearby inscription.
+- **Wawel Royal Castle** `[U]`: Some stone buildings on the hill date to about 970, but not the castle described here, so standing is false. The begun year marks when Kraków likely became a royal residence. Work went on into the mid 15th century. Roof colours are from general knowledge.
+- **The White Tower** `[U]`: Start date 1075 to 1079; completion by about 1100 is probable, not certain.
+
+### Phase 19, other pictures (W13)
+
+All drawn from model knowledge, no source opened `[U]`.
+
+- **Buildings:** the boards and altar table of the Polynesian marae, the Uralic birch grove, the Slavic-Baltic shrine with carved posts. The banner of the South Indian merchant guild is left plain. The Glagolitic page is not real text. Aboriginal places are kept general on purpose; no real sacred place is copied.
+- **Traits:** the horned headdress of the Nubian eparch, the curtain of the ḥājib and of the Mai of Kanem, the falcon of the Árpáds, the Ifá tray, knotted cords for Polynesian genealogies.
+- **Events:** the long-necked lute in "The rise of Mali", the camp shelters in the Americas and Polynesia, the armillary sphere and astrolabe in most Old World courts.
+- **Soldiers:** dress and arms follow each unit's culture and kind; colours are a guess. Face paint is not shown for the peoples of North America, since no source was opened.

@@ -68,6 +68,11 @@ export const CHRONICLE_VARIANTS: Readonly<Record<string, number>> = {
   peace: 3,
   ally: 2,
   holyWar: 2,
+  'wonder.begun': 2,
+  'wonder.finished': 2,
+  'wonder.repaired': 2,
+  'wonder.damaged': 2,
+  'wonder.taken': 2,
   'captured.plain': 3,
   'captured.sacked': 2,
   'captured.massacred': 2,
@@ -130,7 +135,7 @@ const seedOf = (e: ChronicleEntryView) =>
   phraseSeed(e.turn, e.kind, e.realm, e.a, e.b, e.c, e.settlement, e.character, e.n);
 
 /** The locale key family of an entry: kind plus sub-kind where the kind has several. */
-export function variantKey(e: Pick<ChronicleEntryView, 'kind' | 'a' | 'b' | 'n'>): string {
+export function variantKey(e: Pick<ChronicleEntryView, 'kind' | 'a' | 'b' | 'c' | 'n'>): string {
   switch (e.kind) {
     case 'reign':
       return `reign.${e.a ?? 'start'}`;
@@ -160,6 +165,8 @@ export function variantKey(e: Pick<ChronicleEntryView, 'kind' | 'a' | 'b' | 'n'>
       return `outcome.${e.a ?? 'ended'}`;
     case 'world':
       return `world.${e.a ?? 'generic'}`;
+    case 'wonder':
+      return `wonder.${e.c ?? 'finished'}`;
     default:
       return e.kind;
   }
@@ -171,6 +178,7 @@ const FALLBACK: Readonly<Record<string, string>> = {
   goal: 'goal.settlements',
   outcome: 'outcome.ended',
   world: 'world.generic',
+  wonder: 'wonder.finished',
 };
 
 function count(key: string): number {
@@ -272,6 +280,9 @@ export function entryClause(e: ChronicleEntryView, v: ChronicleView): string {
     case 'holySite':
     case 'pilgrimage':
       params['site'] = v.labels[`site:${e.c}`] ?? e.c ?? '';
+      break;
+    case 'wonder':
+      params['what'] = v.labels[`wonder:${e.b}`] ?? e.b ?? '';
       break;
     case 'building':
       params['what'] = v.labels[`building:${e.a}:${e.n ?? 1}`] ?? e.a ?? '';

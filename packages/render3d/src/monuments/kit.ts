@@ -262,6 +262,94 @@ export interface Works {
 const POLE: RGB = named([140, 104, 66], S.planks);
 const DECK: RGB = named([168, 132, 88], S.planks);
 
+/** Poles and planks around the work, up to a height. */
+function poles(o: Works, top: number): Parts {
+  const out: Parts = [];
+  const g0 = o.ground ?? 0.002;
+  const [cx, cz] = [o.x ?? 0, o.z ?? 0];
+  const t = 0.0016;
+  const [w, d] = [o.w + 0.006, o.d + 0.006];
+  const n = Math.max(2, Math.min(7, Math.round(w / 0.02)));
+  const m = Math.max(2, Math.min(7, Math.round(d / 0.02)));
+  const ph = top + 0.01;
+  for (let i = 0; i <= n; i++)
+    for (const s of [-1, 1])
+      out.push(
+        part(box(t, ph + (i % 2) * 0.006, t), POLE, [cx + ((2 * i) / n - 1) * w, 0, cz + s * d]),
+      );
+  for (let i = 1; i < m; i++)
+    for (const s of [-1, 1])
+      out.push(
+        part(box(t, ph + (i % 2) * 0.006, t), POLE, [cx + s * w, 0, cz + ((2 * i) / m - 1) * d]),
+      );
+  for (let y = g0 + 0.014; y <= top + 0.002; y += 0.016)
+    for (const s of [-1, 1])
+      out.push(
+        part(box(2 * w + 0.004, 0.0012, 0.005), DECK, [cx, y, cz + s * (d + 0.001)]),
+        part(box(0.005, 0.0012, 2 * d), DECK, [cx + s * (w + 0.001), y, cz]),
+      );
+  return out;
+}
+
+/** A treadwheel crane and the masons' yard. */
+function yard(o: Works, top: number): Parts {
+  const out: Parts = [];
+  const [cx, cz] = [o.x ?? 0, o.z ?? 0];
+  const kx = cx + o.w + 0.02;
+  const kz = cz + Math.min(o.d, 0.06) * 0.5;
+  const reach = Math.min(0.05, o.w + 0.02);
+  out.push(
+    part(box(0.0034, top + 0.034, 0.0034), POLE, [kx, 0, kz]),
+    part(box(reach * 1.5, 0.0026, 0.0026), POLE, [kx - reach * 0.5, top + 0.032, kz]),
+    part(box(0.0007, 0.018, 0.0007), C.shade, [kx - reach * 1.2, top + 0.014, kz]),
+    part(box(0.006, 0.004, 0.005), C.pale, [kx - reach * 1.2, top + 0.01, kz]),
+    part(new THREE.TorusGeometry(0.0085, 0.0014, 4, 14), POLE, [kx, 0.01, kz + 0.004]),
+  );
+  for (let i = 0; i < 6; i++)
+    out.push(
+      part(box(0.007, 0.0045, 0.005), C.pale, [
+        kx + 0.008 + (i % 3) * 0.009,
+        i > 2 ? 0.0045 : 0,
+        kz + 0.02 + (i % 2) * 0.004,
+      ]),
+    );
+  return out;
+}
+
+/**
+ * An old monument not yet restored to its full glory: whole, but weathered, with green at its foot;
+ * while it is being worked on, in scaffolding.
+ */
+export function aged(parts: Parts, o: Works, busy: boolean): Parts {
+  const [cx, cz] = [o.x ?? 0, o.z ?? 0];
+  const out: Parts = [];
+  for (const g of parts) {
+    out.push(g);
+    if (!onWorks(g, o)) continue;
+    const p = g.getAttribute('position');
+    const k = g.getAttribute('color') as THREE.BufferAttribute;
+    for (let i = 0; i < p.count; i++) {
+      if (Math.abs(p.getX(i) - cx) > o.w * 1.05 || Math.abs(p.getZ(i) - cz) > o.d * 1.05) continue;
+      const v = Math.sin(p.getX(i) * 140 + p.getY(i) * 60) * Math.sin(p.getZ(i) * 120 + 2);
+      const s = 0.74 + 0.1 * v;
+      const grey = (k.getX(i) + k.getY(i) + k.getZ(i)) / 3;
+      const moss = p.getY(i) < o.h * 0.22 ? 0.09 : 0.02;
+      k.setXYZ(
+        i,
+        (k.getX(i) * 0.6 + grey * 0.4) * s,
+        (k.getY(i) * 0.6 + grey * 0.4) * (s + moss),
+        (k.getZ(i) * 0.6 + grey * 0.4) * s,
+      );
+    }
+  }
+  if (busy) {
+    const top = (o.ground ?? 0.002) + o.h * 0.55;
+    if (!o.solid) out.push(...poles(o, top));
+    out.push(...yard(o, top));
+  }
+  return out;
+}
+
 /** A model at a stage of its building: 1 its foundations, 2 most of its walls. */
 export function underWay(parts: Parts, o: Works, stage: 1 | 2): Parts {
   const g0 = o.ground ?? 0.002;
@@ -338,47 +426,9 @@ export function underWay(parts: Parts, o: Works, stage: 1 | 2): Parts {
       ),
     );
   } else {
-    const t = 0.0016;
-    const [w, d] = [o.w + 0.006, o.d + 0.006];
-    const n = Math.max(2, Math.min(7, Math.round(w / 0.02)));
-    const m = Math.max(2, Math.min(7, Math.round(d / 0.02)));
-    const ph = top + 0.01;
-    for (let i = 0; i <= n; i++)
-      for (const s of [-1, 1])
-        out.push(
-          part(box(t, ph + (i % 2) * 0.006, t), POLE, [cx + ((2 * i) / n - 1) * w, 0, cz + s * d]),
-        );
-    for (let i = 1; i < m; i++)
-      for (const s of [-1, 1])
-        out.push(
-          part(box(t, ph + (i % 2) * 0.006, t), POLE, [cx + s * w, 0, cz + ((2 * i) / m - 1) * d]),
-        );
-    for (let y = g0 + 0.014; y <= top + 0.002; y += 0.016)
-      for (const s of [-1, 1])
-        out.push(
-          part(box(2 * w + 0.004, 0.0012, 0.005), DECK, [cx, y, cz + s * (d + 0.001)]),
-          part(box(0.005, 0.0012, 2 * d), DECK, [cx + s * (w + 0.001), y, cz]),
-        );
+    out.push(...poles(o, top));
   }
-  // A treadwheel crane and the masons' yard.
-  const kx = cx + o.w + 0.02;
-  const kz = cz + Math.min(o.d, 0.06) * 0.5;
-  const reach = Math.min(0.05, o.w + 0.02);
-  out.push(
-    part(box(0.0034, top + 0.034, 0.0034), POLE, [kx, 0, kz]),
-    part(box(reach * 1.5, 0.0026, 0.0026), POLE, [kx - reach * 0.5, top + 0.032, kz]),
-    part(box(0.0007, 0.018, 0.0007), C.shade, [kx - reach * 1.2, top + 0.014, kz]),
-    part(box(0.006, 0.004, 0.005), C.pale, [kx - reach * 1.2, top + 0.01, kz]),
-    part(new THREE.TorusGeometry(0.0085, 0.0014, 4, 14), POLE, [kx, 0.01, kz + 0.004]),
-  );
-  for (let i = 0; i < 6; i++)
-    out.push(
-      part(box(0.007, 0.0045, 0.005), C.pale, [
-        kx + 0.008 + (i % 3) * 0.009,
-        i > 2 ? 0.0045 : 0,
-        kz + 0.02 + (i % 2) * 0.004,
-      ]),
-    );
+  out.push(...yard(o, top));
   return out;
 }
 
@@ -390,7 +440,8 @@ export function wrecked(parts: Parts, o: Works): Parts {
   const top = (x: number, z: number) => {
     const u = (x - cx) / o.w;
     const v = (z - cz) / o.d;
-    if (Math.abs(u) > 1.05 || Math.abs(v) > 1.05) return Infinity;
+    // (Far above everything, not Infinity: a part that straddles the edge is cut between the two.)
+    if (Math.abs(u) > 1.05 || Math.abs(v) > 1.05) return 10;
     const jag =
       Math.sin(x * 310) * 0.05 + Math.sin(z * 270 + 1) * 0.05 + Math.sin((x + z) * 130) * 0.06;
     return g0 + (o.h - g0) * (o.solid ? 0.94 + jag : 0.78 - 0.24 * u + 0.16 * v * -1 + jag);

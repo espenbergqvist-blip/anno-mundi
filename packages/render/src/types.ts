@@ -53,6 +53,8 @@ export interface Marker {
   look?: SettlementLook;
   /** Phase 12a: an image URL of the owner's emblem, shown on capitals' name plates (3D map). */
   emblem?: string;
+  /** Phase 19: the town has a wonder: its reach (1 local, 2 regional, 3 realm-wide), and whether it is finished. */
+  wonder?: { rank: 1 | 2 | 3; done: boolean };
 }
 
 /** How a settlement is modelled on the 3D map (Phase 10). */
@@ -77,8 +79,17 @@ export interface SettlementLook {
   sackedYearsAgo?: number;
   /** Phase 14a: 0 troubled, 1 ordinary, 2 growing, 3 thriving (fields, boats, market stalls). */
   prosperity?: number;
+  /** Phase 19: the monument that belongs to this town, raised or not. */
+  wonder?: string;
   /** Phase 19: the town's monument: under way (stages 1 and 2), finished (3), or damaged. */
-  monument?: { id: string; stage: 1 | 2 | 3; damaged?: boolean };
+  monument?: {
+    id: string;
+    stage: 1 | 2 | 3;
+    damaged?: boolean;
+    /** It stood already in 1000; "busy": work on it is under way. */
+    old?: boolean;
+    busy?: boolean;
+  };
 }
 
 /** A trade route on the 3D map (Phase 10b). */

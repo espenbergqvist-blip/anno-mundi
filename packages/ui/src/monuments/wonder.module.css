@@ -1,0 +1,170 @@
+/* Phase 19: wonder cards. The frame tells the rank: plain, silver, gold. */
+.card {
+  border: 1px solid var(--gold-dim);
+  border-radius: 6px;
+  padding: 7px 9px 9px;
+  margin: 8px 0 12px;
+  background: var(--raise);
+}
+.card h5 {
+  margin: 8px 0 2px;
+  font-size: max(12px, calc(10.5px / var(--ui-scale, 1)));
+}
+.local {
+  margin: 0;
+  font-style: italic;
+  opacity: 0.85;
+}
+.regional {
+  border-color: #aab4bd;
+}
+.realm {
+  border-color: var(--gold);
+}
+.picture {
+  aspect-ratio: 420 / 250;
+  overflow: hidden;
+  border-radius: 4px;
+}
+.picture img {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+.blank {
+  width: 100%;
+  height: 100%;
+  background: linear-gradient(#8fa9b8, #c9b88e 62%, #77714f 63%);
+}
+.name {
+  margin: 7px 0 0;
+  font-size: 16px;
+}
+.rank {
+  margin: 2px 0 6px;
+  opacity: 0.8;
+  font-size: max(12px, calc(10.5px / var(--ui-scale, 1)));
+}
+.state {
+  margin: 4px 0 6px;
+}
+.stages {
+  display: flex;
+  gap: 4px;
+}
+.stages span {
+  flex: 1;
+  height: 6px;
+  border-radius: 3px;
+  overflow: hidden;
+  background: rgba(var(--line-rgb), 0.22);
+}
+.stages i {
+  display: block;
+  height: 100%;
+  background: var(--gold);
+}
+.card button:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+.price {
+  margin: 4px 0;
+}
+.whyNot {
+  margin: 4px 0;
+  padding: 4px 7px;
+  border-left: 3px solid var(--gold-dim);
+}
+.effects {
+  margin: 2px 0 4px;
+  padding-left: 16px;
+}
+.rests {
+  opacity: 0.6;
+}
+.more {
+  margin: 6px 0;
+}
+.more p {
+  margin: 5px 0;
+}
+.filters {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  align-items: center;
+  margin: 8px 0 12px;
+}
+.grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(210px, 1fr));
+  gap: 12px;
+}
+.grid[hidden] {
+  display: none;
+}
+.tile {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  padding: 6px;
+  font: inherit;
+  text-align: left;
+  color: inherit;
+  background: var(--raise);
+  border: 1px solid var(--gold-dim);
+  border-radius: 6px;
+  cursor: pointer;
+}
+.tile:hover,
+.tile:focus-visible {
+  outline: 2px solid var(--gold);
+}
+.tile .state {
+  margin: 0;
+  opacity: 0.8;
+}
+.open {
+  max-width: 560px;
+  margin: 0 auto;
+}
+.moment {
+  position: fixed;
+  inset: 0;
+  z-index: 70;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: rgba(8, 5, 3, 0.86);
+}
+.momentBox {
+  width: min(840px, calc(100vw / var(--ui-scale, 1) - 40px));
+  max-height: calc(100vh / var(--ui-scale, 1) - 40px);
+  overflow-y: auto;
+  box-sizing: border-box;
+  padding: 18px 22px 20px;
+  text-align: center;
+  color: var(--ink);
+  background: var(--parchment);
+  border: var(--frame-border);
+  border-radius: var(--radius);
+}
+.momentBox .picture {
+  max-width: 740px;
+  margin: 0 auto;
+}
+.momentBox h2 {
+  margin: 12px 0 0;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .momentBox {
+    animation: rise 0.6s ease-out;
+  }
+}
+@keyframes rise {
+  from {
+    opacity: 0;
+    transform: translateY(14px);
+  }
+}

@@ -21,6 +21,8 @@ export interface Settings {
   graphics: 'auto' | 'high' | 'medium' | 'low';
   /** Phase 14b: the camera flies to great moments (owner decision: on by default). */
   cinematics: boolean;
+  /** Phase 19: a mark on the name of every town with a wonder. */
+  wonderMarks: boolean;
   /** Phase 12a: the look of the interface (owner decision: lacquer by default). */
   theme: 'lacquer' | 'vellum' | 'clean';
   /** Phase 15b: the advisor's hints (on by default; the tutorial game keeps its checklist). */
@@ -40,6 +42,7 @@ export const DEFAULT_SETTINGS: Settings = {
   map: '3d',
   graphics: 'auto',
   cinematics: true,
+  wonderMarks: true,
   theme: 'lacquer',
   advisor: true,
   faithCards: 'important',
@@ -63,6 +66,7 @@ export function loadSettings(): Settings {
       graphics:
         (['auto', 'high', 'medium', 'low'] as const).find((x) => x === v.graphics) ?? 'auto',
       cinematics: v.cinematics !== false,
+      wonderMarks: v.wonderMarks !== false,
       theme: (['lacquer', 'vellum', 'clean'] as const).find((x) => x === v.theme) ?? 'lacquer',
       advisor: v.advisor !== false,
       faithCards:

@@ -4,6 +4,7 @@
  *   --only <ids>  comma-separated monument ids
  *   --states      each model under way (two stages), finished and damaged
  *   --cols <n>    pictures per row
+ *   --port <n>    its own local port, when several run at once (default 4391)
  */
 import { chromium } from '@playwright/test';
 import { createServer } from 'vite';
@@ -17,7 +18,8 @@ const arg = (n: string): string | undefined => {
 };
 const OUT = arg('--out') ?? join(ROOT, 'docs/mockups/phase19');
 const states = process.argv.includes('--states');
-const cols = Number(arg('--cols') ?? (states ? 4 : 2));
+const cols = Number(arg('--cols') ?? (states ? 5 : 2));
+const PORT = Number(arg('--port') ?? 4391);
 const PAGE = `
 import * as THREE from 'three';
 import { mergeParts, swayMaterial } from '/packages/render3d/src/geometry.ts';
@@ -35,7 +37,7 @@ renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFSoftShadow
 await setTownSurfaces(true);
 const grid = document.createElement('div'); grid.style.cssText = 'display:grid;gap:8px;grid-template-columns:repeat(' + cols + ',' + W + 'px)'; document.body.append(grid);
 window.__info = [];
-for (const id of ids) for (const s of states ? [{ stage: 1 }, { stage: 2 }, { stage: 3 }, { stage: 3, damaged: true }] : [{ stage: 3 }]) {
+for (const id of ids) for (const s of states ? [{ stage: 1 }, { stage: 2 }, { stage: 3 }, { stage: 3, damaged: true }, { stage: 1, old: true, busy: true }] : [{ stage: 3 }]) {
   const scene = new THREE.Scene(); scene.background = new THREE.Color(0x9cbcd0);
   scene.add(new THREE.HemisphereLight(0xcfe2f7, 0x6b5c40, 1.7));
   const g = mergeParts(monumentParts({ id, ...s })); g.computeBoundingBox();
@@ -56,7 +58,7 @@ const server = await createServer({
   root: ROOT,
   configFile: false,
   logLevel: 'error',
-  server: { port: 4391, strictPort: true },
+  server: { port: PORT, strictPort: true },
   optimizeDeps: {
     include: ['three', 'three/examples/jsm/utils/BufferGeometryUtils.js'],
     noDiscovery: true,
@@ -101,7 +103,7 @@ const failed = new Promise<never>((_, no) => {
     (m) => m.type() === 'error' && !m.text().includes('404') && no(new Error(m.text())),
   );
 });
-await pg.goto('http://localhost:4391/monuments.html');
+await pg.goto(`http://localhost:${PORT}/monuments.html`);
 await Promise.race([
   pg.waitForFunction('window.__done === true', undefined, { timeout: 40_000 }),
   failed,

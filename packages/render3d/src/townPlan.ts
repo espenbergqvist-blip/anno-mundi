@@ -74,7 +74,7 @@ export class TownPlan {
   readonly plots: Plot[] = [];
   readonly yards: Yard[] = [];
   /** Places taken (landmarks, palaces, markets). */
-  readonly taken: Disc[] = [];
+  taken: Disc[] = [];
   readonly i: PlanInput;
   private readonly rim: Float64Array = new Float64Array(STEPS);
   /** Turn of the whole plan (grids and enclosures). */

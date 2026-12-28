@@ -457,6 +457,8 @@ export interface SettingsView {
   graphics: 'auto' | 'high' | 'medium' | 'low';
   /** Phase 14b: the camera flies to great moments (3D map). */
   cinematics: boolean;
+  /** Phase 19: a mark on the name of every town with a wonder. */
+  wonderMarks: boolean;
   faithCards: 'all' | 'important' | 'mine';
   /** Phase 12a: the look of the interface. */
   theme: 'lacquer' | 'vellum' | 'clean';
@@ -644,6 +646,14 @@ export function SettingsDialog({
             />
           </>
         )}
+        <label htmlFor="set-wonder-marks">{t('settings.wonderMarks')}</label>
+        <input
+          id="set-wonder-marks"
+          type="checkbox"
+          checked={value.wonderMarks}
+          onChange={(e) => onChange({ ...value, wonderMarks: e.target.checked })}
+          data-testid="set-wonder-marks"
+        />
         <label htmlFor="set-faith-cards">{t('settings.faithCards')}</label>
         <select
           id="set-faith-cards"

@@ -619,6 +619,7 @@
 .line_bankruptcy {
   color: var(--bad);
 }
+.line_wonder,
 .line_tier {
   color: var(--good);
 }
@@ -1372,6 +1373,18 @@
 }
 .tileWrap > .tile {
   width: 100%;
+}
+.artTile {
+  flex: none;
+  display: block;
+  border-radius: 4px;
+}
+.artCard {
+  display: block;
+  width: 100%;
+  aspect-ratio: 2 / 1;
+  margin-bottom: 5px;
+  border-radius: 4px;
 }
 .tileCard {
   display: block;

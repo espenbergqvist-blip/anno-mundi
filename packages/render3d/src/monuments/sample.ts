@@ -1,6 +1,6 @@
 /** The first six monument models (the style sample of Phase 19). */
 import * as THREE from 'three';
-import { box, cone, cyl, dome, gable, hip, lathe, part, type RGB } from '../geometry.ts';
+import { box, cone, cyl, gable, hip, lathe, part, type RGB } from '../geometry.ts';
 import {
   C,
   MARBLE,
@@ -860,4 +860,3 @@ export const SAMPLE_MODELS: Readonly<Record<string, MonumentModel>> = {
     replaces: [0],
   },
 };
-void dome;

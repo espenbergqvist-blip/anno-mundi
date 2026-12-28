@@ -56,6 +56,20 @@ function needLine(world: World, s: GameState, me: string, n: AmbitionNeed) {
       break;
     case 'building': {
       const b = world.buildings[n.chain];
+      // Phase 19: where a wonder took the landmark's place, work on the wonder counts instead.
+      const wonder = world.retiredLandmarks.has(n.chain)
+        ? world.monuments.find((m) => m.replaces === n.chain)
+        : undefined;
+      if (wonder) {
+        line = {
+          key: 'ambition.need.wonder',
+          params: {
+            wonder: wonder.name,
+            town: world.settlements[wonder.settlement]?.name ?? wonder.settlement,
+          },
+        };
+        break;
+      }
       line = {
         key: 'ambition.need.building',
         params: { n: n.count, building: b?.levels[n.level - 1]?.name ?? b?.name ?? n.chain },

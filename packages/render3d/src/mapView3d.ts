@@ -1250,7 +1250,7 @@ export async function createMapView3D(host: HTMLElement, opts: MapViewOptions): 
     let n = 0;
     for (const w of wanted) {
       if (n >= 220) break;
-      const wpx = w.m.label.length * 7 + 14 + (w.m.emblem ? 18 : 0);
+      const wpx = w.m.label.length * 7 + 14 + (w.m.emblem ? 18 : 0) + (w.m.wonder ? 13 : 0);
       const box = { id: w.m.id, x0: w.x - wpx / 2, y0: w.y, x1: w.x + wpx / 2, y1: w.y + 18 };
       if (boxes.some((b) => box.x0 < b.x1 && box.x1 > b.x0 && box.y0 < b.y1 && box.y1 > b.y0))
         continue;
@@ -1266,7 +1266,8 @@ export async function createMapView3D(host: HTMLElement, opts: MapViewOptions): 
       }
       const st = labelState[n]!;
       // Phase 12a: capitals carry their realm's emblem on the name plate.
-      const want = `${w.m.emblem ?? ''}|${w.m.label}`;
+      const mark = w.m.wonder;
+      const want = `${w.m.emblem ?? ''}|${w.m.label}|${mark ? `${mark.rank}${mark.done}` : ''}`;
       if (st.t !== want) {
         st.t = want;
         el.textContent = '';
@@ -1278,6 +1279,13 @@ export async function createMapView3D(host: HTMLElement, opts: MapViewOptions): 
           el.appendChild(img);
         }
         el.appendChild(document.createTextNode(w.m.label));
+        // Phase 19: a small gem for its wonder, filled once it is finished; the colour is its reach.
+        if (mark) {
+          const gem = document.createElement('i');
+          const col = ['#c08a5a', '#cfd8e0', '#f0c84a'][mark.rank - 1]!;
+          gem.style.cssText = `display:inline-block;width:6px;height:6px;margin:0 1px 1px 6px;transform:rotate(45deg);border:1.5px solid ${col};box-shadow:0 0 0 1px rgba(0,0,0,0.55);background:${mark.done ? col : 'rgba(0,0,0,0.45)'};`;
+          el.appendChild(gem);
+        }
       }
       const x = Math.round(w.x);
       const y = Math.round(w.y);

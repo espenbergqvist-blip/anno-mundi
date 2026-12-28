@@ -119,20 +119,25 @@ test('the 3D map: select a city, form and march an army, political view, end a t
   const merchant = await page.getByTestId('agent-panel').getAttribute('data-agent');
   const before = (await agents()).find((x) => x.id === merchant)!;
   expect(before.walking).toBe(false);
-  await page.evaluate(() =>
-    (window as unknown as { __anno: Hooks }).__anno.view.centerOn(826, 122, 40),
-  );
-  await page.waitForTimeout(400);
-  const goal = await page.evaluate(() =>
-    (window as unknown as { __anno: Hooks }).__anno.screenPositionOfTile(823, 120),
-  );
-  await page.mouse.click(goal.x, goal.y, { button: 'right' });
-  await expect
-    .poll(async () => (await agents()).find((x) => x.id === merchant)!.walking, {
-      intervals: [50],
-      timeout: 10_000,
-    })
-    .toBe(true);
+  // (In some games an event card opens after the turn, over the place to click: it is put off.)
+  const later = page.getByRole('button', { name: 'Decide later' });
+  await expect(async () => {
+    if (await later.isVisible()) await later.click();
+    await page.evaluate(() =>
+      (window as unknown as { __anno: Hooks }).__anno.view.centerOn(826, 122, 40),
+    );
+    await page.waitForTimeout(400);
+    const goal = await page.evaluate(() =>
+      (window as unknown as { __anno: Hooks }).__anno.screenPositionOfTile(823, 120),
+    );
+    await page.mouse.click(goal.x, goal.y, { button: 'right' });
+    await expect
+      .poll(async () => (await agents()).find((x) => x.id === merchant)!.walking, {
+        intervals: [50],
+        timeout: 8_000,
+      })
+      .toBe(true);
+  }).toPass({ timeout: 60_000 });
   await expect
     .poll(async () => (await agents()).find((x) => x.id === merchant)!.walking, {
       timeout: 20_000,

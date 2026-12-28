@@ -87,10 +87,31 @@ function serviceWorker(): Plugin {
   };
 }
 
+/**
+ * Phase 19: the sea lanes and neighbour lists (the bulk of regions.json) are used by the rules
+ * only, which run in the worker. The page's own copy leaves them out (null, so that any use of
+ * them there would fail at once); the worker is bundled apart, without this plugin.
+ */
+function pageWithoutLanes(): Plugin {
+  return {
+    name: 'anno-page-without-lanes',
+    apply: 'build',
+    enforce: 'pre',
+    transform(code, id) {
+      if (!id.split('?')[0]!.endsWith('data/map/regions.json')) return null;
+      const all = JSON.parse(code) as Record<string, unknown>;
+      return {
+        code: JSON.stringify({ ...all, adjacency: null, seaLanes: null }),
+        map: { mappings: '' },
+      };
+    },
+  };
+}
+
 export default defineConfig({
   root: fileURLToPath(new URL('.', import.meta.url)),
   base: './',
-  plugins: [react(), licences(), serviceWorker()],
+  plugins: [react(), licences(), serviceWorker(), pageWithoutLanes()],
   define: { __GAME_VERSION__: JSON.stringify(gameVersion()) },
   server: { port: 5173, fs: { allow: [root] } },
   preview: { port: 4173 },

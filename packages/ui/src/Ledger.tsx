@@ -23,7 +23,17 @@ type Kind = SummaryLineView['kind'];
 /** Kinds of message by group, for the filter. */
 export const LEDGER_GROUPS: Record<'war' | 'realm' | 'court', readonly Kind[]> = {
   war: ['battle', 'capture', 'war', 'peace', 'siege', 'band'],
-  realm: ['income', 'building', 'unit', 'tier', 'riot', 'revolt', 'bankruptcy', 'starvation'],
+  realm: [
+    'income',
+    'building',
+    'wonder',
+    'unit',
+    'tier',
+    'riot',
+    'revolt',
+    'bankruptcy',
+    'starvation',
+  ],
   court: ['family', 'succession', 'trait', 'agent'],
 };
 type Group = keyof typeof LEDGER_GROUPS | 'all';

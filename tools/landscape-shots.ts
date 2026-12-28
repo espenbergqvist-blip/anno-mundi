@@ -83,6 +83,13 @@ const place = (id: string, ppt = 260, year?: number) => ({
   gfx: { fog: false, clouds: false, ...(year ? { year } : {}) },
 });
 
+const MONUMENTS = readdirSync(join(ROOT, 'data/monuments')).flatMap(
+  (f) =>
+    JSON.parse(readFileSync(join(ROOT, 'data/monuments', f), 'utf8')) as {
+      id: string;
+      settlement: string;
+    }[],
+);
 /** Phase 19: a town with its monument, finished. */
 const monument = (town: string, id: string, ppt: number) => ({
   ...place(town, ppt, 1450),
@@ -310,12 +317,10 @@ const SHOTS: {
   place('madurai', 260, 1250),
   place('bagan', 260, 1150),
   place('yasodharapura', 230, 1200),
-  monument('pisa', 'leaning_tower', 520),
-  monument('cairo', 'great_pyramid', 330),
-  monument('kubar', 'lalibela', 420),
-  monument('yasodharapura', 'angkor_wat', 330),
-  monument('yanjing', 'forbidden_city', 400),
-  monument('pohnpei', 'nan_madol', 400),
+  // Any of the 150, by name (`--only p19_karnak,p19_pharos`); all of them would take an hour.
+  ...MONUMENTS.filter((m) => ONLY?.includes(`p19_${m.id}`)).map((m) =>
+    monument(m.settlement, m.id, 400),
+  ),
   place('jenne', 260, 1300),
   place('great_zimbabwe', 260, 1300),
   place('kilwa', 260, 1400),

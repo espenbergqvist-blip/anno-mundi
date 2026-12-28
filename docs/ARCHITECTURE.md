@@ -1009,3 +1009,19 @@ Display only, in `packages/render3d`, `packages/render` types and the app's map 
 - `weatherFx.ts`: `Precipitation` keeps 2,600 drops in a box round the camera and shows them only where `weatherAt` (the ground's own weather) says there is a front. `squall` is the weather over one army or fleet, from `FleetStorm` and `WeatherLoss` events through `struckBy`.
 - `ArmyMarker.holy` names the faith of a holy war the owner has joined (public knowledge); `SettlementMarker.siegeWorks` the besiegers' progress. Both are display only.
 - `Pen.fill` in the portraits and event pictures lays a gradient per colour; skin uses the gentler `soft` mode.
+
+## 49. Phase 19 implementation notes (28 December 2026): wonders
+
+- **Data:** `data/monuments/<region>.json` (150, one per town, Zod-checked), numbers under `monuments.*` in `data/balance.json`.
+- **Rules:** `packages/sim/src/monuments/`. A town's `monument` record holds `stage` (0–3), the works under way (`works`: the stage or a repair and the turns left) and `damaged`. The one order is `WorkOnMonument` (`build` for the next stage, `repair`, or `undo` in the same turn), checked by `monumentProblem`. A player pauses by not starting the next stage; siege and unrest halt a stage. Works run beside the building queue.
+- **Effects** are worked out for the whole world into `wonderBonus` on each town (`wonderBonus` in `monuments.ts`), with reach and stacking caps, and read through the ordinary `effect()`; nothing else needs to know about wonders. The cache is rebuilt after loading.
+- **Realm landmarks** that are the same building as a monument (`replaces`) are in `world.retiredLandmarks`: they stay where built, are no longer offered, and what was paid is credited once.
+- **Computer realms:** `packages/ai/src/monumentAi.ts`; numbers `monuments.ai.*`. It plans within the same work limit as the rest of the economy.
+- **Save format 30**, migration `MIGRATIONS[29]`, fixture `tests/fixtures/save_v29.json` (made with the version before).
+- **Worker to windows:** `packages/app/src/workerMonuments.ts` gives the town card and the Wonders window; it keeps unknown towns out and says "unknown" for the state of towns out of sight.
+- **Cards:** `packages/ui/src/monuments/`. `art<Region>.ts` holds the pictures, loaded one region at a time by `load.ts`; `card.ts` adds the frame, scaffolding, weathering and damage.
+- **Models:** `packages/render3d/src/monuments/`. `models<Region>.ts` holds one builder per monument, made of the parts in `kit.ts` (each part belongs to a stage); `settlements.ts` sets it in the town at 1.25 times its size, and its smallest pieces are left undrawn from afar (`MONUMENT_FINE`).
+- **Contact sheets:** `npx tsx tools/monument-sheet.ts` (cards), `npx tsx tools/monument-models.ts` (models); `npx tsx tools/monument-run.ts --seed 1` plays 500 years and counts wonders.
+- **A place on the map:** `settlements.ts` gives the monument the first choice of ground: outside the walls the most level of up to 13 places, and if a small town or island has no room, a smaller size. `tools/monumentPlaces.test.ts` checks all 150 on the real map.
+- **Pictures for the other cards (W13):** `packages/ui/src/cardArt.tsx` shows them (`UnitTile`, `UnitPicture`, `BuildingTile`, `BuildingPicture`) and loads the drawings on first use; until then the old icon stands. The drawings are code: `packages/ui/src/unitArt/`, `packages/ui/src/buildingArt/`, `packages/ui/src/illustrations/scenes*.ts` (events) and `packages/ui/src/icons/traitGlyphs.ts` with `traitIcons.ts`. The town's culture sets the style (`settingOfCulture`). Sheets: `tools/unit-sheet.ts`, `tools/building-sheet.ts`. Tests keep them distinct.
+- **Download size:** the page's own copy of `regions.json` leaves out the neighbour lists, which only the worker needs (`pageWithoutLanes` in `packages/app/vite.config.ts`, about 170 KB).

@@ -7,7 +7,6 @@ import { esc, hashString, seeded } from '../portraits/color.ts';
 import { Pen } from '../illustrations/pen.ts';
 import { SETTING_STYLE, type ArtSetting } from '../illustrations/settings.ts';
 import { B, INK, L, MH, MW, R, T, darken, f, glow, lighten, type Art } from './kit.ts';
-import { MONUMENT_ART } from './art.ts';
 
 /** What one picture is made of, from back to front. */
 export interface Scene {
@@ -25,6 +24,8 @@ export interface Scene {
   box: readonly [number, number, number, number];
   /** The part that breaks when it is damaged (else the whole). */
   tear?: readonly [number, number, number, number];
+  /** Damaged, it is scorched but not cracked (figures cut in the living rock). */
+  uncracked?: boolean;
 }
 
 export interface MonumentArt {
@@ -37,6 +38,10 @@ export type MonumentRank = 'local' | 'regional' | 'realm';
 export interface CardState {
   stage: 0 | 1 | 2 | 3;
   damaged?: boolean;
+  /** It stood already in 1000 and is not restored yet: whole but weathered. */
+  old?: boolean;
+  /** Work is under way on it (old ones are drawn in scaffolding then). */
+  busy?: boolean;
 }
 
 const FRAME: Record<MonumentRank, { band: string; rim: string; gem: string }> = {
@@ -135,7 +140,12 @@ function breach(
 }
 
 /** Soft smoke drifting from the breach, soot, cracks, and fallen stone at the foot. */
-function ruin(a: Art, [x0, y0, x1, y1]: Scene['box'], [sx, sy]: [number, number]): string {
+function ruin(
+  a: Art,
+  [x0, y0, x1, y1]: Scene['box'],
+  [sx, sy]: [number, number],
+  cracks: boolean,
+): string {
   const [w, h] = [x1 - x0, y1 - y0];
   let out = '';
   for (let i = 0; i < 9; i++) {
@@ -149,7 +159,7 @@ function ruin(a: Art, [x0, y0, x1, y1]: Scene['box'], [sx, sy]: [number, number]
       0.62 - t * 0.36,
     );
   }
-  for (let i = 0; i < 2; i++) {
+  for (let i = 0; cracks && i < 2; i++) {
     const cx = x0 + w * (0.4 + 0.2 * i);
     const cy = y0 + h * (0.62 + 0.08 * i);
     out += a.p.line(
@@ -197,7 +207,12 @@ function ramp(a: Art, [x0, , x1, y1]: Scene['box'], top: number): string {
   );
 }
 
-export const hasMonumentArt = (id: string): boolean => id in MONUMENT_ART;
+/** The pictures loaded so far (see load.ts). */
+const LOADED = new Map<string, MonumentArt>();
+export function registerMonumentArt(art: Readonly<Record<string, MonumentArt>>): void {
+  for (const id of Object.keys(art)) LOADED.set(id, art[id]!);
+}
+export const hasMonumentArt = (id: string): boolean => LOADED.has(id);
 
 /** The card's picture as an SVG string, `width` pixels wide (420 : 250). */
 export function monumentCardSvg(
@@ -207,9 +222,9 @@ export function monumentCardSvg(
   width = 420,
   label = '',
 ): string {
-  const art = MONUMENT_ART[id];
+  const art = LOADED.get(id);
   if (!art) return '';
-  const uid = `mo${hashString(`${id}${state.stage}${state.damaged ? 'd' : ''}`).toString(36)}`;
+  const uid = `mo${hashString(`${id}${state.stage}${state.damaged ? 'd' : ''}${state.old ? 'o' : ''}${state.busy ? 'b' : ''}`).toString(36)}`;
   const p = new Pen(uid);
   const r = seeded(hashString(`${id}|monument`));
   const a: Art = {
@@ -226,7 +241,14 @@ export function monumentCardSvg(
   const s = art.draw(a);
   const [, y0, , y1] = s.box;
   let main = s.main;
-  if (state.stage < 3) {
+  if (state.stage < 3 && state.old && !state.damaged) {
+    const worn = p.id('worn');
+    p.defs.push(
+      `<filter id="${worn}" x="0" y="0" width="1" height="1"><feColorMatrix type="matrix" values="0.6 0.2 0.05 0 0 0.14 0.66 0.06 0 0 0.12 0.2 0.46 0 0 0 0 0 1 0"/></filter>`,
+    );
+    main = `<g filter="url(#${worn})">${s.main}</g>`;
+    if (state.busy) main += scaffold(a, s.box, y0 + (y1 - y0) * 0.4);
+  } else if (state.stage < 3 && !state.damaged) {
     const share = state.stage === 0 ? 0 : state.stage === 1 ? 0.3 : 0.68;
     const cut = y1 - (y1 - y0) * share;
     const clip = p.id('cut');
@@ -257,7 +279,7 @@ export function monumentCardSvg(
       `<mask id="${soot}" maskUnits="userSpaceOnUse" x="0" y="0" width="${MW}" height="${MH}"><path d="${b.edge}" fill="none" stroke="#777" stroke-width="30" stroke-linejoin="round"/><path d="${b.edge}" fill="none" stroke="#eee" stroke-width="11" stroke-linejoin="round"/><path d="${b.path}" fill="#000"/></mask>`,
       `<filter id="${dark}" x="0" y="0" width="1" height="1"><feColorMatrix type="matrix" values="0.16 0.1 0 0 0.04 0.1 0.12 0 0 0.03 0.08 0.08 0.04 0 0.02 0 0 0 1 0"/></filter>`,
     );
-    main = `<g mask="url(#${hole})">${s.main}</g><g mask="url(#${soot})"><g filter="url(#${dark})">${s.main}</g></g>${ruin(a, s.tear ? [s.tear[0], s.tear[1], s.tear[2], y1] : s.box, b.at)}`;
+    main = `<g mask="url(#${hole})">${s.main}</g><g mask="url(#${soot})"><g filter="url(#${dark})">${s.main}</g></g>${ruin(a, s.tear ? [s.tear[0], s.tear[1], s.tear[2], y1] : s.box, b.at, !s.uncracked)}`;
   }
   const clip = p.id('clip');
   const glow = p.id('light');

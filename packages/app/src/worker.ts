@@ -121,6 +121,9 @@ import {
   turnsForYears,
   halfYearsPerTurn,
   recruitCost,
+  shipCutBp,
+  cutBy,
+  effect,
 } from '@anno/sim';
 import {
   dealOptions,
@@ -173,6 +176,8 @@ import {
 } from './staticData.ts';
 import { factionColor, INDEPENDENT_COLOR, setColourBlind } from './colors.ts';
 import { knowsTown, mapKnowledge, seenBy } from './workerVis.ts';
+import type { SettlementLook } from '@anno/render';
+import { townWonder, wondersView, wonderUpkeepYear } from './workerMonuments.ts';
 import { chronicleStart, chronicleView, recordChronicle } from './chronicle.ts';
 import { achievementFacts, humanRealms, metAchievements } from './achievements.ts';
 import type { HallFacts } from './hall.ts';
@@ -689,7 +694,7 @@ function view(): WorkerGameView {
     const f = p.factionId;
     if (!f || !s.factions[f] || factions[f]) continue;
     const canTrade = (a: string, b: string) => tradeAllowed(s, a, b);
-    const parts = { towns: 0, garrisons: 0, armies: 0, agents: 0, size: 0 };
+    const parts = { towns: 0, garrisons: 0, armies: 0, agents: 0, size: 0, wonders: 0 };
     let held = 0;
     for (const id of settlementsOf(s.settlements, f)) {
       const town = perTurn(
@@ -704,8 +709,11 @@ function view(): WorkerGameView {
       );
       income[f] = (income[f] ?? 0) + town;
       expenses[f] = (expenses[f] ?? 0) + garrison;
+      const wonder = perTurn(wonderUpkeepYear(world, s, id), s.meta.pacing, s.meta.turn);
+      expenses[f] += wonder;
       parts.towns += town;
       parts.garrisons += garrison;
+      parts.wonders += wonder;
       if (!s.settlements[id]!.dormant) held++;
     }
     // Field armies and agents cost upkeep too.
@@ -884,6 +892,7 @@ const ORDER_PART_SIGNS: readonly [string, 1 | -1][] = [
   ['calm', 1],
   ['holy', 1],
   ['church', 1],
+  ['wonders', 1],
 ];
 
 /** Phase 12b: which buildings (and technologies) give a town its order, largest first. */
@@ -901,6 +910,24 @@ function buildingOrderSources(
   const tech = st.techBonus?.['orderBp'] ?? 0;
   if (tech) out.push({ label: '@tech', value: tech });
   return out.sort((a, b) => b.value - a.value || (a.label < b.label ? -1 : 1));
+}
+
+/** Phase 19: how far the town's monument has risen, for the map (work under way shows its stage). */
+function monumentLook(st: GameState['settlements'][string], id: string) {
+  const m = world.monumentAt[id];
+  const now = st.monument;
+  if (!m || !now) return {};
+  const stage = now.works?.kind === 'build' ? Math.min(2, now.stage + 1) : now.stage;
+  if (stage < 1) return {};
+  return {
+    monument: {
+      id: m.id,
+      stage: stage as 1 | 2 | 3,
+      ...(now.damaged ? { damaged: true } : {}),
+      ...(m.standing ? { old: true } : {}),
+      ...(now.works ? { busy: true } : {}),
+    },
+  };
 }
 
 function settlementDetail(id: string) {
@@ -1003,9 +1030,11 @@ function settlementDetail(id: string) {
       farming: pt(inc.farming),
       mining: pt(inc.mining),
       pilgrims: pt(inc.pilgrims),
+      visitors: pt(inc.visitors),
       corruption: pt(inc.corruption),
       upkeep: pt(upkeep),
-      net: pt(inc.net) - pt(upkeep),
+      wonder: pt(wonderUpkeepYear(world, s, id)),
+      net: pt(inc.net) - pt(upkeep) - pt(wonderUpkeepYear(world, s, id)),
     },
     religions: sortedIds(st.religion)
       .map((r) => ({ id: r, name: religionById.get(r)?.name ?? r, bp: st.religion[r]! }))
@@ -1023,6 +1052,7 @@ function settlementDetail(id: string) {
       ),
       demolishBlocked: demolishCheck(world, st, c),
     })),
+    wonder: townWonder(world, s, id, playerFaction()),
     buildQueue: st.buildQueue.map((q) => ({
       chain: q.chain,
       name: chainName(q.chain),
@@ -1068,7 +1098,9 @@ function settlementDetail(id: string) {
             category: buildingById.get(o.chain)?.category ?? 'economy',
             effects: effectsOf(o.chain, o.level),
             ok: o.ok && s.factions[st.owner]!.treasury >= o.cost,
-            cost: o.ok ? o.cost : buildingLevelCost(world, o.chain, o.level),
+            cost: o.ok
+              ? o.cost
+              : cutBy(buildingLevelCost(world, o.chain, o.level), effect(world, st, 'buildCostBp')),
             turns: o.ok ? o.turns : 0,
             reason: o.ok
               ? s.factions[st.owner]!.treasury >= o.cost
@@ -1125,7 +1157,13 @@ function settlementDetail(id: string) {
             s.factions[st.owner]?.techs ?? [],
           );
           // What this realm pays (less on Easy, or when joining a sanctioned war).
-          const price = recruitCost(world, s, st.owner, u.cost);
+          const price = recruitCost(
+            world,
+            s,
+            st.owner,
+            u.cost,
+            shipCutBp(world, st, world.units[u.id] ?? u),
+          );
           const affordable = s.factions[st.owner]!.treasury >= price;
           return {
             unit: u.id,
@@ -2033,6 +2071,8 @@ const api = {
   ambitions: () => ambitionsView(world, game(), playerFaction()),
   /** Phase 18b: the Religion window, and the faith most people follow in every town. */
   religion: () => religionView(world, game(), playerFaction()),
+  /** Phase 19: the Wonders window. */
+  wonders: () => wondersView(world, game(), playerFaction()),
   faithMap: () => faithMap(world, game()),
 
   court: (faction?: string) =>
@@ -2066,6 +2106,7 @@ const api = {
       constructing: boolean;
       sackedYearsAgo?: number;
       prosperity: number;
+      monument?: NonNullable<SettlementLook['monument']>;
     }
   > {
     const s = game();
@@ -2079,6 +2120,7 @@ const api = {
         constructing: boolean;
         sackedYearsAgo?: number;
         prosperity: number;
+        monument?: NonNullable<SettlementLook['monument']>;
       }
     > = {};
     for (const id of sortedIds(s.settlements)) {
@@ -2097,6 +2139,7 @@ const api = {
         buildings: { ...st.buildings },
         constructing: st.buildQueue.length > 0,
         ...(sacked !== undefined ? { sackedYearsAgo: sacked } : {}),
+        ...monumentLook(st, id),
         // How busy its fields, quay and market look (Phase 14a, display only).
         prosperity: prosperity(
           {

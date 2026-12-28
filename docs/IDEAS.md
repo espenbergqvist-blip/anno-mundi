@@ -60,3 +60,6 @@ Ideas that are out of scope for the current phase. Each needs owner approval bef
 - **Speed pass 3 leftovers (22 December 2026):**
   - *The first Diplomacy opening:* about 130 ms of screen work against 52–60 ms for later ones; the extra is drawing the 3D map behind the window. Pausing the map's redraw while a full window covers it would remove it.
   - *3D panning on slow processors:* three.js still visits and draws every small map object each frame (a third of a frame at CPU ×4). Merging town models, army figures and markers into a few instanced meshes per kind would cut it further.
+- **From Phase 19 (28 December 2026):**
+  - *Computer realms hoard coin:* in 500-year games a middle realm holds about 25 million coin by 1450, wonders or not. They could spend on armies, gifts or patronage.
+  - *Wonders in independent towns* are never worked on, since those towns keep no accounts; one could rise there by itself when history says so.

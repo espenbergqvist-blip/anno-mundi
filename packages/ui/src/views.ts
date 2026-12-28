@@ -1,5 +1,6 @@
 /** View models the UI renders. app builds these from sim state and static data. */
-import type { EventPicture } from './illustrations/settings.ts';
+import type { WonderView } from './monuments/view.ts';
+import type { ArtSetting, EventPicture } from './illustrations/settings.ts';
 
 export type Season = 'summer' | 'winter' | null;
 
@@ -35,6 +36,8 @@ export interface SettlementView {
   onRiver: boolean;
   isCapital: boolean;
   greatCity: boolean;
+  /** Phase 19 (W13): the style its buildings are drawn in, from the town's culture. */
+  artSetting?: ArtSetting;
   foundedYear: number | null;
   lat: number;
   lon: number;
@@ -68,7 +71,15 @@ export interface FactionSummaryView {
   expensesPerTurn: number;
   /** Phase 12b: per-turn sources of the income and expenses. */
   parts?:
-    { towns: number; garrisons: number; armies: number; agents: number; size?: number } | undefined;
+    | {
+        towns: number;
+        garrisons: number;
+        armies: number;
+        agents: number;
+        size?: number;
+        wonders?: number;
+      }
+    | undefined;
 }
 
 export interface OrderView {
@@ -94,6 +105,9 @@ export interface IncomeView {
   pilgrims: number;
   corruption: number;
   upkeep: number;
+  /** Phase 19: coin from visitors to the town's wonder, and what it costs to keep. */
+  visitors?: number;
+  wonder?: number;
   net: number;
 }
 
@@ -177,6 +191,8 @@ export interface SettlementEconomyView {
     /** Why it cannot be torn down, or null. */
     demolishBlocked?: string | null;
   }[];
+  /** Phase 19: the town's great building, if it has one. */
+  wonder?: WonderView | null;
   buildQueue: {
     chain: string;
     name: string;
@@ -405,6 +421,7 @@ export interface SummaryLineView {
   kind:
     | 'income'
     | 'building'
+    | 'wonder'
     | 'unit'
     | 'tier'
     | 'riot'

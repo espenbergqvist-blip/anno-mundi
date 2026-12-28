@@ -11,6 +11,8 @@ export interface EconomyActions {
   onCancelBuild: (index: number) => void;
   /** Phase 8 (owner request): tear down the top level of a building. */
   onDemolish?: ((chain: string) => void) | undefined;
+  /** Phase 19: work on the town's wonder. */
+  onWonder?: ((action: 'build' | 'repair' | 'undo') => void) | undefined;
   onRecruit: (unit: string) => void;
   onCancelRecruit: (index: number) => void;
   /** Phase 3: march the chosen garrison units out as a new army. */

@@ -15,13 +15,11 @@ import {
   eaves,
   f,
   folk,
-  gableFront,
   gableRoof,
   glow,
   ground,
   grove,
   lighten,
-  merlons,
   mist,
   moon,
   peaks,
@@ -901,5 +899,3 @@ export const SAMPLE_ART: Readonly<Record<string, MonumentArt>> = {
   forbidden_city: forbiddenCity,
   nan_madol: nanMadol,
 };
-void gableFront;
-void merlons;

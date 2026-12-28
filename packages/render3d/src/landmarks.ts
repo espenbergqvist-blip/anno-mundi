@@ -2139,11 +2139,17 @@ export function landmarksOf(
   faith: string,
   /** Entries (by their order) whose place a monument of the game has taken (Phase 19). */
   taken: readonly number[] = [],
+  /**
+   * The monument has not been raised in this game: what it was to become does not rise by itself
+   * in its historical year, and what stood on the site before it stays.
+   */
+  unbuilt = false,
 ): Landmark[] {
   let centred = false;
   return (LANDMARKS[id] ?? []).filter((l, i) => {
-    if (taken.includes(i)) return false;
-    if ((l.from ?? 0) > year || (l.until ?? 9999) < year) return false;
+    const its = taken.includes(i);
+    if (its && (!unbuilt || (l.from !== undefined && l.until === undefined))) return false;
+    if ((l.from ?? 0) > year || (!its && (l.until ?? 9999) < year)) return false;
     if (l.faiths && !l.faiths.includes(faith)) return false;
     if (l.at === 'centre') {
       if (centred) return false;

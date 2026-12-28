@@ -95,6 +95,15 @@ export {
   type RulingSectionView,
   type Say,
 } from './Rulings.tsx';
+export {
+  WonderCard,
+  WonderMoment,
+  WondersWindow,
+  datesText as wonderDates,
+  stateText as wonderStateText,
+  type WonderAction,
+} from './monuments/Wonder.tsx';
+export type { WonderEffectView, WonderState, WonderView } from './monuments/view.ts';
 export { AmbitionsWindow, type AmbitionsView } from './Ambitions.tsx';
 export { EndScreen } from './EndScreen.tsx';
 export {
@@ -133,3 +142,4 @@ export {
   type RulerInfo,
 } from './portraits/PortraitOf.tsx';
 export { portraitSpec, portraitSvg, type PortraitInput } from './portraits/portrait.ts';
+export { setCardArtSources, settingOfCulture } from './cardArt.tsx';

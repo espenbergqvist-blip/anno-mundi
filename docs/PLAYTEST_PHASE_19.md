@@ -1,0 +1,35 @@
+# Playtest checklist: Phase 19 (wonders of the world)
+
+About 20 minutes. The rules changed in this phase. Old saves still load: ancient wonders appear in their towns by themselves, and nothing of yours is lost.
+
+## Open the game
+1. Open the public game page in Chrome and reload it once (**Cmd+R**).
+2. Press **Continue** to open your long campaign. Look at your treasury and towns: they are as you left them.
+
+## A. The Wonders window (4 min)
+3. Press **Z**, or click **Wonders** in the top bar. You see a card for every wonder in lands you know.
+4. Try the filters for region, reach and state. Wonders in lands you have not met are only counted, not shown.
+5. Click a card, then **Show on the map**. The window closes and the map moves to the town.
+
+## B. On the map (3 min)
+6. Zoom in on a town with a small gem on its name plate. The gem's colour shows the reach (its town, the towns around it, the whole realm); a filled gem is a finished wonder.
+7. Close to the town you see the building itself. An ancient one is weathered until you restore it.
+8. To hide the gems: **Settings**, then untick **Mark towns with a wonder on the map**.
+
+## C. Raising a wonder (6 min)
+9. Open one of your towns that has a wonder. Its card stands above **Buildings** and gives the price, the years and what it does.
+10. Click the button (**Lay the foundations**, or **Begin the restoration** for an ancient one). The coin for the first stage goes at once and scaffolding appears on the map. Your ordinary buildings go on beside it.
+11. Changed your mind? **Take back the order** returns the coin in the same turn. Between stages you can wait as long as you like: a finished stage is never lost, and the next one is paid only when you start it. A siege or unrest in the town stops the work until it ends.
+12. If the button is grey, the card says why in plain words (for example, too early, too little coin, or a faith it does not fit).
+13. End turns until a stage is finished. The turn report and the **Chronicle** tell of it. When the last stage is done, the wonder fills the screen; press **Esc** or click to go on.
+
+## D. What it does (3 min)
+14. Hover over public order, income and growth in that town: the wonder has its own line.
+15. Hover over the expenses in the top bar: the upkeep of your wonders has its own line.
+
+## E. Losing one (2 min)
+16. If a town with a wonder is sacked, the wonder is damaged and brings nothing until **Repair it** on the same card is done.
+
+## F. New pictures on the other cards (2 min)
+17. Open a town and hover over buildings and soldiers in the lists. Most now have a picture of their own.
+18. Open a ruler and look at the traits, and watch the event cards as they come: far fewer share a picture.

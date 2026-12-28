@@ -1,5 +1,6 @@
 /**
- * The 25 scene templates for event pictures. Each draws the whole painted area (ground, land,
+ * The first 25 scene templates for event pictures (the 80 later ones are in scenesCourt.ts,
+ * scenesLand.ts and scenesWater.ts). Each draws the whole painted area (ground, land,
  * buildings, people) for one event in its setting; frame and outline are added by
  * illustration.ts. Plague, famine and war are shown with restraint: quiet towns, empty fields,
  * armies on the march seen at a distance; never wounds, bodies or suffering faces.
@@ -33,7 +34,6 @@ import {
   sheep,
   ship,
   sky,
-  snowCaps,
   star,
   sun,
   tent,
@@ -42,6 +42,10 @@ import {
   yurt,
   type Ctx,
 } from './kit.ts';
+import { snowPeaks } from './sceneKit.ts';
+import * as court from './scenesCourt.ts';
+import * as landScenes from './scenesLand.ts';
+import * as waterScenes from './scenesWater.ts';
 import { SETTING_STYLE, type EventScene, type HeadKind } from './settings.ts';
 
 const HORSE_COLS = ['#8a5a34', '#5a3a26', '#c9b8a0', '#3a2a22', '#a07a4a'];
@@ -56,8 +60,9 @@ function trees(c: Ctx, xs: readonly number[], y: number, h: number): string {
 function land(c: Ctx, horizon = 112, o: { mountains?: boolean; snow?: boolean } = {}): string {
   let out = sky(c);
   if (o.mountains) {
-    out += mountains(c, horizon + 8, c.s.far, 5, 70);
-    if (o.snow) out += snowCaps(c, horizon + 8, 70);
+    out += o.snow
+      ? snowPeaks(c, horizon + 8, c.s.far, 5, 70)
+      : mountains(c, horizon + 8, c.s.far, 5, 70);
   } else out += hills(c, horizon - 6, c.s.far, { bumps: 3, amp: 18, strata: false });
   out += hills(c, horizon + 10, c.s.hill, { bumps: 4, amp: 12 });
   out += hills(c, horizon + 40, o.snow ? '#eceae2' : c.s.earth, {
@@ -1044,8 +1049,7 @@ function caravan(c: Ctx): string {
   const andes = m === 'llamas';
   let out = sky(c);
   if (andes) {
-    out += mountains(c, 120, c.s.far, 4, 80);
-    out += snowCaps(c, 120, 80);
+    out += snowPeaks(c, 120, c.s.far, 4, 80);
   } else out += hills(c, 110, c.s.far, { bumps: 4, amp: 18, strata: false });
   out += hills(c, 130, c.s.earth, { bumps: 3, amp: 10 });
   out += p.shape(`M${X0} 176 Q210 150 ${X1} 160 V170 Q210 162 ${X0} ${Y1} Z`, '#d8c49a', {
@@ -1335,4 +1339,84 @@ export const SCENES: Record<EventScene, (c: Ctx) => string> = {
   new_lands: newLands,
   voyage,
   divided,
+  moot_tree: court.mootTree,
+  thing_rock: court.thingRock,
+  relic_oath: court.relicOath,
+  investiture: court.investiture,
+  seal_document: court.sealDocument,
+  twin_halls: court.twinHalls,
+  roofless_palace: court.rooflessPalace,
+  savanna_court: court.savannaCourt,
+  mat_house: court.matHouse,
+  charter_reading: court.charterReading,
+  boundary_stone: court.boundaryStone,
+  great_estate: court.greatEstate,
+  tutor_garden: court.tutorGarden,
+  church_interior: court.churchInterior,
+  building_yard: court.buildingYard,
+  temple_ramp: court.templeRamp,
+  founding_stone: court.foundingStone,
+  monastery_hill: court.monasteryHill,
+  temple_tank: court.templeTank,
+  mosque_court: court.mosqueCourt,
+  monastery_court: court.monasteryCourt,
+  monks_arrive: court.monksArrive,
+  lecture_hall: court.lectureHall,
+  garden_poet: court.gardenPoet,
+  instruments_table: court.instrumentsTable,
+  covered_market: court.coveredMarket,
+  merchant_street: court.merchantStreet,
+  gold_scales: court.goldScales,
+  horse_fair: court.horseFair,
+  caravan_camp: court.caravanCamp,
+  caravanserai: court.caravanserai,
+  mat_market: court.matMarket,
+  boat_exchange: court.boatExchange,
+  first_fruits: court.firstFruits,
+  shore_watch: landScenes.shoreWatch,
+  mountain_pass: landScenes.mountainPass,
+  ford: landScenes.ford,
+  muster: landScenes.muster,
+  jungle_path: landScenes.junglePath,
+  gate_departure: landScenes.gateDeparture,
+  hilltop_riders: landScenes.hilltopRiders,
+  camp_walls: landScenes.campWalls,
+  royal_tents: landScenes.royalTents,
+  camp_fire: landScenes.campFire,
+  ships_launch: landScenes.shipsLaunch,
+  wall_line: landScenes.wallLine,
+  sledges: landScenes.sledges,
+  river_landing: landScenes.riverLanding,
+  two_hosts: landScenes.twoHosts,
+  city_welcome: landScenes.cityWelcome,
+  felt_circle: landScenes.feltCircle,
+  battlement_view: landScenes.battlementView,
+  kurultai: landScenes.kurultai,
+  wagon_migration: landScenes.wagonMigration,
+  high_pasture: landScenes.highPasture,
+  pyramid_stairs: landScenes.pyramidStairs,
+  granary_queue: landScenes.granaryQueue,
+  harvest: landScenes.harvest,
+  night_fire: landScenes.nightFire,
+  hostel_night: landScenes.hostelNight,
+  granary_row: landScenes.granaryRow,
+  terraces: landScenes.terraces,
+  great_ship: waterScenes.greatShip,
+  strait_patrol: waterScenes.straitPatrol,
+  far_shore: waterScenes.farShore,
+  canoe_yard: waterScenes.canoeYard,
+  canoe_landing: waterScenes.canoeLanding,
+  landfall: waterScenes.landfall,
+  storm_shoals: waterScenes.stormShoals,
+  flood_village: waterScenes.floodVillage,
+  dike_breach: waterScenes.dikeBreach,
+  dike_cut: waterScenes.dikeCut,
+  dry_channel: waterScenes.dryChannel,
+  flood_plain: waterScenes.floodPlain,
+  refugees_dike: waterScenes.refugeesDike,
+  dike_workers: waterScenes.dikeWorkers,
+  sluice: waterScenes.sluice,
+  waterwheel: waterScenes.waterwheel,
+  channels: waterScenes.channels,
+  digging_basin: waterScenes.diggingBasin,
 };

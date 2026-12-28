@@ -6,6 +6,7 @@
  * The inputs are structural (only the fields read here), so the UI never imports the simulation.
  */
 import { GENERIC_GLYPH, GLYPHS } from './glyphs.ts';
+import { TRAIT_ICON } from './traitIcons.ts';
 
 const has = (id: string): string | undefined => (GLYPHS[id] ? id : undefined);
 
@@ -858,9 +859,12 @@ const BY_CATEGORY: Record<string, string> = {
   counsel: 'trait_speech',
 };
 
-export type TraitIconSource = 'retinue' | 'keyword' | 'effects' | 'category' | 'generic';
+export type TraitIconSource = 'own' | 'retinue' | 'keyword' | 'effects' | 'category' | 'generic';
 
 export function resolveTraitIcon(def: TraitLike): { glyph: string; via: TraitIconSource } {
+  // A trait's own drawing first (traitIcons.ts); the rules below serve traits not listed there.
+  const own = has(TRAIT_ICON[def.id] ?? '');
+  if (own) return { glyph: own, via: 'own' };
   const ret = RETINUE[def.id];
   if (ret) return { glyph: ret, via: 'retinue' };
   const labels = [def.name ?? '', ...(def.levels ?? []).map((l) => l.label)]

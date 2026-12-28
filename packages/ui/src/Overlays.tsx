@@ -125,6 +125,7 @@ const MINE_ORDER: readonly SummaryLineView['kind'][] = [
   'revolt',
   'siege',
   'battle',
+  'wonder',
   'starvation',
   'bankruptcy',
   'riot',

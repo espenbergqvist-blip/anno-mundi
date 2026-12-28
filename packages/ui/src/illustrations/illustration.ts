@@ -9,6 +9,8 @@ import { esc, hashString, seeded } from '../portraits/color.ts';
 import { Pen } from './pen.ts';
 import { H, INK, W, X0, X1, Y0, Y1, corners, frame, type Ctx } from './kit.ts';
 import { SCENES } from './scenes.ts';
+import { EVENT_LOOK } from './lights.ts';
+import { lightOver } from './sceneKit.ts';
 import { SETTING_STYLE, type EventPicture } from './settings.ts';
 
 export {
@@ -24,14 +26,18 @@ export {
 export function eventPictureSvg(pic: EventPicture, width = 420, label = ''): string {
   const uid = `ev${hashString(pic.event).toString(36)}`;
   const p = new Pen(uid);
+  const look = EVENT_LOOK[pic.event];
+  const style = SETTING_STYLE[pic.setting];
   const c: Ctx = {
     p,
-    s: SETTING_STYLE[pic.setting],
+    s: look?.sky ? { ...style, sky: look.sky } : style,
     setting: pic.setting,
     pic,
     r: seeded(hashString(`${pic.event}|picture`)),
   };
-  const body = SCENES[pic.scene](c);
+  const scene = SCENES[pic.scene](c);
+  // The hour and the weather of this event, if it has any of its own.
+  const body = look?.light ? scene + lightOver(c, look.light) : scene;
   const clip = p.id('clip');
   // Phase 18e: one light over the whole scene, from the upper left, falling away at the corners.
   const glow = p.id('glow');

@@ -24,6 +24,8 @@ import {
   resolveTraitIcon,
   type TraitLike,
 } from './iconFor.ts';
+import { TRAIT_GLYPHS } from './traitGlyphs.ts';
+import { TRAIT_ICON } from './traitIcons.ts';
 
 const DATA = join(import.meta.dirname, '../../../../data');
 const json = <T>(rel: string): T => JSON.parse(readFileSync(join(DATA, rel), 'utf8')) as T;
@@ -266,6 +268,30 @@ describe('every entity has a fitting icon', () => {
     expect(by('li_seasonal_camps')).toBe('bld_yurt');
     expect(by('chinese_upright_magistrate')).toBe('trait_scales');
     expect(by('physician')).toBe('bld_hospital');
+  });
+
+  it('traits: many different drawings, few traits to each (Phase 19, W13)', () => {
+    const byGlyph = new Map<string, string[]>();
+    for (const t of traits) {
+      const glyph = iconForTrait(t);
+      byGlyph.set(glyph, [...(byGlyph.get(glyph) ?? []), t.id]);
+    }
+    // Counted by the drawing itself: two ids with the same markup are one design.
+    const designs = new Set([...byGlyph.keys()].map((id) => GLYPHS[id]));
+    expect(designs.size).toBe(byGlyph.size);
+    expect(designs.size).toBeGreaterThanOrEqual(200);
+    for (const [glyph, ids] of byGlyph)
+      expect(ids.length, `${glyph}: ${ids.join(', ')}`).toBeLessThanOrEqual(5);
+  });
+
+  it('traits: the list of drawings names real traits and real glyphs, and wastes none', () => {
+    const known = new Set(traits.map((t) => t.id));
+    for (const [id, glyph] of Object.entries(TRAIT_ICON)) {
+      expect(known.has(id), id).toBe(true);
+      expect(exists(glyph), `${id}: ${glyph}`).toBe(true);
+    }
+    const used = new Set(Object.values(TRAIT_ICON));
+    expect(Object.keys(TRAIT_GLYPHS).filter((g) => !used.has(g))).toEqual([]);
   });
 
   it('agents, statuses and stat glyphs exist', () => {

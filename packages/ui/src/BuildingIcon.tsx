@@ -162,7 +162,7 @@ export function Tile({
   );
   // The card is placed on the screen (fixed), under the tile and kept inside the window, so the
   // panel's scrolling never cuts it off.
-  const [at, setAt] = useState<{ left: number; top: number } | null>(null);
+  const [at, setAt] = useState<{ left: number; top?: number; bottom?: number } | null>(null);
   const show = (el: HTMLElement) => {
     const r = el.getBoundingClientRect();
     const width = 240;
@@ -171,7 +171,10 @@ export function Tile({
       Math.min(window.innerWidth - width - 8, r.left + r.width / 2 - width / 2),
     );
     const below = r.bottom + 4;
-    setAt({ left, top: below + 180 > window.innerHeight ? Math.max(8, r.top - 184) : below });
+    // Above the tile when there is little room below it, whatever the card's height.
+    if (below + 300 > window.innerHeight && r.top > window.innerHeight / 2)
+      setAt({ left, bottom: window.innerHeight - r.top + 4 });
+    else setAt({ left, top: below });
   };
   // Owner bug report (December 2026): a card sometimes stayed open after the pointer moved away.
   // The browser can miss "mouse left" when the tile changes under the pointer (a click that starts
@@ -239,7 +242,7 @@ export function Tile({
     : {};
   const card =
     info && at ? (
-      <span className={styles.tileCard} role="tooltip" style={{ left: at.left, top: at.top }}>
+      <span className={styles.tileCard} role="tooltip" style={at}>
         {info}
       </span>
     ) : null;

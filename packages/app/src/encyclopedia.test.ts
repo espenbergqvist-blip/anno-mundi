@@ -4,6 +4,7 @@ import {
   buildings,
   cultures,
   factions,
+  monuments,
   religions,
   sources,
   technologies,
@@ -22,6 +23,7 @@ describe('encyclopedia', () => {
     ['religions', religions],
     ['units', units],
     ['buildings', buildings],
+    ['wonders', monuments],
     ['technologies', technologies],
     ['sources', sources],
   ] as const)('%s: every data record has an entry', (section, records) => {

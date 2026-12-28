@@ -4,7 +4,13 @@
  * Nothing here is written by hand: a new data record appears automatically.
  */
 import type { Provenance } from '@anno/sim';
-import { effectText, t, type EncyclopediaEntryView, type EncyclopediaSectionView } from '@anno/ui';
+import {
+  effectText,
+  t,
+  wonderDates,
+  type EncyclopediaEntryView,
+  type EncyclopediaSectionView,
+} from '@anno/ui';
 import {
   authorities,
   balanceArray,
@@ -14,6 +20,7 @@ import {
   factions,
   faithForms,
   holySites,
+  monuments,
   religions,
   claimants,
   movementDefs,
@@ -279,6 +286,29 @@ function techEntries(): EncyclopediaEntryView[] {
     .sort(byName);
 }
 
+/** Phase 19: the 150 great buildings, with where they stand and what is known of their dates. */
+function wonderEntries(): EncyclopediaEntryView[] {
+  return monuments
+    .map((m) => ({
+      id: m.id,
+      name: m.name,
+      subtitle: `${t(`wonder.rank.${m.rank}`)} · ${t(`wonder.region.${m.region}`)}`,
+      facts: [
+        ...(m.localName ? [{ label: t('ency.localName'), value: m.localName.name }] : []),
+        { label: t('ency.town'), value: placeName(m.settlement) },
+        { label: t('ency.built'), value: wonderDates({ ...m, approx: m.datesApprox }) },
+        {
+          label: t('ency.standing1000'),
+          value: yes(m.standing),
+        },
+        { label: t('ency.faiths'), value: list(m.faiths.map(religionName)) },
+      ],
+      text: `${m.history} ${m.why}`,
+      provenance: prov(m.provenance),
+    }))
+    .sort(byName);
+}
+
 function sourceEntries(): EncyclopediaEntryView[] {
   return sources
     .map((s) => ({
@@ -306,6 +336,7 @@ export function encyclopedia(): EncyclopediaSectionView[] {
     { id: 'religions', title: t('ency.section.religions'), entries: religionEntries() },
     { id: 'units', title: t('ency.section.units'), entries: unitEntries() },
     { id: 'buildings', title: t('ency.section.buildings'), entries: buildingEntries() },
+    { id: 'wonders', title: t('wonder.title'), entries: wonderEntries() },
     { id: 'technologies', title: t('ency.section.technologies'), entries: techEntries() },
     {
       id: 'sources',

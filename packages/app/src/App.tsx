@@ -10,6 +10,7 @@ import {
   type MapClick,
   type MapInput,
   type MapView,
+  type Marker,
   type SettlementLook,
 } from '@anno/render';
 import {
@@ -46,6 +47,8 @@ import {
   AmbitionsWindow,
   FaithLegend,
   ReligionWindow,
+  WonderMoment,
+  WondersWindow,
   type ReligionView,
   type AmbitionsView,
   Ledger,
@@ -140,6 +143,8 @@ import {
   setRulerSource,
   type RulerInfo,
   setKeyNames,
+  setCardArtSources,
+  settingOfCulture,
 } from '@anno/ui';
 import {
   applyUpdate,
@@ -227,6 +232,8 @@ import {
   regionSettlement,
   regions,
   religionById,
+  monumentById,
+  monumentOfTown,
   scenario,
   scenarios,
   cinematics,
@@ -240,6 +247,7 @@ import {
 } from './staticData.ts';
 import { courtLines, diplomacyLines } from './court.ts';
 import { pickCinematic } from './cinematics.ts';
+import type { WondersView } from './workerMonuments.ts';
 import { GREAT_CITY_TIER } from './chronicle.ts';
 import {
   attacksOn,
@@ -295,6 +303,7 @@ type Dialog =
   | 'tech'
   | 'ambitions'
   | 'religion'
+  | 'wonders'
   | 'ledger'
   | 'chronicle'
   | 'encyclopedia'
@@ -327,6 +336,7 @@ function settlementView(id: string, owners: Record<string, string>): SettlementV
     currentOwner: ownerView(owners[id] ?? s.owner1000),
     col: tile.col,
     row: tile.row,
+    artSetting: settingOfCulture(s.culture, cultureById.get(s.culture)?.group ?? ''),
     landForced: tile.landForced,
     fieldProvenance: { ...s.fieldProvenance },
   };
@@ -358,6 +368,60 @@ const nameOf = (id: string) => settlementById.get(id)?.name ?? id;
 const factionName = (id: string) =>
   id === 'independent' ? t('settlement.independent') : (factionById.get(id)?.name ?? id);
 
+/** Phase 19: the mark on the name of a town with a wonder. */
+function wonderMark(id: string, now: SettlementLook['monument']): Pick<Marker, 'wonder'> {
+  const m = monumentOfTown.get(id);
+  if (!m) return {};
+  const rank = m.rank === 'realm' ? 3 : m.rank === 'regional' ? 2 : 1;
+  return { wonder: { rank, done: now?.stage === 3 } };
+}
+function momentView(id: string) {
+  const m = monumentById.get(id)!;
+  return {
+    id: m.id,
+    name: m.name,
+    localName: m.localName && m.localName.name !== m.name ? m.localName.name : null,
+    lang: m.localName?.lang ?? null,
+    region: m.region,
+    rank: m.rank,
+    townName: nameOf(m.settlement),
+    history: m.history,
+  };
+}
+
+/** What the turn report says of the wonders; other realms' only when one is finished. */
+function wonderLine(e: GameEvent, me: string | null): SummaryLineView | null {
+  if (
+    e.type !== 'MonumentBegun' &&
+    e.type !== 'MonumentStage' &&
+    e.type !== 'MonumentRepaired' &&
+    e.type !== 'MonumentTaken'
+  )
+    return null;
+  const p = {
+    settlement: nameOf(e.settlementId),
+    wonder: monumentById.get(e.monument)?.name ?? e.monument,
+  };
+  const line = (key: string, extra: Record<string, string> = {}): SummaryLineView => ({
+    kind: 'wonder',
+    at: e.settlementId,
+    mine: true,
+    text: t(`summary.wonder.${key}`, { ...p, ...extra }),
+  });
+  if (e.type === 'MonumentTaken') {
+    if (e.to !== me && e.from !== me) return null;
+    return line(`${e.to === me ? 'taken' : 'lost'}${e.damaged ? 'Damaged' : ''}`);
+  }
+  if (e.owner !== me)
+    return e.type === 'MonumentStage' && e.stage === 3
+      ? { ...line('doneOther', { owner: factionName(e.owner) }), mine: false, realms: [e.owner] }
+      : null;
+  if (e.type === 'MonumentRepaired') return line('repaired');
+  const what = t(`wonder.stage.${e.stage}`);
+  if (e.type === 'MonumentBegun') return line('begun', { what: what.toLowerCase() });
+  return e.stage === 3 ? line('done') : line('stage', { what: what.toLowerCase() });
+}
+
 /** Turns simulation events into summary lines, the player's own first. */
 function summaryLines(
   events: GameEvent[],
@@ -367,6 +431,8 @@ function summaryLines(
 ): SummaryLineView[] {
   const lines: SummaryLineView[] = militaryLines(events, me, reports, turn);
   for (const e of events) {
+    const wonder = wonderLine(e, me);
+    if (wonder) lines.push(wonder);
     switch (e.type) {
       case 'FactionIncome':
         if (e.factionId === me) {
@@ -514,6 +580,7 @@ function settlementLook(id: string): SettlementLook | undefined {
     port: s.isPort,
     capital: s.isCapital,
     greatCity: s.greatCity,
+    ...(monumentOfTown.has(id) ? { wonder: monumentOfTown.get(id)!.id } : {}),
     religion,
   };
   lookCache.set(id, look);
@@ -535,6 +602,7 @@ function liveLook(
         constructing: boolean;
         sackedYearsAgo?: number;
         prosperity?: number;
+        monument?: SettlementLook['monument'];
       }
     | undefined,
 ): SettlementLook | undefined {
@@ -549,6 +617,7 @@ function liveLook(
     constructing: now.constructing,
     ...(now.sackedYearsAgo !== undefined ? { sackedYearsAgo: now.sackedYearsAgo } : {}),
     ...(now.prosperity !== undefined ? { prosperity: now.prosperity } : {}),
+    ...(now.monument ? { monument: now.monument } : {}),
   };
 }
 
@@ -606,6 +675,9 @@ const realmChoices: RealmChoiceView[] = playableFactions.map((f) => {
 });
 
 /** Phase 11: loading-screen pictures from museum open-access collections. */
+/** Phase 19 (W13): what the drawn soldiers are drawn from. */
+setCardArtSources({ unit: (id) => unitById.get(id) ?? null });
+
 const vignetteFiles = import.meta.glob('../../../data/presentation/vignettes.json', {
   eager: true,
   import: 'default',
@@ -843,6 +915,9 @@ export function App({ map, worker }: { map: MapInput; worker: Comlink.Remote<Wor
   const [faithView, setFaithView] = useState(false);
   const [faiths, setFaiths] = useState<{ town: string; faith: string }[]>([]);
   const [religion, setReligion] = useState<ReligionView | null>(null);
+  const [wonders, setWonders] = useState<WondersView | null>(null);
+  /** Phase 19: wonders of the player's finished this turn, each shown on the whole screen once. */
+  const [moments, setMoments] = useState<string[]>([]);
   const [summary, setSummary] = useState<{
     title: string;
     lines: SummaryLineView[];
@@ -1061,6 +1136,8 @@ export function App({ map, worker }: { map: MapInput; worker: Comlink.Remote<Wor
           const v = await worker.debugWarnCrisis(id);
           if (v) setGame(v);
         },
+        /** Phase 19: the full-screen card of a finished wonder (checks and screenshots). */
+        wonder: (id: string) => setMoments([id]),
         /** Phase 14b: plays the cinematic these events would bring (checks and screenshots). */
         cinematic: (events: GameEvent[], yearBefore?: number, yearAfter?: number, ms?: number) => {
           const g = gameRef.current;
@@ -1184,6 +1261,7 @@ export function App({ map, worker }: { map: MapInput; worker: Comlink.Remote<Wor
                 constructing: boolean;
                 sackedYearsAgo?: number;
                 prosperity?: number;
+                monument?: SettlementLook['monument'];
               }
             >,
           )
@@ -1215,6 +1293,7 @@ export function App({ map, worker }: { map: MapInput; worker: Comlink.Remote<Wor
               ...(flashes[id] ? { flash: flashes[id] } : {}),
               look: withCapital(liveLook(id, now[id]), capitals.has(id)),
               ...(capitals.has(id) ? { emblem: emblemUrl(owner) } : {}),
+              ...(settings.wonderMarks ? wonderMark(id, now[id]?.monument) : {}),
             },
           ];
         }),
@@ -1223,7 +1302,7 @@ export function App({ map, worker }: { map: MapInput; worker: Comlink.Remote<Wor
     return () => {
       live = false;
     };
-  }, [ownersKey, besiegedKey, flashes, mapReady, looksKey]);
+  }, [ownersKey, besiegedKey, flashes, mapReady, looksKey, settings.wonderMarks]);
 
   // 3D map: roads, the travellers on every trade route the player can see, and (with the trade
   // view on, R) the routes themselves.
@@ -1708,6 +1787,15 @@ export function App({ map, worker }: { map: MapInput; worker: Comlink.Remote<Wor
         struckRef.current = resolved ? struckBy(r.events, r.view.playerFactionId) : {};
         const hits = resolved ? attacksOn(r.events, r.view.playerFactionId, r.view.turn) : [];
         setAttacks(hits);
+        setMoments(
+          resolved
+            ? r.events.flatMap((e) =>
+                e.type === 'MonumentStage' && e.stage === 3 && e.owner === r.view.playerFactionId
+                  ? [e.monument]
+                  : [],
+              )
+            : [],
+        );
         // Review B4: the turn replays the player's own orders, so a war they declared during the turn
         // (already shown on its card then) is not announced a second time.
         const wars = resolved
@@ -2537,6 +2625,16 @@ export function App({ map, worker }: { map: MapInput; worker: Comlink.Remote<Wor
     if (dialog === 'religion') void worker.religion().then(setReligion);
   }, [game, dialog, worker]);
 
+  // Phase 19: the Wonders window, kept up to date while it is open.
+  const openWonders = useCallback(async () => {
+    setWonders(await worker.wonders());
+    setDialog('wonders');
+  }, [worker]);
+  useEffect(() => {
+    if (dialog === 'wonders') void worker.wonders().then(setWonders);
+  }, [game, dialog, worker]);
+  const closeMoment = useCallback(() => setMoments((m) => m.slice(1)), []);
+
   const openAmbitions = useCallback(async () => {
     setAmbitions(await worker.ambitions());
     setDialog('ambitions');
@@ -2742,6 +2840,8 @@ export function App({ map, worker }: { map: MapInput; worker: Comlink.Remote<Wor
         void send({ type: 'CancelBuilding', factionId: me, settlementId: sid, index }),
       onDemolish: (chain) =>
         void send({ type: 'DemolishBuilding', factionId: me, settlementId: sid, chain }),
+      onWonder: (action) =>
+        void send({ type: 'WorkOnMonument', factionId: me, settlementId: sid, action }),
       onRecruit: (unit) =>
         void send({ type: 'RecruitUnit', factionId: me, settlementId: sid, unit }),
       onCancelRecruit: (index) =>
@@ -3020,6 +3120,9 @@ export function App({ map, worker }: { map: MapInput; worker: Comlink.Remote<Wor
         break;
       case 'religion':
         if (mine) void openReligion();
+        break;
+      case 'wonders':
+        void openWonders();
         break;
       case 'faithMap':
         setFaithView((v) => !v);
@@ -3333,6 +3436,7 @@ export function App({ map, worker }: { map: MapInput; worker: Comlink.Remote<Wor
       dialog === 'tech' ||
       dialog === 'ambitions' ||
       dialog === 'religion' ||
+      dialog === 'wonders' ||
       dialog === 'ledger' ||
       dialog === 'chronicle' ||
       dialog === 'encyclopedia'
@@ -4144,6 +4248,7 @@ export function App({ map, worker }: { map: MapInput; worker: Comlink.Remote<Wor
           onTech={() => void openTech()}
           onAmbitions={() => void openAmbitions()}
           onReligion={() => void openReligion()}
+          onWonders={() => void openWonders()}
           onLedger={() => void openLedger()}
           onChronicle={() => void openChronicle()}
           onEncyclopedia={() => setDialog('encyclopedia')}
@@ -4441,6 +4546,20 @@ export function App({ map, worker }: { map: MapInput; worker: Comlink.Remote<Wor
           }}
           onClose={() => setDialog(null)}
         />
+      )}
+      {dialog === 'wonders' && wonders && (
+        <WondersWindow
+          rows={wonders.rows}
+          hidden={wonders.hidden}
+          onShow={(id) => {
+            setDialog(null);
+            pickSettlement(id);
+          }}
+          onClose={() => setDialog(null)}
+        />
+      )}
+      {moments[0] && !cine && !handover && inGame && monumentById.get(moments[0]) && (
+        <WonderMoment key={moments[0]} w={momentView(moments[0])} onClose={closeMoment} />
       )}
       {dialog === 'ambitions' && ambitions && (
         <AmbitionsWindow v={ambitions} onClose={() => setDialog(null)} />

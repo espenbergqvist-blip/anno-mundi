@@ -128,6 +128,7 @@ describe('Chronicle text (Phase 13b)', () => {
       'rival',
       'healed',
       'converted',
+      'wonder',
     ];
     const v = view([]);
     for (const kind of kinds) {
@@ -142,6 +143,7 @@ describe('Chronicle text (Phase 13b)', () => {
         n: 2,
         ...(kind === 'era' ? { a: 'high' } : {}),
         ...(kind === 'goal' ? { b: '50' } : {}),
+        ...(kind === 'wonder' ? { b: 'leaning_tower', c: 'taken' } : {}),
       });
       expect(variantKey(e).startsWith(kind)).toBe(true);
       const text = entryClause(e, v);

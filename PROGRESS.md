@@ -1,7 +1,14 @@
 # PROGRESS
 
 ## Current phase
-**Phase 18, "Faith and Splendour"** (owner request, 26 December 2026; prompt `docs/PHASE18_PROMPT.md`, plan `docs/PHASE18_PLAN.md`). **All five parts are live (26 December 2026)**: the owner asked for them to be finished and published overnight without stopping between parts. Tags `phase-18a` to `phase-18e`. The five parts: 18a land, water, light · 18b religious leaders and holy sites · 18c towns and landmarks · 18d holy wars and reform · 18e armies, ships, effects.
+**Phase 19, "Wonders of the World"** (owner request, 28 December 2026; prompt `docs/PHASE19_PROMPT.md`, plan `docs/PHASE19_PLAN.md`, playtest `docs/PLAYTEST_PHASE_19.md`, report `docs/PHASE19_REPORT.md`, pictures `docs/mockups/phase19/`, notes `docs/ARCHITECTURE.md` §49). The owner asked for it to be finished and published without supervision.
+- 150 towns have a monument, raised or restored in three paid stages; each has its own model and card. Effects are local (110), regional (28) or realm-wide (12). Computer realms build them too.
+- **Prices raised** from the agreed 60,000 / 150,000 / 400,000 to 150,000 / 400,000 / 1,000,000: at the first prices nearly all stood by 1150.
+- W13: every building (228) and kind of troops (459) has its own picture; traits 63 → 290 drawings; event scenes 25 → 104.
+- **Save format 30**, migration and format-29 fixture. Golden hash e84ffaee66baf072 → 85ccf07783ad9b84, only from the version number.
+- Famous buildings that are now monuments no longer rise by themselves in their year.
+
+**Before it: Phase 18, "Faith and Splendour"** (owner request, 26 December 2026; prompt `docs/PHASE18_PROMPT.md`, plan `docs/PHASE18_PLAN.md`). **All five parts are live (26 December 2026)**: the owner asked for them to be finished and published overnight without stopping between parts. Tags `phase-18a` to `phase-18e`. The five parts: 18a land, water, light · 18b religious leaders and holy sites · 18c towns and landmarks · 18d holy wars and reform · 18e armies, ships, effects.
 
 **Part 18d: holy wars, reform, schism** (branch `phase-18d`; playtest `docs/PLAYTEST_PHASE_18d.md`; pictures `docs/mockups/phase18d/`; notes `docs/ARCHITECTURE.md` §46).
 - R8 holy wars are campaigns: a cause and a goal, a card to answer (march, send coin, promise, decline), volunteers, passage through friendly lands, long roads, quarrels, turning aside, a count of what each realm did, spoils shared by it, and the victor's choice for the town (keep, new realm, give, return). The defender can fortify, seek a truce, open the holy places or call on his own faith. Rulers in good standing can ask for one.
@@ -645,6 +652,7 @@ Plan: `docs/PHASE17_PLAN.md`. Built and tested on 5 December 2026.
 | 2026-11-29 | River crossings cost `army.riverCrossingCost` (600) extra movement instead of ending movement; free where the region city on either bank has Highways (top roads); an army with full movement can always take one step (owner; changes brief §5.8) | Owner report: armies stuck at rivers and unable to turn back |
 
 ## Balance changes log
+- 2026-12-28 (Phase 19): new `monuments.*` (prices, years, effects, reach, limits, computer realms); prices first 60,000 / 150,000 / 400,000, now 150,000 / 400,000 / 1,000,000; `monuments.effect.mineCoin` at home 1,300 → 5,000 and `pilgrimCoin` 1,500 → 6,000 to match (at the first figures a finished wonder of visitors cost more to keep than it brought).
 - 2026-12-14 (owner): the nightly long runs and screenshot tests no longer run on a schedule (their failures emailed the owner every night); both are started by hand from GitHub's Actions tab, and Claude runs them after large changes such as balance batches. The per-push checks (unit tests, Chromium browser tests) are unchanged.
 - 2026-12-06 (owner request): new `map.landingSquaresMin` 2; difficulty: `difficulty.aiIncomePct` [0,0,15,30] → [-20,0,30,60], `difficulty.aiAggressionPct` [60,100,140,180] → [40,100,170,250], `ai.maxWarsByDifficulty` [2,2,3,3] → [1,2,3,4], `ai.attackMinBpByDifficulty` [7500,6000,5500,5000] → [8000,6000,5000,4500], `ai.fieldArmyPerSettlementsByDifficulty` [3,3,2,2] → [4,3,2,2]; new `difficulty.playerIncomePct` [25,0,0,-15], `difficulty.playerRecruitCostPct` [75,100,100,100], `difficulty.playerStartCoinPct` [200,100,85,60], `difficulty.aiTargetHumanPct` [40,100,175,250], `war.humanPeaceYearsPct` [50,100,150,200].
 - 2026-12-06 (owner request): new `army.roadStepCostPct` [85, 70, 55]; `army.movementPoints` [1200, 1800, 800] → [1000, 1500, 700]; `army.riverCrossingCost` 600 → 500.

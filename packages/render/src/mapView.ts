@@ -581,7 +581,7 @@ export async function createMapView(host: HTMLElement, opts: MapViewOptions): Pr
       ['a', 'z'],
       ['A', 'Z'],
       ['0', '9'],
-      " .,-'’()ʻāēīōūăŏśṣḥĀŚŌươĐđạảấầẩẫậắằẳẵặẹẻẽếềểễệỉịọỏốồổỗộớờởỡợụủứừửữựỳỵỷỹéèêëáàâäíìîïóòôöúùûüçñ",
+      " .,-'’()ʻāēīōūăŏśṣḥĀŚŌươĐđạảấầẩẫậắằẳẵặẹẻẽếềểễệỉịọỏốồổỗộớờởỡợụủứừửữựỳỵỷỹéèêëáàâäíìîïóòôöúùûüçñ◆◇",
     ],
   });
 
@@ -675,9 +675,11 @@ export async function createMapView(host: HTMLElement, opts: MapViewOptions): Pr
         const gy = (m.row + 0.5) * cam.ppt;
         ms.dot.position.set(gx, gy);
         ms.dot.visible = true;
-        if (ms.labelText !== m.label) {
-          ms.label.text = m.label;
-          ms.labelText = m.label;
+        // Phase 19: a small gem after the name of a town with a wonder, filled once it is finished.
+        const name = m.wonder ? `${m.label} ${m.wonder.done ? '◆' : '◇'}` : m.label;
+        if (ms.labelText !== name) {
+          ms.label.text = name;
+          ms.labelText = name;
         }
         ms.label.position.set(gx, gy + (m.major ? 6 : 4.5) + sizeStep + 2);
         ms.label.visible = false;
