@@ -1703,8 +1703,8 @@
     "why": "A cleric spreading its faith, each turn: the chance to argue well (a religious movement in the town loses support, and the cleric may grow in skill): 35% plus 5% per skill, less 4% per level of the town’s own places of worship."
   },
   "faith.calmOrderBp": {
-    "value": 600,
-    "why": "Order a cleric’s calming brings a town."
+    "value": 200,
+    "why": "Order one success at calming brings a town (owner request, 28 December 2026: 2% instead of 6%, which was too strong)."
   },
   "faith.calmMaxBp": {
     "value": 2000,

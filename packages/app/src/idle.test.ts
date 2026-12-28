@@ -73,6 +73,7 @@ describe('idle towns', () => {
     expect(isIdleAgent(world, agent('cleric', { task: 'calm' }))).toBe(false);
     expect(isIdleAgent(world, agent('cleric', { task: 'spread' }))).toBe(false);
     expect(isIdleAgent(world, agent('cleric', { movement: 100 }))).toBe(false);
+    expect(isIdleAgent(world, agent('cleric', { plan: [1] }))).toBe(false);
   });
 
   it('a merchant is idle where it earns nothing; the others until they move or act', () => {

@@ -129,7 +129,7 @@ describe('clerics\u2019 standing tasks (owner request, 27 December 2026)', () =>
         on = { ...on, agents: { a: cleric('a', home) } };
         gain.push(on.settlements['aa']!.order - off.settlements['aa']!.order);
       }
-      expect(gain, String(pacing)).toEqual([...Array(turns).fill(600), 0]);
+      expect(gain, String(pacing)).toEqual([...Array(turns).fill(200), 0]);
     }
   });
 
@@ -171,10 +171,11 @@ describe('clerics\u2019 standing tasks (owner request, 27 December 2026)', () =>
 
   it('successes add up to the limit in balance.json; those that have run out do not count', () => {
     const q = faithRulesFrom(balance);
-    expect([q.calmOrderBp, q.calmMaxBp, q.calmYears]).toEqual([600, 2000, 3]);
+    expect([q.calmOrderBp, q.calmMaxBp, q.calmYears]).toEqual([200, 2000, 3]);
     expect(calmBpOf(q, undefined, 5)).toBe(0);
-    expect(calmBpOf(q, [5, 6, 7], 5)).toBe(1200);
-    expect(calmBpOf(q, [9, 9, 9, 9, 9], 5)).toBe(2000);
+    expect(calmBpOf(q, [5, 6, 7], 5)).toBe(400);
+    expect(calmBpOf(q, Array<number>(10).fill(9), 5)).toBe(2000);
+    expect(calmBpOf(q, Array<number>(15).fill(9), 5)).toBe(2000);
   });
 
   it('spreading the faith doubles what a cleric wins over: at skill 2, 0.2% a year, not 0.1%', () => {

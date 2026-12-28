@@ -138,7 +138,7 @@ test('the family tree, a governor, an agent and the turn summary', async ({ page
   await idleAgents.first().click();
   await expect(page.getByTestId('agent-mission')).toContainText('Works in Thessaloniki: +0.1%');
   // Owner request (27 December 2026): what a task brings shows only while the mouse rests on it.
-  await expect(page.getByText('+6% public order')).toHaveCount(0);
+  await expect(page.getByText('+2% public order')).toHaveCount(0);
   // The panel grows a little as it opens: point at the words once they stand still.
   await page
     .getByTestId('agent-panel')
@@ -164,6 +164,32 @@ test('the family tree, a governor, an agent and the turn summary', async ({ page
   await endTurn();
   await priests.first().click();
   await expect(calm).toHaveAttribute('aria-pressed', 'true');
+
+  // Owner report (28 December 2026): sent on a long way, an agent remembers it and walks on by
+  // itself every turn, until it arrives or is told to stop.
+  await page.getByRole('button', { name: /Merchant · Constantinople/ }).click();
+  await expect(page.getByTestId('agent-panel')).toContainText('Merchant');
+  const thessaloniki = await page
+    .waitForFunction(() =>
+      (window as unknown as { __anno: AnnoHooks }).__anno.screenPositionOf('thessaloniki'),
+    )
+    .then((h) => h.jsonValue());
+  await page.mouse.click(thessaloniki!.x, thessaloniki!.y, { button: 'right' });
+  const journey = page.getByTestId('agent-journey');
+  await expect(journey).toContainText('On its way to Thessaloniki');
+  const left = async () => Number(((await journey.textContent()) ?? '').match(/(\d+) more/)![1]);
+  const first = await left();
+  expect(first).toBeGreaterThan(1);
+  if (process.env['SHOT']) {
+    await page.waitForTimeout(1500);
+    await page.screenshot({ path: `${process.env['SHOT']}-journey.png` });
+  }
+  await endTurn();
+  await page.locator(`[data-testid="outliner-agent-${merchant}"]`).click();
+  await expect(page.getByTestId('agent-panel')).toHaveAttribute('data-agent', merchant!);
+  await expect.poll(left).toBe(first - 1);
+  await page.getByTestId('agent-stop').click();
+  await expect(journey).toHaveCount(0);
 
   // Two turns pass without errors.
   for (let i = 0; i < 2; i++) {

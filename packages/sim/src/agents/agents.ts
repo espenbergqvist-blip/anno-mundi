@@ -75,6 +75,8 @@ export interface AgentState {
   lifespan: number;
   /** A cleric's standing task, once its ruler has chosen one. */
   task?: ClericTask;
+  /** The rest of a journey longer than its movement: it walks on at the end of every turn. */
+  plan?: number[];
 }
 
 export interface AgentRules {
@@ -211,7 +213,13 @@ export const MoveAgentSchema = z
     type: z.literal('MoveAgent'),
     factionId: Id,
     agentId: Id,
-    path: z.array(z.number().int().min(0)).min(1).max(2000),
+    /** Empty: it stops here and gives up the rest of its journey. */
+    path: z.array(z.number().int().min(0)).max(2000),
+    /**
+     * Owner report (28 December 2026): the agent keeps what it cannot walk this turn and carries on
+     * by itself. (Computer realms choose a new way every turn, and leave it out.)
+     */
+    onward: z.literal(true).optional(),
   })
   .strict();
 export const AgentActionSchema = z
@@ -476,7 +484,8 @@ export function validateAgentCommand(
   if (cmd.type === 'SetAgentTask')
     return agent.kind === 'cleric' ? null : 'only a cleric has a standing task';
   if (cmd.type === 'MoveAgent') {
-    if (agent.movement <= 0) return 'no movement left this turn';
+    if (cmd.path.length === 0) return agent.plan?.length ? null : 'the agent is not on its way';
+    if (agent.movement <= 0 && !cmd.onward) return 'no movement left this turn';
     let prev = agent.tile;
     for (const t of cmd.path) {
       if (cheb(world, prev, t) !== 1) return 'the path is not continuous';
@@ -589,22 +598,7 @@ export function applyAgentCommand(
   }
   const agent = state.agents[cmd.agentId]!;
   if (cmd.type === 'MoveAgent') {
-    const snow = currentSnow(state);
-    const map = world.map!;
-    let tile = agent.tile;
-    let movement = agent.movement;
-    for (const next of cmd.path) {
-      const c = tile % map.cols;
-      const r = Math.floor(tile / map.cols);
-      let dc = (next % map.cols) - c;
-      if (dc > 1) dc = -1;
-      if (dc < -1) dc = 1;
-      const cost = stepCost(world, snow, c, r, dc, Math.floor(next / map.cols) - r);
-      if (cost === IMPASSABLE || cost > movement) break;
-      movement -= cost;
-      tile = next;
-    }
-    const moved = { ...agent, tile, movement };
+    const moved = walk(world, currentSnow(state), agent, cmd.path, cmd.onward === true);
     if (batch && batch.own.has(state.agents)) {
       // The batch's own copy, which nothing else has seen: write in place and drop what was
       // worked out from its old contents (speed pass: a computer realm moves all its agents one
@@ -740,6 +734,42 @@ function applySuccess(
   }
 }
 
+/**
+ * Walks an agent along a path as far as its movement goes. With `onward` it keeps the rest as its
+ * plan, unless the way is closed (a land bridge that is gone).
+ */
+function walk(
+  world: World,
+  snow: ReturnType<typeof currentSnow>,
+  agent: AgentState,
+  path: readonly number[],
+  onward: boolean,
+): AgentState {
+  const map = world.map!;
+  let tile = agent.tile;
+  let movement = agent.movement;
+  let taken = 0;
+  let closed = false;
+  for (const next of path) {
+    const c = tile % map.cols;
+    const r = Math.floor(tile / map.cols);
+    let dc = (next % map.cols) - c;
+    if (dc > 1) dc = -1;
+    if (dc < -1) dc = 1;
+    const cost = stepCost(world, snow, c, r, dc, Math.floor(next / map.cols) - r);
+    closed = cost === IMPASSABLE;
+    if (closed || cost > movement) break;
+    movement -= cost;
+    tile = next;
+    taken++;
+  }
+  const { plan: _old, ...rest } = agent;
+  void _old;
+  const moved: AgentState = { ...rest, tile, movement };
+  if (onward && !closed && taken < path.length) moved.plan = path.slice(taken);
+  return moved;
+}
+
 // ---- End of turn ----
 
 /** Yearly agent upkeep per faction. */
@@ -788,9 +818,13 @@ export function resolveAgents(
     if (inf && inf.untilTurn <= state.meta.turn)
       settlements[sid] = { ...settlements[sid]!, infiltrated: null };
   }
+  // Those on a longer journey walk on with the new turn's movement, as armies and fleets do.
+  const snow = currentSnow(state);
   const agents: Record<string, AgentState> = {};
-  for (const id of sortedIds(state.agents))
-    agents[id] = { ...state.agents[id]!, movement: world.agents.movementPoints };
+  for (const id of sortedIds(state.agents)) {
+    const a = { ...state.agents[id]!, movement: world.agents.movementPoints };
+    agents[id] = a.plan?.length && world.map ? walk(world, snow, a, a.plan, true) : a;
+  }
   return { state: { ...state, settlements, agents }, coin };
 }
 

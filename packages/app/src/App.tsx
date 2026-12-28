@@ -2110,7 +2110,14 @@ export function App({ map, worker }: { map: MapInput; worker: Comlink.Remote<Wor
     async (id: string, col: number, row: number) => {
       const plan = await worker.planAgentRoute(id, col, row);
       if (!plan || plan.movePath.length === 0) return;
-      await send({ type: 'MoveAgent', factionId: me ?? '', agentId: id, path: plan.movePath });
+      // (What it cannot walk this turn it keeps, and walks on by itself.)
+      await send({
+        type: 'MoveAgent',
+        factionId: me ?? '',
+        agentId: id,
+        path: plan.movePath,
+        onward: true,
+      });
       viewRef.current?.setPathPreview(null);
     },
     [worker, send, me],
@@ -2167,13 +2174,17 @@ export function App({ map, worker }: { map: MapInput; worker: Comlink.Remote<Wor
    * selected town's road to its rally point (owner request, Phase 17c-3).
    */
   const showPlan = useCallback(() => {
-    const p = fleetSel
-      ? fleet?.id === fleetSel && fleet.isMine
-        ? fleet.plan
+    const p = agentSel
+      ? agent?.id === agentSel
+        ? agent.plan
         : null
-      : army?.isMine
-        ? army.plan
-        : null;
+      : fleetSel
+        ? fleet?.id === fleetSel && fleet.isMine
+          ? fleet.plan
+          : null
+        : army?.isMine
+          ? army.plan
+          : null;
     const rally = !armySel && !fleetSel && !agentSel && econ?.id === selected ? econ?.rally : null;
     viewRef.current?.setPathPreview(
       p
@@ -2182,7 +2193,7 @@ export function App({ map, worker }: { map: MapInput; worker: Comlink.Remote<Wor
           ? { tiles: rally.tiles, reachable: 0, attack: false, turns: rally.stepTurns }
           : null,
     );
-  }, [army, armySel, fleet, fleetSel, agentSel, econ, selected]);
+  }, [army, armySel, fleet, fleetSel, agent, agentSel, econ, selected]);
   /** The square under the pointer, and whether a sea route to an earlier one is being worked out. */
   const hoverTile = useRef<{ col: number; row: number } | null>(null);
   const seaBusy = useRef(false);
@@ -2207,11 +2218,18 @@ export function App({ map, worker }: { map: MapInput; worker: Comlink.Remote<Wor
     const at = tile ? tile.row * map.cols + tile.col : -1;
     // Phase 17c-3: land the realm has never heard of has no name.
     setHoverRegion(tile && fogRef.current?.[at] !== 2 ? (map.region[at] ?? 0) : 0);
-    if (tile && agentSel && agent?.mine && agent.movement > 0) {
+    if (tile && agentSel && agent?.mine) {
       void worker.planAgentRoute(agentSel, tile.col, tile.row).then((plan) => {
         if (seq !== hoverSeq.current) return;
         viewRef.current?.setPathPreview(
-          plan ? { tiles: plan.tiles, reachable: plan.reachable, attack: false } : null,
+          plan
+            ? {
+                tiles: plan.tiles,
+                reachable: plan.reachable,
+                attack: false,
+                turns: plan.stepTurns,
+              }
+            : null,
         );
       });
       return;
@@ -4146,6 +4164,9 @@ export function App({ map, worker }: { map: MapInput; worker: Comlink.Remote<Wor
           onAct={(o) => void actAgent(o)}
           onTask={(task) =>
             void send({ type: 'SetAgentTask', factionId: me ?? '', agentId: agent.id, task })
+          }
+          onStop={() =>
+            void send({ type: 'MoveAgent', factionId: me ?? '', agentId: agent.id, path: [] })
           }
           onClose={() => setAgentSel(null)}
         />

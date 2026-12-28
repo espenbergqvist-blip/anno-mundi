@@ -30,10 +30,10 @@ export function isIdle(world: World, s: GameState, id: string): boolean {
 
 /**
  * Owner request (27 December 2026): an agent is idle when it has neither moved nor acted this turn
- * and has no standing work: a cleric without a task, a merchant who earns nothing where it stands.
+ * and has no journey or standing work: a cleric without a task, a merchant who earns nothing where it stands.
  */
 export function isIdleAgent(world: World, a: AgentState): boolean {
-  if (a.movement < world.agents.movementPoints) return false;
+  if (a.movement < world.agents.movementPoints || a.plan?.length) return false;
   if (a.kind === 'cleric') return !a.task;
   if (a.kind === 'merchant') return merchantIncomeYear(world, a) === 0;
   return true;

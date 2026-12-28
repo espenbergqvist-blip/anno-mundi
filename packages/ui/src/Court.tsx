@@ -351,11 +351,13 @@ export function AgentPanel({
   a,
   onAct,
   onTask,
+  onStop,
   onClose,
 }: {
   a: AgentView;
   onAct: (o: AgentActionView) => void;
   onTask: (task: ClericTaskKind | null) => void;
+  onStop: () => void;
   onClose: () => void;
 }) {
   const movePct = Math.round((a.movement * 100) / Math.max(1, a.fullMovement));
@@ -411,6 +413,17 @@ export function AgentPanel({
           </>
         )}
       </dl>
+      {a.plan && (
+        <p className={styles.note} data-testid="agent-journey">
+          {t(a.plan.turns === 1 ? 'agent.journeyOne' : 'agent.journey', {
+            to: a.plan.to,
+            turns: a.plan.turns,
+          })}{' '}
+          <button type="button" className={styles.button} onClick={onStop} data-testid="agent-stop">
+            {t('agent.stop')}
+          </button>
+        </p>
+      )}
       {a.mission && (
         <p className={styles.note} data-testid="agent-mission">
           {t(

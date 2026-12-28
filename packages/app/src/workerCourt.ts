@@ -9,12 +9,14 @@ import {
   agentAge,
   agentChance,
   calmBpOf,
+  chebyshev,
   clericBpYear,
   clericPlaces,
   clericTaskChance,
   clericTown,
   clericWork,
   clericsFull,
+  currentSnow,
   dateOfTurn,
   effectiveAttrs,
   findPath,
@@ -26,6 +28,7 @@ import {
   postOf,
   recruitCap,
   sortedIds,
+  stepCost,
   validateCommand,
   type AgentOrderKind,
   type AgentKind,
@@ -40,6 +43,7 @@ import {
 import { seenBy } from './workerVis.ts';
 import { factionById, religionById, settlementById } from './staticData.ts';
 import { factionColor } from './colors.ts';
+import { turnsAlong } from './turnsAlong.ts';
 
 const colRow = (tile: number) => ({ col: tile % MAP_COLS, row: Math.floor(tile / MAP_COLS) });
 const yearOf = (s: GameState) => dateOfTurn(s.meta.turn, s.meta.pacing, s.meta.startYear).year;
@@ -421,6 +425,8 @@ export function agentDetail(world: World, s: GameState, id: string, me: string |
       : {}),
     movement: a.movement,
     fullMovement: world.agents.movementPoints,
+    // (Foreign agents keep their destination to themselves.)
+    plan: mine ? journeyOf(world, s, a) : null,
     ...colRow(a.tile),
     options,
   };
@@ -442,14 +448,52 @@ export function planAgentRoute(
   if (goal === a.tile) return null;
   const path = findPath(world, s, a.owner, a.tile, goal, undefined, 100, false);
   if (!path) return null;
-  let used = 0;
-  let reachable = 0;
-  for (const c of path.costs) {
-    if (used + c > a.movement) break;
-    used += c;
-    reachable++;
+  const stepTurns = turnsAlong(path.costs, a.movement, world.agents.movementPoints);
+  return {
+    tiles: path.tiles.map(colRow),
+    reachable: stepTurns.filter((t) => t === 1).length,
+    stepTurns,
+    movePath: path.tiles,
+  };
+}
+
+/** The nearest settlement to a tile. */
+export function nearestTown(world: World, tile: number): string {
+  let near = '';
+  let best = Infinity;
+  for (const sid of sortedIds(world.settlementTile)) {
+    const d = chebyshev(world, tile, world.settlementTile[sid]!);
+    if (d < best) {
+      best = d;
+      near = settlementById.get(sid)?.name ?? sid;
+    }
   }
-  return { tiles: path.tiles.map(colRow), reachable, movePath: path.tiles };
+  return near;
+}
+
+/** The rest of an agent's journey: its squares, the turn each is reached, and where it ends. */
+function journeyOf(world: World, s: GameState, a: AgentState) {
+  if (!a.plan?.length || !world.map) return null;
+  const snow = currentSnow(s);
+  const costs: number[] = [];
+  let prev = a.tile;
+  for (const to of a.plan) {
+    const c = prev % MAP_COLS;
+    const r = Math.floor(prev / MAP_COLS);
+    let dc = (to % MAP_COLS) - c;
+    if (dc > 1) dc = -1;
+    if (dc < -1) dc = 1;
+    costs.push(stepCost(world, snow, c, r, dc, Math.floor(to / MAP_COLS) - r));
+    prev = to;
+  }
+  // It walks on at the end of this turn, with its full movement.
+  const stepTurns = turnsAlong(costs, 0, world.agents.movementPoints);
+  return {
+    tiles: a.plan.map(colRow),
+    stepTurns,
+    to: nearestTown(world, prev),
+    turns: (stepTurns.at(-1) ?? 2) - 1,
+  };
 }
 
 /** Agents the player can recruit in a settlement, with the reason when not. */

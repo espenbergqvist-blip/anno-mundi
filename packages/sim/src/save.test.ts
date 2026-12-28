@@ -341,8 +341,31 @@ describe('starting maps of the known world (Phase 17c-3)', () => {
       s = processTurn(world, s, [{ type: 'EndTurn', playerId: 'p1' }], s.rng).state;
       felt.push(s.settlements['aa']!.holyOrderBp ?? 0);
     }
-    // Saved in turn 6, felt until turn 11.
-    expect(felt).toEqual([600, 600, 600, 600, 0]);
+    // Saved in turn 6, felt until turn 11 (2% of order each: balance `faith.calmOrderBp`).
+    expect(felt).toEqual([200, 200, 200, 200, 0]);
+  });
+
+  it('a format 28 save loads as format 29, orders and all; agents can then make long journeys', () => {
+    const raw = fixture(28);
+    expect(raw.recentLog.flat().map((c: Command) => c.type)).toEqual([
+      'SetAgentTask',
+      'MoveAgent',
+      'EndTurn',
+    ]);
+    const r = readSave(raw, ctx);
+    expect(r).toMatchObject({ ok: true, migratedFrom: 28 });
+    if (!r.ok) return;
+    expect(r.save.state).toEqual({
+      ...raw.state,
+      meta: { ...raw.state.meta, saveVersion: SAVE_VERSION },
+    });
+    expect(r.save.recentLog).toEqual(raw.recentLog);
+    // A journey under way is saved too.
+    const a = r.save.state.agents['agent_2']!;
+    const plan = [a.tile + 1, a.tile + 2];
+    const going = { ...r.save.state, agents: { ...r.save.state.agents, agent_2: { ...a, plan } } };
+    const again = readSave(JSON.parse(JSON.stringify(makeSave(going, [], 'test'))), ctx);
+    expect(again.ok && again.save.state.agents['agent_2']!.plan).toEqual(plan);
   });
 
   it('orders that are no longer in the game never keep a save from loading', () => {

@@ -148,6 +148,7 @@ import {
   candidates,
   characterView,
   courtView,
+  nearestTown,
   planAgentRoute,
   visibleArmyIds,
   agentKindName,
@@ -423,7 +424,7 @@ function noteTrails(
     note(id, before.fleets[id]?.tile, after.fleets[id]!.tile, before.fleets[id]?.plan);
   // Owner request (27 December 2026): agents walk too.
   for (const id of sortedIds(after.agents))
-    note(id, before.agents[id]?.tile, after.agents[id]!.tile);
+    note(id, before.agents[id]?.tile, after.agents[id]!.tile, before.agents[id]?.plan);
 }
 
 function noteScars(events: readonly GameEvent[], turn: number): void {
@@ -549,18 +550,7 @@ function relationTo(s: GameState, me: string | null, other: string): string | nu
 }
 
 /** The nearest settlement's name to a tile (outliner and idle lists). */
-function nearestName(tile: number): string {
-  let near = '';
-  let best = Infinity;
-  for (const sid of sortedIds(world.settlementTile)) {
-    const d = chebyshev(world, tile, world.settlementTile[sid]!);
-    if (d < best) {
-      best = d;
-      near = settlementById.get(sid)?.name ?? sid;
-    }
-  }
-  return near;
-}
+const nearestName = (tile: number): string => nearestTown(world, tile);
 
 /**
  * Phase 12b: the outliner, everything the player commands in one list: armies, fleets, agents and
@@ -618,7 +608,14 @@ function outliner() {
     .filter((id) => s.agents[id]!.owner === me)
     .map((id) => {
       const a = s.agents[id]!;
-      return { id, name: a.name, kind: a.kind, near: nearestName(a.tile), ...at(a.tile) };
+      return {
+        id,
+        name: a.name,
+        kind: a.kind,
+        near: nearestName(a.tile),
+        status: a.plan?.length ? ('marching' as const) : ('idle' as const),
+        ...at(a.tile),
+      };
     });
   const settlements = sortedIds(s.settlements)
     .filter((id) => s.settlements[id]!.owner === me && !s.settlements[id]!.dormant)

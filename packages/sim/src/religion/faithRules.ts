@@ -130,7 +130,7 @@ export const DEFAULT_FAITH_RULES = {
   /** Standing for supporting a figure, hosting one at court, ignoring one, or banning one. */
   figureStanding: [2, 1, 0, -5] as readonly number[],
   /** Order a cleric’s calming brings a town. */
-  calmOrderBp: 600 as number,
+  calmOrderBp: 200 as number,
   /** The most order the clerics’ calming brings one town at any one time. */
   calmMaxBp: 2000 as number,
   /** Years a cleric’s calming lasts. */

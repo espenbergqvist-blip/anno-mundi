@@ -18,3 +18,9 @@ About 5 minutes. Use Chrome and press **Cmd+Shift+R** once on the game's page to
 2. Click the priest in the list. The map goes to it and its panel opens.
 3. Choose a task. The priest leaves the list, and the number on the **Idle** button goes down by one.
 4. Put an army aboard a fleet and give the fleet no voyage. The army stays under **Armies with nothing to do**, marked "aboard, no voyage"; clicking it selects the fleet. Send the fleet somewhere, and it leaves the list.
+
+## Long journeys
+
+1. Click a priest or merchant and right-click a town several turns away. The panel says "On its way to … : 3 more turns.", and the route stays drawn while the agent is selected.
+2. Press **End turn** without touching the agent. It has walked on, and the panel shows one turn fewer.
+3. Press **Stop here** in the panel. The agent stays where it is. Right-clicking another place instead gives it a new route.

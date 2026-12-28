@@ -405,6 +405,7 @@ What Phase 1 built differs from the plan above in these small ways:
   - After a battle (`afterBattle`): an unnamed captain who wins decisively becomes a named, adoptable character, and a general whose army is destroyed falls.
 - **Agents** (`agents/agents.ts`): commands `RecruitAgent`, `MoveAgent`, `AgentAction` and `SetAgentTask`.
   - `RecruitAgent` puts the agent in the town's `recruitQueue` (an item with `agent`) for `agent.trainTurns`; it takes no soldier's place there, and `enrolAgent` brings it into play at the end of the turn. Caps count those in training (`agentsHeld`).
+  - `MoveAgent` with `onward` keeps what the agent cannot walk this turn in `plan`; `resolveAgents` walks it on at every end of turn. An empty path gives the journey up. The player's screen sends `onward`; computer realms do not, since they choose a way anew every turn.
   - Clerics have a standing `task` (`calm` or `spread`) instead of actions. `clericTasks` (`agents/clericTasks.ts`) does it first thing in every end of turn, for the clerics a town has room for. Each success at calming is kept in `faith.calm[town]` with the turn it ends; `calmBpOf` adds them up to `faith.calmMaxBp`.
   - Success chance = base + skill × perSkill − penalty × per, clamped to 5–95%. The one function `agentChance` serves the preview and the roll.
   - End-of-turn effects (`resolveAgents`, run first in resolution): merchants earn from resources, clerics convert (shares stay exact), infiltrations expire, and movement resets. Agent upkeep is part of expenses.

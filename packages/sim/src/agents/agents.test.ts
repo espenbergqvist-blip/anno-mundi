@@ -238,6 +238,73 @@ describe('recruiting and moving agents', () => {
     expect(moved.tile).not.toBe(T(100, 190));
     expect(moved.tile).not.toBe(T(120, 190));
     expect(moved.movement).toBeLessThan(1800);
+    // Without `onward` (computer realms, who choose anew every turn) the rest is forgotten.
+    expect(moved.plan).toBeUndefined();
+  });
+
+  it('keeps a long journey and walks on by itself every turn until it arrives', () => {
+    const path = Array.from({ length: 30 }, (_, i) => T(101 + i, 215));
+    let s = withAgents([agent('dip', 'diplomat', T(100, 215))]);
+    s = applyCommands(world, s, [
+      { type: 'MoveAgent', factionId: 'alpha', agentId: 'dip', path, onward: true },
+    ]).state;
+    const seen = [path.indexOf(s.agents['dip']!.tile)];
+    expect(s.agents['dip']!.plan).toEqual(path.slice(seen[0]! + 1));
+    for (let i = 0; i < 6 && s.agents['dip']!.plan; i++) {
+      s = processTurn(world, s, [{ type: 'EndTurn', playerId: 'p1' }], s.rng).state;
+      const at = path.indexOf(s.agents['dip']!.tile);
+      expect(at).toBeGreaterThan(seen.at(-1)!);
+      seen.push(at);
+      expect(s.agents['dip']!.plan ?? []).toEqual(path.slice(at + 1));
+    }
+    expect(seen.length).toBeGreaterThan(2);
+    expect(s.agents['dip']!.tile).toBe(path.at(-1));
+    expect('plan' in s.agents['dip']!).toBe(false);
+    // Arrived, it stays, with its full movement again.
+    s = processTurn(world, s, [{ type: 'EndTurn', playerId: 'p1' }], s.rng).state;
+    expect(s.agents['dip']).toMatchObject({ tile: path.at(-1), movement: 1800 });
+  });
+
+  it('gives a journey up where the way is closed', () => {
+    // A mountain wall stands at column 115 of this row.
+    const path = Array.from({ length: 30 }, (_, i) => T(101 + i, 190));
+    let s = withAgents([agent('dip', 'diplomat', T(100, 190))]);
+    s = applyCommands(world, s, [
+      { type: 'MoveAgent', factionId: 'alpha', agentId: 'dip', path, onward: true },
+    ]).state;
+    for (let i = 0; i < 4; i++)
+      s = processTurn(world, s, [{ type: 'EndTurn', playerId: 'p1' }], s.rng).state;
+    expect(s.agents['dip']!.tile).toBe(T(114, 190));
+    expect('plan' in s.agents['dip']!).toBe(false);
+  });
+
+  it('a journey can be changed or given up at any time, also with no movement left', () => {
+    const east = Array.from({ length: 30 }, (_, i) => T(101 + i, 190));
+    const start = withAgents([{ ...agent('dip', 'diplomat', T(100, 190)), movement: 0 }]);
+    const order = (s: GameState, path: number[], onward?: true) =>
+      applyCommands(world, s, [
+        {
+          type: 'MoveAgent',
+          factionId: 'alpha',
+          agentId: 'dip',
+          path,
+          ...(onward ? { onward } : {}),
+        },
+      ]);
+    const going = order(start, east, true).state;
+    expect(going.agents['dip']).toMatchObject({ tile: T(100, 190), plan: east });
+    const west = [T(99, 190), T(98, 190)];
+    expect(order(going, west, true).state.agents['dip']!.plan).toEqual(west);
+    const stopped = order(going, []).state.agents['dip']!;
+    expect(stopped.tile).toBe(T(100, 190));
+    expect('plan' in stopped).toBe(false);
+    // Nothing to give up; and a short order needs movement.
+    expect(order(start, []).events).toMatchObject([
+      { type: 'CommandRejected', reason: 'the agent is not on its way' },
+    ]);
+    expect(order(start, west).events).toMatchObject([
+      { type: 'CommandRejected', reason: 'no movement left this turn' },
+    ]);
   });
 });
 

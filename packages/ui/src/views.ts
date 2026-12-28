@@ -562,6 +562,13 @@ export interface AgentView {
   /** Review 9: a merchant's yearly earnings where it stands, and its yearly upkeep. */
   tradeYear?: number;
   upkeepYear?: number;
+  /** The rest of its journey; `to` is the town nearest its end, `turns` how many more turns. */
+  plan: {
+    tiles: { col: number; row: number }[];
+    stepTurns: number[];
+    to: string;
+    turns: number;
+  } | null;
   movement: number;
   fullMovement: number;
   options: AgentActionView[];

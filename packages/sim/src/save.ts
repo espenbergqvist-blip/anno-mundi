@@ -543,6 +543,7 @@ export const GameStateSchema = z
           birthYear: z.number().int(),
           lifespan: z.number().int().min(0),
           task: z.enum(CLERIC_TASKS).optional(),
+          plan: z.array(z.number().int().min(0)).max(2000).optional(),
         })
         .strict(),
     ),
@@ -1165,6 +1166,16 @@ export const MIGRATIONS: Readonly<
       faith: { ...faith, calm },
     };
     return { ...save, saveVersion: 28, state: migrated, stateHash: hashState(migrated) };
+  },
+  /**
+   * v28 → v29 (owner report, 28 December 2026): agents may keep the rest of a long journey. Those of
+   * older saves had forgotten theirs: nothing to add.
+   */
+  28: (save) => {
+    const state = save['state'] as Json;
+    const meta = state['meta'] as Json;
+    const migrated: Json = { ...state, meta: { ...meta, saveVersion: 29 } };
+    return { ...save, saveVersion: 29, state: migrated, stateHash: hashState(migrated) };
   },
   16: (save) => {
     const state = save['state'] as Json;

@@ -31,7 +31,12 @@ export interface OutlinerView {
     near: string;
     status: 'marching' | 'idle';
   })[];
-  agents: (Place & { name: string; kind: string; near: string })[];
+  agents: (Place & {
+    name: string;
+    kind: string;
+    near: string;
+    status: 'marching' | 'idle';
+  })[];
   settlements: (Place & {
     name: string;
     tier: number;
@@ -217,7 +222,7 @@ export function Outliner({
                 iconForAgent(a.kind),
                 a.name,
                 `${t(`agent.kind.${a.kind}`)} · ${a.near}`,
-                [],
+                a.status === 'marching' ? [{ key: 'marching', glyph: 'status_movement' }] : [],
               ),
             )}
           </ul>
