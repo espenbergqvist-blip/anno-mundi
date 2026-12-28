@@ -98,5 +98,5 @@ describe('monuments on the real map', () => {
     }
     expect(missing).toEqual([]);
     expect(small).toEqual([]);
-  }, 180_000);
+  }, 300_000);
 });

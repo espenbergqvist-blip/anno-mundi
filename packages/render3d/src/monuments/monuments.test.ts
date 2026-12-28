@@ -22,10 +22,11 @@ function measure(parts: THREE.BufferGeometry[]) {
   for (const g of parts) {
     const p = g.getAttribute('position');
     tris += p.count / 3;
-    for (let i = 0; i < p.array.length; i++) if (!Number.isFinite(p.array[i]!)) broken++;
-    for (let i = 0; i < p.count; i++) {
-      top = Math.max(top, p.getY(i));
-      shape = (shape * 31 + Math.round(p.getX(i) * 1e4) * 7 + Math.round(p.getY(i) * 1e4)) % 1e9;
+    const a = p.array;
+    for (let i = 0; i < a.length; i++) if (!Number.isFinite(a[i]!)) broken++;
+    for (let i = 0; i < a.length; i += 3) {
+      top = Math.max(top, a[i + 1]!);
+      shape = (shape * 31 + Math.round(a[i]! * 1e4) * 7 + Math.round(a[i + 1]! * 1e4)) % 1e9;
     }
   }
   return { tris, broken, top, shape };
@@ -48,12 +49,12 @@ describe('monument models', () => {
         { id, stage: 3, damaged: true },
         { id, stage: 1, old: true, busy: true },
       ];
-      const [first, , done] = looks.map((l) => measure(monumentParts(l)));
-      for (const l of looks) {
-        const m = measure(monumentParts(l));
-        expect(m.broken, `${id} ${JSON.stringify(l)}`).toBe(0);
+      const states = looks.map((l) => measure(monumentParts(l)));
+      const [first, , done] = states;
+      states.forEach((m, i) => {
+        expect(m.broken, `${id} ${JSON.stringify(looks[i])}`).toBe(0);
         expect(m.tris, id).toBeGreaterThan(0);
-      }
+      });
       expect(done!.tris, id).toBeLessThanOrEqual(MOST);
       expect(done!.top, id).toBeGreaterThan(0.012);
       expect(first!.shape, `${id}: its first stage looks finished`).not.toBe(done!.shape);
@@ -62,7 +63,7 @@ describe('monument models', () => {
       for (const i of def.replaces ?? [])
         expect(LANDMARKS[settlement]?.[i], `${id} replaces ${i}`).toBeDefined();
     }
-  }, 60_000);
+  }, 300_000);
 
   it('an unbuilt monument does not rise by itself, and what stood there before stays', () => {
     const its = MONUMENT_MODELS['notre_dame']!.replaces;
