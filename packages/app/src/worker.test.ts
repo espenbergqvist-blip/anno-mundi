@@ -26,6 +26,7 @@ import {
 import {
   applyCommands,
   contactsOf,
+  findPath,
   hashState,
   readSave,
   snowTiers,
@@ -33,6 +34,7 @@ import {
   type GameState,
   type World,
 } from '@anno/sim';
+import { concerns } from './concern.ts';
 import { loadBakedMap } from '../../../tools/lib/bakedMap.ts';
 import { loadWorld } from '../../../tools/lib/world.ts';
 import type { GameData } from '../../../tools/lib/loadData.ts';
@@ -83,6 +85,17 @@ afterAll(() => {
 /** Lets the worker's quiet time pass, then gives it `bites` goes at its background work. */
 function quiet(bites: number): void {
   for (let i = 0; i <= bites && vi.getTimerCount() > 0; i++) vi.advanceTimersToNextTimer();
+}
+
+/** An answer worked out in the background: lets the worker's bites run until it is there. */
+async function worked<T>(answer: Promise<T>): Promise<T> {
+  let done = false;
+  void answer.finally(() => (done = true));
+  while (!done) {
+    vi.advanceTimersByTime(5);
+    await new Promise((resolve) => setImmediate(resolve));
+  }
+  return answer;
 }
 
 /** The same turn by the plain rules, all at once (as the worker did it before speed pass 4). */
@@ -214,16 +227,7 @@ describe('the autosave packed in the background', () => {
       expect((await worker.playableFactions()).length).toBeGreaterThan(0);
       expect(r.view.turn).toBe(i + 1);
     }
-    let done = false;
-    const all = Promise.all(saves).then((x) => {
-      done = true;
-      return x;
-    });
-    while (!done) {
-      vi.advanceTimersByTime(5);
-      await new Promise((resolve) => setImmediate(resolve));
-    }
-    for (const [i, s] of (await all).entries()) {
+    for (const [i, s] of (await worked(Promise.all(saves))).entries()) {
       expect(s.turn).toBe(i + 1);
       expect(s.hash).toBe(wanted[i]);
       const file = JSON.parse(strFromU8(gunzipSync(s.bytes))) as { stateHash: string };
@@ -404,4 +408,178 @@ describe('the newest autosave made ready behind the title (speed pass 5)', () =>
     expect(await worker.verifySave(second)).toMatchObject({ ok: true, turn: 2 });
     expect(await worker.load(second)).toMatchObject({ ok: true });
   }, 60_000);
+});
+
+describe('a laptop in an online game (speed pass 5)', () => {
+  const REALMS = [ME, 'bulgaria', 'fatimids'];
+  const online = (seat: number) =>
+    worker.newGame(9, 2, REALMS[0]!, 'normal', 'long', REALMS.slice(1), false, {
+      session: { mode: 'online', turnLimitSec: 0 },
+      seat,
+    });
+  /** The game this laptop holds, its turn's beginning and its orders, as it would send them. */
+  const packed = async () => {
+    const bytes = await worker.snapshot('test');
+    const raw = JSON.parse(strFromU8(gunzipSync(bytes))) as {
+      save: { stateHash: string };
+      pending: Command[];
+    };
+    const save = readSave(raw.save);
+    if (!save.ok) throw new Error(save.reason);
+    return { bytes, start: save.save.state, orders: raw.pending, hash: raw.save.stateHash };
+  };
+  const tax = (realm: string, state: GameState, i: number): Command => {
+    const towns = Object.keys(state.settlements).filter(
+      (id) => state.settlements[id]!.owner === realm,
+    );
+    const settlementId = towns[i % towns.length]!;
+    return { type: 'SetTaxRate', factionId: realm, settlementId, rate: i % 2 ? 3 : 1 };
+  };
+
+  it('ends in the same view after twenty quick orders of others as after one view for each', async () => {
+    const first = await online(0);
+    const { start } = await packed();
+    const b = data.balance;
+    const work = () => new Budget(100_000);
+    let state = start;
+    let given = 0;
+    let atOnce = 0;
+    for (const [i, realm] of REALMS.slice(1).entries()) {
+      const orders = [
+        ...Array.from({ length: 6 }, (_, k) => tax(realm, start, k)),
+        ...decideEconomy(world, state, realm, aiSettingsFrom(b), work()),
+        ...decideMilitary(world, state, realm, militarySettingsFrom(b), {
+          targets: work(),
+          resolves: work(),
+        }),
+      ];
+      for (const cmd of orders) {
+        const r = await worker.follow(cmd, `p${i + 2}`);
+        if (!r.ok) continue;
+        const after = applyCommands(world, state, [cmd]).state;
+        expect(r.now).toBe(concerns(state, after, ME));
+        if (r.now) atOnce++;
+        state = after;
+        given++;
+      }
+    }
+    expect(given).toBeGreaterThanOrEqual(20);
+    expect(atOnce).toBeLessThan(given / 4); // (most of it is their own affair)
+    const shown = await worker.viewSince(first.revision);
+    expect(shown).toEqual(await worker.view());
+    expect(shown!.revision).toBe(first.revision + given);
+    expect(await worker.viewSince(shown!.revision)).toBeNull(); // nothing new since
+    expect(await worker.sharedHash()).toBe(hashState(state));
+
+    // The same rules as for the player's own orders; and what concerns the player says so.
+    expect(await worker.follow(tax(ME, start, 0), 'p2')).toEqual({
+      ok: false,
+      reason: 'not your realm',
+    });
+    const offer: Command = {
+      type: 'ProposeDeal',
+      factionId: 'fatimids',
+      target: ME,
+      items: [{ kind: 'payment', from: 'fatimids', amount: 5, years: 0 }],
+    };
+    expect(await worker.follow(offer, 'p3')).toEqual({ ok: true, now: true });
+  }, 60_000);
+
+  it('adds up what armies walk until the map has drawn it', async () => {
+    // (This laptop is Bulgaria's, so that it sees the armies; the orders come in as from others.)
+    await online(1);
+    const { start } = await packed();
+    const [a, b] = Object.values(start.armies).filter((x) => x.owner === 'bulgaria');
+    const col = (tile: number) => ({
+      col: tile % world.map!.cols,
+      row: Math.floor(tile / world.map!.cols),
+    });
+    const walk = (armyId: string, path: number[]) =>
+      worker.follow({ type: 'MoveArmy', factionId: 'bulgaria', armyId, path }, 'p2');
+    /** The map asks, and says when it has drawn. */
+    const map = async (drawn: boolean) => {
+      const list = await worker.armies();
+      await worker.agents();
+      if (drawn) await worker.mapShown();
+      return Object.fromEntries(list.map((m) => [m.id, m]));
+    };
+    await map(true);
+    const route = findPath(world, start, 'bulgaria', a!.tile, b!.tile)!.tiles;
+    expect(route).toHaveLength(2);
+    // The first step; the map asks, but is refreshed again before it has drawn the answer.
+    expect((await walk(a!.id, route.slice(0, 1))).ok).toBe(true);
+    expect((await map(false))[a!.id]!.trail).toEqual([a!.tile, route[0]!].map(col));
+    // An order about something else, and the second step, which joins the other army: one walk of
+    // the whole way, by an army that is kept until it has been drawn.
+    expect((await worker.follow(tax('fatimids', start, 1), 'p3')).ok).toBe(true);
+    expect((await map(false))[a!.id]!.trail).toEqual([a!.tile, route[0]!].map(col));
+    expect((await walk(a!.id, route.slice(1))).ok).toBe(true);
+    const whole = [a!.tile, ...route].map(col);
+    expect((await map(true))[a!.id]).toMatchObject({ ghost: true, ...col(b!.tile), trail: whole });
+    // Asked again with nothing new, the answer is the same; after the next order all that is over.
+    expect((await map(true))[a!.id]!.trail).toEqual(whole);
+    expect((await worker.follow(tax('fatimids', start, 2), 'p3')).ok).toBe(true);
+    expect((await map(true))[a!.id]).toBeUndefined();
+  }, 60_000);
+
+  it('says where it stands, and what another laptop has missed', async () => {
+    await online(0);
+    const { start } = await packed();
+    const at0 = await worked(worker.standing());
+    expect(at0).toMatchObject({ turn: 0, orders: 0, start: hashState(start) });
+    expect((await worker.command(tax(ME, start, 1))).ok).toBe(true);
+    const at1 = await worked(worker.standing());
+    expect((await worker.follow(tax('fatimids', start, 1), 'p3')).ok).toBe(true);
+    // The fingerprint the laptops compare is the turn's beginning, whatever is ordered meanwhile.
+    expect(await worked(worker.turnHash())).toBe(hashState(start));
+    expect(await worker.seats()).toMatchObject({ turn: 0, orders: 2 });
+    expect(await worked(worker.missing(at1))).toEqual([
+      { player: 'p3', cmd: tax('fatimids', start, 1) },
+    ]);
+    expect((await worked(worker.missing(at0)))?.map((x) => x.player)).toEqual(['p1', 'p3']);
+    expect(await worked(worker.missing({ ...at1, start: '0'.repeat(16) }))).toBeNull();
+    expect(await worked(worker.missing({ ...at1, turn: 1 }))).toBeNull();
+
+    // Packed and taken on in another seat, it is the same game at the same place.
+    const here = await worked(worker.standing());
+    const game = await packed();
+    expect(game.hash).toBe(hashState(start));
+    expect(game.orders).toHaveLength(2);
+    const now = await worker.sharedHash();
+    await online(0);
+    const r = await worker.restore(game.bytes, 2);
+    expect(r.ok && r.view.playerFactionId).toBe('fatimids');
+    expect(await worked(worker.standing())).toEqual(here);
+    expect(await worker.sharedHash()).toBe(now);
+  }, 120_000);
+
+  it('begins the turn at once when it is told that this player was the last', async () => {
+    const away = ['bulgaria'];
+    const given = (start: GameState): [Command, string][] => [
+      [tax(ME, start, 1), 'p1'],
+      [tax('fatimids', start, 1), 'p3'],
+    ];
+    /** A turn with the same orders; `told` when in it, and for which realms. */
+    const play = async (told: { after: number; away: string[] } | null) => {
+      await online(0);
+      const { start } = await packed();
+      for (const [i, [cmd, by]] of given(start).entries()) {
+        expect((await worker.follow(cmd, by)).ok).toBe(true);
+        if (told?.after !== i + 1) continue;
+        await worker.prepareOnline(told.away);
+        // Worked out to its end within the quiet time that others' orders need (2.5 seconds).
+        for (let ms = 0; ms < 2400 && vi.getTimerCount() > 0; ms++) vi.advanceTimersByTime(1);
+        expect(vi.getTimerCount()).toBe(0);
+        await worker.prepareOnline(told.away); // (told twice, it does nothing twice)
+        expect(vi.getTimerCount()).toBe(0);
+      }
+      const r = await worker.resolveOnline(away);
+      return { hash: await worker.sharedHash(), turn: r.view.turn, aiWork: r.aiWork };
+    };
+    const plain = await play(null);
+    expect(await play({ after: 2, away })).toEqual(plain);
+    // An order that comes after all, or others away than expected: worked out anew, never wrong.
+    expect(await play({ after: 1, away })).toEqual(plain);
+    expect(await play({ after: 2, away: [] })).toEqual(plain);
+  }, 120_000);
 });

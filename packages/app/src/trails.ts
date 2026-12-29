@@ -36,3 +36,25 @@ export function adjacent(a: number, b: number, cols: number): boolean {
   dc = Math.min(dc, cols - dc);
   return dc <= 1 && a !== b;
 }
+
+/**
+ * Speed pass 5: what was walked one after the other, as one walk for each. Online the map is drawn
+ * once for several orders of other players, and every army must still walk all it has done since,
+ * not only the last of it. `at`: where each stands now. A walk that does not end there (it was
+ * moved in some other way meanwhile) is left out: the map then simply shows it in place.
+ */
+export function joinWalks(
+  walks: readonly Readonly<Record<string, number[]>>[],
+  at: (id: string) => number | undefined,
+): Record<string, number[]> {
+  const out: Record<string, number[]> = {};
+  for (const walk of walks)
+    for (const [id, route] of Object.entries(walk)) {
+      const before = out[id];
+      out[id] =
+        before && before[before.length - 1] === route[0] ? [...before, ...route.slice(1)] : route;
+    }
+  for (const [id, route] of Object.entries(out))
+    if (route[route.length - 1] !== at(id)) delete out[id];
+  return out;
+}

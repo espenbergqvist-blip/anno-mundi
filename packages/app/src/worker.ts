@@ -5,7 +5,9 @@ import { faithMap, faithStoriesView, religionView } from './workerFaith.ts';
 import { faithLegacy } from './workerRulings.ts';
 import { prosperity, ruinYears } from './prosperity.ts';
 import { shownContacts } from './workerContacts.ts';
-import { walkedRoute } from './trails.ts';
+import { joinWalks, walkedRoute } from './trails.ts';
+import { concerns } from './concern.ts';
+import { missingOrders, ordersPrint, type Standing } from './net/standing.ts';
 import { isIdle, isIdleAgent, waitsAboard } from './idle.ts';
 import { causewaySegments, type Segment } from './causeway.ts';
 import { Background, Job, byMessage } from './background.ts';
@@ -31,6 +33,7 @@ import {
   BUILT_ELSEWHERE,
   OTHER_FAITH,
   ownershipProblem,
+  commandFaction,
   type SessionInfo,
   parseCommands,
   demolishCheck,
@@ -362,6 +365,14 @@ let scars: Record<string, number> = {};
 let trails: Record<string, number[]> = {};
 /** Phase 17a (M3): armies that merged into another since the map last showed them (display only). */
 let ghosts: Record<string, ArmyState> = {};
+/**
+ * Speed pass 5: online the map is drawn once for several orders of other players, so both are kept
+ * until the map has drawn them: what every change brought, with the revision it led to.
+ */
+let walks: { revision: number; trails: typeof trails; ghosts: typeof ghosts }[] = [];
+/** The revision the map last asked about, and the last one it has drawn. */
+let mapAsked = 0;
+let mapDrawn = 0;
 
 /** Notes the routes walked from `before` to `after` under the given move orders. */
 function noteTrails(
@@ -435,6 +446,18 @@ function noteTrails(
   // Owner request (27 December 2026): agents walk too.
   for (const id of sortedIds(after.agents))
     note(id, before.agents[id]?.tile, after.agents[id]!.tile, before.agents[id]?.plan);
+  if (seat === null) return;
+  // Speed pass 5: with what the map has not drawn yet.
+  walks = [
+    ...walks.filter((w) => w.revision > mapDrawn),
+    { revision: revision + 1, trails, ghosts },
+  ];
+  const all = Object.assign({}, ...walks.map((w) => w.ghosts)) as typeof ghosts;
+  ghosts = all;
+  trails = joinWalks(
+    walks.map((w) => w.trails),
+    (id) => (after.armies[id] ?? after.fleets[id] ?? after.agents[id] ?? all[id])?.tile,
+  );
 }
 
 function noteScars(events: readonly GameEvent[], turn: number): void {
@@ -491,13 +514,16 @@ function changed(quietMs: number, prepare = true): void {
       aheadTimer = null;
       if (!turnStart) return;
       // Online: the realms that were absent last time are probably absent still.
-      const away = seat === null ? NOBODY : lastAway;
-      const job = new Job(turnSteps(away));
-      ahead = { revision, away: awayKey(away), job };
-      background.add(job);
+      beginAhead(seat === null ? NOBODY : lastAway);
     },
     seat === null ? quietMs : Math.max(quietMs, AHEAD_ONLINE_MS),
   );
+}
+
+function beginAhead(away: ReadonlySet<string>): void {
+  const job = new Job(turnSteps(away));
+  ahead = { revision, away: awayKey(away), job };
+  background.add(job);
 }
 
 function forgetAhead(): void {
@@ -528,6 +554,30 @@ function currentHash(): string {
   const hash = hashState({ ...s, meta: { ...s.meta, activePlayer: active } });
   hashCache.set(s, { active, hash });
   return hash;
+}
+
+/**
+ * Speed pass 5: the fingerprints that the laptops of an online game compare, each worked out once:
+ * of the state itself, whoever plays here (a save notes the player as well, see `currentHash`).
+ */
+const sharedHashes = new WeakMap<GameState, string>();
+
+function* sharedHashSteps(s: GameState): Steps<string> {
+  const known = sharedHashes.get(s);
+  if (known !== undefined) return known;
+  const hash = yield* hashStateSteps(s);
+  sharedHashes.set(s, hash);
+  return hash;
+}
+
+/**
+ * The shared fingerprint of the game as this turn began, worked out in small bites, so that
+ * neither the page nor an order waits for it. The state is taken down now and never changes: what
+ * is ordered meanwhile makes no difference.
+ */
+function turnHash(): Promise<string> {
+  if (!turnStart) throw new Error('no game running');
+  return background.add(new Job(sharedHashSteps(turnStart)), true).result();
 }
 
 /** The game as it stands, as the bytes of a save file with its fingerprint (`JSON`, gzipped). */
@@ -2039,6 +2089,31 @@ function resolveTurn(away: ReadonlySet<string>) {
   }
 }
 
+/** Applies one order to the game and keeps it for the turn's log. */
+function giveOrder(
+  cmd: Command,
+  playerId?: string,
+): { ok: true; events: GameEvent[] } | { ok: false; reason: string } {
+  const before = game();
+  // Multiplayer (19 December 2026): an order is only for the realm of the player who gave it.
+  const by = playerId ?? before.players[active]?.id;
+  if (!by) return { ok: false, reason: 'no player' };
+  const problem = ownershipProblem(before, by, cmd);
+  if (problem) return { ok: false, reason: problem };
+  const r = applyCommands(world, before, [cmd]);
+  const rejected = r.events.find((e) => e.type === 'CommandRejected');
+  if (rejected && rejected.type === 'CommandRejected')
+    return { ok: false, reason: rejected.reason };
+  // Phase 14b: the army or fleet marches along its order on the 3D map.
+  noteTrails(before, r.state, [cmd], false);
+  pending.push(cmd);
+  current = r.state;
+  // A town the player sacks shows its ruins at once.
+  noteScars(r.events, game().meta.turn);
+  changed(AHEAD_AFTER_ORDER_MS);
+  return { ok: true, events: r.events };
+}
+
 const api = {
   /** Receives the decoded map from the main thread (sent once, before the first game). */
   init(parts: {
@@ -2124,6 +2199,7 @@ const api = {
     scars = {};
     trails = {};
     ghosts = {};
+    walks = [];
     seat = extra.seat ?? null;
     active = seat ?? 0;
     lastAway = NOBODY;
@@ -2140,25 +2216,28 @@ const api = {
   ):
     | { ok: true; view: WorkerGameView; events: GameEvent[]; labels: EventLabels }
     | { ok: false; reason: string } {
-    const before = game();
-    // Multiplayer (19 December 2026): an order is only for the realm of the player who gave it.
-    const by = playerId ?? before.players[active]?.id;
-    if (!by) return { ok: false, reason: 'no player' };
-    const problem = ownershipProblem(before, by, cmd);
-    if (problem) return { ok: false, reason: problem };
-    const r = applyCommands(world, before, [cmd]);
-    const rejected = r.events.find((e) => e.type === 'CommandRejected');
-    if (rejected && rejected.type === 'CommandRejected')
-      return { ok: false, reason: rejected.reason };
-    // Phase 14b: the army or fleet marches along its order on the 3D map.
-    noteTrails(before, r.state, [cmd], false);
-    pending.push(cmd);
-    current = r.state;
-    // A town the player sacks shows its ruins at once.
-    noteScars(r.events, game().meta.turn);
-    changed(AHEAD_AFTER_ORDER_MS);
-    return { ok: true, view: view(), events: r.events, labels: labelsFor(r.events) };
+    const r = giveOrder(cmd, playerId);
+    return r.ok
+      ? { ok: true, view: view(), events: r.events, labels: labelsFor(r.events) }
+      : { ok: false, reason: r.reason };
   },
+  /**
+   * Speed pass 5: the same for the order of another player, without a new view: the page draws
+   * several of them at once (`viewSince`). `now`: this one concerns the player here, and is shown
+   * without delay.
+   */
+  follow(
+    cmd: Command,
+    playerId: string,
+  ): { ok: true; now: boolean } | { ok: false; reason: string } {
+    const before = game();
+    const r = giveOrder(cmd, playerId);
+    return r.ok
+      ? { ok: true, now: concerns(before, game(), playerFaction()) }
+      : { ok: false, reason: r.reason };
+  },
+  /** Speed pass 5: the view, or null if the game is still the one of revision `have`. */
+  viewSince: (have: number): WorkerGameView | null => (revision === have ? null : view()),
   armies: () => [
     ...armyMarkers(),
     ...fleetMarkers(world, game(), playerFaction(), MAP_COLS).map((f) => ({
@@ -2254,8 +2333,15 @@ const api = {
     const c = game().characters[id];
     return c ? characterView(world, game(), c, playerFaction()) : null;
   },
-  agents: () =>
-    agentMarkers(world, game(), playerFaction()).map((a) => ({ ...a, ...trailOf(a.id) })),
+  agents: () => {
+    // (Only the map asks for these, right after the armies.)
+    mapAsked = revision;
+    return agentMarkers(world, game(), playerFaction()).map((a) => ({ ...a, ...trailOf(a.id) }));
+  },
+  /** Speed pass 5: the map has drawn what it was last told of armies and agents. */
+  mapShown(): void {
+    mapDrawn = mapAsked;
+  },
   agentDetail: (id: string) => agentDetail(world, game(), id, playerFaction()),
   planAgentRoute: (id: string, col: number, row: number) =>
     planAgentRoute(world, game(), id, col, row, playerFaction()),
@@ -2459,14 +2545,32 @@ const api = {
     lastAway = new Set(away);
     return resolveTurn(lastAway);
   },
-  /** Multiplayer: the seats (ids, realms, names) and the turn, without building a whole view. */
-  seats(): { players: GameState['players']; turn: number } {
+  /**
+   * Speed pass 5: this player was the last to end the turn, so the host's word to work it out is on
+   * its way: begins at once instead of after the quiet time (see `changed`).
+   */
+  prepareOnline(away: string[]): void {
+    const absent = new Set(away);
+    if (ahead?.revision === revision && ahead.away === awayKey(absent)) return;
+    forgetAhead();
+    beginAhead(absent);
+  },
+  /**
+   * Multiplayer: the seats (ids, realms, names) and the turn with the number of orders given in
+   * it, without building a whole view.
+   */
+  seats(): { players: GameState['players']; turn: number; orders: number } {
     const g = game();
-    return { players: g.players.map((p) => ({ ...p })), turn: g.meta.turn };
+    return {
+      players: g.players.map((p) => ({ ...p })),
+      turn: g.meta.turn,
+      orders: pending.length,
+    };
   },
   /** Multiplayer, online: this laptop plays `index` in `players` (its view and its orders). */
   setSeat(index: number | null): WorkerGameView | null {
     seat = index;
+    walks = [];
     if (index !== null) active = index;
     changed(AHEAD_AFTER_OPENING_MS);
     return turnStart ? view() : null;
@@ -2476,7 +2580,23 @@ const api = {
    * laptops can check they still agree).
    */
   sharedHash(): string {
-    return hashState(game());
+    return runSteps(sharedHashSteps(game()));
+  },
+  /** Speed pass 5: the one the laptops compare after every turn: as the turn began. */
+  turnHash,
+  /** Speed pass 5: where this laptop stands in the online game (see `standing.ts`). */
+  async standing(): Promise<Standing> {
+    const at = { turn: game().meta.turn, orders: pending.length, given: ordersPrint(pending) };
+    return { ...at, start: await turnHash() };
+  },
+  /** What a laptop that stands at `at` has missed; null if its game is another one. */
+  async missing(at: Standing): Promise<{ player: string; cmd: Command }[] | null> {
+    const s = game();
+    const here = { turn: s.meta.turn, orders: [...pending] };
+    const orders = missingOrders(at, { ...here, start: await turnHash() });
+    const giver = (cmd: Command) =>
+      s.players.find((p) => p.factionId === commandFaction(s, cmd))?.id ?? '';
+    return orders && orders.map((cmd) => ({ player: giver(cmd), cmd }));
   },
   /**
    * Multiplayer: the state at the start of this turn and the orders given since, gzipped, so a
@@ -2487,7 +2607,15 @@ const api = {
     const bytes = gzipSync(
       strToU8(
         JSON.stringify({
-          save: makeSave(turnStart, gameVersion, undefined, ledger, chronicle, scars),
+          save: makeSave(
+            turnStart,
+            gameVersion,
+            // (Speed pass 5: worked out for this turn already, as a rule.)
+            runSteps(sharedHashSteps(turnStart)),
+            ledger,
+            chronicle,
+            scars,
+          ),
           pending,
         }),
       ),
@@ -2518,6 +2646,7 @@ const api = {
       return { ok: false, reason: 'the orders sent by the host do not fit the game' };
     behindTitle = false;
     turnStart = r.save.state;
+    sharedHashes.set(turnStart, r.save.stateHash);
     current = after.state;
     pending = [...orders];
     ledger = r.save.ledger;
@@ -2525,6 +2654,7 @@ const api = {
     scars = { ...r.save.scars };
     trails = {};
     ghosts = {};
+    walks = [];
     seat = index;
     active = index;
     changed(AHEAD_AFTER_OPENING_MS);
