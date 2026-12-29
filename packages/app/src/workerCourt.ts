@@ -21,6 +21,7 @@ import {
   dateOfTurn,
   effectiveAttrs,
   findPath,
+  sameLandMass,
   groupOf,
   isAlive,
   isEligible,
@@ -469,6 +470,9 @@ export function planAgentRoute(
   if (!a || a.owner !== me) return null;
   const goal = row * MAP_COLS + col;
   if (goal === a.tile) return null;
+  // (Speed pass 4: no way leads to another land mass; the search went through the whole continent
+  // to find that out, for every square of sea the pointer crossed.)
+  if (!sameLandMass(world, a.tile, goal)) return null;
   const path = findPath(world, s, a.owner, a.tile, goal, undefined, 100, false);
   if (!path) return null;
   const stepTurns = turnsAlong(path.costs, a.movement, world.agents.movementPoints);

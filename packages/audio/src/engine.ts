@@ -211,6 +211,9 @@ interface LoopVoice {
   quietSince: number;
 }
 
+/** How much decoded sound is kept for the next time, in bytes. */
+const KEPT_SOUND_BYTES = 96 * 1024 * 1024;
+
 export function createAudio(baseUrl: string): AudioApi {
   let ctx: AudioContext | null = null;
   let settings: AudioSettings = { ...DEFAULT_AUDIO };
@@ -240,9 +243,33 @@ export function createAudio(baseUrl: string): AudioApi {
     for (let n = 2; known.has(`${id}_${n}`); n++) ids.push(`${id}_${n}`);
     return ids[Math.floor(Math.random() * ids.length)]!;
   }
+  const norms = new Map<string, number>();
+  const sizes = new Map<string, number>();
+  /**
+   * Speed pass 4: a decoded recording is large (a minute of sea takes 22 MB) and none was ever let
+   * go, up to some 300 MB in a long game. The ones heard last are kept; an older one is read again
+   * from the browser's store when it is next needed. (What is playing is never cut off.)
+   */
+  function letGoOfOldest(newest: string): void {
+    let total = 0;
+    for (const n of sizes.values()) total += n;
+    for (const id of [...buffers.keys()]) {
+      if (total <= KEPT_SOUND_BYTES) return;
+      const size = sizes.get(id);
+      if (id === newest || size === undefined) continue;
+      buffers.delete(id);
+      sizes.delete(id);
+      total -= size;
+    }
+  }
   function loadRecording(id: string): Promise<{ buf: AudioBuffer; norm: number } | null> {
     const hit = buffers.get(id);
-    if (hit) return hit;
+    if (hit) {
+      // The map's order is the order of last use.
+      buffers.delete(id);
+      buffers.set(id, hit);
+      return hit;
+    }
     const p = recordingsMap().then(async (m) => {
       const rec = m.get(id);
       if (!rec || !ctx) return null;
@@ -250,8 +277,15 @@ export function createAudio(baseUrl: string): AudioApi {
         const res = await fetch(`${baseUrl}${rec.file}`);
         if (!res.ok) return null;
         const buf = await ctx.decodeAudioData(await res.arrayBuffer());
-        const { rms, peak } = await measureLevelsInSlices(buf);
-        return { buf, norm: normaliseGain(rms, rec.loop ? 'loop' : 'shot', peak) };
+        let norm = norms.get(id);
+        if (norm === undefined) {
+          const { rms, peak } = await measureLevelsInSlices(buf);
+          norm = normaliseGain(rms, rec.loop ? 'loop' : 'shot', peak);
+          norms.set(id, norm);
+        }
+        sizes.set(id, buf.length * buf.numberOfChannels * 4);
+        letGoOfOldest(id);
+        return { buf, norm };
       } catch {
         return null;
       }

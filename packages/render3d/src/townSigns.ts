@@ -89,6 +89,8 @@ export class TownSigns {
   private readonly rim = new Map<SignKind, THREE.InstancedMesh>();
   private list: { kind: SignKind; size: number; index: number }[] = [];
   private readonly m = new THREE.Matrix4();
+  private readonly rimMat = new THREE.MeshBasicMaterial({ color: 0x1c140c });
+  private readonly fillMat = new THREE.MeshBasicMaterial({ color: 0xffffff });
   private key = '';
   /** Each sign's last x, y, z and scale (see `place`); emptied when the signs are made again. */
   private last = new Float64Array(0);
@@ -111,6 +113,7 @@ export class TownSigns {
     this.last = new Float64Array(0);
     for (const im of [...this.fill.values(), ...this.rim.values()]) {
       this.group.remove(im);
+      im.geometry.dispose();
       im.dispose();
     }
     this.fill.clear();
@@ -122,14 +125,12 @@ export class TownSigns {
       counts.set(kind, index + 1);
       return { kind, size: signSize(kind, m.look?.tier ?? m.rank ?? 2), index };
     });
-    const rimMat = new THREE.MeshBasicMaterial({ color: 0x1c140c });
-    const fillMat = new THREE.MeshBasicMaterial({ color: 0xffffff });
     for (const kind of KINDS) {
       const n = counts.get(kind) ?? 0;
       if (!n) continue;
       const geo = shapeGeometry(kind);
-      const rim = new THREE.InstancedMesh(geo, rimMat, n);
-      const fill = new THREE.InstancedMesh(geo, fillMat, n);
+      const rim = new THREE.InstancedMesh(geo, this.rimMat, n);
+      const fill = new THREE.InstancedMesh(geo, this.fillMat, n);
       for (const im of [rim, fill]) {
         im.frustumCulled = false;
         this.group.add(im);

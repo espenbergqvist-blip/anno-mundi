@@ -1024,6 +1024,14 @@ export async function createMapView3D(host: HTMLElement, opts: MapViewOptions): 
     o.obj.userData['built'] = false;
     modelsBuilt--;
   }
+  /** Takes something off the map and gives its shapes back (speed pass 4: they were kept for good). */
+  function takeOff(o: THREE.Object3D): void {
+    o.removeFromParent();
+    o.traverse((k) => {
+      if (k instanceof THREE.InstancedMesh) k.dispose();
+      if (k instanceof THREE.Mesh) (k.geometry as THREE.BufferGeometry).dispose();
+    });
+  }
   /** Takes an army off the map and frees its figures (their materials are shared). */
   function dropArmy(obj: THREE.Object3D): void {
     armyRoot.remove(obj);
@@ -1887,7 +1895,7 @@ export async function createMapView3D(host: HTMLElement, opts: MapViewOptions): 
         const has = alertObjs.get(m.id);
         const stage = siegeStage(m.siegeWorks ?? 60);
         if (m.besieged && (!has || has.kind !== 'siege' || has.obj.userData['works'] !== stage)) {
-          if (has) fxRoot.remove(has.obj);
+          if (has) takeOff(has.obj);
           const ring = siegeRing(0xff4a2e);
           ring.position.set(o.x, o.y + 0.08, o.z);
           ring.userData['x'] = o.x;
@@ -1909,14 +1917,14 @@ export async function createMapView3D(host: HTMLElement, opts: MapViewOptions): 
           fxRoot.add(ring);
           alertObjs.set(m.id, { obj: ring, kind: 'siege', start: performance.now() });
         } else if (!m.besieged && m.flash && (!has || has.kind !== 'flash')) {
-          if (has) fxRoot.remove(has.obj);
+          if (has) takeOff(has.obj);
           const ring = siegeRing(new THREE.Color(m.flash).getHex());
           ring.position.set(o.x, o.y + 0.08, o.z);
           ring.userData['x'] = o.x;
           fxRoot.add(ring);
           alertObjs.set(m.id, { obj: ring, kind: 'flash', start: performance.now() });
         } else if (!m.besieged && !m.flash && has) {
-          fxRoot.remove(has.obj);
+          takeOff(has.obj);
           alertObjs.delete(m.id);
         }
       }
@@ -1927,7 +1935,7 @@ export async function createMapView3D(host: HTMLElement, opts: MapViewOptions): 
         const has = moodObjs.get(m.id);
         if (has && has.mood === want) continue;
         if (has) {
-          fxRoot.remove(has.obj);
+          takeOff(has.obj);
           moodObjs.delete(m.id);
         }
         if (!want) continue;
@@ -1949,7 +1957,7 @@ export async function createMapView3D(host: HTMLElement, opts: MapViewOptions): 
       }
       for (const [id, a] of moodObjs)
         if (!markerObjs.has(id)) {
-          fxRoot.remove(a.obj);
+          takeOff(a.obj);
           moodObjs.delete(id);
         }
       signs.set(list);
@@ -2128,7 +2136,7 @@ export async function createMapView3D(host: HTMLElement, opts: MapViewOptions): 
       if (key === causewayKey) return;
       causewayKey = key;
       if (causewayObj) {
-        fxRoot.remove(causewayObj);
+        takeOff(causewayObj);
         causewayObj = null;
       }
       if (list.length) {

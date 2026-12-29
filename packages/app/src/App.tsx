@@ -1008,6 +1008,8 @@ export function App({ map, worker }: { map: MapInput; worker: Comlink.Remote<Wor
       historicalMaps = false,
       /** Multiplayer on one computer: the turn time limit (seconds, 0 = none). */
       turnLimitSec: 0 | 120 | 300 = 0,
+      /** The world shown behind the title screen. */
+      title = false,
     ) => {
       setGame(
         await worker.newGame(
@@ -1018,7 +1020,7 @@ export function App({ map, worker }: { map: MapInput; worker: Comlink.Remote<Wor
           campaign,
           others,
           historicalMaps,
-          others.length ? { session: { mode: 'local', turnLimitSec } } : {},
+          { ...(others.length ? { session: { mode: 'local', turnLimitSec } } : {}), title },
         ),
       );
       lastTurn.current = null;
@@ -1559,7 +1561,7 @@ export function App({ map, worker }: { map: MapInput; worker: Comlink.Remote<Wor
       })();
       return;
     }
-    void startGame(randomSeed(), 2, scenario.defaultFaction);
+    void startGame(randomSeed(), 2, scenario.defaultFaction, 'normal', 'long', [], false, 0, true);
   }, [startGame]);
 
   // Fleets the selected army could board (Phase 6b).
@@ -2314,7 +2316,7 @@ export function App({ map, worker }: { map: MapInput; worker: Comlink.Remote<Wor
   }, [army, armySel, fleet, fleetSel, agent, agentSel, econ, selected]);
   /** The square under the pointer, and whether a sea route to an earlier one is being worked out. */
   const hoverTile = useRef<HoverTile | null>(null);
-  const seaBusy = useRef(false);
+  const routeBusy = useRef(false);
   const hoverSeq = useRef(0);
   useEffect(() => {
     // (A route still being worked out for the earlier selection is dropped.)
@@ -2336,29 +2338,40 @@ export function App({ map, worker }: { map: MapInput; worker: Comlink.Remote<Wor
     const at = tile ? tile.row * map.cols + tile.col : -1;
     // Phase 17c-3: land the realm has never heard of has no name.
     setHoverRegion(tile && fogRef.current?.[at] !== 2 ? (map.region[at] ?? 0) : 0);
+    // One route at a time (speed pass 4: for agents and armies too): far ways take a while to work
+    // out, and the squares the pointer has left meanwhile are skipped (they used to queue up: the
+    // line lagged behind, and the next click waited for all of them).
+    const routed = () => {
+      routeBusy.current = false;
+      if (seq !== hoverSeq.current) hoverRef.current(hoverTile.current);
+    };
     if (tile && agentSel && agent?.mine) {
+      if (routeBusy.current) return;
+      routeBusy.current = true;
       const to = tile.town ?? tile;
-      void worker.planAgentRoute(agentSel, to.col, to.row).then((plan) => {
-        if (seq !== hoverSeq.current) return;
-        viewRef.current?.setPathPreview(
-          plan
-            ? {
-                tiles: plan.tiles,
-                reachable: plan.reachable,
-                attack: false,
-                turns: plan.stepTurns,
-              }
-            : null,
-        );
-      });
+      void worker
+        .planAgentRoute(agentSel, to.col, to.row)
+        .then((plan) => {
+          if (seq !== hoverSeq.current) return;
+          viewRef.current?.setPathPreview(
+            plan
+              ? {
+                  tiles: plan.tiles,
+                  reachable: plan.reachable,
+                  attack: false,
+                  turns: plan.stepTurns,
+                }
+              : null,
+          );
+        })
+        .finally(routed);
       return;
     }
     // Owner report (26 December 2026): as for an army, the line shows whether or not the fleet has
-    // movement left. One route at a time: far voyages take a while to work out, and the squares the
-    // pointer has left meanwhile are skipped (they used to queue up, and the line lagged behind).
+    // movement left.
     if (tile && fleetSel && fleet?.isMine) {
-      if (seaBusy.current) return;
-      seaBusy.current = true;
+      if (routeBusy.current) return;
+      routeBusy.current = true;
       void worker
         .fleetOrder(fleetSel, tile.col, tile.row)
         .then((o) => {
@@ -2375,36 +2388,38 @@ export function App({ map, worker }: { map: MapInput; worker: Comlink.Remote<Wor
                 : {}),
             });
         })
-        .finally(() => {
-          seaBusy.current = false;
-          if (seq !== hoverSeq.current) hoverRef.current(hoverTile.current);
-        });
+        .finally(routed);
       return;
     }
     if (!tile || !armySel || !army?.isMine) {
       showPlan();
       return;
     }
-    void worker.planRoute(armySel, tile.col, tile.row).then(async (first) => {
-      let plan = first;
-      // Hovering one's own fleet: preview the march to the shore beside it.
-      if (!plan || plan.blocked !== null) {
-        const board = await worker.boardPlan(armySel, tile.col, tile.row);
-        if (board?.kind === 'board' && board.shore)
-          plan = await worker.planRoute(armySel, board.shore.col, board.shore.row);
-      }
-      if (seq !== hoverSeq.current) return;
-      viewRef.current?.setPathPreview(
-        plan && plan.blocked === null
-          ? {
-              tiles: plan.tiles,
-              reachable: plan.reachable,
-              attack: plan.target !== null,
-              turns: plan.stepTurns,
-            }
-          : null,
-      );
-    });
+    if (routeBusy.current) return;
+    routeBusy.current = true;
+    void worker
+      .planRoute(armySel, tile.col, tile.row)
+      .then(async (first) => {
+        let plan = first;
+        // Hovering one's own fleet: preview the march to the shore beside it.
+        if (!plan || plan.blocked !== null) {
+          const board = await worker.boardPlan(armySel, tile.col, tile.row);
+          if (board?.kind === 'board' && board.shore)
+            plan = await worker.planRoute(armySel, board.shore.col, board.shore.row);
+        }
+        if (seq !== hoverSeq.current) return;
+        viewRef.current?.setPathPreview(
+          plan && plan.blocked === null
+            ? {
+                tiles: plan.tiles,
+                reachable: plan.reachable,
+                attack: plan.target !== null,
+                turns: plan.stepTurns,
+              }
+            : null,
+        );
+      })
+      .finally(routed);
   };
 
   const fight = useCallback(

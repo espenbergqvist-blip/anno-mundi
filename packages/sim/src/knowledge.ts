@@ -458,6 +458,39 @@ function eachInDisc(map: WorldMap, tile: number, r: number, visit: (t: number) =
   }
 }
 
+/** The regions and the squares of sea in sight of one tile (each once). */
+interface InSight {
+  regions: readonly number[];
+  cells: readonly number[];
+}
+const sightCache = new WeakMap<WorldMap, Map<number, InSight>>();
+/** More places than this are never remembered at once (towns alone are about 1,500). */
+const SIGHT_KEPT = 20_000;
+
+/**
+ * What an eye at `tile` sees within `r`. Speed pass 4: every town looked at its 317 tiles one by
+ * one every turn, though they lie in a dozen regions and squares, always the same ones.
+ */
+function inSight(world: World, tile: number, r: number): InSight {
+  const map = world.map!;
+  let byPlace = sightCache.get(map);
+  if (!byPlace) sightCache.set(map, (byPlace = new Map()));
+  const key = tile * 64 + r;
+  const hit = byPlace.get(key);
+  if (hit) return hit;
+  const regions = new Set<number>();
+  const cells = new Set<number>();
+  eachInDisc(map, tile, r, (t) => {
+    const region = knownByRegion(world, t);
+    if (region) regions.add(region);
+    else cells.add(cellOf(map, t));
+  });
+  const seen = { regions: [...regions], cells: [...cells] };
+  if (byPlace.size >= SIGHT_KEPT) byPlace.clear();
+  byPlace.set(key, seen);
+  return seen;
+}
+
 /**
  * Every realm learns what it (and those who share maps with it) sees now: the regions and sea
  * around its towns, armies, fleets and agents. Called at the end of each turn.
@@ -494,7 +527,11 @@ export function learnFromSight(world: World, state: GameState): GameState {
     const g = new Growing(world, d.regions.slice(), d.sea.slice());
     for (const o of owners) {
       if (o !== f && !sharesMap(state, f, o)) continue;
-      for (const [tile, r] of eyes.get(o)!) eachInDisc(map, tile, r, (t) => g.tile(t));
+      for (const [tile, r] of eyes.get(o)!) {
+        const seen = inSight(world, tile, r);
+        for (const region of seen.regions) g.region(region);
+        for (const cell of seen.cells) g.cell(cell);
+      }
     }
     if (!g.changed) continue;
     next ??= { ...known };

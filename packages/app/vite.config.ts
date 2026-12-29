@@ -108,10 +108,49 @@ function pageWithoutLanes(): Plugin {
   };
 }
 
+/**
+ * Speed pass 4: the page asked for the map's files only when its own large script had been read and
+ * run, and then for one after the other. This small script names them at once, so that they arrive
+ * beside it. Who has chosen the 2D map is spared the files of the 3D map. (The names and the kind
+ * of request must be those of the later requests, or a file would be fetched twice.)
+ */
+function earlyFiles(): Plugin {
+  return {
+    name: 'anno-early-files',
+    apply: 'build',
+    transformIndexHtml: {
+      order: 'post',
+      handler(_html, ctx) {
+        const names = Object.keys(ctx.bundle ?? {});
+        const find = (re: RegExp): string => {
+          const name = names.find((n) => re.test(n));
+          if (!name) throw new Error(`early files: nothing matches ${re}`);
+          return `./${name}`;
+        };
+        const map3d = Object.values(ctx.bundle ?? {}).find(
+          (f) => f.type === 'chunk' && f.isDynamicEntry && /render3d/.test(f.facadeModuleId ?? ''),
+        );
+        if (!map3d) throw new Error('early files: the 3D map has no script of its own');
+        const always = [find(/tiles\.bin.*\.gz$/)];
+        const for3d = [
+          find(/relief\.bin.*\.gz$/),
+          find(/coast\.bin.*\.gz$/),
+          find(/mountains.*\.bin$/),
+        ];
+        const code = `(()=>{let m;try{m=JSON.parse(localStorage.getItem('anno-mundi.settings')||'{}').map}catch{}
+const add=(h,r)=>{const l=document.createElement('link');l.rel=r;if(r==='preload')l.as='fetch';l.crossOrigin='anonymous';l.fetchPriority='low';l.href=h;document.head.append(l)};
+for(const h of ${JSON.stringify(always)})add(h,'preload');
+if(m!=='2d'){for(const h of ${JSON.stringify(for3d)})add(h,'preload');add(${JSON.stringify(`./${map3d.fileName}`)},'modulepreload')}})()`;
+        return [{ tag: 'script', children: code, injectTo: 'head' }];
+      },
+    },
+  };
+}
+
 export default defineConfig({
   root: fileURLToPath(new URL('.', import.meta.url)),
   base: './',
-  plugins: [react(), licences(), serviceWorker(), pageWithoutLanes()],
+  plugins: [react(), licences(), serviceWorker(), pageWithoutLanes(), earlyFiles()],
   define: { __GAME_VERSION__: JSON.stringify(gameVersion()) },
   server: { port: 5173, fs: { allow: [root] } },
   preview: { port: 4173 },

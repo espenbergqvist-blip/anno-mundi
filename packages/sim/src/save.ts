@@ -707,8 +707,9 @@ export const V1_DEFAULT_WINTER_WEIGHTS_BP = [2000, 4500, 2500, 1000];
 type Json = Record<string, unknown>;
 
 /**
- * Migrations: MIGRATIONS[n] turns a version-n save into version n+1 and
- * recomputes stateHash, because the state changes.
+ * Migrations: MIGRATIONS[n] turns a version-n save into version n+1. The state changes, so its
+ * fingerprint does too: `readSave` works it out once, after the last step (speed pass 4: it used
+ * to be made again after every step, and nobody read the ones in between).
  */
 /** What a migration may need beyond the save itself: the static world of the current version. */
 export interface MigrationContext {
@@ -729,7 +730,7 @@ export const MIGRATIONS: Readonly<
       meta: { ...meta, saveVersion: 2, winterSeverity: 1 },
       rules: { winterSeverityBp: [...V1_DEFAULT_WINTER_WEIGHTS_BP] },
     };
-    return { ...save, saveVersion: 2, state: migrated, stateHash: hashState(migrated) };
+    return { ...save, saveVersion: 2, state: migrated };
   },
   /**
    * v2 → v3: the economy arrives. A Phase 1 save had only owners; its game
@@ -758,7 +759,7 @@ export const MIGRATIONS: Readonly<
       },
       rng: old['rng'] as GameState['rng'],
     };
-    return { ...save, saveVersion: 3, state: migrated, stateHash: hashState(migrated) };
+    return { ...save, saveVersion: 3, state: migrated };
   },
   /** v3 → v4: armies, sieges and conquest arrive. None existed before. */
   3: (save) => {
@@ -782,7 +783,7 @@ export const MIGRATIONS: Readonly<
         return out;
       })(),
     };
-    return { ...save, saveVersion: 4, state: migrated, stateHash: hashState(migrated) };
+    return { ...save, saveVersion: 4, state: migrated };
   },
   /**
    * v4 → v5: ruling families arrive. The starting families of 1000 are placed
@@ -830,7 +831,7 @@ export const MIGRATIONS: Readonly<
       characters: people.characters,
       courts: people.courts,
     };
-    return { ...save, saveVersion: 5, state: migrated, stateHash: hashState(migrated) };
+    return { ...save, saveVersion: 5, state: migrated };
   },
   /**
    * v5 → v6: diplomacy and religion arrive. Every pair not at war trades
@@ -865,7 +866,7 @@ export const MIGRATIONS: Readonly<
       offers: [],
       sanctionedWars: [],
     };
-    return { ...save, saveVersion: 6, state: migrated, stateHash: hashState(migrated) };
+    return { ...save, saveVersion: 6, state: migrated };
   },
   /** v9 → v10 (Phase 8): hot-seat saves record whose turn it is; older saves start with player 1. */
   /**
@@ -891,13 +892,13 @@ export const MIGRATIONS: Readonly<
       settlements = { ...settlements, ...added };
     }
     const migrated: Json = { ...state, settlements, meta: { ...meta, saveVersion: 11 } };
-    return { ...save, saveVersion: 11, state: migrated, stateHash: hashState(migrated) };
+    return { ...save, saveVersion: 11, state: migrated };
   },
   9: (save) => {
     const state = save['state'] as Json;
     const meta = state['meta'] as Json;
     const migrated: Json = { ...state, meta: { ...meta, saveVersion: 10, activePlayer: 0 } };
-    return { ...save, saveVersion: 10, state: migrated, stateHash: hashState(migrated) };
+    return { ...save, saveVersion: 10, state: migrated };
   },
   /** v8 → v9 (Phase 7): difficulty (older games play on at Normal) and the technologies of 1000. */
   8: (save, ctx) => {
@@ -917,7 +918,7 @@ export const MIGRATIONS: Readonly<
       meta: { ...meta, saveVersion: 9 },
       rules: { ...rules, difficulty: 'normal', aiIncomePct: 0, aiAggressionPct: 100 },
     };
-    return { ...save, saveVersion: 9, state: migrated, stateHash: hashState(migrated) };
+    return { ...save, saveVersion: 9, state: migrated };
   },
   /** v7 → v8: fleets (Phase 6b) start empty; no harbour is blockaded. */
   7: (save) => {
@@ -928,7 +929,7 @@ export const MIGRATIONS: Readonly<
       meta: { ...meta, saveVersion: 8, nextFleetId: 1 },
       fleets: {},
     };
-    return { ...save, saveVersion: 8, state: migrated, stateHash: hashState(migrated) };
+    return { ...save, saveVersion: 8, state: migrated };
   },
   /** v11 → v12: the message ledger (Phase 12b) starts empty. */
   11: (save) => {
@@ -939,7 +940,6 @@ export const MIGRATIONS: Readonly<
       ...save,
       saveVersion: 12,
       state: migrated,
-      stateHash: hashState(migrated),
       ledger: [],
     };
   },
@@ -952,7 +952,6 @@ export const MIGRATIONS: Readonly<
       ...save,
       saveVersion: 13,
       state: migrated,
-      stateHash: hashState(migrated),
       chronicle: [],
     };
   },
@@ -965,7 +964,6 @@ export const MIGRATIONS: Readonly<
       ...save,
       saveVersion: 14,
       state: migrated,
-      stateHash: hashState(migrated),
       scars: {},
     };
   },
@@ -991,14 +989,14 @@ export const MIGRATIONS: Readonly<
       ambitions: { baseline: {}, steps: {} },
       crises: {},
     };
-    return { ...save, saveVersion: 15, state: migrated, stateHash: hashState(migrated) };
+    return { ...save, saveVersion: 15, state: migrated };
   },
   /** v15 → v16: town policies (Phase 15b), none set. */
   15: (save) => {
     const state = save['state'] as Json;
     const meta = state['meta'] as Json;
     const migrated: Json = { ...state, meta: { ...meta, saveVersion: 16 }, policies: {} };
-    return { ...save, saveVersion: 16, state: migrated, stateHash: hashState(migrated) };
+    return { ...save, saveVersion: 16, state: migrated };
   },
   /**
    * v16 → v17 (Phase 17a): a siege may remember the armies that began it this turn, so they can
@@ -1014,7 +1012,7 @@ export const MIGRATIONS: Readonly<
     const state = save['state'] as Json;
     const meta = state['meta'] as Json;
     const migrated: Json = { ...state, meta: { ...meta, saveVersion: 18 } };
-    return { ...save, saveVersion: 18, state: migrated, stateHash: hashState(migrated) };
+    return { ...save, saveVersion: 18, state: migrated };
   },
   /**
    * v18 → v19 (Phase 17b-2): troops count the winters they spent in the snow (N7). The count is
@@ -1024,7 +1022,7 @@ export const MIGRATIONS: Readonly<
     const state = save['state'] as Json;
     const meta = state['meta'] as Json;
     const migrated: Json = { ...state, meta: { ...meta, saveVersion: 19 } };
-    return { ...save, saveVersion: 19, state: migrated, stateHash: hashState(migrated) };
+    return { ...save, saveVersion: 19, state: migrated };
   },
   /**
    * v19 → v20 (Phase 17c-1): a town flooded when the Yellow River changed course remembers the harm
@@ -1034,7 +1032,7 @@ export const MIGRATIONS: Readonly<
     const state = save['state'] as Json;
     const meta = state['meta'] as Json;
     const migrated: Json = { ...state, meta: { ...meta, saveVersion: 20 } };
-    return { ...save, saveVersion: 20, state: migrated, stateHash: hashState(migrated) };
+    return { ...save, saveVersion: 20, state: migrated };
   },
   /**
    * v20 → v21 (Phase 17c-3): what each realm knows of the world (J3). Older games had no starting
@@ -1044,7 +1042,7 @@ export const MIGRATIONS: Readonly<
     const state = save['state'] as Json;
     const meta = state['meta'] as Json;
     const migrated: Json = { ...state, meta: { ...meta, saveVersion: 21 } };
-    return { ...save, saveVersion: 21, state: migrated, stateHash: hashState(migrated) };
+    return { ...save, saveVersion: 21, state: migrated };
   },
   /**
    * v21 → v22 (Phase 17d): a turn may last a year and a half (the short campaign). Older games
@@ -1054,7 +1052,7 @@ export const MIGRATIONS: Readonly<
     const state = save['state'] as Json;
     const meta = state['meta'] as Json;
     const migrated: Json = { ...state, meta: { ...meta, saveVersion: 22 } };
-    return { ...save, saveVersion: 22, state: migrated, stateHash: hashState(migrated) };
+    return { ...save, saveVersion: 22, state: migrated };
   },
   /**
    * v22 → v23 (multiplayer, 19 December 2026): players may carry a name, and a game may record how
@@ -1065,7 +1063,7 @@ export const MIGRATIONS: Readonly<
     const state = save['state'] as Json;
     const meta = state['meta'] as Json;
     const migrated: Json = { ...state, meta: { ...meta, saveVersion: 23 } };
-    return { ...save, saveVersion: 23, state: migrated, stateHash: hashState(migrated) };
+    return { ...save, saveVersion: 23, state: migrated };
   },
   /**
    * v23 → v24 (Phase 18b): religious life arrives. With the world at hand, every office gets the
@@ -1079,7 +1077,7 @@ export const MIGRATIONS: Readonly<
     const migrated = ctx
       ? (startFaith(ctx.world, bare as unknown as GameState) as unknown as Json)
       : (bare as Json);
-    return { ...save, saveVersion: 24, state: migrated, stateHash: hashState(migrated) };
+    return { ...save, saveVersion: 24, state: migrated };
   },
   /**
    * v24 → v25 (Phase 18d): holy wars become campaigns, and movements, claimants, policies towards
@@ -1121,7 +1119,7 @@ export const MIGRATIONS: Readonly<
         ...w,
       })),
     };
-    return { ...save, saveVersion: 25, state: migrated, stateHash: hashState(migrated) };
+    return { ...save, saveVersion: 25, state: migrated };
   },
   /**
    * v25 → v26 (owner request, 26 December 2026): the survivors of a massacre are petrified for 8
@@ -1145,7 +1143,7 @@ export const MIGRATIONS: Readonly<
           : st;
     }
     const migrated: Json = { ...state, meta: { ...meta, saveVersion: 26 }, settlements };
-    return { ...save, saveVersion: 26, state: migrated, stateHash: hashState(migrated) };
+    return { ...save, saveVersion: 26, state: migrated };
   },
   /**
    * v26 → v27 (owner request, 26 December 2026): agents age. Those already in service are 30 to 44
@@ -1169,7 +1167,7 @@ export const MIGRATIONS: Readonly<
       };
     });
     const migrated: Json = { ...state, meta: { ...meta, saveVersion: 27 }, agents };
-    return { ...save, saveVersion: 27, state: migrated, stateHash: hashState(migrated) };
+    return { ...save, saveVersion: 27, state: migrated };
   },
   /**
    * v27 → v28 (owner request, 27 December 2026): clerics calm a town again and again, and each
@@ -1187,7 +1185,7 @@ export const MIGRATIONS: Readonly<
       meta: { ...meta, saveVersion: 28 },
       faith: { ...faith, calm },
     };
-    return { ...save, saveVersion: 28, state: migrated, stateHash: hashState(migrated) };
+    return { ...save, saveVersion: 28, state: migrated };
   },
   /**
    * v28 → v29 (owner report, 28 December 2026): agents may keep the rest of a long journey. Those of
@@ -1197,7 +1195,7 @@ export const MIGRATIONS: Readonly<
     const state = save['state'] as Json;
     const meta = state['meta'] as Json;
     const migrated: Json = { ...state, meta: { ...meta, saveVersion: 29 } };
-    return { ...save, saveVersion: 29, state: migrated, stateHash: hashState(migrated) };
+    return { ...save, saveVersion: 29, state: migrated };
   },
   /**
    * v29 → v30 (Phase 19): the monuments that stood in 1000 stand at their first stage, whoever holds
@@ -1217,7 +1215,7 @@ export const MIGRATIONS: Readonly<
     const migrated = world
       ? (refreshMonuments(world, bare as unknown as GameState) as unknown as Json)
       : bare;
-    return { ...save, saveVersion: 30, state: migrated, stateHash: hashState(migrated) };
+    return { ...save, saveVersion: 30, state: migrated };
   },
   16: (save) => {
     const state = save['state'] as Json;
@@ -1228,7 +1226,7 @@ export const MIGRATIONS: Readonly<
       meta: { ...meta, saveVersion: 17 },
       rules: { ...rules, snowShiftMax: 4 },
     };
-    return { ...save, saveVersion: 17, state: migrated, stateHash: hashState(migrated) };
+    return { ...save, saveVersion: 17, state: migrated };
   },
   /** v6 → v7: realm events (Phase 6b) start with none fired and none pending. */
   6: (save) => {
@@ -1239,7 +1237,7 @@ export const MIGRATIONS: Readonly<
       meta: { ...meta, saveVersion: 7 },
       story: { fired: {}, pending: [] },
     };
-    return { ...save, saveVersion: 7, state: migrated, stateHash: hashState(migrated) };
+    return { ...save, saveVersion: 7, state: migrated };
   },
 };
 
@@ -1287,6 +1285,7 @@ export function readSave(raw: unknown, ctx?: MigrationContext): LoadResult {
       obj = step(obj, ctx);
       version = obj['saveVersion'] as number;
     }
+    if (declared < SAVE_VERSION) obj = { ...obj, stateHash: hashState(obj['state']) };
     const parsed = SaveFileSchema.safeParse({ ...obj, recentLog: knownOrders(obj['recentLog']) });
     if (!parsed.success)
       return { ok: false, reason: parsed.error.issues[0]?.message ?? 'invalid save' };

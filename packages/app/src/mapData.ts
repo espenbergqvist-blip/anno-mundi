@@ -7,13 +7,25 @@ import coastUrl from '../../render3d/assets/terrain/coast.bin.gz?url';
 import mountainsUrl from '../../render3d/assets/terrain/mountains.bin?url';
 import { balanceNumber, mapMeta } from './staticData.ts';
 
+/**
+ * The unpacked bytes of a .gz file. Some servers unpack it themselves (then there is nothing left
+ * to do); GitHub Pages hands it out packed. Speed pass 4: the browser's own unpacker does it in a
+ * quarter of the time, where there is one.
+ */
+export async function unpack(bytes: Uint8Array<ArrayBuffer>): Promise<Uint8Array> {
+  if (bytes[0] !== 0x1f || bytes[1] !== 0x8b) return bytes;
+  if (typeof DecompressionStream === 'function')
+    try {
+      const plain = new Blob([bytes]).stream().pipeThrough(new DecompressionStream('gzip'));
+      return new Uint8Array(await new Response(plain).arrayBuffer());
+    } catch {
+      /* an engine that cannot after all: below */
+    }
+  return gunzipSync(bytes);
+}
+
 export async function loadMap(): Promise<MapInput> {
-  const res = await fetch(tilesUrl);
-  if (!res.ok) throw new Error(`HTTP ${res.status} for map data`);
-  let bytes = new Uint8Array(await res.arrayBuffer());
-  // Some servers decompress .gz transparently; only gunzip when the gzip magic number is present.
-  if (bytes[0] === 0x1f && bytes[1] === 0x8b) bytes = gunzipSync(bytes);
-  const layers = decodeMap(bytes);
+  const layers = decodeMap(await loadBytes(tilesUrl, 'map data'));
   // Snow tier per tile, with the snowline's gentle waviness (Phase 17a: no more straight lines).
   const tiers = snowTiers(
     layers.climate,
@@ -50,8 +62,7 @@ let shapePromise: Promise<LandShape> | null = null;
 async function loadBytes(url: string, what: string): Promise<Uint8Array> {
   const res = await fetch(url);
   if (!res.ok) throw new Error(`HTTP ${res.status} for ${what}`);
-  const bytes = new Uint8Array(await res.arrayBuffer());
-  return bytes[0] === 0x1f && bytes[1] === 0x8b ? gunzipSync(bytes) : bytes;
+  return unpack(new Uint8Array(await res.arrayBuffer()));
 }
 
 /** Loaded once, on first use (Phase 10; the shoreline and mountains since Phase 18a). */

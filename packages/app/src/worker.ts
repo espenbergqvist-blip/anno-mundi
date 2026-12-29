@@ -452,7 +452,7 @@ let revision = 0;
 const background = new Background();
 
 /** Quiet time after a change before the next turn is worked out ahead, in ms. */
-const AHEAD_AFTER_ORDER_MS = 900;
+const AHEAD_AFTER_ORDER_MS = 500;
 const AHEAD_AFTER_TURN_MS = 400;
 /** A game just opened: let the page and its map finish first. */
 const AHEAD_AFTER_OPENING_MS = 2500;
@@ -467,18 +467,23 @@ const AHEAD_ONLINE_MS = 2500;
  */
 let ahead: { revision: number; away: string; job: Job<TurnDone> } | null = null;
 let aheadTimer: ReturnType<typeof setTimeout> | null = null;
+const NOBODY: ReadonlySet<string> = new Set();
+/** Online: the realms the computer led in the last turn, for want of their player. */
+let lastAway: ReadonlySet<string> = NOBODY;
 
 /** Call after every change of the game: the screen refreshes, and the next turn is begun again. */
-function changed(quietMs: number): void {
+function changed(quietMs: number, prepare = true): void {
   revision++;
   forgetAhead();
+  if (!prepare) return;
   // Hot-seat: only the last player of the round ends the turn for the computer's realms.
   if (seat === null && nextHuman() >= 0) return;
   aheadTimer = setTimeout(
     () => {
       aheadTimer = null;
       if (!turnStart) return;
-      const away: ReadonlySet<string> = new Set();
+      // Online: the realms that were absent last time are probably absent still.
+      const away = seat === null ? NOBODY : lastAway;
       const job = new Job(turnSteps(away));
       ahead = { revision, away: awayKey(away), job };
       background.add(job);
@@ -2035,7 +2040,13 @@ const api = {
     /** Phase 17c-3 (J3): starting maps of the known world (fixed for the game). */
     historicalMaps = false,
     /** Multiplayer (19 December 2026): the players' names by seat, and how the game is played. */
-    extra: { names?: (string | null)[]; session?: SessionInfo; seat?: number } = {},
+    extra: {
+      names?: (string | null)[];
+      session?: SessionInfo;
+      seat?: number;
+      /** The world behind the title screen: nobody will end its turn, so it is not prepared. */
+      title?: boolean;
+    } = {},
   ): WorkerGameView {
     const level = Math.max(0, DIFFICULTIES.indexOf(difficulty));
     turnStart = newGame(world, {
@@ -2069,7 +2080,8 @@ const api = {
     ghosts = {};
     seat = extra.seat ?? null;
     active = seat ?? 0;
-    changed(AHEAD_AFTER_OPENING_MS);
+    lastAway = NOBODY;
+    changed(AHEAD_AFTER_OPENING_MS, !extra.title);
     return view();
   },
   view,
@@ -2395,7 +2407,8 @@ const api = {
    */
   resolveOnline(away: string[]): ReturnType<typeof resolveTurn> {
     if (!turnStart) throw new Error('no game running');
-    return resolveTurn(new Set(away));
+    lastAway = new Set(away);
+    return resolveTurn(lastAway);
   },
   /** Multiplayer: the seats (ids, realms, names) and the turn, without building a whole view. */
   seats(): { players: GameState['players']; turn: number } {
