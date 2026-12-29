@@ -1,6 +1,6 @@
 /** Speed pass 5: the old version stands back for a stored newer one, and never for long. */
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { switchTo, useStoredUpdate } from './pwa.ts';
+import { switchTo, useStoredUpdate, watchForUpdate } from './pwa.ts';
 
 /** The browser's side: `waiting` hears the question; `takeOver` is what follows a takeover. */
 function browser(o: { controlled?: boolean; waiting?: ((port: MessagePort) => void) | null }) {
@@ -126,6 +126,59 @@ describe('"Reload now"', () => {
       switchTo(b.next, b.workers, reload);
       expect(reload).toHaveBeenCalledTimes(1);
       expect(b.said).toEqual([]);
+    }
+  });
+});
+
+describe('the banner of a newer version', () => {
+  /** A registration; `installs` lets the browser fetch a version and store it. */
+  function registered(o: { active: boolean; waiting?: boolean; controlled: boolean }) {
+    const heard: Record<string, () => void> = {};
+    const next = {
+      state: 'installing',
+      addEventListener: (_: string, f: () => void) => {
+        heard['state'] = f;
+      },
+    };
+    const reg = {
+      active: o.active ? {} : null,
+      waiting: o.waiting ? next : null,
+      installing: null as object | null,
+      addEventListener: (_: string, f: () => void) => {
+        heard['found'] = f;
+      },
+    };
+    const workers = { controller: o.controlled ? {} : null };
+    const found = vi.fn();
+    watchForUpdate(
+      reg as unknown as ServiceWorkerRegistration,
+      workers as unknown as ServiceWorkerContainer,
+      found,
+    );
+    /** `claimed`: the page has a controller already when it hears that the version is stored. */
+    const installs = (claimed = false) => {
+      reg.installing = next;
+      heard['found']!();
+      if (claimed) workers.controller = {};
+      next.state = 'installed';
+      heard['state']?.();
+    };
+    return { installs, found, next };
+  }
+
+  it('comes when a newer version has been stored, or waits already', () => {
+    const b = registered({ active: true, controlled: true });
+    expect(b.found).not.toHaveBeenCalled();
+    b.installs();
+    expect(b.found.mock.calls).toEqual([[b.next]]);
+    expect(registered({ active: true, waiting: true, controlled: true }).found).toBeCalledTimes(1);
+  });
+
+  it('never comes on a first visit, not even when the page hears late that the game is stored', () => {
+    for (const claimed of [false, true]) {
+      const b = registered({ active: false, controlled: false });
+      b.installs(claimed);
+      expect(b.found).not.toHaveBeenCalled();
     }
   });
 });

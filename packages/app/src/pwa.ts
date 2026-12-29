@@ -142,21 +142,29 @@ let started = false;
 export function startServiceWorker(): void {
   if (started || !import.meta.env.PROD || !('serviceWorker' in navigator)) return;
   started = true;
-  void navigator.serviceWorker.register('./sw.js').then((reg) => {
-    const watch = (w: ServiceWorker | null) => {
-      if (!w) return;
-      w.addEventListener('statechange', () => {
-        // A new version is ready while an older one runs this page.
-        if (w.state === 'installed' && navigator.serviceWorker.controller) {
-          waiting = w;
-          notify();
-        }
-      });
-    };
-    if (reg.waiting && navigator.serviceWorker.controller) {
-      waiting = reg.waiting;
+  void navigator.serviceWorker.register('./sw.js').then((reg) =>
+    watchForUpdate(reg, navigator.serviceWorker, (next) => {
+      waiting = next;
       notify();
-    }
-    reg.addEventListener('updatefound', () => watch(reg.installing));
+    }),
+  );
+}
+
+/** Tells of a newer version that is stored and waits while an older one runs this page. */
+export function watchForUpdate(
+  reg: Pick<ServiceWorkerRegistration, 'active' | 'installing' | 'waiting' | 'addEventListener'>,
+  workers: Pick<ServiceWorkerContainer, 'controller'>,
+  found: (next: ServiceWorker) => void,
+): void {
+  if (reg.waiting && workers.controller) found(reg.waiting);
+  reg.addEventListener('updatefound', () => {
+    const next = reg.installing;
+    // On a first visit there is no older version. Asking for the controller below is not enough:
+    // Safari's engine may name the first version controller before a page that is busy with the map
+    // hears that it is stored, and the banner then offered a newer version that did not exist.
+    if (!next || !reg.active) return;
+    next.addEventListener('statechange', () => {
+      if (next.state === 'installed' && workers.controller) found(next);
+    });
   });
 }
