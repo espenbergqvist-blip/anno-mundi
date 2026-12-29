@@ -1,0 +1,84 @@
+{
+ "scenario": "world_1000",
+ "seed": 1,
+ "pacing": 2,
+ "campaign": "long",
+ "historicalMaps": true,
+ "players": [
+  "kalbids"
+ ],
+ "firstTurn": [
+  {
+   "type": "ProposeDeal",
+   "factionId": "kalbids",
+   "target": "byzantium",
+   "items": [
+    {
+     "kind": "mapInfo"
+    },
+    {
+     "kind": "payment",
+     "from": "kalbids",
+     "amount": 300,
+     "years": 0
+    }
+   ]
+  },
+  {
+   "type": "ProposeDeal",
+   "factionId": "kalbids",
+   "target": "england",
+   "items": [
+    {
+     "kind": "payment",
+     "from": "kalbids",
+     "amount": 200,
+     "years": 0
+    }
+   ]
+  }
+ ],
+ "turns": 40,
+ "hashes": [
+  "9316be94760b05bd",
+  "cf63ecee21b67608",
+  "d7cb45e19b5b2a32",
+  "0d5b78793b355eea",
+  "f9ff4e226225ab3f",
+  "87ee8d7585b7f4b7",
+  "6c8f1c219217f394",
+  "1dc4a78427077c0f",
+  "5fe70392d5a31015",
+  "bf98f093e87f3b80",
+  "f600e90b9da5e83c",
+  "53c8b29157610629",
+  "97677e30eacb5e11",
+  "c72b90d1508200e4",
+  "9817178606ba24e8",
+  "bb629b496c4279e6",
+  "cb8b5f7410cd46eb",
+  "015237f887496c89",
+  "9d2d76803a24fa5a",
+  "6c6f4416a051614d",
+  "ec95ad24b94be994",
+  "c261c1b63dfbb87d",
+  "ef330664f1e4b139",
+  "152edb963f99d370",
+  "eb9dcc141da30985",
+  "9409bd5fc5bbcd60",
+  "b0c72974e963e725",
+  "2e670943c5d20d86",
+  "6d4cfbfca5acc488",
+  "02220719ea8472e4",
+  "2fa5c3bbc13cd3ca",
+  "b8e5d57a160df006",
+  "4dc60f10c14e9db4",
+  "8ea804e29d1dbf0d",
+  "0bc454e3aada07a9",
+  "b87b1b030f79ecad",
+  "961b3da64759d7da",
+  "349ee153c004bcb7",
+  "10a12bb0bda78e28",
+  "5c380dbce32a8de5"
+ ]
+}
