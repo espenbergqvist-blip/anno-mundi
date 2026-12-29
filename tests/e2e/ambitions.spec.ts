@@ -31,6 +31,7 @@ test('ambitions are listed, and a crisis card offers its choices', async ({ page
   await expect(win).toHaveCount(0);
 
   // A crisis is announced: the card names the danger and offers ways to prepare.
+  await page.waitForFunction(() => Boolean((window as unknown as { __anno?: unknown }).__anno));
   await page.evaluate(() =>
     (window as unknown as { __anno: { crisis: (id: string) => Promise<void> } }).__anno.crisis(
       'mongol_crisis',

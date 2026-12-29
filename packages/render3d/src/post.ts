@@ -120,6 +120,12 @@ void main() {
 
 export interface PostChain {
   render(): void;
+  /**
+   * Speed pass 5: has the shaders for these things made before the first picture asks for them. The
+   * browser makes them beside the page if it can; asking for a picture at once would hold the page
+   * up until all are done.
+   */
+  prepare(things: readonly THREE.Object3D[]): Promise<unknown>;
   /** Canvas size in CSS pixels and the render scale (image pixels per CSS pixel). */
   setSize(width: number, height: number, scale: number): void;
   /** Camera distance, for the depth of field (strong close in, off when zoomed out). */
@@ -196,6 +202,19 @@ export function makePost(
   // Owner request: the softening starts only at the closest zoom levels (was from distance 40).
   const focus = () => (q === 'low' ? 0 : 1 - Math.min(1, Math.max(0, (dist - 6) / 16)));
   return {
+    prepare(things) {
+      // (A shader depends on where its picture goes, so everything is set as in `render`.)
+      const tm = renderer.toneMapping;
+      if (q !== 'low') {
+        renderer.toneMapping = THREE.NoToneMapping;
+        renderer.setRenderTarget(target);
+      }
+      const made = things.map((o) => renderer.compileAsync(o, camera, scene));
+      renderer.toneMapping = tm;
+      renderer.setRenderTarget(null);
+      if (q !== 'low') made.push(renderer.compileAsync(quadScene, quadCam));
+      return Promise.all(made);
+    },
     render() {
       if (q === 'low') {
         renderer.setRenderTarget(null);

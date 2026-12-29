@@ -5,7 +5,7 @@
  * is rounded, wanders a little and keeps clear of the towns' walls. Display only: crossing a
  * river in the game still depends on the tile edges alone.
  */
-import type { MapInput } from '@anno/render';
+import { atOnce, type MapInput } from '@anno/render';
 import { COAST_PER, type Landform } from './landform.ts';
 
 export interface River {
@@ -25,6 +25,8 @@ export const TOWN_CLEAR = 1.12;
 export const CITY_CLEAR = 1.3;
 /** Points drawn per tile edge. */
 const FINE = 4;
+/** Rivers drawn, or valleys pressed into the ground, in one step. */
+export const RIVERS_AT_ONCE = 24;
 
 /** Half-width of a river that has gathered `n` tile edges of water. */
 export function riverHalf(n: number): number {
@@ -50,6 +52,11 @@ function clearTowns(
 }
 
 export function buildRivers(map: MapInput): River[] {
+  return atOnce(riverSteps(map));
+}
+
+/** The same in steps, between which the page can paint and answer clicks (speed pass 5). */
+export function* riverSteps(map: MapInput): Generator<void, River[]> {
   const { cols, rows } = map;
   const W = cols;
   const key = (c: number, r: number) => r * W + ((c + W) % W);
@@ -66,6 +73,7 @@ export function buildRivers(map: MapInput): River[] {
       if (fl & riverSouth) link(key(c, r + 1), key(c + 1, r + 1));
     }
   if (!links.size) return [];
+  yield;
   const wet = map.terrainKeys.map((k) => WATER.has(k));
   const isWet = (k: number): boolean => {
     const c = k % W;
@@ -122,6 +130,7 @@ export function buildRivers(map: MapInput): River[] {
     down.set(low, -1);
     spread([low]);
   }
+  yield;
   const water = new Map<number, number>();
   const main = new Map<number, number>();
   for (let i = order.length - 1; i >= 0; i--) {
@@ -168,6 +177,7 @@ export function buildRivers(map: MapInput): River[] {
     .sort(
       (a, b) => water.get(b.ks.at(-1)!)! - water.get(a.ks.at(-1)!)! || b.ks.length - a.ks.length,
     );
+  yield;
   const out: River[] = [];
   // Several passes: a tributary waits until the stream it joins has been drawn.
   let left = lines;
@@ -249,6 +259,7 @@ export function buildRivers(map: MapInput): River[] {
           along[i - 1]! + Math.hypot(pts[i]![0] - pts[i - 1]![0], pts[i]![1] - pts[i - 1]![1]),
         );
       out.push({ pts, half, along, mouth: l.mouth });
+      if (out.length % RIVERS_AT_ONCE === 0) yield;
     }
     // (Every waiting tributary has a longer stream to join, so this always moves on.)
     if (wait.length === left.length) break;

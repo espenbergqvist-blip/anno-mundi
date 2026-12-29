@@ -150,3 +150,101 @@ test('the credits roll scrolls over the map, opens the licences and closes', asy
   await expect(page.getByTestId('title-screen')).toBeVisible();
   expect(errors).toEqual([]);
 });
+
+/** Speed pass 5: the title shows and answers before the map is built. */
+test.describe('while the map is on its way', () => {
+  // (Still and small: what is asked here has nothing to do with how fast the title is drawn.)
+  test.use({ viewport: { width: 1280, height: 800 }, reducedMotion: 'reduce' });
+  const MAP_SCRIPT = /\/assets\/mapView-[^/]+\.js$/;
+  interface Anno {
+    screenPositionOf(id: string): { x: number; y: number } | null;
+  }
+  /** How far from the middle of the window a town stands on the map (parts of the window). */
+  const offCentre = (page: Page, town: string) =>
+    page.evaluate((id) => {
+      const at = (window as unknown as { __anno: Anno }).__anno.screenPositionOf(id);
+      if (!at) return 9;
+      return Math.max(
+        Math.abs(at.x / window.innerWidth - 0.5),
+        Math.abs(at.y / window.innerHeight - 0.5),
+      );
+    }, town);
+
+  test('the title can be used at once, and the game waits behind its picture for the map', async ({
+    page,
+  }) => {
+    test.setTimeout(150_000);
+    const errors = collectErrors(page);
+    let bringMap = () => {};
+    const gate = new Promise<void>((go) => (bringMap = go));
+    await page.route(MAP_SCRIPT, async (route) => {
+      await gate;
+      await route.continue();
+    });
+    await page.goto('/?scenario=regional_slice');
+    await expect(page.getByTestId('title-screen')).toBeVisible({ timeout: 30_000 });
+    const host = page.locator('.mapHost');
+    const loading = page.getByTestId('loading');
+    // A window of the title, a realm and a game: all chosen before there is a map.
+    await page.getByTestId('title-achievements').click();
+    await page.getByTestId('achievements').getByRole('button', { name: 'Close' }).click();
+    await page.getByTestId('title-new').click();
+    await page.getByTestId('realm-fatimids').click();
+    await page.getByTestId('chooser-tour').uncheck();
+    await page.getByTestId('chooser-start').click();
+    await expect(loading).toBeVisible();
+    // The game is there, but not the map: the picture stays in front of it.
+    await expect(page.getByTestId('faction')).toContainText('Fatimid', { timeout: 30_000 });
+    await expect(host.locator('canvas')).toHaveCount(0);
+    await page.waitForTimeout(1000);
+    await expect(loading).toBeVisible();
+    await expect(host).not.toHaveAttribute('data-map');
+    bringMap();
+    await expect(loading).toHaveCount(0, { timeout: 30_000 });
+    await expect(host).toHaveAttribute('data-map', 'now');
+    await expect(host.locator('canvas')).toBeVisible();
+    // What was asked of the map before it was there has been done: it looks at the capital.
+    expect(await offCentre(page, 'cairo')).toBeLessThan(0.1);
+    expect(errors).toEqual([]);
+  });
+
+  test('a tab that nobody looks at opens the game too', async ({ page }) => {
+    test.setTimeout(120_000);
+    await page.addInitScript(() => {
+      // In the background nothing is drawn, and timers come once a second.
+      let seen = false;
+      const kept: FrameRequestCallback[] = [];
+      const draw = window.requestAnimationFrame.bind(window);
+      const wait = window.setTimeout.bind(window);
+      Object.defineProperty(document, 'hidden', { get: () => !seen });
+      window.requestAnimationFrame = (f) => (seen ? draw(f) : kept.push(f));
+      window.setTimeout = ((f: () => void, ms = 0) =>
+        wait(f, seen ? ms : Math.max(ms, 1000))) as typeof window.setTimeout;
+      (window as unknown as { __look: () => void }).__look = () => {
+        seen = true;
+        for (const f of kept.splice(0)) draw(f);
+        document.dispatchEvent(new Event('visibilitychange'));
+      };
+    });
+    await page.goto('/?scenario=regional_slice');
+    await expect(page.locator('.mapHost canvas')).toHaveCount(1, { timeout: 60_000 });
+    await expect(page.locator('.mapHost')).toHaveAttribute('data-map', 'softly', {
+      timeout: 30_000,
+    });
+    // Somebody looks: the game can be played.
+    await page.evaluate(() => (window as unknown as { __look: () => void }).__look());
+    await page.getByTestId('title-new').click();
+    await page.getByTestId('realm-venice').click();
+    await page.getByTestId('chooser-tour').uncheck();
+    await page.getByTestId('chooser-start').click();
+    await expect(page.getByTestId('faction')).toContainText('Venice', { timeout: 30_000 });
+    await expect(page.getByTestId('loading')).toHaveCount(0, { timeout: 30_000 });
+    expect(await offCentre(page, 'venice')).toBeLessThan(0.1);
+  });
+
+  test('a map that cannot be loaded is told', async ({ page }) => {
+    await page.route(MAP_SCRIPT, (route) => route.abort());
+    await page.goto('/?scenario=regional_slice');
+    await expect(page.getByText('The map could not be loaded')).toBeVisible({ timeout: 30_000 });
+  });
+});

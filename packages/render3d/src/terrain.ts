@@ -5,7 +5,14 @@
  * tint with borders, and the fog of war.
  */
 import * as THREE from 'three';
-import { BEAST_CELL_H, BEAST_CELL_W, beastAtlas, unchartedGlsl, type MapInput } from '@anno/render';
+import {
+  atOnce,
+  BEAST_CELL_H,
+  BEAST_CELL_W,
+  beastAtlas,
+  unchartedGlsl,
+  type MapInput,
+} from '@anno/render';
 import { boxBlur, heightAt, type HeightField } from './heights.ts';
 import { landHeight } from './landform.ts';
 import { MOUNT_GLSL, SHORE_GLSL, type LandTextures } from './shore.ts';
@@ -684,8 +691,9 @@ const HIGH = new Set(['hills', 'mountains', 'high_mountains']);
 const aridCache = new WeakMap<HeightField, Float32Array>();
 /** How desert-like the country round each relief sample is (0–1), from the tiles within about 4. */
 export function aridity(map: MapInput, f: HeightField): Float32Array {
-  const hit = aridCache.get(f);
-  if (hit) return hit;
+  return aridCache.get(f) ?? atOnce(ariditySteps(map, f));
+}
+function* ariditySteps(map: MapInput, f: HeightField): Generator<void, Float32Array> {
   // (High ground itself does not count either way: it takes its neighbours' climate.)
   const dryOf = map.terrainKeys.map((k) => (k === 'desert' ? 1 : k === 'steppe' ? 0.3 : 0));
   const says = map.terrainKeys.map((k) => (HIGH.has(k) || SEA.has(k) ? 0.04 : 1));
@@ -699,8 +707,15 @@ export function aridity(map: MapInput, f: HeightField): Float32Array {
       all[i] = says[t]!;
     }
   }
-  const d = boxBlur(boxBlur(dry, f.w, f.h, 6), f.w, f.h, 4);
-  const a = boxBlur(boxBlur(all, f.w, f.h, 6), f.w, f.h, 4);
+  yield;
+  let d = boxBlur(dry, f.w, f.h, 6);
+  yield;
+  d = boxBlur(d, f.w, f.h, 4);
+  yield;
+  let a = boxBlur(all, f.w, f.h, 6);
+  yield;
+  a = boxBlur(a, f.w, f.h, 4);
+  yield;
   for (let i = 0; i < d.length; i++) {
     const v = Math.min(1, Math.max(0, (d[i]! / Math.max(0.02, a[i]!) - 0.3) / 0.4));
     d[i] = v * v * (3 - 2 * v);
@@ -717,8 +732,14 @@ const colorCache = new WeakMap<HeightField, Float32Array>();
  * climates blend into each other instead of meeting in squares.
  */
 function colorField(map: MapInput, f: HeightField): Float32Array {
-  const hit = colorCache.get(f);
-  if (hit) return hit;
+  return colorCache.get(f) ?? atOnce(colorSteps(map, f));
+}
+
+/**
+ * Works the ground's colours out in steps (speed pass 5: before the first chunk asks for them, so
+ * that the page can paint and answer clicks in between).
+ */
+export function* colorSteps(map: MapInput, f: HeightField): Generator<void, Float32Array> {
   const n = f.w * f.h;
   const lut = map.terrainKeys.map((k) => {
     const c = GROUND[k] ?? GROUND['plains']!;
@@ -728,7 +749,7 @@ function colorField(map: MapInput, f: HeightField): Float32Array {
   // Each sample looks up its tile a little to one side, by a slow wave, so climates meet along
   // wandering lines; water is left out of the blend, so coasts keep the land's own colour.
   const ch = [0, 1, 2, 3].map(() => new Float32Array(n));
-  for (let sy = 0; sy < f.h; sy++) {
+  const row = (sy: number) => {
     const z = (sy + 0.5) / f.per;
     for (let sx = 0; sx < f.w; sx++) {
       const x = (sx + 0.5) / f.per;
@@ -745,9 +766,13 @@ function colorField(map: MapInput, f: HeightField): Float32Array {
       ch[2]![i] = q[2];
       ch[3]![i] = 1;
     }
+  };
+  for (let sy = 0; sy < f.h; sy++) {
+    row(sy);
+    if (sy % 64 === 63) yield;
   }
   // Hills and mountains take the climate round them: bare and tawny among deserts.
-  const arid = aridity(map, f);
+  const arid = aridCache.get(f) ?? (yield* ariditySteps(map, f));
   for (let i = 0; i < n; i++) {
     const a = arid[i]!;
     if (a <= 0 || !ch[3]![i]) continue;
@@ -760,7 +785,12 @@ function colorField(map: MapInput, f: HeightField): Float32Array {
     ch[1]![i] = ch[1]![i]! * (1 - a) + 0.295 * a;
     ch[2]![i] = ch[2]![i]! * (1 - a) + 0.165 * a;
   }
-  const soft = ch.map((c) => boxBlur(c, f.w, f.h, 2));
+  yield;
+  const soft: Float32Array[] = [];
+  for (const c of ch) {
+    soft.push(boxBlur(c, f.w, f.h, 2));
+    yield;
+  }
   const sand = lut[map.terrainKeys.indexOf('coastal_water')] ?? [0.3, 0.3, 0.2];
   const out = new Float32Array(n * 3);
   for (let i = 0; i < n; i++) {

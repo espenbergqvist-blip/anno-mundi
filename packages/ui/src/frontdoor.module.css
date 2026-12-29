@@ -524,7 +524,8 @@
 .loading {
   position: absolute;
   inset: 0;
-  z-index: 50;
+  /* In front of every window of the game that opens behind it (speed pass 5). */
+  z-index: 150;
   background: #120d08;
   color: var(--ink-light);
   font-family: var(--book);

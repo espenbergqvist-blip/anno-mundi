@@ -23,6 +23,7 @@ test('a right-click among the houses at the edge of a city sends a merchant into
   await page.getByTestId('seed').fill('7');
   await page.getByTestId('start-game').click();
   await expect(page.getByTestId('status')).toContainText('seed 7)', { timeout: 60_000 });
+  await page.waitForFunction(() => Boolean((window as unknown as { __anno?: unknown }).__anno));
   const endTurn = async () => {
     const turn = await page.getByTestId('turn').textContent();
     await page.getByTestId('end-turn').click();

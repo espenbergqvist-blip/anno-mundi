@@ -47,6 +47,7 @@ test('a wonder is restored from the town window and found in the Wonders window'
   await expect(win).toHaveCount(0);
 
   // A finished wonder fills the screen, and Escape puts it away.
+  await page.waitForFunction(() => Boolean((window as unknown as { __anno?: unknown }).__anno));
   await page.evaluate(() =>
     (window as unknown as { __anno: { wonder: (id: string) => void } }).__anno.wonder(
       'leaning_tower',

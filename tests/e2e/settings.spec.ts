@@ -23,6 +23,7 @@ test('settings: interface size and colour-blind palette are remembered', async (
   await page.screenshot({ path: 'test-results/settings-130.png' });
   await page.getByTestId('encyclopedia').getByRole('button', { name: 'Close' }).click();
   await page.keyboard.press('Escape');
+  await page.waitForFunction(() => Boolean((window as unknown as { __anno?: unknown }).__anno));
   await page.evaluate(() =>
     (window as unknown as { __anno: { centerOn(id: string): void } }).__anno.centerOn(
       'constantinople',

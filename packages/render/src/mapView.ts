@@ -34,7 +34,9 @@ import {
 } from './snow.ts';
 import { patternInk } from './patterns.ts';
 import { defaultCameraKey, type CameraKey } from './cameraKeys.ts';
+import { pacer } from './pause.ts';
 import { sameBytes, sameUnknown } from './same.ts';
+import { Settling } from './settling.ts';
 import type {
   AgentMarker,
   ArmyMarker,
@@ -66,6 +68,14 @@ export interface MapViewOptions {
    * keys are WASD and the arrows, + and −, [ and ], Page Up and Page Down.
    */
   cameraKey?: ((e: KeyboardEvent) => CameraKey | null) | undefined;
+  /** 3D map: the graphics level to begin with (as `setGraphics`). */
+  graphics?: 'auto' | 'high' | 'medium' | 'low' | undefined;
+  /**
+   * Speed pass 5: the map is built in steps, with pauses in which the page paints and answers
+   * clicks. Asked after each pause: true when the map is no longer wanted; building it ends there,
+   * with an error, and nothing of it is left in the page.
+   */
+  stopped?: (() => boolean) | undefined;
 }
 
 export interface MapView {
@@ -105,6 +115,12 @@ export interface MapView {
    */
   setCinematic?(mode: 'title' | 'tour' | null): void;
   flying?(): boolean;
+  /**
+   * Speed pass 5: settles once the map has drawn a picture in which nothing is missing any more, or
+   * after a few seconds at most. `covered`: a loading picture hides the map meanwhile, so it is
+   * built in bigger pieces than while the player looks on, and changes at once (snow, seasons).
+   */
+  settled(covered: boolean): Promise<void>;
   attachMinimap(canvas: HTMLCanvasElement | null): void;
   /** Shows snow for the given levels, cross-fading from the previous ones. */
   setSnow(levels: SnowLevels): void;
@@ -161,6 +177,8 @@ export interface MapView {
 }
 
 const MAX_NEW_TEXTURES_PER_FRAME = 1;
+/** The same behind a loading picture, where nobody sees the map stand still (speed pass 5). */
+const COVERED_TEXTURES_PER_FRAME = 8;
 /** Texture cache caps per level (about 50 MB of mid and 64 MB of near textures). */
 const CACHE_LIMIT: Readonly<Record<Lod, number>> = { far: Infinity, mid: 88, near: 16 };
 const PAN_SPEED_PX = 700;
@@ -300,9 +318,19 @@ export async function createMapView(host: HTMLElement, opts: MapViewOptions): Pr
   // The far level is cheap: build it all up front so there is never a blank chunk.
   const chunkCols = Math.ceil(map.cols / CHUNK);
   const chunkRows = Math.ceil(map.rows / CHUNK);
-  for (let cy = 0; cy < chunkRows; cy++) {
-    for (let wx = 0; wx < chunkCols; wx++) create(wx, cy, 'far');
+  // (Speed pass 5: with pauses, so that the title is painted and can be used meanwhile.)
+  const { breathe } = pacer(opts.stopped);
+  try {
+    for (let cy = 0; cy < chunkRows; cy++)
+      for (let wx = 0; wx < chunkCols; wx++) {
+        create(wx, cy, 'far');
+        await breathe();
+      }
+  } catch (e) {
+    app.destroy(true, { children: true });
+    throw e;
   }
+  const settling = new Settling();
 
   /**
    * Quiet-frame warm-up: builds the missing mid-detail chunk nearest the view
@@ -360,7 +388,7 @@ export async function createMapView(host: HTMLElement, opts: MapViewOptions): Pr
 
   function layoutTiles(range: LayoutRange): void {
     const lod = lodFor(cam.ppt);
-    let budget = MAX_NEW_TEXTURES_PER_FRAME;
+    let budget = settling.covered ? COVERED_TEXTURES_PER_FRAME : MAX_NEW_TEXTURES_PER_FRAME;
     texturesPending = false;
     const wide: Camera = {
       ...cam,
@@ -1533,6 +1561,7 @@ export async function createMapView(host: HTMLElement, opts: MapViewOptions): Pr
     if (now < drawUntil || now - lastDraw >= DRAW_STILL_MS) {
       lastDraw = now;
       app.render();
+      settling.drawn(!texturesPending);
     }
   });
 
@@ -1698,6 +1727,12 @@ export async function createMapView(host: HTMLElement, opts: MapViewOptions): Pr
       if (!s) return;
       cam = clampCamera({ ...cam, cx: s.col + 0.5, cy: s.row + 0.5, ppt: s.ppt }, world);
       cameraMoved = true;
+    },
+    settled(covered) {
+      if (covered && snowFadeStart >= 0)
+        snowFadeStart = Math.max(0, performance.now() - SNOW_FADE_MS);
+      wake();
+      return settling.wait(covered);
     },
     attachMinimap(c) {
       if (c === minimap) return;

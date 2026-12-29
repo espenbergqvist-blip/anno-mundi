@@ -4,9 +4,15 @@
  * Heights are exaggerated, as campaign maps do, so that mountains read at a glance. The shape of
  * the coast, the mountains and the valleys is put together in landform.ts.
  */
-import type { MapInput } from '@anno/render';
+import { atOnce, type MapInput } from '@anno/render';
 import { AMP_MAX, COAST_PER, landHeight, MOUNT_SIZE, type Landform } from './landform.ts';
-import { buildRivers, stampRivers, type River } from './riverNetwork.ts';
+import {
+  buildRivers,
+  RIVERS_AT_ONCE,
+  riverSteps,
+  stampRivers,
+  type River,
+} from './riverNetwork.ts';
 
 /** World units per metre above sea level (a 3,000 m range rises one tile). */
 export const LAND_SCALE = 1 / 3000;
@@ -117,6 +123,11 @@ function coastFromTiles(wet: Uint8Array, cols: number, rows: number): Uint8Array
 
 /** Builds the land from the relief bytes, the drawn shoreline and the tiles. */
 export function buildHeights(map: MapInput): HeightField {
+  return atOnce(heightSteps(map));
+}
+
+/** The same in steps, between which the page can paint and answer clicks (speed pass 5). */
+export function* heightSteps(map: MapInput): Generator<void, HeightField> {
   const { cols, rows } = map;
   const per = map.reliefPerTile ?? 2;
   const w = cols * per;
@@ -134,6 +145,7 @@ export function buildHeights(map: MapInput): HeightField {
     coast = new Uint8Array(map.coast.length);
     for (let i = 0; i < coast.length; i++) coast[i] = lut[map.coast[i]!]!;
   } else coast = coastFromTiles(wet, cols, rows);
+  yield;
 
   // A town stands on dry ground out to its walls, however ragged the shore beside it.
   for (const t of map.sites ?? []) {
@@ -162,7 +174,7 @@ export function buildHeights(map: MapInput): HeightField {
   const landRaw = new Float32Array(w * h);
   const depthRaw = new Float32Array(w * h);
   const roughOf = map.terrainKeys.map((k) => RELIEF[k] ?? 0);
-  for (let sy = 0; sy < h; sy++)
+  const sheets = (sy: number) => {
     for (let sx = 0; sx < w; sx++) {
       const i = sy * w + sx;
       const t = Math.floor(sy / per) * cols + Math.floor(sx / per);
@@ -171,12 +183,22 @@ export function buildHeights(map: MapInput): HeightField {
       depthRaw[i] = wet[t] ? Math.sqrt(Math.max(0, -m) / 11000) * SEA_DEPTH : 0;
       rough[i] = roughOf[map.terrain[t]!]!;
     }
+  };
+  for (let sy = 0; sy < h; sy++) {
+    sheets(sy);
+    if (sy % 128 === 127) yield;
+  }
   const depth = boxBlur(depthRaw, w, h, 2);
-  const roughSoft = boxBlur(boxBlur(rough, w, h, 1), w, h, 1);
+  yield;
+  const once = boxBlur(rough, w, h, 1);
+  yield;
+  const roughSoft = boxBlur(once, w, h, 1);
+  yield;
   const land = landRaw;
   const amp = new Uint8Array(w * h);
   for (let i = 0; i < amp.length; i++)
     amp[i] = Math.min(255, Math.round((roughSoft[i]! / AMP_MAX) * 255));
+  yield;
   // Towns stand on level ground: the slope eases to the height of the town's own spot.
   const centres = (map.sites ?? []).map((s) => {
     const x = (s.col + 0.5) * per;
@@ -215,9 +237,15 @@ export function buildHeights(map: MapInput): HeightField {
     mount: map.mountains ?? new Uint8Array(MOUNT_SIZE * MOUNT_SIZE).fill(76),
     per,
   };
-  const f: HeightField = { w, h, per, form };
-  setRivers(map, f);
-  return f;
+  yield;
+  // As `setRivers` does it. (From a copy of the flags: the game may change them between two steps.)
+  const carved = map.flags.slice();
+  const rivers = yield* riverSteps({ ...map, flags: carved });
+  for (let i = 0; i < rivers.length; i += RIVERS_AT_ONCE) {
+    stampRivers(rivers.slice(i, i + RIVERS_AT_ONCE), form);
+    yield;
+  }
+  return { w, h, per, form, carved, rivers };
 }
 
 /**

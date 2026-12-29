@@ -26,5 +26,7 @@ export {
   PARCHMENT_RGB,
   unchartedGlsl,
 } from './uncharted.ts';
+export { atOnce, pacer, painted, pause } from './pause.ts';
 export { sameBytes, sameRows, sameUnknown } from './same.ts';
+export { Settling } from './settling.ts';
 export type { SnowLevels } from './snow.ts';

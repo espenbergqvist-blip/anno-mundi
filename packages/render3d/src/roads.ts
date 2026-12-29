@@ -220,6 +220,11 @@ void main() {
   /** Sea routes the other way round, once asked for. */
   private readonly seaBack = new Map<string, [number, number][]>();
 
+  /** Roads that will show are still being routed or laid (sea routes are never drawn). */
+  get coming(): boolean {
+    return this.queue.length > 0 || this.dirtyMesh || this.pending !== null;
+  }
+
   /** Routes a few queued roads (call once a frame); true when there was work to do. */
   work(budgetMs: number): boolean {
     if (!this.queue.length && !this.seaQueue.length && !this.dirtyMesh && !this.pending)
