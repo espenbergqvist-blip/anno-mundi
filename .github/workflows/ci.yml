@@ -23,11 +23,7 @@ jobs:
     timeout-minutes: 15
     steps:
       - uses: actions/checkout@v7
-      - uses: actions/setup-node@v7
-        with:
-          node-version-file: .nvmrc
-          cache: npm
-      - run: npm ci
+      - uses: ./.github/actions/tools
       - name: Lint and formatting
         run: npm run lint
       - name: Type check
@@ -35,32 +31,27 @@ jobs:
       - name: Validate data and baked map
         run: npm run validate-data
 
+  # Speed pass 5: on three machines (tools/unit-share.ts). One of them took 4 to 9 minutes and was
+  # the last to finish.
   test:
     runs-on: ubuntu-latest
     timeout-minutes: 25
+    strategy:
+      fail-fast: false
+      matrix:
+        share: [1, 2, 3]
     steps:
       - uses: actions/checkout@v7
-      - uses: actions/setup-node@v7
-        with:
-          node-version-file: .nvmrc
-          cache: npm
-      - run: npm ci
-      - name: Unit, property and determinism tests (with coverage)
-        run: npm run coverage
-        env:
-          # Coverage instrumentation slows code several times; timing tests widen their limits.
-          COVERAGE_RUN: '1'
+      - uses: ./.github/actions/tools
+      - name: Unit, property and determinism tests (part ${{ matrix.share }} of 3; the first counts the lines covered)
+        run: npx tsx tools/unit-share.ts ${{ matrix.share }}
 
   build:
     runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:
       - uses: actions/checkout@v7
-      - uses: actions/setup-node@v7
-        with:
-          node-version-file: .nvmrc
-          cache: npm
-      - run: npm ci
+      - uses: ./.github/actions/tools
       - name: Build and size budget
         run: npm run build
         env:
@@ -72,29 +63,28 @@ jobs:
         with:
           path: dist
 
-  # Browser tests, shared over ten machines by their measured lengths (tools/e2e-share.ts): the
-  # longest single test (20 hot-seat turns) sets the pace. Speed pass 4: two machines took 25
-  # minutes. Machines cost nothing for a public repository.
+  # Browser tests, shared over twelve machines by their measured lengths (tools/e2e-share.ts); the
+  # longest single test sets the pace. Speed pass 4: two machines took 25 minutes. Machines cost
+  # nothing for a public repository, but no more than 20 work at the same time.
   e2e:
     runs-on: ubuntu-latest
     timeout-minutes: 40
     strategy:
       fail-fast: false
       matrix:
-        share: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10]
+        share: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12]
     steps:
       - uses: actions/checkout@v7
-      - uses: actions/setup-node@v7
-        with:
-          node-version-file: .nvmrc
-          cache: npm
-      - run: npm ci
-      - name: Build
-        run: npm run build
-      - name: Install browser for smoke test
-        run: npx playwright install --with-deps chromium
-      - name: Browser smoke test (part ${{ matrix.share }} of 10)
-        run: npx tsx tools/e2e-share.ts ${{ matrix.share }}/10
+      - uses: ./.github/actions/tools
+      # (Side by side. Only the small browser without a window: the tests use no other.)
+      - name: Build, and install the test browser
+        run: |
+          npx playwright install --with-deps --only-shell chromium > browser.txt 2>&1 &
+          browser=$!
+          npm run build
+          wait $browser || { cat browser.txt; exit 1; }
+      - name: Browser smoke test (part ${{ matrix.share }} of 12)
+        run: npx tsx tools/e2e-share.ts ${{ matrix.share }}/12
       - name: Keep the smoke-test report when it fails
         if: failure()
         uses: actions/upload-artifact@v7

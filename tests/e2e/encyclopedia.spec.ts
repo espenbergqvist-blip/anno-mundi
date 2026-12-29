@@ -19,7 +19,7 @@ test('the encyclopedia lists realms, units and sources, and searches', async ({ 
   await page.getByTestId('ency-tab-units').click();
   await page.getByTestId('ency-search').fill('dromon');
   await expect(page.getByTestId('ency-entry')).toContainText('Carries army units');
-  await page.screenshot({ path: 'test-results/encyclopedia.png' });
+  if (process.env['SHOT']) await page.screenshot({ path: `${process.env['SHOT']}-units.png` });
   await page.getByTestId('ency-tab-sources').click();
   await expect(ency).toContainText('published sources are cited');
   await ency.getByRole('button', { name: 'Close' }).click();

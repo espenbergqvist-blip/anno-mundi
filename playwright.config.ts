@@ -85,7 +85,9 @@ export default defineConfig({
   use: {
     baseURL: `http://localhost:${PORT}`,
     viewport: { width: 1920, height: 1080 },
-    trace: 'retain-on-failure',
+    // Speed pass 5: on GitHub only a test that is run again is filmed. Filming every test, to throw
+    // the film away when it passes, costs time on machines that draw the map without a graphics chip.
+    trace: process.env['CI'] ? 'on-first-retry' : 'retain-on-failure',
     launchOptions: {
       args: ['--enable-unsafe-swiftshader', '--use-angle=swiftshader', '--enable-webgl'],
     },

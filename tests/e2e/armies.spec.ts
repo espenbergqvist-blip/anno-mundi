@@ -236,8 +236,10 @@ test('a besieged city shows a siege ring on the map (owner request, Phase 7)', a
   );
   await page.keyboard.press('Escape');
   await settlementPos(page, 'sredets');
-  await page.waitForTimeout(300);
-  await page.screenshot({ path: 'test-results/siege-ring.png' });
+  if (process.env['SHOT']) {
+    await page.waitForTimeout(300);
+    await page.screenshot({ path: `${process.env['SHOT']}-siege-ring.png` });
+  }
   expect(errors).toEqual([]);
 });
 
@@ -264,7 +266,7 @@ test('a building can be torn down for some salvage', async ({ page }) => {
   await tile.click();
   await expect(page.getByTestId('demolish-confirm')).toContainText('salvage returns');
   await page.mouse.move(5, 500);
-  await page.screenshot({ path: 'test-results/demolish.png' });
+  if (process.env['SHOT']) await page.screenshot({ path: `${process.env['SHOT']}-demolish.png` });
   await page.getByTestId('demolish-no').click();
   await expect(page.getByTestId('demolish-confirm')).toHaveCount(0);
   await panel.getByTestId(id).click();

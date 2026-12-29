@@ -38,7 +38,8 @@ for (const mode of ['long', 'rtl'] as const) {
     await page.getByTestId('ledger-close').click();
     await page.getByTestId('end-turn').click();
     await expect(page.getByTestId('turn')).toContainText('1', { timeout: 30_000 });
-    await page.screenshot({ path: `test-results/pseudo-${mode}.png` });
+    if (process.env['SHOT'])
+      await page.screenshot({ path: `${process.env['SHOT']}-pseudo-${mode}.png` });
     expect(errors).toEqual([]);
   });
 }

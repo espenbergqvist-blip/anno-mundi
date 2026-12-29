@@ -1,72 +1,13 @@
 /**
  * Brief §10 Phase 2 and §10.1 acceptance on the real regional slice:
  * 50 AI turns without errors, economy invariants, AI time, save size and
- * reload, 100-turn determinism, and AI determinism under injected delay.
+ * reload, and AI determinism under injected delay (100-turn determinism: sliceTwin.test.ts).
  */
 import { gzipSync, strToU8 } from 'fflate';
 import { describe, expect, it } from 'vitest';
-import {
-  aiSettingsFrom,
-  courtSettingsFrom,
-  diplomacySettingsFrom,
-  militarySettingsFrom,
-  playTurn,
-} from '@anno/ai';
-import {
-  hashState,
-  makeSave,
-  newGame,
-  readSave,
-  setVerifyCaches,
-  type Command,
-  type GameState,
-} from '@anno/sim';
-import { loadWorld } from '../../tools/lib/world.ts';
-
-const { world, data } = loadWorld();
-const scenario = data.scenarios.find((s) => s.id === 'regional_slice')!;
-const settings = aiSettingsFrom(data.balance);
-const military = militarySettingsFrom(data.balance);
-const court = courtSettingsFrom(data.balance);
-const diplomacy = diplomacySettingsFrom(data.balance);
-const winter = data.balance['climate.winterSeverityBp']!.value as number[];
-
-function start(seed: number): GameState {
-  return newGame(world, {
-    scenarioId: scenario.id,
-    seed,
-    pacing: 2,
-    startYear: 1000,
-    winterSeverityBp: winter,
-    players: [{ id: 'p1', factionId: null }],
-    startingTreasury: scenario.startingTreasury,
-  });
-}
-
-function run(seed: number, turns: number, onWork?: () => void) {
-  let s = start(seed);
-  const hashes: string[] = [];
-  const logs: Command[][] = [];
-  let worstAiMs = 0;
-  for (let i = 0; i < turns; i++) {
-    const t0 = performance.now();
-    const r = playTurn(
-      world,
-      s,
-      [{ type: 'EndTurn', playerId: 'p1' }],
-      settings,
-      onWork,
-      military,
-      court,
-      diplomacy,
-    );
-    worstAiMs = Math.max(worstAiMs, performance.now() - t0);
-    s = r.state;
-    logs.push(r.log);
-    hashes.push(hashState(s));
-  }
-  return { final: s, hashes, logs, worstAiMs };
-}
+import { playTurn } from '@anno/ai';
+import { hashState, makeSave, readSave, setVerifyCaches } from '@anno/sim';
+import { court, diplomacy, military, run, scenario, settings, start, world } from './sliceGame.ts';
 
 describe('regional slice', () => {
   // This run's turn times are held to the brief's limit below, so it runs as the game does,
@@ -121,13 +62,6 @@ describe('regional slice', () => {
     expect(loaded.ok).toBe(true);
     if (loaded.ok) expect(hashState(loaded.save.state)).toBe(hashState(fifty.final));
   });
-
-  it('is deterministic over 100 turns (twin run)', () => {
-    const a = run(7, 100);
-    const b = run(7, 100);
-    expect(b.hashes).toEqual(a.hashes);
-    // Two 100-turn games; CI runs this with coverage instrumentation, several times slower.
-  }, 600000);
 
   it('the AI captures at least one settlement within 60 turns in at least 80% of seeded runs (brief §10 Phase 3)', () => {
     let captured = 0;

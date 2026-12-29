@@ -24,6 +24,7 @@ import {
   type GameState,
 } from '@anno/sim';
 import { loadWorld } from '../../tools/lib/world.ts';
+import { withoutChecks } from '../setup/unchecked.ts';
 
 /**
  * Phase 17c-3 (J3): "Each realm starts knowing only what its people knew in 1000 … Unknown land is
@@ -193,7 +194,8 @@ describe('starting maps of the known world', { timeout: 300_000 }, () => {
     };
     const a = run();
     expect(a.bad).toEqual([]);
-    expect(run().st).toEqual(a.st);
+    // (The second game runs as players run it, without the checks on remembered answers.)
+    expect(withoutChecks(run).st).toEqual(a.st);
     // Knowledge only grows.
     for (const f of sortedIds(s.knowledge!))
       for (const sid of ['rome', 'kaifeng', 'mecca'])
