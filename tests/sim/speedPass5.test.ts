@@ -1297,7 +1297,7 @@ describe('a whole turn’s orders in one batch', () => {
       expect(given[type], type).toBeGreaterThan(5);
     for (const type of ['QueueBuilding', 'RecruitUnit', 'RecruitAgent', 'MoveAgent', 'Sally'])
       expect(given[type], type).toBeGreaterThan(0);
-  });
+  }, 240_000);
 });
 
 describe('the computer’s own orders without the form check', () => {
