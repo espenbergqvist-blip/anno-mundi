@@ -1437,7 +1437,18 @@ export function resolveSieges(world: World, siege: SiegeRules, state: GameState)
       },
     };
     if (hunger >= siege.surrenderAfterTurns) {
-      const done = surrender(world, siege, s, sid, cur.armyId, inside);
+      // A besieger whose dynasty has died out has no realm to take the town for (`destroyFaction`):
+      // the first allied army in the siege does, or else the siege ends.
+      const taker = [cur.armyId, ...(cur.joined ?? [])].find(
+        (id) => s.factions[s.armies[id]!.owner],
+      );
+      if (taker === undefined) {
+        const free = { ...s.settlements[sid]!, siege: null };
+        s = { ...s, settlements: { ...s.settlements, [sid]: free } };
+        events.push({ type: 'SiegeLifted', settlementId: sid, by: cur.by });
+        continue;
+      }
+      const done = surrender(world, siege, s, sid, taker, inside);
       s = done.state;
       events.push(...done.events);
     }
