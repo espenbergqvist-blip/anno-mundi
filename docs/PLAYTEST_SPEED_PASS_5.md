@@ -48,8 +48,8 @@ Numbers 1, 4, 5, 6, 9, 13, 15, 17, 18, 19, 20, 21, 24, 26, 27 and the rest of 10
 21. Move the map quickly over land you have not looked at yet. There should be no small stops; a town may appear a moment after the land.
 
 ## I. A trade of maps (2 min, only in a game with starting maps)
-22. Click **New game**, leave **Historical starting maps** ticked and begin.
-23. Open **Diplomacy**, choose a realm, **Share maps**, pay something for it and click **Propose**. When it agrees, the realms you have just heard of are in the list at once. (Before, they came only after the next turn.)
+22. Click **New game**, choose the **Kalbid Emirate of Sicily**, leave **Historical starting maps** ticked and begin.
+23. Open **Diplomacy**: the list holds 25 realms. Choose the **Byzantine Empire**, then **Share maps**, and click **Propose**. When it agrees, the list holds 33 at once: Bohemia, Deheubarth, England, France, Gwynedd, Leinster, Munster and Normandy are new, and you can send England a gift in the same turn. (Before, they came only after the next turn. If the Byzantines refuse, offer some coin for it.)
 
 ## J. Online (3 min, with a friend or a second computer)
 24. Begin an online game together. It starts on both computers at nearly the same time.
