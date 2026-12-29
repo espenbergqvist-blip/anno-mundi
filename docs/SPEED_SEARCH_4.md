@@ -103,6 +103,8 @@ The full time budget, with every wait and its parts, is in `docs/speed4/time-bud
 
 ## 3. The list: what could still be done
 
+> **The owner's choice, 29 December 2026: build 1 to 27, leave 28 to 31.** What has been built, and how, is in `docs/ARCHITECTURE.md` §51; what is live is in `PROGRESS.md`. The texts below are those of the search, written before anything was built. One of them turned out otherwise: number 22 needed no new save format.
+
 Choose by number. Within each group the best comes first, ranked by the time it would save in a typical hour (40 End turns, 300 orders, 100 windows, 30 minutes of moving the map, one start), then by safety.
 
 "R" numbers point to the detailed findings in `docs/speed4/findings-readers.md`.
