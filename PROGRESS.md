@@ -1,7 +1,17 @@
 # PROGRESS
 
 ## Current phase
-**Phase 19, "Wonders of the World"** (owner request, 28 December 2026; prompt `docs/PHASE19_PROMPT.md`, plan `docs/PHASE19_PLAN.md`, playtest `docs/PLAYTEST_PHASE_19.md`, report `docs/PHASE19_REPORT.md`, pictures `docs/mockups/phase19/`, notes `docs/ARCHITECTURE.md` §49). The owner asked for it to be finished and published without supervision.
+**Speed search 4 and speed pass 4** (owner request, 29 December 2026; report and numbered list `docs/SPEED_SEARCH_4.md`, notes and measurements `docs/speed4/`, architecture notes `docs/ARCHITECTURE.md` §50). The owner asked for a search first, and the same day for the improvements to be finished and published without asking. Built: only what leaves results, looks and saves exactly as they were. What would change one of those is on the list in the report and waits for the owner.
+- **The next turn is worked out while the player thinks**, in bites of about 8 ms, and thrown away when an order changes it (at turn 400, End turn 684 → 35 ms; with an order in the same instant 996 → 382). End turn then only has to show it. The autosave is taken at once and packed in the same quiet moments.
+- **Hopeless marches are recognised without a search** (`packages/sim/src/military/pockets.ts`): 83–89% of all squares searched for routes belonged to searches that found nothing.
+- The yearly family life goes through the living only, the register of people is copied less, and many questions asked again and again are looked up (posts, sight, goods of a region, sea routes).
+- **The map is told only what is new**, rivers are carved once, still things keep their place, unseen copies of the world are not drawn, and towns, armies and roads are built within one time limit per picture. A town that changes keeps standing until its new model is ready.
+- The map's files are asked for as soon as the page opens, and the browser itself unpacks them.
+- **Publishing on ten machines** instead of two, with the tests shared by their measured lengths; checks, unit tests and build side by side.
+- Mended on the way, both also in the live version: picking an army by key could pull the focus out of the march list on a slow computer; a town beside a river that moved could stand a little too high or low.
+- **Save format 30 unchanged.** All 29 older formats, two games at turns 150 and 400, and six games of 16–150 turns give the same fingerprint after every turn in the old and the new code.
+
+**Before it: Phase 19, "Wonders of the World"** (owner request, 28 December 2026; prompt `docs/PHASE19_PROMPT.md`, plan `docs/PHASE19_PLAN.md`, playtest `docs/PLAYTEST_PHASE_19.md`, report `docs/PHASE19_REPORT.md`, pictures `docs/mockups/phase19/`, notes `docs/ARCHITECTURE.md` §49). The owner asked for it to be finished and published without supervision.
 - 150 towns have a monument, raised or restored in three paid stages; each has its own model and card. Effects are local (110), regional (28) or realm-wide (12). Computer realms build them too.
 - **Prices raised** from the agreed 60,000 / 150,000 / 400,000 to 150,000 / 400,000 / 1,000,000: at the first prices nearly all stood by 1150.
 - W13: every building (228) and kind of troops (459) got its own detailed picture (replaced the same day by simple ones, see below); traits 63 → 290 drawings; event scenes 25 → 104.
@@ -10,7 +20,7 @@
 - **Save format 30**, migration and format-29 fixture. Golden hash e84ffaee66baf072 → 85ccf07783ad9b84, only from the version number.
 - Famous buildings that are now monuments no longer rise by themselves in their year.
 
-**Before it: Phase 18, "Faith and Splendour"** (owner request, 26 December 2026; prompt `docs/PHASE18_PROMPT.md`, plan `docs/PHASE18_PLAN.md`). **All five parts are live (26 December 2026)**: the owner asked for them to be finished and published overnight without stopping between parts. Tags `phase-18a` to `phase-18e`. The five parts: 18a land, water, light · 18b religious leaders and holy sites · 18c towns and landmarks · 18d holy wars and reform · 18e armies, ships, effects.
+**Phase 18, "Faith and Splendour"** (owner request, 26 December 2026; prompt `docs/PHASE18_PROMPT.md`, plan `docs/PHASE18_PLAN.md`). **All five parts are live (26 December 2026)**: the owner asked for them to be finished and published overnight without stopping between parts. Tags `phase-18a` to `phase-18e`. The five parts: 18a land, water, light · 18b religious leaders and holy sites · 18c towns and landmarks · 18d holy wars and reform · 18e armies, ships, effects.
 
 **Part 18d: holy wars, reform, schism** (branch `phase-18d`; playtest `docs/PLAYTEST_PHASE_18d.md`; pictures `docs/mockups/phase18d/`; notes `docs/ARCHITECTURE.md` §46).
 - R8 holy wars are campaigns: a cause and a goal, a card to answer (march, send coin, promise, decline), volunteers, passage through friendly lands, long roads, quarrels, turning aside, a count of what each realm did, spoils shared by it, and the victor's choice for the town (keep, new realm, give, return). The defender can fortify, seek a truce, open the holy places or call on his own faith. Rulers in good standing can ask for one.

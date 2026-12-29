@@ -1,7 +1,7 @@
 /** Speed pass 4 (December 2026): work done in small bites between the page's questions. */
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import type { Steps } from '@anno/sim';
-import { Background, Job } from './background.ts';
+import { Background, Job, byMessage } from './background.ts';
 
 /** Counts to `n`, one piece at a time. */
 function* counting(n: number, seen: number[] = [], name = 0): Steps<number> {
@@ -75,6 +75,20 @@ describe('the background', () => {
     vi.runAllTimers();
     expect(seen).toEqual([200, 201, 300, 100, 101]);
     expect(await turn.result()).toBe(2);
+  });
+
+  it('goes on by messages in a real worker, answering in between', async () => {
+    const channel = new MessageChannel();
+    const seen: number[] = [];
+    const background = new Background(byMessage(channel));
+    const turn = background.add(new Job(counting(2, seen, 1)));
+    const save = background.add(new Job(counting(2, seen, 2)), true);
+    expect(seen).toEqual([]);
+    expect(await save.result()).toBe(2);
+    expect(seen).toEqual([200, 201]);
+    expect(await turn.result()).toBe(2);
+    expect(seen).toEqual([200, 201, 100, 101]);
+    channel.port1.close();
   });
 
   it('forgets a job that is no longer wanted', () => {

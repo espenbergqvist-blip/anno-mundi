@@ -60,6 +60,21 @@ export function tradeRoutes(
   widen = 1,
   roadPath?: (a: string, b: string) => [number, number][] | null,
 ): THREE.Group {
+  const work = tradeSteps(routes, f, cols, widen, roadPath);
+  for (;;) {
+    const step = work.next();
+    if (step.done) return step.value;
+  }
+}
+
+/** The same work, a pause after each route (speed pass 4: all at once it held a picture up). */
+export function* tradeSteps(
+  routes: readonly TradeRouteView[],
+  f: HeightField,
+  cols: number,
+  widen: number,
+  roadPath?: (a: string, b: string) => [number, number][] | null,
+): Generator<void, THREE.Group, void> {
   const group = new THREE.Group();
   for (const r of routes) {
     const ax = r.from.col + 0.5;
@@ -106,6 +121,7 @@ export function tradeRoutes(
     const mesh = new THREE.Mesh(geo, material(color, len, r.mine === false ? 0.55 : 1));
     mesh.renderOrder = 3;
     group.add(mesh);
+    yield;
   }
   return group;
 }

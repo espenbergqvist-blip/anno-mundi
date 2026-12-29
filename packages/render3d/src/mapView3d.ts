@@ -58,7 +58,7 @@ import { forestFor } from './forests.ts';
 import { linkTreeFog, linkTreeSeasons } from './treeImpostors.ts';
 import { Atmosphere } from './atmosphere.ts';
 import { linkRivers, riverMesh, riverMin, riverTime } from './rivers.ts';
-import { tradeRoutes, tradeTime } from './trade.ts';
+import { tradeRoutes, tradeSteps, tradeTime } from './trade.ts';
 
 /** A river that changes its course moves the ground within so many tiles of its banks (generous). */
 const RIVERSIDE = 4;
@@ -345,6 +345,7 @@ export async function createMapView3D(host: HTMLElement, opts: MapViewOptions): 
   let tradeX = 0;
   let tradeList: readonly TradeRouteView[] | null = null;
   let tradeWiden = 0;
+  let tradeWork: ReturnType<typeof tradeSteps> | null = null;
   let borderMeshes: THREE.Mesh[] = [];
   let borderWork: ReturnType<typeof borderSteps> | null = null;
   function showBorders(mesh: THREE.Mesh | null): void {
@@ -1651,6 +1652,16 @@ export async function createMapView3D(host: HTMLElement, opts: MapViewOptions): 
         dirty = true;
       }
     }
+    if (tradeWork) {
+      const until = performance.now() + Math.max(3, dt * 250);
+      let step = tradeWork.next();
+      while (!step.done && performance.now() < until) step = tradeWork.next();
+      if (step.done) {
+        tradeWork = null;
+        showTrade(step.value);
+        dirty = true;
+      }
+    }
     if (trafficStale && now - trafficBuilt > 700) {
       trafficBuilt = now;
       rebuildTraffic();
@@ -1708,23 +1719,37 @@ export async function createMapView3D(host: HTMLElement, opts: MapViewOptions): 
   raf = requestAnimationFrame(frame);
 
   function clearTrade(): void {
-    if (!tradeObj) return;
-    fxRoot.remove(tradeObj);
-    tradeObj.traverse((o) => {
+    tradeWork = null;
+    if (tradeObj) dropTrade(tradeObj);
+    tradeObj = null;
+  }
+  function dropTrade(lines: THREE.Object3D): void {
+    fxRoot.remove(lines);
+    lines.traverse((o) => {
       if (o instanceof THREE.Mesh) {
         o.geometry.dispose();
         (o.material as THREE.Material).dispose();
       }
     });
-    tradeObj = null;
+  }
+  function showTrade(lines: THREE.Object3D): void {
+    const before = tradeObj;
+    tradeObj = lines;
+    tradeX = tradeList![0]!.from.col + 0.5;
+    fxRoot.add(lines);
+    // (Last, so the shaders the two share need not be made again.)
+    if (before) dropTrade(before);
   }
   function buildTrade(widen: number): void {
-    clearTrade();
+    tradeWork = null;
     if (!tradeList) return;
     tradeWiden = widen;
-    tradeObj = tradeRoutes(tradeList, field, cols, widen, (a, b) => roads.pathBetween(a, b));
-    tradeX = tradeList[0]!.from.col + 0.5;
-    fxRoot.add(tradeObj);
+    const road = (a: string, b: string) => roads.pathBetween(a, b);
+    // Speed pass 4: once there are lines, new ones (thicker or thinner while zooming, or a new
+    // turn's trade) are made a little in each picture (see `frame`), and the old ones stay until
+    // they are ready.
+    if (tradeObj) tradeWork = tradeSteps(tradeList, field, cols, widen, road);
+    else showTrade(tradeRoutes(tradeList, field, cols, widen, road));
   }
 
   /** Phase 12b: realm pattern per region index (colour-blind mode), kept across palette fills. */
@@ -2439,6 +2464,7 @@ export async function createMapView3D(host: HTMLElement, opts: MapViewOptions): 
     setTradeRoutes(routes) {
       tradeList = routes && routes.length ? routes : null;
       tradeWiden = 0;
+      tradeWork = null;
       if (!tradeList) clearTrade();
       dirty = true;
     },

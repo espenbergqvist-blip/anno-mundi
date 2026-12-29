@@ -66,6 +66,30 @@ export class Job<T> {
   }
 }
 
+/** Calls back once whatever has been asked meanwhile is answered. */
+export type Soon = (fn: () => void) => void;
+
+const byTimer: Soon = (fn) => void setTimeout(fn, 0);
+
+/**
+ * The same by a message to itself, for a real worker. Browsers hold timers back for 4 ms or more
+ * when they follow each other; besides the time lost, such a stop-and-go worker is taken for a
+ * light one and put on a slow core of the processor, where a turn that must be worked out at once
+ * took two to three times as long (measured on an M4).
+ */
+export function byMessage(channel = new MessageChannel()): Soon {
+  let next: (() => void) | null = null;
+  channel.port1.onmessage = () => {
+    const fn = next;
+    next = null;
+    fn?.();
+  };
+  return (fn) => {
+    next = fn;
+    channel.port2.postMessage(null);
+  };
+}
+
 /** Anything that can be worked on in bites. */
 type Work = Pick<Job<unknown>, 'work'>;
 
@@ -73,7 +97,9 @@ type Work = Pick<Job<unknown>, 'work'>;
 export class Background {
   private readonly urgent: Work[] = [];
   private readonly rest: Work[] = [];
-  private timer: ReturnType<typeof setTimeout> | null = null;
+  private waking = false;
+
+  constructor(private readonly soon: Soon = byTimer) {}
 
   add<T extends Work>(job: T, urgent = false): T {
     (urgent ? this.urgent : this.rest).push(job);
@@ -99,14 +125,15 @@ export class Background {
   }
 
   private wake(): void {
-    if (this.timer !== null || (!this.urgent.length && !this.rest.length)) return;
+    if (this.waking || (!this.urgent.length && !this.rest.length)) return;
+    this.waking = true;
     // Between two bites the worker answers whatever has been asked.
-    this.timer = setTimeout(() => {
-      this.timer = null;
+    this.soon(() => {
+      this.waking = false;
       const list = this.urgent.length ? this.urgent : this.rest;
       const job = list[0];
       if (job?.work(BITE_MS)) this.drop(job);
       this.wake();
-    }, 0);
+    });
   }
 }

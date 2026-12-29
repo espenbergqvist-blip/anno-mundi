@@ -8,7 +8,7 @@ import { shownContacts } from './workerContacts.ts';
 import { walkedRoute } from './trails.ts';
 import { isIdle, isIdleAgent, waitsAboard } from './idle.ts';
 import { causewaySegments, type Segment } from './causeway.ts';
-import { Background, Job } from './background.ts';
+import { Background, Job, byMessage } from './background.ts';
 import { packedJson } from './saveBytes.ts';
 import * as Comlink from 'comlink';
 import { gunzipSync, gzipSync, strFromU8, strToU8 } from 'fflate';
@@ -450,10 +450,11 @@ function noteScars(events: readonly GameEvent[], turn: number): void {
 let revision = 0;
 
 /** What is done in small bites between the page's questions: saves first, then the next turn. */
-const background = new Background();
+// (A real worker has `importScripts`; the tests run this file in Node, on their own clock.)
+const background = new Background('importScripts' in globalThis ? byMessage() : undefined);
 
 /** Quiet time after a change before the next turn is worked out ahead, in ms. */
-const AHEAD_AFTER_ORDER_MS = 500;
+const AHEAD_AFTER_ORDER_MS = 300;
 const AHEAD_AFTER_TURN_MS = 400;
 /** A game just opened: let the page and its map finish first. */
 const AHEAD_AFTER_OPENING_MS = 2500;
