@@ -21,7 +21,7 @@ import {
   STUPA,
   type RGB,
 } from './geometry.ts';
-import { named, S } from './townSurfaces.ts';
+import { named, S } from './surfaces.ts';
 
 export type Parts = THREE.BufferGeometry[];
 

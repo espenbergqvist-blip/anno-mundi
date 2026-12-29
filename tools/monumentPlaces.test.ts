@@ -6,7 +6,7 @@ import type * as THREE from 'three';
 import { describe, expect, it } from 'vitest';
 import { decodeMap, FLAG, MAP_COLS, MAP_ROWS, NO_SNOW } from '@anno/sim';
 import { buildHeights } from '../packages/render3d/src/heights.ts';
-import { settlementModel } from '../packages/render3d/src/settlements.ts';
+import { settlementModel } from '../packages/render3d/src/settlementModel.ts';
 import regional from '../data/cultures/regional.json';
 import meta from '../data/map/tiles.meta.json';
 

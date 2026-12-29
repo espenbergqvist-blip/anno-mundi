@@ -48,8 +48,13 @@ import { TownSigns } from './townSigns.ts';
 import { Traffic } from './merchants.ts';
 import { Wildlife } from './wildlife.ts';
 import { cloudShade, cloudShow, cloudTime, makeClouds, paperMix } from './clouds.ts';
-import { settlementModel, siegeRing, townCovering, townDetail, townRadius } from './settlements.ts';
-import { landmarkStage, PILGRIM_TOWNS } from './landmarks.ts';
+import { siegeRing } from './townModel.ts';
+import { townCovering, townRadius } from './townSize.ts';
+import { Towns, type Town } from './towns.ts';
+import { builderOf } from './townMaker.ts';
+import { cutLand, landBase } from './landPiece.ts';
+import townWorkerUrl from './townWorker.ts?worker&url';
+import { PILGRIM_TOWNS } from './pilgrimTowns.ts';
 import { Wayfarers, type Way } from './wayfarers.ts';
 import { setClearings } from './treeImpostors.ts';
 import { agentLook, COMPANY_DIST, dressAgent } from './agentFigures.ts';
@@ -181,6 +186,40 @@ export async function createMapView3D(host: HTMLElement, opts: MapViewOptions): 
   const shadowV = new THREE.Vector3().crossVectors(sunDir, shadowU).normalize();
   const shadowAt = new THREE.Vector3();
 
+  // ---- towns ----
+  // Speed pass 5: they are built in a worker, which is started here so that it is ready when the
+  // land is; without one the page loads the very same file and builds them itself.
+  const towns = new Towns({
+    start: () => new Worker(townWorkerUrl, { type: 'module' }),
+    load: () => builderOf(townWorkerUrl),
+    base: () => landBase(field),
+    ground: (x, z) => groundAt(field, x, z),
+    order: ({ town }) => {
+      const { id, col, row, color, major, look } = town.obj.userData['marker'] as Marker;
+      return {
+        mark: {
+          id,
+          col,
+          row,
+          color,
+          major,
+          look: look && {
+            ...look,
+            ...(debugRuins === null ? {} : { sackedYearsAgo: debugRuins }),
+            ...(debugProsperity === null ? {} : { prosperity: debugProsperity }),
+          },
+        },
+        x: town.x,
+        z: town.z,
+        setting: { year: debugYear ?? year, roads: roadsOf.get(id), low: isLow() },
+        land: cutLand(field, col, row),
+      };
+    },
+    ready: () => {
+      dirty = true;
+    },
+  });
+
   // ---- terrain ----
   const overlays = makeOverlays(map);
   const landTex = makeLandTextures(field.form!, map.mountains);
@@ -284,7 +323,7 @@ export async function createMapView3D(host: HTMLElement, opts: MapViewOptions): 
   // ---- state ----
   let dirty = true;
   let markers: Marker[] = [];
-  const markerObjs = new Map<string, { obj: THREE.Object3D; x: number; z: number; y: number }>();
+  const markerObjs = new Map<string, Town>();
   let armies: ArmyMarker[] = [];
   const armyObjs = new Map<string, { obj: THREE.Object3D; x: number; z: number; y: number }>();
   let agents: AgentMarker[] = [];
@@ -997,30 +1036,6 @@ export async function createMapView3D(host: HTMLElement, opts: MapViewOptions): 
   let debugYear: number | null = null;
   /** Phase 18c: the directions of each town's roads, for its gates. */
   const roadsOf = new Map<string, number[]>();
-  /** Town models kept at once: beyond this, those far from the view are let go. */
-  const MODELS_KEPT = 420;
-  let modelsBuilt = 0;
-  /** Lets a town's model go (it is built again when the camera comes near). */
-  function dropModel(o: { obj: THREE.Object3D }): void {
-    if (o.obj.userData['built'] !== true) return;
-    for (const c of [...o.obj.children]) {
-      if (c.userData['town'] !== true) continue;
-      o.obj.remove(c);
-      c.traverse((k) => {
-        if (k instanceof THREE.Mesh) (k.geometry as THREE.BufferGeometry).dispose();
-      });
-    }
-    o.obj.userData['built'] = false;
-    o.obj.userData['stale'] = false;
-    modelsBuilt--;
-  }
-  /**
-   * A town that looks different now is built again. Speed pass 4: until that is done the town as it
-   * was stays (it used to vanish at once, and came back some pictures later).
-   */
-  function renewModel(o: { obj: THREE.Object3D }): void {
-    if (o.obj.userData['built'] === true) o.obj.userData['stale'] = true;
-  }
   /** Takes something off the map and gives its shapes back (speed pass 4: they were kept for good). */
   function takeOff(o: THREE.Object3D): void {
     o.removeFromParent();
@@ -1038,117 +1053,29 @@ export async function createMapView3D(host: HTMLElement, opts: MapViewOptions): 
   }
   // If the browser takes the graphics chip away (a sleeping laptop), towns are made afresh after.
   renderer.domElement.addEventListener('webglcontextlost', () => {
-    for (const [, o] of markerObjs) dropModel(o);
+    for (const [, o] of markerObjs) towns.drop(o);
     dirty = true;
   });
-  function trimModels(): void {
-    if (modelsBuilt <= MODELS_KEPT) return;
-    const far = [...markerObjs.values()]
-      .filter((o) => o.obj.userData['built'] === true)
-      .map((o) => ({ o, d: Math.hypot(wrapX(o.x) - cam.tx, o.z - cam.tz) }))
-      .sort((a, b) => b.d - a.d);
-    const reach = cam.dist * 1.6 + 12;
-    for (const { o, d } of far) {
-      if (modelsBuilt <= MODELS_KEPT * 0.8 || d < reach * 1.15) break;
-      dropModel(o);
-    }
-  }
   /** Shows famous buildings as they stood in the year now shown. */
   function restage(before: number): void {
     const now = debugYear ?? year;
     if (now === before) return;
     waysStale = true;
-    for (const [id, o] of markerObjs)
-      if (landmarkStage(id, before) !== landmarkStage(id, now)) dropModel(o);
+    towns.yearIs(markerObjs.values(), now);
     dirty = true;
   }
   function placeAll(): void {
     const showModels = cam.dist < MODEL_DIST;
-    const waiting: {
-      o: { obj: THREE.Object3D; x: number; y: number; z: number };
-      d: number;
-      old: number;
-    }[] = [];
-    const reach = cam.dist * 1.6 + 12;
-    const fine = ppt() > 36;
-    for (const [, o] of markerObjs) {
-      // Speed pass 3: a marker's matrix is worked out again only when it moves to another copy of
-      // the world (three.js recomposed all 1,500 every frame), and only markers with a model built
-      // are shown (an empty one draws nothing, but three.js visited it every frame).
-      const px = wrapX(o.x);
-      moveTo(o.obj, px);
-      if (showModels && (!o.obj.userData['built'] || o.obj.userData['stale'])) {
-        const d = Math.hypot(px - cam.tx, o.z - cam.tz);
-        if (d < reach) waiting.push({ o, d, old: o.obj.userData['built'] ? 1 : 0 });
-      }
-      o.obj.visible = showModels && o.obj.userData['built'] === true;
-      if (o.obj.visible && o.obj.userData['fine'] !== fine) {
-        o.obj.userData['fine'] = fine;
-        for (const c of o.obj.children) if (c.userData['town'] === true) townDetail(c, fine);
-      }
-    }
-    // Build town models near the view, nearest first, a few per frame (at least two, and more
-    // while there is time), so the towns the player is looking at never wait for distant ones.
-    if (waiting.length) {
-      waiting.sort((a, b) => a.old - b.old || a.d - b.d);
-      const began = performance.now();
-      let n = 0;
-      // (Counted in corners too: sending a big city to the graphics chip takes time of its own.)
-      let corners = 0;
-      for (const { o } of waiting) {
-        // Speed pass 4: the next town is begun only if it should be done in good time (two big
-        // ones held a picture up for 40 ms), and after the ground if that took its share.
-        const spent = performance.now() - began;
-        if (n === 0 ? !timeToBuild() : corners > 45_000 || spent + spent / n > 9) break;
-        n++;
-        built++;
-        const mk = o.obj.userData['marker'] as Marker;
-        const m = !mk.look
-          ? mk
-          : {
-              ...mk,
-              look: {
-                ...mk.look,
-                ...(debugRuins === null ? {} : { sackedYearsAgo: debugRuins }),
-                ...(debugProsperity === null ? {} : { prosperity: debugProsperity }),
-              },
-            };
-        const model = settlementModel(m, field, o.x, o.z, {
-          year: debugYear ?? year,
-          roads: roadsOf.get(m.id),
-          low: isLow(),
-        });
-        model.userData['town'] = true;
-        // Nothing reads a town's shape again once the graphics chip has it: free the copy.
-        model.traverse((k) => {
-          if (!(k instanceof THREE.Mesh)) return;
-          const g = k.geometry as THREE.BufferGeometry;
-          corners += g.getAttribute('position').count;
-          if (!g.boundingSphere) g.computeBoundingSphere();
-          for (const a of Object.values(g.attributes))
-            (a as THREE.BufferAttribute).onUpload(function (this: { array: unknown }) {
-              this.array = null;
-            } as unknown as () => void);
-        });
-        still(model);
-        dropModel(o);
-        // (A river that moved beside it raised or lowered the ground the model is measured from.)
-        const y = groundAt(field, o.x, o.z);
-        if (y !== o.y) {
-          o.y = y;
-          o.obj.position.y = y;
-          o.obj.updateMatrix();
-        }
-        o.obj.add(model);
-        o.obj.userData['built'] = true;
-        o.obj.userData['fine'] = fine;
-        townDetail(model, fine);
-        modelsBuilt++;
-        o.obj.visible = true;
-      }
-      if (n < waiting.length) dirty = true;
-      else trimModels();
-    }
+    built += towns.place(markerObjs.values(), {
+      models: showModels,
+      tx: cam.tx,
+      tz: cam.tz,
+      dist: cam.dist,
+      fine: ppt() > 36,
+      wrapX,
+      timeToBuild,
+    });
+    if (towns.more) dirty = true;
     if (dots) {
       dots.visible = !showModels && !cinematic;
       if (!showModels) {
@@ -1504,7 +1431,7 @@ export async function createMapView3D(host: HTMLElement, opts: MapViewOptions): 
     const low = isLow();
     setLite(low);
     // Towns are plainer on Low: those already built are made again (Phase 18c).
-    if (townsLow !== null && townsLow !== low) for (const [, o] of markerObjs) dropModel(o);
+    if (townsLow !== null && townsLow !== low) for (const [, o] of markerObjs) towns.renew(o);
     townsLow = low;
     post.setQuality(low ? 'low' : 'high');
     clouds.visible = !low;
@@ -1746,6 +1673,7 @@ export async function createMapView3D(host: HTMLElement, opts: MapViewOptions): 
     debugArmies(): { id: string; x: number; z: number }[];
     debugAgents(): { id: string; x: number; z: number; walking: boolean }[];
     debugMarches(): number;
+    debugTowns(): { waiting: number; standing: number };
     debugPuffs(): number;
     debugGfx(o: {
       dpr?: number;
@@ -1801,7 +1729,7 @@ export async function createMapView3D(host: HTMLElement, opts: MapViewOptions): 
         if (o.ruins !== undefined) debugRuins = o.ruins;
         if (o.prosperity !== undefined) debugProsperity = o.prosperity;
         // Build every town again with (or without) the ruins.
-        for (const [, mo] of markerObjs) dropModel(mo);
+        for (const [, mo] of markerObjs) towns.drop(mo);
       }
       if (o.year !== undefined) {
         const before = debugYear ?? year;
@@ -1813,6 +1741,10 @@ export async function createMapView3D(host: HTMLElement, opts: MapViewOptions): 
     /** Tests: how many armies and fleets are marching now (Phase 14b). */
     debugMarches() {
       return marches.count;
+    },
+    /** Tests and screenshots: towns in view still to be built, and town models standing. */
+    debugTowns() {
+      return towns.count;
     },
     /** Tests: dust puffs and snow marks made so far (Phase 14b). */
     debugPuffs() {
@@ -1864,7 +1796,7 @@ export async function createMapView3D(host: HTMLElement, opts: MapViewOptions): 
       const keep = new Set(list.map((m) => m.id));
       for (const [id, o] of markerObjs)
         if (!keep.has(id)) {
-          dropModel(o);
+          towns.drop(o);
           settlementRoot.remove(o.obj);
           markerObjs.delete(id);
         }
@@ -1878,14 +1810,14 @@ export async function createMapView3D(host: HTMLElement, opts: MapViewOptions): 
         if (old && old.x === x && old.z === z && old.y === y) {
           old.obj.userData['key'] = key;
           old.obj.userData['marker'] = m;
-          renewModel(old);
+          towns.renew(old);
           continue;
         }
         if (old) {
-          dropModel(old);
+          towns.drop(old);
           settlementRoot.remove(old.obj);
         }
-        // The model itself is built when the camera comes near (see placeAll).
+        // The model itself is built when the camera comes near (see towns.ts).
         const obj = new THREE.Group();
         obj.userData['key'] = key;
         obj.userData['marker'] = m;
@@ -1893,7 +1825,7 @@ export async function createMapView3D(host: HTMLElement, opts: MapViewOptions): 
         obj.matrixAutoUpdate = false;
         obj.updateMatrix();
         settlementRoot.add(obj);
-        markerObjs.set(m.id, { obj, x, z, y });
+        markerObjs.set(m.id, towns.add(obj, x, y, z));
       }
       // Sieges and captures (owner request, Phase 7).
       for (const m of list) {
@@ -2129,7 +2061,7 @@ export async function createMapView3D(host: HTMLElement, opts: MapViewOptions): 
           for (let dc = -RIVERSIDE; dc <= RIVERSIDE; dc++) beside.add(t + dr * cols + dc);
       for (const [, o] of markerObjs) {
         const mk = o.obj.userData['marker'] as Marker;
-        if (beside.has(mk.row * cols + mk.col)) renewModel(o);
+        if (beside.has(mk.row * cols + mk.col)) towns.renew(o);
       }
       dirty = true;
     },
@@ -2383,7 +2315,7 @@ export async function createMapView3D(host: HTMLElement, opts: MapViewOptions): 
         if (roadsOf.get(id)?.join() === next.join()) continue;
         roadsOf.set(id, next);
         const o = markerObjs.get(id);
-        if (o) dropModel(o);
+        if (o) towns.renew(o);
       }
       dirty = true;
     },
@@ -2452,6 +2384,7 @@ export async function createMapView3D(host: HTMLElement, opts: MapViewOptions): 
     },
     destroy() {
       cancelAnimationFrame(raf);
+      towns.dispose();
       atmosphere.dispose();
       falling.dispose();
       wildlife.dispose();

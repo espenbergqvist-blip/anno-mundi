@@ -5,9 +5,11 @@ import { readdirSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import type { Marker } from '@anno/render';
 import regional from '../../../data/cultures/regional.json';
-import { settlementModel, townCovering } from './settlements.ts';
+import { settlementModel } from './settlementModel.ts';
+import { townCovering } from './townSize.ts';
 import type { HeightField } from './heights.ts';
-import { LANDMARKS, landmarksOf, landmarkStage, PILGRIM_TOWNS } from './landmarks.ts';
+import { LANDMARKS, landmarksOf, landmarkStage, landmarkYears } from './landmarks.ts';
+import { PILGRIM_TOWNS } from './pilgrimTowns.ts';
 import { HOUSE_CAP, TownPlan, type Family, type PlanInput } from './townPlan.ts';
 import { trackOf, Wayfarers } from './wayfarers.ts';
 
@@ -194,6 +196,24 @@ describe('landmarks', () => {
       expect(heart(year), id).toBeDefined();
       expect(heart(year), id).not.toBe(heart(1000));
     }
+  });
+
+  it('tell for which years they stand as in a given one', () => {
+    const years = Array.from({ length: 502 }, (_, i) => 999 + i);
+    let changes = 0;
+    for (const id of [...Object.keys(LANDMARKS), 'no_such_town'])
+      for (let i = 0; i < years.length; i++) {
+        const year = years[i]!;
+        const [first, last] = landmarkYears(id, year);
+        expect(first <= year && year <= last, `${id} ${year}`).toBe(true);
+        // The same from the first year to the last, and others before and after.
+        const same = (y: number) => landmarkStage(id, y) === landmarkStage(id, year);
+        const next = year + 1;
+        expect(next <= last, `${id} ${year}`).toBe(same(next));
+        expect(year - 1 >= first, `${id} ${year}`).toBe(same(year - 1));
+        if (!same(next)) changes++;
+      }
+    expect(changes).toBeGreaterThan(50);
   });
 
   it('put at most one building at the heart of a town', () => {

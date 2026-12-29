@@ -6,7 +6,7 @@
 import * as THREE from 'three';
 import { box, cone, cyl, part, type RGB } from '../geometry.ts';
 import { C, type Parts } from '../landmarkKits.ts';
-import { named, S } from '../townSurfaces.ts';
+import { named, S } from '../surfaces.ts';
 
 export { C, S, named };
 export { put } from '../landmarkKits.ts';
