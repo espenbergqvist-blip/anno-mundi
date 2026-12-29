@@ -148,7 +148,7 @@ export function replacedInPlace(record: object, id: string, before: unknown): vo
 export function withEntry<T>(
   record: Readonly<Record<string, T>>,
   id: string,
-  value: T,
+  value: NoInfer<T>,
   batch?: CommandBatch,
 ): Record<string, T> {
   if (batch?.own.has(record)) {
