@@ -324,7 +324,7 @@ export function* planMilitarySteps(
   const events: GameEvent[] = [];
   let s = state;
   const issue = (cmd: Command) => {
-    const r = applyCommandsStep(world, s, [cmd], batch);
+    const r = applyCommandsStep(world, s, [cmd], batch, true);
     if (r.events.some((e) => e.type === 'CommandRejected')) return false;
     s = r.state;
     out.push(cmd);

@@ -33,6 +33,7 @@ import {
   validateArmyCommand,
   type ArmyCommand,
 } from './military/armyCommands.ts';
+import { PATH_MAX } from './military/movement.ts';
 import {
   COMBAT_COMMAND_SCHEMAS,
   validateCombatCommand,
@@ -165,6 +166,30 @@ export const CommandSchema = z.discriminatedUnion('type', [
   WorkOnMonumentSchema,
 ]);
 export type Command = z.infer<typeof CommandSchema>;
+
+/**
+ * Speed pass 5: may an order that one of the computer's own planners has just made go without the
+ * form check (`CommandSchema`, which goes through every square of a way)? Only the orders they give
+ * by the hundred, whose parts are ids they looked up, words the compiler has checked and squares
+ * the route search found; all the form check could object to is the length of the way. Every other
+ * order (a deal with its sums, say) is checked like a player's, and so are these while the
+ * remembered answers are being checked (`setVerifyCaches`; see `applyCommandsStep`).
+ */
+export function plainForm(cmd: Command): boolean {
+  switch (cmd.type) {
+    case 'QueueBuilding':
+    case 'RecruitUnit':
+    case 'RecruitAgent':
+    case 'AssignGovernor':
+    case 'AttackSettlement':
+      return true;
+    case 'MoveArmy':
+    case 'MoveAgent':
+      return cmd.path.length > 0 && cmd.path.length <= PATH_MAX;
+    default:
+      return false;
+  }
+}
 
 /** Recruitment cost: joiners of an active Sanctioned War pay less (brief §5.11). */
 export function recruitCost(

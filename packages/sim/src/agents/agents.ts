@@ -10,6 +10,7 @@ import { effect, perTurn } from '../economy/formulas.ts';
 import type { World } from '../economy/world.ts';
 import {
   IMPASSABLE,
+  PATH_MAX,
   currentSnow,
   isHostile,
   settlementsOn,
@@ -214,7 +215,7 @@ export const MoveAgentSchema = z
     factionId: Id,
     agentId: Id,
     /** Empty: it stops here and gives up the rest of its journey. */
-    path: z.array(z.number().int().min(0)).max(2000),
+    path: z.array(z.number().int().min(0)).max(PATH_MAX),
     /**
      * Owner report (28 December 2026): the agent keeps what it cannot walk this turn and carries on
      * by itself. (Computer realms choose a new way every turn, and leave it out.)

@@ -27,6 +27,8 @@ export const LAND_COST_ORDER = [
   'ice',
 ] as const;
 export const IMPASSABLE = Number.MAX_SAFE_INTEGER;
+/** The most squares in the way of one order. */
+export const PATH_MAX = 2000;
 
 export function tileOf(map: WorldMap, col: number, row: number): number {
   return row * map.cols + (((col % map.cols) + map.cols) % map.cols);

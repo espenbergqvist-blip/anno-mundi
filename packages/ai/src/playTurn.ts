@@ -84,7 +84,7 @@ export function* playTurnSteps(
     if (humans.has(f)) continue;
     if (f === 'independent') continue;
     const budget = new Budget(settings.targetsCap, onWork);
-    turn.apply(decideEconomy(world, turn.state, f, settings, budget));
+    turn.apply(decideEconomy(world, turn.state, f, settings, budget), true);
     yield;
     if (diplomacy) turn.apply(decideDiplomacy(world, turn.state, f, diplomacy, budget));
     yield;

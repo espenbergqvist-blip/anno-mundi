@@ -47,6 +47,7 @@ import {
   newCommandBatch,
   type CommandBatch,
   isCombatCommand,
+  plainForm,
   validateCommand,
 } from './commands.ts';
 import { applyCombatCommand, resolveSieges } from './military/combat.ts';
@@ -92,7 +93,7 @@ import type { GameEvent } from './events.ts';
 import { nextInt, rollBp, type RngState } from './rng.ts';
 import type { GameState } from './state.ts';
 import { withEntry } from './indexes.ts';
-import { forgetIndexes } from './util/verify.ts';
+import { forgetIndexes, verifyingCaches } from './util/verify.ts';
 import { compareIds, keysWith, sameKeysAs, sortedIds, stableIds } from './util/sortedIds.ts';
 import { runSteps, type Steps } from './util/steps.ts';
 import { cultureKinship } from './culture.ts';
@@ -142,21 +143,28 @@ export function applyCommandsStep(
    * `CommandBatch`).
    */
   batch: CommandBatch = newCommandBatch(),
+  /** The computer's own planners made these orders: most need no form check (see `plainForm`). */
+  made = false,
 ): { state: GameState; events: GameEvent[]; ended: Set<string> } {
   const events: GameEvent[] = [];
   const ended = new Set<string>();
   let s = state;
   for (const raw of commands) {
-    const parsed = CommandSchema.safeParse(raw);
-    if (!parsed.success) {
-      events.push({
-        type: 'CommandRejected',
-        commandType: String((raw as { type?: unknown }).type),
-        reason: 'malformed',
-      });
-      continue;
+    const plain = made && plainForm(raw);
+    let cmd = raw;
+    if (!plain || verifyingCaches()) {
+      const parsed = CommandSchema.safeParse(raw);
+      if (!parsed.success) {
+        if (plain) throw new Error(`a planner made a malformed order: ${JSON.stringify(raw)}`);
+        events.push({
+          type: 'CommandRejected',
+          commandType: String((raw as { type?: unknown }).type),
+          reason: 'malformed',
+        });
+        continue;
+      }
+      cmd = parsed.data;
     }
-    const cmd = parsed.data;
     const was = s;
     const reason = validateCommand(world, s, cmd);
     if (reason !== null) {
@@ -367,9 +375,12 @@ export class TurnInProgress {
     this.state = start;
   }
 
-  /** Validates and applies commands on the current state, in order. */
-  apply(commands: readonly Command[]): void {
-    const r = applyCommandsStep(this.world, this.state, commands, this.batch);
+  /**
+   * Validates and applies commands on the current state, in order. (`made`: the computer's own
+   * planners made them, see `applyCommandsStep`.)
+   */
+  apply(commands: readonly Command[], made = false): void {
+    const r = applyCommandsStep(this.world, this.state, commands, this.batch, made);
     this.take(commands, r.state, r.events);
     for (const id of r.ended) this.ended.add(id);
   }

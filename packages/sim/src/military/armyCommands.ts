@@ -15,6 +15,7 @@ import {
   hostileZocLazy,
   isHostile,
   occupancyOf,
+  PATH_MAX,
   stepCost,
   settlementsOn,
 } from './movement.ts';
@@ -36,7 +37,7 @@ export const MoveArmySchema = z
     type: z.literal('MoveArmy'),
     factionId: Id,
     armyId: Id,
-    path: z.array(z.number().int().min(0)).min(1).max(2000),
+    path: z.array(z.number().int().min(0)).min(1).max(PATH_MAX),
     /** Owner request (Phase 17c-3): the path ends in an own town; join its garrison on arrival. */
     garrison: z.boolean().optional(),
   })

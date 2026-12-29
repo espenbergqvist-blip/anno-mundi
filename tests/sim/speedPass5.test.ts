@@ -28,6 +28,7 @@ import {
   clericTaskChance,
   clericTasks,
   clericWork,
+  CommandSchema,
   contactsOf,
   convert,
   crisisBonus,
@@ -55,7 +56,9 @@ import {
   newGame,
   orderBreakdown,
   orderTotal,
+  PATH_MAX,
   pilgrimPull,
+  plainForm,
   realmFaith,
   realmShares,
   refreshFaith,
@@ -69,8 +72,10 @@ import {
   sameNumbers,
   seedRng,
   settlementsOf,
+  setVerifyCaches,
   sitesAt,
   stableIds,
+  STANCES,
   townFaithBonus,
   townSqualorBp,
   turnsForYears,
@@ -1292,5 +1297,139 @@ describe('a whole turn’s orders in one batch', () => {
       expect(given[type], type).toBeGreaterThan(5);
     for (const type of ['QueueBuilding', 'RecruitUnit', 'RecruitAgent', 'MoveAgent', 'Sally'])
       expect(given[type], type).toBeGreaterThan(0);
+  });
+});
+
+describe('the computer’s own orders without the form check', () => {
+  const settings = [
+    aiSettingsFrom(data.balance),
+    undefined,
+    militarySettingsFrom(data.balance),
+    courtSettingsFrom(data.balance),
+    diplomacySettingsFrom(data.balance),
+  ] as const;
+  const wayOf = (length: number) => Array.from({ length }, (_, i) => i);
+  const id = fc.string({ minLength: 1, maxLength: 12 });
+  const way = fc
+    .oneof(fc.integer({ min: 0, max: 40 }), fc.constantFrom(PATH_MAX - 1, PATH_MAX, PATH_MAX + 1))
+    .map(wayOf);
+
+  /** Every kind of order that may go without, made of the parts the compiler asks for. */
+  const order: fc.Arbitrary<Command> = fc.oneof(
+    fc.record({
+      type: fc.constant('QueueBuilding' as const),
+      factionId: id,
+      settlementId: id,
+      chain: id,
+    }),
+    fc.record({
+      type: fc.constant('RecruitUnit' as const),
+      factionId: id,
+      settlementId: id,
+      unit: id,
+    }),
+    fc.record({
+      type: fc.constant('RecruitAgent' as const),
+      factionId: id,
+      settlementId: id,
+      kind: fc.constantFrom(...AGENT_KINDS),
+    }),
+    fc.record({
+      type: fc.constant('AssignGovernor' as const),
+      factionId: id,
+      settlementId: id,
+      characterId: fc.option(id, { nil: null }),
+    }),
+    fc.record({
+      type: fc.constant('AttackSettlement' as const),
+      factionId: id,
+      armyId: id,
+      settlementId: id,
+      stance: fc.constantFrom(...STANCES),
+      assault: fc.boolean(),
+      onCapture: fc.constantFrom('occupy' as const, 'sack' as const, 'massacre' as const),
+    }),
+    fc.record({
+      type: fc.constant('MoveArmy' as const),
+      factionId: id,
+      armyId: id,
+      path: way,
+    }),
+    fc.record({
+      type: fc.constant('MoveAgent' as const),
+      factionId: id,
+      agentId: id,
+      path: way,
+    }),
+  );
+
+  it('what goes without has the right form, whatever its parts are', () => {
+    fc.assert(
+      fc.property(order, (cmd) => {
+        const right = CommandSchema.safeParse(cmd).success;
+        if (plainForm(cmd)) expect(right).toBe(true);
+        // Only the length of a way sends one of these orders to the check.
+        else expect('path' in cmd && [0, PATH_MAX + 1].includes(cmd.path.length)).toBe(true);
+      }),
+      { numRuns: 600 },
+    );
+    const s = startOf(2);
+    expect(plainForm({ type: 'EndTurn', playerId: 'p1' })).toBe(false);
+    expect(
+      plainForm({
+        type: 'SetTaxRate',
+        factionId: s.settlements[stableIds(s.settlements)[0]!]!.owner,
+        settlementId: stableIds(s.settlements)[0]!,
+        rate: 1,
+      }),
+    ).toBe(false);
+  });
+
+  it('a player’s orders are checked as ever, and a planner’s when they might be wrong', () => {
+    const s = startOf(2);
+    const faction = stableIds(s.factions).find((f) => f !== 'independent')!;
+    const noTown = { type: 'QueueBuilding', factionId: faction, settlementId: '', chain: 'x' };
+    const tooFar = { type: 'MoveArmy', factionId: faction, armyId: 'a', path: wayOf(PATH_MAX + 1) };
+    const nowhere = { type: 'MoveArmy', factionId: faction, armyId: 'a', path: [] };
+    const run = (cmd: object, made: boolean) =>
+      applyCommandsStep(world, s, [cmd as Command], newCommandBatch(), made);
+    const refused = (type: string) => [
+      { type: 'CommandRejected', commandType: type, reason: 'malformed' },
+    ];
+    // While remembered answers are checked, a planner's malformed order is a fault of ours.
+    expect(() => run(noTown, true)).toThrow('a planner made a malformed order');
+    setVerifyCaches(false);
+    try {
+      expect(run(noTown, false).events).toEqual(refused('QueueBuilding'));
+      for (const made of [false, true]) {
+        expect(run(tooFar, made).events).toEqual(refused('MoveArmy'));
+        expect(run(nowhere, made).events).toEqual(refused('MoveArmy'));
+        expect(run({ type: 'Nonsense' }, made).events).toEqual(refused('Nonsense'));
+      }
+    } finally {
+      setVerifyCaches(true);
+    }
+  });
+
+  it('a turn of the computer realms comes out the same, with few orders left to check', () => {
+    const s = startOf(6);
+    const check = vi.spyOn(CommandSchema, 'safeParse');
+    try {
+      const all = playTurn(world, s, [{ type: 'EndTurn', playerId: 'p1' }], ...settings);
+      const checked = check.mock.calls.length;
+      expect(checked).toBeGreaterThanOrEqual(all.log.length);
+      check.mockClear();
+      setVerifyCaches(false);
+      const few = playTurn(world, s, [{ type: 'EndTurn', playerId: 'p1' }], ...settings);
+      expect(few.log).toEqual(all.log);
+      expect(few.events).toEqual(all.events);
+      expect(hashState(few.state)).toBe(hashState(all.state));
+      // Those left are of the kinds that are always checked.
+      expect(check.mock.calls.every(([cmd]) => !plainForm(cmd as Command))).toBe(true);
+      expect(check.mock.calls.length).toBeLessThan(checked / 2);
+    } finally {
+      setVerifyCaches(true);
+      check.mockRestore();
+    }
   });
 });
