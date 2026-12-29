@@ -42,9 +42,9 @@ interface Route {
   b: string;
 }
 
-/** The roads' shape while it is being made: what is left to draw and how far it has come. */
+/** The roads' shape, finished or being made: what is left to draw and how far it has come. */
 interface RoadMesh {
-  list: { pts: [number, number][]; level: number }[];
+  list: { key: string; pts: [number, number][] }[];
   next: number;
   v: number;
   i: number;
@@ -52,15 +52,27 @@ interface RoadMesh {
   S: Float32Array;
   C: Float32Array;
   I: Uint32Array;
+  /** Where each road drawn so far stands: its first corner, and how many it has. */
+  at: Map<string, { v: number; n: number }>;
+  /** The state of the ground it lies on (see `relay`). */
+  ground: number;
+  /** Roads with a new level whose part has not been sent to the graphics chip yet. */
+  unsent: Set<string>;
+}
+
+/** What a step of `work` has brought. */
+export interface RoadNews {
+  /** A way by land or by sea has been found: whatever follows the ways is old now. */
+  ways: boolean;
+  /** The roads are drawn anew: the picture is old now. */
+  drawn: boolean;
 }
 
 /** Linear colours (shown brighter on screen) and width: pale stone, packed earth, worn track. */
-const roadColour = (level: number): readonly [number, number, number, number] =>
-  level >= 2
-    ? [0.42, 0.38, 0.31, 1.35]
-    : level === 1
-      ? [0.34, 0.25, 0.155, 1.05]
-      : [0.3, 0.215, 0.13, 0.75];
+const PAVED = [0.42, 0.38, 0.31, 1.35] as const;
+const ROAD = [0.34, 0.25, 0.155, 1.05] as const;
+const TRACK = [0.3, 0.215, 0.13, 0.75] as const;
+const roadLook = (level: number) => (level >= 2 ? PAVED : level === 1 ? ROAD : TRACK);
 
 export class RoadNetwork {
   private readonly map: MapInput;
@@ -83,7 +95,13 @@ export class RoadNetwork {
   readonly group = new THREE.Group();
   private mesh: THREE.Mesh | null = null;
   private twin: THREE.Mesh | null = null;
+  /** The finished roads that `mesh` and `twin` show. */
+  private shown: RoadMesh | null = null;
   private dirtyMesh = false;
+  /** Counts the changes of the ground: heights asked for on an older one are not used again. */
+  private ground = 0;
+  /** Where the camera was when the two copies were last placed. */
+  private camX = 0;
   private readonly material: THREE.ShaderMaterial;
   /** What the realm knows (the ground's softened field) and the fog switch; see `linkKnown`. */
   private readonly known = {
@@ -175,6 +193,7 @@ void main() {
 
   /** The land has changed (a river moved): the roads are laid on it again. */
   relay(): void {
+    this.ground++;
     this.dirtyMesh = this.routes.size > 0;
   }
 
@@ -182,10 +201,9 @@ void main() {
   setRoads(list: readonly RoadView[]): void {
     for (const r of list) {
       const k = this.key(r.a, r.b);
-      if (this.levels.get(k) !== r.level) {
-        this.levels.set(k, r.level);
-        this.dirtyMesh = true;
-      }
+      const was = this.levels.get(k) ?? 0;
+      this.levels.set(k, r.level);
+      if (roadLook(was) !== roadLook(r.level)) this.relevel(k);
       if (!this.routes.has(k)) {
         this.routes.set(k, null);
         this.queue.push(r);
@@ -220,10 +238,15 @@ void main() {
   /** Sea routes the other way round, once asked for. */
   private readonly seaBack = new Map<string, [number, number][]>();
 
-  /** Routes a few queued roads (call once a frame); true when there was work to do. */
-  work(budgetMs: number): boolean {
+  /**
+   * Routes a few queued roads and draws them, a little at a time (call once a frame); null when
+   * there was nothing to do. (Speed pass 5: it says what it has done. The travellers on the ways
+   * used to be made anew all the while that the roads were being drawn, though no way had changed.)
+   */
+  work(budgetMs: number): RoadNews | null {
     if (!this.queue.length && !this.seaQueue.length && !this.dirtyMesh && !this.pending)
-      return false;
+      return null;
+    const news = { ways: false, drawn: false };
     const t0 = performance.now();
     while (this.queue.length && performance.now() - t0 < budgetMs) {
       const r = this.queue.shift()!;
@@ -236,13 +259,15 @@ void main() {
         this.graph.get(r.a)!.add(r.b);
         this.graph.get(r.b)!.add(r.a);
         this.ways.clear();
-        this.dirtyMesh = true;
+        this.dirtyMesh = news.ways = true;
       }
     }
     while (!this.queue.length && this.seaQueue.length && performance.now() - t0 < budgetMs) {
       const r = this.seaQueue.shift()!;
       const [from, to] = r.a < r.b ? [r.from, r.to] : [r.to, r.from];
-      this.seaRoutes.set(this.key(r.a, r.b), this.route(from, to, this.seaCost, 10, 200, 40000));
+      const pts = this.route(from, to, this.seaCost, 10, 200, 40000);
+      this.seaRoutes.set(this.key(r.a, r.b), pts);
+      if (pts) news.ways = true;
     }
     if (this.dirtyMesh && !this.queue.length) {
       this.pending = this.startMesh();
@@ -251,8 +276,9 @@ void main() {
     if (this.pending && this.drawSome(this.pending, t0 + budgetMs)) {
       this.showMesh(this.pending);
       this.pending = null;
+      news.drawn = true;
     }
-    return true;
+    return news;
   }
 
   /** A* over the tile grid between two settlement tiles, within a box around them. */
@@ -433,9 +459,7 @@ void main() {
   private pending: RoadMesh | null = null;
 
   private startMesh(): RoadMesh {
-    const list = [...this.routes].flatMap(([k, r]) =>
-      r ? [{ pts: r.pts, level: this.levels.get(k) ?? 0 }] : [],
-    );
+    const list = [...this.routes].flatMap(([key, r]) => (r ? [{ key, pts: r.pts }] : []));
     let points = 0;
     let steps = 0;
     for (const r of list) {
@@ -451,38 +475,28 @@ void main() {
       S: new Float32Array(points * 9),
       C: new Float32Array(points * 9),
       I: new Uint32Array(steps * 12),
+      at: new Map(),
+      ground: this.ground,
+      unsent: new Set(),
     };
   }
 
   /** Draws roads until `until` (ms); true when all are done. */
   private drawSome(m: RoadMesh, until: number): boolean {
+    // Speed pass 5: a road that is on the map already lies as it lay, unless the ground has moved.
+    const old = this.shown?.ground === m.ground ? this.shown : null;
     while (m.next < m.list.length) {
-      const { pts, level } = m.list[m.next++]!;
-      const [cr, cg, cb, wf] = roadColour(level);
+      const { key, pts } = m.list[m.next++]!;
       const base = m.v;
+      const lain = old?.at.get(key);
+      if (lain) {
+        const [from, to] = [lain.v * 3, (lain.v + lain.n) * 3];
+        m.P.set(old!.P.subarray(from, to), base * 3);
+        m.S.set(old!.S.subarray(from, to), base * 3);
+        m.v += lain.n;
+      }
       for (let i = 0; i < pts.length; i++) {
-        const [x, z] = pts[i]!;
-        const u = pts[Math.max(0, i - 1)]!;
-        const v = pts[Math.min(pts.length - 1, i + 1)]!;
-        let dx = v[0] - u[0];
-        let dz = v[1] - u[1];
-        const len = Math.hypot(dx, dz) || 1;
-        dx /= len;
-        dz /= len;
-        const y = Math.max(0.004, groundAt(this.f, x, z));
-        for (const s of [1, 0, -1]) {
-          const o = m.v * 3;
-          m.P[o] = x;
-          m.P[o + 1] = y;
-          m.P[o + 2] = z;
-          m.S[o] = dz * s;
-          m.S[o + 1] = -dx * s;
-          m.S[o + 2] = wf;
-          m.C[o] = cr;
-          m.C[o + 1] = cg;
-          m.C[o + 2] = cb;
-          m.v++;
-        }
+        if (!lain) this.lay(m, pts, i);
         if (i > 0) {
           const p0 = base + (i - 1) * 3;
           const p1 = base + i * 3;
@@ -492,9 +506,68 @@ void main() {
           }
         }
       }
+      m.at.set(key, { v: base, n: m.v - base });
+      this.paint(m, key);
       if (performance.now() >= until) break;
     }
     return m.next >= m.list.length;
+  }
+
+  /** The three corners of a road at one of its points: where they stand and which way is aside. */
+  private lay(m: RoadMesh, pts: readonly [number, number][], i: number): void {
+    const [x, z] = pts[i]!;
+    const u = pts[Math.max(0, i - 1)]!;
+    const v = pts[Math.min(pts.length - 1, i + 1)]!;
+    let dx = v[0] - u[0];
+    let dz = v[1] - u[1];
+    const len = Math.hypot(dx, dz) || 1;
+    dx /= len;
+    dz /= len;
+    const y = Math.max(0.004, groundAt(this.f, x, z));
+    for (const s of [1, 0, -1]) {
+      const o = m.v++ * 3;
+      m.P[o] = x;
+      m.P[o + 1] = y;
+      m.P[o + 2] = z;
+      m.S[o] = dz * s;
+      m.S[o + 1] = -dx * s;
+    }
+  }
+
+  /** The width and the colour of a road's level now, over all its corners. */
+  private paint(m: RoadMesh, key: string): void {
+    const { v, n } = m.at.get(key)!;
+    const [r, g, b, width] = roadLook(this.levels.get(key) ?? 0);
+    for (let o = v * 3; o < (v + n) * 3; o += 3) {
+      m.S[o + 2] = width;
+      m.C[o] = r;
+      m.C[o + 1] = g;
+      m.C[o + 2] = b;
+    }
+  }
+
+  /**
+   * Speed pass 5: a road has got better, or has come into sight. Its own part of the shape is
+   * painted anew, and only that is sent to the graphics chip (all the roads of the world used to be
+   * drawn again). A road that has not been drawn yet takes its level when it is.
+   */
+  private relevel(key: string): void {
+    if (this.pending?.at.has(key)) this.paint(this.pending, key);
+    const m = this.shown;
+    const part = m?.at.get(key);
+    if (!m || !part || !this.mesh) return;
+    this.paint(m, key);
+    const lists = (['side', 'color'] as const).map(
+      (name) => this.mesh!.geometry.getAttribute(name) as THREE.BufferAttribute,
+    );
+    // Far out no roads are drawn and nothing is sent, for many turns perhaps: each part waits there
+    // only once. (three.js empties the list of parts when it has sent them.)
+    if (!lists[1]!.updateRanges.length) m.unsent.clear();
+    for (const a of lists) {
+      if (!m.unsent.has(key)) a.addUpdateRange(part.v * 3, part.n * 3);
+      a.needsUpdate = true;
+    }
+    m.unsent.add(key);
   }
 
   private showMesh(m: RoadMesh): void {
@@ -503,6 +576,8 @@ void main() {
       this.mesh.geometry.dispose();
       this.mesh = this.twin = null;
     }
+    this.shown = m;
+    m.list = [];
     if (!m.i) return;
     const g = new THREE.BufferGeometry();
     g.setAttribute('position', new THREE.BufferAttribute(m.P, 3));
@@ -516,10 +591,13 @@ void main() {
       o.renderOrder = 2;
     }
     this.group.add(this.mesh, this.twin);
+    // (Both copies used to lie on the same spot until the camera next moved.)
+    this.place(this.camX);
   }
 
   /** Places the two copies either side of the date line, nearest the camera first. */
   place(camX: number): void {
+    this.camX = camX;
     if (!this.mesh || !this.twin) return;
     const cols = this.map.cols;
     const near = Math.round((camX - cols / 2) / cols) * cols;
