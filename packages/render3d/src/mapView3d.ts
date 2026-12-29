@@ -1090,8 +1090,11 @@ export async function createMapView3D(host: HTMLElement, opts: MapViewOptions): 
   }
   function placeAll(): void {
     const showModels = cam.dist < MODEL_DIST;
-    const waiting: { o: { obj: THREE.Object3D; x: number; z: number }; d: number; old: number }[] =
-      [];
+    const waiting: {
+      o: { obj: THREE.Object3D; x: number; y: number; z: number };
+      d: number;
+      old: number;
+    }[] = [];
     const reach = cam.dist * 1.6 + 12;
     const fine = ppt() > 36;
     for (const [, o] of markerObjs) {
@@ -1155,6 +1158,13 @@ export async function createMapView3D(host: HTMLElement, opts: MapViewOptions): 
         });
         still(model);
         dropModel(o);
+        // (A river that moved beside it raised or lowered the ground the model is measured from.)
+        const y = groundAt(field, o.x, o.z);
+        if (y !== o.y) {
+          o.y = y;
+          o.obj.position.y = y;
+          o.obj.updateMatrix();
+        }
         o.obj.add(model);
         o.obj.userData['built'] = true;
         o.obj.userData['fine'] = fine;
@@ -1631,7 +1641,8 @@ export async function createMapView3D(host: HTMLElement, opts: MapViewOptions): 
     // Roads are routed a few at a time; travellers walk their routes close in.
     if (roads.work(3)) trafficStale = waysStale = true;
     if (borderWork) {
-      const until = performance.now() + 3;
+      // (More of a slow computer's long pictures, or its borders would lag seconds behind.)
+      const until = performance.now() + Math.max(3, dt * 250);
       let step = borderWork.next();
       while (!step.done && performance.now() < until) step = borderWork.next();
       if (step.done) {

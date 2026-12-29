@@ -225,9 +225,13 @@ export function fleetOrder(
         tiles: [at(here)],
       };
     let best: { tiles: number[]; costs: number[] } | null = null;
+    // (Speed pass 4: neighbouring spots share their water; each square of it is sailed to once.)
+    const tried = new Set<number>();
     for (const spot of spots)
       for (const sea of around(world, spot).filter((t) => isSea(world, t))) {
+        if (tried.has(sea)) continue;
         if (best && chebyshev(world, f.tile, sea) > best.tiles.length) continue;
+        tried.add(sea);
         const r = seaPath(sea);
         if (r && (!best || r.tiles.length < best.tiles.length)) best = r;
       }

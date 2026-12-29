@@ -81,6 +81,15 @@ export class Background {
     return job;
   }
 
+  /** Does at once whatever urgent work still waits, in its order. */
+  finishUrgent(): void {
+    while (this.urgent.length) {
+      const job = this.urgent[0]!;
+      while (!job.work(Infinity));
+      this.drop(job);
+    }
+  }
+
   /** Forgets a job that is no longer wanted. */
   drop(job: Work): void {
     for (const list of [this.urgent, this.rest]) {

@@ -8,8 +8,14 @@ import * as Comlink from 'comlink';
 import { gunzipSync, strFromU8 } from 'fflate';
 import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest';
 import {
+  Budget,
   aiSettingsFrom,
   courtSettingsFrom,
+  decideAgents,
+  decideCourt,
+  decideDiplomacy,
+  decideEconomy,
+  decideMilitary,
   diplomacySettingsFrom,
   militarySettingsFrom,
   planPolicies,
@@ -18,6 +24,7 @@ import {
 } from '@anno/ai';
 import {
   applyCommands,
+  contactsOf,
   hashState,
   readSave,
   snowTiers,
@@ -138,6 +145,60 @@ describe('the next turn worked out while the player is thinking', () => {
     }
   }, 120_000);
 });
+
+describe('attempts at the next turn that are thrown away', () => {
+  it('leave nothing behind, whatever kinds of orders come between them', async () => {
+    const b = data.balance;
+    const work = () => new Budget(100_000);
+    // (With starting maps: what a realm knows of the world changes when maps are traded.)
+    await worker.newGame(5, 2, ME, 'hard', 'long', [], true);
+    let state = unpack((await worker.save('test')).bytes);
+    let given = 0;
+    for (let turn = 0; turn < 8; turn++) {
+      const orders: Command[] = [];
+      let now = state;
+      const others = contactsOf(world, now, ME);
+      const target = others[(turn * 3) % Math.max(1, others.length)];
+      // The orders a computer player would give in the human's place, a map trade among them.
+      const kinds: (() => Command[])[] = [
+        () => (target ? [mapTrade(target)] : []),
+        () => decideDiplomacy(world, now, ME, diplomacySettingsFrom(b), work()),
+        () => decideCourt(world, now, ME, courtSettingsFrom(b), work()),
+        () =>
+          decideMilitary(world, now, ME, militarySettingsFrom(b), {
+            targets: work(),
+            resolves: work(),
+          }),
+        () => decideAgents(world, now, ME, courtSettingsFrom(b), work()),
+        () => (turn % 2 ? decideEconomy(world, now, ME, aiSettingsFrom(b), work()) : []),
+      ];
+      for (const [i, kind] of kinds.entries()) {
+        for (const cmd of kind()) {
+          if (!(await worker.command(cmd)).ok) continue;
+          orders.push(cmd);
+          now = applyCommands(world, now, [cmd]).state;
+          given++;
+        }
+        quiet([3, 40, 400, 0][(turn + i) % 4]!);
+        await worker.diplomacy();
+      }
+      state = byTheRules(state, orders);
+      await worker.endTurn();
+      expect(await worker.stateHash()).toBe(hashState(state));
+    }
+    expect(given).toBeGreaterThan(30);
+  }, 120_000);
+});
+
+/** Maps for maps, with some coin to make it welcome. */
+function mapTrade(target: string): Command {
+  return {
+    type: 'ProposeDeal',
+    factionId: ME,
+    target,
+    items: [{ kind: 'mapInfo' }, { kind: 'payment', from: ME, amount: 300, years: 0 }],
+  };
+}
 
 describe('the autosave packed in the background', () => {
   it('holds the turn it was asked for, even when more turns end meanwhile', async () => {

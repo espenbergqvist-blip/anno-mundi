@@ -60,6 +60,23 @@ describe('the background', () => {
     expect(await turn.result()).toBe(3);
   });
 
+  it('finishes the urgent jobs at once, in their order, and leaves the rest waiting', async () => {
+    const seen: number[] = [];
+    const background = new Background();
+    const turn = background.add(new Job(counting(2, seen, 1)));
+    const first = background.add(new Job(counting(2, seen, 2)), true);
+    const second = background.add(new Job(counting(1, seen, 3)), true);
+    vi.advanceTimersToNextTimer();
+    expect(seen).toEqual([200]);
+    background.finishUrgent();
+    expect(seen).toEqual([200, 201, 300]);
+    expect([await first.result(), await second.result()]).toEqual([2, 1]);
+    background.finishUrgent();
+    vi.runAllTimers();
+    expect(seen).toEqual([200, 201, 300, 100, 101]);
+    expect(await turn.result()).toBe(2);
+  });
+
   it('forgets a job that is no longer wanted', () => {
     const seen: number[] = [];
     const background = new Background();

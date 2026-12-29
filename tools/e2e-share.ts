@@ -68,10 +68,14 @@ function main(): void {
   if (process.argv.includes('--list') || !mine.length) return;
   const file = join(mkdtempSync(join(tmpdir(), 'anno-e2e-')), 'tests.txt');
   writeFileSync(file, mine.join('\n'));
+  // Playwright leaves out, without a word, a line it cannot match to a test: count them first.
+  const args = ['playwright', 'test', '--fully-parallel', '--test-list', file];
+  const listed = execFileSync('npx', [...args, '--list'], { encoding: 'utf8' });
+  const found = Number(/^Total: (\d+) tests?/m.exec(listed)?.[1] ?? 0);
+  if (found !== mine.length)
+    throw new Error(`this share holds ${mine.length} tests, but Playwright would run ${found}`);
   // Every test opens its own browser profile, so tests of one file may run beside each other.
-  const r = spawnSync('npx', ['playwright', 'test', '--fully-parallel', '--test-list', file], {
-    stdio: 'inherit',
-  });
+  const r = spawnSync('npx', args, { stdio: 'inherit' });
   process.exit(r.status ?? 1);
 }
 

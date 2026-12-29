@@ -115,7 +115,15 @@ const sameBytes = (a: Uint8Array, b: Uint8Array) => {
  * Writes a new autosave, moving the older ones down a place (the oldest falls off), in one
  * transaction. Then reads it back: false if what is stored is not what was written.
  */
-export async function putAutosave(save: Omit<StoredSave, 'slot'>): Promise<boolean> {
+export function putAutosave(save: Omit<StoredSave, 'slot'>): Promise<boolean> {
+  // One after another: two at once would each find the other's save when reading back.
+  const mine = writing.then(() => storeAutosave(save));
+  writing = mine.catch(() => undefined);
+  return mine;
+}
+let writing: Promise<unknown> = Promise.resolve();
+
+async function storeAutosave(save: Omit<StoredSave, 'slot'>): Promise<boolean> {
   const d = await db();
   const tx = d.transaction(STORE, 'readwrite');
   for (let i = AUTOSAVE_SLOTS.length - 1; i > 0; i--) {

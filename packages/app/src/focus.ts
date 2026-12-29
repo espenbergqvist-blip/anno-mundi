@@ -26,8 +26,13 @@ function focusables(root: HTMLElement): HTMLElement[] {
 
 /** Focus the first element of the given selector that can take it, once it is drawn. */
 export function focusFirstIn(selector: string, tries = 10): void {
+  const before = document.activeElement;
   const step = (left: number) => {
     const root = document.querySelector<HTMLElement>(selector);
+    // On a slow computer the picture can come late: a player who has gone on to something in the
+    // window by then (the march list, by its key) keeps the focus there (speed pass 4).
+    const now = document.activeElement;
+    if (root && now !== before && root.contains(now)) return;
     const first = root ? focusables(root)[0] : undefined;
     if (first) first.focus({ preventScroll: true });
     else if (left > 0) window.requestAnimationFrame(() => step(left - 1));

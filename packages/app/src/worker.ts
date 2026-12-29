@@ -1895,8 +1895,11 @@ interface TurnDone {
  */
 function turnSteps(away: ReadonlySet<string>): Steps<TurnDone> {
   if (!turnStart) throw new Error('no game running');
-  // Taken now: orders given later start this again, they never reach into it.
-  const from = { world, start: turnStart, now: game(), orders: [...pending] };
+  // Taken now: orders given later start this again, they never reach into it. The register of towns
+  // is a fresh copy, for the rules keep by it how far each realm reaches (`reach.ts`), which also
+  // hangs on what the realm knows: an attempt thrown away must leave nothing behind for the next.
+  const start = { ...turnStart, settlements: { ...turnStart.settlements } };
+  const from = { world, start, now: game(), orders: [...pending] };
   return (function* (): Steps<TurnDone> {
     const { world, start, now, orders } = from;
     const players = now.players;
@@ -1951,6 +1954,9 @@ function turnSteps(away: ReadonlySet<string>): Steps<TurnDone> {
 function resolveTurn(away: ReadonlySet<string>) {
   if (!turnStart) throw new Error('no game running');
   const players = game().players;
+  // The save of the turn before is packed first, should it still wait: however quickly the player
+  // ends turns, each is in the browser's store before the next is worked out.
+  background.finishUrgent();
   {
     const holds = ahead?.revision === revision && ahead.away === awayKey(away);
     const ready = holds && !ahead?.job.failed ? ahead?.job : undefined;
