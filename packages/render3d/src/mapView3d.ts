@@ -1609,8 +1609,11 @@ export async function createMapView3D(host: HTMLElement, opts: MapViewOptions): 
       !isLow() && !calm?.matches && !politicalOn && !cinematic,
     );
     setSquallScale(smokeScale.value);
-    // Roads are routed a few at a time; travellers walk their routes close in.
-    if (roads.work(3)) trafficStale = waysStale = true;
+    // Roads are routed a few at a time; travellers walk their routes close in. (Speed pass 5: their
+    // ways are old only when one has been found, not in every step of drawing the roads.)
+    const roadNews = roads.work(3);
+    if (roadNews?.ways) trafficStale = waysStale = true;
+    if (roadNews?.drawn) dirty = true;
     if (borderWork) {
       // (More of a slow computer's long pictures, or its borders would lag seconds behind.)
       const until = performance.now() + Math.max(3, dt * 250);

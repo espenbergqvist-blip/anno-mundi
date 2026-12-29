@@ -214,6 +214,10 @@ export function registerMonumentArt(art: Readonly<Record<string, MonumentArt>>):
 }
 export const hasMonumentArt = (id: string): boolean => LOADED.has(id);
 
+/** What the picture depends on beyond the monument and its rank, in short (pictures.ts keeps by it). */
+export const stateMark = (s: CardState): string =>
+  `${s.stage}${s.damaged ? 'd' : ''}${s.old ? 'o' : ''}${s.busy ? 'b' : ''}`;
+
 /** The card's picture as an SVG string, `width` pixels wide (420 : 250). */
 export function monumentCardSvg(
   id: string,
@@ -224,7 +228,7 @@ export function monumentCardSvg(
 ): string {
   const art = LOADED.get(id);
   if (!art) return '';
-  const uid = `mo${hashString(`${id}${state.stage}${state.damaged ? 'd' : ''}${state.old ? 'o' : ''}${state.busy ? 'b' : ''}`).toString(36)}`;
+  const uid = `mo${hashString(`${id}${stateMark(state)}`).toString(36)}`;
   const p = new Pen(uid);
   const r = seeded(hashString(`${id}|monument`));
   const a: Art = {
@@ -241,6 +245,12 @@ export function monumentCardSvg(
   const s = art.draw(a);
   const [, y0, , y1] = s.box;
   let main = s.main;
+  // Speed pass 5: under way and damaged, the monument is seen twice (pale and solid, whole and
+  // sooty). It is written once and referred to: a third less text, and the same picture.
+  const twice = (): [string, string] => {
+    const id = p.id('once');
+    return [`<g id="${id}">${s.main}</g>`, `<use href="#${id}"/>`];
+  };
   if (state.stage < 3 && state.old && !state.damaged) {
     const worn = p.id('worn');
     p.defs.push(
@@ -261,10 +271,11 @@ export function monumentCardSvg(
     p.defs.push(
       `<filter id="${plan}" x="0" y="0" width="1" height="1"><feColorMatrix type="matrix" values="0.3 0.5 0.1 0 0.34 0.3 0.5 0.1 0 0.3 0.28 0.46 0.1 0 0.22 0 0 0 0.4 0"/></filter>`,
     );
+    const [first, again] = share ? twice() : [s.main, ''];
     main =
-      `<g filter="url(#${plan})">${s.main}</g>` +
+      `<g filter="url(#${plan})">${first}</g>` +
       (share
-        ? `<g clip-path="url(#${clip})">${s.main}</g>${s.ramp ? ramp(a, s.box, cut) : scaffold(a, s.box, cut)}`
+        ? `<g clip-path="url(#${clip})">${again}</g>${s.ramp ? ramp(a, s.box, cut) : scaffold(a, s.box, cut)}`
         : '');
   } else if (state.damaged) {
     const b = breach(a, s.tear ?? s.box);
@@ -279,7 +290,8 @@ export function monumentCardSvg(
       `<mask id="${soot}" maskUnits="userSpaceOnUse" x="0" y="0" width="${MW}" height="${MH}"><path d="${b.edge}" fill="none" stroke="#777" stroke-width="30" stroke-linejoin="round"/><path d="${b.edge}" fill="none" stroke="#eee" stroke-width="11" stroke-linejoin="round"/><path d="${b.path}" fill="#000"/></mask>`,
       `<filter id="${dark}" x="0" y="0" width="1" height="1"><feColorMatrix type="matrix" values="0.16 0.1 0 0 0.04 0.1 0.12 0 0 0.03 0.08 0.08 0.04 0 0.02 0 0 0 1 0"/></filter>`,
     );
-    main = `<g mask="url(#${hole})">${s.main}</g><g mask="url(#${soot})"><g filter="url(#${dark})">${s.main}</g></g>${ruin(a, s.tear ? [s.tear[0], s.tear[1], s.tear[2], y1] : s.box, b.at, !s.uncracked)}`;
+    const [first, again] = twice();
+    main = `<g mask="url(#${hole})">${first}</g><g mask="url(#${soot})"><g filter="url(#${dark})">${again}</g></g>${ruin(a, s.tear ? [s.tear[0], s.tear[1], s.tear[2], y1] : s.box, b.at, !s.uncracked)}`;
   }
   const clip = p.id('clip');
   const glow = p.id('light');

@@ -3779,7 +3779,9 @@ export function App({ map, worker }: { map: MapInput; worker: Comlink.Remote<Wor
   useEffect(() => {
     const id = window.setInterval(() => {
       const view = viewRef.current;
-      if (!view) return;
+      // (Speed pass 5: what nobody can hear is not worked out either.)
+      const heard = audio.heard;
+      if (!view || !(heard.music || heard.ambience)) return;
       const cam = view.getCamera();
       const here = regionNear(cam.cx, cam.cy, map.cols);
       const g = gameRef.current;
@@ -3811,6 +3813,7 @@ export function App({ map, worker }: { map: MapInput; worker: Comlink.Remote<Wor
         if (scr !== 'game' || m.committed === null || now - m.since > 6000) m.committed = want;
       } else m.pending = null;
       audio.setMusic(m.committed, scr === 'game' ? moodOf(g) : 'title');
+      if (!heard.ambience) return;
       audio.updateAmbience(
         listenerFor(
           map,
