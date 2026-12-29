@@ -6,6 +6,9 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import type { Listener } from './ambience.ts';
 import { createAudio, DEFAULT_AUDIO, type AudioSettings, type Recording } from './engine.ts';
 
+// (Minutes of sound go by in a test, which takes a while on a busy computer.)
+vi.setConfig({ testTimeout: 60_000 });
+
 const LIST = [
   { id: 'amb_wind', loop: true, loudness: { 48000: [0.05, 0.5] } },
   { id: 'amb_ocean', loop: true },
@@ -214,11 +217,10 @@ async function play(settings: Partial<AudioSettings> = {}) {
   const look = { at: over(), region: 'byzantine' as 'byzantine' | 'east_asia', looks: 0 };
   // (As in App.tsx.)
   setInterval(() => {
-    const heard = audio.heard;
-    if (!(heard.music || heard.ambience)) return;
-    look.looks++;
     audio.setMusic(look.region, 'peace');
-    if (heard.ambience) audio.updateAmbience(look.at);
+    if (!audio.heard.ambience) return;
+    look.looks++;
+    audio.updateAmbience(look.at);
   }, 500);
   await wait(600);
   audio.unlock();
@@ -587,6 +589,14 @@ describe('one part that is turned down rests alone (speed pass 5)', () => {
     const same = Sound.last.started.map((x) => x.node.buffer!.duration);
     expect(same.length).toBeGreaterThan(3);
     expect(heard.slice(0, 4)).toEqual(same.slice(0, 4));
+    // Nor is one while nothing at all is heard.
+    g.set({ master: 0 });
+    g.look.region = 'byzantine';
+    await wait(60_000);
+    g.set({ master: 80 });
+    expect(g.audio.debug().region).toBe('byzantine');
+    g.look.region = 'east_asia';
+    await wait(1000);
     // A change of land in the moment before the music rests is not lost either.
     g.set({ music: 0 });
     g.audio.setMusic('byzantine', 'peace');

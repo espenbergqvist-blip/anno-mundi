@@ -72,7 +72,10 @@ export interface RoadNews {
 const PAVED = [0.42, 0.38, 0.31, 1.35] as const;
 const ROAD = [0.34, 0.25, 0.155, 1.05] as const;
 const TRACK = [0.3, 0.215, 0.13, 0.75] as const;
-const roadLook = (level: number) => (level >= 2 ? PAVED : level === 1 ? ROAD : TRACK);
+/** A road the realm has never heard of has no width: nothing of it is seen. */
+const HIDDEN = [0, 0, 0, 0] as const;
+const roadLook = (level: number | undefined) =>
+  level === undefined ? HIDDEN : level >= 2 ? PAVED : level === 1 ? ROAD : TRACK;
 
 export class RoadNetwork {
   private readonly map: MapInput;
@@ -88,7 +91,8 @@ export class RoadNetwork {
     to: { col: number; row: number };
   }[] = [];
   private readonly routes = new Map<string, Route | null>();
-  private readonly levels = new Map<string, number>();
+  /** The level of each road that the realm knows of now. */
+  private levels = new Map<string, number>();
   private queue: RoadView[] = [];
   /** Settlement → neighbouring settlements joined by a known route. */
   private readonly graph = new Map<string, Set<string>>();
@@ -197,18 +201,24 @@ void main() {
     this.dirtyMesh = this.routes.size > 0;
   }
 
-  /** The roads to show: new pairs are routed over the next frames; levels update at once. */
+  /**
+   * The roads to show: new pairs are routed over the next frames; levels update at once. Roads told
+   * before that are not in the list are hidden: they belong to the world behind the title, to
+   * another game or to the other player, and lead to towns this realm has never heard of. (Speed
+   * pass 5, review: they used to stay on the map. Their ways are kept for the next who knows them.)
+   */
   setRoads(list: readonly RoadView[]): void {
+    const was = this.levels;
+    this.levels = new Map(list.map((r) => [this.key(r.a, r.b), r.level]));
     for (const r of list) {
       const k = this.key(r.a, r.b);
-      const was = this.levels.get(k) ?? 0;
-      this.levels.set(k, r.level);
-      if (roadLook(was) !== roadLook(r.level)) this.relevel(k);
+      if (roadLook(was.get(k)) !== roadLook(r.level)) this.relevel(k);
       if (!this.routes.has(k)) {
         this.routes.set(k, null);
         this.queue.push(r);
       }
     }
+    for (const k of was.keys()) if (!this.levels.has(k)) this.relevel(k);
   }
 
   /**
@@ -537,7 +547,7 @@ void main() {
   /** The width and the colour of a road's level now, over all its corners. */
   private paint(m: RoadMesh, key: string): void {
     const { v, n } = m.at.get(key)!;
-    const [r, g, b, width] = roadLook(this.levels.get(key) ?? 0);
+    const [r, g, b, width] = roadLook(this.levels.get(key));
     for (let o = v * 3; o < (v + n) * 3; o += 3) {
       m.S[o + 2] = width;
       m.C[o] = r;
@@ -547,9 +557,9 @@ void main() {
   }
 
   /**
-   * Speed pass 5: a road has got better, or has come into sight. Its own part of the shape is
-   * painted anew, and only that is sent to the graphics chip (all the roads of the world used to be
-   * drawn again). A road that has not been drawn yet takes its level when it is.
+   * Speed pass 5: a road has got better, or has come into sight or gone out of it. Its own part of
+   * the shape is painted anew, and only that is sent to the graphics chip (all the roads of the world
+   * used to be drawn again). A road that has not been drawn yet takes its level when it is.
    */
   private relevel(key: string): void {
     if (this.pending?.at.has(key)) this.paint(this.pending, key);
