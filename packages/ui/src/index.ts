@@ -1,7 +1,25 @@
 import './theme.css';
-export { TopBar, type TopBarProps } from './TopBar.tsx';
-export { SettlementPanel, effectText, type SettlementPanelProps } from './SettlementPanel.tsx';
-export { Legend, type LegendProps } from './Legend.tsx';
+export {
+  AgentPanel,
+  ArmyPanel,
+  DiplomacyWindow,
+  FleetPanel,
+  HelpLine,
+  IdleSettlements,
+  Legend,
+  MinimapCanvas,
+  Notices,
+  Outliner,
+  ReligionWindow,
+  SettlementPanel,
+  TopBar,
+  TurnSummary,
+  WondersWindow,
+} from './quiet.ts';
+export { DrawnFrom, sameData, useWatched, watched, type Watched } from './steady.ts';
+export type { TopBarProps } from './TopBar.tsx';
+export { effectText, type SettlementPanelProps } from './SettlementPanel.tsx';
+export type { LegendProps } from './Legend.tsx';
 export {
   SaveDialog,
   LoadDialog,
@@ -18,31 +36,26 @@ export {
 } from './Dialogs.tsx';
 export {
   StatusLine,
-  HelpLine,
   RegionLabel,
-  Notices,
   type NoticeView,
   Handover,
   CreditsWindow,
   TutorialCard,
   OpeningCard,
-  IdleSettlements,
   type TutorialView,
   type CreditRowView,
   DebugOverlay,
-  MinimapCanvas,
   TurnBanner,
-  TurnSummary,
 } from './Overlays.tsx';
 export type { EconomyActions } from './EconomyTabs.tsx';
 export { t, hasKey, setPseudoLocale, setKeyNames } from './i18n.ts';
 export { KeysWindow, type KeyRowView } from './Keys.tsx';
 export { Encyclopedia } from './Encyclopedia.tsx';
 export type * from './views.ts';
-export { ArmyPanel, BattleDialog, DiplomacyDialog } from './Military.tsx';
+export { BattleDialog, DiplomacyDialog } from './Military.tsx';
 export { BattleReport, BattleDiagram } from './battle/BattlePage.tsx';
 export { battleFrames, menByFrame, sideGroups } from './battle/diagram.ts';
-export { AgentPanel, CharacterCard, FamilyTreeDialog, Initial } from './Court.tsx';
+export { CharacterCard, FamilyTreeDialog, Initial } from './Court.tsx';
 export { agentKindLabel } from './i18n.ts';
 export { AdvisorCard, type AdvisorView } from './Advisor.tsx';
 export { UpdateBanner } from './UpdateBanner.tsx';
@@ -59,7 +72,7 @@ export {
 } from './WarAlert.tsx';
 export { OfferAlerts } from './OfferAlert.tsx';
 export { Term, TermText, Breakdown, parseTermLinks, type BreakdownLine } from './tips/Term.tsx';
-export { Outliner, sortSettlements, type OutlinerView, type OutlinerKind } from './Outliner.tsx';
+export { sortSettlements, type OutlinerView, type OutlinerKind } from './Outliner.tsx';
 export { Ledger, filterLedger, LEDGER_GROUPS, type LedgerLineView } from './Ledger.tsx';
 export { Chronicle, exportChronicle, chroniclePerson } from './Chronicle.tsx';
 export {
@@ -79,15 +92,14 @@ export {
 export { chronicleHtml } from './chronicleExport.ts';
 export * from './icons/iconFor.ts';
 export { GLYPHS, GLYPH_GROUPS, GENERIC_GLYPH } from './icons/glyphs.ts';
-export { DiplomacyWindow, ME, resolveDealItems } from './Diplomacy.tsx';
+export { ME, resolveDealItems } from './Diplomacy.tsx';
 export type * from './Diplomacy.tsx';
 export { StoryDialog, type StoryView } from './Story.tsx';
 export { EventPicture } from './illustrations/EventPicture.tsx';
 export { eventPictureSvg } from './illustrations/illustration.ts';
 export type { EventPicture as EventPictureSpec } from './illustrations/settings.ts';
-export { FleetPanel } from './Military.tsx';
 export { TechWindow, type TechView } from './Tech.tsx';
-export { ReligionWindow, FaithLegend, type ReligionView } from './Religion.tsx';
+export { FaithLegend, type ReligionView } from './Religion.tsx';
 export {
   type RulingChoiceView,
   type RulingOrder,
@@ -98,7 +110,6 @@ export {
 export {
   WonderCard,
   WonderMoment,
-  WondersWindow,
   datesText as wonderDates,
   stateText as wonderStateText,
   type WonderAction,

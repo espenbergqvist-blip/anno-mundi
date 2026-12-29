@@ -1,6 +1,8 @@
 import {
+  createContext,
   createElement,
   memo,
+  useContext,
   useLayoutEffect,
   useRef,
   useSyncExternalStore,
@@ -50,6 +52,13 @@ export function steadyProps(
   return out;
 }
 
+/**
+ * What parts read behind their props' back: the year and the rulers behind coats of arms and faces,
+ * the player's keys in the hints. The page hands down a new value whenever one of them may have
+ * changed, and then every part is drawn again.
+ */
+export const DrawnFrom = createContext<unknown>(null);
+
 /** The same part, drawn again only when something it shows is another value than before. */
 export function steady<P extends object>(Part: FunctionComponent<P>): FunctionComponent<P> {
   const Quiet = memo(Part) as unknown as ComponentType<Record<string, unknown>>;
@@ -57,13 +66,35 @@ export function steady<P extends object>(Part: FunctionComponent<P>): FunctionCo
     const latest = useRef(props as Props);
     const calls = useRef<Map<string, Call> | null>(null);
     calls.current ??= new Map();
+    const drawnFrom = useContext(DrawnFrom);
     useLayoutEffect(() => {
       latest.current = props as Props;
     });
-    return createElement(Quiet, steadyProps(props as Props, latest, calls.current));
+    return createElement(Quiet, {
+      ...steadyProps(props as Props, latest, calls.current),
+      drawnFrom,
+    });
   }
   Steady.displayName = `Steady(${Part.displayName ?? Part.name})`;
   return Steady;
+}
+
+/**
+ * Whether two answers of the worker (plain data) say the same. Asked before an answer is taken:
+ * after each order every list comes anew, and mostly nothing in it has changed.
+ */
+export function sameData(a: unknown, b: unknown): boolean {
+  if (Object.is(a, b)) return true;
+  if (typeof a !== 'object' || typeof b !== 'object' || a === null || b === null) return false;
+  if (Array.isArray(a) !== Array.isArray(b)) return false;
+  if (Object.getPrototypeOf(a) !== Object.getPrototypeOf(b)) return false;
+  const x = a as Record<string, unknown>;
+  const y = b as Record<string, unknown>;
+  const names = Object.keys(x);
+  if (names.length !== Object.keys(y).length) return false;
+  // (Anything but plain lists and records, such as a Map, counts as changed.)
+  if (!Array.isArray(a) && Object.getPrototypeOf(a) !== Object.prototype) return false;
+  return names.every((name) => Object.hasOwn(y, name) && sameData(x[name], y[name]));
 }
 
 /** A value that single parts of the page watch by themselves, without the page being drawn again. */

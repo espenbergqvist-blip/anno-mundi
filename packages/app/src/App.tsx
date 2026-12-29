@@ -38,6 +38,11 @@ import {
   LoadDialog,
   MinimapCanvas,
   RegionLabel,
+  DrawnFrom,
+  sameData,
+  useWatched,
+  watched,
+  type Watched,
   StoryDialog,
   type StoryView,
   FleetPanel,
@@ -93,8 +98,7 @@ import {
   HostForm,
   JoinForm,
   MultiplayerMenu,
-  PlayersBar,
-  useCountdown,
+  ClockBar,
   type LobbyOptionsView,
   type LobbyView,
   NewGameDialog,
@@ -797,6 +801,35 @@ function initialScreen(): Screen {
 /** The square under the pointer, and the town whose houses stand there. */
 type HoverTile = { col: number; row: number; town?: { col: number; row: number } };
 
+// ---- Speed pass 5: the page is drawn again as a whole only when it has to be. ----
+
+/** The worker's latest answer, or the one already shown if it says the same. */
+function ifNew<T>(old: T, next: T): T {
+  return sameData(old, next) ? old : next;
+}
+const NO_FLEETS: { id: string; ships: number; capacity: number }[] = [];
+const NOTHING_LISTED: OutlinerView = { armies: [], fleets: [], agents: [], settlements: [] };
+
+/**
+ * The name of the land under the pointer. It watches the pointer by itself, so that crossing a
+ * border draws this label alone.
+ */
+function PointerLabel({ at, dormant }: { at: Watched<number>; dormant?: string[] | undefined }) {
+  const region = useWatched(at);
+  return (
+    <RegionLabel
+      region={
+        region
+          ? // An island whose settlement is still dormant reads as uninhabited (Phase 7).
+            dormant?.includes(regionSettlement[region] ?? '')
+            ? { name: regionInfo[region]?.name ?? '', type: 'uninhabited' }
+            : (regionInfo[region] ?? null)
+          : null
+      }
+    />
+  );
+}
+
 export function App({ map, worker }: { map: MapInput; worker: Comlink.Remote<WorkerApi> }) {
   // Phase 17c-1 (J1): rivers that change course, as tile edges on this map.
   const riverTracks = useMemo(
@@ -957,9 +990,7 @@ export function App({ map, worker }: { map: MapInput; worker: Comlink.Remote<Wor
   const [endSeen, setEndSeen] = useState(false);
   const [fleetSel, setFleetSel] = useState<string | null>(null);
   const [fleet, setFleet] = useState<FleetView | null>(null);
-  const [embarkFleets, setEmbarkFleets] = useState<
-    { id: string; ships: number; capacity: number }[]
-  >([]);
+  const [embarkFleets, setEmbarkFleets] = useState(NO_FLEETS);
   const [storyLater, setStoryLater] = useState<string[]>([]);
   const [sanctioned, setSanctioned] = useState<SanctionedView | null>(null);
   const [debug, setDebug] = useState(false);
@@ -1567,16 +1598,16 @@ export function App({ map, worker }: { map: MapInput; worker: Comlink.Remote<Wor
   // Fleets the selected army could board (Phase 6b).
   useEffect(() => {
     if (!game || !armySel) {
-      setEmbarkFleets([]);
+      setEmbarkFleets(NO_FLEETS);
       return;
     }
-    void worker.embarkOptions(armySel).then(setEmbarkFleets);
+    void worker.embarkOptions(armySel).then((list) => setEmbarkFleets((old) => ifNew(old, list)));
   }, [game, armySel, worker]);
 
   // Realm events waiting for a choice (Phase 6b), refreshed after every change.
   useEffect(() => {
     if (!game) return;
-    void worker.stories().then(setStories);
+    void worker.stories().then((list) => setStories((old) => ifNew(old, list)));
   }, [game, worker]);
   // Phase 18b: how many cards about religious life the player wants (Settings).
   const wanted = (x: StoryView & { weight?: string }) =>
@@ -2331,13 +2362,13 @@ export function App({ map, worker }: { map: MapInput; worker: Comlink.Remote<Wor
   // Live route preview while an own army is selected.
   /** Phase 17c-3: the player's map knowledge per tile (1 seen, 0 known, 2 never known). */
   const fogRef = useRef<Uint8Array | null>(null);
-  const [hoverRegion, setHoverRegion] = useState(0);
+  const hoverRegion = useMemo(() => watched(0), []);
   hoverRef.current = (tile) => {
     const seq = ++hoverSeq.current;
     hoverTile.current = tile;
     const at = tile ? tile.row * map.cols + tile.col : -1;
     // Phase 17c-3: land the realm has never heard of has no name.
-    setHoverRegion(tile && fogRef.current?.[at] !== 2 ? (map.region[at] ?? 0) : 0);
+    hoverRegion.set(tile && fogRef.current?.[at] !== 2 ? (map.region[at] ?? 0) : 0);
     // One route at a time (speed pass 4: for agents and armies too): far ways take a while to work
     // out, and the squares the pointer has left meanwhile are skipped (they used to queue up: the
     // line lagged behind, and the next click waited for all of them).
@@ -2551,7 +2582,7 @@ export function App({ map, worker }: { map: MapInput; worker: Comlink.Remote<Wor
     if (!outlinerOpen || !outlineFaction || outlineRevision < 0) return;
     let live = true;
     void worker.outliner().then((o) => {
-      if (live) setOutline(o);
+      if (live) setOutline((old) => ifNew<OutlinerView | null>(old, o));
     });
     return () => {
       live = false;
@@ -4076,10 +4107,6 @@ export function App({ map, worker }: { map: MapInput; worker: Comlink.Remote<Wor
   const inGame = screen === 'game';
 
   // Multiplayer: the time left this turn, online (the host's clock) or on one computer.
-  const onlineLeft = useCountdown(
-    netRole && turnStatus ? turnStatus.s.msLeft : null,
-    turnStatus?.at ?? 0,
-  );
   const localLimit =
     !netRole && game?.hotseat.session?.mode === 'local' ? game.hotseat.session.turnLimitSec : 0;
   const localKey = game ? `${game.turn}:${game.hotseat.active}` : '';
@@ -4089,14 +4116,13 @@ export function App({ map, worker }: { map: MapInput; worker: Comlink.Remote<Wor
     // Each player's clock starts when they take the computer (after the hand-over screen).
     setLocalStart(localLimit && inGame && !waitingHandover ? Date.now() : null);
   }, [localKey, localLimit, inGame, waitingHandover]);
-  const localLeft = useCountdown(localStart === null ? null : localLimit * 1000, localStart ?? 0);
   const timeUpFor = useRef('');
-  useEffect(() => {
-    if (localLeft !== 0 || localStart === null || timeUpFor.current === localKey) return;
+  const localTimeUp = () => {
+    if (localStart === null || timeUpFor.current === localKey) return;
     timeUpFor.current = localKey;
     flash(t('mp.n.timeUp'));
     void endTurn();
-  }, [localLeft, localStart, localKey, flash, endTurn]);
+  };
   // Owner request (Phase 17c-3): the rally flag stays on its tile as the camera moves, then fades.
   useEffect(() => {
     if (!rallyFlag) return;
@@ -4122,7 +4148,10 @@ export function App({ map, worker }: { map: MapInput; worker: Comlink.Remote<Wor
     return () => cancelAnimationFrame(frame);
   }, [rallyFlag]);
 
-  return (
+  /** The year, the rulers and the player's keys, which parts read behind their props' back. */
+  const drawnFrom = useMemo(() => ({ game, keyMap }), [game, keyMap]);
+
+  const page = (
     <div className="app">
       <div className="mapHost" ref={hostRef} />
       {rallyFlag && (
@@ -4362,7 +4391,7 @@ export function App({ map, worker }: { map: MapInput; worker: Comlink.Remote<Wor
       )}
       {fleet && !army && <FleetPanel key={fleet.id} f={fleet} onClose={() => setFleetSel(null)} />}
       {inGame && !handover && game && netRole && turnStatus && (
-        <PlayersBar
+        <ClockBar
           players={turnStatus.s.players
             .filter((x) => x.realm !== null)
             .map((x) => ({
@@ -4372,12 +4401,19 @@ export function App({ map, worker }: { map: MapInput; worker: Comlink.Remote<Wor
               state: !x.here ? 'away' : x.ended ? 'done' : 'playing',
               you: x.seat === game.hotseat.seat,
             }))}
-          secondsLeft={onlineLeft}
+          msLeft={turnStatus.s.msLeft}
+          at={turnStatus.at}
           waiting={turnStatus.s.players[game.hotseat.seat ?? -1]?.ended === true}
         />
       )}
       {inGame && !handover && game && !netRole && localLimit > 0 && (
-        <PlayersBar players={[]} secondsLeft={localLeft} waiting={false} />
+        <ClockBar
+          players={[]}
+          msLeft={localStart === null ? null : localLimit * 1000}
+          at={localStart ?? 0}
+          onTimeUp={localTimeUp}
+          waiting={false}
+        />
       )}
       {handover && inGame && (
         <Handover
@@ -4556,16 +4592,7 @@ export function App({ map, worker }: { map: MapInput; worker: Comlink.Remote<Wor
           <MinimapCanvas canvasRef={attachMinimap} />
         </div>
       )}
-      <RegionLabel
-        region={
-          hoverRegion && (inGame || screen === 'choose')
-            ? // An island whose settlement is still dormant reads as uninhabited (Phase 7).
-              game?.dormant.includes(regionSettlement[hoverRegion] ?? '')
-              ? { name: regionInfo[hoverRegion]?.name ?? '', type: 'uninhabited' }
-              : (regionInfo[hoverRegion] ?? null)
-            : null
-        }
-      />
+      {(inGame || screen === 'choose') && <PointerLabel at={hoverRegion} dormant={game?.dormant} />}
       {inGame && !cine && <HelpLine keys={helpKeys} />}
       {(inGame || screen === 'choose') && <StatusLine message={status} />}
       {banner && inGame && (
@@ -4740,7 +4767,7 @@ export function App({ map, worker }: { map: MapInput; worker: Comlink.Remote<Wor
         !cine &&
         (outline || !outlinerOpen) && (
           <Outliner
-            v={outline ?? { armies: [], fleets: [], agents: [], settlements: [] }}
+            v={outline ?? NOTHING_LISTED}
             open={outlinerOpen}
             onToggle={toggleOutliner}
             selectedId={selected ?? armySel ?? fleetSel ?? agentSel}
@@ -4875,4 +4902,5 @@ export function App({ map, worker }: { map: MapInput; worker: Comlink.Remote<Wor
       )}
     </div>
   );
+  return <DrawnFrom value={drawnFrom}>{page}</DrawnFrom>;
 }
