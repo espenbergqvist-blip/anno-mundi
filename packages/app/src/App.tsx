@@ -1058,6 +1058,15 @@ export function App({ map, worker }: { map: MapInput; worker: Comlink.Remote<Wor
   const stopCinematics = useCallback(() => {
     dropStops();
     wondersTold.current.clear();
+    // (Its cards and notices too: a war of the last game stood over the next one. And towns with
+    // other owners than in the last game are no news.)
+    setWarAlerts([]);
+    setAttacks([]);
+    setFallen([]);
+    setNotices([]);
+    setFlashes({});
+    prevOwners.current = null;
+    prevBesieged.current = [];
   }, [dropStops]);
   useEffect(() => {
     if (screen !== 'game') stopCinematics();
@@ -2729,7 +2738,8 @@ export function App({ map, worker }: { map: MapInput; worker: Comlink.Remote<Wor
         if (armySel && tile) void orderArmy(armySel, tile.col, tile.row);
       },
     }),
-    [armySel, me, send, flash, moveTargets, orderArmy],
+    // (Without `embarkFleets` the panel offered the fleet of the army's last place after a march.)
+    [armySel, me, send, flash, embarkFleets, moveTargets, orderArmy, openFamily],
   );
 
   /** Phase 12b: the outliner down the left edge, open unless the player folded it away. */
