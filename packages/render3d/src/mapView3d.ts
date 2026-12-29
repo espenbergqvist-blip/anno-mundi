@@ -142,7 +142,9 @@ export async function createMapView3D(host: HTMLElement, opts: MapViewOptions): 
 
   // ---- renderer, scene, lights ----
   const renderer = new THREE.WebGLRenderer({
-    antialias: true,
+    // (Speed pass 5: only Low draws the scene on the canvas itself; see post.ts.)
+    antialias: opts.graphics === 'low',
+    depth: opts.graphics === 'low',
     powerPreference: 'high-performance',
   });
   renderer.setPixelRatio(Math.min(2, window.devicePixelRatio || 1));
@@ -1477,10 +1479,11 @@ export async function createMapView3D(host: HTMLElement, opts: MapViewOptions): 
     const gap = now - refreshed;
     refreshed = now;
     // Speed pass 5: the screen is asked for its own pace now and then (a few pictures are left out,
-    // unless the app has just changed something: that is shown at once).
+    // unless the app has just changed something: that is shown at once). Low does not depend on it.
+    const judged = autoScale && !isLow();
     if (autoScale && sharpness.refresh(gap, rhythm.resting)) setSharpness();
     if (sharpness.listening) {
-      if (!rhythm.called) return rhythm.passOver();
+      if (judged && !rhythm.called) return rhythm.passOver();
       if (sharpness.unheard()) setSharpness();
     }
     // Speed pass 5: at rest most refreshes pass by without a picture. What is still to be built and
@@ -1492,7 +1495,6 @@ export async function createMapView3D(host: HTMLElement, opts: MapViewOptions): 
       borderWork !== null ||
       trafficStale ||
       (waysStale && cam.dist < WAYS_DIST);
-    const judged = autoScale && !isLow();
     const moving =
       flight !== null ||
       cinematic !== null ||

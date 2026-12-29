@@ -1158,6 +1158,7 @@ export function App({ map, worker }: { map: MapInput; worker: Comlink.Remote<Wor
       onHover: (tile: HoverTile | null) => hoverRef.current(tile),
       start: cp ? { col: cp.col, row: cp.row, ppt: 10 } : undefined,
       maxFps: Number(new URLSearchParams(window.location.search).get('maxfps')) || 0,
+      graphics: settings.graphics,
       cameraKey: (e: KeyboardEvent): CameraKey | null => {
         const a = actionForKey(keyMapRef.current, keyFromEvent(e));
         return a && (CAMERA_ACTIONS as readonly string[]).includes(a) ? (a as CameraKey) : null;
@@ -4365,11 +4366,13 @@ export function App({ map, worker }: { map: MapInput; worker: Comlink.Remote<Wor
   const moment = momentDue && moments[0] && monumentById.has(moments[0]) ? moments[0] : null;
 
   // Speed pass 5: what now lies over the map, which draws fewer pictures behind a window's veil and
-  // none under a card that hides it whole. Side panels and the town window leave it free to use.
+  // none under the hand-over card. Side panels and the town window leave it free to use. (The loading
+  // picture counts as a veil: what arrives meanwhile is to reach the graphics chip behind it.)
   const mapCover: MapCover =
-    loading || (handover && inGame)
+    handover && inGame
       ? 'all'
-      : dialog ||
+      : loading ||
+          dialog ||
           battle ||
           report ||
           problem ||

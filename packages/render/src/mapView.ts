@@ -75,6 +75,8 @@ export interface MapViewOptions {
   start?: { col: number; row: number; ppt: number } | undefined;
   /** Frame-rate cap; used by measurements to emulate a 60 Hz display. 0 = the display's own rate. */
   maxFps?: number | undefined;
+  /** 3D map (speed pass 5): the graphics level it is opened at. Only for Low must its canvas smooth. */
+  graphics?: 'auto' | 'high' | 'medium' | 'low' | undefined;
   /**
    * Phase 12b: the camera action a key press stands for (the player's key map). Without it the
    * keys are WASD and the arrows, + and −, [ and ], Page Up and Page Down.

@@ -11,6 +11,11 @@
  *    - colour grading: warm light, cool shade, a touch more saturation and contrast;
  *    - a soft vignette;
  *    - tone mapping and the screen's colour space.
+ *
+ * Low graphics have no finishing pass: the scene is drawn straight onto the canvas, which has to
+ * smooth the edges then. Speed pass 5 (December 2026): that cost the other levels up to 32 bytes of
+ * graphics memory a point for nothing, so only a map opened at Low has such a canvas. When another map
+ * turns to Low (a weak computer, or the player) its scene is drawn into an image that is smoothed.
  */
 import * as THREE from 'three';
 
@@ -68,6 +73,12 @@ void main() {
   #include <tonemapping_fragment>
   #include <colorspace_fragment>
 }`;
+
+/** The picture as it is. */
+const copyFragment = `
+uniform sampler2D tScene;
+varying vec2 vUv;
+void main() { gl_FragColor = texture2D(tScene, vUv); }`;
 
 /** Ambient occlusion from the depth picture alone, at half size, then softened across. */
 const shadeFragment = `
@@ -143,6 +154,23 @@ export function makePost(
     depthBuffer: true,
     depthTexture: new THREE.DepthTexture(1, 1, THREE.UnsignedIntType),
   });
+  const smoothCanvas = renderer.getContextAttributes()?.antialias === true;
+  /**
+   * The image of Low on any other canvas. three.js treats one marked like this as the screen: tone
+   * mapping, colours and the blending of see-through things are exactly those of the canvas.
+   */
+  const plain = new THREE.WebGLRenderTarget(1, 1, {
+    samples: 4,
+    resolveDepthBuffer: false,
+    colorSpace: THREE.SRGBColorSpace,
+    internalFormat: 'RGBA8', // (it holds the screen's own colours: nothing is to be converted)
+    minFilter: THREE.NearestFilter,
+    magFilter: THREE.NearestFilter,
+  });
+  Object.assign(plain, { isXRRenderTarget: true });
+  const canvasSize = new THREE.Vector2();
+  /** Whether the browser merges that image straight onto the canvas (null: not tried yet). */
+  let merges: boolean | null = null;
   const shadeA = new THREE.WebGLRenderTarget(1, 1, { depthBuffer: false });
   const shadeB = new THREE.WebGLRenderTarget(1, 1, { depthBuffer: false });
   const shadeU = {
@@ -184,6 +212,14 @@ export function makePost(
     depthTest: false,
     depthWrite: false,
   });
+  const copyMat = new THREE.ShaderMaterial({
+    uniforms: { tScene: { value: plain.texture } },
+    vertexShader,
+    fragmentShader: copyFragment,
+    blending: THREE.NoBlending,
+    depthTest: false,
+    depthWrite: false,
+  });
   const quad = new THREE.Mesh<THREE.PlaneGeometry, THREE.Material>(
     new THREE.PlaneGeometry(2, 2),
     material,
@@ -195,9 +231,42 @@ export function makePost(
   let dist = 40;
   // Owner request: the softening starts only at the closest zoom levels (was from distance 40).
   const focus = () => (q === 'low' ? 0 : 1 - Math.min(1, Math.max(0, (dist - 6) / 16)));
+  /** Low on a canvas that does not smooth: the very same picture, by way of an image that does. */
+  function renderPlain(): void {
+    const gl = renderer.getContext();
+    if (merges !== false) {
+      // three.js merges the samples into a texture, which would then have to be copied onto the
+      // canvas. Without a frame around that texture it merges them onto the canvas itself, as a
+      // browser does for a canvas that smooths: one step fewer, on what may be a weak computer.
+      renderer.initRenderTarget(plain);
+      const own = renderer.properties.get(plain) as { __webglFramebuffer: WebGLFramebuffer | null };
+      if (own.__webglFramebuffer) {
+        gl.deleteFramebuffer(own.__webglFramebuffer);
+        own.__webglFramebuffer = null;
+      }
+    }
+    if (merges === null) for (let i = 0; i < 8 && gl.getError(); i++); // (older errors)
+    renderer.setRenderTarget(plain);
+    renderer.render(scene, camera);
+    if (merges === null) {
+      // A browser may refuse it when its canvas has another format inside: then by way of the texture.
+      merges = !gl.getError();
+      if (!merges) {
+        plain.dispose();
+        renderer.setRenderTarget(plain);
+        renderer.render(scene, camera);
+      }
+    }
+    if (merges) return;
+    quad.material = copyMat;
+    renderer.setRenderTarget(null);
+    renderer.render(quadScene, quadCam);
+    quad.material = material;
+  }
   return {
     render() {
       if (q === 'low') {
+        if (!smoothCanvas) return renderPlain();
         renderer.setRenderTarget(null);
         renderer.render(scene, camera);
         return;
@@ -229,6 +298,8 @@ export function makePost(
       renderer.render(quadScene, quadCam);
     },
     setSize(width, height, scale) {
+      renderer.getDrawingBufferSize(canvasSize);
+      plain.setSize(canvasSize.x, canvasSize.y);
       const w = Math.max(1, Math.round(width * scale));
       const h = Math.max(1, Math.round(height * scale));
       target.setSize(w, h);
@@ -244,6 +315,9 @@ export function makePost(
       uniforms.uFocus.value = focus();
     },
     setQuality(next) {
+      // The images of the level left behind give their memory back.
+      if (q === 'low' && next !== 'low') plain.dispose();
+      if (q !== 'low' && next === 'low') for (const t of [target, shadeA, shadeB]) t.dispose();
       q = next;
       uniforms.uFocus.value = focus();
     },
@@ -254,6 +328,8 @@ export function makePost(
       target.dispose();
     },
     dispose() {
+      plain.dispose();
+      copyMat.dispose();
       target.dispose();
       shadeA.dispose();
       shadeB.dispose();
