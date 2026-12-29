@@ -3,7 +3,7 @@ import { advisorFacts, advisorHints, pickCounsellor } from './advisor.ts';
 import { ambitionsView, crisisStoriesView } from './workerAmbitions.ts';
 import { faithMap, faithStoriesView, religionView } from './workerFaith.ts';
 import { faithLegacy } from './workerRulings.ts';
-import { prosperity } from './prosperity.ts';
+import { prosperity, ruinYears } from './prosperity.ts';
 import { shownContacts } from './workerContacts.ts';
 import { walkedRoute } from './trails.ts';
 import { isIdle, isIdleAgent, waitsAboard } from './idle.ts';
@@ -2264,11 +2264,11 @@ const api = {
       const tile = world.settlementTile[id];
       const seen = !vis || st.owner === me || (tile !== undefined && vis[tile] === 1);
       if (!seen) continue;
-      // Ruins after a sack (Phase 14a), in years, so both pacings rebuild at the same speed.
+      // Ruins after a sack (Phase 14a), in years, so both pacings rebuild at the same speed; and
+      // in a few steps (speed pass 5): the map builds the town anew whenever the number changes.
       const sacked =
-        scars[id] !== undefined &&
-        ((s.meta.turn - scars[id]) * halfYearsPerTurn(s.meta.pacing)) / 2 < 10
-          ? ((s.meta.turn - scars[id]) * halfYearsPerTurn(s.meta.pacing)) / 2
+        scars[id] !== undefined
+          ? ruinYears(((s.meta.turn - scars[id]) * halfYearsPerTurn(s.meta.pacing)) / 2)
           : undefined;
       out[id] = {
         tier: st.tier,
