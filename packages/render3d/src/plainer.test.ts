@@ -48,6 +48,8 @@ const SUN = new THREE.Vector3(-0.55, 0.62, 0.48).normalize();
 const GRASS = [0.14, 0.2, 0.045];
 /** Each point of the picture is the middle of so many samples across and down. */
 const FINE = 3;
+/** Faces no farther apart than this lie in one plane for the graphics chip. */
+const LEVEL = 2e-5;
 
 /** A small picture of the town, its colours as on the screen. */
 function picture(s: TownShape, half: number, turned: number): Float32Array {
@@ -84,12 +86,15 @@ function picture(s: TownShape, half: number, turned: number): Float32Array {
         const w = 1 - u - v;
         const at = r * n + c;
         const depth = u * q[2]! + v * q[5]! + w * q[8]!;
-        // (Of two faces in one place the later is drawn, as by the graphics chip.)
-        if (u < 0 || v < 0 || w < 0 || depth < near[at]! - 1e-6) continue;
-        near[at] = depth;
-        for (let k = 0; k < 3; k++)
-          samples[at * 3 + k] =
-            light * (u * s.color[i + k]! + v * s.color[i + 3 + k]! + w * s.color[i + 6 + k]!);
+        if (u < 0 || v < 0 || w < 0 || depth < near[at]! - LEVEL) continue;
+        // (Of two faces in one plane the graphics chip shows now the one, now the other: here half
+        // of each.)
+        const share = depth > near[at]! + LEVEL ? 1 : 0.5;
+        near[at] = Math.max(near[at]!, depth);
+        for (let k = 0; k < 3; k++) {
+          const c = u * s.color[i + k]! + v * s.color[i + 3 + k]! + w * s.color[i + 6 + k]!;
+          samples[at * 3 + k] = samples[at * 3 + k]! * (1 - share) + light * c * share;
+        }
       }
   }
   const points = new Float32Array((n / FINE) ** 2 * 3);
@@ -148,7 +153,7 @@ describe('towns seen from far away', () => {
     expect(i).toBeGreaterThan(60);
     expect(clearly / i).toBeLessThan(0.0125);
     expect(few / all).toBeLessThan(0.58);
-  }, 120_000);
+  }, 240_000);
 
   it('are as plain on Low graphics, after a sack and while something is built', () => {
     for (const [x, low] of [

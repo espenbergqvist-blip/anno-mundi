@@ -258,7 +258,9 @@ export function drawHouse(
     }
     case 'tibetan': {
       const h = 0.012 + u() * 0.007;
-      base(h, w * 0.94, d * 1.05, wall, under);
+      // (Its lid lies as high as the roof over it and shows through in patches; so it is drawn in a
+      // town seen from far away too, which would otherwise have other roofs.)
+      base(h, w * 0.94, d * 1.05);
       pen.box(
         roofAt(h - 0.0028),
         w * 0.955,
