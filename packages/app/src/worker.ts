@@ -10,6 +10,8 @@ import { isIdle, isIdleAgent, waitsAboard } from './idle.ts';
 import { causewaySegments, type Segment } from './causeway.ts';
 import { Background, Job, byMessage } from './background.ts';
 import { SAVE_GZIP_LEVEL, SavePacking } from './packing.ts';
+import { sameBytes } from './saveBytes.ts';
+import { parsedJson, textIn } from './saveText.ts';
 import * as Comlink from 'comlink';
 import { gunzipSync, gzipSync, strFromU8, strToU8 } from 'fflate';
 import {
@@ -85,6 +87,8 @@ import {
   orderBreakdown,
   perTurn,
   readSave,
+  readSaveSteps,
+  type LoadResult,
   revoltChanceBp,
   soldiersInTown,
   migrationFlows,
@@ -1885,6 +1889,31 @@ function migrationContext() {
   return { world, scenarioId: scenario.id, startingTreasury: scenario.startingTreasury };
 }
 
+/**
+ * Speed pass 5: the newest autosave, read in quiet moments while the title is shown, so that
+ * Continue finds it ready (or goes on from where it is). It is used only by `load`, and only for
+ * the very same bytes; whatever else begins a game forgets it, with its memory.
+ */
+let prepared: { bytes: Uint8Array; job: Job<LoadResult | null> } | null = null;
+/** The world here is only the one behind the title. In a game nothing is made ready. */
+let behindTitle = false;
+
+/** Reads a save's text in pieces; null when anything is wrong with it (`load` then says what). */
+function* preparing(text: Uint8Array): Steps<LoadResult | null> {
+  try {
+    const raw = yield* parsedJson(yield* textIn(text));
+    const r = yield* readSaveSteps(raw, migrationContext());
+    return r.ok ? r : null;
+  } catch {
+    return null;
+  }
+}
+
+function forgetPrepared(): void {
+  if (prepared) background.drop(prepared.job);
+  prepared = null;
+}
+
 /** What the rest of a turn comes to. */
 interface TurnDone {
   /** The orders that the human realms' town policies gave, with their reasons. */
@@ -2059,6 +2088,8 @@ const api = {
       title?: boolean;
     } = {},
   ): WorkerGameView {
+    behindTitle = extra.title === true;
+    if (!behindTitle) forgetPrepared();
     const level = Math.max(0, DIFFICULTIES.indexOf(difficulty));
     turnStart = newGame(world, {
       campaign,
@@ -2461,6 +2492,7 @@ const api = {
     bytes: Uint8Array,
     index: number,
   ): { ok: true; view: WorkerGameView } | { ok: false; reason: string } {
+    forgetPrepared();
     let raw: { save: unknown; pending: unknown };
     try {
       raw = JSON.parse(strFromU8(gunzipSync(bytes))) as { save: unknown; pending: unknown };
@@ -2476,6 +2508,7 @@ const api = {
     const after = applyCommands(world, r.save.state, orders);
     if (after.events.some((e) => e.type === 'CommandRejected'))
       return { ok: false, reason: 'the orders sent by the host do not fit the game' };
+    behindTitle = false;
     turnStart = r.save.state;
     current = after.state;
     pending = [...orders];
@@ -2598,7 +2631,21 @@ const api = {
           return { ok: false, reason: `this save refers to an unknown settlement (${id})` };
     return { ok: true, turn: st.meta.turn, scenarioId: st.meta.scenarioId };
   },
-  load(bytes: Uint8Array):
+  /**
+   * Speed pass 5: begins to read the newest autosave for a `load` that may follow. `bytes` are the
+   * file, `text` what is in it (as UTF-8, unpacked by the page).
+   */
+  prepare(bytes: Uint8Array, text: Uint8Array): void {
+    // (The page may have unpacked it too late, when the player was in a game already.)
+    if (!behindTitle || (prepared && sameBytes(prepared.bytes, bytes))) return;
+    forgetPrepared();
+    prepared = { bytes, job: background.add(new Job(preparing(text))) };
+  },
+  /** Opens a save: a file's bytes, or (`unpacked`) the text in it as UTF-8. */
+  load(
+    bytes: Uint8Array,
+    unpacked = false,
+  ):
     | {
         ok: true;
         view: WorkerGameView;
@@ -2608,13 +2655,18 @@ const api = {
         migratedFrom: number | null;
       }
     | { ok: false; reason: string; scenarioId?: string } {
-    let raw: unknown;
-    try {
-      raw = JSON.parse(strFromU8(gunzipSync(bytes)));
-    } catch {
-      return { ok: false, reason: 'the file is damaged or not a save' };
+    const ready = prepared && sameBytes(prepared.bytes, bytes) ? prepared.job : null;
+    forgetPrepared();
+    let r = ready?.finish() ?? null;
+    if (!r) {
+      let raw: unknown;
+      try {
+        raw = JSON.parse(strFromU8(unpacked ? bytes : gunzipSync(bytes)));
+      } catch {
+        return { ok: false, reason: 'the file is damaged or not a save' };
+      }
+      r = readSave(raw, migrationContext());
     }
-    const r = readSave(raw, migrationContext());
     if (!r.ok) return r;
     // A save from the other scenario: the page reloads into that scenario and loads it there.
     if (r.save.state.meta.scenarioId !== scenario.id)
@@ -2623,6 +2675,7 @@ const api = {
       if (!world.settlements[id])
         return { ok: false, reason: `this save refers to an unknown settlement (${id})` };
     }
+    behindTitle = false;
     turnStart = r.save.state;
     current = turnStart;
     pending = [];

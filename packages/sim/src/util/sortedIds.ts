@@ -182,6 +182,23 @@ export function valuesAsAdded(record: Readonly<Record<string, unknown>>): readon
 }
 
 /**
+ * Speed pass 5: a long record cut into records of at most `size` entries, all in the order in which
+ * they were added: for making a copy of it bit by bit that is in the same order as one made in one
+ * go. Never for rules, which go through a record by `sortedIds`.
+ */
+export function* recordLots<T>(
+  record: Readonly<Record<string, T>>,
+  size: number,
+): Generator<Record<string, T>, void, void> {
+  const keys = Object.keys(record);
+  for (let from = 0; from < keys.length; from += size) {
+    const lot: Record<string, T> = {};
+    for (const key of keys.slice(from, from + size)) lot[key] = record[key]!;
+    yield lot;
+  }
+}
+
+/**
  * The key with the largest value; among equal values the smallest key (so the answer is the same
  * as walking the sorted keys and keeping the first maximum, without sorting). '' when empty.
  */

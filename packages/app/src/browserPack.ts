@@ -1,6 +1,7 @@
 /**
  * Packing with the browser's own packer (speed pass 5): it takes well under half the processor's
- * work of the game's own packer and makes files an eighth smaller. Used by `packer.ts`.
+ * work of the game's own packer and makes files an eighth smaller. Used by `packer.ts`; the page
+ * unpacks the saves it opens with `browserUnpack`.
  */
 
 /**
@@ -24,12 +25,39 @@ export async function browserPack(
   return bytes;
 }
 
+/** With pauses, so many packed bytes are unpacked at a time (about half a megabyte of text). */
+const PACKED_LOT = 64 * 1024;
+
+/**
+ * Unpacks a gzipped file; rejects when the browser cannot do that, or the file is damaged. The work
+ * is done on this very thread; with a `pause`, whatever else is waiting gets its turn in between.
+ */
+export async function browserUnpack(
+  bytes: Uint8Array,
+  pause?: () => Promise<unknown>,
+): Promise<Uint8Array<ArrayBuffer>> {
+  const lots: Uint8Array<ArrayBuffer>[] = [];
+  const size = pause ? PACKED_LOT : bytes.length || 1;
+  for (let at = 0; at < bytes.length; at += size)
+    lots.push(bytes.subarray(at, at + size) as Uint8Array<ArrayBuffer>);
+  const unpacker = new DecompressionStream('gzip');
+  const [plain] = await Promise.all([
+    new Response(unpacker.readable).arrayBuffer(),
+    feed(unpacker.writable, lots, pause),
+  ]);
+  return new Uint8Array(plain);
+}
+
 async function feed(
   into: WritableStream<BufferSource>,
   lots: readonly Uint8Array<ArrayBuffer>[],
+  pause?: () => Promise<unknown>,
 ): Promise<void> {
   const writer = into.getWriter();
-  for (const lot of lots) await writer.write(lot);
+  for (const lot of lots) {
+    await writer.write(lot);
+    await pause?.();
+  }
   await writer.close();
 }
 

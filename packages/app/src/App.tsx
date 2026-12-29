@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import type * as Comlink from 'comlink';
+import * as Comlink from 'comlink';
 import {
   createMapView,
   OPEN_OCEAN,
@@ -167,6 +167,7 @@ import {
   putHall,
   putSave,
 } from './saves.ts';
+import { browserUnpack } from './browserPack.ts';
 import { drawHallPicture, hallEntry, outcomeArrived } from './hall.ts';
 import { encyclopedia } from './encyclopedia.ts';
 import {
@@ -2977,10 +2978,22 @@ export function App({ map, worker }: { map: MapInput; worker: Comlink.Remote<Wor
     [game, worker, flash],
   );
 
-  /** Loads a save; returns why it failed, or null. `failKey` '' leaves the message to the caller. */
+  /**
+   * Loads a save; returns why it failed, or null. `failKey` '' leaves the message to the caller.
+   * Speed pass 5: unless the worker has it `ready`, the browser unpacks it here, which is quicker.
+   * What the browser cannot unpack goes to the worker as it is, to say what is wrong with it.
+   */
   const loadBytes = useCallback(
-    async (bytes: Uint8Array, label: string, failKey: string): Promise<string | null> => {
-      const r = await worker.load(bytes);
+    async (
+      bytes: Uint8Array,
+      label: string,
+      failKey: string,
+      ready = false,
+    ): Promise<string | null> => {
+      const text = ready ? null : await browserUnpack(bytes).catch(() => null);
+      const r = await (text
+        ? worker.load(Comlink.transfer(text, [text.buffer]), true)
+        : worker.load(bytes));
       setDialog(null);
       if (!r.ok && r.reason === 'scenario' && r.scenarioId) {
         // Saved in the other scenario: keep the bytes, reload into that scenario, load there.
@@ -3061,6 +3074,9 @@ export function App({ map, worker }: { map: MapInput; worker: Comlink.Remote<Wor
   const loadBytesRef = useRef(loadBytes);
   loadBytesRef.current = loadBytes;
 
+  /** Speed pass 5: the date of the autosave that the worker has made ready, or is about to. */
+  const preparedRef = useRef<string | null>(null);
+
   const doLoad = useCallback(
     async (slot: string) => {
       setOpening(null);
@@ -3071,7 +3087,8 @@ export function App({ map, worker }: { map: MapInput; worker: Comlink.Remote<Wor
         flash(t('status.loadFailed', { reason: 'missing' }));
         return;
       }
-      const failed = await loadBytes(stored.bytes, slot, '');
+      const ready = stored.savedAt === preparedRef.current;
+      const failed = await loadBytes(stored.bytes, slot, '', ready);
       if (failed) {
         setDialog(null);
         setRecover({ name: slot, reason: failed, good: await findGoodAutosave(slot) });
@@ -3616,11 +3633,25 @@ export function App({ map, worker }: { map: MapInput; worker: Comlink.Remote<Wor
   }, [screen, mapReady]);
   useEffect(() => {
     if (screen !== 'title') return;
-    void listSaves().then((list) => {
-      const a = list.find((x) => x.slot === AUTOSAVE);
+    let shown = true;
+    void getSave(AUTOSAVE).then(async (a) => {
       setContinueInfo(a ? `${dateText(a)} · ${t('top.turn', { turn: a.turn })}` : null);
+      if (!a || a.savedAt === preparedRef.current) return;
+      // Speed pass 5: Continue is the likely choice, so this save is unpacked here, bit by bit, and
+      // read by the worker in moments when it is asked nothing. (If it cannot be: as before.)
+      const pause = () => new Promise((go) => window.setTimeout(go));
+      const text = await browserUnpack(a.bytes, pause).catch(() => null);
+      if (!text || !shown) return;
+      preparedRef.current = a.savedAt;
+      void worker.prepare(
+        Comlink.transfer(a.bytes, [a.bytes.buffer as ArrayBuffer]),
+        Comlink.transfer(text, [text.buffer]),
+      );
     });
-  }, [screen]);
+    return () => {
+      shown = false;
+    };
+  }, [screen, worker]);
   // Choosing a realm flies to its capital.
   useEffect(() => {
     if (screen !== 'choose' || !choice) return;

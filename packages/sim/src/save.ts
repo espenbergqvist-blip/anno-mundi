@@ -4,8 +4,9 @@ import { z } from 'zod';
 import { AGENT_KINDS, CLERIC_TASKS } from './agents/agents.ts';
 import { dateOfTurn, turnsForYears, type Pacing } from './calendar.ts';
 import { initialCharacters } from './characters/life.ts';
-import { hashState } from './hash.ts';
-import { sortedIds } from './util/sortedIds.ts';
+import { hashState, hashStateSteps } from './hash.ts';
+import { recordLots, sortedIds } from './util/sortedIds.ts';
+import { runSteps, type Steps } from './util/steps.ts';
 import type { SettlementState } from './economy/state.ts';
 import type { World } from './economy/world.ts';
 import { initialSettlement, newGame } from './newGame.ts';
@@ -1248,8 +1249,67 @@ export type LoadResult =
   | { ok: true; save: SaveFile; hashMatches: true; migratedFrom: number | null }
   | { ok: false; reason: string };
 
+/** Long records and lists of a save are checked so many entries at a time. */
+const LOT = 64;
+
+/**
+ * `schema.safeParse(value)` with a pause now and then (speed pass 5). The long records and lists
+ * among the fields are taken out, checked a few entries at a time by the very rule they have in
+ * `schema`, and put back in their places, their entries in the same order. When anything is wrong
+ * the whole is checked in one go after all, so the reason given is always the same.
+ */
+function* checkSteps<S extends z.ZodObject>(
+  schema: S,
+  value: unknown,
+): Steps<z.ZodSafeParseResult<z.output<S>>> {
+  if (typeof value !== 'object' || value === null) return schema.safeParse(value);
+  const all = value as Readonly<Json>;
+  const short: Json = { ...all };
+  const long: { field: string; rule: z.ZodRecord | z.ZodArray; lots: Iterable<unknown> }[] = [];
+  for (const field of sortedIds(schema.shape)) {
+    const rule: unknown = schema.shape[field];
+    const v = all[field];
+    if (typeof v !== 'object' || v === null) continue;
+    if (rule instanceof z.ZodRecord && !Array.isArray(v) && sortedIds(v as Json).length > LOT) {
+      long.push({ field, rule, lots: recordLots(v as Json, LOT) });
+      short[field] = {};
+    } else if (rule instanceof z.ZodArray && Array.isArray(v) && v.length > LOT) {
+      long.push({ field, rule, lots: listLots(v, LOT) });
+      short[field] = [];
+    }
+  }
+  // A rule about the whole of a list (how long it may be) cannot be checked in lots.
+  if (long.some(({ rule }) => rule.def.checks?.length)) return schema.safeParse(value);
+  const r = schema.safeParse(short);
+  if (!r.success) return schema.safeParse(value);
+  yield;
+  const checked = r.data as Json;
+  for (const { field, rule, lots } of long)
+    for (const lot of lots) {
+      const part = rule.safeParse(lot);
+      if (!part.success) return schema.safeParse(value);
+      const into = checked[field];
+      if (Array.isArray(into)) into.push(...(part.data as unknown[]));
+      else Object.assign(into as Json, part.data);
+      yield;
+    }
+  return r;
+}
+
+function* listLots(list: readonly unknown[], size: number): Generator<unknown[], void, void> {
+  for (let i = 0; i < list.length; i += size) yield list.slice(i, i + size);
+}
+
 /** Validates, migrates and hash-checks a parsed save. Never throws. */
 export function readSave(raw: unknown, ctx?: MigrationContext): LoadResult {
+  return runSteps(readSaveSteps(raw, ctx));
+}
+
+/**
+ * `readSave` with a pause now and then (speed pass 5), so that the newest autosave can be made ready
+ * while the title is shown. There is only this one way of reading a save.
+ */
+export function* readSaveSteps(raw: unknown, ctx?: MigrationContext): Steps<LoadResult> {
   try {
     let obj = raw as Record<string, unknown>;
     if (typeof obj !== 'object' || obj === null) return { ok: false, reason: 'not a save file' };
@@ -1259,7 +1319,7 @@ export function readSave(raw: unknown, ctx?: MigrationContext): LoadResult {
     if (version < SAVE_VERSION) {
       // Check the old save's own fingerprint before migrating, so damage is never hidden by a migration.
       const oldHash = typeof obj['stateHash'] === 'string' ? obj['stateHash'] : '';
-      if (hashState(obj['state']) !== oldHash)
+      if ((yield* hashStateSteps(obj['state'])) !== oldHash)
         return { ok: false, reason: 'state hash mismatch in the original save' };
     }
     if (version > SAVE_VERSION) {
@@ -1270,17 +1330,18 @@ export function readSave(raw: unknown, ctx?: MigrationContext): LoadResult {
       if (!step) return { ok: false, reason: `no migration from format ${version}` };
       obj = step(obj, ctx);
       version = obj['saveVersion'] as number;
+      yield;
     }
-    if (declared < SAVE_VERSION) obj = { ...obj, stateHash: hashState(obj['state']) };
+    if (declared < SAVE_VERSION) obj = { ...obj, stateHash: yield* hashStateSteps(obj['state']) };
     // Whatever orders an older save remembers are dropped unread: they must never keep a player from
     // their game (27 December 2026: an order taken out of the game did), and checking them took time.
-    const parsed = SaveFileSchema.safeParse({ ...obj, recentLog: [] });
+    const parsed = yield* checkSteps(SaveFileSchema, { ...obj, recentLog: [] });
     if (!parsed.success)
       return { ok: false, reason: parsed.error.issues[0]?.message ?? 'invalid save' };
-    const state = GameStateSchema.safeParse(parsed.data.state);
+    const state = yield* checkSteps(GameStateSchema, parsed.data.state);
     if (!state.success)
       return { ok: false, reason: `invalid state: ${state.error.issues[0]?.message ?? ''}` };
-    const hash = hashState(state.data);
+    const hash = yield* hashStateSteps(state.data);
     if (hash !== parsed.data.stateHash) {
       return {
         ok: false,

@@ -7,6 +7,8 @@ import {
   LEDGER_TURNS,
   makeSave,
   readSave,
+  readSaveSteps,
+  SaveFileSchema,
   SCAR_TURNS,
   trimScars,
   type MigrationContext,
@@ -532,5 +534,136 @@ describe('starting maps of the known world (Phase 17c-3)', () => {
     const next = processTurn(world, s, [{ type: 'EndTurn', playerId: 'p1' }], s.rng).state;
     expect(next.meta.turn).toBe(s.meta.turn + 1);
     expect(GameStateSchema.safeParse(next).success).toBe(true);
+  });
+});
+
+describe('a save read in pieces (speed pass 5)', () => {
+  type Raw = Record<string, unknown> & { state: Record<string, Record<string, unknown>> };
+  const copy = (raw: unknown) => JSON.parse(JSON.stringify(raw)) as Raw;
+
+  /** A save with long records and lists of every kind, their entries not in sorted order. */
+  const long = (): Raw => {
+    const s = testGame(world);
+    const person = {
+      faction: 'alpha',
+      female: false,
+      birthYear: 980,
+      deathYear: null,
+      lifespan: 60,
+      father: null,
+      mother: null,
+      spouse: null,
+      dynasty: null,
+      family: true,
+      attrs: { command: 1, administration: 2, piety: 3, influence: 4, renown: 0 },
+      traits: { able: 1 },
+      retinue: [],
+      adoptable: false,
+    };
+    const army = {
+      owner: 'alpha',
+      tile: world.settlementTile['aa']!,
+      units: [{ unit: 'spear', men: 100, exp: 0 }],
+      captain: { command: 1 },
+      general: null,
+      landed: false,
+      movement: 0,
+    };
+    const ids = (n: number, name: string) =>
+      Array.from({ length: n }, (_, i) => `${name}_${(i * 37) % n}`);
+    const state: GameState = {
+      ...s,
+      characters: {
+        ...Object.fromEntries(ids(150, 'ch').map((id) => [id, { ...person, id, name: `“${id}”` }])),
+        ...s.characters,
+      },
+      armies: {
+        ...s.armies,
+        ...Object.fromEntries(ids(70, 'army').map((id) => [id, { ...army, id }])),
+      },
+      sackMemory: ids(200, 'sack').map((by) => ({ culture: 'c', by, untilYear: 1200 })),
+    };
+    const { turn } = state.meta;
+    return copy(
+      makeSave(
+        state,
+        'test',
+        undefined,
+        ids(130, 'line').map((text) => ({ turn, faction: 'a', kind: 'war', text, mine: true })),
+        ids(129, 'c').map((a, i) => ({ turn: i, kind: 'war', a })),
+        // (Ids that are numbers come first in a record, however they were added.)
+        Object.fromEntries([...ids(80, 'town'), '12', '7'].map((id) => [id, turn])),
+      ),
+    );
+  };
+
+  it('is the very save that the rules read in one go, everything in the same order', () => {
+    const raw = long();
+    const r = readSave(raw);
+    expect(r).toMatchObject({ ok: true, migratedFrom: null });
+    if (!r.ok) return;
+    const whole = { ...SaveFileSchema.parse(raw), state: GameStateSchema.parse(raw.state) };
+    expect(JSON.stringify(r.save)).toBe(JSON.stringify(whole));
+    expect(r.save).toEqual(whole);
+    expect(r.save.stateHash).toBe(hashState(r.save.state));
+  });
+
+  it('gives the same in many small pieces, whatever else is read in between', () => {
+    for (const raw of [long(), fixture(1), fixture(15), fixture(27), fixture(29), null, 7, {}]) {
+      const expected = readSave(copy(raw), ctx);
+      const steps = readSaveSteps(raw, ctx);
+      let pieces = 0;
+      let r = steps.next();
+      while (!r.done) {
+        if (++pieces % 9 === 0) readSave(fixture(3), ctx);
+        r = steps.next();
+      }
+      expect(r.value).toEqual(expected);
+      if (expected.ok) expect(pieces).toBeGreaterThan(9);
+    }
+  });
+
+  it('says the same about a damaged save, wherever the damage is', () => {
+    const raw = long();
+    const damages: ((s: Raw) => void)[] = [
+      (s) =>
+        ((s.state['characters']!['ch_140'] as Record<string, unknown>)['birthYear'] = 'long ago'),
+      (s) => ((s.state['armies']!['army_69'] as Record<string, unknown>)['odd'] = 1),
+      (s) => ((s.state['sackMemory'] as unknown as unknown[])[180] = { culture: 'c' }),
+      (s) => (s.state['odd'] = {}),
+      (s) => delete s.state['wars'],
+      (s) => (s.state['characters'] = null as never),
+      (s) => (s.state['characters'] = [] as never),
+      (s) => (s['state'] = 'gone' as never),
+    ];
+    for (const damage of damages) {
+      const broken = copy(raw);
+      damage(broken);
+      const whole = GameStateSchema.safeParse(broken.state);
+      expect(whole.success).toBe(false);
+      expect(readSave(broken)).toEqual({
+        ok: false,
+        reason: `invalid state: ${whole.error!.issues[0]!.message}`,
+      });
+    }
+    const outside: ((s: Raw) => void)[] = [
+      (s) => ((s['ledger'] as unknown[])[100] = { turn: 1 }),
+      (s) => ((s['chronicle'] as unknown[])[128] = 'war'),
+      (s) => ((s['scars'] as Record<string, unknown>)['town_3'] = -1),
+      (s) => (s['ledger'] = {}),
+      (s) => delete s['scars'],
+      (s) => (s['odd'] = 1),
+    ];
+    for (const damage of outside) {
+      const broken = copy(raw);
+      damage(broken);
+      const whole = SaveFileSchema.safeParse(broken);
+      expect(whole.success).toBe(false);
+      expect(readSave(broken)).toEqual({ ok: false, reason: whole.error!.issues[0]!.message });
+    }
+    const changed = copy(raw);
+    (changed.state['characters']!['ch_3'] as Record<string, unknown>)['birthYear'] = 900;
+    const r = readSave(changed);
+    expect(!r.ok && r.reason).toMatch(/state hash mismatch/);
   });
 });
