@@ -4,7 +4,7 @@ import type { MapInput } from '@anno/render';
 import tilesUrl from '../../../data/map/tiles.bin.gz?url';
 import reliefUrl from '../../../data/map/relief.bin.gz?url';
 import coastUrl from '../../render3d/assets/terrain/coast.bin.gz?url';
-import mountainsUrl from '../../render3d/assets/terrain/mountains.bin?url';
+import mountainsUrl from '../../render3d/assets/terrain/mountains.bin.gz?url';
 import { balanceNumber, mapMeta } from './staticData.ts';
 
 /**

@@ -126,7 +126,7 @@ function earlyFiles(): Plugin {
         const for3d = [
           find(/relief\.bin.*\.gz$/),
           find(/coast\.bin.*\.gz$/),
-          find(/mountains.*\.bin$/),
+          find(/mountains\.bin.*\.gz$/),
         ];
         const code = `(()=>{let m;try{m=JSON.parse(localStorage.getItem('anno-mundi.settings')||'{}').map}catch{}
 const add=(h,r)=>{const l=document.createElement('link');l.rel=r;if(r==='preload')l.as='fetch';l.crossOrigin='anonymous';l.fetchPriority='low';l.href=h;document.head.append(l)};
