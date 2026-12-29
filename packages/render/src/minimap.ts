@@ -2,15 +2,20 @@ import { viewLeft, viewTop, type Camera, type WorldSize } from './camera.ts';
 import { paintChunk } from './chunkPainter.ts';
 import type { MapInput } from './types.ts';
 
-/** Whole-world image at one pixel per tile, reused for every minimap redraw. */
-export function drawMinimapBase(map: MapInput): HTMLCanvasElement {
+/**
+ * Whole-world image at one pixel per tile, reused for every minimap redraw. `far` hands over the
+ * pieces of the far level where they are painted already (speed pass 5: the 2D map has them all).
+ */
+export function drawMinimapBase(
+  map: MapInput,
+  far: (wx: number, cy: number) => HTMLCanvasElement = (wx, cy) => paintChunk(map, wx, cy, 'far'),
+): HTMLCanvasElement {
   const base = document.createElement('canvas');
   base.width = map.cols;
   base.height = map.rows;
   const ctx = base.getContext('2d')!;
   for (let cy = 0; cy * 64 < map.rows; cy++) {
-    for (let wx = 0; wx * 64 < map.cols; wx++)
-      ctx.drawImage(paintChunk(map, wx, cy, 'far'), wx * 64, cy * 64);
+    for (let wx = 0; wx * 64 < map.cols; wx++) ctx.drawImage(far(wx, cy), wx * 64, cy * 64);
   }
   return base;
 }
@@ -48,22 +53,37 @@ export function paintUnknown(
   return c;
 }
 
-export function drawMinimapView(
-  canvas: HTMLCanvasElement,
+/**
+ * The ground, the snow on it and the parchment over what is not known as one image (speed pass 5:
+ * mixed when one of them changes, not in every picture of a moving map).
+ */
+export function mixMinimap(
   base: HTMLCanvasElement,
   snow: HTMLCanvasElement | null,
+  unknown: HTMLCanvasElement | null,
+): HTMLCanvasElement {
+  if (!snow && !unknown) return base;
+  const mixed = document.createElement('canvas');
+  mixed.width = base.width;
+  mixed.height = base.height;
+  const ctx = mixed.getContext('2d')!;
+  for (const layer of [base, snow, unknown]) if (layer) ctx.drawImage(layer, 0, 0);
+  return mixed;
+}
+
+/** Draws the minimap: the mixed image, and the frame around what the big map shows. */
+export function drawMinimapView(
+  canvas: HTMLCanvasElement,
+  ground: HTMLCanvasElement,
   cam: Camera,
   world: WorldSize,
-  unknown: HTMLCanvasElement | null = null,
 ): void {
   const ctx = canvas.getContext('2d');
   if (!ctx) return;
   const sx = canvas.width / world.cols;
   const sy = canvas.height / world.rows;
   ctx.imageSmoothingEnabled = true;
-  ctx.drawImage(base, 0, 0, canvas.width, canvas.height);
-  if (snow) ctx.drawImage(snow, 0, 0, canvas.width, canvas.height);
-  if (unknown) ctx.drawImage(unknown, 0, 0, canvas.width, canvas.height);
+  ctx.drawImage(ground, 0, 0, canvas.width, canvas.height);
   const left = ((viewLeft(cam) % world.cols) + world.cols) % world.cols;
   const w = Math.min(world.cols, cam.screenW / cam.ppt);
   const h = cam.screenH / cam.ppt;

@@ -40,3 +40,22 @@ export function sameRows<T extends object>(a: readonly T[], b: readonly T[]): bo
   }
   return true;
 }
+
+/**
+ * Whether both hold the same plain data (speed pass 5): numbers, texts, lists and records, however
+ * deep. Armies carry the way they walked, and routes their squares.
+ */
+export function sameData(a: unknown, b: unknown): boolean {
+  if (Object.is(a, b)) return true;
+  if (typeof a !== 'object' || typeof b !== 'object' || !a || !b) return false;
+  if (Array.isArray(a) !== Array.isArray(b)) return false;
+  const keys = Object.keys(a);
+  if (keys.length !== Object.keys(b).length) return false;
+  for (const k of keys)
+    if (
+      !Object.hasOwn(b, k) ||
+      !sameData((a as Record<string, unknown>)[k], (b as Record<string, unknown>)[k])
+    )
+      return false;
+  return true;
+}
