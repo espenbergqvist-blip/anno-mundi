@@ -2,7 +2,7 @@
  * The shape of the land (Phase 18a): one smooth surface built from
  * - the real elevation (data/map/relief.bin.gz), which gives every range its place and height;
  * - the drawn shoreline (assets/terrain/coast.bin.gz, `npm run bake-coast`);
- * - river-cut mountain detail (assets/terrain/mountains.bin, `npm run bake-mountains`);
+ * - river-cut mountain detail (assets/terrain/mountains.bin.gz, `npm run bake-mountains`);
  * - the valleys of the rivers (rivers.ts), and level ground under the towns.
  * Display only: which tile is land or sea, and what a click means, still comes from the tiles.
  */

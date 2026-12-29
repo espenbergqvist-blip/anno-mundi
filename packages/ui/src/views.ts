@@ -43,7 +43,6 @@ export interface SettlementView {
   row: number;
   landForced: boolean;
   provenance: ProvenanceView;
-  fieldProvenance: Record<string, ProvenanceView>;
 }
 
 export interface SaveSlotView {

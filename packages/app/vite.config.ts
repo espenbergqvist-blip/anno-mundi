@@ -3,7 +3,8 @@ import { readdirSync, readFileSync, statSync, writeFileSync } from 'node:fs';
 import { join, relative } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import react from '@vitejs/plugin-react';
-import { defineConfig, type Plugin } from 'vite';
+import { defineConfig, type HtmlTagDescriptor, type Plugin } from 'vite';
+import { gameDataFiles } from './gameDataPlugin.ts';
 
 const root = fileURLToPath(new URL('../..', import.meta.url));
 
@@ -88,31 +89,12 @@ function serviceWorker(): Plugin {
 }
 
 /**
- * Phase 19: the sea lanes and neighbour lists (the bulk of regions.json) are used by the rules
- * only, which run in the worker. The page's own copy leaves them out (null, so that any use of
- * them there would fail at once); the worker is bundled apart, without this plugin.
- */
-function pageWithoutLanes(): Plugin {
-  return {
-    name: 'anno-page-without-lanes',
-    apply: 'build',
-    enforce: 'pre',
-    transform(code, id) {
-      if (!id.split('?')[0]!.endsWith('data/map/regions.json')) return null;
-      const all = JSON.parse(code) as Record<string, unknown>;
-      return {
-        code: JSON.stringify({ ...all, adjacency: null, seaLanes: null }),
-        map: { mappings: '' },
-      };
-    },
-  };
-}
-
-/**
  * Speed pass 4: the page asked for the map's files only when its own large script had been read and
  * run, and then for one after the other. This small script names them at once, so that they arrive
  * beside it. Who has chosen the 2D map is spared the files of the 3D map. (The names and the kind
  * of request must be those of the later requests, or a file would be fetched twice.)
+ * Speed pass 5: so are the large script itself, which the page's small first script asks for, and
+ * the game's data, which both need before anything else.
  */
 function earlyFiles(): Plugin {
   return {
@@ -127,21 +109,34 @@ function earlyFiles(): Plugin {
           if (!name) throw new Error(`early files: nothing matches ${re}`);
           return `./${name}`;
         };
-        const map3d = Object.values(ctx.bundle ?? {}).find(
-          (f) => f.type === 'chunk' && f.isDynamicEntry && /render3d/.test(f.facadeModuleId ?? ''),
-        );
-        if (!map3d) throw new Error('early files: the 3D map has no script of its own');
+        const script = (re: RegExp) => {
+          for (const f of Object.values(ctx.bundle ?? {}))
+            if (f.type === 'chunk' && f.isDynamicEntry && re.test(f.facadeModuleId ?? '')) return f;
+          throw new Error(`early files: no script of its own for ${re}`);
+        };
+        const map3d = script(/render3d/);
+        const main = script(/app\/src\/main\.tsx$/);
+        const link = (attrs: Record<string, string | boolean>): HtmlTagDescriptor => ({
+          tag: 'link',
+          attrs: { ...attrs, crossorigin: true },
+          injectTo: 'head',
+        });
+        const first = [main.fileName, ...main.imports.filter((f) => f !== ctx.chunk?.fileName)];
         const always = [find(/tiles\.bin.*\.gz$/)];
         const for3d = [
           find(/relief\.bin.*\.gz$/),
           find(/coast\.bin.*\.gz$/),
-          find(/mountains.*\.bin$/),
+          find(/mountains\.bin.*\.gz$/),
         ];
         const code = `(()=>{let m;try{m=JSON.parse(localStorage.getItem('anno-mundi.settings')||'{}').map}catch{}
 const add=(h,r)=>{const l=document.createElement('link');l.rel=r;if(r==='preload')l.as='fetch';l.crossOrigin='anonymous';l.fetchPriority='low';l.href=h;document.head.append(l)};
 for(const h of ${JSON.stringify(always)})add(h,'preload');
 if(m!=='2d'){for(const h of ${JSON.stringify(for3d)})add(h,'preload');add(${JSON.stringify(`./${map3d.fileName}`)},'modulepreload')}})()`;
-        return [{ tag: 'script', children: code, injectTo: 'head' }];
+        return [
+          ...first.map((f) => link({ rel: 'modulepreload', href: `./${f}` })),
+          link({ rel: 'preload', as: 'fetch', href: find(/assets\/data-.*\.json$/) }),
+          { tag: 'script', children: code, injectTo: 'head' },
+        ];
       },
     },
   };
@@ -150,15 +145,18 @@ if(m!=='2d'){for(const h of ${JSON.stringify(for3d)})add(h,'preload');add(${JSON
 export default defineConfig({
   root: fileURLToPath(new URL('.', import.meta.url)),
   base: './',
-  plugins: [react(), licences(), serviceWorker(), pageWithoutLanes(), earlyFiles()],
+  plugins: [react(), licences(), serviceWorker(), gameDataFiles('page'), earlyFiles()],
   define: { __GAME_VERSION__: JSON.stringify(gameVersion()) },
   server: { port: 5173, fs: { allow: [root] } },
   preview: { port: 4173 },
-  worker: { format: 'es' },
+  worker: { format: 'es', plugins: () => [gameDataFiles('worker')] },
   build: {
     outDir: fileURLToPath(new URL('../../dist', import.meta.url)),
     emptyOutDir: true,
     assetsInlineLimit: 0,
+    // One style sheet, named by the page itself: the large script is fetched by a small first one
+    // (entry.ts), and its styles would otherwise be asked for only then.
+    cssCodeSplit: false,
     chunkSizeWarningLimit: 1500,
   },
 });

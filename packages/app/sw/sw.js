@@ -55,9 +55,11 @@ self.addEventListener('message', (event) => {
   // Asked by a page that has just opened. Not while another tab plays on with the older files.
   if (event.data === 'skipWaitingIfAlone')
     event.waitUntil(
-      self.clients
-        .matchAll({ type: 'window', includeUncontrolled: true })
-        .then((open) => (open.length <= 1 ? self.skipWaiting() : undefined)),
+      self.clients.matchAll({ type: 'window', includeUncontrolled: true }).then((open) => {
+        if (open.length <= 1) return self.skipWaiting();
+        // The page stands back until it knows (pwa.ts); older versions send no port.
+        event.ports[0]?.postMessage('another tab is open');
+      }),
     );
 });
 

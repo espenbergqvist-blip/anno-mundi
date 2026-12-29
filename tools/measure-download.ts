@@ -3,34 +3,68 @@
  * downloads, per map and graphics level, served from dist/ (run `npm run build` first).
  * - "To play": an empty browser opens the world and plays for 15 seconds on the 2D map and on
  *   the 3D map at Low, Medium and High. Counted as sent over the network (compressed), sorted
- *   into code, map data, pictures, ground textures, sound and other.
+ *   into code, game data, map data, fonts, pictures, ground textures, sound and other.
  * - "Offline store": what the offline store adds afterwards, once (the files listed in sw.js).
- * Chromium only (it reports sizes as sent).
+ * Counted where it is sent, so that what the game's worker asks for is in it too.
+ *   [--dist folder] another build than dist/   [--port 4176]   [--files] every file of each visit
  */
 import { chromium } from '@playwright/test';
 import { preview } from 'vite';
 import { readFileSync, statSync } from 'node:fs';
+import type { IncomingMessage, ServerResponse } from 'node:http';
 import { gzipSync } from 'node:zlib';
-import { join } from 'node:path';
+import { join, resolve } from 'node:path';
 import { ROOT } from './lib/loadData.ts';
 
-const DIST = join(ROOT, 'dist');
+const arg = (k: string, d: string) => {
+  const i = process.argv.indexOf(`--${k}`);
+  return i > 0 ? process.argv[i + 1]! : d;
+};
+const DIST = resolve(arg('dist', join(ROOT, 'dist')));
+const PORT = Number(arg('port', '4176'));
+const LIST = process.argv.includes('--files');
 const MB = (n: number) => `${(n / 1024 / 1024).toFixed(2)} MB`;
-const kinds = ['code', 'map data', 'pictures', 'textures', 'sound', 'other'] as const;
+const kinds = [
+  'code',
+  'game data',
+  'map data',
+  'fonts',
+  'pictures',
+  'textures',
+  'sound',
+  'other',
+] as const;
 type Kind = (typeof kinds)[number];
 function kindOf(url: string): Kind {
   const p = new URL(url).pathname;
   if (/\.(js|css|html)$|\/$/.test(p)) return 'code';
   if (/\/audio\//.test(p)) return 'sound';
   if (/_(albedo|normal)-[\w-]+\.jpg$/.test(p)) return 'textures';
+  if (/\/assets\/.*\.json$/.test(p)) return 'game data';
   if (/\.(bin|gz)$|\.json$/.test(p)) return 'map data';
+  if (/\.(ttf|woff2?)$/.test(p)) return 'fonts';
   if (/\.(jpg|jpeg|png|webp|svg)$/.test(p)) return 'pictures';
   return 'other';
 }
 
 const server = await preview({
   configFile: join(ROOT, 'packages/app/vite.config.ts'),
-  preview: { port: 4176, strictPort: true },
+  build: { outDir: DIST },
+  preview: { port: PORT, strictPort: true },
+});
+/** What has been sent since the visit began (the texts already compressed, as on the web). */
+let sent: { url: string; bytes: number }[] = [];
+server.httpServer.prependListener('request', (req: IncomingMessage, res: ServerResponse) => {
+  const f = { url: `http://localhost:${PORT}${req.url}`, bytes: 0 };
+  sent.push(f);
+  for (const k of ['write', 'end'] as const) {
+    const plain = res[k].bind(res) as (...a: unknown[]) => unknown;
+    (res as unknown as Record<string, unknown>)[k] = (chunk: unknown, ...rest: unknown[]) => {
+      if (typeof chunk === 'string' || chunk instanceof Uint8Array)
+        f.bytes += Buffer.byteLength(chunk);
+      return plain(chunk, ...rest);
+    };
+  }
 });
 const browser = await chromium.launch({ args: ['--enable-gpu', '--ignore-gpu-blocklist'] });
 const rows: string[] = [];
@@ -50,22 +84,14 @@ for (const [label, map, graphics] of [
     JSON.stringify({ map, graphics }),
   );
   const page = await ctx.newPage();
-  const cdp = await ctx.newCDPSession(page);
-  await cdp.send('Network.enable');
-  const urls = new Map<string, string>();
-  const bytes = Object.fromEntries(kinds.map((k) => [k, 0])) as Record<Kind, number>;
-  cdp.on('Network.responseReceived', (e: { requestId: string; response: { url: string } }) =>
-    urls.set(e.requestId, e.response.url),
-  );
-  cdp.on('Network.loadingFinished', (e: { requestId: string; encodedDataLength: number }) => {
-    const u = urls.get(e.requestId);
-    if (u?.startsWith('http')) bytes[kindOf(u)] += e.encodedDataLength;
-  });
-  await page.goto('http://localhost:4176/?notitle=1');
+  sent = [];
+  await page.goto(`http://localhost:${PORT}/?notitle=1`);
   await page.waitForFunction(() => Boolean((window as unknown as { __anno?: unknown }).__anno));
   // The first click starts the sound, as on the title screen.
   await page.mouse.click(960, 540);
   await page.waitForTimeout(15_000);
+  const bytes = Object.fromEntries(kinds.map((k) => [k, 0])) as Record<Kind, number>;
+  for (const f of sent) bytes[kindOf(f.url)] += f.bytes;
   const total = kinds.reduce((a, k) => a + bytes[k], 0);
   rows.push(
     `${label}: ${MB(total)} (${kinds
@@ -73,6 +99,14 @@ for (const [label, map, graphics] of [
       .map((k) => `${k} ${MB(bytes[k])}`)
       .join(', ')})`,
   );
+  if (LIST)
+    rows.push(
+      ...sent
+        .sort((a, b) => b.bytes - a.bytes)
+        .map(
+          (f) => `    ${String(f.bytes).padStart(9)}  ${kindOf(f.url)}: ${new URL(f.url).pathname}`,
+        ),
+    );
   await ctx.close();
 }
 
