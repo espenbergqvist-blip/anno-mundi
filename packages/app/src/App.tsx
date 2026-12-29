@@ -3621,7 +3621,9 @@ export function App({
   };
   const keyHandler = useRef<(e: KeyboardEvent) => void>(() => {});
   keyHandler.current = (e: KeyboardEvent) => {
-    if (screenRef.current !== 'game') return;
+    // (Speed pass 5: a loading picture stays until the map has drawn the game. The game behind it
+    // is there already, and must not take an impatient key for an order.)
+    if (screenRef.current !== 'game' || loading) return;
     // Phase 12b: Escape closes an open tooltip card before anything else.
     if (e.key === 'Escape' && closeTopTip()) return;
     // Review Q18: Escape closes the Idle list too, once nothing is selected.
