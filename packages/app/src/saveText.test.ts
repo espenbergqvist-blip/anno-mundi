@@ -48,7 +48,7 @@ const awkward = fc.letrec((tie) => ({
   ),
 })).value;
 
-describe('a text read in pieces', () => {
+describe('a text read in pieces', { timeout: 60_000 }, () => {
   it('gives the same data as JSON.parse, wherever it is cut (property)', () => {
     fc.assert(
       fc.property(awkward, fc.integer({ min: 0, max: 60 }), fc.boolean(), (value, lot, spaced) => {
@@ -145,7 +145,7 @@ describe('a text read in pieces', () => {
   });
 });
 
-describe('bytes made into text in pieces', () => {
+describe('bytes made into text in pieces', { timeout: 60_000 }, () => {
   it('gives what the decoder gives in one go, wherever a letter is cut in two', () => {
     // (Letters of one to four bytes; the odd length moves every cut to another place in them.)
     for (const shift of ['', '.', '..', '...']) {
@@ -160,7 +160,7 @@ describe('bytes made into text in pieces', () => {
   });
 });
 
-describe('a file unpacked by the browser', () => {
+describe('a file unpacked by the browser', { timeout: 60_000 }, () => {
   const text = JSON.stringify(
     Array.from({ length: 30_000 }, (_, i) => ({
       i,

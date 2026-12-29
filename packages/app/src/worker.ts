@@ -2267,6 +2267,18 @@ const api = {
     const vis = mapKnowledge(world, game(), me);
     return Comlink.transfer(vis, [vis.buffer as ArrayBuffer]);
   },
+  /** The 2D map: the towns of `townLooks` with a finished wonder. */
+  finishedWonders(): string[] {
+    const s = game();
+    const me = playerFaction();
+    const vis = me ? seenBy(world, s, me) : null;
+    return sortedIds(world.monumentAt).filter((id) => {
+      const st = s.settlements[id];
+      const tile = world.settlementTile[id];
+      const seen = !vis || st?.owner === me || (tile !== undefined && vis[tile] === 1);
+      return seen && !!st && monumentLook(st, id).monument?.stage === 3;
+    });
+  },
   /**
    * 3D map (Phase 10b): how towns stand now (size, walls, buildings, work in progress), for the
    * player's own towns and those in sight. Others keep the look the player last knew (their data).

@@ -44,6 +44,18 @@ let world: World;
 let data: GameData;
 let ports: MessageChannel;
 
+/**
+ * A bite of the worker's background work ends when it finds, after some step, that its time is up.
+ * Here the dice say how long each step took: the bites end anywhere, but always in the same places,
+ * however busy this computer is. (The time limits below are long, because a test that is given up
+ * goes on, and gives its orders to the worker of the next one.)
+ */
+let clock = 0;
+let seed = 5;
+/** 0 to n - 1. */
+const dice = (n: number) => ((seed = (Math.imul(seed, 1103515245) + 12345) >>> 0) >>> 16) % n;
+const step = () => [0, 0, 0, 0, 0, 0, 0, 1, 4, 9][dice(10)]!;
+
 beforeAll(async () => {
   // The worker listens on its global scope; here that is one end of a channel.
   ports = new MessageChannel();
@@ -55,6 +67,7 @@ beforeAll(async () => {
   ports.port1.start();
   // The worker's quiet moments come when the tests say so.
   vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout'] });
+  vi.spyOn(performance, 'now').mockImplementation(() => (clock += step()));
   await import('./worker.ts');
   worker = Comlink.wrap<WorkerApi>(ports.port2);
   ({ world, data } = loadWorld('regional_slice'));
@@ -76,6 +89,7 @@ beforeAll(async () => {
 
 afterAll(() => {
   vi.useRealTimers();
+  vi.restoreAllMocks();
   ports.port1.close();
   ports.port2.close();
 });
@@ -144,7 +158,7 @@ describe('the next turn worked out while the player is thinking', () => {
       // (Saves and the worker's own fingerprint also note whose turn it is.)
       expect(await worker.stateHash()).toBe(hashState(state));
     }
-  }, 120_000);
+  }, 600_000);
 });
 
 describe('attempts at the next turn that are thrown away', () => {
@@ -188,7 +202,7 @@ describe('attempts at the next turn that are thrown away', () => {
       expect(await worker.stateHash()).toBe(hashState(state));
     }
     expect(given).toBeGreaterThan(30);
-  }, 120_000);
+  }, 600_000);
 });
 
 /** Maps for maps, with some coin to make it welcome. */
@@ -230,7 +244,7 @@ describe('the autosave packed in the background', () => {
       expect(file.stateHash).toBe(wanted[i]);
       expect(hashState(unpack(s.bytes))).toBe(wanted[i]);
     }
-  }, 60_000);
+  }, 600_000);
 });
 
 describe('the newest autosave made ready behind the title (speed pass 5)', () => {
@@ -247,7 +261,7 @@ describe('the newest autosave made ready behind the title (speed pass 5)', () =>
     first = (await worker.save('test')).bytes;
     await worker.endTurn();
     second = (await worker.save('test')).bytes;
-  }, 60_000);
+  }, 600_000);
   const scenarioTown = () =>
     Object.keys(unpackedWorldTowns()).find((id) => unpackedWorldTowns()[id]!.owner1000 === ME)!;
   const unpackedWorldTowns = () => world.settlements as Record<string, { owner1000?: string }>;
@@ -300,7 +314,7 @@ describe('the newest autosave made ready behind the title (speed pass 5)', () =>
       quiet(bites);
       expect(await opened(() => worker.load(first))).toEqual(plain);
     }
-  }, 60_000);
+  }, 600_000);
 
   it('is read once: not again when the title comes back, nor by the load', async () => {
     await title();
@@ -335,7 +349,7 @@ describe('the newest autosave made ready behind the title (speed pass 5)', () =>
     await prepare(first);
     expect(await texts(() => quiet(400))).toBeGreaterThan(0);
     expect(await texts(() => worker.load(first))).toBe(0);
-  }, 60_000);
+  }, 600_000);
 
   it('gives way to another save, to a new game and to an online game', async () => {
     const other = await opened(() => worker.load(second));
@@ -367,7 +381,7 @@ describe('the newest autosave made ready behind the title (speed pass 5)', () =>
     await prepare(second);
     quiet(400);
     expect(await texts(() => worker.load(second))).toBe(0);
-  }, 60_000);
+  }, 600_000);
 
   it('says the same about a damaged autosave, and the next good one opens', async () => {
     const file = () => JSON.parse(strFromU8(gunzipSync(first))) as Record<string, unknown>;
@@ -403,5 +417,5 @@ describe('the newest autosave made ready behind the title (speed pass 5)', () =>
     expect(reasons.size).toBeGreaterThan(4);
     expect(await worker.verifySave(second)).toMatchObject({ ok: true, turn: 2 });
     expect(await worker.load(second)).toMatchObject({ ok: true });
-  }, 60_000);
+  }, 600_000);
 });

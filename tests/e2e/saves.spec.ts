@@ -118,5 +118,31 @@ test('rolling autosaves, and recovery from a damaged save', async ({ page }) => 
   await storeAgain('autosave-5');
   await page.getByTestId('title-continue').click();
   await expect(page.getByTestId('turn')).toContainText('Turn 4', { timeout: 30_000 });
+
+  // A row in the list stands for the save it showed, also when another tab has stored one since:
+  // that one has its name now, and it lies elsewhere.
+  await page.getByRole('button', { name: 'Load' }).click();
+  await expect(page.getByRole('dialog').locator('li').first()).toContainText('turn 4 ');
+  await page.waitForTimeout(1000);
+  await page.evaluate(
+    () =>
+      new Promise<void>((done, failed) => {
+        const req = indexedDB.open('anno-mundi');
+        req.onsuccess = () => {
+          const tx = req.result.transaction('saves', 'readwrite');
+          const store = tx.objectStore('saves');
+          const newest = store.get('autosave');
+          newest.onsuccess = () => store.put({ ...newest.result, slot: 'autosave-3' });
+          const other = store.get('autosave-4');
+          other.onsuccess = () =>
+            store.put({ ...other.result, slot: 'autosave', savedAt: new Date().toISOString() });
+          tx.oncomplete = () => done();
+          tx.onerror = () => failed(tx.error);
+        };
+      }),
+  );
+  await page.getByTestId('load-autosave').click();
+  await expect(page.getByTestId('status')).toContainText('Loaded “autosave”', { timeout: 30_000 });
+  await expect(page.getByTestId('turn')).toContainText('Turn 4');
   expect(errors).toEqual([]);
 });

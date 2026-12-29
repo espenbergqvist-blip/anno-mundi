@@ -12,6 +12,14 @@
 const nextTask = () => new Promise<void>((resolve) => setImmediate(resolve));
 
 type Records = Map<string, unknown>;
+
+/** What is left of a save whose file the browser has lost: it is there, and cannot be read. */
+const LOST = {};
+const readable = (record: unknown): unknown => {
+  if (record === LOST)
+    throw new DOMException('Failed to read large IndexedDB value', 'UnknownError');
+  return structuredClone(record);
+};
 type Work = (records: Records, keyPath: string) => unknown;
 
 class FakeRequest extends EventTarget {
@@ -26,11 +34,11 @@ class FakeObjectStore {
     readonly name: string,
   ) {}
   get(key: string) {
-    return this.tx.ask('get', this.name, (records) => structuredClone(records.get(key)));
+    return this.tx.ask('get', this.name, (records) => readable(records.get(key)));
   }
   getAll() {
     return this.tx.ask('getAll', this.name, (records) =>
-      [...records.keys()].sort().map((key) => structuredClone(records.get(key))),
+      [...records.keys()].sort().map((key) => readable(records.get(key))),
     );
   }
   getAllKeys() {
@@ -110,7 +118,8 @@ class FakeTransaction extends EventTarget {
       await this.tab.hear(() => this.dispatchEvent(new Event('abort')));
       return;
     }
-    for (const [name, records] of mine) disk.stores.get(name)!.records = records;
+    if (this.mode === 'readwrite')
+      for (const [name, records] of mine) disk.stores.get(name)!.records = records;
     await this.tab.hear(() => this.dispatchEvent(new Event('complete')));
   }
 }
@@ -154,6 +163,11 @@ export class Disk {
   fails: (what: string) => void = () => undefined;
   private readonly waiting: FakeTransaction[] = [];
   private busy = false;
+
+  /** The browser loses what it had stored under this key. */
+  lose(store: string, key: string): void {
+    this.stores.get(store)!.records.set(key, LOST);
+  }
 
   /** What the browser calls `indexedDB`. */
   readonly indexedDB = {

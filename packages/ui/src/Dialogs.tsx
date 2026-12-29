@@ -137,18 +137,25 @@ export function RecoverDialog({
   );
 }
 
-export interface LoadDialogProps {
+export interface LoadDialogProps<T extends SaveSlotView> {
   /** Newest first. */
-  slots: SaveSlotView[];
-  /** `label` is what the save is called here. */
-  onLoad: (slot: string, label: string) => void;
-  onDelete: (slot: string) => void;
+  slots: readonly T[];
+  /** The save as it is shown here; `label` is what it is called here. */
+  onLoad: (save: T, label: string) => void;
+  onDelete: (save: T) => void;
   onImport: (file: File) => void;
   onCancel: () => void;
 }
 
-export function LoadDialog({ slots, onLoad, onDelete, onImport, onCancel }: LoadDialogProps) {
-  const [confirming, setConfirming] = useState<string | null>(null);
+export function LoadDialog<T extends SaveSlotView>({
+  slots,
+  onLoad,
+  onDelete,
+  onImport,
+  onCancel,
+}: LoadDialogProps<T>) {
+  // (The save itself: once the list is another, the question is asked again.)
+  const [confirming, setConfirming] = useState<T | null>(null);
   const names = slots.map((s) => s.slot);
   return (
     <Modal title={t('load.title')} onCancel={onCancel}>
@@ -163,23 +170,19 @@ export function LoadDialog({ slots, onLoad, onDelete, onImport, onCancel }: Load
                 {s.season ? `${t(`top.season.${s.season}`)} ` : ''}
                 {t('load.row', { year: s.year, turn: s.turn, hash: s.hash })}
               </span>
-              {confirming === s.slot ? (
-                <button type="button" className={styles.danger} onClick={() => onDelete(s.slot)}>
+              {confirming === s ? (
+                <button type="button" className={styles.danger} onClick={() => onDelete(s)}>
                   {t('load.deleteConfirm')}
                 </button>
               ) : (
-                <button
-                  type="button"
-                  className={styles.button}
-                  onClick={() => setConfirming(s.slot)}
-                >
+                <button type="button" className={styles.button} onClick={() => setConfirming(s)}>
                   {t('load.delete')}
                 </button>
               )}
               <button
                 type="button"
                 className={styles.primary}
-                onClick={() => onLoad(s.slot, slotLabel(s.slot, names))}
+                onClick={() => onLoad(s, slotLabel(s.slot, names))}
                 data-testid={`load-${s.slot}`}
               >
                 {t('load.confirm')}
