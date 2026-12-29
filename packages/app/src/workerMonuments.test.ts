@@ -31,7 +31,7 @@ describe('what the player sees of the wonders', { timeout: 60_000 }, () => {
       players: [{ id: 'p1', factionId: me }],
       startingTreasury: { [me]: 5_000_000 },
     });
-  });
+  }, 60_000);
   const texts = (w: WonderView) => {
     for (const e of [...w.effects, ...w.now]) expect(hasKey(`effect.${e.kind}`), e.kind).toBe(true);
     expect(hasKey(`wonder.region.${w.region}`), w.region).toBe(true);

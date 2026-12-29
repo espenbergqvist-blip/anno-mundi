@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import type * as Comlink from 'comlink';
 import {
   createMapView,
@@ -248,7 +248,7 @@ import {
   riverCourses,
 } from './staticData.ts';
 import { courtLines, diplomacyLines } from './court.ts';
-import { pickCinematic, pickWonders } from './cinematics.ts';
+import { pickCinematic, pickWonders, stepKey } from './cinematics.ts';
 import type { WondersView } from './workerMonuments.ts';
 import { GREAT_CITY_TIER } from './chronicle.ts';
 import {
@@ -365,10 +365,11 @@ function turnBanner(v: WorkerGameView): { title: string; subtitle: string } {
 /** Phase 14b: world events without a place of their own, and how long a cinematic lasts. */
 const CINE_PLACES = new Map(cinematics.worldEventPlaces.map((p) => [p.event, p.settlement]));
 const CINE_MS = 4800;
-/** A moment with an order to give stays longer, and waits while the pointer is on its caption. */
-const CINE_CHOICE_MS = 9000;
-const CINE_HELD_MS = 30_000;
-const CINE_LEFT_MS = 3000;
+/** How near the camera comes to a wonder: the building itself is to be seen, above the caption. */
+const WONDER_PPT = 130;
+const WONDER_ROW = 0.4;
+/** After a click on a moment, clicks are not heard for so long: a double click orders only once. */
+const CINE_DEAF_MS = 400;
 /** One stop of the camera at the start of a turn. */
 interface CineStop {
   kicker: string;
@@ -991,15 +992,19 @@ export function App({ map, worker }: { map: MapInput; worker: Comlink.Remote<Wor
     playerNo: number;
     summary: { title: string; lines: SummaryLineView[]; reports: BattleReportView[] } | null;
   } | null>(null);
-  /** Phase 14b: the camera's stops still to come at the start of a turn, and when this one ends. */
+  /** Phase 14b: the camera's stops still to come at the start of a turn. */
   const cineQueue = useRef<CineStop[]>([]);
-  const cineTimer = useRef<number | null>(null);
+  const cineDeaf = useRef(0);
+  /** The wonders to visit once the turn's alarms have been read. */
+  const [visits, setVisits] = useState<readonly CineStop[]>([]);
+  /** When each step of a wonder was last shown, so that none is shown turn after turn. */
+  const wondersTold = useRef(new Map<string, number>());
   /** Another game, or the title: what was still to be shown belongs to the game before. */
   const stopCinematics = useCallback(() => {
-    if (cineTimer.current !== null) window.clearTimeout(cineTimer.current);
-    cineTimer.current = null;
     cineQueue.current = [];
     setCine(null);
+    setVisits([]);
+    wondersTold.current.clear();
   }, []);
   useEffect(() => {
     if (screen !== 'game') stopCinematics();
@@ -1671,14 +1676,11 @@ export function App({ map, worker }: { map: MapInput; worker: Comlink.Remote<Wor
   );
 
   /**
-   * Phase 14b: flies to the turn's great moment with a caption; ends by itself or on a skip. Then
-   * come the player's wonders that want an order or are finished (owner, 29 December 2026), one
-   * after the other.
+   * Phase 14b: the camera flies to the turn's great moment, with a caption; it ends by itself or on
+   * a skip. Then come the player's wonders that want an order or are finished (owner, 29 December
+   * 2026), one after the other. This ends the moment that is shown and goes on to the next, if any.
    */
-  /** This moment is over: on to the next, if any. */
   const endCinematic = useCallback(() => {
-    if (cineTimer.current !== null) window.clearTimeout(cineTimer.current);
-    cineTimer.current = null;
     const stop = cineQueue.current.shift();
     if (!stop) {
       viewRef.current?.stopFlight?.();
@@ -1687,13 +1689,26 @@ export function App({ map, worker }: { map: MapInput; worker: Comlink.Remote<Wor
     }
     const tile = stop.place ? mapMeta.settlements[stop.place] : undefined;
     if (tile)
-      viewRef.current?.flyTo?.([{ col: tile.col, row: tile.row, ppt: stop.ppt, yaw: 0.3 }], {
-        sec: 3.2,
-        locked: true,
-      });
+      viewRef.current?.flyTo?.(
+        [
+          {
+            col: tile.col,
+            row: tile.row + (stop.wonder ? WONDER_ROW : 0),
+            ppt: stop.ppt,
+            yaw: 0.3,
+          },
+        ],
+        { sec: 3.2, locked: true },
+      );
     setCine(stop);
-    cineTimer.current = window.setTimeout(endCinematic, stop.ms);
   }, []);
+  /** The same, by a click. */
+  const skipCinematic = useCallback(() => {
+    const now = performance.now();
+    if (now < cineDeaf.current) return;
+    cineDeaf.current = now + CINE_DEAF_MS;
+    endCinematic();
+  }, [endCinematic]);
   const playStops = useCallback(
     (stops: readonly CineStop[]) => {
       const several = stops.length > 1;
@@ -1706,29 +1721,18 @@ export function App({ map, worker }: { map: MapInput; worker: Comlink.Remote<Wor
     },
     [endCinematic],
   );
-  /** The caption waits while the pointer is on it, and a little longer once it has left. */
-  const holdCinematic = useCallback(
-    (over: boolean) => {
-      if (cineTimer.current === null) return;
-      window.clearTimeout(cineTimer.current);
-      cineTimer.current = window.setTimeout(endCinematic, over ? CINE_HELD_MS : CINE_LEFT_MS);
-    },
-    [endCinematic],
-  );
-  /** When each step of a wonder was last shown, so that none is shown turn after turn. */
-  const wondersTold = useRef(new Map<string, number>());
   const wonderStops = useCallback(
     (v: WorkerGameView, news: readonly WonderNews[] | undefined): CineStop[] => {
       const me = v.playerFactionId;
       if (!me || !news?.length) return [];
-      return pickWonders(news, wondersTold.current, v.turn, `${v.seed}:${me}`).map((n) => ({
+      return pickWonders(news, wondersTold.current, v.turn, me).map((n) => ({
         kicker: '',
         title: n.name,
         text: '',
         color: factionColor(me),
         place: n.town,
-        ppt: 30,
-        ms: n.next?.ok ? CINE_CHOICE_MS : CINE_MS,
+        ppt: WONDER_PPT,
+        ms: CINE_MS,
         wonder: n,
       }));
     },
@@ -1756,9 +1760,9 @@ export function App({ map, worker }: { map: MapInput; worker: Comlink.Remote<Wor
         worldPlaces: CINE_PLACES,
         greatCityTier: GREAT_CITY_TIER,
       });
-      const visits = wonderStops(after, wonders);
+      setVisits(wonderStops(after, wonders));
       if (!pick) {
-        playStops(visits);
+        playStops([]);
         return;
       }
       const place = pick.place ? (settlementById.get(pick.place)?.name ?? pick.place) : '';
@@ -1822,7 +1826,6 @@ export function App({ map, worker }: { map: MapInput; worker: Comlink.Remote<Wor
           ppt: pick.kind === 'sky' ? 14 : 30,
           ms,
         },
-        ...visits,
       ]);
     },
     [playStops, wonderStops],
@@ -3756,26 +3759,42 @@ export function App({ map, worker }: { map: MapInput; worker: Comlink.Remote<Wor
     if (cap) viewRef.current?.flyTo?.([{ col: cap.col, row: cap.row, ppt: 8 }], { sec: 2.4 });
   }, [choice, screen]);
 
+  // The wonders are visited after the turn's alarms: a war may want the coin more.
+  // (Before the page is painted, or the turn's report would show for a blink first.)
+  const alarmed = warAlerts.length + fallen.length + attacks.length > 0;
+  useLayoutEffect(() => {
+    if (!visits.length || cine || alarmed || handover || screen !== 'game') return;
+    setVisits([]);
+    playStops(visits);
+  }, [visits, cine, alarmed, handover, screen, playStops]);
   // The words of a visit to a wonder follow the treasury: an order just given may have emptied it,
-  // and a visit made only because the next step was possible is then over.
+  // and a visit made only because the next step was possible is then over. A moment ends by itself,
+  // but one with an order to give waits for the answer.
   const coin = (me && game?.factions[me]?.treasury) || 0;
   const visited = cine?.wonder;
   const cineWords = useMemo(() => (visited ? wonderCaption(visited, coin) : null), [visited, coin]);
+  const canOrder = !!cineWords?.order;
   useEffect(() => {
-    if ((visited?.what === 'ready' || visited?.what === 'waiting') && !cineWords?.order)
-      endCinematic();
-  }, [visited, cineWords, endCinematic]);
+    if (!cine || canOrder) return;
+    const id = window.setTimeout(endCinematic, cine.ms);
+    return () => window.clearTimeout(id);
+  }, [cine, canOrder, endCinematic]);
+  useEffect(() => {
+    if ((visited?.what !== 'ready' && visited?.what !== 'waiting') || canOrder) return;
+    // Not seen, so it is shown when the coin is there again.
+    if (me) wondersTold.current.delete(stepKey(me, visited));
+    endCinematic();
+  }, [visited, canOrder, me, endCinematic]);
   const orderVisited = () => {
-    if (!me || !visited?.next) return;
-    const action = visited.next.action;
-    const begun = t('cinematic.wonder.begun', { town: visited.townName, wonder: visited.name });
+    if (!me || !visited?.next || performance.now() < cineDeaf.current) return;
+    const given = t('cinematic.wonder.given', { town: visited.townName, wonder: visited.name });
     void send({
       type: 'WorkOnMonument',
       factionId: me,
       settlementId: visited.town,
-      action,
-    }).then((ok) => ok && flash(begun));
-    endCinematic();
+      action: visited.next.action,
+    }).then((ok) => ok && flash(given));
+    skipCinematic();
   };
 
   // Phase 14b: Escape skips a cinematic before any other key handler sees it.
@@ -4441,8 +4460,7 @@ export function App({ map, worker }: { map: MapInput; worker: Comlink.Remote<Wor
           count={cine.count}
           more={cine.more}
           action={cineWords?.order ? { label: cineWords.order, onDo: orderVisited } : undefined}
-          onHold={cineWords?.order ? holdCinematic : undefined}
-          onSkip={endCinematic}
+          onSkip={skipCinematic}
         />
       )}
       {loading && <LoadingVignette v={loading} message={t('front.loading')} />}
@@ -4543,7 +4561,7 @@ export function App({ map, worker }: { map: MapInput; worker: Comlink.Remote<Wor
             setSummary(handover.summary);
             setHandover(null);
             if (game && is3d && settings.cinematics)
-              playStops(wonderStops(game, lastTurn.current?.wonders[game.playerFactionId ?? '']));
+              setVisits(wonderStops(game, lastTurn.current?.wonders[game.playerFactionId ?? '']));
           }}
         />
       )}
@@ -4779,9 +4797,14 @@ export function App({ map, worker }: { map: MapInput; worker: Comlink.Remote<Wor
           onClose={() => setDialog(null)}
         />
       )}
-      {moments[0] && !cine && !handover && inGame && monumentById.get(moments[0]) && (
-        <WonderMoment key={moments[0]} w={momentView(moments[0])} onClose={closeMoment} />
-      )}
+      {moments[0] &&
+        !cine &&
+        !visits.length &&
+        !handover &&
+        inGame &&
+        monumentById.get(moments[0]) && (
+          <WonderMoment key={moments[0]} w={momentView(moments[0])} onClose={closeMoment} />
+        )}
       {dialog === 'ambitions' && ambitions && (
         <AmbitionsWindow v={ambitions} onClose={() => setDialog(null)} />
       )}

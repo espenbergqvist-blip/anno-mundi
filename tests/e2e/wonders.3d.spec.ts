@@ -35,6 +35,9 @@ function savedGame(): Buffer {
   return gzipSync(JSON.stringify(makeSave(s, [], 'test')));
 }
 
+// (A small window: the test browser draws the 3D map without a graphics chip.)
+test.use({ viewport: { width: 1024, height: 640 } });
+
 test('the camera visits finished steps of wonders, and the next is ordered there', async ({
   page,
 }) => {

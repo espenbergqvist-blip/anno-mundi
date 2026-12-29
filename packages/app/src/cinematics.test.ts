@@ -139,7 +139,7 @@ describe('which wonders the camera visits at the start of a turn (29 December 20
     expect(pickWonders(again, told, 6)).toEqual([]);
     expect(pickWonders(again, told, 5 + WONDER_AGAIN - 1)).toEqual([]);
     expect(ids(pickWonders(again, told, 5 + WONDER_AGAIN))).toEqual(['a']);
-    // Its next step is another matter, and so is another game or an earlier turn loaded again.
+    // Its next step is another matter, and so is another realm or an earlier turn loaded again.
     expect(ids(pickWonders([news('a', 'ready', 2)], told, 16))).toEqual(['a']);
     expect(ids(pickWonders(again, told, 16, 'other'))).toEqual(['a']);
     expect(ids(pickWonders(again, told, 15))).toEqual(['a']);

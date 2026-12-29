@@ -709,8 +709,6 @@ export interface CinematicCaptionProps {
   count?: string | undefined;
   /** More places follow: the skip goes on to the next. */
   more?: boolean | undefined;
-  /** The pointer came over the caption, or left it: it waits while it is being read. */
-  onHold?: ((over: boolean) => void) | undefined;
   onSkip: () => void;
 }
 
@@ -759,8 +757,6 @@ export function CinematicCaption(p: CinematicCaptionProps) {
           className={fd.tourBox}
           // With an order to give, a click beside its button must not skip it.
           onClick={p.action ? (e) => e.stopPropagation() : undefined}
-          onPointerEnter={() => p.onHold?.(true)}
-          onPointerLeave={() => p.onHold?.(false)}
         >
           <p className={fd.tourRealm} style={{ borderColor: p.color }}>
             {p.kicker}

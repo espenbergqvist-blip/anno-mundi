@@ -33,3 +33,11 @@ About 20 minutes. The rules changed in this phase. Old saves still load: ancient
 ## F. New pictures on the other cards (2 min)
 17. Open a town and look at the buildings and soldiers in the lists. Each soldier has its own simple picture, and every building looks different at each level.
 18. Open a ruler and look at the traits, and watch the event cards as they come: far fewer share a picture.
+
+## G. Visits at the start of a turn (4 min, added 29 December 2026)
+19. On the 3D map, with **Settings → Fly to great moments (cinematics)** ticked, end turns until a stage of one of your wonders is finished. The camera flies to its town, and the caption names what is finished and what your treasury holds.
+20. Click the button in the caption (for example **Begin the main work: 67,500 coin, 10 turns**). The coin goes at once, and a line at the bottom confirms the order. To take it back in the same turn, open the town and choose **Take back the order**.
+21. Too little coin? Then the caption says what the next step costs. As soon as your treasury holds enough at the start of a turn, the camera comes back to that wonder with the button.
+22. Several wonders in one turn: the caption counts them (**1 of 3**). A caption with a button waits for your answer; **Esc**, or a click beside the caption, means "not now" and goes on to the next.
+23. Close the last one and look at the turn report: every wonder whose next step you can now order has a line with its price and **Show**.
+24. Leave a wonder you have begun without an order: in a turn with no other news of wonders the camera shows it again, at most once in ten turns.

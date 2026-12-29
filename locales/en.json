@@ -2255,7 +2255,7 @@
   "cinematic.wonder.cost": "The next step costs {cost} coin.",
   "cinematic.wonder.whole": "It brings its full effect again.",
   "cinematic.wonder.do": "{what}: {price}",
-  "cinematic.wonder.begun": "{town}: work has begun on a wonder: {wonder}.",
+  "cinematic.wonder.given": "Ordered in {town}: {wonder}. Until the turn ends you can take it back in the town window.",
   "top.ambitions": "Ambitions",
   "top.ambitionsHint": "What your realm strives for ({key.ambitions})",
   "keys.ambitions": "Ambitions",
