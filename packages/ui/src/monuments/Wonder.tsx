@@ -9,9 +9,9 @@ import { hashString } from '../portraits/color.ts';
 import ui from '../ui.module.css';
 import css from './wonder.module.css';
 import type { CardState, MonumentRank } from './card.ts';
+import { keptWonder, wonderPicture } from './pictures.ts';
 import { loadMonumentArt } from './load.ts';
 import { stepOrder, stepPrice } from './moment.ts';
-import { keptWonder, wonderPicture } from './pictures.ts';
 import type { WonderEffectView, WonderState, WonderView } from './view.ts';
 
 export type WonderAction = 'build' | 'repair' | 'undo';
