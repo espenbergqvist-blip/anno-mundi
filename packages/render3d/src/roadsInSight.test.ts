@@ -55,8 +55,13 @@ const west = (x: number) => x < 45;
 describe('the roads in sight', () => {
   it('are laid first, whatever little time there is', () => {
     const net = network();
+    // (A clock that runs on by one at every look: each call has time for one road, on any computer.)
+    let clock = 0;
+    const now = vi.spyOn(performance, 'now').mockImplementation(() => clock++);
     let calls = 0;
-    while (net.hurry(west, 0.0001)) if (++calls > 1000) throw new Error('never done');
+    while (net.hurry(west, 2)) if (++calls > 1000) throw new Error('never done');
+    now.mockRestore();
+    expect(calls).toBeGreaterThan(3);
     const cols = drawn(net);
     expect(cols[0]).toBe(10);
     // (The road to t04 begins in sight and is followed to its end; the next one is not begun.)
