@@ -248,9 +248,23 @@ void main() {
   /** Sea routes the other way round, once asked for. */
   private readonly seaBack = new Map<string, [number, number][]>();
 
-  /** Roads that will show are still being routed or laid (sea routes are never drawn). */
-  get coming(): boolean {
-    return this.queue.length > 0 || this.dirtyMesh || this.pending !== null;
+  /**
+   * Speed pass 5: a loading picture waits for the roads in sight (call this once a frame instead of
+   * `work`). They are routed and laid before all others; what it did for them, or null for nothing.
+   * Once roads lie on the map nothing is waited for: what is new may follow, as in every turn.
+   */
+  hurry(inSight: (x: number, z: number) => boolean, budgetMs: number): RoadNews | null {
+    if (this.mesh) return null;
+    const { queue, seaQueue } = this;
+    const near = queue.map(
+      (r) => inSight(r.from.col + 0.5, r.from.row + 0.5) || inSight(r.to.col + 0.5, r.to.row + 0.5),
+    );
+    this.queue = queue.filter((_, i) => near[i]);
+    this.seaQueue = [];
+    const news = this.work(budgetMs);
+    this.queue.push(...queue.filter((_, i) => !near[i]));
+    this.seaQueue = seaQueue;
+    return news;
   }
 
   /**

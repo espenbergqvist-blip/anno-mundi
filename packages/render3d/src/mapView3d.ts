@@ -610,6 +610,12 @@ export async function createMapView3D(host: HTMLElement, opts: MapViewOptions): 
   function wrapX(x: number): number {
     return x + Math.round((cam.tx - x) / cols) * cols;
   }
+  const spot = new THREE.Vector3();
+  /** Speed pass 5: a place on the ground is in the picture as it is now, or close beside it. */
+  function inSight(x: number, z: number): boolean {
+    spot.set(wrapX(x), 0, z).project(camera);
+    return Math.abs(spot.x) < 1.2 && Math.abs(spot.y) < 1.2 && spot.z < 1;
+  }
   function updateCamera(): void {
     cam.tz = Math.min(rows - 2, Math.max(2, cam.tz));
     cam.tx = ((cam.tx % cols) + cols) % cols;
@@ -1151,11 +1157,14 @@ export async function createMapView3D(host: HTMLElement, opts: MapViewOptions): 
     for (const [, o] of armyObjs) {
       o.obj.position.x = wrapX(o.x);
       const build = o.obj.userData['build'] as ((low: boolean) => void) | undefined;
-      // (Speed pass 4: not while they are hidden behind the title, whose camera sees nearly all.)
+      // (Speed pass 4: not while they are hidden behind the title, whose camera sees nearly all.
+      // Speed pass 5: a loading picture waits only for those that will be seen when it goes.)
       if (
         build &&
         armyRoot.visible &&
-        Math.hypot(o.obj.position.x - cam.tx, o.z - cam.tz) < cam.dist * 2.2 + 8
+        (settling.covered
+          ? inSight(o.x, o.z)
+          : Math.hypot(o.obj.position.x - cam.tx, o.z - cam.tz) < cam.dist * 2.2 + 8)
       ) {
         const ms = settling.covered ? COVERED_MS : 3;
         if (builds === 0 ? timeToBuild() : performance.now() - armiesBegan < ms) {
@@ -1536,6 +1545,8 @@ export async function createMapView3D(host: HTMLElement, opts: MapViewOptions): 
     // Speed pass 5: at rest most refreshes pass by without a picture. What is still to be built and
     // what moves the whole view must be named here; all other changes wake the map by themselves.
     if (keys.size) rhythm.touch();
+    // (What is out of sight was left for later while a loading picture was in front.)
+    if (wasCovered && !settling.covered) dirty = true;
     const working =
       settling.waited ||
       dirty ||
@@ -1627,9 +1638,13 @@ export async function createMapView3D(host: HTMLElement, opts: MapViewOptions): 
     );
     setSquallScale(smokeScale.value);
     // Roads are routed a few at a time; travellers walk their routes close in. (Speed pass 5: their
-    // ways are old only when one has been found, not in every step of drawing the roads.)
-    const roadsShow = roadShow.value > 0.05;
-    const roadNews = roads.work(settling.covered && roadsShow ? COVERED_MS : 3);
+    // ways are old only when one has been found, not in every step of drawing the roads. A loading
+    // picture waits for the first roads in sight, and all others wait for it to go.)
+    const roadNews = !settling.covered
+      ? roads.work(3)
+      : roadShow.value > 0.05
+        ? roads.hurry(inSight, COVERED_MS)
+        : null;
     roadsBusy = roadNews !== null;
     if (roadNews?.ways) trafficStale = waysStale = true;
     if (roadNews?.drawn) dirty = true;
@@ -1708,16 +1723,15 @@ export async function createMapView3D(host: HTMLElement, opts: MapViewOptions): 
     post.render();
     for (const f of fading)
       if (!f.drawn && f.o.visible && f.o.children.some((o) => o.visible)) f.drawn = true;
-    if (now - lastMinimap > 250) {
+    // (While the player looks on, roads and towns come when they are ready, as they always did. A
+    // town that its worker still builds is missing too.)
+    const whole = !dirty && !borderWork && photosThere && !roadsBusy && towns.count.waiting === 0;
+    if (now - lastMinimap > 250 || (whole && settling.covered)) {
       lastMinimap = now;
       drawMinimap();
     }
     lastWork = performance.now() - began;
-    // (While the player looks on, the roads come when they are ready, as they always did.)
-    const roadsMissing = settling.covered && roadsShow && roads.coming;
-    // (A town that its worker still builds is missing too.)
-    const townsMissing = towns.count.waiting > 0;
-    settling.drawn(!dirty && !borderWork && photosThere && !roadsMissing && !townsMissing);
+    settling.drawn(whole);
   }
   updateCamera();
   /**
