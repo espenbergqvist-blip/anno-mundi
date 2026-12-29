@@ -36,14 +36,23 @@ test('rolling autosaves, and recovery from a damaged save', async ({ page }) => 
           };
         }),
     );
+  // (Speed pass 5: the one that was the newest takes the place of the oldest; none other moves.)
   await expect
     .poll(autosaves, { timeout: 15_000 })
-    .toBe('autosave-2:5 autosave-3:4 autosave-4:3 autosave-5:2 autosave:6');
+    .toBe('autosave-2:5 autosave-3:2 autosave-4:3 autosave-5:4 autosave:6');
 
+  // The window sorts and names them by their age, whatever place each has.
   await page.getByRole('button', { name: 'Load' }).click();
-  await expect(page.getByTestId('load-autosave-5')).toBeVisible();
-  await expect(page.getByText('Earlier autosave 4')).toBeVisible();
-  await page.keyboard.press('Escape');
+  await expect(page.getByRole('dialog').locator('li')).toContainText([
+    /^Autosave \(latest\).*turn 6 /,
+    /^Earlier autosave 1.*turn 5 /,
+    /^Earlier autosave 2.*turn 4 /,
+    /^Earlier autosave 3.*turn 3 /,
+    /^Earlier autosave 4.*turn 2 /,
+  ]);
+  await page.getByTestId('load-autosave-4').click();
+  await expect(page.getByTestId('status')).toContainText('Loaded “Earlier autosave 3”');
+  await expect(page.getByTestId('turn')).toContainText('Turn 3', { timeout: 30_000 });
 
   // Damage the newest autosave, as a failing disk or an interrupted write might.
   await page.evaluate(
@@ -72,6 +81,15 @@ test('rolling autosaves, and recovery from a damaged save', async ({ page }) => 
       .catch(() => undefined);
   await page.getByTestId('recover-load').click();
   await expect(page.getByTestId('status')).toContainText('newest good save');
+  await expect(page.getByTestId('turn')).toContainText('Turn 5', { timeout: 30_000 });
+
+  // Behind the title the worker already reads the newest autosave: Continue explains it just so.
+  await page.goto('/?scenario=regional_slice');
+  await expect(page.getByTestId('title-continue')).toContainText('Turn 6', { timeout: 30_000 });
+  await page.getByTestId('title-continue').click();
+  await expect(page.getByTestId('recover-text')).toContainText('“Autosave (latest)” could not');
+  await expect(page.getByRole('dialog')).toContainText('“Earlier autosave 1” (turn 5)');
+  await page.getByTestId('recover-load').click();
   await expect(page.getByTestId('turn')).toContainText('Turn 5', { timeout: 30_000 });
   expect(errors).toEqual([]);
 });

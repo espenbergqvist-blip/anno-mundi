@@ -83,11 +83,15 @@ export function SaveDialog({
   );
 }
 
-/** Phase 16a: autosaves by how old they are; other slots by the name the player gave them. */
-export function slotLabel(slot: string): string {
+/**
+ * Phase 16a: autosaves by how old they are; other slots by the name the player gave them. Speed
+ * pass 5: the names of the older autosaves say nothing about their age any more, so they are
+ * numbered by their order among the saves (`newestFirst`).
+ */
+export function slotLabel(slot: string, newestFirst: readonly string[]): string {
   if (slot === 'autosave') return t('load.autosave');
-  const m = /^autosave-(\d)$/.exec(slot);
-  return m ? t('load.autosaveOlder', { n: Number(m[1]) - 1 }) : slot;
+  const n = newestFirst.filter((s) => /^autosave-\d$/.test(s)).indexOf(slot) + 1;
+  return n > 0 ? t('load.autosaveOlder', { n }) : slot;
 }
 
 /**
@@ -101,22 +105,19 @@ export function RecoverDialog({
   onRecover,
   onCancel,
 }: {
+  /** What the save that failed and the good one are called in the lists (`slotLabel`). */
   name: string;
   reason: string;
-  good: { slot: string; turn: number } | null;
+  good: { label: string; turn: number } | null;
   onRecover: () => void;
   onCancel: () => void;
 }) {
   return (
     <Modal title={t('recover.title')} onCancel={onCancel}>
       <p data-testid="recover-text" style={{ overflowWrap: 'anywhere' }}>
-        {t('recover.text', { name: slotLabel(name), reason })}
+        {t('recover.text', { name, reason })}
       </p>
-      <p>
-        {good
-          ? t('recover.offer', { name: slotLabel(good.slot), turn: good.turn })
-          : t('recover.none')}
-      </p>
+      <p>{good ? t('recover.offer', { name: good.label, turn: good.turn }) : t('recover.none')}</p>
       <div className={styles.dialogButtons}>
         <button type="button" className={styles.button} onClick={onCancel}>
           {t('dialog.cancel')}
@@ -137,8 +138,10 @@ export function RecoverDialog({
 }
 
 export interface LoadDialogProps {
+  /** Newest first. */
   slots: SaveSlotView[];
-  onLoad: (slot: string) => void;
+  /** `label` is what the save is called here. */
+  onLoad: (slot: string, label: string) => void;
   onDelete: (slot: string) => void;
   onImport: (file: File) => void;
   onCancel: () => void;
@@ -146,6 +149,7 @@ export interface LoadDialogProps {
 
 export function LoadDialog({ slots, onLoad, onDelete, onImport, onCancel }: LoadDialogProps) {
   const [confirming, setConfirming] = useState<string | null>(null);
+  const names = slots.map((s) => s.slot);
   return (
     <Modal title={t('load.title')} onCancel={onCancel}>
       {slots.length === 0 ? (
@@ -154,7 +158,7 @@ export function LoadDialog({ slots, onLoad, onDelete, onImport, onCancel }: Load
         <ul className={styles.slotList}>
           {slots.map((s) => (
             <li key={s.slot}>
-              <span className={styles.slotName}>{slotLabel(s.slot)}</span>
+              <span className={styles.slotName}>{slotLabel(s.slot, names)}</span>
               <span className={styles.slotMeta}>
                 {s.season ? `${t(`top.season.${s.season}`)} ` : ''}
                 {t('load.row', { year: s.year, turn: s.turn, hash: s.hash })}
@@ -175,7 +179,7 @@ export function LoadDialog({ slots, onLoad, onDelete, onImport, onCancel }: Load
               <button
                 type="button"
                 className={styles.primary}
-                onClick={() => onLoad(s.slot)}
+                onClick={() => onLoad(s.slot, slotLabel(s.slot, names))}
                 data-testid={`load-${s.slot}`}
               >
                 {t('load.confirm')}
