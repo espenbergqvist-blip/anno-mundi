@@ -76,10 +76,9 @@ function office(open?: () => PackerWorker) {
 
 beforeEach(() => {
   vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout'] });
-  // Every look at the clock takes long, so that a bite is one piece of a job, however quick the
-  // computer is. (A fast one wrote a whole save's text within the first bite.)
-  let clock = 0;
-  vi.spyOn(performance, 'now').mockImplementation(() => (clock += 1000));
+  // A clock by which every bite is one piece of work, however fast the computer is.
+  let ms = 0;
+  vi.spyOn(performance, 'now').mockImplementation(() => (ms += 10));
 });
 afterEach(() => {
   vi.useRealTimers();
@@ -164,14 +163,14 @@ describe('saves packed by a small worker', () => {
   });
 
   it('has the save ready when a turn is ended, however far it is', async () => {
-    // Before the first bite, in the middle of the text, and while the small worker has it.
-    for (const quietMs of [0, -1, 1000]) {
+    for (const when of ['before the first bite', 'in the middle', 'being packed'] as const) {
       const { workers, background, packing, ask } = office();
       const { saved, done } = ask(save(3));
-      if (quietMs < 0) vi.advanceTimersToNextTimer();
-      else vi.advanceTimersByTime(quietMs);
+      if (when === 'in the middle') for (let i = 0; i < 3; i++) vi.advanceTimersToNextTimer();
+      if (when === 'being packed') vi.advanceTimersByTime(1000);
+      expect(workers).toHaveLength(when === 'before the first bite' ? 0 : 1);
       const sent = workers[0]?.asked.length ?? 0;
-      expect(sent).toBe(quietMs === 1000 ? 1 : 0);
+      expect(sent).toBe(when === 'being packed' ? 1 : 0);
       packing.finishNow(background);
       // Ready at once: nothing but the promise's own steps lies between.
       for (let i = 0; i < 10; i++) await Promise.resolve();
