@@ -9,7 +9,7 @@ import { walkedRoute } from './trails.ts';
 import { isIdle, isIdleAgent, waitsAboard } from './idle.ts';
 import { causewaySegments, type Segment } from './causeway.ts';
 import { Background, Job, byMessage } from './background.ts';
-import { packedJson } from './saveBytes.ts';
+import { SAVE_GZIP_LEVEL, SavePacking } from './packing.ts';
 import * as Comlink from 'comlink';
 import { gunzipSync, gzipSync, strFromU8, strToU8 } from 'fflate';
 import {
@@ -331,11 +331,6 @@ const militarySettings = militarySettingsFrom(balance);
 const courtSettings = courtSettingsFrom(balance);
 const diplomacySettings = diplomacySettingsFrom(balance);
 const PREVIEW_RESOLVES = balanceNumber('battle.previewResolves');
-/**
- * Saves are gzipped at this level (speed pass: 4 instead of 6 packs a save a quarter faster for
- * a file about 7% larger, half a megabyte for the whole world at turn 60).
- */
-const SAVE_GZIP_LEVEL = 4;
 /** Hot-seat (Phase 8): the index of the human whose turn it is, in `players`. */
 let active = 0;
 /**
@@ -450,6 +445,16 @@ let revision = 0;
 // (A real worker has `importScripts`; the tests run this file in Node, on their own clock.)
 const background = new Background('importScripts' in globalThis ? byMessage() : undefined);
 
+/** Speed pass 5: saves are packed by a small worker of their own, where the browser can do it. */
+const packing = new SavePacking(
+  'importScripts' in globalThis &&
+    [globalThis.Worker, globalThis.CompressionStream, globalThis.DecompressionStream].every(
+      (has) => typeof has === 'function',
+    )
+    ? () => new Worker(new URL('./packer.ts', import.meta.url), { type: 'module' })
+    : null,
+);
+
 /** Quiet time after a change before the next turn is worked out ahead, in ms. */
 const AHEAD_AFTER_ORDER_MS = 300;
 const AHEAD_AFTER_TURN_MS = 400;
@@ -522,7 +527,10 @@ function currentHash(): string {
 }
 
 /** The game as it stands, as the bytes of a save file with its fingerprint (`JSON`, gzipped). */
-function saveSteps(s: GameState, gameVersion: string): Steps<{ bytes: Uint8Array; hash: string }> {
+function saveSteps(
+  s: GameState,
+  gameVersion: string,
+): Steps<{ packed: Uint8Array | Promise<Uint8Array>; hash: string }> {
   // Everything is taken down now; only the packing may happen later.
   const player = active;
   const known = hashCache.get(s);
@@ -539,7 +547,7 @@ function saveSteps(s: GameState, gameVersion: string): Steps<{ bytes: Uint8Array
       file.stateHash = yield* hashStateSteps(file.state);
       hashCache.set(s, { active: player, hash: file.stateHash });
     }
-    return { bytes: yield* packedJson(file, SAVE_GZIP_LEVEL), hash: file.stateHash };
+    return { packed: yield* packing.steps(file), hash: file.stateHash };
   })();
 }
 
@@ -1953,7 +1961,7 @@ function resolveTurn(away: ReadonlySet<string>) {
   const players = game().players;
   // The save of the turn before is packed first, should it still wait: however quickly the player
   // ends turns, each is in the browser's store before the next is worked out.
-  background.finishUrgent();
+  packing.finishNow(background);
   {
     const holds = ahead?.revision === revision && ahead.away === awayKey(away);
     const ready = holds && !ahead?.job.failed ? ahead?.job : undefined;
@@ -2503,7 +2511,8 @@ const api = {
     const s = game();
     const d = dateOfTurn(s.meta.turn, s.meta.pacing, s.meta.startYear);
     const job = new Job(saveSteps(s, gameVersion));
-    const { bytes, hash } = later ? await background.add(job, true).result() : job.finish();
+    const { packed, hash } = later ? await background.add(job, true).result() : job.finish();
+    const bytes = await packed;
     return Comlink.transfer({ bytes, hash, turn: s.meta.turn, year: d.year, season: d.season }, [
       bytes.buffer as ArrayBuffer,
     ]);
