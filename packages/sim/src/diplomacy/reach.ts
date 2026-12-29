@@ -10,7 +10,7 @@
  * Contact is mutual: either side's reach is enough.
  */
 import { deepLaneOpen } from '../military/oceans.ts';
-import { knownRealms } from '../knowledge.ts';
+import { knownRealms, type KnownLands } from '../knowledge.ts';
 import { canSailDeep, type World } from '../economy/world.ts';
 import type { GameState } from '../state.ts';
 import { compareIds, stableIds } from '../util/sortedIds.ts';
@@ -39,8 +39,13 @@ export function distanceKm(world: World, a: string, b: string): number {
   return Math.trunc((tiles * 278) / 10);
 }
 
+/** The realms one realm reaches, and what it knew of the world when that was worked out. */
+interface Reach {
+  known: KnownLands | undefined;
+  realms: Set<string>;
+}
 // (Listed among the derived caches: an in-place edit of a settlements record drops its entry.)
-const cache = derivedCache<object, Map<string, Set<string>>>('keep');
+const cache = derivedCache<object, Map<string, Reach>>('keep');
 
 /** The other settlements within the farthest possible land reach of one settlement, nearest first. */
 interface Near {
@@ -81,17 +86,23 @@ function nearOf(world: World, sid: string): { capKm: number; near: Near } {
 
 /** Realms that `faction`'s own settlements reach (one direction). */
 function reachedBy(world: World, state: GameState, faction: string): Set<string> {
-  const byState = cache.get(state.settlements) ?? new Map<string, Set<string>>();
+  const byState = cache.get(state.settlements) ?? new Map<string, Reach>();
   cache.set(state.settlements, byState);
+  // Speed pass 5: with starting maps the answer also depends on what the realm knows of the world.
+  // It used to be kept for as long as the register of towns, so realms heard of in a trade of maps
+  // (or seen at the end of a turn) appeared only once something had happened to some town. (The
+  // realm's technologies count as well. That is left as it was, so that games without starting maps
+  // play out as before: the one that opens the oceans changes the realm's towns at the same time.)
+  const known = state.knowledge?.[faction];
   const hit = byState.get(faction);
-  if (hit) return hit;
+  if (hit && hit.known === known) return hit.realms;
   const out = computeReach(world, state, faction, true);
   if (verifyingCaches()) {
     const slow = computeReach(world, state, faction, false);
     if (slow.size !== out.size || [...slow].some((f) => !out.has(f)))
       throw new Error(`reach: the neighbour lists disagree with the full scan for ${faction}`);
   }
-  byState.set(faction, out);
+  byState.set(faction, { known, realms: out });
   return out;
 }
 
