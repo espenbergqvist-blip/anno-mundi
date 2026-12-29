@@ -33,7 +33,7 @@ import {
   agentUpkeepYear,
   applyAgentCommand,
   isAgentCommand,
-  enrolAgent,
+  enrolAgents,
   resolveAgents,
   type AgentKind,
 } from './agents/agents.ts';
@@ -345,9 +345,11 @@ export class TurnInProgress {
    * One batch for the whole turn: the copies the turn's economy orders make are the turn's own
    * until `finish`, so one realm's orders can write into the copy the realm before it made.
    * (Whoever is shown `state` in between, a planner deciding its orders, only reads it, and is
-   * done before the next `apply`.)
+   * done before the next `apply`. Speed pass 5: a planner that tries its orders one by one may be
+   * handed this batch and write into the turn's own records too, because the state it arrives at
+   * is the one the turn goes on from, through `take`: it must not throw a tried order away.)
    */
-  private readonly batch = newCommandBatch();
+  readonly batch = newCommandBatch();
 
   constructor(world: World, start: GameState) {
     this.world = world;
@@ -694,7 +696,7 @@ export function* resolveTurnSteps(
   // Ships are launched into the harbour's fleet after the settlements are settled (Phase 6b).
   const launched: [string, string][] = [];
   // Owner request (27 December 2026): agents train here too, beside the soldiers.
-  const enrolled: { owner: string; sid: string; kind: AgentKind }[] = [];
+  const enrolled: { owner: string; settlementId: string; kind: AgentKind }[] = [];
   // Owner request (Phase 17c-3): land troops trained in a town with a rally point march there.
   const rallied: { sid: string; unit: string; event: number }[] = [];
   for (const id of ids) {
@@ -714,7 +716,7 @@ export function* resolveTurnSteps(
         continue;
       }
       if (item.agent) {
-        enrolled.push({ owner: st.owner, sid: id, kind: item.agent });
+        enrolled.push({ owner: st.owner, settlementId: id, kind: item.agent });
         continue;
       }
       const unit = world.units[item.unit];
@@ -1055,12 +1057,13 @@ export function* resolveTurnSteps(
   yield;
   // Fleets (Phase 6b): new ships put to sea, fleets regain movement, harbours are blockaded.
   for (const [sid, unit] of launched) after = launchShip(world, after, sid, unit);
-  for (const a of enrolled) {
-    if (!after.factions[a.owner]) continue;
-    const r = enrolAgent(world, after, a.owner, a.sid, a.kind);
-    after = r.state;
-    events.push(...r.events);
-  }
+  const joining = enrolAgents(
+    world,
+    after,
+    enrolled.filter((a) => after.factions[a.owner]),
+  );
+  after = joining.state;
+  events.push(...joining.events);
   const fleetTurn = fleetUpkeep(world, after);
   after = fleetTurn.state;
   events.push(...fleetTurn.events);

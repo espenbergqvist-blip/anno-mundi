@@ -17,9 +17,9 @@ import {
 } from '../military/movement.ts';
 import { rollBp, type RngState } from '../rng.ts';
 import type { GameState } from '../state.ts';
-import { replacedOne, sortedIds, stableIds } from '../util/sortedIds.ts';
+import { keysWith, sameKeysAs, sortedIds, stableIds } from '../util/sortedIds.ts';
 import type { CommandBatch } from '../commands.ts';
-import { agentsOf, postsOf, replacedInPlace, settlementsOf, withPeople } from '../indexes.ts';
+import { agentsOf, postsOf, settlementsOf, withEntry, withPeople } from '../indexes.ts';
 import { effectiveAttrs } from '../characters/traits.ts';
 import { namesOf } from '../culture.ts';
 import {
@@ -535,41 +535,50 @@ export function enrolAgent(
   settlementId: string,
   kind: AgentKind,
 ): { state: GameState; events: AgentEvent[] } {
-  const id = `agent_${state.meta.nextAgentId}`;
-  const agent: AgentState = {
-    id,
-    owner,
-    kind,
-    name: agentName(world, state, owner, state.meta.nextAgentId),
-    // Phase 19: a monument may teach the town's agents.
-    skill: Math.min(
-      10,
-      world.agents.startSkill + effect(world, state.settlements[settlementId]!, 'agentSkill'),
-    ),
-    tile: world.settlementTile[settlementId]!,
-    movement: world.agents.movementPoints,
-    ...agentYears(
-      world.agents,
-      state.rng,
-      state.meta.nextAgentId,
-      dateOfTurn(state.meta.turn, state.meta.pacing, state.meta.startYear).year,
-    ),
-  };
-  return {
-    state: {
-      ...state,
-      meta: { ...state.meta, nextAgentId: state.meta.nextAgentId + 1 },
-      agents: { ...state.agents, [id]: agent },
-    },
-    events: [{ type: 'AgentRecruited', agentId: id, owner, kind, settlementId }],
-  };
+  return enrolAgents(world, state, [{ owner, settlementId, kind }]);
+}
+
+/** `enrolAgent` for all who finish their training in a turn (speed pass 5: one copy of the agents). */
+export function enrolAgents(
+  world: World,
+  state: GameState,
+  trained: readonly { owner: string; settlementId: string; kind: AgentKind }[],
+): { state: GameState; events: AgentEvent[] } {
+  if (!trained.length) return { state, events: [] };
+  const events: AgentEvent[] = [];
+  const ids: string[] = [];
+  const agents = { ...state.agents };
+  const { year } = dateOfTurn(state.meta.turn, state.meta.pacing, state.meta.startYear);
+  let n = state.meta.nextAgentId;
+  for (const { owner, settlementId, kind } of trained) {
+    const id = `agent_${n}`;
+    agents[id] = {
+      id,
+      owner,
+      kind,
+      name: agentName(world, state, owner, n),
+      // Phase 19: a monument may teach the town's agents.
+      skill: Math.min(
+        10,
+        world.agents.startSkill + effect(world, state.settlements[settlementId]!, 'agentSkill'),
+      ),
+      tile: world.settlementTile[settlementId]!,
+      movement: world.agents.movementPoints,
+      ...agentYears(world.agents, state.rng, n, year),
+    };
+    ids.push(id);
+    events.push({ type: 'AgentRecruited', agentId: id, owner, kind, settlementId });
+    n++;
+  }
+  keysWith(agents, state.agents, ids);
+  return { state: { ...state, meta: { ...state.meta, nextAgentId: n }, agents }, events };
 }
 
 export function applyAgentCommand(
   world: World,
   state: GameState,
   cmd: AgentCommand,
-  /** The caller's batch (see CommandBatch): a move writes into the batch's own agents record. */
+  /** The caller's batch (see CommandBatch): its own records are written into, not copied. */
   batch?: CommandBatch,
 ): { state: GameState; events: AgentEvent[] } {
   if (cmd.type === 'RecruitAgent') {
@@ -584,58 +593,44 @@ export function applyAgentCommand(
       ],
     };
     const fs = state.factions[cmd.factionId]!;
-    return {
-      state: {
-        ...state,
-        settlements: { ...state.settlements, [cmd.settlementId]: trained },
-        factions: { ...state.factions, [cmd.factionId]: { ...fs, treasury: fs.treasury - cost } },
-      },
-      events: [],
-    };
+    const paid = { ...fs, treasury: fs.treasury - cost };
+    const settlements = withEntry(state.settlements, cmd.settlementId, trained, batch);
+    const factions = withEntry(state.factions, cmd.factionId, paid, batch);
+    // (Written into the batch's own records: the state holds the change already.)
+    if (settlements === state.settlements && factions === state.factions)
+      return { state, events: [] };
+    return { state: { ...state, settlements, factions }, events: [] };
   }
+  /** One agent changed. (A computer realm orders all its agents about one after another.) */
+  const withAgent = (next: AgentState): { state: GameState; events: AgentEvent[] } => {
+    const agents = withEntry(state.agents, next.id, next, batch);
+    return { state: agents === state.agents ? state : { ...state, agents }, events: [] };
+  };
   if (cmd.type === 'SetAgentTask') {
     const { task: _old, ...rest } = state.agents[cmd.agentId]!;
     void _old;
-    const next: AgentState = cmd.task ? { ...rest, task: cmd.task } : rest;
-    const agents = replacedOne({ ...state.agents, [next.id]: next }, state.agents, next.id);
-    return { state: { ...state, agents }, events: [] };
+    return withAgent(cmd.task ? { ...rest, task: cmd.task } : rest);
   }
   const agent = state.agents[cmd.agentId]!;
-  if (cmd.type === 'MoveAgent') {
-    const moved = walk(world, currentSnow(state), agent, cmd.path, cmd.onward === true);
-    if (batch && batch.own.has(state.agents)) {
-      // The batch's own copy, which nothing else has seen: write in place and drop what was
-      // worked out from its old contents (speed pass: a computer realm moves all its agents one
-      // after another, and each move used to copy the record of every agent in the world).
-      (state.agents as Record<string, AgentState>)[agent.id] = moved;
-      replacedInPlace(state.agents, agent.id, agent);
-      return { state, events: [] };
-    }
-    const agents = replacedOne({ ...state.agents, [agent.id]: moved }, state.agents, agent.id);
-    if (batch) batch.own.add(agents);
-    return { state: { ...state, agents }, events: [] };
-  }
+  if (cmd.type === 'MoveAgent')
+    return withAgent(walk(world, currentSnow(state), agent, cmd.path, cmd.onward === true));
   // AgentAction: pay, roll, apply.
   const est = agentChance(world, state, cmd) as { chance: number; cost: number };
   const t = targetOf(world, state, cmd) as { owner: string };
   let rng: RngState = state.rng;
   const [success, r1] = rollBp(rng, est.chance);
   rng = r1;
+  const fs = state.factions[agent.owner]!;
+  const paid = { ...fs, treasury: fs.treasury - est.cost };
   let s: GameState = {
     ...state,
-    factions: {
-      ...state.factions,
-      [agent.owner]: {
-        ...state.factions[agent.owner]!,
-        treasury: state.factions[agent.owner]!.treasury - est.cost,
-      },
-    },
+    factions: withEntry(state.factions, agent.owner, paid, batch),
   };
   const year = dateOfTurn(s.meta.turn, s.meta.pacing, s.meta.startYear).year;
   let agentLost = false;
   let me: AgentState = { ...agent, movement: 0 };
   if (success) {
-    s = applySuccess(world, s, cmd, agent.owner, year);
+    s = applySuccess(world, s, cmd, agent.owner, year, batch);
     const [gain, r2] = rollBp(rng, world.agents.skillGainBp);
     rng = r2;
     if (gain) me = { ...me, skill: Math.min(10, me.skill + 1) };
@@ -644,9 +639,9 @@ export function applyAgentCommand(
     rng = r2;
     agentLost = dies;
   }
-  const agents = { ...s.agents };
-  if (agentLost) delete agents[agent.id];
-  else agents[agent.id] = me;
+  const agents = agentLost
+    ? without(s.agents, agent.id, batch)
+    : withEntry(s.agents, agent.id, me, batch);
   return {
     state: { ...s, agents, rng },
     events: [
@@ -665,61 +660,62 @@ export function applyAgentCommand(
   };
 }
 
+/** The agents without one who is gone: always a copy, the batch's own from then on. */
+function without(
+  agents: GameState['agents'],
+  id: string,
+  batch: CommandBatch | undefined,
+): GameState['agents'] {
+  const left = { ...agents };
+  delete left[id];
+  batch?.own.add(left);
+  return left;
+}
+
 function applySuccess(
   world: World,
   state: GameState,
   cmd: z.infer<typeof AgentActionSchema>,
   owner: string,
   year: number,
+  batch: CommandBatch | undefined,
 ): GameState {
+  const withTown = (change: Partial<GameState['settlements'][string]>): GameState => ({
+    ...state,
+    settlements: withEntry(
+      state.settlements,
+      cmd.targetId,
+      { ...state.settlements[cmd.targetId]!, ...change },
+      batch,
+    ),
+  });
   switch (cmd.action) {
     case 'bribeArmy': {
       const a = state.armies[cmd.targetId]!;
-      return {
-        ...state,
-        armies: { ...state.armies, [a.id]: { ...a, owner, general: null, movement: 0 } },
-      };
+      const turned = { ...a, owner, general: null, movement: 0 };
+      // (Always a copy: see CommandBatch.)
+      return { ...state, armies: withEntry(state.armies, a.id, turned) };
     }
     case 'bribeSettlement': {
-      const st = state.settlements[cmd.targetId]!;
       const turns = turnsForYears(world.siege.conquestYears, state.meta.pacing);
-      return {
-        ...state,
-        settlements: {
-          ...state.settlements,
-          [cmd.targetId]: {
-            ...st,
-            owner,
-            independentName: null,
-            siege: null,
-            governor: null,
-            governorBonus: null,
-            buildQueue: [],
-            recruitQueue: [],
-            conquest: { turnsLeft: turns, totalTurns: turns, orderBp: world.siege.occupyOrderBp },
-          },
-        },
-      };
+      return withTown({
+        owner,
+        independentName: null,
+        siege: null,
+        governor: null,
+        governorBonus: null,
+        buildQueue: [],
+        recruitQueue: [],
+        conquest: { turnsLeft: turns, totalTurns: turns, orderBp: world.siege.occupyOrderBp },
+      });
     }
-    case 'infiltrate': {
-      const st = state.settlements[cmd.targetId]!;
-      return {
-        ...state,
-        settlements: {
-          ...state.settlements,
-          [cmd.targetId]: {
-            ...st,
-            infiltrated: { by: owner, untilTurn: state.meta.turn + world.agents.infiltrateTurns },
-          },
-        },
-      };
-    }
+    case 'infiltrate':
+      return withTown({
+        infiltrated: { by: owner, untilTurn: state.meta.turn + world.agents.infiltrateTurns },
+      });
     case 'counter':
-    case 'buyOut': {
-      const agents = { ...state.agents };
-      delete agents[cmd.targetId];
-      return { ...state, agents };
-    }
+    case 'buyOut':
+      return { ...state, agents: without(state.agents, cmd.targetId, batch) };
     case 'assassinate': {
       const c = state.characters[cmd.targetId]!;
       return {
@@ -728,15 +724,11 @@ function applySuccess(
       };
     }
     case 'sabotage': {
-      const st = state.settlements[cmd.targetId]!;
-      const buildings = { ...st.buildings };
+      const buildings = { ...state.settlements[cmd.targetId]!.buildings };
       const level = buildings[cmd.chain!]!;
       if (level <= 1) delete buildings[cmd.chain!];
       else buildings[cmd.chain!] = level - 1;
-      return {
-        ...state,
-        settlements: { ...state.settlements, [cmd.targetId]: { ...st, buildings } },
-      };
+      return withTown({ buildings });
     }
   }
 }
@@ -806,7 +798,7 @@ export function resolveAgents(
   state: GameState,
 ): { state: GameState; coin: Record<string, number> } {
   const coin: Record<string, number> = {};
-  const settlements = { ...state.settlements };
+  const settlements = sameKeysAs({ ...state.settlements }, state.settlements);
   for (const id of sortedIds(state.agents)) {
     const a = state.agents[id]!;
     if (a.kind === 'merchant') {
@@ -832,6 +824,7 @@ export function resolveAgents(
     const a = { ...state.agents[id]!, movement: world.agents.movementPoints };
     agents[id] = a.plan?.length && world.map ? walk(world, snow, a, a.plan, true) : a;
   }
+  sameKeysAs(agents, state.agents);
   return { state: { ...state, settlements, agents }, coin };
 }
 

@@ -111,7 +111,7 @@ export function* playTurnSteps(
       yield;
     }
     if (court && world.map) {
-      const plan = yield* planAgentsSteps(world, turn.state, f, court, budget);
+      const plan = yield* planAgentsSteps(world, turn.state, f, court, budget, turn.batch);
       turn.take(plan.commands, plan.state, plan.events);
     }
     aiWork[f] = budget.spent + militaryWork;

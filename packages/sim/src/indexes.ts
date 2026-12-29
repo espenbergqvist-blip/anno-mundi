@@ -10,7 +10,8 @@ import type { SettlementState } from './economy/state.ts';
 import type { World } from './economy/world.ts';
 import type { ArmyState } from './military/state.ts';
 import type { CharacterState } from './characters/state.ts';
-import { keysWith, stableIds } from './util/sortedIds.ts';
+import type { CommandBatch } from './commands.ts';
+import { keysWith, replacedOne, stableIds } from './util/sortedIds.ts';
 import {
   CARRY_BACK,
   changeOf,
@@ -136,6 +137,29 @@ export function replacedInPlace(record: object, id: string, before: unknown): vo
     }
   }
   forgetDerived(record, keep);
+}
+
+/**
+ * `record` with its (existing) entry `id` replaced by `value` (speed pass 5): a copy that says what
+ * changed in it, which from then on belongs to the caller's batch; or, when `record` already is the
+ * batch's own, `record` itself, written into. A batch is only handed in by a caller that alone
+ * holds the states in between (see `CommandBatch` in commands.ts), so nobody else can be looking.
+ */
+export function withEntry<T>(
+  record: Readonly<Record<string, T>>,
+  id: string,
+  value: T,
+  batch?: CommandBatch,
+): Record<string, T> {
+  if (batch?.own.has(record)) {
+    const before = record[id];
+    (record as Record<string, T>)[id] = value;
+    replacedInPlace(record, id, before);
+    return record;
+  }
+  const copy = replacedOne({ ...record, [id]: value }, record, id);
+  batch?.own.add(copy);
+  return copy;
 }
 
 /**

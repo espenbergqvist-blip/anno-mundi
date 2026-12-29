@@ -4,27 +4,42 @@
  * remembered answer used on the way is worked out afresh and compared as well.)
  */
 import fc from 'fast-check';
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 import {
+  AGENT_ACTIONS,
+  AGENT_KINDS,
+  agentsOf,
   ambitionBonus,
+  applyCommands,
+  applyCommandsStep,
   applyFaithCommand,
   applyFaithRuling,
   beginMovement,
   calmBpOf,
+  clericTaskChance,
+  clericTasks,
+  clericWork,
+  contactsOf,
   convert,
   crisisBonus,
   effect,
   effectiveAttrs,
+  enrolAgent,
+  enrolAgents,
   FAITH_POLICIES,
   faithBonus,
   faithOf,
   faithPressure,
   faithsUnderPolicy,
   figureEffect,
+  findPath,
   hashState,
+  isAlive,
   majorityReligion,
+  merchantTiles,
   movementOrder,
   neighbourPullBp,
+  newCommandBatch,
   newGame,
   orderBreakdown,
   orderTotal,
@@ -35,23 +50,33 @@ import {
   refreshTechBonus,
   religionOf,
   resolveSieges,
+  rollBp,
   rulingBonus,
   rulingPull,
   sameEntries,
   sameNumbers,
+  seedRng,
   settlementsOf,
   sitesAt,
   stableIds,
   townFaithBonus,
   townSqualorBp,
+  turnsForYears,
   warKey,
   worshipOrderBp,
   yearlyConversion,
+  type AgentKind,
+  type AgentState,
   type ArmyState,
+  type Command,
   type GameState,
+  type RngState,
   type SettlementState,
 } from '@anno/sim';
 import { loadWorld } from '../../tools/lib/world.ts';
+
+// (Whole registers are compared again and again: a busy computer needs more than five seconds.)
+vi.setConfig({ testTimeout: 60_000 });
 
 const { world, data } = loadWorld();
 const scenario = data.scenarios.find((s) => s.id === 'regional_slice')!;
@@ -747,5 +772,313 @@ describe('what a religious order refreshes', () => {
       );
     }
     expect(settlementsOf(done.state.settlements, f)).toBe(held);
+  });
+});
+
+describe('the agents’ orders in the batch’s own copies', () => {
+  const YEARS = { birthYear: 970, lifespan: 70 };
+
+  /**
+   * A rich realm at war, with two agents for every action and one on the road of every kind; two
+   * towns of the enemy's (one to be bribed, one with its governor in it), an army of his and agents;
+   * and every order they can be given, mixed with those of a third realm that trains agents.
+   */
+  function busy(): { s: GameState; f: string; e: string; orders: Command[] } {
+    const s = startOf(5);
+    const onMap = (f: string): string[] =>
+      [...settlementsOf(s.settlements, f)].filter((id) => world.settlementTile[id] !== undefined);
+    const [f, e, g] = stableIds(s.factions).filter(
+      (x) =>
+        x !== 'independent' &&
+        onMap(x).length > 2 &&
+        stableIds(s.characters).some(
+          (c) => s.characters[c]!.faction === x && isAlive(s.characters[c]!),
+        ),
+    ) as [string, string, string];
+    const tileOf = (id: string): number => world.settlementTile[id]!;
+    const home = onMap(f);
+    const [bribed, watched] = onMap(e) as [string, string];
+    const governor = stableIds(s.characters).find(
+      (c) => s.characters[c]!.faction === e && isAlive(s.characters[c]!),
+    )!;
+    const agents: Record<string, AgentState> = { ...s.agents };
+    const put = (id: string, kind: AgentKind, owner: string, at: number, skill: number): void => {
+      agents[id] = { id, owner, kind, name: id, skill, tile: at, movement: 1800, ...YEARS };
+    };
+    const aim = (action: string, n: number): string => {
+      if (action === 'bribeArmy') return 'army_before';
+      if (action === 'bribeSettlement') return bribed;
+      if (action === 'assassinate') return governor;
+      return action === 'counter' || action === 'buyOut' ? `foe_${action}_${n}` : watched;
+    };
+    const orders: Command[] = [];
+    for (const kind of AGENT_KINDS) {
+      for (const action of AGENT_ACTIONS[kind])
+        for (const n of [1, 2]) {
+          const id = `${kind}_${action}_${n}`;
+          put(id, kind, f, tileOf(action === 'bribeSettlement' ? bribed : watched) + 1, 4 * n);
+          put(`foe_${action}_${n}`, kind, e, tileOf(watched), n);
+          orders.push({
+            type: 'AgentAction',
+            factionId: f,
+            agentId: id,
+            action,
+            targetId: aim(action, n),
+            ...(action === 'sabotage' ? { chain: 'walls' } : {}),
+          } as Command);
+        }
+      put(`${kind}_walks`, kind, f, tileOf(home[0]!), 2);
+      const path = findPath(world, s, f, tileOf(home[0]!), tileOf(home[1]!), 20000, 100, false)!;
+      orders.push({
+        type: 'MoveAgent',
+        factionId: f,
+        agentId: `${kind}_walks`,
+        path: path.tiles,
+        onward: true,
+      });
+      for (const settlementId of [...home.slice(0, 2), ...onMap(g).slice(0, 2)])
+        orders.push({
+          type: 'RecruitAgent',
+          factionId: s.settlements[settlementId]!.owner,
+          settlementId,
+          kind,
+        });
+    }
+    for (const task of ['calm', 'spread', null, 'calm'] as const)
+      orders.push({ type: 'SetAgentTask', factionId: f, agentId: 'cleric_walks', task });
+    const schools = Object.fromEntries(
+      AGENT_KINDS.map((k) => world.agents.recruitFrom[k])
+        .filter(([chain]) => chain !== 'worship')
+        .map(([chain, level]) => [chain, Math.max(2, level)]),
+    );
+    const built = (id: string, chains: Record<string, number>): SettlementState => {
+      const st = s.settlements[id]!;
+      return { ...st, buildings: { ...st.buildings, ...chains } };
+    };
+    const rich = (x: string) => ({ ...s.factions[x]!, treasury: 900000 });
+    return {
+      s: {
+        ...s,
+        wars: [...s.wars, warKey(f, e)].sort(),
+        factions: { ...s.factions, [f]: rich(f), [g]: rich(g) },
+        settlements: {
+          ...s.settlements,
+          ...Object.fromEntries([...home, ...onMap(g)].map((id) => [id, built(id, schools)])),
+          [watched]: { ...built(watched, { walls: 2 }), governor },
+        },
+        armies: {
+          ...s.armies,
+          army_before: {
+            id: 'army_before',
+            owner: e,
+            tile: tileOf(watched) + 1,
+            units: [{ unit: stableIds(world.units)[0]!, men: 60, exp: 0 }],
+            captain: { command: 1 },
+            general: null,
+            landed: false,
+            movement: 0,
+          },
+        },
+        agents,
+      },
+      f,
+      e,
+      // (Every kind of order after every other: a step of 7 through the list.)
+      orders: orders.map((_, i) => orders[(i * 7) % orders.length]!),
+    };
+  }
+
+  it('end as each order on a copy of its own, and leave what they began from alone', () => {
+    const { s, f, e, orders } = busy();
+    expect(orders.length % 7).not.toBe(0);
+    freeze(s);
+    const seen = new Set<string>();
+    for (let seed = 1; seed <= 8; seed++) {
+      const start: GameState = { ...s, rng: seedRng(seed) };
+      const batch = newCommandBatch();
+      let one = start;
+      let each = start;
+      const copies = { settlements: new Set(), factions: new Set(), agents: new Set() };
+      let gone = 0;
+      for (const cmd of orders) {
+        const a = applyCommandsStep(world, one, [cmd], batch);
+        const b = applyCommands(world, each, [cmd]);
+        expect(a.events).toEqual(b.events);
+        one = a.state;
+        each = b.state;
+        expect(JSON.stringify([one.rng, one.meta, one.factions, one.agents])).toBe(
+          JSON.stringify([each.rng, each.meta, each.factions, each.agents]),
+        );
+        // Everything looked up on the way is worked out afresh and compared (verify mode).
+        for (const x of [f, e]) {
+          expect(agentsOf(one.agents, x)).toEqual(agentsOf(each.agents, x));
+          expect(settlementsOf(one.settlements, x)).toEqual(settlementsOf(each.settlements, x));
+        }
+        merchantTiles(one.agents);
+        expect(contactsOf(world, one, f)).toEqual(contactsOf(world, each, f));
+        copies.settlements.add(one.settlements);
+        copies.factions.add(one.factions);
+        copies.agents.add(one.agents);
+        const [done] = a.events;
+        if (!done) seen.add(cmd.type);
+        else if (done.type === 'AgentResult') {
+          seen.add(`${done.action} ${done.success}`);
+          if (done.agentLost) gone++;
+          if (done.success && (done.action === 'counter' || done.action === 'buyOut')) gone++;
+          if (done.agentLost) seen.add('an agent lost');
+        } else seen.add('refused');
+      }
+      expect(hashState(one)).toBe(hashState(each));
+      // One copy of each register for all of them, and one more for each agent who is gone.
+      expect(copies.settlements.size).toBeLessThanOrEqual(2);
+      expect(copies.factions.size).toBeLessThanOrEqual(2);
+      expect(copies.agents.size).toBeLessThanOrEqual(2 + gone);
+    }
+    // Nothing was left untried: every order, both outcomes of the actions, and refusals.
+    for (const what of [
+      'RecruitAgent',
+      'SetAgentTask',
+      'MoveAgent',
+      'refused',
+      'an agent lost',
+      ...AGENT_KINDS.flatMap((k) => AGENT_ACTIONS[k]).flatMap((x) => [`${x} true`, `${x} false`]),
+    ])
+      expect([...seen]).toContain(what);
+  });
+
+  it('those who finish their training together enter service as one after another', () => {
+    const { s, f, e } = busy();
+    freeze(s);
+    const trained = [f, e].flatMap((owner) =>
+      settlementsOf(s.settlements, owner)
+        .filter((id) => world.settlementTile[id] !== undefined)
+        .flatMap((settlementId, i) =>
+          AGENT_KINDS.slice(i % 4).map((kind) => ({ owner, settlementId, kind })),
+        ),
+    );
+    expect(trained.length).toBeGreaterThan(9);
+    let one: GameState = s;
+    const events = [];
+    for (const t of trained) {
+      const r = enrolAgent(world, one, t.owner, t.settlementId, t.kind);
+      one = r.state;
+      events.push(...r.events);
+    }
+    const all = enrolAgents(world, s, trained);
+    expect(all.events).toEqual(events);
+    expect(JSON.stringify(all.state)).toBe(JSON.stringify(one));
+    expect(all.state.meta.nextAgentId).toBe(s.meta.nextAgentId + trained.length);
+    expect(stableIds(all.state.agents)).toEqual(Object.keys(all.state.agents).sort());
+    // Nobody trained: the very same state.
+    expect(enrolAgents(world, s, []).state).toBe(s);
+  });
+
+  /** The clerics' step as it was: a copy of the agents, or of the towns, for every success. */
+  function tasksReference(start: GameState, rngIn: RngState): { state: GameState; copies: number } {
+    let s = start;
+    let rng = rngIn;
+    let copies = 0;
+    for (const w of clericWork(world, start))
+      for (const id of w.working) {
+        const agent = s.agents[id]!;
+        if (!agent.task) continue;
+        const est = clericTaskChance(world, s, agent, w.town, agent.task);
+        if ('reason' in est) continue;
+        let success: boolean;
+        [success, rng] = rollBp(rng, est.chance);
+        if (!success) continue;
+        if (agent.task === 'calm') {
+          const turn = s.meta.turn;
+          const before = s.faith.calm[w.town] ?? [];
+          const after = [...before, turn + turnsForYears(world.faith.calmYears, s.meta.pacing)];
+          const st = s.settlements[w.town]!;
+          const more = calmBpOf(world.faith, after, turn) - calmBpOf(world.faith, before, turn);
+          const eased = { ...st, holyOrderBp: (st.holyOrderBp ?? 0) + more };
+          s = {
+            ...s,
+            settlements: { ...s.settlements, [w.town]: eased },
+            faith: { ...s.faith, calm: { ...s.faith.calm, [w.town]: after } },
+          };
+          copies++;
+        } else if (s.faith.movements.some((m) => m.towns[w.town] !== undefined)) {
+          const movements = s.faith.movements.map((m) => {
+            const { [w.town]: support, ...rest } = m.towns;
+            if (support === undefined) return m;
+            const left = support - world.faith.clericDebate;
+            return { ...m, towns: left > 0 ? { ...rest, [w.town]: left } : rest };
+          });
+          s = { ...s, faith: { ...s.faith, movements } };
+        }
+        let gain: boolean;
+        [gain, rng] = rollBp(rng, world.agents.skillGainBp);
+        if (gain && agent.skill < 10) {
+          s = { ...s, agents: { ...s.agents, [id]: { ...agent, skill: agent.skill + 1 } } };
+          copies++;
+        }
+      }
+    return { state: s, copies };
+  }
+
+  it('the clerics’ standing tasks share one copy of the towns and one of the agents', () => {
+    const s0 = startOf(6);
+    const agents: Record<string, AgentState> = { ...s0.agents };
+    const settlements = { ...s0.settlements };
+    let n = 0;
+    for (const id of stableIds(s0.settlements)) {
+      const st = s0.settlements[id]!;
+      const at = world.settlementTile[id];
+      const faith = religionOf(world, s0, st.owner);
+      if (at === undefined || !faith || st.owner === 'independent') continue;
+      const chain = stableIds(world.buildings).find(
+        (b) =>
+          world.buildings[b]!.category === 'religion' &&
+          world.buildings[b]!.requiresReligion === faith,
+      );
+      settlements[id] = {
+        ...st,
+        religion: { [faith]: 10000 },
+        buildings: { ...st.buildings, ...(chain ? { [chain]: 2 } : {}) },
+      };
+      for (let k = 0; k < 3; k++) {
+        const cid = `cleric_${String(++n).padStart(4, '0')}`;
+        agents[cid] = {
+          id: cid,
+          owner: st.owner,
+          kind: 'cleric',
+          name: cid,
+          skill: 4 + k,
+          tile: at,
+          movement: 0,
+          task: (n + k) % 3 ? 'calm' : 'spread',
+          ...YEARS,
+        };
+      }
+    }
+    const town = clericWork(world, { ...s0, settlements, agents })[0]!.town;
+    let s = { ...s0, settlements, agents } as GameState;
+    s = beginMovement(s, world.movementDefs[0]!.id, town, 60);
+    freeze(s);
+    let most = 0;
+    for (let seed = 1; seed <= 10; seed++) {
+      const want = tasksReference(s, seedRng(seed));
+      const got = clericTasks(world, s, seedRng(seed));
+      expect(JSON.stringify(got.state)).toBe(JSON.stringify(want.state));
+      most = Math.max(most, want.copies);
+      for (const f of stableIds(s.factions)) {
+        expect(agentsOf(got.state.agents, f)).toEqual(agentsOf(s.agents, f));
+        expect(settlementsOf(got.state.settlements, f)).toEqual(settlementsOf(s.settlements, f));
+      }
+    }
+    expect(most).toBeGreaterThan(20);
+    // Nobody has a task: the very same state.
+    const idle = Object.fromEntries(
+      stableIds(s.agents).map((id) => {
+        const { task: _none, ...rest } = s.agents[id]!;
+        void _none;
+        return [id, rest];
+      }),
+    );
+    const quiet: GameState = { ...s, agents: idle };
+    expect(clericTasks(world, quiet, seedRng(1)).state).toBe(quiet);
   });
 });

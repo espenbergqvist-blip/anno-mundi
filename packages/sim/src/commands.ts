@@ -71,8 +71,8 @@ import {
   type PostCommand,
 } from './characters/posts.ts';
 import type { GameState } from './state.ts';
-import { replacedOne, sameKeysAs } from './util/sortedIds.ts';
-import { replacedInPlace } from './indexes.ts';
+import { sameKeysAs } from './util/sortedIds.ts';
+import { withEntry } from './indexes.ts';
 import {
   type FaithRuling,
   FaithRulingSchema,
@@ -388,8 +388,11 @@ export function applyCommand(
  * Commands applied one after another in one call (speed pass, December 2026). The first economy
  * command of a batch copies the settlements and factions records, as every command used to (two
  * copies of 1,500 and 130 entries); those copies belong to the batch, nothing outside has seen
- * them, so the batch's later economy commands write into them directly. The state handed to the
- * batch is never touched, and the result is the same state, value for value.
+ * them, so the batch's later economy commands write into them directly (`withEntry`). The state
+ * handed to the batch is never touched, and the result is the same state, value for value.
+ * (Speed pass 5: the agents' orders do the same, with the record of the agents too. The armies are
+ * never written into: a battle's armies are compared with those before it, and the route search
+ * knows its dead ends by the armies record.)
  */
 export interface CommandBatch {
   /** Records created by this batch and still private to it. */
@@ -410,30 +413,12 @@ function applyEconomyCommand(
   const faction = state.factions[cmd.factionId]!;
   const withChanges = (settlement: typeof st, treasuryDelta: number): GameState => {
     const paid = { ...faction, treasury: faction.treasury + treasuryDelta };
-    if (batch && batch.own.has(state.settlements) && batch.own.has(state.factions)) {
-      // Both records are this batch's own copies: write in place, and drop whatever was worked
-      // out from their old contents.
-      (state.settlements as Record<string, typeof st>)[cmd.settlementId] = settlement;
-      (state.factions as Record<string, typeof faction>)[cmd.factionId] = paid;
-      replacedInPlace(state.settlements, cmd.settlementId, st);
-      replacedInPlace(state.factions, cmd.factionId, faction);
-      return state;
-    }
-    const settlements = replacedOne(
-      { ...state.settlements, [cmd.settlementId]: settlement },
-      state.settlements,
-      cmd.settlementId,
-    );
-    const factions = replacedOne(
-      { ...state.factions, [cmd.factionId]: paid },
-      state.factions,
-      cmd.factionId,
-    );
-    if (batch) {
-      batch.own.add(settlements);
-      batch.own.add(factions);
-    }
-    return { ...state, settlements, factions };
+    const settlements = withEntry(state.settlements, cmd.settlementId, settlement, batch);
+    const factions = withEntry(state.factions, cmd.factionId, paid, batch);
+    // (Both the batch's own: they were written into, and the state holds the change already.)
+    return settlements === state.settlements && factions === state.factions
+      ? state
+      : { ...state, settlements, factions };
   };
   switch (cmd.type) {
     case 'SetTaxRate':
