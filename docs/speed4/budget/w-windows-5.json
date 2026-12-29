@@ -1,0 +1,832 @@
+[
+ {
+  "part": "windows",
+  "game": "late-5",
+  "name": "open family (first)",
+  "round": 0,
+  "ms": 31.8,
+  "settledMs": 23.4,
+  "commits": 3,
+  "worstTaskMs": 0,
+  "requests": [
+   {
+    "name": "court",
+    "ms": 13,
+    "unpackMs": 0
+   }
+  ]
+ },
+ {
+  "part": "windows",
+  "game": "late-5",
+  "name": "scroll family",
+  "round": 0,
+  "ms": null,
+  "settledMs": null,
+  "extra": {
+   "pictures": 135,
+   "perSecond": 60,
+   "middleMs": 16.7,
+   "p95Ms": 16.7,
+   "worstMs": 16.8,
+   "over25": 0,
+   "over50": 0,
+   "workMs": 2.5,
+   "workWorstMs": 5.4,
+   "redraws": 2,
+   "asks": 0,
+   "nodes": 79
+  }
+ },
+ {
+  "part": "windows",
+  "game": "late-5",
+  "name": "close family",
+  "round": 0,
+  "ms": 11.8,
+  "settledMs": 11.3,
+  "commits": 2,
+  "worstTaskMs": 0,
+  "requests": []
+ },
+ {
+  "part": "windows",
+  "game": "late-5",
+  "name": "open family",
+  "round": 1,
+  "ms": 30.9,
+  "settledMs": 17.1,
+  "commits": 2,
+  "worstTaskMs": 0,
+  "requests": [
+   {
+    "name": "court",
+    "ms": 14,
+    "unpackMs": 0.1
+   }
+  ]
+ },
+ {
+  "part": "windows",
+  "game": "late-5",
+  "name": "close family",
+  "round": 1,
+  "ms": 14.2,
+  "settledMs": 14.2,
+  "commits": 2,
+  "worstTaskMs": 0,
+  "requests": []
+ },
+ {
+  "part": "windows",
+  "game": "late-5",
+  "name": "open technology (first)",
+  "round": 0,
+  "ms": 31.3,
+  "settledMs": 17.6,
+  "commits": 2,
+  "worstTaskMs": 0,
+  "requests": [
+   {
+    "name": "tech",
+    "ms": 13,
+    "unpackMs": 0.1
+   }
+  ]
+ },
+ {
+  "part": "windows",
+  "game": "late-5",
+  "name": "scroll technology",
+  "round": 0,
+  "ms": null,
+  "settledMs": null,
+  "extra": {
+   "pictures": 131,
+   "perSecond": 53.4,
+   "middleMs": 16.7,
+   "p95Ms": 33.3,
+   "worstMs": 100,
+   "over25": 9,
+   "over50": 2,
+   "workMs": 2.7,
+   "workWorstMs": 7.5,
+   "redraws": 0,
+   "asks": 0,
+   "nodes": 351
+  }
+ },
+ {
+  "part": "windows",
+  "game": "late-5",
+  "name": "close technology",
+  "round": 0,
+  "ms": 17.9,
+  "settledMs": 17.7,
+  "commits": 2,
+  "worstTaskMs": 0,
+  "requests": []
+ },
+ {
+  "part": "windows",
+  "game": "late-5",
+  "name": "open technology",
+  "round": 1,
+  "ms": 30.6,
+  "settledMs": 16.3,
+  "commits": 2,
+  "worstTaskMs": 0,
+  "requests": [
+   {
+    "name": "tech",
+    "ms": 13,
+    "unpackMs": 0
+   }
+  ]
+ },
+ {
+  "part": "windows",
+  "game": "late-5",
+  "name": "close technology",
+  "round": 1,
+  "ms": 18.9,
+  "settledMs": 18.7,
+  "commits": 2,
+  "worstTaskMs": 0,
+  "requests": []
+ },
+ {
+  "part": "windows",
+  "game": "late-5",
+  "name": "open ambitions (first)",
+  "round": 0,
+  "ms": 30.8,
+  "settledMs": 16,
+  "commits": 2,
+  "worstTaskMs": 0,
+  "requests": [
+   {
+    "name": "ambitions",
+    "ms": 13,
+    "unpackMs": 0.1
+   }
+  ]
+ },
+ {
+  "part": "windows",
+  "game": "late-5",
+  "name": "scroll ambitions",
+  "round": 0,
+  "ms": null,
+  "settledMs": null,
+  "extra": {
+   "pictures": 136,
+   "perSecond": 60,
+   "middleMs": 16.7,
+   "p95Ms": 16.8,
+   "worstMs": 16.8,
+   "over25": 0,
+   "over50": 0,
+   "workMs": 2.6,
+   "workWorstMs": 4.4,
+   "redraws": 0,
+   "asks": 0,
+   "nodes": 105
+  }
+ },
+ {
+  "part": "windows",
+  "game": "late-5",
+  "name": "close ambitions",
+  "round": 0,
+  "ms": 13.6,
+  "settledMs": 13.5,
+  "commits": 2,
+  "worstTaskMs": 0,
+  "requests": []
+ },
+ {
+  "part": "windows",
+  "game": "late-5",
+  "name": "open ambitions",
+  "round": 1,
+  "ms": 30.9,
+  "settledMs": 18.2,
+  "commits": 2,
+  "worstTaskMs": 0,
+  "requests": [
+   {
+    "name": "ambitions",
+    "ms": 15,
+    "unpackMs": 0.1
+   }
+  ]
+ },
+ {
+  "part": "windows",
+  "game": "late-5",
+  "name": "close ambitions",
+  "round": 1,
+  "ms": 20.8,
+  "settledMs": 20.8,
+  "commits": 2,
+  "worstTaskMs": 0,
+  "requests": []
+ },
+ {
+  "part": "windows",
+  "game": "late-5",
+  "name": "open religion (first)",
+  "round": 0,
+  "ms": 30.8,
+  "settledMs": 26,
+  "commits": 3,
+  "worstTaskMs": 0,
+  "requests": [
+   {
+    "name": "religion",
+    "ms": 13,
+    "unpackMs": 0.2
+   },
+   {
+    "name": "religion",
+    "ms": 6,
+    "unpackMs": 0
+   }
+  ]
+ },
+ {
+  "part": "windows",
+  "game": "late-5",
+  "name": "scroll religion",
+  "round": 0,
+  "ms": null,
+  "settledMs": null,
+  "extra": {
+   "pictures": 130,
+   "perSecond": 54.5,
+   "middleMs": 16.7,
+   "p95Ms": 33.4,
+   "worstMs": 33.4,
+   "over25": 13,
+   "over50": 0,
+   "workMs": 2.9,
+   "workWorstMs": 6.2,
+   "redraws": 0,
+   "asks": 0,
+   "nodes": 320
+  }
+ },
+ {
+  "part": "windows",
+  "game": "late-5",
+  "name": "close religion",
+  "round": 0,
+  "ms": 10.5,
+  "settledMs": 10.2,
+  "commits": 3,
+  "worstTaskMs": 0,
+  "requests": []
+ },
+ {
+  "part": "windows",
+  "game": "late-5",
+  "name": "open religion",
+  "round": 1,
+  "ms": 31.2,
+  "settledMs": 22.9,
+  "commits": 3,
+  "worstTaskMs": 0,
+  "requests": [
+   {
+    "name": "religion",
+    "ms": 14,
+    "unpackMs": 0.1
+   },
+   {
+    "name": "religion",
+    "ms": 3,
+    "unpackMs": 0.2
+   }
+  ]
+ },
+ {
+  "part": "windows",
+  "game": "late-5",
+  "name": "close religion",
+  "round": 1,
+  "ms": 14.7,
+  "settledMs": 14.6,
+  "commits": 3,
+  "worstTaskMs": 0,
+  "requests": []
+ },
+ {
+  "part": "windows",
+  "game": "late-5",
+  "name": "open wonders (first)",
+  "round": 0,
+  "ms": 31.8,
+  "settledMs": 114.2,
+  "commits": 5,
+  "worstTaskMs": 0,
+  "requests": [
+   {
+    "name": "wonders",
+    "ms": 13,
+    "unpackMs": 0.4
+   },
+   {
+    "name": "wonders",
+    "ms": 5,
+    "unpackMs": 0.4
+   }
+  ]
+ },
+ {
+  "part": "windows",
+  "game": "late-5",
+  "name": "scroll wonders",
+  "round": 0,
+  "ms": null,
+  "settledMs": null,
+  "extra": {
+   "pictures": 128,
+   "perSecond": 55.2,
+   "middleMs": 16.7,
+   "p95Ms": 33.3,
+   "worstMs": 50,
+   "over25": 10,
+   "over50": 0,
+   "workMs": 1.7,
+   "workWorstMs": 5.1,
+   "redraws": 55,
+   "asks": 0,
+   "nodes": 936
+  }
+ },
+ {
+  "part": "windows",
+  "game": "late-5",
+  "name": "close wonders",
+  "round": 0,
+  "ms": 14.1,
+  "settledMs": 13.6,
+  "commits": 2,
+  "worstTaskMs": 0,
+  "requests": []
+ },
+ {
+  "part": "windows",
+  "game": "late-5",
+  "name": "open wonders",
+  "round": 1,
+  "ms": 35.1,
+  "settledMs": 53,
+  "commits": 5,
+  "worstTaskMs": 0,
+  "requests": [
+   {
+    "name": "wonders",
+    "ms": 15,
+    "unpackMs": 0.4
+   },
+   {
+    "name": "wonders",
+    "ms": 6,
+    "unpackMs": 0.4
+   }
+  ]
+ },
+ {
+  "part": "windows",
+  "game": "late-5",
+  "name": "close wonders",
+  "round": 1,
+  "ms": 9.7,
+  "settledMs": 9,
+  "commits": 2,
+  "worstTaskMs": 0,
+  "requests": []
+ },
+ {
+  "part": "windows",
+  "game": "late-5",
+  "name": "open ledger (first)",
+  "round": 0,
+  "ms": 31.1,
+  "settledMs": 16.4,
+  "commits": 2,
+  "worstTaskMs": 0,
+  "requests": [
+   {
+    "name": "ledgerOf",
+    "ms": 13,
+    "unpackMs": 0
+   }
+  ]
+ },
+ {
+  "part": "windows",
+  "game": "late-5",
+  "name": "scroll ledger",
+  "round": 0,
+  "ms": null,
+  "settledMs": null,
+  "extra": {
+   "pictures": 142,
+   "perSecond": 60,
+   "middleMs": 16.7,
+   "p95Ms": 16.7,
+   "worstMs": 16.8,
+   "over25": 0,
+   "over50": 0,
+   "workMs": 2.5,
+   "workWorstMs": 5,
+   "redraws": 0,
+   "asks": 0,
+   "nodes": 17
+  }
+ },
+ {
+  "part": "windows",
+  "game": "late-5",
+  "name": "close ledger",
+  "round": 0,
+  "ms": 11.8,
+  "settledMs": 11.7,
+  "commits": 2,
+  "worstTaskMs": 0,
+  "requests": []
+ },
+ {
+  "part": "windows",
+  "game": "late-5",
+  "name": "open ledger",
+  "round": 1,
+  "ms": 31.2,
+  "settledMs": 15.5,
+  "commits": 2,
+  "worstTaskMs": 0,
+  "requests": [
+   {
+    "name": "ledgerOf",
+    "ms": 13,
+    "unpackMs": 0
+   }
+  ]
+ },
+ {
+  "part": "windows",
+  "game": "late-5",
+  "name": "close ledger",
+  "round": 1,
+  "ms": 11.5,
+  "settledMs": 11.4,
+  "commits": 2,
+  "worstTaskMs": 0,
+  "requests": []
+ },
+ {
+  "part": "windows",
+  "game": "late-5",
+  "name": "open chronicle (first)",
+  "round": 0,
+  "ms": 33.4,
+  "settledMs": 17.7,
+  "commits": 2,
+  "worstTaskMs": 0,
+  "requests": [
+   {
+    "name": "chronicleOf",
+    "ms": 14,
+    "unpackMs": 0
+   }
+  ]
+ },
+ {
+  "part": "windows",
+  "game": "late-5",
+  "name": "scroll chronicle",
+  "round": 0,
+  "ms": null,
+  "settledMs": null,
+  "extra": {
+   "pictures": 138,
+   "perSecond": 60,
+   "middleMs": 16.7,
+   "p95Ms": 16.8,
+   "worstMs": 16.8,
+   "over25": 0,
+   "over50": 0,
+   "workMs": 2.6,
+   "workWorstMs": 4.6,
+   "redraws": 0,
+   "asks": 0,
+   "nodes": 17
+  }
+ },
+ {
+  "part": "windows",
+  "game": "late-5",
+  "name": "close chronicle",
+  "round": 0,
+  "ms": 13.2,
+  "settledMs": 13.1,
+  "commits": 2,
+  "worstTaskMs": 0,
+  "requests": []
+ },
+ {
+  "part": "windows",
+  "game": "late-5",
+  "name": "open chronicle",
+  "round": 1,
+  "ms": 30.3,
+  "settledMs": 18.5,
+  "commits": 2,
+  "worstTaskMs": 0,
+  "requests": [
+   {
+    "name": "chronicleOf",
+    "ms": 16,
+    "unpackMs": 0.1
+   }
+  ]
+ },
+ {
+  "part": "windows",
+  "game": "late-5",
+  "name": "close chronicle",
+  "round": 1,
+  "ms": 19.6,
+  "settledMs": 19.4,
+  "commits": 2,
+  "worstTaskMs": 0,
+  "requests": []
+ },
+ {
+  "part": "windows",
+  "game": "late-5",
+  "name": "open diplomacy (first)",
+  "round": 0,
+  "ms": 59.1,
+  "settledMs": 60.2,
+  "commits": 5,
+  "worstTaskMs": 0,
+  "requests": [
+   {
+    "name": "relations",
+    "ms": 14,
+    "unpackMs": 0
+   },
+   {
+    "name": "offers",
+    "ms": 2,
+    "unpackMs": 0
+   },
+   {
+    "name": "sanctioned",
+    "ms": 2,
+    "unpackMs": 0.4
+   }
+  ]
+ },
+ {
+  "part": "windows",
+  "game": "late-5",
+  "name": "scroll diplomacy",
+  "round": 0,
+  "ms": null,
+  "settledMs": null,
+  "extra": {
+   "pictures": 138,
+   "perSecond": 60,
+   "middleMs": 16.7,
+   "p95Ms": 16.7,
+   "worstMs": 16.8,
+   "over25": 0,
+   "over50": 0,
+   "workMs": 2.7,
+   "workWorstMs": 4.8,
+   "redraws": 0,
+   "asks": 0,
+   "nodes": 1669
+  }
+ },
+ {
+  "part": "windows",
+  "game": "late-5",
+  "name": "close diplomacy",
+  "round": 0,
+  "ms": 10.7,
+  "settledMs": 10.7,
+  "commits": 2,
+  "worstTaskMs": 0,
+  "requests": []
+ },
+ {
+  "part": "windows",
+  "game": "late-5",
+  "name": "open diplomacy",
+  "round": 1,
+  "ms": 36.8,
+  "settledMs": 37.2,
+  "commits": 5,
+  "worstTaskMs": 0,
+  "requests": [
+   {
+    "name": "relations",
+    "ms": 17,
+    "unpackMs": 0.1
+   },
+   {
+    "name": "offers",
+    "ms": 2,
+    "unpackMs": 0
+   },
+   {
+    "name": "sanctioned",
+    "ms": 1,
+    "unpackMs": 0.4
+   }
+  ]
+ },
+ {
+  "part": "windows",
+  "game": "late-5",
+  "name": "close diplomacy",
+  "round": 1,
+  "ms": 17.4,
+  "settledMs": 17.3,
+  "commits": 2,
+  "worstTaskMs": 0,
+  "requests": []
+ },
+ {
+  "part": "windows",
+  "game": "late-5",
+  "name": "open encyclopedia (first)",
+  "round": 0,
+  "ms": 24,
+  "settledMs": 23.8,
+  "commits": 2,
+  "worstTaskMs": 0,
+  "requests": []
+ },
+ {
+  "part": "windows",
+  "game": "late-5",
+  "name": "scroll encyclopedia",
+  "round": 0,
+  "ms": null,
+  "settledMs": null,
+  "extra": {
+   "pictures": 136,
+   "perSecond": 55.5,
+   "middleMs": 16.7,
+   "p95Ms": 33.3,
+   "worstMs": 33.4,
+   "over25": 11,
+   "over50": 0,
+   "workMs": 2.7,
+   "workWorstMs": 5.6,
+   "redraws": 0,
+   "asks": 0,
+   "nodes": 2882
+  }
+ },
+ {
+  "part": "windows",
+  "game": "late-5",
+  "name": "close encyclopedia",
+  "round": 0,
+  "ms": 18.7,
+  "settledMs": 18.6,
+  "commits": 2,
+  "worstTaskMs": 0,
+  "requests": []
+ },
+ {
+  "part": "windows",
+  "game": "late-5",
+  "name": "open encyclopedia",
+  "round": 1,
+  "ms": 25.9,
+  "settledMs": 25.6,
+  "commits": 2,
+  "worstTaskMs": 0,
+  "requests": []
+ },
+ {
+  "part": "windows",
+  "game": "late-5",
+  "name": "close encyclopedia",
+  "round": 1,
+  "ms": 12.9,
+  "settledMs": 12.7,
+  "commits": 2,
+  "worstTaskMs": 0,
+  "requests": []
+ },
+ {
+  "part": "windows",
+  "game": "late-5",
+  "name": "open settings (first)",
+  "round": 0,
+  "ms": 15.2,
+  "settledMs": 15.1,
+  "commits": 2,
+  "worstTaskMs": 0,
+  "requests": []
+ },
+ {
+  "part": "windows",
+  "game": "late-5",
+  "name": "scroll settings",
+  "round": 0,
+  "ms": null,
+  "settledMs": null,
+  "extra": {
+   "pictures": 140,
+   "perSecond": 60,
+   "middleMs": 16.7,
+   "p95Ms": 16.8,
+   "worstMs": 16.8,
+   "over25": 0,
+   "over50": 0,
+   "workMs": 2.4,
+   "workWorstMs": 5.2,
+   "redraws": 0,
+   "asks": 0,
+   "nodes": 51
+  }
+ },
+ {
+  "part": "windows",
+  "game": "late-5",
+  "name": "close settings",
+  "round": 0,
+  "ms": 12.6,
+  "settledMs": 12.4,
+  "commits": 2,
+  "worstTaskMs": 0,
+  "requests": []
+ },
+ {
+  "part": "windows",
+  "game": "late-5",
+  "name": "open settings",
+  "round": 1,
+  "ms": 15.1,
+  "settledMs": 15,
+  "commits": 2,
+  "worstTaskMs": 0,
+  "requests": []
+ },
+ {
+  "part": "windows",
+  "game": "late-5",
+  "name": "close settings",
+  "round": 1,
+  "ms": 11.8,
+  "settledMs": 11.7,
+  "commits": 2,
+  "worstTaskMs": 0,
+  "requests": []
+ },
+ {
+  "part": "windows",
+  "game": "late-5",
+  "name": "open the realm list",
+  "round": 0,
+  "ms": 21.6,
+  "settledMs": 22.7,
+  "commits": 3,
+  "worstTaskMs": 0,
+  "requests": [
+   {
+    "name": "outliner",
+    "ms": 16,
+    "unpackMs": 0.1
+   }
+  ]
+ },
+ {
+  "part": "windows",
+  "game": "late-5",
+  "name": "open the realm list",
+  "round": 1,
+  "ms": 17.5,
+  "settledMs": 19.3,
+  "commits": 3,
+  "worstTaskMs": 0,
+  "requests": [
+   {
+    "name": "outliner",
+    "ms": 11,
+    "unpackMs": 0.2
+   }
+  ]
+ }
+]

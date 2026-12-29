@@ -1,0 +1,811 @@
+[
+ {
+  "part": "load",
+  "game": "late-150",
+  "name": "load a save",
+  "round": 0,
+  "ms": 794.5,
+  "settledMs": 853.9,
+  "commits": 4,
+  "worstTaskMs": 304,
+  "requests": [
+   {
+    "name": "load",
+    "ms": 356,
+    "unpackMs": 0.5
+   },
+   {
+    "name": "townLooks",
+    "ms": 337,
+    "unpackMs": 0.3
+   },
+   {
+    "name": "roads",
+    "ms": 386,
+    "unpackMs": 0.5
+   },
+   {
+    "name": "tradeRoutes",
+    "ms": 386,
+    "unpackMs": 0.1
+   },
+   {
+    "name": "stories",
+    "ms": 98,
+    "unpackMs": 0
+   },
+   {
+    "name": "advisor",
+    "ms": 101,
+    "unpackMs": 0
+   },
+   {
+    "name": "armies",
+    "ms": 101,
+    "unpackMs": 0
+   },
+   {
+    "name": "agents",
+    "ms": 102,
+    "unpackMs": 0
+   },
+   {
+    "name": "fog",
+    "ms": 115,
+    "unpackMs": 0.1
+   },
+   {
+    "name": "outliner",
+    "ms": 134,
+    "unpackMs": 0
+   }
+  ],
+  "split": {
+   "ms": 794.5,
+   "settledMs": 853.9,
+   "waitedFor": {
+    "page: map drawing": 395.3,
+    "nothing running": 277.4,
+    "page: browser": 32.9,
+    "page: layout": 28.3,
+    "page: 2D map drawing": 15.4,
+    "page: sound": 9.7,
+    "page: clearing memory": 8.4,
+    "page: painting": 8.3,
+    "page: windows": 7.2,
+    "page: React": 6.4,
+    "page: page logic": 5,
+    "page: copying": 0.3
+   },
+   "after": {
+    "page: map drawing": 32.4,
+    "page: 2D map drawing": 17.2,
+    "page: React": 3.4,
+    "page: layout": 2.3,
+    "page: clearing memory": 1.4,
+    "page: painting": 1.3,
+    "page: windows": 0.9,
+    "page: browser": 0.5,
+    "page: page logic": 0.1
+   },
+   "page": {
+    "map drawing": 395.3,
+    "idle": 283.9,
+    "browser": 32.9,
+    "layout": 28.3,
+    "2D map drawing": 15.4,
+    "sound": 9.7,
+    "clearing memory": 8.4,
+    "painting": 8.3,
+    "windows": 7.2,
+    "React": 6.4,
+    "page logic": 5,
+    "copying": 0.3
+   },
+   "worker": {
+    "idle": 794.5
+   },
+   "explainedPct": 65,
+   "workerTree": [],
+   "pageTop": [
+    [
+     "(unnamed) [app/src/App.tsx]",
+     359.8
+    ],
+    [
+     "performWorkUntilDeadline [~scheduler/cjs/scheduler.production.js]",
+     293.8
+    ],
+    [
+     "performWorkOnRoot [~react-dom/cjs/react-dom-client.production.js]",
+     293.4
+    ],
+    [
+     "performWorkOnRootViaSchedulerTask [~react-dom/cjs/react-dom-client.production.js]",
+     293.4
+    ],
+    [
+     "commitRoot [~react-dom/cjs/react-dom-client.production.js]",
+     279.8
+    ],
+    [
+     "completeRoot [~react-dom/cjs/react-dom-client.production.js]",
+     279.8
+    ],
+    [
+     "completeRootWhenReady [~react-dom/cjs/react-dom-client.production.js]",
+     279.8
+    ],
+    [
+     "performSyncWorkOnRoot [~react-dom/cjs/react-dom-client.production.js]",
+     278.5
+    ],
+    [
+     "flushSyncWorkAcrossRoots_impl [~react-dom/cjs/react-dom-client.production.js]",
+     278.5
+    ],
+    [
+     "flushSpawnedWork [~react-dom/cjs/react-dom-client.production.js]",
+     278.5
+    ],
+    [
+     "flushPassiveEffects [~react-dom/cjs/react-dom-client.production.js]",
+     277.4
+    ],
+    [
+     "flushPendingEffects [~react-dom/cjs/react-dom-client.production.js]",
+     277.4
+    ],
+    [
+     "commitHookEffectListMount [~react-dom/cjs/react-dom-client.production.js]",
+     277.2
+    ],
+    [
+     "commitPassiveMountOnFiber [~react-dom/cjs/react-dom-client.production.js]",
+     277.2
+    ],
+    [
+     "recursivelyTraversePassiveMountEffects [~react-dom/cjs/react-dom-client.production.js]",
+     277.2
+    ],
+    [
+     "refreshRivers [render3d/src/mapView3d.ts]",
+     237.2
+    ],
+    [
+     "setRivers [render3d/src/heights.ts]",
+     220.6
+    ],
+    [
+     "landHeight [render3d/src/landform.ts]",
+     116.7
+    ],
+    [
+     "frame [render3d/src/mapView3d.ts]",
+     100.6
+    ],
+    [
+     "stampRivers [render3d/src/riverNetwork.ts]",
+     61.4
+    ],
+    [
+     "sampleSmooth [render3d/src/landform.ts]",
+     58
+    ],
+    [
+     "render [render3d/src/post.ts]",
+     49.9
+    ],
+    [
+     "WebGLRenderer.render [~three/build/three.module.js]",
+     49.7
+    ],
+    [
+     "setMarkers [render3d/src/mapView3d.ts]",
+     43.9
+    ],
+    [
+     "setRealmColors [render3d/src/mapView3d.ts]",
+     39.1
+    ],
+    [
+     "renderScene [~three/build/three.module.js]",
+     31.7
+    ],
+    [
+     "renderObjects [~three/build/three.module.js]",
+     31.5
+    ],
+    [
+     "WebGLRenderer.renderBufferDirect [~three/build/three.module.js]",
+     31.4
+    ],
+    [
+     "renderObject [~three/build/three.module.js]",
+     31.4
+    ],
+    [
+     "buildBorders [render3d/src/borders.ts]",
+     31.2
+    ],
+    [
+     "buildRivers [render3d/src/riverNetwork.ts]",
+     30.6
+    ],
+    [
+     "townMood [render3d/src/townMood.ts]",
+     30.4
+    ],
+    [
+     "setProgram [~three/build/three.module.js]",
+     28.9
+    ],
+    [
+     "part [render3d/src/geometry.ts]",
+     21.2
+    ],
+    [
+     "WebGLProgram.getUniforms [~three/build/three.module.js]",
+     19.7
+    ],
+    [
+     "onFirstUse [~three/build/three.module.js]",
+     19.6
+    ],
+    [
+     "setFog [render3d/src/mapView3d.ts]",
+     18.1
+    ],
+    [
+     "drawMinimap [render3d/src/mapView3d.ts]",
+     17.7
+    ],
+    [
+     "drawMinimapBase [render/src/minimap.ts]",
+     17.2
+    ],
+    [
+     "refreshLandTextures [render3d/src/shore.ts]",
+     15.3
+    ],
+    [
+     "knownField [render/src/uncharted.ts]",
+     15.2
+    ],
+    [
+     "placeAll [render3d/src/mapView3d.ts]",
+     14.6
+    ],
+    [
+     "performUnitOfWork [~react-dom/cjs/react-dom-client.production.js]",
+     14.5
+    ],
+    [
+     "workLoopSync [~react-dom/cjs/react-dom-client.production.js]",
+     14.5
+    ],
+    [
+     "renderRootSync [~react-dom/cjs/react-dom-client.production.js]",
+     14.5
+    ]
+   ],
+   "workerTop": []
+  }
+ },
+ {
+  "part": "load",
+  "game": "late-150",
+  "name": "Continue from the title",
+  "round": 0,
+  "ms": 767.3,
+  "settledMs": 1505.7,
+  "commits": 7,
+  "worstTaskMs": 277,
+  "requests": [
+   {
+    "name": "load",
+    "ms": 366,
+    "unpackMs": 0.4
+   },
+   {
+    "name": "townLooks",
+    "ms": 300,
+    "unpackMs": 0.1
+   },
+   {
+    "name": "roads",
+    "ms": 343,
+    "unpackMs": 0.5
+   },
+   {
+    "name": "tradeRoutes",
+    "ms": 344,
+    "unpackMs": 0.1
+   },
+   {
+    "name": "stories",
+    "ms": 72,
+    "unpackMs": 0.1
+   },
+   {
+    "name": "advisor",
+    "ms": 72,
+    "unpackMs": 0
+   },
+   {
+    "name": "armies",
+    "ms": 72,
+    "unpackMs": 0.1
+   },
+   {
+    "name": "agents",
+    "ms": 73,
+    "unpackMs": 0
+   },
+   {
+    "name": "fog",
+    "ms": 85,
+    "unpackMs": 0
+   },
+   {
+    "name": "outliner",
+    "ms": 103,
+    "unpackMs": 0.2
+   }
+  ],
+  "idb": [
+   {
+    "op": "get",
+    "ms": 11.6,
+    "syncMs": 0
+   }
+  ],
+  "split": {
+   "ms": 767.2,
+   "settledMs": 1505.7,
+   "waitedFor": {
+    "page: map drawing": 332.9,
+    "worker: rules": 168.3,
+    "nothing running": 72.7,
+    "worker: checking data": 57.6,
+    "worker: answers": 29.2,
+    "worker: packing": 27,
+    "page: 2D map drawing": 16.2,
+    "page: browser": 15.7,
+    "page: clearing memory": 9,
+    "worker: clearing memory": 7.1,
+    "page: layout": 5.2,
+    "page: React": 4.9,
+    "page: page logic": 4.2,
+    "page: sound": 4.1,
+    "page: painting": 3.8,
+    "worker: copying": 3.4,
+    "page: windows": 3,
+    "worker: browser": 2.4,
+    "page: copying": 0.4
+   },
+   "after": {
+    "nothing running": 341.2,
+    "page: map drawing": 209,
+    "page: browser": 96.2,
+    "page: sound": 55.5,
+    "page: 2D map drawing": 16.3,
+    "page: painting": 5.8,
+    "page: layout": 5.3,
+    "page: React": 5.3,
+    "page: clearing memory": 2.5,
+    "page: windows": 0.9,
+    "page: page logic": 0.5
+   },
+   "page": {
+    "map drawing": 373.9,
+    "idle": 316.3,
+    "browser": 20.5,
+    "2D map drawing": 16.2,
+    "layout": 12.1,
+    "clearing memory": 9,
+    "painting": 8.2,
+    "sound": 5.2,
+    "React": 5,
+    "page logic": 4.2,
+    "windows": 3,
+    "copying": 0.4
+   },
+   "worker": {
+    "idle": 366.5,
+    "rules": 168.3,
+    "checking data": 57.6,
+    "answers": 29.2,
+    "packing": 27,
+    "clearing memory": 7.1,
+    "copying": 3.4,
+    "browser": 2.4
+   },
+   "explainedPct": 91,
+   "workerTree": [
+    "262.0 ms  load [app/src/worker.ts]",
+    "  128.0 ms  readSave [sim/src/save.ts]",
+    "    70.6 ms  hashState [sim/src/hash.ts]",
+    "      70.4 ms  walk [sim/src/hash.ts]",
+    "        69.3 ms  walk [sim/src/hash.ts]",
+    "          58.5 ms  walk [sim/src/hash.ts]",
+    "            30.1 ms  walk [sim/src/hash.ts]",
+    "    52.9 ms  safeParse [~zod/v4/classic/schemas.js]",
+    "      52.9 ms  (unnamed) [~zod/v4/core/parse.js]",
+    "        52.7 ms  wrapped [~zod/v4/core/memoizer.js]",
+    "          52.6 ms  inst._zod.parse [~zod/v4/core/schemas.js]",
+    "            51.7 ms  wrapped [~zod/v4/core/memoizer.js]",
+    "  58.5 ms  currentHash [app/src/worker.ts]",
+    "    58.5 ms  hashState [sim/src/hash.ts]",
+    "      58.5 ms  walk [sim/src/hash.ts]",
+    "        57.5 ms  walk [sim/src/hash.ts]",
+    "          47.3 ms  walk [sim/src/hash.ts]",
+    "  30.9 ms  view [app/src/worker.ts]"
+   ],
+   "pageTop": [
+    [
+     "(unnamed) [app/src/App.tsx]",
+     343.1
+    ],
+    [
+     "performWorkUntilDeadline [~scheduler/cjs/scheduler.production.js]",
+     279.6
+    ],
+    [
+     "frame [render3d/src/mapView3d.ts]",
+     273.4
+    ],
+    [
+     "(unnamed) [~react-dom/cjs/react-dom-client.production.js]",
+     269.8
+    ],
+    [
+     "flushPassiveEffects [~react-dom/cjs/react-dom-client.production.js]",
+     267.6
+    ],
+    [
+     "commitHookEffectListMount [~react-dom/cjs/react-dom-client.production.js]",
+     267.5
+    ],
+    [
+     "commitPassiveMountOnFiber [~react-dom/cjs/react-dom-client.production.js]",
+     267.5
+    ],
+    [
+     "recursivelyTraversePassiveMountEffects [~react-dom/cjs/react-dom-client.production.js]",
+     267.5
+    ],
+    [
+     "refreshRivers [render3d/src/mapView3d.ts]",
+     234.8
+    ],
+    [
+     "landHeight [render3d/src/landform.ts]",
+     161.6
+    ],
+    [
+     "render [render3d/src/post.ts]",
+     100.7
+    ],
+    [
+     "WebGLRenderer.render [~three/build/three.module.js]",
+     99.2
+    ],
+    [
+     "setRivers [render3d/src/heights.ts]",
+     98.9
+    ],
+    [
+     "work [render3d/src/roads.ts]",
+     92.7
+    ],
+    [
+     "drawSome [render3d/src/roads.ts]",
+     91.4
+    ],
+    [
+     "sampleSmooth [render3d/src/landform.ts]",
+     82.2
+    ],
+    [
+     "measureLevelsInSlices [audio/src/engine.ts]",
+     56.1
+    ],
+    [
+     "renderObjects [~three/build/three.module.js]",
+     44.7
+    ],
+    [
+     "renderScene [~three/build/three.module.js]",
+     44.7
+    ],
+    [
+     "renderObject [~three/build/three.module.js]",
+     44.6
+    ],
+    [
+     "WebGLRenderer.renderBufferDirect [~three/build/three.module.js]",
+     43.5
+    ],
+    [
+     "heightAt [render3d/src/heights.ts]",
+     40.1
+    ],
+    [
+     "setMarkers [render3d/src/mapView3d.ts]",
+     38.9
+    ],
+    [
+     "groundAt [render3d/src/heights.ts]",
+     38.2
+    ],
+    [
+     "setProgram [~three/build/three.module.js]",
+     35.2
+    ],
+    [
+     "setRealmColors [render3d/src/mapView3d.ts]",
+     31.7
+    ],
+    [
+     "projectObject [~three/build/three.module.js]",
+     29.5
+    ],
+    [
+     "townMood [render3d/src/townMood.ts]",
+     28.2
+    ],
+    [
+     "placeAll [render3d/src/mapView3d.ts]",
+     26
+    ],
+    [
+     "sampleGrid [render3d/src/landform.ts]",
+     24.4
+    ],
+    [
+     "roadColour [render3d/src/roads.ts]",
+     23.5
+    ],
+    [
+     "updateMatrixWorld [~three/build/three.core.js]",
+     22.2
+    ],
+    [
+     "manageChunks [render3d/src/mapView3d.ts]",
+     19.1
+    ],
+    [
+     "part [render3d/src/geometry.ts]",
+     19.1
+    ],
+    [
+     "onFirstUse [~three/build/three.module.js]",
+     18.1
+    ],
+    [
+     "WebGLProgram.getUniforms [~three/build/three.module.js]",
+     18.1
+    ],
+    [
+     "setFog [render3d/src/mapView3d.ts]",
+     17.9
+    ],
+    [
+     "drawMinimap [render3d/src/mapView3d.ts]",
+     17.8
+    ],
+    [
+     "drawMinimapBase [render/src/minimap.ts]",
+     16.3
+    ],
+    [
+     "knownField [render/src/uncharted.ts]",
+     15.7
+    ],
+    [
+     "armyModel [render3d/src/armies.ts]",
+     15.5
+    ],
+    [
+     "g.userData.build [render3d/src/armies.ts]",
+     15.5
+    ],
+    [
+     "computeBoundingSphere [~three/build/three.core.js]",
+     13.8
+    ],
+    [
+     "buildRivers [render3d/src/riverNetwork.ts]",
+     13.3
+    ],
+    [
+     "performWorkOnRoot [~react-dom/cjs/react-dom-client.production.js]",
+     12.7
+    ]
+   ],
+   "workerTop": [
+    [
+     "callback [~comlink/dist/esm/comlink.mjs]",
+     282.3
+    ],
+    [
+     "load [app/src/worker.ts]",
+     262
+    ],
+    [
+     "hashState [sim/src/hash.ts]",
+     129.1
+    ],
+    [
+     "walk [sim/src/hash.ts]",
+     129
+    ],
+    [
+     "readSave [sim/src/save.ts]",
+     128
+    ],
+    [
+     "currentHash [app/src/worker.ts]",
+     58.5
+    ],
+    [
+     "(unnamed) [~zod/v4/core/parse.js]",
+     57.2
+    ],
+    [
+     "safeParse [~zod/v4/classic/schemas.js]",
+     57.2
+    ],
+    [
+     "inst._zod.parse [~zod/v4/core/schemas.js]",
+     57.1
+    ],
+    [
+     "wrapped [~zod/v4/core/memoizer.js]",
+     55.1
+    ],
+    [
+     "feedText [sim/src/hash.ts]",
+     35.2
+    ],
+    [
+     "view [app/src/worker.ts]",
+     30.9
+    ],
+    [
+     "gunzipSync [~fflate/esm/browser.js]",
+     23.1
+    ],
+    [
+     "sortedIds [sim/src/util/sortedIds.ts]",
+     22.4
+    ],
+    [
+     "inContact [sim/src/diplomacy/reach.ts]",
+     21.7
+    ],
+    [
+     "(unnamed) [sim/src/diplomacy/reach.ts]",
+     21.7
+    ],
+    [
+     "contactsOf [sim/src/diplomacy/reach.ts]",
+     21.7
+    ],
+    [
+     "reachedBy [sim/src/diplomacy/reach.ts]",
+     21.7
+    ],
+    [
+     "computeReach [sim/src/diplomacy/reach.ts]",
+     20.5
+    ],
+    [
+     "feed [sim/src/hash.ts]",
+     20.1
+    ],
+    [
+     "inflt [~fflate/esm/browser.js]",
+     19.2
+    ],
+    [
+     "inst._zod.run [~zod/v4/core/schemas.js]",
+     14.8
+    ],
+    [
+     "nearOf [sim/src/diplomacy/reach.ts]",
+     14.2
+    ],
+    [
+     "advisor [app/src/worker.ts]",
+     10.4
+    ],
+    [
+     "characterView [app/src/workerCourt.ts]",
+     8.8
+    ],
+    [
+     "pickCounsellor [app/src/advisor.ts]",
+     8.7
+    ],
+    [
+     "runChecks [~zod/v4/core/schemas.js]",
+     8.1
+    ],
+    [
+     "plain [sim/src/hash.ts]",
+     4.5
+    ],
+    [
+     "(unnamed) [sim/src/save.ts]",
+     4.4
+    ],
+    [
+     "knownOrders [sim/src/save.ts]",
+     4.4
+    ],
+    [
+     "(unnamed) [app/src/worker.ts]",
+     4.4
+    ],
+    [
+     "generateFastpass [~zod/v4/core/schemas.js]",
+     4.3
+    ],
+    [
+     "distanceKm [sim/src/diplomacy/reach.ts]",
+     4.3
+    ],
+    [
+     "quotedKey [sim/src/hash.ts]",
+     4.2
+    ],
+    [
+     "strFromU8 [~fflate/esm/browser.js]",
+     4
+    ],
+    [
+     "tradeLinks [sim/src/economy/formulas.ts]",
+     3.3
+    ],
+    [
+     "buildOptions [sim/src/economy/eligibility.ts]",
+     3
+    ],
+    [
+     "outliner [app/src/worker.ts]",
+     2.8
+    ],
+    [
+     "compile [~zod/v4/core/doc.js]",
+     2.7
+    ],
+    [
+     "(unnamed) [sim/src/economy/eligibility.ts]",
+     2.5
+    ],
+    [
+     "isIdle [app/src/idle.ts]",
+     2.5
+    ],
+    [
+     "(unnamed) [~comlink/dist/esm/comlink.mjs]",
+     2.5
+    ],
+    [
+     "tradeRoutes [app/src/worker.ts]",
+     2.5
+    ],
+    [
+     "settlementIncomeYear [sim/src/economy/formulas.ts]",
+     2.4
+    ],
+    [
+     "(unnamed) [app/src/workerCourt.ts]",
+     2
+    ]
+   ]
+  }
+ }
+]

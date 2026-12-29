@@ -1,0 +1,246 @@
+{
+ "rules": {
+  "defects": [
+   {
+    "file": "packages/app/src/worker.ts",
+    "line": 1896,
+    "severity": "small",
+    "what": "The reach memory (diplomacy/reach.ts, kept by the settlements record) also depends on what realms know of the world, but it is not renewed when only that knowledge changes. The prepared turn now asks these questions on the turn-start settlements record before the player has finished. A prepared turn that is thrown away can therefore leave old reach answers behind for the real one. The outcome can then depend on whether half a second passed before a map trade.",
+    "scenario": "All of these are needed. The game has starting maps (limited knowledge). The player gives no order that copies the settlements record (building, recruiting, tax, governor). After 0.5 s the turn is prepared: the first computer realms with no economy order ask inContact(f, o), which stores reachedBy(o) on turnStart.settlements. The player then trades maps with P (ProposeDeal mapInfo). That changes state.knowledge and keeps the same settlements record. On End turn those first realms read P's reach from before the trade, so they may not count as in contact with P, for example for a marriage offer. The window closes at the first economy order of any realm, because that makes a new settlements record. The page's own diplomacy list already stored some of the same answers in the old version, so the prepared turn only widens an existing weakness. The game stays valid. In online play it could in principle make two computers differ.",
+    "evidence": "reach.ts:84-96 stores by state.settlements and faction only: `cache.get(state.settlements)`, `byState.get(faction)`. reach.ts:137 reads knownRealms(world, state, faction). deals.ts:491-494 (mapInfo) changes only relations and knowledge. worker.ts turnSteps starts every attempt from the same record: `const from = { world, start: turnStart, now: game(), orders: [...pending] }`. forgetAhead() drops the job but not what it stored about turnStart.settlements. I read this in the code and did not reproduce it.",
+    "sure": "possible",
+    "mend": "In turnSteps, start every attempt from a fresh settlements record, whether prepared or worked out at End turn: `start: { ...turnStart, settlements: sameKeysAs({ ...turnStart.settlements }, turnStart.settlements) }`. No attempt then sees reach stored by the page or by a discarded attempt. This can safely wait until after today's release. It changes which stored reach answers the turn sees, so re-run the fingerprint check with it."
+   }
+  ],
+  "checkedAndFine": [
+   "All of this is from reading only: I ran no tests. I found nothing in the rules or computer-player part that should stop the release.",
+   "pockets.ts and path.ts: whether a step is possible depends only on the tile stepped onto (stepCoster gives IMPASSABLE only for terrain without a standing land bridge; rivers, snow and roads only add cost) and on blocked(tile). A flood back from the goal is therefore an exact proof.",
+   "Remembered pockets after any change (treaties, passage, wars, armies moved, another save, another start tile): every tile beside the pocket that could ever open is in the fence and is asked again on each use, and opened ones are grown through. Tiles that closed since only make the pocket too large, which costs a search and never hides a route.",
+   "Pocket details: the start and its 8 neighbours are tested, an own army standing on the start does not matter, the goal is never blocked, columns wrap the same way as in the search, agents (rivers = false) never use pockets, and a flood or growth cut short by its limit is never treated as closed.",
+   "path.ts search budget: a search that runs out of budget still returns null as before, and the count of expanded tiles for routes that are found is unchanged. The SHUT stamp is safe because blocked() is constant within one search and the stamp number now rises by 3.",
+   "fleets.ts findSeaPath: the order, ties and costs (100/141) are the same. The goal is never stamped as expanded because the loop breaks first. A start tile on land skips the body-of-water test. Land bridges can only close water. The arrays are stamped per search and no pause falls inside a search.",
+   "fleetUpkeep blockades: the fleets do not change inside that loop, and asking the distance before the war gives the same answer.",
+   "formulas.ts tradeLinks: a land link needs steps <= max + min(own road, other road), so steps > max + own road can never pass; a sea link already needed an own port of at least 1 and no blockade. All the skipped cases ended in `continue` without side effects.",
+   "turn.ts standing marches (only human armies and rally troops use them much): moveArmy never edits the record it is given. A plain move is marked with replacedOne, and joining a garrison or merging makes an unmarked new record. Before the first march only movement is changed in place, not tile or owner. After the last march the record is copied before later steps write to it.",
+   "turn.ts building lists shared with the start state: finished buildings, demolition and sabotage all make a new list, and I found no place in sim or ai that edits one in place.",
+   "turn.ts register of people handed on uncopied in the middle of a year: every write to life.characters lies inside the New Year loop, and world events make their own copy.",
+   "keysWith after the New Year: all newcomers come from newCharacter and get consecutive ch_ numbers, and nobody is ever removed, so the list of joined ids is complete.",
+   "yearBook: the living are filtered again on each question, newcomers are taken up by number, parents never change during the year, and every sort ends on the id. isEligible needs a living person of the same realm, so leaving out the dead changes neither the pool nor the dice.",
+   "withPeople (adoption, marriage, assassination, story, pilgrimage, battle): it patches the lookup by realm when a bride changes court and adds a newly named captain. afterBattle reads its own changes first, so two sides changing people in one battle works.",
+   "postsOf: generals and governors are looked up by their own records. Batch edits in place go through replacedInPlace, no batch order changes a governor in place, and end-of-turn edits are followed by forgetIndexes or a new record. The army still comes before the town.",
+   "AssignGovernor and AssignGeneral given by a human: each step is a new record marked with the one entry changed, and the record it came from is no longer the turn's current one, so nothing edits it afterwards.",
+   "merchantTiles as counts: the patch handles two merchants on one tile, and the only user asks has().",
+   "Pauses in playTurn, planMilitary, planAgents and resolveTurn: they hold only private copies. The start state is never in the batch's own set, so page questions between pieces cannot see half-made records. The module-level search arrays are never held across a pause.",
+   "hashStateSteps: the running value is put back before each piece, and undefined fields and key order are handled as in hashState.",
+   "trespass.ts landInReach: it treats all land bridges as standing and uses the same 40 steps, so it can only be too large. landOpen depends on the region's owner alone, and the lowest free tile of the nearest ring is still chosen.",
+   "knowledge.ts inSight: it depends only on the map, the tile and the radius (well under 64 in use). Regions known square by square still go to squares, and learning is a union, so order does not matter.",
+   "traits.ts triggersOf: gains in the data are only +1 or -1, so nothing that used to roll a die is left out, and the order is kept. Offers keep their order too.",
+   "courtAi.ts bestFree: same skill order, ties to the lower id, the same people excluded for holding a post, and the same number of budget units spent.",
+   "save.ts readSave: the old save's own fingerprint is still checked before any migration, no migration reads stateHash, the new fingerprint is made after the last step, and the checked state is fingerprinted again. Damage is still caught, and saves of the current format are untouched.",
+   "Background save (worker.ts saveSteps with makeSave): the state is never edited, and the log, ledger, chronicle and scars are copied when the save is taken, so ending a turn while it is being packed cannot mix two turns."
+  ]
+ },
+ "app": {
+  "defects": [
+   {
+    "file": "packages/app/src/worker.ts",
+    "line": 2507,
+    "severity": "should be mended",
+    "what": "The autosave is now packed only in quiet moments, and an End turn that arrives while it is unfinished is worked out completely before the packing goes on. Quick End turns can therefore leave several autosaves unwritten. Before, each autosave was fully packed before the worker could start the next turn.",
+    "scenario": "Late game: the player ends several turns in quick succession, each time pressing End turn before the page's questions and the packing of the last save (about a third of a second of work, in 8 ms bites) are done. Each endTurn call runs straight through while the save of the turn before waits in `background.urgent`, so the queue grows. If the tab is closed, reloaded or runs out of memory then, none of the queued turns is in the browser's store, and Continue opens a turn several turns back. The milder form is ending one turn and closing the tab at once: the save now waits behind all the page's questions instead of being packed in one go. No save gets wrong contents and the order is kept. I have not measured how often a player is fast enough for a queue to form.",
+    "evidence": "worker.ts `save`: `later ? await background.add(job, true).result() : job.finish()`. `Background.wake` (background.ts line 90) does one 8 ms bite per `setTimeout(0)`. `endTurn`/`resolveTurn` (worker.ts line 1951) never look at the waiting saves. App.tsx line 1908 asks for the save with `later = true`, and `autosave()` can only write once that promise resolves.",
+    "sure": "likely",
+    "mend": "At the start of `resolveTurn` (and of `load`, `newGame` and `restore`), finish any save still waiting, for example with a `background.finishUrgent()` that runs every urgent job to its end. It costs nothing when the save is already done, and at most one packing time when the player is very quick."
+   },
+   {
+    "file": "packages/app/src/saves.ts",
+    "line": 140,
+    "severity": "small",
+    "what": "Two autosaves can now be handed to the page close together. The read-back check of the first can then find the second save in the 'autosave' slot and report that the autosave failed, although both were stored correctly.",
+    "scenario": "The player ends two turns quickly early in a game, so both packings are still waiting and finish one just after the other. While the main thread is busy drawing the new turn, both results queue up. `putAutosave(N)` opens its transaction and `putAutosave(N+1)` opens its own before N's has completed. N's read-back `getSave('autosave')` is queued behind N+1's write, reads the bytes of N+1, `sameBytes` is false, and the player sees the 'autosave failed' message. Nothing is lost, but the message is alarming.",
+    "evidence": "saves.ts `putAutosave`: `await tx.done; const back = await getSave(AUTOSAVE_SLOTS[0]); return !!back && sameBytes(back.bytes, save.bytes);`. App.tsx line 1610: `if (!stored) flash(t('status.autosaveFailed'))`. Before this change a whole turn was worked out between two packings, so the writes were far apart. Now both wait in the same urgent queue.",
+    "sure": "possible",
+    "mend": "Let the page write autosaves one after another by chaining the `putAutosave` calls on one promise. Finishing waiting saves before a turn is resolved (the mend above) also makes it practically impossible."
+   }
+  ],
+  "checkedAndFine": [
+   "Every place in worker.ts that replaces `current`, `turnStart`, `pending`, `seat` or `active` (newGame, command, debugWarnCrisis, endTurn hand-over, resolveTurn, setSeat, restore, load) calls `changed()` after setting them, so a prepared turn never outlives an order, another online player's order, a load or a new game.",
+   "Story choices, deals, policies and rally points all go through `worker.command`, so they throw the prepared turn away. A rejected order changes nothing and rightly keeps it. There is no separate undo in the worker.",
+   "Settings that reach the worker (colour-blind palette) change only colours, not the turn. addLedger, trails and scars are outside what the turn reads.",
+   "The prepared turn takes `world`, `turnStart`, `current` and a copy of `pending` when it begins. `pending` gets the policy orders only when End turn uses the result, so a discarded turn leaves nothing behind.",
+   "An error inside a prepared turn is caught by `Job`. End turn sees `failed` and works the turn out afresh. If it fails during `finish()`, the page shows 'turn failed' as before and the next press starts anew.",
+   "Hot-seat: `nextHuman()` is read after `active` is set in every caller, so the turn is prepared only for the last player of the round, and `endTurn` uses the same function.",
+   "Online: a prepared turn is used only if its set of absent realms equals the one the host sent. A wrong guess from `lastAway` only means working the turn out again. `newGame` resets it, and `restore`/`load` need not.",
+   "Memory: `changed()` drops the previous job and its result, and saves drop out of the queue when done. The worker's order log is now cut to 20 turns, which is all that `makeSave` ever stored.",
+   "Contents of a background save: `makeSave` copies the chronicle, log, ledger and scars at the moment of asking, and states are never edited. Later turns or in-place edits (`noteScars`, `chronicle.push`) cannot leak into it.",
+   "Fingerprint of a background save: `hashStateSteps` puts its running value back before each piece, so a `sharedHash` or `stateHash` in between does no harm. It is written into the file before the packing starts.",
+   "Save by hand and export run to the end at once and go to their own slot. A failed background save rejects its promise and surfaces the same way as before.",
+   "`jsonPieces` gives the same text as JSON.stringify (undefined fields, undefined in lists, long lists). Pieces are cut only between JSON tokens, so no character pair is split. fflate 0.8.3 already has the fix for skipped data in streaming compression.",
+   "Loading: the fingerprint is reused only when the file's activePlayer equals the seat now active, and `readSave` has just computed and compared it. For old saves the original fingerprint is still checked before migrating, and the new one is made after the last step.",
+   "`addLedger` is no longer awaited but is sent before `save`. The worker takes calls in order, so the lines are in that save.",
+   "routeBusy cannot get stuck: every branch resets it in `finally`, also after an error. If the pointer or the selection changed meanwhile, it calls the newest `hoverRef` with the newest square, and with nothing selected it falls back to `showPlan`.",
+   "Selecting something else during a route search: the effect on `showPlan` raises `hoverSeq`, so the old answer is not drawn. The army effect also clears the line.",
+   "Map markers: the comparison key holds everything `setMarkers` is built from (looks, owners, sieges, moods, year for emblems, flashes, both settings). It is reset when the view is rebuilt.",
+   "Roads and trade: all fields of the rows are compared, together with whether the trade view is on. Travellers whose route is found later are rebuilt when `roads.work` reports it.",
+   "Fog: the first call is always applied, null is handled for the title screen and the realm choice, and the memory belongs to one view, so switching between 2D and 3D tells it again.",
+   "Reordered effects: setSelectedArmy and clearing the line still run before the `showPlan` effect, as before, and each answer is still guarded by `live`.",
+   "`shownContacts`: everything `inContact` and `computeReach` read (wars, relations, players, knowledge, techs, religion, owners, buildings) is compared. After a normal turn it is worked out afresh.",
+   "Page questions between two steps of a turn: route searches use their scratch memory only within one call, and the 'last index' memories copy the keys they compare. One rare leftover, older than this change: the reach memory kept by the settlements record can be filled at a different moment when maps are traded in games with historical starting maps.",
+   "Agent routes: the new land-mass test treats land bridges as standing, and I checked that no settlement stands on water or impassable ground, so it hides no route that existed.",
+   "`isIdle`, `childrenOf`, `nearestTown` and `pickCounsellor` are remembered per state, per people record or per world, none of which is edited in place.",
+   "Start of the page: `worker.init` copies the map arrays when it is posted, before the app changes river flags, and its message goes before `newGame`. A failure still shows the error screen.",
+   "`unpack`: servers that unpack themselves, browsers without DecompressionStream and engines where it fails all end in the old path.",
+   "`earlyFiles`: paths are relative to the page, so /anno-mundi/ works. Blocked localStorage or damaged settings are caught, fetchPriority is only set as a property, the page has no content policy that forbids the small script, and the preload's kind matches the later `fetch`.",
+   "Service worker: the preloaded files are ordinary hashed assets already in its list, and the page itself still comes from the stored index.html.",
+   "The world behind the title screen is not prepared. Resume, tutorial and real new games are, because they do not pass `title`."
+  ]
+ },
+ "map": {
+  "defects": [
+   {
+    "file": "packages/render3d/src/mapView3d.ts",
+    "line": 2166,
+    "severity": "small",
+    "what": "When a river changes its course, the towns near it are now rebuilt for the new ground, but they stay standing at the height worked out from the old ground. The new model measures all its parts from the new ground height at the town's centre, so the whole town ends up a little too high or too low.",
+    "scenario": "3D map, a campaign that passes a course change of the Yellow River (river_courses.json: 1048, 1128, 1194, 1344, 1351, 1391, 1495) while the towns beside it are already on the map. refreshRivers runs and renewModel marks those towns stale. The setMarkers that follows skips a town whose look key has not changed, so its group is never given a new y. placeAll then builds the model from the new ground height and puts it in a group still at the old height. If the river leaves the town's vale, the ground at the centre rises, and low things such as streets and fields can sink into it. If the river arrives, the town floats slightly. I work out a difference of a few thousandths of a unit in the plains, up to about 0.05 at most. Before this change the old model kept its old heights, so the parts of the town where the ground had not moved still stood right; now all of it is shifted. It corrects itself when that town's look next changes, or when the map is opened again.",
+    "evidence": "mapView3d.ts refreshRivers: `if (beside.has(mk.row * cols + mk.col)) renewModel(o);` changes neither o.y nor o.obj.position.y. settlements.ts:2380 and 2384: `const y0 = groundAt(f, x, z)` and `gy = (land(...) - y0) / TOWN_SCALE`, so parts are relative to the NEW height. mapView3d.ts setMarkers: `if (old && old.obj.userData['key'] === key) continue;` comes before y is worked out. landform.ts landHeight: the river's vale lowers the ground (`y -= bed * Math.min(0.05, y * 0.3)`, and `amp * 0.16 * bed` in hills).",
+    "sure": "likely",
+    "mend": "In that loop of refreshRivers, when the town is beside the river, also set `o.y = groundAt(field, o.x, o.z); o.obj.position.y = o.y; o.obj.updateMatrix();`. Best done at the moment the stale model is replaced in placeAll, so the old model does not shift first."
+   },
+   {
+    "file": "tools/e2e-share.ts",
+    "line": 71,
+    "severity": "small",
+    "what": "Nothing checks that Playwright really ran the tests handed to this machine. With --test-list, Playwright silently leaves out any line it cannot match to a test, and ends with success even when nothing matches. A test could therefore drop out of every share while all ten machines stay green and the site is published.",
+    "scenario": "Somebody later writes a browser test whose title contains the character › (the same one Playwright uses as a separator), or a title with a space at its start or end. `--list` names it, so the count check in main() passes and the test is put in a share. The list file is then split at every › and trimmed, the pieces do not equal the real title, and the test is not run. No error appears and deploy goes ahead. I searched today's titles and none contains ›, so nothing is skipped in this release. Playwright's own --shard, used before, could not lose a test this way.",
+    "evidence": "node_modules/playwright/lib/runner/index.js:2836 loadTestList: `line.split(delimiter).map((token) => token.trim())` and `d.titlePath.every((_, index) => titles[index] === d.titlePath[index])`. Same file, line 6761: the \"No tests found\" error is raised only if `!testRun.options.testList`. tools/e2e-share.ts ends with `process.exit(r.status ?? 1)` and never compares the number run with mine.length.",
+    "sure": "certain",
+    "mend": "Before the run, call `npx playwright test --list --test-list <file>` once, read its `Total: N tests` line, and throw if N is not mine.length."
+   },
+   {
+    "file": "packages/render3d/src/mapView3d.ts",
+    "line": 1633,
+    "severity": "small",
+    "what": "Borders are now traced for only 3 ms in each picture, however slow the picture is, and the work starts again from the beginning whenever the realm colours change. On a weak computer the old borders can stay for several seconds after the land itself has changed colour.",
+    "scenario": "A computer without a usable graphics chip that shows about 10 pictures a second and works about four times slower than the Mac. Tracing that took 30 ms at once (the figure in the comment) becomes about 120 ms, which is about 40 pictures or 4 seconds. After a town is taken, or when a hot-seat game passes to the next player, the fill colours and labels are already new while the border lines are still the old ones. In hot-seat these lines may also lie over land the next player has never heard of, because the border shader does not look at what is known. If the colours change again within those seconds, the tracing starts over and the old lines stay longer. On a fast computer it is about 10 pictures and not noticeable. I estimated these times from the comments and did not measure them.",
+    "evidence": "mapView3d.ts frame(): `const until = performance.now() + 3; ... while (!step.done && performance.now() < until) step = borderWork.next();`. setRealmColors: `borderWork = null; if (borderMeshes.length) borderWork = borderSteps(map, field, [...regionColors]);`. borders.ts: the fragment shader uses only vColor and vEdge, no fog or known-land texture.",
+    "sure": "possible",
+    "mend": "Let the share grow with the length of the picture, for example `const until = performance.now() + Math.max(3, dt * 1000 * 0.25)`."
+   }
+  ],
+  "checkedAndFine": [
+   "matrixAutoUpdate off on scene and the root groups: none of them is ever moved, and no code sets a matrix by hand without marking it. Children that move (sun, its target, sky, water, armies, rings, clouds) still update themselves.",
+   "still() and moveTo(): updateMatrix marks the world matrix as needing an update, so new land, woods, rivers and towns, and their move to another copy of the world at the date line, reach all their children, also while hidden.",
+   "wholeWorldBall for roads and smoke: roads reach at most 66 tiles over the edge (search box 60 + margin 6) and smoke stays within the map. The ball covers 80 tiles over the edge at every latitude, and it moves with each of the two copies.",
+   "wholeWorldBall for borders: a line is laid out from one of its ends, so only one frontier between the same two realms running well over 80 tiles (20 degrees) past the date line in north-east Siberia could leave the ball. I found no realistic case, so I do not count it as a defect.",
+   "takeOff on siege rings, camps, moods and causeways: siegeRing, siegeCamp, townMood and causewayMesh make their own shapes on each call; only materials are shared, and takeOff does not dispose those. (Smoke points inside a camp or mood are not given back, as before.)",
+   "Shapes whose arrays are freed after upload (onUpload) are only the town models. Each belongs to one town and is disposed only when that town's model is dropped.",
+   "The route line's shared dots and bars are never disposed, and the thickness step now keeps the bar's length (o.scale.y), so zooming does not shorten the line.",
+   "Towns that keep their old model: colour, look and marker data are updated on the same group; selection, picking, labels and signs use markerObjs and markers, not the model. A moved or re-heightened town still gets a new group. dropModel clears both flags and keeps the count right, also after a lost graphics chip, a change of graphics level or a change of year.",
+   "Shared building time: one thing is always built per picture. Every place that breaks off sets dirty, so the work goes on in the next picture. At most about 26 near chunks are wanted and 40 are kept, so chunks do not push each other out for ever and starve the towns.",
+   "Armies behind the title are not built, but applyCinematic sets dirty when they are shown again, so they are built then.",
+   "Armies that keep their figures: everything that shapes the figure is in the comparison (emblem compared on its own, ghosts excluded). marches.stop puts back rotation, legs and ferry boat before the group is reused.",
+   "Borders: the first time they are made at once. A new change replaces unfinished work, going back to the earlier colours is traced again, a result without borders removes the old ones, and the title and tour visibility is applied when they are shown.",
+   "Instance lists: the first upload sends the whole list, later ones send exactly entries 0 to count, and count never exceeds what was sent. Growing again after zero sends the new entries.",
+   "What fades out (roads, clouds, smoke): hidden only at the values where their shaders draw nothing. Every change of those values goes through updateCamera, including the political map.",
+   "roads.work now returns false when idle, but true on the picture in which it finishes, so merchants and pilgrims are rebuilt once their road or sea route is found. The remembered ways are cleared whenever a road is added, and none of the users changes the shared point lists.",
+   "Town signs that are not remade: they are placed by the marker's index with positions compared each time, so a different town with the same sign at the same index still moves to the right place.",
+   "setFog compared with the last one: the worker makes a fresh array for every question and transfers it, so the kept array is never changed underneath. A new map view starts with nothing remembered, and null to seen and back repaints the known land.",
+   "2D map: orders, selection, armies, agents, snow, political view, rivers, minimap, camera, keys, dragging and window size all wake the drawing or set a flag that does. Pixi's own resize draws at once, sieges, riots and flashes keep it awake, and anything missed appears within one second.",
+   "2D map: the pointer features of Pixi that were switched off are not used; the map has its own listeners for clicks, hovering and the wheel.",
+   "2D map: ended glides removed in setArmies: a merged army without a glide is skipped when armies are drawn, so it does not reappear.",
+   "Sounds let go: a playing source keeps its own buffer, a sound still loading has no size yet and is never evicted, and the newest is protected. The service worker keeps used recordings, so a second load also works offline.",
+   "setRivers returning false when the flags are the same: the flags are copied when the map is made, so a real change afterwards is always seen. Roads, boats, woods and near ground are all redone when it is.",
+   "Rivers stamped with the quick estimate: the skip leaves a margin of 0.1 below the rounding limit, so the stored value is the same as before.",
+   "Publishing: deploy needs checks, test, build and all ten browser-test shares, so one failed, cancelled or timed-out share stops it. The share script fails if Playwright cannot list the tests, if the count differs, or if the run ends without an exit code. The start check (import.meta.url against argv[1]) holds on GitHub's paths, which have no symbolic links there."
+  ]
+ },
+ "gaps": {
+  "filesNotReallyRead": [
+   "packages/render3d/src/trade.ts and its use in mapView3d.ts: the ledger says 'Nothing found: only drawn with the trade view on', with a standard sentence about towns and armies attached. I read it, and there is a real finding (see newFindings 1).",
+   "packages/app/src/background.ts, saveBytes.ts, workerContacts.ts; packages/render/src/same.ts; packages/sim/src/military/pockets.ts; packages/sim/src/util/steps.ts: missing from the ledger because they were written during this pass. I read all six: small and sound. Only saveBytes.ts gives a finding (newFindings 3).",
+   "packages/app/src/workerFleets.ts: the ledger says 'nothing that repeats' apart from the map of waters. The branch for a fleet carrying an army was missed (newFindings 2).",
+   "packages/render3d/src/monuments/models* (13 files), packages/ui/src/monuments/kit.ts and packages/ui/src/icons/glyphs.ts: judged only as a group. I did not read them line by line either. They probably matter only when a wonder or picture is first built.",
+   "The ui illustration scenes and emblem files, and the portrait files (attire, color, dress, face, front, head): judged as a group, not file by file. I did not read them either.",
+   "packages/sim/src/events/world.ts (spread of plague): nobody shows a sign of having read it with the Black Death running, and I did not read it. I did read crises.ts: it is called once per turn, loops over a few crises, and nothing was found.",
+   "packages/sim/src/military armyCommands.ts, movement.ts and path.ts: the reader of area 3 says 'not every line'. They are covered better by area 2, so this is a small gap.",
+   "packages/sim/src/testing/fixtures.ts and packages/sim/src/index.ts: only waved through. Harmless: test helper and export list.",
+   "Not in the ledger and harmless: font files (covered by R97), recordings.json, manifest.webmanifest, treeSheet.json, wrangler.toml."
+  ],
+  "waitsNotTimed": [
+   "Opening the game the first time on a slow line",
+   "Loading an old-format save (the extra conversion step)",
+   "Joining an online game as a new guest. Rejoining has one figure (1,834 ms, new game). Neither was timed in a late game, nor was an online turn",
+   "Agent orders (spy, cleric, merchant), and boarding and landing an army by ship",
+   "Wonder orders, and religious choices beyond a single one",
+   "Selecting an agent, and clicking empty land",
+   "Hovering: only the picture rate was recorded, not how long the route line takes to follow the pointer (army, fleet, agent)",
+   "Scrolling inside windows: no times stored",
+   "Windows without a time: Hall, achievements, save/load, online lobby, credits",
+   "Ledger and Chronicle with a real long history: the test games hold 0 lines, so their times say nothing about a 100-hour game",
+   "Closing event cards. Showing them is thin too: at turn 150 one of four attempts gave a time, three were marked FAILED",
+   "The battle page: 'battle: fight' was marked FAILED both times, so there is no time from pressing Fight until the battle or its result shows",
+   "Film scenes",
+   "The 3D map at Low, Medium and High, and the 2D map; rotating and zooming in more than one setting at a late turn",
+   "The political, faith and trade map views and the colour-blind patterns: switching to them and moving the map in them",
+   "Switching between 2D and 3D, or graphics level, during a game",
+   "A manual save, and writing the autosave to disk",
+   "End turn in games with historical starting maps (the default): the late test games were all made without them",
+   "End turn during plague years",
+   "Hot-seat hand-over in a late game: timed only in a new game",
+   "A long session in the browser (memory, slower at the end?): the measuring part exists but was never run. Only turns outside the browser were measured",
+   "A weak computer: only panning was tried with a slowed processor, not End turn, orders, windows or loading"
+  ],
+  "unexplainedTime": [
+   "Loading a turn-400 save: the recording explains about 53%, with 468 ms marked 'nothing running'",
+   "Page still busy after a turn-400 load, for 2.3 to 4.7 s, in pieces of up to 390 ms: not split up",
+   "Starting a new game: only about 21% explained in one recording. A set minimum of 1,453 ms hides what the work itself takes",
+   "End turn: 48-98 ms when neither the page nor the worker is running, plus 6-9% not accounted for",
+   "First battle preview 380 ms, against 41 ms later. The queue behind the march explains part, but not the 2,351 ms until the page was quiet",
+   "First tax order at turn 400: 485 ms, against 227 ms for later ones",
+   "Right-click to march: boardPlan and planRoute answer after 35-52 ms the first time, though the route search itself takes 1-3 ms",
+   "One online turn took 3,250 ms (2,799 in resolveOnline), against 718-1,377 ms for the other three. No cause given",
+   "The first opening of some windows keeps the page busy afterwards: wonders 98-194 ms, ledger 279 ms, encyclopedia 309 ms once",
+   "Map standing still: 41% of a processor core, while the game's own code explains only 0.75-2.6 ms per picture. The rest is three.js and the graphics driver. The water and ground shaders were never timed on the graphics chip",
+   "Selecting an army in port: armyDetail tests every sea lane of the port (about 83) by trying the full order, after every selection and every order. A reader mentioned it but gave no cost"
+  ],
+  "questionsSkipped": [
+   "Question 10 (slower since speed-pass-3?): no area has a measured comparison with that tag. There are only remarks such as 'unchanged since'. This is the largest gap",
+   "Question 11 (answer at once): considered and dropped for tax and building orders. Hardly asked for opening windows, the battle preview, loading a save or End turn",
+   "Question 9 (another core or the graphics chip): hardly asked in the turn rules (areas 1a and 1b), windows (6), the 2D map (9) and opening (10). Building terrain, forests and towns in a second worker is mentioned but not judged",
+   "Question 5 (grows with the session): not answered for windows, because ledger and Chronicle were empty, nor for the memory of the 3D map and pictures over many hours",
+   "Questions 2 and 3 (runs too often, only what changed): not asked for the trade view in area 7",
+   "Question 6 (better method): hardly asked for the windows and for online play",
+   "Question 7 (done twice): hardly asked for sound"
+  ],
+  "newFindings": [
+   {
+    "name": "Trade view: every route is thrown away and rebuilt while zooming",
+    "where": "packages/render3d/src/mapView3d.ts:1240-1241 and 1710-1717; packages/render3d/src/trade.ts:56-120",
+    "why": "With the trade view on, line thickness changes in steps, about once for each doubling of the camera distance. At every step all routes are cleared and built again in one picture, each with its own curve, tube shape and material. The same happens when any one route's value changes after an order or turn. Each route is also a separate draw in every picture. Instead, let the graphics chip set the thickness from one number, join the routes into a few shapes, and rebuild only changed routes.",
+    "cost": "Runs once per zoom step and whenever the trade list changes, only with the trade view on. Never timed. Guessed: 50-300 ms stop per step in a late game with some hundreds of routes or more, plus hundreds of extra draws per picture. Gain (guessed): nearly all of it.",
+    "danger": "none",
+    "size": "medium",
+    "felt": "slightly"
+   },
+   {
+    "name": "Pointing a loaded fleet at land can search the sea dozens of times",
+    "where": "packages/app/src/workerFleets.ts:216-240 (fleetOrder, carrying branch) and landingSpots; called from packages/app/src/App.tsx:2376",
+    "why": "For a fleet with an army aboard, each land square under the pointer gives up to 8 landing squares, and each of those up to 8 sea squares. Every sea square gets its own route search without a limit, and the same sea square can be searched several times because neighbours share it. A search is skipped only when a shorter route is already found. If the way is closed to the realm's ships, all of them fail after searching all the water they can reach. One search with several goals, or at least each sea square once, would do. R23 covers the speed of one search and the sceptics' note covers boardPlan; neither covers this.",
+    "cost": "Runs once per pointer square, one at a time, only with a loaded fleet selected and pointing at land not beside it; again on the right-click. Not timed. Worked out from the code: up to 64 searches instead of 1. Guessed: tens of ms for near coasts, some hundreds for far or closed ones, during which the worker answers nothing else.",
+    "danger": "small",
+    "size": "small",
+    "felt": "slightly"
+   },
+   {
+    "name": "Saves are packed and unpacked by the game's own code, not the browser's",
+    "where": "packages/app/src/saveBytes.ts:59; packages/app/src/worker.ts:2440, 2458, 2580, 2605",
+    "why": "The browser has a built-in packer and unpacker for this format that can work outside the game worker's own thread. The findings suggest it for map files only (R94). For saves they mention only fflate's version on another core as an alternative. Using it would leave the worker free after each turn and shorten loading a little. Keep today's code as the fallback, and check each new save by reading it back, since saves are precious.",
+    "cost": "Runs once per turn (autosave), once per load, and when a guest joins. Measured: packing 70-75 ms at turn 150 and 118-132 ms at turn 400, now in small bites in the background; unpacking 27 and 52 ms. Gain (worked out): about 100 ms less worker time per turn at turn 400, so the prepared turn can start sooner, and perhaps 20-40 ms per load.",
+    "danger": "small",
+    "size": "small",
+    "felt": "no"
+   }
+  ]
+ }
+}

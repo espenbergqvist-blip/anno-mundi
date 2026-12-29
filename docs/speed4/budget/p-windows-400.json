@@ -1,0 +1,5497 @@
+[
+ {
+  "part": "windows",
+  "game": "late-400",
+  "name": "open family (first)",
+  "round": 0,
+  "ms": 286.9,
+  "settledMs": 291.9,
+  "commits": 3,
+  "worstTaskMs": 161,
+  "requests": [
+   {
+    "name": "court",
+    "ms": 216,
+    "unpackMs": 0.2
+   }
+  ],
+  "split": {
+   "ms": 286.7,
+   "settledMs": 291.9,
+   "waitedFor": {
+    "nothing running": 105.6,
+    "worker: rules": 51.3,
+    "worker: answers": 41.5,
+    "page: browser": 33.2,
+    "page: layout": 17.9,
+    "page: map drawing": 11.1,
+    "page: painting": 7.6,
+    "page: windows": 7.5,
+    "page: React": 4.7,
+    "page: page logic": 3,
+    "page: clearing memory": 1.2,
+    "worker: clearing memory": 0.8,
+    "worker: copying": 0.4,
+    "page: copying": 0.4,
+    "worker: browser": 0.3,
+    "page: sound": 0.3
+   },
+   "after": {
+    "page: browser": 3.3,
+    "page: map drawing": 1.1,
+    "page: painting": 0.3,
+    "nothing running": 0.3,
+    "page: page logic": 0.2
+   },
+   "page": {
+    "idle": 195.4,
+    "browser": 35.4,
+    "layout": 17.9,
+    "map drawing": 17,
+    "painting": 8,
+    "windows": 7.5,
+    "React": 4.7,
+    "page logic": 3,
+    "clearing memory": 1.2,
+    "copying": 0.4,
+    "sound": 0.3
+   },
+   "worker": {
+    "idle": 70.2,
+    "rules": 51.3,
+    "answers": 41.5,
+    "clearing memory": 0.8,
+    "copying": 0.4,
+    "browser": 0.3
+   },
+   "explainedPct": 63,
+   "workerTree": [
+    "92.4 ms  court [app/src/worker.ts]",
+    "  91.0 ms  courtView [app/src/workerCourt.ts]",
+    "    83.2 ms  (unnamed) [app/src/workerCourt.ts]",
+    "      82.8 ms  characterView [app/src/workerCourt.ts]",
+    "        49.1 ms  sortedIds [sim/src/util/sortedIds.ts]",
+    "        15.1 ms  (unnamed) [app/src/workerCourt.ts]"
+   ],
+   "pageTop": [
+    [
+     "frame [render3d/src/mapView3d.ts]",
+     18.1
+    ],
+    [
+     "render [render3d/src/post.ts]",
+     16.1
+    ],
+    [
+     "WebGLRenderer.render [~three/build/three.module.js]",
+     15.7
+    ],
+    [
+     "performWorkUntilDeadline [~scheduler/cjs/scheduler.production.js]",
+     12.5
+    ],
+    [
+     "performWorkOnRoot [~react-dom/cjs/react-dom-client.production.js]",
+     12.2
+    ],
+    [
+     "performWorkOnRootViaSchedulerTask [~react-dom/cjs/react-dom-client.production.js]",
+     12.1
+    ],
+    [
+     "workLoopSync [~react-dom/cjs/react-dom-client.production.js]",
+     11.4
+    ],
+    [
+     "renderRootSync [~react-dom/cjs/react-dom-client.production.js]",
+     11.4
+    ],
+    [
+     "beginWork [~react-dom/cjs/react-dom-client.production.js]",
+     9.1
+    ],
+    [
+     "updateFunctionComponent [~react-dom/cjs/react-dom-client.production.js]",
+     8.8
+    ],
+    [
+     "renderWithHooks [~react-dom/cjs/react-dom-client.production.js]",
+     8.6
+    ],
+    [
+     "portraitUrl [ui/src/portraits/PortraitOf.tsx]",
+     6.9
+    ],
+    [
+     "Initial [ui/src/Court.tsx]",
+     6.9
+    ],
+    [
+     "updateMatrixWorld [~three/build/three.core.js]",
+     6.2
+    ],
+    [
+     "projectObject [~three/build/three.module.js]",
+     5.3
+    ],
+    [
+     "renderObjects [~three/build/three.module.js]",
+     4.2
+    ],
+    [
+     "renderScene [~three/build/three.module.js]",
+     4.2
+    ],
+    [
+     "renderObject [~three/build/three.module.js]",
+     3.7
+    ],
+    [
+     "WebGLRenderer.renderBufferDirect [~three/build/three.module.js]",
+     3.5
+    ],
+    [
+     "multiplyMatrices [~three/build/three.core.js]",
+     3.2
+    ],
+    [
+     "frontSvg [ui/src/portraits/front.ts]",
+     3.1
+    ],
+    [
+     "portraitSvg [ui/src/portraits/portrait.ts]",
+     3.1
+    ],
+    [
+     "sync [app/src/focus.ts]",
+     2.7
+    ],
+    [
+     "setInitialProperties [~react-dom/cjs/react-dom-client.production.js]",
+     2.3
+    ],
+    [
+     "completeWork [~react-dom/cjs/react-dom-client.production.js]",
+     2.3
+    ],
+    [
+     "completeUnitOfWork [~react-dom/cjs/react-dom-client.production.js]",
+     2.3
+    ],
+    [
+     "setProp [~react-dom/cjs/react-dom-client.production.js]",
+     2
+    ],
+    [
+     "drawFace [ui/src/portraits/face.ts]",
+     1.9
+    ],
+    [
+     "setProgram [~three/build/three.module.js]",
+     1.6
+    ],
+    [
+     "portraitSpec [ui/src/portraits/portrait.ts]",
+     1.2
+    ],
+    [
+     "(unnamed) [~react-dom/cjs/react-dom-client.production.js]",
+     1
+    ],
+    [
+     "setup [~three/build/three.module.js]",
+     1
+    ],
+    [
+     "update [~three/build/three.module.js]",
+     0.9
+    ],
+    [
+     "commitRoot [~react-dom/cjs/react-dom-client.production.js]",
+     0.8
+    ],
+    [
+     "completeRoot [~react-dom/cjs/react-dom-client.production.js]",
+     0.8
+    ],
+    [
+     "completeRootWhenReady [~react-dom/cjs/react-dom-client.production.js]",
+     0.8
+    ],
+    [
+     "upload [~three/build/three.module.js]",
+     0.7
+    ],
+    [
+     "bindVertexArrayObject [~three/build/three.module.js]",
+     0.7
+    ],
+    [
+     "mix [ui/src/portraits/color.ts]",
+     0.6
+    ],
+    [
+     "App [app/src/App.tsx]",
+     0.5
+    ],
+    [
+     "setValue [~three/build/three.module.js]",
+     0.5
+    ],
+    [
+     "landHeight [render3d/src/landform.ts]",
+     0.5
+    ],
+    [
+     "setTexture2D [~three/build/three.module.js]",
+     0.5
+    ],
+    [
+     "setValueT1 [~three/build/three.module.js]",
+     0.5
+    ],
+    [
+     "drawEyes [ui/src/portraits/face.ts]",
+     0.5
+    ]
+   ],
+   "workerTop": [
+    [
+     "callback [~comlink/dist/esm/comlink.mjs]",
+     92.6
+    ],
+    [
+     "court [app/src/worker.ts]",
+     92.4
+    ],
+    [
+     "courtView [app/src/workerCourt.ts]",
+     91
+    ],
+    [
+     "(unnamed) [app/src/workerCourt.ts]",
+     83.6
+    ],
+    [
+     "characterView [app/src/workerCourt.ts]",
+     82.8
+    ],
+    [
+     "sortedIds [sim/src/util/sortedIds.ts]",
+     51.3
+    ],
+    [
+     "attributeSources [app/src/workerCourt.ts]",
+     0.1
+    ],
+    [
+     "(unnamed) [~comlink/dist/esm/comlink.mjs]",
+     0.1
+    ]
+   ]
+  }
+ },
+ {
+  "part": "windows",
+  "game": "late-400",
+  "name": "scroll family",
+  "round": 0,
+  "ms": null,
+  "settledMs": null,
+  "extra": {
+   "pictures": 137,
+   "perSecond": 59.6,
+   "middleMs": 16.7,
+   "p95Ms": 16.7,
+   "worstMs": 33.3,
+   "over25": 1,
+   "over50": 0,
+   "workMs": 2.7,
+   "workWorstMs": 34.2,
+   "redraws": 2,
+   "asks": 0,
+   "nodes": 290
+  }
+ },
+ {
+  "part": "windows",
+  "game": "late-400",
+  "name": "close family",
+  "round": 0,
+  "ms": 9.2,
+  "settledMs": 8.9,
+  "commits": 2,
+  "worstTaskMs": 0,
+  "requests": [],
+  "split": {
+   "ms": 9,
+   "settledMs": 8.9,
+   "waitedFor": {
+    "page: React": 2.6,
+    "page: map drawing": 2.3,
+    "page: browser": 2.2,
+    "page: page logic": 1.1,
+    "page: painting": 0.9,
+    "page: windows": 0.3,
+    "page: layout": 0.1
+   },
+   "after": {},
+   "page": {
+    "React": 2.6,
+    "map drawing": 2.3,
+    "browser": 2.2,
+    "page logic": 1.1,
+    "painting": 0.9,
+    "windows": 0.3,
+    "idle": 0.2,
+    "layout": 0.1
+   },
+   "worker": {},
+   "explainedPct": 100,
+   "workerTree": [],
+   "pageTop": [
+    [
+     "performWorkOnRoot [~react-dom/cjs/react-dom-client.production.js]",
+     3.1
+    ],
+    [
+     "performSyncWorkOnRoot [~react-dom/cjs/react-dom-client.production.js]",
+     2.9
+    ],
+    [
+     "flushSyncWorkAcrossRoots_impl [~react-dom/cjs/react-dom-client.production.js]",
+     2.9
+    ],
+    [
+     "processRootScheduleInMicrotask [~react-dom/cjs/react-dom-client.production.js]",
+     2.9
+    ],
+    [
+     "(unnamed) [~react-dom/cjs/react-dom-client.production.js]",
+     2.9
+    ],
+    [
+     "workLoopSync [~react-dom/cjs/react-dom-client.production.js]",
+     2.2
+    ],
+    [
+     "renderRootSync [~react-dom/cjs/react-dom-client.production.js]",
+     2.2
+    ],
+    [
+     "frame [render3d/src/mapView3d.ts]",
+     2.2
+    ],
+    [
+     "WebGLRenderer.render [~three/build/three.module.js]",
+     2.1
+    ],
+    [
+     "render [render3d/src/post.ts]",
+     2.1
+    ],
+    [
+     "beginWork [~react-dom/cjs/react-dom-client.production.js]",
+     1.5
+    ],
+    [
+     "commitRoot [~react-dom/cjs/react-dom-client.production.js]",
+     0.9
+    ],
+    [
+     "completeRoot [~react-dom/cjs/react-dom-client.production.js]",
+     0.9
+    ],
+    [
+     "completeRootWhenReady [~react-dom/cjs/react-dom-client.production.js]",
+     0.9
+    ],
+    [
+     "reconcileChildFibersImpl [~react-dom/cjs/react-dom-client.production.js]",
+     0.8
+    ],
+    [
+     "reconcileChildren [~react-dom/cjs/react-dom-client.production.js]",
+     0.8
+    ],
+    [
+     "updateMatrixWorld [~three/build/three.core.js]",
+     0.8
+    ],
+    [
+     "completeUnitOfWork [~react-dom/cjs/react-dom-client.production.js]",
+     0.7
+    ],
+    [
+     "projectObject [~three/build/three.module.js]",
+     0.7
+    ],
+    [
+     "reconcileChildrenArray [~react-dom/cjs/react-dom-client.production.js]",
+     0.6
+    ],
+    [
+     "recursivelyTraverseMutationEffects [~react-dom/cjs/react-dom-client.production.js]",
+     0.6
+    ],
+    [
+     "commitMutationEffectsOnFiber [~react-dom/cjs/react-dom-client.production.js]",
+     0.6
+    ],
+    [
+     "flushMutationEffects [~react-dom/cjs/react-dom-client.production.js]",
+     0.6
+    ],
+    [
+     "renderWithHooks [~react-dom/cjs/react-dom-client.production.js]",
+     0.5
+    ],
+    [
+     "updateFunctionComponent [~react-dom/cjs/react-dom-client.production.js]",
+     0.5
+    ],
+    [
+     "completeWork [~react-dom/cjs/react-dom-client.production.js]",
+     0.5
+    ],
+    [
+     "sync [app/src/focus.ts]",
+     0.5
+    ],
+    [
+     "setInitialProperties [~react-dom/cjs/react-dom-client.production.js]",
+     0.4
+    ],
+    [
+     "createWorkInProgress [~react-dom/cjs/react-dom-client.production.js]",
+     0.4
+    ],
+    [
+     "commitHostUpdate [~react-dom/cjs/react-dom-client.production.js]",
+     0.4
+    ],
+    [
+     "multiplyMatrices [~three/build/three.core.js]",
+     0.4
+    ],
+    [
+     "renderObject [~three/build/three.module.js]",
+     0.4
+    ],
+    [
+     "renderObjects [~three/build/three.module.js]",
+     0.4
+    ],
+    [
+     "renderScene [~three/build/three.module.js]",
+     0.4
+    ],
+    [
+     "App [app/src/App.tsx]",
+     0.3
+    ],
+    [
+     "Outliner [ui/src/Outliner.tsx]",
+     0.3
+    ],
+    [
+     "commitDeletionEffectsOnFiber [~react-dom/cjs/react-dom-client.production.js]",
+     0.3
+    ],
+    [
+     "recursivelyTraverseDeletionEffects [~react-dom/cjs/react-dom-client.production.js]",
+     0.3
+    ],
+    [
+     "WebGLRenderer.renderBufferDirect [~three/build/three.module.js]",
+     0.3
+    ],
+    [
+     "useFiber [~react-dom/cjs/react-dom-client.production.js]",
+     0.2
+    ],
+    [
+     "cameraKey [app/src/App.tsx]",
+     0.2
+    ],
+    [
+     "onKeyUp [render3d/src/mapView3d.ts]",
+     0.2
+    ],
+    [
+     "performWorkOnRootViaSchedulerTask [~react-dom/cjs/react-dom-client.production.js]",
+     0.2
+    ],
+    [
+     "performWorkUntilDeadline [~scheduler/cjs/scheduler.production.js]",
+     0.2
+    ],
+    [
+     "onKey [app/src/App.tsx]",
+     0.1
+    ]
+   ],
+   "workerTop": []
+  }
+ },
+ {
+  "part": "windows",
+  "game": "late-400",
+  "name": "open technology (first)",
+  "round": 0,
+  "ms": 66.4,
+  "settledMs": 58.9,
+  "commits": 2,
+  "worstTaskMs": 0,
+  "requests": [
+   {
+    "name": "tech",
+    "ms": 56,
+    "unpackMs": 0
+   }
+  ],
+  "split": {
+   "ms": 66.3,
+   "settledMs": 58.9,
+   "waitedFor": {
+    "nothing running": 49,
+    "page: map drawing": 4.9,
+    "page: page logic": 4,
+    "page: browser": 3,
+    "page: React": 2.1,
+    "page: painting": 1.9,
+    "worker: answers": 0.4,
+    "worker: copying": 0.3,
+    "worker: rules": 0.2,
+    "page: copying": 0.1,
+    "page: windows": 0.1,
+    "page: layout": 0.1
+   },
+   "after": {},
+   "page": {
+    "idle": 51.4,
+    "map drawing": 4.9,
+    "page logic": 4,
+    "browser": 3.1,
+    "React": 2.1,
+    "painting": 1.9,
+    "copying": 0.1,
+    "windows": 0.1,
+    "layout": 0.1
+   },
+   "worker": {
+    "idle": 9.9,
+    "answers": 0.4,
+    "copying": 0.3,
+    "rules": 0.2
+   },
+   "explainedPct": 26,
+   "workerTree": [],
+   "pageTop": [
+    [
+     "frame [render3d/src/mapView3d.ts]",
+     4.9
+    ],
+    [
+     "WebGLRenderer.render [~three/build/three.module.js]",
+     4.1
+    ],
+    [
+     "render [render3d/src/post.ts]",
+     4.1
+    ],
+    [
+     "sync [app/src/focus.ts]",
+     3.4
+    ],
+    [
+     "performWorkOnRoot [~react-dom/cjs/react-dom-client.production.js]",
+     2.6
+    ],
+    [
+     "performWorkOnRootViaSchedulerTask [~react-dom/cjs/react-dom-client.production.js]",
+     2.6
+    ],
+    [
+     "performWorkUntilDeadline [~scheduler/cjs/scheduler.production.js]",
+     2.6
+    ],
+    [
+     "workLoopSync [~react-dom/cjs/react-dom-client.production.js]",
+     2.1
+    ],
+    [
+     "renderRootSync [~react-dom/cjs/react-dom-client.production.js]",
+     2.1
+    ],
+    [
+     "updateMatrixWorld [~three/build/three.core.js]",
+     1.7
+    ],
+    [
+     "beginWork [~react-dom/cjs/react-dom-client.production.js]",
+     1.4
+    ],
+    [
+     "WebGLRenderer.renderBufferDirect [~three/build/three.module.js]",
+     1.3
+    ],
+    [
+     "renderObject [~three/build/three.module.js]",
+     1.3
+    ],
+    [
+     "renderObjects [~three/build/three.module.js]",
+     1.3
+    ],
+    [
+     "renderScene [~three/build/three.module.js]",
+     1.3
+    ],
+    [
+     "updateFunctionComponent [~react-dom/cjs/react-dom-client.production.js]",
+     1.1
+    ],
+    [
+     "projectObject [~three/build/three.module.js]",
+     1
+    ],
+    [
+     "renderWithHooks [~react-dom/cjs/react-dom-client.production.js]",
+     1
+    ],
+    [
+     "commitRoot [~react-dom/cjs/react-dom-client.production.js]",
+     0.9
+    ],
+    [
+     "completeRoot [~react-dom/cjs/react-dom-client.production.js]",
+     0.9
+    ],
+    [
+     "completeRootWhenReady [~react-dom/cjs/react-dom-client.production.js]",
+     0.9
+    ],
+    [
+     "setProp [~react-dom/cjs/react-dom-client.production.js]",
+     0.8
+    ],
+    [
+     "completeWork [~react-dom/cjs/react-dom-client.production.js]",
+     0.8
+    ],
+    [
+     "completeUnitOfWork [~react-dom/cjs/react-dom-client.production.js]",
+     0.8
+    ],
+    [
+     "(unnamed) [~react-dom/cjs/react-dom-client.production.js]",
+     0.7
+    ],
+    [
+     "setProgram [~three/build/three.module.js]",
+     0.7
+    ],
+    [
+     "multiplyMatrices [~three/build/three.core.js]",
+     0.6
+    ],
+    [
+     "App [app/src/App.tsx]",
+     0.6
+    ],
+    [
+     "recursivelyTraverseMutationEffects [~react-dom/cjs/react-dom-client.production.js]",
+     0.5
+    ],
+    [
+     "commitMutationEffectsOnFiber [~react-dom/cjs/react-dom-client.production.js]",
+     0.5
+    ],
+    [
+     "flushMutationEffects [~react-dom/cjs/react-dom-client.production.js]",
+     0.5
+    ],
+    [
+     "createWorkInProgress [~react-dom/cjs/react-dom-client.production.js]",
+     0.4
+    ],
+    [
+     "reconcileChildFibersImpl [~react-dom/cjs/react-dom-client.production.js]",
+     0.4
+    ],
+    [
+     "setInitialProperties [~react-dom/cjs/react-dom-client.production.js]",
+     0.4
+    ],
+    [
+     "updateProperties [~react-dom/cjs/react-dom-client.production.js]",
+     0.4
+    ],
+    [
+     "commitHostUpdate [~react-dom/cjs/react-dom-client.production.js]",
+     0.4
+    ],
+    [
+     "performSyncWorkOnRoot [~react-dom/cjs/react-dom-client.production.js]",
+     0.4
+    ],
+    [
+     "flushSyncWorkAcrossRoots_impl [~react-dom/cjs/react-dom-client.production.js]",
+     0.4
+    ],
+    [
+     "flushSpawnedWork [~react-dom/cjs/react-dom-client.production.js]",
+     0.4
+    ],
+    [
+     "batchedUpdates$1 [~react-dom/cjs/react-dom-client.production.js]",
+     0.3
+    ],
+    [
+     "dispatchEventForPluginEventSystem [~react-dom/cjs/react-dom-client.production.js]",
+     0.3
+    ],
+    [
+     "dispatchEvent [~react-dom/cjs/react-dom-client.production.js]",
+     0.3
+    ],
+    [
+     "update [~three/build/three.module.js]",
+     0.3
+    ],
+    [
+     "upload [~three/build/three.module.js]",
+     0.3
+    ],
+    [
+     "setValueM4 [~three/build/three.module.js]",
+     0.3
+    ]
+   ],
+   "workerTop": [
+    [
+     "callback [~comlink/dist/esm/comlink.mjs]",
+     0.8
+    ],
+    [
+     "techView [app/src/workerFleets.ts]",
+     0.6
+    ],
+    [
+     "tech [app/src/worker.ts]",
+     0.6
+    ],
+    [
+     "(unnamed) [app/src/workerFleets.ts]",
+     0.5
+    ],
+    [
+     "diffusionChance [sim/src/tech/tech.ts]",
+     0.2
+    ],
+    [
+     "(unnamed) [sim/src/tech/tech.ts]",
+     0.2
+    ],
+    [
+     "techsOf [sim/src/tech/tech.ts]",
+     0.1
+    ],
+    [
+     "hasTech [sim/src/tech/tech.ts]",
+     0.1
+    ],
+    [
+     "canHandle [~comlink/dist/esm/comlink.mjs]",
+     0.1
+    ],
+    [
+     "toWireValue [~comlink/dist/esm/comlink.mjs]",
+     0.1
+    ],
+    [
+     "(unnamed) [~comlink/dist/esm/comlink.mjs]",
+     0.1
+    ]
+   ]
+  }
+ },
+ {
+  "part": "windows",
+  "game": "late-400",
+  "name": "scroll technology",
+  "round": 0,
+  "ms": null,
+  "settledMs": null,
+  "extra": {
+   "pictures": 139,
+   "perSecond": 58.7,
+   "middleMs": 16.7,
+   "p95Ms": 16.8,
+   "worstMs": 33.4,
+   "over25": 3,
+   "over50": 0,
+   "workMs": 3.2,
+   "workWorstMs": 35.9,
+   "redraws": 0,
+   "asks": 0,
+   "nodes": 351
+  }
+ },
+ {
+  "part": "windows",
+  "game": "late-400",
+  "name": "close technology",
+  "round": 0,
+  "ms": 8.5,
+  "settledMs": 8.3,
+  "commits": 2,
+  "worstTaskMs": 0,
+  "requests": [],
+  "split": {
+   "ms": 8.4,
+   "settledMs": 8.4,
+   "waitedFor": {
+    "page: React": 2.6,
+    "page: browser": 2.4,
+    "page: map drawing": 1.9,
+    "page: page logic": 0.9,
+    "page: painting": 0.8,
+    "page: windows": 0.3,
+    "page: copying": 0.2,
+    "page: sound": 0.1
+   },
+   "after": {},
+   "page": {
+    "React": 2.6,
+    "browser": 2.4,
+    "map drawing": 1.9,
+    "page logic": 0.9,
+    "painting": 0.8,
+    "windows": 0.3,
+    "copying": 0.2,
+    "sound": 0.1
+   },
+   "worker": {},
+   "explainedPct": 100,
+   "workerTree": [],
+   "pageTop": [
+    [
+     "performWorkOnRoot [~react-dom/cjs/react-dom-client.production.js]",
+     3.3
+    ],
+    [
+     "performSyncWorkOnRoot [~react-dom/cjs/react-dom-client.production.js]",
+     3.2
+    ],
+    [
+     "flushSyncWorkAcrossRoots_impl [~react-dom/cjs/react-dom-client.production.js]",
+     3.2
+    ],
+    [
+     "processRootScheduleInMicrotask [~react-dom/cjs/react-dom-client.production.js]",
+     3.2
+    ],
+    [
+     "(unnamed) [~react-dom/cjs/react-dom-client.production.js]",
+     3.2
+    ],
+    [
+     "WebGLRenderer.render [~three/build/three.module.js]",
+     1.9
+    ],
+    [
+     "render [render3d/src/post.ts]",
+     1.9
+    ],
+    [
+     "frame [render3d/src/mapView3d.ts]",
+     1.9
+    ],
+    [
+     "renderRootSync [~react-dom/cjs/react-dom-client.production.js]",
+     1.7
+    ],
+    [
+     "commitRoot [~react-dom/cjs/react-dom-client.production.js]",
+     1.6
+    ],
+    [
+     "completeRoot [~react-dom/cjs/react-dom-client.production.js]",
+     1.6
+    ],
+    [
+     "completeRootWhenReady [~react-dom/cjs/react-dom-client.production.js]",
+     1.6
+    ],
+    [
+     "workLoopSync [~react-dom/cjs/react-dom-client.production.js]",
+     1.5
+    ],
+    [
+     "flushMutationEffects [~react-dom/cjs/react-dom-client.production.js]",
+     1.3
+    ],
+    [
+     "beginWork [~react-dom/cjs/react-dom-client.production.js]",
+     1.2
+    ],
+    [
+     "recursivelyTraverseMutationEffects [~react-dom/cjs/react-dom-client.production.js]",
+     1.2
+    ],
+    [
+     "commitMutationEffectsOnFiber [~react-dom/cjs/react-dom-client.production.js]",
+     1.2
+    ],
+    [
+     "updateMatrixWorld [~three/build/three.core.js]",
+     1
+    ],
+    [
+     "renderWithHooks [~react-dom/cjs/react-dom-client.production.js]",
+     0.5
+    ],
+    [
+     "updateFunctionComponent [~react-dom/cjs/react-dom-client.production.js]",
+     0.5
+    ],
+    [
+     "setProp [~react-dom/cjs/react-dom-client.production.js]",
+     0.5
+    ],
+    [
+     "commitDeletionEffectsOnFiber [~react-dom/cjs/react-dom-client.production.js]",
+     0.5
+    ],
+    [
+     "recursivelyTraverseDeletionEffects [~react-dom/cjs/react-dom-client.production.js]",
+     0.5
+    ],
+    [
+     "commitHostUpdate [~react-dom/cjs/react-dom-client.production.js]",
+     0.5
+    ],
+    [
+     "sync [app/src/focus.ts]",
+     0.5
+    ],
+    [
+     "multiplyMatrices [~three/build/three.core.js]",
+     0.5
+    ],
+    [
+     "reconcileChildrenArray [~react-dom/cjs/react-dom-client.production.js]",
+     0.4
+    ],
+    [
+     "reconcileChildFibersImpl [~react-dom/cjs/react-dom-client.production.js]",
+     0.4
+    ],
+    [
+     "reconcileChildren [~react-dom/cjs/react-dom-client.production.js]",
+     0.4
+    ],
+    [
+     "updateProperties [~react-dom/cjs/react-dom-client.production.js]",
+     0.4
+    ],
+    [
+     "projectObject [~three/build/three.module.js]",
+     0.4
+    ],
+    [
+     "renderObject [~three/build/three.module.js]",
+     0.4
+    ],
+    [
+     "renderObjects [~three/build/three.module.js]",
+     0.4
+    ],
+    [
+     "renderScene [~three/build/three.module.js]",
+     0.4
+    ],
+    [
+     "(unnamed) [app/src/App.tsx]",
+     0.3
+    ],
+    [
+     "App [app/src/App.tsx]",
+     0.2
+    ],
+    [
+     "pushHostContext [~react-dom/cjs/react-dom-client.production.js]",
+     0.2
+    ],
+    [
+     "schedulePerformWorkUntilDeadline [~scheduler/cjs/scheduler.production.js]",
+     0.2
+    ],
+    [
+     "exports.unstable_scheduleCallback [~scheduler/cjs/scheduler.production.js]",
+     0.2
+    ],
+    [
+     "scheduleCallback$1 [~react-dom/cjs/react-dom-client.production.js]",
+     0.2
+    ],
+    [
+     "WebGLRenderer.renderBufferDirect [~three/build/three.module.js]",
+     0.2
+    ],
+    [
+     "sort [~three/build/three.module.js]",
+     0.2
+    ],
+    [
+     "format [ui/src/TopBar.tsx]",
+     0.1
+    ],
+    [
+     "CountUp [ui/src/motion/Motion.tsx]",
+     0.1
+    ],
+    [
+     "setInitialProperties [~react-dom/cjs/react-dom-client.production.js]",
+     0.1
+    ]
+   ],
+   "workerTop": []
+  }
+ },
+ {
+  "part": "windows",
+  "game": "late-400",
+  "name": "open ambitions (first)",
+  "round": 0,
+  "ms": 65.4,
+  "settledMs": 57.3,
+  "commits": 2,
+  "worstTaskMs": 0,
+  "requests": [
+   {
+    "name": "ambitions",
+    "ms": 55,
+    "unpackMs": 0
+   }
+  ],
+  "split": {
+   "ms": 65.3,
+   "settledMs": 57.3,
+   "waitedFor": {
+    "nothing running": 48.5,
+    "page: map drawing": 4.5,
+    "page: page logic": 4.4,
+    "page: browser": 2.6,
+    "page: React": 1.7,
+    "page: painting": 1.4,
+    "page: clearing memory": 0.8,
+    "page: windows": 0.5,
+    "page: layout": 0.4,
+    "worker: copying": 0.3,
+    "worker: rules": 0.1,
+    "worker: answers": 0.1
+   },
+   "after": {},
+   "page": {
+    "idle": 50.3,
+    "map drawing": 4.5,
+    "page logic": 4.4,
+    "browser": 2.6,
+    "React": 1.7,
+    "painting": 1.4,
+    "clearing memory": 0.8,
+    "windows": 0.5,
+    "layout": 0.4
+   },
+   "worker": {
+    "idle": 10,
+    "copying": 0.3,
+    "rules": 0.1,
+    "answers": 0.1
+   },
+   "explainedPct": 26,
+   "workerTree": [],
+   "pageTop": [
+    [
+     "frame [render3d/src/mapView3d.ts]",
+     4.5
+    ],
+    [
+     "sync [app/src/focus.ts]",
+     4.3
+    ],
+    [
+     "render [render3d/src/post.ts]",
+     3.7
+    ],
+    [
+     "WebGLRenderer.render [~three/build/three.module.js]",
+     3.6
+    ],
+    [
+     "performWorkOnRootViaSchedulerTask [~react-dom/cjs/react-dom-client.production.js]",
+     2
+    ],
+    [
+     "performWorkUntilDeadline [~scheduler/cjs/scheduler.production.js]",
+     2
+    ],
+    [
+     "performWorkOnRoot [~react-dom/cjs/react-dom-client.production.js]",
+     1.9
+    ],
+    [
+     "updateMatrixWorld [~three/build/three.core.js]",
+     1.5
+    ],
+    [
+     "workLoopSync [~react-dom/cjs/react-dom-client.production.js]",
+     1.4
+    ],
+    [
+     "renderRootSync [~react-dom/cjs/react-dom-client.production.js]",
+     1.4
+    ],
+    [
+     "projectObject [~three/build/three.module.js]",
+     1.2
+    ],
+    [
+     "beginWork [~react-dom/cjs/react-dom-client.production.js]",
+     1.2
+    ],
+    [
+     "renderObject [~three/build/three.module.js]",
+     0.9
+    ],
+    [
+     "renderObjects [~three/build/three.module.js]",
+     0.9
+    ],
+    [
+     "renderScene [~three/build/three.module.js]",
+     0.9
+    ],
+    [
+     "renderWithHooks [~react-dom/cjs/react-dom-client.production.js]",
+     0.9
+    ],
+    [
+     "updateFunctionComponent [~react-dom/cjs/react-dom-client.production.js]",
+     0.9
+    ],
+    [
+     "WebGLRenderer.renderBufferDirect [~three/build/three.module.js]",
+     0.7
+    ],
+    [
+     "commitRoot [~react-dom/cjs/react-dom-client.production.js]",
+     0.7
+    ],
+    [
+     "completeRoot [~react-dom/cjs/react-dom-client.production.js]",
+     0.7
+    ],
+    [
+     "completeRootWhenReady [~react-dom/cjs/react-dom-client.production.js]",
+     0.7
+    ],
+    [
+     "multiplyMatrices [~three/build/three.core.js]",
+     0.6
+    ],
+    [
+     "(unnamed) [~react-dom/cjs/react-dom-client.production.js]",
+     0.5
+    ],
+    [
+     "bindVertexArrayObject [~three/build/three.module.js]",
+     0.5
+    ],
+    [
+     "setup [~three/build/three.module.js]",
+     0.5
+    ],
+    [
+     "recursivelyTraverseMutationEffects [~react-dom/cjs/react-dom-client.production.js]",
+     0.5
+    ],
+    [
+     "commitMutationEffectsOnFiber [~react-dom/cjs/react-dom-client.production.js]",
+     0.5
+    ],
+    [
+     "flushMutationEffects [~react-dom/cjs/react-dom-client.production.js]",
+     0.5
+    ],
+    [
+     "App [app/src/App.tsx]",
+     0.4
+    ],
+    [
+     "layoutLabels [render3d/src/mapView3d.ts]",
+     0.3
+    ],
+    [
+     "update [~three/build/three.module.js]",
+     0.3
+    ],
+    [
+     "AmbitionsWindow [ui/src/Ambitions.tsx]",
+     0.3
+    ],
+    [
+     "reconcileChildrenArray [~react-dom/cjs/react-dom-client.production.js]",
+     0.3
+    ],
+    [
+     "reconcileChildFibersImpl [~react-dom/cjs/react-dom-client.production.js]",
+     0.3
+    ],
+    [
+     "reconcileChildren [~react-dom/cjs/react-dom-client.production.js]",
+     0.3
+    ],
+    [
+     "commitHostUpdate [~react-dom/cjs/react-dom-client.production.js]",
+     0.3
+    ],
+    [
+     "batchedUpdates$1 [~react-dom/cjs/react-dom-client.production.js]",
+     0.2
+    ],
+    [
+     "dispatchEventForPluginEventSystem [~react-dom/cjs/react-dom-client.production.js]",
+     0.2
+    ],
+    [
+     "dispatchEvent [~react-dom/cjs/react-dom-client.production.js]",
+     0.2
+    ],
+    [
+     "dispatchDiscreteEvent [~react-dom/cjs/react-dom-client.production.js]",
+     0.2
+    ],
+    [
+     "setValueM4 [~three/build/three.module.js]",
+     0.2
+    ],
+    [
+     "setValue [~three/build/three.module.js]",
+     0.2
+    ],
+    [
+     "setProgram [~three/build/three.module.js]",
+     0.2
+    ],
+    [
+     "areHookInputsEqual [~react-dom/cjs/react-dom-client.production.js]",
+     0.2
+    ],
+    [
+     "setInitialProperties [~react-dom/cjs/react-dom-client.production.js]",
+     0.2
+    ]
+   ],
+   "workerTop": [
+    [
+     "callback [~comlink/dist/esm/comlink.mjs]",
+     0.4
+    ],
+    [
+     "(unnamed) [app/src/workerAmbitions.ts]",
+     0.3
+    ],
+    [
+     "ambitionsView [app/src/workerAmbitions.ts]",
+     0.3
+    ],
+    [
+     "ambitions [app/src/worker.ts]",
+     0.3
+    ],
+    [
+     "needProgress [sim/src/events/ambitions.ts]",
+     0.1
+    ],
+    [
+     "needLine [app/src/workerAmbitions.ts]",
+     0.1
+    ],
+    [
+     "(unnamed) [~comlink/dist/esm/comlink.mjs]",
+     0.1
+    ]
+   ]
+  }
+ },
+ {
+  "part": "windows",
+  "game": "late-400",
+  "name": "scroll ambitions",
+  "round": 0,
+  "ms": null,
+  "settledMs": null,
+  "extra": {
+   "pictures": 140,
+   "perSecond": 58.7,
+   "middleMs": 16.7,
+   "p95Ms": 16.8,
+   "worstMs": 33.5,
+   "over25": 3,
+   "over50": 0,
+   "workMs": 3.4,
+   "workWorstMs": 36.2,
+   "redraws": 0,
+   "asks": 0,
+   "nodes": 92
+  }
+ },
+ {
+  "part": "windows",
+  "game": "late-400",
+  "name": "close ambitions",
+  "round": 0,
+  "ms": 11.6,
+  "settledMs": 11.4,
+  "commits": 2,
+  "worstTaskMs": 0,
+  "requests": [],
+  "split": {
+   "ms": 11.6,
+   "settledMs": 11.5,
+   "waitedFor": {
+    "page: browser": 3.2,
+    "page: map drawing": 3.2,
+    "page: React": 2.2,
+    "nothing running": 1,
+    "page: page logic": 0.9,
+    "page: painting": 0.9,
+    "page: windows": 0.1
+   },
+   "after": {},
+   "page": {
+    "browser": 3.2,
+    "map drawing": 3.2,
+    "React": 2.2,
+    "idle": 1.8,
+    "page logic": 0.9,
+    "painting": 0.9,
+    "windows": 0.1
+   },
+   "worker": {},
+   "explainedPct": 91,
+   "workerTree": [],
+   "pageTop": [
+    [
+     "frame [render3d/src/mapView3d.ts]",
+     3.2
+    ],
+    [
+     "WebGLRenderer.render [~three/build/three.module.js]",
+     2.7
+    ],
+    [
+     "render [render3d/src/post.ts]",
+     2.7
+    ],
+    [
+     "performWorkOnRoot [~react-dom/cjs/react-dom-client.production.js]",
+     2.3
+    ],
+    [
+     "(unnamed) [~react-dom/cjs/react-dom-client.production.js]",
+     2.2
+    ],
+    [
+     "performSyncWorkOnRoot [~react-dom/cjs/react-dom-client.production.js]",
+     2.2
+    ],
+    [
+     "flushSyncWorkAcrossRoots_impl [~react-dom/cjs/react-dom-client.production.js]",
+     2.2
+    ],
+    [
+     "processRootScheduleInMicrotask [~react-dom/cjs/react-dom-client.production.js]",
+     2.2
+    ],
+    [
+     "workLoopSync [~react-dom/cjs/react-dom-client.production.js]",
+     1.4
+    ],
+    [
+     "renderRootSync [~react-dom/cjs/react-dom-client.production.js]",
+     1.4
+    ],
+    [
+     "updateMatrixWorld [~three/build/three.core.js]",
+     1.2
+    ],
+    [
+     "beginWork [~react-dom/cjs/react-dom-client.production.js]",
+     1.1
+    ],
+    [
+     "commitRoot [~react-dom/cjs/react-dom-client.production.js]",
+     0.9
+    ],
+    [
+     "completeRoot [~react-dom/cjs/react-dom-client.production.js]",
+     0.9
+    ],
+    [
+     "completeRootWhenReady [~react-dom/cjs/react-dom-client.production.js]",
+     0.9
+    ],
+    [
+     "projectObject [~three/build/three.module.js]",
+     0.9
+    ],
+    [
+     "recursivelyTraverseMutationEffects [~react-dom/cjs/react-dom-client.production.js]",
+     0.7
+    ],
+    [
+     "commitMutationEffectsOnFiber [~react-dom/cjs/react-dom-client.production.js]",
+     0.7
+    ],
+    [
+     "flushMutationEffects [~react-dom/cjs/react-dom-client.production.js]",
+     0.7
+    ],
+    [
+     "sync [app/src/focus.ts]",
+     0.6
+    ],
+    [
+     "renderObject [~three/build/three.module.js]",
+     0.6
+    ],
+    [
+     "renderObjects [~three/build/three.module.js]",
+     0.6
+    ],
+    [
+     "renderScene [~three/build/three.module.js]",
+     0.6
+    ],
+    [
+     "renderWithHooks [~react-dom/cjs/react-dom-client.production.js]",
+     0.5
+    ],
+    [
+     "updateFunctionComponent [~react-dom/cjs/react-dom-client.production.js]",
+     0.5
+    ],
+    [
+     "reconcileChildFibersImpl [~react-dom/cjs/react-dom-client.production.js]",
+     0.5
+    ],
+    [
+     "reconcileChildren [~react-dom/cjs/react-dom-client.production.js]",
+     0.5
+    ],
+    [
+     "commitHostUpdate [~react-dom/cjs/react-dom-client.production.js]",
+     0.5
+    ],
+    [
+     "setProgram [~three/build/three.module.js]",
+     0.5
+    ],
+    [
+     "WebGLRenderer.renderBufferDirect [~three/build/three.module.js]",
+     0.5
+    ],
+    [
+     "App [app/src/App.tsx]",
+     0.4
+    ],
+    [
+     "updateProperties [~react-dom/cjs/react-dom-client.production.js]",
+     0.4
+    ],
+    [
+     "setValueM4 [~three/build/three.module.js]",
+     0.4
+    ],
+    [
+     "setValue [~three/build/three.module.js]",
+     0.4
+    ],
+    [
+     "setProp [~react-dom/cjs/react-dom-client.production.js]",
+     0.3
+    ],
+    [
+     "completeWork [~react-dom/cjs/react-dom-client.production.js]",
+     0.3
+    ],
+    [
+     "completeUnitOfWork [~react-dom/cjs/react-dom-client.production.js]",
+     0.3
+    ],
+    [
+     "updateSlot [~react-dom/cjs/react-dom-client.production.js]",
+     0.3
+    ],
+    [
+     "reconcileChildrenArray [~react-dom/cjs/react-dom-client.production.js]",
+     0.3
+    ],
+    [
+     "multiplyMatrices [~three/build/three.core.js]",
+     0.3
+    ],
+    [
+     "update [~three/build/three.module.js]",
+     0.3
+    ],
+    [
+     "drawMinimap [render3d/src/mapView3d.ts]",
+     0.3
+    ],
+    [
+     "mapRemainingChildren [~react-dom/cjs/react-dom-client.production.js]",
+     0.2
+    ],
+    [
+     "updateCallback [~react-dom/cjs/react-dom-client.production.js]",
+     0.1
+    ],
+    [
+     "exports.useCallback [~react/cjs/react.production.js]",
+     0.1
+    ]
+   ],
+   "workerTop": []
+  }
+ },
+ {
+  "part": "windows",
+  "game": "late-400",
+  "name": "open religion (first)",
+  "round": 0,
+  "ms": 73.9,
+  "settledMs": 73.8,
+  "commits": 3,
+  "worstTaskMs": 0,
+  "requests": [
+   {
+    "name": "religion",
+    "ms": 58,
+    "unpackMs": 0.1
+   },
+   {
+    "name": "religion",
+    "ms": 8,
+    "unpackMs": 0
+   }
+  ],
+  "split": {
+   "ms": 73.8,
+   "settledMs": 73.8,
+   "waitedFor": {
+    "nothing running": 27,
+    "page: map drawing": 22.5,
+    "page: React": 5.2,
+    "page: browser": 5,
+    "page: clearing memory": 3.5,
+    "worker: rules": 2.5,
+    "page: page logic": 2,
+    "worker: answers": 1.9,
+    "page: painting": 1.7,
+    "page: windows": 1.2,
+    "worker: copying": 0.6,
+    "page: layout": 0.4,
+    "worker: browser": 0.1,
+    "page: sound": 0.1,
+    "page: copying": 0.1
+   },
+   "after": {},
+   "page": {
+    "idle": 31.3,
+    "map drawing": 22.5,
+    "React": 5.4,
+    "browser": 5.2,
+    "page logic": 3.8,
+    "clearing memory": 3.5,
+    "painting": 1.7,
+    "windows": 1.2,
+    "layout": 0.4,
+    "sound": 0.1,
+    "copying": 0.1
+   },
+   "worker": {
+    "idle": 13.2,
+    "rules": 2.5,
+    "answers": 1.9,
+    "copying": 0.6,
+    "browser": 0.1
+   },
+   "explainedPct": 63,
+   "workerTree": [
+    "4.5 ms  religion [app/src/worker.ts]",
+    "  4.2 ms  religionView [app/src/workerFaith.ts]",
+    "    1.8 ms  pilgrimRoutes [sim/src/religion/faith.ts]"
+   ],
+   "pageTop": [
+    [
+     "frame [render3d/src/mapView3d.ts]",
+     22.5
+    ],
+    [
+     "rebuildTraffic [render3d/src/mapView3d.ts]",
+     16.7
+    ],
+    [
+     "(unnamed) [render3d/src/mapView3d.ts]",
+     8.9
+    ],
+    [
+     "setPaths [render3d/src/merchants.ts]",
+     8.2
+    ],
+    [
+     "(unnamed) [render3d/src/merchants.ts]",
+     7.8
+    ],
+    [
+     "pathBetween [render3d/src/roads.ts]",
+     7.6
+    ],
+    [
+     "performWorkOnRoot [~react-dom/cjs/react-dom-client.production.js]",
+     6.7
+    ],
+    [
+     "performWorkOnRootViaSchedulerTask [~react-dom/cjs/react-dom-client.production.js]",
+     6.7
+    ],
+    [
+     "performWorkUntilDeadline [~scheduler/cjs/scheduler.production.js]",
+     6.7
+    ],
+    [
+     "workLoopSync [~react-dom/cjs/react-dom-client.production.js]",
+     4.9
+    ],
+    [
+     "renderRootSync [~react-dom/cjs/react-dom-client.production.js]",
+     4.9
+    ],
+    [
+     "render [render3d/src/post.ts]",
+     4.5
+    ],
+    [
+     "WebGLRenderer.render [~three/build/three.module.js]",
+     4.4
+    ],
+    [
+     "beginWork [~react-dom/cjs/react-dom-client.production.js]",
+     3.7
+    ],
+    [
+     "sync [app/src/focus.ts]",
+     3.4
+    ],
+    [
+     "updateFunctionComponent [~react-dom/cjs/react-dom-client.production.js]",
+     2.5
+    ],
+    [
+     "renderWithHooks [~react-dom/cjs/react-dom-client.production.js]",
+     2.4
+    ],
+    [
+     "commitRoot [~react-dom/cjs/react-dom-client.production.js]",
+     2.1
+    ],
+    [
+     "completeRoot [~react-dom/cjs/react-dom-client.production.js]",
+     2.1
+    ],
+    [
+     "completeRootWhenReady [~react-dom/cjs/react-dom-client.production.js]",
+     2.1
+    ],
+    [
+     "projectObject [~three/build/three.module.js]",
+     1.7
+    ],
+    [
+     "flushMutationEffects [~react-dom/cjs/react-dom-client.production.js]",
+     1.6
+    ],
+    [
+     "updateMatrixWorld [~three/build/three.core.js]",
+     1.5
+    ],
+    [
+     "(unnamed) [~react-dom/cjs/react-dom-client.production.js]",
+     1.4
+    ],
+    [
+     "recursivelyTraverseMutationEffects [~react-dom/cjs/react-dom-client.production.js]",
+     1.4
+    ],
+    [
+     "commitMutationEffectsOnFiber [~react-dom/cjs/react-dom-client.production.js]",
+     1.4
+    ],
+    [
+     "completeUnitOfWork [~react-dom/cjs/react-dom-client.production.js]",
+     1.2
+    ],
+    [
+     "reconcileChildFibersImpl [~react-dom/cjs/react-dom-client.production.js]",
+     1.1
+    ],
+    [
+     "reconcileChildren [~react-dom/cjs/react-dom-client.production.js]",
+     1.1
+    ],
+    [
+     "renderObject [~three/build/three.module.js]",
+     1
+    ],
+    [
+     "renderObjects [~three/build/three.module.js]",
+     1
+    ],
+    [
+     "renderScene [~three/build/three.module.js]",
+     1
+    ],
+    [
+     "reconcileChildrenArray [~react-dom/cjs/react-dom-client.production.js]",
+     1
+    ],
+    [
+     "completeWork [~react-dom/cjs/react-dom-client.production.js]",
+     1
+    ],
+    [
+     "commitHostUpdate [~react-dom/cjs/react-dom-client.production.js]",
+     1
+    ],
+    [
+     "multiplyMatrices [~three/build/three.core.js]",
+     0.9
+    ],
+    [
+     "WebGLRenderer.renderBufferDirect [~three/build/three.module.js]",
+     0.9
+    ],
+    [
+     "setProp [~react-dom/cjs/react-dom-client.production.js]",
+     0.9
+    ],
+    [
+     "ReligionWindow [ui/src/Religion.tsx]",
+     0.7
+    ],
+    [
+     "updateProperties [~react-dom/cjs/react-dom-client.production.js]",
+     0.7
+    ],
+    [
+     "setInitialProperties [~react-dom/cjs/react-dom-client.production.js]",
+     0.5
+    ],
+    [
+     "flushSpawnedWork [~react-dom/cjs/react-dom-client.production.js]",
+     0.5
+    ],
+    [
+     "App [app/src/App.tsx]",
+     0.4
+    ],
+    [
+     "updateElement [~react-dom/cjs/react-dom-client.production.js]",
+     0.4
+    ],
+    [
+     "(unnamed) [ui/src/Religion.tsx]",
+     0.4
+    ]
+   ],
+   "workerTop": [
+    [
+     "callback [~comlink/dist/esm/comlink.mjs]",
+     4.8
+    ],
+    [
+     "religion [app/src/worker.ts]",
+     4.5
+    ],
+    [
+     "religionView [app/src/workerFaith.ts]",
+     4.2
+    ],
+    [
+     "pilgrimRoutes [sim/src/religion/faith.ts]",
+     1.8
+    ],
+    [
+     "(unnamed) [app/src/workerFaith.ts]",
+     1
+    ],
+    [
+     "faithfulTowns [sim/src/religion/faith.ts]",
+     0.9
+    ],
+    [
+     "option [app/src/workerFaith.ts]",
+     0.5
+    ],
+    [
+     "site [app/src/workerFaith.ts]",
+     0.4
+    ],
+    [
+     "(unnamed) [sim/src/religion/faith.ts]",
+     0.3
+    ],
+    [
+     "sitesNow [sim/src/religion/faith.ts]",
+     0.3
+    ],
+    [
+     "validateFaithCommand [sim/src/religion/faith.ts]",
+     0.3
+    ],
+    [
+     "standingParts [sim/src/religion/faith.ts]",
+     0.3
+    ],
+    [
+     "(unnamed) [~comlink/dist/esm/comlink.mjs]",
+     0.3
+    ],
+    [
+     "faithReadyTurn [sim/src/religion/faith.ts]",
+     0.1
+    ],
+    [
+     "check [sim/src/religion/faith.ts]",
+     0.1
+    ],
+    [
+     "maxKey [sim/src/util/sortedIds.ts]",
+     0.1
+    ],
+    [
+     "majorityReligion [sim/src/economy/formulas.ts]",
+     0.1
+    ],
+    [
+     "town [app/src/workerFaith.ts]",
+     0.1
+    ]
+   ]
+  }
+ },
+ {
+  "part": "windows",
+  "game": "late-400",
+  "name": "scroll religion",
+  "round": 0,
+  "ms": null,
+  "settledMs": null,
+  "extra": {
+   "pictures": 136,
+   "perSecond": 58.3,
+   "middleMs": 16.7,
+   "p95Ms": 16.7,
+   "worstMs": 50,
+   "over25": 3,
+   "over50": 0,
+   "workMs": 2.9,
+   "workWorstMs": 35.2,
+   "redraws": 0,
+   "asks": 0,
+   "nodes": 312
+  }
+ },
+ {
+  "part": "windows",
+  "game": "late-400",
+  "name": "close religion",
+  "round": 0,
+  "ms": 10.4,
+  "settledMs": 10.1,
+  "commits": 3,
+  "worstTaskMs": 0,
+  "requests": [],
+  "split": {
+   "ms": 10.3,
+   "settledMs": 10.2,
+   "waitedFor": {
+    "page: React": 3.2,
+    "page: map drawing": 2.9,
+    "page: browser": 2.2,
+    "page: painting": 1.1,
+    "page: page logic": 0.7,
+    "page: copying": 0.2,
+    "page: windows": 0.1
+   },
+   "after": {},
+   "page": {
+    "React": 3.2,
+    "map drawing": 2.9,
+    "browser": 2.2,
+    "painting": 1.1,
+    "idle": 0.8,
+    "page logic": 0.7,
+    "copying": 0.2,
+    "windows": 0.1
+   },
+   "worker": {},
+   "explainedPct": 100,
+   "workerTree": [],
+   "pageTop": [
+    [
+     "performWorkOnRoot [~react-dom/cjs/react-dom-client.production.js]",
+     3.3
+    ],
+    [
+     "performSyncWorkOnRoot [~react-dom/cjs/react-dom-client.production.js]",
+     3.1
+    ],
+    [
+     "flushSyncWorkAcrossRoots_impl [~react-dom/cjs/react-dom-client.production.js]",
+     3.1
+    ],
+    [
+     "processRootScheduleInMicrotask [~react-dom/cjs/react-dom-client.production.js]",
+     3.1
+    ],
+    [
+     "(unnamed) [~react-dom/cjs/react-dom-client.production.js]",
+     3.1
+    ],
+    [
+     "frame [render3d/src/mapView3d.ts]",
+     2.9
+    ],
+    [
+     "WebGLRenderer.render [~three/build/three.module.js]",
+     2.5
+    ],
+    [
+     "render [render3d/src/post.ts]",
+     2.5
+    ],
+    [
+     "commitRoot [~react-dom/cjs/react-dom-client.production.js]",
+     1.7
+    ],
+    [
+     "completeRoot [~react-dom/cjs/react-dom-client.production.js]",
+     1.7
+    ],
+    [
+     "completeRootWhenReady [~react-dom/cjs/react-dom-client.production.js]",
+     1.7
+    ],
+    [
+     "workLoopSync [~react-dom/cjs/react-dom-client.production.js]",
+     1.6
+    ],
+    [
+     "renderRootSync [~react-dom/cjs/react-dom-client.production.js]",
+     1.6
+    ],
+    [
+     "beginWork [~react-dom/cjs/react-dom-client.production.js]",
+     1.5
+    ],
+    [
+     "recursivelyTraverseMutationEffects [~react-dom/cjs/react-dom-client.production.js]",
+     1.4
+    ],
+    [
+     "commitMutationEffectsOnFiber [~react-dom/cjs/react-dom-client.production.js]",
+     1.4
+    ],
+    [
+     "flushMutationEffects [~react-dom/cjs/react-dom-client.production.js]",
+     1.4
+    ],
+    [
+     "updateMatrixWorld [~three/build/three.core.js]",
+     1
+    ],
+    [
+     "reconcileChildFibersImpl [~react-dom/cjs/react-dom-client.production.js]",
+     0.9
+    ],
+    [
+     "updateFunctionComponent [~react-dom/cjs/react-dom-client.production.js]",
+     0.8
+    ],
+    [
+     "commitHostUpdate [~react-dom/cjs/react-dom-client.production.js]",
+     0.8
+    ],
+    [
+     "projectObject [~three/build/three.module.js]",
+     0.7
+    ],
+    [
+     "renderWithHooks [~react-dom/cjs/react-dom-client.production.js]",
+     0.6
+    ],
+    [
+     "reconcileChildrenArray [~react-dom/cjs/react-dom-client.production.js]",
+     0.6
+    ],
+    [
+     "reconcileChildren [~react-dom/cjs/react-dom-client.production.js]",
+     0.6
+    ],
+    [
+     "commitDeletionEffectsOnFiber [~react-dom/cjs/react-dom-client.production.js]",
+     0.6
+    ],
+    [
+     "recursivelyTraverseDeletionEffects [~react-dom/cjs/react-dom-client.production.js]",
+     0.6
+    ],
+    [
+     "setProp [~react-dom/cjs/react-dom-client.production.js]",
+     0.6
+    ],
+    [
+     "updateProperties [~react-dom/cjs/react-dom-client.production.js]",
+     0.6
+    ],
+    [
+     "renderObject [~three/build/three.module.js]",
+     0.6
+    ],
+    [
+     "renderObjects [~three/build/three.module.js]",
+     0.6
+    ],
+    [
+     "renderScene [~three/build/three.module.js]",
+     0.6
+    ],
+    [
+     "multiplyMatrices [~three/build/three.core.js]",
+     0.5
+    ],
+    [
+     "App [app/src/App.tsx]",
+     0.4
+    ],
+    [
+     "updateSlot [~react-dom/cjs/react-dom-client.production.js]",
+     0.4
+    ],
+    [
+     "useFiber [~react-dom/cjs/react-dom-client.production.js]",
+     0.4
+    ],
+    [
+     "sync [app/src/focus.ts]",
+     0.4
+    ],
+    [
+     "performWorkUntilDeadline [~scheduler/cjs/scheduler.production.js]",
+     0.4
+    ],
+    [
+     "createWorkInProgress [~react-dom/cjs/react-dom-client.production.js]",
+     0.3
+    ],
+    [
+     "WebGLRenderer.renderBufferDirect [~three/build/three.module.js]",
+     0.3
+    ],
+    [
+     "updateCallback [~react-dom/cjs/react-dom-client.production.js]",
+     0.2
+    ],
+    [
+     "exports.useCallback [~react/cjs/react.production.js]",
+     0.2
+    ],
+    [
+     "schedulePerformWorkUntilDeadline [~scheduler/cjs/scheduler.production.js]",
+     0.2
+    ],
+    [
+     "exports.unstable_scheduleCallback [~scheduler/cjs/scheduler.production.js]",
+     0.2
+    ],
+    [
+     "scheduleCallback$1 [~react-dom/cjs/react-dom-client.production.js]",
+     0.2
+    ]
+   ],
+   "workerTop": []
+  }
+ },
+ {
+  "part": "windows",
+  "game": "late-400",
+  "name": "open wonders (first)",
+  "round": 0,
+  "ms": 74.6,
+  "settledMs": 194.3,
+  "commits": 5,
+  "worstTaskMs": 0,
+  "requests": [
+   {
+    "name": "wonders",
+    "ms": 60,
+    "unpackMs": 0.3
+   },
+   {
+    "name": "wonders",
+    "ms": 8,
+    "unpackMs": 0.2
+   }
+  ],
+  "split": {
+   "ms": 74.5,
+   "settledMs": 194.4,
+   "waitedFor": {
+    "nothing running": 50.1,
+    "page: map drawing": 4.6,
+    "page: React": 4.4,
+    "page: browser": 4,
+    "page: page logic": 3.2,
+    "worker: rules": 2.7,
+    "page: painting": 2.7,
+    "page: windows": 1,
+    "worker: answers": 0.8,
+    "worker: copying": 0.6,
+    "worker: browser": 0.3,
+    "page: layout": 0.1
+   },
+   "after": {
+    "nothing running": 57.5,
+    "page: browser": 22.6,
+    "page: windows": 15.2,
+    "page: layout": 9.2,
+    "page: map drawing": 8.4,
+    "page: painting": 4,
+    "page: React": 2.4,
+    "page: page logic": 0.3,
+    "page: copying": 0.1,
+    "page: reading code": 0.1
+   },
+   "page": {
+    "idle": 54.4,
+    "map drawing": 4.6,
+    "React": 4.4,
+    "browser": 4.1,
+    "page logic": 4.1,
+    "painting": 2.7,
+    "windows": 1,
+    "layout": 0.1
+   },
+   "worker": {
+    "idle": 13,
+    "rules": 2.7,
+    "answers": 0.8,
+    "copying": 0.6,
+    "browser": 0.3
+   },
+   "explainedPct": 33,
+   "workerTree": [],
+   "pageTop": [
+    [
+     "(unnamed) [ui/src/monuments/Wonder.tsx]",
+     15.2
+    ],
+    [
+     "frame [render3d/src/mapView3d.ts]",
+     13
+    ],
+    [
+     "render [render3d/src/post.ts]",
+     11.7
+    ],
+    [
+     "WebGLRenderer.render [~three/build/three.module.js]",
+     11.6
+    ],
+    [
+     "monumentCardSvg [ui/src/monuments/card.ts]",
+     11.6
+    ],
+    [
+     "performWorkUntilDeadline [~scheduler/cjs/scheduler.production.js]",
+     8.3
+    ],
+    [
+     "performWorkOnRoot [~react-dom/cjs/react-dom-client.production.js]",
+     8.1
+    ],
+    [
+     "performWorkOnRootViaSchedulerTask [~react-dom/cjs/react-dom-client.production.js]",
+     8.1
+    ],
+    [
+     "draw [ui/src/monuments/artEastAsia1.ts]",
+     6.6
+    ],
+    [
+     "performUnitOfWork [~react-dom/cjs/react-dom-client.production.js]",
+     6.5
+    ],
+    [
+     "workLoopSync [~react-dom/cjs/react-dom-client.production.js]",
+     6.5
+    ],
+    [
+     "renderRootSync [~react-dom/cjs/react-dom-client.production.js]",
+     6.5
+    ],
+    [
+     "updateMatrixWorld [~three/build/three.core.js]",
+     4.2
+    ],
+    [
+     "projectObject [~three/build/three.module.js]",
+     3.9
+    ],
+    [
+     "sync [app/src/focus.ts]",
+     3.9
+    ],
+    [
+     "beginWork [~react-dom/cjs/react-dom-client.production.js]",
+     3.7
+    ],
+    [
+     "draw [ui/src/monuments/artEastAsia2.ts]",
+     3.4
+    ],
+    [
+     "renderObject [~three/build/three.module.js]",
+     3.1
+    ],
+    [
+     "renderObjects [~three/build/three.module.js]",
+     3.1
+    ],
+    [
+     "renderScene [~three/build/three.module.js]",
+     3.1
+    ],
+    [
+     "WebGLRenderer.renderBufferDirect [~three/build/three.module.js]",
+     2.8
+    ],
+    [
+     "completeWork [~react-dom/cjs/react-dom-client.production.js]",
+     2.6
+    ],
+    [
+     "completeUnitOfWork [~react-dom/cjs/react-dom-client.production.js]",
+     2.6
+    ],
+    [
+     "updateFunctionComponent [~react-dom/cjs/react-dom-client.production.js]",
+     2.3
+    ],
+    [
+     "renderWithHooks [~react-dom/cjs/react-dom-client.production.js]",
+     2.2
+    ],
+    [
+     "multiplyMatrices [~three/build/three.core.js]",
+     2.1
+    ],
+    [
+     "setInitialProperties [~react-dom/cjs/react-dom-client.production.js]",
+     1.9
+    ],
+    [
+     "setProp [~react-dom/cjs/react-dom-client.production.js]",
+     1.8
+    ],
+    [
+     "commitRoot [~react-dom/cjs/react-dom-client.production.js]",
+     1.8
+    ],
+    [
+     "completeRoot [~react-dom/cjs/react-dom-client.production.js]",
+     1.8
+    ],
+    [
+     "completeRootWhenReady [~react-dom/cjs/react-dom-client.production.js]",
+     1.8
+    ],
+    [
+     "f [ui/src/portraits/color.ts]",
+     1.8
+    ],
+    [
+     "(unnamed) [ui/src/monuments/kit.ts]",
+     1.7
+    ],
+    [
+     "setProgram [~three/build/three.module.js]",
+     1.4
+    ],
+    [
+     "shape [ui/src/illustrations/pen.ts]",
+     1
+    ],
+    [
+     "folk [ui/src/monuments/kit.ts]",
+     1
+    ],
+    [
+     "(unnamed) [~react-dom/cjs/react-dom-client.production.js]",
+     0.9
+    ],
+    [
+     "commitMutationEffectsOnFiber [~react-dom/cjs/react-dom-client.production.js]",
+     0.9
+    ],
+    [
+     "recursivelyTraverseMutationEffects [~react-dom/cjs/react-dom-client.production.js]",
+     0.9
+    ],
+    [
+     "flushMutationEffects [~react-dom/cjs/react-dom-client.production.js]",
+     0.9
+    ],
+    [
+     "person [ui/src/illustrations/kit.ts]",
+     0.9
+    ],
+    [
+     "poly$1 [ui/src/monuments/kit.ts]",
+     0.8
+    ],
+    [
+     "mix [ui/src/portraits/color.ts]",
+     0.8
+    ],
+    [
+     "update [~three/build/three.module.js]",
+     0.7
+    ],
+    [
+     "reconcileChildren [~react-dom/cjs/react-dom-client.production.js]",
+     0.7
+    ]
+   ],
+   "workerTop": [
+    [
+     "callback [~comlink/dist/esm/comlink.mjs]",
+     3.7
+    ],
+    [
+     "wonders [app/src/worker.ts]",
+     3.5
+    ],
+    [
+     "wondersView [app/src/workerMonuments.ts]",
+     3.3
+    ],
+    [
+     "view$1 [app/src/workerMonuments.ts]",
+     2.6
+    ],
+    [
+     "monumentReach [sim/src/monuments/monuments.ts]",
+     2
+    ],
+    [
+     "stepsFrom [sim/src/economy/world.ts]",
+     1.5
+    ],
+    [
+     "knownOwners [sim/src/fog.ts]",
+     0.4
+    ],
+    [
+     "(unnamed) [~comlink/dist/esm/comlink.mjs]",
+     0.4
+    ],
+    [
+     "(unnamed) [sim/src/monuments/monuments.ts]",
+     0.3
+    ],
+    [
+     "checkMonument [sim/src/monuments/monuments.ts]",
+     0.2
+    ],
+    [
+     "monumentEffects [sim/src/monuments/monuments.ts]",
+     0.1
+    ],
+    [
+     "effectsAt [app/src/workerMonuments.ts]",
+     0.1
+    ],
+    [
+     "knowsTown [app/src/workerVis.ts]",
+     0.1
+    ]
+   ]
+  }
+ },
+ {
+  "part": "windows",
+  "game": "late-400",
+  "name": "scroll wonders",
+  "round": 0,
+  "ms": null,
+  "settledMs": null,
+  "extra": {
+   "pictures": 132,
+   "perSecond": 59.6,
+   "middleMs": 16.7,
+   "p95Ms": 16.7,
+   "worstMs": 33.3,
+   "over25": 1,
+   "over50": 0,
+   "workMs": 1.7,
+   "workWorstMs": 21.2,
+   "redraws": 54,
+   "asks": 0,
+   "nodes": 936
+  }
+ },
+ {
+  "part": "windows",
+  "game": "late-400",
+  "name": "close wonders",
+  "round": 0,
+  "ms": 7.3,
+  "settledMs": 66.8,
+  "commits": 2,
+  "worstTaskMs": 0,
+  "requests": [],
+  "split": {
+   "ms": 7.3,
+   "settledMs": 66.9,
+   "waitedFor": {
+    "page: React": 2.8,
+    "page: browser": 2.2,
+    "page: painting": 1,
+    "page: map drawing": 1,
+    "page: page logic": 0.7,
+    "page: windows": 0.3
+   },
+   "after": {
+    "page: clearing memory": 36.6,
+    "page: map drawing": 25.6,
+    "page: browser": 3.5,
+    "page: painting": 3.1
+   },
+   "page": {
+    "React": 2.8,
+    "browser": 2.2,
+    "painting": 1,
+    "map drawing": 1,
+    "page logic": 0.7,
+    "windows": 0.3
+   },
+   "worker": {},
+   "explainedPct": 100,
+   "workerTree": [],
+   "pageTop": [
+    [
+     "frame [render3d/src/mapView3d.ts]",
+     26.6
+    ],
+    [
+     "rebuildTraffic [render3d/src/mapView3d.ts]",
+     22.3
+    ],
+    [
+     "setPaths [render3d/src/merchants.ts]",
+     11.3
+    ],
+    [
+     "(unnamed) [render3d/src/mapView3d.ts]",
+     11
+    ],
+    [
+     "pathBetween [render3d/src/roads.ts]",
+     10.4
+    ],
+    [
+     "(unnamed) [render3d/src/merchants.ts]",
+     8.6
+    ],
+    [
+     "render [render3d/src/post.ts]",
+     4.2
+    ],
+    [
+     "WebGLRenderer.render [~three/build/three.module.js]",
+     4
+    ],
+    [
+     "performWorkOnRoot [~react-dom/cjs/react-dom-client.production.js]",
+     3.3
+    ],
+    [
+     "(unnamed) [~react-dom/cjs/react-dom-client.production.js]",
+     3.2
+    ],
+    [
+     "performSyncWorkOnRoot [~react-dom/cjs/react-dom-client.production.js]",
+     3.1
+    ],
+    [
+     "flushSyncWorkAcrossRoots_impl [~react-dom/cjs/react-dom-client.production.js]",
+     3.1
+    ],
+    [
+     "processRootScheduleInMicrotask [~react-dom/cjs/react-dom-client.production.js]",
+     3.1
+    ],
+    [
+     "performUnitOfWork [~react-dom/cjs/react-dom-client.production.js]",
+     1.7
+    ],
+    [
+     "workLoopSync [~react-dom/cjs/react-dom-client.production.js]",
+     1.7
+    ],
+    [
+     "renderRootSync [~react-dom/cjs/react-dom-client.production.js]",
+     1.7
+    ],
+    [
+     "updateMatrixWorld [~three/build/three.core.js]",
+     1.7
+    ],
+    [
+     "commitRoot [~react-dom/cjs/react-dom-client.production.js]",
+     1.6
+    ],
+    [
+     "completeRoot [~react-dom/cjs/react-dom-client.production.js]",
+     1.6
+    ],
+    [
+     "completeRootWhenReady [~react-dom/cjs/react-dom-client.production.js]",
+     1.6
+    ],
+    [
+     "beginWork [~react-dom/cjs/react-dom-client.production.js]",
+     1.4
+    ],
+    [
+     "recursivelyTraverseMutationEffects [~react-dom/cjs/react-dom-client.production.js]",
+     1.3
+    ],
+    [
+     "commitMutationEffectsOnFiber [~react-dom/cjs/react-dom-client.production.js]",
+     1.3
+    ],
+    [
+     "flushMutationEffects [~react-dom/cjs/react-dom-client.production.js]",
+     1.3
+    ],
+    [
+     "projectObject [~three/build/three.module.js]",
+     1.3
+    ],
+    [
+     "commitDeletionEffectsOnFiber [~react-dom/cjs/react-dom-client.production.js]",
+     0.8
+    ],
+    [
+     "recursivelyTraverseDeletionEffects [~react-dom/cjs/react-dom-client.production.js]",
+     0.8
+    ],
+    [
+     "renderObject [~three/build/three.module.js]",
+     0.8
+    ],
+    [
+     "renderObjects [~three/build/three.module.js]",
+     0.8
+    ],
+    [
+     "renderScene [~three/build/three.module.js]",
+     0.8
+    ],
+    [
+     "reconcileChildren [~react-dom/cjs/react-dom-client.production.js]",
+     0.6
+    ],
+    [
+     "multiplyMatrices [~three/build/three.core.js]",
+     0.6
+    ],
+    [
+     "WebGLRenderer.renderBufferDirect [~three/build/three.module.js]",
+     0.6
+    ],
+    [
+     "renderWithHooks [~react-dom/cjs/react-dom-client.production.js]",
+     0.5
+    ],
+    [
+     "updateFunctionComponent [~react-dom/cjs/react-dom-client.production.js]",
+     0.5
+    ],
+    [
+     "reconcileChildFibersImpl [~react-dom/cjs/react-dom-client.production.js]",
+     0.5
+    ],
+    [
+     "commitHostUpdate [~react-dom/cjs/react-dom-client.production.js]",
+     0.4
+    ],
+    [
+     "sync [app/src/focus.ts]",
+     0.4
+    ],
+    [
+     "App [app/src/App.tsx]",
+     0.3
+    ],
+    [
+     "setProp [~react-dom/cjs/react-dom-client.production.js]",
+     0.3
+    ],
+    [
+     "completeWork [~react-dom/cjs/react-dom-client.production.js]",
+     0.3
+    ],
+    [
+     "completeUnitOfWork [~react-dom/cjs/react-dom-client.production.js]",
+     0.3
+    ],
+    [
+     "commitPassiveUnmountEffectsInsideOfDeletedTree_begin [~react-dom/cjs/react-dom-client.production.js]",
+     0.3
+    ],
+    [
+     "recursivelyTraversePassiveUnmountEffects [~react-dom/cjs/react-dom-client.production.js]",
+     0.3
+    ],
+    [
+     "commitPassiveUnmountOnFiber [~react-dom/cjs/react-dom-client.production.js]",
+     0.3
+    ]
+   ],
+   "workerTop": []
+  }
+ },
+ {
+  "part": "windows",
+  "game": "late-400",
+  "name": "open ledger (first)",
+  "round": 0,
+  "ms": 65.1,
+  "settledMs": 59.5,
+  "commits": 2,
+  "worstTaskMs": 0,
+  "requests": [
+   {
+    "name": "ledgerOf",
+    "ms": 57,
+    "unpackMs": 0
+   }
+  ],
+  "split": {
+   "ms": 65.1,
+   "settledMs": 59.5,
+   "waitedFor": {
+    "nothing running": 52.3,
+    "page: map drawing": 4.9,
+    "page: browser": 2.9,
+    "page: React": 1.7,
+    "page: painting": 1.5,
+    "page: layout": 1,
+    "page: windows": 0.4,
+    "worker: copying": 0.2,
+    "page: page logic": 0.1,
+    "page: sound": 0.1
+   },
+   "after": {},
+   "page": {
+    "idle": 53.2,
+    "map drawing": 4.9,
+    "browser": 2.9,
+    "React": 1.7,
+    "painting": 1.5,
+    "layout": 1,
+    "windows": 0.4,
+    "page logic": 0.1,
+    "sound": 0.1
+   },
+   "worker": {
+    "idle": 7.7,
+    "copying": 0.2
+   },
+   "explainedPct": 20,
+   "workerTree": [],
+   "pageTop": [
+    [
+     "frame [render3d/src/mapView3d.ts]",
+     4.9
+    ],
+    [
+     "render [render3d/src/post.ts]",
+     3.8
+    ],
+    [
+     "WebGLRenderer.render [~three/build/three.module.js]",
+     3.7
+    ],
+    [
+     "performWorkOnRoot [~react-dom/cjs/react-dom-client.production.js]",
+     2.1
+    ],
+    [
+     "performWorkOnRootViaSchedulerTask [~react-dom/cjs/react-dom-client.production.js]",
+     2.1
+    ],
+    [
+     "performWorkUntilDeadline [~scheduler/cjs/scheduler.production.js]",
+     2.1
+    ],
+    [
+     "updateMatrixWorld [~three/build/three.core.js]",
+     1.8
+    ],
+    [
+     "performUnitOfWork [~react-dom/cjs/react-dom-client.production.js]",
+     1.7
+    ],
+    [
+     "workLoopSync [~react-dom/cjs/react-dom-client.production.js]",
+     1.7
+    ],
+    [
+     "renderRootSync [~react-dom/cjs/react-dom-client.production.js]",
+     1.7
+    ],
+    [
+     "beginWork [~react-dom/cjs/react-dom-client.production.js]",
+     1.1
+    ],
+    [
+     "projectObject [~three/build/three.module.js]",
+     1
+    ],
+    [
+     "WebGLRenderer.renderBufferDirect [~three/build/three.module.js]",
+     1
+    ],
+    [
+     "renderObject [~three/build/three.module.js]",
+     1
+    ],
+    [
+     "renderObjects [~three/build/three.module.js]",
+     1
+    ],
+    [
+     "renderScene [~three/build/three.module.js]",
+     1
+    ],
+    [
+     "updateFunctionComponent [~react-dom/cjs/react-dom-client.production.js]",
+     1
+    ],
+    [
+     "renderWithHooks [~react-dom/cjs/react-dom-client.production.js]",
+     0.9
+    ],
+    [
+     "multiplyMatrices [~three/build/three.core.js]",
+     0.8
+    ],
+    [
+     "commitRoot [~react-dom/cjs/react-dom-client.production.js]",
+     0.6
+    ],
+    [
+     "completeRoot [~react-dom/cjs/react-dom-client.production.js]",
+     0.6
+    ],
+    [
+     "completeRootWhenReady [~react-dom/cjs/react-dom-client.production.js]",
+     0.6
+    ],
+    [
+     "layoutLabels [render3d/src/mapView3d.ts]",
+     0.4
+    ],
+    [
+     "initInput [~react-dom/cjs/react-dom-client.production.js]",
+     0.4
+    ],
+    [
+     "setInitialProperties [~react-dom/cjs/react-dom-client.production.js]",
+     0.4
+    ],
+    [
+     "completeWork [~react-dom/cjs/react-dom-client.production.js]",
+     0.4
+    ],
+    [
+     "completeUnitOfWork [~react-dom/cjs/react-dom-client.production.js]",
+     0.4
+    ],
+    [
+     "recursivelyTraverseMutationEffects [~react-dom/cjs/react-dom-client.production.js]",
+     0.4
+    ],
+    [
+     "commitMutationEffectsOnFiber [~react-dom/cjs/react-dom-client.production.js]",
+     0.4
+    ],
+    [
+     "flushMutationEffects [~react-dom/cjs/react-dom-client.production.js]",
+     0.4
+    ],
+    [
+     "placeAll [render3d/src/mapView3d.ts]",
+     0.3
+    ],
+    [
+     "needsUpdate [~three/build/three.module.js]",
+     0.3
+    ],
+    [
+     "setup [~three/build/three.module.js]",
+     0.3
+    ],
+    [
+     "update [~three/build/three.module.js]",
+     0.3
+    ],
+    [
+     "Outliner [ui/src/Outliner.tsx]",
+     0.3
+    ],
+    [
+     "commitHostUpdate [~react-dom/cjs/react-dom-client.production.js]",
+     0.3
+    ],
+    [
+     "(unnamed) [~react-dom/cjs/react-dom-client.production.js]",
+     0.2
+    ],
+    [
+     "(unnamed) [render3d/src/townSigns.ts]",
+     0.2
+    ],
+    [
+     "place [render3d/src/townSigns.ts]",
+     0.2
+    ],
+    [
+     "project [render3d/src/mapView3d.ts]",
+     0.2
+    ],
+    [
+     "setProgram [~three/build/three.module.js]",
+     0.2
+    ],
+    [
+     "groundPoint [render3d/src/mapView3d.ts]",
+     0.2
+    ],
+    [
+     "(unnamed) [render3d/src/mapView3d.ts]",
+     0.2
+    ],
+    [
+     "drawMinimap [render3d/src/mapView3d.ts]",
+     0.2
+    ],
+    [
+     "processDispatchQueue [~react-dom/cjs/react-dom-client.production.js]",
+     0.1
+    ]
+   ],
+   "workerTop": [
+    [
+     "callback [~comlink/dist/esm/comlink.mjs]",
+     0.2
+    ]
+   ]
+  }
+ },
+ {
+  "part": "windows",
+  "game": "late-400",
+  "name": "scroll ledger",
+  "round": 0,
+  "ms": null,
+  "settledMs": null,
+  "extra": {
+   "pictures": 134,
+   "perSecond": 58.7,
+   "middleMs": 16.7,
+   "p95Ms": 16.7,
+   "worstMs": 33.4,
+   "over25": 3,
+   "over50": 0,
+   "workMs": 3,
+   "workWorstMs": 36.2,
+   "redraws": 0,
+   "asks": 0,
+   "nodes": 17
+  }
+ },
+ {
+  "part": "windows",
+  "game": "late-400",
+  "name": "close ledger",
+  "round": 0,
+  "ms": 13.5,
+  "settledMs": 13.3,
+  "commits": 2,
+  "worstTaskMs": 0,
+  "requests": [],
+  "split": {
+   "ms": 13.5,
+   "settledMs": 13.4,
+   "waitedFor": {
+    "page: map drawing": 3.2,
+    "page: browser": 2.9,
+    "nothing running": 2.5,
+    "page: React": 2.3,
+    "page: painting": 1,
+    "page: page logic": 0.8,
+    "page: layout": 0.4,
+    "page: windows": 0.3,
+    "page: copying": 0.1
+   },
+   "after": {},
+   "page": {
+    "map drawing": 3.2,
+    "idle": 3.1,
+    "browser": 2.9,
+    "React": 2.3,
+    "painting": 1,
+    "page logic": 0.8,
+    "layout": 0.4,
+    "windows": 0.3,
+    "copying": 0.1
+   },
+   "worker": {},
+   "explainedPct": 81,
+   "workerTree": [],
+   "pageTop": [
+    [
+     "frame [render3d/src/mapView3d.ts]",
+     3.2
+    ],
+    [
+     "render [render3d/src/post.ts]",
+     2.8
+    ],
+    [
+     "performWorkOnRoot [~react-dom/cjs/react-dom-client.production.js]",
+     2.7
+    ],
+    [
+     "WebGLRenderer.render [~three/build/three.module.js]",
+     2.7
+    ],
+    [
+     "performSyncWorkOnRoot [~react-dom/cjs/react-dom-client.production.js]",
+     2.2
+    ],
+    [
+     "flushSyncWorkAcrossRoots_impl [~react-dom/cjs/react-dom-client.production.js]",
+     2.2
+    ],
+    [
+     "processRootScheduleInMicrotask [~react-dom/cjs/react-dom-client.production.js]",
+     2.2
+    ],
+    [
+     "(unnamed) [~react-dom/cjs/react-dom-client.production.js]",
+     2.2
+    ],
+    [
+     "performUnitOfWork [~react-dom/cjs/react-dom-client.production.js]",
+     1.5
+    ],
+    [
+     "workLoopSync [~react-dom/cjs/react-dom-client.production.js]",
+     1.5
+    ],
+    [
+     "renderRootSync [~react-dom/cjs/react-dom-client.production.js]",
+     1.5
+    ],
+    [
+     "beginWork [~react-dom/cjs/react-dom-client.production.js]",
+     1.4
+    ],
+    [
+     "commitRoot [~react-dom/cjs/react-dom-client.production.js]",
+     1.2
+    ],
+    [
+     "completeRoot [~react-dom/cjs/react-dom-client.production.js]",
+     1.2
+    ],
+    [
+     "completeRootWhenReady [~react-dom/cjs/react-dom-client.production.js]",
+     1.2
+    ],
+    [
+     "recursivelyTraverseMutationEffects [~react-dom/cjs/react-dom-client.production.js]",
+     1
+    ],
+    [
+     "commitMutationEffectsOnFiber [~react-dom/cjs/react-dom-client.production.js]",
+     1
+    ],
+    [
+     "flushMutationEffects [~react-dom/cjs/react-dom-client.production.js]",
+     1
+    ],
+    [
+     "updateMatrixWorld [~three/build/three.core.js]",
+     1
+    ],
+    [
+     "renderWithHooks [~react-dom/cjs/react-dom-client.production.js]",
+     0.9
+    ],
+    [
+     "updateFunctionComponent [~react-dom/cjs/react-dom-client.production.js]",
+     0.9
+    ],
+    [
+     "projectObject [~three/build/three.module.js]",
+     0.9
+    ],
+    [
+     "App [app/src/App.tsx]",
+     0.6
+    ],
+    [
+     "setProp [~react-dom/cjs/react-dom-client.production.js]",
+     0.6
+    ],
+    [
+     "commitHostUpdate [~react-dom/cjs/react-dom-client.production.js]",
+     0.6
+    ],
+    [
+     "WebGLRenderer.renderBufferDirect [~three/build/three.module.js]",
+     0.6
+    ],
+    [
+     "renderObject [~three/build/three.module.js]",
+     0.6
+    ],
+    [
+     "renderObjects [~three/build/three.module.js]",
+     0.6
+    ],
+    [
+     "renderScene [~three/build/three.module.js]",
+     0.6
+    ],
+    [
+     "updateProperties [~react-dom/cjs/react-dom-client.production.js]",
+     0.5
+    ],
+    [
+     "performWorkOnRootViaSchedulerTask [~react-dom/cjs/react-dom-client.production.js]",
+     0.5
+    ],
+    [
+     "performWorkUntilDeadline [~scheduler/cjs/scheduler.production.js]",
+     0.5
+    ],
+    [
+     "topModal [app/src/focus.ts]",
+     0.3
+    ],
+    [
+     "sync [app/src/focus.ts]",
+     0.3
+    ],
+    [
+     "multiplyMatrices [~three/build/three.core.js]",
+     0.3
+    ],
+    [
+     "bindVertexArrayObject [~three/build/three.module.js]",
+     0.3
+    ],
+    [
+     "setup [~three/build/three.module.js]",
+     0.3
+    ],
+    [
+     "drawMinimap [render3d/src/mapView3d.ts]",
+     0.3
+    ],
+    [
+     "createWorkInProgress [~react-dom/cjs/react-dom-client.production.js]",
+     0.2
+    ],
+    [
+     "useFiber [~react-dom/cjs/react-dom-client.production.js]",
+     0.2
+    ],
+    [
+     "updateElement [~react-dom/cjs/react-dom-client.production.js]",
+     0.2
+    ],
+    [
+     "updateSlot [~react-dom/cjs/react-dom-client.production.js]",
+     0.2
+    ],
+    [
+     "reconcileChildrenArray [~react-dom/cjs/react-dom-client.production.js]",
+     0.2
+    ],
+    [
+     "reconcileChildFibersImpl [~react-dom/cjs/react-dom-client.production.js]",
+     0.2
+    ],
+    [
+     "reconcileChildren [~react-dom/cjs/react-dom-client.production.js]",
+     0.2
+    ]
+   ],
+   "workerTop": []
+  }
+ },
+ {
+  "part": "windows",
+  "game": "late-400",
+  "name": "open chronicle (first)",
+  "round": 0,
+  "ms": 53.2,
+  "settledMs": 45.5,
+  "commits": 2,
+  "worstTaskMs": 0,
+  "requests": [
+   {
+    "name": "chronicleOf",
+    "ms": 42,
+    "unpackMs": 0
+   }
+  ],
+  "split": {
+   "ms": 53.2,
+   "settledMs": 45.6,
+   "waitedFor": {
+    "page: map drawing": 22.1,
+    "nothing running": 16.1,
+    "page: browser": 4.6,
+    "page: layout": 3.8,
+    "page: React": 1.8,
+    "page: painting": 1.7,
+    "page: clearing memory": 1.5,
+    "page: windows": 0.9,
+    "worker: answers": 0.3,
+    "worker: copying": 0.2,
+    "page: page logic": 0.1
+   },
+   "after": {},
+   "page": {
+    "map drawing": 22.1,
+    "idle": 17.3,
+    "browser": 4.6,
+    "layout": 3.8,
+    "React": 1.8,
+    "painting": 1.7,
+    "clearing memory": 1.5,
+    "windows": 0.9,
+    "page logic": 0.1
+   },
+   "worker": {
+    "idle": 10.6,
+    "answers": 0.3,
+    "copying": 0.2
+   },
+   "explainedPct": 70,
+   "workerTree": [],
+   "pageTop": [
+    [
+     "frame [render3d/src/mapView3d.ts]",
+     22.1
+    ],
+    [
+     "rebuildTraffic [render3d/src/mapView3d.ts]",
+     16.7
+    ],
+    [
+     "(unnamed) [render3d/src/mapView3d.ts]",
+     8.4
+    ],
+    [
+     "setPaths [render3d/src/merchants.ts]",
+     8.4
+    ],
+    [
+     "(unnamed) [render3d/src/merchants.ts]",
+     8.1
+    ],
+    [
+     "pathBetween [render3d/src/roads.ts]",
+     7.7
+    ],
+    [
+     "WebGLRenderer.render [~three/build/three.module.js]",
+     4.4
+    ],
+    [
+     "render [render3d/src/post.ts]",
+     4.4
+    ],
+    [
+     "performWorkOnRoot [~react-dom/cjs/react-dom-client.production.js]",
+     2.6
+    ],
+    [
+     "performWorkOnRootViaSchedulerTask [~react-dom/cjs/react-dom-client.production.js]",
+     2.6
+    ],
+    [
+     "performWorkUntilDeadline [~scheduler/cjs/scheduler.production.js]",
+     2.6
+    ],
+    [
+     "performUnitOfWork [~react-dom/cjs/react-dom-client.production.js]",
+     2
+    ],
+    [
+     "workLoopSync [~react-dom/cjs/react-dom-client.production.js]",
+     2
+    ],
+    [
+     "renderRootSync [~react-dom/cjs/react-dom-client.production.js]",
+     2
+    ],
+    [
+     "beginWork [~react-dom/cjs/react-dom-client.production.js]",
+     1.7
+    ],
+    [
+     "projectObject [~three/build/three.module.js]",
+     1.6
+    ],
+    [
+     "updateMatrixWorld [~three/build/three.core.js]",
+     1.5
+    ],
+    [
+     "renderWithHooks [~react-dom/cjs/react-dom-client.production.js]",
+     1.2
+    ],
+    [
+     "updateFunctionComponent [~react-dom/cjs/react-dom-client.production.js]",
+     1.2
+    ],
+    [
+     "renderObjects [~three/build/three.module.js]",
+     1
+    ],
+    [
+     "renderScene [~three/build/three.module.js]",
+     1
+    ],
+    [
+     "renderObject [~three/build/three.module.js]",
+     0.8
+    ],
+    [
+     "commitRoot [~react-dom/cjs/react-dom-client.production.js]",
+     0.7
+    ],
+    [
+     "completeRoot [~react-dom/cjs/react-dom-client.production.js]",
+     0.7
+    ],
+    [
+     "completeRootWhenReady [~react-dom/cjs/react-dom-client.production.js]",
+     0.7
+    ],
+    [
+     "WebGLRenderer.renderBufferDirect [~three/build/three.module.js]",
+     0.6
+    ],
+    [
+     "(unnamed) [ui/src/Chronicle.tsx]",
+     0.6
+    ],
+    [
+     "Chronicle [ui/src/Chronicle.tsx]",
+     0.6
+    ],
+    [
+     "multiplyMatrices [~three/build/three.core.js]",
+     0.5
+    ],
+    [
+     "buildChronicle [ui/src/chronicleText.ts]",
+     0.5
+    ],
+    [
+     "useMemo [~react-dom/cjs/react-dom-client.production.js]",
+     0.5
+    ],
+    [
+     "exports.useMemo [~react/cjs/react.production.js]",
+     0.5
+    ],
+    [
+     "recursivelyTraverseMutationEffects [~react-dom/cjs/react-dom-client.production.js]",
+     0.5
+    ],
+    [
+     "commitMutationEffectsOnFiber [~react-dom/cjs/react-dom-client.production.js]",
+     0.5
+    ],
+    [
+     "flushMutationEffects [~react-dom/cjs/react-dom-client.production.js]",
+     0.5
+    ],
+    [
+     "landHeight [render3d/src/landform.ts]",
+     0.4
+    ],
+    [
+     "close [ui/src/chronicleText.ts]",
+     0.4
+    ],
+    [
+     "reconcileChildFibersImpl [~react-dom/cjs/react-dom-client.production.js]",
+     0.4
+    ],
+    [
+     "(unnamed) [~react-dom/cjs/react-dom-client.production.js]",
+     0.4
+    ],
+    [
+     "reconcileChildren [~react-dom/cjs/react-dom-client.production.js]",
+     0.4
+    ],
+    [
+     "commitHostUpdate [~react-dom/cjs/react-dom-client.production.js]",
+     0.4
+    ],
+    [
+     "placeAll [render3d/src/mapView3d.ts]",
+     0.3
+    ],
+    [
+     "entryClause [ui/src/chronicleText.ts]",
+     0.3
+    ],
+    [
+     "completeWork [~react-dom/cjs/react-dom-client.production.js]",
+     0.3
+    ],
+    [
+     "completeUnitOfWork [~react-dom/cjs/react-dom-client.production.js]",
+     0.3
+    ]
+   ],
+   "workerTop": [
+    [
+     "callback [~comlink/dist/esm/comlink.mjs]",
+     0.4
+    ],
+    [
+     "chronicleOf [app/src/worker.ts]",
+     0.3
+    ],
+    [
+     "person [app/src/chronicle.ts]",
+     0.1
+    ],
+    [
+     "chronicleView [app/src/chronicle.ts]",
+     0.1
+    ]
+   ]
+  }
+ },
+ {
+  "part": "windows",
+  "game": "late-400",
+  "name": "scroll chronicle",
+  "round": 0,
+  "ms": null,
+  "settledMs": null,
+  "extra": {
+   "pictures": 131,
+   "perSecond": 58.6,
+   "middleMs": 16.7,
+   "p95Ms": 16.8,
+   "worstMs": 33.4,
+   "over25": 3,
+   "over50": 0,
+   "workMs": 3.1,
+   "workWorstMs": 35.4,
+   "redraws": 0,
+   "asks": 0,
+   "nodes": 17
+  }
+ },
+ {
+  "part": "windows",
+  "game": "late-400",
+  "name": "close chronicle",
+  "round": 0,
+  "ms": 15.2,
+  "settledMs": 15,
+  "commits": 2,
+  "worstTaskMs": 0,
+  "requests": [],
+  "split": {
+   "ms": 15.1,
+   "settledMs": 15,
+   "waitedFor": {
+    "page: map drawing": 4.6,
+    "nothing running": 4.1,
+    "page: browser": 2.9,
+    "page: React": 1.4,
+    "page: painting": 1,
+    "page: layout": 0.4,
+    "page: page logic": 0.3,
+    "page: copying": 0.3,
+    "page: windows": 0.1
+   },
+   "after": {},
+   "page": {
+    "idle": 4.8,
+    "map drawing": 4.6,
+    "browser": 2.9,
+    "React": 1.4,
+    "painting": 1,
+    "layout": 0.4,
+    "page logic": 0.3,
+    "copying": 0.3,
+    "windows": 0.1
+   },
+   "worker": {},
+   "explainedPct": 73,
+   "workerTree": [],
+   "pageTop": [
+    [
+     "frame [render3d/src/mapView3d.ts]",
+     4.6
+    ],
+    [
+     "render [render3d/src/post.ts]",
+     4.5
+    ],
+    [
+     "WebGLRenderer.render [~three/build/three.module.js]",
+     4.4
+    ],
+    [
+     "updateMatrixWorld [~three/build/three.core.js]",
+     2
+    ],
+    [
+     "performWorkOnRoot [~react-dom/cjs/react-dom-client.production.js]",
+     1.9
+    ],
+    [
+     "performSyncWorkOnRoot [~react-dom/cjs/react-dom-client.production.js]",
+     1.9
+    ],
+    [
+     "flushSyncWorkAcrossRoots_impl [~react-dom/cjs/react-dom-client.production.js]",
+     1.9
+    ],
+    [
+     "processRootScheduleInMicrotask [~react-dom/cjs/react-dom-client.production.js]",
+     1.9
+    ],
+    [
+     "(unnamed) [~react-dom/cjs/react-dom-client.production.js]",
+     1.9
+    ],
+    [
+     "performUnitOfWork [~react-dom/cjs/react-dom-client.production.js]",
+     1.4
+    ],
+    [
+     "workLoopSync [~react-dom/cjs/react-dom-client.production.js]",
+     1.4
+    ],
+    [
+     "renderRootSync [~react-dom/cjs/react-dom-client.production.js]",
+     1.4
+    ],
+    [
+     "projectObject [~three/build/three.module.js]",
+     1.4
+    ],
+    [
+     "beginWork [~react-dom/cjs/react-dom-client.production.js]",
+     1.2
+    ],
+    [
+     "multiplyMatrices [~three/build/three.core.js]",
+     0.9
+    ],
+    [
+     "renderObject [~three/build/three.module.js]",
+     0.8
+    ],
+    [
+     "renderObjects [~three/build/three.module.js]",
+     0.8
+    ],
+    [
+     "renderScene [~three/build/three.module.js]",
+     0.8
+    ],
+    [
+     "WebGLRenderer.renderBufferDirect [~three/build/three.module.js]",
+     0.6
+    ],
+    [
+     "renderWithHooks [~react-dom/cjs/react-dom-client.production.js]",
+     0.5
+    ],
+    [
+     "updateFunctionComponent [~react-dom/cjs/react-dom-client.production.js]",
+     0.5
+    ],
+    [
+     "reconcileChildFibersImpl [~react-dom/cjs/react-dom-client.production.js]",
+     0.5
+    ],
+    [
+     "reconcileChildren [~react-dom/cjs/react-dom-client.production.js]",
+     0.5
+    ],
+    [
+     "commitRoot [~react-dom/cjs/react-dom-client.production.js]",
+     0.5
+    ],
+    [
+     "completeRoot [~react-dom/cjs/react-dom-client.production.js]",
+     0.5
+    ],
+    [
+     "completeRootWhenReady [~react-dom/cjs/react-dom-client.production.js]",
+     0.5
+    ],
+    [
+     "setProp [~react-dom/cjs/react-dom-client.production.js]",
+     0.4
+    ],
+    [
+     "createWorkInProgress [~react-dom/cjs/react-dom-client.production.js]",
+     0.4
+    ],
+    [
+     "useFiber [~react-dom/cjs/react-dom-client.production.js]",
+     0.4
+    ],
+    [
+     "reconcileChildrenArray [~react-dom/cjs/react-dom-client.production.js]",
+     0.4
+    ],
+    [
+     "commitMutationEffectsOnFiber [~react-dom/cjs/react-dom-client.production.js]",
+     0.4
+    ],
+    [
+     "recursivelyTraverseMutationEffects [~react-dom/cjs/react-dom-client.production.js]",
+     0.4
+    ],
+    [
+     "flushMutationEffects [~react-dom/cjs/react-dom-client.production.js]",
+     0.4
+    ],
+    [
+     "App [app/src/App.tsx]",
+     0.3
+    ],
+    [
+     "updateElement [~react-dom/cjs/react-dom-client.production.js]",
+     0.3
+    ],
+    [
+     "updateSlot [~react-dom/cjs/react-dom-client.production.js]",
+     0.3
+    ],
+    [
+     "upload [~three/build/three.module.js]",
+     0.3
+    ],
+    [
+     "setProgram [~three/build/three.module.js]",
+     0.3
+    ],
+    [
+     "intersectsObject [~three/build/three.core.js]",
+     0.3
+    ],
+    [
+     "updateProperties [~react-dom/cjs/react-dom-client.production.js]",
+     0.2
+    ],
+    [
+     "commitHostUpdate [~react-dom/cjs/react-dom-client.production.js]",
+     0.2
+    ],
+    [
+     "flatten [~three/build/three.module.js]",
+     0.2
+    ],
+    [
+     "setValueV3fArray [~three/build/three.module.js]",
+     0.2
+    ],
+    [
+     "bindVertexArrayObject [~three/build/three.module.js]",
+     0.2
+    ],
+    [
+     "setup [~three/build/three.module.js]",
+     0.2
+    ]
+   ],
+   "workerTop": []
+  }
+ },
+ {
+  "part": "windows",
+  "game": "late-400",
+  "name": "open diplomacy (first)",
+  "round": 0,
+  "ms": 97.2,
+  "settledMs": 99.6,
+  "commits": 5,
+  "worstTaskMs": 0,
+  "requests": [
+   {
+    "name": "relations",
+    "ms": 48,
+    "unpackMs": 0
+   },
+   {
+    "name": "offers",
+    "ms": 1,
+    "unpackMs": 0
+   },
+   {
+    "name": "sanctioned",
+    "ms": 1,
+    "unpackMs": 0.1
+   }
+  ],
+  "split": {
+   "ms": 97.2,
+   "settledMs": 99.7,
+   "waitedFor": {
+    "nothing running": 38.6,
+    "page: browser": 20.7,
+    "page: layout": 10.9,
+    "page: map drawing": 6.6,
+    "page: windows": 5.1,
+    "page: painting": 4.7,
+    "page: React": 4.3,
+    "worker: rules": 2.1,
+    "page: page logic": 2.1,
+    "worker: answers": 1.4,
+    "worker: clearing memory": 0.3,
+    "worker: copying": 0.2,
+    "page: copying": 0.2
+   },
+   "after": {
+    "page: browser": 2.3,
+    "page: React": 0.1,
+    "nothing running": 0.1
+   },
+   "page": {
+    "idle": 42.6,
+    "browser": 21.2,
+    "layout": 10.9,
+    "map drawing": 7.9,
+    "windows": 5.1,
+    "painting": 4.9,
+    "React": 4.4,
+    "page logic": 2.1,
+    "copying": 0.2
+   },
+   "worker": {
+    "idle": 48.9,
+    "rules": 2.1,
+    "answers": 1.4,
+    "clearing memory": 0.3,
+    "copying": 0.2
+   },
+   "explainedPct": 60,
+   "workerTree": [
+    "3.4 ms  relations [app/src/worker.ts]",
+    "  3.4 ms  relationsView [app/src/workerDiplomacy.ts]",
+    "    2.8 ms  (unnamed) [app/src/workerDiplomacy.ts]"
+   ],
+   "pageTop": [
+    [
+     "performWorkOnRoot [~react-dom/cjs/react-dom-client.production.js]",
+     9.9
+    ],
+    [
+     "performWorkOnRootViaSchedulerTask [~react-dom/cjs/react-dom-client.production.js]",
+     9.9
+    ],
+    [
+     "performWorkUntilDeadline [~scheduler/cjs/scheduler.production.js]",
+     9.9
+    ],
+    [
+     "performUnitOfWork [~react-dom/cjs/react-dom-client.production.js]",
+     8.7
+    ],
+    [
+     "workLoopSync [~react-dom/cjs/react-dom-client.production.js]",
+     8.7
+    ],
+    [
+     "renderRootSync [~react-dom/cjs/react-dom-client.production.js]",
+     8.7
+    ],
+    [
+     "frame [render3d/src/mapView3d.ts]",
+     7.9
+    ],
+    [
+     "render [render3d/src/post.ts]",
+     6.8
+    ],
+    [
+     "beginWork [~react-dom/cjs/react-dom-client.production.js]",
+     6.5
+    ],
+    [
+     "WebGLRenderer.render [~three/build/three.module.js]",
+     6.4
+    ],
+    [
+     "renderWithHooks [~react-dom/cjs/react-dom-client.production.js]",
+     5.8
+    ],
+    [
+     "updateFunctionComponent [~react-dom/cjs/react-dom-client.production.js]",
+     5.8
+    ],
+    [
+     "portraitUrl [ui/src/portraits/PortraitOf.tsx]",
+     4.1
+    ],
+    [
+     "Portrait [ui/src/portraits/PortraitOf.tsx]",
+     4.1
+    ],
+    [
+     "updateMatrixWorld [~three/build/three.core.js]",
+     2.7
+    ],
+    [
+     "projectObject [~three/build/three.module.js]",
+     2.2
+    ],
+    [
+     "setProp [~react-dom/cjs/react-dom-client.production.js]",
+     1.8
+    ],
+    [
+     "completeWork [~react-dom/cjs/react-dom-client.production.js]",
+     1.8
+    ],
+    [
+     "completeUnitOfWork [~react-dom/cjs/react-dom-client.production.js]",
+     1.8
+    ],
+    [
+     "sync [app/src/focus.ts]",
+     1.7
+    ],
+    [
+     "renderObject [~three/build/three.module.js]",
+     1.5
+    ],
+    [
+     "renderObjects [~three/build/three.module.js]",
+     1.5
+    ],
+    [
+     "renderScene [~three/build/three.module.js]",
+     1.5
+    ],
+    [
+     "setInitialProperties [~react-dom/cjs/react-dom-client.production.js]",
+     1.5
+    ],
+    [
+     "frontSvg [ui/src/portraits/front.ts]",
+     1.5
+    ],
+    [
+     "portraitSvg [ui/src/portraits/portrait.ts]",
+     1.5
+    ],
+    [
+     "commitRoot [~react-dom/cjs/react-dom-client.production.js]",
+     1.3
+    ],
+    [
+     "completeRoot [~react-dom/cjs/react-dom-client.production.js]",
+     1.3
+    ],
+    [
+     "completeRootWhenReady [~react-dom/cjs/react-dom-client.production.js]",
+     1.3
+    ],
+    [
+     "(unnamed) [~react-dom/cjs/react-dom-client.production.js]",
+     1.1
+    ],
+    [
+     "multiplyMatrices [~three/build/three.core.js]",
+     1.1
+    ],
+    [
+     "WebGLRenderer.renderBufferDirect [~three/build/three.module.js]",
+     1.1
+    ],
+    [
+     "reconcileChildFibersImpl [~react-dom/cjs/react-dom-client.production.js]",
+     0.8
+    ],
+    [
+     "reconcileChildren [~react-dom/cjs/react-dom-client.production.js]",
+     0.8
+    ],
+    [
+     "commitHostUpdate [~react-dom/cjs/react-dom-client.production.js]",
+     0.8
+    ],
+    [
+     "commitMutationEffectsOnFiber [~react-dom/cjs/react-dom-client.production.js]",
+     0.8
+    ],
+    [
+     "recursivelyTraverseMutationEffects [~react-dom/cjs/react-dom-client.production.js]",
+     0.8
+    ],
+    [
+     "flushMutationEffects [~react-dom/cjs/react-dom-client.production.js]",
+     0.8
+    ],
+    [
+     "setProgram [~three/build/three.module.js]",
+     0.7
+    ],
+    [
+     "updateProperties [~react-dom/cjs/react-dom-client.production.js]",
+     0.7
+    ],
+    [
+     "reconcileChildrenArray [~react-dom/cjs/react-dom-client.production.js]",
+     0.6
+    ],
+    [
+     "drawFace [ui/src/portraits/face.ts]",
+     0.5
+    ],
+    [
+     "(unnamed) [app/src/App.tsx]",
+     0.4
+    ],
+    [
+     "App [app/src/App.tsx]",
+     0.4
+    ],
+    [
+     "createWorkInProgress [~react-dom/cjs/react-dom-client.production.js]",
+     0.4
+    ]
+   ],
+   "workerTop": [
+    [
+     "callback [~comlink/dist/esm/comlink.mjs]",
+     3.7
+    ],
+    [
+     "relationsView [app/src/workerDiplomacy.ts]",
+     3.4
+    ],
+    [
+     "relations [app/src/worker.ts]",
+     3.4
+    ],
+    [
+     "(unnamed) [app/src/workerDiplomacy.ts]",
+     2.8
+    ],
+    [
+     "attitude [sim/src/diplomacy/attitude.ts]",
+     1.4
+    ],
+    [
+     "strength$2 [sim/src/diplomacy/attitude.ts]",
+     1.2
+    ],
+    [
+     "ambitionTargets [sim/src/events/ambitions.ts]",
+     0.6
+    ],
+    [
+     "wantsOf [app/src/workerAmbitions.ts]",
+     0.6
+    ],
+    [
+     "ambitionOpen [sim/src/events/ambitions.ts]",
+     0.2
+    ],
+    [
+     "authorityOf [sim/src/religion/religion.ts]",
+     0.1
+    ],
+    [
+     "(unnamed) [sim/src/monuments/monuments.ts]",
+     0.1
+    ],
+    [
+     "remembered [sim/src/util/verify.ts]",
+     0.1
+    ],
+    [
+     "monumentPrestige [sim/src/monuments/monuments.ts]",
+     0.1
+    ],
+    [
+     "(unnamed) [sim/src/events/ambitions.ts]",
+     0.1
+    ],
+    [
+     "needProgress [sim/src/events/ambitions.ts]",
+     0.1
+    ],
+    [
+     "needHolds [sim/src/events/ambitions.ts]",
+     0.1
+    ],
+    [
+     "ambitionsOf [sim/src/events/ambitions.ts]",
+     0.1
+    ],
+    [
+     "sanctionedView [app/src/workerDiplomacy.ts]",
+     0.1
+    ],
+    [
+     "sanctioned [app/src/worker.ts]",
+     0.1
+    ]
+   ]
+  }
+ },
+ {
+  "part": "windows",
+  "game": "late-400",
+  "name": "scroll diplomacy",
+  "round": 0,
+  "ms": null,
+  "settledMs": null,
+  "extra": {
+   "pictures": 135,
+   "perSecond": 58.7,
+   "middleMs": 16.7,
+   "p95Ms": 16.8,
+   "worstMs": 33.5,
+   "over25": 3,
+   "over50": 0,
+   "workMs": 3,
+   "workWorstMs": 35.4,
+   "redraws": 0,
+   "asks": 0,
+   "nodes": 595
+  }
+ },
+ {
+  "part": "windows",
+  "game": "late-400",
+  "name": "close diplomacy",
+  "round": 0,
+  "ms": 8.8,
+  "settledMs": 8.5,
+  "commits": 2,
+  "worstTaskMs": 0,
+  "requests": [],
+  "split": {
+   "ms": 8.7,
+   "settledMs": 8.5,
+   "waitedFor": {
+    "page: React": 2.7,
+    "page: browser": 2.5,
+    "page: map drawing": 2,
+    "page: painting": 1,
+    "page: page logic": 0.8,
+    "page: windows": 0.3
+   },
+   "after": {},
+   "page": {
+    "React": 2.7,
+    "browser": 2.5,
+    "map drawing": 2,
+    "painting": 1,
+    "page logic": 0.8,
+    "windows": 0.3
+   },
+   "worker": {},
+   "explainedPct": 100,
+   "workerTree": [],
+   "pageTop": [
+    [
+     "performWorkOnRoot [~react-dom/cjs/react-dom-client.production.js]",
+     3.4
+    ],
+    [
+     "performSyncWorkOnRoot [~react-dom/cjs/react-dom-client.production.js]",
+     3
+    ],
+    [
+     "flushSyncWorkAcrossRoots_impl [~react-dom/cjs/react-dom-client.production.js]",
+     3
+    ],
+    [
+     "processRootScheduleInMicrotask [~react-dom/cjs/react-dom-client.production.js]",
+     3
+    ],
+    [
+     "(unnamed) [~react-dom/cjs/react-dom-client.production.js]",
+     3
+    ],
+    [
+     "frame [render3d/src/mapView3d.ts]",
+     2
+    ],
+    [
+     "commitRoot [~react-dom/cjs/react-dom-client.production.js]",
+     1.8
+    ],
+    [
+     "completeRoot [~react-dom/cjs/react-dom-client.production.js]",
+     1.8
+    ],
+    [
+     "completeRootWhenReady [~react-dom/cjs/react-dom-client.production.js]",
+     1.8
+    ],
+    [
+     "performUnitOfWork [~react-dom/cjs/react-dom-client.production.js]",
+     1.6
+    ],
+    [
+     "workLoopSync [~react-dom/cjs/react-dom-client.production.js]",
+     1.6
+    ],
+    [
+     "renderRootSync [~react-dom/cjs/react-dom-client.production.js]",
+     1.6
+    ],
+    [
+     "WebGLRenderer.render [~three/build/three.module.js]",
+     1.6
+    ],
+    [
+     "render [render3d/src/post.ts]",
+     1.6
+    ],
+    [
+     "beginWork [~react-dom/cjs/react-dom-client.production.js]",
+     1.5
+    ],
+    [
+     "recursivelyTraverseMutationEffects [~react-dom/cjs/react-dom-client.production.js]",
+     1.5
+    ],
+    [
+     "commitMutationEffectsOnFiber [~react-dom/cjs/react-dom-client.production.js]",
+     1.5
+    ],
+    [
+     "flushMutationEffects [~react-dom/cjs/react-dom-client.production.js]",
+     1.5
+    ],
+    [
+     "commitDeletionEffectsOnFiber [~react-dom/cjs/react-dom-client.production.js]",
+     0.9
+    ],
+    [
+     "recursivelyTraverseDeletionEffects [~react-dom/cjs/react-dom-client.production.js]",
+     0.9
+    ],
+    [
+     "renderWithHooks [~react-dom/cjs/react-dom-client.production.js]",
+     0.8
+    ],
+    [
+     "updateFunctionComponent [~react-dom/cjs/react-dom-client.production.js]",
+     0.8
+    ],
+    [
+     "updateMatrixWorld [~three/build/three.core.js]",
+     0.8
+    ],
+    [
+     "commitHostUpdate [~react-dom/cjs/react-dom-client.production.js]",
+     0.6
+    ],
+    [
+     "updateProperties [~react-dom/cjs/react-dom-client.production.js]",
+     0.5
+    ],
+    [
+     "multiplyMatrices [~three/build/three.core.js]",
+     0.5
+    ],
+    [
+     "App [app/src/App.tsx]",
+     0.4
+    ],
+    [
+     "reconcileChildrenArray [~react-dom/cjs/react-dom-client.production.js]",
+     0.4
+    ],
+    [
+     "reconcileChildFibersImpl [~react-dom/cjs/react-dom-client.production.js]",
+     0.4
+    ],
+    [
+     "reconcileChildren [~react-dom/cjs/react-dom-client.production.js]",
+     0.4
+    ],
+    [
+     "sync [app/src/focus.ts]",
+     0.4
+    ],
+    [
+     "projectObject [~three/build/three.module.js]",
+     0.4
+    ],
+    [
+     "renderObject [~three/build/three.module.js]",
+     0.4
+    ],
+    [
+     "renderObjects [~three/build/three.module.js]",
+     0.4
+    ],
+    [
+     "renderScene [~three/build/three.module.js]",
+     0.4
+    ],
+    [
+     "drawMinimap [render3d/src/mapView3d.ts]",
+     0.4
+    ],
+    [
+     "performWorkOnRootViaSchedulerTask [~react-dom/cjs/react-dom-client.production.js]",
+     0.4
+    ],
+    [
+     "performWorkUntilDeadline [~scheduler/cjs/scheduler.production.js]",
+     0.4
+    ],
+    [
+     "createWorkInProgress [~react-dom/cjs/react-dom-client.production.js]",
+     0.3
+    ],
+    [
+     "useFiber [~react-dom/cjs/react-dom-client.production.js]",
+     0.3
+    ],
+    [
+     "updateElement [~react-dom/cjs/react-dom-client.production.js]",
+     0.3
+    ],
+    [
+     "updateSlot [~react-dom/cjs/react-dom-client.production.js]",
+     0.3
+    ],
+    [
+     "setProp [~react-dom/cjs/react-dom-client.production.js]",
+     0.3
+    ],
+    [
+     "sampleSmooth [render3d/src/landform.ts]",
+     0.3
+    ],
+    [
+     "landHeight [render3d/src/landform.ts]",
+     0.3
+    ]
+   ],
+   "workerTop": []
+  }
+ },
+ {
+  "part": "windows",
+  "game": "late-400",
+  "name": "open encyclopedia (first)",
+  "round": 0,
+  "ms": 23,
+  "settledMs": 22.9,
+  "commits": 2,
+  "worstTaskMs": 0,
+  "requests": [],
+  "split": {
+   "ms": 23.1,
+   "settledMs": 23,
+   "waitedFor": {
+    "page: page logic": 9.1,
+    "page: React": 4.6,
+    "page: windows": 3.3,
+    "page: painting": 2.9,
+    "page: browser": 2.2,
+    "page: map drawing": 1.3,
+    "page: layout": 0.2
+   },
+   "after": {},
+   "page": {
+    "page logic": 9.1,
+    "React": 4.6,
+    "windows": 3.3,
+    "painting": 2.9,
+    "browser": 2.2,
+    "map drawing": 1.3,
+    "layout": 0.2,
+    "idle": 0.1
+   },
+   "worker": {},
+   "explainedPct": 100,
+   "workerTree": [],
+   "pageTop": [
+    [
+     "performWorkOnRoot [~react-dom/cjs/react-dom-client.production.js]",
+     12.1
+    ],
+    [
+     "performSyncWorkOnRoot [~react-dom/cjs/react-dom-client.production.js]",
+     12
+    ],
+    [
+     "flushSyncWorkAcrossRoots_impl [~react-dom/cjs/react-dom-client.production.js]",
+     12
+    ],
+    [
+     "processRootScheduleInMicrotask [~react-dom/cjs/react-dom-client.production.js]",
+     12
+    ],
+    [
+     "(unnamed) [~react-dom/cjs/react-dom-client.production.js]",
+     12
+    ],
+    [
+     "performUnitOfWork [~react-dom/cjs/react-dom-client.production.js]",
+     11.1
+    ],
+    [
+     "workLoopSync [~react-dom/cjs/react-dom-client.production.js]",
+     11.1
+    ],
+    [
+     "renderRootSync [~react-dom/cjs/react-dom-client.production.js]",
+     11.1
+    ],
+    [
+     "beginWork [~react-dom/cjs/react-dom-client.production.js]",
+     8.4
+    ],
+    [
+     "renderWithHooks [~react-dom/cjs/react-dom-client.production.js]",
+     7.7
+    ],
+    [
+     "updateFunctionComponent [~react-dom/cjs/react-dom-client.production.js]",
+     7.7
+    ],
+    [
+     "App [app/src/App.tsx]",
+     5.8
+    ],
+    [
+     "encyclopedia [app/src/encyclopedia.ts]",
+     5.7
+    ],
+    [
+     "(unnamed) [app/src/encyclopedia.ts]",
+     4.8
+    ],
+    [
+     "sync [app/src/focus.ts]",
+     4.7
+    ],
+    [
+     "completeWork [~react-dom/cjs/react-dom-client.production.js]",
+     2.7
+    ],
+    [
+     "completeUnitOfWork [~react-dom/cjs/react-dom-client.production.js]",
+     2.7
+    ],
+    [
+     "setProp [~react-dom/cjs/react-dom-client.production.js]",
+     2.4
+    ],
+    [
+     "setInitialProperties [~react-dom/cjs/react-dom-client.production.js]",
+     2.3
+    ],
+    [
+     "unitEntries [app/src/encyclopedia.ts]",
+     1.9
+    ],
+    [
+     "t [ui/src/i18n.ts]",
+     1.3
+    ],
+    [
+     "frame [render3d/src/mapView3d.ts]",
+     1.3
+    ],
+    [
+     "buildingEntries [app/src/encyclopedia.ts]",
+     1.1
+    ],
+    [
+     "(unnamed) [ui/src/emblems/Emblem.tsx]",
+     1.1
+    ],
+    [
+     "useMemo [~react-dom/cjs/react-dom-client.production.js]",
+     1.1
+    ],
+    [
+     "exports.useMemo [~react/cjs/react.production.js]",
+     1.1
+    ],
+    [
+     "Emblem [ui/src/emblems/Emblem.tsx]",
+     1.1
+    ],
+    [
+     "flushMutationEffects [~react-dom/cjs/react-dom-client.production.js]",
+     1
+    ],
+    [
+     "commitRoot [~react-dom/cjs/react-dom-client.production.js]",
+     1
+    ],
+    [
+     "completeRoot [~react-dom/cjs/react-dom-client.production.js]",
+     1
+    ],
+    [
+     "completeRootWhenReady [~react-dom/cjs/react-dom-client.production.js]",
+     1
+    ],
+    [
+     "emblemSvg [ui/src/emblems/emblem.ts]",
+     0.9
+    ],
+    [
+     "recursivelyTraverseMutationEffects [~react-dom/cjs/react-dom-client.production.js]",
+     0.9
+    ],
+    [
+     "commitMutationEffectsOnFiber [~react-dom/cjs/react-dom-client.production.js]",
+     0.9
+    ],
+    [
+     "WebGLRenderer.render [~three/build/three.module.js]",
+     0.8
+    ],
+    [
+     "render [render3d/src/post.ts]",
+     0.8
+    ],
+    [
+     "wonderEntries [app/src/encyclopedia.ts]",
+     0.7
+    ],
+    [
+     "buildingName [app/src/encyclopedia.ts]",
+     0.6
+    ],
+    [
+     "body [ui/src/emblems/emblem.ts]",
+     0.6
+    ],
+    [
+     "realms [app/src/encyclopedia.ts]",
+     0.5
+    ],
+    [
+     "cultureName [app/src/encyclopedia.ts]",
+     0.5
+    ],
+    [
+     "religionEntries [app/src/encyclopedia.ts]",
+     0.5
+    ],
+    [
+     "reconcileChildFibersImpl [~react-dom/cjs/react-dom-client.production.js]",
+     0.5
+    ],
+    [
+     "reconcileChildren [~react-dom/cjs/react-dom-client.production.js]",
+     0.5
+    ],
+    [
+     "RealmMark [ui/src/emblems/RealmMark.tsx]",
+     0.5
+    ]
+   ],
+   "workerTop": []
+  }
+ },
+ {
+  "part": "windows",
+  "game": "late-400",
+  "name": "scroll encyclopedia",
+  "round": 0,
+  "ms": null,
+  "settledMs": null,
+  "extra": {
+   "pictures": 142,
+   "perSecond": 58.8,
+   "middleMs": 16.7,
+   "p95Ms": 16.7,
+   "worstMs": 33.4,
+   "over25": 3,
+   "over50": 0,
+   "workMs": 3.1,
+   "workWorstMs": 36.5,
+   "redraws": 0,
+   "asks": 0,
+   "nodes": 2838
+  }
+ },
+ {
+  "part": "windows",
+  "game": "late-400",
+  "name": "close encyclopedia",
+  "round": 0,
+  "ms": 30.6,
+  "settledMs": 30,
+  "commits": 2,
+  "worstTaskMs": 0,
+  "requests": [],
+  "split": {
+   "ms": 30.4,
+   "settledMs": 30,
+   "waitedFor": {
+    "page: map drawing": 19.4,
+    "page: React": 3.2,
+    "page: browser": 3.1,
+    "page: clearing memory": 2.5,
+    "page: page logic": 1.5,
+    "page: painting": 0.9,
+    "page: sound": 0.4,
+    "page: windows": 0.1
+   },
+   "after": {},
+   "page": {
+    "map drawing": 19.4,
+    "React": 3.2,
+    "browser": 3.1,
+    "clearing memory": 2.5,
+    "page logic": 1.5,
+    "painting": 0.9,
+    "sound": 0.4,
+    "windows": 0.1
+   },
+   "worker": {},
+   "explainedPct": 100,
+   "workerTree": [],
+   "pageTop": [
+    [
+     "frame [render3d/src/mapView3d.ts]",
+     19.3
+    ],
+    [
+     "rebuildTraffic [render3d/src/mapView3d.ts]",
+     17.8
+    ],
+    [
+     "setPaths [render3d/src/merchants.ts]",
+     9.3
+    ],
+    [
+     "(unnamed) [render3d/src/mapView3d.ts]",
+     8.8
+    ],
+    [
+     "pathBetween [render3d/src/roads.ts]",
+     8.3
+    ],
+    [
+     "(unnamed) [render3d/src/merchants.ts]",
+     8.1
+    ],
+    [
+     "performWorkOnRoot [~react-dom/cjs/react-dom-client.production.js]",
+     3.8
+    ],
+    [
+     "performSyncWorkOnRoot [~react-dom/cjs/react-dom-client.production.js]",
+     3.3
+    ],
+    [
+     "flushSyncWorkAcrossRoots_impl [~react-dom/cjs/react-dom-client.production.js]",
+     3.3
+    ],
+    [
+     "processRootScheduleInMicrotask [~react-dom/cjs/react-dom-client.production.js]",
+     3.3
+    ],
+    [
+     "(unnamed) [~react-dom/cjs/react-dom-client.production.js]",
+     3.3
+    ],
+    [
+     "commitRoot [~react-dom/cjs/react-dom-client.production.js]",
+     2.2
+    ],
+    [
+     "completeRoot [~react-dom/cjs/react-dom-client.production.js]",
+     2.2
+    ],
+    [
+     "completeRootWhenReady [~react-dom/cjs/react-dom-client.production.js]",
+     2.2
+    ],
+    [
+     "flushMutationEffects [~react-dom/cjs/react-dom-client.production.js]",
+     2.1
+    ],
+    [
+     "recursivelyTraverseMutationEffects [~react-dom/cjs/react-dom-client.production.js]",
+     2
+    ],
+    [
+     "commitMutationEffectsOnFiber [~react-dom/cjs/react-dom-client.production.js]",
+     2
+    ],
+    [
+     "commitDeletionEffectsOnFiber [~react-dom/cjs/react-dom-client.production.js]",
+     1.6
+    ],
+    [
+     "recursivelyTraverseDeletionEffects [~react-dom/cjs/react-dom-client.production.js]",
+     1.6
+    ],
+    [
+     "performUnitOfWork [~react-dom/cjs/react-dom-client.production.js]",
+     1.4
+    ],
+    [
+     "workLoopSync [~react-dom/cjs/react-dom-client.production.js]",
+     1.4
+    ],
+    [
+     "renderRootSync [~react-dom/cjs/react-dom-client.production.js]",
+     1.4
+    ],
+    [
+     "beginWork [~react-dom/cjs/react-dom-client.production.js]",
+     1.3
+    ],
+    [
+     "WebGLRenderer.render [~three/build/three.module.js]",
+     1
+    ],
+    [
+     "render [render3d/src/post.ts]",
+     1
+    ],
+    [
+     "renderWithHooks [~react-dom/cjs/react-dom-client.production.js]",
+     0.9
+    ],
+    [
+     "updateFunctionComponent [~react-dom/cjs/react-dom-client.production.js]",
+     0.9
+    ],
+    [
+     "App [app/src/App.tsx]",
+     0.8
+    ],
+    [
+     "performWorkUntilDeadline [~scheduler/cjs/scheduler.production.js]",
+     0.7
+    ],
+    [
+     "sync [app/src/focus.ts]",
+     0.6
+    ],
+    [
+     "updateMatrixWorld [~three/build/three.core.js]",
+     0.5
+    ],
+    [
+     "performWorkOnRootViaSchedulerTask [~react-dom/cjs/react-dom-client.production.js]",
+     0.5
+    ],
+    [
+     "setProp [~react-dom/cjs/react-dom-client.production.js]",
+     0.4
+    ],
+    [
+     "reconcileChildFibersImpl [~react-dom/cjs/react-dom-client.production.js]",
+     0.4
+    ],
+    [
+     "reconcileChildren [~react-dom/cjs/react-dom-client.production.js]",
+     0.4
+    ],
+    [
+     "updateProperties [~react-dom/cjs/react-dom-client.production.js]",
+     0.4
+    ],
+    [
+     "commitHostUpdate [~react-dom/cjs/react-dom-client.production.js]",
+     0.4
+    ],
+    [
+     "groundPoint [render3d/src/mapView3d.ts]",
+     0.4
+    ],
+    [
+     "drawMinimap [render3d/src/mapView3d.ts]",
+     0.4
+    ],
+    [
+     "playBuffer [audio/src/engine.ts]",
+     0.4
+    ],
+    [
+     "scheduleMusic [audio/src/engine.ts]",
+     0.4
+    ],
+    [
+     "multiplyMatrices [~three/build/three.core.js]",
+     0.3
+    ],
+    [
+     "projectObject [~three/build/three.module.js]",
+     0.3
+    ],
+    [
+     "WebGLRenderer.renderBufferDirect [~three/build/three.module.js]",
+     0.3
+    ],
+    [
+     "renderObject [~three/build/three.module.js]",
+     0.3
+    ]
+   ],
+   "workerTop": []
+  }
+ },
+ {
+  "part": "windows",
+  "game": "late-400",
+  "name": "open settings (first)",
+  "round": 0,
+  "ms": 14.9,
+  "settledMs": 14.8,
+  "commits": 2,
+  "worstTaskMs": 0,
+  "requests": [],
+  "split": {
+   "ms": 14.9,
+   "settledMs": 14.9,
+   "waitedFor": {
+    "nothing running": 4.5,
+    "page: React": 2.7,
+    "page: page logic": 2.4,
+    "page: browser": 2.3,
+    "page: map drawing": 1.3,
+    "page: painting": 0.9,
+    "page: windows": 0.7,
+    "page: layout": 0.2
+   },
+   "after": {},
+   "page": {
+    "idle": 5.1,
+    "React": 2.7,
+    "page logic": 2.4,
+    "browser": 2.3,
+    "map drawing": 1.3,
+    "painting": 0.9,
+    "windows": 0.7,
+    "layout": 0.2
+   },
+   "worker": {},
+   "explainedPct": 70,
+   "workerTree": [],
+   "pageTop": [
+    [
+     "(unnamed) [~react-dom/cjs/react-dom-client.production.js]",
+     3.5
+    ],
+    [
+     "performWorkOnRoot [~react-dom/cjs/react-dom-client.production.js]",
+     3.2
+    ],
+    [
+     "performSyncWorkOnRoot [~react-dom/cjs/react-dom-client.production.js]",
+     3.2
+    ],
+    [
+     "flushSyncWorkAcrossRoots_impl [~react-dom/cjs/react-dom-client.production.js]",
+     3.2
+    ],
+    [
+     "processRootScheduleInMicrotask [~react-dom/cjs/react-dom-client.production.js]",
+     3.2
+    ],
+    [
+     "performUnitOfWork [~react-dom/cjs/react-dom-client.production.js]",
+     2.6
+    ],
+    [
+     "workLoopSync [~react-dom/cjs/react-dom-client.production.js]",
+     2.6
+    ],
+    [
+     "renderRootSync [~react-dom/cjs/react-dom-client.production.js]",
+     2.6
+    ],
+    [
+     "sync [app/src/focus.ts]",
+     2.4
+    ],
+    [
+     "beginWork [~react-dom/cjs/react-dom-client.production.js]",
+     1.6
+    ],
+    [
+     "frame [render3d/src/mapView3d.ts]",
+     1.3
+    ],
+    [
+     "updateFunctionComponent [~react-dom/cjs/react-dom-client.production.js]",
+     1.2
+    ],
+    [
+     "renderWithHooks [~react-dom/cjs/react-dom-client.production.js]",
+     1.1
+    ],
+    [
+     "completeUnitOfWork [~react-dom/cjs/react-dom-client.production.js]",
+     1.1
+    ],
+    [
+     "completeWork [~react-dom/cjs/react-dom-client.production.js]",
+     0.8
+    ],
+    [
+     "WebGLRenderer.render [~three/build/three.module.js]",
+     0.8
+    ],
+    [
+     "render [render3d/src/post.ts]",
+     0.8
+    ],
+    [
+     "setInitialProperties [~react-dom/cjs/react-dom-client.production.js]",
+     0.6
+    ],
+    [
+     "commitRoot [~react-dom/cjs/react-dom-client.production.js]",
+     0.6
+    ],
+    [
+     "completeRoot [~react-dom/cjs/react-dom-client.production.js]",
+     0.6
+    ],
+    [
+     "completeRootWhenReady [~react-dom/cjs/react-dom-client.production.js]",
+     0.6
+    ],
+    [
+     "reconcileChildFibersImpl [~react-dom/cjs/react-dom-client.production.js]",
+     0.5
+    ],
+    [
+     "updateProperties [~react-dom/cjs/react-dom-client.production.js]",
+     0.5
+    ],
+    [
+     "commitHostUpdate [~react-dom/cjs/react-dom-client.production.js]",
+     0.5
+    ],
+    [
+     "commitMutationEffectsOnFiber [~react-dom/cjs/react-dom-client.production.js]",
+     0.5
+    ],
+    [
+     "recursivelyTraverseMutationEffects [~react-dom/cjs/react-dom-client.production.js]",
+     0.5
+    ],
+    [
+     "flushMutationEffects [~react-dom/cjs/react-dom-client.production.js]",
+     0.5
+    ],
+    [
+     "setProp [~react-dom/cjs/react-dom-client.production.js]",
+     0.4
+    ],
+    [
+     "updateMatrixWorld [~three/build/three.core.js]",
+     0.4
+    ],
+    [
+     "batchedUpdates$1 [~react-dom/cjs/react-dom-client.production.js]",
+     0.3
+    ],
+    [
+     "dispatchEventForPluginEventSystem [~react-dom/cjs/react-dom-client.production.js]",
+     0.3
+    ],
+    [
+     "dispatchEvent [~react-dom/cjs/react-dom-client.production.js]",
+     0.3
+    ],
+    [
+     "updateSlot [~react-dom/cjs/react-dom-client.production.js]",
+     0.3
+    ],
+    [
+     "reconcileChildrenArray [~react-dom/cjs/react-dom-client.production.js]",
+     0.3
+    ],
+    [
+     "reconcileChildren [~react-dom/cjs/react-dom-client.production.js]",
+     0.3
+    ],
+    [
+     "initInput [~react-dom/cjs/react-dom-client.production.js]",
+     0.3
+    ],
+    [
+     "placeAll [render3d/src/mapView3d.ts]",
+     0.3
+    ],
+    [
+     "layoutLabels [render3d/src/mapView3d.ts]",
+     0.3
+    ],
+    [
+     "projectObject [~three/build/three.module.js]",
+     0.3
+    ],
+    [
+     "dispatchDiscreteEvent [~react-dom/cjs/react-dom-client.production.js]",
+     0.2
+    ],
+    [
+     "App [app/src/App.tsx]",
+     0.2
+    ],
+    [
+     "t [ui/src/i18n.ts]",
+     0.1
+    ],
+    [
+     "(unnamed) [app/src/App.tsx]",
+     0.1
+    ],
+    [
+     "TopBar [ui/src/TopBar.tsx]",
+     0.1
+    ],
+    [
+     "format [ui/src/TopBar.tsx]",
+     0.1
+    ]
+   ],
+   "workerTop": []
+  }
+ },
+ {
+  "part": "windows",
+  "game": "late-400",
+  "name": "scroll settings",
+  "round": 0,
+  "ms": null,
+  "settledMs": null,
+  "extra": {
+   "pictures": 133,
+   "perSecond": 58.2,
+   "middleMs": 16.7,
+   "p95Ms": 16.8,
+   "worstMs": 49.9,
+   "over25": 3,
+   "over50": 0,
+   "workMs": 3.3,
+   "workWorstMs": 35.5,
+   "redraws": 0,
+   "asks": 0,
+   "nodes": 51
+  }
+ },
+ {
+  "part": "windows",
+  "game": "late-400",
+  "name": "close settings",
+  "round": 0,
+  "ms": 8.3,
+  "settledMs": 8,
+  "commits": 2,
+  "worstTaskMs": 0,
+  "requests": [],
+  "split": {
+   "ms": 8.2,
+   "settledMs": 8,
+   "waitedFor": {
+    "page: browser": 2.7,
+    "page: React": 2.2,
+    "page: map drawing": 1.7,
+    "page: page logic": 1,
+    "page: painting": 0.9,
+    "page: windows": 0.3,
+    "page: sound": 0.1
+   },
+   "after": {},
+   "page": {
+    "browser": 2.7,
+    "React": 2.2,
+    "map drawing": 1.7,
+    "page logic": 1,
+    "painting": 0.9,
+    "windows": 0.3,
+    "sound": 0.1
+   },
+   "worker": {},
+   "explainedPct": 100,
+   "workerTree": [],
+   "pageTop": [
+    [
+     "performWorkOnRoot [~react-dom/cjs/react-dom-client.production.js]",
+     2.6
+    ],
+    [
+     "performSyncWorkOnRoot [~react-dom/cjs/react-dom-client.production.js]",
+     2.4
+    ],
+    [
+     "flushSyncWorkAcrossRoots_impl [~react-dom/cjs/react-dom-client.production.js]",
+     2.4
+    ],
+    [
+     "processRootScheduleInMicrotask [~react-dom/cjs/react-dom-client.production.js]",
+     2.4
+    ],
+    [
+     "(unnamed) [~react-dom/cjs/react-dom-client.production.js]",
+     2.4
+    ],
+    [
+     "frame [render3d/src/mapView3d.ts]",
+     1.7
+    ],
+    [
+     "performUnitOfWork [~react-dom/cjs/react-dom-client.production.js]",
+     1.6
+    ],
+    [
+     "workLoopSync [~react-dom/cjs/react-dom-client.production.js]",
+     1.6
+    ],
+    [
+     "renderRootSync [~react-dom/cjs/react-dom-client.production.js]",
+     1.6
+    ],
+    [
+     "beginWork [~react-dom/cjs/react-dom-client.production.js]",
+     1.5
+    ],
+    [
+     "render [render3d/src/post.ts]",
+     1.3
+    ],
+    [
+     "WebGLRenderer.render [~three/build/three.module.js]",
+     1.2
+    ],
+    [
+     "recursivelyTraverseMutationEffects [~react-dom/cjs/react-dom-client.production.js]",
+     0.9
+    ],
+    [
+     "commitMutationEffectsOnFiber [~react-dom/cjs/react-dom-client.production.js]",
+     0.9
+    ],
+    [
+     "flushMutationEffects [~react-dom/cjs/react-dom-client.production.js]",
+     0.9
+    ],
+    [
+     "commitRoot [~react-dom/cjs/react-dom-client.production.js]",
+     0.9
+    ],
+    [
+     "completeRoot [~react-dom/cjs/react-dom-client.production.js]",
+     0.9
+    ],
+    [
+     "completeRootWhenReady [~react-dom/cjs/react-dom-client.production.js]",
+     0.9
+    ],
+    [
+     "sync [app/src/focus.ts]",
+     0.7
+    ],
+    [
+     "renderWithHooks [~react-dom/cjs/react-dom-client.production.js]",
+     0.5
+    ],
+    [
+     "updateFunctionComponent [~react-dom/cjs/react-dom-client.production.js]",
+     0.5
+    ],
+    [
+     "reconcileChildrenArray [~react-dom/cjs/react-dom-client.production.js]",
+     0.5
+    ],
+    [
+     "reconcileChildFibersImpl [~react-dom/cjs/react-dom-client.production.js]",
+     0.5
+    ],
+    [
+     "reconcileChildren [~react-dom/cjs/react-dom-client.production.js]",
+     0.5
+    ],
+    [
+     "multiplyMatrices [~three/build/three.core.js]",
+     0.5
+    ],
+    [
+     "updateMatrixWorld [~three/build/three.core.js]",
+     0.5
+    ],
+    [
+     "commitDeletionEffectsOnFiber [~react-dom/cjs/react-dom-client.production.js]",
+     0.4
+    ],
+    [
+     "recursivelyTraverseDeletionEffects [~react-dom/cjs/react-dom-client.production.js]",
+     0.4
+    ],
+    [
+     "projectObject [~three/build/three.module.js]",
+     0.4
+    ],
+    [
+     "groundPoint [render3d/src/mapView3d.ts]",
+     0.4
+    ],
+    [
+     "drawMinimap [render3d/src/mapView3d.ts]",
+     0.4
+    ],
+    [
+     "App [app/src/App.tsx]",
+     0.3
+    ],
+    [
+     "commitHostUpdate [~react-dom/cjs/react-dom-client.production.js]",
+     0.3
+    ],
+    [
+     "commitReconciliationEffects [~react-dom/cjs/react-dom-client.production.js]",
+     0.3
+    ],
+    [
+     "WebGLRenderer.renderBufferDirect [~three/build/three.module.js]",
+     0.3
+    ],
+    [
+     "renderObject [~three/build/three.module.js]",
+     0.3
+    ],
+    [
+     "renderObjects [~three/build/three.module.js]",
+     0.3
+    ],
+    [
+     "renderScene [~three/build/three.module.js]",
+     0.3
+    ],
+    [
+     "heightAt [render3d/src/heights.ts]",
+     0.3
+    ],
+    [
+     "propagateParentContextChanges [~react-dom/cjs/react-dom-client.production.js]",
+     0.2
+    ],
+    [
+     "bailoutOnAlreadyFinishedWork [~react-dom/cjs/react-dom-client.production.js]",
+     0.2
+    ],
+    [
+     "attemptEarlyBailoutIfNoScheduledUpdate [~react-dom/cjs/react-dom-client.production.js]",
+     0.2
+    ],
+    [
+     "createWorkInProgress [~react-dom/cjs/react-dom-client.production.js]",
+     0.2
+    ],
+    [
+     "useFiber [~react-dom/cjs/react-dom-client.production.js]",
+     0.2
+    ],
+    [
+     "updateElement [~react-dom/cjs/react-dom-client.production.js]",
+     0.2
+    ]
+   ],
+   "workerTop": []
+  }
+ },
+ {
+  "part": "windows",
+  "game": "late-400",
+  "name": "open the realm list",
+  "round": 0,
+  "ms": 15.4,
+  "settledMs": 59,
+  "commits": 3,
+  "worstTaskMs": 0,
+  "requests": [
+   {
+    "name": "outliner",
+    "ms": 52,
+    "unpackMs": 0
+   }
+  ],
+  "split": {
+   "ms": 15.4,
+   "settledMs": 59.1,
+   "waitedFor": {
+    "page: React": 4.4,
+    "page: layout": 3.6,
+    "page: browser": 3,
+    "page: map drawing": 2.3,
+    "page: painting": 2,
+    "page: page logic": 0.3,
+    "page: windows": 0.3,
+    "page: copying": 0.1
+   },
+   "after": {
+    "nothing running": 32.6,
+    "page: map drawing": 3.5,
+    "worker: answers": 2.2,
+    "page: browser": 1.6,
+    "worker: rules": 1,
+    "page: React": 0.8,
+    "worker: copying": 0.4,
+    "worker: browser": 0.4,
+    "page: windows": 0.4,
+    "worker: clearing memory": 0.3,
+    "page: painting": 0.3,
+    "page: page logic": 0.3
+   },
+   "page": {
+    "React": 4.4,
+    "layout": 3.6,
+    "browser": 3,
+    "map drawing": 2.3,
+    "painting": 2,
+    "page logic": 0.3,
+    "windows": 0.3,
+    "copying": 0.1
+   },
+   "worker": {},
+   "explainedPct": 100,
+   "workerTree": [
+    "3.2 ms  outliner [app/src/worker.ts]",
+    "  2.7 ms  (unnamed) [app/src/worker.ts]",
+    "    1.7 ms  nearestName [app/src/worker.ts]",
+    "      1.7 ms  nearestTown [app/src/workerCourt.ts]"
+   ],
+   "pageTop": [
+    [
+     "performWorkOnRoot [~react-dom/cjs/react-dom-client.production.js]",
+     6.2
+    ],
+    [
+     "WebGLRenderer.render [~three/build/three.module.js]",
+     5.8
+    ],
+    [
+     "render [render3d/src/post.ts]",
+     5.8
+    ],
+    [
+     "frame [render3d/src/mapView3d.ts]",
+     5.8
+    ],
+    [
+     "workLoopSync [~react-dom/cjs/react-dom-client.production.js]",
+     5.4
+    ],
+    [
+     "renderRootSync [~react-dom/cjs/react-dom-client.production.js]",
+     5.4
+    ],
+    [
+     "performUnitOfWork [~react-dom/cjs/react-dom-client.production.js]",
+     5.3
+    ],
+    [
+     "(unnamed) [~react-dom/cjs/react-dom-client.production.js]",
+     4.9
+    ],
+    [
+     "performSyncWorkOnRoot [~react-dom/cjs/react-dom-client.production.js]",
+     4.8
+    ],
+    [
+     "flushSyncWorkAcrossRoots_impl [~react-dom/cjs/react-dom-client.production.js]",
+     4.8
+    ],
+    [
+     "processRootScheduleInMicrotask [~react-dom/cjs/react-dom-client.production.js]",
+     4.8
+    ],
+    [
+     "completeWork [~react-dom/cjs/react-dom-client.production.js]",
+     3.7
+    ],
+    [
+     "completeUnitOfWork [~react-dom/cjs/react-dom-client.production.js]",
+     3.7
+    ],
+    [
+     "setProp [~react-dom/cjs/react-dom-client.production.js]",
+     3.3
+    ],
+    [
+     "setInitialProperties [~react-dom/cjs/react-dom-client.production.js]",
+     3.3
+    ],
+    [
+     "updateMatrixWorld [~three/build/three.core.js]",
+     2.2
+    ],
+    [
+     "projectObject [~three/build/three.module.js]",
+     2
+    ],
+    [
+     "beginWork [~react-dom/cjs/react-dom-client.production.js]",
+     1.6
+    ],
+    [
+     "renderObject [~three/build/three.module.js]",
+     1.5
+    ],
+    [
+     "renderObjects [~three/build/three.module.js]",
+     1.5
+    ],
+    [
+     "renderScene [~three/build/three.module.js]",
+     1.5
+    ],
+    [
+     "performWorkOnRootViaSchedulerTask [~react-dom/cjs/react-dom-client.production.js]",
+     1.5
+    ],
+    [
+     "performWorkUntilDeadline [~scheduler/cjs/scheduler.production.js]",
+     1.5
+    ],
+    [
+     "updateFunctionComponent [~react-dom/cjs/react-dom-client.production.js]",
+     1.3
+    ],
+    [
+     "renderWithHooks [~react-dom/cjs/react-dom-client.production.js]",
+     1.2
+    ],
+    [
+     "setup [~three/build/three.module.js]",
+     1.1
+    ],
+    [
+     "WebGLRenderer.renderBufferDirect [~three/build/three.module.js]",
+     1.1
+    ],
+    [
+     "multiplyMatrices [~three/build/three.core.js]",
+     1
+    ],
+    [
+     "commitRoot [~react-dom/cjs/react-dom-client.production.js]",
+     0.8
+    ],
+    [
+     "completeRoot [~react-dom/cjs/react-dom-client.production.js]",
+     0.8
+    ],
+    [
+     "completeRootWhenReady [~react-dom/cjs/react-dom-client.production.js]",
+     0.8
+    ],
+    [
+     "update [~three/build/three.module.js]",
+     0.7
+    ],
+    [
+     "commitMutationEffectsOnFiber [~react-dom/cjs/react-dom-client.production.js]",
+     0.6
+    ],
+    [
+     "recursivelyTraverseMutationEffects [~react-dom/cjs/react-dom-client.production.js]",
+     0.6
+    ],
+    [
+     "flushMutationEffects [~react-dom/cjs/react-dom-client.production.js]",
+     0.6
+    ],
+    [
+     "bindVertexArrayObject [~three/build/three.module.js]",
+     0.6
+    ],
+    [
+     "App [app/src/App.tsx]",
+     0.5
+    ],
+    [
+     "(unnamed) [app/src/App.tsx]",
+     0.5
+    ],
+    [
+     "t [ui/src/i18n.ts]",
+     0.4
+    ],
+    [
+     "reconcileChildFibersImpl [~react-dom/cjs/react-dom-client.production.js]",
+     0.4
+    ],
+    [
+     "TopBar [ui/src/TopBar.tsx]",
+     0.3
+    ],
+    [
+     "Outliner [ui/src/Outliner.tsx]",
+     0.3
+    ],
+    [
+     "reconcileChildren [~react-dom/cjs/react-dom-client.production.js]",
+     0.3
+    ],
+    [
+     "setValueForAttribute [~react-dom/cjs/react-dom-client.production.js]",
+     0.3
+    ],
+    [
+     "needsUpdate [~three/build/three.module.js]",
+     0.3
+    ]
+   ],
+   "workerTop": [
+    [
+     "callback [~comlink/dist/esm/comlink.mjs]",
+     3.5
+    ],
+    [
+     "outliner [app/src/worker.ts]",
+     3.2
+    ],
+    [
+     "(unnamed) [app/src/worker.ts]",
+     2.7
+    ],
+    [
+     "nearestTown [app/src/workerCourt.ts]",
+     1.7
+    ],
+    [
+     "nearestName [app/src/worker.ts]",
+     1.7
+    ],
+    [
+     "(unnamed) [sim/src/economy/eligibility.ts]",
+     0.8
+    ],
+    [
+     "buildOptions [sim/src/economy/eligibility.ts]",
+     0.8
+    ],
+    [
+     "isIdle [app/src/idle.ts]",
+     0.8
+    ],
+    [
+     "checkBuild [sim/src/economy/eligibility.ts]",
+     0.6
+    ],
+    [
+     "sortedIds [sim/src/util/sortedIds.ts]",
+     0.1
+    ],
+    [
+     "movementOf [sim/src/military/armyCommands.ts]",
+     0.1
+    ],
+    [
+     "buildingEffects [sim/src/indexes.ts]",
+     0.1
+    ],
+    [
+     "effect [sim/src/economy/formulas.ts]",
+     0.1
+    ],
+    [
+     "buildingLevelCost [sim/src/economy/eligibility.ts]",
+     0.1
+    ],
+    [
+     "canHandle [~comlink/dist/esm/comlink.mjs]",
+     0.1
+    ],
+    [
+     "toWireValue [~comlink/dist/esm/comlink.mjs]",
+     0.1
+    ],
+    [
+     "(unnamed) [~comlink/dist/esm/comlink.mjs]",
+     0.1
+    ]
+   ]
+  }
+ }
+]

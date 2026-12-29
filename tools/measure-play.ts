@@ -38,8 +38,11 @@ const runs = Number(arg('runs', '3'));
 const lateTurns = Number(arg('late-turns', '100'));
 const flat = process.argv.includes('--2d');
 
-/** A late game: every realm played by the computer, then Byzantium handed to the player. */
-function lateSave(): string {
+/**
+ * A late game: every realm played by the computer, then Byzantium handed to the player. Also says
+ * which town to give the order in: the realm's largest (Constantinople may have been lost by then).
+ */
+function lateSave(): { file: string; town: string } {
   const { world, data } = loadWorld('world_1000');
   const scenario = data.scenarios.find((s) => s.id === 'world_1000')!;
   let s = newGame(world, {
@@ -66,10 +69,14 @@ function lateSave(): string {
     players: [{ ...s.players[0]!, factionId: me }],
     meta: { ...s.meta, humanFactions: [me] },
   };
+  const town = Object.keys(s.settlements)
+    .sort()
+    .filter((id) => s.settlements[id]!.owner === me && !s.settlements[id]!.dormant)
+    .reduce((a, b) => (s.settlements[b]!.population > s.settlements[a]!.population ? b : a));
   const dir = mkdtempSync(join(tmpdir(), 'anno-measure-'));
   const file = join(dir, `late-${lateTurns}.json.gz`);
   writeFileSync(file, gzipSync(strToU8(JSON.stringify(makeSave(s, [], 'measure')))));
-  return file;
+  return { file, town };
 }
 
 /** In the page: clicks `selector` and waits until `done()` holds; the time between, in ms. */
@@ -109,23 +116,33 @@ async function endTurn(page: Page) {
   return { shows, again };
 }
 
-async function order(page: Page) {
-  await page.evaluate(() =>
-    (window as unknown as { __anno: { centerOn(id: string): void } }).__anno.centerOn(
-      'constantinople',
-    ),
-  );
-  await page.waitForTimeout(500);
-  const pos = await page.evaluate(() =>
-    (
-      window as unknown as {
-        __anno: { screenPositionOf(id: string): { x: number; y: number } | null };
-      }
-    ).__anno.screenPositionOf('constantinople'),
-  );
-  if (!pos) return null;
-  await page.mouse.click(pos.x, pos.y);
-  await page.getByTestId('settlement-panel').waitFor({ timeout: 10_000 });
+/** Where things stand on the map: set by the game for the tests. */
+type Anno = {
+  centerOn(id: string): void;
+  screenPositionOf(id: string): { x: number; y: number } | null;
+};
+
+/**
+ * One order (a tax rate) in `town`. A card (an offer, a story, the turn's summary) may cover the map
+ * and an army may stand before the town (repaired 29 December 2026: the late game's order waited for
+ * a window that never opened), so whatever is open is closed first and the click is tried again.
+ */
+async function order(page: Page, town: string) {
+  const open = page.getByTestId('settlement-panel');
+  for (let go = 0; go < 5 && !(await open.isVisible()); go++) {
+    await page.keyboard.press('Escape');
+    await page.waitForTimeout(300);
+    await page.evaluate((id) => (window as unknown as { __anno: Anno }).__anno.centerOn(id), town);
+    await page.waitForTimeout(700);
+    const pos = await page.evaluate(
+      (id) => (window as unknown as { __anno: Anno }).__anno.screenPositionOf(id),
+      town,
+    );
+    if (!pos) continue;
+    await page.mouse.click(pos.x, pos.y);
+    await open.waitFor({ timeout: 2500 }).catch(() => {});
+  }
+  if (!(await open.isVisible())) throw new Error(`the window of ${town} did not open`);
   const panel = '[data-testid="settlement-panel"]';
   const pick =
     (await page.locator(`${panel} [data-testid="tax-2"]`).getAttribute('aria-pressed')) === 'true'
@@ -158,7 +175,7 @@ const median = (xs: number[]) => {
 const avg = (xs: number[]) => Math.round(xs.reduce((a, b) => a + b, 0) / xs.length);
 
 console.error(`making a late game (${lateTurns} turns, headless)…`);
-const save = lateSave();
+const late0 = lateSave();
 const server = await preview({
   configFile: join(ROOT, 'packages/app/vite.config.ts'),
   preview: { port: 4176, strictPort: true },
@@ -191,20 +208,20 @@ for (let run = 0; run < runs; run++) {
     `(document.querySelector('[data-testid="status"]')?.textContent ?? '').includes('seed ${100 + run})') && ${turnText}.startsWith('Turn 0')`,
   );
   await page.waitForTimeout(1500);
-  const order0 = await order(page);
+  const order0 = await order(page, 'constantinople');
   const early = [];
   for (let i = 0; i < 12; i++) early.push(await endTurn(page));
   // The late game.
   await page.getByRole('button', { name: 'Load' }).click();
   const loadSaveStart = await page.evaluate(() => performance.now());
-  await page.getByTestId('import-file').setInputFiles(save);
+  await page.getByTestId('import-file').setInputFiles(late0.file);
   await page.waitForFunction(`${turnText}.startsWith('Turn ${lateTurns}')`, undefined, {
     timeout: 120_000,
     polling: 'raf',
   });
   const loadSaveMs = (await page.evaluate(() => performance.now())) - loadSaveStart;
   await page.waitForTimeout(2000);
-  const orderLate = await order(page);
+  const orderLate = await order(page, late0.town);
   const late = [];
   for (let i = 0; i < 5; i++) late.push(await endTurn(page));
   const diplomacyMs = await openWindow(page, 'diplomacy-button', 'diplomacy');
@@ -225,11 +242,11 @@ for (let run = 0; run < runs; run++) {
   const r = {
     loadMs,
     newGameMs: Math.round(newGameMs),
-    order0Ms: order0 === null ? null : Math.round(order0),
+    order0Ms: Math.round(order0),
     endTurnShowsEarlyMs: avg(early.map((x) => x.shows)),
     endTurnAgainEarlyMs: avg(early.map((x) => x.again)),
     loadLateSaveMs: Math.round(loadSaveMs),
-    orderLateMs: orderLate === null ? null : Math.round(orderLate),
+    orderLateMs: Math.round(orderLate),
     endTurnShowsLateMs: avg(late.map((x) => x.shows)),
     endTurnAgainLateMs: avg(late.map((x) => x.again)),
     diplomacyMs: Math.round(diplomacyMs),
