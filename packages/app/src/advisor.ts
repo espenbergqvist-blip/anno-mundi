@@ -6,7 +6,9 @@
  */
 import {
   buildOptions,
+  charactersOf,
   chebyshev,
+  dateOfTurn,
   effectiveAttrs,
   faithOf,
   leaderOf,
@@ -23,7 +25,7 @@ import {
   type GameState,
   type World,
 } from '@anno/sim';
-import { characterView, visibleArmyIds } from './workerCourt.ts';
+import { visibleArmyIds } from './workerCourt.ts';
 import { ambitionsView, crisisStoriesView } from './workerAmbitions.ts';
 import { factionById, religionById, settlementById } from './staticData.ts';
 
@@ -149,12 +151,13 @@ export function advisorHints(f: AdvisorFacts): AdvisorHint[] {
 export function pickCounsellor(world: World, s: GameState, me: string): string | null {
   const ruler = s.courts[me]?.ruler ?? null;
   const comingOfAge = world.cultures[world.factions[me]?.culture ?? '']?.comingOfAge ?? 16;
+  // (Speed pass 4: only the realm's own people, and their ages alone, not a full card of each.)
+  const year = dateOfTurn(s.meta.turn, s.meta.pacing, s.meta.startYear).year;
   let best: { id: string; score: number } | null = null;
-  for (const id of sortedIds(s.characters)) {
+  for (const id of charactersOf(s.characters, me)) {
     const c = s.characters[id]!;
-    if (c.faction !== me || id === ruler || !isAlive(c)) continue;
-    const view = characterView(world, s, c, me);
-    if (view.age < comingOfAge) continue;
+    if (id === ruler || !isAlive(c)) continue;
+    if (year - c.birthYear < comingOfAge) continue;
     const a = effectiveAttrs(world, c);
     const score = a.administration + a.influence;
     if (!best || score > best.score) best = { id, score };

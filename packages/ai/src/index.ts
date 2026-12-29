@@ -1,6 +1,6 @@
 export { Budget } from './budget.ts';
 export { decideEconomy, type AiSettings } from './economyAi.ts';
-export { playTurn, type PlayTurnResult } from './playTurn.ts';
+export { playTurn, playTurnSteps, type PlayTurnResult } from './playTurn.ts';
 export {
   aiSettingsFrom,
   courtSettingsFrom,

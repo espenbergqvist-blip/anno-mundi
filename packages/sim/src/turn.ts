@@ -4,7 +4,7 @@ import { applyPrepareForCrisis, resolveCrises } from './events/crises.ts';
 import { applySetPolicy, applySetPolicySpend } from './policy.ts';
 import { DEFAULT_MEMORY_RULES, forget, newRulerForgets, remember } from './diplomacy/memory.ts';
 import { dateOfTurn } from './calendar.ts';
-import { yearlyLife, type LifeState } from './characters/life.ts';
+import { yearlyLifeSteps, type LifeState } from './characters/life.ts';
 import { moveArmy } from './military/armyCommands.ts';
 import { evictTrespassers } from './military/trespass.ts';
 import { afterBattle, applyPostCommand, isPostCommand, refreshPosts } from './characters/posts.ts';
@@ -92,6 +92,7 @@ import { nextInt, rollBp, type RngState } from './rng.ts';
 import type { GameState } from './state.ts';
 import { forgetIndexes } from './util/verify.ts';
 import { compareIds, sameKeysAs, sortedIds, stableIds } from './util/sortedIds.ts';
+import { runSteps, type Steps } from './util/steps.ts';
 import { cultureKinship } from './culture.ts';
 import { advanceMonuments, monumentUpkeepYear, refreshMonuments } from './monuments/monuments.ts';
 import { religionOf } from './religion/realmReligion.ts';
@@ -376,13 +377,18 @@ export class TurnInProgress {
    * `rngIfOpen` is handed back when the turn stays open (not every player has ended it).
    */
   finish(rngIfOpen: RngState = this.start.rng): TurnResult {
+    return runSteps(this.finishSteps(rngIfOpen));
+  }
+
+  /** `finish` in pieces (speed pass 4): the caller may pause between them. */
+  *finishSteps(rngIfOpen: RngState = this.start.rng): Steps<TurnResult> {
     const applied = byHuman(this.start, this.log)
       ? updateIntel(this.world, this.state)
       : this.state;
     const allEnded = this.start.players.every((p) => this.ended.has(p.id));
     if (!allEnded) return { state: applied, events: this.events, rng: rngIfOpen };
     // Commands may have drawn on the RNG (battles), so resolution continues from the applied state's RNG.
-    const resolved = resolveTurn(this.world, applied, applied.rng);
+    const resolved = yield* resolveTurnSteps(this.world, applied, applied.rng);
     return {
       state: resolved.state,
       events: [...this.events, ...resolved.events],
@@ -419,6 +425,18 @@ export function processTurn(
  *   7. calendar, then the new turn's winter severity
  */
 export function resolveTurn(world: World, stateIn: GameState, rngIn: RngState): TurnResult {
+  return runSteps(resolveTurnSteps(world, stateIn, rngIn));
+}
+
+/**
+ * `resolveTurn` in pieces (speed pass 4): every `yield` is only a place where the caller may pause.
+ * The working copies below belong to this call alone, so nothing can see or change them meanwhile.
+ */
+export function* resolveTurnSteps(
+  world: World,
+  stateIn: GameState,
+  rngIn: RngState,
+): Steps<TurnResult> {
   const events: GameEvent[] = [];
   // Agents first: clerics move people to their faith, merchants earn, infiltrations expire.
   // Owner request (27 December 2026): before that, each cleric's standing task.
@@ -430,6 +448,7 @@ export function resolveTurn(world: World, stateIn: GameState, rngIn: RngState): 
   const r = world.rules;
   const pacing = state.meta.pacing;
   const turn = state.meta.turn;
+  yield;
   const settlements: Record<string, SettlementState> = {};
   for (const id of stableIds(state.settlements)) {
     const st = state.settlements[id]!;
@@ -449,6 +468,7 @@ export function resolveTurn(world: World, stateIn: GameState, rngIn: RngState): 
   for (const aid of sortedIds(state.armies))
     armies[aid] = { ...state.armies[aid]!, units: [...state.armies[aid]!.units] };
 
+  yield;
   // 1. Public order, riots and revolts.
   for (const id of ids) {
     const st = settlements[id]!;
@@ -505,6 +525,7 @@ export function resolveTurn(world: World, stateIn: GameState, rngIn: RngState): 
     }
   }
 
+  yield;
   // 2. Income and upkeep (per faction, in id order).
   const income: Record<string, number> = {};
   const expenses: Record<string, number> = {};
@@ -538,6 +559,7 @@ export function resolveTurn(world: World, stateIn: GameState, rngIn: RngState): 
     military[st.owner] = (military[st.owner] ?? 0) + garrisonCost;
     if (!st.dormant) towns[st.owner] = (towns[st.owner] ?? 0) + 1;
   }
+  yield;
   // Difficulty (Phase 7): computer realms earn a bonus on their income.
   const humans = new Set(state.players.map((p) => p.factionId));
   const bonus = state.rules.aiIncomePct ?? 0;
@@ -623,6 +645,7 @@ export function resolveTurn(world: World, stateIn: GameState, rngIn: RngState): 
     events.push({ type: 'Bankruptcy', factionId: f, desertedUnit: deserted });
   }
 
+  yield;
   // 4. Growth.
   for (const id of ids) {
     const st = settlements[id]!;
@@ -631,6 +654,7 @@ export function resolveTurn(world: World, stateIn: GameState, rngIn: RngState): 
   // Owner request (26 December 2026): people from the towns around move into emptied ones.
   movePeople(world, { ...state, settlements });
 
+  yield;
   // 5. Construction (one slot; paused while rioting).
   for (const id of ids) {
     const st = settlements[id]!;
@@ -699,6 +723,7 @@ export function resolveTurn(world: World, stateIn: GameState, rngIn: RngState): 
     st.recruitQueue = remaining;
   }
 
+  yield;
   // Attrition (brief §5.8): armies outside their own territory lose men on snow, in summer desert
   // and in wilderness.
   if (world.map) {
@@ -757,6 +782,7 @@ export function resolveTurn(world: World, stateIn: GameState, rngIn: RngState): 
       ),
     );
   }
+  yield;
   // Sieges: lift abandoned ones, build equipment, starve garrisons out of supplies (brief §5.9).
   {
     const sieged = resolveSieges(world, world.siege, { ...state, settlements, armies });
@@ -889,6 +915,7 @@ export function resolveTurn(world: World, stateIn: GameState, rngIn: RngState): 
     }
     state = { ...state, meta: { ...state.meta, nextArmyId: nextId } };
   }
+  yield;
   // Conquest unrest fades.
   for (const id of ids) {
     const c = settlements[id]!.conquest;
@@ -914,6 +941,7 @@ export function resolveTurn(world: World, stateIn: GameState, rngIn: RngState): 
       movement: movementOf(world, armies[aid]!.units),
       landed: false,
     };
+  yield;
   // Standing orders: armies with a planned march carry on with the new turn's movement.
   for (const aid of sortedIds(armies)) {
     const plan = armies[aid]?.plan;
@@ -930,10 +958,12 @@ export function resolveTurn(world: World, stateIn: GameState, rngIn: RngState): 
           settlements[sid] = moved.state.settlements[sid]!;
   }
 
+  yield;
   // Order shown to players reflects the new state.
   for (const id of ids)
     settlements[id]!.order = orderBreakdown(world, settlements, factions, id).total;
 
+  yield;
   // 7. Calendar; on a new calendar year, family life (ageing, deaths, marriages, births, succession).
   const nextTurn = turn + 1;
   const yearNow = dateOfTurn(turn, pacing, state.meta.startYear).year;
@@ -950,9 +980,10 @@ export function resolveTurn(world: World, stateIn: GameState, rngIn: RngState): 
   };
   // Phase 17d: a turn of a year and a half may cross two New Years; each year is lived in turn.
   for (let year = yearNow + 1; year <= yearNext; year++) {
-    const lived = yearlyLife(world, life, year, rng);
+    const lived = yield* yearlyLifeSteps(world, life, year, rng);
     rng = lived.rng;
     events.push(...lived.events);
+    yield;
     // Governors: yearly governor traits, then this year's building count starts again.
     for (const id of ids) {
       const st = life.settlements[id]!;
@@ -977,6 +1008,7 @@ export function resolveTurn(world: World, stateIn: GameState, rngIn: RngState): 
       st.builtThisYear = 0;
     }
   }
+  yield;
   // The steps above edited their own copies of these records in place. From here on they are
   // only copied, so any lookup worked out while they were changing is dropped now (speed pass).
   for (const record of [life.settlements, life.factions, life.armies, life.characters, life.courts])
@@ -1002,6 +1034,7 @@ export function resolveTurn(world: World, stateIn: GameState, rngIn: RngState): 
     for (const e of events)
       if (e.type === 'Succession' && e.from !== null)
         after = newRulerForgets(world, after, e.faction);
+  yield;
   // Fleets (Phase 6b): new ships put to sea, fleets regain movement, harbours are blockaded.
   for (const [sid, unit] of launched) after = launchShip(world, after, sid, unit);
   for (const a of enrolled) {
@@ -1021,6 +1054,7 @@ export function resolveTurn(world: World, stateIn: GameState, rngIn: RngState): 
   const cold = seaCold(world, after);
   after = cold.state;
   events.push(...cold.events);
+  yield;
   const turnly = turnlyDiplomacy(after);
   after = turnly.state;
   events.push(...turnly.events);
@@ -1030,52 +1064,69 @@ export function resolveTurn(world: World, stateIn: GameState, rngIn: RngState): 
     const old = agentDeaths(after, year);
     after = old.state;
     events.push(...old.events);
+    yield;
     const yearly = yearlyDiplomacy(world, after);
-    after = yearlyStanding(world, yearlyConversion(world, yearly.state));
+    yield;
+    const converted = yearlyConversion(world, yearly.state);
+    yield;
+    after = yearlyStanding(world, converted);
     events.push(...yearly.events);
+    yield;
     // Phase 18b: leaders of the faiths, censures, religious figures and pilgrims.
     const lived = yearlyFaith(world, after, year, faithRng);
     after = lived.state;
     events.push(...lived.events);
+    yield;
     // Phase 18d: movements, the strain between the churches, and rival claimants.
     const ruled = yearlyRulings(world, after, year, lived.rng);
     after = ruled.state;
     faithRng = ruled.rng;
     events.push(...ruled.events);
   }
+  yield;
   const home = turnlyFaith(world, after, faithRng);
   after = home.state;
   events.push(...home.events);
+  yield;
   const holy = resolveSanctionedWars(world, after, newYear, home.rng, events);
   events.push(...holy.events);
   // Technology (Phase 7): inventions and diffusion once a year; effects follow owners every turn.
   let techState = holy.state;
   let techRng = holy.rng;
+  yield;
   for (let year = yearNow + 1; year <= yearNext; year++) {
     const tech = yearlyTech(world, techState, year, techRng);
     techState = tech.state;
     techRng = tech.rng;
     events.push(...tech.events);
   }
+  yield;
   techState = refreshMonuments(world, refreshTechBonus(world, techState));
   // Realm events with choices (Phase 6b).
+  yield;
   const stories = resolveStories(world, techState, techRng);
   events.push(...stories.events);
   // Era crises (Phase 15a): warnings, preparations, outbreaks and aftermaths.
+  yield;
   const crisisTurn = resolveCrises(world, stories.state, stories.rng);
   events.push(...crisisTurn.events);
   // Historical world events and the plague's course (Phase 7).
+  yield;
   const worldTurn = resolveWorldEvents(world, crisisTurn.state, crisisTurn.rng);
   events.push(...worldTurn.events);
   // Ambitions (Phase 15a): steps whose needs now hold are done; finished ones pay their reward.
+  yield;
   const ambitions = resolveAmbitions(world, worldTurn.state);
   events.push(...ambitions.events);
   // Owner request (Phase 6a): realms left without a settlement are destroyed.
+  yield;
   const landless = destroyLandless(world, ambitions.state);
   events.push(...landless.events);
   // Phase 17b (N13): armies left in a realm they may not enter walk out.
+  yield;
   const evicted = evictTrespassers(world, landless.state);
   events.push(...evicted.events);
+  yield;
   // Victory, defeat and the campaign's end (Phase 7).
   const outcome = checkOutcome(
     world,
@@ -1085,6 +1136,7 @@ export function resolveTurn(world: World, stateIn: GameState, rngIn: RngState): 
   );
   events.push(...outcome.events);
   // Phase 17c-3 (J3): realms learn the lands they see.
+  yield;
   const settled = updateIntel(
     world,
     learnFromSight(world, { ...outcome.state, rng: worldTurn.rng }),

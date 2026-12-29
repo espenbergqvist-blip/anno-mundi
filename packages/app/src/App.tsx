@@ -1724,7 +1724,8 @@ export function App({ map, worker }: { map: MapInput; worker: Comlink.Remote<Wor
               ...(l.global ? { global: true } : {}),
             });
         }
-        await worker.addLedger(entries);
+        // (Not waited for: the game worker takes calls in order, so the save below has the lines.)
+        void worker.addLedger(entries);
       }
       const buildSummary = (v: typeof r.view) => {
         const last = lastTurn.current;
@@ -1836,7 +1837,8 @@ export function App({ map, worker }: { map: MapInput; worker: Comlink.Remote<Wor
         playCinematic(before, r.view, r.events, r.labels);
       // The autosave follows once the screen has asked for its new picture (speed pass): it used
       // to go first and hold the map, the panels and the End turn button back while it packed.
-      const packed = worker.save(__GAME_VERSION__);
+      // Speed pass 4: it holds this turn as it is now, and is packed between the page's questions.
+      const packed = worker.save(__GAME_VERSION__, true);
       window.setTimeout(() => void autosave(packed), AUTOSAVE_DELAY_MS);
       void checkOffers();
     },

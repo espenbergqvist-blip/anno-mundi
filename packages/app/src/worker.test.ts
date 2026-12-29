@@ -1,0 +1,172 @@
+/**
+ * The game's worker as the page uses it (speed pass 4, December 2026). The next turn is worked out
+ * ahead, in bites, while the player is still thinking, and the autosave is packed the same way.
+ * Whatever the moment End turn is pressed, whatever is asked or ordered meanwhile, the game must
+ * play out exactly as if every turn were worked out when it ends.
+ */
+import * as Comlink from 'comlink';
+import { gunzipSync, strFromU8 } from 'fflate';
+import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest';
+import {
+  aiSettingsFrom,
+  courtSettingsFrom,
+  diplomacySettingsFrom,
+  militarySettingsFrom,
+  planPolicies,
+  playTurn,
+  policySettingsFrom,
+} from '@anno/ai';
+import {
+  applyCommands,
+  hashState,
+  readSave,
+  snowTiers,
+  type Command,
+  type GameState,
+  type World,
+} from '@anno/sim';
+import { loadBakedMap } from '../../../tools/lib/bakedMap.ts';
+import { loadWorld } from '../../../tools/lib/world.ts';
+import type { GameData } from '../../../tools/lib/loadData.ts';
+import type { WorkerApi } from './worker.ts';
+
+const ME = 'byzantium';
+let worker: Comlink.Remote<WorkerApi>;
+let world: World;
+let data: GameData;
+let ports: MessageChannel;
+
+beforeAll(async () => {
+  // The worker listens on its global scope; here that is one end of a channel.
+  ports = new MessageChannel();
+  const scope = globalThis as unknown as Record<string, unknown>;
+  scope['name'] = 'regional_slice';
+  scope['addEventListener'] = ports.port1.addEventListener.bind(ports.port1);
+  scope['removeEventListener'] = ports.port1.removeEventListener.bind(ports.port1);
+  scope['postMessage'] = ports.port1.postMessage.bind(ports.port1);
+  ports.port1.start();
+  // The worker's quiet moments come when the tests say so.
+  vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout'] });
+  await import('./worker.ts');
+  worker = Comlink.wrap<WorkerApi>(ports.port2);
+  ({ world, data } = loadWorld('regional_slice'));
+  const { layers, meta } = loadBakedMap();
+  await worker.init({
+    terrain: layers.terrain,
+    flags: layers.flags,
+    region: layers.region,
+    snowTier: snowTiers(
+      layers.climate,
+      layers.terrain,
+      meta.terrain,
+      data.balance['climate.snowWobbleTiles']!.value as number,
+    ),
+    distLand: layers.distLand,
+    openOceanTens: Math.ceil((data.balance['map.openOceanKm']!.value as number) / 10),
+  });
+}, 60_000);
+
+afterAll(() => {
+  vi.useRealTimers();
+  ports.port1.close();
+  ports.port2.close();
+});
+
+/** Lets the worker's quiet time pass, then gives it `bites` goes at its background work. */
+function quiet(bites: number): void {
+  for (let i = 0; i <= bites && vi.getTimerCount() > 0; i++) vi.advanceTimersToNextTimer();
+}
+
+/** The same turn by the plain rules, all at once (as the worker did it before speed pass 4). */
+function byTheRules(start: GameState, orders: readonly Command[]): GameState {
+  const b = data.balance;
+  const given = applyCommands(world, start, orders).state;
+  const plan = planPolicies(world, given, ME, policySettingsFrom(b));
+  return playTurn(
+    world,
+    start,
+    [...orders, ...plan.commands, { type: 'EndTurn', playerId: 'p1' }],
+    aiSettingsFrom(b),
+    undefined,
+    militarySettingsFrom(b),
+    courtSettingsFrom(b),
+    diplomacySettingsFrom(b),
+    new Set(),
+  ).state;
+}
+
+const unpack = (bytes: Uint8Array): GameState => {
+  const r = readSave(JSON.parse(strFromU8(gunzipSync(bytes))));
+  if (!r.ok) throw new Error(r.reason);
+  return r.save.state;
+};
+
+describe('the next turn worked out while the player is thinking', () => {
+  it('plays out as by the plain rules, whenever End turn comes', async () => {
+    await worker.newGame(7, 2, ME, 'hard');
+    let state = unpack((await worker.save('test')).bytes);
+    // How much of the turn is worked out ahead before each End turn: none, some, all.
+    const bites = [0, 1, 3, 400, 0, 12, 400, 2, 40, 400];
+    for (const [i, ahead] of bites.entries()) {
+      const orders: Command[] = [];
+      const give = async (cmd: Command) => {
+        const r = await worker.command(cmd);
+        if (r.ok) orders.push(cmd);
+        return r.ok;
+      };
+      quiet(ahead);
+      const towns = Object.keys(state.settlements).filter(
+        (id) => state.settlements[id]!.owner === ME,
+      );
+      const town = towns[(i * 5) % towns.length]!;
+      const mine = { factionId: ME, settlementId: town };
+      // An order makes what was worked out so far worthless.
+      expect(await give({ type: 'SetTaxRate', ...mine, rate: i % 2 === 0 ? 2 : 0 })).toBe(true);
+      if (i % 3 === 1) await give({ type: 'QueueBuilding', ...mine, chain: 'roads' });
+      if (i === 2) expect(await give({ type: 'SetPolicy', ...mine, policy: 'grow' })).toBe(true);
+      quiet(ahead);
+      // Questions in between are answered about the game as it stands.
+      const detail = await worker.settlementDetail(town);
+      expect(detail?.owner).toBe(ME);
+      quiet(ahead);
+      const turn = state.meta.turn;
+      state = byTheRules(state, orders);
+      const r = await worker.endTurn();
+      expect(r.view.turn).toBe(turn + 1);
+      // (Saves and the worker's own fingerprint also note whose turn it is.)
+      expect(await worker.stateHash()).toBe(hashState(state));
+    }
+  }, 120_000);
+});
+
+describe('the autosave packed in the background', () => {
+  it('holds the turn it was asked for, even when more turns end meanwhile', async () => {
+    await worker.newGame(11, 2, ME);
+    const wanted: string[] = [];
+    const saves: Promise<{ bytes: Uint8Array; hash: string; turn: number }>[] = [];
+    for (let i = 0; i < 3; i++) {
+      const r = await worker.endTurn();
+      wanted.push(await worker.stateHash());
+      saves.push(worker.save('test', true));
+      // Answered at once, although the save is still being packed.
+      expect((await worker.playableFactions()).length).toBeGreaterThan(0);
+      expect(r.view.turn).toBe(i + 1);
+    }
+    let done = false;
+    const all = Promise.all(saves).then((x) => {
+      done = true;
+      return x;
+    });
+    while (!done) {
+      vi.advanceTimersByTime(5);
+      await new Promise((resolve) => setImmediate(resolve));
+    }
+    for (const [i, s] of (await all).entries()) {
+      expect(s.turn).toBe(i + 1);
+      expect(s.hash).toBe(wanted[i]);
+      const file = JSON.parse(strFromU8(gunzipSync(s.bytes))) as { stateHash: string };
+      expect(file.stateHash).toBe(wanted[i]);
+      expect(hashState(unpack(s.bytes))).toBe(wanted[i]);
+    }
+  }, 60_000);
+});

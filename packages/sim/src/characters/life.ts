@@ -8,6 +8,7 @@ import type { World } from '../economy/world.ts';
 import type { ArmyState, FactionState, PlayerSlot, SettlementState } from '../state.ts';
 import { nextInt, rollBp, type RngState } from '../rng.ts';
 import { sortedIds, stableIds } from '../util/sortedIds.ts';
+import { runSteps, type Steps } from '../util/steps.ts';
 import type { Attributes, CharacterState, Court } from './state.ts';
 import { effectiveLifespan, runTriggers, type TraitEvent } from './traits.ts';
 import { namesOf } from '../culture.ts';
@@ -684,6 +685,16 @@ export function yearlyLife(
   year: number,
   rngIn: RngState,
 ): { events: (LifeEvent | TraitEvent)[]; rng: RngState } {
+  return runSteps(yearlyLifeSteps(world, life, year, rngIn));
+}
+
+/** `yearlyLife` in pieces (speed pass 4); `life` belongs to the caller's turn alone. */
+export function* yearlyLifeSteps(
+  world: World,
+  life: LifeState,
+  year: number,
+  rngIn: RngState,
+): Steps<{ events: (LifeEvent | TraitEvent)[]; rng: RngState }> {
   let rng = rngIn;
   const events: (LifeEvent | TraitEvent)[] = [];
   const r = world.characterRules;
@@ -704,6 +715,7 @@ export function yearlyLife(
     });
   }
 
+  yield;
   // 2a. An heirless ruler whose wife can no longer bear children has the marriage annulled
   // (as Robert II of France did in 1001) so that he can marry again.
   for (const f of sortedIds(life.courts)) {
@@ -739,6 +751,7 @@ export function yearlyLife(
     events.push({ type: 'Married', characterId: id, spouseId: copy.spouse!, faction: c.faction });
   }
 
+  yield;
   // 3. Births.
   const kids = childrenIndex(life.characters);
   const [fertileFrom = 16, fertileTo = 42] = r.fertileYears;
@@ -769,6 +782,7 @@ export function yearlyLife(
     });
   }
 
+  yield;
   // 3b. Yearly trait triggers and retinue offers for adults (brief §5.6).
   const living = childrenIndex(life.characters);
   // (Speed pass: counted once here, not for every character. Neither the settlements nor the
@@ -801,6 +815,7 @@ export function yearlyLife(
     events.push(...res.events);
   }
 
+  yield;
   // 4. Successions, and families for factions that have none.
   for (const f of sortedIds(life.factions)) {
     const court = life.courts[f] ?? { ruler: null, heir: null };
@@ -840,6 +855,7 @@ export function yearlyLife(
     }
   }
 
+  yield;
   // 4b. A dynasty down to fewer than two possible heirs: a distant relative may come forward.
   // (Speed pass: the characters grouped by realm once. A relative found below joins his own
   // realm, whose heirs have been counted by then, so the groups stay right for the others.)
@@ -860,6 +876,7 @@ export function yearlyLife(
     events.push({ type: 'RelativeFound', characterId: `ch_${before}`, faction: f });
   }
 
+  yield;
   // 5. The expected heir, for display and for designation.
   const families = familyIndex(life.characters);
   for (const f of sortedIds(life.courts)) {

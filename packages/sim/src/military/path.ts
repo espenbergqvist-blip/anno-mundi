@@ -9,8 +9,18 @@ import { mayEnter } from '../diplomacy/relations.ts';
 import { verifyingCaches } from '../util/verify.ts';
 import { armiesByTile } from '../indexes.ts';
 import {
+  Flood,
+  POCKET_MAX_TILES,
+  noteReached,
+  provedClosed,
+  rememberPocket,
+  wasReached,
+  type Ground,
+} from './pockets.ts';
+import {
   IMPASSABLE,
   bestRoadPct,
+  bridgeOpen,
   bridgeTiles,
   currentSnow,
   enterCost,
@@ -54,6 +64,12 @@ interface Scratch {
   closedList: Int32Array;
 }
 let scratch: Scratch | null = null;
+
+/** Speed pass 4: a search this long first looks whether the goal lies in a small closed pocket … */
+const FIRST_LOOK = 256;
+const FIRST_LOOK_TILES = 1024;
+/** … and one this long whether it lies in a large one (unless it was reached the last time). */
+const SECOND_LOOK = 4096;
 
 function scratchFor(n: number): Scratch {
   if (!scratch || scratch.n !== n)
@@ -229,6 +245,22 @@ export function findPath(
   if (!goalOk) return null;
 
   const step = stepCoster(world, state, snow, rivers);
+  // Speed pass 4: a goal in a closed pocket (see pockets.ts). Only armies are ever shut out.
+  const bridges = bridgeTiles(map);
+  const walkable = (t: number): boolean =>
+    enterCost(world, t) !== IMPASSABLE || (bridges.size > 0 && bridgeOpen(map, t, snow.year));
+  const ground: Ground = {
+    cols,
+    rows,
+    free: (t) => walkable(t) && !blocked(t),
+    mayOpen: (t) => bridges.has(t) || enterCost(world, t) !== IMPASSABLE,
+  };
+  const pocketKey = `${faction}|${goal}`;
+  if (rivers && provedClosed(world, pocketKey, start, ground)) {
+    if (verifyingCaches() && searchFrom(true) !== null)
+      throw new Error('route search: a remembered pocket hid a route');
+    return null;
+  }
   // Speed pass 2: a goal that a remembered dead end proves out of reach.
   const deadKey = `${faction}|${rivers ? 1 : 0}`;
   const known = deadEndsFor(state, deadKey, false);
@@ -350,12 +382,32 @@ export function findPath(
     push(Math.trunc((h(start) * heuristicPct) / 100), start);
     let expanded = 0;
     let closedList = sc.closedList;
+    // Speed pass 4: a search that grows long asks whether the goal can be reached at all.
+    let flood: Flood | null = null;
+    let nextLook = rivers && !checking ? FIRST_LOOK : -1;
+    /** Floods from the goal; true when that proves there is no route (and remembers why). */
+    const shutOut = (cap: number): boolean => {
+      flood ??= new Flood(ground, goal, start);
+      if (flood.run(cap) !== 'closed') return false;
+      rememberPocket(world, pocketKey, flood.pocket());
+      if (verifyingCaches() && searchFrom(true) !== null)
+        throw new Error('route search: a closed pocket hid a route');
+      return true;
+    };
     while (size > 0) {
       const t = pop();
       if (stamp[t] === CLOSED) continue;
       if (t === goal) break;
       stamp[t] = CLOSED;
-      if (++expanded > maxExpansions) return null;
+      if (++expanded > maxExpansions) {
+        if (rivers && !checking) shutOut(POCKET_MAX_TILES);
+        return null;
+      }
+      if (expanded === nextLook) {
+        const first = nextLook === FIRST_LOOK;
+        nextLook = first && !wasReached(world, pocketKey) ? SECOND_LOOK : -1;
+        if (shutOut(first ? FIRST_LOOK_TILES : POCKET_MAX_TILES)) return null;
+      }
       if (expanded > closedList.length) {
         const grown = new Int32Array(closedList.length * 2);
         grown.set(closedList);
@@ -390,9 +442,12 @@ export function findPath(
         const area = new Set<number>();
         for (let i = 0; i < expanded; i++) if (closedList[i] !== start) area.add(closedList[i]!);
         deadEndsFor(state, deadKey, true)!.areas.push(area);
+        // (Worth remembering beyond this state too, when it took long to find out.)
+        if (expanded >= FIRST_LOOK) shutOut(POCKET_MAX_TILES);
       }
       return null;
     }
+    if (expanded >= SECOND_LOOK && rivers && !checking) noteReached(world, pocketKey);
     const tiles: number[] = [];
     for (let t = goal; t !== start; t = parent[t]!) tiles.push(t);
     tiles.reverse();

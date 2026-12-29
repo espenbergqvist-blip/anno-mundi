@@ -9,6 +9,7 @@ import {
   agentAge,
   agentChance,
   calmBpOf,
+  charactersOf,
   chebyshev,
   clericBpYear,
   clericPlaces,
@@ -28,6 +29,7 @@ import {
   postOf,
   recruitCap,
   sortedIds,
+  stableIds,
   stepCost,
   validateCommand,
   type AgentOrderKind,
@@ -81,14 +83,40 @@ function attributeSources(
   return out;
 }
 
+/**
+ * Speed pass 4 (December 2026): everyone's children, in id order, worked out once per people record
+ * (a late game keeps 17,000 people; the family window asked all of them for every relative shown).
+ * Nothing edits a state's people in place once the worker holds it.
+ */
+const childrenByParent = new WeakMap<object, ReadonlyMap<string, readonly string[]>>();
+const NO_CHILDREN: readonly string[] = Object.freeze([]);
+
+export function childrenOf(characters: GameState['characters'], parent: string): readonly string[] {
+  let index = childrenByParent.get(characters);
+  if (!index) {
+    const out = new Map<string, string[]>();
+    const add = (p: string, id: string) => {
+      const list = out.get(p);
+      if (list) list.push(id);
+      else out.set(p, [id]);
+    };
+    for (const id of stableIds(characters)) {
+      const { father, mother } = characters[id]!;
+      if (father) add(father, id);
+      if (mother && mother !== father) add(mother, id);
+    }
+    index = out;
+    childrenByParent.set(characters, index);
+  }
+  return index.get(parent) ?? NO_CHILDREN;
+}
+
 export function characterView(world: World, s: GameState, c: CharacterState, me: string | null) {
   const year = yearOf(s);
   const court = s.courts[c.faction];
   const post = postOf(s, c.id);
   const law = lawOf(world, c.faction);
-  const kids = sortedIds(s.characters).filter(
-    (id) => s.characters[id]!.father === c.id || s.characters[id]!.mother === c.id,
-  );
+  const kids = childrenOf(s.characters, c.id).slice();
   const mine = c.faction === me;
   return {
     id: c.id,
@@ -160,11 +188,6 @@ export function courtView(world: World, s: GameState, faction: string, me: strin
   const gen = new Map<string, number>();
   const queue: string[] = [court.ruler];
   gen.set(court.ruler, 0);
-  const children = new Map<string, string[]>();
-  for (const id of sortedIds(s.characters)) {
-    const c = s.characters[id]!;
-    for (const p of [c.father, c.mother]) if (p) children.set(p, [...(children.get(p) ?? []), id]);
-  }
   while (queue.length) {
     const id = queue.shift()!;
     const g = gen.get(id)!;
@@ -179,15 +202,15 @@ export function courtView(world: World, s: GameState, faction: string, me: strin
     };
     link(c.father, -1);
     link(c.mother, -1);
-    for (const k of children.get(id) ?? []) link(k, 1);
+    for (const k of childrenOf(s.characters, id)) link(k, 1);
     if (c.spouse && !gen.has(c.spouse) && s.characters[c.spouse]) gen.set(c.spouse, g);
   }
   const people = [...gen.entries()]
     .sort((a, b) => a[1] - b[1] || (a[0] < b[0] ? -1 : 1))
     .map(([id, g]) => ({ ...characterView(world, s, s.characters[id]!, me), gen: g }));
-  const captains = sortedIds(s.characters)
+  const captains = charactersOf(s.characters, faction)
     .map((id) => s.characters[id]!)
-    .filter((c) => c.faction === faction && !c.family && isAlive(c))
+    .filter((c) => !c.family && isAlive(c))
     .map((c) => characterView(world, s, c, me));
   return {
     faction,
@@ -214,9 +237,9 @@ export function candidates(
 ) {
   const year = yearOf(s);
   const coa = world.cultures[world.factions[faction]?.culture ?? '']?.comingOfAge ?? 16;
-  return sortedIds(s.characters)
+  return charactersOf(s.characters, faction)
     .map((id) => s.characters[id]!)
-    .filter((c) => c.faction === faction && isAlive(c) && year - c.birthYear >= coa)
+    .filter((c) => isAlive(c) && year - c.birthYear >= coa)
     .filter((c) => {
       // Owner request: only people who are free; nobody already governing elsewhere or leading
       // an army. A settlement's own governor stays in its list.

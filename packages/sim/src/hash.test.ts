@@ -1,6 +1,7 @@
 import fc from 'fast-check';
 import { describe, expect, it } from 'vitest';
-import { canonicalJson, fnv1a64, hashState } from './hash.ts';
+import { canonicalJson, fnv1a64, hashState, hashStateSteps } from './hash.ts';
+import { runSteps } from './util/steps.ts';
 
 describe('fnv1a64', () => {
   it('matches published FNV-1a 64-bit test vectors', () => {
@@ -95,5 +96,41 @@ describe('hashState without building the text (speed pass 2)', () => {
       ),
       { numRuns: 1000 },
     );
+  });
+});
+
+describe('the fingerprint in pieces (speed pass 4)', () => {
+  it('equals hashState for any JSON-like value, also when others are worked out in between', () => {
+    fc.assert(
+      fc.property(fc.jsonValue(), (v) => {
+        const whole = JSON.parse(JSON.stringify(v), (_, x: unknown) =>
+          typeof x === 'number' ? Math.trunc(x) % 1_000_000 : x,
+        ) as unknown;
+        const steps = hashStateSteps({ a: whole, b: undefined, c: { d: whole } });
+        let r = steps.next();
+        while (!r.done) {
+          hashState({ other: 1 });
+          r = steps.next();
+        }
+        expect(r.value).toBe(hashState({ a: whole, c: { d: whole } }));
+        expect(runSteps(hashStateSteps(whole))).toBe(hashState(whole));
+      }),
+      { numRuns: 400 },
+    );
+  });
+
+  it('reads long records a few entries at a time', () => {
+    const towns = Object.fromEntries(
+      Array.from({ length: 300 }, (_, i) => [`t${i}`, { n: i, u: undefined }]),
+    );
+    const steps = hashStateSteps({ towns, turn: 3 });
+    let pieces = 0;
+    let r = steps.next();
+    while (!r.done) {
+      pieces++;
+      r = steps.next();
+    }
+    expect(pieces).toBeGreaterThan(4);
+    expect(r.value).toBe(hashState({ towns, turn: 3 }));
   });
 });

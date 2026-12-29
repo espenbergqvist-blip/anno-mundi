@@ -1,9 +1,11 @@
 import {
   TurnInProgress,
+  runSteps,
   stableIds,
   type Command,
   type GameEvent,
   type GameState,
+  type Steps,
   type World,
 } from '@anno/sim';
 import { Budget } from './budget.ts';
@@ -44,12 +46,36 @@ export function playTurn(
    */
   away: ReadonlySet<string> = new Set(),
 ): PlayTurnResult {
+  return runSteps(
+    playTurnSteps(world, state, playerCommands, settings, onWork, military, court, diplomacy, away),
+  );
+}
+
+/**
+ * `playTurn` in pieces (speed pass 4, December 2026): the same turn, with a pause possible after
+ * every step. The game's worker works through it while the player is still thinking and throws it
+ * away when an order changes what it began from. Nothing outside sees the turn before it is done,
+ * and what it reads (`state`, the orders) is never changed in place, so it does not matter when
+ * the pieces run or what is asked in between.
+ */
+export function* playTurnSteps(
+  world: World,
+  state: GameState,
+  playerCommands: readonly Command[],
+  settings: AiSettings,
+  onWork?: () => void,
+  military?: MilitarySettings,
+  court?: CourtSettings,
+  diplomacy?: DiplomacySettings,
+  away: ReadonlySet<string> = new Set(),
+): Steps<PlayTurnResult> {
   // The turn is played once, step by step (speed pass, December 2026): each realm's orders are
   // applied as they are chosen and the state they arrive at is the result. (Before, the finished
   // log was applied a second time from the start of the turn.) `TurnInProgress.finish` gives
   // exactly what `processTurn(world, state, log)` gives, so a command log still replays exactly.
   const turn = new TurnInProgress(world, state);
   turn.apply(playerCommands.filter((c) => c.type !== 'EndTurn'));
+  yield;
   const humans = new Set(
     state.players.map((p) => p.factionId).filter((f): f is string => f !== null && !away.has(f)),
   );
@@ -66,6 +92,7 @@ export function playTurn(
     if (court) {
       const plan = planCourt(world, turn.state, f, court, budget);
       turn.take(plan.commands, plan.state, plan.events);
+      yield;
     }
     let militaryWork = 0;
     if (military && world.map) {
@@ -75,6 +102,7 @@ export function playTurn(
       const resolves = new Budget(military.aiResolves * 8, onWork);
       const plan = planMilitary(world, turn.state, f, military, { targets, resolves });
       turn.take(plan.commands, plan.state, plan.events);
+      yield;
       turn.apply(decideFleets(world, turn.state, f, military, budget));
       militaryWork = targets.spent + resolves.spent;
     }
@@ -83,8 +111,9 @@ export function playTurn(
       turn.take(plan.commands, plan.state, plan.events);
     }
     aiWork[f] = budget.spent + militaryWork;
+    yield;
   }
   turn.apply(state.players.map((p): Command => ({ type: 'EndTurn', playerId: p.id })));
-  const result = turn.finish();
+  const result = yield* turn.finishSteps();
   return { state: result.state, events: result.events, log: turn.log, aiWork };
 }

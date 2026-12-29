@@ -1,4 +1,5 @@
 import { sortedIds } from './util/sortedIds.ts';
+import type { Steps } from './util/steps.ts';
 
 /**
  * Canonical serialisation: object keys sorted, no whitespace. Only strings,
@@ -72,7 +73,58 @@ export function hashState(state: unknown): string {
   return hex4(h3) + hex4(h2) + hex4(h1) + hex4(h0);
 }
 
-// The running FNV-1a 64 state, lowest 16 bits first. Only `hashState` uses it, and it never awaits.
+/** How many entries of a long record are read between two pauses. */
+const LOT = 64;
+
+/**
+ * `hashState` in pieces (speed pass 4, December 2026): the same answer, with a pause possible after
+ * every field of the state and every few entries of its long records. The running value is put
+ * back before each piece, so other fingerprints may be worked out in between.
+ */
+export function* hashStateSteps(state: unknown): Steps<string> {
+  let at: [number, number, number, number] = [0x2325, 0x8422, 0x9ce4, 0xcbf2];
+  const piece = (work: () => void): void => {
+    [h0, h1, h2, h3] = at;
+    work();
+    at = [h0, h1, h2, h3];
+  };
+  yield* walkSteps(state, 2, piece);
+  return hex4(at[3]) + hex4(at[2]) + hex4(at[1]) + hex4(at[0]);
+}
+
+function* walkSteps(value: unknown, depth: number, piece: (work: () => void) => void): Steps<void> {
+  if (depth <= 0 || typeof value !== 'object' || value === null || Array.isArray(value)) {
+    piece(() => walk(value));
+    return;
+  }
+  const rec = value as Record<string, unknown>;
+  const keys = sortedIds(rec).filter((k) => rec[k] !== undefined);
+  piece(() => feed(0x7b)); // {
+  if (depth > 1)
+    for (let i = 0; i < keys.length; i++) {
+      piece(() => {
+        if (i > 0) feed(0x2c); // ,
+        feedText(quotedKey(keys[i]!));
+      });
+      yield* walkSteps(rec[keys[i]!], depth - 1, piece);
+      yield;
+    }
+  else
+    for (let from = 0; from < keys.length; from += LOT) {
+      piece(() => {
+        for (let i = from; i < Math.min(from + LOT, keys.length); i++) {
+          if (i > 0) feed(0x2c);
+          feedText(quotedKey(keys[i]!));
+          walk(rec[keys[i]!]);
+        }
+      });
+      yield;
+    }
+  piece(() => feed(0x7d)); // }
+}
+
+// The running FNV-1a 64 state, lowest 16 bits first. Only the fingerprints here use it; the one in
+// pieces keeps its own copy between them.
 let h0 = 0;
 let h1 = 0;
 let h2 = 0;

@@ -7,6 +7,8 @@ import { prosperity } from './prosperity.ts';
 import { walkedRoute } from './trails.ts';
 import { isIdle, isIdleAgent, waitsAboard } from './idle.ts';
 import { causewaySegments, type Segment } from './causeway.ts';
+import { Background, Job } from './background.ts';
+import { packedJson } from './saveBytes.ts';
 import * as Comlink from 'comlink';
 import { gunzipSync, gzipSync, strFromU8, strToU8 } from 'fflate';
 import {
@@ -15,9 +17,10 @@ import {
   diplomacySettingsFrom,
   factionStrength,
   militarySettingsFrom,
-  playTurn,
+  playTurnSteps,
   planPolicies,
   policySettingsFrom,
+  type PlayTurnResult,
 } from '@anno/ai';
 import {
   religionOf,
@@ -68,7 +71,11 @@ import {
   growthBpYear,
   growthBreakdown,
   hashState,
+  hashStateSteps,
   makeSave,
+  runSteps,
+  type SaveFile,
+  type Steps,
   trimScars,
   trimLedger,
   type LedgerEntry,
@@ -440,6 +447,58 @@ function noteScars(events: readonly GameEvent[], turn: number): void {
 /** Counts changes of the game state, for the screen (see WorkerGameView.revision). */
 let revision = 0;
 
+/** What is done in small bites between the page's questions: saves first, then the next turn. */
+const background = new Background();
+
+/** Quiet time after a change before the next turn is worked out ahead, in ms. */
+const AHEAD_AFTER_ORDER_MS = 900;
+const AHEAD_AFTER_TURN_MS = 400;
+/** A game just opened: let the page and its map finish first. */
+const AHEAD_AFTER_OPENING_MS = 2500;
+/** Online the others' orders keep coming, and each one starts it again. */
+const AHEAD_ONLINE_MS = 2500;
+
+/**
+ * Speed pass 4 (December 2026): the rest of the turn, worked out while the player is still
+ * thinking (see `turnSteps`). It holds for exactly one `revision`: any order, turn or loaded game
+ * makes it worthless, and it is simply forgotten. End turn uses it when it still holds, finishing
+ * whatever is left; the result is the same as working it out then.
+ */
+let ahead: { revision: number; away: string; job: Job<TurnDone> } | null = null;
+let aheadTimer: ReturnType<typeof setTimeout> | null = null;
+
+/** Call after every change of the game: the screen refreshes, and the next turn is begun again. */
+function changed(quietMs: number): void {
+  revision++;
+  forgetAhead();
+  // Hot-seat: only the last player of the round ends the turn for the computer's realms.
+  if (seat === null && nextHuman() >= 0) return;
+  aheadTimer = setTimeout(
+    () => {
+      aheadTimer = null;
+      if (!turnStart) return;
+      const away: ReadonlySet<string> = new Set();
+      const job = new Job(turnSteps(away));
+      ahead = { revision, away: awayKey(away), job };
+      background.add(job);
+    },
+    seat === null ? quietMs : Math.max(quietMs, AHEAD_ONLINE_MS),
+  );
+}
+
+function forgetAhead(): void {
+  if (aheadTimer !== null) clearTimeout(aheadTimer);
+  aheadTimer = null;
+  if (ahead) background.drop(ahead.job);
+  ahead = null;
+}
+
+const awayKey = (away: ReadonlySet<string>): string => [...away].sort().join('|');
+
+/** Hot-seat (Phase 8): the next player of this round after the active one, or -1. */
+const nextHuman = (): number =>
+  current ? current.players.findIndex((p, i) => i > active && p.factionId !== null) : -1;
+
 function game(): GameState {
   if (!current) throw new Error('no game running');
   return current;
@@ -455,6 +514,29 @@ function currentHash(): string {
   const hash = hashState({ ...s, meta: { ...s.meta, activePlayer: active } });
   hashCache.set(s, { active, hash });
   return hash;
+}
+
+/** The game as it stands, as the bytes of a save file with its fingerprint (`JSON`, gzipped). */
+function saveSteps(s: GameState, gameVersion: string): Steps<{ bytes: Uint8Array; hash: string }> {
+  // Everything is taken down now; only the packing may happen later.
+  const player = active;
+  const known = hashCache.get(s);
+  const file: SaveFile = makeSave(
+    { ...s, meta: { ...s.meta, activePlayer: player } },
+    log,
+    gameVersion,
+    known?.active === player ? known.hash : '',
+    ledger,
+    chronicle,
+    scars,
+  );
+  return (function* () {
+    if (!file.stateHash) {
+      file.stateHash = yield* hashStateSteps(file.state);
+      hashCache.set(s, { active: player, hash: file.stateHash });
+    }
+    return { bytes: yield* packedJson(file, SAVE_GZIP_LEVEL), hash: file.stateHash };
+  })();
 }
 
 function playerFaction(): string | null {
@@ -1791,23 +1873,38 @@ function migrationContext() {
   return { world, scenarioId: scenario.id, startingTreasury: scenario.startingTreasury };
 }
 
+/** What the rest of a turn comes to. */
+interface TurnDone {
+  /** The orders that the human realms' town policies gave, with their reasons. */
+  policy: { commands: Command[]; notes: PolicyNoteView[] };
+  result: PlayTurnResult;
+}
+
 /**
- * Plays the rest of the turn: each human realm's town policies, then the computer's realms (and
- * the realms of absent players), then the end of the turn.
+ * Works out the rest of the turn from the game as it stands: each human realm's town policies,
+ * then the computer's realms (and the realms of absent players), then the end of the turn. In
+ * pieces, and without changing anything here: whether it is done at once when the turn ends or
+ * beforehand, a bite at a time, is all the same (speed pass 4).
  */
-function resolveTurn(away: ReadonlySet<string>) {
+function turnSteps(away: ReadonlySet<string>): Steps<TurnDone> {
   if (!turnStart) throw new Error('no game running');
-  const players = game().players;
-  {
+  // Taken now: orders given later start this again, they never reach into it.
+  const from = { world, start: turnStart, now: game(), orders: [...pending] };
+  return (function* (): Steps<TurnDone> {
+    const { world, start, now, orders } = from;
+    const players = now.players;
     // Phase 15b: each human realm's town policies become ordinary commands, with their reasons.
     const policyNotes: PolicyNoteView[] = [];
-    let planned = game();
+    const policyOrders: Command[] = [];
+    let planned = now;
     for (const p of players) {
       if (!p.factionId) continue;
       const plan = planPolicies(world, planned, p.factionId, policySettings);
+      yield;
       if (!plan.commands.length && !plan.notes.length) continue;
-      pending.push(...plan.commands);
+      policyOrders.push(...plan.commands);
       planned = applyCommands(world, planned, plan.commands).state;
+      yield;
       for (const n of plan.notes)
         policyNotes.push({
           faction: p.factionId,
@@ -1824,10 +1921,14 @@ function resolveTurn(away: ReadonlySet<string>) {
                 : '',
         });
     }
-    const r = playTurn(
+    const result = yield* playTurnSteps(
       world,
-      turnStart,
-      [...pending, ...players.map((p) => ({ type: 'EndTurn' as const, playerId: p.id }))],
+      start,
+      [
+        ...orders,
+        ...policyOrders,
+        ...players.map((p) => ({ type: 'EndTurn' as const, playerId: p.id })),
+      ],
       aiSettings,
       undefined,
       militarySettings,
@@ -1835,6 +1936,19 @@ function resolveTurn(away: ReadonlySet<string>) {
       diplomacySettings,
       away,
     );
+    return { policy: { commands: policyOrders, notes: policyNotes }, result };
+  })();
+}
+
+/** Ends the turn: takes the turn worked out ahead when it still holds, or works it out now. */
+function resolveTurn(away: ReadonlySet<string>) {
+  if (!turnStart) throw new Error('no game running');
+  const players = game().players;
+  {
+    const holds = ahead?.revision === revision && ahead.away === awayKey(away);
+    const ready = holds && !ahead?.job.failed ? ahead?.job : undefined;
+    const { policy, result: r } = ready ? ready.finish() : runSteps(turnSteps(away));
+    pending.push(...policy.commands);
     // Phase 13b: the Chronicle notes what this turn changed (display only, outside the state).
     chronicle.push(...recordChronicle(world, turnStart, r.state, r.events));
     chronicle.push(...chronicleStart(r.state, chronicle));
@@ -1845,7 +1959,6 @@ function resolveTurn(away: ReadonlySet<string>) {
     noteTrails(game(), r.state, r.log.slice(pending.length), true);
     turnStart = r.state;
     current = r.state;
-    revision++;
     pending = [];
     log.push(r.log);
     const live = r.state.players.filter((p) => p.factionId !== null).length;
@@ -1856,11 +1969,12 @@ function resolveTurn(away: ReadonlySet<string>) {
         0,
         r.state.players.findIndex((p) => p.factionId !== null),
       );
+    changed(AHEAD_AFTER_TURN_MS);
     return {
       view: view(),
       events: r.events,
       aiWork: r.aiWork,
-      labels: { ...labelsFor(r.events), policy: policyNotes },
+      labels: { ...labelsFor(r.events), policy: policy.notes },
       handover: seat === null && live > 1,
       difficulty: r.state.rules.difficulty,
       // Every human realm that took part, including one that fell this turn (Phase 16b).
@@ -1954,7 +2068,7 @@ const api = {
     ghosts = {};
     seat = extra.seat ?? null;
     active = seat ?? 0;
-    revision++;
+    changed(AHEAD_AFTER_OPENING_MS);
     return view();
   },
   view,
@@ -1983,7 +2097,7 @@ const api = {
     current = r.state;
     // A town the player sacks shows its ruins at once.
     noteScars(r.events, game().meta.turn);
-    revision++;
+    changed(AHEAD_AFTER_ORDER_MS);
     return { ok: true, view: view(), events: r.events, labels: labelsFor(r.events) };
   },
   armies: () => [
@@ -2064,7 +2178,7 @@ const api = {
     if (!turnStart || !current) return null;
     turnStart = warnCrisis(world, turnStart, id).state;
     current = warnCrisis(world, current, id).state;
-    revision++;
+    changed(AHEAD_AFTER_ORDER_MS);
     return view();
   },
   /** Phase 15a: the Ambitions window. */
@@ -2258,11 +2372,10 @@ const api = {
     if (!turnStart) throw new Error('no game running');
     // Hot-seat (Phase 8): the next human plays before the computer moves.
     // A player whose realm has fallen is an observer and is skipped.
-    const players = game().players;
-    const next = players.findIndex((p, i) => i > active && p.factionId !== null);
+    const next = nextHuman();
     if (next >= 0) {
       active = next;
-      revision++;
+      changed(AHEAD_AFTER_TURN_MS);
       return {
         view: view(),
         events: [],
@@ -2292,7 +2405,7 @@ const api = {
   setSeat(index: number | null): WorkerGameView | null {
     seat = index;
     if (index !== null) active = index;
-    revision++;
+    changed(AHEAD_AFTER_OPENING_MS);
     return turnStart ? view() : null;
   },
   /**
@@ -2350,33 +2463,32 @@ const api = {
     ghosts = {};
     seat = index;
     active = index;
-    revision++;
+    changed(AHEAD_AFTER_OPENING_MS);
     return { ok: true, view: view() };
   },
   /**
    * Gzipped save bytes of the current state, including commands given this turn (they are
    * already applied); transferred, not copied. Phase 16a: with the turn and date of the state
    * actually saved, so its label always matches.
+   *
+   * Speed pass 4: with `later` (the autosave after a turn) the game is taken down now, exactly as
+   * it stands, but packed in small bites, so the page's questions about the new turn need not wait
+   * for it. Turns ended meanwhile do not change what is saved, and saves are packed in order.
    */
-  save(gameVersion: string): {
+  async save(
+    gameVersion: string,
+    later = false,
+  ): Promise<{
     bytes: Uint8Array;
     hash: string;
     turn: number;
     year: number;
     season: 'summer' | 'winter' | null;
-  } {
+  }> {
     const s = game();
     const d = dateOfTurn(s.meta.turn, s.meta.pacing, s.meta.startYear);
-    const withActive = { ...s, meta: { ...s.meta, activePlayer: active } };
-    const hash = currentHash();
-    const bytes = gzipSync(
-      strToU8(
-        JSON.stringify(makeSave(withActive, log, gameVersion, hash, ledger, chronicle, scars)),
-      ),
-      {
-        level: SAVE_GZIP_LEVEL,
-      },
-    );
+    const job = new Job(saveSteps(s, gameVersion));
+    const { bytes, hash } = later ? await background.add(job, true).result() : job.finish();
     return Comlink.transfer({ bytes, hash, turn: s.meta.turn, year: d.year, season: d.season }, [
       bytes.buffer as ArrayBuffer,
     ]);
@@ -2498,7 +2610,10 @@ const api = {
     chronicle = [...r.save.chronicle, ...chronicleStart(r.save.state, r.save.chronicle)];
     scars = { ...r.save.scars };
     trails = {};
-    revision++;
+    // (`readSave` has just worked out this very fingerprint and compared it with the file's.)
+    if (turnStart.meta.activePlayer === active)
+      hashCache.set(turnStart, { active, hash: r.save.stateHash });
+    changed(AHEAD_AFTER_OPENING_MS);
     return {
       ok: true,
       view: view(),

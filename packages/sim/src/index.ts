@@ -12,6 +12,7 @@ export * from './state.ts';
 export * from './difficulty.ts';
 export * from './turn.ts';
 export * from './util/sortedIds.ts';
+export * from './util/steps.ts';
 export { forgetDerived, setVerifyCaches } from './util/verify.ts';
 export * from './indexes.ts';
 export * from './data/schemas.ts';
