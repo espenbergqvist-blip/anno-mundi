@@ -10,9 +10,14 @@ import './global.css';
 
 /**
  * Starts the game (called by entry.ts once the game's data has been read). `workerFailed` tells
- * when the worker could not start.
+ * when the worker could not start; `mayStart` settles once it is sure that no newer version of the
+ * game takes over (pwa.ts).
  */
-export function start(rawWorker: Worker, workerFailed: Promise<Error>): void {
+export function start(
+  rawWorker: Worker,
+  workerFailed: Promise<Error>,
+  mayStart: Promise<void>,
+): void {
   // Phase 12b: test languages for layout checks: ?pseudo=long (texts 40% longer), ?pseudo=rtl.
   const pseudoMode = new URLSearchParams(window.location.search).get('pseudo');
   if (pseudoMode === 'long' || pseudoMode === 'rtl') setPseudoLocale('long');
@@ -34,8 +39,9 @@ export function start(rawWorker: Worker, workerFailed: Promise<Error>): void {
   };
   void workerFailed.then(failed);
 
-  loadMap()
-    .then((map) => {
+  // (Speed pass 5: beside the map's files, so that it costs an ordinary opening nothing.)
+  Promise.all([loadMap(), mayStart])
+    .then(([map]) => {
       // Speed pass 4: sent, but not waited for. The worker takes calls in the order they are sent,
       // so it has the map before the first game is asked for, and the page can start on its own
       // work.

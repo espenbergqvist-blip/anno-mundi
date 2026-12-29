@@ -40,22 +40,68 @@ export function applyUpdate(): void {
 }
 
 /**
- * A new version that was stored earlier is used from the start: called before the game loads, so
- * nothing is lost by the reload. Its files are all stored, so this takes a moment only.
+ * How long this version stands back for a stored newer one (presentation timing only). Taking over
+ * is a matter of tenths of a second; when something holds it up, the game starts as it is.
  */
-function useStoredUpdate(): void {
-  if (!import.meta.env.PROD || !navigator.serviceWorker?.controller) return;
-  void navigator.serviceWorker.getRegistration().then((reg) => {
-    if (!reg?.waiting) return;
-    navigator.serviceWorker.addEventListener('controllerchange', () => window.location.reload(), {
-      once: true,
-    });
-    reg.waiting.postMessage('skipWaitingIfAlone');
-  });
+const STAND_BACK_MS = 2000;
+
+export interface StoredUpdate {
+  /** A newer version has been found and asked to take over: start nothing, the page reloads. */
+  found: boolean;
+  /**
+   * Settles when this version is to start: there is no newer one, or it does not take over because
+   * another tab is open, or because of the time limit.
+   */
+  start: Promise<void>;
 }
 
-export function registerPwa(): void {
-  useStoredUpdate();
+/**
+ * A new version that was stored earlier is used from the start: called before the game loads, so
+ * nothing is lost by the reload. Its files are all stored, so this takes a moment only.
+ * Speed pass 5: says when this version may start instead. It used to start at once, with a map that
+ * the reload threw away again and often had to wait for.
+ */
+export function useStoredUpdate(
+  workers: Pick<ServiceWorkerContainer, 'controller' | 'getRegistration' | 'addEventListener'>,
+  reload: () => void,
+): StoredUpdate {
+  const update: StoredUpdate = { found: false, start: Promise.resolve() };
+  if (!workers.controller) return update;
+  const ask = async () => {
+    const next = (await workers.getRegistration())?.waiting;
+    if (!next) return;
+    update.found = true;
+    await new Promise<void>((start) => {
+      const limit = setTimeout(start, STAND_BACK_MS);
+      workers.addEventListener(
+        'controllerchange',
+        () => {
+          clearTimeout(limit);
+          reload();
+        },
+        { once: true },
+      );
+      // The only answer there is: it stays back, another tab is open (sw/sw.js).
+      const answer = new MessageChannel();
+      answer.port1.onmessage = () => {
+        clearTimeout(limit);
+        answer.port1.close();
+        start();
+      };
+      next.postMessage('skipWaitingIfAlone', [answer.port2]);
+    });
+  };
+  // (A browser that will not say simply starts the game.)
+  update.start = ask().catch(() => {});
+  return update;
+}
+
+/** Called first of all. Returns whether, and when, this version is to start (useStoredUpdate). */
+export function registerPwa(): StoredUpdate {
+  const update =
+    import.meta.env.PROD && navigator.serviceWorker
+      ? useStoredUpdate(navigator.serviceWorker, () => window.location.reload())
+      : { found: false, start: Promise.resolve() };
   window.addEventListener('beforeinstallprompt', (e) => {
     e.preventDefault();
     installPrompt = e as InstallPrompt;
@@ -70,6 +116,7 @@ export function registerPwa(): void {
   const later = () => window.setTimeout(startServiceWorker, START_DELAY_MS);
   if (document.readyState === 'complete') later();
   else window.addEventListener('load', later, { once: true });
+  return update;
 }
 
 /** How long after the page has loaded the offline store starts (presentation timing only). */

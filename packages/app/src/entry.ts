@@ -14,12 +14,16 @@ import type { WorkerTrouble } from './workerEntry.ts';
 // Phase 16a: errors are caught from the start; they are offered as a report only if the player
 // opted in (Settings).
 catchErrors();
-registerPwa();
+const update = registerPwa();
 applyLook();
 
 const reason = (e: unknown) => (e instanceof Error ? e.message : String(e));
 
 loadGameData(false)
+  // A newer version is taking over: nothing is started, not even a picture is asked for (requests
+  // under way hold the change up). When it is not known yet whether there is one, the game goes on;
+  // main.tsx asks again before the map is built.
+  .then(() => (update.found ? update.start : undefined))
   .then(async () => {
     // The worker's name carries the chosen scenario (its own address has no ?scenario=).
     const worker = new Worker(new URL('./workerEntry.ts', import.meta.url), {
@@ -33,7 +37,7 @@ loadGameData(false)
       }),
     );
     const { start } = await import('./main.tsx');
-    start(worker, workerFailed);
+    start(worker, workerFailed, update.start);
   })
   .catch((e: unknown) => {
     // The same words as for a map that cannot be loaded (main.tsx), which need none of the game's
