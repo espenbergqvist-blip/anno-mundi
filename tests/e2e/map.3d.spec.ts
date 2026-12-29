@@ -6,7 +6,7 @@ type Hooks = {
   screenPositionOfArmy(id: string): { x: number; y: number } | null;
   screenPositionOfTile(col: number, row: number): { x: number; y: number };
   view: {
-    getCamera(): { ppt: number };
+    getCamera(): { cx: number; ppt: number };
     centerOn(c: number, r: number, ppt?: number): void;
     debugMarches(): number;
     debugAgents(): { id: string; x: number; z: number; walking: boolean }[];
@@ -136,6 +136,19 @@ test('the 3D map: political view, trade routes, cinematics, graphics levels, the
 }) => {
   test.setTimeout(600_000);
   const errors = await start(page);
+
+  // A key that is let go while another window is in front does not leave the map running.
+  const cx = () =>
+    page.evaluate(() => (window as unknown as { __anno: Hooks }).__anno.view.getCamera().cx);
+  const before = await cx();
+  await page.keyboard.down('d');
+  await expect.poll(cx).toBeGreaterThan(before);
+  await page.evaluate(() => window.dispatchEvent(new Event('blur')));
+  await page.waitForTimeout(500);
+  const stopped = await cx();
+  await page.waitForTimeout(700);
+  expect(await cx()).toBe(stopped);
+  await page.keyboard.up('d');
 
   // The political view and back.
   await page.evaluate(() =>

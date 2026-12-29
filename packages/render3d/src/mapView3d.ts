@@ -986,8 +986,11 @@ async function buildMapView3D(
     const k = cameraKey(e);
     if (k) keys.delete(k);
   };
+  // A key let go while another window is in front is never heard of: the map would run on for good.
+  const onBlur = () => keys.clear();
   window.addEventListener('keydown', onKeyDown);
   window.addEventListener('keyup', onKeyUp);
+  window.addEventListener('blur', onBlur);
   for (const hand of ['pointerdown', 'pointermove', 'pointerup', 'wheel'] as const)
     canvas.addEventListener(hand, () => rhythm.touch(), { passive: true });
   let pendingHover: { x: number; y: number } | null = null;
@@ -2565,6 +2568,7 @@ async function buildMapView3D(
       ro.disconnect();
       window.removeEventListener('keydown', onKeyDown);
       window.removeEventListener('keyup', onKeyUp);
+      window.removeEventListener('blur', onBlur);
       post.dispose();
       renderer.dispose();
       canvas.remove();
