@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import type * as Comlink from 'comlink';
 import {
   createMapView,
@@ -9,6 +9,7 @@ import {
   rgb,
   type CameraKey,
   type MapClick,
+  type MapCover,
   type MapInput,
   type MapView,
   type Marker,
@@ -4074,6 +4075,25 @@ export function App({ map, worker }: { map: MapInput; worker: Comlink.Remote<Wor
     return () => window.clearTimeout(id);
   }, [screen, tour, endTour]);
   const inGame = screen === 'game';
+
+  // Speed pass 5: what now lies over the map, which draws fewer pictures behind a window's veil and
+  // none under a card that hides it whole. Side panels and the town window leave it free to use.
+  const covered: MapCover =
+    loading || (handover && inGame)
+      ? 'all'
+      : dialog ||
+          battle ||
+          report ||
+          problem ||
+          recover ||
+          (game?.outcome && !endSeen && inGame) ||
+          (moments[0] && !cine && inGame && monumentById.get(moments[0]))
+        ? 'veil'
+        : 'no';
+  // (A layout effect: the map is drawn anew before the page is painted without the card.)
+  useLayoutEffect(() => {
+    if (mapReady) viewRef.current?.setCovered?.(covered);
+  }, [covered, mapReady]);
 
   // Multiplayer: the time left this turn, online (the host's clock) or on one computer.
   const onlineLeft = useCountdown(

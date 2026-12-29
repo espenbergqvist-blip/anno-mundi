@@ -118,6 +118,12 @@ export interface RoadView {
   level: number;
 }
 
+/**
+ * What lies over the map (speed pass 5): nothing, the half-dark veil of a window, or something that
+ * hides it whole (the hand-over card, the loading picture).
+ */
+export type MapCover = 'no' | 'veil' | 'all';
+
 export interface FrameStats {
   avgFps: number;
   worstFrameMs: number;

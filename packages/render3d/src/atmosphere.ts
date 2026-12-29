@@ -132,6 +132,8 @@ export class Atmosphere {
   /** Seconds of animation (weather, mist, haze, lights): stands still on Low graphics. */
   private animT = 0;
   private lastNow = -1;
+  /** Snow or season are on their way to another state (speed pass 5: the map does not rest then). */
+  blending = false;
 
   constructor(
     private readonly snow: { north: { value: number }; south: { value: number } },
@@ -174,11 +176,12 @@ export class Atmosphere {
     const dt = this.lastNow < 0 ? 0 : Math.min(0.1, (now - this.lastNow) / 1000);
     this.lastNow = now;
     if (!this.low) this.animT += dt;
-    this.snowN.step(now);
-    this.snowS.step(now);
+    const north = this.snowN.step(now);
+    const south = this.snowS.step(now);
+    const phase = this.phase.step(now);
+    this.blending = north || south || phase;
     this.snow.north.value = this.snowN.value;
     this.snow.south.value = this.snowS.value;
-    this.phase.step(now);
     const w = seasonWeights(this.phase.value);
     seasonW.value.set(w[0], w[1], w[2], w[3]);
     weatherTime.value = this.animT;
